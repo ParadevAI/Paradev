@@ -16,11 +16,13 @@ export interface CloudCreateRequest {
 	effort: string | null;
 	attachmentFileIds: string[];
 	onCreated?: () => void;
+	/** A create whose answer was lost may have landed: a retry reuses its ids, which the server never creates twice. */
+	reuse?: { id: string; sessionId: string | null; terminalId: string | null };
 }
 
 interface FailedCloudCreate {
 	message: string;
-	/** The prompt and follow-ups, until the screen puts them back in its composer. */
+	/** The prompt and follow-ups, for the screen's composer. */
 	text: string;
 	request: CloudCreateRequest;
 }

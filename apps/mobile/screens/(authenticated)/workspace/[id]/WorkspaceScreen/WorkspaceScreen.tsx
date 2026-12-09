@@ -202,11 +202,7 @@ export function WorkspaceScreen() {
 		retrySandbox,
 		isResolving,
 	} = useWorkspaceHost(id ?? null, { refresh: true });
-	const {
-		workspaces: archivedRows,
-		isReady: archivedReady,
-		isFetching: archivedFetching,
-	} = useArchivedCloudWorkspaces({
+	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
 		enabled: !cloud && !workspace && !isResolving,
 	});
 	const archivedCloud = cloud
@@ -264,9 +260,7 @@ export function WorkspaceScreen() {
 		picked: pickedTerminalId ?? params.tab ?? null,
 	});
 	const launching = stage === "starting" || stage === "unreachable";
-	const [createdHere, setCreatedHere] = useState(false);
-	if (cloud?.status === "provisioning" && !createdHere) setCreatedHere(true);
-	const wakingFromIdle = sandboxWaking && !createdHere;
+	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
 	const failedCreate = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.failure) || null,
 	);
@@ -280,11 +274,6 @@ export function WorkspaceScreen() {
 	} | null>(null);
 	if (launch && launchSnapshot && handoff?.snapshot !== launchSnapshot)
 		setHandoff({ sessionId: launch.sessionId, snapshot: launchSnapshot });
-	const rowLeaving =
-		!cloud && handoff !== null && (!archivedReady || archivedFetching);
-	const liveTitle = workspace?.name ?? cloud?.name ?? archivedCloud?.name;
-	const [title, setTitle] = useState("");
-	if (liveTitle && liveTitle !== title) setTitle(liveTitle);
 	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
 	const activeTerminalId = useMemo(() => {
 		if (launchingSession) return launchingSession;
@@ -330,6 +319,16 @@ export function WorkspaceScreen() {
 	);
 	const createWorkspace = useCreateTerminalWorkspace();
 	const createCloudWorkspace = useCreateCloudWorkspace();
+	const resendFailedCreate = useCallback(
+		(text: string) =>
+			failedCreate &&
+			createCloudWorkspace.mutate({
+				...failedCreate.request,
+				message: { text, attachments: [] },
+				inPlace: true,
+			}),
+		[failedCreate, createCloudWorkspace],
+	);
 	// Latches while an unproven failure is being checked against the host, so
 	// a second tap cannot start the duplicate the check exists to prevent.
 	const [retryingCreate, setRetryingCreate] = useState(false);
@@ -564,12 +563,15 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
-	useEffect(
-		() => () => {
+	// Cleared on leave, and once the list shows the row after all.
+	const listedAfterAll = failedCreate !== null && cloud !== null;
+	useEffect(() => {
+		const clear = () => {
 			if (id) usePendingCloudCreatesStore.getState().put(id, { failure: null });
-		},
-		[id],
-	);
+		};
+		if (listedAfterAll) clear();
+		return clear;
+	}, [id, listedAfterAll]);
 	const startedAt = launch?.startedAt;
 	useEffect(() => {
 		if (!id) return;
@@ -623,11 +625,7 @@ export function WorkspaceScreen() {
 		!showStoredChat &&
 		(storedChat.loading || storedChat.isChat);
 	const chatShown =
-		activeIsChat ||
-		showStoredChat ||
-		launching ||
-		rowLeaving ||
-		failedCreate !== null;
+		activeIsChat || showStoredChat || launching || failedCreate !== null;
 	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
 		if (
@@ -1005,13 +1003,7 @@ export function WorkspaceScreen() {
 			if (failedCreate && id) {
 				if (!text.trim()) return;
 				composerRef.current?.blur();
-				await createCloudWorkspace
-					.mutateAsync({
-						...failedCreate.request,
-						message: { text, attachments: [] },
-						inPlace: true,
-					})
-					.catch(() => {});
+				resendFailedCreate(text);
 				return;
 			}
 			if (
@@ -1081,7 +1073,7 @@ export function WorkspaceScreen() {
 			cloud,
 			hostVersion,
 			failedCreate,
-			createCloudWorkspace,
+			resendFailedCreate,
 		],
 	);
 
@@ -1133,18 +1125,16 @@ export function WorkspaceScreen() {
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		(failedCreate !== null ||
-			rowLeaving ||
 			(activeTerminalId !== null &&
 				(host !== null || showStoredChat || launching))) &&
 		!hostCompatibility.incompatible;
-	const returnedText = failedCreate?.text;
+	const returnedFor = useRef<object | null>(null);
 	useEffect(() => {
-		if (!id || !returnedText || !showComposer || !composerRef.current) return;
-		composerRef.current.appendDraft(returnedText);
-		const creates = usePendingCloudCreatesStore.getState();
-		const failure = creates.byId[id]?.failure;
-		if (failure) creates.put(id, { failure: { ...failure, text: "" } });
-	}, [id, returnedText, showComposer]);
+		if (!failedCreate || returnedFor.current === failedCreate) return;
+		if (!showComposer || !composerRef.current) return;
+		returnedFor.current = failedCreate;
+		if (failedCreate.text) composerRef.current.appendDraft(failedCreate.text);
+	}, [failedCreate, showComposer]);
 
 	// The host resolves its own worktree; a path here is only the signal that
 	// there is one to write into yet.
@@ -1279,7 +1269,7 @@ export function WorkspaceScreen() {
 				options={{
 					...headerOptions,
 					headerTransparent: chatShown && contentScrollsUnderHeader,
-					title,
+					title: workspace?.name ?? cloud?.name ?? archivedCloud?.name ?? "",
 					headerTitle: notice
 						? () => (
 								<HeaderNotice
@@ -1465,33 +1455,29 @@ export function WorkspaceScreen() {
 						onRetry={retrySandbox}
 						refreshing={refreshing}
 					/>
-				) : failedCreate && id ? (
+				) : (failedCreate || launching) && id ? (
 					<StoredChatView
 						history="loaded"
-						key="failed-create"
-						notice={{ message: failedCreate.message }}
-						onRetryHistory={retrySandbox}
-						onTap={dismissComposer}
-						pendingPrompts={[]}
-						snapshot={NO_STORED_HISTORY}
-						status={null}
-						workspaceId={id}
-					/>
-				) : (launching || rowLeaving) && handoff && id ? (
-					<StoredChatView
-						history="loaded"
+						key={failedCreate ? "failed-create" : "launch"}
 						notice={
-							stage === "unreachable"
+							failedCreate
 								? {
-										message: t({ message: "Couldn't reach workspace" }),
-										onRetry: retrySandbox,
+										message: failedCreate.message,
+										onRetry: failedCreate.text
+											? undefined
+											: () => resendFailedCreate(""),
 									}
-								: undefined
+								: stage === "unreachable"
+									? {
+											message: t({ message: "Couldn't reach workspace" }),
+											onRetry: retrySandbox,
+										}
+									: undefined
 						}
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
-						pendingPrompts={pendingPrompts}
-						snapshot={handoff.snapshot}
+						pendingPrompts={failedCreate ? [] : pendingPrompts}
+						snapshot={(!failedCreate && launchSnapshot) || NO_STORED_HISTORY}
 						status={null}
 						workspaceId={id}
 					/>

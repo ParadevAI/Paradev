@@ -1,7 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	composerAnswer,
-	deriveTimeline,
 	launchConfigSelections,
 	promptSteer,
 	runningTurnId,
@@ -60,6 +59,7 @@ import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatEmpty } from "./utils/isChatEmpty";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
@@ -142,11 +142,17 @@ export const ChatSessionView = forwardRef<
 		fetch: false,
 	});
 	const history = useStoredHistory(stored.snapshot, chat.snapshot);
-	const historyShown = useMemo(
-		() => deriveTimeline(history).length > 0,
-		[history],
-	);
-	const shown = placeholder && !historyShown ? placeholder : history;
+	const [settled, setSettled] = useState(false);
+	if (chat.connection !== "connecting" && !settled) setSettled(true);
+	const chrome = chatSessionChrome({
+		hasPlaceholder: placeholder !== undefined,
+		historyShown: history.items.size > 0,
+		sessionDead: chat.snapshot.session?.status === "dead",
+		settled,
+		connection: chat.connection,
+		ready: chat.status === "ready",
+	});
+	const shown = placeholder && chrome.showPlaceholder ? placeholder : history;
 	usePendingPrompts({
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,
@@ -406,7 +412,7 @@ export const ChatSessionView = forwardRef<
 				isLastReply={replyEnds.has(row.key)}
 				items={shown.items}
 				onDiscardPrompt={chat.discardPrompt}
-				onLongPressMessage={branchFrom}
+				onLongPressMessage={chrome.showPlaceholder ? undefined : branchFrom}
 				onOpenActivity={openActivity}
 				onRespond={onRespond}
 				onRetryPrompt={chat.retryPrompt}
@@ -424,6 +430,7 @@ export const ChatSessionView = forwardRef<
 			shown,
 			onRespond,
 			branchFrom,
+			chrome.showPlaceholder,
 			positions,
 			replyEnds,
 			openActivity,
@@ -433,12 +440,10 @@ export const ChatSessionView = forwardRef<
 	const tapHandlers = useTapHandlers(onTap);
 	const columnInset = useColumnInset(16);
 
-	const [attached, setAttached] = useState(false);
-	if (chat.connection === "open" && !attached) setAttached(true);
 	const banner =
-		session?.status === "dead"
+		chrome.banner === "ended"
 			? t({ message: "This chat has ended." })
-			: attached && chat.connection !== "open" && chat.status === "ready"
+			: chrome.banner === "reconnecting"
 				? t({ message: "Reconnecting…" })
 				: null;
 

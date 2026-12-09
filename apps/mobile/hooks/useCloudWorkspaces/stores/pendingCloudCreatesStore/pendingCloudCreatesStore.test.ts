@@ -16,3 +16,16 @@ test("a pending create shows until the list has the row", () => {
 	expect(statuses([row("old", "asleep")])).toEqual(["provisioning", "asleep"]);
 	expect(statuses([row("new", "awake")])).toEqual(["awake"]);
 });
+
+test("a second rejection is a new failure, so the screen returns its text again", () => {
+	const { put } = usePendingCloudCreatesStore.getState();
+	const failure = () => ({ message: "no", text: "hi", request: {} as never });
+	put("again", { failure: failure() });
+	const first = usePendingCloudCreatesStore.getState().byId.again?.failure;
+	put("again", { failure: failure() });
+	expect(usePendingCloudCreatesStore.getState().byId.again?.failure).not.toBe(
+		first,
+	);
+	put("again", { failure: null });
+	expect(usePendingCloudCreatesStore.getState().byId.again).toBeUndefined();
+});

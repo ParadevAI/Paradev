@@ -16,7 +16,6 @@ import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { ChatNotice } from "./components/ChatNotice";
 import { ConnectionPill } from "./components/ConnectionPill";
-import { HistoryFailedRow } from "./components/HistoryFailedRow";
 import { useCountdown } from "./hooks/useCountdown";
 
 const PILL_SPACE = 46;
@@ -122,7 +121,7 @@ export function StoredChatView({
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
 							history === "loaded" ? null : (
-								<HistoryFailedRow
+								<ChatNotice
 									onRetry={onRetryHistory}
 									retrying={history === "retrying"}
 								/>
