@@ -3,7 +3,6 @@ import RFB from "@novnc/novnc";
 import { Button } from "@superset/ui/button";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { HiOutlineCursorArrowRays } from "react-icons/hi2";
-import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceWsToken } from "renderer/lib/host-service-auth";
 import { onHostReconnect } from "renderer/routes/_authenticated/_dashboard/utils/onHostReconnect";
@@ -11,7 +10,7 @@ import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspac
 import { useTerminalTheme } from "renderer/stores/theme";
 import { desktopRetryDelayMs } from "./utils/desktopRetryDelayMs";
 
-type Status = "connecting" | "connected" | "unavailable" | "error";
+export type Status = "connecting" | "connected" | "unavailable" | "error";
 
 interface DesktopPaneProps {
 	/** The gate address of the sandbox's host-service, which serves the display. */
@@ -36,29 +35,27 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const rfbRef = useRef<RFB | null>(null);
 	const [status, setStatus] = useState<Status>("connecting");
+	const [failed, setFailed] = useState<Status | null>(null);
 	const [detail, setDetail] = useState<string | null>(null);
 	const [controlling, setControlling] = useState(false);
 	const [attempt, setAttempt] = useState(0);
 	const retries = useRef(0);
-	const { workspace } = useWorkspace();
-	const hostUrl = useWorkspaceHostUrl(workspace.id);
+	const { workspace, hostUrl } = useWorkspace();
 	// The display is letterboxed inside the pane; the terminal's background is
 	// the surface every other pane in the workspace already sits on.
 	const background = useTerminalTheme()?.background ?? "#151110";
+	const shown = failed ?? status;
 
 	const retryNow = useEffectEvent(() => {
-		if (desktopRetryDelayMs(status, true, 0) === null) return;
+		if (status !== "error" && status !== "unavailable") return;
 		retries.current = 0;
 		setAttempt((count) => count + 1);
 	});
 	useEffect(() => {
-		if (!hostUrl) return;
 		const targets = [{ workspaceId: workspace.id, hostUrl }];
 		return onHostReconnect(targets, getHostEventBus, retryNow);
 	}, [hostUrl, workspace.id]);
-
 	useEffect(() => {
-		if (!hostUrl) return;
 		const open =
 			getHostEventBus(hostUrl).getConnectionStatus().state === "open";
 		const delay = desktopRetryDelayMs(status, open, retries.current);
@@ -100,13 +97,16 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 
 		const onConnect = () => {
 			retries.current = 0;
+			setFailed(null);
 			setStatus("connected");
 		};
 		const onDisconnect = (event: CustomEvent<{ clean: boolean }>) => {
 			// A clean close means websockify answered and the VNC server behind it
 			// was not there: the ordinary case on a box whose desktop is still
 			// coming up or never did.
-			setStatus(event.detail.clean ? "unavailable" : "error");
+			const next = event.detail.clean ? "unavailable" : "error";
+			setStatus(next);
+			setFailed(next);
 		};
 		rfb.addEventListener("connect", onConnect);
 		rfb.addEventListener("disconnect", onDisconnect);
@@ -156,13 +156,13 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 			{status !== "connected" && (
 				<div className="absolute inset-0 flex items-center justify-center bg-background/95">
 					<div className="max-w-sm px-6 text-center text-sm text-muted-foreground">
-						{status === "connecting" && (
+						{shown === "connecting" && (
 							<Trans>Connecting to the desktop…</Trans>
 						)}
-						{status === "unavailable" && (
+						{shown === "unavailable" && (
 							<Trans>No desktop session is running in this sandbox.</Trans>
 						)}
-						{status === "error" && <Trans>Could not reach the desktop.</Trans>}
+						{shown === "error" && <Trans>Could not reach the desktop.</Trans>}
 						{detail && <div className="mt-2 text-xs opacity-70">{detail}</div>}
 					</div>
 				</div>

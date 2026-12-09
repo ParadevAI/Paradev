@@ -1,12 +1,10 @@
-const FIRST_RETRY_MS = 1_000;
-const MAX_RETRY_MS = 10_000;
+import type { Status } from "../../DesktopPane";
 
 export function desktopRetryDelayMs(
-	status: string,
+	status: Status,
 	hostOpen: boolean,
 	retries: number,
 ): number | null {
-	if (!hostOpen || (status !== "error" && status !== "unavailable"))
-		return null;
-	return Math.min(FIRST_RETRY_MS * 2 ** retries, MAX_RETRY_MS);
+	if (!hostOpen || status !== "error") return null;
+	return Math.min(1_000 * 2 ** retries, 10_000);
 }
