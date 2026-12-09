@@ -1,8 +1,8 @@
 ---
 title: "Conductorの代替ツールおすすめ（2026年）"
-description: "ConductorはMetaに加わり、サービスを段階的に終了します。AIコーディングエージェントを並列で実行するための代替ツールとして、Paradev、Orca、Emdash、Nimbalyst、Claude Squad、cmuxを、対応エージェント、プラットフォーム、モバイル、ライセンスで比較します。"
+description: "ConductorはMetaに加わり、サービスを終了しないとしています。AIコーディングエージェントを並列で実行するための代替ツールとして、Paradev、Orca、Emdash、Nimbalyst、Claude Squad、cmuxを、対応エージェント、プラットフォーム、モバイル、ライセンスで比較します。"
 date: 2026-07-13
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - conductor
@@ -25,9 +25,9 @@ keywords:
   - agentic ide
 ---
 
-2026年11月4日、ConductorはMetaに加わることを発表しました。同日以降、Conductorは新規登録を受け付けておらず、アプリもダウンロードできなくなっています。Conductor Cloudは2026年11月13日に読み取り専用になり、2026年11月20日に終了します。ローカルのMacアプリは2027年初めまで新しいモデルと重大なバグの修正を受け、その後段階的に終了します。[Conductorの発表](https://www.conductor.build/announcement)をご覧ください。
+2026年11月4日、ConductorはMetaに加わることを[発表](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta)しました。2026年11月13日には、変更履歴で[「Conductor isn't shutting down」](https://www.conductor.build/changelog/0.94.2-conductor-is-back)（サービスは終了しない）と伝えています。[公式サイト](https://www.conductor.build/)には現在「Conductor from Meta」と表示され、Macアプリと[Conductor Cloud](https://www.conductor.build/docs/cloud)を提供しています。
 
-Conductorは、Claude Code、Codex、Cursor、OpenCodeをMac上の並列のワークスペースで動かしていました。そのワークフローの移行先が必要なら、Paradevは並列のワークツリー、差分レビュー、アプリ内ブラウザ、スケジュール実行のオートメーションを1つのデスクトップワークスペースで提供し、任意のCLIエージェントを自分のマシンまたはクラウドワークスペースで動かせます。
+Conductorは、Claude Code、Codex、Cursor、OpenCodeをMac上の並列のワークスペースで動かします。そのワークフローを移したいなら、Paradevは並列のワークツリー、差分レビュー、アプリ内ブラウザ、スケジュール実行のオートメーションを1つのデスクトップワークスペースで提供し、任意のCLIエージェントを自分のマシンまたはクラウドワークスペースで動かせます。
 
 **おすすめ：Conductorの並列ワークスペースのモデルを、任意のCLIエージェントと自分のホストで使いたいならParadevを選んでください。** 以下の代替ツールは、Windowsへの対応を含む他のニーズに応えます。
 
@@ -39,7 +39,7 @@ Conductorは、Claude Code、Codex、Cursor、OpenCodeをMac上の並列のワ�
 
 | 代替ツール | 向いている用途 | プラットフォーム | ライセンス |
 |---|---|---|---|
-| **Conductor** | 既存ユーザーのみ。Metaに合流し、新規ユーザーの受け付けを終了 | macOS | プロプライエタリ |
+| **Conductor** | Macでの並列エージェントとConductor Cloud | macOS | プロプライエタリ |
 | **Paradev** | 任意のCLIエージェント、自分のホストとクラウドワークスペース、レビュー、オートメーション | macOS、実験的なLinux AppImage、Windowsは未対応、iPhone、iPad、Android | オープンソース（MIT） |
 | **Orca** | モバイルアプリ付きの無料のクロスプラットフォームのデスクトップADE | macOS、Windows、Linux + iOS/Android | オープンソース（MIT） |
 | **Emdash** | Issueトラッカーからタスクを取り込めるオープンソースのADE | macOS、Windows、Linux | オープンソース（Apache-2.0） |
@@ -49,16 +49,7 @@ Conductorは、Claude Code、Codex、Cursor、OpenCodeをMac上の並列のワ�
 
 ## Conductorの代替ツールを探す理由
 
-最大の理由はサービスの終了です。Conductorが公表した日程は次のとおりです。
-
-| 日付 | 変更内容 |
-|---|---|
-| 2026年11月4日 | 新規登録とダウンロードを停止。無料ユーザーはアップグレード不可。Proユーザーは無料でProの機能を引き続き利用可能。 |
-| 2026年11月13日 | Conductor Cloudが読み取り専用に。チャットの閲覧とエクスポートは可能だが、メッセージは送信不可。有効なサブスクリプションの契約者には返金。 |
-| 2026年11月20日 | Conductor Cloudが終了し、Conductorはクラウドのデータの削除を開始。 |
-| 2027年初め | ローカルのMacアプリへの新しいモデルと重大なバグ修正の提供が終わり、その後段階的に終了。 |
-
-Conductorは、来年初めにチームが新しいものを出すとしています。それまでの間、既存ユーザーには作業の移行先が必要です。この発表の前から代替ツールが探されていた理由も、引き続き当てはまります。
+11月4日の発表では、当初Conductor Cloudを段階的に終了する予定が示されていました。その後Conductorはこの計画を撤回し、変更履歴で[「Conductor isn't shutting down」](https://www.conductor.build/changelog/0.94.2-conductor-is-back)と伝えています。Conductor Cloudも引き続き提供されています。このニュースをきっかけに移行を考えるチームもあり、以前からの代替ツールを探す理由も引き続き当てはまります。
 
 - **他のエージェント。** Conductorの[ドキュメント](https://www.conductor.build/docs)に記載されているエージェントは、Claude Code、Codex、Cursor、OpenCodeの4つです。Copilot CLI、Gemini CLI、Amp、Droid、またはカスタムのCLIエージェントを使っている場合もあるでしょう。
 - **自分のマシン。** 自分が所有するデスクトップやサーバーでエージェントを動かし続け、スマートフォンからアクセスしたい。
@@ -66,7 +57,7 @@ Conductorは、来年初めにチームが新しいものを出すとしてい�
 
 ## Conductorからの移行
 
-現在Conductorを使っている場合は、2026年11月20日までにConductor Cloudから必要なものをエクスポートしてください。Paradevには2つの移行ガイドがあります。
+現在Conductorを使っていて移行したい場合、Paradevには2つの移行ガイドがあります。
 
 - ローカルのMacアプリ向けの[Conductorからの移行](https://docs.paradev.com/migrate-from-conductor)。
 - クラウドワークスペース向けの[Conductor Cloudからの移行](https://docs.paradev.com/migrate-from-conductor-cloud)。
@@ -120,7 +111,7 @@ cmuxは、Ghosttyベースのエージェントのセッション向けmacOSタ�
 
 ## 結論
 
-Conductorは完成度の高いMacアプリで、多くのチームがそのうえにワークフローを築いてきました。現在は新規ユーザーの受け付けを終了しており、Conductor Cloudは2026年11月20日に終了します。同じ並列ワークスペースのモデルを、任意のCLIエージェントで、自分のマシンまたはクラウドで使い、レビュー、ブラウザ、オートメーションを1か所で扱いたいならParadevを選んでください。よく知っている小さなタスクを実行し、レビューの手順をConductorで使っていたものと比較してください。より広い選択肢については[エージェント型IDEのおすすめ（2026年）](/compare/best-agentic-ide)をご覧ください。
+Conductorは完成度の高いMacアプリで、多くのチームがそのうえにワークフローを築いてきました。Metaに加わった後も、MacアプリとConductor Cloudを提供しています。同じ並列ワークスペースのモデルを、任意のCLIエージェントで、自分のマシンまたはクラウドで使い、レビュー、ブラウザ、オートメーションを1か所で扱いたいならParadevを選んでください。よく知っている小さなタスクを実行し、レビューの手順をConductorで使っていたものと比較してください。より広い選択肢については[エージェント型IDEのおすすめ（2026年）](/compare/best-agentic-ide)をご覧ください。
 
 ## まず試すこと
 
@@ -137,11 +128,11 @@ Conductorは完成度の高いMacアプリで、多くのチームがそのう�
 
 ### Conductorはサービスを終了しますか？
 
-ConductorはMetaに加わります。2026年11月4日以降、新規登録を受け付けておらず、アプリもダウンロードできなくなっています。Conductor Cloudは2026年11月13日に読み取り専用になり、2026年11月20日に終了します。ローカルのMacアプリは2027年初めまで新しいモデルと重大なバグの修正を受け、その後段階的に終了します。
+いいえ。Conductorは2026年11月4日にMetaに加わることを[発表](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta)し、2026年11月13日には変更履歴で[「Conductor isn't shutting down」](https://www.conductor.build/changelog/0.94.2-conductor-is-back)と伝えています。公式サイトではMacアプリと[Conductor Cloud](https://www.conductor.build/docs/cloud)を提供しています。
 
 ### ConductorからParadevに移行するには？
 
-ローカルのMacアプリは[Conductorからの移行](https://docs.paradev.com/migrate-from-conductor)、クラウドワークスペースは[Conductor Cloudからの移行](https://docs.paradev.com/migrate-from-conductor-cloud)に沿って進めてください。クラウドのチャットは2026年11月20日までにエクスポートしてください。
+ローカルのMacアプリは[Conductorからの移行](https://docs.paradev.com/migrate-from-conductor)、クラウドワークスペースは[Conductor Cloudからの移行](https://docs.paradev.com/migrate-from-conductor-cloud)に沿って進めてください。
 
 ### Conductorの代替ツールで一番良いものは何ですか？
 
@@ -153,7 +144,7 @@ ConductorはMetaに加わります。2026年11月4日以降、新規登録を受
 
 ### WindowsやLinuxで使えるConductorの代替ツールはありますか？
 
-Orca、Emdash、NimbalystはmacOS、Windows、Linuxで動きます。ParadevはmacOSで動き、Linuxにも実験的に対応しています。Windowsにはまだ対応していません。ConductorはMac専用で、現在は新規ユーザーの受け付けを終了しています。
+Orca、Emdash、NimbalystはmacOS、Windows、Linuxで動きます。ParadevはmacOSで動き、Linuxにも実験的に対応しています。Windowsにはまだ対応していません。Conductorのデスクトップアプリが動くのはMacのみです。
 
 ### Claude CodeとCodex以外のエージェントを動かせるConductorの代替ツールはどれですか？
 

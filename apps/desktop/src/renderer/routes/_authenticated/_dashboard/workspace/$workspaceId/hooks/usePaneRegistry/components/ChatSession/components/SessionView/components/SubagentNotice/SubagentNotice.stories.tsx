@@ -94,13 +94,13 @@ export const UnbrokenNames: Story = {
 	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
 };
 
-/** Known bug: the Stop button loses its icon and its label spills out. */
 export const Narrow: Story = {
 	parameters: { paneWidth: 320 },
 	args: {
 		parentTitle: LONG_TITLE,
 		target: { name: "Explore", blockedBy: "agent", onStop: fn() },
 	},
+	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
 };
 
 export const NarrowWithoutStop: Story = {

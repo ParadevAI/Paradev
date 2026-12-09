@@ -5,12 +5,13 @@ import {
 	expectReachableByTab,
 	expectSoundLayout,
 } from "renderer/lib/storybook/layoutChecks";
-import { expect, fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { SessionModeProvider } from "../../providers/SessionModeProvider";
 import { ApprovalRow } from "./ApprovalRow";
 import {
 	ACP_OPTIONS,
 	approval,
+	LONG_COMMAND,
 	LONG_TITLE,
 	shellCall,
 	UNBROKEN_PATH,
@@ -37,6 +38,7 @@ const card = (canvasElement: HTMLElement) =>
 	canvasElement;
 
 export const Pending: Story = {
+	tags: ["screenshot"],
 	play: async ({ args, canvasElement }) => {
 		const allow = within(canvasElement).getByRole("button", {
 			name: i18n._(msg({ message: "Allow" })),
@@ -53,6 +55,24 @@ export const PendingCommand: Story = {
 	args: {
 		item: approval({ title: "bun run test --filter=@superset/desktop" }),
 		target: shellCall,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const command = canvas.getByText("bun run test --filter=@superset/desktop");
+		await new Promise(requestAnimationFrame);
+		await new Promise(requestAnimationFrame);
+		canvas
+			.getAllByRole("button")
+			.find(
+				(button) =>
+					command.compareDocumentPosition(button) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			)
+			?.focus();
+		await userEvent.tab({ shift: true });
+		const scroller = command.closest<HTMLElement>("[tabindex]");
+		await expect(scroller?.tabIndex).toBe(-1);
+		await expect(scroller).not.toHaveFocus();
 	},
 };
 
@@ -92,6 +112,7 @@ export const PendingWithDetail: Story = {
 };
 
 export const PendingAgentOptions: Story = {
+	tags: ["screenshot"],
 	args: { item: approval({ options: ACP_OPTIONS }) },
 };
 
@@ -100,6 +121,7 @@ export const PendingAsker: Story = {
 };
 
 export const AnsweredAllowed: Story = {
+	tags: ["screenshot"],
 	args: {
 		item: approval({ status: "answered", decision: { type: "accept" } }),
 	},
@@ -187,11 +209,16 @@ export const LongTextPending: Story = {
 		),
 };
 
-/** Known bug: the unbroken title runs out of the card on the right. */
+/** An unbroken title wraps inside the card, like the reason below it. */
 export const UnbrokenPathPending: Story = {
 	args: {
 		item: approval({ title: UNBROKEN_PATH, reason: UNBROKEN_PATH }),
 	},
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const UnbrokenCommandPending: Story = {
@@ -204,6 +231,51 @@ export const UnbrokenCommandPending: Story = {
 			card(canvasElement),
 			canvasElement.querySelector("[data-testid=pane]"),
 		),
+};
+
+const fadesAtEdge = (box: HTMLElement, edge: "top" | "bottom") => {
+	const edgeOf = (rect: DOMRect) => (edge === "top" ? rect.top : rect.bottom);
+	const boxRect = box.getBoundingClientRect();
+	return [
+		...(box.parentElement?.querySelectorAll<HTMLElement>("[aria-hidden]") ??
+			[]),
+	].some((fade) => {
+		const rect = fade.getBoundingClientRect();
+		return (
+			rect.height > 0 &&
+			rect.width >= boxRect.width - 1 &&
+			Math.abs(edgeOf(rect) - edgeOf(boxRect)) <= 1
+		);
+	});
+};
+
+/** A command taller than its box fades at the cut edge, takes focus from the keyboard and scrolls to its end. */
+export const LongCommandPending: Story = {
+	parameters: { paneWidth: 320 },
+	args: { item: approval({ title: LONG_COMMAND }), target: shellCall },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		let box: HTMLElement | null = canvas.getByText(LONG_COMMAND);
+		while (box && box.scrollHeight <= box.clientHeight) box = box.parentElement;
+		if (!box) throw new Error("The command is not cut");
+		const scroller = box;
+		await waitFor(() => expect(fadesAtEdge(scroller, "bottom")).toBe(true));
+		canvas
+			.getAllByRole("button")
+			.find(
+				(button) =>
+					scroller.compareDocumentPosition(button) &
+					Node.DOCUMENT_POSITION_FOLLOWING,
+			)
+			?.focus();
+		await userEvent.tab({ shift: true });
+		await expect(scroller).toHaveFocus();
+		scroller.scrollTop = scroller.scrollHeight;
+		await waitFor(() => {
+			expect(fadesAtEdge(scroller, "bottom")).toBe(false);
+			expect(fadesAtEdge(scroller, "top")).toBe(true);
+		});
+	},
 };
 
 export const LongTitleAnswered: Story = {
@@ -247,6 +319,7 @@ export const ManyLongOptions: Story = {
 };
 
 export const NarrowPending: Story = {
+	tags: ["screenshot"],
 	parameters: { paneWidth: 320 },
 	args: {
 		item: approval({ title: LONG_TITLE, reason: "Outside the workspace." }),
@@ -266,6 +339,7 @@ export const NarrowPending: Story = {
 };
 
 export const NarrowAgentOptions: Story = {
+	tags: ["screenshot"],
 	parameters: { paneWidth: 320 },
 	args: { asker: "Explore", item: approval({ options: ACP_OPTIONS }) },
 	play: async ({ canvasElement }) =>
@@ -276,6 +350,7 @@ export const NarrowAgentOptions: Story = {
 };
 
 export const NarrowAnswered: Story = {
+	tags: ["screenshot"],
 	parameters: { paneWidth: 320 },
 	args: {
 		item: approval({
@@ -303,6 +378,7 @@ export const WidePending: Story = {
 
 /** Known bug: in German the button row does not wrap, so Deny is pushed out of the card on the left. */
 export const NarrowPendingGerman: Story = {
+	tags: ["screenshot"],
 	globals: { locale: "de" },
 	parameters: { paneWidth: 320 },
 	args: { item: approval({ reason: "Outside the workspace." }) },

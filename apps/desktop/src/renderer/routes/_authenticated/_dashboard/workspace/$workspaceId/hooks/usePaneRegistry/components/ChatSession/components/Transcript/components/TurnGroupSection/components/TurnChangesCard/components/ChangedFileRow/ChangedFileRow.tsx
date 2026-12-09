@@ -52,7 +52,7 @@ export function ChangedFileRow({
 						<FileIcon className="size-3.5 shrink-0" fileName={place.name} />
 						<span className="flex min-w-0 items-baseline">
 							{place.directory && (
-								<TruncateStart className="shrink text-muted-foreground/70 after:content-[var(--bidi-mark)]">
+								<TruncateStart className="shrink text-muted-foreground/70">
 									{`${place.directory}/`}
 								</TruncateStart>
 							)}

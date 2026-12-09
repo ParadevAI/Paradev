@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Item } from "@superset/chat/protocol";
+import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import { expect, userEvent, within } from "storybook/test";
 import {
 	expectContentInside,
-	expectNoPageScroll,
 	NARROW_PANE_PX,
 	Pane,
 	STORY_TIME_MS,
@@ -54,15 +54,16 @@ export const Expanded: Story = {
 	},
 };
 
-/** Known bug: the long kind in the summary runs past the card border. */
+/** The long kind in the summary wraps inside the card. */
 export const LargeItemNarrow: Story = {
 	args: { item: LARGE },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
 		await userEvent.click(within(canvasElement).getByText(/Unsupported item/));
-		await expect(storyPane(canvasElement).querySelector("pre")).toBeVisible();
-		expectContentInside(storyPane(canvasElement));
-		expectNoPageScroll();
+		const pane = storyPane(canvasElement);
+		await expect(pane.querySelector("pre")).toBeVisible();
+		expectContentInside(pane);
+		expectSoundLayout(pane.querySelector("details") as Element, pane);
 	},
 };
 

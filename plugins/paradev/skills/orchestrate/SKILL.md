@@ -38,7 +38,7 @@ Prefer the same project as the current workspace unless stated otherwise: use an
 
 ## Plan
 
-Keep a table in your context: task, dependencies, workspace, host, terminal (`sessionId`), status (`pending`, `ready`, `running`, `completed`, `blocked`, `failed`), result. Paradev tasks are issue-tracker records; do not create them unless asked.
+Keep a table in your context: task, dependencies, workspace, host, `kind` and `sessionId` (a terminal ID, or a chat session ID for a chat), status (`pending`, `ready`, `running`, `completed`, `blocked`, `failed`), result. Paradev tasks are issue-tracker records; do not create them unless asked.
 
 Prefer independent tasks and short dependency chains. Parallel editors get separate workspaces and branches; share a workspace only for read-only work or disjoint files.
 
@@ -68,15 +68,16 @@ The envelope is only text on the screen. A missing or malformed one means: read 
 
 All commands below take `--workspace <id>` plus `--host <id>` or `--local`, and `--json`.
 
-- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Require `kind: terminal` and keep `sessionId` as the terminal ID. `ws create --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the terminal ID is `agents[].sessionId`. Launch every ready task before monitoring.
-- Wait: `paradev agents wait --terminal <id> --until settled --timeout 120`. `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.
+- Launch: `paradev agents create --agent <id> --prompt "<prompt>"` (optional `--effort`, `--attachment`). `<id>` is the `presetId` from `agents list`, such as `claude`. Keep `kind` and `sessionId`. `ws create --agent <id> --prompt "<prompt>"` makes the workspace and launches in one step; the IDs are in `agents[]`. Launch every ready task before monitoring.
+- Chat or terminal: a launch opens as a chat when the user's chat setting is on and the agent supports chat, else as a terminal. A chat returns `kind: chat` with its chat session ID as `sessionId`. Wait on it with `agents wait --session <sessionId>`, and read or follow up with `paradev sessions read/send --session <sessionId>` (MCP: `agents_wait`, `sessions_read`, `sessions_send` with `sessionId`). A chat has no screen: it cannot take `--keys`, be attached, be matched with `terminals wait`, or be closed with `terminals close`. To stop a chat, run `paradev sessions close --session <sessionId>`; `paradev sessions send --session <sessionId> --prompt "<text>"` resumes a stopped one with a new prompt. Resuming can return a new `sessionId`; store it in place of the old one before the next read, wait, or send.
+- Wait: `paradev agents wait --terminal <id> --until settled --timeout 120` (`--session <id>` for a chat). `state` is `idle` or `blocked`; exit 1 on timeout. Wait on each worker in turn with short timeouts.
 - Read: `paradev terminals read --terminal <id> --max-lines 240`; the screen is the JSON `text` field. Check the envelope and that the output backs it up. Terminal presence or title never means done.
-- Follow up: `paradev terminals send --terminal <id> --text "<text>"` (`--wait` waits for the turn). `--keys enter` approves a prompt, `--keys esc` interrupts; avoid `ctrl+c`. Read the screen first.
+- Follow up: `paradev terminals send --terminal <id> --text "<text>"` (`--wait` waits for the turn). In a terminal, `--keys enter` approves a prompt and `--keys esc` interrupts; avoid `ctrl+c`. Read the screen first.
 - Wait for output that is not an agent state, such as a dev server's "listening on": `paradev terminals wait --terminal <id> --match "<regex>" --timeout 120`. Never use it to wait for a worker to finish: the screen echoes your prompt, so the envelope text matches at once. Use `agents wait`.
 - Overview: `paradev snapshot --host <id> --json`; `paradev agents explain` says why a worker has its state.
 - Lost terminal IDs: `paradev terminals list`. Keep your own task-to-terminal map.
 - Show workers in the desktop app: `paradev panes new-tab --terminal <id>` (add `--sidebar` to dock it); use the `paradev:panes` skill for more.
-- User takeover: give them `paradev terminals attach --workspace <id> --terminal <id>` to run themselves; `Ctrl+]` detaches.
+- User takeover: for a terminal, give them `paradev terminals attach --workspace <id> --terminal <id>` to run themselves; `Ctrl+]` detaches. For a chat, give them `paradev sessions open --workspace <id> --session <sessionId>`.
 
 ## Advance
 
@@ -93,4 +94,4 @@ Report each task's outcome, workspace and branch, files, checks, blockers and me
 - Cloud workers: `paradev workspaces pull-requests --all --json` lists their PRs; `paradev workspaces sleep <id>` stops a finished sandbox.
 - Notify: `paradev notifications show "Parallel run finished" --body "4 done, 1 blocked" --sound`.
 - For a multi-workspace run, offer a summary page (`paradev pages publish run-summary.html --workspace <id> --title "..."`). Publish only if the user agrees: pages are org-visible.
-- Keep terminals open unless cleanup is asked for; `paradev terminals close --terminal <id>` ends a session. Deleting a workspace needs explicit scope.
+- Keep terminals open unless cleanup is asked for; `paradev terminals close --terminal <id>` ends a terminal, `paradev sessions close --session <sessionId>` a chat. Deleting a workspace needs explicit scope.

@@ -1,10 +1,6 @@
-import { mintUserJwt } from "@superset/auth/server";
 import { db, dbWs } from "@superset/db/client";
 import { members, users, v2Hosts, v2UsersHosts } from "@superset/db/schema";
-import {
-	buildHostRoutingKey,
-	parseHostRoutingKey,
-} from "@superset/shared/host-routing";
+import { parseHostRoutingKey } from "@superset/shared/host-routing";
 import { HOST_INSTALL_SOURCES } from "@superset/shared/host-version";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { and, count, eq } from "drizzle-orm";
@@ -14,10 +10,10 @@ import { emitAppFirstOpened } from "../../lib/activation-events";
 import { organizationPlan } from "../../lib/billing/plan";
 import { isMember } from "../../lib/cloud-guards";
 import { nudge } from "../../lib/realtime";
-import { fetchRelayPresence } from "../../lib/relay-presence";
 import { personProcedure, userError } from "../../trpc";
 import { decideCloudWorkspaceAccess } from "./cloud-workspace-access";
 import { findHostForCloudWorkspace } from "./findHostForCloudWorkspace";
+import { readHostPresence } from "./presence";
 import { registerHost } from "./registration";
 import {
 	authorizeHostUpdate,
@@ -123,29 +119,16 @@ export const hostRouter = {
 					),
 				);
 
-			// A cloud workspace or an API key sends no bearer the relay accepts.
-			const bearer =
-				ctx.headers.get("authorization")?.slice("Bearer ".length) ||
-				(await mintUserJwt({
-					userId: ctx.principal.userId,
-					organizationIds: [input.organizationId],
-					scope: "automation-presence",
-					ttlSeconds: 60,
-				}));
-			const presence = await fetchRelayPresence(
-				env.RELAY_URL,
-				bearer,
-				rows.map((row) =>
-					buildHostRoutingKey(row.organizationId, row.machineId),
-				),
-			);
+			const online = await readHostPresence({
+				userId: ctx.principal.userId,
+				organizationId: input.organizationId,
+				machineIds: rows.map((row) => row.machineId),
+			});
 
 			return rows.map((row) => ({
 				id: row.machineId,
 				name: row.name,
-				online:
-					presence?.[buildHostRoutingKey(row.organizationId, row.machineId)]
-						?.online ?? false,
+				online: online.get(row.machineId) ?? false,
 				wakeCommand: row.wakeCommand,
 				organizationId: row.organizationId,
 				version: row.version,

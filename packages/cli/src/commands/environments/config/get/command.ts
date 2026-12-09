@@ -1,7 +1,10 @@
-import { CLIError, positional } from "@superset/cli-framework";
+import { positional } from "@superset/cli-framework";
+import { environmentsConfigGet } from "@superset/tools/operations/environments/config/get";
 import { command } from "../../../../lib/command";
-import { resolveEnvironment } from "../../../../lib/environments";
-import { keyValue, storedConfig } from "../configKeys";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 export default command({
 	description:
@@ -13,32 +16,17 @@ export default command({
 		),
 	],
 	run: async ({ ctx, args }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const environment = await resolveEnvironment(
-			ctx.api,
-			organizationId,
-			args.environment as string,
+		const {
+			data: { name: _name, ...data },
+			message,
+		} = await runOperation(
+			environmentsConfigGet,
+			{
+				environmentId: args.environment as string,
+				key: (args.key as string | undefined) ?? undefined,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
 		);
-		const key = args.key as string | undefined;
-		if (!key) {
-			return {
-				data: { config: environment.config },
-				message:
-					environment.config?.trimEnd() ??
-					`${environment.name} has no config; the cloud reads the primary repository's .paradev/config.toml`,
-			};
-		}
-		const value = keyValue(storedConfig(environment.config), key);
-		if (value === undefined) {
-			throw new CLIError(`${key} is not set on ${environment.name}`);
-		}
-		return {
-			data: { key, value },
-			message:
-				typeof value === "string" ? value : JSON.stringify(value, null, 2),
-		};
+		return { data, message };
 	},
 });

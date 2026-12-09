@@ -1,5 +1,10 @@
 import { number, string, table } from "@superset/cli-framework";
+import { organizationMembersList } from "@superset/tools/operations/organization/members-list";
 import { command } from "../../../../lib/command";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 export default command({
 	description: "List members of the active organization",
@@ -14,9 +19,11 @@ export default command({
 			["NAME", "EMAIL", "ROLE", "ID"],
 		),
 	run: async ({ ctx, options }) => {
-		return ctx.api.organization.members.list.query({
-			search: options.search ?? undefined,
-			limit: options.limit,
-		});
+		const { data } = await runOperation(
+			organizationMembersList,
+			{ search: options.search ?? undefined, limit: options.limit },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
+		return data.members;
 	},
 });

@@ -3,7 +3,9 @@ import { expect, fn, userEvent, within } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { LONG_PATH } from "../../../../../ToolCallRow/fixtures";
 import {
+	expectEllipsisWhereCut,
 	expectLaidOut,
+	expectReadsInOrder,
 	NARROW_PANE,
 	paneDecorator,
 } from "../../../../../ToolCallRow/storyChecks";
@@ -34,6 +36,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const OpensFile: Story = {
+	tags: ["screenshot"],
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
 			within(canvasElement).getByRole("button", { name: "total.ts" }),
@@ -54,16 +57,42 @@ export const BigStats: Story = {
 };
 
 export const LongDirectoryNarrow: Story = {
+	tags: ["screenshot"],
 	args: {
 		path: `${LONG_PATH.slice(0, LONG_PATH.lastIndexOf("/"))}/index.ts`,
 		stats: { additions: 1_204, deletions: 988 },
 	},
 	parameters: { paneWidth: NARROW_PANE },
-	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
+	play: async ({ canvasElement }) => {
+		await expectLaidOut(canvasElement);
+		const name = within(canvasElement).getByText("index.ts");
+		await expect(name.scrollWidth).toBeLessThanOrEqual(name.clientWidth);
+	},
 };
 
-/** Known bug: the name does not shrink, so the copy button and stats leave the card. */
 export const LongFileNameNarrow: Story = {
 	args: { path: LONG_PATH, stats: { additions: 1_204, deletions: 988 } },
 	parameters: { paneWidth: NARROW_PANE },
+	play: async ({ canvasElement }) => {
+		await expectLaidOut(canvasElement);
+		await expectEllipsisWhereCut(canvasElement);
+	},
+};
+
+/** A name that ends in punctuation keeps it at the end, in the right-to-left truncating box. */
+export const NameEndsInPunctuation: Story = {
+	args: { path: "/repo/docs/backup~" },
+	play: async ({ canvasElement }) => {
+		await expectReadsInOrder(
+			within(canvasElement).getByRole("button", { name: "backup~" }),
+		);
+	},
+};
+
+export const NameEndsInPunctuationNotOpenable: Story = {
+	args: { path: "/repo/config/settings.json~" },
+	parameters: { noPane: true },
+	play: async ({ canvasElement }) => {
+		await expectReadsInOrder(within(canvasElement).getByText("settings.json~"));
+	},
 };

@@ -10,6 +10,7 @@ let createInput: Record<string, unknown> | undefined;
 let sessionInput: Record<string, unknown> | undefined;
 
 let cloudAvailable = false;
+let experimentalChat = false;
 let hostWorkspaces: Array<{ id: string; projectId: string | null }> = [];
 const WORKSPACE_ENV_KEYS = [
 	"SUPERSET_WORKSPACE_ID",
@@ -66,6 +67,9 @@ function invoke(
 				cloudWorkspace: {
 					available: { query: async () => ({ available: cloudAvailable }) },
 				},
+				userSettings: {
+					get: { query: async () => ({ experimentalChat }) },
+				},
 			},
 			config: { organizationId: "org-1" },
 			bearer: "bearer",
@@ -87,6 +91,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+	experimentalChat = false;
 	for (const [key, value] of savedWorkspaceEnv) {
 		if (value === undefined) delete process.env[key];
 		else process.env[key] = value;
@@ -192,6 +197,12 @@ describe("workspaces create", () => {
 				},
 			],
 		});
+	});
+
+	test("launches the agent as a chat when the user's chat setting is on", async () => {
+		experimentalChat = true;
+		await invoke({ agent: "claude", prompt: "Implement the feature" });
+		expect(createInput).toMatchObject({ agents: [{ surface: "chat" }] });
 	});
 
 	test("forwards effort to the agent launched with the workspace", async () => {

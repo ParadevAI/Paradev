@@ -221,6 +221,74 @@ fi
 `;
 }
 
+const OWN_CLAUDE_SETUP =
+	'"(apiKeyHelper|ANTHROPIC_(BASE_URL|AUTH_TOKEN|API_KEY)|CLAUDE_CODE_USE_[A-Z]+)"[[:space:]]*:';
+
+/**
+ * Claude's settings files win over the environment, so a gateway set there
+ * would receive the Paradev token.
+ */
+function buildOwnClaudeSetupCheck(): string {
+	return `_superset_own_claude_setup() {
+  [ -n "$CLAUDE_CODE_USE_BEDROCK$CLAUDE_CODE_USE_VERTEX$CLAUDE_CODE_USE_FOUNDRY" ] && return 0
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      --) break ;;
+      --settings|--settings=*) return 0 ;;
+    esac
+  done
+  grep -qsE '${OWN_CLAUDE_SETUP}' \\
+    "\${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" \\
+    "$PWD/.claude/settings.json" "$PWD/.claude/settings.local.json" \\
+    "/Library/Application Support/ClaudeCode/managed-settings.json" \\
+    /etc/claude-code/managed-settings.json
+}
+`;
+}
+
+// A box sends the placeholder; its firewall adds the credential.
+export function buildClaudeRouterBlock(
+	supersetBin: string,
+	placeholder: string,
+): string {
+	const bin = quoteSingleShell(supersetBin);
+	const settings = quoteSingleShell(
+		JSON.stringify({ apiKeyHelper: `${bin} auth token` }),
+	);
+	return `${buildOwnClaudeSetupCheck()}_superset_claude_args=()
+if [ -n "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ] && [ "$ANTHROPIC_BASE_URL" = "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ]; then
+  unset ANTHROPIC_BASE_URL
+fi
+unset SUPERSET_ROUTED_ANTHROPIC_BASE_URL
+superset_router_url=""
+if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] \\
+  && [ -z "$ANTHROPIC_BASE_URL" ] && [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ] \\
+  && { [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ] || [ -x ${bin} ]; }; then
+  superset_router_url="$(cat "$SUPERSET_HOME_DIR/state/agent-router-claude-$SUPERSET_ORGANIZATION_ID" 2>/dev/null)"
+fi
+if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
+  export ANTHROPIC_BASE_URL="$superset_router_url/claude"
+  export SUPERSET_ROUTED_ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL"
+  unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY
+  superset_org_header="x-superset-organization-id: $SUPERSET_ORGANIZATION_ID"
+  case "$ANTHROPIC_CUSTOM_HEADERS" in
+    *"$superset_org_header"*) ;;
+    *) export ANTHROPIC_CUSTOM_HEADERS="\${ANTHROPIC_CUSTOM_HEADERS:+$ANTHROPIC_CUSTOM_HEADERS
+}$superset_org_header" ;;
+  esac
+  if [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ]; then
+    export ANTHROPIC_AUTH_TOKEN="${placeholder}"
+  else
+    unset ANTHROPIC_AUTH_TOKEN
+    export CLAUDE_CODE_API_KEY_HELPER_TTL_MS="\${CLAUDE_CODE_API_KEY_HELPER_TTL_MS:-600000}"
+    _superset_claude_args=(--settings ${settings})
+  fi
+fi
+
+`;
+}
+
 function getMissingBinaryMessage(name: string): string {
 	return `Paradev: ${name} not found in PATH. Install it and ensure it is on PATH, then retry.`;
 }

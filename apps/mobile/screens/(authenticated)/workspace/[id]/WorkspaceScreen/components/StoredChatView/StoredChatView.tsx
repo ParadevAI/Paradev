@@ -34,12 +34,12 @@ export function StoredChatView({
 	onTap,
 }: {
 	workspaceId: string;
-	hostUrl: string | undefined;
+	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "waking" | "connecting" | "reconnecting";
+	status: "starting" | "waking" | "connecting" | "reconnecting";
 	history: "loaded" | "failed" | "retrying";
-	onRetry: () => void;
+	onRetry?: () => void;
 	onRetryHistory: () => void;
 	onTap?: () => void;
 }) {
@@ -70,9 +70,11 @@ export function StoredChatView({
 				}
 			: {
 					label:
-						status === "connecting"
-							? t({ message: "Connecting…" })
-							: t({ message: "Reconnecting…" }),
+						status === "starting"
+							? t({ message: "Starting cloud workspace" })
+							: status === "connecting"
+								? t({ message: "Connecting…" })
+								: t({ message: "Reconnecting…" }),
 					detail: undefined,
 					trailing: null,
 				};

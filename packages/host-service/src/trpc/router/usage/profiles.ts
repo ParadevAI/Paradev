@@ -35,8 +35,8 @@ const SCAN_TIME_BUDGET_MS = 1_500;
 const MAX_STATE_FILE_BYTES = 50 * 1024 * 1024;
 
 /**
- * Written inside a profile dir by the add-account command once the
- * provider's API-billing login succeeds (the renderer's addAccountCommand
+ * Written inside a profile dir by the sign-in command once the
+ * provider's API-billing login succeeds (the renderer's apiBillingLoginCommand
  * appends it). It holds the agent id, so a marked `~/.codex-*` home is never
  * mistaken for a Claude profile by the broader Claude dot-dir scan. Its
  * mtime is the login fingerprint, since a re-login rewrites it.

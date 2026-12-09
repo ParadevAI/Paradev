@@ -10,6 +10,7 @@ import { getComparisonPages } from "@/lib/compare";
 import { getAllLegalSlugs, getLegalPage } from "@/lib/legal";
 import { themeListings } from "@/lib/marketplace";
 import { getAllPeople } from "@/lib/people";
+import { isIndexedProfile } from "@/lib/profile-indexing";
 
 async function listProfileHandles() {
 	"use cache";
@@ -122,6 +123,11 @@ export async function buildSitemapGroups(): Promise<
 			url: `${baseUrl}/land/black-friday`,
 			changeFrequency: "weekly",
 			priority: 0.8,
+		},
+		{
+			url: `${baseUrl}/download`,
+			changeFrequency: "weekly",
+			priority: 0.9,
 		},
 		{
 			url: `${baseUrl}/pricing`,
@@ -281,10 +287,15 @@ export async function buildSitemapGroups(): Promise<
 		console.error("[marketing/sitemap] handles error:", error);
 		return [];
 	});
-	// A handle claimed before it was reserved has no page: the proxy only
-	// routes handles that pass isProfileHandle.
+	// An API without the rank field lists handles in token order, so the
+	// position stands in for the rank. A handle claimed before it was reserved
+	// has no page: the proxy only routes handles that pass isProfileHandle.
 	const profilePages: MetadataRoute.Sitemap = handles
-		.filter((profile) => isProfileHandle(profile.handle))
+		.filter(
+			(profile, position) =>
+				isIndexedProfile(profile.rank ?? position + 1) &&
+				isProfileHandle(profile.handle),
+		)
 		.map((profile) => ({
 			url: `${baseUrl}/${profile.handle}`,
 			lastModified: profile.lastPublishedAt ?? undefined,

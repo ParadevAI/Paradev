@@ -32,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"Aggregate agent usage across every developer on the Paradev leaderboard — tokens, cost, cache behaviour and which models people actually reach for.",
+				"Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often.",
 		}),
 	);
 	return {

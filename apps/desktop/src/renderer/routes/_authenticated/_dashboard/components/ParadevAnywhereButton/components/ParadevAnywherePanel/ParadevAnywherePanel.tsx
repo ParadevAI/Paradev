@@ -5,7 +5,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import type { ReactNode } from "react";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
+import {
+	GATED_FEATURES,
+	paywall,
+	usePaywall,
+} from "renderer/components/Paywall";
 import { useOpenNewWorkspaceForHost } from "renderer/hooks/useOpenNewWorkspace";
 import { track } from "renderer/lib/analytics";
 import { CliScene } from "./components/CliScene";
@@ -58,7 +62,7 @@ export function ParadevAnywherePanel({
 			scene: <CloudScene />,
 			open:
 				hasCloud === false
-					? () => navigate({ to: "/settings/billing" })
+					? () => paywall(GATED_FEATURES.CLOUD_WORKSPACES)
 					: () => openNewWorkspaceForHost(CLOUD_HOST_ID),
 		},
 		{

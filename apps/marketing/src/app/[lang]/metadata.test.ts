@@ -4,6 +4,7 @@ import path from "node:path";
 import { SUPPORTED_LOCALES } from "@superset/i18n";
 import { COMPANY } from "@superset/shared/constants";
 import {
+	canonicalUrl,
 	contentLocales,
 	hasLocalizedContent,
 	localizedAlternates,
@@ -23,6 +24,12 @@ describe("indexable locale variants", () => {
 		"/subprocessors",
 		"/terms",
 		"/the-production-run",
+		"/marketplace/themes/brutalist",
+		"/blog",
+		"/changelog",
+		"/compare",
+		"/marketplace/themes",
+		"/team/kiet",
 	])("consolidates untranslated content at %s", (path) => {
 		for (const locale of SUPPORTED_LOCALES) {
 			const alternates = localizedAlternates(locale, path);
@@ -36,8 +43,9 @@ describe("indexable locale variants", () => {
 		"/",
 		"/pricing",
 		"/factory-2026",
-		"/blog",
-		"/compare",
+		"/download",
+		"/stats",
+		"/browser",
 		"/team",
 	])("preserves translated pages at %s", (path) => {
 		const alternates = localizedAlternates("fr", path);
@@ -48,6 +56,22 @@ describe("indexable locale variants", () => {
 			SUPPORTED_LOCALES.length + 1,
 		);
 		expect(hasLocalizedContent(path)).toBe(true);
+	});
+
+	test("gives the Open Graph URL the same canonical as the page", () => {
+		expect(canonicalUrl("fr", "/blog")).toBe(`${COMPANY.MARKETING_URL}/blog`);
+		expect(canonicalUrl("de", "/team/kiet")).toBe(
+			`${COMPANY.MARKETING_URL}/team/kiet`,
+		);
+		expect(canonicalUrl("fr", "/pricing")).toBe(
+			`${COMPANY.MARKETING_URL}/fr/pricing`,
+		);
+		expect(canonicalUrl("en", "/")).toBe(`${COMPANY.MARKETING_URL}/`);
+		for (const path of ["/blog", "/stats", "/team/kiet"]) {
+			expect(canonicalUrl("vi", path)).toBe(
+				localizedAlternates("vi", path).canonical as string,
+			);
+		}
 	});
 
 	test("names the Markdown twin only for a page that has one", () => {

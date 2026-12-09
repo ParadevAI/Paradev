@@ -1,8 +1,8 @@
 ---
 title: "How to Run Multiple Claude Code Agents in Parallel"
-description: "Learn how to run multiple Claude Code sessions at once in separate worktrees. Compare terminal tabs, tmux, manual Git worktrees, and Paradev's orchestration workflow."
+description: "How to run several Claude Code sessions at once, each in its own Git worktree. Compare terminal tabs, tmux, manual worktrees, and Paradev."
 date: 2026-03-20
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-08
 type: "tutorial"
 competitors:
   - claude-code
@@ -16,7 +16,7 @@ keywords:
   - claude code tmux
 ---
 
-Run multiple Claude Code sessions by assigning each task its own Git worktree and branch. Install the project dependencies in each worktree, launch a session there, and review each diff before merging. Separate working directories prevent shared-checkout edits; they do not prevent merge conflicts or isolate shared services.
+Run multiple Claude Code sessions by assigning each task its own [Git worktree](https://git-scm.com/docs/git-worktree) and branch. Install the project dependencies in each worktree, launch a session there, and review each diff before merging. Separate working directories prevent shared-checkout edits; they do not prevent merge conflicts or isolate shared services. Paradev creates the worktree and branch for each task, starts Claude Code in it, and shows every session's diff in one place.
 
 ---
 

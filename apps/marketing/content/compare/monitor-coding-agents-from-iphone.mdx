@@ -1,8 +1,8 @@
 ---
 title: "How to Monitor and Reply to Claude Code and Codex From Your iPhone in 2026"
-description: "Check progress, answer prompts, and send follow-up instructions to Claude Code, Codex, and other agents from an iPhone. Claude Code Remote Control vs a separate workspace with a mobile app, SSH and tmux, and Paradev compared."
+description: "Check on and reply to Claude Code and Codex from an iPhone: Paradev for iPhone, Claude Code Remote Control, and SSH with tmux compared."
 date: 2026-10-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - claude-code
@@ -106,7 +106,7 @@ For Claude Code, the built-in answer is Remote Control push notifications. Run `
 
 For other agents, the common pattern is a hook that posts to a push service. Most CLI agents can run a command on stop or on a permission request. Point that command at ntfy, Pushover, or a Telegram bot to get a buzz on any phone. For Codex on a connected computer, OpenAI's [remote connections page](https://learn.chatgpt.com/docs/remote-connections) says the ChatGPT mobile app notifies you when a task completes or needs your attention. [Coding agent notifications](/compare/coding-agent-notifications) has the config for each route.
 
-Paradev detects these states through lifecycle hooks it installs in each agent's config. Claude Code reports both finished and waiting. Some agents only report finished. On desktop, Paradev [notifies you](https://docs.paradev.com/agent-status) with a sound and a macOS dock badge. On the iPhone, a Live Activity on the Lock Screen lists your agents with **Needs you**, **Working**, or **Review**, while the app is open. It shows up to four agents at once, with attention states first. It does not update in the background yet: after you leave the app it keeps the last status and dims when that status is out of date. If you need your phone to buzz for every prompt, add Remote Control push or a hook script alongside it.
+Paradev detects these states through lifecycle hooks it installs in each agent's config. Claude Code reports both finished and waiting. Some agents only report finished. On desktop, Paradev [notifies you](https://docs.paradev.com/agent-status) with a sound and a macOS dock badge. On the iPhone, a Live Activity on the Lock Screen lists your agents with **Needs you**, **Working**, or **Review**, while the app is open. It shows up to four agents at once, with attention states first. After you leave the app, the Live Activity keeps the last status and dims when that status is out of date. For a push alert on every prompt, add Remote Control push or a hook script alongside it.
 
 ## How can I send follow-up instructions to a coding agent from my phone while it works on my computer?
 

@@ -66,8 +66,8 @@ export const LongLinesWide: Story = {
 	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
 };
 
-/** Known bug: a long file name pushes the copy button and stats out of the card. */
 export const LongFileNameNarrow: Story = {
 	args: { content: diffContent(LONG_PATH) },
 	parameters: { paneWidth: NARROW_PANE },
+	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
 };

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Notice } from "@superset/chat/protocol";
+import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import { expect } from "storybook/test";
 import {
 	expectContentInside,
@@ -42,7 +43,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Info: Story = {};
+export const Info: Story = { tags: ["screenshot"] };
 
 export const Compaction: Story = {
 	args: { item: notice("compaction", "Conversation compacted") },
@@ -70,6 +71,7 @@ export const NoText: Story = {
 };
 
 export const LongTextNarrow: Story = {
+	tags: ["screenshot"],
 	args: { item: notice("compaction", LONG_TEXT) },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
@@ -78,12 +80,12 @@ export const LongTextNarrow: Story = {
 	},
 };
 
-/** Known bug: the path runs out of the pane. */
+/** A long path wraps inside the pane. */
 export const LongPathNarrow: Story = {
 	args: { item: notice("error", LONG_PATH) },
 	parameters: { paneWidth: NARROW_PANE_PX },
-	play: async () => {
-		expectNoPageScroll();
+	play: async ({ canvasElement }) => {
+		expectSoundLayout(storyPane(canvasElement));
 	},
 };
 

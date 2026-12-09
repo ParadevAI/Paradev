@@ -1,5 +1,5 @@
 export type { OrganizationBilling, PaymentState } from "./autumn/billing-state";
-export { listRatePerGbHour } from "./autumn/catalog";
+export { catalogAutumnPlans, listRatePerGbHour } from "./autumn/catalog";
 export {
 	type CloudUsage,
 	type CreditsUsd,

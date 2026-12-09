@@ -60,7 +60,7 @@ type CloudWorkspaceRow = typeof cloudWorkspaces.$inferSelect;
 const SUPERSET_GIT_AUTHOR = { name: BRAND.NAME, email: "noreply@superset.sh" };
 
 /** A size the org no longer offers falls back to its default at the next start. */
-async function boxVcpus(row: CloudWorkspaceRow): Promise<number> {
+export async function boxVcpus(row: CloudWorkspaceRow): Promise<number> {
 	const size =
 		(await resolveMachineSize(
 			row.organizationId,

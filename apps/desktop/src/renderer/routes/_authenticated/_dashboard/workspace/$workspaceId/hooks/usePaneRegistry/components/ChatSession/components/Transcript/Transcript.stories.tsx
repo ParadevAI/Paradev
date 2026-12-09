@@ -64,7 +64,7 @@ const EVERY_KIND_ARGS = {
 	snapshot: everyKindChat().snapshot(),
 	outbox: [
 		outboxEntry("Then tag a release.", "inflight", "outbox-sending"),
-		outboxEntry("And write the changelog entry.", "failed", "outbox-failed"),
+		outboxEntry("And write the changelog entry.", "queued", "outbox-queued"),
 	],
 	height: 2400,
 };

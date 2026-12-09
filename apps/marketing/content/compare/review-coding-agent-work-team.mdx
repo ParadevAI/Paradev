@@ -1,8 +1,8 @@
 ---
 title: "How to Review Coding Agent Work as a Team: Branches, Diffs, and Owners (2026)"
-description: "How a small team tracks ownership, status, and review of work from several coding agents: a branch and a human reviewer per task, diffs compared side by side, and follow-ups before you merge."
+description: "How a small team reviews coding agent work: one branch and one human reviewer per task, diffs in one place, and how Paradev tracks status."
 date: 2026-10-07
-lastUpdated: 2026-12-07
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - codex
@@ -48,7 +48,7 @@ The rest of this page answers the specific questions teams ask when they set thi
 | Paradev | Git worktree and branch per workspace | Changes pane, PR view with checks and merge | Select PR diff lines, send to a running or new agent | `paradev` CLI, MCP server, TypeScript SDK (alpha) |
 | Codex app | Worktrees and cloud environments | Diff review in the app | Chat follow-up in the same thread | Codex CLI |
 | Cursor | Up to 8 agents in local worktrees, plus cloud agents | Agent diff view in the editor | Follow-up prompts in the agent pane | Cursor's own agents |
-| Conductor (closed to new users) | Workspace per task on a local Mac; cloud shuts down November 20, 2026 | Diffs, checks, PRs, merge | Chat in the workspace | Conductor API |
+| Conductor | Workspace per task on a local Mac or in Conductor Cloud | Diffs, checks, PRs, merge | Chat in the workspace | Conductor API |
 | GitHub Copilot cloud agent | Branch per assigned issue | GitHub pull request | PR review comments | Assign a GitHub issue |
 | Plain `git worktree` + tmux | Manual | Your editor and `git diff` | Type into the agent's pane | Shell scripts |
 
@@ -102,7 +102,7 @@ AI review bots such as **CodeRabbit** can comment on each agent PR before the hu
 
 ## I want to run two coding agents on the same problem and compare their implementations. Which tools support this?
 
-Give each agent the same prompt in its own worktree, starting from the same commit, then compare the diffs and test results. Running both in one checkout lets one agent overwrite the other and spoils the comparison.
+Give each agent the same prompt in its own worktree, starting from the same commit, then compare the diffs and test results. Running both in one checkout lets one agent overwrite the other and spoils the comparison. See [Compare coding agents side by side](/compare/compare-coding-agents-side-by-side).
 
 - **Cursor** can send one prompt to several models at once, each in its own worktree, and compare the results.
 - **Codex app** and **Claude Code** (`claude --worktree`) both support separate parallel sessions you compare by hand.
@@ -143,7 +143,7 @@ Keep one task, one branch, and one PR, and merge them one at a time with CI betw
 
 - **Plain `git worktree`** works for two or three agents. Name branches after the task.
 - **Vibe Kanban** maps each task card to a worktree and agent.
-- **Conductor** gives each workspace its own diff, checks, and merge. It is joining Meta and is closed to new users. Existing users can move to Paradev from the [Mac app](https://docs.paradev.com/migrate-from-conductor) or from [Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+- **Conductor** gives each workspace its own diff, checks, and merge. Its changelog says ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back) after it announced it is joining Meta. If you want to move to Paradev, start from the [Mac app](https://docs.paradev.com/migrate-from-conductor) or from [Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
 - **Graphite** fits when agent branches depend on each other and you want stacked PRs.
 - **Paradev** shows each workspace's PR state, review status, and CI checks on hover in the sidebar. `--tag` groups workspaces into sidebar folders, for example one folder per feature. The Pull requests view filters by several authors at once, and **Merge** offers squash, merge commit, or rebase.
 

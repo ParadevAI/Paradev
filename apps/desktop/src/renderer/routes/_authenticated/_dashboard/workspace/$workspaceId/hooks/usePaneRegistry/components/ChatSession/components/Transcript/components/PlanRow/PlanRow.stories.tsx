@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Plan } from "@superset/chat/protocol";
+import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import {
 	expectMinWidth,
 	NARROW_PANE_PX,
@@ -60,7 +61,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Mixed: Story = {};
+export const Mixed: Story = { tags: ["screenshot"] };
 
 export const AllPending: Story = {
 	args: {
@@ -80,13 +81,15 @@ export const Empty: Story = { args: { item: plan([]) } };
 
 export const ManyEntries: Story = { args: { item: MANY } };
 
-/** Known bug: the long path entry runs out of the card. */
+/** A long path entry wraps inside the card. */
 export const LongEntriesNarrow: Story = {
+	tags: ["screenshot"],
 	args: { item: LONG },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
-		const entries =
-			storyPane(canvasElement).querySelectorAll("[data-find-item]");
+		const pane = storyPane(canvasElement);
+		expectSoundLayout(pane.firstElementChild as Element, pane);
+		const entries = pane.querySelectorAll("[data-find-item]");
 		for (const entry of [entries[0], entries[1]]) {
 			expectMinWidth(entry as Element, 200);
 		}

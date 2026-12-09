@@ -114,9 +114,14 @@ export const LongUrlAndTitle: Story = {
 		),
 };
 
-/** Known bug: the unbroken title runs out of the card on the right. */
+/** An unbroken title wraps inside the card. */
 export const UnbrokenTitle: Story = {
 	args: { item: approval({ title: `${URL}${"/segment".repeat(12)}` }) },
+	play: async ({ canvasElement }) =>
+		expectSoundLayout(
+			card(canvasElement),
+			canvasElement.querySelector("[data-testid=pane]"),
+		),
 };
 
 export const LongTitleAnswered: Story = {

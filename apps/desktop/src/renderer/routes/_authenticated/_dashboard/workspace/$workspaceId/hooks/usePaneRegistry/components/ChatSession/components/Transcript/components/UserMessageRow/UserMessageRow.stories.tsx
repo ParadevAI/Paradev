@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
 	expectContentInside,
@@ -67,6 +68,7 @@ function bubble(canvasElement: HTMLElement): HTMLElement {
 
 /** One line: a pill. Copy and the time are reached by keyboard. */
 export const OneLine: Story = {
+	tags: ["screenshot"],
 	play: async ({ canvasElement }) => {
 		await tabTo(
 			within(canvasElement).getByRole("button", { name: "Copy message" }),
@@ -75,6 +77,7 @@ export const OneLine: Story = {
 };
 
 export const LongTextNarrow: Story = {
+	tags: ["screenshot"],
 	args: { item: userMessage(LONG_TEXT) },
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
@@ -149,32 +152,7 @@ export const EditingLongTextNarrow: Story = {
 
 export const Sending: Story = {
 	args: {
-		pending: { failed: false, onRetry: fn(), onDiscard: fn() },
-	},
-};
-
-export const FailedToSend: Story = {
-	args: {
-		pending: { failed: true, onRetry: fn(), onDiscard: fn() },
-	},
-	play: async ({ args, canvasElement }) => {
-		await userEvent.click(
-			within(canvasElement).getByRole("button", { name: "Retry" }),
-		);
-		await expect(args.pending?.onRetry).toHaveBeenCalledTimes(1);
-	},
-};
-
-/** Known bug: in German the badge is cut off on the left. */
-export const FailedToSendNarrow: Story = {
-	args: {
-		item: userMessage(LONG_TEXT),
-		pending: { failed: true, onRetry: fn(), onDiscard: fn() },
-	},
-	parameters: { paneWidth: NARROW_PANE_PX },
-	play: async ({ canvasElement }) => {
-		expectContentInside(storyPane(canvasElement));
-		expectNoPageScroll();
+		pending: true,
 	},
 };
 
@@ -203,7 +181,7 @@ export const QuotedReply: Story = {
 	},
 };
 
-/** Known bug: the quote with an unbroken path runs out of the pane. */
+/** The quote with an unbroken path wraps inside the pane. */
 export const ManyQuotesNarrow: Story = {
 	args: {
 		item: userMessage(
@@ -212,9 +190,9 @@ export const ManyQuotesNarrow: Story = {
 	},
 	parameters: { paneWidth: NARROW_PANE_PX },
 	play: async ({ canvasElement }) => {
-		for (const quote of storyPane(canvasElement).querySelectorAll(
-			"[data-quoted-reply]",
-		)) {
+		const pane = storyPane(canvasElement);
+		for (const quote of pane.querySelectorAll("[data-quoted-reply]")) {
+			expectSoundLayout(quote, pane);
 			expectMinWidth(quote, 120);
 		}
 	},

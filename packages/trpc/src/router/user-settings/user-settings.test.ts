@@ -11,12 +11,12 @@ stub(db, {
 		values: (values: unknown) => ({
 			onConflictDoUpdate: async ({ set }: { set: unknown }) => {
 				upserts.push({ values, set });
-				const { experimentalChat, chatSendMode } = {
+				const { experimentalChat, cloudOnboarded, chatSendMode } = {
 					...(values as Record<string, unknown>),
 					...stored,
 					...(set as Record<string, unknown>),
 				};
-				stored = { experimentalChat, chatSendMode };
+				stored = { experimentalChat, cloudOnboarded, chatSendMode };
 			},
 		}),
 	}),
@@ -41,16 +41,22 @@ describe("userSettings", () => {
 	test("an account without a row has Chat off, and update stores only what it was given", async () => {
 		expect(await caller.userSettings.get()).toEqual({
 			experimentalChat: false,
+			cloudOnboarded: false,
 			chatSendMode: "steer",
 		});
 
 		expect(
 			await caller.userSettings.update({ experimentalChat: true }),
-		).toEqual({ experimentalChat: true, chatSendMode: "steer" });
+		).toEqual({
+			experimentalChat: true,
+			cloudOnboarded: false,
+			chatSendMode: "steer",
+		});
 		expect(upserts).toEqual([
 			{
 				values: {
 					experimentalChat: true,
+					cloudOnboarded: false,
 					chatSendMode: "steer",
 					userId: "user-1",
 				},
@@ -62,8 +68,17 @@ describe("userSettings", () => {
 		expect(upserts).toHaveLength(1);
 
 		expect(await caller.userSettings.update({ chatSendMode: "queue" })).toEqual(
-			{ experimentalChat: true, chatSendMode: "queue" },
+			{ experimentalChat: true, cloudOnboarded: false, chatSendMode: "queue" },
 		);
 		expect(upserts[1]?.set).toEqual({ chatSendMode: "queue" });
+	});
+
+	test("finishing cloud onboarding keeps the Chat settings", async () => {
+		expect(await caller.userSettings.update({ cloudOnboarded: true })).toEqual({
+			experimentalChat: true,
+			cloudOnboarded: true,
+			chatSendMode: "queue",
+		});
+		expect(upserts.at(-1)?.set).toEqual({ cloudOnboarded: true });
 	});
 });

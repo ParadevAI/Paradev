@@ -44,6 +44,7 @@ import type { PromptInputAttachmentItem } from "@/components/ai-elements/prompt-
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import { getHostWorkspacesQueryPrefix } from "@/hooks/useHostWorkspaces";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { agentIconSource } from "@/lib/agent-icons";
@@ -128,6 +129,11 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import {
+	dropLaunch,
+	LAUNCH_BACKSTOP_MS,
+	launchStage,
+} from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
 
 const NOTICE_MS = 1500;
@@ -193,7 +199,7 @@ export function WorkspaceScreen() {
 		sandboxRefusal,
 		retrySandbox,
 		isResolving,
-	} = useWorkspaceHost(id ?? null);
+	} = useWorkspaceHost(id ?? null, { refresh: true });
 	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
 		enabled: !cloud && !workspace && !isResolving,
 	});
@@ -239,7 +245,22 @@ export function WorkspaceScreen() {
 	useEffect(() => {
 		if (params.tab) setPickedTerminalId(null);
 	}, [params.tab]);
+	const launch = usePendingCloudCreatesStore(
+		(state) => (id && state.byId[id]?.launch) || null,
+	);
+	const [launchUnreachable, setLaunchUnreachable] = useState(false);
+	if (sandboxUnreachable && !launchUnreachable) setLaunchUnreachable(true);
+	const stage = launchStage({
+		launch,
+		rows,
+		cloudStatus: cloud ? cloud.status : isResolving ? undefined : null,
+		unreachable: launchUnreachable && !host,
+		picked: pickedTerminalId ?? params.tab ?? null,
+	});
+	const launching = stage === "starting";
+	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
 	const activeTerminalId = useMemo(() => {
+		if (launchingSession) return launchingSession;
 		// Nothing to resolve against until AsyncStorage answers (~165ms cold):
 		// picking the first row now attaches a stream to the wrong session and
 		// swaps it out from under the user when the remembered tab lands.
@@ -256,6 +277,7 @@ export function WorkspaceScreen() {
 		}
 		return mostRecentTerminalRow(rows)?.terminalId ?? null;
 	}, [
+		launchingSession,
 		tabsHydrated,
 		terminalsReady,
 		terminalsFailed,
@@ -514,6 +536,18 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
+	const startedAt = launch?.startedAt;
+	useEffect(() => {
+		if (!id) return;
+		const end = () => {
+			const text = dropLaunch(id, stage === "chat");
+			if (text) composerRef.current?.appendDraft(text);
+		};
+		if (stage === "chat" || stage === "ended") return end();
+		if (!startedAt) return;
+		const timer = setTimeout(end, startedAt + LAUNCH_BACKSTOP_MS - Date.now());
+		return () => clearTimeout(timer);
+	}, [id, stage, startedAt]);
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow
@@ -525,7 +559,7 @@ export function WorkspaceScreen() {
 		workspaceId: cloud ? (id ?? null) : null,
 		sessionId: activeTerminalId,
 		kind: knownKind,
-		fetch: cloud !== null && sessionsUnknown,
+		fetch: cloud !== null && sessionsUnknown && !launching,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
 	// Remembered here rather than in the menu handler: every route into a
@@ -554,7 +588,7 @@ export function WorkspaceScreen() {
 		host !== null &&
 		!showStoredChat &&
 		(storedChat.loading || storedChat.isChat);
-	const chatShown = activeIsChat || showStoredChat;
+	const chatShown = activeIsChat || showStoredChat || launching;
 	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
 		if (
@@ -929,7 +963,10 @@ export function WorkspaceScreen() {
 	// only when the running program actually has that mode on.
 	const handleSubmit = useCallback(
 		async (text: string, attachments: PromptInputAttachmentItem[] = []) => {
-			if ((showStoredChat || awaitingStoredChat) && activeTerminalId) {
+			if (
+				(showStoredChat || awaitingStoredChat || launching) &&
+				activeTerminalId
+			) {
 				if (!text.trim()) return;
 				usePendingPromptsStore
 					.getState()
@@ -988,6 +1025,7 @@ export function WorkspaceScreen() {
 			id,
 			showStoredChat,
 			awaitingStoredChat,
+			launching,
 			activeIsChat,
 			cloud,
 			hostVersion,
@@ -1042,7 +1080,7 @@ export function WorkspaceScreen() {
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		activeTerminalId !== null &&
-		(host !== null || showStoredChat) &&
+		(host !== null || showStoredChat || launching) &&
 		!hostCompatibility.incompatible;
 
 	// The host resolves its own worktree; a path here is only the signal that
@@ -1363,6 +1401,19 @@ export function WorkspaceScreen() {
 						onRefresh={onRefresh}
 						onRetry={retrySandbox}
 						refreshing={refreshing}
+					/>
+				) : launching && launch && id ? (
+					<StoredChatView
+						history="loaded"
+						onRetryHistory={retrySandbox}
+						onTap={dismissComposer}
+						pendingPrompts={[
+							[{ type: "text", text: launch.prompt }],
+							...pendingPrompts,
+						]}
+						snapshot={NO_STORED_HISTORY}
+						status="starting"
+						workspaceId={id}
 					/>
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView

@@ -29,40 +29,82 @@ getting unstuck when App Review rejects or stalls it.
 
 ## Shipping a build
 
-Authenticate once per machine: `eas login` (or `EXPO_TOKEN` in CI, with
-`--non-interactive`). Submissions use the App Store Connect API key stored in
-EAS credentials, so no Apple password is needed locally. The demo-account
-credentials live in 1Password; copy them into `APP_REVIEW_EMAIL` and
-`APP_REVIEW_PASSWORD` in the main checkout's root `.env`, which
-`store.config.js` loads. Without them the push blanks the sign-in App Review
-uses.
+A release is two runs, one per store step, and the platforms never wait on
+each other:
 
-Every release builds both platforms in one run of `release.yml`, from the
-state of `main` on GitHub. Bump the version on main first (see Versioning),
-and run the pre-flight below before step 1: it submits Android to Google's
-review at once.
+1. **`release.yml`** (EAS) builds iOS and Android from `main` on GitHub. iOS
+   goes to App Store Connect (TestFlight). Android goes to the Play
+   production track, where Google reviews it and then rolls it out, with no
+   further step.
+2. **Submit iOS for App Review** (`.github/workflows/submit-ios-review.yml`,
+   GitHub Actions) sends the uploaded iOS build to App Review.
+
+Main must already carry the new version (see Versioning; step 2 opens the bump
+PR after each submission). Run the pre-flight below before step 1: it submits
+Android to Google's review at once.
 
 ```bash
-cd apps/mobile
-
-# 1. Build iOS and Android, upload iOS to App Store Connect (TestFlight) and
-#    send Android to the Play production track, where Google reviews it and
-#    then rolls it out.
-git fetch origin main && eas workflow:run release.yml --ref origin/main
-
-# 2. Listing + App Review notes, once App Store Connect has processed the
-#    build. Recordings go in the version's App Review attachment, not the
-#    notes: the notes are near the 4,000-character limit.
-eas metadata:push   # from the main checkout; APP_REVIEW_EMAIL / APP_REVIEW_PASSWORD come from the root .env
-
-# 3. In App Store Connect, attach the processed build to the version and
-#    press "Submit for Review".
+bun run release mobile                                  # step 1, from the repo root
+bun run release mobile review --whats-new "…"           # step 2, once iOS has processed
 ```
+
+`release mobile` fetches `main`, shows the version and commit it will build,
+and asks before it starts (`--yes` skips the prompt).
 
 Do not run `eas build` for a store build from a dev checkout. The local
 fingerprint differs from the one EAS computes (dependency paths, a leftover
 `ios/` or `android/` folder), and the build fails at "Configure expo-updates".
 `--ref` runs the workflow from GitHub and uploads nothing from this machine.
+
+iOS and Android run as separate jobs: each platform has its own build and
+submit job, named after the platform, and a failure in one does not stop the
+other. To retry only a failed submission, submit the existing build:
+`eas submit -p android --profile release --id <build id>`. To rebuild only one
+platform, run `bun run release mobile --platform android --ref <commit>` (or
+`ios`) with the first run's commit, so both platforms ship the same source and
+version. `eas workflow:view <run id>` shows that commit (`git_commit_hash` in
+each build job's outputs).
+
+Once App Store Connect has processed the iOS build, run **Submit iOS for App
+Review** with `bun run release mobile review --whats-new "…"` (or from the
+Actions tab), optionally with `--build <number>` (default: the newest
+processed build) and `--dry-run`. After a reviewer on the
+`mobile-release` environment approves the run, `scripts/submit-review.ts`:
+
+1. pushes the listing and App Review notes (`eas metadata:push`, with the
+   version set to the build's),
+2. creates or reuses that App Store version, sets "What's New" and attaches
+   the build,
+3. submits it for review, refusing if another submission is already waiting
+   or in review,
+4. opens the PR that bumps the patch version (see Versioning). That PR is
+   opened with `GITHUB_TOKEN`, so close and reopen it to run CI.
+
+Run it with `dry_run` first when anything about the release is unusual; it
+prints every App Store Connect call without making it. The same script runs
+from a laptop after `eas login`:
+`bun run scripts/submit-review.ts --whats-new "…" --dry-run`.
+
+The workflow needs `EXPO_TOKEN`, `APP_REVIEW_EMAIL` and `APP_REVIEW_PASSWORD`
+as secrets on the `mobile-release` environment (`APP_REVIEW_VIDEO_URL` is an
+optional variable). The App Store Connect API key is the one EAS Submit uses,
+read from EAS credentials, so it is not duplicated in GitHub.
+
+### iOS App Review by hand
+
+The fallback when the workflow is broken. Run `eas login` once per machine.
+Copy the demo-account credentials from 1Password into `APP_REVIEW_EMAIL` and
+`APP_REVIEW_PASSWORD` in the main checkout's root `.env`, which
+`store.config.js` loads. Without them the push blanks the sign-in App Review
+uses. Recordings go in the version's App Review attachment, not the notes:
+the notes are near the 4,000-character limit.
+
+```bash
+cd apps/mobile
+eas metadata:push   # from the main checkout
+# In App Store Connect, attach the processed build to the version and press
+# "Submit for Review".
+```
 
 Most first-submission rejections in this category are one of these.
 
@@ -120,6 +162,7 @@ Channels: `preview` for internal builds, `production` for the store build.
 | JS merged to main, under the `deploy.yml` trigger paths | `deploy.yml` publishes to `preview` and `production` |
 | Native merged to main | `deploy.yml` builds both platforms, uploads to App Store Connect and to the Play internal track as a draft |
 | Store release | `release.yml`, run by hand, builds both platforms, uploads to App Store Connect and submits to Play production |
+| iOS App Review | `submit-ios-review.yml` (GitHub Actions, run by hand, with approval) attaches an uploaded build to its App Store version and submits it |
 | JS on a pull request | `pr-preview.yml` publishes to a branch named after the git branch and comments a QR code, when a development build matches the fingerprint |
 | Native on a pull request | Add the `mobile-build` label; `build-pr.yml` builds a development client |
 

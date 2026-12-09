@@ -138,8 +138,8 @@ export const Narrow: Story = {
 	},
 };
 
-/** Known bug: in German the reset text is longer, so the last limit label truncates to "Wee…". */
 export const LongValuesGerman: Story = {
 	globals: { locale: "de" },
 	args: LongValues.args,
+	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
 };

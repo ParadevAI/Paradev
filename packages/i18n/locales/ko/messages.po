@@ -100,6 +100,10 @@ msgstr "[프롬프트]"
 msgid "{0, plural, one {{done} of # chat moved} other {{done} of # chats moved}}"
 msgstr "{0, plural, one {채팅 #개 중 {done}개를 옮겼습니다} other {채팅 #개 중 {done}개를 옮겼습니다}}"
 
+#. placeholder {0}: accounts.length
+msgid "{0, plural, one {# account} other {# accounts}}"
+msgstr "{0, plural, other {계정 #개}}"
+
 #. placeholder {0}: ports.length
 msgid "{0, plural, one {# active port: hide details} other {# active ports: hide details}}"
 msgstr "{0, plural, one {활성 포트 #개: 세부 정보 숨기기} other {활성 포트 #개: 세부 정보 숨기기}}"
@@ -440,6 +444,10 @@ msgstr "{0} → {1} 대기 중"
 msgid "{0} actions"
 msgstr "{0} 작업"
 
+#. placeholder {0}: account.provider
+msgid "{0} API key"
+msgstr "{0} API 키"
+
 #. placeholder {0}: formatTokens(belowGap > 0n ? belowGap : 0n)
 msgid "{0} behind you"
 msgstr "{0} 차이로 뒤"
@@ -447,6 +455,10 @@ msgstr "{0} 차이로 뒤"
 #. placeholder {0}: workspace.name
 msgid "{0} branch"
 msgstr "{0} 분기"
+
+#. placeholder {0}: formatCompactNumber(member.usage.byAgent[key] ?? 0)
+msgid "{0} calls"
+msgstr "호출 {0}회"
 
 #. placeholder {0}: params?.agent
 msgid "{0} cannot be signed in this way yet."
@@ -559,6 +571,12 @@ msgstr "{0} / {1} GB"
 #. placeholder {0}: issues.length
 msgid "{0} of {totalCount}"
 msgstr "총 {totalCount}개 중 {0}개"
+
+#. placeholder {0}: formatCompactNumber(payers.own)
+#. placeholder {1}: formatCompactNumber(payers.company)
+#. placeholder {2}: formatCompactNumber(payers.paradev)
+msgid "{0} on own accounts, {1} on company keys, {2} paid by Paradev"
+msgstr "본인 계정 {0}, 회사 키 {1}, Paradev 부담 {2}"
 
 #. placeholder {0}: plugin.interface.displayName
 msgid "{0} options"
@@ -793,6 +811,9 @@ msgstr "{actor} 님이 워크스페이스 {workspace}의 연결을 해제했습�
 msgid "{actual} so far · ~{projected} projected"
 msgstr "현재 {actual} · 예상 ~{projected}"
 
+msgid "{addedCount} added"
+msgstr "{addedCount}개 추가됨"
+
 msgid "{agentId} is watching"
 msgstr "{agentId}이(가) 지켜보는 중"
 
@@ -820,6 +841,12 @@ msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이�
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches}개 중 {branchPosition}번째"
 
+msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
+msgstr "호출 {calls}회 · 토큰 {tokens}개 · 예상 {cost} · 본인 계정 {own}"
+
+msgid "{calls} calls in 30 days"
+msgstr "30일간 호출 {calls}회"
+
 msgid "{changedCount, plural, one {Changes · # file} other {Changes · # files}}"
 msgstr "{changedCount, plural, one {변경 · 파일 #개} other {변경 · 파일 #개}}"
 
@@ -831,6 +858,9 @@ msgstr "{closedCount}개 닫힘"
 
 msgid "{commitCount, plural, one {# commit} other {# commits}}"
 msgstr "{commitCount, plural, one {커밋 #개} other {커밋 #개}}"
+
+msgid "{company} calls on company keys, {paradev} paid by Paradev"
+msgstr "회사 키 호출 {company}회, Paradev 부담 {paradev}"
 
 msgid "{companyName} finds your Conductor worktrees and imports them in place, with uncommitted changes."
 msgstr "{companyName}가 Conductor worktree를 찾아 커밋하지 않은 변경 사항과 함께 그 자리에서 가져옵니다."
@@ -1137,14 +1167,14 @@ msgstr "{kindLabel} 테마"
 msgid "{label} access to {pluginName}"
 msgstr "{label}의 {pluginName} 접근 권한"
 
-msgid "{label} goes back to not set up. Nothing changes inside your workspaces: your script and the login it keeps stay until you remove them."
-msgstr "{label}은(는) 설정되지 않은 상태로 돌아갑니다. 워크스페이스 안에서는 아무것도 바뀌지 않습니다. 스크립트와 스크립트가 유지하는 로그인은 직접 제거할 때까지 남아 있습니다."
-
-msgid "{label} is set to manual"
-msgstr "{label}이(가) 수동 로그인으로 설정되었습니다"
+msgid "{label} left"
+msgstr "{label} 남음"
 
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 사용한 할당량: {summary}. 사용량 설정 열기"
+
+msgid "{left}% left"
+msgstr "{left}% 남음"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -1209,9 +1239,6 @@ msgstr "{name} 계정"
 
 msgid "{name} asks"
 msgstr "{name}이(가) 요청함"
-
-msgid "{name} can't be messaged"
-msgstr "{name}에게 메시지를 보낼 수 없습니다"
 
 msgid "{name} can't take messages now."
 msgstr "{name}은(는) 지금 메시지를 받을 수 없습니다."
@@ -1324,6 +1351,9 @@ msgstr "{others, plural, other {{first} 외 저장소 #개}}"
 msgid "{othersCount, plural, one {Also changed in this workspace: # file} other {Also changed in this workspace: # files}}"
 msgstr "{othersCount, plural, one {이 워크스페이스에서 함께 변경됨: 파일 #개} other {이 워크스페이스에서 함께 변경됨: 파일 #개}}"
 
+msgid "{own} of {total} calls"
+msgstr "호출 {total}회 중 {own}회"
+
 msgid "{pageTitle} can read and change data in your {pluginLabel} account as you, including in future versions of this page. It can send what it reads to other websites. Only allow pages you trust."
 msgstr "{pageTitle}은(는) 사용자 본인으로서 {pluginLabel} 계정의 데이터를 읽고 변경할 수 있으며, 이 페이지의 향후 버전에도 적용됩니다. 읽은 내용을 다른 웹사이트로 보낼 수 있습니다. 신뢰하는 페이지만 허용하세요."
 
@@ -1357,6 +1387,9 @@ msgstr "검사 {total}개 중 {pending}개 실행 중"
 
 msgid "{percent} used"
 msgstr "{percent} 사용됨"
+
+msgid "{period} days"
+msgstr "{period}일"
 
 msgid "{planLabel} · Joined {joined}"
 msgstr "{planLabel} · {joined} 가입"
@@ -1474,6 +1507,9 @@ msgstr "{size}, {memory} GB"
 msgid "{skipped, plural, one {# skipped} other {# skipped}}"
 msgstr "{skipped, plural, one {#개 건너뜀} other {#개 건너뜀}}"
 
+msgid "{spent} of {limit} used"
+msgstr "{limit} 중 {spent} 사용"
+
 msgid "{starCount} stars and counting"
 msgstr "스타 {starCount}개, 계속 늘어나는 중"
 
@@ -1566,6 +1602,10 @@ msgstr "{waiting}명 대기 중"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} 한도: {percent} 사용됨"
+
+#. placeholder {0}: members.length
+msgid "{withAccounts} of {0}"
+msgstr "{0}명 중 {withAccounts}명"
 
 msgid "{workspaceName}: host is unavailable"
 msgstr "{workspaceName}: 호스트를 사용할 수 없습니다"
@@ -1683,9 +1723,6 @@ msgstr "이 시스템에 <0>{primaryFont}</0>이(가) 설치되어 있지 않습
 #. placeholder {1}: formatNumber(total)
 msgid "<0>#{0}</0> <1>of {1} on the leaderboard</1>"
 msgstr "<0>#{0}</0> <1>· 리더보드 {1}명 중</1>"
-
-msgid "<0>~/.claude/.credentials.json</0> or an <1>apiKeyHelper</1>"
-msgstr "<0>~/.claude/.credentials.json</0> 또는 <1>apiKeyHelper</1>"
 
 msgid "<0>F3</0> · you are here"
 msgstr "<0>F3</0> · 현재 위치"
@@ -1959,13 +1996,6 @@ msgstr "실행 중인 머신은 다시 시작됩니다. 파일과 커밋하지 �
 msgid "A selection of integrations curated by our team."
 msgstr "저희 팀이 엄선한 연동 모음입니다."
 
-#. placeholder {0}: AGENT_LABELS[agent]
-msgid "A separate pay-per-token profile. The key stays in the {0} CLI."
-msgstr "토큰 단위로 과금되는 별도 프로필입니다. 키는 {0} CLI 안에 남습니다."
-
-msgid "A separate profile that shares your skills, plugins, MCP servers, and settings."
-msgstr "스킬, 플러그인, MCP 서버, 설정을 공유하는 별도 프로필입니다."
-
 msgid "A task key is 1 to 5 letters or numbers and starts with a letter."
 msgstr "작업 키는 문자로 시작하는 1~5자의 문자 또는 숫자입니다."
 
@@ -2041,6 +2071,9 @@ msgstr "아코디언"
 msgid "Account"
 msgstr "계정"
 
+msgid "Account actions"
+msgstr "계정 작업"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceNotResolvable"
 msgstr "계정 설치는 자체 매니페스트만 해석하므로 {marketplace}의 {plugin}은(는) 아직 계정에 설치할 수 없습니다. 이 컴퓨터에는 설치된 상태로 남습니다."
@@ -2056,6 +2089,9 @@ msgstr "삭제 예정 계정"
 
 msgid "Account usage: {percent} used"
 msgstr "계정 사용량: {percent} 사용"
+
+msgid "Accounts"
+msgstr "계정"
 
 msgid "Achievements"
 msgstr "업적"
@@ -2108,7 +2144,7 @@ msgstr "적응형 레이아웃 매핑"
 msgid "Add"
 msgstr "추가"
 
-#. placeholder {0}: AGENT_LABELS[agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Add {0} account"
 msgstr "{0} 계정 추가"
 
@@ -2119,6 +2155,9 @@ msgstr "{0}을(를) 워크스페이스에 추가"
 msgid "Add {localizedName}?"
 msgstr "{localizedName}을(를) 추가하시겠습니까?"
 
+msgid "Add {missingLabel} to continue, or pick another agent."
+msgstr "계속하려면 {missingLabel}을(를) 추가하거나 다른 에이전트를 선택하세요."
+
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "먼저 {computer}에 {repositoryName}을(를) 프로젝트로 추가하세요"
 
@@ -2127,6 +2166,12 @@ msgstr "먼저 {repositoryName}을(를) 이 기기의 프로젝트로 추가하�
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber}을(를) 머지 대기열에 추가할까요?"
+
+msgid "Add a {agentLabel} account"
+msgstr "{agentLabel} 계정 추가"
+
+msgid "Add a {providerLabel} API key"
+msgstr "{providerLabel} API 키 추가"
 
 msgid "Add a comment…"
 msgstr "댓글 추가…"
@@ -2158,6 +2203,9 @@ msgstr "이 채팅에 작업 추가"
 msgid "Add account"
 msgstr "계정 추가"
 
+msgid "Add accounts"
+msgstr "계정 추가"
+
 msgid "Add address or domain…"
 msgstr "주소 또는 도메인 추가…"
 
@@ -2184,6 +2232,9 @@ msgstr "하나 더 추가"
 
 msgid "Add another account, or disconnect one you no longer use."
 msgstr "다른 계정을 연결하거나 더 이상 쓰지 않는 계정을 해제하세요."
+
+msgid "Add at least one agent to continue."
+msgstr "계속하려면 에이전트를 하나 이상 추가하세요."
 
 msgid "Add attachment"
 msgstr "첨부 추가"
@@ -2228,6 +2279,9 @@ msgstr "GitHub 조직 추가"
 msgid "Add issue #{0} to workspace"
 msgstr "이슈 #{0}을(를) 워크스페이스에 추가"
 
+msgid "Add key"
+msgstr "키 추가"
+
 msgid "Add label"
 msgstr "라벨 추가"
 
@@ -2269,6 +2323,9 @@ msgstr "폴더에서 프로젝트 추가..."
 
 msgid "Add prompt e.g. look for crashes in $sentry"
 msgstr "프롬프트를 추가하세요. 예: $sentry에서 크래시 찾기"
+
+msgid "Add rate limits to the public API"
+msgstr "공개 API에 속도 제한 추가"
 
 msgid "Add repository"
 msgstr "저장소 추가"
@@ -2339,6 +2396,9 @@ msgstr "워크스페이스에 추가"
 
 msgid "Add variables"
 msgstr "변수 추가"
+
+msgid "Add your agent accounts"
+msgstr "에이전트 계정 추가"
 
 msgid "Add your Devs"
 msgstr "내 Devs 추가"
@@ -2415,9 +2475,6 @@ msgstr "관리자는 멤버를 소유자로 승격할 수 없습니다"
 msgid "Adopt v1 workspaces under their imported v2 project."
 msgstr "v1 작업 공간을 가져온 해당 v2 프로젝트에 연결합니다."
 
-msgid "Advanced"
-msgstr "고급"
-
 msgid "After"
 msgstr "변경 후"
 
@@ -2433,8 +2490,8 @@ msgstr "main 기준"
 msgid "Agent"
 msgstr "에이전트"
 
-msgid "Agent commands"
-msgstr "에이전트 명령"
+msgid "Agent calls through Paradev's router, last 30 days"
+msgstr "Paradev 라우터를 통한 에이전트 호출, 최근 30일"
 
 msgid "Agent Configs"
 msgstr "에이전트 설정"
@@ -2483,6 +2540,9 @@ msgstr "에이전트 설정"
 
 msgid "Agent settings"
 msgstr "에이전트 설정"
+
+msgid "Agent usage"
+msgstr "에이전트 사용량"
 
 msgid "Agent usage rankings"
 msgstr "에이전트 사용량 순위"
@@ -2545,8 +2605,8 @@ msgstr "자리를 비운 동안에도 실행되는 에이전트"
 msgid "Agents use this account when they call Linear tools."
 msgstr "에이전트는 Linear 도구를 호출할 때 이 계정을 사용합니다."
 
-msgid "Aggregate agent usage across every developer on the Paradev leaderboard — tokens, cost, cache behaviour and which models people actually reach for."
-msgstr "Paradev 리더보드에 참여한 모든 개발자의 에이전트 사용량 집계 — 토큰, 비용, 캐시 동작, 그리고 실제로 많이 쓰이는 모델입니다."
+msgid "Aggregate agent usage across every developer on the Paradev leaderboard: tokens, cost, cache use, and the models people choose most often."
+msgstr "Paradev 리더보드에 참여한 모든 개발자의 에이전트 사용량 집계입니다. 토큰, 비용, 캐시 사용, 그리고 가장 많이 선택되는 모델을 확인하세요."
 
 msgid "AI · Agent activity"
 msgstr "AI · 에이전트 활동"
@@ -3213,12 +3273,28 @@ msgctxt "Paradev tool"
 msgid "Archived automation"
 msgstr "자동화 보관 완료"
 
+msgctxt "Paradev tool"
+msgid "Archived environment"
+msgstr "환경 보관 완료"
+
+msgctxt "Paradev tool"
+msgid "Archived page"
+msgstr "페이지 보관 완료"
+
 msgid "Archived shown"
 msgstr "보관된 항목 표시 중"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "자동화 보관 중"
+
+msgctxt "Paradev tool"
+msgid "Archiving environment"
+msgstr "환경 보관 중"
+
+msgctxt "Paradev tool"
+msgid "Archiving page"
+msgstr "페이지 보관 중"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "이 파일을 삭제할까요? 되돌릴 수 없습니다."
@@ -3246,6 +3322,9 @@ msgstr "에이전트를 실행할 때 사용하는 argv입니다."
 
 msgid "Articles and coverage about {productName}."
 msgstr "{productName}에 관한 기사와 보도."
+
+msgid "Articles and news coverage about {productName}, the open-source workspace for running Claude Code, Codex, and other coding agents in parallel."
+msgstr "Claude Code, Codex 등 여러 코딩 에이전트를 병렬로 실행하는 오픈 소스 워크스페이스, {productName}에 관한 기사와 언론 보도입니다."
 
 msgid "Artifact"
 msgstr "아티팩트"
@@ -3354,6 +3433,9 @@ msgstr "한눈에 보기"
 
 msgid "At least one team we can name, ours included, passes every F4 gate for a full quarter and publishes the numbers."
 msgstr "우리를 포함해 이름을 댈 수 있는 팀 중 최소 한 곳이 한 분기 내내 모든 F4 관문을 통과하고 그 수치를 공개합니다."
+
+msgid "At limit"
+msgstr "한도 도달"
 
 msgid "At most {MAX_PREVIEW_PORTS} ports can have a preview."
 msgstr "미리 보기를 사용할 수 있는 포트는 최대 {MAX_PREVIEW_PORTS}개입니다."
@@ -3548,6 +3630,9 @@ msgctxt "plugin access"
 msgid "Available"
 msgstr "사용 가능"
 
+msgid "Available in cloud workspaces"
+msgstr "클라우드 워크스페이스에서 사용 가능"
+
 msgid "Available plugins show on each role's Plugins page. Installed plugins are installed for everyone in the role, who can disable but not remove them."
 msgstr "사용 가능한 플러그인은 각 역할의 플러그인 페이지에 표시됩니다. 설치된 플러그인은 해당 역할의 모든 사람에게 설치되며, 비활성화할 수는 있지만 제거할 수는 없습니다."
 
@@ -3595,6 +3680,9 @@ msgstr "{parentTitle}(으)로 돌아가기"
 
 msgid "Back to About"
 msgstr "소개로 돌아가기"
+
+msgid "Back to agents"
+msgstr "에이전트로 돌아가기"
 
 msgid "Back to automations"
 msgstr "자동화로 돌아가기"
@@ -3665,9 +3753,6 @@ msgstr "이 호스트에서 새 worktree 워크스페이스가 만들어질 기�
 msgid "Base directory for new worktrees on {selectedHostName}."
 msgstr "{selectedHostName}에서 새 worktree를 만들 기본 디렉터리입니다."
 
-msgid "Base URL"
-msgstr "기본 URL"
-
 #. placeholder {0}: linkedPR.prNumber
 msgid "based off PR #{0}"
 msgstr "PR #{0} 기반"
@@ -3697,6 +3782,9 @@ msgstr "청구 시간"
 
 msgid "Billed monthly"
 msgstr "월간 결제"
+
+msgid "Billed per token"
+msgstr "토큰당 요금 청구"
 
 msgid "Billed per token."
 msgstr "토큰 단위 과금."
@@ -3859,8 +3947,8 @@ msgstr "브레드크럼"
 msgid "Breadcrumb"
 msgstr "브레드크럼"
 
-msgid "Bring {companyName} to your team. Get in touch to learn more about enterprise plans and deployment options."
-msgstr "{companyName}을 팀에 도입하세요. 엔터프라이즈 플랜과 배포 옵션에 대해 문의해 주세요."
+msgid "Bring {companyName} to your team, with a SOC 2 Type II report and a DPA. Get in touch to learn about enterprise plans, pricing, and deployment options."
+msgstr "SOC 2 Type II 보고서와 DPA를 갖춘 {companyName}을 팀에 도입하세요. 엔터프라이즈 플랜, 가격, 배포 옵션에 대해 문의해 주세요."
 
 msgid "Bring a link to something you built recently."
 msgstr "최근에 만든 결과물의 링크를 가져오세요."
@@ -3892,17 +3980,17 @@ msgstr "Dev 둘러보기…"
 msgid "Browse for directory"
 msgstr "디렉터리 찾아보기"
 
-msgid "Browse Paradev plugins, shared themes, and future agent configs."
-msgstr "Paradev 플러그인, 공유 테마, 향후 제공될 에이전트 설정을 둘러보세요."
-
-msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro."
-msgstr "GitHub Dark Colorblind, Catppuccin, Ember, One Dark Pro 등 커뮤니티가 공유한 Paradev 테마 파일을 둘러보세요."
+msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro. Preview each palette."
+msgstr "GitHub Dark Colorblind, Catppuccin, Ember, One Dark Pro 등 커뮤니티가 공유한 Paradev 테마 파일을 둘러보고 각 팔레트를 미리 보세요."
 
 msgid "Browse ready-made Devs"
 msgstr "준비된 Dev 둘러보기"
 
-msgid "Browse the plugins every Paradev agent can use, and submit your own."
-msgstr "모든 Paradev 에이전트가 사용할 수 있는 플러그인을 둘러보고 직접 만든 플러그인을 제출하세요."
+msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
+msgstr "Paradev 마켓플레이스를 둘러보세요. 에이전트를 위한 스킬과 MCP 도구, 앱으로 가져올 수 있는 테마 파일, 그리고 앞으로 에이전트 설정이 모일 공간이 있습니다."
+
+msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
+msgstr "모든 Paradev 에이전트가 사용할 수 있는 플러그인을 둘러보세요. 앱에서 플러그인을 설치하면 모든 에이전트가 그 스킬과 도구를 사용합니다. 직접 만드셨나요? 제출해 주세요."
 
 msgid "Browse the repo ↗"
 msgstr "리포지토리 둘러보기 ↗"
@@ -3979,9 +4067,6 @@ msgstr "이 기기의 Paradev 앱에 포함되어 있습니다."
 
 msgid "Bundled with the Paradev app on this device. Updates with the app."
 msgstr "이 기기의 Paradev 앱에 포함되어 있으며 앱과 함께 업데이트됩니다."
-
-msgid "Business plan"
-msgstr "Business 플랜"
 
 msgid "Button — sizes"
 msgstr "버튼 — 크기"
@@ -4138,6 +4223,9 @@ msgstr "현재 워크스페이스의 섹션은 접을 수 없습니다"
 
 msgid "Can't connect right now"
 msgstr "지금은 연결할 수 없어요"
+
+msgid "Can't load your Paradev accounts right now."
+msgstr "지금은 Paradev 계정을 불러올 수 없습니다."
 
 msgid "Can't open remote workspace paths in an external editor"
 msgstr "원격 워크스페이스 경로는 외부 에디터에서 열 수 없습니다"
@@ -4329,6 +4417,10 @@ msgstr "개인정보 보호 관련 설정 변경"
 msgid "Change-failure rate at or below the human-era baseline for two consecutive quarters."
 msgstr "변경 실패율이 두 분기 연속으로 사람이 하던 시절의 기준치 이하를 유지합니다."
 
+msgctxt "Paradev tool"
+msgid "Changed environment config"
+msgstr "환경 설정 변경 완료"
+
 msgid "Changelog"
 msgstr "변경 로그"
 
@@ -4349,6 +4441,10 @@ msgstr "변경 요청됨"
 
 msgid "Changes saved"
 msgstr "변경 사항이 저장되었습니다"
+
+msgctxt "Paradev tool"
+msgid "Changing environment config"
+msgstr "환경 설정 변경 중"
 
 msgid "Changing to {label}…"
 msgstr "{label}(으)로 변경하는 중…"
@@ -4413,6 +4509,9 @@ msgstr "이미 가지고 있는 worktree에서, 익숙한 방식 그대로 {0}�
 
 msgid "Chat, or the agent's own CLI in a terminal"
 msgstr "채팅, 또는 터미널에서 에이전트 자체 CLI"
+
+msgid "ChatGPT account added."
+msgstr "ChatGPT 계정이 추가되었습니다."
 
 msgid "Chats"
 msgstr "채팅"
@@ -4504,6 +4603,9 @@ msgstr "제공업체에서 확인하는 중입니다."
 
 msgid "Checking workspaces"
 msgstr "워크스페이스 확인 중"
+
+msgid "Checking your cloud setup…"
+msgstr "클라우드 설정을 확인하는 중…"
 
 msgid "Checking..."
 msgstr "확인하는 중..."
@@ -4616,9 +4718,6 @@ msgstr "Paradev가 언제 알릴지 선택하세요."
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "댓글, 디자인 모드 및 Pages에서 시작한 에이전트를 열 위치를 선택하세요."
 
-msgid "Choosing this removes any credential saved here for {label}."
-msgstr "이 옵션을 선택하면 여기에 저장된 {label}의 자격 증명이 모두 삭제됩니다."
-
 msgid "CI failed"
 msgstr "CI 실패"
 
@@ -4627,6 +4726,9 @@ msgstr "이것을 명확히 해 주세요"
 
 msgid "Claude Code sessions, with claude --resume"
 msgstr "Claude Code 세션 (claude --resume 사용)"
+
+msgid "Claude Code, Codex or pdev"
+msgstr "Claude Code, Codex 또는 pdev"
 
 msgid "Claude Code, Codex, and OpenCode are the agents; Paradev is where you run many of them at once, in a chat interface or a terminal. Each task gets its own Git worktree and branch, so ten agents can work on ten branches simultaneously while you monitor, review, and merge from one place."
 msgstr "Claude Code, Codex, OpenCode는 에이전트이고, Paradev는 그 에이전트들을 채팅 인터페이스나 터미널에서 한 번에 여러 개 실행하는 곳입니다. 작업마다 자체 Git 워크트리와 브랜치가 생기므로, 에이전트 열 개가 브랜치 열 개에서 동시에 작업하는 동안 한곳에서 모니터링, 리뷰, 병합할 수 있습니다."
@@ -4648,6 +4750,9 @@ msgstr "Claude Code, Codex, Cursor, OpenCode, Grok Build, Antigravity, Kiro, Pi,
 
 msgid "Claude is now running in workspace component-showcase."
 msgstr "이제 워크스페이스 component-showcase에서 Claude가 실행 중입니다."
+
+msgid "Claude subscription"
+msgstr "Claude 구독"
 
 msgid "Clean up stale TODOs…"
 msgstr "오래된 TODO 정리…"
@@ -4945,8 +5050,16 @@ msgid "Closed"
 msgstr "닫힘"
 
 msgctxt "Paradev tool"
+msgid "Closed chat session"
+msgstr "채팅 세션 닫기 완료"
+
+msgctxt "Paradev tool"
 msgid "Closed terminal"
 msgstr "터미널 닫기 완료"
+
+msgctxt "Paradev tool"
+msgid "Closing chat session"
+msgstr "채팅 세션 닫는 중"
 
 msgctxt "Paradev tool"
 msgid "Closing terminal"
@@ -5083,6 +5196,10 @@ msgstr "클라우드 워크스페이스를 시작할 수 없습니다. 소유자
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "클라우드 워크스페이스가 사용자 본인으로 커밋, 푸시하고 풀 리퀘스트를 엽니다"
 
+#. placeholder {0}: config.label
+msgid "Cloud workspaces don't include {0} yet."
+msgstr "클라우드 워크스페이스에는 아직 {0}이(가) 포함되어 있지 않습니다."
+
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "클라우드 워크스페이스는 이 변수를 무시합니다. 에이전트는 대신 설정 › 에이전트에서 로그인합니다."
 
@@ -5095,8 +5212,11 @@ msgstr "클라우드 워크스페이스에는 Team 또는 Ultra 플랜이 필요
 msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
 msgstr "클라우드 워크스페이스는 이 리포지토리에서 열리며, 해당 Paradev 구성이 셋업을 실행합니다. 나머지는 옆에 체크아웃됩니다."
 
-msgid "Cloud workspaces will stop running {agentLabel} with it."
-msgstr "클라우드 워크스페이스에서 더 이상 이것으로 {agentLabel}을(를) 실행하지 않습니다."
+msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
+msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
+
+msgid "Cloud workspaces use this account when they run {agentLabel}."
+msgstr "클라우드 워크스페이스는 {agentLabel}을(를) 실행할 때 이 계정을 사용합니다."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "공동 창업자 겸 CTO, TrainLoop (YC W25)"
@@ -5558,12 +5678,6 @@ msgstr "GitHub에 연결됨"
 msgid "Connected to GitHub as {accountLogin}"
 msgstr "{accountLogin}(으)로 GitHub에 연결됨"
 
-msgid "Connected via subscription"
-msgstr "구독으로 연결됨"
-
-msgid "Connected with API key"
-msgstr "API 키로 연결됨"
-
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "연결되었지만 Microsoft Graph가 알림 구독을 거부했습니다."
 
@@ -5654,6 +5768,9 @@ msgstr "지원팀에 문의"
 
 msgid "Contact Support"
 msgstr "지원 문의"
+
+msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
+msgstr "질문, 피드백, 지원 요청은 {companyName} 팀에 문의하세요. 이 페이지에서 메시지를 보내거나, 버그와 아이디어는 GitHub 이슈로 열어 주세요."
 
 msgid "Contact Us"
 msgstr "문의하기"
@@ -5808,6 +5925,9 @@ msgstr "코드 복사"
 
 msgid "Copy Code"
 msgstr "코드 복사"
+
+msgid "Copy code and open"
+msgstr "코드 복사 후 열기"
 
 msgid "Copy command"
 msgstr "명령어 복사"
@@ -6035,9 +6155,6 @@ msgstr "이 페이지를 삭제할 수 없습니다"
 msgid "Could not disable plugin"
 msgstr "플러그인을 비활성화할 수 없습니다"
 
-msgid "Could not disconnect."
-msgstr "연결을 해제하지 못했습니다."
-
 msgid "Could not download {names}."
 msgstr "{names}을(를) 다운로드할 수 없습니다."
 
@@ -6206,9 +6323,6 @@ msgstr "재개할 수 없습니다"
 
 msgid "Could not resume the chat"
 msgstr "채팅을 재개할 수 없습니다"
-
-msgid "Could not save the change."
-msgstr "변경 사항을 저장할 수 없습니다."
 
 msgid "Could not send"
 msgstr "보낼 수 없습니다"
@@ -6922,6 +7036,14 @@ msgid "Created ENG-142 Login fails on Safari"
 msgstr "ENG-142 'Safari에서 로그인 실패'를 만들었습니다"
 
 msgctxt "Paradev tool"
+msgid "Created environment"
+msgstr "환경 생성 완료"
+
+msgctxt "Paradev tool"
+msgid "Created project"
+msgstr "프로젝트 생성 완료"
+
+msgctxt "Paradev tool"
 msgid "Created task"
 msgstr "작업 생성 완료"
 
@@ -6952,8 +7074,16 @@ msgctxt "Paradev tool"
 msgid "Creating automation"
 msgstr "자동화 생성 중"
 
+msgctxt "Paradev tool"
+msgid "Creating environment"
+msgstr "환경 생성 중"
+
 msgid "Creating PR..."
 msgstr "PR 생성 중…"
+
+msgctxt "Paradev tool"
+msgid "Creating project"
+msgstr "프로젝트 생성 중"
 
 msgid "Creating sandbox"
 msgstr "샌드박스 만드는 중"
@@ -7074,9 +7204,6 @@ msgstr "사용자 지정 접두사"
 
 msgid "Custom pricing"
 msgstr "맞춤 가격"
-
-msgid "Custom provider"
-msgstr "사용자 지정 제공사"
 
 msgid "Custom range…"
 msgstr "사용자 지정 범위…"
@@ -7201,9 +7328,6 @@ msgstr "기본 브랜치"
 
 msgid "Default effort"
 msgstr "기본 강도"
-
-msgid "Default for new agents"
-msgstr "새 에이전트 기본값"
 
 msgid "Default location for new worktree workspaces on this host."
 msgstr "이 호스트에서 새 worktree 워크스페이스의 기본 위치입니다."
@@ -7434,11 +7558,19 @@ msgstr "자동화 삭제 완료"
 msgid "Deleted by {deletedBy} {deletedWhen} · {deviceNames}"
 msgstr "{deletedBy}님이 {deletedWhen} 삭제함 · {deviceNames}"
 
+msgctxt "Paradev tool"
+msgid "Deleted environment variable"
+msgstr "환경 변수 삭제 완료"
+
 msgid "Deleted group \"{group}\""
 msgstr "\"{group}\" 그룹을 삭제했습니다"
 
 msgid "deleted or unavailable, pick another"
 msgstr "삭제되었거나 사용할 수 없습니다, 다른 항목을 선택하세요"
+
+msgctxt "Paradev tool"
+msgid "Deleted page"
+msgstr "페이지 삭제 완료"
 
 msgid "Deleted projects can be restored for 30 days, with the workspaces that were deleted with them. After that they are removed; the repository folder and worktrees with uncommitted changes stay on disk."
 msgstr "삭제된 프로젝트는 함께 삭제된 작업 공간과 함께 30일 동안 복원할 수 있습니다. 이후에는 완전히 제거되며, 저장소 폴더와 커밋되지 않은 변경 사항이 있는 워크트리는 디스크에 남습니다."
@@ -7482,8 +7614,16 @@ msgctxt "Paradev tool"
 msgid "Deleting automation"
 msgstr "자동화 삭제 중"
 
+msgctxt "Paradev tool"
+msgid "Deleting environment variable"
+msgstr "환경 변수 삭제 중"
+
 msgid "Deleting organization..."
 msgstr "조직을 삭제하는 중..."
+
+msgctxt "Paradev tool"
+msgid "Deleting page"
+msgstr "페이지 삭제 중"
 
 msgctxt "Paradev tool"
 msgid "Deleting task"
@@ -7761,9 +7901,6 @@ msgstr "연결 해제"
 msgid "Disconnect {accountLogin}?"
 msgstr "{accountLogin} 연결을 해제할까요?"
 
-msgid "Disconnect {credential}?"
-msgstr "{credential} 연결을 해제할까요?"
-
 msgid "Disconnect {title}"
 msgstr "{title} 연결 해제"
 
@@ -7903,6 +8040,9 @@ msgstr "계정이 없으신가요? <0>가입하기</0>"
 
 msgid "Don't Save"
 msgstr "저장 안 함"
+
+msgid "done"
+msgstr "완료"
 
 msgid "Done"
 msgstr "완료"
@@ -8094,6 +8234,14 @@ msgstr "오늘 결제 금액"
 
 msgid "Duplicate"
 msgstr "복제"
+
+msgctxt "Paradev tool"
+msgid "Duplicated page"
+msgstr "페이지 복제 완료"
+
+msgctxt "Paradev tool"
+msgid "Duplicating page"
+msgstr "페이지 복제 중"
 
 msgid "Duration"
 msgstr "소요 시간"
@@ -8391,8 +8539,8 @@ msgstr "새 값 입력"
 msgid "Enter this code on the page we opened:"
 msgstr "열린 페이지에 이 코드를 입력하세요:"
 
-msgid "Enter this code when OpenAI asks for it:"
-msgstr "OpenAI가 요청하면 이 코드를 입력하세요:"
+msgid "Enter this code when it asks for one:"
+msgstr "코드를 요청하면 이 코드를 입력하세요:"
 
 msgid "Enter URL or search..."
 msgstr "URL 또는 검색어 입력..."
@@ -8444,6 +8592,9 @@ msgstr "esc로 닫기"
 
 msgid "esc to exit"
 msgstr "esc로 종료"
+
+msgid "estimated cost"
+msgstr "예상 비용"
 
 msgid "Event log"
 msgstr "이벤트 로그"
@@ -8522,6 +8673,9 @@ msgstr "그곳의 누구나 물어볼 수 있습니다"
 
 msgid "Everyone with access to this organization."
 msgstr "이 조직에 접근할 수 있는 모든 사람입니다."
+
+msgid "Everyone's accounts are working"
+msgstr "모든 사람의 계정이 정상입니다"
 
 msgid "Everything carries over."
 msgstr "모든 것이 그대로 이어집니다."
@@ -8638,6 +8792,14 @@ msgstr "이 리포지토리가 어떻게 동작하는지 설명…"
 
 msgid "Explain to me how this repository works"
 msgstr "이 리포지토리가 어떻게 동작하는지 설명해 줘"
+
+msgctxt "Paradev tool"
+msgid "Explained agent state"
+msgstr "에이전트 상태 설명 완료"
+
+msgctxt "Paradev tool"
+msgid "Explaining agent state"
+msgstr "에이전트 상태 설명 중"
 
 msgid "Explore"
 msgstr "살펴보기"
@@ -9056,9 +9218,6 @@ msgstr "프롬프트를 저장하지 못했습니다"
 msgid "Failed to save team"
 msgstr "팀을 저장하지 못했습니다"
 
-msgid "Failed to send"
-msgstr "전송 실패"
-
 msgid "Failed to send feedback"
 msgstr "피드백을 보내지 못했습니다"
 
@@ -9377,6 +9536,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "리뷰 마치기"
 
+msgid "Finish signing in to {agentLabel} in your browser"
+msgstr "브라우저에서 {agentLabel} 로그인을 완료하세요"
+
 msgid "Finished"
 msgstr "완료"
 
@@ -9424,6 +9586,9 @@ msgstr "프로덕션 버그 수정"
 
 msgid "Fix the failing tests"
 msgstr "실패한 테스트 수정"
+
+msgid "Fix the typo in the page title"
+msgstr "페이지 제목의 오타 수정"
 
 msgid "fix-auth-redirect"
 msgstr "fix-auth-redirect"
@@ -9794,20 +9959,11 @@ msgstr "{0} 받기"
 msgid "Get {plan}"
 msgstr "{plan} 시작하기"
 
-msgid "Get an API key"
-msgstr "API 키 받기"
-
 msgid "Get extensions"
 msgstr "확장 프로그램 받기"
 
 msgid "Get Git"
 msgstr "Git 받기"
-
-msgid "Get in touch with the {companyName} team."
-msgstr "{companyName} 팀에 문의하세요."
-
-msgid "Get key"
-msgstr "키 받기"
 
 msgid "Get more out of Paradev"
 msgstr "Paradev 더 잘 활용하기"
@@ -9827,6 +9983,9 @@ msgstr "Paradev Pro 시작하기"
 msgid "Get started"
 msgstr "시작하기"
 
+msgid "Get started with cloud"
+msgstr "클라우드 시작하기"
+
 msgid "Get support"
 msgstr "지원 받기"
 
@@ -9836,14 +9995,27 @@ msgstr "Pro를 최대한 활용하기"
 msgid "Get the mobile app"
 msgstr "모바일 앱 받기"
 
+msgid "Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases."
+msgstr "macOS 및 Linux용 Paradev 데스크톱 앱, CLI, iOS 및 Android 앱을 받으세요. 최근 데스크톱 릴리스의 설치 파일도 제공합니다."
+
+msgid "Get the Team plan"
+msgstr "Team 요금제 시작하기"
+
 msgid "Gets an invite to join {organizationName}"
 msgstr "{organizationName} 가입 초대를 받습니다"
+
+msgid "Getting a code…"
+msgstr "코드를 가져오는 중…"
 
 msgid "Getting a sign-in code from GitHub…"
 msgstr "GitHub에서 로그인 코드를 받는 중…"
 
 msgid "Getting the device ready"
 msgstr "기기를 준비하는 중"
+
+msgctxt "Paradev tool"
+msgid "Getting workspace link"
+msgstr "워크스페이스 링크 가져오는 중"
 
 msgid "Ghost"
 msgstr "고스트"
@@ -10018,6 +10190,10 @@ msgstr "Google 또는 다른 검색 엔진"
 
 msgid "Got it"
 msgstr "확인"
+
+msgctxt "Paradev tool"
+msgid "Got workspace link"
+msgstr "워크스페이스 링크 가져오기 완료"
 
 msgid "Grant the OS permissions Paradev needs."
 msgstr "Paradev에 필요한 OS 권한을 허용합니다."
@@ -10332,9 +10508,6 @@ msgstr "시간은 표준 {vcpus} vCPU / {memoryGb} GB 워크스페이스 기준�
 msgid "Hover Card"
 msgstr "호버 카드"
 
-msgid "How {label} authenticates in cloud workspaces."
-msgstr "클라우드 워크스페이스에서 {label}이(가) 인증하는 방법입니다."
-
 msgid "How 2026 plays out"
 msgstr "2026년은 이렇게 전개됩니다"
 
@@ -10380,8 +10553,8 @@ msgstr "숨겨진 터미널을 몇 개까지 완전히 불러온 상태로 둘�
 msgid "How many triggers can one automation have?"
 msgstr "자동화 하나에 트리거를 몇 개까지 둘 수 있나요?"
 
-msgid "How much agent work engineers are actually running — tokens, cost, models and sessions, published by people who opted in."
-msgstr "엔지니어들이 실제로 돌리는 에이전트 작업량 — 참여를 선택한 사용자들이 공개한 토큰, 비용, 모델, 세션 데이터입니다."
+msgid "How much agent work engineers run, on the Paradev leaderboard: tokens, cost, models, and sessions, published by people who opted in."
+msgstr "Paradev 리더보드에서 보는 엔지니어들의 에이전트 작업량입니다. 참여를 선택한 사용자들이 공개한 토큰, 비용, 모델, 세션 데이터입니다."
 
 msgid "How much does it cost?"
 msgstr "비용은 얼마인가요?"
@@ -10424,9 +10597,6 @@ msgstr "에이전트 실행 방식"
 
 msgid "How you work"
 msgstr "작업 방식"
-
-msgid "How your agents sign in inside cloud workspaces. Other people connect their own subscriptions or API keys; on this machine each agent keeps using the login already on it."
-msgstr "클라우드 워크스페이스 안에서 에이전트가 로그인하는 방식입니다. 다른 사람은 각자의 구독이나 API 키를 연결하며, 이 컴퓨터에서는 각 에이전트가 이미 있는 로그인을 계속 사용합니다."
 
 msgid "HTML preview"
 msgstr "HTML 미리보기"
@@ -10500,6 +10670,9 @@ msgstr "유휴 · 브랜치 푸시됨"
 
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev`를 찾을 수 없으면 같은 명령을 `superset`으로 실행하세요. 이전 이름을 쓰는 같은 CLI입니다."
+
+msgid "If the browser does not open, use the link in the terminal below."
+msgstr "브라우저가 열리지 않으면 아래 터미널의 링크를 사용하세요."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "이전하기로 결정하면 브랜치를 저장하고 보관할 데이터를 내보내세요. 내보내기 파일로 Conductor 채팅을 {companyName}에 가져올 수는 없습니다."
@@ -10632,11 +10805,19 @@ msgstr "worktree {0}개 중 {imported}개를 가져왔습니다: {1}"
 msgid "Imported {joinedMessages}"
 msgstr "{joinedMessages} 가져옴"
 
+msgctxt "Paradev tool"
+msgid "Imported chat session"
+msgstr "채팅 세션 가져오기 완료"
+
 msgid "Imported from Linear"
 msgstr "Linear에서 가져옴"
 
 msgid "Imported to tasks"
 msgstr "작업으로 가져왔습니다"
+
+msgctxt "Paradev tool"
+msgid "Importing chat session"
+msgstr "채팅 세션 가져오는 중"
 
 msgid "Importing..."
 msgstr "가져오는 중..."
@@ -11245,8 +11426,8 @@ msgstr "먼저 채널에 참여하세요"
 msgid "Join the leaderboard"
 msgstr "리더보드 참가"
 
-msgid "Join the Paradev community to get help, share ideas, and stay up to date with the latest news and updates."
-msgstr "Paradev 커뮤니티에 참여해 도움을 받고, 아이디어를 공유하고, 최신 소식과 업데이트를 확인하세요."
+msgid "Join the Paradev community on Discord to get help, share ideas and what you built, and stay up to date with the latest releases and news."
+msgstr "Discord의 Paradev 커뮤니티에 참여해 도움을 받고, 아이디어와 직접 만든 것을 공유하고, 최신 릴리스와 소식을 확인하세요."
 
 msgid "Join the waitlist"
 msgstr "대기자 명단 등록"
@@ -11598,9 +11779,6 @@ msgstr "에이전트가 조작하게 하세요."
 msgid "Let your cloud workspaces reach this host?"
 msgstr "클라우드 워크스페이스가 이 호스트에 접근하도록 허용할까요?"
 
-msgid "Lets your organization list and clone repositories"
-msgstr "조직이 리포지토리를 나열하고 복제할 수 있게 합니다"
-
 msgid "Letter spacing (px)"
 msgstr "자간(px)"
 
@@ -11767,6 +11945,26 @@ msgid "Listed automations"
 msgstr "자동화 목록 조회 완료"
 
 msgctxt "Paradev tool"
+msgid "Listed chat sessions"
+msgstr "채팅 세션 목록 조회 완료"
+
+msgctxt "Paradev tool"
+msgid "Listed environment builds"
+msgstr "환경 빌드 목록 조회 완료"
+
+msgctxt "Paradev tool"
+msgid "Listed environment repositories"
+msgstr "환경 리포지토리 목록 조회 완료"
+
+msgctxt "Paradev tool"
+msgid "Listed environment secrets"
+msgstr "환경 시크릿 목록 조회 완료"
+
+msgctxt "Paradev tool"
+msgid "Listed environments"
+msgstr "환경 목록 조회 완료"
+
+msgctxt "Paradev tool"
 msgid "Listed hosts"
 msgstr "호스트 목록 조회 완료"
 
@@ -11783,12 +11981,20 @@ msgid "Listed page versions"
 msgstr "페이지 버전 목록 조회 완료"
 
 msgctxt "Paradev tool"
+msgid "Listed page watches"
+msgstr "페이지 감시 목록 조회 완료"
+
+msgctxt "Paradev tool"
 msgid "Listed pages"
 msgstr "페이지 목록 조회 완료"
 
 msgctxt "Paradev tool"
 msgid "Listed projects"
 msgstr "프로젝트 목록 조회 완료"
+
+msgctxt "Paradev tool"
+msgid "Listed pull requests"
+msgstr "풀 리퀘스트 목록 조회 완료"
 
 msgctxt "Paradev tool"
 msgid "Listed task statuses"
@@ -11805,6 +12011,10 @@ msgstr "터미널 목록 조회 완료"
 msgctxt "Paradev tool"
 msgid "Listed trigger options"
 msgstr "트리거 옵션 목록 조회 완료"
+
+msgctxt "Paradev tool"
+msgid "Listed workspace shares"
+msgstr "워크스페이스 공유 목록 조회 완료"
 
 msgctxt "Paradev tool"
 msgid "Listed workspaces"
@@ -11839,6 +12049,26 @@ msgid "Listing automations"
 msgstr "자동화 목록 조회 중"
 
 msgctxt "Paradev tool"
+msgid "Listing chat sessions"
+msgstr "채팅 세션 목록 조회 중"
+
+msgctxt "Paradev tool"
+msgid "Listing environment builds"
+msgstr "환경 빌드 목록 조회 중"
+
+msgctxt "Paradev tool"
+msgid "Listing environment repositories"
+msgstr "환경 리포지토리 목록 조회 중"
+
+msgctxt "Paradev tool"
+msgid "Listing environment secrets"
+msgstr "환경 시크릿 목록 조회 중"
+
+msgctxt "Paradev tool"
+msgid "Listing environments"
+msgstr "환경 목록 조회 중"
+
+msgctxt "Paradev tool"
 msgid "Listing hosts"
 msgstr "호스트 목록 조회 중"
 
@@ -11855,12 +12085,20 @@ msgid "Listing page versions"
 msgstr "페이지 버전 목록 조회 중"
 
 msgctxt "Paradev tool"
+msgid "Listing page watches"
+msgstr "페이지 감시 목록 조회 중"
+
+msgctxt "Paradev tool"
 msgid "Listing pages"
 msgstr "페이지 목록 조회 중"
 
 msgctxt "Paradev tool"
 msgid "Listing projects"
 msgstr "프로젝트 목록 조회 중"
+
+msgctxt "Paradev tool"
+msgid "Listing pull requests"
+msgstr "풀 리퀘스트 목록 조회 중"
 
 msgid "Listing sessions"
 msgstr "세션 나열 중"
@@ -11883,6 +12121,10 @@ msgstr "터미널 목록 조회 중"
 msgctxt "Paradev tool"
 msgid "Listing trigger options"
 msgstr "트리거 옵션 목록 조회 중"
+
+msgctxt "Paradev tool"
+msgid "Listing workspace shares"
+msgstr "워크스페이스 공유 목록 조회 중"
 
 msgctxt "Paradev tool"
 msgid "Listing workspaces"
@@ -12161,9 +12403,6 @@ msgstr "모든 패널을 같은 크기로 맞춥니다"
 msgid "Make default"
 msgstr "기본값으로 설정"
 
-msgid "Make default: launch new terminals and agents on this account."
-msgstr "기본값으로 설정: 새 터미널과 에이전트를 이 계정으로 실행합니다."
-
 msgid "Make public"
 msgstr "공개"
 
@@ -12190,6 +12429,9 @@ msgstr "관리"
 
 msgid "Manage {title}"
 msgstr "{title} 관리"
+
+msgid "Manage accounts"
+msgstr "계정 관리"
 
 msgid "Manage accounts…"
 msgstr "계정 관리…"
@@ -12227,9 +12469,6 @@ msgstr "Slack 대화에서 작업을 관리합니다."
 msgid "Manage Terminal Scripts"
 msgstr "터미널 스크립트 관리"
 
-msgid "Manage usage"
-msgstr "사용량 관리"
-
 msgid "Manage your account settings"
 msgstr "계정 설정을 관리합니다"
 
@@ -12251,17 +12490,8 @@ msgstr "Orca의 관리형 에이전트 계정. 각 에이전트에 다시 로그
 msgid "Manual"
 msgstr "수동"
 
-msgid "Manual mode is off for {label}."
-msgstr "{label}의 수동 모드를 껐습니다."
-
 msgid "Manual order"
 msgstr "수동 정렬"
-
-msgid "manual sign-in"
-msgstr "수동 로그인"
-
-msgid "Manual sign-in"
-msgstr "수동 로그인"
 
 msgid "Mark as not viewed"
 msgstr "확인 안 함으로 표시"
@@ -12788,14 +13018,14 @@ msgstr "탭으로 이동"
 msgid "Move your agents."
 msgstr "에이전트를 옮기세요."
 
-msgid "Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "몇 분 만에 Orca worktree와 에이전트를 {companyName}(으)로 옮기세요. 무료 오픈 소스입니다."
+msgid "Move your Orca worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "네 단계, 몇 분 만에 Orca worktree와 에이전트를 {companyName}(으)로 옮기세요. 1인 사용자는 무료이며 MIT 라이선스 오픈 소스입니다."
 
-msgid "Move your T3 Code worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "몇 분 만에 T3 Code worktree와 에이전트를 {companyName}(으)로 옮기세요. 무료 오픈 소스입니다."
+msgid "Move your T3 Code worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license."
+msgstr "네 단계, 몇 분 만에 T3 Code worktree와 에이전트를 {companyName}(으)로 옮기세요. 1인 사용자는 무료이며 MIT 라이선스 오픈 소스입니다."
 
-msgid "Move your worktrees and agents to {companyName} in a few minutes. Free and open source."
-msgstr "몇 분 만에 worktree와 에이전트를 {companyName}(으)로 옮기세요. 무료 오픈 소스입니다."
+msgid "Move your worktrees and agents from Conductor to {companyName} in four steps and a few minutes. Free for one user and open source under MIT."
+msgstr "네 단계, 몇 분 만에 worktree와 에이전트를 Conductor에서 {companyName}(으)로 옮기세요. 1인 사용자는 무료이며 MIT 오픈 소스입니다."
 
 msgid "Moved \"{name}\" to {group}"
 msgstr "\"{name}\"을(를) {group}(으)로 이동했습니다"
@@ -12850,6 +13080,9 @@ msgstr "이름"
 msgctxt "sort order"
 msgid "Name"
 msgstr "이름"
+
+msgid "Name (optional)"
+msgstr "이름 (선택 사항)"
 
 msgid "Name and a URL-friendly slug. Both can be changed later."
 msgstr "이름과 URL에 쓰기 좋은 슬러그를 정하세요. 둘 다 나중에 바꿀 수 있습니다."
@@ -12907,6 +13140,9 @@ msgstr "탐색 메뉴"
 
 msgid "Need app-level wiring (form state, chart data, app shell)"
 msgstr "앱 수준 연결이 필요합니다(폼 상태, 차트 데이터, 앱 셸)"
+
+msgid "need attention"
+msgstr "확인 필요"
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "실시간 채팅/툴 호출 상태(ToolUIPart, 스트림)나 앱 셸이 필요합니다"
@@ -12970,6 +13206,9 @@ msgstr "새 {providerLabel} 에이전트는 {accountLabel}을(를) 사용합니�
 
 msgid "New agent"
 msgstr "새 에이전트"
+
+msgid "New agent launches use the default account."
+msgstr "새로 실행하는 에이전트는 기본 계정을 사용합니다."
 
 msgid "New agent launches use this account. Relaunch a running agent to switch it."
 msgstr "새 에이전트는 이 계정으로 실행됩니다. 실행 중인 에이전트는 다시 실행해야 바뀝니다."
@@ -13118,8 +13357,8 @@ msgstr "뉴스 및 업데이트"
 msgid "News and deep dives"
 msgstr "뉴스와 심층 분석"
 
-msgid "News, updates, and insights from the Paradev team about parallel coding agents and developer productivity."
-msgstr "병렬 코딩 에이전트와 개발자 생산성에 대한 Paradev 팀의 소식, 업데이트, 인사이트입니다."
+msgid "News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows."
+msgstr "병렬 코딩 에이전트, Git worktree, 에이전트 워크플로에 대한 Paradev 팀의 소식, 제품 업데이트, 엔지니어링 심층 분석입니다."
 
 msgid "Next"
 msgstr "다음"
@@ -13197,6 +13436,9 @@ msgstr "이 호스트에 {0} 로그인이 없습니다. 로그인하면 사용�
 
 msgid "No access to this host"
 msgstr "이 호스트에 접근할 수 없습니다"
+
+msgid "No account. Calls go to company keys or Paradev."
+msgstr "계정 없음. 호출은 회사 키 또는 Paradev로 처리됩니다."
 
 msgid "No active host"
 msgstr "활성 호스트 없음"
@@ -13570,6 +13812,9 @@ msgstr "여기에서 사용할 수 있는 모바일 시뮬레이터가 없습니
 msgid "No name on file"
 msgstr "등록된 이름 없음"
 
+msgid "No one has added an agent account or made an agent call yet."
+msgstr "아직 아무도 에이전트 계정을 추가하거나 에이전트를 호출하지 않았습니다."
+
 msgid "No one in {organizationName} matches. Type a full email to invite someone new."
 msgstr "{organizationName}에 일치하는 사람이 없습니다. 새로운 사람을 초대하려면 전체 이메일 주소를 입력하세요."
 
@@ -13590,6 +13835,9 @@ msgstr "다른 채팅이 없습니다"
 
 msgid "No other device is set up for this account."
 msgstr "이 계정에 설정된 다른 기기가 없습니다."
+
+msgid "No own accounts"
+msgstr "본인 계정 없음"
 
 msgid "No pages match"
 msgstr "일치하는 페이지 없음"
@@ -13813,6 +14061,9 @@ msgstr "테마를 찾을 수 없습니다."
 
 msgid "No themes were imported"
 msgstr "가져온 테마가 없습니다"
+
+msgid "No token found. Try again."
+msgstr "토큰을 찾을 수 없습니다. 다시 시도하세요."
 
 msgid "No triggers"
 msgstr "트리거 없음"
@@ -14151,6 +14402,9 @@ msgstr "총 {total}개 F3·F4 관문 중"
 msgid "of all tokens"
 msgstr "전체 토큰 대비"
 
+msgid "of calls on people's own accounts"
+msgstr "의 호출이 개인 계정 사용"
+
 msgid "Off"
 msgstr "끔"
 
@@ -14231,6 +14485,9 @@ msgstr "화면 키보드"
 
 msgid "Onboarding redesign"
 msgstr "온보딩 리디자인"
+
+msgid "Once per organization, to list and clone repositories"
+msgstr "조직당 한 번, 저장소 목록 확인 및 복제용"
 
 msgid "One chat that plans a task, fans out parallel agents across worktrees, and brings the results back together."
 msgstr "하나의 채팅이 작업을 계획하고, worktree 전반에 에이전트를 병렬로 펼치고, 결과를 다시 모읍니다."
@@ -14539,9 +14796,6 @@ msgstr "변경 열기"
 msgid "Open Chat"
 msgstr "채팅 열기"
 
-msgid "Open ChatGPT admin settings"
-msgstr "ChatGPT 관리자 설정 열기"
-
 msgid "Open ChatGPT settings"
 msgstr "ChatGPT 설정 열기"
 
@@ -14556,9 +14810,6 @@ msgstr "명령 팔레트 열기"
 
 msgid "Open comment on GitHub"
 msgstr "GitHub에서 코멘트 열기"
-
-msgid "Open device sign-in"
-msgstr "기기 로그인 열기"
 
 msgid "Open DevTools"
 msgstr "DevTools 열기"
@@ -14755,9 +15006,6 @@ msgstr "내비게이션 열기"
 msgid "Open on GitHub"
 msgstr "GitHub에서 열기"
 
-msgid "Open OpenAI's device sign-in page."
-msgstr "OpenAI의 기기 로그인 페이지를 여세요."
-
 msgid "Open page"
 msgstr "페이지 열기"
 
@@ -14816,6 +15064,9 @@ msgstr "시트 열기"
 msgid "Open ship options"
 msgstr "배포 옵션 열기"
 
+msgid "Open sign-in page"
+msgstr "로그인 페이지 열기"
+
 msgid "Open Source"
 msgstr "오픈 소스"
 
@@ -14867,6 +15118,9 @@ msgstr "터미널을 열고 에이전트에 지시"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "변경 패널을 새 탭에서 열거나 기존 패널에 포커스합니다"
 
+msgid "Open the ChatGPT sign-in page."
+msgstr "ChatGPT 로그인 페이지를 여세요."
+
 msgid "Open the Dev's chat"
 msgstr "Dev의 채팅 열기"
 
@@ -14893,6 +15147,9 @@ msgstr "명령 팔레트에서 리소스 사용량 보기를 엽니다"
 
 msgid "Open the run's workspace"
 msgstr "실행의 워크스페이스 열기"
+
+msgid "Open the sign-in page and enter this code. Codex then uses this account on this machine and in cloud workspaces."
+msgstr "로그인 페이지를 열고 이 코드를 입력하세요. 그러면 Codex가 이 컴퓨터와 클라우드 워크스페이스에서 이 계정을 사용합니다."
 
 msgid "open the task in a workspace"
 msgstr "워크스페이스에서 작업을 열"
@@ -14958,6 +15215,9 @@ msgstr "페이지 열기"
 msgctxt "Paradev tool"
 msgid "Opening terminal"
 msgstr "터미널 여는 중"
+
+msgid "Opens your browser. Uses your Claude plan."
+msgstr "브라우저가 열립니다. Claude 요금제를 사용합니다."
 
 msgid "Operator"
 msgstr "작업자"
@@ -15304,6 +15564,9 @@ msgstr "Paradev 앱"
 msgid "Paradev Automations"
 msgstr "Paradev 자동화"
 
+msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
+msgstr "Paradev 자동화는 일정이나 이벤트(Slack 메시지, Linear 이슈, 웹훅 등)에 따라 프롬프트로 에이전트를 실행합니다. 각 실행은 해당 워크스페이스에서 검토할 수 있습니다."
+
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev는 Mac에서만 {name}을(를) 설치할 수 있습니다. 직접 설치한 후 다시 확인을 클릭하세요."
 
@@ -15330,6 +15593,9 @@ msgstr "Paradev CPU"
 
 msgid "Paradev CPU · last 5 min"
 msgstr "Paradev CPU · 최근 5분"
+
+msgid "Paradev deletes its saved sign-in. Agents on every machine and in cloud workspaces stop using it. The account itself is unaffected."
+msgstr "Paradev가 저장된 로그인 정보를 삭제합니다. 모든 컴퓨터와 클라우드 워크스페이스의 에이전트가 이 계정 사용을 중단합니다. 계정 자체에는 영향이 없습니다."
 
 msgid "Paradev Design System"
 msgstr "Paradev 디자인 시스템"
@@ -15360,9 +15626,6 @@ msgstr "Paradev에는 무료 플랜이 있습니다. 소스 코드가 MIT 라이
 
 msgid "Paradev hit an unexpected error. Reload to try again."
 msgstr "Paradev에서 예기치 않은 오류가 발생했습니다. 다시 로드해 보세요."
-
-msgid "Paradev holds no credential for {label} and adds none to your cloud workspaces when they start, restart or wake. A script you run inside the workspace keeps {loginFile} up to date. If it stops, {label} stays signed out until your script signs it in again."
-msgstr "Paradev는 {label}의 자격 증명을 보관하지 않으며, 클라우드 워크스페이스가 시작, 재시작 또는 재개될 때도 자격 증명을 추가하지 않습니다. 워크스페이스 안에서 실행하는 스크립트가 {loginFile}을(를) 최신 상태로 유지합니다. 스크립트가 멈추면 스크립트가 다시 로그인시킬 때까지 {label}은(는) 로그아웃 상태로 남습니다."
 
 msgid "Paradev holds the token and makes the calls. Agents never see it."
 msgstr "토큰은 Paradev가 보관하고 호출도 대신합니다. 에이전트는 토큰을 보지 못합니다."
@@ -15399,6 +15662,9 @@ msgstr "Paradev는 F3에서 F4로 넘어가기 위한 작업대입니다. 서로
 
 msgid "Paradev isn't on Windows yet"
 msgstr "현재 Paradev는 Mac에서만 사용할 수 있습니다"
+
+msgid "Paradev keeps the key encrypted and never shows it again."
+msgstr "Paradev는 키를 암호화하여 보관하며 다시 표시하지 않습니다."
 
 msgid "Paradev may sign you back in after restart. Please try signing out again."
 msgstr "재시작 후 Paradev가 다시 로그인할 수 있습니다. 로그아웃을 다시 시도해 주세요."
@@ -15447,6 +15713,9 @@ msgstr "Paradev 플러그인"
 
 msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Settings › Integrations</0> if you have not yet."
 msgstr "Paradev는 연결된 GitHub 계정으로 이 저장소를 읽습니다. 아직 연결하지 않았다면 <0>설정 › 연동</0>에서 연결하세요."
+
+msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
+msgstr "주 단위로 정리한 Paradev 릴리스 노트입니다. 데스크톱 앱, 모바일 앱, CLI, 클라우드 워크스페이스의 새 기능, 수정 사항, 개선 사항을 확인하세요."
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev가 예약한 이름이라 워크스페이스에 전달되지 않습니다. 삭제한 뒤 다른 이름으로 값을 추가하세요."
@@ -15535,6 +15804,9 @@ msgstr "붙여넣기"
 msgid "Paste a link"
 msgstr "링크 붙여넣기"
 
+msgid "Paste a setup token"
+msgstr "설정 토큰 붙여넣기"
+
 msgid "Paste an API key instead"
 msgstr "대신 API 키 붙여 넣기"
 
@@ -15595,6 +15867,12 @@ msgstr "{total} 결제"
 msgid "Pay now"
 msgstr "지금 결제"
 
+msgid "Pay per token with your {providerName} API key."
+msgstr "{providerName} API 키로 토큰당 요금을 냅니다."
+
+msgid "Pay per token with your API key."
+msgstr "API 키로 토큰당 요금을 냅니다."
+
 msgid "Paying…"
 msgstr "결제 중…"
 
@@ -15618,6 +15896,9 @@ msgstr "사람"
 
 msgid "People and Devs"
 msgstr "사람 및 Devs"
+
+msgid "people have their own accounts"
+msgstr "명이 본인 계정 보유"
 
 msgid "People outside {organizationName} lose access, and the public link stops working."
 msgstr "{organizationName} 외부 사람은 접근 권한을 잃고 공개 링크가 작동하지 않습니다."
@@ -15667,9 +15948,6 @@ msgstr "개인"
 
 msgid "Personal account"
 msgstr "개인 계정"
-
-msgid "Personal plan"
-msgstr "개인 플랜"
 
 msgid "Personal to you"
 msgstr "나만 사용"
@@ -16062,6 +16340,9 @@ msgstr "알림 미리보기: 업데이트 전 확인"
 msgid "Preview notice: warning"
 msgstr "알림 미리보기: 경고"
 
+msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
+msgstr "Paradev에서 터미널 옆에 개발 서버를 미리 보세요. 요소를 클릭해 에이전트에게 보내거나, 에이전트가 페이지를 조작하며 작업을 확인하게 하세요."
+
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "터미널 옆에서 개발 서버를 미리 보세요. 에이전트가 직접 클릭해 보고 작업을 확인합니다."
 
@@ -16196,9 +16477,6 @@ msgstr "생산성"
 
 msgid "Products"
 msgstr "제품"
-
-msgid "Profile name"
-msgstr "프로필 이름"
 
 msgid "Programmatic control"
 msgstr "프로그래밍 방식 제어"
@@ -16459,6 +16737,14 @@ msgstr "푸시 중…"
 msgid "Put recurring work on a schedule or an event. Agents run on their own and land in a workspace for you to review."
 msgstr "반복되는 작업을 일정이나 이벤트에 맡기세요. 에이전트가 알아서 실행되고 결과는 검토할 수 있도록 워크스페이스에 도착합니다."
 
+msgctxt "Paradev tool"
+msgid "Put workspace to sleep"
+msgstr "워크스페이스 절전 완료"
+
+msgctxt "Paradev tool"
+msgid "Putting workspace to sleep"
+msgstr "워크스페이스 절전 중"
+
 msgid "px"
 msgstr "px"
 
@@ -16640,6 +16926,10 @@ msgstr "파일 3개 읽음"
 msgid "Read a list of your most visited websites"
 msgstr "가장 많이 방문한 웹사이트 목록 읽기"
 
+msgctxt "Paradev tool"
+msgid "Read agent transcript"
+msgstr "에이전트 트랜스크립트 읽기 완료"
+
 msgid "Read and change all your data on all websites"
 msgstr "모든 웹사이트에서 내 데이터 읽기 및 변경"
 
@@ -16678,6 +16968,10 @@ msgstr "복사하여 붙여넣은 데이터 읽기"
 
 msgid "Read deployment and build logs"
 msgstr "배포 및 빌드 로그 확인"
+
+msgctxt "Paradev tool"
+msgid "Read environment config"
+msgstr "환경 설정 읽기 완료"
 
 msgid "Read it on your phone"
 msgstr "휴대폰으로 읽기"
@@ -16740,6 +17034,14 @@ msgstr "설정 가이드 읽기"
 msgid "Read the source and every pull request."
 msgstr "소스 코드와 모든 풀 리퀘스트를 읽어 보세요."
 
+msgctxt "Paradev tool"
+msgid "Read workspace"
+msgstr "워크스페이스 읽기 완료"
+
+msgctxt "Paradev tool"
+msgid "Read workspace activity"
+msgstr "워크스페이스 활동 읽기 완료"
+
 msgid "Read your browsing history"
 msgstr "방문 기록 읽기"
 
@@ -16754,6 +17056,10 @@ msgid "Reading a session"
 msgstr "세션 읽는 중"
 
 msgctxt "Paradev tool"
+msgid "Reading agent transcript"
+msgstr "에이전트 트랜스크립트 읽는 중"
+
+msgctxt "Paradev tool"
 msgid "Reading automation"
 msgstr "자동화 읽는 중"
 
@@ -16764,6 +17070,10 @@ msgstr "자동화 프롬프트 읽는 중"
 msgctxt "Paradev tool"
 msgid "Reading chat session"
 msgstr "채팅 세션 읽는 중"
+
+msgctxt "Paradev tool"
+msgid "Reading environment config"
+msgstr "환경 설정 읽는 중"
 
 msgctxt "Paradev tool"
 msgid "Reading page"
@@ -16786,6 +17096,14 @@ msgstr "페이지 읽는 중"
 
 msgid "Reading usage…"
 msgstr "사용량 읽는 중…"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace"
+msgstr "워크스페이스 읽는 중"
+
+msgctxt "Paradev tool"
+msgid "Reading workspace activity"
+msgstr "워크스페이스 활동 읽는 중"
 
 msgid "Reading your local usage…"
 msgstr "로컬 사용량을 읽는 중…"
@@ -16837,6 +17155,14 @@ msgstr "리베이스 후 머지"
 
 msgid "Rebuild environment"
 msgstr "환경 다시 빌드"
+
+msgctxt "Paradev tool"
+msgid "Rebuilding environment"
+msgstr "환경 재빌드 중"
+
+msgctxt "Paradev tool"
+msgid "Rebuilt environment"
+msgstr "환경 재빌드 완료"
 
 msgid "Recall what was said in meetings"
 msgstr "회의에서 나온 이야기 다시 보기"
@@ -16954,6 +17280,12 @@ msgstr "풀 리퀘스트 새로 고침"
 
 msgid "Refresh pull requests"
 msgstr "풀 리퀘스트 새로 고침"
+
+msgid "Refresh usage"
+msgstr "사용량 새로고침"
+
+msgid "Refreshes on next run"
+msgstr "다음 실행 시 새로 고침"
 
 msgid "Refreshes when Claude Code next runs."
 msgstr "다음에 Claude Code를 실행하면 갱신됩니다."
@@ -17198,14 +17530,15 @@ msgstr "제거…"
 msgid "Removed \"{name}\" from its group"
 msgstr "\"{name}\"을(를) 그룹에서 제거했습니다"
 
-msgid "Removed {credential} for {agentLabel}."
-msgstr "{agentLabel}의 {credential}을(를) 제거했습니다."
-
 msgid "Removed {name}"
 msgstr "{name}을(를) 제거했습니다"
 
 msgid "Removed {removedLabel}."
 msgstr "{removedLabel}을(를) 제거했습니다."
+
+msgctxt "Paradev tool"
+msgid "Removed environment config key"
+msgstr "환경 설정 키 제거 완료"
 
 msgid "Removed from the merge queue"
 msgstr "머지 대기열에서 뺐습니다"
@@ -17214,8 +17547,16 @@ msgctxt "Paradev tool"
 msgid "Removed page storage"
 msgstr "페이지 저장소 제거 완료"
 
+msgctxt "Paradev tool"
+msgid "Removed workspace share"
+msgstr "워크스페이스 공유 제거 완료"
+
 msgid "Removes this agent from this device only."
 msgstr "이 기기에서만 이 에이전트를 제거합니다."
+
+msgctxt "Paradev tool"
+msgid "Removing environment config key"
+msgstr "환경 설정 키 제거 중"
 
 msgid "Removing member..."
 msgstr "멤버를 제거하는 중..."
@@ -17226,6 +17567,10 @@ msgstr "페이지 저장소 제거 중"
 
 msgid "Removing terminal..."
 msgstr "터미널을 제거하는 중..."
+
+msgctxt "Paradev tool"
+msgid "Removing workspace share"
+msgstr "워크스페이스 공유 제거 중"
 
 msgid "Rename"
 msgstr "이름 변경"
@@ -17330,6 +17675,14 @@ msgstr "{where}에서 파일 {replaced}개를 바꿨습니다"
 
 msgid "Replaced 1 file in {where}"
 msgstr "{where}에서 파일 1개를 바꿨습니다"
+
+msgctxt "Paradev tool"
+msgid "Replaced environment"
+msgstr "환경 교체 완료"
+
+msgctxt "Paradev tool"
+msgid "Replacing environment"
+msgstr "환경 교체 중"
 
 msgctxt "Paradev tool"
 msgid "Replied to comment"
@@ -17475,6 +17828,9 @@ msgstr "확대/축소 초기화"
 msgid "Reset Zoom"
 msgstr "확대/축소 초기화"
 
+msgid "Resets"
+msgstr "초기화"
+
 msgid "Resets at {until}"
 msgstr "{until}에 재설정"
 
@@ -17592,6 +17948,10 @@ msgstr "호스트 서비스 1개를 재시작했습니다"
 msgid "Restarted at {label}"
 msgstr "{label}(으)로 다시 시작했습니다"
 
+msgctxt "Paradev tool"
+msgid "Restarted workspace"
+msgstr "워크스페이스 재시작 완료"
+
 msgid "Restarting"
 msgstr "다시 시작 중"
 
@@ -17612,6 +17972,10 @@ msgstr "호스트 서비스를 재시작하는 중…"
 
 msgid "Restarting the agent…"
 msgstr "에이전트를 다시 시작하는 중…"
+
+msgctxt "Paradev tool"
+msgid "Restarting workspace"
+msgstr "워크스페이스 재시작 중"
 
 msgid "Restarting…"
 msgstr "다시 시작 중…"
@@ -17677,6 +18041,18 @@ msgctxt "Paradev tool"
 msgid "Restored automation"
 msgstr "자동화 복원 완료"
 
+msgctxt "Paradev tool"
+msgid "Restored environment"
+msgstr "환경 복원 완료"
+
+msgctxt "Paradev tool"
+msgid "Restored page"
+msgstr "페이지 복원 완료"
+
+msgctxt "Paradev tool"
+msgid "Restored workspace"
+msgstr "워크스페이스 복원 완료"
+
 msgid "Restoring \"{workspaceName}\"…"
 msgstr "\"{workspaceName}\"을(를) 복원하는 중…"
 
@@ -17686,6 +18062,18 @@ msgstr "자동화 복원 중"
 
 msgid "Restoring Claude's session"
 msgstr "Claude 세션을 복원하는 중"
+
+msgctxt "Paradev tool"
+msgid "Restoring environment"
+msgstr "환경 복원 중"
+
+msgctxt "Paradev tool"
+msgid "Restoring page"
+msgstr "페이지 복원 중"
+
+msgctxt "Paradev tool"
+msgid "Restoring workspace"
+msgstr "워크스페이스 복원 중"
 
 msgid "Restoring your session"
 msgstr "세션을 복원하는 중"
@@ -17725,6 +18113,10 @@ msgctxt "Paradev tool"
 msgid "Resumed automation"
 msgstr "자동화 재개 완료"
 
+msgctxt "Paradev tool"
+msgid "Resumed chat session"
+msgstr "채팅 세션 재개 완료"
+
 #. placeholder {0}: candidate.agentLabel
 msgid "Resuming {0}…"
 msgstr "{0}을(를) 재개하는 중…"
@@ -17735,6 +18127,10 @@ msgstr "초기화 시 재개 예정"
 msgctxt "Paradev tool"
 msgid "Resuming automation"
 msgstr "자동화 재개 중"
+
+msgctxt "Paradev tool"
+msgid "Resuming chat session"
+msgstr "채팅 세션 재개 중"
 
 msgid "Resuming in {resumeSeconds}s"
 msgstr "{resumeSeconds}초 후 재개"
@@ -17765,6 +18161,9 @@ msgstr "대시보드로 돌아가기"
 
 msgid "Returns"
 msgstr "반환값"
+
+msgid "Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea."
+msgstr "Paradev용 재사용 가능한 에이전트 설정, 프롬프트, 셋업 가이드가 이곳에 올라올 예정입니다. 팀이 즐겨 쓰는 것이 있나요? 에이전트 아이디어를 제출하세요."
 
 msgid "Reusable instructions your agents pick up automatically"
 msgstr "에이전트가 자동으로 가져다 쓰는 재사용 가능한 지침"
@@ -17875,6 +18274,9 @@ msgstr "API 키 해지"
 msgid "Revoke key"
 msgstr "키 해지"
 
+msgid "Revoked"
+msgstr "취소됨"
+
 msgid "Rewrote it and published version 2."
 msgstr "다시 작성하고 버전 2를 게시했습니다."
 
@@ -17915,9 +18317,6 @@ msgstr "모음"
 msgid "Roundups"
 msgstr "모아 보기"
 
-msgid "Route {label} through a provider you run, with the credentials you hold, or leave its sign-in to your own tooling."
-msgstr "직접 운영하는 제공사와 보유한 자격 증명으로 {label}을(를) 경유시키거나, 로그인을 사용자의 도구에 맡깁니다."
-
 msgid "Routine not found"
 msgstr "루틴을 찾을 수 없습니다"
 
@@ -17946,8 +18345,8 @@ msgstr "\"gh auth login\"을 실행하거나 GITHUB_TOKEN을 설정하세요"
 msgid "Run {0} now"
 msgstr "{0} 지금 실행"
 
-msgid "Run <0>{tokenCommand}</0><1><2/></1> in a terminal and paste the token you get back here."
-msgstr "터미널에서 <0>{tokenCommand}</0><1><2/></1>을 실행하고 받은 토큰을 여기에 붙여넣으세요."
+msgid "Run <0>claude setup-token</0> in a terminal and paste the token."
+msgstr "터미널에서 <0>claude setup-token</0>을 실행하고 토큰을 붙여넣으세요."
 
 msgid "Run 01"
 msgstr "Run 01"
@@ -17992,20 +18391,14 @@ msgstr "Microsoft Teams 테넌트에 메시지가 올라오거나 채널이 만�
 msgid "Run automations when Sentry issues change."
 msgstr "Sentry 이슈가 바뀌면 자동화를 실행합니다."
 
-msgid "Run coding agents in cloud workspaces that keep working when your laptop is closed. Included with Team and Ultra."
-msgstr "노트북을 덮어도 계속 작업하는 클라우드 워크스페이스에서 코딩 에이전트를 실행하세요. Team 및 Ultra에 포함되어 있습니다."
+msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
+msgstr "노트북을 덮어도 계속 작업하는 Paradev 클라우드 워크스페이스에서 코딩 에이전트를 실행하세요. 워크스페이스마다 머신 한 대를 사용합니다. Team 및 Ultra에 포함되어 있습니다."
 
 msgid "Run commands and navigate the application."
 msgstr "명령을 실행하고 앱을 탐색합니다."
 
 msgid "Run History"
 msgstr "실행 기록"
-
-msgid "Run in a terminal on this host; paste your key when asked:"
-msgstr "이 호스트의 터미널에서 실행하고, 요청되면 키를 붙여 넣으세요:"
-
-msgid "Run in a terminal on this host:"
-msgstr "이 호스트의 터미널에서 실행하세요:"
 
 msgid "Run in Workspace"
 msgstr "워크스페이스에서 실행"
@@ -18224,6 +18617,10 @@ msgstr "{name} 저장됨"
 msgid "Saved {name}, but its setup workspace could not start: {reason}"
 msgstr "{name}을(를) 저장했지만 설정용 워크스페이스를 시작할 수 없습니다: {reason}"
 
+msgctxt "Paradev tool"
+msgid "Saved environment"
+msgstr "환경 저장 완료"
+
 msgid "Saved from a workspace"
 msgstr "워크스페이스에서 저장됨"
 
@@ -18245,6 +18642,10 @@ msgstr "{name}에 체크포인트 저장 중..."
 
 msgid "Saving as an environment..."
 msgstr "환경으로 저장하는 중..."
+
+msgctxt "Paradev tool"
+msgid "Saving environment"
+msgstr "환경 저장 중"
 
 msgid "Saving its work and its chats…"
 msgstr "작업 내용과 채팅을 저장하는 중…"
@@ -18550,12 +18951,20 @@ msgctxt "shell intent"
 msgid "Searched"
 msgstr "검색함"
 
+msgctxt "Paradev tool"
+msgid "Searched chat sessions"
+msgstr "채팅 세션 검색 완료"
+
 msgid "Searched for tooltip overrides"
 msgstr "툴팁 재정의를 검색함"
 
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "검색 중"
+
+msgctxt "Paradev tool"
+msgid "Searching chat sessions"
+msgstr "채팅 세션 검색 중"
 
 msgid "Searching for Kbd usages"
 msgstr "Kbd 사용처를 검색하는 중"
@@ -18638,8 +19047,8 @@ msgstr "무엇이 바뀌었는지 보고, 피드백을 주고, 준비되면 머�
 msgid "See what it can do"
 msgstr "무엇을 할 수 있는지 보기"
 
-msgid "See what we're building now, what's coming next, and where Paradev is headed."
-msgstr "지금 만들고 있는 것, 다음에 나올 것, 그리고 Paradev가 향하는 방향을 확인하세요."
+msgid "See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps."
+msgstr "클라우드 워크스페이스와 자동화부터 모바일 앱까지, 지금 만들고 있는 것, 다음에 나올 것, 그리고 Paradev가 향하는 방향을 확인하세요."
 
 msgid "See what your teammates' agents are working on, shipping, and blocked on."
 msgstr "팀원의 에이전트가 무엇을 작업하고, 출시하고, 어디에서 막혀 있는지 확인하세요."
@@ -18874,6 +19283,10 @@ msgid "Sending a message to {what}"
 msgstr "{what}에 메시지 보내는 중"
 
 msgctxt "Paradev tool"
+msgid "Sending feedback"
+msgstr "피드백 보내는 중"
+
+msgctxt "Paradev tool"
 msgid "Sending to chat session"
 msgstr "채팅 세션에 보내는 중"
 
@@ -18908,6 +19321,10 @@ msgstr "민감한 값은 암호화되며 저장 후에는 표시할 수 없습�
 
 msgid "Sent"
 msgstr "보낸 날짜"
+
+msgctxt "Paradev tool"
+msgid "Sent feedback"
+msgstr "피드백 보내기 완료"
 
 #. placeholder {0}: grantee.email
 msgid "Sent the invite to {0} again"
@@ -19000,6 +19417,10 @@ msgstr "색상을 {0}(으)로 설정"
 msgid "Set date"
 msgstr "날짜 설정"
 
+msgctxt "Paradev tool"
+msgid "Set environment secrets"
+msgstr "환경 시크릿 설정 완료"
+
 msgid "Set group color"
 msgstr "그룹 색상 설정"
 
@@ -19050,6 +19471,10 @@ msgstr "조직을 설정하고 시작하세요"
 msgid "Set up your tools"
 msgstr "도구 설정"
 
+msgctxt "Paradev tool"
+msgid "Set workspace description"
+msgstr "워크스페이스 설명 설정 완료"
+
 msgid "Setting an installed plugin back to Available keeps everyone's copy; they can then remove it. Unavailable removes it."
 msgstr "설치된 플러그인을 다시 사용 가능으로 바꾸면 모두의 사본은 그대로 남고, 이후 각자 제거할 수 있습니다. 사용 불가로 바꾸면 제거됩니다."
 
@@ -19057,11 +19482,19 @@ msgctxt "Paradev tool"
 msgid "Setting automation prompt"
 msgstr "자동화 프롬프트 설정 중"
 
+msgctxt "Paradev tool"
+msgid "Setting environment secrets"
+msgstr "환경 시크릿 설정 중"
+
 msgid "Setting saved"
 msgstr "설정이 저장되었습니다"
 
 msgid "Setting up the new workspace…"
 msgstr "새 워크스페이스를 설정하는 중…"
+
+msgctxt "Paradev tool"
+msgid "Setting workspace description"
+msgstr "워크스페이스 설명 설정 중"
 
 msgid "Settings"
 msgstr "설정"
@@ -19177,6 +19610,14 @@ msgstr "나와 공유됨"
 
 msgid "Shared with your organization"
 msgstr "조직과 공유됨"
+
+msgctxt "Paradev tool"
+msgid "Shared workspace"
+msgstr "워크스페이스 공유 완료"
+
+msgctxt "Paradev tool"
+msgid "Sharing workspace"
+msgstr "워크스페이스 공유 중"
 
 msgid "Sheet"
 msgstr "시트"
@@ -19481,6 +19922,12 @@ msgstr "다른 계정으로 로그인"
 msgid "Sign in with another account, or ask an admin of the organization to invite you."
 msgstr "다른 계정으로 로그인하거나 조직 관리자에게 초대를 요청하세요."
 
+msgid "Sign in with ChatGPT"
+msgstr "ChatGPT로 로그인"
+
+msgid "Sign in with Claude"
+msgstr "Claude로 로그인"
+
 msgid "Sign in with email"
 msgstr "이메일로 로그인"
 
@@ -19506,7 +19953,7 @@ msgstr "이 기기에서 로그아웃"
 msgid "Sign the {0} profile into a different account. Other profiles, the system default, and running agents are unaffected."
 msgstr "{0} 프로필을 다른 계정으로 로그인합니다. 다른 프로필, 시스템 기본값, 실행 중인 에이전트에는 영향을 주지 않습니다."
 
-#. placeholder {0}: AGENT_LABELS[switchTarget.agent]
+#. placeholder {0}: QUOTA_AGENT_LABELS[agent]
 msgid "Sign the system-default {0} login into a different account. It replaces the current default sign-in on this machine; profiles and running agents are unaffected."
 msgstr "시스템 기본 {0} 로그인을 다른 계정으로 바꿉니다. 이 머신의 현재 기본 로그인을 대체하며, 프로필과 실행 중인 에이전트에는 영향을 주지 않습니다."
 
@@ -19564,11 +20011,8 @@ msgstr "{account}(으)로 로그인됨"
 msgid "Signed in as <0>{userName}</0>"
 msgstr "<0>{userName}</0>(으)로 로그인됨"
 
-msgid "Signed in to ChatGPT"
-msgstr "ChatGPT에 로그인됨"
-
-msgid "Signed in to ChatGPT as {connectedAs}"
-msgstr "{connectedAs}(으)로 ChatGPT에 로그인됨"
+msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
+msgstr "이 기기에서만 로그인되어 있습니다. 클라우드 워크스페이스에서 사용하려면 계정을 추가하세요."
 
 msgid "Signed in, but {label} did not restart."
 msgstr "로그인했지만 {label}이(가) 다시 시작되지 않았습니다."
@@ -20084,6 +20528,9 @@ msgstr "에이전트 시작"
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "에이전트를 자동으로 시작하세요: Sentry 오류, Linear 이슈, GitHub 풀 리퀘스트, 또는 에이전트가 스스로 정한 일정에 따라."
 
+msgid "Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans."
+msgstr "노트북을 닫아도 계속 실행되는 클라우드 워크스페이스에서 에이전트를 시작하세요. Team 및 Ultra 요금제에 포함됩니다."
+
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "일정, 도구의 이벤트, 또는 웹훅으로 에이전트를 시작하세요. 실행마다 검토할 수 있는 워크스페이스가 열립니다."
 
@@ -20325,11 +20772,19 @@ msgstr "사용량 한도로 중단됨"
 msgid "Stopped moving {name}"
 msgstr "{name} 옮기기를 중지했습니다"
 
+msgctxt "Paradev tool"
+msgid "Stopped page watch"
+msgstr "페이지 감시 중지 완료"
+
 msgid "Stopped."
 msgstr "중지됨."
 
 msgid "Stopping an agent"
 msgstr "에이전트 중지 중"
+
+msgctxt "Paradev tool"
+msgid "Stopping page watch"
+msgstr "페이지 감시 중지 중"
 
 msgid "Stopping the agent in {what}"
 msgstr "{what}의 에이전트 중지 중"
@@ -20387,9 +20842,6 @@ msgstr "구독하기"
 
 msgid "Subscribe on YouTube"
 msgstr "YouTube에서 구독하기"
-
-msgid "subscription"
-msgstr "구독"
 
 msgid "Subscription"
 msgstr "구독"
@@ -20774,6 +21226,9 @@ msgstr "팀"
 msgid "Team"
 msgstr "팀"
 
+msgid "TEAM"
+msgstr "TEAM"
+
 msgid "Team activity feed"
 msgstr "팀 활동 피드"
 
@@ -20782,6 +21237,9 @@ msgstr "팀 협업"
 
 msgid "Team Collaboration"
 msgstr "팀 협업"
+
+msgid "Team Features"
+msgstr "Team 기능"
 
 msgid "Team members"
 msgstr "팀 멤버"
@@ -21060,9 +21518,6 @@ msgstr "클라우드 워크스페이스가 실행 중이 아닙니다. 시작한
 msgid "The cloud workspace should have started but didn't answer in time. The next run tries again."
 msgstr "클라우드 워크스페이스가 시작되었어야 하지만 제시간에 응답하지 않았습니다. 다음 실행에서 다시 시도합니다."
 
-msgid "The code expired. Start again."
-msgstr "코드가 만료되었습니다. 다시 시작하세요."
-
 msgid "The commands Paradev runs to set up, run and archive this project's workspaces, from the repository's config.toml."
 msgstr "Paradev가 이 프로젝트의 워크스페이스를 설정, 실행, 보관할 때 실행하는 명령어(리포지토리의 config.toml)."
 
@@ -21084,8 +21539,14 @@ msgstr "현재 프롬프트가 선택한 버전으로 교체됩니다. 기록에
 msgid "The daemon couldn't hand off your live sessions to the new binary. Reason:"
 msgstr "데몬이 실행 중인 세션을 새 바이너리로 넘기지 못했습니다. 이유:"
 
+msgid "The desktop app runs on macOS and Linux today."
+msgstr "데스크톱 앱은 현재 macOS와 Linux에서 실행됩니다."
+
 msgid "The desktop app runs on macOS and Linux today. Drop your email and we'll let you know the moment the Windows build ships."
 msgstr "Paradev를 Windows와 Linux로 확장하고 있습니다. 이메일을 남겨 주시면 준비되는 대로 알려 드립니다."
+
+msgid "The desktop app runs on macOS and Linux. We email you a link to open on your computer."
+msgstr "데스크톱 앱은 macOS와 Linux에서 실행됩니다. 컴퓨터에서 열 수 있는 링크를 이메일로 보내 드립니다."
 
 msgid "The desktop app runs on macOS and Linux. Windows is not yet available. It also runs on the phone for Apple and Android devices. Beyond the app there's a CLI, TypeScript SDK, and MCP server so you can drive Paradev from scripts, terminals, and other agents."
 msgstr "데스크톱 앱은 macOS와 Linux에서 실행됩니다. Windows는 아직 지원하지 않습니다. Apple 및 Android 휴대폰에서도 실행됩니다. 앱 외에 CLI, TypeScript SDK, MCP 서버가 있어 스크립트, 터미널, 다른 에이전트에서 Paradev를 조작할 수 있습니다."
@@ -21180,9 +21641,6 @@ msgstr "완전한 워크스페이스. 에이전트를 병렬로 실행하고, �
 msgid "The funds and angels who back our team."
 msgstr "저희 팀을 후원하는 펀드와 엔젤 투자자입니다."
 
-msgid "The future home for reusable Paradev agent configs, prompts, and setup guides."
-msgstr "재사용 가능한 Paradev 에이전트 설정, 프롬프트, 셋업 가이드가 모일 공간입니다."
-
 #. placeholder {0}: info.version
 msgid "The host came back on {0}, not {targetVersion}."
 msgstr "호스트가 {targetVersion}이(가) 아닌 {0}(으)로 돌아왔습니다."
@@ -21222,9 +21680,6 @@ msgstr "설치가 응답하지 않습니다."
 
 msgid "The job description shifts. Engineers stop being typists with taste and become dispatchers with taste: decomposing work, routing it to fleets, arbitrating conflicts between agents that both touched the same module."
 msgstr "직무의 성격이 바뀝니다. 엔지니어는 안목 있는 타자수가 아니라 안목 있는 배차원이 됩니다. 일을 쪼개고, 플릿에 배분하고, 같은 모듈을 건드린 에이전트들 사이의 충돌을 중재합니다."
-
-msgid "The latest updates, improvements, and new features in Paradev."
-msgstr "Paradev의 최신 업데이트, 개선 사항, 신규 기능입니다."
 
 msgid "The latest updates, improvements, and new features in Paradev. Updated weekly. For detailed release notes, see <0>GitHub Releases<1/></0>"
 msgstr "Paradev의 최신 업데이트, 개선 사항, 새로운 기능. 매주 업데이트됩니다. 자세한 릴리스 노트는 <0>GitHub Releases<1/></0>를 참고하세요"
@@ -21289,8 +21744,8 @@ msgstr "네트워크 연결이 바뀌었습니다"
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code, Codex, 그리고 모든 에이전트를 위한 오픈 소스 워크스페이스. 로컬에서도 클라우드에서도."
 
-msgid "The open-source workspace for Claude Code, Codex, OpenCode, and any agent, locally or in the cloud. Run tasks in parallel on separate branches, and review everything in one place."
-msgstr "Claude Code, Codex, OpenCode, 그리고 모든 에이전트를 위한 오픈 소스 워크스페이스. 로컬에서도 클라우드에서도 사용할 수 있습니다. 작업을 서로 다른 브랜치에서 병렬로 실행하고 모든 것을 한곳에서 리뷰하세요."
+msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
+msgstr "Claude Code, Codex, 그리고 모든 에이전트를 서로 다른 브랜치에서 병렬로 실행하는 오픈 소스 워크스페이스. 로컬에서도 클라우드에서도 사용할 수 있습니다."
 
 msgid "The organization reached its usage limit."
 msgstr "조직이 사용량 한도에 도달했습니다."
@@ -21356,9 +21811,6 @@ msgstr "프로젝트의 체크아웃을 그대로 사용: 파일과 브랜치가
 #. placeholder {0}: params?.status
 msgid "The provider answered {0}."
 msgstr "제공사가 {0}을(를) 반환했습니다."
-
-msgid "The provider refused it."
-msgstr "제공사가 거부했습니다."
 
 msgid "The recovery period has ended. Contact support@paradev.com."
 msgstr "복구 기간이 끝났습니다. support@paradev.com로 문의하세요."
@@ -21903,11 +22355,20 @@ msgstr "이미 사용 중인 슬러그입니다"
 msgid "This stops every Teams trigger in your organization and removes the notification subscriptions from your tenant. You can reconnect at any time."
 msgstr "조직의 모든 Teams 트리거가 중지되고 테넌트에서 알림 구독이 제거됩니다. 언제든지 다시 연결할 수 있습니다."
 
+msgid "This subagent can't be messaged"
+msgstr "이 서브 에이전트에게 메시지를 보낼 수 없습니다"
+
 msgid "This subagent can't move to the background now"
 msgstr "이 서브 에이전트는 지금 백그라운드로 옮길 수 없습니다"
 
+msgid "This subagent failed"
+msgstr "이 서브 에이전트가 실패했습니다"
+
 msgid "This subagent is no longer tracked by the host. Its transcript stays on disk under the agent's session directory."
 msgstr "이 서브 에이전트는 더 이상 호스트에서 추적되지 않습니다. 기록은 에이전트의 세션 디렉터리에 디스크로 남아 있습니다."
+
+msgid "This subagent stopped"
+msgstr "이 서브 에이전트가 중지되었습니다"
 
 msgid "This subscription is already linked to another organization."
 msgstr "이 구독은 이미 다른 조직에 연결되어 있습니다."
@@ -22394,12 +22855,6 @@ msgstr "설정 → 일반에서 다시 켤 수 있습니다."
 msgid "Turn off"
 msgstr "끄기"
 
-msgid "Turn off manual mode"
-msgstr "수동 모드 끄기"
-
-msgid "Turn off manual mode for {label}?"
-msgstr "{label}의 수동 모드를 끌까요?"
-
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“릴레이를 통해 이 기기에 원격 액세스 허용” 켜기"
 
@@ -22611,6 +23066,9 @@ msgstr "알 수 없는 호스트"
 msgid "Unknown Host"
 msgstr "알 수 없는 호스트"
 
+msgid "Unknown member"
+msgstr "알 수 없는 멤버"
+
 msgid "Unknown pane"
 msgstr "알 수 없는 창"
 
@@ -22809,6 +23267,9 @@ msgstr "두 컴퓨터의 호스트 서비스를 업데이트한 후 다시 시�
 msgid "Update the host service on this device and try again."
 msgstr "이 기기의 호스트 서비스를 업데이트한 후 다시 시도하세요."
 
+msgid "Update the setup guide"
+msgstr "설정 가이드 업데이트"
+
 msgid "Update the value for <0>{key}</0>"
 msgstr "<0>{key}</0>의 값 업데이트"
 
@@ -22844,6 +23305,10 @@ msgctxt "Paradev tool"
 msgid "Updated automation"
 msgstr "자동화 업데이트 완료"
 
+msgctxt "Paradev tool"
+msgid "Updated environment"
+msgstr "환경 업데이트 완료"
+
 #. placeholder {0}: previousVersion ?? "?"
 msgid "Updated just now from {0}."
 msgstr "방금 {0}에서 업데이트되었습니다."
@@ -22862,6 +23327,10 @@ msgstr "업데이트"
 msgctxt "Paradev tool"
 msgid "Updating automation"
 msgstr "자동화 업데이트 중"
+
+msgctxt "Paradev tool"
+msgid "Updating environment"
+msgstr "환경 업데이트 중"
 
 msgctxt "Paradev tool"
 msgid "Updating task"
@@ -22950,6 +23419,9 @@ msgstr "사용량 섹션"
 msgid "Usage settings"
 msgstr "사용량 설정"
 
+msgid "Usage unavailable"
+msgstr "사용량을 확인할 수 없음"
+
 msgid "Usage unavailable."
 msgstr "사용량을 볼 수 없습니다."
 
@@ -22962,6 +23434,9 @@ msgstr "“{0}” 사용"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사용하세요."
+
+msgid "Use an API key"
+msgstr "API 키 사용"
 
 msgid "Use another account to connect {connectorName}"
 msgstr "다른 계정으로 {connectorName} 연결"
@@ -22987,9 +23462,6 @@ msgstr "사용 사례"
 msgid "Use Claude Code, Codex, or any coding agent. Choose per task or run several side by side."
 msgstr "Claude Code, Codex 등 어떤 코딩 에이전트든 사용하세요. 작업마다 고르거나 여러 개를 나란히 돌리세요."
 
-msgid "Use for new agents"
-msgstr "새 에이전트에 사용"
-
 msgid "Use global default"
 msgstr "전역 기본값 사용"
 
@@ -22998,9 +23470,6 @@ msgstr "영문 소문자, 숫자, 밑줄을 사용하고 문자로 시작하세�
 
 msgid "Use lowercase letters, numbers, dashes and underscores"
 msgstr "소문자, 숫자, 하이픈, 밑줄을 사용하세요"
-
-msgid "Use manual sign-in"
-msgstr "수동 로그인 사용"
 
 msgid "Use more browser features: {features}"
 msgstr "추가 브라우저 기능 사용: {features}"
@@ -23099,6 +23568,9 @@ msgstr "user@example.com"
 msgid "user@host, ssh://user@host:2222, or an ssh config alias"
 msgstr "user@host, ssh://user@host:2222 또는 ssh 설정 별칭"
 
+msgid "Uses your ChatGPT plan. You approve a short code."
+msgstr "ChatGPT 요금제를 사용합니다. 짧은 코드를 승인하면 됩니다."
+
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId가 워크스페이스의 프로젝트와 일치하지 않습니다"
 
@@ -23108,17 +23580,11 @@ msgstr "값"
 msgid "Variables"
 msgstr "변수"
 
-msgid "Vercel AI Gateway"
-msgstr "Vercel AI Gateway"
-
 msgid "Vercel AI Gateway rejected this key."
 msgstr "Vercel AI Gateway에서 이 키를 거부했습니다."
 
 msgid "Verification code"
 msgstr "인증 코드"
-
-msgid "Verified and saved"
-msgstr "확인 후 저장됨"
 
 msgid "Verified through sign-in"
 msgstr "로그인으로 확인됨"
@@ -23293,6 +23759,14 @@ msgstr "VS Code"
 msgid "Wait for workspace setup before starting agents"
 msgstr "에이전트를 시작하기 전에 워크스페이스 설정 기다리기"
 
+msgctxt "Paradev tool"
+msgid "Waited for agent"
+msgstr "에이전트 대기 완료"
+
+msgctxt "Paradev tool"
+msgid "Waited for terminal output"
+msgstr "터미널 출력 대기 완료"
+
 #. placeholder {0}: formatNumber(Math.round(resources.cpuWaitingPercent))
 msgid "Waiting {0}% of the last minute"
 msgstr "지난 1분 중 {0}% 동안 CPU 대기"
@@ -23311,8 +23785,9 @@ msgstr "빈 자리를 기다리는 중…"
 msgid "Waiting for activity data"
 msgstr "활동 데이터 대기 중"
 
-msgid "Waiting for approval. Keep this dialog open."
-msgstr "승인을 기다리는 중입니다. 이 대화 상자를 열어 두세요."
+msgctxt "Paradev tool"
+msgid "Waiting for agent"
+msgstr "에이전트 대기 중"
 
 msgid "Waiting for approval…"
 msgstr "승인을 기다리는 중…"
@@ -23332,8 +23807,18 @@ msgstr "리뷰 대기 중"
 msgid "Waiting for sign-in…"
 msgstr "로그인 대기 중…"
 
+msgctxt "Paradev tool"
+msgid "Waiting for terminal output"
+msgstr "터미널 출력 대기 중"
+
 msgid "Waiting for the subagent's first message…"
 msgstr "서브 에이전트의 첫 메시지를 기다리는 중…"
+
+msgid "Waiting for you to approve. Keep this window open."
+msgstr "승인을 기다리는 중입니다. 이 창을 열어 두세요."
+
+msgid "Waiting for you to finish in the browser…"
+msgstr "브라우저에서 완료하기를 기다리는 중…"
 
 msgid "Waiting for your answer"
 msgstr "회원님의 답변을 기다리는 중"
@@ -23419,8 +23904,8 @@ msgstr "우리는 수평적이고 뛰어난 인재가 모인 팀을 만들고 �
 msgid "We're hiring"
 msgstr "채용 중"
 
-msgid "We're hiring engineers in San Francisco. Come build the tools engineers use to run coding agents."
-msgstr "샌프란시스코에서 엔지니어를 채용하고 있습니다. 엔지니어가 코딩 에이전트를 실행하는 데 쓰는 도구를 함께 만들어요."
+msgid "We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process."
+msgstr "샌프란시스코에서 대면 근무할 엔지니어를 채용하고 있습니다. 엔지니어가 코딩 에이전트를 실행하는 곳, Paradev를 함께 만들어요. 복리후생과 채용 절차를 확인하세요."
 
 msgid "We're hiring in San Francisco"
 msgstr "샌프란시스코에서 채용하고 있습니다"
@@ -23501,8 +23986,8 @@ msgid "Welcome to the new Paradev"
 msgstr "새로운 Paradev에 오신 것을 환영합니다"
 
 #. placeholder {0}: BRAND.INTRO_NAME
-msgid "What {0} is, who builds it, and who it's for. A San Francisco team, led by three ex-YC CTOs, building the workspace for parallel coding agents."
-msgstr "{0}가 무엇이고, 누가 만들며, 누구를 위한 것인지. 병렬 코딩 에이전트를 위한 워크스페이스를 만드는, 전 YC CTO 3인이 이끄는 샌프란시스코 팀입니다."
+msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
+msgstr "{0}가 무엇이고, 누가 만들며, 누구를 위한 것인지. 코딩 에이전트를 위한 워크스페이스를 만드는, 전 YC CTO 3인이 이끄는 샌프란시스코 팀입니다."
 
 msgid "What {name} did"
 msgstr "{name}이(가) 한 일"
@@ -23545,6 +24030,9 @@ msgstr "워크스페이스란 무엇인가요?"
 
 msgid "What is Paradev Enterprise?"
 msgstr "Paradev Enterprise란 무엇인가요?"
+
+msgid "What is Paradev?"
+msgstr "Paradev란?"
 
 msgid "What is wrong?"
 msgstr "무엇이 문제인가요?"
@@ -23690,6 +24178,9 @@ msgstr "이 환경에서 클라우드 에이전트가 MCP 서버를 사용할 �
 msgid "Who can open it"
 msgstr "열 수 있는 사람"
 
+msgid "Who uses Claude Code, Codex and pdev, on whose account, and who is blocked."
+msgstr "누가 어떤 계정으로 Claude Code, Codex, pdev를 사용하는지, 누가 차단되었는지 보여 줍니다."
+
 msgid "Whole Task"
 msgstr "작업 완수"
 
@@ -23732,6 +24223,9 @@ msgstr "워드마크, 검정"
 
 msgid "Wordmark, white"
 msgstr "워드마크, 흰색"
+
+msgid "Work"
+msgstr "업무"
 
 msgid "Work from tickets"
 msgstr "티켓에서 바로 작업"
@@ -23779,6 +24273,9 @@ msgstr "지원"
 
 msgid "Works in every agent"
 msgstr "모든 에이전트에서 동작"
+
+msgid "Works on this machine and in cloud workspaces."
+msgstr "이 기기와 클라우드 워크스페이스 모두에서 작동합니다."
 
 msgid "Works when environments are clean. Environments are rarely clean."
 msgstr "환경이 깨끗할 때는 됩니다. 환경이 깨끗한 경우는 드뭅니다."
@@ -23917,9 +24414,6 @@ msgstr "메모를 쓰고 에이전트를 고르세요. 메모는 요소의 코�
 
 msgid "Write a PR description"
 msgstr "PR 설명 작성"
-
-msgid "Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue."
-msgstr "프롬프트를 작성하고 이벤트나 일정을 고르세요. 이벤트로는 리뷰 요청, Slack 메시지, Linear 이슈, Sentry 이슈, 웹훅 등이 있습니다. 실행할 때마다 검토하고 이어서 작업할 수 있는 워크스페이스가 열립니다."
 
 msgid "Write a reply"
 msgstr "답글 작성"
@@ -24316,9 +24810,6 @@ msgstr "직접 설치한 버전"
 msgid "Your Paradev access"
 msgstr "내 Paradev 액세스 권한"
 
-msgid "Your Paradev download is starting."
-msgstr "Paradev 다운로드가 시작됩니다."
-
 msgid "Your Paradev session in this browser has expired. Sign in again to continue to {connectorName}."
 msgstr "이 브라우저의 Paradev 세션이 만료되었습니다. 다시 로그인하여 {connectorName}(으)로 계속하세요."
 
@@ -24395,9 +24886,6 @@ msgstr "현재 버전: {currentVersion}"
 
 msgid "Your work, including uncommitted changes, is pushed to a new branch on the remote. A cloud workspace starts from that branch in the environment you pick, and each Claude chat continues there. Agents that are working stop first. Terminals and other chats stay here."
 msgstr "커밋하지 않은 변경 사항을 포함한 작업이 원격의 새 브랜치로 푸시됩니다. 선택한 환경에서 해당 브랜치로 클라우드 워크스페이스가 시작되고, 각 Claude 채팅은 그곳에서 이어집니다. 작업 중인 에이전트는 먼저 중지됩니다. 터미널과 다른 채팅은 여기에 남습니다."
-
-msgid "Your workspace admin turns on device code sign-in for Codex."
-msgstr "Codex용 기기 코드 로그인은 워크스페이스 관리자가 켭니다."
 
 msgid "Your workspace is unchanged. You can move it again in a few minutes."
 msgstr "워크스페이스는 변경되지 않았습니다. 몇 분 후에 다시 옮길 수 있습니다."

@@ -21,6 +21,7 @@ import { useQueueActions } from "./hooks/useQueueActions";
 import type { DrawerExit, DrawerQueue, WorkDrawerHandle } from "./types";
 
 const MAX_HEIGHT = "13.5rem";
+const FIXED_BANNER_MIN_PX = 160;
 const STOP_SELECTOR = "[data-drawer-stop]";
 
 type Entry = { kind: "queued"; prompt: UserMessage } | { kind: "header" };
@@ -217,12 +218,11 @@ export function WorkDrawer({
 	};
 
 	const onFocus = (event: FocusEvent<HTMLDivElement>) => {
-		const key =
-			event.target instanceof HTMLElement
-				? event.target.dataset.drawerStop
-				: undefined;
+		if (!(event.target instanceof HTMLElement)) return;
+		const stop = event.target.closest<HTMLElement>(STOP_SELECTOR);
+		const key = stop?.dataset.drawerStop;
 		if (!key) return;
-		setActiveKey(key);
+		if (stop === event.target) setActiveKey(key);
 		lastFocusRef.current = key;
 	};
 
@@ -257,6 +257,9 @@ export function WorkDrawer({
 							}
 							stopKey="header:queued"
 							tabbable={tabbableKey === "header:queued"}
+							bannerScrolls={
+								paneThird !== null && paneThird < FIXED_BANNER_MIN_PX
+							}
 							banner={
 								queue?.paused &&
 								!(queue.pausedByLimit && notice) && (
@@ -269,7 +272,10 @@ export function WorkDrawer({
 													? "shutdown"
 													: "interrupt"
 										}
-										onClear={queueActions.onClear}
+										onClear={() => {
+											queueActions.onClear();
+											exit("composer");
+										}}
 										onResume={queueActions.onResume}
 									/>
 								)

@@ -7,9 +7,6 @@ import {
 } from "../../constants";
 import { UserMessageRow } from "../Transcript/components/UserMessageRow";
 
-const NOTHING = () => {};
-const DELIVERING = { failed: false, onRetry: NOTHING, onDiscard: NOTHING };
-
 export function PendingPromptsView({
 	prompts,
 	status,
@@ -39,11 +36,7 @@ export function PendingPromptsView({
 			<div className={cn(CHAT_COLUMN_CLASSNAME, "flex flex-col pt-4 pb-8")}>
 				{items.map((item) => (
 					<div className="px-4 pb-1" key={item.id}>
-						<UserMessageRow
-							harness={undefined}
-							item={item}
-							pending={status ? undefined : DELIVERING}
-						/>
+						<UserMessageRow harness={undefined} item={item} pending={!status} />
 					</div>
 				))}
 				{status && <div className="px-4 pb-1">{status}</div>}

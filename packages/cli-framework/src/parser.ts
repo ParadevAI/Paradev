@@ -1,7 +1,7 @@
 import { CLIError } from "./errors";
 import type { ProcessedBuilderConfig } from "./option";
 
-const AGENT_ENV_VARS = [
+export const AGENT_ENV_VARS = [
 	"CLAUDE_CODE",
 	"CLAUDECODE",
 	"CLAUDE_CODE_ENTRYPOINT",

@@ -17,6 +17,7 @@ export const userSettingsRouter = {
 		.input(
 			z.object({
 				experimentalChat: z.boolean().optional(),
+				cloudOnboarded: z.boolean().optional(),
 				chatSendMode: z.enum(CHAT_SEND_MODES).optional(),
 			}),
 		)

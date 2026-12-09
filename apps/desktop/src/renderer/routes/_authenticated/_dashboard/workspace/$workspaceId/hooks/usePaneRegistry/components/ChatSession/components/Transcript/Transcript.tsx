@@ -90,8 +90,6 @@ export type TranscriptProps = {
 	onRespond: (approvalId: string, decision: Decision) => void;
 	onFork?: ((target: ChatForkTarget) => void) | undefined;
 	canForkToWorktree?: boolean;
-	onRetryPrompt: (clientId: string) => void;
-	onDiscardPrompt: (clientId: string) => void;
 	/** The pane has focus, so ⌘F opens the find bar here. */
 	isActive?: boolean;
 	/** The reader closed the find bar; focus belongs back in the composer. */
@@ -140,12 +138,10 @@ export function Transcript({
 	hasOlder,
 	isActive = false,
 	onCloseFind,
-	onDiscardPrompt,
 	onFork,
 	onLoadOlder,
 	onRequestItemBodies,
 	onRespond,
-	onRetryPrompt,
 	onMessageRevealed,
 	onQuote,
 	outbox,
@@ -386,10 +382,8 @@ export function Transcript({
 					key={row.key}
 					lastReply={inlineReplyKeys.has(row.key)}
 					messageId={rowMessageId(row)}
-					onDiscardPrompt={onDiscardPrompt}
 					onFork={onFork}
 					onRespond={onRespond}
-					onRetryPrompt={onRetryPrompt}
 					onToggleEntry={onToggleEntry}
 					rendered={
 						recent ||

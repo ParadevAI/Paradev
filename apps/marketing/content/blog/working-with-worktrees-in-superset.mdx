@@ -1,6 +1,6 @@
 ---
 title: "Working with Git Worktrees in Paradev"
-description: "Create separate workspaces for coding agents, review their diffs, and merge changes. Learn what Git worktrees isolate and which resources remain shared."
+description: "How Paradev uses Git worktrees to give each coding agent its own workspace, what a worktree isolates, which resources stay shared, and how to merge."
 author: kiet
 date: 2026-02-18
 category: Engineering
@@ -11,7 +11,7 @@ relatedSlugs:
 
 When two agents edit the same checkout, they can overwrite each other's files or mix changes in the staging area. Give each independent task a Git worktree so you can review and merge it separately.
 
-Paradev creates workspaces around that workflow. Each worktree has its own working directory and index, with a branch for the task. The repository's Git history is shared.
+Paradev creates [workspaces](https://docs.paradev.com/workspaces) around that workflow. Each worktree has its own working directory and index, with a branch for the task. The repository's Git history is shared.
 
 ## What a worktree separates
 
@@ -51,7 +51,7 @@ Use whichever agent works for your project. Keep the scope small enough that you
 
 ## Review the change in context
 
-Open the workspace's diff in Paradev. Check for unexpected files, read the changed code, and confirm that the relevant tests ran. Open the worktree in your editor when you need to trace a caller or understand surrounding behavior.
+Open the [workspace's diff](https://docs.paradev.com/diff-viewer) in Paradev. Check for unexpected files, read the changed code, and confirm that the relevant tests ran. Open the worktree in your editor when you need to trace a caller or understand surrounding behavior.
 
 Ask for corrections in the same workspace. Once the change is ready, commit it and follow your normal pull-request process.
 

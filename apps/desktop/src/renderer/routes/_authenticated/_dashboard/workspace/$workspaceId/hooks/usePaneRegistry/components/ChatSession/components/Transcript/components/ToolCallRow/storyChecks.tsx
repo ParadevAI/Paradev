@@ -81,3 +81,46 @@ export async function expectLaidOut(canvasElement: HTMLElement) {
 	await expectNoSqueezedText(root);
 	await expectNoPageScroll();
 }
+
+/**
+ * Text cut by a box ends in "…": the box has an ellipsis and holds the text
+ * itself. Text inside an inline block or a flex item gets no ellipsis from it.
+ */
+export async function expectEllipsisWhereCut(root: Element) {
+	const cut = [root, ...root.querySelectorAll("*")].filter((element) => {
+		const style = getComputedStyle(element);
+		if (style.overflowX !== "hidden" && style.overflowX !== "clip") {
+			return false;
+		}
+		if (element.scrollWidth <= element.clientWidth + 1) return false;
+		if (style.textOverflow !== "ellipsis") return true;
+		const right = element.getBoundingClientRect().right;
+		return [...element.querySelectorAll("*")].some(
+			(child) =>
+				!child.closest('[aria-hidden="true"]') &&
+				getComputedStyle(child).display !== "inline" &&
+				child.getBoundingClientRect().right > right + 1,
+		);
+	});
+	await expect(cut.map((element) => element.outerHTML.slice(0, 120))).toEqual(
+		[],
+	);
+}
+
+/** The characters of `element`'s text show left to right in their own order. */
+export async function expectReadsInOrder(element: Element) {
+	const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+	const lefts: number[] = [];
+	for (let node = text.nextNode(); node; node = text.nextNode()) {
+		const data = node.textContent ?? "";
+		for (let index = 0; index < data.length; index++) {
+			if (!data[index]?.trim()) continue;
+			const range = document.createRange();
+			range.setStart(node, index);
+			range.setEnd(node, index + 1);
+			lefts.push(range.getBoundingClientRect().left);
+		}
+	}
+	const sorted = [...lefts].sort((a, b) => a - b);
+	await expect(lefts).toEqual(sorted);
+}

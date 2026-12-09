@@ -13,6 +13,7 @@ export const userSettings = pgTable("user_settings", {
 		.primaryKey()
 		.references(() => users.id, { onDelete: "cascade" }),
 	experimentalChat: boolean("experimental_chat").notNull().default(false),
+	cloudOnboarded: boolean("cloud_onboarded").notNull().default(false),
 	chatSendMode: text("chat_send_mode", { enum: CHAT_SEND_MODES })
 		.notNull()
 		.default("steer"),

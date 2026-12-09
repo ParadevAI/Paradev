@@ -1,5 +1,7 @@
 import { positional, string } from "@superset/cli-framework";
+import { pagesDuplicate } from "@superset/tools/operations/pages/duplicate";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { pageRefFromArg } from "../pageRef";
 
 export default command({
@@ -8,14 +10,10 @@ export default command({
 	options: {
 		title: string().desc('Title of the copy (defaults to "<title> (copy)")'),
 	},
-	run: async ({ ctx, args, options }) => {
-		const source = await ctx.api.page.get.query(
-			pageRefFromArg(args.page as string),
-		);
-		const copy = await ctx.api.page.duplicate.mutate({
-			id: source.id,
-			title: options.title ?? `${source.title} (copy)`.slice(0, 200),
-		});
-		return { data: copy, message: `Duplicated as ${copy.url}` };
-	},
+	run: async ({ ctx, args, options }) =>
+		runOperation(
+			pagesDuplicate,
+			{ ...pageRefFromArg(args.page as string), title: options.title },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

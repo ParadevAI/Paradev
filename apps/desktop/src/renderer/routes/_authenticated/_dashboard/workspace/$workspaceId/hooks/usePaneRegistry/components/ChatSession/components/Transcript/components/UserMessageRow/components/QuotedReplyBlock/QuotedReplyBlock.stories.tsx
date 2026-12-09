@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expectSoundLayout } from "renderer/lib/storybook/layoutChecks";
 import { expect, userEvent, within } from "storybook/test";
 import {
 	expectContentInside,
@@ -77,10 +78,16 @@ export const LongTextNarrow: Story = {
 	},
 };
 
-/** Known bug: the unbroken path runs out of the pane. */
+/** An unbroken path wraps inside the pane. */
 export const LongWordNarrow: Story = {
 	args: { text: LONG_WORD },
 	parameters: { paneWidth: NARROW_PANE_PX },
+	play: async ({ canvasElement }) => {
+		const pane = storyPane(canvasElement);
+		const quote = pane.querySelector("[data-quoted-reply]") as Element;
+		expectSoundLayout(quote, pane);
+		expectMinWidth(quote, 200);
+	},
 };
 
 export const LongTextWide: Story = {

@@ -3,14 +3,14 @@ import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import { useEffect, useRef, useState } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
-import { StepError } from "renderer/routes/_authenticated/components/StepError";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
-import { findCompletedLogin } from "renderer/routes/_authenticated/settings/usage/components/UsageView/utils/findCompletedLogin";
 import {
 	type UsageLogins,
 	useHostUsageLogins,
-} from "renderer/routes/_authenticated/settings/usage/hooks/useHostUsageLogins";
+} from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useHostUsageLogins";
+import { findCompletedLogin } from "renderer/routes/_authenticated/components/AgentAccounts/utils/findCompletedLogin";
+import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
+import { StepError } from "renderer/routes/_authenticated/components/StepError";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { CODING_AGENT_NAMES, type CodingAgentId } from "../../constants";
 import { agentSignInCommand } from "./utils/agentSignInCommand";
 
