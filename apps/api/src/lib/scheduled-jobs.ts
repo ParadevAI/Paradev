@@ -1,4 +1,5 @@
 import * as Sentry from "@sentry/nextjs";
+import { armMissedChatTasks } from "@superset/trpc/chats-box";
 import { reconcileCloudWorkspaces } from "@superset/trpc/cloud-workspace-sandbox-expiry";
 import {
 	isProductionDeployment,
@@ -55,6 +56,12 @@ const scheduledJobs: Record<
 		productionOnly: true,
 		// Every minute, not retried, up to a minute of jitter: one late or failed tick is not an outage.
 		monitor: { checkinMargin: 3, failureIssueThreshold: 3 },
+	},
+	// A preview holds a copy of production's tasks: it would start their Devs' work again.
+	"chats-arm-tasks": {
+		cron: "*/5 * * * *",
+		run: () => armMissedChatTasks(),
+		productionOnly: true,
 	},
 	"ingest-enforce-retention": {
 		cron: "*/5 * * * *",

@@ -1,13 +1,17 @@
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
-import { cloudWorkspaces, sandboxBundles } from "@superset/db/schema";
+import {
+	chatsAgents,
+	cloudWorkspaces,
+	sandboxBundles,
+} from "@superset/db/schema";
 import {
 	SANDBOX_AGENT_TOOLS_DRIVE_PATTERN,
 	SANDBOX_TEMPLATE_DRIVE_PATTERN,
 	SANDBOX_WORKSPACE_DRIVE_PATTERN,
 } from "@superset/shared/sandbox/contract";
 import { sendBatch } from "@vercel/queue";
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import {
 	deleteDrive,
 	type ListedSandbox,
@@ -15,6 +19,11 @@ import {
 	listProjectSandboxes,
 } from "../../lib/sandbox";
 import { isProductionDeployment } from "../../lib/sandbox/environment-build/deployment";
+import {
+	DEV_BOX_NAME_PATTERN,
+	isDevDrive,
+	productionDevOf,
+} from "../chats/turns/vercel-boxes";
 import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
 import {
 	DAY_MS,
@@ -63,6 +72,32 @@ async function recentReleases(): Promise<
 		.limit(2);
 }
 
+/** The Devs among `ids` that still have a row. */
+async function liveDevs(ids: readonly string[]): Promise<Set<string>> {
+	if (ids.length === 0) return new Set();
+	const rows = await db
+		.select({ id: chatsAgents.id })
+		.from(chatsAgents)
+		.where(inArray(chatsAgents.id, [...ids]));
+	return new Set(rows.map((row) => row.id));
+}
+
+/** Why a Dev's sandbox or Drive stays, or undefined when it may go. Another environment's rows are not here to ask: its Drives stay. */
+function devKeep(
+	name: string,
+	age: number,
+	live: Set<string>,
+	kind: "box" | "drive",
+) {
+	const dev = productionDevOf(name);
+	if (dev && live.has(dev)) return "its Dev is there";
+	if (!dev && kind === "drive") return "another environment's Dev storage";
+	return age < LEFTOVER_AGE_MS ? "made less than 7 days ago" : undefined;
+}
+
+const devsNamed = (names: readonly string[]) =>
+	names.flatMap((name) => productionDevOf(name) ?? []);
+
 export type RetentionItem = { name: string; reason: string } & (
 	| { rule: "workspace"; row: WaitingWorkspace }
 	| { rule: "box" }
@@ -77,6 +112,7 @@ const defaultRetentionDeps = {
 	retireWorkspace,
 	namedSandboxes,
 	namedDrives,
+	liveDevs,
 	recentReleases,
 	teardownBox,
 	deleteDrive,
@@ -120,37 +156,45 @@ async function driveVerdicts(
 	const named = await deps.namedDrives(
 		drives.map((drive) => drive.name).filter(rowOwned),
 	);
+	const devs = await deps.liveDevs(
+		devsNamed(drives.map((drive) => drive.name).filter(isDevDrive)),
+	);
 	return drives.map((drive) => {
 		const agents = SANDBOX_AGENT_TOOLS_DRIVE_PATTERN.test(drive.name);
+		const dev = isDevDrive(drive.name);
 		const age = now - drive.createdAt;
 		const keep = drive.currentSandboxName
 			? "a box holds it"
-			: rowOwned(drive.name)
-				? named.has(drive.name)
-					? "a workspace row or build names it"
-					: age < LEFTOVER_AGE_MS
-						? "made less than 7 days ago"
-						: undefined
-				: !agents
-					? "not a drive this job owns"
-					: !current
-						? "no current release recorded"
-						: of(current, drive.name)
-							? "the current release's"
-							: previousKept && previous && of(previous, drive.name)
-								? "the previous release's, kept 48 h after the current one"
-								: age < AGENTS_DRIVE_KEEP_MS
-									? "made less than 48 h ago"
-									: undefined;
+			: dev
+				? devKeep(drive.name, age, devs, "drive")
+				: rowOwned(drive.name)
+					? named.has(drive.name)
+						? "a workspace row or build names it"
+						: age < LEFTOVER_AGE_MS
+							? "made less than 7 days ago"
+							: undefined
+					: !agents
+						? "not a drive this job owns"
+						: !current
+							? "no current release recorded"
+							: of(current, drive.name)
+								? "the current release's"
+								: previousKept && previous && of(previous, drive.name)
+									? "the previous release's, kept 48 h after the current one"
+									: age < AGENTS_DRIVE_KEEP_MS
+										? "made less than 48 h ago"
+										: undefined;
 		return {
 			keep,
 			item: {
 				rule: "drive",
 				name: drive.name,
 				createdAt: drive.createdAt,
-				reason: agents
-					? "not the current release's, nor the previous one's within 48 h"
-					: "no workspace row or build names it, made more than 7 days ago",
+				reason: dev
+					? "no Dev here has it, made more than 7 days ago"
+					: agents
+						? "not the current release's, nor the previous one's within 48 h"
+						: "no workspace row or build names it, made more than 7 days ago",
 			},
 		};
 	});
@@ -187,6 +231,7 @@ export async function selectCloudWorkspaceRetention({
 	}
 	const boxNames = boxes.map((box) => box.name);
 	const named = await deps.namedSandboxes(boxNames);
+	const devs = await deps.liveDevs(devsNamed(boxNames));
 	const rules: Record<string, Verdict[]> = {
 		"workspaces past their wait": (await deps.findPastWait(now, boxNames)).map(
 			(row) => ({
@@ -198,18 +243,26 @@ export async function selectCloudWorkspaceRetention({
 				},
 			}),
 		),
-		"boxes no live row names": boxes.map((box) => ({
-			keep: named.has(box.name)
-				? "a production row names it"
-				: now - box.createdAt < LEFTOVER_AGE_MS
-					? "made less than 7 days ago"
-					: undefined,
-			item: {
-				rule: "box",
-				name: box.name,
-				reason: "no production row names it, made more than 7 days ago",
-			},
-		})),
+		"boxes no live row names": boxes.map((box) => {
+			const dev = DEV_BOX_NAME_PATTERN.test(box.name);
+			const age = now - box.createdAt;
+			return {
+				keep: named.has(box.name)
+					? "a production row names it"
+					: dev
+						? devKeep(box.name, age, devs, "box")
+						: age < LEFTOVER_AGE_MS
+							? "made less than 7 days ago"
+							: undefined,
+				item: {
+					rule: "box",
+					name: box.name,
+					reason: dev
+						? "no Dev here has it, made more than 7 days ago"
+						: "no production row names it, made more than 7 days ago",
+				},
+			};
+		}),
 		drives: await driveVerdicts(deps, drives, now),
 	};
 	const counts: Record<string, { kept: number; published: number }> = {};
