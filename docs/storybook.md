@@ -295,17 +295,40 @@ Two checks run on every pull request. They only report for now. Each one has a s
 
 | Check | What it does | Where the result shows | Switch |
 | --- | --- | --- | --- |
-| Layout | After each story and its `play` function, runs the layout checks from `apps/desktop/src/renderer/lib/storybook/layoutChecks` on the story canvas: no element outside the canvas, no text of three or more words narrower than 64 px, no horizontal page scroll. | A list (story id, check, element) at the end of `bun run test:stories`, and in the summary of the CI job **Stories**. | `LAYOUT_CHECKS_BLOCK` |
+| Layout | After each story and its `play` function, runs the layout checks from `apps/desktop/src/renderer/lib/storybook/layoutChecks` on the story canvas: no element outside the canvas and no text or in-flow child past the edge of its parent (`inside-box`), no text of three or more words narrower than 64 px that wraps or is cut off (`squeezed-text`), no horizontal page scroll (`page-scroll`). | A list (story id, check, element) at the end of `bun run test:stories`, and in the summary of the CI job **Stories**. | `LAYOUT_CHECKS_BLOCK` |
 | Story coverage | Lists each component folder in the desktop chat folders and `packages/chat-ui` that has no `.stories.tsx` file. | The output of `apps/storybook/storyCoverage/storyCoverage.test.ts` in the CI job **Test**. | `STORY_COVERAGE_BLOCKS` |
 
 A story that calls `expectSoundLayout` or another layout check in its `play` function still fails
 on a problem. The switch does not change that.
 
+The check does not report:
+
+- A short label that fits on one line, such as "1 of 4".
+- Visually hidden text, such as an `sr-only` label of an icon button.
+- An absolute element that sits outside its parent, such as a badge or a menu. It must still
+  stay inside the canvas.
+- A fixed element inside the window, such as a toast. A fixed element wholly outside the
+  window, such as a closed off-canvas sidebar, is not on screen.
+- A child that goes past its parent only by its own negative margin, such as a `-mx-1` hover
+  background.
+- Content outside an element with a `mask-image` or `clip-path`, which do not show it.
+- An element with opacity 0, or one that a transform animation moves, such as a toast that
+  slides in or a shimmer.
+
+A story that is wider than the canvas on purpose declares it with the reason. The check then
+skips the left and right edges and the page scroll, and still checks the rest:
+
+```tsx
+parameters: { layoutChecks: { wide: "Shows the pane at 960 px inside a 640 px meta pane" } },
+```
+
 To turn the layout check off for one story or a whole file, give the reason:
 
 ```tsx
-parameters: { layoutChecks: { skip: "The toast is fixed to the window, not the canvas" } },
+parameters: { layoutChecks: { skip: "Fixtures for the layout check itself" } },
 ```
+
+The fixtures in `layoutChecks.stories.tsx` next to the check show each case.
 
 A component folder that cannot have a story yet goes in
 `apps/storybook/storyCoverage/allowList.ts`, with the blocker. Remove the entry when the story

@@ -84,6 +84,11 @@ export const EveryItemKindNarrow: Story = {
 };
 
 export const EveryItemKindWide: Story = {
+	parameters: {
+		layoutChecks: {
+			wide: "The pane is as wide as the canvas, plus the frame padding",
+		},
+	},
 	args: { ...EVERY_KIND_ARGS, width: 1240 },
 	play: async ({ canvasElement }) =>
 		expectCleanLayout(canvasElement, /write the changelog entry/),

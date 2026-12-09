@@ -82,7 +82,12 @@ export const Narrow: Story = {
 };
 
 export const Wide: Story = {
-	parameters: { paneWidth: 1200 },
+	parameters: {
+		paneWidth: 1200,
+		layoutChecks: {
+			wide: "The pane is as wide as the canvas, plus the frame padding",
+		},
+	},
 	args: { prompts: [text(LONG), text(UNBROKEN)] },
 	play: check,
 };
