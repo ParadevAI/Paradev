@@ -116,34 +116,38 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<{ row: T; forked: Promise<void> }> {
 	const unchanged = { row, forked: Promise.resolve() };
-	const [template, environment] = await Promise.all([
-		currentTemplate(row.environmentId),
-		db.query.environments.findFirst({
-			columns: { region: true, sourceKind: true, version: true },
-			where: eq(environments.id, row.environmentId),
-		}),
-	]);
+	const environment = await db.query.environments.findFirst({
+		columns: { region: true, sourceKind: true, version: true },
+		where: eq(environments.id, row.environmentId),
+	});
 	if (!environment) return unchanged;
-	const drives =
-		Boolean(row.workspaceDrive) || environment.version >= DRIVE_VERSION;
-	if (!drives) return unchanged;
+	if (!row.workspaceDrive && environment.version < DRIVE_VERSION) {
+		return unchanged;
+	}
+	const template = await currentTemplate(row.environmentId);
+	if (row.workspaceDrive) {
+		return {
+			row,
+			forked: forkWorkspaceDrive(
+				template,
+				row.workspaceDrive,
+				environment.region,
+			),
+		};
+	}
 	// An empty drive would drop what a fork environment's golden installed.
 	if (
-		!row.workspaceDrive &&
-		(environment.region !== OVERLAY_ROOT_REGION ||
-			(!template && environment.sourceKind === "fork"))
+		environment.region !== OVERLAY_ROOT_REGION ||
+		(!template && environment.sourceKind === "fork")
 	) {
 		return unchanged;
 	}
-	const workspaceDrive =
-		row.workspaceDrive ?? sandboxWorkspaceDrive(row.providerSandboxId);
-	const version = Math.max(row.version, environment.version);
-	if (!row.workspaceDrive) {
-		await db
-			.update(cloudWorkspaces)
-			.set({ workspaceDrive, version })
-			.where(eq(cloudWorkspaces.id, row.id));
-	}
+	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
+	const { version } = environment;
+	await db
+		.update(cloudWorkspaces)
+		.set({ workspaceDrive, version })
+		.where(eq(cloudWorkspaces.id, row.id));
 	return {
 		row: { ...row, workspaceDrive, version },
 		forked: forkWorkspaceDrive(template, workspaceDrive, environment.region),
