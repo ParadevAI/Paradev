@@ -28,3 +28,19 @@ test("a pong answers the oldest ping, and a pong with no ping gives no round tri
 	for (let i = 0; i < 9; i++) recordPing(stalled, i * 15_000);
 	expect(recordPong(stalled, 150_000)).toBeUndefined();
 });
+
+test("a detaching socket reports what it holds before five minutes, but not a lone sample", () => {
+	const liveness = newClientLiveness({}, 0);
+	recordPing(liveness, 0);
+	recordPong(liveness, 120);
+	expect(takeRoundTripSummary(liveness, 1_000, "detach")).toBeNull();
+	recordPing(liveness, 15_000);
+	recordPong(liveness, 15_080);
+	expect(takeRoundTripSummary(liveness, 20_000, "detach")).toEqual({
+		count: 2,
+		minMs: 80,
+		medianMs: 80,
+		maxMs: 120,
+	});
+	expect(takeRoundTripSummary(liveness, 20_000, "detach")).toBeNull();
+});

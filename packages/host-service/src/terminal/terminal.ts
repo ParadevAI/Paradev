@@ -382,6 +382,8 @@ const CLIENT_PING_INTERVAL_MS = 15_000;
 const CLIENT_PONG_MISS_LIMIT = 2;
 const ROUND_TRIP_LOG_INTERVAL_MS = 5 * 60_000;
 const MAX_PINGS_IN_FLIGHT = 8;
+// On a box a hidden pane closes its socket, so one sample would mean a line per pane switch.
+const MIN_DETACH_ROUND_TRIPS = 2;
 const SOCKET_OPEN = 1;
 const SOCKET_CLOSING = 2;
 const SOCKET_CLOSED = 3;
@@ -1898,6 +1900,8 @@ function resumeHiddenSocket(session: TerminalSession, ws: TerminalSocket) {
  * broadcast set while still holding the PTY size down.
  */
 function detachSocket(session: TerminalSession, ws: TerminalSocket) {
+	const liveness = socketLiveness.get(ws);
+	if (liveness) noteRoundTrip(session.terminalId, liveness, "detach");
 	session.sockets.delete(ws);
 	session.colorAuthority.remove(ws);
 	if (session.focusedSockets.delete(ws)) syncPtyFocus(session);
@@ -1950,10 +1954,15 @@ export function recordPong(
 export function takeRoundTripSummary(
 	liveness: ClientLiveness,
 	at: number,
+	reason: "pong" | "detach" = "pong",
 ): { count: number; minMs: number; medianMs: number; maxMs: number } | null {
 	const samples = liveness.roundTripsMs;
-	if (!samples.length) return null;
-	if (at - liveness.roundTripsSince < ROUND_TRIP_LOG_INTERVAL_MS) return null;
+	if (reason === "detach") {
+		if (samples.length < MIN_DETACH_ROUND_TRIPS) return null;
+	} else {
+		if (!samples.length) return null;
+		if (at - liveness.roundTripsSince < ROUND_TRIP_LOG_INTERVAL_MS) return null;
+	}
 	const sorted = [...samples].sort((a, b) => a - b);
 	liveness.roundTripsMs = [];
 	liveness.roundTripsSince = at;
@@ -1965,11 +1974,15 @@ export function takeRoundTripSummary(
 	};
 }
 
-function noteRoundTrip(terminalId: string, liveness: ClientLiveness) {
+function noteRoundTrip(
+	terminalId: string,
+	liveness: ClientLiveness,
+	reason: "pong" | "detach" = "pong",
+) {
 	if (!boxLogsEnabled()) return;
 	const at = performance.now();
-	recordPong(liveness, at);
-	const summary = takeRoundTripSummary(liveness, at);
+	if (reason === "pong") recordPong(liveness, at);
+	const summary = takeRoundTripSummary(liveness, at, reason);
 	if (!summary) return;
 	const { transport, cfSite, cfCountry } = liveness.origin;
 	Sentry.logger.info("terminal.round_trip", {
