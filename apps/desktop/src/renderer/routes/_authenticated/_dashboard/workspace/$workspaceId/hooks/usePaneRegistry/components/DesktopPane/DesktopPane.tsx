@@ -1,10 +1,12 @@
 import { Trans } from "@lingui/react/macro";
 import RFB from "@novnc/novnc";
 import { Button } from "@superset/ui/button";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { HiOutlineCursorArrowRays } from "react-icons/hi2";
+import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceWsToken } from "renderer/lib/host-service-auth";
 import { useTerminalTheme } from "renderer/stores/theme";
+import { whenBusOpens } from "./utils/whenBusOpens";
 
 type Status = "connecting" | "connected" | "unavailable" | "error";
 
@@ -33,10 +35,21 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 	const [status, setStatus] = useState<Status>("connecting");
 	const [detail, setDetail] = useState<string | null>(null);
 	const [controlling, setControlling] = useState(false);
+	const [attempt, setAttempt] = useState(0);
 	// The display is letterboxed inside the pane; the terminal's background is
 	// the surface every other pane in the workspace already sits on.
 	const background = useTerminalTheme()?.background ?? "#151110";
 
+	const retryIfFailed = useEffectEvent(() => {
+		if (status === "error" || status === "unavailable")
+			setAttempt((count) => count + 1);
+	});
+	useEffect(() => {
+		if (!desktopUrl) return;
+		return whenBusOpens(getHostEventBus(desktopUrl), retryIfFailed);
+	}, [desktopUrl]);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` connects again
 	useEffect(() => {
 		const container = containerRef.current;
 		if (!container || !desktopUrl) return;
@@ -82,7 +95,7 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 				rfb?.disconnect();
 			} catch {}
 		};
-	}, [desktopUrl, background]);
+	}, [desktopUrl, background, attempt]);
 
 	const setControl = (next: boolean) => {
 		const rfb = rfbRef.current;
