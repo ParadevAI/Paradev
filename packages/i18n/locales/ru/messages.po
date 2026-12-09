@@ -1070,6 +1070,9 @@ msgstr "{devName} начнёт в это время"
 msgid "{distance} ago"
 msgstr "{distance} назад"
 
+msgid "{dueText} overdue"
+msgstr "просрочено на {dueText}"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Думал # секунду} few {Думал # секунды} many {Думал # секунд} other {Думал # секунды}}"
 
@@ -4572,6 +4575,9 @@ msgstr "Проверьте почту"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "Чекбокс · радио · переключатель"
+
+msgid "checked {checked}"
+msgstr "отметка {checked}"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8231,6 +8237,9 @@ msgstr "Выпадающее меню"
 
 msgid "Dropdown, context, and application menus"
 msgstr "Выпадающие, контекстные и прикладные меню"
+
+msgid "due {dueText}"
+msgstr "срок {dueText}"
 
 msgid "Due date"
 msgstr "Срок"

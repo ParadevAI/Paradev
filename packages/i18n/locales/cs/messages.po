@@ -1070,6 +1070,9 @@ msgstr "{devName} začne v ten čas"
 msgid "{distance} ago"
 msgstr "před {distance}"
 
+msgid "{dueText} overdue"
+msgstr "{dueText} po termínu"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {Přemýšlel # sekundu} few {Přemýšlel # sekundy} many {Přemýšlel # sekundy} other {Přemýšlel # sekund}}"
 
@@ -4572,6 +4575,9 @@ msgstr "Zkontrolujte schránku"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "Zaškrtávátko · Přepínač · Vypínač"
+
+msgid "checked {checked}"
+msgstr "hlášení {checked}"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8231,6 +8237,9 @@ msgstr "Rozbalovací nabídka"
 
 msgid "Dropdown, context, and application menus"
 msgstr "Rozbalovací, kontextové a aplikační nabídky"
+
+msgid "due {dueText}"
+msgstr "termín {dueText}"
 
 msgid "Due date"
 msgstr "Termín"

@@ -1,4 +1,5 @@
 import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
+import type { WorkspaceRunStatus } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import {
 	getProjectFolderTagIndex,
 	resolveWorkspaceSectionId,
@@ -62,6 +63,7 @@ export interface SidebarWorkspaceInput {
 	updatedAt: Date;
 	/** Host-stamped agent activity; null from a host that predates it. */
 	lastActivityAt: number | null;
+	runStatus?: WorkspaceRunStatus | null;
 	tabOrder: number;
 	sectionId: string | null;
 	/** Host tag set; absent when served by an older host. */
@@ -121,6 +123,7 @@ function decorateSidebarWorkspace(
 		createdAt: workspace.createdAt,
 		updatedAt: workspace.updatedAt,
 		lastActivityAt: workspace.lastActivityAt,
+		runStatus: workspace.runStatus ?? null,
 		taskId: workspace.taskId,
 		isPinned: workspace.pinnedAt != null,
 		pendingTransaction: workspace.pendingTransaction,

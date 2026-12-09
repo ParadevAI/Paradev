@@ -1,3 +1,4 @@
+import type { WorkspaceRunStatus } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-creates";
 
 export type DashboardSidebarWorkspaceHostType =
@@ -60,6 +61,8 @@ export interface DashboardSidebarWorkspace {
 	 * Unlike `updatedAt` it never moves on metadata writes.
 	 */
 	lastActivityAt: number | null;
+	/** The run status an agent reported; absent or null when none is set. */
+	runStatus?: WorkspaceRunStatus | null;
 	taskId: string | null;
 	isPinned: boolean;
 	pendingTransaction: WorkspaceTransactionSnapshot | null;

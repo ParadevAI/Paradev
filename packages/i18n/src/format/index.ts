@@ -278,6 +278,29 @@ export function formatElapsed(
 	return formatNarrowUnit(locale, "second", Math.floor(elapsedMs / 1000));
 }
 
+// 4_800_000 -> "1h 20m", 93_600_000 -> "1d 2h": the two largest units, with
+// minutes as the smallest.
+export function formatCompactDuration(
+	durationMs: number,
+	locale = getActiveLocale(),
+): string {
+	const totalMinutes = Math.floor(Math.max(0, durationMs) / MINUTE_MS);
+	const units: Array<[Intl.NumberFormatOptions["unit"], number]> = [
+		["day", Math.floor(totalMinutes / (24 * 60))],
+		["hour", Math.floor(totalMinutes / 60) % 24],
+		["minute", totalMinutes % 60],
+	];
+	const largest = units.findIndex(([, count]) => count > 0);
+	if (largest === -1) return formatNarrowUnit(locale, "minute", 0);
+	const parts = units
+		.slice(largest, largest + 2)
+		.filter(([, count]) => count > 0)
+		.map(([unit, count]) => formatNarrowUnit(locale, unit, count));
+	return new Intl.ListFormat(locale, { type: "unit", style: "narrow" }).format(
+		parts,
+	);
+}
+
 export function formatRelativePeriod(
 	{ unit, count }: { unit: "day" | "week" | "month" | "year"; count: number },
 	locale = getActiveLocale(),

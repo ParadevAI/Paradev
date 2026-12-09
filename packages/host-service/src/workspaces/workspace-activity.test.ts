@@ -211,3 +211,46 @@ describe("touchLocalWorkspaceActivity", () => {
 		expect(row?.updatedAt ?? 0).toBeGreaterThan(activityAt);
 	});
 });
+
+describe("workspace run status", () => {
+	it("sets each field on its own and broadcasts the result", () => {
+		const { db, eventBus, messages } = setup();
+
+		updateLocalWorkspace({ db, eventBus }, WORKSPACE_ID, {
+			statusStartedAt: 1_000,
+			statusDueAt: 3_000,
+		});
+		updateLocalWorkspace({ db, eventBus }, WORKSPACE_ID, {
+			statusCheckedAt: 2_000,
+		});
+
+		expect(getLocalWorkspace(db, WORKSPACE_ID)).toMatchObject({
+			statusStartedAt: 1_000,
+			statusCheckedAt: 2_000,
+			statusDueAt: 3_000,
+		});
+		expect(messages.at(-1)?.workspace).toMatchObject({
+			statusStartedAt: 1_000,
+			statusCheckedAt: 2_000,
+			statusDueAt: 3_000,
+		});
+	});
+
+	it("clears a field with null and leaves the others", () => {
+		const { db, eventBus, messages } = setup();
+		updateLocalWorkspace({ db, eventBus }, WORKSPACE_ID, {
+			statusStartedAt: 1_000,
+			statusDueAt: 3_000,
+		});
+
+		updateLocalWorkspace({ db, eventBus }, WORKSPACE_ID, {
+			statusDueAt: null,
+		});
+
+		expect(messages.at(-1)?.workspace).toMatchObject({
+			statusStartedAt: 1_000,
+			statusCheckedAt: null,
+			statusDueAt: null,
+		});
+	});
+});

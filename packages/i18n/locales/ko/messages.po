@@ -1070,6 +1070,9 @@ msgstr "{devName}이(가) 그때 시작합니다"
 msgid "{distance} ago"
 msgstr "{distance} 전"
 
+msgid "{dueText} overdue"
+msgstr "{dueText} 지연"
+
 msgid "{duration, plural, one {Thought for # second} other {Thought for # seconds}}"
 msgstr "{duration, plural, one {#초 동안 생각함} other {#초 동안 생각함}}"
 
@@ -4572,6 +4575,9 @@ msgstr "받은편지함을 확인하세요"
 
 msgid "Checkbox · Radio · Switch"
 msgstr "체크박스 · 라디오 · 스위치"
+
+msgid "checked {checked}"
+msgstr "{checked} 확인"
 
 msgctxt "pull request status"
 msgid "Checking"
@@ -8231,6 +8237,9 @@ msgstr "드롭다운 메뉴"
 
 msgid "Dropdown, context, and application menus"
 msgstr "드롭다운, 컨텍스트, 애플리케이션 메뉴"
+
+msgid "due {dueText}"
+msgstr "{dueText} 마감"
 
 msgid "Due date"
 msgstr "마감일"

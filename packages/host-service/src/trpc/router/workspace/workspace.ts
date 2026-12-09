@@ -10,12 +10,16 @@ import {
 	getWorkspaceTags,
 	getWorkspaceTagsByWorkspaceId,
 	toCloudShape,
+	toWorkspaceRunStatusFields,
 	updateLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
 import { cancelAndWaitWorkspaceTitleCommit } from "../../../workspaces/workspace-title-jobs";
 import { protectedProcedure, router } from "../../index";
 import { resolveWorktreePath } from "../git/utils/resolve-worktree";
 import { destroyWorkspace } from "../workspace-cleanup";
+
+/** Epoch ms; null clears the field. */
+const runStatusTimeInput = z.number().int().nonnegative().nullable().optional();
 
 export const workspaceRouter = router({
 	get: protectedProcedure
@@ -133,13 +137,14 @@ export const workspaceRouter = router({
 					: null,
 				// Host-only: the frozen cloud shape never had an activity signal.
 				lastActivityAt: row.lastActivityAt,
+				...toWorkspaceRunStatusFields(row),
 				archivedAt: row.archivedAt,
 				archiveReason: row.archiveReason,
 			}));
 		}),
 
 	/**
-	 * Rename / branch-repoint / task-link update, local-first: the host.db
+	 * Rename / branch-repoint / task-link / run-status update, local-first: the host.db
 	 * row commits and broadcasts immediately; the cloud mirror push is
 	 * best-effort (the reconciler retries when unreachable). `branch` only
 	 * re-points the record — callers rename the git branch themselves.
@@ -152,6 +157,9 @@ export const workspaceRouter = router({
 				branch: z.string().min(1).optional(),
 				taskId: z.string().uuid().nullable().optional(),
 				tags: workspaceTagsInputSchema.optional(),
+				statusStartedAt: runStatusTimeInput,
+				statusCheckedAt: runStatusTimeInput,
+				statusDueAt: runStatusTimeInput,
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -169,15 +177,25 @@ export const workspaceRouter = router({
 				branch?: string;
 				taskId?: string | null;
 				tags?: string[];
+				statusStartedAt?: number | null;
+				statusCheckedAt?: number | null;
+				statusDueAt?: number | null;
 			} = {};
 			if (input.name !== undefined) patch.name = input.name;
 			if (input.branch !== undefined) patch.branch = input.branch;
 			if (input.taskId !== undefined) patch.taskId = input.taskId;
 			if (input.tags !== undefined) patch.tags = input.tags;
+			if (input.statusStartedAt !== undefined)
+				patch.statusStartedAt = input.statusStartedAt;
+			if (input.statusCheckedAt !== undefined)
+				patch.statusCheckedAt = input.statusCheckedAt;
+			if (input.statusDueAt !== undefined)
+				patch.statusDueAt = input.statusDueAt;
 			if (Object.keys(patch).length === 0) {
 				return {
 					...toCloudShape(current, ctx.organizationId),
 					tags: getWorkspaceTags(ctx.db, current.id, ctx.userId),
+					...toWorkspaceRunStatusFields(current),
 				};
 			}
 			if (patch.name !== undefined || patch.branch !== undefined)
@@ -207,6 +225,7 @@ export const workspaceRouter = router({
 			return {
 				...toCloudShape(updated, ctx.organizationId),
 				tags: getWorkspaceTags(ctx.db, updated.id, ctx.userId),
+				...toWorkspaceRunStatusFields(updated),
 			};
 		}),
 

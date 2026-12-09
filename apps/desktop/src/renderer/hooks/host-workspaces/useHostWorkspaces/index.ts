@@ -4,4 +4,5 @@ export type {
 	HostShapedWorkspace,
 	HostWorkspaceItem,
 	HostWorkspaceRow,
+	WorkspaceRunStatus,
 } from "./useHostWorkspaces.utils";

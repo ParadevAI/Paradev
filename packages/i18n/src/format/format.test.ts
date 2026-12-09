@@ -3,6 +3,7 @@ import { i18n, initI18n } from "../index";
 import {
 	formatAge,
 	formatClockTime,
+	formatCompactDuration,
 	formatCompactNumber,
 	formatCompactRelativeTime,
 	formatCurrency,
@@ -156,6 +157,21 @@ describe("formatRelativeTime", () => {
 		] as const;
 		for (const [elapsed, expected] of cases) {
 			expect(formatElapsed(start, start + elapsed)).toBe(expected);
+		}
+	});
+
+	test("compact duration shows the two largest units, in minutes at least", () => {
+		const minute = 60 * 1000;
+		const cases = [
+			[-5 * minute, "0m"],
+			[45 * 1000, "0m"],
+			[8 * minute, "8m"],
+			[60 * minute, "1h"],
+			[80 * minute, "1h 20m"],
+			[(26 * 60 + 5) * minute, "1d 2h"],
+		] as const;
+		for (const [duration, expected] of cases) {
+			expect(formatCompactDuration(duration, "en")).toBe(expected);
 		}
 	});
 

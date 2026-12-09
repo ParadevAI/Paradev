@@ -11,7 +11,7 @@ export const workspacesGet = defineOperation({
 	cli: ["workspaces", "get"],
 	title: "Get workspace",
 	description:
-		"Details of one workspace by id. Without hostId, a cloud workspace's record (status, visibility, agentStatus, description, environment, repositories, linked tasks, labels); reading it never wakes its sandbox. With hostId, the workspace on that host: branch, type, project, host name, linked task, worktree path and whether the worktree still exists.",
+		"Details of one workspace by id. Without hostId, a cloud workspace's record (status, visibility, agentStatus, description, environment, repositories, linked tasks, labels); reading it never wakes its sandbox. With hostId, the workspace on that host: branch, type, project, host name, linked task, worktree path, whether the worktree still exists, and the run status an agent reported (statusStartedAt, statusCheckedAt, statusDueAt; null when not set).",
 	annotations: {
 		readOnlyHint: true,
 		destructiveHint: false,
@@ -90,5 +90,13 @@ async function hostDetail(ctx: ToolContext, hostId: string, id: string) {
 		worktreePath: workspace.worktreePath,
 		worktreeExists: workspace.worktreeExists,
 		createdAt: workspace.createdAt,
+		statusStartedAt: toDate(workspace.statusStartedAt),
+		statusCheckedAt: toDate(workspace.statusCheckedAt),
+		statusDueAt: toDate(workspace.statusDueAt),
 	};
+}
+
+/** A host that predates the run status omits its fields. */
+function toDate(epochMs: number | null | undefined): Date | null {
+	return epochMs == null ? null : new Date(epochMs);
 }

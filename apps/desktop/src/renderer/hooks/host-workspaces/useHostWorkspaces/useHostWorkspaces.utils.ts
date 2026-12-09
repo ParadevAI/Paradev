@@ -32,7 +32,21 @@ export type HostShapedWorkspace = Omit<
 	 * items (`HostWorkspaceItem`) always carry it, normalized to null.
 	 */
 	lastActivityAt?: number | null;
+	/**
+	 * The run status an agent reports for its turn, as epoch ms. Optional for
+	 * the same reason as `tags`. Merged items carry it as `runStatus`.
+	 */
+	statusStartedAt?: number | null;
+	statusCheckedAt?: number | null;
+	statusDueAt?: number | null;
 };
+
+/** A workspace's run status; each time is epoch ms, null when not reported. */
+export interface WorkspaceRunStatus {
+	startedAt: number | null;
+	checkedAt: number | null;
+	dueAt: number | null;
+}
 
 /**
  * A workspace row as served by a host (`workspace.list`) — the cloud row
@@ -51,6 +65,8 @@ export interface HostWorkspaceItem extends HostShapedWorkspace {
 	worktreePath?: string;
 	worktreeExists?: boolean;
 	lastActivityAt: number | null;
+	/** Null when no part of the run status is set. */
+	runStatus: WorkspaceRunStatus | null;
 	/** False when the host didn't answer. */
 	hostReachable: boolean;
 	/** Non-null = archived tombstone (only present on `includeArchived`). */
@@ -282,6 +298,18 @@ export function applyWorkspaceChangedEvent(
 		// Same runtime-optionality as tags: an older host's events omit it, so
 		// keep the row's last known stamp rather than wiping it.
 		lastActivityAt: snapshot.lastActivityAt ?? existing?.lastActivityAt ?? null,
+		// An older host's events omit the run status; null is a clear.
+		...(snapshot.statusDueAt === undefined
+			? {
+					statusStartedAt: existing?.statusStartedAt,
+					statusCheckedAt: existing?.statusCheckedAt,
+					statusDueAt: existing?.statusDueAt,
+				}
+			: {
+					statusStartedAt: snapshot.statusStartedAt ?? null,
+					statusCheckedAt: snapshot.statusCheckedAt ?? null,
+					statusDueAt: snapshot.statusDueAt,
+				}),
 		worktreePath: snapshot.worktreePath,
 		// A host broadcasting created/updated just acted on the worktree;
 		// keep a known value over assuming.
@@ -305,8 +333,27 @@ export function toHostWorkspaceItem(
 	return {
 		...row,
 		lastActivityAt: row.lastActivityAt ?? null,
+		runStatus: toWorkspaceRunStatus(row),
 		hostReachable,
 	};
+}
+
+function toWorkspaceRunStatus(
+	row: Pick<
+		HostShapedWorkspace,
+		"statusStartedAt" | "statusCheckedAt" | "statusDueAt"
+	>,
+): WorkspaceRunStatus | null {
+	const status = {
+		startedAt: row.statusStartedAt ?? null,
+		checkedAt: row.statusCheckedAt ?? null,
+		dueAt: row.statusDueAt ?? null,
+	};
+	return status.startedAt == null &&
+		status.checkedAt == null &&
+		status.dueAt == null
+		? null
+		: status;
 }
 
 /**
