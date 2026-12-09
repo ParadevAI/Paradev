@@ -132,3 +132,16 @@ test("an opened workspace keeps a hold already in place, its socket waits for th
 	);
 	expect(hasOrAwaitsHostServiceSecret(OPENED_URL)).toBe(false);
 });
+
+test("after a refused access the workspace's requests and socket carry no bearer, not the user's token", async () => {
+	setJwt("user");
+	const refused = Promise.withResolvers<void>();
+	holdForHostServiceSecret(FAILING_URL, refused.promise);
+	refused.reject(new Error("access refused"));
+	await refused.promise.catch(() => {});
+	await Promise.resolve();
+
+	expect(hasOrAwaitsHostServiceSecret(FAILING_URL)).toBe(false);
+	expect(getHostServiceHeaders(FAILING_URL).Authorization).toBeUndefined();
+	expect(await resolveHostServiceWsToken(FAILING_URL)).toBeNull();
+});

@@ -46,6 +46,7 @@ import {
  * next wake is what brings it back.
  */
 const OPEN_WORKSPACE_KEEPALIVE_MS = 10 * 60 * 1000;
+const GATE_ORIGIN_STALE_MS = 10 * 60 * 1000;
 
 interface SandboxAccessValue {
 	targets: SandboxTarget[];
@@ -172,7 +173,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		null;
 	const { data: gate } = cloudTrpc.cloudWorkspace.gateOrigin.useQuery(
 		undefined,
-		{ enabled: organizationId !== null, staleTime: Number.POSITIVE_INFINITY },
+		{ enabled: organizationId !== null, staleTime: GATE_ORIGIN_STALE_MS },
 	);
 	const openUrl =
 		gate && openRow ? cloudHostUrl(gate.origin, openRow.id) : null;
