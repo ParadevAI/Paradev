@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import type { AutumnCatalogPlan } from "@superset/shared/billing";
 import {
 	ADMIN_EXPAND,
 	autoTopupThresholdGbMinutes,
-	CARRY_OVER_CLOUD_USAGE,
+	carryOverCloudUsage,
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
@@ -54,11 +55,16 @@ describe("billing routes keep today's owner and admin rules", () => {
 		).toBe(false);
 	});
 
-	test("a plan change keeps the cloud usage already counted this period", () => {
-		expect(CARRY_OVER_CLOUD_USAGE.carryOverUsages).toEqual({
-			enabled: true,
-			featureIds: ["box_gb_minutes"],
+	test("only a plan change off the Team family keeps the cloud usage already counted", () => {
+		const plans = [
+			{ id: "team", name: "Team", items: [], metadata: { family: "team" } },
+			{ id: "pro_v2", name: "Pro", items: [], metadata: { family: "pro" } },
+		] as AutumnCatalogPlan[];
+		expect(carryOverCloudUsage("team", plans)).toEqual({
+			carryOverUsages: { enabled: true, featureIds: ["box_gb_minutes"] },
 		});
+		expect(carryOverCloudUsage("pro_v2", plans)).toEqual({});
+		expect(carryOverCloudUsage(null, plans)).toEqual({});
 	});
 
 	test("setAutoTopup rejects a threshold of 0 in dollars and in GB-hours", () => {

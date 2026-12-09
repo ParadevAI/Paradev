@@ -1,8 +1,10 @@
 import {
 	AUTO_TOPUP_THRESHOLD,
+	type AutumnCatalogPlan,
 	autoTopupThresholdForUsd,
 	BOX_GB_MINUTES_FEATURE_ID,
 	type GbHourPack,
+	PLAN_METADATA,
 } from "@superset/shared/billing";
 
 export type BillingRole = "owner" | "admin" | "member";
@@ -38,9 +40,21 @@ export const ADMIN_EXPAND = [
 	"balances.feature",
 ] as const;
 
-export const CARRY_OVER_CLOUD_USAGE = {
-	carryOverUsages: { enabled: true, featureIds: [BOX_GB_MINUTES_FEATURE_ID] },
-};
+/** Autumn moves usage off a plan with no seat allowance (the Pro family) onto the new plan's pay-per-use row, so only the Team family carries it. */
+export function carryOverCloudUsage(
+	leavingPlanId: string | null,
+	plans: AutumnCatalogPlan[],
+) {
+	const leaving = plans.find((plan) => plan.id === leavingPlanId);
+	return leaving?.metadata?.[PLAN_METADATA.family] === "team"
+		? {
+				carryOverUsages: {
+					enabled: true,
+					featureIds: [BOX_GB_MINUTES_FEATURE_ID],
+				},
+			}
+		: {};
+}
 
 export function checkoutSessionParams(args: {
 	yearly: boolean;
