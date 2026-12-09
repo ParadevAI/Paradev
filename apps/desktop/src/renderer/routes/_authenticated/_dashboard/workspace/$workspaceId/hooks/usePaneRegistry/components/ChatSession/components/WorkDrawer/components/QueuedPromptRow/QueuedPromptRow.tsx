@@ -40,6 +40,7 @@ export function QueuedPromptRow({
 	const rowRef = useRef<HTMLDivElement>(null);
 	const finishedRef = useRef(false);
 	const previewRef = useRef<PromptPreviewHandle>(null);
+	const removeRef = useRef<HTMLButtonElement>(null);
 	useEffect(() => {
 		if (editing) finishedRef.current = false;
 	}, [editing]);
@@ -78,7 +79,7 @@ export function QueuedPromptRow({
 		<div
 			aria-label={files ? `${label}, ${files}` : label}
 			aria-selected={tabbable}
-			className="@container flex min-h-7 items-center gap-2 rounded-md @max-[12rem]:gap-1 pr-1 pl-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
+			className="@container flex min-h-7 items-center gap-2 rounded-md pr-1 pl-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
 			data-drawer-stop={rowKey}
 			onBlur={(event) => {
 				const next = event.relatedTarget;
@@ -147,7 +148,10 @@ export function QueuedPromptRow({
 				</span>
 			)}
 			{actionable && !editing && (
-				<div className="flex shrink-0 items-center gap-0.5" data-row-actions>
+				<div
+					className="flex shrink-0 items-center gap-0.5 @max-[10.5rem]:-ml-1.5 @max-[10.5rem]:gap-0"
+					data-row-actions
+				>
 					<RowAction
 						icon={CornerDownRight}
 						label={t({ message: "Steer" })}
@@ -157,13 +161,20 @@ export function QueuedPromptRow({
 						tooltip={t({ message: "Stop the agent and send this now" })}
 					/>
 					<RowAction
+						className="@max-[10.5rem]:hidden"
 						icon={Trash2}
 						label={t({ message: "Remove queued message" })}
 						onClick={() => onRemove(prompt.id)}
+						ref={removeRef}
 						tabbable={tabbable}
 						tooltip={t({ message: "Remove" })}
 					/>
-					<RowMoreMenu onEdit={onEdit} tabbable={tabbable} />
+					<RowMoreMenu
+						onEdit={onEdit}
+						onRemove={() => onRemove(prompt.id)}
+						removeFolded={() => removeRef.current?.checkVisibility() === false}
+						tabbable={tabbable}
+					/>
 				</div>
 			)}
 		</div>

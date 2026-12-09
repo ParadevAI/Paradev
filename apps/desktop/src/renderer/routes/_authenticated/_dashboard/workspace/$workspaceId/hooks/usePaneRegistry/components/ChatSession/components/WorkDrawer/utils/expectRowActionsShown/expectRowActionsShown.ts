@@ -17,17 +17,25 @@ function shownOpacity(element: Element, row: Element): number {
 	return opacity;
 }
 
-/** Steer, Remove and More actions show at rest, in that order, after the prompt text and inside the row. */
+/** Steer, Remove and More actions show at rest, in that order, after the prompt text and inside the row. A folded Remove is hidden. */
 export async function expectRowActionsShown(
 	row: HTMLElement,
 	steerLabel: "text" | "icon",
+	remove: "shown" | "folded" = "shown",
 ) {
 	const steerName = i18n._(msg({ message: "Steer" }));
+	const removeButton = row.querySelector<HTMLElement>(
+		`button[aria-label="${i18n._(msg({ message: "Remove queued message" }))}"]`,
+	);
+	if (!removeButton) throw new Error("Remove missing");
+	await expect(removeButton.checkVisibility()).toBe(remove === "shown");
 	const buttons = [
-		steerName,
-		i18n._(msg({ message: "Remove queued message" })),
-		i18n._(msg({ message: "More actions" })),
-	].map((name) => within(row).getByRole("button", { name }));
+		within(row).getByRole("button", { name: steerName }),
+		...(remove === "shown" ? [removeButton] : []),
+		within(row).getByRole("button", {
+			name: i18n._(msg({ message: "More actions" })),
+		}),
+	];
 	const box = row.getBoundingClientRect();
 	for (const button of buttons) {
 		await expect(shownOpacity(button, row)).toBe(1);
