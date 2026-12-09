@@ -24,6 +24,7 @@ import { apiClient } from "@/lib/trpc/client";
 import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
+import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
 import { attemptCloudCreate } from "./utils/attemptCloudCreate";
 import { provisioningRow } from "./utils/provisioningRow";
@@ -153,6 +154,10 @@ export function useCreateCloudWorkspace() {
 			const here = pathnameRef.current.startsWith(`/workspace/${id}`);
 			if (!here || !launch || billingRefusalKey(error) !== null) {
 				if (here) router.dismissTo("/");
+				if (reuse)
+					usePendingCloudCreatesStore
+						.getState()
+						.put(HOME_DRAFT_KEY, { draft: text });
 				throw error;
 			}
 			captureFailure(error, branch);

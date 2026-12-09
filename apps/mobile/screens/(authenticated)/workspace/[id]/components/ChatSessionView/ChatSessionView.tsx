@@ -179,6 +179,7 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 	);
 	const [dockHeight, setDockHeight] = useState(0);
+	const [listLoaded, setListLoaded] = useState(false);
 	const queued = useQueuedPrompts(chat.snapshot);
 	const session = chat.snapshot.session;
 	const queuePaused = session?.queuePaused === true;
@@ -487,11 +488,27 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
+						onLoad={() => setListLoaded(true)}
 						renderItem={renderRow}
 					>
 						<StickToBottom inset={dockHeight} />
 						<ScrollToBottom />
 					</Conversation>
+					{/* LegendList hides a new list until its first layout, so the launch rows stay drawn until then. */}
+					{placeholder && !listLoaded ? (
+						<View
+							className="absolute inset-0"
+							pointerEvents="none"
+							style={{
+								paddingTop: headerHeight + 16,
+								paddingHorizontal: columnInset,
+							}}
+						>
+							{textRows.map((item, index) => (
+								<View key={item.row.key}>{renderRow({ item, index })}</View>
+							))}
+						</View>
+					) : null}
 				</View>
 			</ItemBodiesProvider>
 			<ChatLoadState

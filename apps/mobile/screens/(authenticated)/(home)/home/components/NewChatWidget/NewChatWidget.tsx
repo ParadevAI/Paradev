@@ -8,6 +8,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
 import { awaitAttachmentUploads } from "@/lib/attachments/upload";
 import { useSession } from "@/lib/auth/client";
@@ -72,6 +73,14 @@ export function NewChatWidget({
 	// What was typed here last time, pinned at mount: a starting value handed to
 	// the composer as it is set up, never a binding.
 	const [initialDraft] = useState(() => draft.readText());
+	const refused = usePendingCloudCreatesStore(
+		(state) => state.byId[HOME_DRAFT_KEY]?.draft,
+	);
+	useEffect(() => {
+		if (!refused) return;
+		composerRef.current?.appendDraft(refused);
+		usePendingCloudCreatesStore.getState().put(HOME_DRAFT_KEY, { draft: null });
+	}, [refused]);
 
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
 	const targetKey = useNewSessionPreferencesStore((state) => state.targetKey);

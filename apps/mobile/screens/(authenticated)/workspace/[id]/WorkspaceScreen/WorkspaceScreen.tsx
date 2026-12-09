@@ -584,9 +584,8 @@ export function WorkspaceScreen() {
 	);
 	const startedAt = launch?.startedAt;
 	useEffect(() => {
-		if (!id) return;
+		if (!id || stage === "chat") return;
 		const end = () => {
-			if (stage === "chat") return endLaunch(true);
 			const text = dropLaunch(id);
 			if (text) composerRef.current?.appendDraft(text);
 		};
@@ -594,7 +593,7 @@ export function WorkspaceScreen() {
 		if (!startedAt) return;
 		const timer = setTimeout(end, startedAt + LAUNCH_BACKSTOP_MS - Date.now());
 		return () => clearTimeout(timer);
-	}, [id, stage, startedAt, endLaunch]);
+	}, [id, stage, startedAt]);
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow
