@@ -9,6 +9,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { LuChevronRight, LuExternalLink } from "react-icons/lu";
+import { MarqueeText } from "renderer/components/MarqueeText";
 import {
 	TRIGGER_PROVIDERS,
 	type TriggerProvider,
@@ -83,10 +84,13 @@ export function RunRow({
 								params: { automationId: run.automationId },
 							})
 						}
-						className="block max-w-full truncate text-left font-medium hover:underline"
-						title={run.automationName}
+						className="group/name block max-w-full text-left font-medium"
 					>
-						{run.automationName}
+						<MarqueeText title={run.automationName}>
+							<span className="group-hover/name:underline">
+								{run.automationName}
+							</span>
+						</MarqueeText>
 					</button>
 				</TableCell>
 
