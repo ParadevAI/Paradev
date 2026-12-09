@@ -44,3 +44,15 @@ export const NoOwner: Story = {
 export const Empty: Story = {
 	args: { repos: [] },
 };
+
+/** The narrow row form: the repository glyph and the count, no name. */
+export const Compact: Story = {
+	args: {
+		compact: true,
+		repos: [
+			"superset-sh/superset",
+			"superset-sh/docs",
+			"superset-sh/marketing-site",
+		],
+	},
+};

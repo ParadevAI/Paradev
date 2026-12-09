@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import { PRO_FEATURES, type ProFeature } from "../../constants";
 import { FeaturePreview } from "./FeaturePreview";
 
@@ -37,6 +38,13 @@ export const TeamCollaboration: Story = {
 export const Tasks: Story = { args: { selectedFeature: feature("tasks") } };
 export const SlackIntegration: Story = {
 	args: { selectedFeature: feature("slack-integration") },
+};
+/** The one feature on the Team plan, with a TEAM badge. */
+export const CloudWorkspaces: Story = {
+	args: { selectedFeature: feature("cloud-workspaces") },
+	play: async ({ canvasElement }) => {
+		await expect(within(canvasElement).getByText("TEAM")).toBeVisible();
+	},
 };
 /** The one feature with a link under its description. */
 export const MobileApp: Story = {

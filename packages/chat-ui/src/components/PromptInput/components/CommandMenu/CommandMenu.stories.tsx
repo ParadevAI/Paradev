@@ -81,7 +81,7 @@ const MANY_COMMANDS = [
 ].map((id) => command(id, id, "Project skill", { group: "Skills" }));
 
 const meta = {
-	title: "Chat/PromptInput/CommandMenu",
+	title: "Chat/CommandMenu",
 	component: CommandMenu,
 	args: {
 		commands: SESSION_COMMANDS,

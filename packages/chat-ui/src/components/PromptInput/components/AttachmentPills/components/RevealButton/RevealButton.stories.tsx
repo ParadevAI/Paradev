@@ -8,7 +8,7 @@ const SCREENSHOT = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 const meta = {
-	title: "Chat/PromptInput/RevealButton",
+	title: "Chat/RevealButton",
 	component: RevealButton,
 	args: { onClick: fn() },
 	render: (args) => (

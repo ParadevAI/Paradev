@@ -185,3 +185,36 @@ export const InstallerFailed: Story = {
 		).toBeEnabled();
 	},
 };
+
+/** xcode-select says the tools are installed, but Git is still missing. */
+export const ToolsInstalledGitNotFound: Story = {
+	decorators: [
+		(Story) => (
+			<StoryElectronTrpcProvider
+				answers={{
+					"system.installCommandLineTools": () => ({
+						status: "already-installed",
+					}),
+					"system.detectGit": () => ({ installed: false }),
+				}}
+			>
+				<Story />
+			</StoryElectronTrpcProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		await clickInstall(canvasElement);
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(
+				"Apple says the tools are installed, but Paradev can't find Git.",
+			),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Other ways to get Git" }),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Try again" }),
+		).toBeEnabled();
+	},
+};

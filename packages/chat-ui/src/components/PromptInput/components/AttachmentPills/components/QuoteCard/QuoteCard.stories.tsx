@@ -13,7 +13,7 @@ const LONG_QUOTE = Array.from(
 ).join("\n");
 
 const meta = {
-	title: "Chat/PromptInput/QuoteCard",
+	title: "Chat/QuoteCard",
 	component: QuoteCard,
 	args: {
 		text: "Rollback is one click in the deploy dashboard.",

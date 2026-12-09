@@ -42,3 +42,16 @@ export const InTruncatingRow: Story = {
 		</div>
 	),
 };
+
+/** A label that may shrink ends with "…" inside its row instead of running past it. */
+export const CutInNarrowRow: Story = {
+	args: {
+		className: "min-w-0 shrink",
+		children: "Searching the codebase for every caller of useWorkspaceSidebar",
+	},
+	render: (args) => (
+		<div className="flex w-48 items-center text-xs">
+			<ShimmerLabel {...args} />
+		</div>
+	),
+};

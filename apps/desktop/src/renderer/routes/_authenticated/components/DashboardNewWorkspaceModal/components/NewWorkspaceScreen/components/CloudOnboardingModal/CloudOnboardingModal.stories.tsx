@@ -110,7 +110,6 @@ function TerminalPlaceholder() {
 }
 
 const meta = {
-	title: "NewWorkspace/CloudOnboardingModal",
 	parameters: { layout: "fullscreen" },
 } satisfies Meta;
 

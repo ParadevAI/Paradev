@@ -19,7 +19,7 @@ function overlayOf(canvasElement: HTMLElement) {
 }
 
 const meta = {
-	title: "Chat/PromptInput/UploadingOverlay",
+	title: "Chat/UploadingOverlay",
 	component: UploadingOverlay,
 	args: { className: "rounded-xl" },
 	decorators: [

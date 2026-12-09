@@ -36,3 +36,8 @@ export const NotOwner: Story = {
 		).not.toBeInTheDocument();
 	},
 };
+
+/** The billing portal is opening: the button is disabled until it does. */
+export const OpeningPortal: Story = {
+	args: { isOpeningPortal: true },
+};
