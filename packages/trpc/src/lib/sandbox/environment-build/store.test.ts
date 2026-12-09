@@ -4,7 +4,7 @@ import { db, dbWs } from "@superset/db/client";
 import { environmentBuilds } from "@superset/db/schema";
 import { drizzle } from "drizzle-orm/pglite";
 import { stub } from "../../../../test/stub";
-import { currentTemplate, newWorkspaceTemplate, succeedBuild } from "./store";
+import { newWorkspaceTemplate, succeedBuild } from "./store";
 
 const buildWrites: Record<string, unknown>[] = [];
 const chain = (table?: unknown): unknown =>
@@ -56,19 +56,18 @@ async function seed(sourceRef: string) {
 	`);
 }
 
-test("currentTemplate is the newest sealed template, whatever golden the environment forks", async () => {
-	await seed("envb-3");
-	expect(await currentTemplate("env")).toBe("tpl-2");
+const templateOf = async (sourceRef: string) => {
+	await seed(sourceRef);
+	return newWorkspaceTemplate("env");
+};
+
+test("a golden saved over the environment from an old-layout workspace has no template, so newer ones are not used for it", async () => {
+	expect(await templateOf("envb-3")).toBeNull();
+	expect(await templateOf("envb-5")).toBeNull();
 });
 
-test("a new workspace takes the template of the build that made the current golden; a golden no build made takes the newest sealed one", async () => {
-	const of = async (sourceRef: string) => {
-		await seed(sourceRef);
-		return newWorkspaceTemplate("env");
-	};
-	expect(await of("envb-1")).toBe("tpl-1");
-	expect(await of("envb-3")).toBeNull();
-	expect(await of("envb-5")).toBeNull();
-	expect(await of("tpl-6")).toBe("tpl-6");
-	expect(await of("env-internal-release")).toBe("tpl-2");
+test("a restored older golden, or a saved template drive, takes its own build's template; a golden no build made takes the newest sealed one", async () => {
+	expect(await templateOf("envb-1")).toBe("tpl-1");
+	expect(await templateOf("tpl-6")).toBe("tpl-6");
+	expect(await templateOf("env-internal-release")).toBe("tpl-2");
 });

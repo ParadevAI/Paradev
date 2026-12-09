@@ -334,25 +334,6 @@ export async function undeletedGoldens(environmentId: string): Promise<
 	});
 }
 
-export async function currentTemplate(
-	environmentId: string,
-): Promise<string | null> {
-	const [row] = await db
-		.select({ templateDrive: environmentBuilds.templateDrive })
-		.from(environmentBuilds)
-		.where(
-			and(
-				eq(environmentBuilds.environmentId, environmentId),
-				eq(environmentBuilds.status, "succeeded"),
-				isNotNull(environmentBuilds.templateDrive),
-				isNull(environmentBuilds.templateDeletedAt),
-			),
-		)
-		.orderBy(desc(environmentBuilds.startedAt))
-		.limit(1);
-	return row?.templateDrive ?? null;
-}
-
 // A golden no build made (the internal release's) keeps the newest sealed template.
 export async function newWorkspaceTemplate(
 	environmentId: string,

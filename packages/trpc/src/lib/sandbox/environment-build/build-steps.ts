@@ -46,10 +46,10 @@ import { BUILD_LIMIT_MS } from "./limits";
 import { checkoutScript } from "./policy";
 import { pruneGoldens } from "./prune";
 import {
-	currentTemplate,
 	failBuild,
 	loadBuild,
 	markBuildFresh,
+	newWorkspaceTemplate,
 	recordBuildCommit,
 	recordBuildSandbox,
 	recordBuildSession,
@@ -103,7 +103,8 @@ async function runningBoxName(buildId: string): Promise<string> {
 /**
  * The golden the build starts from, which is also what its swap is guarded
  * on; null for a build that already finished. A version-2 environment's
- * build in the overlay region also writes a template drive, decided here once.
+ * build in the overlay region also writes a template drive, decided here once;
+ * an incremental one only when its golden has a template to start from.
  */
 export async function beginBuild(
 	buildId: string,
@@ -114,7 +115,9 @@ export async function beginBuild(
 	const { build, environment } = loaded;
 	const templateDrive =
 		environment.region === OVERLAY_ROOT_REGION &&
-		environment.version >= DRIVE_VERSION
+		environment.version >= DRIVE_VERSION &&
+		(build.kind === "fresh" ||
+			(await newWorkspaceTemplate(environment.id)) !== null)
 			? sandboxTemplateDrive(environment.id, buildId, environment.region)
 			: null;
 	logControl("build.started", scopeOf(build), {
@@ -183,7 +186,7 @@ export async function createTemplateBox(
 			templateDrive,
 			templateFrom:
 				build.kind === "incremental"
-					? await currentTemplate(environment.id)
+					? await newWorkspaceTemplate(environment.id)
 					: null,
 		}),
 		BOX_READY_MS,
