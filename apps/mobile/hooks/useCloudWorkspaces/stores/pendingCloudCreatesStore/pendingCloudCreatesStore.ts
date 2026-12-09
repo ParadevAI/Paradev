@@ -8,9 +8,27 @@ interface PendingCloudLaunch {
 	startedAt: number;
 }
 
+export interface CloudCreateRequest {
+	branch: string | null;
+	environmentId: string | null;
+	agent: string | null;
+	model: string | null;
+	effort: string | null;
+	attachmentFileIds: string[];
+	onCreated?: () => void;
+}
+
+interface FailedCloudCreate {
+	message: string;
+	/** The prompt and follow-ups, until the screen puts them back in its composer. */
+	text: string;
+	request: CloudCreateRequest;
+}
+
 interface PendingCloudCreate {
 	row: CloudWorkspaceRow | null;
 	launch: PendingCloudLaunch | null;
+	failure: FailedCloudCreate | null;
 }
 
 interface PendingCloudCreatesStore {
@@ -23,9 +41,15 @@ export const usePendingCloudCreatesStore = create<PendingCloudCreatesStore>()(
 		byId: {},
 		put: (id, patch) =>
 			set(({ byId: { [id]: current, ...rest } }) => {
-				const next = { ...(current ?? { row: null, launch: null }), ...patch };
+				const next = {
+					...(current ?? { row: null, launch: null, failure: null }),
+					...patch,
+				};
 				return {
-					byId: next.row || next.launch ? { ...rest, [id]: next } : rest,
+					byId:
+						next.row || next.launch || next.failure
+							? { ...rest, [id]: next }
+							: rest,
 				};
 			}),
 	}),

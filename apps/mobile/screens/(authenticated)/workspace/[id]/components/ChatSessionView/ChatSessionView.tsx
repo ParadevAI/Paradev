@@ -1,9 +1,11 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	composerAnswer,
+	deriveTimeline,
 	launchConfigSelections,
 	promptSteer,
 	runningTurnId,
+	type SessionSnapshot,
 } from "@superset/chat/core";
 import type { Decision, UserContent } from "@superset/chat/protocol";
 import {
@@ -73,6 +75,8 @@ interface ChatSessionViewProps {
 	sessionId: string;
 	/** The chat whose stored copy shows until this one loads: a resumed chat's is the chat it replaced. */
 	storedSessionId: string;
+	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
+	placeholder?: SessionSnapshot;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
 	onPendingPromptsSent: () => void;
@@ -102,6 +106,7 @@ export const ChatSessionView = forwardRef<
 	{
 		sessionId,
 		storedSessionId,
+		placeholder,
 		pendingPrompts,
 		holdPendingPrompts,
 		onPendingPromptsSent,
@@ -136,7 +141,12 @@ export const ChatSessionView = forwardRef<
 		kind: "chat",
 		fetch: false,
 	});
-	const shown = useStoredHistory(stored.snapshot, chat.snapshot);
+	const history = useStoredHistory(stored.snapshot, chat.snapshot);
+	const historyShown = useMemo(
+		() => deriveTimeline(history).length > 0,
+		[history],
+	);
+	const shown = placeholder && !historyShown ? placeholder : history;
 	usePendingPrompts({
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,
@@ -423,10 +433,12 @@ export const ChatSessionView = forwardRef<
 	const tapHandlers = useTapHandlers(onTap);
 	const columnInset = useColumnInset(16);
 
+	const [attached, setAttached] = useState(false);
+	if (chat.connection === "open" && !attached) setAttached(true);
 	const banner =
 		session?.status === "dead"
 			? t({ message: "This chat has ended." })
-			: chat.connection !== "open" && chat.status === "ready"
+			: attached && chat.connection !== "open" && chat.status === "ready"
 				? t({ message: "Reconnecting…" })
 				: null;
 

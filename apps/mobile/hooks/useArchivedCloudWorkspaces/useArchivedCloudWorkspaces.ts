@@ -29,6 +29,7 @@ export function useArchivedCloudWorkspaces({
 } = {}): {
 	workspaces: CloudWorkspaceRow[];
 	isReady: boolean;
+	isFetching: boolean;
 } {
 	const enabledByFlag = Boolean(useFeatureFlag(FEATURE_FLAGS.CLOUD_WORKSPACES));
 	const { data: session } = useSession();
@@ -72,5 +73,6 @@ export function useArchivedCloudWorkspaces({
 			organizationId === null ||
 			query.isSuccess ||
 			query.isError,
+		isFetching: query.isFetching,
 	};
 }

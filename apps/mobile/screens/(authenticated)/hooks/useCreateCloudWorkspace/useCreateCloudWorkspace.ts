@@ -9,6 +9,7 @@ import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import {
+	type CloudCreateRequest,
 	getCloudWorkspacesQueryKey,
 	usePendingCloudCreatesStore,
 } from "@/hooks/useCloudWorkspaces";
@@ -26,20 +27,16 @@ import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewSto
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
 import { provisioningRow } from "./utils/provisioningRow";
 
-interface CreateCloudWorkspaceArgs {
-	/** Null means the repo's default branch, resolved by the branch query. */
-	branch: string | null;
-	/** Null when no environment exists yet; create cannot proceed without one. */
-	environmentId: string | null;
-	/** Built-in agent to launch with the message as its prompt; null for none. */
-	agent: string | null;
-	/** Null launches the agent's own default. Ignored without an agent. */
-	model: string | null;
-	effort: string | null;
+interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
 	message: PromptInputMessage;
-	/** Already-uploaded cloud ids; the sandbox pulls the bytes once it is up. */
-	attachmentFileIds: string[];
-	onCreated?: () => void;
+	/** Resend from a failed create's screen, which stays and takes the new id. */
+	inPlace?: boolean;
+}
+
+function failureCopy(error: unknown): string {
+	return transportFailureKind(error)
+		? errorCopy(error)
+		: i18n._(msg({ message: "Could not create cloud workspace" }));
 }
 
 export function useCreateCloudWorkspace() {
@@ -52,6 +49,7 @@ export function useCreateCloudWorkspace() {
 	const pathname = usePathname();
 	const pathnameRef = useRef(pathname);
 	pathnameRef.current = pathname;
+	const shownInPlace = useRef(new WeakSet<object>());
 
 	return useMutation({
 		mutationFn: async ({
@@ -62,6 +60,8 @@ export function useCreateCloudWorkspace() {
 			effort,
 			message,
 			attachmentFileIds,
+			onCreated,
+			inPlace,
 		}: CreateCloudWorkspaceArgs) => {
 			if (!organizationId) throw new Error("No active organization");
 			if (!environmentId) {
@@ -96,9 +96,13 @@ export function useCreateCloudWorkspace() {
 			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
 				rows ? [row, ...rows] : [row],
 			);
-			router.push(
-				`/(authenticated)/workspace/${id}${launch ? `?tab=${launch.sessionId}` : ""}`,
-			);
+			if (inPlace) {
+				router.setParams({ id, tab: launch?.sessionId });
+			} else {
+				router.push(
+					`/(authenticated)/workspace/${id}${launch ? `?tab=${launch.sessionId}` : ""}`,
+				);
+			}
 			const creating = apiClient.cloudWorkspace.create.mutate({
 				organizationId,
 				environmentId,
@@ -118,13 +122,32 @@ export function useCreateCloudWorkspace() {
 					: {}),
 			});
 			return creating.catch((error: unknown) => {
-				dropLaunch(id);
+				const followUps = dropLaunch(id);
 				queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
 					rows?.filter((listed) => listed.id !== id),
 				);
-				if (pathnameRef.current.startsWith(`/workspace/${id}`)) {
+				if (!pathnameRef.current.startsWith(`/workspace/${id}`)) throw error;
+				// A plan refusal keeps its own alert, which offers Manage plan.
+				if (billingRefusalKey(error) !== null) {
 					router.dismissTo("/");
+					throw error;
 				}
+				usePendingCloudCreatesStore.getState().put(id, {
+					failure: {
+						message: failureCopy(error),
+						text: [prompt, followUps].filter(Boolean).join("\n\n"),
+						request: {
+							branch,
+							environmentId,
+							agent,
+							model,
+							effort,
+							attachmentFileIds,
+							onCreated,
+						},
+					},
+				});
+				if (error instanceof Object) shownInPlace.current.add(error);
 				throw error;
 			});
 		},
@@ -159,6 +182,7 @@ export function useCreateCloudWorkspace() {
 				// Stable English, never the display copy below.
 				failure_kind: transportFailureKind(error) ?? "server",
 			});
+			if (shownInPlace.current.has(error)) return;
 			const refusal = billingRefusalKey(error) !== null;
 			if (refusal && !canManagePlan) recordUpgradeIntent("cloud-workspaces");
 			Alert.alert(
