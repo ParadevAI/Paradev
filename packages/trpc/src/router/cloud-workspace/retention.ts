@@ -85,12 +85,11 @@ async function liveDevs(ids: readonly string[]): Promise<Set<string>> {
 /**
  * Why a Dev's sandbox or Drive stays, or undefined when it may go: chats
  * remove both with the Dev, and this catches what a failed removal left.
- * Another environment's are not judged against production's rows.
+ * Another environment's rows are not here to ask, so its names go by age.
  */
 function devKeep(name: string, age: number, live: Set<string>) {
 	const dev = productionDevOf(name);
-	if (!dev) return "another environment's Dev";
-	if (live.has(dev)) return "its Dev is there";
+	if (dev && live.has(dev)) return "its Dev is there";
 	return age < LEFTOVER_AGE_MS ? "made less than 7 days ago" : undefined;
 }
 
@@ -190,7 +189,7 @@ async function driveVerdicts(
 				name: drive.name,
 				createdAt: drive.createdAt,
 				reason: dev
-					? "its Dev is gone, made more than 7 days ago"
+					? "no Dev here has it, made more than 7 days ago"
 					: agents
 						? "not the current release's, nor the previous one's within 48 h"
 						: "no workspace row or build names it, made more than 7 days ago",
@@ -257,7 +256,7 @@ export async function selectCloudWorkspaceRetention({
 					rule: "box",
 					name: box.name,
 					reason: dev
-						? "its Dev is gone, made more than 7 days ago"
+						? "no Dev here has it, made more than 7 days ago"
 						: "no production row names it, made more than 7 days ago",
 				},
 			};

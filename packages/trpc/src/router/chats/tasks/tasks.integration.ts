@@ -198,7 +198,7 @@ test("a person's task with a time posts a reminder card when the time comes, onc
 	expect(await thread(group.id)).toEqual([]);
 });
 
-test("where times are durable runs, a task whose run did not start gets one later, and a time that passed is handled once", async () => {
+test("where times are durable runs, a near time gets a short run, and a time that passed unhandled is handled once, also after an edit", async () => {
 	const scheduled: string[] = [];
 	let fails = true;
 	deps.taskRuns = {
@@ -213,7 +213,7 @@ test("where times are durable runs, a task whose run did not start gets one late
 		color: "#F2B23E",
 		description: "Keeps time",
 	});
-	const at = new Date(Date.now() + 30 * 60_000);
+	const at = new Date(Date.now() + 5 * 60_000);
 	const { task } = await owner.chats.createTask({
 		groupId: group.id,
 		task: {
@@ -224,17 +224,19 @@ test("where times are durable runs, a task whose run did not start gets one late
 		},
 	});
 	const taskId = task?.id ?? "";
+	expect(scheduled).toEqual([]);
 	fails = false;
-	await armMissedTasks(deps, new Date(), group.id);
 	await armMissedTasks(deps, new Date(), group.id);
 	expect(scheduled).toEqual([taskId]);
 
-	await db
-		.update(chatsTasks)
-		.set({ armedVersion: null })
-		.where(eq(chatsTasks.taskId, taskId));
 	const later = new Date(at.getTime() + 1_000);
 	await armMissedTasks(deps, later, group.id);
+	await armMissedTasks(deps, later, group.id);
+	await db
+		.update(chatsTasks)
+		.set({ scheduledAt: new Date(Date.now() - 1_000) })
+		.where(eq(chatsTasks.taskId, taskId));
+	await owner.chats.updateTask({ taskId, patch: { remind: false } });
 	await armMissedTasks(deps, later, group.id);
 	expect(scheduled).toEqual([taskId]);
 	expect(await thread(group.id)).toEqual([

@@ -37,8 +37,8 @@ export const isDevDrive = (name: string) => ANY_DRIVE.test(name);
 
 const runnerOrigin = (sandbox: DevBoxSandbox) =>
 	sandbox.domain(DEV_BOX_RUNNER_PORT).replace(/\/$/, "");
-const ended = (sandbox: DevBoxSandbox) =>
-	sandbox.status === "stopped" || sandbox.status === "failed";
+const ENDED = ["stopped", "failed", "aborted"];
+const ended = (sandbox: DevBoxSandbox) => ENDED.includes(sandbox.status);
 
 const boxFor = (sandbox: DevBoxSandbox, id: string): Box => ({
 	id,
@@ -217,10 +217,11 @@ export function vercelBoxes(opts: {
 			const name = sandboxName(agentId);
 			const existing = await api.get(name);
 			const running = boxOf(existing);
-			if (running) return running;
+			// Running and tagged is not proof of a runner: a wake can end between the two.
+			if (running && (await healthy(running.url))) return running;
 			// A stopped sandbox is not persistent and names are unique: replace it.
 			if (existing) {
-				if (!ended(existing)) await existing.stop();
+				if (!ended(existing)) await existing.stop().catch(() => {});
 				await existing.delete();
 			}
 			const sandbox = await api.create({

@@ -148,6 +148,31 @@ test("a box whose runner does not come up is stopped", async () => {
 	expect(await provider.status(AGENT)).toBeNull();
 });
 
+test("a running sandbox whose runner does not answer is replaced, as is one that was aborted", async () => {
+	const fake = fakeApi();
+	let answers = true;
+	const provider = boxes(fake, { healthy: async () => answers });
+	await wake(provider);
+	answers = false;
+	const checks: boolean[] = [];
+	const again = boxes(fake, {
+		healthy: async () => checks.push(true) > 1,
+	});
+	await wake(again, "box_2");
+	const [sandbox] = [...fake.sandboxes.values()];
+	if (sandbox) sandbox.status = "aborted";
+	await wake(boxes(fake), "box_3");
+
+	expect(fake.log.filter((line) => !line.startsWith("write"))).toEqual([
+		`create dev-box-${AGENT}`,
+		`stop dev-box-${AGENT}`,
+		`delete dev-box-${AGENT}`,
+		`create dev-box-${AGENT}`,
+		`delete dev-box-${AGENT}`,
+		`create dev-box-${AGENT}`,
+	]);
+});
+
 test("a stopped Dev's folder is read from a sandbox with no network, which then stops", async () => {
 	const fake = fakeApi();
 	const provider = boxes(fake);
