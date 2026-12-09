@@ -54,9 +54,12 @@ export function PromptInput({
 	onSubmit,
 	onStop,
 	stopOnEscape = true,
+	steerByDefault = false,
+	onEmptyModifierSubmit,
 	allowEmptySubmit = false,
 	disabled = false,
 	pending = false,
+	uploading,
 	autoFocus = false,
 	onAttachmentClick,
 	chipForPaste,
@@ -93,9 +96,12 @@ export function PromptInput({
 						onSubmit={onSubmit}
 						onStop={onStop}
 						stopOnEscape={stopOnEscape}
+						steerByDefault={steerByDefault}
+						onEmptyModifierSubmit={onEmptyModifierSubmit}
 						allowEmptySubmit={allowEmptySubmit}
 						disabled={disabled}
 						pending={pending}
+						uploading={uploading}
 						autoFocus={autoFocus}
 						onAttachmentClick={onAttachmentClick}
 						chipForPaste={chipForPaste}

@@ -1,7 +1,9 @@
-import { CLIError, string } from "@superset/cli-framework";
-import type { CliContext } from "../../lib/command";
-
-export type TaskTracker = "superset" | "linear";
+import { string } from "@superset/cli-framework";
+import {
+	resolveTracker,
+	type TaskTracker,
+} from "@superset/tools/operations/tasks/tracker";
+import type { CliToolContext } from "../../lib/tool-context";
 
 export const trackerOption = string()
 	.enum("superset", "linear")
@@ -9,41 +11,20 @@ export const trackerOption = string()
 		"Work on Paradev tasks or Linear issues (default: the organization's setting)",
 	);
 
-export function requireOrganizationId(ctx: CliContext): string {
-	const organizationId = ctx.config.organizationId;
-	if (!organizationId) {
-		throw new CLIError("No active organization", "Run: paradev auth login");
-	}
-	return organizationId;
-}
-
-export async function resolveTracker(
-	ctx: CliContext,
+/** Resolved once up front, so the command knows which shape the operation returns. */
+export function resolveCliTracker(
+	tools: CliToolContext,
 	requested: string | undefined,
 ): Promise<TaskTracker> {
-	if (requested === "superset" || requested === "linear") return requested;
-	const organization = await ctx.api.organization.getActive.query();
-	return organization?.taskTracker ?? "superset";
+	return resolveTracker(
+		tools.api,
+		requested === "superset" || requested === "linear" ? requested : undefined,
+	);
 }
 
-export type ResolvedTask =
-	| {
-			tracker: "superset";
-			task: NonNullable<
-				Awaited<ReturnType<CliContext["api"]["task"]["byIdOrSlug"]["query"]>>
-			>;
-	  }
-	| { tracker: "linear"; issueId: string };
-
-export async function resolveTask(
-	ctx: CliContext,
-	idOrSlug: string,
-	requested: string | undefined,
-): Promise<ResolvedTask> {
-	if ((await resolveTracker(ctx, requested)) === "linear") {
-		return { tracker: "linear", issueId: idOrSlug };
-	}
-	const task = await ctx.api.task.byIdOrSlug.query(idOrSlug);
-	if (!task) throw new CLIError(`Task not found: ${idOrSlug}`);
-	return { tracker: "superset", task };
+export function splitLabels(labels: string | undefined): string[] | undefined {
+	return labels
+		?.split(",")
+		.map((label) => label.trim())
+		.filter(Boolean);
 }

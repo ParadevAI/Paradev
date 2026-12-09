@@ -1,6 +1,7 @@
 ---
 title: Getting Started
-description: Drive Paradev programmatically from any TypeScript or JavaScript codebase.
+seoTitle: TypeScript SDK Getting Started
+description: Drive Paradev programmatically from any TypeScript or JavaScript codebase. Install the SDK, get an API key, create the client, configure it, and handle errors.
 ---
 
 <Callout type="warn">
@@ -49,18 +50,20 @@ Stay on the **latest version** rather than pinning. New methods get added; exist
 2. Note your **organization ID**. Find it in the org switcher inside the desktop app.
 
 ```bash
-export SUPERSET_API_KEY=sk_live_…
-export SUPERSET_ORGANIZATION_ID=…
+export PARADEV_API_KEY=sk_live_…
+export PARADEV_ORGANIZATION_ID=…
 ```
 
 ## Create the client
 
 ```ts
-import Superset from '@superset_sh/sdk';
+import Paradev from '@superset_sh/sdk';
 
-const client = new Superset();
-// reads SUPERSET_API_KEY and SUPERSET_ORGANIZATION_ID from env
+const client = new Paradev();
+// reads PARADEV_API_KEY and PARADEV_ORGANIZATION_ID from env
 ```
+
+Upgrading from `Superset`? `Superset` and `SupersetError` still work as deprecated aliases of `Paradev` and `ParadevError`, and the variables the SDK reads (`PARADEV_API_KEY`, `PARADEV_ORGANIZATION_ID`, `PARADEV_BASE_URL`, `PARADEV_LOG`, `PARADEV_CUSTOM_HEADERS`, `PARADEV_TELEMETRY`) fall back to their `SUPERSET_*` names when they are not set.
 
 Every resource works the same way:
 
@@ -102,14 +105,14 @@ await client.workspaces.create({
 });
 ```
 
-See the [reference](/docs/sdk/reference) for every method, parameter, and return type.
+See the [reference](/sdk/reference) for every method, parameter, and return type.
 
 ## Configuration
 
 Configure the client explicitly instead of (or with) the env vars:
 
 ```ts
-const client = new Superset({
+const client = new Paradev({
   apiKey: 'sk_live_…',
   organizationId: '…',
   timeout: 60_000,            // default: 60s per request
@@ -125,9 +128,9 @@ The client retries automatically on network errors and 429/5xx responses.
 The SDK throws typed errors for any non-success response:
 
 ```ts
-import Superset, { APIError, NotFoundError, RateLimitError } from '@superset_sh/sdk';
+import Paradev, { APIError, NotFoundError, RateLimitError } from '@superset_sh/sdk';
 
-const client = new Superset();
+const client = new Paradev();
 
 try {
   await client.tasks.create({ title: '' });
@@ -142,3 +145,8 @@ try {
   }
 }
 ```
+
+## Next steps
+
+- [SDK reference](/sdk/reference): every method, parameter, and return type.
+- [Advanced usage](/sdk/advanced): recipes that combine the SDK with webhooks, scripts, and your own tools.

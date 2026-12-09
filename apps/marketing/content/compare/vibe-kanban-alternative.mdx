@@ -1,8 +1,8 @@
 ---
 title: "Vibe Kanban Is Shutting Down: What to Move To in 2026"
-description: "bloop announced on April 10, 2026 that Vibe Kanban is sunsetting. What still works, what was removed, how to export your data, and how to bring a parallel-agent workflow to Paradev, Orca, Emdash, or Claude Squad."
+description: "Vibe Kanban is sunsetting. What still works, how to export data and move to Paradev, and how Orca, Emdash, and Claude Squad compare."
 date: 2026-10-20
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - vibe-kanban
@@ -37,7 +37,7 @@ Vibe Kanban is sunsetting. On April 10, 2026, bloop, the company behind it, [ann
 | **Paradev** | Same agents and worktrees, with task and workspace boards, review, automations, remote and cloud workspaces | macOS; experimental Linux AppImage; Windows unavailable; iPhone, iPad, and Android | Open source (MIT) |
 | **Orca** | Free cross-platform desktop ADE with mobile apps | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
 | **Emdash** | Open-source ADE with issue-tracker intake | macOS, Windows, Linux | Open source (Apache-2.0) |
-| **Conductor** | Existing users only; joining Meta, closed to new users | Mac + iOS | Proprietary |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | Mac + iOS | Proprietary |
 | **Claude Squad** | Terminal-native parallel agents over tmux | macOS, Linux | Open source (AGPL) |
 
 ## Is Vibe Kanban Shutting Down?
@@ -66,9 +66,9 @@ Most of a Vibe Kanban setup carries over, because both tools run the same CLI ag
 1. **Export what you have.** Use the data export in the latest Vibe Kanban version, and keep the ZIP. Its `issues.csv` is your list of open work.
 2. **Add your repository.** In Paradev, add the same local repository as a project.
 3. **Import your worktrees.** Open the **Import** tab in the New Workspace modal, or right-click the project and choose **Import untracked worktrees**. Paradev lists the Git worktrees registered in the repository, including ones Vibe Kanban created, and turns each into a workspace on its existing branch, with its unfinished changes. See [Workspaces](https://docs.paradev.com/workspaces).
-4. **Continue work in progress.** Open an imported workspace and start the agent you used before in that workspace: open a terminal there and run the agent, or run `superset agents create --workspace <workspace-id> --agent claude --prompt "..."`. The agent works on the same branch and files. See the [CLI reference](https://docs.paradev.com/cli/cli-reference#superset-agents-create).
-5. **Start new work from your open issues.** Connect Linear, use GitHub issues from your repositories, or create Paradev tasks in the app or with `superset tasks create`. Then choose **Run in workspace** on a task and select an agent: Paradev creates a new workspace and worktree for each task, with the agent already working on the task as its prompt. **Run in workspace** does not reuse an imported worktree. See [Tasks](https://docs.paradev.com/tasks).
-6. **Watch the board.** The Workspaces page has a board with Working, Needs attention, Needs review, and Merged columns.
+4. **Continue work in progress.** Open an imported workspace and start the agent you used before in that workspace: open a terminal there and run the agent, or run `paradev agents create --workspace <workspace-id> --agent claude --prompt "..."`. The agent works on the same branch and files. See the [CLI reference](https://docs.paradev.com/cli/cli-reference#paradev-agents-create).
+5. **Start new work from your open issues.** Connect Linear, use GitHub issues from your repositories, or create Paradev tasks in the app or with `paradev tasks create`. Then choose **Run in workspace** on a task and select an agent: Paradev creates a new workspace and worktree for each task, with the agent already working on the task as its prompt. **Run in workspace** does not reuse an imported worktree. See [Tasks](https://docs.paradev.com/tasks).
+6. **Watch the board.** The Workspaces page has a board with Working, Needs attention, Finished · unread, In review, and Merged columns.
 
 ### Which Vibe Kanban agents run in Paradev?
 
@@ -98,7 +98,7 @@ See [Paradev vs Emdash](/compare/superset-vs-emdash).
 
 Conductor is a Mac app that runs Claude Code, Codex, Cursor, and OpenCode in parallel workspaces. Its Pro plan added cloud workspaces, multiplayer, an API, and an iOS app.
 
-Conductor announced on November 4, 2026 that it is joining Meta. It no longer accepts new sign-ups or downloads. Conductor Cloud goes read-only on November 13 and shuts down on November 20, 2026. The Mac app gets new models and critical fixes until early 2027. Existing users can move to Paradev from the [Mac app](https://docs.paradev.com/migrate-from-conductor) or from [Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
 
 See [Paradev vs Conductor](/compare/superset-vs-conductor).
 
@@ -113,7 +113,7 @@ See [Paradev vs Claude Squad](/compare/superset-vs-claude-squad).
 - For the same agents and worktrees with boards, review, automations, and remote and cloud workspaces, choose **Paradev**.
 - For a free, open-source, cross-platform ADE with mobile apps, choose **Orca**.
 - For open-source, issue-first planning across many trackers, choose **Emdash**.
-- **Conductor** is joining Meta and is closed to new users.
+- For a Mac app with managed cloud sandboxes, choose **Conductor**.
 - To stay in the terminal, choose **Claude Squad**.
 - If Vibe Kanban still does what you need locally and you are comfortable with community maintenance, stay and export your data now.
 
@@ -126,7 +126,7 @@ Vibe Kanban still runs, and the community keeps committing to it. If you are cho
 - **Import a worktree:** bring one Vibe Kanban worktree into Paradev, open its diff, and start your agent in that workspace to finish the work.
 - **Start a new task:** choose **Run in workspace** on an open issue and pick the agent you used in Vibe Kanban.
 - **Review in place:** inspect the diff, run your checks, and open a PR from the Changes pane.
-- **Watch the board:** follow workspaces from Working to Needs review to Merged.
+- **Watch the board:** follow workspaces from Working to Finished · unread to In review to Merged.
 
 [Download Paradev](/download), then follow the [parallel-task walkthrough](/blog/parallel-coding-agents-guide).
 

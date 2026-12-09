@@ -63,15 +63,20 @@ websockify 127.0.0.1:"$SUPERSET_DESKTOP_PORT" "127.0.0.1:${SUPERSET_VNC_PORT}" \
 	>"${SUPERSET_LOG_DIR}/websockify.log" 2>&1 &
 log "websockify on ${SUPERSET_DESKTOP_PORT} pid=$!"
 
-# The wallpaper, chosen once per workspace by its id so a box looks the same
-# on every wake and differs from the next. Written before the session starts:
-# xfdesktop reads the channel file on launch.
+export XDG_CONFIG_DIRS="${SUPERSET_RUN_DIR}/xdg:${SUPERSET_XDG_DEFAULTS_DIR}:${XDG_CONFIG_DIRS:-/etc/xdg}"
+
+# The wallpaper, chosen once per workspace by its id; xfdesktop reads it at launch.
+# A file in home that names only this wallpaper is an earlier bundle's.
 if [ -d "$SUPERSET_BACKGROUNDS_DIR" ]; then
 	count="$(find "$SUPERSET_BACKGROUNDS_DIR" -name '*.jpg' | wc -l)"
 	if [ "$count" -gt 0 ]; then
 		seed="$(printf '%s' "$SUPERSET_SANDBOX_WORKSPACE_ID" | cksum | cut -d' ' -f1)"
 		wallpaper="${SUPERSET_BACKGROUNDS_DIR}/$((seed % count)).jpg"
-		xml="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml"
+		own="$HOME/.config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml"
+		if grep -q last-image "$own" 2>/dev/null && ! grep last-image "$own" | grep -qvF "value=\"${wallpaper}\""; then
+			rm -f "$own"
+		fi
+		xml="${SUPERSET_RUN_DIR}/xdg/xfce4/xfconf/xfce-perchannel-xml"
 		mkdir -p "$xml"
 		sed "s|@WALLPAPER@|${wallpaper}|g" "${SUPERSET_DESKTOP_TEMPLATES}/xfce4-desktop.xml" > "$xml/xfce4-desktop.xml"
 		log "wallpaper ${wallpaper}"
@@ -94,7 +99,7 @@ done
 if xprop -root _NET_SUPPORTING_WM_CHECK -display "$DISPLAY" 2>/dev/null | grep -q "window id"; then
 	log "window manager ready session=${session_pid}"
 else
-	log "window manager NOT ready after 30s"; tail -n 20 "${SUPERSET_LOG_DIR}/xfce4-session.log" 2>/dev/null
+	log "window manager NOT ready after 30s"
 fi
 log "ready"
 

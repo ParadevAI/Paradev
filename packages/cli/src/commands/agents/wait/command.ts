@@ -1,8 +1,9 @@
-import { boolean, CLIError, number, string } from "@superset/cli-framework";
-import { waitForAgent } from "../../../lib/agent-binding";
-import { AGENT_WAIT_TARGETS, agentWaitState } from "../../../lib/agent-wait";
+import { boolean, number, string } from "@superset/cli-framework";
+import { AGENT_WAIT_TARGETS } from "@superset/tools";
+import { agentsWait } from "@superset/tools/operations/agents/wait";
+import { withUncappedWait } from "@superset/tools/operations/wait-timeout";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -13,11 +14,12 @@ export default command({
 			"Host the workspace lives on, or `cloud` (default: the cloud if your account has cloud workspaces, else this machine)",
 		),
 		local: boolean().desc("The workspace is on this machine"),
-		terminal: string()
-			.required()
-			.desc(
-				"Terminal ID the agent runs in (the sessionId `agents create` returned)",
-			),
+		terminal: string().desc(
+			"Terminal ID the agent runs in (the sessionId `agents create` returned for a terminal)",
+		),
+		session: string().desc(
+			"Chat session ID of an agent that runs as a chat (the sessionId `agents create` returned for a chat)",
+		),
 		until: string()
 			.enum(...AGENT_WAIT_TARGETS)
 			.default("settled")
@@ -25,49 +27,24 @@ export default command({
 		timeout: number().min(1).default(600).desc("Seconds before giving up"),
 	},
 	run: async ({ ctx, options, signal }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
-		const { target } = await resolveWorkspaceTarget(
+		const tools = createCliToolContext(
+			ctx,
 			{
-				organizationId,
-				userJwt: ctx.bearer,
-				api: ctx.api,
 				host: options.host ?? undefined,
 				local: options.local ?? undefined,
 			},
-			options.workspace,
+			{ signal },
 		);
-
-		const { observation, timedOut } = await waitForAgent({
-			signal,
-			client: target.client,
-			ref: { workspaceId: options.workspace, terminalId: options.terminal },
-			until: options.until,
-			timeoutMs: options.timeout * 1000,
-		});
-		const state = agentWaitState(observation);
-		if (state === "exited") {
-			throw new CLIError(
-				`No agent is running in terminal ${options.terminal}`,
-				"It exited, or the terminal was closed",
-			);
-		}
-		if (timedOut) {
-			throw new CLIError(
-				`Timed out after ${options.timeout}s; agent is ${state}`,
-				"Raise --timeout, or check it with `paradev terminals read`",
-			);
-		}
-		return {
-			data: {
-				terminalId: options.terminal,
-				state,
-				lastEventType: observation.binding?.lastEventType ?? null,
+		return runOperation(
+			withUncappedWait(agentsWait),
+			{
+				workspaceId: options.workspace,
+				terminalId: options.terminal ?? undefined,
+				sessionId: options.session ?? undefined,
+				until: options.until,
+				timeoutSeconds: options.timeout,
 			},
-			message: `Agent in terminal ${options.terminal} is ${state}`,
-		};
+			tools,
+		);
 	},
 });

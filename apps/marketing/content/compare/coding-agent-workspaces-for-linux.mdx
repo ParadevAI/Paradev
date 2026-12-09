@@ -1,0 +1,151 @@
+---
+title: "Coding Agent Workspaces for Linux and macOS (2026)"
+description: "Which coding agent workspaces run on Linux and macOS: Paradev, Orca, Emdash, Cursor, and Zed, and what each Linux build is."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "roundup"
+competitors:
+  - orca
+  - emdash
+  - parallel-code
+  - cursor
+  - zed
+  - claude-code-app
+  - codex-app
+  - cmux
+keywords:
+  - coding agent workspace linux
+  - linux desktop app for coding agents
+  - run multiple coding agents on linux
+  - claude code linux desktop app
+  - agent development environment linux
+  - parallel coding agents linux appimage
+  - review coding agents linux
+  - coding agents linux and macos
+---
+
+Several workspaces built for AI coding agents run on Linux as well as macOS. [Paradev](https://paradev.com) covers Linux in two ways. Its host and CLI run on Linux x64 and arm64, so agents work on a Linux machine while you open their workspaces from the desktop app, an iPhone, an iPad, or an Android phone. Its desktop app is built for macOS, and each release also ships a Linux x64 AppImage that the docs call experimental. The main alternatives with Linux desktop builds are Orca, Emdash, Parallel Code, Cursor, and Zed. The Claude desktop app has a Linux beta, and the ChatGPT desktop app has a Linux preview.
+
+Paradev publishes this guide. Every Linux claim about another tool comes from that tool's own download page, docs, or README, read on December 7, 2026.
+
+---
+
+## Which workspaces built for AI coding agents work on Linux as well as macOS?
+
+Paradev, Orca, Emdash, Parallel Code, Cursor, and Zed all document both platforms. They differ in what the Linux build is: a supported desktop package, a beta, or a host you reach from another device.
+
+| Tool | Linux, in its own words | Linux packages | Agents | Per-agent isolation |
+| --- | --- | --- | --- | --- |
+| **Paradev** | Host and CLI on Linux x64 or arm64. Desktop: "A Linux x64 AppImage ships with each release but is experimental" | Install script for the CLI, AppImage for the desktop | Claude Code, Codex, and 20 more built in, plus any CLI agent | A git worktree for each workspace |
+| **Orca** | Lists its desktop app for macOS, Windows, and Linux | AppImage, AUR | "runs any CLI agent" | Isolated environments for each task |
+| **Emdash** | "Available for macOS, Windows, and Linux" | AppImage, DEB, RPM, on x64 and ARM64 | Detects Claude Code, Codex, Cursor, OpenCode, Amp, and others | A git worktree and branch for each agent |
+| **Parallel Code** | Platform badge: "macOS \| Linux" | AppImage, DEB | Claude Code, Codex, OpenCode, Copilot, Antigravity | A git worktree for each change |
+| **Cursor** | "available for macOS, Windows, and Linux" | DEB, RPM, AppImage, on x64 and ARM64 | Cursor's own agent | Not stated on the download page |
+| **Zed** | Install script or a `.tar.gz` build | Script, tarball, third-party distro packages | Claude, Codex, OpenCode, Copilot, Cursor, Pi as external agents | Optional: a new git worktree for a thread |
+| **Claude desktop app** | "Get Claude for Linux (beta)" | apt or `.deb` for Ubuntu and Debian | Claude Code | A Worktree option for a session |
+| **ChatGPT desktop app** | "The ChatGPT desktop app for Linux is available in preview" | Ubuntu, Debian, Fedora, and Arch, on x64 and ARM64 | Codex | See its docs |
+
+Sources: Paradev's [install](https://docs.paradev.com/install) and [CLI](https://docs.paradev.com/cli/getting-started) docs, the [Orca](https://github.com/stablyai/orca), [Emdash](https://github.com/generalaction/emdash), and [Parallel Code](https://github.com/johannesjo/parallel-code) READMEs, [Cursor's download page](https://cursor.com/download), Zed's [Linux](https://zed.dev/docs/linux) and [external agents](https://zed.dev/docs/ai/external-agents) docs, Anthropic's [desktop docs](https://code.claude.com/docs/en/desktop), and OpenAI's [Linux app docs](https://learn.chatgpt.com/codex/linux/linux-app).
+
+Not every tool in this category has a Linux build. The cmux README says "macOS only, for now."
+
+## Is there a desktop app for Linux to run and review several coding agents in parallel?
+
+Yes. Orca, Emdash, and Parallel Code each ship a Linux desktop package, run agents from more than one vendor in parallel, and include a diff view for review. Their READMEs describe the review step this way:
+
+- **Orca** (MIT): "Review diffs, leave notes on exact changed lines, and send focused feedback back to an agent."
+- **Emdash** (Apache-2.0): "Review diffs, create pull requests, inspect CI checks, and merge from one place."
+- **Parallel Code** (MIT): "a diff viewer with inline comments you send back to the agent."
+
+If one vendor's agent is enough, the Claude desktop app's Linux beta runs parallel Claude Code sessions with a diff view, and Cursor's Linux packages run Cursor's agent. Zed is an editor: its docs say to start a thread in a new git worktree and review the diff through your normal Git workflow.
+
+With Paradev, the documented Linux route is to run the Linux machine as a host, as the next section shows.
+
+## How does Paradev work with Linux?
+
+Paradev treats a Linux machine as a place where agents run. The host server manages workspaces, ports, and agent runs on its machine, and the desktop and mobile apps connect to it through the Paradev relay.
+
+**As a host.** This is the documented path for a Linux workstation or server.
+
+1. Install the CLI. The script detects Linux on x64 or arm64:
+
+   ```bash
+   curl -fsSL https://paradev.com/cli/install.sh | sh
+   export PATH="$HOME/superset/bin:$PATH"
+   ```
+
+2. Install `git`, `gh`, and the agent CLIs you want, such as `npm install -g @anthropic-ai/claude-code`. Run `gh auth login`, then start each agent once and sign in.
+3. Start the host. On a machine with no browser, create an API key in **Settings → API Keys** and export it first:
+
+   ```bash
+   export SUPERSET_API_KEY=sk_live_…
+   paradev start --daemon --org <id|slug|name>
+   paradev status
+   ```
+
+   `--org` is required when the key belongs to more than one organization. With a browser, run `paradev auth login` in place of the key.
+4. Add a repository:
+
+   ```bash
+   paradev projects create --name "My Project" --local \
+     --clone https://github.com/org/repo.git --parent-dir ~/code
+   ```
+
+   `projects create` always makes a new project. If your organization already has the project from another machine, attach this one with `paradev projects setup PROJECT_ID --local --parent-dir ~/code` instead.
+
+5. Open it from another device. In the desktop app, press **⌘N** and pick the Linux machine in the device picker. Ports its dev servers open are forwarded to your machine. In the mobile app, the machine appears next to your other hosts.
+
+The host binds to `127.0.0.1` and reaches your devices through the relay, so a server needs no open inbound ports. To keep it running across reboots, the docs give a systemd unit and say to keep `KillMode=process`, so a service restart does not end the terminals. A host you reach from other devices is a [Remote Access](https://docs.paradev.com/remote-access) host, which needs a paid plan. For a Linux server in your own cloud account, see [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) and [run coding agents in your own cloud account](/compare/run-coding-agents-in-your-own-cloud-account).
+
+**From the terminal on the Linux machine.** The CLI works without any desktop app:
+
+```bash
+paradev workspaces create --project PROJECT_ID --name "fix-login-bug" \
+  --branch fix/login-bug --local --agent claude \
+  --prompt "Fix the login redirect"
+paradev workspaces list --local
+```
+
+**As a desktop.** The install docs list macOS on Apple Silicon or Intel as the requirement and add that a Linux x64 AppImage ships with each [release](https://github.com/paradevai/paradev/releases/latest) but is experimental.
+
+Whichever way you run it, the agents are the same. Paradev's [supported agents table](https://docs.paradev.com/supported-agents) lists 22 built-in agents, including Claude Code, Codex, OpenCode, Grok, Cursor Agent, Copilot, Gemini, and Amp. Any other CLI agent runs as a custom agent. Every agent runs on your own subscription or API key.
+
+## Which option should I pick?
+
+- **You want a Linux desktop app with a supported package today:** Orca, Emdash, or Parallel Code. All three are open source.
+- **Your agents run on a Linux server or workstation and you review from a Mac or a phone:** Paradev with the Linux machine as a host.
+- **You use only Claude Code on Ubuntu or Debian:** the Claude desktop app's Linux beta.
+- **You want an editor first:** Zed or Cursor.
+- **You want Paradev's desktop on Linux:** the experimental AppImage from the releases page.
+
+For a comparison beyond platform support, see the [best agent development environments](/compare/best-agent-development-environment). If you would rather stay in a terminal multiplexer, see [tmux alternatives for AI agents](/compare/tmux-alternatives-for-ai-agents).
+
+## Frequently Asked Questions
+
+### Does Paradev run on Linux?
+
+Yes, in two forms. The CLI and host server run on Linux x64 and arm64 and are the documented way to run agents on a Linux machine. The desktop app ships a Linux x64 AppImage with each release, which the docs call experimental.
+
+### Is there a Linux desktop app for running Claude Code and Codex in parallel?
+
+Yes. Orca, Emdash, and Parallel Code document Linux desktop packages and run both agents in parallel. Paradev runs both on a Linux host that you open from the desktop app or your phone, and ships a Linux x64 AppImage.
+
+### Is there an official Claude Code desktop app for Linux?
+
+Anthropic's desktop docs list "Get Claude for Linux (beta)", installed with apt or a `.deb` for Ubuntu and Debian.
+
+### Can I run coding agents on a Linux server and review them from a Mac?
+
+Yes. Start the Paradev host on the server with `paradev start --daemon`, then pick that server in the macOS desktop app. Terminals, agent runs, and the diff viewer are proxied through the relay.
+
+### Do these tools isolate parallel agents on Linux?
+
+Most use git worktrees. Paradev, Emdash, and Parallel Code give each workspace or agent its own worktree. Orca describes isolated environments for each task. Zed and the Claude desktop app offer a worktree as an option.
+
+### Which of these Linux apps are open source?
+
+The Orca and Parallel Code READMEs state the MIT license, and Emdash's states Apache-2.0. Zed's Linux page says Zed is open source.
+
+### Is Cursor available on Linux?
+
+Yes. Cursor's download page lists DEB, RPM, and AppImage packages for x64 and ARM64.

@@ -16,7 +16,7 @@ import {
 	DEFAULT_BACKOFF_INITIAL_MS,
 	DEFAULT_BACKOFF_MAX_MS,
 } from "../../client";
-import type { OutboxEntry, SessionSnapshot } from "../../core";
+import type { OutboxEntry, PromptSteer, SessionSnapshot } from "../../core";
 import {
 	emptySnapshot,
 	hasOmittedBody,
@@ -216,16 +216,12 @@ export type ChatSession = {
 	snapshot: SessionSnapshot;
 	status: ChatSessionStatus;
 	connection: StreamStatus;
-	unreachable: boolean;
 	history: ChatHistoryStatus;
 	retryHistory(): void;
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
 	requestItemBodies(itemIds: readonly string[]): void;
-	sendPrompt(
-		content: UserContent[],
-		steer?: { expectedTurnId: string },
-	): OutboxEntry;
+	sendPrompt(content: UserContent[], steer?: PromptSteer): OutboxEntry;
 	retryPrompt(clientId: string): void;
 	discardPrompt(clientId: string): void;
 	loadOlder(): Promise<boolean>;
@@ -275,7 +271,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [snapshot]);
 	const [status, setStatus] = useState<ChatSessionStatus>("loading");
 	const [connection, setConnection] = useState<StreamStatus>("connecting");
-	const [unreachable, setUnreachable] = useState(false);
 	const [history, setHistory] = useState<ChatHistoryStatus>("loaded");
 	const [outboxEntries, setOutboxEntries] = useState<OutboxEntry[]>([]);
 	const [hasOlder, setHasOlder] = useState(false);
@@ -502,7 +497,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		const deltas = deltasKey ? (deltasKey.split(",") as DeltaChannel[]) : [];
 
 		setStatus("loading");
-		setUnreachable(false);
 		setHistory("loaded");
 		setConnection("connecting");
 		loadGenerationRef.current += 1;
@@ -573,11 +567,9 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				[session, seed] = await fetchInitialLoad(client, pageSize, timed);
 			} catch {
 				if (cancelled) return;
-				setUnreachable(true);
 				retry(attempt);
 				return;
 			}
-			setUnreachable(false);
 			if (cancelled) return;
 			let seeded: SessionSnapshot | null = null;
 			if (seed) {
@@ -648,7 +640,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
-		(content: UserContent[], steer?: { expectedTurnId: string }) => {
+		(content: UserContent[], steer?: PromptSteer) => {
 			const entry = outbox.enqueue(content, steer);
 			void outbox.flush();
 			return entry;
@@ -747,7 +739,6 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		snapshot,
 		status,
 		connection,
-		unreachable,
 		history,
 		retryHistory,
 		outbox: outboxEntries,

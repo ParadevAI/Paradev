@@ -779,7 +779,7 @@ describe("agent-wrappers copilot", () => {
 		expect(wrapper).not.toContain('export CODEX_HOME="$HOME');
 		expect(wrapper).not.toContain("rollout-*.jsonl");
 		expect(wrapper).not.toContain("_superset_sessions_dir");
-		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}");
+		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}/sessions");
 		expect(wrapper).toContain("SUPERSET_HOOK_DEBUG_LOG");
 		expect(wrapper).toContain("tail -n +1 -F");
 		expect(wrapper).toContain("_superset_cleanup_session_watcher");
@@ -1893,6 +1893,33 @@ describe("agent-wrappers claude settings.json", () => {
 		);
 	});
 
+	it("registers Claude's MCP elicitation hooks", () => {
+		const content = requireContent(
+			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+		);
+		const parsed = JSON.parse(content) as {
+			hooks: Record<
+				string,
+				Array<{
+					matcher?: string;
+					hooks: Array<{ type: string; command: string }>;
+				}>
+			>;
+		};
+
+		expect(parsed.hooks.Notification).toEqual([
+			{
+				matcher: "elicitation_dialog|elicitation_url_dialog",
+				hooks: [{ type: "command", command: managedClaudeHookCommand }],
+			},
+		]);
+		for (const event of ["Elicitation", "ElicitationResult"]) {
+			expect(parsed.hooks[event]).toEqual([
+				{ hooks: [{ type: "command", command: managedClaudeHookCommand }] },
+			]);
+		}
+	});
+
 	it("registers the Artifact guard as a PreToolUse hook", () => {
 		const content = requireContent(
 			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
@@ -2231,6 +2258,12 @@ describe("agent-wrappers codex hooks.json", () => {
 			},
 		]);
 		expect(parsed.hooks.PostToolUse).toEqual([
+			{
+				matcher: "*",
+				hooks: [{ type: "command", command: expectedCommand }],
+			},
+		]);
+		expect(parsed.hooks.PermissionRequest).toEqual([
 			{
 				matcher: "*",
 				hooks: [{ type: "command", command: expectedCommand }],
@@ -3294,5 +3327,47 @@ describe("agent-wrappers omp", () => {
 		expect(readFileSync(extensionPath, "utf-8")).toBe(
 			"export default function userExtension() {}",
 		);
+	});
+});
+
+describe("buildWrapperScript fallbackBinary", () => {
+	const root = path.join(TEST_ROOT, "fallback");
+	const pathBin = path.join(root, "path-bin");
+	const fallback = path.join(root, "managed", "claude");
+	const wrapperPath = path.join(root, "wrapper", "claude");
+
+	beforeEach(() => {
+		mkdirSync(pathBin, { recursive: true });
+		mkdirSync(path.dirname(fallback), { recursive: true });
+		mkdirSync(path.dirname(wrapperPath), { recursive: true });
+		writeFileSync(fallback, "#!/bin/sh\necho managed\n", { mode: 0o755 });
+		writeFileSync(
+			wrapperPath,
+			buildWrapperScript("claude", `exec "$REAL_BIN" "$@"`, {
+				fallbackBinary: fallback,
+			}),
+			{ mode: 0o755 },
+		);
+	});
+
+	afterEach(() => {
+		rmSync(root, { recursive: true, force: true });
+	});
+
+	const run = () =>
+		execFileSync(wrapperPath, [], {
+			env: { ...process.env, PATH: `${pathBin}:/usr/bin:/bin` },
+			encoding: "utf-8",
+		}).trim();
+
+	it("runs the fallback only when PATH has no such binary", () => {
+		expect(run()).toBe("managed");
+	});
+
+	it("lets the user's own install on PATH win", () => {
+		writeFileSync(path.join(pathBin, "claude"), "#!/bin/sh\necho user\n", {
+			mode: 0o755,
+		});
+		expect(run()).toBe("user");
 	});
 });

@@ -49,6 +49,14 @@ const GO_VERSION = "1.27.1";
 /** Pinned by `bun run assets go`; verified before the tarball is unpacked. */
 const GO_SHA256 =
 	"63d339f0da5ab53635a56f2490a7984dfe12dfcff22ad749f63edaf590168445";
+const GH_VERSION = "2.106.0";
+// cli.github.com's apt repo keeps only the newest gh, so pin the release asset instead.
+const GH_SHA256 =
+	"d76d387b8fe7619b9b7bfdf40883fa2b38f6e80cf773a3f4b1fcd5e8070ab346";
+
+const BASE_IMAGE =
+	"node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f";
+const DEBIAN_SNAPSHOT = "20261201T000000Z";
 
 function aptList(name: string): string {
 	return readFileSync(
@@ -72,8 +80,11 @@ function aptList(name: string): string {
 
 export function dockerfile(bundle: BuiltBundle): string {
 	const bundleDir = `${SANDBOX_PATHS.bundleRoot}/${bundle.sha256}`;
-	return `FROM node:24-bookworm-slim
+	return `FROM ${BASE_IMAGE}
 ENV DEBIAN_FRONTEND=noninteractive
+RUN sed -i -E 's|^URIs: http://deb.debian.org/(debian(-security)?)$|URIs: http://snapshot.debian.org/archive/\\1/${DEBIAN_SNAPSHOT}|' /etc/apt/sources.list.d/debian.sources \\
+ && [ "$(grep -c '^URIs: http://snapshot.debian.org/' /etc/apt/sources.list.d/debian.sources)" = 2 ] \\
+ && printf 'Acquire::Check-Valid-Until "false";\\nAcquire::Retries "5";\\n' > /etc/apt/apt.conf.d/99snapshot
 RUN apt-get update && apt-get install -y --no-install-recommends ${aptList("base")} \\
  && apt-get install -y --no-install-recommends ${aptList("toolchain")} \\
  && apt-get install -y ${aptList("desktop")} \\
@@ -83,13 +94,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends ${aptList("base
 RUN install -m 0755 -d /etc/apt/keyrings \\
  && curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc \\
  && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/debian bookworm stable" > /etc/apt/sources.list.d/docker.list \\
- && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg -o /etc/apt/keyrings/githubcli-archive-keyring.gpg \\
- && echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" > /etc/apt/sources.list.d/github-cli.list \\
- && apt-get update && apt-get install -y --no-install-recommends docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin gh \\
- && rm -rf /var/lib/apt/lists/*
+ && apt-get update && apt-get install -y --no-install-recommends docker-ce=5:29.10.1-1~debian.12~bookworm docker-ce-cli=5:29.10.1-1~debian.12~bookworm containerd.io=2.4.2-4~debian.12~bookworm docker-buildx-plugin=0.39.1-1~debian.12~bookworm docker-compose-plugin=5.8.1-1~debian.12~bookworm \\
+ && sed -i -E 's|^URIs: http://snapshot.debian.org/archive/([a-z-]+)/.*$|URIs: http://deb.debian.org/\\1|' /etc/apt/sources.list.d/debian.sources \\
+ && rm /etc/apt/apt.conf.d/99snapshot && rm -rf /var/lib/apt/lists/*
 RUN curl -fsSL -o /tmp/go.tgz https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz \\
  && echo "${GO_SHA256}  /tmp/go.tgz" | sha256sum -c - \\
  && tar -C /usr/local -xzf /tmp/go.tgz && rm /tmp/go.tgz
+RUN curl -fsSL -o /tmp/gh.deb https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.deb \\
+ && echo "${GH_SHA256}  /tmp/gh.deb" | sha256sum -c - \\
+ && dpkg -i /tmp/gh.deb && rm /tmp/gh.deb
 RUN npm install -g bun@${BUN_VERSION} --no-audit --no-fund && bun --version
 # The sandbox user: the reference and the platform's own images run as one
 # with passwordless sudo; root is the boot runner only.
@@ -103,9 +116,14 @@ COPY bundle/ ${bundleDir}/
 RUN chmod 755 ${bundleDir}/setup && ln -s ${bundleDir} ${SANDBOX_PATHS.bundleRoot}/current \\
  && echo ${bundle.sha256} > ${SANDBOX_PATHS.bundleRoot}/current.bundle-hash \\
  && ${bundleDir}/setup apply-rootfs \\
+ && echo ${bundle.sha256} > ${SANDBOX_PATHS.bundleRoot}/rootfs.bundle-hash \\
  && ${bundleDir}/setup sync-assets \\
  && for step in ${bundle.steps.map((s) => s.name).join(" ")}; do ${bundleDir}/setup run-step $step || exit 1; done \\
  && rm -rf /var/lib/apt/lists/*
+RUN node=${SANDBOX_PATHS.hostRoot}/current/node; [ -x "$node" ] || node=node \\
+ && install -d -o ${SANDBOX_USER} -g ${SANDBOX_USER} ${SANDBOX_PATHS.compileCache} \\
+ && for run in fill check; do timeout 60 runuser -u ${SANDBOX_USER} -- env -i PATH=/usr/local/bin:/usr/bin:/bin NODE_DEBUG_NATIVE=COMPILE_CACHE "$node" --import ${SANDBOX_PATHS.compileCacheImport} ${SANDBOX_PATHS.hostRoot}/current/host-service.js > /tmp/compile-cache.log 2>&1 || true; done \\
+ && grep -q 'host-service.js was accepted' /tmp/compile-cache.log && rm /tmp/compile-cache.log
 ENV NODE_ENV=production
 EXPOSE ${SANDBOX_PORTS.hostService} ${SANDBOX_PORTS.desktop}
 USER ${SANDBOX_USER}

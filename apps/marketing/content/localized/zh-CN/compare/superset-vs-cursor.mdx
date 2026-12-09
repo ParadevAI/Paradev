@@ -1,0 +1,173 @@
+---
+title: "Paradev 与 Cursor 对比（2026）：并行运行 Claude Code 和 Codex，还是使用 Cursor 自家智能体"
+description: "比较 Paradev 与 Cursor 在并行 AI 编程方面的差异：一边是在 Git 工作树中运行 Claude Code、Codex 及任意 CLI 智能体的桌面工作区，一边是 Cursor 的编辑器、Agents Window、多人协作 Projects、云端智能体，以及加入 SpaceX 后以 Grok 为核心的计划。"
+date: 2026-02-02
+lastUpdated: 2026-12-07
+type: "1v1"
+competitors:
+  - cursor
+keywords:
+  - superset vs cursor
+  - paradev vs cursor
+  - cursor alternative
+  - cursor alternative for claude code
+  - cursor agents window
+  - cursor background agents
+  - cursor remote control
+  - cursor projects
+  - cursor projects multiplayer
+  - multiplayer coding agents
+  - use paradev with cursor
+  - parallel coding agents
+---
+
+如果你想在已付费的订阅上并行运行 Claude Code、Codex 和其他 CLI 智能体，并让每个智能体都在自己的 Git 工作树中工作，请选择 Paradev（前身为 Superset）。如果你想要一款以自家智能体为核心的 AI 编辑器，外加托管的云端智能体，请选择 Cursor。Cursor 运行的是 Cursor 自己的智能体；Paradev 可以运行任意智能体，包括 Cursor 的智能体。自 Cursor [于 2026 年 8 月 14 日加入 SpaceX](https://cursor.com/blog/joining-spacex) 以来，其[计划](https://cursor.com/pricing)也以 Grok 为核心：Plus 仅包含 Grok 模型，第三方模型从 Premium 起提供，并按 API 标价计费。
+
+**我们的建议：如果你使用 Claude Code 或 Codex，并希望多个智能体并行工作，同时在一个地方完成审查和拉取请求，请选择 Paradev。** 如果你喜欢 Cursor，可以继续把它当作编辑器：Paradev 可以在 Cursor 中打开任意工作区。
+
+[下载 Paradev](/download)，在工作区中运行你现在使用的智能体；或查看[最佳 Cursor 替代方案](/compare/cursor-alternative)了解其他选择。有关 Cursor 的信息已于 2026 年 10 月 29 日对照其官网、文档、更新日志和定价页面进行核实。
+
+---
+
+## 简要对比
+
+| | **Paradev** | **Cursor** |
+|---|---|---|
+| **类别** | 面向 CLI 编码智能体的桌面工作区 | AI 编辑器和智能体平台 |
+| **智能体** | 任意 CLI 智能体：Claude Code、Codex、Cursor Agent、Antigravity、Copilot、Amp、OpenCode、Droid、Muse Code 等 | Cursor 自己的智能体，付费计划可使用多家厂商的模型 |
+| **并行工作** | 来自不同厂商的多个智能体，各自在独立的工作树和分支中运行 | Agents Window，本地智能体使用工作树；云端智能体运行在各自的虚拟机上 |
+| **智能体运行位置** | 你的电脑、任何作为主机添加的 macOS 或 Linux 机器、你自己的 Linux 服务器（自带云端），或云端工作区 | 你的电脑、远程 SSH、Cursor 的云端虚拟机或自托管机器 |
+| **手机** | iPhone 和 iPad 应用：在你的主机和云端工作区上使用终端和审查差异（Pro） | 面向云端智能体的 iOS 应用，自 2026 年 10 月 6 日起支持远程控制本地智能体；网页应用位于 cursor.com/agents |
+| **团队与多人协作** | 云端工作区可共享给你的组织或指定成员，并提供对终端和智能体的完全访问权限 | 多人协作 Projects，自 2026 年 11 月 10 日起处于 beta 阶段：共享任务看板和上下文存储，每位成员的协调智能体可以给队友的协调智能体发消息 |
+| **编辑器** | 可与任意编辑器搭配使用 | 以 Cursor 自己的编辑器为核心 |
+| **模型费用** | 使用你自己的订阅和密钥，从不代理 | Plus：仅 Grok 模型。Premium 及以上：第三方模型按 API 标价计费 |
+| **平台** | macOS；实验性 Linux AppImage | macOS、Windows、Linux、网页、iOS |
+| **定价** | 免费版；Pro {{price:pro}}、Team {{price:team}}、Ultra {{price:ultra}}，均为每用户每月 | 免费；Plus $8、Premium $30、Super $100、Ultra $200，均为每月；Teams 每用户 $30 起 |
+
+## 为什么要寻找 Cursor 替代方案？
+
+- **你想并行运行 Claude Code 或 Codex。** Cursor 的并行功能运行的是 Cursor 的智能体。Paradev 可以让 Claude Code、Codex 和 Cursor 的智能体同时并排工作。
+- **你已经在为 Claude 或 ChatGPT 付费。** Paradev 直接使用这些计划。在 Cursor 上，Claude 和 GPT 模型从 Premium 起提供，并按 API 标价计费。
+- **你的编辑器不是 Cursor。** 你使用 JetBrains、Xcode、Neovim、Zed 或 VS Code，希望智能体编排不绑定某一款编辑器。
+
+## Paradev 与 Cursor 并排对比
+
+### Paradev
+
+Paradev 是一款本地优先、面向 CLI 编码智能体的桌面工作区。它会在各自独立的 Git 工作树和分支中启动 Claude Code、Codex、Cursor Agent、Antigravity、Copilot、Amp、OpenCode、Droid、Muse Code 以及任何其他 CLI 智能体，提供持久的终端会话，使用你自己的订阅和密钥，且从不代理模型调用。在此基础上，它还提供：可提交、推送并创建 PR 的更改窗格；显示 CI 检查和行内评论（可发送给智能体）的拉取请求视图；文件编辑器；带设计模式的应用内浏览器；面向 Claude Code、Codex、OpenCode 和 Pi 的[聊天界面](https://docs.paradev.com/chat)；以及一个 MCP 服务器，让智能体和工具可以创建工作区并启动智能体。远程访问可将 macOS 或 Linux 机器添加为主机，[自带云端](https://docs.paradev.com/bring-your-own-cloud)会在你自己云账户中的 Linux 服务器上运行主机，云端工作区无需连接你自己的电脑即可运行，而定时自动化、CLI 和 TypeScript SDK 则覆盖无人值守的工作。借助 [iPhone、iPad 和 Android 应用](/mobile)，你可以在离开工位时查看会话并审查差异。工作树会隔离每个智能体的文件；它们不会对进程进行沙箱隔离，也不能防止合并冲突。Paradev 根据 MIT 许可证开源。
+
+### Cursor
+
+Cursor 将自己描述为“用于构建宏大软件的编码智能体”。Agents Window 是一个跨仓库和跨环境管理智能体的工作区：支持本地、云端和远程 SSH，并通过工作树为本地智能体提供各自的 Git 检出。云端智能体（以前称为 Background Agents）运行在隔离的虚拟机上，可以从编辑器、Slack、GitHub、Linear 或 API 启动，需要 Premium 或更高计划。CLI `agent` 可在终端中运行 Cursor 的智能体，并可将任务交给云端智能体。最近的版本新增了通过 iOS 应用远程控制本地智能体（10 月 6 日）、云端智能体画布（10 月 16 日）和 Agent SDK（10 月 20 日）。Projects 于 2026 年 9 月 10 日推出，由一个协调智能体统筹工作：它自己不写代码，而是指挥写代码的智能体。2026 年 11 月 10 日，Cursor [为多人协作重新构建了 Projects](https://cursor.com/blog/projects-multiplayer)。Cursor 于 2026 年 8 月 14 日加入 SpaceX，其计划现已包含 Grok 模型，第三方模型从 Premium 起提供。
+
+## 主要区别
+
+### 任意智能体与 Cursor 的智能体
+
+Cursor 的并行能力运行的是 Cursor 的智能体，你可以选择模型。Paradev 在真实终端中运行各家厂商的智能体，因此 Claude Code、Codex 和 Cursor 自己的智能体可以在同一个仓库中并排工作，你也可以把一个会话交给另一个智能体。如果你喜欢 Cursor 的智能体，也可以在 Paradev 中运行它。
+
+### 谁为模型付费
+
+Paradev 从不代理模型调用：每个智能体都使用你自己的订阅或密钥运行。Cursor 的 Plus 计划仅包含 Grok 模型。从 Premium 起，Claude 和 GPT 等第三方模型不包含在月费中，而是按 API 标价计费。
+
+### 远程智能体与手机
+
+两者都可以让你用手机查看在自己电脑上运行的智能体。Cursor 的 iOS 应用可显示云端智能体，并自 2026 年 10 月 6 日起可显示在你电脑上运行的智能体，前提是电脑必须保持开启。Paradev 的 iPhone、iPad 和 Android 应用可连接你通过远程访问添加的任何 macOS 或 Linux 主机、自带云端服务器以及云端工作区，并为在其中运行的任何智能体提供终端和差异审查。
+
+### 云端基础设施
+
+Cursor 提供运行在隔离虚拟机上的托管云端智能体，以及在你自己的硬件上运行工具的自托管机器。Paradev 在 Team 和 Ultra 计划中提供[云端工作区](/cloud)，并在 Pro 计划中通过远程访问在你自己的机器上运行智能体。借助[自带云端](https://docs.paradev.com/bring-your-own-cloud)，Paradev 主机运行在你自己云账户中的 Linux 服务器上，无需开放入站端口。
+
+### 多人协作 Projects 与共享云端工作区
+
+两款产品现在都为团队提供了方案，但它们共享的东西不同。
+
+在 Cursor Project 中，队友加入后，每位成员都保留自己的协调智能体和工作智能体，它们以该成员的身份运行并计费。Project 共享的是一个任务看板，显示谁在做什么以及每个任务背后的拉取请求；还有一个上下文存储，所有成员的智能体都会读写其中的规格说明、图表和决策。一个协调智能体可以给队友的协调智能体发消息；回复会出现在一个侧边聊天中，该聊天可以作答，但不能接收指令，而且对方智能体的消息会被视为不可信输入。Cursor 的[文档](https://cursor.com/docs/agent/projects)将 Projects 归入 Cloud Agents，因此需要包含 Cloud Agents 的计划：Premium 或更高、Teams、Enterprise，或旧版付费 Cursor 计划。共享 Project 还需要团队账户和 Cursor 3.26.13 或更高版本。核实日期为 2026 年 11 月 10 日。
+
+Paradev 共享的是工作区本身。[云端工作区](/cloud)可以对组织中的所有人可见，也可以只对你邀请的人可见；拥有完全访问权限的队友可以打开其终端，并向已在运行的智能体发送提示，眼前就是完整的滚动记录。在 shell 中，`paradev workspaces share add ws_a --user ann@example.com` 或 `--team` 可以完成同样的操作。[自动化](https://docs.paradev.com/automations)可以按计划或在 GitHub、Slack、Linear 事件发生时启动智能体，每次运行都会成为一个实时工作区，队友可以打开并继续工作；[页面](https://docs.paradev.com/pages)则为团队提供了一个对智能体产出进行评论的地方。
+
+实际区别在于谁必须在场。Cursor Project 由 Cursor 成员组成，每位成员在自己的席位上使用 Cursor 协调智能体；其文档通篇描述的都是 Cursor 自己的智能体，并未提到其他厂商的智能体可以加入。Paradev 工作区可容纳你在其中启动的任意 CLI 智能体，打开它的队友直接与该智能体对话。有关两种方式的取舍，请参阅[多人协作编码智能体](/multiplayer-coding-agents)。
+
+### 以编辑器为中心与独立于编辑器
+
+Cursor 的编辑器是其产品的核心。Paradev 可与你使用的任何编辑器搭配，包括 Cursor。
+
+## 定价
+
+Paradev 提供免费版、每用户每月 {{price:pro}} 的 Pro（按年计费 {{price:pro:yearly}}）、{{price:team}} 的 Team（按年计费 {{price:team:yearly}}），以及面向云端工作区的 {{price:ultra}} Ultra，另有按定制方式计费的企业版。模型费用由你自己的智能体订阅承担。Cursor 的定价页面列出：Free、每月 $8 的 Plus（仅 Grok 模型）、$30 的 Premium、$100 的 Super、$200 的 Ultra、每用户 $30 起的 Teams，以及按定制条款计费的 Enterprise。云端智能体、自动化、代码托管和 Bugbot 从 Premium 起提供，第三方模型按 API 标价计费。价格截至 2026 年 10 月 29 日。
+
+## 如何选择
+
+**如果你符合以下情况，请选择 Paradev：**
+
+- 使用 Claude Code、Codex 或其他 CLI 智能体，并希望它们并排运行
+- 希望模型费用走你自己的订阅，不经过代理
+- 希望智能体运行在你自己的机器上，并可通过 iPhone 或 iPad 应用访问
+- 使用 JetBrains、Xcode、Neovim、Zed 或 Cursor 本身，并希望编排不绑定某一款编辑器
+
+**如果你符合以下情况，请选择 Cursor：**
+
+- 希望用一款产品完成 AI 编辑、本地和云端智能体以及代码审查
+- 希望使用运行在隔离虚拟机上的托管云端智能体，并从 Slack、GitHub 或 Linear 启动
+- 更喜欢以 Cursor 的智能体和编辑器为工作流核心
+- 满足于 Grok 模型，或接受其他模型按 API 标价计费
+
+你也可以两者一起用。下一节介绍具体设置。
+
+## 何时同时使用 Paradev 和 Cursor
+
+如果 Cursor 是你的编辑器，而你又希望多个智能体同时工作，就可以两者一起用。Paradev 运行智能体，Cursor 打开任意工作区供你手动编辑。设置分为四步：
+
+1. **在 Paradev 工作区中运行每个任务。** 为每个任务按一次 **⌘N**。本地工作区会获得自己的 Git 工作树、分支和终端。在其中启动 Claude Code、Codex 或 Cursor Agent。Cursor Agent 是 Paradev 的内置智能体，因此 Cursor 的智能体可以与其他智能体一起工作。
+2. **将 Cursor 设为编辑器。** 在 Paradev 中打开 **设置 → 编辑器**，然后选择 Cursor。
+3. **在 Cursor 中打开工作区。** 按 **⌘O**（Linux 上为 **Ctrl+Shift+O**），或点击工作区标签栏中的“打开方式”按钮。Cursor 会打开该工作区的文件夹，因此你看到的正是智能体所修改的文件，且位于智能体的分支上。
+4. **在任一应用中审查。** Paradev 的更改窗格会显示工作区的差异，然后提交、推送并创建拉取请求。其 PR 窗格会显示检查项，并将行内评论发回给智能体。在 Cursor 中，你可以阅读同样的文件，并修正需要人工处理的地方。
+
+同一时间每个文件只交给一个负责人：在编辑智能体正在处理的文件之前，先让智能体完成或将其停止。如果在 Cursor 中打开了多个工作区，可以按照 [IDE 集成文档](https://docs.paradev.com/use-with-ide)中的说明，使用 Cursor 的 `window.title` 设置把分支名显示在每个窗口标题中。
+
+## 结论
+
+Cursor 是一款出色的 AI 编辑器，围绕它构建了能力强大的智能体平台。它以 Cursor 自己的智能体为核心，并且自与 SpaceX 的交易以来，其计划以 Grok 为先。如果你希望 Claude Code、Codex 或任何其他 CLI 智能体使用你自己的订阅并行工作，在一个工作区中完成审查和拉取请求，并搭配任意编辑器使用，Paradev 更适合你。
+
+## 先试试这些
+
+- **带上你的智能体：** 使用现有计划，在 Paradev 工作区中启动 Claude Code 或 Codex。
+- **加入 Cursor 的智能体：** 在第二个工作区中让 Cursor Agent 处理同一任务，并比较两份差异。
+- **保持 Cursor 打开：** 想手动编辑时，在 Cursor 中打开任一工作区。
+- **交付：** 在更改窗格中提交、推送并创建 PR。
+
+[下载 Paradev](/download)，然后按照[并行任务演练](/blog/parallel-coding-agents-guide)进行操作。
+
+## 常见问题
+
+### Paradev 能替代 Cursor 吗？
+
+作为编辑器不能。Paradev 是用来运行和审查多个智能体的工作区，当你想手动编辑时，它可以在 Cursor 中打开任意工作区。请参阅[何时同时使用 Paradev 和 Cursor](#when-to-use-paradev-and-cursor-together)。
+
+### Cursor 支持并行智能体吗？
+
+支持。Agents Window 可以在本地、云端或通过 SSH 运行智能体，本地智能体使用工作树，云端智能体运行在各自的虚拟机上。Cursor 的并行能力运行的是它自己的智能体；Paradev 则在你机器上的工作树中运行任意 CLI 智能体。
+
+### Cursor 能并排运行 Claude Code 和 Codex 吗？
+
+Cursor 的文档描述的是运行 Cursor 的智能体，Claude 和 GPT 模型从 Premium 起提供，按 API 标价计费。文档并未描述运行 Claude Code 或 Codex CLI。Paradev 可以并排运行两者，各自在独立的工作树中。
+
+### Cursor Projects 中的多人协作是什么？
+
+队友加入 Project 后共享两样东西：任务看板，以及所有成员的智能体都会读写的上下文存储。每位成员仍有自己的协调智能体和工作智能体，费用计入该成员；一个协调智能体可以给另一个发消息，对方会在侧边聊天中回复，你可以阅读但不能下达指令。该功能于 2026 年 11 月 10 日以 beta 形式推出，Cursor 的文档称共享需要团队账户和 Cursor 3.26.13 或更高版本。
+
+### Claude Code 或 Codex 能加入 Cursor Project 吗？
+
+Cursor 的文档描述的是 Project 中每位成员都有自己的 Cursor 协调智能体和工作智能体，并未提到其他厂商的智能体可以加入。在 Cursor 确实会读取第三方配置的地方，例如 `.claude/agents` 中的子智能体定义或 Claude Code hooks，这些配置也是在 Cursor 自己的智能体上运行。在 Paradev 中，工作区容纳你启动的任意 CLI 智能体，打开共享云端工作区的队友直接与该智能体对话。
+
+### Cursor background agents 后来怎样了？
+
+它们现在叫作云端智能体。Cursor 的文档称，它们运行在隔离的云端虚拟机上，在各自的分支上工作，并且需要 Premium 或更高计划。
+
+### 我可以用手机控制本地的 Cursor 智能体吗？
+
+可以，自 2026 年 10 月 6 日起：Cursor 的 iOS 应用可以查看在你电脑上运行的智能体并向其发送消息，但电脑必须保持开启并联网。Paradev 的 iPhone、iPad 和 Android 应用可以对你添加的任何 macOS 或 Linux 主机上的任意智能体做到同样的事。
+
+### 我可以在 Paradev 中运行 Cursor 的智能体吗？
+
+可以。Cursor Agent 是 Paradev 的内置智能体，会在自己的工作树中运行，与 Claude Code、Codex 及任何其他 CLI 智能体并列。

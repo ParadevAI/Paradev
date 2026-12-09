@@ -65,11 +65,12 @@ export function InviteMemberDialog() {
 
 		setIsInviting(true);
 		try {
-			await authClient.organization.inviteMember({
+			const { error } = await authClient.organization.inviteMember({
 				organizationId,
 				email,
 				role,
 			});
+			if (error) throw error;
 
 			await utils.organization.listInvitations.invalidate();
 			toast.success(

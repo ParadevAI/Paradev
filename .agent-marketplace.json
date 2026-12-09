@@ -266,6 +266,26 @@
 			"category": "data & apis",
 			"source": "./plugins/planetscale",
 			"version": "1.0.0"
+		},
+		{
+			"name": "traceroot",
+			"description": "Debug AI agents with production traces: search traces and sessions, read spans, run SQL over trace data, and review findings, detectors and alerts in TraceRoot.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/traceroot",
+			"version": "1.0.0"
+		},
+		{
+			"name": "axiom",
+			"description": "Query production logs, traces and metrics in Axiom: explore datasets, run APL and MPL queries, and review dashboards and monitors.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/axiom",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],

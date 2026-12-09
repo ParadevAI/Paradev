@@ -1,6 +1,6 @@
 ---
 title: "Schedule an agent maintenance check you can review"
-description: "Set up a recurring Paradev agent check on a connected host, inspect its workspace, and handle offline runs. Includes a bounded maintenance prompt and review checklist."
+description: "Set up a weekly Paradev automation that checks your repo on a connected host, then review its workspace, handle offline runs, and use a bounded prompt."
 author: kiet
 date: 2026-09-22
 category: Engineering
@@ -17,7 +17,7 @@ Start with a check that reports findings without changing files.
 
 Automations require **Paradev Pro or Enterprise**, an available target device, and an installed, authenticated agent. Choose a project with an existing test or lint command. Set up its dependencies and credentials on the host first.
 
-Use a connected machine that will be awake when the schedule fires. A remote host requires appropriate host membership; see [remote access](https://docs.superset.sh/remote-access). Your model subscription or API usage is separate from Paradev's plan.
+Use a connected machine that will be awake when the schedule fires. A remote host requires appropriate host membership; see [remote access](https://docs.paradev.com/remote-access). Your model subscription or API usage is separate from Paradev's plan.
 
 ## Create a weekly maintenance check
 
@@ -66,4 +66,4 @@ After a few runs, check whether the findings are worth the time and model usage.
 
 Choose who will review each run. Teammates need host and project access to continue the work. The automation owner can edit the schedule, pause it, or run it manually.
 
-See the [Automations documentation](https://docs.superset.sh/automations) for CLI commands and schedule options.
+See the [Automations documentation](https://docs.paradev.com/automations) for CLI commands and schedule options.

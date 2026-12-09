@@ -2,10 +2,93 @@ import { isSupportedLocale } from "@superset/i18n";
 import { isProfileHandle } from "@superset/trpc/leaderboard-reserved-handles";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import {
+	fetchParticipant,
+	fetchPublicHandles,
+} from "@/app/[lang]/utils/fetchLeaderboard";
+import {
+	CONSENT_REGION_COOKIE,
+	consentRegionForCountry,
+} from "@/lib/analytics/consent-region";
+import { geoFromRequestHeaders, geoServerTiming } from "@/lib/analytics/geo";
 import { canonicalPathname } from "@/lib/canonical-pathname";
+import { markdownRewritePath, markdownTwinHref } from "@/lib/markdown-twin";
+import {
+	createProfileExistence,
+	type ProfileState,
+} from "@/lib/profile-existence";
 
-export function proxy(request: NextRequest) {
-	return route(request);
+const LANDING_PAGES = new Set([
+	"vibe-kanban-alternative",
+	"claude-squad-alternative",
+	"conductor-alternative",
+	"claude-code-parallel-sessions",
+	"claude-code-worktrees",
+	"codex-cli-worktrees",
+	"black-friday",
+	"claude-code-gui",
+	"codex-gui",
+	"opencode-desktop",
+	"claude-code-linux",
+	"codex-linux",
+	"claude-code-mobile",
+	"codex-mobile",
+	"open-source-coding-agents",
+]);
+
+const PROFILE_LOOKUP_TIMEOUT_MS = 3_000;
+// "--" never appears in a handle, so this segment never shadows a profile.
+const MISSING_PROFILE_SEGMENT = "missing--profile";
+
+type ProfileStateLookup = (handle: string) => Promise<ProfileState>;
+
+export function createProxy(profileState: ProfileStateLookup) {
+	return async (request: NextRequest) => {
+		const response =
+			(await route(request, profileState)) ?? NextResponse.next();
+		return decorate(request, response);
+	};
+}
+
+export const proxy = createProxy(
+	createProfileExistence({
+		listHandles: async () =>
+			(
+				await fetchPublicHandles(AbortSignal.timeout(PROFILE_LOOKUP_TIMEOUT_MS))
+			).map((profile) => profile.handle),
+		lookup: async (handle) =>
+			(await fetchParticipant(
+				handle,
+				{ period: "all" },
+				AbortSignal.timeout(PROFILE_LOOKUP_TIMEOUT_MS),
+			)) !== null,
+	}),
+);
+
+function decorate(request: NextRequest, response: NextResponse) {
+	const twin = markdownTwinHref(request.nextUrl.pathname);
+	if (twin) {
+		response.headers.append("Vary", "Accept");
+		if (twin !== "/index.md")
+			response.headers.append(
+				"Link",
+				`<${twin}>; rel="alternate"; type="text/markdown"`,
+			);
+	}
+	const value = consentRegionForCountry(
+		request.headers.get("x-vercel-ip-country"),
+		{ production: process.env.NODE_ENV === "production" },
+	);
+	if (request.cookies.get(CONSENT_REGION_COOKIE)?.value !== value) {
+		response.cookies.set(CONSENT_REGION_COOKIE, value, {
+			path: "/",
+			sameSite: "lax",
+			secure: process.env.NODE_ENV === "production",
+		});
+	}
+	const geo = geoServerTiming(geoFromRequestHeaders(request.headers));
+	if (geo) response.headers.append("Server-Timing", geo);
+	return response;
 }
 
 /**
@@ -22,13 +105,29 @@ export function proxy(request: NextRequest) {
  * localized pages from crawlers (which send en or nothing) and break shared
  * links. Discovery is hreflang, the sitemap, and the visible switcher.
  */
-function route(request: NextRequest) {
+async function route(request: NextRequest, profileState: ProfileStateLookup) {
 	const { pathname } = request.nextUrl;
 	const canonical = canonicalPathname(pathname);
 	const segments = canonical.split("/").slice(1);
 	if (segments.length > 1 && segments.at(-1) === "") segments.pop();
 	const [first = "", ...rest] = segments;
 	const [second = "", ...tail] = rest;
+
+	// The profile page streams from a prerendered shell, so its notFound()
+	// cannot set the status. The proxy sets 404 for a missing handle.
+	const rewriteToProfile = async (lang: string, handle: string) => {
+		const url = request.nextUrl.clone();
+		const missing = (await profileState(handle)) === "missing";
+		if (!missing) {
+			url.pathname = `/${lang}/user/${handle}`;
+			return NextResponse.rewrite(url);
+		}
+		url.pathname = `/${lang}/user/${MISSING_PROFILE_SEGMENT}`;
+		return NextResponse.rewrite(url, {
+			status: 404,
+			headers: { "X-Robots-Tag": "noindex" },
+		});
+	};
 
 	const redirectTo = (target: string) => {
 		const url = request.nextUrl.clone();
@@ -60,35 +159,49 @@ function route(request: NextRequest) {
 	}
 	if (canonical !== pathname) return redirectTo(canonical);
 
+	const markdown = markdownRewritePath(pathname, request.headers.get("accept"));
+	if (markdown) {
+		const url = request.nextUrl.clone();
+		url.pathname = markdown;
+		return NextResponse.rewrite(url);
+	}
+	if (pathname.endsWith(".md")) return;
+
+	const redirectWithoutSlash = () => {
+		// NextURL retains the inbound trailing-slash flag when serialized.
+		const target = new URL(request.url);
+		target.pathname = pathname.slice(0, -1);
+		return NextResponse.redirect(target, 308);
+	};
+
 	if (isSupportedLocale(first)) {
-		if (tail.length === 0 && isProfileHandle(second)) {
+		const [landingSlug = ""] = tail;
+		if (
+			second === "land" &&
+			tail.length === 1 &&
+			LANDING_PAGES.has(landingSlug)
+		) {
+			if (pathname.endsWith("/")) return redirectWithoutSlash();
 			const url = request.nextUrl.clone();
-			url.pathname = `/${first}/user/${second}`;
+			url.pathname = `/${first}/en/land/${landingSlug}`;
 			return NextResponse.rewrite(url);
+		}
+		if (tail.length === 0 && isProfileHandle(second)) {
+			return rewriteToProfile(first, second);
 		}
 		return;
 	}
 
 	if (rest.length === 0 && isProfileHandle(first)) {
-		const url = request.nextUrl.clone();
-		url.pathname = `/en/user/${first}`;
-		return NextResponse.rewrite(url);
+		return rewriteToProfile("en", first);
 	}
 
 	const url = request.nextUrl.clone();
-	// Keep /land available as a profile handle. Only these English child URLs
-	// use the internal /en/en tree; direct /en URLs still canonicalize above.
-	const barePath = pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
+	// Keep /land available as a profile handle. Only these child URLs use the
+	// internal /<lang>/en tree; direct /en URLs still canonicalize above.
 	const landingPage =
-		barePath === "/land/claude-code-parallel-sessions" ||
-		barePath === "/land/claude-code-worktrees" ||
-		barePath === "/land/codex-cli-worktrees";
-	if (landingPage && barePath !== pathname) {
-		// NextURL retains the inbound trailing-slash flag when serialized.
-		const target = new URL(request.url);
-		target.pathname = barePath;
-		return NextResponse.redirect(target, 308);
-	}
+		first === "land" && rest.length === 1 && LANDING_PAGES.has(second);
+	if (landingPage && pathname.endsWith("/")) return redirectWithoutSlash();
 	url.pathname = landingPage ? `/en/en${pathname}` : `/en${pathname}`;
 	return NextResponse.rewrite(url);
 }
@@ -105,5 +218,11 @@ export const config = {
 	// and then every capture request dies. It cost four days of marketing
 	// analytics and Sentry reporting in 2026-08. apps/web and apps/api
 	// exclude both for the same reason.
-	matcher: ["/((?!_next|api|ingest|monitoring|.*\\..*).*)"],
+	//
+	// The second entry lets `<page>.md` through for the Markdown twins. It skips
+	// `.well-known`, where skill files keep their case (`SKILL.md`).
+	matcher: [
+		"/((?!_next|api|ingest|monitoring|.*\\..*).*)",
+		"/((?!_next|api|ingest|monitoring|\\.well-known).*\\.md)",
+	],
 };

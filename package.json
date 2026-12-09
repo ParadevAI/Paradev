@@ -8,7 +8,7 @@
 		"@biomejs/biome": "2.4.2",
 		"@types/bun": "1.4.3",
 		"@types/semver": "7.7.1",
-		"@vercel/sandbox": "4.0.0",
+		"@vercel/sandbox": "5.1.0",
 		"babel-plugin-macros": "3.1.0",
 		"dotenv-cli": "11.0.0",
 		"semver": "7.7.4",
@@ -35,6 +35,9 @@
 		"dev:skills": "bun scripts/sync-dev-skills.ts",
 		"build": "turbo build --filter=@superset/desktop",
 		"test": "turbo test --concurrency=2",
+		"storybook": "bun run --cwd apps/storybook storybook",
+		"build:storybook": "bun run --cwd apps/storybook build-storybook",
+		"test:stories": "bun run --cwd apps/storybook test:stories",
 		"lint": "./scripts/lint.sh",
 		"lint:fix": "bunx @biomejs/biome@2.4.2 migrate --write && bunx @biomejs/biome@2.4.2 check --write --unsafe .",
 		"format": "bunx @biomejs/biome@2.4.2 format --write .",
@@ -50,6 +53,7 @@
 		"release:canary": "./scripts/release-canary.sh",
 		"check:versions": "bun scripts/release/check-versions.ts",
 		"check:plugins": "bun scripts/check-plugins.ts",
+		"generate:skills": "bun scripts/generate-bundled-skills.ts",
 		"check:i18n": "bun run --cwd packages/i18n check",
 		"typecheck:release": "tsc -p scripts/release/tsconfig.json",
 		"typecheck:test-preload": "tsc -p scripts/tsconfig.test-preload.json",
@@ -73,6 +77,11 @@
 		"tooling/*"
 	],
 	"overrides": {
+		"@earendil-works/chord": "1.1.0",
+		"@earendil-works/pi-agent-core": "1.1.0",
+		"@earendil-works/pi-codemode": "1.1.0",
+		"@earendil-works/pi-telemetry": "1.1.0",
+		"@earendil-works/pi-tui": "1.1.0",
 		"@modelcontextprotocol/sdk": "1.32.0",
 		"@tiptap/extension-dropcursor": "3.30.5",
 		"@tiptap/extension-floating-menu": "3.30.5",
@@ -120,7 +129,9 @@
 		"@pierre/diffs@1.6.2": "patches/@pierre%2Fdiffs@1.6.2.patch",
 		"electron-chrome-web-store@0.13.0": "patches/electron-chrome-web-store@0.13.0.patch",
 		"electron-chrome-extensions@4.10.0": "patches/electron-chrome-extensions@4.10.0.patch",
-		"@vercel/sandbox@4.0.0": "patches/@vercel%2Fsandbox@4.0.0.patch",
-		"sonner@2.0.7": "patches/sonner@2.0.7.patch"
+		"sonner@2.0.8": "patches/sonner@2.0.8.patch",
+		"@vercel/sandbox@5.1.0": "patches/@vercel%2Fsandbox@5.1.0.patch",
+		"@vercel/drives@1.0.0": "patches/@vercel%2Fdrives@1.0.0.patch",
+		"@vitest/browser@5.1.2": "patches/@vitest%2Fbrowser@5.1.2.patch"
 	}
 }

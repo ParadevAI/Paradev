@@ -4,6 +4,13 @@ import { AvatarStack } from "./AvatarStack";
 const meta = {
 	title: "Atoms/AvatarStack",
 	component: AvatarStack,
+	decorators: [
+		(Story) => (
+			<div className="bg-background p-8 text-foreground">
+				<Story />
+			</div>
+		),
+	],
 	args: {
 		size: 20,
 		people: [{ id: "kiet", name: "Kiet Ho" }],

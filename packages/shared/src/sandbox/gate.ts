@@ -12,14 +12,17 @@ import { errors, jwtVerify, SignJWT } from "jose";
 /** The query param a WebSocket upgrade carries its ticket in; browsers cannot set headers on one. */
 export const SANDBOX_GATE_TICKET_PARAM = "token";
 
+/** On a response the gate got by replaying the request at a newer address than the ticket's. */
+export const SANDBOX_GATE_READDRESSED_HEADER = "x-superset-gate-readdressed";
+
 const AUDIENCE = "superset-gate";
 const encoder = new TextEncoder();
 
 export interface SandboxGateTicketClaims {
 	workspaceId: string;
 	port: number;
-	/** The origin the gate forwards to, e.g. https://<sandbox>.vercel.run */
-	target: string;
+	/** The origin the gate forwards to, e.g. https://<sandbox>.vercel.run; absent, the gate asks the API. */
+	target?: string;
 	/** Stamped on every forwarded request; the box trusts the gate for it. */
 	userId: string;
 	/** Expiry, in seconds since the epoch. */
@@ -55,7 +58,7 @@ export async function verifySandboxGateTicket(
 		if (
 			typeof payload.sub !== "string" ||
 			typeof payload.port !== "number" ||
-			typeof payload.target !== "string" ||
+			(payload.target !== undefined && typeof payload.target !== "string") ||
 			typeof payload.userId !== "string" ||
 			typeof payload.exp !== "number"
 		) {
@@ -64,7 +67,7 @@ export async function verifySandboxGateTicket(
 		return {
 			workspaceId: payload.sub,
 			port: payload.port,
-			target: payload.target,
+			...(typeof payload.target === "string" && { target: payload.target }),
 			userId: payload.userId,
 			exp: payload.exp,
 		};
@@ -74,11 +77,7 @@ export async function verifySandboxGateTicket(
 	}
 }
 
-/** What host-service in this workspace's sandbox accepts as its bearer. */
-export async function sandboxHostSecret(
-	secret: string,
-	workspaceId: string,
-): Promise<string> {
+async function derive(secret: string, label: string): Promise<string> {
 	const key = await crypto.subtle.importKey(
 		"raw",
 		encoder.encode(secret),
@@ -87,16 +86,25 @@ export async function sandboxHostSecret(
 		["sign"],
 	);
 	const signature = new Uint8Array(
-		await crypto.subtle.sign(
-			"HMAC",
-			key,
-			encoder.encode(`host:${workspaceId}`),
-		),
+		await crypto.subtle.sign("HMAC", key, encoder.encode(label)),
 	);
 	return btoa(String.fromCharCode(...signature))
 		.replace(/\+/g, "-")
 		.replace(/\//g, "_")
 		.replace(/=+$/, "");
+}
+
+/** What host-service in this workspace's sandbox accepts as its bearer. */
+export function sandboxHostSecret(
+	secret: string,
+	workspaceId: string,
+): Promise<string> {
+	return derive(secret, `host:${workspaceId}`);
+}
+
+/** What the gate presents to the API's gate-only routes. */
+export function sandboxGateApiKey(secret: string): Promise<string> {
+	return derive(secret, "gate-api");
 }
 
 /** Carries `<workspaceId>.<credential>` from a box to the API. */
@@ -108,24 +116,11 @@ export const SANDBOX_API_CREDENTIAL_HEADER = "x-superset-sandbox-credential";
  * other is expected. The box never holds it: the firewall adds it on the way
  * out, the way the model and GitHub credentials are added.
  */
-export async function sandboxApiCredential(
+export function sandboxApiCredential(
 	secret: string,
 	workspaceId: string,
 ): Promise<string> {
-	const key = await crypto.subtle.importKey(
-		"raw",
-		encoder.encode(secret),
-		{ name: "HMAC", hash: "SHA-256" },
-		false,
-		["sign"],
-	);
-	const signature = new Uint8Array(
-		await crypto.subtle.sign("HMAC", key, encoder.encode(`api:${workspaceId}`)),
-	);
-	return btoa(String.fromCharCode(...signature))
-		.replace(/\+/g, "-")
-		.replace(/\//g, "_")
-		.replace(/=+$/, "");
+	return derive(secret, `api:${workspaceId}`);
 }
 
 export function sandboxGateHostLabel(

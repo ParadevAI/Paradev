@@ -1,5 +1,5 @@
 import { getPlatformHeaders } from "../internal/detect-platform";
-import { readEnv } from "../internal/utils/env";
+import { readParadevEnv } from "../internal/utils/env";
 import { VERSION } from "../version";
 
 /**
@@ -8,10 +8,9 @@ import { VERSION } from "../version";
  * `analytics.captureEvent` after the call settles. The event and property
  * names are read by dashboard tiles — treat them as a contract.
  *
- * Opt out with `SUPERSET_TELEMETRY=0`.
+ * Opt out with `PARADEV_TELEMETRY=0` (`SUPERSET_TELEMETRY=0` also works).
  */
 export const TELEMETRY_EVENT = "sdk_method_called";
-export const TELEMETRY_OPT_OUT_ENV = "SUPERSET_TELEMETRY";
 
 /** Which side of the API a public method talks to. */
 export type TelemetryTarget = "cloud" | "host";
@@ -50,7 +49,7 @@ export interface MethodCalledEvent {
 }
 
 export function isTelemetryEnabled(): boolean {
-	const value = readEnv(TELEMETRY_OPT_OUT_ENV)?.toLowerCase();
+	const value = readParadevEnv("TELEMETRY")?.toLowerCase();
 	return value !== "0" && value !== "false";
 }
 

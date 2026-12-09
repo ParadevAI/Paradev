@@ -15,7 +15,7 @@ import {
  */
 export function useStoredChatSnapshot(
 	sessionId: string | null,
-): SessionSnapshot | null {
+): SessionSnapshot | null | undefined {
 	const { workspace } = useWorkspace();
 	const { workspaces: cloudWorkspaces = [] } = useCloudWorkspaces();
 	const isCloud = cloudWorkspaces.some((row) => row.id === workspace.id);
@@ -32,5 +32,6 @@ export function useStoredChatSnapshot(
 		},
 		electronQueryClient,
 	);
+	if (query.isPending && query.fetchStatus === "fetching") return undefined;
 	return query.data ?? null;
 }

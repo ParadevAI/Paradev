@@ -10,7 +10,7 @@ const hook = (
 describe("the runtime fingerprint ignores the home-screen name", () => {
 	const withoutName = JSON.stringify({
 		ios: { infoPlist: { NSSupportsLiveActivities: true } },
-		name: "Superset",
+		name: "Paradev",
 	});
 
 	test("an expo config with a display name hashes like one without it", () => {
@@ -21,7 +21,7 @@ describe("the runtime fingerprint ignores the home-screen name", () => {
 					NSSupportsLiveActivities: true,
 				},
 			},
-			name: "Superset",
+			name: "Paradev",
 		});
 		expect(hook(expoConfigSource, withName)).toBe(withoutName);
 	});

@@ -1,8 +1,8 @@
 ---
 title: "Best Conductor Alternatives in 2026"
-description: "Conductor is joining Meta and winding down. The best alternatives for running AI coding agents in parallel, including Paradev, Orca, Emdash, Nimbalyst, Claude Squad, and cmux, compared by agents, platforms, mobile, and license."
+description: "Conductor alternatives for parallel AI coding agents: Paradev, Orca, and Emdash compared on agents, platforms, mobile, and license."
 date: 2026-07-13
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - conductor
@@ -25,9 +25,11 @@ keywords:
   - agentic ide
 ---
 
-On November 4, 2026, Conductor announced that it is joining Meta. Since that day, Conductor takes no new sign-ups and the app can no longer be downloaded. Conductor Cloud becomes read-only on November 13, 2026, and shuts down on November 20, 2026. The local Mac app gets new models and critical bug fixes until early 2027, then winds down. See [Conductor's announcement](https://www.conductor.build/announcement).
+The best Conductor alternatives are Paradev, for any CLI agent on your own machines or in cloud workspaces, and Orca and Emdash, free open-source desktop apps for macOS, Windows, and Linux. Nimbalyst, Claude Squad, and cmux fit narrower setups: a visual workspace, tmux, or a native Mac terminal.
 
-Conductor ran Claude Code, Codex, Cursor, and OpenCode in parallel workspaces on your Mac. If you need a new home for that workflow, Paradev gives you parallel worktrees, diff review, an in-app browser, and scheduled automations in one desktop workspace, with any CLI agent, on your own machines or in cloud workspaces.
+On November 4, 2026, Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) that it is joining Meta. On November 13, 2026, its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). Its [site](https://www.conductor.build/) now reads "Conductor from Meta" and offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud).
+
+Conductor runs Claude Code, Codex, Cursor, OpenCode, Muse Code, and Antigravity in parallel workspaces on your Mac. If you want to move that workflow, Paradev gives you parallel worktrees, diff review, an in-app browser, and scheduled automations in one desktop workspace, with any CLI agent, on your own machines or in cloud workspaces.
 
 **Our recommendation: choose Paradev if you want Conductor's parallel-workspace model with any CLI agent and your own hosts.** The alternatives below cover other needs, including Windows support.
 
@@ -39,39 +41,30 @@ Conductor ran Claude Code, Codex, Cursor, and OpenCode in parallel workspaces on
 
 | Alternative | Best for | Platform | License |
 |---|---|---|---|
-| **Conductor** | Existing users only; joining Meta, closed to new users | macOS | Proprietary |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | macOS | Proprietary |
 | **Paradev** | Any CLI agent, your own hosts and cloud workspaces, review, automations | macOS; experimental Linux AppImage; Windows unavailable; iPhone, iPad, and Android | Open source (MIT) |
 | **Orca** | Free cross-platform desktop ADE with mobile apps | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
 | **Emdash** | Open-source ADE with issue-tracker intake | macOS, Windows, Linux | Open source (Apache-2.0) |
-| **Nimbalyst** | Visual workspace for Claude Code, Codex, and OpenCode | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
-| **Claude Squad** | Terminal-native parallel agents over tmux | macOS, Linux | Open source (AGPL) |
+| **Nimbalyst** | Visual workspace for Claude Code and Codex | macOS, Windows, Linux + iOS | Open source (MIT) |
+| **Claude Squad** | Terminal-native parallel agents over tmux | macOS, Linux, Windows (needs tmux) | Open source (AGPL) |
 | **cmux** | Native macOS terminal for agent sessions | macOS | Open source |
 
 ## Why Look for a Conductor Alternative?
 
-The main reason is the wind-down. These are the dates Conductor published:
+Conductor's November 4 announcement first described a wind-down of Conductor Cloud. Conductor then reversed that plan: its changelog now says ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back), and Conductor Cloud is still offered. Some teams still want to move after the news, and the usual reasons to look elsewhere apply:
 
-| Date | What changes |
-|---|---|
-| November 4, 2026 | No new sign-ups, and no downloads. Free users cannot upgrade. Pro users keep Pro features at no cost. |
-| November 13, 2026 | Conductor Cloud becomes read-only. You can read chats and export, but you cannot send messages. Active subscribers get refunds. |
-| November 20, 2026 | Conductor Cloud shuts down, and Conductor begins to delete cloud data. |
-| Early 2027 | The local Mac app stops getting new models and critical bug fixes, then winds down. |
-
-Conductor says its team will ship something new early next year. Until then, existing users need a place to move their work. Other reasons people looked elsewhere before the news still apply:
-
-- **Other agents.** Conductor's [documentation](https://www.conductor.build/docs) lists four agents: Claude Code, Codex, Cursor, and OpenCode. You may use Copilot CLI, Gemini CLI, Amp, Droid, or a custom CLI agent.
-- **Your own machines.** You want agents to keep running on a desktop or server you own, and to reach them from your phone.
+- **Other agents.** Conductor's [documentation](https://www.conductor.build/docs) lists six agents: Claude Code, Codex, Cursor, OpenCode, Muse Code, and Antigravity. You may use Copilot CLI, Gemini CLI, Amp, Droid, or a custom CLI agent.
+- **Your own machines.** You want agents to keep running on a desktop or server you own, not only on your Mac or in Conductor Cloud.
 - **Platform.** Conductor's desktop app runs on Mac. You may need Windows or Linux.
 
 ## Moving off Conductor
 
-If you use Conductor today, export what you need from Conductor Cloud before November 20, 2026. Paradev has two migration guides:
+If you use Conductor today and want to move, Paradev has two migration guides:
 
 - [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app.
 - [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
 
-## The Best Alternatives
+## The Best Conductor Alternatives
 
 ### Paradev
 
@@ -93,7 +86,7 @@ See [Paradev vs Emdash](/compare/superset-vs-emdash).
 
 ### Nimbalyst
 
-Nimbalyst is the successor to Crystal: an MIT-licensed visual workspace for Claude Code, Codex, and OpenCode on macOS, Windows, and Linux, with iOS and Android companions. It adds visual editing of markdown, mockups, and diagrams beside the agents. Choose it if you want an open-source, Conductor-style app with a document focus.
+Nimbalyst is the successor to Crystal: an MIT-licensed visual workspace for Claude Code and Codex on macOS, Windows, and Linux, with an iPhone and iPad app in beta. OpenCode, Copilot, and ACP agents are in alpha. It adds visual editing of markdown, mockups, and diagrams beside the agents. Choose it if you want an open-source, Conductor-style app with a document focus.
 
 See [Paradev vs Nimbalyst](/compare/superset-vs-nimbalyst).
 
@@ -114,13 +107,13 @@ See [Paradev vs cmux](/compare/superset-vs-cmux).
 - For any CLI agent, your own hosts, cloud workspaces, review, and automations, choose **Paradev**.
 - For a free, open-source, cross-platform desktop ADE with mobile apps, choose **Orca**.
 - For open source with issue-tracker intake and many agent CLIs, choose **Emdash**.
-- For an open-source visual workspace around Claude Code, Codex, and OpenCode, choose **Nimbalyst**.
+- For an open-source visual workspace around Claude Code and Codex, choose **Nimbalyst**.
 - To stay in the terminal with minimal tooling, choose **Claude Squad**.
 - For a native Mac terminal built for agent sessions, choose **cmux**.
 
 ## Verdict
 
-Conductor was a polished Mac app, and many teams built their workflow on it. It is now closed to new users, and Conductor Cloud shuts down on November 20, 2026. Choose Paradev when you want the same parallel-workspace model with any CLI agent, on your own machines or in the cloud, with review, a browser, and automations in one place. Run a small task you know well, then compare the review step with what you had in Conductor. For the wider landscape, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+Conductor is a polished Mac app, and many teams built their workflow on it. It is joining Meta, and it still offers the Mac app and Conductor Cloud. Choose Paradev when you want the same parallel-workspace model with any CLI agent, on your own machines or in the cloud, with review, a browser, and automations in one place. Run a small task you know well, then compare the review step with what you had in Conductor. For the wider landscape, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
 
 ## What To Try First
 
@@ -137,11 +130,11 @@ For a specific workflow, see the guides on [managing many Claude Code and Codex 
 
 ### Is Conductor shutting down?
 
-Conductor is joining Meta. Since November 4, 2026, it takes no new sign-ups and the app can no longer be downloaded. Conductor Cloud becomes read-only on November 13, 2026, and shuts down on November 20, 2026. The local Mac app gets new models and critical bug fixes until early 2027, then winds down.
+No. Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and on November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). Its site offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud).
 
 ### How do I move from Conductor to Paradev?
 
-Follow [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app, or [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces. Export your cloud chats before November 20, 2026.
+Follow [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app, or [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
 
 ### What is the best Conductor alternative?
 
@@ -153,11 +146,11 @@ Yes. Orca (MIT), Nimbalyst (MIT), Emdash (Apache-2.0), and Claude Squad (AGPL) a
 
 ### Is there a Conductor alternative for Windows or Linux?
 
-Orca, Emdash, and Nimbalyst run on macOS, Windows, and Linux. Paradev runs on macOS with experimental Linux support; Windows is not yet available. Conductor ran on Mac only and is now closed to new users.
+Orca, Emdash, and Nimbalyst run on macOS, Windows, and Linux. Paradev runs on macOS with experimental Linux support; Windows is not yet available. Conductor's desktop app runs on Mac only.
 
 ### Which Conductor alternatives run agents other than Claude Code and Codex?
 
-Paradev runs any CLI agent, including custom commands. Orca and Emdash also support many agent CLIs. Nimbalyst focuses on Claude Code, Codex, and OpenCode.
+Paradev runs any CLI agent, including custom commands. Orca and Emdash also support many agent CLIs. Nimbalyst focuses on Claude Code and Codex, with other agents in alpha.
 
 ### Do these tools replace my coding-agent subscription?
 

@@ -1,6 +1,6 @@
 ---
 title: Automations
-description: Run agent sessions on a schedule or when something happens in GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, or a webhook
+description: Run agent sessions on a schedule or when something happens in GitHub, Slack, Linear, Sentry, Notion, Microsoft Teams, or a webhook, and manage their runs.
 pro: true
 ---
 
@@ -57,7 +57,7 @@ An event trigger starts a run when the event arrives. Pick the provider, the eve
 | Notion | Rows changed, comment added, comment mentions user | Data sources (required), pages, people |
 | Microsoft Teams | Message in channel, channel created | Team (required), channels (required for message in channel), message or channel name text, people |
 
-Text filters are plain, case-insensitive "contains" matches against the first 4,096 characters, not regular expressions. Thread replies in Slack don't count as a message in channel.
+Text filters are plain, case-insensitive "contains" matches against the first 4,096 characters, not regular expressions. Thread replies in Slack don't fire **Message in channel** unless you switch the trigger from **top-level only** to **including thread replies**.
 
 GitHub triggers skip pull request events from forks (opened, pushed, reviews, review comments, threads), and a run never checks out a fork's branch. A top-level comment on a fork's pull request can still fire **Comment added**, and checks and workflow runs from fork pull requests still fire.
 

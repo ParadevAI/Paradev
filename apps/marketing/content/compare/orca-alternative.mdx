@@ -1,8 +1,8 @@
 ---
 title: "Best Orca Alternatives in 2026"
-description: "The best alternatives to Orca for running AI coding agents in parallel worktrees, including Paradev, Emdash, Nimbalyst, and Herdr, compared by platform, mobile, hosting, and license."
+description: "The best Orca alternatives for parallel coding agents: Paradev, Conductor, Emdash, and Herdr compared by platform, mobile, and license."
 date: 2026-08-07
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - orca
@@ -32,7 +32,7 @@ Orca is a free, MIT-licensed desktop agent development environment. It runs agen
 | Alternative | Best for | Platform | License |
 |---|---|---|---|
 | **Paradev** | Worktrees, review, automations, MCP and SDK control, remote and cloud workspaces | macOS; experimental Linux AppImage; Windows unavailable; iPhone, iPad, and Android | Open source (MIT) |
-| **Conductor** | Existing users only; joining Meta, closed to new users | Mac + iOS | Proprietary |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | Mac + iOS | Proprietary |
 | **Emdash** | Open-source ADE with issue-tracker intake | macOS, Windows, Linux | Open source (Apache-2.0) |
 | **Nimbalyst** | Visual workspace with markdown, mockups, and diagrams | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
 | **Herdr** | Terminal-native agent multiplexer | macOS, Linux, Windows | Open source (Apache-2.0) |
@@ -51,13 +51,13 @@ Orca covers a lot: worktrees, a Chat UI that left experimental on November 2, 20
 
 ### Paradev
 
-Paradev runs any CLI agent, such as Claude Code, Codex, OpenCode, Cursor's agent, Copilot CLI, Gemini CLI, and Amp, each in its own Git worktree with persistent terminal sessions. It adds a Changes pane that commits, pushes, and opens PRs, a pull request view with checks and review threads, an in-app browser with Design Mode, and a Workspaces page that groups every workspace by state (Needs attention, Working, Needs review, Idle, Merged). Workspaces run on your machine, on any macOS or Linux host you add through Remote Access, on your own Linux server with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in a [cloud workspace](/cloud), and the [iPhone, iPad, and Android app](/mobile) reaches all of them. Pro adds remote access, the iPhone, iPad, and Android app, and scheduled automations with run history and retry. A CLI, TypeScript SDK, MCP server, and Slack bot let agents and teammates start work without opening the app. Like Orca, Paradev is open source under the MIT License.
+Paradev runs any CLI agent, such as Claude Code, Codex, OpenCode, Cursor's agent, Copilot CLI, Gemini CLI, and Amp, each in its own Git worktree with persistent terminal sessions. It adds a Changes pane that commits, pushes, and opens PRs, a pull request view with checks and review threads, an in-app browser with Design Mode, and a Workspaces page that groups every workspace by state (Needs attention, Working, Finished · unread, In review, Idle, Merged). Workspaces run on your machine, on any macOS or Linux host you add through Remote Access, on your own Linux server with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in a [cloud workspace](/cloud), and the [iPhone, iPad, and Android app](/mobile) reaches all of them. Pro adds remote access, the iPhone, iPad, and Android app, and scheduled automations with run history and retry. A CLI, TypeScript SDK, MCP server, and Slack bot let agents and teammates start work without opening the app. Like Orca, Paradev is open source under the MIT License.
 
-For the direct comparison, see [Paradev vs Orca](/compare/superset-vs-orca).
+For the direct comparison, see [Paradev vs Orca](/compare/superset-vs-orca). Paradev imports your Orca worktrees in place. See [Move from Orca to Paradev](/orca), or follow [Migrate from Orca](https://docs.paradev.com/migrate-from-orca).
 
 ### Conductor
 
-Conductor is a Mac app that runs Claude Code, Codex, Cursor, and OpenCode in parallel workspaces. Conductor is joining Meta. Since November 4, 2026, it takes no new sign-ups, and you can no longer download the app. Conductor Cloud shuts down on November 20, 2026, and the Mac app gets only new models and critical bug fixes until early 2027. Existing users can follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+Conductor is a Mac app that runs Claude Code, Codex, Cursor, and OpenCode in parallel workspaces. Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
 
 See [Paradev vs Conductor](/compare/superset-vs-conductor).
 
@@ -82,7 +82,7 @@ See [Paradev vs Herdr](/compare/superset-vs-herdr).
 ## How To Choose
 
 - For worktrees, review, automations, MCP and SDK control, and remote and cloud workspaces, choose **Paradev**.
-- **Conductor** is joining Meta and is closed to new users.
+- For a Mac app with managed cloud sandboxes, choose **Conductor**.
 - For open source with issue-tracker intake and many agent CLIs, choose **Emdash**.
 - For an open-source visual workspace with document editing, choose **Nimbalyst**.
 - To stay terminal-native, choose **Herdr**.

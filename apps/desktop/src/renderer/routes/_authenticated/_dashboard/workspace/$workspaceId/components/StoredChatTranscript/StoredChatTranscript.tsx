@@ -73,11 +73,9 @@ export function StoredChatTranscript({
 						approvals={[]}
 						groups={timeline}
 						hasOlder={false}
-						onDiscardPrompt={ignore}
 						onLoadOlder={noOlder}
 						onRequestItemBodies={ignore}
 						onRespond={ignore}
-						onRetryPrompt={ignore}
 						outbox={outbox}
 						sessionId={chatId}
 						snapshot={snapshot}

@@ -77,6 +77,9 @@ function parseClientMessage(data: unknown): ClientMessage | null {
 	try {
 		const raw = typeof data === "string" ? data : String(data);
 		const parsed = JSON.parse(raw);
+		if (parsed && typeof parsed === "object" && parsed.type === "ping") {
+			return { type: "ping" };
+		}
 		if (
 			parsed &&
 			typeof parsed === "object" &&
@@ -205,7 +208,9 @@ export class EventBus {
 		const message = parseClientMessage(data);
 		if (!message) return;
 
-		if (message.type === "fs:watch") {
+		if (message.type === "ping") {
+			sendMessage(socket, { type: "pong" });
+		} else if (message.type === "fs:watch") {
 			this.startFsWatch(socket, state, message.workspaceId);
 		} else if (message.type === "fs:unwatch") {
 			this.stopFsWatch(state, message.workspaceId);

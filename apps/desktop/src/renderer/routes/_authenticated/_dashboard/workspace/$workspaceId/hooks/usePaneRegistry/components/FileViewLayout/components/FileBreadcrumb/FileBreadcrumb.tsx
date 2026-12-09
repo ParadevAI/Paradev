@@ -14,6 +14,7 @@ import { toRelativeWorkspacePath } from "shared/absolute-paths";
 import { useSharedFileDocument } from "../../../../../../state/fileDocumentStore";
 import { BreadcrumbTree } from "./components/BreadcrumbTree";
 import { HiddenTrail } from "./components/HiddenTrail";
+import { getAncestorPath } from "./utils/getAncestorPath";
 
 const MIN_GAP_TO_ACTIONS = 64;
 const EDGE_GAP = 4;
@@ -43,9 +44,8 @@ export function FileBreadcrumb({
 		? toRelativeWorkspacePath(rootPath, filePath)
 		: filePath;
 	const segments = relativePath.split(/[\\/]/).filter(Boolean);
-	const base = rootPath?.replace(/[\\/]+$/, "") ?? "";
 	const pathOf = (count: number) =>
-		[base, ...segments.slice(0, count)].join("/") || "/";
+		getAncestorPath(filePath, segments.length - count);
 	const chipRef = useRef<HTMLDivElement>(null);
 	const measureRef = useRef<HTMLDivElement>(null);
 	const [visibleCount, setVisibleCount] = useState(segments.length);
@@ -193,7 +193,7 @@ export function FileBreadcrumb({
 			</div>
 			<div
 				ref={chipRef}
-				className="pointer-events-auto absolute top-2 left-2 z-10 flex h-7 max-w-[calc(100%-1rem)] items-center gap-1 overflow-hidden rounded-full border border-border/60 bg-background px-3 text-xs whitespace-nowrap text-muted-foreground shadow-sm"
+				className="ph-no-capture pointer-events-auto absolute top-2 left-2 z-10 flex h-7 max-w-[calc(100%-1rem)] items-center gap-1 overflow-hidden rounded-full border border-border/60 bg-background px-3 text-xs whitespace-nowrap text-muted-foreground shadow-sm"
 				style={maxWidth === null ? undefined : { maxWidth }}
 				title={filePath}
 			>

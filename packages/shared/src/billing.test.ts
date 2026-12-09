@@ -4,14 +4,17 @@ import {
 	catalogPlansFrom,
 	defaultMachineSize,
 	familyForPlan,
+	finiteSeatLimit,
 	fromAutumnRest,
 	gbHourPackPricePerGbHour,
 	gbHourPurchase,
+	gbHourPurchaseForUsd,
 	gbHourRatesOf,
 	isCloudUsageRefusal,
 	lineupRatePerGbHour,
 	machineSpec,
 	maxYearlyDiscount,
+	memberCapOf,
 	offeredMachineSizes,
 	offersYearlyDiscount,
 	planAllowsAutomations,
@@ -23,6 +26,7 @@ import {
 	resolveCurrentPlan,
 	seatPriceOf,
 	seatPricePerMonth,
+	subscriptionIsYearly,
 } from "./billing";
 import { LAUNCHED_TRIGGER_KINDS } from "./constants";
 
@@ -218,6 +222,7 @@ const lineup = planCatalogFromAutumn([
 		self_serve: true,
 		family: "ultra",
 		display_order: 3,
+		max_seats: 2147483647,
 	}),
 	parentPlan("ultra_annual", "ultra_seat_annual", {
 		self_serve: true,
@@ -228,6 +233,7 @@ const lineup = planCatalogFromAutumn([
 		self_serve: true,
 		family: "pro",
 		display_order: 1,
+		max_seats: 5,
 	}),
 	parentPlan("pro_v2", "pro_seat", {
 		self_serve: true,
@@ -268,6 +274,31 @@ describe("planCatalogFromAutumn", () => {
 		expect(ultra.advertisedGbHoursPerSeat).toBe(4000);
 	});
 
+	test("a family takes its member cap from any of its plans", () => {
+		const [pro, ultra] = lineup;
+		expect(pro?.maxSeats).toBe(5);
+		expect(ultra?.maxSeats).toBe(2147483647);
+		expect(finiteSeatLimit(pro?.maxSeats)).toBe(5);
+		expect(finiteSeatLimit(ultra?.maxSeats)).toBeNull();
+		expect(finiteSeatLimit(null)).toBeNull();
+	});
+
+	test("a customer's max_seats raises the plan's cap but never lowers or adds one", () => {
+		const pro = { max_seats: 5 };
+		const team = { max_seats: 2147483647 };
+		expect(memberCapOf(pro, null)).toBe(5);
+		expect(memberCapOf(pro, { max_seats: 25 })).toBe(25);
+		expect(memberCapOf(pro, { max_seats: 3 })).toBe(5);
+		expect(memberCapOf(team, { max_seats: 25 })).toBeNull();
+		expect(memberCapOf({}, { max_seats: 25 })).toBeNull();
+	});
+
+	test("a cap is a whole number of members; anything else declares none", () => {
+		expect(memberCapOf({ max_seats: 5.5 }, null)).toBe(5);
+		expect(memberCapOf({ max_seats: "5" }, null)).toBeNull();
+		expect(memberCapOf({ max_seats: 0 }, null)).toBeNull();
+	});
+
 	test("a GB-hour purchase rounds up to whole pack units, never past the maximum", () => {
 		const perGbHour = { gbMinutes: 60, price: 0.06 };
 		expect(gbHourPurchase(perGbHour, 500)).toEqual({
@@ -282,6 +313,19 @@ describe("planCatalogFromAutumn", () => {
 		expect(gbHourPurchase(perGbHour, 50_000)).toEqual({
 			gbMinutes: 1_800_000,
 			price: 1800,
+		});
+	});
+
+	test("dollars buy whole pack units, never more than the amount, inside the purchase range", () => {
+		const perGbHour = { gbMinutes: 60, price: 0.06 };
+		expect(gbHourPurchaseForUsd(perGbHour, 50)?.gbMinutes).toBe(833 * 60);
+		expect(gbHourPurchaseForUsd(perGbHour, 50)?.price).toBeCloseTo(49.98);
+		expect(gbHourPurchaseForUsd(perGbHour, 30)?.gbMinutes).toBe(500 * 60);
+		expect(gbHourPurchaseForUsd(perGbHour, 5)).toBeNull();
+		expect(gbHourPurchaseForUsd(perGbHour, 2000)).toBeNull();
+		expect(gbHourPurchaseForUsd({ gbMinutes: 6000, price: 6 }, 11)).toEqual({
+			gbMinutes: 6000,
+			price: 6,
 		});
 	});
 
@@ -325,6 +369,7 @@ describe("planCatalogFromAutumn", () => {
 		});
 		expect(familyForPlan(lineup, "pro_v2_annual")).toMatchObject({
 			interval: "year",
+			plan: { id: "pro_v2_annual" },
 		});
 		expect(familyForPlan(lineup, "enterprise")).toBeNull();
 	});
@@ -562,5 +607,29 @@ describe("gbHourRatesOf", () => {
 				undefined,
 			).boughtPerGbHour,
 		).toBeCloseTo(0.04);
+	});
+});
+
+describe("subscriptionIsYearly", () => {
+	test("reads the billing interval first", () => {
+		expect(subscriptionIsYearly({ billingInterval: "year" })).toBe(true);
+		expect(subscriptionIsYearly({ billingInterval: "month" })).toBe(false);
+	});
+
+	test("falls back to the period length for rows without an interval", () => {
+		const start = new Date("2026-01-01T00:00:00Z");
+		expect(
+			subscriptionIsYearly({
+				periodStart: start,
+				periodEnd: new Date("2027-01-01T00:00:00Z"),
+			}),
+		).toBe(true);
+		expect(
+			subscriptionIsYearly({
+				periodStart: start,
+				periodEnd: new Date("2026-02-01T00:00:00Z"),
+			}),
+		).toBe(false);
+		expect(subscriptionIsYearly({})).toBeNull();
 	});
 });

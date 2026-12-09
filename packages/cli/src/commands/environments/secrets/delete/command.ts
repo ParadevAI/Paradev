@@ -1,6 +1,10 @@
-import { CLIError, positional, string } from "@superset/cli-framework";
+import { positional, string } from "@superset/cli-framework";
+import { environmentsSecretsDelete } from "@superset/tools/operations/environments/secrets/delete";
 import { command } from "../../../../lib/command";
-import { resolveEnvironment } from "../../../../lib/environments";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 export default command({
 	sandbox: false,
@@ -11,24 +15,13 @@ export default command({
 			"Environment ID (see: paradev environments list); required when the organization has several",
 		),
 	},
-	run: async ({ ctx, args, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const environment = await resolveEnvironment(
-			ctx.api,
-			organizationId,
-			options.environment,
-		);
-		const key = args.name as string;
-		await ctx.api.environment.secrets.remove.mutate({
-			environmentId: environment.id,
-			key,
-		});
-		return {
-			data: { environment: environment.name, key },
-			message: `Deleted ${key} from ${environment.name}`,
-		};
-	},
+	run: async ({ ctx, args, options }) =>
+		runOperation(
+			environmentsSecretsDelete,
+			{
+				environmentId: options.environment ?? undefined,
+				key: args.name as string,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

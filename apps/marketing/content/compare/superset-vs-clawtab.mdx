@@ -1,6 +1,6 @@
 ---
 title: "Paradev vs ClawTab (2026): tmux control plane or agent workspace app?"
-description: "Compare Paradev and ClawTab for running Claude Code and Codex, checking on agents from an iPhone or iPad, scheduling jobs, review, pricing, and licensing."
+description: "Paradev vs ClawTab: a desktop app with a worktree per task, or a tmux control plane. Phone access, schedules, and pricing."
 date: 2026-10-07
 lastUpdated: 2026-11-05
 type: "1v1"
@@ -68,7 +68,7 @@ Both apps run on iPhone and iPad. ClawTab still reaches more devices: its web ap
 
 ClawTab pairs Mac and Linux hosts. You can pay $4.99/month for its hosted relay or run your own. Its Remote page says connections use TLS through the shared relay and that the relay can read terminal content.
 
-Paradev connects hosts through its relay. A headless machine runs `superset start --daemon`. On Pro, an organization shares hosts and grants access per member. Paradev never proxies model calls. Its [remote access docs](https://docs.paradev.com/remote-access) recommend a separate machine for shared work, because remote access makes that machine's files and terminals reachable. You can also run the host on a Linux server in your own cloud account with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud); it needs no inbound ports. [Cloud workspaces](/cloud) run in a sandbox that Paradev manages.
+Paradev connects hosts through its relay. A headless machine runs `paradev start --daemon`. On Pro, an organization shares hosts and grants access per member. Paradev never proxies model calls. Its [remote access docs](https://docs.paradev.com/remote-access) recommend a separate machine for shared work, because remote access makes that machine's files and terminals reachable. You can also run the host on a Linux server in your own cloud account with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud); it needs no inbound ports. [Cloud workspaces](/cloud) run in a sandbox that Paradev manages.
 
 ## Pricing
 

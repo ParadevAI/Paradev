@@ -48,16 +48,24 @@ export function setupAgentIntegrations(
 
 	fs.mkdirSync(getBinDir(), { recursive: true });
 	fs.mkdirSync(getHooksDir(), { recursive: true });
-	fs.mkdirSync(getZshDir(), { recursive: true });
-	fs.mkdirSync(getBashDir(), { recursive: true });
 	fs.mkdirSync(getOpenCodePluginDir(), { recursive: true });
 
 	setupAgentCapabilities({ disabledAgentIds, disabledSkillIds });
-
-	runSetupAction("zsh-wrapper", createZshWrapper);
-	runSetupAction("bash-wrapper", createBashWrapper);
+	setupShellWrappers();
 
 	console.log("[agent-setup] Agent integrations provisioned");
+}
+
+/** Writes the terminal shell wrappers, which live only under the app home. */
+export function setupShellWrappers(): void {
+	runSetupAction("zsh-wrapper", () => {
+		fs.mkdirSync(getZshDir(), { recursive: true });
+		createZshWrapper();
+	});
+	runSetupAction("bash-wrapper", () => {
+		fs.mkdirSync(getBashDir(), { recursive: true });
+		createBashWrapper();
+	});
 }
 
 export { setupSingleAgent, teardownSingleAgent };
@@ -66,15 +74,23 @@ export {
 	ensureClaudeManagedHooksAt,
 	ensureCodexManagedHooksAt,
 } from "./agent-wrappers-claude-codex-opencode";
+export { resolveAmbientCodexHome } from "./ambient-config-dirs";
 export {
 	type ProfileProvisionReport,
 	provisionClaudeProfile,
 	provisionCodexProfile,
-	resolveAmbientCodexHome,
 } from "./provider-profiles";
 
 export { getCommandShellArgs, getShellArgs, getShellEnv };
 
+export {
+	type AgentBinary,
+	isExecutableFile,
+	isWrapperBinDir,
+	meetsMinVersion,
+	parseAgentVersion,
+	resolveAgentBinary,
+} from "./agent-binary";
 export { getWrapperPath } from "./agent-wrappers-common";
 export {
 	getAgentSetupTemplatesDir,
@@ -101,6 +117,11 @@ export {
 	readInstalledVersions,
 	writeInstalledPlugins,
 } from "./installed-plugins";
+export {
+	isManagedCodingAgent,
+	type ManagedCodingAgent,
+	managedAgentBinaryPath,
+} from "./managed-agent-binaries";
 export {
 	hashMcpServerValue,
 	readExternallyConfiguredMcpServers,

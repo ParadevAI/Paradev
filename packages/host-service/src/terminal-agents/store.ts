@@ -4,7 +4,7 @@ import {
 	type AgentDefinitionId,
 	isBuiltinAgentId,
 } from "@superset/shared/agent-catalog";
-import { logBoxEvent } from "../sentry";
+import { mapEventType } from "../events/map-event-type";
 import {
 	getSubagentHarness,
 	readSubagentTranscript,
@@ -245,12 +245,6 @@ export class TerminalAgentStore extends EventEmitter {
 		this.byTerminal.set(terminalId, next);
 		this.persistence?.upsert(next);
 		this.emit("change", workspaceId);
-		this.noteActivity(workspaceId);
-	}
-
-	/** An agent did something; the sandbox keepalive listens for this. */
-	noteActivity(workspaceId: string): void {
-		this.emit("activity", workspaceId);
 	}
 
 	recordChatEvent(
@@ -288,7 +282,6 @@ export class TerminalAgentStore extends EventEmitter {
 				: {}),
 		});
 		this.emit("change", input.workspaceId);
-		this.noteActivity(input.workspaceId);
 	}
 
 	updateChat(
@@ -326,7 +319,9 @@ export class TerminalAgentStore extends EventEmitter {
 	/**
 	 * A hook fired inside a subagent of the terminal's agent. Any event keeps
 	 * the child live (lost SubagentStarts self-heal on its next tool call);
-	 * a stop drops it. Never touches the parent binding's lifecycle state.
+	 * a stop drops it. Never touches the parent binding's stored lifecycle
+	 * state; a child blocked on a permission prompt shows through reads until
+	 * its next event.
 	 */
 	recordSubagentEvent(input: RecordSubagentEventInput): void {
 		const {
@@ -353,7 +348,6 @@ export class TerminalAgentStore extends EventEmitter {
 				endedAt: occurredAt,
 			});
 			this.emit("change", workspaceId);
-			this.noteActivity(workspaceId);
 			return;
 		}
 
@@ -373,6 +367,9 @@ export class TerminalAgentStore extends EventEmitter {
 					? existing.startedAt
 					: occurredAt,
 			lastEventAt: occurredAt,
+			...(mapEventType(eventType) === "PermissionRequest"
+				? { awaitingPermissionSince: occurredAt }
+				: {}),
 		};
 		if (roster) {
 			roster.set(subagentId, next);
@@ -385,7 +382,6 @@ export class TerminalAgentStore extends EventEmitter {
 			this.subagentsByTerminal.set(terminalId, new Map([[subagentId, next]]));
 		}
 		this.emit("change", workspaceId);
-		this.noteActivity(workspaceId);
 	}
 
 	/**
@@ -486,6 +482,12 @@ export class TerminalAgentStore extends EventEmitter {
 			if (binding.workspaceId !== workspaceId) continue;
 			if (onlyTerminalId !== undefined && terminalId !== onlyTerminalId)
 				continue;
+			if (this.persistence?.getEnded?.(terminalId)) {
+				this.byTerminal.delete(terminalId);
+				this.subagentsByTerminal.delete(terminalId);
+				continue;
+			}
+			if (this.clearSubagentPermissionWaits(terminalId)) changed = true;
 			if (binding.lastEventType === "Stop") continue;
 			const next: TerminalAgentBinding = { ...binding, lastEventType: "Stop" };
 			this.byTerminal.set(terminalId, next);
@@ -508,6 +510,19 @@ export class TerminalAgentStore extends EventEmitter {
 			changed = true;
 		}
 		if (changed) this.emit("change", workspaceId);
+	}
+
+	private clearSubagentPermissionWaits(terminalId: string): boolean {
+		const roster = this.subagentsByTerminal.get(terminalId);
+		if (!roster) return false;
+		let cleared = false;
+		for (const [subagentId, subagent] of roster) {
+			if (subagent.awaitingPermissionSince === undefined) continue;
+			const { awaitingPermissionSince: _cleared, ...rest } = subagent;
+			roster.set(subagentId, rest);
+			cleared = true;
+		}
+		return cleared;
 	}
 
 	get(terminalId: string): TerminalAgentBinding | undefined {
@@ -573,6 +588,8 @@ export class TerminalAgentStore extends EventEmitter {
 	/**
 	 * Attach the terminal's live subagents to a binding read. Stale entries
 	 * are dropped here rather than on a timer so the store stays passive.
+	 * A child's permission prompt blocks the terminal on the user, so the
+	 * read reports it over whatever the parent last did.
 	 */
 	private withRuntimeState(
 		binding: TerminalAgentBinding,
@@ -593,7 +610,22 @@ export class TerminalAgentStore extends EventEmitter {
 		const live = [...roster.values()]
 			.filter((subagent) => subagent.endedAt === undefined)
 			.sort((a, b) => a.startedAt - b.startedAt);
-		return live.length > 0 ? { ...binding, subagents: live } : binding;
+		if (live.length === 0) return binding;
+		const blockedSince = live.reduce(
+			(latest, subagent) =>
+				Math.max(latest, subagent.awaitingPermissionSince ?? 0),
+			0,
+		);
+		return {
+			...binding,
+			subagents: live,
+			...(blockedSince > 0
+				? {
+						lastEventType: "PermissionRequest",
+						lastEventAt: Math.max(binding.lastEventAt, blockedSince),
+					}
+				: {}),
+		};
 	}
 
 	/**
@@ -609,9 +641,10 @@ export class TerminalAgentStore extends EventEmitter {
 		const now = Date.now();
 		for (const [id, subagent] of roster) {
 			const expired =
-				subagent.endedAt === undefined
-					? subagent.lastEventAt < now - SUBAGENT_STALE_MS
-					: subagent.endedAt < now - SUBAGENT_ENDED_RETENTION_MS;
+				subagent.endedAt !== undefined
+					? subagent.endedAt < now - SUBAGENT_ENDED_RETENTION_MS
+					: subagent.awaitingPermissionSince === undefined &&
+						subagent.lastEventAt < now - SUBAGENT_STALE_MS;
 			if (expired) roster.delete(id);
 		}
 		if (roster.size === 0) {
@@ -660,13 +693,12 @@ export class TerminalAgentStore extends EventEmitter {
 		this.byTerminal.delete(terminalId);
 		this.subagentsByTerminal.delete(terminalId);
 		if (existing) {
-			logBoxEvent("agent.ended", {
-				"agent.id": isBuiltinAgentId(existing.agentId)
-					? existing.agentId
-					: "custom",
-				"agent.end_reason": reason,
-				ms: endedAt - existing.startedAt,
-			});
+			console.log(
+				"[terminal-agents] agent ended (agent, reason, ms):",
+				isBuiltinAgentId(existing.agentId) ? existing.agentId : "custom",
+				reason,
+				endedAt - existing.startedAt,
+			);
 		}
 
 		let marked: { workspaceId: string } | undefined;

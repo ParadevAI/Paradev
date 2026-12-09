@@ -1,5 +1,5 @@
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
-import { caught } from "../box-log-filter";
+import * as Sentry from "@sentry/node";
 
 const VITALS_INTERVAL_MS = 60_000;
 const LOOP_DELAY_RESOLUTION_MS = 20;
@@ -27,7 +27,9 @@ function countByType(types: string[]): Record<string, number> {
 
 /**
  * Logs one `[host-service:vitals]` JSON line a minute to stdout, which lands
- * in host-service.log. Returns a stop function.
+ * in host-service.log, and sends the numbers as `host-service.vitals` log
+ * attributes. `console.debug` is not sent as a box log line, so the numbers
+ * leave the box once. Returns a stop function.
  */
 export function startVitalsLog(): () => void {
 	const loopDelay = monitorEventLoopDelay({
@@ -65,9 +67,21 @@ export function startVitalsLog(): () => void {
 			};
 			lastUtilization = utilization;
 			loopDelay.reset();
-			console.log("[host-service:vitals]", JSON.stringify(vitals));
+			console.debug("[host-service:vitals]", JSON.stringify(vitals));
+			Sentry.logger.info("host-service.vitals", {
+				"vitals.uptime_s": vitals.uptimeSeconds,
+				"vitals.rss_mb": vitals.memoryMb.rss,
+				"vitals.heap_used_mb": vitals.memoryMb.heapUsed,
+				"vitals.heap_total_mb": vitals.memoryMb.heapTotal,
+				"vitals.external_mb": vitals.memoryMb.external,
+				"vitals.array_buffers_mb": vitals.memoryMb.arrayBuffers,
+				"vitals.event_loop_p50_ms": vitals.eventLoop.delayP50Ms,
+				"vitals.event_loop_p99_ms": vitals.eventLoop.delayP99Ms,
+				"vitals.event_loop_max_ms": vitals.eventLoop.delayMaxMs,
+				"vitals.busy_share": vitals.eventLoop.busyShare,
+			});
 		} catch (error) {
-			console.warn("[host-service:vitals] sample failed:", caught(error));
+			console.warn("[host-service:vitals] sample failed:", error);
 		}
 	}, VITALS_INTERVAL_MS);
 	timer.unref();

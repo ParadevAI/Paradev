@@ -90,8 +90,6 @@ export type TranscriptProps = {
 	onRespond: (approvalId: string, decision: Decision) => void;
 	onFork?: ((target: ChatForkTarget) => void) | undefined;
 	canForkToWorktree?: boolean;
-	onRetryPrompt: (clientId: string) => void;
-	onDiscardPrompt: (clientId: string) => void;
 	/** The pane has focus, so ⌘F opens the find bar here. */
 	isActive?: boolean;
 	/** The reader closed the find bar; focus belongs back in the composer. */
@@ -140,12 +138,10 @@ export function Transcript({
 	hasOlder,
 	isActive = false,
 	onCloseFind,
-	onDiscardPrompt,
 	onFork,
 	onLoadOlder,
 	onRequestItemBodies,
 	onRespond,
-	onRetryPrompt,
 	onMessageRevealed,
 	onQuote,
 	outbox,
@@ -343,11 +339,8 @@ export function Transcript({
 			carriedRowKey,
 		],
 		observeRow,
-		find: {
-			isOpen: find.isOpen,
-			mountsAll: findMountsAll,
-			awayFromEnd: scrollable.end,
-		},
+		awayFromEnd: scrollable.end,
+		find: { isOpen: find.isOpen, mountsAll: findMountsAll },
 	});
 	const { holdRevealUntilScrollEnds } = transcriptWindow;
 
@@ -389,10 +382,8 @@ export function Transcript({
 					key={row.key}
 					lastReply={inlineReplyKeys.has(row.key)}
 					messageId={rowMessageId(row)}
-					onDiscardPrompt={onDiscardPrompt}
 					onFork={onFork}
 					onRespond={onRespond}
-					onRetryPrompt={onRetryPrompt}
 					onToggleEntry={onToggleEntry}
 					rendered={
 						recent ||
@@ -432,7 +423,7 @@ export function Transcript({
 				<MessageScroller.Viewport
 					aria-label={t({ message: "Messages" })}
 					className={cn(
-						"min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
+						"ph-no-capture min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
 						CHAT_SCROLLER_GUTTER_CLASSNAME,
 					)}
 					onCopy={copySourceText}
@@ -482,10 +473,10 @@ export function Transcript({
 				<div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center">
 					<ScrollToBottomButton />
 				</div>
-				{replySelection.selection && onQuote && (
+				{replySelection.selection && onQuote && viewport && (
 					<ReplySelectionToolbar
 						anchor={replySelection.selection.anchor}
-						bounds={replySelection.selection.bounds}
+						boundary={viewport}
 						onAddToChat={() => replySelection.commit(onQuote)}
 						onCopied={replySelection.dismiss}
 						ref={replySelection.toolbarRef}

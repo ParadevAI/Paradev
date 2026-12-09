@@ -2,6 +2,7 @@ import type {
 	UsageAccount,
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
+import type { PdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 import { isModelScopedWindow } from "../isModelScopedWindow";
 
 const RAIL_AGENT_ORDER: UsageAccount["agent"][] = [
@@ -16,7 +17,7 @@ export const MAX_RAIL_USAGE_ACCOUNTS = 2;
 const MAX_RINGS_PER_ACCOUNT = 2;
 
 export interface RailUsageEntry {
-	account: UsageAccount;
+	account: UsageAccount | PdevUsageAccount;
 	rings: UsageQuotaWindow[];
 }
 
@@ -36,8 +37,9 @@ function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
 
 export function selectRailUsage(
 	accounts: ReadonlyArray<UsageAccount>,
+	pdev: PdevUsageAccount | null = null,
 ): RailUsageEntry[] {
-	return RAIL_AGENT_ORDER.flatMap((agent) => {
+	const entries: RailUsageEntry[] = RAIL_AGENT_ORDER.flatMap((agent) => {
 		const readable = accounts.filter(
 			(account) =>
 				account.agent === agent &&
@@ -50,4 +52,8 @@ export function selectRailUsage(
 		const rings = ringWindows(account.windows);
 		return rings.length > 0 ? [{ account, rings }] : [];
 	}).slice(0, MAX_RAIL_USAGE_ACCOUNTS);
+	const pdevRings = pdev ? ringWindows(pdev.windows) : [];
+	if (pdev && pdevRings.length > 0)
+		entries.push({ account: pdev, rings: pdevRings });
+	return entries;
 }

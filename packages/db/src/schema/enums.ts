@@ -186,6 +186,7 @@ export const environmentBuildTriggerValues = [
 	"manual",
 	"daily",
 	"promote",
+	"release",
 ] as const;
 export type EnvironmentBuildTrigger =
 	(typeof environmentBuildTriggerValues)[number];
@@ -233,6 +234,7 @@ export const automationRunErrorCodeValues = [
 	"cloud_access_denied",
 	"cloud_environment_unusable",
 	"cloud_usage_limit_reached",
+	"host_timeout",
 ] as const;
 export const automationRunErrorCodeEnum = z.enum(automationRunErrorCodeValues);
 export type AutomationRunErrorCode = z.infer<typeof automationRunErrorCodeEnum>;

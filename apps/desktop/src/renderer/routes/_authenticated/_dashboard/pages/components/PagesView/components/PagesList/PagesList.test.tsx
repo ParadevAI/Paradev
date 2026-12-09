@@ -22,6 +22,7 @@ const { act, cleanup, fireEvent, render, waitFor } = await import(
 );
 const { cloudTrpc } = await import("renderer/lib/cloud-trpc");
 const { PagesList } = await import("./PagesList");
+const { Toaster, toast } = await import("@superset/ui/sonner");
 
 type Input = Record<string, unknown>;
 
@@ -53,6 +54,8 @@ function page(id: string) {
 		url: `https://app.superset.sh/page/page-${id}`,
 		thumbnailUrl: null,
 		visibility: "org",
+		organizationRole: "comment",
+		archivedAt: null,
 		createdAt: new Date("2026-01-01T00:00:00Z"),
 		updatedAt: new Date("2026-01-01T00:00:00Z"),
 		latestVersion: 1,
@@ -69,6 +72,7 @@ let countsInputs: Input[] = [];
 let deleteInputs: Input[] = [];
 let answerList: (input: Input) => ListPage | Promise<ListPage>;
 let answerCounts: () => Counts | Promise<Counts>;
+let answerDelete: () => unknown;
 let counts: Counts;
 
 const link: TRPCLink<AppRouter> = () => (call) =>
@@ -82,7 +86,7 @@ const link: TRPCLink<AppRouter> = () => (call) =>
 				}
 				if (call.op.path === "page.delete") {
 					deleteInputs.push(input);
-					return { success: true };
+					return answerDelete();
 				}
 				if (call.op.path === "page.counts") {
 					countsInputs.push(input);
@@ -118,6 +122,7 @@ intersectionObserverHost.IntersectionObserver = TestIntersectionObserver;
 
 const onScopeChange = mock((_scope: string) => {});
 const onSearchChange = mock((_search: string) => {});
+const onShowArchived = mock(() => {});
 const PINS = ["pin-1", "pin-2"];
 
 function renderList({
@@ -125,6 +130,8 @@ function renderList({
 	search = "",
 	authorId = null as string | null,
 	workspaceId = null as string | null,
+	projectId = null as string | null,
+	archived = false,
 	currentUserId = undefined as string | undefined,
 	onTogglePin = mock((_pageId: string) => {}),
 } = {}) {
@@ -141,6 +148,10 @@ function renderList({
 				scope={scope}
 				authorId={authorId}
 				workspaceId={workspaceId}
+				projectId={projectId}
+				archived={archived}
+				onProjectChange={mock()}
+				onShowArchived={onShowArchived}
 				onSearchChange={onSearchChange}
 				onScopeChange={onScopeChange}
 				onAuthorChange={mock()}
@@ -151,10 +162,14 @@ function renderList({
 				favoritePageIdSet={new Set(PINS)}
 				onTogglePin={onTogglePin}
 				workspaceNames={new Map([["ws-1", "Workspace One"]])}
+				workspaceProjects={
+					new Map([["ws-1", { id: "project-1", name: "Project One" }]])
+				}
 				creatingWithAgent={false}
 				onCreateWithAgent={mock()}
 				searchDebounceMs={5}
 			/>
+			<Toaster />
 		</cloudTrpc.Provider>,
 	);
 	const settled = () =>
@@ -181,6 +196,7 @@ const loadedPages = (view: ReturnType<typeof render>) =>
 beforeEach(() => {
 	onScopeChange.mockClear();
 	onSearchChange.mockClear();
+	onShowArchived.mockClear();
 	observed = [];
 	listInputs = [];
 	countsInputs = [];
@@ -199,9 +215,13 @@ beforeEach(() => {
 	};
 	answerList = () => ({ items: [page("a")], nextCursor: null });
 	answerCounts = () => counts;
+	answerDelete = () => ({ success: true });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	toast.dismiss();
+});
 afterAll(async () => {
 	intersectionObserverHost.IntersectionObserver = realIntersectionObserver;
 });
@@ -228,6 +248,18 @@ describe("PagesList server-side filtering", () => {
 	test("asks for the pinned tab by id, because pins are not a server column", async () => {
 		await renderList({ scope: "pinned" }).settled();
 		expect(listInputs[0]).toMatchObject({ scope: "all", ids: PINS });
+	});
+
+	test("asks for archived pages only when the Archived filter is on", async () => {
+		await renderList({ archived: true }).settled();
+		expect(listInputs[0]).toMatchObject({ archived: true });
+		expect(countsInputs[0]).toMatchObject({ archived: true });
+	});
+
+	test("resolves a project to its workspaces that have pages", async () => {
+		await renderList({ projectId: "project-1" }).settled();
+		expect(listInputs[0]).toMatchObject({ workspaceIds: ["ws-1"] });
+		expect(listInputs[0]?.workspaceId).toBeUndefined();
 	});
 
 	test("asks for one batch, not the whole organization", async () => {
@@ -397,6 +429,39 @@ describe("PagesList pinned tab", () => {
 	});
 });
 
+describe("PagesList archived filter", () => {
+	test("pressing Archived asks the route to switch, which clears the rest", async () => {
+		const { view, settled } = renderList({ search: "report" });
+		await settled();
+		fireEvent.mouseDown(view.getByRole("tab", { name: "Archived" }), {
+			button: 0,
+			ctrlKey: false,
+		});
+		expect(onShowArchived).toHaveBeenCalledTimes(1);
+	});
+
+	test("a scope tab leaves the archived view through the scope change", async () => {
+		const { view, settled } = renderList({ archived: true });
+		await settled();
+		expect(
+			view.getByRole("tab", { name: "Archived" }).getAttribute("data-state"),
+		).toBe("active");
+		fireEvent.mouseDown(view.getByRole("tab", { name: /Team/ }), {
+			button: 0,
+			ctrlKey: false,
+		});
+		expect(onScopeChange).toHaveBeenCalledWith("team");
+		expect(onShowArchived).not.toHaveBeenCalled();
+	});
+
+	test("shows the pinned tab from the local pins before the counts answer", async () => {
+		answerCounts = neverAnswers;
+		const { view } = renderList();
+		await waitFor(() => expect(listInputs.length).toBeGreaterThan(0));
+		expect(view.queryByRole("tab", { name: /Pinned/ })).not.toBeNull();
+	});
+});
+
 describe("PagesList delete", () => {
 	async function deleteOwnPage(pageId: string) {
 		answerList = () => ({
@@ -430,5 +495,120 @@ describe("PagesList delete", () => {
 	test("leaves the pins alone when the deleted page was not pinned", async () => {
 		const onTogglePin = await deleteOwnPage("a");
 		expect(onTogglePin).not.toHaveBeenCalled();
+	});
+});
+
+describe("PagesList delete dialog", () => {
+	async function renderOwnPages(ids: string[]) {
+		answerList = () => ({
+			items: ids.map((id) => ({ ...page(id), createdByUserId: "owner" })),
+			nextCursor: null,
+		});
+		const { view, settled } = renderList({ currentUserId: "owner" });
+		await settled();
+		return view;
+	}
+
+	async function askToDelete(view: ReturnType<typeof render>, id: string) {
+		const trigger = view.getByRole("button", {
+			name: `Actions for Page ${id}`,
+		});
+		fireEvent.pointerDown(trigger, { button: 0, pointerType: "mouse" });
+		fireEvent.click(await view.findByRole("menuitem", { name: /Delete/ }));
+		await view.findByRole("alertdialog");
+		return trigger;
+	}
+
+	test("mounts one dialog for the grid, for the card that asked", async () => {
+		const view = await renderOwnPages(["a", "b", "c"]);
+		expect(view.queryByRole("alertdialog")).toBeNull();
+		await askToDelete(view, "b");
+		expect(view.getAllByRole("alertdialog")).toHaveLength(1);
+		expect(view.getByRole("alertdialog").textContent).toContain("Page b");
+	});
+
+	test("gives focus back to the card's menu button after Cancel", async () => {
+		const view = await renderOwnPages(["a", "b"]);
+		const trigger = await askToDelete(view, "b");
+		fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(view.queryByRole("alertdialog")).toBeNull());
+		await waitFor(() => expect(document.activeElement === trigger).toBe(true));
+	});
+
+	test("gives focus back to the card's menu button after Escape", async () => {
+		const view = await renderOwnPages(["a", "b"]);
+		const trigger = await askToDelete(view, "a");
+		fireEvent.keyDown(view.getByRole("alertdialog"), { key: "Escape" });
+		await waitFor(() => expect(view.queryByRole("alertdialog")).toBeNull());
+		await waitFor(() => expect(document.activeElement === trigger).toBe(true));
+	});
+
+	test("opens for the next card it is asked for", async () => {
+		const view = await renderOwnPages(["a", "b"]);
+		await askToDelete(view, "a");
+		fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(view.queryByRole("alertdialog")).toBeNull());
+		await askToDelete(view, "b");
+		expect(view.getByRole("alertdialog").textContent).toContain("Page b");
+		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
+		await waitFor(() => expect(deleteInputs).toEqual([{ id: "b" }]));
+	});
+
+	test("stays open, says why and keeps the card when the delete fails", async () => {
+		answerDelete = () => {
+			throw new Error("A publish is in progress");
+		};
+		const view = await renderOwnPages(["a"]);
+		await askToDelete(view, "a");
+		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
+		await waitFor(() => expect(deleteInputs).toEqual([{ id: "a" }]));
+		expect(await view.findByText("A publish is in progress")).toBeTruthy();
+		await waitFor(() =>
+			expect(
+				view
+					.getByRole("button", { name: "Delete page" })
+					.hasAttribute("disabled"),
+			).toBe(false),
+		);
+		expect(view.getByRole("alertdialog")).toBeTruthy();
+		expect(view.getByText("Page a")).toBeTruthy();
+	});
+
+	test("gives focus to the card's menu button after a failed delete put the card back", async () => {
+		let refuse = () => {};
+		answerDelete = () =>
+			new Promise((_, reject) => {
+				refuse = () => reject(new Error("A publish is in progress"));
+			});
+		const view = await renderOwnPages(["a"]);
+		await askToDelete(view, "a");
+		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
+		await waitFor(() =>
+			expect(
+				view.queryByRole("button", { name: "Actions for Page a" }),
+			).toBeNull(),
+		);
+		await act(async () => refuse());
+		await view.findByText("A publish is in progress");
+		await waitFor(() =>
+			expect(
+				view.getByRole("button", { name: "Cancel" }).hasAttribute("disabled"),
+			).toBe(false),
+		);
+		fireEvent.click(view.getByRole("button", { name: "Cancel" }));
+		await waitFor(() => expect(view.queryByRole("alertdialog")).toBeNull());
+		const trigger = view.getByRole("button", { name: "Actions for Page a" });
+		await waitFor(() => expect(document.activeElement === trigger).toBe(true));
+	});
+
+	test("does not close on Escape while the delete is in flight", async () => {
+		answerDelete = neverAnswers;
+		const view = await renderOwnPages(["a", "b"]);
+		await askToDelete(view, "a");
+		fireEvent.click(view.getByRole("button", { name: "Delete page" }));
+		await view.findByRole("button", { name: "Deleting…" });
+		fireEvent.keyDown(view.getByRole("alertdialog"), { key: "Escape" });
+		expect(view.getByRole("alertdialog").textContent).toContain("Page a");
+		expect(view.getByRole("button", { name: "Deleting…" })).toBeTruthy();
 	});
 });

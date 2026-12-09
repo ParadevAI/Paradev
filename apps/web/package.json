@@ -53,6 +53,7 @@
 	},
 	"devDependencies": {
 		"@lingui/swc-plugin": "6.7.1",
+		"@storybook/react-vite": "11.0.1",
 		"@superset/typescript": "workspace:*",
 		"@tailwindcss/postcss": "4.2.2",
 		"@types/bun": "1.4.3",
@@ -61,6 +62,7 @@
 		"@types/react-dom": "19.2.3",
 		"babel-plugin-react-compiler": "1.0.0",
 		"dotenv": "17.3.1",
+		"storybook": "11.0.1",
 		"tailwindcss": "4.2.2",
 		"typescript": "7.0.2"
 	}

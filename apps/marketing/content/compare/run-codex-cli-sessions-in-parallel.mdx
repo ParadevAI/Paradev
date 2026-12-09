@@ -1,7 +1,8 @@
 ---
-title: "How to Run Codex CLI Sessions in Parallel: Terminal Workspace, Subagents, and Remote Control"
-description: "Codex CLI 0.171.0 shipped on November 20, 2026 with the terminal workspace on by default, /rc for remote control, and codex exec --remote. How to use them to run several Codex sessions at once, and how to do the same in Paradev."
+title: "How to Run Codex CLI Sessions in Parallel: Terminal Workspace, Cloud Chats, and Remote Control"
+description: "Run several Codex CLI sessions at once with worktrees, the terminal workspace, codex --cloud, and /rc, or side by side in Paradev."
 date: 2026-11-20
+lastUpdated: 2026-12-04
 type: "tutorial"
 competitors:
   - codex
@@ -9,6 +10,9 @@ competitors:
 keywords:
   - codex cli parallel sessions
   - codex cli 0.171.0
+  - codex cli 0.174.0
+  - codex --cloud
+  - codex cloud tasks
   - codex terminal workspace
   - codex remote control
   - codex /rc
@@ -17,7 +21,7 @@ keywords:
   - run codex in parallel
 ---
 
-To run several Codex CLI sessions in parallel, give each task its own Git worktree and branch and start one `codex` session in each. From Codex CLI 0.171.0, the terminal workspace is on by default: `/agents` opens the agent command center, `/side` opens a side chat, and the sidebar lists each subagent with its status. `/rc` turns on remote control so a paired device can reach sessions on your computer. In Paradev, create one workspace per task with Codex as the agent, or run `superset ws create` with `--agent codex` and a `--prompt` once per task ([full commands below](#run-parallel-codex-sessions-in-paradev)). Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+To run several Codex CLI sessions in parallel, give each task its own Git worktree and branch and start one `codex` session in each. From Codex CLI 0.171.0, the terminal workspace is on by default: `/agents` opens the agent command center, `/side` opens a side chat, and the sidebar lists each subagent with its status. `/rc` turns on remote control so a paired device can reach sessions on your computer. From Codex CLI 0.174.0, `codex --cloud` starts a chat that runs in Codex Cloud, and `/agents` lists local and Cloud tasks together. In Paradev, create one workspace per task with Codex as the agent, or run `paradev ws create` with `--agent codex` and a `--prompt` once per task ([full commands below](#run-parallel-codex-sessions-in-paradev)). Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
 
 ## What shipped
 
@@ -107,6 +111,22 @@ codex exec --remote ws://127.0.0.1:4500 "Run the test suite and report failures"
 
 This suits scripts and CI jobs that send work to one long-running Codex server. OpenAI's [app server docs](https://learn.chatgpt.com/docs/app-server) describe the WebSocket listener as experimental, so do not build a production pipeline on it yet.
 
+## Cloud chats with `codex --cloud`
+
+OpenAI released [Codex CLI 0.174.0](https://github.com/openai/codex/releases/tag/rust-v0.174.0) on December 4, 2026. Its release notes say: "Start a Cloud chat with `codex --cloud`, or reopen one with `codex resume --cloud`. Use `--env <ENV_ID>` to choose an environment for a new chat." A Cloud chat runs in Codex Cloud, not on your computer, so you can start several without a worktree for each.
+
+```bash
+npm install -g @openai/codex@0.174.0
+codex --cloud --env ENV_ID
+codex resume --cloud
+```
+
+Per the [pull request](https://github.com/openai/codex/pull/65063), `codex agents --cloud` also selects the Cloud backend, and `codex resume --cloud` finds a chat by picker, most recent session, ID, or name, with the chat's saved environment and model. Settings that only apply to local runs, such as local execution overrides, are rejected for a Cloud chat. The environment you choose is saved per project under `tui.default_cloud_environments` in your local config ([#65033](https://github.com/openai/codex/pull/65033)), so later Cloud chats in that project start from it.
+
+The same release makes `/agents` list local and Cloud tasks together, with **Show more** paging through each backend ([#64930](https://github.com/openai/codex/pull/64930)). With the terminal workspace on, you can dock that task list beside a full-screen conversation on wide terminals. If the Cloud connection drops, the terminal recovers missed replies and holds queued messages; press `Ctrl+R` if it does not reconnect by itself.
+
+Use Cloud chats for tasks you want to run while your computer is off or busy. Keep local sessions in worktrees for work that needs your local services, files outside the repository, or tools that are only on your machine.
+
 ## Remote control with `/rc`
 
 Type `/rc` (or `/remote`) in the Codex terminal UI. Per the [pull request](https://github.com/openai/codex/pull/62121), the menu turns remote control on or off for the local background server and saves the choice for the next restart. Once it is on, **Add device** shows a pairing code. The actions apply to local sessions only, even if you open the menu while viewing a cloud session.
@@ -128,25 +148,33 @@ From the app:
 3. Write the task prompt and start it. Repeat for the next task.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of workspaces and group them with a tag:
+From the `paradev` CLI, start a batch of workspaces and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name parser-tests \
+paradev ws create --local --project PROJECT_ID --name parser-tests \
   --branch ai/parser-tests --tag codex-batch \
   --agent codex --model gpt-6.2-sol --prompt "Add regression tests for the input parser"
 
-superset ws create --local --project PROJECT_ID --name billing-refactor \
+paradev ws create --local --project PROJECT_ID --name billing-refactor \
   --branch ai/billing-refactor --tag codex-batch \
   --agent codex --model gpt-6.2-astra --prompt "Move the billing logic out of the request handlers into one module"
 
-superset ws list --local --tag codex-batch
+paradev ws list --local --tag codex-batch
 ```
 
 Tagged workspaces collect in a sidebar folder with the tag's name. To add a second agent to a workspace that already exists, or to read what an agent is doing without opening the app:
 
 ```bash
-superset agents create --local --workspace WORKSPACE_ID --agent codex --prompt "Review the diff and list risks"
-superset terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID
+paradev agents create --local --workspace WORKSPACE_ID --agent codex --prompt "Review the diff and list risks"
+paradev terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID
+```
+
+To run a task in a Paradev [cloud workspace](/cloud) in place of your computer, pass `--host cloud` and the environment it starts from (`paradev environments list` shows the IDs). The environment sets the repositories, and the workspace makes its own branch; add `--base-branch` to choose the branch it starts from. Cloud workspaces are on the Team and Ultra plans and run any agent, not only Codex:
+
+```bash
+paradev ws create --host cloud --environment ENV_ID \
+  --name flaky-tests --tag codex-batch \
+  --agent codex --prompt "Find and fix the flaky tests in the payments suite"
 ```
 
 To check on sessions away from your desk, Paradev's [iPhone, iPad, and Android app](/mobile) shows the terminals and diffs of every agent, not only Codex, and lets you reply and review. It needs a Pro plan. Sessions keep running on your machine, a host you added through Remote Access, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or a [cloud workspace](/cloud). A machine you own must stay awake and online; a cloud workspace does not need your computer. Codex remote control and the Paradev app do not conflict: one covers Codex sessions on a paired computer, the other covers every agent you run in Paradev.
@@ -156,6 +184,14 @@ To check on sessions away from your desk, Paradev's [iPhone, iPad, and Android a
 ### What changed in Codex CLI 0.171.0?
 
 Released on November 20, 2026, it turns the terminal workspace on by default, adds `/rc` and `/remote` to manage remote control and show device pairing codes, adds `codex exec --remote <ADDR>` for noninteractive runs on an existing app server, and adds GPT-6.2 Sol and Astra to the model catalogs.
+
+### What is `codex --cloud`?
+
+Added in Codex CLI 0.174.0 on December 4, 2026, it starts an interactive Codex chat that runs in Codex Cloud. `--env <ENV_ID>` picks the Cloud environment, and `codex resume --cloud` reopens a Cloud chat. `/agents` then lists your local and Cloud tasks in one place.
+
+### Should I use Codex Cloud chats or a Paradev cloud workspace?
+
+Use either. A Codex Cloud chat runs Codex in an OpenAI environment and shows up in the Codex task list. A Paradev cloud workspace runs the agent you choose (Codex, Claude Code, OpenCode, or another CLI agent) on its own branch, with the diff and pull request beside it in the Paradev app and on mobile.
 
 ### How do I turn off the Codex terminal workspace?
 

@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  VERCEL_CLI_VERSION: 50.31.0
+  VERCEL_CLI_VERSION: 65.4.0
   PR_NUMBER: ${{ github.event.pull_request.number }}
   API_ALIAS: api-pr-${{ github.event.pull_request.number }}-superset.vercel.app
   BROWSER_API_ALIAS: ${{ contains(github.event.pull_request.labels.*.name, 'domain-preview') && format('api.pr-{0}.paradev.com', github.event.pull_request.number) || format('api-pr-{0}-superset.vercel.app', github.event.pull_request.number) }}
@@ -25,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment: preview
+    outputs:
+      branch_id: ${{ steps.create-branch.outputs.branch_id }}
 
     steps:
       - name: Validate Paradev project preview configuration
@@ -58,8 +60,6 @@ jobs:
           cat > database-status.env << EOF
           DATABASE_STATUS="✅"
           DATABASE_LINK="<a href=\"https://console.neon.tech/app/projects/${{ secrets.NEON_PROJECT_ID }}/branches/${{ steps.create-branch.outputs.branch_id }}/tables\">View Branch</a>"
-          DATABASE_URL="${{ steps.create-branch.outputs.db_url_pooled }}"
-          DATABASE_URL_UNPOOLED="${{ steps.create-branch.outputs.db_url }}"
           BRANCH_ID="${{ steps.create-branch.outputs.branch_id }}"
           EOF
 
@@ -95,19 +95,18 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen --ignore-scripts
 
-      - name: Download database info
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+      - name: Load database URL
+        uses: ./.github/actions/preview-database-url
         with:
-          name: database-status
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          branch_id: ${{ needs.create-database.outputs.branch_id }}
+          api_key: ${{ secrets.NEON_API_KEY }}
 
       - name: Validate and push database schema
         working-directory: packages/db
         env:
           PGOPTIONS: -c lock_timeout=5s -c statement_timeout=60s
         run: |
-          set -a
-          source ../../database-status.env
-          set +a
           bun drizzle-kit check
           bun drizzle-kit migrate
           bun run src/verify-migrations-applied.ts
@@ -135,16 +134,12 @@ jobs:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-${{ hashFiles('bun.lock') }}
 
-      - name: Download database info
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: database-status
-
       - name: Load database URL
-        run: |
-          source database-status.env
-          echo "DATABASE_URL=$DATABASE_URL" >> $GITHUB_ENV
-          echo "DATABASE_URL_UNPOOLED=$DATABASE_URL_UNPOOLED" >> $GITHUB_ENV
+        uses: ./.github/actions/preview-database-url
+        with:
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          branch_id: ${{ needs.create-database.outputs.branch_id }}
+          api_key: ${{ secrets.NEON_API_KEY }}
 
       - name: Install Vercel CLI
         run: bun add --global vercel@$VERCEL_CLI_VERSION
@@ -250,6 +245,7 @@ jobs:
           SANDBOX_GATE_SECRET: ${{ secrets.SANDBOX_GATE_SECRET }}
           SANDBOX_GATE_ORIGIN: ${{ secrets.SANDBOX_GATE_ORIGIN }}
           SENTRY_DSN_SANDBOX: ${{ secrets.SENTRY_DSN_SANDBOX }}
+          SAZABI_OTLP_URL_SANDBOX: ${{ secrets.SAZABI_OTLP_URL_SANDBOX }}
           SERVER_OPENAI_API_KEY: ${{ secrets.SERVER_OPENAI_API_KEY }}
           GH_APP_SLUG: ${{ secrets.GH_APP_SLUG }}
         run: |
@@ -343,6 +339,7 @@ jobs:
             --env SANDBOX_GATE_SECRET=$SANDBOX_GATE_SECRET \
             --env SANDBOX_GATE_ORIGIN=$SANDBOX_GATE_ORIGIN \
             --env SENTRY_DSN_SANDBOX=$SENTRY_DSN_SANDBOX \
+            --env SAZABI_OTLP_URL_SANDBOX=$SAZABI_OTLP_URL_SANDBOX \
             --env SERVER_OPENAI_API_KEY=$SERVER_OPENAI_API_KEY \
             --env GH_APP_SLUG=$GH_APP_SLUG)
           vercel alias $VERCEL_URL ${{ env.API_ALIAS }} --scope=$VERCEL_ORG_ID --token=$VERCEL_TOKEN
@@ -390,16 +387,12 @@ jobs:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-${{ hashFiles('bun.lock') }}
 
-      - name: Download database info
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: database-status
-
       - name: Load database URL
-        run: |
-          source database-status.env
-          echo "DATABASE_URL=$DATABASE_URL" >> $GITHUB_ENV
-          echo "DATABASE_URL_UNPOOLED=$DATABASE_URL_UNPOOLED" >> $GITHUB_ENV
+        uses: ./.github/actions/preview-database-url
+        with:
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          branch_id: ${{ needs.create-database.outputs.branch_id }}
+          api_key: ${{ secrets.NEON_API_KEY }}
 
       - name: Install Vercel CLI
         run: bun add --global vercel@$VERCEL_CLI_VERSION
@@ -616,16 +609,12 @@ jobs:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-${{ hashFiles('bun.lock') }}
 
-      - name: Download database info
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: database-status
-
       - name: Load database URL
-        run: |
-          source database-status.env
-          echo "DATABASE_URL=$DATABASE_URL" >> $GITHUB_ENV
-          echo "DATABASE_URL_UNPOOLED=$DATABASE_URL_UNPOOLED" >> $GITHUB_ENV
+        uses: ./.github/actions/preview-database-url
+        with:
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          branch_id: ${{ needs.create-database.outputs.branch_id }}
+          api_key: ${{ secrets.NEON_API_KEY }}
 
       - name: Install Vercel CLI
         run: bun add --global vercel@$VERCEL_CLI_VERSION
@@ -761,16 +750,12 @@ jobs:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ steps.setup-bun.outputs.bun-revision }}-${{ hashFiles('bun.lock') }}
 
-      - name: Download database info
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: database-status
-
       - name: Load database URL
-        run: |
-          source database-status.env
-          echo "DATABASE_URL=$DATABASE_URL" >> $GITHUB_ENV
-          echo "DATABASE_URL_UNPOOLED=$DATABASE_URL_UNPOOLED" >> $GITHUB_ENV
+        uses: ./.github/actions/preview-database-url
+        with:
+          project_id: ${{ secrets.NEON_PROJECT_ID }}
+          branch_id: ${{ needs.create-database.outputs.branch_id }}
+          api_key: ${{ secrets.NEON_API_KEY }}
 
       - name: Install Vercel CLI
         run: bun add --global vercel@$VERCEL_CLI_VERSION

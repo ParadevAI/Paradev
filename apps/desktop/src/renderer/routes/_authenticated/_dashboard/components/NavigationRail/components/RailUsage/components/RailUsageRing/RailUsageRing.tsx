@@ -43,6 +43,7 @@ export function RailUsageRing({
 	const isDark = useIsDarkTheme();
 	const { account, rings } = entry;
 	const label = QUOTA_AGENT_LABELS[account.agent];
+	const accountName = account.email ?? account.label;
 	const icon = getPresetIcon(account.agent, isDark);
 	const geometry = rings.length > 1 ? DOUBLE_RING : SINGLE_RING;
 	const center = geometry.size / 2;
@@ -95,10 +96,9 @@ export function RailUsageRing({
 											strokeLinecap="round"
 											pathLength={100}
 											strokeDasharray={`${used} 100`}
-											className={cn(
-												"transition-[stroke-dasharray,stroke] duration-500 motion-reduce:transition-none",
-												RING_STROKE_CLASS[quotaMeterTone(ring.usedPercent)],
-											)}
+											className={
+												RING_STROKE_CLASS[quotaMeterTone(ring.usedPercent)]
+											}
 										/>
 									)}
 								</g>
@@ -122,7 +122,12 @@ export function RailUsageRing({
 			>
 				<div className="flex items-center gap-2 border-b px-3 py-2.5">
 					{icon && <img src={icon} alt="" className="size-4 object-contain" />}
-					<span className="truncate text-[13px] font-medium">{label}</span>
+					<span className="shrink-0 text-[13px] font-medium">{label}</span>
+					{accountName && (
+						<span className="truncate text-[12px] text-muted-foreground">
+							{accountName}
+						</span>
+					)}
 					{account.plan && (
 						<span className="ml-auto rounded bg-muted px-1.5 py-0.5 text-[9px] font-medium uppercase leading-none tracking-wide text-muted-foreground">
 							{account.plan}

@@ -2,11 +2,13 @@ import { db } from "@superset/db/client";
 import { members, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_CPU_MINUTES_FEATURE_ID,
-	AUTO_TOPUP_MONTHLY_LIMIT,
 	BOX_GB_MINUTES_FEATURE_ID,
 	GB_HOUR_PURCHASE,
+	type GbHourPack,
 	gbHourPack,
 	gbHourPurchase,
+	gbHourPurchaseForUsd,
+	memberCapOf,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import type { BetterAuthPlugin } from "better-auth";
@@ -19,7 +21,8 @@ import {
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { autumnClient, billingUsesAutumn } from "../../../autumn";
-import { countBillableSeats } from "../../../utils/billing";
+import { countBillableSeats, countMembers } from "../../../utils/billing";
+import { withOrganizationMembersLock } from "../../organization-members-lock";
 import { isAwsMarketplaceOrganization } from "../aws-marketplace/organization";
 import {
 	currentPlanIdForLegacy,
@@ -41,12 +44,18 @@ import { invalidateOrganizationBilling } from "./plan-state";
 import { syncOrganizationSubscription } from "./projection";
 import {
 	ADMIN_EXPAND,
+	autoTopupThresholdGbMinutes,
 	type BillingRole,
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
 	STRIPE_BILLED_ROUTES,
 } from "./routes-policy";
+import {
+	PLAN_SEAT_LIMIT_EXCEEDED,
+	planSeatRefusal,
+	seatRefusalError,
+} from "./seat-limit";
 import { yearlyChangeStart } from "./seat-policy";
 import { seatPurchase } from "./seats";
 
@@ -110,6 +119,28 @@ async function refuseEnterprise(planId: string): Promise<void> {
 	}
 }
 
+/** Refuses a plan whose member cap the organization is already over. */
+export async function refuseOversizedPlan(
+	organizationId: string,
+	planId: string,
+): Promise<void> {
+	const [customer, plans, memberCount] = await Promise.all([
+		ensureAutumnCustomer(organizationId),
+		catalogAutumnPlans(),
+		countMembers(organizationId),
+	]);
+	const refusal = planSeatRefusal(
+		memberCapOf(
+			plans.find((plan) => plan.id === planId)?.metadata,
+			customer.metadata,
+		),
+		memberCount,
+	);
+	if (refusal) {
+		throw seatRefusalError("BAD_REQUEST", PLAN_SEAT_LIMIT_EXCEEDED, refusal);
+	}
+}
+
 async function subscribedPlanId(
 	organizationId: string,
 	planId: string,
@@ -144,6 +175,34 @@ async function currentPack(organizationId: string) {
 		});
 	}
 	return { planId, pack };
+}
+
+/** Exactly one of a dollar field and the GB-hour field it replaces. */
+function oneOf(
+	usdField: string,
+	unitsField: string,
+	usd: number | undefined,
+	units: number | undefined,
+): { usd: number; units?: undefined } | { usd?: undefined; units: number } {
+	if (usd !== undefined && units !== undefined) {
+		throw new APIError("BAD_REQUEST", {
+			message: `Send ${usdField} or ${unitsField}, not both.`,
+		});
+	}
+	if (usd !== undefined) return { usd };
+	if (units !== undefined) return { units };
+	throw new APIError("BAD_REQUEST", {
+		message: `Send ${usdField} or ${unitsField}.`,
+	});
+}
+
+function requirePurchase(purchase: GbHourPack | null): GbHourPack {
+	if (!purchase) {
+		throw new APIError("BAD_REQUEST", {
+			message: "Choose an amount within the purchase range.",
+		});
+	}
+	return purchase;
 }
 
 export async function yearlyRenewalStart(
@@ -253,36 +312,41 @@ export const autumnBillingRoutes = {
 								: "This organization's plan changed. Reload billing and try again.",
 					});
 				}
-				await ensureAutumnCustomer(caller.organizationId);
-				const seats = Math.max(
-					1,
-					await countBillableSeats(caller.organizationId),
-				);
-				const purchase = await seatPurchase(planId, seats);
-				const startsAt = await yearlyRenewalStart(
+				const result = await withOrganizationMembersLock(
 					caller.organizationId,
-					planId,
-					() =>
-						autumnClient.billing.previewAttach({
+					async () => {
+						const seats = Math.max(
+							1,
+							await countBillableSeats(caller.organizationId),
+						);
+						await refuseOversizedPlan(caller.organizationId, planId);
+						const purchase = await seatPurchase(planId, seats);
+						const startsAt = await yearlyRenewalStart(
+							caller.organizationId,
+							planId,
+							() =>
+								autumnClient.billing.previewAttach({
+									customerId: caller.organizationId,
+									planId,
+									...purchase.quantities,
+								}),
+						);
+						return autumnClient.billing.attach({
 							customerId: caller.organizationId,
 							planId,
 							...purchase.quantities,
-						}),
+							...(startsAt && { startsAt }),
+							successUrl: ctx.body.successUrl,
+							redirectMode: ctx.body.confirmed ? "if_required" : "always",
+							checkoutSessionParams: checkoutSessionParams({
+								yearly: purchase.yearly,
+								organizationId: caller.organizationId,
+								userId: caller.userId,
+								cancelUrl: ctx.body.cancelUrl,
+							}),
+						});
+					},
 				);
-				const result = await autumnClient.billing.attach({
-					customerId: caller.organizationId,
-					planId,
-					...purchase.quantities,
-					...(startsAt && { startsAt }),
-					successUrl: ctx.body.successUrl,
-					redirectMode: ctx.body.confirmed ? "if_required" : "always",
-					checkoutSessionParams: checkoutSessionParams({
-						yearly: purchase.yearly,
-						organizationId: caller.organizationId,
-						userId: caller.userId,
-						cancelUrl: ctx.body.cancelUrl,
-					}),
-				});
 				if (!result.paymentUrl) await afterPlanChange(caller.organizationId);
 				return ctx.json(result);
 			},
@@ -297,20 +361,34 @@ export const autumnBillingRoutes = {
 						.number()
 						.int()
 						.min(GB_HOUR_PURCHASE.min)
-						.max(GB_HOUR_PURCHASE.max),
+						.max(GB_HOUR_PURCHASE.max)
+						.optional(),
+					usd: z
+						.number()
+						.positive()
+						.optional()
+						.describe(
+							"Dollars to spend instead of `gbHours`: whole pack units, never more than this.",
+						),
 				}),
 				use: [sessionMiddleware],
 			},
 			async (ctx) => {
 				const caller = await billingCaller(ctx, "buyGbHours");
 				const { planId, pack } = await currentPack(caller.organizationId);
+				const amount = oneOf("usd", "gbHours", ctx.body.usd, ctx.body.gbHours);
+				const purchase = requirePurchase(
+					amount.usd !== undefined
+						? gbHourPurchaseForUsd(pack, amount.usd)
+						: gbHourPurchase(pack, amount.units),
+				);
 				const result = await autumnClient.billing.update({
 					customerId: caller.organizationId,
 					planId,
 					featureQuantities: [
 						{
 							featureId: BOX_GB_MINUTES_FEATURE_ID,
-							quantity: gbHourPurchase(pack, ctx.body.gbHours).gbMinutes,
+							quantity: purchase.gbMinutes,
 						},
 					],
 				});
@@ -324,32 +402,98 @@ export const autumnBillingRoutes = {
 				method: "POST",
 				body: z.object({
 					...organizationBody,
-					enabled: z.boolean(),
-					thresholdGbHours: z.number().int().min(0).max(100_000),
-					gbHours: z
+					enabled: z
+						.boolean()
+						.describe(
+							"False turns auto top-up off and keeps the stored threshold and amount; the other fields are then ignored.",
+						),
+					thresholdGbHours: z.number().int().optional(),
+					gbHours: z.number().int().positive().optional(),
+					thresholdUsd: z
 						.number()
-						.int()
-						.min(GB_HOUR_PURCHASE.min)
-						.max(GB_HOUR_PURCHASE.max),
+						.positive()
+						.optional()
+						.describe(
+							"The threshold in dollars at the pack price, set as whole GB-minutes; instead of `thresholdGbHours`.",
+						),
+					amountUsd: z
+						.number()
+						.positive()
+						.optional()
+						.describe(
+							"Dollars each top-up spends instead of `gbHours`: whole pack units, never more than this.",
+						),
 				}),
 				use: [sessionMiddleware],
 			},
 			async (ctx) => {
 				const caller = await billingCaller(ctx, "setAutoTopup");
+				const { body } = ctx;
+				if (!body.enabled) {
+					const customer = await getAutumnCustomer(caller.organizationId);
+					const autoTopups = customer.billingControls?.autoTopups ?? [];
+					const entry = autoTopups.find(
+						(item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID,
+					);
+					if (!entry?.enabled) return ctx.json({ autoTopups });
+					const result = await autumnClient.customers.update({
+						customerId: caller.organizationId,
+						billingControls: {
+							autoTopups: [
+								{
+									featureId: entry.featureId,
+									enabled: false,
+									threshold: entry.threshold,
+									quantity: entry.quantity,
+								},
+							],
+						},
+					});
+					await invalidateOrganizationBilling(caller.organizationId);
+					return ctx.json({ autoTopups: result.billingControls.autoTopups });
+				}
 				const { pack } = await currentPack(caller.organizationId);
+				const threshold = oneOf(
+					"thresholdUsd",
+					"thresholdGbHours",
+					body.thresholdUsd,
+					body.thresholdGbHours,
+				);
+				const amount = oneOf(
+					"amountUsd",
+					"gbHours",
+					body.amountUsd,
+					body.gbHours,
+				);
+				const thresholdGbMinutes = autoTopupThresholdGbMinutes(pack, threshold);
+				if (thresholdGbMinutes === null) {
+					throw new APIError("BAD_REQUEST", {
+						message: "Set a top-up threshold within the allowed range.",
+					});
+				}
+				if (
+					amount.units !== undefined &&
+					(amount.units < GB_HOUR_PURCHASE.min ||
+						amount.units > GB_HOUR_PURCHASE.max)
+				) {
+					throw new APIError("BAD_REQUEST", {
+						message: "Choose an amount within the purchase range.",
+					});
+				}
+				const purchase = requirePurchase(
+					amount.usd !== undefined
+						? gbHourPurchaseForUsd(pack, amount.usd)
+						: gbHourPurchase(pack, amount.units),
+				);
 				const result = await autumnClient.customers.update({
 					customerId: caller.organizationId,
 					billingControls: {
 						autoTopups: [
 							{
 								featureId: BOX_GB_MINUTES_FEATURE_ID,
-								enabled: ctx.body.enabled,
-								threshold: ctx.body.thresholdGbHours * 60,
-								quantity: gbHourPurchase(pack, ctx.body.gbHours).gbMinutes,
-								purchaseLimit: {
-									interval: "month",
-									limit: AUTO_TOPUP_MONTHLY_LIMIT,
-								},
+								enabled: true,
+								threshold: thresholdGbMinutes,
+								quantity: purchase.gbMinutes,
 							},
 						],
 					},
@@ -368,11 +512,11 @@ export const autumnBillingRoutes = {
 			async (ctx) => {
 				const caller = await billingCaller(ctx, "previewAttach");
 				await refuseEnterprise(ctx.body.planId);
-				await ensureAutumnCustomer(caller.organizationId);
 				const seats = Math.max(
 					1,
 					await countBillableSeats(caller.organizationId),
 				);
+				await refuseOversizedPlan(caller.organizationId, ctx.body.planId);
 				const { quantities } = await seatPurchase(ctx.body.planId, seats);
 				const params = {
 					customerId: caller.organizationId,

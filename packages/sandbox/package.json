@@ -11,6 +11,7 @@
 		"inventory": "bun run src/inventory.ts",
 		"release": "bun run src/environments/release.ts",
 		"agent-tools": "bun run src/agent-tools.ts",
+		"dev-agent-tools": "bun run src/dev-agent-tools.ts",
 		"record-bundle": "bun run src/environments/record-bundle.ts",
 		"test": "bun test",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
@@ -19,7 +20,7 @@
 		"@superset/db": "workspace:*",
 		"@superset/shared": "workspace:*",
 		"@superset/trpc": "workspace:*",
-		"@vercel/sandbox": "4.0.0",
+		"@vercel/sandbox": "5.1.0",
 		"aws4fetch": "1.0.20",
 		"drizzle-orm": "0.45.2",
 		"zod": "4.6.6"

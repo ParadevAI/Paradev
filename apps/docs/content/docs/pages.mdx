@@ -1,6 +1,6 @@
 ---
 title: Pages
-description: Share agent-created designs and reports with your team, and turn comments into updates
+description: Share agent-created designs and reports with your team, and turn comments into updates. Create a page, share it, send feedback to an agent, and show live data.
 ---
 
 Pages let agents present designs, reports, and analysis to your team. Teammates comment on the page, and an agent picks up the feedback and publishes an updated version.
@@ -46,6 +46,10 @@ The command returns a shareable URL. Publishing does not open the page. See the 
 Open the Pages menu beside **Run**, above **Files / Changes / Review**. It lists pages published from the workspace, your pinned pages, and **All pages**. Choose **New page**, enter a request, and pick an agent to create it. A blue **New** indicator marks a fresh publish until you close the menu.
 
 The main Pages list shows linked workspace names so you can see where a page came from. Clicking a page there does not switch workspaces.
+
+Filter the main Pages list with the workspace and project pickers. The project picker narrows the list and the counts to pages from that project's workspaces.
+
+To put a page aside, choose **Archive** in its card menu. Archived pages leave every list and count, and their links keep working. Open the **Archived** tab to find them, and choose **Unarchive** to restore one. Publishing a new version to an archived page unarchives it. From the CLI, use `paradev pages archive`, `paradev pages unarchive`, and `paradev pages list --archived`.
 
 Web links inside a workspace Page follow **Settings → Browser → URL links**, and links to other Pages follow **Settings → Files & Editor → Page links**. Both open outside the Page pane. If no plain-click action is set, a plain click opens a pane. Links in standalone Pages in the desktop app open in the system browser.
 
@@ -99,7 +103,7 @@ paradev pages publish design.html --page <page-id> --label "Updated onboarding f
 
 Publishing from outside a workspace works too, but there's no path for a later publish to resolve against: every run creates a separate page unless you pass `--page`. The publish tells you when that happened and prints the command to reuse.
 
-Use the page title menu to preview earlier versions read-only, rename the page, or refresh it. You can also inspect version history or retrieve a published version:
+Use the page title menu to preview earlier versions read-only or rename the page. The refresh button in the page top bar, next to the comment toggle and **Share**, reloads the page. You can also inspect version history or retrieve a published version:
 
 ```bash
 paradev pages versions <page-id-or-slug>

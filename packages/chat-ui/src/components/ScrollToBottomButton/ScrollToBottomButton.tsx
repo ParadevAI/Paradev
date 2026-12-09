@@ -20,6 +20,13 @@ export function ScrollToBottomButton({ className }: ScrollToBottomButtonProps) {
 			aria-label={t({
 				message: "Scroll to bottom",
 			})}
+			onClick={(event) => {
+				if (event.detail !== 0) return;
+				event.currentTarget
+					.closest("[data-scrollable]")
+					?.querySelector<HTMLElement>("[data-scrollable][tabindex]")
+					?.focus({ preventScroll: true });
+			}}
 			className={cn(
 				"pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full bg-background/80 text-muted-foreground shadow-sm ring-1 ring-border backdrop-blur transition-[opacity,scale,color] duration-150 hover:text-foreground",
 				"data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0",

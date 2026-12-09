@@ -8,6 +8,11 @@
 		"./domain-move": "./src/domain-move/index.ts",
 		"./oauth-resource": "./src/oauth-resource/index.ts",
 		"./browser-api-url": "./src/browser-api-url.ts",
+		"./mdx-to-markdown": "./src/mdx-to-markdown/index.ts",
+		"./detect-git": {
+			"types": "./src/detect-git/index.ts",
+			"default": "./src/detect-git/index.ts"
+		},
 		"./agent-routines": {
 			"types": "./src/agent-routines.ts",
 			"default": "./src/agent-routines.ts"
@@ -26,6 +31,7 @@
 		},
 		"./terminal-colors": "./src/terminal-colors.ts",
 		"./cloud-usage-display": "./src/cloud-usage-display.ts",
+		"./plan-comparison": "./src/plan-comparison.ts",
 		"./slack-links": {
 			"types": "./src/slack-links.ts",
 			"default": "./src/slack-links.ts"
@@ -49,6 +55,10 @@
 		"./html-preview": {
 			"types": "./src/html-preview.ts",
 			"default": "./src/html-preview.ts"
+		},
+		"./posthog-privacy": {
+			"types": "./src/posthog-privacy.ts",
+			"default": "./src/posthog-privacy.ts"
 		},
 		"./page-zoom": {
 			"types": "./src/page-zoom.ts",
@@ -141,6 +151,14 @@
 		"./cloud-agent-launch": {
 			"types": "./src/cloud-agent-launch.ts",
 			"default": "./src/cloud-agent-launch.ts"
+		},
+		"./agent-run-result": {
+			"types": "./src/agent-run-result.ts",
+			"default": "./src/agent-run-result.ts"
+		},
+		"./chat-session-text": {
+			"types": "./src/chat-session-text.ts",
+			"default": "./src/chat-session-text.ts"
 		},
 		"./cloud-environments": {
 			"types": "./src/cloud-environments.ts",
@@ -281,6 +299,10 @@
 		"./sentry": {
 			"types": "./src/sentry.ts",
 			"default": "./src/sentry.ts"
+		},
+		"./sentry-gate": {
+			"types": "./src/sentry-gate.ts",
+			"default": "./src/sentry-gate.ts"
 		},
 		"./sentry-throttle": {
 			"types": "./src/sentry-throttle.ts",
@@ -506,6 +528,10 @@
 			"types": "./src/channels.ts",
 			"default": "./src/channels.ts"
 		},
+		"./chats-realtime": {
+			"types": "./src/chats-realtime/index.ts",
+			"default": "./src/chats-realtime/index.ts"
+		},
 		"./dev-avatar": {
 			"types": "./src/dev-avatar.ts",
 			"default": "./src/dev-avatar.ts"
@@ -569,6 +595,10 @@
 		"./theme-colors": {
 			"types": "./src/themes/types.ts",
 			"default": "./src/themes/types.ts"
+		},
+		"./plugins/bundled-skills": {
+			"types": "./src/plugins/bundled-skills.generated.ts",
+			"default": "./src/plugins/bundled-skills.generated.ts"
 		},
 		"./plugins/bundle": {
 			"types": "./src/plugins/bundle.ts",

@@ -8,25 +8,9 @@ import {
 import { COMPANY } from "@superset/shared/constants";
 import { slugify } from "./blog-utils";
 import { markdownHeadings, stripInlineMarkdown } from "./content-utils";
+import { articleSource, type MdxFamily } from "./markdown-twin";
 
-export type MdxFamily = "compare" | "category" | "blog" | "changelog" | "legal";
-const CATEGORY_SLUGS = new Set([
-	"agent-orchestration",
-	"multiplayer-coding-agents",
-	"parallel-coding-agents",
-]);
-const LEGAL_SLUGS = new Set(["privacy", "security", "subprocessors", "terms"]);
-
-export function articleSource(
-	pathname: string,
-): { family: MdxFamily; slug: string } | undefined {
-	const match = /^\/(compare|blog|changelog)\/([^/]+)$/.exec(pathname);
-	if (match?.[1] && match[2])
-		return { family: match[1] as MdxFamily, slug: match[2] };
-	const slug = pathname.slice(1);
-	if (CATEGORY_SLUGS.has(slug)) return { family: "category", slug };
-	if (LEGAL_SLUGS.has(slug)) return { family: "legal", slug };
-}
+export { articleSource, type MdxFamily };
 
 export function localizedMdxFile(
 	family: MdxFamily,
@@ -34,35 +18,69 @@ export function localizedMdxFile(
 	locale: SupportedLocale = "en",
 ): string {
 	const source = path.join(process.cwd(), "content", family, `${slug}.mdx`);
-	if (locale === "en") return source;
-	const translated = path.join(
+	if (locale === "en" || !hasArticleTranslation(family, slug, locale))
+		return source;
+	return path.join(
 		process.cwd(),
 		"content/localized",
 		locale,
 		family,
 		`${slug}.mdx`,
 	);
-	return fs.existsSync(translated) ? translated : source;
+}
+
+const MDX_FAMILIES: readonly MdxFamily[] = [
+	"compare",
+	"blog",
+	"changelog",
+	"category",
+	"legal",
+];
+
+let translatedSlugs: Map<string, ReadonlySet<string>> | undefined;
+
+function translationIndex(): Map<string, ReadonlySet<string>> {
+	if (translatedSlugs) return translatedSlugs;
+	const index = new Map<string, ReadonlySet<string>>();
+	const root = path.join(process.cwd(), "content/localized");
+	for (const locale of SUPPORTED_LOCALES) {
+		if (locale === "en") continue;
+		for (const family of MDX_FAMILIES) {
+			const dir = path.join(root, locale, family);
+			if (!fs.existsSync(dir)) continue;
+			index.set(
+				`${locale}/${family}`,
+				new Set(
+					fs
+						.readdirSync(dir)
+						.filter((file) => file.endsWith(".mdx"))
+						.map((file) => file.slice(0, -".mdx".length)),
+				),
+			);
+		}
+	}
+	translatedSlugs = index;
+	return index;
+}
+
+export function hasArticleTranslation(
+	family: MdxFamily,
+	slug: string,
+	locale: SupportedLocale,
+): boolean {
+	return (
+		locale === "en" ||
+		(translationIndex().get(`${locale}/${family}`)?.has(slug) ?? false)
+	);
 }
 
 export function availableArticleLocales(
 	pathname: string,
-	exists: (file: string) => boolean = fs.existsSync,
 ): readonly SupportedLocale[] | undefined {
 	const source = articleSource(pathname);
 	if (!source) return undefined;
-	return SUPPORTED_LOCALES.filter(
-		(locale) =>
-			locale === "en" ||
-			exists(
-				path.join(
-					process.cwd(),
-					"content/localized",
-					locale,
-					source.family,
-					`${source.slug}.mdx`,
-				),
-			),
+	return SUPPORTED_LOCALES.filter((locale) =>
+		hasArticleTranslation(source.family, source.slug, locale),
 	);
 }
 

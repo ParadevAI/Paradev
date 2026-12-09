@@ -174,6 +174,7 @@ export const PLAN_METADATA = {
 	selfServe: "self_serve",
 	family: "family",
 	displayOrder: "display_order",
+	maxSeats: "max_seats",
 } as const;
 
 export interface CatalogPrice {
@@ -259,6 +260,7 @@ export interface PlanFamily {
 	overagePerGbHour: number | null;
 	pack: GbHourPack | null;
 	environments: number | null;
+	maxSeats: number | null;
 }
 
 /** A one-off purchase of cloud GB-minutes that never expires. */
@@ -306,6 +308,37 @@ function positiveNumber(value: unknown): number | null {
 	return typeof value === "number" && Number.isFinite(value) && value > 0
 		? value
 		: null;
+}
+
+/** The whole number of members `max_seats` declares, or null when it declares none. */
+export function seatLimitFrom(
+	metadata: Record<string, unknown> | null | undefined,
+): number | null {
+	const value = metadata?.[PLAN_METADATA.maxSeats];
+	return typeof value === "number" && value >= 1 ? Math.floor(value) : null;
+}
+
+/** At or above this, `max_seats` means unlimited rather than a real cap. */
+export const UNLIMITED_SEATS = 1_000_000;
+
+/** The cap worth showing a person, or null when there is none to show. */
+export function finiteSeatLimit(
+	limit: number | null | undefined,
+): number | null {
+	return limit != null && limit < UNLIMITED_SEATS ? limit : null;
+}
+
+/**
+ * The members a plan lets an organization hold, or null for no cap. The
+ * customer's own `max_seats` only raises the plan's cap; it never adds one.
+ */
+export function memberCapOf(
+	planMetadata: Record<string, unknown> | null | undefined,
+	customerMetadata: Record<string, unknown> | null | undefined,
+): number | null {
+	const plan = finiteSeatLimit(seatLimitFrom(planMetadata));
+	if (plan === null) return null;
+	return finiteSeatLimit(Math.max(plan, seatLimitFrom(customerMetadata) ?? 0));
 }
 
 /** The seat price a plan bills, whether seats are licenses or a feature quantity. */
@@ -448,7 +481,6 @@ export function gbHourRatesOf(
 }
 
 export const GB_HOUR_PURCHASE = { min: 100, max: 30_000 };
-export const AUTO_TOPUP_MONTHLY_LIMIT = 10;
 
 /** The limit's next step: buy more GB-hours when the organization's plan sells a pack, else upgrade. */
 export function offersGbHourPack(
@@ -468,6 +500,44 @@ export function gbHourPurchase(pack: GbHourPack, gbHours: number): GbHourPack {
 		gbMinutes: units * pack.gbMinutes,
 		price: units * pack.price,
 	};
+}
+
+/** The amounts the Buy credits dialog offers, in GB-hours. */
+export const GB_HOUR_PURCHASE_PRESETS = [500, 1000, 2500, 5000];
+
+/** Auto top-up threshold in GB-hours; 0 would never fire. */
+export const AUTO_TOPUP_THRESHOLD = { min: 1, max: 100_000 };
+
+/** What the Auto top-up dialog offers before one is saved, in GB-hours. */
+export const AUTO_TOPUP_DEFAULT = { thresholdGbHours: 100, gbHours: 1000 };
+
+/** Absorbs the float error of a division that should be whole. */
+export const WHOLE_EPSILON = 1e-9;
+
+/** The whole pack units a dollar amount buys, never more than the amount; null outside `GB_HOUR_PURCHASE`. */
+export function gbHourPurchaseForUsd(
+	pack: GbHourPack,
+	usd: number,
+): GbHourPack | null {
+	const units = Math.floor(usd / pack.price + WHOLE_EPSILON);
+	const gbMinutes = units * pack.gbMinutes;
+	if (units < 1) return null;
+	if (gbMinutes < GB_HOUR_PURCHASE.min * 60) return null;
+	if (gbMinutes > GB_HOUR_PURCHASE.max * 60) return null;
+	return { gbMinutes, price: units * pack.price };
+}
+
+/** The threshold a dollar amount sets: whole pack units, never more than the amount; null outside `AUTO_TOPUP_THRESHOLD`. */
+export function autoTopupThresholdForUsd(
+	pack: GbHourPack,
+	usd: number,
+): GbHourPack | null {
+	const units = Math.floor(usd / pack.price + WHOLE_EPSILON);
+	const gbMinutes = units * pack.gbMinutes;
+	if (units < 1) return null;
+	if (gbMinutes < AUTO_TOPUP_THRESHOLD.min * 60) return null;
+	if (gbMinutes > AUTO_TOPUP_THRESHOLD.max * 60) return null;
+	return { gbMinutes, price: units * pack.price };
 }
 
 /** The allowance fields a billing value can fail to give; the router's output lists them. */
@@ -522,6 +592,7 @@ export function planCatalogFromAutumn(
 			overagePerGbHour: null,
 			pack: null,
 			environments: null,
+			maxSeats: null,
 		};
 		if (priced.interval === "month") {
 			family.monthly = priced;
@@ -543,6 +614,7 @@ export function planCatalogFromAutumn(
 		family.overagePerGbHour ??= overagePerGbHour(plan);
 		family.pack ??= gbHourPack(plan);
 		family.environments ??= environmentLimit(plan);
+		family.maxSeats ??= seatLimitFrom(plan.metadata);
 		families.set(key, family);
 	}
 	for (const plan of plans) {
@@ -578,6 +650,29 @@ export function offersYearlyDiscount(family: PlanFamily): boolean {
 	);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const LONGEST_MONTHLY_PERIOD_DAYS = 60;
+
+/**
+ * Whether a subscription bills yearly, or null with nothing to read it from.
+ * Rows from before `billingInterval` only have their period length.
+ */
+export function subscriptionIsYearly(subscription: {
+	billingInterval?: string | null;
+	periodStart?: Date | string | null;
+	periodEnd?: Date | string | null;
+}): boolean | null {
+	const interval = subscription.billingInterval;
+	if (interval === "year" || interval === "yearly") return true;
+	if (interval === "month" || interval === "monthly") return false;
+	if (!subscription.periodStart || !subscription.periodEnd) return null;
+	const days =
+		(new Date(subscription.periodEnd).getTime() -
+			new Date(subscription.periodStart).getTime()) /
+		DAY_MS;
+	return days > LONGEST_MONTHLY_PERIOD_DAYS;
+}
+
 export function planForInterval(
 	family: PlanFamily,
 	yearly: boolean,
@@ -596,16 +691,33 @@ export function seatPricePerMonth(family: PlanFamily, yearly: boolean): number {
 export function familyForPlan(
 	catalog: PlanFamily[],
 	autumnPlanId: string | null | undefined,
-): { family: PlanFamily; interval: PlanInterval } | null {
+): { family: PlanFamily; interval: PlanInterval; plan: CatalogPlan } | null {
 	for (const family of catalog) {
-		if (family.monthly?.id === autumnPlanId) {
-			return { family, interval: "month" };
-		}
-		if (family.yearly?.id === autumnPlanId) return { family, interval: "year" };
-		const legacy = family.legacy.find((plan) => plan.id === autumnPlanId);
-		if (legacy) return { family, interval: legacy.interval };
+		const plan = [family.monthly, family.yearly, ...family.legacy].find(
+			(candidate) => candidate?.id === autumnPlanId,
+		);
+		if (plan) return { family, interval: plan.interval, plan };
 	}
 	return null;
+}
+
+/** The next family up that sells GB-hour packs, at the interval the subscription bills, yearly with none. */
+export function upgradeOffer(
+	catalog: PlanFamily[],
+	current: PlanFamily | null,
+	subscription: Parameters<typeof subscriptionIsYearly>[0] | null | undefined,
+): { family: PlanFamily; plan: CatalogPlan } | null {
+	const family = catalog.find(
+		(candidate) =>
+			candidate.pack && candidate.displayOrder > (current?.displayOrder ?? -1),
+	);
+	const plan =
+		family &&
+		planForInterval(
+			family,
+			(subscription && subscriptionIsYearly(subscription)) ?? true,
+		);
+	return family && plan ? { family, plan } : null;
 }
 
 export function maxYearlyDiscount(catalog: PlanFamily[]): number {

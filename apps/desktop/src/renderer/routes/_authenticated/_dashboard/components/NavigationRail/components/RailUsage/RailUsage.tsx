@@ -1,7 +1,10 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useHostPdevUsage } from "renderer/hooks/host-service/useHostAgentRouter";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
+import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { useSettings } from "renderer/stores/settings";
+import { pdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 import { RailUsageRing } from "./components/RailUsageRing";
 import { selectRailUsage } from "./utils/selectRailUsage";
 
@@ -10,8 +13,13 @@ export function RailUsage() {
 	const { activeHostUrl } = useLocalHostService();
 	const isShown = useSettings((s) => s.showRailUsage);
 	const quota = useHostUsageQuota(isShown ? activeHostUrl : null);
+	const showsPdev = useIsAgentPresetEnabled()("pdev");
+	const pdev = useHostPdevUsage(isShown && showsPdev ? activeHostUrl : null);
 	if (!isShown) return null;
-	const entries = selectRailUsage(quota.data ?? []);
+	const entries = selectRailUsage(
+		quota.data ?? [],
+		showsPdev && pdev.data ? pdevUsageAccount(pdev.data) : null,
+	);
 
 	return entries.map((entry) => (
 		<RailUsageRing
@@ -20,10 +28,13 @@ export function RailUsage() {
 			onOpen={() =>
 				navigate({
 					to: "/settings/usage",
-					search: {
-						agent: entry.account.agent,
-						accountKey: entry.account.accountKey,
-					},
+					search:
+						entry.account.agent === "pdev"
+							? {}
+							: {
+									agent: entry.account.agent,
+									accountKey: entry.account.accountKey,
+								},
 				})
 			}
 		/>

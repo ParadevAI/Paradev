@@ -116,8 +116,10 @@ describe("what a cloud workspace may call", () => {
 	test.each([
 		["delete", () => box.cloudWorkspace.delete()],
 		["rename", () => box.cloudWorkspace.rename()],
+		["restart", () => box.cloudWorkspace.restart()],
 		["setDescription", () => box.cloudWorkspace.setDescription()],
 		["sleep", () => box.cloudWorkspace.sleep()],
+		["unarchive", () => box.cloudWorkspace.unarchive()],
 	])("a box reaches cloudWorkspace.%s", async (_name, call) => {
 		expect(await outcome(call)).toBe("reached");
 	});
@@ -136,9 +138,7 @@ describe("what a cloud workspace may call", () => {
 	});
 
 	test.each([
-		["cloudWorkspace.unarchive", () => box.cloudWorkspace.unarchive()],
 		["cloudWorkspace.setVisibility", () => box.cloudWorkspace.setVisibility()],
-		["cloudWorkspace.restart", () => box.cloudWorkspace.restart()],
 		["connectors.disconnect", () => box.connectors.disconnect()],
 	])("a box is refused %s", async (_name, call) => {
 		expect(await outcome(call)).toBe("FORBIDDEN");
@@ -235,9 +235,49 @@ describe("a caller outside the organization it asks for", () => {
 			expect(error.code).toBe("FORBIDDEN");
 			expect(error.message).toContain("foreign-org");
 			expect(error.message).toContain("creator@example.com");
-			expect(error.message).toContain("superset auth login");
+			expect(error.message).toContain("paradev auth login");
 		} finally {
 			membership = { id: "membership" };
 		}
+	});
+});
+
+describe("usage telemetry for a client call", () => {
+	const capturedFor = async (headers: Record<string, string>) => {
+		const events: unknown[] = [];
+		const realCapture = posthog.capture;
+		const realRandom = Math.random;
+		posthog.capture = ((event: unknown) => {
+			events.push(event);
+		}) as typeof posthog.capture;
+		Math.random = () => 0;
+		try {
+			await createCallerFactory(router)(
+				createTRPCContext({
+					session: session as never,
+					auth: {} as never,
+					headers: new Headers(headers),
+				}),
+			).user.myOrganization();
+		} finally {
+			posthog.capture = realCapture;
+			Math.random = realRandom;
+		}
+		return events.length;
+	};
+
+	test("is recorded for a client that does not say telemetry is off", async () => {
+		expect(await capturedFor({ "x-superset-client": "desktop/2.0.12" })).toBe(
+			1,
+		);
+	});
+
+	test("is not recorded for a client whose telemetry setting is off", async () => {
+		expect(
+			await capturedFor({
+				"x-superset-client": "desktop/2.0.12",
+				"x-superset-telemetry": "off",
+			}),
+		).toBe(0);
 	});
 });

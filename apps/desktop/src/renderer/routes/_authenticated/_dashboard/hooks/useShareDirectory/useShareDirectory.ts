@@ -54,9 +54,8 @@ export function useShareDirectory() {
 					role: "member",
 					resend: true,
 				});
-				if (error || !data) {
-					throw new Error(error?.message ?? `Could not invite ${email}`);
-				}
+				if (error) throw error;
+				if (!data) throw new Error(`Could not invite ${email}`);
 				ids.push(data.id);
 			}
 			if (ids.length) void utils.organization.listInvitations.invalidate();

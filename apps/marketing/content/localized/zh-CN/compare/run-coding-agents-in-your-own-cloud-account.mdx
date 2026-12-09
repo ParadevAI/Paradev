@@ -1,0 +1,158 @@
+---
+title: "如何在自己云账户的服务器上运行编码智能体（2026）"
+description: "哪些工具能在你自己云账户的服务器上运行编码智能体，而不是在厂商的云端运行，以及每种工具仍会向厂商发送哪些内容。对比 Paradev Bring Your Own Cloud、Claude Code 自托管环境、Cursor、Devin Outposts、OpenHands、Coder 和 Ona。"
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "roundup"
+competitors:
+  - claude-code
+  - codex
+  - cursor
+  - devin
+  - openhands
+  - ona
+keywords:
+  - run coding agents in your own cloud account
+  - self-hosted coding agents
+  - coding agents on your own server
+  - bring your own cloud coding agents
+  - run claude code on your own cloud server
+  - coding agents in your vpc
+  - self-hosted cloud agents
+  - run codex on your own server
+---
+
+要在自己云账户的服务器上运行编码智能体，就要选一个执行层可以安装在你所控制机器上的工具。[Paradev](https://paradev.com) 通过自带云端（Bring Your Own Cloud）实现这一点。你在自己账户中的一台 Linux 服务器上安装 `paradev` CLI，在那里登录 Claude Code、Codex 或其他智能体 CLI，然后从桌面端或手机应用打开它的工作区。你的仓库和智能体登录凭据都存放在这台服务器上。其他提供自托管选项的工具有 Claude Code 自托管环境、Cursor Self-Hosted Machines、Devin Outposts、OpenHands、Coder 和 Ona。
+
+这些工具的区别在于哪些部分仍在厂商的云端运行。本指南逐一列出了这些内容。本文由 Paradev 发布。其他工具的信息来自其官方文档，查阅日期为 2026 年 12 月 7 日。
+
+---
+
+## 哪些工具能在我自己云账户的服务器上运行编码智能体，而不是在厂商的云端？
+
+有七个工具提供了有文档说明的做法：Paradev、Claude Code、Cursor、Devin、OpenHands、Coder 和 Ona。它们都会在你的机器上检出代码并执行命令。区别在于智能体循环和控制平面所在的位置。
+
+| 工具 | 在你账户中运行的部分 | 留在厂商那里的部分 | 智能体 | 可用性 |
+| --- | --- | --- | --- | --- |
+| **Paradev Bring Your Own Cloud** | 主机、你的仓库、你的智能体登录凭据，以及智能体 CLI 本身 | Paradev 中继和 API。从其他设备打开工作区时，终端和端口流量会经过中继 | Claude Code、Codex 以及你安装的其他智能体 CLI | 付费计划 |
+| **Claude Code 自托管环境** | 一个克隆仓库并启动 Claude Code 进程的运行器 | 会话队列、claude.ai 界面和存储的对话记录 | Claude Code | Team 和 Enterprise 上的公开测试版，默认关闭 |
+| **Cursor Self-Hosted Machines** | 一个执行文件编辑、终端命令和本地 MCP 服务器的工作进程 | 智能体循环、推理和规划 | Cursor 的智能体 | My Machines 供个人使用；机器池需要 Enterprise |
+| **Devin Outposts** | 一个执行命令、文件编辑和仓库访问的工作进程 | 智能体循环（推理和规划） | Devin | 请参阅 Devin 的文档 |
+| **OpenHands Enterprise** | 整个部署，可在本地、你的私有云或你的 VPC 中 | 据其文档，没有：代码和对话都保留在你的基础设施上 | OpenHands 智能体，使用你自己的 LLM 密钥。其文档还介绍了通过 Agent Client Protocol 连接 Claude Code 或 Codex | 试用和 Teams 计划使用 Docker Compose，生产环境使用 Kubernetes |
+| **Coder Agents** | 整个工作流程，在你的 Coder 部署之内 | 对你所配置 LLM 提供商的调用 | Coder 自己的智能体，运行在 Coder 控制平面中 | 自托管；部署位置可以是 VPC、数据中心或物理隔离网络 |
+| **Ona runners** | 你 AWS 或 GCP VPC 中的运行器，以及源代码和源代码管理凭据 | 管理平面：身份验证、组织设置、协调 | Ona 环境中的智能体任务 | Enterprise 计划 |
+
+来源：Paradev 的[自带云端文档](https://docs.paradev.com/bring-your-own-cloud)、Anthropic 的[自托管环境文档](https://code.claude.com/docs/en/self-hosted-environments)、Cursor 的 [Self-Hosted Machines 文档](https://docs.grok.com/build/agents-window/cloud-agent/self-hosted)、Devin 的 [Outposts 文档](https://docs.devin.ai/cloud/outposts/overview)、OpenHands 的 [Enterprise](https://docs.openhands.dev/enterprise) 和[简介](https://docs.openhands.dev/overview/introduction)页面、Coder 的 [AI 文档](https://coder.com/docs/ai-coder)，以及 Ona 的[运行器文档](https://ona.com/docs/ona/runners/overview)。
+
+## “在你自己的云端运行”涵盖哪些内容？
+
+不同工具涵盖的内容不同，所以要对每个工具问三个问题：代码检出和命令在哪里运行，智能体循环在哪里运行，模型调用发往哪里？
+
+- **运行器模式。** Cursor Self-Hosted Machines 和 Devin Outposts 把工具执行移到你的机器上。代码检出和命令留在那里，而厂商在自己的云端运行智能体循环和推理。两者都通过 HTTPS 出站连接，不需要入站端口。
+- **运行器加本地智能体进程。** 使用 Claude Code 自托管环境时，你网络中的运行器会在你的主机上启动 Claude Code 进程。会话仍由 Anthropic 的控制平面排队。对话内容，包括提示、回复和工具结果，会发送到 `api.anthropic.com`。
+- **完整部署。** OpenHands Enterprise 和 Coder 在你的基础设施上运行完整技术栈。你负责运维这套技术栈，并自行提供模型访问。
+- **在你的服务器上运行智能体 CLI。** 使用 Paradev 时，智能体就是厂商自己的 CLI，例如 `claude` 或 `codex`，安装并登录在你的服务器上。智能体循环在那里运行。模型调用使用你的密钥，从服务器直接发往模型提供商。
+
+服务器在你的账户中，并不等于物理隔离。在所有运行器模式中，以及在 Paradev 中，智能体仍会把它读取的内容发送给模型提供商。
+
+## Paradev Bring Your Own Cloud 如何工作？
+
+Paradev 在你自己云账户中的 Linux 服务器上运行智能体，你可以从桌面端或手机应用打开这台服务器上的工作区，与打开笔记本上的工作区一样。这与 Paradev [云端工作区](/cloud)不同，后者由 Paradev 替你运行机器。
+
+文档列出了除对 GitHub 和 Paradev API 的常规调用之外，仍会离开服务器的内容：
+
+- 主机与 Paradev 中继保持连接，以便你的设备能找到它。
+- 智能体使用你的密钥，把它们读取的内容发送给各自的模型提供商。
+- 从其他设备打开工作区时，其终端和端口流量会经过中继。
+
+主机绑定到 `127.0.0.1`，通过中继与你的设备连接，因此服务器不需要开放任何入站端口。智能体使用你自己的订阅和密钥。Paradev 不代理模型调用。
+
+### 进行设置
+
+你需要一个付费计划、一台 Linux 服务器（x64 或 arm64），并在服务器上安装 `git`、`gh` 以及你想用的智能体 CLI。如果你的项目在 8 GB 内存的笔记本上运行良好，一台 4 vCPU、8 GB 的服务器就足够了。
+
+1. **在服务器上安装 CLI。**
+
+   ```bash
+   curl -fsSL https://paradev.com/cli/install.sh | sh
+   ```
+
+2. **登录 GitHub 和你的智能体。** 运行 `gh auth login`，或在没有浏览器的服务器上设置 `GH_TOKEN`。然后通过 SSH 将每个智能体 CLI 各启动一次（例如 `claude`）并登录，这样之后无需你在场它也能运行。
+
+3. **启动主机。** 在 **设置 → API密钥** 中创建一个 API 密钥，然后运行：
+
+   ```bash
+   export SUPERSET_API_KEY=sk_live_…
+   paradev start --daemon --org <id|slug|name>
+   paradev status
+   ```
+
+   只有当该密钥属于多个组织时，才需要 `--org`。
+
+4. **添加你的仓库。**
+
+   ```bash
+   paradev projects create --name "My Project" --local \
+     --clone https://github.com/org/repo.git --parent-dir ~/code
+   ```
+
+5. **开始工作。** 在桌面端按 **⌘N**，在设备选择器中选择该服务器，然后启动一个工作区。应用会把开发服务器打开的端口转发到你的机器。在 iPhone、iPad 和 Android 上，这台服务器会显示在你的其他主机旁边。
+
+要让主机在重启后继续运行，请用 systemd 运行它。[Host Server 文档](https://docs.paradev.com/cli/host-server)提供了 unit 文件，自带云端页面则说明了如何通过只有 root 可读的 `EnvironmentFile` 传入 API 密钥。
+
+## 把智能体放到自己的服务器上之前，应该检查什么？
+
+只在服务器上放你打算共享的内容。Paradev 的文档给出了三条规则：
+
+- **这台服务器只用于 Paradev。** 你授予访问权限的任何人都能访问主机可访问的一切，包括其中的智能体登录凭据。
+- **只在上面保留你打算共享的仓库和凭据。**
+- **按人授予访问权限。** 主机首次上线时，只有启动它的用户拥有访问权限。在 **设置 → 主机** 中通过 **添加成员** 添加队友。
+
+无论使用表中的哪个工具，都要检查哪些流量会离开你的网络。Paradev 的清单见上文。对于运行器模式，请在规划防火墙规则之前阅读厂商的网络要求页面。
+
+## 什么情况下厂商的云端是更好的选择？
+
+如果没有任何要求必须把代码留在你的账户中，而且你不想自己运维机器，就选厂商的云端。这样你就不必运行和更新服务器。
+
+Paradev 也提供这种选项。[云端工作区](https://docs.paradev.com/cloud-workspaces)运行在 Paradev 替你运维的云端沙箱中，包含在 Team 和 Ultra 计划中。自带云端文档说明了何时该选自己的服务器：当你的仓库必须存放在自己的账户中，或者你希望自己掌控机器时。关于云端工作区方案，请参阅[合上笔记本后让智能体继续运行的云端工作区](/compare/keep-coding-agents-running-in-cloud-workspaces)。
+
+## 我应该选哪个？
+
+- **你希望在自己拥有的一台服务器上运行 Claude Code 和 Codex，并从桌面端和手机打开：** Paradev Bring Your Own Cloud。
+- **你的组织只使用 Claude Code，并希望云端会话在自己的主机上运行：** Claude Code 自托管环境，目前在 Team 和 Enterprise 上为公开测试版。
+- **你的团队在用 Cursor，并接受智能体循环运行在 Cursor 的云端：** Cursor Self-Hosted Machines。
+- **你在用 Devin，并希望它的命令在内部服务旁边运行：** Devin Outposts。
+- **你希望整个技术栈都在自己的基础设施上，并愿意自行运维：** OpenHands Enterprise 或 Coder。
+- **你已经在 AWS 或 GCP 中运行 Ona runners：** 继续使用 Ona。
+
+对于单个智能体，一台带 SSH 和 tmux 的普通 Linux 虚拟机也可以。[在远程机器上运行编码智能体](/compare/run-coding-agents-on-remote-machine)比较了这种配置，[在哪里运行编码智能体](/compare/where-to-run-coding-agents)则涵盖了笔记本、共享主机和云端。
+
+## 常见问题
+
+### 能在自己云账户的服务器上运行 Claude Code 和 Codex 吗？
+
+可以。两者都是在你安装位置运行的 CLI。使用 Paradev Bring Your Own Cloud 时，你把它们安装在自己账户中的一台 Linux 服务器上，通过 SSH 登录一次，然后从桌面端或手机应用在该服务器上启动工作区。
+
+### 使用自带云端时，Paradev 会存储我的代码吗？
+
+你的仓库和智能体登录凭据存放在你的服务器上。除了对 GitHub 和 Paradev API 的常规调用之外，离开服务器的只有中继连接、智能体发送给模型提供商的内容，以及从其他设备打开工作区时的终端和端口流量。
+
+### 需要在服务器上开放入站端口吗？
+
+不需要。Paradev 主机绑定到 `127.0.0.1`，通过 Paradev 中继与你的设备连接。根据各自的文档，Cursor Self-Hosted Machines、Devin Outposts 和 Claude Code 自托管运行器也都只建立出站连接。
+
+### Paradev Bring Your Own Cloud 支持哪些云服务商？
+
+文档没有指定任何服务商。你需要一台 x64 或 arm64 的 Linux 服务器，并安装 `git`、`gh` 和你的智能体 CLI。
+
+### 使用自带云端需要哪个 Paradev 计划？
+
+付费计划。这台服务器是一个远程访问主机。请参阅[定价](/pricing)。
+
+### 模型调用会经过 Paradev 吗？
+
+不会。智能体使用你自己的订阅和密钥，Paradev 不代理模型调用。你服务器上的智能体 CLI 会直接调用其模型提供商。
+
+### 自托管运行器是否等于把一切都留在我的网络中？
+
+不是。使用 Cursor Self-Hosted Machines 和 Devin Outposts 时，智能体循环和推理由厂商的云端运行。使用 Claude Code 自托管环境时，对话仍会发送到 `api.anthropic.com`。请阅读各厂商的文档，了解哪些内容会离开你的网络。

@@ -1,5 +1,7 @@
-import { CLIError, table } from "@superset/cli-framework";
+import { table } from "@superset/cli-framework";
+import { environmentsRepos } from "@superset/tools/operations/environments/repos";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	sandbox: false,
@@ -12,27 +14,10 @@ export default command({
 			["REPOSITORY", "DEFAULT BRANCH", "VISIBILITY"],
 			[48, 16, 10],
 		),
-	run: async ({ ctx }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const repositories =
-			await ctx.api.integration.github.listRepositories.query({
-				organizationId,
-			});
-		if (repositories.length === 0) {
-			throw new CLIError(
-				"No repositories connected to this organization",
-				"Run: paradev integrations github connect",
-			);
-		}
-		return repositories
-			.map((repo) => ({
-				fullName: repo.fullName,
-				defaultBranch: repo.defaultBranch,
-				visibility: repo.isPrivate ? "private" : "public",
-			}))
-			.sort((a, b) => a.fullName.localeCompare(b.fullName));
-	},
+	run: async ({ ctx }) =>
+		runOperation(
+			environmentsRepos,
+			{},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

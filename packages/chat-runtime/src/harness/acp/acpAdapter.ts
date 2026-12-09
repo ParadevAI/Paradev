@@ -124,7 +124,7 @@ function clientCapabilitiesFor(protocolVersion: number) {
 	return {
 		fs: { readTextFile: false, writeTextFile: false },
 		terminal: false,
-		elicitation: { form: {} },
+		elicitation: { form: {}, url: {} },
 		...(heldAtV1 ? { plan: {} } : {}),
 		session: {
 			compaction: {},
@@ -224,9 +224,16 @@ export type AcpImageStoreContext = {
 
 const STARTUP_TIMEOUT_MS = 120_000;
 const START_OPTIONS_GRACE_MS = 1_000;
+// claude-agent-acp reports the default or settings model for the fresh context these plan approvals start, whatever it runs.
+const CONTEXT_RESET_OPTION = /^exit-plan-clear-/;
 const REQUEST_TIMEOUT_MS = 30_000;
 const STDERR_TAIL_CHARS = 4000;
 const ASK_MODE_ID = "default";
+const PLAN_MODE_ID = "plan";
+const FULL_ACCESS_MODE_ID = "bypassPermissions";
+const EXIT_PLAN_CLEAR_AUTO = "exit-plan-clear-auto";
+const EXIT_PLAN_AUTO = "exit-plan-auto";
+const EXIT_PLAN_BYPASS = "exit-plan-bypass";
 const QUESTION_FIELD_ID = "answer";
 const SHELL_POLL_MS = 2000;
 const JSON_RPC_INVALID_REQUEST = -32600;
@@ -255,6 +262,18 @@ export type AcpAdapterOptions = SpawnAcpOptions & {
 	>;
 	/** Selected for a new session that asks for no mode, when the agent offers it. */
 	defaultModeId?: string;
+	/**
+	 * The mark an agent puts in front of an error it writes as its reply. A turn
+	 * that ends by itself with no usage, no tool call and a reply that starts
+	 * with the mark has failed.
+	 */
+	failureReply?: RegExp;
+	/**
+	 * Plan mode entered from this mode is entered again from Ask. Claude Code
+	 * drops its read-only check in plan mode entered from Full access, so every
+	 * command that is not read-only asks.
+	 */
+	replanFromModeId?: string;
 	clientApprovalModes?: boolean;
 	forkAtMessage?: boolean;
 	protocolVersion?: number;
@@ -364,6 +383,12 @@ function enumOptions(
 		const: value,
 		title: names?.[index] ?? value,
 	}));
+}
+
+function webUrl(url: string | undefined): string | null {
+	if (!url || !URL.canParse(url)) return null;
+	const { protocol } = new URL(url);
+	return protocol === "https:" || protocol === "http:" ? url : null;
 }
 
 function formField(
@@ -486,6 +511,10 @@ export class AcpAdapter implements HarnessAdapter {
 	/** The v2 config option that stands in for v1's session mode, once seen. */
 	private modeConfigId: string | null = null;
 	private modeId: string | undefined;
+	private replanning = false;
+	/** The mode a replan left, while the session stays in the plan mode it entered. */
+	private replannedFrom: string | null = null;
+	private modeAfterContextReset: string | null = null;
 	private readonly selectionsInFlight = new Set<Promise<void>>();
 	private pendingStart: { apply: (listed: boolean) => void } | null = null;
 	private settleStartSelections: (taken: ChatSelections) => void = () => {};
@@ -497,12 +526,18 @@ export class AcpAdapter implements HarnessAdapter {
 	private configOptions: SessionConfigOption[] = [];
 	private booleanConfigIds = new Set<string>();
 	private unavailableStartModel: string | undefined;
+	private turnReply = "";
+	private turnUsedTools = false;
 	private modelSetSinceStart = false;
+	private picksBeforeContextReset: ChatSelections | null = null;
+	/** The picks a context reset is setting again; a newer user pick removes its field. */
+	private restoringPicks: ChatSelections | null = null;
 	private replaying = false;
 	private agentName: string | null = null;
 	private quietReplay = false;
 	private unkeyedImageSequence = 0;
-	private queuedPrompts: UserContent[][] = [];
+	private queuedPrompts: { content: UserContent[]; turnId?: string }[] = [];
+	private resuming = false;
 	/** The session could not open signed out; each prompt fails with this until a restart. */
 	private signedOut: TurnError | null = null;
 	private disposed = false;
@@ -583,6 +618,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 	start(startOptions: HarnessStartOptions): AsyncIterable<AdapterEvent> {
 		this.cwd = startOptions.cwd;
+		this.resuming = startOptions.resume !== undefined;
 		void this.bootstrap(startOptions);
 		return this.queue.iterable();
 	}
@@ -593,7 +629,11 @@ export class AcpAdapter implements HarnessAdapter {
 			return;
 		}
 		if (!this.client || !this.sessionId) {
-			this.queuedPrompts.push(content);
+			const early = !this.resuming && this.queuedPrompts.length === 0;
+			this.queuedPrompts.push({
+				content,
+				turnId: early ? this.openTurn() : undefined,
+			});
 			return;
 		}
 		void this.runTurn(content);
@@ -642,18 +682,19 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	cancelTurn(): void {
-		if (!this.client || !this.sessionId) return;
 		if (this.currentTurn?.status !== "running") return;
 		if (this.heldTurnId === this.currentTurn.id) {
 			this.heldTurnId = null;
+			this.queuedPrompts = this.queuedPrompts.filter((p) => !p.turnId);
 			this.emitTurn({
 				...this.currentTurn,
 				status: "interrupted",
 				completedAtMs: this.now(),
 			});
-			this.emitSession({ status: "idle" });
+			if (this.sessionId) this.emitSession({ status: "idle" });
 			return;
 		}
+		if (!this.client || !this.sessionId) return;
 		const turnId = this.currentTurn.id;
 		const autonomousTask = [...this.autonomousTurns].find(
 			([, id]) => id === turnId,
@@ -708,10 +749,18 @@ export class AcpAdapter implements HarnessAdapter {
 			return;
 		}
 		this.pendingApprovals.delete(approvalId);
-		this.client.respond(
-			pending.requestId,
-			this.approvalOutcome(pending, decision),
-		);
+		const outcome = this.approvalOutcome(pending, decision);
+		const selected = selectedOptionId(outcome) ?? "";
+		if (CONTEXT_RESET_OPTION.test(selected)) {
+			this.picksBeforeContextReset = this.modelAndEffort();
+		}
+		if (
+			selected === EXIT_PLAN_CLEAR_AUTO &&
+			this.replannedFrom === FULL_ACCESS_MODE_ID
+		) {
+			this.modeAfterContextReset = FULL_ACCESS_MODE_ID;
+		}
+		this.client.respond(pending.requestId, outcome);
 		if (this.currentTurn?.status !== "running") this.sendCustomAnswer();
 		this.emitItem(
 			{
@@ -735,25 +784,10 @@ export class AcpAdapter implements HarnessAdapter {
 		const previous = this.modeId;
 		this.emitSession({ modeId });
 		if (!this.client || !this.sessionId) return Promise.resolve(false);
-		// v2 dropped session/set_mode outright: a mode is a config option there,
-		// and `config_option_update` is what told us which one.
 		const pending =
-			this.negotiatedVersion >= 2 && this.modeConfigId
-				? this.client.request(
-						"session/set_config_option",
-						{
-							sessionId: this.sessionId,
-							configId: this.modeConfigId,
-							type: "id",
-							value: modeId,
-						},
-						this.requestTimeoutMs(),
-					)
-				: this.client.request(
-						"session/set_mode",
-						{ sessionId: this.sessionId, modeId },
-						this.requestTimeoutMs(),
-					);
+			previous && this.replans(previous, modeId)
+				? this.replan(previous)
+				: this.requestMode(modeId);
 		this.trackSelection(pending);
 		void pending.catch((error: Error) => {
 			if (error instanceof AcpTimeoutError) {
@@ -769,6 +803,73 @@ export class AcpAdapter implements HarnessAdapter {
 			() => true,
 			() => false,
 		);
+	}
+
+	private requestMode(modeId: string): Promise<unknown> {
+		if (!this.client || !this.sessionId)
+			return Promise.reject(new Error("No agent session"));
+		// v2 dropped session/set_mode outright: a mode is a config option there,
+		// and `config_option_update` is what told us which one.
+		return this.negotiatedVersion >= 2 && this.modeConfigId
+			? this.client.request(
+					"session/set_config_option",
+					{
+						sessionId: this.sessionId,
+						configId: this.modeConfigId,
+						type: "id",
+						value: modeId,
+					},
+					this.requestTimeoutMs(),
+				)
+			: this.client.request(
+					"session/set_mode",
+					{ sessionId: this.sessionId, modeId },
+					this.requestTimeoutMs(),
+				);
+	}
+
+	private replans(
+		previous: string | undefined,
+		next: string | undefined,
+	): boolean {
+		return (
+			previous !== undefined &&
+			previous === this.options.replanFromModeId &&
+			next === PLAN_MODE_ID
+		);
+	}
+
+	private async replan(from: string): Promise<unknown> {
+		this.replanning = true;
+		try {
+			await this.requestMode(ASK_MODE_ID);
+			try {
+				const entered = await this.requestMode(PLAN_MODE_ID);
+				this.replannedFrom = from;
+				return entered;
+			} catch (error) {
+				// Left in Ask, every command would ask while the chat shows another mode.
+				const restored = await this.requestMode(from).then(
+					() => true,
+					() => false,
+				);
+				if (restored) this.emitSession({ modeId: from });
+				throw error;
+			}
+		} finally {
+			this.replanning = false;
+		}
+	}
+
+	/** The agent entered plan mode on its own, as Claude does with EnterPlanMode. */
+	private replanAfterAgent(previous: string | undefined): void {
+		if (this.replanning || !previous || !this.replans(previous, this.modeId))
+			return;
+		const pending = this.replan(previous);
+		this.trackSelection(pending);
+		void pending.catch((error: Error) => {
+			this.emitNotice("error", error.message);
+		});
 	}
 
 	private trackSelection(request: Promise<unknown>): void {
@@ -795,6 +896,18 @@ export class AcpAdapter implements HarnessAdapter {
 		const changesModel = previous.some(
 			(option) => option.id === configId && option.category === "model",
 		);
+		const changed = previous.find((option) => option.id === configId);
+		const category = changed && selectionCategoryOf(changed);
+		const field =
+			category === "model"
+				? "modelId"
+				: category === "thought_level"
+					? "effortId"
+					: undefined;
+		const saved = this.picksBeforeContextReset;
+		const savedBefore = field && saved ? saved[field] : undefined;
+		if (field && saved) saved[field] = value;
+		if (field && this.restoringPicks) delete this.restoringPicks[field];
 		const previousModeId =
 			configId === this.modeConfigId ? this.modeId : undefined;
 		this.configOptions = previous.map((option) =>
@@ -832,6 +945,13 @@ export class AcpAdapter implements HarnessAdapter {
 					configOptions: previous,
 					...(previousModeId ? { modeId: previousModeId } : {}),
 				});
+				if (
+					field &&
+					saved &&
+					saved === this.picksBeforeContextReset &&
+					saved[field] === value
+				)
+					saved[field] = savedBefore;
 				this.emitNotice("error", error.message);
 			});
 		return request.then(
@@ -1071,7 +1191,10 @@ export class AcpAdapter implements HarnessAdapter {
 				info: CLIENT_INFO,
 				// v2 moved fs and terminal out of client capabilities entirely.
 				// Without form elicitation, claude-agent-acp drops AskUserQuestion.
-				capabilities: { elicitation: { form: {} }, _meta: AIR_CLIENT_META },
+				capabilities: {
+					elicitation: { form: {}, url: {} },
+					_meta: AIR_CLIENT_META,
+				},
 				// Do not advertise fs/terminal: the agent falls back to its own
 				// Read/Edit/Bash tools, which run headless in the workspace.
 				clientCapabilities: clientCapabilitiesFor(protocolVersion),
@@ -1166,6 +1289,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 			if (!this.sessionId) {
 				this.emitNotice("error", "acp agent returned no session id");
+				this.failEarlyTurn("acp agent returned no session id");
 				this.dead = true;
 				this.emitSession({ status: "dead" });
 				this.queue.close();
@@ -1174,7 +1298,7 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 
 			this.emitSession({
-				status: "idle",
+				status: this.statusAfterApprovals(),
 				harnessSessionId: this.sessionId,
 				...(this.options.clientApprovalModes
 					? {
@@ -1208,18 +1332,22 @@ export class AcpAdapter implements HarnessAdapter {
 			);
 
 			const queued = this.queuedPrompts.splice(0, this.queuedPrompts.length);
-			for (const content of queued) await this.runTurn(content);
+			for (const { content, turnId } of queued)
+				await this.runTurn(content, turnId);
 		} catch (error) {
 			const failure = this.turnError(error);
 			if (failure.kind === "auth") {
 				this.signedOut = failure;
+				const early = this.takeEarlyTurn();
+				if (early) this.failTurn(early.id, failure);
 				this.emitSession({ status: this.statusAfterApprovals() });
-				if (this.queuedPrompts.splice(0).length > 0) {
+				if (this.queuedPrompts.splice(0).length > 0 && !early) {
 					this.failSignedOutTurn(failure);
 				}
 				return;
 			}
 			this.emitNotice("error", this.withStderr(this.authAwareMessage(error)));
+			this.failEarlyTurn(error);
 			this.dead = true;
 			this.emitSession({ status: "dead" });
 			this.queue.close();
@@ -1227,17 +1355,43 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 	}
 
-	private async runTurn(content: UserContent[]): Promise<void> {
-		if (!this.client || !this.sessionId) return;
-		this.refused = null;
+	private takeEarlyTurn(): Turn | null {
+		const turn = this.currentTurn;
+		if (turn?.status !== "running" || turn.id !== this.heldTurnId) return null;
+		this.heldTurnId = null;
+		return turn;
+	}
+
+	private failEarlyTurn(error: unknown): void {
+		const turn = this.takeEarlyTurn();
+		if (!turn) return;
+		this.emitTurn({
+			...turn,
+			status: "failed",
+			error: this.turnError(error),
+			completedAtMs: this.now(),
+		});
+	}
+
+	private openTurn(): string {
 		const turnId = this.mintId();
 		this.emitTurn({
 			id: turnId,
 			status: "running",
 			startedAtMs: this.nextStartMs(),
 		});
-		this.emitSession({ status: this.statusAfterApprovals() });
 		this.heldTurnId = turnId;
+		return turnId;
+	}
+
+	private async runTurn(
+		content: UserContent[],
+		earlyTurnId?: string,
+	): Promise<void> {
+		if (!this.client || !this.sessionId) return;
+		this.refused = null;
+		const turnId = earlyTurnId ?? this.openTurn();
+		this.emitSession({ status: this.statusAfterApprovals() });
 		await this.selectionsApplied();
 		if (this.unavailableStartModel) {
 			this.failTurn(turnId, {
@@ -1254,6 +1408,8 @@ export class AcpAdapter implements HarnessAdapter {
 		const v2 = this.negotiatedVersion >= 2;
 		if (v2) this.v2Turn = { id: turnId, inserted: false };
 		this.turnStderr = "";
+		this.turnReply = "";
+		this.turnUsedTools = false;
 		try {
 			const response = await client.request("session/prompt", {
 				sessionId: this.sessionId,
@@ -1269,13 +1425,26 @@ export class AcpAdapter implements HarnessAdapter {
 				return;
 			}
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
-			this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
+			const failure =
+				parsed?.stopReason === "end_turn" && !parsed.usage
+					? this.failureFromReply()
+					: undefined;
+			if (failure) this.failRefusedTurn(turnId, this.turnError(failure));
+			else this.finishTurn(turnId, parsed?.stopReason, parsed?.usage);
 		} catch (error) {
 			this.endCompactions();
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
 			if (this.dead) return;
 			this.failRefusedTurn(turnId, this.turnError(error));
 		}
+	}
+
+	private failureFromReply(): Error | undefined {
+		const mark = this.options.failureReply;
+		if (!mark || this.turnUsedTools) return undefined;
+		const reply = this.turnReply.trim();
+		const message = reply.replace(mark, "").trim();
+		return message && message !== reply ? new Error(message) : undefined;
 	}
 
 	private v2TurnIsCurrent(): boolean {
@@ -1330,6 +1499,8 @@ export class AcpAdapter implements HarnessAdapter {
 		usage?: AcpPromptUsage,
 	): void {
 		this.endCompactions();
+		this.picksBeforeContextReset = null;
+		this.modeAfterContextReset = null;
 		this.main.flush();
 		this.emitTurn({
 			id: turnId,
@@ -1368,6 +1539,8 @@ export class AcpAdapter implements HarnessAdapter {
 	private failTurn(turnId: string, error: TurnError): void {
 		this.endCompactions();
 		this.customAnswer = null;
+		this.picksBeforeContextReset = null;
+		this.modeAfterContextReset = null;
 		this.main.flush();
 		this.cancelPendingApprovals(turnId);
 		this.emitTurn({
@@ -1496,6 +1669,13 @@ export class AcpAdapter implements HarnessAdapter {
 
 		const turnId = this.resolveTurnId();
 
+		if (this.options.failureReply) {
+			if (variant === "agent_message_chunk" || variant === "agent_message")
+				this.turnReply += replyText(outer.data.update);
+			if (variant === "tool_call" || variant === "tool_call_update")
+				this.turnUsedTools = true;
+		}
+
 		switch (variant) {
 			case "agent_message_chunk":
 			case "agent_thought_chunk":
@@ -1519,11 +1699,16 @@ export class AcpAdapter implements HarnessAdapter {
 				this.handleAvailableCommands(outer.data.update);
 				return;
 			case "current_mode_update":
-				if (update.data.currentModeId && !this.options.clientApprovalModes)
+				if (update.data.currentModeId && !this.options.clientApprovalModes) {
+					const previous = this.modeId;
 					this.emitSession({ modeId: update.data.currentModeId });
+					this.replanAfterAgent(previous);
+				}
 				return;
 			case "config_option_update":
 				this.handleConfigOptions(outer.data.update);
+				this.restorePicksAfterContextReset();
+				this.restoreModeAfterContextReset();
 				return;
 			case "state_update":
 				this.handleStateUpdate(outer.data.update);
@@ -2194,6 +2379,7 @@ export class AcpAdapter implements HarnessAdapter {
 			? undefined
 			: this.configOptions.find((option) => option.category === "mode");
 		if (mode) this.modeConfigId = mode.id;
+		const previousModeId = this.modeId;
 		this.emitSession({
 			configOptions: this.configOptions,
 			...(mode?.currentValue ? { modeId: mode.currentValue } : {}),
@@ -2206,9 +2392,49 @@ export class AcpAdapter implements HarnessAdapter {
 					}
 				: {}),
 		});
+		this.replanAfterAgent(previousModeId);
 		if (this.pendingStart && this.configOptions.length > 0) {
 			this.pendingStart.apply(true);
 		}
+	}
+
+	private modelAndEffort(): ChatSelections {
+		const current = (category: SelectionCategory) =>
+			this.configOptions.find(
+				(option) => selectionCategoryOf(option) === category,
+			)?.currentValue;
+		const modelId = current("model");
+		const effortId = current("thought_level");
+		return {
+			...(modelId ? { modelId } : {}),
+			...(effortId ? { effortId } : {}),
+		};
+	}
+
+	private restorePicksAfterContextReset(): void {
+		const picks = this.picksBeforeContextReset;
+		if (!picks) return;
+		this.picksBeforeContextReset = null;
+		const now = this.modelAndEffort();
+		if (now.modelId === picks.modelId && now.effortId === picks.effortId)
+			return;
+		this.restoringPicks = picks;
+		void this.applyConfigSelections(picks).finally(() => {
+			if (this.restoringPicks === picks) this.restoringPicks = null;
+		});
+	}
+
+	private restoreModeAfterContextReset(): void {
+		const modeId = this.modeAfterContextReset;
+		if (!modeId) return;
+		this.modeAfterContextReset = null;
+		if (this.modeId === modeId) return;
+		this.emitSession({ modeId });
+		const pending = this.requestMode(modeId);
+		this.trackSelection(pending);
+		void pending.catch((error: Error) => {
+			this.emitNotice("error", error.message);
+		});
 	}
 
 	private startModeId(
@@ -2246,11 +2472,10 @@ export class AcpAdapter implements HarnessAdapter {
 		wanted: ChatSelections,
 	): Promise<ChatSelections> {
 		const model = this.applyStartSelection("model", wanted.modelId);
-		const { effortId } = wanted;
 		// The effort levels on offer belong to the model, so they are only known once it is set.
 		const effort = model.then((modelId) =>
-			effortId && (modelId || !wanted.modelId)
-				? this.applyStartSelection("thought_level", effortId)
+			wanted.effortId && (modelId || !wanted.modelId)
+				? this.applyStartSelection("thought_level", wanted.effortId)
 				: undefined,
 		);
 		this.trackSelection(effort);
@@ -2459,15 +2684,17 @@ export class AcpAdapter implements HarnessAdapter {
 						},
 					}
 				: {
-						options: parsed.data.options.map((option) => ({
-							optionId: option.optionId,
-							label: option.name,
-							...(this.options.clientApprovalModes
-								? { kind: optionKindFromLabel(option.name) }
-								: isApprovalOptionKind(option.kind)
-									? { kind: option.kind }
-									: {}),
-						})),
+						options: this.planExitOptions(parsed.data.options).map(
+							(option) => ({
+								optionId: option.optionId,
+								label: option.name,
+								...(this.options.clientApprovalModes
+									? { kind: optionKindFromLabel(option.name) }
+									: isApprovalOptionKind(option.kind)
+										? { kind: option.kind }
+										: {}),
+							}),
+						),
 					}),
 		};
 		this.raiseApproval({
@@ -2477,6 +2704,28 @@ export class AcpAdapter implements HarnessAdapter {
 			...(question ? { selectsOption: true } : {}),
 			...(question && other ? { otherOptionId: other.optionId } : {}),
 		});
+	}
+
+	/** After a replan the agent thinks the plan began in Ask and leads with auto;
+	 * offer what it offers from Full access, as the clear option returns there. */
+	private planExitOptions<T extends { optionId: string; name: string }>(
+		options: T[],
+	): T[] {
+		if (this.replannedFrom !== FULL_ACCESS_MODE_ID) return options;
+		const auto = options.findIndex((o) => o.optionId === EXIT_PLAN_AUTO);
+		const bypass = options.findIndex((o) => o.optionId === EXIT_PLAN_BYPASS);
+		return options.map((option, index) => {
+			if (auto >= 0 && bypass >= 0 && index === auto) return options[bypass];
+			if (auto >= 0 && bypass >= 0 && index === bypass) return options[auto];
+			if (option.optionId !== EXIT_PLAN_CLEAR_AUTO) return option;
+			return {
+				...option,
+				name: option.name.replace(
+					/and use auto mode$/,
+					"and bypass permissions",
+				),
+			};
+		}) as T[];
 	}
 
 	private approvalPlacement(
@@ -2507,7 +2756,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private approvePendingPermissions(): void {
 		for (const [approvalId, pending] of this.pendingApprovals) {
-			if (!pending.item.form) {
+			if (!pending.item.form && !pending.item.link) {
 				this.respondToApproval(approvalId, { type: "accept" });
 			}
 		}
@@ -2515,7 +2764,9 @@ export class AcpAdapter implements HarnessAdapter {
 
 	private handleElicitation(request: AcpServerRequest): void {
 		const parsed = acpCreateElicitationParamsSchema.safeParse(request.params);
-		if (!parsed.success || (parsed.data.mode ?? "form") !== "form") {
+		const mode = parsed.data?.mode ?? "form";
+		const url = mode === "url" ? webUrl(parsed.data?.url) : null;
+		if (!parsed.success || (mode !== "form" && !url)) {
 			this.client?.respondWithError(
 				request.id,
 				-32602,
@@ -2525,6 +2776,27 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 		const turnId = this.resolveTurnId();
 		const approvalId = `elicitation:${this.mintId()}`;
+		if (url) {
+			this.raiseApproval({
+				requestId: request.id,
+				turnId,
+				item: {
+					id: approvalId,
+					kind: "approval_request",
+					...this.approvalPlacement(
+						parsed.data.sessionId,
+						parsed.data.toolCallId,
+					),
+					title: parsed.data.message,
+					// Clients without `link` support show the URL from `detail`.
+					detail: [{ type: "text", text: url }],
+					link: { url },
+					status: "pending",
+					startedAtMs: this.nextStartMs(),
+				},
+			});
+			return;
+		}
 		const properties = parsed.data.requestedSchema?.properties ?? {};
 		const required = new Set(parsed.data.requestedSchema?.required ?? []);
 		const item: ApprovalRequest = {
@@ -2581,6 +2853,12 @@ export class AcpAdapter implements HarnessAdapter {
 			}
 			if (decision.type === "cancel") return { action: "cancel" };
 			return { action: "decline" };
+		}
+		if (pending.item.link) {
+			if (decision.type === "decline") return { action: "decline" };
+			if (decision.type === "cancel" || decision.type === "form")
+				return { action: "cancel" };
+			return { action: "accept" };
 		}
 		if (decision.type === "cancel" || decision.type === "form")
 			return { outcome: { outcome: "cancelled" } };
@@ -2966,7 +3244,13 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private emitSession(session: Partial<SessionState>): void {
+		if (this.replanning && session.modeId === ASK_MODE_ID) {
+			const { modeId: _passingThrough, ...rest } = session;
+			session = rest;
+		}
 		if (session.modeId) this.modeId = session.modeId;
+		if (session.modeId && session.modeId !== PLAN_MODE_ID)
+			this.replannedFrom = null;
 		this.emit({ kind: "session", session });
 	}
 
@@ -3038,6 +3322,14 @@ export function createAcpAdapter(options: AcpAdapterOptions): HarnessAdapter {
 	return new AcpAdapter(options);
 }
 
+function replyText(raw: unknown): string {
+	const content = (raw as { content?: unknown } | null)?.content;
+	const block = acpContentBlockSchema.safeParse(
+		Array.isArray(content) ? content[0] : content,
+	);
+	return block.success ? (block.data.text ?? "") : "";
+}
+
 function isHiddenUserMessage(raw: unknown): boolean {
 	const content = (raw as { content?: unknown } | null)?.content;
 	const block = acpContentBlockSchema.safeParse(
@@ -3066,6 +3358,12 @@ function listedSessions(response: unknown): DiscoverSessionsResult {
 		})),
 		...(nextCursor ? { nextCursor } : {}),
 	};
+}
+
+function selectedOptionId(outcome: unknown): string | undefined {
+	const optionId = (outcome as { outcome?: { optionId?: unknown } }).outcome
+		?.optionId;
+	return typeof optionId === "string" ? optionId : undefined;
 }
 
 function flattenSelectOptions(

@@ -1,11 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
-import { TRPCClientError } from "@trpc/client";
 import { useCallback, useMemo } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import type { AgentSignIn } from "../../../../providers/TurnFailureActionsProvider";
 import { manualSignInFor } from "./manualSignInFor";
 import { waitForApproval } from "./waitForApproval";
@@ -22,10 +23,16 @@ export function useAgentSignIn(presetId: string | undefined): {
 } {
 	const navigate = useNavigate();
 	const openAgentSettings = useCallback(
-		() => void navigate({ to: "/settings/agent-accounts" }),
-		[navigate],
+		() =>
+			void navigate(
+				presetId
+					? { to: "/settings/agents/$agentId", params: { agentId: presetId } }
+					: { to: "/settings/agents" },
+			),
+		[navigate, presetId],
 	);
-	const { workspace } = useWorkspace();
+	const { workspace, hostUrl } = useWorkspace();
+	const { activeHostUrl } = useLocalHostService();
 	const { workspaces } = useCloudWorkspaces();
 	const { data: session } = authClient.useSession();
 	const box = workspaces?.find((row) => row.id === workspace.hostId);
@@ -42,14 +49,6 @@ export function useAgentSignIn(presetId: string | undefined): {
 	});
 
 	const { mutate: openUrl } = electronTrpc.external.openUrl.useMutation();
-	const { mutateAsync: setCredential } =
-		cloudTrpc.agentCredential.set.useMutation();
-	const { mutateAsync: applySignIns } =
-		cloudTrpc.cloudWorkspace.applySignIns.useMutation();
-	const { mutateAsync: startChatgpt } =
-		cloudTrpc.agentCredential.startChatgptSignIn.useMutation();
-	const { mutateAsync: pollChatgpt } =
-		cloudTrpc.agentCredential.pollChatgptSignIn.useMutation();
 	const boxId = box?.id;
 
 	const agentSignIn = useMemo<AgentSignIn | undefined>(() => {
@@ -58,31 +57,25 @@ export function useAgentSignIn(presetId: string | undefined): {
 		if (!boxId) {
 			return { label: agent.label, mode: "command", command: agent.login };
 		}
-		if (!ownBox) return undefined;
-		const handOver = () =>
-			applySignIns({ id: boxId }).then(
-				() => undefined,
-				(error: unknown) => {
-					// An API from before applySignIns: the next wake hands the sign-in over.
-					if (
-						error instanceof TRPCClientError &&
-						/No procedure/.test(error.message)
-					)
-						return;
-					throw error;
-				},
-			);
-		const saveApiKey = async (value: string) => {
-			await setCredential({ agent: presetId, kind: "api_key", value });
-			await handOver();
+		if (!ownBox || !activeHostUrl) return undefined;
+		const accounts = getHostServiceClientByUrl(activeHostUrl).agentRouter;
+		// The box reads its accounts again, so the restarted agent finds the new one.
+		const refreshBox = () =>
+			getHostServiceClientByUrl(hostUrl).agentRouter.accounts.query();
+		const saveApiKey = async (key: string) => {
+			await accounts.addApiKey.mutate({
+				agent: presetId === "claude" ? "claude" : "codex",
+				key,
+			});
+			await refreshBox();
 		};
 		if (presetId === "claude") {
 			return {
 				label: agent.label,
 				mode: "token",
-				saveToken: async (value) => {
-					await setCredential({ agent: "claude", kind: "subscription", value });
-					await handOver();
+				saveToken: async (token) => {
+					await accounts.addClaudeToken.mutate({ token });
+					await refreshBox();
 				},
 				saveApiKey,
 			};
@@ -91,27 +84,21 @@ export function useAgentSignIn(presetId: string | undefined): {
 			label: agent.label,
 			mode: "device",
 			openUrl,
-			startDeviceCode: () => startChatgpt(),
+			startDeviceCode: async () => {
+				const { id, ...code } = await accounts.startChatgptSignIn.mutate();
+				return { ...code, handle: id };
+			},
 			waitForDeviceCode: async (code, signal) => {
 				await waitForApproval({
-					poll: () => pollChatgpt({ handle: code.handle }),
+					poll: () => accounts.pollChatgptSignIn.mutate({ id: code.handle }),
 					intervalMs: code.intervalSeconds * 1000,
 					signal,
 				});
-				await handOver();
+				await refreshBox();
 			},
 			saveApiKey,
 		};
-	}, [
-		presetId,
-		boxId,
-		ownBox,
-		applySignIns,
-		setCredential,
-		openUrl,
-		startChatgpt,
-		pollChatgpt,
-	]);
+	}, [presetId, boxId, ownBox, activeHostUrl, hostUrl, openUrl]);
 
 	return { manualSignIn, openAgentSettings, agentSignIn };
 }

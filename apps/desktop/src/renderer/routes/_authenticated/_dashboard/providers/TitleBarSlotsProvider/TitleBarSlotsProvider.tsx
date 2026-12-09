@@ -18,37 +18,20 @@ interface TitleBarSlots {
 	setSide: (element: HTMLElement | null) => void;
 	setContentCard: (element: HTMLElement | null) => void;
 	claimMain: () => () => void;
-	setSideWidth: (width: number | null, layoutWidth?: number | null) => void;
+	setSideWidth: (width: number | null) => void;
 }
 
 const TitleBarSlotsContext = createContext<TitleBarSlots | null>(null);
-interface TitleBarSide {
-	/** From the right pane's left edge to the window's right edge, or null while the pane is closed. */
-	width: number | null;
-	/** The same span for the pane at rest, while the pane slides; null when it is still. */
-	layoutWidth: number | null;
-}
-
-const CLOSED_SIDE: TitleBarSide = { width: null, layoutWidth: null };
 /** Changes every frame while the right pane slides, so only the title bar reads it. */
-const TitleBarSideContext = createContext<TitleBarSide>(CLOSED_SIDE);
+const TitleBarSideWidthContext = createContext<number | null>(null);
 
 /** Lets a screen put its tab bars in the window's title bar instead of above its content. */
 export function TitleBarSlotsProvider({ children }: { children: ReactNode }) {
 	const [main, setMain] = useState<HTMLElement | null>(null);
-	const [sideSlot, setSide] = useState<HTMLElement | null>(null);
+	const [side, setSide] = useState<HTMLElement | null>(null);
 	const [contentCard, setContentCard] = useState<HTMLElement | null>(null);
 	const [mainClaims, setMainClaims] = useState(0);
-	const [side, setSideState] = useState(CLOSED_SIDE);
-	const setSideWidth = useCallback(
-		(width: number | null, layoutWidth: number | null = null) =>
-			setSideState((current) =>
-				current.width === width && current.layoutWidth === layoutWidth
-					? current
-					: { width, layoutWidth },
-			),
-		[],
-	);
+	const [sideWidth, setSideWidth] = useState<number | null>(null);
 	const claimMain = useCallback(() => {
 		setMainClaims((count) => count + 1);
 		return () => setMainClaims((count) => count - 1);
@@ -56,7 +39,7 @@ export function TitleBarSlotsProvider({ children }: { children: ReactNode }) {
 	const slots = useMemo(
 		() => ({
 			main,
-			side: sideSlot,
+			side,
 			contentCard,
 			mainClaims,
 			setMain,
@@ -65,13 +48,13 @@ export function TitleBarSlotsProvider({ children }: { children: ReactNode }) {
 			claimMain,
 			setSideWidth,
 		}),
-		[main, sideSlot, contentCard, mainClaims, claimMain, setSideWidth],
+		[main, side, contentCard, mainClaims, claimMain],
 	);
 	return (
 		<TitleBarSlotsContext.Provider value={slots}>
-			<TitleBarSideContext.Provider value={side}>
+			<TitleBarSideWidthContext.Provider value={sideWidth}>
 				{children}
-			</TitleBarSideContext.Provider>
+			</TitleBarSideWidthContext.Provider>
 		</TitleBarSlotsContext.Provider>
 	);
 }
@@ -91,8 +74,9 @@ export function useIsInTitleBarShell(): boolean {
 	return useContext(TitleBarSlotsContext) !== null;
 }
 
-export function useTitleBarSide(): TitleBarSide {
-	return useContext(TitleBarSideContext);
+/** From the right pane's left edge to the window's right edge, or null while the pane is closed. */
+export function useTitleBarSideWidth(): number | null {
+	return useContext(TitleBarSideWidthContext);
 }
 
 /**
@@ -117,34 +101,14 @@ export function useTitleBarSideSlot(
 		const measure = () => {
 			const rect = pane.getBoundingClientRect();
 			const isShown = rect.width > 0 && rect.left < window.innerWidth;
-			if (!isShown) {
-				setSideWidth(null);
-				return;
-			}
-			const content = pane.hasAttribute("data-moving")
-				? pane.querySelector('[data-sidebar-slide-content="fixed"]')
-				: null;
-			setSideWidth(
-				window.innerWidth - rect.left,
-				content
-					? content.getBoundingClientRect().width +
-							window.innerWidth -
-							rect.right
-					: null,
-			);
+			setSideWidth(isShown ? window.innerWidth - rect.left : null);
 		};
 		measure();
 		const observer = new ResizeObserver(measure);
 		observer.observe(pane);
-		const moveObserver = new MutationObserver(measure);
-		moveObserver.observe(pane, {
-			attributes: true,
-			attributeFilter: ["data-moving"],
-		});
 		window.addEventListener("resize", measure);
 		return () => {
 			observer.disconnect();
-			moveObserver.disconnect();
 			window.removeEventListener("resize", measure);
 			setSideWidth(null);
 		};
@@ -165,11 +129,13 @@ export function titleBarTabBarProps(
 	}: { paneArea: "center" | "right"; inert?: boolean },
 ): {
 	tabBarClassName?: string;
+	tabBarDragGutter?: boolean;
 	renderTabBar?: (tabBar: ReactNode) => ReactNode;
 } {
 	if (slot === undefined) return {};
 	return {
 		tabBarClassName: "h-full flex-1 shrink shadow-none",
+		tabBarDragGutter: true,
 		renderTabBar: (tabBar) =>
 			slot
 				? createPortal(

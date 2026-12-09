@@ -16,6 +16,7 @@ import { LexicalTypeaheadMenuPlugin } from "@lexical/react/LexicalTypeaheadMenuP
 import { $getNearestNodeOfType, IS_APPLE } from "@lexical/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isLargePaste, normalizePastedText } from "@superset/chat/core";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { getClipboardFiles } from "@superset/ui/lib/clipboard-files";
 import { cn } from "@superset/ui/utils";
 import {
@@ -196,6 +197,8 @@ export type ComposerBodyProps = Required<
 		| "onSubmit"
 		| "onStop"
 		| "stopOnEscape"
+		| "steerByDefault"
+		| "onEmptyModifierSubmit"
 		| "onAttachmentClick"
 		| "chipForPaste"
 		| "localFiles"
@@ -203,6 +206,7 @@ export type ComposerBodyProps = Required<
 		| "allowEmptySubmit"
 		| "disabled"
 		| "pending"
+		| "uploading"
 		| "autoFocus"
 		| "history"
 	>;
@@ -259,6 +263,8 @@ export function ComposerBody({
 	onSubmit,
 	onStop,
 	stopOnEscape = true,
+	steerByDefault = false,
+	onEmptyModifierSubmit,
 	onAttachmentClick,
 	chipForPaste,
 	localFiles,
@@ -266,6 +272,7 @@ export function ComposerBody({
 	allowEmptySubmit,
 	disabled,
 	pending,
+	uploading,
 	autoFocus,
 	history,
 }: ComposerBodyProps) {
@@ -280,6 +287,9 @@ export function ComposerBody({
 	const [attachments, setAttachments] = useState<PromptInputAttachment[]>([]);
 	const attachmentsRef = useRef(attachments);
 	attachmentsRef.current = attachments;
+	const awaitingUploads = attachments.some((attachment) =>
+		uploading?.has(attachment.file),
+	);
 	const [quotes, setQuotes] = useState<string[]>([]);
 	const quotesRef = useRef(quotes);
 	quotesRef.current = quotes;
@@ -386,22 +396,28 @@ export function ComposerBody({
 		attachments,
 		onStop,
 		stopOnEscape,
+		steerByDefault,
+		onEmptyModifierSubmit,
 		onSubmit,
 		status,
 		allowEmptySubmit,
 		disabled,
 		pending,
+		awaitingUploads,
 		history,
 	});
 	stateRef.current = {
 		attachments,
 		onStop,
 		stopOnEscape,
+		steerByDefault,
+		onEmptyModifierSubmit,
 		onSubmit,
 		status,
 		allowEmptySubmit,
 		disabled,
 		pending,
+		awaitingUploads,
 		history,
 	};
 	const historyNavigationRef = useRef<{
@@ -507,7 +523,7 @@ export function ComposerBody({
 		mentionProviders ?? [],
 		mentionQuery,
 	);
-	const sections = useMentionSources(
+	const { sections, failedProviders } = useMentionSources(
 		activeProviders,
 		mentionQuery != null || browseOpen,
 		mentionQuery ?? "",
@@ -662,8 +678,14 @@ export function ComposerBody({
 		if (attachment.previewUrl) URL.revokeObjectURL(attachment.previewUrl);
 	};
 
-	const submit = ({ steer = false }: { steer?: boolean } = {}) => {
-		if (stateRef.current.disabled || stateRef.current.pending) return;
+	const submit = ({ modifier = false }: { modifier?: boolean } = {}) => {
+		const steer = modifier !== stateRef.current.steerByDefault;
+		if (
+			stateRef.current.disabled ||
+			stateRef.current.pending ||
+			stateRef.current.awaitingUploads
+		)
+			return;
 		const editorState = editor.getEditorState();
 		const { mentions, text } = editorState.read(() => ({
 			mentions: $collectChips(),
@@ -679,6 +701,7 @@ export function ComposerBody({
 			quoted.length === 0 &&
 			!stateRef.current.allowEmptySubmit
 		) {
+			if (modifier) stateRef.current.onEmptyModifierSubmit?.();
 			return;
 		}
 		if (
@@ -754,9 +777,9 @@ export function ComposerBody({
 					editor.dispatchCommand(INSERT_PARAGRAPH_COMMAND, undefined);
 					return true;
 				}
-				const steer = Boolean(event?.metaKey || event?.ctrlKey);
+				const modifier = Boolean(event?.metaKey || event?.ctrlKey);
 				event?.preventDefault();
-				submitRef.current({ steer });
+				submitRef.current({ modifier });
 				return true;
 			},
 			COMMAND_PRIORITY_LOW,
@@ -1096,6 +1119,7 @@ export function ComposerBody({
 
 	const hasCards = attachments.length > 0 || quotes.length > 0;
 	const canSend = allowEmptySubmit || !isEmpty || hasCards;
+	const sendBlocked = !canSend || disabled || pending || awaitingUploads;
 
 	useEffect(() => {
 		if (autoFocus) focusAtEnd();
@@ -1124,9 +1148,10 @@ export function ComposerBody({
 				contentEditable={
 					<ContentEditable
 						className={cn(
-							"prompt-input-editor",
+							"prompt-input-editor ph-no-capture",
 							inline && "prompt-input-editor-inline",
 						)}
+						aria-label={t`Prompt`}
 						spellCheck={false}
 					/>
 				}
@@ -1136,7 +1161,7 @@ export function ComposerBody({
 							"pointer-events-none absolute text-sm leading-[1.625]",
 							inline
 								? "top-[3px] left-0 text-muted-foreground"
-								: "top-3.5 right-4 left-4 text-muted-foreground/70 @max-[240px]/composer:line-clamp-2",
+								: "top-3.5 right-4 left-4 line-clamp-2 text-muted-foreground/70",
 						)}
 					>
 						{placeholder}
@@ -1179,7 +1204,9 @@ export function ComposerBody({
 					return shown && menuSlot
 						? createPortal(
 								<MentionMenu
+									activeDescendantOwner={editor.getRootElement()}
 									sections={typeaheadSections}
+									failedProviders={failedProviders}
 									selectedIndex={selectedIndex}
 									onHighlight={setHighlightedIndex}
 									onSelect={(entry) => {
@@ -1255,6 +1282,7 @@ export function ComposerBody({
 					return shown
 						? createPortal(
 								<CommandMenu
+									activeDescendantOwner={editor.getRootElement()}
 									commands={rankedCommands}
 									selectedIndex={selectedIndex}
 									onHighlight={setHighlightedIndex}
@@ -1395,17 +1423,21 @@ export function ComposerBody({
 					aria-label={
 						status === "ready"
 							? t({ message: "Send message" })
-							: t({ message: "Queue message" })
+							: steerByDefault
+								? t({ message: "Steer message" })
+								: t({ message: "Queue message" })
 					}
 					title={
 						(status === "streaming" && onStop) || status === "background"
-							? t({ message: "Queue; ⌘↩ to steer the running turn" })
+							? steerByDefault
+								? t({ message: "Steer the running turn; ⌘↩ to queue" })
+								: t({ message: "Queue; ⌘↩ to steer the running turn" })
 							: undefined
 					}
-					disabled={!canSend || disabled || pending}
+					disabled={sendBlocked}
 					onClick={() => submit()}
 					className={
-						!canSend || disabled || pending
+						sendBlocked
 							? buttons.inactiveSend
 							: inline && isEmpty && !hasCards
 								? buttons.filled
@@ -1416,7 +1448,10 @@ export function ComposerBody({
 					}
 				>
 					{pending ? (
-						<LoaderCircleIcon className="size-4 animate-spin" />
+						<SpinningIcon
+							icon={LoaderCircleIcon}
+							className="size-4 animate-spin"
+						/>
 					) : (
 						<ArrowUpIcon className="size-4" />
 					)}
@@ -1494,7 +1529,7 @@ export function ComposerBody({
 			>
 				<div
 					ref={setMenuSlot}
-					className="pointer-events-none absolute inset-x-0 bottom-full pb-2 [&>*]:pointer-events-auto"
+					className="pointer-events-none absolute inset-x-0 bottom-full pb-2 [&>*]:pointer-events-auto [&>*]:transition-[opacity,translate] [&>*]:duration-150 [&>*]:ease-out [&>*]:starting:translate-y-1 [&>*]:starting:opacity-0 motion-reduce:[&>*]:transition-none"
 				>
 					{browseOpen && (
 						<MentionMenu
@@ -1560,12 +1595,19 @@ export function ComposerBody({
 						<Trans>Drop to attach</Trans>
 					</span>
 				</div>
+				<output className="sr-only">
+					{awaitingUploads ? t({ message: "Uploading…" }) : ""}
+				</output>
 				<AttachmentPills
 					attachments={attachments}
+					uploading={uploading}
 					quotes={quotes}
-					onRemoveQuote={(quote) =>
-						setQuotes((previous) => previous.filter((entry) => entry !== quote))
-					}
+					onRemoveQuote={(quote) => {
+						setQuotes((previous) =>
+							previous.filter((entry) => entry !== quote),
+						);
+						editor.focus();
+					}}
 					onAttachmentClick={onAttachmentClick}
 					onReveal={
 						localFiles
@@ -1583,15 +1625,16 @@ export function ComposerBody({
 							}),
 						)
 					}
-					onRemove={(id) =>
+					onRemove={(id) => {
 						setAttachments((previous) =>
 							previous.filter((entry) => {
 								if (entry.id !== id) return true;
 								releaseAttachment(entry);
 								return false;
 							}),
-						)
-					}
+						);
+						editor.focus();
+					}}
 				/>
 				{composerBody}
 			</div>

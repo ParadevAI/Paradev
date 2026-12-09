@@ -1,6 +1,6 @@
 ---
 title: "How to Run GPT-6.2 Astra and Sol in Parallel with Codex"
-description: "GPT-6.2 Astra and GPT-6.2 Sol shipped in Codex on November 17, 2026. How to pick each model in the Codex CLI, run several sessions at once in separate Git worktrees, and do the same in Paradev."
+description: "How to pick GPT-6.2 Astra or Sol in the Codex CLI and run several sessions at once in separate Git worktrees, by hand or in Paradev."
 date: 2026-11-17
 type: "tutorial"
 competitors:
@@ -16,7 +16,7 @@ keywords:
   - parallel codex sessions
 ---
 
-To run GPT-6.2 Astra or GPT-6.2 Sol in parallel, start one Codex session per task, each in its own Git worktree and branch, and launch each with `codex -m gpt-6.2-astra` or `codex -m gpt-6.2-sol`. In Paradev, create one workspace per task, choose Codex as the agent and GPT-6.2 Astra or GPT-6.2 Sol in the model picker, or pass `--agent codex --model gpt-6.2-sol` to `superset ws create`. Review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+To run GPT-6.2 Astra or GPT-6.2 Sol in parallel, start one Codex session per task, each in its own Git worktree and branch, and launch each with `codex -m gpt-6.2-astra` or `codex -m gpt-6.2-sol`. In Paradev, create one workspace per task, choose Codex as the agent and GPT-6.2 Astra or GPT-6.2 Sol in the model picker, or pass `--agent codex --model gpt-6.2-sol` to `paradev ws create`. Review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
 
 ## What shipped
 
@@ -100,18 +100,18 @@ From the app:
 3. Write the task prompt and start it. Repeat for the next task.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of workspaces and group them with a tag:
+From the `paradev` CLI, start a batch of workspaces and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name astra-refactor \
+paradev ws create --local --project PROJECT_ID --name astra-refactor \
   --branch ai/astra-refactor --tag gpt-6-2 \
   --agent codex --model gpt-6.2-astra --prompt "Move the billing logic out of the request handlers into one module"
 
-superset ws create --local --project PROJECT_ID --name sol-tests \
+paradev ws create --local --project PROJECT_ID --name sol-tests \
   --branch ai/sol-tests --tag gpt-6-2 \
   --agent codex --model gpt-6.2-sol --prompt "Add regression tests for the input parser"
 
-superset ws list --local --tag gpt-6-2
+paradev ws list --local --tag gpt-6-2
 ```
 
 `--effort` sets reasoning effort for the launch; both models accept every level up to `ultra`. On Paradev 2.0.9 or earlier, the picker does not list GPT-6.2: add `model = "gpt-6.2-sol"` to `~/.codex/config.toml` and choose **Default model**, so Codex reads the model from its config.

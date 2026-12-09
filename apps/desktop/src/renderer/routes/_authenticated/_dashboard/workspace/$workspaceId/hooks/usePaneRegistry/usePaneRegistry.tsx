@@ -42,6 +42,7 @@ import {
 	type TerminalAgentBinding,
 } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { getBaseName } from "renderer/lib/pathBasename";
@@ -56,7 +57,6 @@ import type { OpenFile } from "renderer/routes/_authenticated/_dashboard/workspa
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { getNotificationSourcesForPane } from "renderer/stores/notifications";
-import { pendingLaunchSurface } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import type { StoreApi } from "zustand/vanilla";
 import { NotificationStatusIndicator } from "../../components/NotificationStatusIndicator";
 import { RightPaneNewTab } from "../../components/RightPaneNewTab";
@@ -129,10 +129,12 @@ import { TerminalSessionDropdown } from "./components/TerminalPane/components/Te
 import { terminalContextMenuLinkStore } from "./components/TerminalPane/contextMenuLinkStore";
 import { useSurfaceFork } from "./hooks/useSurfaceFork";
 import { useUndoableChatClose } from "./hooks/useUndoableChatClose";
+import { closeHeldCloudLaunch } from "./utils/closeHeldCloudLaunch";
 import { openInActions } from "./utils/openInActions";
 import { pagePaneLabel } from "./utils/pagePaneLabel";
 import { pagesListPageUiId } from "./utils/pagesListPageUiId";
 import { replaceEndedTerminal } from "./utils/replaceEndedTerminal";
+import { createTerminalTitleSource } from "./utils/terminalTitleSource";
 import { waitForWorkspace } from "./utils/waitForWorkspace";
 
 function getFileName(filePath: string): string {
@@ -160,7 +162,7 @@ function FilePaneTabTitle({
 	return (
 		<div
 			className={cn(
-				"flex min-w-0 items-center gap-1.5 text-xs transition-colors duration-150",
+				"ph-no-capture flex min-w-0 items-center gap-1.5 text-xs transition-colors duration-150",
 				isActive ? "text-foreground" : "text-muted-foreground",
 			)}
 			title={filePath}
@@ -220,6 +222,7 @@ export function usePaneRegistry({
 	const scrollToBottomShortcut = useHotkeyDisplay("SCROLL_TO_BOTTOM").text;
 	const workspaceTrpcUtils = workspaceTrpc.useUtils();
 	const queryClient = useQueryClient();
+	useWorkspaceTerminalSessions(workspaceId, { notifyOnChangeProps: [] });
 	const { mutate: killTerminalSession, isPending: isKillingTerminalSession } =
 		workspaceTrpc.terminal.killSession.useMutation({
 			onSuccess: () => {
@@ -492,22 +495,13 @@ export function usePaneRegistry({
 						t({
 							message: "Terminal",
 						}),
-					titleSource: (pane) => {
-						const { terminalId } = pane.data as TerminalPaneData;
-						const instanceId = pane.id;
-						return {
-							subscribe: (callback) =>
-								terminalRuntimeRegistry.onTitleChange(
-									terminalId,
-									callback,
-									instanceId,
-								),
-							getSnapshot: () =>
-								terminalRuntimeRegistry
-									.getTitle(terminalId, instanceId)
-									?.trim() || undefined,
-						};
-					},
+					titleSource: (pane) =>
+						createTerminalTitleSource({
+							queryClient,
+							workspaceId,
+							terminalId: (pane.data as TerminalPaneData).terminalId,
+							instanceId: pane.id,
+						}),
 					onBeforeClose: (pane) => {
 						const { terminalId } = pane.data as TerminalPaneData;
 						return confirmCloseTerminals(
@@ -966,24 +960,12 @@ export function usePaneRegistry({
 					getIcon: (ctx) => {
 						const data = ctx.pane.data as PendingCloudLaunchPaneData;
 						return chatPaneIcon({
-							terminalId: data.draftId,
+							terminalId: data.terminalId ?? "",
 							sessionId: null,
 							agent: { id: data.agentId },
 						});
 					},
-					getTitle: (pane) => {
-						const surface = pendingLaunchSurface(
-							pane.data as PendingCloudLaunchPaneData,
-						);
-						switch (surface) {
-							case "chat":
-								return t({ message: "Chat" });
-							case "terminal":
-								return t({ message: "Terminal" });
-							default:
-								return surface satisfies never;
-						}
-					},
+					getTitle: () => t({ message: "Terminal" }),
 					onAfterClose: (pane) => {
 						const { terminalId } = pane.data as PendingCloudLaunchPaneData;
 						if (terminalId) ignoreChatTerminal(terminalId);
@@ -994,6 +976,7 @@ export function usePaneRegistry({
 					),
 				},
 				"chat-v3": {
+					keepAlive: true,
 					getIcon: (ctx) => chatPaneIcon(ctx.pane.data as ChatPaneData),
 					getTitle: () =>
 						t({
@@ -1006,7 +989,9 @@ export function usePaneRegistry({
 							getSnapshot: () => chatTitle,
 						};
 					},
-					onAfterClose: closeChatWithUndo,
+					onAfterClose: (pane) => {
+						if (!closeHeldCloudLaunch(pane)) closeChatWithUndo(pane);
+					},
 					insetsAside: true,
 					renderTitle: (ctx: RendererContext<PaneViewerData>) => (
 						<ChatPaneTitle

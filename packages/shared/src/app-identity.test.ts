@@ -30,6 +30,7 @@ describe("root-domain constants", () => {
 			API: "https://api.superset.sh",
 			APP: "https://app.superset.sh",
 			DOCS: "https://docs.superset.sh",
+			MCP: "https://api.paradev.com/mcp",
 		});
 		expect(COMPANY).toMatchObject({
 			NAME: "Paradev",

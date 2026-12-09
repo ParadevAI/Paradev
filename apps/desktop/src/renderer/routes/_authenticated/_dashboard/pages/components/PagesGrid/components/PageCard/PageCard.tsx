@@ -8,10 +8,11 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
-import { DeletePageDialog } from "@superset/ui/page-comments";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
 import {
+	Archive,
+	ArchiveRestore,
 	Building2,
 	Copy,
 	Globe,
@@ -22,7 +23,7 @@ import {
 	PinOff,
 	Trash2,
 } from "lucide-react";
-import { type MouseEvent, useId, useRef, useState } from "react";
+import { type MouseEvent, memo, useId, useRef } from "react";
 import { useNow } from "renderer/hooks/useNow";
 import { PageThumbnail } from "renderer/routes/_authenticated/_dashboard/components/PageThumbnail";
 import { CommentCount } from "./components/CommentCount";
@@ -37,6 +38,8 @@ export interface PageCardItem {
 	url: string;
 	thumbnailUrl: string | null;
 	visibility: string;
+	organizationRole: string;
+	archivedAt: Date | string | null;
 	createdAt: Date | string;
 	updatedAt: Date | string;
 	latestVersion: number | null;
@@ -53,27 +56,32 @@ interface PageCardProps {
 	currentUserId: string | undefined;
 	onOpen: (page: PageCardItem, event: MouseEvent) => void;
 	onTogglePin: (pageId: string) => void;
-	onDelete: (pageId: string) => Promise<void>;
+	onSetArchived: (pageId: string, archived: boolean) => Promise<void>;
+	onRequestDelete: (page: PageCardItem) => void;
 	onDuplicate: (pageId: string, title: string) => Promise<void>;
 }
 
-export function PageCard({
+export const PageCard = memo(function PageCard({
 	page,
 	isPinned,
 	currentUserId,
 	onOpen,
 	onTogglePin,
-	onDelete,
+	onSetArchived,
+	onRequestDelete,
 	onDuplicate,
 }: PageCardProps) {
 	const now = useNow(60_000);
 	const { formatRelativeTime } = useFormat();
 
 	const { t } = useLingui();
-	const [deleteOpen, setDeleteOpen] = useState(false);
 	const isOwner =
 		currentUserId !== undefined && currentUserId === page.createdByUserId;
 	const ownerName = isOwner ? null : page.ownerName;
+	const isArchived = page.archivedAt !== null;
+	const canArchive =
+		isOwner ||
+		(page.visibility !== "just_me" && page.organizationRole === "edit");
 	const VisibilityIcon =
 		page.visibility === "everyone"
 			? Globe
@@ -105,6 +113,21 @@ export function PageCard({
 			);
 		} finally {
 			duplicating.current = false;
+		}
+	};
+
+	const toggleArchived = async () => {
+		try {
+			await onSetArchived(page.id, !isArchived);
+		} catch (error) {
+			toast.error(
+				errorMessage(
+					error,
+					isArchived
+						? t({ message: "Could not unarchive this page" })
+						: t({ message: "Could not archive this page" }),
+				),
+			);
 		}
 	};
 
@@ -195,6 +218,7 @@ export function PageCard({
 			<DropdownMenu>
 				<DropdownMenuTrigger asChild>
 					<Button
+						data-page-menu={page.id}
 						type="button"
 						variant="ghost"
 						size="icon-sm"
@@ -226,10 +250,20 @@ export function PageCard({
 						<Copy className="size-4" />
 						<Trans>Duplicate</Trans>
 					</DropdownMenuItem>
+					{canArchive ? (
+						<DropdownMenuItem onSelect={() => void toggleArchived()}>
+							{isArchived ? (
+								<ArchiveRestore className="size-4" />
+							) : (
+								<Archive className="size-4" />
+							)}
+							{isArchived ? <Trans>Unarchive</Trans> : <Trans>Archive</Trans>}
+						</DropdownMenuItem>
+					) : null}
 					{isOwner ? (
 						<DropdownMenuItem
 							variant="destructive"
-							onSelect={() => setDeleteOpen(true)}
+							onSelect={() => onRequestDelete(page)}
 						>
 							<Trash2 className="size-4" />
 							<Trans>Delete</Trans>
@@ -237,14 +271,6 @@ export function PageCard({
 					) : null}
 				</DropdownMenuContent>
 			</DropdownMenu>
-
-			<DeletePageDialog
-				open={deleteOpen}
-				onOpenChange={setDeleteOpen}
-				title={page.title}
-				versionCount={page.latestVersion ?? 1}
-				onConfirm={() => onDelete(page.id)}
-			/>
 		</div>
 	);
-}
+});

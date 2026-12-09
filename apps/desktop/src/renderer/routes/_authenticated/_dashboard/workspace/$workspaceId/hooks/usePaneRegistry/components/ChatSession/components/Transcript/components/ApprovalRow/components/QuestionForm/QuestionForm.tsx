@@ -11,6 +11,7 @@ import type {
 	Decision,
 	FormField,
 } from "@superset/chat/protocol";
+import { useQuestionDraft } from "@superset/chat/react";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import {
@@ -20,14 +21,10 @@ import {
 	CornerDownLeft,
 	MessageCircleQuestion,
 } from "lucide-react";
-import {
-	type KeyboardEvent,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from "react";
+import { type KeyboardEvent, useEffect, useMemo, useRef } from "react";
+import { useChatPaneActions } from "../../../../../../providers/ChatPaneActionsProvider";
 import { QuestionPage } from "./components/QuestionPage";
+import { breakAtSeparators } from "./utils/breakAtSeparators";
 
 function focusIfLost(element: HTMLElement | null) {
 	const focused = document.activeElement;
@@ -47,10 +44,13 @@ export function QuestionForm({
 }) {
 	const { t } = useLingui();
 	const pages = useMemo(() => questionPages(form.fields), [form.fields]);
-	const [values, setValues] = useState<FormValues>({});
-	const [pageIndex, setPageIndex] = useState(0);
-	const cardRef = useRef<HTMLFieldSetElement>(null);
 	const pending = item.status === "pending";
+	const { sessionId } = useChatPaneActions();
+	const { values, setValues, pageIndex, setPageIndex } = useQuestionDraft(
+		sessionId,
+		item.id,
+	);
+	const cardRef = useRef<HTMLFieldSetElement>(null);
 	const index = Math.min(pageIndex, Math.max(pages.length - 1, 0));
 	const page = pages[index];
 	const last = index >= pages.length - 1;
@@ -83,8 +83,8 @@ export function QuestionForm({
 				: {};
 		const answered = pages.filter((entry) => isPageAnswered(entry, answers));
 		return (
-			<div className="flex flex-col gap-2 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
-				<div className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+			<div className="flex flex-col gap-3 rounded-xl border border-border/60 bg-muted/20 px-3 py-2.5">
+				<div className="flex min-w-0 items-center gap-2 text-muted-foreground text-sm">
 					<MessageCircleQuestion className="size-4 shrink-0" />
 					<span className="min-w-0 flex-1 truncate">
 						{several ? (
@@ -108,20 +108,27 @@ export function QuestionForm({
 					</span>
 				</div>
 				{answered.length > 0 && (
-					<dl className="grid grid-cols-[minmax(0,max-content)_1fr] gap-x-4 gap-y-1.5 pl-6 text-sm">
+					<dl className="flex flex-col gap-3 pb-0.5 text-sm">
 						{answered.map((entry) => (
-							<div className="contents" key={entry.field.id}>
-								<dt className="truncate text-muted-foreground">
+							<div
+								className="grid grid-cols-[1rem_minmax(0,1fr)] gap-x-2 gap-y-1"
+								key={entry.field.id}
+							>
+								<dt className="col-start-2 text-muted-foreground text-xs leading-4 wrap-break-word">
 									{entry.field.title ?? entry.field.description ?? form.message}
 								</dt>
-								<dd className="flex min-w-0 items-start gap-1.5 break-words">
-									<Check className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-									{[
-										display(entry.field, answers[entry.field.id]),
-										entry.other ? answerText(answers[entry.other.id]) : "",
-									]
-										.filter(Boolean)
-										.join(", ")}
+								<dd className="col-span-2 grid grid-cols-subgrid">
+									<Check className="mt-[3px] size-3.5 justify-self-center text-muted-foreground" />
+									<span className="min-w-0 wrap-break-word">
+										{breakAtSeparators(
+											[
+												display(entry.field, answers[entry.field.id]),
+												entry.other ? answerText(answers[entry.other.id]) : "",
+											]
+												.filter(Boolean)
+												.join(", "),
+										)}
+									</span>
 								</dd>
 							</div>
 						))}
@@ -194,7 +201,7 @@ export function QuestionForm({
 	return (
 		<fieldset
 			aria-label={form.message}
-			className="flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm outline-none"
+			className="@container/question flex min-w-0 flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-sm outline-none"
 			onKeyDown={onKeyDown}
 			ref={cardRef}
 			tabIndex={-1}
@@ -256,9 +263,11 @@ export function QuestionForm({
 					values={values}
 				/>
 			) : (
-				<p className="text-[15px] font-medium leading-snug">{form.message}</p>
+				<p className="text-[15px] font-medium leading-snug wrap-anywhere">
+					{form.message}
+				</p>
 			)}
-			<div className="flex items-center gap-2 border-t border-border/60 pt-3">
+			<div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-border/60 pt-3">
 				<Button
 					className="-ml-2 text-muted-foreground"
 					onClick={() => onRespond(item.id, { type: "decline" })}
@@ -267,11 +276,13 @@ export function QuestionForm({
 				>
 					<Trans>Skip</Trans>
 				</Button>
-				<div className="ml-auto flex items-center gap-1.5">
+				<div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
 					{index > 0 && (
 						<Button onClick={() => goTo(index - 1)} size="sm" variant="ghost">
 							<ArrowLeft className="size-3.5" />
-							<Trans>Back</Trans>
+							<span className="sr-only @[12.5rem]/question:not-sr-only">
+								<Trans>Back</Trans>
+							</span>
 						</Button>
 					)}
 					<Button
@@ -282,7 +293,7 @@ export function QuestionForm({
 					>
 						{last ? <Trans>Submit</Trans> : <Trans>Next</Trans>}
 						{last ? (
-							<CornerDownLeft className="size-3.5 opacity-60" />
+							<CornerDownLeft className="hidden size-3.5 opacity-60 @[12.5rem]/question:block" />
 						) : (
 							<ArrowRight className="size-3.5" />
 						)}

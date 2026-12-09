@@ -1,8 +1,8 @@
 ---
 title: "Best T3 Code Alternatives in 2026"
-description: "The best alternatives to T3 Code for running coding agents in parallel, including Paradev, Orca, Paseo, and the Codex app, from agent workspaces to self-hosted control planes."
+description: "T3 Code alternatives for running agents in parallel: Paradev, Orca, Paseo, and the Codex app compared on agents, platforms, and license."
 date: 2026-10-13
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - t3-code
@@ -35,7 +35,7 @@ Facts were checked against T3 Code's own repository, docs, releases, and site on
 |---|---|---|---|
 | **Paradev** | Any CLI agent in parallel worktrees, through to PRs, with a team plan | Any CLI agent | Open source (MIT) |
 | **Orca** | Free cross-platform agent environment with a wide prebuilt agent list | Prebuilt list of agents | Open source (MIT) |
-| **Conductor** | Existing users only; joining Meta, closed to new users | Claude Code, Codex, and more | Proprietary |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | Claude Code, Codex, and more | Proprietary |
 | **Paseo** | A self-hosted daemon you drive from your phone | Claude Code, Codex, OpenCode, Pi, and ACP agents | Open source (Apache-2.0) |
 | **Codex app** | OpenAI's own agent with worktrees and cloud tasks | Codex | Proprietary (Codex CLI is Apache-2.0) |
 
@@ -65,7 +65,7 @@ See [Paradev vs Orca](/compare/superset-vs-orca).
 
 Conductor is a macOS app that runs Claude Code, Codex, and other agents in parallel, each in an isolated worktree, with a review-and-merge flow.
 
-Conductor is joining Meta. Since November 4, 2026, it accepts no new sign-ups or downloads. Conductor Cloud shuts down on November 20, 2026, and the Mac app gets new models and critical fixes until early 2027. Existing users can [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
 
 See [Paradev vs Conductor](/compare/superset-vs-conductor).
 
@@ -89,7 +89,7 @@ See [Paradev vs Codex App](/compare/superset-vs-codex-app).
 
 - For any CLI agent, a full review loop, and a team plan: **Paradev**.
 - For a free, open-source app on every platform: **Orca**.
-- **Conductor** is joining Meta and is closed to new users.
+- For a Mac app with managed cloud sandboxes, choose **Conductor**.
 - For a self-hosted daemon you drive from your phone: **Paseo**.
 - For Codex only: **the Codex app**.
 
@@ -103,7 +103,7 @@ For running any CLI agent in parallel worktrees, with pull requests, CI checks, 
 
 ### Can I bring my T3 Code scripts to Paradev?
 
-Yes. T3 Code's `t3.json` scripts map to Paradev's setup and run scripts in `.paradev/config.json`. Scripts marked to run when a worktree is created become Paradev's setup script. See [Project Lifecycle Scripts](https://docs.paradev.com/setup-teardown-scripts).
+Yes. T3 Code's `t3.json` scripts map to Paradev's setup and run scripts in `.paradev/config.json`. Scripts marked to run when a worktree is created become Paradev's setup script. Paradev also imports your T3 Code worktrees in place. See [Move from T3 Code to Paradev](/t3-code), or follow [Migrate from T3 Code](https://docs.paradev.com/migrate-from-t3-code).
 
 ### Is T3 Code free?
 

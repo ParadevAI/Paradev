@@ -1,16 +1,90 @@
+import { format } from "node:util";
 import * as Sentry from "@sentry/node";
-import type { BuiltinAgentId } from "@superset/shared/agent-catalog";
+import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
+import { gateSentryTransport } from "@superset/shared/sentry-gate";
 import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
-import { createBoxLogFilter } from "./runtime/box-log-filter";
+import { z } from "zod";
+import { HOST_SERVICE_VERSION } from "./install-source";
+import {
+	createBoxLogScrub,
+	sendableLogArgument,
+} from "./runtime/box-log-scrub";
 import { getManagedEnv } from "./runtime/sandbox-managed-env";
-import type { TerminalAgentEndReason } from "./terminal-agents/types";
+import {
+	createSazabiLogs,
+	otlpHttpLogExporter,
+	type SazabiLogs,
+} from "./runtime/sazabi-logs";
 
 let initialized = false;
+let sazabiLogs: SazabiLogs | null = null;
+
+const sentryEnvSchema = z.object({
+	HOST_SERVICE_SENTRY_DSN: z.string().min(1),
+	HOST_SERVICE_SAZABI_OTLP_URL: z.string().url(),
+});
 
 // Shared across the process: the point is to notice a repeat, which needs one
 // instance rather than one per call.
 const throttleRepeats = createSentryEventThrottle();
+
+const BOX_LOG_LINES_PER_HOUR = 1_000;
+const BOX_LOG_LINE_BYTES = 2_048;
+const HOUR_MS = 60 * 60_000;
+
+function cut(text: string): string {
+	const bytes = Buffer.from(text);
+	if (bytes.length <= BOX_LOG_LINE_BYTES) return text;
+	let end = BOX_LOG_LINE_BYTES;
+	while (end > 0 && ((bytes[end] ?? 0) & 0xc0) === 0x80) end--;
+	return bytes.subarray(0, end).toString();
+}
+
+/**
+ * The `beforeSendLog` of a box: every line redacted and cut, at most
+ * `cap` an hour. The line past the cap becomes `box.logs.capped`.
+ */
+export function boxLogSend(options: {
+	secrets: () => readonly string[];
+	cap?: number;
+	now?: () => number;
+}): (log: Sentry.Log) => Sentry.Log | null {
+	const { secrets, cap = BOX_LOG_LINES_PER_HOUR, now = Date.now } = options;
+	let windowStartedAt = now();
+	let sent = 0;
+	return (log) => {
+		const at = now();
+		if (at - windowStartedAt >= HOUR_MS) {
+			windowStartedAt = at;
+			sent = 0;
+		}
+		sent++;
+		if (sent > cap + 1) return null;
+		if (sent === cap + 1) {
+			return {
+				level: "warn",
+				message: "box.logs.capped",
+				attributes: { ...log.attributes, "box.logs.cap": cap },
+			};
+		}
+		const scrub = createBoxLogScrub(secrets());
+		// The redactor is quadratic on long word runs. Twice the kept length
+		// still holds a whole secret that starts inside the kept part.
+		const sendable = (text: string) =>
+			cut(scrub(text.slice(0, 2 * BOX_LOG_LINE_BYTES)));
+		return {
+			...log,
+			message: sendable(String(log.message)),
+			attributes: Object.fromEntries(
+				Object.entries(log.attributes ?? {}).map(([key, value]) => [
+					key,
+					typeof value === "string" ? sendable(value) : value,
+				]),
+			),
+		};
+	};
+}
 
 /** Whether this host sends box logs: a cloud box whose organization has `sandbox-box-logs`. */
 export function boxLogsEnabled(env = process.env): boolean {
@@ -20,120 +94,148 @@ export function boxLogsEnabled(env = process.env): boolean {
 	);
 }
 
+const CAPTURED_METHODS = ["log", "info", "warn", "error"] as const;
+
+/**
+ * Sends each console line of a box as a Sentry log. The local console gets
+ * the line as written; Sentry gets it with every error reduced, then
+ * `beforeSendLog` redacts and cuts it.
+ */
+export function captureConsoleAsBoxLogs(
+	target: Pick<Console, (typeof CAPTURED_METHODS)[number]> = console,
+	logger: Pick<typeof Sentry.logger, "info" | "warn" | "error"> = Sentry.logger,
+): void {
+	let sending = false;
+	for (const method of CAPTURED_METHODS) {
+		const original = target[method].bind(target);
+		const level =
+			method === "warn" || method === "error" ? method : ("info" as const);
+		target[method] = (...args: unknown[]) => {
+			original(...args);
+			if (sending) return;
+			sending = true;
+			try {
+				logger[level](format(...args.map((arg) => sendableLogArgument(arg))), {
+					"sentry.origin": "auto.log.console",
+				});
+			} catch (error) {
+				original("[box-logs] could not send a line:", String(error));
+			} finally {
+				sending = false;
+			}
+		};
+	}
+}
+
 export function initSentry(options: { organizationId?: string }): void {
 	if (initialized) return;
 	const sentryOptions = hostSentryOptions(process.env, options.organizationId);
 	if (!sentryOptions) return;
 	Sentry.init(sentryOptions);
+	if (sentryOptions.enableLogs) captureConsoleAsBoxLogs();
+	const logs = hostSazabiLogs(process.env, options.organizationId);
+	if (logs) {
+		Sentry.getClient()?.on("afterCaptureLog", logs.emit);
+		process.on("beforeExit", () => void logs.flush(2_000));
+	}
+	sazabiLogs = logs;
 	initialized = true;
 }
 
-export function hostSentryOptions(
+function hostTelemetry(
 	env: NodeJS.ProcessEnv,
 	organizationId: string | undefined,
-): Sentry.NodeOptions | null {
-	const dsn = env.HOST_SERVICE_SENTRY_DSN;
-	if (!dsn) return null;
+) {
+	if (!env.HOST_SERVICE_SENTRY_DSN) return null;
+	const parsed = sentryEnvSchema.parse(env);
+	if (!isTelemetryEnabled({ env })) return null;
 	const tags = {
 		service: "host-service",
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: organizationId,
 		run_mode: env.SUPERSET_HOST_RUN_MODE,
 		[SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId]:
 			env.SUPERSET_SANDBOX_WORKSPACE_ID,
+		[SANDBOX_TELEMETRY_KEYS.bootId]: env.SUPERSET_SANDBOX_BOOT_ID,
 		image_tag: env.SUPERSET_SANDBOX_IMAGE_TAG,
 		provider: env.SUPERSET_SANDBOX_PROVIDER,
 	};
-	const boxLogs = boxLogsEnabled(env);
+	return {
+		dsn: parsed.HOST_SERVICE_SENTRY_DSN,
+		otlpUrl: parsed.HOST_SERVICE_SAZABI_OTLP_URL,
+		tags,
+		attributes: { ...tags, "log.source": "host-service" },
+		boxLogs: boxLogsEnabled(env),
+	};
+}
+
+/** The box log lines Sentry keeps, also sent to Sazabi over OTLP. */
+export function hostSazabiLogs(
+	env: NodeJS.ProcessEnv,
+	organizationId: string | undefined,
+	exporter = otlpHttpLogExporter,
+): SazabiLogs | null {
+	const telemetry = hostTelemetry(env, organizationId);
+	if (!telemetry?.boxLogs) return null;
+	return createSazabiLogs({
+		exporter: exporter(telemetry.otlpUrl),
+		resource: {
+			"service.name": "host-service",
+			"service.version":
+				env.HOST_SERVICE_SENTRY_RELEASE ?? HOST_SERVICE_VERSION,
+			"deployment.environment.name": env.HOST_SERVICE_SENTRY_ENVIRONMENT,
+			run_mode: env.SUPERSET_HOST_RUN_MODE,
+		},
+		attributes: telemetry.attributes,
+		enabled: () => isTelemetryEnabled({ env }),
+	});
+}
+
+export function hostSentryOptions(
+	env: NodeJS.ProcessEnv,
+	organizationId: string | undefined,
+): Sentry.NodeOptions | null {
+	const telemetry = hostTelemetry(env, organizationId);
+	if (!telemetry) return null;
+	const { dsn, otlpUrl, tags, attributes, boxLogs } = telemetry;
+	const otlpHost = new URL(otlpUrl).host;
 	return {
 		dsn,
 		// Explicit: from SDK 10.71 logs are on unless this says otherwise.
 		enableLogs: boxLogs,
+		// The bundle inlines every package these hooks would patch.
+		registerEsmLoaderHooks: false,
 		beforeSendLog: boxLogs
-			? createBoxLogFilter({
+			? boxLogSend({
 					secrets: () => [
 						...Object.values(getManagedEnv()),
 						env.HOST_SERVICE_SECRET ?? "",
 						dsn,
+						otlpUrl,
+						otlpHost,
 					],
-					reportDropped: (dropped, windowStartedAt) =>
-						logBoxEvent(
-							"box.logs.dropped",
-							{
-								"box.logs.dropped": dropped,
-								"box.logs.window_started_at": windowStartedAt,
-							},
-							"warn",
-						),
 				})
 			: undefined,
 		release: env.HOST_SERVICE_SENTRY_RELEASE,
 		environment: env.HOST_SERVICE_SENTRY_ENVIRONMENT,
 		// A host that fails once usually fails in a loop: git.getStatus alone
 		// sent 135k copies of one `spawn EBADF` from seven machines last month.
-		beforeSend: throttleRepeats,
+		beforeSend: (event) =>
+			isTelemetryEnabled({ env }) ? throttleRepeats(event) : null,
+		// The intake host carries the Sazabi write key.
+		beforeBreadcrumb: (breadcrumb) =>
+			String(breadcrumb.data?.url ?? "").includes(otlpHost) ? null : breadcrumb,
+		transport: gateSentryTransport(Sentry.makeNodeTransport, () =>
+			isTelemetryEnabled({ env }),
+		),
 		// safety.ts keeps the process alive through uncaught exceptions; Sentry
 		// must capture them without re-introducing the exit.
 		integrations: [
 			Sentry.onUncaughtExceptionIntegration({
 				exitEvenIfOtherHandlersAreRegistered: false,
 			}),
-			...(boxLogs
-				? [
-						Sentry.consoleLoggingIntegration({
-							levels: ["log", "info", "warn", "error"],
-						}),
-					]
-				: []),
 		],
-		initialScope: {
-			tags,
-			attributes: { ...tags, "log.source": "host-service" },
-		},
+		initialScope: { tags, attributes },
 	};
-}
-
-type BoxAgentId = BuiltinAgentId | "custom";
-
-interface BoxEventAttributes {
-	"agent.ended": {
-		"agent.id": BoxAgentId;
-		"agent.end_reason": TerminalAgentEndReason;
-		ms: number;
-	};
-	"boot.phase": {
-		"log.source": "boot";
-		"boot.phase": string;
-		"boot.at": number;
-		"boot.ms": number;
-	};
-	"box.reaped": {
-		"log.source": "memguard";
-		"reap.class": "box" | "session" | "other";
-		"reap.rss_mb": number;
-		"memory.available_mb": number;
-		"memory.floor_mb": number;
-		"memory.limit_mb": number;
-	};
-	"box.memory_low": {
-		"log.source": "memguard";
-		"memory.available_mb": number;
-		"memory.floor_mb": number;
-		"memory.limit_mb": number;
-	};
-	"hook.finished": { "hook.exit": number | NodeJS.Signals; ms: number };
-	"box.logs.dropped": {
-		"box.logs.dropped": number;
-		"box.logs.window_started_at": number;
-	};
-}
-
-/** One of our own events, typed so its attributes stay counts and ids. */
-export function logBoxEvent<E extends keyof BoxEventAttributes>(
-	event: E,
-	attributes: BoxEventAttributes[E],
-	level: "info" | "warn" = "info",
-): void {
-	Sentry.logger[level](event, { ...attributes, "box.event": true });
 }
 
 /** A file a user attached that the agent did not get. */
@@ -152,7 +254,7 @@ export async function captureFatalStartupError(error: unknown): Promise<void> {
 	if (!initialized) return;
 	Sentry.captureException(error);
 	try {
-		await Sentry.flush(2_000);
+		await Promise.all([Sentry.flush(2_000), sazabiLogs?.flush(2_000)]);
 	} catch {
 		// Best-effort — the process is exiting either way.
 	}

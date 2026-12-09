@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from "bun:test";
-import { formatError } from "@superset/cli-framework";
+import { AGENT_ENV_VARS, formatError } from "@superset/cli-framework";
 import type { AppRouter } from "@superset/trpc";
 import { TRPCClientError } from "@trpc/client";
 import {
@@ -162,5 +162,67 @@ describe("API HTTP errors through the CLI formatter", () => {
 		env.SUPERSET_API_URL = `http://localhost:${server.port}`;
 		const api = createApiClient({ bearer: "fake-stale-token" });
 		expect((await api.user.me.query()).id).toBe("test-user");
+	});
+});
+
+async function headerSent(
+	name: string,
+	envVars: Record<string, string | undefined>,
+): Promise<string | null> {
+	let header: string | null = null;
+	const original = Object.fromEntries(
+		Object.keys(envVars).map((key) => [key, process.env[key]]),
+	);
+	const apply = (values: Record<string, string | undefined>) => {
+		for (const [key, value] of Object.entries(values)) {
+			if (value === undefined) delete process.env[key];
+			else process.env[key] = value;
+		}
+	};
+	apply(envVars);
+	respond = () => Response.json([{ result: { data: { json: null } } }]);
+	server.reload({
+		fetch: (request) => {
+			header = request.headers.get(name);
+			return respond();
+		},
+	});
+	try {
+		env.SUPERSET_API_URL = `http://localhost:${server.port}`;
+		await createApiClient({ bearer: "token" })
+			.user.me.query()
+			.catch(() => {});
+	} finally {
+		server.reload({ fetch: () => respond() });
+		apply(original);
+	}
+	return header;
+}
+
+describe("the telemetry header", () => {
+	test("says off when telemetry is off on this machine", async () => {
+		expect(
+			await headerSent("x-superset-telemetry", { DO_NOT_TRACK: "1" }),
+		).toBe("off");
+	});
+
+	test("is absent when telemetry is on", async () => {
+		expect(
+			await headerSent("x-superset-telemetry", { DO_NOT_TRACK: undefined }),
+		).toBe(null);
+	});
+});
+
+describe("the agent header", () => {
+	const noAgent = Object.fromEntries(AGENT_ENV_VARS.map((v) => [v, undefined]));
+
+	test("says an agent drives the CLI", async () => {
+		expect(
+			await headerSent("x-superset-agent", { ...noAgent, CLAUDECODE: "1" }),
+		).toBe("1");
+	});
+
+	test("is absent when a person drives it", async () => {
+		expect(await headerSent("x-superset-agent", noAgent)).toBe(null);
 	});
 });

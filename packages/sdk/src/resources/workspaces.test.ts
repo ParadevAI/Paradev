@@ -1,13 +1,13 @@
 import { expect, test } from "bun:test";
-import { Superset } from "../client";
-import { SupersetError } from "../core/error";
+import { Paradev } from "../client";
+import { ParadevError } from "../core/error";
 
 function envelope(json: unknown) {
 	return Response.json({ result: { data: { json } } });
 }
 
 function clientWith(fetch: (url: URL, init?: RequestInit) => Response) {
-	return new Superset({
+	return new Paradev({
 		apiKey: "sk_test_fake",
 		organizationId: "org",
 		baseURL: "https://api.invalid",
@@ -39,7 +39,7 @@ test("create names the startable environments when the requested one has no repo
 		]);
 	});
 	const created = client.workspaces.create({ environment: "EMPTY" });
-	await expect(created).rejects.toBeInstanceOf(SupersetError);
+	await expect(created).rejects.toBeInstanceOf(ParadevError);
 	await expect(created).rejects.toThrow(
 		'Environment "empty" has no repositories. Start from one with repositories: web',
 	);

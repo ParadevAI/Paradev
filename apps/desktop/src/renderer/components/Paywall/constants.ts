@@ -4,6 +4,7 @@ export const GATED_FEATURES = {
 	REMOTE_ACCESS: "remote-access",
 	MOBILE_APP: "mobile-app",
 	AUTOMATIONS: "automations",
+	CLOUD_WORKSPACES: "cloud-workspaces",
 } as const;
 
 export type GatedFeature = (typeof GATED_FEATURES)[keyof typeof GATED_FEATURES];
@@ -15,4 +16,5 @@ export const FEATURE_ID_MAP: Record<GatedFeature, string> = {
 	[GATED_FEATURES.REMOTE_ACCESS]: "remote-access",
 	[GATED_FEATURES.MOBILE_APP]: "mobile-app",
 	[GATED_FEATURES.AUTOMATIONS]: "automations",
+	[GATED_FEATURES.CLOUD_WORKSPACES]: "cloud-workspaces",
 };

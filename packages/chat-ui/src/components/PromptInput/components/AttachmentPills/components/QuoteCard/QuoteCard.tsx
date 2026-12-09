@@ -13,7 +13,7 @@ export type QuoteCardProps = {
 
 export function QuoteCard({ text, onRemove }: QuoteCardProps) {
 	const { t } = useLingui();
-	const lines = countLines(text);
+	const lines = countLines(text.trim());
 	return (
 		<div
 			className="relative inline-flex max-w-[16rem] shrink-0 select-none items-center gap-2 rounded-lg border-[0.5px] border-border bg-foreground/[0.03] py-1 pr-7 pl-1"
@@ -21,7 +21,11 @@ export function QuoteCard({ text, onRemove }: QuoteCardProps) {
 		>
 			<Tooltip>
 				<TooltipTrigger asChild>
-					<span className="flex min-w-0 items-center gap-2">
+					<span
+						// biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users focus the card to read the full quote in its tooltip
+						tabIndex={0}
+						className="flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+					>
 						<span
 							aria-hidden
 							className="flex size-6 shrink-0 items-center justify-center rounded-md bg-foreground/[0.06] text-muted-foreground"

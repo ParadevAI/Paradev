@@ -151,7 +151,7 @@ describe("agentConfigsRouter", () => {
 
 			// No fork in their CLIs, so the menu item stays disabled rather than
 			// launching something that quietly starts fresh.
-			for (const presetId of ["amp", "gemini", "copilot", "cursor-agent"]) {
+			for (const presetId of ["amp", "agy", "copilot", "cursor-agent"]) {
 				const row = result.find((item) => item.presetId === presetId);
 				expect(row?.forkArgs).toEqual([]);
 			}
@@ -191,28 +191,18 @@ describe("agentConfigsRouter", () => {
 			).toEqual([]);
 		});
 
-		it("moves an untouched Antigravity row off its earlier launch args", async () => {
-			const { caller, db } = createCallerWithDb();
-			ensurePresetRow(db as unknown as HostServiceContext["db"], "agy");
-			db.update(schema.hostAgentConfigs)
-				.set({ argsJson: JSON.stringify(["--mode", "accept-edits"]) })
-				.where(eq(schema.hostAgentConfigs.presetId, "agy"))
-				.run();
+		it("keeps Antigravity's earlier launch args once the user saves them", async () => {
+			const caller = createCaller();
+			const agy = async () =>
+				(await caller.list()).find((row) => row.presetId === "agy");
+			const seeded = await agy();
 
-			const moved = await caller.list();
-			expect(moved.find((row) => row.presetId === "agy")?.args).toEqual([
-				"--dangerously-skip-permissions",
-			]);
+			await caller.update({
+				id: seeded?.id ?? "",
+				patch: { args: ["--mode", "accept-edits"] },
+			});
 
-			db.update(schema.hostAgentConfigs)
-				.set({ argsJson: JSON.stringify(["--mode", "plan"]) })
-				.where(eq(schema.hostAgentConfigs.presetId, "agy"))
-				.run();
-			const kept = await caller.list();
-			expect(kept.find((row) => row.presetId === "agy")?.args).toEqual([
-				"--mode",
-				"plan",
-			]);
+			expect((await agy())?.args).toEqual(["--mode", "accept-edits"]);
 		});
 
 		it("returns existing rows on subsequent calls without re-seeding", async () => {

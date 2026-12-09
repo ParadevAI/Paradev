@@ -38,6 +38,7 @@ function MentionRow({ item }: { item: RecordMentionItem }) {
 					<AvatarStack
 						people={[{ id: item.id, name: item.name, image: item.image }]}
 						size={20}
+						decorative
 					/>
 					<span className="truncate">{item.name}</span>
 				</>

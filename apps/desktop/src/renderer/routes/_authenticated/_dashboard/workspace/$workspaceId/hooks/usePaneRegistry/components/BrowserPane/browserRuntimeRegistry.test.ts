@@ -1,8 +1,11 @@
-import { describe, expect, mock, spyOn, test } from "bun:test";
-import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
+import { afterAll, describe, expect, mock, spyOn, test } from "bun:test";
+import {
+	pointerPassthrough,
+	popoverSource,
+	RESIZE_SOURCE,
+} from "renderer/lib/pointer-passthrough";
 import { BrowserRuntimeRegistryImpl } from "./browserRuntimeRegistry";
 
-const register = mock(async (_input: unknown) => ({ success: true }));
 const unregister = mock(async () => ({ success: true }));
 
 const GB = 1024 * 1024;
@@ -26,68 +29,116 @@ async function unloadInfo({ paneIds }: { paneIds: string[] }) {
 	};
 }
 
+type Placement = {
+	paneId: string;
+	rect: { x: number; y: number; width: number; height: number };
+	placement: "shown" | "parked" | "hidden";
+};
+const placements: Placement[] = [];
+const captures: string[] = [];
+let capturedPage: string | null = null;
+let nextWebContentsId = 100;
+let sendViewEvent: (event: Record<string, unknown>) => void = () => {};
+let setAgentActive: (paneIds: string[]) => void = () => {};
+const ok = async () => ({ success: true });
+let mainZoomFactor = 1;
+
 const browserRuntimeRegistry = new BrowserRuntimeRegistryImpl({
 	browser: {
-		register: { mutate: register },
+		register: { mutate: ok },
 		unregister: { mutate: unregister },
-		onAgentActivePanes: { subscribe: () => ({ unsubscribe: () => {} }) },
+		createView: {
+			mutate: async () => ({ webContentsId: nextWebContentsId++ }),
+		},
+		placeView: {
+			mutate: async (input: Placement) => {
+				placements.push(input);
+			},
+		},
+		captureView: {
+			mutate: async ({ paneId }: { paneId: string }) => {
+				captures.push(paneId);
+				return { dataUrl: capturedPage };
+			},
+		},
+		getViewState: { query: async () => null },
+		stepZoomFactor: { mutate: async () => ({ factor: mainZoomFactor }) },
+		onViewEvent: {
+			subscribe: (
+				_input: undefined,
+				handlers: { onData: (event: Record<string, unknown>) => void },
+			) => {
+				sendViewEvent = handlers.onData;
+				return { unsubscribe: () => {} };
+			},
+		},
+		onAgentActivePanes: {
+			subscribe: (
+				_input: undefined,
+				handlers: { onData: (data: { paneIds: string[] }) => void },
+			) => {
+				setAgentActive = (paneIds) => handlers.onData({ paneIds });
+				return { unsubscribe: () => {} };
+			},
+		},
 		onAgentUse: { subscribe: () => ({ unsubscribe: () => {} }) },
-		onViewportZoom: { subscribe: () => ({ unsubscribe: () => {} }) },
 		getUnloadInfo: {
 			query: (input: { paneIds: string[] }) => unloadInfo(input),
 		},
 	},
 	browserHistory: {
-		upsert: { mutate: async () => ({ success: true }) },
+		upsert: { mutate: ok },
 	},
 } as unknown as ConstructorParameters<typeof BrowserRuntimeRegistryImpl>[0]);
 
+// happy-dom has no layout, so nothing is ever drawn over a pane.
+const elementFromPoint = document.elementFromPoint;
+document.elementFromPoint = () => null;
+afterAll(() => {
+	document.elementFromPoint = elementFromPoint;
+});
+
+const settle = () => new Promise((resolve) => setTimeout(resolve, 40));
+const lastPlacement = (paneId: string) =>
+	placements.findLast((placement) => placement.paneId === paneId);
+const viewEvent = (paneId: string, event: Record<string, unknown>) =>
+	sendViewEvent({
+		paneId,
+		canGoBack: false,
+		canGoForward: false,
+		zoomFactor: 1,
+		...event,
+	});
+
+const appRoot = document.body.appendChild(document.createElement("app"));
+appRoot.getBoundingClientRect = () =>
+	({ top: 0, left: 0, width: 4000, height: 4000 }) as DOMRect;
+
+function placeholderAt(rect: {
+	top: number;
+	left: number;
+	width: number;
+	height: number;
+}) {
+	const placeholder = document.createElement("div");
+	placeholder.getBoundingClientRect = () => rect as DOMRect;
+	appRoot.append(placeholder);
+	return placeholder;
+}
+
 const hiddenEntry = (lastUsedAt: number) => ({
-	webview: { remove: () => {}, style: { visibility: "hidden" } },
+	snapshot: { remove: () => {}, style: { visibility: "hidden" } },
 	overlay: { remove: () => {}, style: { visibility: "hidden" } },
 	state: {},
 	onPersist: null,
 	webContentsId: null,
-	detachHandlers: () => {},
 	placeholder: null,
 	resizeObserver: null,
 	visible: false,
 	lastUsedAt,
 });
 
-describe("browserRuntimeRegistry detached persistence", () => {
-	test("retains its persistence callback for navigation completion after detach", async () => {
-		const paneId = "detached-navigation-pane";
-		const persisted: string[] = [];
-		const onPersist = (state: { url: string }) => persisted.push(state.url);
-		const entry = {
-			webview: { style: { visibility: "visible" } },
-			overlay: { style: { visibility: "visible" } },
-			state: {},
-			onPersist,
-			webContentsId: null,
-			detachHandlers: () => {},
-			placeholder: {},
-			resizeObserver: { disconnect: () => {} },
-			visible: true,
-			lastUsedAt: 1,
-		};
-		const registryInternals = browserRuntimeRegistry as unknown as {
-			entries: Map<string, typeof entry>;
-		};
-		registryInternals.entries.set(paneId, entry);
-
-		try {
-			browserRuntimeRegistry.detach(paneId);
-			entry.onPersist?.({ url: "https://example.com/finished-navigation" });
-
-			expect(persisted).toEqual(["https://example.com/finished-navigation"]);
-		} finally {
-			registryInternals.entries.delete(paneId);
-			await new Promise((resolve) => setTimeout(resolve, 0));
-		}
-	});
-
+describe("browserRuntimeRegistry hidden page eviction", () => {
 	const registryInternals = browserRuntimeRegistry as unknown as {
 		entries: Map<string, ReturnType<typeof hiddenEntry>>;
 		agentActivePaneIds: Set<string>;
@@ -161,17 +212,7 @@ describe("browserRuntimeRegistry detached persistence", () => {
 		const failure = new Error("unregister failed");
 		unregister.mockImplementationOnce(() => Promise.reject(failure));
 		const errorSpy = spyOn(console, "error").mockImplementation(() => {});
-		const entry = {
-			webview: { remove: () => {} },
-			overlay: { remove: () => {} },
-			onPersist: () => {},
-			detachHandlers: () => {},
-			resizeObserver: { disconnect: () => {} },
-		};
-		const registryInternals = browserRuntimeRegistry as unknown as {
-			entries: Map<string, typeof entry>;
-		};
-		registryInternals.entries.set(paneId, entry);
+		registryInternals.entries.set(paneId, hiddenEntry(1));
 
 		try {
 			browserRuntimeRegistry.destroy(paneId);
@@ -183,491 +224,497 @@ describe("browserRuntimeRegistry detached persistence", () => {
 			);
 		} finally {
 			errorSpy.mockRestore();
-			registryInternals.entries.delete(paneId);
 		}
 	});
 });
 
-describe("browserRuntimeRegistry pointer passthrough", () => {
-	test("mirrors the passthrough state onto shown webviews only", () => {
-		const hiddenSidebar = document.createElement("div");
-		hiddenSidebar.style.visibility = "hidden";
-		const hiddenPlaceholder = hiddenSidebar.appendChild(
-			document.createElement("div"),
+describe("browserRuntimeRegistry view placement", () => {
+	const open = (paneId: string) =>
+		browserRuntimeRegistry.openBackground(
+			paneId,
+			"https://example.com",
+			"workspace-1",
+			() => {},
 		);
-		const shownPlaceholder = document.createElement("div");
-		document.body.append(hiddenSidebar, shownPlaceholder);
-		const makeEntry = (visible: boolean, placeholder: Element | null) => ({
-			webview: { style: { pointerEvents: "auto" } },
-			overlay: { style: {} },
-			visible,
+	const attach = (paneId: string, placeholder: HTMLElement) =>
+		browserRuntimeRegistry.attach(
+			paneId,
 			placeholder,
-		});
-		const shown = makeEntry(true, shownPlaceholder);
-		const parked = makeEntry(false, null);
-		const inClosedSidebar = makeEntry(true, hiddenPlaceholder);
-		const registryInternals = browserRuntimeRegistry as unknown as {
-			entries: Map<string, ReturnType<typeof makeEntry>>;
-		};
-		registryInternals.entries.set("passthrough-shown", shown);
-		registryInternals.entries.set("passthrough-parked", parked);
-		registryInternals.entries.set("passthrough-closed", inClosedSidebar);
-
-		const root = document.documentElement as unknown as {
-			toggleAttribute?: unknown;
-		};
-		const ownToggleAttribute = Object.getOwnPropertyDescriptor(
-			root,
-			"toggleAttribute",
+			"https://example.com",
+			"workspace-1",
+			() => {},
+			() => {},
 		);
-		root.toggleAttribute = () => {};
 
+	test("a pane opened in the background is hidden with a usable viewport", async () => {
+		open("background-pane");
 		try {
-			pointerPassthrough.set("test-gesture", true);
-			expect(shown.webview.style.pointerEvents).toBe("none");
-			expect(parked.webview.style.pointerEvents).toBe("auto");
-
-			inClosedSidebar.webview.style.pointerEvents = "none";
-			pointerPassthrough.set("test-gesture", false);
-			expect(shown.webview.style.pointerEvents).toBe("auto");
-			expect(inClosedSidebar.webview.style.pointerEvents).toBe("none");
+			await settle();
+			expect(lastPlacement("background-pane")).toEqual({
+				paneId: "background-pane",
+				rect: { x: 0, y: 0, width: 1280, height: 720 },
+				placement: "hidden",
+			});
 		} finally {
-			pointerPassthrough.set("test-gesture", false);
-			if (ownToggleAttribute) {
-				Object.defineProperty(root, "toggleAttribute", ownToggleAttribute);
-			} else {
-				delete root.toggleAttribute;
-			}
-			registryInternals.entries.delete("passthrough-shown");
-			registryInternals.entries.delete("passthrough-parked");
-			registryInternals.entries.delete("passthrough-closed");
-			hiddenSidebar.remove();
-			shownPlaceholder.remove();
-		}
-	});
-});
-
-describe("browserRuntimeRegistry overlay layer", () => {
-	const makeEntry = () => ({
-		webview: { style: {} as Record<string, string> },
-		overlay: { style: {} as Record<string, string> },
-		placeholder: {
-			getBoundingClientRect: () => ({
-				top: 40,
-				left: 300,
-				width: 800,
-				height: 600,
-			}),
-		},
-		resizeObserver: { disconnect: () => {} },
-		visible: true,
-		lastUsedAt: 1,
-	});
-	const registryInternals = browserRuntimeRegistry as unknown as {
-		entries: Map<string, ReturnType<typeof makeEntry>>;
-		updateLayout: (entry: ReturnType<typeof makeEntry>) => void;
-	};
-
-	test("mirrors the placeholder rect onto the overlay as well as the webview", () => {
-		const entry = makeEntry();
-		registryInternals.updateLayout(entry);
-		for (const style of [entry.webview.style, entry.overlay.style]) {
-			expect(style.top).toBe("40px");
-			expect(style.left).toBe("300px");
-			expect(style.width).toBe("800px");
-			expect(style.height).toBe("600px");
+			browserRuntimeRegistry.destroy("background-pane");
 		}
 	});
 
-	test("hides the overlay with the webview on detach", () => {
-		const paneId = "overlay-detach-pane";
-		const entry = makeEntry();
-		entry.overlay.style.visibility = "visible";
-		registryInternals.entries.set(paneId, entry);
+	test("a hidden pane an agent drives is parked so its page keeps rendering", async () => {
+		open("agent-pane");
 		try {
-			browserRuntimeRegistry.detach(paneId);
-			expect(entry.webview.style.visibility).toBe("hidden");
-			expect(entry.overlay.style.visibility).toBe("hidden");
-			expect(browserRuntimeRegistry.getOverlayContainer(paneId)).toBe(
-				entry.overlay as unknown as HTMLElement,
-			);
+			await settle();
+			setAgentActive(["agent-pane"]);
+			expect(lastPlacement("agent-pane")?.placement).toBe("parked");
+			setAgentActive([]);
+			expect(lastPlacement("agent-pane")?.placement).toBe("hidden");
 		} finally {
-			registryInternals.entries.delete(paneId);
+			browserRuntimeRegistry.destroy("agent-pane");
 		}
 	});
 
-	test("raises a browser above a panel drawn over the page, and only there", () => {
-		const panel = document.createElement("div");
-		panel.setAttribute("data-browser-layer", "raised");
-		const inPanel = document.createElement("div");
-		const inPage = document.createElement("div");
-		panel.appendChild(inPanel);
-		document.body.append(panel, inPage);
+	test("a shown pane takes its placeholder rect, and hides again on detach", async () => {
+		const placeholder = placeholderAt({
+			top: 40,
+			left: 300,
+			width: 800,
+			height: 600,
+		});
+		attach("shown-pane", placeholder);
 		try {
-			const raised = { ...makeEntry(), placeholder: inPanel };
-			const plain = { ...makeEntry(), placeholder: inPage };
-			registryInternals.updateLayout(raised as never);
-			registryInternals.updateLayout(plain as never);
-			expect(raised.webview.style.zIndex).toBe("31");
-			expect(raised.overlay.style.zIndex).toBe("32");
-			expect(plain.webview.style.zIndex).toBe("");
-			expect(plain.overlay.style.zIndex).toBe("1");
-		} finally {
-			panel.remove();
-			inPage.remove();
-		}
-	});
-
-	test("a browser shown again after an agent parked it takes clicks", () => {
-		const paneId = "reshown-pane";
-		const placeholder = document.createElement("div");
-		document.body.appendChild(placeholder);
-		const entry = { ...makeEntry(), placeholder };
-		const internals = browserRuntimeRegistry as unknown as {
-			agentActivePaneIds: Set<string>;
-			applyParkedStyle: (id: string, entry: unknown) => void;
-		};
-		const previous = internals.agentActivePaneIds;
-		internals.agentActivePaneIds = new Set([paneId]);
-		registryInternals.entries.set(paneId, entry as never);
-		try {
-			internals.applyParkedStyle(paneId, entry);
-			expect(entry.webview.style.pointerEvents).toBe("none");
+			await settle();
 			browserRuntimeRegistry.relayout();
-			expect(entry.webview.style.pointerEvents).toBe("auto");
+			expect(lastPlacement("shown-pane")).toEqual({
+				paneId: "shown-pane",
+				rect: { x: 300, y: 40, width: 800, height: 600 },
+				placement: "shown",
+			});
+			expect(
+				browserRuntimeRegistry.getOverlayContainer("shown-pane")?.style
+					.visibility,
+			).toBe("visible");
+
+			browserRuntimeRegistry.detach("shown-pane");
+			expect(lastPlacement("shown-pane")?.placement).toBe("hidden");
+			expect(
+				browserRuntimeRegistry.getOverlayContainer("shown-pane")?.style
+					.visibility,
+			).toBe("hidden");
 		} finally {
-			internals.agentActivePaneIds = previous;
-			registryInternals.entries.delete(paneId);
+			browserRuntimeRegistry.destroy("shown-pane");
 			placeholder.remove();
 		}
 	});
 
-	test("a browser that mounts inside a hidden sidebar stays hidden", () => {
-		const paneId = "hidden-sidebar-pane";
+	test("a pane inside a hidden sidebar stays hidden", async () => {
 		const sidebar = document.createElement("div");
 		sidebar.style.visibility = "hidden";
-		const placeholder = document.createElement("div");
-		sidebar.appendChild(placeholder);
-		document.body.appendChild(sidebar);
-		const entry = { ...makeEntry(), state: {}, workspaceId: "ws" };
-		registryInternals.entries.set(paneId, entry as never);
+		const placeholder = sidebar.appendChild(document.createElement("div"));
+		document.body.append(sidebar);
+		attach("sidebar-pane", placeholder);
 		try {
-			browserRuntimeRegistry.attach(
-				paneId,
-				placeholder,
-				"https://example.com",
-				"ws",
-				() => {},
-				() => {},
-			);
-			expect(entry.webview.style.visibility).toBe("hidden");
-			sidebar.style.visibility = "";
-			browserRuntimeRegistry.relayout();
-			expect(entry.webview.style.visibility).toBe("visible");
+			await settle();
+			expect(lastPlacement("sidebar-pane")?.placement).toBe("hidden");
 		} finally {
-			browserRuntimeRegistry.detach(paneId);
-			registryInternals.entries.delete(paneId);
+			browserRuntimeRegistry.destroy("sidebar-pane");
 			sidebar.remove();
 		}
 	});
 
+	test("a drag over the pane swaps the page for its snapshot", async () => {
+		const placeholder = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 800,
+			height: 600,
+		});
+		attach("gesture-pane", placeholder);
+		const root = document.documentElement;
+		const toggleAttribute = root.toggleAttribute;
+		root.toggleAttribute = () => false;
+		const snapshot = (
+			browserRuntimeRegistry as unknown as {
+				entries: Map<string, { snapshot: HTMLImageElement }>;
+			}
+		).entries.get("gesture-pane")?.snapshot;
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			pointerPassthrough.set("test-gesture", true);
+			await settle();
+			expect(captures).toContain("gesture-pane");
+			expect(snapshot?.style.visibility).toBe("visible");
+			expect(lastPlacement("gesture-pane")?.placement).toBe("parked");
+
+			pointerPassthrough.set("test-gesture", false);
+			expect(lastPlacement("gesture-pane")?.placement).toBe("shown");
+		} finally {
+			pointerPassthrough.set("test-gesture", false);
+			root.toggleAttribute = toggleAttribute;
+			browserRuntimeRegistry.destroy("gesture-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("a split resize leaves the page live", async () => {
+		const placeholder = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 800,
+			height: 600,
+		});
+		attach("resize-pane", placeholder);
+		const root = document.documentElement;
+		const toggleAttribute = root.toggleAttribute;
+		root.toggleAttribute = () => false;
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			pointerPassthrough.set(RESIZE_SOURCE, true);
+			await settle();
+			expect(lastPlacement("resize-pane")?.placement).toBe("shown");
+		} finally {
+			pointerPassthrough.set(RESIZE_SOURCE, false);
+			root.toggleAttribute = toggleAttribute;
+			browserRuntimeRegistry.destroy("resize-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("a zoom that the main process made reaches the pane state", () => {
+		open("wheel-zoom-pane");
+		try {
+			viewEvent("wheel-zoom-pane", { type: "zoom-changed", zoomFactor: 1.2 });
+			expect(
+				browserRuntimeRegistry.getState("wheel-zoom-pane").zoomFactor,
+			).toBe(1.2);
+		} finally {
+			browserRuntimeRegistry.destroy("wheel-zoom-pane");
+		}
+	});
+
+	test("an open menu leaves a pane it does not overlap live, and a click in that page closes it", async () => {
+		const placeholder = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 800,
+			height: 600,
+		});
+		attach("menu-pane", placeholder);
+		const root = document.documentElement;
+		const toggleAttribute = root.toggleAttribute;
+		root.toggleAttribute = () => false;
+		const source = popoverSource("test-menu");
+		let dismissals = 0;
+		const onPointerDown = () => dismissals++;
+		document.addEventListener("pointerdown", onPointerDown);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			pointerPassthrough.set(source, true);
+			await settle();
+			expect(lastPlacement("menu-pane")?.placement).toBe("shown");
+
+			viewEvent("menu-pane", { type: "focus" });
+			expect(dismissals).toBe(1);
+		} finally {
+			document.removeEventListener("pointerdown", onPointerDown);
+			pointerPassthrough.set(source, false);
+			root.toggleAttribute = toggleAttribute;
+			browserRuntimeRegistry.destroy("menu-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("a zoom step takes the factor that the main process applied", async () => {
+		const placeholder = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 800,
+			height: 600,
+		});
+		attach("zoom-pane", placeholder);
+		try {
+			mainZoomFactor = 1.3;
+			browserRuntimeRegistry.stepZoom("zoom-pane", "in");
+			await settle();
+			expect(browserRuntimeRegistry.getState("zoom-pane").zoomFactor).toBe(1.3);
+		} finally {
+			mainZoomFactor = 1;
+			browserRuntimeRegistry.destroy("zoom-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("pane UI drawn over the page swaps the page for its snapshot", async () => {
+		const placeholder = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 800,
+			height: 600,
+		});
+		attach("overlay-pane", placeholder);
+		try {
+			await settle();
+			browserRuntimeRegistry
+				.getOverlayContainer("overlay-pane")
+				?.append(document.createElement("div"));
+			browserRuntimeRegistry.relayout();
+			await settle();
+			expect(lastPlacement("overlay-pane")?.placement).toBe("parked");
+		} finally {
+			browserRuntimeRegistry.destroy("overlay-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("a page in a moving panel is drawn in the panel, and its view comes back at the new place on release", async () => {
+		const panel = appRoot.appendChild(document.createElement("div"));
+		panel.getBoundingClientRect = appRoot.getBoundingClientRect;
+		const placeholder = panel.appendChild(document.createElement("div"));
+		let rect = { top: 0, left: 1200, width: 600, height: 800 };
+		placeholder.getBoundingClientRect = () => rect as DOMRect;
+		attach("moving-pane", placeholder);
+		capturedPage = "data:image/jpeg;base64,AAAA";
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
+				panel,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			expect(placeholder.style.backgroundImage).toContain(capturedPage);
+			expect(placeholder.style.backgroundSize).toBe("600px 800px");
+			expect(lastPlacement("moving-pane")?.placement).toBe("parked");
+			expect(
+				browserRuntimeRegistry.getOverlayContainer("moving-pane")?.style
+					.visibility,
+			).toBe("hidden");
+
+			rect = { top: 0, left: 1500, width: 600, height: 800 };
+			hold.layout();
+			expect(lastPlacement("moving-pane")?.placement).toBe("parked");
+
+			hold.end();
+			expect(lastPlacement("moving-pane")).toEqual({
+				paneId: "moving-pane",
+				rect: { x: 1500, y: 0, width: 600, height: 800 },
+				placement: "shown",
+			});
+			await new Promise((resolve) => setTimeout(resolve, 120));
+			expect(placeholder.style.backgroundImage).toBe("");
+		} finally {
+			capturedPage = null;
+			browserRuntimeRegistry.destroy("moving-pane");
+			panel.remove();
+		}
+	});
+
+	test("a page a moving panel crosses stays under its snapshot until release, and one it misses stays live", async () => {
+		const crossed = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 1400,
+			height: 800,
+		});
+		const missed = placeholderAt({ top: 0, left: 0, width: 400, height: 800 });
+		attach("crossed-pane", crossed);
+		attach("missed-pane", missed);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
+				panel: null,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			expect(lastPlacement("crossed-pane")?.placement).toBe("parked");
+			expect(lastPlacement("missed-pane")?.placement).toBe("shown");
+
+			hold.end();
+			expect(lastPlacement("crossed-pane")?.placement).toBe("shown");
+		} finally {
+			browserRuntimeRegistry.destroy("crossed-pane");
+			browserRuntimeRegistry.destroy("missed-pane");
+			crossed.remove();
+			missed.remove();
+		}
+	});
+
+	test("a page beside a closing panel's path, which grows into it, stays under its snapshot", async () => {
+		const beside = placeholderAt({ top: 0, left: 0, width: 1200, height: 800 });
+		attach("beside-pane", beside);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const hold = browserRuntimeRegistry.createHold();
+			await hold.start({
+				panel: null,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			expect(lastPlacement("beside-pane")?.placement).toBe("parked");
+			hold.end();
+			expect(lastPlacement("beside-pane")?.placement).toBe("shown");
+		} finally {
+			browserRuntimeRegistry.destroy("beside-pane");
+			beside.remove();
+		}
+	});
+
+	test("a page that two moving panels cross gets its view back only when both have ended", async () => {
+		const crossed = placeholderAt({
+			top: 0,
+			left: 0,
+			width: 1400,
+			height: 800,
+		});
+		attach("twice-crossed-pane", crossed);
+		try {
+			await settle();
+			browserRuntimeRegistry.relayout();
+			const right = browserRuntimeRegistry.createHold();
+			const left = browserRuntimeRegistry.createHold();
+			await right.start({
+				panel: null,
+				path: { top: 0, left: 1200, width: 600, height: 800 },
+			});
+			await left.start({
+				panel: null,
+				path: { top: 0, left: 0, width: 300, height: 800 },
+			});
+
+			left.end();
+			expect(lastPlacement("twice-crossed-pane")?.placement).toBe("parked");
+			right.end();
+			expect(lastPlacement("twice-crossed-pane")?.placement).toBe("shown");
+		} finally {
+			browserRuntimeRegistry.destroy("twice-crossed-pane");
+			crossed.remove();
+		}
+	});
+
 	test("reports no overlay for an unknown pane", () => {
-		expect(browserRuntimeRegistry.getOverlayContainer("nope")).toBeNull();
+		expect(browserRuntimeRegistry.getOverlayContainer("missing")).toBeNull();
 	});
 });
 
-describe("browserRuntimeRegistry guest lifecycle", () => {
-	interface LifecycleEntry {
-		webview: EventTarget & { getURL?: () => string; getTitle?: () => string };
-		state: {
-			currentUrl: string;
-			pageTitle: string;
-			isLoading: boolean;
-			error: { code: number } | null;
-		};
-		onPersist:
-			| ((state: { url: string; faviconUrl: string | null }) => void)
-			| null;
-		onClose: (() => void) | null;
-	}
-	const registryInternals = browserRuntimeRegistry as unknown as {
-		entries: Map<string, LifecycleEntry>;
-		createEntry: (
-			paneId: string,
-			initialUrl: string,
-			workspaceId: string,
-		) => LifecycleEntry;
-	};
-	const makeElement = () =>
-		Object.assign(new EventTarget(), {
-			style: {} as Record<string, string>,
-			setAttribute: () => {},
-			remove: () => {},
-			src: "",
-		});
-	const createEntry = (paneId: string) => {
-		const original = document.createElement;
-		document.createElement = makeElement as unknown as typeof original;
-		try {
-			const entry = registryInternals.createEntry(
-				paneId,
-				"http://localhost:3000",
-				"workspace-1",
-			);
-			registryInternals.entries.set(paneId, entry);
-			return entry;
-		} finally {
-			document.createElement = original;
-		}
-	};
-	const fire = (
-		target: EventTarget,
-		type: string,
-		props: Record<string, unknown> = {},
-	) => target.dispatchEvent(Object.assign(new Event(type), props));
-	// What every guest method throws once Electron has destroyed the guest.
-	const deadGuest = () => {
-		throw new Error("Invalid guestInstanceId: 7");
+describe("browserRuntimeRegistry page events", () => {
+	const open = (paneId: string, onClose: () => void = () => {}) => {
+		const persisted: string[] = [];
+		const placeholder = placeholderAt({ top: 0, left: 0, width: 1, height: 1 });
+		browserRuntimeRegistry.attach(
+			paneId,
+			placeholder,
+			"http://localhost:3000",
+			"workspace-1",
+			(state) => persisted.push(state.url),
+			onClose,
+		);
+		return { persisted, placeholder };
 	};
 
-	test("tracks the URL and title from events, not from the guest", () => {
-		const paneId = "lifecycle-events-pane";
-		const entry = createEntry(paneId);
-		entry.webview.getURL = deadGuest;
-		entry.webview.getTitle = deadGuest;
-		const persisted: string[] = [];
-		entry.onPersist = (state) => persisted.push(state.url);
+	test("tracks the URL, title and history from events and persists when loading stops", () => {
+		const { persisted, placeholder } = open("events-pane");
 		try {
-			fire(entry.webview, "did-navigate", { url: "http://localhost:3000/app" });
-			fire(entry.webview, "page-title-updated", { title: "App" });
-			fire(entry.webview, "did-stop-loading");
-
-			const state = browserRuntimeRegistry.getState(paneId);
-			expect(state.currentUrl).toBe("http://localhost:3000/app");
-			expect(state.pageTitle).toBe("App");
-			expect(state.isLoading).toBe(false);
-			expect(persisted).toEqual(["http://localhost:3000/app"]);
-
-			fire(entry.webview, "did-navigate-in-page", {
-				url: "http://localhost:3000/app#tab",
-				isMainFrame: true,
+			expect(
+				browserRuntimeRegistry.getState("events-pane").hasCommittedPage,
+			).toBe(false);
+			viewEvent("events-pane", { type: "did-start-loading" });
+			viewEvent("events-pane", {
+				type: "did-navigate",
+				url: "https://example.com/next",
+				canGoBack: true,
 			});
-			expect(browserRuntimeRegistry.getState(paneId).currentUrl).toBe(
-				"http://localhost:3000/app#tab",
-			);
-		} finally {
-			registryInternals.entries.delete(paneId);
-		}
-	});
+			viewEvent("events-pane", { type: "page-title-updated", title: "Next" });
+			viewEvent("events-pane", { type: "did-stop-loading", canGoBack: true });
 
-	test("preserves the page URL when an iframe navigates in-page", () => {
-		const paneId = "subframe-navigation-pane";
-		const entry = createEntry(paneId);
-		const persisted: string[] = [];
-		entry.onPersist = (state) => persisted.push(state.url);
-		try {
-			fire(entry.webview, "did-navigate", { url: "http://localhost:3000/app" });
-			fire(entry.webview, "page-title-updated", { title: "App" });
-			fire(entry.webview, "did-navigate-in-page", {
-				url: "http://frame.example/embed#tab",
-				isMainFrame: false,
+			expect(browserRuntimeRegistry.getState("events-pane")).toMatchObject({
+				currentUrl: "https://example.com/next",
+				hasCommittedPage: true,
+				pageTitle: "Next",
+				isLoading: false,
+				canGoBack: true,
 			});
-			fire(entry.webview, "did-stop-loading");
-
-			expect(browserRuntimeRegistry.getState(paneId).currentUrl).toBe(
-				"http://localhost:3000/app",
-			);
-			expect(browserRuntimeRegistry.getState(paneId).pageTitle).toBe("App");
-			expect(persisted).toEqual(["http://localhost:3000/app"]);
-		} finally {
-			registryInternals.entries.delete(paneId);
-		}
-	});
-
-	test("does not replace the page with an iframe load error", () => {
-		const paneId = "subframe-failed-load-pane";
-		const entry = createEntry(paneId);
-		try {
-			fire(entry.webview, "did-start-loading");
-			const state = browserRuntimeRegistry.getState(paneId);
-			fire(entry.webview, "did-fail-load", {
-				errorCode: -102,
-				errorDescription: "ERR_CONNECTION_REFUSED",
-				validatedURL: "http://frame.example/embed",
-				isMainFrame: false,
-			});
-			expect(browserRuntimeRegistry.getState(paneId)).toBe(state);
-			expect(state.error).toBeNull();
-			expect(state.isLoading).toBe(true);
-		} finally {
-			registryInternals.entries.delete(paneId);
-		}
-	});
-
-	test("records a main-frame load error without replacing it with an iframe error", () => {
-		const paneId = "lifecycle-failed-load-pane";
-		const entry = createEntry(paneId);
-		try {
-			fire(entry.webview, "did-fail-load", {
-				errorCode: -102,
-				errorDescription: "ERR_CONNECTION_REFUSED",
-				validatedURL: "http://localhost:3000/",
-				isMainFrame: true,
-			});
-			let state = browserRuntimeRegistry.getState(paneId);
-			expect(state.currentUrl).toBe("http://localhost:3000/");
-			expect(state.error?.code).toBe(-102);
-
-			fire(entry.webview, "did-fail-load", {
-				errorCode: -105,
-				errorDescription: "ERR_NAME_NOT_RESOLVED",
-				validatedURL: "http://ads.example/",
-				isMainFrame: false,
-			});
-			state = browserRuntimeRegistry.getState(paneId);
-			expect(state.currentUrl).toBe("http://localhost:3000/");
-			expect(state.error?.code).toBe(-102);
-		} finally {
-			registryInternals.entries.delete(paneId);
-		}
-	});
-
-	test("keeps the favicon when an iframe starts loading after the page", () => {
-		const paneId = "late-iframe-favicon-pane";
-		const entry = createEntry(paneId);
-		const persisted: (string | null)[] = [];
-		entry.onPersist = (state) => persisted.push(state.faviconUrl);
-		try {
-			fire(entry.webview, "did-start-loading");
-			fire(entry.webview, "did-navigate", { url: "http://localhost:3000/" });
-			fire(entry.webview, "page-favicon-updated", {
-				favicons: ["http://localhost:3000/icon.svg"],
-			});
-			fire(entry.webview, "did-stop-loading");
-			fire(entry.webview, "did-start-loading");
-			fire(entry.webview, "did-stop-loading");
-
-			expect(browserRuntimeRegistry.getState(paneId).faviconUrl).toBe(
-				"http://localhost:3000/icon.svg",
-			);
-			expect(persisted.at(-1)).toBe("http://localhost:3000/icon.svg");
-		} finally {
-			registryInternals.entries.delete(paneId);
-		}
-	});
-
-	test("drops the favicon when the main frame commits a new document or fails", () => {
-		const paneId = "main-frame-favicon-pane";
-		const entry = createEntry(paneId);
-		const icon = { favicons: ["http://localhost:3000/icon.svg"] };
-		try {
-			fire(entry.webview, "did-navigate", { url: "http://localhost:3000/" });
-			fire(entry.webview, "page-favicon-updated", icon);
-			fire(entry.webview, "did-navigate", { url: "http://other.example/" });
-			expect(browserRuntimeRegistry.getState(paneId).faviconUrl).toBeNull();
-
-			fire(entry.webview, "page-favicon-updated", icon);
-			fire(entry.webview, "did-fail-load", {
-				errorCode: -102,
-				errorDescription: "ERR_CONNECTION_REFUSED",
-				validatedURL: "http://localhost:3000/",
-				isMainFrame: true,
-			});
-			expect(browserRuntimeRegistry.getState(paneId).faviconUrl).toBeNull();
-		} finally {
-			registryInternals.entries.delete(paneId);
-		}
-	});
-
-	test("drops the entry and closes the pane when the guest is destroyed", () => {
-		const paneId = "lifecycle-destroyed-pane";
-		const entry = createEntry(paneId);
-		const onClose = mock(() => {});
-		entry.onClose = onClose;
-		try {
-			fire(entry.webview, "destroyed");
-
-			expect(registryInternals.entries.has(paneId)).toBe(false);
-			expect(onClose).toHaveBeenCalledTimes(1);
-			expect(unregister).toHaveBeenCalledWith({ paneId });
-
-			// Late events from the dead guest reach no handler.
-			fire(entry.webview, "did-navigate", {
-				url: "http://localhost:3000/late",
-			});
-			expect(browserRuntimeRegistry.getState(paneId).currentUrl).toBe(
-				"about:blank",
-			);
-			browserRuntimeRegistry.reload(paneId);
-		} finally {
-			registryInternals.entries.delete(paneId);
-		}
-	});
-});
-
-describe("browserRuntimeRegistry background open", () => {
-	test("registers a hidden guest with a usable viewport and persists navigation without attaching", async () => {
-		const paneId = "background-open-pane";
-		const internals = browserRuntimeRegistry as unknown as {
-			ensureRootContainer: () => { appendChild: (element: unknown) => void };
-			entries: Map<
-				string,
-				{
-					webview: EventTarget & { style: Record<string, string> };
-					placeholder: unknown;
-					visible: boolean;
-				}
-			>;
-		};
-		const appended: unknown[] = [];
-		const rootSpy = spyOn(internals, "ensureRootContainer").mockReturnValue({
-			appendChild: (element) => {
-				appended.push(element);
-			},
-		});
-		const original = document.createElement;
-		document.createElement = (() =>
-			Object.assign(new EventTarget(), {
-				style: {},
-				setAttribute: () => {},
-				remove: () => {},
-				src: "",
-				getWebContentsId: () => 987,
-			})) as unknown as typeof original;
-		const persisted: string[] = [];
-		try {
-			browserRuntimeRegistry.openBackground(
-				paneId,
-				"https://example.com",
-				"agent-workspace",
-				(state) => persisted.push(state.url),
-			);
-			const entry = internals.entries.get(paneId);
-			if (!entry) throw new Error("Missing background runtime");
-			expect(appended).toHaveLength(2);
-			expect(entry.placeholder).toBeNull();
-			expect(entry.visible).toBe(false);
-			expect(entry.webview.style.visibility).toBe("hidden");
-			expect(entry.webview.style.width).toBe("1280px");
-			expect(entry.webview.style.height).toBe("720px");
-			entry.webview.dispatchEvent(new Event("dom-ready"));
-			expect(register).toHaveBeenCalledWith({
-				paneId,
-				webContentsId: 987,
-				workspaceId: "agent-workspace",
-			});
-			entry.webview.dispatchEvent(
-				Object.assign(new Event("did-navigate"), {
-					url: "https://example.com/next",
-				}),
-			);
-			entry.webview.dispatchEvent(new Event("did-stop-loading"));
 			expect(persisted).toEqual(["https://example.com/next"]);
 		} finally {
-			browserRuntimeRegistry.destroy(paneId);
-			document.createElement = original;
-			rootSpy.mockRestore();
-			await new Promise((resolve) => setTimeout(resolve, 0));
+			browserRuntimeRegistry.destroy("events-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("a new document or a failed load drops the favicon and title", () => {
+		const { placeholder } = open("favicon-pane");
+		try {
+			viewEvent("favicon-pane", {
+				type: "did-navigate",
+				url: "https://a.test/",
+			});
+			viewEvent("favicon-pane", {
+				type: "page-favicon-updated",
+				favicons: ["https://a.test/icon.png"],
+			});
+			expect(browserRuntimeRegistry.getState("favicon-pane").faviconUrl).toBe(
+				"https://a.test/icon.png",
+			);
+
+			viewEvent("favicon-pane", {
+				type: "did-fail-load",
+				errorCode: -105,
+				errorDescription: "ERR_NAME_NOT_RESOLVED",
+				validatedURL: "https://missing.test/",
+			});
+			expect(browserRuntimeRegistry.getState("favicon-pane")).toMatchObject({
+				currentUrl: "https://missing.test/",
+				faviconUrl: null,
+				error: { code: -105, url: "https://missing.test/" },
+			});
+		} finally {
+			browserRuntimeRegistry.destroy("favicon-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("an aborted load is not an error", () => {
+		const { placeholder } = open("aborted-pane");
+		try {
+			viewEvent("aborted-pane", {
+				type: "did-fail-load",
+				errorCode: -3,
+				errorDescription: "ERR_ABORTED",
+				validatedURL: "https://a.test/",
+			});
+			expect(browserRuntimeRegistry.getState("aborted-pane").error).toBeNull();
+		} finally {
+			browserRuntimeRegistry.destroy("aborted-pane");
+			placeholder.remove();
+		}
+	});
+
+	test("a page that closes itself closes its pane", () => {
+		const onClose = mock(() => {});
+		const { placeholder } = open("closed-pane", onClose);
+		try {
+			viewEvent("closed-pane", { type: "destroyed" });
+			expect(onClose).toHaveBeenCalledTimes(1);
+			expect(
+				browserRuntimeRegistry.getOverlayContainer("closed-pane"),
+			).toBeNull();
+		} finally {
+			placeholder.remove();
+		}
+	});
+
+	test("zoom shortcuts go to the pane whose page has keyboard focus", () => {
+		const { placeholder } = open("focused-pane");
+		try {
+			viewEvent("focused-pane", { type: "focus" });
+			expect(browserRuntimeRegistry.getFocusedPaneId()).toBe("focused-pane");
+			viewEvent("focused-pane", { type: "blur" });
+			expect(browserRuntimeRegistry.getFocusedPaneId()).toBeNull();
+		} finally {
+			browserRuntimeRegistry.destroy("focused-pane");
+			placeholder.remove();
 		}
 	});
 });

@@ -403,6 +403,7 @@
 						"rewards:read",
 						"rewards:write",
 						"balances:read",
+						"balances:write",
 						"billing:read",
 						"billing:write",
 						"analytics:read"
@@ -1239,6 +1240,111 @@
 				}
 			]
 		},
+		"axiom_mcp": {
+			"displayName": "Axiom",
+			"icon": "axiom",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.axiom.co/mcp",
+					"scopes": ["openid", "profile", "email", "offline_access"],
+					"identity": {
+						"url": "https://authorization.axiom.co/oauth2/userinfo",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.sub",
+							"label": "$.email"
+						},
+						"user": {
+							"id": "$.sub",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
+		"traceroot_mcp": {
+			"displayName": "TraceRoot",
+			"icon": "traceroot",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://mcp.traceroot.ai/mcp",
+					"scopes": ["mcp:read", "offline_access"],
+					"identity": {
+						"url": "https://app.traceroot.ai/api/v1/public/whoami/check",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.project_id",
+							"label": "$.project_name"
+						},
+						"user": {
+							"id": "$.identity.user_id",
+							"label": "$.identity.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				},
+				{
+					"type": "api_key",
+					"label": "API key",
+					"credential_input": "api_key",
+					"inputs": [
+						{
+							"name": "api_key",
+							"label": "TraceRoot API key",
+							"placeholder": "tr-…",
+							"description": "TraceRoot → Settings → API keys → Create new API key, inside the project the agent should read. Each key covers one project.",
+							"required": true,
+							"secret": true
+						}
+					],
+					"identity": {
+						"url": "https://app.traceroot.ai/api/v1/public/whoami/check",
+						"method": "GET",
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						},
+						"account": {
+							"id": "$.project_id",
+							"label": "$.project_name"
+						},
+						"user": {
+							"id": "$.project_id",
+							"label": "$.identity.api_key_name"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"wispr_mcp": {
 			"displayName": "Wispr Flow",
 			"icon": "wispr",
@@ -1284,7 +1390,7 @@
 					"type": "oauth2",
 					"label": "Paradev account",
 					"client": "dynamic",
-					"authorization_url": "https://admin.paradev.com/api/mcp/cloud",
+					"authorization_url": "https://admin.paradev.com/api/mcp",
 					"scopes": ["openid", "email", "profile", "offline_access"],
 					"identity": {
 						"url": "https://api.superset.sh/api/auth/oauth2/userinfo",

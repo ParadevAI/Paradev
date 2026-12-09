@@ -1,8 +1,8 @@
 ---
 title: "Paradev vs Orca: worktrees, mobile, and scheduled agents"
-description: "Compare Paradev and Orca for parallel coding agents, iPhone and Android access, scheduled tasks, desktop support, and pricing."
+description: "Paradev vs Orca for parallel coding agents: platforms, phone apps, scheduled runs, shared machines, and which fits a team."
 date: 2026-07-13
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - orca
@@ -13,35 +13,36 @@ keywords:
   - agentic ide
   - ai agent orchestration
   - worktree agent workspace
+  - orca for teams
 ---
 
-Paradev and Orca both support parallel coding work, remote hosts, mobile access, and scheduled automations. Scheduling and a phone companion are shared capabilities. Choose by platform, license, host setup, and the review workflow you actually use.
+Paradev and Orca both run parallel coding agents in Git worktrees, with remote hosts, phone apps, and scheduled automations. Choose Orca if you need Windows or want a free open-source app on your own machines. Choose Paradev if your team wants shared hosts with access per member, scheduled runs that a teammate can open and continue, and review that ends in a pull request.
 
 ## At a Glance
 
 | Requirement | Paradev | Orca |
 |---|---|---|
 | Parallel work | Separate workspaces and Git worktrees | Worktrees with terminals and browser tools |
-| Desktop | macOS; experimental Linux; Windows unavailable | macOS, Windows, Linux |
-| Phone | iPhone and iPad app on the App Store, iOS or iPadOS 26+, Pro; Android app on Google Play, Pro | iOS app on the App Store and an Android APK (not on Google Play), both documented as beta |
-| Scheduling | Pro automations on a selected host, with run history and retry for failed runs | Scheduled automations through CLI and desktop |
-| Review | Changes pane that commits, pushes, and opens PRs; inline diff comments sent to a running agent or a new session; PR pane with checks, review threads, and merge; Linear and GitHub issues in a Tasks view; diff review with line comments on iPhone and iPad | Inline diff comments sent back to the agent, plus GitHub and Linear PRs and issues in the app; source-control review on mobile |
-| Chat | Chat interface for Claude Code, Codex, OpenCode, and Pi, with a CLI / Chat toggle on the same session | Chat UI or terminal for each agent, out of experimental since November 2, 2026; chat also works on the phone |
-| Browser | In-app browser pane with Design Mode: pick an element and send it to an agent | Embedded browser with Design Mode, which sends a clicked element to the agent |
-| Shared hosts | macOS or Linux hosts you add, with access granted per member; [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) on your own Linux server; [cloud workspaces](https://docs.paradev.com/cloud-workspaces) | SSH worktrees, Remote Orca Servers (beta) with headless `orca serve`, and experimental cloud VMs on your own provider |
-| Programmatic control | CLI, TypeScript SDK, and MCP server | CLI that agents can use to drive Orca; multi-agent orchestration (Orchestrator V3) is an experimental setting |
-| Pricing | Free; Pro {{price:pro}}/user/month or {{price:pro:yearly}} billed yearly; Team {{price:team}} or {{price:team:yearly}} billed yearly; Ultra {{price:ultra}}; Enterprise custom | Core app free and open source |
+| Desktop | macOS; experimental Linux AppImage | macOS, Windows, Linux |
+| Phone | iPhone and iPad app on the App Store, iOS or iPadOS 26+, Pro; Android app on Google Play, Pro | iOS app on the App Store and Android app on Google Play, with an APK as a fallback; the mobile companion is documented as beta |
+| Scheduling | Pro automations on a selected host or a cloud workspace, with 7-day run health and Mine and Team tabs | Scheduled automations stored and scheduled on a host, with run history and Rerun |
+| Review | Changes pane that commits, pushes, and opens PRs; inline diff comments sent to a running agent or a new session; PR pane with checks, review threads, and merge; diff review with line comments on iPhone and iPad | Inline diff comments sent back to the agent, GitHub reviews and issues, Linear and Jira drawers; source-control review on mobile |
+| Chat | Chat interface for Claude Code, Codex, OpenCode, and Pi, with a CLI / Chat toggle on the same session | Chat UI for about 20 agents, terminal-backed chat for the rest; chat also works on the phone |
+| Browser | In-app browser pane with Design Mode: pick an element and send it to an agent | Per-worktree browser with Design Mode |
+| Shared hosts | macOS or Linux hosts you add, with access granted per member; [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) on your own Linux server; [cloud workspaces](https://docs.paradev.com/cloud-workspaces) shared with your organization | SSH worktrees; Remote Orca Servers (beta), shared by paired devices; experimental cloud VMs on your own provider |
+| Programmatic control | CLI, TypeScript SDK, and MCP server | Orca CLI that agents can use to drive Orca; orchestration is an experimental setting |
+| Pricing | Free; Pro {{price:pro}}/user/month or {{price:pro:yearly}} billed yearly; Team {{price:team}} or {{price:team:yearly}} billed yearly; Ultra {{price:ultra}}; Enterprise custom | Free and open source |
 | License | Open source, MIT | MIT |
 
-Orca's [product page](https://www.onorca.dev/) describes its worktree, browser, and CLI workflow. Its [automation docs](https://www.onorca.dev/docs/cli/automations) cover schedules, host selection, and run management. Its [mobile docs](https://www.onorca.dev/docs/mobile) describe pairing, terminal access, chat, and source-control review, and label the mobile companion as beta. Orca facts were checked against its site, docs, and [GitHub releases](https://github.com/stablyai/orca/releases) on November 5, 2026.
+Orca's [home page](https://orca.dev/) describes its worktree, browser, bot, and CLI workflow and names 27 supported agents. Its [automation docs](https://orca.dev/docs/cli/automations) cover schedules, hosts, and run history. Its [mobile docs](https://orca.dev/docs/mobile) describe chat, terminal access, source-control review, and push notifications when an agent finishes, and label the companion as beta. [Ways to run Orca](https://orca.dev/docs/ways-to-run) and [Remote Orca Servers](https://orca.dev/docs/remote-servers) cover remote machines. Orca facts were checked against its site, docs, and [GitHub releases](https://github.com/stablyai/orca/releases) (v1.4.296) on December 7, 2026.
 
 ## Paradev requirements
 
-Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. Desktop supports macOS and an experimental Linux AppImage. Windows is not yet available. Paradev is open source under the MIT License.
+Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. Desktop runs on macOS, with an experimental Linux AppImage. Paradev is open source under the MIT License.
 
-Inside the app, a Workspaces page groups every workspace by state (Needs attention, Working, Needs review, Idle, Merged), so you can see which agents need you. The Changes pane commits, pushes, and opens a pull request, and the pull request pane shows checks and review threads beside the diff.
+Inside the app, the Workspaces board sorts every workspace into columns by state (Idle, Working, Needs attention, Finished · unread, In review, Merged, Deleted), so you can see which agents need you. The Changes pane commits, pushes, and opens a pull request, and the pull request pane shows checks and review threads beside the diff.
 
-To use [Paradev on iPhone, iPad, or Android](/mobile), you need Pro and a host that stays online or a cloud workspace. On iPhone and iPad it requires iOS 26 or iPadOS 26 or later. The apps are on the App Store and Google Play; from them you can check on agents, review diffs, and read Pages. Remote access and automations also require a paid plan. See [pricing](/pricing) and [remote access setup](https://docs.paradev.com/remote-access).
+To use [Paradev on iPhone, iPad, or Android](/mobile), you need Pro and a host that stays online or a cloud workspace. On iPhone and iPad it requires iOS 26 or iPadOS 26 or later. From the apps you can check on agents, answer them, review diffs, and read Pages. Remote access and automations also require a paid plan. See [pricing](/pricing) and [remote access setup](https://docs.paradev.com/remote-access).
 
 ## Try it in your repository
 
@@ -49,19 +50,43 @@ Run one of your usual tasks in each app with the same agent and model. Open the 
 
 ![Reviewing a change in Paradev.](/images/readme/diff-viewer.png)
 
+## Which is better for a solo developer who runs many agents?
+
+Both run many agents at once, each in its own worktree and branch, on your own agent subscriptions. The difference is how you keep track of them and what you pay.
+
+Choose Orca if you work on Windows, want everything free, or rely on an agent from Orca's list of 27. Orca's usage tracking covers 14 providers, including Gemini, Kimi Code, MiniMax, and GLM Coding Plans.
+
+Choose Paradev if you work on a Mac and want one view of every agent. The Workspaces board shows which agents are working, which need you, and which finished with changes you have not read, across all your hosts. `paradev ws create --agent claude --prompt "..."` starts a workspace and an agent in one command, so you can start a batch from a script or from another agent. Each workspace has its own Changes pane, so you review and ship one task at a time.
+
+## Which is better for a five-person team with scheduled agents and shared machines?
+
+Paradev. It covers the three things that team asks for:
+
+- **Scheduled agents.** Automations run on a schedule or on a GitHub, Slack, Linear, or Sentry event, on a host you pick or in a new cloud workspace. Each run that reaches a device makes a live workspace that you or a teammate can open, review, and continue. The list has a **Team** tab and shows 7-day run health. Automations need a Pro or Enterprise subscription; Team and Ultra include everything in Pro.
+- **Shared remote machines.** Add a Mac mini or Linux server as a host, then grant each teammate access in **Settings → Hosts** with **Add member**. On Team or Ultra, [cloud workspaces](https://docs.paradev.com/cloud-workspaces) are visible to your organization by default.
+- **Reviewable changes.** Every run is a workspace on its own branch. The Changes pane opens the pull request, and the PR pane shows checks and review threads, with line comments sent back to the agent.
+
+Orca can share a machine too: several paired devices can connect to one Remote Orca Server, which its docs label beta. Its docs grant access per paired device with a token you can revoke, and do not describe teammate accounts or roles. Its automations are stored and scheduled on a host, with run history, and its docs do not describe team sharing for them. See [how to review coding agent work as a team](/compare/review-coding-agent-work-team).
+
 ## Which should you choose?
 
 Choose Paradev if you want to send instructions to your coding agents and review their diffs from your phone, then continue in the same workspace on desktop. Follow the [phone walkthrough](/blog/claude-code-codex-iphone) and [scheduled-maintenance guide](/blog/scheduled-agent-maintenance) to test those requirements.
 
-Orca is a strong candidate if Windows or Android is a requirement. Both apps track agent usage and switch between accounts. Orca's usage tracking also covers Gemini, Kimi Code, MiniMax, and GLM Coding Plans, which Paradev does not track, and it names more than 25 supported agents. Orca also adds a plugin catalog, a Jira drawer, and computer use for desktop apps. If both products meet your platform needs, try the same task in each and compare the review workflow.
+Orca is a strong candidate if Windows is a requirement. Both apps track agent usage and switch between accounts. Orca also adds Orca Bots that take jobs from Slack, Linear, GitHub, and other tools, a plugin catalog, a Jira drawer, and computer use for desktop apps. If both products meet your platform needs, try the same task in each and compare the review workflow.
 
-Both require an agent provider account or API access. Paradev has free and paid plans; Orca describes its core app as free and open source. Check current terms and any optional services before comparing total cost.
+If you choose to move, see [Move from Orca to Paradev](/orca), or follow [Migrate from Orca](https://docs.paradev.com/migrate-from-orca). Paradev imports your Orca worktrees in place, so you can keep both apps installed.
+
+Both require an agent provider account or API access. Paradev has free and paid plans; Orca describes itself as free and open source. Check current terms and any optional services before comparing total cost.
 
 ## Frequently Asked Questions
 
 ### Does Orca support scheduled agents?
 
-Yes. Orca documents scheduled automations. Paradev also supports scheduled agent sessions; scheduling alone does not distinguish them.
+Yes. Orca documents scheduled automations with run history. Paradev also supports scheduled agent sessions, and shows team automations in their own tab.
+
+### Can a team share one remote machine in Orca?
+
+Several paired devices can connect to one Remote Orca Server, which Orca labels beta. Its docs grant access per paired device. Paradev grants host access per organization member in **Settings → Hosts**.
 
 ### Does Paradev have a mobile app?
 

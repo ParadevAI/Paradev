@@ -1,5 +1,5 @@
 import { acpStartModes, presetForAcpHarness } from "@superset/chat/core";
-import { attachedFilesBlock } from "@superset/chat-runtime";
+import { attachedFilesBlock, startOptionId } from "@superset/chat-runtime";
 import { isBuiltinAgentId } from "@superset/shared/agent-catalog";
 import { FORK_SESSION_ID_TOKEN } from "@superset/shared/agent-definition";
 import {
@@ -7,6 +7,8 @@ import {
 	buildAgentModeArgs,
 	buildAgentModelArgs,
 	buildAgentModelEnv,
+	type CatalogEffort,
+	DEFAULT_ALIAS_MODEL_ID,
 	getAgentEffortSupport,
 	getAgentEfforts,
 	getAgentModelSupport,
@@ -32,8 +34,12 @@ import { trackAgentLaunched } from "../../../agent-launch-analytics";
 import { acpHarnessForPreset } from "../../../chat-v3/acpCatalogue";
 import type { HostDb } from "../../../db";
 import { workspaces } from "../../../db/schema";
-import { discoverAgentModels } from "../../../model-catalog/catalog";
+import {
+	discoverAgentModels,
+	primeLaunchCatalog,
+} from "../../../model-catalog/catalog";
 import { refreshModelMetadata } from "../../../model-catalog/metadata";
+import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
 import type {
@@ -218,6 +224,7 @@ export function validateAgentEffortSelection(
 	label: string,
 	effort: string | undefined,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): void {
 	if (!effort) return;
 
@@ -232,7 +239,7 @@ export function validateAgentEffortSelection(
 	// Some efforts only exist on some of the agent's models (Codex's Luna
 	// models stop at max; cursor-agent only has a ladder for some models),
 	// so the accepted set follows the selected model.
-	const efforts = getAgentEfforts(presetId, model);
+	const efforts = getAgentEfforts(presetId, model, reported);
 	if (efforts.length === 0) {
 		throw new TRPCError({
 			code: "BAD_REQUEST",
@@ -397,6 +404,7 @@ export function validateAgentLaunchOptions(
 			config.label,
 			input.effort,
 			input.model,
+			reportedEfforts(db, config.id, input.model),
 		);
 	validateAgentModeSelection(
 		launchPresetId,
@@ -404,6 +412,63 @@ export function validateAgentLaunchOptions(
 		input.mode,
 		input.surface,
 	);
+}
+
+/**
+ * A chat applies a model or effort only after it starts: an unknown model
+ * fails its first turn and an unknown effort is dropped. Check both against
+ * what the chat reports, as a terminal launch does against its own list.
+ */
+export async function validateChatLaunchOptions(
+	ctx: Pick<HostServiceContext, "db" | "runtime">,
+	launch: Pick<AgentRunInput, "agent" | "model" | "effort" | "surface"> & {
+		resumeSessionId?: string;
+		forkSessionId?: string;
+	},
+	scope: { workspaceId?: string; projectId?: string },
+	discover = discoverAgentModels,
+): Promise<void> {
+	if (!launch.model && !launch.effort) return;
+	if (
+		launch.surface !== "chat" ||
+		launch.resumeSessionId ||
+		launch.forkSessionId
+	)
+		return;
+	const config = resolveHostAgentConfig(ctx.db, launch.agent);
+	if (!config) return;
+	const harness = acpHarnessForPreset(chatLaunchPresetId(config));
+	if (!harness || !ctx.runtime.chat?.()?.live.supports(harness)) return;
+
+	const catalog = await discover(ctx.db, {
+		agent: launch.agent,
+		surface: "chat",
+		...scope,
+	});
+	if (catalog.availability !== "reported") return;
+
+	const model =
+		launch.model === DEFAULT_ALIAS_MODEL_ID ? undefined : launch.model;
+	const modelId = model
+		? startOptionId(catalog.models, model)
+		: catalog.defaultModel?.id;
+	if (model && !modelId) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: `Unsupported model "${launch.model}" for ${config.label}. Choose one of: ${catalog.models.map((option) => option.id).join(", ")}.`,
+		});
+	}
+
+	const efforts =
+		!model || modelId === catalog.defaultModel?.id
+			? catalog.defaultEfforts
+			: undefined;
+	if (launch.effort && efforts && !startOptionId(efforts, launch.effort)) {
+		throw new TRPCError({
+			code: "BAD_REQUEST",
+			message: `Unsupported reasoning effort "${launch.effort}" for ${config.label}${model ? ` with model ${model}` : ""}. Choose one of: ${efforts.map((option) => option.id).join(", ")}.`,
+		});
+	}
 }
 
 /**
@@ -430,12 +495,14 @@ export function buildTerminalAgentLaunch(
 		config.presetId,
 		config.command,
 	);
+	const reported = reportedEfforts(db, config.id, input.model);
 	validateAgentModelSelection(launchPresetId, config.label, input.model);
 	validateAgentEffortSelection(
 		launchPresetId,
 		config.label,
 		input.effort,
 		input.model,
+		reported,
 	);
 	validateAgentModeSelection(launchPresetId, config.label, input.mode);
 	// Ahead of the per-field validators: passing both is its own mistake, and
@@ -470,11 +537,13 @@ export function buildTerminalAgentLaunch(
 		launchPresetId,
 		input.model,
 		input.effort,
+		reported,
 	);
 	const effortArgs = buildAgentEffortArgs(
 		launchPresetId,
 		input.effort,
 		input.model,
+		reported,
 	);
 	const modeArgs = buildAgentModeArgs(launchPresetId, input.mode);
 	const command = buildAgentCommandString(
@@ -876,10 +945,14 @@ export async function runAgentInWorkspace(
 			message: `Workspace ${input.workspaceId} not found on this host — it may have been deleted.`,
 		});
 	}
+	await primeLaunchCatalog(ctx.db, input);
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);
 	if (continued) return continued;
 
+	await validateChatLaunchOptions(ctx, input, {
+		workspaceId: input.workspaceId,
+	});
 	const config = resolveHostAgentConfig(ctx.db, input.agent);
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	return (

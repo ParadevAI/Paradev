@@ -1,8 +1,8 @@
 ---
 title: "Best AI Coding Agents in 2026: Claude Code, Codex, Antigravity, and 15 More Compared"
-description: "The best terminal coding agents in 2026, compared on models, pricing, license, platforms, and parallel work: Claude Code, Codex, Antigravity CLI, Copilot CLI, Cursor, Amp, OpenCode, Droid, Muse Code, Kiro, and more, and how to run them side by side."
+description: "Terminal coding agents of 2026 compared: Claude Code, Codex, Antigravity CLI, and more on models and price, and how to run them in Paradev."
 date: 2026-10-13
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - claude-code
@@ -28,7 +28,7 @@ keywords:
 
 There are now more good coding agents than any team can try one by one. Every major lab ships its own, the editors ship theirs, and a wave of open-source harnesses lets you bring any model. This guide compares the agents themselves: the tools that read your code, run commands, and make the change. It does not rank editors or orchestrators; for that, see [Best AI Coding Tools and Agents](/compare/best-ai-coding-agents-2026).
 
-The short answer is that there is no single best agent. Each one is strongest on its own vendor's models, and the best one for a task can change from one release to the next. That is why the last section covers how to run several of them side by side on the same repository and keep the best result.
+The short answer is that there is no single best agent. Each one is strongest on its own vendor's models, and the best one for a task can change from one release to the next. That is why the last section covers how to run several of them side by side on the same repository in [Paradev](/), each in its own Git worktree, and keep the best result.
 
 Facts below were checked against each vendor's own docs, pricing, and changelogs on October 13, 2026.
 
@@ -47,7 +47,7 @@ Facts below were checked against each vendor's own docs, pricing, and changelogs
 | **OpenCode** | Anomaly | Any provider | Free; your own keys, or OpenCode Zen and Go | Open source (MIT) |
 | **Droid** | Factory | Frontier and open-weight models; your own keys in the CLI | Factory Pro $20, Plus $100, Max $200/mo | Proprietary |
 | **Muse Code** | Meta | Muse Spark and Muse Wonder | Muse subscriptions or API per token | Not open source |
-| **Grok Build** | xAI | Grok, or any configured model | Free to try; SuperGrok; xAI API key | Open source (Apache-2.0) |
+| **Grok Build** | SpaceXSI | Grok, or any configured model | Free tier; Plus $8 to Ultra $200/mo ([pricing](https://grok.com/pricing)); API key | Open source (Apache-2.0) |
 | **Kiro CLI** | AWS | Auto router or chosen model | Free 50 credits; Pro $20 to Power $200/mo | Proprietary |
 | **Devin CLI** | Cognition | Frontier models plus SWE-2 | Free tier; Pro $20, Max $200/mo | Proprietary |
 | **Kimi Code** | Moonshot AI | Kimi | Kimi membership | Open source (MIT) |
@@ -88,7 +88,7 @@ All of them support MCP.
 
 ### Claude Code
 
-Anthropic's agent reads your codebase, edits files, runs commands, and works with your tools. It has the widest range of ways to work in parallel: subagents, `/batch` runs that fan out across worktrees, an agent view for background sessions, cloud sessions, and Remote Control. Plugins, skills, and hooks make it the most extended agent on this list. It needs a paid Claude plan or an API key; there is no free tier. Anthropic warns that parallel runs multiply token use.
+[Anthropic's agent](https://code.claude.com/docs/en/overview) reads your codebase, edits files, runs commands, and works with your tools. It has the widest range of ways to work in parallel: subagents, `/batch` runs that fan out across worktrees, an agent view for background sessions, cloud sessions, and Remote Control. Plugins, skills, and hooks make it the most extended agent on this list. It needs a paid Claude plan or an API key; there is no free tier. Anthropic warns that parallel runs multiply token use.
 
 **Best for:** deep, multi-step work, and teams that want the richest set of parallel modes.
 
@@ -96,7 +96,7 @@ See [Best IDE for Claude Code](/compare/best-ide-for-claude-code) and [Claude Co
 
 ### Codex CLI
 
-OpenAI's agent is open source under Apache-2.0 and comes with ChatGPT plans, so one subscription covers the CLI, the IDE extension, the ChatGPT desktop app, cloud tasks, and code review. It has subagents, worktrees, `codex exec` for CI, an SDK, and a GitHub Action. With an API key instead of a plan, you lose the cloud features.
+[OpenAI's agent](https://github.com/openai/codex) is open source under Apache-2.0 and comes with ChatGPT plans, so one subscription covers the CLI, the IDE extension, the ChatGPT desktop app, cloud tasks, and code review. It has subagents, worktrees, `codex exec` for CI, an SDK, and a GitHub Action. With an API key instead of a plan, you lose the cloud features.
 
 **Best for:** developers already on ChatGPT, and teams that want an open-source agent from a major lab.
 
@@ -104,7 +104,7 @@ See [Best IDE for Codex](/compare/best-ide-for-codex).
 
 ### Antigravity CLI
 
-Google's `agy` replaced Gemini CLI for most users in 2026. It shares its agent harness and settings with the Antigravity desktop app, runs async subagents that can each take a worktree, and has agent teams on paid plans. It is the most generous free option from a major lab: free with weekly limits, with Gemini, Claude, and gpt-oss models. Gemini CLI still exists for paid API and Code Assist users.
+Google's [`agy`](https://antigravity.google/docs/getting-started/) replaced Gemini CLI for most users in 2026. It shares its agent harness and settings with the Antigravity desktop app, runs async subagents that can each take a worktree, and has agent teams on paid plans. It is the most generous free option from a major lab: free with weekly limits, with Gemini, Claude, and gpt-oss models. Gemini CLI still exists for paid API and Code Assist users.
 
 **Best for:** a free start with strong models, and teams on Google Cloud.
 
@@ -112,13 +112,13 @@ See [Paradev vs Google Antigravity](/compare/superset-vs-antigravity) and [Best 
 
 ### GitHub Copilot CLI
 
-Copilot's terminal agent offers models from several vendors on one plan, starting with a free tier. Its strength is GitHub itself: issues, pull requests, and the GitHub MCP server are built in, `/delegate` hands work to Copilot's cloud agent, and with remote control turned on you can steer sessions from GitHub.com or GitHub Mobile.
+[Copilot's terminal agent](https://docs.github.com/en/copilot/how-tos/copilot-cli/use-copilot-cli/overview) offers models from several vendors on one plan, starting with a free tier. Its strength is GitHub itself: issues, pull requests, and the GitHub MCP server are built in, `/delegate` hands work to Copilot's cloud agent, and with remote control turned on you can steer sessions from GitHub.com or GitHub Mobile.
 
 **Best for:** teams that live in GitHub and want several vendors' models on one bill.
 
 ### Cursor CLI
 
-Cursor's terminal agent shares worktrees, rules, and MCP config with the Cursor editor and its Cloud Agents; starting a message with `&` hands it to the cloud. Cursor notes that some features work only in the editor.
+[Cursor's terminal agent](https://cursor.com/cli) shares worktrees, rules, and MCP config with the Cursor editor and its Cloud Agents; starting a message with `&` hands it to the cloud. Cursor notes that some features work only in the editor.
 
 **Best for:** Cursor users who also want the agent in a terminal or in CI.
 
@@ -126,7 +126,7 @@ See [Paradev vs Cursor](/compare/superset-vs-cursor).
 
 ### Amp
 
-Amp picks models for you by mode, from fast to "ultra," and runs work on "orbs," cloud machines that keep going after you close your laptop. It is free if you bring your own compute and model keys, and its threads follow you across the terminal, web, and its iOS and macOS apps.
+[Amp](https://ampcode.com/docs) picks models for you by mode, from fast to "ultra," and runs work on "orbs," cloud machines that keep going after you close your laptop. It is free if you bring your own compute and model keys, and its threads follow you across the terminal, web, and its iOS and macOS apps.
 
 **Best for:** developers who want the vendor to choose the best model for each task.
 
@@ -134,7 +134,7 @@ See [Paradev vs Amp](/compare/superset-vs-amp) and [Claude Code vs Amp](/compare
 
 ### OpenCode
 
-OpenCode is the most popular open-source agent with free choice of provider. It has a terminal UI, a desktop app, and an IDE extension, built-in subagents, and a server with an SDK. It is MIT-licensed and free; you pay only for the models, through your own keys or OpenCode's Zen and Go services.
+[OpenCode](https://opencode.ai/docs) is the most popular open-source agent with free choice of provider. It has a terminal UI, a desktop app, and an IDE extension, built-in subagents, and a server with an SDK. It is MIT-licensed and free; you pay only for the models, through your own keys or OpenCode's Zen and Go services.
 
 **Best for:** developers who want an open-source agent and any model.
 
@@ -142,7 +142,7 @@ See [Multiple OpenCode Agents in Parallel](/compare/multiple-opencode-agents-par
 
 ### Droid
 
-Factory's agent runs frontier and open-weight models, and in the CLI you can bring your own keys. Missions coordinate several agents on larger work, and Droid connects to Jira, Linear, Slack, and PagerDuty. It is billed on Factory's plans.
+[Factory's agent](https://docs.factory.com/droid-cli/overview) runs frontier and open-weight models, and in the CLI you can bring your own keys. Missions coordinate several agents on larger work, and Droid connects to Jira, Linear, Slack, and PagerDuty. It is billed on Factory's plans.
 
 **Best for:** teams that want one agent across the terminal, IDE, Slack, and Linear.
 
@@ -150,7 +150,7 @@ See [Paradev vs Factory](/compare/superset-vs-factory).
 
 ### Muse Code
 
-Meta's agent is built for the Muse Spark models. It runs up to 8 agents per tree by default, counting the root agent, each with an optional worktree, and workflows that run teams of subagents in parallel or in stages. It can import skills and plugins from Claude and Codex, and continue a local Claude Code or Codex session.
+[Meta's agent](https://dev.meta.ai/docs/muse-code) is built for the Muse Spark models. It runs up to 8 agents per tree by default, counting the root agent, each with an optional worktree, and workflows that run teams of subagents in parallel or in stages. It can import skills and plugins from Claude and Codex, and continue a local Claude Code or Codex session.
 
 **Best for:** trying Meta's models with strong multi-agent workflows.
 
@@ -158,19 +158,19 @@ See [Paradev vs Muse Code](/compare/superset-vs-muse-code) and [Best IDE for Mus
 
 ### Grok Build
 
-xAI's open-source agent, written in Rust, can give each subagent its own worktree, has a plan mode that blocks edits until you approve, and runs any model you configure, including local ones. xAI still labels it early beta.
+[SpaceXSI's open-source agent](https://github.com/xai-org/grok-build), written in Rust, can give each subagent its own worktree, has a plan mode that blocks edits until you approve, and runs any model you configure, including local ones. It reads plain Markdown rules from `.cursor/rules/` but not Cursor's `.mdc` rule files ([docs](https://docs.grok.com/build/features/project-rules)).
 
 **Best for:** an open-source agent from a major lab that you can point at local models.
 
 ### Kiro CLI
 
-AWS's agent shares one configuration with the Kiro IDE, web app, and mobile app, and adds sub-agents, workflows, and cloud sessions. Kiro began offering version 3 of the CLI in October 2026, and plans a spec mode for CLI 3.0.
+[AWS's agent](https://kiro.dev/docs/cli/) shares one configuration with the Kiro IDE, web app, and mobile app, and adds sub-agents, workflows, and cloud sessions. Kiro began offering version 3 of the CLI in October 2026, and plans a spec mode for CLI 3.0.
 
 **Best for:** AWS teams, and teams that already use the Kiro IDE.
 
 ### Devin CLI
 
-Cognition's local agent hands sessions off to cloud Devin when a task gets long, and runs in an OS-level sandbox. It includes Cognition's own SWE-2 model alongside frontier models.
+[Cognition's local agent](https://docs.devin.ai/cli) hands sessions off to cloud Devin when a task gets long, and runs in an OS-level sandbox. It includes Cognition's own SWE-2 model alongside frontier models.
 
 **Best for:** moving long tasks from your terminal to a cloud engineer without starting over.
 
@@ -178,13 +178,13 @@ See [Paradev vs Devin](/compare/superset-vs-devin).
 
 ### Open-model agents: Kimi Code, Mistral Vibe, Qwen Code
 
-The open-weight labs ship strong agents of their own, all open source. **Kimi Code** (MIT) runs Moonshot's Kimi models with subagents and video input. **Mistral Vibe** (Apache-2.0) has a $14.99-a-month Pro plan, with worktrees and remote cloud agents. **Qwen Code** (Apache-2.0) runs Qwen or any other API, or local models, and has subagents, agent teams, and worktrees.
+The open-weight labs ship strong agents of their own, all open source. **[Kimi Code](https://github.com/MoonshotAI/kimi-code)** (MIT) runs Moonshot's Kimi models with subagents and video input. **[Mistral Vibe](https://github.com/mistralai/mistral-vibe)** (Apache-2.0) has a $14.99-a-month Pro plan, with worktrees and remote cloud agents. **[Qwen Code](https://github.com/QwenLM/qwen-code)** (Apache-2.0) runs Qwen or any other API, or local models, and has subagents, agent teams, and worktrees.
 
 **Best for:** open models, lower prices, and self-hosting.
 
 ### Harnesses: Pi, Hermes Agent, Goose
 
-These bring no model of their own and work with any provider. **Pi** is a minimal harness you shape with extensions; it skips subagents and permissions on purpose. **Hermes Agent** writes and improves its own skills and can run on Docker, SSH, Modal, and other backends. **Goose**, now governed by the Linux Foundation's AAIF, is a general-purpose agent with a desktop app and 70+ MCP extensions.
+These bring no model of their own and work with any provider. **[Pi](https://github.com/earendil-works/pi)** is a minimal harness you shape with extensions; it skips subagents and permissions on purpose. **[Hermes Agent](https://github.com/NousResearch/hermes-agent)** writes and improves its own skills and can run on Docker, SSH, Modal, and other backends. **[Goose](https://github.com/aaif-goose/goose)**, now governed by the Linux Foundation's AAIF, is a general-purpose agent with a desktop app and 70+ MCP extensions.
 
 **Best for:** developers who want full control over the harness.
 
@@ -206,13 +206,15 @@ Benchmarks and reviews go stale within weeks, and the agent that does best on yo
 
 [Paradev](/) is built for that. It is a desktop workspace that runs any CLI agent, each in its own Git worktree and terminal, on your own subscriptions and keys; Paradev never proxies model calls. Claude Code, Codex, Antigravity CLI, Copilot CLI, Cursor's agent, Amp, OpenCode, Droid, Muse Code, Grok Build, Kiro, Devin CLI, Kimi Code, Mistral Vibe, Pi, Hermes Agent, and more are built-in presets. Any other agent, such as Qwen Code or Goose, runs as a custom command. Agents run on your Mac, on hosts you add through Remote Access, on your own Linux server with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in [cloud workspaces](https://docs.paradev.com/cloud-workspaces). Paradev is open source under the MIT License.
 
+Each agent runs in a terminal, and Claude Code, Codex, OpenCode, Antigravity, and Pi can also run as a [chat](https://docs.paradev.com/chat), with a CLI / Chat toggle that keeps the same session. If an agent's terminal dies unexpectedly, for example in a crash or reboot, Paradev [resumes the session](https://docs.paradev.com/agent-sessions) for agents that have an ID-based resume command. The desktop app runs on macOS, with an experimental Linux AppImage.
+
 A typical comparison takes a few minutes:
 
 1. Create a workspace per agent from the same branch. Each gets its own worktree, so the agents cannot overwrite each other's files.
 2. Give each agent the same prompt.
 3. Review each diff in the Changes pane, run the result in the in-app browser, and open a pull request from the best one.
 
-You can also continue a session with a different agent when one gets stuck, schedule agents as automations, and check on them from the [iPhone, iPad, and Android app](/mobile). For the full workflow, see [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side).
+You can also continue a session with a different agent when one gets stuck, schedule agents as automations, and check on them from the [iPhone, iPad, and Android app](/mobile). For the full workflow, see [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side). If you use JetBrains' agent, see [Junie Alternatives](/compare/junie-alternative).
 
 ## Frequently Asked Questions
 

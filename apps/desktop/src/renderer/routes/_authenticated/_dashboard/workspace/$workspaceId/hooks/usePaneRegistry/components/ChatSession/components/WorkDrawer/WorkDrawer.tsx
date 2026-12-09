@@ -21,6 +21,7 @@ import { useQueueActions } from "./hooks/useQueueActions";
 import type { DrawerExit, DrawerQueue, WorkDrawerHandle } from "./types";
 
 const MAX_HEIGHT = "13.5rem";
+const FIXED_BANNER_MIN_PX = 160;
 const STOP_SELECTOR = "[data-drawer-stop]";
 
 type Entry = { kind: "queued"; prompt: UserMessage } | { kind: "header" };
@@ -80,6 +81,7 @@ export function WorkDrawer({
 		activeKey !== null && entries.has(activeKey) ? activeKey : lastKey;
 	const keySignature = keys.join("\n");
 	const hasActionableEntry = actionableQueue && queued.length > 0;
+	const firstQueuedId = queued[0]?.id;
 	const canActOn = (prompt: UserMessage) =>
 		actionableQueue && !sending.includes(prompt);
 
@@ -99,8 +101,12 @@ export function WorkDrawer({
 				);
 				return focusStop(rows.at(-1) ?? stops.at(-1));
 			},
+			steerFirst: () => {
+				if (firstQueuedId && actionableQueue)
+					queueActions.onSteer(firstQueuedId);
+			},
 		}),
-		[hasActionableEntry],
+		[hasActionableEntry, firstQueuedId, actionableQueue, queueActions.onSteer],
 	);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: re-check focus whenever the stops change
@@ -212,12 +218,11 @@ export function WorkDrawer({
 	};
 
 	const onFocus = (event: FocusEvent<HTMLDivElement>) => {
-		const key =
-			event.target instanceof HTMLElement
-				? event.target.dataset.drawerStop
-				: undefined;
+		if (!(event.target instanceof HTMLElement)) return;
+		const stop = event.target.closest<HTMLElement>(STOP_SELECTOR);
+		const key = stop?.dataset.drawerStop;
 		if (!key) return;
-		setActiveKey(key);
+		if (stop === event.target) setActiveKey(key);
 		lastFocusRef.current = key;
 	};
 
@@ -252,6 +257,9 @@ export function WorkDrawer({
 							}
 							stopKey="header:queued"
 							tabbable={tabbableKey === "header:queued"}
+							bannerScrolls={
+								paneThird !== null && paneThird < FIXED_BANNER_MIN_PX
+							}
 							banner={
 								queue?.paused &&
 								!(queue.pausedByLimit && notice) && (
@@ -264,7 +272,10 @@ export function WorkDrawer({
 													? "shutdown"
 													: "interrupt"
 										}
-										onClear={queueActions.onClear}
+										onClear={() => {
+											queueActions.onClear();
+											exit("composer");
+										}}
 										onResume={queueActions.onResume}
 									/>
 								)

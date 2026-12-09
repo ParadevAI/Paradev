@@ -1,5 +1,7 @@
 "use client";
 
+import { useLingui } from "@lingui/react/macro";
+import { XCircleIcon } from "lucide-react";
 import type { ComponentType } from "react";
 import { cn } from "../../lib/utils";
 import { ShimmerLabel } from "./shimmer-label";
@@ -15,14 +17,15 @@ export type ToolCallProps = {
 };
 
 export const ToolCall = ({
-	icon: _Icon,
+	icon: Icon,
 	title,
 	subtitle,
 	isPending,
-	isError: _isError,
+	isError,
 	onClick,
 	className,
 }: ToolCallProps) => {
+	const { t } = useLingui();
 	const clickableClass = onClick
 		? "cursor-pointer hover:text-muted-foreground transition-colors"
 		: "";
@@ -33,7 +36,13 @@ export const ToolCall = ({
 		>
 			<div className="min-w-0 flex flex-1 items-center gap-1.5">
 				<div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-					<ShimmerLabel isShimmering={isPending}>{title}</ShimmerLabel>
+					<Icon className="size-3 shrink-0" />
+					<ShimmerLabel
+						className={cn(isError && "text-destructive")}
+						isShimmering={isPending}
+					>
+						{title}
+					</ShimmerLabel>
 					{subtitle && (
 						// biome-ignore lint/a11y/noStaticElementInteractions lint/a11y/useKeyWithClickEvents: clickable subtitle
 						<span
@@ -45,6 +54,13 @@ export const ToolCall = ({
 						>
 							{subtitle}
 						</span>
+					)}
+					{isError && (
+						<XCircleIcon
+							aria-label={t({ message: "Failed" })}
+							className="size-3 shrink-0 text-destructive"
+							role="img"
+						/>
 					)}
 				</div>
 			</div>

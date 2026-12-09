@@ -9,8 +9,6 @@ import {
 import type { AvailableCommand, UserMessage } from "@superset/chat/protocol";
 import { AttachmentFileCard } from "@superset/chat-ui/AttachmentFileCard";
 import { Message, MessageContent } from "@superset/ui/ai-elements/message";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { Pencil } from "lucide-react";
@@ -31,6 +29,7 @@ import { MessageTime } from "../MessageTime";
 import { AttachmentPartImage } from "./components/AttachmentPartImage";
 import { PastedTextBlock } from "./components/PastedTextBlock";
 import { QuotedReplyBlock } from "./components/QuotedReplyBlock";
+import { SendingCaption } from "./components/SendingCaption";
 import { UserMessageEditor } from "./components/UserMessageEditor";
 import { UserMessageText } from "./components/UserMessageText";
 import { useFitsOneLine } from "./hooks/useFitsOneLine";
@@ -51,12 +50,6 @@ function BookkeepingRow({ label }: { label: string }) {
 	);
 }
 
-export type PendingPrompt = {
-	failed: boolean;
-	onRetry: () => void;
-	onDiscard: () => void;
-};
-
 export function UserMessageRow({
 	commands,
 	harness,
@@ -69,7 +62,7 @@ export function UserMessageRow({
 	commands?: ReadonlyMap<string, AvailableCommand> | undefined;
 	/** Which harness spelled this turn; its reader decides what is bookkeeping. */
 	harness: string | undefined;
-	pending?: PendingPrompt | undefined;
+	pending?: boolean | undefined;
 }) {
 	const { t } = useLingui();
 	const raw = userMessageText(item);
@@ -121,12 +114,7 @@ export function UserMessageRow({
 		.filter(Boolean)
 		.join("\n\n");
 	const quoteBlocks = quotes.length > 0 && (
-		<div
-			className={cn(
-				"ml-auto flex w-full flex-col items-end gap-1.5 transition-opacity",
-				pending && !pending.failed && "opacity-60",
-			)}
-		>
+		<div className="ml-auto flex w-full flex-col items-end gap-1.5">
 			{quotes.map((quote, index) => (
 				<QuotedReplyBlock key={`${index}:${quote}`} text={quote} />
 			))}
@@ -166,12 +154,7 @@ export function UserMessageRow({
 				</span>
 			)}
 			{(images.length > 0 || imageParts.length > 0) && (
-				<div
-					className={cn(
-						"ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2 transition-opacity",
-						pending && !pending.failed && "opacity-60",
-					)}
-				>
+				<div className="ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2">
 					{images.map((image) => (
 						<AttachmentImage
 							key={image.path}
@@ -187,12 +170,7 @@ export function UserMessageRow({
 				</div>
 			)}
 			{files.length > 0 && (
-				<div
-					className={cn(
-						"ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2 transition-opacity",
-						pending && !pending.failed && "opacity-60",
-					)}
-				>
+				<div className="ml-auto flex max-w-[min(100%,36rem)] flex-wrap justify-end gap-2">
 					{files.map((file) => (
 						<AttachmentFileCard
 							className="w-auto min-w-40 max-w-72"
@@ -204,12 +182,7 @@ export function UserMessageRow({
 				</div>
 			)}
 			{pastedTexts.length > 0 && (
-				<div
-					className={cn(
-						"ml-auto flex w-full flex-col items-end gap-1.5 transition-opacity",
-						pending && !pending.failed && "opacity-60",
-					)}
-				>
+				<div className="ml-auto flex w-full flex-col items-end gap-1.5">
 					{pastedTexts.map((pasted, index) => (
 						// biome-ignore lint/suspicious/noArrayIndexKey: pastes have no identity beyond their order
 						<PastedTextBlock key={index} text={pasted} />
@@ -220,13 +193,21 @@ export function UserMessageRow({
 			{text && (
 				<MessageContent
 					className={cn(
-						"max-w-[min(100%,36rem)] font-sans transition-opacity group-[.is-user]:bg-foreground/10 group-[.is-user]:px-3 group-[.is-user]:py-2",
+						"max-w-[min(100%,36rem)] font-sans group-[.is-user]:bg-foreground/10 group-[.is-user]:px-3 group-[.is-user]:py-2",
 						oneLine
 							? "group-[.is-user]:rounded-full"
 							: "group-[.is-user]:rounded-xl",
-						pending && !pending.failed && "opacity-60",
+						pending && "relative overflow-hidden",
 					)}
 				>
+					{pending && (
+						<span
+							aria-hidden="true"
+							className="pointer-events-none absolute inset-0 animate-block-fade [animation-delay:800ms] motion-reduce:hidden"
+						>
+							<span className="absolute inset-0 animate-shimmer-window bg-[linear-gradient(90deg,transparent_25%,color-mix(in_oklab,var(--color-foreground)_12%,transparent),transparent_75%)]" />
+						</span>
+					)}
 					<div
 						className="break-words text-sm"
 						data-find-item={item.id}
@@ -271,19 +252,7 @@ export function UserMessageRow({
 					)}
 				</div>
 			)}
-			{pending?.failed && (
-				<div className="flex items-center gap-2 self-end">
-					<Badge variant="destructive">
-						<Trans>Failed to send</Trans>
-					</Badge>
-					<Button onClick={pending.onRetry} size="sm" variant="ghost">
-						<Trans>Retry</Trans>
-					</Button>
-					<Button onClick={pending.onDiscard} size="sm" variant="ghost">
-						<Trans>Discard</Trans>
-					</Button>
-				</div>
-			)}
+			{pending && <SendingCaption />}
 		</Message>
 	);
 }

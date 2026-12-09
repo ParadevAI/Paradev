@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { moveLegacyAppHome } from "@superset/agent-setup/legacy-home-move";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
@@ -12,19 +13,21 @@ import {
 } from "./providers/auth";
 import { LocalGitCredentialProvider } from "./providers/git";
 import { PskHostAuthProvider } from "./providers/host-auth";
-import { provisionAgentIntegrations } from "./runtime/agent-provisioning";
+import { startAgentIntegrationsProvisioning } from "./runtime/agent-provisioning";
 import {
 	processStartedAt,
 	recordBootStamp,
-	startSandboxBootPhaseLog,
+	startSandboxBoxLogForward,
 } from "./runtime/boot-stamps";
-import { caught } from "./runtime/box-log-filter";
 import { readSandboxBoxResources } from "./runtime/box-resources";
 import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
 import { startSandboxAgentStatusReporter } from "./runtime/sandbox-agent-status";
 import { startSandboxBoxPressureReporter } from "./runtime/sandbox-box-pressure";
-import { startSandboxKeepalive } from "./runtime/sandbox-keepalive";
+import {
+	agentTurnInProgress,
+	startSandboxKeepalive,
+} from "./runtime/sandbox-keepalive";
 import { startSandboxPullRequestReporter } from "./runtime/sandbox-pull-requests";
 import { startVitalsLog } from "./runtime/vitals";
 import { detachFromLaunchDirectory } from "./runtime/working-directory";
@@ -33,6 +36,7 @@ import { configureSelfUpdater } from "./self-update";
 import { boxLogsEnabled, captureFatalStartupError, initSentry } from "./sentry";
 import { startTerminalBaseEnvResolution } from "./terminal/env";
 import { startTerminalReaper } from "./terminal/reaper";
+import { startRouterAccountSync } from "./trpc/router/agent-router";
 import { connectRelay, type TunnelClient } from "./tunnel";
 
 async function main(): Promise<void> {
@@ -83,7 +87,7 @@ async function main(): Promise<void> {
 	// Standalone entry only: the desktop provisions these itself for hosts it
 	// spawns (with its per-agent disable settings); this covers CLI/systemd
 	// launches, which previously had no notify hooks or shell wrappers (#6254).
-	await provisionAgentIntegrations();
+	startAgentIntegrationsProvisioning();
 
 	const configTokenSource = env.SUPERSET_AUTH_CONFIG_PATH
 		? new ConfigFileSessionTokenSource({
@@ -104,7 +108,12 @@ async function main(): Promise<void> {
 		env.SUPERSET_HOST_RUN_MODE === "sandbox"
 			? new SandboxApiAuthProvider()
 			: authProvider;
+	startRouterAccountSync(
+		{ apiAuth: apiAuthProvider, organizationId: env.ORGANIZATION_ID },
+		{ holdLaunches: env.SUPERSET_HOST_RUN_MODE === "sandbox" },
+	);
 
+	let keepalive: ReturnType<typeof startSandboxKeepalive> | undefined;
 	const {
 		app,
 		injectWebSocket,
@@ -115,7 +124,9 @@ async function main(): Promise<void> {
 		readLinkedPullRequests,
 		onPullRequestLinked,
 		terminalAgentStore,
+		agentJobs,
 	} = createApp({
+		onClientRequest: () => keepalive?.noteClientRequest(),
 		config: {
 			organizationId: env.ORGANIZATION_ID,
 			dbPath: env.HOST_DB_PATH,
@@ -153,7 +164,7 @@ async function main(): Promise<void> {
 			} catch (err) {
 				console.error(
 					"[host-service] dev shutdown: supervisor.stop failed:",
-					caught(err),
+					err,
 				);
 			} finally {
 				process.exit(0);
@@ -206,12 +217,28 @@ async function main(): Promise<void> {
 				read: readSandboxBoxResources,
 			});
 			if (boxLogsEnabled()) {
-				startSandboxBootPhaseLog({ path: SANDBOX_PATHS.bootLog });
+				startSandboxBoxLogForward({
+					files: [
+						{ path: SANDBOX_PATHS.bootLog, source: "boot" },
+						{
+							path: join(SANDBOX_PATHS.logs, "memguard.log"),
+							source: "memguard",
+						},
+						{
+							path: join(SANDBOX_PATHS.logs, "desktop.log"),
+							source: "desktop",
+						},
+					],
+					offsetsPath: join(SANDBOX_PATHS.run, "box-log-offsets.json"),
+				});
 			}
-			startSandboxKeepalive({
+			keepalive = startSandboxKeepalive({
 				keepalive: (pingsEveryMs) =>
 					api.sandbox.keepalive.mutate({ pingsEveryMs }),
-				store: terminalAgentStore,
+				busy: [
+					agentTurnInProgress(() => terminalAgentStore.list()),
+					() => agentJobs.hasRunning(),
+				],
 			});
 			startSandboxPullRequestReporter({
 				read: readLinkedPullRequests,
@@ -272,7 +299,7 @@ async function main(): Promise<void> {
 }
 
 void main().catch(async (error) => {
-	console.error("[host-service] Failed to start:", caught(error));
+	console.error("[host-service] Failed to start:", error);
 	await captureFatalStartupError(error);
 	process.exit(1);
 });

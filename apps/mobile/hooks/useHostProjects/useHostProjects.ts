@@ -1,6 +1,8 @@
 import { type UseQueryResult, useQueries } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import type { WorkspacesHost } from "@/hooks/useHostWorkspaces";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
+import { useSameMap } from "@/hooks/useSameMap";
 import { useStableHosts } from "@/hooks/useStableHosts";
 import {
 	getHostServiceClientByUrl,
@@ -50,14 +52,18 @@ export interface UseHostProjectsResult {
 }
 
 /**
- * One host's `project.list`. Only an online host is asked; an offline host
- * serves the projects it last returned.
+ * One host's `project.list`. Only an online host is asked, and only while
+ * `polling` (the screen is not covered); an offline host serves the projects
+ * it last returned.
  */
-export function hostProjectsQueryOptions(host: WorkspacesHost) {
+export function hostProjectsQueryOptions(
+	host: WorkspacesHost,
+	polling: boolean,
+) {
 	const hostUrl = hostServiceUrl(host.organizationId, host.machineId);
 	return {
 		queryKey: ["host-service", "projects", "list", host.machineId, hostUrl],
-		enabled: host.isOnline,
+		enabled: host.isOnline && polling,
 		refetchInterval: PROJECTS_REFETCH_INTERVAL_MS,
 		networkMode: "always" as const,
 		retry: 1,
@@ -83,8 +89,10 @@ const NO_PROJECTS: HostProjectItem[] = [];
  */
 export function useHostsProjects(
 	hosts: readonly WorkspacesHost[],
+	{ pollWhileCovered = false }: { pollWhileCovered?: boolean } = {},
 ): UseHostsProjectsResult {
 	const stableHosts = useStableHosts(hosts);
+	const polling = useIsScreenVisible() || pollWhileCovered;
 
 	const combine = useCallback(
 		(results: UseQueryResult<ProjectListRows>[]) => {
@@ -105,10 +113,11 @@ export function useHostsProjects(
 		[stableHosts],
 	);
 
-	return useQueries({
-		queries: stableHosts.map(hostProjectsQueryOptions),
+	const { byHost, isReady } = useQueries({
+		queries: stableHosts.map((host) => hostProjectsQueryOptions(host, polling)),
 		combine,
 	});
+	return { byHost: useSameMap(byHost), isReady };
 }
 
 export function useHostProjects(

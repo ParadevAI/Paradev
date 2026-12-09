@@ -5,7 +5,6 @@ import {
 	PAGE_THUMBNAIL_HEIGHT,
 	PAGE_THUMBNAIL_WIDTH,
 } from "@superset/shared/usercontent";
-import { AllCommentsButton, CommentsPanel } from "@superset/ui/page-comments";
 import { TRPCClientError } from "@trpc/client";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -212,23 +211,16 @@ export default async function PublishedPage({
 					}
 				/>
 
-				<div className="relative flex min-h-0 flex-1">
-					<main className="min-h-0 flex-1">
-						<PageCommentsFrame
-							pageId={page.id}
-							src={page.viewUrl}
-							title={page.title}
-							version={page.version}
-							viewerId={session.user.id}
-							previewing={
-								page.servedVersion !== null &&
-								page.version !== page.servedVersion
-							}
-						/>
-					</main>
-					<AllCommentsButton />
-					<CommentsPanel servedVersion={page.version} />
-				</div>
+				<PageCommentsFrame
+					pageId={page.id}
+					src={page.viewUrl}
+					title={page.title}
+					version={page.version}
+					viewerId={session.user.id}
+					previewing={
+						page.servedVersion !== null && page.version !== page.servedVersion
+					}
+				/>
 			</div>
 		</PageCommentsShell>
 	);

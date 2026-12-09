@@ -21,13 +21,13 @@ export type SettingsSection =
 	| "plugins"
 	| "billing"
 	| "cloudUsage"
+	| "agentUsage"
 	| "apikeys"
 	| "permissions"
 	| "security"
 	| "project"
 	| "hosts"
 	| "environments"
-	| "agentAccounts"
 	| "connections";
 
 interface SettingsState {

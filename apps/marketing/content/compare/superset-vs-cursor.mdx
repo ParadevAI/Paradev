@@ -1,8 +1,8 @@
 ---
 title: "Paradev vs Cursor (2026): Run Claude Code and Codex in Parallel, or Cursor's Own Agent"
-description: "Compare Paradev and Cursor for parallel AI coding. A desktop workspace that runs Claude Code, Codex, and any CLI agent in Git worktrees vs Cursor's editor, Agents Window, multiplayer Projects, cloud agents, and Grok-centered plans after joining SpaceX."
+description: "Paradev vs Cursor: run Claude Code, Codex, and other CLI agents in parallel worktrees, or use Cursor's editor with its own agent."
 date: 2026-02-02
-lastUpdated: 2026-11-10
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - cursor
@@ -17,6 +17,7 @@ keywords:
   - cursor projects
   - cursor projects multiplayer
   - multiplayer coding agents
+  - use paradev with cursor
   - parallel coding agents
 ---
 
@@ -40,7 +41,7 @@ Choose Paradev (formerly Superset) if you want to run Claude Code, Codex, and ot
 | **Teams and multiplayer** | Cloud workspaces shared with your organization or named people, with full access to terminals and agents | Multiplayer Projects, in beta since November 10, 2026: a shared task board and context store, and each member's coordinator agent can message a teammate's |
 | **Editor** | Works beside any editor | Cursor's own editor at the center |
 | **Model costs** | Your own subscriptions and keys, never proxied | Plus: Grok models only. Premium and up: third-party models billed at API list price |
-| **Platforms** | macOS; experimental Linux AppImage; Windows unavailable | macOS, Windows, Linux, web, iOS |
+| **Platforms** | macOS; experimental Linux AppImage | macOS, Windows, Linux, web, iOS |
 | **Pricing** | Free tier; Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}} per user per month | Free; Plus $8, Premium $30, Super $100, Ultra $200 per month; Teams from $30 per user |
 
 ## Why Look for a Cursor Alternative?
@@ -83,7 +84,7 @@ Both products now have an answer for teams, and they share different things.
 
 In a Cursor Project, teammates join and each member keeps their own coordinator agent and workers, which run and bill as that member. What the Project shares is a task board, which shows who is doing what and the pull request behind each task, and a context store that every member's agents read and write, holding specs, diagrams, and decisions. A coordinator can message a teammate's coordinator; the reply arrives in a side chat that answers but cannot be instructed, and the other agent's message is treated as untrusted input. Cursor's [documentation](https://cursor.com/docs/agent/projects) puts Projects on Cloud Agents, so they need a plan that includes Cloud Agents: Premium or above, Teams, Enterprise, or a legacy paid Cursor plan. Sharing a Project also needs a team account and Cursor 3.26.13 or later. Checked on November 10, 2026.
 
-Paradev shares the workspace itself. A [cloud workspace](/cloud) is visible to anyone in your organization or only to the people you invite, and full access lets a teammate open its terminals and prompt the agents that are already running, with the scrollback in front of them. From a shell, `superset workspaces share add ws_a --user ann@example.com` or `--team` does the same. [Automations](https://docs.paradev.com/automations) start agents on a schedule or on a GitHub, Slack, or Linear event, and each run becomes a live workspace a teammate can open and continue, and [Pages](https://docs.paradev.com/pages) give the team a place to comment on what an agent produced.
+Paradev shares the workspace itself. A [cloud workspace](/cloud) is visible to anyone in your organization or only to the people you invite, and full access lets a teammate open its terminals and prompt the agents that are already running, with the scrollback in front of them. From a shell, `paradev workspaces share add ws_a --user ann@example.com` or `--team` does the same. [Automations](https://docs.paradev.com/automations) start agents on a schedule or on a GitHub, Slack, or Linear event, and each run becomes a live workspace a teammate can open and continue, and [Pages](https://docs.paradev.com/pages) give the team a place to comment on what an agent produced.
 
 The practical difference is who has to be in the room. A Cursor Project is made of Cursor members with Cursor coordinators on their own seats; its documentation describes Cursor's own agents throughout and does not describe another vendor's agent joining one. A Paradev workspace holds whichever CLI agent you started in it, and the teammate who opens it talks to that agent. See [multiplayer coding agents](/multiplayer-coding-agents) for the trade-offs between the two approaches.
 
@@ -111,7 +112,18 @@ Paradev offers a free tier, Pro at {{price:pro}} per user per month ({{price:pro
 - Prefer Cursor's agent and editor at the center of your workflow
 - Are happy with Grok models, or with API list price for other models
 
-The two also work together: use Cursor as your editor, and Paradev to run Claude Code, Codex, and Cursor's agent in parallel worktrees around it.
+You can also use both. The next section shows the setup.
+
+## When to use Paradev and Cursor together
+
+Use both when Cursor is your editor and you want several agents working at once. Paradev runs the agents, and Cursor opens any workspace for hand edits. The setup takes four steps:
+
+1. **Run each task in a Paradev workspace.** Press **⌘N** for each task. A local workspace gets its own Git worktree, branch, and terminal. Start Claude Code, Codex, or Cursor Agent in it. Cursor Agent is a built-in Paradev agent, so Cursor's agent can work next to the others.
+2. **Make Cursor your editor.** In Paradev, open **Settings → Editor** and select Cursor.
+3. **Open a workspace in Cursor.** Press **⌘O** (**Ctrl+Shift+O** on Linux), or click the open-in button in the workspace tab bar. Cursor opens the workspace's folder, so you see the same files the agent changes, on the agent's branch.
+4. **Review in either app.** Paradev's Changes pane shows the workspace's diff, then commits, pushes, and opens the pull request. Its PR pane shows checks and sends line comments back to the agent. In Cursor, you read the same files and fix what needs a human hand.
+
+Give each file one owner at a time: let the agent finish, or stop it, before you edit the files it works on. With several workspaces open in Cursor, put the branch name in each window title with Cursor's `window.title` setting, as the [IDE Integration docs](https://docs.paradev.com/use-with-ide) show.
 
 ## Verdict
 
@@ -130,7 +142,7 @@ Cursor is an excellent AI editor with a capable agent platform around it. It is 
 
 ### Is Paradev a Cursor replacement?
 
-Not as an editor. Paradev does not offer inline completions. It is the workspace for running and reviewing many agents, and it opens any workspace in Cursor when you want to edit.
+Not as an editor. Paradev is the workspace for running and reviewing many agents, and it opens any workspace in Cursor when you want to edit by hand. See [When to use Paradev and Cursor together](#when-to-use-paradev-and-cursor-together).
 
 ### Does Cursor support parallel agents?
 

@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
-	ADD_TAB_SLOT_WIDTH,
 	computeInsertIndex,
 	scrollLeftToRevealTab,
-	tabScrollerMinWidth,
+	tabsFitWithAddSlot,
 } from "./utils";
 
 const TAB = 100;
@@ -55,11 +54,13 @@ describe("computeInsertIndex", () => {
 	});
 });
 
-describe("tabScrollerMinWidth", () => {
-	test("the bar's minimum is the same with the add button inside or outside the scroller", () => {
-		const outsideScroller = ADD_TAB_SLOT_WIDTH;
-		expect(tabScrollerMinWidth(false)).toBe(
-			tabScrollerMinWidth(true) + outsideScroller,
-		);
+describe("tabsFitWithAddSlot", () => {
+	test("needs room for the narrowest tabs and the add button", () => {
+		expect(
+			tabsFitWithAddSlot({ tabCount: 2, tabWidth: 72, trackWidth: 184 }),
+		).toBe(true);
+		expect(
+			tabsFitWithAddSlot({ tabCount: 2, tabWidth: 72, trackWidth: 183 }),
+		).toBe(false);
 	});
 });

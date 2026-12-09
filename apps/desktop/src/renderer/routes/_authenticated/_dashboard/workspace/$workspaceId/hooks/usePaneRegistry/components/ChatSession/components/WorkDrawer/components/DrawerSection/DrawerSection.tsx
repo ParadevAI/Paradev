@@ -11,6 +11,7 @@ export function DrawerSection({
 	expanded,
 	onToggle,
 	banner,
+	bannerScrolls = false,
 	showHeader = true,
 	children,
 }: {
@@ -22,17 +23,19 @@ export function DrawerSection({
 	expanded: boolean;
 	onToggle: () => void;
 	banner?: ReactNode;
+	bannerScrolls?: boolean;
 	showHeader?: boolean;
 	children: ReactNode;
 }) {
 	const listId = useId();
+	const open = expanded || !showHeader;
 	return (
-		<section className="flex min-h-0 flex-col" style={{ maxHeight }}>
+		<section className="flex min-h-0 flex-col p-1" style={{ maxHeight }}>
 			{showHeader && (
 				<button
 					aria-controls={listId}
 					aria-expanded={expanded}
-					className="m-1 flex min-h-7 shrink-0 items-center gap-2 rounded-md bg-[color-mix(in_oklab,var(--muted)_40%,var(--background))] px-2.5 py-0.5 text-left font-sans text-muted-foreground text-sm outline-none transition-colors hover:bg-muted hover:text-foreground focus-visible:bg-muted focus-visible:ring-1 focus-visible:ring-ring"
+					className="flex h-7 shrink-0 items-center gap-1.5 self-start rounded-md px-2 text-left font-sans text-muted-foreground text-xs outline-none transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:bg-muted focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring"
 					data-drawer-stop={stopKey}
 					onClick={onToggle}
 					tabIndex={tabbable ? 0 : -1}
@@ -45,14 +48,15 @@ export function DrawerSection({
 						)}
 					/>
 					<span className="font-medium">{title}</span>
-					<span className="rounded-full bg-muted-foreground/10 px-1.5 text-[11px] text-muted-foreground tabular-nums leading-4">
-						{count}
-					</span>
+					<span className="text-muted-foreground/70 tabular-nums">{count}</span>
 				</button>
 			)}
-			{(expanded || !showHeader) && (
-				<div className="overflow-y-auto p-1" data-work-drawer-scroller>
-					{banner}
+			{open && banner && !bannerScrolls && (
+				<div className="shrink-0">{banner}</div>
+			)}
+			{open && (
+				<div className="min-h-0 overflow-y-auto" data-work-drawer-scroller>
+					{bannerScrolls && banner}
 					<div aria-label={title} id={listId} role="listbox">
 						{children}
 					</div>

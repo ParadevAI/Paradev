@@ -1,9 +1,9 @@
 import { boolean, CLIError, positional, string } from "@superset/cli-framework";
-import type { ApiClient } from "../../../lib/api-client";
+import { workspacesOpen } from "@superset/tools/operations/workspaces/open";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 import { openUrl, workspaceLinks } from "../../../lib/open-url";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Open a workspace in the Paradev desktop app",
@@ -18,33 +18,20 @@ export default command({
 		),
 	},
 	run: async ({ ctx, args, options }) => {
-		const id = args.id as string;
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
-		// Opening only needs the id and name: a cloud workspace's come from the
-		// API, so the desktop, not this command, wakes its sandbox.
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
 		const hostId = await resolveWorkspaceHost(
 			{ host: options.host, local: options.local },
 			ctx.api,
-			organizationId,
+			tools.organizationId,
 		);
-		const workspace = hostId
-			? (
-					await resolveWorkspaceTarget(
-						{
-							organizationId,
-							userJwt: ctx.bearer,
-							api: ctx.api,
-							host: hostId,
-						},
-						id,
-					)
-				).workspace
-			: await cloudWorkspaceRow(ctx.api, organizationId, id);
-
+		const { data: workspace } = await runOperation(
+			workspacesOpen,
+			{ hostId, id: args.id as string },
+			tools,
+		);
 		const { url, webUrl } = workspaceLinks(workspace.id);
 
 		if (!options.print) {
@@ -66,20 +53,3 @@ export default command({
 		};
 	},
 });
-
-async function cloudWorkspaceRow(
-	api: ApiClient,
-	organizationId: string,
-	id: string,
-): Promise<{ id: string; name: string }> {
-	const row = (await api.cloudWorkspace.list.query({ organizationId })).find(
-		(candidate) => candidate.id === id,
-	);
-	if (!row) {
-		throw new CLIError(
-			`No cloud workspace ${id} in this organization`,
-			"Pass --local for a workspace on this machine, or --host <id> for another host",
-		);
-	}
-	return row;
-}

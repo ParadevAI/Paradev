@@ -2,7 +2,7 @@
 title: "Best Paperclip Alternatives in 2026"
 description: "The best alternatives to Paperclip for managing AI agents, including Paradev, Gas Town, Symphony, OpenHands, and Orchestrator."
 date: 2026-08-07
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - paperclip
@@ -18,7 +18,9 @@ keywords:
   - manage ai agents
 ---
 
-Paperclip is the most-starred agent-management project on GitHub: an MIT-licensed, self-hosted platform that runs AI agents like a company -- goals, tickets, org charts, token budgets, governance, and heartbeat-driven headless execution. It is also a specific bet: a Node/Postgres server you operate, agents you monitor rather than work with, and by its own words "not a code review tool." If your agents ship code, or you want to work alongside them rather than manage them from a dashboard, here are the best Paperclip alternatives in 2026.
+The best Paperclip alternatives are Paradev for working beside coding agents in parallel worktrees with a diff and pull request flow, Gas Town and Symphony for autonomous agent fleets, OpenHands for self-hosted autonomous coding, and Orchestrator for a planning agent with worker-owned PRs. Which one fits depends on whether you want to manage agents from a dashboard, as Paperclip does, or work with them on code.
+
+Paperclip is the most-starred agent-management project on GitHub, with about 120,000 stars: an MIT-licensed, self-hosted Node.js server and React UI that "orchestrates a team of AI agents to run a business," with goals, tickets, org charts, token budgets, governance, and heartbeat-driven headless execution ([README](https://github.com/paperclipai/paperclip)). Coding and PR review are one kind of work among many, governed by configured review and approval stages. If your agents ship code, or you want to work alongside them rather than manage them from a dashboard, here are the best Paperclip alternatives in 2026.
 
 **Our recommendation: choose Paradev if you want to run the CLI agents you already use in parallel worktrees, with review, a browser, automations, and remote and cloud workspaces in one place.** The alternatives below cover other preferences.
 
@@ -34,13 +36,13 @@ Paperclip is the most-starred agent-management project on GitHub: an MIT-license
 | **Gas Town** | Autonomous 20-30 agent fleets with a merge queue | CLI/tmux + daemon | Open source (MIT) |
 | **Symphony** | Tracker tickets becoming autonomous Codex runs | Headless daemon | Open source (Apache-2.0) |
 | **OpenHands** | Self-hosted autonomous coding agents | Self-hosted platform | Open source (MIT) |
-| **Orchestrator** | Project planning and worker-owned PR feedback | Desktop app | Open source (Apache-2.0) |
+| **Orchestrator** | Project planning and worker-owned PR feedback | Desktop and mobile apps, self-hosted or cloud | Open source (Apache-2.0) |
 
 ## Why Look for a Paperclip Alternative?
 
-Paperclip is built for operators of large autonomous fleets -- it says itself that with one agent you probably don't need it. You might want an alternative if you are a developer who works interactively with coding agents, need diff review and a PR flow built in (Paperclip explicitly defers review), don't want to run a Node/Postgres server, or find the company metaphor -- boards, budgets, performance reviews -- heavier than your actual problem.
+Paperclip is built to run a company of agents, from one agent up to a team with shared skills, delegation, and review. You might want an alternative if you are a developer who works interactively with coding agents, want to read diffs and open pull requests in the same app as the agent, don't want to run a Node/Postgres server, or find the company metaphor of org charts, budgets, and governance heavier than your actual problem.
 
-## The Best Alternatives
+## The Best Paperclip Alternatives
 
 ### Paradev
 
@@ -68,7 +70,7 @@ See [Paradev vs OpenHands](/compare/superset-vs-openhands).
 
 ### Orchestrator
 
-Orchestrator (formerly Agent Orchestrator, Apache-2.0) has a project planning agent, worktree workers, and a live Kanban. Its PR feedback loop returns CI failures and review comments to the responsible worker; desktop and mobile apps let users inspect and steer work.
+[Orchestrator](https://github.com/OrchestratorInc/agent-orchestrator) (Apache-2.0) has a project planning agent, worktree workers, and a live Kanban. Its PR feedback loop returns CI failures and review comments to the responsible worker. A desktop app for macOS, Windows, and Linux and iPhone and Android apps let you inspect and steer work, and it runs on your own Linux VM or in AO Cloud.
 
 See [Paradev vs Orchestrator](/compare/superset-vs-agent-orchestrator).
 
@@ -95,7 +97,7 @@ Depends on the layer. For interactive parallel coding agents with review, Parade
 
 ### Is there a Paperclip alternative that does code review?
 
-Yes -- that gap is the point of switching. Paperclip is explicitly "not a code review tool." Paradev builds in a diff/file editor and PR flow; Orchestrator has Files and Reviews views and routes review comments back to agents automatically.
+Yes. Paperclip governs completion with configured task reviews and approvals. For reading diffs and opening pull requests beside the agent, Paradev builds in a diff/file editor and PR flow; Orchestrator has Files and Reviews views and routes review comments back to agents automatically.
 
 ### Are these alternatives free?
 

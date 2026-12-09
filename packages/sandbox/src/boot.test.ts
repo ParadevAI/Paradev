@@ -1,12 +1,28 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	readlinkSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
 import { BOOT_PHASE_FAMILIES } from "@superset/shared/sandbox/boot-stamps";
+import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
 
 const boot = readFileSync(
 	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-boot"),
+	"utf8",
+);
+
+const overlayRoot = readFileSync(
+	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-overlay-root"),
 	"utf8",
 );
 
@@ -16,6 +32,269 @@ const memguard = readFileSync(
 );
 
 describe("superset-boot", () => {
+	test("a workspace drive gets its owner at the first boot, and a drive another workspace owns stops the boot", () => {
+		const start = boot.indexOf("check_workspace_drive() {");
+		const block = `${boot.slice(start, boot.indexOf("\n}\n", start) + 3)}check_workspace_drive\n`;
+		const drive = mkdtempSync(join(tmpdir(), "ovl-slice-drive-"));
+		const run = (workspace: string) =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -uo pipefail
+stamp() { echo "stamp $*"; }
+refuse() { echo "refused $*"; exit 1; }
+mountpoint() { return 0; }
+${block}`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						SUPERSET_WORKSPACE_DRIVE_DIR: drive,
+						SUPERSET_WORKSPACE_DRIVE_OWNER: join(drive, "owner"),
+						SUPERSET_SANDBOX_WORKSPACE_ID: workspace,
+					},
+					encoding: "utf8",
+				},
+			);
+		expect(run("ws-a")).toMatchObject({
+			status: 0,
+			stdout: "stamp drive.owned\n",
+		});
+		expect(readFileSync(join(drive, "owner"), "utf8")).toBe("ws-a\n");
+		expect(run("ws-a").status).toBe(0);
+		writeFileSync(join(drive, "owner"), "ws-b\n");
+		expect(run("ws-a")).toMatchObject({
+			status: 1,
+			stdout: expect.stringContaining("belongs to workspace ws-b"),
+		});
+	});
+
+	test("each boot starts its logs empty in place, so a writer that outlived the last boot keeps writing to the live file", () => {
+		const start = boot.indexOf("# Each boot starts its own logs");
+		const block = boot.slice(start, boot.indexOf("\ndone\n", start) + 6);
+		const dir = mkdtempSync(join(tmpdir(), "boot-logs-"));
+		const run = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -uo pipefail
+install() { : >"\${@: -1}"; }
+echo old >"$SUPERSET_LOG_DIR/memguard.log"
+exec 3>>"$SUPERSET_LOG_DIR/memguard.log"
+${block}
+echo new >&3`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					SUPERSET_BOOT_LOG: join(dir, "boot.log"),
+					SUPERSET_LOG_DIR: dir,
+					SUPERSET_USER: "ubuntu",
+				},
+				encoding: "utf8",
+			},
+		);
+		expect(run.status).toBe(0);
+		expect(readFileSync(join(dir, "memguard.prev.log"), "utf8")).toBe("old\n");
+		expect(readFileSync(join(dir, "memguard.log"), "utf8")).toBe("new\n");
+		expect(readFileSync(join(dir, "boot.log"), "utf8")).toBe("");
+		expect(existsSync(join(dir, "desktop.log"))).toBe(true);
+	});
+
+	test("bind_drive binds the four directories of a drive that has workspace/, skips mounted ones, writes back within 5 s, fsyncs git's objects, and does nothing otherwise", () => {
+		const drive = mkdtempSync(join(tmpdir(), "drive-layout-"));
+		const start = boot.indexOf("bind_drive() {");
+		const run = (mounted: boolean) =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`stamp() { echo "stamp $*"; }
+mountpoint() { return ${mounted ? 0 : 1}; }
+mkdir() { :; }
+mount() { echo "mount $*"; }
+sysctl() { echo "sysctl $*"; }
+git() { echo "git $*"; }
+${boot.slice(start, boot.indexOf("\n}\n", start) + 3)}
+bind_drive`,
+				],
+				{
+					env: {
+						SUPERSET_DRIVE_WORKSPACE_DIR: join(drive, "workspace"),
+						SUPERSET_DRIVE_HOME_DIR: "/d/home",
+						SUPERSET_DRIVE_STATE_DIR: "/d/state",
+						SUPERSET_DRIVE_DOCKER_DIR: "/d/docker",
+						SUPERSET_WORKSPACE_DIR: "/workspace",
+						SUPERSET_USER_HOME: "/home/ubuntu",
+						SUPERSET_STATE_DIR: "/var/lib/superset",
+						SUPERSET_DOCKER_DIR: "/var/lib/docker",
+					},
+					encoding: "utf8",
+				},
+			);
+		expect(run(false)).toMatchObject({ status: 0, stdout: "" });
+		mkdirSync(join(drive, "workspace"));
+		expect(run(false).stdout).toBe(
+			`mount --bind ${drive}/workspace /workspace
+mount --bind /d/home /home/ubuntu
+mount --bind /d/state /var/lib/superset
+mount --bind /d/docker /var/lib/docker
+sysctl -qw vm.dirty_expire_centisecs=500 vm.dirty_writeback_centisecs=100
+git config --system core.fsync objects
+stamp drive.bound
+`,
+		);
+		expect(run(true).stdout).toBe(
+			`sysctl -qw vm.dirty_expire_centisecs=500 vm.dirty_writeback_centisecs=100
+git config --system core.fsync objects
+stamp drive.bound
+`,
+		);
+	});
+
+	test("the overlay carries each mount in once, parents first, read-only where it was", () => {
+		const read = /^\tdone < <\((findmnt .*)\)$/m.exec(overlayRoot)?.[1];
+		expect(read).toBeDefined();
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`findmnt() { printf '%s\\n' "/opt/agents ro,nosuid" "/ rw" "/dev rw,nosuid" "/dev/pts rw" "/etc/ca.pem ro"; }\n${read}`,
+			],
+			{ encoding: "utf8" },
+		);
+		expect(result.stdout.trim().split("\n")).toEqual([
+			"/ 0",
+			"/dev 0",
+			"/dev/pts 0",
+			"/etc/ca.pem 1",
+			"/opt/agents 1",
+		]);
+	});
+
+	test("the overlay's upper image is mounted through a direct-I/O loop device", () => {
+		const start = overlayRoot.indexOf("mount_upper_fs() {");
+		const image = join(
+			mkdtempSync(join(tmpdir(), "ovl-slice-upper-")),
+			"upper.img",
+		);
+		writeFileSync(image, "");
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail
+mountpoint() { return 1; }
+mkdir() { :; }
+e2fsck() { :; }
+losetup() { echo "losetup $*" >&2; echo /dev/loop7; }
+mount() { echo "mount $*" >&2; }
+${overlayRoot.slice(start, overlayRoot.indexOf("\n}\n", start) + 3)}
+mount_upper_fs`,
+			],
+			{
+				env: { PATH: process.env.PATH, IMAGE: image, UPPER_FS: "/upper" },
+				encoding: "utf8",
+			},
+		);
+		expect(result).toMatchObject({
+			status: 0,
+			stderr: `losetup --direct-io=on --find --show ${image}
+mount -o noatime,nodelalloc /dev/loop7 /upper
+`,
+		});
+	});
+
+	const rootfsPass = () => {
+		const start = boot.indexOf("installed=");
+		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
+		const root = mkdtempSync(join(tmpdir(), "rootfs-stamp-"));
+		writeFileSync(
+			join(root, "setup"),
+			'#!/usr/bin/env bash\necho "setup $*"\nexit "$APPLY_EXIT"\n',
+			{ mode: 0o755 },
+		);
+		writeFileSync(join(root, "current.bundle-hash"), "new\n");
+		const log = join(root, "log");
+		const stampFile = join(root, "rootfs.bundle-hash");
+		const run = (env: Record<string, string>) => {
+			writeFileSync(log, "");
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`stamp() { echo "stamp $1" >> "$SUPERSET_BOOT_LOG"; }\n${block}`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						BUNDLE: root,
+						SUPERSET_BUNDLE_ROOT: root,
+						SUPERSET_BOOT_LOG: log,
+						SUPERSET_SANDBOX_OVERLAY: "1",
+						APPLY_EXIT: "0",
+						...env,
+					},
+				},
+			);
+			return readFileSync(log, "utf8");
+		};
+		return { run, stampFile };
+	};
+	const applied = "stamp rootfs.start\nsetup apply-rootfs\nstamp rootfs.end\n";
+
+	test("an overlay box applies the rootfs only when its disk has not had this bundle's", () => {
+		const { run, stampFile } = rootfsPass();
+		writeFileSync(stampFile, "old\n");
+		expect(run({})).toBe(applied);
+		expect(run({})).toBe("stamp rootfs.current new\n");
+		expect(run({ SUPERSET_SANDBOX_OVERLAY: "" })).toBe(applied);
+	});
+
+	test("an apply-rootfs that fails leaves no stamp, so the next boot applies again", () => {
+		const { run, stampFile } = rootfsPass();
+		expect(run({ APPLY_EXIT: "1" })).toBe(applied);
+		expect(existsSync(stampFile)).toBe(false);
+		expect(run({ APPLY_EXIT: "1" })).toBe(applied);
+	});
+
+	test("an agent whose binary is missing never replaces an existing link, and is stamped", () => {
+		const start = boot.indexOf("link_agents() {");
+		const body = boot.slice(start, boot.indexOf("\n}\n", start) + 3);
+		const dir = mkdtempSync(join(tmpdir(), "agents-"));
+		const bin = mkdtempSync(join(tmpdir(), "agents-bin-"));
+		const sha = "a".repeat(64);
+		writeFileSync(
+			join(dir, "manifest.json"),
+			JSON.stringify([
+				{ name: "kept", sha, bin: "kept" },
+				{ name: "fresh", sha, bin: "fresh" },
+			]),
+		);
+		writeFileSync(join(bin, "kept"), "#!/bin/sh\n", { mode: 0o755 });
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`stamp() { echo "stamp $*"; }
+refuse() { echo "refused $*"; exit 1; }
+find() { :; }
+${body.replaceAll("/usr/local/bin", bin)}
+link_agents`,
+			],
+			{
+				env: { PATH: process.env.PATH, SUPERSET_AGENTS_DIR: dir },
+				encoding: "utf8",
+			},
+		);
+		expect(result.stdout).toBe(
+			`stamp agents.missing kept ${sha.slice(0, 12)}\nstamp agents.linked 1 from ${dir}\n`,
+		);
+		expect(readFileSync(join(bin, "kept"), "utf8")).toBe("#!/bin/sh\n");
+		expect(readlinkSync(join(bin, "fresh"))).toBe(`${dir}/fresh/${sha}/fresh`);
+	});
+
 	test("starts memguard after host-service, detached from the boot lock", () => {
 		const hostStart = boot.indexOf("start_host_service\n");
 		const memguardStart = boot.indexOf("/usr/local/bin/superset-memguard >>");
@@ -76,29 +355,158 @@ describe("superset-boot", () => {
 		const hostSteps = boot.indexOf('"$BUNDLE/setup" run-steps before-host');
 		const link = boot.indexOf("\nlink_agents\n");
 		const host = boot.indexOf("\nstart_host_service\n");
-		const assets = boot.indexOf('"$BUNDLE/setup" sync-assets');
-		const rest = boot.indexOf('"$BUNDLE/setup" run-steps after-host');
+		const rest = boot.indexOf("\tafter_host_passes\n");
 		const desktop = boot.indexOf("/usr/local/bin/superset-desktop-init");
 		expect(hostSteps).toBeGreaterThan(0);
 		expect(link).toBeGreaterThan(hostSteps);
 		expect(host).toBeGreaterThan(link);
-		expect(assets).toBeGreaterThan(host);
-		expect(rest).toBeGreaterThan(assets);
+		expect(rest).toBeGreaterThan(host);
 		expect(desktop).toBeGreaterThan(rest);
 		expect(boot).toMatch(/stamp "agents\.unavailable/);
 	});
 
 	test("marks the checkout ready only once the remaining steps are done", () => {
-		const rest = boot.indexOf('"$BUNDLE/setup" run-steps after-host');
+		const rest = boot.indexOf("\tafter_host_passes\n");
 		const ready = boot.indexOf('/checkout.ready" && start_hook');
 		expect(ready).toBeGreaterThan(rest);
 		expect(boot.slice(rest, ready)).toMatch(/wait "\$checkout_pid"/);
+	});
+
+	describe("on an overlay root", () => {
+		const branchEnd = '\n\tplatform_passes "$@"\nfi\n';
+		const from = boot.indexOf("after_host_passes() {");
+		const to = boot.indexOf(branchEnd);
+		const routing = boot.slice(from, to + branchEnd.length);
+
+		test("the overlay branch is where the tests below cut it", () => {
+			expect(from).toBeGreaterThan(0);
+			expect(to).toBeGreaterThan(from);
+		});
+		// What runs, in order, from the overlay branch to the detached passes.
+		const run = (env: Record<string, string>) => {
+			const bin = mkdtempSync(join(tmpdir(), "ovl-slice-boot-"));
+			const calls = join(bin, "calls");
+			writeFileSync(calls, "");
+			mkdirSync(join(bin, "bundle"));
+			symlinkSync(bin, join(bin, "bundle", "current"));
+			for (const [name, body] of Object.entries({
+				setup: 'echo "setup $*" >> "$CALLS"',
+				overlay:
+					'[ "$1" = status ] && { echo "$NAMESPACE"; exit 0; }; echo "overlay $1" >> "$CALLS"',
+			})) {
+				writeFileSync(join(bin, name), `#!/usr/bin/env bash\n${body}\n`, {
+					mode: 0o755,
+				});
+			}
+			const result = spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -uo pipefail
+stamp() { echo "stamp \${1%% *}" >> "$CALLS"; }
+refuse() { echo refused >> "$CALLS"; exit 1; }
+mountpoint() { return 0; }
+findmnt() { echo overlay; }
+platform_passes() { echo platform_passes >> "$CALLS"; BUNDLE="\${SUPERSET_BUNDLE_ROOT}/current"; }
+${routing}
+echo host-service >> "$CALLS"
+after_host_passes`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						CALLS: calls,
+						SUPERSET_BUNDLE_ROOT: join(bin, "bundle"),
+						SUPERSET_BOOT_LOG: "/dev/null",
+						SUPERSET_WORKSPACE_DRIVE_DIR: bin,
+						SUPERSET_OVERLAY_ROOT_COMMAND: join(bin, "overlay"),
+						NAMESPACE: "none",
+						...env,
+					},
+					encoding: "utf8",
+				},
+			);
+			return readFileSync(calls, "utf8")
+				.split("\n")
+				.filter((line) => line && !/^stamp (assets|steps)\./.test(line))
+				.concat(`exit ${result.status}`);
+		};
+
+		const afterHost = [
+			"host-service",
+			"setup seed-home",
+			"setup sync-assets",
+			"setup run-steps after-host",
+			"exit 0",
+		];
+
+		test("the platform passes run on the lower before the overlay is entered, the rest once inside after host-service; a box without one is unchanged", () => {
+			expect(run({})).toEqual(["platform_passes", ...afterHost]);
+			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1" })).toEqual([
+				"platform_passes",
+				"stamp overlay.enter",
+				"overlay enter",
+				"exit 0",
+			]);
+			expect(
+				run({ SUPERSET_SANDBOX_OVERLAY: "1", SUPERSET_OVERLAY_INNER: "1" }),
+			).toEqual(["stamp overlay.inside", ...afterHost]);
+		});
+
+		test("a boot while the namespace is live leaves its lower alone and joins it", () => {
+			expect(run({ SUPERSET_SANDBOX_OVERLAY: "1", NAMESPACE: "live" })).toEqual(
+				[
+					"stamp overlay.live",
+					"stamp overlay.enter",
+					"overlay enter",
+					"exit 0",
+				],
+			);
+		});
 	});
 
 	test("writes the cgroup's memory ceiling and CPU count for login shells", () => {
 		expect(boot).toMatch(/SUPERSET_SANDBOX_MEMORY_MB/);
 		expect(boot).toMatch(/SUPERSET_SANDBOX_VCPUS/);
 		expect(boot).toMatch(/\/sys\/fs\/cgroup\/memory\.max/);
+	});
+
+	test("an inherited checkout is the same repository only when GitHub would say so", () => {
+		const helper = /^same_repository\(\) \{[\s\S]*?^\}$/m.exec(boot)?.[0];
+		expect(helper).toBeDefined();
+		const requested = "https://github.com/ParadevAI/Paradev.git";
+		const verdict = (baked: string) =>
+			Bun.spawnSync([
+				"bash",
+				"-c",
+				`${helper}\nsame_repository "$1" "$2"`,
+				"-",
+				baked,
+				requested,
+			]).exitCode === 0;
+		expect(verdict("https://github.com/paradevai/paradev.git")).toBe(true);
+		expect(verdict("https://GitHub.com/ParadevAI/Paradev/")).toBe(true);
+		expect(verdict("https://github.com/paradevai/paradev")).toBe(true);
+		expect(verdict("https://github.com/paradevai/paradev-other.git")).toBe(
+			false,
+		);
+		expect(verdict("https://gitlab.com/paradevai/paradev.git")).toBe(false);
+		expect(verdict("https://github.com/someone/paradev.git")).toBe(false);
+		expect(verdict("")).toBe(false);
+	});
+
+	test("contract.sh sets every SUPERSET_ variable the overlay script reads under set -u", () => {
+		const contract = renderContractShell();
+		const text = readFileSync(
+			join(
+				import.meta.dir,
+				"../bundle/rootfs/usr/local/bin/superset-overlay-root",
+			),
+			"utf8",
+		);
+		for (const [, name] of text.matchAll(/\$\{?(SUPERSET_[A-Z_]+)/g)) {
+			expect(contract).toMatch(new RegExp(`^${name}=`, "m"));
+		}
 	});
 
 	test.each([

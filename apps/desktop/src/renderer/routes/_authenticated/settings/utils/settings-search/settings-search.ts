@@ -47,18 +47,22 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
+	BEHAVIOR_CHAT_SEND_MODE: "behavior-chat-send-mode",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
 	BEHAVIOR_PARADEV_ANYWHERE: "behavior-paradev-anywhere",
 	USAGE_RAIL_RINGS: "usage-rail-rings",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
+	BEHAVIOR_TELEMETRY: "behavior-telemetry",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_IMPORT_HISTORY: "browser-import-history",
 
+	GIT_GITHUB_CLI: "git-github-cli",
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
 
+	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
 	AGENTS_COMMANDS: "agents-commands",
 	AGENTS_TASK_PROMPTS: "agents-task-prompts",
@@ -92,6 +96,7 @@ export const SETTING_ITEM_ID = {
 	BILLING_USAGE: "billing-usage",
 
 	CLOUD_USAGE: "cloud-usage",
+	AGENT_USAGE: "agent-usage",
 
 	PROJECT_NAME: "project-name",
 	PROJECT_PATH: "project-path",
@@ -665,6 +670,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.GIT_GITHUB_CLI,
+		section: "git",
+		title: "GitHub CLI",
+		description: "Install and sign in to the GitHub CLI",
+		keywords: [
+			"github",
+			"gh",
+			"github cli",
+			"sign in",
+			"connect",
+			"private repo",
+			"pull request",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.GIT_BRANCH_PREFIX,
 		section: "git",
 		title: "Branch Prefix",
@@ -739,6 +759,26 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"pane",
 			"toggle",
 			"switch",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_CHAT_SEND_MODE,
+		section: "behavior",
+		title: "Follow-up messages",
+		description:
+			"Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends. Cmd+Enter or Ctrl+Enter does the opposite.",
+		keywords: [
+			"chat",
+			"steer",
+			"queue",
+			"message",
+			"send",
+			"enter",
+			"interrupt",
+			"follow up",
+			"running",
+			"turn",
+			"agent",
 		],
 	},
 	{
@@ -852,6 +892,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.BEHAVIOR_TELEMETRY,
+		section: "behavior",
+		title: "Share usage data",
+		description: "Help improve Paradev by sending usage data and crash reports",
+		keywords: [
+			"telemetry",
+			"analytics",
+			"usage data",
+			"privacy",
+			"tracking",
+			"do not track",
+			"crash reports",
+			"error reports",
+			"session recording",
+			"opt out",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.BEHAVIOR_STAR_GITHUB,
 		section: "behavior",
 		title: "Star Paradev on GitHub",
@@ -898,6 +956,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"arc",
 			"chromium",
 			"migrate",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENTS_INSTALL,
+		section: "agents",
+		title: "Install Claude Code and Codex",
+		description: "Install, update, and sign in to Claude Code and Codex",
+		keywords: [
+			"claude",
+			"claude code",
+			"codex",
+			"chatgpt",
+			"install",
+			"update",
+			"sign in",
+			"login",
+			"version",
+			"agent",
 		],
 	},
 	{
@@ -1482,6 +1558,14 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		keywords: ["cloud", "usage", "gb-hours", "workspaces", "boots", "billing"],
 	},
 	{
+		id: SETTING_ITEM_ID.AGENT_USAGE,
+		section: "agentUsage",
+		title: "Agent usage",
+		description:
+			"Who uses Claude Code and Codex, on whose account, and who is blocked",
+		keywords: ["claude", "codex", "router", "accounts", "members", "quota"],
+	},
+	{
 		id: SETTING_ITEM_ID.PROJECT_NAME,
 		section: "project",
 		title: "Project Name",
@@ -1761,9 +1845,9 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENT_ACCOUNTS,
-		section: "agentAccounts",
-		title: "Agents",
-		description: "Sign-ins cloud agents run with",
+		section: "agents",
+		title: "Agent accounts",
+		description: "Accounts agents sign in with, on this machine and in cloud",
 		keywords: [
 			"claude",
 			"codex",
@@ -1982,7 +2066,6 @@ export function getVisibleItemsForSection(params: {
 /** Sections offered only with the cloud workspaces flag. */
 const CLOUD_WORKSPACE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
 	"environments",
-	"agentAccounts",
 	"connections",
 ]);
 

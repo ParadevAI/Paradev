@@ -1,11 +1,20 @@
 import { boolean, CLIError, number, string } from "@superset/cli-framework";
 import { MACHINE_SIZES } from "@superset/shared/billing";
+import {
+	type HostCreateResult,
+	workspacesCreate,
+} from "@superset/tools/operations/workspaces/create";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { resolveHostTarget } from "../../../lib/host-target";
+import {
+	type ResolvedHostTarget,
+	resolveHostTarget,
+} from "../../../lib/host-target";
 import { workspaceLinks } from "../../../lib/open-url";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { uploadAttachments } from "../../../lib/upload-attachments";
 import { createCloudWorkspace } from "./createCloudWorkspace";
+import { currentWorkspaceProjectId } from "./currentWorkspaceProjectId";
 
 export default command({
 	description:
@@ -22,10 +31,10 @@ export default command({
 				"Machine size of a cloud workspace: `small` (2 vCPU, 4 GB), `medium` (4 vCPU, 8 GB) or `large` (8 vCPU, 16 GB); `xlarge` and `2xlarge` where your plan includes them. Omitted: the environment's size, else your organization's default",
 			),
 		project: string().desc(
-			"Project ID, for a workspace on a host. Required with --local or --host unless --session",
+			"Project ID, for a workspace on a host. Inside a project workspace on the same host, defaults to that workspace's project; otherwise required with --local or --host unless --session",
 		),
 		session: boolean().desc(
-			"Create a project-less session (a managed scratch folder) on a host. Cannot be combined with --project",
+			"Create a project-less session (a managed scratch folder) on a host, outside every project. Only when that is asked for; cannot be combined with --project",
 		),
 		name: string().desc("Workspace name"),
 		checkout: string().desc(
@@ -71,22 +80,18 @@ export default command({
 			),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
+		const organizationId = tools.organizationId;
 		const defaultHostId = await resolveWorkspaceHost(
 			{ host: options.host, local: options.local },
 			ctx.api,
 			organizationId,
 		);
 		if (!defaultHostId) {
-			return await createCloudWorkspace({
-				api: ctx.api,
-				organizationId,
-				options,
-			});
+			return await createCloudWorkspace({ api: ctx.api, tools, options });
 		}
 		if (options.environment) {
 			throw new CLIError(
@@ -101,16 +106,32 @@ export default command({
 			);
 		}
 
-		const projectId = options.project;
-		if (options.session && projectId !== undefined) {
+		const resolveTarget = () =>
+			resolveHostTarget({
+				requestedHostId: defaultHostId,
+				organizationId,
+				userJwt: ctx.bearer,
+				api: ctx.api,
+			});
+		let target: ResolvedHostTarget | undefined;
+
+		if (options.session && options.project !== undefined) {
 			throw new CLIError("--session cannot be combined with --project");
 		}
-		if (projectId === undefined && !options.session) {
-			throw new CLIError(
-				"Specify --project or --session",
-				"Use --project <id> for a project workspace or --session for a project-less scratch folder",
-			);
-		}
+		const defaultProjectId = async () => {
+			target = await resolveTarget();
+			const id = await currentWorkspaceProjectId(target.client);
+			if (id === undefined) {
+				throw new CLIError(
+					"Specify --project or --session",
+					"Use --project <id> for a project workspace or --session for a project-less scratch folder. Inside a project workspace on this host, the project defaults to that workspace's project",
+				);
+			}
+			return id;
+		};
+		const projectId = options.session
+			? undefined
+			: (options.project ?? (await defaultProjectId()));
 		const isSession = projectId === undefined;
 		const checkout = options.checkout ?? "worktree";
 		if (checkout !== "worktree" && checkout !== "local") {
@@ -201,78 +222,56 @@ export default command({
 			);
 		}
 
-		const hostId = defaultHostId;
-
-		const target = await resolveHostTarget({
-			requestedHostId: hostId,
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-		});
-
 		if (!isSession && !options.name) {
 			throw new CLIError("--name is required when --project is set");
 		}
 
 		const attachmentIds = options.attachment
 			? await uploadAttachments({
-					target,
+					target: target ?? (await resolveTarget()),
 					api: ctx.api,
 					paths: options.attachment,
 				})
 			: [];
 
-		const agents =
-			options.agent && options.prompt
-				? [
-						{
-							agent: options.agent,
-							prompt: options.prompt,
-							model: options.model,
-							effort: options.effort,
-							...(attachmentIds.length > 0 ? { attachmentIds } : {}),
-						},
-					]
-				: undefined;
-
-		if (isSession) {
-			const result = await target.client.workspaces.createSession.mutate({
-				name: options.name,
-				agents,
+		const { data } = await runOperation(
+			workspacesCreate,
+			{
+				hostId: defaultHostId,
+				projectId,
+				session: isSession || undefined,
+				name: options.name ?? undefined,
+				...(checkout === "local" ? { checkout } : {}),
+				branch: options.branch ?? undefined,
+				pr: options.pr ?? undefined,
+				taskId: options.task ?? undefined,
+				baseBranch: options.baseBranch ?? undefined,
+				skipBranchPrefix: options.skipBranchPrefix ?? undefined,
+				tags: options.tag?.length ? options.tag : undefined,
+				agents:
+					options.agent && options.prompt
+						? [
+								{
+									agent: options.agent,
+									prompt: options.prompt,
+									model: options.model ?? undefined,
+									effort: options.effort ?? undefined,
+									...(attachmentIds.length > 0 ? { attachmentIds } : {}),
+								},
+							]
+						: undefined,
 				command: options.command ?? undefined,
-			});
-			const links = workspaceLinks(result.workspace.id);
-			return {
-				data: { ...result, ...links },
-				message: `Created session "${result.workspace.name}" on host ${target.hostId}\n${links.webUrl}`,
-			};
-		}
+			},
+			tools,
+		);
 
-		if (!options.name) {
-			throw new CLIError("--name is required when --project is set");
-		}
-		const create =
-			checkout === "local"
-				? target.client.workspaces.createLocal
-				: target.client.workspaces.create;
-		const result = await create.mutate({
-			projectId,
-			name: options.name,
-			...(checkout === "local" ? { checkout } : {}),
-			branch: options.branch,
-			pr: options.pr,
-			taskId: options.task,
-			baseBranch: options.baseBranch,
-			skipBranchPrefix: options.skipBranchPrefix ?? undefined,
-			agents,
-			command: options.command ?? undefined,
-			...(options.tag?.length ? { tags: options.tag } : {}),
-		});
-
+		const result = data as HostCreateResult;
 		const links = workspaceLinks(result.workspace.id);
-		const summary = result.alreadyExists
-			? `Reused existing workspace "${result.workspace.name}" on host ${target.hostId}`
-			: `Created workspace "${result.workspace.name}" on host ${target.hostId}`;
+		const kind = isSession ? "session" : "workspace";
+		const summary =
+			"alreadyExists" in result && result.alreadyExists
+				? `Reused existing workspace "${result.workspace.name}" on host ${defaultHostId}`
+				: `Created ${kind} "${result.workspace.name}" on host ${defaultHostId}`;
 		return {
 			data: { ...result, ...links },
 			message: `${summary}\n${links.webUrl}`,

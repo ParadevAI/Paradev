@@ -25,10 +25,14 @@ import { FaApple, FaGooglePlay } from "react-icons/fa";
 import { track } from "@/lib/analytics";
 import { Soc2Badge } from "../Soc2Badge";
 import { SocialLinks } from "../SocialLinks";
+import { CookieSettingsButton } from "./components/CookieSettingsButton";
 import { FooterBackdrop } from "./components/FooterBackdrop";
 
 const CTASection = dynamic(() =>
 	import("./components/CTASection").then((mod) => mod.CTASection),
+);
+const BlackFridayCTA = dynamic(() =>
+	import("./components/BlackFridayCTA").then((mod) => mod.BlackFridayCTA),
 );
 
 function SupersetLogo() {
@@ -186,11 +190,21 @@ const LEGAL_LINKS: FooterLink[] = [
 		label: <Trans>Privacy</Trans>,
 	},
 	{
+		href: "/dpa",
+		label: <Trans>DPA</Trans>,
+	},
+	{
 		href: `${COMPANY.GITHUB_URL}/blob/main/LICENSE.md`,
 		label: <Trans>MIT License</Trans>,
 		external: true,
 	},
 ];
+
+const AD_LANDING_PATHS = new Set([
+	"/land/claude-squad-alternative",
+	"/land/conductor-alternative",
+	"/land/vibe-kanban-alternative",
+]);
 
 export function Footer({
 	locale,
@@ -201,13 +215,27 @@ export function Footer({
 }) {
 	const pathname = usePathname();
 	if (pathname === "/download") return null;
+	const [, firstSegment = "", ...restSegments] = pathname.split("/");
+	const barePath = isSupportedLocale(firstSegment)
+		? `/${restSegments.join("/")}`
+		: pathname;
+	// Ad landing pages end with their own CTA, so the footer skips its own.
+	const isAdLanding = AD_LANDING_PATHS.has(barePath);
 
 	return (
-		<footer className="relative isolate flex min-h-[calc(100svh-4rem)] flex-col overflow-hidden border-t border-border bg-background">
+		<footer
+			className={`relative isolate flex flex-col overflow-hidden border-t border-border bg-background ${isAdLanding ? "pt-16" : "min-h-[calc(100svh-4rem)]"}`}
+		>
 			<FooterBackdrop />
-			<div className="flex flex-1 items-center">
-				<CTASection />
-			</div>
+			{!isAdLanding && (
+				<div className="flex flex-1 items-center">
+					{barePath === "/land/black-friday" ? (
+						<BlackFridayCTA />
+					) : (
+						<CTASection />
+					)}
+				</div>
+			)}
 			<m.div
 				initial={{ opacity: 0 }}
 				whileInView={{ opacity: 1 }}
@@ -291,6 +319,9 @@ export function Footer({
 								<FooterLinkItem link={link} />
 							</li>
 						))}
+						<li>
+							<CookieSettingsButton />
+						</li>
 					</ul>
 				</div>
 			</m.div>

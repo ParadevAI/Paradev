@@ -27,6 +27,7 @@ export const SANDBOX_PATHS = {
 	environmentConfig: "/etc/superset/environment.toml",
 	contract: "/etc/superset/contract.sh",
 	state: "/var/lib/superset",
+	docker: "/var/lib/docker",
 	hostDb: "/var/lib/superset/host.db",
 	/** One marker per repository path once its checkout is in place. */
 	checkouts: "/var/lib/superset/checkouts",
@@ -36,9 +37,31 @@ export const SANDBOX_PATHS = {
 	steps: "/usr/local/share/superset/steps",
 	media: "/usr/local/share/superset/media",
 	desktopTemplates: "/usr/local/share/superset/desktop",
+	/** Files a home starts with, at their path under it; copied only where the home has none. */
+	homeSeed: "/usr/local/share/superset/home-seed",
+	/** Desktop defaults, an XDG config dir above /etc/xdg; a person's own ~/.config overrides them. */
+	xdgDefaults: "/usr/local/share/superset/xdg",
+	/** Preloaded into host-service; turns on the V8 compile cache the image build fills beside it. */
+	compileCacheImport: "/usr/local/share/superset/compile-cache.mjs",
+	compileCache: "/usr/local/share/superset/compile-cache",
 	backgrounds: "/usr/share/backgrounds/superset",
 	/** A read-only snapshot of the region's agent-tools drive, when one is mounted. */
 	agents: "/opt/agents",
+	/** The workspace's own read-write drive, when it has one. */
+	workspaceDrive: "/mnt/superset-drive",
+	/** One line on the workspace drive: the id of the workspace it belongs to. */
+	workspaceDriveOwner: "/mnt/superset-drive/owner",
+	/**
+	 * A drive with `driveWorkspace` is in the drive layout: the boot binds
+	 * these four onto `workspace`, `home`, `state` and `docker`.
+	 */
+	driveWorkspace: "/mnt/superset-drive/workspace",
+	driveHome: "/mnt/superset-drive/home",
+	driveState: "/mnt/superset-drive/state",
+	driveDocker: "/mnt/superset-drive/docker",
+	/** On an overlay root, the directories of the box's own disk shared read-only into the overlay. */
+	overlayShared: ["/etc/superset", "/etc/codex"],
+	overlayRootCommand: "/usr/local/bin/superset-overlay-root",
 } as const;
 
 /**
@@ -54,6 +77,24 @@ export function sandboxAgentToolsDrive(
 
 export const SANDBOX_AGENT_TOOLS_DRIVE_PATTERN =
 	/^agent-tools-[a-z]+[0-9]+-[0-9a-f]{12}$/;
+
+/** A workspace's own read-write drive, named after its box. */
+export function sandboxWorkspaceDrive(providerSandboxId: string): string {
+	return `drive-${providerSandboxId}`;
+}
+
+export const SANDBOX_WORKSPACE_DRIVE_PATTERN = /^drive-ws-[0-9a-z]+$/;
+
+export function sandboxTemplateDrive(
+	environmentId: string,
+	buildId: string,
+	region: string,
+): string {
+	return `tpl-${environmentId.slice(0, 8)}-${buildId.slice(0, 8)}-${region}`;
+}
+
+export const SANDBOX_TEMPLATE_DRIVE_PATTERN =
+	/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-[a-z]+[0-9]+$/;
 
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
@@ -88,10 +129,59 @@ export const SANDBOX_DISPLAY = {
 export const SANDBOX_TELEMETRY_KEYS = {
 	cloudWorkspaceId: "cloud_workspace.id",
 	organizationId: "organization.id",
+	bootId: "boot.id",
+	environmentId: "environment.id",
+	buildId: "environment_build.id",
 } as const;
+
+/**
+ * The Vercel tag keys on every sandbox the control plane and the release make:
+ * what the box is and whose. Vercel allows 5 tags per sandbox.
+ */
+export const SANDBOX_TAG_KEYS = {
+	kind: "kind",
+	organizationId: "org",
+	workspaceId: "workspace",
+	environmentId: "environment",
+	buildId: "build",
+	userId: "user",
+} as const;
+
+/** The values of the `kind` tag. */
+export const SANDBOX_KINDS = {
+	workspace: "workspace",
+	/** A box that belongs to an environment: a build's box, a build's template box, or a golden. */
+	environment: "environment",
+	/** Release goldens, probes and checks: platform cost, never a customer's. */
+	internal: "internal",
+} as const;
+
+export type SandboxKind = (typeof SANDBOX_KINDS)[keyof typeof SANDBOX_KINDS];
+
+type SandboxTagValues = { kind: SandboxKind } & Partial<
+	Record<Exclude<keyof typeof SANDBOX_TAG_KEYS, "kind">, string | null>
+>;
+
+/** The Vercel tags of one box; empty values are left out. */
+export function sandboxTags(values: SandboxTagValues): Record<string, string> {
+	const tags: Record<string, string> = {};
+	for (const [field, value] of Object.entries(values)) {
+		if (value) tags[SANDBOX_TAG_KEYS[field as keyof SandboxTagValues]] = value;
+	}
+	return tags;
+}
+
+export const PRODUCTION_SANDBOX_PROJECT_ID = "prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb";
 
 /** Where `sync-assets` fetches by hash: `<base>/<sha256><suffix>`. */
 export const SANDBOX_ASSET_BASE_URL = "https://cdn.superset.sh/sandbox";
+
+/**
+ * Bundles released before Sazabi moved to OTLP exit at boot without this key
+ * when they have a Sentry DSN. The host is `.invalid`, so they send nothing.
+ */
+export const LEGACY_SAZABI_SENTRY_DSN =
+	"https://sazabi@intake.sazabi.invalid/0";
 
 /**
  * What the control plane writes into `sandbox.conf` when a workspace claims
@@ -120,9 +210,13 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_IMAGE_TAG: z.string().min(1),
 	SUPERSET_SANDBOX_PROVIDER: z.string().min(1),
 	HOST_SERVICE_SENTRY_DSN: z.string().optional(),
+	HOST_SERVICE_SAZABI_SENTRY_DSN: z.literal(LEGACY_SAZABI_SENTRY_DSN),
+	HOST_SERVICE_SAZABI_OTLP_URL: z.string().url(),
 	HOST_SERVICE_SENTRY_ENVIRONMENT: z.string().optional(),
-	/** host-service sends its box events to Sentry Logs. Absent is off. */
+	/** host-service sends the box logs to Sentry Logs. Absent is off. */
 	SUPERSET_SANDBOX_BOX_LOGS: z.literal("1").optional(),
+	/** The root is an overlay whose upper is on the workspace drive. Absent is off. */
+	SUPERSET_SANDBOX_OVERLAY: z.literal("1").optional(),
 	/** A built-in agent to run once on first boot; see cloud-agent-launch. */
 	SUPERSET_SANDBOX_AGENT: z.string().optional(),
 	SUPERSET_SANDBOX_AGENT_PROMPT: z.string().optional(),
@@ -136,6 +230,8 @@ export const sandboxIdentitySchema = z.object({
 	SUPERSET_SANDBOX_AGENT_AUTOMATION_RUN_ID: z.string().uuid().optional(),
 	/** The terminal id the creator promised; the agent launches under it. */
 	SUPERSET_SANDBOX_AGENT_TERMINAL_ID: z.string().uuid().optional(),
+	/** The chat session id the creator asked for; the chat takes it when it is free. */
+	SUPERSET_SANDBOX_AGENT_SESSION_ID: z.string().uuid().optional(),
 });
 
 export type SandboxIdentity = z.infer<typeof sandboxIdentitySchema>;
@@ -245,8 +341,20 @@ export function renderContractShell(): string {
 		SUPERSET_STEPS_DIR: SANDBOX_PATHS.steps,
 		SUPERSET_MEDIA_DIR: SANDBOX_PATHS.media,
 		SUPERSET_DESKTOP_TEMPLATES: SANDBOX_PATHS.desktopTemplates,
+		SUPERSET_HOME_SEED_DIR: SANDBOX_PATHS.homeSeed,
+		SUPERSET_XDG_DEFAULTS_DIR: SANDBOX_PATHS.xdgDefaults,
+		SUPERSET_COMPILE_CACHE_IMPORT: SANDBOX_PATHS.compileCacheImport,
 		SUPERSET_BACKGROUNDS_DIR: SANDBOX_PATHS.backgrounds,
 		SUPERSET_AGENTS_DIR: SANDBOX_PATHS.agents,
+		SUPERSET_WORKSPACE_DRIVE_DIR: SANDBOX_PATHS.workspaceDrive,
+		SUPERSET_WORKSPACE_DRIVE_OWNER: SANDBOX_PATHS.workspaceDriveOwner,
+		SUPERSET_DRIVE_WORKSPACE_DIR: SANDBOX_PATHS.driveWorkspace,
+		SUPERSET_DRIVE_HOME_DIR: SANDBOX_PATHS.driveHome,
+		SUPERSET_DRIVE_STATE_DIR: SANDBOX_PATHS.driveState,
+		SUPERSET_DRIVE_DOCKER_DIR: SANDBOX_PATHS.driveDocker,
+		SUPERSET_DOCKER_DIR: SANDBOX_PATHS.docker,
+		SUPERSET_OVERLAY_SHARED_DIRS: SANDBOX_PATHS.overlayShared.join(" "),
+		SUPERSET_OVERLAY_ROOT_COMMAND: SANDBOX_PATHS.overlayRootCommand,
 		SUPERSET_HOST_SERVICE_PORT: SANDBOX_PORTS.hostService,
 		SUPERSET_DESKTOP_PORT: SANDBOX_PORTS.desktop,
 		SUPERSET_VNC_PORT: SANDBOX_PORTS.vnc,

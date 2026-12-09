@@ -1,11 +1,13 @@
 ---
 title: Paradev MCP Server
 seoTitle: "Paradev MCP Server (formerly Superset MCP)"
-description: Connect AI agents directly to Paradev via MCP
+description: Connect AI agents directly to Paradev via MCP. Set it up, authenticate with an API key, and use tools for tasks, workspaces, agents, terminals, and pages.
 ---
 
 <Callout type="info">
-The Paradev MCP server lives at `https://api.superset.sh/mcp`. The versioned URL (`/api/v2/agent/mcp`) keeps working for existing configurations; the legacy v1 server (`/api/agent/mcp`) has been removed and returns `410 Gone`.
+The Paradev MCP server lives at `https://api.paradev.com/mcp`. The versioned URL (`/api/v2/agent/mcp`) keeps working for existing configurations; the legacy v1 server (`/api/agent/mcp`) has been removed and returns `410 Gone`.
+
+Connected to `api.superset.sh/mcp` before? It keeps working; you do not need to change it.
 </Callout>
 
 ## Overview
@@ -23,17 +25,17 @@ See [Available Tools](#available-tools) for every tool, grouped by category.
 <Tabs items={["Claude Code", "Codex", "Gemini CLI", "Open Code", "Amp CLI", "Mistral Vibe", "Kimi Code", "Grok"]}>
 <Tab value="Claude Code">
 ```bash title="terminal"
-claude mcp add superset --transport http https://api.superset.sh/mcp
+claude mcp add superset --transport http https://api.paradev.com/mcp
 ```
 </Tab>
 <Tab value="Codex">
 ```bash title="terminal"
-codex mcp add superset --url https://api.superset.sh/mcp
+codex mcp add superset --url https://api.paradev.com/mcp
 ```
 </Tab>
 <Tab value="Gemini CLI">
 ```bash title="terminal"
-gemini mcp add --transport http superset https://api.superset.sh/mcp
+gemini mcp add --transport http superset https://api.paradev.com/mcp
 ```
 </Tab>
 <Tab value="Open Code">
@@ -54,7 +56,7 @@ opencode mcp add
 [2m│[0m  [36mRemote[0m
 [2m│[0m
 [2m◇[0m  Enter MCP server URL
-[2m│[0m  [36mhttps://api.superset.sh/mcp[0m
+[2m│[0m  [36mhttps://api.paradev.com/mcp[0m
 [2m│[0m
 [2m◇[0m  Does this server require OAuth authentication?
 [2m│[0m  [36mYes[0m
@@ -67,7 +69,7 @@ opencode mcp add
 </Tab>
 <Tab value="Amp CLI">
 ```bash title="terminal"
-amp mcp add --workspace superset https://api.superset.sh/mcp
+amp mcp add --workspace superset https://api.paradev.com/mcp
 ```
 </Tab>
 <Tab value="Mistral Vibe">
@@ -77,14 +79,14 @@ Add to your `.vibe/config.toml`:
 [[mcp_servers]]
 name = "superset"
 transport = "http"
-url = "https://api.superset.sh/mcp"
+url = "https://api.paradev.com/mcp"
 ```
 </Tab>
 <Tab value="Kimi Code">
 Run `kimi`, enter `/mcp-config`, and add an HTTP server named `superset` with this URL:
 
 ```text title="Kimi Code"
-https://api.superset.sh/mcp
+https://api.paradev.com/mcp
 ```
 
 Then enter `/mcp-config login superset` to authorize it.
@@ -93,7 +95,7 @@ Then enter `/mcp-config login superset` to authorize it.
 Run `grok`, enter `/mcps`, and add an HTTP server named `superset` with this URL:
 
 ```text title="Grok"
-https://api.superset.sh/mcp
+https://api.paradev.com/mcp
 ```
 </Tab>
 </Tabs>
@@ -111,7 +113,7 @@ Add a `.mcp.json` to your project root. Claude Code auto-discovers this file and
   "mcpServers": {
     "superset": {
       "type": "http",
-      "url": "https://api.superset.sh/mcp"
+      "url": "https://api.paradev.com/mcp"
     }
   }
 }
@@ -125,7 +127,7 @@ Add to your `claude_desktop_config.json`:
   "mcpServers": {
     "superset": {
       "type": "http",
-      "url": "https://api.superset.sh/mcp"
+      "url": "https://api.paradev.com/mcp"
     }
   }
 }
@@ -138,7 +140,7 @@ Add to `.cursor/mcp.json` in your project root:
 {
   "mcpServers": {
     "superset": {
-      "url": "https://api.superset.sh/mcp"
+      "url": "https://api.paradev.com/mcp"
     }
   }
 }
@@ -149,7 +151,7 @@ Add to your `~/.codex/config.toml`:
 
 ```toml title="config.toml"
 [mcp_servers.superset]
-url = "https://api.superset.sh/mcp"
+url = "https://api.paradev.com/mcp"
 ```
 </Tab>
 <Tab value="Gemini CLI">
@@ -159,7 +161,7 @@ Add to your `.gemini/settings.json`:
 {
   "mcpServers": {
     "superset": {
-      "httpUrl": "https://api.superset.sh/mcp"
+      "httpUrl": "https://api.paradev.com/mcp"
     }
   }
 }
@@ -174,7 +176,7 @@ Add to your `opencode.json`:
   "mcp": {
     "superset": {
       "type": "remote",
-      "url": "https://api.superset.sh/mcp"
+      "url": "https://api.paradev.com/mcp"
     }
   }
 }
@@ -187,7 +189,7 @@ Add to `.amp/settings.json` in your project root:
 {
   "amp.mcpServers": {
     "superset": {
-      "url": "https://api.superset.sh/mcp"
+      "url": "https://api.paradev.com/mcp"
     }
   }
 }
@@ -200,7 +202,7 @@ Add to `.vibe/config.toml` in your project root (or `~/.vibe/config.toml` for gl
 [[mcp_servers]]
 name = "superset"
 transport = "http"
-url = "https://api.superset.sh/mcp"
+url = "https://api.paradev.com/mcp"
 ```
 </Tab>
 <Tab value="Kimi Code">
@@ -210,7 +212,7 @@ Add to `.kimi-code/mcp.json` in your project root (or `~/.kimi-code/mcp.json` fo
 {
   "mcpServers": {
     "superset": {
-      "url": "https://api.superset.sh/mcp"
+      "url": "https://api.paradev.com/mcp"
     }
   }
 }
@@ -223,7 +225,7 @@ Add to your `~/.grok/config.toml`:
 
 ```toml title="~/.grok/config.toml"
 [mcp_servers.superset]
-url = "https://api.superset.sh/mcp"
+url = "https://api.paradev.com/mcp"
 ```
 </Tab>
 </Tabs>
@@ -258,7 +260,7 @@ MCP clients that support custom headers can use this directly. For Claude Code, 
   "mcpServers": {
     "superset": {
       "type": "http",
-      "url": "https://api.superset.sh/mcp",
+      "url": "https://api.paradev.com/mcp",
       "headers": {
         "Authorization": "Bearer sk_live_your_api_key_here"
       }
@@ -295,10 +297,21 @@ API keys grant full access to your organization. Never commit them. Use environm
 
 | Tool | Description |
 |------|-------------|
-| `workspaces_list` | List workspaces on a host (get the hostId from `hosts_list`) |
-| `workspaces_create` | Create a workspace on a host, optionally launching agents with per-launch model and effort overrides |
-| `workspaces_update` | Update fields on a workspace on its host |
-| `workspaces_delete` | Delete a workspace by UUID on its host |
+| `workspaces_list` | List cloud workspaces (omit `hostId`) or the workspaces on a host (get the hostId from `hosts_list`), filtered by `search`, `project` or `tag` |
+| `workspaces_get` | Show one workspace's details: a cloud workspace's record, or a host workspace's branch, project and worktree |
+| `workspaces_create` | Create a workspace in the cloud or on a host, optionally launching agents with per-launch model and effort overrides. On a host, pass `projectId` or `session: true` (a project-less session), not both; omitting both is an error |
+| `workspaces_update` | Rename, retag or link a task to a workspace; for a cloud workspace also set visibility, labels or machine size |
+| `workspaces_delete` | Archive workspaces by UUID, in the cloud or on a host |
+| `workspaces_unarchive` | Restore an archived cloud workspace |
+| `workspaces_sleep` | Put a cloud workspace to sleep |
+| `workspaces_restart` | Restart a cloud workspace's terminals and agents |
+| `workspaces_open` | Resolve a workspace's desktop deep link |
+| `workspaces_activity` | Show a cloud workspace's timeline |
+| `workspaces_pull_requests` | List the pull requests of cloud workspaces |
+| `workspaces_description_set` | Set a cloud workspace's markdown description |
+| `workspaces_share_list` | Show who a cloud workspace is shared with |
+| `workspaces_share_add` | Share a cloud workspace with members or teams |
+| `workspaces_share_remove` | Stop sharing a cloud workspace with members or teams |
 
 ### Agents
 
@@ -306,6 +319,9 @@ API keys grant full access to your organization. Never commit them. Use environm
 |------|-------------|
 | `agents_list` | List agents configured on a host |
 | `agents_create` | Create (launch) an agent session with optional per-launch model and effort overrides |
+| `agents_read` | Read an agent's own transcript, beyond its terminal screen |
+| `agents_wait` | Wait until an agent is settled, idle, blocked or working |
+| `agents_explain` | Explain why an agent shows the state it does |
 
 ### Terminals
 
@@ -313,8 +329,9 @@ API keys grant full access to your organization. Never commit them. Use environm
 |------|-------------|
 | `terminals_create` | Create a terminal session in a workspace, optionally running a command |
 | `terminals_list` | List terminal sessions in a workspace |
-| `terminals_send` | Write text into a running terminal (presses Enter by default) |
+| `terminals_send` | Write text or key presses into a running terminal (presses Enter by default); can wait for the agent to react |
 | `terminals_read` | Read the terminal screen as plain text (current screen plus recent scrollback) |
+| `terminals_wait` | Wait until the terminal screen matches a regular expression |
 | `terminals_close` | Close a terminal session and kill its process |
 
 ### Pages
@@ -371,6 +388,7 @@ publishing updates. Otherwise each publish creates a separate page.
 | Tool | Description |
 |------|-------------|
 | `projects_list` | List projects (checked-out repos) on a host (get the hostId from `hosts_list`) |
+| `projects_create` | Create a project on a host by cloning a git remote or importing an existing repo |
 
 ### Hosts
 
@@ -383,6 +401,12 @@ publishing updates. Otherwise each publish creates a separate page.
 | Tool | Description |
 |------|-------------|
 | `organization_members_list` | List members of the active organization |
+
+### Feedback
+
+| Tool | Description |
+|------|-------------|
+| `feedback_submit` | Send a bug report, feature request or feedback privately to the Paradev team |
 
 ## Chat Integration
 

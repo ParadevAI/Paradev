@@ -24,10 +24,12 @@ import { deriveTerminalAgentStatus } from "renderer/hooks/host-service/useTermin
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { refreshQuery } from "renderer/lib/refreshQuery";
 import { deriveWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/utils/deriveWorkspaceStatus";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useNotificationStore } from "renderer/stores/notifications";
 import type { ActivePaneStatus, PaneStatus } from "shared/tabs-types";
+import { onHostReconnect } from "./utils/onHostReconnect";
 
 interface SidebarWorkspaceStatusEntry {
 	/** Highest-priority attention status across the workspace's terminals. */
@@ -139,6 +141,14 @@ export interface SidebarStatusWorkspaceRef {
 interface WorkspaceStatusTarget {
 	workspaceId: string;
 	hostUrl: string | null;
+}
+
+const BINDING_QUERY_PROPS: "data"[] = ["data"];
+
+function combineBindingRows(
+	results: { data?: TerminalAgentBinding[] }[],
+): (TerminalAgentBinding[] | undefined)[] {
+	return results.map((result) => result.data);
 }
 
 function mapsShallowEqual<Value>(
@@ -263,8 +273,9 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				query.state.data?.some((binding) => binding.subagents?.length)
 					? 60_000
 					: false,
+			notifyOnChangeProps: BINDING_QUERY_PROPS,
 		})),
-		combine: (results) => results.map((result) => result.data),
+		combine: combineBindingRows,
 	});
 
 	// One lifecycle subscription pass for the whole sidebar (the per-row
@@ -304,6 +315,14 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				bus.on("terminal:lifecycle", workspaceId, invalidateBindings),
 			);
 		}
+		cleanups.push(
+			onHostReconnect(targets, getHostEventBus, (workspaceId) =>
+				refreshQuery(
+					queryClient,
+					getTerminalAgentBindingsQueryKey(workspaceId),
+				),
+			),
+		);
 
 		return () => {
 			for (const cleanup of cleanups) cleanup();

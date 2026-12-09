@@ -26,14 +26,17 @@ const ROUTES = [
 	"media",
 	"mobile",
 	"multiplayer-coding-agents",
+	"orca",
 	"pages",
 	"parallel-coding-agents",
 	"people",
 	"plugins",
 	"pricing",
 	"roadmap",
+	"skills",
 	"starchart",
 	"stats",
+	"t3-code",
 	"team",
 	"the-production-run",
 	"user",
@@ -41,6 +44,7 @@ const ROUTES = [
 ] as const;
 
 const LEGAL = [
+	"dpa",
 	"legal",
 	"privacy",
 	"security",

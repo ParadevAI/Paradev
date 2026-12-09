@@ -12,9 +12,16 @@ export type ControlEvent =
 	| "workspace.awake"
 	| "wake.failed"
 	| "wake.completed"
+	| "wake.crash_verdict"
 	| "workspace.archived"
 	| "archive.stopped"
-	| "archive.deleted";
+	| "archive.deleted"
+	| "build.started"
+	| "build.command_finished"
+	| "build.snapshot_taken"
+	| "build.succeeded"
+	| "build.failed"
+	| "build.template_dropped";
 
 export interface ControlScope {
 	cloudWorkspaceId: string;
@@ -22,17 +29,32 @@ export interface ControlScope {
 	bootId?: string | null;
 }
 
-export function controlTags(scope: ControlScope): Record<string, string> {
+export interface BuildScope {
+	buildId: string;
+	environmentId: string;
+	organizationId: string;
+}
+
+export function controlTags(
+	scope: ControlScope | BuildScope,
+): Record<string, string> {
+	if ("buildId" in scope) {
+		return {
+			[SANDBOX_TELEMETRY_KEYS.buildId]: scope.buildId,
+			[SANDBOX_TELEMETRY_KEYS.environmentId]: scope.environmentId,
+			[SANDBOX_TELEMETRY_KEYS.organizationId]: scope.organizationId,
+		};
+	}
 	return {
 		[SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId]: scope.cloudWorkspaceId,
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: scope.organizationId,
-		...(scope.bootId ? { "boot.id": scope.bootId } : {}),
+		...(scope.bootId ? { [SANDBOX_TELEMETRY_KEYS.bootId]: scope.bootId } : {}),
 	};
 }
 
 export function logControl(
 	event: ControlEvent,
-	scope: ControlScope,
+	scope: ControlScope | BuildScope,
 	attributes: Record<string, string | number | boolean> = {},
 	level: "info" | "warn" | "error" = "info",
 ): void {

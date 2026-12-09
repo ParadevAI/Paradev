@@ -1,8 +1,8 @@
 ---
 title: "Paradev vs T3 Code (2026): Comparing Coding Agent Control Planes"
-description: "Compare Paradev and T3 Code for orchestrating AI coding agents in Git worktrees: terminal or chat, agents, remote and mobile access, automation, and maturity."
+description: "Paradev vs T3 Code: both run coding agents in Git worktrees. Terminal or chat, agent support, remote and mobile access, and maturity."
 date: 2026-07-13
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "1v1"
 competitors:
   - t3-code
@@ -15,11 +15,13 @@ keywords:
   - worktree agent workspace
 ---
 
-Paradev and T3 Code aim at the same idea: one app that runs several AI coding agents at once, each on its own branch in its own Git worktree, on your own subscriptions. They differ in how you work with the agent. T3 Code is an open-source "agent harness control surface" from T3 Tools that shows each agent as a chat thread on desktop, web, and phone. Paradev runs each agent's own CLI in a persistent terminal, with a chat interface, and wraps it in review, browser, remote and cloud hosting, and automation surfaces.
+T3 Code vs Paradev: both run several AI coding agents at once, each on its own branch in its own Git worktree, on your own subscriptions. T3 Code shows each agent as a chat thread on desktop, web, and phone, while Paradev runs each agent's own CLI in a persistent terminal and adds review, a browser, cloud workspaces, and automations around it.
+
+T3 Code calls itself "the open-source control plane for coding agents" and comes from T3 Tools. Paradev also has a chat interface for Claude Code, Codex, OpenCode, and Pi, so the difference is which surface is the default and how much workflow surrounds it.
 
 Note that T3 Code is a distinct product from T3 Chat, the AI chat app. For that comparison, see [Paradev vs T3 Chat](/compare/superset-vs-t3-chat).
 
-T3 Code facts were checked against its [GitHub repository](https://github.com/pingdotgg/t3code), docs, releases, and [site](https://t3.codes) on November 5, 2026.
+T3 Code facts were checked against its [GitHub repository](https://github.com/pingdotgg/t3code), docs, releases, and [site](https://t3.codes) on December 8, 2026.
 
 ---
 
@@ -30,12 +32,12 @@ T3 Code facts were checked against its [GitHub repository](https://github.com/pi
 | **What it does** | Runs multiple agents in parallel in separate Git worktrees, with review, browser, and automation | Controls the agents on your machines from desktop, web, and mobile apps; each thread on its own branch or worktree |
 | **How you work with agents** | The agent's own CLI in a persistent terminal; chat interface for Claude Code, Codex, OpenCode, and Pi | Chat threads that drive each agent through its SDK, app server, or ACP; built-in terminal |
 | **Isolation** | Git worktrees for local branch-based workspaces | Git worktree per agent thread (worktree/local toggle) |
-| **Agent support** | Any CLI agent (Claude Code, Codex, OpenCode, Cursor, Gemini, Mistral Vibe, and more) | Claude Code, Codex, Cursor, Grok Build, OpenCode, Antigravity, Pi, Muse Code, and fx; Kiro in beta; more from the ACP Registry |
-| **Maturity** | Established, with SOC 2 Type II and remote/cloud workspaces | Stable releases since v0.1.0 (October 15, 2026), latest v0.1.7 (November 4, 2026), plus several nightly builds a day; its README says it is "very very early" |
-| **Review tooling** | Built-in diff/file editor; commit, push, and open PRs; PR pane with checks and review threads | Inline diff review, commit-by-commit review, one-button commit/push/PR; GitHub, GitLab, Forgejo, Gitea, Bitbucket, Azure DevOps, and GitCafe |
-| **Automation** | Scheduled automations and event triggers (GitHub, Slack, Linear, more), with run history | Scheduled tasks (recurring or once) and webhook triggers |
+| **Agent support** | Any CLI agent (Claude Code, Codex, OpenCode, Cursor, Gemini, Mistral Vibe, and more) | Claude Code, Codex, OpenCode, Grok Build (formerly Cursor), Antigravity, Kiro, Pi, Muse Code, fx, and any ACP agent |
+| **Maturity** | Established, with SOC 2 Type II and remote/cloud workspaces | Stable releases since v0.1.0 (October 15, 2026), latest v0.1.15 (December 8, 2026), plus several nightly builds a day |
+| **Review tooling** | Built-in diff/file editor; commit, push, and open PRs; PR pane with checks and review threads | Inline diff review, one-button commit/push/PR; GitHub, GitLab, Forgejo, Gitea, Bitbucket, Azure DevOps, GitCafe, and more |
+| **Automation** | Scheduled automations and event triggers (GitHub, Slack, Linear, more), with run history | Scheduled tasks and webhook triggers; Workflows (Labs) with schedules, webhooks, issue and PR triggers, and approvals |
 | **Remote / cloud** | Remote hosts through Remote Access, your own Linux server (BYOC), plus cloud workspaces | Run the server on any machine with `t3 up`; reach it through T3 Connect, LAN, or Tailscale; no managed cloud workspaces |
-| **Platform** | Desktop (macOS; experimental Linux AppImage; Windows unavailable), iPhone and iPad app, CLI, MCP server | Desktop (macOS, Windows, Linux), web app, iOS and Android apps, `t3` CLI, MCP server for outside agents |
+| **Platform** | Desktop (macOS; experimental Linux AppImage; Windows unavailable), iPhone, iPad, and Android app, CLI, MCP server | Desktop (macOS, Windows, Linux), web app, iOS and Android apps, `t3` CLI, MCP server for outside agents |
 | **Admin controls** | Enterprise: SAML SSO, SCIM, audit logs | Managed policies per machine, including Windows Group Policy |
 | **License** | Open source (MIT) | Open source (MIT) |
 
@@ -47,7 +49,7 @@ Paradev is a local-first desktop workspace for AI coding agents. It launches Cla
 
 ## What Is T3 Code?
 
-T3 Code is an open-source app from T3 Tools Inc. (Theo Browne's team) that calls itself an "agent harness control surface." It controls the agents already set up on your machines: Claude Code, Codex, Cursor, Grok Build, OpenCode, Google Antigravity, Pi, Muse Code, and fx, with Kiro in beta and more agents from the ACP Registry. Each agent thread writes to its own branch, with a toggle between an isolated worktree and the local checkout. It has inline diff review, one-button commit, push, and PR creation, scheduled and webhook tasks, browser tabs for agents, and an MCP server that outside agents can use. It runs as a desktop app on macOS, Windows, and Linux, a `t3` CLI server, a web app, and iOS and Android apps. It is MIT licensed and free. Its README says the project is "very very early" and asks you to expect bugs.
+T3 Code is an open-source app from T3 Tools Inc. (Theo Browne's team) that calls itself "the open-source control plane for coding agents." It controls the agents already set up on your machines: Claude Code, Codex, OpenCode, Grok Build (formerly Cursor), Google Antigravity, Kiro, Pi, Muse Code, and fx, plus any ACP agent. Each agent thread writes to its own branch, with a toggle between an isolated worktree and the local checkout. It has inline diff review, one-button commit, push, and PR creation, scheduled and webhook tasks, multi-step Workflows (a Labs feature), browser tabs for agents, and an MCP server that outside agents can use. It runs as a desktop app on macOS, Windows, and Linux, a `t3` CLI server, a web app, and iOS and Android apps. It is MIT licensed and free.
 
 ## Key Differences
 
@@ -57,7 +59,7 @@ T3 Code shows every agent as a chat thread and drives it through the agent's SDK
 
 ### Maturity and Scope
 
-T3 Code moves fast. It reached v0.1.0 on October 15, 2026, ships stable releases every few days, and ships several nightly builds a day. Its maintainers still call it very early and are mostly not taking contributions. Paradev covers the same worktree-per-task idea with a larger surface around it: managed cloud workspaces, Bring Your Own Cloud, event-triggered automations, a TypeScript SDK and Slack bot, and enterprise controls with a SOC 2 Type II report. If you want a fast-moving project, T3 Code is appealing. If you want a settled workspace for daily multi-agent work on a team, Paradev is further along.
+T3 Code moves fast. It reached v0.1.0 on October 15, 2026, ships stable releases every few days, and ships several nightly builds a day. Its README says the team has limited review capacity, so features need an approved discussion first. Paradev covers the same worktree-per-task idea with a larger surface around it: managed cloud workspaces, Bring Your Own Cloud, event-triggered automations, a TypeScript SDK and Slack bot, and enterprise controls with a SOC 2 Type II report. If you want a fast-moving project, T3 Code is appealing. If you want a settled workspace for daily multi-agent work on a team, Paradev is further along.
 
 ### Same Worktree Idea, Different Surface Area
 
@@ -65,7 +67,7 @@ Both make a per-task branch and worktree the unit of work, and both offer inline
 
 ### Agent Breadth
 
-T3 Code supports a set list of agents, adds Kiro in beta, and reaches more through the ACP Registry or a local ACP command. Paradev runs any CLI agent, with presets for Copilot, Gemini, Mistral Vibe, Amp, and others, plus custom terminal agents you define with your own launch command. If your agent mix is broad or changes often, Paradev gives you more room; if you use the agents T3 Code lists, it covers them.
+T3 Code supports a set list of agents and reaches more through the ACP Registry or a local ACP command. Paradev runs any CLI agent, with presets for Copilot, Gemini, Mistral Vibe, Amp, and others, plus custom terminal agents you define with your own launch command. If your agent mix is broad or changes often, Paradev gives you more room; if you use the agents T3 Code lists, it covers them.
 
 ### Reach Beyond One Machine
 
@@ -79,7 +81,7 @@ Paradev offers a free tier, Pro at {{price:pro}}/seat/month, and Team ({{price:t
 
 ---
 
-## Which Should You Choose?
+## T3 Code vs Paradev: Which Should You Choose?
 
 **Choose Paradev if you:**
 
@@ -93,8 +95,10 @@ Paradev offers a free tier, Pro at {{price:pro}}/seat/month, and Team ({{price:t
 
 - Want a free, MIT-licensed, chat-first control surface for your agents
 - Use the agents it supports and like the T3 approach
-- Want Windows or an Android app
+- Want a Windows desktop app or a web app
 - Are comfortable with early software that changes quickly
+
+If you choose to move, see [Move from T3 Code to Paradev](/t3-code), or follow [Migrate from T3 Code](https://docs.paradev.com/migrate-from-t3-code). Paradev imports your T3 Code worktrees in place, so you can keep both apps installed.
 
 **Verdict:** T3 Code and Paradev share a philosophy: worktree-per-thread orchestration with bring-your-own agents. T3 Code is the choice if you want a chat-first, free, fast-moving project on every platform. Paradev is the choice if you want the same model with more built-in workflow and the stability to depend on it day to day.
 
@@ -112,8 +116,12 @@ Yes. Both support worktree-backed tasks; Paradev creates worktrees for new local
 
 ### Is T3 Code production ready?
 
-It has had stable releases since October 15, 2026, but its maintainers still describe it as very early and ask you to expect bugs. Paradev is further along and adds managed cloud workspaces, enterprise controls, and a SOC 2 Type II report.
+It has had stable releases since October 15, 2026, with v0.1.15 on December 8, 2026, and it ships several nightly builds a day, so expect frequent changes. Paradev is further along and adds managed cloud workspaces, enterprise controls, and a SOC 2 Type II report.
 
 ### Can both run agents other than Claude Code?
 
-Yes. T3 Code supports Claude Code, Codex, Cursor, Grok Build, OpenCode, Antigravity, Pi, Muse Code, and fx, with Kiro in beta and more through ACP. Paradev runs any CLI agent, including Copilot, Gemini, Mistral Vibe, and custom terminal agents.
+Yes. T3 Code supports Claude Code, Codex, OpenCode, Grok Build (formerly Cursor), Antigravity, Kiro, Pi, Muse Code, and fx, plus any ACP agent. Paradev runs any CLI agent, including Copilot, Gemini, Mistral Vibe, and custom terminal agents.
+
+### How does T3 Code compare with other agent apps?
+
+T3 Code is one of several apps that run coding agents in parallel worktrees. For T3 Code compared with Orca, Paseo, and the Codex app, see [T3 Code alternatives](/compare/t3-code-alternative).

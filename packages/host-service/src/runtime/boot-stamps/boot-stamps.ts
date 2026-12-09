@@ -1,12 +1,18 @@
-import { appendFileSync, readFileSync, statSync } from "node:fs";
 import {
-	BOOT_PHASE_FAMILIES,
+	appendFileSync,
+	closeSync,
+	openSync,
+	readFileSync,
+	readSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
+import * as Sentry from "@sentry/node";
+import {
 	type BootPhase,
 	type BootStamp,
 	parseBootStamps,
 } from "@superset/shared/sandbox/boot-stamps";
-import { logBoxEvent } from "../../sentry";
-import { caught } from "../box-log-filter";
 
 export interface SandboxBootReport {
 	/** The current boot's stamps in order, starting at its `boot.start`. */
@@ -32,11 +38,7 @@ export function recordBootStamp(phase: BootPhase, at = Date.now()): void {
 	try {
 		appendFileSync(path, `${at} ${phase}\n`);
 	} catch (error) {
-		console.warn(
-			"[boot-stamps] could not write (phase):",
-			phase,
-			caught(error),
-		);
+		console.warn("[boot-stamps] could not write (phase):", phase, error);
 	}
 }
 
@@ -58,44 +60,98 @@ export function readBootStamps(): BootStamp[] {
 	return path ? readStamps(path) : [];
 }
 
-const BOOT_PHASE_CHECK_MS = 5_000;
-const BOOT_PHASE_MAX_LENGTH = 40;
+const BOX_LOG_CHECK_MS = 5_000;
 
-/** boot.log also holds raw step output, so a line that only looks like a stamp must not leave. */
-function isOwnPhase(phase: string): boolean {
-	const family = phase.slice(0, phase.indexOf("."));
-	return (
-		phase.length <= BOOT_PHASE_MAX_LENGTH &&
-		(BOOT_PHASE_FAMILIES as readonly string[]).includes(family)
-	);
+export type BoxLogSource = "boot" | "memguard" | "desktop";
+
+const MEMGUARD_RANK_LINE = /^\d+ memguard rank /;
+
+function readOffsets(path: string | undefined): Record<string, number> {
+	if (!path) return {};
+	try {
+		return JSON.parse(readFileSync(path, "utf8")) as Record<string, number>;
+	} catch {
+		return {};
+	}
 }
 
-/** Logs each stamp of the current boot once; the log is parsed again only when it grows. */
-export function startSandboxBootPhaseLog(args: {
-	path: string;
+/**
+ * Sends each new line of the box's own logs once. Each boot starts these
+ * files empty. A stamp in boot.log goes as `boot.phase`; every other line goes
+ * as it is, except memguard's routine `rank` lines, which stay in its file.
+ * The offsets live in the run dir, which a boot clears, so a restarted
+ * host-service resumes where the last one stopped.
+ */
+export function startSandboxBoxLogForward(args: {
+	files: ReadonlyArray<{ path: string; source: BoxLogSource }>;
+	offsetsPath?: string;
 	every?: (tick: () => void, ms: number) => () => void;
 }): () => void {
-	let size = -1;
-	const logged = new Set<string>();
+	const offsets = readOffsets(args.offsetsPath);
+	let bootStartedAt: number | undefined;
+	let offsetsWriteFailed = false;
+	const readFailed = new Set<string>();
+	const send = (path: string, source: BoxLogSource, line: string) => {
+		if (source === "memguard" && MEMGUARD_RANK_LINE.test(line)) return;
+		const [stamp] = source === "boot" ? parseBootStamps(line) : [];
+		if (!stamp) {
+			Sentry.logger.info(line, { "log.source": source });
+			return;
+		}
+		bootStartedAt ??= readStamps(path)[0]?.at ?? stamp.at;
+		const detail = line.slice(`${stamp.at} ${stamp.phase}`.length).trim();
+		Sentry.logger.info("boot.phase", {
+			"log.source": "boot",
+			"boot.phase": stamp.phase,
+			"boot.at": stamp.at,
+			"boot.ms": stamp.at - bootStartedAt,
+			...(detail ? { "boot.detail": detail } : {}),
+		});
+	};
+	const readNewLines = (path: string): string[] => {
+		const size = statSync(path, { throwIfNoEntry: false })?.size ?? 0;
+		let from = offsets[path] ?? 0;
+		if (size < from) from = 0;
+		if (size === from) return [];
+		const chunk = Buffer.alloc(size - from);
+		const fd = openSync(path, "r");
+		try {
+			readSync(fd, chunk, 0, chunk.length, from);
+		} finally {
+			closeSync(fd);
+		}
+		const end = chunk.lastIndexOf(0x0a);
+		if (end < 0) return [];
+		offsets[path] = from + end + 1;
+		return chunk.subarray(0, end).toString("utf8").split("\n");
+	};
 	const tick = () => {
-		const current = statSync(args.path, { throwIfNoEntry: false })?.size ?? 0;
-		if (current === size) return;
-		size = current;
-		const stamps = readStamps(args.path).filter((stamp) =>
-			isOwnPhase(stamp.phase),
-		);
-		const start = stamps[0];
-		if (!start) return;
-		for (const stamp of stamps) {
-			const key = `${stamp.at} ${stamp.phase}`;
-			if (logged.has(key)) continue;
-			logged.add(key);
-			logBoxEvent("boot.phase", {
-				"log.source": "boot",
-				"boot.phase": stamp.phase,
-				"boot.at": stamp.at,
-				"boot.ms": stamp.at - start.at,
-			});
+		let moved = false;
+		for (const { path, source } of args.files) {
+			let lines: string[];
+			try {
+				lines = readNewLines(path);
+			} catch (error) {
+				if (!readFailed.has(path)) {
+					readFailed.add(path);
+					console.warn("[box-logs] could not read (path):", path, error);
+				}
+				continue;
+			}
+			for (const line of lines) {
+				if (line.trim()) send(path, source, line);
+			}
+			if (lines.length) moved = true;
+		}
+		if (moved && args.offsetsPath) {
+			try {
+				writeFileSync(args.offsetsPath, JSON.stringify(offsets));
+			} catch (error) {
+				if (!offsetsWriteFailed) {
+					offsetsWriteFailed = true;
+					console.warn("[box-logs] could not save offsets:", error);
+				}
+			}
 		}
 	};
 	const every =
@@ -105,5 +161,5 @@ export function startSandboxBootPhaseLog(args: {
 			timer.unref?.();
 			return () => clearInterval(timer);
 		});
-	return every(tick, BOOT_PHASE_CHECK_MS);
+	return every(tick, BOX_LOG_CHECK_MS);
 }

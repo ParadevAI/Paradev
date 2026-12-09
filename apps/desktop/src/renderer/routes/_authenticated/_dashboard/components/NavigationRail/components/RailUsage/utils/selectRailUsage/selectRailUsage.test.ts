@@ -85,4 +85,20 @@ describe("selectRailUsage", () => {
 			"codex",
 		]);
 	});
+
+	it("shows pdev after the other logins, and not when it has no limit", () => {
+		const pdev = {
+			agent: "pdev" as const,
+			accountKey: "pdev",
+			email: null,
+			label: null,
+			plan: null,
+			windows: [{ ...quotaWindow("monthly", 35), spentUsd: 7, limitUsd: 20 }],
+		};
+		const logins = [account({}), account({ agent: "codex" })];
+		expect(
+			selectRailUsage(logins, pdev).map((entry) => entry.account.agent),
+		).toEqual(["claude", "codex", "pdev"]);
+		expect(selectRailUsage([], { ...pdev, windows: [] })).toEqual([]);
+	});
 });

@@ -1,3 +1,4 @@
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import type { RefObject } from "react";
 import { LuLoader } from "react-icons/lu";
 
@@ -23,7 +24,10 @@ export function LoadMoreSentinel({
 			className="flex items-center justify-center gap-2 py-3 text-xs text-muted-foreground"
 		>
 			{isFetchingNextPage && (
-				<LuLoader className="size-4 animate-spin motion-reduce:animate-none" />
+				<SpinningIcon
+					icon={LuLoader}
+					className="size-4 animate-spin motion-reduce:animate-none"
+				/>
 			)}
 		</div>
 	);

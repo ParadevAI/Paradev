@@ -1,6 +1,6 @@
 {
 	"name": "@superset/cli",
-	"version": "2.0.11",
+	"version": "2.0.16",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -23,6 +23,7 @@
 		"@superset/i18n": "workspace:*",
 		"@superset/local-db": "workspace:*",
 		"@superset/shared": "workspace:*",
+		"@superset/tools": "workspace:*",
 		"@superset/trpc": "workspace:*",
 		"@trpc/client": "11.16.0",
 		"date-fns": "4.1.0",

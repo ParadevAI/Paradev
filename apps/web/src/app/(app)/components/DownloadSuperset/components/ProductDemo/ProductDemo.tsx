@@ -2,9 +2,9 @@
 
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { useLingui } from "@lingui/react/macro";
 import { MeshGradient } from "@superset/ui/mesh-gradient";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
 const DEMO_OPTIONS: {
@@ -45,7 +45,23 @@ const DEMO_OPTIONS: {
 	},
 ];
 
-function DemoVideo({ src, isActive }: { src: string; isActive: boolean }) {
+const FADE = { duration: 0.5, ease: "easeInOut" } as const;
+
+function DemoVideo({
+	id,
+	src,
+	isActive,
+	preload,
+	onShowable,
+	onReady,
+}: {
+	id: string;
+	src: string;
+	isActive: boolean;
+	preload: boolean;
+	onShowable: (id: string) => void;
+	onReady: () => void;
+}) {
 	const videoRef = useRef<HTMLVideoElement>(null);
 
 	useEffect(() => {
@@ -55,10 +71,12 @@ function DemoVideo({ src, isActive }: { src: string; isActive: boolean }) {
 		if (isActive) {
 			video.currentTime = 0;
 			video.play().catch(() => {});
+			if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA)
+				onShowable(id);
 		} else {
 			video.pause();
 		}
-	}, [isActive]);
+	}, [isActive, id, onShowable]);
 
 	return (
 		<video
@@ -67,6 +85,10 @@ function DemoVideo({ src, isActive }: { src: string; isActive: boolean }) {
 			loop
 			muted
 			playsInline
+			preload={isActive || preload ? "auto" : "none"}
+			onLoadedData={isActive ? () => onShowable(id) : undefined}
+			onCanPlay={isActive ? () => onShowable(id) : undefined}
+			onCanPlayThrough={isActive ? onReady : undefined}
 			className="absolute inset-0 h-full w-full object-cover"
 		/>
 	);
@@ -102,24 +124,31 @@ function SelectorPill({
 }
 
 export function ProductDemo() {
+	const { i18n } = useLingui();
 	const [activeOption, setActiveOption] = useState(DEMO_OPTIONS[0]?.id ?? "");
+	const active = DEMO_OPTIONS.find((option) => option.id === activeOption);
+	const [shownVideo, setShownVideo] = useState(activeOption);
+	const [preloadAll, setPreloadAll] = useState(false);
 
 	return (
 		<div className="relative w-full overflow-hidden rounded-lg">
-			{DEMO_OPTIONS.map((option) => (
-				<motion.div
-					key={`gradient-${option.id}`}
-					className="absolute inset-0"
-					initial={false}
-					animate={{ opacity: activeOption === option.id ? 1 : 0 }}
-					transition={{ duration: 0.5, ease: "easeInOut" }}
-				>
-					<MeshGradient
-						colors={option.colors}
-						className="absolute inset-0 h-full w-full"
-					/>
-				</motion.div>
-			))}
+			<AnimatePresence initial={false}>
+				{active && (
+					<motion.div
+						key={active.id}
+						className="absolute inset-0"
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+						transition={FADE}
+					>
+						<MeshGradient
+							colors={active.colors}
+							className="absolute inset-0 h-full w-full"
+						/>
+					</motion.div>
+				)}
+			</AnimatePresence>
 
 			<div className="relative flex flex-col gap-4 p-4">
 				<div
@@ -131,12 +160,16 @@ export function ProductDemo() {
 							key={option.id}
 							className="absolute -inset-px"
 							initial={false}
-							animate={{ opacity: activeOption === option.id ? 1 : 0 }}
-							transition={{ duration: 0.5, ease: "easeInOut" }}
+							animate={{ opacity: shownVideo === option.id ? 1 : 0 }}
+							transition={FADE}
 						>
 							<DemoVideo
+								id={option.id}
 								src={option.videoPath}
 								isActive={activeOption === option.id}
+								preload={preloadAll}
+								onShowable={setShownVideo}
+								onReady={() => setPreloadAll(true)}
 							/>
 						</motion.div>
 					))}

@@ -1,0 +1,155 @@
+---
+title: "2026 年编码智能体手机应用：在手机上运行 Claude Code、Codex 等智能体"
+description: "2026 年在手机上运行和查看编码智能体的所有方式：对比 Paradev、ChatGPT 中的 Codex、Cursor、Claude Code Remote Control、GitHub Copilot、Amp、Orca、Paseo 和 T3 Code。"
+date: 2026-10-13
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - codex-app
+  - cursor
+  - claude-code
+  - github-copilot
+  - amp
+  - orca
+  - paseo
+  - t3-code
+keywords:
+  - coding agent mobile app
+  - claude code on phone
+  - codex mobile
+  - run coding agents from phone
+  - ai coding agent ios app
+  - control coding agents remotely
+  - claude code android
+  - codex android app
+  - coding agent android app
+  - check coding agents from android phone
+---
+
+要在手机上运行和查看编码智能体，可以使用 Paradev 的 [iPhone、iPad 和 Android 应用](/mobile)。它在一个应用中显示你在 Paradev 中运行的所有智能体（Claude Code、Codex 以及其他任何 CLI 智能体），覆盖你添加的每一台机器。厂商应用只覆盖自家的智能体：Claude Code 可以通过 Claude 应用中的 Remote Control 使用，Codex 则在 ChatGPT 应用中。
+
+在 Android 手机上，可以查看并回复 Claude Code 和 Codex 的应用有：Claude 应用（Claude Code）、ChatGPT 应用（Codex），以及 Paradev 的 Android 应用（两者都支持，另外还支持你在 Paradev 中运行的其他 CLI 智能体）。Orca、Paseo 和 T3 Code 也有 Android 应用。请参阅 [Android 部分](#which-apps-let-me-check-on-claude-code-and-codex-from-an-android-phone)。
+
+这些选项并不互斥。Paradev 在真实的终端中运行真实的 `claude` CLI，因此在 Paradev 中启动的会话依然可以使用 Claude Code 的 Remote Control。你可以用厂商应用查看单个智能体并接收它的推送通知，用 Paradev 统一查看多个智能体和多台机器，也可以在同一个会话上同时使用两者。
+
+这些应用有一个重要区别：你的手机连接的是**你自己机器上的智能体**还是**厂商云端的智能体**，以及它支持的是**单一厂商的智能体**还是**任何智能体**。以下信息已于 2026 年 10 月 13 日对照各厂商的文档和更新日志核实，Paradev 对 Remote Control 的支持已于 2026 年 10 月 14 日重新测试。Android 支持情况已于 2026 年 12 月 7 日再次核实。
+
+---
+
+## 简要对比
+
+| 应用 | 智能体 | 智能体的运行位置 | 手机 |
+|---|---|---|---|
+| **Paradev** | 任何 CLI 智能体 | 你的机器（你添加的任何主机）、你自己的 Linux 服务器（BYOC）或 Paradev 的云端工作区 | iPhone、iPad 和 Android |
+| **ChatGPT 中的 Codex** | Codex | 你的 Mac 或 Windows 电脑，或 OpenAI 的云端 | iOS；Android 可以控制主机 |
+| **Cursor** | Cursor 的智能体 | 你的电脑（远程控制）或 Cursor 的云端 | iPhone 和 iPad |
+| **Claude Code** | Claude Code | 你的电脑（Remote Control）或 Anthropic 的云端会话 | iOS 和 Android 版 Claude 应用 |
+| **GitHub Copilot** | Copilot | Copilot 的云端智能体；可操控 CLI 会话 | iOS 和 Android 版 GitHub Mobile |
+| **Amp** | Amp | Amp 的云端机器（orb）或你自己的 runner | iPhone、iPad 和 Android |
+| **Orca、Paseo、T3 Code** | 多种智能体 | 你的机器 | iOS 和 Android |
+
+## 哪些应用可以在 Android 手机上查看 Claude Code 和 Codex？
+
+有三款 Android 应用覆盖在你自己电脑上运行的智能体：Claude 应用通过 Remote Control 跟进 Claude Code，ChatGPT 应用控制 Mac 或 Windows 电脑上的 Codex，Paradev 的 Android 应用则在一个应用中显示这两种智能体。Orca、Paseo 和 T3 Code 也有 Android 应用，同样支持这两种智能体。
+
+| Android 应用 | Claude Code | Codex | 前提条件 | 获取方式 |
+|---|---|---|---|---|
+| **Paradev** | 支持 | 支持 | 电脑上运行 Paradev 并开启远程访问，保持唤醒和在线；或使用云端工作区。应用需要 Paradev Pro，云端工作区需要 Team 或 Ultra。 | [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) |
+| **Claude** | 支持 | 不支持 | 在一台保持开机的机器上用 `claude remote-control` 或 `/remote-control` 启动的 Claude Code 会话。需要使用 Pro、Max、Ultra、Team 或 Enterprise 计划的 claude.ai 账号登录。API 密钥不可用。 | [Google Play](https://play.google.com/store/apps/details?id=com.anthropic.claude) |
+| **ChatGPT** | 不支持 | 支持 | macOS 或 Windows 上的 ChatGPT 桌面应用，保持唤醒、在线，并登录同一账号和工作区，且有 Codex 访问权限 | Android 版 ChatGPT 应用 |
+| **Orca** | 支持 | 支持 | 与手机配对的 Orca 桌面应用 | Google Play，或 GitHub Releases 中的 APK |
+| **Paseo** | 支持 | 支持 | 在运行智能体的机器上运行 Paseo 守护进程 | Google Play |
+| **T3 Code** | 支持 | 支持 | 电脑上的 T3 Code，并已安装智能体且完成登录 | Google Play |
+
+GitHub Mobile 和 Amp 也能在 Android 上运行，但它们只覆盖 Copilot 和 Amp。Cursor 的更新日志只提到了 iOS 应用。
+
+在 Android 上使用 Paradev：
+
+1. 从 [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) 安装 Paradev。需要 Paradev Pro。
+2. 在电脑上，前往 **设置 → 远程访问** 开启 **远程访问**。
+3. 在手机上，使用同一个 Paradev 账号登录，并选择同一个组织。
+4. 让电脑保持唤醒、在线，并保持 Paradev 运行。
+
+首页会列出你的工作区。工作区上的黄点表示有智能体需要你授权，红点表示智能体运行失败，绿点表示智能体已完成、其工作可以审查。打开工作区即可实时跟进其中的会话，然后通过输入文字、语音输入或附加照片来回复智能体或发送下一条提示词。你还可以在手机上启动新的智能体、带行内评论审查差异，以及合并拉取请求。请参阅[移动应用文档](https://docs.paradev.com/mobile)。
+
+当你不在应用中时，厂商应用会发送推送通知以便你回复：Claude 可以在 Remote Control 任务完成或需要你决定时通知你的手机，ChatGPT 会在 Codex 任务完成或需要处理时通知你。在 Android 上，如果通知延迟到达，请将 Claude 应用排除在电池优化之外。
+
+## 可选方案
+
+### Paradev
+
+Paradev 的 [iPhone、iPad 和 Android 应用](/mobile)可以连接[云端工作区](/cloud)、你通过[自带云端（Bring Your Own Cloud）](https://docs.paradev.com/bring-your-own-cloud)运行的 Linux 服务器，以及你通过远程访问添加为主机的任何机器，并显示在其上运行的每个智能体的终端和差异：Claude Code、Codex、Cursor 的智能体、OpenCode、Antigravity CLI 以及其他任何 CLI 智能体。你可以回答提示、发送后续指令并审查差异。你在 **设置 → 主机 → 添加成员** 中添加到主机的队友，可以用他们自己的手机打开该主机的工作区。在桌面端，每个智能体都运行在自己的工作区中，也就是位于独立分支上的 Git 工作树，因此 Claude Code 和 Codex 可以并排处理同一个任务，你再比较两份差异（[指南](/compare/compare-coding-agents-side-by-side)）。它需要 [Pro 计划](/pricing)，在 iPhone 和 iPad 上还需要 iOS 26 或 iPadOS 26 及以上版本。云端工作区无需让你自己的电脑保持连接；你添加的主机则必须保持唤醒和在线。智能体使用你自己的订阅，在你自己的机器上还会使用你的真实环境。
+
+**适合**：在自己的机器或云端工作区中运行多种不同的智能体，并在一个应用中查看所有智能体。
+
+### ChatGPT 应用中的 Codex
+
+自 2026 年 9 月 29 日 OpenAI DevDay 起，ChatGPT iOS 应用可以与运行 ChatGPT 桌面应用的 Mac 或 Windows 电脑配对。你可以在手机上让 Codex 任务在这台电脑上或在云端启动，并对其进行引导、批准操作、审查差异和测试结果。Android 手机也可以控制主机。电脑必须保持唤醒。
+
+**适合**：希望用手机驱动自己电脑上的 Codex 的 Codex 用户。
+
+### Cursor
+
+自 2026 年 10 月 6 日起，Cursor 的 iOS 应用可以与桌面端配对，查看并回复在你电脑上运行的智能体，电脑必须保持开机。对于 Cursor 的云端智能体，该应用在 iPhone 和 iPad 上提供收件箱和完整的 PR 审查。
+
+**适合**：同时使用本地和云端智能体的 Cursor 用户。
+
+### Claude Code
+
+Claude Code 为你电脑上的会话提供 Remote Control，也提供在 Anthropic 环境中运行的云端会话。Remote Control 同样适用于 Paradev 中的 Claude Code 会话：在工作区的终端中输入 `/remote-control` 即可。它需要使用 Pro、Max、Ultra、Team 或 Enterprise 计划的 claude.ai 账号登录，不能使用 API 密钥。iOS 和 Android 版 Claude 应用都可以连接。请参阅 Anthropic 的 [Remote Control 文档](https://code.claude.com/docs/en/remote-control)。
+
+**适合**：希望从头到尾使用 Anthropic 自家工具的 Claude Code 用户。
+
+### GitHub Copilot
+
+你可以在 GitHub.com 或 GitHub Mobile 上操控 Copilot CLI 会话，并用 `/delegate` 把工作交给 Copilot 的云端智能体。
+
+**适合**：在 GitHub 上协作的团队。
+
+### Amp
+
+Amp 的线程可以在它的终端界面、网页、桌面应用以及 iPhone、iPad 和 Android 应用之间同步，它的“orb”是云端机器，在你合上笔记本电脑后仍会继续工作。
+
+**适合**：希望使用托管云端机器的 Amp 用户。
+
+### Orca、Paseo 和 T3 Code
+
+这些智能体工作区都提供 iOS 和 Android 应用，用于连接你自己机器上的智能体。Orca 是免费、采用 MIT 许可证的开发环境；Paseo 是自托管、采用 Apache-2.0 许可证的守护进程；T3 Code 是采用 MIT 许可证的控制界面，也提供网页应用。
+
+请参阅 [Paradev 与 Orca 对比](/compare/superset-vs-orca)、[Paradev 与 Paseo 对比](/compare/superset-vs-paseo)和 [Paradev 与 T3 Code 对比](/compare/superset-vs-t3-code)。
+
+## 如何选择
+
+- **只用一家厂商的智能体**：使用该厂商的应用。Codex 用户有 ChatGPT 应用，Cursor 用户有 Cursor 的应用，以此类推。如果你在 Paradev 中运行 Claude Code，该会话仍然可以使用 Remote Control。
+- **使用多种不同的智能体**：使用带移动应用的工作区，例如 Paradev，这样一个应用就能覆盖 Claude Code、Codex 和其他智能体。
+- **Android**：Claude 应用覆盖 Claude Code，ChatGPT 应用覆盖 Codex，[Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) 上的 Paradev Android 应用在一个应用中覆盖两者。Orca、Paseo 和 T3 Code 也有 Android 应用。请参阅 [Android 对比表](#which-apps-let-me-check-on-claude-code-and-codex-from-an-android-phone)。
+
+## 让智能体保持可连接
+
+所有在你自己机器上运行智能体的方案，都需要这台机器保持唤醒和在线。如果需要始终在线，请在专用机器上运行智能体，例如 Mac mini 或 Linux 服务器。在 Paradev 中，可以通过独立 CLI 运行主机服务，这样即使关闭桌面应用，它也能保持可连接；请参阅 [Keep Agents Running](https://docs.paradev.com/keep-agents-running)。你也可以通过[自带云端（Bring Your Own Cloud）](https://docs.paradev.com/bring-your-own-cloud)在自己云账号中的 Linux 服务器上运行 Paradev 主机，或使用无需连接你自己电脑的 Paradev 云端工作区。
+
+## 常见问题
+
+### 我可以在手机上运行 Claude Code 吗？
+
+可以。Claude Code 为你电脑上的会话提供 Remote Control。Paradev 的 iPhone、iPad 和 Android 应用也会显示在你添加的任何主机或云端工作区中运行的 Claude Code 会话，并与你的其他智能体并列显示。
+
+### 我可以在同一个会话上同时使用 Claude Code Remote Control 和 Paradev 的移动应用吗？
+
+可以。在 Paradev 工作区中启动 Claude Code，然后输入 `/remote-control`。Claude 应用会跟进该会话，Paradev 的移动应用则会把同一个终端与你的其他智能体并列显示。请保持终端打开；关闭它的最后一个窗格会结束该会话。
+
+### 哪些应用可以在 Android 手机上查看并回复 Claude Code 和 Codex？
+
+Android 版 Claude 应用通过 Remote Control 跟进你电脑上的 Claude Code 会话，Android 版 ChatGPT 应用则控制运行 ChatGPT 桌面应用的 Mac 或 Windows 电脑上的 Codex。Paradev 的 Android 应用已在 Google Play 上架，搭配 Paradev Pro 计划使用，可以在一个应用中显示这两种智能体：在电脑上开启远程访问，在手机上用同一账号登录，然后打开工作区即可阅读会话并回复。Orca、Paseo 和 T3 Code 也有 Android 应用。
+
+### 我可以在手机上控制自己电脑上的 Codex 吗？
+
+可以。自 2026 年 9 月 29 日起，ChatGPT iOS 应用可以与运行 ChatGPT 桌面应用的 Mac 或 Windows 电脑配对，并在那台电脑上启动、引导和审查 Codex 任务。
+
+### 有没有一个应用能管理我所有的编码智能体？
+
+能运行任何智能体的工作区（例如 Paradev）可以让你用一个移动应用管理所有智能体。厂商应用只覆盖自家的智能体。
+
+### 智能体是在我的手机上运行的吗？
+
+不是。在这里介绍的每一种方案中，智能体都运行在电脑或云端，你的手机只是一个遥控器和审查界面。

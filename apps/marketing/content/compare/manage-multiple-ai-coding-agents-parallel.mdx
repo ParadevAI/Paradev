@@ -1,8 +1,8 @@
 ---
 title: "How to Run and Manage Multiple AI Coding Agents in Parallel"
-description: "Run several AI coding agents at once with Git worktrees and persistent terminals: set up separate workspaces, orchestrate the sessions, and switch tasks without losing context."
+description: "How to run several coding agents at once: a worktree per task, one session per workspace, and a review queue, by hand or in Paradev."
 date: 2026-10-14
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-07
 type: "tutorial"
 competitors:
   - claude-code
@@ -17,6 +17,8 @@ keywords:
   - multiple claude code and codex sessions
   - coding agent orchestration
   - git worktrees coding agents
+  - run coding agents remotely
+  - scheduled coding agents
 ---
 
 Running one coding agent is easy. Running four at once, on the same repository, is where most setups break down: agents overwrite each other's files, terminals pile up, and it becomes hard to tell which agent is waiting for an answer. This guide covers the workflow that keeps parallel agents manageable, in three parts:
@@ -64,7 +66,7 @@ With separate worktrees in place, start one agent per workspace. Scope each task
 
 - **Launch any agent per workspace.** Claude Code, Codex, Cursor's agent, Antigravity CLI, Copilot CLI, Amp, OpenCode, and more are built-in agents; any other CLI agent can be added as a custom command. Each runs on your own subscription or API key, and Paradev does not proxy model calls. Paradev starts the agent's real CLI in a real terminal, so its own commands still work, such as Claude Code's `/remote-control` and `/schedule` or Codex's `/review`.
 - **Mix agents on one repository.** Give one task to Claude Code and another to Codex, or give the same task to both and keep the better result. See [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side).
-- **Start work from outside the app.** The CLI creates a workspace and starts an agent with a prompt in one command (`superset ws create --agent claude --prompt "..."`), and the MCP server lets other agents do the same. Scheduled [automations](https://docs.paradev.com/automations) run an agent on a host you choose.
+- **Start work from outside the app.** The CLI creates a workspace and starts an agent with a prompt in one command (`paradev ws create --agent claude --prompt "..."`), and the MCP server lets other agents do the same. Scheduled [automations](https://docs.paradev.com/automations) run an agent on a host you choose.
 - **Run on more than one machine.** Remote Access adds a macOS or Linux machine as a host, so long-running agents keep working when your laptop sleeps. See [Where to Run Coding Agents](/compare/where-to-run-coding-agents).
 
 ## 3. Manage Context and Task Switching
@@ -75,12 +77,27 @@ The cost of parallel agents is attention: knowing which agent needs you, and pic
 
 **In Paradev:**
 
-- **See status at a glance.** The sidebar shows which agents are working, need input, or are done, and you get a notification when an agent needs you. The Workspaces page groups every workspace by state: Needs attention, Working, Needs review, Idle, and Merged.
+- **See status at a glance.** The sidebar shows which agents are working, need input, or are done, and you get a notification when an agent needs you. The Workspaces board sorts every workspace into columns by state: Idle, Working, Needs attention, Finished · unread, In review, Merged, and Deleted.
 - **Switch tasks, not tabs.** Each workspace keeps its own terminal, diff, and browser preview, so moving between tasks means moving between workspaces.
 - **Keep sessions running.** Terminals run in a background daemon, so agents keep running when you close or update the app, and reattach with their scrollback. See [Keep Agents Running](https://docs.paradev.com/keep-agents-running).
 - **Resume and hand off.** Supported agents resume their session after a restart, and you can continue a session with a different agent when one gets stuck.
 - **Review each task on its own.** The Changes pane shows the workspace's diff and commits, pushes, and opens a pull request. The Pull Requests view shows CI checks and sends line comments back to the agent.
 - **Check in away from your desk.** The [iPhone, iPad, and Android app](/mobile) shows the agents running on your hosts, so you can answer one or review a diff from your phone.
+
+## How do I run agents on a remote machine or in a cloud workspace?
+
+Move the agents off your laptop when a task runs longer than you stay at your desk. An agent on your laptop pauses while the laptop sleeps. An agent on an always-on machine keeps working.
+
+- **Your own machine.** Turn on Remote Access on a Mac mini or Linux server to add it as a host, then pick it in the device picker when you create a workspace. Remote Access needs Pro. See [how to run coding agents on a remote machine](/compare/run-coding-agents-on-remote-machine).
+- **A cloud workspace.** Paradev runs the workspace in its own cloud sandbox, with your own agent sign-ins. It needs the Team or Ultra plan and GitHub connected. See [cloud workspaces that keep coding agents running](/compare/keep-coding-agents-running-in-cloud-workspaces).
+
+## How do I check on agents and reply from my phone?
+
+Use the Paradev app for iPhone, iPad, or Android. It opens the same workspaces as your computer: a dot on each workspace shows an agent that needs permission, failed, or finished, and you can answer it, start a new agent, or review its diff. You need Pro, iOS 26 or iPadOS 26 or later on Apple devices, and a host that stays online or a cloud workspace. See [how to monitor coding agents from an iPhone](/compare/monitor-coding-agents-from-iphone) and [coding agent mobile apps compared](/compare/coding-agent-mobile-apps).
+
+## How do I run agents on a schedule?
+
+Create an automation. It runs an agent session on a schedule, such as weekdays at 9:00 AM, or when an event arrives from GitHub, Slack, Linear, or Sentry. You pick the agent and the device: a host or a cloud workspace. Each run makes a workspace you or a teammate can open, review, and continue, and the Run History tab records every run. Automations need a Pro or Enterprise subscription; Team and Ultra include everything in Pro. A host target must be online when the run fires, and a Cloud target runs in a new cloud workspace or in an existing one you pick. See [scheduled coding agents](/compare/scheduled-coding-agents).
 
 ## A Workflow That Holds Up
 
@@ -101,7 +118,7 @@ In Paradev, each task is a workspace with its own terminals, Changes pane, and b
 
 ## Other Tools for Parallel Agents
 
-- **Conductor:** a Mac app for Claude Code, Codex, Cursor, and OpenCode. It is joining Meta and is closed to new users, and Conductor Cloud shuts down on November 20, 2026. Existing users can move to Paradev from the [Mac app](https://docs.paradev.com/migrate-from-conductor) or from [Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+- **Conductor:** a Mac app with cloud workspaces for Claude Code, Codex, Cursor, OpenCode, and other agents. It joined Meta in November 2026, and its [changelog](https://www.conductor.build/changelog) says it is not shutting down. To move to Paradev, see the guides for the [Mac app](https://docs.paradev.com/migrate-from-conductor) and [Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
 - **Orca:** a free, open-source environment for macOS, Windows, and Linux
 - **Herdr:** a terminal runtime where agents keep running when clients disconnect
 - **Do it yourself:** Git worktrees plus tmux, which works anywhere but leaves setup, status, and review to you
@@ -136,7 +153,7 @@ Yes. Paradev is a desktop app for macOS, with an experimental Linux build. Agent
 
 ### How do I see which agents need input across several repositories?
 
-Add each repository as a project. The Paradev sidebar groups workspaces by project and marks agents that are working, waiting for input, or done. The Workspaces page shows every workspace across projects by state, with filters for project, agent, and device.
+Add each repository as a project. The Paradev sidebar groups workspaces by project and marks agents that are working, waiting for input, or done. The Workspaces board shows every workspace across projects by state, with filters for project, agent, and device.
 
 ### What should a five-person team evaluate for parallel agents?
 

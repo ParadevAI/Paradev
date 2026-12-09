@@ -53,11 +53,11 @@ export function buildWatchPrompt({
 	});
 
 	lines.push(
-		`If you do not already have the source, run: superset pages pull ${slug} > page.html`,
+		`If you do not already have the source, run: paradev pages pull ${slug} > page.html`,
 		"Fix the source, republish it onto this page, then reply on each thread you addressed:",
-		`  superset pages publish <file> --page ${pageId}`,
-		'  superset pages comments reply --thread <id> "…"',
-		"  superset pages comments resolve --thread <id>",
+		`  paradev pages publish <file> --page ${pageId}`,
+		'  paradev pages comments reply --thread <id> "…"',
+		"  paradev pages comments resolve --thread <id>",
 		`Republish with --page ${pageId}. Publishing without it creates a second page, and the link the reader already has keeps showing this one.`,
 		"Not every comment needs an answer. Leave anything that does not ask for one, and do not resolve what you did not fix.",
 	);

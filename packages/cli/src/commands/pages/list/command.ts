@@ -1,9 +1,10 @@
-import { number, string, table } from "@superset/cli-framework";
+import { boolean, number, string, table } from "@superset/cli-framework";
 import { readPublicEnv } from "@superset/shared/public-env";
+import { pagesList } from "@superset/tools/operations/pages/list";
 import { PAGE_LIST_MAX_LIMIT } from "@superset/trpc/page-schema";
 import { type CliContext, command } from "../../../lib/command";
 import { listWorkspacesOnHost } from "../../../lib/host-workspaces";
-import { fetchAllPages, fetchPageList } from "../pageList";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { resolveWorkspaceId } from "../workspaceRef";
 
 interface WorkspaceLink {
@@ -97,6 +98,7 @@ export default command({
 				`Return one batch of this many pages (1-${PAGE_LIST_MAX_LIMIT}) plus a cursor, instead of every page`,
 			),
 		cursor: string().desc("Continue from a previous run's nextCursor"),
+		archived: boolean().desc("List archived pages instead of active ones"),
 	},
 	run: async ({ ctx, options }) => {
 		const asked = options.workspace !== undefined;
@@ -113,13 +115,35 @@ export default command({
 		const query = {
 			...(workspaceId ? { workspaceId } : {}),
 			...(options.search ? { search: options.search } : {}),
+			...(options.archived ? { archived: true } : {}),
 			...(options.limit !== undefined ? { limit: options.limit } : {}),
 		};
 
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const fetchPage = async (pageQuery: typeof query, cursor?: string) =>
+			(await runOperation(pagesList, { ...pageQuery, cursor }, tools))
+				.data as unknown as { items: PageRow[]; nextCursor: string | null };
+
 		const drains = options.limit === undefined && options.cursor === undefined;
-		const result = drains
-			? { items: await fetchAllPages<PageRow>(ctx, query), nextCursor: null }
-			: await fetchPageList<PageRow>(ctx, query, options.cursor);
+		let result: { items: PageRow[]; nextCursor: string | null };
+		if (drains) {
+			const items: PageRow[] = [];
+			let cursor: string | undefined;
+			do {
+				const batch = await fetchPage(
+					{ limit: PAGE_LIST_MAX_LIMIT, ...query },
+					cursor,
+				);
+				items.push(...batch.items);
+				cursor = batch.nextCursor ?? undefined;
+			} while (cursor);
+			result = { items, nextCursor: null };
+		} else {
+			result = await fetchPage(query, options.cursor);
+		}
 
 		// Naming a workspace costs a cloud call and a host call, and the host one
 		// waits on a machine that may be asleep. Under `--quiet` only ids are

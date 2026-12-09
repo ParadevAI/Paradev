@@ -1,6 +1,9 @@
 export * from "./manifests.generated";
 
+import { CANONICAL_URLS } from "../app-identity";
 import type { OrganizationRole } from "../auth/roles/roles";
+import { withOwnDomainTwins } from "../own-domains";
+import { BUNDLED_SKILLS } from "./bundled-skills.generated";
 import { firstPartyManifest } from "./manifests.generated";
 
 export const DEFAULT_MARKETPLACE = "superset";
@@ -230,7 +233,12 @@ function externalMatchesConfig(
 			if (sameEndpoint(config.url, server.url)) return true;
 		} else {
 			const catalogHost = urlHost(config.url);
-			if (catalogHost !== null && catalogHost === urlHost(server.url))
+			const serverHost = urlHost(server.url);
+			if (
+				catalogHost !== null &&
+				serverHost !== null &&
+				withOwnDomainTwins([catalogHost]).includes(serverHost)
+			)
 				return true;
 		}
 	}
@@ -246,9 +254,10 @@ function externalMatchesConfig(
 
 /**
  * Whether one catalog server is already covered by an entry the user wrote
- * themselves — matched by name, remote URL hostname (the full endpoint for a
- * plugin proxy URL, which all share one host), or the npm package a
- * stdio server runs (people name servers freely, e.g. "linear-server").
+ * themselves — matched by name, remote URL hostname (our own root domains
+ * count as one host; the full endpoint for a plugin proxy URL, which all
+ * share one host), or the npm package a stdio server runs (people name
+ * servers freely, e.g. "linear-server").
  * The materializer skips satisfied servers so installing never duplicates.
  */
 export function isServerSatisfiedExternally(
@@ -288,41 +297,7 @@ export function getPluginComponentKinds(
  * these read-only on its Skills tab; they are not installable units in the
  * MVP.
  */
-export const SUPERSET_MANAGED_SKILLS = [
-	{
-		name: "10x",
-		description: "Personalized audit of Paradev features you're not using yet",
-	},
-	{
-		name: "automate",
-		description: "Turn a recurring chore into a Paradev automation",
-	},
-	{
-		name: "browser",
-		description: "Drive web pages from the in-app browser panes",
-	},
-	{
-		name: "computer",
-		description: "Drive native desktop apps and system browsers",
-	},
-	{
-		name: "contribute",
-		description: "Set up an open-source contribution to Paradev",
-	},
-	{ name: "doctor", description: "Diagnose and fix Paradev problems" },
-	{ name: "feedback", description: "Report bugs and request features" },
-	{
-		name: "orchestrate",
-		description: "Coordinate multiple coding agents across workspaces",
-	},
-	{
-		name: "plugins",
-		description:
-			"Install plugins, connect their accounts, and call their MCP tools",
-	},
-	{ name: "setup", description: "Make a repository Paradev-ready" },
-	{ name: "standup", description: "Digest of what your Paradev agents did" },
-] as const;
+export const SUPERSET_MANAGED_SKILLS = BUNDLED_SKILLS;
 
 export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	{
@@ -331,7 +306,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		description: "Manage Paradev workspaces, tasks, and automations",
 		interface: { displayName: "Paradev", category: "Productivity" },
 		mcpServers: {
-			superset: { type: "http", url: "https://api.superset.sh/mcp" },
+			superset: { type: "http", url: CANONICAL_URLS.MCP },
 		},
 		skills: SUPERSET_MANAGED_SKILLS.map((skill) => skill.name),
 		featured: true,
@@ -563,6 +538,24 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 				type: "http",
 				url: "https://mcp.pscale.dev/mcp/planetscale",
 			},
+		},
+	},
+	{
+		name: "axiom",
+		version: "1.0.0",
+		description: "Query production logs, traces and metrics",
+		interface: { displayName: "Axiom", category: "Developer tools" },
+		mcpServers: {
+			axiom: { type: "http", url: "https://mcp.axiom.co/mcp" },
+		},
+	},
+	{
+		name: "traceroot",
+		version: "1.0.0",
+		description: "Debug AI agents with production traces",
+		interface: { displayName: "TraceRoot", category: "Developer tools" },
+		mcpServers: {
+			traceroot: { type: "http", url: "https://mcp.traceroot.ai/mcp" },
 		},
 	},
 	{

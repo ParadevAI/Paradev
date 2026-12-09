@@ -1,0 +1,79 @@
+{
+	"$schema": "https://openapi.vercel.sh/vercel.json",
+	"functions": {
+		"src/app/api/cloud-workspaces/jobs/reap-retention/route.ts": {
+			"experimentalTriggers": [{ "type": "schedule/v1beta" }]
+		},
+		"src/app/api/jobs/scheduled/route.ts": {
+			"experimentalTriggers": [{ "type": "schedule/v1beta" }]
+		},
+		"src/app/api/cloud-workspaces/jobs/reap-retention-item/route.ts": {
+			"experimentalTriggers": [
+				{
+					"type": "queue/v2beta",
+					"topic": "cloud-workspace-cleanup",
+					"maxConcurrency": 4,
+					"maxDeliveries": 1
+				}
+			]
+		}
+	},
+	"schedules": {
+		"cloud-workspace-cleanup": {
+			"schedule": "*/15 * * * *",
+			"function": "api/cloud-workspaces/jobs/reap-retention"
+		},
+		"reconcile-usage": {
+			"schedule": "*/30 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"renew-chatgpt-sign-ins": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"environment-daily-builds": {
+			"schedule": "0 9 * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"purge-expired-deletions": {
+			"schedule": "0 6 * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"automations-evaluate": {
+			"schedule": "* * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"ingest-enforce-retention": {
+			"schedule": "*/5 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"ingest-maintain-partitions": {
+			"schedule": "0 3 * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"integrations-suspend": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"files-sweep": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"linear-refresh-tokens": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"linear-sweep-abandoned": {
+			"schedule": "*/5 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"teams-renew-subscriptions": {
+			"schedule": "0 * * * *",
+			"function": "api/jobs/scheduled"
+		},
+		"google-renew-watches": {
+			"schedule": "0 6 * * *",
+			"function": "api/jobs/scheduled"
+		}
+	}
+}

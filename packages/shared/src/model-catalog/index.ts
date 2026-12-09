@@ -10,12 +10,21 @@ export type ModelMetadata = {
 	status?: string;
 };
 
+export type CatalogEffort = {
+	id: string;
+	label: string;
+	/** The model id a launch at this level runs, when each level is its own model. */
+	model?: string;
+};
+
 export type CatalogModel = {
 	id: string;
 	label: string;
 	description?: string;
 	group?: string;
 	metadata?: ModelMetadata;
+	/** Effort levels the agent reported for this model. Absent means unknown. */
+	efforts?: CatalogEffort[];
 };
 
 export type AgentModelCatalog = {
@@ -26,6 +35,8 @@ export type AgentModelCatalog = {
 	defaultModel?: { id: string; label: string };
 	/** The reasoning effort a launch without an effort override runs at. */
 	defaultEffort?: { id: string; label: string };
+	/** The effort levels the default model accepts, when the runtime says. */
+	defaultEfforts?: CatalogEffort[];
 };
 
 export type ModelFilters = {
@@ -104,4 +115,17 @@ export function uniqueModels(models: readonly CatalogModel[]): CatalogModel[] {
 		seen.add(model.id);
 		return true;
 	});
+}
+
+/** The family and level a per-level model id belongs to, when the catalog folds it into one. */
+export function findModelLevel(
+	models: readonly CatalogModel[],
+	id: string,
+): { model: CatalogModel; effort: CatalogEffort } | undefined {
+	if (models.some((model) => model.id === id)) return undefined;
+	for (const model of models) {
+		const effort = model.efforts?.find((option) => option.model === id);
+		if (effort) return { model, effort };
+	}
+	return undefined;
 }

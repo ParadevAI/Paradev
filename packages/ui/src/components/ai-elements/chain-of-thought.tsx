@@ -137,7 +137,7 @@ export const ChainOfThoughtStep = memo(
 				className={cn(
 					"flex gap-2 text-sm",
 					statusStyles[status],
-					"fade-in-0 slide-in-from-top-2 animate-in",
+					"fade-in-0 slide-in-from-top-2 animate-in motion-reduce:animate-none",
 					className,
 				)}
 				{...props}
@@ -196,7 +196,7 @@ export const ChainOfThoughtContent = memo(
 				<CollapsibleContent
 					className={cn(
 						"mt-2 space-y-3",
-						"data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:slide-in-from-top-2 text-popover-foreground outline-none data-[state=closed]:animate-out data-[state=open]:animate-in",
+						"data-[state=closed]:fade-out-0 data-[state=closed]:slide-out-to-top-2 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-2 motion-reduce:animate-none! text-popover-foreground outline-none data-[state=closed]:animate-out data-[state=open]:animate-in",
 						className,
 					)}
 					{...props}

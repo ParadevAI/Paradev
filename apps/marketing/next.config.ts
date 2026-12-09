@@ -152,6 +152,11 @@ const config: NextConfig = {
 				source: "/ingest/decide",
 				destination: "https://us.i.posthog.com/decide",
 			},
+			// The proxy skips paths with a dot, so these never reach /en.
+			{
+				source: "/:index(blog|compare)/llms.txt",
+				destination: "/en/:index/llms.txt",
+			},
 		];
 	},
 
@@ -187,7 +192,7 @@ const config: NextConfig = {
 			},
 			{
 				source: "/mcp",
-				destination: `${CANONICAL_URLS.API}/mcp`,
+				destination: CANONICAL_URLS.MCP,
 				permanent: false,
 			},
 			{
@@ -233,6 +238,11 @@ const config: NextConfig = {
 			{
 				source: "/docs/:path*",
 				destination: `${docsUrl}/:path*`,
+				permanent: true,
+			},
+			{
+				source: "/recipes/:path+",
+				destination: `${docsUrl}/recipes/:path+`,
 				permanent: true,
 			},
 			...buildLegacyRedirects({ locales: SUPPORTED_LOCALES, docsUrl }),
