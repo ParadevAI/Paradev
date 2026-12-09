@@ -922,19 +922,21 @@ export async function wakeSandbox(args: {
 			: null;
 		const serving = host === "serving";
 		const probeAt = clock.now();
-		const crashed =
-			host === "not listening" &&
+		const dead =
+			wasRunning &&
+			!serving &&
 			args.claim.workspaceDrive &&
 			!(await providerStep("check commands", () =>
 				answersCommands(sandbox, clock),
 			));
-		if (crashed) {
+		if (dead && host === "not listening") {
 			throw new SandboxCrashedError(args.providerSandboxId, {
 				edge: host,
 				edgeMs: probeAt - edgeAt,
 				probeMs: clock.now() - probeAt,
 			});
 		}
+		if (dead) throw new CloudWorkspaceNotStartedError();
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.
 		await Sentry.startSpan(

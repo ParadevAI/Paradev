@@ -1,5 +1,6 @@
 import {
 	afterAll,
+	afterEach,
 	beforeAll,
 	beforeEach,
 	describe,
@@ -974,6 +975,9 @@ describe("a running drive-layout box whose host does not answer", () => {
 	let elapsed = 0;
 	let edge: "not listening" | "down" = "not listening";
 	const calls: string[] = [];
+	afterEach(() => {
+		edge = "not listening";
+	});
 	stub(Sandbox, {
 		get: async () => ({
 			status: "running",
@@ -1055,14 +1059,21 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).toEqual(["run true"]);
 	});
 
-	test("while Vercel's edge gives no answer, no command probe runs: the boot runs again", async () => {
+	test("while Vercel's edge gives no answer, one that answers commands is booting: the boot runs again", async () => {
 		commands = "answer";
 		edge = "down";
 		calls.length = 0;
 		await expect(wake()).rejects.toThrow("stop after the boot");
-		edge = "not listening";
-		expect(calls).not.toContain("run true");
+		expect(calls).toContain("run sudo");
 		expect(calls).not.toContain("stop");
+	});
+
+	test("while Vercel's edge gives no answer, one whose command fails fails the wake at once: nothing written, nothing stopped", async () => {
+		commands = "500";
+		edge = "down";
+		calls.length = 0;
+		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		expect(calls).toEqual(["run true"]);
 	});
 
 	test("a box without a drive is never probed: its failed boot is not a crash", async () => {
