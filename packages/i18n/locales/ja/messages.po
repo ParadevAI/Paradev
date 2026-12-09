@@ -14956,11 +14956,11 @@ msgstr "アクティブなターミナル用の複数行プロンプト入力を
 msgid "Open a new {label} chat?"
 msgstr "新しい {label} チャットを開きますか？"
 
+msgid "Open a pull or merge request to view review status, checks, and comments."
+msgstr "プルリクエストまたはマージリクエストを開いて、レビュー状況、チェック、コメントを表示します。"
+
 msgid "Open a pull request that adds it to the Paradev repository. We review it and add it to the marketplace."
 msgstr "Paradevリポジトリにプラグインを追加するプルリクエストを開いてください。レビューしてマーケットプレイスに追加します。"
-
-msgid "Open a pull request to view review status, checks, and comments."
-msgstr "プルリクエストを開くと、レビュー状態、チェック、コメントを確認できます。"
 
 msgid "Open actions menu"
 msgstr "アクションメニューを開く"
@@ -15016,8 +15016,8 @@ msgstr "Claude Code、Codex、OpenCode、Pi のセッションをチャットと
 msgid "Open Command Palette"
 msgstr "コマンドパレットを開く"
 
-msgid "Open comment on GitHub"
-msgstr "GitHubでコメントを開く"
+msgid "Open comment on {providerName}"
+msgstr "{providerName}でコメントを開く"
 
 msgid "Open DevTools"
 msgstr "DevToolsを開く"
@@ -15210,6 +15210,9 @@ msgstr "メニューを開く"
 
 msgid "Open navigation"
 msgstr "ナビゲーションを開く"
+
+msgid "Open on {providerName}"
+msgstr "{providerName}で開く"
 
 msgid "Open on GitHub"
 msgstr "GitHubで開く"
@@ -24072,6 +24075,9 @@ msgstr "もっと見る"
 
 msgid "View name"
 msgstr "ビュー名"
+
+msgid "View on {providerName}"
+msgstr "{providerName}で表示"
 
 msgid "View on GitHub"
 msgstr "GitHubで表示"
