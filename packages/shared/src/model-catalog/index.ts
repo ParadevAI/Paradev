@@ -152,14 +152,6 @@ function siblingsOf<T extends VariantModel>(
 	return models.filter((entry) => entry.variant?.base === base);
 }
 
-function hasTraits(model: VariantModel, traits: ModelTraits): boolean {
-	return MODEL_TRAITS.every(
-		(trait) =>
-			traits[trait] === undefined ||
-			(model.variant?.[trait] ?? false) === traits[trait],
-	);
-}
-
 /** One entry per base model: the sibling without traits when there is one. */
 export function collapseModelVariants<T extends VariantModel>(
 	models: readonly T[],
@@ -170,10 +162,11 @@ export function collapseModelVariants<T extends VariantModel>(
 		if (!variant) return [model];
 		if (seen.has(variant.base)) return [];
 		seen.add(variant.base);
-		const plain =
-			siblingsOf(models, model).find((entry) =>
-				hasTraits(entry, { fast: false, thinking: false }),
-			) ?? model;
+		const traitsOn = (entry: T) =>
+			MODEL_TRAITS.filter((trait) => entry.variant?.[trait]).length;
+		const plain = siblingsOf(models, model).reduce((best, entry) =>
+			traitsOn(entry) < traitsOn(best) ? entry : best,
+		);
 		return [{ ...plain, label: variant.label }];
 	});
 }
@@ -194,13 +187,12 @@ export function modelTraitToggles(
 	models: readonly VariantModel[],
 	id: string,
 ): ModelTraits {
-	const model = models.find((entry) => entry.id === id);
-	if (!model?.variant) return {};
-	const siblings = siblingsOf(models, model);
+	const variant = models.find((entry) => entry.id === id)?.variant;
+	if (!variant) return {};
 	const toggles: ModelTraits = {};
 	for (const trait of MODEL_TRAITS) {
-		const values = new Set(siblings.map((entry) => entry.variant?.[trait]));
-		if (values.size > 1) toggles[trait] = model.variant[trait];
+		if (pickModelVariant(models, id, { [trait]: !variant[trait] }) !== id)
+			toggles[trait] = variant[trait];
 	}
 	return toggles;
 }

@@ -186,4 +186,38 @@ describe("model variants", () => {
 			pickModelVariant(onlyTraits, row, {}, modelTraitsOf(models, "sonnet")),
 		).toBe(pickModelVariant(onlyTraits, row, {}));
 	});
+
+	test("an always-thinking model collapses to its sibling without Fast", () => {
+		const thinking = {
+			base: "sonnet",
+			label: "Sonnet Thinking",
+			thinking: true,
+		};
+		const models = [
+			{ id: "sonnet-tf", label: "", variant: { ...thinking, fast: true } },
+			{ id: "sonnet-t", label: "", variant: { ...thinking, fast: false } },
+		];
+		expect(collapsedModelId(models, "sonnet-tf")).toBe("sonnet-t");
+	});
+
+	test("a toggle that cannot reach a listed model is not offered", () => {
+		const plain = { base: "gpt", label: "GPT" };
+		const models = [
+			{
+				id: "gpt",
+				label: "",
+				variant: { ...plain, fast: false, thinking: false },
+			},
+			{
+				id: "gpt-tf",
+				label: "",
+				variant: { ...plain, fast: true, thinking: true },
+			},
+		];
+		expect(modelTraitToggles(models, "gpt")).toEqual({});
+		expect(modelTraitToggles(models, "gpt-tf")).toEqual({
+			fast: true,
+			thinking: true,
+		});
+	});
 });
