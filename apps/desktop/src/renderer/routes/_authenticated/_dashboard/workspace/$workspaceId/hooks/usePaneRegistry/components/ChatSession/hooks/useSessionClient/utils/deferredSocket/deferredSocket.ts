@@ -1,9 +1,8 @@
 import type { StreamSocket } from "@superset/chat/client";
 
-/** A stream socket that dials once its token is known; until then it is still connecting. */
 export function deferredSocket(
 	token: Promise<string | null>,
-	dial: (token: string | null) => StreamSocket,
+	dial: (token: string | null) => StreamSocket | null,
 ): StreamSocket {
 	let inner: StreamSocket | null = null;
 	let closed = false;
@@ -17,13 +16,19 @@ export function deferredSocket(
 			inner?.close();
 		},
 	};
-	void token.then((value) => {
-		if (closed) return;
-		inner = dial(value);
-		inner.onopen = (...args) => socket.onopen?.(...args);
-		inner.onmessage = (...args) => socket.onmessage?.(...args);
-		inner.onclose = (...args) => socket.onclose?.(...args);
-		inner.onerror = (...args) => socket.onerror?.(...args);
-	});
+	const fail = () => {
+		if (!closed) socket.onclose?.();
+	};
+	token
+		.then((value) => {
+			if (closed) return;
+			inner = dial(value);
+			if (!inner) return fail();
+			inner.onopen = (...args) => socket.onopen?.(...args);
+			inner.onmessage = (...args) => socket.onmessage?.(...args);
+			inner.onclose = (...args) => socket.onclose?.(...args);
+			inner.onerror = (...args) => socket.onerror?.(...args);
+		})
+		.catch(fail);
 	return socket;
 }

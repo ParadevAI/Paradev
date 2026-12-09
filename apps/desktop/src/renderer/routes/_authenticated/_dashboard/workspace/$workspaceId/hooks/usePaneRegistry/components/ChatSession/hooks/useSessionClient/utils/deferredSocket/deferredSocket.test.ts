@@ -50,3 +50,18 @@ test("a socket closed before its token lands never dials", async () => {
 	await ticket.promise;
 	expect(dials).toBe(0);
 });
+
+test("a socket that cannot dial, or whose dial throws, closes instead of hanging", async () => {
+	let closes = 0;
+	for (const dial of [
+		() => null,
+		() => {
+			throw new Error("bad url");
+		},
+	]) {
+		const socket = deferredSocket(Promise.resolve(null), dial);
+		socket.onclose = () => closes++;
+		await Bun.sleep(0);
+	}
+	expect(closes).toBe(2);
+});

@@ -14,6 +14,7 @@ import { useEffect, useMemo } from "react";
 import {
 	resolveHostServiceHeaders,
 	resolveHostServiceWsToken,
+	usesRelayJwt,
 } from "renderer/lib/host-service-auth";
 import { deferredSocket } from "./utils/deferredSocket";
 
@@ -44,6 +45,7 @@ export function useChatWiring(): ChatWiring {
 		const transport = chatTransportFor(hostUrl);
 		const createSocket = (url: string): StreamSocket =>
 			deferredSocket(resolveHostServiceWsToken(hostUrl), (token) => {
+				if (!token && !usesRelayJwt(hostUrl)) return null;
 				const wsUrl = new URL(url);
 				wsUrl.protocol = wsUrl.protocol === "https:" ? "wss:" : "ws:";
 				if (token) wsUrl.searchParams.set("token", token);
