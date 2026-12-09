@@ -25,16 +25,6 @@ export const credentials = () => ({
 const box = (name: string) =>
 	Sandbox.get({ ...credentials(), name, resume: false });
 
-/** Scratch boxes are platform cost, never the customer's: a fork would otherwise keep the golden's tags. */
-const scratchBox = {
-	timeout: 60 * 60 * 1000,
-	env: {},
-	persistent: false,
-	resources: { vcpus: 4 },
-	tags: sandboxTags({ kind: SANDBOX_KINDS.internal }),
-};
-
-/** The project's name; throws unless the token reaches exactly this project. */
 export async function assertProject(expected: string): Promise<string> {
 	const { token, teamId, projectId } = credentials();
 	const res = await fetch(
@@ -60,7 +50,11 @@ export const driveMount = (drive: string): SandboxMounts => ({
 export const agentsMount = (drive: string | null): SandboxMounts =>
 	drive ? { [SANDBOX_PATHS.agents]: { drive, mode: "snapshot" } } : {};
 
-/** An image box, or with `golden` a fork of it that never boots. No network: a golden's docker data may hold restart-always containers. */
+/**
+ * An image box, or with `golden` a fork of it that never boots. Tagged internal: a fork would
+ * otherwise keep the golden's customer tags. No network: a golden's docker data may hold
+ * restart-always containers.
+ */
 export function createScratch(args: {
 	name: string;
 	region: string;
@@ -70,7 +64,11 @@ export function createScratch(args: {
 }): Promise<Sandbox> {
 	const common = {
 		...credentials(),
-		...scratchBox,
+		timeout: 60 * 60 * 1000,
+		env: {},
+		persistent: false,
+		resources: { vcpus: 4 },
+		tags: sandboxTags({ kind: SANDBOX_KINDS.internal }),
 		name: args.name,
 		mounts: args.mounts,
 		networkPolicy: "deny-all" as const,

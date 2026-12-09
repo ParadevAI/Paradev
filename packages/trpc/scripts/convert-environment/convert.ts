@@ -33,12 +33,13 @@ import type { Run } from "./scratch";
 const WORK = `${SANDBOX_PATHS.workspaceDrive}/.convert`;
 const MOVE_LIMIT_MS = 40 * 60 * 1000;
 const HOST_READY_LIMIT_MS = 45_000;
-export const CHECK_NAMES =
+/** Work files stay under /tmp, which the root diff skips. */
+const TMP = "/tmp/convert";
+const CHECK_NAMES =
 	"overlay dpkg-audit packages executables host-ready home workspace".split(
 		" ",
 	);
 
-/** The run cannot go on, and nothing it would do could change that. */
 export class Refusal extends Error {}
 
 export interface Moved {
@@ -49,13 +50,12 @@ export interface Moved {
 		upperPaths: number;
 		whiteouts: number;
 		conflicts: string[];
-		statusAdded: number;
+		statusFromGolden: number;
 	};
 }
 
 const onBox = (file: string) => readFile(join(import.meta.dir, "on-box", file));
 
-/** `name value...` lines as a record. */
 const fields = (out: string) =>
 	Object.fromEntries(
 		out
@@ -76,11 +76,11 @@ async function manifestOf(run: Run, box: string, image: string, base: Base) {
 	const digest = imageDigest(made.image);
 	if (!digest) throw new Error(`${box} reports no image digest`);
 	await boot(box, base.conf);
-	await upload(box, "/root/rootdiff.py", await onBox("rootdiff.py"));
-	await mustRun(box, "python3 -I /root/rootdiff.py manifest / /root/m.tsv");
+	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
+	await mustRun(box, `python3 -I ${TMP}/rootdiff.py manifest / ${TMP}/m.tsv`);
 	const manifest = {
 		digest,
-		tsv: await download(box, "/root/m.tsv"),
+		tsv: await download(box, `${TMP}/m.tsv`),
 		status: await download(box, "/var/lib/dpkg/status"),
 	};
 	await deleteSandbox(box, { madeByCaller: true });
@@ -89,13 +89,10 @@ async function manifestOf(run: Run, box: string, image: string, base: Base) {
 
 async function goldenFacts(box: string) {
 	await waitStatus(box, "running");
-	await upload(box, "/root/check/check.sh", await onBox("check.sh"), 0o755);
-	const trees = fields(
-		await mustRun(box, "bash /root/check/check.sh facts /root/check"),
-	);
+	await upload(box, `${TMP}/check.sh`, await onBox("check.sh"), 0o755);
+	const trees = fields(await mustRun(box, `bash ${TMP}/check.sh facts ${TMP}`));
 	return {
-		packages: await download(box, "/root/check/packages"),
-		executables: await download(box, "/root/check/executables"),
+		executables: await download(box, `${TMP}/executables`),
 		home: trees.home,
 		workspace: trees.workspace,
 	};
@@ -104,13 +101,13 @@ async function goldenFacts(box: string) {
 async function move(box: string): Promise<Moved> {
 	await mustRun(
 		box,
-		`rm -f /root/convert.done; nohup bash -c 'bash ${WORK}/move.sh > /root/convert.log 2>&1; echo $? > /root/convert.done' > /dev/null 2>&1 < /dev/null &`,
+		`nohup bash -c 'bash ${WORK}/move.sh > ${TMP}/move.log 2>&1; echo $? > ${TMP}/move.done' > /dev/null 2>&1 < /dev/null &`,
 	);
 	const deadline = Date.now() + MOVE_LIMIT_MS;
 	for (;;) {
-		const done = (await mustRun(box, "cat /root/convert.done || true")).trim();
+		const done = (await mustRun(box, `cat ${TMP}/move.done || true`)).trim();
 		if (done) {
-			const log = (await mustRun(box, "cat /root/convert.log")).trim();
+			const log = (await mustRun(box, `cat ${TMP}/move.log`)).trim();
 			if (done !== "0")
 				throw new Error(`move exited ${done}: ${log.slice(-800)}`);
 			return JSON.parse(log.split("\n").at(-1) ?? "") as Moved;
@@ -129,11 +126,7 @@ export async function forkDrive(run: Run, from: string, to: string) {
 	);
 }
 
-interface Base {
-	region: string;
-	agents: string | null;
-	conf: string;
-}
+type Base = { region: string; agents: string | null; conf: string };
 
 /** Everything --apply does but the record; the converted drive is `<prefix>drive`. */
 export async function testRun(args: {
@@ -206,6 +199,7 @@ export async function testRun(args: {
 		await upload(src, `${WORK}/${file}`, content, mode);
 	}
 	const moved = await move(src);
+	const packages = await download(src, `${WORK}/packages.expected`);
 	await mustRun(
 		src,
 		`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")} ${WORK} && sync`,
@@ -224,7 +218,7 @@ export async function testRun(args: {
 		}),
 	);
 	await upload(chk, "/root/check/check.sh", await onBox("check.sh"), 0o755);
-	await upload(chk, "/root/check/packages", facts.packages);
+	await upload(chk, "/root/check/packages", packages);
 	await upload(chk, "/root/check/executables", facts.executables);
 	const tree = async (path: string) =>
 		(await mustRun(chk, `bash /root/check/check.sh tree ${path}`)).trim();
@@ -256,5 +250,5 @@ export async function testRun(args: {
 			detail: line.replace(/^(PASS|FAIL) ?/, ""),
 		};
 	});
-	return { moved, hostReadyMs, checks, drive };
+	return { moved, checks, drive };
 }

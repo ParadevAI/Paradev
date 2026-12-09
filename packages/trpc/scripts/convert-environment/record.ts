@@ -16,8 +16,6 @@ export type EnvironmentRow = typeof environments.$inferSelect;
 
 /** Written on the promote row of a conversion; `--revert` restores only what it names. */
 const MARK = "convert-environment";
-const marker = (runId: string, golden: string) =>
-	`${MARK} run=${runId} from=${golden}`;
 
 export async function loadEnvironment(id: string) {
 	const environment = await db.query.environments.findFirst({
@@ -53,26 +51,6 @@ export async function loadEnvironment(id: string) {
 	};
 }
 
-const unchanged = (environment: EnvironmentRow) =>
-	and(
-		eq(environments.id, environment.id),
-		eq(environments.sourceRef, environment.sourceRef),
-		isNull(environments.archivedAt),
-	);
-
-/** False when the environment changed meanwhile. */
-export async function setVersion(
-	environment: EnvironmentRow,
-	version: number,
-): Promise<boolean> {
-	const rows = await db
-		.update(environments)
-		.set({ version })
-		.where(unchanged(environment))
-		.returning({ id: environments.id });
-	return rows.length > 0;
-}
-
 /** The same rows as saving a drive workspace as the environment, plus the marker; false when it changed meanwhile. */
 export async function recordConversion(args: {
 	environment: EnvironmentRow;
@@ -89,7 +67,13 @@ export async function recordConversion(args: {
 				sourceRef: args.templateDrive,
 				version: sql`greatest(${environments.version}, ${DRIVE_VERSION})`,
 			})
-			.where(unchanged(environment))
+			.where(
+				and(
+					eq(environments.id, environment.id),
+					eq(environments.sourceRef, environment.sourceRef),
+					isNull(environments.archivedAt),
+				),
+			)
 			.returning({ id: environments.id });
 		if (!row) return false;
 		const repositories = await tx
@@ -108,13 +92,15 @@ export async function recordConversion(args: {
 		});
 		await tx
 			.update(environmentBuilds)
-			.set({ workflowRunId: marker(args.runId, environment.sourceRef) })
+			.set({
+				workflowRunId: `${MARK} run=${args.runId} from=${environment.sourceRef}`,
+			})
 			.where(eq(environmentBuilds.id, args.buildId));
 		return true;
 	});
 }
 
-/** The golden this script replaced with the environment's current template drive, and its kept build row; null when this script did not make the drive. */
+/** Null when this script did not make the environment's template drive. */
 export async function convertedFrom(environment: EnvironmentRow) {
 	const [promote] = await db
 		.select({ marker: environmentBuilds.workflowRunId })

@@ -19,26 +19,38 @@ function fakeProject() {
 	return { boxes, drives, ops };
 }
 
-test("a record in flight when cleanup starts keeps its drive if it commits, and loses it if it does not", async () => {
-	for (const committed of [true, false]) {
-		const project = fakeProject();
-		const run = new Run(PREFIX, project.ops);
-		project.boxes.add(`${PREFIX}chk`);
-		project.drives.add(`${PREFIX}drive`);
-		const template = run.extraDrive("tpl-5dab7a78-72b1ec6d-sfo1");
-		project.drives.add(template);
-		let commit = (_: boolean) => {};
-		const recorded = run.record(
-			template,
-			() => new Promise((resolve) => (commit = resolve)),
-		);
-		const cleaned = run.cleanUp();
-		commit(committed);
-		expect(await recorded).toBe(committed);
-		expect(await cleaned).toEqual({ total: committed ? 2 : 3, left: [] });
-		expect([...project.drives]).toEqual(committed ? [template] : []);
-		expect(project.boxes.size).toBe(0);
-	}
+const TEMPLATE = "tpl-5dab7a78-72b1ec6d-sfo1";
+test.each([
+	["commits: the drive is kept", true, 2, [], [TEMPLATE]],
+	["returns false: the drive is deleted", false, 3, [], []],
+	[
+		"throws, so may have committed: the drive is kept and left",
+		"throws",
+		3,
+		[`${TEMPLATE} (record unknown)`],
+		[TEMPLATE],
+	],
+] as const)("a record in flight when cleanup starts %s", async (_, outcome, total, left, drives) => {
+	const project = fakeProject();
+	const run = new Run(PREFIX, project.ops);
+	project.boxes.add(`${PREFIX}chk`);
+	project.drives.add(`${PREFIX}drive`);
+	project.drives.add(run.extraDrive(TEMPLATE));
+	let settle = () => {};
+	const recorded = run.record(
+		TEMPLATE,
+		() =>
+			new Promise<boolean>((resolve, reject) => {
+				settle = () =>
+					outcome === "throws" ? reject(new Error("reset")) : resolve(outcome);
+			}),
+	);
+	const cleaned = run.cleanUp();
+	settle();
+	await recorded.catch(() => {});
+	expect(await cleaned).toEqual({ total, left: [...left] });
+	expect([...project.drives]).toEqual([...drives]);
+	expect(project.boxes.size).toBe(0);
 });
 
 test("cleanup waits for a create in flight, deletes what it made, and refuses creates and records after it starts", async () => {

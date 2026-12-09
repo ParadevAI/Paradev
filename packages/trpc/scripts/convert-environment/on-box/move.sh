@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # move.sh: moves this unbooted test copy of a golden onto the drive. Run as root with the drive
 # mounted read-write and $D/.convert holding rootdiff.py, b_old.tsv, b_new.tsv, status.b_old and
-# status.b_new. The box's own disk is only read. The drive's workspace/ is made last: until then
-# a drive boot sees no layout. The last line is one JSON object.
+# status.b_new. The box's own disk is only read. The last line is one JSON object.
 set -euo pipefail
 . /etc/superset/contract.sh
 D="$SUPERSET_WORKSPACE_DRIVE_DIR"
@@ -20,20 +19,18 @@ copy() {
 	tar -C "$1" --xattrs --xattrs-include='*' --acls --numeric-owner -S -cpf - . |
 		tar -C "$2" --xattrs --xattrs-include='*' --acls --numeric-owner -xpf -
 }
-rm -rf "$D/workspace.part" "$SUPERSET_DRIVE_HOME_DIR" "$SUPERSET_DRIVE_STATE_DIR" "$SUPERSET_DRIVE_DOCKER_DIR"
 copy "$SUPERSET_USER_HOME" "$SUPERSET_DRIVE_HOME_DIR"
 copy "$SUPERSET_STATE_DIR" "$SUPERSET_DRIVE_STATE_DIR"
 copy "$SUPERSET_DOCKER_DIR" "$SUPERSET_DRIVE_DOCKER_DIR"
-copy "$SUPERSET_WORKSPACE_DIR" "$D/workspace.part"
+copy "$SUPERSET_WORKSPACE_DIR" "$SUPERSET_DRIVE_WORKSPACE_DIR"
 
 python3 -I "$M/rootdiff.py" diff / "$M"
 
 IMAGE="$D/upper.img"
-rm -f "$IMAGE" "$IMAGE.new"
-truncate -s "$(df -B1 --output=size / | tail -1)" "$IMAGE.new"
-mkfs.ext4 -q -F -m 0 "$IMAGE.new"
+truncate -s "$(df -B1 --output=size / | tail -1)" "$IMAGE"
+mkfs.ext4 -q -F -m 0 "$IMAGE"
 mkdir -p "$UP"
-mount -o noatime "$(losetup --find --show "$IMAGE.new")" "$UP"
+mount -o noatime "$(losetup --find --show "$IMAGE")" "$UP"
 install -d -m 0755 "$UP/upper" "$UP/work"
 tar -C / --null --no-recursion -T "$M/upper.list" --xattrs --xattrs-include='*' --acls --numeric-owner -S -cpf - |
 	tar -C "$UP/upper" --xattrs --xattrs-include='*' --acls --numeric-owner -xpf -
@@ -50,10 +47,6 @@ UPPER_BYTES="$(du -sb "$UP/upper" | cut -f1)"
 dev="$(findmnt -no SOURCE "$UP")"
 umount "$UP"
 losetup -d "$dev"
-mv -T "$IMAGE.new" "$IMAGE"
-
-sync
-mv -T "$D/workspace.part" "$SUPERSET_DRIVE_WORKSPACE_DIR"
 sync
 printf '{"seconds":%s,"upperBytes":%s,"driveBytes":%s,"diff":%s}\n' \
 	"$(awk -v a="$T0" -v b="$(date +%s.%N)" 'BEGIN { printf "%.1f", b - a }')" "$UPPER_BYTES" \

@@ -7,13 +7,26 @@ const ROOTDIFF = join(import.meta.dir, "on-box", "rootdiff.py");
 const dir = fs.mkdtempSync(join(tmpdir(), "rootdiff-"));
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-const stanza = (name: string) =>
-	`Package: ${name}\nStatus: install ok installed\nArchitecture: amd64\nVersion: 1`;
-const STATUS = `${stanza("base")}\n\n${stanza("libc")}\n\n`;
+/** `packages` is "name[=version] ...", each an installed amd64 package, version 1 by default. */
+const status = (packages: string) =>
+	packages
+		.split(" ")
+		.map((spec) => {
+			const [name, version = "1"] = spec.split("=");
+			return `Package: ${name}\nStatus: install ok installed\nArchitecture: amd64\nVersion: ${version}\n\n`;
+		})
+		.join("");
 
-function write(root: string, path: string, content: string) {
-	fs.mkdirSync(dirname(join(root, path)), { recursive: true });
-	fs.writeFileSync(join(root, path), content);
+/** `files` is "path=content path=content ...". */
+function write(root: string, files: string) {
+	for (const [path, content] of files.split(" ").map((f) => f.split("="))) {
+		fs.mkdirSync(dirname(join(root, path ?? "")), { recursive: true });
+		fs.writeFileSync(join(root, path ?? ""), content ?? "");
+	}
+}
+function writeStatus(root: string, packages: string) {
+	fs.mkdirSync(join(root, "var/lib/dpkg"), { recursive: true });
+	fs.writeFileSync(join(root, "var/lib/dpkg/status"), status(packages));
 }
 
 function rootdiff(...args: string[]) {
@@ -26,15 +39,17 @@ function fixture(name: string, golden: (root: string) => void) {
 	const [image, today, box, m] = ["image", "today", "box", "m"].map((part) =>
 		join(dir, name, part),
 	) as [string, string, string, string];
-	write(image, "usr/bin/tool", "v1");
-	write(image, "etc/conf", "c1");
-	write(image, "usr/lib/x/a.so", "a");
-	write(image, "usr/lib/x/b.so", "b");
-	write(image, "opt/kit/inner", "i");
-	write(image, "var/lib/dpkg/status", STATUS);
+	write(
+		image,
+		"usr/bin/tool=v1 etc/conf=c1 usr/lib/x/a.so=a usr/lib/x/b.so=b opt/kit/inner=i var/log/apt/history.log=h1 etc/ld.so.cache=l1",
+	);
+	writeStatus(image, "base libc zlib");
 	fs.cpSync(image, today, { recursive: true });
-	write(today, "usr/bin/tool", "v2");
-	write(today, "etc/conf", "c2");
+	write(
+		today,
+		"usr/bin/tool=v2 etc/conf=c2 var/log/apt/history.log=h2 etc/ld.so.cache=l2",
+	);
+	writeStatus(today, "base=2 libc zlib new");
 	fs.cpSync(image, box, { recursive: true });
 	golden(box);
 	fs.mkdirSync(m);
@@ -55,34 +70,50 @@ function fixture(name: string, golden: (root: string) => void) {
 		whiteouts: list("whiteouts.list"),
 		report: JSON.parse(fs.readFileSync(join(m, "diff.json"), "utf8")),
 		merged: join(m, "status.merged"),
+		expected: fs.readFileSync(join(m, "packages.expected"), "utf8"),
 	};
 }
 
-test("the upper holds what the golden changed, whiteouts what it removed, and none under a directory it replaced with a link", () => {
-	const { upper, whiteouts, report, merged } = fixture("changed", (box) => {
-		write(box, "usr/bin/tool", "golden");
-		write(box, "usr/local/bin/mine", "m");
+test("the upper holds what the golden changed, whiteouts what it removed, none under a directory it replaced with a link, and the conflict rule decides logs, caches and derived files", () => {
+	const { upper, whiteouts, report } = fixture("changed", (box) => {
+		write(box, "usr/bin/tool=golden usr/local/bin/mine=m");
 		fs.rmSync(join(box, "usr/lib/x/b.so"));
 		fs.rmSync(join(box, "opt/kit"), { recursive: true });
 		fs.symlinkSync("/srv/kit", join(box, "opt/kit"));
-		write(box, "var/lib/dpkg/status", `${STATUS}${stanza("cowsay")}\n\n`);
+		write(
+			box,
+			"var/log/apt/history.log=hg var/lib/dpkg/status-old=old etc/ld.so.cache=lg",
+		);
 	});
 	expect(upper).toBe(
-		"opt opt/kit usr usr/bin usr/bin/tool usr/lib usr/lib/x usr/local usr/local/bin usr/local/bin/mine",
+		"etc etc/ld.so.cache opt opt/kit usr usr/bin usr/bin/tool usr/lib usr/lib/x usr/local usr/local/bin usr/local/bin/mine",
 	);
 	expect(whiteouts).toBe("/usr/lib/x/b.so");
-	expect(report).toMatchObject({
-		conflicts: ["/usr/bin/tool"],
-		statusAdded: 1,
+	expect(report.conflicts).toEqual(["/usr/bin/tool"]);
+});
+
+test("each package follows the golden when it changed or removed it, else today's image", () => {
+	const { report, merged, expected } = fixture("packages", (box) => {
+		writeStatus(box, "base libc=9 cowsay");
 	});
+	expect(report.statusFromGolden).toBe(3);
 	expect(fs.readFileSync(merged, "utf8")).toBe(
-		`${STATUS}${stanza("cowsay")}\n\n`,
+		status("base=2 new cowsay libc=9"),
+	);
+	expect(expected).toBe(
+		"base:amd64=2\ncowsay:amd64=1\nlibc:amd64=9\nnew:amd64=1\n",
 	);
 });
 
-test("a golden that added no package leaves the package database to today's image", () => {
-	const { upper, whiteouts, report, merged } = fixture("unchanged", () => {});
+test("a golden that changed no package leaves the package database to today's image", () => {
+	const { upper, whiteouts, report, merged, expected } = fixture(
+		"unchanged",
+		() => {},
+	);
 	expect(upper + whiteouts).toBe("");
-	expect(report).toMatchObject({ conflicts: [], statusAdded: 0 });
+	expect(report).toMatchObject({ conflicts: [], statusFromGolden: 0 });
 	expect(fs.existsSync(merged)).toBe(false);
+	expect(expected).toBe(
+		"base:amd64=2\nlibc:amd64=1\nnew:amd64=1\nzlib:amd64=1\n",
+	);
 });

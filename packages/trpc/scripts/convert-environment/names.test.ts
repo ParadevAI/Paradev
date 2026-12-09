@@ -3,7 +3,7 @@ import { isScratch, newRunId, runPrefix } from "./names";
 
 test("a run's names share one prefix that only scratch matches", () => {
 	const run = newRunId();
-	expect(run).toMatch(/^[0-9a-z]{6}$/);
+	expect(run).toMatch(/^[0-9a-f]{6}$/);
 	const prefix = runPrefix("5dab7a78-1111-2222-3333-444455556666", run);
 	expect(prefix).toBe(`conv-5dab7a78-${run}-`);
 	expect(isScratch(`${prefix}src`, prefix)).toBe(true);

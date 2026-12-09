@@ -3,9 +3,9 @@
 
   manifest ROOT OUT   record this root, one "path<TAB>entry" line per path
   diff ROOT M         against M/b_old.tsv (the golden's image) and M/b_new.tsv (today's), write
-                      M/upper.list, M/whiteouts.list, M/diff.json, and M/status.merged only
-                      when the golden added packages; M/status.b_old and M/status.b_new hold
-                      the two images' dpkg status
+                      M/upper.list, M/whiteouts.list, M/diff.json, M/packages.expected, and
+                      M/status.merged when the golden changed a package; M/status.b_old and
+                      M/status.b_new hold the two images' dpkg status
 """
 import hashlib, json, os, re, stat, sys
 
@@ -18,6 +18,12 @@ SKIP = {
     "/etc/hosts", "/etc/hostname", "/etc/resolv.conf",
 }
 STATUS = "/var/lib/dpkg/status"
+# Conflict rule. "image": never copied, today's copy is used. "golden": the golden's copy is used
+# and is not a conflict. Anything else that both the golden and today's image changed is a conflict.
+CONFLICT_RULE = {
+    "image": re.compile(r"^/var/(log|cache)(/|$)|^/var/lib/dpkg/[^/]+-old$"),
+    "golden": {"/etc/ssl/certs/ca-certificates.crt", "/etc/ssl/certs/java/cacerts", "/etc/ld.so.cache"},
+}
 
 
 def mounts(root):
@@ -36,7 +42,7 @@ def walk(root, skip):
             continue
         for n in names:
             p = os.path.join(d, n)
-            if p in skip:
+            if p in skip or CONFLICT_RULE["image"].match(p):
                 continue
             try:
                 st = os.lstat(root + p)
@@ -97,16 +103,23 @@ def read(path):
 
 
 def status(root, m):
-    """Today's status as it is, plus the stanzas the golden added; nothing when it added none.
-    A package the golden changed and today's image also has keeps today's stanza."""
+    """Per package, as for files: the golden's stanza when it differs from the old image's, none
+    when the golden removed it, else today's."""
     new_text = read(os.path.join(m, "status.b_new"))
     new, old = stanzas(new_text), stanzas(read(os.path.join(m, "status.b_old")))
     box = stanzas(read(root.rstrip("/") + STATUS))
-    added = [v for k, v in box.items() if old.get(k) != v and k not in new]
-    if added:
+    golden = {k for k in old.keys() | box.keys() if box.get(k) != old.get(k)}
+    merged = {k: v for k, v in new.items() if k not in golden}
+    merged.update({k: box[k] for k in sorted(golden) if k in box})
+    if golden:
         with open(os.path.join(m, "status.merged"), "w", encoding="utf-8", errors="surrogateescape") as out:
-            out.write(new_text.rstrip("\n") + "\n\n" + "\n\n".join(added) + "\n\n")
-    return len(added)
+            out.write("\n\n".join(merged.values()) + "\n\n")
+    with open(os.path.join(m, "packages.expected"), "w") as out:
+        for (name, arch), v in sorted(merged.items()):
+            version = re.search(r"^Version: (.+)$", v, re.M)
+            if re.search(r"^Status: install ok installed$", v, re.M) and version:
+                out.write("%s:%s=%s\n" % (name, arch, version.group(1)))
+    return len(golden)
 
 
 def diff(root, m):
@@ -122,7 +135,7 @@ def diff(root, m):
         if p == STATUS or old.get(p) == e or new.get(p) == e:
             continue
         changed.append(p)
-        if old.get(p) != new.get(p):
+        if old.get(p) != new.get(p) and p not in CONFLICT_RULE["golden"]:
             conflicts.append(p)
 
     def under(p, test):
@@ -133,7 +146,8 @@ def diff(root, m):
             d = os.path.dirname(d)
         return False
 
-    gone = {p for p in old if p not in kinds and p in new and p not in skip and not under(p, skip.__contains__)}
+    gone = {p for p in old if p not in kinds and p in new and p not in skip and not under(p, skip.__contains__)
+            and not CONFLICT_RULE["image"].match(p)}
     # A file or link that replaced a directory hides everything under it; no whiteout goes there.
     whiteouts = sorted(p for p in gone if os.path.dirname(p) not in gone
                        and not under(p, lambda d: kinds.get(d, "d") != "d"))
@@ -150,7 +164,7 @@ def diff(root, m):
         for p in whiteouts:
             out.write(os.fsencode(p) + b"\0")
     report = {"upperPaths": len(listed), "whiteouts": len(whiteouts),
-              "conflicts": sorted(conflicts), "statusAdded": status(root, m)}
+              "conflicts": sorted(conflicts), "statusFromGolden": status(root, m)}
     with open(os.path.join(m, "diff.json"), "w") as out:
         json.dump(report, out)
 

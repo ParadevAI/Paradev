@@ -3,10 +3,7 @@ import { deleteOwnDrive, deleteSandbox } from "../../src/lib/sandbox/vercel";
 import { credentials } from "./box";
 import { isScratch } from "./names";
 
-export interface Cleaned {
-	total: number;
-	left: string[];
-}
+export type Cleaned = { total: number; left: string[] };
 
 type Listed = { name: string; createdAt: number }[];
 
@@ -17,25 +14,21 @@ export interface ScratchOps {
 	deleteDrive(name: string): Promise<unknown>;
 }
 
-const listing = { ...credentials(), sortBy: "name" as const };
+const listing = () => ({ ...credentials(), sortBy: "name" as const });
 export const vercelOps: ScratchOps = {
 	boxes: async (namePrefix) =>
-		(await (await Sandbox.list({ ...listing, namePrefix })).toArray()).map(
+		(await (await Sandbox.list({ ...listing(), namePrefix })).toArray()).map(
 			({ name, createdAt }) => ({ name, createdAt }),
 		),
 	drives: async (namePrefix) =>
-		(await (await Drive.list({ ...listing, namePrefix })).toArray()).map(
+		(await (await Drive.list({ ...listing(), namePrefix })).toArray()).map(
 			({ name, createdAt }) => ({ name, createdAt: createdAt.getTime() }),
 		),
 	deleteBox: (name) => deleteSandbox(name, { madeByCaller: true }),
 	deleteDrive: deleteOwnDrive,
 };
 
-/**
- * Deletes the boxes, then the drives, named `prefix`… and older than
- * `minAgeMs`, plus the `extraDrives` by exact name, and lists again until
- * nothing is left. Only a listing that comes back empty counts as cleaned.
- */
+/** Only a listing that comes back empty counts as cleaned. */
 export async function deleteScratch(
 	prefix: string,
 	minAgeMs: number,
@@ -79,11 +72,11 @@ export async function deleteScratch(
 	return { total, left: [...left.boxes, ...left.drives] };
 }
 
-/** What one run made, cleaned up by its prefix once, however the run ends. */
 export class Run {
 	private stopping = false;
 	private readonly making = new Set<Promise<unknown>>();
 	private readonly extraDrives = new Set<string>();
+	private readonly unsure: string[] = [];
 	private recording: Promise<unknown> = Promise.resolve();
 	private cleaning: Promise<Cleaned> | null = null;
 
@@ -92,7 +85,6 @@ export class Run {
 		private readonly ops: ScratchOps = vercelOps,
 	) {}
 
-	/** Refused once cleanup has started; cleanup waits for a create in flight. */
 	make<T>(create: () => Promise<T>): Promise<T> {
 		if (this.stopping) return Promise.reject(new Error("cleanup has started"));
 		const made = create();
@@ -101,13 +93,15 @@ export class Run {
 		return made;
 	}
 
-	/** A drive outside the prefix that cleanup deletes unless `record` committed it. */
 	extraDrive(name: string): string {
 		this.extraDrives.add(name);
 		return name;
 	}
 
-	/** The drive leaves the cleanup list for the write and comes back unless the write returns true. */
+	/**
+	 * The drive leaves the cleanup list for the write and comes back when the write returns false.
+	 * A write that throws may have committed, so its drive is kept and reported as left.
+	 */
 	record(drive: string, write: () => Promise<boolean>): Promise<boolean> {
 		if (this.stopping) {
 			return Promise.reject(new Error("cleanup has started: nothing recorded"));
@@ -117,16 +111,25 @@ export class Run {
 			if (!ok) this.extraDrives.add(drive);
 			return ok;
 		});
-		written.catch(() => this.extraDrives.add(drive));
+		written.catch(() => this.unsure.push(drive));
 		this.recording = written.catch(() => {});
 		return written;
 	}
 
 	cleanUp(): Promise<Cleaned> {
 		this.stopping = true;
-		this.cleaning ??= Promise.all([...this.making, this.recording]).then(() =>
-			deleteScratch(this.prefix, 0, this.ops, [...this.extraDrives]),
-		);
+		this.cleaning ??= Promise.all([...this.making, this.recording])
+			.then(() =>
+				deleteScratch(this.prefix, 0, this.ops, [...this.extraDrives]),
+			)
+			.catch((error: unknown) => ({
+				total: 0,
+				left: [`(cleanup failed: ${String(error).slice(0, 200)})`],
+			}))
+			.then(({ total, left }) => ({
+				total: total + this.unsure.length,
+				left: [...left, ...this.unsure.map((d) => `${d} (record unknown)`)],
+			}));
 		return this.cleaning;
 	}
 }
