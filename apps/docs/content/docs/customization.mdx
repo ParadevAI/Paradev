@@ -1,13 +1,13 @@
 ---
 title: Customization
-description: "Personalize Paradev to your workflow: notification sounds, project colors, your default editor, the file open mode, terminal scripts, and custom themes."
+description: "Personalize Paradev to your workflow: notification sounds, project colors, the Open In app, how files open, terminal scripts, and custom themes."
 ---
 
 ## Notification Sounds
 
-Play a sound when agents finish or terminals exit. Choose it under **Settings → Notifications**.
+Play a sound when an agent finishes, asks for permission, or fails. Choose it under **Settings → Notifications**.
 
-Import custom ringtone audio files (MP3, WAV, OGG, up to 20MB) from **Settings → Notifications**. Preview any imported sound and set it as your active notification.
+Add your own audio file (MP3, WAV, OGG, up to 20MB) from **Settings → Notifications** with **Add custom audio**. Paradev keeps one custom sound, and **Replace custom audio** swaps it for a new file. Preview any sound in the list and select it as your notification sound.
 
 ## Project Colors
 
@@ -17,29 +17,24 @@ Click the project thumbnail in project settings to open the icon picker: choose 
 
 ![The project icon and color picker](/images/project-icon-color-picker.png)
 
-## Default Editor
+## Open In App
 
-Set which editor opens when you press ⌘O.
+Press ⌘O (Ctrl+Shift+O on Windows and Linux) to open the workspace in an external app.
 
-Settings → Editor → Select Cursor, VS Code, or other
+The shortcut uses the app you last picked from the **Open In** menu for that project, such as VS Code or Cursor. To change it, pick a different app from the **Open In** menu.
 
-## File Open Mode
+## Opening Files
 
-Control how files open when clicked in the file tree or changes view.
+Control how files open when clicked in the file tree, changes list, or diff header.
 
-Settings → Files & Editor → Opening files → File open mode
+Settings → Files & Editor → Opening files → Sidebar file rows
 
-- **Split pane** (default) - Opens files by splitting the current tab
-- **New tab** - Opens files in a new tab
-
-Preview pane reuse works in both modes. This setting only affects the fallback when no reusable pane exists.
-
-To choose what a click, Shift-click, Cmd/Ctrl-click, or Cmd/Ctrl+Shift-click does on a row in the file tree, changes list, or diff header, use **Sidebar file rows** in the same section.
+Choose what a click, Shift-click, Cmd/Ctrl-click, or Cmd/Ctrl+Shift-click does on a row. **File links** in the same section sets what happens when you click a file path: in terminals, for a click, Shift-click, Cmd/Ctrl-click, or Cmd/Ctrl+Shift-click; in chat messages and tool calls, for a click or Cmd/Ctrl-click.
 
 ## Terminal Scripts
 
 Save reusable terminal commands, group them into panes or tabs, and launch them
-from the Scripts bar or CLI.
+from the Scripts bar. Manage them in Settings or with `paradev scripts`.
 
 Settings → Terminal → Terminal Scripts
 
@@ -49,12 +44,12 @@ uses [project lifecycle scripts](/setup-teardown-scripts). See the full
 
 ## Custom Themes
 
-Download a theme from the Marketplace, or start from a base theme JSON and customize it before importing.
+Browse themes in the marketplace, linked from the **Theme** setting, or download the starter theme JSON and customize it before importing.
 
-Settings → Appearance → Theme → Marketplace / Download Base File / Import Theme
+Settings → Appearance → Custom themes → Download starter / Import
 
 See full guide: [Custom Themes](/custom-themes)
 
 ## Settings Sync
 
-Your settings sync across devices when signed in.
+**Open agents in chat** and **Follow-up messages** in **Settings → General** are saved to your account, so they apply on every device where you sign in.
