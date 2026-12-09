@@ -25,13 +25,10 @@ import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
-import { failedCreateOutcome } from "./utils/failedCreateOutcome";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
 	message: PromptInputMessage;
-	/** Resend from a failed create's screen, which stays and takes the new id. */
-	inPlace?: boolean;
 }
 
 export function useCreateCloudWorkspace() {
@@ -60,7 +57,6 @@ export function useCreateCloudWorkspace() {
 	return useMutation({
 		mutationFn: async ({
 			message,
-			inPlace,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
 			const { branch, environmentId, agent, model, effort, reuse } = request;
@@ -100,9 +96,8 @@ export function useCreateCloudWorkspace() {
 				row,
 				...(rows ?? []).filter((listedRow) => listedRow.id !== id),
 			]);
-			if (inPlace) {
-				router.setParams({ id, tab: launch?.sessionId });
-			} else {
+			// A retry runs on the failed create's own screen.
+			if (!reuse) {
 				router.push(
 					`/(authenticated)/workspace/${id}${launch ? `?tab=${launch.sessionId}` : ""}`,
 				);
@@ -127,19 +122,12 @@ export function useCreateCloudWorkspace() {
 						: {}),
 				})
 				.catch(async (error: unknown) => {
-					const transport = transportFailureKind(error) !== null;
-					const listed =
-						(transport || reuse !== undefined) &&
-						(await apiClient.cloudWorkspace.list
-							.query({ organizationId })
-							.then((rows) => rows.some((listedRow) => listedRow.id === id))
-							.catch(() => false));
-					const outcome = failedCreateOutcome({
-						transport,
-						reused: reuse !== undefined,
-						listed,
-					});
-					if (outcome === "created") return { id };
+					// An error may follow the insert, or the answer may be lost.
+					const listed = await apiClient.cloudWorkspace.list
+						.query({ organizationId })
+						.then((rows) => rows.some((listedRow) => listedRow.id === id))
+						.catch(() => false);
+					if (listed) return { id };
 					const followUps = dropLaunch(id);
 					usePendingCloudCreatesStore.getState().put(id, { row: null });
 					queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(
@@ -156,21 +144,20 @@ export function useCreateCloudWorkspace() {
 					captureFailure(error, branch);
 					usePendingCloudCreatesStore.getState().put(id, {
 						failure: {
+							launch,
 							message: errorCopy(error),
 							text: [prompt, followUps].filter(Boolean).join("\n\n"),
 							request: {
 								...request,
-								reuse:
-									outcome === "retrySameIds"
-										? {
-												id,
-												sessionId: launch.sessionId,
-												terminalId: launch.terminalId,
-											}
-										: undefined,
+								reuse: {
+									id,
+									sessionId: launch.sessionId,
+									terminalId: launch.terminalId,
+								},
 							},
 						},
 					});
+					void queryClient.invalidateQueries({ queryKey: key });
 					return null;
 				});
 		},

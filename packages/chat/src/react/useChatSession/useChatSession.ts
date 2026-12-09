@@ -567,6 +567,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				[session, seed] = await fetchInitialLoad(client, pageSize, timed);
 			} catch {
 				if (cancelled) return;
+				setConnection("closed");
 				retry(attempt);
 				return;
 			}

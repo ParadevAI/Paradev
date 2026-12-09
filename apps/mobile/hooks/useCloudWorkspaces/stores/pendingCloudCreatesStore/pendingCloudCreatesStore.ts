@@ -16,7 +16,7 @@ export interface CloudCreateRequest {
 	effort: string | null;
 	attachmentFileIds: string[];
 	onCreated?: () => void;
-	/** A create whose answer was lost may have landed: a retry reuses its ids, which the server never creates twice. */
+	/** A retry reuses the ids, which the server records once, so it never makes a second box. */
 	reuse?: { id: string; sessionId: string | null; terminalId: string | null };
 }
 
@@ -25,6 +25,7 @@ interface FailedCloudCreate {
 	/** The prompt and follow-ups, for the screen's composer. */
 	text: string;
 	request: CloudCreateRequest;
+	launch: PendingCloudLaunch;
 }
 
 interface PendingCloudCreate {

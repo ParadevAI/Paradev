@@ -7,14 +7,13 @@ const attaching = {
 	sessionDead: false,
 	settled: false,
 	connection: "connecting" as const,
-	ready: false,
 };
 
 test.each([
 	["first attach in progress", {}, true, null],
 	[
 		"first attach failed",
-		{ settled: true, connection: "closed" as const, ready: true },
+		{ settled: true, connection: "closed" as const },
 		true,
 		"reconnecting",
 	],

@@ -19,7 +19,12 @@ test("a pending create shows until the list has the row", () => {
 
 test("a second rejection is a new failure, so the screen returns its text again", () => {
 	const { put } = usePendingCloudCreatesStore.getState();
-	const failure = () => ({ message: "no", text: "hi", request: {} as never });
+	const failure = () => ({
+		message: "no",
+		text: "hi",
+		request: {} as never,
+		launch: {} as never,
+	});
 	put("again", { failure: failure() });
 	const first = usePendingCloudCreatesStore.getState().byId.again?.failure;
 	put("again", { failure: failure() });

@@ -150,7 +150,6 @@ export const ChatSessionView = forwardRef<
 		sessionDead: chat.snapshot.session?.status === "dead",
 		settled,
 		connection: chat.connection,
-		ready: chat.status === "ready",
 	});
 	const shown = placeholder && chrome.showPlaceholder ? placeholder : history;
 	usePendingPrompts({

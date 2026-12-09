@@ -130,6 +130,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
 import {
 	dropLaunch,
@@ -319,16 +320,6 @@ export function WorkspaceScreen() {
 	);
 	const createWorkspace = useCreateTerminalWorkspace();
 	const createCloudWorkspace = useCreateCloudWorkspace();
-	const resendFailedCreate = useCallback(
-		(text: string) =>
-			failedCreate &&
-			createCloudWorkspace.mutate({
-				...failedCreate.request,
-				message: { text, attachments: [] },
-				inPlace: true,
-			}),
-		[failedCreate, createCloudWorkspace],
-	);
 	// Latches while an unproven failure is being checked against the host, so
 	// a second tap cannot start the duplicate the check exists to prevent.
 	const [retryingCreate, setRetryingCreate] = useState(false);
@@ -563,15 +554,22 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
-	// Cleared on leave, and once the list shows the row after all.
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
-		const clear = () => {
-			if (id) usePendingCloudCreatesStore.getState().put(id, { failure: null });
-		};
-		if (listedAfterAll) clear();
-		return clear;
+		const creates = usePendingCloudCreatesStore.getState();
+		const failure = id ? creates.byId[id]?.failure : null;
+		if (!id || !listedAfterAll || !failure) return;
+		const { launch, draft } = landedAfterAll(failure);
+		creates.put(id, { failure: null, launch });
+		composerRef.current?.clear();
+		if (draft) composerRef.current?.appendDraft(draft);
 	}, [id, listedAfterAll]);
+	useEffect(
+		() => () => {
+			if (id) usePendingCloudCreatesStore.getState().put(id, { failure: null });
+		},
+		[id],
+	);
 	const startedAt = launch?.startedAt;
 	useEffect(() => {
 		if (!id) return;
@@ -1003,7 +1001,10 @@ export function WorkspaceScreen() {
 			if (failedCreate && id) {
 				if (!text.trim()) return;
 				composerRef.current?.blur();
-				resendFailedCreate(text);
+				createCloudWorkspace.mutate({
+					...failedCreate.request,
+					message: { text, attachments: [] },
+				});
 				return;
 			}
 			if (
@@ -1073,7 +1074,7 @@ export function WorkspaceScreen() {
 			cloud,
 			hostVersion,
 			failedCreate,
-			resendFailedCreate,
+			createCloudWorkspace,
 		],
 	);
 
@@ -1461,12 +1462,7 @@ export function WorkspaceScreen() {
 						key={failedCreate ? "failed-create" : "launch"}
 						notice={
 							failedCreate
-								? {
-										message: failedCreate.message,
-										onRetry: failedCreate.text
-											? undefined
-											: () => resendFailedCreate(""),
-									}
+								? { message: failedCreate.message }
 								: stage === "unreachable"
 									? {
 											message: t({ message: "Couldn't reach workspace" }),

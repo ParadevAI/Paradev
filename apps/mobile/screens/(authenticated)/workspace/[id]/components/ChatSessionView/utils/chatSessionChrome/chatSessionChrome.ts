@@ -5,9 +5,8 @@ export function chatSessionChrome(input: {
 	/** The first attach has opened or failed. */
 	settled: boolean;
 	connection: "connecting" | "open" | "closed";
-	ready: boolean;
 }): { showPlaceholder: boolean; banner: "ended" | "reconnecting" | null } {
-	const down = input.settled && input.connection !== "open" && input.ready;
+	const down = input.settled && input.connection !== "open";
 	return {
 		showPlaceholder:
 			input.hasPlaceholder && !input.historyShown && !input.sessionDead,
