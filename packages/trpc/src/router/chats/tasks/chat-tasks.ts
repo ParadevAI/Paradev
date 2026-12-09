@@ -27,7 +27,11 @@ import { z } from "zod";
 import { recordTaskActivity } from "../../task/activity";
 import { insertTask } from "../../task/task";
 import { publishChats } from "../publish";
-import { enqueueTaskTurn, type TurnDeps } from "../turns/engine";
+import {
+	enqueueTaskTurn,
+	type TurnDeps,
+	TurnNotStarted,
+} from "../turns/engine";
 import { loadRoster, type RosterDev } from "../turns/roster";
 import { formatTime, turnHeader } from "../turns/turn-header";
 import { messageView, toUser } from "../views";
@@ -266,7 +270,8 @@ async function handleClaimed(
 	try {
 		await handle();
 	} catch (error) {
-		await endClaim(taskId, version, false);
+		// A turn that got no run left its note: another try would leave another.
+		await endClaim(taskId, version, error instanceof TurnNotStarted);
 		throw error;
 	}
 	await endClaim(taskId, version, true);
@@ -437,11 +442,7 @@ async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
 const MISSED_WINDOW_MS = 60 * 60_000;
 const MISSED_BATCH = 500;
 
-/**
- * Where tasks' times are durable runs, on a schedule: a task whose time is
- * near gets its run, and a time that passed unhandled is handled now. That is
- * a run that was lost or never started, or a task from before Devs ran here.
- */
+/** On a schedule, where tasks' times are durable runs: a near time gets its run, and one that passed unhandled is handled now. */
 export async function armMissedTasks(
 	deps: TurnDeps,
 	now: Date = new Date(),

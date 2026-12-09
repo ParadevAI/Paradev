@@ -82,12 +82,7 @@ async function liveDevs(ids: readonly string[]): Promise<Set<string>> {
 	return new Set(rows.map((row) => row.id));
 }
 
-/**
- * Why a Dev's sandbox or Drive stays, or undefined when it may go: chats
- * remove both with the Dev, and this catches what a failed removal left.
- * Another environment's rows are not here to ask. Its sandboxes go by age,
- * since a wake makes a new one. Its Drives stay: they hold a Dev's memory.
- */
+/** Why a Dev's sandbox or Drive stays, or undefined when it may go. Another environment's rows are not here to ask: its Drives stay. */
 function devKeep(
 	name: string,
 	age: number,

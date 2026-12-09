@@ -113,6 +113,7 @@ export interface TurnDeps {
 
 /** How long one Dev's question to another waits for a busy Dev before giving up. */
 const ASK_WAIT_MS = 120_000;
+const BOX_LEFT_MIN_MS = TURN_MAX_MS + 5 * 60_000;
 /** A queued message turn waits as long as a turn may take, so a long turn in another group delays it and does not drop it. */
 const TURN_WAIT_MS = TURN_MAX_MS;
 /** A running turn older than this no longer blocks its Dev: its run was lost, and a stuck row must not lock the Dev forever. */
@@ -210,6 +211,9 @@ export async function enqueueTurn(
 	await startRun(deps, turnId);
 }
 
+/** A turn got no run, and was ended with a note saying so. */
+export class TurnNotStarted extends Error {}
+
 /** Starts a queued turn's run. A turn that gets none is ended: left queued, nothing would ever end it. */
 async function startRun(deps: TurnDeps, turnId: string) {
 	try {
@@ -235,7 +239,7 @@ async function startRun(deps: TurnDeps, turnId: string) {
 			}
 			if (!turn.parentTurnId) await postNote(turn, error).catch(() => {});
 		}
-		throw failure;
+		throw new TurnNotStarted(error, { cause: failure });
 	}
 }
 
@@ -389,7 +393,12 @@ async function ensureBox(
 	groupId: string,
 ): Promise<Box> {
 	const running = await deps.boxes.status(agentId);
-	if (running) return running;
+	// A box whose session would end during the turn is replaced before it.
+	const expiring =
+		running?.expiresAt &&
+		running.expiresAt.getTime() - nowOf(deps).getTime() < BOX_LEFT_MIN_MS;
+	if (running && !expiring) return running;
+	if (expiring) await deps.boxes.stop(agentId);
 	await setStatus(agentId, groupId, "waking");
 	const [agent] = await db
 		.select()

@@ -2,6 +2,7 @@ import { posix } from "node:path";
 import {
 	DEV_BOX_ID_TAG,
 	DEV_BOX_RUNNER_PORT,
+	type DevBoxCreate,
 	type DevBoxSandbox,
 	type DevBoxSandboxApi,
 } from "../../../lib/sandbox/dev-box-api";
@@ -18,8 +19,9 @@ const BOOT_SCRIPT = "/opt/dev/boot.js";
 const WAKE_TIMEOUT_MS = 60_000;
 const HEALTH_POLL_MS = 100;
 const HEALTH_REQUEST_MS = 5_000;
-/** A running box is replaced only after this many checks in a row got no answer. */
+/** A running box is given up only after this many checks, this far apart, got no answer: a busy runner stalls. */
 const HEALTH_TRIES = 3;
+const HEALTH_RETRY_MS = 2_000;
 /** How long a sandbox may take to end, a Drive to detach, or a file call to leave its sandbox. */
 const SETTLE_TIMEOUT_MS = 30_000;
 const SETTLE_POLL_MS = 500;
@@ -86,13 +88,7 @@ async function runScript(
 
 const storageUses = new Map<string, Promise<unknown>>();
 
-/**
- * Production boxes: one Vercel Sandbox per Dev, named after it, from the box
- * image, with the Dev's Drive mounted at `/agent`. A box reaches the internet
- * and the API. The sandbox's network proxy adds the box's credential to
- * requests to the API's host only, so the credential never enters the box.
- * Secrets go to the runner's process env, never into the sandbox's config.
- */
+/** One Vercel Sandbox per Dev with its Drive at `/agent`. The box's credential is added by the sandbox's proxy and never enters the box. */
 export function vercelBoxes(opts: {
 	image: string;
 	region: string;
@@ -151,20 +147,31 @@ export function vercelBoxes(opts: {
 		await sandbox.delete();
 	}
 
+	/** Creates the sandbox, trying again while the old one's name or Drive is not free yet. */
+	async function created(input: DevBoxCreate) {
+		let failure: unknown;
+		let sandbox: DevBoxSandbox | undefined;
+		await settled(async () => {
+			try {
+				sandbox = await api.create(input);
+			} catch (error) {
+				failure = error;
+			}
+			return Boolean(sandbox);
+		});
+		if (!sandbox) throw failure;
+		return sandbox;
+	}
+
 	async function answers(url: string) {
 		for (let tries = 0; tries < HEALTH_TRIES; tries++) {
 			if (await healthy(url)) return true;
-			if (tries < HEALTH_TRIES - 1) await sleep(HEALTH_POLL_MS);
+			if (tries < HEALTH_TRIES - 1) await sleep(HEALTH_RETRY_MS);
 		}
 		return false;
 	}
 
-	/**
-	 * Runs `use` against the Dev's folder: in its running sandbox as it is, else
-	 * in one that mounts the Drive for this call and stops after. One at a time
-	 * per Dev here: two would both make the sandbox, or one would stop it under
-	 * the other.
-	 */
+	/** Runs `use` against the Dev's folder, in its box or in a sandbox made for the call. One call at a time per Dev here. */
 	function withStorage<T>(
 		agentId: string,
 		use: (sandbox: DevBoxSandbox) => Promise<T>,
@@ -294,7 +301,7 @@ export function vercelBoxes(opts: {
 			}
 			// A stopped sandbox is not persistent and names are unique: replace it.
 			if (existing) await remove(name, existing);
-			const sandbox = await api.create({
+			const sandbox = await created({
 				name,
 				image: opts.image,
 				region: opts.region,

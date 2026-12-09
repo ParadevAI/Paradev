@@ -57,6 +57,8 @@ async function fireTaskStep(taskId: string, version: number) {
 	await fireTask(runtime(), taskId, version);
 }
 
+const FREE_RECHECK_MS = 60_000;
+
 /** One turn as a durable run: it outlives the request that started it, and its waits cost nothing. */
 export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 	"use workflow";
@@ -77,7 +79,8 @@ export async function turnWorkflow(turnId: string): Promise<TurnOutcome> {
 			nextFree ??= freeEvents.next().then(() => {
 				nextFree = null;
 			});
-			await Promise.race([nextFree, sleep(ms)]);
+			// The hook wakes the run: the timer only covers a lost signal, and each pass is a paid step.
+			await Promise.race([nextFree, sleep(Math.max(ms, FREE_RECHECK_MS))]);
 		},
 		untilSettled: (ms) =>
 			Promise.race([settledOnce, sleep(ms).then(() => false)]),
