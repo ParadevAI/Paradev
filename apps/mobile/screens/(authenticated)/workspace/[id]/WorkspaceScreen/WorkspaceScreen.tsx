@@ -573,18 +573,28 @@ export function WorkspaceScreen() {
 		},
 		[id],
 	);
+	const endLaunch = useCallback(
+		(lost: boolean) => {
+			if (!id || !launch) return;
+			if (!lost) return void dropLaunch(id, true);
+			const text = [launch.prompt, dropLaunch(id)].filter(Boolean).join("\n\n");
+			composerRef.current?.appendDraft(text);
+		},
+		[id, launch],
+	);
 	const startedAt = launch?.startedAt;
 	useEffect(() => {
 		if (!id) return;
 		const end = () => {
-			const text = dropLaunch(id, stage === "chat");
+			if (stage === "chat") return endLaunch(true);
+			const text = dropLaunch(id);
 			if (text) composerRef.current?.appendDraft(text);
 		};
 		if (stage === "ended") return end();
-		if (stage === "chat" || !startedAt) return;
+		if (!startedAt) return;
 		const timer = setTimeout(end, startedAt + LAUNCH_BACKSTOP_MS - Date.now());
 		return () => clearTimeout(timer);
-	}, [id, stage, startedAt]);
+	}, [id, stage, startedAt, endLaunch]);
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow
@@ -1140,11 +1150,6 @@ export function WorkspaceScreen() {
 		composerRef.current.appendDraft(returnedDraft);
 		usePendingCloudCreatesStore.getState().put(id, { draft: null });
 	}, [id, returnedDraft, showComposer]);
-	const returnLostLaunch = useCallback(() => {
-		if (!id || !launch) return;
-		const text = [launch.prompt, dropLaunch(id)].filter(Boolean).join("\n\n");
-		composerRef.current?.appendDraft(text);
-	}, [id, launch]);
 
 	// The host resolves its own worktree; a path here is only the signal that
 	// there is one to write into yet.
@@ -1495,7 +1500,7 @@ export function WorkspaceScreen() {
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
 						holdPendingPrompts={activeRow?.chat?.live === false}
-						onLaunchLost={returnLostLaunch}
+						onLaunchEnd={endLaunch}
 						placeholder={
 							launch?.sessionId === activeTerminalId
 								? (launchSnapshot ?? undefined)

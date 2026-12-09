@@ -10,34 +10,28 @@ const attaching = {
 };
 
 test.each([
-	["first attach in progress", {}, true, false, null],
+	["first attach in progress", {}, "waiting", null],
 	[
 		"first attach failed",
 		{ settled: true, connection: "closed" as const },
-		true,
-		false,
+		"waiting",
 		"reconnecting",
 	],
-	["agent running", { sessionStatus: "running" as const }, true, false, null],
+	["agent running", { sessionStatus: "running" as const }, "waiting", null],
 	[
-		"connected and idle",
+		"idle before the prompt lands",
 		{ sessionStatus: "idle" as const },
-		false,
-		false,
+		"waiting",
 		null,
 	],
-	[
-		"dead while empty",
-		{ sessionStatus: "dead" as const },
-		false,
-		true,
-		"ended",
-	],
-	["history arrived", { historyShown: true }, false, false, null],
-])("%s", (_, change, showPlaceholder, launchLost, banner) => {
+	["open with no session", { connection: "open" as const }, "lost", null],
+	["agent not loaded", { sessionStatus: "not_loaded" as const }, "lost", null],
+	["dead while empty", { sessionStatus: "dead" as const }, "lost", "ended"],
+	["history arrived", { historyShown: true }, "done", null],
+	["no launch", { hasPlaceholder: false }, null, null],
+])("%s", (_, change, launch, banner) => {
 	expect(chatSessionChrome({ ...attaching, ...change })).toEqual({
-		showPlaceholder,
-		launchLost,
+		launch,
 		banner,
 	});
 });

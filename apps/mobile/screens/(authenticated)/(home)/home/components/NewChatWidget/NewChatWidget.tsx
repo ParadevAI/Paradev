@@ -207,9 +207,8 @@ export function NewChatWidget({
 		createTerminalWorkspace.isPending ||
 		createCloudWorkspace.isPending;
 
-	// A host create resets once its workspace is open, where a failure is
-	// retried; a cloud create only once it succeeds, so a failure keeps the
-	// draft. The native `clear()` reaches only its own text — the tray is
+	// A create resets once its workspace is open, where a failure is retried;
+	// a cloud create that fails before it opens keeps the draft. The native `clear()` reaches only its own text — the tray is
 	// React Native's — so both are cleared here.
 	const resetComposer = () => {
 		setBaseBranch(null);

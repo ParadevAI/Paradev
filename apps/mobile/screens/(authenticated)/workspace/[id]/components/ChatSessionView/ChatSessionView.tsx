@@ -77,7 +77,7 @@ interface ChatSessionViewProps {
 	storedSessionId: string;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
-	onLaunchLost?: () => void;
+	onLaunchEnd?: (lost: boolean) => void;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
 	onPendingPromptsSent: () => void;
@@ -108,7 +108,7 @@ export const ChatSessionView = forwardRef<
 		sessionId,
 		storedSessionId,
 		placeholder,
-		onLaunchLost,
+		onLaunchEnd,
 		pendingPrompts,
 		holdPendingPrompts,
 		onPendingPromptsSent,
@@ -153,10 +153,12 @@ export const ChatSessionView = forwardRef<
 		settled,
 		connection: chat.connection,
 	});
-	const shown = placeholder && chrome.showPlaceholder ? placeholder : history;
+	const showPlaceholder = chrome.launch === "waiting";
+	const shown = placeholder && showPlaceholder ? placeholder : history;
 	useEffect(() => {
-		if (chrome.launchLost) onLaunchLost?.();
-	}, [chrome.launchLost, onLaunchLost]);
+		if (chrome.launch === "done" || chrome.launch === "lost")
+			onLaunchEnd?.(chrome.launch === "lost");
+	}, [chrome.launch, onLaunchEnd]);
 	usePendingPrompts({
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,
@@ -416,7 +418,7 @@ export const ChatSessionView = forwardRef<
 				isLastReply={replyEnds.has(row.key)}
 				items={shown.items}
 				onDiscardPrompt={chat.discardPrompt}
-				onLongPressMessage={chrome.showPlaceholder ? undefined : branchFrom}
+				onLongPressMessage={showPlaceholder ? undefined : branchFrom}
 				onOpenActivity={openActivity}
 				onRespond={onRespond}
 				onRetryPrompt={chat.retryPrompt}
@@ -434,7 +436,7 @@ export const ChatSessionView = forwardRef<
 			shown,
 			onRespond,
 			branchFrom,
-			chrome.showPlaceholder,
+			showPlaceholder,
 			positions,
 			replyEnds,
 			openActivity,

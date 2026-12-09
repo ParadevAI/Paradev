@@ -1,5 +1,12 @@
 import type { SessionStatus } from "@superset/chat/protocol";
 
+const WAITING: readonly (SessionStatus | undefined)[] = [
+	"starting",
+	"running",
+	"idle",
+	"awaiting_input",
+];
+
 export function chatSessionChrome(input: {
 	hasPlaceholder: boolean;
 	historyShown: boolean;
@@ -7,23 +14,26 @@ export function chatSessionChrome(input: {
 	settled: boolean;
 	connection: "connecting" | "open" | "closed";
 }): {
-	showPlaceholder: boolean;
-	launchLost: boolean;
+	launch: "waiting" | "done" | "lost" | null;
 	banner: "ended" | "reconnecting" | null;
 } {
-	const waiting = input.hasPlaceholder && !input.historyShown;
-	const dead = input.sessionStatus === "dead";
+	const { sessionStatus, connection } = input;
+	const waiting =
+		WAITING.includes(sessionStatus) ||
+		(sessionStatus === undefined && connection !== "open");
 	return {
-		showPlaceholder:
-			waiting &&
-			(input.sessionStatus === undefined ||
-				input.sessionStatus === "starting" ||
-				input.sessionStatus === "running"),
-		launchLost: waiting && dead,
-		banner: dead
-			? "ended"
-			: input.settled && input.connection !== "open"
-				? "reconnecting"
-				: null,
+		launch: !input.hasPlaceholder
+			? null
+			: input.historyShown
+				? "done"
+				: waiting
+					? "waiting"
+					: "lost",
+		banner:
+			sessionStatus === "dead"
+				? "ended"
+				: input.settled && connection !== "open"
+					? "reconnecting"
+					: null,
 	};
 }

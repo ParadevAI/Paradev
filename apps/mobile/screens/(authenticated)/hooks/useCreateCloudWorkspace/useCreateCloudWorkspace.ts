@@ -74,23 +74,15 @@ export function useCreateCloudWorkspace() {
 			const launchAgent = agent && prompt ? agent : undefined;
 			const chat =
 				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled());
-			const seen: {
-				launch: NonNullable<CloudCreateRequest["reuse"]>["launch"] | null;
-				prompt: string | null;
-			} = { launch: null, prompt: null };
 			const key = getCloudWorkspacesQueryKey(organizationId);
-			const { ids, outcome, error } = await attemptCloudCreate({
-				reuse: reuse && {
-					id: reuse.id,
-					sessionId: reuse.launch.sessionId,
-					terminalId: reuse.launch.terminalId,
-				},
+			const result = await attemptCloudCreate({
+				prompt,
+				reuse,
 				newId: randomUUID,
 				open: ({ id, sessionId, terminalId }) => {
 					const launch = chat
 						? { sessionId, terminalId, prompt, startedAt: Date.now() }
 						: null;
-					seen.launch = launch;
 					const row = provisioningRow({
 						id,
 						organizationId,
@@ -115,6 +107,7 @@ export function useCreateCloudWorkspace() {
 							`/(authenticated)/workspace/${id}${launch ? `?tab=${sessionId}` : ""}`,
 						);
 					}
+					return launch;
 				},
 				create: ({ id, sessionId, terminalId }) =>
 					apiClient.cloudWorkspace.create.mutate({
@@ -135,28 +128,25 @@ export function useCreateCloudWorkspace() {
 							? { attachmentFileIds: request.attachmentFileIds }
 							: {}),
 					}),
-				listed: (id) =>
+				recordedPrompt: (id) =>
 					apiClient.cloudWorkspace.list
 						.query({ organizationId })
 						.then((rows) => {
 							const row = rows.find((listed) => listed.id === id);
-							seen.prompt = row?.prompt ?? null;
-							return row !== undefined;
+							return row && (row.prompt ?? null);
 						}),
 			});
-			const { id } = ids;
-			const { launch } = seen;
-			const landedAsSent = !reuse || seen.prompt === prompt;
-			if (outcome === "created" || (outcome === "landed" && landedAsSent))
-				return { id };
+			const { id } = result.ids;
+			const launch = result.opened;
+			if (result.outcome === "created") return { id };
 			const text = [prompt, dropLaunch(id)].filter(Boolean).join("\n\n");
-			if (outcome === "landed" && reuse) {
-				usePendingCloudCreatesStore.getState().put(id, {
-					launch: { ...reuse.launch, prompt: seen.prompt ?? "" },
-					draft: text,
-				});
+			if (result.outcome === "edited") {
+				usePendingCloudCreatesStore
+					.getState()
+					.put(id, { launch: result.launch, draft: text });
 				return { id };
 			}
+			const { error } = result;
 			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
 				rows?.filter((listed) => listed.id !== id),
 			);
@@ -185,6 +175,7 @@ export function useCreateCloudWorkspace() {
 			created,
 			{ branch, agent, model, effort, message, onCreated },
 		) => {
+			onCreated?.();
 			if (!created) return;
 			const { id } = created;
 			// The API emits `workspace_created`; this is only the client asking.
@@ -203,7 +194,6 @@ export function useCreateCloudWorkspace() {
 			void queryClient.invalidateQueries({
 				queryKey: getCloudWorkspacesQueryKey(organizationId),
 			});
-			onCreated?.();
 		},
 		onError: (error, { branch }) => {
 			captureFailure(error, branch);

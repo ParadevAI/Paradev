@@ -1,27 +1,39 @@
 export type CloudCreateIds = Record<"id" | "sessionId" | "terminalId", string>;
 
-export async function attemptCloudCreate(args: {
-	reuse?: CloudCreateIds;
+export async function attemptCloudCreate<
+	Launch extends { sessionId: string; terminalId: string; prompt: string },
+	Opened,
+>(args: {
+	prompt: string;
+	reuse: { id: string; launch: Launch } | undefined;
 	newId: () => string;
-	open: (ids: CloudCreateIds) => void;
+	open: (ids: CloudCreateIds) => Opened;
 	create: (ids: CloudCreateIds) => Promise<unknown>;
-	listed: (id: string) => Promise<boolean>;
+	recordedPrompt: (id: string) => Promise<string | null | undefined>;
 }) {
-	const ids = args.reuse ?? {
-		id: args.newId(),
-		sessionId: args.newId(),
-		terminalId: args.newId(),
-	};
-	args.open(ids);
+	const { reuse } = args;
+	const ids = reuse
+		? {
+				id: reuse.id,
+				sessionId: reuse.launch.sessionId,
+				terminalId: reuse.launch.terminalId,
+			}
+		: { id: args.newId(), sessionId: args.newId(), terminalId: args.newId() };
+	const opened = args.open(ids);
 	try {
 		await args.create(ids);
-		return { ids, outcome: "created" as const, error: undefined };
+		return { ids, opened, outcome: "created" as const };
 	} catch (error) {
-		const landed = await args.listed(ids.id).catch(() => false);
+		const recorded = await args.recordedPrompt(ids.id).catch(() => undefined);
+		if (recorded === undefined)
+			return { ids, opened, outcome: "failed" as const, error };
+		if (!reuse || recorded === args.prompt)
+			return { ids, opened, outcome: "created" as const };
 		return {
 			ids,
-			outcome: landed ? ("landed" as const) : ("failed" as const),
-			error,
+			opened,
+			outcome: "edited" as const,
+			launch: { ...reuse.launch, prompt: recorded ?? "" },
 		};
 	}
 }
