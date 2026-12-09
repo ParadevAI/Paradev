@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import { db, dbWs } from "@superset/db/client";
 import {
 	DRIVE_VERSION,
@@ -8,7 +7,7 @@ import {
 	FIRST_VERSION,
 	githubRepositories,
 } from "@superset/db/schema";
-import { and, desc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, like, sql } from "drizzle-orm";
 import {
 	currentGolden,
 	recordTemplateSave,
@@ -16,6 +15,11 @@ import {
 } from "../../src/lib/sandbox/environment-build";
 
 export type EnvironmentRow = typeof environments.$inferSelect;
+
+/** Written on the promote row of a conversion; `--revert` restores only what it names. */
+const MARK = "convert-environment";
+const marker = (runId: string, golden: string) =>
+	`${MARK} run=${runId} from=${golden}`;
 
 export async function loadEnvironment(id: string) {
 	const environment = await db.query.environments.findFirst({
@@ -51,44 +55,31 @@ export async function loadEnvironment(id: string) {
 	};
 }
 
-export async function environmentsOfOrganization(
-	organizationId: string,
-): Promise<string[]> {
-	const rows = await db
-		.select({ id: environments.id })
-		.from(environments)
-		.where(
-			and(
-				eq(environments.organizationId, organizationId),
-				isNull(environments.archivedAt),
-			),
-		);
-	return rows.map((row) => row.id);
-}
+const unchanged = (environment: EnvironmentRow) =>
+	and(
+		eq(environments.id, environment.id),
+		eq(environments.sourceRef, environment.sourceRef),
+		isNull(environments.archivedAt),
+	);
 
-/** False when the environment changed or is already at the drive version. */
-export async function markDriveVersion(
+/** False when the environment changed meanwhile. */
+export async function setVersion(
 	environment: EnvironmentRow,
+	version: number,
 ): Promise<boolean> {
 	const rows = await db
 		.update(environments)
-		.set({ version: DRIVE_VERSION })
-		.where(
-			and(
-				eq(environments.id, environment.id),
-				eq(environments.sourceRef, environment.sourceRef),
-				lt(environments.version, DRIVE_VERSION),
-				isNull(environments.archivedAt),
-			),
-		)
+		.set({ version })
+		.where(unchanged(environment))
 		.returning({ id: environments.id });
 	return rows.length > 0;
 }
 
-/** The same rows as saving a drive workspace as the environment; false when it changed meanwhile. */
+/** The same rows as saving a drive workspace as the environment, plus the marker; false when it changed meanwhile. */
 export async function recordConversion(args: {
 	environment: EnvironmentRow;
 	buildId: string;
+	runId: string;
 	templateDrive: string;
 }): Promise<boolean> {
 	const { environment } = args;
@@ -96,15 +87,11 @@ export async function recordConversion(args: {
 		const replaced = await currentGolden(tx, environment.id);
 		const [row] = await tx
 			.update(environments)
-			.set({ sourceRef: args.templateDrive, version: DRIVE_VERSION })
-			.where(
-				and(
-					eq(environments.id, environment.id),
-					eq(environments.sourceRef, environment.sourceRef),
-					lt(environments.version, DRIVE_VERSION),
-					isNull(environments.archivedAt),
-				),
-			)
+			.set({
+				sourceRef: args.templateDrive,
+				version: sql`greatest(${environments.version}, ${DRIVE_VERSION})`,
+			})
+			.where(unchanged(environment))
 			.returning({ id: environments.id });
 		if (!row) return false;
 		const repositories = await tx
@@ -121,71 +108,53 @@ export async function recordConversion(args: {
 			goldenRef: null,
 			templateDrive: args.templateDrive,
 		});
+		await tx
+			.update(environmentBuilds)
+			.set({ workflowRunId: marker(args.runId, environment.sourceRef) })
+			.where(eq(environmentBuilds.id, args.buildId));
 		return true;
 	});
 }
 
-/** The newest kept golden of a succeeded build: what a revert restores. */
-export async function keptGolden(environmentId: string) {
-	return db.query.environmentBuilds.findFirst({
+/** The golden this script replaced with the environment's current template drive, and its kept build row; null when this script did not make the drive. */
+export async function convertedFrom(environment: EnvironmentRow) {
+	const [promote] = await db
+		.select({ marker: environmentBuilds.workflowRunId })
+		.from(environmentBuilds)
+		.where(
+			and(
+				eq(environmentBuilds.environmentId, environment.id),
+				eq(environmentBuilds.templateDrive, environment.sourceRef),
+				eq(environmentBuilds.trigger, "promote"),
+				like(environmentBuilds.workflowRunId, `${MARK} %`),
+			),
+		)
+		.limit(1);
+	const golden = /\bfrom=(\S+)$/.exec(promote?.marker ?? "")?.[1];
+	if (!golden) return null;
+	const build = await db.query.environmentBuilds.findFirst({
 		where: and(
-			eq(environmentBuilds.environmentId, environmentId),
+			eq(environmentBuilds.environmentId, environment.id),
 			eq(environmentBuilds.status, "succeeded"),
-			isNotNull(environmentBuilds.goldenRef),
+			eq(environmentBuilds.goldenRef, golden),
 			isNull(environmentBuilds.goldenDeletedAt),
 		),
 		orderBy: desc(environmentBuilds.startedAt),
 	});
+	return { golden, build: build ?? null };
 }
 
 export async function revertToGolden(
 	environment: EnvironmentRow,
-	build: NonNullable<Awaited<ReturnType<typeof keptGolden>>>,
+	build: NonNullable<
+		NonNullable<Awaited<ReturnType<typeof convertedFrom>>>["build"]
+	>,
+	golden: string,
 ): Promise<boolean> {
-	if (!build.goldenRef) return false;
 	return restoreGolden({
 		build,
-		goldenRef: build.goldenRef,
+		goldenRef: golden,
 		previousSourceRef: environment.sourceRef,
 		version: FIRST_VERSION,
-	});
-}
-
-/** A marked environment that was never built goes back without a golden. */
-export async function unmarkNeverBuilt(
-	environment: EnvironmentRow,
-): Promise<boolean> {
-	const rows = await db
-		.update(environments)
-		.set({ version: FIRST_VERSION })
-		.where(
-			and(
-				eq(environments.id, environment.id),
-				eq(environments.sourceKind, "image"),
-				eq(environments.sourceRef, environment.sourceRef),
-			),
-		)
-		.returning({ id: environments.id });
-	return rows.length > 0;
-}
-
-const FILL = new URL(
-	"../../../db/drizzle/0220_environment_version.sql",
-	import.meta.url,
-);
-
-/** Runs the version fill of migration 0220 again; it changes only rows still below 2. */
-export async function refillVersions(): Promise<number[]> {
-	const updates = readFileSync(FILL, "utf8")
-		.split("--> statement-breakpoint")
-		.filter((statement) => statement.includes("UPDATE"));
-	if (updates.length !== 2)
-		throw new Error(`expected 2 fill UPDATEs, found ${updates.length}`);
-	return dbWs.transaction(async (tx) => {
-		const changed: number[] = [];
-		for (const update of updates) {
-			changed.push((await tx.execute(sql.raw(update))).rowCount ?? 0);
-		}
-		return changed;
 	});
 }

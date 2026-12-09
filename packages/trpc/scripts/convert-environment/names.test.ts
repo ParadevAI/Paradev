@@ -1,37 +1,15 @@
 import { expect, test } from "bun:test";
-import { isSweepable, newRunId, scratchBox, scratchDrive } from "./names";
+import { isScratch, newRunId, runPrefix } from "./names";
 
-const ENV = "7e05dc3f-1111-4222-8333-444455556666";
-const HOUR = 60 * 60 * 1000;
-
-test("scratch names carry the environment, the run and the role", () => {
+test("a run's names share one prefix that only scratch matches", () => {
 	const run = newRunId();
 	expect(run).toMatch(/^[0-9a-z]{6}$/);
-	expect(scratchBox(ENV, "k3f9q2", "src")).toBe("conv-7e05dc3f-k3f9q2-src");
-	expect(scratchDrive(ENV, "k3f9q2", "sfo1")).toBe("conv-7e05dc3f-k3f9q2-sfo1");
-	expect(scratchDrive(ENV, "k3f9q2", "sfo1", "chk")).toBe(
-		"conv-7e05dc3f-k3f9q2-chk-sfo1",
-	);
-});
-
-test("the sweep takes only scratch names past the minimum age", () => {
-	const now = new Date(10 * HOUR);
-	const old = new Date(7 * HOUR);
-	expect(isSweepable("conv-7e05dc3f-k3f9q2-src", old, now, 2 * HOUR)).toBe(
-		true,
-	);
-	expect(isSweepable("conv-7e05dc3f-k3f9q2-sfo1", old, now, 2 * HOUR)).toBe(
-		true,
-	);
-	expect(
-		isSweepable("conv-7e05dc3f-k3f9q2-src", new Date(9 * HOUR), now, 2 * HOUR),
-	).toBe(false);
-	for (const kept of [
-		"tpl-7e05dc3f-0a1b2c3d-sfo1",
-		"drive-ws-0c75598ec1e4419f8c654e79",
-		"env-7e05dc3f",
-		"conv-notanenv-k3f9q2-src",
-	]) {
-		expect(isSweepable(kept, old, now, 0)).toBe(false);
-	}
+	const prefix = runPrefix("5dab7a78-1111-2222-3333-444455556666", run);
+	expect(prefix).toBe(`conv-5dab7a78-${run}-`);
+	expect(isScratch(`${prefix}src`, prefix)).toBe(true);
+	expect(isScratch(`${prefix}chk`)).toBe(true);
+	expect(isScratch(`conv-5dab7a78-${run}x-src`)).toBe(false);
+	expect(isScratch("conv-5dab7a78-abcdef-src", prefix)).toBe(false);
+	expect(isScratch("tpl-5dab7a78-72b1ec6d-sfo1")).toBe(false);
+	expect(isScratch("agent-tools-sfo1-034bae0cc07b")).toBe(false);
 });

@@ -2,25 +2,38 @@ import { parseBootStamps } from "@superset/shared/sandbox/boot-stamps";
 import {
 	renderSandboxConf,
 	SANDBOX_CONTRACT_VERSION,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
+	sandboxTags,
 } from "@superset/shared/sandbox/contract";
 import {
-	Drive,
+	type NetworkPolicy,
 	Sandbox,
 	type SandboxMounts,
 	type SandboxRegion,
 } from "@vercel/sandbox";
+import { env } from "../../src/env";
+import { getSandbox } from "../../src/lib/sandbox/vercel";
 
-export const BOX_TIMEOUT_MS = 60 * 60 * 1000;
+const BOX_TIMEOUT_MS = 60 * 60 * 1000;
 const BOOT_LIMIT_MS = 3 * 60 * 1000;
 
 export function credentials() {
 	return {
-		token: process.env.VERCEL_SANDBOX_TOKEN ?? "",
-		teamId: process.env.VERCEL_SANDBOX_TEAM_ID ?? "",
-		projectId: process.env.VERCEL_SANDBOX_PROJECT_ID ?? "",
+		token: env.VERCEL_SANDBOX_TOKEN,
+		teamId: env.VERCEL_SANDBOX_TEAM_ID,
+		projectId: env.VERCEL_SANDBOX_PROJECT_ID,
 	};
 }
+
+/** Scratch boxes are platform cost, never the customer's: a fork would otherwise keep the golden's tags. */
+const scratchBox = {
+	timeout: BOX_TIMEOUT_MS,
+	env: {},
+	persistent: false,
+	resources: { vcpus: 4 },
+	tags: sandboxTags({ kind: SANDBOX_KINDS.internal }),
+};
 
 /** The project's name; throws unless the token reaches exactly this project. */
 export async function assertProject(expected: string): Promise<string> {
@@ -41,64 +54,48 @@ export async function assertProject(expected: string): Promise<string> {
 	return body.name ?? "?";
 }
 
-export async function findBox(name: string): Promise<Sandbox | null> {
-	return Sandbox.get({ ...credentials(), name, resume: false }).catch(
-		() => null,
-	);
-}
-
-export async function findDrive(name: string): Promise<Drive | null> {
-	return Drive.get({ ...credentials(), name }).catch(() => null);
-}
-
 export function imageDigest(image: string | undefined): string | null {
 	return /sha256:[0-9a-f]{64}/.exec(image ?? "")?.[0] ?? null;
 }
 
 export function driveMount(drive: string): SandboxMounts {
-	return {
-		[SANDBOX_PATHS.workspaceDrive]: { drive, mode: "read-write" },
-	};
+	return { [SANDBOX_PATHS.workspaceDrive]: { drive, mode: "read-write" } };
 }
 
 export function agentsMount(drive: string | null): SandboxMounts {
 	return drive ? { [SANDBOX_PATHS.agents]: { drive, mode: "snapshot" } } : {};
 }
 
-export async function createImageBox(args: {
+export function createImageBox(args: {
 	name: string;
 	image: string;
 	region: string;
 	mounts: SandboxMounts;
+	networkPolicy?: NetworkPolicy;
 }): Promise<Sandbox> {
 	return Sandbox.create({
 		...credentials(),
+		...scratchBox,
 		name: args.name,
 		image: args.image,
 		region: args.region as SandboxRegion,
-		timeout: BOX_TIMEOUT_MS,
-		env: {},
-		persistent: false,
-		resources: { vcpus: 4 },
 		mounts: args.mounts,
+		...(args.networkPolicy ? { networkPolicy: args.networkPolicy } : {}),
 	});
 }
 
 /** A fork of the golden that never boots: its disk is the golden's as saved. */
-export async function forkGolden(args: {
+export function forkGolden(args: {
 	name: string;
 	golden: string;
 	drive: string;
 }): Promise<Sandbox> {
 	return Sandbox.fork({
 		...credentials(),
+		...scratchBox,
 		name: args.name,
 		sourceSandbox: args.golden,
-		timeout: BOX_TIMEOUT_MS,
-		env: {},
-		persistent: false,
 		networkPolicy: "deny-all",
-		resources: { vcpus: 4 },
 		mounts: driveMount(args.drive),
 	});
 }
@@ -106,22 +103,12 @@ export async function forkGolden(args: {
 export async function run(
 	name: string,
 	script: string,
-	{ root = true, detached = false } = {},
 ): Promise<{ exitCode: number; stdout: string; stderr: string }> {
 	const box = await Sandbox.get({ ...credentials(), name, resume: false });
-	if (detached) {
-		await box.runCommand({
-			cmd: "bash",
-			args: ["-c", script],
-			sudo: root,
-			detached: true,
-		});
-		return { exitCode: 0, stdout: "", stderr: "" };
-	}
 	const done = await box.runCommand({
 		cmd: "bash",
 		args: ["-c", script],
-		sudo: root,
+		sudo: true,
 	});
 	return {
 		exitCode: done.exitCode,
@@ -168,19 +155,13 @@ export async function waitStatus(
 ): Promise<void> {
 	const deadline = Date.now() + limitMs;
 	for (;;) {
-		const box = await findBox(name);
+		const box = await getSandbox(name);
 		if (box?.status === wanted) return;
 		if (Date.now() > deadline) {
 			throw new Error(`${name} is ${box?.status ?? "absent"}, not ${wanted}`);
 		}
 		await Bun.sleep(2000);
 	}
-}
-
-export async function stopBox(name: string): Promise<void> {
-	const box = await findBox(name);
-	if (box?.status === "running") await box.stop();
-	await waitStatus(name, "stopped");
 }
 
 export function identity(args: {
@@ -224,16 +205,17 @@ export async function boot(name: string, conf: string): Promise<number> {
 	});
 	const deadline = Date.now() + BOOT_LIMIT_MS;
 	for (;;) {
-		const log = (await run(name, `cat ${SANDBOX_PATHS.bootLog} 2>/dev/null`))
-			.stdout;
+		const log = await mustRun(
+			name,
+			`cat ${SANDBOX_PATHS.bootLog} 2>/dev/null || true`,
+		);
 		const stamps = parseBootStamps(log);
-		const done = stamps.find((stamp) => stamp.phase === "boot.done");
-		const start = stamps.find((stamp) => stamp.phase === "boot.start");
-		if (done && start) return done.at - start.at;
-		if (stamps.some((stamp) => stamp.phase === "boot.refused")) {
-			throw new Error(`${name} refused to boot: ${log.slice(-600)}`);
-		}
-		if (Date.now() > deadline) {
+		const at = (phase: string) =>
+			stamps.find((stamp) => stamp.phase === phase)?.at;
+		const start = at("boot.start");
+		const done = at("boot.done");
+		if (start !== undefined && done !== undefined) return done - start;
+		if (at("boot.refused") !== undefined || Date.now() > deadline) {
 			throw new Error(`${name} did not boot: ${log.slice(-600)}`);
 		}
 		await Bun.sleep(2000);

@@ -13,13 +13,14 @@ export interface ActionInput {
 	goldenPresent: boolean;
 }
 
+/** CONVERT follows what the environment forks, not its version: the migration fill marks saved boxes 2 too. */
 export function decideAction(input: ActionInput): {
 	kind: ActionKind;
 	reason: string;
 } {
 	if (input.archived) return { kind: "REFUSE", reason: "archived" };
-	if (input.version >= DRIVE_VERSION || input.sourceRef.startsWith("tpl-")) {
-		return { kind: "SKIP", reason: `already version ${input.version}` };
+	if (input.sourceRef.startsWith("tpl-")) {
+		return { kind: "SKIP", reason: "already on a template drive" };
 	}
 	if (input.region !== OVERLAY_ROOT_REGION) {
 		return {
@@ -27,14 +28,14 @@ export function decideAction(input: ActionInput): {
 			reason: `region ${input.region}: template drives are ${OVERLAY_ROOT_REGION} only`,
 		};
 	}
-	if (input.sourceKind === "image") {
-		return { kind: "MARK", reason: "never built" };
-	}
-	if (input.liveTemplateOfGolden) {
-		return {
-			kind: "MARK",
-			reason: "a live template already belongs to the golden",
-		};
+	if (input.sourceKind === "image" || input.liveTemplateOfGolden) {
+		const why =
+			input.sourceKind === "image"
+				? "never built"
+				: "a live template already belongs to the golden";
+		return input.version >= DRIVE_VERSION
+			? { kind: "SKIP", reason: `${why}, already version ${input.version}` }
+			: { kind: "MARK", reason: why };
 	}
 	if (!input.goldenPresent) {
 		return {
@@ -42,5 +43,5 @@ export function decideAction(input: ActionInput): {
 			reason: `golden ${input.sourceRef} is missing or has no snapshot`,
 		};
 	}
-	return { kind: "CONVERT", reason: "saved box" };
+	return { kind: "CONVERT", reason: "forks a golden with no live template" };
 }

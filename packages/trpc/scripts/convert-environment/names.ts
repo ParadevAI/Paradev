@@ -1,4 +1,5 @@
-export type ScratchRole = "src" | "chk" | "base" | "new";
+/** Older than this, a scratch box or drive belongs to a run that is gone: a scratch box lives at most an hour. */
+export const SWEEP_AGE_MS = 2 * 60 * 60 * 1000;
 
 const SCRATCH = /^conv-[0-9a-f]{8}-[0-9a-z]{6}-[a-z0-9-]+$/;
 
@@ -7,29 +8,11 @@ export function newRunId(): string {
 	return Array.from(bytes, (byte) => (byte % 36).toString(36)).join("");
 }
 
-export function scratchBox(
-	environmentId: string,
-	runId: string,
-	role: ScratchRole,
-): string {
-	return `conv-${environmentId.slice(0, 8)}-${runId}-${role}`;
+/** Every box and drive a run makes starts with this; cleanup deletes by it. */
+export function runPrefix(environmentId: string, runId: string): string {
+	return `conv-${environmentId.slice(0, 8)}-${runId}-`;
 }
 
-/** The drive a test run converts onto; `chk` is the fork the check box boots from. */
-export function scratchDrive(
-	environmentId: string,
-	runId: string,
-	region: string,
-	role?: "chk",
-): string {
-	return `conv-${environmentId.slice(0, 8)}-${runId}-${role ? `${role}-` : ""}${region}`;
-}
-
-export function isSweepable(
-	name: string,
-	createdAt: Date,
-	now: Date,
-	minAgeMs: number,
-): boolean {
-	return SCRATCH.test(name) && now.getTime() - createdAt.getTime() >= minAgeMs;
+export function isScratch(name: string, prefix = "conv-"): boolean {
+	return SCRATCH.test(name) && name.startsWith(prefix);
 }
