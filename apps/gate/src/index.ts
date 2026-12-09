@@ -159,6 +159,7 @@ export default {
 					colo: request.cf?.colo ?? null,
 					country: request.cf?.country ?? null,
 					workspaceId: claims.workspaceId,
+					userId: claims.userId,
 					port: claims.port,
 					...(asksApi &&
 						!webSocket &&

@@ -122,6 +122,7 @@ describe("gate", () => {
 				colo: null,
 				country: null,
 				workspaceId: "ws-1",
+				userId: "user-1",
 				port: 4879,
 				procedure: "health.check",
 				attempt: 1,
