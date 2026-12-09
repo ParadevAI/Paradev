@@ -22846,9 +22846,6 @@ msgstr "試す"
 msgid "Try saying"
 msgstr "こう話しかけてみましょう"
 
-msgid "Trying again…"
-msgstr "再試行中…"
-
 msgid "Tufte"
 msgstr "Tufte"
 

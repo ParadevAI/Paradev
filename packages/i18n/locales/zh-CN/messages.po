@@ -22846,9 +22846,6 @@ msgstr "立即试用"
 msgid "Try saying"
 msgstr "试着说"
 
-msgid "Trying again…"
-msgstr "正在重试…"
-
 msgid "Tufte"
 msgstr "Tufte"
 

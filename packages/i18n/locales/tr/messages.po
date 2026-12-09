@@ -22846,9 +22846,6 @@ msgstr "Şimdi dene"
 msgid "Try saying"
 msgstr "Şunu söylemeyi deneyin"
 
-msgid "Trying again…"
-msgstr "Yeniden deneniyor…"
-
 msgid "Tufte"
 msgstr "Tufte"
 

@@ -8,9 +8,11 @@ test("shows the prompt until the generated name replaces the placeholder", () =>
 		prompt: "Say  hello\n",
 	};
 	expect(cloudWorkspaceTitle(placeholder)).toBe("Say hello");
-	expect(cloudWorkspaceTitle({ ...placeholder, prompt: null })).toBe(
-		CLOUD_WORKSPACE_FALLBACK_NAME,
-	);
+	for (const prompt of [null, " \n "]) {
+		expect(cloudWorkspaceTitle({ ...placeholder, prompt })).toBe(
+			CLOUD_WORKSPACE_FALLBACK_NAME,
+		);
+	}
 	expect(cloudWorkspaceTitle({ ...placeholder, name: "Hello Greeting" })).toBe(
 		"Hello Greeting",
 	);

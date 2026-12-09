@@ -5,7 +5,6 @@ export function cloudWorkspaceTitle(row: {
 	name: string;
 	prompt?: string | null;
 }): string {
-	return row.name === CLOUD_WORKSPACE_FALLBACK_NAME && row.prompt
-		? deriveWorkspaceTitleFromPrompt(row.prompt)
-		: row.name;
+	if (row.name !== CLOUD_WORKSPACE_FALLBACK_NAME) return row.name;
+	return deriveWorkspaceTitleFromPrompt(row.prompt ?? "") || row.name;
 }

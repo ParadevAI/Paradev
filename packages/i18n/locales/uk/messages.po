@@ -22840,9 +22840,6 @@ msgstr "Спробувати зараз"
 msgid "Try saying"
 msgstr "Спробуйте сказати"
 
-msgid "Trying again…"
-msgstr "Повторна спроба…"
-
 msgid "Tufte"
 msgstr "Tufte"
 

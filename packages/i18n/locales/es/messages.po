@@ -22846,9 +22846,6 @@ msgstr "Probar ahora"
 msgid "Try saying"
 msgstr "Prueba a decir"
 
-msgid "Trying again…"
-msgstr "Reintentando…"
-
 msgid "Tufte"
 msgstr "Tufte"
 

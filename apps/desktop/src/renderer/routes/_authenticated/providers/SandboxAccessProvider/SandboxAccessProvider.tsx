@@ -39,6 +39,7 @@ import {
 	openSandboxTarget,
 	type SandboxTarget,
 } from "./utils/openSandboxTarget";
+import { shownWakeError } from "./utils/shownWakeError";
 
 /**
  * The open workspace's wake is also what extends its sandbox session, which
@@ -56,7 +57,11 @@ interface SandboxAccessValue {
 	agentsToRestart: { workspaceId: string; agents: string[] } | null;
 	usageRefusal: { workspaceId: string; error: unknown } | null;
 	/** The open workspace's wake failed for a reason other than usage: it will not start until a retry succeeds. */
-	notStarted?: { workspaceId: string; error: unknown } | null;
+	notStarted?: {
+		workspaceId: string;
+		error: unknown;
+		retrying: boolean;
+	} | null;
 	wakeOpenWorkspace: () => Promise<void>;
 }
 
@@ -247,6 +252,18 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 	}, [workspaces, access, organizationId, openUrl, openRow, heldOpenUrl]);
 
 	const wakeRefused = isCloudUsageRefusal(wake.error);
+	const [kept, setKept] = useState<{ id?: string; error: unknown }>({
+		error: null,
+	});
+	const openId = openWorkspace?.id;
+	const wakeError = shownWakeError(
+		kept.id === openId ? kept.error : null,
+		wake.error,
+		wake.isFetching,
+	);
+	if (kept.id !== openId || kept.error !== wakeError) {
+		setKept({ id: openId, error: wakeError });
+	}
 	useWakeWhenStopped(
 		wakeRefused
 			? null
@@ -268,8 +285,12 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					? { workspaceId: openWorkspace.id, error: wake.error }
 					: null,
 			notStarted:
-				openWorkspace && wake.error && !wakeRefused
-					? { workspaceId: openWorkspace.id, error: wake.error }
+				openWorkspace && wakeError && !isCloudUsageRefusal(wakeError)
+					? {
+							workspaceId: openWorkspace.id,
+							error: wakeError,
+							retrying: wake.isFetching,
+						}
 					: null,
 			wakeOpenWorkspace,
 		}),
@@ -280,7 +301,8 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			openWorkspace,
 			wake.data,
 			wake.error,
-			wakeRefused,
+			wakeError,
+			wake.isFetching,
 			wakeOpenWorkspace,
 		],
 	);
