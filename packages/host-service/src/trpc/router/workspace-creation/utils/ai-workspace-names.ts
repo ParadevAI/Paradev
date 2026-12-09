@@ -19,6 +19,7 @@ import {
 	deriveWorkspaceTitleFromPrompt,
 } from "@superset/shared/workspace-launch";
 import { z } from "zod";
+import { agentCliCommand } from "../../../../chat-v3/agentCli";
 import type { HostDb } from "../../../../db";
 import { resolveHostAgentConfig } from "../../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../../types";
@@ -326,7 +327,7 @@ export async function generateNextPromptSuggestion(
 	try {
 		const output = await runAgentCli(
 			{
-				bin: launch.bin,
+				bin: agentCliCommand(launch.bin, env),
 				args: [...launch.addedArgs, ...launch.flags],
 				env: { ...env, ...launch.modelEnv },
 			},
