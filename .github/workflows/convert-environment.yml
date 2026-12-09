@@ -70,16 +70,17 @@ jobs:
           endpoint="${host%%[.:/]*}"
           endpoint="${endpoint%-pooler}"
           echo "::add-mask::$endpoint"
-          # The run log feeds the job summary; exec so a cancel's SIGINT and SIGTERM reach bun and it cleans up.
-          exec > >(tee "$RUNNER_TEMP/convert.log") 2>&1
+          # exec: a cancel's SIGINT and SIGTERM must reach bun, not this shell, or nothing cleans up.
           exec bun scripts/convert-environment/convert-environment.ts \
-            --project prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb --database "$endpoint" "${mode[@]}"
+            --project prj_mvHIiIZ1QUEpBK2cxmL1PCzOYPfb --database "$endpoint" "${mode[@]}" \
+            > "$RUNNER_TEMP/convert.log" 2>&1
 
-      - name: Job summary
+      - name: Run log and job summary
         if: always()
         run: |
+          cat "$RUNNER_TEMP/convert.log" || true
           {
             echo '```'
-            grep -sE '^(run|sweep) |^  (action|conflicts|cleanup|result) ' "$RUNNER_TEMP/convert.log" || echo "no result line: see the step log"
+            grep -sE '^(run|sweep) |^error: |^  (action|move|checks|conflicts|error|cleanup|result) ' "$RUNNER_TEMP/convert.log" || echo "no result line: see the run log step"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
