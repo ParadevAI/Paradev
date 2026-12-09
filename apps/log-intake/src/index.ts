@@ -1,5 +1,6 @@
 import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
 import {
+	logIntakeApiKey,
 	SANDBOX_API_CREDENTIAL_HEADER,
 	sandboxHostSecret,
 } from "@superset/shared/sandbox/gate";
@@ -59,6 +60,12 @@ async function workspaceOf(
 	return sameText(credential.slice(dot + 1), expected) ? workspaceId : null;
 }
 
+async function fromApi(request: Request, gateSecret: string): Promise<boolean> {
+	const bearer = request.headers.get("authorization");
+	if (!bearer) return false;
+	return sameText(bearer, `Bearer ${await logIntakeApiKey(gateSecret)}`);
+}
+
 /** A box names its own workspace only through its credential, never the body. */
 function stampWorkspace(logs: OtlpLogs, workspaceId: string): string {
 	const key = SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId;
@@ -93,8 +100,8 @@ async function send(
 
 /**
  * OTLP/HTTP JSON logs from cloud boxes, which run customer code and so hold
- * no vendor credential. Each batch goes to Axiom and to Sazabi; the box hears
- * Axiom's answer, so it retries on that alone.
+ * no vendor credential, and from the API. Each batch goes to Axiom and to
+ * Sazabi; the sender hears Axiom's answer, so it retries on that alone.
  */
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
@@ -103,10 +110,15 @@ export default {
 			return new Response(null, { status: 404 });
 		}
 		if (request.method !== "POST") return new Response(null, { status: 405 });
-		const workspaceId = await workspaceOf(request, env.SANDBOX_GATE_SECRET);
-		if (!workspaceId) return new Response(null, { status: 401 });
-		const { success } = await env.WORKSPACE_LIMIT.limit({ key: workspaceId });
-		if (!success) return new Response(null, { status: 429 });
+		const trusted = await fromApi(request, env.SANDBOX_GATE_SECRET);
+		const workspaceId = trusted
+			? null
+			: await workspaceOf(request, env.SANDBOX_GATE_SECRET);
+		if (!trusted && !workspaceId) return new Response(null, { status: 401 });
+		if (workspaceId) {
+			const { success } = await env.WORKSPACE_LIMIT.limit({ key: workspaceId });
+			if (!success) return new Response(null, { status: 429 });
+		}
 		if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
 			return new Response(null, { status: 413 });
 		}
@@ -116,7 +128,7 @@ export default {
 		}
 		const logs = parseOtlpLogs(received);
 		if (!logs) return new Response(null, { status: 400 });
-		const body = stampWorkspace(logs, workspaceId);
+		const body = workspaceId ? stampWorkspace(logs, workspaceId) : received;
 
 		ctx.waitUntil(
 			send(logsUrl(env.SAZABI_OTLP_URL), body).catch((error: unknown) => {

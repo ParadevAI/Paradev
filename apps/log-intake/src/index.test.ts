@@ -1,6 +1,9 @@
 /// <reference types="bun" />
 import { afterEach, expect, test } from "bun:test";
-import { sandboxHostSecret } from "@superset/shared/sandbox/gate";
+import {
+	logIntakeApiKey,
+	sandboxHostSecret,
+} from "@superset/shared/sandbox/gate";
 import intake from "./index";
 
 const SECRET = "a-shared-secret-that-is-at-least-thirty-two-bytes";
@@ -53,7 +56,11 @@ const credential = async (workspaceId = "ws-1") =>
 
 async function post(
 	body: string,
-	{ path = "/v1/logs", as }: { path?: string; as?: string | null } = {},
+	{
+		path = "/v1/logs",
+		as,
+		bearer,
+	}: { path?: string; as?: string | null; bearer?: string } = {},
 ) {
 	const sender = as === undefined ? await credential() : as;
 	const pending: Promise<unknown>[] = [];
@@ -61,7 +68,11 @@ async function post(
 		new Request(`https://logs.test${path}`, {
 			method: "POST",
 			body,
-			headers: sender ? { "x-superset-sandbox-credential": sender } : {},
+			headers: bearer
+				? { authorization: `Bearer ${bearer}` }
+				: sender
+					? { "x-superset-sandbox-credential": sender }
+					: {},
 		}) as never,
 		ENV as never,
 		{ waitUntil: (work: Promise<unknown>) => pending.push(work) } as never,
@@ -96,6 +107,17 @@ test("the workspace on a line is the credential's, not the body's", async () => 
 	expect(workspaceIds(sent[0]?.body)).toEqual([
 		{ key: "cloud_workspace.id", value: { stringValue: "ws-1" } },
 	]);
+});
+
+test("the API's own lines pass as written, and only with its key", async () => {
+	const sent = serve(200);
+	allowed = false;
+
+	expect((await post(BATCH, { bearer: "not-the-key" })).status).toBe(401);
+	expect(sent).toHaveLength(0);
+	const key = await logIntakeApiKey(SECRET);
+	expect((await post(BATCH, { bearer: key })).status).toBe(200);
+	expect(sent[0]?.body).toBe(BATCH);
 });
 
 test("a sender without a box's credential is refused and forwarded nowhere", async () => {

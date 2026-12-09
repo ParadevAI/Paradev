@@ -107,6 +107,14 @@ export function sandboxGateApiKey(secret: string): Promise<string> {
 	return derive(secret, "gate-api");
 }
 
+/** What the API presents to the log-intake worker with its own log lines. */
+export function logIntakeApiKey(secret: string): Promise<string> {
+	return derive(secret, "log-intake-api");
+}
+
+/** Where cloud boxes and the API send log lines: `<origin>/v1/logs`. */
+export const LOG_INTAKE_URL = "https://logs.superset.sh";
+
 /** Carries `<workspaceId>.<credential>` from a box to the API. */
 export const SANDBOX_API_CREDENTIAL_HEADER = "x-superset-sandbox-credential";
 
