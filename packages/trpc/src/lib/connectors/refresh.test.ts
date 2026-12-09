@@ -258,6 +258,16 @@ describe("a refresh another process already holds", () => {
 		expect(tokenRequests).toHaveLength(0);
 		expect(releases).toBe(1);
 	});
+
+	test("is unavailable, not redeemed twice, when the holder never finishes", async () => {
+		lockAnswers = Array.from({ length: 100 }, () => null);
+
+		await expect(
+			ensureFreshConnection(connection(), { lockRetryMs: 0 }),
+		).rejects.toBeInstanceOf(ConnectorUnavailableError);
+		expect(tokenRequests).toHaveLength(0);
+		expect(updates).toHaveLength(0);
+	});
 });
 
 describe("two processes refreshing a rotating refresh token at once", () => {

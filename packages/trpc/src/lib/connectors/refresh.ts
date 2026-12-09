@@ -125,8 +125,8 @@ export async function ensureFreshConnection(
 /**
  * Rotating refresh tokens are single-use, so two processes must not redeem the
  * same one. A process that cannot take the lock waits for the holder, then
- * `refresh` finds the row already fresh. When the wait runs out it refreshes
- * unlocked and `store` and `reconcile` settle the race.
+ * `refresh` finds the row already fresh. When the wait runs out the holder may
+ * still be redeeming, so this fails as unavailable instead of redeeming too.
  */
 async function lockedRefresh(
 	row: SelectConnection,
@@ -140,10 +140,16 @@ async function lockedRefresh(
 		if (release) break;
 		await new Promise((resolve) => setTimeout(resolve, lockRetryMs));
 	}
+	if (!release) {
+		throw new ConnectorUnavailableError(
+			row.connector,
+			"another refresh is still running",
+		);
+	}
 	try {
 		return await refresh(row, buffer, raceSettleMs);
 	} finally {
-		await release?.();
+		await release();
 	}
 }
 
@@ -153,7 +159,7 @@ async function lockedRefresh(
  * across that call means one slow identity provider drains the pool for every
  * unrelated query in the process. Mutual exclusion comes from the in-flight map
  * above within a process and from `lockedRefresh` across them. The
- * compare-and-swap in `store` covers a lock that was unavailable or timed out:
+ * compare-and-swap in `store` covers a lock that was unavailable:
  * a refresh that loses the race adopts whichever row `reconcile` finds live.
  */
 async function refresh(
