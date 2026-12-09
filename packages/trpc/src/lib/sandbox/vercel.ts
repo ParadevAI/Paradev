@@ -778,15 +778,17 @@ export class SandboxCrashedError extends Error {
 	}
 }
 
-/** Null: no response at all. */
+/** Null: the probe's own timeout fired with no response. */
 async function hostServiceAnswer(
 	hostTarget: string,
 	signal: AbortSignal,
-): Promise<"serving" | "answered" | "not listening" | "edge error" | null> {
+): Promise<
+	"serving" | "answered" | "not listening" | "edge error" | "unreachable" | null
+> {
 	const response = await fetch(`${hostTarget}/trpc/health.check`, {
 		signal,
 	}).catch(() => null);
-	if (!response) return null;
+	if (!response) return signal.aborted ? null : "unreachable";
 	if (response.ok) return "serving";
 	const edgeError = response.headers.get("x-vercel-error");
 	if (!edgeError) return "answered";

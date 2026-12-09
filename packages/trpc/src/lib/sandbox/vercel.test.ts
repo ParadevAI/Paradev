@@ -977,6 +977,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 	let edge:
 		| "not listening"
 		| "down"
+		| "timed out"
 		| "other edge error"
 		| "host error"
 		| "serving after 20 ms" = "not listening";
@@ -1022,8 +1023,23 @@ describe("a running drive-layout box whose host does not answer", () => {
 			},
 		}),
 	});
+	const realTimeout = AbortSignal.timeout.bind(AbortSignal);
+	let probe = { ms: 0, timeOut: () => {} };
+	stub(AbortSignal, {
+		timeout: (ms: number) => {
+			if (edge !== "timed out") return realTimeout(ms);
+			const controller = new AbortController();
+			probe = { ms, timeOut: () => controller.abort() };
+			return controller.signal;
+		},
+	});
 	stub(globalThis, {
 		fetch: async (_url: string, { signal }: { signal: AbortSignal }) => {
+			if (edge === "timed out") {
+				elapsed += probe.ms;
+				probe.timeOut();
+				throw signal.reason;
+			}
 			if (edge === "serving after 20 ms") {
 				return new Promise((resolve, reject) => {
 					signal.addEventListener("abort", () => reject(signal.reason));
@@ -1098,7 +1114,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 	});
 
 	test.each([
-		["down", "500"],
+		["timed out", "500"],
 		["down", "no snapshot"],
 		["other edge error", "no snapshot"],
 	] as const)("while host-service gives no answer (%s), one whose command fails (%s) has crashed", async (answer, failure) => {
@@ -1111,6 +1127,7 @@ describe("a running drive-layout box whose host does not answer", () => {
 
 	test.each([
 		["down", "hang"],
+		["down", "500"],
 		["other edge error", "hang"],
 		["other edge error", "500"],
 	] as const)("while host-service gives no answer (%s), a box whose command fails (%s) is not replaced: the wake fails and writes nothing", async (answer, failure) => {
