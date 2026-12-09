@@ -47,8 +47,10 @@ export function AutoTopupFailedEmail({
 			<Section className="bg-[#fef2f2] border border-solid border-[#fecaca] rounded-lg p-4 mb-6">
 				<Text className="text-[14px] leading-5 text-[#991b1b] m-0">
 					<strong>Action required:</strong> Cloud workspaces stop when the
-					credit balance runs out. Update your payment method or buy credits to
-					keep them running.
+					credit balance runs out.{" "}
+					{reason === "missing_payment_method"
+						? "Add a payment method or buy credits to keep them running."
+						: "Update your payment method or buy credits to keep them running."}
 				</Text>
 			</Section>
 

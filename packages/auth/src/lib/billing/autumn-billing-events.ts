@@ -42,7 +42,7 @@ function logTopupFailure(
 	outcome: "emailed" | "already_emailed" | "not_emailed",
 ) {
 	Sentry.logger.info("billing.auto_topup_failed", {
-		"log.source": "control",
+		"log.source": "billing",
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: organizationId,
 		reason,
 		outcome,
