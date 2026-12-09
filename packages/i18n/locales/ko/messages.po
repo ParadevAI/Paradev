@@ -22846,6 +22846,9 @@ msgstr "사용해 보기"
 msgid "Try saying"
 msgstr "이렇게 말해 보세요"
 
+msgid "Trying again…"
+msgstr "다시 시도하는 중…"
+
 msgid "Tufte"
 msgstr "Tufte"
 

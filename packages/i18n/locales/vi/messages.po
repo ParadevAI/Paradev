@@ -22846,6 +22846,9 @@ msgstr "Dùng thử"
 msgid "Try saying"
 msgstr "Thử nói"
 
+msgid "Trying again…"
+msgstr "Đang thử lại…"
+
 msgid "Tufte"
 msgstr "Tufte"
 

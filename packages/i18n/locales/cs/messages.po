@@ -22846,6 +22846,9 @@ msgstr "Vyzkoušet"
 msgid "Try saying"
 msgstr "Zkuste říct"
 
+msgid "Trying again…"
+msgstr "Zkouším znovu…"
+
 msgid "Tufte"
 msgstr "Tufte"
 

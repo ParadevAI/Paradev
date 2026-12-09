@@ -22846,6 +22846,9 @@ msgstr "Coba sekarang"
 msgid "Try saying"
 msgstr "Coba katakan"
 
+msgid "Trying again…"
+msgstr "Mencoba lagi…"
+
 msgid "Tufte"
 msgstr "Tufte"
 
