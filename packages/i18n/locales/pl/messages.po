@@ -1208,6 +1208,9 @@ msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Maksymalnie # host naraz} few {Maksymalnie # hosty naraz} many {Maksymalnie # hostów naraz} other {Maksymalnie # hosta naraz}}"
 
+msgid "{members, plural, one {# member} other {# members}}"
+msgstr "{members, plural, one {# członek} few {# członkowie} many {# członków} other {# członka}}"
+
 #. e.g. Up to 5 members
 msgid "{members}"
 msgstr "{members}"
@@ -1477,6 +1480,9 @@ msgstr "{restoredCount, plural, one {Cofnięto zmiany w # pliku.} few {Cofnięto
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} z # członka} few {{seatsUsed} z # członków} many {{seatsUsed} z # członków} other {{seatsUsed} z # członka}}"
+
+msgid "{seats, plural, one {# seat} other {# seats}}"
+msgstr "{seats, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}"
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {W cenie # miejsca} few {W cenie # miejsc} many {W cenie # miejsc} other {W cenie # miejsca}}"
@@ -13712,6 +13718,9 @@ msgstr "Brak połączenia z internetem"
 
 msgid "No internet connection."
 msgstr "Brak połączenia z internetem."
+
+msgid "No invoices yet."
+msgstr "Brak faktur."
 
 msgid "No issues found."
 msgstr "Nie znaleziono zgłoszeń."

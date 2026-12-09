@@ -23,14 +23,12 @@ export function BillingDetails({
 	if (!details) return null;
 
 	return (
-		<div className="border-t pt-6">
-			<BillingDetailsBlock
-				details={details}
-				onEdit={onEdit}
-				isOpeningPortal={isOpeningPortal}
-				linkIconSrc="/stripe-link.png"
-				cardBrandIconSrcs={CARD_BRAND_ICONS}
-			/>
-		</div>
+		<BillingDetailsBlock
+			details={details}
+			onEdit={onEdit}
+			isOpeningPortal={isOpeningPortal}
+			linkIconSrc="/stripe-link.png"
+			cardBrandIconSrcs={CARD_BRAND_ICONS}
+		/>
 	);
 }

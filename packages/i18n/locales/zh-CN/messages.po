@@ -1208,6 +1208,9 @@ msgstr "{matchCount, plural, one {{0}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, other {一次最多 # 台主机}}"
 
+msgid "{members, plural, one {# member} other {# members}}"
+msgstr "{members, plural, other {# 名成员}}"
+
 #. e.g. Up to 5 members
 msgid "{members}"
 msgstr "{members}"
@@ -1477,6 +1480,9 @@ msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {�
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 名成员}}"
+
+msgid "{seats, plural, one {# seat} other {# seats}}"
+msgstr "{seats, plural, other {# 个席位}}"
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, other {# 个席位包含}}"
@@ -13712,6 +13718,9 @@ msgstr "无网络连接"
 
 msgid "No internet connection."
 msgstr "无网络连接。"
+
+msgid "No invoices yet."
+msgstr "暂无发票。"
 
 msgid "No issues found."
 msgstr "未找到议题。"

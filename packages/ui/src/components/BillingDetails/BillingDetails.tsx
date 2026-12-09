@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { Section } from "../Section";
 import { Button } from "../ui/button";
 import { DetailRow } from "./components/DetailRow";
 import { PaymentMethodLabel } from "./components/PaymentMethodLabel";
@@ -28,10 +29,7 @@ export function BillingDetails({
 	const addressStr = formatAddress(details.address);
 
 	return (
-		<div>
-			<h3 className="text-sm font-medium mb-2">
-				<Trans>Billing details</Trans>
-			</h3>
+		<Section title={<Trans>Billing details</Trans>}>
 			<div>
 				<DetailRow
 					label={
@@ -106,6 +104,6 @@ export function BillingDetails({
 					}
 				/>
 			</div>
-		</div>
+		</Section>
 	);
 }

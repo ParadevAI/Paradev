@@ -1202,6 +1202,9 @@ msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Не більше # хоста одночасно} other {Не більше # хостів одночасно}}"
 
+msgid "{members, plural, one {# member} other {# members}}"
+msgstr "{members, plural, one {# учасник} few {# учасники} many {# учасників} other {# учасника}}"
+
 #. e.g. Up to 5 members
 msgid "{members}"
 msgstr "{members}"
@@ -1471,6 +1474,9 @@ msgstr "{restoredCount, plural, one {Скасовано зміни в # файл
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} з # учасника} few {{seatsUsed} з # учасників} many {{seatsUsed} з # учасників} other {{seatsUsed} з # учасника}}"
+
+msgid "{seats, plural, one {# seat} other {# seats}}"
+msgstr "{seats, plural, one {# місце} few {# місця} many {# місць} other {# місця}}"
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Входить у # місце} few {Входить у # місця} many {Входить у # місць} other {Входить у # місця}}"
@@ -13706,6 +13712,9 @@ msgstr "Немає підключення до інтернету"
 
 msgid "No internet connection."
 msgstr "Немає підключення до інтернету."
+
+msgid "No invoices yet."
+msgstr "Рахунків поки немає."
 
 msgid "No issues found."
 msgstr "Issues не знайдено."

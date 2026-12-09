@@ -3,16 +3,17 @@ import { errorMessage } from "@superset/i18n/errors";
 import {
 	familyForPlan,
 	isPaymentFailingStatus,
-	planForInterval,
-	subscriptionIsYearly,
+	upgradeOffer,
 } from "@superset/shared/billing";
 import type { BillingPortalFlow } from "@superset/ui/billing-details";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
+import { PageLink } from "@superset/ui/page-link";
 import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
 import { toast } from "@superset/ui/sonner";
-import { useNavigate } from "@tanstack/react-router";
+import { UpgradeCard } from "@superset/ui/upgrade-card";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
@@ -92,52 +93,48 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const catalogQuery = usePlanCatalog();
 	const catalog = catalogQuery.data ?? [];
 	const cancelAt = activePlan?.cancelAt;
-	const currentFamily =
-		plan === "pro"
-			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
-			: null;
+	const current =
+		plan === "pro" ? familyForPlan(catalog, activePlan?.autumnPlanId) : null;
+	const currentFamily = current?.family ?? null;
 	const nextPlanName = activePlan?.scheduledPlanId
 		? (familyForPlan(catalog, activePlan.scheduledPlanId)?.family.name ?? null)
 		: null;
 	const isSwitching = !!nextPlanName && !!activePlan?.scheduledAt;
-	const upgradeFamily =
+	const offer =
 		plan === "enterprise" || (plan === "pro" && (cancelAt || isSwitching))
-			? undefined
-			: catalog.find(
-					(family) =>
-						family.pack &&
-						family.displayOrder > (currentFamily?.displayOrder ?? -1),
-				);
+			? null
+			: upgradeOffer(catalog, currentFamily, activePlan);
 	const limitAction: LimitAction = usage?.pack
 		? { kind: "buy" }
-		: upgradeFamily
-			? { kind: "upgrade", planName: upgradeFamily.name }
+		: offer
+			? { kind: "upgrade", planName: offer.family.name }
 			: null;
+	const showUpgradeCard = isOwner && !!offer;
+	const canSeeInvoices =
+		currentMember?.role === "owner" || currentMember?.role === "admin";
 
-	const handleLimitAction = async () => {
-		if (limitAction?.kind === "buy") {
-			setIsBuyOpen(true);
-			return;
-		}
-		const target =
-			upgradeFamily &&
-			planForInterval(
-				upgradeFamily,
-				(activePlan && subscriptionIsYearly(activePlan)) ?? true,
-			);
-		if (!upgradeFamily || !target || !members?.length) return;
+	const startUpgrade = async () => {
+		if (!offer || !members?.length) return;
 		await upgrade({
-			planId: target.id,
-			planName: upgradeFamily.name,
-			annual: target.interval === "year",
+			planId: offer.plan.id,
+			planName: offer.family.name,
+			annual: offer.plan.interval === "year",
 			seats: members.length,
 			source: "billing_overview",
 			returnUrl: env.NEXT_PUBLIC_WEB_URL,
 		});
 	};
 
+	const handleLimitAction = async () => {
+		if (limitAction?.kind === "buy") {
+			setIsBuyOpen(true);
+			return;
+		}
+		await startUpgrade();
+	};
+
 	return (
-		<div className="p-6 max-w-4xl w-full space-y-8">
+		<div className="p-6 max-w-4xl w-full space-y-10">
 			<h2 className="text-xl font-semibold">
 				<Trans>Billing</Trans>
 			</h2>
@@ -163,32 +160,59 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 				/>
 			)}
 			{showPlan && (
-				<CurrentPlan
-					plan={plan}
-					planName={currentFamily?.name}
-					periodEnd={activePlan?.periodEnd}
-					cancelAt={cancelAt}
-					nextPlanName={nextPlanName}
-					switchAt={activePlan?.scheduledAt}
-				>
-					{plan === "pro" && (cancelAt || isSwitching)
-						? isOwner && (
-								<RestorePlanButton
-									planName={isSwitching ? (currentFamily?.name ?? null) : null}
-									isRestoring={isRestoring}
-									onRestore={handleRestore}
-								/>
-							)
-						: plan !== "enterprise" && (
-								<Button
-									variant="outline"
-									size="sm"
-									onClick={() => navigate({ to: "/settings/billing/plans" })}
-								>
-									<Trans>Change plan</Trans>
-								</Button>
-							)}
-				</CurrentPlan>
+				<>
+					<CurrentPlan
+						plan={plan}
+						planName={currentFamily?.name}
+						periodEnd={activePlan?.periodEnd}
+						cancelAt={cancelAt}
+						nextPlanName={nextPlanName}
+						switchAt={activePlan?.scheduledAt}
+						catalogPlan={current?.plan}
+						seats={usage?.seats ?? null}
+						members={members?.length ?? null}
+					>
+						{plan === "pro" && (cancelAt || isSwitching)
+							? isOwner && (
+									<RestorePlanButton
+										planName={
+											isSwitching ? (currentFamily?.name ?? null) : null
+										}
+										isRestoring={isRestoring}
+										onRestore={handleRestore}
+									/>
+								)
+							: plan !== "enterprise" &&
+								!(plan === "free" && showUpgradeCard) && (
+									<Button
+										variant="outline"
+										size="sm"
+										onClick={() => navigate({ to: "/settings/billing/plans" })}
+									>
+										{plan === "free" ? (
+											<Trans>Upgrade</Trans>
+										) : (
+											<Trans>Change plan</Trans>
+										)}
+									</Button>
+								)}
+					</CurrentPlan>
+					{showUpgradeCard && offer && (
+						<UpgradeCard
+							offer={offer}
+							currentFamily={currentFamily}
+							isUpgrading={isUpgrading || membersQuery.isPending}
+							onUpgrade={startUpgrade}
+							plansLink={
+								<PageLink>
+									<Link to="/settings/billing/plans">
+										<Trans>Compare plans</Trans>
+									</Link>
+								</PageLink>
+							}
+						/>
+					)}
+				</>
 			)}
 			{showOverview && (
 				<CloudUsageCard
@@ -206,7 +230,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 					isOpeningPortal={portal.isPending}
 				/>
 			)}
-			<RecentInvoices />
+			<RecentInvoices showEmpty={canSeeInvoices} />
 			<PlanChangeDialog
 				change={pendingChange}
 				isConfirming={isConfirming}

@@ -291,3 +291,28 @@ export function comparisonValue(
 	if (!row.cloud) return row.values[1];
 	return values?.[row.cloud] ?? null;
 }
+
+/** The rows where `family` offers more than `current` (the free plan when null), with what it offers. */
+export function comparisonAdditions(
+	family: PlanFamily,
+	current: PlanFamily | null,
+	i18n: I18n,
+): { row: ComparisonRow; value: string | true }[] {
+	const text = (value: ComparisonValue | null) =>
+		typeof value === "object" && value !== null ? i18n._(value) : value;
+	const familyValues = familyComparisonValues(family, i18n);
+	const currentValues = current
+		? familyComparisonValues(current, i18n)
+		: undefined;
+	return COMPARISON_SECTIONS.flatMap((section) => section.rows).flatMap(
+		(row) => {
+			const value = text(comparisonValue(row, "paid", familyValues));
+			const now = text(
+				comparisonValue(row, current ? "paid" : "free", currentValues),
+			);
+			return value === null || value === false || value === now
+				? []
+				: [{ row, value }];
+		},
+	);
+}

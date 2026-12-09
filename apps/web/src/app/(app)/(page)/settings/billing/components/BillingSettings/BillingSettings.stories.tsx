@@ -70,17 +70,79 @@ export const Loading: Story = {
 	},
 };
 
+const SOLO_OWNER = OWNER_MEMBERS.slice(0, 1);
+
+/** A free organization has one member and no cloud allowance. */
 export const FreePlan: Story = {
+	parameters: answers(FREE_PLAN, {
+		"organization.listMembers": SOLO_OWNER,
+		"billing.cloudUsage": null,
+	}),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Free plan")).toBeVisible();
+		await expect(canvas.getByText("1 member")).toBeVisible();
+		await expect(await canvas.findByText("Upgrade to Pro")).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Upgrade" })).toBeVisible();
 		await expect(
-			canvas.getByRole("link", { name: "Change plan" }),
+			canvas.queryByRole("link", { name: "Upgrade" }),
+		).not.toBeInTheDocument();
+		await expect(
+			canvas.getByRole("link", { name: "Compare plans" }),
 		).toHaveAttribute("href", "/settings/billing/plans");
+		await expect(canvas.queryByText("Cloud usage")).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Plans")).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Northwind Labs")).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Billing details")).not.toBeInTheDocument();
 		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
+	},
+};
+
+/** An owner sees the invoices section before the first invoice. */
+export const FreeNoInvoices: Story = {
+	parameters: answers(FREE_PLAN, {
+		"organization.listMembers": SOLO_OWNER,
+		"billing.invoices": [],
+	}),
+	play: async ({ canvasElement }) => {
+		await expect(
+			await within(canvasElement).findByText("No invoices yet."),
+		).toBeVisible();
+	},
+};
+
+/** The catalog gives Pro no cloud allowance: no usage card, and no seat count, which comes from it. */
+export const ProPlan: Story = {
+	parameters: answers(PRO_PLAN),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("$20 per user/month")).toBeVisible();
+		await expect(canvas.queryByText(/\d seats?$/)).not.toBeInTheDocument();
+		await expect(canvas.queryByText("Cloud usage")).not.toBeInTheDocument();
+		await expect(await canvas.findByText("Upgrade to Team")).toBeVisible();
+		await expect(
+			canvas.getByRole("link", { name: "Change plan" }),
+		).toBeVisible();
+	},
+};
+
+/** The top plan has nothing to upgrade to. */
+export const UltraPlan: Story = {
+	parameters: answers(
+		{
+			...TEAM_PLAN,
+			autumnPlanId: "ultra_monthly",
+			planTier: "ultra",
+		} as ActivePlan,
+		{
+			"billing.cloudUsage": BILLING_CLOUD_USAGE,
+			"cloud.periods.list": CLOUD_PERIODS,
+		},
+	),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("$200 per user/month")).toBeVisible();
+		await expect(canvas.queryByText(/^Upgrade to/)).not.toBeInTheDocument();
 	},
 };
 
@@ -267,8 +329,21 @@ export const Member: Story = {
 		).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Credit balance")).not.toBeInTheDocument();
 		await expect(
-			canvas.queryByRole("link", { name: "Cloud usage" }),
+			canvas.queryByRole("link", { name: "View usage" }),
 		).not.toBeInTheDocument();
+	},
+};
+
+/** A member is not shown an empty invoices section. */
+export const MemberNoInvoices: Story = {
+	parameters: answers(TEAM_PLAN, {
+		"organization.listMembers": MEMBER_MEMBERS,
+		"billing.invoices": [],
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(await canvas.findByText("Team plan")).toBeVisible();
+		await expect(canvas.queryByText("Recent invoices")).not.toBeInTheDocument();
 	},
 };
 
@@ -297,7 +372,7 @@ export const Enterprise: Story = {
 		await expect(await canvas.findByText("Billing details")).toBeVisible();
 		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
 		await expect(
-			await canvas.findByRole("link", { name: "Cloud usage" }),
+			await canvas.findByRole("link", { name: "View usage" }),
 		).toBeVisible();
 		await expect(canvas.queryByText("Credit balance")).not.toBeInTheDocument();
 	},

@@ -691,16 +691,33 @@ export function seatPricePerMonth(family: PlanFamily, yearly: boolean): number {
 export function familyForPlan(
 	catalog: PlanFamily[],
 	autumnPlanId: string | null | undefined,
-): { family: PlanFamily; interval: PlanInterval } | null {
+): { family: PlanFamily; interval: PlanInterval; plan: CatalogPlan } | null {
 	for (const family of catalog) {
-		if (family.monthly?.id === autumnPlanId) {
-			return { family, interval: "month" };
-		}
-		if (family.yearly?.id === autumnPlanId) return { family, interval: "year" };
-		const legacy = family.legacy.find((plan) => plan.id === autumnPlanId);
-		if (legacy) return { family, interval: legacy.interval };
+		const plan = [family.monthly, family.yearly, ...family.legacy].find(
+			(candidate) => candidate?.id === autumnPlanId,
+		);
+		if (plan) return { family, interval: plan.interval, plan };
 	}
 	return null;
+}
+
+/** The next family up that sells GB-hour packs, at the interval the subscription bills, yearly with none. */
+export function upgradeOffer(
+	catalog: PlanFamily[],
+	current: PlanFamily | null,
+	subscription: Parameters<typeof subscriptionIsYearly>[0] | null | undefined,
+): { family: PlanFamily; plan: CatalogPlan } | null {
+	const family = catalog.find(
+		(candidate) =>
+			candidate.pack && candidate.displayOrder > (current?.displayOrder ?? -1),
+	);
+	const plan =
+		family &&
+		planForInterval(
+			family,
+			(subscription && subscriptionIsYearly(subscription)) ?? true,
+		);
+	return family && plan ? { family, plan } : null;
 }
 
 export function maxYearlyDiscount(catalog: PlanFamily[]): number {

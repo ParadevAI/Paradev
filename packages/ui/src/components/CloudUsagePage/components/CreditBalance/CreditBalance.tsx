@@ -7,6 +7,7 @@ import { PLAN_PRICE_CURRENCY } from "@superset/shared/billing";
 import type { CreditQuote } from "@superset/shared/cloud-usage-api";
 import { Check } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { Section } from "../../../Section";
 import { Button } from "../../../ui/button";
 import { toast } from "../../../ui/sonner";
 import { AutoTopupDialog, type TopupUsd } from "./components/AutoTopupDialog";
@@ -92,10 +93,7 @@ export function CreditBalance({
 	};
 
 	return (
-		<section className="space-y-2 border-t pt-6">
-			<h3 className="text-sm font-medium">
-				<Trans>Credit balance</Trans>
-			</h3>
+		<Section title={<Trans>Credit balance</Trans>}>
 			<div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-3">
 				<div className="min-w-0 space-y-1">
 					<div className="text-2xl font-semibold tabular-nums">
@@ -159,6 +157,6 @@ export function CreditBalance({
 					/>
 				</>
 			)}
-		</section>
+		</Section>
 	);
 }

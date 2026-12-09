@@ -75,10 +75,9 @@ export function useBillingPlan(organizationId: string | undefined) {
 		? (familyForPlan(catalog, activePlan.scheduledPlanId)?.family.name ?? null)
 		: null;
 	const isSwitching = Boolean(nextPlanName && scheduledAt);
-	const currentFamily =
-		plan === "pro"
-			? (familyForPlan(catalog, activePlan?.autumnPlanId)?.family ?? null)
-			: null;
+	const current =
+		plan === "pro" ? familyForPlan(catalog, activePlan?.autumnPlanId) : null;
+	const currentFamily = current?.family ?? null;
 
 	return {
 		isLoading:
@@ -86,11 +85,13 @@ export function useBillingPlan(organizationId: string | undefined) {
 		activeOrganizationId,
 		organization,
 		isOwner,
+		role: currentMember?.role ?? null,
 		membersQuery,
 		activePlan,
 		plan,
 		catalogQuery,
 		currentFamily,
+		currentPlan: current?.plan ?? null,
 		cancelAt,
 		isSwitching,
 		nextPlanName,

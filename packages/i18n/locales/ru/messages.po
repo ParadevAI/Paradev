@@ -1208,6 +1208,9 @@ msgstr "{matchCount, plural, one {{0}} few {{1}} many {{1}} other {{1}}}"
 msgid "{MAX_SELECTED_HOSTS, plural, one {Up to # host at a time} other {Up to # hosts at a time}}"
 msgstr "{MAX_SELECTED_HOSTS, plural, one {Не больше # хоста одновременно} other {Не больше # хостов одновременно}}"
 
+msgid "{members, plural, one {# member} other {# members}}"
+msgstr "{members, plural, one {# участник} few {# участника} many {# участников} other {# участника}}"
+
 #. e.g. Up to 5 members
 msgid "{members}"
 msgstr "{members}"
@@ -1477,6 +1480,9 @@ msgstr "{restoredCount, plural, one {Изменения в # файле отме
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} из # участника} few {{seatsUsed} из # участников} many {{seatsUsed} из # участников} other {{seatsUsed} из # участника}}"
+
+msgid "{seats, plural, one {# seat} other {# seats}}"
+msgstr "{seats, plural, one {# место} few {# места} many {# мест} other {# места}}"
 
 msgid "{seats, plural, one {Included with # seat} other {Included with # seats}}"
 msgstr "{seats, plural, one {Входит в # место} few {Входит в # места} many {Входит в # мест} other {Входит в # места}}"
@@ -13712,6 +13718,9 @@ msgstr "Нет подключения к интернету"
 
 msgid "No internet connection."
 msgstr "Нет подключения к интернету."
+
+msgid "No invoices yet."
+msgstr "Счетов пока нет."
 
 msgid "No issues found."
 msgstr "Задачи не найдены."

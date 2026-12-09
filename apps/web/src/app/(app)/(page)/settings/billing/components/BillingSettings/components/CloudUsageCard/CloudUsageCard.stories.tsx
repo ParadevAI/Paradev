@@ -39,7 +39,7 @@ export const Owner: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(
-			await canvas.findByRole("link", { name: "Cloud usage" }),
+			await canvas.findByRole("link", { name: "View usage" }),
 		).toBeVisible();
 		await expect(
 			canvas.getByRole("button", { name: "Buy credits" }),

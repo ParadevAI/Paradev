@@ -3,6 +3,7 @@ import { setupI18n } from "@lingui/core";
 import type { PlanFamily } from "./billing";
 import {
 	COMPARISON_SECTIONS,
+	comparisonAdditions,
 	comparisonValue,
 	familyComparisonValues,
 	type PlanColumn,
@@ -90,6 +91,28 @@ describe("comparisonValue", () => {
 			"Unlimited",
 			unlimited,
 			unlimited,
+		]);
+	});
+});
+
+describe("comparisonAdditions", () => {
+	test("lists only what the next plan adds over the current one", () => {
+		const i18n = setupI18n({ locale: "en" });
+		const pro = family("pro", 20, null, null, 5);
+		const team = family("team", 60, 1200, null);
+		const fromFree = comparisonAdditions(pro, null, i18n).map(
+			({ row }) => row.id,
+		);
+		expect(fromFree).toContain("automations");
+		expect(fromFree).not.toContain("desktopApp");
+		expect(
+			comparisonAdditions(team, pro, i18n).map(({ row, value }) => [
+				row.id,
+				value,
+			]),
+		).toEqual([
+			["teamMembers", "Unlimited"],
+			["cloudGbHours", "1,200"],
 		]);
 	});
 });

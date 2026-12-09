@@ -1,15 +1,13 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import {
-	isPaymentFailingStatus,
-	planForInterval,
-	subscriptionIsYearly,
-} from "@superset/shared/billing";
+import { isPaymentFailingStatus, upgradeOffer } from "@superset/shared/billing";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
+import { PageLink } from "@superset/ui/page-link";
 import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
+import { UpgradeCard } from "@superset/ui/upgrade-card";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -41,11 +39,13 @@ export function BillingSettings({
 		isLoading,
 		activeOrganizationId,
 		isOwner,
+		role,
 		membersQuery,
 		activePlan,
 		plan,
 		catalogQuery,
 		currentFamily,
+		currentPlan,
 		isSwitching,
 		nextPlanName,
 	} = useBillingPlan(organizationId);
@@ -67,39 +67,34 @@ export function BillingSettings({
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const isSetToCancel =
 		plan === "pro" && Boolean(activePlan?.cancelAt || isSwitching);
-	const upgradeFamily =
+	const offer =
 		plan === "enterprise" || isSetToCancel
-			? undefined
-			: catalogQuery.data?.find(
-					(family) =>
-						family.pack &&
-						family.displayOrder > (currentFamily?.displayOrder ?? -1),
-				);
+			? null
+			: upgradeOffer(catalogQuery.data ?? [], currentFamily, activePlan);
 	const limitAction: LimitAction = usage?.pack
 		? { kind: "buy" }
-		: upgradeFamily
-			? { kind: "upgrade", planName: upgradeFamily.name }
+		: offer
+			? { kind: "upgrade", planName: offer.family.name }
 			: null;
+	const showUpgradeCard = isOwner && !!offer;
+
+	const startUpgrade = async () => {
+		const seats = membersQuery.data?.length;
+		if (!offer || !seats) return;
+		await upgrade({
+			planId: offer.plan.id,
+			planName: offer.family.name,
+			annual: offer.plan.interval === "year",
+			seats,
+		});
+	};
 
 	const handleLimitAction = async () => {
 		if (limitAction?.kind === "buy") {
 			setIsBuyOpen(true);
 			return;
 		}
-		const seats = membersQuery.data?.length;
-		const target =
-			upgradeFamily &&
-			planForInterval(
-				upgradeFamily,
-				(activePlan && subscriptionIsYearly(activePlan)) ?? true,
-			);
-		if (!upgradeFamily || !target || !seats) return;
-		await upgrade({
-			planId: target.id,
-			planName: upgradeFamily.name,
-			annual: target.interval === "year",
-			seats,
-		});
+		await startUpgrade();
 	};
 
 	if (isLoading) {
@@ -111,8 +106,8 @@ export function BillingSettings({
 	}
 
 	return (
-		<div className="mx-auto max-w-4xl space-y-8">
-			<h2 className="text-xl font-medium">
+		<div className="mx-auto max-w-4xl space-y-10">
+			<h2 className="text-xl font-semibold">
 				<Trans>Billing</Trans>
 			</h2>
 
@@ -144,6 +139,9 @@ export function BillingSettings({
 				cancelAt={activePlan?.cancelAt}
 				nextPlanName={nextPlanName}
 				switchAt={activePlan?.scheduledAt}
+				catalogPlan={currentPlan}
+				seats={usage?.seats ?? null}
+				members={membersQuery.data?.length ?? null}
 			>
 				{isSetToCancel
 					? isOwner && (
@@ -153,14 +151,35 @@ export function BillingSettings({
 								onRestore={handleRestore}
 							/>
 						)
-					: plan !== "enterprise" && (
+					: plan !== "enterprise" &&
+						!(plan === "free" && showUpgradeCard) && (
 							<Button variant="outline" size="sm" asChild>
 								<Link href="/settings/billing/plans">
-									<Trans>Change plan</Trans>
+									{plan === "free" ? (
+										<Trans>Upgrade</Trans>
+									) : (
+										<Trans>Change plan</Trans>
+									)}
 								</Link>
 							</Button>
 						)}
 			</CurrentPlan>
+
+			{showUpgradeCard && offer && (
+				<UpgradeCard
+					offer={offer}
+					currentFamily={currentFamily}
+					isUpgrading={isUpgrading || membersQuery.isPending}
+					onUpgrade={startUpgrade}
+					plansLink={
+						<PageLink>
+							<Link href="/settings/billing/plans">
+								<Trans>Compare plans</Trans>
+							</Link>
+						</PageLink>
+					}
+				/>
+			)}
 
 			<CloudUsageCard
 				organizationId={activeOrganizationId ?? null}
@@ -174,7 +193,7 @@ export function BillingSettings({
 			{isOwner && plan !== "free" && (
 				<BillingDetails onEdit={openPortal} isOpeningPortal={isOpeningPortal} />
 			)}
-			<RecentInvoices />
+			<RecentInvoices showEmpty={role === "owner" || role === "admin"} />
 
 			<PlanChangeDialog
 				change={pendingChange}

@@ -5,6 +5,7 @@ import { useFormat } from "@superset/i18n/react";
 import { machineSpec } from "@superset/shared/billing";
 import { MACHINE_SIZE_NAMES } from "@superset/shared/machine-size-names";
 import type { ReactNode } from "react";
+import { Section } from "../../../Section";
 import { Alert, AlertDescription, AlertTitle } from "../../../ui/alert";
 import { Empty, EmptyDescription, EmptyHeader } from "../../../ui/empty";
 import { Skeleton } from "../../../ui/skeleton";
@@ -30,7 +31,6 @@ import { PageHeader } from "../PageHeader";
 import { PeriodPicker } from "../PeriodPicker";
 import { Person } from "../Person";
 import { QueryStatus } from "../QueryStatus";
-import { Section } from "../Section";
 import { StatusBadge } from "../StatusBadge";
 import { BootsTable } from "./components/BootsTable";
 
