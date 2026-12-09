@@ -56,6 +56,7 @@ function creatingRow({
 		failureReason: null,
 		failedAt: null,
 		workspaceDrive: null,
+		version: 1,
 		createdAt,
 		updatedAt: createdAt,
 		createdBy: null,
