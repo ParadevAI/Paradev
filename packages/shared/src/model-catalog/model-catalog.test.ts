@@ -1,8 +1,13 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import {
 	type CatalogModel,
+	collapsedModelId,
+	collapseModelVariants,
 	filterModelCatalog,
 	findModelLevel,
+	modelTraitsOf,
+	modelTraitToggles,
+	pickModelVariant,
 	runtimeDefaultOption,
 	uniqueModels,
 } from "./index";
@@ -110,4 +115,75 @@ test("a per-level id resolves to its family and level", () => {
 	});
 	expect(findModelLevel(models, "gpt-5.5-medium")).toBeUndefined();
 	expect(findModelLevel(models, "auto")).toBeUndefined();
+});
+
+describe("model variants", () => {
+	const variant = (fast: boolean, thinking: boolean) => ({
+		base: "opus",
+		label: "Opus",
+		fast,
+		thinking,
+	});
+	const variants = [
+		{ id: "auto", label: "Auto" },
+		{ id: "opus-fast", label: "Opus Fast", variant: variant(true, false) },
+		{ id: "opus", label: "Opus", variant: variant(false, false) },
+		{
+			id: "opus-thinking",
+			label: "Opus Thinking",
+			variant: variant(false, true),
+		},
+	];
+
+	test("collapse to one entry per base, the plain sibling first", () => {
+		expect(collapseModelVariants(variants).map((model) => model.id)).toEqual([
+			"auto",
+			"opus",
+		]);
+		expect(collapsedModelId(variants, "opus-thinking")).toBe("opus");
+		expect(collapsedModelId(variants, "auto")).toBe("auto");
+	});
+
+	test("offer only the traits the siblings differ in", () => {
+		expect(modelTraitToggles(variants, "opus-fast")).toEqual({
+			fast: true,
+			thinking: false,
+		});
+		expect(modelTraitToggles(variants, "auto")).toEqual({});
+	});
+
+	test("a toggle takes the sibling with that trait and never turns on another", () => {
+		expect(pickModelVariant(variants, "opus", { fast: true })).toBe(
+			"opus-fast",
+		);
+		expect(pickModelVariant(variants, "opus-fast", { thinking: true })).toBe(
+			"opus-thinking",
+		);
+		const onlyTraits = variants.filter((model) => model.id !== "opus");
+		expect(pickModelVariant(onlyTraits, "opus-fast", { fast: false })).toBe(
+			"opus-fast",
+		);
+		expect(pickModelVariant(variants, "auto", { fast: true })).toBe("auto");
+	});
+
+	test("another model keeps the traits it has, whatever was picked before", () => {
+		const plain = { base: "sonnet", label: "Sonnet", fast: false };
+		const models = [
+			...variants,
+			{ id: "sonnet", label: "Sonnet", variant: { ...plain, thinking: false } },
+			{
+				id: "sonnet-thinking",
+				label: "Sonnet Thinking",
+				variant: { ...plain, thinking: true },
+			},
+		];
+		expect(
+			pickModelVariant(models, "sonnet", {}, { fast: true, thinking: true }),
+		).toBe("sonnet-thinking");
+		const onlyTraits = models.filter((model) => model.id !== "opus");
+		const row = collapsedModelId(onlyTraits, "opus-thinking");
+		expect(
+			pickModelVariant(onlyTraits, row, {}, modelTraitsOf(models, "sonnet")),
+		).toBe(pickModelVariant(onlyTraits, row, {}));
+	});
 });

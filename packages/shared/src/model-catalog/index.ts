@@ -17,6 +17,16 @@ export type CatalogEffort = {
 	model?: string;
 };
 
+export const MODEL_TRAITS = ["fast", "thinking"] as const;
+export type ModelTrait = (typeof MODEL_TRAITS)[number];
+export type ModelTraits = Partial<Record<ModelTrait, boolean>>;
+
+/** Sibling models that differ only in traits the agent bakes into the model id. */
+export type CatalogVariant = {
+	base: string;
+	label: string;
+} & Record<ModelTrait, boolean>;
+
 export type CatalogModel = {
 	id: string;
 	label: string;
@@ -25,6 +35,7 @@ export type CatalogModel = {
 	metadata?: ModelMetadata;
 	/** Effort levels the agent reported for this model. Absent means unknown. */
 	efforts?: CatalogEffort[];
+	variant?: CatalogVariant;
 };
 
 export type AgentModelCatalog = {
@@ -128,4 +139,114 @@ export function findModelLevel(
 		if (effort) return { model, effort };
 	}
 	return undefined;
+}
+
+type VariantModel = { id: string; label: string; variant?: CatalogVariant };
+
+function siblingsOf<T extends VariantModel>(
+	models: readonly T[],
+	model: T,
+): T[] {
+	const base = model.variant?.base;
+	if (base === undefined) return [model];
+	return models.filter((entry) => entry.variant?.base === base);
+}
+
+function hasTraits(model: VariantModel, traits: ModelTraits): boolean {
+	return MODEL_TRAITS.every(
+		(trait) =>
+			traits[trait] === undefined ||
+			(model.variant?.[trait] ?? false) === traits[trait],
+	);
+}
+
+/** One entry per base model: the sibling without traits when there is one. */
+export function collapseModelVariants<T extends VariantModel>(
+	models: readonly T[],
+): T[] {
+	const seen = new Set<string>();
+	return models.flatMap((model) => {
+		const variant = model.variant;
+		if (!variant) return [model];
+		if (seen.has(variant.base)) return [];
+		seen.add(variant.base);
+		const plain =
+			siblingsOf(models, model).find((entry) =>
+				hasTraits(entry, { fast: false, thinking: false }),
+			) ?? model;
+		return [{ ...plain, label: variant.label }];
+	});
+}
+
+export function collapsedModelId(
+	models: readonly VariantModel[],
+	id: string,
+): string {
+	const base = models.find((model) => model.id === id)?.variant?.base;
+	if (base === undefined) return id;
+	return (
+		collapseModelVariants(models).find((model) => model.variant?.base === base)
+			?.id ?? id
+	);
+}
+
+export function modelTraitToggles(
+	models: readonly VariantModel[],
+	id: string,
+): ModelTraits {
+	const model = models.find((entry) => entry.id === id);
+	if (!model?.variant) return {};
+	const siblings = siblingsOf(models, model);
+	const toggles: ModelTraits = {};
+	for (const trait of MODEL_TRAITS) {
+		const values = new Set(siblings.map((entry) => entry.variant?.[trait]));
+		if (values.size > 1) toggles[trait] = model.variant[trait];
+	}
+	return toggles;
+}
+
+/**
+ * The sibling of `id` that has every `wanted` trait and is closest to `prefer`.
+ * It never turns on a trait that was not asked for, so a missing combination
+ * keeps `id`.
+ */
+export function pickModelVariant(
+	models: readonly VariantModel[],
+	id: string,
+	wanted: ModelTraits,
+	prefer: ModelTraits = {},
+): string {
+	const model = models.find((entry) => entry.id === id);
+	const variant = model?.variant;
+	if (!model || !variant) return id;
+	const target = (trait: ModelTrait) =>
+		wanted[trait] ?? prefer[trait] ?? variant[trait];
+	const allowed = siblingsOf(models, model).filter((entry) =>
+		MODEL_TRAITS.every((trait) => {
+			const on = entry.variant?.[trait] ?? false;
+			return wanted[trait] !== undefined
+				? on === wanted[trait]
+				: !on || target(trait);
+		}),
+	);
+	const score = (entry: VariantModel) =>
+		MODEL_TRAITS.filter(
+			(trait) => (entry.variant?.[trait] ?? false) === target(trait),
+		).length;
+	let best: VariantModel | undefined;
+	for (const entry of allowed) {
+		if (!best || score(entry) > score(best)) best = entry;
+	}
+	return best?.id ?? id;
+}
+
+export function modelTraitsOf(
+	models: readonly VariantModel[],
+	id: string,
+): ModelTraits {
+	const variant = models.find((model) => model.id === id)?.variant;
+	if (!variant) return {};
+	return Object.fromEntries(
+		MODEL_TRAITS.map((trait) => [trait, variant[trait]]),
+	) as ModelTraits;
 }
