@@ -11,7 +11,11 @@ import type { ChatRouter } from "@superset/chat-runtime";
 import { useWorkspaceClient } from "@superset/workspace-client";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { useEffect, useMemo } from "react";
-import { resolveHostServiceHeaders } from "renderer/lib/host-service-auth";
+import {
+	resolveHostServiceHeaders,
+	resolveHostServiceWsToken,
+} from "renderer/lib/host-service-auth";
+import { deferredSocket } from "./utils/deferredSocket";
 
 export type ChatWiring = {
 	transport: ChatTransport;
@@ -34,19 +38,19 @@ export function chatTransportFor(hostUrl: string): ChatTransport {
 }
 
 export function useChatWiring(): ChatWiring {
-	const { getWsToken, hostUrl } = useWorkspaceClient();
+	const { hostUrl } = useWorkspaceClient();
 
 	return useMemo(() => {
 		const transport = chatTransportFor(hostUrl);
-		const createSocket = (url: string): StreamSocket => {
-			const wsUrl = new URL(url);
-			wsUrl.protocol = wsUrl.protocol === "https:" ? "wss:" : "ws:";
-			const token = getWsToken();
-			if (token) wsUrl.searchParams.set("token", token);
-			return new WebSocket(wsUrl.toString());
-		};
+		const createSocket = (url: string): StreamSocket =>
+			deferredSocket(resolveHostServiceWsToken(hostUrl), (token) => {
+				const wsUrl = new URL(url);
+				wsUrl.protocol = wsUrl.protocol === "https:" ? "wss:" : "ws:";
+				if (token) wsUrl.searchParams.set("token", token);
+				return new WebSocket(wsUrl.toString());
+			});
 		return { transport, streamBaseUrl: `${hostUrl}/chat-v3`, createSocket };
-	}, [hostUrl, getWsToken]);
+	}, [hostUrl]);
 }
 
 export function createChatSessionClient(
