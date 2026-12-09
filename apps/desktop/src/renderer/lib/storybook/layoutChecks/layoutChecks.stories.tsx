@@ -138,7 +138,7 @@ export const MaskedOrMoving: Story = {
 export const ToastOnItsWayIn: Story = {
 	args: {
 		children: (
-			<div className="translate-y-96 opacity-0">Toast on its way in</div>
+			<div className="w-10 translate-y-96 opacity-0">Toast on its way in</div>
 		),
 	},
 	play: async ({ canvasElement }) => {
@@ -150,6 +150,26 @@ export const PushedOffTheCard: Story = {
 	args: {
 		children: (
 			<div className="flex w-40 gap-2">
+				<button type="button" className="w-32 shrink-0">
+					Allow
+				</button>
+				<button type="button" className="w-32 shrink-0">
+					Deny
+				</button>
+			</div>
+		),
+	},
+	play: async ({ canvasElement }) => {
+		await expect(problemsIn(canvasElement)).toEqual([
+			'inside-box: div "AllowDeny"',
+		]);
+	},
+};
+
+export const ScaledCardPushedOff: Story = {
+	args: {
+		children: (
+			<div className="flex w-40 origin-top-left scale-50 gap-2">
 				<button type="button" className="w-32 shrink-0">
 					Allow
 				</button>

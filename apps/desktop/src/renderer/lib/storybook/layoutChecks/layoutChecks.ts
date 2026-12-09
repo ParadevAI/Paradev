@@ -88,9 +88,11 @@ function ownTextRects(element: Element): DOMRect[] {
 }
 
 /** The right edge without a negative right margin, which bleeds past the parent on purpose. */
-function marginBoxRight(element: Element): number {
+function marginBoxRight(element: Element, scale: number): number {
 	const marginRight = Number.parseFloat(getComputedStyle(element).marginRight);
-	return element.getBoundingClientRect().right + Math.min(0, marginRight);
+	return (
+		element.getBoundingClientRect().right + Math.min(0, marginRight) * scale
+	);
 }
 
 /** Text or an in-flow child past the right edge. Absolute children (badges, menus) are placed on purpose. */
@@ -98,11 +100,16 @@ function contentOverflows(element: Element): boolean {
 	if (element.clientWidth === 0) return false;
 	if (element.scrollWidth <= element.clientWidth + TOLERANCE_PX) return false;
 	const rect = element.getBoundingClientRect();
-	const contentRight = rect.left + element.clientLeft + element.clientWidth;
+	const scale =
+		element instanceof HTMLElement && element.offsetWidth > 0
+			? rect.width / element.offsetWidth
+			: 1;
+	const contentRight =
+		rect.left + (element.clientLeft + element.clientWidth) * scale;
 	const rights = [
 		...visibleChildren(element)
 			.filter((child) => !outOfFlow(child))
-			.map(marginBoxRight),
+			.map((child) => marginBoxRight(child, scale)),
 		...ownTextRects(element).map((text) => text.right),
 	];
 	return rights.some((right) => right > contentRight + TOLERANCE_PX);
@@ -156,6 +163,15 @@ function lineCount(rects: DOMRect[]): number {
 	return lines;
 }
 
+/** Neither the element nor a parent up to `root` is at opacity 0 or moved by an animation. */
+function steadyOnScreen(element: Element, root: Element): boolean {
+	for (let node: Element | null = element; node; node = node.parentElement) {
+		if (getComputedStyle(node).opacity === "0" || moving(node)) return false;
+		if (node === root) break;
+	}
+	return true;
+}
+
 /**
  * Text of more than a few words, narrower than `minWidthPx`, that wraps onto a second line
  * or is cut off. A short label that fits on one line is not squeezed.
@@ -171,6 +187,7 @@ export function findSqueezedText(root: Element, minWidthPx = 64): string[] {
 		if (ownText.split(/\s+/).length < 3) continue;
 		const { width } = element.getBoundingClientRect();
 		if (width === 0 || width >= minWidthPx || visuallyHidden(element)) continue;
+		if (!steadyOnScreen(element, root)) continue;
 		const cutOff =
 			element.clientWidth > 0 &&
 			element.scrollWidth > element.clientWidth + TOLERANCE_PX;
