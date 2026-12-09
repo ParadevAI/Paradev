@@ -1901,7 +1901,7 @@ msgid "A Dev of your own, with its 1:1"
 msgstr "Dev milik Anda sendiri, dengan obrolan 1:1"
 
 msgid "A falsifiable rubric for the self-driving software factory: six levels of autonomy, the measurable gates between them, and a forecast for how far 2026 gets us."
-msgstr "Rubrik terfalsifikasi untuk pabrik perangkat lunak swakemudi: enam tingkat otonomi, gerbang terukur di antaranya, dan prakiraan sejauh mana 2026 membawa kita."
+msgstr "Rubrik yang dapat difalsifikasi untuk pabrik perangkat lunak swakemudi: enam tingkat otonomi, gerbang terukur di antaranya, dan prakiraan untuk 2026."
 
 msgid "A faster path from install to your first agent run, with a guided first workspace."
 msgstr "Jalur lebih cepat dari pemasangan sampai run agen pertama Anda, dengan workspace pertama yang dipandu."

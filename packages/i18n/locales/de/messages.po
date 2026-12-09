@@ -23987,7 +23987,7 @@ msgstr "Willkommen beim neuen Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "Was {0} ist, wer es baut und für wen: ein Team in San Francisco mit drei Ex-YC-CTOs, das einen Arbeitsbereich für Coding-Agenten baut."
+msgstr "Was {0} ist, wer es baut und für wen: ein Team in San Francisco unter drei Ex-YC-CTOs, das einen Arbeitsbereich für Coding-Agenten baut."
 
 msgid "What {name} did"
 msgstr "Was {name} getan hat"

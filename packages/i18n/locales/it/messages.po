@@ -15715,7 +15715,7 @@ msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Se
 msgstr "Paradev lo legge con il tuo account GitHub collegato. Se non l'hai ancora fatto, collegane uno in <0>Impostazioni › Integrazioni</0>."
 
 msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
-msgstr "Note di rilascio di Paradev settimana per settimana: novità, correzioni e miglioramenti per l'app desktop, le app mobile, la CLI e gli spazi di lavoro cloud."
+msgstr "Note di rilascio di Paradev settimana per settimana: novità, correzioni e miglioramenti per l'app desktop, le app mobile, la CLI e i workspace cloud."
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev riserva questo nome, quindi i workspace non la ricevono. Eliminala e aggiungi il valore con un altro nome."
@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Esegui automazioni quando cambiano le issue di Sentry."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Esegui agenti di coding negli spazi di lavoro cloud di Paradev, attivi anche a portatile chiuso, con una macchina per spazio. Incluso in Team e Ultra."
+msgstr "Esegui agenti di coding nei workspace cloud di Paradev, attivi anche a portatile chiuso, con una macchina per workspace. Incluso in Team e Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Esegui comandi e naviga nell'applicazione."
@@ -20039,10 +20039,10 @@ msgid "Simple pricing for every team"
 msgstr "Prezzi semplici per ogni team"
 
 msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Prezzi semplici per ogni team. Gratis per i singoli, {yearlyPrice}/utente/mese per i team, su misura per l'enterprise. Esegui 100+ agenti di coding con {companyName}."
+msgstr "Prezzi semplici. Gratis per i singoli, {yearlyPrice}/utente/mese per i team, su misura per l'enterprise. Esegui 100+ agenti di coding in parallelo con {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Prezzi semplici per ogni team. Gratis per i singoli, piani per utente per i team, su misura per le aziende. Esegui 100+ agenti di coding con {companyName}."
+msgstr "Prezzi semplici. Gratis per i singoli, piani per utente per i team, su misura per le aziende. Esegui 100+ agenti di coding in parallelo con {companyName}."
 
 msgid "Simulate update: downloading"
 msgstr "Simula aggiornamento: download in corso"

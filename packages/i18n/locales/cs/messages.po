@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Automatizace Paradev"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "Automatizace v Paradevu spustí agenta z promptu podle plánu nebo při události (Slack, issue v Linear, webhook). Každý běh zkontrolujete v jeho prostoru."
+msgstr "Automatizace v Paradevu spustí agenta z promptu podle plánu nebo při události (Slack, Linear, webhook). Každý běh zkontrolujete v jeho pracovním prostoru."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev umí nainstalovat {name} jen na Macu. Nainstalujte ho ručně a pak klikněte na Zkontrolovat znovu."
@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Spouštějte automatizace při změnách issues v Sentry."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Spouštějte kódovací agenty v cloudových prostorech Paradevu, které běží i se zavřeným notebookem, s jedním strojem na prostor. Součást plánů Team a Ultra."
+msgstr "Spouštějte kódovací agenty v cloudových pracovních prostorech Paradevu, které běží i se zavřeným notebookem, jeden stroj na pracovní prostor. V Team a Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Spouštějte příkazy a procházejte aplikaci."

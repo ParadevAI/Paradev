@@ -15715,7 +15715,7 @@ msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Se
 msgstr "Paradev lo lee con tu cuenta de GitHub conectada. Si aún no lo has hecho, conecta una en <0>Configuración › Integraciones</0>."
 
 msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
-msgstr "Notas de versión de Paradev semana a semana: novedades, correcciones y mejoras en la app de escritorio, las apps móviles, la CLI y los espacios en la nube."
+msgstr "Notas de versión de Paradev semana a semana: novedades, correcciones y mejoras en la app de escritorio, apps móviles, CLI y espacios de trabajo en la nube."
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev reserva este nombre, así que los espacios de trabajo no lo reciben. Elimínalo y añade el valor con otro nombre."
@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Ejecuta automatizaciones cuando cambien los issues de Sentry."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Ejecuta agentes de código en espacios de trabajo en la nube de Paradev que siguen con el portátil cerrado, una máquina por espacio. Incluido en Team y Ultra."
+msgstr "Ejecuta agentes de código en espacios de trabajo en la nube de Paradev que siguen con el portátil cerrado, una máquina por espacio de trabajo. En Team y Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Ejecutar comandos y navegar por la aplicación."
@@ -23987,7 +23987,7 @@ msgstr "Te damos la bienvenida al nuevo Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "Qué es {0}, quién lo hace y para quién: un equipo de San Francisco con tres ex-CTO de YC que crea un espacio para agentes de código."
+msgstr "{0}: qué es, quién y para quién. Equipo de San Francisco liderado por tres ex-CTO de YC; un espacio de trabajo para agentes de código."
 
 msgid "What {name} did"
 msgstr "Lo que hizo {name}"

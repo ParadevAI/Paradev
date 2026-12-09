@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Automatisations Paradev"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "Les automatisations Paradev lancent un agent depuis un prompt, selon un planning ou un événement (Slack, Linear, webhook). Relisez chaque exécution."
+msgstr "Automatisations Paradev : un agent lancé via un prompt, par planning ou événement (Slack, Linear, webhook). Relisez chaque exécution dans son espace de travail."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev ne peut installer {name} que sur un Mac. Installez-le vous-même, puis cliquez sur Vérifier à nouveau."
@@ -15715,7 +15715,7 @@ msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Se
 msgstr "Paradev le lit avec votre compte GitHub connecté. Si ce n'est pas encore fait, connectez-en un dans <0>Paramètres › Intégrations</0>."
 
 msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
-msgstr "Notes de version Paradev, semaine après semaine : nouveautés, correctifs et améliorations de l'app de bureau, des apps mobiles, de la CLI et du cloud."
+msgstr "Notes de version Paradev par semaine : nouveautés, correctifs et améliorations (app de bureau, apps mobiles, CLI, espaces de travail cloud)."
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev réserve ce nom, donc les espaces de travail ne le reçoivent pas. Supprimez-le et ajoutez la valeur sous un autre nom."
@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Exécutez des automatisations quand les issues Sentry changent."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Lancez des agents de code dans des espaces cloud Paradev qui tournent même portable fermé, avec une machine par espace de travail. Inclus dans Team et Ultra."
+msgstr "Lancez des agents de code dans des espaces de travail cloud Paradev qui tournent portable fermé, une machine par espace de travail. Inclus dans Team et Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Exécuter des commandes et naviguer dans l'application."
@@ -20039,7 +20039,7 @@ msgid "Simple pricing for every team"
 msgstr "Une tarification simple pour chaque équipe"
 
 msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Des tarifs simples. Gratuit pour les particuliers, {yearlyPrice}/utilisateur/mois en équipe, sur mesure en entreprise. Lancez 100+ agents de code avec {companyName}."
+msgstr "Des tarifs simples. Gratuit pour les particuliers, {yearlyPrice}/utilisateur/mois en équipe, sur mesure en entreprise. 100+ agents de code en parallèle avec {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Des tarifs simples. Gratuit pour les particuliers, par utilisateur en équipe, sur mesure en entreprise. Lancez 100+ agents de code en parallèle avec {companyName}."
@@ -23987,7 +23987,7 @@ msgstr "Bienvenue dans le nouveau Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "Ce qu'est {0}, qui le fait et pour qui : une équipe de San Francisco menée par trois ex-CTO de YC, qui crée un espace pour agents."
+msgstr "{0} : quoi, par qui, pour qui. Une équipe de San Francisco menée par trois ex-CTO de YC crée un espace de travail pour agents de code."
 
 msgid "What {name} did"
 msgstr "Ce que {name} a fait"

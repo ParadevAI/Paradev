@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Запускайте автоматизации при изменении задач в Sentry."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Запускайте кодинг-агентов в облачных рабочих областях Paradev, которые работают при закрытом ноутбуке, по одной машине на область. Входит в Team и Ultra."
+msgstr "Запускайте кодинг-агентов в облачных рабочих областях Paradev, которые работают при закрытом ноутбуке, одна машина на рабочую область. Входит в Team и Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Выполняйте команды и перемещайтесь по приложению."
@@ -23987,7 +23987,7 @@ msgstr "Добро пожаловать в новый Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "Что такое {0}, кто его создаёт и для кого: команда из Сан-Франциско с тремя экс-CTO из YC, создающая пространство для кодинг-агентов."
+msgstr "Что такое {0}, кто и для кого: команда из Сан-Франциско во главе с тремя экс-CTO из YC, создающая рабочую область для кодинг-агентов."
 
 msgid "What {name} did"
 msgstr "Что сделал {name}"

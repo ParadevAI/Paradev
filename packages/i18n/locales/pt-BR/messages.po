@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Automações do Paradev"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "As automações do Paradev rodam um agente a partir de um prompt, por agenda ou evento (Slack, issue do Linear, webhook). Revise cada execução na área."
+msgstr "As automações do Paradev rodam um agente a partir de um prompt, por agenda ou evento (Slack, Linear, webhook). Revise cada execução na área de trabalho."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "O Paradev só consegue instalar o {name} em um Mac. Instale você mesmo e clique em Verificar novamente."
@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Rode automações quando issues do Sentry mudarem."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Rode agentes de código em áreas de trabalho na nuvem do Paradev que seguem com o notebook fechado, uma máquina por área. Incluído no Team e no Ultra."
+msgstr "Rode agentes de código em áreas de trabalho na nuvem do Paradev que seguem com o notebook fechado, uma máquina por área de trabalho. No Team e no Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Execute comandos e navegue pelo aplicativo."
@@ -20039,10 +20039,10 @@ msgid "Simple pricing for every team"
 msgstr "Preço simples para qualquer time"
 
 msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Preços simples para toda equipe. Grátis para indivíduos, {yearlyPrice}/usuário/mês para equipes, sob medida para enterprise. Rode 100+ agentes em paralelo no {companyName}."
+msgstr "Preços simples. Grátis para indivíduos, {yearlyPrice}/usuário/mês para equipes, sob medida para enterprise. Rode 100+ agentes de código em paralelo com o {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Preços simples para toda equipe. Grátis para indivíduos, por usuário para equipes, sob medida para empresas. Rode 100+ agentes em paralelo com o {companyName}."
+msgstr "Preços simples. Grátis para indivíduos, por usuário para equipes, sob medida para empresas. Rode 100+ agentes de código em paralelo com o {companyName}."
 
 msgid "Simulate update: downloading"
 msgstr "Simular atualização: baixando"
@@ -23987,7 +23987,7 @@ msgstr "Boas-vindas ao novo Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "O que é o {0}, quem faz e para quem: uma equipe de San Francisco liderada por três ex-CTOs da YC, criando um espaço para agentes."
+msgstr "O que é o {0}, quem e para quem: time de San Francisco liderado por três ex-CTOs da YC cria área de trabalho para agentes de código."
 
 msgid "What {name} did"
 msgstr "O que {name} fez"

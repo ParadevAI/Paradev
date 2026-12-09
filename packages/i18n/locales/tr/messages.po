@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Paradev Otomasyonlar"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "Paradev otomasyonları bir zamanlamaya ya da Slack, Linear veya webhook gibi bir olaya göre ajan çalıştırır. Her çalıştırmayı çalışma alanında inceleyin."
+msgstr "Paradev otomasyonları, bir zamanlamaya ya da Slack, Linear veya webhook olayına göre istemden ajan çalıştırır. Her çalıştırmayı çalışma alanında inceleyin."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev {name} uygulamasını yalnızca Mac'te kurabilir. Kendiniz kurun, ardından Yeniden denetle'ye tıklayın."

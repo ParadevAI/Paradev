@@ -18386,7 +18386,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Запускайте автоматизації, коли змінюються issues у Sentry."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Запускайте кодинг-агентів у хмарних робочих просторах Paradev, які працюють і при закритому ноутбуці, по машині на кожен простір. Входить у Team та Ultra."
+msgstr "Запускайте кодинг-агентів у хмарних робочих просторах Paradev, які працюють і при закритому ноутбуці, по машині на робочий простір. Входить у Team та Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Виконуйте команди й переходьте між розділами застосунку."
@@ -20033,7 +20033,7 @@ msgid "Simple pricing for every team"
 msgstr "Прості ціни для будь-якої команди"
 
 msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Прості ціни для будь-якої команди. Безкоштовно для одного, {yearlyPrice}/користувач/міс. для команд, окремо для enterprise. Запускайте 100+ кодинг-агентів з {companyName}."
+msgstr "Прості ціни. Безкоштовно для одного, {yearlyPrice}/користувач/міс. для команд, окремо для enterprise. Запускайте 100+ кодинг-агентів паралельно з {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
 msgstr "Прості ціни. Безкоштовно для одного, тарифи за користувача для команд, окремі умови для enterprise. Запускайте 100+ кодинг-агентів паралельно з {companyName}."
@@ -23981,7 +23981,7 @@ msgstr "Ласкаво просимо до нового Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "Що таке {0}, хто його створює і для кого: команда із Сан-Франциско з трьома колишніми CTO з YC, що робить простір для кодинг-агентів."
+msgstr "Що таке {0}, хто і для кого: команда із Сан-Франциско на чолі з трьома колишніми CTO з YC створює робочий простір для кодинг-агентів."
 
 msgid "What {name} did"
 msgstr "Що зробив {name}"
