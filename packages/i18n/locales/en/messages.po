@@ -4694,6 +4694,9 @@ msgstr "Choose app"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Choose how the Changes view opens from the top bar"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Choose how this host appears in the sidebar."
+
 msgid "Choose MCP servers for this message"
 msgstr "Choose MCP servers for this message"
 
@@ -10213,6 +10216,9 @@ msgstr "Green/Red (Deuteranopia)"
 msgid "Grepped"
 msgstr "Grepped"
 
+msgid "Grey"
+msgstr "Grey"
+
 msgid "Group"
 msgstr "Group"
 
@@ -10425,6 +10431,15 @@ msgstr "host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Host appearance"
+
+msgid "Host icon"
+msgstr "Host icon"
+
+msgid "Host icon colour"
+msgstr "Host icon colour"
 
 msgid "Host ID"
 msgstr "Host ID"
@@ -11552,6 +11567,9 @@ msgstr "Language"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Language saved on this device, but syncing it to your account failed."
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Laptop closed"
 msgstr "Laptop closed"
@@ -12867,6 +12885,9 @@ msgstr "Models used"
 
 msgid "Moderate reasoning effort"
 msgstr "Moderate reasoning effort"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Monitor agents from your phone."
@@ -19359,6 +19380,9 @@ msgstr "Sentry triggers stop firing until you connect again. The integration sta
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "Server"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 
@@ -23269,6 +23293,9 @@ msgstr "Update the host service on both computers and try again."
 
 msgid "Update the host service on this device and try again."
 msgstr "Update the host service on this device and try again."
+
+msgid "Update the host service to change its appearance."
+msgstr "Update the host service to change its appearance."
 
 msgid "Update the setup guide"
 msgstr "Update the setup guide"

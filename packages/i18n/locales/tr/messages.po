@@ -4694,6 +4694,9 @@ msgstr "Uygulama seç"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Değişiklikler görünümünün üst çubuktan nasıl açılacağını seçin"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Bu ana makinenin kenar çubuğunda nasıl görüneceğini seçin."
+
 msgid "Choose MCP servers for this message"
 msgstr "Bu ileti için MCP sunucularını seçin"
 
@@ -10213,6 +10216,9 @@ msgstr "Yeşil/Kırmızı (Döteranopi)"
 msgid "Grepped"
 msgstr "Grep'lendi"
 
+msgid "Grey"
+msgstr "Gri"
+
 msgid "Group"
 msgstr "Grup"
 
@@ -10425,6 +10431,15 @@ msgstr "Host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Ana makine görünümü"
+
+msgid "Host icon"
+msgstr "Ana makine simgesi"
+
+msgid "Host icon colour"
+msgstr "Ana makine simge rengi"
 
 msgid "Host ID"
 msgstr "Host kimliği"
@@ -11552,6 +11567,9 @@ msgstr "Dil"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Dil bu cihaza kaydedildi, ancak hesabınıza eşitlenemedi."
+
+msgid "Laptop"
+msgstr "Dizüstü bilgisayar"
 
 msgid "Laptop closed"
 msgstr "Dizüstü kapalı"
@@ -12867,6 +12885,9 @@ msgstr "Kullanılan modeller"
 
 msgid "Moderate reasoning effort"
 msgstr "Orta düzey akıl yürütme çabası"
+
+msgid "Monitor"
+msgstr "Monitör"
 
 msgid "Monitor agents from your phone."
 msgstr "Ajanları telefonunuzdan izleyin."
@@ -19359,6 +19380,9 @@ msgstr "Siz yeniden bağlanana kadar Sentry tetikleyicileri çalışmaz. Entegra
 msgid "Separator"
 msgstr "Ayırıcı"
 
+msgid "Server"
+msgstr "Sunucu"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Hizmet durumu <0>{statusHost}</0> adresinde, güvenlik ve uyumluluk belgeleri ise <1>{trustHost}</1> adresinde yayımlanır."
 
@@ -23269,6 +23293,9 @@ msgstr "Her iki bilgisayardaki host hizmetini güncelleyip yeniden deneyin."
 
 msgid "Update the host service on this device and try again."
 msgstr "Bu cihazdaki host hizmetini güncelleyip yeniden deneyin."
+
+msgid "Update the host service to change its appearance."
+msgstr "Görünümü değiştirmek için ana makine hizmetini güncelleyin."
 
 msgid "Update the setup guide"
 msgstr "Kurulum kılavuzunu güncelle"

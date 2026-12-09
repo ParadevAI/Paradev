@@ -4694,6 +4694,9 @@ msgstr "Pilih aplikasi"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Pilih cara membuka tampilan perubahan dari bilah atas"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Pilih tampilan host ini di bilah sisi."
+
 msgid "Choose MCP servers for this message"
 msgstr "Pilih server MCP untuk pesan ini"
 
@@ -10213,6 +10216,9 @@ msgstr "Hijau/Merah (Deuteranopia)"
 msgid "Grepped"
 msgstr "Di-grep"
 
+msgid "Grey"
+msgstr "Abu-abu"
+
 msgid "Group"
 msgstr "Grup"
 
@@ -10425,6 +10431,15 @@ msgstr "Host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Tampilan host"
+
+msgid "Host icon"
+msgstr "Ikon host"
+
+msgid "Host icon colour"
+msgstr "Warna ikon host"
 
 msgid "Host ID"
 msgstr "ID Host"
@@ -11552,6 +11567,9 @@ msgstr "Bahasa"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Bahasa tersimpan di perangkat ini, tapi sinkronisasi ke akun Anda gagal."
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Laptop closed"
 msgstr "Laptop tertutup"
@@ -12867,6 +12885,9 @@ msgstr "Model yang dipakai"
 
 msgid "Moderate reasoning effort"
 msgstr "Upaya penalaran sedang"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Pantau agen dari ponsel Anda."
@@ -19359,6 +19380,9 @@ msgstr "Pemicu Sentry berhenti berjalan sampai Anda menghubungkan lagi. Integras
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "Server"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Ketersediaan layanan dipublikasikan di <0>{statusHost}</0>, dan dokumentasi keamanan serta kepatuhan di <1>{trustHost}</1>."
 
@@ -23269,6 +23293,9 @@ msgstr "Perbarui layanan host di kedua komputer, lalu coba lagi."
 
 msgid "Update the host service on this device and try again."
 msgstr "Perbarui layanan host di perangkat ini, lalu coba lagi."
+
+msgid "Update the host service to change its appearance."
+msgstr "Perbarui layanan host untuk mengubah tampilannya."
 
 msgid "Update the setup guide"
 msgstr "Perbarui panduan penyiapan"

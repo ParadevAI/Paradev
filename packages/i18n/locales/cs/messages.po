@@ -4694,6 +4694,9 @@ msgstr "Vyberte aplikaci"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Zvolte, jak se zobrazení změn otevírá z horní lišty"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Zvolte, jak se tento hostitel zobrazí v postranním panelu."
+
 msgid "Choose MCP servers for this message"
 msgstr "Vyberte MCP servery pro tuto zprávu"
 
@@ -10213,6 +10216,9 @@ msgstr "Zelená/červená (deuteranopie)"
 msgid "Grepped"
 msgstr "Prohledáno"
 
+msgid "Grey"
+msgstr "Šedá"
+
 msgid "Group"
 msgstr "Skupina"
 
@@ -10425,6 +10431,15 @@ msgstr "Host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Vzhled hostitele"
+
+msgid "Host icon"
+msgstr "Ikona hostitele"
+
+msgid "Host icon colour"
+msgstr "Barva ikony hostitele"
 
 msgid "Host ID"
 msgstr "ID hosta"
@@ -11552,6 +11567,9 @@ msgstr "Jazyk"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Jazyk je uložený na tomto zařízení, ale synchronizace s vaším účtem selhala."
+
+msgid "Laptop"
+msgstr "Notebook"
 
 msgid "Laptop closed"
 msgstr "Notebook zavřený"
@@ -12867,6 +12885,9 @@ msgstr "Použité modely"
 
 msgid "Moderate reasoning effort"
 msgstr "Střední míra uvažování"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Sledujte agenty z telefonu."
@@ -19359,6 +19380,9 @@ msgstr "Spouštěče Sentry se přestanou spouštět, dokud se znovu nepřipojí
 msgid "Separator"
 msgstr "Oddělovač"
 
+msgid "Server"
+msgstr "Server"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Dostupnost služby zveřejňujeme na <0>{statusHost}</0> a dokumentaci k bezpečnosti a compliance na <1>{trustHost}</1>."
 
@@ -23269,6 +23293,9 @@ msgstr "Aktualizujte službu hostitele na obou počítačích a zkuste to znovu.
 
 msgid "Update the host service on this device and try again."
 msgstr "Aktualizujte službu hostitele na tomto zařízení a zkuste to znovu."
+
+msgid "Update the host service to change its appearance."
+msgstr "Chcete-li změnit vzhled hostitele, aktualizujte jeho službu."
 
 msgid "Update the setup guide"
 msgstr "Aktualizuj průvodce nastavením"

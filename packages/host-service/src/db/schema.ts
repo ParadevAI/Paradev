@@ -136,6 +136,8 @@ export const projects = sqliteTable(
  */
 export const hostSettings = sqliteTable("host_settings", {
 	id: integer().primaryKey().default(1),
+	icon: text("icon"),
+	iconColor: text("icon_color"),
 	worktreeBaseDir: text("worktree_base_dir"),
 	branchPrefixMode: text("branch_prefix_mode").$type<BranchPrefixMode>(),
 	branchPrefixCustom: text("branch_prefix_custom"),
