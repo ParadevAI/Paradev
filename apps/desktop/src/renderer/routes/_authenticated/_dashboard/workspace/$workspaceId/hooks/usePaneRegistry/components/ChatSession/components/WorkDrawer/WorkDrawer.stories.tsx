@@ -159,10 +159,10 @@ export const RowFocused: Story = {
 	},
 };
 
-export const ArrowUpFromEachAction: Story = {
+export const ArrowsFromEachAction: Story = {
 	play: async ({ canvasElement }) => {
-		const [first, second] = within(canvasElement).getAllByRole("option");
-		if (!first || !second) throw new Error("rows missing");
+		const [first, second, third] = within(canvasElement).getAllByRole("option");
+		if (!first || !second || !third) throw new Error("rows missing");
 		for (const name of [
 			i18n._(msg({ message: "Steer" })),
 			i18n._(msg({ message: "Remove queued message" })),
@@ -171,6 +171,10 @@ export const ArrowUpFromEachAction: Story = {
 			within(second).getByRole("button", { name }).focus();
 			await userEvent.keyboard("{ArrowUp}");
 			await expect(first).toHaveFocus();
+			within(second).getByRole("button", { name }).focus();
+			await userEvent.keyboard("{ArrowDown}");
+			await expect(third).toHaveFocus();
+			await expect(within(document.body).queryByRole("menu")).toBeNull();
 		}
 	},
 };
@@ -514,10 +518,56 @@ export const SavedEditFocusesRow: Story = {
 			name: i18n._(msg({ message: "Edit queued message" })),
 		});
 		await waitFor(() => expect(editor).toHaveFocus());
-		await userEvent.type(editor, " again{Enter}");
+		await userEvent.keyboard(" again{Enter}");
 		await waitFor(() =>
 			expect(
 				canvas.getByRole("option", { name: "Then run the linter again" }),
+			).toHaveFocus(),
+		);
+	},
+};
+
+export const PreviewFitsNarrowPane: Story = {
+	parameters: { paneWidth: 260 },
+	args: { queue: queueOf([prompt("q1", LONG_PROMPT), ...PROMPTS.slice(1)]) },
+	play: async ({ args, canvasElement }) => {
+		const text = drawer(canvasElement).querySelector("[data-prompt-text]");
+		if (!text) throw new Error("prompt text missing");
+		await userEvent.click(text);
+		const preview = await waitFor(() => {
+			const found = document.querySelector("[data-prompt-preview]");
+			if (!found) throw new Error("preview missing");
+			expect(found).toBeVisible();
+			return found;
+		});
+		const pane = canvasElement.querySelector("[data-pane]");
+		if (!pane) throw new Error("pane missing");
+		const box = pane.getBoundingClientRect();
+		const rect = preview.getBoundingClientRect();
+		await expect(rect.left).toBeGreaterThanOrEqual(box.left);
+		await expect(rect.right).toBeLessThanOrEqual(box.right);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(document.querySelector("[data-prompt-preview]")).toBeNull(),
+		);
+		await expect(args.onExit).not.toHaveBeenCalled();
+	},
+};
+
+export const EditWithKeyAppends: Story = {
+	render: liveQueue(PROMPTS),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		canvas.getByRole("option", { name: "Then run the linter" }).focus();
+		await userEvent.keyboard("e");
+		const editor = await canvas.findByRole("textbox", {
+			name: i18n._(msg({ message: "Edit queued message" })),
+		});
+		await waitFor(() => expect(editor).toHaveFocus());
+		await userEvent.keyboard(" now{Enter}");
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("option", { name: "Then run the linter now" }),
 			).toHaveFocus(),
 		);
 	},
