@@ -9,7 +9,7 @@
 		"AXIOM_OTLP_URL": "https://api.axiom.co",
 		"AXIOM_LOGS_DATASET": "hosts"
 	},
-	// AXIOM_INGEST_TOKEN and SAZABI_OTLP_URL are secrets: `wrangler secret put`.
+	// AXIOM_INGEST_TOKEN and SAZABI_OTLP_URL are secrets the deploy job sets.
 	"observability": {
 		"enabled": true,
 		"logs": {

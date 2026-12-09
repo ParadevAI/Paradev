@@ -926,12 +926,19 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen --ignore-scripts
 
-      - name: Deploy Worker
+      - name: Deploy Worker with its secrets
         working-directory: apps/log-intake
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: bunx wrangler deploy
+          AXIOM_INGEST_TOKEN: ${{ secrets.LOG_INTAKE_AXIOM_INGEST_TOKEN }}
+          SAZABI_OTLP_URL: ${{ secrets.LOG_INTAKE_SAZABI_OTLP_URL }}
+        run: |
+          set -euo pipefail
+          secrets="$(mktemp)"
+          trap 'rm -f "$secrets"' EXIT
+          jq -n '{AXIOM_INGEST_TOKEN: env.AXIOM_INGEST_TOKEN, SAZABI_OTLP_URL: env.SAZABI_OTLP_URL}' > "$secrets"
+          bunx wrangler deploy --secrets-file "$secrets"
 
   deploy-docs:
     name: Deploy Docs to Vercel
