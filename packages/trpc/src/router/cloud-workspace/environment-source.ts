@@ -2,7 +2,6 @@ import { db } from "@superset/db/client";
 import { environmentProjects, environments } from "@superset/db/schema";
 import { eq } from "drizzle-orm";
 
-/** The environment's primary repository, and its project when it is linked to exactly one. */
 export async function environmentSource(environmentId: string): Promise<{
 	projectId: string | null;
 	repositoryId: string | null;

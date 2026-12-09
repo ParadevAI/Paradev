@@ -21,16 +21,18 @@ stub(analytics.posthog, {
 });
 stub(priorDays, { priorCloudWorkspaceDays: async () => 2 });
 let linkedProject: string | null = null;
+let sourceFails = false;
 stub(environmentSource, {
-	environmentSource: async () => ({
-		projectId: linkedProject,
-		repositoryId: "repo-1",
-	}),
+	environmentSource: async () => {
+		if (sourceFails) throw new Error("database down");
+		return { projectId: linkedProject, repositoryId: "repo-1" };
+	},
 });
 
 beforeEach(() => {
 	captured.length = 0;
 	linkedProject = null;
+	sourceFails = false;
 });
 
 const PERSON = { client: null, agentCaller: null, sandboxCaller: null };
@@ -189,6 +191,20 @@ describe("cloudActivationTracking", () => {
 		});
 		expect(captured).toMatchObject([
 			{ properties: { project_id: "picked-project" } },
+		]);
+	});
+
+	test("still sends the create when the environment lookup fails", async () => {
+		sourceFails = true;
+		await cloudActivationTracking(PERSON, IDS).created(WORKSPACE, {
+			agent: null,
+			projectId: "picked-project",
+		});
+		expect(captured).toMatchObject([
+			{
+				event: "workspace_created",
+				properties: { project_id: "picked-project", repository_id: null },
+			},
 		]);
 	});
 

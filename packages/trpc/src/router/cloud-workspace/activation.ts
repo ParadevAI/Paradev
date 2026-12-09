@@ -77,10 +77,6 @@ interface CreatedCloudWorkspace {
 	createdAt: Date;
 }
 
-/**
- * `projectId` is the code project the create came from, as local creates send it.
- * Without one, the environment's only linked project stands in.
- */
 export function sendCloudWorkspaceCreated({
 	userId,
 	workspace,
@@ -96,7 +92,10 @@ export function sendCloudWorkspaceCreated({
 }): Promise<void> {
 	const sent = Promise.all([
 		priorCloudWorkspaceDays(userId, workspace.createdAt),
-		environmentSource(workspace.environmentId),
+		environmentSource(workspace.environmentId).catch(() => ({
+			projectId: null,
+			repositoryId: null,
+		})),
 	])
 		.then(([days, source]) => {
 			posthog.capture({
