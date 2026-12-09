@@ -8,7 +8,7 @@ export type AutoTopupFailureReason =
 	| "payment_method_not_supported"
 	| "suspended_after_failures";
 
-const REASON_TEXT: Record<AutoTopupFailureReason, string> = {
+export const AUTO_TOPUP_FAILURE_TEXT: Record<AutoTopupFailureReason, string> = {
 	charge_failed: "Your card was declined.",
 	missing_payment_method: "There is no card on file.",
 	payment_method_not_supported:
@@ -41,7 +41,7 @@ export function AutoTopupFailedEmail({
 			<Text className="text-[15px] leading-6 text-foreground m-0 mb-4">
 				The automatic {amount && <strong>{amount} </strong>}top-up of cloud
 				credits for <strong>{organizationName}</strong> didn't go through.{" "}
-				{REASON_TEXT[reason]}
+				{AUTO_TOPUP_FAILURE_TEXT[reason]}
 			</Text>
 
 			<Section className="bg-[#fef2f2] border border-solid border-[#fecaca] rounded-lg p-4 mb-6">
