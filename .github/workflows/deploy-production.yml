@@ -596,6 +596,18 @@ jobs:
             --env AUTUMN_SECRET_KEY=$AUTUMN_SECRET_KEY \
             --env SERVER_ANTHROPIC_API_KEY=$SERVER_ANTHROPIC_API_KEY
 
+      - name: Submit URLs to IndexNow
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 2
+        working-directory: apps/marketing
+        shell: bash
+        run: |
+          if ! bun run indexnow; then
+            echo "::warning title=IndexNow submission failed::The marketing deploy is live. Rerun by hand: cd apps/marketing && bun run indexnow"
+            exit 1
+          fi
+
   # Every relay deploy restarts every Durable Object, which drops the control
   # socket of every connected host at once. Only deploy when the push touches
   # something the relay bundle is built from.
