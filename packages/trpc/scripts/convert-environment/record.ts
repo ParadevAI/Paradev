@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { db, dbWs } from "@superset/db/client";
 import {
 	DRIVE_VERSION,
@@ -7,7 +8,7 @@ import {
 	FIRST_VERSION,
 	githubRepositories,
 } from "@superset/db/schema";
-import { and, desc, eq, isNotNull, isNull, lt } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import {
 	currentGolden,
 	recordTemplateSave,
@@ -166,4 +167,25 @@ export async function unmarkNeverBuilt(
 		)
 		.returning({ id: environments.id });
 	return rows.length > 0;
+}
+
+const FILL = new URL(
+	"../../../db/drizzle/0220_environment_version.sql",
+	import.meta.url,
+);
+
+/** Runs the version fill of migration 0220 again; it changes only rows still below 2. */
+export async function refillVersions(): Promise<number[]> {
+	const updates = readFileSync(FILL, "utf8")
+		.split("--> statement-breakpoint")
+		.filter((statement) => statement.includes("UPDATE"));
+	if (updates.length !== 2)
+		throw new Error(`expected 2 fill UPDATEs, found ${updates.length}`);
+	return dbWs.transaction(async (tx) => {
+		const changed: number[] = [];
+		for (const update of updates) {
+			changed.push((await tx.execute(sql.raw(update))).rowCount ?? 0);
+		}
+		return changed;
+	});
 }

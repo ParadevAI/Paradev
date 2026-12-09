@@ -6,6 +6,7 @@
  *   --environment ID --apply                   the same, and record the drive when every check passes
  *   --environment ID --revert                  restore the kept golden and set version 1
  *   --sweep [--min-age MINUTES]                delete scratch boxes and drives older than that (120)
+ *   --refill                                   run the 0220 version fill again, once after the API deploy
  *
  * Always: --project <Vercel project id> --database <DATABASE_URL host prefix>, checked before anything runs.
  * Env: the API's (DATABASE_URL, VERCEL_SANDBOX_TOKEN, VERCEL_SANDBOX_TEAM_ID, VERCEL_SANDBOX_PROJECT_ID, ...).
@@ -21,6 +22,7 @@ import {
 	loadEnvironment,
 	markDriveVersion,
 	recordConversion,
+	refillVersions,
 	revertToGolden,
 	unmarkNeverBuilt,
 } from "./record";
@@ -33,6 +35,7 @@ const { values: flags } = parseArgs({
 		apply: { type: "boolean" },
 		revert: { type: "boolean" },
 		sweep: { type: "boolean" },
+		refill: { type: "boolean" },
 		environment: { type: "string", multiple: true },
 		org: { type: "string" },
 		project: { type: "string" },
@@ -235,6 +238,13 @@ async function main(): Promise<number> {
 		const cleaned = await sweep(minAge);
 		log(`sweep     ${cleanedLine(cleaned)}`);
 		return cleaned.left.length ? 3 : 0;
+	}
+	if (flags.refill) {
+		const [workspaces, environments] = await refillVersions();
+		log(
+			`refill    version 2: ${workspaces} workspaces, ${environments} environments`,
+		);
+		return 0;
 	}
 	if (flags.plan) return plan();
 	const [id, ...more] = flags.environment ?? [];
