@@ -27,6 +27,16 @@ interface HostIconProps {
 	className?: string;
 }
 
+export function getHostPrefix(hostName: string) {
+	return hostName
+		.trim()
+		.split(/\s+/u)
+		.slice(0, 2)
+		.map((word) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? "")
+		.join("")
+		.toLocaleUpperCase();
+}
+
 export function HostIcon({
 	icon,
 	color,
@@ -35,13 +45,7 @@ export function HostIcon({
 	className,
 }: HostIconProps) {
 	const Icon = icon === "prefix" ? null : HOST_ICONS[icon];
-	const prefix = hostName
-		.trim()
-		.split(/\s+/u)
-		.slice(0, 2)
-		.map((word) => word.match(/[\p{L}\p{N}]/u)?.[0] ?? "")
-		.join("")
-		.toLocaleUpperCase();
+	const prefix = getHostPrefix(hostName);
 	return (
 		<span
 			className={cn("relative inline-flex shrink-0", className)}

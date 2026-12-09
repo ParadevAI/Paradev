@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { hostSettings } from "../../../db/schema";
 import { protectedProcedure, router } from "../../index";
+import { getHostWorktreeBaseDir } from "./worktree-location";
 
 const appearanceSchema = z.object({
 	icon: z.enum([
@@ -25,6 +26,7 @@ export const hostAppearanceRouter = router({
 		return result.success ? result.data : null;
 	}),
 	set: protectedProcedure.input(appearanceSchema).mutation(({ ctx, input }) => {
+		getHostWorktreeBaseDir(ctx);
 		ctx.db
 			.insert(hostSettings)
 			.values({ id: 1, icon: input.icon, iconColor: input.color })

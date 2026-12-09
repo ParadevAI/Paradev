@@ -2,7 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { LuMonitor, LuMonitorOff } from "react-icons/lu";
-import { HostIcon } from "renderer/components/HostIcon";
+import { getHostPrefix, HostIcon } from "renderer/components/HostIcon";
 import { useHostAppearance } from "renderer/hooks/host-service/useHostAppearance";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
@@ -62,7 +62,9 @@ export function DashboardSidebarWorkspaceHostGlyph({
 								/>
 							) : null}
 						</>
-					) : appearance ? (
+					) : appearance &&
+						(appearance.icon !== "prefix" ||
+							Boolean(getHostPrefix(hostName))) ? (
 						<HostIcon
 							hostName={hostName}
 							icon={appearance.icon}

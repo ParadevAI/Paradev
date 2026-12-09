@@ -152,13 +152,13 @@ export function HostAppearance({
 								className="size-4 rounded-full"
 								style={{ backgroundColor: appearance.color }}
 							/>
-							{colorNames[appearance.color]}
+							{colorNames[appearance.color.toLowerCase()] ?? appearance.color}
 							<LuChevronDown className="size-3.5 opacity-60" />
 						</Button>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="start">
 						<DropdownMenuRadioGroup
-							value={appearance.color}
+							value={appearance.color.toLowerCase()}
 							onValueChange={(color) =>
 								mutation.mutate({ ...appearance, color })
 							}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
-import { HOST_ICONS, HostIcon } from "./HostIcon";
+import { getHostPrefix, HOST_ICONS, HostIcon } from "./HostIcon";
 
 describe("HostIcon", () => {
 	it("renders each icon in the selected color with an offline strike-through", () => {
@@ -19,6 +19,8 @@ describe("HostIcon", () => {
 		}
 	});
 	it("renders initials from one or two words", () => {
+		expect(getHostPrefix("")).toBe("");
+		expect(getHostPrefix("! ! third")).toBe("");
 		expect(
 			renderToStaticMarkup(
 				<HostIcon icon="prefix" hostName={'HOME "Lenovo"'} />,

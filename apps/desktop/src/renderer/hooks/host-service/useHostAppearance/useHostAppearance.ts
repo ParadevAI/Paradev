@@ -30,12 +30,19 @@ export function useSetHostAppearance(hostId: string) {
 	const hostUrl = useHostUrl(hostId);
 	const queryClient = useQueryClient();
 	return useMutation({
-		mutationFn: (appearance: HostAppearance) =>
-			getHostServiceClientByUrl(
-				hostUrl as string,
-			).settings.hostAppearance.set.mutate(appearance),
-		onSuccess: (appearance) =>
-			queryClient.setQueryData(["host-appearance", hostUrl], appearance),
+		mutationFn: async (appearance: HostAppearance) => {
+			if (!hostUrl) throw new Error("Host unavailable");
+			const saved =
+				await getHostServiceClientByUrl(
+					hostUrl,
+				).settings.hostAppearance.set.mutate(appearance);
+			return { hostUrl, appearance: saved };
+		},
+		onSuccess: async ({ hostUrl: targetUrl, appearance }) => {
+			const queryKey = ["host-appearance", targetUrl];
+			await queryClient.cancelQueries({ queryKey, exact: true });
+			queryClient.setQueryData(queryKey, appearance);
+		},
 		onError: (error) => toast.error(errorMessage(error)),
 	});
 }
