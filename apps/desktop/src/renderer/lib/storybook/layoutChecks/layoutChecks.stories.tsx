@@ -32,9 +32,9 @@ function problemsIn(canvasElement: HTMLElement, wide = false) {
 export const ShortLabelThatFits: Story = {
 	args: {
 		children: (
-			<div className="flex gap-2">
-				<span className="w-12 shrink-0">1 of 4</span>
-				<span className="w-12 shrink-0 whitespace-nowrap">3 of 12</span>
+			<div className="flex gap-2 text-xs">
+				<span className="w-14 shrink-0">1 of 4</span>
+				<span className="w-14 shrink-0 whitespace-nowrap">3 of 12</span>
 			</div>
 		),
 	},
@@ -46,7 +46,7 @@ export const ShortLabelThatFits: Story = {
 export const WrappedAndCutOffLabels: Story = {
 	args: {
 		children: (
-			<div className="flex gap-2">
+			<div className="flex gap-2 text-xs">
 				<span className="w-10 shrink-0">Up to five seats</span>
 				<span className="w-10 shrink-0 truncate">
 					Migrate the billing tables
