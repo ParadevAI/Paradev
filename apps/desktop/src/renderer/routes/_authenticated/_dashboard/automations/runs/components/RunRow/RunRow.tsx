@@ -8,6 +8,7 @@ import { TableCell, TableRow } from "@superset/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { LuChevronRight, LuExternalLink } from "react-icons/lu";
 import { MarqueeText } from "renderer/components/MarqueeText";
 import {
@@ -47,6 +48,7 @@ export function RunRow({
 	const { t } = useLingui();
 	const { formatDateTime } = useFormat();
 	const navigate = useNavigate();
+	const [nameFocused, setNameFocused] = useState(false);
 
 	const meta = RUN_STATUS_META[run.status];
 	const provider = run.triggerKind
@@ -84,10 +86,14 @@ export function RunRow({
 								params: { automationId: run.automationId },
 							})
 						}
+						onFocus={(event) =>
+							setNameFocused(event.currentTarget.matches(":focus-visible"))
+						}
+						onBlur={() => setNameFocused(false)}
 						className="group/name block max-w-full text-left font-medium"
 					>
-						<MarqueeText title={run.automationName}>
-							<span className="group-hover/name:underline">
+						<MarqueeText title={run.automationName} forceActive={nameFocused}>
+							<span className="group-hover/name:underline group-focus-visible/name:underline">
 								{run.automationName}
 							</span>
 						</MarqueeText>
@@ -98,7 +104,10 @@ export function RunRow({
 					{provider ? (
 						<span className="flex items-center gap-1.5">
 							<provider.icon className="size-3.5 shrink-0" />
-							<span className="min-w-0 truncate">
+							<span
+								className="min-w-0 truncate"
+								title={providerLabelText(provider.label)}
+							>
 								{providerLabelText(provider.label)}
 							</span>
 						</span>
