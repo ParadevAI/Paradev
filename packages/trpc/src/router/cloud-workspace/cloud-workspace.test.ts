@@ -14,6 +14,7 @@ import * as workspaceAccess from "../../lib/workspace-access";
 import * as chatMoves from "../chat-move/utils/failChatMovesTo";
 import * as access from "./access";
 import * as activity from "./activity";
+import * as environmentSource from "./environment-source";
 import * as jobs from "./jobs";
 import * as meter from "./meter";
 import * as priorDays from "./prior-cloud-days";
@@ -225,6 +226,9 @@ stub(analytics.posthog, {
 	flush: async () => {},
 });
 stub(priorDays, { priorCloudWorkspaceDays: async () => 0 });
+stub(environmentSource, {
+	environmentSource: async () => ({ projectId: null, repositoryId: null }),
+});
 
 const { cloudWorkspaceRouter } = await import("./cloud-workspace");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
@@ -318,6 +322,19 @@ describe("cloudWorkspace.create", () => {
 					host_kind: "cloud",
 					trigger: "user",
 					prior_cloud_workspace_days: 0,
+				}),
+			}),
+		]);
+	});
+
+	test("sends the project the client picked and the environment", async () => {
+		await create({ analyticsProjectId: "project-7" });
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		expect(captured).toEqual([
+			expect.objectContaining({
+				properties: expect.objectContaining({
+					project_id: "project-7",
+					environment_id: ENVIRONMENT_ID,
 				}),
 			}),
 		]);
