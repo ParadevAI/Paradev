@@ -108,7 +108,7 @@ test("a listing that throws in cleanup is NOT CLEANED and exits 3", async () => 
 	});
 	const cleaned = await run.cleanUp();
 	expect(cleanedLine(cleaned)).toBe(
-		"NOT CLEANED, 1 left: (cleanup failed: Error: listing down)",
+		"NOT CLEANED, number left unknown: (cleanup failed: Error: listing down)",
 	);
 	expect(exitCode("PASS", cleaned)).toBe(3);
 });

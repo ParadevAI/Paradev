@@ -119,6 +119,18 @@ async function convert(id: string, apply: boolean): Promise<number> {
 
 	const run = new Run(runPrefix(env.id, runId));
 	let verdict = "FAIL";
+	let stoppedBy: string | null = null;
+	let reported = false;
+	const report = () => {
+		if (reported) return;
+		reported = true;
+		const stopped = !stoppedBy
+			? verdict
+			: verdict.endsWith(")")
+				? `${verdict.slice(0, -1)}, stopped by ${stoppedBy})`
+				: `${verdict} (stopped by ${stoppedBy})`;
+		log(`  result    ${stopped}`);
+	};
 	let cleaning: Promise<Cleaned> | null = null;
 	const finish = () => {
 		cleaning ??= run.cleanUp().then((cleaned) => {
@@ -129,11 +141,12 @@ async function convert(id: string, apply: boolean): Promise<number> {
 	};
 	for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
 		process.on(signal, () => {
+			stoppedBy ??= signal;
 			log(
 				`  ${signal.padEnd(9)} ${cleaning ? "cleanup is already running" : "cleaning up"}`,
 			);
 			void finish().then((cleaned) => {
-				log(`  result    ${verdict} (stopped by ${signal})`);
+				report();
 				process.exit(cleaned.left.length ? 3 : 130);
 			});
 		});
@@ -191,13 +204,14 @@ async function convert(id: string, apply: boolean): Promise<number> {
 			error instanceof Error ? error.message : String(error)
 		).slice(0, 1200);
 		if (error instanceof Refusal) verdict = `REFUSE (${message})`;
-		else {
+		else if (!stoppedBy) {
 			log(`  error     ${message}`);
 			verdict = "FAIL";
 		}
 	}
 	const cleaned = await finish();
-	log(`  result    ${verdict}`);
+	report();
+	if (stoppedBy && !cleaned.left.length) return 130;
 	return exitCode(verdict, cleaned);
 }
 

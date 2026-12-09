@@ -3,11 +3,11 @@ import { deleteOwnDrive, deleteSandbox } from "../../src/lib/sandbox/vercel";
 import { credentials } from "./box";
 import { isScratch } from "./names";
 
-export type Cleaned = { total: number; left: string[] };
+export type Cleaned = { total: number; left: string[]; unknown?: boolean };
 
-export const cleanedLine = ({ total, left }: Cleaned) =>
+export const cleanedLine = ({ total, left, unknown }: Cleaned) =>
 	left.length
-		? `NOT CLEANED, ${left.length} left: ${left.join(" ")}`
+		? `NOT CLEANED, ${unknown ? "number left unknown" : `${left.length} left`}: ${left.join(" ")}`
 		: `CLEANED ${total}/${total}`;
 
 export const exitCode = (verdict: string, { left }: Cleaned) =>
@@ -139,10 +139,12 @@ export class Run {
 			.catch((error: unknown) => ({
 				total: 0,
 				left: [`(cleanup failed: ${String(error).slice(0, 200)})`],
+				unknown: true,
 			}))
-			.then(({ total, left }) => ({
+			.then(({ total, left, unknown }) => ({
 				total: total + this.unsure.length,
 				left: [...left, ...this.unsure.map((d) => `${d} (record unknown)`)],
+				unknown,
 			}));
 		return this.cleaning;
 	}
