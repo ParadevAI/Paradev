@@ -18,21 +18,29 @@ const logged: unknown[] = [];
 const boxCalls: string[] = [];
 const captured: unknown[] = [];
 let claimError: unknown;
-let overlayRoot = false;
+let overlayRoot = true;
 let template: string | null = null;
 const forks: string[] = [];
 let forkError: Error | null = null;
-let environment = { region: "sfo1", sourceKind: "image" };
+const imageEnvironment = {
+	region: "sfo1",
+	sourceKind: "image",
+	version: 1,
+};
+let environment = imageEnvironment;
 stub(environmentBuild, { currentTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
+let workspaceDrive: string | null = null;
 stub(db.query.cloudWorkspaces, {
 	findFirst: async () => ({
 		id: "ws_1",
 		organizationId: "org_1",
 		status: "provisioning",
 		providerSandboxId: "ws-box",
+		version: 1,
+		...(workspaceDrive ? { workspaceDrive } : {}),
 	}),
 });
 stub(sandbox, {
@@ -92,44 +100,69 @@ function rowUpdate(
 	};
 }
 
-describe("a provision under the sandbox-overlay-root flag", () => {
+describe("a provision by the environment's version", () => {
 	const sets: unknown[] = [];
 	stub(db, rowUpdate(true, sets));
 
-	test("with the flag on and a current template, the drive's name is on the row and the template forked; with the flag off, there is no drive", async () => {
+	test("a version-2 environment with a template gets a drive and records version 2 with the flag off; a version-1 environment gets none with the flag on", async () => {
 		claimError = new Error("stop after the claim");
-		overlayRoot = true;
+		overlayRoot = false;
+		environment = { ...imageEnvironment, version: 2 };
 		template = "tpl-1";
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(sets[0]).toEqual({ workspaceDrive: "drive-ws-box" });
+		expect(sets[0]).toEqual({
+			workspaceDrive: "drive-ws-box",
+			version: 2,
+		});
 		expect(forks).toEqual(["tpl-1->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
 		sets.length = 0;
-		overlayRoot = false;
+		overlayRoot = true;
+		environment = imageEnvironment;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
 		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		template = null;
 	});
 
-	test("with no template, an image environment in the overlay region gets an empty drive; a fork environment or another region keeps the old layout", async () => {
+	test("with no template, a version-2 image environment in the overlay region gets an empty drive; a fork environment or another region keeps the old layout", async () => {
 		claimError = new Error("stop after the claim");
-		overlayRoot = true;
+		environment = { ...imageEnvironment, version: 2 };
 		forks.length = 0;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(forks).toEqual(["null->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
 		for (const other of [
-			{ region: "sfo1", sourceKind: "fork" },
-			{ region: "iad1", sourceKind: "image" },
+			{ region: "sfo1", sourceKind: "fork", version: 2 },
+			{ region: "iad1", sourceKind: "image", version: 2 },
 		]) {
 			environment = other;
 			await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 			expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		}
 		expect(forks).toHaveLength(1);
-		environment = { region: "sfo1", sourceKind: "image" };
-		overlayRoot = false;
+		environment = imageEnvironment;
+	});
+
+	test("a rerun of a version-1 row that old code gave a drive forks into that drive and writes nothing", async () => {
+		claimError = new Error("stop after the claim");
+		environment = { ...imageEnvironment, version: 2 };
+		template = "tpl-1";
+		workspaceDrive = "drive-old";
+		forks.length = 0;
+		sets.length = 0;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(forks).toEqual(["tpl-1->drive-old"]);
+		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-old");
+		expect(sets).not.toContainEqual(
+			expect.objectContaining({ workspaceDrive: expect.anything() }),
+		);
+		environment = imageEnvironment;
+		forks.length = 0;
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(forks).toEqual(["tpl-1->drive-old"]);
+		workspaceDrive = null;
+		template = null;
 	});
 });
 
@@ -317,7 +350,7 @@ describe("a provision whose host answered", () => {
 	});
 
 	test("a fork that fails fails the row and makes no box, and the boot authorized beside it is released", async () => {
-		overlayRoot = true;
+		environment = { ...imageEnvironment, version: 2 };
 		template = "tpl-1";
 		forkError = new Error("no template to fork drive-ws-box from");
 		created.length = 0;
@@ -325,7 +358,7 @@ describe("a provision whose host answered", () => {
 			"failed",
 		);
 		forkError = null;
-		overlayRoot = false;
+		environment = imageEnvironment;
 		template = null;
 		expect(created).toEqual([]);
 		expect(released).toEqual(["boot_1 provision_failed"]);
@@ -345,6 +378,7 @@ describe("a provision whose row was deleted while the box was made", () => {
 						organizationId: "org_1",
 						status: "provisioning",
 						providerSandboxId: "ws-box",
+						version: 1,
 					}
 				: undefined;
 		},

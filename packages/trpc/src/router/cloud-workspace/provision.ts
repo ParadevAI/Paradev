@@ -2,7 +2,11 @@ import { randomBytes } from "node:crypto";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import type { CloudWorkspaceFailureReason } from "@superset/db/enums";
-import { cloudWorkspaces, environments } from "@superset/db/schema";
+import {
+	cloudWorkspaces,
+	DRIVE_VERSION,
+	environments,
+} from "@superset/db/schema";
 import { cloudUsageRefusalKey } from "@superset/shared/billing";
 import type { CloudAgentLaunch } from "@superset/shared/cloud-agent-launch";
 import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
@@ -22,10 +26,7 @@ import {
 	stopSandbox,
 } from "../../lib/sandbox";
 import { currentTemplate } from "../../lib/sandbox/environment-build";
-import {
-	OVERLAY_ROOT_REGION,
-	overlayRootEnabled,
-} from "../../lib/sandbox/overlay-root";
+import { OVERLAY_ROOT_REGION } from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import { generateCloudWorkspaceName } from "./generate-name";
@@ -115,17 +116,17 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
 ): Promise<{ row: T; forked: Promise<void> }> {
 	const unchanged = { row, forked: Promise.resolve() };
-	if (!row.workspaceDrive && !(await overlayRootEnabled(row.organizationId))) {
-		return unchanged;
-	}
 	const [template, environment] = await Promise.all([
 		currentTemplate(row.environmentId),
 		db.query.environments.findFirst({
-			columns: { region: true, sourceKind: true },
+			columns: { region: true, sourceKind: true, version: true },
 			where: eq(environments.id, row.environmentId),
 		}),
 	]);
 	if (!environment) return unchanged;
+	const drives =
+		Boolean(row.workspaceDrive) || environment.version >= DRIVE_VERSION;
+	if (!drives) return unchanged;
 	// An empty drive would drop what a fork environment's golden installed.
 	if (
 		!row.workspaceDrive &&
@@ -136,14 +137,15 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	}
 	const workspaceDrive =
 		row.workspaceDrive ?? sandboxWorkspaceDrive(row.providerSandboxId);
+	const version = Math.max(row.version, environment.version);
 	if (!row.workspaceDrive) {
 		await db
 			.update(cloudWorkspaces)
-			.set({ workspaceDrive })
+			.set({ workspaceDrive, version })
 			.where(eq(cloudWorkspaces.id, row.id));
 	}
 	return {
-		row: { ...row, workspaceDrive },
+		row: { ...row, workspaceDrive, version },
 		forked: forkWorkspaceDrive(template, workspaceDrive, environment.region),
 	};
 }
