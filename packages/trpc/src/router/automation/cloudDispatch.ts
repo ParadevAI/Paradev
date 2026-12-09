@@ -165,6 +165,7 @@ export async function runInCloud(
 		workspace: created,
 		origin: AUTOMATION_CREATE,
 		agent: automation.agent,
+		projectId: automation.v2ProjectId,
 	});
 	if (automation.cloudWorkspaceId) {
 		await replacePin(

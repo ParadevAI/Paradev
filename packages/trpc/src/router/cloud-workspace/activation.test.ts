@@ -9,6 +9,7 @@ import {
 	cloudCreateOrigin,
 	sendCloudWorkspaceCreateFailed,
 } from "./activation";
+import * as environmentSource from "./environment-source";
 import * as priorDays from "./prior-cloud-days";
 
 const captured: unknown[] = [];
@@ -19,9 +20,17 @@ stub(analytics.posthog, {
 	flush: async () => {},
 });
 stub(priorDays, { priorCloudWorkspaceDays: async () => 2 });
+let linkedProject: string | null = null;
+stub(environmentSource, {
+	environmentSource: async () => ({
+		projectId: linkedProject,
+		repositoryId: "repo-1",
+	}),
+});
 
 beforeEach(() => {
 	captured.length = 0;
+	linkedProject = null;
 });
 
 const PERSON = { client: null, agentCaller: null, sandboxCaller: null };
@@ -34,7 +43,7 @@ const IDS = {
 const WORKSPACE = {
 	id: "ws-1",
 	organizationId: "org-1",
-	projectId: "project-1",
+	environmentId: "env-1",
 	branch: "fix/login",
 	createdAt: new Date("2026-12-08T10:00:00Z"),
 };
@@ -137,7 +146,7 @@ describe("cloudActivationTracking", () => {
 		await cloudActivationTracking(
 			{ ...PERSON, client: { product: "desktop", version: "1.0.0" } },
 			IDS,
-		).created(WORKSPACE, "claude");
+		).created(WORKSPACE, { agent: "claude", projectId: "project-1" });
 		expect(captured).toEqual([
 			{
 				distinctId: "user-1",
@@ -146,6 +155,8 @@ describe("cloudActivationTracking", () => {
 					workspace_id: "ws-1",
 					organization_id: "org-1",
 					project_id: "project-1",
+					environment_id: "env-1",
+					repository_id: "repo-1",
 					branch: "fix/login",
 					host_kind: "cloud",
 					source: "api",
@@ -159,11 +170,41 @@ describe("cloudActivationTracking", () => {
 		]);
 	});
 
+	test("without a picked project, sends the environment's only linked project", async () => {
+		linkedProject = "linked-project";
+		await cloudActivationTracking(PERSON, IDS).created(WORKSPACE, {
+			agent: null,
+			projectId: null,
+		});
+		expect(captured).toMatchObject([
+			{ properties: { project_id: "linked-project", environment_id: "env-1" } },
+		]);
+	});
+
+	test("a picked project wins over the environment's linked project", async () => {
+		linkedProject = "linked-project";
+		await cloudActivationTracking(PERSON, IDS).created(WORKSPACE, {
+			agent: null,
+			projectId: "picked-project",
+		});
+		expect(captured).toMatchObject([
+			{ properties: { project_id: "picked-project" } },
+		]);
+	});
+
+	test("sends no project when nothing names one", async () => {
+		await cloudActivationTracking(PERSON, IDS).created(WORKSPACE, {
+			agent: null,
+			projectId: null,
+		});
+		expect(captured).toMatchObject([{ properties: { project_id: null } }]);
+	});
+
 	test("marks a person who reached a cloud workspace through onboarding", async () => {
 		await cloudActivationTracking(PERSON, {
 			...IDS,
 			fromOnboarding: true,
-		}).created(WORKSPACE, null);
+		}).created(WORKSPACE, { agent: null, projectId: null });
 		expect(captured).toMatchObject([
 			{
 				properties: {
@@ -199,7 +240,7 @@ describe("cloudActivationTracking", () => {
 			},
 			IDS,
 		);
-		await tracking.created(WORKSPACE, null);
+		await tracking.created(WORKSPACE, { agent: null, projectId: null });
 		const error = new Error("boom");
 		expect(() => tracking.failed(error)).toThrow(error);
 		expect(captured).toEqual([]);
