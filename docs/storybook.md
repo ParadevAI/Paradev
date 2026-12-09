@@ -315,8 +315,9 @@ The check does not report:
 - An element with opacity 0, or one that a transform animation moves, such as a toast that
   slides in or a shimmer.
 
-A story that is wider than the canvas on purpose declares it with the reason. The check then
-skips the left and right edges and the page scroll, and still checks the rest:
+A story that is wider than the canvas, or than the pane of its meta, on purpose declares it with
+the reason. The check then skips the left and right edges and the page scroll, and still checks
+the rest:
 
 ```tsx
 parameters: { layoutChecks: { wide: "Shows the pane at 960 px inside a 640 px meta pane" } },
