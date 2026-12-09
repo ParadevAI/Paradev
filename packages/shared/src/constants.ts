@@ -222,6 +222,11 @@ export const FEATURE_FLAGS = {
 	 */
 	WORKSPACE_MOVES: "workspace-moves",
 	/**
+	 * A cloud box pushes its chats to the cloud as they happen. On when either
+	 * this or `workspace-moves` is on, since a move needs the synced chats.
+	 */
+	CHAT_HISTORY_SYNC: "chat-history-sync",
+	/**
 	 * Lets the Slack agent answer replies in a thread it has already replied
 	 * in without an @-mention. Evaluated per Slack team; off, unloaded or
 	 * offline all mean mention-only.

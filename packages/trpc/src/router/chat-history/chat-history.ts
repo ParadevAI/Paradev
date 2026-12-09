@@ -16,7 +16,7 @@ import { detachAll, reapOrphanFiles } from "../../lib/files";
 import { callMoves } from "../../lib/moves";
 import { presignedPutUrl } from "../../lib/r2";
 import { personProcedure, userError } from "../../trpc";
-import { isMovesEnabled } from "../chat-move/utils/assertMovesEnabled";
+import { isPersonInFlag } from "../chat-move/utils/assertMovesEnabled";
 import { requireActiveOrgMembership } from "../utils/active-org";
 import {
 	chatEventsInputSchema,
@@ -33,6 +33,7 @@ import {
 	loadAccessibleSession,
 } from "./utils/access";
 import { foldEvents } from "./utils/foldEvents";
+import { isChatHistorySyncEnabled } from "./utils/isChatHistorySyncEnabled";
 import { loadChatHistory } from "./utils/loadChatHistory";
 import { loadLatestChatHistory } from "./utils/loadLatestChatHistory";
 import { searchChats } from "./utils/searchChats";
@@ -114,7 +115,9 @@ const CHECKPOINT_GAP_MS: number | null = 3_000;
 export const chatHistoryRouter = {
 	/** Whether a cloud box keeps its chats in the cloud as they happen. */
 	syncEnabled: personProcedure.query(async ({ ctx }) => ({
-		enabled: await isMovesEnabled(ctx.session.user),
+		enabled: await isChatHistorySyncEnabled((flag) =>
+			isPersonInFlag(flag, ctx.session.user),
+		),
 		checkpointGapMs: CHECKPOINT_GAP_MS,
 	})),
 
