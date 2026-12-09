@@ -3,10 +3,13 @@ import RFB from "@novnc/novnc";
 import { Button } from "@superset/ui/button";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { HiOutlineCursorArrowRays } from "react-icons/hi2";
+import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceWsToken } from "renderer/lib/host-service-auth";
+import { onHostReconnect } from "renderer/routes/_authenticated/_dashboard/utils/onHostReconnect";
+import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useTerminalTheme } from "renderer/stores/theme";
-import { whenBusOpens } from "./utils/whenBusOpens";
+import { desktopRetryDelayMs } from "./utils/desktopRetryDelayMs";
 
 type Status = "connecting" | "connected" | "unavailable" | "error";
 
@@ -36,18 +39,36 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 	const [detail, setDetail] = useState<string | null>(null);
 	const [controlling, setControlling] = useState(false);
 	const [attempt, setAttempt] = useState(0);
+	const retries = useRef(0);
+	const { workspace } = useWorkspace();
+	const hostUrl = useWorkspaceHostUrl(workspace.id);
 	// The display is letterboxed inside the pane; the terminal's background is
 	// the surface every other pane in the workspace already sits on.
 	const background = useTerminalTheme()?.background ?? "#151110";
 
-	const retryIfFailed = useEffectEvent(() => {
-		if (status === "error" || status === "unavailable")
-			setAttempt((count) => count + 1);
+	const retryNow = useEffectEvent(() => {
+		if (desktopRetryDelayMs(status, true, 0) === null) return;
+		retries.current = 0;
+		setAttempt((count) => count + 1);
 	});
 	useEffect(() => {
-		if (!desktopUrl) return;
-		return whenBusOpens(getHostEventBus(desktopUrl), retryIfFailed);
-	}, [desktopUrl]);
+		if (!hostUrl) return;
+		const targets = [{ workspaceId: workspace.id, hostUrl }];
+		return onHostReconnect(targets, getHostEventBus, retryNow);
+	}, [hostUrl, workspace.id]);
+
+	useEffect(() => {
+		if (!hostUrl) return;
+		const open =
+			getHostEventBus(hostUrl).getConnectionStatus().state === "open";
+		const delay = desktopRetryDelayMs(status, open, retries.current);
+		if (delay === null) return;
+		const timer = setTimeout(() => {
+			retries.current += 1;
+			setAttempt((count) => count + 1);
+		}, delay);
+		return () => clearTimeout(timer);
+	}, [hostUrl, status]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` connects again
 	useEffect(() => {
@@ -77,7 +98,10 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 		(rfb as unknown as { background: string }).background = background;
 		rfbRef.current = rfb;
 
-		const onConnect = () => setStatus("connected");
+		const onConnect = () => {
+			retries.current = 0;
+			setStatus("connected");
+		};
 		const onDisconnect = (event: CustomEvent<{ clean: boolean }>) => {
 			// A clean close means websockify answered and the VNC server behind it
 			// was not there: the ordinary case on a box whose desktop is still
