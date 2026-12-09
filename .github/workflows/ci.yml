@@ -128,6 +128,11 @@ jobs:
       - name: Audit plugin marketplace
         run: bun run check:plugins
 
+      # Every MCP tool and its CLI command must run the same operation from
+      # @superset/tools, so the two surfaces cannot drift apart.
+      - name: Check CLI and MCP tool parity
+        run: bun run check:tool-parity
+
       # Deleting or renaming a durable object class destroys every instance's
       # storage, and the deploy that does it succeeds silently. A page's
       # records live nowhere else.
