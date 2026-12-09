@@ -1,12 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { basename, join, relative } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { createMcpServer } from "@superset/mcp";
 import { type AnyOperation, OPERATIONS } from "@superset/tools";
 
 const ROOT = join(import.meta.dir, "../../..");
 const COMMANDS_DIR = join(ROOT, "packages/cli/src/commands");
 const OPERATIONS_DIR = join(ROOT, "packages/tools/src/operations");
-const MCP_DIR = join(ROOT, "packages/mcp/src");
-const MCP_REGISTRARS = ["define-tool.ts", "register-operation.ts"];
 
 /**
  * CLI commands with no MCP tool. They drive the local desktop app, browser or
@@ -114,11 +115,11 @@ const CLI_ONLY = new Set([
 ]);
 
 const OPERATION_IMPORT =
-	/import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*"@superset\/tools\/operations\/([^"]+)"/g;
-const TOOL_REGISTRATION = /\b(?:registerTool|defineTool)\s*\(/;
+	/import\s*(type\s+)?\{([^}]*)\}\s*from\s*"@superset\/tools\/operations\/([^"]+?)(?:\.ts)?"/g;
 
 function listFiles(dir: string, keep: (path: string) => boolean): string[] {
 	return readdirSync(dir, { recursive: true, encoding: "utf8" })
+		.sort()
 		.map((path) => join(dir, path))
 		.filter(keep);
 }
@@ -149,18 +150,40 @@ async function locateOperations(): Promise<
 	return located;
 }
 
-function importedOperations(source: string): Set<string> {
-	const imported = new Set<string>();
-	for (const [, names = "", module] of source.matchAll(OPERATION_IMPORT)) {
-		for (const name of names.split(",")) {
-			const local = name
-				.replace(/^\s*type\s+/, "")
-				.split(/\s+as\s+/)[0]
-				?.trim();
-			if (local) imported.add(`${module}#${local}`);
+/** Maps `module#exportName` to its local name, for each value imported from an operation module. */
+function importedOperations(source: string): Map<string, string> {
+	const imported = new Map<string, string>();
+	for (const [, typeOnly, names = "", module] of source.matchAll(
+		OPERATION_IMPORT,
+	)) {
+		if (typeOnly) continue;
+		for (const specifier of names.split(",")) {
+			if (/^\s*type\s/.test(specifier)) continue;
+			const [exported, local] = specifier
+				.trim()
+				.split(/\s+as\s+/)
+				.map((part) => part.trim());
+			if (exported) imported.set(`${module}#${exported}`, local ?? exported);
 		}
 	}
 	return imported;
+}
+
+function runsOperation(source: string, local: string): boolean {
+	return new RegExp(
+		`\\brunOperation\\(\\s*(?:[\\w.]+\\(\\s*)*${local}\\b`,
+	).test(source);
+}
+
+async function listMcpTools(): Promise<string[]> {
+	const [serverTransport, clientTransport] =
+		InMemoryTransport.createLinkedPair();
+	const client = new Client({ name: "check-tool-parity", version: "0" });
+	await createMcpServer().connect(serverTransport);
+	await client.connect(clientTransport);
+	const { tools } = await client.listTools();
+	await client.close();
+	return tools.map((tool) => tool.name);
 }
 
 const failures: string[] = [];
@@ -180,9 +203,9 @@ for (const [label, values] of [
 }
 
 const commands = new Map(
-	listFiles(COMMANDS_DIR, (path) => path.endsWith("/command.ts")).map(
+	listFiles(COMMANDS_DIR, (path) => basename(path) === "command.ts").map(
 		(file) => [
-			relative(COMMANDS_DIR, file).split("/").slice(0, -1).join(" "),
+			relative(COMMANDS_DIR, file).split(/[\\/]/).slice(0, -1).join(" "),
 			readFileSync(file, "utf8"),
 		],
 	),
@@ -205,10 +228,10 @@ for (const operation of OPERATIONS) {
 		);
 		continue;
 	}
-	if (
-		!source.includes("runOperation(") ||
-		!importedOperations(source).has(`${where.module}#${where.exportName}`)
-	) {
+	const local = importedOperations(source).get(
+		`${where.module}#${where.exportName}`,
+	);
+	if (!local || !runsOperation(source, local)) {
 		failures.push(
 			`CLI command "${path}" must run ${where.exportName} from @superset/tools/operations/${where.module} with runOperation(), the same operation as MCP tool ${operation.name}.`,
 		);
@@ -216,8 +239,8 @@ for (const operation of OPERATIONS) {
 }
 
 const sharedPaths = new Set(paths);
-for (const [path, source] of commands) {
-	const shared = sharedPaths.has(path) || source.includes("runOperation(");
+for (const path of commands.keys()) {
+	const shared = sharedPaths.has(path);
 	if (!shared && !CLI_ONLY.has(path)) {
 		failures.push(
 			`CLI command "${path}" has no MCP tool. Move its logic into an operation in packages/tools/src/operations so MCP gets it too, or add "${path}" to CLI_ONLY in packages/cli/scripts/check-tool-parity.ts if agents must not call it.`,
@@ -237,11 +260,19 @@ for (const path of CLI_ONLY) {
 	}
 }
 
-for (const file of listFiles(MCP_DIR, isSource)) {
-	if (MCP_REGISTRARS.some((name) => file.endsWith(`/${name}`))) continue;
-	if (TOOL_REGISTRATION.test(readFileSync(file, "utf8"))) {
+// The Dev MCP server in apps/api/src/app/mcp/agent is separate and has no CLI side.
+const mcpTools = new Set(await listMcpTools());
+for (const name of names) {
+	if (!mcpTools.has(name)) {
 		failures.push(
-			`${relative(ROOT, file)} registers an MCP tool by hand. Add it as an operation in packages/tools/src/operations so the CLI gets it too.`,
+			`Operation ${name} is not registered on the MCP server: check packages/mcp/src/tools/register.ts.`,
+		);
+	}
+}
+for (const name of mcpTools) {
+	if (!names.includes(name)) {
+		failures.push(
+			`MCP tool ${name} is not a shared operation. Add it as an operation in packages/tools/src/operations so the CLI gets it too.`,
 		);
 	}
 }
