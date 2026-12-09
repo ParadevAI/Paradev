@@ -296,7 +296,9 @@ export const FailedBuyCancelReturnsFocus: Story = {
 		const trigger = canvas.getByRole("button", { name: "Buy credits" });
 		trigger.focus();
 		await userEvent.keyboard("{Enter}");
-		const dialog = within(await within(document.body).findByRole("dialog"));
+		const dialogElement = await within(document.body).findByRole("dialog");
+		await waitFor(() => expect(dialogElement).toBeVisible());
+		const dialog = within(dialogElement);
 		await userEvent.click(
 			dialog.getByRole("button", { name: "Buy $60 of credits" }),
 		);
