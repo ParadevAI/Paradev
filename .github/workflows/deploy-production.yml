@@ -933,11 +933,12 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           AXIOM_INGEST_TOKEN: ${{ secrets.LOG_INTAKE_AXIOM_INGEST_TOKEN }}
           SAZABI_OTLP_URL: ${{ secrets.LOG_INTAKE_SAZABI_OTLP_URL }}
+          SANDBOX_GATE_SECRET: ${{ secrets.SANDBOX_GATE_SECRET }}
         run: |
           set -euo pipefail
           secrets="$(mktemp)"
           trap 'rm -f "$secrets"' EXIT
-          jq -n '{AXIOM_INGEST_TOKEN: env.AXIOM_INGEST_TOKEN, SAZABI_OTLP_URL: env.SAZABI_OTLP_URL}' > "$secrets"
+          jq -n '{AXIOM_INGEST_TOKEN: env.AXIOM_INGEST_TOKEN, SAZABI_OTLP_URL: env.SAZABI_OTLP_URL, SANDBOX_GATE_SECRET: env.SANDBOX_GATE_SECRET}' > "$secrets"
           bunx wrangler deploy --secrets-file "$secrets"
 
   deploy-docs:

@@ -9,7 +9,14 @@
 		"AXIOM_OTLP_URL": "https://api.axiom.co",
 		"AXIOM_LOGS_DATASET": "hosts"
 	},
-	// AXIOM_INGEST_TOKEN and SAZABI_OTLP_URL are secrets the deploy job sets.
+	// AXIOM_INGEST_TOKEN, SAZABI_OTLP_URL and SANDBOX_GATE_SECRET are secrets the deploy job sets.
+	"ratelimits": [
+		{
+			"name": "WORKSPACE_LIMIT",
+			"namespace_id": "4101",
+			"simple": { "limit": 30, "period": 60 }
+		}
+	],
 	"observability": {
 		"enabled": true,
 		"logs": {

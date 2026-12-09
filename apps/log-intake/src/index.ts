@@ -1,23 +1,79 @@
+import { SANDBOX_TELEMETRY_KEYS } from "@superset/shared/sandbox/contract";
+import {
+	SANDBOX_API_CREDENTIAL_HEADER,
+	sandboxHostSecret,
+} from "@superset/shared/sandbox/gate";
 import { assertEnv, type LogIntakeEnv } from "./env";
 
-const MAX_BODY_BYTES = 1_000_000;
+const MAX_BODY_BYTES = 256_000;
 const FORWARD_TIMEOUT_MS = 10_000;
+
+interface OtlpAttribute {
+	key: string;
+	value: unknown;
+}
+
+interface OtlpLogs {
+	resourceLogs: Array<{ resource?: { attributes?: OtlpAttribute[] } }>;
+}
 
 function logsUrl(origin: string): string {
 	return new URL("v1/logs", origin.endsWith("/") ? origin : `${origin}/`).href;
 }
 
-function isOtlpLogs(body: string): boolean {
+function parseOtlpLogs(body: string): OtlpLogs | null {
 	try {
 		const parsed: unknown = JSON.parse(body);
-		return (
+		if (
 			typeof parsed === "object" &&
 			parsed !== null &&
-			Array.isArray((parsed as { resourceLogs?: unknown }).resourceLogs)
-		);
-	} catch {
-		return false;
+			Array.isArray((parsed as OtlpLogs).resourceLogs)
+		) {
+			return parsed as OtlpLogs;
+		}
+	} catch {}
+	return null;
+}
+
+function sameText(a: string, b: string): boolean {
+	const left = new TextEncoder().encode(a);
+	const right = new TextEncoder().encode(b);
+	if (left.length !== right.length) return false;
+	let difference = 0;
+	for (let i = 0; i < left.length; i++) {
+		difference |= (left[i] ?? 0) ^ (right[i] ?? 0);
 	}
+	return difference === 0;
+}
+
+/** The workspace a `<workspaceId>.<host secret>` credential proves, or null. */
+async function workspaceOf(
+	request: Request,
+	gateSecret: string,
+): Promise<string | null> {
+	const credential = request.headers.get(SANDBOX_API_CREDENTIAL_HEADER);
+	const dot = credential?.indexOf(".") ?? -1;
+	if (!credential || dot <= 0) return null;
+	const workspaceId = credential.slice(0, dot);
+	const expected = await sandboxHostSecret(gateSecret, workspaceId);
+	return sameText(credential.slice(dot + 1), expected) ? workspaceId : null;
+}
+
+/** A box names its own workspace only through its credential, never the body. */
+function stampWorkspace(logs: OtlpLogs, workspaceId: string): string {
+	const key = SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId;
+	for (const entry of logs.resourceLogs) {
+		entry.resource = {
+			...entry.resource,
+			attributes: [
+				...(entry.resource?.attributes ?? []).filter(
+					(attribute) => attribute.key !== key,
+				),
+				{ key, value: { stringValue: workspaceId } },
+			],
+		};
+	}
+	return JSON.stringify(logs);
 }
 
 async function send(
@@ -36,9 +92,9 @@ async function send(
 }
 
 /**
- * OTLP/HTTP JSON logs from hosts and cloud boxes, which hold no vendor
- * credential. Each batch goes to Axiom and to Sazabi; the sender hears Axiom's
- * answer, so it retries on that alone.
+ * OTLP/HTTP JSON logs from cloud boxes, which run customer code and so hold
+ * no vendor credential. Each batch goes to Axiom and to Sazabi; the box hears
+ * Axiom's answer, so it retries on that alone.
  */
 export default {
 	async fetch(request, env, ctx): Promise<Response> {
@@ -47,13 +103,20 @@ export default {
 			return new Response(null, { status: 404 });
 		}
 		if (request.method !== "POST") return new Response(null, { status: 405 });
+		const workspaceId = await workspaceOf(request, env.SANDBOX_GATE_SECRET);
+		if (!workspaceId) return new Response(null, { status: 401 });
+		const { success } = await env.WORKSPACE_LIMIT.limit({ key: workspaceId });
+		if (!success) return new Response(null, { status: 429 });
 		if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
 			return new Response(null, { status: 413 });
 		}
-		const body = await request.text();
-		if (body.length > MAX_BODY_BYTES)
+		const received = await request.text();
+		if (received.length > MAX_BODY_BYTES) {
 			return new Response(null, { status: 413 });
-		if (!isOtlpLogs(body)) return new Response(null, { status: 400 });
+		}
+		const logs = parseOtlpLogs(received);
+		if (!logs) return new Response(null, { status: 400 });
+		const body = stampWorkspace(logs, workspaceId);
 
 		ctx.waitUntil(
 			send(logsUrl(env.SAZABI_OTLP_URL), body).catch((error: unknown) => {

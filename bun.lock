@@ -423,6 +423,7 @@
       "name": "@superset/log-intake",
       "version": "0.1.0",
       "dependencies": {
+        "@superset/shared": "workspace:*",
         "zod": "4.6.6",
       },
       "devDependencies": {

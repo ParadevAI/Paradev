@@ -9,6 +9,7 @@
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},
 	"dependencies": {
+		"@superset/shared": "workspace:*",
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
