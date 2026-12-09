@@ -159,7 +159,7 @@ async function convert(id: string): Promise<number> {
 
 	const scratch = new Scratch();
 	const onSignal = (signal: string) => {
-		log(`  ${signal}    cleaning up`);
+		log(`  ${signal.padEnd(9)} cleaning up`);
 		void scratch.cleanUp().then((cleaned) => {
 			log(`  cleanup   ${cleanedLine(cleaned)}`);
 			process.exit(130);

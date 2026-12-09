@@ -22,6 +22,7 @@ T0="$(t)"
 
 copy() {
 	mkdir -p "$2"
+	[ -d "$1" ] || return 0
 	tar -C "$1" --xattrs --xattrs-include='*' --acls --numeric-owner -S -cpf - . |
 		tar -C "$2" --xattrs --xattrs-include='*' --acls --numeric-owner -xpf -
 }

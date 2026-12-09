@@ -259,8 +259,8 @@ export async function testRun(args: {
 	const newBase = scratch.box(scratchBox(env.id, runId, "new"));
 	const oldBase = scratch.box(scratchBox(env.id, runId, "base"));
 
-	const [today, old, facts] = await Promise.all([
-		manifestOf({
+	const bases = (async () => {
+		const today = await manifestOf({
 			image: SANDBOX_IMAGE_NAME,
 			digest: null,
 			bundleSha: env.bundleSha,
@@ -268,23 +268,29 @@ export async function testRun(args: {
 			box: newBase,
 			conf: conf(false),
 			agentsDrive,
-		}),
-		goldenDigest
-			? manifestOf({
-					image: `${SANDBOX_IMAGE_NAME}@${goldenDigest}`,
-					digest: goldenDigest,
-					bundleSha: env.bundleSha,
-					region: env.region,
-					box: oldBase,
-					conf: conf(false),
-					agentsDrive,
-				}).catch((error: unknown) => {
-					log(
-						`  base      golden image cannot be booted (${String(error).slice(0, 160)}); using the dpkg fallback`,
-					);
-					return null;
-				})
-			: Promise.resolve(null),
+		});
+		if (!goldenDigest) return { today, old: null };
+		if (goldenDigest === today.digest) {
+			return { today, old: { ...today, recorded: false } };
+		}
+		const old = await manifestOf({
+			image: `${SANDBOX_IMAGE_NAME}@${goldenDigest}`,
+			digest: goldenDigest,
+			bundleSha: env.bundleSha,
+			region: env.region,
+			box: oldBase,
+			conf: conf(false),
+			agentsDrive,
+		}).catch((error: unknown) => {
+			log(
+				`  base      the golden's image cannot be booted (${String(error).slice(0, 160)}); using the dpkg fallback`,
+			);
+			return null;
+		});
+		return { today, old };
+	})();
+	const [{ today, old }, facts] = await Promise.all([
+		bases,
 		forkGolden({ name: src, golden: env.sourceRef, drive: templateDrive })
 			.then(() => waitStatus(src, "running"))
 			.then(() => goldenFacts(src)),
@@ -292,7 +298,7 @@ export async function testRun(args: {
 	await Promise.all([scratch.deleteNow(newBase), scratch.deleteNow(oldBase)]);
 	const mode = old ? "new" : "fallback";
 	log(
-		`  golden    ${env.sourceRef}  image ${goldenDigest?.slice(7, 19) ?? "unknown"}  today ${today.digest.slice(7, 19)}  base manifest: ${old ? (old.recorded ? "recorded" : "cached") : "none (fallback)"}`,
+		`  golden    ${env.sourceRef}  image ${goldenDigest?.slice(7, 19) ?? "unknown"}  today ${today.digest.slice(7, 19)}  base manifest: ${!old ? "none (fallback)" : goldenDigest === today.digest ? "the golden's image is today's" : old.recorded ? "recorded" : "cached"}`,
 	);
 
 	await mustRun(src, `mkdir -p ${WORK}`);
