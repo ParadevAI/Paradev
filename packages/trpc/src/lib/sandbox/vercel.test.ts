@@ -994,7 +994,8 @@ describe("a running drive-layout box whose host does not answer", () => {
 			},
 			runCommand: async (params: { cmd: string }) => {
 				calls.push(`run ${params.cmd}`);
-				if (commands === "hang") await new Promise(() => {});
+				if (commands === "hang" && params.cmd === "true")
+					await new Promise(() => {});
 				if (commands === "500" || commands === "slow 504") elapsed += 5_000;
 				if (commands !== "answer") {
 					const status = Number(commands.replace(/fast |slow /, ""));
@@ -1068,8 +1069,11 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).not.toContain("stop");
 	});
 
-	test("while Vercel's edge gives no answer, one whose command fails fails the wake at once: nothing written, nothing stopped", async () => {
-		commands = "500";
+	test.each([
+		"hang",
+		"500",
+	] as const)("while Vercel's edge gives no answer, one whose command fails (%s) fails the wake at once: nothing written, nothing stopped", async (failure) => {
+		commands = failure;
 		edge = "down";
 		calls.length = 0;
 		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
