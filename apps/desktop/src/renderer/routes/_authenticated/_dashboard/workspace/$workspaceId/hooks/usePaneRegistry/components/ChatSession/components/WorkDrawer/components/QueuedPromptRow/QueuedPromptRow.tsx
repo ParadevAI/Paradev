@@ -8,6 +8,10 @@ import {
 	attachmentDisplayName,
 	parseAttachmentTags,
 } from "../../../../utils/attachmentTags";
+import {
+	PromptPreview,
+	type PromptPreviewHandle,
+} from "./components/PromptPreview";
 import { RowAction } from "./components/RowAction";
 import { RowMoreMenu } from "./components/RowMoreMenu";
 
@@ -35,6 +39,7 @@ export function QueuedPromptRow({
 	const { t } = useLingui();
 	const rowRef = useRef<HTMLDivElement>(null);
 	const finishedRef = useRef(false);
+	const previewRef = useRef<PromptPreviewHandle>(null);
 	useEffect(() => {
 		if (editing) finishedRef.current = false;
 	}, [editing]);
@@ -75,6 +80,17 @@ export function QueuedPromptRow({
 			aria-selected={tabbable}
 			className="@container flex min-h-7 items-center gap-2 rounded-md @max-[12rem]:gap-1 pr-1 pl-2 text-sm transition-colors focus-within:bg-muted hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-[-2px]"
 			data-drawer-stop={rowKey}
+			onBlur={(event) => {
+				const next = event.relatedTarget;
+				if (next instanceof Node && !event.currentTarget.contains(next))
+					previewRef.current?.close();
+			}}
+			onKeyDown={(event) => {
+				if (event.key !== " " || event.target !== event.currentTarget) return;
+				if (!previewRef.current) return;
+				event.preventDefault();
+				previewRef.current.toggle();
+			}}
 			ref={rowRef}
 			role="option"
 			tabIndex={tabbable ? 0 : -1}
@@ -101,6 +117,10 @@ export function QueuedPromptRow({
 					}}
 					rows={1}
 				/>
+			) : text ? (
+				<PromptPreview ref={previewRef} rowRef={rowRef} text={text}>
+					{label}
+				</PromptPreview>
 			) : (
 				<span className="min-w-0 flex-1 truncate" data-prompt-text>
 					{label}

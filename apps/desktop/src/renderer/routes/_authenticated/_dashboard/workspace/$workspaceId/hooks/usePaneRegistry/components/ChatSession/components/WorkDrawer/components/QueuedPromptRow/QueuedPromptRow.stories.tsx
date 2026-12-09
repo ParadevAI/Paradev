@@ -11,6 +11,7 @@ import {
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	LONG_PROMPT,
+	MULTI_LINE_PROMPT,
 	prompt,
 	UNBROKEN_PROMPT,
 	withPaste,
@@ -180,4 +181,94 @@ export const Narrow240: Story = {
 export const Narrow240German: Story = {
 	...Narrow240,
 	globals: { locale: "de" },
+};
+
+const previewOf = () =>
+	waitFor(() => {
+		const preview = document.querySelector<HTMLElement>(
+			"[data-prompt-preview]",
+		);
+		if (!preview) throw new Error("preview missing");
+		expect(preview).toBeVisible();
+		return preview;
+	});
+
+const promptText = (canvasElement: HTMLElement) => {
+	const text = canvasElement.querySelector<HTMLElement>("[data-prompt-text]");
+	if (!text) throw new Error("prompt text missing");
+	return text;
+};
+
+export const PreviewOnHover: Story = {
+	args: { prompt: prompt("q1", LONG_PROMPT) },
+	play: async ({ canvasElement }) => {
+		await userEvent.hover(promptText(canvasElement));
+		const preview = await previewOf();
+		await expect(preview.innerText).toBe(LONG_PROMPT);
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(document.querySelector("[data-prompt-preview]")).toBeNull(),
+		);
+	},
+};
+
+export const PreviewOnClick: Story = {
+	parameters: { paneWidth: 480 },
+	args: { prompt: prompt("q1", MULTI_LINE_PROMPT) },
+	play: async ({ args, canvasElement }) => {
+		const row = within(canvasElement).getByRole("option");
+		await userEvent.click(promptText(canvasElement));
+		const preview = await previewOf();
+		await expect(preview.innerText).toBe(MULTI_LINE_PROMPT);
+		await expect(row).toHaveFocus();
+		await expect(row).toHaveAccessibleName(MULTI_LINE_PROMPT);
+		await expect(args.onSteer).not.toHaveBeenCalled();
+		await expect(args.onEdit).not.toHaveBeenCalled();
+		await userEvent.unhover(promptText(canvasElement));
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(document.querySelector("[data-prompt-preview]")).toBeNull(),
+		);
+		await expect(row).toHaveFocus();
+	},
+};
+
+export const PreviewFromKeyboard: Story = {
+	args: { prompt: prompt("q1", LONG_PROMPT) },
+	play: async ({ canvasElement }) => {
+		const row = within(canvasElement).getByRole("option");
+		row.focus();
+		await userEvent.keyboard(" ");
+		await previewOf();
+		await expect(row).toHaveFocus();
+		await userEvent.tab();
+		await expect(
+			within(row).getByRole("button", {
+				name: (name) => name.startsWith(i18n._(msg({ message: "Steer" }))),
+			}),
+		).toHaveFocus();
+	},
+};
+
+export const PreviewLongTextScrolls: Story = {
+	args: {
+		prompt: prompt(
+			"q1",
+			Array.from({ length: 12 }, () => LONG_PROMPT).join("\n\n"),
+		),
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(promptText(canvasElement));
+		const preview = await previewOf();
+		await expect(preview.scrollHeight).toBeGreaterThan(preview.clientHeight);
+		await expect(preview.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
+	},
+};
+
+export const PreviewNotForAttachmentOnly: Story = {
+	args: { prompt: withAttachment },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(promptText(canvasElement));
+		await expect(document.querySelector("[data-prompt-preview]")).toBeNull();
+	},
 };
