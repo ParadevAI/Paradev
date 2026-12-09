@@ -1,27 +1,23 @@
+import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import {
+	type CatalogPlan,
 	PLAN_PRICE_CURRENCY,
 	type PlanFamily,
-	type PlanInterval,
 } from "@superset/shared/billing";
-import {
-	COMPARISON_SECTIONS,
-	type ComparisonValue,
-	comparisonValue,
-	familyComparisonValues,
-} from "@superset/shared/plan-comparison";
+import { comparisonAdditions } from "@superset/shared/plan-comparison";
 import type { ReactNode } from "react";
 import { HiCheck } from "react-icons/hi2";
-import { BOX } from "../CloudUsagePage/constants";
 import { Section } from "../Section";
 import { Button } from "../ui/button";
 import { Card, CardContent } from "../ui/card";
 
+const YEARLY_PRICE = msg({ message: "{yearlyTotal} per user, billed yearly" });
+
 interface UpgradeCardProps {
-	/** The plan the button buys. */
-	family: PlanFamily;
-	seatPrice: { amount: number; interval: PlanInterval };
+	/** From `upgradeOffer`: the family the button buys, at the plan it bills. */
+	offer: { family: PlanFamily; plan: CatalogPlan };
 	/** Null on the free plan. */
 	currentFamily: PlanFamily | null;
 	isUpgrading: boolean;
@@ -31,8 +27,7 @@ interface UpgradeCardProps {
 }
 
 export function UpgradeCard({
-	family,
-	seatPrice,
+	offer,
 	currentFamily,
 	isUpgrading,
 	onUpgrade,
@@ -40,39 +35,20 @@ export function UpgradeCard({
 }: UpgradeCardProps) {
 	const { i18n } = useLingui();
 	const { formatCurrency } = useFormat();
-	const planName = family.name;
-	const price = formatCurrency(seatPrice.amount, PLAN_PRICE_CURRENCY, {
+	const planName = offer.family.name;
+	const price = formatCurrency(offer.plan.seatPrice, PLAN_PRICE_CURRENCY, {
 		minimumFractionDigits: 0,
 	});
-	const yearlyTotal = price;
-
-	const text = (value: ComparisonValue | null) =>
-		typeof value === "object" && value !== null ? i18n._(value) : value;
-	const targetValues = familyComparisonValues(family, i18n);
-	const currentValues = currentFamily
-		? familyComparisonValues(currentFamily, i18n)
-		: undefined;
-	const additions = COMPARISON_SECTIONS.flatMap((section) => section.rows)
-		.map((row) => ({
-			row,
-			value: text(comparisonValue(row, "paid", targetValues)),
-			current: text(
-				comparisonValue(row, currentFamily ? "paid" : "free", currentValues),
-			),
-		}))
-		.filter(
-			({ value, current }) =>
-				value !== null && value !== false && value !== current,
-		);
+	const additions = comparisonAdditions(offer.family, currentFamily, i18n);
 
 	return (
 		<Section title={<Trans>Upgrade to {planName}</Trans>} action={plansLink}>
-			<Card className={BOX}>
+			<Card className="border-0 bg-muted shadow-none">
 				<CardContent className="space-y-4">
 					<div className="flex items-center justify-between gap-8">
 						<div className="text-sm font-medium">
-							{seatPrice.interval === "year" ? (
-								<Trans>{yearlyTotal} per user, billed yearly</Trans>
+							{offer.plan.interval === "year" ? (
+								i18n._({ ...YEARLY_PRICE, values: { yearlyTotal: price } })
 							) : (
 								<Trans>{price} per user/month</Trans>
 							)}

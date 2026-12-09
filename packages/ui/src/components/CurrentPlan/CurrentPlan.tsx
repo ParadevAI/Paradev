@@ -1,13 +1,16 @@
+import { msg } from "@lingui/core/macro";
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { formatDate } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/react";
 import {
+	type CatalogPlan,
 	PLAN_PRICE_CURRENCY,
-	type PlanInterval,
 	type PlanTier,
 } from "@superset/shared/billing";
 import { Fragment, type ReactNode } from "react";
 import { Section } from "../Section";
+
+const YEARLY_PRICE = msg({ message: "{yearlyTotal} per user, billed yearly" });
 
 interface CurrentPlanProps {
 	plan: PlanTier;
@@ -16,8 +19,8 @@ interface CurrentPlanProps {
 	cancelAt?: Date | null;
 	nextPlanName?: string | null;
 	switchAt?: Date | null;
-	/** The catalog price of the plan the organization is on. */
-	seatPrice?: { amount: number; interval: PlanInterval } | null;
+	/** The catalog plan the organization is billed on. */
+	catalogPlan?: CatalogPlan | null;
 	/** Billed seats, from `billing.cloudUsage`; null when not known. */
 	seats?: number | null;
 	/** Shown on the free plan only. */
@@ -32,12 +35,12 @@ export function CurrentPlan({
 	cancelAt,
 	nextPlanName,
 	switchAt,
-	seatPrice,
+	catalogPlan,
 	seats,
 	members,
 	children,
 }: CurrentPlanProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const { formatCurrency } = useFormat();
 	const planLabel =
 		planName ??
@@ -57,52 +60,43 @@ export function CurrentPlan({
 					? t({ message: `Renews ${formatDate(periodEnd)}.` })
 					: null;
 	const price =
-		plan === "pro" && seatPrice
-			? formatCurrency(seatPrice.amount, PLAN_PRICE_CURRENCY, {
+		plan === "pro" && catalogPlan
+			? formatCurrency(catalogPlan.seatPrice, PLAN_PRICE_CURRENCY, {
 					minimumFractionDigits: 0,
 				})
 			: null;
-	const yearlyTotal = price;
 
-	const details: { key: string; text: ReactNode }[] =
+	const parts: { key: string; text: ReactNode }[] =
 		plan === "free"
 			? [
 					{ key: "free", text: <Trans>Free</Trans> },
-					...(members != null
-						? [
-								{
-									key: "members",
-									text: (
-										<Plural value={members} one="# member" other="# members" />
-									),
-								},
-							]
-						: []),
+					{
+						key: "members",
+						text: members != null && (
+							<Plural value={members} one="# member" other="# members" />
+						),
+					},
 				]
 			: [
-					...(price
-						? [
-								{
-									key: "price",
-									text:
-										seatPrice?.interval === "year" ? (
-											<Trans>{yearlyTotal} per user, billed yearly</Trans>
-										) : (
-											<Trans>{price} per user/month</Trans>
-										),
-								},
-							]
-						: []),
-					...(seats != null
-						? [
-								{
-									key: "seats",
-									text: <Plural value={seats} one="# seat" other="# seats" />,
-								},
-							]
-						: []),
-					...(hint ? [{ key: "hint", text: hint }] : []),
+					{
+						key: "price",
+						text:
+							price &&
+							(catalogPlan?.interval === "year" ? (
+								i18n._({ ...YEARLY_PRICE, values: { yearlyTotal: price } })
+							) : (
+								<Trans>{price} per user/month</Trans>
+							)),
+					},
+					{
+						key: "seats",
+						text: seats != null && (
+							<Plural value={seats} one="# seat" other="# seats" />
+						),
+					},
+					{ key: "hint", text: hint },
 				];
+	const details = parts.filter((part) => part.text);
 
 	return (
 		<Section title={<Trans context="billing">Plan</Trans>}>
@@ -113,10 +107,10 @@ export function CurrentPlan({
 					</div>
 					{details.length > 0 && (
 						<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-							{details.map((detail, index) => (
-								<Fragment key={detail.key}>
+							{details.map((part, index) => (
+								<Fragment key={part.key}>
 									{index > 0 && <span aria-hidden>·</span>}
-									<span>{detail.text}</span>
+									<span>{part.text}</span>
 								</Fragment>
 							))}
 						</div>

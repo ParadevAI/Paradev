@@ -1,11 +1,7 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import {
-	isPaymentFailingStatus,
-	planForInterval,
-	subscriptionIsYearly,
-} from "@superset/shared/billing";
+import { isPaymentFailingStatus, upgradeOffer } from "@superset/shared/billing";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
@@ -49,6 +45,7 @@ export function BillingSettings({
 		plan,
 		catalogQuery,
 		currentFamily,
+		currentPlan,
 		isSwitching,
 		nextPlanName,
 	} = useBillingPlan(organizationId);
@@ -70,42 +67,24 @@ export function BillingSettings({
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const isSetToCancel =
 		plan === "pro" && Boolean(activePlan?.cancelAt || isSwitching);
-	const upgradeFamily =
+	const offer =
 		plan === "enterprise" || isSetToCancel
-			? undefined
-			: catalogQuery.data?.find(
-					(family) =>
-						family.pack &&
-						family.displayOrder > (currentFamily?.displayOrder ?? -1),
-				);
+			? null
+			: upgradeOffer(catalogQuery.data ?? [], currentFamily, activePlan);
 	const limitAction: LimitAction = usage?.pack
 		? { kind: "buy" }
-		: upgradeFamily
-			? { kind: "upgrade", planName: upgradeFamily.name }
+		: offer
+			? { kind: "upgrade", planName: offer.family.name }
 			: null;
-
-	const upgradeTarget =
-		upgradeFamily &&
-		planForInterval(
-			upgradeFamily,
-			(activePlan && subscriptionIsYearly(activePlan)) ?? true,
-		);
-	const showUpgradeCard = isOwner && !!upgradeTarget;
-	const currentPlanPrice = currentFamily
-		? [
-				currentFamily.monthly,
-				currentFamily.yearly,
-				...currentFamily.legacy,
-			].find((candidate) => candidate?.id === activePlan?.autumnPlanId)
-		: null;
+	const showUpgradeCard = isOwner && !!offer;
 
 	const startUpgrade = async () => {
 		const seats = membersQuery.data?.length;
-		if (!upgradeFamily || !upgradeTarget || !seats) return;
+		if (!offer || !seats) return;
 		await upgrade({
-			planId: upgradeTarget.id,
-			planName: upgradeFamily.name,
-			annual: upgradeTarget.interval === "year",
+			planId: offer.plan.id,
+			planName: offer.family.name,
+			annual: offer.plan.interval === "year",
 			seats,
 		});
 	};
@@ -160,12 +139,7 @@ export function BillingSettings({
 				cancelAt={activePlan?.cancelAt}
 				nextPlanName={nextPlanName}
 				switchAt={activePlan?.scheduledAt}
-				seatPrice={
-					currentPlanPrice && {
-						amount: currentPlanPrice.seatPrice,
-						interval: currentPlanPrice.interval,
-					}
-				}
+				catalogPlan={currentPlan}
 				seats={usage?.seats ?? null}
 				members={membersQuery.data?.length ?? null}
 			>
@@ -191,13 +165,9 @@ export function BillingSettings({
 						)}
 			</CurrentPlan>
 
-			{showUpgradeCard && upgradeFamily && upgradeTarget && (
+			{showUpgradeCard && offer && (
 				<UpgradeCard
-					family={upgradeFamily}
-					seatPrice={{
-						amount: upgradeTarget.seatPrice,
-						interval: upgradeTarget.interval,
-					}}
+					offer={offer}
 					currentFamily={currentFamily}
 					isUpgrading={isUpgrading || membersQuery.isPending}
 					onUpgrade={startUpgrade}

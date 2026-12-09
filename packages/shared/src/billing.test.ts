@@ -369,6 +369,7 @@ describe("planCatalogFromAutumn", () => {
 		});
 		expect(familyForPlan(lineup, "pro_v2_annual")).toMatchObject({
 			interval: "year",
+			plan: { id: "pro_v2_annual" },
 		});
 		expect(familyForPlan(lineup, "enterprise")).toBeNull();
 	});

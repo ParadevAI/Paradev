@@ -31,14 +31,17 @@ function family(
 
 const PRO = family("pro", "Pro", 20, 1, null, 5);
 const TEAM = family("team", "Team", 60, 2, 1200, 1_000_000);
+const offer = (target: PlanFamily) => {
+	if (!target.monthly) throw new Error("the fixture bills monthly");
+	return { family: target, plan: target.monthly };
+};
 
 const meta = {
 	title: "Billing/Upgrade card",
 	component: UpgradeCard,
 	decorators: [withSettingsShell],
 	args: {
-		family: PRO,
-		seatPrice: { amount: 20, interval: "month" },
+		offer: offer(PRO),
 		currentFamily: null,
 		isUpgrading: false,
 		onUpgrade: fn(),
@@ -67,8 +70,7 @@ export const FromFree: Story = {
 /** From Pro: only what Team adds, not the features Pro already has. */
 export const FromPro: Story = {
 	args: {
-		family: TEAM,
-		seatPrice: { amount: 60, interval: "month" },
+		offer: offer(TEAM),
 		currentFamily: PRO,
 	},
 	play: async ({ canvasElement }) => {
