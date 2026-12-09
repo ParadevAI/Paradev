@@ -3,7 +3,9 @@
 	"name": "superset-log-intake",
 	"main": "src/index.ts",
 	"workers_dev": false,
-	"routes": [{ "pattern": "logs.superset.sh", "custom_domain": true }],
+	// paradev.com is not a Cloudflare zone: logs.paradev.com is a custom hostname
+	// of the superset.sh zone, so the route lives there.
+	"routes": [{ "pattern": "logs.paradev.com/*", "zone_name": "superset.sh" }],
 	"compatibility_date": "2026-07-01",
 	"vars": {
 		"AXIOM_OTLP_URL": "https://api.axiom.co",

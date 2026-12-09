@@ -113,7 +113,7 @@ export function logIntakeApiKey(secret: string): Promise<string> {
 }
 
 /** Where cloud boxes and the API send log lines: `<origin>/v1/logs`. */
-export const LOG_INTAKE_URL = "https://logs.superset.sh";
+export const LOG_INTAKE_URL = "https://logs.paradev.com";
 
 /** Carries `<workspaceId>.<credential>` from a box to the API. */
 export const SANDBOX_API_CREDENTIAL_HEADER = "x-superset-sandbox-credential";
