@@ -1,0 +1,20 @@
+{
+	"name": "@superset/log-intake",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"test": "bun test",
+		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
+	},
+	"dependencies": {
+		"zod": "4.6.6"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "5.20260801.1",
+		"@superset/typescript": "workspace:*",
+		"typescript": "7.0.2",
+		"wrangler": "4.129.1"
+	}
+}

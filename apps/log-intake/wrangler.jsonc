@@ -1,0 +1,22 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "superset-log-intake",
+	"main": "src/index.ts",
+	"workers_dev": false,
+	"routes": [{ "pattern": "logs.superset.sh", "custom_domain": true }],
+	"compatibility_date": "2026-07-01",
+	"vars": {
+		"AXIOM_OTLP_URL": "https://api.axiom.co",
+		"AXIOM_LOGS_DATASET": "hosts"
+	},
+	// AXIOM_INGEST_TOKEN and SAZABI_OTLP_URL are secrets: `wrangler secret put`.
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs", "axiom-logs"]
+		}
+	},
+	"dev": { "port": 8791 }
+}
