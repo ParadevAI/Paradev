@@ -48,6 +48,10 @@ export function redisRefreshLock(
 export const refreshLock: RefreshLock =
 	env.KV_REST_API_URL && env.KV_REST_API_TOKEN
 		? redisRefreshLock(
-				new Redis({ url: env.KV_REST_API_URL, token: env.KV_REST_API_TOKEN }),
+				new Redis({
+					url: env.KV_REST_API_URL,
+					token: env.KV_REST_API_TOKEN,
+					retry: { retries: 0 },
+				}),
 			)
 		: processLocalRefreshLock;
