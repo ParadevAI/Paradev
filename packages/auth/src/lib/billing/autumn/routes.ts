@@ -313,7 +313,7 @@ export const autumnBillingRoutes = {
 								: "This organization's plan changed. Reload billing and try again.",
 					});
 				}
-				const carryOver = carryOverCloudUsage(autumnPlanId, plans);
+				const carryOver = carryOverCloudUsage(autumnPlanId, planId, plans);
 				const result = await withOrganizationMembersLock(
 					caller.organizationId,
 					async () => {
@@ -530,7 +530,7 @@ export const autumnBillingRoutes = {
 					customerId: caller.organizationId,
 					planId: ctx.body.planId,
 					...quantities,
-					...carryOverCloudUsage(leavingPlanId, plans),
+					...carryOverCloudUsage(leavingPlanId, ctx.body.planId, plans),
 				};
 				const preview = await autumnClient.billing.previewAttach(params);
 				const startsAt = await yearlyRenewalStart(

@@ -260,15 +260,15 @@ export async function syncAwsMarketplaceLicense(
 					dimensionPlanIds(config.enterprisePlanId),
 					new Date(),
 				);
-		const carryOver = carryOverCloudUsage(
-			current.planId,
-			await catalogAutumnPlans(),
-		);
+		const plans = await catalogAutumnPlans();
 		await applyPlanChange(
 			{
 				...autumnWriter,
 				attach: (params) =>
-					autumnClient.billing.attach({ ...params, ...carryOver }),
+					autumnClient.billing.attach({
+						...params,
+						...carryOverCloudUsage(current.planId, params.planId, plans),
+					}),
 			},
 			current.organizationId,
 			planChange(current, target),

@@ -55,16 +55,26 @@ describe("billing routes keep today's owner and admin rules", () => {
 		).toBe(false);
 	});
 
-	test("only a plan change off the Team family keeps the cloud usage already counted", () => {
+	test("only Team to Ultra keeps the cloud usage already counted", () => {
+		const plan = (id: string, family: string): AutumnCatalogPlan => ({
+			id,
+			name: id,
+			items: [],
+			metadata: { family },
+		});
 		const plans = [
-			{ id: "team", name: "Team", items: [], metadata: { family: "team" } },
-			{ id: "pro_v2", name: "Pro", items: [], metadata: { family: "pro" } },
-		] as AutumnCatalogPlan[];
-		expect(carryOverCloudUsage("team", plans)).toEqual({
+			plan("team", "team"),
+			plan("team_annual", "team"),
+			plan("ultra", "ultra"),
+			plan("pro_v2", "pro"),
+		];
+		expect(carryOverCloudUsage("team", "ultra", plans)).toEqual({
 			carryOverUsages: { enabled: true, featureIds: ["box_gb_minutes"] },
 		});
-		expect(carryOverCloudUsage("pro_v2", plans)).toEqual({});
-		expect(carryOverCloudUsage(null, plans)).toEqual({});
+		expect(carryOverCloudUsage("team", "pro_v2", plans)).toEqual({});
+		expect(carryOverCloudUsage("team", "team_annual", plans)).toEqual({});
+		expect(carryOverCloudUsage("pro_v2", "team", plans)).toEqual({});
+		expect(carryOverCloudUsage(null, "ultra", plans)).toEqual({});
 	});
 
 	test("setAutoTopup rejects a threshold of 0 in dollars and in GB-hours", () => {

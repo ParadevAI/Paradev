@@ -40,13 +40,16 @@ export const ADMIN_EXPAND = [
 	"balances.feature",
 ] as const;
 
-/** Autumn moves usage off a plan with no seat allowance (the Pro family) onto the new plan's pay-per-use row, so only the Team family carries it. */
+/** Autumn refuses the option on a scheduled change (a downgrade) and moves Pro usage onto the pay-per-use row, so only Team to Ultra sends it. */
 export function carryOverCloudUsage(
 	leavingPlanId: string | null,
+	targetPlanId: string,
 	plans: AutumnCatalogPlan[],
 ) {
-	const leaving = plans.find((plan) => plan.id === leavingPlanId);
-	return leaving?.metadata?.[PLAN_METADATA.family] === "team"
+	const familyOf = (planId: string | null) =>
+		plans.find((plan) => plan.id === planId)?.metadata?.[PLAN_METADATA.family];
+	return familyOf(leavingPlanId) === "team" &&
+		familyOf(targetPlanId) === "ultra"
 		? {
 				carryOverUsages: {
 					enabled: true,
