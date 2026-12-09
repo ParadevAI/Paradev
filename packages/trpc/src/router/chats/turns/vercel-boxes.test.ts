@@ -150,15 +150,10 @@ test("a box whose runner does not come up is stopped", async () => {
 
 test("a running sandbox whose runner does not answer is replaced, as is one that was aborted", async () => {
 	const fake = fakeApi();
-	let answers = true;
-	const provider = boxes(fake, { healthy: async () => answers });
-	await wake(provider);
-	answers = false;
-	const checks: boolean[] = [];
-	const again = boxes(fake, {
-		healthy: async () => checks.push(true) > 1,
-	});
-	await wake(again, "box_2");
+	await wake(boxes(fake));
+	const made = () =>
+		fake.log.filter((line) => line.startsWith("create")).length;
+	await wake(boxes(fake, { healthy: async () => made() > 1 }), "box_2");
 	const [sandbox] = [...fake.sandboxes.values()];
 	if (sandbox) sandbox.status = "aborted";
 	await wake(boxes(fake), "box_3");

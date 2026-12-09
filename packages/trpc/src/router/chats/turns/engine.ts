@@ -72,6 +72,8 @@ export interface TurnRuns {
 /** Runs that wake at a task's time. A run for a task that changed since does nothing. */
 export interface TaskRuns {
 	schedule(taskId: string, version: number, at: Date): Promise<void>;
+	/** True where `armMissedTasks` runs on a schedule, so a run need not sleep for long. */
+	swept?: boolean;
 }
 
 export interface TurnDeps {

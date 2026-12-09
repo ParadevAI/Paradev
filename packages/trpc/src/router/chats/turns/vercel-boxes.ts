@@ -17,6 +17,12 @@ import type { Box, BoxProvider } from "./boxes";
 const BOOT_SCRIPT = "/opt/dev/boot.js";
 const WAKE_TIMEOUT_MS = 60_000;
 const HEALTH_POLL_MS = 100;
+const HEALTH_REQUEST_MS = 5_000;
+/** A running box is replaced only after this many checks in a row got no answer. */
+const HEALTH_TRIES = 3;
+/** How long a sandbox may take to end, a Drive to detach, or a file call to leave its sandbox. */
+const SETTLE_TIMEOUT_MS = 30_000;
+const SETTLE_POLL_MS = 500;
 /** How long a sandbox that mounts a stopped Dev's folder for one read or removal may live. */
 const STORAGE_TIMEOUT_MS = 2 * 60_000;
 const NO_NETWORK = "deny-all" as const;
@@ -117,11 +123,41 @@ export function vercelBoxes(opts: {
 	const healthy =
 		opts.healthy ??
 		((url) =>
-			fetch(`${url}/health`).then(
+			fetch(`${url}/health`, {
+				signal: AbortSignal.timeout(HEALTH_REQUEST_MS),
+			}).then(
 				(response) => response.ok,
 				() => false,
 			));
 	const now = opts.now ?? Date.now;
+
+	/** Polls until `done` says so. False when it did not in time. */
+	async function settled(done: () => Promise<boolean>) {
+		const deadline = now() + SETTLE_TIMEOUT_MS;
+		for (;;) {
+			if (await done()) return true;
+			if (now() >= deadline) return false;
+			await sleep(SETTLE_POLL_MS);
+		}
+	}
+
+	/** Stops and deletes the sandbox. A stop returns before the sandbox has ended, and its name and Drive stay taken until then. */
+	async function remove(name: string, sandbox: DevBoxSandbox) {
+		if (!ended(sandbox)) await sandbox.stop().catch(() => {});
+		await settled(async () => {
+			const current = await api.get(name);
+			return !current || ended(current);
+		});
+		await sandbox.delete();
+	}
+
+	async function answers(url: string) {
+		for (let tries = 0; tries < HEALTH_TRIES; tries++) {
+			if (await healthy(url)) return true;
+			if (tries < HEALTH_TRIES - 1) await sleep(HEALTH_POLL_MS);
+		}
+		return false;
+	}
 
 	/**
 	 * Runs `use` against the Dev's folder: in its running sandbox as it is, else
@@ -150,8 +186,18 @@ export function vercelBoxes(opts: {
 		const name = sandboxName(agentId);
 		const existing = await api.get(name);
 		if (existing?.status === "running") return use(existing);
-		// One that is starting or stopping is left to finish.
-		if (existing && ended(existing)) await existing.delete();
+		// One that is starting or stopping is left to finish first.
+		if (existing && !ended(existing)) {
+			let current: DevBoxSandbox | null = existing;
+			await settled(async () => {
+				current = await api.get(name);
+				return !current || ended(current) || current.status === "running";
+			});
+			if (current?.status === "running") return use(current);
+			if (current) await current.delete();
+		} else if (existing) {
+			await existing.delete();
+		}
 		let sandbox: DevBoxSandbox;
 		try {
 			sandbox = await api.create({
@@ -187,13 +233,21 @@ export function vercelBoxes(opts: {
 		},
 
 		async destroy(agentId) {
-			const sandbox = await api.get(sandboxName(agentId));
-			if (sandbox) {
-				if (!ended(sandbox)) await sandbox.stop();
-				await sandbox.delete();
-			}
-			// A Drive can only be deleted once no sandbox mounts it.
-			await api.deleteDrive(driveName(agentId));
+			const name = sandboxName(agentId);
+			const sandbox = await api.get(name);
+			if (sandbox) await remove(name, sandbox);
+			// A Drive can only be deleted once no sandbox mounts it, which lags the sandbox's end.
+			let failure: unknown;
+			const deleted = await settled(() =>
+				api.deleteDrive(driveName(agentId)).then(
+					() => true,
+					(error: unknown) => {
+						failure = error;
+						return false;
+					},
+				),
+			);
+			if (!deleted) throw failure;
 		},
 
 		async removeFiles(agentId, paths) {
@@ -215,15 +269,24 @@ export function vercelBoxes(opts: {
 
 		async wake(agentId, { boxId, credential, env, files }) {
 			const name = sandboxName(agentId);
-			const existing = await api.get(name);
+			let existing = await api.get(name);
+			// Running with no box tag is a file call's sandbox: it stops by itself in a moment.
+			if (existing?.status === "running" && !boxOf(existing)) {
+				await settled(async () => {
+					existing = await api.get(name);
+					return existing?.status !== "running";
+				});
+			}
 			const running = boxOf(existing);
 			// Running and tagged is not proof of a runner: a wake can end between the two.
-			if (running && (await healthy(running.url))) return running;
-			// A stopped sandbox is not persistent and names are unique: replace it.
-			if (existing) {
-				if (!ended(existing)) await existing.stop().catch(() => {});
-				await existing.delete();
+			if (running && (await answers(running.url))) {
+				if (existing && files && Object.keys(files).length > 0) {
+					await existing.writeFiles(toFiles(files));
+				}
+				return running;
 			}
+			// A stopped sandbox is not persistent and names are unique: replace it.
+			if (existing) await remove(name, existing);
 			const sandbox = await api.create({
 				name,
 				image: opts.image,

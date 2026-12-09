@@ -22,17 +22,7 @@ import {
 	users,
 } from "@superset/db/schema";
 import { chatsGroupChannel } from "@superset/shared/chats-realtime";
-import {
-	and,
-	desc,
-	eq,
-	gt,
-	isNotNull,
-	isNull,
-	lte,
-	or,
-	sql,
-} from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { recordTaskActivity } from "../../task/activity";
 import { insertTask } from "../../task/task";
@@ -235,48 +225,75 @@ function cancelRun(taskId: string) {
 	timers.delete(taskId);
 }
 
-/** Marks this version's time as handled. False when it already was, or the task changed. */
+/** How long one handling of a time may take before another may take it over. */
+const CLAIM_MS = 2 * 60_000;
+
+/** Takes this version's time to handle it. False when it is handled, being handled, or the task changed. */
 async function claimTime(taskId: string, version: number) {
 	const claimed = await db
 		.update(chatsTasks)
-		.set({ armedVersion: version })
+		.set({ armingAt: sql`now()` })
 		.where(
 			and(
 				eq(chatsTasks.taskId, taskId),
 				eq(chatsTasks.scheduleVersion, version),
 				sql`${chatsTasks.armedVersion} is distinct from ${version}`,
+				sql`(${chatsTasks.armingAt} is null or ${chatsTasks.armingAt} < now() - ${CLAIM_MS / 1000} * interval '1 second')`,
 			),
 		)
 		.returning({ taskId: chatsTasks.taskId });
 	return claimed.length > 0;
 }
 
-const releaseTime = (taskId: string, version: number) =>
+/** The claim ends: with the time handled, or free for another try. */
+const endClaim = (taskId: string, version: number, handled: boolean) =>
 	db
 		.update(chatsTasks)
-		.set({ armedVersion: null })
+		.set({ armingAt: null, ...(handled ? { armedVersion: version } : {}) })
 		.where(
-			and(eq(chatsTasks.taskId, taskId), eq(chatsTasks.armedVersion, version)),
+			and(
+				eq(chatsTasks.taskId, taskId),
+				eq(chatsTasks.scheduleVersion, version),
+			),
 		);
+
+/** Handles a claimed time. The claim is kept only by a kill, and then it runs out. */
+async function handleClaimed(
+	taskId: string,
+	version: number,
+	handle: () => Promise<unknown>,
+) {
+	try {
+		await handle();
+	} catch (error) {
+		await endClaim(taskId, version, false);
+		throw error;
+	}
+	await endClaim(taskId, version, true);
+}
 
 /** Durable runs are started this long ahead, and `armMissedTasks` comes round more often than that. */
 const RUN_HORIZON_MS = 7 * 60_000;
 
+/** False when the time got no run and none is promised. */
 async function scheduleRun(
 	deps: TurnDeps,
 	taskId: string,
 	version: number,
 	at: Date,
-) {
+): Promise<boolean> {
 	if (deps.taskRuns) {
-		// No run sleeps long: one that is lost costs minutes, and `armMissedTasks` handles its time.
-		if (at.getTime() - Date.now() > RUN_HORIZON_MS) return;
-		await deps.taskRuns
-			.schedule(taskId, version, at)
-			.catch((error: unknown) =>
-				console.error(`[chats] task ${taskId} got no run:`, error),
-			);
-		return;
+		// Swept, no run sleeps long: one that is lost costs minutes, and the sweep handles its time.
+		if (deps.taskRuns.swept && at.getTime() - Date.now() > RUN_HORIZON_MS) {
+			return true;
+		}
+		return deps.taskRuns.schedule(taskId, version, at).then(
+			() => true,
+			(error: unknown) => {
+				console.error(`[chats] task ${taskId} got no run:`, error);
+				return false;
+			},
+		);
 	}
 	cancelRun(taskId);
 	const wait = Math.min(Math.max(at.getTime() - Date.now(), 0), TIMER_MAX_MS);
@@ -288,6 +305,7 @@ async function scheduleRun(
 	}, wait);
 	(timer as { unref?: () => void }).unref?.();
 	timers.set(taskId, timer);
+	return true;
 }
 
 /** The task's Dev gets to work in the task's chat, if it is still there. False when it can't. */
@@ -358,12 +376,11 @@ export async function armTask(deps: TurnDeps | null, taskId: string) {
 	}
 	// Its time is not to come: this is all that happens for it.
 	if (!(await claimTime(taskId, version))) return;
-	if (found.chat.assigneeAgentId && found.status === "todo") {
-		await startTaskWork(deps, found).catch(async (error: unknown) => {
-			await releaseTime(taskId, version);
-			throw error;
-		});
-	}
+	await handleClaimed(taskId, version, async () => {
+		if (found.chat.assigneeAgentId && found.status === "todo") {
+			await startTaskWork(deps, found);
+		}
+	});
 }
 
 /** A task's time has come. Does nothing when the task changed since the run was armed. */
@@ -388,12 +405,7 @@ export async function fireTask(
 		return;
 	}
 	if (!(await claimTime(taskId, version))) return;
-	try {
-		await handleTime(deps, found, version);
-	} catch (error) {
-		await releaseTime(taskId, version);
-		throw error;
-	}
+	await handleClaimed(taskId, version, () => handleTime(deps, found, version));
 }
 
 async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
@@ -405,9 +417,14 @@ async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
 		return;
 	}
 	if (!(await startTaskWork(deps, found))) return remind(found, key);
+	// A reminder for a Dev runs each time its time is set, so the version moves on, handled.
 	await db
 		.update(chatsTasks)
-		.set({ scheduleVersion: version + 1, armedVersion: version + 1 })
+		.set({
+			scheduleVersion: version + 1,
+			armedVersion: version + 1,
+			armingAt: null,
+		})
 		.where(
 			and(
 				eq(chatsTasks.taskId, taskId),
@@ -419,7 +436,6 @@ async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
 /** How late a missed time may be and still be handled: an older one would surprise. */
 const MISSED_WINDOW_MS = 60 * 60_000;
 const MISSED_BATCH = 500;
-const DAY_MS = 24 * 60 * 60_000;
 
 /**
  * Where tasks' times are durable runs, on a schedule: a task whose time is
@@ -431,9 +447,11 @@ export async function armMissedTasks(
 	now: Date = new Date(),
 	groupId?: string,
 ) {
-	if (!deps.taskRuns) return { handled: 0 };
+	if (!deps.taskRuns) return { handled: 0, failed: 0 };
 	const from = new Date(now.getTime() - MISSED_WINDOW_MS);
 	const to = new Date(now.getTime() + RUN_HORIZON_MS);
+	// `runAt` in SQL: the time, else 09:00 UTC on the date for a Dev's task.
+	const at = sql<Date>`coalesce(${chatTask.scheduledAt}, case when ${chatTask.assigneeAgentId} is not null then (date_trunc('day', ${tasks.dueDate}) + interval '9 hours') at time zone 'UTC' end)`;
 	const rows = await db
 		.select({ taskId: chatTask.taskId })
 		.from(chatTask)
@@ -445,38 +463,33 @@ export async function armMissedTasks(
 				isNull(chatTask.seriesId),
 				groupId ? eq(chatTask.groupId, groupId) : undefined,
 				sql`${chatTask.armedVersion} is distinct from ${chatTask.scheduleVersion}`,
-				or(
-					and(gt(chatTask.scheduledAt, from), lte(chatTask.scheduledAt, to)),
-					// A Dev's task with a date and no time runs that morning: `runAt` says when.
-					and(
-						isNull(chatTask.scheduledAt),
-						isNotNull(chatTask.assigneeAgentId),
-						gt(tasks.dueDate, new Date(from.getTime() - DAY_MS)),
-						lte(tasks.dueDate, to),
-					),
-				),
+				sql`${at} > ${from.toISOString()}::timestamptz`,
+				sql`${at} <= ${to.toISOString()}::timestamptz`,
 			),
 		)
-		.orderBy(sql`coalesce(${chatTask.scheduledAt}, ${tasks.dueDate})`)
+		.orderBy(at, chatTask.taskId)
 		.limit(MISSED_BATCH);
 	let handled = 0;
+	let failed = 0;
 	for (const row of rows) {
 		try {
 			const found = await findChatTask(row.taskId);
-			const at = found && runAt(found);
-			if (!found || !at || at.getTime() <= from.getTime()) continue;
+			const time = found && runAt(found);
+			if (!found || !time) continue;
 			const version = found.chat.scheduleVersion;
-			if (at.getTime() > now.getTime()) {
-				await scheduleRun(deps, row.taskId, version, at);
+			if (time.getTime() > now.getTime()) {
+				if (await scheduleRun(deps, row.taskId, version, time)) handled++;
+				else failed++;
 			} else {
 				await fireTask(deps, row.taskId, version, now);
+				handled++;
 			}
-			handled++;
 		} catch (error) {
+			failed++;
 			console.error(`[chats] task ${row.taskId} was not handled:`, error);
 		}
 	}
-	return { handled };
+	return { handled, failed };
 }
 
 /** After a restart: every task with a time still to come gets its run again. */
@@ -819,7 +832,10 @@ export async function updateChatTask(
 			.set({
 				...side,
 				...(rearm
-					? { scheduleVersion: sql`${chatsTasks.scheduleVersion} + 1` }
+					? {
+							scheduleVersion: sql`${chatsTasks.scheduleVersion} + 1`,
+							armingAt: null,
+						}
 					: {}),
 			})
 			.where(eq(chatsTasks.taskId, task.id));

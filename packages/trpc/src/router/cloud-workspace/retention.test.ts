@@ -275,7 +275,7 @@ describe("the cleanup job", () => {
 		expect(done).toEqual(["ws-orphan", "env-of-archived-environment"]);
 	});
 
-	test("a Dev's box and Drive stay while it has a row, and go at 7 days old once it lost it or when another environment made them", async () => {
+	test("a Dev's box and Drive stay while it has a row, and go at 7 days old once it lost it; another environment's box goes by age and its Drive stays", async () => {
 		const young = NOW - LEFTOVER_AGE_MS + DAY;
 		const names = (kind: string) => [
 			`dev-${kind}-${DEV}`,
@@ -296,12 +296,7 @@ describe("the cleanup job", () => {
 			boxes,
 		);
 		await counts(deps);
-		expect(done).toEqual([
-			boxes[1],
-			boxes[2],
-			drives[1],
-			drives[2],
-		] as string[]);
+		expect(done).toEqual([boxes[1], boxes[2], drives[1]] as string[]);
 	});
 
 	test("drives: a workspace drive a row names or a box holds is kept, and an unnamed one goes once it is 7 days old", async () => {

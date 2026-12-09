@@ -604,6 +604,8 @@ export const chatsTasks = chatsSchema.table(
 		scheduleVersion: integer("schedule_version").notNull().default(0),
 		/** The schedule version whose time was handled, so one time is handled once. */
 		armedVersion: integer("armed_version"),
+		/** Set while something handles the time, so a second does not, and one that died is taken over. */
+		armingAt: timestamp("arming_at", { withTimezone: true }),
 		seriesId: uuid("series_id").references(() => chatsTaskSeries.id, {
 			onDelete: "set null",
 		}),

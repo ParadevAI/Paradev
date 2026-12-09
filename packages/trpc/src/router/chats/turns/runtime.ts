@@ -171,7 +171,8 @@ function vercelRuntime(): TurnDeps | null {
 		boxes,
 		runner: httpRunner(boxKeys),
 		turnRuns: workflowTurnRuns(IDLE_TIMEOUT_MS),
-		taskRuns: workflowTaskRuns(),
+		// The job that sweeps tasks runs in production only.
+		taskRuns: workflowTaskRuns(env.VERCEL_ENV === "production"),
 		boxKeys,
 		boxApiUrl: boxes.boxApiUrl,
 		fauxModel: false,
@@ -219,7 +220,7 @@ export function rearmChatTasks() {
 /** For a schedule: tasks whose durable run is missing get one. Nothing to do where timers are in-process. */
 export async function armMissedChatTasks() {
 	const runtime = chatsTurnRuntime();
-	return runtime ? armMissedTasks(runtime) : { handled: 0 };
+	return runtime ? armMissedTasks(runtime) : { handled: 0, failed: 0 };
 }
 
 /** Replaces the runtime, for tests. */

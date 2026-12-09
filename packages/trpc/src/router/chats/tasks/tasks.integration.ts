@@ -198,10 +198,11 @@ test("a person's task with a time posts a reminder card when the time comes, onc
 	expect(await thread(group.id)).toEqual([]);
 });
 
-test("where times are durable runs, a near time gets a short run, and a time that passed unhandled is handled once, also after an edit", async () => {
+test("where times are durable runs, a near time gets a short run, and a time that passed is handled once: not while another handles it, and not again after an edit", async () => {
 	const scheduled: string[] = [];
 	let fails = true;
 	deps.taskRuns = {
+		swept: true,
 		schedule: async (taskId) => {
 			if (fails) throw new Error("no run");
 			scheduled.push(taskId);
@@ -230,6 +231,15 @@ test("where times are durable runs, a near time gets a short run, and a time tha
 	expect(scheduled).toEqual([taskId]);
 
 	const later = new Date(at.getTime() + 1_000);
+	const claimedAt = (armingAt: Date) =>
+		db
+			.update(chatsTasks)
+			.set({ armingAt })
+			.where(eq(chatsTasks.taskId, taskId));
+	await claimedAt(new Date());
+	await armMissedTasks(deps, later, group.id);
+	expect(await thread(group.id)).toHaveLength(1);
+	await claimedAt(new Date(Date.now() - 3 * 60_000));
 	await armMissedTasks(deps, later, group.id);
 	await armMissedTasks(deps, later, group.id);
 	await db

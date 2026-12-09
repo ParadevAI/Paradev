@@ -32,8 +32,9 @@ export function workflowTurnRuns(idleTimeoutMs: number): TurnRuns {
 }
 
 /** Tasks' times as workflow runs that sleep until then. */
-export function workflowTaskRuns(): TaskRuns {
+export function workflowTaskRuns(swept = false): TaskRuns {
 	return {
+		swept,
 		async schedule(taskId, version, at) {
 			await start(taskRunWorkflow, [taskId, version, at.toISOString()]);
 		},
