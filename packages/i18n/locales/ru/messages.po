@@ -8152,6 +8152,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "Скачивание страницы"
 
+msgid "Downloading update"
+msgstr "Загрузка обновления"
+
 msgid "Downloading..."
 msgstr "Загрузка..."
 
@@ -11048,6 +11051,9 @@ msgstr "Установите десктопное приложение"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Установите GitHub App Paradev в каждую организацию или аккаунт GitHub, репозитории которых хотите подключить."
+
+msgid "Install the update. Sessions keep running"
+msgstr "Установите обновление. Сессии продолжат работать"
 
 msgid "Install them in any coding agent:"
 msgstr "Установите их в любой агент для кода:"
@@ -23226,6 +23232,9 @@ msgstr "Обновить демон"
 
 msgid "Update Error"
 msgstr "Ошибка обновления"
+
+msgid "Update failed"
+msgstr "Не удалось обновить"
 
 msgid "Update host service"
 msgstr "Обновить службу хоста"

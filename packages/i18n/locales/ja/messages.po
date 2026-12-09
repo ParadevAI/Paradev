@@ -8152,6 +8152,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "ページをダウンロード中"
 
+msgid "Downloading update"
+msgstr "アップデートをダウンロード中"
+
 msgid "Downloading..."
 msgstr "ダウンロード中..."
 
@@ -11048,6 +11051,9 @@ msgstr "デスクトップアプリをインストール"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "接続したいリポジトリがある GitHub の組織またはアカウントごとに、Paradev GitHub App をインストールしてください。"
+
+msgid "Install the update. Sessions keep running"
+msgstr "アップデートをインストールします。セッションは実行を続けます"
 
 msgid "Install them in any coding agent:"
 msgstr "どのコーディングエージェントにもインストールできます:"
@@ -23226,6 +23232,9 @@ msgstr "デーモンを更新"
 
 msgid "Update Error"
 msgstr "アップデートエラー"
+
+msgid "Update failed"
+msgstr "アップデートに失敗しました"
 
 msgid "Update host service"
 msgstr "ホストサービスを更新"
