@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {Zaostává za main o # commit, je potřeba re
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} z {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "Volání: {calls} · tokeny: {tokens} · odhad {cost} · {own} na vašich vlastních účtech"
-
 msgid "{calls} calls in 30 days"
 msgstr "Volání za 30 dní: {calls}"
 
@@ -2495,9 +2492,6 @@ msgstr "Proti main"
 
 msgid "Agent"
 msgstr "Agent"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Volání agentů přes router Paradev za posledních 30 dní"
 
 msgid "Agent Configs"
 msgstr "Konfigurace agentů"

@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이�
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches}개 중 {branchPosition}번째"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "호출 {calls}회 · 토큰 {tokens}개 · 예상 {cost} · 본인 계정 {own}"
-
 msgid "{calls} calls in 30 days"
 msgstr "30일간 호출 {calls}회"
 
@@ -2495,9 +2492,6 @@ msgstr "main 기준"
 
 msgid "Agent"
 msgstr "에이전트"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Paradev 라우터를 통한 에이전트 호출, 최근 30일"
 
 msgid "Agent Configs"
 msgstr "에이전트 설정"

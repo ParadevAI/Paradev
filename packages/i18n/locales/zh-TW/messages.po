@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {落後main #個提交，需要變基} other {
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition}/{totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} 次呼叫 · {tokens} 個權杖 · 預估 {cost} · 自有帳戶 {own}"
-
 msgid "{calls} calls in 30 days"
 msgstr "30 天內 {calls} 次呼叫"
 
@@ -2495,9 +2492,6 @@ msgstr "對比main"
 
 msgid "Agent"
 msgstr "代理程式"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "透過 Paradev 路由器的代理程式呼叫，最近 30 天"
 
 msgid "Agent Configs"
 msgstr "代理程式配置"

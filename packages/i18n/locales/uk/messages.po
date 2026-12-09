@@ -835,9 +835,6 @@ msgstr "{behindCount, plural, one {Відстає від main на # коміт,
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} з {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "Викликів: {calls} · токенів: {tokens} · орієнтовно {cost} · {own} на ваших власних облікових записах"
-
 msgid "{calls} calls in 30 days"
 msgstr "Викликів за 30 днів: {calls}"
 
@@ -2489,9 +2486,6 @@ msgstr "Порівняно з main"
 
 msgid "Agent"
 msgstr "Агент"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Виклики агентів через роутер Paradev за останні 30 днів"
 
 msgid "Agent Configs"
 msgstr "Конфігурації агентів"

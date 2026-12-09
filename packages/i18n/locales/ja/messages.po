@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {mainより#コミット遅れています。�
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches}件中{branchPosition}件目"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} 回の呼び出し · {tokens} トークン · 推定 {cost} · 自分のアカウントで {own}"
-
 msgid "{calls} calls in 30 days"
 msgstr "30日間で {calls} 回の呼び出し"
 
@@ -2495,9 +2492,6 @@ msgstr "mainとの比較"
 
 msgid "Agent"
 msgstr "エージェント"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Paradev のルーター経由のエージェント呼び出し（過去30日間）"
 
 msgid "Agent Configs"
 msgstr "エージェント設定"

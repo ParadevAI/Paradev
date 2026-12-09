@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {Отстаёт от main на # коммит,
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} из {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "Вызовов: {calls} · токенов: {tokens} · оценка: {cost} · {own} на ваших собственных аккаунтах"
-
 msgid "{calls} calls in 30 days"
 msgstr "Вызовов за 30 дней: {calls}"
 
@@ -2495,9 +2492,6 @@ msgstr "Против main"
 
 msgid "Agent"
 msgstr "Агент"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Вызовы агентов через роутер Paradev за последние 30 дней"
 
 msgid "Agent Configs"
 msgstr "Конфигурации агентов"
