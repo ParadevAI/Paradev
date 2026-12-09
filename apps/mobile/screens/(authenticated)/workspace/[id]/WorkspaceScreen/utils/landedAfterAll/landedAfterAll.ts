@@ -1,10 +1,10 @@
-/** A create whose answer was lost but whose row shows up: its launch comes back, and the composer keeps only the follow-ups. */
-export function landedAfterAll<Launch extends { prompt: string }>(failure: {
-	text: string;
-	launch: Launch;
-}): { launch: Launch; draft: string } {
-	return {
-		launch: failure.launch,
-		draft: failure.text.slice(failure.launch.prompt.length).trim(),
-	};
+export function landedAfterAll<Launch extends { prompt: string }>(
+	failure: { text: string; launch: Launch },
+	typed: string,
+): { launch: Launch; draft: string | null } {
+	const { text, launch } = failure;
+	const rest = text.startsWith(launch.prompt)
+		? text.slice(launch.prompt.length).trim()
+		: text;
+	return { launch, draft: typed.trim() === text.trim() ? rest : null };
 }

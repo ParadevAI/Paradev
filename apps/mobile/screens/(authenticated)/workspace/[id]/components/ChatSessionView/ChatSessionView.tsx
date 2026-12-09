@@ -77,6 +77,7 @@ interface ChatSessionViewProps {
 	storedSessionId: string;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
+	onLaunchLost?: () => void;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
 	onPendingPromptsSent: () => void;
@@ -107,6 +108,7 @@ export const ChatSessionView = forwardRef<
 		sessionId,
 		storedSessionId,
 		placeholder,
+		onLaunchLost,
 		pendingPrompts,
 		holdPendingPrompts,
 		onPendingPromptsSent,
@@ -147,11 +149,14 @@ export const ChatSessionView = forwardRef<
 	const chrome = chatSessionChrome({
 		hasPlaceholder: placeholder !== undefined,
 		historyShown: history.items.size > 0,
-		sessionDead: chat.snapshot.session?.status === "dead",
+		sessionStatus: chat.snapshot.session?.status,
 		settled,
 		connection: chat.connection,
 	});
 	const shown = placeholder && chrome.showPlaceholder ? placeholder : history;
+	useEffect(() => {
+		if (chrome.launchLost) onLaunchLost?.();
+	}, [chrome.launchLost, onLaunchLost]);
 	usePendingPrompts({
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,

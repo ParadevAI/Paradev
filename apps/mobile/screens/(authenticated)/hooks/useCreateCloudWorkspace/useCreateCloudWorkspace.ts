@@ -25,10 +25,12 @@ import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
+import { attemptCloudCreate } from "./utils/attemptCloudCreate";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
 	message: PromptInputMessage;
+	onCreated?: () => void;
 }
 
 export function useCreateCloudWorkspace() {
@@ -57,6 +59,7 @@ export function useCreateCloudWorkspace() {
 	return useMutation({
 		mutationFn: async ({
 			message,
+			onCreated,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
 			const { branch, environmentId, agent, model, effort, reuse } = request;
@@ -69,97 +72,114 @@ export function useCreateCloudWorkspace() {
 			const prompt = message.text.trim();
 			// Only with something to say: an empty prompt leaves it idle.
 			const launchAgent = agent && prompt ? agent : undefined;
-			const id = reuse?.id ?? randomUUID();
-			const launch =
-				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled())
-					? {
-							sessionId: reuse?.sessionId ?? randomUUID(),
-							terminalId: reuse?.terminalId ?? randomUUID(),
-							prompt,
-							startedAt: Date.now(),
-						}
-					: null;
+			const chat =
+				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled());
+			const seen: {
+				launch: NonNullable<CloudCreateRequest["reuse"]>["launch"] | null;
+				prompt: string | null;
+			} = { launch: null, prompt: null };
 			const key = getCloudWorkspacesQueryKey(organizationId);
-			const row = provisioningRow({
-				id,
-				organizationId,
-				environmentId,
-				branch,
-				prompt: prompt || null,
-			});
-			usePendingCloudCreatesStore
-				.getState()
-				.put(id, { row, launch, failure: null });
-			// Seed the list before navigating, or the workspace screen flashes
-			// "not found" for one refetch round trip.
-			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) => [
-				row,
-				...(rows ?? []).filter((listedRow) => listedRow.id !== id),
-			]);
-			// A retry runs on the failed create's own screen.
-			if (!reuse) {
-				router.push(
-					`/(authenticated)/workspace/${id}${launch ? `?tab=${launch.sessionId}` : ""}`,
-				);
-			}
-			return apiClient.cloudWorkspace.create
-				.mutate({
-					organizationId,
-					environmentId,
-					id,
-					prompt: prompt || undefined,
-					// Omitted when unresolved: the server falls back to the repo's
-					// actual default branch, which the client must not guess.
-					branch: branch ?? undefined,
-					agent: launchAgent,
-					model: launchAgent ? (model ?? undefined) : undefined,
-					effort: launchAgent ? (effort ?? undefined) : undefined,
-					agentTerminalId: launch?.terminalId,
-					agentSessionId: launch?.sessionId,
-					// Only with an agent to hand them to.
-					...(launchAgent && request.attachmentFileIds.length > 0
-						? { attachmentFileIds: request.attachmentFileIds }
-						: {}),
-				})
-				.catch(async (error: unknown) => {
-					// An error may follow the insert, or the answer may be lost.
-					const listed = await apiClient.cloudWorkspace.list
-						.query({ organizationId })
-						.then((rows) => rows.some((listedRow) => listedRow.id === id))
-						.catch(() => false);
-					if (listed) return { id };
-					const followUps = dropLaunch(id);
-					usePendingCloudCreatesStore.getState().put(id, { row: null });
+			const { ids, outcome, error } = await attemptCloudCreate({
+				reuse: reuse && {
+					id: reuse.id,
+					sessionId: reuse.launch.sessionId,
+					terminalId: reuse.launch.terminalId,
+				},
+				newId: randomUUID,
+				open: ({ id, sessionId, terminalId }) => {
+					const launch = chat
+						? { sessionId, terminalId, prompt, startedAt: Date.now() }
+						: null;
+					seen.launch = launch;
+					const row = provisioningRow({
+						id,
+						organizationId,
+						environmentId,
+						branch,
+						prompt: prompt || null,
+					});
+					usePendingCloudCreatesStore
+						.getState()
+						.put(id, { row, launch, failure: null });
+					// Seed the list before navigating, or the workspace screen flashes
+					// "not found" for one refetch round trip.
 					queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(
 						key,
-						(rows) => rows?.filter((listedRow) => listedRow.id !== id),
+						(rows) => [
+							row,
+							...(rows ?? []).filter((listed) => listed.id !== id),
+						],
 					);
-					const here = pathnameRef.current.startsWith(`/workspace/${id}`);
-					// A plan refusal keeps its alert with Manage plan, and a terminal
-					// create has no chat screen to stay on.
-					if (!here || !launch || billingRefusalKey(error) !== null) {
-						if (here) router.dismissTo("/");
-						throw error;
+					if (!reuse) {
+						router.push(
+							`/(authenticated)/workspace/${id}${launch ? `?tab=${sessionId}` : ""}`,
+						);
 					}
-					captureFailure(error, branch);
-					usePendingCloudCreatesStore.getState().put(id, {
-						failure: {
-							launch,
-							message: errorCopy(error),
-							text: [prompt, followUps].filter(Boolean).join("\n\n"),
-							request: {
-								...request,
-								reuse: {
-									id,
-									sessionId: launch.sessionId,
-									terminalId: launch.terminalId,
-								},
-							},
-						},
-					});
-					void queryClient.invalidateQueries({ queryKey: key });
-					return null;
+				},
+				create: ({ id, sessionId, terminalId }) =>
+					apiClient.cloudWorkspace.create.mutate({
+						organizationId,
+						environmentId,
+						id,
+						prompt: prompt || undefined,
+						// Omitted when unresolved: the server falls back to the repo's
+						// actual default branch, which the client must not guess.
+						branch: branch ?? undefined,
+						agent: launchAgent,
+						model: launchAgent ? (model ?? undefined) : undefined,
+						effort: launchAgent ? (effort ?? undefined) : undefined,
+						agentTerminalId: chat ? terminalId : undefined,
+						agentSessionId: chat ? sessionId : undefined,
+						// Only with an agent to hand them to.
+						...(launchAgent && request.attachmentFileIds.length > 0
+							? { attachmentFileIds: request.attachmentFileIds }
+							: {}),
+					}),
+				listed: (id) =>
+					apiClient.cloudWorkspace.list
+						.query({ organizationId })
+						.then((rows) => {
+							const row = rows.find((listed) => listed.id === id);
+							seen.prompt = row?.prompt ?? null;
+							return row !== undefined;
+						}),
+			});
+			const { id } = ids;
+			const { launch } = seen;
+			const landedAsSent = !reuse || seen.prompt === prompt;
+			if (outcome === "created" || (outcome === "landed" && landedAsSent))
+				return { id };
+			const text = [prompt, dropLaunch(id)].filter(Boolean).join("\n\n");
+			if (outcome === "landed" && reuse) {
+				usePendingCloudCreatesStore.getState().put(id, {
+					launch: { ...reuse.launch, prompt: seen.prompt ?? "" },
+					draft: text,
 				});
+				return { id };
+			}
+			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
+				rows?.filter((listed) => listed.id !== id),
+			);
+			const here = pathnameRef.current.startsWith(`/workspace/${id}`);
+			if (!here || !launch || billingRefusalKey(error) !== null) {
+				if (here) router.dismissTo("/");
+				throw error;
+			}
+			captureFailure(error, branch);
+			usePendingCloudCreatesStore.getState().put(id, {
+				draft: text,
+				failure: {
+					launch,
+					message: errorCopy(error),
+					text,
+					request: {
+						...request,
+						reuse: { id, launch: reuse?.launch ?? launch },
+					},
+				},
+			});
+			void queryClient.invalidateQueries({ queryKey: key });
+			return null;
 		},
 		onSuccess: (
 			created,

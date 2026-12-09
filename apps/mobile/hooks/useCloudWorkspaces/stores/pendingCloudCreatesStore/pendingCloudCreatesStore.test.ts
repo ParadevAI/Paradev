@@ -17,20 +17,10 @@ test("a pending create shows until the list has the row", () => {
 	expect(statuses([row("new", "awake")])).toEqual(["awake"]);
 });
 
-test("a second rejection is a new failure, so the screen returns its text again", () => {
+test("a returned draft keeps the entry until the screen takes it", () => {
 	const { put } = usePendingCloudCreatesStore.getState();
-	const failure = () => ({
-		message: "no",
-		text: "hi",
-		request: {} as never,
-		launch: {} as never,
-	});
-	put("again", { failure: failure() });
-	const first = usePendingCloudCreatesStore.getState().byId.again?.failure;
-	put("again", { failure: failure() });
-	expect(usePendingCloudCreatesStore.getState().byId.again?.failure).not.toBe(
-		first,
-	);
-	put("again", { failure: null });
+	put("again", { draft: "hi" });
+	expect(usePendingCloudCreatesStore.getState().byId.again?.draft).toBe("hi");
+	put("again", { draft: null });
 	expect(usePendingCloudCreatesStore.getState().byId.again).toBeUndefined();
 });

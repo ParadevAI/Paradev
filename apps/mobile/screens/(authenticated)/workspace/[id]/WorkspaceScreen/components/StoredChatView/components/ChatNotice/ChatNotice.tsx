@@ -1,15 +1,15 @@
-import { Trans } from "@lingui/react/macro";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { SystemLine } from "../../../../../components/SystemLine";
 
 export function ChatNotice({
 	message,
+	action,
 	retrying = false,
 	onRetry,
 }: {
-	/** Without one, the row is the earlier-messages retry. */
 	message?: string;
+	action?: string;
 	retrying?: boolean;
 	onRetry?: () => void;
 }) {
@@ -18,7 +18,7 @@ export function ChatNotice({
 			{message ? <SystemLine tone="error">{message}</SystemLine> : null}
 			{retrying ? (
 				<ActivityIndicator />
-			) : onRetry ? (
+			) : action && onRetry ? (
 				<Pressable
 					accessibilityRole="button"
 					className="rounded-md px-3 py-1.5 active:opacity-70"
@@ -26,11 +26,7 @@ export function ChatNotice({
 					onPress={onRetry}
 				>
 					<Text className="text-muted-foreground text-[13px] font-medium">
-						{message ? (
-							<Trans>Try again</Trans>
-						) : (
-							<Trans>Couldn't load earlier messages. Retry</Trans>
-						)}
+						{action}
 					</Text>
 				</Pressable>
 			) : null}

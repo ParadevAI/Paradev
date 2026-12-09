@@ -15,14 +15,11 @@ export interface CloudCreateRequest {
 	model: string | null;
 	effort: string | null;
 	attachmentFileIds: string[];
-	onCreated?: () => void;
-	/** A retry reuses the ids, which the server records once, so it never makes a second box. */
-	reuse?: { id: string; sessionId: string | null; terminalId: string | null };
+	reuse?: { id: string; launch: PendingCloudLaunch };
 }
 
 interface FailedCloudCreate {
 	message: string;
-	/** The prompt and follow-ups, for the screen's composer. */
 	text: string;
 	request: CloudCreateRequest;
 	launch: PendingCloudLaunch;
@@ -32,6 +29,7 @@ interface PendingCloudCreate {
 	row: CloudWorkspaceRow | null;
 	launch: PendingCloudLaunch | null;
 	failure: FailedCloudCreate | null;
+	draft: string | null;
 }
 
 interface PendingCloudCreatesStore {
@@ -45,12 +43,17 @@ export const usePendingCloudCreatesStore = create<PendingCloudCreatesStore>()(
 		put: (id, patch) =>
 			set(({ byId: { [id]: current, ...rest } }) => {
 				const next = {
-					...(current ?? { row: null, launch: null, failure: null }),
+					...(current ?? {
+						row: null,
+						launch: null,
+						failure: null,
+						draft: null,
+					}),
 					...patch,
 				};
 				return {
 					byId:
-						next.row || next.launch || next.failure
+						next.row || next.launch || next.failure || next.draft
 							? { ...rest, [id]: next }
 							: rest,
 				};

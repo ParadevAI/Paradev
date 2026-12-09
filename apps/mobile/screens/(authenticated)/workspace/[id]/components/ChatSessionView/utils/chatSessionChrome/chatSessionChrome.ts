@@ -1,15 +1,29 @@
+import type { SessionStatus } from "@superset/chat/protocol";
+
 export function chatSessionChrome(input: {
 	hasPlaceholder: boolean;
 	historyShown: boolean;
-	sessionDead: boolean;
-	/** The first attach has opened or failed. */
+	sessionStatus: SessionStatus | undefined;
 	settled: boolean;
 	connection: "connecting" | "open" | "closed";
-}): { showPlaceholder: boolean; banner: "ended" | "reconnecting" | null } {
-	const down = input.settled && input.connection !== "open";
+}): {
+	showPlaceholder: boolean;
+	launchLost: boolean;
+	banner: "ended" | "reconnecting" | null;
+} {
+	const waiting = input.hasPlaceholder && !input.historyShown;
+	const dead = input.sessionStatus === "dead";
 	return {
 		showPlaceholder:
-			input.hasPlaceholder && !input.historyShown && !input.sessionDead,
-		banner: input.sessionDead ? "ended" : down ? "reconnecting" : null,
+			waiting &&
+			(input.sessionStatus === undefined ||
+				input.sessionStatus === "starting" ||
+				input.sessionStatus === "running"),
+		launchLost: waiting && dead,
+		banner: dead
+			? "ended"
+			: input.settled && input.connection !== "open"
+				? "reconnecting"
+				: null,
 	};
 }

@@ -40,7 +40,12 @@ export function StoredChatView({
 	pendingPrompts: UserContent[][];
 	status: "waking" | "connecting" | "reconnecting" | null;
 	history: "loaded" | "failed" | "retrying";
-	notice?: { message: string; onRetry?: () => void };
+	notice?: {
+		message: string;
+		action?: string;
+		retrying?: boolean;
+		onRetry?: () => void;
+	};
 	onRetry?: () => void;
 	onRetryHistory: () => void;
 	onTap?: () => void;
@@ -122,17 +127,16 @@ export function StoredChatView({
 						ListHeaderComponent={
 							history === "loaded" ? null : (
 								<ChatNotice
+									action={t({
+										message: "Couldn't load earlier messages. Retry",
+									})}
 									onRetry={onRetryHistory}
 									retrying={history === "retrying"}
 								/>
 							)
 						}
 						ListFooterComponent={
-							notice ? (
-								<ChatNotice message={notice.message} onRetry={notice.onRetry} />
-							) : (
-								<View className="h-4" />
-							)
+							notice ? <ChatNotice {...notice} /> : <View className="h-4" />
 						}
 						keyboardDismissMode="interactive"
 						renderItem={renderRow}

@@ -2,7 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { prompt } from "@superset/alert-prompt";
-import { emptySnapshot, type SessionSnapshot } from "@superset/chat/core";
+import { emptySnapshot } from "@superset/chat/core";
 import type {
 	ComposerHandle,
 	ComposerQuickKeysAction,
@@ -10,6 +10,7 @@ import type {
 import { i18n } from "@superset/i18n";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { BRAND } from "@superset/shared/brand";
+import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
 import { hostReadsAttachmentParts } from "@superset/shared/host-version";
 import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
@@ -77,7 +78,10 @@ import {
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
-import { workspaceDraftKey } from "@/screens/(authenticated)/stores/composerDraftsStore";
+import {
+	useComposerDraftsStore,
+	workspaceDraftKey,
+} from "@/screens/(authenticated)/stores/composerDraftsStore";
 import {
 	type SessionTabKind,
 	useLastSessionTabStore,
@@ -201,6 +205,7 @@ export function WorkspaceScreen() {
 		sandboxWaking,
 		sandboxRefusal,
 		retrySandbox,
+		sandboxRetrying,
 		isResolving,
 	} = useWorkspaceHost(id ?? null, { refresh: true });
 	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
@@ -269,12 +274,6 @@ export function WorkspaceScreen() {
 		() => launch && launchTranscript(launch.prompt, launch.startedAt),
 		[launch],
 	);
-	const [handoff, setHandoff] = useState<{
-		sessionId: string;
-		snapshot: SessionSnapshot;
-	} | null>(null);
-	if (launch && launchSnapshot && handoff?.snapshot !== launchSnapshot)
-		setHandoff({ sessionId: launch.sessionId, snapshot: launchSnapshot });
 	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
 	const activeTerminalId = useMemo(() => {
 		if (launchingSession) return launchingSession;
@@ -559,8 +558,12 @@ export function WorkspaceScreen() {
 		const creates = usePendingCloudCreatesStore.getState();
 		const failure = id ? creates.byId[id]?.failure : null;
 		if (!id || !listedAfterAll || !failure) return;
-		const { launch, draft } = landedAfterAll(failure);
-		creates.put(id, { failure: null, launch });
+		const typed =
+			useComposerDraftsStore.getState().draftsByKey[workspaceDraftKey(id)]
+				?.text ?? "";
+		const { launch, draft } = landedAfterAll(failure, typed);
+		creates.put(id, { failure: null, draft: null, launch });
+		if (draft === null) return;
 		composerRef.current?.clear();
 		if (draft) composerRef.current?.appendDraft(draft);
 	}, [id, listedAfterAll]);
@@ -577,8 +580,8 @@ export function WorkspaceScreen() {
 			const text = dropLaunch(id, stage === "chat");
 			if (text) composerRef.current?.appendDraft(text);
 		};
-		if (stage === "chat" || stage === "ended") return end();
-		if (!startedAt) return;
+		if (stage === "ended") return end();
+		if (stage === "chat" || !startedAt) return;
 		const timer = setTimeout(end, startedAt + LAUNCH_BACKSTOP_MS - Date.now());
 		return () => clearTimeout(timer);
 	}, [id, stage, startedAt]);
@@ -1129,13 +1132,19 @@ export function WorkspaceScreen() {
 			(activeTerminalId !== null &&
 				(host !== null || showStoredChat || launching))) &&
 		!hostCompatibility.incompatible;
-	const returnedFor = useRef<object | null>(null);
+	const returnedDraft = usePendingCloudCreatesStore(
+		(state) => (id && state.byId[id]?.draft) || null,
+	);
 	useEffect(() => {
-		if (!failedCreate || returnedFor.current === failedCreate) return;
-		if (!showComposer || !composerRef.current) return;
-		returnedFor.current = failedCreate;
-		if (failedCreate.text) composerRef.current.appendDraft(failedCreate.text);
-	}, [failedCreate, showComposer]);
+		if (!id || !returnedDraft || !showComposer || !composerRef.current) return;
+		composerRef.current.appendDraft(returnedDraft);
+		usePendingCloudCreatesStore.getState().put(id, { draft: null });
+	}, [id, returnedDraft, showComposer]);
+	const returnLostLaunch = useCallback(() => {
+		if (!id || !launch) return;
+		const text = [launch.prompt, dropLaunch(id)].filter(Boolean).join("\n\n");
+		composerRef.current?.appendDraft(text);
+	}, [id, launch]);
 
 	// The host resolves its own worktree; a path here is only the signal that
 	// there is one to write into yet.
@@ -1270,7 +1279,11 @@ export function WorkspaceScreen() {
 				options={{
 					...headerOptions,
 					headerTransparent: chatShown && contentScrollsUnderHeader,
-					title: workspace?.name ?? cloud?.name ?? archivedCloud?.name ?? "",
+					title:
+						workspace?.name ??
+						cloud?.name ??
+						archivedCloud?.name ??
+						(failedCreate ? CLOUD_WORKSPACE_FALLBACK_NAME : ""),
 					headerTitle: notice
 						? () => (
 								<HeaderNotice
@@ -1466,6 +1479,8 @@ export function WorkspaceScreen() {
 								: stage === "unreachable"
 									? {
 											message: t({ message: "Couldn't reach workspace" }),
+											action: t({ message: "Try again" }),
+											retrying: sandboxRetrying || !sandboxUnreachable,
 											onRetry: retrySandbox,
 										}
 									: undefined
@@ -1480,9 +1495,10 @@ export function WorkspaceScreen() {
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
 						holdPendingPrompts={activeRow?.chat?.live === false}
+						onLaunchLost={returnLostLaunch}
 						placeholder={
-							handoff?.sessionId === activeTerminalId
-								? handoff.snapshot
+							launch?.sessionId === activeTerminalId
+								? (launchSnapshot ?? undefined)
 								: undefined
 						}
 						host={host}

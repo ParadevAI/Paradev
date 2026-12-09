@@ -6,7 +6,11 @@ const meta = {
 	title: "workspace/ChatNotice",
 	component: ChatNotice,
 	parameters: { fullBleed: true },
-	args: { retrying: false, onRetry: action("retry") },
+	args: {
+		action: "Couldn't load earlier messages. Retry",
+		retrying: false,
+		onRetry: action("retry"),
+	},
 } satisfies Meta<typeof ChatNotice>;
 
 export default meta;
@@ -18,5 +22,5 @@ export const Failed: Story = {};
 export const Retrying: Story = { args: { retrying: true } };
 
 export const WithMessage: Story = {
-	args: { message: "Could not create cloud workspace" },
+	args: { message: "Couldn't reach workspace", action: "Try again" },
 };
