@@ -7,6 +7,7 @@ import {
 	type ReactNode,
 	type Ref,
 	type RefObject,
+	useEffect,
 	useImperativeHandle,
 	useRef,
 	useState,
@@ -32,16 +33,32 @@ export function PromptPreview({
 	const [open, setOpen] = useState(false);
 	const [rowWidth, setRowWidth] = useState(0);
 	const pinnedRef = useRef(false);
+	const dismissedRef = useRef(false);
 	const triggerRef = useRef<HTMLSpanElement>(null);
+
+	useEffect(() => {
+		const row = rowRef.current;
+		if (!open || !row) return;
+		const observer = new ResizeObserver(() =>
+			setRowWidth(row.getBoundingClientRect().width),
+		);
+		observer.observe(row);
+		return () => observer.disconnect();
+	}, [open, rowRef]);
 
 	const show = (pinned: boolean) => {
 		pinnedRef.current = pinned;
+		dismissedRef.current = false;
 		setRowWidth(rowRef.current?.getBoundingClientRect().width ?? 0);
 		setOpen(true);
 	};
-	const close = () => {
+	const hide = () => {
 		pinnedRef.current = false;
 		setOpen(false);
+	};
+	const close = () => {
+		dismissedRef.current = true;
+		hide();
 	};
 	const toggle = () => (open && pinnedRef.current ? close() : show(true));
 
@@ -50,8 +67,9 @@ export function PromptPreview({
 	return (
 		<HoverCard
 			onOpenChange={(next) => {
-				if (next) show(pinnedRef.current);
-				else if (!pinnedRef.current) close();
+				if (next) {
+					if (!dismissedRef.current) show(pinnedRef.current);
+				} else if (!pinnedRef.current) hide();
 			}}
 			open={open}
 		>
@@ -62,6 +80,9 @@ export function PromptPreview({
 					className="min-w-0 flex-1 truncate"
 					data-prompt-text
 					onClick={toggle}
+					onPointerEnter={() => {
+						dismissedRef.current = false;
+					}}
 					ref={triggerRef}
 				>
 					{children}
@@ -76,12 +97,16 @@ export function PromptPreview({
 				onEscapeKeyDown={(event) => {
 					event.stopPropagation();
 					pinnedRef.current = false;
+					dismissedRef.current = true;
 				}}
 				onPointerDownOutside={(event) => {
 					const target = event.target;
 					if (target instanceof Node && triggerRef.current?.contains(target))
 						event.preventDefault();
-					else pinnedRef.current = false;
+					else {
+						pinnedRef.current = false;
+						dismissedRef.current = true;
+					}
 				}}
 				side="top"
 				style={{

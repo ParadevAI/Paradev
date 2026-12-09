@@ -286,3 +286,37 @@ export const PreviewNotForAttachmentOnly: Story = {
 		await expect(document.querySelector("[data-prompt-preview]")).toBeNull();
 	},
 };
+
+export const PreviewClosedStaysClosedWhileHovering: Story = {
+	args: { prompt: prompt("q1", LONG_PROMPT) },
+	play: async ({ canvasElement }) => {
+		const text = promptText(canvasElement);
+		await userEvent.hover(text);
+		await userEvent.click(text);
+		await previewOf();
+		await userEvent.click(text);
+		await waitFor(() =>
+			expect(document.querySelector("[data-prompt-preview]")).toBeNull(),
+		);
+		await new Promise((resolve) => setTimeout(resolve, 900));
+		await expect(document.querySelector("[data-prompt-preview]")).toBeNull();
+	},
+};
+
+export const PreviewFollowsRowWidth: Story = {
+	args: { prompt: prompt("q1", LONG_PROMPT) },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(promptText(canvasElement));
+		await previewOf();
+		const box = frame(canvasElement) as HTMLElement;
+		box.style.width = "260px";
+		const row = within(canvasElement).getByRole("option");
+		await waitFor(() => {
+			const preview = document.querySelector("[data-prompt-preview]");
+			if (!preview) throw new Error("preview closed");
+			expect(preview.getBoundingClientRect().width).toBeLessThanOrEqual(
+				row.getBoundingClientRect().width,
+			);
+		});
+	},
+};
