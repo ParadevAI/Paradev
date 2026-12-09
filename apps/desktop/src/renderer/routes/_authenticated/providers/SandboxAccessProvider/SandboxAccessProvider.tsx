@@ -1,7 +1,5 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
-import { reconnectEventBusIfDown } from "@superset/workspace-client";
 import {
 	type QueryClient,
 	type UseQueryResult,
@@ -15,13 +13,17 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useState,
 } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
-import { hasOrAwaitsHostServiceSecret } from "renderer/lib/host-service-auth";
+import {
+	awaitHostServiceSecret,
+	hasOrAwaitsHostServiceSecret,
+} from "renderer/lib/host-service-auth";
 import {
 	cloudHostUrl,
 	type SandboxAccess,
@@ -33,6 +35,10 @@ import {
 	createFailureStreak,
 	wakeRefetchInterval,
 } from "./utils/accessRefetchInterval";
+import {
+	openSandboxTarget,
+	type SandboxTarget,
+} from "./utils/openSandboxTarget";
 
 /**
  * The open workspace's wake is also what extends its sandbox session, which
@@ -40,16 +46,7 @@ import {
  * next wake is what brings it back.
  */
 const OPEN_WORKSPACE_KEEPALIVE_MS = 10 * 60 * 1000;
-
-interface SandboxTarget {
-	/** The cloud workspace's id, which is also its host address key. */
-	workspaceId: string;
-	organizationId: string;
-	url: string;
-	/** The gate address of the workspace's desktop stream, ticketed separately. */
-	desktopUrl: string | null;
-	provisioning?: boolean;
-}
+const GATE_ORIGIN_STALE_MS = 10 * 60 * 1000;
 
 interface SandboxAccessValue {
 	targets: SandboxTarget[];
@@ -58,7 +55,7 @@ interface SandboxAccessValue {
 	/** The open workspace's agents whose sign-in kind changed since its box booted. */
 	agentsToRestart: { workspaceId: string; agents: string[] } | null;
 	usageRefusal: { workspaceId: string; error: unknown } | null;
-	/** The open workspace's wake missed its deadline: the box will not start. */
+	/** The open workspace's wake failed for a reason other than usage: it will not start until a retry succeeds. */
 	notStarted?: { workspaceId: string; error: unknown } | null;
 	wakeOpenWorkspace: () => Promise<void>;
 }
@@ -176,7 +173,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		null;
 	const { data: gate } = cloudTrpc.cloudWorkspace.gateOrigin.useQuery(
 		undefined,
-		{ enabled: organizationId !== null, staleTime: Number.POSITIVE_INFINITY },
+		{ enabled: organizationId !== null, staleTime: GATE_ORIGIN_STALE_MS },
 	);
 	const openUrl =
 		gate && openRow ? cloudHostUrl(gate.origin, openRow.id) : null;
@@ -192,8 +189,6 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			if (!openWorkspace) return null;
 			const access = await sandboxAccess.wake(openWorkspace.id);
 			queryClient.setQueryData(sandboxAccessQueryKey(openWorkspace.id), access);
-			// A wake answers once host-service does; the socket may be seconds into its backoff.
-			reconnectEventBusIfDown(access.url);
 			return access;
 		},
 		refetchInterval: (query) =>
@@ -214,6 +209,14 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		if (result.error) throw result.error;
 	}, [refetchWake]);
 
+	const liveOpenId = openWorkspace?.id;
+	const [heldOpenUrl, setHeldOpenUrl] = useState<string | null>(null);
+	useLayoutEffect(() => {
+		if (!openUrl || !liveOpenId) return;
+		awaitHostServiceSecret(openUrl, () => sandboxAccess.address(liveOpenId));
+		setHeldOpenUrl(openUrl);
+	}, [openUrl, liveOpenId]);
+
 	const targets = useMemo(() => {
 		const next: SandboxTarget[] = [];
 		for (const [index, workspace] of workspaces.entries()) {
@@ -226,25 +229,22 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 				desktopUrl: data.desktopUrl,
 			});
 		}
-		if (
+		const open =
 			openUrl &&
 			openRow &&
 			organizationId &&
-			(openRow.status === "provisioning" ||
-				isLiveCloudWorkspaceStatus(openRow.status)) &&
-			hasOrAwaitsHostServiceSecret(openUrl) &&
 			!next.some((target) => target.workspaceId === openRow.id)
-		) {
-			next.push({
-				workspaceId: openRow.id,
-				organizationId,
-				url: openUrl,
-				desktopUrl: null,
-				provisioning: openRow.status === "provisioning",
-			});
-		}
+				? openSandboxTarget({
+						row: openRow,
+						url: openUrl,
+						organizationId,
+						ticketHeld:
+							heldOpenUrl === openUrl || hasOrAwaitsHostServiceSecret(openUrl),
+					})
+				: null;
+		if (open) next.push(open);
 		return next;
-	}, [workspaces, access, organizationId, openUrl, openRow]);
+	}, [workspaces, access, organizationId, openUrl, openRow, heldOpenUrl]);
 
 	const wakeRefused = isCloudUsageRefusal(wake.error);
 	useWakeWhenStopped(
@@ -268,9 +268,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					? { workspaceId: openWorkspace.id, error: wake.error }
 					: null,
 			notStarted:
-				openWorkspace &&
-				(wake.error as { data?: { i18nKey?: unknown } } | null)?.data
-					?.i18nKey === CLOUD_WORKSPACE_NOT_STARTED_KEY
+				openWorkspace && wake.error && !wakeRefused
 					? { workspaceId: openWorkspace.id, error: wake.error }
 					: null,
 			wakeOpenWorkspace,
@@ -282,6 +280,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			openWorkspace,
 			wake.data,
 			wake.error,
+			wakeRefused,
 			wakeOpenWorkspace,
 		],
 	);

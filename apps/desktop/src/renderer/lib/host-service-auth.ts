@@ -15,6 +15,7 @@ const RELAY_TOKEN_WAIT_MS = 5_000;
  */
 const secrets = new Map<string, string>();
 const pendingSecrets = new Map<string, PromiseWithResolvers<void>>();
+const ticketOnlyUrls = new Set<string>();
 
 let clientMachineId: string | null = null;
 let clientUserId: string | null = null;
@@ -45,10 +46,19 @@ export function holdForHostServiceSecret(
 ): void {
 	const hold = Promise.withResolvers<void>();
 	hold.promise.catch(() => {});
+	ticketOnlyUrls.add(hostUrl);
 	pendingSecrets.set(hostUrl, hold);
 	until
 		.then(() => hold.resolve(), hold.reject)
 		.finally(() => pendingSecrets.delete(hostUrl));
+}
+
+export function awaitHostServiceSecret(
+	hostUrl: string,
+	until: () => Promise<unknown>,
+): void {
+	if (!hasOrAwaitsHostServiceSecret(hostUrl))
+		holdForHostServiceSecret(hostUrl, until());
 }
 
 export function hasOrAwaitsHostServiceSecret(hostUrl: string): boolean {
@@ -69,6 +79,7 @@ export function getHostServiceHeaders(hostUrl: string): Record<string, string> {
 		headers.Authorization = `Bearer ${secret}`;
 		return headers;
 	}
+	if (ticketOnlyUrls.has(hostUrl)) return headers;
 	// Relay: use JWT
 	const jwt = getJwt();
 	if (jwt) headers.Authorization = `Bearer ${jwt}`;
@@ -78,7 +89,7 @@ export function getHostServiceHeaders(hostUrl: string): Record<string, string> {
 
 /** True when the host is reached through the relay, with the user's JWT. */
 export function usesRelayJwt(hostUrl: string): boolean {
-	return !secrets.has(hostUrl);
+	return !secrets.has(hostUrl) && !ticketOnlyUrls.has(hostUrl);
 }
 
 /**
@@ -101,6 +112,14 @@ export async function resolveHostServiceHeaders(
  * read the same bearer from the `token` query param instead.
  */
 export function getHostServiceWsToken(hostUrl: string): string | null {
-	if (!secrets.has(hostUrl) && pendingSecrets.has(hostUrl)) return null;
+	if (!secrets.has(hostUrl) && ticketOnlyUrls.has(hostUrl)) return null;
 	return secrets.get(hostUrl) ?? getJwt();
+}
+
+/** A socket that dials before its host's ticket is set is refused at the gate, so it waits. */
+export async function resolveHostServiceWsToken(
+	hostUrl: string,
+): Promise<string | null> {
+	await pendingSecrets.get(hostUrl)?.promise.catch(() => {});
+	return getHostServiceWsToken(hostUrl);
 }
