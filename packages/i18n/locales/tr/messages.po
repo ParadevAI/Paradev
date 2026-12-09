@@ -1901,7 +1901,7 @@ msgid "A Dev of your own, with its 1:1"
 msgstr "1:1 sohbetiyle size ait bir Dev"
 
 msgid "A falsifiable rubric for the self-driving software factory: six levels of autonomy, the measurable gates between them, and a forecast for how far 2026 gets us."
-msgstr "Kendi kendine çalışan yazılım fabrikası için yanlışlanabilir bir değerlendirme ölçütü: altı özerklik seviyesi, aralarındaki ölçülebilir eşikler ve 2026'nın bizi nereye taşıyacağına dair bir öngörü."
+msgstr "Kendi kendine çalışan yazılım fabrikası için yanlışlanabilir bir ölçüt: altı özerklik seviyesi, aradaki ölçülebilir eşikler ve 2026 için bir öngörü."
 
 msgid "A faster path from install to your first agent run, with a guided first workspace."
 msgstr "Kurulumdan ilk ajan çalıştırmanıza, rehberli bir ilk çalışma alanıyla daha hızlı bir yol."
@@ -3987,10 +3987,10 @@ msgid "Browse ready-made Devs"
 msgstr "Hazır Dev'lere göz at"
 
 msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
-msgstr "Paradev pazaryerine göz atın: ajanlarınız için beceriler ve MCP araçları, uygulamaya aktarabileceğiniz tema dosyaları ve ajan yapılandırmaları için gelecekteki adres."
+msgstr "Paradev pazaryerine göz atın: ajanlarınız için beceriler ve MCP araçları, uygulamaya aktarabileceğiniz tema dosyaları ve yakında ajan yapılandırmaları."
 
 msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
-msgstr "Her Paradev ajanının kullanabileceği eklentilere göz atın. Uygulamada bir eklenti kurun, tüm ajanlarınız becerilerini ve araçlarını kazansın. Kendiniz mi yaptınız? Gönderin."
+msgstr "Her Paradev ajanının kullanabileceği eklentiler. Uygulamada bir eklenti kurun, tüm ajanlarınız beceri ve araçlarını kazansın. Siz mi yaptınız? Gönderin."
 
 msgid "Browse the repo ↗"
 msgstr "Depoya göz atın ↗"
@@ -5417,7 +5417,7 @@ msgid "Compare Paradev | AI Coding Comparisons and Guides"
 msgstr "Paradev'i karşılaştırın | AI kodlama karşılaştırmaları ve kılavuzları"
 
 msgid "Compare Paradev with Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot, and more. Browse side-by-side comparisons, roundups, and workflow guides."
-msgstr "Paradev'i Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot ve daha fazlasıyla karşılaştırın. Yan yana karşılaştırmalara, derlemelere ve iş akışı kılavuzlarına göz atın."
+msgstr "Paradev'i Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot ve diğerleriyle karşılaştırın. Birebir kıyaslamalar, derlemeler ve iş akışı kılavuzları."
 
 msgid "Compare plans"
 msgstr "Planları karşılaştır"
@@ -5558,7 +5558,7 @@ msgid "Connect Claude, Codex, Cursor, or any <0>MCP</0> client and let your agen
 msgstr "Claude, Codex, Cursor veya herhangi bir <0>MCP</0> istemcisini bağlayın; ajanınız sizin adınıza görev oluştursun, çalışma alanı açsın, ajan başlatsın ve otomasyon çalıştırsın."
 
 msgid "Connect Claude, Codex, Cursor, or any MCP client to {companyName}. Create tasks, spin up workspaces, launch agents, and run automations straight from your AI agent."
-msgstr "Claude, Codex, Cursor veya herhangi bir MCP istemcisini {companyName}'e bağlayın. Görev oluşturun, çalışma alanları açın, ajanlar başlatın ve otomasyonları doğrudan AI ajanınızdan çalıştırın."
+msgstr "Claude, Codex, Cursor veya herhangi bir MCP istemcisini {companyName}'e bağlayın. Görev oluşturun, çalışma alanı açın, ajan ve otomasyonları AI ajanından çalıştırın."
 
 msgid "Connect external services to sync data with your organization."
 msgstr "Kuruluşunuzla veri eşitlemek için harici hizmetleri bağlayın."
@@ -5770,7 +5770,7 @@ msgid "Contact Support"
 msgstr "Destekle iletişime geç"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
-msgstr "Sorularınız, geri bildirimleriniz veya destek talepleriniz için {companyName} ekibiyle iletişime geçin. Bu sayfadan not gönderin ya da hata ve fikirler için GitHub issue'su açın."
+msgstr "Sorular, geri bildirim veya destek talepleri için {companyName} ekibiyle iletişime geçin. Bu sayfadan not gönderin ya da hata ve fikirler için GitHub issue'su açın."
 
 msgid "Contact Us"
 msgstr "Bize ulaşın"
@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Paradev Otomasyonlar"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "Paradev otomasyonları, bir zamanlamaya ya da Slack mesajı, Linear issue'su veya webhook gibi bir olaya göre bir istemden ajan çalıştırır. Her çalıştırmayı kendi çalışma alanında inceleyin."
+msgstr "Paradev otomasyonları bir zamanlamaya ya da Slack, Linear veya webhook gibi bir olaya göre ajan çalıştırır. Her çalıştırmayı çalışma alanında inceleyin."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev {name} uygulamasını yalnızca Mac'te kurabilir. Kendiniz kurun, ardından Yeniden denetle'ye tıklayın."
@@ -16341,7 +16341,7 @@ msgid "Preview notice: warning"
 msgstr "Bildirim önizlemesi: uyarı"
 
 msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
-msgstr "Paradev'de geliştirme sunucunuzu terminallerinizin yanında önizleyin. Herhangi bir öğeye tıklayıp ajanınıza gönderin ya da sayfayı ajanın kullanıp kendi işini kontrol etmesine izin verin."
+msgstr "Paradev'de geliştirme sunucunuzu terminallerin yanında önizleyin. Bir öğeye tıklayıp ajana gönderin ya da ajan sayfayı kullanıp kendi işini kontrol etsin."
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "Geliştirme sunucunuzu terminallerinizin yanında önizleyin. Ajanınız içinde gezinip kendi işini kontrol edebilir."
@@ -18163,7 +18163,7 @@ msgid "Returns"
 msgstr "Döndürür"
 
 msgid "Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea."
-msgstr "Paradev için yeniden kullanılabilir ajan yapılandırmaları, istemler ve kurulum kılavuzları burada listelenecek. Ekibinizin güvendiği bir tane mi var? Bir ajan fikri gönderin."
+msgstr "Paradev için yeniden kullanılabilir ajan yapılandırmaları, istemler ve kurulum kılavuzları burada olacak. Ekibiniz birine mi güveniyor? Bir ajan fikri gönderin."
 
 msgid "Reusable instructions your agents pick up automatically"
 msgstr "Ajanlarınızın otomatik olarak aldığı yeniden kullanılabilir yönergeler"
@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Sentry issue'ları değiştiğinde otomasyon çalıştırın."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Kodlama ajanlarını, dizüstünüz kapalıyken de çalışmaya devam eden Paradev bulut çalışma alanlarında, her çalışma alanına bir makineyle çalıştırın. Team ve Ultra'ya dahildir."
+msgstr "Kodlama ajanlarını, dizüstünüz kapalıyken de çalışan Paradev bulut çalışma alanlarında, her çalışma alanına bir makineyle çalıştırın. Team ve Ultra'ya dahildir."
 
 msgid "Run commands and navigate the application."
 msgstr "Komutları çalıştırın ve uygulamada gezinin."
@@ -20039,10 +20039,10 @@ msgid "Simple pricing for every team"
 msgstr "Her takım için basit fiyatlandırma"
 
 msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Her ekip için basit fiyatlandırma. Bireyler için ücretsiz, ekipler için kullanıcı başına aylık {yearlyPrice}, kurumsal için özel. {companyName} ile 100+ paralel kodlama ajanı çalıştırın."
+msgstr "Her ekip için basit fiyatlandırma. Bireylere ücretsiz, ekiplere kullanıcı başına aylık {yearlyPrice}, kurumlara özel. {companyName} ile 100+ paralel kodlama ajanı çalıştırın."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Her ekip için basit fiyatlandırma. Bireyler için ücretsiz, ekipler için kullanıcı başına planlar, kurumlar için özel. {companyName} ile 100'den fazla kodlama ajanını paralel çalıştırın."
+msgstr "Her ekip için basit fiyatlandırma. Bireylere ücretsiz, ekiplere kullanıcı başına planlar, kurumlara özel. {companyName} ile 100+ kodlama ajanını paralel çalıştırın."
 
 msgid "Simulate update: downloading"
 msgstr "Güncellemeyi simüle et: indiriliyor"
@@ -23905,7 +23905,7 @@ msgid "We're hiring"
 msgstr "İşe alıyoruz"
 
 msgid "We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process."
-msgstr "Mühendislerin kodlama ajanlarını çalıştırdığı Paradev'i geliştirmek için San Francisco'da ofisten çalışacak mühendisler arıyoruz. Yan hakları ve işe alım sürecimizi görün."
+msgstr "Mühendislerin kodlama ajanlarını çalıştırdığı Paradev'i geliştirmek için San Francisco'da ofisten çalışacak mühendisler arıyoruz. Yan haklar ve süreç."
 
 msgid "We're hiring in San Francisco"
 msgstr "San Francisco'da işe alıyoruz"
@@ -23987,7 +23987,7 @@ msgstr "Yeni Paradev'e hoş geldiniz"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "{0} nedir, kimler geliştiriyor ve kimler için: kodlama ajanları için bir çalışma alanı geliştiren, üç eski YC CTO'sunun liderliğindeki bir San Francisco ekibi."
+msgstr "{0} nedir, kim geliştiriyor, kimin için: kodlama ajanları için çalışma alanı yapan, üç eski YC CTO'sunun yönettiği San Francisco ekibi."
 
 msgid "What {name} did"
 msgstr "{name} ne yaptı"

@@ -3981,10 +3981,10 @@ msgid "Browse ready-made Devs"
 msgstr "Переглянути готових Dev"
 
 msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
-msgstr "Переглядайте маркетплейс Paradev: навички й інструменти MCP для ваших агентів, файли тем, які можна імпортувати в застосунок, і майбутнє місце для конфігурацій агентів."
+msgstr "Переглядайте маркетплейс Paradev: навички й інструменти MCP для агентів, файли тем для імпорту в застосунок і майбутнє місце для конфігурацій агентів."
 
 msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
-msgstr "Переглядайте плагіни, які може використовувати будь-який агент Paradev. Встановіть плагін у застосунку, і кожен ваш агент отримає його навички та інструменти. Створили свій? Надішліть його."
+msgstr "Плагіни для будь-якого агента Paradev. Встановіть плагін у застосунку, і всі ваші агенти отримають його навички та інструменти. Створили свій? Надішліть."
 
 msgid "Browse the repo ↗"
 msgstr "Переглянути репозиторій ↗"
@@ -5552,7 +5552,7 @@ msgid "Connect Claude, Codex, Cursor, or any <0>MCP</0> client and let your agen
 msgstr "Підключіть Claude, Codex, Cursor або будь-який клієнт <0>MCP</0>, і ваш агент створюватиме завдання, розгортатиме робочі простори, запускатиме агентів і автоматизації від вашого імені."
 
 msgid "Connect Claude, Codex, Cursor, or any MCP client to {companyName}. Create tasks, spin up workspaces, launch agents, and run automations straight from your AI agent."
-msgstr "Підключіть Claude, Codex, Cursor або будь-який MCP-клієнт до {companyName}. Створюйте завдання, розгортайте робочі простори, запускайте агентів і автоматизації просто зі свого ШІ-агента."
+msgstr "Підключіть Claude, Codex, Cursor або будь-який MCP-клієнт до {companyName}. Створюйте завдання й робочі простори, запускайте агентів і автоматизації з ШІ-агента."
 
 msgid "Connect external services to sync data with your organization."
 msgstr "Підключіть зовнішні сервіси, щоб синхронізувати дані з вашою організацією."
@@ -5764,7 +5764,7 @@ msgid "Contact Support"
 msgstr "Зв'язатися з підтримкою"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
-msgstr "Зв'яжіться з командою {companyName}, якщо маєте запитання, відгук чи запит на підтримку. Надішліть повідомлення з цієї сторінки або створіть issue на GitHub для багів та ідей."
+msgstr "Зв'яжіться з командою {companyName}, якщо маєте запитання, відгук чи запит на підтримку. Напишіть нам із цієї сторінки або створіть issue на GitHub для багів та ідей."
 
 msgid "Contact Us"
 msgstr "Зв'яжіться з нами"
@@ -15559,7 +15559,7 @@ msgid "Paradev Automations"
 msgstr "Автоматизації Paradev"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "Автоматизації Paradev запускають агента з промпту за розкладом або за подією, як-от повідомлення в Slack, issue в Linear чи вебхук. Переглядайте кожен запуск у його робочому просторі."
+msgstr "Автоматизації Paradev запускають агента з промпту за розкладом або подією: Slack, issue в Linear чи вебхук. Переглядайте кожен запуск у його робочому просторі."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev може встановити {name} лише на Mac. Встановіть його самостійно, а тоді натисніть «Перевірити знову»."
@@ -15709,7 +15709,7 @@ msgid "Paradev reads it with your connected GitHub account. Connect one in <0>Se
 msgstr "Paradev читає його через підключений обліковий запис GitHub. Якщо ви ще цього не зробили, підключіть його в розділі <0>Налаштування › Інтеграції</0>."
 
 msgid "Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces."
-msgstr "Нотатки до релізів Paradev, тиждень за тижнем: нові функції, виправлення й покращення в десктопному застосунку, мобільних застосунках, CLI та хмарних робочих просторах."
+msgstr "Нотатки до релізів Paradev щотижня: нові функції, виправлення й покращення в десктопному застосунку, мобільних застосунках, CLI та хмарних робочих просторах."
 
 msgid "Paradev reserves this name, so workspaces do not receive it. Delete it and add the value under another name."
 msgstr "Paradev резервує цю назву, тому робочі простори її не отримують. Видаліть її та додайте значення під іншою назвою."
@@ -16335,7 +16335,7 @@ msgid "Preview notice: warning"
 msgstr "Попередній перегляд повідомлення: попередження"
 
 msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
-msgstr "Переглядайте dev-сервер поруч із терміналами в Paradev. Натисніть будь-який елемент, щоб надіслати його агенту, або дайте агенту керувати сторінкою й перевіряти свою роботу."
+msgstr "Переглядайте dev-сервер поруч із терміналами в Paradev. Натисніть елемент, щоб надіслати його агенту, або дайте агенту керувати сторінкою й перевіряти роботу."
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "Переглядайте свій dev-сервер поруч із терміналами. Агент може клацати по ньому й перевіряти власну роботу."
@@ -18386,7 +18386,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Запускайте автоматизації, коли змінюються issues у Sentry."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Запускайте кодинг-агентів у хмарних робочих просторах Paradev, які працюють далі, коли ноутбук закрито, з окремою машиною для кожного робочого простору. Входить у Team та Ultra."
+msgstr "Запускайте кодинг-агентів у хмарних робочих просторах Paradev, які працюють і при закритому ноутбуці, по машині на кожен простір. Входить у Team та Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Виконуйте команди й переходьте між розділами застосунку."
@@ -20033,10 +20033,10 @@ msgid "Simple pricing for every team"
 msgstr "Прості ціни для будь-якої команди"
 
 msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Прості ціни для будь-якої команди. Безкоштовно для окремих користувачів, {yearlyPrice}/користувач/місяць для команд, індивідуальні умови для enterprise. Запускайте понад 100 паралельних кодинг-агентів з {companyName}."
+msgstr "Прості ціни для будь-якої команди. Безкоштовно для одного, {yearlyPrice}/користувач/міс. для команд, окремо для enterprise. Запускайте 100+ кодинг-агентів з {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Прості ціни для будь-якої команди. Безкоштовно для окремих користувачів, тарифи за користувача для команд, індивідуальні умови для enterprise. Запускайте понад 100 паралельних кодинг-агентів з {companyName}."
+msgstr "Прості ціни. Безкоштовно для одного, тарифи за користувача для команд, окремі умови для enterprise. Запускайте 100+ кодинг-агентів паралельно з {companyName}."
 
 msgid "Simulate update: downloading"
 msgstr "Імітувати оновлення: завантаження"
@@ -21739,7 +21739,7 @@ msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally 
 msgstr "Робочий простір з відкритим кодом для Claude Code, Codex і будь-якого агента. Локально або в хмарі."
 
 msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
-msgstr "Робочий простір з відкритим кодом для паралельного запуску Claude Code, Codex і будь-якого агента в окремих гілках, локально або в хмарі."
+msgstr "Робочий простір з відкритим кодом: Claude Code, Codex і будь-які агенти паралельно в окремих гілках, локально чи в хмарі."
 
 msgid "The organization reached its usage limit."
 msgstr "Організація досягла ліміту використання."
@@ -23981,7 +23981,7 @@ msgstr "Ласкаво просимо до нового Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "Що таке {0}, хто його створює і для кого він: команда із Сан-Франциско на чолі з трьома колишніми CTO стартапів YC, яка створює робочий простір для кодинг-агентів."
+msgstr "Що таке {0}, хто його створює і для кого: команда із Сан-Франциско з трьома колишніми CTO з YC, що робить простір для кодинг-агентів."
 
 msgid "What {name} did"
 msgstr "Що зробив {name}"
