@@ -14,6 +14,7 @@ export {
 	currentTemplate,
 	markGoldenDeleted,
 	recordReplacedGolden,
+	recordTemplateSave,
 	restoreGolden,
 	undeletedGoldens,
 } from "./store";
