@@ -14,7 +14,7 @@ import { sandboxTemplateDrive } from "@superset/shared/sandbox/contract";
 import { restoreGolden } from "../../src/lib/sandbox/environment-build";
 import { getSandbox } from "../../src/lib/sandbox/vercel";
 import { decideAction } from "./action";
-import { assertProject } from "./box";
+import { assertTargets } from "./box";
 import { forkDrive, Refusal, testRun } from "./convert";
 import { newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
 import { convertedFrom, loadEnvironment, recordConversion } from "./record";
@@ -43,22 +43,6 @@ const result = (line: string, code: number) => {
 	log(`  result    ${line}`);
 	return code;
 };
-
-async function assertTargets(): Promise<void> {
-	if (!flags.project || !flags.database) {
-		throw new Error("--project and --database are required");
-	}
-	const host = new URL(process.env.DATABASE_URL ?? "").hostname;
-	const endpoint = host.split(".")[0]?.replace(/-pooler$/, "");
-	if (endpoint !== flags.database) {
-		throw new Error(
-			`DATABASE_URL is endpoint ${endpoint}, not ${flags.database}`,
-		);
-	}
-	log(
-		`project ${flags.project} (${await assertProject(flags.project)})  database ${endpoint}`,
-	);
-}
 
 async function revert(id: string): Promise<number> {
 	const { environment: env } = await loadEnvironment(id);
@@ -222,7 +206,7 @@ async function main(): Promise<number> {
 	) {
 		throw new Error("--revert takes no --apply, and --sweep no other flag");
 	}
-	await assertTargets();
+	log(await assertTargets(flags.project, flags.database));
 	if (flags.sweep) {
 		const cleaned = await deleteScratch("conv-", SWEEP_AGE_MS);
 		log(`sweep     ${cleanedLine(cleaned)}`);

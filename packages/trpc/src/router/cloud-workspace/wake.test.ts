@@ -96,7 +96,7 @@ describe("a keepalive wake of a serving box", () => {
 			sessionId: null,
 		}),
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
+	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
 
 	test("writes no control record", async () => {
 		await wakeCloudWorkspace(ROW);
@@ -146,7 +146,7 @@ describe("wakeAfterStop", () => {
 			endedBoots.push([scope.cloudWorkspaceId, ended]);
 		},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
+	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
 	stub(db, { update: () => ({ set: () => ({ where: async () => [] }) }) });
 
 	test("the box a promote snapshot stopped is recorded asleep, then woken through authorizeBoot and attached", async () => {
@@ -206,7 +206,7 @@ describe("a wake that boots the box", () => {
 		},
 		attachBootSession: async () => {},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
+	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
 	stub(db, {
 		update: () => ({
 			set: (values: Record<string, unknown>) => ({
@@ -340,6 +340,7 @@ describe("a refused wake", () => {
 	stub(sandboxExpiry, {
 		recordSandboxAwake: async (_: string, session: { sessionId: string }) => {
 			calls.push(`awake ${session.sessionId}`);
+			return true;
 		},
 	});
 	stub(sandboxSleep, {
@@ -523,7 +524,7 @@ describe("a drive-layout wake", () => {
 			return { bootId: null };
 		},
 	});
-	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
+	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
 	stub(db, {
 		update: () => ({
 			set: (values: Record<string, unknown>) => ({
@@ -625,5 +626,27 @@ describe("a drive-layout wake", () => {
 		box = "crashed";
 		expect(await wakeCloudWorkspace(ROW, { adoptSignIns: true })).toBeNull();
 		expect(calls).toEqual([]);
+	});
+});
+
+describe("a wake whose row moved to another box while it ran", () => {
+	const stopped: string[] = [];
+	stub(sandbox, {
+		buildSandboxClaim: async () => ({ claim: {} }),
+		wakeSandbox: async () => ({
+			hostTarget: "https://box.test",
+			answer: { stamps: [] },
+			expiresAt: new Date(Date.now() + 60_000),
+			sessionId: "sess_B",
+		}),
+		stopSandbox: async (name: string) => void stopped.push(name),
+	});
+	stub(sandboxExpiry, { recordSandboxAwake: async () => false });
+
+	test("stops the box it resumed and asks the client to try again", async () => {
+		await expect(wakeCloudWorkspace(ROW)).rejects.toBeInstanceOf(
+			sandbox.CloudWorkspaceNotStartedError,
+		);
+		expect(stopped).toEqual(["ws-box"]);
 	});
 });

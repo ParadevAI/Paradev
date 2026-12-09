@@ -39,6 +39,7 @@ const BATCH_SIZE = 100;
 
 /** What nothing in production names goes this long after it was made. */
 export const LEFTOVER_AGE_MS = 7 * DAY_MS;
+export const MOVED_BOX_KEEP_MS = 14 * DAY_MS;
 /**
  * An agents drive younger than this is kept (a release publishes before it
  * records), and so is the previous release's until the current one is this old.
@@ -251,9 +252,11 @@ export async function selectCloudWorkspaceRetention({
 					? "a production row names it"
 					: dev
 						? devKeep(box.name, age, devs, "box")
-						: age < LEFTOVER_AGE_MS
-							? "made less than 7 days ago"
-							: undefined,
+						: box.movedAt && now - box.movedAt < MOVED_BOX_KEEP_MS
+							? "a moved workspace's saved box, kept for a rollback"
+							: age < LEFTOVER_AGE_MS
+								? "made less than 7 days ago"
+								: undefined,
 				item: {
 					rule: "box",
 					name: box.name,

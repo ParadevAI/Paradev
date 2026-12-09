@@ -30,7 +30,7 @@ import {
 import type { EnvironmentRow } from "./record";
 import type { Run } from "./scratch";
 
-const WORK = `${SANDBOX_PATHS.workspaceDrive}/.convert`;
+export const WORK = `${SANDBOX_PATHS.workspaceDrive}/.convert`;
 const MOVE_LIMIT_MS = 40 * 60 * 1000;
 const HOST_READY_LIMIT_MS = 45_000;
 /** Work files stay under /tmp, which the root diff skips. */
@@ -64,7 +64,14 @@ const fields = (out: string) =>
 			.map((line) => [line.split(" ")[0], line.slice(line.indexOf(" ") + 1)]),
 	) as Record<string, string | undefined>;
 
-async function manifestOf(run: Run, box: string, image: string, base: Base) {
+export type Manifest = Awaited<ReturnType<typeof manifestOf>>;
+
+export async function manifestOf(
+	run: Run,
+	box: string,
+	image: string,
+	base: Base,
+) {
 	const made = await run.make(() =>
 		createScratch({
 			name: box,
@@ -87,7 +94,9 @@ async function manifestOf(run: Run, box: string, image: string, base: Base) {
 	return manifest;
 }
 
-async function goldenFacts(box: string) {
+export type Facts = Awaited<ReturnType<typeof goldenFacts>>;
+
+export async function goldenFacts(box: string) {
 	await waitStatus(box, "running");
 	await upload(box, `${TMP}/check.sh`, await onBox("check.sh"), 0o755);
 	const trees = fields(await mustRun(box, `bash ${TMP}/check.sh facts ${TMP}`));
@@ -126,7 +135,7 @@ export async function forkDrive(run: Run, from: string, to: string) {
 	);
 }
 
-type Base = { region: string; agents: string | null; conf: string };
+export type Base = { region: string; agents: string | null; conf: string };
 
 /** Everything --apply does but the record; the converted drive is `<prefix>drive`. */
 export async function testRun(args: {
@@ -188,6 +197,24 @@ export async function testRun(args: {
 		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  today ${today.digest.slice(7, 19)}`,
 	);
 
+	const { moved, packages } = await moveOnto(src, old, today, true);
+	const checks = await checkOnFork(run, {
+		drive,
+		chk,
+		base: { ...base, conf: conf(true) },
+		facts,
+		packages,
+	});
+	return { moved, checks, drive };
+}
+
+/** Runs move.sh on `src` against the two manifests, then deletes `src`. `dropIdentity` is for templates. */
+export async function moveOnto(
+	src: string,
+	old: Manifest,
+	today: Manifest,
+	dropIdentity: boolean,
+) {
 	for (const [file, content, mode] of [
 		["rootdiff.py", await onBox("rootdiff.py"), 0o644],
 		["move.sh", await onBox("move.sh"), 0o755],
@@ -202,18 +229,32 @@ export async function testRun(args: {
 	const packages = await download(src, `${WORK}/packages.expected`);
 	await mustRun(
 		src,
-		`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")} ${WORK} && sync`,
+		`rm -rf -- ${dropIdentity ? DRIVE_INHERITED_IDENTITY.join(" ") : ""} ${WORK} && sync`,
 	);
 	await stopSandbox(src);
 	await waitStatus(src, "stopped");
 	await deleteSandbox(src, { madeByCaller: true });
+	return { moved, packages };
+}
 
+/** Boots today's image with an overlay root on a fork of `drive` and runs the checks. */
+export async function checkOnFork(
+	run: Run,
+	args: {
+		drive: string;
+		chk: string;
+		base: Base;
+		facts: Facts;
+		packages: Buffer;
+	},
+) {
+	const { drive, chk, base, facts, packages } = args;
 	await forkDrive(run, drive, chk);
 	await run.make(() =>
 		createScratch({
 			name: chk,
 			image: SANDBOX_IMAGE_NAME,
-			region: env.region,
+			region: base.region,
 			mounts: { ...agentsMount(base.agents), ...driveMount(chk) },
 		}),
 	);
@@ -224,7 +265,7 @@ export async function testRun(args: {
 		(await mustRun(chk, `bash /root/check/check.sh tree ${path}`)).trim();
 	const home = await tree(SANDBOX_PATHS.driveHome);
 	const workspace = await tree(SANDBOX_PATHS.driveWorkspace);
-	const hostReadyMs = await boot(chk, conf(true));
+	const hostReadyMs = await boot(chk, base.conf);
 	const hostUp = await mustRun(chk, "pgrep -f host-service.js || true");
 	const verified = await mustRun(
 		chk,
@@ -250,5 +291,5 @@ export async function testRun(args: {
 			detail: line.replace(/^(PASS|FAIL) ?/, ""),
 		};
 	});
-	return { moved, checks, drive };
+	return checks;
 }
