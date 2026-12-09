@@ -271,11 +271,14 @@ export async function generateNextPromptSuggestion(
 		userMessage,
 		assistantReply,
 		modelId,
+		env,
 	}: {
 		agent: string;
 		userMessage: string;
 		assistantReply: string;
 		modelId?: string;
+		/** The chat's own launch env, so the same account answers. */
+		env?: Record<string, string>;
 	},
 	signal?: AbortSignal,
 ): Promise<string | null> {
@@ -304,15 +307,19 @@ export async function generateNextPromptSuggestion(
 			signal,
 			8_000,
 			STDIN_PROMPT_AGENTS.has(presetId),
+			env,
 		);
 		if (!output || signal?.aborted) return null;
-		const lastLine = output
-			.split(/\r?\n/)
-			.map((line) => line.trim())
-			.filter(Boolean)
-			.at(-1);
-		const suggestion = lastLine?.replace(/^["'“”`]+|["'“”`]+$/g, "").trim();
-		if (!suggestion || suggestion.length > NEXT_PROMPT_OUTPUT_MAX) return null;
+		const suggestion = output
+			.trim()
+			.replace(/^["'“”`]+|["'“”`]+$/g, "")
+			.trim();
+		if (
+			!suggestion ||
+			suggestion.length > NEXT_PROMPT_OUTPUT_MAX ||
+			/[\r\n]/.test(suggestion)
+		)
+			return null;
 		return suggestion;
 	} catch (error) {
 		console.warn("[generateNextPromptSuggestion] agent CLI failed:", error);
@@ -393,6 +400,7 @@ async function runAgentCli(
 	signal?: AbortSignal,
 	maxOutputChars = Number.POSITIVE_INFINITY,
 	passPromptOnStdin = false,
+	launchEnv?: Record<string, string>,
 ): Promise<string | null> {
 	if (signal?.aborted) return null;
 	const shell =
@@ -406,9 +414,11 @@ async function runAgentCli(
 	// auth (claude disables its claude.ai login when ANTHROPIC_API_KEY is
 	// set). Strip them so the agent names with the credentials the user
 	// actually signed the CLI in with.
-	const env = { ...process.env };
-	delete env.ANTHROPIC_API_KEY;
-	delete env.OPENAI_API_KEY;
+	const env = launchEnv ?? { ...process.env };
+	if (!launchEnv) {
+		delete env.ANTHROPIC_API_KEY;
+		delete env.OPENAI_API_KEY;
+	}
 
 	return new Promise<string | null>((resolve) => {
 		const child = spawn(shell, ["-lc", shellCommand], {

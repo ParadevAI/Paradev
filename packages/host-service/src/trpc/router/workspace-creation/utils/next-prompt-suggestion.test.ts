@@ -4,7 +4,12 @@ import { generateNextPromptSuggestion } from "./ai-workspace-names";
 
 const db = {
 	select: () => ({
-		from: () => ({ where: () => ({ get: () => undefined }) }),
+		from: () => ({
+			where: () => ({
+				get: () => undefined,
+				orderBy: () => ({ get: () => undefined }),
+			}),
+		}),
 	}),
 } as unknown as HostDb;
 

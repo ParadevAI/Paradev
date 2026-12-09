@@ -379,6 +379,7 @@ export function ComposerBody({
 		[addAttachments, addQuotes, editor, focusAtEnd],
 	);
 	const [isEmpty, setIsEmpty] = useState(true);
+	const [hasNoText, setHasNoText] = useState(true);
 	const [dragging, setDragging] = useState(false);
 	const [mentionQuery, setMentionQuery] = useState<string | null>(null);
 	const [commandQuery, setCommandQuery] = useState<string | null>(null);
@@ -405,7 +406,7 @@ export function ComposerBody({
 		suggestion?.trim() &&
 			suggestion !== dismissedSuggestion &&
 			status === "ready" &&
-			isEmpty &&
+			hasNoText &&
 			attachments.length === 0 &&
 			quotes.length === 0 &&
 			!disabled &&
@@ -799,9 +800,10 @@ export function ComposerBody({
 	}, [isDictationIdle, layout, editor, isFocusUnclaimed]);
 
 	useEffect(() => {
-		const unregisterText = editor.registerTextContentListener((text) =>
-			setIsEmpty(text.trim().length === 0),
-		);
+		const unregisterText = editor.registerTextContentListener((text) => {
+			setIsEmpty(text.trim().length === 0);
+			setHasNoText(text.length === 0);
+		});
 		const unregisterEnter = editor.registerCommand<KeyboardEvent | null>(
 			KEY_ENTER_COMMAND,
 			(event) => {
@@ -912,7 +914,7 @@ export function ComposerBody({
 					!event.altKey &&
 					!event.isComposing &&
 					event.keyCode !== 229 &&
-					$getRoot().getTextContent().trim() === ""
+					$getRoot().getTextContent() === ""
 				) {
 					event.preventDefault();
 					$appendDraftSegments([{ type: "text", text: suggestion }]);

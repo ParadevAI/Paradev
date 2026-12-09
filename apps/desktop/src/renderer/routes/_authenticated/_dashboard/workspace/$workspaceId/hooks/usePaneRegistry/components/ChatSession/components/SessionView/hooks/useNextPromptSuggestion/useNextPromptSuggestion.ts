@@ -31,7 +31,7 @@ export function useNextPromptSuggestion({
 	const provider = chatProvider;
 	const modelId = chatModelId;
 	const requestRef = useRef<AbortController | null>(null);
-	const observed = useRef<{ sessionId: string; handledTurnId?: string } | null>(
+	const observed = useRef<{ sessionId: string; handledKey?: string } | null>(
 		null,
 	);
 	const [result, setResult] = useState<{
@@ -44,33 +44,37 @@ export function useNextPromptSuggestion({
 	const turnId = turn?.id;
 	const userMessage = turn?.userMessage;
 	const assistantReply = turn?.assistantReply;
+	const requestKey = turnId ? `${turnId}:${modelId ?? ""}` : undefined;
 
 	const dismiss = useCallback(() => {
 		requestRef.current?.abort();
 		setResult(null);
-	}, []);
-
-	useEffect(() => {
-		if (!ready || !enabled || !eligible) dismiss();
-	}, [ready, enabled, eligible, dismiss]);
+		if (observed.current && requestKey) {
+			observed.current.handledKey = requestKey;
+		}
+	}, [requestKey]);
 
 	useEffect(() => {
 		if (!ready || !sessionId) return;
 		if (observed.current?.sessionId !== sessionId) {
 			// Opening a saved chat should not generate a suggestion for old history.
-			observed.current = { sessionId, handledTurnId: turnId };
+			observed.current = { sessionId, handledKey: requestKey };
 			return;
 		}
 		if (
 			!turnId ||
+			!requestKey ||
 			!userMessage ||
 			!assistantReply ||
-			observed.current.handledTurnId === turnId
+			observed.current.handledKey === requestKey ||
+			!enabled ||
+			!eligible ||
+			!hostUrl ||
+			!provider
 		)
 			return;
 
-		observed.current.handledTurnId = turnId;
-		if (!enabled || !eligible || !hostUrl || !provider) return;
+		const handled = observed.current;
 
 		const controller = new AbortController();
 		requestRef.current = controller;
@@ -89,10 +93,9 @@ export function useNextPromptSuggestion({
 						{ sessionId, turnId, userMessage, assistantReply, modelId },
 						{ signal: controller.signal },
 					);
-					if (
-						!controller.signal.aborted &&
-						typeof data.suggestion === "string"
-					) {
+					if (controller.signal.aborted) return;
+					handled.handledKey = requestKey;
+					if (typeof data.suggestion === "string") {
 						setResult({
 							sessionId,
 							turnId,
@@ -114,6 +117,7 @@ export function useNextPromptSuggestion({
 		ready,
 		sessionId,
 		turnId,
+		requestKey,
 		userMessage,
 		assistantReply,
 		enabled,

@@ -46,6 +46,10 @@ const nextPromptInputSchema = z.object({
 
 export type NextPromptFallbackInput = z.infer<typeof nextPromptInputSchema> & {
 	agent: string;
+	agentConfigId?: string;
+	scopeId: string;
+	cwd?: string;
+	terminalId?: string;
 };
 
 export type ChatRouterOptions = {
@@ -133,7 +137,17 @@ export function createChatRouter(
 				const agent = presetForAnyHarness(session.harness);
 				const suggestion =
 					agent && !signal?.aborted
-						? await options.suggestNextPrompt?.({ ...input, agent }, signal)
+						? await options.suggestNextPrompt?.(
+								{
+									...input,
+									agent,
+									agentConfigId: session.agentConfigId,
+									scopeId: session.scopeId,
+									cwd: session.cwd,
+									terminalId: session.terminalId,
+								},
+								signal,
+							)
 						: null;
 				return { suggestion: suggestion ?? null };
 			}),
