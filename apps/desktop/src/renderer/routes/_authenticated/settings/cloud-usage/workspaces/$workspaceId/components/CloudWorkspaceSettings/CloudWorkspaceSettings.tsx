@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import {
 	CloudWorkspacePage,
 	cloudUsageQueries,
@@ -7,7 +6,7 @@ import {
 } from "@superset/ui/cloud-usage-page";
 import { PageLink } from "@superset/ui/page-link";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { CloudUsageLink } from "../../../../components/CloudUsageLink";
 import { useCloudUsagePeriod } from "../../../../hooks/useCloudUsagePeriod";
@@ -24,8 +23,7 @@ export function CloudWorkspaceSettings({
 	periodId,
 	paging,
 }: CloudWorkspaceSettingsProps) {
-	const canOpen =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
+	const canOpen = useCloudWorkspacesEnabled() === true;
 	const navigate = useNavigate();
 	const { periods, period, range } = useCloudUsagePeriod(periodId);
 	const queries = cloudUsageQueries({

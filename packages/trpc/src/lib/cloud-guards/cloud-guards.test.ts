@@ -1,17 +1,13 @@
 import { beforeEach, describe, expect, test } from "bun:test";
+import * as autumnBilling from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
-import { posthog } from "../analytics";
 
-let flagResult: boolean | undefined;
-let flagError: Error | null = null;
+let planTier: string;
+let billingError: Error | null = null;
+let billingReads: string[] = [];
 let storedEmail: string | null;
 let lookups = 0;
-let calls: Array<{
-	key: string;
-	distinctId: string;
-	options?: { personProperties?: Record<string, string> };
-}> = [];
 
 stub(db.query.users, {
 	findFirst: () => {
@@ -21,14 +17,12 @@ stub(db.query.users, {
 		);
 	},
 });
-stub(posthog, {
-	isFeatureEnabled: (
-		key: string,
-		distinctId: string,
-		options?: { personProperties?: Record<string, string> },
-	) => {
-		calls.push({ key, distinctId, options });
-		return flagError ? Promise.reject(flagError) : Promise.resolve(flagResult);
+stub(autumnBilling, {
+	organizationBilling: (organizationId: string) => {
+		billingReads.push(organizationId);
+		return billingError
+			? Promise.reject(billingError)
+			: Promise.resolve({ planTier });
 	},
 });
 
@@ -43,72 +37,72 @@ const signedIn = (email: string, id = "user-1") => ({
 
 describe("assertCloudAccess", () => {
 	beforeEach(() => {
-		calls = [];
+		billingReads = [];
+		billingError = null;
 		lookups = 0;
-		storedEmail = "stored@superset.sh";
+		storedEmail = "stored@example.com";
 	});
 
-	test("allows an account the flag is enabled for", async () => {
-		flagResult = true;
-		await assertCloudAccess(signedIn("Someone@Superset.sh"), null);
-	});
-
-	test("evaluates cloud-workspaces for the user, by normalized email", async () => {
-		flagResult = true;
-		await assertCloudAccess(signedIn("Someone@Superset.sh"), null);
-
-		expect(calls).toHaveLength(1);
-		expect(calls[0]?.key).toBe("cloud-workspaces");
-		expect(calls[0]?.distinctId).toBe("user-1");
-		expect(calls[0]?.options?.personProperties).toEqual({
-			email: "someone@superset.sh",
-			plan_tier: "none",
+	for (const tier of ["team", "ultra", "enterprise"]) {
+		test(`allows an organization on ${tier}`, async () => {
+			planTier = tier;
+			await assertCloudAccess(signedIn("someone@example.com"), "org-1");
+			expect(billingReads).toEqual(["org-1"]);
+			expect(lookups).toBe(0);
 		});
+	}
+
+	for (const tier of ["free", "pro"]) {
+		test(`refuses an organization on ${tier}, naming the account`, async () => {
+			planTier = tier;
+			await expect(
+				assertCloudAccess(signedIn("Someone@Example.com"), "org-1"),
+			).rejects.toThrow(
+				"Cloud workspaces are not enabled for someone@example.com.",
+			);
+		});
+	}
+
+	test("an internal email on a free plan is refused", async () => {
+		planTier = "free";
+		await expect(
+			assertCloudAccess(signedIn("someone@superset.sh"), "org-1"),
+		).rejects.toThrow(/not enabled for/);
 	});
 
-	test("spends no query when the loaded session is this user", async () => {
-		flagResult = true;
-		await assertCloudAccess(signedIn("someone@superset.sh"), null);
-		expect(lookups).toBe(0);
+	test("refuses without an organization, and reads no billing", async () => {
+		planTier = "team";
+		await expect(
+			assertCloudAccess(signedIn("someone@example.com"), null),
+		).rejects.toThrow(/not enabled for/);
+		expect(billingReads).toEqual([]);
+	});
+
+	test("refuses when billing cannot be read", async () => {
+		planTier = "team";
+		billingError = new Error("billing unavailable");
+		await expect(
+			assertCloudAccess(signedIn("someone@example.com"), "org-1"),
+		).rejects.toThrow(/not enabled for/);
 	});
 
 	// A cookie session and a bearer can describe different people, so the
 	// loaded row is only usable when it is this user's.
-	test("looks the user up when the session is somebody else", async () => {
-		flagResult = true;
-		await assertCloudAccess(signedIn("other@superset.sh", "user-2"), null);
-
+	test("looks the user up for the refusal when the session is somebody else", async () => {
+		planTier = "free";
+		await expect(
+			assertCloudAccess(signedIn("other@example.com", "user-2"), "org-1"),
+		).rejects.toThrow("not enabled for stored@example.com.");
 		expect(lookups).toBe(1);
-		expect(calls[0]?.options?.personProperties).toEqual({
-			email: "stored@superset.sh",
-			plan_tier: "none",
-		});
 	});
 
-	test("refuses an account the flag is disabled for", async () => {
-		flagResult = false;
-		await expect(
-			assertCloudAccess(signedIn("someone@example.com"), null),
-		).rejects.toThrow(/not enabled for/);
-	});
-
-	// The one that matters: posthog-node resolves undefined when it cannot
-	// reach PostHog, and an `enabled === false` check would hand out sandboxes
-	// during an outage.
-	test("refuses when the flag cannot be evaluated", async () => {
-		flagResult = undefined;
-		await expect(
-			assertCloudAccess(signedIn("someone@superset.sh"), null),
-		).rejects.toThrow(/not enabled for/);
-	});
-
-	test("refuses a user with no email on record", async () => {
-		flagResult = false;
+	test("refuses a user with no email on record as this account", async () => {
+		planTier = "free";
 		storedEmail = null;
 		await expect(
 			assertCloudAccess(
 				{ principal: { userId: "user-1" }, session: null },
-				null,
+				"org-1",
 			),
 		).rejects.toThrow(/this account/);
 	});
@@ -116,44 +110,33 @@ describe("assertCloudAccess", () => {
 
 describe("cloudAccess within one request", () => {
 	beforeEach(() => {
-		calls = [];
-		flagResult = true;
-		flagError = null;
+		billingReads = [];
+		billingError = null;
+		planTier = "team";
 	});
 
 	const inRequest = (headers: Headers) => ({
-		...signedIn("someone@superset.sh"),
+		...signedIn("someone@example.com"),
 		headers,
 	});
 
-	test("a batch asks PostHog once per organization", async () => {
+	test("a batch reads billing once per organization", async () => {
 		const headers = new Headers();
 		await Promise.all([
-			assertCloudAccess(inRequest(headers), null),
-			assertCloudAccess(inRequest(headers), null),
-			assertCloudAccess(inRequest(headers), null),
+			assertCloudAccess(inRequest(headers), "org-1"),
+			assertCloudAccess(inRequest(headers), "org-1"),
+			assertCloudAccess(inRequest(headers), "org-2"),
 		]);
-		expect(calls).toHaveLength(1);
+		expect(billingReads).toEqual(["org-1", "org-2"]);
 	});
 
-	test("a rejected evaluation is not remembered", async () => {
-		const headers = new Headers();
-		flagError = new Error("flags unavailable");
-		await expect(assertCloudAccess(inRequest(headers), null)).rejects.toThrow(
-			"flags unavailable",
-		);
-		flagError = null;
-		await assertCloudAccess(inRequest(headers), null);
-		expect(calls).toHaveLength(2);
-	});
-
-	test("the next request asks again", async () => {
-		await assertCloudAccess(inRequest(new Headers()), null);
-		flagResult = false;
+	test("the next request reads again", async () => {
+		await assertCloudAccess(inRequest(new Headers()), "org-1");
+		planTier = "pro";
 		await expect(
-			assertCloudAccess(inRequest(new Headers()), null),
+			assertCloudAccess(inRequest(new Headers()), "org-1"),
 		).rejects.toThrow(/not enabled for/);
-		expect(calls).toHaveLength(2);
+		expect(billingReads).toEqual(["org-1", "org-1"]);
 	});
 });
 

@@ -1,9 +1,8 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import type { RouterOutputs } from "@superset/trpc";
 import { useQuery } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
-import { useFeatureFlag } from "posthog-react-native";
 import { useEffect } from "react";
+import { useCloudWorkspacesEnabled } from "@/hooks/useCloudWorkspacesEnabled";
 import { useSession } from "@/lib/auth/client";
 import { useRealtimeConnected } from "@/lib/realtime";
 import { pruneSandboxAccess } from "@/lib/sandbox-access";
@@ -46,14 +45,14 @@ export interface CloudWorkspacesValue {
  * workspaces", not an error to show.
  */
 export function useCloudWorkspaces(): CloudWorkspacesValue {
-	const enabledByFlag = Boolean(useFeatureFlag(FEATURE_FLAGS.CLOUD_WORKSPACES));
+	const cloudEnabled = useCloudWorkspacesEnabled();
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
 	const realtimeConnected = useRealtimeConnected();
 
 	const query = useQuery({
 		queryKey: getCloudWorkspacesQueryKey(organizationId),
-		enabled: enabledByFlag && organizationId !== null,
+		enabled: cloudEnabled && organizationId !== null,
 		networkMode: "always" as const,
 		retry: (count, error) =>
 			!(error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") &&
@@ -93,7 +92,7 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 	// flag off — disables the query, so that case prunes explicitly rather
 	// than waiting for data that will never come.
 	const rows = query.data;
-	const hasScope = enabledByFlag && organizationId !== null;
+	const hasScope = cloudEnabled && organizationId !== null;
 	useEffect(() => {
 		if (!hasScope) {
 			pruneSandboxAccess(new Set());
@@ -107,7 +106,7 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 		workspaces: query.data ?? NO_ROWS,
 		organizationId,
 		isReady:
-			!enabledByFlag ||
+			!cloudEnabled ||
 			organizationId === null ||
 			query.isSuccess ||
 			query.isError,

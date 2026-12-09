@@ -18,6 +18,7 @@ import {
 	useCloudEnvironments,
 } from "@/hooks/useCloudEnvironments";
 import { useCloudWorkspaces } from "@/hooks/useCloudWorkspaces";
+import { useCloudWorkspacesEnabled } from "@/hooks/useCloudWorkspacesEnabled";
 import type {
 	HostWorkspaceItem,
 	HostWorkspacesCacheOps,
@@ -44,7 +45,7 @@ export function useWorkspaceMove(
 	const name = workspace.name;
 	const queryClient = useQueryClient();
 	const movesEnabled = Boolean(useFeatureFlag(FEATURE_FLAGS.WORKSPACE_MOVES));
-	const cloudEnabled = Boolean(useFeatureFlag(FEATURE_FLAGS.CLOUD_WORKSPACES));
+	const cloudEnabled = useCloudWorkspacesEnabled();
 	const { hosts } = useOrgHosts();
 	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const { data: environments } = useCloudEnvironments();

@@ -50,6 +50,23 @@ export function isPaidPlanTier(
 }
 
 /**
+ * Plan families, as `planTier` names them, that include cloud workspaces.
+ * Enterprise plans carry no family in Autumn, so their `planTier` is the
+ * entitlement tier `enterprise`.
+ */
+export const CLOUD_WORKSPACE_PLAN_TIERS = [
+	"team",
+	"ultra",
+	"enterprise",
+] as const;
+
+export function planIncludesCloudWorkspaces(
+	planTier: string | null | undefined,
+): boolean {
+	return CLOUD_WORKSPACE_PLAN_TIERS.some((tier) => tier === planTier);
+}
+
+/**
  * The tier to render right now. The subscription row wins over the session
  * (which can lag a checkout), but an unresolved query must not read as free —
  * that would show a live Upgrade to an organization that may already pay —

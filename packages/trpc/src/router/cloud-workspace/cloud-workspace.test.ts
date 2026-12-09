@@ -101,10 +101,8 @@ stub(guards, {
 	assertMember: async () => {},
 	isMember: async (_ctx: unknown, organizationId: string) =>
 		organizationId !== "org-2",
-	cloudAccess: async (_ctx: unknown, organizationId: string) => ({
-		enabled: organizationId === "org-1",
-		account: "",
-	}),
+	cloudAccess: async (_ctx: unknown, organizationId: string) =>
+		organizationId === "org-1",
 	assertCloudAccess: async () => {},
 });
 stub(access, { canOpenWorkspace: async () => true });

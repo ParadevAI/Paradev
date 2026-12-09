@@ -1,8 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useQueries } from "@tanstack/react-query";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
@@ -15,6 +13,7 @@ import { useHostWorkspacesSource } from "renderer/hooks/host-workspaces/useHostW
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { useQueryCacheData } from "renderer/hooks/useQueryCacheData";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { authClient } from "renderer/lib/auth-client";
@@ -189,7 +188,7 @@ export function useAccessibleWorkspaces(
 	// A flag still resolving counts as on: the cloud list waits for it itself,
 	// so nothing fetches early, and a "Cloud" deep link doesn't flash every
 	// host's rows first.
-	const cloudFlag = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
+	const cloudFlag = useCloudWorkspacesEnabled();
 	const cloudEnabled = cloudFlag !== false && activeOrganizationId !== null;
 	// "Cloud" in an org without cloud reads as Anywhere (the header labels it
 	// the same way) rather than an empty list with no option to leave.

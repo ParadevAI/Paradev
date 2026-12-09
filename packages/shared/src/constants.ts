@@ -203,9 +203,9 @@ export const FEATURE_FLAGS = {
 	 * holds Files, Changes, Review, Browser and Chat panes.
 	 */
 	/**
-	 * Who may use cloud sandboxes: shows the option in the create picker, and
-	 * gates the cloud procedures server-side (`assertCloudAccess`). The release
-	 * conditions are the allowlist, so access changes without a deploy.
+	 * Read only by released desktop and mobile builds, to show the Cloud
+	 * option. The server and newer builds decide from the plan
+	 * (`planIncludesCloudWorkspaces`); keep the release conditions equal to it.
 	 */
 	CLOUD_WORKSPACES: "cloud-workspaces",
 	/** Per organization: shows Settings, Cloud usage, and gates the `cloud.*` procedures server-side. Unloaded or offline is off. */

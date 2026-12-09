@@ -902,7 +902,7 @@ export const cloudWorkspaceRouter = {
 			)) {
 				if (
 					(await isMember(ctx, organizationId)) &&
-					(await cloudAccess(ctx, organizationId)).enabled
+					(await cloudAccess(ctx, organizationId))
 				) {
 					openable.add(organizationId);
 				}

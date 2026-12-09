@@ -2,10 +2,9 @@ import { organizationBilling } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { users } from "@superset/db/schema";
 import { findOrgMembership } from "@superset/db/utils";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { planIncludesCloudWorkspaces } from "@superset/shared/billing";
 import { eq } from "drizzle-orm";
 import { userError } from "../../i18n-error";
-import { posthog } from "../analytics";
 import type { SandboxCaller } from "../sandbox/api-credential";
 import { tokenOrganizationIds } from "../token-organizations";
 
@@ -17,22 +16,16 @@ interface CloudAccessContext {
 
 /**
  * Gate every cloud-sandbox procedure — workspaces, environments, secrets — on
- * the flag the clients already hide the Cloud option behind, so the allowlist
- * lives in its release conditions rather than the repository.
- *
- * Not `cloud-access`, despite the name: that one resolves to a broad cohort of
- * mostly external accounts, and sandboxes bill by the hour with no idle-stop.
- *
- * Fails closed — `isFeatureEnabled` resolves undefined when PostHog is
- * unreachable, so an outage suspends cloud access rather than opening it.
+ * the organization's plan in Autumn. A plan Autumn cannot read resolves to
+ * free, so an outage with no last-known plan refuses.
  */
 export async function assertCloudAccess(
 	ctx: CloudAccessContext,
 	organizationId: string | null,
 ): Promise<void> {
-	const { enabled, account } = await cloudAccess(ctx, organizationId);
-	if (enabled) return;
+	if (await cloudAccess(ctx, organizationId)) return;
 
+	const account = (await currentEmail(ctx))?.trim().toLowerCase() || "";
 	throw userError({
 		code: "FORBIDDEN",
 		message: `Cloud workspaces are not enabled for ${account || "this account"}. They come with the Team and Ultra plans: upgrade in Settings, Billing.`,
@@ -41,65 +34,39 @@ export async function assertCloudAccess(
 	});
 }
 
-type CloudAccessResult = { enabled: boolean | undefined; account: string };
-
 const cloudAccessByRequest = new WeakMap<
 	Headers,
-	Map<string, Promise<CloudAccessResult>>
+	Map<string, Promise<boolean>>
 >();
 
 /**
- * `enabled` is undefined when PostHog could not answer. Remembered for the
- * request: the calls of one batch share its headers, and the desktop batches
- * one `cloudWorkspace.access` per listed workspace.
+ * Remembered for the request: the desktop batches one `cloudWorkspace.access`
+ * per listed workspace, and on a cold cache each would read Autumn.
  */
 export function cloudAccess(
-	ctx: CloudAccessContext,
+	ctx: Pick<CloudAccessContext, "headers">,
 	organizationId: string | null,
-): Promise<CloudAccessResult> {
-	if (!ctx.headers) return evaluateCloudAccess(ctx, organizationId);
-	let byKey = cloudAccessByRequest.get(ctx.headers);
-	if (!byKey) {
-		byKey = new Map();
-		cloudAccessByRequest.set(ctx.headers, byKey);
+): Promise<boolean> {
+	if (!organizationId) return Promise.resolve(false);
+	if (!ctx.headers) return organizationHasCloud(organizationId);
+	let byOrganization = cloudAccessByRequest.get(ctx.headers);
+	if (!byOrganization) {
+		byOrganization = new Map();
+		cloudAccessByRequest.set(ctx.headers, byOrganization);
 	}
-	const key = `${ctx.principal.userId}:${organizationId ?? ""}`;
-	const known = byKey.get(key);
+	const known = byOrganization.get(organizationId);
 	if (known) return known;
-	const evaluated = evaluateCloudAccess(ctx, organizationId);
-	byKey.set(key, evaluated);
-	evaluated.catch(() => byKey.delete(key));
+	const evaluated = organizationHasCloud(organizationId);
+	byOrganization.set(organizationId, evaluated);
 	return evaluated;
 }
 
-async function evaluateCloudAccess(
-	ctx: CloudAccessContext,
-	organizationId: string | null,
-): Promise<CloudAccessResult> {
-	const [email, planTier] = await Promise.all([
-		currentEmail(ctx),
-		organizationId
-			? organizationBilling(organizationId)
-					.then((billing) => billing.planTier)
-					.catch(() => "unknown")
-			: "none",
-	]);
-	const account = email?.trim().toLowerCase() ?? "";
-	const enabled = await posthog.isFeatureEnabled(
-		FEATURE_FLAGS.CLOUD_WORKSPACES,
-		ctx.principal.userId,
-		{
-			// Sent explicitly: the conditions are email-based, and a person
-			// PostHog has not seen yet would otherwise be refused for the wrong
-			// reason. No exposure events — this is authorization, not an experiment.
-			personProperties: {
-				email: account,
-				plan_tier: planTier,
-			},
-			sendFeatureFlagEvents: false,
-		},
+async function organizationHasCloud(organizationId: string): Promise<boolean> {
+	const planTier = await organizationBilling(organizationId).then(
+		(billing) => billing.planTier,
+		() => null,
 	);
-	return { enabled, account };
+	return planIncludesCloudWorkspaces(planTier);
 }
 
 /**

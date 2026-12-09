@@ -1,7 +1,6 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { createFileRoute } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { Redirect } from "renderer/components/Redirect";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { ProjectRecordScreen } from "./components/ProjectRecordScreen";
 import type { ProjectTab } from "./types";
 
@@ -17,7 +16,7 @@ export const Route = createFileRoute(
 function ProjectPage() {
 	const { projectId } = Route.useParams();
 	const { tab = "overview" } = Route.useSearch();
-	const isEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
+	const isEnabled = useCloudWorkspacesEnabled();
 	if (isEnabled === undefined) return null;
 	if (!isEnabled) return <Redirect to="/workspaces" />;
 	return <ProjectRecordScreen projectId={projectId} tab={tab} />;
