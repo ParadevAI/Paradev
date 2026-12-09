@@ -290,8 +290,6 @@ async function scheduleRun(
 		return deps.taskRuns.schedule(taskId, version, at).then(
 			() => true,
 			(error: unknown) => {
-				// Nothing tries again where no sweep runs: the caller hears of it.
-				if (!deps.taskRuns?.swept) throw error;
 				console.error(`[chats] task ${taskId} got no run:`, error);
 				return false;
 			},

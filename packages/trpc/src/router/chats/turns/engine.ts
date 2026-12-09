@@ -69,6 +69,9 @@ export interface TurnRuns {
 	free(turnId: string): Promise<void>;
 }
 
+/** The request that carries a Dev's question lives 300 s at most; the wait for the answer ends before it. */
+const ASK_ANSWER_MS = 240_000;
+
 /** Runs that wake at a task's time. A run for a task that changed since does nothing. */
 export interface TaskRuns {
 	schedule(taskId: string, version: number, at: Date): Promise<void>;
@@ -82,6 +85,8 @@ export interface TurnDeps {
 	turnRuns: TurnRuns;
 	/** Absent where one process outlives its requests: there a timer holds each task's time. */
 	taskRuns?: TaskRuns;
+	/** How long a Dev waits for another's answer. For tests. */
+	askAnswerMs?: number;
 	/** Signs each box's credential and the tokens it accepts. */
 	boxKeys: () => Promise<BoxKeys>;
 	/** Where a box reaches the API's routes for boxes. */
@@ -209,26 +214,28 @@ export async function enqueueTurn(
 async function startRun(deps: TurnDeps, turnId: string) {
 	try {
 		return await deps.turnRuns.start(turnId);
-	} catch (error) {
-		const reason = "it could not start";
-		const [ended] = await db
+	} catch (failure) {
+		const error = "it could not start";
+		const [turn] = await db
 			.update(chatsTurns)
-			.set({ status: "ended", error: reason, endedAt: new Date() })
+			.set({ status: "ended", error, endedAt: nowOf(deps) })
 			.where(and(eq(chatsTurns.id, turnId), eq(chatsTurns.status, "queued")))
-			.returning({
-				agentId: chatsTurns.agentId,
-				groupId: chatsTurns.groupId,
-			});
-		if (ended) {
-			publishChats(chatsGroupChannel(ended.groupId), {
+			.returning();
+		if (turn) {
+			publishChats(chatsGroupChannel(turn.groupId), {
 				type: "turn.ended",
-				devId: ended.agentId,
-				groupId: ended.groupId,
-				turnId,
-				error: reason,
+				...turnEvent(turn),
+				error,
 			});
+			if (turn.taskId) {
+				await markTaskTurnEnded(
+					{ id: turn.id, taskId: turn.taskId, agentId: turn.agentId },
+					{ error, superseded: false, answer: null },
+				).catch(() => {});
+			}
+			if (!turn.parentTurnId) await postNote(turn, error).catch(() => {});
 		}
-		throw error;
+		throw failure;
 	}
 }
 
@@ -746,7 +753,30 @@ export async function askDev(
 		.returning({ id: chatsTurns.id });
 	if (!turn) throw new Error("The question was not stored");
 	const run = await startRun(deps, turn.id);
-	const outcome = await run.outcome();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+	const outcome = await Promise.race([
+		run.outcome(),
+		new Promise<null>((resolve) => {
+			timer = setTimeout(
+				() => resolve(null),
+				deps.askAnswerMs ?? ASK_ANSWER_MS,
+			);
+		}),
+	]).finally(() => clearTimeout(timer));
+	if (!outcome) {
+		// Nobody waits for the answer any more: the asked turn ends as a superseded one does.
+		const [left] = await db
+			.update(chatsTurns)
+			.set({ superseded: true })
+			.where(and(eq(chatsTurns.id, turn.id), ne(chatsTurns.status, "ended")))
+			.returning({ status: chatsTurns.status });
+		if (left) {
+			await (left.status === "running"
+				? deps.turnRuns.settled(turn.id)
+				: deps.turnRuns.free(turn.id));
+		}
+		throw new AskError(504, "That Dev is taking long; ask again later");
+	}
 	if ("answer" in outcome) return outcome.answer;
 	if ("busy" in outcome)
 		throw new AskError(409, "That Dev is busy; try again in a bit");

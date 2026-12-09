@@ -186,32 +186,34 @@ export function vercelBoxes(opts: {
 		const name = sandboxName(agentId);
 		// The Dev's box is used as it is. Any other sandbox is another call's, or on
 		// its way up or down: it is left to end, since its maker stops it.
-		let current = await api.get(name);
-		if (boxOf(current)) return use(current as DevBoxSandbox);
-		if (current && !ended(current)) {
-			await settled(async () => {
-				current = await api.get(name);
-				return !current || ended(current) || boxOf(current) !== null;
-			});
-			if (boxOf(current)) return use(current as DevBoxSandbox);
-		}
-		if (current) await current.delete();
-		let sandbox: DevBoxSandbox;
-		try {
-			sandbox = await api.create({
-				name,
-				image: opts.image,
-				region: opts.region,
-				driveName: driveName(agentId),
-				timeoutMs: STORAGE_TIMEOUT_MS,
-				vcpus: 1,
-				networkPolicy: NO_NETWORK,
-			});
-		} catch (error) {
-			// A wake made it first.
-			const made = await api.get(name);
-			if (made && boxOf(made)) return use(made);
-			throw error;
+		let sandbox: DevBoxSandbox | undefined;
+		for (let tries = 0; !sandbox; tries++) {
+			let current = await api.get(name);
+			if (current && !ended(current) && !boxOf(current)) {
+				await settled(async () => {
+					current = await api.get(name);
+					return !current || ended(current) || boxOf(current) !== null;
+				});
+			}
+			if (current && boxOf(current)) return use(current);
+			if (current && !ended(current)) {
+				throw new Error(`the sandbox of ${agentId} is in use`);
+			}
+			if (current) await current.delete();
+			try {
+				sandbox = await api.create({
+					name,
+					image: opts.image,
+					region: opts.region,
+					driveName: driveName(agentId),
+					timeoutMs: STORAGE_TIMEOUT_MS,
+					vcpus: 1,
+					networkPolicy: NO_NETWORK,
+				});
+			} catch (error) {
+				// A wake or another call took the name first: wait for it once.
+				if (tries > 0) throw error;
+			}
 		}
 		try {
 			return await use(sandbox);
@@ -275,11 +277,11 @@ export function vercelBoxes(opts: {
 		async wake(agentId, { boxId, credential, env, files }) {
 			const name = sandboxName(agentId);
 			let existing = await api.get(name);
-			// Running with no box tag is a file call's sandbox: it stops by itself in a moment.
-			if (existing?.status === "running" && !boxOf(existing)) {
+			// Not ended and not a box: a file call's sandbox, which stops by itself in a moment, or one on its way up.
+			if (existing && !ended(existing) && !boxOf(existing)) {
 				await settled(async () => {
 					existing = await api.get(name);
-					return existing?.status !== "running";
+					return !existing || ended(existing) || boxOf(existing) !== null;
 				});
 			}
 			const running = boxOf(existing);
