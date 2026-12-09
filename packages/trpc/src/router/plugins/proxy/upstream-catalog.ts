@@ -52,14 +52,16 @@ export async function upstreamTools(
 	if (cached && Date.now() - cached.at < CATALOG_TTL_MS) return cached.tools;
 
 	// Without this a burst on a cold key opens one upstream session per request,
-	// each of which also has to be torn down again.
-	const pending = inFlight.get(key);
+	// each of which also has to be torn down again. A request holding newer
+	// credentials does not join: a rejection of the older ones is not its own.
+	const loadKey = `${key}:${JSON.stringify(target.headers)}`;
+	const pending = inFlight.get(loadKey);
 	if (pending) return await pending;
 
 	const load = fetchTools(key, connectionId, target).finally(() => {
-		inFlight.delete(key);
+		inFlight.delete(loadKey);
 	});
-	inFlight.set(key, load);
+	inFlight.set(loadKey, load);
 	return await load;
 }
 
