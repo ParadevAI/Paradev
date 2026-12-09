@@ -3,6 +3,7 @@ import { basename, resolve as resolvePath } from "node:path";
 import {
 	type ParsedGitHubRemote,
 	parseGitHubRemote,
+	parseProjectOriginRemote,
 } from "@superset/shared/github-remote";
 import { BRANCH_PREFIX_MODES } from "@superset/shared/workspace-launch";
 import { TRPCError } from "@trpc/server";
@@ -751,14 +752,16 @@ export const projectRouter = router({
 						throw new TRPCError({
 							code: "BAD_REQUEST",
 							message:
-								"Project has no linked GitHub repository — cannot clone. Import an existing local folder instead.",
+								"Project has no linked git repository — cannot clone. Import an existing local folder instead.",
 						});
 					}
-					const expectedParsed = parseGitHubRemote(origin.repoCloneUrl);
+					const expectedParsed = parseProjectOriginRemote(
+						origin.repoCloneUrl,
+					);
 					if (!expectedParsed) {
 						throw new TRPCError({
 							code: "BAD_REQUEST",
-							message: `Could not parse GitHub remote from ${origin.repoCloneUrl}`,
+							message: `Could not parse repository remote from ${origin.repoCloneUrl}`,
 						});
 					}
 					const resolved = await cloneRepoInto(
@@ -776,11 +779,11 @@ export const projectRouter = router({
 				case "import": {
 					let resolved: ResolvedRepo;
 					if (origin.repoCloneUrl) {
-						const parsed = parseGitHubRemote(origin.repoCloneUrl);
+						const parsed = parseProjectOriginRemote(origin.repoCloneUrl);
 						if (!parsed) {
 							throw new TRPCError({
 								code: "BAD_REQUEST",
-								message: `Could not parse GitHub remote from ${origin.repoCloneUrl}`,
+								message: `Could not parse repository remote from ${origin.repoCloneUrl}`,
 							});
 						}
 						resolved = await resolveMatchingSlug(
