@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { env } from "renderer/env.renderer";
+import { withPierreWorkerPool } from "renderer/lib/storybook/withPierreWorkerPool";
 import { expect, fn, waitFor, within } from "storybook/test";
 import { ChatPaneActionsProvider } from "../../providers/ChatPaneActionsProvider";
 import {
@@ -95,6 +96,7 @@ const meta = {
 			</ChatPaneActionsProvider>
 		),
 		withStoryRouter,
+		withPierreWorkerPool,
 	],
 	beforeEach: () => freezeTime(new Date("2026-12-04T20:00:00.000Z")),
 	args: { text: REPLY, final: true },

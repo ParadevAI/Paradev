@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ChatMarkdown } from "@superset/chat-ui/ChatMarkdown";
+import { withPierreWorkerPool } from "renderer/lib/storybook/withPierreWorkerPool";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	ChatPaneActionsProvider,
@@ -51,7 +52,7 @@ function FencedReply({
 
 const meta = {
 	component: FencedReply,
-	decorators: [withAppTheme, paneOf(640)],
+	decorators: [withAppTheme, paneOf(640), withPierreWorkerPool],
 	args: { markdown: fence("ts", TS_SNIPPET) },
 } satisfies Meta<typeof FencedReply>;
 
@@ -169,6 +170,13 @@ export const UnbrokenWordNarrow: Story = {
 	decorators: [paneOf(NARROW_PANE)],
 	args: { markdown: fence("txt", UNBROKEN_WORD) },
 	play: async ({ canvasElement }) => {
+		await waitFor(() => {
+			const code = [...card(canvasElement).querySelectorAll("*")]
+				.map((element) => element.shadowRoot?.querySelector("pre"))
+				.find(Boolean);
+			expect(code?.innerText).toContain(UNBROKEN_WORD);
+			expect(code?.getBoundingClientRect().height).toBeGreaterThan(0);
+		});
 		await expectHeaderFits(canvasElement);
 	},
 };
