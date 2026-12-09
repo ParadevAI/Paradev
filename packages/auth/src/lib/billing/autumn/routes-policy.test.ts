@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	ADMIN_EXPAND,
 	autoTopupThresholdGbMinutes,
+	CARRY_OVER_CLOUD_USAGE,
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
@@ -51,6 +52,13 @@ describe("billing routes keep today's owner and admin rules", () => {
 				userId: "user_1",
 			}).allow_promotion_codes,
 		).toBe(false);
+	});
+
+	test("a plan change keeps the cloud usage already counted this period", () => {
+		expect(CARRY_OVER_CLOUD_USAGE.carryOverUsages).toEqual({
+			enabled: true,
+			featureIds: ["box_gb_minutes"],
+		});
 	});
 
 	test("setAutoTopup rejects a threshold of 0 in dollars and in GB-hours", () => {

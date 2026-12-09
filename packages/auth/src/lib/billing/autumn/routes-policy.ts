@@ -1,6 +1,7 @@
 import {
 	AUTO_TOPUP_THRESHOLD,
 	autoTopupThresholdForUsd,
+	BOX_GB_MINUTES_FEATURE_ID,
 	type GbHourPack,
 } from "@superset/shared/billing";
 
@@ -36,6 +37,10 @@ export const ADMIN_EXPAND = [
 	"flags.feature",
 	"balances.feature",
 ] as const;
+
+export const CARRY_OVER_CLOUD_USAGE = {
+	carryOverUsages: { enabled: true, featureIds: [BOX_GB_MINUTES_FEATURE_ID] },
+};
 
 export function checkoutSessionParams(args: {
 	yearly: boolean;

@@ -46,6 +46,7 @@ import {
 	ADMIN_EXPAND,
 	autoTopupThresholdGbMinutes,
 	type BillingRole,
+	CARRY_OVER_CLOUD_USAGE,
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
@@ -329,12 +330,14 @@ export const autumnBillingRoutes = {
 									customerId: caller.organizationId,
 									planId,
 									...purchase.quantities,
+									...CARRY_OVER_CLOUD_USAGE,
 								}),
 						);
 						return autumnClient.billing.attach({
 							customerId: caller.organizationId,
 							planId,
 							...purchase.quantities,
+							...CARRY_OVER_CLOUD_USAGE,
 							...(startsAt && { startsAt }),
 							successUrl: ctx.body.successUrl,
 							redirectMode: ctx.body.confirmed ? "if_required" : "always",
@@ -522,6 +525,7 @@ export const autumnBillingRoutes = {
 					customerId: caller.organizationId,
 					planId: ctx.body.planId,
 					...quantities,
+					...CARRY_OVER_CLOUD_USAGE,
 				};
 				const preview = await autumnClient.billing.previewAttach(params);
 				const startsAt = await yearlyRenewalStart(

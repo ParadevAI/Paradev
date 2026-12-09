@@ -10,6 +10,7 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { autumnClient } from "../../../autumn";
 import { ensureAutumnCustomer, heldAutumnPlanId } from "../autumn/customer";
 import { invalidateOrganizationBilling } from "../autumn/plan-state";
+import { CARRY_OVER_CLOUD_USAGE } from "../autumn/routes-policy";
 import { seatPurchase } from "../autumn/seats";
 import {
 	type AwsMarketplaceApi,
@@ -50,7 +51,8 @@ const autumnWriter: AutumnPlanWriter = {
 	ensureCustomer: ensureAutumnCustomer,
 	seatQuantities: async (planId, seats) =>
 		(await seatPurchase(planId, seats)).quantities,
-	attach: (params) => autumnClient.billing.attach(params),
+	attach: (params) =>
+		autumnClient.billing.attach({ ...params, ...CARRY_OVER_CLOUD_USAGE }),
 	update: (params) => autumnClient.billing.update(params),
 };
 
