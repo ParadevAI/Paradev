@@ -103,6 +103,10 @@ export function QueuedPromptRow({
 					className="field-sizing-content min-w-0 flex-1 resize-none bg-transparent py-1 text-foreground outline-none"
 					defaultValue={text}
 					onBlur={(event) => finishEdit(event.currentTarget.value)}
+					onFocus={(event) => {
+						const end = event.currentTarget.value.length;
+						event.currentTarget.setSelectionRange(end, end);
+					}}
 					onKeyDown={(event) => {
 						event.stopPropagation();
 						if (event.key === "Enter" && !event.shiftKey) {

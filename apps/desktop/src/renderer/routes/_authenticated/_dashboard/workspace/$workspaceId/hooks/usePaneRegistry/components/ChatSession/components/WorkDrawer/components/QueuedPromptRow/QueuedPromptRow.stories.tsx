@@ -121,9 +121,23 @@ export const Editing: Story = {
 			name: i18n._(msg({ message: "Edit queued message" })),
 		});
 		await waitFor(() => expect(box).toHaveFocus());
-		await userEvent.type(box, " and the error state{Enter}");
+		await userEvent.keyboard(" and the error state{Enter}");
 		await expect(args.onEditEnd).toHaveBeenCalledWith(
 			"Also add a test for the empty state and the error state",
+		);
+	},
+};
+
+export const EditingMultiLine: Story = {
+	args: { editing: true, prompt: prompt("q1", MULTI_LINE_PROMPT) },
+	play: async ({ args, canvasElement }) => {
+		const box = within(canvasElement).getByRole("textbox", {
+			name: i18n._(msg({ message: "Edit queued message" })),
+		});
+		await waitFor(() => expect(box).toHaveFocus());
+		await userEvent.keyboard(" too{Enter}");
+		await expect(args.onEditEnd).toHaveBeenCalledWith(
+			`${MULTI_LINE_PROMPT} too`,
 		);
 	},
 };

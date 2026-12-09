@@ -518,7 +518,7 @@ export const SavedEditFocusesRow: Story = {
 			name: i18n._(msg({ message: "Edit queued message" })),
 		});
 		await waitFor(() => expect(editor).toHaveFocus());
-		await userEvent.type(editor, " again{Enter}");
+		await userEvent.keyboard(" again{Enter}");
 		await waitFor(() =>
 			expect(
 				canvas.getByRole("option", { name: "Then run the linter again" }),
@@ -551,5 +551,24 @@ export const PreviewFitsNarrowPane: Story = {
 			expect(document.querySelector("[data-prompt-preview]")).toBeNull(),
 		);
 		await expect(args.onExit).not.toHaveBeenCalled();
+	},
+};
+
+export const EditWithKeyAppends: Story = {
+	render: liveQueue(PROMPTS),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		canvas.getByRole("option", { name: "Then run the linter" }).focus();
+		await userEvent.keyboard("e");
+		const editor = await canvas.findByRole("textbox", {
+			name: i18n._(msg({ message: "Edit queued message" })),
+		});
+		await waitFor(() => expect(editor).toHaveFocus());
+		await userEvent.keyboard(" now{Enter}");
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("option", { name: "Then run the linter now" }),
+			).toHaveFocus(),
+		);
 	},
 };
