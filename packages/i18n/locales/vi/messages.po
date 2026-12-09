@@ -1901,7 +1901,7 @@ msgid "A Dev of your own, with its 1:1"
 msgstr "Một Dev của riêng bạn, kèm cuộc trò chuyện 1:1"
 
 msgid "A falsifiable rubric for the self-driving software factory: six levels of autonomy, the measurable gates between them, and a forecast for how far 2026 gets us."
-msgstr "Một thang đánh giá có thể bác bỏ cho nhà máy phần mềm tự vận hành: sáu cấp độ tự chủ, các cột mốc đo lường được giữa chúng và dự báo về mức độ mà năm 2026 đưa chúng ta đi được."
+msgstr "Thang đánh giá có thể bác bỏ cho nhà máy phần mềm tự vận hành: sáu cấp độ tự chủ, các cột mốc đo lường được giữa chúng và dự báo năm 2026 đưa ta đi xa đến đâu."
 
 msgid "A faster path from install to your first agent run, with a guided first workspace."
 msgstr "Đường đi nhanh hơn từ lúc cài đến lần chạy agent đầu tiên, với workspace đầu tiên có hướng dẫn."
@@ -3990,7 +3990,7 @@ msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, the
 msgstr "Duyệt marketplace của Paradev: skill và công cụ MCP cho agent của bạn, file theme để nhập vào ứng dụng, và sắp tới là nơi chứa cấu hình agent."
 
 msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
-msgstr "Duyệt các plugin mà mọi agent của Paradev đều dùng được. Cài plugin trong ứng dụng và mọi agent của bạn sẽ có skill và công cụ của nó. Bạn đã tạo một plugin? Hãy gửi lên."
+msgstr "Duyệt các plugin mà mọi agent của Paradev đều dùng được. Cài plugin trong ứng dụng và mọi agent sẽ có skill và công cụ của nó. Bạn đã tạo plugin? Hãy gửi lên."
 
 msgid "Browse the repo ↗"
 msgstr "Xem repo ↗"
@@ -5417,7 +5417,7 @@ msgid "Compare Paradev | AI Coding Comparisons and Guides"
 msgstr "So sánh Paradev | So sánh và hướng dẫn lập trình AI"
 
 msgid "Compare Paradev with Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot, and more. Browse side-by-side comparisons, roundups, and workflow guides."
-msgstr "So sánh Paradev với Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot và nhiều công cụ khác. Xem các so sánh song song, bài tổng hợp và hướng dẫn quy trình làm việc."
+msgstr "So sánh Paradev với Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot và hơn nữa. Xem so sánh trực tiếp, bài tổng hợp và hướng dẫn quy trình làm việc."
 
 msgid "Compare plans"
 msgstr "So sánh gói"
@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Tự động hóa Paradev"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "Tự động hóa Paradev chạy agent từ một prompt theo lịch hoặc theo sự kiện, như tin nhắn Slack, issue Linear hoặc webhook. Xem lại từng lần chạy trong workspace của nó."
+msgstr "Tự động hóa Paradev chạy agent từ một prompt theo lịch hoặc theo sự kiện, như tin nhắn Slack, issue Linear hoặc webhook. Xem lại từng lần chạy trong workspace."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev chỉ cài được {name} trên máy Mac. Hãy tự cài đặt rồi nhấn Kiểm tra lại."
@@ -18163,7 +18163,7 @@ msgid "Returns"
 msgstr "Trả về"
 
 msgid "Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea."
-msgstr "Các cấu hình agent, prompt và hướng dẫn thiết lập Paradev có thể tái sử dụng sẽ được liệt kê tại đây. Đội của bạn đang dựa vào một cấu hình nào đó? Hãy gửi ý tưởng agent."
+msgstr "Cấu hình agent, prompt và hướng dẫn thiết lập Paradev có thể tái sử dụng sẽ có tại đây. Đội của bạn đang dựa vào một cấu hình nào? Hãy gửi ý tưởng agent."
 
 msgid "Reusable instructions your agents pick up automatically"
 msgstr "Hướng dẫn tái sử dụng mà agent của bạn tự nhận"

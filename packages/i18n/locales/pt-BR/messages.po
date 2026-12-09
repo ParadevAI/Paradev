@@ -3981,16 +3981,16 @@ msgid "Browse for directory"
 msgstr "Procurar diretório"
 
 msgid "Browse Paradev theme files shared by the community, including GitHub Dark Colorblind, Catppuccin, Ember, and One Dark Pro. Preview each palette."
-msgstr "Explore arquivos de tema do Paradev compartilhados pela comunidade, incluindo GitHub Dark Colorblind, Catppuccin, Ember e One Dark Pro. Veja uma prévia de cada paleta."
+msgstr "Explore temas do Paradev compartilhados pela comunidade, incluindo GitHub Dark Colorblind, Catppuccin, Ember e One Dark Pro. Veja uma prévia de cada paleta."
 
 msgid "Browse ready-made Devs"
 msgstr "Explorar Devs prontos"
 
 msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs."
-msgstr "Explore o marketplace do Paradev: skills e ferramentas MCP para seus agentes, arquivos de tema que você pode importar no app e um futuro lar para configurações de agentes."
+msgstr "Explore o marketplace do Paradev: skills e ferramentas MCP para seus agentes, temas que você pode importar no app e o futuro lar das configurações de agentes."
 
 msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
-msgstr "Explore os plugins que qualquer agente do Paradev pode usar. Instale um plugin no app e cada um dos seus agentes recebe as skills e ferramentas dele. Criou um? Envie."
+msgstr "Explore os plugins que qualquer agente do Paradev pode usar. Instale um no app e todos os seus agentes recebem as skills e ferramentas dele. Criou um? Envie."
 
 msgid "Browse the repo ↗"
 msgstr "Explorar o repositório ↗"
@@ -5558,7 +5558,7 @@ msgid "Connect Claude, Codex, Cursor, or any <0>MCP</0> client and let your agen
 msgstr "Conecte Claude, Codex, Cursor ou qualquer cliente <0>MCP</0> e deixe seu agente criar tarefas, subir áreas de trabalho, iniciar agentes e rodar automações por você."
 
 msgid "Connect Claude, Codex, Cursor, or any MCP client to {companyName}. Create tasks, spin up workspaces, launch agents, and run automations straight from your AI agent."
-msgstr "Conecte Claude, Codex, Cursor ou qualquer cliente MCP ao {companyName}. Crie tarefas, suba áreas de trabalho, inicie agentes e execute automações direto do seu agente de IA."
+msgstr "Conecte Claude, Codex, Cursor ou qualquer cliente MCP ao {companyName}. Crie tarefas, suba áreas de trabalho, inicie agentes e rode automações do seu agente de IA."
 
 msgid "Connect external services to sync data with your organization."
 msgstr "Conecte serviços externos para sincronizar dados com a sua organização."
@@ -13358,7 +13358,7 @@ msgid "News and deep dives"
 msgstr "Novidades e análises aprofundadas"
 
 msgid "News, product updates, and engineering deep dives from the Paradev team on parallel coding agents, Git worktrees, and agent workflows."
-msgstr "Notícias, atualizações do produto e análises técnicas aprofundadas da equipe do Paradev sobre agentes de código paralelos, worktrees do Git e fluxos de trabalho com agentes."
+msgstr "Notícias, novidades do produto e análises técnicas da equipe do Paradev sobre agentes de código paralelos, worktrees do Git e fluxos de trabalho com agentes."
 
 msgid "Next"
 msgstr "Próxima"
@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Automações do Paradev"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "As automações do Paradev rodam um agente a partir de um prompt em uma agenda ou evento, como uma mensagem no Slack, uma issue do Linear ou um webhook. Revise cada execução na área de trabalho dela."
+msgstr "As automações do Paradev rodam um agente a partir de um prompt, por agenda ou evento (Slack, Linear, webhook). Revise cada execução na área de trabalho."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "O Paradev só consegue instalar o {name} em um Mac. Instale você mesmo e clique em Verificar novamente."
@@ -16341,7 +16341,7 @@ msgid "Preview notice: warning"
 msgstr "Prévia de aviso: alerta"
 
 msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
-msgstr "Visualize seu servidor de desenvolvimento ao lado dos terminais no Paradev. Clique em qualquer elemento para enviá-lo ao agente, ou deixe o agente controlar a página e conferir o trabalho."
+msgstr "Veja seu servidor de dev ao lado dos terminais no Paradev. Clique em um elemento para enviá-lo ao agente, ou deixe o agente usar a página e conferir."
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "Visualize seu servidor de desenvolvimento ao lado dos terminais. Seu agente pode navegar por ele e conferir o próprio trabalho."
@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Rode automações quando issues do Sentry mudarem."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Rode agentes de código em áreas de trabalho na nuvem do Paradev que continuam trabalhando com o notebook fechado, com uma máquina por área de trabalho. Incluído no Team e no Ultra."
+msgstr "Rode agentes de código em áreas de trabalho na nuvem do Paradev que seguem com o notebook fechado, uma máquina por área de trabalho. No Team e no Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Execute comandos e navegue pelo aplicativo."
@@ -20039,10 +20039,10 @@ msgid "Simple pricing for every team"
 msgstr "Preço simples para qualquer time"
 
 msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/month for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Preços simples para toda equipe. Gratuito para indivíduos, {yearlyPrice}/usuário/mês para equipes, personalizado para enterprise. Execute mais de 100 agentes de código em paralelo com o {companyName}."
+msgstr "Preços simples. Grátis para indivíduos, {yearlyPrice}/usuário/mês para equipes, sob medida para enterprise. Rode 100+ agentes de código em paralelo com o {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Preços simples para todas as equipes. Grátis para uso individual, planos por usuário para equipes e personalizados para empresas. Execute mais de 100 agentes de programação em paralelo com o {companyName}."
+msgstr "Preços simples. Grátis para indivíduos, por usuário para equipes, sob medida para empresas. Rode 100+ agentes de código em paralelo com o {companyName}."
 
 msgid "Simulate update: downloading"
 msgstr "Simular atualização: baixando"
@@ -21745,7 +21745,7 @@ msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally 
 msgstr "A área de trabalho de código aberto para Claude Code, Codex e qualquer agente. Localmente ou na nuvem."
 
 msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
-msgstr "A área de trabalho de código aberto para rodar Claude Code, Codex e qualquer agente em paralelo em branches separadas, localmente ou na nuvem."
+msgstr "Área de trabalho de código aberto: Claude Code, Codex e qualquer agente em paralelo em branches separadas, local ou na nuvem."
 
 msgid "The organization reached its usage limit."
 msgstr "A organização atingiu o limite de uso."
@@ -23905,7 +23905,7 @@ msgid "We're hiring"
 msgstr "Estamos contratando"
 
 msgid "We're hiring engineers in person in San Francisco to build Paradev, where engineers run coding agents. See the benefits and our hiring process."
-msgstr "Estamos contratando engenheiros para trabalho presencial em San Francisco para construir o Paradev, onde engenheiros rodam agentes de código. Veja os benefícios e nosso processo seletivo."
+msgstr "Contratamos engenheiros presenciais em San Francisco para construir o Paradev, onde engenheiros rodam agentes de código. Veja benefícios e processo seletivo."
 
 msgid "We're hiring in San Francisco"
 msgstr "Estamos contratando em San Francisco"
@@ -23987,7 +23987,7 @@ msgstr "Boas-vindas ao novo Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "O que é o {0}, quem o constrói e para quem ele é: uma equipe de San Francisco liderada por três ex-CTOs da YC, construindo uma área de trabalho para agentes de código."
+msgstr "O que é o {0}, quem e para quem: time de San Francisco liderado por três ex-CTOs da YC cria área de trabalho para agentes de código."
 
 msgid "What {name} did"
 msgstr "O que {name} fez"

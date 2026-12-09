@@ -3990,7 +3990,7 @@ msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, the
 msgstr "Procházejte marketplace Paradev: skills a nástroje MCP pro vaše agenty, soubory motivů k importu do aplikace a budoucí domov pro konfigurace agentů."
 
 msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
-msgstr "Procházejte pluginy, které může používat každý agent Paradev. Nainstalujte plugin v aplikaci a všichni vaši agenti získají jeho skills a nástroje. Vytvořili jste vlastní? Odešlete ho."
+msgstr "Pluginy pro každého agenta Paradev. Nainstalujte plugin v aplikaci a všichni vaši agenti získají jeho skills a nástroje. Vytvořili jste vlastní? Odešlete ho."
 
 msgid "Browse the repo ↗"
 msgstr "Prohlédnout repozitář ↗"
@@ -5558,7 +5558,7 @@ msgid "Connect Claude, Codex, Cursor, or any <0>MCP</0> client and let your agen
 msgstr "Připojte Claude, Codex, Cursor nebo libovolného <0>MCP</0> klienta a nechte svého agenta vytvářet úkoly, zakládat pracovní prostory, spouštět agenty a běhy automatizací za vás."
 
 msgid "Connect Claude, Codex, Cursor, or any MCP client to {companyName}. Create tasks, spin up workspaces, launch agents, and run automations straight from your AI agent."
-msgstr "Připojte Claude, Codex, Cursor nebo jakéhokoli MCP klienta k {companyName}. Vytvářejte úkoly, spouštějte pracovní prostory, startujte agenty a pouštějte automatizace přímo ze svého AI agenta."
+msgstr "Připojte Claude, Codex, Cursor nebo jiného MCP klienta k {companyName}. Vytvářejte úkoly a pracovní prostory, spouštějte agenty a automatizace ze svého AI agenta."
 
 msgid "Connect external services to sync data with your organization."
 msgstr "Připojte externí služby a synchronizujte data se svou organizací."
@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Automatizace Paradev"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "Automatizace v Paradevu spouštějí agenta z promptu podle plánu nebo při události, například zprávě ve Slacku, issue v Linear nebo webhooku. Každé spuštění zkontrolujete v jeho pracovním prostoru."
+msgstr "Automatizace v Paradevu spustí agenta z promptu podle plánu nebo při události (Slack, Linear, webhook). Každý běh zkontrolujete v jeho pracovním prostoru."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev umí nainstalovat {name} jen na Macu. Nainstalujte ho ručně a pak klikněte na Zkontrolovat znovu."
@@ -18392,7 +18392,7 @@ msgid "Run automations when Sentry issues change."
 msgstr "Spouštějte automatizace při změnách issues v Sentry."
 
 msgid "Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra."
-msgstr "Spouštějte kódovací agenty v cloudových pracovních prostorech Paradevu, které pracují dál i se zavřeným notebookem, s jedním strojem na každý pracovní prostor. Součástí plánů Team a Ultra."
+msgstr "Spouštějte kódovací agenty v cloudových pracovních prostorech Paradevu, které běží i se zavřeným notebookem, jeden stroj na pracovní prostor. V Team a Ultra."
 
 msgid "Run commands and navigate the application."
 msgstr "Spouštějte příkazy a procházejte aplikaci."
@@ -21745,7 +21745,7 @@ msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally 
 msgstr "Open-source pracovní prostor pro Claude Code, Codex a jakéhokoli agenta. Lokálně nebo v cloudu."
 
 msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
-msgstr "Open-source pracovní prostor pro paralelní spouštění Claude Code, Codex a jakéhokoli agenta na samostatných větvích, lokálně nebo v cloudu."
+msgstr "Open-source pracovní prostor pro paralelní běh Claude Code, Codex a dalších agentů na oddělených větvích, lokálně i v cloudu."
 
 msgid "The organization reached its usage limit."
 msgstr "Organizace dosáhla svého limitu využití."

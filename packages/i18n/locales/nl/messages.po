@@ -1901,7 +1901,7 @@ msgid "A Dev of your own, with its 1:1"
 msgstr "Een eigen Dev, met een eigen 1-op-1"
 
 msgid "A falsifiable rubric for the self-driving software factory: six levels of autonomy, the measurable gates between them, and a forecast for how far 2026 gets us."
-msgstr "Een falsifieerbare maatstaf voor de zelfrijdende softwarefabriek: zes niveaus van autonomie, de meetbare drempels ertussen en een voorspelling van hoe ver 2026 ons brengt."
+msgstr "Een falsifieerbare maatstaf voor de zelfrijdende softwarefabriek: zes autonomieniveaus, meetbare drempels ertussen en hoe ver 2026 ons brengt."
 
 msgid "A faster path from install to your first agent run, with a guided first workspace."
 msgstr "Een snellere weg van installatie naar je eerste agentrun, met een begeleide eerste werkruimte."
@@ -3990,7 +3990,7 @@ msgid "Browse the Paradev marketplace: skills and MCP tools for your agents, the
 msgstr "Bekijk de Paradev-marketplace: skills en MCP-tools voor je agents, themabestanden die je in de app kunt importeren en een toekomstige plek voor agentconfigs."
 
 msgid "Browse the plugins every Paradev agent can use. Install a plugin in the app and each of your agents gets its skills and tools. Built one? Submit it."
-msgstr "Bekijk de plugins die elke Paradev-agent kan gebruiken. Installeer een plugin in de app en al je agents krijgen de skills en tools ervan. Zelf een gebouwd? Dien hem in."
+msgstr "Plugins die elke Paradev-agent kan gebruiken. Installeer een plugin in de app en al je agents krijgen de skills en tools. Zelf een gebouwd? Dien hem in."
 
 msgid "Browse the repo ↗"
 msgstr "Bekijk de repo ↗"
@@ -5558,7 +5558,7 @@ msgid "Connect Claude, Codex, Cursor, or any <0>MCP</0> client and let your agen
 msgstr "Verbind Claude, Codex, Cursor of elke <0>MCP</0>-client en laat je agent namens jou taken aanmaken, werkruimtes opzetten, agents starten en automatiseringen uitvoeren."
 
 msgid "Connect Claude, Codex, Cursor, or any MCP client to {companyName}. Create tasks, spin up workspaces, launch agents, and run automations straight from your AI agent."
-msgstr "Verbind Claude, Codex, Cursor of elke MCP-client met {companyName}. Maak taken aan, start werkruimtes op, lanceer agents en draai automatiseringen rechtstreeks vanuit je AI-agent."
+msgstr "Verbind Claude, Codex, Cursor of elke MCP-client met {companyName}. Maak taken aan, start werkruimtes en agents en draai automatiseringen vanuit je AI-agent."
 
 msgid "Connect external services to sync data with your organization."
 msgstr "Verbind externe diensten om gegevens met je organisatie te synchroniseren."
@@ -11427,7 +11427,7 @@ msgid "Join the leaderboard"
 msgstr "Meedoen aan de ranglijst"
 
 msgid "Join the Paradev community on Discord to get help, share ideas and what you built, and stay up to date with the latest releases and news."
-msgstr "Word lid van de Paradev-community op Discord voor hulp, om ideeën en je eigen projecten te delen en op de hoogte te blijven van de nieuwste releases en het laatste nieuws."
+msgstr "Word lid van de Paradev-community op Discord voor hulp, om ideeën en je projecten te delen en om bij te blijven met de nieuwste releases en het laatste nieuws."
 
 msgid "Join the waitlist"
 msgstr "Zet me op de wachtlijst"
@@ -15565,7 +15565,7 @@ msgid "Paradev Automations"
 msgstr "Paradev Automatiseringen"
 
 msgid "Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace."
-msgstr "Paradev-automatiseringen draaien een agent vanuit een prompt op een schema of bij een event, zoals een Slack-bericht, een Linear-issue of een webhook. Review elke run in zijn werkruimte."
+msgstr "Paradev-automatiseringen draaien een agent vanuit een prompt op een schema of bij een event (Slack, Linear-issue, webhook). Review elke run in zijn werkruimte."
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev kan {name} alleen op een Mac installeren. Installeer het zelf en klik dan op Opnieuw controleren."
@@ -20042,7 +20042,7 @@ msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/m
 msgstr "Eenvoudige prijzen voor elk team. Gratis voor individuen, {yearlyPrice}/gebruiker/maand voor teams, op maat voor enterprise. Draai 100+ parallelle coding agents met {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Eenvoudige prijzen voor elk team. Gratis voor individuen, abonnementen per gebruiker voor teams, op maat voor bedrijven. Draai meer dan 100 programmeeragents parallel met {companyName}."
+msgstr "Eenvoudige prijzen voor elk team. Gratis voor individuen, per gebruiker voor teams, op maat voor bedrijven. Draai 100+ programmeeragents parallel met {companyName}."
 
 msgid "Simulate update: downloading"
 msgstr "Update simuleren: downloaden"
@@ -23987,7 +23987,7 @@ msgstr "Welkom bij het nieuwe Paradev"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "Wat {0} is, wie het bouwt en voor wie het bedoeld is: een team uit San Francisco onder leiding van drie ex-YC-CTO's dat een werkruimte voor coding agents bouwt."
+msgstr "Wat {0} is, wie het bouwt en voor wie: een team uit San Francisco onder drie ex-YC-CTO's dat een werkruimte voor coding agents bouwt."
 
 msgid "What {name} did"
 msgstr "Wat {name} deed"

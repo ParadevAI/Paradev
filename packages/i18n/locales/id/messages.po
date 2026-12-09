@@ -1901,7 +1901,7 @@ msgid "A Dev of your own, with its 1:1"
 msgstr "Dev milik Anda sendiri, dengan obrolan 1:1"
 
 msgid "A falsifiable rubric for the self-driving software factory: six levels of autonomy, the measurable gates between them, and a forecast for how far 2026 gets us."
-msgstr "Rubrik yang dapat difalsifikasi untuk pabrik perangkat lunak swakemudi: enam tingkat otonomi, gerbang terukur di antaranya, dan prakiraan sejauh mana 2026 membawa kita."
+msgstr "Rubrik yang dapat difalsifikasi untuk pabrik perangkat lunak swakemudi: enam tingkat otonomi, gerbang terukur di antaranya, dan prakiraan untuk 2026."
 
 msgid "A faster path from install to your first agent run, with a guided first workspace."
 msgstr "Jalur lebih cepat dari pemasangan sampai run agen pertama Anda, dengan workspace pertama yang dipandu."
@@ -5417,7 +5417,7 @@ msgid "Compare Paradev | AI Coding Comparisons and Guides"
 msgstr "Bandingkan Paradev | Perbandingan dan Panduan AI Coding"
 
 msgid "Compare Paradev with Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot, and more. Browse side-by-side comparisons, roundups, and workflow guides."
-msgstr "Bandingkan Paradev dengan Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot, dan lainnya. Jelajahi perbandingan berdampingan, rangkuman, dan panduan alur kerja."
+msgstr "Bandingkan Paradev dengan Cursor, Claude Code, Codex, Windsurf, Devin, GitHub Copilot, dan lainnya. Lihat perbandingan, rangkuman, dan panduan alur kerja."
 
 msgid "Compare plans"
 msgstr "Bandingkan paket"
@@ -5558,7 +5558,7 @@ msgid "Connect Claude, Codex, Cursor, or any <0>MCP</0> client and let your agen
 msgstr "Hubungkan Claude, Codex, Cursor, atau klien <0>MCP</0> apa pun dan biarkan agen Anda membuat tugas, menjalankan workspace, meluncurkan agen, dan menjalankan otomatisasi atas nama Anda."
 
 msgid "Connect Claude, Codex, Cursor, or any MCP client to {companyName}. Create tasks, spin up workspaces, launch agents, and run automations straight from your AI agent."
-msgstr "Hubungkan Claude, Codex, Cursor, atau klien MCP apa pun ke {companyName}. Buat task, jalankan workspace, luncurkan agen, dan jalankan otomatisasi langsung dari agen AI Anda."
+msgstr "Hubungkan Claude, Codex, Cursor, atau klien MCP apa pun ke {companyName}. Buat task, jalankan workspace, luncurkan agen, dan otomatisasi langsung dari agen AI Anda."
 
 msgid "Connect external services to sync data with your organization."
 msgstr "Hubungkan layanan eksternal untuk menyinkronkan data dengan organisasi Anda."
@@ -16341,7 +16341,7 @@ msgid "Preview notice: warning"
 msgstr "Pratinjau pemberitahuan: peringatan"
 
 msgid "Preview your dev server next to your terminals in Paradev. Click any element to send it to your agent, or let the agent drive the page and check its work."
-msgstr "Pratinjau dev server Anda di samping terminal di Paradev. Klik elemen apa pun untuk mengirimnya ke agen, atau biarkan agen mengendalikan halaman dan memeriksa hasil kerjanya."
+msgstr "Pratinjau dev server di samping terminal di Paradev. Klik elemen apa pun untuk mengirimnya ke agen, atau biarkan agen mengendalikan halaman dan memeriksanya."
 
 msgid "Preview your dev server next to your terminals. Your agent can click through it and check its own work."
 msgstr "Pratinjau server pengembangan di samping terminal Anda. Agen bisa mengklik di dalamnya dan memeriksa pekerjaannya sendiri."
@@ -20042,7 +20042,7 @@ msgid "Simple pricing for every team. Free for individuals, {yearlyPrice}/user/m
 msgstr "Harga sederhana untuk setiap tim. Gratis untuk individu, {yearlyPrice}/pengguna/bulan untuk tim, kustom untuk enterprise. Jalankan 100+ agen coding paralel dengan {companyName}."
 
 msgid "Simple pricing for every team. Free for individuals, per-user plans for teams, custom for enterprise. Run 100+ parallel coding agents with {companyName}."
-msgstr "Harga sederhana untuk setiap tim. Gratis untuk perorangan, paket per pengguna untuk tim, khusus untuk perusahaan. Jalankan lebih dari 100 agen coding secara paralel dengan {companyName}."
+msgstr "Harga sederhana untuk setiap tim. Gratis untuk perorangan, per pengguna untuk tim, khusus untuk perusahaan. Jalankan 100+ agen coding paralel dengan {companyName}."
 
 msgid "Simulate update: downloading"
 msgstr "Simulasikan pembaruan: mengunduh"
@@ -21745,7 +21745,7 @@ msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally 
 msgstr "Workspace open source untuk Claude Code, Codex, dan agen apa pun. Secara lokal atau di cloud."
 
 msgid "The open-source workspace for running Claude Code, Codex, and any agent in parallel on separate branches, locally or in the cloud."
-msgstr "Workspace open source untuk menjalankan Claude Code, Codex, dan agen apa pun secara paralel di branch terpisah, secara lokal atau di cloud."
+msgstr "Workspace open source untuk Claude Code, Codex, dan agen apa pun secara paralel di branch terpisah, lokal atau di cloud."
 
 msgid "The organization reached its usage limit."
 msgstr "Organisasi telah mencapai batas penggunaannya."
@@ -23987,7 +23987,7 @@ msgstr "Selamat datang di Paradev baru"
 
 #. placeholder {0}: BRAND.INTRO_NAME
 msgid "What {0} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents."
-msgstr "Apa itu {0}, siapa yang membangunnya, dan untuk siapa: tim San Francisco yang dipimpin tiga mantan CTO YC, membangun workspace untuk agen coding."
+msgstr "Apa itu {0}, siapa pembuatnya, dan untuk siapa: tim San Francisco dipimpin tiga mantan CTO YC, membangun workspace untuk agen coding."
 
 msgid "What {name} did"
 msgstr "Yang dilakukan {name}"
