@@ -334,7 +334,7 @@ export async function undeletedGoldens(environmentId: string): Promise<
 	});
 }
 
-// A golden no build made (the internal release's) keeps the newest sealed template.
+// The internal release's golden has no build row; it keeps the newest sealed template.
 export async function newWorkspaceTemplate(
 	environmentId: string,
 ): Promise<string | null> {

@@ -616,6 +616,9 @@ describe("environmentBuildWorkflow", () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(drives).toEqual([]);
 			expect(build).toMatchObject({ templateDrive: null, goldenRef: BOX });
+			expect(logged.map(([event]) => event)).toContain(
+				"build.template_skipped",
+			);
 		});
 
 		test("a template and a golden that each take most of the build limit both finish", async () => {
