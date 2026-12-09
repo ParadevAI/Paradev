@@ -101,9 +101,8 @@ export function DesktopPane({ desktopUrl }: DesktopPaneProps) {
 			setStatus("connected");
 		};
 		const onDisconnect = (event: CustomEvent<{ clean: boolean }>) => {
-			// A clean close means websockify answered and the VNC server behind it
-			// was not there: the ordinary case on a box whose desktop is still
-			// coming up or never did.
+			// noVNC reports a close before its handshake ends as unclean, so a missing
+			// VNC server is `error`; a clean close is a session that ended once connected.
 			const next = event.detail.clean ? "unavailable" : "error";
 			setStatus(next);
 			setFailed(next);
