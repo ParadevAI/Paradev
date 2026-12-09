@@ -6,7 +6,12 @@ import { RowMoreMenu } from "./RowMoreMenu";
 
 const meta = {
 	component: RowMoreMenu,
-	args: { tabbable: true, onEdit: fn() },
+	args: {
+		tabbable: true,
+		onEdit: fn(),
+		onRemove: fn(),
+		removeFolded: (): boolean => false,
+	},
 } satisfies Meta<typeof RowMoreMenu>;
 
 export default meta;
@@ -24,5 +29,21 @@ export const Open: Story = {
 				}),
 			).toBeVisible(),
 		);
+	},
+};
+
+export const RemoveWhenFolded: Story = {
+	args: { removeFolded: () => true },
+	play: async ({ args, canvasElement }) => {
+		const trigger = within(canvasElement).getByRole("button");
+		await userEvent.click(trigger);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: i18n._(msg({ message: "Remove" })),
+			}),
+		);
+		await waitFor(() => expect(args.onRemove).toHaveBeenCalledOnce());
+		await expect(trigger).toHaveFocus();
+		await expect(args.onEdit).not.toHaveBeenCalled();
 	},
 };

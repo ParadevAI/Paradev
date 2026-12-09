@@ -93,9 +93,10 @@ export const TwelvePromptsScroll: Story = {
 const expectEveryRowsActions = async (
 	canvasElement: HTMLElement,
 	steerLabel: "text" | "icon",
+	remove: "shown" | "folded" = "shown",
 ) => {
 	for (const row of within(canvasElement).getAllByRole("option")) {
-		await expectRowActionsShown(row, steerLabel);
+		await expectRowActionsShown(row, steerLabel, remove);
 	}
 	expectInsideBox(drawer(canvasElement));
 };
@@ -242,7 +243,8 @@ export const WithAttachments240German: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		expectSoundLayout(drawer(canvasElement));
-		await expectEveryRowsActions(canvasElement, "icon");
+		expectNoSqueezedText(drawer(canvasElement), READABLE_PROMPT_PX);
+		await expectEveryRowsActions(canvasElement, "icon", "folded");
 		const files = (count: number) =>
 			i18n._(
 				msg({ message: plural(count, { one: "# file", other: "# files" }) }),
@@ -365,7 +367,7 @@ export const Narrow240: Story = {
 	play: async ({ canvasElement }) => {
 		expectSoundLayout(drawer(canvasElement));
 		await rowsShareLeftEdge(canvasElement);
-		await expectEveryRowsActions(canvasElement, "icon");
+		await expectEveryRowsActions(canvasElement, "icon", "folded");
 	},
 };
 
@@ -479,6 +481,35 @@ export const RemoveLastFocusesPreviousRow: Story = {
 	},
 };
 
+export const RemoveFromMenuWhenNarrow: Story = {
+	parameters: { paneWidth: 260 },
+	render: liveQueue(PROMPTS),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const row = canvas.getByRole("option", { name: "Then run the linter" });
+		row.focus();
+		await userEvent.tab();
+		await userEvent.tab();
+		await expect(
+			within(row).getByRole("button", {
+				name: i18n._(msg({ message: "More actions" })),
+			}),
+		).toHaveFocus();
+		await userEvent.keyboard("{Enter}");
+		const remove = await within(document.body).findByRole("menuitem", {
+			name: i18n._(msg({ message: "Remove" })),
+		});
+		await waitFor(() => expect(remove).toBeVisible());
+		await userEvent.click(remove);
+		await waitFor(() =>
+			expect(
+				canvas.getByRole("option", { name: "Explain what you changed" }),
+			).toHaveFocus(),
+		);
+		await expect(canvas.getAllByRole("option")).toHaveLength(2);
+	},
+};
+
 export const RemoveOnlyRowReturnsToComposer: Story = {
 	render: liveQueue(PROMPTS.slice(0, 1)),
 	play: async ({ args, canvasElement }) => {
@@ -513,6 +544,9 @@ export const SavedEditFocusesRow: Story = {
 			name: i18n._(msg({ message: "Edit" })),
 		});
 		await waitFor(() => expect(edit).toHaveFocus());
+		await expect(within(document.body).getAllByRole("menuitem")).toHaveLength(
+			1,
+		);
 		await userEvent.keyboard("{Enter}");
 		const editor = await canvas.findByRole("textbox", {
 			name: i18n._(msg({ message: "Edit queued message" })),
