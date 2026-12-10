@@ -495,7 +495,7 @@ export class CloudWorkspaceNotStartedError extends Error {
 	}
 }
 
-const systemClock = {
+export const systemClock = {
 	now: () => Date.now(),
 	sleep: (ms: number) => delay(ms),
 };
