@@ -468,6 +468,8 @@ function getOrCreateConnection(
 	const existing = connections.get(key);
 	if (existing) return existing;
 
+	let hadTicket = false;
+
 	// createRelaySocket runs the host probe and re-signs the URL
 	// with a fresh token before every attempt; backoff and reconnection live
 	// inside partysocket. Buffering is disabled so command semantics stay
@@ -497,10 +499,9 @@ function getOrCreateConnection(
 		isStopped: getSandboxTicket
 			? async () => {
 					const ticket = getSandboxTicket();
-					return (
-						ticket !== null &&
-						(await probeSandboxHost(hostUrl, ticket)) === "stopped"
-					);
+					if (ticket === null) return hadTicket;
+					hadTicket = true;
+					return (await probeSandboxHost(hostUrl, ticket)) === "stopped";
 				}
 			: undefined,
 		onStopped: () => {
@@ -534,6 +535,7 @@ function getOrCreateConnection(
 		});
 	});
 	socket.addEventListener("open", () => {
+		hadTicket ||= getSandboxTicket?.() != null;
 		clearPongDeadline(state);
 		setConnectionStatus(state, { state: "open" });
 		sendPing(state);
@@ -669,8 +671,8 @@ export function getEventBus(
 	getUrlParams?: () => Record<string, string> | null,
 	/**
 	 * The gate ticket of a cloud workspace's box, null when this host is not
-	 * one. A box the gate reports stopped closes the socket until
-	 * `reconnectEventBusIfDown` or `reconnect()`.
+	 * one. A box the gate reports stopped, or whose ticket is gone (archived),
+	 * closes the socket until `reconnectEventBusIfDown` or `reconnect()`.
 	 */
 	getSandboxTicket?: () => string | null,
 ): EventBusHandle {

@@ -61,6 +61,7 @@ function makeHostServer(port = 0) {
 // socket upgrade and the health check with 410.
 function makeGateServer() {
 	const box = { stopped: true, dials: 0, probes: 0 };
+	const clients = new Set<Bun.ServerWebSocket<unknown>>();
 	const server = Bun.serve({
 		port: 0,
 		fetch(req, srv) {
@@ -74,9 +75,20 @@ function makeGateServer() {
 			if (srv.upgrade(req)) return;
 			return new Response("no", { status: 400 });
 		},
-		websocket: { message() {} },
+		websocket: {
+			open: (ws) => void clients.add(ws),
+			close: (ws) => void clients.delete(ws),
+			message() {},
+		},
 	});
-	return { server, box, hostUrl: `http://localhost:${server.port}` };
+	return {
+		server,
+		box,
+		hostUrl: `http://localhost:${server.port}`,
+		dropClients: () => {
+			for (const ws of clients) ws.close();
+		},
+	};
 }
 
 function waitFor(cond: () => boolean, timeoutMs = 4_000): Promise<void> {
@@ -225,28 +237,23 @@ describe("eventBus", () => {
 	});
 
 	describe("a box behind the sandbox gate", () => {
-		function openStoppedBox(ticket: string | null) {
+		function openStoppedBox(getTicket: () => string | null) {
 			const gate = makeGateServer();
 			cleanups.push(() => gate.server.stop(true));
-			const bus = getEventBus(
-				gate.hostUrl,
-				() => "tok",
-				undefined,
-				() => ticket,
-			);
+			const bus = getEventBus(gate.hostUrl, () => "tok", undefined, getTicket);
 			cleanups.push(bus.retain());
 			return { ...gate, bus };
 		}
 
 		it("stops dialing once the gate reports the box stopped", async () => {
-			const { box, bus } = openStoppedBox("ticket");
+			const { box, bus } = openStoppedBox(() => "ticket");
 			await waitFor(() => bus.getConnectionStatus().state === "closed");
 			expect(box.dials).toBe(1);
 			expect(box.probes).toBe(1);
 		});
 
 		it("dials again on reconnectEventBusIfDown", async () => {
-			const { box, bus, hostUrl } = openStoppedBox("ticket");
+			const { box, bus, hostUrl } = openStoppedBox(() => "ticket");
 			await waitFor(() => bus.getConnectionStatus().state === "closed");
 
 			box.stopped = false;
@@ -255,9 +262,22 @@ describe("eventBus", () => {
 		});
 
 		it("keeps retrying, unprobed, a host with no ticket", async () => {
-			const { box, bus } = openStoppedBox(null);
+			const { box, bus } = openStoppedBox(() => null);
 			await waitFor(() => box.dials === 2);
 			expect(bus.getConnectionStatus().state).toBe("reconnecting");
+			expect(box.probes).toBe(0);
+		});
+
+		it("stops dialing once its ticket is gone", async () => {
+			let ticket: string | null = "ticket";
+			const { box, bus, dropClients } = openStoppedBox(() => ticket);
+			box.stopped = false;
+			await waitFor(() => bus.getConnectionStatus().state === "open");
+
+			ticket = null;
+			box.stopped = true;
+			dropClients();
+			await waitFor(() => bus.getConnectionStatus().state === "closed");
 			expect(box.probes).toBe(0);
 		});
 	});
