@@ -149,7 +149,7 @@ async function lockedRefresh(
 	try {
 		return await refresh(row, buffer, raceSettleMs);
 	} finally {
-		await release();
+		release();
 	}
 }
 

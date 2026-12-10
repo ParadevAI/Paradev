@@ -117,7 +117,7 @@ stub(refreshLock, {
 	acquire: (connectionId: string) => {
 		lockAttempts.push(connectionId);
 		const answer = lockAnswers.shift();
-		return Promise.resolve(answer === undefined ? async () => {} : answer);
+		return Promise.resolve(answer === undefined ? () => {} : answer);
 	},
 });
 
@@ -246,7 +246,7 @@ describe("a refresh another process already holds", () => {
 		let releases = 0;
 		lockAnswers = [
 			null,
-			async () => {
+			() => {
 				releases++;
 			},
 		];
