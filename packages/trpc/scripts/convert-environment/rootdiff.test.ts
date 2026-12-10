@@ -462,3 +462,30 @@ test("a bundle tool whose sidecar is gone from the box counts as edited and is c
 	expect(upper.split(" ")).toContain(daemon);
 	expect(dropped).not.toContain(daemon);
 });
+
+test("codex and pdev linked into /opt/codex and /opt/pdev by a bundle before the agents drive follow today's image, and those trees are not copied", () => {
+	const agent = (root: string, name: string, dir: string, bin: string) => {
+		fs.mkdirSync(join(root, dir, dirname(bin)), { recursive: true });
+		fs.writeFileSync(join(root, dir, bin), name);
+		fs.mkdirSync(join(root, "usr/local/bin"), { recursive: true });
+		fs.rmSync(join(root, "usr/local/bin", name), { force: true });
+		fs.symlinkSync(`/${dir}/${bin}`, join(root, "usr/local/bin", name));
+	};
+	const { upper, report, dropped } = fixture(
+		"old-agent-trees",
+		(box) => {
+			agent(box, "codex", "opt/codex/sha2", "bin/codex");
+			agent(box, "pdev", "opt/pdev/sha2", "pdev/pdev");
+		},
+		(image) => {
+			agent(image, "codex", "opt/codex/sha1", "bin/codex");
+			agent(image, "pdev", "opt/pdev/sha1", "pdev/pdev");
+			const today = join(dirname(image), "today");
+			agent(today, "codex", "opt/agents/codex/sha3", "bin/codex");
+			agent(today, "pdev", "opt/agents/pdev/sha3", "pdev/pdev");
+		},
+	);
+	expect(upper).toBe("");
+	expect(report.conflicts).toEqual([]);
+	expect(dropped).toBe("/usr/local/bin/codex\n/usr/local/bin/pdev\n");
+});
