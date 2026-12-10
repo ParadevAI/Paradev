@@ -95,6 +95,7 @@ interface ChatSessionViewProps {
 	};
 	onOpenPullRequests?: () => void;
 	afterWake?: boolean;
+	fresh?: boolean;
 }
 
 /**
@@ -122,6 +123,7 @@ export const ChatSessionView = forwardRef<
 		pullRequestChip,
 		onOpenPullRequests,
 		afterWake = false,
+		fresh = false,
 	},
 	ref,
 ) {
@@ -457,6 +459,7 @@ export const ChatSessionView = forwardRef<
 		shown: rowsShown,
 		loading: !loaded || chat.history === "retrying" || starting,
 		afterWake,
+		fresh,
 	});
 	if (listLoaded && textRows.length > 0 && !loader.hidden && !rowsShown)
 		setRowsShown(true);

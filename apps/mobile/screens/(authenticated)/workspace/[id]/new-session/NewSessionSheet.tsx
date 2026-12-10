@@ -134,6 +134,7 @@ export function NewSessionSheet() {
 		try {
 			const client = getHostServiceClientByUrl(hostUrl);
 			let terminalId: string;
+			let fresh = "";
 			if (preset === null) {
 				const created = await client.terminal.createSession.mutate({
 					workspaceId: workspace.id,
@@ -152,6 +153,7 @@ export function NewSessionSheet() {
 					openDesktopChatTab(client, workspace.id, result.chatSessionId);
 				}
 				terminalId = result.chatSessionId ?? result.sessionId;
+				if (result.chatSessionId) fresh = `&fresh=${terminalId}`;
 			} else if (chatHarness) {
 				const { model, effort } = launchFor(preset);
 				const created = await getChatTransport(hostUrl).createSession({
@@ -167,6 +169,7 @@ export function NewSessionSheet() {
 				});
 				openDesktopChatTab(client, workspace.id, created.sessionId);
 				terminalId = created.sessionId;
+				fresh = `&fresh=${terminalId}`;
 			} else {
 				const { model, effort } = launchFor(preset);
 				const result = await client.agents.run.mutate({
@@ -187,7 +190,7 @@ export function NewSessionSheet() {
 				});
 			}
 			router.dismissTo(
-				`/(authenticated)/workspace/${workspace.id}?tab=${terminalId}`,
+				`/(authenticated)/workspace/${workspace.id}?tab=${terminalId}${fresh}`,
 			);
 		} catch (error) {
 			setLaunchingKey(null);
