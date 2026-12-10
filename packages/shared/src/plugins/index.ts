@@ -559,6 +559,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		},
 	},
 	{
+		name: "revyl",
+		version: "1.0.0",
+		description: "Run your app on real iOS, Android, and web cloud devices",
+		interface: { displayName: "Revyl", category: "Developer tools" },
+		mcpServers: {
+			revyl: { type: "http", url: "https://backend.revyl.ai/api/v1/mcp" },
+		},
+	},
+	{
 		name: "wispr",
 		version: "1.0.0",
 		description: "Search your meeting notes and transcripts",
