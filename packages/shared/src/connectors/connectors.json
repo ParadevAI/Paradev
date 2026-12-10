@@ -398,6 +398,7 @@
 						"customers:read",
 						"customers:write",
 						"features:read",
+						"features:write",
 						"plans:read",
 						"plans:write",
 						"rewards:read",
@@ -406,6 +407,8 @@
 						"balances:write",
 						"billing:read",
 						"billing:write",
+						"migrations:read",
+						"migrations:write",
 						"analytics:read"
 					],
 					"identity": {
