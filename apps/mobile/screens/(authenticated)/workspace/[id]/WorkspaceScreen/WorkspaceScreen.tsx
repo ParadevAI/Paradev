@@ -173,6 +173,7 @@ import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
 import { storedChatShown } from "./utils/storedChatShown";
 import { wakeLanded } from "./utils/wakeLanded";
+import { wakeStarts } from "./utils/wakeStarts";
 
 const NOTICE_MS = 1500;
 const WAKE_SETTLE_MS = 10_000;
@@ -302,7 +303,11 @@ export function WorkspaceScreen() {
 	const launching = stage === "starting" || stage === "unreachable";
 	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
 	const [wakeSettling, setWakeSettling] = useState(false);
-	if (wakingFromIdle && !wakeSettling) setWakeSettling(true);
+	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
+	if (wakeStarts({ wakingFromIdle, wakeSettling })) {
+		setWakeSettling(true);
+		dispatchRestart({ type: "wake" });
+	}
 	useEffect(() => {
 		if (!wakeSettling || wakingFromIdle) return;
 		const timer = setTimeout(() => setWakeSettling(false), WAKE_SETTLE_MS);
@@ -337,9 +342,6 @@ export function WorkspaceScreen() {
 	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
 	const openingCandidate =
 		pickedTerminalId ?? params.tab ?? rememberedTerminalId ?? null;
-	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
-	if (wakingFromIdle && restart.abandoned !== null)
-		dispatchRestart({ type: "wake" });
 	const deadShell = shellToRestart({
 		afterWake: wakeSettling,
 		listed,
