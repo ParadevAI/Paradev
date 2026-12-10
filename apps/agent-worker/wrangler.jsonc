@@ -1,6 +1,6 @@
 {
 	"$schema": "../../node_modules/wrangler/config-schema.json",
-	"name": "agent-worker",
+	"name": "superset-agent-worker",
 	"main": "cloudflare/worker.ts",
 	// Not on the realtime Worker: a deploy there must not restart running agent turns.
 	"workers_dev": false,
