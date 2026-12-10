@@ -188,8 +188,7 @@ async function upcomingRenewal(organizationId: string) {
 		if (
 			!seats ||
 			seats.price.recurring?.usage_type === "metered" ||
-			(subscription.status !== "active" &&
-				subscription.status !== "trialing") ||
+			subscription.status !== "active" ||
 			subscription.cancel_at ||
 			subscription.cancel_at_period_end ||
 			subscription.schedule
