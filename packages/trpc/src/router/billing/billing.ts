@@ -15,6 +15,7 @@ import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	invoicePurchase,
 	isActiveSubscriptionStatus,
+	seatProductPlanNames,
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
@@ -331,6 +332,7 @@ export const billingRouter = {
 			isBillingOwner(ctx.session.user.id, activeOrgId),
 			invoiceCatalog(),
 		]);
+		const seatPlanNames = seatProductPlanNames(catalog.plans);
 		return invoiceList.data
 			.filter(isBillableInvoice)
 			.sort((a, b) => b.created - a.created)
@@ -338,7 +340,7 @@ export const billingRouter = {
 				...toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
 				purchase: invoicePurchase(
 					invoice,
-					catalog.plans,
+					seatPlanNames,
 					catalog.creditProductId,
 				),
 			}));

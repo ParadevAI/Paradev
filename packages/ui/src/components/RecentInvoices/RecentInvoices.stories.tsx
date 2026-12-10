@@ -16,7 +16,6 @@ type Story = StoryObj<typeof meta>;
 export const WithUnpaid: Story = {};
 export const AllPaid: Story = { args: { invoices: INVOICES.slice(1) } };
 
-/** The row width at the desktop window's minimum size. */
 export const DesktopMinimumWidth: Story = {
 	args: { invoices: LONGEST_UNPAID },
 	decorators: [

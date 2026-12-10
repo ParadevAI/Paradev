@@ -44,7 +44,7 @@ export const LONGEST_UNPAID: InvoiceSummary[] = [
 		isUnpaid: true,
 		amountPaid: 0,
 		amountDue: 4_800_000,
-		purchase: { kind: "plan", planName: "Enterprise", seats: 120 },
+		purchase: { kind: "plan", planName: "Team", seats: 120 },
 	}),
 	...INVOICES.slice(1),
 ];

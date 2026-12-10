@@ -23,7 +23,6 @@ const LAST_KNOWN_KEY = "billing:catalog:v3:last";
 
 export interface BillingCatalog {
 	plans: AutumnCatalogPlan[];
-	/** The Stripe product Autumn bills bought GB-minutes on, when known. */
 	creditProductId: string | null;
 }
 

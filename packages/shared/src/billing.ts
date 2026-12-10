@@ -183,7 +183,6 @@ export interface CatalogPrice {
 	billingUnits?: number | null;
 }
 
-/** Where Autumn records a plan's or a feature's counterpart in the payment processor. */
 export interface AutumnProcessors {
 	stripe?: { product_id?: string | null } | null;
 }
@@ -360,7 +359,6 @@ export function seatPriceOf(
 		: plan.items.find((item) => item.featureId === "seats")?.price;
 }
 
-/** The fields of a Stripe invoice that say what it was for. */
 export interface InvoiceLines {
 	billing_reason: string | null;
 	parent?: { subscription_details?: unknown } | null;
@@ -380,29 +378,22 @@ export type InvoicePurchase =
 	| { kind: "plan"; planName: string; seats: number }
 	| { kind: "credits" };
 
-/** The Stripe products that bill a plan's seats, with the plan's display name. */
-function seatProductPlanNames(plans: AutumnCatalogPlan[]): Map<string, string> {
+export function seatProductPlanNames(
+	plans: AutumnCatalogPlan[],
+): Map<string, string> {
 	const familyNames = new Map(
 		planCatalogFromAutumn(plans).map((family) => [family.family, family.name]),
 	);
 	const names = new Map<string, string>();
-	const conflicting = new Set<string>();
 	for (const plan of plans) {
-		const name = familyNames.get(
-			plan.metadata?.[PLAN_METADATA.family] as string,
-		);
+		const family = plan.metadata?.[PLAN_METADATA.family];
+		const name =
+			typeof family === "string" ? familyNames.get(family) : undefined;
 		const license = seatLicensePlan(plan, plans);
 		const product = license
 			? license.stripeProductId
 			: seatPriceOf(plan, plans) && plan.stripeProductId;
-		if (!name || !product || conflicting.has(product)) continue;
-		const known = names.get(product);
-		if (known !== undefined && known !== name) {
-			names.delete(product);
-			conflicting.add(product);
-			continue;
-		}
-		names.set(product, name);
+		if (name && product && !names.has(product)) names.set(product, name);
 	}
 	return names;
 }
@@ -413,11 +404,10 @@ function seatProductPlanNames(plans: AutumnCatalogPlan[]): Map<string, string> {
  */
 function planPurchase(
 	invoice: InvoiceLines,
-	plans: AutumnCatalogPlan[],
+	seatPlanNames: Map<string, string>,
 ): InvoicePurchase | null {
 	if (!invoice.billing_reason?.startsWith("subscription")) return null;
 	if (invoice.lines.has_more) return null;
-	const seatPlanNames = seatProductPlanNames(plans);
 	const seatLines = invoice.lines.data.flatMap((line) => {
 		const product = line.pricing?.price_details?.product;
 		const planName = product ? seatPlanNames.get(product) : undefined;
@@ -461,14 +451,13 @@ function isCreditPurchase(
 	);
 }
 
-/** What an invoice was for, or null when the invoice does not say it with certainty. */
 export function invoicePurchase(
 	invoice: InvoiceLines,
-	plans: AutumnCatalogPlan[],
+	seatPlanNames: Map<string, string>,
 	creditProductId: string | null,
 ): InvoicePurchase | null {
 	if (isCreditPurchase(invoice, creditProductId)) return { kind: "credits" };
-	return planPurchase(invoice, plans);
+	return planPurchase(invoice, seatPlanNames);
 }
 
 function catalogPlan(
