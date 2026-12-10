@@ -14,9 +14,18 @@ interface OtlpAttribute {
 	value: unknown;
 }
 
-interface OtlpLogs {
-	resourceLogs: Array<{ resource?: { attributes?: OtlpAttribute[] } }>;
+interface Attributed {
+	attributes?: OtlpAttribute[];
 }
+
+interface OtlpLogs {
+	resourceLogs: Array<{
+		resource?: Attributed;
+		scopeLogs?: Array<{ scope?: Attributed; logRecords?: Attributed[] }>;
+	}>;
+}
+
+const RESERVED_KEYS = new Set<string>(Object.values(SANDBOX_TELEMETRY_KEYS));
 
 function logsUrl(origin: string): string {
 	return new URL("v1/logs", origin.endsWith("/") ? origin : `${origin}/`).href;
@@ -66,21 +75,61 @@ async function fromApi(request: Request, gateSecret: string): Promise<boolean> {
 	return sameText(bearer, `Bearer ${await logIntakeApiKey(gateSecret)}`);
 }
 
-/** A box names its own workspace only through its credential, never the body. */
+function withoutReserved(holder: Attributed | undefined): Attributed {
+	return {
+		...holder,
+		attributes: (holder?.attributes ?? []).filter(
+			(attribute) => !RESERVED_KEYS.has(attribute.key),
+		),
+	};
+}
+
+/**
+ * A box names its own workspace only through its credential, never the body:
+ * every tenant key it wrote, at any level, is dropped before ours is added.
+ */
 function stampWorkspace(logs: OtlpLogs, workspaceId: string): string {
-	const key = SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId;
 	for (const entry of logs.resourceLogs) {
-		entry.resource = {
-			...entry.resource,
-			attributes: [
-				...(entry.resource?.attributes ?? []).filter(
-					(attribute) => attribute.key !== key,
-				),
-				{ key, value: { stringValue: workspaceId } },
-			],
-		};
+		const resource = withoutReserved(entry.resource);
+		resource.attributes?.push({
+			key: SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId,
+			value: { stringValue: workspaceId },
+		});
+		entry.resource = resource;
+		for (const scopeLog of entry.scopeLogs ?? []) {
+			if (scopeLog.scope) scopeLog.scope = withoutReserved(scopeLog.scope);
+			scopeLog.logRecords = scopeLog.logRecords?.map(withoutReserved);
+		}
 	}
 	return JSON.stringify(logs);
+}
+
+/** The body as text, or null once it passes `limit` bytes, whatever the headers say. */
+async function readCapped(
+	request: Request,
+	limit: number,
+): Promise<string | null> {
+	if (!request.body) return "";
+	const reader = request.body.getReader();
+	const chunks: Uint8Array[] = [];
+	let size = 0;
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) break;
+		size += value.byteLength;
+		if (size > limit) {
+			await reader.cancel();
+			return null;
+		}
+		chunks.push(value);
+	}
+	const bytes = new Uint8Array(size);
+	let offset = 0;
+	for (const chunk of chunks) {
+		bytes.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return new TextDecoder().decode(bytes);
 }
 
 async function send(
@@ -100,7 +149,7 @@ async function send(
 
 /**
  * OTLP/HTTP JSON logs from cloud boxes, which run customer code and so hold
- * no vendor credential, and from the API. Each batch goes to Axiom and to
+ * no vendor credential, and from the API. Each batch goes to Axiom, then to
  * Sazabi; the sender hears Axiom's answer, so it retries on that alone.
  */
 export default {
@@ -122,22 +171,11 @@ export default {
 		if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES) {
 			return new Response(null, { status: 413 });
 		}
-		const received = await request.text();
-		if (received.length > MAX_BODY_BYTES) {
-			return new Response(null, { status: 413 });
-		}
+		const received = await readCapped(request, MAX_BODY_BYTES);
+		if (received === null) return new Response(null, { status: 413 });
 		const logs = parseOtlpLogs(received);
 		if (!logs) return new Response(null, { status: 400 });
 		const body = workspaceId ? stampWorkspace(logs, workspaceId) : received;
-
-		ctx.waitUntil(
-			send(logsUrl(env.SAZABI_OTLP_URL), body).catch((error: unknown) => {
-				console.warn({
-					message: "[log-intake] sazabi copy failed",
-					error: error instanceof Error ? error.message : String(error),
-				});
-			}),
-		);
 
 		let status: number;
 		try {
@@ -152,9 +190,21 @@ export default {
 			});
 			return new Response(null, { status: 502 });
 		}
-		if (status >= 200 && status < 300) return Response.json({});
-		console.warn({ message: "[log-intake] axiom refused", status });
-		// A sender retries 429 and 5xx; anything else here is our own fault, not its batch's.
-		return new Response(null, { status: status === 429 ? 429 : 502 });
+		if (status < 200 || status >= 300) {
+			console.warn({ message: "[log-intake] axiom refused", status });
+			// A sender retries 429 and 5xx; anything else here is our own fault, not its batch's.
+			return new Response(null, { status: status === 429 ? 429 : 502 });
+		}
+
+		// Only after Axiom took the batch, so a sender's retry does not copy it twice.
+		ctx.waitUntil(
+			send(logsUrl(env.SAZABI_OTLP_URL), body).catch((error: unknown) => {
+				console.warn({
+					message: "[log-intake] sazabi copy failed",
+					error: error instanceof Error ? error.message : String(error),
+				});
+			}),
+		);
+		return Response.json({});
 	},
 } satisfies ExportedHandler<LogIntakeEnv>;

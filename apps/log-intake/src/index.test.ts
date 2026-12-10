@@ -86,6 +86,38 @@ const workspaceIds = (body: string | undefined) =>
 		(attribute: { key: string }) => attribute.key === "cloud_workspace.id",
 	);
 
+const FORGED = JSON.stringify({
+	resourceLogs: [
+		{
+			resource: {
+				attributes: [
+					{ key: "organization.id", value: { stringValue: "victim-org" } },
+				],
+			},
+			scopeLogs: [
+				{
+					scope: {
+						attributes: [
+							{ key: "boot.id", value: { stringValue: "victim-boot" } },
+						],
+					},
+					logRecords: [
+						{
+							attributes: [
+								{
+									key: "cloud_workspace.id",
+									value: { stringValue: "ws-victim" },
+								},
+								{ key: "event", value: { stringValue: "kept" } },
+							],
+						},
+					],
+				},
+			],
+		},
+	],
+});
+
 test("a box's batch reaches Axiom with the token and Sazabi without it", async () => {
 	const sent = serve(200);
 
@@ -105,6 +137,18 @@ test("the workspace on a line is the credential's, not the body's", async () => 
 
 	await post(BATCH);
 	expect(workspaceIds(sent[0]?.body)).toEqual([
+		{ key: "cloud_workspace.id", value: { stringValue: "ws-1" } },
+	]);
+});
+
+test("a box cannot name another tenant at any level of its batch", async () => {
+	const sent = serve(200);
+
+	await post(FORGED);
+	const forwarded = sent[0]?.body ?? "";
+	expect(forwarded).not.toContain("victim");
+	expect(forwarded).toContain("kept");
+	expect(workspaceIds(forwarded)).toEqual([
 		{ key: "cloud_workspace.id", value: { stringValue: "ws-1" } },
 	]);
 });
@@ -145,12 +189,16 @@ test("a body that is not OTLP logs, or is too large, is refused", async () => {
 	expect((await post("not json")).status).toBe(400);
 	expect((await post(BATCH, { path: "/v1/traces" })).status).toBe(404);
 	expect((await post(" ".repeat(256_001) + BATCH)).status).toBe(413);
+	expect((await post("é".repeat(128_001))).status).toBe(413);
 	expect(sent).toHaveLength(0);
 });
 
 test("Axiom's failure is a retryable answer for the box", async () => {
-	serve(503);
+	const sent = serve(503);
 	expect((await post(BATCH)).status).toBe(502);
+	expect(sent.some((call) => call.url.startsWith(ENV.SAZABI_OTLP_URL))).toBe(
+		false,
+	);
 	serve(429);
 	expect((await post(BATCH)).status).toBe(429);
 	serve(401);

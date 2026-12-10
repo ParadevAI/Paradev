@@ -936,6 +936,12 @@ jobs:
           SANDBOX_GATE_SECRET: ${{ secrets.SANDBOX_GATE_SECRET }}
         run: |
           set -euo pipefail
+          for name in AXIOM_INGEST_TOKEN SAZABI_OTLP_URL SANDBOX_GATE_SECRET; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is not set for the log-intake deploy"
+              exit 1
+            fi
+          done
           secrets="$(mktemp)"
           trap 'rm -f "$secrets"' EXIT
           jq -n '{AXIOM_INGEST_TOKEN: env.AXIOM_INGEST_TOKEN, SAZABI_OTLP_URL: env.SAZABI_OTLP_URL, SANDBOX_GATE_SECRET: env.SANDBOX_GATE_SECRET}' > "$secrets"
