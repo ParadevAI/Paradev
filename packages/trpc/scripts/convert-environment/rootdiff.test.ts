@@ -248,3 +248,25 @@ test("a file the golden kept from the old image that today's image dropped is li
 	expect(dropped).toBe("/usr/local/bin/superset-logship\n");
 	expect(report.droppedWithImage).toBe(1);
 });
+
+test("when today's image has the package at a third version, its info files still follow the golden instead of conflicting", () => {
+	const info = "var/lib/dpkg/info/google-chrome-stable";
+	const { upper, report } = fixture(
+		"chrome-today",
+		(box) => {
+			writeStatus(box, "base libc zlib google-chrome-stable=A");
+			write(box, `${info}.md5sums=sumsA`);
+		},
+		(image) => {
+			writeStatus(image, "base libc zlib google-chrome-stable=B");
+			write(image, `${info}.list=files ${info}.md5sums=sumsB`);
+			const today = join(dirname(image), "today");
+			writeStatus(today, "base=2 libc zlib new google-chrome-stable=C");
+			write(today, `${info}.list=files ${info}.md5sums=sumsC`);
+		},
+	);
+	expect(upper.split(" ")).toEqual(
+		expect.arrayContaining([`${info}.list`, `${info}.md5sums`]),
+	);
+	expect(report.conflicts).toEqual([]);
+});
