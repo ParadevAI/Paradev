@@ -105,7 +105,7 @@ export function UsageView({
 				if (isManagedAgent(agent) && managesAccounts) {
 					return (
 						<AgentAccounts
-							key={agent}
+							key={`${agent}:${activeHostUrl}`}
 							agent={agent}
 							cloudEnabled={cloudEnabled}
 							heading={heading}
