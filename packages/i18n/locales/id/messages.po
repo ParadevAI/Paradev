@@ -7144,6 +7144,9 @@ msgstr "Kredensial tetap di server"
 msgid "Credit balance"
 msgstr "Saldo kredit"
 
+msgid "Credit purchase"
+msgstr "Pembelian kredit"
+
 msgid "Credits"
 msgstr "Kredit"
 

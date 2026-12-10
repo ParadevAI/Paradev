@@ -7144,6 +7144,9 @@ msgstr "憑證保留在伺服器上"
 msgid "Credit balance"
 msgstr "額度餘額"
 
+msgid "Credit purchase"
+msgstr "額度購買"
+
 msgid "Credits"
 msgstr "額度"
 

@@ -7144,6 +7144,9 @@ msgstr "Le credenziali restano sul server"
 msgid "Credit balance"
 msgstr "Saldo crediti"
 
+msgid "Credit purchase"
+msgstr "Acquisto di crediti"
+
 msgid "Credits"
 msgstr "Crediti"
 

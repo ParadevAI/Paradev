@@ -7144,6 +7144,9 @@ msgstr "Kimlik bilgileri sunucuda kalır"
 msgid "Credit balance"
 msgstr "Kredi bakiyesi"
 
+msgid "Credit purchase"
+msgstr "Kredi satın alımı"
+
 msgid "Credits"
 msgstr "Krediler"
 

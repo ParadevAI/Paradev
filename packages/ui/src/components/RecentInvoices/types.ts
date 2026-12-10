@@ -11,8 +11,6 @@ export interface InvoiceSummary {
 	purchase: InvoicePurchase | null;
 }
 
-export interface InvoicePurchase {
-	kind: "plan";
-	planName: string;
-	seats: number;
-}
+export type InvoicePurchase =
+	| { kind: "plan"; planName: string; seats: number }
+	| { kind: "credits" };

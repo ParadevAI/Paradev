@@ -7144,6 +7144,9 @@ msgstr "Thông tin xác thực được giữ trên máy chủ"
 msgid "Credit balance"
 msgstr "Số dư tín dụng"
 
+msgid "Credit purchase"
+msgstr "Mua tín dụng"
+
 msgid "Credits"
 msgstr "Tín dụng"
 

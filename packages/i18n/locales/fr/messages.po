@@ -7144,6 +7144,9 @@ msgstr "Les identifiants restent sur le serveur"
 msgid "Credit balance"
 msgstr "Solde de crédits"
 
+msgid "Credit purchase"
+msgstr "Achat de crédits"
+
 msgid "Credits"
 msgstr "Crédits"
 

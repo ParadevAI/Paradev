@@ -7144,6 +7144,9 @@ msgstr "凭据保留在服务器上"
 msgid "Credit balance"
 msgstr "额度余额"
 
+msgid "Credit purchase"
+msgstr "额度购买"
+
 msgid "Credits"
 msgstr "额度"
 

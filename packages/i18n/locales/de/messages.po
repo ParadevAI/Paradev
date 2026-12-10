@@ -7144,6 +7144,9 @@ msgstr "Zugangsdaten bleiben auf dem Server"
 msgid "Credit balance"
 msgstr "Guthabenstand"
 
+msgid "Credit purchase"
+msgstr "Guthabenkauf"
+
 msgid "Credits"
 msgstr "Guthaben"
 

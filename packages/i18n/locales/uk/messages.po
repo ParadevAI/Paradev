@@ -7138,6 +7138,9 @@ msgstr "Облікові дані залишаються на сервері"
 msgid "Credit balance"
 msgstr "Баланс кредитів"
 
+msgid "Credit purchase"
+msgstr "Купівля кредитів"
+
 msgid "Credits"
 msgstr "Кредити"
 

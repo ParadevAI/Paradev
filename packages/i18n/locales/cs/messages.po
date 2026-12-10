@@ -7144,6 +7144,9 @@ msgstr "Přihlašovací údaje zůstávají na serveru"
 msgid "Credit balance"
 msgstr "Zůstatek kreditu"
 
+msgid "Credit purchase"
+msgstr "Nákup kreditů"
+
 msgid "Credits"
 msgstr "Kredity"
 

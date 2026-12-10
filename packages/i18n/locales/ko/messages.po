@@ -7144,6 +7144,9 @@ msgstr "자격 증명은 서버에 보관됩니다"
 msgid "Credit balance"
 msgstr "크레딧 잔액"
 
+msgid "Credit purchase"
+msgstr "크레딧 구매"
+
 msgid "Credits"
 msgstr "크레딧"
 

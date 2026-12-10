@@ -7144,6 +7144,9 @@ msgstr "Inloggegevens blijven op de server"
 msgid "Credit balance"
 msgstr "Tegoedsaldo"
 
+msgid "Credit purchase"
+msgstr "Tegoedaankoop"
+
 msgid "Credits"
 msgstr "Tegoed"
 

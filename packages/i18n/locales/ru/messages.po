@@ -7144,6 +7144,9 @@ msgstr "Учётные данные остаются на сервере"
 msgid "Credit balance"
 msgstr "Баланс кредитов"
 
+msgid "Credit purchase"
+msgstr "Покупка кредитов"
+
 msgid "Credits"
 msgstr "Кредиты"
 
