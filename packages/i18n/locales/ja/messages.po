@@ -19012,6 +19012,9 @@ msgstr "チャットセッションを検索中"
 msgid "Searching for Kbd usages"
 msgstr "Kbdの使用箇所を検索中"
 
+msgid "Seat change"
+msgstr "席数の変更"
+
 msgid "Secondary"
 msgstr "Secondary"
 

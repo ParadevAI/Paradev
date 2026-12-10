@@ -19012,6 +19012,9 @@ msgstr "Chatsessies doorzoeken"
 msgid "Searching for Kbd usages"
 msgstr "Zoeken naar Kbd-gebruik"
 
+msgid "Seat change"
+msgstr "Wijziging van gebruikers"
+
 msgid "Secondary"
 msgstr "Secundair"
 

@@ -376,6 +376,7 @@ export interface InvoiceLines {
 
 export type InvoicePurchase =
 	| { kind: "plan"; planName: string; seats: number }
+	| { kind: "seats" }
 	| { kind: "credits" };
 
 export function seatProductPlanNames(
@@ -431,6 +432,21 @@ function planPurchase(
 	return { kind: "plan", planName, seats };
 }
 
+function isSeatChange(
+	invoice: InvoiceLines,
+	seatPlanNames: Map<string, string>,
+): boolean {
+	return (
+		invoice.billing_reason === "subscription_update" &&
+		!invoice.lines.has_more &&
+		invoice.lines.data.length > 0 &&
+		invoice.lines.data.every((line) => {
+			const product = line.pricing?.price_details?.product;
+			return product !== undefined && seatPlanNames.has(product);
+		})
+	);
+}
+
 /**
  * Autumn bills a bought pack and an auto top-up alike: a one-off invoice item
  * for an instant, on the GB-minutes product, which also carries the metered
@@ -463,6 +479,7 @@ export function invoicePurchase(
 	creditProductId: string | null,
 ): InvoicePurchase | null {
 	if (isCreditPurchase(invoice, creditProductId)) return { kind: "credits" };
+	if (isSeatChange(invoice, seatPlanNames)) return { kind: "seats" };
 	return planPurchase(invoice, seatPlanNames);
 }
 

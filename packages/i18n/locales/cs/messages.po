@@ -19012,6 +19012,9 @@ msgstr "Prohledávám chatovací relace"
 msgid "Searching for Kbd usages"
 msgstr "Hledám použití Kbd"
 
+msgid "Seat change"
+msgstr "Změna počtu míst"
+
 msgid "Secondary"
 msgstr "Secondary"
 

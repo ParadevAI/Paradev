@@ -19012,6 +19012,9 @@ msgstr "Đang tìm kiếm các phiên chat"
 msgid "Searching for Kbd usages"
 msgstr "Đang tìm các chỗ dùng Kbd"
 
+msgid "Seat change"
+msgstr "Thay đổi số người dùng"
+
 msgid "Secondary"
 msgstr "Secondary"
 

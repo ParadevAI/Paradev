@@ -713,9 +713,25 @@ describe("invoicePurchase", () => {
 		});
 	});
 
-	test("a mid-period seat change is not labelled as the plan", () => {
+	test("a mid-period seat change is a seat change, not the plan", () => {
+		const update = invoice("subscription_update", [
+			line("prod_seat", { amount: -18_000, quantity: 5 }),
+			line("prod_seat", { amount: 21_600, quantity: 6 }),
+		]);
+		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toEqual({
+			kind: "seats",
+		});
+	});
+
+	test("a seat change with no lines has no label", () => {
+		const update = invoice("subscription_update", []);
+		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toBeNull();
+	});
+
+	test("a subscription update with a line off the seat product has no label", () => {
 		const update = invoice("subscription_update", [
 			line("prod_seat", { amount: 6_000, quantity: 2 }),
+			line("prod_other", { amount: 500 }),
 		]);
 		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toBeNull();
 	});

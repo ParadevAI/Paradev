@@ -19012,6 +19012,9 @@ msgstr "Поиск по сессиям чата"
 msgid "Searching for Kbd usages"
 msgstr "Ищем использования Kbd"
 
+msgid "Seat change"
+msgstr "Изменение числа мест"
+
 msgid "Secondary"
 msgstr "Вторичная"
 

@@ -61,9 +61,13 @@ export function RecentInvoices({
 									>
 										{invoice.purchase && (
 											<span className="min-w-0 truncate">
-												{invoice.purchase.kind === "credits" ? (
+												{invoice.purchase.kind === "credits" && (
 													<Trans>Credit purchase</Trans>
-												) : (
+												)}
+												{invoice.purchase.kind === "seats" && (
+													<Trans>Seat change</Trans>
+												)}
+												{invoice.purchase.kind === "plan" && (
 													<Trans>
 														{invoice.purchase.planName} plan,{" "}
 														<Plural
