@@ -34,6 +34,9 @@ mount -o noatime "$(losetup --find --show "$IMAGE")" "$UP"
 install -d -m 0755 "$UP/upper" "$UP/work"
 tar -C / --null --no-recursion -T "$M/upper.list" --xattrs --xattrs-include='*' --acls --numeric-owner -S -cpf - |
 	tar -C "$UP/upper" --xattrs --xattrs-include='*' --acls --numeric-owner -xpf -
+FORK="$(python3 -I "$M/rootdiff.py" upper / "$M/upper.list")"
+COPY="$(python3 -I "$M/rootdiff.py" upper "$UP/upper" "$M/upper.list")"
+[ "$FORK" = "$COPY" ] || { echo "the upper copy differs: fork $FORK, drive $COPY" >&2; exit 1; }
 while IFS= read -r -d '' gone; do
 	parent="$UP/upper$(dirname "$gone")"
 	[ "$(realpath -m "$parent")" = "$parent" ] || { echo "whiteout under a link: $gone" >&2; exit 1; }
@@ -48,6 +51,6 @@ dev="$(findmnt -no SOURCE "$UP")"
 umount "$UP"
 losetup -d "$dev"
 sync
-printf '{"seconds":%s,"upperBytes":%s,"driveBytes":%s,"diff":%s}\n' \
-	"$(awk -v a="$T0" -v b="$(date +%s.%N)" 'BEGIN { printf "%.1f", b - a }')" "$UPPER_BYTES" \
+printf '{"seconds":%s,"upper":"%s","upperBytes":%s,"driveBytes":%s,"diff":%s}\n' \
+	"$(awk -v a="$T0" -v b="$(date +%s.%N)" 'BEGIN { printf "%.1f", b - a }')" "$COPY" "$UPPER_BYTES" \
 	"$(df -B1 --output=used "$D" | tail -1 | tr -d ' ')" "$(cat "$M/diff.json")"

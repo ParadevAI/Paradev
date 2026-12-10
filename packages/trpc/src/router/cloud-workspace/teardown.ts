@@ -8,8 +8,12 @@ import { type AnyColumn, and, eq, isNull, type SQL, sql } from "drizzle-orm";
 import {
 	deleteDrive,
 	deleteSandbox,
+	sandboxMovedAt,
 	waitForDriveDetached,
 } from "../../lib/sandbox";
+
+/** A moved workspace's saved box stays this long, for a rollback. */
+export const MOVED_BOX_KEEP_MS = 14 * 24 * 60 * 60 * 1000;
 
 /** `column` is one of `names`, passed as one array parameter whatever its length. */
 export function anyOf(column: AnyColumn, names: readonly string[]): SQL {
@@ -97,7 +101,9 @@ export async function namedDrives(
 
 /**
  * Deletes a box, with its snapshots, then its drive, unless a row names the
- * box; false when one does, a delete is refused, or the drive stays attached.
+ * box or it is a recent rollback box; false when it is kept, a delete is refused,
+ * or the drive stays attached. The tag is read here, not trusted from the listing:
+ * a move can tag the box after the listing.
  * No row names what a failed delete leaves, so the cleanup job deletes it once
  * it is 7 days old.
  */
@@ -106,6 +112,8 @@ export async function teardownBox(
 	workspaceDrive?: string | null,
 ): Promise<boolean> {
 	if ((await namedSandboxes([name])).has(name)) return false;
+	const movedAt = await sandboxMovedAt(name);
+	if (movedAt && Date.now() - movedAt < MOVED_BOX_KEEP_MS) return false;
 	if (!(await deleteSandbox(name))) return false;
 	if (!workspaceDrive) return true;
 	return (

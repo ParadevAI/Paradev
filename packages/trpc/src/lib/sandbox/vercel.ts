@@ -156,6 +156,7 @@ type NonResumingSandbox = Pick<
 	| "vcpus"
 	| "expiresAt"
 	| "currentSnapshotId"
+	| "tags"
 	| "domain"
 	| "currentSession"
 	| "update"
@@ -1632,6 +1633,16 @@ export async function listProjectSandboxes(): Promise<ListedSandbox[]> {
 			...(movedAt ? { movedAt } : {}),
 		};
 	});
+}
+
+/** When the box was tagged as a moved workspace's rollback; undefined when it is not, or is gone. */
+export async function sandboxMovedAt(
+	name: string,
+): Promise<number | undefined> {
+	const movedAt = Number(
+		(await getSandbox(name))?.tags?.[SANDBOX_TAG_KEYS.movedAt],
+	);
+	return movedAt || undefined;
 }
 
 /** Every drive in the project; throws if a page fails. */

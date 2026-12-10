@@ -24,7 +24,12 @@ import {
 	isDevDrive,
 	productionDevOf,
 } from "../chats/turns/vercel-boxes";
-import { namedDrives, namedSandboxes, teardownBox } from "./teardown";
+import {
+	MOVED_BOX_KEEP_MS,
+	namedDrives,
+	namedSandboxes,
+	teardownBox,
+} from "./teardown";
 import {
 	DAY_MS,
 	findPastWait,
@@ -39,7 +44,6 @@ const BATCH_SIZE = 100;
 
 /** What nothing in production names goes this long after it was made. */
 export const LEFTOVER_AGE_MS = 7 * DAY_MS;
-export const MOVED_BOX_KEEP_MS = 14 * DAY_MS;
 /**
  * An agents drive younger than this is kept (a release publishes before it
  * records), and so is the previous release's until the current one is this old.

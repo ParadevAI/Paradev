@@ -44,6 +44,8 @@ export class Refusal extends Error {}
 
 export interface Moved {
 	seconds: number;
+	/** Entries, bytes, digest and skipped sockets of the upper, equal on the fork and the drive. */
+	upper: string;
 	upperBytes: number;
 	driveBytes: number;
 	diff: {
@@ -51,6 +53,7 @@ export interface Moved {
 		whiteouts: number;
 		conflicts: string[];
 		statusFromGolden: number;
+		notCopied: string[];
 	};
 }
 
@@ -278,8 +281,10 @@ export async function checkOnFork(
 			.map((match) => match[1])
 			.join("\n"),
 	);
+	const digestOf = (tree: string | undefined) =>
+		tree?.split(" ").slice(0, 3).join(" ");
 	const same = (golden: string | undefined, box: string) =>
-		`${golden !== undefined && golden === box ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (entries bytes digest)`;
+		`${golden !== undefined && digestOf(golden) === digestOf(box) ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (entries bytes digest)`;
 	Object.assign(printed, {
 		"host-ready": `${hostUp.trim() && hostReadyMs <= HOST_READY_LIMIT_MS ? "PASS" : "FAIL"} ${(hostReadyMs / 1000).toFixed(0)} s${hostUp.trim() ? "" : ", host-service not running"}`,
 		home: same(facts.home, home),
