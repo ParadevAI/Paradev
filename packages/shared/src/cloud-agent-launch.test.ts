@@ -19,6 +19,7 @@ describe("cloud agent launch", () => {
 		["claude", true],
 		["pdev", true],
 		["codex", true],
+		["agy", true],
 		["opencode", false],
 		[undefined, false],
 	] as const)("chat support for %s is %s", (agent, supported) => {
