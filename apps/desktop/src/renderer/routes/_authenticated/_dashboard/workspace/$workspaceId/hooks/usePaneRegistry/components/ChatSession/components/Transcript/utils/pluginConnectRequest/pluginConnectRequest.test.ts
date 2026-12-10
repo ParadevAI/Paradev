@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { ToolCall } from "@superset/chat/protocol";
+import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { pluginConnectRequest } from "./pluginConnectRequest";
 
 const CONNECT_URL =
@@ -27,7 +28,7 @@ function authenticateCall(overrides: Partial<ToolCall> = {}): ToolCall {
 
 describe("pluginConnectRequest", () => {
 	test("reads the structured request the proxy returns", () => {
-		const request = {
+		const request: PluginConnectRequest = {
 			plugin: "gmail",
 			connector: "google",
 			connectorLabel: "Google",
