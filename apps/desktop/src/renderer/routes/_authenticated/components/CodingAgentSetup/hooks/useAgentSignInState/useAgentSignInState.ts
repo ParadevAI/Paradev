@@ -10,10 +10,13 @@ import {
 export function useAgentSignInState(
 	agent: CodingAgentId,
 	enabled: boolean,
-): AgentSignInState {
+): AgentSignInState & { isLoading: boolean } {
 	const { activeHostUrl } = useLocalHostService();
 	const logins = useHostUsageLogins(activeHostUrl, enabled, { poll: false });
 	const routerQuery = useHostRouterAccounts(enabled ? activeHostUrl : null);
 	const router = routerQuery.isLoading ? undefined : (routerQuery.data ?? null);
-	return agentSignInState(agent, logins.data, router);
+	return {
+		...agentSignInState(agent, logins.data, router),
+		isLoading: logins.isLoading || routerQuery.isLoading,
+	};
 }

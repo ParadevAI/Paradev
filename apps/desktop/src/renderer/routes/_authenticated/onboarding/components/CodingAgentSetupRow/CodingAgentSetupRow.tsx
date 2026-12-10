@@ -29,25 +29,27 @@ export function CodingAgentSetupRow({ agent }: CodingAgentSetupRowProps) {
 	const installed = status?.installed === true;
 	const signIn = useAgentSignInState(agent, installed);
 	const signedIn = installed && signIn.signedIn === true;
+	const checking = installed && signIn.signedIn === null && signIn.isLoading;
 	const account = signIn.account;
 
 	const signedOutDetail =
 		agent === "claude"
 			? t`Installed · sign in with your Claude account`
 			: t`Installed · sign in with your ChatGPT account`;
-	const detail = !status
-		? t`Checking…`
-		: step === "install"
-			? t`Installing… Nothing else on your Mac changes.`
-			: signedIn
-				? signIn.viaRouter
-					? t`Signed in through Paradev as ${account}`
-					: account
-						? t`Signed in as ${account}`
-						: t`Signed in`
-				: installed
-					? signedOutDetail
-					: t`Not installed · runs your chats and tasks`;
+	const detail =
+		!status || checking
+			? t`Checking…`
+			: step === "install"
+				? t`Installing… Nothing else on your Mac changes.`
+				: signedIn
+					? signIn.viaRouter
+						? t`Signed in through Paradev as ${account}`
+						: account
+							? t`Signed in as ${account}`
+							: t`Signed in`
+					: installed
+						? signedOutDetail
+						: t`Not installed · runs your chats and tasks`;
 
 	return (
 		<SetupRow
@@ -57,6 +59,7 @@ export function CodingAgentSetupRow({ agent }: CodingAgentSetupRowProps) {
 			done={signedIn}
 			actions={
 				status &&
+				!checking &&
 				step === null &&
 				(installed ? (
 					<Button size="sm" onClick={() => setStep("sign-in")}>
