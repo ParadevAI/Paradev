@@ -3,9 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useFeatureFlags } from "posthog-react-native";
 import { useCallback } from "react";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
+import { agentConfigSummary } from "./utils/agentConfigSummary";
 
 export function getHostAgentConfigsQueryKey(machineId: string | null) {
-	return ["host-agent-configs", machineId] as const;
+	return ["host-agent-configs", "summary", machineId] as const;
 }
 
 /**
@@ -48,9 +49,11 @@ export function useHostAgentConfigs({
 		select,
 		queryFn: async () => {
 			if (!hostUrl) throw new Error("no host to list agents from");
-			return getHostServiceClientByUrl(
-				hostUrl,
-			).settings.agentConfigs.list.query();
+			const configs =
+				await getHostServiceClientByUrl(
+					hostUrl,
+				).settings.agentConfigs.list.query();
+			return configs.map(agentConfigSummary);
 		},
 	});
 }

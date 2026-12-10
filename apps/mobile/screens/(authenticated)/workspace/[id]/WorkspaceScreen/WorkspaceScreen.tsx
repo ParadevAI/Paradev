@@ -145,6 +145,7 @@ import {
 	NO_PENDING_PROMPTS,
 	usePendingPromptsStore,
 } from "../stores/pendingPromptsStore";
+import { chatStart, forgetChatStart } from "../utils/chatStarts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { mostRecentTerminalRow } from "../utils/mostRecentTerminalRow";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
@@ -837,6 +838,37 @@ export function WorkspaceScreen() {
 		() => router.setParams({ fresh: undefined }),
 		[router],
 	);
+	const activeTerminalRef = useRef(activeTerminalId);
+	activeTerminalRef.current = activeTerminalId;
+	useEffect(() => {
+		const terminalId = params.fresh;
+		const started = terminalId ? chatStart(terminalId) : null;
+		if (!terminalId || !started) return;
+		let live = true;
+		started.then(
+			(sessionId) => {
+				if (!live) return;
+				router.setParams(
+					activeTerminalRef.current === terminalId
+						? { tab: sessionId, fresh: sessionId }
+						: { fresh: undefined },
+				);
+			},
+			(error: unknown) => {
+				if (!live) return;
+				router.setParams({ fresh: undefined });
+				Alert.alert(
+					t({ message: "Could not start session" }),
+					errorCopy(error),
+				);
+			},
+		);
+		return () => {
+			live = false;
+			if (!usePendingPromptsStore.getState().bySession[terminalId])
+				forgetChatStart(terminalId);
+		};
+	}, [params.fresh, router, t]);
 	const openSession = useCallback(
 		(sessionId: string) => {
 			router.setParams({ tab: sessionId });

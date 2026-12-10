@@ -29,8 +29,8 @@ import {
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
-import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
-import { useHostCompatibility } from "../hooks/useHostCompatibility";
+import { usePendingPromptsStore } from "../stores/pendingPromptsStore";
+import { startChat } from "../utils/chatStarts";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
 
@@ -51,7 +51,6 @@ export function NewSessionSheet() {
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
-	const { hostVersion } = useHostCompatibility(hostUrl);
 
 	const presetsQuery = useHostAgentConfigs({
 		machineId: host?.machineId ?? null,
@@ -140,35 +139,35 @@ export function NewSessionSheet() {
 					workspaceId: workspace.id,
 				});
 				terminalId = created.terminalId;
-			} else if (chatHarness && hostStartsChats(hostVersion)) {
-				const { model } = launchFor(preset);
-				const result = await client.agents.run.mutate({
-					workspaceId: workspace.id,
-					agent: preset.presetId,
-					prompt: "",
-					model: model?.id,
-					surface: "chat",
-				});
-				if (result.chatSessionId) {
-					openDesktopChatTab(client, workspace.id, result.chatSessionId);
-				}
-				terminalId = result.chatSessionId ?? result.sessionId;
-				if (result.chatSessionId) fresh = `&fresh=${terminalId}`;
 			} else if (chatHarness) {
 				const { model, effort } = launchFor(preset);
-				const created = await getChatTransport(hostUrl).createSession({
-					commandId: randomUUID(),
-					workspaceId: workspace.id,
-					harness: chatHarness,
-					modelId: model?.id,
-				});
-				queueChatLaunch(created.sessionId, {
-					content: [],
-					modelLabel: model?.label ?? null,
-					effortLabel: effort?.label ?? null,
-				});
-				openDesktopChatTab(client, workspace.id, created.sessionId);
-				terminalId = created.sessionId;
+				const commandId = randomUUID();
+				const workspaceId = workspace.id;
+				const launchId = randomUUID();
+				terminalId = launchId;
+				void startChat(launchId, () =>
+					getChatTransport(hostUrl)
+						.createSession({
+							commandId,
+							workspaceId,
+							harness: chatHarness,
+							agentConfigId: preset.id,
+							modelId: model?.id,
+							terminalId: launchId,
+						})
+						.then((created) => created.sessionId),
+				).then(
+					(sessionId) => {
+						usePendingPromptsStore.getState().move(launchId, sessionId);
+						queueChatLaunch(sessionId, {
+							content: [],
+							modelLabel: model?.label ?? null,
+							effortLabel: effort?.label ?? null,
+						});
+						openDesktopChatTab(client, workspaceId, sessionId);
+					},
+					() => usePendingPromptsStore.getState().clear(launchId),
+				);
 				fresh = `&fresh=${terminalId}`;
 			} else {
 				const { model, effort } = launchFor(preset);

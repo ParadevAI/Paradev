@@ -48,7 +48,6 @@ function cloudAgentConfig(
 				presetId: preset.presetId,
 				label: preset.label,
 				iconId: preset.presetId,
-				command: preset.command,
 			}
 		: undefined;
 }

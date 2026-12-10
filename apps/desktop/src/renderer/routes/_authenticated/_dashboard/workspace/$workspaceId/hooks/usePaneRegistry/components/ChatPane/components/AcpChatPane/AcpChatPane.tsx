@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { createWhenReachable } from "@superset/chat/client";
 import { acpHarnessForPreset } from "@superset/chat/core";
 import { AGENT_DEFAULT_MODE, type UserContent } from "@superset/chat/protocol";
 import { errorMessage } from "@superset/i18n/errors";
@@ -68,7 +69,6 @@ import { useSessionGoneHandoff } from "./hooks/useSessionGoneHandoff";
 import { useStoredChatSnapshot } from "./hooks/useStoredChatSnapshot";
 import { chatStartFailure } from "./utils/chatStartFailure";
 import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
-import { createWhenReachable } from "./utils/createWhenReachable";
 import { loadUnsentPrompts } from "./utils/loadUnsentPrompts";
 import { missingCodingAgent } from "./utils/missingCodingAgent";
 import {
