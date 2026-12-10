@@ -50,6 +50,7 @@ const row = (n: number, status: WaitStatus = "asleep"): WaitingWorkspace => ({
 const box = (name: string, more: Partial<ListedSandbox> = {}) => ({
 	name,
 	createdAt: NOW - 60 * DAY,
+	drives: [] as string[],
 	...more,
 });
 const drive = (name: string, createdAt = NOW - 60 * DAY) => ({
@@ -327,6 +328,20 @@ describe("the cleanup job", () => {
 		});
 		expect((await counts(deps)).drives).toEqual({ kept: 1, published: 1 });
 		expect(done).toEqual([old]);
+	});
+
+	test("drives: a listing that carries no box's mounts queues no drive", async () => {
+		const { deps, done } = fakeDeps({
+			listSandboxes: async () => [
+				{ name: "ws-live", createdAt: NOW - 60 * DAY },
+			],
+			listDrives: async () => [
+				drive("drive-ws-orphan"),
+				drive(`agent-tools-sfo1-${"a".repeat(12)}`),
+			],
+		});
+		expect((await counts(deps)).drives).toEqual({ kept: 2, published: 0 });
+		expect(done).toEqual([]);
 	});
 
 	test("drives: a template drive a build names is kept, and an unnamed one goes once it is 7 days old", async () => {

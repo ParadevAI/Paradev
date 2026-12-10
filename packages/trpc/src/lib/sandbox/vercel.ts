@@ -1633,7 +1633,9 @@ export async function listProjectSandboxes(): Promise<ListedSandbox[]> {
 	return sandboxes.map((sandbox) => ({
 		name: sandbox.name,
 		createdAt: sandbox.createdAt,
-		drives: Object.values(sandbox.mounts ?? {}).map((mount) => mount.drive),
+		...(sandbox.mounts
+			? { drives: Object.values(sandbox.mounts).map((mount) => mount.drive) }
+			: {}),
 	}));
 }
 

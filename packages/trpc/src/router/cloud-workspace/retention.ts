@@ -147,7 +147,7 @@ async function driveVerdicts(
 	deps: RetentionDeps,
 	drives: Drive[],
 	now: number,
-	mounted = new Set<string>(),
+	mounted: Set<string> | null = new Set(),
 ): Promise<Verdict[]> {
 	const [current, previous] = await deps.recentReleases();
 	const of = (release: { sha: string }, name: string) =>
@@ -166,27 +166,29 @@ async function driveVerdicts(
 		const age = now - drive.createdAt;
 		const keep = drive.currentSandboxName
 			? "a box holds it"
-			: !agents && mounted.has(drive.name)
-				? "a listed box mounts it"
-				: dev
-					? devKeep(drive.name, age, devs, "drive")
-					: rowOwned(drive.name)
-						? named.has(drive.name)
-							? "a workspace row or build names it"
-							: age < LEFTOVER_AGE_MS
-								? "made less than 7 days ago"
-								: undefined
-						: !agents
-							? "not a drive this job owns"
-							: !current
-								? "no current release recorded"
-								: of(current, drive.name)
-									? "the current release's"
-									: previousKept && previous && of(previous, drive.name)
-										? "the previous release's, kept 48 h after the current one"
-										: age < AGENTS_DRIVE_KEEP_MS
-											? "made less than 48 h ago"
-											: undefined;
+			: !mounted
+				? "the listing carries no box's mounts"
+				: !agents && mounted.has(drive.name)
+					? "a listed box mounts it"
+					: dev
+						? devKeep(drive.name, age, devs, "drive")
+						: rowOwned(drive.name)
+							? named.has(drive.name)
+								? "a workspace row or build names it"
+								: age < LEFTOVER_AGE_MS
+									? "made less than 7 days ago"
+									: undefined
+							: !agents
+								? "not a drive this job owns"
+								: !current
+									? "no current release recorded"
+									: of(current, drive.name)
+										? "the current release's"
+										: previousKept && previous && of(previous, drive.name)
+											? "the previous release's, kept 48 h after the current one"
+											: age < AGENTS_DRIVE_KEEP_MS
+												? "made less than 48 h ago"
+												: undefined;
 		return {
 			keep,
 			item: {
@@ -270,7 +272,9 @@ export async function selectCloudWorkspaceRetention({
 			deps,
 			drives,
 			now,
-			new Set(boxes.flatMap((box) => box.drives ?? [])),
+			boxes.some((box) => box.drives)
+				? new Set(boxes.flatMap((box) => box.drives ?? []))
+				: null,
 		),
 	};
 	const counts: Record<string, { kept: number; published: number }> = {};
