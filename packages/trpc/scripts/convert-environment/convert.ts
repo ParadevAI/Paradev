@@ -12,7 +12,6 @@ import {
 	findDrive,
 	getSandbox,
 	INHERITED_IDENTITY,
-	stopSandbox,
 	waitForDriveDetached,
 } from "../../src/lib/sandbox/vercel";
 import {
@@ -244,8 +243,6 @@ export async function moveOnto(
 		src,
 		`rm -rf -- ${dropIdentity ? DRIVE_INHERITED_IDENTITY.join(" ") : ""} ${WORK} && sync`,
 	);
-	await stopSandbox(src);
-	await waitStatus(src, "stopped");
 	await deleteSandbox(src, { madeByCaller: true });
 	return { moved, packages, dropped };
 }

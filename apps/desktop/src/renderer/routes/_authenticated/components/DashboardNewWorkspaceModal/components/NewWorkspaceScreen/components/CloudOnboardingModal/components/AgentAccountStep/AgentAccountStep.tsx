@@ -62,7 +62,10 @@ export function AgentAccountStep({
 			if ("token" in account) await router.addClaudeToken.mutate(account);
 			else
 				await router.addApiKey.mutate({
-					agent: openAgentId === "claude" ? "claude" : "codex",
+					agent:
+						openAgentId === "claude" || openAgentId === "agy"
+							? openAgentId
+							: "codex",
 					key: account.key,
 				});
 			await invalidate();

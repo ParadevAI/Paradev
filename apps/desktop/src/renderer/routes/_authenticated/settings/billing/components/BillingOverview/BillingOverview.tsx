@@ -5,10 +5,13 @@ import {
 	isPaymentFailingStatus,
 	upgradeOffer,
 } from "@superset/shared/billing";
+import { COMPANY } from "@superset/shared/constants";
 import type { BillingPortalFlow } from "@superset/ui/billing-details";
+import { BillingHeader } from "@superset/ui/billing-header";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
+import { LimitReachedBanner } from "@superset/ui/limit-reached-banner";
 import { PageLink } from "@superset/ui/page-link";
 import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
 import { toast } from "@superset/ui/sonner";
@@ -32,7 +35,6 @@ import { PlanChangeDialog } from "../PlanChangeDialog";
 import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
-import { LimitReachedBanner } from "./components/LimitReachedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
 
 interface BillingOverviewProps {
@@ -68,11 +70,16 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const currentMember = members?.find((m) => m.userId === currentUserId);
 	const isOwner = currentMember?.role === "owner";
 
-	const { plan, activePlan } = useCurrentPlan();
+	const { plan, activePlan, isReady, loadFailed, retry } = useCurrentPlan();
 	const activeOrgId = useActiveOrganizationId();
 
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
+	const contact = () => openUrl.mutate(COMPANY.MAIL_TO);
+	const { data: nextCharge } = cloudTrpc.billing.upcomingCharge.useQuery(
+		undefined,
+		{ enabled: plan === "pro" },
+	);
 	const { data: details } = cloudTrpc.billing.details.useQuery(undefined, {
 		enabled: isOwner,
 	});
@@ -133,11 +140,37 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		await startUpgrade();
 	};
 
+	if (loadFailed) {
+		return (
+			<div className="p-6 max-w-4xl w-full flex items-center gap-3 text-sm text-muted-foreground">
+				<Trans>Could not load billing.</Trans>
+				<Button size="sm" variant="outline" onClick={retry}>
+					<Trans>Retry</Trans>
+				</Button>
+			</div>
+		);
+	}
+
+	if (!isReady) {
+		return null;
+	}
+
 	return (
 		<div className="p-6 max-w-4xl w-full space-y-10">
-			<h2 className="text-xl font-semibold">
-				<Trans>Billing</Trans>
-			</h2>
+			<BillingHeader
+				contactLink={
+					<button type="button" onClick={contact}>
+						<Trans>Contact us</Trans>
+					</button>
+				}
+				plansLink={
+					<PageLink>
+						<Link to="/settings/billing/plans">
+							<Trans>All plans</Trans>
+						</Link>
+					</PageLink>
+				}
+			/>
 			{isPaymentFailing && (
 				<PaymentFailedBanner
 					isOwner={isOwner}
@@ -169,33 +202,37 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						nextPlanName={nextPlanName}
 						switchAt={activePlan?.scheduledAt}
 						catalogPlan={current?.plan}
+						nextCharge={nextCharge}
 						seats={usage?.seats ?? null}
 						members={members?.length ?? null}
 					>
-						{plan === "pro" && (cancelAt || isSwitching)
-							? isOwner && (
-									<RestorePlanButton
-										planName={
-											isSwitching ? (currentFamily?.name ?? null) : null
-										}
-										isRestoring={isRestoring}
-										onRestore={handleRestore}
-									/>
-								)
-							: plan !== "enterprise" &&
-								!(plan === "free" && showUpgradeCard) && (
-									<Button
-										variant="outline"
-										size="sm"
-										onClick={() => navigate({ to: "/settings/billing/plans" })}
-									>
-										{plan === "free" ? (
-											<Trans>Upgrade</Trans>
-										) : (
-											<Trans>Change plan</Trans>
-										)}
-									</Button>
-								)}
+						{plan === "pro" && (cancelAt || isSwitching) ? (
+							isOwner && (
+								<RestorePlanButton
+									planName={isSwitching ? (currentFamily?.name ?? null) : null}
+									isRestoring={isRestoring}
+									onRestore={handleRestore}
+								/>
+							)
+						) : plan === "enterprise" ? (
+							<Button variant="outline" size="sm" onClick={contact}>
+								<Trans>Contact us</Trans>
+							</Button>
+						) : (
+							!(plan === "free" && showUpgradeCard) && (
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => navigate({ to: "/settings/billing/plans" })}
+								>
+									{plan === "free" ? (
+										<Trans>Upgrade</Trans>
+									) : (
+										<Trans>Change plan</Trans>
+									)}
+								</Button>
+							)
+						)}
 					</CurrentPlan>
 					{showUpgradeCard && offer && (
 						<UpgradeCard
@@ -203,13 +240,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 							currentFamily={currentFamily}
 							isUpgrading={isUpgrading || membersQuery.isPending}
 							onUpgrade={startUpgrade}
-							plansLink={
-								<PageLink>
-									<Link to="/settings/billing/plans">
-										<Trans>Compare plans</Trans>
-									</Link>
-								</PageLink>
-							}
 						/>
 					)}
 				</>

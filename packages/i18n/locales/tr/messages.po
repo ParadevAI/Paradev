@@ -582,6 +582,11 @@ msgstr "{0} kendi hesaplarında, {1} şirket anahtarlarında, {2} Paradev taraf�
 msgid "{0} options"
 msgstr "{0} seçenekleri"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} planı, {1, plural, one {# koltuk} other {# koltuk}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} proje"
@@ -2746,6 +2751,9 @@ msgstr "Açık tüm terminal oturumları sonlandırılacak ve çalışan host hi
 msgid "All pages"
 msgstr "Tüm sayfalar"
 
+msgid "All plans"
+msgstr "Tüm planlar"
+
 msgid "All plugins"
 msgstr "Tüm eklentiler"
 
@@ -3798,6 +3806,9 @@ msgstr "Faturalandırma"
 msgid "Billing details"
 msgstr "Faturalandırma bilgileri"
 
+msgid "Billing questions?"
+msgstr "Fatura sorunuz mu var?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Faturalandırma bir bulut çalışma alanını başlatmayı reddetti: plan bulut çalışma alanlarını içermiyor veya kuruluş bu dönemdeki tüm bulut kullanımını tüketti. Ayarlar, Faturalandırma bölümüne bakın veya otomasyonu bir cihazda çalıştırın."
 
@@ -4288,9 +4299,9 @@ msgstr "İptal edildi"
 msgid "Cancelled the invite for {name}"
 msgstr "{name} için davet iptal edildi"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "{0} tarihinde iptal edilir."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "{0} tarihinde iptal edilir"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} işlemi yapılamıyor: etkin kuruluş seçili değil. Bir kuruluş seçin veya yeniden oturum açın."
@@ -5215,6 +5226,9 @@ msgstr "Bulut çalışma alanları bunda açılır ve onun Paradev yapılandırm
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Bulut çalışma alanları her ajanı kendi hesabıyla çalıştırır. Kullandığınız ajanları ekleyin. Daha fazlasını daha sonra Ayarlar → Ajanlar bölümünden ekleyebilirsiniz."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Bulut çalışma alanları varsayılan anahtarı kullanır."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Bulut çalışma alanları {agentLabel} çalıştırırken bu hesabı kullanır."
 
@@ -5772,6 +5786,9 @@ msgstr "Destekle iletişime geç"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Sorular, geri bildirim veya destek talepleri için {companyName} ekibiyle iletişime geçin. Bu sayfadan not gönderin ya da hata ve fikirler için GitHub issue'su açın."
 
+msgid "Contact us"
+msgstr "Bize ulaşın"
+
 msgid "Contact Us"
 msgstr "Bize ulaşın"
 
@@ -6179,6 +6196,9 @@ msgstr "Dizin listelenemedi"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "{0} üzerinden ajanlar yüklenemedi"
+
+msgid "Could not load billing."
+msgstr "Faturalandırma yüklenemedi."
 
 msgid "Could not load environments"
 msgstr "Ortamlar yüklenemedi"
@@ -6730,6 +6750,9 @@ msgstr "Tasarım geri bildirimi hazırlanamadı"
 msgid "Couldn't stage file"
 msgstr "Dosya hazırlanamadı"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel} başlatılamadı"
+
 msgid "Couldn't start a new agent session"
 msgstr "Yeni bir ajan oturumu başlatılamadı"
 
@@ -7138,6 +7161,9 @@ msgstr "Kimlik bilgileri sunucuda kalır"
 
 msgid "Credit balance"
 msgstr "Kredi bakiyesi"
+
+msgid "Credit purchase"
+msgstr "Kredi satın alımı"
 
 msgid "Credits"
 msgstr "Krediler"
@@ -17642,9 +17668,17 @@ msgstr "Markdown dosyaları için işleme stili. Tufte, Edward Tufte'nin kitapla
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Açılır menü/menü çubuğu öğelerinde kayıtlı bir kısayolu gösterir"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "{0} tarihinde yenilenir."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "{0} tarihinde {charge} karşılığında yenilenir"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "{0} tarihinde {charge} artı kullanım karşılığında yenilenir"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "{0} tarihinde yenilenir"
 
 msgid "Reopen"
 msgstr "Yeniden aç"
@@ -19390,6 +19424,10 @@ msgstr "Oturum sona erdi"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Oturum sona erdi. Yeni bir kabuk başlatmak için Enter tuşuna basın."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Oturum sınırı"
+
 msgid "Session name"
 msgstr "Oturum adı"
 
@@ -21039,9 +21077,9 @@ msgstr "Çalışma alanı değiştir"
 msgid "Switch Workspace"
 msgstr "Çalışma alanı değiştir"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "{0} tarihinde {nextPlanName} planına geçer."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "{0} tarihinde {nextPlanName} planına geçer"
 
 msgid "Switching…"
 msgstr "Değiştiriliyor…"

@@ -576,6 +576,11 @@ msgstr "{0} — на власних облікових записах, {1} — �
 msgid "{0} options"
 msgstr "Параметри {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Тариф {0}, {1, plural, one {# місце} few {# місця} many {# місць} other {# місця}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "Проєктів: {0}"
@@ -2740,6 +2745,9 @@ msgstr "Усі відкриті сеанси термінала буде зав�
 msgid "All pages"
 msgstr "Усі сторінки"
 
+msgid "All plans"
+msgstr "Усі тарифи"
+
 msgid "All plugins"
 msgstr "Усі плагіни"
 
@@ -3792,6 +3800,9 @@ msgstr "Оплата"
 msgid "Billing details"
 msgstr "Платіжні дані"
 
+msgid "Billing questions?"
+msgstr "Питання щодо оплати?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не дозволила запустити хмарний робочий простір: тариф не містить хмарних робочих просторів, або організація використала все хмарне використання за цей період. Перегляньте Налаштування, Оплата або запустіть автоматизацію на пристрої."
 
@@ -4282,9 +4293,9 @@ msgstr "Скасовано"
 msgid "Cancelled the invite for {name}"
 msgstr "Запрошення для {name} скасовано"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Буде скасовано {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Буде скасовано {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Не вдається {action}: не вибрано активну організацію. Виберіть організацію або увійдіть знову."
@@ -5209,6 +5220,9 @@ msgstr "Хмарні робочі простори відкриваються в
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Хмарні робочі простори запускають кожного агента з його власним обліковим записом. Додайте агентів, якими користуєтеся. Інших можна додати пізніше в «Налаштування → Агенти»."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Хмарні робочі простори використовують ключ за замовчуванням."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Хмарні робочі простори використовують цей обліковий запис, коли запускають {agentLabel}."
 
@@ -5766,6 +5780,9 @@ msgstr "Зв'язатися з підтримкою"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Зв'яжіться з командою {companyName}, якщо маєте запитання, відгук чи запит на підтримку. Напишіть нам із цієї сторінки або створіть issue на GitHub для багів та ідей."
 
+msgid "Contact us"
+msgstr "Зв’язатися з нами"
+
 msgid "Contact Us"
 msgstr "Зв'яжіться з нами"
 
@@ -6173,6 +6190,9 @@ msgstr "Не вдалося отримати вміст папки"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Не вдалося завантажити агентів з {0}"
+
+msgid "Could not load billing."
+msgstr "Не вдалося завантажити дані про оплату."
 
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
@@ -6724,6 +6744,9 @@ msgstr "Не вдалося підготувати відгук щодо диз�
 msgid "Couldn't stage file"
 msgstr "Не вдалося проіндексувати файл"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Не вдалося запустити {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Не вдалося почати новий сеанс агента"
 
@@ -7132,6 +7155,9 @@ msgstr "Облікові дані залишаються на сервері"
 
 msgid "Credit balance"
 msgstr "Баланс кредитів"
+
+msgid "Credit purchase"
+msgstr "Купівля кредитів"
 
 msgid "Credits"
 msgstr "Кредити"
@@ -17636,9 +17662,17 @@ msgstr "Стиль відображення файлів markdown. Tufte вик�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Показує зареєстровану гарячу клавішу в пунктах спадного меню або рядка меню"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Поновлюється {0}."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Поновлюється {0} за {charge}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Поновлюється {0} за {charge} плюс використання"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Поновлюється {0}"
 
 msgid "Reopen"
 msgstr "Відкрити знову"
@@ -19384,6 +19418,10 @@ msgstr "Сеанс завершено"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Сеанс завершено. Натисніть Enter, щоб запустити нову оболонку."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Ліміт сеансу"
+
 msgid "Session name"
 msgstr "Назва сеансу"
 
@@ -21033,9 +21071,9 @@ msgstr "Змінити робочий простір"
 msgid "Switch Workspace"
 msgstr "Змінити робочий простір"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Тариф зміниться на {nextPlanName} {0}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Тариф зміниться на {nextPlanName} {0}"
 
 msgid "Switching…"
 msgstr "Перемикання…"

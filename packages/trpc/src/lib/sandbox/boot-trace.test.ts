@@ -53,20 +53,35 @@ describe("bootBeganSince", () => {
 });
 
 describe("bootPhases", () => {
-	test("runs each stamp to the next and the last to the answer", () => {
+	test("runs each stamp to the next and the last to the answer, which is host.ready when the box did not stamp it", () => {
 		expect(bootPhases({ stamps, answeredAt: 1_789_000_001_300 })).toEqual([
 			{ name: "boot.start", source: "box", at: 1_789_000_000_000, ms: 400 },
 			{ name: "host.exec", source: "box", at: 1_789_000_000_400, ms: 800 },
 			{ name: "host.listening", source: "box", at: 1_789_000_001_200, ms: 100 },
+			{ name: "host.ready", source: "api", at: 1_789_000_001_300, ms: 0 },
+		]);
+	});
+
+	test("keeps the box's own host.ready", () => {
+		const phases = bootPhases({
+			stamps: [...stamps, { phase: "host.ready", at: 1_789_000_001_250 }],
+			answeredAt: 1_789_000_001_300,
+		});
+		expect(phases.filter((phase) => phase.name === "host.ready")).toEqual([
+			{ name: "host.ready", source: "box", at: 1_789_000_001_250, ms: 50 },
 		]);
 	});
 
 	test("never runs a phase backwards when our clock trails the box's", () => {
-		const [last] = bootPhases({
-			stamps: [{ phase: "host.listening", at: 1_789_000_001_200 }],
-			answeredAt: 1_789_000_001_150,
-		});
-		expect(last?.ms).toBe(0);
+		expect(
+			bootPhases({
+				stamps: [{ phase: "host.listening", at: 1_789_000_001_200 }],
+				answeredAt: 1_789_000_001_150,
+			}),
+		).toEqual([
+			{ name: "host.listening", source: "box", at: 1_789_000_001_200, ms: 0 },
+			{ name: "host.ready", source: "api", at: 1_789_000_001_200, ms: 0 },
+		]);
 	});
 });
 

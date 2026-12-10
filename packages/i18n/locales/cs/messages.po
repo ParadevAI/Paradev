@@ -582,6 +582,11 @@ msgstr "{0} na vlastních účtech, {1} na firemních klíčích, {2} hradí Par
 msgid "{0} options"
 msgstr "Možnosti {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Tarif {0}, {1, plural, one {# místo} few {# místa} many {# místa} other {# míst}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projektů"
@@ -2746,6 +2751,9 @@ msgstr "Všechny otevřené relace terminálu budou ukončeny a všechny běží
 msgid "All pages"
 msgstr "Všechny stránky"
 
+msgid "All plans"
+msgstr "Všechny tarify"
+
 msgid "All plugins"
 msgstr "Všechny pluginy"
 
@@ -3798,6 +3806,9 @@ msgstr "Fakturace"
 msgid "Billing details"
 msgstr "Fakturační údaje"
 
+msgid "Billing questions?"
+msgstr "Dotazy k fakturaci?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Fakturace odmítla spustit cloudový pracovní prostor: plán nezahrnuje cloudové pracovní prostory, nebo organizace v tomto období vyčerpala veškeré využití cloudu. Podívejte se do Nastavení, Fakturace, nebo spusťte automatizaci na zařízení."
 
@@ -4288,9 +4299,9 @@ msgstr "Zrušeno"
 msgid "Cancelled the invite for {name}"
 msgstr "Pozvánka pro {name} byla zrušena"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Ruší se {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Ruší se {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Nelze {action}: není vybraná žádná aktivní organizace. Vyberte organizaci nebo se znovu přihlaste."
@@ -5215,6 +5226,9 @@ msgstr "Cloudové pracovní prostory se otevírají v něm a jeho konfigurace Pa
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudové pracovní prostory spouštějí každého agenta pod jeho vlastním účtem. Přidejte agenty, které používáte. Další můžete přidat později v Nastavení → Agenti."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Cloudové pracovní prostory používají výchozí klíč."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloudové pracovní prostory použijí tento účet, když spouštějí {agentLabel}."
 
@@ -5772,6 +5786,9 @@ msgstr "Kontaktovat podporu"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Kontaktujte tým {companyName} s dotazy, zpětnou vazbou nebo žádostí o podporu. Napište nám z této stránky, nebo otevřete GitHub issue pro chyby a nápady."
 
+msgid "Contact us"
+msgstr "Kontaktujte nás"
+
 msgid "Contact Us"
 msgstr "Kontaktujte nás"
 
@@ -6179,6 +6196,9 @@ msgstr "Nepodařilo se vypsat adresář"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Nepodařilo se načíst agenty z {0}"
+
+msgid "Could not load billing."
+msgstr "Fakturaci se nepodařilo načíst."
 
 msgid "Could not load environments"
 msgstr "Nepodařilo se načíst prostředí"
@@ -6730,6 +6750,9 @@ msgstr "Nepodařilo se připravit designovou zpětnou vazbu"
 msgid "Couldn't stage file"
 msgstr "Nepodařilo se připravit soubor"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel} se nepodařilo spustit"
+
 msgid "Couldn't start a new agent session"
 msgstr "Nepodařilo se spustit novou relaci agenta"
 
@@ -7138,6 +7161,9 @@ msgstr "Přihlašovací údaje zůstávají na serveru"
 
 msgid "Credit balance"
 msgstr "Zůstatek kreditu"
+
+msgid "Credit purchase"
+msgstr "Nákup kreditů"
 
 msgid "Credits"
 msgstr "Kredity"
@@ -17642,9 +17668,17 @@ msgstr "Styl vykreslování markdown souborů. Tufte používá elegantní patko
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Vykresluje registrovanou klávesovou zkratku v položkách rozbalovací nabídky / panelu nabídek"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Obnovuje se {0}."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Obnovuje se {0} za {charge}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Obnovuje se {0} za {charge} plus využití"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Obnovuje se {0}"
 
 msgid "Reopen"
 msgstr "Znovu otevřít"
@@ -19390,6 +19424,10 @@ msgstr "Relace skončila"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Relace skončila. Stiskněte Enter a spustí se nový shell."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Limit relace"
+
 msgid "Session name"
 msgstr "Název relace"
 
@@ -21039,9 +21077,9 @@ msgstr "Přepnout pracovní prostor"
 msgid "Switch Workspace"
 msgstr "Přepnout pracovní prostor"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Přejde na {nextPlanName} dne {0}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Přejde na {nextPlanName} dne {0}"
 
 msgid "Switching…"
 msgstr "Přepínání…"

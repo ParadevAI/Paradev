@@ -194,6 +194,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// against `agy models` (agy 1.4.10, 2026-10-29) except the Gemini 4
 			// models, whose family and level ids ship in the binary (Carbon and
 			// Hydrogen since agy 1.4.11) but need a plan that includes them.
+			{ id: "gemini-4-neon", label: "Gemini 4 Neon" },
 			{ id: "gemini-4-carbon", label: "Gemini 4 Carbon" },
 			{ id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
 			{ id: "gemini-4-argon", label: "Gemini 4 Argon" },
@@ -598,6 +599,7 @@ const CURSOR_EFFORT_VARIANTS: Readonly<
 };
 
 const AGY_EFFORT_MODELS = [
+	"gemini-4-neon",
 	"gemini-4-carbon",
 	"gemini-4-hydrogen",
 	"gemini-4-argon",
@@ -707,7 +709,11 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 			{ id: "low", label: "Low", models: AGY_EFFORT_MODELS },
 			{ id: "medium", label: "Medium", models: AGY_EFFORT_MODELS },
 			{ id: "high", label: "High", models: AGY_EFFORT_MODELS },
-			{ id: "xhigh", label: "xHigh", models: ["gemini-4-hydrogen"] },
+			{
+				id: "xhigh",
+				label: "xHigh",
+				models: ["gemini-4-neon", "gemini-4-hydrogen"],
+			},
 		],
 	},
 	{

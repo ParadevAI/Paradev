@@ -160,4 +160,28 @@ describe("createRelaySocket", () => {
 		expect(tokensSeen[0]).toBe("psk-1");
 		server.stop(true);
 	});
+
+	it("dials a reconnect() that lands while the stopped check is in flight", async () => {
+		let status = 410;
+		const { server, opened, port } = makeServer(() => status);
+		const answer = Promise.withResolvers<boolean>();
+		let asked = 0;
+		let stopped = 0;
+		socket = createRelaySocket({
+			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
+			getToken: () => "tok",
+			isStopped: () => {
+				asked++;
+				return answer.promise;
+			},
+			onStopped: () => stopped++,
+		});
+		await waitFor(() => asked === 1);
+		status = 200;
+		socket.reconnect();
+		answer.resolve(true);
+		await waitFor(() => opened.count === 1);
+		expect(stopped).toBe(0);
+		server.stop(true);
+	});
 });
