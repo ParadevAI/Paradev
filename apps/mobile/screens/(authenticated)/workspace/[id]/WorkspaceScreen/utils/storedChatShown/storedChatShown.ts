@@ -20,5 +20,6 @@ export function storedChatShown({
 	if (sessionId === null || !fits) return null;
 	if (storedLoaded) return "chat";
 	if (!hostKnown && !waking) return null;
-	return chat === null ? "pending" : chat ? "chat" : null;
+	if (chat) return "chat";
+	return chat === null || !hostKnown ? "pending" : null;
 }

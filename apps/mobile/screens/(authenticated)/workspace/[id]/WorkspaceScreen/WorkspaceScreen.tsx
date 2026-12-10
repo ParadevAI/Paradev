@@ -1689,7 +1689,7 @@ export function WorkspaceScreen() {
 						}
 						workspaceId={id}
 					/>
-				) : storedChatView === "pending" ? (
+				) : storedChatView === "pending" && !sandboxUnreachable ? (
 					<Centered>
 						<ActivityIndicator />
 					</Centered>
