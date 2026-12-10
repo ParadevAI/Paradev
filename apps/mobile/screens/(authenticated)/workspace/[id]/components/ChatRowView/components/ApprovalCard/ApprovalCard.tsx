@@ -96,7 +96,7 @@ export function ApprovalCard({
 		if (!onRespond) return;
 		setSending(true);
 		const opened =
-			link && decision.type === "accept"
+			link && openable && decision.type === "accept"
 				? Linking.openURL(link)
 				: Promise.resolve();
 		void opened

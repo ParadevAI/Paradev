@@ -7,25 +7,19 @@ import { forwardRef, useImperativeHandle, useRef } from "react";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { useOpenLink } from "@/hooks/useOpenLink";
 import type { PageFrameHandle, PageFrameProps } from "./PageFrame.types";
+import { frameNavigation, originOf } from "./utils/frameNavigation";
 
 const BRIDGE = `(() => {
 	if (window.__supersetCommentBridge) return;
 	window.__supersetCommentBridge = true;
 	window.addEventListener("message", (event) => {
+		if (event.source !== window) return;
 		const data = event.data;
 		if (!data || data.channel !== ${JSON.stringify(FRAME_CHANNEL)}) return;
 		window.ReactNativeWebView.postMessage(JSON.stringify(data));
 	});
 })();
 true;`;
-
-function sameOrigin(url: string, src: string): boolean {
-	try {
-		return new URL(url).origin === new URL(src).origin;
-	} catch {
-		return false;
-	}
-}
 
 export const PageFrame = forwardRef<PageFrameHandle, PageFrameProps>(
 	function PageFrame({ src, insetTop, onMessage, onLoadEnd, onError }, ref) {
@@ -35,14 +29,17 @@ export const PageFrame = forwardRef<PageFrameHandle, PageFrameProps>(
 		useImperativeHandle(ref, () => ({
 			send: (message) => {
 				const payload = JSON.stringify({ channel: HOST_CHANNEL, ...message });
+				const origin = originOf(src);
+				if (!origin) return;
 				webViewRef.current?.injectJavaScript(
-					`window.postMessage(${payload}, "*"); true;`,
+					`window.postMessage(${payload}, ${JSON.stringify(origin)}); true;`,
 				);
 			},
 			reload: () => webViewRef.current?.reload(),
 		}));
 
 		const handleMessage = (event: WebViewMessageEvent) => {
+			if (originOf(event.nativeEvent.url) !== originOf(src)) return;
 			let data: FrameMessage;
 			try {
 				data = JSON.parse(event.nativeEvent.data) as FrameMessage;
@@ -66,12 +63,11 @@ export const PageFrame = forwardRef<PageFrameHandle, PageFrameProps>(
 				contentInset={{ top: insetTop, left: 0, right: 0, bottom: 0 }}
 				contentInsetAdjustmentBehavior="never"
 				automaticallyAdjustContentInsets={false}
+				originWhitelist={["*"]}
 				onShouldStartLoadWithRequest={(request) => {
-					if (!request.isTopFrame) return true;
-					if (sameOrigin(request.url, src)) return true;
-					if (request.navigationType !== "click") return true;
-					openLink(request.url);
-					return false;
+					const decision = frameNavigation(request, src);
+					if (decision === "open") openLink(request.url);
+					return decision === "load";
 				}}
 				allowsInlineMediaPlayback
 			/>

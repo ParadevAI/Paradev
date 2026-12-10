@@ -9,6 +9,7 @@ import { getJwt } from "../auth/client";
 import { deadlineFetch, transportRetryLink } from "../errors";
 import { getRelayUrl } from "../host/client";
 import { getSandboxAccess, sandboxToken } from "../sandbox-access";
+import { hostBearer } from "./host-bearer";
 
 export type HostServiceClient = TRPCClient<AppRouter>;
 
@@ -60,9 +61,11 @@ export function getHostServiceClientByUrl(hostUrl: string): HostServiceClient {
 				transformer: superjson,
 				headers: () => {
 					const headers: Record<string, string> = {};
-					// A sandbox's host-service checks the token the cloud signed for
-					// it; a relay-reached host takes the user's JWT.
-					const bearer = sandboxToken(hostUrl) ?? getJwt();
+					const bearer = hostBearer(hostUrl, {
+						relayUrl: getRelayUrl,
+						sandboxToken: sandboxToken(hostUrl),
+						jwt: getJwt(),
+					});
 					if (bearer) headers.Authorization = `Bearer ${bearer}`;
 					return headers;
 				},

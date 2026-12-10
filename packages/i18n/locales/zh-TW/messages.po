@@ -1952,6 +1952,9 @@ msgstr "我有個忍不住的習慣：半夜醒來有了想法，就開啟應用
 msgid "A host must have at least one owner."
 msgstr "主機必須至少有一位擁有者。"
 
+msgid "A link asked to turn on the microphone."
+msgstr "有連結要求開啟麥克風。"
+
 msgid "A living reference of every component exported from"
 msgstr "一份持續更新的參考，收錄了從"
 
@@ -2857,6 +2860,9 @@ msgstr "允許此操作？"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "允許此頁面使用 {pluginLabel}？"
+
+msgid "Allow this voice action?"
+msgstr "允許此語音操作嗎？"
 
 msgid "Allowed"
 msgstr "已允許"
@@ -6933,11 +6939,17 @@ msgstr "建立一個任務，修復登入的bug"
 msgid "Create a task to kick off your first agent session."
 msgstr "建立一個任務，開啟你的第一次代理程式會話。"
 
+msgid "Create a task?"
+msgstr "建立任務？"
+
 msgid "Create a team"
 msgstr "建立團隊"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "在我的MacBook上為認證功能建立一個工作區"
+
+msgid "Create a workspace?"
+msgstr "建立工作區？"
 
 msgid "Create account"
 msgstr "建立帳戶"
@@ -18035,6 +18047,9 @@ msgstr "重建堆疊"
 msgid "Restart"
 msgstr "重啟"
 
+msgid "Restart {workspace}?"
+msgstr "重啟 {workspace}？"
+
 msgid "Restart all terminals?"
 msgstr "重啟所有終端？"
 
@@ -19365,6 +19380,9 @@ msgstr "自行託管"
 msgid "Send"
 msgstr "傳送"
 
+msgid "Send a message in {workspace}?"
+msgstr "在 {workspace} 中傳送訊息？"
+
 msgid "Send a message to start this chat."
 msgstr "傳送訊息以開始此聊天。"
 
@@ -20667,6 +20685,9 @@ msgstr "每日新增星標"
 msgid "Stars gained per week"
 msgstr "每週新增星標"
 
+msgid "Start"
+msgstr "開始"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "開始日期"
@@ -20701,6 +20722,9 @@ msgstr "在雲端工作區中啟動代理程式，即使闔上筆電也會繼續
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "依排程、根據你所用工具中的事件，或透過 webhook 啟動代理程式。每次執行都會開啟一個可供你檢視的工作區。"
+
+msgid "Start an agent in {workspace}?"
+msgstr "在 {workspace} 中啟動代理程式？"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "啟動一個代理程式或終端，開始在此工作區中工作。"
@@ -20743,6 +20767,9 @@ msgstr "啟動指令碼"
 
 msgid "Start voice mode"
 msgstr "開始語音模式"
+
+msgid "Start voice mode?"
+msgstr "開始語音模式？"
 
 msgid "Start with the work."
 msgstr "從工作本身開始。"
@@ -20895,6 +20922,9 @@ msgstr "停止 {label}"
 
 msgid "Stop {name}"
 msgstr "停止 {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "停止 {workspace} 中的代理程式？"
 
 msgid "Stop dictation"
 msgstr "停止語音輸入"

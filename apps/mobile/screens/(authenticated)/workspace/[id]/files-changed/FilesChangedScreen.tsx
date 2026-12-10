@@ -10,7 +10,6 @@ import type { ViewInstance } from "react-native";
 import {
 	ActivityIndicator,
 	Alert,
-	Linking,
 	PanResponder,
 	RefreshControl,
 	Share,
@@ -31,6 +30,7 @@ import { env } from "@/lib/env";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
+import { openUrl } from "@/lib/open-url";
 import { posthog } from "@/lib/posthog";
 import {
 	anchorOf,
@@ -690,7 +690,7 @@ export function FilesChangedScreen() {
 						{pullRequest ? (
 							<HeaderToolbar.MenuAction
 								icon="openExternal"
-								onPress={() => void Linking.openURL(pullRequest.url)}
+								onPress={() => openUrl(pullRequest.url)}
 							>
 								{t({
 									message: "Open on GitHub",

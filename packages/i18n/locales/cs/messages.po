@@ -1952,6 +1952,9 @@ msgstr "Mám takový zlozvyk: probudím se uprostřed noci s nápadem a otevřu 
 msgid "A host must have at least one owner."
 msgstr "Host musí mít alespoň jednoho vlastníka."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Odkaz žádá o zapnutí mikrofonu."
+
 msgid "A living reference of every component exported from"
 msgstr "Živá reference všech komponent exportovaných z"
 
@@ -2857,6 +2860,9 @@ msgstr "Povolit tuto akci?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Povolit této stránce používat {pluginLabel}?"
+
+msgid "Allow this voice action?"
+msgstr "Povolit tuto hlasovou akci?"
 
 msgid "Allowed"
 msgstr "Povoleno"
@@ -6933,11 +6939,17 @@ msgstr "Vytvoř úkol na opravu chyby v přihlašování"
 msgid "Create a task to kick off your first agent session."
 msgstr "Vytvořte úkol a rozjeďte svou první relaci agenta."
 
+msgid "Create a task?"
+msgstr "Vytvořit úkol?"
+
 msgid "Create a team"
 msgstr "Vytvořit tým"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Vytvoř na mém MacBooku pracovní prostor pro funkci auth"
+
+msgid "Create a workspace?"
+msgstr "Vytvořit pracovní prostor?"
 
 msgid "Create account"
 msgstr "Vytvořit účet"
@@ -18035,6 +18047,9 @@ msgstr "Přeskládat"
 msgid "Restart"
 msgstr "Restartovat"
 
+msgid "Restart {workspace}?"
+msgstr "Restartovat {workspace}?"
+
 msgid "Restart all terminals?"
 msgstr "Restartovat všechny terminály?"
 
@@ -19365,6 +19380,9 @@ msgstr "Vlastní hosting"
 msgid "Send"
 msgstr "Odeslat"
 
+msgid "Send a message in {workspace}?"
+msgstr "Odeslat zprávu v {workspace}?"
+
 msgid "Send a message to start this chat."
 msgstr "Pošlete zprávu a začněte tento chat."
 
@@ -20667,6 +20685,9 @@ msgstr "Získané hvězdy za den"
 msgid "Stars gained per week"
 msgstr "Získané hvězdy za týden"
 
+msgid "Start"
+msgstr "Spustit"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Začátek"
@@ -20701,6 +20722,9 @@ msgstr "Spouštějte agenty v cloudových pracovních prostorech, které běží
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Spusťte agenta podle plánu, při události ve vašich nástrojích nebo přes webhook. Každý běh otevře pracovní prostor, který můžete zkontrolovat."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Spustit agenta v {workspace}?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Spusťte agenta nebo terminál a začněte v tomto pracovním prostoru pracovat."
@@ -20743,6 +20767,9 @@ msgstr "Spouštěcí skript"
 
 msgid "Start voice mode"
 msgstr "Spustit hlasový režim"
+
+msgid "Start voice mode?"
+msgstr "Spustit hlasový režim?"
 
 msgid "Start with the work."
 msgstr "Začněte prací."
@@ -20895,6 +20922,9 @@ msgstr "Zastavit {label}"
 
 msgid "Stop {name}"
 msgstr "Zastavit {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Zastavit agenta v {workspace}?"
 
 msgid "Stop dictation"
 msgstr "Zastavit diktování"

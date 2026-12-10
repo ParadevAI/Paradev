@@ -10,7 +10,11 @@ import {
 } from "../applyUiDirective/applyUiDirective";
 import { RealtimeClient, type ToolCallRequest } from "../client/RealtimeClient";
 import { describeScreen } from "../screenContext";
-import { executeTool, toolSubject } from "../tools/executeTool";
+import {
+	executeTool,
+	type ToolContext,
+	toolSubject,
+} from "../tools/executeTool";
 import type { VoiceData, VoiceWorkspace } from "../tools/types";
 import type { RealtimeTransport } from "../transport/RealtimeTransport";
 import type { useVoiceLevelsStore } from "../voiceLevelsStore";
@@ -43,6 +47,7 @@ export interface VoiceSessionDeps {
 	) => () => void;
 	newId: () => string;
 	now: () => number;
+	confirmWrite: ToolContext["confirmWrite"];
 }
 
 /**
@@ -272,6 +277,7 @@ export class VoiceSessionController {
 			getPathname: this.deps.getPathname,
 			watchSession: (workspace, terminalId) =>
 				this.watchSession(workspace, terminalId),
+			confirmWrite: this.deps.confirmWrite,
 		});
 		const failed =
 			typeof result.output === "object" &&

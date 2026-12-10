@@ -1,9 +1,10 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { PostHogMaskView } from "posthog-react-native";
 import { useMemo, useState } from "react";
-import { Linking, Pressable, useWindowDimensions, View } from "react-native";
+import { Pressable, useWindowDimensions, View } from "react-native";
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
 import { Text } from "@/components/ui/text";
+import { openUrl } from "@/lib/open-url";
 import { FadeOut } from "./components/FadeOut";
 import { DESCRIPTION_MARKDOWN_STYLE } from "./constants";
 import { stripHtml } from "./utils/stripHtml";
@@ -48,7 +49,7 @@ export function PullRequestDescription({ body }: { body: string }) {
 						markdown={markdown}
 						markdownStyle={DESCRIPTION_MARKDOWN_STYLE}
 						onLinkPress={(event) => {
-							void Linking.openURL(event.url);
+							openUrl(event.url);
 						}}
 						selectable
 					/>

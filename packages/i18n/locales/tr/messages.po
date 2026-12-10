@@ -1952,6 +1952,9 @@ msgstr "Gece yarısı bir fikirle uyanıp uygulamayı açmak gibi suçlu hissett
 msgid "A host must have at least one owner."
 msgstr "Bir host'un en az bir sahibi olmalıdır."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Bir bağlantı mikrofonu açmak istiyor."
+
 msgid "A living reference of every component exported from"
 msgstr "Şuradan dışa aktarılan her bileşenin canlı referansı:"
 
@@ -2857,6 +2860,9 @@ msgstr "Bu işleme izin verilsin mi?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Bu sayfanın {pluginLabel} kullanmasına izin verilsin mi?"
+
+msgid "Allow this voice action?"
+msgstr "Bu sesli işleme izin verilsin mi?"
 
 msgid "Allowed"
 msgstr "İzin verildi"
@@ -6933,11 +6939,17 @@ msgstr "Oturum açma hatasını düzeltmek için bir görev oluştur"
 msgid "Create a task to kick off your first agent session."
 msgstr "İlk ajan oturumunuzu başlatmak için bir görev oluşturun."
 
+msgid "Create a task?"
+msgstr "Görev oluşturulsun mu?"
+
 msgid "Create a team"
 msgstr "Takım oluştur"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "MacBook'umda auth özelliği için bir çalışma alanı oluştur"
+
+msgid "Create a workspace?"
+msgstr "Çalışma alanı oluşturulsun mu?"
 
 msgid "Create account"
 msgstr "Hesap oluştur"
@@ -18035,6 +18047,9 @@ msgstr "Yeniden yığ"
 msgid "Restart"
 msgstr "Yeniden başlat"
 
+msgid "Restart {workspace}?"
+msgstr "{workspace} yeniden başlatılsın mı?"
+
 msgid "Restart all terminals?"
 msgstr "Tüm terminaller yeniden başlatılsın mı?"
 
@@ -19365,6 +19380,9 @@ msgstr "Kendi sunucunuzda"
 msgid "Send"
 msgstr "Gönder"
 
+msgid "Send a message in {workspace}?"
+msgstr "{workspace} içinde mesaj gönderilsin mi?"
+
 msgid "Send a message to start this chat."
 msgstr "Bu sohbeti başlatmak için bir mesaj gönderin."
 
@@ -20667,6 +20685,9 @@ msgstr "Gün başına kazanılan yıldız"
 msgid "Stars gained per week"
 msgstr "Hafta başına kazanılan yıldız"
 
+msgid "Start"
+msgstr "Başlat"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Başlangıç"
@@ -20701,6 +20722,9 @@ msgstr "Dizüstü bilgisayarınız kapalıyken de çalışmaya devam eden bulut 
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Bir ajanı zamanlamayla, araçlarınızdaki bir olayla veya bir webhook ile başlatın. Her çalıştırma inceleyebileceğiniz bir çalışma alanı açar."
+
+msgid "Start an agent in {workspace}?"
+msgstr "{workspace} içinde bir ajan başlatılsın mı?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Bu çalışma alanında çalışmaya başlamak için bir ajan veya terminal başlatın."
@@ -20743,6 +20767,9 @@ msgstr "Başlangıç betiği"
 
 msgid "Start voice mode"
 msgstr "Sesli modu başlat"
+
+msgid "Start voice mode?"
+msgstr "Sesli mod başlatılsın mı?"
 
 msgid "Start with the work."
 msgstr "İşle başlayın."
@@ -20895,6 +20922,9 @@ msgstr "{label} öğesini durdur"
 
 msgid "Stop {name}"
 msgstr "{name} öğesini durdur"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "{workspace} içindeki ajan durdurulsun mu?"
 
 msgid "Stop dictation"
 msgstr "Sesle yazmayı durdur"

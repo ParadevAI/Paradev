@@ -1,11 +1,11 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import * as Linking from "expo-linking";
 import { ExternalLinkIcon, GlobeIcon } from "lucide-react-native";
 import { Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
+import { openUrl } from "@/lib/open-url";
 import { Loader } from "./loader";
 import { ToolCallRow } from "./tool-call-row";
 
@@ -63,7 +63,7 @@ export const WebSearchTool = ({
 							accessibilityRole="link"
 							className="flex-row items-start gap-2 px-2.5 py-1.5 active:bg-muted/30"
 							key={`${result.url}-${idx}`}
-							onPress={() => Linking.openURL(result.url)}
+							onPress={() => openUrl(result.url)}
 						>
 							<Icon
 								as={ExternalLinkIcon}

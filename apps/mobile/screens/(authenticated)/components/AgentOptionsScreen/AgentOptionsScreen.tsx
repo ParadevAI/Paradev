@@ -11,6 +11,7 @@ import { posthog } from "@/lib/posthog";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { OptionRow } from "@/screens/(authenticated)/components/OptionRow";
 import { useAgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import { useMachineHostUrl } from "@/screens/(authenticated)/hooks/useMachineHostUrl";
 import { SectionLabel } from "./components/SectionLabel";
 
 /**
@@ -26,7 +27,7 @@ export function AgentOptionsScreen({
 	groupHref: (params: {
 		presetId: string;
 		group: string;
-		hostUrl?: string;
+		machineId?: string;
 		projectId?: string;
 		agent?: string;
 	}) => Href;
@@ -35,14 +36,15 @@ export function AgentOptionsScreen({
 	const router = useRouter();
 	const theme = useTheme();
 	const insets = useSafeAreaInsets();
-	const { presetId, agentLabel, hostUrl, agent, projectId } =
+	const { presetId, agentLabel, machineId, agent, projectId } =
 		useLocalSearchParams<{
 			presetId?: string;
-			hostUrl?: string;
+			machineId?: string;
 			projectId?: string;
 			agent?: string;
 			agentLabel?: string;
 		}>();
+	const hostUrl = useMachineHostUrl(machineId);
 	const launchPresetId = presetId || null;
 	const {
 		models,
@@ -118,7 +120,7 @@ export function AgentOptionsScreen({
 									groupHref({
 										presetId: launchPresetId ?? "",
 										group,
-										hostUrl,
+										machineId,
 										projectId,
 										agent,
 									}),

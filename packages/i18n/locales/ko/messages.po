@@ -1952,6 +1952,9 @@ msgstr "한밤중에 아이디어가 떠올라 잠에서 깨면 앱을 여는 �
 msgid "A host must have at least one owner."
 msgstr "호스트에는 소유자가 한 명 이상 있어야 합니다."
 
+msgid "A link asked to turn on the microphone."
+msgstr "링크가 마이크를 켜려고 합니다."
+
 msgid "A living reference of every component exported from"
 msgstr "다음 패키지에서 내보낸 모든 컴포넌트의 살아 있는 레퍼런스:"
 
@@ -2857,6 +2860,9 @@ msgstr "이 작업을 허용할까요?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "이 페이지에서 {pluginLabel}을(를) 사용하도록 허용할까요?"
+
+msgid "Allow this voice action?"
+msgstr "이 음성 작업을 허용할까요?"
 
 msgid "Allowed"
 msgstr "허용됨"
@@ -6933,11 +6939,17 @@ msgstr "로그인 버그를 고치는 작업을 만들어 줘"
 msgid "Create a task to kick off your first agent session."
 msgstr "첫 에이전트 세션을 시작할 작업을 만드세요."
 
+msgid "Create a task?"
+msgstr "작업을 만들까요?"
+
 msgid "Create a team"
 msgstr "팀 만들기"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "내 MacBook에 인증 기능용 워크스페이스를 만들어 줘"
+
+msgid "Create a workspace?"
+msgstr "워크스페이스를 만들까요?"
 
 msgid "Create account"
 msgstr "계정 만들기"
@@ -18035,6 +18047,9 @@ msgstr "리스택"
 msgid "Restart"
 msgstr "다시 시작"
 
+msgid "Restart {workspace}?"
+msgstr "{workspace}을(를) 다시 시작할까요?"
+
 msgid "Restart all terminals?"
 msgstr "모든 터미널을 다시 시작할까요?"
 
@@ -19365,6 +19380,9 @@ msgstr "셀프 호스팅"
 msgid "Send"
 msgstr "보내기"
 
+msgid "Send a message in {workspace}?"
+msgstr "{workspace}에서 메시지를 보낼까요?"
+
 msgid "Send a message to start this chat."
 msgstr "메시지를 보내 이 채팅을 시작하세요."
 
@@ -20667,6 +20685,9 @@ msgstr "하루에 늘어난 스타"
 msgid "Stars gained per week"
 msgstr "한 주에 늘어난 스타"
 
+msgid "Start"
+msgstr "시작"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "시작일"
@@ -20701,6 +20722,9 @@ msgstr "노트북을 닫아도 계속 실행되는 클라우드 워크스페이�
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "일정, 도구의 이벤트, 또는 웹훅으로 에이전트를 시작하세요. 실행마다 검토할 수 있는 워크스페이스가 열립니다."
+
+msgid "Start an agent in {workspace}?"
+msgstr "{workspace}에서 에이전트를 시작할까요?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "에이전트나 터미널을 시작해 이 워크스페이스에서 작업을 시작하세요."
@@ -20743,6 +20767,9 @@ msgstr "시작 스크립트"
 
 msgid "Start voice mode"
 msgstr "음성 모드 시작"
+
+msgid "Start voice mode?"
+msgstr "음성 모드를 시작할까요?"
 
 msgid "Start with the work."
 msgstr "할 일에서 시작하세요."
@@ -20895,6 +20922,9 @@ msgstr "{label} 중지"
 
 msgid "Stop {name}"
 msgstr "{name} 중지"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "{workspace}의 에이전트를 중지할까요?"
 
 msgid "Stop dictation"
 msgstr "받아쓰기 중지"

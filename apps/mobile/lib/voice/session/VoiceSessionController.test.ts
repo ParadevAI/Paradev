@@ -143,6 +143,7 @@ function build(options: { failConnect?: boolean; pathname?: string } = {}) {
 		},
 		newId: () => `id-${++ids}`,
 		now: () => 5_000,
+		confirmWrite: async () => true,
 	});
 	return { controller, transports, routes, nudge: () => nudge };
 }

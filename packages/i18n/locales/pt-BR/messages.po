@@ -1952,6 +1952,9 @@ msgstr "Tenho o mau hábito de acordar com uma ideia no meio da noite e abrir o 
 msgid "A host must have at least one owner."
 msgstr "Um host precisa ter pelo menos um proprietário."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Um link quer ligar o microfone."
+
 msgid "A living reference of every component exported from"
 msgstr "Uma referência viva de todos os componentes exportados de"
 
@@ -2857,6 +2860,9 @@ msgstr "Permitir esta ação?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Permitir que esta página use {pluginLabel}?"
+
+msgid "Allow this voice action?"
+msgstr "Permitir esta ação de voz?"
 
 msgid "Allowed"
 msgstr "Permitido"
@@ -6933,11 +6939,17 @@ msgstr "Crie uma tarefa para corrigir o bug de login"
 msgid "Create a task to kick off your first agent session."
 msgstr "Crie uma tarefa para iniciar sua primeira sessão de agente."
 
+msgid "Create a task?"
+msgstr "Criar uma tarefa?"
+
 msgid "Create a team"
 msgstr "Criar uma equipe"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Crie uma área de trabalho para a funcionalidade de autenticação no meu MacBook"
+
+msgid "Create a workspace?"
+msgstr "Criar uma área de trabalho?"
 
 msgid "Create account"
 msgstr "Criar conta"
@@ -18035,6 +18047,9 @@ msgstr "Reempilhar"
 msgid "Restart"
 msgstr "Reiniciar"
 
+msgid "Restart {workspace}?"
+msgstr "Reiniciar {workspace}?"
+
 msgid "Restart all terminals?"
 msgstr "Reiniciar todos os terminais?"
 
@@ -19365,6 +19380,9 @@ msgstr "Auto-hospedado"
 msgid "Send"
 msgstr "Enviar"
 
+msgid "Send a message in {workspace}?"
+msgstr "Enviar uma mensagem em {workspace}?"
+
 msgid "Send a message to start this chat."
 msgstr "Envie uma mensagem para iniciar este chat."
 
@@ -20667,6 +20685,9 @@ msgstr "Estrelas ganhas por dia"
 msgid "Stars gained per week"
 msgstr "Estrelas ganhas por semana"
 
+msgid "Start"
+msgstr "Iniciar"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Início"
@@ -20701,6 +20722,9 @@ msgstr "Inicie agentes em áreas de trabalho na nuvem que continuam rodando com 
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Inicie um agente por agenda, por um evento nas suas ferramentas ou por um webhook. Cada execução abre uma área de trabalho que você pode revisar."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Iniciar um agente em {workspace}?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Inicie um agente ou um terminal para começar a trabalhar nesta área de trabalho."
@@ -20743,6 +20767,9 @@ msgstr "Script de inicialização"
 
 msgid "Start voice mode"
 msgstr "Iniciar o modo de voz"
+
+msgid "Start voice mode?"
+msgstr "Iniciar o modo de voz?"
 
 msgid "Start with the work."
 msgstr "Comece pelo trabalho."
@@ -20895,6 +20922,9 @@ msgstr "Parar {label}"
 
 msgid "Stop {name}"
 msgstr "Parar {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Parar um agente em {workspace}?"
 
 msgid "Stop dictation"
 msgstr "Parar ditado"

@@ -1952,6 +1952,9 @@ msgstr "Tôi có thói quen khó bỏ là tỉnh giấc giữa đêm với một
 msgid "A host must have at least one owner."
 msgstr "Mỗi host phải có ít nhất một chủ sở hữu."
 
+msgid "A link asked to turn on the microphone."
+msgstr "Một liên kết muốn bật micrô."
+
 msgid "A living reference of every component exported from"
 msgstr "Tài liệu tham chiếu sống của mọi component được export từ"
 
@@ -2857,6 +2860,9 @@ msgstr "Cho phép thao tác này?"
 
 msgid "Allow this page to use {pluginLabel}?"
 msgstr "Cho phép trang này sử dụng {pluginLabel}?"
+
+msgid "Allow this voice action?"
+msgstr "Cho phép thao tác giọng nói này?"
 
 msgid "Allowed"
 msgstr "Đã cho phép"
@@ -6933,11 +6939,17 @@ msgstr "Tạo một tác vụ để sửa lỗi đăng nhập"
 msgid "Create a task to kick off your first agent session."
 msgstr "Tạo một tác vụ để khởi động phiên agent đầu tiên của bạn."
 
+msgid "Create a task?"
+msgstr "Tạo tác vụ?"
+
 msgid "Create a team"
 msgstr "Tạo một nhóm"
 
 msgid "Create a workspace for the auth feature on my MacBook"
 msgstr "Tạo một workspace cho tính năng xác thực trên MacBook của tôi"
+
+msgid "Create a workspace?"
+msgstr "Tạo workspace?"
 
 msgid "Create account"
 msgstr "Tạo tài khoản"
@@ -18035,6 +18047,9 @@ msgstr "Restack"
 msgid "Restart"
 msgstr "Khởi động lại"
 
+msgid "Restart {workspace}?"
+msgstr "Khởi động lại {workspace}?"
+
 msgid "Restart all terminals?"
 msgstr "Khởi động lại toàn bộ terminal?"
 
@@ -19365,6 +19380,9 @@ msgstr "Tự lưu trữ"
 msgid "Send"
 msgstr "Gửi"
 
+msgid "Send a message in {workspace}?"
+msgstr "Gửi tin nhắn trong {workspace}?"
+
 msgid "Send a message to start this chat."
 msgstr "Gửi tin nhắn để bắt đầu cuộc trò chuyện này."
 
@@ -20667,6 +20685,9 @@ msgstr "Số star tăng mỗi ngày"
 msgid "Stars gained per week"
 msgstr "Số star tăng mỗi tuần"
 
+msgid "Start"
+msgstr "Bắt đầu"
+
 msgctxt "project date"
 msgid "Start"
 msgstr "Bắt đầu"
@@ -20701,6 +20722,9 @@ msgstr "Khởi chạy agent trong không gian làm việc đám mây, vẫn ti�
 
 msgid "Start an agent from a schedule, an event in your tools, or a webhook. Each run opens a workspace you can review."
 msgstr "Khởi chạy agent theo lịch, theo sự kiện trong công cụ của bạn hoặc qua webhook. Mỗi lượt chạy mở một workspace để bạn xem lại."
+
+msgid "Start an agent in {workspace}?"
+msgstr "Bắt đầu agent trong {workspace}?"
 
 msgid "Start an agent or a terminal to begin working in this workspace."
 msgstr "Hãy khởi động một agent hoặc terminal để bắt đầu làm việc trong workspace này."
@@ -20743,6 +20767,9 @@ msgstr "Script khởi động"
 
 msgid "Start voice mode"
 msgstr "Bắt đầu chế độ giọng nói"
+
+msgid "Start voice mode?"
+msgstr "Bắt đầu chế độ giọng nói?"
 
 msgid "Start with the work."
 msgstr "Bắt đầu từ công việc."
@@ -20895,6 +20922,9 @@ msgstr "Dừng {label}"
 
 msgid "Stop {name}"
 msgstr "Dừng {name}"
+
+msgid "Stop an agent in {workspace}?"
+msgstr "Dừng agent trong {workspace}?"
 
 msgid "Stop dictation"
 msgstr "Dừng đọc chính tả"

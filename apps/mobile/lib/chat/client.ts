@@ -12,7 +12,8 @@ import { createTRPCClient, httpLink } from "@trpc/client";
 import { randomUUID } from "expo-crypto";
 import { getJwt } from "../auth/client";
 import { transportRetryLink } from "../errors";
-import { getHostAuthToken } from "../host/client";
+import { getHostAuthToken, getRelayUrl } from "../host/client";
+import { hostBearer } from "../host-service/host-bearer";
 import {
 	ensureSandboxAccess,
 	isSandboxHost,
@@ -41,7 +42,11 @@ export function getChatTransport(hostUrl: string): ChatTransport {
 			httpLink({
 				url: `${hostUrl}/chat-v3/trpc`,
 				headers: () => {
-					const bearer = sandboxToken(hostUrl) ?? getJwt();
+					const bearer = hostBearer(hostUrl, {
+						relayUrl: getRelayUrl,
+						sandboxToken: sandboxToken(hostUrl),
+						jwt: getJwt(),
+					});
 					return bearer ? { Authorization: `Bearer ${bearer}` } : {};
 				},
 			}),

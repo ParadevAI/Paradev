@@ -143,8 +143,9 @@ function fakeData(overrides: Partial<VoiceData> = {}): VoiceData & {
 	};
 }
 
-function context(data: VoiceData, pathname = "/") {
+function context(data: VoiceData, pathname = "/", confirmed = true) {
 	let endRequests = 0;
+	const confirmations: string[] = [];
 	const watched: string[] = [];
 	const ctx: ToolContext = {
 		data,
@@ -156,8 +157,12 @@ function context(data: VoiceData, pathname = "/") {
 		watchSession: (_workspace, terminalId) => {
 			watched.push(terminalId);
 		},
+		confirmWrite: async (name) => {
+			confirmations.push(name);
+			return confirmed;
+		},
 	};
-	return { ctx, endRequests: () => endRequests, watched };
+	return { ctx, endRequests: () => endRequests, watched, confirmations };
 }
 
 describe("executeTool", () => {
@@ -259,16 +264,35 @@ describe("executeTool", () => {
 		});
 	});
 
-	test("send_message sends at once and points at the session", async () => {
+	test("send_message sends once the user confirms and points at the session", async () => {
 		const data = fakeData();
-		const { ctx } = context(data);
+		const { ctx, confirmations } = context(data);
 		const result = await executeTool(
 			"send_message",
 			{ workspace: "auth", text: "Yes, migrate it too." },
 			ctx,
 		);
+		expect(confirmations).toEqual(["send_message"]);
 		expect(result.output).toMatchObject({ sent: true, session: "claude" });
 		expect(data.sent).toEqual(["t-claude:Yes, migrate it too."]);
+	});
+
+	test("a write the user declines does nothing", async () => {
+		const data = fakeData();
+		const { ctx } = context(data, "/", false);
+		const result = await executeTool(
+			"send_message",
+			{ workspace: "auth", text: "rm -rf" },
+			ctx,
+		);
+		expect(result.output).toMatchObject({ declined: true });
+		expect(data.sent).toEqual([]);
+	});
+
+	test("reads run without asking", async () => {
+		const { ctx, confirmations } = context(fakeData());
+		await executeTool("list_workspaces", {}, ctx);
+		expect(confirmations).toEqual([]);
 	});
 
 	test("create_workspace defaults to a scratch workspace on the machine and watches the agent", async () => {
