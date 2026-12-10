@@ -1,11 +1,12 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { AppState } from "react-native";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { errorCopy } from "@/lib/errors";
 import { addressSandboxAccess, wakeSandboxAccess } from "@/lib/sandbox-access";
+import { fellAsleep } from "./utils/fellAsleep";
 import { sandboxAccessFailed } from "./utils/sandboxAccessFailed";
 
 /**
@@ -114,6 +115,17 @@ export function useSandboxAccess(
 		});
 		return () => subscription.remove();
 	}, [queryClient]);
+
+	const id = ready?.id ?? null;
+	const status = ready?.status ?? null;
+	const lastStatus = useRef(status);
+	useEffect(() => {
+		if (fellAsleep(lastStatus.current, status))
+			void queryClient.resetQueries({
+				queryKey: [...SANDBOX_WAKE_QUERY_KEY, id],
+			});
+		lastStatus.current = status;
+	}, [status, id, queryClient]);
 
 	const url = address.data?.url ?? null;
 	const refused = ready !== null && isCloudUsageRefusal(wake.error);
