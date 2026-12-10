@@ -45,6 +45,7 @@ export interface ReconcileAgentTabsInput {
 	presetFor: (harness: string) => string | null | undefined;
 	hiding: AgentTabHiding;
 	shownFromStoredChats?: ReadonlySet<string>;
+	seenSetupTerminalIds?: ReadonlySet<string>;
 	openedEmpty: boolean;
 }
 
@@ -93,7 +94,10 @@ export function reconcileAgentTabs(
 			keptMain,
 			newTabs,
 			input.openedEmpty,
-			setupTerminalIds(input.terminals),
+			new Set([
+				...setupTerminalIds(input.terminals),
+				...(input.seenSetupTerminalIds ?? []),
+			]),
 		),
 		linked: keptLinked,
 		changed: true,
@@ -285,7 +289,7 @@ function tabsToAdd(
 		newTabs.push({
 			at: terminal.createdAt ?? 0,
 			chat: false,
-			setup: terminal.customTitle === WORKSPACE_SETUP_TERMINAL_TITLE,
+			setup: isSetupTerminal(terminal),
 			pane: {
 				kind: "terminal",
 				data: { terminalId } satisfies TerminalPaneData,
@@ -304,16 +308,16 @@ function withoutPanes(layout: Layout, refs: readonly PaneRef[]): Layout {
 	return snapshot(store.getState());
 }
 
-function setupTerminalIds(
+export function isSetupTerminal(terminal: ListedTerminalSession): boolean {
+	return terminal.customTitle === WORKSPACE_SETUP_TERMINAL_TITLE;
+}
+
+export function setupTerminalIds(
 	terminals: readonly ListedTerminalSession[] = [],
-): ReadonlySet<string> {
-	return new Set(
-		terminals
-			.filter(
-				(terminal) => terminal.customTitle === WORKSPACE_SETUP_TERMINAL_TITLE,
-			)
-			.map((terminal) => terminal.terminalId),
-	);
+): string[] {
+	return terminals
+		.filter(isSetupTerminal)
+		.map((terminal) => terminal.terminalId);
 }
 
 function withNewTabs(
