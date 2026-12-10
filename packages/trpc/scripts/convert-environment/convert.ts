@@ -103,6 +103,22 @@ export async function manifestOf(
 	return manifest;
 }
 
+/** The digest the image tag has now, which a wake of the moved workspace gets. */
+export async function tagDigest(run: Run, box: string, region: string) {
+	const made = await run.make(() =>
+		createScratch({ name: box, image: SANDBOX_IMAGE_NAME, region, mounts: {} }),
+	);
+	await deleteSandbox(box, { madeByCaller: true });
+	const digest = imageDigest(made.image);
+	if (!digest) throw new Error(`${box} reports no image digest`);
+	return digest;
+}
+
+export const manifestScriptSha = async () =>
+	new Bun.CryptoHasher("sha256")
+		.update(await onBox("rootdiff.py"))
+		.digest("hex");
+
 export type Facts = Awaited<ReturnType<typeof goldenFacts>>;
 
 /** `skip`: box paths the move deletes, so the copy cannot have them. */
@@ -216,6 +232,7 @@ export async function testRun(args: {
 		drive,
 		chk,
 		base: { ...base, conf: conf(true) },
+		imageDigest: today.digest,
 		facts,
 		packages,
 		dropped,
@@ -259,6 +276,7 @@ export async function checkOnFork(
 		drive: string;
 		chk: string;
 		base: Base;
+		imageDigest: string;
 		facts: Facts;
 		packages: Buffer;
 		/** Paths the move left to today's image, which no longer has them: not expected on the copy. */
@@ -270,7 +288,7 @@ export async function checkOnFork(
 	await run.make(() =>
 		createScratch({
 			name: chk,
-			image: SANDBOX_IMAGE_NAME,
+			image: `${SANDBOX_IMAGE_NAME}@${args.imageDigest}`,
 			region: base.region,
 			mounts: { ...agentsMount(base.agents), ...driveMount(chk) },
 		}),
