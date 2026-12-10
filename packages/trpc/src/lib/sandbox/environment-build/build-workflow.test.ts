@@ -678,11 +678,11 @@ describe("environmentBuildWorkflow", () => {
 			expect(build.templateDrive).toBeNull();
 		});
 
-		test("outside the overlay region no template is made", async () => {
+		test("outside sfo1 the template is made in the environment's own region", async () => {
 			environment = { ...environment, region: "iad1" };
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
-			expect(calls).not.toContain("layout");
-			expect(build.templateDrive).toBeNull();
+			expect(calls).toContain("layout");
+			expect(build.templateDrive).toMatch(/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-iad1$/);
 		});
 	});
 

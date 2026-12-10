@@ -6,7 +6,7 @@ import {
 	SANDBOX_PATHS,
 	sandboxAgentToolsDrive,
 } from "@superset/shared/sandbox/contract";
-import { Drive } from "@vercel/sandbox";
+import { Drive, type SandboxRegion } from "@vercel/sandbox";
 import {
 	DRIVE_INHERITED_IDENTITY,
 	deleteSandbox,
@@ -193,7 +193,7 @@ export async function testRun(args: {
 		Drive.getOrCreate({
 			...credentials(),
 			name: drive,
-			region: env.region as "sfo1",
+			region: env.region as SandboxRegion,
 		}),
 	);
 

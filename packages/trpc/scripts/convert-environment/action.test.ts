@@ -5,7 +5,8 @@ const savedBox: ActionInput = {
 	archived: false,
 	sourceKind: "fork",
 	sourceRef: "env-golden",
-	region: "sfo1",
+	region: "iad1",
+	regionHasDrives: true,
 	liveTemplateOfGolden: false,
 	goldenPresent: true,
 };
@@ -19,7 +20,11 @@ test.each([
 		{ liveTemplateOfGolden: true },
 		"SKIP",
 	],
-	["one outside sfo1", { region: "iad1" }, "REFUSE"],
+	[
+		"one whose region has no agents drive",
+		{ regionHasDrives: false },
+		"REFUSE",
+	],
 	["an archived one", { archived: true }, "REFUSE"],
 	["one whose golden is gone", { goldenPresent: false }, "REFUSE"],
 ])("%s: %s", (_, change, kind) => {

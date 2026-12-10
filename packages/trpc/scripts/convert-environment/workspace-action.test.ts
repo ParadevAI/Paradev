@@ -16,7 +16,8 @@ const BOX = {
 const MOVABLE: WorkspaceActionInput = {
 	status: "asleep",
 	version: 1,
-	region: "sfo1",
+	region: "iad1",
+	regionHasDrives: true,
 	environmentArchived: false,
 	box: BOX,
 };
@@ -25,7 +26,7 @@ test.each([
 	[{}, "MOVE"],
 	[{ version: 2 }, "SKIP"],
 	[{ status: "awake" }, "REFUSE"],
-	[{ region: "iad1" }, "REFUSE"],
+	[{ regionHasDrives: false }, "REFUSE"],
 	[{ environmentArchived: true }, "REFUSE"],
 	[{ box: null }, "REFUSE"],
 	[{ box: { ...BOX, persistent: false } }, "REFUSE"],

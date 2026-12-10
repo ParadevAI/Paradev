@@ -26,7 +26,6 @@ import {
 	stopSandbox,
 } from "../../lib/sandbox";
 import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
-import { OVERLAY_ROOT_REGION } from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
 import { generateCloudWorkspaceName } from "./generate-name";
@@ -136,12 +135,7 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		};
 	}
 	// An empty drive would drop what a fork environment's golden installed.
-	if (
-		environment.region !== OVERLAY_ROOT_REGION ||
-		(!template && environment.sourceKind === "fork")
-	) {
-		return unchanged;
-	}
+	if (!template && environment.sourceKind === "fork") return unchanged;
 	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
 	const { version } = environment;
 	await db

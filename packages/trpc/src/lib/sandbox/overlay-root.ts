@@ -1,21 +1,33 @@
 import { DRIVE_VERSION, FIRST_VERSION } from "@superset/db/schema";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
+import { sandboxAgentToolsDrive } from "@superset/shared/sandbox/contract";
+import { currentBundleSha } from "../../router/environment/current-bundle";
 import { posthog } from "../analytics";
 import { organizationFlagEnabled } from "../feature-flags";
+import { findDrive } from "./vercel";
 
-/** The one region with template drives; elsewhere new workspaces start as today. */
-export const OVERLAY_ROOT_REGION = "sfo1";
+/**
+ * A region has drives once the release published its agents drive for today's
+ * bundle; template and workspace drives are made in the environment's region.
+ */
+export async function regionHasDrives(region: string): Promise<boolean> {
+	return (
+		(await findDrive(
+			sandboxAgentToolsDrive(region, await currentBundleSha()),
+		)) !== null
+	);
+}
 
 /** The version a new environment records. The only read of the flag, so an existing environment keeps its version. */
 export async function newEnvironmentVersion(
 	organizationId: string,
 	region: string,
 ): Promise<number> {
-	if (region !== OVERLAY_ROOT_REGION) return FIRST_VERSION;
-	const drives = await organizationFlagEnabled(
-		posthog,
-		FEATURE_FLAGS.SANDBOX_OVERLAY_ROOT,
-		organizationId,
-	);
+	const drives =
+		(await organizationFlagEnabled(
+			posthog,
+			FEATURE_FLAGS.SANDBOX_OVERLAY_ROOT,
+			organizationId,
+		)) && (await regionHasDrives(region));
 	return drives ? DRIVE_VERSION : FIRST_VERSION;
 }
