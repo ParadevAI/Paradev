@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-native";
 import { View } from "react-native";
 import { action } from "storybook/actions";
+import { Text } from "@/components/ui/text";
 import { UserAvatar } from "@/screens/(authenticated)/settings/components/UserAvatar";
 import { PULL_REQUEST_STATUS } from "@/screens/(authenticated)/workspace/[id]/utils/pullRequest";
 import type { RowDetailPart } from "../RowDetailLine";
@@ -171,6 +172,65 @@ export const List: Story = {
 				accessibilityLabel="Bump Expo to SDK 56"
 				detailParts={[{ key: "branch", text: "deps/expo-56", ink: null }]}
 			/>
+		</View>
+	),
+};
+
+const LONG = {
+	name: "Move the relay reconnect logic out of the terminal pane and into the host-service client",
+	accessibilityLabel: "Long",
+	detailParts: [
+		{ key: "state", text: "Needs input", ink: null },
+		{ key: "diff", text: "+1,318 −420", ink: null },
+		{
+			key: "branch",
+			text: "kiet/move-relay-reconnect-logic-into-host-service-client",
+			ink: null,
+		},
+	] satisfies RowDetailPart[],
+};
+
+const WRAP_VARIANTS = [
+	{
+		label: "A  ·  line 1 truncates  ·  line 2 truncates",
+		nameLines: 1,
+		detailWrap: false,
+	},
+	{
+		label: "B  ·  line 1 wraps (max 2)  ·  line 2 truncates",
+		nameLines: 2,
+		detailWrap: false,
+	},
+	{
+		label: "C  ·  line 1 truncates  ·  line 2 wraps",
+		nameLines: 1,
+		detailWrap: true,
+	},
+	{
+		label: "D  ·  line 1 wraps  ·  line 2 wraps",
+		nameLines: 0,
+		detailWrap: true,
+	},
+];
+
+export const WrapMatrix: Story = {
+	render: (args) => (
+		<View>
+			{WRAP_VARIANTS.map(({ label, nameLines, detailWrap }) => (
+				<View key={label} className="mb-5">
+					<Text className="text-primary px-5 pb-1 text-[12px] font-medium">
+						{label}
+					</Text>
+					<WorkspaceRowFrame
+						{...args}
+						{...LONG}
+						nameLines={nameLines}
+						detailWrap={detailWrap}
+						separator
+					/>
+					<WorkspaceRowFrame {...args} separator />
+				</View>
+			))}
 		</View>
 	),
 };

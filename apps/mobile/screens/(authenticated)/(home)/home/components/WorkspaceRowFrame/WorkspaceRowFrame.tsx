@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
-import { useEnlargedText } from "@/hooks/useEnlargedText";
 import { cn } from "@/lib/utils";
 import { RowHairline } from "@/screens/(authenticated)/(home)/components/RowHairline";
 import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
@@ -18,6 +17,8 @@ export function WorkspaceRowFrame({
 	lead,
 	name,
 	nameMuted = false,
+	nameLines = 1,
+	detailWrap = false,
 	detailParts,
 	trailing,
 	card = false,
@@ -32,6 +33,9 @@ export function WorkspaceRowFrame({
 	lead: ReactNode;
 	name: string;
 	nameMuted?: boolean;
+	/** 0 lets the name wrap without a limit. */
+	nameLines?: number;
+	detailWrap?: boolean;
 	detailParts: RowDetailPart[];
 	trailing?: ReactNode;
 	card?: boolean;
@@ -43,7 +47,6 @@ export function WorkspaceRowFrame({
 	accessibilityLabel: string;
 	phLabel: string;
 }) {
-	const enlargedText = useEnlargedText();
 	const inGroup = !card && grouped;
 	return (
 		// Default press behavior on purpose: the system context-menu lift owns
@@ -69,11 +72,11 @@ export function WorkspaceRowFrame({
 			<View className="min-w-0 flex-1">
 				<Text
 					className={cn("text-[16px]", nameMuted && "text-muted-foreground")}
-					numberOfLines={enlargedText ? undefined : 1}
+					numberOfLines={nameLines}
 				>
 					{name}
 				</Text>
-				<RowDetailLine parts={detailParts} />
+				<RowDetailLine parts={detailParts} wrap={detailWrap} />
 			</View>
 			{trailing}
 			{separator && !card ? <RowHairline grouped={inGroup} /> : null}
