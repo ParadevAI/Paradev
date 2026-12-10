@@ -3,6 +3,7 @@ import {
 	type AutumnCatalogPlan,
 	catalogPlansFrom,
 	defaultMachineSize,
+	describeInvoice,
 	familyForPlan,
 	finiteSeatLimit,
 	fromAutumnRest,
@@ -11,7 +12,6 @@ import {
 	gbHourPurchaseForUsd,
 	gbHourRatesOf,
 	type InvoiceLines,
-	invoicePurchase,
 	isCloudUsageRefusal,
 	lineupRatePerGbHour,
 	machineSpec,
@@ -637,7 +637,7 @@ describe("subscriptionIsYearly", () => {
 	});
 });
 
-describe("invoicePurchase", () => {
+describe("describeInvoice", () => {
 	const plans: AutumnCatalogPlan[] = [
 		{
 			...seatLicense("team_seat", 30, "month", 0),
@@ -667,101 +667,143 @@ describe("invoicePurchase", () => {
 	type Line = InvoiceLines["lines"]["data"][number];
 	const line = (product: string, fields: Partial<Line>): Line => ({
 		amount: 0,
+		description: null,
 		quantity: 1,
 		period: month,
 		parent: { type: "subscription_item_details" },
 		pricing: { price_details: { product } },
 		...fields,
 	});
-	const invoice = (
-		billing_reason: string,
-		data: Line[],
-		subscription = true,
-	): InvoiceLines => ({
+	const oneOff = (product: string, fields: Partial<Line>): Line =>
+		line(product, {
+			period: instant,
+			parent: { type: "invoice_item_details" },
+			...fields,
+		});
+	const invoice = (billing_reason: string, data: Line[]): InvoiceLines => ({
 		billing_reason,
-		parent: subscription ? { subscription_details: {} } : null,
 		lines: { has_more: false, data },
 	});
-	const topUp = line("prod_credits", {
-		amount: 600,
-		quantity: 6,
-		period: instant,
-		parent: { type: "invoice_item_details" },
+	const creditPack = oneOff("prod_credits", {
+		amount: 15_000,
+		quantity: 150_000,
+		description: "Team - 150,000 box GB-minutes",
 	});
-
-	test("a subscription cycle names the plan and its seats, past a $0 metered line", () => {
-		const cycle = invoice("subscription_cycle", [
-			line("prod_seat", { amount: 27_000, quantity: 9 }),
-			line("prod_credits", { amount: 0, quantity: 0 }),
-		]);
-		expect(invoicePurchase(cycle, seatPlanNames, "prod_credits")).toEqual({
-			kind: "plan",
-			planName: "Team",
-			seats: 9,
-		});
+	type Described = ReturnType<typeof describeInvoice>;
+	const plan = (planName: string, seats: number): Described => ({
+		purchase: { kind: "plan", planName, seats },
+		description: null,
 	});
-
-	test("a negative Unused line does not count as seats", () => {
-		const update = invoice("subscription_update", [
-			line("prod_seat", { amount: -3_000, quantity: 1 }),
-			line("prod_seat", { amount: 6_000, quantity: 2 }),
-		]);
-		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toEqual({
-			kind: "plan",
-			planName: "Team",
-			seats: 2,
-		});
+	const credits: Described = {
+		purchase: { kind: "credits" },
+		description: null,
+	};
+	const text = (description: string): Described => ({
+		purchase: null,
+		description,
 	});
+	const none: Described = { purchase: null, description: null };
 
-	test("a manual seat change does not carry the seat count, so it has no label", () => {
-		const seatChange = invoice("manual", [
-			line("prod_seat", {
-				amount: 1_500,
-				parent: { type: "invoice_item_details" },
-			}),
-		]);
-		expect(
-			invoicePurchase(seatChange, seatPlanNames, "prod_credits"),
-		).toBeNull();
-	});
-
-	test("a one-off GB-minutes invoice is a credit purchase", () => {
-		const purchase = invoice("manual", [topUp], false);
-		expect(invoicePurchase(purchase, seatPlanNames, "prod_credits")).toEqual({
-			kind: "credits",
-		});
-	});
-
-	test("without the credit product id a top-up has no label", () => {
-		const purchase = invoice("manual", [topUp], false);
-		expect(invoicePurchase(purchase, seatPlanNames, null)).toBeNull();
-	});
-
-	test("a legacy plan bills its seats on its own product", () => {
-		const cycle = invoice("subscription_cycle", [
-			line("prod_pro_legacy", { amount: 6_000, quantity: 3 }),
-		]);
-		expect(invoicePurchase(cycle, seatPlanNames, "prod_credits")).toEqual({
-			kind: "plan",
-			planName: "Pro",
-			seats: 3,
-		});
-	});
-
-	test("two seat counts on one invoice give no label", () => {
-		const update = invoice("subscription_update", [
-			line("prod_seat", { amount: 3_000, quantity: 1 }),
-			line("prod_seat", { amount: 6_000, quantity: 2 }),
-		]);
-		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toBeNull();
-	});
-
-	test("a top-up beside another product has no label", () => {
-		const mixed = invoice(
-			"manual",
-			[topUp, line("prod_other", { amount: 500, period: instant })],
-			false,
+	test.each([
+		[
+			"a renewal names the plan and its seats, past a $0 metered line",
+			invoice("subscription_cycle", [
+				line("prod_seat", { amount: 27_000, quantity: 9 }),
+				line("prod_credits", { amount: 0, quantity: 0 }),
+			]),
+			plan("Team", 9),
+		],
+		[
+			"a renewal's negative Unused line does not count as seats",
+			invoice("subscription_cycle", [
+				line("prod_seat", { amount: -3_000, quantity: 1 }),
+				line("prod_seat", { amount: 6_000, quantity: 2 }),
+			]),
+			plan("Team", 2),
+		],
+		[
+			"a create on a legacy plan bills its seats on its own product",
+			invoice("subscription_create", [
+				line("prod_pro_legacy", { amount: 6_000, quantity: 3 }),
+			]),
+			plan("Pro", 3),
+		],
+		[
+			"a seat change shows Stripe's text for its largest line",
+			invoice("manual", [
+				oneOff("prod_seat_change_a", {
+					amount: -2_000,
+					description: "Unused 1x Pro seat",
+				}),
+				oneOff("prod_seat_change_b", {
+					amount: 4_000,
+					description: "2x Pro seat",
+				}),
+			]),
+			text("2x Pro seat"),
+		],
+		[
+			"a plan switch is not labelled as the plan",
+			invoice("subscription_update", [
+				line("prod_seat", {
+					amount: -16_000,
+					quantity: 8,
+					description: "Unused time on 8 x Pro",
+				}),
+				line("prod_seat", {
+					amount: 150_000,
+					quantity: 8,
+					description: "Remaining time on 8 x Pro",
+				}),
+			]),
+			text("Remaining time on 8 x Pro"),
+		],
+		[
+			"a trial start with only $0 lines has no text",
+			invoice("subscription_update", [
+				line("prod_seat", {
+					quantity: 8,
+					description: "Free trial for 8 x Pro",
+				}),
+			]),
+			none,
+		],
+		[
+			"a renewal with only a $0 usage line has no text",
+			invoice("subscription_cycle", [
+				line("prod_credits", {
+					quantity: 0,
+					description: "0 x Box GB-minutes",
+				}),
+			]),
+			none,
+		],
+		[
+			"a credit pack beside another product shows its largest line",
+			invoice("manual", [
+				creditPack,
+				oneOff("prod_other", { amount: 500, description: "Other" }),
+			]),
+			text("Team - 150,000 box GB-minutes"),
+		],
+	])("%s", (_, subject, expected) => {
+		expect(describeInvoice(subject, seatPlanNames, "prod_credits")).toEqual(
+			expected,
 		);
-		expect(invoicePurchase(mixed, seatPlanNames, "prod_credits")).toBeNull();
+	});
+
+	test("a credit pack on a subscription invoice is a credit purchase", () => {
+		const pack = Object.assign(invoice("manual", [creditPack]), {
+			parent: { subscription_details: {} },
+		});
+		expect(describeInvoice(pack, seatPlanNames, "prod_credits")).toEqual(
+			credits,
+		);
+	});
+
+	test("without the credit product id a credit pack shows Stripe's text", () => {
+		expect(
+			describeInvoice(invoice("manual", [creditPack]), seatPlanNames, null),
+		).toEqual(text("Team - 150,000 box GB-minutes"));
 	});
 });
