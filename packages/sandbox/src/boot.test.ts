@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
 import {
 	existsSync,
+	lstatSync,
 	mkdirSync,
 	mkdtempSync,
 	readdirSync,
@@ -297,6 +298,23 @@ exit 1
 		});
 		expect(wake("image")).toBe("booted\n");
 		expect(read("boot.log")).toMatch(notKept("No space left on device"));
+	});
+
+	test("a link in the image is copied as its content, never written through", () => {
+		const { fs, wake, write, read } = identity();
+		write("own-disk/machine-id", "box-own");
+		mkdirSync(join(fs, "lower/var/lib/dbus"), { recursive: true });
+		symlinkSync(
+			join(fs, "own-disk/machine-id"),
+			join(fs, "lower/var/lib/dbus/machine-id"),
+		);
+		write("upper/etc/machine-id", "saved-box");
+		expect(wake("image")).toBe("booted\n");
+		expect(read("own-disk/machine-id")).toBe("image");
+		const dbus = join(fs, "upper/var/lib/dbus/machine-id");
+		expect(lstatSync(dbus).isSymbolicLink()).toBe(false);
+		expect(read("upper/var/lib/dbus/machine-id")).toBe("saved-box");
+		expect(lstatSync(dbus).mode & 0o777).toBe(0o444);
 	});
 
 	test("a link in the upper is not followed onto the box's own disk", () => {
