@@ -553,8 +553,7 @@ export function vercelDriveHost(credentials: VercelCredentials): DriveHost {
 					)?.toString("utf8") ?? null
 				);
 			} finally {
-				await reader.stop();
-				await reader.delete();
+				await stopAndDelete(reader, name);
 			}
 		},
 		async write(name, region, script) {

@@ -11,7 +11,6 @@ import {
 	deleteSandbox,
 	findDrive,
 	getSandbox,
-	stopSandbox,
 	waitForDriveDetached,
 } from "../../src/lib/sandbox/vercel";
 import {
@@ -204,8 +203,6 @@ export async function testRun(args: {
 		src,
 		`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")} ${WORK} && sync`,
 	);
-	await stopSandbox(src);
-	await waitStatus(src, "stopped");
 	await deleteSandbox(src, { madeByCaller: true });
 
 	await forkDrive(run, drive, chk);
