@@ -1,4 +1,7 @@
-import type { SelectEnvironmentBuild } from "@superset/db/schema";
+import {
+	DRIVE_VERSION,
+	type SelectEnvironmentBuild,
+} from "@superset/db/schema";
 import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import {
 	SANDBOX_PATHS,
@@ -8,7 +11,7 @@ import {
 } from "@superset/shared/sandbox/contract";
 import { FatalError } from "workflow";
 import { logControl } from "../../control-log";
-import { OVERLAY_ROOT_REGION, overlayRootEnabled } from "../overlay-root";
+import { OVERLAY_ROOT_REGION } from "../overlay-root";
 import {
 	SEAL_TEMPLATE_SCRIPT,
 	TEMPLATE_LAYOUT_SCRIPT,
@@ -99,8 +102,8 @@ async function runningBoxName(buildId: string): Promise<string> {
 
 /**
  * The golden the build starts from, which is also what its swap is guarded
- * on; null for a build that already finished. Under the overlay flag the
- * build also writes a template drive, decided here once.
+ * on; null for a build that already finished. A version-2 environment's
+ * build in the overlay region also writes a template drive, decided here once.
  */
 export async function beginBuild(
 	buildId: string,
@@ -111,7 +114,7 @@ export async function beginBuild(
 	const { build, environment } = loaded;
 	const templateDrive =
 		environment.region === OVERLAY_ROOT_REGION &&
-		(await overlayRootEnabled(build.organizationId))
+		environment.version >= DRIVE_VERSION
 			? sandboxTemplateDrive(environment.id, buildId, environment.region)
 			: null;
 	logControl("build.started", scopeOf(build), {
