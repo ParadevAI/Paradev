@@ -2,12 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { ATTACHMENT_PARTS_MIN_HOST_VERSION } from "./attachment-limits";
 import {
 	CHAT_LAUNCH_EFFORT_MIN_HOST_VERSION,
+	CHAT_RESUME_IN_PLACE_MIN_HOST_VERSION,
 	CHAT_SELECTIONS_MIN_HOST_VERSION,
 	deriveHostVersionState,
 	hostLaunchesChatWithEffort,
 	hostNeedsUpdate,
 	hostReadsAttachmentParts,
 	hostRemembersChatSelections,
+	hostResumesChatInPlace,
 	isHostUpdateTarget,
 	parseHostInstallSource,
 } from "./host-version";
@@ -116,5 +118,15 @@ describe("hostLaunchesChatWithEffort", () => {
 		).toBe(true);
 		expect(hostLaunchesChatWithEffort("2.0.8")).toBe(false);
 		expect(hostLaunchesChatWithEffort(null)).toBe(false);
+	});
+});
+
+describe("hostResumesChatInPlace", () => {
+	test("a host at or above the floor keeps the chat id; an older or unknown one does not", () => {
+		expect(hostResumesChatInPlace(CHAT_RESUME_IN_PLACE_MIN_HOST_VERSION)).toBe(
+			true,
+		);
+		expect(hostResumesChatInPlace("2.0.12")).toBe(false);
+		expect(hostResumesChatInPlace(undefined)).toBe(false);
 	});
 });

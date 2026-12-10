@@ -146,3 +146,17 @@ export function hostRemembersChatSelections(
 		version !== null && semver.gte(version, CHAT_SELECTIONS_MIN_HOST_VERSION)
 	);
 }
+
+/** The first host whose `sessions.resume` restarts a stopped chat under the same session id. */
+export const CHAT_RESUME_IN_PLACE_MIN_HOST_VERSION = "2.0.13";
+
+/** Whether resuming a chat on this host keeps its id. Older hosts resume into a new chat. */
+export function hostResumesChatInPlace(
+	hostVersion: string | null | undefined,
+): boolean {
+	const version = semver.coerce(hostVersion ?? "");
+	return (
+		version !== null &&
+		semver.gte(version, CHAT_RESUME_IN_PLACE_MIN_HOST_VERSION)
+	);
+}

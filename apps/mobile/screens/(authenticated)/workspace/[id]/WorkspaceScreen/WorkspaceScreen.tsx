@@ -11,7 +11,10 @@ import { i18n } from "@superset/i18n";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { BRAND } from "@superset/shared/brand";
 import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
-import { hostReadsAttachmentParts } from "@superset/shared/host-version";
+import {
+	hostReadsAttachmentParts,
+	hostResumesChatInPlace,
+} from "@superset/shared/host-version";
 import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
@@ -718,6 +721,14 @@ export function WorkspaceScreen() {
 				workspaceId: id,
 				chat,
 				commandId,
+				resumeInPlace: hostResumesChatInPlace(hostVersion)
+					? () =>
+							getHostServiceClientByUrl(hostUrl).sessions.resume.mutate({
+								workspaceId: id,
+								sessionId: chat.sessionId,
+								commandId,
+							})
+					: undefined,
 			})
 				.then((sessionId) => {
 					setStoredChatOf((current) => ({
@@ -741,7 +752,7 @@ export function WorkspaceScreen() {
 					),
 				);
 		},
-		[hostUrl, id, openSession, t],
+		[hostUrl, id, hostVersion, openSession, t],
 	);
 	const resumingChatRef = useRef<string | null>(null);
 	useEffect(() => {
@@ -749,6 +760,7 @@ export function WorkspaceScreen() {
 		if (!activeRow || !chat || chat.live || !chat.harnessSessionId) return;
 		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
 			return;
+		if (!hostCompatibility.checked) return;
 		resumingChatRef.current = activeRow.terminalId;
 		resumeReplaced(
 			{
@@ -758,7 +770,7 @@ export function WorkspaceScreen() {
 			},
 			randomUUID(),
 		);
-	}, [activeRow, hostUrl, id, resumeReplaced]);
+	}, [activeRow, hostUrl, id, hostCompatibility.checked, resumeReplaced]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
 	const sendQueuedToTerminal = useCallback(

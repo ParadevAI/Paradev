@@ -182,6 +182,7 @@ export const ChatSessionView = forwardRef<
 	const [listLoaded, setListLoaded] = useState(false);
 	const queued = useQueuedPrompts(chat.snapshot);
 	const session = chat.snapshot.session;
+	const starting = session?.status === "starting";
 	const queuePaused = session?.queuePaused === true;
 	const queuePausedByShutdown = session?.queuePausedByShutdown === true;
 	const queueControls = session?.queueControls === true;
@@ -513,13 +514,13 @@ export const ChatSessionView = forwardRef<
 			</ItemBodiesProvider>
 			<ChatLoadState
 				empty={textRows.length === 0}
-				loading={!loaded || chat.history === "retrying"}
+				loading={!loaded || chat.history === "retrying" || starting}
 			/>
 			{isChatEmpty({
 				loaded,
 				history: chat.history,
 				rowCount: textRows.length,
-				launching: hasPendingLaunch || launching,
+				launching: hasPendingLaunch || launching || starting,
 				queuedCount: queued.length,
 				sessionStatus: session?.status,
 			}) ? (

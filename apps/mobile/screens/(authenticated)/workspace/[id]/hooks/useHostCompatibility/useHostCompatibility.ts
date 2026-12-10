@@ -9,6 +9,8 @@ export interface HostCompatibility {
 	incompatible: boolean;
 	hostVersion: string | null;
 	minVersion: string;
+	/** The host answered, or gave up answering. */
+	checked: boolean;
 }
 
 /**
@@ -39,6 +41,7 @@ export function useHostCompatibility(
 			!meetsMinimum(hostVersion, MIN_HOST_SERVICE_VERSION),
 		hostVersion,
 		minVersion: MIN_HOST_SERVICE_VERSION,
+		checked: query.isFetched,
 	};
 }
 

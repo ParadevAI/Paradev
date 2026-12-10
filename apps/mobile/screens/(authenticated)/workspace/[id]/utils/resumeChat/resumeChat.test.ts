@@ -40,4 +40,22 @@ describe("resumeChat", () => {
 			],
 		]);
 	});
+
+	test("resumes in place without closing or creating a chat", async () => {
+		const sessionId = await resumeChat({
+			transport: {
+				closeSession: () => Promise.reject(new Error("closed")),
+				createSession: () => Promise.reject(new Error("created")),
+			},
+			workspaceId: "workspace-1",
+			chat: {
+				sessionId: "old-session",
+				harness: "claude-acp",
+				harnessSessionId: "native-1",
+			},
+			commandId: "command-1",
+			resumeInPlace: async () => ({ sessionId: "old-session" }),
+		});
+		expect(sessionId).toBe("old-session");
+	});
 });

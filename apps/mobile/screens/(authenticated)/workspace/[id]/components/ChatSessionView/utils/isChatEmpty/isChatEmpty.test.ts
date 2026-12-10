@@ -14,7 +14,7 @@ test("a loaded live chat with no messages is empty", () => {
 	expect(isChatEmpty(empty)).toBe(true);
 });
 
-test("a chat that is loading, launching, starting or not startable is not empty", () => {
+test("a chat that is loading, launching or not startable is not empty", () => {
 	const notEmpty: Partial<ChatEmptyInput>[] = [
 		{ loaded: false },
 		{ history: "retrying" },
@@ -23,7 +23,6 @@ test("a chat that is loading, launching, starting or not startable is not empty"
 		{ launching: true },
 		{ queuedCount: 1 },
 		{ sessionStatus: "dead" },
-		{ sessionStatus: "starting" },
 		{ sessionStatus: undefined },
 	];
 	for (const change of notEmpty) {
