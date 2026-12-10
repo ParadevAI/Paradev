@@ -1,25 +1,64 @@
-# Mobile on main 78ec707a (with #10940, #10942, #10943, #10945), Dec 10 PM
+# Mobile on main f4f2b62a (with #10940, #10942, #10943, #10945, #10955), Dec 10 PM
 
-EAS dev simulator, local dev stack, stub model. One take each. Times are seconds in the mp4.
+EAS dev simulator, local dev stack, stub model. One take each. Times are seconds in the mp4; the
+tap on the workspace row (or the Sessions button) is at about 2.0-3.0 s.
 
-## A - terminal session on an asleep cloud workspace: not filmed
+Retry round (17:38-18:00 UTC): clipA.mp4, clipB-retry.mp4, clipC.mp4, clipC-screens.png.
+The first round's clipB.mp4 (driver miss, picker never opened) is kept for reference.
 
-Not filmable in the time. The rebooted machine needed about 12 minutes to get both tunnels past
-Cloudflare 429 limits and a simulator past the EAS queue. Clip A needs a workspace whose stored
-session is a terminal, which takes its own setup, so C was filmed first.
+## clipA.mp4 - terminal session on an asleep cloud workspace (13.6 s)
 
-## clipB.mp4 - New session, chat option, in a workspace with sessions (9.2 s): driver miss
+Setup: box with one chat, then New session > Shell, so the saved session is a terminal. Box put to
+sleep, app cold-started.
 
 | Time (s) | On screen |
 |---|---|
-| 0.0-3.0 | "Say Hello" workspace on an empty chat: "No messages yet / Send a message to start this chat." (made during setup by New session > Claude). |
-| 3.0-4.4 | Sessions menu open: "Say hello in one short sentence.", "claude" (checked), New session, Manage sessions, Copy session ID, Close session. |
-| 4.5-9.2 | The driver's tap hit the "claude" row, not "New session". The menu closes and the same empty chat stays. |
+| 0.0-3.0 | Home list. |
+| 3.0-4.0 | "Hello Greeting" opens on a centered spinner. |
+| 4.5-9.4 | Terminal view: key bar (esc, return, tab, arrows, ^C), empty terminal, banner "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle." |
+| 9.5-9.9 | Banner changes to "Connecting...". |
+| 10.0-10.4 | Screen switches to the chat session: "Loading chat". |
+| 10.5-13.6 | Chat history ("Say hello in one short sentence." / "Hello there! Nice to meet you."). |
 
-The New session picker never opened in the take, so this clip does not test #10942. During the
-setup step, outside the recording, New session > Claude went straight to the "No messages yet" chat.
+Verdict: **pass** for #10940: spinner first, and "Starting workspace" never shows (checked in
+every state of the take). **Defect**: the terminal never comes back. After the wake the shell session is
+gone (box sleep ends terminal sessions) and the screen falls over to the chat at 10.0 s, with no
+message that the terminal ended.
 
-## C - wake fails, then recovers: not filmed
+## clipB-retry.mp4 - New session > Claude in a workspace with sessions (13.6 s)
 
-The wake was blocked with a local fault flag on the dev API, but the EAS simulator session stopped
-during the take (status STOPPED at 17:27 UTC). The recorder wrote no file.
+"New session" and "Claude" tapped by label.
+
+| Time (s) | On screen |
+|---|---|
+| 0.0-3.0 | Existing chat with history. |
+| 3.0-3.9 | Sessions menu: Terminal, claude, New session, Manage sessions, Copy session ID. |
+| 4.0-6.0 | New session sheet: Claude, Amp, Codex, Gemini, OpenCode, Oh My Pi. |
+| 6.0-6.4 | Claude tapped, sheet slides down. |
+| 6.5-6.8 | Old chat history still on screen. |
+| 6.9-7.3 | Blank: header and composer, empty transcript (about 0.5 s). |
+| 7.4-13.6 | Blank chat view: "No messages yet / Send a message to start this chat." |
+| 8.0-9.5 | Blue "Refreshing..." bar at the top: the dev client's banner, not the app. |
+
+Verdict: **defect**: about 0.5 s of blank transcript (6.9-7.3) between the old chat and the blank
+chat view. The blank chat view does not show at once.
+
+## clipC.mp4 + clipC-screens.png - blocked wake, then recovery (115 s)
+
+The wake was blocked with a local fault flag on the dev API (cloudWorkspace.access throws), on a box
+that is asleep with one chat. The flag was removed 3 s after "Reconnecting..." showed, then Retry tapped.
+
+The screen recording dropped the pill frames: the mp4 shows the history the whole time. The take's
+own screenshots (clipC-screens.png, top to bottom) show the screen at each state change:
+
+| Time after tap (s) | On screen (from the take's screenshots and accessibility log) |
+|---|---|
+| 0.9-8.5 | History with pill "Waking up workspace ~29s" counting to "~23s", with Retry. |
+| 9.9 | Pill becomes "Reconnecting..." with Retry. No "Still waking up". |
+| 14.4 | Block removed. |
+| 15.4 | Retry tapped. |
+| 19.3-118 | Pill gone, Sessions button back in the header, history shown. Recovered. |
+
+Verdict: **pass** for #10943/#10945: "Reconnecting..." with Retry after the retries (about 10 s),
+and recovery on Retry. Not tested: terminals coming back, because this box had only a chat.
+Recording defect: the mp4 does not show the pill; rely on clipC-screens.png.
