@@ -144,20 +144,32 @@ export function AccountRow({
 				</div>
 
 				{showsQuota && columns.length > 0 ? (
-					columns.map((column) => {
-						const window = account.windows.find(
-							(candidate) => candidate.id === column.id,
-						);
-						return (
-							<div key={column.id}>
-								{window ? (
-									<QuotaMeter usedPercent={window.usedPercent} />
-								) : (
-									<span className="text-[11px] text-muted-foreground">—</span>
-								)}
-							</div>
-						);
-					})
+					<>
+						{columns.map((column) => {
+							const window = account.windows.find(
+								(candidate) => candidate.id === column.id,
+							);
+							return (
+								<div key={column.id}>
+									{window ? (
+										<QuotaMeter usedPercent={window.usedPercent} />
+									) : (
+										<span className="text-[11px] text-muted-foreground">—</span>
+									)}
+								</div>
+							);
+						})}
+						<span
+							className="truncate text-[11px] text-muted-foreground tabular-nums"
+							title={
+								reset?.resetsAt
+									? formatResetLabel(reset.resetsAt, now)
+									: undefined
+							}
+						>
+							{reset?.resetsAt ? formatResetIn(reset.resetsAt, now) : ""}
+						</span>
+					</>
 				) : (
 					<div
 						className={cn(
@@ -167,20 +179,11 @@ export function AccountRow({
 								? "text-amber-500"
 								: "text-muted-foreground",
 						)}
-						style={{ gridColumn: `span ${Math.max(columns.length, 1)}` }}
+						style={{ gridColumn: `span ${Math.max(columns.length, 1) + 1}` }}
 					>
 						{statusLabel}
 					</div>
 				)}
-
-				<span
-					className="truncate text-[11px] text-muted-foreground tabular-nums"
-					title={
-						reset?.resetsAt ? formatResetLabel(reset.resetsAt, now) : undefined
-					}
-				>
-					{reset?.resetsAt ? formatResetIn(reset.resetsAt, now) : ""}
-				</span>
 
 				<div className="flex items-center justify-end gap-1">
 					{hasMenu && (
