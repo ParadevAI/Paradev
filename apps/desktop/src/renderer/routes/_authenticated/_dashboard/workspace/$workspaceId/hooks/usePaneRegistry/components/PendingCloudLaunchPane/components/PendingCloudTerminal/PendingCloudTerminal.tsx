@@ -15,7 +15,7 @@ export function PendingCloudTerminal({
 }: {
 	data: PendingCloudLaunchPaneData;
 	workspaceId: string;
-	failure?: { busy: boolean; onRetry: () => void; onOpenTerminal: () => void };
+	failure?: { busy: boolean; onOpenTerminal: () => void };
 }) {
 	const [since] = useState(() => provisioningSince(workspaceId));
 	const agentLabel = cloudLaunchAgentLabel(data.agentId);
@@ -55,19 +55,13 @@ export function PendingCloudTerminal({
 					)}
 				</div>
 				{failure ? (
-					<div className="flex gap-2">
-						<Button size="sm" disabled={failure.busy} onClick={failure.onRetry}>
-							<Trans>Retry</Trans>
-						</Button>
-						<Button
-							size="sm"
-							variant="secondary"
-							disabled={failure.busy}
-							onClick={failure.onOpenTerminal}
-						>
-							<Trans>Open Terminal</Trans>
-						</Button>
-					</div>
+					<Button
+						size="sm"
+						disabled={failure.busy}
+						onClick={failure.onOpenTerminal}
+					>
+						<Trans>Open Terminal</Trans>
+					</Button>
 				) : (
 					<ElapsedTime since={since} />
 				)}

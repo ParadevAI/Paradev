@@ -16,6 +16,7 @@ export function pendingLaunchOutcome({
 	terminalBinding,
 	sinceMs,
 	readyAtMs,
+	workspaceFailed,
 	answeredAtMs,
 	nowMs,
 	timeoutMs,
@@ -29,6 +30,8 @@ export function pendingLaunchOutcome({
 	sinceMs: number;
 	/** When the workspace row stopped provisioning; null while it provisions. */
 	readyAtMs: number | null;
+	/** The workspace row left provisioning for a status that is not live. */
+	workspaceFailed: boolean;
 	answeredAtMs: number | null;
 	nowMs: number;
 	timeoutMs: number;
@@ -38,6 +41,7 @@ export function pendingLaunchOutcome({
 	if (terminalBinding?.chatSessionId)
 		return { kind: "chat", sessionId: terminalBinding.chatSessionId };
 	if (terminalListed || terminalBinding) return { kind: "terminal" };
+	if (workspaceFailed) return { kind: "failed" };
 	if (answeredAtMs === null && readyAtMs === null)
 		return { kind: "wait", untilMs: null };
 	const untilMs =
