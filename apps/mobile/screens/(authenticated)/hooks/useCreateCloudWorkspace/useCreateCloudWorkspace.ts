@@ -22,7 +22,7 @@ import {
 import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
-import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
@@ -30,6 +30,7 @@ import {
 	afterFailedCreate,
 	attemptCloudCreate,
 } from "./utils/attemptCloudCreate";
+import { knownAcpChatEnabled } from "./utils/knownAcpChatEnabled";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
@@ -43,7 +44,6 @@ export function useCreateCloudWorkspace() {
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
 	const { canManagePlan, openBillingSettings } = useUpgrade();
-	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const pathname = usePathname();
 	const pathnameRef = useRef(pathname);
 	pathnameRef.current = pathname;
@@ -77,7 +77,8 @@ export function useCreateCloudWorkspace() {
 			// Only with something to say: an empty prompt leaves it idle.
 			const launchAgent = agent && prompt ? agent : undefined;
 			const chat =
-				supportsCloudAgentChat(launchAgent) && (await resolveAcpChatEnabled());
+				supportsCloudAgentChat(launchAgent) &&
+				knownAcpChatEnabled(queryClient, userSettingsQuery);
 			const key = getCloudWorkspacesQueryKey(organizationId);
 			const result = await attemptCloudCreate({
 				prompt,
