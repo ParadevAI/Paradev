@@ -210,7 +210,8 @@ def diff(root, m):
             dropped.append(p)
         if p == STATUS or old.get(p) == e or new.get(p) == e:
             continue
-        if p in old and (into_bundle(p, kinds[p]) or bundle_file(prefix, p, old)):
+        was_link = old.get(p, "|||").split("|")[3].startswith("l:")
+        if (was_link and into_bundle(p, kinds[p])) or bundle_file(prefix, p, old):
             bundle_links.append(p)
             continue
         changed.append(p)
