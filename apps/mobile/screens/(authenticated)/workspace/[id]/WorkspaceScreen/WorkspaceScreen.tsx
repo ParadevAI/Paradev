@@ -145,9 +145,13 @@ import {
 	NO_PENDING_PROMPTS,
 	usePendingPromptsStore,
 } from "../stores/pendingPromptsStore";
+import {
+	activeTerminal,
+	pickedTerminal,
+	type TerminalPick,
+} from "../utils/activeTerminal";
 import { chatStart, forgetChatStart } from "../utils/chatStarts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
-import { mostRecentTerminalRow } from "../utils/mostRecentTerminalRow";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
@@ -280,7 +284,17 @@ export function WorkspaceScreen() {
 	// link names a session on purpose — a notification has to win over what the
 	// device remembers. Falls back gracefully when a candidate's terminal has
 	// died.
-	const [pickedTerminalId, setPickedTerminalId] = useState<string | null>(null);
+	const [pick, setPick] = useState<TerminalPick | null>(null);
+	const pickedTerminalId = pickedTerminal(pick, params.tab);
+	const pickUnder = useCallback(
+		(terminalId: string, tab: string | null) =>
+			setPick((prev) =>
+				prev?.terminalId === terminalId && prev.tab === tab
+					? prev
+					: { terminalId, tab },
+			),
+		[],
+	);
 	const rememberedTerminalId = useLastSessionTabStore((state) =>
 		id ? state.tabByWorkspace[id] : undefined,
 	);
@@ -288,9 +302,6 @@ export function WorkspaceScreen() {
 		id ? state.kindByWorkspace[id] : undefined,
 	);
 	const tabsHydrated = useLastSessionTabStore((state) => state.hasHydrated);
-	useEffect(() => {
-		if (params.tab) setPickedTerminalId(null);
-	}, [params.tab]);
 	const launch = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.launch) || null,
 	);
@@ -360,39 +371,34 @@ export function WorkspaceScreen() {
 		dispatchRestart({ type: "listed", id: restartedShell });
 	const restartingShell =
 		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
-	const activeTerminalId = useMemo(() => {
-		if (launchingSession) return launchingSession;
-		// Nothing to resolve against until AsyncStorage answers (~165ms cold):
-		// picking the first row now attaches a stream to the wrong session and
-		// swaps it out from under the user when the remembered tab lands.
-		if (!tabsHydrated) return null;
-		if (params.fresh && params.fresh === (pickedTerminalId ?? params.tab))
-			return params.fresh;
-		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
-		// An unanswered or failed list says nothing about whether it is gone.
-		if (!listed || (cloud && !host)) {
-			return candidates.find((candidate) => !!candidate) ?? null;
-		}
-		if (restartingShell) return restartingShell;
-		for (const candidate of candidates) {
-			if (candidate && rows.some((row) => row.terminalId === candidate)) {
-				return candidate;
-			}
-		}
-		return mostRecentTerminalRow(rows)?.terminalId ?? null;
-	}, [
-		launchingSession,
-		tabsHydrated,
-		listed,
-		cloud,
-		host,
-		pickedTerminalId,
-		params.tab,
-		params.fresh,
-		rememberedTerminalId,
-		restartingShell,
-		rows,
-	]);
+	const activeTerminalId = useMemo(
+		() =>
+			activeTerminal({
+				launchingSession,
+				tabsHydrated,
+				pick,
+				tab: params.tab,
+				fresh: params.fresh,
+				rememberedTerminalId,
+				listed,
+				rowsUnknown: !!cloud && !host,
+				restartingShell,
+				rows,
+			}),
+		[
+			launchingSession,
+			tabsHydrated,
+			pick,
+			params.tab,
+			params.fresh,
+			rememberedTerminalId,
+			listed,
+			cloud,
+			host,
+			restartingShell,
+			rows,
+		],
+	);
 
 	// --- pending create (enqueued via `workspaces.createEnqueued`) ---
 	// The settled event only exists on the desktop's event bus, so poll the
@@ -598,7 +604,7 @@ export function WorkspaceScreen() {
 	const pickTerminal = useCallback(
 		(terminalId: string) => {
 			adoptedTabRef.current = params.tab ?? null;
-			setPickedTerminalId(terminalId);
+			pickUnder(terminalId, params.tab ?? null);
 			if (terminalId !== activeTerminalId) {
 				posthog.capture("session_switched", {
 					workspace_id: id ?? null,
@@ -606,7 +612,7 @@ export function WorkspaceScreen() {
 				});
 			}
 		},
-		[params.tab, activeTerminalId, id],
+		[params.tab, activeTerminalId, id, pickUnder],
 	);
 	useEffect(() => {
 		if (
@@ -615,11 +621,11 @@ export function WorkspaceScreen() {
 			rows.some((row) => row.terminalId === params.tab)
 		) {
 			adoptedTabRef.current = params.tab;
-			setPickedTerminalId(params.tab);
+			pickUnder(params.tab, params.tab);
 			return;
 		}
-		if (activeTerminalId) setPickedTerminalId(activeTerminalId);
-	}, [params.tab, rows, activeTerminalId]);
+		if (activeTerminalId) pickUnder(activeTerminalId, params.tab ?? null);
+	}, [params.tab, rows, activeTerminalId, pickUnder]);
 
 	// Opening the workspace reads it, the way clicking a desktop sidebar row
 	// does — the mark is only there to bring you back here.
@@ -772,9 +778,16 @@ export function WorkspaceScreen() {
 			!activeTerminalId &&
 			storedChat.sessionId
 		) {
-			setPickedTerminalId(storedChat.sessionId);
+			pickUnder(storedChat.sessionId, params.tab ?? null);
 		}
-	}, [tabsHydrated, storedChatReady, activeTerminalId, storedChat.sessionId]);
+	}, [
+		tabsHydrated,
+		storedChatReady,
+		activeTerminalId,
+		storedChat.sessionId,
+		params.tab,
+		pickUnder,
+	]);
 	const pendingPrompts = usePendingPromptsStore((state) =>
 		activeTerminalId
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
