@@ -5226,6 +5226,9 @@ msgstr "云工作区会在其上打开，并由它的 Paradev 配置运行设置
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "云工作区使用每个代理自己的账号运行它。添加你使用的代理。你也可以稍后在 设置 → 代理 中添加更多。"
 
+msgid "Cloud workspaces use the default key."
+msgstr "云工作区使用默认密钥。"
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "云工作区运行 {agentLabel} 时会使用此账号。"
 

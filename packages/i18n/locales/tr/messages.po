@@ -5226,6 +5226,9 @@ msgstr "Bulut çalışma alanları bunda açılır ve onun Paradev yapılandırm
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Bulut çalışma alanları her ajanı kendi hesabıyla çalıştırır. Kullandığınız ajanları ekleyin. Daha fazlasını daha sonra Ayarlar → Ajanlar bölümünden ekleyebilirsiniz."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Bulut çalışma alanları varsayılan anahtarı kullanır."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Bulut çalışma alanları {agentLabel} çalıştırırken bu hesabı kullanır."
 

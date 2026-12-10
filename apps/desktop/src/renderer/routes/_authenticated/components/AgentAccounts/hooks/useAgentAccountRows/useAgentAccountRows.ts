@@ -3,7 +3,10 @@ import { useHostRouterAccounts } from "renderer/hooks/host-service/useHostAgentR
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { dedupeUsageAccounts } from "../../utils/dedupeUsageAccounts";
 import { mergeRouterAccounts } from "../../utils/routerUsageAccounts";
-import type { ManagedAgent } from "../../utils/visibleQuotaAgents";
+import {
+	type AccountAgent,
+	isManagedAgent,
+} from "../../utils/visibleQuotaAgents";
 
 export function useAgentAccountRows(hostUrl: string | null) {
 	const quotaQuery = useHostUsageQuota(hostUrl);
@@ -11,11 +14,13 @@ export function useAgentAccountRows(hostUrl: string | null) {
 	const [isRefreshing, setIsRefreshing] = useState(false);
 
 	const localAccounts = dedupeUsageAccounts(quotaQuery.data ?? []);
-	const accountsFor = (agent: ManagedAgent) =>
+	const accountsFor = (agent: AccountAgent) =>
 		mergeRouterAccounts(
 			agent,
 			routerQuery.data?.accounts ?? [],
-			localAccounts.filter((account) => account.agent === agent),
+			isManagedAgent(agent)
+				? localAccounts.filter((account) => account.agent === agent)
+				: [],
 			routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
 		);
 

@@ -5226,6 +5226,9 @@ msgstr "Workspace đám mây mở trên repository này, và cấu hình Paradev
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Không gian làm việc đám mây chạy mỗi agent bằng tài khoản riêng của nó. Hãy thêm các agent bạn dùng. Bạn có thể thêm sau trong Cài đặt → Agent."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Không gian làm việc đám mây dùng khóa mặc định."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Không gian làm việc đám mây dùng tài khoản này khi chạy {agentLabel}."
 

@@ -5226,6 +5226,9 @@ msgstr "Cloud workspaces open on it, and its Paradev config runs setup. The othe
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Cloud workspaces use the default key."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloud workspaces use this account when they run {agentLabel}."
 

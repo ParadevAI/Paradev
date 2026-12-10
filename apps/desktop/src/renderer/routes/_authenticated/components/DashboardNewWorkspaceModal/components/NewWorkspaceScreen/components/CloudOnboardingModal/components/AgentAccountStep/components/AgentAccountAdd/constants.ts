@@ -14,4 +14,5 @@ export const API_KEY_PROVIDERS: Record<
 > = {
 	claude: { name: "Anthropic", placeholder: "ANTHROPIC_API_KEY" },
 	codex: { name: "OpenAI", placeholder: "OPENAI_API_KEY" },
+	agy: { name: "Google", placeholder: "GEMINI_API_KEY" },
 };
