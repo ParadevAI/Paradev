@@ -39,7 +39,6 @@ export function AccountRow({
 	onToggle,
 	hideEmails,
 	actions,
-	focused,
 	focusRef,
 	showLocalTag,
 }: {
@@ -52,7 +51,6 @@ export function AccountRow({
 	/** Replaces account emails so screenshots do not retain identifying pixels. */
 	hideEmails: boolean;
 	actions?: AccountRowActions;
-	focused: boolean;
 	focusRef?: Ref<HTMLDivElement>;
 	showLocalTag: boolean;
 }) {
@@ -79,11 +77,7 @@ export function AccountRow({
 		<div
 			ref={focusRef}
 			tabIndex={-1}
-			className={cn(
-				"border-t outline-none first:border-t-0",
-				focused &&
-					"ring-2 ring-ring ring-inset last:rounded-b-[calc(var(--radius)-1px)]",
-			)}
+			className="border-t outline-none first:border-t-0"
 		>
 			<div
 				className="grid items-center gap-3 px-3 py-2"

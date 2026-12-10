@@ -169,10 +169,10 @@ const FOOTER_BUTTONS: Record<
 };
 
 const ROOT_CLASS: Record<PromptInputLayout, string> = {
-	stacked: "rounded-2xl bg-card ring-1 ring-border focus-within:ring-ring/40",
-	inline: "rounded-[22px] bg-card ring-1 ring-border focus-within:ring-ring/40",
+	stacked: "rounded-2xl bg-card ring-1 ring-border",
+	inline: "rounded-[22px] bg-card ring-1 ring-border",
 	field:
-		"rounded-md border border-input bg-transparent shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30",
+		"rounded-md border border-input bg-transparent shadow-xs focus-within:border-ring dark:bg-input/30",
 };
 
 const INLINE_CONTEXT_BUTTON_CLASS =

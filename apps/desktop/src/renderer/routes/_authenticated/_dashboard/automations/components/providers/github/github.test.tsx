@@ -236,7 +236,7 @@ describe("a GitHub row a save was refused on", () => {
 			],
 		});
 
-	const MARK = "ring-amber-500/50";
+	const MARK = "bg-amber-500/15";
 
 	test("marks the chip the save is blocked on", async () => {
 		const { chip } = await refused();

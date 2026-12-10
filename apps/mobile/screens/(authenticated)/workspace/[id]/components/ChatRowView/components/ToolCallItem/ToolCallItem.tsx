@@ -15,7 +15,9 @@ import {
 import { View } from "react-native";
 import { ToolCallRow } from "@/components/ai-elements/tool-call-row";
 import { Text } from "@/components/ui/text";
+import { isRawMcpTitle, toolCallTitle } from "../../../../utils/toolCallTitle";
 import { FailedLabel } from "../FailedLabel";
+import { hasPluginIcon, PluginIcon } from "./components/PluginIcon";
 
 const ICON_BY_KIND: Record<ToolKind, LucideIcon> = {
 	read: FileText,
@@ -63,10 +65,20 @@ export function ToolCallItem({ item }: { item: ToolCall }) {
 		);
 	});
 
+	const server = isRawMcpTitle(item) ? item.mcpServer : undefined;
+	const branded = server && hasPluginIcon(server.name) ? server : undefined;
+
 	return (
 		<ToolCallRow
-			description={item.status === "failed" ? <FailedLabel /> : undefined}
+			description={
+				item.status === "failed" ? (
+					<FailedLabel />
+				) : server && !branded ? (
+					server.name
+				) : undefined
+			}
 			icon={ICON_BY_KIND[item.toolKind] ?? Wrench}
+			leading={branded ? <PluginIcon pluginName={branded.name} /> : undefined}
 			isError={item.status === "failed"}
 			isPending={item.status === "running"}
 			statusNode={null}
@@ -75,7 +87,7 @@ export function ToolCallItem({ item }: { item: ToolCall }) {
 					className="min-w-0 shrink font-mono text-foreground text-xs"
 					numberOfLines={1}
 				>
-					{item.title || item.toolName}
+					{toolCallTitle(item)}
 				</Text>
 			}
 		>

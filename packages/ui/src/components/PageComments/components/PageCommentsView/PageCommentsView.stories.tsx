@@ -172,14 +172,14 @@ export const ThreadOpen: Story = {
 	},
 };
 
-/** Comment mode: what the pointer is over is outlined, and a click would start a comment there. */
+/** Comment mode: what the pointer is over is tinted, and a click would start a comment there. */
 export const CommentMode: Story = {
 	play: async ({ canvasElement }) => {
 		const page = await enterCommentMode(canvasElement);
 		const target = pick(page, "ul li:nth-of-type(3)");
 		fireEvent.mouseMove(target, at(target));
 		await waitFor(() =>
-			expect(canvasElement.querySelector(".ring-blue-500\\/70")).toBeVisible(),
+			expect(canvasElement.querySelector(".bg-blue-500\\/10")).toBeVisible(),
 		);
 	},
 };

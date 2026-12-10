@@ -450,7 +450,7 @@ export function MessageComposerBody({
 		// biome-ignore lint/a11y/noStaticElementInteractions: drag-and-drop target; keyboard users attach with the paperclip
 		<div
 			ref={rootRef}
-			className="relative flex flex-col rounded-2xl bg-card ring-1 ring-border transition-shadow focus-within:ring-ring/40"
+			className="relative flex flex-col rounded-2xl bg-card ring-1 ring-border"
 			onDragOver={(event) => {
 				if (allowAttachments && event.dataTransfer.types.includes("Files")) {
 					event.preventDefault();
