@@ -35,6 +35,8 @@ export function StoredChatView({
 	onRetry,
 	onRetryHistory,
 	onTap,
+	onRefresh,
+	refreshing,
 }: {
 	workspaceId: string;
 	hostUrl?: string;
@@ -52,6 +54,8 @@ export function StoredChatView({
 	onRetry?: () => void;
 	onRetryHistory: () => void;
 	onTap?: () => void;
+	onRefresh?: () => void;
+	refreshing?: boolean;
 }) {
 	const { t } = useLingui();
 	const headerHeight = useHeaderHeight();
@@ -139,6 +143,9 @@ export function StoredChatView({
 							notice ? <ChatNotice {...notice} /> : <View className="h-4" />
 						}
 						keyboardDismissMode="interactive"
+						onRefresh={onRefresh}
+						progressViewOffset={headerHeight}
+						refreshing={refreshing}
 						renderItem={renderRow}
 					/>
 				</View>

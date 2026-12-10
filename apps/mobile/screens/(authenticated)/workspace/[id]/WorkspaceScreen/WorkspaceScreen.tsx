@@ -1618,9 +1618,11 @@ export function WorkspaceScreen() {
 										}
 									: undefined
 						}
+						onRefresh={blankChat ? onRefresh : undefined}
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
 						pendingPrompts={failedCreate ? [] : pendingPrompts}
+						refreshing={refreshing}
 						snapshot={
 							(!failedCreate && (launchSnapshot ?? blankStart?.snapshot)) ||
 							NO_STORED_HISTORY
