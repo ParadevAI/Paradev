@@ -10,33 +10,46 @@ const REQUEST: PluginConnectRequest = {
 	reason: "expired",
 	accounts: [
 		{ connectionId: "work", label: "maya@acme.dev", connectUrl: null },
+		{ connectionId: "side", label: "maya@side.dev", connectUrl: null },
 	],
 };
 
+const mine = (id: string, needsReauth: boolean) => ({
+	id,
+	needsReauth,
+	ownerKind: "user",
+});
+
 describe("requestSatisfied", () => {
-	test("waits for the named account, not any account of the connector", () => {
-		const connections = [
-			{ id: "personal", needsReauth: false },
-			{ id: "work", needsReauth: true },
-		];
-		expect(requestSatisfied(REQUEST, connections)).toBe(false);
+	test("waits for a named account, not any account of the connector", () => {
 		expect(
-			requestSatisfied(REQUEST, [
-				{ id: "personal", needsReauth: false },
-				{ id: "work", needsReauth: false },
-			]),
+			requestSatisfied(REQUEST, [mine("personal", false), mine("work", true)]),
+		).toBe(false);
+		expect(
+			requestSatisfied(REQUEST, [mine("work", false), mine("side", true)]),
 		).toBe(true);
 	});
 
-	test("with no named account, any healthy connection is enough", () => {
+	test("with no named account, any healthy connection of the user is enough", () => {
 		const request = {
 			...REQUEST,
 			reason: "not_connected" as const,
 			accounts: [],
 		};
 		expect(requestSatisfied(request, [])).toBe(false);
-		expect(requestSatisfied(request, [{ id: "new", needsReauth: false }])).toBe(
-			true,
-		);
+		expect(requestSatisfied(request, [mine("new", false)])).toBe(true);
+	});
+
+	test("an organization's connection does not count, as the proxy does not use it", () => {
+		const request = {
+			...REQUEST,
+			reason: "not_connected" as const,
+			accounts: [],
+		};
+		expect(
+			requestSatisfied(request, [
+				{ id: "shared", needsReauth: false, ownerKind: "org" },
+			]),
+		).toBe(false);
 	});
 });

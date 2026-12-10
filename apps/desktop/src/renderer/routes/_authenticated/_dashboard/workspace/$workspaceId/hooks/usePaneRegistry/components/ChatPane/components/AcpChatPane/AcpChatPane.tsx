@@ -680,6 +680,7 @@ export function AcpChatPane({
 	const restartAndContinue = useCallback(
 		async (prompt: string) => {
 			if (!sessionId) return false;
+			if (continueAfterRestart.current !== null) return true;
 			continueAfterRestart.current = prompt;
 			try {
 				await wiring.transport.closeSession({ sessionId });

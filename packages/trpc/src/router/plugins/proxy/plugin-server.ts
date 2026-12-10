@@ -125,7 +125,15 @@ function needsAuthServer(
 				connectorLabel: target.connectorLabel,
 				connectUrl: target.connectUrl,
 				reason: target.cause,
-				accounts: [],
+				accounts: target.account
+					? [
+							{
+								connectionId: target.account.connectionId,
+								label: accountLabel(target.account),
+								connectUrl: target.connectUrl,
+							},
+						]
+					: [],
 			},
 			`Ask the user to open ${target.connectUrl} and authorize ${target.connector}, then retry.`,
 		),
@@ -523,7 +531,13 @@ function multiServer(
 		if (resolved.kind === "needs-auth") {
 			return connectRequiredResult(
 				request.params.name,
-				connectRequest("expired", [{ label, connectUrl: resolved.connectUrl }]),
+				connectRequest("expired", [
+					{
+						connectionId: choice.connectionId,
+						label,
+						connectUrl: resolved.connectUrl,
+					},
+				]),
 				`${label} needs to be reconnected. Ask the user to open ${resolved.connectUrl} then retry.`,
 			);
 		}
@@ -563,7 +577,13 @@ function multiServer(
 				after?.kind === "needs-auth" ? after.connectUrl : null;
 			return connectRequiredResult(
 				request.params.name,
-				connectRequest("rejected", [{ label, connectUrl: reconnectUrl }]),
+				connectRequest("rejected", [
+					{
+						connectionId: choice.connectionId,
+						label,
+						connectUrl: reconnectUrl,
+					},
+				]),
 				reconnectUrl
 					? `${target.connectorLabel} rejected ${label}. Ask the user to open ${reconnectUrl} to reconnect it, then retry.`
 					: `${target.connectorLabel} rejected ${label}. Ask the user to reconnect it, then retry.`,

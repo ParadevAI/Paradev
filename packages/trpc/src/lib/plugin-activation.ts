@@ -126,12 +126,14 @@ export function pluginActivationTracking(
 export function sendPluginConnected({
 	userId,
 	organizationId,
+	plugin,
 	connector,
 	authMethod,
 	isReconnect,
 }: {
 	userId: string;
 	organizationId: string;
+	plugin: string | null;
 	connector: string;
 	authMethod: string;
 	isReconnect: boolean;
@@ -141,6 +143,7 @@ export function sendPluginConnected({
 		organizationId,
 		event: "plugin_connected",
 		properties: {
+			plugin,
 			connector,
 			auth_method: authMethod,
 			is_reconnect: isReconnect,

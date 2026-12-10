@@ -75,6 +75,7 @@ function expiredTarget(): PluginTarget {
 		connectorLabel: "Google",
 		connectUrl: "https://api.superset.test/api/connectors/google/connect",
 		cause: "expired",
+		account: { connectionId: "conn-maya", accountLabel: "maya@acme.dev" },
 		reason: "the token expired",
 	};
 }
@@ -509,7 +510,14 @@ describe("a plugin with no usable connection", () => {
 				connectorLabel: "Google",
 				connectUrl: "https://api.superset.test/api/connectors/google/connect",
 				reason: "expired",
-				accounts: [],
+				accounts: [
+					{
+						connectionId: "conn-maya",
+						label: "maya@acme.dev",
+						connectUrl:
+							"https://api.superset.test/api/connectors/google/connect",
+					},
+				],
 			});
 			expect(observed).toEqual([
 				{ tool: "authenticate", outcome: "needs_auth" },

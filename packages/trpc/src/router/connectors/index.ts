@@ -174,6 +174,7 @@ export const connectorsRouter = {
 				sendPluginConnected({
 					userId: ctx.session.user.id,
 					organizationId: input.organizationId,
+					plugin: null,
 					connector: input.slug,
 					authMethod: "api_key",
 					isReconnect: result.isReconnect,

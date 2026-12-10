@@ -81,7 +81,10 @@ export function PluginConnectCardView({
 							</Badge>
 						)}
 					</div>
-					<p className="break-words text-muted-foreground text-sm">
+					<p
+						aria-live="polite"
+						className="break-words text-muted-foreground text-sm"
+					>
 						<Explanation
 							displayName={displayName}
 							phase={phase}

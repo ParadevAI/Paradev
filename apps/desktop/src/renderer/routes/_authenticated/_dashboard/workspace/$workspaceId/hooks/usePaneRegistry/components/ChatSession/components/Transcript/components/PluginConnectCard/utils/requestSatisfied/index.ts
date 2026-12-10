@@ -1,1 +1,5 @@
-export { requestSatisfied } from "./requestSatisfied";
+export {
+	type ConnectionStatus,
+	ownConnections,
+	requestSatisfied,
+} from "./requestSatisfied";

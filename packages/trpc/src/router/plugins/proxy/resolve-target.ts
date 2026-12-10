@@ -87,6 +87,7 @@ export type PluginTarget = TargetIdentity &
 				connectorLabel: string;
 				connectUrl: string;
 				cause: PluginConnectReason;
+				account?: AccountRef;
 				reason?: string;
 		  }
 	);
@@ -302,6 +303,7 @@ export async function resolveTarget(
 			connectorLabel: getConnector(slug)?.displayName ?? slug,
 			connectUrl: connectUrl(slug, request.organizationId),
 			cause: row ? "expired" : "not_connected",
+			...(row ? { account: accountRef(row) } : {}),
 		};
 	}
 
@@ -322,6 +324,7 @@ export async function resolveTarget(
 				connectorLabel: getConnector(slug)?.displayName ?? slug,
 				connectUrl: connectUrl(slug, request.organizationId),
 				cause: "expired",
+				account: accountRef(row),
 				reason: error.message,
 			};
 		}

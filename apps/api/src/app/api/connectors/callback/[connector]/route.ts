@@ -61,7 +61,9 @@ export async function GET(
 		? `${env.NEXT_PUBLIC_WEB_URL}/plugins/${encodeURIComponent(carried.plugin)}`
 		: connectUrl;
 	const web = (query: string) => callback.exit(`${returnUrl}${query}`);
+	let saved = false;
 	const failed = (reason: string, query = reason) => {
+		if (saved) return web(`?error=${query}`);
 		sendPluginConnectFailed({
 			userId: callback.userId,
 			organizationId: callback.organizationId,
@@ -114,9 +116,11 @@ export async function GET(
 				: "";
 			return failed("account_already_linked", `account_already_linked${owner}`);
 		}
+		saved = true;
 		sendPluginConnected({
 			userId: callback.userId,
 			organizationId: callback.organizationId,
+			plugin: carried?.plugin ?? null,
 			connector: slug,
 			authMethod: method.type,
 			isReconnect: result.isReconnect,

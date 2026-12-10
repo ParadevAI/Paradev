@@ -2,7 +2,7 @@ import type { AvailableCommand, Decision, Item } from "@superset/chat/protocol";
 import { isKnownItem } from "@superset/chat/protocol";
 import { memo } from "react";
 import type { ChatForkTarget } from "../../../../../../types";
-import { pluginConnectRequest } from "../../../../utils/pluginConnectRequest";
+import { pluginConnectCall } from "../../../../utils/pluginConnectCall";
 import { rowKindForItem } from "../../../../utils/rowKind";
 import { isNestedTool, subagentLines } from "../../../../utils/subagentLines";
 import { AgentMessageRow } from "../../../AgentMessageRow";
@@ -77,11 +77,14 @@ export const ItemRow = memo(function ItemRow({
 		case "reasoning":
 			return <ReasoningRow item={item} text={text} />;
 		case "tool_call": {
-			const connectRequest = pluginConnectRequest(item);
-			if (connectRequest) {
+			const connectCall = pluginConnectCall(item);
+			if (connectCall) {
 				return (
 					<RailStep>
-						<PluginConnectCard request={connectRequest} />
+						<PluginConnectCard
+							call={connectCall}
+							fallback={<ToolCallRow item={item} />}
+						/>
 					</RailStep>
 				);
 			}
