@@ -22512,6 +22512,9 @@ msgstr "이 워크스페이스를 옮겼습니다"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "이 워크스페이스 기록은 남아 있지만, worktree 폴더가 이 호스트에 더 이상 없습니다. 터미널과 파일 작업을 사용할 수 없습니다."
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "이 워크스페이스의 파일을 더 이상 사용할 수 없어 다시 시작할 수 없습니다. 보관하여 제거하세요."
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "이 워크스페이스의 호스트는 아직 파일 변경을 실행 취소할 수 없습니다."
 

@@ -22512,6 +22512,9 @@ msgstr "Dieser Arbeitsbereich wurde verschoben"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Dieser Arbeitsbereich-Eintrag existiert noch, aber sein Worktree-Ordner liegt nicht mehr auf diesem Host. Terminals und Dateiaktionen sind nicht verfügbar."
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "Die Dateien dieses Arbeitsbereichs sind nicht mehr verfügbar, daher kann er nicht mehr starten. Archiviere ihn, um ihn zu entfernen."
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Der Host dieses Arbeitsbereichs kann Dateiänderungen noch nicht rückgängig machen."
 

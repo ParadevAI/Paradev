@@ -45,6 +45,9 @@ export function WorkspaceHostGate({
 					error={usageRefusal.error}
 				/>
 			) : null}
+			{cloudRow && filesGone(cloudRow) ? (
+				<CloudWorkspaceFilesGoneBanner />
+			) : null}
 			{notStarted?.workspaceId === workspace.hostId ? (
 				<CloudWorkspaceNotStartedBanner
 					error={notStarted.error}

@@ -22512,6 +22512,9 @@ msgstr "Workspace ini telah dipindahkan"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Catatan workspace ini masih ada, tapi folder worktree-nya sudah tidak ada di host ini. Terminal dan aksi file tidak tersedia."
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "File workspace ini sudah tidak tersedia, jadi workspace ini tidak bisa dimulai lagi. Arsipkan untuk menghapusnya."
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Host workspace ini belum bisa membatalkan perubahan file."
 
