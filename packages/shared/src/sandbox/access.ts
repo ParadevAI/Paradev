@@ -30,8 +30,10 @@ export function createSandboxAccess<G extends SandboxGrant>(
 	request: RequestSandboxGrant<G>,
 	{
 		onGrant,
+		onRevoke,
 	}: {
 		onGrant?: (grant: G) => void | Promise<void>;
+		onRevoke?: (url: string) => void;
 	} = {},
 ): SandboxAccess<G> {
 	const grantByWorkspaceId = new Map<string, G>();
@@ -95,8 +97,10 @@ export function createSandboxAccess<G extends SandboxGrant>(
 	function clear(workspaceId: string): void {
 		refresh(workspaceId);
 		const grant = grantByWorkspaceId.get(workspaceId);
-		if (grant) tokenByUrl.delete(grant.url);
 		grantByWorkspaceId.delete(workspaceId);
+		if (!grant) return;
+		tokenByUrl.delete(grant.url);
+		onRevoke?.(grant.url);
 	}
 
 	return {

@@ -5,6 +5,7 @@ export {
 	type AgentIdentity,
 	type AgentLifecyclePayload,
 	type ChatSessionsChangedPayload,
+	closeEventBus,
 	type EventBusHandle,
 	type GitChangedPayload,
 	getEventBus,

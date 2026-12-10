@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "bun:test";
+import { createSandboxAccess } from "@superset/shared/sandbox/access";
 import {
+	closeEventBus,
 	getEventBus,
 	type HostConnectionState,
 	peekEventBusConnectionStatus,
@@ -61,7 +63,6 @@ function makeHostServer(port = 0) {
 // socket upgrade and the health check with 410.
 function makeGateServer() {
 	const box = { stopped: true, dials: 0, probes: 0 };
-	const clients = new Set<Bun.ServerWebSocket<unknown>>();
 	const server = Bun.serve({
 		port: 0,
 		fetch(req, srv) {
@@ -75,20 +76,9 @@ function makeGateServer() {
 			if (srv.upgrade(req)) return;
 			return new Response("no", { status: 400 });
 		},
-		websocket: {
-			open: (ws) => void clients.add(ws),
-			close: (ws) => void clients.delete(ws),
-			message() {},
-		},
+		websocket: { message() {} },
 	});
-	return {
-		server,
-		box,
-		hostUrl: `http://localhost:${server.port}`,
-		dropClients: () => {
-			for (const ws of clients) ws.close();
-		},
-	};
+	return { server, box, hostUrl: `http://localhost:${server.port}` };
 }
 
 function waitFor(cond: () => boolean, timeoutMs = 4_000): Promise<void> {
@@ -237,23 +227,28 @@ describe("eventBus", () => {
 	});
 
 	describe("a box behind the sandbox gate", () => {
-		function openStoppedBox(getTicket: () => string | null) {
+		function openStoppedBox(ticket: string | null) {
 			const gate = makeGateServer();
 			cleanups.push(() => gate.server.stop(true));
-			const bus = getEventBus(gate.hostUrl, () => "tok", undefined, getTicket);
+			const bus = getEventBus(
+				gate.hostUrl,
+				() => "tok",
+				undefined,
+				() => ticket,
+			);
 			cleanups.push(bus.retain());
 			return { ...gate, bus };
 		}
 
 		it("stops dialing once the gate reports the box stopped", async () => {
-			const { box, bus } = openStoppedBox(() => "ticket");
+			const { box, bus } = openStoppedBox("ticket");
 			await waitFor(() => bus.getConnectionStatus().state === "closed");
 			expect(box.dials).toBe(1);
 			expect(box.probes).toBe(1);
 		});
 
 		it("dials again on reconnectEventBusIfDown", async () => {
-			const { box, bus, hostUrl } = openStoppedBox(() => "ticket");
+			const { box, bus, hostUrl } = openStoppedBox("ticket");
 			await waitFor(() => bus.getConnectionStatus().state === "closed");
 
 			box.stopped = false;
@@ -262,23 +257,50 @@ describe("eventBus", () => {
 		});
 
 		it("keeps retrying, unprobed, a host with no ticket", async () => {
-			const { box, bus } = openStoppedBox(() => null);
+			const { box, bus } = openStoppedBox(null);
 			await waitFor(() => box.dials === 2);
 			expect(bus.getConnectionStatus().state).toBe("reconnecting");
 			expect(box.probes).toBe(0);
 		});
+	});
 
-		it("stops dialing once its ticket is gone", async () => {
-			let ticket: string | null = "ticket";
-			const { box, bus, dropClients } = openStoppedBox(() => ticket);
-			box.stopped = false;
+	describe("a box whose access grant is revoked", () => {
+		async function openGrantedBox() {
+			const host = makeHostServer();
+			cleanups.push(() => host.server.stop(true));
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			cleanups.push(bus.retain());
 			await waitFor(() => bus.getConnectionStatus().state === "open");
+			const access = createSandboxAccess(
+				async () => ({
+					url: host.hostUrl,
+					token: "ticket",
+					expiresAt: Date.now() + 3_600_000,
+				}),
+				{
+					onGrant: (grant) => reconnectEventBusIfDown(grant.url),
+					onRevoke: closeEventBus,
+				},
+			);
+			await access.address("ws-1");
+			return { host, bus, access };
+		}
 
-			ticket = null;
-			box.stopped = true;
-			dropClients();
-			await waitFor(() => bus.getConnectionStatus().state === "closed");
-			expect(box.probes).toBe(0);
+		it("closes and stays closed when the grant stored after open is pruned", async () => {
+			const { host, bus, access } = await openGrantedBox();
+			access.prune(new Set());
+			expect(bus.getConnectionStatus().state).toBe("closed");
+			await Bun.sleep(50);
+			expect(bus.getConnectionStatus().state).toBe("closed");
+			expect(host.upgrades.length).toBe(1);
+		});
+
+		it("dials again when the grant comes back", async () => {
+			const { host, bus, access } = await openGrantedBox();
+			access.prune(new Set());
+			await access.address("ws-1");
+			await waitFor(() => bus.getConnectionStatus().state === "open");
+			expect(host.upgrades.length).toBe(2);
 		});
 	});
 

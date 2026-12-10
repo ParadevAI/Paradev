@@ -468,8 +468,6 @@ function getOrCreateConnection(
 	const existing = connections.get(key);
 	if (existing) return existing;
 
-	let hadTicket = false;
-
 	// createRelaySocket runs the host probe and re-signs the URL
 	// with a fresh token before every attempt; backoff and reconnection live
 	// inside partysocket. Buffering is disabled so command semantics stay
@@ -499,9 +497,10 @@ function getOrCreateConnection(
 		isStopped: getSandboxTicket
 			? async () => {
 					const ticket = getSandboxTicket();
-					if (ticket === null) return hadTicket;
-					hadTicket = true;
-					return (await probeSandboxHost(hostUrl, ticket)) === "stopped";
+					return (
+						ticket !== null &&
+						(await probeSandboxHost(hostUrl, ticket)) === "stopped"
+					);
 				}
 			: undefined,
 		onStopped: () => {
@@ -535,7 +534,6 @@ function getOrCreateConnection(
 		});
 	});
 	socket.addEventListener("open", () => {
-		hadTicket ||= getSandboxTicket?.() != null;
 		clearPongDeadline(state);
 		setConnectionStatus(state, { state: "open" });
 		sendPing(state);
@@ -589,6 +587,14 @@ export function reconnectEventBusIfDown(hostUrl: string): void {
 		return;
 	state.socket.reconnect(1000, "endpoint or credentials refreshed");
 	setConnectionStatus(state, { state: "connecting" });
+}
+
+/** Close the connection to `hostUrl` until `reconnectEventBusIfDown` dials it again. */
+export function closeEventBus(hostUrl: string): void {
+	const state = connections.get(hostUrl);
+	if (!state) return;
+	state.socket.close(1000, "access revoked");
+	setConnectionStatus(state, { state: "closed" });
 }
 
 /**
@@ -671,8 +677,8 @@ export function getEventBus(
 	getUrlParams?: () => Record<string, string> | null,
 	/**
 	 * The gate ticket of a cloud workspace's box, null when this host is not
-	 * one. A box the gate reports stopped, or whose ticket is gone (archived),
-	 * closes the socket until `reconnectEventBusIfDown` or `reconnect()`.
+	 * one. A box the gate reports stopped closes the socket until
+	 * `reconnectEventBusIfDown` or `reconnect()`.
 	 */
 	getSandboxTicket?: () => string | null,
 ): EventBusHandle {

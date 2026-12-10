@@ -4,7 +4,10 @@ import {
 } from "@superset/shared/sandbox/access";
 import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 import { sandboxGateUrl } from "@superset/shared/sandbox/gate";
-import { reconnectEventBusIfDown } from "@superset/workspace-client";
+import {
+	closeEventBus,
+	reconnectEventBusIfDown,
+} from "@superset/workspace-client";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { setHostServiceSecret } from "renderer/lib/host-service-auth";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
@@ -41,6 +44,7 @@ export const sandboxAccess = createSandboxAccess<SandboxAccess>(
 					console.warn("[sandbox] failed to hand gate ticket to main:", err);
 				});
 		},
+		onRevoke: closeEventBus,
 	},
 );
 
