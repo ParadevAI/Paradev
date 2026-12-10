@@ -34,7 +34,7 @@ test("move.sh reads the contract beside it, not an old box's /etc/superset/contr
 	expect(stderr).toContain(`no drive at ${SANDBOX_PATHS.workspaceDrive}`);
 });
 
-test("move.sh fails when the home is empty or the workspace is missing, instead of copying nothing", () => {
+test("move.sh fails when the home is empty or the workspace is missing, and moves an empty workspace", () => {
 	const empty = join(dir, "empty-home");
 	fs.mkdirSync(empty);
 	const run = (home: string, workspace: string) => {
@@ -49,7 +49,11 @@ test("move.sh fails when the home is empty or the workspace is missing, instead 
 	expect(emptyHome.exitCode).toBe(1);
 	expect(emptyHome.stderr.toString()).toContain(`nothing to move at ${empty}`);
 	const noWorkspace = run(import.meta.dir, join(dir, "gone"));
+	expect(noWorkspace.exitCode).toBe(1);
 	expect(noWorkspace.stderr.toString()).toContain(
 		`nothing to move at ${join(dir, "gone")}`,
 	);
+	const emptyWorkspace = run(import.meta.dir, empty);
+	expect(emptyWorkspace.stderr.toString()).not.toContain("nothing to move");
+	expect(emptyWorkspace.stderr.toString()).toContain("no drive at");
 });
