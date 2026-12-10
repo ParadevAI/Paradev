@@ -55,15 +55,23 @@ export function ChatsSidebar() {
 			? t({ message: "Delete Dev" })
 			: null;
 	};
-	const confirmDelete = async () => {
-		if (!deleting) return;
-		setDeletingId(null);
-		const dev = deleting.kind === "direct" ? directDev(state, deleting) : null;
+	const deleteChat = async (chat: (typeof state.chats)[number]) => {
+		const dev = chat.kind === "direct" ? directDev(state, chat) : null;
 		const deleted = dev
 			? await chats.actions.deleteAgent(dev.id)
-			: await chats.actions.deleteGroup(deleting.id);
-		if (deleted && deleting.id === activeChatId)
-			void navigate({ to: "/chats" });
+			: await chats.actions.deleteGroup(chat.id);
+		if (deleted && chat.id === activeChatId) void navigate({ to: "/chats" });
+	};
+	const confirmDelete = () => {
+		if (!deleting) return;
+		setDeletingId(null);
+		void deleteChat(deleting);
+	};
+	const requestDelete = (chatId: string, skipConfirm: boolean) => {
+		const chat = state.chats.find((candidate) => candidate.id === chatId);
+		if (!chat) return;
+		if (skipConfirm) void deleteChat(chat);
+		else setDeletingId(chatId);
 	};
 
 	const rows = (list: typeof agents) =>
@@ -76,7 +84,7 @@ export function ChatsSidebar() {
 				isWorking={working.has(row.chat.id)}
 				onOpen={open}
 				deleteLabel={deleteLabelOf(row.chat)}
-				onDelete={setDeletingId}
+				onDelete={requestDelete}
 			/>
 		));
 
@@ -139,7 +147,7 @@ export function ChatsSidebar() {
 						: null
 				}
 				onCancel={() => setDeletingId(null)}
-				onConfirm={() => void confirmDelete()}
+				onConfirm={confirmDelete}
 			/>
 			<NewGroupDialog
 				open={dialog === "group"}

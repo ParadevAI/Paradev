@@ -21,7 +21,7 @@ interface ChatListRowProps {
 	onOpen: (chatId: string) => void;
 	/** What deleting this chat is called, when the viewer may delete it. */
 	deleteLabel: string | null;
-	onDelete: (chatId: string) => void;
+	onDelete: (chatId: string, skipConfirm: boolean) => void;
 }
 
 /**
@@ -109,7 +109,7 @@ export const ChatListRow = memo(function ChatListRow({
 			<ContextMenuContent>
 				<ContextMenuItem
 					variant="destructive"
-					onSelect={() => onDelete(row.chat.id)}
+					onClick={(event) => onDelete(row.chat.id, event.altKey)}
 				>
 					<LuTrash2 />
 					{deleteLabel}
