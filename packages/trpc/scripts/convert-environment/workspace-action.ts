@@ -9,6 +9,7 @@ export interface WorkspaceActionInput {
 export interface SavedBox {
 	status: string;
 	persistent: boolean;
+	snapshot: string | undefined;
 	/** When its last snapshot expired or was deleted: nothing can resume the box. */
 	snapshotExpired?: string;
 }
@@ -18,6 +19,8 @@ export function savedBoxProblem(box: SavedBox | null): string | null {
 	if (!box) return "the saved box is gone";
 	if (!box.persistent) return "the box is not a saved box";
 	if (box.status !== "stopped") return `the saved box is ${box.status}`;
+	if (!box.snapshot)
+		return "the saved box has no snapshot: the workspace cannot wake";
 	if (box.snapshotExpired)
 		return `the saved box's snapshot expired ${box.snapshotExpired}: the workspace cannot wake`;
 	return null;

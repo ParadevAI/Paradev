@@ -7,14 +7,14 @@ import { HOST_AGENT_PRESETS } from "./host-agent-presets";
  * (`AGENT_TOOLS` in `packages/sandbox/src/agent-tools.ts`), which also
  * carries opencode and pi; carrying a CLI does not make it launchable here.
  */
-const INSTALLED_IN_SANDBOX = new Set(["claude", "codex", "pdev"]);
+const INSTALLED_IN_SANDBOX = new Set(["claude", "codex", "pdev", "agy"]);
 
 /**
  * The installed presets that can run as a chat in the sandbox: claude and codex
  * through the ACP adapters `packages/sandbox/src/assets/produce.ts` bundles,
- * pdev through `pdev acp`, its own ACP server.
+ * pdev and agy through their own ACP servers, `pdev acp` and `agy acp`.
  */
-const CHAT_IN_SANDBOX = new Set(["claude", "codex", "pdev"]);
+const CHAT_IN_SANDBOX = new Set(["claude", "codex", "pdev", "agy"]);
 
 export const CLOUD_AGENT_IDS: readonly string[] = HOST_AGENT_PRESETS.filter(
 	(preset) => INSTALLED_IN_SANDBOX.has(preset.presetId),

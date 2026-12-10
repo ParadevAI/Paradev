@@ -2,7 +2,11 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { prompt } from "@superset/alert-prompt";
-import { emptySnapshot } from "@superset/chat/core";
+import {
+	acpHarnessForPreset,
+	emptySnapshot,
+	type SessionSnapshot,
+} from "@superset/chat/core";
 import type {
 	ComposerHandle,
 	ComposerQuickKeysAction,
@@ -65,6 +69,10 @@ import { contentScrollsUnderHeader, HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
+import {
+	DEFAULT_AGENT_ID,
+	useNewSessionPreferencesStore,
+} from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { useAttentionLabel } from "@/screens/(authenticated)/(home)/home/hooks/useAttentionLabel";
 import {
 	getHostTerminalsQueryKey,
@@ -75,8 +83,14 @@ import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
+import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import {
+	agentLaunchPresetId,
+	resolveAgentLaunchPreferences,
+} from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
+import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
 import {
 	useComposerDraftsStore,
@@ -92,6 +106,7 @@ import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinne
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
 import { useTerminalTabOrderStore } from "@/screens/(authenticated)/stores/terminalTabOrderStore";
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
+import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import {
 	ChatSessionView,
 	type ChatSessionViewHandle,
@@ -125,6 +140,7 @@ import {
 } from "../stores/pendingPromptsStore";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { mostRecentTerminalRow } from "../utils/mostRecentTerminalRow";
+import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { resumeChat } from "../utils/resumeChat";
@@ -137,15 +153,18 @@ import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
+import { opensBlankChat } from "./utils/opensBlankChat";
 import {
 	dropLaunch,
 	LAUNCH_BACKSTOP_MS,
 	launchStage,
 } from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
+import { sessionsListed } from "./utils/sessionsListed";
 import { storedChatShown } from "./utils/storedChatShown";
 
 const NOTICE_MS = 1500;
+const WAKE_SETTLE_MS = 10_000;
 const NO_STORED_HISTORY = emptySnapshot();
 
 // No fullScreenGestureEnabled: false here. On iOS 26 the system's back swipe
@@ -267,9 +286,35 @@ export function WorkspaceScreen() {
 	});
 	const launching = stage === "starting" || stage === "unreachable";
 	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
+	const [wakeSettling, setWakeSettling] = useState(false);
+	if (wakingFromIdle && !wakeSettling) setWakeSettling(true);
+	useEffect(() => {
+		if (!wakeSettling || wakingFromIdle) return;
+		const timer = setTimeout(() => setWakeSettling(false), WAKE_SETTLE_MS);
+		return () => clearTimeout(timer);
+	}, [wakeSettling, wakingFromIdle]);
+	const listed = sessionsListed({
+		ready: terminalsReady,
+		failed: terminalsFailed,
+		empty: rows.length === 0,
+		settling: wakeSettling,
+	});
 	const failedCreate = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.failure) || null,
 	);
+	const blankChat = opensBlankChat({
+		hostKnown: host !== null,
+		listed,
+		empty: rows.length === 0,
+		launching,
+		failedCreate: failedCreate !== null,
+	});
+	const [blankStart, setBlankStart] = useState<{
+		snapshot: SessionSnapshot;
+		session: Promise<string>;
+	} | null>(null);
+	if (!blankChat && blankStart !== null) setBlankStart(null);
+	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const launchSnapshot = useMemo(
 		() => launch && launchTranscript(launch.prompt, launch.startedAt),
 		[launch],
@@ -283,7 +328,7 @@ export function WorkspaceScreen() {
 		if (!tabsHydrated) return null;
 		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
 		// An unanswered or failed list says nothing about whether it is gone.
-		if (!terminalsReady || terminalsFailed || (cloud && !host)) {
+		if (!listed || (cloud && !host)) {
 			return candidates.find((candidate) => !!candidate) ?? null;
 		}
 		for (const candidate of candidates) {
@@ -295,8 +340,7 @@ export function WorkspaceScreen() {
 	}, [
 		launchingSession,
 		tabsHydrated,
-		terminalsReady,
-		terminalsFailed,
+		listed,
 		cloud,
 		host,
 		pickedTerminalId,
@@ -468,6 +512,10 @@ export function WorkspaceScreen() {
 		: null;
 	const hostCompatibility = useHostCompatibility(hostUrl);
 	const hostVersion = hostCompatibility.hostVersion;
+	const agentConfigs = useHostAgentConfigs({
+		machineId: host?.machineId ?? null,
+		hostUrl,
+	});
 	useEffect(() => {
 		if (!id || isResolving || !host) return;
 		setDraftAttachmentHome(workspaceDraftKey(id), cloud ? "cloud" : "host");
@@ -602,8 +650,7 @@ export function WorkspaceScreen() {
 		);
 		return () => clearTimeout(timer);
 	}, [id, stage, startedAt, returnDraft]);
-	const sessionsUnknown =
-		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
+	const sessionsUnknown = !listed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow
 		? activeRow.kind
 		: activeTerminalId !== null && activeTerminalId === rememberedTerminalId
@@ -1045,6 +1092,55 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
+			if (blankChat && hostUrl && id) {
+				if (!text.trim()) return;
+				composerRef.current?.blur();
+				if (blankStart) {
+					usePendingPromptsStore
+						.getState()
+						.queue(await blankStart.session, [{ type: "text", text }]);
+					return;
+				}
+				const session = (async () => {
+					const prefs = useNewSessionPreferencesStore.getState();
+					const configs = agentConfigs.data ?? [];
+					const preset =
+						configs.find((config) => config.presetId === prefs.agentId) ??
+						configs.find((config) => config.presetId === DEFAULT_AGENT_ID);
+					const agent = preset?.presetId ?? prefs.agentId;
+					const { model, effort } = resolveAgentLaunchPreferences(
+						preset ? agentLaunchPresetId(preset) : agent,
+						prefs.modelByAgent,
+						prefs.effortByAgent,
+					);
+					const chat =
+						(await resolveAcpChatEnabled()) &&
+						acpHarnessForPreset(agent) !== undefined &&
+						hostStartsChats(hostVersion);
+					const client = getHostServiceClientByUrl(hostUrl);
+					const result = await client.agents.run.mutate({
+						workspaceId: id,
+						agent,
+						prompt: text,
+						model: model?.id,
+						...(chat ? { surface: "chat" as const } : { effort: effort?.id }),
+					});
+					if (result.chatSessionId)
+						openDesktopChatTab(client, id, result.chatSessionId);
+					const sessionId = result.chatSessionId ?? result.sessionId;
+					openSession(sessionId);
+					return sessionId;
+				})();
+				setBlankStart({
+					snapshot: launchTranscript(text, Date.now()),
+					session,
+				});
+				await session.catch((error: unknown) => {
+					setBlankStart(null);
+					throw error;
+				});
+				return;
+			}
 			if (
 				(showStoredChat || launching || activeChatClosed) &&
 				activeTerminalId
@@ -1102,6 +1198,11 @@ export function WorkspaceScreen() {
 			});
 		},
 		[
+			blankChat,
+			blankStart,
+			agentConfigs.data,
+			openSession,
+			resolveAcpChatEnabled,
 			hostUrl,
 			activeTerminalId,
 			id,
@@ -1164,6 +1265,7 @@ export function WorkspaceScreen() {
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		(failedCreate !== null ||
+			blankChat ||
 			(activeTerminalId !== null &&
 				(host !== null || showStoredChat || launching))) &&
 		!hostCompatibility.incompatible;
@@ -1499,7 +1601,7 @@ export function WorkspaceScreen() {
 						onRetry={retrySandbox}
 						refreshing={refreshing}
 					/>
-				) : (failedCreate || launching) && id ? (
+				) : (failedCreate || launching || blankChat) && id ? (
 					<StoredChatView
 						history="loaded"
 						key={failedCreate ? "failed-create" : "launch"}
@@ -1519,7 +1621,10 @@ export function WorkspaceScreen() {
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
 						pendingPrompts={failedCreate ? [] : pendingPrompts}
-						snapshot={(!failedCreate && launchSnapshot) || NO_STORED_HISTORY}
+						snapshot={
+							(!failedCreate && (launchSnapshot ?? blankStart?.snapshot)) ||
+							NO_STORED_HISTORY
+						}
 						status={null}
 						workspaceId={id}
 					/>
@@ -1652,6 +1757,7 @@ export function WorkspaceScreen() {
 					/>
 				) : isResolving ||
 					((!terminalsReady ||
+						(wakeSettling && rows.length === 0) ||
 						!tabsHydrated ||
 						(cloud && terminalsFailed && rows.length === 0)) &&
 						host) ? (
@@ -1709,7 +1815,9 @@ export function WorkspaceScreen() {
 					workspaceId={id}
 					allowAttachments={activeRow?.agentId != null}
 					slashCommands={slashCommands}
-					quickKeysAction={chatShown ? undefined : pullRequestAction}
+					quickKeysAction={
+						chatShown || blankChat ? undefined : pullRequestAction
+					}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1722,6 +1830,7 @@ export function WorkspaceScreen() {
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
 						chatShown ||
+						blankChat ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}

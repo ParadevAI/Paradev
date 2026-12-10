@@ -331,3 +331,12 @@ test("a file the bundle installed and its .hash follow the image, whichever bund
 	expect(report.conflicts).toEqual([]);
 	expect(dropped).toBe(`/${tool}\n/${tool}.hash\n`);
 });
+
+test("a link into a bundle tree where the old image had a file is the user's change and is copied", () => {
+	const { upper, dropped } = fixture("file-to-link", (box) => {
+		fs.rmSync(join(box, "usr/bin/tool"));
+		fs.symlinkSync("/opt/agents/tool", join(box, "usr/bin/tool"));
+	});
+	expect(upper).toBe("usr usr/bin usr/bin/tool");
+	expect(dropped).toBe("");
+});

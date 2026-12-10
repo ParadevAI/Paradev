@@ -17662,14 +17662,6 @@ msgstr "Стиль відображення файлів markdown. Tufte вик�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Показує зареєстровану гарячу клавішу в пунктах спадного меню або рядка меню"
 
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} on {0}"
-msgstr "Поновлюється {0} за {charge}"
-
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} plus usage on {0}"
-msgstr "Поновлюється {0} за {charge} плюс використання"
-
 #. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "Поновлюється {0}"

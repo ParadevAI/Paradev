@@ -38,16 +38,11 @@ async function readShared(key: string): Promise<BillingCatalog | null> {
 }
 
 async function fetchCreditProductId(): Promise<string | null> {
-	try {
-		const feature = await autumnRest<{ processors?: AutumnProcessors | null }>(
-			"features.get",
-			{ feature_id: BOX_GB_MINUTES_FEATURE_ID },
-		);
-		return feature.processors?.stripe?.product_id ?? null;
-	} catch (error) {
-		console.error("[billing/catalog] credit product read failed", error);
-		return null;
-	}
+	const feature = await autumnRest<{ processors?: AutumnProcessors | null }>(
+		"features.get",
+		{ feature_id: BOX_GB_MINUTES_FEATURE_ID },
+	);
+	return feature.processors?.stripe?.product_id ?? null;
 }
 
 async function fetchCatalog(): Promise<BillingCatalog> {

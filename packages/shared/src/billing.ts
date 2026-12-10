@@ -361,11 +361,11 @@ export function seatPriceOf(
 
 export interface InvoiceLines {
 	billing_reason: string | null;
-	parent?: { subscription_details?: unknown } | null;
 	lines: {
 		has_more: boolean;
 		data: Array<{
 			amount: number;
+			description: string | null;
 			quantity: number | null;
 			period?: { start: number; end: number } | null;
 			parent?: { type: string } | null;
@@ -398,15 +398,21 @@ export function seatProductPlanNames(
 	return names;
 }
 
+const PLAN_PURCHASE_REASONS = new Set([
+	"subscription_create",
+	"subscription_cycle",
+]);
+
 /**
- * Only subscription invoices carry the seat count as a line quantity; Autumn's
- * one-off invoice for a mid-period seat change does not.
+ * A mid-period seat change bills a proration, not the plan, so only a create or
+ * a renewal is labelled. A renewal can still carry a pending proration's
+ * negative Unused line.
  */
 function planPurchase(
 	invoice: InvoiceLines,
 	seatPlanNames: Map<string, string>,
 ): InvoicePurchase | null {
-	if (!invoice.billing_reason?.startsWith("subscription")) return null;
+	if (!PLAN_PURCHASE_REASONS.has(invoice.billing_reason ?? "")) return null;
 	if (invoice.lines.has_more) return null;
 	const seatLines = invoice.lines.data.flatMap((line) => {
 		const product = line.pricing?.price_details?.product;
@@ -437,7 +443,6 @@ function isCreditPurchase(
 	return (
 		creditProductId !== null &&
 		invoice.billing_reason === "manual" &&
-		!invoice.parent?.subscription_details &&
 		!invoice.lines.has_more &&
 		invoice.lines.data.length > 0 &&
 		invoice.lines.data.every(
@@ -451,13 +456,30 @@ function isCreditPurchase(
 	);
 }
 
-export function invoicePurchase(
+function largestLineDescription(invoice: InvoiceLines): string | null {
+	if (invoice.lines.has_more) return null;
+	const [largest] = invoice.lines.data
+		.filter((line) => line.amount !== 0)
+		.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
+	return largest?.description ?? null;
+}
+
+/**
+ * `description` is Stripe's own text for an invoice that is neither a plan nor
+ * a credit purchase, so it is shown untranslated, as on the Stripe invoice.
+ */
+export function describeInvoice(
 	invoice: InvoiceLines,
 	seatPlanNames: Map<string, string>,
 	creditProductId: string | null,
-): InvoicePurchase | null {
-	if (isCreditPurchase(invoice, creditProductId)) return { kind: "credits" };
-	return planPurchase(invoice, seatPlanNames);
+): { purchase: InvoicePurchase | null; description: string | null } {
+	const purchase = isCreditPurchase(invoice, creditProductId)
+		? { kind: "credits" as const }
+		: planPurchase(invoice, seatPlanNames);
+	return {
+		purchase,
+		description: purchase ? null : largestLineDescription(invoice),
+	};
 }
 
 function catalogPlan(
