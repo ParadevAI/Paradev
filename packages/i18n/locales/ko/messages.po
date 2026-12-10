@@ -5226,6 +5226,9 @@ msgstr "클라우드 워크스페이스는 이 리포지토리에서 열리며, 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
 
+msgid "Cloud workspaces use the default key."
+msgstr "클라우드 워크스페이스는 기본 키를 사용합니다."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "클라우드 워크스페이스는 {agentLabel}을(를) 실행할 때 이 계정을 사용합니다."
 

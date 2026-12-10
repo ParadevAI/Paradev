@@ -69,10 +69,12 @@ export function AgentDetail({
 	);
 	const cloudEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
-	const managedAgent =
+	const accountAgent =
 		config.presetId === "claude" || config.presetId === "codex"
 			? config.presetId
-			: null;
+			: config.presetId === "agy" && cloudEnabled
+				? config.presetId
+				: null;
 
 	const electronUtils = electronTrpc.useUtils();
 	const disabledHooksQuery =
@@ -296,8 +298,8 @@ export function AgentDetail({
 						<AgentInstallRow agent={config.presetId} />
 					</Section>
 				)}
-				{managedAgent ? (
-					<AgentAccounts agent={managedAgent} cloudEnabled={cloudEnabled} />
+				{accountAgent ? (
+					<AgentAccounts agent={accountAgent} cloudEnabled={cloudEnabled} />
 				) : cloudEnabled && !isCustom && !isCloudAgentId(config.presetId) ? (
 					<p className="text-xs text-muted-foreground">
 						<Trans>Cloud workspaces don't include {config.label} yet.</Trans>

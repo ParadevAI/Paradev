@@ -5226,6 +5226,9 @@ msgstr "Облачные рабочие области открываются в
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Облачные рабочие области запускают каждого агента под его собственным аккаунтом. Добавьте агентов, которыми пользуетесь. Других можно добавить позже в Настройки → Агенты."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Облачные рабочие области используют ключ по умолчанию."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Облачные рабочие области используют этот аккаунт при запуске {agentLabel}."
 

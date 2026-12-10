@@ -1,4 +1,11 @@
 {
+	"agy": {
+		"sha256": "7265b9b1ce68fce4e5b29e12bcfbb2c67a04c675d5b1f7698ed6d693e93422d2",
+		"suffix": ".tar.gz",
+		"mode": "0644",
+		"source": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.27-6126849739325440/linux-x64/cli_linux_x64.tar.gz",
+		"version": "1.5.27"
+	},
 	"chrome": {
 		"sha256": "9bb44e33031c2f2857cf36b4343051a12f93058e4b781e3c76313df87f6c8d32",
 		"suffix": ".deb",

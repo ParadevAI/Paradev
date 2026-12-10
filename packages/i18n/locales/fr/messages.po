@@ -5226,6 +5226,9 @@ msgstr "Les espaces de travail cloud s'ouvrent sur ce dépôt, et sa configurati
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Les espaces de travail cloud exécutent chaque agent avec son propre compte. Ajoutez les agents que vous utilisez. Vous pourrez en ajouter d'autres plus tard dans Réglages → Agents."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Les espaces de travail cloud utilisent la clé par défaut."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Les espaces de travail cloud utilisent ce compte lorsqu'ils exécutent {agentLabel}."
 
