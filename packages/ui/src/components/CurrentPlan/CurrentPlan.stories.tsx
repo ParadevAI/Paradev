@@ -34,7 +34,6 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Without an amount from the server, the line gives the date alone. */
 export const Renews: Story = {
 	play: async ({ canvasElement }) => {
 		await expect(
@@ -43,26 +42,6 @@ export const Renews: Story = {
 	},
 };
 
-/** The server's next invoice: amount and date, plus usage when cloud hours are billed at renewal. */
-export const NextCharge: Story = {
-	args: {
-		nextCharge: {
-			amountDue: 24000,
-			currency: "usd",
-			date: PERIOD_END,
-			plusUsage: true,
-		},
-	},
-	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await expect(canvas.getByText("$60 per user/month")).toBeVisible();
-		await expect(
-			canvas.getByText("Renews at $240 plus usage on Dec 18, 2026"),
-		).toBeVisible();
-	},
-};
-
-/** Yearly seats: the next invoice is monthly usage, so the server gives no amount. */
 export const Yearly: Story = {
 	args: {
 		catalogPlan: {
@@ -79,25 +58,6 @@ export const Yearly: Story = {
 			canvas.getByText("$576 per user, billed yearly"),
 		).toBeVisible();
 		await expect(canvas.getByText("Renews on Nov 18, 2027")).toBeVisible();
-	},
-};
-
-/** Tax or a discount leaves cents, and then the cents show. */
-export const ChargeWithCents: Story = {
-	args: {
-		nextCharge: {
-			amountDue: 25920,
-			currency: "usd",
-			date: PERIOD_END,
-			plusUsage: true,
-		},
-	},
-	play: async ({ canvasElement }) => {
-		await expect(
-			within(canvasElement).getByText(
-				"Renews at $259.20 plus usage on Dec 18, 2026",
-			),
-		).toBeVisible();
 	},
 };
 
@@ -138,19 +98,13 @@ export const Free: Story = {
 	},
 };
 
-/** Enterprise is sold by contract: no price or amount, and a way to reach us. */
+/** Enterprise is sold by contract: no price, and a way to reach us. */
 export const Enterprise: Story = {
 	args: {
 		plan: "enterprise",
 		planName: null,
 		catalogPlan: null,
 		seats: 6,
-		nextCharge: {
-			amountDue: 24000,
-			currency: "usd",
-			date: PERIOD_END,
-			plusUsage: false,
-		},
 		children: (
 			<Button variant="outline" size="sm">
 				Contact us

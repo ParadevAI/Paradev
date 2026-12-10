@@ -76,10 +76,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const openUrl = electronTrpc.external.openUrl.useMutation();
 	const contact = () => openUrl.mutate(COMPANY.MAIL_TO);
-	const { data: nextCharge } = cloudTrpc.billing.upcomingCharge.useQuery(
-		undefined,
-		{ enabled: plan === "pro" },
-	);
 	const { data: details } = cloudTrpc.billing.details.useQuery(undefined, {
 		enabled: isOwner,
 	});
@@ -191,7 +187,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 						nextPlanName={nextPlanName}
 						switchAt={activePlan?.scheduledAt}
 						catalogPlan={current?.plan}
-						nextCharge={nextCharge}
 						seats={usage?.seats ?? null}
 						members={members?.length ?? null}
 					>

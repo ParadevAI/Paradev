@@ -17662,14 +17662,6 @@ msgstr "Gaya render untuk file markdown. Tufte memakai tipografi serif elegan ya
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Merender hotkey terdaftar di dalam item dropdown/menubar"
 
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} on {0}"
-msgstr "Diperpanjang {charge} pada {0}"
-
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} plus usage on {0}"
-msgstr "Diperpanjang {charge} ditambah pemakaian pada {0}"
-
 #. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "Diperpanjang pada {0}"

@@ -17662,14 +17662,6 @@ msgstr "Markdown檔案的渲染樣式。Tufte採用受Edward Tufte著作啟發�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "在下拉選單／選單欄項中渲染已註冊的快速鍵"
 
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} on {0}"
-msgstr "將於{0}續訂，金額 {charge}"
-
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} plus usage on {0}"
-msgstr "將於{0}續訂，金額 {charge} 加用量費用"
-
 #. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "將於{0}續訂"

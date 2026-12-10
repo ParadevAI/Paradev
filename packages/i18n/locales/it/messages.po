@@ -17662,14 +17662,6 @@ msgstr "Stile di rendering per i file markdown. Tufte usa un'elegante tipografia
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Renderizza una scorciatoia registrata dentro le voci dei menu a discesa e della menubar"
 
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} on {0}"
-msgstr "Si rinnova a {charge} il {0}"
-
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} plus usage on {0}"
-msgstr "Si rinnova a {charge} più l’utilizzo il {0}"
-
 #. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "Si rinnova il {0}"

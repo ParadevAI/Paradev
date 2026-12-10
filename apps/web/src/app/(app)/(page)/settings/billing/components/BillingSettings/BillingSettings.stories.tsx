@@ -26,7 +26,6 @@ import {
 	PRO_PLAN,
 	PRO_USED_UP_CLOUD_USAGE,
 	TEAM_PLAN,
-	TEAM_UPCOMING_CHARGE,
 	TEAM_YEARLY_PLAN,
 	TOPPED_UP_CLOUD_USAGE,
 	USED_UP_CLOUD_USAGE,
@@ -41,7 +40,6 @@ const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
 			"organization.listMembers": OWNER_MEMBERS,
 			"billing.activePlan": activePlan,
 			"billing.cloudUsage": null,
-			"billing.upcomingCharge": null,
 			"billing.details": BILLING_DETAILS,
 			"billing.invoices": INVOICES,
 			"billing.creditQuote": answerCreditQuote,
@@ -127,13 +125,12 @@ export const ProPlan: Story = {
 			pack: null,
 			creditsUsd: null,
 		},
-		"billing.upcomingCharge": { ...TEAM_UPCOMING_CHARGE, amountDue: 8000 },
 	}),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("$20 per user/month")).toBeVisible();
 		await expect(
-			await canvas.findByText("Renews at $80 plus usage on Dec 18, 2026"),
+			await canvas.findByText("Renews on Dec 18, 2026"),
 		).toBeVisible();
 		await expect(canvas.getByText("4 seats")).toBeVisible();
 		await expect(await canvas.findByText("Upgrade to Team")).toBeVisible();
@@ -153,7 +150,6 @@ export const UltraPlan: Story = {
 		} as ActivePlan,
 		{
 			"billing.cloudUsage": BILLING_CLOUD_USAGE,
-			"billing.upcomingCharge": { ...TEAM_UPCOMING_CHARGE, amountDue: 80000 },
 			"cloud.periods.list": CLOUD_PERIODS,
 		},
 	),
@@ -167,14 +163,13 @@ export const UltraPlan: Story = {
 export const TeamPlanOwner: Story = {
 	parameters: answers(TEAM_PLAN, {
 		"billing.cloudUsage": BILLING_CLOUD_USAGE,
-		"billing.upcomingCharge": TEAM_UPCOMING_CHARGE,
 		"cloud.periods.list": CLOUD_PERIODS,
 	}),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Team plan")).toBeVisible();
 		await expect(
-			await canvas.findByText("Renews at $240 plus usage on Dec 18, 2026"),
+			await canvas.findByText("Renews on Dec 18, 2026"),
 		).toBeVisible();
 		await expect(
 			canvas.getByRole("link", { name: "All plans" }),
@@ -236,7 +231,6 @@ export const Admin: Story = {
 	parameters: answers(TEAM_PLAN, {
 		"organization.listMembers": ADMIN_MEMBERS,
 		"billing.cloudUsage": TOPPED_UP_CLOUD_USAGE,
-		"billing.upcomingCharge": TEAM_UPCOMING_CHARGE,
 		"cloud.periods.list": TOPPED_UP_CLOUD_PERIODS,
 	}),
 	play: async ({ canvasElement }) => {
@@ -336,7 +330,6 @@ export const SwitchScheduled: Story = {
 	},
 };
 
-/** The server states no renewal amount while a payment is failing. */
 export const PaymentFailed: Story = {
 	parameters: answers({ ...TEAM_PLAN, status: "past_due" } as ActivePlan, {
 		"billing.cloudUsage": BILLING_CLOUD_USAGE,
@@ -413,7 +406,6 @@ export const Enterprise: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Enterprise plan")).toBeVisible();
 		await expect(await canvas.findByText("4 seats")).toBeVisible();
-		await expect(canvas.queryByText(/^Renews at/)).not.toBeInTheDocument();
 		await expect(
 			canvas.queryByText("Managed by your organization admin."),
 		).not.toBeInTheDocument();
