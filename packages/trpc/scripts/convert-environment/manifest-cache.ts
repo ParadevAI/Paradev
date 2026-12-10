@@ -1,0 +1,111 @@
+import {
+	appendFileSync,
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	renameSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
+import { join } from "node:path";
+import type { Manifest } from "./convert";
+
+/** Hits that still boot a fresh base and must match the cached manifest. */
+const PROVEN_AFTER = 2;
+
+/**
+ * Every boot writes its own CA bundle. The root diff copies these from the box in any case
+ * (rule "golden"), because the box's copy never equals a base's.
+ */
+const PER_BOOT =
+	/^\/etc\/ssl\/certs\/(ca-certificates\.crt|java\/cacerts)\t.*\n/gm;
+const sameManifest = (a: Buffer, b: Buffer) =>
+	a.toString().replace(PER_BOOT, "") === b.toString().replace(PER_BOOT, "");
+
+export type CacheKey = {
+	digest: string;
+	bundleSha: string;
+	agents: string | null;
+};
+
+export const cacheKey = ({ digest, bundleSha, agents }: CacheKey) =>
+	new Bun.CryptoHasher("sha256")
+		.update(`${digest} ${bundleSha} ${agents ?? "-"}`)
+		.digest("hex");
+
+/** Base manifests shared by the runs of one batch dir; parallel runs write by rename. */
+export class ManifestCache {
+	constructor(
+		private readonly dir: string,
+		private readonly log: (line: string) => void,
+	) {
+		mkdirSync(dir, { recursive: true });
+	}
+
+	private file = (name: string) => join(this.dir, name);
+
+	private write(name: string, content: Buffer | string) {
+		const staged = this.file(`${name}.${process.pid}.tmp`);
+		writeFileSync(staged, content);
+		renameSync(staged, this.file(name));
+	}
+
+	get disabled(): boolean {
+		return existsSync(this.file("disabled"));
+	}
+
+	/** The digest the image tag had when the batch first booted it. */
+	today(): string | null {
+		return existsSync(this.file("today"))
+			? readFileSync(this.file("today"), "utf8").trim()
+			: null;
+	}
+
+	put(key: CacheKey, manifest: Manifest, pinToday = false): void {
+		if (this.disabled) return;
+		const id = cacheKey(key);
+		this.write(`${id}.status`, manifest.status);
+		this.write(`${id}.tsv`, manifest.tsv);
+		if (pinToday) {
+			try {
+				writeFileSync(this.file("today"), manifest.digest, { flag: "wx" });
+			} catch {}
+		}
+	}
+
+	async get(key: CacheKey, fresh: () => Promise<Manifest>): Promise<Manifest> {
+		const id = cacheKey(key);
+		const short = `${key.digest.slice(7, 19)}/${key.bundleSha.slice(0, 12)}`;
+		if (this.disabled || !existsSync(this.file(`${id}.tsv`))) {
+			const made = await fresh();
+			this.put(key, made);
+			return made;
+		}
+		const cached = {
+			digest: key.digest,
+			tsv: readFileSync(this.file(`${id}.tsv`)),
+			status: readFileSync(this.file(`${id}.status`)),
+		};
+		appendFileSync(this.file(`${id}.hits`), "x\n");
+		const hit = statSync(this.file(`${id}.hits`)).size / 2;
+		if (hit > PROVEN_AFTER) {
+			this.log(`  base      ${short} from the cache`);
+			return cached;
+		}
+		const made = await fresh();
+		if (
+			made.digest === cached.digest &&
+			sameManifest(made.tsv, cached.tsv) &&
+			made.status.equals(cached.status)
+		) {
+			this.log(
+				`  base      ${short} hit ${hit}/${PROVEN_AFTER} equals a fresh boot`,
+			);
+			return made;
+		}
+		const reason = `hit ${hit} of ${short} differs from a fresh boot`;
+		writeFileSync(this.file("disabled"), `${reason}\n`);
+		this.log(`  base      cache DISABLED for this batch: ${reason}`);
+		return made;
+	}
+}

@@ -216,6 +216,7 @@ export async function testRun(args: {
 		drive,
 		chk,
 		base: { ...base, conf: conf(true) },
+		imageDigest: today.digest,
 		facts,
 		packages,
 		dropped,
@@ -259,6 +260,7 @@ export async function checkOnFork(
 		drive: string;
 		chk: string;
 		base: Base;
+		imageDigest: string;
 		facts: Facts;
 		packages: Buffer;
 		/** Paths the move left to today's image, which no longer has them: not expected on the copy. */
@@ -270,7 +272,7 @@ export async function checkOnFork(
 	await run.make(() =>
 		createScratch({
 			name: chk,
-			image: SANDBOX_IMAGE_NAME,
+			image: `${SANDBOX_IMAGE_NAME}@${args.imageDigest}`,
 			region: base.region,
 			mounts: { ...agentsMount(base.agents), ...driveMount(chk) },
 		}),

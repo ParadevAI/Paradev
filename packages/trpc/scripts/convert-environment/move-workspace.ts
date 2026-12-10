@@ -5,6 +5,7 @@
  * [--results FILE], or --workspace ID --revert [--apply] [--discard-drive-writes]
  */
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { parseArgs } from "node:util";
 import { db } from "@superset/db/client";
 import {
@@ -35,6 +36,7 @@ import {
 	unlessMissing,
 } from "./box";
 import { checkOnFork, goldenFacts, manifestOf, moveOnto } from "./convert";
+import { ManifestCache } from "./manifest-cache";
 import { newRunId, runPrefix } from "./names";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
@@ -59,6 +61,9 @@ const { values: flags } = parseArgs({
 	strict: true,
 });
 const log = (line: string) => console.log(line);
+const cache = flags.results
+	? new ManifestCache(join(dirname(flags.results), "base-manifests"), log)
+	: null;
 
 const mode = flags.plan
 	? "plan"
@@ -272,7 +277,9 @@ async function move(id: string): Promise<number> {
 		return (await findDrive(drive)) ? drive : null;
 	};
 	try {
-		log(`run ${runId}  ${flags.apply ? `--apply onto ${drive}` : "test run"}`);
+		log(
+			`run ${runId}  ${flags.apply ? `--apply onto ${drive}` : "test run"}  base cache ${cache ? (cache.disabled ? "disabled" : (cache.today()?.slice(7, 19) ?? "empty")) : "off"}`,
+		);
 		await run.make(() =>
 			Drive.getOrCreate({
 				...credentials(),
@@ -298,19 +305,32 @@ async function move(id: string): Promise<number> {
 			agents: (await agentsFor(sha)) ?? wakeAgents,
 			conf: conf(sha, overlay),
 		});
+		const plain = await base(wakeBundle, false);
+		const keyOf = (image: string) => ({
+			digest: image,
+			bundleSha: wakeBundle,
+			agents: plain.agents,
+		});
+		const bootBase = (role: string, image?: string) =>
+			manifestOf(
+				run,
+				name(role),
+				image ? `${SANDBOX_IMAGE_NAME}@${image}` : SANDBOX_IMAGE_NAME,
+				plain,
+			);
+		const cached = (role: string, image: string) =>
+			cache
+				? cache.get(keyOf(image), () => bootBase(role, image))
+				: bootBase(role, image);
+		const pinned = cache?.today();
 		const [today, old] = await Promise.all([
-			manifestOf(
-				run,
-				name("new"),
-				SANDBOX_IMAGE_NAME,
-				await base(wakeBundle, false),
-			),
-			manifestOf(
-				run,
-				name("base"),
-				`${SANDBOX_IMAGE_NAME}@${digest}`,
-				await base(wakeBundle, false),
-			),
+			pinned
+				? cached("new", pinned)
+				: bootBase("new").then((made) => {
+						cache?.put(keyOf(made.digest), made, true);
+						return made;
+					}),
+			cached("base", digest),
 		]);
 		const { moved, packages, dropped } = await moveOnto(src, old, today, false);
 		Object.assign(line, {
@@ -333,6 +353,7 @@ async function move(id: string): Promise<number> {
 			drive,
 			chk: name("chk"),
 			base: await base(wakeBundle, true),
+			imageDigest: today.digest,
 			facts,
 			packages,
 			dropped,
