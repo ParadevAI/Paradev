@@ -99,7 +99,10 @@ test("a link into a tree the bundle fills stays out of the upper, so the CLI lin
 			"/usr/local/share/superset/media/superset-2.0.13",
 			join(box, "usr/local/bin/superset"),
 		);
-		fs.symlinkSync("../../../opt/agents/claude", join(box, "usr/local/bin/claude"));
+		fs.symlinkSync(
+			"../../../opt/agents/claude",
+			join(box, "usr/local/bin/claude"),
+		);
 		fs.symlinkSync("/home/ubuntu/bin/mine", join(box, "usr/local/bin/mine"));
 	});
 	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mine");
@@ -155,4 +158,57 @@ test("tree differs when only a mode or the content changes, not the size", () =>
 	write(top, "c=owt");
 	expect(new Set([first, moded, tree()]).size).toBe(3);
 	expect(first.split(" ").slice(0, 2)).toEqual(["3", "6"]);
+});
+
+const run = (...args: string[]) =>
+	Bun.spawnSync(["python3", "-I", ROOTDIFF, ...args]);
+
+test("tree leaves sockets out and counts them, since tar does not copy them", () => {
+	const top = join(dir, "sockets");
+	write(top, "a=1");
+	const before = run("tree", top).stdout.toString();
+	Bun.spawnSync([
+		"python3",
+		"-c",
+		`import socket; socket.socket(socket.AF_UNIX).bind(${JSON.stringify(join(top, "s.sock"))})`,
+	]);
+	const after = run("tree", top).stdout.toString();
+	expect(after.split(" ").slice(0, 3)).toEqual(before.split(" ").slice(0, 3));
+	expect(after.trim().endsWith("skipped=1")).toBe(true);
+});
+
+test.skipIf(process.getuid?.() === 0)(
+	"an unreadable directory fails the walk instead of dropping its subtree",
+	() => {
+		const top = join(dir, "unreadable");
+		write(top, "locked/a=1");
+		fs.chmodSync(join(top, "locked"), 0o000);
+		try {
+			const done = run("tree", top);
+			expect(done.exitCode).not.toBe(0);
+			expect(done.stderr.toString()).toContain("1 paths unreadable");
+		} finally {
+			fs.chmodSync(join(top, "locked"), 0o755);
+		}
+	},
+);
+
+test("upper differs when only an xattr differs", () => {
+	const a = join(dir, "upper-a");
+	const b = join(dir, "upper-b");
+	write(a, "etc/x=1");
+	write(b, "etc/x=1");
+	const list = join(dir, "upper.list");
+	fs.writeFileSync(list, "etc\0etc/x\0");
+	expect(run("upper", a, list).stdout.toString()).toBe(
+		run("upper", b, list).stdout.toString(),
+	);
+	Bun.spawnSync([
+		"python3",
+		"-c",
+		`import os; os.setxattr(${JSON.stringify(join(b, "etc/x"))}, "user.acl", b"1")`,
+	]);
+	expect(run("upper", a, list).stdout.toString()).not.toBe(
+		run("upper", b, list).stdout.toString(),
+	);
 });

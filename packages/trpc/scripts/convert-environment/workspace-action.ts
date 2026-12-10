@@ -30,3 +30,22 @@ export function decideWorkspaceAction(input: WorkspaceActionInput) {
 	];
 	return { kind, reason };
 }
+
+export interface SeenBox {
+	snapshot: string | undefined;
+	updatedAt: number;
+}
+
+/** Why the saved box is no longer the one seen before, or null: a wake may resume it at any time. */
+export function changedSince(
+	seen: SeenBox,
+	box: { status: string; currentSnapshotId?: string; updatedAt: Date } | null,
+): string | null {
+	if (!box) return "the saved box is gone";
+	if (box.status !== "stopped") return `the saved box is ${box.status}`;
+	if (box.currentSnapshotId !== seen.snapshot)
+		return "the saved box has a new snapshot";
+	if (box.updatedAt.getTime() !== seen.updatedAt)
+		return "the saved box was updated";
+	return null;
+}

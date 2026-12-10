@@ -2,12 +2,13 @@
  * Moves an asleep saved-box workspace onto a workspace drive, from a fork of the box's last
  * snapshot: the box is never resumed and is kept, tagged, as the rollback. Run by hand only:
  * --project <Vercel project id> --database <Neon endpoint id> --workspace ID [--plan | --apply]
- * [--results FILE]
+ * [--results FILE], or --workspace ID --revert [--apply] [--discard-drive-writes]
  */
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { db } from "@superset/db/client";
 import {
+	cloudWorkspaceBoots,
 	cloudWorkspaces,
 	DRIVE_VERSION,
 	FIRST_VERSION,
@@ -18,8 +19,8 @@ import {
 	sandboxAgentToolsDrive,
 	sandboxWorkspaceDrive,
 } from "@superset/shared/sandbox/contract";
-import { Drive } from "@vercel/sandbox";
-import { and, eq, isNull } from "drizzle-orm";
+import { Drive, Sandbox } from "@vercel/sandbox";
+import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
 import { currentBundleSha } from "../../src/router/environment/current-bundle";
@@ -31,19 +32,20 @@ import {
 	findBox,
 	identity,
 	imageDigest,
-	mustRun,
 } from "./box";
 import { checkOnFork, goldenFacts, manifestOf, moveOnto } from "./convert";
 import { newRunId, runPrefix } from "./names";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
-import { decideWorkspaceAction } from "./workspace-action";
+import { changedSince, decideWorkspaceAction } from "./workspace-action";
 
 const { values: flags } = parseArgs({
 	options: {
 		workspace: { type: "string", multiple: true },
 		plan: { type: "boolean" },
 		apply: { type: "boolean" },
+		revert: { type: "boolean" },
+		"discard-drive-writes": { type: "boolean" },
 		project: { type: "string" },
 		database: { type: "string" },
 		results: { type: "string" },
@@ -58,10 +60,21 @@ const record = (fields: Record<string, unknown>) => {
 	const line = { at: new Date().toISOString(), ...fields };
 	appendFileSync(flags.results, `${JSON.stringify(line)}\n`);
 };
+/** Only a line that ended in PASS, SKIP or REFUSE: a plan line, a FAIL or an ERROR runs again. */
 const recorded = (id: string) =>
 	!!flags.results &&
 	existsSync(flags.results) &&
-	readFileSync(flags.results, "utf8").includes(`"id":"${id}"`);
+	readFileSync(flags.results, "utf8")
+		.split("\n")
+		.some((line) => {
+			const { id: done, result } = JSON.parse(line || "{}");
+			return done === id && /^(PASS|SKIP|REFUSE)/.test(result ?? "");
+		});
+
+const seenOf = (box: { currentSnapshotId?: string; updatedAt: Date }) => ({
+	snapshot: box.currentSnapshotId,
+	updatedAt: box.updatedAt.getTime(),
+});
 
 async function describe(id: string) {
 	const row = await db.query.cloudWorkspaces.findFirst({
@@ -93,6 +106,7 @@ async function describe(id: string) {
 		primaryRepository,
 		digest,
 		action,
+		seen: box && seenOf(box),
 	};
 }
 
@@ -128,8 +142,39 @@ async function switchToDrive(
 	return moved.length > 0;
 }
 
+/** Back onto the saved box, only while the row is still the asleep drive row given. */
+async function switchBack(
+	row: typeof cloudWorkspaces.$inferSelect,
+	savedBox: string,
+): Promise<boolean> {
+	const back = await db
+		.update(cloudWorkspaces)
+		.set({
+			providerSandboxId: savedBox,
+			workspaceDrive: null,
+			version: FIRST_VERSION,
+			sandboxUrl: null,
+			sandboxSessionId: null,
+		})
+		.where(
+			and(
+				eq(cloudWorkspaces.id, row.id),
+				eq(cloudWorkspaces.status, "asleep"),
+				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
+				eq(cloudWorkspaces.version, DRIVE_VERSION),
+				eq(cloudWorkspaces.workspaceDrive, row.workspaceDrive ?? ""),
+				row.sandboxSessionId === null
+					? isNull(cloudWorkspaces.sandboxSessionId)
+					: eq(cloudWorkspaces.sandboxSessionId, row.sandboxSessionId),
+			),
+		)
+		.returning({ id: cloudWorkspaces.id });
+	return back.length > 0;
+}
+
 async function move(id: string): Promise<number> {
-	const { row, region, primaryRepository, digest, action } = await describe(id);
+	const { row, region, primaryRepository, digest, action, seen } =
+		await describe(id);
 	const line: Record<string, unknown> = { id };
 	const done = (result: string, cleaned?: Cleaned) =>
 		record({
@@ -207,10 +252,6 @@ async function move(id: string): Promise<number> {
 				}),
 			)
 			.then(() => goldenFacts(src));
-		// The box's own last bundle, not the environment's pin: its rootfs and CLI links came from it.
-		const boxBundle = (
-			await mustRun(src, "cat /opt/superset/bundle/current.bundle-hash")
-		).trim();
 		const wakeBundle = await currentBundleSha();
 		const wakeAgents = await agentsFor(wakeBundle);
 		const base = async (sha: string, overlay: boolean) => ({
@@ -229,18 +270,24 @@ async function move(id: string): Promise<number> {
 				run,
 				name("base"),
 				`${SANDBOX_IMAGE_NAME}@${digest}`,
-				await base(boxBundle, false),
+				await base(wakeBundle, false),
 			),
 		]);
 		const { moved, packages } = await moveOnto(src, old, today, false);
 		Object.assign(line, {
 			upperPaths: moved.diff.upperPaths,
+			upper: moved.upper,
 			upperBytes: moved.upperBytes,
 			driveBytes: moved.driveBytes,
 			conflicts: moved.diff.conflicts.length,
+			bundleLinks: moved.diff.bundleLinks.length,
 		});
 		log(
-			`  move      box bundle ${boxBundle.slice(0, 12)}  wake bundle ${wakeBundle.slice(0, 12)}  ${moved.seconds} s  ${moved.diff.upperPaths} paths  ${moved.diff.whiteouts} whiteouts`,
+			`  move      wake bundle ${wakeBundle.slice(0, 12)}  ${moved.seconds} s  ${moved.diff.upperPaths} paths  ${moved.diff.whiteouts} whiteouts  upper ${moved.upper} on fork and drive`,
+		);
+		log(`  not copied ${moved.diff.notCopied.join(" ")}`);
+		log(
+			`  bundle links left to the image: ${moved.diff.bundleLinks.join(" ") || "none"}`,
 		);
 		const checks = await checkOnFork(run, {
 			drive,
@@ -265,19 +312,40 @@ async function move(id: string): Promise<number> {
 		if (verdict !== "PASS" || !flags.apply) {
 			verdict += " (nothing changed)";
 		} else {
+			const now = await describe(id);
 			const box = await findBox(row.providerSandboxId);
-			if (!box) throw new Error("the saved box is gone");
-			const tags = { ...box.tags };
-			await box.update({
-				tags: { ...tags, [SANDBOX_TAG_KEYS.movedAt]: String(Date.now()) },
-			});
-			const switched = await run.record(drive, () =>
-				switchToDrive(row, { box: nextBox, drive }),
-			);
-			if (!switched) await box.update({ tags });
-			verdict = switched
-				? `PASS, moved to ${nextBox} on ${drive}; ${row.providerSandboxId} is kept for a rollback`
-				: "CHANGED meanwhile, nothing changed";
+			let changed =
+				now.action.kind !== "MOVE"
+					? `${now.action.kind} ${now.action.reason}`
+					: seen && changedSince(seen, box);
+			if (!changed && box) {
+				const tags = { ...box.tags };
+				await box.update({
+					tags: { ...tags, [SANDBOX_TAG_KEYS.movedAt]: String(Date.now()) },
+				});
+				const tagged = await findBox(row.providerSandboxId);
+				const onDrive = {
+					...row,
+					providerSandboxId: nextBox,
+					workspaceDrive: drive,
+				};
+				const switched = await run.record(drive, async () => {
+					if (!(await switchToDrive(row, { box: nextBox, drive }))) {
+						changed = "the row changed";
+						return false;
+					}
+					changed = tagged
+						? changedSince(seenOf(tagged), await findBox(row.providerSandboxId))
+						: "the saved box is gone";
+					if (!changed) return true;
+					if (await switchBack(onDrive, row.providerSandboxId)) return false;
+					throw new Error(`moved, then ${changed}; the switch back missed`);
+				});
+				if (!switched) await box.update({ tags });
+			}
+			verdict = changed
+				? `CHANGED meanwhile (${changed}), nothing changed`
+				: `PASS, moved to ${nextBox} on ${drive}; ${row.providerSandboxId} is kept for a rollback`;
 		}
 	} catch (error) {
 		log(
@@ -289,6 +357,70 @@ async function move(id: string): Promise<number> {
 	log(`  result    ${verdict}`);
 	done(verdict, cleaned);
 	return exitCode(verdict, cleaned);
+}
+
+/**
+ * Back onto the saved box this script tagged. Refuses once the workspace has booted on the drive,
+ * unless --discard-drive-writes: those writes stay on the drive, which no row names after this, so
+ * retention deletes it 7 days after the move. Nothing is written without --apply.
+ */
+async function revert(id: string): Promise<number> {
+	const row = await db.query.cloudWorkspaces.findFirst({
+		where: eq(cloudWorkspaces.id, id),
+	});
+	if (!row) throw new Error(`no cloud workspace ${id}`);
+	const say = (result: string, code: number) => {
+		log(`  result    ${result}`);
+		record({ id, revert: result });
+		return code;
+	};
+	log(
+		`revert ${id.slice(0, 8)} "${row.name}"  ${row.status}  version ${row.version}  ${row.providerSandboxId}  ${row.workspaceDrive ?? "-"}`,
+	);
+	if (row.version < DRIVE_VERSION) return say("SKIP (not on a drive)", 0);
+	if (row.status !== "asleep")
+		return say(`REFUSE (${row.status}, not asleep)`, 2);
+	if (row.workspaceDrive !== sandboxWorkspaceDrive(row.providerSandboxId)) {
+		return say("REFUSE (this script did not make its drive)", 2);
+	}
+	const namePrefix = `ws-${id.replaceAll("-", "").slice(0, 16)}`;
+	const listed = await (
+		await Sandbox.list({ ...credentials(), namePrefix })
+	).toArray();
+	const tagged = listed.filter((box) => box.tags?.[SANDBOX_TAG_KEYS.movedAt]);
+	const saved =
+		tagged.length === 1 ? await findBox(tagged[0]?.name ?? "") : null;
+	if (!saved)
+		return say(`REFUSE (${tagged.length} tagged saved boxes, not 1)`, 2);
+	if (!saved.persistent || saved.status !== "stopped") {
+		return say(`REFUSE (the saved box ${saved.name} is ${saved.status})`, 2);
+	}
+	const movedAt = new Date(Number(saved.tags?.[SANDBOX_TAG_KEYS.movedAt]));
+	const [boots] = await db
+		.select({ n: count() })
+		.from(cloudWorkspaceBoots)
+		.where(
+			and(
+				eq(cloudWorkspaceBoots.cloudWorkspaceId, id),
+				gt(cloudWorkspaceBoots.startedAt, movedAt),
+			),
+		);
+	if (boots?.n && !flags["discard-drive-writes"]) {
+		return say(
+			`REFUSE (${boots.n} boots on the drive since the move; --discard-drive-writes loses their writes)`,
+			2,
+		);
+	}
+	if (!flags.apply)
+		return say(`REVERT to ${saved.name} (dry: pass --apply)`, 0);
+	if (!(await switchBack(row, saved.name)))
+		return say("CHANGED meanwhile, nothing changed", 1);
+	const { [SANDBOX_TAG_KEYS.movedAt]: _, ...tags } = saved.tags ?? {};
+	await saved.update({ tags });
+	return say(
+		`REVERTED to ${saved.name}, version 1; ${row.workspaceDrive} is no longer named and goes in 7 days`,
+		0,
+	);
 }
 
 const failed = (id: string, error: unknown) => {
@@ -307,6 +439,7 @@ if (flags.plan) {
 	process.exit(0);
 }
 if (!id || more.length) throw new Error("one --workspace per run");
+if (flags.revert) process.exit(await revert(id));
 if (recorded(id)) {
 	log(`${id.slice(0, 8)}  already in ${flags.results}`);
 	process.exit(0);
