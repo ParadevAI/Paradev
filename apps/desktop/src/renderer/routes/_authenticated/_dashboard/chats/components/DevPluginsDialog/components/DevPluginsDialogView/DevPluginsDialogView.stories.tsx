@@ -30,7 +30,7 @@ const DEV: Dev = {
 const selectAll = async () => {
 	const dialog = await within(document.body).findByRole("dialog");
 	await waitFor(() => expect(dialog).toBeVisible());
-	return within(dialog).getByRole("switch", { name: "Select all" });
+	return within(dialog).getByRole("checkbox", { name: "Select all" });
 };
 
 const save = () =>
@@ -52,7 +52,11 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const SomeOn: Story = {};
+export const SomeOn: Story = {
+	play: async () => {
+		await expect(await selectAll()).toHaveAttribute("aria-checked", "mixed");
+	},
+};
 
 export const AllOn: Story = {
 	args: { dev: { ...DEV, plugins: ALL_NAMES } },
