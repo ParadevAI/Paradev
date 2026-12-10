@@ -98,20 +98,38 @@ test("the upper holds what the golden changed, whiteouts what it removed, none u
 	expect(report.conflicts).toEqual(["/usr/bin/tool"]);
 });
 
-test("a link into a tree the bundle fills stays out of the upper, so the CLI link of the golden's bundle cannot dangle", () => {
-	const { upper } = fixture("bundle-link", (box) => {
-		fs.mkdirSync(join(box, "usr/local/bin"), { recursive: true });
+test("a link the old image had into a tree the bundle fills stays out of the upper, so the CLI link of the golden's bundle cannot dangle; a link the user made there is copied", () => {
+	const links = (root: string, version: string) => {
+		fs.mkdirSync(join(root, "usr/local/bin"), { recursive: true });
 		fs.symlinkSync(
-			"/usr/local/share/superset/media/superset-2.0.13",
-			join(box, "usr/local/bin/superset"),
+			`/usr/local/share/superset/media/superset-${version}`,
+			join(root, "usr/local/bin/superset"),
 		);
-		fs.symlinkSync(
-			"../../../opt/agents/claude",
-			join(box, "usr/local/bin/claude"),
-		);
-		fs.symlinkSync("/home/ubuntu/bin/mine", join(box, "usr/local/bin/mine"));
-	});
-	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mine");
+		fs.symlinkSync("/opt/agents/claude", join(root, "usr/local/bin/claude"));
+	};
+	const { upper, dropped } = fixture(
+		"bundle-link",
+		(box) => {
+			for (const name of ["superset", "claude"])
+				fs.rmSync(join(box, "usr/local/bin", name));
+			fs.mkdirSync(join(box, "usr/local/bin"), { recursive: true });
+			fs.symlinkSync(
+				"/usr/local/share/superset/media/superset-2.0.13",
+				join(box, "usr/local/bin/superset"),
+			);
+			fs.symlinkSync(
+				"../../../opt/agents/claude",
+				join(box, "usr/local/bin/claude"),
+			);
+			fs.symlinkSync("/home/ubuntu/bin/mine", join(box, "usr/local/bin/mine"));
+			fs.symlinkSync("/opt/agents/codex", join(box, "usr/local/bin/codex"));
+		},
+		(image) => links(image, "2.0.15"),
+	);
+	expect(upper).toBe(
+		"usr usr/local usr/local/bin usr/local/bin/codex usr/local/bin/mine",
+	);
+	expect(dropped).toBe("/usr/local/bin/claude\n/usr/local/bin/superset\n");
 });
 
 test("under /var/log and /var/cache the golden's new directories are kept and its files are not, and debconf follows the golden", () => {
@@ -269,4 +287,17 @@ test("when today's image has the package at a third version, its info files stil
 		expect.arrayContaining([`${info}.list`, `${info}.md5sums`]),
 	);
 	expect(report.conflicts).toEqual([]);
+});
+
+test("a socket in the root is left out of the upper and listed, so the copy side never looks for it", () => {
+	const { upper, report } = fixture("root-socket", (box) => {
+		fs.mkdirSync(join(box, "root/.gnupg"), { recursive: true });
+		Bun.spawnSync([
+			"python3",
+			"-c",
+			`import socket; socket.socket(socket.AF_UNIX).bind(${JSON.stringify(join(box, "root/.gnupg/S.gpg-agent"))})`,
+		]);
+	});
+	expect(upper).toBe("root root/.gnupg");
+	expect(report.sockets).toEqual(["/root/.gnupg/S.gpg-agent"]);
 });
