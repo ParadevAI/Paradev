@@ -62,3 +62,16 @@ own screenshots (clipC-screens.png, top to bottom) show the screen at each state
 Verdict: **pass** for #10943/#10945: "Reconnecting..." with Retry after the retries (about 10 s),
 and recovery on Retry. Not tested: terminals coming back, because this box had only a chat.
 Recording defect: the mp4 does not show the pill; rely on clipC-screens.png.
+
+## clipA-fix.mp4 - clip A again with the fix (branch fix/mobile-terminal-after-wake) (23.3 s)
+
+Same setup: saved session is a Shell terminal, box asleep, app cold-started.
+
+| Time (s) | On screen |
+|---|---|
+| 0.0-3.0 | Home list. |
+| 3.0-3.9 | "Say Hello" opens on a centered spinner. |
+| 4.0-9.4 | Terminal view with key bar and the banner "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle." |
+| 9.5-23.3 | Banner gone. Terminal shows "Session Contents Restored" and the shell prompt. It stays on the terminal; no switch to the chat. |
+
+clipA-fix-terminal.png: the terminal area at 6 s, 9.6 s and 20 s.
