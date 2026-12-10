@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
+	renderContractShell,
 	SANDBOX_PATHS,
 	sandboxAgentToolsDrive,
 } from "@superset/shared/sandbox/contract";
@@ -61,6 +62,8 @@ export interface Moved {
 }
 
 const onBox = (file: string) => readFile(join(import.meta.dir, "on-box", file));
+/** Today's contract: an old box's /etc/superset/contract.sh predates names the scripts read. */
+const CONTRACT = Buffer.from(renderContractShell());
 
 const fields = (out: string) =>
 	Object.fromEntries(
@@ -106,6 +109,7 @@ export type Facts = Awaited<ReturnType<typeof goldenFacts>>;
 export async function goldenFacts(box: string, skip: readonly string[]) {
 	await waitStatus(box, "running");
 	await upload(box, `${TMP}/check.sh`, await onBox("check.sh"), 0o755);
+	await upload(box, `${TMP}/contract.sh`, CONTRACT);
 	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
 	const trees = fields(
 		await mustRun(box, `bash ${TMP}/check.sh facts ${TMP} ${skip.join(" ")}`),
@@ -229,6 +233,7 @@ export async function moveOnto(
 	for (const [file, content, mode] of [
 		["rootdiff.py", await onBox("rootdiff.py"), 0o644],
 		["move.sh", await onBox("move.sh"), 0o755],
+		["contract.sh", CONTRACT, 0o644],
 		["b_old.tsv", old.tsv, 0o644],
 		["b_new.tsv", today.tsv, 0o644],
 		["status.b_old", old.status, 0o644],
@@ -271,6 +276,7 @@ export async function checkOnFork(
 		}),
 	);
 	await upload(chk, "/root/check/check.sh", await onBox("check.sh"), 0o755);
+	await upload(chk, "/root/check/contract.sh", CONTRACT);
 	await upload(chk, "/root/check/rootdiff.py", await onBox("rootdiff.py"));
 	await upload(chk, "/root/check/packages", packages);
 	await upload(chk, "/root/check/executables", facts.executables);

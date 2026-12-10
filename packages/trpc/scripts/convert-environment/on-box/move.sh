@@ -3,7 +3,7 @@
 # mounted read-write and $D/.convert holding rootdiff.py, b_old.tsv, b_new.tsv, status.b_old and
 # status.b_new. The box's own disk is only read. The last line is one JSON object.
 set -euo pipefail
-. /etc/superset/contract.sh
+. "$(dirname "$0")/contract.sh"
 D="$SUPERSET_WORKSPACE_DRIVE_DIR"
 M="$D/.convert"
 UP=/var/lib/convert-upper
