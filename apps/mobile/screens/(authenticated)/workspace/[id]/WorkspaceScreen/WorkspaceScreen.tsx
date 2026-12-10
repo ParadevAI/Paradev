@@ -134,6 +134,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { useReplacementHold } from "./hooks/useReplacementHold";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
 import {
@@ -141,7 +142,6 @@ import {
 	LAUNCH_BACKSTOP_MS,
 	launchStage,
 } from "./utils/pendingLaunch";
-import { resumePath } from "./utils/resumePath";
 import { sendQueued } from "./utils/sendQueued";
 import { storedChatShown } from "./utils/storedChatShown";
 
@@ -707,6 +707,7 @@ export function WorkspaceScreen() {
 
 	// Opening a finished chat starts its agent session again, as reopening a
 	// desktop chat pane does. The resumed chat replaces the finished one.
+	const holdReplacement = useReplacementHold(hostUrl, host);
 	const resumeReplaced = useCallback(
 		(
 			chat: {
@@ -715,7 +716,6 @@ export function WorkspaceScreen() {
 				harnessSessionId: string;
 			},
 			commandId: string,
-			inPlace: boolean,
 		) => {
 			if (!hostUrl || !id) return;
 			resumeChat({
@@ -723,17 +723,9 @@ export function WorkspaceScreen() {
 				workspaceId: id,
 				chat,
 				commandId,
-				resumeInPlace: inPlace
-					? () =>
-							getHostServiceClientByUrl(hostUrl).sessions.resume.mutate({
-								workspaceId: id,
-								sessionId: chat.sessionId,
-								commandId,
-							})
-					: undefined,
 			})
-				.then(({ sessionId, notice }) => {
-					if (notice) Alert.alert(notice);
+				.then(async (sessionId) => {
+					await holdReplacement(sessionId);
 					setStoredChatOf((current) => ({
 						...current,
 						[sessionId]: current[chat.sessionId] ?? chat.sessionId,
@@ -749,60 +741,30 @@ export function WorkspaceScreen() {
 							{ text: t({ message: "Cancel" }), style: "cancel" },
 							{
 								text: t({ message: "Retry" }),
-								onPress: () => resumeReplaced(chat, commandId, inPlace),
+								onPress: () => resumeReplaced(chat, randomUUID()),
 							},
 						],
 					),
 				);
 		},
-		[hostUrl, id, openSession, t],
+		[hostUrl, id, holdReplacement, openSession, t],
 	);
-	// One resume per chat per visit to the tab; after that only Retry asks again.
-	const resumeMarkRef = useRef<{
-		sessionId: string;
-		step: "rechecked" | "resumed";
-	} | null>(null);
-	const { answered, checking, recheck } = hostCompatibility;
+	const resumingChatRef = useRef<string | null>(null);
 	useEffect(() => {
 		const chat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
 		if (!activeRow || !chat || chat.live || !chat.harnessSessionId) return;
-		if (!hostUrl || !id) return;
-		const sessionId = activeRow.terminalId;
-		const mark = resumeMarkRef.current;
-		const step = mark?.sessionId === sessionId ? mark.step : null;
-		if (step === "resumed") return;
-		const path = resumePath({
-			hostVersion,
-			answered,
-			checking,
-			rechecked: step === "rechecked",
-		});
-		if (path === "wait") return;
-		if (path === "recheck") {
-			resumeMarkRef.current = { sessionId, step: "rechecked" };
-			void recheck();
+		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
 			return;
-		}
-		resumeMarkRef.current = { sessionId, step: "resumed" };
+		resumingChatRef.current = activeRow.terminalId;
 		resumeReplaced(
 			{
-				sessionId,
+				sessionId: activeRow.terminalId,
 				harness: chat.harness,
 				harnessSessionId: chat.harnessSessionId,
 			},
 			randomUUID(),
-			path === "inPlace",
 		);
-	}, [
-		activeRow,
-		hostUrl,
-		id,
-		hostVersion,
-		answered,
-		checking,
-		recheck,
-		resumeReplaced,
-	]);
+	}, [activeRow, hostUrl, id, resumeReplaced]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
 	const sendQueuedToTerminal = useCallback(

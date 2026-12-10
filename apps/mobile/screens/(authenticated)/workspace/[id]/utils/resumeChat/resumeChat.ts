@@ -1,26 +1,21 @@
 import type { ChatTransport } from "@superset/chat/client";
 
 /**
- * Starts a finished chat's agent session again. `resumeInPlace` keeps the chat
- * id when the host can; any new chat session replaces the old one.
+ * Starts a finished chat's agent session again under a new chat session, which
+ * replaces the old one. Resolves to the new chat session id.
  */
 export async function resumeChat({
 	transport,
 	workspaceId,
 	chat,
 	commandId,
-	resumeInPlace,
 }: {
 	transport: Pick<ChatTransport, "closeSession" | "createSession">;
 	workspaceId: string;
 	chat: { sessionId: string; harness: string; harnessSessionId: string };
 	commandId: string;
-	resumeInPlace?: () => Promise<{ sessionId: string; notice?: string }>;
-}): Promise<{ sessionId: string; notice?: string }> {
-	const resumed = await resumeInPlace?.();
-	if (resumed?.sessionId === chat.sessionId) return resumed;
+}): Promise<string> {
 	await transport.closeSession({ sessionId: chat.sessionId }).catch(() => {});
-	if (resumed) return resumed;
 	const created = await transport.createSession({
 		commandId,
 		workspaceId,
@@ -30,5 +25,5 @@ export async function resumeChat({
 			replacesSessionId: chat.sessionId,
 		},
 	});
-	return { sessionId: created.sessionId };
+	return created.sessionId;
 }
