@@ -26,6 +26,7 @@ import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { ChatsSidebar } from "renderer/routes/_authenticated/_dashboard/chats/components/ChatsSidebar";
+import { DevsStrip } from "renderer/routes/_authenticated/_dashboard/chats/components/DevsStrip";
 import { ParadevAnywhereButton } from "renderer/routes/_authenticated/_dashboard/components/ParadevAnywhereButton";
 import { OrganizationDropdown } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/OrganizationDropdown";
 import { useIsChatSection } from "renderer/routes/_authenticated/_dashboard/hooks/useIsChatSection";
@@ -548,6 +549,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 											className="flex h-full flex-col"
 											data-workspace-selection-surface
 										>
+											{isChannelsEnabled && !isChatSection && <DevsStrip />}
 											{!isChatSection && <DashboardSidebarShellHeader />}
 											<OverflowFadeContainer
 												fadeEdges={["top", "bottom"]}
