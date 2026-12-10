@@ -74,6 +74,31 @@ async function added(
 	return result;
 }
 
+/** The router may answer with no account, so the agent comes from the synced list. */
+export async function makeRouterAccountDefault(
+	target: RouterCaller,
+	id: string,
+): Promise<{ account?: RouterAccount }> {
+	const result = await callRouter<{ account?: RouterAccount }>(
+		target,
+		`/v1/accounts/${id}/default`,
+		{ method: "POST" },
+	);
+	const accounts = await syncAfterChange(target);
+	const agent = (
+		accounts.find((account) => account.id === id) ?? result.account
+	)?.agent;
+	if (!agent) {
+		console.warn(
+			"[host-service] could not find the agent of the new default account:",
+			id,
+		);
+	} else if (agent !== "pdev") {
+		await clearLocalDefault(agent);
+	}
+	return result;
+}
+
 async function changed<T>(
 	ctx: Parameters<typeof caller>[0],
 	change: (target: RouterCaller) => Promise<T>,
@@ -152,18 +177,9 @@ export const agentRouterRouter = router({
 
 	setDefault: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
-		.mutation(async ({ ctx, input }) => {
-			const result = await changed(ctx, (target) =>
-				callRouter<{ account: RouterAccount }>(
-					target,
-					`/v1/accounts/${input.id}/default`,
-					{ method: "POST" },
-				),
-			);
-			const { agent } = result.account;
-			if (agent !== "pdev") await clearLocalDefault(agent);
-			return result;
-		}),
+		.mutation(({ ctx, input }) =>
+			makeRouterAccountDefault(caller(ctx), input.id),
+		),
 
 	refreshQuota: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
