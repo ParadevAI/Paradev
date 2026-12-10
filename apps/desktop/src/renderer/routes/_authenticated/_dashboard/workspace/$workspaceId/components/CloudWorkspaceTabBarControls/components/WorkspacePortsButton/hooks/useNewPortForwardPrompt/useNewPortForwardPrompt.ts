@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { toast } from "@superset/ui/sonner";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { DashboardSidebarPort } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortsData";
 import { usePortOpener } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/usePortOpenActions";
 import {
@@ -21,6 +21,10 @@ export function useNewPortForwardPrompt(ports: DashboardSidebarPort[]) {
 	const findForward = usePortForwardLookup();
 	const { forwardPort } = useForwardCloudPort();
 	const { openPort } = usePortOpener();
+	const findCurrentForward = useRef(findForward);
+	useEffect(() => {
+		findCurrentForward.current = findForward;
+	});
 
 	// No deps: the offered set makes a re-run a no-op for every port already seen.
 	useEffect(() => {
@@ -31,7 +35,7 @@ export function useNewPortForwardPrompt(ports: DashboardSidebarPort[]) {
 		) => {
 			const { localPort, status } = forward;
 			const portNumber = port.port;
-			if (localPort === null) {
+			if (localPort === null || status.state === "error") {
 				toast.error(t({ message: `Couldn't forward port ${portNumber}` }), {
 					description: status.state === "error" ? status.message : undefined,
 				});
@@ -43,7 +47,7 @@ export function useNewPortForwardPrompt(ports: DashboardSidebarPort[]) {
 					duration: PROMPT_DURATION_MS,
 					action: {
 						label: t({ message: "Open" }),
-						onClick: () => openPort(port, forward),
+						onClick: () => openPort(port, findCurrentForward.current(port)),
 					},
 				},
 			);

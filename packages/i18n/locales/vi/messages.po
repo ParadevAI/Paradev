@@ -13910,7 +13910,7 @@ msgid "No plugins yet. Add a repository to sync them."
 msgstr "Chưa có plugin nào. Thêm một repository để đồng bộ."
 
 msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
-msgstr "Chưa có cổng nào. Hãy khởi động một máy chủ trong terminal của workspace này, rồi nhấp Chuyển tiếp trên cổng đó để mở trên máy tính này."
+msgstr "Chưa có cổng nào. Hãy khởi động một máy chủ trong terminal của không gian làm việc này, rồi nhấp Chuyển tiếp trên cổng đó để mở trên máy tính này."
 
 msgid "No posts yet."
 msgstr "Chưa có bài viết nào."
@@ -16233,7 +16233,7 @@ msgid "Port {portNumber} is on localhost:{localPort}"
 msgstr "Cổng {portNumber} ở localhost:{localPort}"
 
 msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Cổng {portNumber} đang chạy trong workspace cloud này"
+msgstr "Cổng {portNumber} đang chạy trong không gian làm việc đám mây này"
 
 msgid "Port label"
 msgstr "Nhãn cổng"
