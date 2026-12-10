@@ -17668,14 +17668,6 @@ msgstr "마크다운 파일의 렌더링 스타일입니다. Tufte는 Edward Tuf
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "드롭다운/메뉴 바 항목 안에 등록된 단축키를 렌더링합니다"
 
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} on {0}"
-msgstr "{0}에 {charge}(으)로 갱신됩니다"
-
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} plus usage on {0}"
-msgstr "{0}에 {charge}와 사용량 요금으로 갱신됩니다"
-
 #. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "{0}에 갱신됩니다"

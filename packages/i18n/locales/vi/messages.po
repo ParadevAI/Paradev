@@ -17668,14 +17668,6 @@ msgstr "Kiểu hiển thị cho tệp markdown. Tufte dùng kiểu chữ serif t
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Hiển thị một phím tắt đã đăng ký bên trong mục dropdown/menubar"
 
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} on {0}"
-msgstr "Gia hạn với giá {charge} vào {0}"
-
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} plus usage on {0}"
-msgstr "Gia hạn với giá {charge} cộng phí sử dụng vào {0}"
-
 #. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "Gia hạn vào {0}"

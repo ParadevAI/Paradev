@@ -17668,14 +17668,6 @@ msgstr "Darstellungsstil für Markdown-Dateien. Tufte nutzt elegante Serifen-Typ
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Rendert ein registriertes Tastenkürzel in Dropdown-/Menüleisten-Einträgen"
 
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} on {0}"
-msgstr "Verlängert sich am {0} für {charge}"
-
-#. placeholder {0}: unbrokenDate(nextCharge.date)
-msgid "Renews at {charge} plus usage on {0}"
-msgstr "Verlängert sich am {0} für {charge} plus Nutzung"
-
 #. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "Verlängert sich am {0}"

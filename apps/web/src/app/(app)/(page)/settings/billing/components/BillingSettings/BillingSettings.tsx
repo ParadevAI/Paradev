@@ -67,10 +67,6 @@ export function BillingSettings({
 	} = useBillingActions({ activeOrganizationId, activePlan, plan });
 	const trpc = useTRPC();
 	const { data: usage } = useQuery(trpc.billing.cloudUsage.queryOptions());
-	const { data: nextCharge } = useQuery({
-		...trpc.billing.upcomingCharge.queryOptions(),
-		enabled: plan === "pro",
-	});
 	const [isBuyOpen, setIsBuyOpen] = useState(false);
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const isSetToCancel =
@@ -166,7 +162,6 @@ export function BillingSettings({
 				nextPlanName={nextPlanName}
 				switchAt={activePlan?.scheduledAt}
 				catalogPlan={currentPlan}
-				nextCharge={nextCharge}
 				seats={usage?.seats ?? null}
 				members={membersQuery.data?.length ?? null}
 			>
