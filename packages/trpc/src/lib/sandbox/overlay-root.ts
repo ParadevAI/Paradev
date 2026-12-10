@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/core";
 import { DRIVE_VERSION, FIRST_VERSION } from "@superset/db/schema";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { sandboxAgentToolsDrive } from "@superset/shared/sandbox/contract";
@@ -11,11 +12,16 @@ import { findDrive } from "./vercel";
  * bundle; template and workspace drives are made in the environment's region.
  */
 export async function regionHasDrives(region: string): Promise<boolean> {
-	return (
-		(await findDrive(
-			sandboxAgentToolsDrive(region, await currentBundleSha()),
-		)) !== null
-	);
+	try {
+		return (
+			(await findDrive(
+				sandboxAgentToolsDrive(region, await currentBundleSha()),
+			)) !== null
+		);
+	} catch (error) {
+		Sentry.captureException(error, { tags: { region } });
+		return false;
+	}
 }
 
 /** The version a new environment records. The only read of the flag, so an existing environment keeps its version. */
