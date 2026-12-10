@@ -204,11 +204,19 @@ describe("gate", () => {
 		expect(logs.error).not.toHaveBeenCalled();
 	});
 
-	test("a refused ticket is logged as a warning without the ticket", async () => {
-		const request = new Request("https://gate.test/trpc/health.check", {
-			headers: { authorization: "Bearer not-a-ticket" },
-		});
-		expect((await gate.fetch(request as never, ENV as never)).status).toBe(401);
+	test("a refused ticket is sampled as a warning without the ticket", async () => {
+		const request = () =>
+			new Request("https://gate.test/trpc/health.check", {
+				headers: { authorization: "Bearer not-a-ticket" },
+			});
+		expect((await gate.fetch(request() as never, ENV as never)).status).toBe(
+			401,
+		);
+		expect(events("warn")).toEqual([]);
+		Math.random = () => 0;
+		expect((await gate.fetch(request() as never, ENV as never)).status).toBe(
+			401,
+		);
 		expect(logs.warn.mock.calls[0]?.[0]).toEqual({
 			event: "gate.refused",
 			reason: "bad_ticket",
