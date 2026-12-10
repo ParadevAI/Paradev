@@ -16,3 +16,18 @@ export async function organizationFlagEnabled(
 		.catch(() => undefined);
 	return enabled === true;
 }
+
+/** Undefined when the flag does not exist or PostHog fails. */
+export async function personFlag(
+	flags: Flags,
+	flag: string,
+	distinctId: string,
+	personProperties: Record<string, string>,
+): Promise<boolean | undefined> {
+	return flags
+		.isFeatureEnabled(flag, distinctId, {
+			personProperties,
+			sendFeatureFlagEvents: false,
+		})
+		.catch(() => undefined);
+}
