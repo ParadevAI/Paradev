@@ -73,11 +73,15 @@ describe("bootPhases", () => {
 	});
 
 	test("never runs a phase backwards when our clock trails the box's", () => {
-		const [last] = bootPhases({
-			stamps: [{ phase: "host.listening", at: 1_789_000_001_200 }],
-			answeredAt: 1_789_000_001_150,
-		});
-		expect(last?.ms).toBe(0);
+		expect(
+			bootPhases({
+				stamps: [{ phase: "host.listening", at: 1_789_000_001_200 }],
+				answeredAt: 1_789_000_001_150,
+			}),
+		).toEqual([
+			{ name: "host.listening", source: "box", at: 1_789_000_001_200, ms: 0 },
+			{ name: "host.ready", source: "api", at: 1_789_000_001_200, ms: 0 },
+		]);
 	});
 });
 

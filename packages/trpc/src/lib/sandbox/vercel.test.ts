@@ -659,6 +659,13 @@ describe("provisionOnDrive", () => {
 			throw new Error("created");
 		},
 	});
+	const spans: string[] = [];
+	stub(Sentry, {
+		startSpan: (options: { name: string }, run: (span: unknown) => unknown) => {
+			spans.push(options.name);
+			return run({ setAttribute: () => {}, setAttributes: () => {} });
+		},
+	});
 	let now = 0;
 	const clock = {
 		now: () => now,
@@ -692,6 +699,7 @@ describe("provisionOnDrive", () => {
 			"drive held by none",
 			"create ws-new",
 		]);
+		expect(spans[0]).toBe("wait for drive");
 	});
 
 	test("a retry whose own box holds the drive finds that box by name", async () => {

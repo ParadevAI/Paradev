@@ -59,12 +59,13 @@ export function bootPhases({
 			ms: end - stamp.at,
 		} satisfies CloudWorkspaceBootPhase;
 	});
-	if (!phases.length || stamps.some((stamp) => stamp.phase === "host.ready")) {
+	const last = phases.at(-1);
+	if (!last || stamps.some((stamp) => stamp.phase === "host.ready")) {
 		return phases;
 	}
 	return [
 		...phases,
-		{ name: "host.ready", source: "api", at: answeredAt, ms: 0 },
+		{ name: "host.ready", source: "api", at: last.at + last.ms, ms: 0 },
 	];
 }
 
