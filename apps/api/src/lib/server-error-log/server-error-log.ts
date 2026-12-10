@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { TRPCError } from "@trpc/server";
 import { getHTTPStatusCodeFromError } from "@trpc/server/http";
@@ -64,18 +65,21 @@ export function logTrpcError({
 	error,
 	req,
 	log = console.error,
+	report = Sentry.captureException,
 }: {
 	path: string | undefined;
 	error: TRPCError;
 	req: Request;
 	log?: (line: string) => void;
+	report?: (error: unknown, hint: { tags: Record<string, string> }) => void;
 }): void {
 	const status = getHTTPStatusCodeFromError(error);
 	if (status < 500) return;
+	const route = `trpc:${path ?? "<no-path>"}`;
 	log(
 		JSON.stringify(
 			serverErrorLine({
-				route: `trpc:${path ?? "<no-path>"}`,
+				route,
 				status,
 				code: error.code,
 				error,
@@ -83,6 +87,7 @@ export function logTrpcError({
 			}),
 		),
 	);
+	report(rootError(error), { tags: { route, code: error.code } });
 }
 
 export function logRouteError({
