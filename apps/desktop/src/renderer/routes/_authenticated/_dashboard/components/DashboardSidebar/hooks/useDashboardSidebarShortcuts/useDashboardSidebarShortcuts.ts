@@ -80,11 +80,10 @@ export function useDashboardSidebarShortcuts(
 	const flattenedWorkspaces = useMemo(
 		() =>
 			[
-				// Sessions render above the project groups.
-				...sessionWorkspaces,
 				...groups.flatMap((project) =>
 					getProjectChildrenWorkspaces(project.children),
 				),
+				...sessionWorkspaces,
 				// A destroy in flight keeps its row until the archive commit —
 				// don't hand shortcuts a workspace that is about to vanish.
 			].filter((workspace) => !deletingIds.has(workspace.id)),

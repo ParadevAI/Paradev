@@ -323,11 +323,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const selectableWorkspaceIds = useMemo(
 		() =>
 			collectSelectableWorkspaceIds([
-				{ isCollapsed: sessionsLaneCollapsed, children: sessionChildren },
 				...displayedGroups.map((project) => ({
 					isCollapsed: workspacesListCollapsed || project.isCollapsed,
 					children: project.children,
 				})),
+				{ isCollapsed: sessionsLaneCollapsed, children: sessionChildren },
 			]),
 		[
 			displayedGroups,
@@ -438,15 +438,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				isCollapsed={isCollapsed}
 				onWorkspaceHover={refreshWorkspacePullRequest}
 			/>
-			<DashboardSidebarSessionsSection
-				sessionWorkspaces={displayedSessionWorkspaces}
-				isCollapsed={isCollapsed}
-				workspaceShortcutLabels={workspaceShortcutLabels}
-				onWorkspaceHover={refreshWorkspacePullRequest}
-				onDeleteSection={deleteSection}
-				onRenameSection={renameSection}
-				onToggleSectionCollapse={toggleSectionCollapsed}
-			/>
 			{!isCollapsed && (
 				<div className="mt-3 first:mt-0">
 					<DashboardSidebarBulkActions
@@ -501,6 +492,16 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							: t({ message: "No local workspaces" })}
 				</div>
 			)}
+			<DashboardSidebarSessionsSection
+				sessionWorkspaces={displayedSessionWorkspaces}
+				isCollapsed={isCollapsed}
+				hasProjectsAbove={displayedGroups.length > 0}
+				workspaceShortcutLabels={workspaceShortcutLabels}
+				onWorkspaceHover={refreshWorkspacePullRequest}
+				onDeleteSection={deleteSection}
+				onRenameSection={renameSection}
+				onToggleSectionCollapse={toggleSectionCollapsed}
+			/>
 		</>
 	);
 	const cardSlot = (
