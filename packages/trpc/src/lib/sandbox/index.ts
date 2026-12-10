@@ -85,6 +85,7 @@ export {
 	SandboxNotReadyError,
 	SandboxUnavailableError,
 	sandboxExists,
+	savedStateOf,
 	scrubTemplateDrive,
 	sessionEndedAt,
 	settleSandbox,

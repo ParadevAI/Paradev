@@ -185,6 +185,22 @@ async function getSandboxToWake(
 export const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
 	getSandboxToWake;
 
+/** Read without resuming. A snapshot swapped by a stop between the two reads is not taken for a deleted one. */
+export async function savedStateOf(
+	name: string,
+): Promise<"saved" | "expired" | "gone" | "unknown"> {
+	const sandbox = await getSandbox(name);
+	if (!sandbox) return "gone";
+	const snapshotId = sandbox.currentSnapshotId;
+	if (!snapshotId) return "unknown";
+	const snapshot = await Snapshot.get({ ...credentials(), snapshotId });
+	if (snapshot.status === "created") return "saved";
+	if (snapshot.status !== "deleted") return "unknown";
+	return (await getSandbox(name))?.currentSnapshotId === snapshotId
+		? "expired"
+		: "unknown";
+}
+
 export interface SandboxEnvironment {
 	sourceKind: "image" | "fork";
 	sourceRef: string;

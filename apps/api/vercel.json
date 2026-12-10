@@ -35,6 +35,10 @@
 			"schedule": "0 9 * * *",
 			"function": "api/jobs/scheduled"
 		},
+		"cloud-workspace-storage-check": {
+			"schedule": "30 6 * * *",
+			"function": "api/jobs/scheduled"
+		},
 		"purge-expired-deletions": {
 			"schedule": "0 6 * * *",
 			"function": "api/jobs/scheduled"
