@@ -214,6 +214,10 @@ msgstr "{0, plural, one {# in behandeling} other {# in behandeling}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# persoon} other {# personen}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, one {# poort draait in deze cloudwerkruimte} other {# poorten draaien in deze cloudwerkruimte}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# project geselecteerd.} other {# projecten geselecteerd.}}"
@@ -4758,6 +4762,9 @@ msgstr "Kies wanneer Paradev je een seintje geeft."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Kies waar agents worden geopend die vanuit opmerkingen, de ontwerpmodus en Pages worden gestart."
+
+msgid "Choose which ones to forward to this computer."
+msgstr "Kies welke je naar deze computer wilt doorsturen."
 
 msgid "CI failed"
 msgstr "CI mislukt"
@@ -9884,6 +9891,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Doorsturen"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Stuur deze door om hem in een browser op deze computer te openen."
+
+msgid "Forward ports to this computer"
+msgstr "Poorten doorsturen naar deze computer"
+
 msgid "Found 12 tooltip call sites"
 msgstr "12 tooltip-aanroepplekken gevonden"
 
@@ -13983,6 +13996,9 @@ msgstr "Geen plugins gevonden voor \"{0}\""
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Nog geen plugins. Voeg een repository toe om ze te synchroniseren."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Nog geen poorten. Start een server in een terminal in deze werkruimte en klik daarna bij de poort op Doorsturen om hem op deze computer te openen."
+
 msgid "No posts yet."
 msgstr "Nog geen berichten."
 
@@ -16299,6 +16315,12 @@ msgstr "Populaire modellen"
 
 msgid "Port"
 msgstr "Poort"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "Poort {portNumber} staat op localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "Poort {portNumber} draait in deze cloudwerkruimte"
 
 msgid "Port label"
 msgstr "Poortlabel"
@@ -19909,6 +19931,9 @@ msgstr "Open items tonen"
 
 msgid "Show original"
 msgstr "Origineel tonen"
+
+msgid "Show ports"
+msgstr "Poorten tonen"
 
 msgid "Show pull request list"
 msgstr "Lijst met pull requests tonen"

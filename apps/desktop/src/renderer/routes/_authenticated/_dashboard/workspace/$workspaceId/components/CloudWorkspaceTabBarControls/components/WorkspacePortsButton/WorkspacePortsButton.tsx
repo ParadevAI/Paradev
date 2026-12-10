@@ -3,12 +3,13 @@ import { HEADER_ICON_BUTTON_CLASS } from "@superset/ui/lib/header-controls";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
+import { useState } from "react";
 import { useDashboardSidebarWorkspacePorts } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
 import { useExplicitForwards } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/PortForwardsProvider";
 import { PortsCountIcon } from "renderer/routes/_authenticated/_dashboard/components/PortsCountIcon";
 import { portForwardId } from "shared/types";
-import { WorkspacePortRow } from "./components/WorkspacePortRow";
-import { WorkspaceStaleForwardRow } from "./components/WorkspaceStaleForwardRow";
+import { WorkspacePortsList } from "./components/WorkspacePortsList";
+import { useNewPortForwardPrompt } from "./hooks/useNewPortForwardPrompt";
 
 interface WorkspacePortsButtonProps {
 	workspaceId: string;
@@ -32,11 +33,15 @@ export function WorkspacePortsButton({
 		(forward) => !detected.has(forward.id),
 	);
 	const totalPortCount = ports.length;
-
-	if (ports.length === 0 && stale.length === 0) return null;
+	const [open, setOpen] = useState(false);
+	useNewPortForwardPrompt({
+		workspaceId,
+		ports,
+		showPorts: () => setOpen(true),
+	});
 
 	return (
-		<Popover>
+		<Popover open={open} onOpenChange={setOpen}>
 			<Tooltip delayDuration={300}>
 				<TooltipTrigger asChild>
 					<PopoverTrigger asChild>
@@ -54,7 +59,7 @@ export function WorkspacePortsButton({
 				</TooltipTrigger>
 				<TooltipContent side="bottom">
 					<p className="text-xs">
-						<Trans>Ports</Trans>
+						<Trans>Forward ports to this computer</Trans>
 					</p>
 				</TooltipContent>
 			</Tooltip>
@@ -67,17 +72,7 @@ export function WorkspacePortsButton({
 						<Trans>Only you. Teammates forward their own.</Trans>
 					</span>
 				</div>
-				<div className="max-h-80 overflow-y-auto p-1">
-					{ports.map((port) => (
-						<WorkspacePortRow
-							key={`${port.terminalId}:${port.port}`}
-							port={port}
-						/>
-					))}
-					{stale.map((forward) => (
-						<WorkspaceStaleForwardRow key={forward.id} forward={forward} />
-					))}
-				</div>
+				<WorkspacePortsList ports={ports} stale={stale} />
 			</PopoverContent>
 		</Popover>
 	);

@@ -214,6 +214,10 @@ msgstr "{0, plural, one {# oczekująca} few {# oczekujące} many {# oczekującyc
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, one {W tym obszarze roboczym w chmurze działa # port} few {W tym obszarze roboczym w chmurze działają # porty} many {W tym obszarze roboczym w chmurze działa # portów} other {W tym obszarze roboczym w chmurze działa # portu}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Wybrano # projekt.} few {Wybrano # projekty.} many {Wybrano # projektów.} other {Wybrano # projektu.}}"
@@ -4758,6 +4762,9 @@ msgstr "Wybierz, kiedy Paradev ma Cię powiadamiać."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Wybierz, gdzie otwierać agentów uruchamianych z komentarzy, trybu projektowania i Pages."
+
+msgid "Choose which ones to forward to this computer."
+msgstr "Wybierz, które przekierować na ten komputer."
 
 msgid "CI failed"
 msgstr "CI nie przeszło"
@@ -9884,6 +9891,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Przekieruj"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Przekieruj go, aby otworzyć go w przeglądarce na tym komputerze."
+
+msgid "Forward ports to this computer"
+msgstr "Przekieruj porty na ten komputer"
+
 msgid "Found 12 tooltip call sites"
 msgstr "Znaleziono 12 miejsc wywołania tooltipa"
 
@@ -13983,6 +13996,9 @@ msgstr "Brak wtyczek pasujących do „{0}”"
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Brak wtyczek. Dodaj repozytorium, aby je zsynchronizować."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Brak portów. Uruchom serwer w terminalu w tym obszarze roboczym, a następnie kliknij Przekieruj przy jego porcie, aby otworzyć go na tym komputerze."
+
 msgid "No posts yet."
 msgstr "Brak wpisów."
 
@@ -16299,6 +16315,12 @@ msgstr "Popularne modele"
 
 msgid "Port"
 msgstr "Port"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "Port {portNumber} jest dostępny pod localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "Port {portNumber} działa w tym obszarze roboczym w chmurze"
 
 msgid "Port label"
 msgstr "Etykieta portu"
@@ -19909,6 +19931,9 @@ msgstr "Pokaż otwarte elementy"
 
 msgid "Show original"
 msgstr "Pokaż oryginał"
+
+msgid "Show ports"
+msgstr "Pokaż porty"
 
 msgid "Show pull request list"
 msgstr "Pokaż listę pull requestów"

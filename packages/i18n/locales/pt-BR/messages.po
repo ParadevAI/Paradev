@@ -214,6 +214,10 @@ msgstr "{0, plural, one {# pendente} other {# pendentes}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# pessoa} other {# pessoas}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, one {# porta está em execução nesta área de trabalho na nuvem} other {# portas estão em execução nesta área de trabalho na nuvem}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# projeto selecionado.} other {# projetos selecionados.}}"
@@ -4758,6 +4762,9 @@ msgstr "Escolha quando o Paradev te avisa."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Escolha onde abrir os agentes iniciados em comentários, no modo de design e no Pages."
+
+msgid "Choose which ones to forward to this computer."
+msgstr "Escolha quais encaminhar para este computador."
 
 msgid "CI failed"
 msgstr "CI falhou"
@@ -9884,6 +9891,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Encaminhar"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Encaminhe para abrir em um navegador neste computador."
+
+msgid "Forward ports to this computer"
+msgstr "Encaminhar portas para este computador"
+
 msgid "Found 12 tooltip call sites"
 msgstr "12 pontos de chamada de tooltip encontrados"
 
@@ -13983,6 +13996,9 @@ msgstr "Nenhum plugin corresponde a \"{0}\""
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Nenhum plugin ainda. Adicione um repositório para sincronizá-los."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Nenhuma porta ainda. Inicie um servidor em um terminal desta área de trabalho e clique em Encaminhar na porta para abri-la neste computador."
+
 msgid "No posts yet."
 msgstr "Nenhum post ainda."
 
@@ -16299,6 +16315,12 @@ msgstr "Modelos populares"
 
 msgid "Port"
 msgstr "Porta"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "A porta {portNumber} está em localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "A porta {portNumber} está em execução nesta área de trabalho na nuvem"
 
 msgid "Port label"
 msgstr "Rótulo da porta"
@@ -19909,6 +19931,9 @@ msgstr "Mostrar itens abertos"
 
 msgid "Show original"
 msgstr "Mostrar o original"
+
+msgid "Show ports"
+msgstr "Mostrar portas"
 
 msgid "Show pull request list"
 msgstr "Mostrar a lista de pull requests"

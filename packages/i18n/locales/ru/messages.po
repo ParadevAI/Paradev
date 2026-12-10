@@ -214,6 +214,10 @@ msgstr "{0, plural, one {# в ожидании} few {# в ожидании} many
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# человек} few {# человека} many {# человек} other {# человека}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, one {В этой облачной рабочей области работает # порт} few {В этой облачной рабочей области работают # порта} many {В этой облачной рабочей области работают # портов} other {В этой облачной рабочей области работают # порта}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Выбран # проект.} few {Выбрано # проекта.} many {Выбрано # проектов.} other {Выбрано # проекта.}}"
@@ -4758,6 +4762,9 @@ msgstr "Выберите, когда Paradev вас уведомляет."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Выберите, где открывать агентов, запущенных из комментариев, режима дизайна и Pages."
+
+msgid "Choose which ones to forward to this computer."
+msgstr "Выберите, какие из них перенаправить на этот компьютер."
 
 msgid "CI failed"
 msgstr "CI упал"
@@ -9884,6 +9891,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Перенаправить"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Перенаправьте его, чтобы открыть в браузере на этом компьютере."
+
+msgid "Forward ports to this computer"
+msgstr "Перенаправить порты на этот компьютер"
+
 msgid "Found 12 tooltip call sites"
 msgstr "Найдено 12 мест вызова tooltip"
 
@@ -13983,6 +13996,9 @@ msgstr "Нет плагинов по запросу «{0}»"
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Плагинов пока нет. Добавьте репозиторий, чтобы синхронизировать их."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Портов пока нет. Запустите сервер в терминале этой рабочей области, затем нажмите «Перенаправить» у его порта, чтобы открыть его на этом компьютере."
+
 msgid "No posts yet."
 msgstr "Постов пока нет."
 
@@ -16299,6 +16315,12 @@ msgstr "Популярные модели"
 
 msgid "Port"
 msgstr "Порт"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "Порт {portNumber} доступен на localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "Порт {portNumber} работает в этой облачной рабочей области"
 
 msgid "Port label"
 msgstr "Подпись порта"
@@ -19909,6 +19931,9 @@ msgstr "Показывать только открытые"
 
 msgid "Show original"
 msgstr "Показать оригинал"
+
+msgid "Show ports"
+msgstr "Показать порты"
 
 msgid "Show pull request list"
 msgstr "Показать список пул-реквестов"

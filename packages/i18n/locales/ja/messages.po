@@ -214,6 +214,10 @@ msgstr "{0, plural, one {#件保留中} other {#件保留中}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# 人}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, other {#個のポートがこのクラウドワークスペースで実行中です}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {#件のプロジェクトを選択中。} other {#件のプロジェクトを選択中。}}"
@@ -4758,6 +4762,9 @@ msgstr "Paradevから通知するタイミングを選びます。"
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "コメント、デザインモード、Pages から起動したエージェントを開く場所を選択します。"
+
+msgid "Choose which ones to forward to this computer."
+msgstr "このコンピューターに転送するポートを選んでください。"
 
 msgid "CI failed"
 msgstr "CIが失敗しました"
@@ -9884,6 +9891,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "転送"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "転送すると、このコンピューターのブラウザーで開けます。"
+
+msgid "Forward ports to this computer"
+msgstr "ポートをこのコンピューターに転送"
+
 msgid "Found 12 tooltip call sites"
 msgstr "tooltipの呼び出し元を12か所検出"
 
@@ -13983,6 +13996,9 @@ msgstr "「{0}」に一致するプラグインがありません"
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "プラグインはまだありません。リポジトリを追加して同期してください。"
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "ポートはまだありません。このワークスペースのターミナルでサーバーを起動し、そのポートの「転送」をクリックすると、このコンピューターで開けます。"
+
 msgid "No posts yet."
 msgstr "投稿はまだありません。"
 
@@ -16299,6 +16315,12 @@ msgstr "人気のモデル"
 
 msgid "Port"
 msgstr "ポート"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "ポート {portNumber} は localhost:{localPort} にあります"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "ポート {portNumber} がこのクラウドワークスペースで実行中です"
 
 msgid "Port label"
 msgstr "ポートのラベル"
@@ -19909,6 +19931,9 @@ msgstr "オープンな項目を表示"
 
 msgid "Show original"
 msgstr "原文を表示"
+
+msgid "Show ports"
+msgstr "ポートを表示"
 
 msgid "Show pull request list"
 msgstr "プルリクエスト一覧を表示"
