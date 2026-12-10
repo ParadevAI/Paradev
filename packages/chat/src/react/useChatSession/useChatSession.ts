@@ -200,6 +200,8 @@ export type UseChatSessionOptions = {
 	pageSize?: number;
 	scheduler?: FrameScheduler;
 	wait?: Wait;
+	/** Turning true cuts a waiting first-load retry short. */
+	hostReady?: boolean;
 };
 
 export type ChatSessionStatus = "loading" | "ready";
@@ -279,6 +281,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	schedulerRef.current = options.scheduler ?? defaultScheduler;
 	const waitRef = useRef(options.wait ?? defaultWait);
 	waitRef.current = options.wait ?? defaultWait;
+	const retryNowRef = useRef<(() => void) | null>(null);
+	useEffect(() => {
+		if (options.hostReady) retryNowRef.current?.();
+	}, [options.hostReady]);
 	const connectedRef = useRef<SessionClient | null>(null);
 
 	const pendingRef = useRef<Envelope[]>([]);
@@ -514,12 +520,20 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				DEFAULT_BACKOFF_INITIAL_MS * 2 ** attempt,
 				DEFAULT_BACKOFF_MAX_MS,
 			);
+		let retryAttempt: number | null = null;
 		const retry = (attempt: number) => {
-			cancelRetry = waitRef.current(() => {
-				cancelRetry = null;
-				void seed(attempt + 1);
-			}, backoffMs(attempt));
+			retryAttempt = attempt;
+			cancelRetry = waitRef.current(retryNow, backoffMs(attempt));
 		};
+		const retryNow = () => {
+			if (cancelled || retryAttempt === null) return;
+			const attempt = retryAttempt;
+			retryAttempt = null;
+			cancelRetry?.();
+			cancelRetry = null;
+			void seed(attempt + 1);
+		};
+		retryNowRef.current = retryNow;
 		let historyAttempts = 0;
 		let historyScheduled = false;
 		const scheduleHistory = () => {
@@ -630,6 +644,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				cacheSnapshot(client.sessionId, snapshotRef.current);
 			}
 			cancelled = true;
+			if (retryNowRef.current === retryNow) retryNowRef.current = null;
 			if (connectedRef.current === client) connectedRef.current = null;
 			seedGenerationRef.current += 1;
 			cancelRetry?.();

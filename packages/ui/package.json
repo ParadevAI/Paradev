@@ -33,6 +33,7 @@
 		"./cloud-usage-page/utils/*": "./src/components/CloudUsagePage/utils/*/index.ts",
 		"./billing-details": "./src/components/BillingDetails/index.ts",
 		"./plan-comparison": "./src/components/PlanComparison/index.ts",
+		"./billing-header": "./src/components/BillingHeader/index.ts",
 		"./current-plan": "./src/components/CurrentPlan/index.ts",
 		"./payment-failed-banner": "./src/components/PaymentFailedBanner/index.ts",
 		"./recent-invoices": "./src/components/RecentInvoices/index.ts",

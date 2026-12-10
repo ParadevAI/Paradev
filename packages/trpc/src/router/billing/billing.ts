@@ -7,6 +7,7 @@ import {
 	creditQuoteOf,
 	creditsUsdOf,
 	organizationBilling,
+	seatItem,
 } from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
@@ -164,6 +165,77 @@ async function adminCloudUsage(
 	return (await organizationBilling(activeOrgId)).cloudUsage ?? null;
 }
 
+/** Cloud usage is billed by a metered item on the same subscription as the seats. */
+async function upcomingRenewal(organizationId: string) {
+	const [row, other] = await db.query.subscriptions.findMany({
+		where: and(
+			eq(subscriptions.referenceId, organizationId),
+			inArray(subscriptions.status, ACTIVE_SUBSCRIPTION_STATUSES),
+		),
+		columns: { stripeSubscriptionId: true },
+		limit: 2,
+	});
+	if (!row?.stripeSubscriptionId || other) return null;
+	if (billingUsesAutumn) {
+		const billing = await organizationBilling(organizationId);
+		if (billing.scheduledPlanId || billing.cancelAt) return null;
+	}
+	try {
+		const subscription = await stripeClient.subscriptions.retrieve(
+			row.stripeSubscriptionId,
+		);
+		const seats = seatItem(subscription);
+		if (
+			!seats ||
+			seats.price.recurring?.usage_type === "metered" ||
+			subscription.status !== "active" ||
+			subscription.cancel_at ||
+			subscription.cancel_at_period_end ||
+			subscription.schedule
+		) {
+			return null;
+		}
+		const meteredItems = new Set(
+			subscription.items.data
+				.filter((item) => item.price.recurring?.usage_type === "metered")
+				.map((item) => item.id),
+		);
+		const preview = await stripeClient.invoices.createPreview({
+			subscription: subscription.id,
+		});
+		const isSeatRenewal = (line: Stripe.InvoiceLineItem) => {
+			const details = line.parent?.subscription_item_details;
+			return (
+				details?.subscription_item === seats.id &&
+				!details.proration &&
+				line.period.start === seats.current_period_end
+			);
+		};
+		const isUnusedMeter = (line: Stripe.InvoiceLineItem) => {
+			const item = line.parent?.subscription_item_details?.subscription_item;
+			return !!item && meteredItems.has(item) && line.amount === 0;
+		};
+		const lines = preview.lines.data;
+		if (
+			preview.lines.has_more ||
+			preview.starting_balance !== 0 ||
+			!lines.some(isSeatRenewal) ||
+			!lines.every((line) => isSeatRenewal(line) || isUnusedMeter(line))
+		) {
+			return null;
+		}
+		return {
+			amountDue: preview.amount_due,
+			currency: preview.currency,
+			date: new Date(seats.current_period_end * 1000),
+			plusUsage: meteredItems.size > 0,
+		};
+	} catch (error) {
+		console.error("[billing/upcomingCharge] Preview failed:", error);
+		return null;
+	}
+}
+
 async function isBillingOwner(userId: string, organizationId: string) {
 	const member = await db.query.members.findFirst({
 		where: and(
@@ -286,6 +358,12 @@ export const billingRouter = {
 			const cloudUsage = await adminCloudUsage(ctx);
 			return cloudUsage && creditQuoteOf(cloudUsage, input.usd);
 		}),
+
+	upcomingCharge: personProcedure.query(async ({ ctx }) => {
+		const { organizationId, isAdmin } = await requireActiveOrgRole(ctx);
+		if (!isAdmin) return null;
+		return upcomingRenewal(organizationId);
+	}),
 
 	environmentUsage: personProcedure.query(
 		async ({ ctx }): Promise<{ used: number; limit: number | null } | null> => {

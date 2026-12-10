@@ -17,6 +17,7 @@ type Organizations = Outputs["user"]["myOrganizations"];
 export type BillingCloudUsage = Outputs["billing"]["cloudUsage"];
 type BillingDetailsData = Outputs["billing"]["details"];
 type Invoices = Outputs["billing"]["invoices"];
+type UpcomingCharge = Outputs["billing"]["upcomingCharge"];
 
 const GB_HOUR_PRICE = { amount: 0.06, interval: "month", billingUnits: 60 };
 const GB_HOUR_PACK = { amount: 0.06, interval: "one_off", billingUnits: 60 };
@@ -241,6 +242,20 @@ export const TEAM_PLAN = {
 	periodEnd: PERIOD_END,
 	billingInterval: "month",
 } as ActivePlan;
+
+export const TEAM_YEARLY_PLAN = {
+	...TEAM_PLAN,
+	autumnPlanId: "team_yearly",
+	periodEnd: new Date("2027-11-18T08:00:00.000Z"),
+	billingInterval: "year",
+} as ActivePlan;
+
+export const TEAM_UPCOMING_CHARGE: UpcomingCharge = {
+	amountDue: 24000,
+	currency: "usd",
+	date: PERIOD_END,
+	plusUsage: true,
+};
 
 export const PRO_PLAN = {
 	...TEAM_PLAN,

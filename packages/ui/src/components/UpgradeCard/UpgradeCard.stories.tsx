@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { PlanFamily } from "@superset/shared/billing";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { withSettingsShell } from "../CloudUsagePage/fixtures";
-import { PageLink } from "../PageLink";
 import { UpgradeCard } from "./UpgradeCard";
 
 function family(
@@ -45,11 +44,6 @@ const meta = {
 		currentFamily: null,
 		isUpgrading: false,
 		onUpgrade: fn(),
-		plansLink: (
-			<PageLink>
-				<a href="/settings/billing/plans">Compare plans</a>
-			</PageLink>
-		),
 	},
 } satisfies Meta<typeof UpgradeCard>;
 
