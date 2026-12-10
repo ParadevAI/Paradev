@@ -35,7 +35,11 @@ function rootdiff(...args: string[]) {
 }
 
 /** The golden's image, today's image, a golden on the old one, and the work dir, as a box has them. */
-function fixture(name: string, golden: (root: string) => void) {
+function fixture(
+	name: string,
+	golden: (root: string) => void,
+	oldImageOnly: (root: string) => void = () => {},
+) {
 	const [image, today, box, m] = ["image", "today", "box", "m"].map((part) =>
 		join(dir, name, part),
 	) as [string, string, string, string];
@@ -50,6 +54,7 @@ function fixture(name: string, golden: (root: string) => void) {
 		"usr/bin/tool=v2 etc/conf=c2 var/log/apt/history.log=h2 etc/ld.so.cache=l2 var/cache/debconf/config.dat=d2",
 	);
 	writeStatus(today, "base=2 libc zlib new");
+	oldImageOnly(image);
 	fs.cpSync(image, box, { recursive: true });
 	golden(box);
 	fs.mkdirSync(m);
@@ -70,6 +75,7 @@ function fixture(name: string, golden: (root: string) => void) {
 		whiteouts: list("whiteouts.list"),
 		report: JSON.parse(fs.readFileSync(join(m, "diff.json"), "utf8")),
 		merged: join(m, "status.merged"),
+		dropped: fs.readFileSync(join(m, "dropped.list"), "utf8"),
 		expected: fs.readFileSync(join(m, "packages.expected"), "utf8"),
 	};
 }
@@ -229,4 +235,34 @@ test("upper differs when only an xattr differs", () => {
 	expect(run("upper", a, list).stdout.toString()).not.toBe(
 		run("upper", b, list).stdout.toString(),
 	);
+});
+
+test("a package the old image had at one version, the golden at another and today's image not at all keeps the golden's info files, and its derived files follow the golden", () => {
+	const info = "var/lib/dpkg/info/google-chrome-stable";
+	const { upper, report } = fixture(
+		"chrome",
+		(box) => {
+			writeStatus(box, "base libc zlib google-chrome-stable=A");
+			write(box, `${info}.md5sums=sumsA etc/mailcap=golden`);
+		},
+		(image) => {
+			writeStatus(image, "base libc zlib google-chrome-stable=B");
+			write(image, `${info}.list=files ${info}.md5sums=sumsB etc/mailcap=old`);
+		},
+	);
+	expect(upper.split(" ")).toEqual(
+		expect.arrayContaining([`${info}.list`, `${info}.md5sums`, "etc/mailcap"]),
+	);
+	expect(report.conflicts).toEqual([]);
+});
+
+test("a file the golden kept from the old image that today's image dropped is listed, so the checks do not ask for it", () => {
+	const { upper, dropped, report } = fixture(
+		"dropped",
+		() => {},
+		(image) => write(image, "usr/local/bin/superset-logship=old"),
+	);
+	expect(upper).toBe("");
+	expect(dropped).toBe("/usr/local/bin/superset-logship\n");
+	expect(report.droppedWithImage).toBe(1);
 });

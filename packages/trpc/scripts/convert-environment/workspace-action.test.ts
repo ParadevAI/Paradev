@@ -23,6 +23,7 @@ test.each([
 	[{ box: null }, "REFUSE"],
 	[{ box: { ...BOX, persistent: false } }, "REFUSE"],
 	[{ box: { ...BOX, status: "running" } }, "REFUSE"],
+	[{ box: { ...BOX, snapshotExpired: "2026-11-19" } }, "REFUSE"],
 	[{ box: { ...BOX, asleepMs: 1_800_000 } }, "SKIP"],
 ] as [
 	Partial<WorkspaceActionInput>,

@@ -3,7 +3,13 @@ export interface WorkspaceActionInput {
 	version: number;
 	region: string;
 	environmentArchived: boolean;
-	box: { status: string; persistent: boolean; asleepMs: number } | null;
+	box: {
+		status: string;
+		persistent: boolean;
+		asleepMs: number;
+		/** When its last snapshot expired, if it has: nothing can resume the box. */
+		snapshotExpired?: string;
+	} | null;
 }
 
 /** The first rule that holds decides; a workspace no rule stops is moved. */
@@ -21,6 +27,11 @@ export function decideWorkspaceAction(input: WorkspaceActionInput) {
 		[!box, "REFUSE", "the saved box is gone"],
 		[!box?.persistent, "REFUSE", "the box is not a saved box"],
 		[box?.status !== "stopped", "REFUSE", `the saved box is ${box?.status}`],
+		[
+			!!box?.snapshotExpired,
+			"REFUSE",
+			`the saved box's snapshot expired ${box?.snapshotExpired}: the workspace cannot wake`,
+		],
 		[(box?.asleepMs ?? 0) < 3_600_000, "SKIP", "asleep for less than an hour"],
 	];
 	const [, kind, reason] = rules.find(([holds]) => holds) ?? [

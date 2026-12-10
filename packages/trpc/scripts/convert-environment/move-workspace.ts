@@ -19,7 +19,7 @@ import {
 	sandboxAgentToolsDrive,
 	sandboxWorkspaceDrive,
 } from "@superset/shared/sandbox/contract";
-import { Drive, Sandbox } from "@vercel/sandbox";
+import { Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
@@ -85,6 +85,19 @@ async function describe(id: string) {
 		row.environmentId,
 	);
 	const box = await findBox(row.providerSandboxId);
+	const snapshot = box?.currentSnapshotId
+		? await Snapshot.get({
+				...credentials(),
+				snapshotId: box.currentSnapshotId,
+			})
+		: null;
+	const expiresAt = snapshot?.expiresAt;
+	const expired =
+		snapshot &&
+		(snapshot.status !== "created" ||
+			(expiresAt && expiresAt.getTime() < Date.now()))
+			? (expiresAt?.toISOString() ?? snapshot.status)
+			: undefined;
 	const action = decideWorkspaceAction({
 		...row,
 		region: environment.region,
@@ -93,12 +106,13 @@ async function describe(id: string) {
 			status: box.status,
 			persistent: box.persistent,
 			asleepMs: Date.now() - box.updatedAt.getTime(),
+			snapshotExpired: expired,
 		},
 	});
 	const digest = imageDigest(box?.image);
 	if (flags.plan) record({ id, plan: action.kind, reason: action.reason });
 	log(
-		`${row.id.slice(0, 8)} "${row.name}"  ${environment.region}  ${row.status}  ${row.providerSandboxId}  image ${digest?.slice(7, 19) ?? "-"}  ${action.kind} (${action.reason})`,
+		`${row.id.slice(0, 8)} "${row.name}"  ${environment.region}  ${row.status}  ${row.providerSandboxId}  image ${digest?.slice(7, 19) ?? "-"}  snapshot expires ${expiresAt?.toISOString() ?? "never"}  ${action.kind} (${action.reason})`,
 	);
 	return {
 		row,
@@ -273,7 +287,7 @@ async function move(id: string): Promise<number> {
 				await base(wakeBundle, false),
 			),
 		]);
-		const { moved, packages } = await moveOnto(src, old, today, false);
+		const { moved, packages, dropped } = await moveOnto(src, old, today, false);
 		Object.assign(line, {
 			upperPaths: moved.diff.upperPaths,
 			upper: moved.upper,
@@ -281,6 +295,7 @@ async function move(id: string): Promise<number> {
 			driveBytes: moved.driveBytes,
 			conflicts: moved.diff.conflicts.length,
 			bundleLinks: moved.diff.bundleLinks.length,
+			droppedWithImage: moved.diff.droppedWithImage,
 		});
 		log(
 			`  move      wake bundle ${wakeBundle.slice(0, 12)}  ${moved.seconds} s  ${moved.diff.upperPaths} paths  ${moved.diff.whiteouts} whiteouts  upper ${moved.upper} on fork and drive`,
@@ -295,6 +310,7 @@ async function move(id: string): Promise<number> {
 			base: await base(wakeBundle, true),
 			facts,
 			packages,
+			dropped,
 		});
 		log(
 			`  checks    ${checks.map((c) => `${c.name} ${c.pass ? "PASS" : "FAIL"} ${c.detail}`.trim()).join("  ")}`,
