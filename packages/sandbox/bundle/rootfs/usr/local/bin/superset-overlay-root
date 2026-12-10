@@ -138,13 +138,18 @@ case "${1:-}" in
 		mount_upper_fs
 		install -d -m 0755 "${UPPER_FS}/upper" "${UPPER_FS}/work"
 		prepare_upper "${UPPER_FS}/upper"
-		setsid ionice -c 3 nice -n 19 "$0" __empty_trash < /dev/null > /dev/null 2>&1 9>&- &
+		setsid "$0" __empty_trash < /dev/null > /dev/null 2>&1 9>&- &
 		exec unshare --mount --propagation unchanged -- "$0" __inner "$@"
 		;;
 	__inner) shift; inner "$@" ;;
 	__empty_trash)
 		timeout 120 bash -c 'until [ -f "$1" ]; do sleep 1; done' _ "${SUPERSET_RUN_DIR}/host-service.ready" || :
-		empty_trash
+		ionice -c 3 -p $$ || :
+		renice -n 19 -p $$ > /dev/null || :
+		entries="$(find "$TRASH" -mindepth 1 -maxdepth 1 2> /dev/null | wc -l)"
+		started="$(date +%s%3N)"
+		if empty_trash; then result=emptied; else result=failed; fi
+		printf '%s overlay.trash.%s entries=%s ms=%s\n' "$(date +%s%3N)" "$result" "$entries" "$(($(date +%s%3N) - started))" >> "$SUPERSET_BOOT_LOG"
 		;;
 	run)
 		shift

@@ -4,6 +4,7 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	readlinkSync,
 	symlinkSync,
@@ -235,6 +236,39 @@ mount -o noatime,nodelalloc /dev/loop7 /upper
 			retireTmp(`mkdir() { [ "$1" != -p ] && [ ! -e "$UPPER_FS/refused" ] && : > "$UPPER_FS/refused" && return 1; command mkdir "$@"; }
 mv() { return 1; }`),
 		).toEqual({ status: 0, lines: ["1777", "0", "0"] });
+	});
+
+	test("the trash is emptied when the box refuses idle priority, and the boot log says so once", () => {
+		const fs = mkdtempSync(join(tmpdir(), "ovl-empty-trash-"));
+		mkdirSync(join(fs, "trash/tmp.1/old"), { recursive: true });
+		writeFileSync(join(fs, "host-service.ready"), "");
+		const emptyTrash = /^empty_trash\(\) .*$/m.exec(overlayRoot)?.[0];
+		const start = overlayRoot.indexOf("\t__empty_trash)\n");
+		const body = overlayRoot.slice(
+			overlayRoot.indexOf("\n", start) + 1,
+			overlayRoot.indexOf(";;", start),
+		);
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\nionice() { return 1; }\nrenice() { return 1; }\n${emptyTrash}\n${body}`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					TRASH: join(fs, "trash"),
+					SUPERSET_RUN_DIR: fs,
+					SUPERSET_BOOT_LOG: join(fs, "boot.log"),
+				},
+				encoding: "utf8",
+			},
+		);
+		expect(result.status).toBe(0);
+		expect(readdirSync(join(fs, "trash"))).toEqual([]);
+		expect(readFileSync(join(fs, "boot.log"), "utf8")).toMatch(
+			/^\d+ overlay\.trash\.emptied entries=1 ms=\d+\n$/,
+		);
 	});
 
 	const rootfsPass = () => {
