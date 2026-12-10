@@ -22,7 +22,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useState } from "react";
 import {
 	LuChevronLeft,
 	LuEllipsis,
@@ -100,9 +100,10 @@ export function TaskPanel({
 	const width = useTaskPanelWidthStore((store) => store.width);
 	const setWidth = useTaskPanelWidthStore((store) => store.setWidth);
 	const [containerWidth, setContainerWidth] = useState<number | null>(null);
-	useEffect(() => {
+	useLayoutEffect(() => {
 		const container = containerRef.current;
 		if (!container) return;
+		setContainerWidth(container.clientWidth);
 		const observer = new ResizeObserver(([entry]) => {
 			if (entry) setContainerWidth(entry.contentRect.width);
 		});
