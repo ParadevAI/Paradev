@@ -64,7 +64,7 @@ export async function connectionConflict(
 
 export type UpsertConnectionResult =
 	| { conflict: ConnectionConflict }
-	| { conflict?: undefined; connectionId: string };
+	| { conflict?: undefined; connectionId: string; isReconnect: boolean };
 
 export async function upsertConnection(input: {
 	connector: Connector;
@@ -175,7 +175,7 @@ export async function upsertConnection(input: {
 					disconnectReason: null,
 				},
 			})
-			.returning({ id: connections.id });
+			.returning({ id: connections.id, inserted: sql<boolean>`(xmax = 0)` });
 
 		if (!row)
 			return { conflict: { ownerEmail: null, ownerOrganizationId: null } };
@@ -191,7 +191,7 @@ export async function upsertConnection(input: {
 			});
 		}
 
-		return { connectionId: row.id };
+		return { connectionId: row.id, isReconnect: !row.inserted };
 	});
 }
 

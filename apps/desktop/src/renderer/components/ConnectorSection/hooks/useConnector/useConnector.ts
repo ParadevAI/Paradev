@@ -22,7 +22,7 @@ export function useConnector(
 
 	const connector = cloudTrpc.connectors.get.useQuery(
 		{ slug },
-		{ staleTime: Number.POSITIVE_INFINITY },
+		{ enabled: Boolean(slug), staleTime: Number.POSITIVE_INFINITY },
 	);
 
 	const status = cloudTrpc.connectors.status.useQuery(

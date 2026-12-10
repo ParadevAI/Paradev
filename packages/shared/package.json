@@ -600,6 +600,10 @@
 			"types": "./src/plugins/bundled-skills.generated.ts",
 			"default": "./src/plugins/bundled-skills.generated.ts"
 		},
+		"./plugins/connect-request": {
+			"types": "./src/plugins/connect-request.ts",
+			"default": "./src/plugins/connect-request.ts"
+		},
 		"./plugins/bundle": {
 			"types": "./src/plugins/bundle.ts",
 			"default": "./src/plugins/bundle.ts"

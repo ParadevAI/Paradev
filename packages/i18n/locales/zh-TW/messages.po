@@ -699,6 +699,9 @@ msgstr "佔全部token的{0}% · {1}個token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "佔總費用的{0}% · {1}個token · * 按API標價計算"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} 不再接受已儲存的登入。請重新連線，讓代理程式繼續。"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} 新增了標籤 {label}"
 
@@ -1066,6 +1069,9 @@ msgstr "{devName} 現在開始,並在那時提醒你"
 
 msgid "{devName} starts then"
 msgstr "{devName} 在那時開始"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} 已連線"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
@@ -5545,6 +5551,12 @@ msgstr "與 {0} 衝突"
 msgid "Connect"
 msgstr "連線"
 
+msgid "Connect {account}"
+msgstr "連線 {account}"
+
+msgid "Connect {displayName}"
+msgstr "連線 {displayName}"
+
 msgid "Connect {name}"
 msgstr "連線 {name}"
 
@@ -5855,6 +5867,9 @@ msgstr "使用GitHub繼續"
 
 msgid "Continue with Google"
 msgstr "使用Google繼續"
+
+msgid "Continued"
+msgstr "已繼續"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "繼續代理程式工作階段需要已釘選的工作區"
@@ -7949,6 +7964,9 @@ msgstr "斷開GitHub連線？"
 msgid "Disconnect Google?"
 msgstr "斷開Google連線？"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "可隨時在「外掛程式」中中斷連線。"
+
 msgid "Disconnect Linear?"
 msgstr "斷開Linear連線？"
 
@@ -9577,6 +9595,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "完成審查"
+
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "請在瀏覽器中完成 {account} 登入。完成後代理程式會自動繼續。"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "請在瀏覽器中完成 {agentLabel} 登入"
@@ -14814,6 +14835,9 @@ msgstr "建立拉取請求後即可檢視評審狀態、檢查和評論。"
 msgid "Open actions menu"
 msgstr "開啟操作選單"
 
+msgid "Open again"
+msgstr "再次開啟"
+
 msgid "Open agents in chat"
 msgstr "在聊天中開啟代理程式"
 
@@ -17256,6 +17280,12 @@ msgstr "推薦尺寸256×256。"
 
 msgid "Reconnect"
 msgstr "重新連線"
+
+msgid "Reconnect {account}"
+msgstr "重新連線 {account}"
+
+msgid "Reconnect {displayName}"
+msgstr "重新連線 {displayName}"
 
 msgid "Reconnect {name}"
 msgstr "重新連線 {name}"
@@ -20048,6 +20078,9 @@ msgstr "登入失敗"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "登入失敗（{reason}）。請再試一次。"
 
+msgid "Sign-in rejected"
+msgstr "登入遭拒"
+
 msgid "Sign-up completion"
 msgstr "註冊完成率"
 
@@ -21507,6 +21540,9 @@ msgstr "目前組織"
 msgid "The address is unreachable"
 msgstr "無法存取該地址"
 
+msgid "The agent can use {displayName} now."
+msgstr "代理程式現在可以使用 {displayName} 了。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "代理程式在同一個窗格中點擊和輸入來測試修改。你可以看著它完成。"
 
@@ -21522,8 +21558,17 @@ msgstr "代理程式已登出"
 msgid "The agent lost this conversation"
 msgstr "代理遺失了此對話"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "代理程式需要你的 {account} 帳號來處理此請求。"
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "代理程式需要你的 {account} 帳號，才能在此請求中使用 {displayName}。"
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "代理程式從工單一路負責到差異。人類審查結果，而不是擊鍵過程。注意力從寫程式碼轉向定義工作和判斷成果。一名工程師在隔離工作區裡同時跑好幾個代理程式。"
+
+msgid "The agent picked up where it stopped."
+msgstr "代理程式已從中斷處繼續。"
 
 msgid "The agent picks up where the last run left off"
 msgstr "代理會從上次執行停下的地方繼續"
@@ -23861,6 +23906,9 @@ msgstr "過去一分鐘內有 {0}% 的時間在等待 CPU"
 msgid "waiting for {0} and {1}…"
 msgstr "正在等待 {0} 和 {1}…"
 
+msgid "Waiting for {account}"
+msgstr "正在等待 {account}"
+
 msgid "Waiting for {name}…"
 msgstr "正在等待 {name}…"
 
@@ -24786,6 +24834,9 @@ msgstr "你受邀加入{organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "你的 {account} 連線已過期。請重新連線，讓代理程式繼續。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍後在 設定 → 連線 中連結帳號"

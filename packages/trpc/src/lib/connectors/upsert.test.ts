@@ -18,7 +18,7 @@ const selectChain = {
 const insertChain = {
 	values: () => insertChain,
 	onConflictDoUpdate: () => insertChain,
-	returning: () => Promise.resolve([{ id: "conn-new" }]),
+	returning: () => Promise.resolve([{ id: "conn-new", inserted: true }]),
 };
 
 stub(db, { select: () => selectChain });
@@ -63,7 +63,10 @@ function connect(slug: string) {
 
 describe("upsertConnection across organizations", () => {
 	test("connects a Notion workspace that another organization also connected", async () => {
-		expect(await connect("notion_mcp")).toEqual({ connectionId: "conn-new" });
+		expect(await connect("notion_mcp")).toEqual({
+			connectionId: "conn-new",
+			isReconnect: false,
+		});
 	});
 
 	test("refuses a Slack workspace that another organization connected", async () => {

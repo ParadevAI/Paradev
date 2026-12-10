@@ -699,6 +699,9 @@ msgstr "{0}% wszystkich tokenów · {1} tokenów"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% łącznego kosztu · {1} tokenów · * wg cennika API"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} nie akceptuje już zapisanego logowania. Połącz ponownie, aby agent mógł kontynuować."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} dodał(a) etykietę {label}"
 
@@ -1066,6 +1069,9 @@ msgstr "{devName} zaczyna teraz i przypomni Ci wtedy"
 
 msgid "{devName} starts then"
 msgstr "{devName} zaczyna wtedy"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} jest połączony"
 
 msgid "{distance} ago"
 msgstr "{distance} temu"
@@ -5545,6 +5551,12 @@ msgstr "Konflikty z {0}"
 msgid "Connect"
 msgstr "Połącz"
 
+msgid "Connect {account}"
+msgstr "Połącz {account}"
+
+msgid "Connect {displayName}"
+msgstr "Połącz {displayName}"
+
 msgid "Connect {name}"
 msgstr "Połącz {name}"
 
@@ -5855,6 +5867,9 @@ msgstr "Kontynuuj z GitHub"
 
 msgid "Continue with Google"
 msgstr "Kontynuuj z Google"
+
+msgid "Continued"
+msgstr "Wznowiono"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Kontynuowanie sesji agenta wymaga przypiętego obszaru roboczego"
@@ -7949,6 +7964,9 @@ msgstr "Rozłączyć GitHub?"
 msgid "Disconnect Google?"
 msgstr "Rozłączyć Google?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "Możesz to rozłączyć w dowolnym momencie w Wtyczkach."
+
 msgid "Disconnect Linear?"
 msgstr "Rozłączyć Linear?"
 
@@ -9577,6 +9595,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "Zakończ przegląd"
+
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "Dokończ logowanie do {account} w przeglądarce. Potem agent sam wznowi pracę."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Dokończ logowanie do {agentLabel} w przeglądarce"
@@ -14814,6 +14835,9 @@ msgstr "Otwórz pull request, aby zobaczyć status przeglądu, kontrole i koment
 msgid "Open actions menu"
 msgstr "Otwórz menu akcji"
 
+msgid "Open again"
+msgstr "Otwórz ponownie"
+
 msgid "Open agents in chat"
 msgstr "Otwieraj agentów w czacie"
 
@@ -17256,6 +17280,12 @@ msgstr "Zalecany rozmiar 256×256."
 
 msgid "Reconnect"
 msgstr "Połącz ponownie"
+
+msgid "Reconnect {account}"
+msgstr "Połącz ponownie {account}"
+
+msgid "Reconnect {displayName}"
+msgstr "Połącz ponownie {displayName}"
 
 msgid "Reconnect {name}"
 msgstr "Połącz ponownie {name}"
@@ -20048,6 +20078,9 @@ msgstr "Logowanie nie powiodło się"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Logowanie nie powiodło się ({reason}). Spróbuj ponownie."
 
+msgid "Sign-in rejected"
+msgstr "Logowanie odrzucone"
+
 msgid "Sign-up completion"
 msgstr "Odsetek ukończonych rejestracji"
 
@@ -21507,6 +21540,9 @@ msgstr "aktywnej organizacji"
 msgid "The address is unreachable"
 msgstr "Adres jest nieosiągalny"
 
+msgid "The agent can use {displayName} now."
+msgstr "Agent może teraz używać {displayName}."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent klika i pisze w tym samym panelu, aby przetestować zmianę. Ty to obserwujesz."
 
@@ -21522,8 +21558,17 @@ msgstr "Agent jest wylogowany"
 msgid "The agent lost this conversation"
 msgstr "Agent utracił tę rozmowę"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "Agent potrzebuje Twojego konta {account} do tej prośby."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "Agent potrzebuje Twojego konta {account}, aby użyć {displayName} w tej prośbie."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Agent prowadzi zadanie od zgłoszenia do diffa. Człowiek przegląda wynik, a nie naciśnięcia klawiszy. Uwaga przenosi się z pisania kodu na opisywanie pracy i jej ocenę. Jeden inżynier prowadzi kilku agentów naraz w izolowanych obszarach roboczych."
+
+msgid "The agent picked up where it stopped."
+msgstr "Agent wznowił pracę od miejsca, w którym przerwał."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Agent kontynuuje tam, gdzie skończyło ostatnie uruchomienie"
@@ -23861,6 +23906,9 @@ msgstr "Oczekiwanie na CPU przez {0}% ostatniej minuty"
 msgid "waiting for {0} and {1}…"
 msgstr "czekamy na {0} i {1}…"
 
+msgid "Waiting for {account}"
+msgstr "Oczekiwanie na {account}"
+
 msgid "Waiting for {name}…"
 msgstr "Oczekiwanie na {name}…"
 
@@ -24786,6 +24834,9 @@ msgstr "Zaproszono Cię do {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "Połączenie z {account} wygasło. Połącz ponownie, aby agent mógł kontynuować."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Konto możesz połączyć później w Ustawienia → Połączenia"

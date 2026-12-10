@@ -699,6 +699,9 @@ msgstr "{0}% van alle tokens · {1} tokens"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% van de totale kosten · {1} tokens · * tegen API-lijstprijzen"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} accepteert de opgeslagen aanmelding niet meer. Verbind opnieuw zodat de agent verder kan."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} heeft het label {label} toegevoegd"
 
@@ -1066,6 +1069,9 @@ msgstr "{devName} begint nu en herinnert je er dan aan"
 
 msgid "{devName} starts then"
 msgstr "{devName} begint dan"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} is verbonden"
 
 msgid "{distance} ago"
 msgstr "{distance} geleden"
@@ -5545,6 +5551,12 @@ msgstr "Conflicten met {0}"
 msgid "Connect"
 msgstr "Verbinden"
 
+msgid "Connect {account}"
+msgstr "{account} verbinden"
+
+msgid "Connect {displayName}"
+msgstr "{displayName} verbinden"
+
 msgid "Connect {name}"
 msgstr "{name} verbinden"
 
@@ -5855,6 +5867,9 @@ msgstr "Doorgaan met GitHub"
 
 msgid "Continue with Google"
 msgstr "Doorgaan met Google"
+
+msgid "Continued"
+msgstr "Hervat"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Een agentsessie voortzetten vereist een vastgezette workspace"
@@ -7949,6 +7964,9 @@ msgstr "GitHub loskoppelen?"
 msgid "Disconnect Google?"
 msgstr "Google loskoppelen?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "Je kunt de verbinding altijd verbreken in Plug-ins."
+
 msgid "Disconnect Linear?"
 msgstr "Linear loskoppelen?"
 
@@ -9577,6 +9595,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "Review afronden"
+
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "Rond het aanmelden bij {account} af in je browser. Daarna gaat de agent vanzelf verder."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Rond het inloggen bij {agentLabel} af in je browser"
@@ -14814,6 +14835,9 @@ msgstr "Open een pull request om reviewstatus, checks en opmerkingen te zien."
 msgid "Open actions menu"
 msgstr "Actiemenu openen"
 
+msgid "Open again"
+msgstr "Opnieuw openen"
+
 msgid "Open agents in chat"
 msgstr "Agents openen in chat"
 
@@ -17256,6 +17280,12 @@ msgstr "Aanbevolen formaat 256×256."
 
 msgid "Reconnect"
 msgstr "Opnieuw verbinden"
+
+msgid "Reconnect {account}"
+msgstr "{account} opnieuw verbinden"
+
+msgid "Reconnect {displayName}"
+msgstr "{displayName} opnieuw verbinden"
 
 msgid "Reconnect {name}"
 msgstr "{name} opnieuw verbinden"
@@ -20048,6 +20078,9 @@ msgstr "Inloggen mislukt"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Inloggen mislukt ({reason}). Probeer het opnieuw."
 
+msgid "Sign-in rejected"
+msgstr "Aanmelding geweigerd"
+
 msgid "Sign-up completion"
 msgstr "Voltooiingsgraad aanmeldingen"
 
@@ -21507,6 +21540,9 @@ msgstr "de actieve organisatie"
 msgid "The address is unreachable"
 msgstr "Het adres is onbereikbaar"
 
+msgid "The agent can use {displayName} now."
+msgstr "De agent kan {displayName} nu gebruiken."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "De agent klikt en typt in hetzelfde paneel om de wijziging te testen. Jij kijkt mee."
 
@@ -21522,8 +21558,17 @@ msgstr "De agent is uitgelogd"
 msgid "The agent lost this conversation"
 msgstr "De agent is dit gesprek kwijt"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "De agent heeft je {account}-account nodig voor dit verzoek."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "De agent heeft je {account}-account nodig om {displayName} voor dit verzoek te gebruiken."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "De agent bezit een taak van ticket tot diff. De mens reviewt het resultaat, niet de toetsaanslagen. De aandacht verschuift van code schrijven naar werk specificeren en beoordelen. Eén engineer laat meerdere agents tegelijk draaien in geïsoleerde werkruimtes."
+
+msgid "The agent picked up where it stopped."
+msgstr "De agent ging verder waar hij stopte."
 
 msgid "The agent picks up where the last run left off"
 msgstr "De agent gaat verder waar de laatste run stopte"
@@ -23861,6 +23906,9 @@ msgstr "{0}% van de laatste minuut gewacht op de CPU"
 msgid "waiting for {0} and {1}…"
 msgstr "wachten op {0} en {1}…"
 
+msgid "Waiting for {account}"
+msgstr "Wachten op {account}"
+
 msgid "Waiting for {name}…"
 msgstr "Wachten op {name}…"
 
@@ -24786,6 +24834,9 @@ msgstr "Je bent uitgenodigd voor {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "Je {account}-verbinding is verlopen. Verbind opnieuw zodat de agent verder kan."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Je kunt je account later verbinden in Instellingen → Verbindingen"

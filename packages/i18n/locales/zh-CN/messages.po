@@ -699,6 +699,9 @@ msgstr "占全部token的{0}% · {1}个token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "占总费用的{0}% · {1}个token · * 按API标价计算"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} 不再接受已保存的登录。请重新连接，以便智能体继续。"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} 添加了标签 {label}"
 
@@ -1066,6 +1069,9 @@ msgstr "{devName} 现在开始,并在那时提醒你"
 
 msgid "{devName} starts then"
 msgstr "{devName} 在那时开始"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} 已连接"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
@@ -5545,6 +5551,12 @@ msgstr "与 {0} 冲突"
 msgid "Connect"
 msgstr "连接"
 
+msgid "Connect {account}"
+msgstr "连接 {account}"
+
+msgid "Connect {displayName}"
+msgstr "连接 {displayName}"
+
 msgid "Connect {name}"
 msgstr "连接 {name}"
 
@@ -5855,6 +5867,9 @@ msgstr "使用GitHub继续"
 
 msgid "Continue with Google"
 msgstr "使用Google继续"
+
+msgid "Continued"
+msgstr "已继续"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "继续智能体会话需要固定的工作区"
@@ -7949,6 +7964,9 @@ msgstr "断开GitHub连接？"
 msgid "Disconnect Google?"
 msgstr "断开Google连接？"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "可随时在“插件”中断开连接。"
+
 msgid "Disconnect Linear?"
 msgstr "断开Linear连接？"
 
@@ -9577,6 +9595,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "完成审查"
+
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "请在浏览器中完成 {account} 登录。完成后智能体会自动继续。"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "请在浏览器中完成 {agentLabel} 登录"
@@ -14814,6 +14835,9 @@ msgstr "创建拉取请求后即可查看评审状态、检查和评论。"
 msgid "Open actions menu"
 msgstr "打开操作菜单"
 
+msgid "Open again"
+msgstr "再次打开"
+
 msgid "Open agents in chat"
 msgstr "在聊天中打开智能体"
 
@@ -17256,6 +17280,12 @@ msgstr "推荐尺寸256×256。"
 
 msgid "Reconnect"
 msgstr "重新连接"
+
+msgid "Reconnect {account}"
+msgstr "重新连接 {account}"
+
+msgid "Reconnect {displayName}"
+msgstr "重新连接 {displayName}"
 
 msgid "Reconnect {name}"
 msgstr "重新连接 {name}"
@@ -20048,6 +20078,9 @@ msgstr "登录失败"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "登录失败（{reason}）。请重试。"
 
+msgid "Sign-in rejected"
+msgstr "登录被拒绝"
+
 msgid "Sign-up completion"
 msgstr "注册完成率"
 
@@ -21507,6 +21540,9 @@ msgstr "当前组织"
 msgid "The address is unreachable"
 msgstr "无法访问该地址"
 
+msgid "The agent can use {displayName} now."
+msgstr "智能体现在可以使用 {displayName} 了。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "智能体在同一个窗格中点击和输入来测试修改。你可以看着它完成。"
 
@@ -21522,8 +21558,17 @@ msgstr "智能体已退出登录"
 msgid "The agent lost this conversation"
 msgstr "智能体丢失了此对话"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "智能体需要你的 {account} 账号来处理此请求。"
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "智能体需要你的 {account} 账号才能在此请求中使用 {displayName}。"
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "智能体从工单一路负责到差异。人类审查结果，而不是击键过程。注意力从写代码转向定义工作和判断成果。一名工程师在隔离工作区里同时跑好几个智能体。"
+
+msgid "The agent picked up where it stopped."
+msgstr "智能体已从中断处继续。"
 
 msgid "The agent picks up where the last run left off"
 msgstr "智能体会从上次运行停下的地方继续"
@@ -23861,6 +23906,9 @@ msgstr "过去一分钟内 {0}% 的时间在等待 CPU"
 msgid "waiting for {0} and {1}…"
 msgstr "正在等待 {0} 和 {1}…"
 
+msgid "Waiting for {account}"
+msgstr "正在等待 {account}"
+
 msgid "Waiting for {name}…"
 msgstr "正在等待 {name}…"
 
@@ -24786,6 +24834,9 @@ msgstr "你受邀加入{organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "你的 {account} 连接已过期。请重新连接，以便智能体继续。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "你可以稍后在 设置 → 连接 中连接账号"

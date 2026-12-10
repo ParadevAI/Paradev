@@ -1,0 +1,205 @@
+import { waitUntil } from "@vercel/functions";
+import { isI18nErrorCause } from "../i18n-error";
+import {
+	type CloudCreateOrigin,
+	cloudCreateOrigin,
+} from "../router/cloud-workspace/activation";
+import type { TRPCContext } from "../trpc";
+import { posthog } from "./analytics";
+
+export type PluginToolOutcome =
+	| "ok"
+	| "needs_auth"
+	| "credential_rejected"
+	| "error";
+
+const INSTALL_FAILURE_REASONS = new Map([
+	["serverError.plugins.unknownPlugin", "unknown_plugin"],
+	[
+		"serverError.plugins.marketplaceNotResolvable",
+		"marketplace_not_resolvable",
+	],
+	["serverError.plugins.notInstalled", "not_installed"],
+	["serverError.plugins.ambiguousPlugin", "ambiguous_plugin"],
+	["serverError.plugins.managedByOrganization", "managed_by_organization"],
+]);
+
+export function pluginFailureReason(error: unknown): string {
+	const cause = (error as { cause?: unknown } | null)?.cause;
+	return (
+		(isI18nErrorCause(cause) && INSTALL_FAILURE_REASONS.get(cause.i18nKey)) ||
+		"other"
+	);
+}
+
+export function sendPluginEvent({
+	userId,
+	organizationId,
+	event,
+	properties,
+}: {
+	userId: string;
+	organizationId: string | null;
+	event: string;
+	properties: Record<string, unknown>;
+}): void {
+	try {
+		posthog.capture({
+			distinctId: userId,
+			event,
+			properties: { source: "api", ...properties },
+			...(organizationId ? { groups: { organization: organizationId } } : {}),
+		});
+		waitUntil(posthog.flush().catch(() => {}));
+	} catch (error) {
+		console.error(`[plugins] could not send ${event} to analytics`, error);
+	}
+}
+
+type ProcedureContext = Pick<
+	TRPCContext,
+	"client" | "agentCaller" | "sandboxCaller"
+>;
+
+export function pluginActivationTracking(
+	ctx: ProcedureContext,
+	{ userId, organizationId }: { userId: string; organizationId: string | null },
+) {
+	const send = !ctx.client?.telemetryOff;
+	const origin: CloudCreateOrigin = cloudCreateOrigin(ctx, {
+		fromOnboarding: false,
+		move: false,
+	});
+	const capture = (event: string, properties: Record<string, unknown>) => {
+		if (!send) return;
+		sendPluginEvent({
+			userId,
+			organizationId,
+			event,
+			properties: {
+				trigger: origin.trigger,
+				surface: origin.surface,
+				...properties,
+			},
+		});
+	};
+
+	return {
+		installed(install: {
+			plugin: string;
+			marketplace: string;
+			needsConnection: boolean;
+			isUpdate: boolean;
+		}) {
+			capture("plugin_installed", {
+				plugin: install.plugin,
+				marketplace: install.marketplace,
+				needs_connection: install.needsConnection,
+				is_update: install.isUpdate,
+			});
+		},
+
+		uninstalled(uninstall: {
+			plugin: string;
+			marketplace: string;
+			disconnected: number;
+		}) {
+			capture("plugin_uninstalled", uninstall);
+		},
+
+		failed(
+			event: "plugin_install_failed" | "plugin_uninstall_failed",
+			plugin: { plugin: string; marketplace: string | undefined },
+		) {
+			return (error: unknown): never => {
+				capture(event, {
+					plugin: plugin.plugin,
+					marketplace: plugin.marketplace ?? null,
+					reason: pluginFailureReason(error),
+				});
+				throw error;
+			};
+		},
+	};
+}
+
+export function sendPluginConnected({
+	userId,
+	organizationId,
+	plugin,
+	connector,
+	authMethod,
+	isReconnect,
+}: {
+	userId: string;
+	organizationId: string;
+	plugin: string | null;
+	connector: string;
+	authMethod: string;
+	isReconnect: boolean;
+}): void {
+	sendPluginEvent({
+		userId,
+		organizationId,
+		event: "plugin_connected",
+		properties: {
+			plugin,
+			connector,
+			auth_method: authMethod,
+			is_reconnect: isReconnect,
+		},
+	});
+}
+
+export function sendPluginConnectFailed({
+	userId,
+	organizationId,
+	connector,
+	reason,
+}: {
+	userId: string;
+	organizationId: string;
+	connector: string;
+	reason: string;
+}): void {
+	sendPluginEvent({
+		userId,
+		organizationId,
+		event: "plugin_connect_failed",
+		properties: { connector, reason },
+	});
+}
+
+export function sendPluginToolCalled({
+	userId,
+	organizationId,
+	plugin,
+	marketplace,
+	tool,
+	outcome,
+	caller,
+}: {
+	userId: string;
+	organizationId: string | null;
+	plugin: string;
+	marketplace: string;
+	tool: string;
+	outcome: PluginToolOutcome;
+	caller: string;
+}): void {
+	sendPluginEvent({
+		userId,
+		organizationId,
+		event: "plugin_tool_called",
+		properties: {
+			plugin,
+			marketplace,
+			tool,
+			outcome,
+			caller,
+			...(outcome === "ok"
+				? { $set_once: { first_plugin_tool_call_at: new Date().toISOString() } }
+				: {}),
+		},
+	});
+}

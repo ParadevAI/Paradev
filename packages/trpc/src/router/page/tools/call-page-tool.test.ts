@@ -174,6 +174,8 @@ describe("callPageTool", () => {
 		version: "1.0.0",
 		kind: "needs-auth",
 		connector: "neon_mcp",
+		connectorLabel: "Neon",
+		cause: "not_connected",
 		connectUrl: "https://app.superset.sh/connect/neon_mcp",
 	};
 
@@ -338,6 +340,8 @@ describe("callPageTool", () => {
 				version: "1.0.0",
 				kind: "needs-auth",
 				connector: "neon_mcp",
+				connectorLabel: "Neon",
+				cause: "not_connected",
 				connectUrl: "https://app.superset.sh/connect/neon_mcp",
 			}),
 		});
@@ -503,6 +507,8 @@ describe("pinForGrant", () => {
 				version: "1.0.0",
 				kind: "needs-auth",
 				connector: "neon_mcp",
+				connectorLabel: "Neon",
+				cause: "not_connected",
 				connectUrl: "https://app.superset.sh/connect/neon_mcp",
 			}),
 		).toBeNull();

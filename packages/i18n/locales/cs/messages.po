@@ -699,6 +699,9 @@ msgstr "{0} % všech tokenů · {1} tokenů"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0} % celkových nákladů · {1} tokenů · * v ceníkových sazbách API"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} už nepřijímá uložené přihlášení. Připojte ho znovu, aby agent mohl pokračovat."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} přidal(a) štítek {label}"
 
@@ -1066,6 +1069,9 @@ msgstr "{devName} začne hned a pak vám to připomene"
 
 msgid "{devName} starts then"
 msgstr "{devName} začne v ten čas"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} je připojen"
 
 msgid "{distance} ago"
 msgstr "před {distance}"
@@ -5545,6 +5551,12 @@ msgstr "Konflikty s {0}"
 msgid "Connect"
 msgstr "Připojit"
 
+msgid "Connect {account}"
+msgstr "Připojit {account}"
+
+msgid "Connect {displayName}"
+msgstr "Připojit {displayName}"
+
 msgid "Connect {name}"
 msgstr "Připojit {name}"
 
@@ -5855,6 +5867,9 @@ msgstr "Pokračovat přes GitHub"
 
 msgid "Continue with Google"
 msgstr "Pokračovat přes Google"
+
+msgid "Continued"
+msgstr "Pokračováno"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Pokračování v relaci agenta vyžaduje připnutý pracovní prostor"
@@ -7949,6 +7964,9 @@ msgstr "Odpojit GitHub?"
 msgid "Disconnect Google?"
 msgstr "Odpojit Google?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "Odpojit ho můžete kdykoli v Pluginech."
+
 msgid "Disconnect Linear?"
 msgstr "Odpojit Linear?"
 
@@ -9577,6 +9595,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "Dokončit revizi"
+
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "Dokončete přihlášení k {account} v prohlížeči. Agent pak sám pokračuje."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Dokončete přihlášení do {agentLabel} v prohlížeči"
@@ -14814,6 +14835,9 @@ msgstr "Otevřete pull request a uvidíte stav revize, kontroly a komentáře."
 msgid "Open actions menu"
 msgstr "Otevřít nabídku akcí"
 
+msgid "Open again"
+msgstr "Otevřít znovu"
+
 msgid "Open agents in chat"
 msgstr "Otevírat agenty v chatu"
 
@@ -17256,6 +17280,12 @@ msgstr "Doporučená velikost 256×256."
 
 msgid "Reconnect"
 msgstr "Připojit znovu"
+
+msgid "Reconnect {account}"
+msgstr "Znovu připojit {account}"
+
+msgid "Reconnect {displayName}"
+msgstr "Znovu připojit {displayName}"
 
 msgid "Reconnect {name}"
 msgstr "Znovu připojit {name}"
@@ -20048,6 +20078,9 @@ msgstr "Přihlášení selhalo"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Přihlášení se nezdařilo ({reason}). Zkuste to prosím znovu."
 
+msgid "Sign-in rejected"
+msgstr "Přihlášení odmítnuto"
+
 msgid "Sign-up completion"
 msgstr "Dokončení registrace"
 
@@ -21507,6 +21540,9 @@ msgstr "aktivní organizaci"
 msgid "The address is unreachable"
 msgstr "Adresa je nedostupná"
 
+msgid "The agent can use {displayName} now."
+msgstr "Agent teď může používat {displayName}."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent kliká a píše ve stejném panelu, aby změnu otestoval. Vy se díváte."
 
@@ -21522,8 +21558,17 @@ msgstr "Agent je odhlášený"
 msgid "The agent lost this conversation"
 msgstr "Agent tuto konverzaci ztratil"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "Agent pro tento požadavek potřebuje váš účet {account}."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "Agent potřebuje váš účet {account}, aby pro tento požadavek mohl použít {displayName}."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Agent vlastní úkol od ticketu po diff. Člověk reviduje výsledek, ne úhozy. Pozornost se přesouvá od psaní kódu k zadávání práce a jejímu posuzování. Jeden inženýr běží několik agentů naráz v izolovaných pracovních prostorech."
+
+msgid "The agent picked up where it stopped."
+msgstr "Agent pokračoval tam, kde skončil."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Agent naváže tam, kde poslední spuštění skončilo"
@@ -23861,6 +23906,9 @@ msgstr "Čekání na CPU {0} % poslední minuty"
 msgid "waiting for {0} and {1}…"
 msgstr "čeká se na {0} a {1}…"
 
+msgid "Waiting for {account}"
+msgstr "Čeká se na {account}"
+
 msgid "Waiting for {name}…"
 msgstr "Čeká se na {name}…"
 
@@ -24786,6 +24834,9 @@ msgstr "Byli jste pozváni do {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "Platnost připojení {account} vypršela. Připojte ho znovu, aby agent mohl pokračovat."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Účet můžete propojit později v Nastavení → Připojení"
