@@ -27,6 +27,8 @@ ELSEWHERE = {
     "/opt/google/chrome", "/usr/local/share/superset",
 }
 STATUS = "/var/lib/dpkg/status"
+# The box's own identity, which its image gave it: the moved box keeps it rather than today's image's.
+IDENTITY = {"/etc/machine-id", "/var/lib/dbus/machine-id"}
 # Skipped trees the new box's bundle fills. A link into one names the golden's bundle, e.g.
 # /usr/local/bin/superset -> .../media/superset-<CLI version>, so the lower's own link is kept.
 # /opt/codex and /opt/pdev are where bundles before 2026-12-02 unpacked those agents; boot now
@@ -218,7 +220,7 @@ def diff(root, m):
         if stat.S_ISSOCK(st.st_mode):
             sockets.append(p)
             continue
-        if info_of(p) in from_golden:
+        if info_of(p) in from_golden or p in IDENTITY:
             changed.append(p)
             continue
         if old.get(p) == e and p not in new and not stat.S_ISDIR(st.st_mode):
