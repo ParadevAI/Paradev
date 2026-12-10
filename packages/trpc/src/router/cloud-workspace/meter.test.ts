@@ -41,6 +41,7 @@ let renewalAllowed: boolean;
 let remaining: number;
 /** Another box took the rest first. */
 let restRefused: boolean;
+let restError: Error | null;
 let finalizeError: Error | null;
 let duringFinalize: () => void;
 let trackError: Error | null;
@@ -198,6 +199,7 @@ stub(autumnClient, {
 		autumnCalls.push({ method: "check", params });
 		if (renewalError) throw renewalError;
 		const check = params as Parameters<typeof autumnClient.check>[0];
+		if (restError && check.requiredBalance === remaining) throw restError;
 		if (usageEvents && check.lock && renewalAllowed) {
 			const event = {
 				featureId: check.featureId,
@@ -312,6 +314,7 @@ beforeEach(() => {
 	renewalAllowed = true;
 	remaining = 0;
 	restRefused = false;
+	restError = null;
 	finalizeError = null;
 	duringFinalize = () => {};
 	trackError = null;
@@ -597,6 +600,22 @@ describe("settleBoot", () => {
 		expect(await settleBoot("boot_1")).toBe("stopped");
 		expect(stopped).toEqual(["ws-box"]);
 		expect(recordedAsleep).toEqual([["ws_1", { sessionId: "session_1" }]]);
+	});
+
+	test("a settle that finds no session to attach yet is queued again", async () => {
+		boot = { ...boot, vercelSessionId: null };
+		session = null;
+		expect(await settleBoot("boot_1")).toBe("skipped");
+		expect(queuedSettles).toEqual(["boot_1"]);
+		expect(delayedSettles).toEqual([60]);
+	});
+
+	test("a lock for the rest that fails is reported, and the box is treated as refused", async () => {
+		renewalAllowed = false;
+		remaining = 20 * 16;
+		restError = new Error("autumn down");
+		expect(await settleBoot("boot_1")).toBe("stopped");
+		expect(reported).toEqual([restError]);
 	});
 
 	test("a settle that attaches the session goes on to settle it, so a box past its hold is stopped", async () => {
