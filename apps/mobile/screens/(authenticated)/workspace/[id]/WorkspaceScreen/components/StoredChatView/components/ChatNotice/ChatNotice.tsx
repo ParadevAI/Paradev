@@ -1,19 +1,24 @@
-import { Trans } from "@lingui/react/macro";
 import { ActivityIndicator, Pressable, View } from "react-native";
 import { Text } from "@/components/ui/text";
+import { SystemLine } from "../../../../../components/SystemLine";
 
-export function HistoryFailedRow({
-	retrying,
+export function ChatNotice({
+	message,
+	action,
+	retrying = false,
 	onRetry,
 }: {
-	retrying: boolean;
-	onRetry: () => void;
+	message?: string;
+	action?: string;
+	retrying?: boolean;
+	onRetry?: () => void;
 }) {
 	return (
-		<View className="h-10 items-center justify-center">
+		<View className="min-h-10 items-center justify-center gap-1 py-2">
+			{message ? <SystemLine tone="error">{message}</SystemLine> : null}
 			{retrying ? (
 				<ActivityIndicator />
-			) : (
+			) : action && onRetry ? (
 				<Pressable
 					accessibilityRole="button"
 					className="rounded-md px-3 py-1.5 active:opacity-70"
@@ -21,10 +26,10 @@ export function HistoryFailedRow({
 					onPress={onRetry}
 				>
 					<Text className="text-muted-foreground text-[13px] font-medium">
-						<Trans>Couldn't load earlier messages. Retry</Trans>
+						{action}
 					</Text>
 				</Pressable>
-			)}
+			) : null}
 		</View>
 	);
 }

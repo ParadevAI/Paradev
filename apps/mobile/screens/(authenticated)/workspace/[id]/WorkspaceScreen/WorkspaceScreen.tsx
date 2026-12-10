@@ -10,6 +10,7 @@ import type {
 import { i18n } from "@superset/i18n";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { BRAND } from "@superset/shared/brand";
+import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
 import { hostReadsAttachmentParts } from "@superset/shared/host-version";
 import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
@@ -74,9 +75,13 @@ import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
+import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
-import { workspaceDraftKey } from "@/screens/(authenticated)/stores/composerDraftsStore";
+import {
+	useComposerDraftsStore,
+	workspaceDraftKey,
+} from "@/screens/(authenticated)/stores/composerDraftsStore";
 import {
 	type SessionTabKind,
 	useLastSessionTabStore,
@@ -129,6 +134,8 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { landedAfterAll } from "./utils/landedAfterAll";
+import { launchTranscript } from "./utils/launchTranscript";
 import {
 	dropLaunch,
 	LAUNCH_BACKSTOP_MS,
@@ -198,6 +205,7 @@ export function WorkspaceScreen() {
 		sandboxWaking,
 		sandboxRefusal,
 		retrySandbox,
+		sandboxRetrying,
 		isResolving,
 	} = useWorkspaceHost(id ?? null, { refresh: true });
 	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
@@ -257,7 +265,15 @@ export function WorkspaceScreen() {
 		unreachable: launchUnreachable && !host,
 		picked: pickedTerminalId ?? params.tab ?? null,
 	});
-	const launching = stage === "starting";
+	const launching = stage === "starting" || stage === "unreachable";
+	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
+	const failedCreate = usePendingCloudCreatesStore(
+		(state) => (id && state.byId[id]?.failure) || null,
+	);
+	const launchSnapshot = useMemo(
+		() => launch && launchTranscript(launch.prompt, launch.startedAt),
+		[launch],
+	);
 	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
 	const activeTerminalId = useMemo(() => {
 		if (launchingSession) return launchingSession;
@@ -302,6 +318,7 @@ export function WorkspaceScreen() {
 		(state) => state.fail,
 	);
 	const createWorkspace = useCreateTerminalWorkspace();
+	const createCloudWorkspace = useCreateCloudWorkspace();
 	// Latches while an unproven failure is being checked against the host, so
 	// a second tap cannot start the duplicate the check exists to prevent.
 	const [retryingCreate, setRetryingCreate] = useState(false);
@@ -536,14 +553,43 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
+	const listedAfterAll = failedCreate !== null && cloud !== null;
+	useEffect(() => {
+		const creates = usePendingCloudCreatesStore.getState();
+		const failure = id ? creates.byId[id]?.failure : null;
+		if (!id || !listedAfterAll || !failure) return;
+		const typed =
+			useComposerDraftsStore.getState().draftsByKey[workspaceDraftKey(id)]
+				?.text ?? "";
+		const { launch, draft } = landedAfterAll(failure, typed);
+		creates.put(id, { failure: null, draft: null, launch });
+		if (draft === null) return;
+		composerRef.current?.clear();
+		if (draft) composerRef.current?.appendDraft(draft);
+	}, [id, listedAfterAll]);
+	useEffect(
+		() => () => {
+			if (id) usePendingCloudCreatesStore.getState().put(id, { failure: null });
+		},
+		[id],
+	);
+	const endLaunch = useCallback(
+		(lost: boolean) => {
+			if (!id || !launch) return;
+			if (!lost) return void dropLaunch(id, true);
+			const text = [launch.prompt, dropLaunch(id)].filter(Boolean).join("\n\n");
+			composerRef.current?.appendDraft(text);
+		},
+		[id, launch],
+	);
 	const startedAt = launch?.startedAt;
 	useEffect(() => {
-		if (!id) return;
+		if (!id || stage === "chat") return;
 		const end = () => {
-			const text = dropLaunch(id, stage === "chat");
+			const text = dropLaunch(id);
 			if (text) composerRef.current?.appendDraft(text);
 		};
-		if (stage === "chat" || stage === "ended") return end();
+		if (stage === "ended") return end();
 		if (!startedAt) return;
 		const timer = setTimeout(end, startedAt + LAUNCH_BACKSTOP_MS - Date.now());
 		return () => clearTimeout(timer);
@@ -588,7 +634,8 @@ export function WorkspaceScreen() {
 		host !== null &&
 		!showStoredChat &&
 		(storedChat.loading || storedChat.isChat);
-	const chatShown = activeIsChat || showStoredChat || launching;
+	const chatShown =
+		activeIsChat || showStoredChat || launching || failedCreate !== null;
 	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
 		if (
@@ -963,6 +1010,15 @@ export function WorkspaceScreen() {
 	// only when the running program actually has that mode on.
 	const handleSubmit = useCallback(
 		async (text: string, attachments: PromptInputAttachmentItem[] = []) => {
+			if (failedCreate && id) {
+				if (!text.trim()) return;
+				composerRef.current?.blur();
+				createCloudWorkspace.mutate({
+					...failedCreate.request,
+					message: { text, attachments: [] },
+				});
+				return;
+			}
 			if (
 				(showStoredChat || awaitingStoredChat || launching) &&
 				activeTerminalId
@@ -1029,6 +1085,8 @@ export function WorkspaceScreen() {
 			activeIsChat,
 			cloud,
 			hostVersion,
+			failedCreate,
+			createCloudWorkspace,
 		],
 	);
 
@@ -1058,7 +1116,7 @@ export function WorkspaceScreen() {
 	});
 	const bannerDescriptor = STATE_BANNERS[connectionState];
 	const banner =
-		sandboxWaking &&
+		wakingFromIdle &&
 		(connectionState === "connecting" || connectionState === "reconnecting")
 			? wakingMessage
 			: bannerDescriptor
@@ -1079,9 +1137,18 @@ export function WorkspaceScreen() {
 	}, [sandboxWaking, invalidateTerminals, queryClient]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
-		activeTerminalId !== null &&
-		(host !== null || showStoredChat || launching) &&
+		(failedCreate !== null ||
+			(activeTerminalId !== null &&
+				(host !== null || showStoredChat || launching))) &&
 		!hostCompatibility.incompatible;
+	const returnedDraft = usePendingCloudCreatesStore(
+		(state) => (id && state.byId[id]?.draft) || null,
+	);
+	useEffect(() => {
+		if (!id || !returnedDraft || !showComposer || !composerRef.current) return;
+		composerRef.current.appendDraft(returnedDraft);
+		usePendingCloudCreatesStore.getState().put(id, { draft: null });
+	}, [id, returnedDraft, showComposer]);
 
 	// The host resolves its own worktree; a path here is only the signal that
 	// there is one to write into yet.
@@ -1216,7 +1283,11 @@ export function WorkspaceScreen() {
 				options={{
 					...headerOptions,
 					headerTransparent: chatShown && contentScrollsUnderHeader,
-					title: workspace?.name ?? cloud?.name ?? archivedCloud?.name ?? "",
+					title:
+						workspace?.name ??
+						cloud?.name ??
+						archivedCloud?.name ??
+						(failedCreate ? CLOUD_WORKSPACE_FALLBACK_NAME : ""),
 					headerTitle: notice
 						? () => (
 								<HeaderNotice
@@ -1402,22 +1473,38 @@ export function WorkspaceScreen() {
 						onRetry={retrySandbox}
 						refreshing={refreshing}
 					/>
-				) : launching && launch && id ? (
+				) : (failedCreate || launching) && id ? (
 					<StoredChatView
 						history="loaded"
+						key={failedCreate ? "failed-create" : "launch"}
+						notice={
+							failedCreate
+								? { message: failedCreate.message }
+								: stage === "unreachable"
+									? {
+											message: t({ message: "Couldn't reach workspace" }),
+											action: t({ message: "Try again" }),
+											retrying: sandboxRetrying || !sandboxUnreachable,
+											onRetry: retrySandbox,
+										}
+									: undefined
+						}
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
-						pendingPrompts={[
-							[{ type: "text", text: launch.prompt }],
-							...pendingPrompts,
-						]}
-						snapshot={NO_STORED_HISTORY}
-						status="starting"
+						pendingPrompts={failedCreate ? [] : pendingPrompts}
+						snapshot={(!failedCreate && launchSnapshot) || NO_STORED_HISTORY}
+						status={null}
 						workspaceId={id}
 					/>
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
 						holdPendingPrompts={activeRow?.chat?.live === false}
+						onLaunchEnd={endLaunch}
+						placeholder={
+							launch?.sessionId === activeTerminalId
+								? (launchSnapshot ?? undefined)
+								: undefined
+						}
 						host={host}
 						hostUrl={hostUrl}
 						key={activeTerminalId}
@@ -1536,7 +1623,7 @@ export function WorkspaceScreen() {
 						host) ? (
 					<Centered>
 						<ActivityIndicator />
-						{sandboxWaking ? (
+						{wakingFromIdle ? (
 							<Text className="text-muted-foreground mt-4 max-w-[280px] text-center text-[13px] leading-relaxed">
 								{wakingMessage}
 							</Text>

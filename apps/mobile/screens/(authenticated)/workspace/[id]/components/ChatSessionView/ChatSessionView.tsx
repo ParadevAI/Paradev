@@ -4,6 +4,7 @@ import {
 	launchConfigSelections,
 	promptSteer,
 	runningTurnId,
+	type SessionSnapshot,
 } from "@superset/chat/core";
 import type { Decision, UserContent } from "@superset/chat/protocol";
 import {
@@ -58,6 +59,7 @@ import { ChatLoadState } from "./components/ChatLoadState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatEmpty } from "./utils/isChatEmpty";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
@@ -73,6 +75,9 @@ interface ChatSessionViewProps {
 	sessionId: string;
 	/** The chat whose stored copy shows until this one loads: a resumed chat's is the chat it replaced. */
 	storedSessionId: string;
+	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
+	placeholder?: SessionSnapshot;
+	onLaunchEnd?: (lost: boolean) => void;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
 	onPendingPromptsSent: () => void;
@@ -102,6 +107,8 @@ export const ChatSessionView = forwardRef<
 	{
 		sessionId,
 		storedSessionId,
+		placeholder,
+		onLaunchEnd,
 		pendingPrompts,
 		holdPendingPrompts,
 		onPendingPromptsSent,
@@ -136,7 +143,22 @@ export const ChatSessionView = forwardRef<
 		kind: "chat",
 		fetch: false,
 	});
-	const shown = useStoredHistory(stored.snapshot, chat.snapshot);
+	const history = useStoredHistory(stored.snapshot, chat.snapshot);
+	const [settled, setSettled] = useState(false);
+	if (chat.connection !== "connecting" && !settled) setSettled(true);
+	const chrome = chatSessionChrome({
+		hasPlaceholder: placeholder !== undefined,
+		historyShown: history.items.size > 0,
+		sessionStatus: chat.snapshot.session?.status,
+		settled,
+		connection: chat.connection,
+	});
+	const showPlaceholder = chrome.launch === "waiting";
+	const shown = placeholder && showPlaceholder ? placeholder : history;
+	useEffect(() => {
+		if (chrome.launch === "done" || chrome.launch === "lost")
+			onLaunchEnd?.(chrome.launch === "lost");
+	}, [chrome.launch, onLaunchEnd]);
 	usePendingPrompts({
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,
@@ -157,6 +179,7 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 	);
 	const [dockHeight, setDockHeight] = useState(0);
+	const [listLoaded, setListLoaded] = useState(false);
 	const queued = useQueuedPrompts(chat.snapshot);
 	const session = chat.snapshot.session;
 	const queuePaused = session?.queuePaused === true;
@@ -396,7 +419,7 @@ export const ChatSessionView = forwardRef<
 				isLastReply={replyEnds.has(row.key)}
 				items={shown.items}
 				onDiscardPrompt={chat.discardPrompt}
-				onLongPressMessage={branchFrom}
+				onLongPressMessage={showPlaceholder ? undefined : branchFrom}
 				onOpenActivity={openActivity}
 				onRespond={onRespond}
 				onRetryPrompt={chat.retryPrompt}
@@ -414,6 +437,7 @@ export const ChatSessionView = forwardRef<
 			shown,
 			onRespond,
 			branchFrom,
+			showPlaceholder,
 			positions,
 			replyEnds,
 			openActivity,
@@ -424,9 +448,9 @@ export const ChatSessionView = forwardRef<
 	const columnInset = useColumnInset(16);
 
 	const banner =
-		session?.status === "dead"
+		chrome.banner === "ended"
 			? t({ message: "This chat has ended." })
-			: chat.connection !== "open" && chat.status === "ready"
+			: chrome.banner === "reconnecting"
 				? t({ message: "Reconnecting…" })
 				: null;
 
@@ -464,11 +488,27 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
+						onLoad={() => setListLoaded(true)}
 						renderItem={renderRow}
 					>
 						<StickToBottom inset={dockHeight} />
 						<ScrollToBottom />
 					</Conversation>
+					{/* LegendList hides a new list until its first layout, so the launch rows stay drawn until then. */}
+					{placeholder && !listLoaded ? (
+						<View
+							className="absolute inset-0"
+							pointerEvents="none"
+							style={{
+								paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
+								paddingHorizontal: columnInset,
+							}}
+						>
+							{textRows.map((item, index) => (
+								<View key={item.row.key}>{renderRow({ item, index })}</View>
+							))}
+						</View>
+					) : null}
 				</View>
 			</ItemBodiesProvider>
 			<ChatLoadState

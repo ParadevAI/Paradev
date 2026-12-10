@@ -254,6 +254,7 @@ describe("useChatSession", () => {
 		act(() => manual.flush());
 		await domWaitFor(() => expect(manual.pendingCount()).toBeGreaterThan(0));
 		expect(session().status).toBe("loading");
+		expect(session().connection).toBe("closed");
 
 		up = true;
 		await domWaitFor(() => {

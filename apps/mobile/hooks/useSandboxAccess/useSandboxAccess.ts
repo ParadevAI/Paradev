@@ -34,6 +34,7 @@ export interface SandboxAccessValue {
 	isWaking: boolean;
 	refusalMessage: string | null;
 	retry: () => void;
+	retrying: boolean;
 }
 
 /**
@@ -132,6 +133,7 @@ export function useSandboxAccess(
 				void address.refetch();
 				void wake.refetch();
 			},
+			retrying: address.isFetching || wake.isFetching,
 		}),
 		[
 			ready,
@@ -142,6 +144,8 @@ export function useSandboxAccess(
 			wake.data,
 			wake.error,
 			wake.refetch,
+			address.isFetching,
+			wake.isFetching,
 		],
 	);
 }

@@ -13,7 +13,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { SystemLine } from "../SystemLine";
+import { SystemLine } from "../../../SystemLine";
 import { AttachmentFileCard } from "./components/AttachmentFileCard";
 import { AttachmentThumbnail } from "./components/AttachmentThumbnail";
 import { OutgoingBubble } from "./components/OutgoingBubble";
