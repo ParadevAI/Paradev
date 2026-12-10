@@ -36,6 +36,7 @@ verify)
 	[ "$n" = 0 ] && check packages "PASS $total/$total" || check packages "FAIL $n differ from $total expected: $(echo $missing | head -c 300)"
 	ok=0 all=0 bad=""
 	while IFS= read -r p; do
+		grep -qxF -- "$p" "$2/dropped" && continue
 		all=$((all + 1))
 		if [ -x "$p" ] && [ -e "$(readlink -f "$p")" ]; then ok=$((ok + 1)); else bad="$bad $p"; fi
 	done < "$2/executables"

@@ -35,7 +35,9 @@ UNREADABLE = []
 # image changed is a conflict.
 CONFLICT_RULE = {
     "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"),
-    "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"),
+    "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"
+                         r"|^/etc/mailcap$|^/usr/share/applications/(bamf-2\.index|mimeinfo\.cache)$"
+                         r"|^/var/lib/apt/extended_states$"),
 }
 
 
@@ -161,7 +163,14 @@ def status(root, m):
             version = re.search(r"^Version: (.+)$", v, re.M)
             if re.search(r"^Status: install ok installed$", v, re.M) and version:
                 out.write("%s:%s=%s\n" % (name, arch, version.group(1)))
-    return len(golden)
+    return golden, {name for name, arch in golden if (name, arch) in box}
+
+
+def info_of(p):
+    """The package a dpkg info file belongs to, e.g. /var/lib/dpkg/info/libc6:amd64.list is libc6."""
+    if not p.startswith("/var/lib/dpkg/info/"):
+        return None
+    return os.path.basename(p).rsplit(".", 1)[0].split(":")[0]
 
 
 def into_bundle(p, what):
@@ -177,10 +186,18 @@ def diff(root, m):
     old = load(os.path.join(m, "b_old.tsv"))
     new = load(os.path.join(m, "b_new.tsv"))
     skip = SKIP | mounts(root)
-    changed, conflicts, kinds, bundle_links = [], [], {}, []
+    changed, conflicts, kinds, bundle_links, dropped = [], [], {}, [], []
+    # A package whose stanza the merge takes from the golden takes its info files from it too, or
+    # dpkg lists a package whose .list the lower may not have.
+    golden, from_golden = status(root, m)
     for p, st in walk(prefix, skip):
         e = entry(prefix + p, st)
         kinds[p] = e.split("|")[3]
+        if info_of(p) in from_golden:
+            changed.append(p)
+            continue
+        if old.get(p) == e and p not in new and not stat.S_ISDIR(st.st_mode):
+            dropped.append(p)
         if p == STATUS or old.get(p) == e or new.get(p) == e:
             continue
         if into_bundle(p, kinds[p]):
@@ -212,11 +229,14 @@ def diff(root, m):
     with open(os.path.join(m, "upper.list"), "wb") as out:
         for p in sorted(listed):
             out.write(os.fsencode(p.lstrip("/")) + b"\0")
+    with open(os.path.join(m, "dropped.list"), "w", encoding="utf-8", errors="surrogateescape") as out:
+        out.write("".join(p + "\n" for p in sorted(dropped + bundle_links)))
     with open(os.path.join(m, "whiteouts.list"), "wb") as out:
         for p in whiteouts:
             out.write(os.fsencode(p) + b"\0")
     report = {"upperPaths": len(listed), "whiteouts": len(whiteouts),
-              "conflicts": sorted(conflicts), "statusFromGolden": status(root, m),
+              "conflicts": sorted(conflicts), "statusFromGolden": len(golden),
+              "droppedWithImage": len(dropped),
               "bundleLinks": sorted(bundle_links),
               "notCopied": sorted(p for p in SKIP - ELSEWHERE if os.path.lexists(prefix + p))
               + ["/var/log", "/var/cache"]}
