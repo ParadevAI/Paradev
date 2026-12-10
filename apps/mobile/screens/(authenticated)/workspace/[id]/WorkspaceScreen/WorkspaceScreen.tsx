@@ -838,6 +838,8 @@ export function WorkspaceScreen() {
 		() => router.setParams({ fresh: undefined }),
 		[router],
 	);
+	const activeTerminalRef = useRef(activeTerminalId);
+	activeTerminalRef.current = activeTerminalId;
 	useEffect(() => {
 		const terminalId = params.fresh;
 		const started = terminalId ? chatStart(terminalId) : null;
@@ -846,8 +848,11 @@ export function WorkspaceScreen() {
 		started.then(
 			(sessionId) => {
 				if (!live) return;
-				usePendingPromptsStore.getState().move(terminalId, sessionId);
-				router.setParams({ tab: sessionId, fresh: sessionId });
+				router.setParams(
+					activeTerminalRef.current === terminalId
+						? { tab: sessionId, fresh: sessionId }
+						: { fresh: undefined },
+				);
 			},
 			(error: unknown) => {
 				if (!live) return;
@@ -860,7 +865,8 @@ export function WorkspaceScreen() {
 		);
 		return () => {
 			live = false;
-			forgetChatStart(terminalId);
+			if (!usePendingPromptsStore.getState().bySession[terminalId])
+				forgetChatStart(terminalId);
 		};
 	}, [params.fresh, router, t]);
 	const openSession = useCallback(

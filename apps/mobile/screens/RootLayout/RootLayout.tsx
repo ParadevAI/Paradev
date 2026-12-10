@@ -44,13 +44,13 @@ const PERSISTED_QUERY_PREFIXES = [
 	["cloud", "cloudWorkspace", "repositories"],
 	["host-service", "workspaces", "list"],
 	["host-service", "projects", "list"],
-	["host-agent-configs"],
+	["host-agent-configs", "summary"],
 ] as const;
 
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /** Bump when a persisted query's response shape changes. */
-const PERSIST_BUSTER = "v1";
+const PERSIST_BUSTER = "v2";
 
 function isPersistedQuery(queryKey: readonly unknown[]): boolean {
 	return PERSISTED_QUERY_PREFIXES.some((prefix) =>

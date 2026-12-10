@@ -29,6 +29,7 @@ import {
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
+import { usePendingPromptsStore } from "../stores/pendingPromptsStore";
 import { startChat } from "../utils/chatStarts";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
@@ -142,8 +143,9 @@ export function NewSessionSheet() {
 				const { model, effort } = launchFor(preset);
 				const commandId = randomUUID();
 				const workspaceId = workspace.id;
-				terminalId = randomUUID();
-				void startChat(terminalId, () =>
+				const launchId = randomUUID();
+				terminalId = launchId;
+				void startChat(launchId, () =>
 					getChatTransport(hostUrl)
 						.createSession({
 							commandId,
@@ -151,11 +153,12 @@ export function NewSessionSheet() {
 							harness: chatHarness,
 							agentConfigId: preset.id,
 							modelId: model?.id,
-							terminalId,
+							terminalId: launchId,
 						})
 						.then((created) => created.sessionId),
 				).then(
 					(sessionId) => {
+						usePendingPromptsStore.getState().move(launchId, sessionId);
 						queueChatLaunch(sessionId, {
 							content: [],
 							modelLabel: model?.label ?? null,
