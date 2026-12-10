@@ -73,9 +73,25 @@ async function collectUrlDays(sitemapUrl: string): Promise<UrlDays> {
 	return Object.assign({}, ...children);
 }
 
+/** The state after `urls` were submitted. Other URLs keep their recorded day. */
+export function recordSubmitted(
+	submitted: UrlDays,
+	current: UrlDays,
+	urls: string[],
+): UrlDays {
+	const next = { ...submitted };
+	for (const url of urls) next[url] = current[url] ?? null;
+	return next;
+}
+
 function argValue(name: string): string | undefined {
 	const index = process.argv.indexOf(name);
-	return index === -1 ? undefined : process.argv[index + 1];
+	if (index === -1) return undefined;
+	const value = process.argv[index + 1];
+	if (!value || value.startsWith("--")) {
+		throw new Error(`${name} needs a value`);
+	}
+	return value;
 }
 
 /**
@@ -131,7 +147,10 @@ async function main() {
 	}
 	// URLs that left the sitemap stay recorded, so one that comes back is not new.
 	if (statePath) {
-		writeFileSync(statePath, JSON.stringify({ ...submitted, ...current }));
+		writeFileSync(
+			statePath,
+			JSON.stringify(recordSubmitted(submitted, current, urls)),
+		);
 	}
 }
 

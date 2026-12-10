@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { changedUrls, extractUrlDays } from "./indexnow-submit";
+import {
+	changedUrls,
+	extractUrlDays,
+	recordSubmitted,
+} from "./indexnow-submit";
 
 describe("extractUrlDays", () => {
 	test("reads each URL with the day of its lastmod", () => {
@@ -53,5 +57,25 @@ describe("changedUrls", () => {
 		expect(changedUrls({}, { "https://paradev.com/a": null })).toEqual([
 			"https://paradev.com/a",
 		]);
+	});
+});
+
+describe("recordSubmitted", () => {
+	test("records the submitted URLs and keeps the day of the others", () => {
+		const submitted = {
+			"https://paradev.com/lost-date": "2026-12-08",
+			"https://paradev.com/gone": "2026-12-01",
+		};
+		const current = {
+			"https://paradev.com/lost-date": null,
+			"https://paradev.com/new": "2026-12-10",
+		};
+		expect(
+			recordSubmitted(submitted, current, changedUrls(submitted, current)),
+		).toEqual({
+			"https://paradev.com/lost-date": "2026-12-08",
+			"https://paradev.com/gone": "2026-12-01",
+			"https://paradev.com/new": "2026-12-10",
+		});
 	});
 });
