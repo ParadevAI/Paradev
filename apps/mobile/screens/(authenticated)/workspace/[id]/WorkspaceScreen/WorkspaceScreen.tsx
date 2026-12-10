@@ -151,6 +151,7 @@ import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedSt
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { freshChatStuck } from "./utils/freshChatStuck";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
 import { opensBlankChat } from "./utils/opensBlankChat";
@@ -614,6 +615,16 @@ export function WorkspaceScreen() {
 		activeTerminalId !== null &&
 		params.fresh === activeTerminalId &&
 		!activeIsChat;
+	const [freshTimedOut, setFreshTimedOut] = useState(false);
+	useEffect(() => {
+		setFreshTimedOut(false);
+		if (!freshChat) return;
+		const timer = setTimeout(
+			() => setFreshTimedOut(true),
+			PENDING_CREATE_SESSION_TIMEOUT_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [freshChat]);
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
 		const creates = usePendingCloudCreatesStore.getState();
@@ -1630,12 +1641,21 @@ export function WorkspaceScreen() {
 						notice={
 							failedCreate
 								? { message: failedCreate.message }
-								: stage === "unreachable"
+								: stage === "unreachable" ||
+										(freshChat &&
+											freshChatStuck({
+												listFailed: terminalsFailed,
+												unreachable: sandboxUnreachable,
+												timedOut: freshTimedOut,
+											}))
 									? {
 											message: t({ message: "Couldn't reach workspace" }),
 											action: t({ message: "Try again" }),
 											retrying: sandboxRetrying,
-											onRetry: retrySandbox,
+											onRetry: () => {
+												retrySandbox();
+												invalidateTerminals();
+											},
 										}
 									: undefined
 						}
