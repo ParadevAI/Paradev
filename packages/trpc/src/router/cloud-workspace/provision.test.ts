@@ -28,7 +28,7 @@ const imageEnvironment = {
 	version: 1,
 };
 let environment = imageEnvironment;
-stub(environmentBuild, { currentTemplate: async () => template });
+stub(environmentBuild, { newWorkspaceTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
 stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });

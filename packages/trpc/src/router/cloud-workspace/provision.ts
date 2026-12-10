@@ -25,7 +25,7 @@ import {
 	settleSandbox,
 	stopSandbox,
 } from "../../lib/sandbox";
-import { currentTemplate } from "../../lib/sandbox/environment-build";
+import { newWorkspaceTemplate } from "../../lib/sandbox/environment-build";
 import { OVERLAY_ROOT_REGION } from "../../lib/sandbox/overlay-root";
 import { failChatMovesTo } from "../chat-move/utils/failChatMovesTo";
 import { queueChatMovesTo } from "../chat-move/utils/queueChatMove";
@@ -124,7 +124,7 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	if (!row.workspaceDrive && environment.version < DRIVE_VERSION) {
 		return unchanged;
 	}
-	const template = await currentTemplate(row.environmentId);
+	const template = await newWorkspaceTemplate(row.environmentId);
 	if (row.workspaceDrive) {
 		return {
 			row,
