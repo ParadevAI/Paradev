@@ -1073,6 +1073,12 @@ msgstr "{devName} はその時刻に開始します"
 msgid "{displayName} is connected"
 msgstr "{displayName} に接続済み"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} の準備ができました"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} はオフになっています。エージェントが使えるようにオンにしてください。"
+
 msgid "{distance} ago"
 msgstr "{distance}前"
 
@@ -2163,6 +2169,9 @@ msgstr "{0}アカウントを追加"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} をワークスペースに追加"
+
+msgid "Add {displayName}"
+msgstr "{displayName} を追加"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName} を追加しますか？"
@@ -4591,6 +4600,10 @@ msgstr "受信トレイを確認してください"
 msgid "Checkbox · Radio · Switch"
 msgstr "Checkbox · Radio · Switch"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "プラグインを確認しました"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "確認中"
@@ -4612,6 +4625,10 @@ msgstr "MCPサーバーを確認中…"
 
 msgid "Checking out a PR requires a project"
 msgstr "PRのチェックアウトにはプロジェクトが必要です"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "プラグインを確認中"
 
 msgid "Checking pull requests"
 msgstr "プルリクエストを確認中"
@@ -11061,6 +11078,9 @@ msgstr "{0}を検査中"
 msgid "Install"
 msgstr "インストール"
 
+msgid "Install {displayName}"
+msgstr "{displayName} をインストール"
+
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel} をインストールしますか？"
 
@@ -11072,6 +11092,9 @@ msgstr "インストールして再起動"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Paradevアプリでプラグインをインストールすると、すべてのエージェントが使えます。"
+
+msgid "Install and connect"
+msgstr "インストールして接続"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Toolsをインストール"
@@ -11164,6 +11187,12 @@ msgstr "インストール済みのプラグインが {name} 由来です: {plug
 
 msgid "Installed via"
 msgstr "インストール方法"
+
+msgid "Installing"
+msgstr "インストール中"
+
+msgid "Installing {displayName}"
+msgstr "{displayName} をインストール中"
 
 msgid "Installing..."
 msgstr "インストール中..."
@@ -17542,6 +17571,9 @@ msgstr "アイコンを削除"
 msgid "Remove image"
 msgstr "画像を削除"
 
+msgid "Remove it any time in Plugins."
+msgstr "プラグインからいつでも削除できます。"
+
 msgid "Remove link"
 msgstr "リンクを削除"
 
@@ -19045,6 +19077,10 @@ msgstr "チャットセッションを検索しました"
 msgid "Searched for tooltip overrides"
 msgstr "tooltipのオーバーライドを検索"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "プラグインを検索しました"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "検索中"
@@ -19055,6 +19091,10 @@ msgstr "チャットセッションを検索中"
 
 msgid "Searching for Kbd usages"
 msgstr "Kbdの使用箇所を検索中"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "プラグインを検索中"
 
 msgid "Secondary"
 msgstr "Secondary"
@@ -21540,6 +21580,12 @@ msgstr "アクティブな組織"
 msgid "The address is unreachable"
 msgstr "アドレスに到達できません"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "エージェントは {displayName} でこれを行えます。インストールして {account} アカウントを接続してください。"
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "エージェントは {displayName} でこれを行えます。続けるにはインストールしてください。"
+
 msgid "The agent can use {displayName} now."
 msgstr "エージェントが {displayName} を使えるようになりました。"
 
@@ -22985,6 +23031,9 @@ msgstr "オフにする"
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "「リレー経由でこのデバイスへのリモートアクセスを許可」をオンにする"
 
+msgid "Turn on {displayName}"
+msgstr "{displayName} をオンにする"
+
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "デザインをオンにして、変更したいページの部分をクリックします。"
 
@@ -22996,6 +23045,12 @@ msgstr "オンボーディングの調査結果をページにして"
 
 msgid "Turned off because its files changed"
 msgstr "ファイルが変更されたためオフになっています"
+
+msgid "Turning on"
+msgstr "オンにしています"
+
+msgid "Turning on {displayName}"
+msgstr "{displayName} をオンにしています"
 
 msgctxt "compare page type"
 msgid "Tutorial"

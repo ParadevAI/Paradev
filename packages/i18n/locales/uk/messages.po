@@ -1067,6 +1067,12 @@ msgstr "{devName} почне в цей час"
 msgid "{displayName} is connected"
 msgstr "{displayName} підключено"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} готовий"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} вимкнено. Увімкніть його, щоб агент міг ним користуватися."
+
 msgid "{distance} ago"
 msgstr "{distance} тому"
 
@@ -2157,6 +2163,9 @@ msgstr "Додати обліковий запис {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Додати {0} до робочого простору"
+
+msgid "Add {displayName}"
+msgstr "Додати {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Додати {localizedName}?"
@@ -4585,6 +4594,10 @@ msgstr "Перевірте поштову скриньку"
 msgid "Checkbox · Radio · Switch"
 msgstr "Прапорець · Радіокнопка · Перемикач"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "Плагін перевірено"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "Перевіряється"
@@ -4606,6 +4619,10 @@ msgstr "Перевірка MCP-серверів…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Щоб переключитися на PR, потрібен проєкт"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "Перевірка плагіна"
 
 msgid "Checking pull requests"
 msgstr "Перевірка пул-реквестів"
@@ -11055,6 +11072,9 @@ msgstr "Аналізуємо {0}"
 msgid "Install"
 msgstr "Встановити"
 
+msgid "Install {displayName}"
+msgstr "Встановити {displayName}"
+
 msgid "Install {pluginLabel}?"
 msgstr "Встановити {pluginLabel}?"
 
@@ -11066,6 +11086,9 @@ msgstr "Встановити й перезапустити"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Установіть плагін у застосунку Paradev, і його зможе використовувати будь-який агент."
+
+msgid "Install and connect"
+msgstr "Встановити й підключити"
 
 msgid "Install Command Line Tools"
 msgstr "Встановити Command Line Tools"
@@ -11158,6 +11181,12 @@ msgstr "Встановлені плагіни отримано з {name}: {plugi
 
 msgid "Installed via"
 msgstr "Встановлено через"
+
+msgid "Installing"
+msgstr "Встановлення"
+
+msgid "Installing {displayName}"
+msgstr "Встановлення {displayName}"
 
 msgid "Installing..."
 msgstr "Встановлення..."
@@ -17536,6 +17565,9 @@ msgstr "Прибрати значок"
 msgid "Remove image"
 msgstr "Прибрати зображення"
 
+msgid "Remove it any time in Plugins."
+msgstr "Видалити можна будь-коли в розділі «Плагіни»."
+
 msgid "Remove link"
 msgstr "Прибрати посилання"
 
@@ -19039,6 +19071,10 @@ msgstr "Виконано пошук у сеансах чату"
 msgid "Searched for tooltip overrides"
 msgstr "Виконано пошук перевизначень підказок"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "Плагіни знайдено"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Пошук"
@@ -19049,6 +19085,10 @@ msgstr "Пошук у сеансах чату"
 
 msgid "Searching for Kbd usages"
 msgstr "Шукаємо використання Kbd"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "Пошук плагінів"
 
 msgid "Secondary"
 msgstr "Другорядний"
@@ -21534,6 +21574,12 @@ msgstr "активна організація"
 msgid "The address is unreachable"
 msgstr "Адреса недоступна"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "Агент може зробити це за допомогою {displayName}. Встановіть його та підключіть обліковий запис {account}."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "Агент може зробити це за допомогою {displayName}. Встановіть його, щоб продовжити."
+
 msgid "The agent can use {displayName} now."
 msgstr "Тепер агент може використовувати {displayName}."
 
@@ -22979,6 +23025,9 @@ msgstr "Вимкнути"
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Увімкніть «Дозволити віддалений доступ до цього пристрою через релей»"
 
+msgid "Turn on {displayName}"
+msgstr "Увімкнути {displayName}"
+
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
 
@@ -22990,6 +23039,12 @@ msgstr "перетвори висновки з онбордингу на сто�
 
 msgid "Turned off because its files changed"
 msgstr "Вимкнено, бо його файли змінилися"
+
+msgid "Turning on"
+msgstr "Увімкнення"
+
+msgid "Turning on {displayName}"
+msgstr "Увімкнення {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"

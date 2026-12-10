@@ -1073,6 +1073,12 @@ msgstr "{devName} 在那時開始"
 msgid "{displayName} is connected"
 msgstr "{displayName} 已連線"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} 已就緒"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} 已關閉。請將其開啟，讓代理程式可以使用。"
+
 msgid "{distance} ago"
 msgstr "{distance}前"
 
@@ -2163,6 +2169,9 @@ msgstr "新增{0}帳戶"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "將{0}新增到工作區"
+
+msgid "Add {displayName}"
+msgstr "新增 {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "要新增「{localizedName}」嗎？"
@@ -4591,6 +4600,10 @@ msgstr "查收你的信箱"
 msgid "Checkbox · Radio · Switch"
 msgstr "核取方塊 · 單選框 · 開關"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "已檢查外掛程式"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "檢查中"
@@ -4612,6 +4625,10 @@ msgstr "正在檢查MCP伺服器…"
 
 msgid "Checking out a PR requires a project"
 msgstr "檢出PR需要一個專案"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "正在檢查外掛程式"
 
 msgid "Checking pull requests"
 msgstr "正在檢查拉取請求"
@@ -11061,6 +11078,9 @@ msgstr "正在檢查{0}"
 msgid "Install"
 msgstr "安裝"
 
+msgid "Install {displayName}"
+msgstr "安裝 {displayName}"
+
 msgid "Install {pluginLabel}?"
 msgstr "安裝 {pluginLabel}？"
 
@@ -11072,6 +11092,9 @@ msgstr "安裝並重啟"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "在 Paradev 應用程式中安裝外掛，每個代理程式都能使用它。"
+
+msgid "Install and connect"
+msgstr "安裝並連線"
 
 msgid "Install Command Line Tools"
 msgstr "安裝 Command Line Tools"
@@ -11164,6 +11187,12 @@ msgstr "已安裝的外掛來自 {name}：{plugins}。請先移除它們。"
 
 msgid "Installed via"
 msgstr "安裝方式"
+
+msgid "Installing"
+msgstr "正在安裝"
+
+msgid "Installing {displayName}"
+msgstr "正在安裝 {displayName}"
 
 msgid "Installing..."
 msgstr "正在安裝..."
@@ -17542,6 +17571,9 @@ msgstr "移除圖示"
 msgid "Remove image"
 msgstr "移除圖片"
 
+msgid "Remove it any time in Plugins."
+msgstr "可隨時在「外掛程式」中移除。"
+
 msgid "Remove link"
 msgstr "移除連結"
 
@@ -19045,6 +19077,10 @@ msgstr "已搜尋聊天會話"
 msgid "Searched for tooltip overrides"
 msgstr "搜尋了tooltip的樣式覆蓋"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "已搜尋外掛程式"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "搜尋中"
@@ -19055,6 +19091,10 @@ msgstr "正在搜尋聊天會話"
 
 msgid "Searching for Kbd usages"
 msgstr "正在搜尋Kbd的使用處"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "正在搜尋外掛程式"
 
 msgid "Secondary"
 msgstr "次要"
@@ -21540,6 +21580,12 @@ msgstr "目前組織"
 msgid "The address is unreachable"
 msgstr "無法存取該地址"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "代理程式可以透過 {displayName} 完成此操作。請安裝並連結你的 {account} 帳戶。"
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "代理程式可以透過 {displayName} 完成此操作。請安裝以繼續。"
+
 msgid "The agent can use {displayName} now."
 msgstr "代理程式現在可以使用 {displayName} 了。"
 
@@ -22985,6 +23031,9 @@ msgstr "關閉"
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "開啟「允許透過中繼遠端存取此裝置」"
 
+msgid "Turn on {displayName}"
+msgstr "開啟 {displayName}"
+
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "開啟「設計」，然後點擊頁面上想修改的部分。"
 
@@ -22996,6 +23045,12 @@ msgstr "把新手引導的調查結果做成頁面"
 
 msgid "Turned off because its files changed"
 msgstr "已關閉，因為其檔案已變更"
+
+msgid "Turning on"
+msgstr "正在開啟"
+
+msgid "Turning on {displayName}"
+msgstr "正在開啟 {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"

@@ -1073,6 +1073,12 @@ msgstr "{devName} začne v ten čas"
 msgid "{displayName} is connected"
 msgstr "{displayName} je připojen"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} je připraven"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} je vypnutý. Zapněte ho, aby ho agent mohl používat."
+
 msgid "{distance} ago"
 msgstr "před {distance}"
 
@@ -2163,6 +2169,9 @@ msgstr "Přidat účet {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Přidat {0} do pracovního prostoru"
+
+msgid "Add {displayName}"
+msgstr "Přidat {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Přidat {localizedName}?"
@@ -4591,6 +4600,10 @@ msgstr "Zkontrolujte schránku"
 msgid "Checkbox · Radio · Switch"
 msgstr "Zaškrtávátko · Přepínač · Vypínač"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "Plugin zkontrolován"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "Kontroluje se"
@@ -4612,6 +4625,10 @@ msgstr "Kontrolují se MCP servery…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Checkout PR vyžaduje projekt"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "Kontrola pluginu"
 
 msgid "Checking pull requests"
 msgstr "Kontroluji pull requesty"
@@ -11061,6 +11078,9 @@ msgstr "Zkoumám {0}"
 msgid "Install"
 msgstr "Nainstalovat"
 
+msgid "Install {displayName}"
+msgstr "Nainstalovat {displayName}"
+
 msgid "Install {pluginLabel}?"
 msgstr "Nainstalovat {pluginLabel}?"
 
@@ -11072,6 +11092,9 @@ msgstr "Nainstalovat a restartovat"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Nainstalujte plugin v aplikaci Paradev a může ho používat každý agent."
+
+msgid "Install and connect"
+msgstr "Nainstalovat a připojit"
 
 msgid "Install Command Line Tools"
 msgstr "Nainstalovat Command Line Tools"
@@ -11164,6 +11187,12 @@ msgstr "Nainstalované pluginy pocházejí z {name}: {plugins}. Nejprve je odebe
 
 msgid "Installed via"
 msgstr "Nainstalováno přes"
+
+msgid "Installing"
+msgstr "Instalace"
+
+msgid "Installing {displayName}"
+msgstr "Instalace {displayName}"
 
 msgid "Installing..."
 msgstr "Instaluji..."
@@ -17542,6 +17571,9 @@ msgstr "Odebrat ikonu"
 msgid "Remove image"
 msgstr "Odebrat obrázek"
 
+msgid "Remove it any time in Plugins."
+msgstr "Odebrat ho můžete kdykoli v Pluginech."
+
 msgid "Remove link"
 msgstr "Odebrat odkaz"
 
@@ -19045,6 +19077,10 @@ msgstr "Chatovací relace prohledány"
 msgid "Searched for tooltip overrides"
 msgstr "Hledány přepisy tooltipů"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "Pluginy prohledány"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Hledání"
@@ -19055,6 +19091,10 @@ msgstr "Prohledávám chatovací relace"
 
 msgid "Searching for Kbd usages"
 msgstr "Hledám použití Kbd"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "Hledání pluginů"
 
 msgid "Secondary"
 msgstr "Secondary"
@@ -21540,6 +21580,12 @@ msgstr "aktivní organizaci"
 msgid "The address is unreachable"
 msgstr "Adresa je nedostupná"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "Agent to zvládne s {displayName}. Nainstalujte ho a připojte svůj účet {account}."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "Agent to zvládne s {displayName}. Pokračujte jeho instalací."
+
 msgid "The agent can use {displayName} now."
 msgstr "Agent teď může používat {displayName}."
 
@@ -22985,6 +23031,9 @@ msgstr "Vypnout"
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Zapněte „Povolit vzdálený přístup k tomuto zařízení přes relay“"
 
+msgid "Turn on {displayName}"
+msgstr "Zapnout {displayName}"
+
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zapněte Design a klikněte na část stránky, kterou chcete změnit."
 
@@ -22996,6 +23045,12 @@ msgstr "udělej z poznatků o onboardingu stránku"
 
 msgid "Turned off because its files changed"
 msgstr "Vypnuto, protože se změnily jeho soubory"
+
+msgid "Turning on"
+msgstr "Zapínání"
+
+msgid "Turning on {displayName}"
+msgstr "Zapínání {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"

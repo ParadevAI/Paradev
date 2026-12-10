@@ -1073,6 +1073,12 @@ msgstr "{devName} commence à ce moment-là"
 msgid "{displayName} is connected"
 msgstr "{displayName} est connecté"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} est prêt"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} est désactivé. Activez-le pour que l'agent puisse l'utiliser."
+
 msgid "{distance} ago"
 msgstr "il y a {distance}"
 
@@ -2163,6 +2169,9 @@ msgstr "Ajouter un compte {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Ajouter {0} à un espace de travail"
+
+msgid "Add {displayName}"
+msgstr "Ajouter {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Ajouter {localizedName} ?"
@@ -4591,6 +4600,10 @@ msgstr "Consultez votre boîte de réception"
 msgid "Checkbox · Radio · Switch"
 msgstr "Case à cocher · Radio · Interrupteur"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "Plugin vérifié"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "Vérification"
@@ -4612,6 +4625,10 @@ msgstr "Vérification des serveurs MCP…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Récupérer une pull request nécessite un projet"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "Vérification du plugin"
 
 msgid "Checking pull requests"
 msgstr "Vérification des pull requests"
@@ -11061,6 +11078,9 @@ msgstr "Inspection de {0}"
 msgid "Install"
 msgstr "Installer"
 
+msgid "Install {displayName}"
+msgstr "Installer {displayName}"
+
 msgid "Install {pluginLabel}?"
 msgstr "Installer {pluginLabel} ?"
 
@@ -11072,6 +11092,9 @@ msgstr "Installer et redémarrer"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Installez un plugin dans l'app Paradev et chaque agent peut l'utiliser."
+
+msgid "Install and connect"
+msgstr "Installer et connecter"
 
 msgid "Install Command Line Tools"
 msgstr "Installer les Command Line Tools"
@@ -11164,6 +11187,12 @@ msgstr "Des plugins installés proviennent de {name} : {plugins}. Retirez-les d'
 
 msgid "Installed via"
 msgstr "Installé via"
+
+msgid "Installing"
+msgstr "Installation"
+
+msgid "Installing {displayName}"
+msgstr "Installation de {displayName}"
 
 msgid "Installing..."
 msgstr "Installation..."
@@ -17542,6 +17571,9 @@ msgstr "Retirer l'icône"
 msgid "Remove image"
 msgstr "Retirer l'image"
 
+msgid "Remove it any time in Plugins."
+msgstr "Vous pouvez le supprimer à tout moment dans Plugins."
+
 msgid "Remove link"
 msgstr "Supprimer le lien"
 
@@ -19045,6 +19077,10 @@ msgstr "Sessions de chat recherchées"
 msgid "Searched for tooltip overrides"
 msgstr "Recherche des surcharges de tooltip"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "Plugins recherchés"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Recherche de"
@@ -19055,6 +19091,10 @@ msgstr "Recherche dans les sessions de chat"
 
 msgid "Searching for Kbd usages"
 msgstr "Recherche des utilisations de Kbd"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "Recherche de plugins"
 
 msgid "Secondary"
 msgstr "Secondaire"
@@ -21540,6 +21580,12 @@ msgstr "l'organisation active"
 msgid "The address is unreachable"
 msgstr "L'adresse est inaccessible"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "L'agent peut le faire avec {displayName}. Installez-le et connectez votre compte {account}."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "L'agent peut le faire avec {displayName}. Installez-le pour continuer."
+
 msgid "The agent can use {displayName} now."
 msgstr "L’agent peut maintenant utiliser {displayName}."
 
@@ -22985,6 +23031,9 @@ msgstr "Désactiver"
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Activez « Autoriser l'accès distant à cet appareil via le relais »"
 
+msgid "Turn on {displayName}"
+msgstr "Activer {displayName}"
+
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Activez Design et cliquez sur la partie de la page à modifier."
 
@@ -22996,6 +23045,12 @@ msgstr "transforme les résultats sur l'onboarding en page"
 
 msgid "Turned off because its files changed"
 msgstr "Désactivée car ses fichiers ont changé"
+
+msgid "Turning on"
+msgstr "Activation"
+
+msgid "Turning on {displayName}"
+msgstr "Activation de {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"

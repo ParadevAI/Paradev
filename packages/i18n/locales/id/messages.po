@@ -1073,6 +1073,12 @@ msgstr "{devName} mulai saat itu"
 msgid "{displayName} is connected"
 msgstr "{displayName} terhubung"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} siap"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} dinonaktifkan. Aktifkan agar agen dapat menggunakannya."
+
 msgid "{distance} ago"
 msgstr "{distance} lalu"
 
@@ -2163,6 +2169,9 @@ msgstr "Tambah akun {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Tambahkan {0} ke workspace"
+
+msgid "Add {displayName}"
+msgstr "Tambahkan {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Tambahkan {localizedName}?"
@@ -4591,6 +4600,10 @@ msgstr "Periksa kotak masuk Anda"
 msgid "Checkbox · Radio · Switch"
 msgstr "Checkbox · Radio · Switch"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "Plugin diperiksa"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "Memeriksa"
@@ -4612,6 +4625,10 @@ msgstr "Memeriksa server MCP…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Checkout PR memerlukan sebuah proyek"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "Memeriksa plugin"
 
 msgid "Checking pull requests"
 msgstr "Memeriksa pull request"
@@ -11061,6 +11078,9 @@ msgstr "Memeriksa {0}"
 msgid "Install"
 msgstr "Instal"
 
+msgid "Install {displayName}"
+msgstr "Instal {displayName}"
+
 msgid "Install {pluginLabel}?"
 msgstr "Instal {pluginLabel}?"
 
@@ -11072,6 +11092,9 @@ msgstr "Pasang & Mulai Ulang"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Instal plugin di aplikasi Paradev dan setiap agen bisa menggunakannya."
+
+msgid "Install and connect"
+msgstr "Instal dan hubungkan"
 
 msgid "Install Command Line Tools"
 msgstr "Instal Command Line Tools"
@@ -11164,6 +11187,12 @@ msgstr "Plugin yang terpasang berasal dari {name}: {plugins}. Hapus dulu."
 
 msgid "Installed via"
 msgstr "Diinstal melalui"
+
+msgid "Installing"
+msgstr "Menginstal"
+
+msgid "Installing {displayName}"
+msgstr "Menginstal {displayName}"
 
 msgid "Installing..."
 msgstr "Memasang..."
@@ -17542,6 +17571,9 @@ msgstr "Hapus ikon"
 msgid "Remove image"
 msgstr "Hapus gambar"
 
+msgid "Remove it any time in Plugins."
+msgstr "Hapus kapan saja di Plugin."
+
 msgid "Remove link"
 msgstr "Hapus tautan"
 
@@ -19045,6 +19077,10 @@ msgstr "Sesi chat dicari"
 msgid "Searched for tooltip overrides"
 msgstr "Mencari penimpaan tooltip"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "Plugin dicari"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Mencari"
@@ -19055,6 +19091,10 @@ msgstr "Sedang mencari sesi chat"
 
 msgid "Searching for Kbd usages"
 msgstr "Mencari penggunaan Kbd"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "Mencari plugin"
 
 msgid "Secondary"
 msgstr "Secondary"
@@ -21540,6 +21580,12 @@ msgstr "organisasi aktif"
 msgid "The address is unreachable"
 msgstr "Alamatnya tidak bisa dijangkau"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "Agen dapat melakukan ini dengan {displayName}. Instal dan hubungkan akun {account} Anda."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "Agen dapat melakukan ini dengan {displayName}. Instal untuk melanjutkan."
+
 msgid "The agent can use {displayName} now."
 msgstr "Agen sekarang bisa memakai {displayName}."
 
@@ -22985,6 +23031,9 @@ msgstr "Matikan"
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Aktifkan “Izinkan akses jarak jauh ke perangkat ini melalui relay”"
 
+msgid "Turn on {displayName}"
+msgstr "Aktifkan {displayName}"
+
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Aktifkan Desain dan klik bagian halaman yang ingin Anda ubah."
 
@@ -22996,6 +23045,12 @@ msgstr "ubah temuan onboarding menjadi halaman"
 
 msgid "Turned off because its files changed"
 msgstr "Dimatikan karena file-nya berubah"
+
+msgid "Turning on"
+msgstr "Mengaktifkan"
+
+msgid "Turning on {displayName}"
+msgstr "Mengaktifkan {displayName}"
 
 msgctxt "compare page type"
 msgid "Tutorial"

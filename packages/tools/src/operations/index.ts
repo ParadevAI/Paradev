@@ -6,6 +6,7 @@ import { FEEDBACK_OPERATIONS } from "./feedback";
 import { HOSTS_OPERATIONS } from "./hosts";
 import { ORGANIZATION_OPERATIONS } from "./organization";
 import { PAGES_OPERATIONS } from "./pages";
+import { PLUGINS_OPERATIONS } from "./plugins";
 import { PROJECTS_OPERATIONS } from "./projects";
 import { SESSIONS_OPERATIONS } from "./sessions";
 import { TASKS_OPERATIONS } from "./tasks";
@@ -19,6 +20,7 @@ export const OPERATIONS: readonly AnyOperation[] = [
 	...WORKSPACES_OPERATIONS,
 	...ENVIRONMENTS_OPERATIONS,
 	...PAGES_OPERATIONS,
+	...PLUGINS_OPERATIONS,
 	...AUTOMATIONS_OPERATIONS,
 	...TASKS_OPERATIONS,
 	...PROJECTS_OPERATIONS,
