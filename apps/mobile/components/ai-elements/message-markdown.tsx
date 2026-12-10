@@ -42,13 +42,14 @@ function useClosedMarkdown(markdown: string): string {
 		if (running.current) return;
 		const run = (text: string) => {
 			running.current = true;
-			void runOnRuntimeAsync(remendRuntime, closeMarkdown, text).then(
-				(result) => {
-					running.current = false;
-					if (!mounted.current) return;
-					setClosed(result);
-					if (latest.current !== text) run(latest.current);
-				},
+			const settle = (result: string) => {
+				running.current = false;
+				if (!mounted.current) return;
+				setClosed(result);
+				if (latest.current !== text) run(latest.current);
+			};
+			runOnRuntimeAsync(remendRuntime, closeMarkdown, text).then(settle, () =>
+				settle(text),
 			);
 		};
 		run(markdown);
