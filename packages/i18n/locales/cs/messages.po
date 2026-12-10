@@ -582,6 +582,11 @@ msgstr "{0} na vlastních účtech, {1} na firemních klíčích, {2} hradí Par
 msgid "{0} options"
 msgstr "Možnosti {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Tarif {0}, {1, plural, one {# místo} few {# místa} many {# místa} other {# míst}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projektů"
@@ -6730,6 +6735,9 @@ msgstr "Nepodařilo se připravit designovou zpětnou vazbu"
 msgid "Couldn't stage file"
 msgstr "Nepodařilo se připravit soubor"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel} se nepodařilo spustit"
+
 msgid "Couldn't start a new agent session"
 msgstr "Nepodařilo se spustit novou relaci agenta"
 
@@ -7138,6 +7146,9 @@ msgstr "Přihlašovací údaje zůstávají na serveru"
 
 msgid "Credit balance"
 msgstr "Zůstatek kreditu"
+
+msgid "Credit purchase"
+msgstr "Nákup kreditů"
 
 msgid "Credits"
 msgstr "Kredity"
@@ -19389,6 +19400,10 @@ msgstr "Relace skončila"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Relace skončila. Stiskněte Enter a spustí se nový shell."
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Limit relace"
 
 msgid "Session name"
 msgstr "Název relace"

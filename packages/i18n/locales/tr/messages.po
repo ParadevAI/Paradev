@@ -582,6 +582,11 @@ msgstr "{0} kendi hesaplarında, {1} şirket anahtarlarında, {2} Paradev taraf�
 msgid "{0} options"
 msgstr "{0} seçenekleri"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} planı, {1, plural, one {# koltuk} other {# koltuk}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} proje"
@@ -6730,6 +6735,9 @@ msgstr "Tasarım geri bildirimi hazırlanamadı"
 msgid "Couldn't stage file"
 msgstr "Dosya hazırlanamadı"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel} başlatılamadı"
+
 msgid "Couldn't start a new agent session"
 msgstr "Yeni bir ajan oturumu başlatılamadı"
 
@@ -7138,6 +7146,9 @@ msgstr "Kimlik bilgileri sunucuda kalır"
 
 msgid "Credit balance"
 msgstr "Kredi bakiyesi"
+
+msgid "Credit purchase"
+msgstr "Kredi satın alımı"
 
 msgid "Credits"
 msgstr "Krediler"
@@ -19389,6 +19400,10 @@ msgstr "Oturum sona erdi"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Oturum sona erdi. Yeni bir kabuk başlatmak için Enter tuşuna basın."
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Oturum sınırı"
 
 msgid "Session name"
 msgstr "Oturum adı"

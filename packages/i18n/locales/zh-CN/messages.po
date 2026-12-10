@@ -582,6 +582,11 @@ msgstr "自有账户 {0}，公司密钥 {1}，Paradev 支付 {2}"
 msgid "{0} options"
 msgstr "{0}选项"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} 方案，{1, plural, other {# 个席位}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}个项目"
@@ -6730,6 +6735,9 @@ msgstr "无法暂存设计反馈"
 msgid "Couldn't stage file"
 msgstr "无法暂存文件"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "无法启动{agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "无法启动新的智能体会话"
 
@@ -7138,6 +7146,9 @@ msgstr "凭据保留在服务器上"
 
 msgid "Credit balance"
 msgstr "额度余额"
+
+msgid "Credit purchase"
+msgstr "额度购买"
 
 msgid "Credits"
 msgstr "额度"
@@ -19389,6 +19400,10 @@ msgstr "会话已结束"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "会话已结束。按 Enter 启动新的 Shell。"
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "会话时长上限"
 
 msgid "Session name"
 msgstr "会话名称"

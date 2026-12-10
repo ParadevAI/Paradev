@@ -26,6 +26,9 @@ export const ConversationList: ConversationListComponent = ({
 	const viewportHeight = useRef(0);
 	const contentHeight = useRef(0);
 	const fitted = useRef(false);
+	const data = useRef(listProps.data);
+	data.current = listProps.data;
+	const sizedData = useRef(listProps.data);
 	const [fits, setFits] = useState(false);
 	useImperativeHandle(ref, () => ({
 		scrollToEnd: (options) => listRef.current?.scrollToEnd(options),
@@ -65,10 +68,12 @@ export const ConversationList: ConversationListComponent = ({
 	const handleContentSizeChange = useCallback(
 		(width: number, height: number) => {
 			contentHeight.current = height;
+			const dataGrew = data.current !== sizedData.current;
+			sizedData.current = data.current;
 			if (viewportHeight.current > 0) {
 				// Scrolling a chat shorter than the list to its end overshoots for a frame.
 				const fit = height <= viewportHeight.current;
-				if (!fit && (!touched.current || fitted.current))
+				if (!fit && (!touched.current || (fitted.current && dataGrew)))
 					listRef.current?.scrollToEnd({ animated: false });
 				fitted.current = fit;
 				setFits(fit);

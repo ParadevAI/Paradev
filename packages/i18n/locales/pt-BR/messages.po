@@ -582,6 +582,11 @@ msgstr "{0} em contas próprias, {1} em chaves da empresa, {2} pagas pela Parade
 msgid "{0} options"
 msgstr "Opções de {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Plano {0}, {1, plural, one {# assento} other {# assentos}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projetos"
@@ -6730,6 +6735,9 @@ msgstr "Não foi possível preparar o feedback de design"
 msgid "Couldn't stage file"
 msgstr "Não foi possível adicionar o arquivo ao stage"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Não foi possível iniciar {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Não foi possível iniciar uma nova sessão de agente"
 
@@ -7138,6 +7146,9 @@ msgstr "As credenciais ficam no servidor"
 
 msgid "Credit balance"
 msgstr "Saldo de créditos"
+
+msgid "Credit purchase"
+msgstr "Compra de créditos"
 
 msgid "Credits"
 msgstr "Créditos"
@@ -19389,6 +19400,10 @@ msgstr "Sessão encerrada"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Sessão encerrada. Pressione Enter para iniciar um novo shell."
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Limite de sessão"
 
 msgid "Session name"
 msgstr "Nome da sessão"
