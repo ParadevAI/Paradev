@@ -18,6 +18,7 @@ import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
+import { sandboxUnreachableShown } from "./utils/sandboxUnreachableShown";
 
 const SANDBOX_REFETCH_INTERVAL_MS = 30_000;
 
@@ -86,6 +87,7 @@ export function useWorkspaceHost(
 		target: sandbox,
 		isError: sandboxUnreachable,
 		isWaking: sandboxWaking,
+		wakeFailed: sandboxWakeFailed,
 		refusalMessage: sandboxRefusal,
 		retry: retrySandbox,
 		retrying: sandboxRetrying,
@@ -176,7 +178,11 @@ export function useWorkspaceHost(
 				workspace,
 				host,
 				cloud,
-				sandboxUnreachable: !host && sandboxUnreachable,
+				sandboxUnreachable: sandboxUnreachableShown(
+					host !== null,
+					sandboxUnreachable,
+					sandboxWakeFailed,
+				),
 				sandboxWaking,
 				sandboxRefusal,
 				retrySandbox: () => {
@@ -217,6 +223,7 @@ export function useWorkspaceHost(
 		cloud,
 		sandbox,
 		sandboxUnreachable,
+		sandboxWakeFailed,
 		sandboxWaking,
 		sandboxRefusal,
 		retrySandbox,
