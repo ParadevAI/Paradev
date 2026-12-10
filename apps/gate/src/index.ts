@@ -126,6 +126,10 @@ async function askApi(
 	) {
 		return answer(response.status);
 	}
+	if (response.status === 404) {
+		console.warn({ event: "gate.unknown_workspace", ...context });
+		return null;
+	}
 	console.error({
 		event: "gate.api_failed",
 		...context,
