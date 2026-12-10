@@ -1,6 +1,7 @@
 import { CLIError } from "@superset/cli-framework";
 import type { ToolContext } from "@superset/tools";
 import type { CliContext } from "../command";
+import { readRelayPresence } from "../host/presence";
 import { type HostFlags, resolveHostTarget } from "../host-target";
 import {
 	type ResolvedWorkspaceTarget,
@@ -52,6 +53,17 @@ export function createCliToolContext(
 			return requireOrganization();
 		},
 		api: ctx.api,
+		...(ctx.bearer
+			? {
+					hostPresence: (hostIds: string[]) =>
+						readRelayPresence({
+							api: ctx.api,
+							bearer: ctx.bearer,
+							organizationId: requireOrganization(),
+							hostIds,
+						}),
+				}
+			: {}),
 		...extras,
 		workspaceTarget,
 		workspaceHost: async (workspaceId, hostId) =>

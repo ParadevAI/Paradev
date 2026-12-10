@@ -4,7 +4,6 @@ import type { ApiClient } from "../api-client";
 export interface ResolvedHost {
 	id: string;
 	name: string;
-	online: boolean;
 	wakeCommand: string | null;
 }
 
@@ -14,7 +13,10 @@ export async function resolveHost(
 	organizationId: string,
 	nameOrId: string,
 ): Promise<ResolvedHost> {
-	const hosts = await api.host.list.query({ organizationId });
+	const hosts = await api.host.list.query({
+		organizationId,
+		presence: false,
+	});
 	const [host, ...rest] = hosts.filter(
 		(h) => h.id === nameOrId || h.name === nameOrId,
 	);
@@ -33,7 +35,6 @@ export async function resolveHost(
 	return {
 		id: host.id,
 		name: host.name,
-		online: host.online,
 		wakeCommand: host.wakeCommand,
 	};
 }

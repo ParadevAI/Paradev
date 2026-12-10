@@ -20,4 +20,6 @@ export interface ToolContext {
 	signal?: AbortSignal;
 	/** The realtime service and a user JWT it accepts; page storage lives there. */
 	realtime?(): Promise<{ url: string; jwt: string }>;
+	/** Online state per host id, read without the API; null when it could not be read. */
+	hostPresence?(hostIds: string[]): Promise<Record<string, boolean> | null>;
 }
