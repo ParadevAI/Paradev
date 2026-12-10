@@ -17259,6 +17259,9 @@ msgstr "Doporučená velikost 256×256."
 msgid "Reconnect"
 msgstr "Připojit znovu"
 
+msgid "Reconnect {account}"
+msgstr "Znovu připojit {account}"
+
 msgid "Reconnect {displayName}"
 msgstr "Znovu připojit {displayName}"
 

@@ -17259,6 +17259,9 @@ msgstr "Kích thước khuyến nghị 256×256."
 msgid "Reconnect"
 msgstr "Kết nối lại"
 
+msgid "Reconnect {account}"
+msgstr "Kết nối lại {account}"
+
 msgid "Reconnect {displayName}"
 msgstr "Kết nối lại {displayName}"
 

@@ -113,7 +113,11 @@ export function PluginConnectCardView({
 					<div className="ml-auto flex items-center gap-2">
 						{phase === "needed" && (
 							<Button onClick={onConnect} size="sm">
-								<Trans>Connect {account}</Trans>
+								{request.reason === "not_connected" ? (
+									<Trans>Connect {account}</Trans>
+								) : (
+									<Trans>Reconnect {account}</Trans>
+								)}
 								<ExternalLink className="ml-1.5 size-3.5" />
 							</Button>
 						)}

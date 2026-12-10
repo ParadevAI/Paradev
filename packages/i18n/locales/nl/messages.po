@@ -17259,6 +17259,9 @@ msgstr "Aanbevolen formaat 256×256."
 msgid "Reconnect"
 msgstr "Opnieuw verbinden"
 
+msgid "Reconnect {account}"
+msgstr "{account} opnieuw verbinden"
+
 msgid "Reconnect {displayName}"
 msgstr "{displayName} opnieuw verbinden"
 

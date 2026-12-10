@@ -17259,6 +17259,9 @@ msgstr "Önerilen boyut 256×256."
 msgid "Reconnect"
 msgstr "Yeniden bağlan"
 
+msgid "Reconnect {account}"
+msgstr "{account} yeniden bağla"
+
 msgid "Reconnect {displayName}"
 msgstr "{displayName} yeniden bağla"
 

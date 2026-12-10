@@ -17259,6 +17259,9 @@ msgstr "Рекомендуемый размер 256×256."
 msgid "Reconnect"
 msgstr "Переподключить"
 
+msgid "Reconnect {account}"
+msgstr "Переподключить {account}"
+
 msgid "Reconnect {displayName}"
 msgstr "Переподключить {displayName}"
 

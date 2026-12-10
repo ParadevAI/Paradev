@@ -17259,6 +17259,9 @@ msgstr "推奨サイズは256×256です。"
 msgid "Reconnect"
 msgstr "再接続"
 
+msgid "Reconnect {account}"
+msgstr "{account} を再接続"
+
 msgid "Reconnect {displayName}"
 msgstr "{displayName} を再接続"
 

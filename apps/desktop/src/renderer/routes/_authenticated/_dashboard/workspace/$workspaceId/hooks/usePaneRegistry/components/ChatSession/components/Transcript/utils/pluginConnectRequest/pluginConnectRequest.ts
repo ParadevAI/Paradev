@@ -30,7 +30,7 @@ export function pluginConnectRequest(
 	return {
 		plugin: server.name,
 		connector: match[2],
-		connectorLabel: match[2],
+		connectorLabel: match[2].charAt(0).toUpperCase() + match[2].slice(1),
 		connectUrl: match[1],
 		reason: "not_connected",
 		accounts: [],

@@ -52,6 +52,7 @@ describe("pluginConnectRequest", () => {
 		expect(pluginConnectRequest(authenticateCall())).toMatchObject({
 			plugin: "linear",
 			connector: "linear",
+			connectorLabel: "Linear",
 			connectUrl: CONNECT_URL,
 			reason: "not_connected",
 		});

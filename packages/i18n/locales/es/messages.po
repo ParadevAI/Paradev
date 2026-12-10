@@ -17259,6 +17259,9 @@ msgstr "Tamaño recomendado: 256×256."
 msgid "Reconnect"
 msgstr "Volver a conectar"
 
+msgid "Reconnect {account}"
+msgstr "Volver a conectar {account}"
+
 msgid "Reconnect {displayName}"
 msgstr "Volver a conectar {displayName}"
 

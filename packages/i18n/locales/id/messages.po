@@ -17259,6 +17259,9 @@ msgstr "Ukuran yang disarankan 256×256."
 msgid "Reconnect"
 msgstr "Hubungkan ulang"
 
+msgid "Reconnect {account}"
+msgstr "Hubungkan ulang {account}"
+
 msgid "Reconnect {displayName}"
 msgstr "Hubungkan ulang {displayName}"
 

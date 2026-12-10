@@ -17259,6 +17259,9 @@ msgstr "권장 크기 256×256."
 msgid "Reconnect"
 msgstr "다시 연결"
 
+msgid "Reconnect {account}"
+msgstr "{account} 다시 연결"
+
 msgid "Reconnect {displayName}"
 msgstr "{displayName} 다시 연결"
 
