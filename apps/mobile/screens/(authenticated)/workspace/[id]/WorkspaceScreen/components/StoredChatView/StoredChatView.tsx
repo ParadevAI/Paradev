@@ -7,6 +7,7 @@ import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { useColumnInset } from "@/lib/layout";
+import { ChatLoadState } from "../../../components/ChatLoadState";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
 import {
 	type TextRow,
@@ -14,8 +15,8 @@ import {
 } from "../../../hooks/useChatTranscript";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
+import { ChatNotice } from "./components/ChatNotice";
 import { ConnectionPill } from "./components/ConnectionPill";
-import { HistoryFailedRow } from "./components/HistoryFailedRow";
 import { useCountdown } from "./hooks/useCountdown";
 
 const PILL_SPACE = 46;
@@ -29,6 +30,8 @@ export function StoredChatView({
 	pendingPrompts,
 	status,
 	history,
+	loading,
+	notice,
 	onRetry,
 	onRetryHistory,
 	onTap,
@@ -37,8 +40,15 @@ export function StoredChatView({
 	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "starting" | "waking" | "connecting" | "reconnecting";
+	status: "waking" | "reconnecting" | null;
 	history: "loaded" | "failed" | "retrying";
+	loading: boolean;
+	notice?: {
+		message: string;
+		action?: string;
+		retrying?: boolean;
+		onRetry?: () => void;
+	};
 	onRetry?: () => void;
 	onRetryHistory: () => void;
 	onTap?: () => void;
@@ -68,16 +78,13 @@ export function StoredChatView({
 					}),
 					trailing: secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
 				}
-			: {
-					label:
-						status === "starting"
-							? t({ message: "Starting cloud workspace" })
-							: status === "connecting"
-								? t({ message: "Connecting…" })
-								: t({ message: "Reconnecting…" }),
-					detail: undefined,
-					trailing: null,
-				};
+			: status === "reconnecting"
+				? {
+						label: t({ message: "Reconnecting…" }),
+						detail: undefined,
+						trailing: null,
+					}
+				: null;
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
@@ -99,36 +106,44 @@ export function StoredChatView({
 
 	return (
 		<View className="flex-1">
-			<ConnectionPill
-				detail={pill.detail}
-				label={pill.label}
-				onRetry={onRetry}
-				top={headerHeight + 8}
-				trailing={pill.trailing}
-			/>
+			{pill ? (
+				<ConnectionPill
+					detail={pill.detail}
+					label={pill.label}
+					onRetry={onRetry}
+					top={headerHeight + 8}
+					trailing={pill.trailing}
+				/>
+			) : null}
 			<ItemBodiesProvider requestItemBodies={ignore}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
-							paddingTop: headerHeight + 16 + PILL_SPACE,
+							paddingTop: headerHeight + 16 + (pill ? PILL_SPACE : 0),
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
 							history === "loaded" ? null : (
-								<HistoryFailedRow
+								<ChatNotice
+									action={t({
+										message: "Couldn't load earlier messages. Retry",
+									})}
 									onRetry={onRetryHistory}
 									retrying={history === "retrying"}
 								/>
 							)
 						}
-						ListFooterComponent={<View className="h-4" />}
+						ListFooterComponent={
+							notice ? <ChatNotice {...notice} /> : <View className="h-4" />
+						}
 						keyboardDismissMode="interactive"
 						renderItem={renderRow}
 					/>
 				</View>
 			</ItemBodiesProvider>
+			<ChatLoadState empty={textRows.length === 0} loading={loading} />
 		</View>
 	);
 }

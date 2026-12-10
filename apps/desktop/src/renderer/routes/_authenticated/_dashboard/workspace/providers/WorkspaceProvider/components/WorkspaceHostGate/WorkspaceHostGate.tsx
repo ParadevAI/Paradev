@@ -46,7 +46,10 @@ export function WorkspaceHostGate({
 				/>
 			) : null}
 			{notStarted?.workspaceId === workspace.hostId ? (
-				<CloudWorkspaceNotStartedBanner error={notStarted.error} />
+				<CloudWorkspaceNotStartedBanner
+					error={notStarted.error}
+					retrying={notStarted.retrying}
+				/>
 			) : null}
 		</div>
 	);

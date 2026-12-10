@@ -38,6 +38,7 @@ const agentAssets: Assets = {
 	chrome: row(sha("d"), ".deb"),
 	opencode: { sha256: sha("e"), suffix: ".tar.gz", mode: "0644" },
 	pi: { sha256: sha("f"), suffix: ".tar.gz", mode: "0644" },
+	agy: { sha256: sha("9"), suffix: ".tar.gz", mode: "0644" },
 };
 
 describe("agent-tools manifest", () => {
@@ -49,6 +50,7 @@ describe("agent-tools manifest", () => {
 			{ name: "pdev", sha: sha("c"), bin: "pdev/pdev" },
 			{ name: "opencode", sha: sha("e"), bin: "opencode" },
 			{ name: "pi", sha: sha("f"), bin: "pi/pi" },
+			{ name: "agy", sha: sha("9"), bin: "antigravity" },
 		]);
 		expect(parseAgentToolsManifest(JSON.stringify(manifest))).toEqual(manifest);
 	});
@@ -63,6 +65,7 @@ describe("agent-tools manifest", () => {
 			"pdev",
 			"opencode",
 			"pi",
+			"agy",
 		]);
 		for (const { name } of AGENT_TOOLS) {
 			expect(assets[name]?.dest).toBeUndefined();
@@ -165,7 +168,7 @@ describe("publishAgentToolsDrive", () => {
 		expect(result.outcome).toBe("published");
 		expect(result.forkedFrom).toBeUndefined();
 		expect(result.agents.map((agent) => agent.outcome)).toEqual(
-			Array(5).fill("written"),
+			Array(AGENT_TOOLS.length).fill("written"),
 		);
 		expect(calls).toEqual([`create ${drive}`, `write ${drive}`]);
 		expect(agentLine(scripts[drive], "claude")).toEndWith("'' '' '--version'");

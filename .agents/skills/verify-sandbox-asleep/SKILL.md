@@ -80,7 +80,9 @@ configs, and set the sync commit to the commit that holds the change.
   read the row before another wake moved it, or a wake inside another's create. Those are covered
   by tests only (the conditional writes of `nameBox` and of the `sandboxUrl` write, in
   `wake.test.ts` and `vercel.test.ts`) and by runs on real boxes: two wakes 0, 0.5 and 2.5 s
-  apart, and a wake beside a restart.
+  apart, and a wake beside a restart. A drive wake that finds another wake's boot open with no
+  session waits for it before it reads the box, and writes nothing while it waits
+  (`joinBootUnderWay` in `wake.ts`).
 - A crashed box that still reads `running` until something stops it. On a row with a drive,
   `wakeSandbox` tells it from a booting box once Vercel's edge says host-service is not
   listening: one command probe that hangs or ends in a 500 after 2 s, and it throws `SandboxCrashedError`;

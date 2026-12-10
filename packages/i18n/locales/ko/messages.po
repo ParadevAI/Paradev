@@ -582,6 +582,11 @@ msgstr "본인 계정 {0}, 회사 키 {1}, Paradev 부담 {2}"
 msgid "{0} options"
 msgstr "{0} 옵션"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} 플랜, {1, plural, other {좌석 #개}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "프로젝트 {0}개"
@@ -2746,6 +2751,9 @@ msgstr "열려 있는 모든 터미널 세션이 종료되고 실행 중인 호�
 msgid "All pages"
 msgstr "모든 페이지"
 
+msgid "All plans"
+msgstr "모든 요금제"
+
 msgid "All plugins"
 msgstr "모든 플러그인"
 
@@ -3798,6 +3806,9 @@ msgstr "결제"
 msgid "Billing details"
 msgstr "결제 정보"
 
+msgid "Billing questions?"
+msgstr "결제 문의가 있나요?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "결제에서 클라우드 워크스페이스 시작을 거부했습니다. 플랜에 클라우드 워크스페이스가 포함되어 있지 않거나, 조직이 이번 기간의 클라우드 사용량을 모두 사용했습니다. 설정의 결제를 확인하거나 기기에서 자동화를 실행하세요."
 
@@ -4288,9 +4299,9 @@ msgstr "취소됨"
 msgid "Cancelled the invite for {name}"
 msgstr "{name}에 대한 초대를 취소했습니다"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "{0}에 해지됩니다."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "{0}에 해지됩니다"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} 수 없습니다: 선택된 활성 조직이 없습니다. 조직을 선택하거나 다시 로그인하세요."
@@ -5215,6 +5226,9 @@ msgstr "클라우드 워크스페이스는 이 리포지토리에서 열리며, 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
 
+msgid "Cloud workspaces use the default key."
+msgstr "클라우드 워크스페이스는 기본 키를 사용합니다."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "클라우드 워크스페이스는 {agentLabel}을(를) 실행할 때 이 계정을 사용합니다."
 
@@ -5772,6 +5786,9 @@ msgstr "지원 문의"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "질문, 피드백, 지원 요청은 {companyName} 팀에 문의하세요. 이 페이지에서 메시지를 보내거나, 버그와 아이디어는 GitHub 이슈로 열어 주세요."
 
+msgid "Contact us"
+msgstr "문의하기"
+
 msgid "Contact Us"
 msgstr "문의하기"
 
@@ -6179,6 +6196,9 @@ msgstr "디렉터리를 나열할 수 없습니다"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "{0}에서 에이전트를 불러오지 못했습니다"
+
+msgid "Could not load billing."
+msgstr "결제 정보를 불러올 수 없습니다."
 
 msgid "Could not load environments"
 msgstr "환경을 불러오지 못했습니다"
@@ -6730,6 +6750,9 @@ msgstr "디자인 피드백을 준비하지 못했습니다"
 msgid "Couldn't stage file"
 msgstr "파일을 스테이징하지 못했습니다"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel}을(를) 시작할 수 없습니다"
+
 msgid "Couldn't start a new agent session"
 msgstr "새 에이전트 세션을 시작할 수 없습니다"
 
@@ -7138,6 +7161,9 @@ msgstr "자격 증명은 서버에 보관됩니다"
 
 msgid "Credit balance"
 msgstr "크레딧 잔액"
+
+msgid "Credit purchase"
+msgstr "크레딧 구매"
 
 msgid "Credits"
 msgstr "크레딧"
@@ -17642,9 +17668,9 @@ msgstr "마크다운 파일의 렌더링 스타일입니다. Tufte는 Edward Tuf
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "드롭다운/메뉴 바 항목 안에 등록된 단축키를 렌더링합니다"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "{0}에 갱신됩니다."
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "{0}에 갱신됩니다"
 
 msgid "Reopen"
 msgstr "다시 열기"
@@ -19390,6 +19416,10 @@ msgstr "세션 종료"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "세션이 종료되었습니다. Enter 키를 눌러 새 셸을 시작하세요."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "세션 한도"
+
 msgid "Session name"
 msgstr "세션 이름"
 
@@ -21039,9 +21069,9 @@ msgstr "워크스페이스 전환"
 msgid "Switch Workspace"
 msgstr "워크스페이스 전환"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "{0}에 {nextPlanName}(으)로 전환됩니다."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "{0}에 {nextPlanName}(으)로 전환됩니다"
 
 msgid "Switching…"
 msgstr "전환 중…"

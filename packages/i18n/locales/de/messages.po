@@ -582,6 +582,11 @@ msgstr "{0} über eigene Konten, {1} über Firmenschlüssel, {2} von Paradev bez
 msgid "{0} options"
 msgstr "Optionen für {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Tarif {0}, {1, plural, one {# Platz} other {# Plätze}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} Projekte"
@@ -2746,6 +2751,9 @@ msgstr "Alle offenen Terminal-Sitzungen werden beendet und laufende Host-Dienste
 msgid "All pages"
 msgstr "Alle Seiten"
 
+msgid "All plans"
+msgstr "Alle Tarife"
+
 msgid "All plugins"
 msgstr "Alle Plugins"
 
@@ -3798,6 +3806,9 @@ msgstr "Abrechnung"
 msgid "Billing details"
 msgstr "Rechnungsdaten"
 
+msgid "Billing questions?"
+msgstr "Fragen zur Abrechnung?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Die Abrechnung hat den Start eines Cloud-Workspaces abgelehnt: Der Plan enthält keine Cloud-Workspaces, oder die Organisation hat in diesem Zeitraum ihre gesamte Cloud-Nutzung verbraucht. Sehen Sie in Einstellungen, Abrechnung nach, oder führen Sie die Automatisierung auf einem Gerät aus."
 
@@ -4288,9 +4299,9 @@ msgstr "Abgebrochen"
 msgid "Cancelled the invite for {name}"
 msgstr "Einladung für {name} zurückgezogen"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Endet am {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Endet am {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} nicht möglich: Es ist keine aktive Organisation ausgewählt. Wähle eine Organisation oder melde dich erneut an."
@@ -5215,6 +5226,9 @@ msgstr "Cloud-Arbeitsbereiche öffnen sich darauf, und seine Paradev-Konfigurati
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloud-Arbeitsbereiche führen jeden Agenten mit seinem eigenen Konto aus. Füge die Agenten hinzu, die du nutzt. Weitere kannst du später unter Einstellungen → Agenten hinzufügen."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Cloud-Arbeitsbereiche verwenden den Standardschlüssel."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloud-Arbeitsbereiche verwenden dieses Konto, wenn sie {agentLabel} ausführen."
 
@@ -5772,6 +5786,9 @@ msgstr "Support kontaktieren"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Kontaktiere das {companyName}-Team mit Fragen, Feedback oder Support-Anfragen. Schreib uns über diese Seite oder öffne ein GitHub-Issue für Bugs und Ideen."
 
+msgid "Contact us"
+msgstr "Kontakt aufnehmen"
+
 msgid "Contact Us"
 msgstr "Kontakt"
 
@@ -6179,6 +6196,9 @@ msgstr "Verzeichnis konnte nicht gelistet werden"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Agenten von {0} konnten nicht geladen werden"
+
+msgid "Could not load billing."
+msgstr "Abrechnung konnte nicht geladen werden."
 
 msgid "Could not load environments"
 msgstr "Umgebungen konnten nicht geladen werden"
@@ -6730,6 +6750,9 @@ msgstr "Design-Feedback konnte nicht vorbereitet werden"
 msgid "Couldn't stage file"
 msgstr "Datei konnte nicht gestaged werden"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel} konnte nicht gestartet werden"
+
 msgid "Couldn't start a new agent session"
 msgstr "Es konnte keine neue Agenten-Sitzung gestartet werden"
 
@@ -7138,6 +7161,9 @@ msgstr "Zugangsdaten bleiben auf dem Server"
 
 msgid "Credit balance"
 msgstr "Guthabenstand"
+
+msgid "Credit purchase"
+msgstr "Guthabenkauf"
 
 msgid "Credits"
 msgstr "Guthaben"
@@ -17642,9 +17668,9 @@ msgstr "Darstellungsstil für Markdown-Dateien. Tufte nutzt elegante Serifen-Typ
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Rendert ein registriertes Tastenkürzel in Dropdown-/Menüleisten-Einträgen"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Verlängert sich am {0}."
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Verlängert sich am {0}"
 
 msgid "Reopen"
 msgstr "Wieder öffnen"
@@ -19390,6 +19416,10 @@ msgstr "Sitzung beendet"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Sitzung beendet. Drücke die Eingabetaste, um eine neue Shell zu starten."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Sitzungslimit"
+
 msgid "Session name"
 msgstr "Sitzungsname"
 
@@ -21039,9 +21069,9 @@ msgstr "Arbeitsbereich wechseln"
 msgid "Switch Workspace"
 msgstr "Arbeitsbereich wechseln"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Wechselt am {0} zu {nextPlanName}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Wechselt am {0} zu {nextPlanName}"
 
 msgid "Switching…"
 msgstr "Wird gewechselt…"

@@ -502,6 +502,11 @@ describe("getAgentEfforts", () => {
 	it("offers Gemini 4 Carbon and Hydrogen in agy, with xhigh only on Hydrogen", () => {
 		const agyModels = getAgentModelSupport("agy")?.models.map((m) => m.id);
 		expect(agyModels).toContain("gemini-4-carbon");
+		expect(agyModels).toContain("gemini-4-neon");
+		expect(buildAgentEffortArgs("agy", "xhigh", "gemini-4-neon")).toEqual([
+			"--effort",
+			"xhigh",
+		]);
 		expect(agyModels).toContain("gemini-4-hydrogen");
 		expect(getAgentEfforts("agy", "gemini-4-carbon").map((e) => e.id)).toEqual([
 			"low",

@@ -242,6 +242,13 @@ export const TEAM_PLAN = {
 	billingInterval: "month",
 } as ActivePlan;
 
+export const TEAM_YEARLY_PLAN = {
+	...TEAM_PLAN,
+	autumnPlanId: "team_yearly",
+	periodEnd: new Date("2027-11-18T08:00:00.000Z"),
+	billingInterval: "year",
+} as ActivePlan;
+
 export const PRO_PLAN = {
 	...TEAM_PLAN,
 	autumnPlanId: "pro_monthly",
