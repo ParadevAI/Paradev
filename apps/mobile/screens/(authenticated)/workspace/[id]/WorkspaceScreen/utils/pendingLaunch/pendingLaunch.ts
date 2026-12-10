@@ -30,19 +30,23 @@ export function launchStage({
 	return unreachable ? "unreachable" : "starting";
 }
 
-export function dropLaunch(workspaceId: string, keepQueued = false): string {
+/** `returnPrompt`: the box may never have run the first prompt, so it comes back first. */
+export function dropLaunch(
+	workspaceId: string,
+	{ keepQueued = false, returnPrompt = false } = {},
+): string {
 	const creates = usePendingCloudCreatesStore.getState();
-	const sessionId = creates.byId[workspaceId]?.launch?.sessionId;
+	const launch = creates.byId[workspaceId]?.launch;
 	creates.put(workspaceId, { row: null, launch: null });
-	if (!sessionId || keepQueued) return "";
+	if (!launch || keepQueued) return "";
 	const prompts = usePendingPromptsStore.getState();
-	const text = (prompts.bySession[sessionId] ?? [])
-		.map((prompt) =>
-			prompt
-				.flatMap((part) => (part.type === "text" ? [part.text] : []))
-				.join(""),
-		)
+	const followUps = (prompts.bySession[launch.sessionId] ?? []).map((prompt) =>
+		prompt
+			.flatMap((part) => (part.type === "text" ? [part.text] : []))
+			.join(""),
+	);
+	prompts.clear(launch.sessionId);
+	return [returnPrompt ? launch.prompt : "", ...followUps]
+		.filter(Boolean)
 		.join("\n\n");
-	prompts.clear(sessionId);
-	return text;
 }

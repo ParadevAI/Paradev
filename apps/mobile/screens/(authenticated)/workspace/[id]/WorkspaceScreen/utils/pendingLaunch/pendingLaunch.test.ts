@@ -49,3 +49,11 @@ test("dropping a launch clears it and returns its follow-ups as text", () => {
 	expect(usePendingCloudCreatesStore.getState().byId.ws).toBeUndefined();
 	expect(usePendingPromptsStore.getState().bySession.chat).toBeUndefined();
 });
+
+test("a launch that never showed its chat returns the first prompt before its follow-ups", () => {
+	usePendingCloudCreatesStore.getState().put("ws", { launch });
+	usePendingPromptsStore
+		.getState()
+		.queue("chat", [{ type: "text", text: "a" }]);
+	expect(dropLaunch("ws", { returnPrompt: true })).toBe("hi\n\na");
+});
