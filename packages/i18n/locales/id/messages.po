@@ -20045,6 +20045,9 @@ msgstr "Hanya masuk di perangkat ini. Tambahkan akun untuk menggunakannya di wor
 msgid "signed in through Paradev as {account}"
 msgstr "masuk melalui Paradev sebagai {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Masuk melalui Paradev sebagai {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Berhasil masuk, tetapi {label} tidak dimulai ulang."
 

@@ -15,6 +15,21 @@ export function isUsableRouterAccount({ status }: RouterAccount): boolean {
 	return status !== "expired" && status !== "revoked";
 }
 
+/** The account new launches use: the router tries accounts in order, the default first. */
+export function routedRouterAccount(
+	agent: AccountAgent,
+	routerAccounts: RouterAccount[],
+	localDefault: boolean,
+): RouterAccount | null {
+	if (localDefault) return null;
+	const usable = routerAccounts
+		.filter(
+			(account) => account.agent === agent && isUsableRouterAccount(account),
+		)
+		.sort((a, b) => a.priority - b.priority);
+	return usable.find((account) => account.isDefault) ?? usable[0] ?? null;
+}
+
 /** One list with one default: a router account, unless none works or the person made a local login the default. */
 export function mergeRouterAccounts(
 	agent: AccountAgent,
@@ -23,7 +38,8 @@ export function mergeRouterAccounts(
 	localDefault: boolean,
 ): UsageAccount[] {
 	const own = routerAccounts.filter((account) => account.agent === agent);
-	const isRouted = !localDefault && own.some(isUsableRouterAccount);
+	const isRouted =
+		routedRouterAccount(agent, routerAccounts, localDefault) !== null;
 	const routed = own
 		.sort((a, b) => a.priority - b.priority)
 		.map((account): UsageAccount => {

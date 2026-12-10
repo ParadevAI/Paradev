@@ -20045,6 +20045,9 @@ msgstr "Chỉ đăng nhập trên máy này. Thêm tài khoản để dùng tron
 msgid "signed in through Paradev as {account}"
 msgstr "đã đăng nhập qua Paradev bằng {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Đã đăng nhập qua Paradev bằng {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Đã đăng nhập, nhưng {label} không khởi động lại."
 

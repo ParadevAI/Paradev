@@ -20045,6 +20045,9 @@ msgstr "Nur auf diesem Gerät angemeldet. Füge das Konto hinzu, um es in Cloud-
 msgid "signed in through Paradev as {account}"
 msgstr "über Paradev angemeldet als {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Über Paradev angemeldet als {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Angemeldet, aber {label} wurde nicht neu gestartet."
 

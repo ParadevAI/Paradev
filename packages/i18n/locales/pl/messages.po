@@ -20045,6 +20045,9 @@ msgstr "Zalogowano tylko na tym komputerze. Dodaj konto, aby używać go w obsza
 msgid "signed in through Paradev as {account}"
 msgstr "zalogowano przez Paradev jako {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Zalogowano przez Paradev jako {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Zalogowano, ale {label} nie uruchomił się ponownie."
 

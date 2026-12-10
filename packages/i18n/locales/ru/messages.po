@@ -20045,6 +20045,9 @@ msgstr "Вход выполнен только на этом компьютер�
 msgid "signed in through Paradev as {account}"
 msgstr "вход выполнен через Paradev как {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Вход выполнен через Paradev как {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Вход выполнен, но {label} не перезапустился."
 

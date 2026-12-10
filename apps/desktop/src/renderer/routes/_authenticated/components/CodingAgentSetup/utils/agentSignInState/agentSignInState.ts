@@ -1,6 +1,6 @@
 import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
 import type { UsageLogins } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useHostUsageLogins";
-import { isUsableRouterAccount } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
+import { routedRouterAccount } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
 import type { CodingAgentId } from "../../constants";
 
 export interface AgentSignInState {
@@ -21,19 +21,6 @@ const UNKNOWN: AgentSignInState = {
 	account: null,
 	viaRouter: false,
 };
-
-function routedAccount(
-	agent: CodingAgentId,
-	router: RouterSignIn,
-): RouterAccount | null {
-	if (router.localDefaultAgents?.includes(agent)) return null;
-	const usable = router.accounts
-		.filter(
-			(account) => account.agent === agent && isUsableRouterAccount(account),
-		)
-		.sort((a, b) => a.priority - b.priority);
-	return usable.find((account) => account.isDefault) ?? usable[0] ?? null;
-}
 
 function localSignIn(
 	agent: CodingAgentId,
@@ -62,7 +49,13 @@ export function agentSignInState(
 	logins: UsageLogins | null | undefined,
 	router: RouterSignIn | null | undefined,
 ): AgentSignInState {
-	const routed = router ? routedAccount(agent, router) : null;
+	const routed = router
+		? routedRouterAccount(
+				agent,
+				router.accounts,
+				router.localDefaultAgents?.includes(agent) ?? false,
+			)
+		: null;
 	if (routed) {
 		return {
 			signedIn: true,

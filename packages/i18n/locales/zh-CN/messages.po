@@ -20045,6 +20045,9 @@ msgstr "仅在本机登录。添加该账户即可在云工作区中使用。"
 msgid "signed in through Paradev as {account}"
 msgstr "已通过 Paradev 登录为 {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "已通过 Paradev 登录为 {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "已登录，但 {label} 未能重启。"
 

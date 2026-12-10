@@ -40,9 +40,11 @@ export function CodingAgentSetupRow({ agent }: CodingAgentSetupRowProps) {
 		: step === "install"
 			? t`Installing… Nothing else on your Mac changes.`
 			: signedIn
-				? account
-					? t`Signed in as ${account}`
-					: t`Signed in`
+				? signIn.viaRouter
+					? t`Signed in through Paradev as ${account}`
+					: account
+						? t`Signed in as ${account}`
+						: t`Signed in`
 				: installed
 					? signedOutDetail
 					: t`Not installed · runs your chats and tasks`;

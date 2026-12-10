@@ -20045,6 +20045,9 @@ msgstr "Yalnızca bu bilgisayarda oturum açıldı. Bulut çalışma alanlarınd
 msgid "signed in through Paradev as {account}"
 msgstr "Paradev üzerinden {account} olarak oturum açıldı"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Paradev üzerinden {account} olarak oturum açıldı"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Oturum açıldı ancak {label} yeniden başlamadı."
 

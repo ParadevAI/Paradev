@@ -20045,6 +20045,9 @@ msgstr "Sesión iniciada solo en este equipo. Añade la cuenta para usarla en lo
 msgid "signed in through Paradev as {account}"
 msgstr "sesión iniciada a través de Paradev como {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Sesión iniciada a través de Paradev como {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Sesión iniciada, pero {label} no se reinició."
 

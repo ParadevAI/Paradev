@@ -20045,6 +20045,9 @@ msgstr "このマシンでのみサインインしています。クラウドワ
 msgid "signed in through Paradev as {account}"
 msgstr "Paradev 経由で {account} としてサインイン済み"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Paradev 経由で {account} としてサインイン済み"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "サインインしましたが、{label}は再起動しませんでした。"
 

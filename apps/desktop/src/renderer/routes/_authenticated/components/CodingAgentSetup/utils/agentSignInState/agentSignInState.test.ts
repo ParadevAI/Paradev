@@ -86,6 +86,22 @@ describe("agentSignInState", () => {
 		).toBe(false);
 	});
 
+	it("names the next usable added account when the default expired", () => {
+		expect(
+			agentSignInState("claude", signedOut, {
+				accounts: [
+					routerAccount({ status: "expired" }),
+					routerAccount({
+						id: "22222222-2222-4222-8222-222222222222",
+						isDefault: false,
+						priority: 1,
+						email: "alex@work.example",
+					}),
+				],
+			}).account,
+		).toBe("alex@work.example");
+	});
+
 	it("ignores expired added accounts", () => {
 		expect(
 			agentSignInState("claude", signedOut, {

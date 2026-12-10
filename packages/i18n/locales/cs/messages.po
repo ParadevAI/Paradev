@@ -20045,6 +20045,9 @@ msgstr "Přihlášeno pouze na tomto počítači. Přidejte účet, abyste ho mo
 msgid "signed in through Paradev as {account}"
 msgstr "přihlášeno přes Paradev jako {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Přihlášeno přes Paradev jako {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Přihlášeno, ale {label} se nerestartoval."
 

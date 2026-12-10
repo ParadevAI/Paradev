@@ -20039,6 +20039,9 @@ msgstr "Вхід виконано лише на цьому комп’ютері
 msgid "signed in through Paradev as {account}"
 msgstr "вхід виконано через Paradev як {account}"
 
+msgid "Signed in through Paradev as {account}"
+msgstr "Вхід виконано через Paradev як {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Вхід виконано, але {label} не перезапустився."
 
