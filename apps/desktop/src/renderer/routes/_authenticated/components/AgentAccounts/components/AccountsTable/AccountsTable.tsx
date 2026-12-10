@@ -156,7 +156,6 @@ export function AccountsTable({
 								onToggle={() => toggle(account.accountKey)}
 								hideEmails={hideEmails}
 								actions={actions}
-								focused={focused}
 								focusRef={focused ? focusRef : undefined}
 								showLocalTag={showLocalTag}
 							/>

@@ -76,7 +76,7 @@ export function LinkButton({ active }: { active: boolean }) {
 						value={url}
 						onChange={(event) => setUrl(event.target.value)}
 						placeholder={t({ message: "Paste a link" })}
-						className="h-8 w-full rounded-md border border-border bg-background px-2 text-sm outline-none focus:ring-1 focus:ring-ring"
+						className="h-8 w-full rounded-md border border-border bg-background px-2 text-sm outline-none focus:border-ring"
 					/>
 				</form>
 			</PopoverContent>

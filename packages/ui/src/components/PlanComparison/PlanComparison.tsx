@@ -337,7 +337,7 @@ export function PlanComparison({
 						{selectedColumnIndex > 0 &&
 							selectedColumnIndex !== highlightColumnIndex && (
 								<div
-									className="rounded-lg ring-2 ring-inset ring-primary"
+									className="rounded-lg bg-accent/60"
 									style={{
 										gridColumn: `${selectedColumnIndex + 2} / ${selectedColumnIndex + 3}`,
 										gridRow: "1 / span 2",

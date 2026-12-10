@@ -82,7 +82,7 @@ function HotkeyRow({
 					className={cn(
 						"h-7 px-3 rounded-md border text-xs transition-colors",
 						isRecording
-							? "border-destructive/50 bg-destructive/10 text-destructive ring-2 ring-destructive/20"
+							? "border-destructive/50 bg-destructive/10 text-destructive"
 							: "border-border bg-accent/20 text-foreground hover:bg-accent/40",
 					)}
 				>

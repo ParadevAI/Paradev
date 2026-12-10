@@ -26,7 +26,7 @@ function FileMentionChip({ node, selected, deleteNode }: NodeViewProps) {
 					broken
 						? "border-destructive/30 bg-destructive/10 text-destructive/80 line-through"
 						: "border-border bg-muted text-foreground/90 hover:bg-muted/70",
-					!broken && selected && "ring-1 ring-primary/40",
+					!broken && selected && "bg-accent",
 				)}
 			>
 				<FileIcon fileName={fileName} className="size-3 shrink-0" />

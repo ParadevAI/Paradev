@@ -84,18 +84,10 @@ export const LastAccountFocused: Story = {
 			expanded: true,
 		});
 		const row = toggle.closest("[tabindex]");
-		const table = row?.parentElement;
-		if (!row || !table) throw new Error("Expected the expanded account row");
+		if (!row) throw new Error("Expected the expanded account row");
 
-		const rowStyle = getComputedStyle(row);
-		const tableStyle = getComputedStyle(table);
-		await expect(parseFloat(rowStyle.borderBottomLeftRadius)).toBe(
-			parseFloat(tableStyle.borderBottomLeftRadius) -
-				parseFloat(tableStyle.borderBottomWidth),
-		);
-		await expect(rowStyle.borderBottomRightRadius).toBe(
-			rowStyle.borderBottomLeftRadius,
-		);
+		await expect(document.activeElement).toBe(row);
+		await expect(getComputedStyle(row).boxShadow).toBe("none");
 	},
 };
 

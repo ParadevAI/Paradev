@@ -7,7 +7,7 @@ function zoneRect(canvasElement: HTMLElement): {
 	zone: DOMRect;
 } {
 	const frame = canvasElement.querySelector("[data-drop-frame]");
-	const zone = frame?.querySelector(".border-2");
+	const zone = frame?.querySelector(".bg-primary\\/20");
 	if (!frame || !zone) throw new Error("The drop zone is not drawn");
 	return {
 		frame: frame.getBoundingClientRect(),

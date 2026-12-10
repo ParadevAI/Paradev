@@ -279,7 +279,7 @@ export function AddVariablesForm({
 			aria-label={t({ message: "Add environment variables" })}
 			className={cn(
 				"flex flex-col rounded-lg border border-border/70 transition-colors",
-				isDragOver && "border-dashed border-primary/50 bg-primary/5",
+				isDragOver && "bg-primary/5",
 			)}
 			onDragLeave={() => setIsDragOver(false)}
 			onDragOver={(e) => {

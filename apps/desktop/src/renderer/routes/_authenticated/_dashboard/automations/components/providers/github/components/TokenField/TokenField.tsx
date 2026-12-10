@@ -102,7 +102,7 @@ export function TokenField({
 					event.preventDefault();
 					inputRef.current?.focus();
 				}}
-				className="flex w-full cursor-text flex-wrap items-center gap-1 rounded-[6px] border border-input px-1.5 py-1.5 text-left focus-within:ring-1 focus-within:ring-ring"
+				className="flex w-full cursor-text flex-wrap items-center gap-1 rounded-[6px] border border-input px-1.5 py-1.5 text-left focus-within:border-ring"
 			>
 				{values.map((value) => (
 					<span

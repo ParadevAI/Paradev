@@ -334,11 +334,7 @@ export function Pane<TData>({
 					className={
 						isCards
 							? `@container/pane-header relative flex h-full w-full ${minimumSizeClassName} flex-col overflow-hidden bg-background outline-none${flush ? "" : " rounded-[10px] border border-border"}`
-							: `@container/pane-header relative flex h-full w-full ${minimumSizeClassName} flex-col overflow-hidden border-2 outline-none transition-colors duration-150 ${
-									isActive && parentDirection !== null
-										? "border-primary/15"
-										: "border-transparent"
-								}`
+							: `@container/pane-header relative flex h-full w-full ${minimumSizeClassName} flex-col overflow-hidden border-2 border-transparent outline-none`
 					}
 					onPointerDownCapture={context.actions.focus}
 				>

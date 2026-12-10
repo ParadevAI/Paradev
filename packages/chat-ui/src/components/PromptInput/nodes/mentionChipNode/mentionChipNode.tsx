@@ -26,7 +26,7 @@ function MentionChipComponent({
 			<span
 				data-mention-chip
 				data-selected={isSelected || undefined}
-				className="cursor-pointer select-none rounded-[4px] data-[selected]:ring-1 data-[selected]:ring-ring"
+				className="cursor-pointer select-none rounded-[4px]"
 			>
 				{custom}
 			</span>

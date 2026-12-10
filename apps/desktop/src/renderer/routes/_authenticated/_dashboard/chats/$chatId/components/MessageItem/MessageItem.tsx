@@ -173,7 +173,7 @@ export const MessageItem = memo(function MessageItem({
 						mine ? MINE : THEIRS,
 						!first && (mine ? "rounded-tr-md" : "rounded-tl-md"),
 						isSending && "opacity-60",
-						isHighlighted && "ring-2 ring-highlight/60",
+						isHighlighted && "bg-highlight/25",
 					)}
 				>
 					{message.replyTo && (

@@ -375,7 +375,7 @@ describe("a Slack row whose integration is not connected", () => {
  *   ⌗ [Any message ▾] from Anyone in [Select channels ▾](!)
  */
 describe("a Slack row a save was refused on", () => {
-	const MARK = "ring-amber-500/50";
+	const MARK = "bg-amber-500/15";
 	const refused = () =>
 		row(message(), {
 			problems: [{ index: 0, field: "channels", message: "Choose a channel" }],
