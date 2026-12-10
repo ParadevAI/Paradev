@@ -86,7 +86,7 @@ export const DetailsOverTwoLines: Story = {
 		await userEvent.click(body.getByRole("textbox", { name: "Prompt" }));
 		await userEvent.keyboard("Fails once in ten runs{Enter}Only on CI");
 		await expect(args.onCreate).not.toHaveBeenCalled();
-		await userEvent.click(body.getByRole("button", { name: "Add task" }));
+		await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
 		await waitFor(() =>
 			expect(args.onCreate).toHaveBeenCalledWith(
 				expect.objectContaining({
@@ -97,5 +97,19 @@ export const DetailsOverTwoLines: Story = {
 				}),
 			),
 		);
+		await expect(args.onCreate).toHaveBeenCalledTimes(1);
+	},
+};
+
+export const ShortcutFromTitle: Story = {
+	args: { initial: { title: "Fix the flaky relay test", description: "" } },
+	play: async ({ args }) => {
+		const element = await dialog();
+		await waitFor(() => expect(element).toBeVisible());
+		await userEvent.click(
+			within(element).getByPlaceholderText("What needs doing"),
+		);
+		await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+		await waitFor(() => expect(args.onCreate).toHaveBeenCalledTimes(1));
 	},
 };
