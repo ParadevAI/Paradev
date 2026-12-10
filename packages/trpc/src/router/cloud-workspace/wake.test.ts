@@ -464,7 +464,8 @@ describe("markSandboxUnavailable", () => {
 describe("a drive-layout wake", () => {
 	const calls: string[] = [];
 	let onlyIfRunning: boolean | undefined;
-	let box: "running" | "stopped" | "gone" | "crashed" = "stopped";
+	let box: "running" | "stopped" | "gone" | "unresumable" | "crashed" =
+		"stopped";
 	let moveWins = true;
 	let refused = false;
 	let moveWhere = { sql: "", params: [] as unknown[] };
@@ -495,6 +496,13 @@ describe("a drive-layout wake", () => {
 			onlyIfRunning = args.onlyIfRunning;
 			wokenBox = args.providerSandboxId;
 			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
+			if (box === "unresumable")
+				throw new sandbox.SandboxUnavailableError(
+					"ws-box",
+					new APIError(new Response(null, { status: 410 }), {
+						json: { error: { code: "snapshot_not_found" } },
+					}),
+				);
 			if (box === "crashed")
 				throw new sandbox.SandboxCrashedError("ws-box", {
 					edge: "not listening",
@@ -693,6 +701,20 @@ describe("a drive-layout wake", () => {
 		]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 		expect(writeWhere.params).toEqual([ROW.id, "ws-box"]);
+	});
+
+	test("a box that stopped under the wake with nothing to resume is replaced under a new name", async () => {
+		box = "unresumable";
+		await wakeCloudWorkspace(ROW);
+		expect(calls).toEqual([
+			"settle",
+			"authorize",
+			"move",
+			"create a new box",
+			"delete ws-box",
+			"write sandboxUrl,bootAgentCredentialDigest",
+		]);
+		expect(movedTo).not.toBe("ws-box");
 	});
 
 	test("a wake during provision boots the running box again and never stops or replaces it", async () => {

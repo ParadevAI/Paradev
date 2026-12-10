@@ -1023,10 +1023,21 @@ export async function wakeSandbox(args: {
 			sessionId: sessionIdOf(sandbox),
 		};
 	} catch (error) {
+		if (args.onlyIfRunning && hasNothingToResume(error)) return null;
 		if (isUnavailable(error))
 			throw new SandboxUnavailableError(args.providerSandboxId, error);
 		throw error;
 	}
+}
+
+/** A box made without `persistent` stopped under the call, and the SDK tried to resume it. */
+function hasNothingToResume(error: unknown): boolean {
+	return (
+		error instanceof APIError &&
+		(error.response.status === 400 || error.response.status === 410) &&
+		(error.json as { error?: { code?: string } } | undefined)?.error?.code ===
+			"snapshot_not_found"
+	);
 }
 
 /**
