@@ -17,7 +17,7 @@ const REPLACEMENT_TIMEOUT_MS = 30_000;
 export function useReplacementHold(
 	hostUrl: string | null,
 	host: ChatHost | null,
-): (replacement: string) => Promise<boolean> {
+): (replacement: string) => Promise<void> {
 	const { t } = useLingui();
 	const stopped = t({
 		message: "The agent stopped while resuming the conversation.",
@@ -27,12 +27,9 @@ export function useReplacementHold(
 	hostRef.current = host;
 	const [held, setHeld] = useState<{
 		replacement: string;
-		resolve: (open: boolean) => void;
+		resolve: () => void;
 		reject: (error: Error) => void;
 	} | null>(null);
-	const heldRef = useRef(held);
-	heldRef.current = held;
-	useEffect(() => () => heldRef.current?.resolve(false), []);
 	const { data } = useQuery({
 		queryKey: ["chat-replacement", hostUrl, held?.replacement],
 		queryFn:
@@ -53,7 +50,7 @@ export function useReplacementHold(
 			if (!current) return;
 			setHeld(null);
 			if (error) held.reject(error);
-			else held.resolve(true);
+			else held.resolve();
 		};
 		const step = replacementStep(data);
 		if (step === "dead") {
@@ -81,10 +78,9 @@ export function useReplacementHold(
 	}, [held, data, hostUrl, stopped]);
 	return useCallback(
 		(replacement: string) =>
-			new Promise<boolean>((resolve, reject) => {
-				heldRef.current?.resolve(false);
-				setHeld({ replacement, resolve, reject });
-			}),
+			new Promise<void>((resolve, reject) =>
+				setHeld({ replacement, resolve, reject }),
+			),
 		[],
 	);
 }
