@@ -470,6 +470,10 @@ describe("a drive-layout wake", () => {
 	let writeWhere = { sql: "", params: [] as unknown[] };
 	let movedTo: unknown;
 	let bootsUnderWay = 0;
+	let joinedStatus = "awake";
+	let winnerBoot: string | null = null;
+	let createFails = false;
+	const openBoots = new Set<string>();
 	let wokenBox: unknown;
 	let sleeps = 0;
 	stub(sandbox.systemClock, {
@@ -509,6 +513,7 @@ describe("a drive-layout wake", () => {
 		},
 		provisionOnDrive: async ({ name }: { name: string }) => {
 			calls.push(`create ${name === "ws-box" ? "ws-box" : "a new box"}`);
+			if (createFails) throw new sandbox.CloudWorkspaceNotStartedError();
 			return {
 				hostTarget: "https://new.test",
 				answer: { stamps: [] },
@@ -532,7 +537,19 @@ describe("a drive-layout wake", () => {
 		authorizeBoot: async () => {
 			calls.push("authorize");
 			if (refused) throw new Error("usage refused");
-			return { bootId: null };
+			if (winnerBoot) openBoots.add(winnerBoot);
+			return { bootId: winnerBoot };
+		},
+		attachBootSession: async () => {
+			calls.push("attach");
+		},
+		releaseBoot: async (
+			bootId: string,
+			_cause: string,
+			options: { onlyUnattached?: boolean },
+		) => {
+			calls.push(`release ${bootId} onlyUnattached=${options?.onlyUnattached}`);
+			openBoots.delete(bootId);
 		},
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
@@ -543,11 +560,14 @@ describe("a drive-layout wake", () => {
 					limit: async () => {
 						calls.push("read boots");
 						bootsUnderWay -= 1;
-						return bootsUnderWay >= 0 ? [{ id: "boot_other" }] : [];
+						if (bootsUnderWay >= 0) return [{ id: "boot_other" }];
+						return [...openBoots].map((id) => ({ id }));
 					},
 					// biome-ignore lint/suspicious/noThenProperty: the builder is awaited directly too
 					then: (resolve: (rows: unknown[]) => void) =>
-						resolve([{ ...ROW, providerSandboxId: "ws-made" }]),
+						resolve([
+							{ ...ROW, providerSandboxId: "ws-made", status: joinedStatus },
+						]),
 				}),
 			}),
 		}),
@@ -606,6 +626,38 @@ describe("a drive-layout wake", () => {
 		]);
 		expect(sleeps).toBe(2);
 		expect(wokenBox).toBe("ws-made");
+	});
+
+	test("winner failed, joiner goes on at once", async () => {
+		box = "stopped";
+		winnerBoot = "boot_winner";
+		createFails = true;
+		await expect(
+			wakeCloudWorkspace({ ...ROW, workspaceDrive: "drive-ws" }),
+		).rejects.toBeInstanceOf(sandbox.CloudWorkspaceNotStartedError);
+		winnerBoot = null;
+		createFails = false;
+		expect(calls.slice(-3)).toEqual([
+			"create a new box",
+			"attach",
+			"release boot_winner onlyUnattached=true",
+		]);
+		calls.length = 0;
+		sleeps = 0;
+		await wakeCloudWorkspace({ ...ROW, workspaceDrive: "drive-ws" });
+		expect(sleeps).toBe(0);
+		expect(calls.slice(0, 3)).toEqual(["read boots", "settle", "authorize"]);
+	});
+
+	test("a joiner whose row was archived during the wait wakes nothing", async () => {
+		box = "running";
+		bootsUnderWay = 1;
+		joinedStatus = "archived";
+		await expect(
+			wakeCloudWorkspace({ ...ROW, workspaceDrive: "drive-ws" }),
+		).rejects.toBeInstanceOf(sandbox.CloudWorkspaceNotStartedError);
+		joinedStatus = "awake";
+		expect(calls).toEqual(["read boots", "read boots"]);
 	});
 
 	test("a usage refusal moves nothing: the row keeps naming its box", async () => {

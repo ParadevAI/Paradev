@@ -35,6 +35,7 @@ import {
 	authorizeBoot,
 	boxFor,
 	queueSettleWorkspace,
+	releaseBoot,
 	settleWorkspaceNow,
 } from "./meter";
 import { nextSandboxNameFor } from "./provision";
@@ -114,7 +115,10 @@ async function joinBootUnderWay(
 		.select()
 		.from(cloudWorkspaces)
 		.where(eq(cloudWorkspaces.id, row.id));
-	return current ?? row;
+	if (current?.status !== "awake" && current?.status !== "asleep") {
+		throw new CloudWorkspaceNotStartedError();
+	}
+	return current;
 }
 
 const BOOT_UNDER_WAY_POLL_MS = 500;
@@ -228,7 +232,12 @@ async function wake(
 			);
 		}
 		if (bootId) {
-			await attachBootSession({ bootId, providerSandboxId }).catch(() => {});
+			const failed = bootId;
+			await attachBootSession({ bootId: failed, providerSandboxId })
+				.then(() =>
+					releaseBoot(failed, "never_attached", { onlyUnattached: true }),
+				)
+				.catch(() => {});
 		}
 		// A call here resumed the box, and no boot meters that session.
 		if (resumed && isCloudUsageRefusal(error)) {
@@ -255,16 +264,6 @@ async function wake(
 	});
 	if (!woken) return null;
 	const { hostTarget, booted, rebooted, answer, expiresAt, sessionId } = woken;
-	if (bootId) {
-		await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
-			Sentry.captureException(error, { tags: controlTags(scope) }),
-		);
-	}
-	await recordBootTrace(
-		scope,
-		span,
-		rebooted && bootBeganSince(answer, wakeStartedAt) ? bootPhases(answer) : [],
-	);
 	const set: Partial<CloudWorkspaceRow> = {
 		...(hostTarget !== row.sandboxUrl ? { sandboxUrl: hostTarget } : {}),
 		...(booted || adoptSignIns
@@ -282,6 +281,16 @@ async function wake(
 				),
 			);
 	}
+	if (bootId) {
+		await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
+			Sentry.captureException(error, { tags: controlTags(scope) }),
+		);
+	}
+	await recordBootTrace(
+		scope,
+		span,
+		rebooted && bootBeganSince(answer, wakeStartedAt) ? bootPhases(answer) : [],
+	);
 	if (expiresAt) await recordSandboxAwake(row.id, { expiresAt, sessionId });
 	await scheduleRulesRefresh(row.id, rulesExpireAt);
 	if (rebooted) {

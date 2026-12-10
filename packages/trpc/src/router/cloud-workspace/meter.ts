@@ -274,15 +274,19 @@ type BootReleaseCause =
 	| "never_attached"
 	| "sandbox_lost";
 
+/** `onlyUnattached` leaves a boot a session attached to open. */
 export async function releaseBoot(
 	bootId: string,
 	cause: BootReleaseCause,
+	{ onlyUnattached = false }: { onlyUnattached?: boolean } = {},
 ): Promise<void> {
 	const [boot] = await db
 		.select()
 		.from(cloudWorkspaceBoots)
 		.where(eq(cloudWorkspaceBoots.id, bootId));
-	if (!boot || boot.stoppedAt) return;
+	if (!boot || boot.stoppedAt || (onlyUnattached && boot.vercelSessionId)) {
+		return;
+	}
 	const lockReleased = await releaseLock(boot);
 	const now = new Date();
 	const [released] = await db
@@ -294,7 +298,14 @@ export async function releaseBoot(
 			settleLeaseUntil: null,
 			endReason: sql`coalesce(${cloudWorkspaceBoots.endReason}, ${cause === "provision_failed" ? "failed" : "released"})`,
 		})
-		.where(eq(cloudWorkspaceBoots.id, bootId))
+		.where(
+			and(
+				eq(cloudWorkspaceBoots.id, bootId),
+				onlyUnattached
+					? isNull(cloudWorkspaceBoots.vercelSessionId)
+					: undefined,
+			),
+		)
 		.returning({
 			endReason: sql<CloudWorkspaceBootEndReason>`${cloudWorkspaceBoots.endReason}`,
 		});
