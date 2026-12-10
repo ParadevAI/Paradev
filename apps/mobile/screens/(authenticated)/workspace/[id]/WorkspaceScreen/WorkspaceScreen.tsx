@@ -739,10 +739,15 @@ export function WorkspaceScreen() {
 						...current,
 						[sessionId]: current[chat.sessionId] ?? chat.sessionId,
 					}));
-					const open = await holdReplacement(sessionId);
-					usePendingPromptsStore.getState().move(chat.sessionId, sessionId);
+					const prompts = usePendingPromptsStore.getState();
+					prompts.move(chat.sessionId, sessionId);
+					await holdReplacement(sessionId).catch((error: unknown) => {
+						prompts.move(sessionId, chat.sessionId);
+						throw error;
+					});
+					prompts.move(chat.sessionId, sessionId);
 					const tab = activeTabRef.current;
-					if (open && (tab === chat.sessionId || tab === sessionId))
+					if (tab === chat.sessionId || tab === sessionId)
 						openSession(sessionId);
 				})
 				.catch((error: unknown) =>
