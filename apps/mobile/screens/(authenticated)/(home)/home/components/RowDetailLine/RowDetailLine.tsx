@@ -23,7 +23,11 @@ export function RowDetailLine({
 				{parts.map((part, index) => (
 					<Text
 						key={part.key}
-						className={cn("text-[14px]", part.ink ?? "text-muted-foreground")}
+						className={cn(
+							"text-[14px]",
+							part.ink ?? "text-muted-foreground",
+							part.key === "diff" && "tabular-nums",
+						)}
 					>
 						{index > 0 ? " · " : null}
 						{part.text}
