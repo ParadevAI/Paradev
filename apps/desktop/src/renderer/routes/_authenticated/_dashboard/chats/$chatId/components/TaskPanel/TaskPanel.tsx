@@ -22,7 +22,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { useEffect, useState } from "react";
+import { type RefObject, useEffect, useState } from "react";
 import {
 	LuChevronLeft,
 	LuEllipsis,
@@ -48,6 +48,8 @@ import {
 	useTaskPanelWidthStore,
 } from "./stores/taskPanelWidthStore";
 
+const MIN_CHAT_THREAD_WIDTH = 320;
+
 const ACTION =
 	"flex size-7 items-center justify-center rounded-md text-muted-foreground hover:bg-fill-hover hover:text-foreground";
 
@@ -61,6 +63,8 @@ interface TaskPanelProps {
 	/** Returns to the chat's task list, when the task was opened from it. */
 	onBack?: () => void;
 	onClose: () => void;
+	/** The row that holds the thread and this panel: the panel leaves the thread room in it. */
+	containerRef: RefObject<HTMLElement | null>;
 }
 
 /**
@@ -77,6 +81,7 @@ export function TaskPanel({
 	now,
 	onBack,
 	onClose,
+	containerRef,
 }: TaskPanelProps) {
 	const { t } = useLingui();
 	const [title, setTitle] = useState(task.title);
@@ -94,22 +99,42 @@ export function TaskPanel({
 	const done = task.status === "done";
 	const width = useTaskPanelWidthStore((store) => store.width);
 	const setWidth = useTaskPanelWidthStore((store) => store.setWidth);
+	const [containerWidth, setContainerWidth] = useState<number | null>(null);
+	useEffect(() => {
+		const container = containerRef.current;
+		if (!container) return;
+		const observer = new ResizeObserver(([entry]) => {
+			if (entry) setContainerWidth(entry.contentRect.width);
+		});
+		observer.observe(container);
+		return () => observer.disconnect();
+	}, [containerRef]);
+	const maxWidth =
+		containerWidth === null
+			? MAX_TASK_PANEL_WIDTH
+			: Math.min(
+					MAX_TASK_PANEL_WIDTH,
+					Math.max(
+						MIN_TASK_PANEL_WIDTH,
+						containerWidth - MIN_CHAT_THREAD_WIDTH,
+					),
+				);
 
 	return (
 		<ResizablePanel
-			width={width}
+			width={Math.min(width, maxWidth)}
 			onWidthChange={setWidth}
+			commitOnRelease
 			minWidth={MIN_TASK_PANEL_WIDTH}
-			maxWidth={MAX_TASK_PANEL_WIDTH}
+			maxWidth={maxWidth}
 			handleSide="left"
 			onDoubleClickHandle={() => setWidth(DEFAULT_TASK_PANEL_WIDTH)}
-			className="max-w-[60%]"
 		>
 			<aside className="flex h-full flex-col">
 				<div
 					className={cn(
 						"flex h-12 shrink-0 items-center gap-1.5 pr-3",
-						onBack ? "pl-2" : "pl-4",
+						onBack ? "pl-3" : "pl-4",
 					)}
 				>
 					{onBack && (
