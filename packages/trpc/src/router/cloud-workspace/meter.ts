@@ -44,7 +44,6 @@ import {
 } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import { controlTags, logControl } from "../../lib/control-log";
-import { nudge } from "../../lib/realtime";
 import {
 	type ActiveWorkspaceSandbox,
 	findSandboxSession,
@@ -149,7 +148,8 @@ async function reserveLock(
 	const full = await lock(reservation(memoryMb));
 	const rest = full.allowed ? 0 : remainingOf(full);
 	if (rest <= 0) return { ...full, stopAt: null };
-	const partial = await lock(rest);
+	const partial = await lock(rest).catch(() => null);
+	if (!partial) return { ...full, stopAt: null };
 	return {
 		...partial,
 		stopAt: partial.allowed
@@ -537,6 +537,7 @@ async function recordUsage(
 	const { amount } = window;
 	const properties = usageProperties(boot, window.user);
 	const lockId = lockIdFor(boot.id, boot.lockSeq);
+	let releaseAfterTrack = false;
 	if (boot.lockOpen) {
 		try {
 			await autumnClient.balances.finalize(
@@ -551,10 +552,13 @@ async function recordUsage(
 				return recordSentUsage(boot, BOX_GB_MINUTES_FEATURE_ID, window);
 			}
 			if (error.statusCode >= 500) throw error;
-			Sentry.captureException(error, {
-				tags: bootTags(boot),
-				extra: { lockId },
-			});
+			releaseAfterTrack = error.body.includes("insufficient_balance");
+			if (!releaseAfterTrack) {
+				Sentry.captureException(error, {
+					tags: bootTags(boot),
+					extra: { lockId },
+				});
+			}
 		}
 	}
 	if (amount <= 0) return null;
@@ -574,6 +578,7 @@ async function recordUsage(
 		if (!(error instanceof AutumnError && error.statusCode === 409))
 			throw error;
 	}
+	if (releaseAfterTrack) await releaseLock(boot);
 	return recordSentUsage(boot, BOX_GB_MINUTES_FEATURE_ID, window);
 }
 
@@ -628,8 +633,8 @@ async function recordActiveCpu(boot: Boot, window: UsageWindow) {
  */
 export async function settleBoot(
 	bootId: string,
-): Promise<"renewed" | "warned" | "stopped" | "closed" | "skipped"> {
-	const boot = await claimSettle(bootId);
+): Promise<"renewed" | "stopped" | "closed" | "skipped"> {
+	let boot = await claimSettle(bootId);
 	if (!boot) return "skipped";
 	if (
 		boot.stoppedAt &&
@@ -649,7 +654,6 @@ export async function settleBoot(
 					.select({
 						providerSandboxId: cloudWorkspaces.providerSandboxId,
 						createdByUserId: cloudWorkspaces.createdByUserId,
-						usageStopAt: cloudWorkspaces.usageStopAt,
 						userName: users.name,
 						userEmail: users.email,
 					})
@@ -666,11 +670,19 @@ export async function settleBoot(
 					bootId,
 					providerSandboxId: workspace.providerSandboxId,
 				});
-				await clearLease(bootId);
-				return "skipped";
+				const [attached] = await db
+					.select()
+					.from(cloudWorkspaceBoots)
+					.where(eq(cloudWorkspaceBoots.id, bootId));
+				if (!attached?.vercelSessionId || attached.stoppedAt) {
+					await clearLease(bootId);
+					return "skipped";
+				}
+				boot = attached;
+			} else {
+				await releaseBoot(bootId, "never_attached");
+				return "closed";
 			}
-			await releaseBoot(bootId, "never_attached");
-			return "closed";
 		}
 		const found = workspace
 			? await findSandboxSession(
@@ -736,9 +748,6 @@ export async function settleBoot(
 							: sql`coalesce(${cloudWorkspaceBoots.endReason}, ${session.timedOut ? "idle" : "unknown"})`,
 				})
 				.where(eq(cloudWorkspaceBoots.id, bootId));
-			if (workspace?.usageStopAt && !(await otherOpenBoot(boot))) {
-				await setUsageStopAt(boot, null);
-			}
 			return "closed";
 		}
 
@@ -764,20 +773,13 @@ export async function settleBoot(
 			organizationId: boot.organizationId,
 			bootId,
 		};
-		if (renewal.stopAt) {
-			await scheduleUsageStop(scope, renewal.stopAt);
-			return "warned";
-		}
-		if (renewal.allowed) {
-			if (workspace.usageStopAt) await setUsageStopAt(boot, null);
-			return "renewed";
-		}
+		if (renewal.stopAt) await scheduleUsageStop(scope, renewal.stopAt);
+		if (renewal.allowed) return "renewed";
 		const stopped = await stopSandbox(workspace.providerSandboxId);
 		await recordBoxStopped(scope, {
 			sessionId: stopped.sessionId ?? boot.vercelSessionId,
 			reason: "usage_limit",
 		});
-		await setUsageStopAt(boot, null);
 		logControl("meter.cap_stopped", scope, { source: "settle" }, "warn");
 		return "stopped";
 	} catch (error) {
@@ -801,42 +803,13 @@ async function openBootIds(cloudWorkspaceId?: string): Promise<string[]> {
 	return rows.map((row) => row.id);
 }
 
-async function otherOpenBoot(boot: Boot): Promise<boolean> {
-	if (!boot.cloudWorkspaceId) return false;
-	const [other] = await db
-		.select({ id: cloudWorkspaceBoots.id })
-		.from(cloudWorkspaceBoots)
-		.where(
-			and(
-				eq(cloudWorkspaceBoots.cloudWorkspaceId, boot.cloudWorkspaceId),
-				ne(cloudWorkspaceBoots.id, boot.id),
-				isNull(cloudWorkspaceBoots.stoppedAt),
-			),
-		)
-		.limit(1);
-	return Boolean(other);
-}
-
 async function scheduleUsageStop(
 	scope: { cloudWorkspaceId: string; organizationId: string; bootId: string },
 	stopAt: Date,
 ): Promise<void> {
-	await setUsageStopAt(scope, stopAt);
 	const stopInMs = stopAt.getTime() - Date.now();
 	logControl("meter.cap_reached", scope, { stop_in_ms: stopInMs }, "warn");
 	await queueSettle(scope.bootId, Math.max(1, Math.ceil(stopInMs / 1000)));
-}
-
-async function setUsageStopAt(
-	boot: Pick<Boot, "organizationId" | "cloudWorkspaceId">,
-	at: Date | null,
-): Promise<void> {
-	if (!boot.cloudWorkspaceId) return;
-	await db
-		.update(cloudWorkspaces)
-		.set({ usageStopAt: at })
-		.where(eq(cloudWorkspaces.id, boot.cloudWorkspaceId));
-	nudge(boot.organizationId, "cloud_workspaces");
 }
 
 function queueSettle(bootId: string, delaySeconds?: number): Promise<void> {

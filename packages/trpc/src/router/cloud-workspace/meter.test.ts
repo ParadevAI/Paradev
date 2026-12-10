@@ -50,7 +50,6 @@ let autumnCalls: { method: string; params: unknown; headers?: unknown }[];
 let stopped: string[];
 let boxRunning: boolean;
 let tornDown: boolean;
-let usageStopAt: Date | null;
 let creatorId: string | null;
 let delayedSettles: number[];
 let updateMatches: boolean;
@@ -130,7 +129,6 @@ stub(db, {
 						organizationId: "org_1",
 						providerSandboxId: "ws-box",
 						createdByUserId: creatorId,
-						usageStopAt,
 						userName: "Ada Lovelace",
 						userEmail: "ada@example.com",
 					},
@@ -325,7 +323,6 @@ beforeEach(() => {
 	tornDown = false;
 	recordedAsleep = [];
 	endedBoots = [];
-	usageStopAt = null;
 	creatorId = "user_1";
 	delayedSettles = [];
 	openBoots = null;
@@ -521,7 +518,7 @@ describe("settleBoot", () => {
 	test("a box refused its next 30 minutes holds what is left under the same lock and is stopped when that runs out", async () => {
 		renewalAllowed = false;
 		remaining = 20 * 16;
-		expect(await settleBoot("boot_1")).toBe("warned");
+		expect(await settleBoot("boot_1")).toBe("renewed");
 		expect(stopped).toEqual([]);
 		const checks = autumnCalls
 			.filter((call) => call.method === "check")
@@ -534,9 +531,6 @@ describe("settleBoot", () => {
 		expect(writes).toContainEqual(
 			expect.objectContaining({ lockSeq: 1, lockOpen: true }),
 		);
-		const stopAt = writes.find((write) => "usageStopAt" in write)
-			?.usageStopAt as Date;
-		expect((stopAt.getTime() - Date.now()) / MINUTE).toBeCloseTo(20, 1);
 		expect(delayedSettles).toEqual([1200]);
 	});
 
@@ -596,29 +590,53 @@ describe("settleBoot", () => {
 	test.each([
 		["nothing is left", 0, false],
 		["another box took the rest first", 20 * 16, true],
-	])("a refused box is stopped at once when %s, recorded asleep for the session it stopped, and the warning cleared", async (_, left, taken) => {
+	])("a refused box is stopped at once when %s, and recorded asleep for the session it stopped", async (_, left, taken) => {
 		renewalAllowed = false;
 		remaining = left;
 		restRefused = taken;
-		usageStopAt = new Date(NOW + 5 * MINUTE);
 		expect(await settleBoot("boot_1")).toBe("stopped");
 		expect(stopped).toEqual(["ws-box"]);
 		expect(recordedAsleep).toEqual([["ws_1", { sessionId: "session_1" }]]);
-		expect(writes.at(-1)).toEqual({ usageStopAt: null });
 	});
 
-	test("a raised limit during the grace clears the warning and keeps the box running", async () => {
-		usageStopAt = new Date(NOW + 5 * MINUTE);
-		expect(await settleBoot("boot_1")).toBe("renewed");
-		expect(stopped).toEqual([]);
-		expect(writes.at(-1)).toEqual({ usageStopAt: null });
+	test("a settle that attaches the session goes on to settle it, so a box past its hold is stopped", async () => {
+		boot = { ...boot, vercelSessionId: null };
+		openBoots = [{ ...boot, vercelSessionId: "sess_1" }];
+		renewalAllowed = false;
+		expect(await settleBoot("boot_1")).toBe("stopped");
+		expect(stopped).toEqual(["ws-box"]);
 	});
 
-	test("an old boot closing after a restart leaves the new boot's stop deadline alone", async () => {
-		usageStopAt = new Date(NOW + 5 * MINUTE);
-		session = { ...(session as BoxSession), endedAt: NOW - MINUTE };
-		expect(await settleBoot("boot_1")).toBe("closed");
-		expect(writes).not.toContainEqual({ usageStopAt: null });
+	test("minutes above the hold with nothing else free are tracked in full, then the lock is released", async () => {
+		const insufficient = autumnError(
+			400,
+			'{"code":"insufficient_balance","message":"Insufficient balance"}',
+		);
+		duringFinalize = () => {
+			finalizeError =
+				autumnCalls.filter((call) => call.method === "finalize").length === 1
+					? insufficient
+					: null;
+		};
+		await settleBoot("boot_1");
+		expect(
+			autumnCalls
+				.filter((call) => call.method !== "check")
+				.map((call) => [call.method, call.params, call.headers]),
+		).toMatchObject([
+			["finalize", { lockId: "boot_1:0", action: "confirm" }, {}],
+			[
+				"track",
+				{
+					featureId: "box_gb_minutes",
+					value: expect.closeTo(160, 0),
+					overageBehavior: "overflow",
+				},
+				{ "Idempotency-Key": `boot_1:0:track:${NOW - 10 * MINUTE}` },
+			],
+			["finalize", { lockId: "boot_1:0", action: "release" }, undefined],
+		]);
+		expect(reported).toEqual([]);
 	});
 
 	test("renewals carry the owner and finalization inherits its reservation attribution", async () => {
@@ -1108,9 +1126,6 @@ describe("the last minutes of a balance", () => {
 			{ requiredBalance: 320, lock: { lockId: `${bootId}:0` } },
 		]);
 		expect(writes[0]).toMatchObject({ id: bootId, lockOpen: true });
-		const stopAt = writes.find((write) => "usageStopAt" in write)
-			?.usageStopAt as Date;
-		expect((stopAt.getTime() - Date.now()) / MINUTE).toBeCloseTo(20, 1);
 		expect(delayedSettles).toEqual([1200]);
 	});
 });
