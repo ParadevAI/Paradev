@@ -26,6 +26,13 @@ export function useCheckoutReturn({
 	useEffect(() => {
 		activeOrgIdRef.current = activeOrgId;
 	}, [activeOrgId]);
+	const mountedRef = useRef(true);
+	useEffect(() => {
+		mountedRef.current = true;
+		return () => {
+			mountedRef.current = false;
+		};
+	}, []);
 
 	useEffect(() => {
 		if (checkout !== "success" || !activeOrgId) return;
@@ -43,7 +50,9 @@ export function useCheckoutReturn({
 			attempts: PLAN_POLL_ATTEMPTS,
 			delayMs: PLAN_POLL_DELAY_MS,
 		}).then((updated) => {
-			if (activeOrgIdRef.current !== organization) return;
+			if (!mountedRef.current || activeOrgIdRef.current !== organization) {
+				return;
+			}
 			void utils.billing.invalidate();
 			if (updated) {
 				toast.success(t({ message: "Plan updated" }), {
