@@ -11,6 +11,7 @@ import {
 	getPresetIcon,
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
+import { AgentAccounts } from "renderer/routes/_authenticated/components/AgentAccounts";
 import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
 import { useAgentAccountRows } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useAgentAccountRows";
 import { routerAccountId } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
@@ -18,6 +19,7 @@ import {
 	isManagedAgent,
 	visibleQuotaAgents,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { LeaderboardCard } from "../LeaderboardCard";
 import { UsageHistorySection } from "../UsageHistorySection";
@@ -31,24 +33,15 @@ export function UsageView({
 	focusedAccountKey?: string;
 	focusedAgent?: string;
 }) {
-	const {
-		quotaQuery,
-		routerQuery,
-		localAccounts,
-		accountsFor,
-		refresh,
-		isRefreshing,
-	} = useAgentAccountRows(hostUrl);
+	const { quotaQuery, routerQuery, accounts, refresh, isRefreshing } =
+		useAgentAccountRows(hostUrl);
 	const cloudEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isDark = useIsDarkTheme();
 	const [hideEmails, setHideEmails] = useState(false);
+	const { activeHostUrl } = useLocalHostService();
+	const managesAccounts = hostUrl !== null && hostUrl === activeHostUrl;
 
-	const accounts = visibleQuotaAgents(localAccounts).flatMap((agent) =>
-		isManagedAgent(agent)
-			? accountsFor(agent)
-			: localAccounts.filter((account) => account.agent === agent),
-	);
 	const isBusy = quotaQuery.isFetching || isRefreshing;
 
 	return (
@@ -86,7 +79,7 @@ export function UsageView({
 				</Button>
 			</div>
 
-			{routerQuery.isError && (
+			{routerQuery.isError && !managesAccounts && (
 				<p className="text-xs text-muted-foreground">
 					<Trans>Can't load your Paradev accounts right now.</Trans>
 				</p>
@@ -97,6 +90,27 @@ export function UsageView({
 				const agentAccounts = accounts.filter(
 					(account) => account.agent === agent,
 				);
+				const focused =
+					!focusedAgent || focusedAgent === agent
+						? focusedAccountKey
+						: undefined;
+				if (isManagedAgent(agent) && managesAccounts) {
+					return (
+						<AgentAccounts
+							key={agent}
+							agent={agent}
+							cloudEnabled={cloudEnabled}
+							title={
+								<>
+									{icon && <img src={icon} alt="" className="size-3.5" />}
+									{QUOTA_AGENT_LABELS[agent]}
+								</>
+							}
+							hideEmails={hideEmails}
+							focusedAccountKey={focused}
+						/>
+					);
+				}
 				return (
 					<section key={agent} className="space-y-2">
 						<div className="flex items-center gap-1.5">
@@ -126,11 +140,7 @@ export function UsageView({
 										(account) => routerAccountId(account) !== null,
 									))
 							}
-							focusedAccountKey={
-								!focusedAgent || focusedAgent === agent
-									? focusedAccountKey
-									: undefined
-							}
+							focusedAccountKey={focused}
 						/>
 					</section>
 				);

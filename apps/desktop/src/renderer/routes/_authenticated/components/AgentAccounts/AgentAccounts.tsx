@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
-import { useCallback, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -28,9 +28,15 @@ import { type AccountAgent, isManagedAgent } from "./utils/visibleQuotaAgents";
 export function AgentAccounts({
 	agent,
 	cloudEnabled,
+	title,
+	hideEmails = false,
+	focusedAccountKey,
 }: {
 	agent: AccountAgent;
 	cloudEnabled: boolean;
+	title?: ReactNode;
+	hideEmails?: boolean;
+	focusedAccountKey?: string;
 }) {
 	const { t } = useLingui();
 	const { activeHostUrl: hostUrl } = useLocalHostService();
@@ -161,8 +167,8 @@ export function AgentAccounts({
 	return (
 		<section className="space-y-2">
 			<div>
-				<h3 className="text-sm font-medium">
-					<Trans>Accounts</Trans>
+				<h3 className="flex items-center gap-1.5 text-sm font-medium">
+					{title ?? <Trans>Accounts</Trans>}
 				</h3>
 				<p className="text-xs text-muted-foreground">
 					{managedAgent ? (
@@ -214,6 +220,8 @@ export function AgentAccounts({
 								]
 				}
 				addDisabled={!hostUrl}
+				hideEmails={hideEmails}
+				focusedAccountKey={focusedAccountKey}
 				showLocalTag={cloudEnabled || hasRouterAccounts}
 				actionsFor={(account) => {
 					const id = routerAccountId(account);
