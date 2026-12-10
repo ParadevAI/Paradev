@@ -146,7 +146,8 @@ case "${1:-}" in
 		timeout 120 bash -c 'until [ -f "$1" ]; do sleep 1; done' _ "${SUPERSET_RUN_DIR}/host-service.ready" || :
 		ionice -c 3 -p $$ || :
 		renice -n 19 -p $$ > /dev/null || :
-		entries="$(find "$TRASH" -mindepth 1 -maxdepth 1 2> /dev/null | wc -l)"
+		entries=0
+		[ ! -d "$TRASH" ] || entries="$(find "$TRASH" -mindepth 1 -maxdepth 1 | wc -l)"
 		started="$(date +%s%3N)"
 		if empty_trash; then result=emptied; else result=failed; fi
 		printf '%s overlay.trash.%s entries=%s ms=%s\n' "$(date +%s%3N)" "$result" "$entries" "$(($(date +%s%3N) - started))" >> "$SUPERSET_BOOT_LOG"

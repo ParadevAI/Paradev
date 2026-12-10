@@ -238,9 +238,9 @@ mv() { return 1; }`),
 		).toEqual({ status: 0, lines: ["1777", "0", "0"] });
 	});
 
-	test("the trash is emptied when the box refuses idle priority, and the boot log says so once", () => {
+	const emptyTrash = (trash: boolean) => {
 		const fs = mkdtempSync(join(tmpdir(), "ovl-empty-trash-"));
-		mkdirSync(join(fs, "trash/tmp.1/old"), { recursive: true });
+		if (trash) mkdirSync(join(fs, "trash/tmp.1/old"), { recursive: true });
 		writeFileSync(join(fs, "host-service.ready"), "");
 		const emptyTrash = /^empty_trash\(\) .*$/m.exec(overlayRoot)?.[0];
 		const start = overlayRoot.indexOf("\t__empty_trash)\n");
@@ -264,10 +264,22 @@ mv() { return 1; }`),
 				encoding: "utf8",
 			},
 		);
-		expect(result.status).toBe(0);
-		expect(readdirSync(join(fs, "trash"))).toEqual([]);
-		expect(readFileSync(join(fs, "boot.log"), "utf8")).toMatch(
-			/^\d+ overlay\.trash\.emptied entries=1 ms=\d+\n$/,
+		return {
+			status: result.status,
+			left: trash ? readdirSync(join(fs, "trash")) : [],
+			log: readFileSync(join(fs, "boot.log"), "utf8"),
+		};
+	};
+
+	test("the trash is emptied when the box refuses idle priority, and the boot log says so once", () => {
+		const { status, left, log } = emptyTrash(true);
+		expect({ status, left }).toEqual({ status: 0, left: [] });
+		expect(log).toMatch(/^\d+ overlay\.trash\.emptied entries=1 ms=\d+\n$/);
+	});
+
+	test("a drive's first boot, with no trash yet, still logs its line", () => {
+		expect(emptyTrash(false).log).toMatch(
+			/^\d+ overlay\.trash\.emptied entries=0 ms=\d+\n$/,
 		);
 	});
 
