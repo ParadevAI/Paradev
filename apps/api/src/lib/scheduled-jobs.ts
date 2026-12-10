@@ -1,6 +1,7 @@
 import * as Sentry from "@sentry/nextjs";
 import { armMissedChatTasks } from "@superset/trpc/chats-box";
 import { reconcileCloudWorkspaces } from "@superset/trpc/cloud-workspace-sandbox-expiry";
+import { renewExpiringSnapshots } from "@superset/trpc/cloud-workspace-snapshot-renewal";
 import {
 	isProductionDeployment,
 	queueDailyBuilds,
@@ -43,6 +44,12 @@ const scheduledJobs: Record<
 	"environment-daily-builds": {
 		cron: "0 9 * * *",
 		run: () => queueDailyBuilds(),
+		productionOnly: true,
+	},
+	// A preview shares production's database but not its Vercel project, so it cannot see these boxes.
+	"cloud-workspace-snapshot-renewal": {
+		cron: "45 6 * * *",
+		run: () => renewExpiringSnapshots(),
 		productionOnly: true,
 	},
 	"purge-expired-deletions": {

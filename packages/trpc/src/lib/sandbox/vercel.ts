@@ -185,6 +185,30 @@ async function getSandboxToWake(
 export const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
 	getSandboxToWake;
 
+/** When a stopped box's saved snapshot expires; null when it has none, it is gone, or it never expires. */
+export async function savedSnapshotExpiry(name: string): Promise<Date | null> {
+	const sandbox = await getSandbox(name);
+	if (sandbox?.status !== "stopped" || !sandbox.currentSnapshotId) return null;
+	const snapshot = await Snapshot.get({
+		...credentials(),
+		snapshotId: sandbox.currentSnapshotId,
+	});
+	return snapshot.status === "created" ? (snapshot.expiresAt ?? null) : null;
+}
+
+/** Restoring a snapshot into a fork renews its expiry. The fork runs nothing and is deleted. */
+export async function renewSavedSnapshot(name: string): Promise<void> {
+	const fork = await Sandbox.fork({
+		...credentials(),
+		sourceSandbox: name,
+		persistent: false,
+		networkPolicy: "deny-all",
+		timeout: 60_000,
+		tags: sandboxTags({ kind: SANDBOX_KINDS.internal }),
+	});
+	await fork.delete();
+}
+
 export interface SandboxEnvironment {
 	sourceKind: "image" | "fork";
 	sourceRef: string;
