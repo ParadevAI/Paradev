@@ -32,7 +32,11 @@ export const tasksUpdate = defineOperation({
 			.min(1)
 			.describe("Task UUID or slug, or a Linear identifier (e.g. ENG-123)."),
 		tracker: trackerInput,
-		title: z.string().min(1).optional(),
+		title: z
+			.string()
+			.min(1)
+			.optional()
+			.describe("Task title: short and imperative, about 4-5 words."),
 		description: z.string().nullish(),
 		statusId: z
 			.string()
