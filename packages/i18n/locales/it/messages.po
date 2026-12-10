@@ -582,11 +582,6 @@ msgstr "{0} su account propri, {1} su chiavi aziendali, {2} pagate da Paradev"
 msgid "{0} options"
 msgstr "Opzioni di {0}"
 
-#. placeholder {0}: invoice.purchase.planName
-#. placeholder {1}: invoice.purchase.seats
-msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
-msgstr "Piano {0}, {1, plural, one {# postazione} other {# postazioni}}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} progetti"

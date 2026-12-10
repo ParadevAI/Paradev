@@ -582,11 +582,6 @@ msgstr "{0} — на собственных аккаунтах, {1} — на к�
 msgid "{0} options"
 msgstr "Параметры {0}"
 
-#. placeholder {0}: invoice.purchase.planName
-#. placeholder {1}: invoice.purchase.seats
-msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
-msgstr "Тариф {0}, {1, plural, one {# место} few {# места} many {# мест} other {# места}}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} проектов"
