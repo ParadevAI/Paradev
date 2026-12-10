@@ -44,6 +44,7 @@ const PERSISTED_QUERY_PREFIXES = [
 	["cloud", "cloudWorkspace", "repositories"],
 	["host-service", "workspaces", "list"],
 	["host-service", "projects", "list"],
+	["host-agent-configs"],
 ] as const;
 
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
