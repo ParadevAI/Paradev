@@ -320,16 +320,39 @@ test("a socket in the root is left out of the upper and listed, so the copy side
 	expect(report.sockets).toEqual(["/root/.gnupg/S.gpg-agent"]);
 });
 
-test("a file the bundle installed and its .hash follow the image, whichever bundle the box last ran", () => {
-	const tool = "usr/local/bin/superset-overlay-root";
+test("a tool with a sidecar that today's image does not ship is copied and conflicts, not dropped", () => {
+	const tool = "usr/local/bin/superset-retired";
 	const { upper, report, dropped } = fixture(
-		"bundle-file",
-		(box) => write(box, `${tool}=spike ${tool}.hash=hs usr/local/bin/mine=m`),
+		"bundle-file-retired",
+		(box) => write(box, `${tool}=spike ${tool}.hash=hs`),
 		(image) => write(image, `${tool}=old ${tool}.hash=ho`),
 	);
-	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mine");
-	expect(report.conflicts).toEqual([]);
-	expect(dropped).toBe(`/${tool}\n/${tool}.hash\n`);
+	expect(upper.split(" ")).toEqual(
+		expect.arrayContaining([tool, `${tool}.hash`]),
+	);
+	expect(report.conflicts).toEqual([`/${tool}`, `/${tool}.hash`]);
+	expect(dropped).toBe("");
+});
+
+test("a user file with its own .hash, and a lone .hash, are copied", () => {
+	const { upper, dropped } = fixture("user-hash", (box) =>
+		write(
+			box,
+			"root/data/model.bin=m root/data/model.bin.hash=h etc/myapp/cfg=c etc/myapp/cfg.hash=h usr/local/bin/mytool=t usr/local/bin/mytool.hash=h srv/app/lone.hash=h",
+		),
+	);
+	expect(upper.split(" ")).toEqual(
+		expect.arrayContaining([
+			"root/data/model.bin",
+			"root/data/model.bin.hash",
+			"etc/myapp/cfg",
+			"etc/myapp/cfg.hash",
+			"usr/local/bin/mytool",
+			"usr/local/bin/mytool.hash",
+			"srv/app/lone.hash",
+		]),
+	);
+	expect(dropped).toBe("");
 });
 
 test("a link into a bundle tree where the old image had a file is the user's change and is copied", () => {
@@ -339,4 +362,20 @@ test("a link into a bundle tree where the old image had a file is the user's cha
 	});
 	expect(upper).toBe("usr usr/bin usr/bin/tool");
 	expect(dropped).toBe("");
+});
+
+test("a file the bundle installed after the old image was baked follows today's image; a file with no sidecar still conflicts", () => {
+	const tool = "usr/local/bin/superset-overlay-root";
+	const { upper, report } = fixture(
+		"bundle-file-new",
+		(box) =>
+			write(box, `${tool}=bundleA ${tool}.hash=ha usr/local/bin/plain=mine`),
+		(image) =>
+			write(
+				join(dirname(image), "today"),
+				`${tool}=bundleB ${tool}.hash=hb usr/local/bin/plain=today`,
+			),
+	);
+	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/plain");
+	expect(report.conflicts).toEqual(["/usr/local/bin/plain"]);
 });
