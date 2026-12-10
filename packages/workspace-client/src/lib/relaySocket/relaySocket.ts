@@ -101,7 +101,6 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 			: 0;
 
 	let unprobedDialPending = false;
-	let reconnects = 0;
 
 	const provider = async (): Promise<string> => {
 		const retryCount = socket?.retryCount ?? 0;
@@ -134,8 +133,7 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 			throw new Error("relay host offline");
 		}
 		if (opts.isStopped) {
-			const reconnectsBeforeProbe = reconnects;
-			if ((await opts.isStopped()) && reconnectsBeforeProbe === reconnects) {
+			if ((await opts.isStopped()) && epoch === probeEpoch) {
 				socket?.close(1000, "host stopped");
 				opts.onStopped?.();
 				throw new Error("host stopped");
@@ -164,7 +162,7 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 
 	const reconnect = socket.reconnect.bind(socket);
 	socket.reconnect = (code, reason) => {
-		reconnects++;
+		probeEpoch++;
 		cancelRetryWait?.();
 		reconnect(code, reason);
 	};

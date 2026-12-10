@@ -569,7 +569,7 @@ function getOrCreateConnection(
 
 /**
  * Dial the existing connection for `hostUrl` now, if there is one and it
- * isn't open. For the moment a client learns the host's endpoint or
+ * is neither open nor already dialing. For the moment a client learns the host's endpoint or
  * credentials changed (a host-service restart handing out a fresh port or
  * secret): the socket may be mid-backoff, or its last dial may have lost the
  * race against the credential update and been auth-rejected — either way the
@@ -579,7 +579,12 @@ function getOrCreateConnection(
  */
 export function reconnectEventBusIfDown(hostUrl: string): void {
 	const state = connections.get(hostUrl);
-	if (!state || state.status.state === "open") return;
+	if (
+		!state ||
+		state.status.state === "open" ||
+		state.status.state === "connecting"
+	)
+		return;
 	state.socket.reconnect(1000, "endpoint or credentials refreshed");
 	setConnectionStatus(state, { state: "connecting" });
 }
