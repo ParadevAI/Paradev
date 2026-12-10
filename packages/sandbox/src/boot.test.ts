@@ -287,6 +287,18 @@ exit 1
 		expect(read("boot.log")).toMatch(notKept("No space left on device"));
 	});
 
+	test("a failed copy whose cleanup also fails still boots", () => {
+		const { wake, read } = identity({
+			cp: `#!/bin/sh
+echo "cp: error writing: No space left on device" >&2
+exit 1
+`,
+			rm: "#!/bin/sh\nexit 1\n",
+		});
+		expect(wake("image")).toBe("booted\n");
+		expect(read("boot.log")).toMatch(notKept("No space left on device"));
+	});
+
 	test("a link in the upper is not followed onto the box's own disk", () => {
 		const { fs, wake, read } = identity();
 		mkdirSync(join(fs, "upper/var/lib"), { recursive: true });

@@ -111,7 +111,7 @@ keep_identity() {
 		[ "$path" = etc/machine-id ] || [ ! -s "$1/etc/machine-id" ] || from="$1/etc/machine-id"
 		[ -s "$from" ] || continue
 		if ! reason="$(copy_identity "$1" "$2" "$path" "$from" 2>&1)"; then
-			rm -f "$1/$path"
+			rm -f "$1/$path" 2> /dev/null || :
 			identity_not_kept "${reason##*: }"
 			return 0
 		fi
