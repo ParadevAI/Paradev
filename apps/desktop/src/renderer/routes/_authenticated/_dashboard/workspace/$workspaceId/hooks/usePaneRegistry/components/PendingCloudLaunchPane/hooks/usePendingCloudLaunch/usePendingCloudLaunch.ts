@@ -4,11 +4,14 @@ import type { RendererContext } from "@superset/panes";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { toast } from "@superset/ui/sonner";
 import { useWorkspaceClient } from "@superset/workspace-client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
-import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
+import {
+	provisionedSince,
+	provisioningSince,
+} from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
 import { attachCloudLaunch } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import {
 	type PaneViewerData,
@@ -43,10 +46,7 @@ export function usePendingCloudLaunch({
 	const provisioning = rowStatus === "provisioning";
 	const [sinceMs] = useState(() => provisioningSince(workspaceId));
 	const [nowMs, setNowMs] = useState(sinceMs);
-	const [readyAtMs, setReadyAtMs] = useState(provisioning ? null : sinceMs);
-	if (provisioning !== (readyAtMs === null)) {
-		setReadyAtMs(provisioning ? null : Date.now());
-	}
+	const provisionedAtMs = provisionedSince(workspaceId, provisioning);
 	const bindings = useTerminalAgentBindings(workspaceId, {
 		enabled: !!terminalId,
 	});
@@ -75,7 +75,7 @@ export function usePendingCloudLaunch({
 		),
 		terminalBinding: terminalId ? bindings.get(terminalId) : undefined,
 		sinceMs,
-		readyAtMs,
+		provisionedAtMs,
 		workspaceFailed:
 			!!rowStatus && !provisioning && !isLiveCloudWorkspaceStatus(rowStatus),
 		answeredAtMs,
@@ -126,8 +126,11 @@ export function usePendingCloudLaunch({
 
 	const launcher = useTerminalLauncher();
 	const [busy, setBusy] = useState(false);
+	const busyRef = useRef(false);
 	if (kind !== "failed") return undefined;
 	const openTerminal = () => {
+		if (busyRef.current) return;
+		busyRef.current = true;
 		setBusy(true);
 		launcher
 			.create()
@@ -145,7 +148,10 @@ export function usePendingCloudLaunch({
 					description: errorMessage(error),
 				}),
 			)
-			.finally(() => setBusy(false));
+			.finally(() => {
+				busyRef.current = false;
+				setBusy(false);
+			});
 	};
 	return { busy, onOpenTerminal: openTerminal };
 }

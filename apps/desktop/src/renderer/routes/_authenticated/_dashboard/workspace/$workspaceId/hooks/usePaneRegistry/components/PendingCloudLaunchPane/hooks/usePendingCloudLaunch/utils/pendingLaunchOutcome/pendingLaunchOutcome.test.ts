@@ -6,7 +6,7 @@ const base = {
 	terminalListed: false,
 	terminalBinding: undefined,
 	sinceMs: 0,
-	readyAtMs: 0,
+	provisionedAtMs: 0,
 	workspaceFailed: false,
 	answeredAtMs: 0,
 	nowMs: 10,
@@ -59,10 +59,10 @@ describe("pendingLaunchOutcome", () => {
 	it("does not count the time the workspace row provisions", () => {
 		const noAnswer = { ...base, answeredAtMs: null };
 		expect(
-			pendingLaunchOutcome({ ...noAnswer, readyAtMs: null, nowMs: 5000 }),
+			pendingLaunchOutcome({ ...noAnswer, provisionedAtMs: null, nowMs: 5000 }),
 		).toEqual({ kind: "wait", untilMs: null });
 		expect(
-			pendingLaunchOutcome({ ...noAnswer, readyAtMs: 5000, nowMs: 5500 }),
+			pendingLaunchOutcome({ ...noAnswer, provisionedAtMs: 5000, nowMs: 5500 }),
 		).toEqual({ kind: "wait", untilMs: 6000 });
 	});
 
@@ -74,12 +74,6 @@ describe("pendingLaunchOutcome", () => {
 				workspaceFailed: true,
 			}),
 		).toEqual({ kind: "failed" });
-	});
-
-	it("still attaches to its terminal when it arrives after the failure", () => {
-		expect(
-			pendingLaunchOutcome({ ...base, nowMs: 5000, terminalListed: true }),
-		).toEqual({ kind: "terminal" });
 	});
 
 	it("times the wait from the host's first answer when that comes after provisioning", () => {

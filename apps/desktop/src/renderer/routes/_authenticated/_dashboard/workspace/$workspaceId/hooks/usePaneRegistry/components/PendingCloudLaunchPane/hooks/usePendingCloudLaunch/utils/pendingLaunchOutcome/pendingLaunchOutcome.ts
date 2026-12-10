@@ -15,7 +15,7 @@ export function pendingLaunchOutcome({
 	terminalListed,
 	terminalBinding,
 	sinceMs,
-	readyAtMs,
+	provisionedAtMs,
 	workspaceFailed,
 	answeredAtMs,
 	nowMs,
@@ -28,9 +28,7 @@ export function pendingLaunchOutcome({
 	/** The agent binding on `terminalId`, live or ended. */
 	terminalBinding: { chatSessionId?: string | null } | undefined;
 	sinceMs: number;
-	/** When the workspace row stopped provisioning; null while it provisions. */
-	readyAtMs: number | null;
-	/** The workspace row left provisioning for a status that is not live. */
+	provisionedAtMs: number | null;
 	workspaceFailed: boolean;
 	answeredAtMs: number | null;
 	nowMs: number;
@@ -42,11 +40,11 @@ export function pendingLaunchOutcome({
 		return { kind: "chat", sessionId: terminalBinding.chatSessionId };
 	if (terminalListed || terminalBinding) return { kind: "terminal" };
 	if (workspaceFailed) return { kind: "failed" };
-	if (answeredAtMs === null && readyAtMs === null)
+	if (answeredAtMs === null && provisionedAtMs === null)
 		return { kind: "wait", untilMs: null };
 	const untilMs =
 		answeredAtMs === null
-			? (readyAtMs ?? sinceMs) + noAnswerTimeoutMs
+			? (provisionedAtMs ?? sinceMs) + noAnswerTimeoutMs
 			: Math.max(sinceMs, answeredAtMs) + timeoutMs;
 	return nowMs >= untilMs ? { kind: "failed" } : { kind: "wait", untilMs };
 }
