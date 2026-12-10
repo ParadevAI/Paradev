@@ -445,7 +445,6 @@ export const ChatSessionView = forwardRef<
 		],
 	);
 
-	// LegendList draws nothing until its first layout; the placeholder covers a launch.
 	const listHidden = textRows.length > 0 && !listLoaded && !placeholder;
 	const tapHandlers = useTapHandlers(onTap);
 	const columnInset = useColumnInset(16);

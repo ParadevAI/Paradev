@@ -1,0 +1,1 @@
+export { opensBlankChat } from "./opensBlankChat";

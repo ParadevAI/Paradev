@@ -2,7 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { prompt } from "@superset/alert-prompt";
-import { emptySnapshot } from "@superset/chat/core";
+import { emptySnapshot, type SessionSnapshot } from "@superset/chat/core";
 import type {
 	ComposerHandle,
 	ComposerQuickKeysAction,
@@ -65,6 +65,7 @@ import { contentScrollsUnderHeader, HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
+import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { useAttentionLabel } from "@/screens/(authenticated)/(home)/home/hooks/useAttentionLabel";
 import {
 	getHostTerminalsQueryKey,
@@ -75,6 +76,7 @@ import {
 	anchorOf,
 	ToolbarAnchor,
 } from "@/screens/(authenticated)/components/ToolbarAnchor";
+import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useSlashCommands } from "@/screens/(authenticated)/hooks/useSlashCommands";
@@ -92,6 +94,7 @@ import { usePinnedWorkspacesStore } from "@/screens/(authenticated)/stores/pinne
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
 import { useTerminalTabOrderStore } from "@/screens/(authenticated)/stores/terminalTabOrderStore";
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
+import { hostStartsChats } from "@/screens/(authenticated)/utils/hostStartsChats";
 import {
 	ChatSessionView,
 	type ChatSessionViewHandle,
@@ -137,6 +140,7 @@ import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
+import { opensBlankChat } from "./utils/opensBlankChat";
 import {
 	dropLaunch,
 	LAUNCH_BACKSTOP_MS,
@@ -285,6 +289,16 @@ export function WorkspaceScreen() {
 	const failedCreate = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.failure) || null,
 	);
+	const blankChat = opensBlankChat({
+		hostKnown: host !== null,
+		listed,
+		empty: rows.length === 0,
+		launching,
+		failedCreate: failedCreate !== null,
+	});
+	const [blankSent, setBlankSent] = useState<SessionSnapshot | null>(null);
+	if (!blankChat && blankSent !== null) setBlankSent(null);
+	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
 	const launchSnapshot = useMemo(
 		() => launch && launchTranscript(launch.prompt, launch.startedAt),
 		[launch],
@@ -1058,6 +1072,26 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
+			if (blankChat && hostUrl && id) {
+				if (!text.trim()) return;
+				setBlankSent(launchTranscript(text, Date.now()));
+				composerRef.current?.blur();
+				const chat =
+					(await resolveAcpChatEnabled()) && hostStartsChats(hostVersion);
+				const result = await getHostServiceClientByUrl(hostUrl)
+					.agents.run.mutate({
+						workspaceId: id,
+						agent: useNewSessionPreferencesStore.getState().agentId,
+						prompt: text,
+						...(chat ? { surface: "chat" as const } : {}),
+					})
+					.catch((error: unknown) => {
+						setBlankSent(null);
+						throw error;
+					});
+				openSession(result.chatSessionId ?? result.sessionId);
+				return;
+			}
 			if (
 				(showStoredChat || launching || activeChatClosed) &&
 				activeTerminalId
@@ -1115,6 +1149,9 @@ export function WorkspaceScreen() {
 			});
 		},
 		[
+			blankChat,
+			openSession,
+			resolveAcpChatEnabled,
 			hostUrl,
 			activeTerminalId,
 			id,
@@ -1177,6 +1214,7 @@ export function WorkspaceScreen() {
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		(failedCreate !== null ||
+			blankChat ||
 			(activeTerminalId !== null &&
 				(host !== null || showStoredChat || launching))) &&
 		!hostCompatibility.incompatible;
@@ -1512,7 +1550,7 @@ export function WorkspaceScreen() {
 						onRetry={retrySandbox}
 						refreshing={refreshing}
 					/>
-				) : (failedCreate || launching) && id ? (
+				) : (failedCreate || launching || blankChat) && id ? (
 					<StoredChatView
 						history="loaded"
 						key={failedCreate ? "failed-create" : "launch"}
@@ -1532,7 +1570,10 @@ export function WorkspaceScreen() {
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
 						pendingPrompts={failedCreate ? [] : pendingPrompts}
-						snapshot={(!failedCreate && launchSnapshot) || NO_STORED_HISTORY}
+						snapshot={
+							(!failedCreate && (launchSnapshot ?? blankSent)) ||
+							NO_STORED_HISTORY
+						}
 						status={null}
 						workspaceId={id}
 					/>
@@ -1723,7 +1764,9 @@ export function WorkspaceScreen() {
 					workspaceId={id}
 					allowAttachments={activeRow?.agentId != null}
 					slashCommands={slashCommands}
-					quickKeysAction={chatShown ? undefined : pullRequestAction}
+					quickKeysAction={
+						chatShown || blankChat ? undefined : pullRequestAction
+					}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1736,6 +1779,7 @@ export function WorkspaceScreen() {
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
 						chatShown ||
+						blankChat ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}
