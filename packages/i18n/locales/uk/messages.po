@@ -576,11 +576,6 @@ msgstr "{0} — на власних облікових записах, {1} — �
 msgid "{0} options"
 msgstr "Параметри {0}"
 
-#. placeholder {0}: invoice.purchase.planName
-#. placeholder {1}: invoice.purchase.seats
-msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
-msgstr "Тариф {0}, {1, plural, one {# місце} few {# місця} many {# місць} other {# місця}}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "Проєктів: {0}"

@@ -183,15 +183,10 @@ export interface CatalogPrice {
 	billingUnits?: number | null;
 }
 
-export interface AutumnProcessors {
-	stripe?: { product_id?: string | null } | null;
-}
-
 export interface AutumnCatalogPlan {
 	id: string;
 	name: string;
 	metadata?: Record<string, unknown> | null;
-	stripeProductId?: string | null;
 	price?: CatalogPrice | null;
 	licenses?: Array<{ licensePlanId: string }> | null;
 	items: Array<{
@@ -205,7 +200,6 @@ export interface AutumnRestPlan {
 	id: string;
 	name: string;
 	metadata?: Record<string, unknown> | null;
-	processors?: AutumnProcessors | null;
 	price?: { amount?: number | null; interval?: string | null } | null;
 	licenses?: Array<{ license_plan_id: string }> | null;
 	items: Array<{
@@ -224,7 +218,6 @@ export function fromAutumnRest(plan: AutumnRestPlan): AutumnCatalogPlan {
 		id: plan.id,
 		name: plan.name,
 		metadata: plan.metadata,
-		stripeProductId: plan.processors?.stripe?.product_id ?? null,
 		price: plan.price
 			? { amount: plan.price.amount, interval: plan.price.interval }
 			: null,
@@ -357,129 +350,6 @@ export function seatPriceOf(
 	return license
 		? license.price
 		: plan.items.find((item) => item.featureId === "seats")?.price;
-}
-
-export interface InvoiceLines {
-	billing_reason: string | null;
-	lines: {
-		has_more: boolean;
-		data: Array<{
-			amount: number;
-			description: string | null;
-			quantity: number | null;
-			period?: { start: number; end: number } | null;
-			parent?: { type: string } | null;
-			pricing?: { price_details?: { product: string } | null } | null;
-		}>;
-	};
-}
-
-export type InvoicePurchase =
-	| { kind: "plan"; planName: string; seats: number }
-	| { kind: "credits" };
-
-export function seatProductPlanNames(
-	plans: AutumnCatalogPlan[],
-): Map<string, string> {
-	const familyNames = new Map(
-		planCatalogFromAutumn(plans).map((family) => [family.family, family.name]),
-	);
-	const names = new Map<string, string>();
-	for (const plan of plans) {
-		const family = plan.metadata?.[PLAN_METADATA.family];
-		const name =
-			typeof family === "string" ? familyNames.get(family) : undefined;
-		const license = seatLicensePlan(plan, plans);
-		const product = license
-			? license.stripeProductId
-			: seatPriceOf(plan, plans) && plan.stripeProductId;
-		if (name && product && !names.has(product)) names.set(product, name);
-	}
-	return names;
-}
-
-const PLAN_PURCHASE_REASONS = new Set([
-	"subscription_create",
-	"subscription_cycle",
-]);
-
-/**
- * A mid-period seat change bills a proration, not the plan, so only a create or
- * a renewal is labelled. A renewal can still carry a pending proration's
- * negative Unused line.
- */
-function planPurchase(
-	invoice: InvoiceLines,
-	seatPlanNames: Map<string, string>,
-): InvoicePurchase | null {
-	if (!PLAN_PURCHASE_REASONS.has(invoice.billing_reason ?? "")) return null;
-	if (invoice.lines.has_more) return null;
-	const seatLines = invoice.lines.data.flatMap((line) => {
-		const product = line.pricing?.price_details?.product;
-		const planName = product ? seatPlanNames.get(product) : undefined;
-		return planName === undefined || line.amount < 0
-			? []
-			: [{ planName, seats: line.quantity }];
-	});
-	const planNames = new Set(seatLines.map((line) => line.planName));
-	const seatCounts = new Set(seatLines.map((line) => line.seats));
-	const [planName] = planNames;
-	const [seats] = seatCounts;
-	if (planNames.size !== 1 || seatCounts.size !== 1 || !planName || !seats) {
-		return null;
-	}
-	return { kind: "plan", planName, seats };
-}
-
-/**
- * Autumn bills a bought pack and an auto top-up alike: a one-off invoice item
- * for an instant, on the GB-minutes product, which also carries the metered
- * overage prices billed over a period on a subscription.
- */
-function isCreditPurchase(
-	invoice: InvoiceLines,
-	creditProductId: string | null,
-): boolean {
-	return (
-		creditProductId !== null &&
-		invoice.billing_reason === "manual" &&
-		!invoice.lines.has_more &&
-		invoice.lines.data.length > 0 &&
-		invoice.lines.data.every(
-			(line) =>
-				line.pricing?.price_details?.product === creditProductId &&
-				line.parent?.type === "invoice_item_details" &&
-				line.period != null &&
-				line.period.start === line.period.end &&
-				line.amount > 0,
-		)
-	);
-}
-
-function largestLineDescription(invoice: InvoiceLines): string | null {
-	if (invoice.lines.has_more) return null;
-	const [largest] = invoice.lines.data
-		.filter((line) => line.amount !== 0)
-		.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount));
-	return largest?.description ?? null;
-}
-
-/**
- * `description` is Stripe's own text for an invoice that is neither a plan nor
- * a credit purchase, so it is shown untranslated, as on the Stripe invoice.
- */
-export function describeInvoice(
-	invoice: InvoiceLines,
-	seatPlanNames: Map<string, string>,
-	creditProductId: string | null,
-): { purchase: InvoicePurchase | null; description: string | null } {
-	const purchase = isCreditPurchase(invoice, creditProductId)
-		? { kind: "credits" as const }
-		: planPurchase(invoice, seatPlanNames);
-	return {
-		purchase,
-		description: purchase ? null : largestLineDescription(invoice),
-	};
 }
 
 function catalogPlan(

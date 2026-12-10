@@ -1,4 +1,4 @@
-import { Plural, Trans } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { formatDate as formatLocaleDate } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/react";
 import { HiArrowTopRightOnSquare } from "react-icons/hi2";
@@ -41,15 +41,6 @@ export function RecentInvoices({
 							const label =
 								invoice.purchase?.kind === "credits" ? (
 									<Trans>Credit purchase</Trans>
-								) : invoice.purchase?.kind === "plan" ? (
-									<Trans>
-										{invoice.purchase.planName} plan,{" "}
-										<Plural
-											value={invoice.purchase.seats}
-											one="# seat"
-											other="# seats"
-										/>
-									</Trans>
 								) : (
 									invoice.description || null
 								);
@@ -99,7 +90,9 @@ export function RecentInvoices({
 										)}
 									>
 										{formatPrice(
-											invoice.isUnpaid ? invoice.amountDue : invoice.amountPaid,
+											invoice.isUnpaid
+												? invoice.amountDue
+												: (invoice.total ?? invoice.amountPaid),
 											invoice.currency,
 										)}
 									</span>

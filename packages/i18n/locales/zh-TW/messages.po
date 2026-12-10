@@ -582,11 +582,6 @@ msgstr "自有帳戶 {0}，公司金鑰 {1}，Paradev 支付 {2}"
 msgid "{0} options"
 msgstr "{0}選項"
 
-#. placeholder {0}: invoice.purchase.planName
-#. placeholder {1}: invoice.purchase.seats
-msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
-msgstr "{0} 方案，{1, plural, other {# 個席位}}"
-
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}個專案"

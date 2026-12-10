@@ -348,11 +348,14 @@ export const INVOICES = [
 		isUnpaid: true,
 		amountPaid: 0,
 		amountDue: 12_000,
+		total: 12_000,
 		currency: "usd",
 		hostedInvoiceUrl: "https://example.com/invoice",
 		dueDate: null,
+		purchase: null,
+		description: "Team",
 	},
-] as Invoices;
+] satisfies Invoices;
 
 /** Answers `billing.creditQuote` as the server does for the $0.06 pack of 60 GB-minutes. */
 export function answerCreditQuote(input: unknown) {

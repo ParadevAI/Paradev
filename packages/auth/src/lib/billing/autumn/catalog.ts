@@ -1,8 +1,6 @@
 import {
 	type AutumnCatalogPlan,
-	type AutumnProcessors,
 	type AutumnRestPlan,
-	BOX_GB_MINUTES_FEATURE_ID,
 	catalogPlansFrom,
 	fromAutumnRest,
 	isSelfServeAutumnPlan,
@@ -21,9 +19,8 @@ const LAST_KNOWN_TTL_SECONDS = 30 * 24 * 60 * 60;
 const SHARED_KEY = "billing:catalog:v3";
 const LAST_KNOWN_KEY = "billing:catalog:v3:last";
 
-export interface BillingCatalog {
+interface BillingCatalog {
 	plans: AutumnCatalogPlan[];
-	creditProductId: string | null;
 }
 
 let memory: { catalog: BillingCatalog; expiresAt: number } | null = null;
@@ -37,22 +34,13 @@ async function readShared(key: string): Promise<BillingCatalog | null> {
 	}
 }
 
-async function fetchCreditProductId(): Promise<string | null> {
-	const feature = await autumnRest<{ processors?: AutumnProcessors | null }>(
-		"features.get",
-		{ feature_id: BOX_GB_MINUTES_FEATURE_ID },
-	);
-	return feature.processors?.stripe?.product_id ?? null;
-}
-
 async function fetchCatalog(): Promise<BillingCatalog> {
-	const [{ list }, creditProductId] = await Promise.all([
-		autumnRest<{ list: AutumnRestPlan[] }>("plans.list", {}),
-		fetchCreditProductId(),
-	]);
+	const { list } = await autumnRest<{ list: AutumnRestPlan[] }>(
+		"plans.list",
+		{},
+	);
 	return {
 		plans: catalogPlansFrom(list.map(fromAutumnRest), LEGACY_CLIENT_PLAN_IDS),
-		creditProductId,
 	};
 }
 
@@ -60,7 +48,7 @@ async function fetchCatalog(): Promise<BillingCatalog> {
  * The self-serve plans with their seat licenses and the retired plans
  * organizations still hold, served from the last good copy when Autumn fails.
  */
-export async function billingCatalog(): Promise<BillingCatalog> {
+async function billingCatalog(): Promise<BillingCatalog> {
 	if (memory && memory.expiresAt > Date.now()) return memory.catalog;
 	const shared = await readShared(SHARED_KEY);
 	if (shared) {

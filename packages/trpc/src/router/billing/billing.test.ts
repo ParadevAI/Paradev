@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import * as autumnBilling from "@superset/auth/billing";
-import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 
@@ -14,25 +13,6 @@ stub(db.query.members, {
 stub(db.query.organizations, {
 	findFirst: async () => ({ stripeCustomerId: "cus_test" }),
 });
-stub(stripeClient.invoices, {
-	list: async () => ({
-		data: [
-			{
-				id: "in_test",
-				created: 1_700_000_000,
-				status: "open",
-				amount_paid: 0,
-				amount_due: 2000,
-				amount_remaining: 2000,
-				currency: "usd",
-				hosted_invoice_url: "https://invoice.example.com/in_test",
-				due_date: null,
-				billing_reason: "manual",
-				lines: { has_more: false, data: [] },
-			},
-		],
-	}),
-});
 stub(autumnBilling, {
 	organizationBilling: async () => {
 		billingReads += 1;
@@ -40,7 +20,7 @@ stub(autumnBilling, {
 	},
 });
 
-const { billingRouter } = await import("./billing");
+const { billingRouter, toInvoiceRows } = await import("./billing");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
@@ -74,17 +54,73 @@ describe("billing.cloudUsage", () => {
 	});
 });
 
-describe("billing.invoices", () => {
-	test("only an owner gets the hosted invoice link", async () => {
-		role = "member";
-		const [forMember] = await caller.billing.invoices();
-		expect(forMember?.hostedInvoiceUrl).toBeNull();
-		expect(forMember?.amountDue).toBe(2000);
+describe("toInvoiceRows", () => {
+	const plans = [{ id: "pro_annual", name: "Pro (annual)", items: [] }];
+	const invoice = {
+		stripe_id: "in_test",
+		plan_ids: ["pro_annual"],
+		status: "paid",
+		total: 360,
+		amount_paid: 360,
+		currency: "usd",
+		created_at: 1_700_000_000_000,
+		hosted_invoice_url: "https://invoice.example.com/in_test",
+		items: [{ feature_id: "seats" }],
+	};
+	const credits = { feature_id: "box_gb_minutes" };
+	const rows = (overrides: object, includeHostedUrl = true) =>
+		toInvoiceRows([{ ...invoice, ...overrides }], plans, {
+			includeHostedUrl,
+			since: new Date(0),
+		});
+	const row = (expected: object) => [
+		{
+			id: "in_test",
+			date: 1_700_000_000,
+			isUnpaid: false,
+			amountDue: 0,
+			purchase: null,
+			description: "Pro (annual)",
+			hostedInvoiceUrl: "https://invoice.example.com/in_test",
+			...expected,
+		},
+	];
 
-		role = "owner";
-		const [forOwner] = await caller.billing.invoices();
-		expect(forOwner?.hostedInvoiceUrl).toBe(
-			"https://invoice.example.com/in_test",
-		);
+	test.each([
+		["plan renewal", {}, row({ total: 36_000, amountPaid: 36_000 })],
+		[
+			"credit invoice",
+			{ total: -189.53, amount_paid: 0 },
+			row({ total: -18_953, amountPaid: 0 }),
+		],
+		["$0 invoice", { total: 0, amount_paid: 0 }, row({ total: 0 })],
+		[
+			"credit pack",
+			{ total: 60, amount_paid: 60, items: [credits] },
+			row({ total: 6_000, purchase: { kind: "credits" }, description: null }),
+		],
+		[
+			"renewal with GB-minute overage",
+			{ items: [{ feature_id: "seats" }, credits] },
+			row({ total: 36_000 }),
+		],
+		[
+			"open invoice",
+			{ status: "open", total: 60, amount_paid: 0 },
+			row({ isUnpaid: true, amountDue: 6_000, total: 6_000 }),
+		],
+		["void invoice", { status: "void" }, []],
+		["draft invoice", { status: "draft" }, []],
+		[
+			"unknown plan",
+			{ plan_ids: ["enterprise_custom"] },
+			row({ description: null }),
+		],
+	])("%s", (_, overrides, expected) => {
+		expect(rows(overrides)).toMatchObject(expected);
+	});
+
+	test("only an owner gets the hosted invoice link", () => {
+		expect(rows({}, false)).toMatchObject(row({ hostedInvoiceUrl: null }));
 	});
 });
