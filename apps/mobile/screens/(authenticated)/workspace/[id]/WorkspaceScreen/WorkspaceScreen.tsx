@@ -162,6 +162,7 @@ import {
 import { sendQueued } from "./utils/sendQueued";
 import { sessionsListed } from "./utils/sessionsListed";
 import { storedChatShown } from "./utils/storedChatShown";
+import { wakeLanded } from "./utils/wakeLanded";
 
 const NOTICE_MS = 1500;
 const WAKE_SETTLE_MS = 10_000;
@@ -1267,17 +1268,21 @@ export function WorkspaceScreen() {
 				: undefined;
 
 	// A stopped sandbox refused everything asked of it before the wake landed.
-	const wasWaking = useRef(sandboxWaking);
+	const wakeState = useMemo(
+		() => ({ waking: sandboxWaking, unreachable: sandboxUnreachable }),
+		[sandboxWaking, sandboxUnreachable],
+	);
+	const lastWakeState = useRef(wakeState);
 	useEffect(() => {
-		if (wasWaking.current && !sandboxWaking) {
+		if (wakeLanded(lastWakeState.current, wakeState)) {
 			invalidateTerminals();
 			void queryClient.invalidateQueries({
 				queryKey: ["host-service", "workspaces", "list"],
 			});
 			terminalRef.current?.retry();
 		}
-		wasWaking.current = sandboxWaking;
-	}, [sandboxWaking, invalidateTerminals, queryClient]);
+		lastWakeState.current = wakeState;
+	}, [wakeState, invalidateTerminals, queryClient]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		(failedCreate !== null ||

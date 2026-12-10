@@ -35,6 +35,7 @@ export interface SandboxAccessValue {
 	isError: boolean;
 	/** True until the sandbox has been woken since this workspace opened. */
 	isWaking: boolean;
+	wakeFailed: boolean;
 	refusalMessage: string | null;
 	retry: () => void;
 	retrying: boolean;
@@ -145,6 +146,7 @@ export function useSandboxAccess(
 			isError: failed,
 			isWaking:
 				ready !== null && wake.data === undefined && !refused && !wakeFailed,
+			wakeFailed: wakeFailed && !refused,
 			refusalMessage: refused ? errorCopy(wake.error) : null,
 			retry: () => {
 				void address.refetch();
