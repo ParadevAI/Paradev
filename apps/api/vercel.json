@@ -43,6 +43,10 @@
 			"schedule": "* * * * *",
 			"function": "api/jobs/scheduled"
 		},
+		"chats-arm-tasks": {
+			"schedule": "*/5 * * * *",
+			"function": "api/jobs/scheduled"
+		},
 		"ingest-enforce-retention": {
 			"schedule": "*/5 * * * *",
 			"function": "api/jobs/scheduled"

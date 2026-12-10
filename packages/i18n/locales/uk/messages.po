@@ -835,9 +835,6 @@ msgstr "{behindCount, plural, one {Відстає від main на # коміт,
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} з {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "Викликів: {calls} · токенів: {tokens} · орієнтовно {cost} · {own} на ваших власних облікових записах"
-
 msgid "{calls} calls in 30 days"
 msgstr "Викликів за 30 днів: {calls}"
 
@@ -2489,9 +2486,6 @@ msgstr "Порівняно з main"
 
 msgid "Agent"
 msgstr "Агент"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Виклики агентів через роутер Paradev за останні 30 днів"
 
 msgid "Agent Configs"
 msgstr "Конфігурації агентів"
@@ -8152,6 +8146,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "Завантаження сторінки"
 
+msgid "Downloading update"
+msgstr "Завантаження оновлення"
+
 msgid "Downloading..."
 msgstr "Завантаження..."
 
@@ -11048,6 +11045,9 @@ msgstr "Встановити десктопний застосунок"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Установіть GitHub App Paradev у кожну організацію або обліковий запис GitHub, репозиторії яких хочете під’єднати."
+
+msgid "Install the update. Sessions keep running"
+msgstr "Установіть оновлення. Сеанси працюватимуть далі"
 
 msgid "Install them in any coding agent:"
 msgstr "Встановіть їх у будь-який кодинг-агент:"
@@ -23226,6 +23226,9 @@ msgstr "Оновити демон"
 
 msgid "Update Error"
 msgstr "Помилка оновлення"
+
+msgid "Update failed"
+msgstr "Не вдалося оновити"
 
 msgid "Update host service"
 msgstr "Оновити службу хоста"

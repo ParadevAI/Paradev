@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {落後main #個提交，需要變基} other {
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition}/{totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} 次呼叫 · {tokens} 個權杖 · 預估 {cost} · 自有帳戶 {own}"
-
 msgid "{calls} calls in 30 days"
 msgstr "30 天內 {calls} 次呼叫"
 
@@ -2495,9 +2492,6 @@ msgstr "對比main"
 
 msgid "Agent"
 msgstr "代理程式"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "透過 Paradev 路由器的代理程式呼叫，最近 30 天"
 
 msgid "Agent Configs"
 msgstr "代理程式配置"
@@ -8158,6 +8152,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "正在下載頁面"
 
+msgid "Downloading update"
+msgstr "正在下載更新"
+
 msgid "Downloading..."
 msgstr "正在下載..."
 
@@ -11054,6 +11051,9 @@ msgstr "安裝桌面應用程式"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "在每個你想連接其儲存庫的 GitHub 組織或帳號上安裝 Paradev GitHub App。"
+
+msgid "Install the update. Sessions keep running"
+msgstr "安裝更新。會話會繼續執行"
 
 msgid "Install them in any coding agent:"
 msgstr "在任何程式設計代理程式中安裝："
@@ -23232,6 +23232,9 @@ msgstr "更新守護程式"
 
 msgid "Update Error"
 msgstr "更新出錯"
+
+msgid "Update failed"
+msgstr "更新失敗"
 
 msgid "Update host service"
 msgstr "更新主機服務"

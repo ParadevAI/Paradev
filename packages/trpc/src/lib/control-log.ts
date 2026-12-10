@@ -21,7 +21,8 @@ export type ControlEvent =
 	| "build.snapshot_taken"
 	| "build.succeeded"
 	| "build.failed"
-	| "build.template_dropped";
+	| "build.template_dropped"
+	| "build.template_skipped";
 
 export interface ControlScope {
 	cloudWorkspaceId: string;

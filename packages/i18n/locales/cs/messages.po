@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {Zaostává za main o # commit, je potřeba re
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} z {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "Volání: {calls} · tokeny: {tokens} · odhad {cost} · {own} na vašich vlastních účtech"
-
 msgid "{calls} calls in 30 days"
 msgstr "Volání za 30 dní: {calls}"
 
@@ -2495,9 +2492,6 @@ msgstr "Proti main"
 
 msgid "Agent"
 msgstr "Agent"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Volání agentů přes router Paradev za posledních 30 dní"
 
 msgid "Agent Configs"
 msgstr "Konfigurace agentů"
@@ -8158,6 +8152,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "Stahuji stránku"
 
+msgid "Downloading update"
+msgstr "Stahování aktualizace"
+
 msgid "Downloading..."
 msgstr "Stahuji..."
 
@@ -11054,6 +11051,9 @@ msgstr "Nainstalujte desktopovou aplikaci"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Nainstalujte aplikaci Paradev GitHub App do každé organizace nebo účtu GitHub, jejichž repozitáře chcete připojit."
+
+msgid "Install the update. Sessions keep running"
+msgstr "Nainstalujte aktualizaci. Relace poběží dál"
 
 msgid "Install them in any coding agent:"
 msgstr "Nainstalujte je do libovolného programovacího agenta:"
@@ -23232,6 +23232,9 @@ msgstr "Aktualizovat démona"
 
 msgid "Update Error"
 msgstr "Chyba aktualizace"
+
+msgid "Update failed"
+msgstr "Aktualizace se nezdařila"
 
 msgid "Update host service"
 msgstr "Aktualizovat službu hostitele"

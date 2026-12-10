@@ -342,6 +342,8 @@ else
 	EGRESS_PORTS=("$METRO_PORT" "$API_PORT")
 	[ -n "${REALTIME_PORT:-}" ] && EGRESS_PORTS+=("$REALTIME_PORT")
 	[ -n "${RELAY_PORT:-}" ] && EGRESS_PORTS+=("$RELAY_PORT")
+	GATE_PORT="$(sed -nE 's#^https?://(localhost|127\.0\.0\.1):([0-9]+)/?$#\2#p' <<<"${SANDBOX_GATE_ORIGIN:-}")"
+	[ -n "$GATE_PORT" ] && EGRESS_PORTS+=("$GATE_PORT")
 	ALLOW=()
 	for port in "${EGRESS_PORTS[@]}"; do ALLOW+=(--egress-allow "localhost:$port"); done
 	TAGS=()

@@ -1,0 +1,42 @@
+import { resumeHook, start } from "workflow/api";
+import type { TaskRuns, TurnRuns } from "./engine";
+import type { TurnOutcome } from "./flow";
+import {
+	freeToken,
+	idleStopWorkflow,
+	settledToken,
+	taskRunWorkflow,
+	turnWorkflow,
+} from "./turn-workflow";
+
+/** A hook that is gone or not made yet: the run checks the database again anyway. */
+const resumeIfWaiting = (token: string) =>
+	resumeHook(token, null).then(
+		() => {},
+		() => {},
+	);
+
+/** Turns as workflow runs: what a deployment uses, where no process outlives a request. */
+export function workflowTurnRuns(idleTimeoutMs: number): TurnRuns {
+	return {
+		async start(turnId) {
+			const run = await start(turnWorkflow, [turnId]);
+			return { outcome: () => run.returnValue as Promise<TurnOutcome> };
+		},
+		async idleStop(agentId) {
+			await start(idleStopWorkflow, [agentId, idleTimeoutMs + 1_000]);
+		},
+		settled: (turnId) => resumeIfWaiting(settledToken(turnId)),
+		free: (turnId) => resumeIfWaiting(freeToken(turnId)),
+	};
+}
+
+/** Tasks' times as workflow runs that sleep until then. */
+export function workflowTaskRuns(swept = false): TaskRuns {
+	return {
+		swept,
+		async schedule(taskId, version, at) {
+			await start(taskRunWorkflow, [taskId, version, at.toISOString()]);
+		},
+	};
+}

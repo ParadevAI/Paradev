@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {Indietro di # commit rispetto a main, serve u
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} di {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} chiamate · {tokens} token · {cost} stimati · {own} sui tuoi account"
-
 msgid "{calls} calls in 30 days"
 msgstr "{calls} chiamate in 30 giorni"
 
@@ -2495,9 +2492,6 @@ msgstr "Rispetto a main"
 
 msgid "Agent"
 msgstr "Agente"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Chiamate degli agenti tramite il router di Paradev, ultimi 30 giorni"
 
 msgid "Agent Configs"
 msgstr "Configurazioni degli agenti"
@@ -8158,6 +8152,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "Download della pagina"
 
+msgid "Downloading update"
+msgstr "Download dell'aggiornamento"
+
 msgid "Downloading..."
 msgstr "Download..."
 
@@ -11054,6 +11051,9 @@ msgstr "Installa l'app desktop"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Installa la GitHub App di Paradev su ogni organizzazione o account GitHub di cui vuoi collegare i repository."
+
+msgid "Install the update. Sessions keep running"
+msgstr "Installa l'aggiornamento. Le sessioni restano in esecuzione"
 
 msgid "Install them in any coding agent:"
 msgstr "Installale in qualsiasi agente di programmazione:"
@@ -23232,6 +23232,9 @@ msgstr "Aggiorna il daemon"
 
 msgid "Update Error"
 msgstr "Errore di aggiornamento"
+
+msgid "Update failed"
+msgstr "Aggiornamento non riuscito"
 
 msgid "Update host service"
 msgstr "Aggiorna servizio host"

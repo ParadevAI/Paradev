@@ -28,6 +28,10 @@ export { autumnBillingRoutes } from "./autumn/routes";
 export { assertSeatAvailable } from "./autumn/seat-limit";
 export { setAutumnSeats } from "./autumn/seats";
 export { seatItem } from "./autumn/subscription-row";
+export {
+	type AutumnBillingEvent,
+	handleAutumnBillingEvent,
+} from "./autumn-billing-events";
 export { withAutumnBilling } from "./legacy/stripe-routes-shim";
 export { autumnBillingDeps } from "./legacy/stripe-routes-shim-deps";
 export { handleStripeBillingEvent } from "./stripe-billing-events";
