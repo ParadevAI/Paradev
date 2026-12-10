@@ -54,6 +54,7 @@ import { useNestedItems } from "./providers/NestedItemsProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 import { copySourceText } from "./utils/copySourceText";
 import { galleryImages } from "./utils/galleryImages";
+import { pluginConnectCall } from "./utils/pluginConnectCall";
 import { replyFooters } from "./utils/replyFooters";
 import { subagentLines } from "./utils/subagentLines";
 import {
@@ -242,7 +243,9 @@ export function Transcript({
 					pendingApprovalTargets,
 					findPageLinks,
 					commandsInApprovals,
-					(tool) => subagentLines(tool, childrenByParent.get(tool.id)) !== null,
+					(tool) =>
+						subagentLines(tool, childrenByParent.get(tool.id)) !== null ||
+						pluginConnectCall(tool) !== null,
 				),
 			),
 		[
