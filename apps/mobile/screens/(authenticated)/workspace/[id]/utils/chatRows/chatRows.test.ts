@@ -82,6 +82,26 @@ describe("chatRows", () => {
 		expect(chatRows(groups, []).at(-1)?.kind).toBe("working");
 	});
 
+	test("a streaming reply keeps the working line under it until the turn ends", () => {
+		const reply = {
+			id: "a1",
+			kind: "agent_message",
+			text: "Hi",
+			startedAtMs: 1,
+		};
+		const groups = [
+			{
+				turn: turn("t1", "running"),
+				turnId: "t1",
+				entries: [{ kind: "item", item: reply }],
+			},
+		] as unknown as TurnGroup[];
+		expect(chatRows(groups, []).map((row) => row.kind)).toEqual([
+			"item",
+			"working",
+		]);
+	});
+
 	test("a stop recorded in the agent's history is a stopped line where it happened", () => {
 		const groups: TurnGroup[] = [
 			{

@@ -37,3 +37,13 @@ export async function attemptCloudCreate<
 		};
 	}
 }
+
+export function afterFailedCreate(on: {
+	here: boolean;
+	chat: boolean;
+	refused: boolean;
+	resent: boolean;
+}) {
+	const stay = on.here && on.chat && !on.refused;
+	return { stay, leave: !stay && on.here, textToHome: !stay && on.resent };
+}

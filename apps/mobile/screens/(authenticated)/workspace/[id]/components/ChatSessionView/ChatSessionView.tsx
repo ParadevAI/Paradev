@@ -500,7 +500,7 @@ export const ChatSessionView = forwardRef<
 							className="absolute inset-0"
 							pointerEvents="none"
 							style={{
-								paddingTop: headerHeight + 16,
+								paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
 								paddingHorizontal: columnInset,
 							}}
 						>

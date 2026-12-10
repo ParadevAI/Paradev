@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { attemptCloudCreate } from "./attemptCloudCreate";
+import { afterFailedCreate, attemptCloudCreate } from "./attemptCloudCreate";
 
 const ids = { id: "w", sessionId: "s", terminalId: "t" };
 const reuse = {
@@ -48,4 +48,15 @@ test.each([
 		sentIds,
 	]);
 	expect("launch" in result ? result.launch.prompt : null).toBe(launchPrompt);
+});
+
+test("a failed create stays, or leaves and returns a resend's text to Home", () => {
+	const route = (here: boolean, refused: boolean, resent: boolean) =>
+		Object.entries(afterFailedCreate({ here, chat: true, refused, resent }))
+			.flatMap(([step, on]) => (on ? [step] : []))
+			.join("+");
+	expect(route(true, false, false)).toBe("stay");
+	expect(route(true, true, false)).toBe("leave");
+	expect(route(true, true, true)).toBe("leave+textToHome");
+	expect(route(false, false, true)).toBe("textToHome");
 });

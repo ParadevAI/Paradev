@@ -26,7 +26,10 @@ import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcp
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
-import { attemptCloudCreate } from "./utils/attemptCloudCreate";
+import {
+	afterFailedCreate,
+	attemptCloudCreate,
+} from "./utils/attemptCloudCreate";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
@@ -151,15 +154,18 @@ export function useCreateCloudWorkspace() {
 			queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(key, (rows) =>
 				rows?.filter((listed) => listed.id !== id),
 			);
-			const here = pathnameRef.current.startsWith(`/workspace/${id}`);
-			if (!here || !launch || billingRefusalKey(error) !== null) {
-				if (here) router.dismissTo("/");
-				if (reuse)
-					usePendingCloudCreatesStore
-						.getState()
-						.put(HOME_DRAFT_KEY, { draft: text });
-				throw error;
-			}
+			const after = afterFailedCreate({
+				here: pathnameRef.current.startsWith(`/workspace/${id}`),
+				chat: launch !== null,
+				refused: billingRefusalKey(error) !== null,
+				resent: reuse !== undefined,
+			});
+			if (after.leave) router.dismissTo("/");
+			if (after.textToHome)
+				usePendingCloudCreatesStore
+					.getState()
+					.put(HOME_DRAFT_KEY, { draft: text });
+			if (!after.stay || !launch) throw error;
 			captureFailure(error, branch);
 			usePendingCloudCreatesStore.getState().put(id, {
 				draft: text,
