@@ -140,6 +140,7 @@ describe("findSandboxSession", () => {
 				egressBytes: 2_048,
 				crashed: false,
 				timedOut: false,
+				capped: false,
 			},
 		});
 	});
