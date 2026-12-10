@@ -2751,6 +2751,9 @@ msgstr "Alle open terminalsessies worden beëindigd en draaiende hostservices wo
 msgid "All pages"
 msgstr "Alle pagina's"
 
+msgid "All plans"
+msgstr "Alle abonnementen"
+
 msgid "All plugins"
 msgstr "Alle plugins"
 
@@ -3803,6 +3806,9 @@ msgstr "Facturering"
 msgid "Billing details"
 msgstr "Factuurgegevens"
 
+msgid "Billing questions?"
+msgstr "Vragen over facturering?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Facturering weigerde een cloudwerkruimte te starten: het abonnement bevat geen cloudwerkruimtes, of de organisatie heeft al haar cloudgebruik voor deze periode verbruikt. Bekijk Instellingen, Facturering, of voer de automatisering uit op een apparaat."
 
@@ -4293,9 +4299,9 @@ msgstr "Geannuleerd"
 msgid "Cancelled the invite for {name}"
 msgstr "Uitnodiging voor {name} geannuleerd"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Stopt {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Stopt op {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Kan {action} niet: er is geen actieve organisatie geselecteerd. Kies een organisatie of log opnieuw in."
@@ -5776,6 +5782,9 @@ msgstr "Contact met support"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Neem contact op met het team van {companyName} voor vragen, feedback of supportverzoeken. Stuur een bericht via deze pagina, of open een GitHub-issue voor bugs en ideeën."
+
+msgid "Contact us"
+msgstr "Neem contact op"
 
 msgid "Contact Us"
 msgstr "Contact opnemen"
@@ -17653,9 +17662,17 @@ msgstr "Weergavestijl voor markdown-bestanden. Tufte gebruikt elegante schreefty
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Toont een geregistreerde sneltoets in dropdown-/menubalkitems"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Verlengt {0}."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Verlengt op {0} voor {charge}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Verlengt op {0} voor {charge} plus gebruik"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Verlengt op {0}"
 
 msgid "Reopen"
 msgstr "Heropenen"
@@ -21054,9 +21071,9 @@ msgstr "Van werkruimte wisselen"
 msgid "Switch Workspace"
 msgstr "Van werkruimte wisselen"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Gaat op {0} over naar {nextPlanName}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Gaat op {0} over naar {nextPlanName}"
 
 msgid "Switching…"
 msgstr "Overschakelen…"

@@ -2751,6 +2751,9 @@ msgstr "Se cerrarán todas las sesiones de terminal abiertas y se detendrán los
 msgid "All pages"
 msgstr "Todas las páginas"
 
+msgid "All plans"
+msgstr "Todos los planes"
+
 msgid "All plugins"
 msgstr "Todos los plugins"
 
@@ -3803,6 +3806,9 @@ msgstr "Facturación"
 msgid "Billing details"
 msgstr "Datos de facturación"
 
+msgid "Billing questions?"
+msgstr "¿Dudas de facturación?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Facturación se negó a iniciar un espacio de trabajo en la nube: el plan no incluye espacios de trabajo en la nube, o la organización ha usado todo su uso en la nube de este periodo. Consulta Configuración, Facturación, o ejecuta la automatización en un dispositivo."
 
@@ -4293,9 +4299,9 @@ msgstr "Cancelado"
 msgid "Cancelled the invite for {name}"
 msgstr "Se canceló la invitación de {name}"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Se cancela el {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Se cancela el {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "No se puede {action}: no hay ninguna organización activa seleccionada. Selecciona una organización o vuelve a iniciar sesión."
@@ -5776,6 +5782,9 @@ msgstr "Contactar con soporte"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Contacta con el equipo de {companyName} para preguntas, comentarios o solicitudes de soporte. Escríbenos desde esta página o abre un issue en GitHub para bugs e ideas."
+
+msgid "Contact us"
+msgstr "Contáctanos"
 
 msgid "Contact Us"
 msgstr "Contáctanos"
@@ -17653,9 +17662,17 @@ msgstr "Estilo de renderizado de los archivos Markdown. Tufte usa una elegante t
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Renderiza un atajo registrado dentro de los elementos de menú desplegable o barra de menús"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Se renueva el {0}."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Se renueva por {charge} el {0}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Se renueva por {charge} más el uso el {0}"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Se renueva el {0}"
 
 msgid "Reopen"
 msgstr "Reabrir"
@@ -21054,9 +21071,9 @@ msgstr "Cambiar de espacio de trabajo"
 msgid "Switch Workspace"
 msgstr "Cambiar de espacio de trabajo"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Cambia a {nextPlanName} el {0}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Cambia a {nextPlanName} el {0}"
 
 msgid "Switching…"
 msgstr "Cambiando…"
