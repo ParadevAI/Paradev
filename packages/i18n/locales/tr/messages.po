@@ -21497,8 +21497,8 @@ msgstr "etkin kuruluş"
 msgid "The address is unreachable"
 msgstr "Adrese erişilemiyor"
 
-msgid "The agent can use {displayName} now. Continue where it stopped."
-msgstr "Ajan artık {displayName} kullanabilir. Kaldığı yerden devam edin."
+msgid "The agent can use {displayName} now."
+msgstr "Ajan artık {displayName} kullanabilir."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Ajan değişikliği test etmek için aynı bölmede tıklar ve yazar. Siz de izlersiniz."

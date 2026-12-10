@@ -1,4 +1,2 @@
-export {
-	PluginConnectCardView,
-	type PluginConnectPhase,
-} from "./PluginConnectCardView";
+export { PluginConnectCardView } from "./PluginConnectCardView";
+export type { PluginConnectPhase } from "./types";

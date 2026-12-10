@@ -8,7 +8,6 @@ import {
 import {
 	type PluginConnectRequest,
 	pluginConnectStructuredContent,
-	readPluginConnectRequest,
 } from "@superset/shared/plugins/connect-request";
 import { markNeedsReauth } from "../../../lib/connectors/refresh";
 import type { PluginToolOutcome } from "../../../lib/plugin-activation";
@@ -54,15 +53,10 @@ type CallToolHandler = Parameters<
 	typeof Server.prototype.setRequestHandler<typeof CallToolRequestSchema>
 >[1];
 
-const rejectedResults = new WeakSet<object>();
+const outcomes = new WeakMap<object, PluginToolOutcome>();
 
 function callOutcome(result: CallToolResult): PluginToolOutcome {
-	if (rejectedResults.has(result)) return "credential_rejected";
-	const request = readPluginConnectRequest(result.structuredContent);
-	if (request) {
-		return request.reason === "rejected" ? "credential_rejected" : "needs_auth";
-	}
-	return result.isError ? "error" : "ok";
+	return outcomes.get(result) ?? (result.isError ? "error" : "ok");
 }
 
 function handleToolCalls(
@@ -72,31 +66,40 @@ function handleToolCalls(
 ): void {
 	server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 		const tool = request.params.name;
+		let result: CallToolResult;
 		try {
-			const result = (await handler(request, extra)) as CallToolResult;
-			observe?.({ tool, outcome: callOutcome(result) });
-			return result;
+			result = (await handler(request, extra)) as CallToolResult;
 		} catch (error) {
 			observe?.({ tool, outcome: "error" });
 			throw error;
 		}
+		observe?.({ tool, outcome: callOutcome(result) });
+		return result;
 	});
 }
 
+// A vendor tool may declare an outputSchema, and clients validate
+// structuredContent against it even on errors, so only `authenticate`,
+// which we define, carries the connect request.
 function connectRequiredResult(
+	tool: string,
 	request: PluginConnectRequest,
 	text: string,
 ): CallToolResult {
-	return {
-		isError: true,
-		content: [{ type: "text" as const, text }],
-		structuredContent: pluginConnectStructuredContent(request),
-	};
+	const result: CallToolResult = errorResult(text);
+	if (tool === "authenticate") {
+		result.structuredContent = pluginConnectStructuredContent(request);
+	}
+	outcomes.set(
+		result,
+		request.reason === "rejected" ? "credential_rejected" : "needs_auth",
+	);
+	return result;
 }
 
 function rejectedResult(text: string): CallToolResult {
 	const result = errorResult(text);
-	rejectedResults.add(result);
+	outcomes.set(result, "credential_rejected");
 	return result;
 }
 
@@ -113,8 +116,9 @@ function needsAuthServer(
 	server.setRequestHandler(ListToolsRequestSchema, async () => ({
 		tools: [tool],
 	}));
-	handleToolCalls(server, observe, async () =>
+	handleToolCalls(server, observe, async (request) =>
 		connectRequiredResult(
+			request.params.name,
 			{
 				plugin: target.plugin,
 				connector: target.connector,
@@ -363,6 +367,7 @@ function multiServer(
 					.resolve(account.connectionId)
 					.catch(() => null);
 				return {
+					connectionId: account.connectionId,
 					label: accountLabel(account),
 					connectUrl:
 						resolved?.kind === "needs-auth" ? resolved.connectUrl : null,
@@ -488,6 +493,7 @@ function multiServer(
 				)
 				.join("; ");
 			return connectRequiredResult(
+				request.params.name,
 				connectRequest("expired", accounts),
 				`Ask the user to reconnect each ${target.connectorLabel} account, then retry: ${links}.`,
 			);
@@ -516,6 +522,7 @@ function multiServer(
 
 		if (resolved.kind === "needs-auth") {
 			return connectRequiredResult(
+				request.params.name,
 				connectRequest("expired", [{ label, connectUrl: resolved.connectUrl }]),
 				`${label} needs to be reconnected. Ask the user to open ${resolved.connectUrl} then retry.`,
 			);
@@ -555,6 +562,7 @@ function multiServer(
 			const reconnectUrl =
 				after?.kind === "needs-auth" ? after.connectUrl : null;
 			return connectRequiredResult(
+				request.params.name,
 				connectRequest("rejected", [{ label, connectUrl: reconnectUrl }]),
 				reconnectUrl
 					? `${target.connectorLabel} rejected ${label}. Ask the user to open ${reconnectUrl} to reconnect it, then retry.`

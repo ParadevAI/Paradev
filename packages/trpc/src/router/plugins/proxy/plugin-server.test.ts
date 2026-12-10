@@ -520,6 +520,53 @@ describe("a plugin with no usable connection", () => {
 	});
 });
 
+describe("a vendor tool with an output schema", () => {
+	test("an account to reconnect returns text the client accepts", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const typed: Tool = {
+			...TOOL,
+			outputSchema: {
+				type: "object",
+				properties: { id: { type: "string" } },
+				required: ["id"],
+			},
+		};
+		const { client, close } = await connect(
+			multiTarget(
+				async (id) =>
+					id === "id-personal" ? expiredTarget() : hostedTarget(id, []),
+				{
+					getTools: () => [typed],
+					credential: () => "",
+					callTool: async () => ({
+						content: [],
+						structuredContent: { id: "1" },
+					}),
+				} as never,
+			),
+			[],
+			undefined,
+			(call) => observed.push(call),
+		);
+
+		try {
+			await client.listTools();
+			const result = await client.callTool({
+				name: "send_email",
+				arguments: { superset_account: "id-personal", body: "hi" },
+			});
+			expect(result.isError).toBe(true);
+			expect(result.structuredContent).toBeUndefined();
+			expect(JSON.stringify(result.content)).toContain(
+				"https://api.superset.test/api/connectors/google/connect",
+			);
+			expect(observed).toEqual([{ tool: "send_email", outcome: "needs_auth" }]);
+		} finally {
+			await close();
+		}
+	});
+});
+
 describe("review regressions", () => {
 	test("every account expired lists the authenticate tool with each reconnect link", async () => {
 		const { client, close } = await connect(

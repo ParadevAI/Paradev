@@ -21497,8 +21497,8 @@ msgstr "the active organization"
 msgid "The address is unreachable"
 msgstr "The address is unreachable"
 
-msgid "The agent can use {displayName} now. Continue where it stopped."
-msgstr "The agent can use {displayName} now. Continue where it stopped."
+msgid "The agent can use {displayName} now."
+msgstr "The agent can use {displayName} now."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "The agent clicks and types in the same pane to test the change. You watch it happen."

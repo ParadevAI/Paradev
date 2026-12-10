@@ -13,7 +13,6 @@ import {
 	encryptOptional,
 	encryptSecret,
 } from "../../router/plugins/crypto";
-import { sendPluginConnected } from "../plugin-activation";
 import type { ConnectorIdentity, ConnectorTokens } from "./index";
 import { userConnection } from "./lookup";
 import {
@@ -128,7 +127,7 @@ export async function upsertConnection(input: {
 	// matching both accounts — and the retry could not repair it, because by
 	// then the new row is in `previousConnectionIds` and the transition it
 	// keys on has already happened.
-	const result = await dbWs.transaction(async (tx) => {
+	return dbWs.transaction(async (tx) => {
 		const previousConnectionIds =
 			ownerKind === "user"
 				? await liveConnectionIds(organizationId, slug, userId, tx)
@@ -194,17 +193,6 @@ export async function upsertConnection(input: {
 
 		return { connectionId: row.id, isReconnect: !row.inserted };
 	});
-
-	if (!result.conflict) {
-		sendPluginConnected({
-			userId,
-			organizationId,
-			connector: slug,
-			authMethod: input.authMethod,
-			isReconnect: result.isReconnect,
-		});
-	}
-	return result;
 }
 
 async function encryptStored(

@@ -1,0 +1,1 @@
+export { requestSatisfied } from "./requestSatisfied";

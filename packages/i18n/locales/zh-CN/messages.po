@@ -21497,8 +21497,8 @@ msgstr "当前组织"
 msgid "The address is unreachable"
 msgstr "无法访问该地址"
 
-msgid "The agent can use {displayName} now. Continue where it stopped."
-msgstr "智能体现在可以使用 {displayName} 了。从中断处继续。"
+msgid "The agent can use {displayName} now."
+msgstr "智能体现在可以使用 {displayName} 了。"
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "智能体在同一个窗格中点击和输入来测试修改。你可以看着它完成。"

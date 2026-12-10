@@ -9,7 +9,10 @@ import {
 	upsertConnection,
 } from "@superset/trpc/connectors";
 import { decryptSecret } from "@superset/trpc/integrations/plugins";
-import { sendPluginConnectFailed } from "@superset/trpc/plugin-activation";
+import {
+	sendPluginConnected,
+	sendPluginConnectFailed,
+} from "@superset/trpc/plugin-activation";
 
 import { env } from "@/env";
 import { connectorStateCookie } from "@/lib/integrations/oauthFlow";
@@ -111,6 +114,13 @@ export async function GET(
 				: "";
 			return failed("account_already_linked", `account_already_linked${owner}`);
 		}
+		sendPluginConnected({
+			userId: callback.userId,
+			organizationId: callback.organizationId,
+			connector: slug,
+			authMethod: method.type,
+			isReconnect: result.isReconnect,
+		});
 		// Gmail triggers need a mailbox watch, which nothing else creates.
 		if (slug === "google") await enqueueWatchSetup(result.connectionId);
 	} catch (error) {

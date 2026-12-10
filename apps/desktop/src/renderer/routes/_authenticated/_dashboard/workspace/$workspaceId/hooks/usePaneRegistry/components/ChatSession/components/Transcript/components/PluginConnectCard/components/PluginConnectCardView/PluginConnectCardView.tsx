@@ -12,12 +12,9 @@ import {
 	ShieldCheck,
 } from "lucide-react";
 import { PluginIcon } from "renderer/components/PluginIcon";
-
-export type PluginConnectPhase =
-	| "needed"
-	| "waiting"
-	| "connected"
-	| "continued";
+import { Explanation } from "./components/Explanation";
+import { Headline } from "./components/Headline";
+import type { PluginConnectPhase } from "./types";
 
 export interface PluginConnectCardViewProps {
 	request: PluginConnectRequest;
@@ -26,76 +23,6 @@ export interface PluginConnectCardViewProps {
 	canContinue: boolean;
 	onConnect: () => void;
 	onContinue: () => void;
-}
-
-function Headline({
-	request,
-	displayName,
-	phase,
-}: Pick<PluginConnectCardViewProps, "request" | "displayName" | "phase">) {
-	if (phase === "connected" || phase === "continued") {
-		return <Trans>{displayName} is connected</Trans>;
-	}
-	if (request.reason === "not_connected") {
-		return <Trans>Connect {displayName}</Trans>;
-	}
-	return <Trans>Reconnect {displayName}</Trans>;
-}
-
-function Explanation({
-	request,
-	displayName,
-	phase,
-}: Pick<PluginConnectCardViewProps, "request" | "displayName" | "phase">) {
-	const account = request.connectorLabel;
-	if (phase === "waiting") {
-		return (
-			<Trans>
-				Finish signing in to {account} in your browser. This card updates by
-				itself.
-			</Trans>
-		);
-	}
-	if (phase === "connected") {
-		return (
-			<Trans>
-				The agent can use {displayName} now. Continue where it stopped.
-			</Trans>
-		);
-	}
-	if (phase === "continued") {
-		return <Trans>The agent picked up where it stopped.</Trans>;
-	}
-	switch (request.reason) {
-		case "not_connected":
-			if (account === displayName) {
-				return (
-					<Trans>
-						The agent needs your {account} account for this request.
-					</Trans>
-				);
-			}
-			return (
-				<Trans>
-					The agent needs your {account} account to use {displayName} for this
-					request.
-				</Trans>
-			);
-		case "expired":
-			return (
-				<Trans>
-					Your {account} connection expired. Reconnect it so the agent can keep
-					going.
-				</Trans>
-			);
-		case "rejected":
-			return (
-				<Trans>
-					{account} no longer accepts the saved sign-in. Reconnect it so the
-					agent can keep going.
-				</Trans>
-			);
-	}
 }
 
 export function PluginConnectCardView({

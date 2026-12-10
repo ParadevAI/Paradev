@@ -10,6 +10,7 @@ export const pluginConnectReasonSchema = z.enum([
 export type PluginConnectReason = z.infer<typeof pluginConnectReasonSchema>;
 
 export const pluginConnectAccountSchema = z.object({
+	connectionId: z.string().optional(),
 	label: z.string(),
 	connectUrl: z.string().nullable(),
 });

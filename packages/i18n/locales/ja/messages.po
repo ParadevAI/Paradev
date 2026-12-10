@@ -21497,8 +21497,8 @@ msgstr "アクティブな組織"
 msgid "The address is unreachable"
 msgstr "アドレスに到達できません"
 
-msgid "The agent can use {displayName} now. Continue where it stopped."
-msgstr "エージェントが {displayName} を使えるようになりました。中断したところから続行してください。"
+msgid "The agent can use {displayName} now."
+msgstr "エージェントが {displayName} を使えるようになりました。"
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "エージェントが同じペインでクリックや入力をして変更をテストします。その様子を見守れます。"

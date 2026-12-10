@@ -21497,8 +21497,8 @@ msgstr "tổ chức đang hoạt động"
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
 
-msgid "The agent can use {displayName} now. Continue where it stopped."
-msgstr "Agent giờ có thể dùng {displayName}. Hãy tiếp tục từ chỗ đã dừng."
+msgid "The agent can use {displayName} now."
+msgstr "Agent giờ có thể dùng {displayName}."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent nhấp và gõ trong cùng một ngăn để kiểm tra thay đổi. Bạn xem nó làm."

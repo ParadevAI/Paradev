@@ -21497,8 +21497,8 @@ msgstr "organisasi aktif"
 msgid "The address is unreachable"
 msgstr "Alamatnya tidak bisa dijangkau"
 
-msgid "The agent can use {displayName} now. Continue where it stopped."
-msgstr "Agen sekarang bisa memakai {displayName}. Lanjutkan dari titik berhentinya."
+msgid "The agent can use {displayName} now."
+msgstr "Agen sekarang bisa memakai {displayName}."
 
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agen mengklik dan mengetik di panel yang sama untuk menguji perubahan. Anda bisa melihatnya."
