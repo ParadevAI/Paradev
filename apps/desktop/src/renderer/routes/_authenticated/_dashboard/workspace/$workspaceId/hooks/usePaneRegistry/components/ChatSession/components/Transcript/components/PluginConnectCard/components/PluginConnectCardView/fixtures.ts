@@ -46,3 +46,23 @@ export const LONG_LABELS: PluginConnectRequest = {
 		},
 	],
 };
+
+export const NOT_INSTALLED: PluginConnectRequest = {
+	plugin: "linear",
+	marketplace: "superset",
+	connector: "linear",
+	connectorLabel: "Linear",
+	connectUrl: null,
+	reason: "not_installed",
+	accounts: [],
+};
+
+export const DISABLED: PluginConnectRequest = {
+	plugin: "sentry",
+	marketplace: "superset",
+	connector: null,
+	connectorLabel: "Sentry",
+	connectUrl: null,
+	reason: "disabled",
+	accounts: [],
+};

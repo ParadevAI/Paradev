@@ -1073,6 +1073,12 @@ msgstr "{devName}이(가) 그때 시작합니다"
 msgid "{displayName} is connected"
 msgstr "{displayName} 연결됨"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} 준비 완료"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName}이(가) 꺼져 있습니다. 에이전트가 사용할 수 있도록 켜세요."
+
 msgid "{distance} ago"
 msgstr "{distance} 전"
 
@@ -2163,6 +2169,9 @@ msgstr "{0} 계정 추가"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0}을(를) 워크스페이스에 추가"
+
+msgid "Add {displayName}"
+msgstr "{displayName} 추가"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName}을(를) 추가하시겠습니까?"
@@ -4591,6 +4600,10 @@ msgstr "받은편지함을 확인하세요"
 msgid "Checkbox · Radio · Switch"
 msgstr "체크박스 · 라디오 · 스위치"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "플러그인 확인함"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "확인 중"
@@ -4612,6 +4625,10 @@ msgstr "MCP 서버 확인 중…"
 
 msgid "Checking out a PR requires a project"
 msgstr "PR을 체크아웃하려면 프로젝트가 필요합니다"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "플러그인 확인 중"
 
 msgid "Checking pull requests"
 msgstr "풀 리퀘스트 확인 중"
@@ -11061,6 +11078,9 @@ msgstr "{0} 검사 중"
 msgid "Install"
 msgstr "설치"
 
+msgid "Install {displayName}"
+msgstr "{displayName} 설치"
+
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel}을(를) 설치할까요?"
 
@@ -11072,6 +11092,9 @@ msgstr "설치 후 재시작"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Paradev 앱에서 플러그인을 설치하면 모든 에이전트가 사용할 수 있습니다."
+
+msgid "Install and connect"
+msgstr "설치 및 연결"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Tools 설치"
@@ -11164,6 +11187,12 @@ msgstr "설치된 플러그인이 {name}에서 왔습니다: {plugins}. 먼저 �
 
 msgid "Installed via"
 msgstr "설치 경로"
+
+msgid "Installing"
+msgstr "설치 중"
+
+msgid "Installing {displayName}"
+msgstr "{displayName} 설치 중"
 
 msgid "Installing..."
 msgstr "설치 중..."
@@ -17542,6 +17571,9 @@ msgstr "아이콘 제거"
 msgid "Remove image"
 msgstr "이미지 제거"
 
+msgid "Remove it any time in Plugins."
+msgstr "플러그인에서 언제든지 제거할 수 있습니다."
+
 msgid "Remove link"
 msgstr "링크 제거"
 
@@ -19045,6 +19077,10 @@ msgstr "채팅 세션 검색 완료"
 msgid "Searched for tooltip overrides"
 msgstr "툴팁 재정의를 검색함"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "플러그인 검색함"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "검색 중"
@@ -19055,6 +19091,10 @@ msgstr "채팅 세션 검색 중"
 
 msgid "Searching for Kbd usages"
 msgstr "Kbd 사용처를 검색하는 중"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "플러그인 검색 중"
 
 msgid "Secondary"
 msgstr "보조"
@@ -21540,6 +21580,12 @@ msgstr "활성 조직"
 msgid "The address is unreachable"
 msgstr "이 주소에 연결할 수 없습니다"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "에이전트가 {displayName}(으)로 이 작업을 할 수 있습니다. 설치하고 {account} 계정을 연결하세요."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "에이전트가 {displayName}(으)로 이 작업을 할 수 있습니다. 계속하려면 설치하세요."
+
 msgid "The agent can use {displayName} now."
 msgstr "이제 에이전트가 {displayName}을(를) 사용할 수 있습니다."
 
@@ -22984,6 +23030,9 @@ msgstr "끄기"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“릴레이를 통해 이 기기에 원격 액세스 허용” 켜기"
+
+msgid "Turn on {displayName}"
+msgstr "{displayName} 켜기"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "디자인을 켜고 변경하고 싶은 페이지 부분을 클릭하세요."

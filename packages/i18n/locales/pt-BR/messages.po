@@ -1073,6 +1073,12 @@ msgstr "{devName} começa nesse horário"
 msgid "{displayName} is connected"
 msgstr "{displayName} está conectado"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} está pronto"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} está desativado. Ative-o para que o agente possa usá-lo."
+
 msgid "{distance} ago"
 msgstr "há {distance}"
 
@@ -2163,6 +2169,9 @@ msgstr "Adicionar conta {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Adicionar {0} à área de trabalho"
+
+msgid "Add {displayName}"
+msgstr "Adicionar {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Adicionar {localizedName}?"
@@ -4591,6 +4600,10 @@ msgstr "Confira sua caixa de entrada"
 msgid "Checkbox · Radio · Switch"
 msgstr "Checkbox · Radio · Switch"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "Plugin verificado"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "Verificando"
@@ -4612,6 +4625,10 @@ msgstr "Verificando servidores MCP…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Fazer checkout de um PR exige um projeto"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "Verificando plugin"
 
 msgid "Checking pull requests"
 msgstr "Verificando os pull requests"
@@ -11061,6 +11078,9 @@ msgstr "Inspecionando {0}"
 msgid "Install"
 msgstr "Instalar"
 
+msgid "Install {displayName}"
+msgstr "Instalar {displayName}"
+
 msgid "Install {pluginLabel}?"
 msgstr "Instalar {pluginLabel}?"
 
@@ -11072,6 +11092,9 @@ msgstr "Instalar e reiniciar"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Instale um plugin no app do Paradev e qualquer agente poderá usá-lo."
+
+msgid "Install and connect"
+msgstr "Instalar e conectar"
 
 msgid "Install Command Line Tools"
 msgstr "Instalar Command Line Tools"
@@ -11164,6 +11187,12 @@ msgstr "Há plugins instalados vindos de {name}: {plugins}. Remova-os primeiro."
 
 msgid "Installed via"
 msgstr "Instalado via"
+
+msgid "Installing"
+msgstr "Instalando"
+
+msgid "Installing {displayName}"
+msgstr "Instalando {displayName}"
 
 msgid "Installing..."
 msgstr "Instalando..."
@@ -17542,6 +17571,9 @@ msgstr "Remover ícone"
 msgid "Remove image"
 msgstr "Remover imagem"
 
+msgid "Remove it any time in Plugins."
+msgstr "Remova quando quiser em Plugins."
+
 msgid "Remove link"
 msgstr "Remover link"
 
@@ -19045,6 +19077,10 @@ msgstr "Sessões de chat pesquisadas"
 msgid "Searched for tooltip overrides"
 msgstr "Busquei sobrescritas de tooltip"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "Plugins pesquisados"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Buscando"
@@ -19055,6 +19091,10 @@ msgstr "Pesquisando sessões de chat"
 
 msgid "Searching for Kbd usages"
 msgstr "Procurando usos de Kbd"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "Pesquisando plugins"
 
 msgid "Secondary"
 msgstr "Secundário"
@@ -21540,6 +21580,12 @@ msgstr "a organização ativa"
 msgid "The address is unreachable"
 msgstr "O endereço está inacessível"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "O agente pode fazer isso com {displayName}. Instale-o e conecte sua conta {account}."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "O agente pode fazer isso com {displayName}. Instale-o para continuar."
+
 msgid "The agent can use {displayName} now."
 msgstr "O agente já pode usar {displayName}."
 
@@ -22984,6 +23030,9 @@ msgstr "Desativar"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Ative “Permitir acesso remoto a este dispositivo via relay”"
+
+msgid "Turn on {displayName}"
+msgstr "Ativar {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Ative o Design e clique na parte da página que você quer mudar."

@@ -1073,6 +1073,12 @@ msgstr "{devName} o zaman başlar"
 msgid "{displayName} is connected"
 msgstr "{displayName} bağlandı"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} hazır"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} kapalı. Ajanın kullanabilmesi için açın."
+
 msgid "{distance} ago"
 msgstr "{distance} önce"
 
@@ -2163,6 +2169,9 @@ msgstr "{0} hesabı ekle"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "{0} öğesini çalışma alanına ekle"
+
+msgid "Add {displayName}"
+msgstr "{displayName} ekle"
 
 msgid "Add {localizedName}?"
 msgstr "{localizedName} eklensin mi?"
@@ -4591,6 +4600,10 @@ msgstr "Gelen kutunuzu kontrol edin"
 msgid "Checkbox · Radio · Switch"
 msgstr "Onay kutusu · Radyo · Anahtar"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "Eklenti kontrol edildi"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "Denetleniyor"
@@ -4612,6 +4625,10 @@ msgstr "MCP sunucuları denetleniyor…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Bir PR'ı checkout etmek proje gerektirir"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "Eklenti kontrol ediliyor"
 
 msgid "Checking pull requests"
 msgstr "Pull request'ler kontrol ediliyor"
@@ -11061,6 +11078,9 @@ msgstr "{0} inceleniyor"
 msgid "Install"
 msgstr "Kur"
 
+msgid "Install {displayName}"
+msgstr "{displayName} yükle"
+
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel} kurulsun mu?"
 
@@ -11072,6 +11092,9 @@ msgstr "Kur ve yeniden başlat"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Paradev uygulamasında bir eklenti yükleyin, her ajan onu kullanabilsin."
+
+msgid "Install and connect"
+msgstr "Yükle ve bağla"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Tools'u yükle"
@@ -11164,6 +11187,12 @@ msgstr "Kurulu eklentiler {name} kaynağından geldi: {plugins}. Önce onları k
 
 msgid "Installed via"
 msgstr "Kurulum yolu"
+
+msgid "Installing"
+msgstr "Yükleniyor"
+
+msgid "Installing {displayName}"
+msgstr "{displayName} yükleniyor"
 
 msgid "Installing..."
 msgstr "Kuruluyor..."
@@ -17542,6 +17571,9 @@ msgstr "Simgeyi kaldır"
 msgid "Remove image"
 msgstr "Görseli kaldır"
 
+msgid "Remove it any time in Plugins."
+msgstr "İstediğiniz zaman Eklentiler'den kaldırabilirsiniz."
+
 msgid "Remove link"
 msgstr "Bağlantıyı kaldır"
 
@@ -19045,6 +19077,10 @@ msgstr "Sohbet oturumları arandı"
 msgid "Searched for tooltip overrides"
 msgstr "Tooltip geçersiz kılmaları arandı"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "Eklentiler arandı"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Aranıyor"
@@ -19055,6 +19091,10 @@ msgstr "Sohbet oturumları aranıyor"
 
 msgid "Searching for Kbd usages"
 msgstr "Kbd kullanımları aranıyor"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "Eklentiler aranıyor"
 
 msgid "Secondary"
 msgstr "İkincil"
@@ -21540,6 +21580,12 @@ msgstr "etkin kuruluş"
 msgid "The address is unreachable"
 msgstr "Adrese erişilemiyor"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "Ajan bunu {displayName} ile yapabilir. Yükleyin ve {account} hesabınızı bağlayın."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "Ajan bunu {displayName} ile yapabilir. Devam etmek için yükleyin."
+
 msgid "The agent can use {displayName} now."
 msgstr "Ajan artık {displayName} kullanabilir."
 
@@ -22984,6 +23030,9 @@ msgstr "Kapat"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "“Bu cihaza röle üzerinden uzaktan erişime izin ver” seçeneğini açın"
+
+msgid "Turn on {displayName}"
+msgstr "{displayName} aç"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."

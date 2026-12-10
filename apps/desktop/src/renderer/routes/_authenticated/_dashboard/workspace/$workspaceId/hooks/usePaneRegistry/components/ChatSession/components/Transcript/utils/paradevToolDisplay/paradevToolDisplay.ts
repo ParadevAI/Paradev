@@ -171,6 +171,14 @@ export const PARADEV_TOOL_LABELS: Record<string, ToolLabel> = {
 		running: msg({ message: "Closing terminal", context: "Paradev tool" }),
 		settled: msg({ message: "Closed terminal", context: "Paradev tool" }),
 	},
+	plugins_search: {
+		running: msg({ message: "Searching plugins", context: "Paradev tool" }),
+		settled: msg({ message: "Searched plugins", context: "Paradev tool" }),
+	},
+	plugins_request_connection: {
+		running: msg({ message: "Checking plugin", context: "Paradev tool" }),
+		settled: msg({ message: "Checked plugin", context: "Paradev tool" }),
+	},
 	pages_list: {
 		running: msg({ message: "Listing pages", context: "Paradev tool" }),
 		settled: msg({ message: "Listed pages", context: "Paradev tool" }),

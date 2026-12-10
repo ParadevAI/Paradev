@@ -10,10 +10,20 @@ interface CopyProps {
 
 export function Headline({ request, displayName, phase }: CopyProps) {
 	if (phase === "connected" || phase === "continued") {
-		return <Trans>{displayName} is connected</Trans>;
+		return request.connector ? (
+			<Trans>{displayName} is connected</Trans>
+		) : (
+			<Trans>{displayName} is ready</Trans>
+		);
 	}
-	if (request.reason === "not_connected") {
-		return <Trans>Connect {displayName}</Trans>;
+	switch (request.reason) {
+		case "not_installed":
+			return <Trans>Add {displayName}</Trans>;
+		case "disabled":
+			return <Trans>Turn on {displayName}</Trans>;
+		case "not_connected":
+			return <Trans>Connect {displayName}</Trans>;
+		default:
+			return <Trans>Reconnect {displayName}</Trans>;
 	}
-	return <Trans>Reconnect {displayName}</Trans>;
 }

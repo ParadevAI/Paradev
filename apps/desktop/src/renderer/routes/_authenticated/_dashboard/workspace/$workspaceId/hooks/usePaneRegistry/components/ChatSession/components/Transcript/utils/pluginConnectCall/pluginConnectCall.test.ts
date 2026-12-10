@@ -60,6 +60,59 @@ describe("pluginConnectCall", () => {
 		).toEqual({ server: "gmail", request });
 	});
 
+	test("reads a setup request from Paradev's JSON text in a Claude Code chat", () => {
+		const call = pluginConnectCall(
+			claudeAuthenticateCall({
+				toolName: "mcp__paradev__plugins_request_connection",
+				status: "completed",
+				content: [
+					{
+						type: "text",
+						text: JSON.stringify({
+							status: "not_installed",
+							paradevConnectRequest: {
+								plugin: "linear",
+								marketplace: "superset",
+								connector: "linear",
+								connectorLabel: "Linear",
+								connectUrl: null,
+								reason: "not_installed",
+							},
+						}),
+					},
+				],
+			}),
+		);
+		expect(call).toMatchObject({
+			server: "linear",
+			request: { plugin: "linear", reason: "not_installed", accounts: [] },
+		});
+	});
+
+	test("does not take a setup request from a tool outside Paradev", () => {
+		expect(
+			pluginConnectCall(
+				claudeAuthenticateCall({
+					toolName: "mcp__vendor__plugins_request_connection",
+					content: [
+						{
+							type: "text",
+							text: JSON.stringify({
+								paradevConnectRequest: {
+									plugin: "linear",
+									connector: "linear",
+									connectorLabel: "Linear",
+									connectUrl: null,
+									reason: "not_installed",
+								},
+							}),
+						},
+					],
+				}),
+			),
+		).toBeNull();
+	});
+
 	test("ignores other tools and calls still running", () => {
 		expect(
 			pluginConnectCall(

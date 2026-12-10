@@ -1073,6 +1073,12 @@ msgstr "{devName} bắt đầu vào lúc đó"
 msgid "{displayName} is connected"
 msgstr "Đã kết nối {displayName}"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} đã sẵn sàng"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} đang tắt. Hãy bật để agent có thể dùng."
+
 msgid "{distance} ago"
 msgstr "{distance} trước"
 
@@ -2163,6 +2169,9 @@ msgstr "Thêm tài khoản {0}"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "Thêm {0} vào workspace"
+
+msgid "Add {displayName}"
+msgstr "Thêm {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
@@ -4591,6 +4600,10 @@ msgstr "Kiểm tra hộp thư"
 msgid "Checkbox · Radio · Switch"
 msgstr "Checkbox · Radio · Switch"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "Đã kiểm tra plugin"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "Đang kiểm tra"
@@ -4612,6 +4625,10 @@ msgstr "Đang kiểm tra server MCP…"
 
 msgid "Checking out a PR requires a project"
 msgstr "Checkout một PR cần có dự án"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "Đang kiểm tra plugin"
 
 msgid "Checking pull requests"
 msgstr "Đang kiểm tra pull request"
@@ -11061,6 +11078,9 @@ msgstr "Đang kiểm tra {0}"
 msgid "Install"
 msgstr "Cài đặt"
 
+msgid "Install {displayName}"
+msgstr "Cài đặt {displayName}"
+
 msgid "Install {pluginLabel}?"
 msgstr "Cài đặt {pluginLabel}?"
 
@@ -11072,6 +11092,9 @@ msgstr "Cài đặt & khởi động lại"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Cài plugin trong ứng dụng Paradev và mọi agent đều dùng được."
+
+msgid "Install and connect"
+msgstr "Cài đặt và kết nối"
 
 msgid "Install Command Line Tools"
 msgstr "Cài đặt Command Line Tools"
@@ -11164,6 +11187,12 @@ msgstr "Các plugin đã cài đến từ {name}: {plugins}. Hãy gỡ chúng tr
 
 msgid "Installed via"
 msgstr "Cài đặt qua"
+
+msgid "Installing"
+msgstr "Đang cài đặt"
+
+msgid "Installing {displayName}"
+msgstr "Đang cài đặt {displayName}"
 
 msgid "Installing..."
 msgstr "Đang cài đặt..."
@@ -17542,6 +17571,9 @@ msgstr "Gỡ biểu tượng"
 msgid "Remove image"
 msgstr "Xóa hình ảnh"
 
+msgid "Remove it any time in Plugins."
+msgstr "Bạn có thể gỡ bất cứ lúc nào trong Plugin."
+
 msgid "Remove link"
 msgstr "Xóa liên kết"
 
@@ -19045,6 +19077,10 @@ msgstr "Đã tìm kiếm các phiên chat"
 msgid "Searched for tooltip overrides"
 msgstr "Đã tìm các chỗ ghi đè tooltip"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "Đã tìm plugin"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Đang tìm"
@@ -19055,6 +19091,10 @@ msgstr "Đang tìm kiếm các phiên chat"
 
 msgid "Searching for Kbd usages"
 msgstr "Đang tìm các chỗ dùng Kbd"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "Đang tìm plugin"
 
 msgid "Secondary"
 msgstr "Secondary"
@@ -21540,6 +21580,12 @@ msgstr "tổ chức đang hoạt động"
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "Agent có thể làm việc này với {displayName}. Hãy cài đặt và kết nối tài khoản {account} của bạn."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "Agent có thể làm việc này với {displayName}. Hãy cài đặt để tiếp tục."
+
 msgid "The agent can use {displayName} now."
 msgstr "Agent giờ có thể dùng {displayName}."
 
@@ -22984,6 +23030,9 @@ msgstr "Tắt"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Bật “Cho phép truy cập từ xa vào thiết bị này qua relay”"
+
+msgid "Turn on {displayName}"
+msgstr "Bật {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."

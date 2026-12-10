@@ -3,6 +3,8 @@ import { z } from "zod";
 export const PLUGIN_CONNECT_REQUEST_KEY = "paradevConnectRequest";
 
 export const pluginConnectReasonSchema = z.enum([
+	"not_installed",
+	"disabled",
 	"not_connected",
 	"expired",
 	"rejected",
@@ -17,7 +19,8 @@ export const pluginConnectAccountSchema = z.object({
 
 export const pluginConnectRequestSchema = z.object({
 	plugin: z.string(),
-	connector: z.string(),
+	marketplace: z.string().optional(),
+	connector: z.string().nullable(),
 	connectorLabel: z.string(),
 	connectUrl: z.string().nullable(),
 	reason: pluginConnectReasonSchema,

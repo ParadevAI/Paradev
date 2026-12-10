@@ -1073,6 +1073,12 @@ msgstr "{devName} 在那时开始"
 msgid "{displayName} is connected"
 msgstr "{displayName} 已连接"
 
+msgid "{displayName} is ready"
+msgstr "{displayName} 已就绪"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} 已关闭。请将其开启，以便智能体使用。"
+
 msgid "{distance} ago"
 msgstr "{distance}前"
 
@@ -2163,6 +2169,9 @@ msgstr "添加{0}账户"
 #. placeholder {0}: issue.identifier
 msgid "Add {0} to workspace"
 msgstr "将{0}添加到工作区"
+
+msgid "Add {displayName}"
+msgstr "添加 {displayName}"
 
 msgid "Add {localizedName}?"
 msgstr "要添加“{localizedName}”吗？"
@@ -4591,6 +4600,10 @@ msgstr "查收你的邮箱"
 msgid "Checkbox · Radio · Switch"
 msgstr "复选框 · 单选框 · 开关"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "已检查插件"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "正在检查"
@@ -4612,6 +4625,10 @@ msgstr "正在检查MCP服务器…"
 
 msgid "Checking out a PR requires a project"
 msgstr "检出PR需要一个项目"
+
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "正在检查插件"
 
 msgid "Checking pull requests"
 msgstr "正在检查拉取请求"
@@ -11061,6 +11078,9 @@ msgstr "正在检查{0}"
 msgid "Install"
 msgstr "安装"
 
+msgid "Install {displayName}"
+msgstr "安装 {displayName}"
+
 msgid "Install {pluginLabel}?"
 msgstr "安装 {pluginLabel}？"
 
@@ -11072,6 +11092,9 @@ msgstr "安装并重启"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "在 Paradev 应用中安装插件，每个智能体都能使用它。"
+
+msgid "Install and connect"
+msgstr "安装并连接"
 
 msgid "Install Command Line Tools"
 msgstr "安装 Command Line Tools"
@@ -11164,6 +11187,12 @@ msgstr "已安装的插件来自 {name}：{plugins}。请先移除它们。"
 
 msgid "Installed via"
 msgstr "安装方式"
+
+msgid "Installing"
+msgstr "正在安装"
+
+msgid "Installing {displayName}"
+msgstr "正在安装 {displayName}"
 
 msgid "Installing..."
 msgstr "正在安装..."
@@ -17542,6 +17571,9 @@ msgstr "移除图标"
 msgid "Remove image"
 msgstr "移除图片"
 
+msgid "Remove it any time in Plugins."
+msgstr "可随时在“插件”中移除。"
+
 msgid "Remove link"
 msgstr "移除链接"
 
@@ -19045,6 +19077,10 @@ msgstr "已搜索聊天会话"
 msgid "Searched for tooltip overrides"
 msgstr "搜索了tooltip的样式覆盖"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "已搜索插件"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "搜索中"
@@ -19055,6 +19091,10 @@ msgstr "正在搜索聊天会话"
 
 msgid "Searching for Kbd usages"
 msgstr "正在搜索Kbd的使用处"
+
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "正在搜索插件"
 
 msgid "Secondary"
 msgstr "次要"
@@ -21540,6 +21580,12 @@ msgstr "当前组织"
 msgid "The address is unreachable"
 msgstr "无法访问该地址"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "智能体可以借助 {displayName} 完成此操作。请安装并连接你的 {account} 账号。"
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "智能体可以借助 {displayName} 完成此操作。请安装以继续。"
+
 msgid "The agent can use {displayName} now."
 msgstr "智能体现在可以使用 {displayName} 了。"
 
@@ -22984,6 +23030,9 @@ msgstr "关闭"
 
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "开启“允许通过中继远程访问本设备”"
+
+msgid "Turn on {displayName}"
+msgstr "开启 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "开启“设计”，然后点击页面上想修改的部分。"

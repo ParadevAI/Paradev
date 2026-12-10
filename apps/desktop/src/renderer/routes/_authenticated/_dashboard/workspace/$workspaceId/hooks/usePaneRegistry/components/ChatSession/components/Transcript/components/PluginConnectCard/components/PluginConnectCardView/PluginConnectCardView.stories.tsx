@@ -7,9 +7,11 @@ import {
 } from "renderer/lib/storybook/layoutChecks";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
+	DISABLED,
 	EXPIRED_ACCOUNTS,
 	LONG_LABELS,
 	NOT_CONNECTED,
+	NOT_INSTALLED,
 	REJECTED,
 } from "./fixtures";
 import { PluginConnectCardView } from "./PluginConnectCardView";
@@ -27,6 +29,7 @@ const meta = {
 		request: NOT_CONNECTED,
 		displayName: "Linear",
 		phase: "needed",
+		step: "connect",
 		canContinue: false,
 		onConnect: fn(),
 		onContinue: fn(),
@@ -47,6 +50,46 @@ export const NotConnected: Story = {
 		await expectReachableByTab(connect, 2);
 		await userEvent.keyboard("{Enter}");
 		await expect(args.onConnect).toHaveBeenCalledOnce();
+	},
+};
+
+export const NotInstalled: Story = {
+	args: { request: NOT_INSTALLED, step: "install" },
+	play: async ({ args, canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Install and connect" })),
+			}),
+		);
+		await expect(args.onConnect).toHaveBeenCalledOnce();
+	},
+};
+
+export const Installing: Story = {
+	args: { request: NOT_INSTALLED, step: "install", phase: "waiting" },
+	play: async ({ canvasElement }) => {
+		const view = within(canvasElement);
+		await expect(
+			view.getByRole("button", {
+				name: i18n._(msg({ message: "Installing" })),
+			}),
+		).toBeDisabled();
+		await expect(
+			view.queryByRole("button", {
+				name: i18n._(msg({ message: "Open again" })),
+			}),
+		).toBeNull();
+	},
+};
+
+export const TurnedOff: Story = {
+	args: { request: DISABLED, displayName: "Sentry", step: "turn_on" },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Turn on Sentry" })),
+			}),
+		).toBeVisible();
 	},
 };
 
