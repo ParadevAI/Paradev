@@ -159,7 +159,10 @@ async function quarantineInvalidTokenStorage(
 }
 
 /** Returns the stored auth, quarantining the file if it is unusable. */
-async function readStoredAuth(): Promise<StoredAuth | null> {
+async function readStoredAuth(): Promise<Extract<
+	InspectedTokenStorage,
+	{ status: "valid" }
+> | null> {
 	const tokenFile = getTokenFile();
 	const inspected = await inspectTokenStorage(tokenFile);
 	if (inspected.status === "missing") return null;
@@ -167,13 +170,12 @@ async function readStoredAuth(): Promise<StoredAuth | null> {
 		await quarantineInvalidTokenStorage(tokenFile, inspected.reason);
 		return null;
 	}
-	if (inspected.staleKey) rewriteWithCurrentKey();
-	return inspected.storedAuth;
+	return inspected;
 }
 
 /** Re-reads under the write lock, so a newer write is never replaced. */
-function rewriteWithCurrentKey(): void {
-	void serializeAuthWrite(async () => {
+async function rewriteWithCurrentKey(): Promise<void> {
+	await serializeAuthWrite(async () => {
 		const inspected = await inspectTokenStorage(getTokenFile());
 		if (inspected.status === "valid" && inspected.staleKey) {
 			await writeStoredAuth(inspected.storedAuth);
@@ -251,8 +253,10 @@ export const authEvents = new EventEmitter();
 export async function loadToken(): Promise<LoadedAuth> {
 	const tokenFile = getTokenFile();
 	try {
-		const storedAuth = await readStoredAuth();
-		if (!storedAuth) return EMPTY_LOADED_AUTH;
+		const stored = await readStoredAuth();
+		if (!stored) return EMPTY_LOADED_AUTH;
+		if (stored.staleKey) await rewriteWithCurrentKey();
+		const { storedAuth } = stored;
 
 		await fs
 			.chmod(tokenFile, SUPERSET_SENSITIVE_FILE_MODE)
@@ -317,7 +321,7 @@ export async function saveOrganizationIds({
 	| { status: "token-mismatch"; revision: number }
 > {
 	return await serializeAuthWrite(async () => {
-		const storedAuth = await readStoredAuth();
+		const storedAuth = (await readStoredAuth())?.storedAuth;
 		if (!storedAuth || storedAuth.token !== token) {
 			return { status: "token-mismatch" as const, revision: 0 };
 		}

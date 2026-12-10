@@ -29,6 +29,9 @@ const {
 	stateStore,
 } = await import("./auth-functions");
 const { PROTOCOL_SCHEME } = await import("shared/constants");
+const { decryptWithKeyInfo, encrypt, tokenKeySource } = await import(
+	"@superset/shared/auth-token-crypto"
+);
 
 /** Quarantining logs a warning by design; keep test output readable. */
 async function quietly<Result>(run: () => Promise<Result>): Promise<Result> {
@@ -57,6 +60,7 @@ beforeEach(() => {
 		});
 	}
 	stateStore.clear();
+	tokenKeySource.sandboxConf = path.join(testSupersetHomeDir, "sandbox.conf");
 });
 
 afterAll(() => {
@@ -309,34 +313,43 @@ describe("auth token storage", () => {
 });
 
 describe("a cloud box's token key", () => {
-	test("a token sealed with the machine-id is written again with the workspace key on load", async () => {
-		const { decryptWithKeyInfo } = await import("./crypto-storage");
+	const writeBoxConf = () =>
+		fs.writeFileSync(
+			tokenKeySource.sandboxConf,
+			"SUPERSET_SANDBOX_WORKSPACE_ID='ws-test'\n",
+		);
+
+	test("the dev desktop opens the token the setup seed wrote, though only the seed had the workspace id in its env", async () => {
+		writeBoxConf();
 		const boxWorkspaceId = process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
-		delete process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
-		await saveToken({ token: "token", expiresAt: "2099-01-01" });
 		process.env.SUPERSET_SANDBOX_WORKSPACE_ID = "ws-test";
+		fs.writeFileSync(
+			tokenFile,
+			encrypt(JSON.stringify({ token: "seeded", expiresAt: "2099-01-01" })),
+			{ mode: 0o600 },
+		);
+		delete process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
 		try {
-			expect((await loadToken()).token).toBe("token");
-			const workspaceKeyOnly = ["cloud-workspace:ws-test"];
-			const opensWithWorkspaceKey = () => {
-				try {
-					decryptWithKeyInfo(fs.readFileSync(tokenFile), workspaceKeyOnly);
-					return true;
-				} catch {
-					return false;
-				}
-			};
-			for (let tries = 0; tries < 40 && !opensWithWorkspaceKey(); tries++) {
-				await Bun.sleep(5);
-			}
-			expect(opensWithWorkspaceKey()).toBe(true);
+			expect((await loadToken()).token).toBe("seeded");
+			expect(quarantinedTokenPaths()).toEqual([]);
 		} finally {
-			if (boxWorkspaceId === undefined) {
-				delete process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
-			} else {
+			if (boxWorkspaceId !== undefined) {
 				process.env.SUPERSET_SANDBOX_WORKSPACE_ID = boxWorkspaceId;
 			}
 		}
+	});
+
+	test("a token sealed with the machine-id is written again with the workspace key on load", async () => {
+		await saveToken({ token: "token", expiresAt: "2099-01-01" });
+		writeBoxConf();
+
+		expect((await loadToken()).token).toBe("token");
+
+		expect(
+			decryptWithKeyInfo(fs.readFileSync(tokenFile), [
+				"cloud-workspace:ws-test",
+			]).plaintext,
+		).toContain('"token":"token"');
 	});
 });
 

@@ -4,7 +4,9 @@ import {
 	randomBytes,
 	scryptSync,
 } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { getMachineId } from "./host-info";
+import { SANDBOX_PATHS } from "./sandbox/contract";
 
 const ALGORITHM = "aes-256-gcm";
 const KEY_LENGTH = 32;
@@ -12,16 +14,31 @@ const SALT_LENGTH = 16;
 const IV_LENGTH = 12;
 const AUTH_TAG_LENGTH = 16;
 
+/** Where a cloud box keeps its identity; tests point it at a file of their own. */
+export const tokenKeySource: { sandboxConf: string } = {
+	sandboxConf: SANDBOX_PATHS.conf,
+};
+
+/** Read from the file, not the env: the dev desktop on a box starts with the workspace id unset. */
+function boxWorkspaceId(): string | undefined {
+	try {
+		return readFileSync(tokenKeySource.sandboxConf, "utf8").match(
+			/^SUPERSET_SANDBOX_WORKSPACE_ID='([^']+)'$/m,
+		)?.[1];
+	} catch {
+		return undefined;
+	}
+}
+
 /**
  * The secrets a token key is derived from, the one to encrypt with first.
  * A cloud box's machine-id changes with its image, so there the key comes from
  * its workspace id; the machine-id stays second for tokens written before.
  */
 export function tokenKeyMaterials(
-	env: NodeJS.ProcessEnv = process.env,
+	workspaceId: string | undefined = boxWorkspaceId(),
 	machineId: () => string = getMachineId,
 ): string[] {
-	const workspaceId = env.SUPERSET_SANDBOX_WORKSPACE_ID?.trim();
 	return workspaceId
 		? [`cloud-workspace:${workspaceId}`, machineId()]
 		: [machineId()];
