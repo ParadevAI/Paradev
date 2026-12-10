@@ -7,6 +7,7 @@ import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { useColumnInset } from "@/lib/layout";
+import { ChatLoadState } from "../../../components/ChatLoadState";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
 import {
 	type TextRow,
@@ -29,6 +30,7 @@ export function StoredChatView({
 	pendingPrompts,
 	status,
 	history,
+	loading,
 	notice,
 	onRetry,
 	onRetryHistory,
@@ -38,8 +40,9 @@ export function StoredChatView({
 	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "waking" | "connecting" | "reconnecting" | null;
+	status: "waking" | "reconnecting" | null;
 	history: "loaded" | "failed" | "retrying";
+	loading: boolean;
 	notice?: {
 		message: string;
 		action?: string;
@@ -75,12 +78,9 @@ export function StoredChatView({
 					}),
 					trailing: secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
 				}
-			: status
+			: status === "reconnecting"
 				? {
-						label:
-							status === "connecting"
-								? t({ message: "Connecting…" })
-								: t({ message: "Reconnecting…" }),
+						label: t({ message: "Reconnecting…" }),
 						detail: undefined,
 						trailing: null,
 					}
@@ -143,6 +143,7 @@ export function StoredChatView({
 					/>
 				</View>
 			</ItemBodiesProvider>
+			<ChatLoadState empty={textRows.length === 0} loading={loading} />
 		</View>
 	);
 }

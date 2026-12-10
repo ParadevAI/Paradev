@@ -14,6 +14,7 @@ import {
 	VisibleScreens,
 } from "@/lib/navigation";
 import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
+import "@/screens/(authenticated)/stores/lastSessionTabStore";
 
 export const unstable_settings = { anchor: "(home)" };
 

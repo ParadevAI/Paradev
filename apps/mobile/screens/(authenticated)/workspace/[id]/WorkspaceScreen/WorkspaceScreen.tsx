@@ -134,6 +134,7 @@ import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { useReplacementHold } from "./hooks/useReplacementHold";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
 import {
@@ -142,6 +143,7 @@ import {
 	launchStage,
 } from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
+import { storedChatShown } from "./utils/storedChatShown";
 
 const NOTICE_MS = 1500;
 const NO_STORED_HISTORY = emptySnapshot();
@@ -553,6 +555,7 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
+	const activeChatClosed = activeRow?.chat?.live === false;
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
 		const creates = usePendingCloudCreatesStore.getState();
@@ -628,15 +631,22 @@ export function WorkspaceScreen() {
 	const storedChatReady =
 		storedChatFits &&
 		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
-	const showStoredChat = storedChatReady && activeTerminalId !== null;
-	const awaitingStoredChat =
-		storedChatFits &&
-		host !== null &&
-		!showStoredChat &&
-		(storedChat.loading || storedChat.isChat);
+	const storedChatView = storedChatShown({
+		sessionId: activeTerminalId,
+		fits: storedChatFits,
+		storedLoaded: storedChatReady,
+		hostKnown: host !== null,
+		waking: wakingFromIdle,
+		chat:
+			storedChat.isChat || (cloud !== null && tabKind === "chat")
+				? true
+				: storedChat.loading
+					? null
+					: false,
+	});
+	const showStoredChat = storedChatView === "chat";
 	const chatShown =
 		activeIsChat || showStoredChat || launching || failedCreate !== null;
-	const composerAsChat = chatShown || awaitingStoredChat;
 	useEffect(() => {
 		if (
 			tabsHydrated &&
@@ -698,6 +708,9 @@ export function WorkspaceScreen() {
 
 	// Opening a finished chat starts its agent session again, as reopening a
 	// desktop chat pane does. The resumed chat replaces the finished one.
+	const holdReplacement = useReplacementHold(hostUrl, host);
+	const activeTabRef = useRef(activeTerminalId);
+	activeTabRef.current = activeTerminalId;
 	const resumeReplaced = useCallback(
 		(
 			chat: {
@@ -714,13 +727,21 @@ export function WorkspaceScreen() {
 				chat,
 				commandId,
 			})
-				.then((sessionId) => {
+				.then(async (sessionId) => {
 					setStoredChatOf((current) => ({
 						...current,
 						[sessionId]: current[chat.sessionId] ?? chat.sessionId,
 					}));
-					usePendingPromptsStore.getState().move(chat.sessionId, sessionId);
-					openSession(sessionId);
+					const prompts = usePendingPromptsStore.getState();
+					prompts.move(chat.sessionId, sessionId);
+					await holdReplacement(sessionId).catch((error: unknown) => {
+						prompts.move(sessionId, chat.sessionId);
+						throw error;
+					});
+					prompts.move(chat.sessionId, sessionId);
+					const tab = activeTabRef.current;
+					if (tab === chat.sessionId || tab === sessionId)
+						openSession(sessionId);
 				})
 				.catch((error: unknown) =>
 					Alert.alert(
@@ -730,13 +751,13 @@ export function WorkspaceScreen() {
 							{ text: t({ message: "Cancel" }), style: "cancel" },
 							{
 								text: t({ message: "Retry" }),
-								onPress: () => resumeReplaced(chat, commandId),
+								onPress: () => resumeReplaced(chat, randomUUID()),
 							},
 						],
 					),
 				);
 		},
-		[hostUrl, id, openSession, t],
+		[hostUrl, id, holdReplacement, openSession, t],
 	);
 	const resumingChatRef = useRef<string | null>(null);
 	useEffect(() => {
@@ -1020,7 +1041,7 @@ export function WorkspaceScreen() {
 				return;
 			}
 			if (
-				(showStoredChat || awaitingStoredChat || launching) &&
+				(showStoredChat || launching || activeChatClosed) &&
 				activeTerminalId
 			) {
 				if (!text.trim()) return;
@@ -1080,7 +1101,7 @@ export function WorkspaceScreen() {
 			activeTerminalId,
 			id,
 			showStoredChat,
-			awaitingStoredChat,
+			activeChatClosed,
 			launching,
 			activeIsChat,
 			cloud,
@@ -1477,6 +1498,7 @@ export function WorkspaceScreen() {
 					<StoredChatView
 						history="loaded"
 						key={failedCreate ? "failed-create" : "launch"}
+						loading={false}
 						notice={
 							failedCreate
 								? { message: failedCreate.message }
@@ -1498,7 +1520,7 @@ export function WorkspaceScreen() {
 					/>
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
-						holdPendingPrompts={activeRow?.chat?.live === false}
+						holdPendingPrompts={activeChatClosed}
 						onLaunchEnd={endLaunch}
 						placeholder={
 							launch?.sessionId === activeTerminalId
@@ -1536,18 +1558,25 @@ export function WorkspaceScreen() {
 						}}
 						onRetryHistory={storedChat.retry}
 						onTap={dismissComposer}
+						loading={
+							storedChat.loading ||
+							(!storedChat.snapshot &&
+								!storedChat.failed &&
+								!terminalsFailed &&
+								!sandboxUnreachable)
+						}
 						pendingPrompts={pendingPrompts}
 						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 						status={
 							sandboxUnreachable || (!sandboxWaking && terminalsFailed)
 								? "reconnecting"
-								: sandboxWaking
+								: wakingFromIdle
 									? "waking"
-									: "connecting"
+									: null
 						}
 						workspaceId={id}
 					/>
-				) : awaitingStoredChat ? (
+				) : storedChatView === "pending" ? (
 					<Centered>
 						<ActivityIndicator />
 					</Centered>
@@ -1675,7 +1704,7 @@ export function WorkspaceScreen() {
 					workspaceId={id}
 					allowAttachments={activeRow?.agentId != null}
 					slashCommands={slashCommands}
-					quickKeysAction={composerAsChat ? undefined : pullRequestAction}
+					quickKeysAction={chatShown ? undefined : pullRequestAction}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1687,7 +1716,7 @@ export function WorkspaceScreen() {
 					selectActive={select.active}
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
-						composerAsChat ||
+						chatShown ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}
