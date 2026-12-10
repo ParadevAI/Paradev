@@ -75,3 +75,19 @@ Same setup: saved session is a Shell terminal, box asleep, app cold-started.
 | 9.5-23.3 | Banner gone. Terminal shows "Session Contents Restored" and the shell prompt. It stays on the terminal; no switch to the chat. |
 
 clipA-fix-terminal.png: the terminal area at 6 s, 9.6 s and 20 s.
+
+## clipB-main.mp4 - clip B again on main 7e78d31f (with #10957) (13.0 s)
+
+Workspace with one chat. "New session" and "Claude" tapped by label. Own dev stack, test account.
+
+| Time (s) | On screen |
+|---|---|
+| 0.0-3.0 | Existing chat with history. |
+| 3.0-3.5 | Sessions menu: the chat, New session, Manage sessions, Copy session ID, Close session. |
+| 4.0-5.9 | New session sheet: Claude, Amp, Codex, Gemini, OpenCode, Oh My Pi. |
+| 5.9-6.5 | Claude tapped; the sheet slides down over the existing chat. |
+| 6.53 | "No messages yet / Send a message to start this chat." while the sheet is still sliding out. |
+| 6.5-13.0 | Blank chat view stays. |
+
+Verdict: **pass**. Checked at 30 fps from 5.9 to 6.7 s: no blank transcript frame. The view goes
+from the existing chat straight to "No messages yet".
