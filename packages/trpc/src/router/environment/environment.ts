@@ -477,7 +477,7 @@ export const environmentRouter = {
 				throw primaryNotIncluded();
 			}
 			const region = input.region ?? regionForRequest(ctx.headers);
-			const version = await newEnvironmentVersion(input.organizationId, region);
+			const version = await newEnvironmentVersion(region);
 			const [row] = await dbWs.transaction(async (tx) => {
 				await assertEnvironmentCapacityLocked(tx, input.organizationId, limit);
 				const bundleSha = await currentBundleSha();
@@ -736,7 +736,7 @@ export const environmentRouter = {
 				primaryRepositoryId,
 				version: copy.templateDrive
 					? DRIVE_VERSION
-					: await newEnvironmentVersion(workspace.organizationId, copy.region),
+					: await newEnvironmentVersion(copy.region),
 			};
 			const row = await dbWs
 				.transaction(async (tx) => {
