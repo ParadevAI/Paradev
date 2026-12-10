@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { AppState } from "react-native";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { errorCopy } from "@/lib/errors";
+import { neverLoaded } from "@/lib/query";
 import { addressSandboxAccess, wakeSandboxAccess } from "@/lib/sandbox-access";
 import { fellAsleep } from "./utils/fellAsleep";
 import { sandboxAccessFailed } from "./utils/sandboxAccessFailed";
@@ -30,7 +31,7 @@ export interface SandboxTarget {
 
 export interface SandboxAccessValue {
 	target: SandboxTarget | null;
-	/** True from the first failed address until one succeeds, or while billing refuses to wake it. */
+	/** True from the first failed address or failed wake (after its retries) until one succeeds, or while billing refuses to wake it. */
 	isError: boolean;
 	/** True until the sandbox has been woken since this workspace opened. */
 	isWaking: boolean;
@@ -129,7 +130,8 @@ export function useSandboxAccess(
 
 	const url = address.data?.url ?? null;
 	const refused = ready !== null && isCloudUsageRefusal(wake.error);
-	const failed = sandboxAccessFailed(address, refused);
+	const failed = sandboxAccessFailed(address, wake, refused);
+	const wakeFailed = neverLoaded(wake);
 	return useMemo<SandboxAccessValue>(
 		() => ({
 			target:
@@ -141,7 +143,8 @@ export function useSandboxAccess(
 						}
 					: null,
 			isError: failed,
-			isWaking: ready !== null && wake.data === undefined && !refused,
+			isWaking:
+				ready !== null && wake.data === undefined && !refused && !wakeFailed,
 			refusalMessage: refused ? errorCopy(wake.error) : null,
 			retry: () => {
 				void address.refetch();
@@ -155,6 +158,7 @@ export function useSandboxAccess(
 			failed,
 			address.refetch,
 			refused,
+			wakeFailed,
 			wake.data,
 			wake.error,
 			wake.refetch,
