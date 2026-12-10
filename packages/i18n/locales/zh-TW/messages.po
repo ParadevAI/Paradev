@@ -22506,6 +22506,9 @@ msgstr "此工作區已移動"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "此工作區記錄仍然存在，但它的worktree資料夾已不在此主機上。終端和檔案操作不可用。"
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "此工作區的檔案已無法使用，因此無法再次啟動。請將其歸檔以移除。"
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "此工作區的主機尚無法撤銷檔案更改。"
 

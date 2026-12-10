@@ -22506,6 +22506,9 @@ msgstr "Esta área de trabalho foi movida"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "O registro desta área de trabalho ainda existe, mas a pasta da worktree não está mais neste host. Terminais e ações de arquivo estão indisponíveis."
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "Os arquivos desta área de trabalho não estão mais disponíveis, então ela não pode iniciar de novo. Arquive-a para removê-la."
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "O host desta área de trabalho ainda não consegue desfazer alterações de arquivos."
 

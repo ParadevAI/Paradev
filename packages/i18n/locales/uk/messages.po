@@ -22500,6 +22500,9 @@ msgstr "Цей робочий простір переміщено"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Запис цього робочого простору ще існує, але його папки worktree більше немає на цьому хості. Термінали й дії з файлами недоступні."
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "Файли цього робочого простору більше недоступні, тому його не можна запустити знову. Архівуйте його, щоб прибрати."
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Хост цього робочого простору поки не вміє скасовувати зміни у файлах."
 

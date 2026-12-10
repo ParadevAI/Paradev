@@ -22506,6 +22506,9 @@ msgstr "このワークスペースは移動しました"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "このワークスペースの記録は残っていますが、ワークツリーフォルダはこのホスト上にありません。ターミナルとファイル操作は利用できません。"
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "このワークスペースのファイルは利用できなくなったため、再び起動できません。アーカイブして削除してください。"
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "このワークスペースのホストはまだファイルの変更を取り消せません。"
 

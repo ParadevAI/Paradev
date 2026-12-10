@@ -22506,6 +22506,9 @@ msgstr "Bu çalışma alanı taşındı"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Bu çalışma alanı kaydı hâlâ var, ancak worktree klasörü artık bu host'ta değil. Terminaller ve dosya eylemleri kullanılamıyor."
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "Bu çalışma alanının dosyaları artık mevcut değil, bu yüzden yeniden başlatılamaz. Kaldırmak için arşivleyin."
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Bu çalışma alanının ana makinesi henüz dosya değişikliklerini geri alamıyor."
 

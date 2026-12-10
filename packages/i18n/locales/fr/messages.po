@@ -22506,6 +22506,9 @@ msgstr "Cet espace de travail a été déplacé"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "L'enregistrement de cet espace de travail existe toujours, mais son dossier worktree n'est plus sur cet hôte. Les terminaux et les actions sur les fichiers sont indisponibles."
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "Les fichiers de cet espace de travail ne sont plus disponibles : il ne peut plus démarrer. Archivez-le pour le retirer."
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "L'hôte de cet espace de travail ne peut pas encore annuler les modifications de fichiers."
 

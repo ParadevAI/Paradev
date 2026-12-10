@@ -22506,6 +22506,9 @@ msgstr "Deze werkruimte is verplaatst"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Dit werkruimterecord bestaat nog, maar de worktree-map staat niet meer op deze host. Terminals en bestandsacties zijn niet beschikbaar."
 
+msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
+msgstr "De bestanden van deze werkruimte zijn niet meer beschikbaar, dus hij kan niet opnieuw starten. Archiveer hem om hem te verwijderen."
+
 msgid "This workspace's host can't undo file changes yet."
 msgstr "De host van deze werkruimte kan bestandswijzigingen nog niet ongedaan maken."
 

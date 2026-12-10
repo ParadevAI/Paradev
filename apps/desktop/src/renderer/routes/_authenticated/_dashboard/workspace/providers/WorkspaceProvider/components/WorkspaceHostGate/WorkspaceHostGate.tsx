@@ -5,7 +5,9 @@ import { useSandboxAccess } from "renderer/routes/_authenticated/providers/Sandb
 import { AgentCredentialsChangedBanner } from "./components/AgentCredentialsChangedBanner";
 import { BoxOutOfMemoryBanner } from "./components/BoxOutOfMemoryBanner";
 import { CloudUsageRefusedBanner } from "./components/CloudUsageRefusedBanner";
+import { CloudWorkspaceFilesGoneBanner } from "./components/CloudWorkspaceFilesGoneBanner";
 import { CloudWorkspaceNotStartedBanner } from "./components/CloudWorkspaceNotStartedBanner";
+import { filesGone, notStartedFor } from "./utils/filesGone";
 
 /** Keeps loaded panes accessible while reporting cloud workspace limits. */
 export function WorkspaceHostGate({
@@ -19,6 +21,7 @@ export function WorkspaceHostGate({
 	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const cloudRow = cloudWorkspaces?.find((row) => row.id === workspace.hostId);
 	const isCloudWorkspace = Boolean(cloudRow);
+	const shownNotStarted = notStartedFor(workspace.hostId, notStarted, cloudRow);
 
 	// The wrapper renders unconditionally — dropping it when the host is
 	// reachable would move `children` in the tree and remount the whole
@@ -42,10 +45,13 @@ export function WorkspaceHostGate({
 					error={usageRefusal.error}
 				/>
 			) : null}
-			{notStarted?.workspaceId === workspace.hostId ? (
+			{cloudRow && filesGone(cloudRow) ? (
+				<CloudWorkspaceFilesGoneBanner />
+			) : null}
+			{shownNotStarted ? (
 				<CloudWorkspaceNotStartedBanner
-					error={notStarted.error}
-					retrying={notStarted.retrying}
+					error={shownNotStarted.error}
+					retrying={shownNotStarted.retrying}
 				/>
 			) : null}
 		</div>
