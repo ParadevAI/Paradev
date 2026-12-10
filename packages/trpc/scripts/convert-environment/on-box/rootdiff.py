@@ -17,7 +17,7 @@ SKIP = {
     "/workspace", "/home/ubuntu", "/var/lib/superset", "/var/lib/docker",
     "/var/lib/superset-overlay", "/var/log/superset",
     "/etc/superset", "/etc/codex", "/opt/superset", "/opt/agents",
-    "/opt/google/chrome", "/usr/local/share/superset",
+    "/opt/google/chrome", "/usr/local/share/superset", "/opt/codex", "/opt/pdev",
     "/etc/hosts", "/etc/hostname", "/etc/resolv.conf",
 }
 # Copied by move.sh, or refilled by the bundle, or not files at all; the rest of SKIP is never copied.
@@ -29,7 +29,10 @@ ELSEWHERE = {
 STATUS = "/var/lib/dpkg/status"
 # Skipped trees the new box's bundle fills. A link into one names the golden's bundle, e.g.
 # /usr/local/bin/superset -> .../media/superset-<CLI version>, so the lower's own link is kept.
-BUNDLE_OWNED = ("/opt/superset", "/opt/agents", "/opt/google/chrome", "/usr/local/share/superset")
+# /opt/codex and /opt/pdev are where bundles before 2026-12-02 unpacked those agents; boot now
+# links them from /opt/agents instead.
+BUNDLE_OWNED = ("/opt/superset", "/opt/agents", "/opt/google/chrome", "/usr/local/share/superset",
+                "/opt/codex", "/opt/pdev")
 UNREADABLE = []
 # Conflict rule. "image": files never copied, today's copy is used; directories are kept. "golden":
 # the golden's copy is used and is not a conflict. Anything else that both the golden and today's
