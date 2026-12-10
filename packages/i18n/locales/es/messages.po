@@ -9577,8 +9577,8 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Finalizar revisión"
 
-msgid "Finish signing in to {account} in your browser. This card updates by itself."
-msgstr "Termina de iniciar sesión en {account} en tu navegador. Esta tarjeta se actualiza sola."
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "Termina de iniciar sesión en {account} en tu navegador. El agente continuará solo cuando termines."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Termina de iniciar sesión en {agentLabel} en tu navegador"

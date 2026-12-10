@@ -9577,8 +9577,8 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Hoàn tất review"
 
-msgid "Finish signing in to {account} in your browser. This card updates by itself."
-msgstr "Hoàn tất đăng nhập {account} trong trình duyệt. Thẻ này sẽ tự cập nhật."
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "Hoàn tất đăng nhập {account} trong trình duyệt. Sau đó agent sẽ tự tiếp tục."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Hoàn tất đăng nhập {agentLabel} trong trình duyệt"

@@ -1,5 +1,5 @@
 import type { PluginConnectRequest } from "@superset/shared/plugins/connect-request";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ConnectConnectorDialog } from "renderer/components/ConnectorSection/components/ConnectConnectorDialog";
 import { useConnector } from "renderer/components/ConnectorSection/hooks/useConnector";
 import { PluginIcon } from "renderer/components/PluginIcon";
@@ -39,13 +39,22 @@ export function PluginConnectCard({
 		else setDialogOpen(true);
 	};
 
-	const onContinue = () => {
+	const onContinue = useCallback(() => {
 		if (!restartAndContinue) return;
 		setContinued(true);
 		void restartAndContinue().then((restarted) => {
 			if (!restarted) setContinued(false);
 		});
-	};
+	}, [restartAndContinue]);
+
+	const canContinue =
+		startedHere && Boolean(restartAndContinue) && !actions?.blocked;
+	const autoContinued = useRef(false);
+	useEffect(() => {
+		if (!satisfied || !canContinue || autoContinued.current) return;
+		autoContinued.current = true;
+		onContinue();
+	}, [satisfied, canContinue, onContinue]);
 
 	let phase: PluginConnectPhase = "needed";
 	if (continued) phase = "continued";
@@ -55,9 +64,7 @@ export function PluginConnectCard({
 	return (
 		<>
 			<PluginConnectCardView
-				canContinue={
-					startedHere && Boolean(restartAndContinue) && !actions?.blocked
-				}
+				canContinue={canContinue}
 				displayName={displayName}
 				onConnect={onConnect}
 				onContinue={onContinue}

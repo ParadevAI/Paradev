@@ -9577,8 +9577,8 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "完成審查"
 
-msgid "Finish signing in to {account} in your browser. This card updates by itself."
-msgstr "請在瀏覽器中完成 {account} 登入。此卡片會自動更新。"
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "請在瀏覽器中完成 {account} 登入。完成後代理程式會自動繼續。"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "請在瀏覽器中完成 {agentLabel} 登入"

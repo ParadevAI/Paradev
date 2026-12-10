@@ -9577,8 +9577,8 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "리뷰 마치기"
 
-msgid "Finish signing in to {account} in your browser. This card updates by itself."
-msgstr "브라우저에서 {account} 로그인을 완료하세요. 이 카드는 자동으로 업데이트됩니다."
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "브라우저에서 {account} 로그인을 완료하세요. 완료하면 에이전트가 알아서 이어서 진행합니다."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "브라우저에서 {agentLabel} 로그인을 완료하세요"

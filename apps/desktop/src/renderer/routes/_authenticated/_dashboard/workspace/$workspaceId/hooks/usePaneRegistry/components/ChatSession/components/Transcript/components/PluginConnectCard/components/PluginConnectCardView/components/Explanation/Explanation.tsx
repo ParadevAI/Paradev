@@ -13,8 +13,8 @@ export function Explanation({ request, displayName, phase }: CopyProps) {
 	if (phase === "waiting") {
 		return (
 			<Trans>
-				Finish signing in to {account} in your browser. This card updates by
-				itself.
+				Finish signing in to {account} in your browser. The agent picks up by
+				itself once you're done.
 			</Trans>
 		);
 	}

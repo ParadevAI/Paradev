@@ -9577,8 +9577,8 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "レビューを完了"
 
-msgid "Finish signing in to {account} in your browser. This card updates by itself."
-msgstr "ブラウザで {account} へのサインインを完了してください。このカードは自動で更新されます。"
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "ブラウザで {account} へのサインインを完了してください。完了するとエージェントが自動で再開します。"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "ブラウザで {agentLabel} へのサインインを完了してください"
