@@ -1630,6 +1630,7 @@ export function WorkspaceScreen() {
 					/>
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
+						afterWake={wakeSettling}
 						holdPendingPrompts={activeChatClosed}
 						onLaunchEnd={endLaunch}
 						placeholder={

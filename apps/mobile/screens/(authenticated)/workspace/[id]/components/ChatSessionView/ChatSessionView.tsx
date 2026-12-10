@@ -59,6 +59,7 @@ import { ChatEmptyState } from "./components/ChatEmptyState";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
+import { chatLoader } from "./utils/chatLoader";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatEmpty } from "./utils/isChatEmpty";
 
@@ -93,6 +94,8 @@ interface ChatSessionViewProps {
 		diffstat: PullRequestDiffstat | null;
 	};
 	onOpenPullRequests?: () => void;
+	/** The box has just woken: keep one loader up, with no delay, until the chat is loaded and drawn. */
+	afterWake?: boolean;
 }
 
 /**
@@ -119,6 +122,7 @@ export const ChatSessionView = forwardRef<
 		onTap,
 		pullRequestChip,
 		onOpenPullRequests,
+		afterWake = false,
 	},
 	ref,
 ) {
@@ -179,7 +183,9 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 	);
 	const [dockHeight, setDockHeight] = useState(0);
-	const [listLoaded, setListLoaded] = useState(false);
+	const listKey = textRows.length === 0 ? "empty" : "rows";
+	const [drawnKey, setDrawnKey] = useState<string | null>(null);
+	const listLoaded = drawnKey === listKey;
 	const queued = useQueuedPrompts(chat.snapshot);
 	const session = chat.snapshot.session;
 	const starting = session?.status === "starting";
@@ -445,7 +451,12 @@ export const ChatSessionView = forwardRef<
 		],
 	);
 
-	const listHidden = textRows.length > 0 && !listLoaded && !placeholder;
+	const loader = chatLoader({
+		rows: textRows.length,
+		drawn: listLoaded || placeholder !== undefined,
+		loading: !loaded || chat.history === "retrying" || starting,
+		afterWake,
+	});
 	const tapHandlers = useTapHandlers(onTap);
 	const columnInset = useColumnInset(16);
 
@@ -467,13 +478,18 @@ export const ChatSessionView = forwardRef<
 				</View>
 			) : null}
 			<ItemBodiesProvider requestItemBodies={chat.requestItemBodies}>
-				<View className="flex-1" {...tapHandlers}>
+				<View
+					className="flex-1"
+					style={{ opacity: loader.hidden ? 0 : 1 }}
+					{...tapHandlers}
+				>
 					<Conversation
 						contentContainerStyle={{
 							paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}
+						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
 							chat.hasOlder ? (
@@ -490,7 +506,7 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
-						onLoad={() => setListLoaded(true)}
+						onLoad={() => setDrawnKey(listKey)}
 						renderItem={renderRow}
 					>
 						<StickToBottom inset={dockHeight} />
@@ -514,10 +530,9 @@ export const ChatSessionView = forwardRef<
 				</View>
 			</ItemBodiesProvider>
 			<ChatLoadState
-				empty={textRows.length === 0 || listHidden}
-				loading={
-					!loaded || chat.history === "retrying" || starting || listHidden
-				}
+				empty={loader.empty}
+				immediate={afterWake}
+				loading={loader.loading}
 			/>
 			{isChatEmpty({
 				loaded,
