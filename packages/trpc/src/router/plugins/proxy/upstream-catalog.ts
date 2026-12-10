@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Tool } from "@modelcontextprotocol/sdk/types.js";
 import { type UpstreamTarget, upstreamClient } from "./upstream-client";
 
@@ -54,7 +55,7 @@ export async function upstreamTools(
 	// Without this a burst on a cold key opens one upstream session per request,
 	// each of which also has to be torn down again. A request holding newer
 	// credentials does not join: a rejection of the older ones is not its own.
-	const loadKey = `${key}:${JSON.stringify(target.headers)}`;
+	const loadKey = `${key}:${createHash("sha256").update(JSON.stringify(target.headers)).digest("hex")}`;
 	const pending = inFlight.get(loadKey);
 	if (pending) return await pending;
 
