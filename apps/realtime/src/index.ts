@@ -46,6 +46,7 @@ import { ORG_USER_HEADER, OrgHub } from "./org-hub";
 import { CLAIMS_HEADER, PageHub } from "./page-hub";
 import type { RealtimeEnv } from "./types";
 import { UserHub } from "./user-hub";
+import { encodeClaimsHeader } from "./utils/claimsHeader";
 import { readBodyWithin } from "./utils/readBodyWithin";
 import { WORKSPACE_CLAIMS_HEADER, WorkspaceHub } from "./workspace-hub";
 
@@ -309,7 +310,7 @@ app.get("/v2/page/:pageId/storage/socket", async (c) => {
 	const headers = new Headers({ Upgrade: "websocket" });
 	headers.set(
 		CLAIMS_HEADER,
-		JSON.stringify({
+		encodeClaimsHeader({
 			userId: claims.userId,
 			name: claims.name,
 			image: claims.image,
@@ -372,7 +373,7 @@ app.get("/v2/page/:pageId/presence", async (c) => {
 
 	const stub = await getServerByName(c.env.PageHub, pageId);
 	const headers = new Headers({ Upgrade: "websocket" });
-	headers.set(CLAIMS_HEADER, JSON.stringify({ ...claims, presence: true }));
+	headers.set(CLAIMS_HEADER, encodeClaimsHeader({ ...claims, presence: true }));
 	return stub.fetch("https://realtime/presence", { headers });
 });
 
@@ -401,7 +402,7 @@ app.get("/organization/:organizationId/workspace/:workspaceId", async (c) => {
 	const headers = new Headers({ Upgrade: "websocket" });
 	headers.set(
 		WORKSPACE_CLAIMS_HEADER,
-		JSON.stringify({
+		encodeClaimsHeader({
 			userId: auth.sub,
 			name: auth.name ?? "Someone",
 			image: auth.image ?? null,
@@ -444,7 +445,7 @@ app.get(
 		const headers = new Headers({ Upgrade: "websocket" });
 		headers.set(
 			WORKSPACE_CLAIMS_HEADER,
-			JSON.stringify({
+			encodeClaimsHeader({
 				userId: auth.sub,
 				name: auth.name ?? "Someone",
 				image: auth.image ?? null,

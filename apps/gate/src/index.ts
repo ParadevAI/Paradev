@@ -39,8 +39,30 @@ function ticketFrom(request: Request, url: URL): string | null {
 	return url.searchParams.get(SANDBOX_GATE_TICKET_PARAM);
 }
 
-function refused(): Response {
+type RefusalReason = "no_ticket" | "bad_ticket" | "wrong_host";
+
+interface LogContext {
+	workspaceId: string;
+	userId: string;
+	port: number;
+}
+
+function refused(
+	reason: RefusalReason,
+	context?: Partial<LogContext>,
+): Response {
+	console.warn({ event: "gate.refused", reason, ...context });
 	return new Response(null, { status: 401, headers: CORS_HEADERS });
+}
+
+function errorText(error: unknown): string {
+	return error instanceof Error ? error.message : String(error);
+}
+
+function logLevel(status: number): "error" | "warn" | "log" {
+	if (status >= 500) return "error";
+	if (status === 401 || status === 403) return "warn";
+	return "log";
 }
 
 const API_TIMEOUT_MS = 75_000;
@@ -57,32 +79,58 @@ function answer(status: number): Response {
 async function askApi(
 	env: SandboxGateEnv,
 	ticket: string,
+	context: LogContext,
 ): Promise<{ target: string } | Response | null> {
-	const response = await fetch(
-		new URL("/api/cloud-workspaces/gate-address", env.NEXT_PUBLIC_API_URL),
-		{
-			method: "POST",
-			headers: {
-				authorization: `Bearer ${await sandboxGateApiKey(env.SANDBOX_GATE_SECRET)}`,
-				"content-type": "application/json",
+	let response: Response;
+	try {
+		response = await fetch(
+			new URL("/api/cloud-workspaces/gate-address", env.NEXT_PUBLIC_API_URL),
+			{
+				method: "POST",
+				headers: {
+					authorization: `Bearer ${await sandboxGateApiKey(env.SANDBOX_GATE_SECRET)}`,
+					"content-type": "application/json",
+				},
+				body: JSON.stringify({ ticket }),
+				signal: AbortSignal.timeout(API_TIMEOUT_MS),
 			},
-			body: JSON.stringify({ ticket }),
-			signal: AbortSignal.timeout(API_TIMEOUT_MS),
-		},
-	).catch(() => null);
-	if (response?.ok) {
+		);
+	} catch (error) {
+		console.error({
+			event: "gate.api_failed",
+			...context,
+			error: errorText(error),
+		});
+		return null;
+	}
+	if (response.ok) {
 		const body = (await response.json().catch(() => null)) as {
 			target?: unknown;
 		} | null;
-		return typeof body?.target === "string" ? { target: body.target } : null;
+		if (typeof body?.target === "string") return { target: body.target };
+		console.error({
+			event: "gate.api_failed",
+			...context,
+			status: response.status,
+			error: "no target in response",
+		});
+		return null;
 	}
-	if (response?.status === 403) return refused();
+	if (response.status === 403) {
+		console.warn({ event: "gate.api_refused", ...context });
+		return answer(401);
+	}
 	if (
-		response?.status === SANDBOX_STOPPED_STATUS ||
-		response?.status === SANDBOX_PROVISIONING_STATUS
+		response.status === SANDBOX_STOPPED_STATUS ||
+		response.status === SANDBOX_PROVISIONING_STATUS
 	) {
 		return answer(response.status);
 	}
+	console.error({
+		event: "gate.api_failed",
+		...context,
+		status: response.status,
+	});
 	return null;
 }
 
@@ -107,7 +155,13 @@ export default {
 		const claims = ticket
 			? await verifySandboxGateTicket(env.SANDBOX_GATE_SECRET, ticket)
 			: null;
-		if (!ticket || !claims) return refused();
+		if (!ticket) return refused("no_ticket");
+		if (!claims) return refused("bad_ticket");
+		const context: LogContext = {
+			workspaceId: claims.workspaceId,
+			userId: claims.userId,
+			port: claims.port,
+		};
 		// Every workspace is its own origin, so a ticket must not open one
 		// workspace's hostname onto another's sandbox.
 		if (env.SANDBOX_GATE_DOMAIN) {
@@ -117,7 +171,7 @@ export default {
 				bound.workspaceId !== claims.workspaceId ||
 				bound.port !== claims.port
 			) {
-				return refused();
+				return refused("wrong_host", context);
 			}
 		}
 
@@ -147,9 +201,16 @@ export default {
 				redirect: "manual",
 			});
 			attempts += 1;
-			if (sampled || (webSocket && response.status === 101)) {
+			const level = logLevel(response.status);
+			if (
+				sampled ||
+				level !== "log" ||
+				attempts > 1 ||
+				(webSocket && response.status === 101)
+			) {
 				const answeredAt = Date.now();
-				console.log({
+				console[level]({
+					event: "gate.box_response",
 					message: "[gate] box response",
 					ms: answeredAt - receivedAt,
 					boxMs: answeredAt - sentAt,
@@ -173,8 +234,11 @@ export default {
 		};
 
 		if (!claims.target) {
-			const current = asksApi ? await askApi(env, ticket) : null;
-			if (!current) return answer(502);
+			const current = asksApi ? await askApi(env, ticket, context) : null;
+			if (!current) {
+				if (!asksApi) console.error({ event: "gate.no_target", ...context });
+				return answer(502);
+			}
 			if (current instanceof Response) return current;
 			return withCors(await forward(current.target));
 		}
@@ -186,7 +250,7 @@ export default {
 		) {
 			return withCors(response);
 		}
-		const current = await askApi(env, ticket);
+		const current = await askApi(env, ticket, context);
 		if (current instanceof Response) {
 			if (current.status !== SANDBOX_STOPPED_STATUS) return withCors(response);
 			await response.body?.cancel();

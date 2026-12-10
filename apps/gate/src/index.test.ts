@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import {
 	SANDBOX_GATE_READDRESSED_HEADER,
 	SANDBOX_GATE_TICKET_PARAM,
@@ -49,10 +49,29 @@ const call = async (method: string, target?: string, port = 4879) => {
 	return gate.fetch(request as never, ENV as never);
 };
 
+const quiet = () => {};
+type Level = "log" | "warn" | "error";
+let logs: Record<Level, ReturnType<typeof spyOn<Console, Level>>>;
+
+beforeEach(() => {
+	Math.random = () => 0.99;
+	logs = {
+		log: spyOn(console, "log").mockImplementation(quiet),
+		warn: spyOn(console, "warn").mockImplementation(quiet),
+		error: spyOn(console, "error").mockImplementation(quiet),
+	};
+});
+
 afterEach(() => {
 	globalThis.fetch = realFetch;
 	Math.random = realRandom;
+	for (const spy of Object.values(logs)) spy.mockRestore();
 });
+
+const events = (level: Level) =>
+	logs[level].mock.calls.map(
+		(call) => (call[0] as { event?: string } | undefined)?.event,
+	);
 
 describe("gate", () => {
 	test("a ticket without a target is forwarded to the address the API gives, and a box still being made answers 425", async () => {
@@ -101,37 +120,80 @@ describe("gate", () => {
 	test("a sampled request logs its box latency with the tRPC procedure, and no ticket or query string", async () => {
 		serve({ "https://box.test": 200 });
 		Math.random = () => 0;
-		const log = spyOn(console, "log").mockImplementation(() => {});
+		const log = logs.log;
 		const token = await ticket("https://box.test");
 		const request = new Request(
 			`https://gate.test/trpc/health.check?${SANDBOX_GATE_TICKET_PARAM}=${token}&input=private`,
 		);
-		try {
-			expect((await gate.fetch(request as never, ENV as never)).status).toBe(
-				200,
-			);
-			expect(log).toHaveBeenCalledTimes(1);
-			const line = log.mock.calls[0]?.[0];
-			expect(line).toEqual({
-				message: "[gate] box response",
-				ms: expect.any(Number),
-				boxMs: expect.any(Number),
-				status: 200,
-				method: "GET",
-				webSocket: false,
-				colo: null,
-				country: null,
-				workspaceId: "ws-1",
-				userId: "user-1",
-				port: 4879,
-				procedure: "health.check",
-				attempt: 1,
-			});
-			const text = JSON.stringify(line);
-			expect(text).not.toContain(token);
-			expect(text).not.toContain("private");
-		} finally {
-			log.mockRestore();
-		}
+		expect((await gate.fetch(request as never, ENV as never)).status).toBe(200);
+		expect(log).toHaveBeenCalledTimes(1);
+		const line = log.mock.calls[0]?.[0];
+		expect(line).toEqual({
+			event: "gate.box_response",
+			message: "[gate] box response",
+			ms: expect.any(Number),
+			boxMs: expect.any(Number),
+			status: 200,
+			method: "GET",
+			webSocket: false,
+			colo: null,
+			country: null,
+			workspaceId: "ws-1",
+			userId: "user-1",
+			port: 4879,
+			procedure: "health.check",
+			attempt: 1,
+		});
+		const text = JSON.stringify(line);
+		expect(text).not.toContain(token);
+		expect(text).not.toContain("private");
+	});
+
+	test("an unsampled success logs nothing, and a 5xx from the box is always logged as an error", async () => {
+		serve({ "https://box.test": 200 });
+		expect((await call("GET", "https://box.test")).status).toBe(200);
+		expect(events("log")).toEqual([]);
+		serve({ "https://box.test": 500 });
+		expect((await call("GET", "https://box.test")).status).toBe(500);
+		expect(events("error")).toEqual(["gate.box_response"]);
+	});
+
+	test("a replayed request is always logged", async () => {
+		serve({
+			"https://old.test": 410,
+			[API]: { target: "https://new.test" },
+			"https://new.test": 200,
+		});
+		expect((await call("GET", "https://old.test")).status).toBe(200);
+		expect(logs.log.mock.calls[0]?.[0]).toMatchObject({
+			event: "gate.box_response",
+			status: 200,
+			attempt: 2,
+		});
+	});
+
+	test("an API the gate cannot reach is logged before the 502", async () => {
+		globalThis.fetch = (async () => {
+			throw new TypeError("network down");
+		}) as unknown as typeof fetch;
+		expect((await call("GET")).status).toBe(502);
+		expect(logs.error.mock.calls[0]?.[0]).toEqual({
+			event: "gate.api_failed",
+			workspaceId: "ws-1",
+			userId: "user-1",
+			port: 4879,
+			error: "network down",
+		});
+	});
+
+	test("a refused ticket is logged as a warning without the ticket", async () => {
+		const request = new Request("https://gate.test/trpc/health.check", {
+			headers: { authorization: "Bearer not-a-ticket" },
+		});
+		expect((await gate.fetch(request as never, ENV as never)).status).toBe(401);
+		expect(logs.warn.mock.calls[0]?.[0]).toEqual({
+			event: "gate.refused",
+			reason: "bad_ticket",
+		});
 	});
 });

@@ -10,6 +10,7 @@ import {
 import { type Connection, type ConnectionContext, Server } from "partyserver";
 import type { RealtimeEnv } from "./types";
 import { admission, type StoredAccess, supersedes } from "./utils/admission";
+import { decodeClaimsHeader } from "./utils/claimsHeader";
 import { parseForwardsReport, WorkspaceForwards } from "./utils/forwards";
 import {
 	broadcastPresence,
@@ -76,9 +77,9 @@ export class WorkspaceHub extends Server<RealtimeEnv> {
 			forwarder?: unknown;
 		};
 		try {
-			claims = JSON.parse(
+			claims = decodeClaimsHeader(
 				ctx.request.headers.get(WORKSPACE_CLAIMS_HEADER) ?? "",
-			);
+			) as typeof claims;
 		} catch {
 			connection.close(4401, "unauthorized");
 			return;
@@ -107,7 +108,12 @@ export class WorkspaceHub extends Server<RealtimeEnv> {
 		let admitted: boolean;
 		try {
 			admitted = await this.admit(viewer);
-		} catch {
+		} catch (error) {
+			console.error({
+				event: "realtime.workspace_access_lookup_failed",
+				workspaceId: this.workspaceId,
+				error: error instanceof Error ? error.message : String(error),
+			});
 			connection.close(1013, "unavailable");
 			return;
 		}
@@ -172,7 +178,13 @@ export class WorkspaceHub extends Server<RealtimeEnv> {
 	private async refreshAccess(): Promise<void> {
 		try {
 			await this.accessChanged(await this.fetchAccess());
-		} catch {}
+		} catch (error) {
+			console.error({
+				event: "realtime.workspace_access_refresh_failed",
+				workspaceId: this.workspaceId,
+				error: error instanceof Error ? error.message : String(error),
+			});
+		}
 	}
 
 	private async readStoredAccess(): Promise<StoredAccess | undefined> {
@@ -189,6 +201,10 @@ export class WorkspaceHub extends Server<RealtimeEnv> {
 
 	private get organizationId(): string {
 		return this.name.split(":")[0] ?? "";
+	}
+
+	private get workspaceId(): string {
+		return this.name.split(":")[1] ?? "";
 	}
 
 	private async fetchAccess(): Promise<StoredAccess> {
