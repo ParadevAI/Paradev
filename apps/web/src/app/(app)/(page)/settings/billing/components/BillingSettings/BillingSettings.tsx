@@ -1,12 +1,23 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import { isPaymentFailingStatus, upgradeOffer } from "@superset/shared/billing";
+import {
+	isPaymentFailingStatus,
+	planForInterval,
+	upgradeOffer,
+} from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
 import { BillingHeader } from "@superset/ui/billing-header";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "@superset/ui/dropdown-menu";
 import { PageLink } from "@superset/ui/page-link";
 import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
 import { UpgradeCard } from "@superset/ui/upgrade-card";
@@ -54,6 +65,7 @@ export function BillingSettings({
 	const {
 		upgrade,
 		restore: handleRestore,
+		cancel: handleCancel,
 		openPortal,
 		isUpgrading,
 		isRestoring,
@@ -84,6 +96,20 @@ export function BillingSettings({
 			? { kind: "upgrade", planName: offer.family.name }
 			: null;
 	const showUpgradeCard = isOwner && !!offer;
+	const yearlyPlan =
+		currentFamily && currentPlan?.interval === "month"
+			? planForInterval(currentFamily, true)
+			: null;
+	const switchToYearly = async () => {
+		const seats = membersQuery.data?.length;
+		if (yearlyPlan?.interval !== "year" || !currentFamily || !seats) return;
+		await upgrade({
+			planId: yearlyPlan.id,
+			planName: currentFamily.name,
+			annual: true,
+			seats,
+		});
+	};
 
 	const startUpgrade = async () => {
 		const seats = membersQuery.data?.length;
@@ -170,6 +196,30 @@ export function BillingSettings({
 					<Button variant="outline" size="sm" onClick={contact}>
 						<Trans>Contact us</Trans>
 					</Button>
+				) : plan === "pro" && isOwner ? (
+					<DropdownMenu>
+						<DropdownMenuTrigger asChild>
+							<Button variant="outline" size="sm">
+								<Trans>Manage</Trans>
+							</Button>
+						</DropdownMenuTrigger>
+						<DropdownMenuContent align="end">
+							{yearlyPlan?.interval === "year" && (
+								<DropdownMenuItem onSelect={switchToYearly}>
+									<Trans>Switch to yearly billing</Trans>
+								</DropdownMenuItem>
+							)}
+							<DropdownMenuItem asChild>
+								<Link href="/settings/billing/plans">
+									<Trans>Change plan</Trans>
+								</Link>
+							</DropdownMenuItem>
+							<DropdownMenuSeparator />
+							<DropdownMenuItem variant="destructive" onSelect={handleCancel}>
+								<Trans>Cancel plan</Trans>
+							</DropdownMenuItem>
+						</DropdownMenuContent>
+					</DropdownMenu>
 				) : (
 					!(plan === "free" && showUpgradeCard) && (
 						<Button variant="outline" size="sm" asChild>
