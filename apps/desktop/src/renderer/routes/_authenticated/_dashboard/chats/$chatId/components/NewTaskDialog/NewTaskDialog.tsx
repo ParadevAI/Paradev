@@ -165,7 +165,7 @@ export function NewTaskDialog({
 					/>
 					<AgentComposer
 						ref={details}
-						layout="inline"
+						layout="field"
 						placeholder={t({
 							message: "Details, or @ an issue or pull request",
 						})}
@@ -180,6 +180,7 @@ export function NewTaskDialog({
 							void create();
 							return false;
 						}}
+						onEmptyModifierSubmit={() => void create()}
 					/>
 					<div className="flex flex-wrap items-center gap-1.5">
 						<TaskAssigneeMenu
