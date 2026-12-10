@@ -99,7 +99,10 @@ test("a link into a tree the bundle fills stays out of the upper, so the CLI lin
 			"/usr/local/share/superset/media/superset-2.0.13",
 			join(box, "usr/local/bin/superset"),
 		);
-		fs.symlinkSync("../../../opt/agents/claude", join(box, "usr/local/bin/claude"));
+		fs.symlinkSync(
+			"../../../opt/agents/claude",
+			join(box, "usr/local/bin/claude"),
+		);
 		fs.symlinkSync("/home/ubuntu/bin/mine", join(box, "usr/local/bin/mine"));
 	});
 	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mine");
@@ -155,4 +158,22 @@ test("tree differs when only a mode or the content changes, not the size", () =>
 	write(top, "c=owt");
 	expect(new Set([first, moded, tree()]).size).toBe(3);
 	expect(first.split(" ").slice(0, 2)).toEqual(["3", "6"]);
+});
+
+test("tree leaves out the paths it is told to skip and what is under them", () => {
+	const a = join(dir, "skip-a");
+	const b = join(dir, "skip-b");
+	write(a, "x=1 host/log=2");
+	write(b, "x=1");
+	const tree = (top: string, ...skip: string[]) =>
+		Bun.spawnSync([
+			"python3",
+			"-I",
+			ROOTDIFF,
+			"tree",
+			top,
+			...skip,
+		]).stdout.toString();
+	expect(tree(a)).not.toBe(tree(b));
+	expect(tree(a, join(a, "host"))).toBe(tree(b));
 });

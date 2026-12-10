@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run as root on the test copy of a golden. ROOT is / on a box, a temp dir in the test.
 
-  tree ROOT           "<entries> <bytes> <digest>" of the tree at ROOT, see tree()
+  tree ROOT [SKIP..]  "<entries> <bytes> <digest>" of the tree at ROOT, see tree()
   manifest ROOT OUT   record this root, one "path<TAB>entry" line per path
   diff ROOT M         against M/b_old.tsv (the golden's image) and M/b_new.tsv (today's), write
                       M/upper.list, M/whiteouts.list, M/diff.json, M/packages.expected, and
@@ -83,14 +83,16 @@ def entry(full, st):
     return "%o|%d|%d|%s|%s" % (stat.S_IMODE(m), st.st_uid, st.st_gid, what, caps)
 
 
-def tree(top):
+def tree(top, skip):
     """Entries, regular-file bytes and a sha256 over every path under TOP on its filesystem: kind,
-    mode, owner, size, link target, content and xattrs. Two trees print the same line only if all match.
+    mode, owner, size, link target, content and xattrs, except the absolute paths in SKIP and what
+is under them. Two trees print the same line only if all match.
     Hashes in 16 threads: a fresh fork fetches each block on first read, so one reader waits on latency."""
     dev, paths = os.lstat(top).st_dev, []
     for d, dirs, files in os.walk(top):
         dirs[:] = [x for x in dirs if os.lstat(os.path.join(d, x)).st_dev == dev]
-        paths += [os.path.join(d, n) for n in dirs + files]
+        dirs[:] = [x for x in dirs if os.path.join(d, x) not in skip]
+        paths += [p for p in (os.path.join(d, n) for n in dirs + files) if p not in skip]
 
     def line(full):
         st = os.lstat(full)
@@ -215,4 +217,4 @@ if __name__ == "__main__":
     elif cmd == "diff":
         diff(root, sys.argv[3])
     elif cmd == "tree":
-        tree(root)
+        tree(root, set(sys.argv[3:]))

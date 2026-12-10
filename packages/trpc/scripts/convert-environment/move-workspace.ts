@@ -206,7 +206,7 @@ async function move(id: string): Promise<number> {
 					mounts: driveMount(drive),
 				}),
 			)
-			.then(() => goldenFacts(src));
+			.then(() => goldenFacts(src, []));
 		// The box's own last bundle, not the environment's pin: its rootfs and CLI links came from it.
 		const boxBundle = (
 			await mustRun(src, "cat /opt/superset/bundle/current.bundle-hash")

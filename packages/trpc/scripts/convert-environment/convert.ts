@@ -11,6 +11,7 @@ import {
 	deleteSandbox,
 	findDrive,
 	getSandbox,
+	INHERITED_IDENTITY,
 	stopSandbox,
 	waitForDriveDetached,
 } from "../../src/lib/sandbox/vercel";
@@ -96,11 +97,14 @@ export async function manifestOf(
 
 export type Facts = Awaited<ReturnType<typeof goldenFacts>>;
 
-export async function goldenFacts(box: string) {
+/** `skip`: box paths the move deletes, so the copy cannot have them. */
+export async function goldenFacts(box: string, skip: readonly string[]) {
 	await waitStatus(box, "running");
 	await upload(box, `${TMP}/check.sh`, await onBox("check.sh"), 0o755);
 	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
-	const trees = fields(await mustRun(box, `bash ${TMP}/check.sh facts ${TMP}`));
+	const trees = fields(
+		await mustRun(box, `bash ${TMP}/check.sh facts ${TMP} ${skip.join(" ")}`),
+	);
 	return {
 		executables: await download(box, `${TMP}/executables`),
 		home: trees.home,
@@ -179,7 +183,7 @@ export async function testRun(args: {
 					mounts: driveMount(drive),
 				}),
 			)
-			.then(() => goldenFacts(src)),
+			.then(() => goldenFacts(src, INHERITED_IDENTITY)),
 	]);
 	const old =
 		today.digest === goldenDigest
