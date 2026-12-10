@@ -188,13 +188,16 @@ def diff(root, m):
     old = load(os.path.join(m, "b_old.tsv"))
     new = load(os.path.join(m, "b_new.tsv"))
     skip = SKIP | mounts(root)
-    changed, conflicts, kinds, bundle_links, dropped = [], [], {}, [], []
+    changed, conflicts, kinds, bundle_links, dropped, sockets = [], [], {}, [], [], []
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
     for p, st in walk(prefix, skip):
         e = entry(prefix + p, st)
         kinds[p] = e.split("|")[3]
+        if stat.S_ISSOCK(st.st_mode):
+            sockets.append(p)
+            continue
         if info_of(p) in from_golden:
             changed.append(p)
             continue
@@ -202,7 +205,7 @@ def diff(root, m):
             dropped.append(p)
         if p == STATUS or old.get(p) == e or new.get(p) == e:
             continue
-        if into_bundle(p, kinds[p]):
+        if p in old and into_bundle(p, kinds[p]):
             bundle_links.append(p)
             continue
         changed.append(p)
@@ -239,7 +242,7 @@ def diff(root, m):
     report = {"upperPaths": len(listed), "whiteouts": len(whiteouts),
               "conflicts": sorted(conflicts), "statusFromGolden": len(golden),
               "droppedWithImage": len(dropped),
-              "bundleLinks": sorted(bundle_links),
+              "bundleLinks": sorted(bundle_links), "sockets": sorted(sockets),
               "notCopied": sorted(p for p in SKIP - ELSEWHERE if os.path.lexists(prefix + p))
               + ["/var/log", "/var/cache"]}
     with open(os.path.join(m, "diff.json"), "w") as out:

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	changedSince,
 	decideWorkspaceAction,
+	savedBoxProblem,
 	type WorkspaceActionInput,
 } from "./workspace-action";
 
@@ -49,5 +50,12 @@ test("changedSince names each way a wake can change the saved box", () => {
 	);
 	expect(changedSince(seen, { ...box, updatedAt: new Date(2000) })).toBe(
 		"the saved box was updated",
+	);
+});
+
+test("a revert refuses a saved box whose snapshot is gone, since the row would name a box that cannot wake", () => {
+	expect(savedBoxProblem(BOX)).toBeNull();
+	expect(savedBoxProblem({ ...BOX, snapshotExpired: "deleted" })).toContain(
+		"cannot wake",
 	);
 });
