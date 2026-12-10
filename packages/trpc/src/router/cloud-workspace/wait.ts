@@ -35,7 +35,7 @@ export const WAIT = {
 				lt(cloudWorkspaces.createdAt, cutoff),
 				or(
 					isNull(cloudWorkspaces.sandboxExpiresAt),
-					lt(cloudWorkspaces.sandboxExpiresAt, cutoff),
+					lt(cloudWorkspaces.sandboxExpiresAt, sql`now()`),
 				),
 				noBootAfter(cutoff, true),
 			),

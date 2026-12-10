@@ -1622,6 +1622,7 @@ export async function listActiveWorkspaceSandboxes(
 export interface ListedSandbox {
 	name: string;
 	createdAt: number;
+	drives?: string[];
 }
 
 /** Every box in the project, whatever its status or database; throws if a page fails. */
@@ -1632,6 +1633,7 @@ export async function listProjectSandboxes(): Promise<ListedSandbox[]> {
 	return sandboxes.map((sandbox) => ({
 		name: sandbox.name,
 		createdAt: sandbox.createdAt,
+		drives: Object.values(sandbox.mounts ?? {}).map((mount) => mount.drive),
 	}));
 }
 

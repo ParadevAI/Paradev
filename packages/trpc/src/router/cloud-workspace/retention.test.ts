@@ -316,6 +316,19 @@ describe("the cleanup job", () => {
 		expect(done).toEqual(["drive-ws-orphan"]);
 	});
 
+	test("drives: a workspace drive a stopped box still mounts is kept, however old; an agents drive is not", async () => {
+		const old = `agent-tools-sfo1-${"a".repeat(12)}`;
+		const { deps, done } = fakeDeps({
+			listSandboxes: async () => [
+				box("ws-live"),
+				box("ws-stopped", { drives: ["drive-ws-stopped", old] }),
+			],
+			listDrives: async () => [drive("drive-ws-stopped"), drive(old)],
+		});
+		expect((await counts(deps)).drives).toEqual({ kept: 1, published: 1 });
+		expect(done).toEqual([old]);
+	});
+
 	test("drives: a template drive a build names is kept, and an unnamed one goes once it is 7 days old", async () => {
 		const { deps, done } = fakeDeps({
 			listDrives: async () => [
@@ -446,7 +459,7 @@ describe("retireWorkspace", () => {
 
 	test("asleep: 30 days after last use, the one write retires it as an expired snapshot", async () => {
 		const { sql, set } = await retireAs("asleep");
-		expect(sql).toContain('"sandbox_expires_at"');
+		expect(sql).toContain('"sandbox_expires_at" < now()');
 		expect(set).toMatchObject({
 			status: "failed",
 			failureReason: "snapshot_expired",
