@@ -50,10 +50,16 @@ test("dropping a launch clears it and returns its follow-ups as text", () => {
 	expect(usePendingPromptsStore.getState().bySession.chat).toBeUndefined();
 });
 
-test("a launch that never showed its chat returns the first prompt before its follow-ups", () => {
-	usePendingCloudCreatesStore.getState().put("ws", { launch });
-	usePendingPromptsStore
-		.getState()
-		.queue("chat", [{ type: "text", text: "a" }]);
-	expect(dropLaunch("ws", { returnPrompt: true })).toBe("hi\n\na");
+test("only a lost chat returns the first prompt; a shown chat keeps its follow-ups queued", () => {
+	const drop = (end: "chat" | "lost" | "ended") => {
+		usePendingCloudCreatesStore.getState().put("ws", { launch });
+		usePendingPromptsStore
+			.getState()
+			.queue("chat", [{ type: "text", text: "a" }]);
+		return dropLaunch("ws", end);
+	};
+	expect(drop("lost")).toBe("hi\n\na");
+	expect(drop("ended")).toBe("a");
+	expect(drop("chat")).toBe("");
+	expect(usePendingPromptsStore.getState().bySession.chat).toHaveLength(1);
 });

@@ -578,16 +578,17 @@ export function WorkspaceScreen() {
 	const returnDraft = useCallback(
 		(text: string) => {
 			if (!id || !text) return;
-			if (composerRef.current) composerRef.current.appendDraft(text);
-			else usePendingCloudCreatesStore.getState().put(id, { draft: text });
+			if (composerRef.current) return composerRef.current.appendDraft(text);
+			const creates = usePendingCloudCreatesStore.getState();
+			const waiting = creates.byId[id]?.draft;
+			creates.put(id, { draft: waiting ? `${waiting}\n\n${text}` : text });
 		},
 		[id],
 	);
 	const endLaunch = useCallback(
 		(lost: boolean) => {
 			if (!id) return;
-			if (!lost) return void dropLaunch(id, { keepQueued: true });
-			returnDraft(dropLaunch(id, { returnPrompt: true }));
+			returnDraft(dropLaunch(id, lost ? "lost" : "chat"));
 		},
 		[id, returnDraft],
 	);
@@ -597,7 +598,7 @@ export function WorkspaceScreen() {
 		if (stage === "ended") return returnDraft(dropLaunch(id));
 		if (!startedAt) return;
 		const timer = setTimeout(
-			() => returnDraft(dropLaunch(id, { returnPrompt: true })),
+			() => returnDraft(dropLaunch(id)),
 			startedAt + LAUNCH_BACKSTOP_MS - Date.now(),
 		);
 		return () => clearTimeout(timer);
