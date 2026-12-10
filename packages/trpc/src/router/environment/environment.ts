@@ -52,7 +52,7 @@ import {
 	keptGoldenRefs,
 	markGoldenDeleted,
 	pruneGoldens,
-	recordReplacedGolden,
+	recordTemplateSave,
 	restoreGolden,
 	startEnvironmentBuild,
 	templateBoxName,
@@ -823,26 +823,15 @@ export const environmentRouter = {
 							i18nKey: "serverError.environment.changedDuringPromote",
 						});
 					}
-					const savedAt = new Date();
-					await recordReplacedGolden(tx, {
+					await recordTemplateSave(tx, {
+						buildId,
 						environmentId,
 						organizationId: workspace.organizationId,
 						replaced,
-						replacedAt: new Date(savedAt.getTime() - 1),
-					});
-					await tx.insert(environmentBuilds).values({
-						id: buildId,
-						environmentId,
-						organizationId: workspace.organizationId,
-						status: "succeeded",
-						trigger: "promote",
-						kind: "incremental",
 						repositoryIds: checkouts.map((entry) => entry.repository.id),
 						primaryRepositoryId,
 						goldenRef: copy.goldenRef,
 						templateDrive: copy.templateDrive,
-						startedAt: savedAt,
-						finishedAt: savedAt,
 					});
 					return saved;
 				})

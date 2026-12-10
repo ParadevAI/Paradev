@@ -152,6 +152,7 @@ type NonResumingSandbox = Pick<
 	| "name"
 	| "status"
 	| "region"
+	| "image"
 	| "vcpus"
 	| "expiresAt"
 	| "currentSnapshotId"
@@ -181,7 +182,7 @@ async function getSandboxToWake(
 	}
 }
 
-const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
+export const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
 	getSandboxToWake;
 
 export interface SandboxEnvironment {
@@ -275,7 +276,7 @@ export async function waitForDriveDetached(
 	}
 }
 
-function findDrive(name: string): Promise<Drive | null> {
+export function findDrive(name: string): Promise<Drive | null> {
 	return Drive.get({ ...credentials(), name }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
