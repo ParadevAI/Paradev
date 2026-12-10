@@ -11,6 +11,7 @@ import {
 	deleteSandbox,
 	findDrive,
 	getSandbox,
+	INHERITED_IDENTITY,
 	waitForDriveDetached,
 } from "../../src/lib/sandbox/vercel";
 import {
@@ -52,7 +53,10 @@ export interface Moved {
 		whiteouts: number;
 		conflicts: string[];
 		statusFromGolden: number;
+		droppedWithImage: number;
 		notCopied: string[];
+		/** User links into a tree the bundle fills, left to the lower's own. */
+		bundleLinks: string[];
 	};
 }
 
@@ -98,11 +102,14 @@ export async function manifestOf(
 
 export type Facts = Awaited<ReturnType<typeof goldenFacts>>;
 
-export async function goldenFacts(box: string) {
+/** `skip`: box paths the move deletes, so the copy cannot have them. */
+export async function goldenFacts(box: string, skip: readonly string[]) {
 	await waitStatus(box, "running");
 	await upload(box, `${TMP}/check.sh`, await onBox("check.sh"), 0o755);
 	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
-	const trees = fields(await mustRun(box, `bash ${TMP}/check.sh facts ${TMP}`));
+	const trees = fields(
+		await mustRun(box, `bash ${TMP}/check.sh facts ${TMP} ${skip.join(" ")}`),
+	);
 	return {
 		executables: await download(box, `${TMP}/executables`),
 		home: trees.home,
@@ -181,7 +188,7 @@ export async function testRun(args: {
 					mounts: driveMount(drive),
 				}),
 			)
-			.then(() => goldenFacts(src)),
+			.then(() => goldenFacts(src, INHERITED_IDENTITY)),
 	]);
 	const old =
 		today.digest === goldenDigest
@@ -200,13 +207,14 @@ export async function testRun(args: {
 		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  today ${today.digest.slice(7, 19)}`,
 	);
 
-	const { moved, packages } = await moveOnto(src, old, today, true);
+	const { moved, packages, dropped } = await moveOnto(src, old, today, true);
 	const checks = await checkOnFork(run, {
 		drive,
 		chk,
 		base: { ...base, conf: conf(true) },
 		facts,
 		packages,
+		dropped,
 	});
 	return { moved, checks, drive };
 }
@@ -230,12 +238,13 @@ export async function moveOnto(
 	}
 	const moved = await move(src);
 	const packages = await download(src, `${WORK}/packages.expected`);
+	const dropped = await download(src, `${WORK}/dropped.list`);
 	await mustRun(
 		src,
 		`rm -rf -- ${dropIdentity ? DRIVE_INHERITED_IDENTITY.join(" ") : ""} ${WORK} && sync`,
 	);
 	await deleteSandbox(src, { madeByCaller: true });
-	return { moved, packages };
+	return { moved, packages, dropped };
 }
 
 /** Boots today's image with an overlay root on a fork of `drive` and runs the checks. */
@@ -247,6 +256,8 @@ export async function checkOnFork(
 		base: Base;
 		facts: Facts;
 		packages: Buffer;
+		/** Paths the move left to today's image, which no longer has them: not expected on the copy. */
+		dropped: Buffer;
 	},
 ) {
 	const { drive, chk, base, facts, packages } = args;
@@ -263,6 +274,7 @@ export async function checkOnFork(
 	await upload(chk, "/root/check/rootdiff.py", await onBox("rootdiff.py"));
 	await upload(chk, "/root/check/packages", packages);
 	await upload(chk, "/root/check/executables", facts.executables);
+	await upload(chk, "/root/check/dropped", args.dropped);
 	const tree = async (path: string) =>
 		(await mustRun(chk, `bash /root/check/check.sh tree ${path}`)).trim();
 	const home = await tree(SANDBOX_PATHS.driveHome);

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# check.sh facts DIR    on the golden's fork: write DIR/executables, print the trees
+# check.sh facts DIR [SKIP..]  on the golden's fork: write DIR/executables, print the trees without SKIP
 # check.sh tree PATH    "<entries> <bytes> <sha256 of every entry>" of one tree, via rootdiff.py beside this file
 # check.sh verify DIR   in the converted box's overlay: one "CHECK <name> PASS|FAIL <detail>" per check
 set -euo pipefail
@@ -7,7 +7,7 @@ set -euo pipefail
 H="$SUPERSET_USER_HOME"
 
 packages() { dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}=${Version}\n' | awk '$1 == "ii" { print $2 }' | sort -u; }
-tree() { python3 -I "$(dirname "$0")/rootdiff.py" tree "$1"; }
+tree() { python3 -I "$(dirname "$0")/rootdiff.py" tree "$@"; }
 executables() {
 	local d p
 	for d in /usr/local/bin /usr/local/sbin "$H/.local/bin" "$H/.bun/bin" "$H/.cargo/bin" "$H/go/bin" "$H/.npm-global/bin"; do
@@ -20,8 +20,8 @@ check() { echo "CHECK $1 $2"; }
 case "$1" in
 facts)
 	executables > "$2/executables"
-	echo "home $(tree "$H")"
-	echo "workspace $(tree "$SUPERSET_WORKSPACE_DIR")"
+	echo "home $(tree "$H" "${@:3}")"
+	echo "workspace $(tree "$SUPERSET_WORKSPACE_DIR" "${@:3}")"
 	;;
 tree) tree "$2" ;;
 verify)
@@ -36,6 +36,7 @@ verify)
 	[ "$n" = 0 ] && check packages "PASS $total/$total" || check packages "FAIL $n differ from $total expected: $(echo $missing | head -c 300)"
 	ok=0 all=0 bad=""
 	while IFS= read -r p; do
+		grep -qxF -- "$p" "$2/dropped" && continue
 		all=$((all + 1))
 		if [ -x "$p" ] && [ -e "$(readlink -f "$p")" ]; then ok=$((ok + 1)); else bad="$bad $p"; fi
 	done < "$2/executables"

@@ -289,7 +289,7 @@ async function move(id: string): Promise<number> {
 					mounts: driveMount(drive),
 				}),
 			)
-			.then(() => goldenFacts(src));
+			.then(() => goldenFacts(src, []));
 		const wakeBundle = await currentBundleSha();
 		const wakeAgents = await agentsFor(wakeBundle);
 		const base = async (sha: string, overlay: boolean) => ({
@@ -311,24 +311,30 @@ async function move(id: string): Promise<number> {
 				await base(wakeBundle, false),
 			),
 		]);
-		const { moved, packages } = await moveOnto(src, old, today, false);
+		const { moved, packages, dropped } = await moveOnto(src, old, today, false);
 		Object.assign(line, {
 			upperPaths: moved.diff.upperPaths,
 			upper: moved.upper,
 			upperBytes: moved.upperBytes,
 			driveBytes: moved.driveBytes,
 			conflicts: moved.diff.conflicts.length,
+			bundleLinks: moved.diff.bundleLinks.length,
+			droppedWithImage: moved.diff.droppedWithImage,
 		});
 		log(
 			`  move      wake bundle ${wakeBundle.slice(0, 12)}  ${moved.seconds} s  ${moved.diff.upperPaths} paths  ${moved.diff.whiteouts} whiteouts  upper ${moved.upper} on fork and drive`,
 		);
 		log(`  not copied ${moved.diff.notCopied.join(" ")}`);
+		log(
+			`  bundle links left to the image: ${moved.diff.bundleLinks.join(" ") || "none"}`,
+		);
 		const checks = await checkOnFork(run, {
 			drive,
 			chk: name("chk"),
 			base: await base(wakeBundle, true),
 			facts,
 			packages,
+			dropped,
 		});
 		log(
 			`  checks    ${checks.map((c) => `${c.name} ${c.pass ? "PASS" : "FAIL"} ${c.detail}`.trim()).join("  ")}`,
