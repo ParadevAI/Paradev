@@ -1226,7 +1226,7 @@ async function snapshotNow(source: NonResumingSandbox): Promise<string> {
 	return waitForStopSnapshot(source.name, source.currentSnapshotId);
 }
 
-const STOP_SNAPSHOT_POLL_MS = 500;
+const STOP_POLL_MS = 500;
 
 /**
  * stop() returns while the sandbox is still `stopping`; a fork taken before
@@ -1244,7 +1244,7 @@ async function waitForStopSnapshot(
 		if (sandbox.status === "stopped" && current && current !== previous) {
 			return current;
 		}
-		await delay(STOP_SNAPSHOT_POLL_MS);
+		await delay(STOP_POLL_MS);
 	}
 	throw new Error(`${name} did not snapshot in time`);
 }
@@ -1666,8 +1666,11 @@ const ENDED_SANDBOX_STATUSES = new Set(["stopped", "failed", "aborted"]);
 const SANDBOX_STOP_TIMEOUT_MS = 3 * 60 * 1000;
 
 /** Vercel drops a session deleted before it ended from every listing, so its usage is never reported. */
-async function endedSandbox(name: string): Promise<NonResumingSandbox | null> {
-	const deadline = Date.now() + SANDBOX_STOP_TIMEOUT_MS;
+async function endedSandbox(
+	name: string,
+	clock: WakeClock = systemClock,
+): Promise<NonResumingSandbox | null> {
+	const deadline = clock.now() + SANDBOX_STOP_TIMEOUT_MS;
 	for (let stopSent = false; ; ) {
 		const sandbox = await getSandbox(name);
 		if (!sandbox || ENDED_SANDBOX_STATUSES.has(sandbox.status)) return sandbox;
@@ -1676,15 +1679,15 @@ async function endedSandbox(name: string): Promise<NonResumingSandbox | null> {
 			stopSent = true;
 			continue;
 		}
-		if (Date.now() >= deadline) throw new Error(`${name} did not stop`);
-		await delay(STOP_SNAPSHOT_POLL_MS);
+		if (clock.now() >= deadline) throw new Error(`${name} did not stop`);
+		await clock.sleep(STOP_POLL_MS);
 	}
 }
 
 /**
- * Best-effort: a sandbox already gone is the state we wanted. False when
- * refused. Stops the box and deletes it once its session has ended; throws
- * when it does not end in time. `madeByCaller`: this process or workflow made the box.
+ * A sandbox already gone is the state we wanted. False when refused. Stops
+ * the box and deletes it once its session has ended; throws when it does not
+ * end in time. `madeByCaller`: this process or workflow made the box.
  * `beforeDelete` gets the box's session; its failure does not stop the delete.
  */
 export async function deleteSandbox(
@@ -1696,9 +1699,10 @@ export async function deleteSandbox(
 		madeByCaller?: boolean;
 		beforeDelete?: (sessionId: string) => Promise<unknown>;
 	} = {},
+	clock: WakeClock = systemClock,
 ): Promise<boolean> {
 	if (!deleteAllowed(`box ${providerSandboxId}`, madeByCaller)) return false;
-	const sandbox = await endedSandbox(providerSandboxId);
+	const sandbox = await endedSandbox(providerSandboxId, clock);
 	if (!sandbox) return true;
 	const sessionId = sessionIdOf(sandbox);
 	if (sessionId && beforeDelete) {
