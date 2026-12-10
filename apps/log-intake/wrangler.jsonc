@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "superset-log-intake",
+	"name": "paradev-log-intake",
 	"main": "src/index.ts",
 	"workers_dev": false,
 	"routes": [{ "pattern": "logs.paradev.com", "custom_domain": true }],
