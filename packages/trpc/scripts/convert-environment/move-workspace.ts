@@ -387,7 +387,7 @@ async function revert(id: string): Promise<number> {
 	}
 	const namePrefix = `ws-${id.replaceAll("-", "").slice(0, 16)}`;
 	const listed = await (
-		await Sandbox.list({ ...credentials(), namePrefix })
+		await Sandbox.list({ ...credentials(), namePrefix, sortBy: "name" })
 	).toArray();
 	const tagged = listed.filter((box) => box.tags?.[SANDBOX_TAG_KEYS.movedAt]);
 	const saved =
