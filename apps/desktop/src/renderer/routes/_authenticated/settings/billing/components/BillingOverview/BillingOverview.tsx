@@ -231,13 +231,6 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 							currentFamily={currentFamily}
 							isUpgrading={isUpgrading || membersQuery.isPending}
 							onUpgrade={startUpgrade}
-							plansLink={
-								<PageLink>
-									<Link to="/settings/billing/plans">
-										<Trans>Compare plans</Trans>
-									</Link>
-								</PageLink>
-							}
 						/>
 					)}
 				</>

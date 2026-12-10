@@ -3801,6 +3801,9 @@ msgstr "Abrechnung"
 msgid "Billing details"
 msgstr "Rechnungsdaten"
 
+msgid "Billing questions?"
+msgstr "Fragen zur Abrechnung?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Die Abrechnung hat den Start eines Cloud-Workspaces abgelehnt: Der Plan enthält keine Cloud-Workspaces, oder die Organisation hat in diesem Zeitraum ihre gesamte Cloud-Nutzung verbraucht. Sehen Sie in Einstellungen, Abrechnung nach, oder führen Sie die Automatisierung auf einem Gerät aus."
 
@@ -16771,9 +16774,6 @@ msgstr "Frage"
 
 msgid "Questions"
 msgstr "Fragen"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "Fragen zur Abrechnung? <0>Kontakt aufnehmen</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Fragen, Feedback, Support oder sonst etwas. Schick uns eine Nachricht und wir leiten sie an die richtige Person weiter."

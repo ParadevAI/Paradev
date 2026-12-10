@@ -3801,6 +3801,9 @@ msgstr "帳單"
 msgid "Billing details"
 msgstr "帳單資訊"
 
+msgid "Billing questions?"
+msgstr "帳單問題？"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "帳單拒絕啟動雲端工作區：方案不包含雲端工作區，或組織已用完本週期的全部雲端用量。請查看設定的帳單，或在裝置上執行此自動化。"
 
@@ -16771,9 +16774,6 @@ msgstr "問題"
 
 msgid "Questions"
 msgstr "常見問題"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "對帳單有疑問？<0>聯絡我們</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "問題、回饋、支援，或者別的什麼都行。寫給我們，我們會轉給合適的人。"

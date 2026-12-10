@@ -56,7 +56,9 @@ export function CurrentPlan({
 		}[plan];
 	const charge =
 		plan === "pro" && nextCharge
-			? formatPrice(nextCharge.amountDue, nextCharge.currency)
+			? formatPrice(nextCharge.amountDue, nextCharge.currency, {
+					minimumFractionDigits: nextCharge.amountDue % 100 === 0 ? 0 : 2,
+				})
 			: null;
 	const hint =
 		nextPlanName && switchAt

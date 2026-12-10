@@ -57,7 +57,7 @@ export const NextCharge: Story = {
 		const canvas = within(canvasElement);
 		await expect(canvas.getByText("$60 per user/month")).toBeVisible();
 		await expect(
-			canvas.getByText("Renews at $240.00 plus usage on Dec 18, 2026"),
+			canvas.getByText("Renews at $240 plus usage on Dec 18, 2026"),
 		).toBeVisible();
 	},
 };
@@ -79,7 +79,26 @@ export const Yearly: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		await expect(
-			within(canvasElement).getByText("Renews at $2,304.00 on Nov 18, 2027"),
+			within(canvasElement).getByText("Renews at $2,304 on Nov 18, 2027"),
+		).toBeVisible();
+	},
+};
+
+/** Tax or a discount leaves cents, and then the cents show. */
+export const ChargeWithCents: Story = {
+	args: {
+		nextCharge: {
+			amountDue: 25920,
+			currency: "usd",
+			date: PERIOD_END,
+			plusUsage: true,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText(
+				"Renews at $259.20 plus usage on Dec 18, 2026",
+			),
 		).toBeVisible();
 	},
 };

@@ -3801,6 +3801,9 @@ msgstr "Penagihan"
 msgid "Billing details"
 msgstr "Detail penagihan"
 
+msgid "Billing questions?"
+msgstr "Pertanyaan tagihan?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Penagihan menolak memulai workspace cloud: paket tidak menyertakan workspace cloud, atau organisasi telah memakai seluruh penggunaan cloud untuk periode ini. Lihat Pengaturan, Penagihan, atau jalankan otomatisasi di perangkat."
 
@@ -16771,9 +16774,6 @@ msgstr "Pertanyaan"
 
 msgid "Questions"
 msgstr "Pertanyaan"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "Ada pertanyaan soal tagihan? <0>Hubungi kami</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Pertanyaan, masukan, dukungan, atau apa pun. Kirim pesan dan kami akan meneruskannya ke orang yang tepat."

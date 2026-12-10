@@ -3801,6 +3801,9 @@ msgstr "결제"
 msgid "Billing details"
 msgstr "결제 정보"
 
+msgid "Billing questions?"
+msgstr "결제 문의가 있나요?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "결제에서 클라우드 워크스페이스 시작을 거부했습니다. 플랜에 클라우드 워크스페이스가 포함되어 있지 않거나, 조직이 이번 기간의 클라우드 사용량을 모두 사용했습니다. 설정의 결제를 확인하거나 기기에서 자동화를 실행하세요."
 
@@ -16771,9 +16774,6 @@ msgstr "질문"
 
 msgid "Questions"
 msgstr "자주 묻는 질문"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "결제 관련 문의가 있나요? <0>문의하기</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "질문, 피드백, 지원 등 무엇이든 좋습니다. 메시지를 보내 주시면 담당자에게 전달하겠습니다."

@@ -3801,6 +3801,9 @@ msgstr "Billing"
 msgid "Billing details"
 msgstr "Billing details"
 
+msgid "Billing questions?"
+msgstr "Billing questions?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 
@@ -16771,9 +16774,6 @@ msgstr "Question"
 
 msgid "Questions"
 msgstr "Questions"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "Questions about billing? <0>Contact us</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."

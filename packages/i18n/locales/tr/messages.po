@@ -3801,6 +3801,9 @@ msgstr "Faturalandırma"
 msgid "Billing details"
 msgstr "Faturalandırma bilgileri"
 
+msgid "Billing questions?"
+msgstr "Fatura sorunuz mu var?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Faturalandırma bir bulut çalışma alanını başlatmayı reddetti: plan bulut çalışma alanlarını içermiyor veya kuruluş bu dönemdeki tüm bulut kullanımını tüketti. Ayarlar, Faturalandırma bölümüne bakın veya otomasyonu bir cihazda çalıştırın."
 
@@ -16771,9 +16774,6 @@ msgstr "Soru"
 
 msgid "Questions"
 msgstr "Sorular"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "Faturalandırma hakkında sorunuz mu var? <0>Bize ulaşın</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Sorular, geri bildirim, destek veya başka herhangi bir şey. Bir not gönderin, doğru kişiye yönlendirelim."

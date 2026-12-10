@@ -3801,6 +3801,9 @@ msgstr "Rozliczenia"
 msgid "Billing details"
 msgstr "Dane rozliczeniowe"
 
+msgid "Billing questions?"
+msgstr "Pytania o płatności?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Rozliczenia odmówiły uruchomienia chmurowej przestrzeni roboczej: plan nie obejmuje chmurowych przestrzeni roboczych albo organizacja wykorzystała całe użycie chmury w tym okresie. Sprawdź Ustawienia, Rozliczenia albo uruchom automatyzację na urządzeniu."
 
@@ -16771,9 +16774,6 @@ msgstr "Pytanie"
 
 msgid "Questions"
 msgstr "Pytania"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "Pytania o płatności? <0>Skontaktuj się z nami</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Pytania, opinie, wsparcie albo cokolwiek innego. Napisz, a skierujemy wiadomość do właściwej osoby."

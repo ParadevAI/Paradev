@@ -3801,6 +3801,9 @@ msgstr "Facturation"
 msgid "Billing details"
 msgstr "Informations de facturation"
 
+msgid "Billing questions?"
+msgstr "Une question de facturation ?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "La facturation a refusé de démarrer un espace de travail cloud : le forfait n'inclut pas d'espaces de travail cloud, ou l'organisation a utilisé tout son usage cloud pour cette période. Consultez Paramètres, Facturation, ou exécutez l'automatisation sur un appareil."
 
@@ -16771,9 +16774,6 @@ msgstr "Question"
 
 msgid "Questions"
 msgstr "Questions"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "Une question sur la facturation ? <0>Nous contacter</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Questions, retours, support ou autre. Écrivez-nous et nous transmettrons votre message à la bonne personne."

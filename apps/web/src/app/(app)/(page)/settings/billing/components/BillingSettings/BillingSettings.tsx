@@ -191,13 +191,6 @@ export function BillingSettings({
 					currentFamily={currentFamily}
 					isUpgrading={isUpgrading || membersQuery.isPending}
 					onUpgrade={startUpgrade}
-					plansLink={
-						<PageLink>
-							<Link href="/settings/billing/plans">
-								<Trans>Compare plans</Trans>
-							</Link>
-						</PageLink>
-					}
 				/>
 			)}
 

@@ -3801,6 +3801,9 @@ msgstr "Оплата"
 msgid "Billing details"
 msgstr "Платёжные данные"
 
+msgid "Billing questions?"
+msgstr "Вопросы об оплате?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не позволила запустить облачное рабочее пространство: план не включает облачные рабочие пространства, или организация израсходовала всё облачное использование за этот период. Откройте Настройки, Оплата или запустите автоматизацию на устройстве."
 
@@ -16771,9 +16774,6 @@ msgstr "Вопрос"
 
 msgid "Questions"
 msgstr "Вопросы"
-
-msgid "Questions about billing? <0>Contact us</0>"
-msgstr "Вопросы об оплате? <0>Связаться с нами</0>"
 
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Вопросы, отзывы, поддержка или что угодно ещё. Напишите, и мы направим сообщение нужному человеку."

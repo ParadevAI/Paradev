@@ -93,8 +93,11 @@ export const FreePlan: Story = {
 			canvas.queryByRole("link", { name: "Upgrade" }),
 		).not.toBeInTheDocument();
 		await expect(
-			canvas.getByRole("link", { name: "Compare plans" }),
+			canvas.getByRole("link", { name: "All plans" }),
 		).toHaveAttribute("href", "/settings/billing/plans");
+		await expect(
+			canvas.queryByRole("link", { name: "Compare plans" }),
+		).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Cloud usage")).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Plans")).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Northwind Labs")).not.toBeInTheDocument();
@@ -125,7 +128,7 @@ export const ProPlan: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("$20 per user/month")).toBeVisible();
 		await expect(
-			await canvas.findByText("Renews at $80.00 plus usage on Dec 18, 2026"),
+			await canvas.findByText("Renews at $80 plus usage on Dec 18, 2026"),
 		).toBeVisible();
 		await expect(canvas.queryByText(/\d seats?$/)).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Cloud usage")).not.toBeInTheDocument();
@@ -167,7 +170,7 @@ export const TeamPlanOwner: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Team plan")).toBeVisible();
 		await expect(
-			await canvas.findByText("Renews at $240.00 plus usage on Dec 18, 2026"),
+			await canvas.findByText("Renews at $240 plus usage on Dec 18, 2026"),
 		).toBeVisible();
 		await expect(
 			canvas.getByRole("link", { name: "All plans" }),
@@ -202,7 +205,7 @@ export const TeamYearly: Story = {
 			await canvas.findByText("$576 per user, billed yearly"),
 		).toBeVisible();
 		await expect(
-			await canvas.findByText("Renews at $2,304.00 on Nov 18, 2027"),
+			await canvas.findByText("Renews at $2,304 on Nov 18, 2027"),
 		).toBeVisible();
 	},
 };
