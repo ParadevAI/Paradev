@@ -19401,6 +19401,10 @@ msgstr "Sitzung beendet"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Sitzung beendet. Drücke die Eingabetaste, um eine neue Shell zu starten."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Sitzungslimit"
+
 msgid "Session name"
 msgstr "Sitzungsname"
 

@@ -19395,6 +19395,10 @@ msgstr "Сеанс завершено"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Сеанс завершено. Натисніть Enter, щоб запустити нову оболонку."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Ліміт сеансу"
+
 msgid "Session name"
 msgstr "Назва сеансу"
 
