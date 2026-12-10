@@ -40,6 +40,31 @@ export async function assertProject(expected: string): Promise<string> {
 	return body.name ?? "?";
 }
 
+export async function assertTargets(
+	project: string | undefined,
+	database: string | undefined,
+): Promise<string> {
+	if (!project || !database) {
+		throw new Error("--project and --database are required");
+	}
+	const host = new URL(process.env.DATABASE_URL ?? "").hostname;
+	const endpoint = host.split(".")[0]?.replace(/-pooler$/, "");
+	if (endpoint !== database) {
+		throw new Error(`DATABASE_URL is endpoint ${endpoint}, not ${database}`);
+	}
+	return `project ${project} (${await assertProject(project)})  database ${endpoint}`;
+}
+
+/** null when the API says it is not there; any other error is thrown, not taken as gone. */
+export const unlessMissing = <T>(found: Promise<T>) =>
+	found.catch((error) => {
+		if (error?.response?.status === 404) return null;
+		throw error;
+	});
+
+export const findBox = (name: string) =>
+	unlessMissing(Sandbox.get({ ...credentials(), name, resume: false }));
+
 export const imageDigest = (image: string | undefined) =>
 	/sha256:[0-9a-f]{64}/.exec(image ?? "")?.[0] ?? null;
 

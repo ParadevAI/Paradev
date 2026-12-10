@@ -145,6 +145,8 @@ export const SANDBOX_TAG_KEYS = {
 	environmentId: "environment",
 	buildId: "build",
 	userId: "user",
+	/** On a saved box whose workspace moved to a drive: when, in ms since the epoch. */
+	movedAt: "moved",
 } as const;
 
 /** The values of the `kind` tag. */

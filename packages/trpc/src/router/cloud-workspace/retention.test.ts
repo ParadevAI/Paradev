@@ -255,7 +255,7 @@ describe("the cleanup job", () => {
 		expect(reported).toHaveLength(1);
 	});
 
-	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included", async () => {
+	test("boxes: a box no live row names goes once it is 7 days old, an archived environment's golden included, a moved workspace's 14 days after the move", async () => {
 		const young = NOW - LEFTOVER_AGE_MS + DAY;
 		const { deps, done } = fakeDeps(
 			{
@@ -264,15 +264,27 @@ describe("the cleanup job", () => {
 					box("ws-orphan"),
 					box("env-of-archived-environment"),
 					box("ws-young", { createdAt: young }),
+					box("ws-moved", { movedAt: NOW - 13 * DAY }),
+					box("ws-moved-long-ago", { movedAt: NOW - 15 * DAY }),
 				],
 			},
-			["ws-orphan", "env-of-archived-environment", "ws-young"],
+			[
+				"ws-orphan",
+				"env-of-archived-environment",
+				"ws-young",
+				"ws-moved",
+				"ws-moved-long-ago",
+			],
 		);
 		expect((await counts(deps))["boxes no live row names"]).toEqual({
-			kept: 2,
-			published: 2,
+			kept: 3,
+			published: 3,
 		});
-		expect(done).toEqual(["ws-orphan", "env-of-archived-environment"]);
+		expect(done).toEqual([
+			"ws-orphan",
+			"env-of-archived-environment",
+			"ws-moved-long-ago",
+		]);
 	});
 
 	test("a Dev's box and Drive stay while it has a row, and go at 7 days old once it lost it; another environment's box goes by age and its Drive stays", async () => {

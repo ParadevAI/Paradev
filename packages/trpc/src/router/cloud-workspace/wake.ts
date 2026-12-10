@@ -297,7 +297,21 @@ async function wake(
 		span,
 		rebooted && bootBeganSince(answer, wakeStartedAt) ? bootPhases(answer) : [],
 	);
-	if (expiresAt) await recordSandboxAwake(row.id, { expiresAt, sessionId });
+	if (
+		expiresAt &&
+		!(await recordSandboxAwake(
+			row.id,
+			{ expiresAt, sessionId },
+			providerSandboxId,
+		))
+	) {
+		// The row moved off this box while the wake ran, so it is no longer the workspace.
+		await stopSandbox(providerSandboxId).catch((error) =>
+			Sentry.captureException(error, { tags: controlTags(scope) }),
+		);
+		logControl("wake.box_moved", scope, { box: providerSandboxId }, "warn");
+		throw new CloudWorkspaceNotStartedError();
+	}
 	await scheduleRulesRefresh(row.id, rulesExpireAt);
 	if (rebooted) {
 		logControl("wake.completed", scope, {

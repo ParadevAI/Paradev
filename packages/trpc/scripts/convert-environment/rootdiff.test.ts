@@ -35,7 +35,11 @@ function rootdiff(...args: string[]) {
 }
 
 /** The golden's image, today's image, a golden on the old one, and the work dir, as a box has them. */
-function fixture(name: string, golden: (root: string) => void) {
+function fixture(
+	name: string,
+	golden: (root: string) => void,
+	oldImageOnly: (root: string) => void = () => {},
+) {
 	const [image, today, box, m] = ["image", "today", "box", "m"].map((part) =>
 		join(dir, name, part),
 	) as [string, string, string, string];
@@ -50,6 +54,7 @@ function fixture(name: string, golden: (root: string) => void) {
 		"usr/bin/tool=v2 etc/conf=c2 var/log/apt/history.log=h2 etc/ld.so.cache=l2 var/cache/debconf/config.dat=d2",
 	);
 	writeStatus(today, "base=2 libc zlib new");
+	oldImageOnly(image);
 	fs.cpSync(image, box, { recursive: true });
 	golden(box);
 	fs.mkdirSync(m);
@@ -70,6 +75,7 @@ function fixture(name: string, golden: (root: string) => void) {
 		whiteouts: list("whiteouts.list"),
 		report: JSON.parse(fs.readFileSync(join(m, "diff.json"), "utf8")),
 		merged: join(m, "status.merged"),
+		dropped: fs.readFileSync(join(m, "dropped.list"), "utf8"),
 		expected: fs.readFileSync(join(m, "packages.expected"), "utf8"),
 	};
 }
@@ -90,6 +96,40 @@ test("the upper holds what the golden changed, whiteouts what it removed, none u
 	);
 	expect(whiteouts).toBe("/usr/lib/x/b.so");
 	expect(report.conflicts).toEqual(["/usr/bin/tool"]);
+});
+
+test("a link the old image had into a tree the bundle fills stays out of the upper, so the CLI link of the golden's bundle cannot dangle; a link the user made there is copied", () => {
+	const links = (root: string, version: string) => {
+		fs.mkdirSync(join(root, "usr/local/bin"), { recursive: true });
+		fs.symlinkSync(
+			`/usr/local/share/superset/media/superset-${version}`,
+			join(root, "usr/local/bin/superset"),
+		);
+		fs.symlinkSync("/opt/agents/claude", join(root, "usr/local/bin/claude"));
+	};
+	const { upper, dropped } = fixture(
+		"bundle-link",
+		(box) => {
+			for (const name of ["superset", "claude"])
+				fs.rmSync(join(box, "usr/local/bin", name));
+			fs.mkdirSync(join(box, "usr/local/bin"), { recursive: true });
+			fs.symlinkSync(
+				"/usr/local/share/superset/media/superset-2.0.13",
+				join(box, "usr/local/bin/superset"),
+			);
+			fs.symlinkSync(
+				"../../../opt/agents/claude",
+				join(box, "usr/local/bin/claude"),
+			);
+			fs.symlinkSync("/home/ubuntu/bin/mine", join(box, "usr/local/bin/mine"));
+			fs.symlinkSync("/opt/agents/codex", join(box, "usr/local/bin/codex"));
+		},
+		(image) => links(image, "2.0.15"),
+	);
+	expect(upper).toBe(
+		"usr usr/local usr/local/bin usr/local/bin/codex usr/local/bin/mine",
+	);
+	expect(dropped).toBe("/usr/local/bin/claude\n/usr/local/bin/superset\n");
 });
 
 test("under /var/log and /var/cache the golden's new directories are kept and its files are not, and debconf follows the golden", () => {
@@ -129,4 +169,174 @@ test("a golden that changed no package leaves the package database to today's im
 	expect(expected).toBe(
 		"base:amd64=2\nlibc:amd64=1\nnew:amd64=1\nzlib:amd64=1\n",
 	);
+});
+
+test("tree differs when only a mode or the content changes, not the size", () => {
+	const top = join(dir, "tree");
+	write(top, "a/b=one c=two");
+	const tree = () =>
+		Bun.spawnSync(["python3", "-I", ROOTDIFF, "tree", top]).stdout.toString();
+	const first = tree();
+	fs.chmodSync(join(top, "c"), 0o600);
+	const moded = tree();
+	write(top, "c=owt");
+	expect(new Set([first, moded, tree()]).size).toBe(3);
+	expect(first.split(" ").slice(0, 2)).toEqual(["3", "6"]);
+});
+
+test("tree leaves out the paths it is told to skip and what is under them", () => {
+	const a = join(dir, "skip-a");
+	const b = join(dir, "skip-b");
+	write(a, "x=1 host/log=2");
+	write(b, "x=1");
+	const tree = (top: string, ...skip: string[]) =>
+		Bun.spawnSync([
+			"python3",
+			"-I",
+			ROOTDIFF,
+			"tree",
+			top,
+			...skip,
+		]).stdout.toString();
+	expect(tree(a)).not.toBe(tree(b));
+	expect(tree(a, join(a, "host"))).toBe(tree(b));
+});
+
+const run = (...args: string[]) =>
+	Bun.spawnSync(["python3", "-I", ROOTDIFF, ...args]);
+
+test("tree leaves sockets out and counts them, since tar does not copy them", () => {
+	const top = join(dir, "sockets");
+	write(top, "a=1");
+	const before = run("tree", top).stdout.toString();
+	Bun.spawnSync([
+		"python3",
+		"-c",
+		`import socket; socket.socket(socket.AF_UNIX).bind(${JSON.stringify(join(top, "s.sock"))})`,
+	]);
+	const after = run("tree", top).stdout.toString();
+	expect(after.split(" ").slice(0, 3)).toEqual(before.split(" ").slice(0, 3));
+	expect(after.trim().endsWith("skipped=1")).toBe(true);
+});
+
+test.skipIf(process.getuid?.() === 0)(
+	"an unreadable directory fails the walk instead of dropping its subtree",
+	() => {
+		const top = join(dir, "unreadable");
+		write(top, "locked/a=1");
+		fs.chmodSync(join(top, "locked"), 0o000);
+		try {
+			const done = run("tree", top);
+			expect(done.exitCode).not.toBe(0);
+			expect(done.stderr.toString()).toContain("1 paths unreadable");
+		} finally {
+			fs.chmodSync(join(top, "locked"), 0o755);
+		}
+	},
+);
+
+test("upper differs when only an xattr differs", () => {
+	const a = join(dir, "upper-a");
+	const b = join(dir, "upper-b");
+	write(a, "etc/x=1");
+	write(b, "etc/x=1");
+	const list = join(dir, "upper.list");
+	fs.writeFileSync(list, "etc\0etc/x\0");
+	expect(run("upper", a, list).stdout.toString()).toBe(
+		run("upper", b, list).stdout.toString(),
+	);
+	Bun.spawnSync([
+		"python3",
+		"-c",
+		`import os; os.setxattr(${JSON.stringify(join(b, "etc/x"))}, "user.acl", b"1")`,
+	]);
+	expect(run("upper", a, list).stdout.toString()).not.toBe(
+		run("upper", b, list).stdout.toString(),
+	);
+});
+
+test("a package the old image had at one version, the golden at another and today's image not at all keeps the golden's info files, and its derived files follow the golden", () => {
+	const info = "var/lib/dpkg/info/google-chrome-stable";
+	const { upper, report } = fixture(
+		"chrome",
+		(box) => {
+			writeStatus(box, "base libc zlib google-chrome-stable=A");
+			write(box, `${info}.md5sums=sumsA etc/mailcap=golden`);
+		},
+		(image) => {
+			writeStatus(image, "base libc zlib google-chrome-stable=B");
+			write(image, `${info}.list=files ${info}.md5sums=sumsB etc/mailcap=old`);
+		},
+	);
+	expect(upper.split(" ")).toEqual(
+		expect.arrayContaining([`${info}.list`, `${info}.md5sums`, "etc/mailcap"]),
+	);
+	expect(report.conflicts).toEqual([]);
+});
+
+test("a file the golden kept from the old image that today's image dropped is listed, so the checks do not ask for it", () => {
+	const { upper, dropped, report } = fixture(
+		"dropped",
+		() => {},
+		(image) => write(image, "usr/local/bin/superset-logship=old"),
+	);
+	expect(upper).toBe("");
+	expect(dropped).toBe("/usr/local/bin/superset-logship\n");
+	expect(report.droppedWithImage).toBe(1);
+});
+
+test("when today's image has the package at a third version, its info files still follow the golden instead of conflicting", () => {
+	const info = "var/lib/dpkg/info/google-chrome-stable";
+	const { upper, report } = fixture(
+		"chrome-today",
+		(box) => {
+			writeStatus(box, "base libc zlib google-chrome-stable=A");
+			write(box, `${info}.md5sums=sumsA`);
+		},
+		(image) => {
+			writeStatus(image, "base libc zlib google-chrome-stable=B");
+			write(image, `${info}.list=files ${info}.md5sums=sumsB`);
+			const today = join(dirname(image), "today");
+			writeStatus(today, "base=2 libc zlib new google-chrome-stable=C");
+			write(today, `${info}.list=files ${info}.md5sums=sumsC`);
+		},
+	);
+	expect(upper.split(" ")).toEqual(
+		expect.arrayContaining([`${info}.list`, `${info}.md5sums`]),
+	);
+	expect(report.conflicts).toEqual([]);
+});
+
+test("a socket in the root is left out of the upper and listed, so the copy side never looks for it", () => {
+	const { upper, report } = fixture("root-socket", (box) => {
+		fs.mkdirSync(join(box, "root/.gnupg"), { recursive: true });
+		Bun.spawnSync([
+			"python3",
+			"-c",
+			`import socket; socket.socket(socket.AF_UNIX).bind(${JSON.stringify(join(box, "root/.gnupg/S.gpg-agent"))})`,
+		]);
+	});
+	expect(upper).toBe("root root/.gnupg");
+	expect(report.sockets).toEqual(["/root/.gnupg/S.gpg-agent"]);
+});
+
+test("a file the bundle installed and its .hash follow the image, whichever bundle the box last ran", () => {
+	const tool = "usr/local/bin/superset-overlay-root";
+	const { upper, report, dropped } = fixture(
+		"bundle-file",
+		(box) => write(box, `${tool}=spike ${tool}.hash=hs usr/local/bin/mine=m`),
+		(image) => write(image, `${tool}=old ${tool}.hash=ho`),
+	);
+	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mine");
+	expect(report.conflicts).toEqual([]);
+	expect(dropped).toBe(`/${tool}\n/${tool}.hash\n`);
+});
+
+test("a link into a bundle tree where the old image had a file is the user's change and is copied", () => {
+	const { upper, dropped } = fixture("file-to-link", (box) => {
+		fs.rmSync(join(box, "usr/bin/tool"));
+		fs.symlinkSync("/opt/agents/tool", join(box, "usr/bin/tool"));
+	});
+	expect(upper).toBe("usr usr/bin usr/bin/tool");
+	expect(dropped).toBe("");
 });
