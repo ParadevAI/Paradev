@@ -87,7 +87,7 @@ export function logTrpcError({
 			}),
 		),
 	);
-	report(error.cause ?? error, { tags: { route, code: error.code } });
+	report(rootError(error), { tags: { route, code: error.code } });
 }
 
 export function logRouteError({

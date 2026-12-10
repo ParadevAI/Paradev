@@ -1,5 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { TRPCError } from "@trpc/server";
+import { DrizzleQueryError } from "drizzle-orm";
 import { logTrpcError } from "./server-error-log";
 
 const req = new Request("https://api.test/api/trpc/workspace.get", {
@@ -37,6 +38,22 @@ describe("logTrpcError", () => {
 			requestId: "iad1::abc123",
 		});
 		expect(reported).toEqual([cause]);
+	});
+
+	it("reports the driver error, not the query with its parameters", () => {
+		const driverError = new Error("connection terminated");
+		const { reported } = handled(
+			new TRPCError({
+				code: "INTERNAL_SERVER_ERROR",
+				cause: new DrizzleQueryError(
+					"insert into chat_events values ($1)",
+					["private chat text"],
+					driverError,
+				),
+			}),
+		);
+
+		expect(reported).toEqual([driverError]);
 	});
 
 	it("stays quiet for NOT_FOUND", () => {
