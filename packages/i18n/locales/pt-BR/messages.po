@@ -6730,6 +6730,9 @@ msgstr "Não foi possível preparar o feedback de design"
 msgid "Couldn't stage file"
 msgstr "Não foi possível adicionar o arquivo ao stage"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Não foi possível iniciar {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Não foi possível iniciar uma nova sessão de agente"
 

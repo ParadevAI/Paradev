@@ -6730,6 +6730,9 @@ msgstr "Nepodařilo se připravit designovou zpětnou vazbu"
 msgid "Couldn't stage file"
 msgstr "Nepodařilo se připravit soubor"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel} se nepodařilo spustit"
+
 msgid "Couldn't start a new agent session"
 msgstr "Nepodařilo se spustit novou relaci agenta"
 

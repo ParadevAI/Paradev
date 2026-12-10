@@ -6730,6 +6730,9 @@ msgstr "디자인 피드백을 준비하지 못했습니다"
 msgid "Couldn't stage file"
 msgstr "파일을 스테이징하지 못했습니다"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel}을(를) 시작할 수 없습니다"
+
 msgid "Couldn't start a new agent session"
 msgstr "새 에이전트 세션을 시작할 수 없습니다"
 

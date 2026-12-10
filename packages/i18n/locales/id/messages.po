@@ -6730,6 +6730,9 @@ msgstr "Tidak bisa menyiapkan masukan desain"
 msgid "Couldn't stage file"
 msgstr "Tidak bisa men-stage file"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Tidak dapat memulai {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Tidak bisa memulai sesi agen baru"
 
