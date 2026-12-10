@@ -72,7 +72,9 @@ export function AgentDetail({
 	const accountAgent =
 		config.presetId === "claude" || config.presetId === "codex"
 			? config.presetId
-			: config.presetId === "agy" && cloudEnabled
+			: config.presetId === "agy" &&
+					cloudEnabled &&
+					isCloudAgentId(config.presetId)
 				? config.presetId
 				: null;
 
