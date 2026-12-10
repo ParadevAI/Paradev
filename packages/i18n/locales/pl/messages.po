@@ -5137,12 +5137,6 @@ msgstr "Wykorzystanie chmury w tym okresie się wyczerpało. Właściciel może 
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "Wykorzystanie chmury w tym okresie się wyczerpało. Właściciel może przejść na Team lub Ultra w Ustawieniach, Rozliczenia."
 
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "Wykorzystanie chmury w tym okresie się wyczerpało. Ten obszar roboczy zatrzyma się za 10 minut. Właściciel może dokupić więcej, aby działał dalej."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Wykorzystanie chmury w tym okresie się wyczerpało. Ten obszar roboczy zatrzyma się za 10 minut. Właściciel może przejść na Team lub Ultra, aby działał dalej."
-
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Wykorzystanie chmury w tym okresie się wyczerpało. Nie można uruchomić obszarów roboczych."
 

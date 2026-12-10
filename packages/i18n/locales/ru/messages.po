@@ -5137,12 +5137,6 @@ msgstr "Облачное использование за этот период �
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "Облачное использование за этот период исчерпано. Владелец может перейти на Team или Ultra в разделе Настройки, Оплата."
 
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "Облачное использование за этот период исчерпано. Это рабочее пространство остановится через 10 минут. Владелец может докупить, чтобы оно продолжило работать."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Облачное использование за этот период исчерпано. Это рабочее пространство остановится через 10 минут. Владелец может перейти на Team или Ultra, чтобы оно продолжило работать."
-
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Облачное использование за этот период исчерпано. Рабочие пространства не могут запуститься."
 

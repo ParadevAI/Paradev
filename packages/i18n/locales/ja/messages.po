@@ -5137,12 +5137,6 @@ msgstr "この期間のクラウド使用量を使い切りました。オーナ
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "この期間のクラウド使用量を使い切りました。オーナーは設定の請求から Team または Ultra にアップグレードできます。"
 
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "この期間のクラウド使用量を使い切りました。このワークスペースは 10 分後に停止します。オーナーが追加購入すれば実行を続けられます。"
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "この期間のクラウド使用量を使い切りました。このワークスペースは 10 分後に停止します。オーナーが Team または Ultra にアップグレードすれば実行を続けられます。"
-
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "この期間のクラウド使用量を使い切りました。ワークスペースを起動できません。"
 

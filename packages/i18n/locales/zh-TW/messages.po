@@ -5137,12 +5137,6 @@ msgstr "本週期的雲端用量已用完。擁有者可以在設定的帳單中
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "本週期的雲端用量已用完。擁有者可以在設定的帳單中升級到 Team 或 Ultra。"
 
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "本週期的雲端用量已用完。此工作區將在 10 分鐘後停止。擁有者可以購買更多以讓它繼續執行。"
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "本週期的雲端用量已用完。此工作區將在 10 分鐘後停止。擁有者可以升級到 Team 或 Ultra 以讓它繼續執行。"
-
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "本週期的雲端用量已用完。工作區無法啟動。"
 
