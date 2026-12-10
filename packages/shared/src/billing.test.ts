@@ -10,6 +10,8 @@ import {
 	gbHourPurchase,
 	gbHourPurchaseForUsd,
 	gbHourRatesOf,
+	type InvoiceLines,
+	invoicePurchase,
 	isCloudUsageRefusal,
 	lineupRatePerGbHour,
 	machineSpec,
@@ -26,6 +28,7 @@ import {
 	resolveCurrentPlan,
 	seatPriceOf,
 	seatPricePerMonth,
+	seatProductPlanNames,
 	subscriptionIsYearly,
 } from "./billing";
 import { LAUNCHED_TRIGGER_KINDS } from "./constants";
@@ -631,5 +634,134 @@ describe("subscriptionIsYearly", () => {
 			}),
 		).toBe(false);
 		expect(subscriptionIsYearly({})).toBeNull();
+	});
+});
+
+describe("invoicePurchase", () => {
+	const plans: AutumnCatalogPlan[] = [
+		{
+			...seatLicense("team_seat", 30, "month", 0),
+			stripeProductId: "prod_seat",
+		},
+		{
+			...parentPlan("team", "team_seat", { self_serve: true, family: "team" }),
+			name: "Team",
+			stripeProductId: "prod_team",
+		},
+		seatLicense("pro_seat", 20, "month", 0),
+		{
+			...parentPlan("pro_v2", "pro_seat", { self_serve: true, family: "pro" }),
+			name: "Pro",
+		},
+		{
+			id: "pro",
+			name: "Pro (legacy)",
+			metadata: { family: "pro" },
+			stripeProductId: "prod_pro_legacy",
+			items: [{ featureId: "seats", price: { amount: 20, interval: "month" } }],
+		},
+	];
+	const seatPlanNames = seatProductPlanNames(plans);
+	const instant = { start: 1_700_000_000, end: 1_700_000_000 };
+	const month = { start: 1_700_000_000, end: 1_702_592_000 };
+	type Line = InvoiceLines["lines"]["data"][number];
+	const line = (product: string, fields: Partial<Line>): Line => ({
+		amount: 0,
+		quantity: 1,
+		period: month,
+		parent: { type: "subscription_item_details" },
+		pricing: { price_details: { product } },
+		...fields,
+	});
+	const invoice = (
+		billing_reason: string,
+		data: Line[],
+		subscription = true,
+	): InvoiceLines => ({
+		billing_reason,
+		parent: subscription ? { subscription_details: {} } : null,
+		lines: { has_more: false, data },
+	});
+	const topUp = line("prod_credits", {
+		amount: 600,
+		quantity: 6,
+		period: instant,
+		parent: { type: "invoice_item_details" },
+	});
+
+	test("a subscription cycle names the plan and its seats, past a $0 metered line", () => {
+		const cycle = invoice("subscription_cycle", [
+			line("prod_seat", { amount: 27_000, quantity: 9 }),
+			line("prod_credits", { amount: 0, quantity: 0 }),
+		]);
+		expect(invoicePurchase(cycle, seatPlanNames, "prod_credits")).toEqual({
+			kind: "plan",
+			planName: "Team",
+			seats: 9,
+		});
+	});
+
+	test("a negative Unused line does not count as seats", () => {
+		const update = invoice("subscription_update", [
+			line("prod_seat", { amount: -3_000, quantity: 1 }),
+			line("prod_seat", { amount: 6_000, quantity: 2 }),
+		]);
+		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toEqual({
+			kind: "plan",
+			planName: "Team",
+			seats: 2,
+		});
+	});
+
+	test("a manual seat change does not carry the seat count, so it has no label", () => {
+		const seatChange = invoice("manual", [
+			line("prod_seat", {
+				amount: 1_500,
+				parent: { type: "invoice_item_details" },
+			}),
+		]);
+		expect(
+			invoicePurchase(seatChange, seatPlanNames, "prod_credits"),
+		).toBeNull();
+	});
+
+	test("a one-off GB-minutes invoice is a credit purchase", () => {
+		const purchase = invoice("manual", [topUp], false);
+		expect(invoicePurchase(purchase, seatPlanNames, "prod_credits")).toEqual({
+			kind: "credits",
+		});
+	});
+
+	test("without the credit product id a top-up has no label", () => {
+		const purchase = invoice("manual", [topUp], false);
+		expect(invoicePurchase(purchase, seatPlanNames, null)).toBeNull();
+	});
+
+	test("a legacy plan bills its seats on its own product", () => {
+		const cycle = invoice("subscription_cycle", [
+			line("prod_pro_legacy", { amount: 6_000, quantity: 3 }),
+		]);
+		expect(invoicePurchase(cycle, seatPlanNames, "prod_credits")).toEqual({
+			kind: "plan",
+			planName: "Pro",
+			seats: 3,
+		});
+	});
+
+	test("two seat counts on one invoice give no label", () => {
+		const update = invoice("subscription_update", [
+			line("prod_seat", { amount: 3_000, quantity: 1 }),
+			line("prod_seat", { amount: 6_000, quantity: 2 }),
+		]);
+		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toBeNull();
+	});
+
+	test("a top-up beside another product has no label", () => {
+		const mixed = invoice(
+			"manual",
+			[topUp, line("prod_other", { amount: 500, period: instant })],
+			false,
+		);
+		expect(invoicePurchase(mixed, seatPlanNames, "prod_credits")).toBeNull();
 	});
 });

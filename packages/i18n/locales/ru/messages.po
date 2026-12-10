@@ -582,6 +582,11 @@ msgstr "{0} — на собственных аккаунтах, {1} — на к�
 msgid "{0} options"
 msgstr "Параметры {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Тариф {0}, {1, plural, one {# место} few {# места} many {# мест} other {# места}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} проектов"
@@ -6730,6 +6735,9 @@ msgstr "Не удалось подготовить отзыв по дизайн�
 msgid "Couldn't stage file"
 msgstr "Не удалось проиндексировать файл"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Не удалось запустить {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Не удалось запустить новую сессию агента"
 
@@ -7138,6 +7146,9 @@ msgstr "Учётные данные остаются на сервере"
 
 msgid "Credit balance"
 msgstr "Баланс кредитов"
+
+msgid "Credit purchase"
+msgstr "Покупка кредитов"
 
 msgid "Credits"
 msgstr "Кредиты"
@@ -19389,6 +19400,10 @@ msgstr "Сеанс завершён"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Сеанс завершён. Нажмите Enter, чтобы запустить новую оболочку."
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Лимит сеанса"
 
 msgid "Session name"
 msgstr "Имя сессии"

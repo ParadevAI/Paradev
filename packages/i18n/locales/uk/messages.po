@@ -576,6 +576,11 @@ msgstr "{0} — на власних облікових записах, {1} — �
 msgid "{0} options"
 msgstr "Параметри {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Тариф {0}, {1, plural, one {# місце} few {# місця} many {# місць} other {# місця}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "Проєктів: {0}"
@@ -6724,6 +6729,9 @@ msgstr "Не вдалося підготувати відгук щодо диз�
 msgid "Couldn't stage file"
 msgstr "Не вдалося проіндексувати файл"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Не вдалося запустити {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Не вдалося почати новий сеанс агента"
 
@@ -7132,6 +7140,9 @@ msgstr "Облікові дані залишаються на сервері"
 
 msgid "Credit balance"
 msgstr "Баланс кредитів"
+
+msgid "Credit purchase"
+msgstr "Купівля кредитів"
 
 msgid "Credits"
 msgstr "Кредити"
@@ -19383,6 +19394,10 @@ msgstr "Сеанс завершено"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Сеанс завершено. Натисніть Enter, щоб запустити нову оболонку."
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Ліміт сеансу"
 
 msgid "Session name"
 msgstr "Назва сеансу"

@@ -13,11 +13,12 @@ export function PendingCloudLaunchPane({
 	ctx: RendererContext<PaneViewerData>;
 	workspaceId: string;
 }) {
-	usePendingCloudLaunch({ ctx, workspaceId });
+	const failure = usePendingCloudLaunch({ ctx, workspaceId });
 	return (
 		<PendingCloudTerminal
 			data={ctx.pane.data as PendingCloudLaunchPaneData}
 			workspaceId={workspaceId}
+			failure={failure}
 		/>
 	);
 }

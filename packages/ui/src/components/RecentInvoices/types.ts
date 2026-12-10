@@ -1,3 +1,5 @@
+import type { InvoicePurchase } from "@superset/shared/billing";
+
 export interface InvoiceSummary {
 	id: string | undefined;
 	/** Unix seconds. */
@@ -8,4 +10,5 @@ export interface InvoiceSummary {
 	amountDue: number;
 	currency: string;
 	hostedInvoiceUrl: string | null | undefined;
+	purchase: InvoicePurchase | null;
 }

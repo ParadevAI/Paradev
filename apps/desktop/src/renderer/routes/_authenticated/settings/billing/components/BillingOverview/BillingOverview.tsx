@@ -134,13 +134,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	};
 
 	if (!isReady) {
-		return (
-			<div className="p-6 max-w-4xl w-full">
-				<p className="py-16 text-center text-sm text-muted-foreground">
-					<Trans>Loading...</Trans>
-				</p>
-			</div>
-		);
+		return null;
 	}
 
 	return (

@@ -582,6 +582,11 @@ msgstr "본인 계정 {0}, 회사 키 {1}, Paradev 부담 {2}"
 msgid "{0} options"
 msgstr "{0} 옵션"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} 플랜, {1, plural, other {좌석 #개}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "프로젝트 {0}개"
@@ -6730,6 +6735,9 @@ msgstr "디자인 피드백을 준비하지 못했습니다"
 msgid "Couldn't stage file"
 msgstr "파일을 스테이징하지 못했습니다"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel}을(를) 시작할 수 없습니다"
+
 msgid "Couldn't start a new agent session"
 msgstr "새 에이전트 세션을 시작할 수 없습니다"
 
@@ -7138,6 +7146,9 @@ msgstr "자격 증명은 서버에 보관됩니다"
 
 msgid "Credit balance"
 msgstr "크레딧 잔액"
+
+msgid "Credit purchase"
+msgstr "크레딧 구매"
 
 msgid "Credits"
 msgstr "크레딧"
@@ -19389,6 +19400,10 @@ msgstr "세션 종료"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "세션이 종료되었습니다. Enter 키를 눌러 새 셸을 시작하세요."
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "세션 한도"
 
 msgid "Session name"
 msgstr "세션 이름"
