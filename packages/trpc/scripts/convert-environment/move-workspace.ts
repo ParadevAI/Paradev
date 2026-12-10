@@ -39,6 +39,7 @@ import { newRunId, runPrefix } from "./names";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
 import {
+	asleepMs,
 	changedSince,
 	decideWorkspaceAction,
 	savedBoxProblem,
@@ -108,7 +109,7 @@ async function snapshotOf(box: { currentSnapshotId?: string } | null) {
 						(expiresAt && expiresAt.getTime() < Date.now()))
 				? (expiresAt?.toISOString() ?? snapshot.status)
 				: undefined;
-	return { expiresAt, expired };
+	return { expiresAt, expired, createdAt: snapshot?.createdAt };
 }
 
 async function describe(id: string) {
@@ -120,7 +121,7 @@ async function describe(id: string) {
 		row.environmentId,
 	);
 	const box = await findBox(row.providerSandboxId);
-	const { expiresAt, expired } = await snapshotOf(box);
+	const { expiresAt, expired, createdAt } = await snapshotOf(box);
 	const action = decideWorkspaceAction({
 		...row,
 		region: environment.region,
@@ -128,7 +129,7 @@ async function describe(id: string) {
 		box: box && {
 			status: box.status,
 			persistent: box.persistent,
-			asleepMs: Date.now() - box.updatedAt.getTime(),
+			asleepMs: asleepMs(box, createdAt, Date.now()),
 			snapshot: box.currentSnapshotId,
 			snapshotExpired: expired,
 		},

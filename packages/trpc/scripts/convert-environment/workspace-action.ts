@@ -68,3 +68,10 @@ export function changedSince(
 		return "the saved box was updated";
 	return null;
 }
+
+/** Asleep since its last snapshot, made when it stopped: a settings or tag write also moves updatedAt. */
+export const asleepMs = (
+	box: { updatedAt: Date },
+	snapshotAt: Date | undefined,
+	now: number,
+) => now - (snapshotAt ?? box.updatedAt).getTime();
