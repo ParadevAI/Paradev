@@ -86,13 +86,35 @@ retire_tmp() {
 
 empty_trash() { [ ! -d "$TRASH" ] || find "$TRASH" -mindepth 1 -maxdepth 1 -exec rm -rf {} +; }
 
+identity_not_kept() {
+	printf '%s overlay.machine-id-not-kept %s\n' "$(date +%s%3N)" "$*" >> "$SUPERSET_BOOT_LOG" || :
+}
+
+# UPPER LOWER PATH FROM: PATH with the lower's parents and attributes, FROM's content.
+copy_identity() {
+	{ if [ -f "$2/$3" ]; then (cd "$2" && cp -a --parents "$3" "$1/"); else mkdir -p "$1/${3%/*}"; fi; } &&
+		{ [ "$4" = "$2/$3" ] || cp "$4" "$1/$3"; }
+}
+
 # Every box of an image has that image's machine-id, and a wake can bring a new
 # image. The upper keeps the first one it sees, or the one a move carried over.
+# A failure leaves the image's id and the boot goes on.
 keep_identity() {
-	local path
+	local dir path from reason
+	for dir in etc var var/lib var/lib/dbus etc/machine-id var/lib/dbus/machine-id; do
+		[ -L "$1/$dir" ] && { identity_not_kept "/$dir is a link in the upper"; return 0; }
+	done
 	for path in etc/machine-id var/lib/dbus/machine-id; do
-		{ [ -e "$1/$path" ] || [ -L "$1/$path" ] || [ ! -f "$2/$path" ]; } && continue
-		(cd "$2" && cp -a --parents "$path" "$1/")
+		[ -s "$1/$path" ] && continue
+		[ -e "$1/$path" ] && [ ! -f "$1/$path" ] && continue
+		from="$2/$path"
+		[ "$path" = etc/machine-id ] || [ ! -s "$1/etc/machine-id" ] || from="$1/etc/machine-id"
+		[ -s "$from" ] || continue
+		if ! reason="$(copy_identity "$1" "$2" "$path" "$from" 2>&1)"; then
+			rm -f "$1/$path"
+			identity_not_kept "${reason##*: }"
+			return 0
+		fi
 	done
 }
 

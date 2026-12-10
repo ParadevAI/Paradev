@@ -207,35 +207,97 @@ mount -o noatime,nodelalloc /dev/loop7 /upper
 		});
 	});
 
-	test("the upper keeps the first machine-id it sees, so a wake on a new image keeps the workspace's", () => {
-		const start = overlayRoot.indexOf("keep_identity() {");
-		const block = overlayRoot.slice(
-			start,
-			overlayRoot.indexOf("\n}\n", start) + 3,
+	const identity = (shims: Record<string, string> = {}) => {
+		const start = overlayRoot.indexOf("identity_not_kept() {");
+		const end = overlayRoot.indexOf(
+			"\n}\n",
+			overlayRoot.indexOf("keep_identity() {"),
 		);
 		const fs = mkdtempSync(join(tmpdir(), "ovl-identity-"));
-		const read = (path: string) => readFileSync(join(fs, path), "utf8");
+		mkdirSync(join(fs, "upper"));
+		mkdirSync(join(fs, "bin"));
+		for (const [name, body] of Object.entries(shims)) {
+			writeFileSync(join(fs, "bin", name), body, { mode: 0o755 });
+		}
+		const write = (at: string, id: string) => {
+			mkdirSync(join(fs, at, ".."), { recursive: true });
+			writeFileSync(join(fs, at), id);
+		};
+		const read = (at: string) =>
+			existsSync(join(fs, at)) ? readFileSync(join(fs, at), "utf8") : null;
 		const wake = (id: string) => {
-			for (const path of ["etc/machine-id", "var/lib/dbus/machine-id"]) {
-				mkdirSync(join(fs, "lower", path, ".."), { recursive: true });
-				writeFileSync(join(fs, "lower", path), id);
-			}
+			write("lower/etc/machine-id", id);
+			write("lower/var/lib/dbus/machine-id", id);
 			return spawnSync(
 				"bash",
 				[
 					"-c",
-					`set -euo pipefail\n${block}keep_identity "$1/upper" "$1/lower"`,
+					`set -euo pipefail\n${overlayRoot.slice(start, end + 3)}keep_identity "$1/upper" "$1/lower"; echo booted`,
 					"_",
 					fs,
 				],
-				{ encoding: "utf8" },
-			).status;
+				{
+					encoding: "utf8",
+					env: {
+						PATH: `${join(fs, "bin")}:${process.env.PATH}`,
+						SUPERSET_BOOT_LOG: join(fs, "boot.log"),
+					},
+				},
+			).stdout;
 		};
-		mkdirSync(join(fs, "upper"));
-		expect(wake("first-image")).toBe(0);
-		expect(wake("second-image")).toBe(0);
+		return { fs, wake, write, read };
+	};
+	const notKept = (reason: string) =>
+		new RegExp(`^\\d{13} overlay\\.machine-id-not-kept ${reason}\n$`);
+
+	test("the upper keeps the first machine-id it sees, so a wake on a new image keeps the workspace's", () => {
+		const { wake, read } = identity();
+		expect(wake("first-image")).toBe("booted\n");
+		expect(wake("second-image")).toBe("booted\n");
 		expect(read("upper/etc/machine-id")).toBe("first-image");
 		expect(read("upper/var/lib/dbus/machine-id")).toBe("first-image");
+		expect(read("boot.log")).toBeNull();
+	});
+
+	test("an empty machine-id in the upper is refilled from the image", () => {
+		const { wake, write, read } = identity();
+		write("upper/etc/machine-id", "");
+		wake("image");
+		expect(read("upper/etc/machine-id")).toBe("image");
+	});
+
+	test("an upper with only /etc/machine-id gets the dbus one from it, not from the image", () => {
+		const { wake, write, read } = identity();
+		write("upper/etc/machine-id", "saved-box");
+		wake("image");
+		expect(read("upper/var/lib/dbus/machine-id")).toBe("saved-box");
+	});
+
+	test("a failed copy logs why, leaves no partial id and boots with the image's", () => {
+		const { wake, read } = identity({
+			cp: `#!/bin/sh
+for a; do upper=$a; done
+mkdir -p "$upper/etc" && printf 'par' > "$upper/etc/machine-id"
+echo "cp: error writing '$upper/etc/machine-id': No space left on device" >&2
+exit 1
+`,
+		});
+		expect(wake("image")).toBe("booted\n");
+		expect(read("upper/etc/machine-id")).toBeNull();
+		expect(read("boot.log")).toMatch(notKept("No space left on device"));
+	});
+
+	test("a link in the upper is not followed onto the box's own disk", () => {
+		const { fs, wake, read } = identity();
+		mkdirSync(join(fs, "upper/var/lib"), { recursive: true });
+		mkdirSync(join(fs, "own-disk"));
+		symlinkSync(join(fs, "own-disk"), join(fs, "upper/var/lib/dbus"));
+		expect(wake("image")).toBe("booted\n");
+		expect(readdirSync(join(fs, "own-disk"))).toEqual([]);
+		expect(read("upper/etc/machine-id")).toBeNull();
+		expect(read("boot.log")).toMatch(
+			notKept("/var/lib/dbus is a link in the upper"),
+		);
 	});
 
 	const retireTmp = (shims: string) => {
