@@ -258,13 +258,11 @@ export function WorkspaceScreen() {
 	const launch = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.launch) || null,
 	);
-	const [launchUnreachable, setLaunchUnreachable] = useState(false);
-	if (sandboxUnreachable && !launchUnreachable) setLaunchUnreachable(true);
 	const stage = launchStage({
 		launch,
 		rows,
 		cloudStatus: cloud ? cloud.status : isResolving ? undefined : null,
-		unreachable: launchUnreachable && !host,
+		unreachable: sandboxUnreachable,
 		picked: pickedTerminalId ?? params.tab ?? null,
 	});
 	const launching = stage === "starting" || stage === "unreachable";
@@ -1513,7 +1511,7 @@ export function WorkspaceScreen() {
 									? {
 											message: t({ message: "Couldn't reach workspace" }),
 											action: t({ message: "Try again" }),
-											retrying: sandboxRetrying || !sandboxUnreachable,
+											retrying: sandboxRetrying,
 											onRetry: retrySandbox,
 										}
 									: undefined
