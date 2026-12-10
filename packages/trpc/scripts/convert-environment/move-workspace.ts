@@ -20,8 +20,9 @@ import {
 	sandboxAgentToolsDrive,
 	sandboxWorkspaceDrive,
 } from "@superset/shared/sandbox/contract";
-import { Drive, Sandbox, Snapshot } from "@vercel/sandbox";
+import { Drive, Sandbox, type SandboxRegion, Snapshot } from "@vercel/sandbox";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { regionHasDrives } from "../../src/lib/sandbox/overlay-root";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
 import { currentBundleSha } from "../../src/router/environment/current-bundle";
@@ -137,6 +138,7 @@ async function describe(id: string) {
 	const action = decideWorkspaceAction({
 		...row,
 		region: environment.region,
+		regionHasDrives: await regionHasDrives(environment.region),
 		environmentArchived: environment.archivedAt !== null,
 		box: box && {
 			status: box.status,
@@ -291,7 +293,7 @@ async function move(id: string): Promise<number> {
 			Drive.getOrCreate({
 				...credentials(),
 				name: drive,
-				region: region as "sfo1",
+				region: region as SandboxRegion,
 			}),
 		);
 		const src = name("src");

@@ -2,6 +2,7 @@ export interface WorkspaceActionInput {
 	status: string;
 	version: number;
 	region: string;
+	regionHasDrives: boolean;
 	environmentArchived: boolean;
 	box: (SavedBox & { asleepMs: number }) | null;
 }
@@ -34,9 +35,9 @@ export function decideWorkspaceAction(input: WorkspaceActionInput) {
 		[input.version >= 2, "SKIP", "already on a drive"],
 		[input.status !== "asleep", "REFUSE", `${input.status}, not asleep`],
 		[
-			input.region !== "sfo1",
+			!input.regionHasDrives,
 			"REFUSE",
-			`${input.region}: drives are sfo1 only`,
+			`${input.region} has no agents drive for today's bundle`,
 		],
 		[input.environmentArchived, "REFUSE", "the environment is archived"],
 		[problem !== null, "REFUSE", problem ?? ""],

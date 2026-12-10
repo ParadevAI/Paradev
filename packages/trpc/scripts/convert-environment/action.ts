@@ -1,5 +1,3 @@
-import { OVERLAY_ROOT_REGION } from "../../src/lib/sandbox/overlay-root";
-
 export type ActionKind = "SKIP" | "REFUSE" | "CONVERT";
 
 export interface ActionInput {
@@ -7,6 +5,7 @@ export interface ActionInput {
 	sourceKind: "image" | "fork";
 	sourceRef: string;
 	region: string;
+	regionHasDrives: boolean;
 	liveTemplateOfGolden: boolean;
 	goldenPresent: boolean;
 }
@@ -20,10 +19,10 @@ export function decideAction(input: ActionInput): {
 	if (input.sourceRef.startsWith("tpl-")) {
 		return { kind: "SKIP", reason: "already on a template drive" };
 	}
-	if (input.region !== OVERLAY_ROOT_REGION) {
+	if (!input.regionHasDrives) {
 		return {
 			kind: "REFUSE",
-			reason: `region ${input.region}: template drives are ${OVERLAY_ROOT_REGION} only`,
+			reason: `${input.region} has no agents drive for today's bundle`,
 		};
 	}
 	if (input.sourceKind === "image") {

@@ -125,22 +125,20 @@ describe("a provision by the environment's version", () => {
 		template = null;
 	});
 
-	test("with no template, a version-2 image environment in the overlay region gets an empty drive; a fork environment or another region keeps the old layout", async () => {
+	test("with no template, a version-2 image environment in any region gets an empty drive; a fork environment keeps the old layout", async () => {
 		claimError = new Error("stop after the claim");
 		environment = { ...imageEnvironment, version: 2 };
 		forks.length = 0;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(forks).toEqual(["null->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		for (const other of [
-			{ region: "sfo1", sourceKind: "fork", version: 2 },
-			{ region: "iad1", sourceKind: "image", version: 2 },
-		]) {
-			environment = other;
-			await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-			expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
-		}
-		expect(forks).toHaveLength(1);
+		environment = { region: "iad1", sourceKind: "image", version: 2 };
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
+		environment = { region: "sfo1", sourceKind: "fork", version: 2 };
+		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
+		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
+		expect(forks).toHaveLength(2);
 		environment = imageEnvironment;
 	});
 

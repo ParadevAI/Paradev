@@ -11,7 +11,6 @@ import {
 } from "@superset/shared/sandbox/contract";
 import { FatalError } from "workflow";
 import { logControl } from "../../control-log";
-import { OVERLAY_ROOT_REGION } from "../overlay-root";
 import {
 	SEAL_TEMPLATE_SCRIPT,
 	TEMPLATE_LAYOUT_SCRIPT,
@@ -114,9 +113,7 @@ export async function beginBuild(buildId: string): Promise<{
 	const loaded = await loadBuild(buildId);
 	if (!loaded || loaded.build.status !== "running") return null;
 	const { build, environment } = loaded;
-	const drives =
-		environment.region === OVERLAY_ROOT_REGION &&
-		environment.version >= DRIVE_VERSION;
+	const drives = environment.version >= DRIVE_VERSION;
 	const templateFrom =
 		drives && build.kind === "incremental"
 			? await newWorkspaceTemplate(environment.id)
