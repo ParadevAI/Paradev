@@ -69,3 +69,24 @@ The second message was never sent: the driver typed it without a tap on the comp
 | 14.5-18.4 | Both turns in order: two user bubbles, two replies, each with copy and fork icons. |
 
 The second bubble came 4.0 s after the first (9.5 s to 13.5 s), not within 2 s: the simulator driver took 1.0 s to reopen the keyboard and 2.5 s to fill and send. The first reply was already complete (12.0 s) when the second message went, so this take does not test a send during a running turn. Both turns are in order with no loss or duplicate. Open: a second send while the first turn is still running.
+
+## clip1b.mp4 - clip 1 again on main 9df59398 (with #10930) (24.5 s)
+
+Same setup: cloud workspace asleep with one chat ("Hello greeting"), app cold-started, row tapped.
+
+| Time (s) | On screen |
+|---|---|
+| 0.0-3.0 | Home list. |
+| 3.0-3.4 | Push into "Hello greeting". |
+| 3.4-3.9 | "Waking up workspace ~30s" pill with Retry, "Loading chat" in the middle. |
+| 4.0-6.4 | History drawn ("Say hello in one short sentence." / "Hello there! Nice to meet you.") with the wake pill still on top, counting ~27s to ~25s. |
+| 6.5-11.5 | Pill gone. History stays. |
+| 12.0-13.5 | Sessions menu opened by the driver (claude, New session, Manage sessions, Copy session ID, Close session). |
+| 13.5-24.5 | The driver's next tap opened a terminal input, not a new chat. The new-chat send was not done. |
+
+Answers:
+- Blank frames before the chat: **none** (0 ms; script checked every frame).
+- Does the loader leave and come back: **no**. "Loading chat" shows once and gives way directly to the history.
+- Total loader time: about **0.5 s** (3.4-3.9). The wake pill stays on top of the drawn history until 6.4 s.
+- "No sessions yet" or "No messages yet": none.
+- First message in an empty new chat: **not filmed**. The driver tapped a wrong menu row.
