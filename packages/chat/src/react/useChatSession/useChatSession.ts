@@ -200,6 +200,8 @@ export type UseChatSessionOptions = {
 	pageSize?: number;
 	scheduler?: FrameScheduler;
 	wait?: Wait;
+	/** False while the host is known not to answer; the first load waits for true. */
+	hostReady?: boolean;
 };
 
 export type ChatSessionStatus = "loading" | "ready";
@@ -279,6 +281,13 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	schedulerRef.current = options.scheduler ?? defaultScheduler;
 	const waitRef = useRef(options.wait ?? defaultWait);
 	waitRef.current = options.wait ?? defaultWait;
+	const hostReady = options.hostReady ?? true;
+	const hostReadyRef = useRef(hostReady);
+	hostReadyRef.current = hostReady;
+	const firstLoadRef = useRef<((restart: boolean) => void) | null>(null);
+	useEffect(() => {
+		if (hostReady) firstLoadRef.current?.(true);
+	}, [hostReady]);
 	const connectedRef = useRef<SessionClient | null>(null);
 
 	const pendingRef = useRef<Envelope[]>([]);
@@ -514,11 +523,15 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				DEFAULT_BACKOFF_INITIAL_MS * 2 ** attempt,
 				DEFAULT_BACKOFF_MAX_MS,
 			);
-		const retry = (attempt: number) => {
-			cancelRetry = waitRef.current(() => {
-				cancelRetry = null;
-				void seed(attempt + 1);
-			}, backoffMs(attempt));
+		let seedFailures = 0;
+		let seeding = false;
+		const firstLoad = (restart = false) => {
+			if (restart) seedFailures = 0;
+			if (cancelled || seeding || !hostReadyRef.current) return;
+			cancelRetry?.();
+			cancelRetry = null;
+			seeding = true;
+			void seed();
 		};
 		let historyAttempts = 0;
 		let historyScheduled = false;
@@ -560,17 +573,24 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 		const timed = timedWith(waitRef.current);
 
-		const seed = async (attempt: number) => {
+		const seed = async () => {
 			let session: InitialLoad[0];
 			let seed: InitialLoad[1];
 			try {
 				[session, seed] = await fetchInitialLoad(client, pageSize, timed);
 			} catch {
+				seeding = false;
 				if (cancelled) return;
-				retry(attempt);
+				if (hostReadyRef.current) {
+					cancelRetry = waitRef.current(
+						() => firstLoad(),
+						backoffMs(seedFailures++),
+					);
+				}
 				return;
 			}
 			if (cancelled) return;
+			if (firstLoadRef.current === firstLoad) firstLoadRef.current = null;
 			let seeded: SessionSnapshot | null = null;
 			if (seed) {
 				seeded = applySeed(
@@ -617,7 +637,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			setStatus("ready");
 			subscribe(seeded?.cursor ?? null);
 		} else {
-			void seed(0);
+			firstLoadRef.current = firstLoad;
+			firstLoad();
 		}
 
 		return () => {
@@ -629,6 +650,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				cacheSnapshot(client.sessionId, snapshotRef.current);
 			}
 			cancelled = true;
+			if (firstLoadRef.current === firstLoad) firstLoadRef.current = null;
 			if (connectedRef.current === client) connectedRef.current = null;
 			seedGenerationRef.current += 1;
 			cancelRetry?.();

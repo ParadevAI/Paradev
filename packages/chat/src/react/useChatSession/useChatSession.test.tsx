@@ -164,6 +164,7 @@ function Probe(props: {
 	scheduler?: FrameScheduler;
 	pageSize?: number;
 	wait?: ReturnType<typeof createManualWait>["wait"];
+	hostReady?: boolean;
 }) {
 	renders += 1;
 	latest = useChatSession({
@@ -174,6 +175,7 @@ function Probe(props: {
 		scheduler: props.scheduler,
 		pageSize: props.pageSize,
 		wait: props.wait,
+		hostReady: props.hostReady,
 	});
 	return null;
 }
@@ -260,6 +262,29 @@ describe("useChatSession", () => {
 			act(() => manual.flush());
 			expect(session().status).toBe("ready");
 		});
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("does not dial while the host is not ready, and loads the moment it is", async () => {
+		const stack = await startStack();
+		const host = heldUntilReleased(stack.transport);
+		host.release();
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const view = render(
+			<Probe client={client} wait={manual.wait} hostReady={false} />,
+		);
+		await act(async () => {});
+		expect(host.requested).toEqual([]);
+		expect(manual.pendingCount()).toBe(0);
+
+		view.rerender(<Probe client={client} wait={manual.wait} hostReady />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
 		view.unmount();
 		client.close();
 		await stack.runtime.dispose();

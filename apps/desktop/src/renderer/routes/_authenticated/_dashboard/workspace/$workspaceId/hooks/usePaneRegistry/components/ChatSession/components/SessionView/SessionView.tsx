@@ -97,6 +97,7 @@ import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
 import { useMainSend } from "./hooks/useMainSend";
 import { useMoveToBackground } from "./hooks/useMoveToBackground";
 import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
+import { useSandboxHostReady } from "./hooks/useSandboxHostReady";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
@@ -212,10 +213,12 @@ export function SessionView({
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
+	const hostReady = useSandboxHostReady(workspaceId);
 	const session = useChatSession({
 		client,
 		sendEnabled: held === undefined,
 		snapshotWorktree,
+		hostReady,
 	});
 	const composerRef = useRef<ComposerHandle>(null);
 	const drawerRef = useRef<WorkDrawerHandle>(null);

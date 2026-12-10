@@ -1420,6 +1420,7 @@ export function WorkspaceScreen() {
 						holdPendingPrompts={activeRow?.chat?.live === false}
 						host={host}
 						hostUrl={hostUrl}
+						hostReady={!sandboxWaking}
 						key={activeTerminalId}
 						onOpenSession={openSession}
 						onPendingPromptsSent={clearPendingPrompts}
