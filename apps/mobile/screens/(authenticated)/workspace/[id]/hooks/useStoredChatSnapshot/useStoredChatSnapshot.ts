@@ -1,5 +1,6 @@
 import type { SessionSnapshot } from "@superset/chat/core";
 import { useQuery } from "@tanstack/react-query";
+import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { storedChatSnapshot } from "./utils/storedChatSnapshot";
@@ -7,9 +8,6 @@ import { storedChatSnapshot } from "./utils/storedChatSnapshot";
 const STORED_EVENTS = 500;
 const STALE_MS = 60_000;
 const SYNC_STALE_MS = 30 * 60_000;
-
-const neverLoaded = (query: { data: unknown; errorUpdateCount: number }) =>
-	query.data === undefined && query.errorUpdateCount > 0;
 
 export interface StoredChat {
 	sessionId: string | null;
