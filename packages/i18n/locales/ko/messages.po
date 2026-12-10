@@ -820,6 +820,9 @@ msgstr "{agentId}이(가) 지켜보는 중"
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel}에서는 서브 에이전트에게 메시지를 보낼 수 없습니다."
 
+msgid "{agentLabel} needs an account before it can run in the cloud."
+msgstr "{agentLabel}을(를) 클라우드에서 실행하려면 계정이 필요합니다."
+
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} 세션은 해당 워크스페이스를 열면 재개됩니다."
 
@@ -2158,8 +2161,8 @@ msgstr "{0}을(를) 워크스페이스에 추가"
 msgid "Add {localizedName}?"
 msgstr "{localizedName}을(를) 추가하시겠습니까?"
 
-msgid "Add {missingLabel} to continue, or pick another agent."
-msgstr "계속하려면 {missingLabel}을(를) 추가하거나 다른 에이전트를 선택하세요."
+msgid "Add {missingLabel} to continue."
+msgstr "계속하려면 {missingLabel}을(를) 추가하세요."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "먼저 {computer}에 {repositoryName}을(를) 프로젝트로 추가하세요"
@@ -2169,9 +2172,6 @@ msgstr "먼저 {repositoryName}을(를) 이 기기의 프로젝트로 추가하�
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber}을(를) 머지 대기열에 추가할까요?"
-
-msgid "Add a {agentLabel} account"
-msgstr "{agentLabel} 계정 추가"
 
 msgid "Add a {providerLabel} API key"
 msgstr "{providerLabel} API 키 추가"
@@ -2220,6 +2220,9 @@ msgstr "나중에 공개하고 싶은 에이전트 설정을 여기에 추가하
 
 msgid "Add agents…"
 msgstr "에이전트 추가…"
+
+msgid "Add an account for {agentLabel}"
+msgstr "{agentLabel} 계정 추가"
 
 msgid "Add an account in Usage settings"
 msgstr "사용량 설정에서 계정 추가"
@@ -3384,6 +3387,9 @@ msgstr "에이전트가 무엇을 하고 있는지 물어보거나, 다음에 �
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0>에게 질문함"
 
+msgid "Asked for a code?"
+msgstr "코드를 요청받으셨나요?"
+
 #. placeholder {0}: state.members[question.forUserId]?.name ?? "someone"
 msgid "Asking {0}"
 msgstr "{0}에게 질문 중"
@@ -3767,6 +3773,12 @@ msgstr "최근 30일간 토큰 {0}개 기준이며, {1}을(를) 집계했습니�
 
 msgid "Before"
 msgstr "변경 전"
+
+msgid "Before the first cloud run, install the Paradev GitHub App and add an account for {agentLabel}."
+msgstr "첫 클라우드 실행 전에 Paradev GitHub App을 설치하고 {agentLabel} 계정을 추가하세요."
+
+msgid "Before the first cloud run, install the Paradev GitHub App."
+msgstr "첫 클라우드 실행 전에 Paradev GitHub App을 설치하세요."
 
 msgid "Behind base"
 msgstr "베이스보다 뒤처짐"
@@ -4610,8 +4622,8 @@ msgstr "제공업체에서 확인하는 중입니다."
 msgid "Checking workspaces"
 msgstr "워크스페이스 확인 중"
 
-msgid "Checking your cloud setup…"
-msgstr "클라우드 설정을 확인하는 중…"
+msgid "Checking your cloud setup… Your prompt is sent when it is done."
+msgstr "클라우드 설정을 확인하는 중… 완료되면 프롬프트가 전송됩니다."
 
 msgid "Checking..."
 msgstr "확인하는 중..."
@@ -5116,6 +5128,9 @@ msgstr "좌석당 매월 클라우드 GB 시간"
 
 msgid "Cloud sandboxes"
 msgstr "클라우드 샌드박스"
+
+msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
+msgstr "클라우드 설정이 완료되지 않아 프롬프트를 보내지 않았습니다. 프롬프트는 입력란에 그대로 있습니다."
 
 msgid "Cloud usage"
 msgstr "클라우드 사용량"
@@ -5623,6 +5638,9 @@ msgstr "{pluginLabel} 계정을 연결한 다음 이 페이지를 새로 고치�
 msgid "Connect your AWS Marketplace subscription"
 msgstr "AWS Marketplace 구독 연결"
 
+msgid "Connect your GitHub account"
+msgstr "GitHub 계정 연결"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
 msgstr "저장소를 추가하려면 GitHub 계정을 연결하세요. 동기화는 내 계정으로 읽습니다"
@@ -5935,6 +5953,9 @@ msgstr "코드 복사"
 msgid "Copy code and open"
 msgstr "코드 복사 후 열기"
 
+msgid "Copy code and open sign-in page"
+msgstr "코드 복사 후 로그인 페이지 열기"
+
 msgid "Copy command"
 msgstr "명령어 복사"
 
@@ -6218,6 +6239,9 @@ msgstr "이 파일을 불러올 수 없습니다."
 
 msgid "Could not load this pull request."
 msgstr "이 풀 리퀘스트를 불러오지 못했습니다."
+
+msgid "Could not load your agent accounts."
+msgstr "에이전트 계정을 불러오지 못했습니다."
 
 msgid "Could not load your machines"
 msgstr "머신을 불러오지 못했습니다"
@@ -8554,11 +8578,11 @@ msgstr "{minimum}~{maximum} 사이의 금액을 입력하세요."
 msgid "Enter new value"
 msgstr "새 값 입력"
 
+msgid "Enter this code on the ChatGPT sign-in page:"
+msgstr "ChatGPT 로그인 페이지에 이 코드를 입력하세요:"
+
 msgid "Enter this code on the page we opened:"
 msgstr "열린 페이지에 이 코드를 입력하세요:"
-
-msgid "Enter this code when it asks for one:"
-msgstr "코드를 요청하면 이 코드를 입력하세요:"
 
 msgid "Enter URL or search..."
 msgstr "URL 또는 검색어 입력..."
@@ -9977,6 +10001,9 @@ msgstr "{0} 받기"
 msgid "Get {plan}"
 msgstr "{plan} 시작하기"
 
+msgid "Get a key"
+msgstr "키 받기"
+
 msgid "Get extensions"
 msgstr "확장 프로그램 받기"
 
@@ -10406,6 +10433,9 @@ msgstr "해결된 항목 숨기기 ({resolvedCount})"
 msgid "Hide resolved comments"
 msgstr "해결된 댓글 숨기기"
 
+msgid "Hide terminal"
+msgstr "터미널 숨기기"
+
 msgid "Hide text"
 msgstr "텍스트 숨기기"
 
@@ -10689,8 +10719,8 @@ msgstr "유휴 · 브랜치 푸시됨"
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev`를 찾을 수 없으면 같은 명령을 `superset`으로 실행하세요. 이전 이름을 쓰는 같은 CLI입니다."
 
-msgid "If the browser does not open, use the link in the terminal below."
-msgstr "브라우저가 열리지 않으면 아래 터미널의 링크를 사용하세요."
+msgid "If ChatGPT says device code sign-in is off, turn it on in ChatGPT settings and start again."
+msgstr "ChatGPT에서 기기 코드 로그인이 꺼져 있다고 표시되면 ChatGPT 설정에서 켠 다음 다시 시작하세요."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "이전하기로 결정하면 브랜치를 저장하고 보관할 데이터를 내보내세요. 내보내기 파일로 Conductor 채팅을 {companyName}에 가져올 수는 없습니다."
@@ -15142,9 +15172,6 @@ msgstr "터미널을 열고 에이전트에 지시"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "변경 패널을 새 탭에서 열거나 기존 패널에 포커스합니다"
 
-msgid "Open the ChatGPT sign-in page."
-msgstr "ChatGPT 로그인 페이지를 여세요."
-
 msgid "Open the Dev's chat"
 msgstr "Dev의 채팅 열기"
 
@@ -18439,6 +18466,9 @@ msgstr "일정이나 이벤트로 실행, 필요할 때 실행, 일시 중지, �
 msgid "Run on any machine"
 msgstr "어떤 머신에서든 실행"
 
+msgid "Run on this computer"
+msgstr "이 컴퓨터에서 실행"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev로 병렬 코딩 에이전트 실행"
 
@@ -18585,6 +18615,9 @@ msgstr "모두 저장"
 
 msgid "Save and continue"
 msgstr "저장하고 계속"
+
+msgid "Save and send"
+msgstr "저장 후 보내기"
 
 msgid "Save as environment"
 msgstr "환경으로 저장"
@@ -20556,6 +20589,9 @@ msgstr "새 채팅 시작"
 msgid "Start a session"
 msgstr "세션 시작"
 
+msgid "Start again"
+msgstr "다시 시작"
+
 msgid "Start agent"
 msgstr "에이전트 시작"
 
@@ -21063,6 +21099,9 @@ msgstr "워크스페이스 전환"
 
 msgid "Switch Workspace"
 msgstr "워크스페이스 전환"
+
+msgid "Switched to this computer. Press send to run your prompt here."
+msgstr "이 컴퓨터로 전환했습니다. 보내기를 눌러 여기에서 프롬프트를 실행하세요."
 
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
@@ -21696,6 +21735,9 @@ msgstr "호스트가 온라인입니다. 워크스페이스를 만들 때 선택
 
 msgid "The host reported a failed update."
 msgstr "호스트가 업데이트 실패를 보고했습니다."
+
+msgid "The host service on this computer is not running."
+msgstr "이 컴퓨터의 호스트 서비스가 실행 중이 아닙니다."
 
 msgid "The host service restarts once the download is verified. Terminals reconnect on their own; the previous build is kept until the new one answers."
 msgstr "다운로드 검증이 끝나면 호스트 서비스가 다시 시작됩니다. 터미널은 자동으로 재연결되며, 새 빌드가 응답할 때까지 이전 빌드가 유지됩니다."
@@ -22483,6 +22525,9 @@ msgstr "스테이징되지 않은 수정 사항을 모두 되돌리고 추적되
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "스테이징된 변경 사항을 모두 스테이징 해제하고 되돌립니다. 스테이징된 새 파일은 삭제됩니다. 되돌릴 수 없습니다."
 
+msgid "This window updates when you approve."
+msgstr "승인하면 이 창이 업데이트됩니다."
+
 msgid "This workspace"
 msgstr "이 워크스페이스"
 
@@ -22897,9 +22942,6 @@ msgstr "“릴레이를 통해 이 기기에 원격 액세스 허용” 켜기"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "디자인을 켜고 변경하고 싶은 페이지 부분을 클릭하세요."
-
-msgid "Turn on device code sign-in for Codex."
-msgstr "Codex의 기기 코드 로그인을 켜세요."
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack 대화를 작업으로 바꾸고, 워크스페이스에서 에이전트를 실행하고, 일이 시작되는 곳에서 팀원과 상황을 공유하세요."
@@ -23472,6 +23514,9 @@ msgstr "사용법: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” 사용"
 
+msgid "Use {builtInAgentLabel} instead"
+msgstr "대신 {builtInAgentLabel} 사용"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "워크스페이스 기준 상대 경로나 절대 경로 폴더를 사용하세요."
 
@@ -23854,8 +23899,8 @@ msgstr "터미널 출력 대기 중"
 msgid "Waiting for the subagent's first message…"
 msgstr "서브 에이전트의 첫 메시지를 기다리는 중…"
 
-msgid "Waiting for you to approve. Keep this window open."
-msgstr "승인을 기다리는 중입니다. 이 창을 열어 두세요."
+msgid "Waiting for you to approve in the browser."
+msgstr "브라우저에서 승인하기를 기다리는 중입니다."
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "브라우저에서 완료하기를 기다리는 중…"
@@ -24642,6 +24687,9 @@ msgstr "Git을 설치하기 전에는 프로젝트를 추가할 수 없습니다
 msgid "You cannot leave the organization as the only owner"
 msgstr "유일한 소유자는 조직에서 나갈 수 없습니다"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "프롬프트를 변경하여 전송되지 않았습니다. 다시 전송을 누르세요."
+
 msgid "You control the access"
 msgstr "접근 권한은 사용자가 관리합니다"
 
@@ -24870,6 +24918,9 @@ msgstr "{startDate}에 플랜이 {planName}(으)로 바뀝니다. 오늘은 결�
 
 msgid "Your prompt"
 msgstr "입력한 프롬프트"
+
+msgid "Your prompt is sent when you finish."
+msgstr "완료하면 프롬프트가 전송됩니다."
 
 msgid "Your rank"
 msgstr "내 순위"

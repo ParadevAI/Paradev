@@ -10,6 +10,7 @@ interface CloudOnboardingDialogProps {
 	steps: readonly CloudOnboardingStep[];
 	currentStep: CloudOnboardingStep | null;
 	children: ReactNode;
+	footer?: ReactNode;
 }
 
 export function CloudOnboardingDialog({
@@ -17,6 +18,7 @@ export function CloudOnboardingDialog({
 	steps,
 	currentStep,
 	children,
+	footer = null,
 }: CloudOnboardingDialogProps) {
 	return (
 		<Dialog
@@ -26,7 +28,7 @@ export function CloudOnboardingDialog({
 			}}
 			open
 		>
-			<DialogContent className="flex flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[480px]">
+			<DialogContent className="top-[12vh] flex translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl p-0 sm:max-w-[480px]">
 				{steps.length > 1 && currentStep && (
 					<div className="flex flex-col gap-3 border-b border-border/70 bg-muted/20 px-5 pt-4 pb-3">
 						<span className="text-xs font-medium text-muted-foreground">
@@ -36,6 +38,7 @@ export function CloudOnboardingDialog({
 					</div>
 				)}
 				{children}
+				{footer}
 			</DialogContent>
 		</Dialog>
 	);

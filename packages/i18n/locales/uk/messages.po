@@ -814,6 +814,9 @@ msgstr "{agentId} відстежує"
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} не дозволяє надсилати повідомлення своїм субагентам."
 
+msgid "{agentLabel} needs an account before it can run in the cloud."
+msgstr "Щоб запускати {agentLabel} у хмарі, потрібен обліковий запис."
+
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Сеанси {agents} відновляться, коли ви відкриєте їхній робочий простір."
 
@@ -2152,8 +2155,8 @@ msgstr "Додати {0} до робочого простору"
 msgid "Add {localizedName}?"
 msgstr "Додати {localizedName}?"
 
-msgid "Add {missingLabel} to continue, or pick another agent."
-msgstr "Додайте {missingLabel}, щоб продовжити, або виберіть іншого агента."
+msgid "Add {missingLabel} to continue."
+msgstr "Додайте {missingLabel}, щоб продовжити."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Спершу додайте {repositoryName} як проєкт на комп’ютері {computer}"
@@ -2163,9 +2166,6 @@ msgstr "Спочатку додайте {repositoryName} як проєкт на 
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Додати #{prNumber} до черги злиття?"
-
-msgid "Add a {agentLabel} account"
-msgstr "Додати обліковий запис {agentLabel}"
 
 msgid "Add a {providerLabel} API key"
 msgstr "Додати ключ API {providerLabel}"
@@ -2214,6 +2214,9 @@ msgstr "Додавайте сюди конфігурації агентів пі
 
 msgid "Add agents…"
 msgstr "Додати агентів…"
+
+msgid "Add an account for {agentLabel}"
+msgstr "Додати обліковий запис {agentLabel}"
 
 msgid "Add an account in Usage settings"
 msgstr "Додайте обліковий запис у налаштуваннях використання"
@@ -3378,6 +3381,9 @@ msgstr "Запитайте, чим зайняті ваші агенти, або 
 msgid "Asked <0>{name}</0>"
 msgstr "Запитав у <0>{name}</0>"
 
+msgid "Asked for a code?"
+msgstr "Запитали код?"
+
 #. placeholder {0}: state.members[question.forUserId]?.name ?? "someone"
 msgid "Asking {0}"
 msgstr "Запитує {0}"
@@ -3761,6 +3767,12 @@ msgstr "На основі {0} токенів за останні 30 днів з 
 
 msgid "Before"
 msgstr "До"
+
+msgid "Before the first cloud run, install the Paradev GitHub App and add an account for {agentLabel}."
+msgstr "Перед першим запуском у хмарі встановіть GitHub App Paradev і додайте обліковий запис {agentLabel}."
+
+msgid "Before the first cloud run, install the Paradev GitHub App."
+msgstr "Перед першим запуском у хмарі встановіть GitHub App Paradev."
 
 msgid "Behind base"
 msgstr "Відстає від бази"
@@ -4604,8 +4616,8 @@ msgstr "Перевірка в постачальника."
 msgid "Checking workspaces"
 msgstr "Перевірка робочих просторів"
 
-msgid "Checking your cloud setup…"
-msgstr "Перевірка налаштування хмари…"
+msgid "Checking your cloud setup… Your prompt is sent when it is done."
+msgstr "Перевіряємо налаштування хмари… Промпт буде надіслано, коли перевірку завершено."
 
 msgid "Checking..."
 msgstr "Перевірка..."
@@ -5110,6 +5122,9 @@ msgstr "Хмарні ГБ-години на місце щомісяця"
 
 msgid "Cloud sandboxes"
 msgstr "Хмарні пісочниці"
+
+msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
+msgstr "Налаштування хмари не завершено, тому промпт не надіслано. Він залишився в полі введення."
 
 msgid "Cloud usage"
 msgstr "Використання хмари"
@@ -5617,6 +5632,9 @@ msgstr "Підключіть свій обліковий запис {pluginLabel
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Підключіть підписку AWS Marketplace"
 
+msgid "Connect your GitHub account"
+msgstr "Підключіть обліковий запис GitHub"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
 msgstr "Підключіть свій обліковий запис GitHub, щоб додати репозиторій; синхронізація читає його через ваш обліковий запис"
@@ -5929,6 +5947,9 @@ msgstr "Копіювати код"
 msgid "Copy code and open"
 msgstr "Скопіювати код і відкрити"
 
+msgid "Copy code and open sign-in page"
+msgstr "Скопіювати код і відкрити сторінку входу"
+
 msgid "Copy command"
 msgstr "Копіювати команду"
 
@@ -6212,6 +6233,9 @@ msgstr "Не вдалося завантажити цей файл."
 
 msgid "Could not load this pull request."
 msgstr "Не вдалося завантажити цей пул-реквест."
+
+msgid "Could not load your agent accounts."
+msgstr "Не вдалося завантажити облікові записи агентів."
 
 msgid "Could not load your machines"
 msgstr "Не вдалося завантажити ваші комп'ютери"
@@ -8548,11 +8572,11 @@ msgstr "Введіть суму від {minimum} до {maximum}."
 msgid "Enter new value"
 msgstr "Введіть нове значення"
 
+msgid "Enter this code on the ChatGPT sign-in page:"
+msgstr "Введіть цей код на сторінці входу ChatGPT:"
+
 msgid "Enter this code on the page we opened:"
 msgstr "Введіть цей код на сторінці, яку ми відкрили:"
-
-msgid "Enter this code when it asks for one:"
-msgstr "Введіть цей код, коли його попросять:"
 
 msgid "Enter URL or search..."
 msgstr "Введіть URL або запит..."
@@ -9971,6 +9995,9 @@ msgstr "Отримати {0}"
 msgid "Get {plan}"
 msgstr "Оформити {plan}"
 
+msgid "Get a key"
+msgstr "Отримати ключ"
+
 msgid "Get extensions"
 msgstr "Знайти розширення"
 
@@ -10400,6 +10427,9 @@ msgstr "Приховати вирішені ({resolvedCount})"
 msgid "Hide resolved comments"
 msgstr "Приховати вирішені коментарі"
 
+msgid "Hide terminal"
+msgstr "Приховати термінал"
+
 msgid "Hide text"
 msgstr "Приховати текст"
 
@@ -10683,8 +10713,8 @@ msgstr "Простоює · гілку запушено"
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Якщо `paradev` не знайдено, виконай ту саму команду через `superset`: це той самий CLI під попередньою назвою."
 
-msgid "If the browser does not open, use the link in the terminal below."
-msgstr "Якщо браузер не відкрився, скористайтеся посиланням у терміналі нижче."
+msgid "If ChatGPT says device code sign-in is off, turn it on in ChatGPT settings and start again."
+msgstr "Якщо ChatGPT повідомляє, що вхід за кодом пристрою вимкнено, увімкніть його в налаштуваннях ChatGPT і почніть знову."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Якщо вирішите перейти, збережіть гілки й експортуйте потрібні дані. Експорт не імпортує чати Conductor у {companyName}."
@@ -15136,9 +15166,6 @@ msgstr "Відкривати термінали й надсилати промп
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Відкрити панель «Зміни» в новій вкладці або перейти до наявної"
 
-msgid "Open the ChatGPT sign-in page."
-msgstr "Відкрийте сторінку входу ChatGPT."
-
 msgid "Open the Dev's chat"
 msgstr "Відкрити чат Dev"
 
@@ -18433,6 +18460,9 @@ msgstr "Запуск за розкладом або за подіями, зап�
 msgid "Run on any machine"
 msgstr "На будь-якій машині"
 
+msgid "Run on this computer"
+msgstr "Запустити на цьому комп’ютері"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Запускайте кодинг-агентів паралельно з Paradev"
 
@@ -18579,6 +18609,9 @@ msgstr "Зберегти все"
 
 msgid "Save and continue"
 msgstr "Зберегти й продовжити"
+
+msgid "Save and send"
+msgstr "Зберегти й надіслати"
 
 msgid "Save as environment"
 msgstr "Зберегти як середовище"
@@ -20550,6 +20583,9 @@ msgstr "Почати новий чат"
 msgid "Start a session"
 msgstr "Почати сеанс"
 
+msgid "Start again"
+msgstr "Почати знову"
+
 msgid "Start agent"
 msgstr "Запустити агента"
 
@@ -21057,6 +21093,9 @@ msgstr "Змінити робочий простір"
 
 msgid "Switch Workspace"
 msgstr "Змінити робочий простір"
+
+msgid "Switched to this computer. Press send to run your prompt here."
+msgstr "Перемкнено на цей комп’ютер. Натисніть «Надіслати», щоб запустити промпт тут."
 
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
@@ -21690,6 +21729,9 @@ msgstr "Хост онлайн. Виберіть його, коли створю�
 
 msgid "The host reported a failed update."
 msgstr "Хост повідомив про невдале оновлення."
+
+msgid "The host service on this computer is not running."
+msgstr "Служба хоста на цьому комп’ютері не запущена."
 
 msgid "The host service restarts once the download is verified. Terminals reconnect on their own; the previous build is kept until the new one answers."
 msgstr "Служба хоста перезапуститься, щойно завантаження буде перевірено. Термінали під'єднаються знову самі; попередня збірка зберігається, доки нова не відповість."
@@ -22477,6 +22519,9 @@ msgstr "Це відкотить усі непроіндексовані змін
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Це зніме з індексу та відкотить усі проіндексовані зміни. Проіндексовані нові файли буде видалено. Цю дію неможливо скасувати."
 
+msgid "This window updates when you approve."
+msgstr "Це вікно оновиться, коли ви підтвердите."
+
 msgid "This workspace"
 msgstr "Цей робочий простір"
 
@@ -22891,9 +22936,6 @@ msgstr "Увімкніть «Дозволити віддалений досту�
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
-
-msgid "Turn on device code sign-in for Codex."
-msgstr "Увімкніть вхід за кодом пристрою для Codex."
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Перетворюйте розмови в Slack на завдання, запускайте агентів зі свого робочого простору й тримайте колег у курсі там, де починається робота."
@@ -23466,6 +23508,9 @@ msgstr "Використання: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Використати «{0}»"
 
+msgid "Use {builtInAgentLabel} instead"
+msgstr "Використати натомість {builtInAgentLabel}"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Використовуйте шлях відносно робочого простору або абсолютний шлях до папки."
 
@@ -23848,8 +23893,8 @@ msgstr "Очікування виводу термінала"
 msgid "Waiting for the subagent's first message…"
 msgstr "Очікування першого повідомлення субагента…"
 
-msgid "Waiting for you to approve. Keep this window open."
-msgstr "Очікування вашого схвалення. Не закривайте це вікно."
+msgid "Waiting for you to approve in the browser."
+msgstr "Очікуємо, доки ви підтвердите в браузері."
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "Очікуємо, доки ви завершите в браузері…"
@@ -24636,6 +24681,9 @@ msgstr "Не можна додати проєкт, доки не встанов�
 msgid "You cannot leave the organization as the only owner"
 msgstr "Ви не можете вийти з організації, бо ви її єдиний власник"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "Ви змінили промпт, тому його не надіслано. Натисніть «Надіслати» ще раз."
+
 msgid "You control the access"
 msgstr "Ви керуєте доступом"
 
@@ -24864,6 +24912,9 @@ msgstr "Ваш тариф зміниться на {planName} {startDate}. Сьо
 
 msgid "Your prompt"
 msgstr "Ваш промпт"
+
+msgid "Your prompt is sent when you finish."
+msgstr "Промпт буде надіслано, коли ви завершите."
 
 msgid "Your rank"
 msgstr "Ваше місце"
