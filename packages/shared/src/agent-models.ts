@@ -1,6 +1,6 @@
 export * from "./model-catalog";
 
-import type { CatalogEffort } from "./model-catalog";
+import type { CatalogEffort, CatalogVariant } from "./model-catalog";
 /**
  * Bundled per-agent model, effort, and launch-mode fallbacks for the
  * workspace-create pickers.
@@ -26,6 +26,7 @@ export interface AgentModelOption {
 	 * list has more than one kind of entry in it.
 	 */
 	group?: string;
+	variant?: CatalogVariant;
 }
 
 /**

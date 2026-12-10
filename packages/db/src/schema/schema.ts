@@ -15,6 +15,7 @@ import {
 	pgTable,
 	primaryKey,
 	real,
+	smallint,
 	text,
 	timestamp,
 	unique,
@@ -914,6 +915,7 @@ export const environments = pgTable(
 		region: text().notNull().default("sfo1"),
 		/** The sandbox bundle every workspace of this environment boots on: the newest `sandbox_bundles` row at create, moved by every release. */
 		bundleSha: text("bundle_sha").notNull(),
+		version: smallint().notNull().default(1),
 		/**
 		 * The repository a workspace opens on. Its Paradev config is the one
 		 * the box runs. Null only after the repository is removed from GitHub.
@@ -1149,6 +1151,7 @@ export const cloudWorkspaces = pgTable(
 		failedAt: timestamp("failed_at", { withTimezone: true }),
 		/** The workspace's own read-write drive; null on a workspace without one. */
 		workspaceDrive: text("drive_name"),
+		version: smallint().notNull().default(1),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),

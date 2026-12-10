@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이�
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{totalBranches}개 중 {branchPosition}번째"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "호출 {calls}회 · 토큰 {tokens}개 · 예상 {cost} · 본인 계정 {own}"
-
 msgid "{calls} calls in 30 days"
 msgstr "30일간 호출 {calls}회"
 
@@ -2495,9 +2492,6 @@ msgstr "main 기준"
 
 msgid "Agent"
 msgstr "에이전트"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Paradev 라우터를 통한 에이전트 호출, 최근 30일"
 
 msgid "Agent Configs"
 msgstr "에이전트 설정"
@@ -8158,6 +8152,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "페이지 다운로드 중"
 
+msgid "Downloading update"
+msgstr "업데이트 다운로드 중"
+
 msgid "Downloading..."
 msgstr "다운로드 중..."
 
@@ -11054,6 +11051,9 @@ msgstr "데스크톱 앱 설치"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "연결할 저장소가 있는 GitHub 조직이나 계정마다 Paradev GitHub App을 설치하세요."
+
+msgid "Install the update. Sessions keep running"
+msgstr "업데이트를 설치합니다. 세션은 계속 실행됩니다"
 
 msgid "Install them in any coding agent:"
 msgstr "어떤 코딩 에이전트에든 설치하세요:"
@@ -23232,6 +23232,9 @@ msgstr "데몬 업데이트"
 
 msgid "Update Error"
 msgstr "업데이트 오류"
+
+msgid "Update failed"
+msgstr "업데이트 실패"
 
 msgid "Update host service"
 msgstr "호스트 서비스 업데이트"

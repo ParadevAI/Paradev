@@ -1,10 +1,12 @@
 import {
 	afterAll,
+	afterEach,
 	beforeAll,
 	beforeEach,
 	describe,
 	expect,
 	setSystemTime,
+	spyOn,
 	test,
 } from "bun:test";
 import * as Sentry from "@sentry/core";
@@ -946,6 +948,33 @@ describe("wakeSandbox", () => {
 		expect(await wake()).toEqual([{ memoryMb: 8192, vcpus: 4 }]);
 	});
 
+	test("a refused session extension is reported once and the wake goes on", async () => {
+		running = true;
+		calls.length = 0;
+		const refusal = new Error("extension refused");
+		const extend = box.extendTimeout;
+		box.extendTimeout = async () => {
+			throw refusal;
+		};
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			await wake();
+			const reports = warn.mock.calls.filter(([message]) =>
+				String(message).includes("session extension failed"),
+			);
+			expect(reports).toEqual([
+				[
+					`[sandbox] session extension failed for workspace ${identity.SUPERSET_SANDBOX_WORKSPACE_ID} (ws-box)`,
+					refusal,
+				],
+			]);
+			expect(calls).toContain("update");
+		} finally {
+			warn.mockRestore();
+			box.extendTimeout = extend;
+		}
+	});
+
 	test("a wake only for a running box leaves a box that stopped since the caller looked", async () => {
 		running = false;
 		calls.length = 0;
@@ -974,6 +1003,9 @@ describe("a running drive-layout box whose host does not answer", () => {
 	let elapsed = 0;
 	let edge: "not listening" | "down" = "not listening";
 	const calls: string[] = [];
+	afterEach(() => {
+		edge = "not listening";
+	});
 	stub(Sandbox, {
 		get: async () => ({
 			status: "running",
@@ -990,7 +1022,8 @@ describe("a running drive-layout box whose host does not answer", () => {
 			},
 			runCommand: async (params: { cmd: string }) => {
 				calls.push(`run ${params.cmd}`);
-				if (commands === "hang") await new Promise(() => {});
+				if (commands === "hang" && params.cmd === "true")
+					await new Promise(() => {});
 				if (commands === "500" || commands === "slow 504") elapsed += 5_000;
 				if (commands !== "answer") {
 					const status = Number(commands.replace(/fast |slow /, ""));
@@ -1055,14 +1088,24 @@ describe("a running drive-layout box whose host does not answer", () => {
 		expect(calls).toEqual(["run true"]);
 	});
 
-	test("while Vercel's edge gives no answer, no command probe runs: the boot runs again", async () => {
+	test("while Vercel's edge gives no answer, one that answers commands is booting: the boot runs again", async () => {
 		commands = "answer";
 		edge = "down";
 		calls.length = 0;
 		await expect(wake()).rejects.toThrow("stop after the boot");
-		edge = "not listening";
-		expect(calls).not.toContain("run true");
+		expect(calls).toContain("run sudo");
 		expect(calls).not.toContain("stop");
+	});
+
+	test.each([
+		"hang",
+		"500",
+	] as const)("while Vercel's edge gives no answer, one whose command fails (%s) fails the wake at once: nothing written, nothing stopped", async (failure) => {
+		commands = failure;
+		edge = "down";
+		calls.length = 0;
+		await expect(wake()).rejects.toBeInstanceOf(CloudWorkspaceNotStartedError);
+		expect(calls).toEqual(["run true"]);
 	});
 
 	test("a box without a drive is never probed: its failed boot is not a crash", async () => {

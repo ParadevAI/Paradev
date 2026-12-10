@@ -468,6 +468,8 @@ export const cloudWorkspaceRouter = {
 					.optional(),
 				/** The onboarding modal sent this create when it finished. Analytics only. */
 				fromOnboarding: z.boolean().optional(),
+				/** The code project picked on the client, not the task project. Analytics only. */
+				analyticsProjectId: z.string().min(1).max(200).optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -567,7 +569,10 @@ export const cloudWorkspaceRouter = {
 						}
 					: {}),
 			}).catch(activation.failed);
-			void activation.created(row, input.agent ?? null);
+			void activation.created(row, {
+				agent: input.agent ?? null,
+				projectId: input.analyticsProjectId ?? null,
+			});
 			// Shaped like a `list` row: clients seed the list with it.
 			const creator = await db.query.users.findFirst({
 				where: eq(users.id, ctx.principal.userId),

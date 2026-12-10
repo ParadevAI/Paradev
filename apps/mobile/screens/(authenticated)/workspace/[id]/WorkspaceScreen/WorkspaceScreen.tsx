@@ -706,6 +706,8 @@ export function WorkspaceScreen() {
 	// Opening a finished chat starts its agent session again, as reopening a
 	// desktop chat pane does. The resumed chat replaces the finished one.
 	const holdReplacement = useReplacementHold(hostUrl, host);
+	const activeTabRef = useRef(activeTerminalId);
+	activeTabRef.current = activeTerminalId;
 	const resumeReplaced = useCallback(
 		(
 			chat: {
@@ -729,7 +731,7 @@ export function WorkspaceScreen() {
 						[sessionId]: current[chat.sessionId] ?? chat.sessionId,
 					}));
 					usePendingPromptsStore.getState().move(chat.sessionId, sessionId);
-					openSession(sessionId);
+					if (activeTabRef.current === chat.sessionId) openSession(sessionId);
 				})
 				.catch((error: unknown) =>
 					Alert.alert(
