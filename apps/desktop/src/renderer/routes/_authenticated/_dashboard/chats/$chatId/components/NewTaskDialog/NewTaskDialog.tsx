@@ -23,8 +23,10 @@ import {
 	DialogTitle,
 } from "@superset/ui/dialog";
 import { Input } from "@superset/ui/input";
+import { Kbd, KbdGroup } from "@superset/ui/kbd";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { PLATFORM } from "renderer/hotkeys";
 import { AgentComposer } from "renderer/routes/_authenticated/components/AgentComposer";
 import { TaskAssigneeMenu } from "../../../components/TaskAssigneeMenu";
 import { TaskWhenMenu } from "../../../components/TaskWhenMenu";
@@ -102,6 +104,7 @@ export function NewTaskDialog({
 			(option) => option.kind === ref?.kind && option.id === ref.id,
 		) ?? null;
 	const name = title.trim();
+	const modKey = PLATFORM === "mac" ? "⌘" : "Ctrl";
 
 	const create = async () => {
 		if (!name || isCreating) return;
@@ -155,6 +158,16 @@ export function NewTaskDialog({
 						event.preventDefault();
 						void create();
 					}}
+					onKeyDown={(event) => {
+						if (
+							event.key !== "Enter" ||
+							!(event.metaKey || event.ctrlKey) ||
+							event.defaultPrevented
+						)
+							return;
+						event.preventDefault();
+						void create();
+					}}
 				>
 					<Input
 						autoFocus
@@ -165,7 +178,7 @@ export function NewTaskDialog({
 					/>
 					<AgentComposer
 						ref={details}
-						layout="inline"
+						layout="field"
 						placeholder={t({
 							message: "Details, or @ an issue or pull request",
 						})}
@@ -180,6 +193,7 @@ export function NewTaskDialog({
 							void create();
 							return false;
 						}}
+						onEmptyModifierSubmit={() => void create()}
 					/>
 					<div className="flex flex-wrap items-center gap-1.5">
 						<TaskAssigneeMenu
@@ -198,8 +212,20 @@ export function NewTaskDialog({
 							onChange={setSchedule}
 						/>
 					</div>
-					<Button type="submit" disabled={!name || isCreating}>
+					<Button
+						type="submit"
+						disabled={!name || isCreating}
+						aria-keyshortcuts="Meta+Enter Control+Enter"
+					>
 						<Trans>Add task</Trans>
+						<KbdGroup aria-hidden className="ml-1.5 opacity-70">
+							<Kbd className="h-4 min-w-4 bg-primary-foreground/15 text-[10px] text-primary-foreground">
+								{modKey}
+							</Kbd>
+							<Kbd className="h-4 min-w-4 bg-primary-foreground/15 text-[10px] text-primary-foreground">
+								↵
+							</Kbd>
+						</KbdGroup>
 					</Button>
 				</form>
 			</DialogContent>

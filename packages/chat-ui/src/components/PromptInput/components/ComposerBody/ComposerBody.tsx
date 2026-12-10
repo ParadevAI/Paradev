@@ -162,6 +162,17 @@ const FOOTER_BUTTONS: Record<
 		"flex size-7 shrink-0 items-center justify-center rounded-full transition-colors",
 		"bg-secondary text-muted-foreground hover:bg-secondary/80 hover:text-foreground",
 	),
+	field: footerButtonClasses(
+		"flex size-[26px] shrink-0 items-center justify-center rounded-md transition-colors",
+		"text-muted-foreground hover:bg-accent hover:text-foreground",
+	),
+};
+
+const ROOT_CLASS: Record<PromptInputLayout, string> = {
+	stacked: "rounded-2xl bg-card ring-1 ring-border focus-within:ring-ring/40",
+	inline: "rounded-[22px] bg-card ring-1 ring-border focus-within:ring-ring/40",
+	field:
+		"rounded-md border border-input bg-transparent shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 dark:bg-input/30",
 };
 
 const INLINE_CONTEXT_BUTTON_CLASS =
@@ -405,6 +416,7 @@ export function ComposerBody({
 		pending,
 		awaitingUploads,
 		history,
+		layout,
 	});
 	stateRef.current = {
 		attachments,
@@ -419,6 +431,7 @@ export function ComposerBody({
 		pending,
 		awaitingUploads,
 		history,
+		layout,
 	};
 	const historyNavigationRef = useRef<{
 		recallOlder: () => void;
@@ -778,6 +791,7 @@ export function ComposerBody({
 					return true;
 				}
 				const modifier = Boolean(event?.metaKey || event?.ctrlKey);
+				if (stateRef.current.layout === "field" && !modifier) return false;
 				event?.preventDefault();
 				submitRef.current({ modifier });
 				return true;
@@ -1134,13 +1148,16 @@ export function ComposerBody({
 		submenu !== null;
 	const buttons = FOOTER_BUTTONS[layout];
 	const inline = layout === "inline";
+	const field = layout === "field";
 	const dictating = dictationSession.status !== "idle";
 	const editorBlock = (
 		<div
 			className={cn(
 				inline
 					? "relative min-w-24 flex-1 py-[3px]"
-					: "relative px-4 pt-3.5 pb-1 @max-[240px]/composer:[--prompt-input-max-height:20vh]",
+					: field
+						? "relative px-3 pt-2"
+						: "relative px-4 pt-3.5 pb-1 @max-[240px]/composer:[--prompt-input-max-height:20vh]",
 				inline && dictating && "hidden",
 			)}
 		>
@@ -1150,6 +1167,7 @@ export function ComposerBody({
 						className={cn(
 							"prompt-input-editor ph-no-capture",
 							inline && "prompt-input-editor-inline",
+							field && "prompt-input-editor-field",
 						)}
 						aria-label={t`Prompt`}
 						spellCheck={false}
@@ -1161,7 +1179,9 @@ export function ComposerBody({
 							"pointer-events-none absolute text-sm leading-[1.625]",
 							inline
 								? "top-[3px] left-0 text-muted-foreground"
-								: "top-3.5 right-4 left-4 line-clamp-2 text-muted-foreground/70",
+								: field
+									? "top-2 right-3 left-3 line-clamp-2 text-muted-foreground"
+									: "top-3.5 right-4 left-4 line-clamp-2 text-muted-foreground/70",
 						)}
 					>
 						{placeholder}
@@ -1312,6 +1332,18 @@ export function ComposerBody({
 			}}
 		/>
 	);
+	const inactiveSend = field ? null : (
+		<button
+			type="button"
+			aria-label={t({
+				message: "Send message",
+			})}
+			disabled
+			className={buttons.inactiveSend}
+		>
+			<ArrowUpIcon className="size-4" />
+		</button>
+	);
 	const dictationControls =
 		dictationSession.status === "error" ? (
 			<>
@@ -1338,16 +1370,7 @@ export function ComposerBody({
 				>
 					<XIcon className="size-3.5" />
 				</button>
-				<button
-					type="button"
-					aria-label={t({
-						message: "Send message",
-					})}
-					disabled
-					className={buttons.inactiveSend}
-				>
-					<ArrowUpIcon className="size-4" />
-				</button>
+				{inactiveSend}
 			</>
 		) : dictating ? (
 			<>
@@ -1374,16 +1397,7 @@ export function ComposerBody({
 				>
 					<SquareIcon className="size-3 fill-current" />
 				</button>
-				<button
-					type="button"
-					aria-label={t({
-						message: "Send message",
-					})}
-					disabled
-					className={buttons.inactiveSend}
-				>
-					<ArrowUpIcon className="size-4" />
-				</button>
+				{inactiveSend}
 			</>
 		) : null;
 	const sendControls = (
@@ -1404,7 +1418,7 @@ export function ComposerBody({
 					<MicIcon className="size-4" />
 				</button>
 			)}
-			{status === "streaming" && !canSend ? (
+			{field ? null : status === "streaming" && !canSend ? (
 				<button
 					type="button"
 					aria-label={t({
@@ -1475,6 +1489,27 @@ export function ComposerBody({
 				<div className="flex shrink-0 items-center gap-1.5">{sendControls}</div>
 			)}
 		</div>
+	) : field ? (
+		<>
+			{editorBlock}
+			<div
+				className="flex items-center gap-1 px-1.5 pb-1.5"
+				data-composer-footer
+			>
+				<ContextButton
+					className="rounded-md"
+					onClick={toggleBrowseMenu}
+					disabled={dictating}
+				/>
+				{fileInput}
+				{dictationControls ?? (
+					<>
+						<div className="flex-1" />
+						{sendControls}
+					</>
+				)}
+			</div>
+		</>
 	) : (
 		<>
 			{editorBlock}
@@ -1501,8 +1536,8 @@ export function ComposerBody({
 			<div
 				ref={rootRef}
 				className={cn(
-					"@container/composer relative flex min-w-0 flex-col bg-card ring-1 ring-border transition-shadow focus-within:ring-ring/40",
-					inline ? "rounded-[22px]" : "rounded-2xl",
+					"@container/composer relative flex min-w-0 flex-col transition-shadow",
+					ROOT_CLASS[layout],
 				)}
 				onDragOver={(event) => {
 					if (dropZone == null && event.dataTransfer.types.includes("Files")) {
@@ -1582,7 +1617,7 @@ export function ComposerBody({
 					aria-hidden={!dragging}
 					className={cn(
 						"pointer-events-none absolute inset-0 z-10 flex items-center justify-center bg-primary/10 transition-opacity duration-150 motion-reduce:transition-none",
-						inline ? "rounded-[22px]" : "rounded-2xl",
+						inline ? "rounded-[22px]" : field ? "rounded-md" : "rounded-2xl",
 						dragging ? "opacity-100" : "opacity-0",
 					)}
 				>

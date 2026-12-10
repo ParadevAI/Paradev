@@ -30,7 +30,7 @@ export function TaskDescription({ value, onSave }: TaskDescriptionProps) {
 						setDraft(value);
 					}
 				}}
-				className="block w-full cursor-text rounded-md text-left text-sm [&_p]:my-1"
+				className="block w-full cursor-text rounded-md text-left text-sm [&_p]:my-1 [&_p]:whitespace-pre-line"
 			>
 				{value ? (
 					<ChatMarkdown components={MARKDOWN_COMPONENTS}>{value}</ChatMarkdown>
