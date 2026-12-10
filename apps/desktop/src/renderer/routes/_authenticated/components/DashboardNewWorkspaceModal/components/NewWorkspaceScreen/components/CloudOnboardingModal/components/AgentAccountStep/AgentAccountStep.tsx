@@ -7,12 +7,16 @@ import {
 	CHATGPT_SECURITY_SETTINGS,
 	useChatgptDeviceSignIn,
 } from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
-import { useCloudAccountAgents } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
+import {
+	isCloudAgentReady,
+	useCloudAccountAgents,
+} from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import {
 	extractSetupToken,
 	SETUP_TOKEN_COMMAND,
 } from "renderer/routes/_authenticated/utils/extractSetupToken";
+import { extractSignInUrl } from "renderer/routes/_authenticated/utils/extractSignInUrl";
 import type { AddedAgentAccount } from "../../types";
 import { AgentAccountAdd } from "./components/AgentAccountAdd";
 import { AgentAccountList } from "./components/AgentAccountList";
@@ -25,22 +29,30 @@ type NewAccount = { token: string } | { key: string };
 
 interface AgentAccountStepProps {
 	agentId: string;
-	/** The only step in the modal, so the list carries the modal's title. */
-	standalone: boolean;
 	onAccountAdded: (account: AddedAgentAccount) => void;
 	onContinue: () => void;
 }
 
 export function AgentAccountStep({
 	agentId,
-	standalone,
 	onAccountAdded,
 	onContinue,
 }: AgentAccountStepProps) {
 	const { t } = useLingui();
-	const { agents, invalidate } = useCloudAccountAgents();
+	const {
+		agents,
+		isError: loadFailed,
+		error: loadError,
+		invalidate,
+	} = useCloudAccountAgents();
 	const { activeHostUrl } = useLocalHostService();
-	const [openAgentId, setOpenAgentId] = useState<string | null>(null);
+	const [openAgentId, setOpenAgentId] = useState<string | null>(() => {
+		if (loadFailed) return null;
+		const picked = agents.find((agent) => agent.id === agentId);
+		return picked && !isCloudAgentReady(picked) ? picked.id : null;
+	});
+	const [signInUrl, setSignInUrl] = useState<string | null>(null);
+	const terminalOutput = useRef("");
 	const [signIn, setSignIn] = useState<SignIn | null>(null);
 	const [terminalAttempt, setTerminalAttempt] = useState(0);
 	const [isSaving, setIsSaving] = useState(false);
@@ -52,6 +64,15 @@ export function AgentAccountStep({
 		setSignIn(null);
 		setError(null);
 	}, []);
+
+	const accountSaved = (agent: string, picked: AgentAccountMethod) => {
+		onAccountAdded({ agent, method: picked });
+		if (agent === agentId) {
+			onContinue();
+			return;
+		}
+		closeAgent();
+	};
 
 	const saveAndClose = async (account: NewAccount) => {
 		if (!activeHostUrl) return;
@@ -69,10 +90,8 @@ export function AgentAccountStep({
 					key: account.key,
 				});
 			await invalidate();
-			if (openAgentId) {
-				onAccountAdded({ agent: openAgentId, method: method.current });
-			}
-			closeAgent();
+			if (openAgentId) accountSaved(openAgentId, method.current);
+			else closeAgent();
 		} catch (cause) {
 			setSignIn(null);
 			setError(errorMessage(cause));
@@ -84,12 +103,10 @@ export function AgentAccountStep({
 	const chatgpt = useChatgptDeviceSignIn({
 		hostUrl: activeHostUrl,
 		enabled: signIn === "chatgpt",
-		onConnected: () => {
-			void invalidate();
-			if (openAgentId) {
-				onAccountAdded({ agent: openAgentId, method: "chatgpt-sign-in" });
-			}
-			closeAgent();
+		onConnected: async () => {
+			await invalidate();
+			if (openAgentId) accountSaved(openAgentId, "chatgpt-sign-in");
+			else closeAgent();
 		},
 	});
 
@@ -104,6 +121,8 @@ export function AgentAccountStep({
 				void saveAndClose({ token: extractSetupToken(value) ?? value });
 				return;
 			case "claude-sign-in":
+				terminalOutput.current = "";
+				setSignInUrl(null);
 				setTerminalAttempt((attempt) => attempt + 1);
 				setSignIn("claude");
 				return;
@@ -128,10 +147,19 @@ export function AgentAccountStep({
 		return (
 			<AgentAccountList
 				agents={agents}
+				loadError={
+					loadFailed
+						? loadError
+							? errorMessage(loadError)
+							: t({
+									message: "The host service on this computer is not running.",
+								})
+						: null
+				}
 				pickedAgentId={agentId}
 				onContinue={onContinue}
 				onOpenAgent={setOpenAgentId}
-				standalone={standalone}
+				onRetry={() => void invalidate()}
 			/>
 		);
 	}
@@ -140,11 +168,20 @@ export function AgentAccountStep({
 		signIn === "claude" ? (
 			<ClaudeSignInPanel
 				agentLabel={openAgent.label}
+				onOpenSignInUrl={() => {
+					if (signInUrl) window.open(signInUrl, "_blank");
+				}}
+				signInUrl={signInUrl}
 				terminal={
 					<CommandTerminal
 						command={SETUP_TOKEN_COMMAND}
 						key={terminalAttempt}
 						onExit={handleSetupTokenExit}
+						onOutput={(data) => {
+							terminalOutput.current += data;
+							const url = extractSignInUrl(terminalOutput.current);
+							if (url && url !== signInUrl) setSignInUrl(url);
+						}}
 					/>
 				}
 			/>
@@ -177,6 +214,7 @@ export function AgentAccountStep({
 			}}
 			onSubmit={submit}
 			panel={panel}
+			sendsOnSave={openAgent.id === agentId}
 		/>
 	);
 }

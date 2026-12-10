@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { ConnectGitHubStep } from "renderer/routes/_authenticated/components/ConnectGitHubStep";
+import { useCloudAccountAgents } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import { useGitHubConnection } from "renderer/routes/_authenticated/hooks/useGitHubConnection";
 import { AgentAccountStep } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
+import { WaysOut } from "./components/WaysOut";
 import type { AddedAgentAccount, CloudOnboardingStep } from "./types";
 
 interface CloudOnboardingModalProps {
@@ -16,6 +18,8 @@ interface CloudOnboardingModalProps {
 	onStepDone: (step: CloudOnboardingStep) => void;
 	onAccountAdded: (account: AddedAgentAccount) => void;
 	onFinished: () => void;
+	onRunOnThisComputer: (step: CloudOnboardingStep | null) => void;
+	onUseAgent: (agentId: string) => void;
 }
 
 export function CloudOnboardingModal({
@@ -26,10 +30,15 @@ export function CloudOnboardingModal({
 	onStepDone,
 	onAccountAdded,
 	onFinished,
+	onRunOnThisComputer,
+	onUseAgent,
 }: CloudOnboardingModalProps) {
 	const [stepIndex, setStepIndex] = useState(0);
 	const step = steps[stepIndex] ?? null;
 	const github = useGitHubConnection(organizationId, step === "github");
+	const { agents } = useCloudAccountAgents();
+	const builtInAgent =
+		step === "account" ? agents.find((agent) => agent.builtIn) : undefined;
 
 	const next = () => {
 		if (step) onStepDone(step);
@@ -40,6 +49,13 @@ export function CloudOnboardingModal({
 	return (
 		<CloudOnboardingDialog
 			currentStep={step}
+			footer={
+				<WaysOut
+					builtInAgentLabel={builtInAgent?.label ?? null}
+					onRunOnThisComputer={() => onRunOnThisComputer(step)}
+					onUseBuiltInAgent={() => builtInAgent && onUseAgent(builtInAgent.id)}
+				/>
+			}
 			onClose={() => onCancel(step)}
 			steps={steps}
 		>
@@ -57,7 +73,6 @@ export function CloudOnboardingModal({
 					agentId={agentId}
 					onAccountAdded={onAccountAdded}
 					onContinue={next}
-					standalone={steps.length === 1}
 				/>
 			)}
 		</CloudOnboardingDialog>

@@ -15,6 +15,7 @@ import {
 	DeviceCodePanel,
 } from "./components/AgentAccountStep";
 import { CloudOnboardingDialog } from "./components/CloudOnboardingDialog";
+import { WaysOut } from "./components/WaysOut";
 import type { CloudOnboardingStep } from "./types";
 
 useThemeStore.setState({ activeTheme: darkTheme });
@@ -34,6 +35,13 @@ function Modal({
 	return (
 		<CloudOnboardingDialog
 			currentStep={currentStep}
+			footer={
+				<WaysOut
+					builtInAgentLabel={currentStep === "account" ? "pdev" : null}
+					onRunOnThisComputer={fn()}
+					onUseBuiltInAgent={fn()}
+				/>
+			}
 			onClose={fn()}
 			steps={steps}
 		>
@@ -59,20 +67,23 @@ function AccountList({
 	cloudAccounts,
 	pdevEnabled,
 	pickedAgentId = "claude",
+	loadError = null,
 }: {
 	steps: CloudOnboardingStep[];
 	cloudAccounts?: Record<string, string>;
 	pdevEnabled?: boolean;
 	pickedAgentId?: string;
+	loadError?: string | null;
 }) {
 	return (
 		<Modal currentStep="account" steps={steps}>
 			<AgentAccountList
 				agents={accountAgents(cloudAccounts, pdevEnabled)}
+				loadError={loadError}
 				onContinue={fn()}
 				onOpenAgent={fn()}
+				onRetry={fn()}
 				pickedAgentId={pickedAgentId}
-				standalone={steps.length === 1}
 			/>
 		</Modal>
 	);
@@ -82,10 +93,12 @@ function AccountAdd({
 	steps,
 	agentId,
 	panel,
+	sendsOnSave = false,
 }: {
 	steps: CloudOnboardingStep[];
 	agentId: string;
 	panel?: ReactNode;
+	sendsOnSave?: boolean;
 }) {
 	const agent = accountAgents().find((candidate) => candidate.id === agentId);
 	if (!agent) return null;
@@ -96,6 +109,7 @@ function AccountAdd({
 				onBack={fn()}
 				onSubmit={fn()}
 				panel={panel}
+				sendsOnSave={sendsOnSave}
 			/>
 		</Modal>
 	);
@@ -159,6 +173,8 @@ export const A5ClaudeSigningIn: Story = {
 			panel={
 				<ClaudeSignInPanel
 					agentLabel="Claude Code"
+					onOpenSignInUrl={fn()}
+					signInUrl="https://claude.ai/oauth/authorize?code=true"
 					terminal={<TerminalPlaceholder />}
 				/>
 			}
@@ -186,6 +202,31 @@ export const A7CodexDeviceCode: Story = {
 			steps={ALL_STEPS}
 		/>
 	),
+};
+
+export const A7CodexSignInFailed: Story = {
+	render: () => (
+		<AccountAdd
+			agentId="codex"
+			panel={
+				<DeviceCodePanel
+					failure="Device code sign-in is not enabled for this account."
+					onOpenChatgptSettings={fn()}
+					onOpenSignInPage={fn()}
+					onRestart={fn()}
+					userCode={null}
+				/>
+			}
+			steps={ALL_STEPS}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const settings = await page.findByRole("button", {
+			name: /Open ChatGPT settings/,
+		});
+		await waitFor(() => expect(settings).toBeVisible());
+	},
 };
 
 export const A8BothAdded: Story = {
@@ -217,14 +258,29 @@ export const B1ClaudePickedNotSetUp: Story = {
 	render: () => <AccountList pdevEnabled steps={["account"]} />,
 	play: async ({ canvasElement }) => {
 		const page = within(canvasElement.ownerDocument.body);
-		const hint = await page.findByText(/to continue, or pick another agent/);
+		const hint = await page.findByText(/to send your prompt/);
 		await waitFor(() => expect(hint).toBeVisible());
 		await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
 	},
 };
 
+export const B1AccountsFailedToLoad: Story = {
+	render: () => (
+		<AccountList
+			loadError="The agent router rejected the request."
+			steps={["account"]}
+		/>
+	),
+	play: async ({ canvasElement }) => {
+		const page = within(canvasElement.ownerDocument.body);
+		const retry = await page.findByRole("button", { name: /Retry/ });
+		await waitFor(() => expect(retry).toBeVisible());
+		await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+	},
+};
+
 export const B2TeammateClaudeAdd: Story = {
-	render: () => <AccountAdd agentId="claude" steps={["account"]} />,
+	render: () => <AccountAdd agentId="claude" sendsOnSave steps={["account"]} />,
 };
 
 export const B3TeammateClaudeAdded: Story = {

@@ -6,6 +6,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@superset/ui/dialog";
+import { LuRotateCcw } from "react-icons/lu";
 import { isCloudAgentReady } from "renderer/routes/_authenticated/hooks/useCloudAccountAgents";
 import type { CloudAccountAgent } from "../../types";
 import { AgentAccountRow } from "./components/AgentAccountRow";
@@ -13,18 +14,19 @@ import { AgentAccountRow } from "./components/AgentAccountRow";
 interface AgentAccountListProps {
 	agents: readonly CloudAccountAgent[];
 	pickedAgentId: string;
-	/** The only step in the modal, so it carries the modal's title. */
-	standalone: boolean;
+	loadError?: string | null;
 	onOpenAgent: (agentId: string) => void;
 	onContinue: () => void;
+	onRetry?: () => void;
 }
 
 export function AgentAccountList({
 	agents,
 	pickedAgentId,
-	standalone,
+	loadError = null,
 	onOpenAgent,
 	onContinue,
+	onRetry,
 }: AgentAccountListProps) {
 	const addedCount = agents.filter(isCloudAgentReady).length;
 	const missingAgent = agents.find(
@@ -35,11 +37,7 @@ export function AgentAccountList({
 		<>
 			<DialogHeader className="px-5 pt-5 pb-4 text-left">
 				<DialogTitle className="text-base leading-tight">
-					{standalone ? (
-						<Trans>Get started with cloud</Trans>
-					) : (
-						<Trans>Add your agent accounts</Trans>
-					)}
+					<Trans>Add your agent accounts</Trans>
 				</DialogTitle>
 				<DialogDescription className="text-sm leading-snug">
 					<Trans>
@@ -48,7 +46,31 @@ export function AgentAccountList({
 					</Trans>
 				</DialogDescription>
 			</DialogHeader>
-			<div className="px-5 pb-5">
+			<div className="flex flex-col gap-3 px-5 pb-5">
+				{loadError && (
+					<div
+						className="flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-xs"
+						role="alert"
+					>
+						<div className="min-w-0 flex-1 space-y-0.5">
+							<p className="font-medium text-destructive">
+								<Trans>Could not load your agent accounts.</Trans>
+							</p>
+							<p className="break-words text-muted-foreground">{loadError}</p>
+						</div>
+						{onRetry && (
+							<Button
+								className="h-7 shrink-0"
+								onClick={onRetry}
+								size="sm"
+								variant="outline"
+							>
+								<LuRotateCcw className="size-3.5" />
+								<Trans>Retry</Trans>
+							</Button>
+						)}
+					</div>
+				)}
 				<div className="divide-y divide-border overflow-hidden rounded-md border border-border">
 					{agents.map((agent) => (
 						<AgentAccountRow
@@ -61,18 +83,16 @@ export function AgentAccountList({
 			</div>
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex-1 text-xs text-muted-foreground">
-					{addedCount === 0 ? (
+					{loadError ? null : missingLabel ? (
+						<Trans>Add {missingLabel} to send your prompt.</Trans>
+					) : addedCount === 0 ? (
 						<Trans>Add at least one agent to continue.</Trans>
-					) : missingLabel ? (
-						<Trans>
-							Add {missingLabel} to continue, or pick another agent.
-						</Trans>
 					) : (
 						<Trans>{addedCount} added</Trans>
 					)}
 				</span>
 				<Button
-					disabled={addedCount === 0 || !!missingLabel}
+					disabled={!!loadError || addedCount === 0 || !!missingLabel}
 					onClick={onContinue}
 					size="sm"
 				>

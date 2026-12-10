@@ -66,15 +66,7 @@ export function useCloudOnboardingGate({
 		[organizationId],
 	);
 
-	const { isLoading, appInstalled, accountConnected, accountAvailable } =
-		github;
-	const githubState = useMemo(
-		() =>
-			isLoading
-				? undefined
-				: { appInstalled, accountConnected, accountAvailable },
-		[isLoading, appInstalled, accountConnected, accountAvailable],
-	);
+	const githubAppInstalled = github.isLoading ? undefined : github.appInstalled;
 	const hasAgentAccount = accounts.isError ? false : accounts.hasAccount;
 
 	const lastEnvironment = useRef<RequirementState>({
@@ -99,7 +91,6 @@ export function useCloudOnboardingGate({
 		}
 	}, [organizationId, hasEnvironment, report]);
 
-	const githubAppInstalled = githubState?.appInstalled;
 	const onboardingOpenIn = open?.firstTime ? open.organizationId : null;
 	const lastGitHub = useRef<RequirementState>({
 		organizationId,
@@ -123,7 +114,7 @@ export function useCloudOnboardingGate({
 		}
 	}, [organizationId, githubAppInstalled, onboardingOpenIn, report]);
 
-	const check = useCallback(
+	const decide = useCallback(
 		(agentId: string) => {
 			const agent = accounts.agents.find(({ id }) => id === agentId);
 			const isAgentReady =
@@ -132,18 +123,53 @@ export function useCloudOnboardingGate({
 					: accounts.hasAccount === undefined
 						? undefined
 						: false;
-			const decision = pickCloudOnboardingSteps({
+			return pickCloudOnboardingSteps({
 				onboarded,
-				github: githubState,
-				hasAgentAccount,
+				githubAppInstalled,
+				accountsFailed: accounts.isError,
 				isAgentReady,
 			});
+		},
+		[
+			accounts.agents,
+			accounts.hasAccount,
+			accounts.isError,
+			onboarded,
+			githubAppInstalled,
+		],
+	);
+
+	const isWaiting = useCallback(
+		(agentId: string) => decide(agentId).kind === "loading",
+		[decide],
+	);
+
+	const missingSteps = useCallback(
+		(agentId: string): CloudOnboardingStep[] => {
+			const decision = decide(agentId);
+			if (decision.kind !== "steps") return [];
+			return accounts.isError
+				? decision.steps.filter((step) => step !== "account")
+				: decision.steps;
+		},
+		[decide, accounts.isError],
+	);
+
+	const agentLabel = useCallback(
+		(agentId: string) =>
+			accounts.agents.find(({ id }) => id === agentId)?.label ?? agentId,
+		[accounts.agents],
+	);
+
+	const check = useCallback(
+		(agentId: string) => {
+			const decision = decide(agentId);
 			if (onboarded === false && decision.kind !== "loading") {
 				if (hasEnvironment === undefined) {
 					environmentLoadingAtStartIn.current = organizationId;
 				}
 				for (const step of alreadyMetRequirements({
-					appInstalled: githubState?.appInstalled ?? false,
+					appInstalled: githubAppInstalled ?? false,
 					hasAgentAccount: hasAgentAccount ?? false,
 					hasEnvironment,
 				})) {
@@ -170,11 +196,9 @@ export function useCloudOnboardingGate({
 			});
 		},
 		[
-			accounts.agents,
-			accounts.hasAccount,
-			accounts.isError,
+			decide,
 			onboarded,
-			githubState,
+			githubAppInstalled,
 			hasAgentAccount,
 			hasEnvironment,
 			markOnboarded,
@@ -222,6 +246,9 @@ export function useCloudOnboardingGate({
 
 	return {
 		check,
+		isWaiting,
+		missingSteps,
+		agentLabel,
 		steps: open?.steps ?? null,
 		stepDone,
 		accountAdded,

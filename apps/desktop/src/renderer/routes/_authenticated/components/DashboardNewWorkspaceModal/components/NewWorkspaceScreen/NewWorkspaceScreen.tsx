@@ -96,6 +96,7 @@ import {
 	type WorkspaceCreateAgent,
 } from "../DashboardNewWorkspaceForm/PromptGroup/types";
 import { CloudOnboardingModal } from "./components/CloudOnboardingModal";
+import { CloudSetupHint } from "./components/CloudSetupHint";
 import { SamplePrompts } from "./components/SamplePrompts";
 import { PROMPT_PLACEHOLDERS } from "./components/SamplePrompts/constants";
 import { SupersetIcon } from "./components/SupersetIcon";
@@ -409,6 +410,7 @@ export function NewWorkspaceScreen({
 			: undefined,
 	});
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
+	const [heldSend, setHeldSend] = useState(false);
 	const isCloudTargetLoading =
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
@@ -1038,9 +1040,20 @@ export function NewWorkspaceScreen({
 					paywall(GATED_FEATURES.CLOUD_WORKSPACES);
 					return;
 				}
-				const next = onboarding.check(selectedAgent);
+				const next =
+					isCloudTargetLoading || onboarding.isWaiting(selectedAgent)
+						? "wait"
+						: onboarding.check(selectedAgent);
 				if (next === "wait") {
-					toast(t({ message: "Checking your cloud setup…" }));
+					if (!heldSend) {
+						toast(
+							t({
+								message:
+									"Checking your cloud setup… Your prompt is sent when it is done.",
+							}),
+						);
+					}
+					setHeldSend(true);
 					return;
 				}
 				if (next === "stop") return;
@@ -1071,6 +1084,9 @@ export function NewWorkspaceScreen({
 			cloudEnabled,
 			cloudNotOnPlan,
 			onboarding.check,
+			onboarding.isWaiting,
+			heldSend,
+			isCloudTargetLoading,
 			createWorkspace,
 			isStarting,
 			setupPlan,
@@ -1092,13 +1108,55 @@ export function NewWorkspaceScreen({
 		handleSubmit({ fromOnboarding: true });
 	}, [sendAfterOnboarding, isCloudTargetLoading, handleSubmit]);
 
+	useEffect(() => {
+		if (!heldSend) return;
+		if (!isCloudHost) {
+			setHeldSend(false);
+			return;
+		}
+		if (isCloudTargetLoading || onboarding.isWaiting(selectedAgent)) return;
+		setHeldSend(false);
+		handleSubmit();
+	}, [
+		heldSend,
+		isCloudHost,
+		isCloudTargetLoading,
+		onboarding.isWaiting,
+		selectedAgent,
+		handleSubmit,
+	]);
+
 	const onboardingModal =
 		onboarding.steps && activeOrganizationId ? (
 			<CloudOnboardingModal
 				agentId={selectedAgent}
 				onAccountAdded={onboarding.accountAdded}
-				onCancel={onboarding.cancel}
+				onCancel={(step) => {
+					onboarding.cancel(step);
+					toast(
+						t({
+							message:
+								"Cloud setup is not finished, so your prompt was not sent. It is still in the composer.",
+						}),
+					);
+				}}
 				onFinished={() => {
+					onboarding.finish();
+					setSendAfterOnboarding(true);
+				}}
+				onRunOnThisComputer={(step) => {
+					onboarding.cancel(step);
+					handleSelectHostId(machineId);
+					toast(
+						t({
+							message:
+								"Switched to this computer. Press send to run your prompt here.",
+						}),
+					);
+				}}
+				onUseAgent={(agentId) => {
+					setSelectedAgent(agentId);
+					setPickedUnderCloud(true);
 					onboarding.finish();
 					setSendAfterOnboarding(true);
 				}}
@@ -1182,6 +1240,15 @@ export function NewWorkspaceScreen({
 				})
 			}
 			pending={isStarting}
+		/>
+	);
+	const cloudSetupSteps = isCloudHost
+		? onboarding.missingSteps(selectedAgent)
+		: [];
+	const cloudSetupHint = cloudSetupSteps.length > 0 && (
+		<CloudSetupHint
+			agentLabel={onboarding.agentLabel(selectedAgent)}
+			steps={cloudSetupSteps}
 		/>
 	);
 	const devicePicker = (
@@ -1340,6 +1407,7 @@ export function NewWorkspaceScreen({
 						{/* Out of flow, below the block: the composer is centred on
 						the screen and must not move when the suggestions go. */}
 						<div className="absolute inset-x-0 top-full mt-3 flex flex-col items-start gap-2">
+							{cloudSetupHint}
 							{setUpEnvironmentButton}
 							<AnimatePresence initial={false}>
 								{isPromptEmpty &&
@@ -1464,6 +1532,7 @@ export function NewWorkspaceScreen({
 								</motion.div>
 							)}
 					</AnimatePresence>
+					{cloudSetupHint && <div className="mb-2 flex">{cloudSetupHint}</div>}
 					{setUpEnvironmentButton && (
 						<div className="mb-2 flex">{setUpEnvironmentButton}</div>
 					)}
