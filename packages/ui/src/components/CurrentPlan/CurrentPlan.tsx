@@ -7,10 +7,16 @@ import {
 	PLAN_PRICE_CURRENCY,
 	type PlanTier,
 } from "@superset/shared/billing";
-import { Fragment, type ReactNode } from "react";
-import { Section } from "../Section";
+import type { ReactNode } from "react";
 
 const YEARLY_PRICE = msg({ message: "{yearlyTotal} per user, billed yearly" });
+
+interface NextCharge {
+	amountDue: number;
+	currency: string;
+	date: Date;
+	plusUsage: boolean;
+}
 
 interface CurrentPlanProps {
 	plan: PlanTier;
@@ -20,6 +26,7 @@ interface CurrentPlanProps {
 	nextPlanName?: string | null;
 	switchAt?: Date | null;
 	catalogPlan?: CatalogPlan | null;
+	nextCharge?: NextCharge | null;
 	seats?: number | null;
 	members?: number | null;
 	children?: ReactNode;
@@ -33,12 +40,13 @@ export function CurrentPlan({
 	nextPlanName,
 	switchAt,
 	catalogPlan,
+	nextCharge,
 	seats,
 	members,
 	children,
 }: CurrentPlanProps) {
 	const { t, i18n } = useLingui();
-	const { formatCurrency } = useFormat();
+	const { formatCurrency, formatPrice } = useFormat();
 	const planLabel =
 		planName ??
 		{
@@ -46,16 +54,28 @@ export function CurrentPlan({
 			pro: t({ message: "Pro" }),
 			enterprise: t({ message: "Enterprise" }),
 		}[plan];
+	const charge =
+		plan === "pro" && nextCharge
+			? formatPrice(nextCharge.amountDue, nextCharge.currency)
+			: null;
 	const hint =
 		nextPlanName && switchAt
 			? t({
-					message: `Switches to ${nextPlanName} on ${formatDate(switchAt)}.`,
+					message: `Switches to ${nextPlanName} on ${formatDate(switchAt)}`,
 				})
 			: cancelAt
-				? t({ message: `Cancels ${formatDate(cancelAt)}.` })
-				: plan !== "free" && periodEnd
-					? t({ message: `Renews ${formatDate(periodEnd)}.` })
-					: null;
+				? t({ message: `Cancels on ${formatDate(cancelAt)}` })
+				: charge && nextCharge
+					? nextCharge.plusUsage
+						? t({
+								message: `Renews at ${charge} plus usage on ${formatDate(nextCharge.date)}`,
+							})
+						: t({
+								message: `Renews at ${charge} on ${formatDate(nextCharge.date)}`,
+							})
+					: plan !== "free" && periodEnd
+						? t({ message: `Renews on ${formatDate(periodEnd)}` })
+						: null;
 	const price =
 		plan === "pro" && catalogPlan
 			? formatCurrency(catalogPlan.seatPrice, PLAN_PRICE_CURRENCY, {
@@ -63,58 +83,54 @@ export function CurrentPlan({
 				})
 			: null;
 
-	const parts: { key: string; text: ReactNode }[] =
-		plan === "free"
-			? [
-					{ key: "free", text: <Trans>Free</Trans> },
-					{
-						key: "members",
-						text: members != null && (
+	const parts: { key: string; text: ReactNode }[] = [
+		{
+			key: "price",
+			text:
+				price &&
+				(catalogPlan?.interval === "year" ? (
+					i18n._({ ...YEARLY_PRICE, values: { yearlyTotal: price } })
+				) : (
+					<Trans>{price} per user/month</Trans>
+				)),
+		},
+		{
+			key: "seats",
+			text:
+				plan === "free"
+					? members != null && (
 							<Plural value={members} one="# member" other="# members" />
-						),
-					},
-				]
-			: [
-					{
-						key: "price",
-						text:
-							price &&
-							(catalogPlan?.interval === "year" ? (
-								i18n._({ ...YEARLY_PRICE, values: { yearlyTotal: price } })
-							) : (
-								<Trans>{price} per user/month</Trans>
-							)),
-					},
-					{
-						key: "seats",
-						text: seats != null && (
+						)
+					: seats != null && (
 							<Plural value={seats} one="# seat" other="# seats" />
 						),
-					},
-					{ key: "hint", text: hint },
-				];
+		},
+		{ key: "hint", text: hint },
+	];
 	const details = parts.filter((part) => part.text);
 
 	return (
-		<Section title={<Trans context="billing">Plan</Trans>}>
-			<div className="flex items-center justify-between gap-8">
-				<div className="min-w-0">
-					<div className="text-sm font-medium">
-						<Trans>{planLabel} plan</Trans>
-					</div>
-					{details.length > 0 && (
-						<div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-							{details.map((part, index) => (
-								<Fragment key={part.key}>
-									{index > 0 && <span aria-hidden>·</span>}
-									<span>{part.text}</span>
-								</Fragment>
+		<section className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
+			<div className="min-w-0">
+				<h3 className="text-base font-semibold">
+					<Trans>{planLabel} plan</Trans>
+				</h3>
+				{details.length > 0 && (
+					<div className="mt-1 overflow-hidden text-sm text-muted-foreground">
+						<div className="-ml-5 flex flex-wrap">
+							{details.map((part) => (
+								<span
+									key={part.key}
+									className="before:inline-block before:w-5 before:text-center before:content-['·'_/_'']"
+								>
+									{part.text}
+								</span>
 							))}
 						</div>
-					)}
-				</div>
-				{children && <div className="shrink-0">{children}</div>}
+					</div>
+				)}
 			</div>
-		</Section>
+			{children && <div className="shrink-0">{children}</div>}
+		</section>
 	);
 }

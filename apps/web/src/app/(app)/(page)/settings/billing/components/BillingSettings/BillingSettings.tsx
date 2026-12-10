@@ -2,6 +2,8 @@
 
 import { Trans } from "@lingui/react/macro";
 import { isPaymentFailingStatus, upgradeOffer } from "@superset/shared/billing";
+import { COMPANY } from "@superset/shared/constants";
+import { BillingHeader } from "@superset/ui/billing-header";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
@@ -63,6 +65,11 @@ export function BillingSettings({
 	} = useBillingActions({ activeOrganizationId, activePlan, plan });
 	const trpc = useTRPC();
 	const { data: usage } = useQuery(trpc.billing.cloudUsage.queryOptions());
+	const { data: nextCharge } = useQuery({
+		...trpc.billing.upcomingCharge.queryOptions(),
+		enabled: plan === "pro",
+	});
+	const contact = () => window.location.assign(COMPANY.MAIL_TO);
 	const [isBuyOpen, setIsBuyOpen] = useState(false);
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const isSetToCancel =
@@ -107,9 +114,16 @@ export function BillingSettings({
 
 	return (
 		<div className="mx-auto max-w-4xl space-y-10">
-			<h2 className="text-xl font-semibold">
-				<Trans>Billing</Trans>
-			</h2>
+			<BillingHeader
+				onContact={contact}
+				plansLink={
+					<PageLink>
+						<Link href="/settings/billing/plans">
+							<Trans>All plans</Trans>
+						</Link>
+					</PageLink>
+				}
+			/>
 
 			{isPaymentFailing && (
 				<PaymentFailedBanner
@@ -140,29 +154,35 @@ export function BillingSettings({
 				nextPlanName={nextPlanName}
 				switchAt={activePlan?.scheduledAt}
 				catalogPlan={currentPlan}
+				nextCharge={nextCharge}
 				seats={usage?.seats ?? null}
 				members={membersQuery.data?.length ?? null}
 			>
-				{isSetToCancel
-					? isOwner && (
-							<RestorePlanButton
-								planLabel={isSwitching ? (currentFamily?.name ?? null) : null}
-								isRestoring={isRestoring}
-								onRestore={handleRestore}
-							/>
-						)
-					: plan !== "enterprise" &&
-						!(plan === "free" && showUpgradeCard) && (
-							<Button variant="outline" size="sm" asChild>
-								<Link href="/settings/billing/plans">
-									{plan === "free" ? (
-										<Trans>Upgrade</Trans>
-									) : (
-										<Trans>Change plan</Trans>
-									)}
-								</Link>
-							</Button>
-						)}
+				{isSetToCancel ? (
+					isOwner && (
+						<RestorePlanButton
+							planLabel={isSwitching ? (currentFamily?.name ?? null) : null}
+							isRestoring={isRestoring}
+							onRestore={handleRestore}
+						/>
+					)
+				) : plan === "enterprise" ? (
+					<Button variant="outline" size="sm" onClick={contact}>
+						<Trans>Contact us</Trans>
+					</Button>
+				) : (
+					!(plan === "free" && showUpgradeCard) && (
+						<Button variant="outline" size="sm" asChild>
+							<Link href="/settings/billing/plans">
+								{plan === "free" ? (
+									<Trans>Upgrade</Trans>
+								) : (
+									<Trans>Change plan</Trans>
+								)}
+							</Link>
+						</Button>
+					)
+				)}
 			</CurrentPlan>
 
 			{showUpgradeCard && offer && (

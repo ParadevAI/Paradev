@@ -2746,6 +2746,9 @@ msgstr "所有打开的终端会话都会被结束，正在运行的主机服务
 msgid "All pages"
 msgstr "所有页面"
 
+msgid "All plans"
+msgstr "所有方案"
+
 msgid "All plugins"
 msgstr "所有插件"
 
@@ -4289,8 +4292,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "已取消对 {name} 的邀请"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "将于{0}取消。"
+msgid "Cancels on {0}"
+msgstr "将于{0}取消"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "无法{action}：未选择活动组织。请选择一个组织或重新登录。"
@@ -5771,6 +5774,9 @@ msgstr "联系支持"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "如有问题、反馈或支持需求，请联系 {companyName} 团队。可以在此页面发送留言，或在 GitHub 上提交 issue 报告 bug 和想法。"
+
+msgid "Contact us"
+msgstr "联系我们"
 
 msgid "Contact Us"
 msgstr "联系我们"
@@ -16766,6 +16772,9 @@ msgstr "问题"
 msgid "Questions"
 msgstr "常见问题"
 
+msgid "Questions about billing? <0>Contact us</0>"
+msgstr "对账单有疑问？<0>联系我们</0>"
+
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "问题、反馈、支持，或者别的什么都行。写给我们，我们会转给合适的人。"
 
@@ -17642,9 +17651,17 @@ msgstr "Markdown文件的渲染样式。Tufte采用受Edward Tufte著作启发�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "在下拉菜单／菜单栏项中渲染已注册的快捷键"
 
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "将于{0}续订，金额 {charge}"
+
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "将于{0}续订，金额 {charge} 加用量费用"
+
 #. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "将于{0}续订。"
+msgid "Renews on {0}"
+msgstr "将于{0}续订"
 
 msgid "Reopen"
 msgstr "重新打开"
@@ -21040,8 +21057,8 @@ msgid "Switch Workspace"
 msgstr "切换工作区"
 
 #. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "将于 {0} 切换到 {nextPlanName}。"
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "将于 {0} 切换到 {nextPlanName}"
 
 msgid "Switching…"
 msgstr "正在切换…"

@@ -7,6 +7,8 @@ import { stub } from "../../../test/stub";
 const ORGANIZATION_ID = "a0000000-0000-4000-8000-000000000001";
 let role: "owner" | "admin" | "member" | null = null;
 let billingReads = 0;
+let previews = 0;
+let meteredLineAmount = 0;
 
 stub(db.query.members, {
 	findFirst: async () => (role ? { role } : undefined),
@@ -27,6 +29,54 @@ stub(stripeClient.invoices, {
 				currency: "usd",
 				hosted_invoice_url: "https://invoice.example.com/in_test",
 				due_date: null,
+			},
+		],
+	}),
+	createPreview: async () => {
+		previews += 1;
+		return {
+			amount_due: 24000,
+			currency: "usd",
+			next_payment_attempt: 1_797_580_800,
+			period_end: 1_797_580_800,
+			lines: {
+				has_more: false,
+				data: [
+					{
+						amount: 24000,
+						parent: {
+							subscription_item_details: { subscription_item: "si_seats" },
+						},
+					},
+					{
+						amount: meteredLineAmount,
+						parent: {
+							subscription_item_details: { subscription_item: "si_usage" },
+						},
+					},
+				],
+			},
+		};
+	},
+});
+stub(stripeClient.subscriptions, {
+	list: async () => ({
+		data: [
+			{
+				id: "sub_test",
+				status: "active",
+				cancel_at: null,
+				cancel_at_period_end: false,
+				schedule: null,
+				items: {
+					data: [
+						{
+							id: "si_seats",
+							price: { recurring: { usage_type: "licensed" } },
+						},
+						{ id: "si_usage", price: { recurring: { usage_type: "metered" } } },
+					],
+				},
 			},
 		],
 	}),
@@ -84,5 +134,31 @@ describe("billing.invoices", () => {
 		expect(forOwner?.hostedInvoiceUrl).toBe(
 			"https://invoice.example.com/in_test",
 		);
+	});
+});
+
+describe("billing.upcomingCharge", () => {
+	test("a member gets no amount, and Stripe is not asked", async () => {
+		role = "member";
+		previews = 0;
+		expect(await caller.billing.upcomingCharge()).toBeNull();
+		expect(previews).toBe(0);
+	});
+
+	test("before any usage, the renewal is the invoice's amount due plus usage", async () => {
+		role = "admin";
+		meteredLineAmount = 0;
+		expect(await caller.billing.upcomingCharge()).toEqual({
+			amountDue: 24000,
+			currency: "usd",
+			date: new Date(1_797_580_800_000),
+			plusUsage: true,
+		});
+	});
+
+	test("once usage is on the invoice, no amount is stated", async () => {
+		role = "owner";
+		meteredLineAmount = 360;
+		expect(await caller.billing.upcomingCharge()).toBeNull();
 	});
 });

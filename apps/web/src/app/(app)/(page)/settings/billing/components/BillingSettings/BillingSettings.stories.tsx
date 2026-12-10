@@ -25,6 +25,9 @@ import {
 	PRO_PLAN,
 	PRO_USED_UP_CLOUD_USAGE,
 	TEAM_PLAN,
+	TEAM_UPCOMING_CHARGE,
+	TEAM_YEARLY_PLAN,
+	TEAM_YEARLY_UPCOMING_CHARGE,
 	TOPPED_UP_CLOUD_USAGE,
 	USED_UP_CLOUD_USAGE,
 } from "../../fixtures";
@@ -38,6 +41,7 @@ const answers = (activePlan: ActivePlan, more: Record<string, unknown> = {}) =>
 			"organization.listMembers": OWNER_MEMBERS,
 			"billing.activePlan": activePlan,
 			"billing.cloudUsage": null,
+			"billing.upcomingCharge": null,
 			"billing.details": BILLING_DETAILS,
 			"billing.invoices": INVOICES,
 			"billing.creditQuote": answerCreditQuote,
@@ -82,6 +86,7 @@ export const FreePlan: Story = {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Free plan")).toBeVisible();
 		await expect(canvas.getByText("1 member")).toBeVisible();
+		await expect(canvas.queryByText("Free")).not.toBeInTheDocument();
 		await expect(await canvas.findByText("Upgrade to Pro")).toBeVisible();
 		await expect(canvas.getByRole("button", { name: "Upgrade" })).toBeVisible();
 		await expect(
@@ -113,10 +118,15 @@ export const FreeNoInvoices: Story = {
 
 /** The catalog gives Pro no cloud allowance: no usage card, and no seat count, which comes from it. */
 export const ProPlan: Story = {
-	parameters: answers(PRO_PLAN),
+	parameters: answers(PRO_PLAN, {
+		"billing.upcomingCharge": { ...TEAM_UPCOMING_CHARGE, amountDue: 8000 },
+	}),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("$20 per user/month")).toBeVisible();
+		await expect(
+			await canvas.findByText("Renews at $80.00 plus usage on Dec 18, 2026"),
+		).toBeVisible();
 		await expect(canvas.queryByText(/\d seats?$/)).not.toBeInTheDocument();
 		await expect(canvas.queryByText("Cloud usage")).not.toBeInTheDocument();
 		await expect(await canvas.findByText("Upgrade to Team")).toBeVisible();
@@ -136,6 +146,7 @@ export const UltraPlan: Story = {
 		} as ActivePlan,
 		{
 			"billing.cloudUsage": BILLING_CLOUD_USAGE,
+			"billing.upcomingCharge": { ...TEAM_UPCOMING_CHARGE, amountDue: 80000 },
 			"cloud.periods.list": CLOUD_PERIODS,
 		},
 	),
@@ -149,11 +160,18 @@ export const UltraPlan: Story = {
 export const TeamPlanOwner: Story = {
 	parameters: answers(TEAM_PLAN, {
 		"billing.cloudUsage": BILLING_CLOUD_USAGE,
+		"billing.upcomingCharge": TEAM_UPCOMING_CHARGE,
 		"cloud.periods.list": CLOUD_PERIODS,
 	}),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Team plan")).toBeVisible();
+		await expect(
+			await canvas.findByText("Renews at $240.00 plus usage on Dec 18, 2026"),
+		).toBeVisible();
+		await expect(
+			canvas.getByRole("link", { name: "All plans" }),
+		).toHaveAttribute("href", "/settings/billing/plans");
 		await expect(
 			await canvas.findByRole("button", { name: "Buy credits" }),
 		).toBeVisible();
@@ -167,6 +185,24 @@ export const TeamPlanOwner: Story = {
 		await expect(await canvas.findByText("Billing details")).toBeVisible();
 		await expect(
 			await canvas.findByRole("button", { name: "Pay now" }),
+		).toBeVisible();
+	},
+};
+
+/** A yearly plan prepays its cloud hours: the renewal is the whole amount. */
+export const TeamYearly: Story = {
+	parameters: answers(TEAM_YEARLY_PLAN, {
+		"billing.cloudUsage": BILLING_CLOUD_USAGE,
+		"billing.upcomingCharge": TEAM_YEARLY_UPCOMING_CHARGE,
+		"cloud.periods.list": CLOUD_PERIODS,
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText("$576 per user, billed yearly"),
+		).toBeVisible();
+		await expect(
+			await canvas.findByText("Renews at $2,304.00 on Nov 18, 2027"),
 		).toBeVisible();
 	},
 };
@@ -195,6 +231,7 @@ export const Admin: Story = {
 	parameters: answers(TEAM_PLAN, {
 		"organization.listMembers": ADMIN_MEMBERS,
 		"billing.cloudUsage": TOPPED_UP_CLOUD_USAGE,
+		"billing.upcomingCharge": TEAM_UPCOMING_CHARGE,
 		"cloud.periods.list": TOPPED_UP_CLOUD_PERIODS,
 	}),
 	play: async ({ canvasElement }) => {
@@ -275,7 +312,7 @@ export const CancelScheduled: Story = {
 		await expect(
 			await canvas.findByRole("button", { name: "Restore plan" }),
 		).toBeVisible();
-		await expect(canvas.getByText(/^Cancels .+\.$/)).toBeVisible();
+		await expect(canvas.getByText("Cancels on Dec 18, 2026")).toBeVisible();
 	},
 };
 
@@ -294,10 +331,17 @@ export const SwitchScheduled: Story = {
 	},
 };
 
+/** The server states no renewal amount while a payment is failing. */
 export const PaymentFailed: Story = {
-	parameters: answers({ ...TEAM_PLAN, status: "past_due" } as ActivePlan),
+	parameters: answers({ ...TEAM_PLAN, status: "past_due" } as ActivePlan, {
+		"billing.cloudUsage": BILLING_CLOUD_USAGE,
+		"cloud.periods.list": CLOUD_PERIODS,
+	}),
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText("Renews on Dec 18, 2026"),
+		).toBeVisible();
 		await expect(
 			await canvas.findByText(/Your last payment failed/),
 		).toBeVisible();
@@ -363,12 +407,16 @@ export const Enterprise: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
 		await expect(await canvas.findByText("Enterprise plan")).toBeVisible();
+		await expect(await canvas.findByText("4 seats")).toBeVisible();
+		await expect(canvas.queryByText(/^Renews at/)).not.toBeInTheDocument();
 		await expect(
 			canvas.queryByText("Managed by your organization admin."),
 		).not.toBeInTheDocument();
 		await expect(
 			canvas.queryByRole("link", { name: "Change plan" }),
 		).not.toBeInTheDocument();
+		const [, contactUs] = canvas.getAllByRole("button", { name: "Contact us" });
+		await expect(contactUs).toBeVisible();
 		await expect(await canvas.findByText("Billing details")).toBeVisible();
 		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
 		await expect(

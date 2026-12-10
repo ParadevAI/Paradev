@@ -2740,6 +2740,9 @@ msgstr "Усі відкриті сеанси термінала буде зав�
 msgid "All pages"
 msgstr "Усі сторінки"
 
+msgid "All plans"
+msgstr "Усі тарифи"
+
 msgid "All plugins"
 msgstr "Усі плагіни"
 
@@ -4283,8 +4286,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "Запрошення для {name} скасовано"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Буде скасовано {0}."
+msgid "Cancels on {0}"
+msgstr "Буде скасовано {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Не вдається {action}: не вибрано активну організацію. Виберіть організацію або увійдіть знову."
@@ -5765,6 +5768,9 @@ msgstr "Зв'язатися з підтримкою"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Зв'яжіться з командою {companyName}, якщо маєте запитання, відгук чи запит на підтримку. Напишіть нам із цієї сторінки або створіть issue на GitHub для багів та ідей."
+
+msgid "Contact us"
+msgstr "Зв’язатися з нами"
 
 msgid "Contact Us"
 msgstr "Зв'яжіться з нами"
@@ -16760,6 +16766,9 @@ msgstr "Запитання"
 msgid "Questions"
 msgstr "Запитання"
 
+msgid "Questions about billing? <0>Contact us</0>"
+msgstr "Питання щодо оплати? <0>Зв’язатися з нами</0>"
+
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Запитання, відгуки, підтримка чи будь-що інше. Надішліть повідомлення, і ми передамо його потрібній людині."
 
@@ -17636,9 +17645,17 @@ msgstr "Стиль відображення файлів markdown. Tufte вик�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Показує зареєстровану гарячу клавішу в пунктах спадного меню або рядка меню"
 
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Поновлюється {0} за {charge}"
+
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Поновлюється {0} за {charge} плюс використання"
+
 #. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Поновлюється {0}."
+msgid "Renews on {0}"
+msgstr "Поновлюється {0}"
 
 msgid "Reopen"
 msgstr "Відкрити знову"
@@ -21034,8 +21051,8 @@ msgid "Switch Workspace"
 msgstr "Змінити робочий простір"
 
 #. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Тариф зміниться на {nextPlanName} {0}."
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Тариф зміниться на {nextPlanName} {0}"
 
 msgid "Switching…"
 msgstr "Перемикання…"

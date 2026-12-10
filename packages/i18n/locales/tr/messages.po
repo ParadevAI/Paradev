@@ -2746,6 +2746,9 @@ msgstr "Açık tüm terminal oturumları sonlandırılacak ve çalışan host hi
 msgid "All pages"
 msgstr "Tüm sayfalar"
 
+msgid "All plans"
+msgstr "Tüm planlar"
+
 msgid "All plugins"
 msgstr "Tüm eklentiler"
 
@@ -4289,8 +4292,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "{name} için davet iptal edildi"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "{0} tarihinde iptal edilir."
+msgid "Cancels on {0}"
+msgstr "{0} tarihinde iptal edilir"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} işlemi yapılamıyor: etkin kuruluş seçili değil. Bir kuruluş seçin veya yeniden oturum açın."
@@ -5771,6 +5774,9 @@ msgstr "Destekle iletişime geç"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Sorular, geri bildirim veya destek talepleri için {companyName} ekibiyle iletişime geçin. Bu sayfadan not gönderin ya da hata ve fikirler için GitHub issue'su açın."
+
+msgid "Contact us"
+msgstr "Bize ulaşın"
 
 msgid "Contact Us"
 msgstr "Bize ulaşın"
@@ -16766,6 +16772,9 @@ msgstr "Soru"
 msgid "Questions"
 msgstr "Sorular"
 
+msgid "Questions about billing? <0>Contact us</0>"
+msgstr "Faturalandırma hakkında sorunuz mu var? <0>Bize ulaşın</0>"
+
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Sorular, geri bildirim, destek veya başka herhangi bir şey. Bir not gönderin, doğru kişiye yönlendirelim."
 
@@ -17642,9 +17651,17 @@ msgstr "Markdown dosyaları için işleme stili. Tufte, Edward Tufte'nin kitapla
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Açılır menü/menü çubuğu öğelerinde kayıtlı bir kısayolu gösterir"
 
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "{0} tarihinde {charge} karşılığında yenilenir"
+
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "{0} tarihinde {charge} artı kullanım karşılığında yenilenir"
+
 #. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "{0} tarihinde yenilenir."
+msgid "Renews on {0}"
+msgstr "{0} tarihinde yenilenir"
 
 msgid "Reopen"
 msgstr "Yeniden aç"
@@ -21040,8 +21057,8 @@ msgid "Switch Workspace"
 msgstr "Çalışma alanı değiştir"
 
 #. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "{0} tarihinde {nextPlanName} planına geçer."
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "{0} tarihinde {nextPlanName} planına geçer"
 
 msgid "Switching…"
 msgstr "Değiştiriliyor…"

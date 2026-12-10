@@ -2746,6 +2746,9 @@ msgstr "開いているターミナルセッションはすべて終了し、実
 msgid "All pages"
 msgstr "すべてのページ"
 
+msgid "All plans"
+msgstr "すべてのプラン"
+
 msgid "All plugins"
 msgstr "すべてのプラグイン"
 
@@ -4289,8 +4292,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "{name}への招待を取り消しました"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "{0}にキャンセルされます。"
+msgid "Cancels on {0}"
+msgstr "{0}にキャンセルされます"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action}ことができません: アクティブな組織が選択されていません。組織を選択するか、もう一度サインインしてください。"
@@ -5771,6 +5774,9 @@ msgstr "サポートに問い合わせる"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "ご質問、フィードバック、サポートのご依頼は{companyName}チームまでお問い合わせください。このページからメッセージを送るか、バグやアイデアはGitHubでIssueを作成してください。"
+
+msgid "Contact us"
+msgstr "お問い合わせ"
 
 msgid "Contact Us"
 msgstr "お問い合わせ"
@@ -16766,6 +16772,9 @@ msgstr "質問"
 msgid "Questions"
 msgstr "よくある質問"
 
+msgid "Questions about billing? <0>Contact us</0>"
+msgstr "お支払いについてのご質問は<0>お問い合わせ</0>ください"
+
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "ご質問、フィードバック、サポート、その他何でも。メッセージをお送りいただければ、適切な担当者にお繋ぎします。"
 
@@ -17642,9 +17651,17 @@ msgstr "Markdownファイルの表示スタイル。TufteはEdward Tufteの著�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "ドロップダウンやメニューバーの項目内に登録済みホットキーを表示します"
 
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "{0}に{charge}で更新されます"
+
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "{0}に{charge}と使用料で更新されます"
+
 #. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "{0}に更新されます。"
+msgid "Renews on {0}"
+msgstr "{0}に更新されます"
 
 msgid "Reopen"
 msgstr "再オープン"
@@ -21040,8 +21057,8 @@ msgid "Switch Workspace"
 msgstr "ワークスペースを切り替え"
 
 #. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "{0} に {nextPlanName} に切り替わります。"
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "{0} に {nextPlanName} に切り替わります"
 
 msgid "Switching…"
 msgstr "切り替え中…"

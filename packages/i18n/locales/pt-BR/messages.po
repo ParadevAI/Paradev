@@ -2746,6 +2746,9 @@ msgstr "Todas as sessões de terminal abertas serão encerradas e os serviços d
 msgid "All pages"
 msgstr "Todas as páginas"
 
+msgid "All plans"
+msgstr "Todos os planos"
+
 msgid "All plugins"
 msgstr "Todos os plugins"
 
@@ -4289,8 +4292,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "Convite de {name} cancelado"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Cancela em {0}."
+msgid "Cancels on {0}"
+msgstr "Cancela em {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Não é possível {action}: nenhuma organização ativa está selecionada. Selecione uma organização ou entre novamente."
@@ -5771,6 +5774,9 @@ msgstr "Falar com o suporte"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Fale com a equipe da {companyName} para dúvidas, feedback ou pedidos de suporte. Envie uma mensagem por esta página ou abra uma issue no GitHub para bugs e ideias."
+
+msgid "Contact us"
+msgstr "Fale conosco"
 
 msgid "Contact Us"
 msgstr "Fale conosco"
@@ -16766,6 +16772,9 @@ msgstr "Pergunta"
 msgid "Questions"
 msgstr "Perguntas"
 
+msgid "Questions about billing? <0>Contact us</0>"
+msgstr "Dúvidas sobre cobrança? <0>Fale conosco</0>"
+
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Dúvidas, feedback, suporte ou qualquer outra coisa. Escreva e a gente encaminha para a pessoa certa."
 
@@ -17642,9 +17651,17 @@ msgstr "Estilo de renderização dos arquivos markdown. O Tufte usa uma tipograf
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Renderiza um atalho registrado dentro de itens de menu suspenso ou de menubar"
 
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Renova por {charge} em {0}"
+
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Renova por {charge} mais o uso em {0}"
+
 #. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Renova em {0}."
+msgid "Renews on {0}"
+msgstr "Renova em {0}"
 
 msgid "Reopen"
 msgstr "Reabrir"
@@ -21040,8 +21057,8 @@ msgid "Switch Workspace"
 msgstr "Trocar de área de trabalho"
 
 #. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Muda para {nextPlanName} em {0}."
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Muda para {nextPlanName} em {0}"
 
 msgid "Switching…"
 msgstr "Alterando…"

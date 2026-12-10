@@ -2746,6 +2746,9 @@ msgstr "열려 있는 모든 터미널 세션이 종료되고 실행 중인 호�
 msgid "All pages"
 msgstr "모든 페이지"
 
+msgid "All plans"
+msgstr "모든 요금제"
+
 msgid "All plugins"
 msgstr "모든 플러그인"
 
@@ -4289,8 +4292,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "{name}에 대한 초대를 취소했습니다"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "{0}에 해지됩니다."
+msgid "Cancels on {0}"
+msgstr "{0}에 해지됩니다"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action} 수 없습니다: 선택된 활성 조직이 없습니다. 조직을 선택하거나 다시 로그인하세요."
@@ -5771,6 +5774,9 @@ msgstr "지원 문의"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "질문, 피드백, 지원 요청은 {companyName} 팀에 문의하세요. 이 페이지에서 메시지를 보내거나, 버그와 아이디어는 GitHub 이슈로 열어 주세요."
+
+msgid "Contact us"
+msgstr "문의하기"
 
 msgid "Contact Us"
 msgstr "문의하기"
@@ -16766,6 +16772,9 @@ msgstr "질문"
 msgid "Questions"
 msgstr "자주 묻는 질문"
 
+msgid "Questions about billing? <0>Contact us</0>"
+msgstr "결제 관련 문의가 있나요? <0>문의하기</0>"
+
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "질문, 피드백, 지원 등 무엇이든 좋습니다. 메시지를 보내 주시면 담당자에게 전달하겠습니다."
 
@@ -17642,9 +17651,17 @@ msgstr "마크다운 파일의 렌더링 스타일입니다. Tufte는 Edward Tuf
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "드롭다운/메뉴 바 항목 안에 등록된 단축키를 렌더링합니다"
 
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "{0}에 {charge}(으)로 갱신됩니다"
+
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "{0}에 {charge}와 사용량 요금으로 갱신됩니다"
+
 #. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "{0}에 갱신됩니다."
+msgid "Renews on {0}"
+msgstr "{0}에 갱신됩니다"
 
 msgid "Reopen"
 msgstr "다시 열기"
@@ -21040,8 +21057,8 @@ msgid "Switch Workspace"
 msgstr "워크스페이스 전환"
 
 #. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "{0}에 {nextPlanName}(으)로 전환됩니다."
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "{0}에 {nextPlanName}(으)로 전환됩니다"
 
 msgid "Switching…"
 msgstr "전환 중…"

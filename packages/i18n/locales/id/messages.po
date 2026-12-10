@@ -2746,6 +2746,9 @@ msgstr "Semua sesi terminal yang terbuka akan dimatikan dan host-service yang be
 msgid "All pages"
 msgstr "Semua halaman"
 
+msgid "All plans"
+msgstr "Semua paket"
+
 msgid "All plugins"
 msgstr "Semua plugin"
 
@@ -4289,8 +4292,8 @@ msgid "Cancelled the invite for {name}"
 msgstr "Undangan untuk {name} dibatalkan"
 
 #. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Berakhir {0}."
+msgid "Cancels on {0}"
+msgstr "Berakhir pada {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Tidak bisa {action}: tidak ada organisasi aktif yang dipilih. Pilih organisasi atau masuk lagi."
@@ -5771,6 +5774,9 @@ msgstr "Hubungi Dukungan"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Hubungi tim {companyName} untuk pertanyaan, masukan, atau permintaan dukungan. Kirim pesan dari halaman ini, atau buka issue GitHub untuk bug dan ide."
+
+msgid "Contact us"
+msgstr "Hubungi kami"
 
 msgid "Contact Us"
 msgstr "Hubungi Kami"
@@ -16766,6 +16772,9 @@ msgstr "Pertanyaan"
 msgid "Questions"
 msgstr "Pertanyaan"
 
+msgid "Questions about billing? <0>Contact us</0>"
+msgstr "Ada pertanyaan soal tagihan? <0>Hubungi kami</0>"
+
 msgid "Questions, feedback, support, or anything else. Send a note and we'll route it to the right person."
 msgstr "Pertanyaan, masukan, dukungan, atau apa pun. Kirim pesan dan kami akan meneruskannya ke orang yang tepat."
 
@@ -17642,9 +17651,17 @@ msgstr "Gaya render untuk file markdown. Tufte memakai tipografi serif elegan ya
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Merender hotkey terdaftar di dalam item dropdown/menubar"
 
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Diperpanjang {charge} pada {0}"
+
+#. placeholder {0}: formatDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Diperpanjang {charge} ditambah pemakaian pada {0}"
+
 #. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Diperpanjang {0}."
+msgid "Renews on {0}"
+msgstr "Diperpanjang pada {0}"
 
 msgid "Reopen"
 msgstr "Buka lagi"
@@ -21040,8 +21057,8 @@ msgid "Switch Workspace"
 msgstr "Ganti workspace"
 
 #. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Beralih ke {nextPlanName} pada {0}."
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Beralih ke {nextPlanName} pada {0}"
 
 msgid "Switching…"
 msgstr "Beralih…"
