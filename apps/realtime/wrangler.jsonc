@@ -1,6 +1,6 @@
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "superset-realtime",
+	"name": "realtime",
 	"main": "src/index.ts",
 	// Its own Worker rather than a class on the relay: every relay deploy drops
 	// every host's control socket, and a change to how invalidations fan out
