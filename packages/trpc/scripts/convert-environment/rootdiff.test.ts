@@ -379,3 +379,28 @@ test("a file the bundle installed after the old image was baked follows today's 
 	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/plain");
 	expect(report.conflicts).toEqual(["/usr/local/bin/plain"]);
 });
+
+test("a bundle link the old image never had follows today's image when today's image has it; a user link today's image lacks is copied", () => {
+	const { upper, report, dropped } = fixture(
+		"agent-links",
+		(box) => {
+			fs.mkdirSync(join(box, "usr/local/bin"), { recursive: true });
+			fs.symlinkSync(
+				"/opt/agents/opencode-1.0.0/opencode",
+				join(box, "usr/local/bin/opencode"),
+			);
+			fs.symlinkSync("/opt/agents/mine/cli", join(box, "usr/local/bin/mycli"));
+		},
+		(image) => {
+			const today = join(dirname(image), "today");
+			fs.mkdirSync(join(today, "usr/local/bin"), { recursive: true });
+			fs.symlinkSync(
+				"/opt/agents/opencode-1.19.5/opencode",
+				join(today, "usr/local/bin/opencode"),
+			);
+		},
+	);
+	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mycli");
+	expect(report.conflicts).toEqual([]);
+	expect(dropped).toBe("/usr/local/bin/opencode\n");
+});
