@@ -20042,6 +20042,9 @@ msgstr "Ingelogd als <0>{userName}</0>"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Alleen op deze computer aangemeld. Voeg het account toe om het in cloudwerkruimtes te gebruiken."
 
+msgid "signed in through Paradev as {account}"
+msgstr "ingelogd via Paradev als {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Ingelogd, maar {label} is niet opnieuw gestart."
 

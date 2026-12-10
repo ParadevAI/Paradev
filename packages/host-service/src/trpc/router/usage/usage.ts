@@ -28,6 +28,7 @@ import { fetchAgyAccounts } from "./agy-quota";
 import {
 	fetchClaudeAccounts,
 	readClaudeLoginFingerprint,
+	readClaudeLoginState,
 	readDefaultLoginEmail,
 } from "./claude";
 import { fetchCodexAccounts } from "./codex";
@@ -179,12 +180,12 @@ export const usageRouter = router({
 	 * to the same account.
 	 */
 	logins: queryProcedure.query(async () => {
-		const [profiles, codexHomes, claudeDefaultEmail, claudeDefaultFingerprint] =
+		const [profiles, codexHomes, claudeDefaultEmail, claudeDefaultLogin] =
 			await Promise.all([
 				discoverClaudeProfiles(),
 				discoverCodexHomes(),
 				readDefaultLoginEmail(),
-				readClaudeLoginFingerprint(null),
+				readClaudeLoginState(null),
 			]);
 		// auth.json fingerprints let the UI notice a re-login on any Codex home
 		// (its email is only knowable via the network). The first home is the
@@ -211,7 +212,8 @@ export const usageRouter = router({
 		);
 		return {
 			homeDir: homedir(),
-			claudeDefaultFingerprint,
+			claudeDefaultFingerprint: claudeDefaultLogin.fingerprint,
+			claudeDefaultSignedIn: claudeDefaultLogin.signedIn,
 			claude: await Promise.all(
 				profiles.map(async (profile) => ({
 					configDir: profile.configDir,

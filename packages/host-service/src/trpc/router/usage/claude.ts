@@ -210,9 +210,16 @@ export async function readProfileCredential(
 	return freshest ? { ...freshest, email: profile.email } : null;
 }
 
-export async function readClaudeLoginFingerprint(
+export interface ClaudeLoginState {
+	/** Changes on every re-login; null unless the access token is live. */
+	fingerprint: string | null;
+	/** A lapsed access token still counts: the CLI renews it on its next run. */
+	signedIn: boolean;
+}
+
+export async function readClaudeLoginState(
 	configDir: string | null,
-): Promise<string | null> {
+): Promise<ClaudeLoginState> {
 	const credential =
 		configDir === null
 			? pickFreshest(
@@ -239,9 +246,21 @@ export async function readClaudeLoginFingerprint(
 					credentialsPath: join(configDir, ".credentials.json"),
 					keychainServices: keychainServicesForConfigDir(configDir),
 				});
-	return credential && classifyLapsedToken(credential) === "live"
-		? createHash("sha256").update(credential.accessToken).digest("hex")
-		: null;
+	if (!credential) return { fingerprint: null, signedIn: false };
+	const lapsed = classifyLapsedToken(credential);
+	return {
+		fingerprint:
+			lapsed === "live"
+				? createHash("sha256").update(credential.accessToken).digest("hex")
+				: null,
+		signedIn: lapsed !== "token_expired",
+	};
+}
+
+export async function readClaudeLoginFingerprint(
+	configDir: string | null,
+): Promise<string | null> {
+	return (await readClaudeLoginState(configDir)).fingerprint;
 }
 
 /**

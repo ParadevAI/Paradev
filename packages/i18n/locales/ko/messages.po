@@ -20042,6 +20042,9 @@ msgstr "<0>{userName}</0>(으)로 로그인됨"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "이 기기에서만 로그인되어 있습니다. 클라우드 워크스페이스에서 사용하려면 계정을 추가하세요."
 
+msgid "signed in through Paradev as {account}"
+msgstr "Paradev를 통해 {account}(으)로 로그인됨"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "로그인했지만 {label}이(가) 다시 시작되지 않았습니다."
 

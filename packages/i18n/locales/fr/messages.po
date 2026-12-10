@@ -20042,6 +20042,9 @@ msgstr "Connecté en tant que <0>{userName}</0>"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Connecté sur cet appareil uniquement. Ajoutez le compte pour l'utiliser dans les espaces de travail cloud."
 
+msgid "signed in through Paradev as {account}"
+msgstr "connecté via Paradev en tant que {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Connecté, mais {label} n'a pas redémarré."
 
