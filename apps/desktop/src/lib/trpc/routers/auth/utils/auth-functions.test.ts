@@ -308,6 +308,38 @@ describe("auth token storage", () => {
 	});
 });
 
+describe("a cloud box's token key", () => {
+	test("a token sealed with the machine-id is written again with the workspace key on load", async () => {
+		const { decryptWithKeyInfo } = await import("./crypto-storage");
+		const boxWorkspaceId = process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+		delete process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+		await saveToken({ token: "token", expiresAt: "2099-01-01" });
+		process.env.SUPERSET_SANDBOX_WORKSPACE_ID = "ws-test";
+		try {
+			expect((await loadToken()).token).toBe("token");
+			const workspaceKeyOnly = ["cloud-workspace:ws-test"];
+			const opensWithWorkspaceKey = () => {
+				try {
+					decryptWithKeyInfo(fs.readFileSync(tokenFile), workspaceKeyOnly);
+					return true;
+				} catch {
+					return false;
+				}
+			};
+			for (let tries = 0; tries < 40 && !opensWithWorkspaceKey(); tries++) {
+				await Bun.sleep(5);
+			}
+			expect(opensWithWorkspaceKey()).toBe(true);
+		} finally {
+			if (boxWorkspaceId === undefined) {
+				delete process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+			} else {
+				process.env.SUPERSET_SANDBOX_WORKSPACE_ID = boxWorkspaceId;
+			}
+		}
+	});
+});
+
 describe("cached organization membership", () => {
 	test("stores a normalized membership set alongside the encrypted token", async () => {
 		await saveToken({ token: "token", expiresAt: "2099-01-01" });

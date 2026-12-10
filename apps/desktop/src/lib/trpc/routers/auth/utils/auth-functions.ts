@@ -9,7 +9,7 @@ import {
 } from "main/lib/app-environment";
 import { isDeepLinkUrl } from "main/lib/deep-link";
 import { lock } from "proper-lockfile";
-import { decrypt, encrypt } from "./crypto-storage";
+import { decryptWithKeyInfo, encrypt } from "./crypto-storage";
 
 interface StoredAuth {
 	token: string;
@@ -35,7 +35,7 @@ const EMPTY_LOADED_AUTH: LoadedAuth = {
 
 type InspectedTokenStorage =
 	| { status: "missing" }
-	| { status: "valid"; storedAuth: StoredAuth }
+	| { status: "valid"; storedAuth: StoredAuth; staleKey: boolean }
 	| { status: "invalid"; reason: string };
 
 function getTokenFile(): string {
@@ -71,8 +71,8 @@ async function withAuthLock<Result>(
 	}
 }
 
-function parseStoredAuth(data: Buffer): StoredAuth {
-	const parsed: unknown = JSON.parse(decrypt(data));
+function parseStoredAuth(plaintext: string): StoredAuth {
+	const parsed: unknown = JSON.parse(plaintext);
 	if (!parsed || typeof parsed !== "object") {
 		throw new Error("Invalid stored auth payload");
 	}
@@ -132,7 +132,12 @@ async function inspectTokenStorage(
 
 	const encrypted = await fs.readFile(tokenFile);
 	try {
-		return { status: "valid", storedAuth: parseStoredAuth(encrypted) };
+		const { plaintext, staleKey } = decryptWithKeyInfo(encrypted);
+		return {
+			status: "valid",
+			storedAuth: parseStoredAuth(plaintext),
+			staleKey,
+		};
 	} catch {
 		return {
 			status: "invalid",
@@ -162,7 +167,20 @@ async function readStoredAuth(): Promise<StoredAuth | null> {
 		await quarantineInvalidTokenStorage(tokenFile, inspected.reason);
 		return null;
 	}
+	if (inspected.staleKey) rewriteWithCurrentKey();
 	return inspected.storedAuth;
+}
+
+/** Re-reads under the write lock, so a newer write is never replaced. */
+function rewriteWithCurrentKey(): void {
+	void serializeAuthWrite(async () => {
+		const inspected = await inspectTokenStorage(getTokenFile());
+		if (inspected.status === "valid" && inspected.staleKey) {
+			await writeStoredAuth(inspected.storedAuth);
+		}
+	}).catch((error) =>
+		console.warn("[auth] Failed to re-encrypt the auth token", error),
+	);
 }
 
 async function atomicWriteToken(
