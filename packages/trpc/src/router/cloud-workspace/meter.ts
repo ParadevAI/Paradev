@@ -287,14 +287,12 @@ export async function releaseBoot(
 	if (!boot || boot.stoppedAt || (onlyUnattached && boot.vercelSessionId)) {
 		return;
 	}
-	const lockReleased = await releaseLock(boot);
 	const now = new Date();
 	const [released] = await db
 		.update(cloudWorkspaceBoots)
 		.set({
 			stoppedAt: now,
 			finalizedThrough: now,
-			lockOpen: !lockReleased,
 			settleLeaseUntil: null,
 			endReason: sql`coalesce(${cloudWorkspaceBoots.endReason}, ${cause === "provision_failed" ? "failed" : "released"})`,
 		})
@@ -309,7 +307,14 @@ export async function releaseBoot(
 		.returning({
 			endReason: sql<CloudWorkspaceBootEndReason>`${cloudWorkspaceBoots.endReason}`,
 		});
-	if (boot.cloudWorkspaceId && released) {
+	if (!released) return;
+	if (boot.lockOpen && (await releaseLock(boot))) {
+		await db
+			.update(cloudWorkspaceBoots)
+			.set({ lockOpen: false })
+			.where(eq(cloudWorkspaceBoots.id, bootId));
+	}
+	if (boot.cloudWorkspaceId) {
 		logControl(
 			"boot.released",
 			{
