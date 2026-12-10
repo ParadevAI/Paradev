@@ -2751,6 +2751,9 @@ msgstr "Toutes les sessions de terminal ouvertes seront interrompues et les serv
 msgid "All pages"
 msgstr "Toutes les pages"
 
+msgid "All plans"
+msgstr "Tous les forfaits"
+
 msgid "All plugins"
 msgstr "Tous les plugins"
 
@@ -3803,6 +3806,9 @@ msgstr "Facturation"
 msgid "Billing details"
 msgstr "Informations de facturation"
 
+msgid "Billing questions?"
+msgstr "Une question de facturation ?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "La facturation a refusé de démarrer un espace de travail cloud : le forfait n'inclut pas d'espaces de travail cloud, ou l'organisation a utilisé tout son usage cloud pour cette période. Consultez Paramètres, Facturation, ou exécutez l'automatisation sur un appareil."
 
@@ -4293,9 +4299,9 @@ msgstr "Annulée"
 msgid "Cancelled the invite for {name}"
 msgstr "Invitation de {name} annulée"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Prend fin le {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Prend fin le {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Action impossible — {action} : aucune organisation active n'est sélectionnée. Sélectionnez une organisation ou reconnectez-vous."
@@ -5776,6 +5782,9 @@ msgstr "Contacter le support"
 
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Contactez l'équipe {companyName} pour vos questions, retours ou demandes d'aide. Écrivez-nous ici, ou ouvrez une issue GitHub pour les bugs et les idées."
+
+msgid "Contact us"
+msgstr "Nous contacter"
 
 msgid "Contact Us"
 msgstr "Nous contacter"
@@ -17653,9 +17662,17 @@ msgstr "Style de rendu des fichiers markdown. Tufte utilise une élégante typog
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Affiche un raccourci enregistré dans les éléments de menu déroulant/menubar"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Renouvellement le {0}."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Renouvellement à {charge} le {0}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Renouvellement à {charge} plus l’utilisation le {0}"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Renouvellement le {0}"
 
 msgid "Reopen"
 msgstr "Rouvrir"
@@ -21054,9 +21071,9 @@ msgstr "Changer d'espace de travail"
 msgid "Switch Workspace"
 msgstr "Changer d'espace de travail"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Passe à {nextPlanName} le {0}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Passe à {nextPlanName} le {0}"
 
 msgid "Switching…"
 msgstr "Changement en cours…"

@@ -495,7 +495,7 @@ export class CloudWorkspaceNotStartedError extends Error {
 	}
 }
 
-const systemClock = {
+export const systemClock = {
 	now: () => Date.now(),
 	sleep: (ms: number) => delay(ms),
 };
@@ -599,7 +599,11 @@ export async function provisionOnDrive(args: {
 }> {
 	const clock = args.clock ?? systemClock;
 	const drive = args.claim.workspaceDrive;
-	if (!(await waitForDriveDetached(drive, clock, args.name))) {
+	const detached = await Sentry.startSpan(
+		{ name: "wait for drive", op: "sandbox" },
+		() => waitForDriveDetached(drive, clock, args.name),
+	);
+	if (!detached) {
 		const holder = (await findDrive(drive))?.currentSandboxName;
 		const status = holder && ((await getSandbox(holder))?.status ?? "gone");
 		throw new CloudWorkspaceNotStartedError(
@@ -1474,7 +1478,11 @@ export interface BoxSession {
 	crashed: boolean;
 	/** Vercel ended it at its timeout, not on a stop request. */
 	timedOut: boolean;
+	hitSessionCap: boolean;
 }
+
+const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
+const LONGEST_EXTENSION_MS = keepaliveWindowMs();
 
 const LIVE_STATUSES = new Set(["pending", "running"]);
 const CRASHED_STATUSES = new Set(["failed", "aborted"]);
@@ -1500,6 +1508,7 @@ interface RawSession {
 	id: string;
 	memory: number;
 	vcpus: number;
+	timeout: number;
 	status: string;
 	startedAt?: number;
 	stoppedAt?: number;
@@ -1523,6 +1532,9 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		egressBytes: session.networkTransfer?.egress ?? null,
 		crashed: CRASHED_STATUSES.has(session.status),
 		timedOut: session.stopReason === "timeout",
+		hitSessionCap:
+			session.stopReason === "timeout" &&
+			session.timeout + LONGEST_EXTENSION_MS > SESSION_MAX_MS,
 	};
 }
 
@@ -1568,7 +1580,6 @@ export async function findSandboxSession(
 	return { session: null };
 }
 
-const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
 const UNSETTLED_SANDBOX_STATUSES = new Set([
 	"pending",
 	"running",

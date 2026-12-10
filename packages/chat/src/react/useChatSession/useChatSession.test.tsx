@@ -164,6 +164,7 @@ function Probe(props: {
 	scheduler?: FrameScheduler;
 	pageSize?: number;
 	wait?: ReturnType<typeof createManualWait>["wait"];
+	hostReady?: boolean;
 }) {
 	renders += 1;
 	latest = useChatSession({
@@ -174,6 +175,7 @@ function Probe(props: {
 		scheduler: props.scheduler,
 		pageSize: props.pageSize,
 		wait: props.wait,
+		hostReady: props.hostReady,
 	});
 	return null;
 }
@@ -266,6 +268,44 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test("keeps dialling while the host is not ready, and retries at once when it turns ready", async () => {
+		const stack = await startStack();
+		let up = false;
+		const host = unreachableUntil(stack.transport, () => up);
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const view = render(
+			<Probe client={client} wait={manual.wait} hostReady={false} />,
+		);
+		await domWaitFor(() => expect(manual.delays).toContain(250));
+
+		up = true;
+		view.rerender(<Probe client={client} wait={manual.wait} hostReady />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+	test("a ready flip leaves a first load in flight alone", async () => {
+		const stack = await startStack();
+		const host = heldUntilReleased(stack.transport);
+		const client = stack.makeClient({ transport: host.transport });
+		const view = render(<Probe client={client} hostReady={false} />);
+		await domWaitFor(() => expect(host.requested).toContain("getSession"));
+		const requested = host.requested.length;
+
+		view.rerender(<Probe client={client} hostReady />);
+		await act(async () => {});
+		expect(host.requested.length).toBe(requested);
+		host.release();
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
 	test("holds a prompt sent before the host connects and sends it once connected", async () => {
 		const stack = await startStack();
 		let up = false;

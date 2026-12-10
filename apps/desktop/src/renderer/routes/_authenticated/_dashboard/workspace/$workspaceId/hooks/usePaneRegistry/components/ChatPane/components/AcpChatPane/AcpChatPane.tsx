@@ -63,6 +63,7 @@ import { MoveProgress } from "./components/MoveProgress";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useCloudLaunchHold } from "./hooks/useCloudLaunchHold";
 import { useReplacementSession } from "./hooks/useReplacementSession";
+import { useSandboxHostReady } from "./hooks/useSandboxHostReady";
 import { useSessionGoneHandoff } from "./hooks/useSessionGoneHandoff";
 import { useStoredChatSnapshot } from "./hooks/useStoredChatSnapshot";
 import { chatStartFailure } from "./utils/chatStartFailure";
@@ -177,6 +178,7 @@ export function AcpChatPane({
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
 	const { client, wiring } = useSessionClient(sessionId);
 	const forkChatSession = useForkChatSession(workspaceId);
+	const hostReady = useSandboxHostReady(workspaceId);
 	const storedSnapshot = useStoredChatSnapshot(sessionId);
 	const { forkToWorktree, canForkToWorktree } = useForkChat(workspaceId);
 	const { hostUrl } = useWorkspaceClient();
@@ -1123,6 +1125,7 @@ export function AcpChatPane({
 		<>
 			<SessionView
 				chatKey={terminalId}
+				hostReady={hostReady}
 				presetId={agent?.id}
 				client={client}
 				draftKey={draftKey}
