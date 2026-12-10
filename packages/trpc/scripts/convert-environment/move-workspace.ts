@@ -19,7 +19,7 @@ import {
 	sandboxAgentToolsDrive,
 	sandboxWorkspaceDrive,
 } from "@superset/shared/sandbox/contract";
-import { Drive, Sandbox } from "@vercel/sandbox";
+import { Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
@@ -32,12 +32,17 @@ import {
 	findBox,
 	identity,
 	imageDigest,
+	unlessMissing,
 } from "./box";
 import { checkOnFork, goldenFacts, manifestOf, moveOnto } from "./convert";
 import { newRunId, runPrefix } from "./names";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
-import { changedSince, decideWorkspaceAction } from "./workspace-action";
+import {
+	changedSince,
+	decideWorkspaceAction,
+	savedBoxProblem,
+} from "./workspace-action";
 
 const { values: flags } = parseArgs({
 	options: {
@@ -54,27 +59,58 @@ const { values: flags } = parseArgs({
 });
 const log = (line: string) => console.log(line);
 
-/** One JSON line per workspace; a move skips a workspace already in the file, so a batch resumes. */
+const mode = flags.plan
+	? "plan"
+	: flags.revert
+		? "revert"
+		: flags.apply
+			? "apply"
+			: "dry";
+
+/** One JSON line per workspace; a run skips a workspace the same mode already finished, so a batch resumes. */
 const record = (fields: Record<string, unknown>) => {
 	if (!flags.results) return;
-	const line = { at: new Date().toISOString(), ...fields };
+	const line = { at: new Date().toISOString(), mode, ...fields };
 	appendFileSync(flags.results, `${JSON.stringify(line)}\n`);
 };
-/** Only a line that ended in PASS, SKIP or REFUSE: a plan line, a FAIL or an ERROR runs again. */
+/** Only a line of this mode that ended in PASS, SKIP or REFUSE: a dry PASS does not stop an --apply. */
 const recorded = (id: string) =>
 	!!flags.results &&
 	existsSync(flags.results) &&
 	readFileSync(flags.results, "utf8")
 		.split("\n")
 		.some((line) => {
-			const { id: done, result } = JSON.parse(line || "{}");
-			return done === id && /^(PASS|SKIP|REFUSE)/.test(result ?? "");
+			const done = JSON.parse(line || "{}");
+			return (
+				done.id === id &&
+				done.mode === mode &&
+				/^(PASS|SKIP|REFUSE)/.test(done.result ?? "")
+			);
 		});
 
 const seenOf = (box: { currentSnapshotId?: string; updatedAt: Date }) => ({
 	snapshot: box.currentSnapshotId,
 	updatedAt: box.updatedAt.getTime(),
 });
+
+/** When the box's last snapshot expires, and whether it already has or was deleted. */
+async function snapshotOf(box: { currentSnapshotId?: string } | null) {
+	const snapshot = box?.currentSnapshotId
+		? await unlessMissing(
+				Snapshot.get({ ...credentials(), snapshotId: box.currentSnapshotId }),
+			)
+		: undefined;
+	const expiresAt = snapshot?.expiresAt;
+	const expired =
+		snapshot === null
+			? "deleted"
+			: snapshot &&
+					(snapshot.status !== "created" ||
+						(expiresAt && expiresAt.getTime() < Date.now()))
+				? (expiresAt?.toISOString() ?? snapshot.status)
+				: undefined;
+	return { expiresAt, expired };
+}
 
 async function describe(id: string) {
 	const row = await db.query.cloudWorkspaces.findFirst({
@@ -85,6 +121,7 @@ async function describe(id: string) {
 		row.environmentId,
 	);
 	const box = await findBox(row.providerSandboxId);
+	const { expiresAt, expired } = await snapshotOf(box);
 	const action = decideWorkspaceAction({
 		...row,
 		region: environment.region,
@@ -93,12 +130,13 @@ async function describe(id: string) {
 			status: box.status,
 			persistent: box.persistent,
 			asleepMs: Date.now() - box.updatedAt.getTime(),
+			snapshotExpired: expired,
 		},
 	});
 	const digest = imageDigest(box?.image);
 	if (flags.plan) record({ id, plan: action.kind, reason: action.reason });
 	log(
-		`${row.id.slice(0, 8)} "${row.name}"  ${environment.region}  ${row.status}  ${row.providerSandboxId}  image ${digest?.slice(7, 19) ?? "-"}  ${action.kind} (${action.reason})`,
+		`${row.id.slice(0, 8)} "${row.name}"  ${environment.region}  ${row.status}  ${row.providerSandboxId}  image ${digest?.slice(7, 19) ?? "-"}  snapshot expires ${expiresAt?.toISOString() ?? "never"}  ${action.kind} (${action.reason})`,
 	);
 	return {
 		row,
@@ -185,7 +223,7 @@ async function move(id: string): Promise<number> {
 		});
 	if (action.kind !== "MOVE") {
 		done(`${action.kind} (${action.reason})`);
-		return 0;
+		return action.kind === "SKIP" ? 0 : 2;
 	}
 	if (!digest) {
 		const refusal = "REFUSE (the saved box reports no image digest)";
@@ -321,25 +359,13 @@ async function move(id: string): Promise<number> {
 				await box.update({
 					tags: { ...tags, [SANDBOX_TAG_KEYS.movedAt]: String(Date.now()) },
 				});
-				const tagged = await findBox(row.providerSandboxId);
-				const onDrive = {
-					...row,
-					providerSandboxId: nextBox,
-					workspaceDrive: drive,
-				};
-				const switched = await run.record(drive, async () => {
-					if (!(await switchToDrive(row, { box: nextBox, drive }))) {
-						changed = "the row changed";
-						return false;
-					}
-					changed = tagged
-						? changedSince(seenOf(tagged), await findBox(row.providerSandboxId))
-						: "the saved box is gone";
-					if (!changed) return true;
-					if (await switchBack(onDrive, row.providerSandboxId)) return false;
-					throw new Error(`moved, then ${changed}; the switch back missed`);
-				});
-				if (!switched) await box.update({ tags });
+				const switched = await run.record(drive, () =>
+					switchToDrive(row, { box: nextBox, drive }),
+				);
+				if (!switched) {
+					changed = "the row changed";
+					await box.update({ tags });
+				}
 			}
 			verdict = changed
 				? `CHANGED meanwhile (${changed}), nothing changed`
@@ -388,11 +414,16 @@ async function revert(id: string): Promise<number> {
 	const tagged = listed.filter((box) => box.tags?.[SANDBOX_TAG_KEYS.movedAt]);
 	const saved =
 		tagged.length === 1 ? await findBox(tagged[0]?.name ?? "") : null;
-	if (!saved)
+	if (tagged.length !== 1)
 		return say(`REFUSE (${tagged.length} tagged saved boxes, not 1)`, 2);
-	if (!saved.persistent || saved.status !== "stopped") {
-		return say(`REFUSE (the saved box ${saved.name} is ${saved.status})`, 2);
-	}
+	const problem = savedBoxProblem(
+		saved && {
+			status: saved.status,
+			persistent: saved.persistent,
+			snapshotExpired: (await snapshotOf(saved)).expired,
+		},
+	);
+	if (!saved || problem) return say(`REFUSE (${saved?.name}: ${problem})`, 2);
 	const movedAt = new Date(Number(saved.tags?.[SANDBOX_TAG_KEYS.movedAt]));
 	const [boots] = await db
 		.select({ n: count() })
@@ -404,17 +435,7 @@ async function revert(id: string): Promise<number> {
 			),
 		);
 	// Boot rows exist only where billing is on; the drive's box exists once the drive has booted.
-	const driveBox = await Sandbox.get({
-		...credentials(),
-		name: row.providerSandboxId,
-		resume: false,
-	}).then(
-		(box) => box.name,
-		(error) => {
-			if (error?.response?.status === 404) return null;
-			throw error;
-		},
-	);
+	const driveBox = (await findBox(row.providerSandboxId))?.name;
 	if ((boots?.n || driveBox) && !flags["discard-drive-writes"]) {
 		return say(
 			`REFUSE (booted on the drive since the move: ${boots?.n ?? 0} boots, box ${driveBox ?? "none"}; --discard-drive-writes loses their writes)`,
@@ -443,10 +464,13 @@ const failed = (id: string, error: unknown) => {
 log(await assertTargets(flags.project, flags.database));
 const [id, ...more] = flags.workspace ?? [];
 if (flags.plan) {
+	let errors = 0;
 	for (const each of flags.workspace ?? []) {
-		await describe(each).catch((error) => failed(each, error));
+		await describe(each).catch((error) => {
+			errors += failed(each, error);
+		});
 	}
-	process.exit(0);
+	process.exit(errors ? 1 : 0);
 }
 if (!id || more.length) throw new Error("one --workspace per run");
 if (flags.revert) process.exit(await revert(id));

@@ -3,12 +3,30 @@ export interface WorkspaceActionInput {
 	version: number;
 	region: string;
 	environmentArchived: boolean;
-	box: { status: string; persistent: boolean; asleepMs: number } | null;
+	box: (SavedBox & { asleepMs: number }) | null;
+}
+
+export interface SavedBox {
+	status: string;
+	persistent: boolean;
+	/** When its last snapshot expired or was deleted: nothing can resume the box. */
+	snapshotExpired?: string;
+}
+
+/** Why a row cannot be pointed at this saved box, or null: a move and a revert both ask. */
+export function savedBoxProblem(box: SavedBox | null): string | null {
+	if (!box) return "the saved box is gone";
+	if (!box.persistent) return "the box is not a saved box";
+	if (box.status !== "stopped") return `the saved box is ${box.status}`;
+	if (box.snapshotExpired)
+		return `the saved box's snapshot expired ${box.snapshotExpired}: the workspace cannot wake`;
+	return null;
 }
 
 /** The first rule that holds decides; a workspace no rule stops is moved. */
 export function decideWorkspaceAction(input: WorkspaceActionInput) {
 	const { box } = input;
+	const problem = savedBoxProblem(box);
 	const rules: [boolean, "SKIP" | "REFUSE", string][] = [
 		[input.version >= 2, "SKIP", "already on a drive"],
 		[input.status !== "asleep", "REFUSE", `${input.status}, not asleep`],
@@ -18,9 +36,7 @@ export function decideWorkspaceAction(input: WorkspaceActionInput) {
 			`${input.region}: drives are sfo1 only`,
 		],
 		[input.environmentArchived, "REFUSE", "the environment is archived"],
-		[!box, "REFUSE", "the saved box is gone"],
-		[!box?.persistent, "REFUSE", "the box is not a saved box"],
-		[box?.status !== "stopped", "REFUSE", `the saved box is ${box?.status}`],
+		[problem !== null, "REFUSE", problem ?? ""],
 		[(box?.asleepMs ?? 0) < 3_600_000, "SKIP", "asleep for less than an hour"],
 	];
 	const [, kind, reason] = rules.find(([holds]) => holds) ?? [

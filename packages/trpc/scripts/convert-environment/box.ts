@@ -55,8 +55,15 @@ export async function assertTargets(
 	return `project ${project} (${await assertProject(project)})  database ${endpoint}`;
 }
 
+/** null when the API says it is not there; any other error is thrown, not taken as gone. */
+export const unlessMissing = <T>(found: Promise<T>) =>
+	found.catch((error) => {
+		if (error?.response?.status === 404) return null;
+		throw error;
+	});
+
 export const findBox = (name: string) =>
-	Sandbox.get({ ...credentials(), name, resume: false }).catch(() => null);
+	unlessMissing(Sandbox.get({ ...credentials(), name, resume: false }));
 
 export const imageDigest = (image: string | undefined) =>
 	/sha256:[0-9a-f]{64}/.exec(image ?? "")?.[0] ?? null;
