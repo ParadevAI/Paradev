@@ -23,7 +23,16 @@ test.each<[string, Partial<StoredChatInput>, "chat" | "pending" | null]>([
 		"chat",
 	],
 	["a box that is not waking and has no host", { waking: false }, null],
-	["a session known not to be a chat", { chat: false }, null],
+	[
+		"a terminal on a box that wakes, before its host answers",
+		{ chat: false },
+		"pending",
+	],
+	[
+		"a terminal whose host answered",
+		{ chat: false, hostKnown: true },
+		null,
+	],
 	["a session whose kind is still loading", { chat: null }, "pending"],
 	["no session", { sessionId: null }, null],
 	[
