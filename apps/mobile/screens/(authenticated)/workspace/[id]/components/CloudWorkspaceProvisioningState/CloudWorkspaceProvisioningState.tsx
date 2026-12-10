@@ -1,10 +1,6 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import {
-	isArchivedCloudWorkspaceStatus,
-	isLiveCloudWorkspaceStatus,
-} from "@superset/shared/cloud-workspace-status";
-import {
 	AlertCircle,
 	Archive,
 	ArchiveRestore,
@@ -21,6 +17,8 @@ import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { cn } from "@/lib/utils";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
+import { WorkspaceWaitState } from "../WorkspaceWaitState";
+import { cloudWaitView } from "./utils/cloudWaitView";
 
 /**
  * A warm sandbox is up in a second or two; the first ones after an image
@@ -51,20 +49,17 @@ export function CloudWorkspaceProvisioningState({
 	const { t } = useLingui();
 	const elapsed = useElapsedSeconds();
 
-	if (isArchivedCloudWorkspaceStatus(cloud.status)) {
-		return <CloudWorkspaceArchivedState cloud={cloud} />;
-	}
-	if (cloud.status === "failed") {
-		return <CloudWorkspaceFailedState cloud={cloud} />;
-	}
 	// A booting sandbox fails its first requests too; only a stuck one is unreachable.
-	if (
-		isLiveCloudWorkspaceStatus(cloud.status) &&
-		unreachable &&
-		elapsed >= STUCK_AFTER_SECONDS
-	) {
+	const view = cloudWaitView({
+		status: cloud.status,
+		unreachable,
+		stuck: elapsed >= STUCK_AFTER_SECONDS,
+	});
+	if (view === "archived") return <CloudWorkspaceArchivedState cloud={cloud} />;
+	if (view === "failed") return <CloudWorkspaceFailedState cloud={cloud} />;
+	if (view === "unreachable")
 		return <CloudWorkspaceUnreachableState cloud={cloud} onRetry={onRetry} />;
-	}
+	if (view === "wait") return <WorkspaceWaitState />;
 
 	// `ready` means the provider handed back a preview URL, which is a step
 	// short of host-service answering on it. Until the sandbox serves the
