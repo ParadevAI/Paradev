@@ -701,16 +701,23 @@ describe("invoicePurchase", () => {
 		});
 	});
 
-	test("a negative Unused line does not count as seats", () => {
-		const update = invoice("subscription_update", [
+	test("a renewal's negative Unused line does not count as seats", () => {
+		const cycle = invoice("subscription_cycle", [
 			line("prod_seat", { amount: -3_000, quantity: 1 }),
 			line("prod_seat", { amount: 6_000, quantity: 2 }),
 		]);
-		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toEqual({
+		expect(invoicePurchase(cycle, seatPlanNames, "prod_credits")).toEqual({
 			kind: "plan",
 			planName: "Team",
 			seats: 2,
 		});
+	});
+
+	test("a mid-period seat change is not labelled as the plan", () => {
+		const update = invoice("subscription_update", [
+			line("prod_seat", { amount: 6_000, quantity: 2 }),
+		]);
+		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toBeNull();
 	});
 
 	test("a manual seat change does not carry the seat count, so it has no label", () => {
@@ -749,11 +756,11 @@ describe("invoicePurchase", () => {
 	});
 
 	test("two seat counts on one invoice give no label", () => {
-		const update = invoice("subscription_update", [
+		const cycle = invoice("subscription_cycle", [
 			line("prod_seat", { amount: 3_000, quantity: 1 }),
 			line("prod_seat", { amount: 6_000, quantity: 2 }),
 		]);
-		expect(invoicePurchase(update, seatPlanNames, "prod_credits")).toBeNull();
+		expect(invoicePurchase(cycle, seatPlanNames, "prod_credits")).toBeNull();
 	});
 
 	test("a top-up beside another product has no label", () => {

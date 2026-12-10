@@ -398,15 +398,21 @@ export function seatProductPlanNames(
 	return names;
 }
 
+const PLAN_PURCHASE_REASONS = new Set([
+	"subscription_create",
+	"subscription_cycle",
+]);
+
 /**
- * Only subscription invoices carry the seat count as a line quantity; Autumn's
- * one-off invoice for a mid-period seat change does not.
+ * A mid-period seat change bills a proration, not the plan, so only a create or
+ * a renewal is labelled. A renewal can still carry a pending proration's
+ * negative Unused line.
  */
 function planPurchase(
 	invoice: InvoiceLines,
 	seatPlanNames: Map<string, string>,
 ): InvoicePurchase | null {
-	if (!invoice.billing_reason?.startsWith("subscription")) return null;
+	if (!PLAN_PURCHASE_REASONS.has(invoice.billing_reason ?? "")) return null;
 	if (invoice.lines.has_more) return null;
 	const seatLines = invoice.lines.data.flatMap((line) => {
 		const product = line.pricing?.price_details?.product;
