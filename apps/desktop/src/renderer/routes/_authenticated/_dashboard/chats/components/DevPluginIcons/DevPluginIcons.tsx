@@ -1,3 +1,4 @@
+import { useFormat } from "@superset/i18n/react";
 import { getPluginByName } from "@superset/shared/plugins";
 import {
 	HoverCard,
@@ -5,12 +6,14 @@ import {
 	HoverCardTrigger,
 } from "@superset/ui/hover-card";
 import { cn } from "@superset/ui/utils";
+import { useState } from "react";
 import { PluginIcon } from "renderer/components/PluginIcon";
 
 /** The app a Dev uses to act in Paradev itself, as plugins name it. */
 const PARADEV_PLUGIN = "superset";
 
 const MAX_VISIBLE_PLUGINS = 5;
+const MIN_HIDDEN_PLUGINS = 2;
 
 function catalogName(plugin: string) {
 	return plugin === "paradev" ? PARADEV_PLUGIN : plugin;
@@ -28,9 +31,11 @@ interface DevPluginIconsProps {
 
 /** The plugins a Dev or a listing uses, as a row of their icons. */
 export function DevPluginIcons({ plugins, className }: DevPluginIconsProps) {
+	const { formatNumber, formatList } = useFormat();
+	const [isCardOpen, setCardOpen] = useState(false);
 	if (plugins.length === 0) return null;
 	const hiddenCount = plugins.length - MAX_VISIBLE_PLUGINS;
-	if (hiddenCount <= 0) {
+	if (hiddenCount < MIN_HIDDEN_PLUGINS) {
 		return (
 			<span className={cn("flex shrink-0 items-center gap-1", className)}>
 				{plugins.map((plugin) => (
@@ -42,9 +47,20 @@ export function DevPluginIcons({ plugins, className }: DevPluginIconsProps) {
 		);
 	}
 	return (
-		<HoverCard openDelay={150} closeDelay={120}>
+		<HoverCard
+			open={isCardOpen}
+			onOpenChange={setCardOpen}
+			openDelay={150}
+			closeDelay={120}
+		>
 			<HoverCardTrigger asChild>
-				<span className={cn("flex shrink-0 items-center gap-1", className)}>
+				<span
+					className={cn("flex shrink-0 items-center gap-1", className)}
+					onPointerDown={() => setCardOpen(false)}
+				>
+					<span className="sr-only">
+						{formatList(plugins.map(pluginLabel))}
+					</span>
 					{plugins.slice(0, MAX_VISIBLE_PLUGINS).map((plugin) => (
 						<PluginIcon
 							key={plugin}
@@ -52,8 +68,11 @@ export function DevPluginIcons({ plugins, className }: DevPluginIconsProps) {
 							className="size-4"
 						/>
 					))}
-					<span className="flex h-4 items-center rounded-full bg-muted px-1.5 font-medium text-[10px] text-muted-foreground tabular-nums leading-none">
-						+{hiddenCount}
+					<span
+						aria-hidden
+						className="flex h-4 items-center rounded-full bg-muted px-1.5 font-medium text-[10px] text-muted-foreground tabular-nums leading-none"
+					>
+						+{formatNumber(hiddenCount)}
 					</span>
 				</span>
 			</HoverCardTrigger>

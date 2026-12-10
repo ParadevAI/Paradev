@@ -38,7 +38,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Few: Story = {};
 
-export const AtLimit: Story = { args: { plugins: MANY_PLUGINS.slice(0, 5) } };
+export const AtLimit: Story = { args: { plugins: MANY_PLUGINS.slice(0, 6) } };
 
 export const Overflow: Story = { args: { plugins: MANY_PLUGINS } };
 
