@@ -1,6 +1,6 @@
 import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
-import type { ManagedAgent } from "../visibleQuotaAgents";
+import type { AccountAgent } from "../visibleQuotaAgents";
 
 const ROUTER_ACCOUNT_KEY_PREFIX = "router:";
 
@@ -17,7 +17,7 @@ export function isUsableRouterAccount({ status }: RouterAccount): boolean {
 
 /** One list with one default: a router account, unless none works or the person made a local login the default. */
 export function mergeRouterAccounts(
-	agent: ManagedAgent,
+	agent: AccountAgent,
 	routerAccounts: RouterAccount[],
 	localAccounts: UsageAccount[],
 	localDefault: boolean,

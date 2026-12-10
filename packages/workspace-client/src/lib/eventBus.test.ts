@@ -57,6 +57,28 @@ function makeHostServer(port = 0) {
 	};
 }
 
+// A box behind the sandbox gate: while stopped, the gate answers both the
+// socket upgrade and the health check with 410.
+function makeGateServer() {
+	const box = { stopped: true, dials: 0, probes: 0 };
+	const server = Bun.serve({
+		port: 0,
+		fetch(req, srv) {
+			const { pathname } = new URL(req.url);
+			if (pathname === "/trpc/health.check") {
+				box.probes += 1;
+				return new Response(null, { status: box.stopped ? 410 : 200 });
+			}
+			box.dials += 1;
+			if (box.stopped) return new Response(null, { status: 410 });
+			if (srv.upgrade(req)) return;
+			return new Response("no", { status: 400 });
+		},
+		websocket: { message() {} },
+	});
+	return { server, box, hostUrl: `http://localhost:${server.port}` };
+}
+
 function waitFor(cond: () => boolean, timeoutMs = 4_000): Promise<void> {
 	return new Promise((resolve, reject) => {
 		const start = Date.now();
@@ -200,6 +222,44 @@ describe("eventBus", () => {
 		// About 1.1s of the 1.3s backoff is still left here.
 		await waitFor(() => bus.getConnectionStatus().state === "open", 500);
 		expect(revived.clientCount()).toBe(1);
+	});
+
+	describe("a box behind the sandbox gate", () => {
+		function openStoppedBox(ticket: string | null) {
+			const gate = makeGateServer();
+			cleanups.push(() => gate.server.stop(true));
+			const bus = getEventBus(
+				gate.hostUrl,
+				() => "tok",
+				undefined,
+				() => ticket,
+			);
+			cleanups.push(bus.retain());
+			return { ...gate, bus };
+		}
+
+		it("stops dialing once the gate reports the box stopped", async () => {
+			const { box, bus } = openStoppedBox("ticket");
+			await waitFor(() => bus.getConnectionStatus().state === "closed");
+			expect(box.dials).toBe(1);
+			expect(box.probes).toBe(1);
+		});
+
+		it("dials again on reconnectEventBusIfDown", async () => {
+			const { box, bus, hostUrl } = openStoppedBox("ticket");
+			await waitFor(() => bus.getConnectionStatus().state === "closed");
+
+			box.stopped = false;
+			reconnectEventBusIfDown(hostUrl);
+			await waitFor(() => bus.getConnectionStatus().state === "open");
+		});
+
+		it("keeps retrying, unprobed, a host with no ticket", async () => {
+			const { box, bus } = openStoppedBox(null);
+			await waitFor(() => box.dials === 2);
+			expect(bus.getConnectionStatus().state).toBe("reconnecting");
+			expect(box.probes).toBe(0);
+		});
 	});
 
 	it("peekEventBusConnectionStatus reads a held connection and never dials one", async () => {

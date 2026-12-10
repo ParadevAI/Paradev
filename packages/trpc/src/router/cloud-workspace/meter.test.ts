@@ -51,6 +51,7 @@ let usageStopAt: Date | null;
 let creatorId: string | null;
 let delayedSettles: number[];
 let updateMatches: boolean;
+let onSelect: () => void;
 let insertConflicts: boolean;
 let insertError: Error | null;
 let usageRowError: Error | null;
@@ -113,6 +114,7 @@ stub(db, {
 		let source: unknown;
 		return chain(
 			() => {
+				onSelect();
 				if (source === cloudWorkspaceBoots) {
 					return openBoots ?? (boot ? [boot] : []);
 				}
@@ -296,6 +298,7 @@ beforeEach(() => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
+		hitSessionCap: false,
 	};
 	renewalAllowed = true;
 	finalizeError = null;
@@ -314,6 +317,7 @@ beforeEach(() => {
 	delayedSettles = [];
 	openBoots = null;
 	updateMatches = true;
+	onSelect = () => {};
 	insertConflicts = false;
 	insertError = null;
 	usageRowError = null;
@@ -342,6 +346,9 @@ describe("attachBootSession", () => {
 
 	test("a boot that lost its session to another boot is released", async () => {
 		updateMatches = false;
+		onSelect = () => {
+			updateMatches = true;
+		};
 		boot = { ...boot, vercelSessionId: null };
 		await attachBootSession({ bootId: "boot_1", providerSandboxId: "ws-box" });
 		expect(autumnCalls.map((call) => call.params)).toMatchObject([
@@ -361,7 +368,9 @@ describe("releaseBoot", () => {
 	test("a failed start falls back to failed, any other release to released", async () => {
 		await releaseBoot("boot_1", "provision_failed");
 		await releaseBoot("boot_1", "never_attached");
-		expect(writes.map(endReasonOf)).toEqual([
+		expect(
+			writes.filter((write) => "endReason" in write).map(endReasonOf),
+		).toEqual([
 			'coalesce("cloud_workspace_boots"."end_reason", $1) ["failed"]',
 			'coalesce("cloud_workspace_boots"."end_reason", $1) ["released"]',
 		]);
@@ -378,7 +387,7 @@ describe("releaseBoot", () => {
 		finalizeError = autumnError(503);
 		await releaseBoot("boot_1", "never_attached");
 		expect(reported).toEqual([finalizeError]);
-		expect(writes.at(-1)).toMatchObject({ lockOpen: true });
+		expect(writes.some((write) => write.lockOpen === false)).toBe(false);
 
 		finalizeError = null;
 		const stoppedAt = new Date(NOW - MINUTE);
@@ -391,12 +400,10 @@ describe("releaseBoot", () => {
 		expect(writes.at(-1)).toMatchObject({ lockOpen: false });
 	});
 
-	test("a reason a stop site writes during the Autumn release stays, and the log says it", async () => {
-		duringFinalize = () => {
-			boot = { ...boot, endReason: "archived" };
-		};
+	test("a reason a stop site wrote first stays, and the log says it", async () => {
+		boot = { ...boot, endReason: "archived" };
 		await releaseBoot("boot_1", "sandbox_lost");
-		expect(endReasonOf(writes.at(-1))).toBe(
+		expect(endReasonOf(writes.find((write) => "endReason" in write))).toBe(
 			'coalesce("cloud_workspace_boots"."end_reason", $1) ["released"]',
 		);
 		expect(logged.at(-1)).toEqual([
@@ -406,6 +413,17 @@ describe("releaseBoot", () => {
 				"release.cause": "sandbox_lost",
 			}),
 		]);
+	});
+
+	test("a boot a session attached to after the read keeps its lock", async () => {
+		boot = { ...boot, vercelSessionId: null };
+		duringFinalize = () => {
+			throw new Error("finalize ran before the guarded update");
+		};
+		updateMatches = false;
+		await releaseBoot("boot_1", "never_attached", { onlyUnattached: true });
+		expect(autumnCalls).toEqual([]);
+		expect(writes.some((write) => "lockOpen" in write)).toBe(false);
 	});
 });
 
@@ -517,6 +535,20 @@ describe("settleBoot", () => {
 		await settleBoot("boot_1");
 		expect(endReasonOf(writes.at(-1))).toBe(
 			'coalesce("cloud_workspace_boots"."end_reason", $1) ["idle"]',
+		);
+	});
+
+	test("a session Vercel ended at the 24h session cap closes as session_limit, over idle only", async () => {
+		session = {
+			...(session as BoxSession),
+			startedAt: NOW - 24 * 60 * MINUTE,
+			endedAt: NOW - 5 * MINUTE,
+			timedOut: true,
+			hitSessionCap: true,
+		};
+		await settleBoot("boot_1");
+		expect(endReasonOf(writes.at(-1))).toBe(
+			`case when "cloud_workspace_boots"."end_reason" is null or "cloud_workspace_boots"."end_reason" = 'idle' then 'session_limit' else "cloud_workspace_boots"."end_reason" end []`,
 		);
 	});
 
@@ -797,6 +829,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
+		hitSessionCap: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -808,6 +841,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
+		hitSessionCap: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });

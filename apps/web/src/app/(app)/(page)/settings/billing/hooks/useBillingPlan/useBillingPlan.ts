@@ -49,7 +49,8 @@ export function useBillingPlan(organizationId: string | undefined) {
 		trpc.organization.listMembers.queryOptions({ includeDeactivated: false }),
 	);
 	const members = membersQuery.data;
-	const { data: activePlan } = useQuery(trpc.billing.activePlan.queryOptions());
+	const activePlanQuery = useQuery(trpc.billing.activePlan.queryOptions());
+	const activePlan = activePlanQuery.data;
 
 	const organization = organizations?.find(
 		(candidate) => candidate.id === activeOrganizationId,
@@ -82,6 +83,8 @@ export function useBillingPlan(organizationId: string | undefined) {
 	return {
 		isLoading:
 			sessionPending || switchingOrganization || activePlan === undefined,
+		loadFailed: activePlanQuery.isError && activePlan === undefined,
+		retry: () => activePlanQuery.refetch(),
 		activeOrganizationId,
 		organization,
 		isOwner,

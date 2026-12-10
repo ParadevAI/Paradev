@@ -1,21 +1,78 @@
 import { PostHogMaskView } from "posthog-react-native";
-import { StreamdownText } from "react-native-streamdown";
+import { useEffect, useRef, useState } from "react";
+import { EnrichedMarkdownText } from "react-native-enriched-markdown";
+import { createWorkletRuntime, runOnRuntimeAsync } from "react-native-worklets";
+import remend, { type RemendOptions } from "remend";
 import { useOpenLink } from "@/hooks/useOpenLink";
 import type { MessageMarkdownComponent } from "./message-markdown.types";
+
+const REMEND_OPTIONS: RemendOptions = {
+	bold: true,
+	italic: true,
+	boldItalic: true,
+	strikethrough: true,
+	links: true,
+	linkMode: "text-only",
+	images: true,
+	inlineCode: true,
+	katex: false,
+	setextHeadings: true,
+};
+
+const remendRuntime = createWorkletRuntime({ name: "message-remend" });
+
+function closeMarkdown(markdown: string): string {
+	"worklet";
+	return remend(markdown, REMEND_OPTIONS);
+}
+
+function useClosedMarkdown(markdown: string): string {
+	const [closed, setClosed] = useState(markdown);
+	const mounted = useRef(true);
+	const latest = useRef(markdown);
+	const running = useRef(false);
+	useEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+		};
+	}, []);
+	useEffect(() => {
+		latest.current = markdown;
+		if (running.current) return;
+		const run = (text: string) => {
+			running.current = true;
+			const settle = (result: string) => {
+				running.current = false;
+				if (!mounted.current) return;
+				setClosed(result);
+				if (latest.current !== text) run(latest.current);
+			};
+			runOnRuntimeAsync(remendRuntime, closeMarkdown, text).then(settle, () =>
+				settle(text),
+			);
+		};
+		run(markdown);
+	}, [markdown]);
+	return closed;
+}
 
 export const MessageMarkdown: MessageMarkdownComponent = ({
 	markdown,
 	markdownStyle,
 }) => {
 	const openLink = useOpenLink();
+	const closed = useClosedMarkdown(markdown);
 
 	return (
 		<PostHogMaskView>
-			<StreamdownText
+			<EnrichedMarkdownText
 				flavor="github"
-				markdown={markdown}
+				markdown={closed}
 				markdownStyle={markdownStyle}
 				onLinkPress={({ url }) => openLink(url)}
+				selectable
+				streamingAnimation
 			/>
 		</PostHogMaskView>
 	);

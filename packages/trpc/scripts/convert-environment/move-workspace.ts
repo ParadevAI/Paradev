@@ -74,19 +74,18 @@ const record = (fields: Record<string, unknown>) => {
 	appendFileSync(flags.results, `${JSON.stringify(line)}\n`);
 };
 /** Only a line of this mode that ended in PASS, SKIP or REFUSE: a dry PASS does not stop an --apply. */
-const recorded = (id: string) =>
-	!!flags.results &&
-	existsSync(flags.results) &&
-	readFileSync(flags.results, "utf8")
-		.split("\n")
-		.some((line) => {
-			const done = JSON.parse(line || "{}");
-			return (
-				done.id === id &&
-				done.mode === mode &&
-				/^(PASS|SKIP|REFUSE)/.test(done.result ?? "")
-			);
-		});
+const recorded = (id: string): string | undefined =>
+	flags.results && existsSync(flags.results)
+		? readFileSync(flags.results, "utf8")
+				.split("\n")
+				.map((line) => JSON.parse(line || "{}"))
+				.find(
+					(done) =>
+						done.id === id &&
+						done.mode === mode &&
+						/^(PASS|SKIP|REFUSE)/.test(done.result ?? ""),
+				)?.result
+		: undefined;
 
 const seenOf = (box: { currentSnapshotId?: string; updatedAt: Date }) => ({
 	snapshot: box.currentSnapshotId,
@@ -130,6 +129,7 @@ async function describe(id: string) {
 			status: box.status,
 			persistent: box.persistent,
 			asleepMs: Date.now() - box.updatedAt.getTime(),
+			snapshot: box.currentSnapshotId,
 			snapshotExpired: expired,
 		},
 	});
@@ -426,6 +426,7 @@ async function revert(id: string): Promise<number> {
 		saved && {
 			status: saved.status,
 			persistent: saved.persistent,
+			snapshot: saved.currentSnapshotId,
 			snapshotExpired: (await snapshotOf(saved)).expired,
 		},
 	);
@@ -480,8 +481,9 @@ if (flags.plan) {
 }
 if (!id || more.length) throw new Error("one --workspace per run");
 if (flags.revert) process.exit(await revert(id));
-if (recorded(id)) {
-	log(`${id.slice(0, 8)}  already in ${flags.results}`);
-	process.exit(0);
+const done = recorded(id);
+if (done) {
+	log(`${id.slice(0, 8)}  already in ${flags.results}: ${done}`);
+	process.exit(done.startsWith("REFUSE") ? 2 : 0);
 }
 process.exit(await move(id).catch((error) => failed(id, error)));

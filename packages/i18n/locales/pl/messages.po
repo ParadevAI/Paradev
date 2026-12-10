@@ -582,6 +582,11 @@ msgstr "{0} na własnych kontach, {1} na kluczach firmowych, {2} opłacone przez
 msgid "{0} options"
 msgstr "Opcje {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Plan {0}, {1, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "projekty: {0}"
@@ -2746,6 +2751,9 @@ msgstr "Wszystkie otwarte sesje terminala zostaną zabite, a działające usług
 msgid "All pages"
 msgstr "Wszystkie strony"
 
+msgid "All plans"
+msgstr "Wszystkie plany"
+
 msgid "All plugins"
 msgstr "Wszystkie wtyczki"
 
@@ -3798,6 +3806,9 @@ msgstr "Rozliczenia"
 msgid "Billing details"
 msgstr "Dane rozliczeniowe"
 
+msgid "Billing questions?"
+msgstr "Pytania o płatności?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Rozliczenia odmówiły uruchomienia chmurowej przestrzeni roboczej: plan nie obejmuje chmurowych przestrzeni roboczych albo organizacja wykorzystała całe użycie chmury w tym okresie. Sprawdź Ustawienia, Rozliczenia albo uruchom automatyzację na urządzeniu."
 
@@ -4288,9 +4299,9 @@ msgstr "Anulowany"
 msgid "Cancelled the invite for {name}"
 msgstr "Anulowano zaproszenie dla: {name}"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Anulowanie {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Anulowanie {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Nie można {action}: nie wybrano aktywnej organizacji. Wybierz organizację lub zaloguj się ponownie."
@@ -5215,6 +5226,9 @@ msgstr "Obszary robocze w chmurze otwierają się w nim, a jego konfiguracja Par
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Chmurowe obszary robocze uruchamiają każdego agenta na jego własnym koncie. Dodaj agentów, których używasz. Kolejnych możesz dodać później w Ustawienia → Agenci."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Chmurowe obszary robocze używają klucza domyślnego."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Chmurowe obszary robocze używają tego konta, gdy uruchamiają {agentLabel}."
 
@@ -5772,6 +5786,9 @@ msgstr "Kontakt z pomocą"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Skontaktuj się z zespołem {companyName} w sprawie pytań, opinii lub wsparcia. Wyślij wiadomość z tej strony albo otwórz zgłoszenie na GitHubie z błędem lub pomysłem."
 
+msgid "Contact us"
+msgstr "Skontaktuj się z nami"
+
 msgid "Contact Us"
 msgstr "Kontakt"
 
@@ -6179,6 +6196,9 @@ msgstr "Nie udało się wylistować katalogu"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Nie udało się wczytać agentów z {0}"
+
+msgid "Could not load billing."
+msgstr "Nie udało się wczytać rozliczeń."
 
 msgid "Could not load environments"
 msgstr "Nie udało się wczytać środowisk"
@@ -6730,6 +6750,9 @@ msgstr "Nie udało się przygotować uwag projektowych"
 msgid "Couldn't stage file"
 msgstr "Nie udało się dodać pliku do indeksu"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Nie udało się uruchomić {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Nie udało się uruchomić nowej sesji agenta"
 
@@ -7138,6 +7161,9 @@ msgstr "Poświadczenia pozostają na serwerze"
 
 msgid "Credit balance"
 msgstr "Saldo kredytów"
+
+msgid "Credit purchase"
+msgstr "Zakup kredytów"
 
 msgid "Credits"
 msgstr "Kredyty"
@@ -17642,9 +17668,9 @@ msgstr "Styl renderowania plików markdown. Tufte używa eleganckiej szeryfowej 
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Renderuje zarejestrowany skrót wewnątrz pozycji menu rozwijanego lub paska menu"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Odnowienie {0}."
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Odnowienie {0}"
 
 msgid "Reopen"
 msgstr "Otwórz ponownie"
@@ -19390,6 +19416,10 @@ msgstr "Sesja zakończona"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Sesja zakończona. Naciśnij Enter, aby uruchomić nową powłokę."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Limit sesji"
+
 msgid "Session name"
 msgstr "Nazwa sesji"
 
@@ -21039,9 +21069,9 @@ msgstr "Przełącz obszar roboczy"
 msgid "Switch Workspace"
 msgstr "Przełącz obszar roboczy"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Zmiana na {nextPlanName} dnia {0}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Zmiana na {nextPlanName} dnia {0}"
 
 msgid "Switching…"
 msgstr "Przełączanie…"

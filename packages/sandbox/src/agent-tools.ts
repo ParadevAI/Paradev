@@ -44,6 +44,7 @@ export const AGENT_TOOLS: readonly AgentTool[] = [
 	{ name: "pdev", bin: "pdev/pdev" },
 	{ name: "opencode", bin: "opencode" },
 	{ name: "pi", bin: "pi/pi" },
+	{ name: "agy", bin: "antigravity" },
 ];
 
 export interface AgentTool {
@@ -553,8 +554,7 @@ export function vercelDriveHost(credentials: VercelCredentials): DriveHost {
 					)?.toString("utf8") ?? null
 				);
 			} finally {
-				await reader.stop();
-				await reader.delete();
+				await stopAndDelete(reader, name);
 			}
 		},
 		async write(name, region, script) {

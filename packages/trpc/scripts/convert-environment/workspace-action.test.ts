@@ -6,7 +6,12 @@ import {
 	type WorkspaceActionInput,
 } from "./workspace-action";
 
-const BOX = { status: "stopped", persistent: true, asleepMs: 7_200_000 };
+const BOX = {
+	status: "stopped",
+	persistent: true,
+	asleepMs: 7_200_000,
+	snapshot: "snap_a",
+};
 const MOVABLE: WorkspaceActionInput = {
 	status: "asleep",
 	version: 1,
@@ -25,6 +30,7 @@ test.each([
 	[{ box: { ...BOX, persistent: false } }, "REFUSE"],
 	[{ box: { ...BOX, status: "running" } }, "REFUSE"],
 	[{ box: { ...BOX, snapshotExpired: "2026-11-19" } }, "REFUSE"],
+	[{ box: { ...BOX, snapshot: undefined } }, "REFUSE"],
 	[{ box: { ...BOX, asleepMs: 1_800_000 } }, "SKIP"],
 ] as [
 	Partial<WorkspaceActionInput>,

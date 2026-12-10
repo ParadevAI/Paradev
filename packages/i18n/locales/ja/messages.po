@@ -582,6 +582,11 @@ msgstr "自分のアカウントで {0}、会社のキーで {1}、Paradev 負�
 msgid "{0} options"
 msgstr "{0}のオプション"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} プラン、{1, plural, other {#席}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}件のプロジェクト"
@@ -2746,6 +2751,9 @@ msgstr "開いているターミナルセッションはすべて終了し、実
 msgid "All pages"
 msgstr "すべてのページ"
 
+msgid "All plans"
+msgstr "すべてのプラン"
+
 msgid "All plugins"
 msgstr "すべてのプラグイン"
 
@@ -3798,6 +3806,9 @@ msgstr "請求"
 msgid "Billing details"
 msgstr "請求先情報"
 
+msgid "Billing questions?"
+msgstr "お支払いのご質問？"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "請求によりクラウドワークスペースの起動が拒否されました。プランにクラウドワークスペースが含まれていないか、組織がこの期間のクラウド使用量をすべて使い切っています。設定の請求を確認するか、デバイスでオートメーションを実行してください。"
 
@@ -4288,9 +4299,9 @@ msgstr "キャンセル済み"
 msgid "Cancelled the invite for {name}"
 msgstr "{name}への招待を取り消しました"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "{0}にキャンセルされます。"
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "{0}にキャンセルされます"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "{action}ことができません: アクティブな組織が選択されていません。組織を選択するか、もう一度サインインしてください。"
@@ -5215,6 +5226,9 @@ msgstr "クラウドワークスペースはこのリポジトリで開き、そ
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
 
+msgid "Cloud workspaces use the default key."
+msgstr "クラウドワークスペースはデフォルトのキーを使用します。"
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "クラウドワークスペースは {agentLabel} を実行するときにこのアカウントを使用します。"
 
@@ -5772,6 +5786,9 @@ msgstr "サポートに問い合わせる"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "ご質問、フィードバック、サポートのご依頼は{companyName}チームまでお問い合わせください。このページからメッセージを送るか、バグやアイデアはGitHubでIssueを作成してください。"
 
+msgid "Contact us"
+msgstr "お問い合わせ"
+
 msgid "Contact Us"
 msgstr "お問い合わせ"
 
@@ -6179,6 +6196,9 @@ msgstr "ディレクトリを一覧表示できませんでした"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "{0}からエージェントを読み込めませんでした"
+
+msgid "Could not load billing."
+msgstr "請求情報を読み込めませんでした。"
 
 msgid "Could not load environments"
 msgstr "環境を読み込めませんでした"
@@ -6730,6 +6750,9 @@ msgstr "デザインフィードバックを準備できませんでした"
 msgid "Couldn't stage file"
 msgstr "ファイルをステージできませんでした"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel}を起動できませんでした"
+
 msgid "Couldn't start a new agent session"
 msgstr "新しいエージェントセッションを開始できませんでした"
 
@@ -7138,6 +7161,9 @@ msgstr "認証情報はサーバー上に保持されます"
 
 msgid "Credit balance"
 msgstr "クレジット残高"
+
+msgid "Credit purchase"
+msgstr "クレジットの購入"
 
 msgid "Credits"
 msgstr "クレジット"
@@ -17642,9 +17668,9 @@ msgstr "Markdownファイルの表示スタイル。TufteはEdward Tufteの著�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "ドロップダウンやメニューバーの項目内に登録済みホットキーを表示します"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "{0}に更新されます。"
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "{0}に更新されます"
 
 msgid "Reopen"
 msgstr "再オープン"
@@ -19390,6 +19416,10 @@ msgstr "セッション終了"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "セッションが終了しました。Enter キーを押すと新しいシェルを起動します。"
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "セッション上限"
+
 msgid "Session name"
 msgstr "セッション名"
 
@@ -21039,9 +21069,9 @@ msgstr "ワークスペースを切り替え"
 msgid "Switch Workspace"
 msgstr "ワークスペースを切り替え"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "{0} に {nextPlanName} に切り替わります。"
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "{0} に {nextPlanName} に切り替わります"
 
 msgid "Switching…"
 msgstr "切り替え中…"

@@ -4,6 +4,7 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	readlinkSync,
 	symlinkSync,
@@ -204,6 +205,82 @@ mount_upper_fs`,
 mount -o noatime,nodelalloc /dev/loop7 /upper
 `,
 		});
+	});
+
+	const retireTmp = (shims: string) => {
+		const start = overlayRoot.indexOf("retire_tmp() {");
+		const end = overlayRoot.indexOf("\ninner() {", start);
+		const fs = mkdtempSync(join(tmpdir(), "ovl-retire-tmp-"));
+		mkdirSync(join(fs, "upper/tmp/old"), { recursive: true });
+		writeFileSync(join(fs, "upper/tmp/old/file"), "x");
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\n${shims}\n${overlayRoot.slice(start, end)}\nretire_tmp "$UPPER_FS/upper"\nstat -c %a "$UPPER_FS/upper/tmp"; ls -A "$UPPER_FS/upper/tmp"\nls -A "$TRASH" 2>/dev/null | wc -l; empty_trash; ls -A "$TRASH" 2>/dev/null | wc -l`,
+			],
+			{
+				env: { PATH: process.env.PATH, UPPER_FS: fs, TRASH: join(fs, "trash") },
+				encoding: "utf8",
+			},
+		);
+		return { status: result.status, lines: result.stdout.trim().split("\n") };
+	};
+
+	test("/tmp starts empty, and the old one waits in the trash beside the upper", () => {
+		expect(retireTmp("")).toEqual({ status: 0, lines: ["1777", "1", "0"] });
+	});
+
+	test("on a full disk /tmp still starts empty", () => {
+		expect(
+			retireTmp(`mkdir() { [ "$1" != -p ] && [ ! -e "$UPPER_FS/refused" ] && : > "$UPPER_FS/refused" && return 1; command mkdir "$@"; }
+mv() { return 1; }`),
+		).toEqual({ status: 0, lines: ["1777", "0", "0"] });
+	});
+
+	const emptyTrash = (trash: boolean) => {
+		const fs = mkdtempSync(join(tmpdir(), "ovl-empty-trash-"));
+		if (trash) mkdirSync(join(fs, "trash/tmp.1/old"), { recursive: true });
+		writeFileSync(join(fs, "host-service.ready"), "");
+		const emptyTrash = /^empty_trash\(\) .*$/m.exec(overlayRoot)?.[0];
+		const start = overlayRoot.indexOf("\t__empty_trash)\n");
+		const body = overlayRoot.slice(
+			overlayRoot.indexOf("\n", start) + 1,
+			overlayRoot.indexOf(";;", start),
+		);
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\nionice() { return 1; }\nrenice() { return 1; }\n${emptyTrash}\n${body}`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					TRASH: join(fs, "trash"),
+					SUPERSET_RUN_DIR: fs,
+					SUPERSET_BOOT_LOG: join(fs, "boot.log"),
+				},
+				encoding: "utf8",
+			},
+		);
+		return {
+			status: result.status,
+			left: trash ? readdirSync(join(fs, "trash")) : [],
+			log: readFileSync(join(fs, "boot.log"), "utf8"),
+		};
+	};
+
+	test("the trash is emptied when the box refuses idle priority, and the boot log says so once", () => {
+		const { status, left, log } = emptyTrash(true);
+		expect({ status, left }).toEqual({ status: 0, left: [] });
+		expect(log).toMatch(/^\d+ overlay\.trash\.emptied entries=1 ms=\d+\n$/);
+	});
+
+	test("a drive's first boot, with no trash yet, still logs its line", () => {
+		expect(emptyTrash(false).log).toMatch(
+			/^\d+ overlay\.trash\.emptied entries=0 ms=\d+\n$/,
+		);
 	});
 
 	const rootfsPass = () => {

@@ -1,13 +1,13 @@
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
-import { cloudWorkspaces } from "@superset/db/schema";
+import { cloudWorkspaceBoots, cloudWorkspaces } from "@superset/db/schema";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import {
 	CLOUD_WORKSPACE_BOOTED_ATTRIBUTE,
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
 } from "@superset/shared/constants";
 import { waitUntil } from "@vercel/functions";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
 	type ControlScope,
 	controlTags,
@@ -27,6 +27,7 @@ import {
 	scheduleRulesRefresh,
 	stopAndSnapshot,
 	stopSandbox,
+	systemClock,
 	wakeSandbox,
 } from "../../lib/sandbox";
 import {
@@ -34,6 +35,7 @@ import {
 	authorizeBoot,
 	boxFor,
 	queueSettleWorkspace,
+	releaseBoot,
 	settleWorkspaceNow,
 } from "./meter";
 import { nextSandboxNameFor } from "./provision";
@@ -77,7 +79,11 @@ export async function wakeCloudWorkspace(
 				attributes: { "cloud_workspace.id": row.id },
 			},
 			async (span) => {
-				const result = await wake(row, options, span);
+				const current =
+					row.workspaceDrive && !options.adoptSignIns
+						? await joinBootUnderWay(row)
+						: row;
+				const result = await wake(current, options, span);
 				if (!result) return null;
 				const { booted, rebooted, ...woken } = result;
 				span.setAttributes({
@@ -90,6 +96,47 @@ export async function wakeCloudWorkspace(
 	} finally {
 		waitUntil(Sentry.flush(2_000).catch(() => false));
 	}
+}
+
+/**
+ * A box another wake is making for this row: its boot is open and has no session yet.
+ * A wake waits for that box instead of making its own boot and billing lock.
+ */
+async function joinBootUnderWay(
+	row: CloudWorkspaceRow,
+): Promise<CloudWorkspaceRow> {
+	let joined = false;
+	while (await bootUnderWay(row.id)) {
+		joined = true;
+		await systemClock.sleep(BOOT_UNDER_WAY_POLL_MS);
+	}
+	if (!joined) return row;
+	const [current] = await db
+		.select()
+		.from(cloudWorkspaces)
+		.where(eq(cloudWorkspaces.id, row.id));
+	if (current?.status !== "awake" && current?.status !== "asleep") {
+		throw new CloudWorkspaceNotStartedError();
+	}
+	return current;
+}
+
+const BOOT_UNDER_WAY_POLL_MS = 500;
+
+async function bootUnderWay(cloudWorkspaceId: string): Promise<boolean> {
+	const [boot] = await db
+		.select({ id: cloudWorkspaceBoots.id })
+		.from(cloudWorkspaceBoots)
+		.where(
+			and(
+				eq(cloudWorkspaceBoots.cloudWorkspaceId, cloudWorkspaceId),
+				isNull(cloudWorkspaceBoots.stoppedAt),
+				isNull(cloudWorkspaceBoots.vercelSessionId),
+				sql`${cloudWorkspaceBoots.startedAt} > now() - interval '60 seconds'`,
+			),
+		)
+		.limit(1);
+	return Boolean(boot);
 }
 
 /**
@@ -169,8 +216,14 @@ async function wake(
 			bootId,
 		});
 		if (name !== row.providerSandboxId) {
-			await deleteSandbox(row.providerSandboxId).catch((error) =>
-				Sentry.captureException(error, { tags: controlTags(scope) }),
+			waitUntil(
+				deleteSandbox(row.providerSandboxId).catch((error) => {
+					console.error(
+						`[cloud-workspace] could not delete ${row.providerSandboxId}`,
+						error,
+					);
+					Sentry.captureException(error, { tags: controlTags(scope) });
+				}),
 			);
 		}
 		return { ...box, booted: true, rebooted: true };
@@ -185,7 +238,12 @@ async function wake(
 			);
 		}
 		if (bootId) {
-			await attachBootSession({ bootId, providerSandboxId }).catch(() => {});
+			const failed = bootId;
+			await attachBootSession({ bootId: failed, providerSandboxId })
+				.then(() =>
+					releaseBoot(failed, "never_attached", { onlyUnattached: true }),
+				)
+				.catch(() => {});
 		}
 		// A call here resumed the box, and no boot meters that session.
 		if (resumed && isCloudUsageRefusal(error)) {
@@ -212,16 +270,6 @@ async function wake(
 	});
 	if (!woken) return null;
 	const { hostTarget, booted, rebooted, answer, expiresAt, sessionId } = woken;
-	if (bootId) {
-		await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
-			Sentry.captureException(error, { tags: controlTags(scope) }),
-		);
-	}
-	await recordBootTrace(
-		scope,
-		span,
-		rebooted && bootBeganSince(answer, wakeStartedAt) ? bootPhases(answer) : [],
-	);
 	const set: Partial<CloudWorkspaceRow> = {
 		...(hostTarget !== row.sandboxUrl ? { sandboxUrl: hostTarget } : {}),
 		...(booted || adoptSignIns
@@ -239,6 +287,16 @@ async function wake(
 				),
 			);
 	}
+	if (bootId) {
+		await attachBootSession({ bootId, providerSandboxId }).catch((error) =>
+			Sentry.captureException(error, { tags: controlTags(scope) }),
+		);
+	}
+	await recordBootTrace(
+		scope,
+		span,
+		rebooted && bootBeganSince(answer, wakeStartedAt) ? bootPhases(answer) : [],
+	);
 	if (
 		expiresAt &&
 		!(await recordSandboxAwake(
