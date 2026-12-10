@@ -2,11 +2,12 @@ export type PendingLaunchOutcome =
 	| { kind: "terminal" }
 	| { kind: "chat"; sessionId: string }
 	| { kind: "drop" }
-	| { kind: "wait"; untilMs: number };
+	| { kind: "failed" }
+	| { kind: "wait"; untilMs: number | null };
 
 /**
  * What a pending cloud terminal launch pane becomes: the terminal its launch
- * started under the promised id, the chat it became, or nothing once it can
+ * started under the promised id, the chat it became, or a failure once it can
  * no longer arrive.
  */
 export function pendingLaunchOutcome({
@@ -14,6 +15,7 @@ export function pendingLaunchOutcome({
 	terminalListed,
 	terminalBinding,
 	sinceMs,
+	readyAtMs,
 	answeredAtMs,
 	nowMs,
 	timeoutMs,
@@ -25,6 +27,8 @@ export function pendingLaunchOutcome({
 	/** The agent binding on `terminalId`, live or ended. */
 	terminalBinding: { chatSessionId?: string | null } | undefined;
 	sinceMs: number;
+	/** When the workspace row stopped provisioning; null while it provisions. */
+	readyAtMs: number | null;
 	answeredAtMs: number | null;
 	nowMs: number;
 	timeoutMs: number;
@@ -34,9 +38,11 @@ export function pendingLaunchOutcome({
 	if (terminalBinding?.chatSessionId)
 		return { kind: "chat", sessionId: terminalBinding.chatSessionId };
 	if (terminalListed || terminalBinding) return { kind: "terminal" };
+	if (answeredAtMs === null && readyAtMs === null)
+		return { kind: "wait", untilMs: null };
 	const untilMs =
 		answeredAtMs === null
-			? sinceMs + noAnswerTimeoutMs
+			? (readyAtMs ?? sinceMs) + noAnswerTimeoutMs
 			: Math.max(sinceMs, answeredAtMs) + timeoutMs;
-	return nowMs >= untilMs ? { kind: "drop" } : { kind: "wait", untilMs };
+	return nowMs >= untilMs ? { kind: "failed" } : { kind: "wait", untilMs };
 }

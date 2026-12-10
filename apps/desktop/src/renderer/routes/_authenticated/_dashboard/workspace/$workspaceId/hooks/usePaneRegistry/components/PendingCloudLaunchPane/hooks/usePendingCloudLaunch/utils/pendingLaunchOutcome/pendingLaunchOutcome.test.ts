@@ -6,6 +6,7 @@ const base = {
 	terminalListed: false,
 	terminalBinding: undefined,
 	sinceMs: 0,
+	readyAtMs: 0,
 	answeredAtMs: 0,
 	nowMs: 10,
 	timeoutMs: 100,
@@ -38,10 +39,10 @@ describe("pendingLaunchOutcome", () => {
 		).toEqual({ kind: "chat", sessionId: "box-chat" });
 	});
 
-	it("waits until the deadline, then drops its pane", () => {
+	it("waits until the deadline, then fails", () => {
 		expect(pendingLaunchOutcome(base)).toEqual({ kind: "wait", untilMs: 100 });
 		expect(pendingLaunchOutcome({ ...base, nowMs: 100 })).toEqual({
-			kind: "drop",
+			kind: "failed",
 		});
 	});
 
@@ -51,7 +52,17 @@ describe("pendingLaunchOutcome", () => {
 		).toEqual({ kind: "wait", untilMs: 1000 });
 		expect(
 			pendingLaunchOutcome({ ...base, answeredAtMs: null, nowMs: 1000 }),
-		).toEqual({ kind: "drop" });
+		).toEqual({ kind: "failed" });
+	});
+
+	it("does not count the time the workspace row provisions", () => {
+		const noAnswer = { ...base, answeredAtMs: null };
+		expect(
+			pendingLaunchOutcome({ ...noAnswer, readyAtMs: null, nowMs: 5000 }),
+		).toEqual({ kind: "wait", untilMs: null });
+		expect(
+			pendingLaunchOutcome({ ...noAnswer, readyAtMs: 5000, nowMs: 5500 }),
+		).toEqual({ kind: "wait", untilMs: 6000 });
 	});
 
 	it("times the wait from the host's first answer when that comes after provisioning", () => {

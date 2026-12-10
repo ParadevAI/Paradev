@@ -1,7 +1,11 @@
+import { useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@superset/i18n/errors";
 import type { RendererContext } from "@superset/panes";
-import { useWorkspaceClient } from "@superset/workspace-client";
+import { toast } from "@superset/ui/sonner";
+import { useWorkspaceClient, workspaceTrpc } from "@superset/workspace-client";
 import { useEffect, useState } from "react";
 import { useTerminalAgentBindings } from "renderer/hooks/host-service/useTerminalAgentBindings";
+import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
 import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { provisioningSince } from "renderer/routes/_authenticated/_dashboard/utils/provisioningSince";
 import { attachCloudLaunch } from "renderer/stores/workspace-creates/pendingCloudLaunch";
@@ -9,6 +13,7 @@ import type {
 	PaneViewerData,
 	PendingCloudLaunchPaneData,
 } from "../../../../../../types";
+import { useTerminalLauncher } from "../../../../../useTerminalLauncher";
 import {
 	PENDING_CLOUD_LAUNCH_NO_ANSWER_TIMEOUT_MS,
 	PENDING_CLOUD_LAUNCH_TIMEOUT_MS,
@@ -25,11 +30,22 @@ export function usePendingCloudLaunch({
 	workspaceId: string;
 	timeoutMs?: number;
 	noAnswerTimeoutMs?: number;
-}): void {
-	const { terminalId, agentId } = ctx.pane.data as PendingCloudLaunchPaneData;
+}) {
+	const { terminalId, agentId, launchPrompt } = ctx.pane
+		.data as PendingCloudLaunchPaneData;
+	const { t } = useLingui();
 	const { hostUrl } = useWorkspaceClient();
+	const target = useWorkspaceHostTarget(workspaceId);
+	const provisioning =
+		target.status === "ready" &&
+		target.kind === "sandbox" &&
+		target.provisioning;
 	const [sinceMs] = useState(() => provisioningSince(workspaceId));
 	const [nowMs, setNowMs] = useState(sinceMs);
+	const [readyAtMs, setReadyAtMs] = useState(provisioning ? null : sinceMs);
+	if (provisioning !== (readyAtMs === null)) {
+		setReadyAtMs(provisioning ? null : Date.now());
+	}
 	const bindings = useTerminalAgentBindings(workspaceId, {
 		enabled: !!terminalId,
 	});
@@ -58,6 +74,7 @@ export function usePendingCloudLaunch({
 		),
 		terminalBinding: terminalId ? bindings.get(terminalId) : undefined,
 		sinceMs,
+		readyAtMs,
 		answeredAtMs,
 		nowMs,
 		timeoutMs,
@@ -94,6 +111,8 @@ export function usePendingCloudLaunch({
 						),
 					);
 				return;
+			case "failed":
+				return;
 			case "drop":
 				store.getState().closePane({ tabId, paneId, intent: "remove" });
 				return;
@@ -101,4 +120,39 @@ export function usePendingCloudLaunch({
 				return kind satisfies never;
 		}
 	}, [kind, untilMs, chatSessionId, store, paneId, tabId, terminalId, agentId]);
+
+	const { mutateAsync: runAgent } = workspaceTrpc.agents.run.useMutation();
+	const launcher = useTerminalLauncher();
+	const [busy, setBusy] = useState(false);
+	const swapTo = (failMessage: string, start: () => Promise<string>) => {
+		setBusy(true);
+		start()
+			.then((id) =>
+				store
+					.getState()
+					.replaceState((state) => attachCloudLaunch(state, paneId, id)),
+			)
+			.catch((error) =>
+				toast.error(failMessage, { description: errorMessage(error) }),
+			)
+			.finally(() => setBusy(false));
+	};
+	if (kind !== "failed") return undefined;
+	return {
+		busy,
+		onRetry: () =>
+			swapTo(t({ message: "Couldn't start agent session" }), async () => {
+				const result = await runAgent({
+					workspaceId,
+					agent: agentId,
+					prompt: launchPrompt ?? "",
+					surface: "terminal",
+				});
+				return result.sessionId;
+			}),
+		onOpenTerminal: () =>
+			swapTo(t({ message: "Failed to create terminal" }), () =>
+				launcher.create(),
+			),
+	};
 }

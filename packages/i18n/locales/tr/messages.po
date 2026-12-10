@@ -6730,6 +6730,9 @@ msgstr "Tasarım geri bildirimi hazırlanamadı"
 msgid "Couldn't stage file"
 msgstr "Dosya hazırlanamadı"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel} başlatılamadı"
+
 msgid "Couldn't start a new agent session"
 msgstr "Yeni bir ajan oturumu başlatılamadı"
 
