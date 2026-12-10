@@ -5,6 +5,7 @@ import { m, useMotionValue, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { type ActiveDemo, AppMockup } from "../AppMockup";
 import { SelectorPill } from "./components/SelectorPill";
+import { SelectorTrack } from "./components/SelectorTrack";
 import { DEMO_OPTIONS } from "./constants";
 
 // Scroll range (px) over which the demo docks and the selector opens
@@ -19,9 +20,8 @@ const HERO_SCALE = 1.08;
 const HERO_Y = 56;
 
 export function ProductDemo() {
-	const [activeOption, setActiveOption] = useState<ActiveDemo>(
-		"Orchestrate Parallel Agents",
-	);
+	const [activeOption, setActiveOption] =
+		useState<ActiveDemo>("Cloud Workspaces");
 	const { t } = useLingui();
 
 	// Scroll-scrubbed progress, tied 1:1 to scroll so it never drifts
@@ -69,9 +69,13 @@ export function ProductDemo() {
 	return (
 		<div className="relative w-full max-w-full flex flex-col gap-4 lg:flex-row lg:gap-0">
 			{/* Mobile/tablet: static horizontal strip */}
-			<div className="flex items-center gap-2 px-4 overflow-x-auto scrollbar-hide sm:px-0 lg:hidden">
+			<SelectorTrack
+				orientation="horizontal"
+				activeKey={activeOption}
+				className="lg:hidden"
+			>
 				{options}
-			</div>
+			</SelectorTrack>
 
 			{/* Desktop: vertical radio column, opened by scroll */}
 			<m.div
@@ -82,7 +86,13 @@ export function ProductDemo() {
 					opacity: selectorOpacity,
 				}}
 			>
-				<div className="w-60 pr-6 flex flex-col gap-1">{options}</div>
+				<SelectorTrack
+					orientation="vertical"
+					activeKey={activeOption}
+					className="w-60 pr-6"
+				>
+					{options}
+				</SelectorTrack>
 			</m.div>
 
 			{/* Mockup: oversized, lower hero state that docks as you scroll */}
@@ -108,11 +118,11 @@ export function ProductDemo() {
 							className="pointer-events-none absolute -inset-x-[25%] -top-[30%] bottom-0"
 							style={{
 								background:
-									"radial-gradient(ellipse 42% 38% at 50% 22%, rgba(232,128,74,0.06), rgba(232,128,74,0.02) 55%, transparent 78%)",
+									"radial-gradient(ellipse 36% 30% at 50% 22%, rgba(232,128,74,0.025), rgba(232,128,74,0.008) 55%, transparent 75%)",
 							}}
 						/>
 						<div className="relative overflow-x-auto scrollbar-hide max-md:[mask-image:linear-gradient(to_right,black_88%,transparent)]">
-							<AppMockup activeDemo={activeOption} />
+							<AppMockup activeDemo={activeOption} edgeGlare />
 						</div>
 					</m.div>
 				</m.div>

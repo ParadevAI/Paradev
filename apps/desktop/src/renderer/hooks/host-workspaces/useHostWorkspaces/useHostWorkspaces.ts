@@ -6,6 +6,11 @@ import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { authClient } from "renderer/lib/auth-client";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import {
+	PICKED_QUERY_PROPS,
+	pickQueryState,
+} from "renderer/lib/pickQueryState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import {
@@ -118,8 +123,10 @@ export function useHostWorkspacesSource(
 	const { workspaceId: openWorkspaceId } = useParams({ strict: false });
 	const openSandbox = useMemo(
 		() =>
-			sandboxes.find((sandbox) => sandbox.workspaceId === openWorkspaceId) ??
-			null,
+			sandboxes.find(
+				(sandbox) =>
+					sandbox.workspaceId === openWorkspaceId && !sandbox.provisioning,
+			) ?? null,
 		[sandboxes, openWorkspaceId],
 	);
 
@@ -188,9 +195,8 @@ export function useHostWorkspacesSource(
 			// Bounded retries so an online-per-cloud but tunnel-less relay
 			// target settles into isError quickly instead of holding isReady.
 			retry: 1,
-			queryFn: async (): Promise<HostWorkspaceRow[]> => {
-				if (!target.hostUrl) return [];
-				const client = getHostServiceClientByUrl(target.hostUrl);
+			queryFn: hostQueryFn(target.hostUrl, async (hostUrl) => {
+				const client = getHostServiceClientByUrl(hostUrl);
 				const served = (
 					(await client.workspace.list.query()) as HostWorkspaceRow[]
 				).map(normalizeServedWorkspaceRow);
@@ -207,8 +213,10 @@ export function useHostWorkspacesSource(
 					rows,
 				);
 				return rows;
-			},
+			}),
+			notifyOnChangeProps: PICKED_QUERY_PROPS,
 		})),
+		combine: pickQueryState,
 	});
 
 	// Archived tombstones, opt-in, own query key: the shared live list (and
@@ -225,17 +233,18 @@ export function useHostWorkspacesSource(
 			enabled: includeArchived && target.hostUrl !== null,
 			refetchInterval: WORKSPACES_FALLBACK_REFETCH_INTERVAL_MS,
 			networkMode: "always" as const,
-			queryFn: async (): Promise<HostWorkspaceRow[]> => {
-				if (!target.hostUrl) return [];
-				const client = getHostServiceClientByUrl(target.hostUrl);
+			queryFn: hostQueryFn(target.hostUrl, async (hostUrl) => {
+				const client = getHostServiceClientByUrl(hostUrl);
 				const rows = (await client.workspace.list.query({
 					includeArchived: true,
 				})) as HostWorkspaceRow[];
 				return rows
 					.filter((row) => row.archivedAt != null)
 					.map(normalizeServedWorkspaceRow);
-			},
+			}),
+			notifyOnChangeProps: PICKED_QUERY_PROPS,
 		})),
+		combine: pickQueryState,
 	});
 
 	const busEverOpenedRef = useRef<Set<string>>(new Set());
@@ -457,5 +466,8 @@ export function useHostWorkspacesSource(
 		};
 	}, [targets, queryClient]);
 
-	return { workspaces, isReady, hostsSettled: knownHostsSettled, cache };
+	return useMemo(
+		() => ({ workspaces, isReady, hostsSettled: knownHostsSettled, cache }),
+		[workspaces, isReady, knownHostsSettled, cache],
+	);
 }

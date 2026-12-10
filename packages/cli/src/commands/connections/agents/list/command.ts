@@ -12,18 +12,20 @@ export default command({
 					.map((row) =>
 						[
 							row.agent,
-							row.provider === "gateway"
-								? "gateway key"
-								: row.provider === "chatgpt"
-									? "ChatGPT"
-									: row.kind,
+							row.provider === "manual"
+								? "manual"
+								: row.provider === "gateway"
+									? "gateway key"
+									: row.provider === "chatgpt"
+										? "ChatGPT"
+										: row.kind,
 							row.accountLabel,
 						]
 							.filter(Boolean)
 							.join("  "),
 					)
 					.join("\n") ||
-				"No agents signed in. Run: superset connections agents set claude --kind subscription",
+				"No agents signed in. Run: paradev connections agents set claude --kind subscription",
 		};
 	},
 });

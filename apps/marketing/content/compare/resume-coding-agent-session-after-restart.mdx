@@ -1,0 +1,178 @@
+---
+title: "Resume a Claude Code or Codex Session After a Restart (2026)"
+description: "Resume a Claude Code or Codex session after a restart, in the same folder and branch: the CLI commands, tmux-resurrect, and Paradev."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - tmux
+keywords:
+  - resume claude code session after restart
+  - resume codex session after reboot
+  - claude --resume
+  - claude --continue
+  - codex resume --last
+  - tmux-resurrect claude code
+  - restore coding agent session same branch
+  - coding agent session lost after restart
+---
+
+To resume a Claude Code or Codex session after your computer restarts, open a terminal in the same directory and run `claude --continue` or `codex resume --last`. Both agents save the conversation to disk, so a restart ends the process and keeps the session. In [Paradev](https://paradev.com), you do not run the command. When an agent's terminal dies in a reboot, its pane relaunches the agent with its resume command, in the workspace that holds the session's branch and worktree.
+
+The other route is tmux with tmux-resurrect. It restores your panes and working directories, and you resume the agent inside them.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## How do I resume a Claude Code or Codex session after my computer restarts, with the same branch and terminal?
+
+Resume the conversation with the agent's own command, from the directory the session ran in. The branch is whatever that directory has checked out, and git keeps that across a restart. The terminal is the part you rebuild, unless a tool does it for you.
+
+| Route | Conversation | Branch and directory | Terminal layout | Starts without you |
+| --- | --- | --- | --- | --- |
+| `claude --continue` or `claude --resume` | Restored from the saved transcript | The directory you run it in | Not restored | No |
+| `codex resume` | Restored from the saved session | `--last` looks in the current working directory | Not restored | No |
+| tmux with tmux-resurrect | Not restored. It restarts listed programs | Working directory for each pane | Sessions, windows, panes, and layouts | Only with tmux-continuum |
+| Paradev | Resumed by session ID | The workspace's own worktree and branch | The agent relaunches in its pane | Yes, after an unexpected death |
+
+Sources: Anthropic's [session docs](https://code.claude.com/docs/en/sessions), OpenAI's [Codex command reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli), the [tmux-resurrect README](https://github.com/tmux-plugins/tmux-resurrect), and Paradev's [Agent Sessions docs](https://docs.paradev.com/agent-sessions).
+
+## How do I resume a Claude Code session after a restart?
+
+Claude Code saves each session continuously to a local transcript file, and a session is tied to a project directory.
+
+1. Open a terminal and `cd` to the directory where the session ran.
+2. Check the branch with `git status`. Switch to the branch the session used if it changed.
+3. Resume:
+
+   ```bash
+   claude --continue
+   ```
+
+   `claude --continue` reopens the most recent session in the current directory. For any other session, use the picker or an ID:
+
+   ```bash
+   claude --resume
+   claude --resume <session-id>
+   ```
+
+In the picker, **Ctrl+B** filters to sessions from the current git branch, and **Ctrl+W** shows sessions from all worktrees of the repository. `claude --resume <session-id>` works from any directory. Claude Code looks in the current project and its worktrees first, then in every other project on the machine.
+
+Anthropic's docs say what comes back and what does not:
+
+- **Restored:** the conversation history, the model, and, when you resume from a terminal by `--continue`, ID, or name, the permission mode. A session that ended in `bypassPermissions` is the exception. It starts in the mode a new session would.
+- **Not restored:** background Bash commands. A background command that ended with the old process appears as a note that it did not finish.
+- **Pass again:** launch flags such as `--mcp-config`, `--add-dir`, `--settings`, and `--allowedTools`.
+
+Transcripts are stored at `~/.claude/projects/<project>/<session-id>.jsonl`, and the default retention is 30 days.
+
+If you started the session with `claude --worktree`, the worktree is under `.claude/worktrees/<name>/` on a branch named `worktree-<name>`. To return the session to it, run this from the main checkout:
+
+```bash
+claude --worktree <name> --resume <session-id>
+```
+
+## How do I resume a Codex session after a restart?
+
+Codex has a `resume` command that continues an interactive session by ID or reopens the most recent chat.
+
+1. Open a terminal and `cd` to the directory where the session ran.
+2. Resume the most recent session from that directory:
+
+   ```bash
+   codex resume --last
+   ```
+
+3. For another session, run `codex resume` and choose from the picker, or pass an ID or session name: `codex resume <SESSION_ID>`.
+
+`--last` is scoped to the current working directory. Add `--all` to include sessions from other directories. If the current directory differs from the saved one, Codex asks which directory to use. The reference also says `codex resume` accepts model and sandbox overrides, but not `--worktree`. For scripted runs, `codex exec resume --last` continues the most recent exec session from the current working directory.
+
+## Can tmux bring the sessions back?
+
+Not tmux alone. tmux keeps programs running when you detach, but its server stops with the computer. The tmux-resurrect README says so directly: when you restart the computer, "You lose all the running programs, working directories, pane layouts etc."
+
+tmux-resurrect saves and restores that environment:
+
+1. Install the [Tmux Plugin Manager](https://github.com/tmux-plugins/tpm):
+
+   ```bash
+   git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+   ```
+
+2. Add the plugins to `.tmux.conf`, with the TPM line at the very bottom:
+
+   ```bash
+   set -g @plugin 'tmux-plugins/tmux-resurrect'
+   set -g @plugin 'tmux-plugins/tmux-continuum'
+   set -g @continuum-restore 'on'
+   run '~/.tmux/plugins/tpm/tpm'
+   ```
+
+   Reload with `tmux source ~/.tmux.conf`, then press **prefix + I** to install the plugins.
+
+3. Save with **prefix + Ctrl-s** before the restart. Restore with **prefix + Ctrl-r** after it.
+4. In each restored pane, run `claude --continue` or `codex resume --last`.
+
+It restores all sessions, windows, and panes in their order, the working directory of each pane, and the exact pane layouts. It restarts programs only from a short default list: `vi vim nvim emacs man less more tail top htop irssi weechat mutt`. You can add programs with the `@resurrect-processes` option, but a relaunched `claude` or `codex` is a new session. Step 4 is what brings the conversation back.
+
+[tmux-continuum](https://github.com/tmux-plugins/tmux-continuum) removes the manual save. It saves the tmux environment every 15 minutes, and `set -g @continuum-restore 'on'` restores it when the tmux server starts.
+
+## How does Paradev resume agent sessions after a restart?
+
+Paradev resumes the session for you. Per its docs, if an agent's terminal dies under it in a crash, a reboot, or a killed process, the pane relaunches the agent with its resume command, for example `claude --resume <session-id>`. The pane shows a "Resuming…" pill while it happens.
+
+The branch and directory come from the workspace. Each Paradev workspace has its own git branch, its own working directory, and its own terminal sessions, and a local project workspace is a separate git worktree. The agent resumes in the pane of the workspace it ran in, so it starts in that worktree on that branch.
+
+What the docs say about the edges:
+
+- **Only unexpected deaths qualify.** Sessions you close or kill on purpose, and agents that exited cleanly, stay down.
+- **A failed resume is visible.** The pill turns into "Failed to resume" with a **Retry** button.
+- **The agent needs an ID-based resume command.** That is the **Resume Args** field under **Settings → Agents**. The [supported agents table](https://docs.paradev.com/supported-agents) marks "Resumes after restart" as Yes for Claude, Codex, OpenCode, Grok, Cursor Agent, Copilot, Gemini, Amp, and others, and No for a few.
+- **A restart is different from a quit.** Closing the window, quitting with **⌘Q**, or installing an update does not stop agents at all. Their terminals belong to a background daemon and reattach with their scrollback. **Quit Paradev Completely** in the menu bar ends every terminal session. A restart or logout of the computer ends them too, and that is the case resume covers.
+
+You can also resume by hand. Click the copy icon in an agent terminal's header and choose **Copy agent session ID**, then:
+
+```bash
+paradev agents create --workspace <workspace-id> --agent claude --resume-session <sessionId>
+```
+
+To avoid the restart problem for long runs, put the agents on a machine that stays on. See [run coding agents on a Mac mini](/compare/run-coding-agents-on-a-mac-mini). For keeping track of many sessions at once, see [how to manage multiple coding agent sessions](/compare/manage-multiple-coding-agent-sessions).
+
+## Which route should I pick?
+
+- **One session, now:** `claude --continue` or `codex resume --last` in the right directory.
+- **You live in tmux:** tmux-resurrect with tmux-continuum, then the resume command in each pane.
+- **Several agents on several branches:** Paradev. Each session returns to its own workspace without a command.
+
+## Frequently Asked Questions
+
+### Does a restart delete my Claude Code or Codex conversation?
+
+No. Both agents save the session to disk as you work. The restart ends the process. `claude --continue` and `codex resume --last` load the saved session.
+
+### Does `claude --resume` put me back on the same branch?
+
+Not by itself. A Claude Code session is tied to a project directory, and the branch is whatever that directory has checked out. Check `git status` first. A session started with `claude --worktree` returns to its worktree when you pass `--worktree` and `--resume` together.
+
+### What is the difference between `claude --continue` and `claude --resume`?
+
+`claude --continue` reopens the most recent session in the current directory. `claude --resume` opens a picker, or resumes one session when you pass its ID or name.
+
+### Why does `codex resume --last` open the wrong session?
+
+`--last` picks the most recent session from the current working directory. Run it from the directory the session used, add `--all` to look across directories, or pass the session ID.
+
+### Do background commands and dev servers come back?
+
+No. A restart ends every process. Claude Code's docs say background Bash commands are not restored on resume. Start the dev server again, or ask the resumed agent to.
+
+### Does tmux-resurrect resume Claude Code?
+
+It restores the pane and its working directory. Its default program list does not include coding agents, and relaunching the program starts a new session. Run the agent's resume command in the restored pane.
+
+### Which agents does Paradev resume after a restart?
+
+Agents with an ID-based resume command. The supported agents table lists Claude, Codex, OpenCode, Grok, Cursor Agent, Copilot, Devin, Muse Code, Pi, Droid, Gemini, Amp, Kimi Code, Mastracode, Mistral Vibe, and Antigravity as Yes.

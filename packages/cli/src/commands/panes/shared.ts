@@ -1,5 +1,8 @@
 import { CLIError, string } from "@superset/cli-framework";
-import type { PaneLayoutOpResult } from "@superset/shared/pane-layout-ops";
+import type {
+	PaneLayoutOpResult,
+	PaneLayoutSnapshot,
+} from "@superset/shared/pane-layout-ops";
 import { PANE_SPLIT_DIRECTIONS } from "@superset/shared/pane-layout-ops";
 import type { HostServiceClient } from "../../lib/host-target";
 import { formatLayout } from "../../lib/pane-layout-format";
@@ -24,7 +27,7 @@ export async function callPanes<T>(call: () => Promise<T>): Promise<T> {
 			/No procedure found on path "?panes\./.test(error.message)
 		) {
 			throw new CLIError(
-				"This host is too old for `superset panes`",
+				"This host is too old for `paradev panes`",
 				"Update the Paradev desktop app on that host",
 			);
 		}
@@ -69,7 +72,7 @@ export async function withPaneTerminal<T>(
 		if (isTimeout(error)) {
 			throw new CLIError(
 				`The desktop app did not confirm in time; terminal ${terminalId} is kept`,
-				"Check with `superset panes list`; close it with `superset terminals close` if no pane shows it",
+				"Check with `paradev panes list`; close it with `paradev terminals close` if no pane shows it",
 			);
 		}
 		if (!options.terminal) {
@@ -95,4 +98,13 @@ export function layoutResult<T extends PaneLayoutOpResult>(
 		data: result,
 		message: `${summary}\n${formatLayout(result.layout)}`,
 	};
+}
+
+/** A desktop app older than the sidebar ops reports no sidebar. */
+export function requireSidebar(layout: PaneLayoutSnapshot, done: string): void {
+	if (layout.sidebar) return;
+	throw new CLIError(
+		`The desktop app on this host has no sidebar support; ${done}`,
+		"Update the Paradev desktop app on that host",
+	);
 }

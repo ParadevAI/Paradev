@@ -10,10 +10,62 @@
 const ACP_HARNESS_BY_PRESET: Record<string, string> = {
 	claude: "claude-acp",
 	codex: "codex-acp",
+	agy: "agy-acp",
 	opencode: "opencode-acp",
 	pi: "pi-acp",
 	pdev: "pdev-acp",
 };
+
+export type AcpStartMode = { id: string; label: string; fullAccess?: true };
+
+const ACP_START_MODES: Record<
+	string,
+	{ modes: readonly AcpStartMode[]; defaultModeId: string }
+> = {
+	"claude-acp": {
+		modes: [
+			{ id: "default", label: "Ask for approval" },
+			{ id: "acceptEdits", label: "Approve edits" },
+			{ id: "auto", label: "Approve for me" },
+			{ id: "plan", label: "Plan" },
+			{ id: "bypassPermissions", label: "Full access", fullAccess: true },
+		],
+		defaultModeId: "bypassPermissions",
+	},
+	"codex-acp": {
+		modes: [
+			{ id: "read-only", label: "Read-only" },
+			{ id: "workspace-write", label: "Workspace access" },
+			{ id: "agent", label: "Auto review" },
+			{ id: "agent-full-access", label: "Full access", fullAccess: true },
+		],
+		defaultModeId: "agent-full-access",
+	},
+	"agy-acp": {
+		modes: [
+			{ id: "default", label: "Ask for approval" },
+			{ id: "accept-edits", label: "Approve edits" },
+			{ id: "auto", label: "Approve for me" },
+			{ id: "plan", label: "Plan" },
+		],
+		defaultModeId: "auto",
+	},
+	"pdev-acp": {
+		modes: [
+			{ id: "default", label: "Ask for approval" },
+			{ id: "auto", label: "Approve for me" },
+			{ id: "bypassPermissions", label: "Full access", fullAccess: true },
+		],
+		defaultModeId: "bypassPermissions",
+	},
+};
+
+export function acpStartModes(
+	presetId: string | null | undefined,
+): { modes: readonly AcpStartMode[]; defaultModeId: string } | undefined {
+	const harness = acpHarnessForPreset(presetId);
+	return harness ? ACP_START_MODES[harness] : undefined;
+}
 
 /** Harness ids from before ACP, still on old sessions. Display only. */
 const LEGACY_PRESET_BY_HARNESS: Record<string, string> = {

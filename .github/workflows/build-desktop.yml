@@ -27,13 +27,18 @@ on:
         required: false
         type: number
         default: 30
+      environment:
+        description: "GitHub environment the build reads its secrets from"
+        required: false
+        type: string
+        default: production
 
 jobs:
   build-macos:
     name: Build - macOS (${{ matrix.arch }})
     runs-on: macos-latest
-    timeout-minutes: 60
-    environment: production
+    timeout-minutes: 90
+    environment: ${{ inputs.environment }}
 
     strategy:
       fail-fast: false
@@ -98,14 +103,15 @@ jobs:
           NEXT_PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GH_CLIENT_ID: ${{ secrets.GH_CLIENT_ID }}
-          NEXT_PUBLIC_WEB_URL: ${{ secrets.NEXT_PUBLIC_WEB_URL }}
-          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_WEB_URL: ${{ secrets.DESKTOP_WEB_URL || secrets.NEXT_PUBLIC_WEB_URL }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.DESKTOP_API_URL || secrets.NEXT_PUBLIC_API_URL }}
           NEXT_PUBLIC_DOCS_URL: ${{ secrets.NEXT_PUBLIC_DOCS_URL }}
           NEXT_PUBLIC_ROOT_DOMAIN: ${{ secrets.NEXT_PUBLIC_ROOT_DOMAIN }}
           DESKTOP_DISPLAY_NAME: ${{ secrets.DESKTOP_DISPLAY_NAME }}
           NEXT_PUBLIC_STREAMS_URL: ${{ secrets.NEXT_PUBLIC_STREAMS_URL }}
           SENTRY_DSN_DESKTOP: ${{ secrets.SENTRY_DSN_DESKTOP }}
           SENTRY_DSN_HOST_SERVICE: ${{ secrets.SENTRY_DSN_HOST_SERVICE }}
+          SAZABI_OTLP_URL_HOST_SERVICE: ${{ secrets.SAZABI_OTLP_URL_HOST_SERVICE }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           RELAY_URL: ${{ secrets.RELAY_URL }}
           REALTIME_URL: ${{ secrets.REALTIME_URL }}
@@ -210,18 +216,21 @@ jobs:
         run: |
           APP_DIR=$(find release -maxdepth 2 -name "*.app" -type d | head -1)
           UNPACKED="$APP_DIR/Contents/Resources/app.asar.unpacked/node_modules"
-          # @ast-grep/napi is the arch-specific native package copy-native-modules
-          # resolves for the *target* arch (fetching from npm and failing hard if
-          # it cannot), so its absence here means a genuine cross-arch packaging
-          # miss rather than a package we only copy opportunistically.
-          PKG_DIR="$UNPACKED/@ast-grep/napi-darwin-${{ matrix.arch }}"
-          BINDING=$(find "$PKG_DIR" -name '*.node' 2>/dev/null | head -1)
-          test -n "$BINDING" || {
-            echo "::error::@ast-grep/napi native binding missing from packaged app — Intel/arm launch will crash. Expected a .node in: $PKG_DIR"
-            ls -la "$UNPACKED/@ast-grep" 2>/dev/null || echo "  (no @ast-grep directory in app.asar.unpacked)"
+          EXPECTED_ARCH=$([ "${{ matrix.arch }}" = "x64" ] && echo x86_64 || echo arm64)
+          test -f "$UNPACKED/better-sqlite3/build/Release/better_sqlite3.node" || {
+            echo "::error::better-sqlite3 native binding missing from packaged app."
             exit 1
           }
-          echo "OK: bundled $BINDING ($(du -h "$BINDING" | cut -f1))"
+          WRONG=0
+          while IFS= read -r BINDING; do
+            if lipo -archs "$BINDING" | grep -qw "$EXPECTED_ARCH"; then
+              echo "OK: $EXPECTED_ARCH ${BINDING#"$UNPACKED"/}"
+            else
+              echo "::error::${BINDING#"$UNPACKED"/} is $(lipo -archs "$BINDING"), expected $EXPECTED_ARCH — it will fail to load."
+              WRONG=1
+            fi
+          done < <(find "$UNPACKED" -path "*/build/Release/*.node")
+          exit "$WRONG"
 
       - name: Upload DMG artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -254,10 +263,28 @@ jobs:
   build-linux:
     name: Build - Linux (x64)
     runs-on: ubuntu-latest
+    # Native modules link against the build system's glibc and libstdc++, so
+    # build on the oldest distro in apps/desktop/scripts/linux-libc-floor.ts.
+    container:
+      image: ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
     timeout-minutes: 60
-    environment: production
+    environment: ${{ inputs.environment }}
+    # GCC 11 and 12 cannot parse Electron's V8 headers. Clang keeps jammy's
+    # libstdc++, where a newer GCC would add GLIBCXX symbols past the floor.
+    env:
+      CC: clang-15
+      CXX: clang++-15
 
     steps:
+      - name: Install build tools
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git curl unzip xz-utils binutils \
+            python3 make clang-15 pkg-config libx11-dev libxkbfile-dev
+
       - name: Checkout code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
@@ -266,6 +293,11 @@ jobs:
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: .bun-version
+
+      - name: Setup Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
 
       - name: Cache dependencies
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -278,9 +310,6 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen --ignore-scripts
-
-      - name: Install Linux native build deps
-        run: sudo apt-get update && sudo apt-get install -y libx11-dev libxkbfile-dev
 
       - name: Install desktop native dependencies
         working-directory: apps/desktop
@@ -316,14 +345,15 @@ jobs:
           NEXT_PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GH_CLIENT_ID: ${{ secrets.GH_CLIENT_ID }}
-          NEXT_PUBLIC_WEB_URL: ${{ secrets.NEXT_PUBLIC_WEB_URL }}
-          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_WEB_URL: ${{ secrets.DESKTOP_WEB_URL || secrets.NEXT_PUBLIC_WEB_URL }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.DESKTOP_API_URL || secrets.NEXT_PUBLIC_API_URL }}
           NEXT_PUBLIC_DOCS_URL: ${{ secrets.NEXT_PUBLIC_DOCS_URL }}
           NEXT_PUBLIC_ROOT_DOMAIN: ${{ secrets.NEXT_PUBLIC_ROOT_DOMAIN }}
           DESKTOP_DISPLAY_NAME: ${{ secrets.DESKTOP_DISPLAY_NAME }}
           NEXT_PUBLIC_STREAMS_URL: ${{ secrets.NEXT_PUBLIC_STREAMS_URL }}
           SENTRY_DSN_DESKTOP: ${{ secrets.SENTRY_DSN_DESKTOP }}
           SENTRY_DSN_HOST_SERVICE: ${{ secrets.SENTRY_DSN_HOST_SERVICE }}
+          SAZABI_OTLP_URL_HOST_SERVICE: ${{ secrets.SAZABI_OTLP_URL_HOST_SERVICE }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           RELAY_URL: ${{ secrets.RELAY_URL }}
           REALTIME_URL: ${{ secrets.REALTIME_URL }}
@@ -337,6 +367,10 @@ jobs:
         env:
           DESKTOP_DISPLAY_NAME: ${{ secrets.DESKTOP_DISPLAY_NAME }}
         run: bun run package -- --publish never --config ${{ inputs.electron_builder_config }}
+
+      - name: Check packaged binaries against the glibc floor
+        working-directory: apps/desktop
+        run: bun run scripts/check-linux-glibc.ts release/linux-unpacked
 
       - name: Verify Linux AppImage + update manifest exist
         working-directory: apps/desktop
@@ -366,6 +400,10 @@ jobs:
             exit 1
           fi
           "$PDEV_BIN" --version
+
+      - name: Check deb has no world-writable paths
+        working-directory: apps/desktop
+        run: bash scripts/check-deb-file-modes.sh release/*.deb
 
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

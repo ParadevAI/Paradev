@@ -5,9 +5,10 @@ import { getPresetById } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
 import { awaitAttachmentUploads } from "@/lib/attachments/upload";
 import { useSession } from "@/lib/auth/client";
@@ -24,13 +25,13 @@ import {
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
 import { useAttachmentUploads } from "@/screens/(authenticated)/hooks/useAttachmentUploads";
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
+import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAttachments";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
-import { useCreateCloudWorkspace } from "./hooks/useCreateCloudWorkspace";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "./stores/newSessionPreferencesStore";
 
@@ -72,6 +73,14 @@ export function NewChatWidget({
 	// What was typed here last time, pinned at mount: a starting value handed to
 	// the composer as it is set up, never a binding.
 	const [initialDraft] = useState(() => draft.readText());
+	const refused = usePendingCloudCreatesStore(
+		(state) => state.byId[HOME_DRAFT_KEY]?.draft,
+	);
+	useEffect(() => {
+		if (!refused) return;
+		composerRef.current?.appendDraft(refused);
+		usePendingCloudCreatesStore.getState().put(HOME_DRAFT_KEY, { draft: null });
+	}, [refused]);
 
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
 	const targetKey = useNewSessionPreferencesStore((state) => state.targetKey);
@@ -80,12 +89,17 @@ export function NewChatWidget({
 		(state) => state.setBaseBranch,
 	);
 
-	const { targets, defaultTarget } = useNewChatTargets(workspaces);
+	const {
+		targets,
+		defaultTarget,
+		isResolving: targetsResolving,
+	} = useNewChatTargets(workspaces);
 	const selectedTarget =
 		targets.find((target) => target.key === targetKey) ?? defaultTarget;
+	const awaitingTarget = !selectedTarget && targetsResolving;
 	const isCloudTarget = selectedTarget?.kind === "cloud";
 	const isSessionTarget = selectedTarget?.projectId === null;
-	const cloudScope = useWorkspaceScope() === "cloud";
+	const cloudOnlyScope = useWorkspaceScope() === "cloud";
 	const { environment: selectedEnvironment, repository: cloudRepository } =
 		useCloudCreateSelection();
 
@@ -151,7 +165,15 @@ export function NewChatWidget({
 	const launchPresetId = selectedAgent
 		? agentLaunchPresetId(selectedAgent)
 		: agentId;
-	const launch = useAgentLaunchPreferences(launchPresetId);
+	const launch = useAgentLaunchPreferences(launchPresetId, {
+		hostUrl: selectedTarget?.hostUrl,
+		projectId: isCloudTarget
+			? undefined
+			: (selectedTarget?.projectId ?? undefined),
+		onlyForPick: true,
+		agent:
+			selectedAgent && "id" in selectedAgent ? selectedAgent.id : undefined,
+	});
 	const model = launch.model?.id ?? null;
 	const effort = launch.effort?.id ?? null;
 	// One dropdown after the agent, naming the model; the sheet it opens also
@@ -159,7 +181,7 @@ export function NewChatWidget({
 	// and one with neither shows nothing.
 	const launchOptionLabel =
 		launch.models !== undefined
-			? (launch.model?.label ?? t({ message: "Default model" }))
+			? (launch.model?.label ?? t({ message: "Default" }))
 			: launch.efforts.length > 0
 				? (launch.effort?.label ?? t({ message: "Default effort" }))
 				: null;
@@ -194,9 +216,8 @@ export function NewChatWidget({
 		createTerminalWorkspace.isPending ||
 		createCloudWorkspace.isPending;
 
-	// Once the new workspace is open, not once its create settles: a host create
-	// that fails or times out is retried from that screen with its own copy of
-	// the input. The native `clear()` reaches only its own text — the tray is
+	// A create resets once its workspace is open, where a failure is retried;
+	// a cloud create that fails before it opens keeps the draft. The native `clear()` reaches only its own text — the tray is
 	// React Native's — so both are cleared here.
 	const resetComposer = () => {
 		setBaseBranch(null);
@@ -204,10 +225,16 @@ export function NewChatWidget({
 		draft.clear();
 	};
 
+	const heldMessage = useRef<PromptInputMessage | null>(null);
+
 	const submit = async (message: PromptInputMessage) => {
 		if (sending.current) return;
 		sending.current = true;
 		setIsHoldingSend(true);
+		if (awaitingTarget) {
+			heldMessage.current = message;
+			return;
+		}
 		try {
 			await send(message);
 		} finally {
@@ -215,6 +242,21 @@ export function NewChatWidget({
 			setIsHoldingSend(false);
 		}
 	};
+
+	const sendHeldMessage = useEffectEvent(async () => {
+		const message = heldMessage.current;
+		if (!message) return;
+		heldMessage.current = null;
+		try {
+			await send(message);
+		} finally {
+			sending.current = false;
+			setIsHoldingSend(false);
+		}
+	});
+	useEffect(() => {
+		if (!awaitingTarget) void sendHeldMessage();
+	}, [awaitingTarget]);
 
 	const send = async (message: PromptInputMessage) => {
 		posthog.capture("chat_message_sent", {
@@ -263,7 +305,7 @@ export function NewChatWidget({
 					effort,
 					message,
 					attachmentFileIds,
-					onOpened: resetComposer,
+					onCreated: resetComposer,
 				})
 				.catch(() => {});
 			return;
@@ -288,18 +330,23 @@ export function NewChatWidget({
 	// structure yet, so the chip is the place itself. The repo it clones comes
 	// from the environment.
 	const headerChips = [
-		cloudScope
-			? {
-					id: "project",
-					label: t({ message: "Cloud" }),
-				}
-			: {
-					id: "project",
-					label: selectedTarget?.projectName ?? t({ message: "No project" }),
-					avatar: !isSessionTarget,
-					iconUri: selectedTarget?.projectIconUrl ?? undefined,
-				},
-		...(cloudScope
+		...(awaitingTarget
+			? []
+			: [
+					isCloudTarget
+						? {
+								id: "project",
+								label: t({ message: "Cloud" }),
+							}
+						: {
+								id: "project",
+								label:
+									selectedTarget?.projectName ?? t({ message: "No project" }),
+								avatar: !isSessionTarget,
+								iconUri: selectedTarget?.projectIconUrl ?? undefined,
+							},
+				]),
+		...(isCloudTarget
 			? [
 					{
 						id: "environment",
@@ -354,6 +401,12 @@ export function NewChatWidget({
 					params: {
 						presetId: launchPresetId,
 						agentLabel: selectedAgent?.label ?? "",
+						hostUrl: selectedTarget?.hostUrl ?? "",
+						projectId: isCloudTarget ? "" : (selectedTarget?.projectId ?? ""),
+						agent:
+							(selectedAgent && "id" in selectedAgent
+								? selectedAgent.id
+								: undefined) ?? launchPresetId,
 					},
 				});
 			}}
@@ -387,7 +440,7 @@ export function NewChatWidget({
 				});
 			}}
 			onChipPress={(id) => {
-				if (id === "project" && cloudScope) return;
+				if (id === "project" && cloudOnlyScope) return;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 				if (id === "environment") {
 					router.push("/(authenticated)/(home)/new-session/environment");

@@ -25,7 +25,7 @@ import {
 	sql,
 } from "drizzle-orm";
 import { userError } from "../../i18n-error";
-import { protectedProcedure } from "../../trpc";
+import { personProcedure } from "../../trpc";
 import { orgDevIds } from "../agent/access";
 import {
 	assertCanManage,
@@ -43,6 +43,10 @@ import {
 	orgMemberIds,
 	peopleAmong,
 } from "./members";
+import {
+	appendMembershipMessages,
+	publishMembershipMessages,
+} from "./membership-messages";
 import { publishToUsers } from "./publish";
 import { hasUnreadSql, mentionCountSql, publishReadState } from "./read-state";
 import {
@@ -196,7 +200,7 @@ function summary(access: ChannelAccess, memberCount: number) {
 }
 
 export const channelRouter = {
-	list: protectedProcedure
+	list: personProcedure
 		.input(listChannelsSchema)
 		.query(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -237,29 +241,27 @@ export const channelRouter = {
 				.orderBy(asc(channels.name));
 		}),
 
-	get: protectedProcedure
-		.input(channelIdSchema)
-		.query(async ({ ctx, input }) => {
-			const access = await loadChannelAccess(
-				ctx.session.user.id,
-				input.channelId,
-			);
-			const [people, devs] = await Promise.all([
-				channelMemberIds(access.channel.id),
-				channelDevs(access.channel.id),
-			]);
-			return summary(access, people.length + devs.length);
-		}),
+	get: personProcedure.input(channelIdSchema).query(async ({ ctx, input }) => {
+		const access = await loadChannelAccess(
+			ctx.session.user.id,
+			input.channelId,
+		);
+		const [people, devs] = await Promise.all([
+			channelMemberIds(access.channel.id),
+			channelDevs(access.channel.id),
+		]);
+		return summary(access, people.length + devs.length);
+	}),
 
 	/** People and Devs; `kind` says which. */
-	members: protectedProcedure
+	members: personProcedure
 		.input(channelIdSchema)
 		.query(async ({ ctx, input }) => {
 			await loadChannelAccess(ctx.session.user.id, input.channelId);
 			return listChannelMembers(input.channelId);
 		}),
 
-	create: protectedProcedure
+	create: personProcedure
 		.input(createChannelSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -270,7 +272,7 @@ export const channelRouter = {
 				input.memberIds.filter((id) => id !== userId),
 			);
 			try {
-				const channel = await dbWs.transaction(async (tx) => {
+				const { channel, joined } = await dbWs.transaction(async (tx) => {
 					const [row] = await tx
 						.insert(channels)
 						.values({
@@ -288,7 +290,15 @@ export const channelRouter = {
 							{ channelId: row.id, actorId: userId, role: "admin" as const },
 							...invited.all.map((actorId) => ({ channelId: row.id, actorId })),
 						]);
-					return row;
+					const joined = await appendMembershipMessages(tx, row.id, [
+						{ actorId: userId, subtype: "channel_join" },
+						...invited.all.map((actorId) => ({
+							actorId,
+							subtype: "channel_join" as const,
+							inviterId: userId,
+						})),
+					]);
+					return { channel: row, joined };
 				});
 				const listeners =
 					input.visibility === "public"
@@ -298,6 +308,7 @@ export const channelRouter = {
 					type: "channels.changed",
 					organizationId: input.organizationId,
 				});
+				await publishMembershipMessages(channel.id, joined);
 				return { id: channel.id, name: channel.name };
 			} catch (error) {
 				if (isUniqueViolation(error)) throw nameTaken();
@@ -305,7 +316,7 @@ export const channelRouter = {
 			}
 		}),
 
-	update: protectedProcedure
+	update: personProcedure
 		.input(updateChannelSchema)
 		.mutation(async ({ ctx, input }) => {
 			const access = await loadChannelAccess(
@@ -337,7 +348,7 @@ export const channelRouter = {
 			return { id: access.channel.id };
 		}),
 
-	archive: protectedProcedure
+	archive: personProcedure
 		.input(channelIdSchema)
 		.mutation(async ({ ctx, input }) => {
 			const access = await loadChannelAccess(
@@ -353,7 +364,7 @@ export const channelRouter = {
 			return { id: access.channel.id };
 		}),
 
-	join: protectedProcedure
+	join: personProcedure
 		.input(channelIdSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -367,33 +378,48 @@ export const channelRouter = {
 					i18nKey: "serverError.channel.cannotJoinPrivate",
 				});
 			}
-			await db
-				.insert(channelMembers)
-				.values({
-					channelId: access.channel.id,
-					actorId: userId,
-					lastReadSeq: access.channel.lastSeq,
-				})
-				.onConflictDoNothing();
+			const joined = await dbWs.transaction(async (tx) => {
+				const [member] = await tx
+					.insert(channelMembers)
+					.values({
+						channelId: access.channel.id,
+						actorId: userId,
+						lastReadSeq: access.channel.lastSeq,
+					})
+					.onConflictDoNothing()
+					.returning({ actorId: channelMembers.actorId });
+				if (!member) return [];
+				return appendMembershipMessages(tx, access.channel.id, [
+					{ actorId: userId, subtype: "channel_join" },
+				]);
+			});
 			await notifyMembers(access, [userId]);
+			await publishMembershipMessages(access.channel.id, joined);
 			return { id: access.channel.id };
 		}),
 
-	leave: protectedProcedure
+	leave: personProcedure
 		.input(channelIdSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
 			const access = await loadChannelAccess(userId, input.channelId);
 			if (!access.membership) return { id: access.channel.id };
 			await assertNotLastAdmin(access, userId);
-			await db
-				.delete(channelMembers)
-				.where(
-					and(
-						eq(channelMembers.channelId, access.channel.id),
-						eq(channelMembers.actorId, userId),
-					),
-				);
+			const left = await dbWs.transaction(async (tx) => {
+				const removed = await tx
+					.delete(channelMembers)
+					.where(
+						and(
+							eq(channelMembers.channelId, access.channel.id),
+							eq(channelMembers.actorId, userId),
+						),
+					)
+					.returning({ actorId: channelMembers.actorId });
+				if (removed.length === 0) return [];
+				return appendMembershipMessages(tx, access.channel.id, [
+					{ actorId: userId, subtype: "channel_leave" },
+				]);
+			});
 			const [remaining] = await db
 				.select({ value: count() })
 				.from(channelMembers)
@@ -415,10 +441,11 @@ export const channelRouter = {
 					.where(eq(channels.id, access.channel.id));
 			}
 			await notifyMembers(access, [userId]);
+			await publishMembershipMessages(access.channel.id, left, [userId]);
 			return { id: access.channel.id };
 		}),
 
-	addMembers: protectedProcedure
+	addMembers: personProcedure
 		.input(addMembersSchema)
 		.mutation(async ({ ctx, input }) => {
 			const access = await loadChannelAccess(
@@ -437,21 +464,37 @@ export const channelRouter = {
 				access.channel.organizationId,
 				input.actorIds,
 			);
-			await db
-				.insert(channelMembers)
-				.values(
-					added.all.map((actorId) => ({
-						channelId: access.channel.id,
-						actorId,
-						lastReadSeq: access.channel.lastSeq,
-					})),
-				)
-				.onConflictDoNothing();
+			const joined = await dbWs.transaction(async (tx) => {
+				const inserted = await tx
+					.insert(channelMembers)
+					.values(
+						added.all.map((actorId) => ({
+							channelId: access.channel.id,
+							actorId,
+							lastReadSeq: access.channel.lastSeq,
+						})),
+					)
+					.onConflictDoNothing()
+					.returning({ actorId: channelMembers.actorId });
+				const isNew = new Set(inserted.map((row) => row.actorId));
+				return appendMembershipMessages(
+					tx,
+					access.channel.id,
+					added.all
+						.filter((actorId) => isNew.has(actorId))
+						.map((actorId) => ({
+							actorId,
+							subtype: "channel_join" as const,
+							inviterId: ctx.session.user.id,
+						})),
+				);
+			});
 			await notifyMembers(access, added.people);
+			await publishMembershipMessages(access.channel.id, joined);
 			return { added: added.all.length };
 		}),
 
-	removeMember: protectedProcedure
+	removeMember: personProcedure
 		.input(memberSchema)
 		.mutation(async ({ ctx, input }) => {
 			const access = await loadChannelAccess(
@@ -461,19 +504,31 @@ export const channelRouter = {
 			assertCanManage(access);
 			assertNotArchived(access);
 			await assertNotLastAdmin(access, input.actorId);
-			await db
-				.delete(channelMembers)
-				.where(
-					and(
-						eq(channelMembers.channelId, access.channel.id),
-						eq(channelMembers.actorId, input.actorId),
-					),
-				);
+			const left = await dbWs.transaction(async (tx) => {
+				const removed = await tx
+					.delete(channelMembers)
+					.where(
+						and(
+							eq(channelMembers.channelId, access.channel.id),
+							eq(channelMembers.actorId, input.actorId),
+						),
+					)
+					.returning({ actorId: channelMembers.actorId });
+				if (removed.length === 0) return [];
+				return appendMembershipMessages(tx, access.channel.id, [
+					{
+						actorId: input.actorId,
+						subtype: "channel_leave",
+						inviterId: ctx.session.user.id,
+					},
+				]);
+			});
 			await notifyMembers(access, [input.actorId]);
+			await publishMembershipMessages(access.channel.id, left, [input.actorId]);
 			return { actorId: input.actorId };
 		}),
 
-	setRole: protectedProcedure
+	setRole: personProcedure
 		.input(setRoleSchema)
 		.mutation(async ({ ctx, input }) => {
 			const access = await loadChannelAccess(
@@ -505,7 +560,7 @@ export const channelRouter = {
 			return { actorId: input.actorId, role: input.role };
 		}),
 
-	setNotify: protectedProcedure
+	setNotify: personProcedure
 		.input(setNotifySchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -521,7 +576,7 @@ export const channelRouter = {
 			return { notify: input.notify };
 		}),
 
-	setSuppressBroadcasts: protectedProcedure
+	setSuppressBroadcasts: personProcedure
 		.input(setSuppressBroadcastsSchema)
 		.mutation(async ({ ctx, input }) => {
 			await db
@@ -536,7 +591,7 @@ export const channelRouter = {
 			return { suppressBroadcasts: input.suppressBroadcasts };
 		}),
 
-	setMuted: protectedProcedure
+	setMuted: personProcedure
 		.input(setMutedSchema)
 		.mutation(async ({ ctx, input }) => {
 			await db
@@ -552,7 +607,7 @@ export const channelRouter = {
 		}),
 
 	/** Moves the read point forward only; without `seq`, to the newest message. */
-	markRead: protectedProcedure
+	markRead: personProcedure
 		.input(markReadSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -576,7 +631,7 @@ export const channelRouter = {
 	 * read point moves back to before the newest earlier message from
 	 * someone else, as there is nothing of yours to read.
 	 */
-	markUnread: protectedProcedure
+	markUnread: personProcedure
 		.input(messageIdSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
@@ -624,7 +679,7 @@ export const channelRouter = {
 		}),
 
 	/** Shift+Esc: every channel and followed thread in the organization. */
-	markAllRead: protectedProcedure
+	markAllRead: personProcedure
 		.input(listChannelsSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;

@@ -25,8 +25,12 @@ const pool = new Pool({ connectionString: env.DATABASE_URL });
 
 // node-postgres emits a dropped connection as an "error" event; with no listener it
 // crashes the process. The pending query or transaction still rejects with it.
+// Log the message only: the error object holds the whole client.
 const logConnectionError = (error: unknown) =>
-	console.warn("[db] pooled connection error", error);
+	console.warn(
+		"[db] pooled connection error",
+		error instanceof Error ? error.message : String(error),
+	);
 pool.on("error", logConnectionError);
 pool.on("connect", (client: PoolClient) =>
 	client.on("error", logConnectionError),

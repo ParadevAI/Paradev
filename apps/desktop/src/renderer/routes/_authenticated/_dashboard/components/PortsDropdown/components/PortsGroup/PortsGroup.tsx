@@ -1,5 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Collapsible,
 	CollapsibleContent,
@@ -12,7 +13,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { LuChevronRight, LuLoaderCircle, LuX } from "react-icons/lu";
 import { useDashboardSidebarPortKill } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortKill";
 import type { DashboardSidebarPortGroup } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortsData";
-import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { STROKE_WIDTH } from "renderer/screens/main/components/WorkspaceSidebar/constants";
 import { usePortsStore } from "renderer/stores/ports";
 import { PortRow } from "../PortRow";
@@ -38,7 +39,7 @@ export function PortsGroup({ group, onNavigate }: PortsGroupProps) {
 	const toggleCollapsed = usePortsStore((s) => s.toggleWorkspaceCollapsed);
 
 	const handleWorkspaceClick = () => {
-		void navigateToV2Workspace(group.workspaceId, navigate);
+		void navigateToWorkspace(group.workspaceId, navigate);
 		onNavigate();
 	};
 
@@ -116,7 +117,8 @@ export function PortsGroup({ group, onNavigate }: PortsGroupProps) {
 							className="ml-auto shrink-0 rounded p-0.5 text-muted-foreground opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-hover/wsheader:opacity-100 disabled:pointer-events-none disabled:opacity-60"
 						>
 							{isPending ? (
-								<LuLoaderCircle
+								<SpinningIcon
+									icon={LuLoaderCircle}
 									className="size-3 animate-spin"
 									strokeWidth={STROKE_WIDTH}
 								/>

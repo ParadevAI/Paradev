@@ -23,15 +23,15 @@ import {
 import { deriveTerminalAgentStatus } from "renderer/hooks/host-service/useTerminalAgentStatuses";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { refreshQuery } from "renderer/lib/refreshQuery";
+import { deriveWorkspaceStatus } from "renderer/routes/_authenticated/_dashboard/utils/deriveWorkspaceStatus";
+import { onHostReconnect } from "renderer/routes/_authenticated/_dashboard/utils/onHostReconnect";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
-import { useV2NotificationStore } from "renderer/stores/v2-notifications";
-import {
-	type ActivePaneStatus,
-	getHighestPriorityStatus,
-	type PaneStatus,
-} from "shared/tabs-types";
+import { useNotificationStore } from "renderer/stores/notifications";
+import type { ActivePaneStatus, PaneStatus } from "shared/tabs-types";
 
-export interface SidebarWorkspaceStatusEntry {
+interface SidebarWorkspaceStatusEntry {
 	/** Highest-priority attention status across the workspace's terminals. */
 	status: ActivePaneStatus | null;
 	/** Manual unread mark, or any terminal in review/failed. */
@@ -143,6 +143,14 @@ interface WorkspaceStatusTarget {
 	hostUrl: string | null;
 }
 
+const BINDING_QUERY_PROPS: "data"[] = ["data"];
+
+function combineBindingRows(
+	results: { data?: TerminalAgentBinding[] }[],
+): (TerminalAgentBinding[] | undefined)[] {
+	return results.map((result) => result.data);
+}
+
 function mapsShallowEqual<Value>(
 	left: ReadonlyMap<string, Value>,
 	right: ReadonlyMap<string, Value>,
@@ -177,7 +185,7 @@ function entriesEqual(
  * subscriptions for every visible workspace, replacing the per-row copies
  * (~4 query observers + 2 bus listeners per row). Query keys, fetch shape,
  * and staleTime match useTerminalAgentBindings exactly, so the react-query
- * cache semantics (and consumers like useV2AttentionWorkspaceCount, which
+ * cache semantics (and consumers like useAttentionWorkspaceCount, which
  * aggregates over these keys) are unchanged — this reduces subscription
  * fan-out, not fetches.
  */
@@ -210,7 +218,7 @@ export function DashboardSidebarWorkspaceStatusProvider({
 			),
 		[workspaces],
 	);
-	const workspaceSeenAt = useV2NotificationStore(
+	const workspaceSeenAt = useNotificationStore(
 		(state) => state.workspaceSeenAt,
 	);
 
@@ -247,14 +255,13 @@ export function DashboardSidebarWorkspaceStatusProvider({
 		queries: targets.map((target) => ({
 			queryKey: getTerminalAgentBindingsQueryKey(target.workspaceId),
 			enabled: target.hostUrl !== null,
-			queryFn: () => {
-				if (!target.hostUrl) return [] as TerminalAgentBinding[];
-				return getHostServiceClientByUrl(
-					target.hostUrl,
-				).terminalAgents.listByWorkspace.query({
-					workspaceId: target.workspaceId,
-				});
-			},
+			queryFn: hostQueryFn(target.hostUrl, (hostUrl) =>
+				getHostServiceClientByUrl(hostUrl).terminalAgents.listByWorkspace.query(
+					{
+						workspaceId: target.workspaceId,
+					},
+				),
+			),
 			// Lifecycle events invalidate for instant updates; the finite
 			// staleTime lets focus/remount refetches self-heal any staleness
 			// from events missed while the WS was down (host restart, sleep).
@@ -266,8 +273,9 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				query.state.data?.some((binding) => binding.subagents?.length)
 					? 60_000
 					: false,
+			notifyOnChangeProps: BINDING_QUERY_PROPS,
 		})),
-		combine: (results) => results.map((result) => result.data),
+		combine: combineBindingRows,
 	});
 
 	// One lifecycle subscription pass for the whole sidebar (the per-row
@@ -307,6 +315,14 @@ export function DashboardSidebarWorkspaceStatusProvider({
 				bus.on("terminal:lifecycle", workspaceId, invalidateBindings),
 			);
 		}
+		cleanups.push(
+			onHostReconnect(targets, getHostEventBus, (workspaceId) =>
+				refreshQuery(
+					queryClient,
+					getTerminalAgentBindingsQueryKey(workspaceId),
+				),
+			),
+		);
 
 		return () => {
 			for (const cleanup of cleanups) cleanup();
@@ -334,10 +350,8 @@ export function DashboardSidebarWorkspaceStatusProvider({
 		enabled: activeWorkspaceId !== null,
 	});
 
-	const manualUnread = useV2NotificationStore((state) => state.manualUnread);
-	const terminalSeenAt = useV2NotificationStore(
-		(state) => state.terminalSeenAt,
-	);
+	const manualUnread = useNotificationStore((state) => state.manualUnread);
+	const terminalSeenAt = useNotificationStore((state) => state.terminalSeenAt);
 
 	const previousEntriesRef = useRef(
 		new Map<string, SidebarWorkspaceStatusEntry>(),
@@ -360,35 +374,17 @@ export function DashboardSidebarWorkspaceStatusProvider({
 					}),
 				);
 			}
-			const hasManualUnread = Boolean(manualUnread[target.workspaceId]);
-			let hasAttentionTerminal = false;
-			for (const status of statuses.values()) {
-				if (status === "review" || status === "failed") {
-					hasAttentionTerminal = true;
-					break;
-				}
-			}
 			const report =
 				target.hostUrl === null
 					? reportedByWorkspaceId.get(target.workspaceId)
 					: undefined;
-			const reported =
-				report?.status === "review" &&
-				report.at !== null &&
-				(workspaceSeenAt[target.workspaceId] ?? 0) >= report.at
-					? null
-					: (report?.status ?? null);
 			const candidate: SidebarWorkspaceStatusEntry = {
-				status: getHighestPriorityStatus([
-					hasManualUnread ? "review" : undefined,
-					reported ?? undefined,
-					...statuses.values(),
-				]),
-				isUnread:
-					hasManualUnread ||
-					hasAttentionTerminal ||
-					reported === "review" ||
-					reported === "failed",
+				...deriveWorkspaceStatus({
+					terminalStatuses: statuses.values(),
+					hasManualUnread: Boolean(manualUnread[target.workspaceId]),
+					report,
+					seenAt: workspaceSeenAt[target.workspaceId],
+				}),
 				bindings,
 				statuses,
 				diffStats:
@@ -475,10 +471,10 @@ export function useMarkSidebarWorkspaceTerminalsSeen(
 	workspaceId: string,
 ): () => void {
 	const store = useSidebarWorkspaceStatusStore();
-	const markTerminalSeen = useV2NotificationStore(
+	const markTerminalSeen = useNotificationStore(
 		(state) => state.markTerminalSeen,
 	);
-	const markWorkspaceSeen = useV2NotificationStore(
+	const markWorkspaceSeen = useNotificationStore(
 		(state) => state.markWorkspaceSeen,
 	);
 	return useCallback(() => {

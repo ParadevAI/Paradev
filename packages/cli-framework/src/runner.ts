@@ -126,6 +126,10 @@ export function formatError(
 	if (error instanceof CLIError) {
 		return { message: error.message, hint: error.suggestion };
 	}
+	if (error instanceof Error && "hint" in error) {
+		const { hint } = error;
+		if (typeof hint === "string") return { message: error.message, hint };
+	}
 	if (error instanceof Error) {
 		const trpcError = error as Error & {
 			code?: string;
@@ -149,7 +153,7 @@ export function formatError(
 			const tier = requiredPlan === "enterprise" ? "Enterprise" : "Pro";
 			return {
 				message: error.message,
-				hint: `Needs the ${tier} plan. Upgrade at https://superset.sh/pricing, or in the app under Settings → Billing.`,
+				hint: `Needs the ${tier} plan. Upgrade at https://paradev.com/pricing, or in the app under Settings → Billing.`,
 			};
 		}
 		if (code === "NOT_FOUND") {

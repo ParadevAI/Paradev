@@ -5,7 +5,11 @@ import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { RoadmapBoard } from "./components/RoadmapBoard";
 
@@ -20,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"See what we're building now, what's coming next, and where Paradev is headed.",
+				"See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps.",
 		}),
 	);
 	return {
@@ -30,12 +34,12 @@ export async function generateMetadata(): Promise<Metadata> {
 			canonical: localeUrl(lang, "/roadmap"),
 			languages: localizedAlternates(lang, "/roadmap").languages,
 		},
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${title} | ${BRAND.NAME}`,
 			description: description,
 			url: localeUrl(lang, "/roadmap"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: `${title} | ${BRAND.NAME}`,

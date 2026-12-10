@@ -3,7 +3,12 @@ import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import remarkGfm from "remark-gfm";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import {
 	ArticleJsonLd,
@@ -84,7 +89,11 @@ export default async function BlogPostPage({ params }: PageProps) {
 			/>
 			{faqItems.length > 0 && <FAQPageJsonLd items={faqItems} />}
 			<BlogPostLayout post={post} toc={toc} relatedPosts={relatedPosts}>
-				<MDXRemote source={post.content} components={mdxComponents} />
+				<MDXRemote
+					source={post.content}
+					components={mdxComponents}
+					options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }}
+				/>
 			</BlogPostLayout>
 		</main>
 	);
@@ -115,7 +124,7 @@ export async function generateMetadata({
 		...(post.keywords &&
 			post.keywords.length > 0 && { keywords: post.keywords }),
 		alternates: localizedAlternates(lang, `/blog/${slug}`),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: post.title,
 			description: post.description,
 			type: "article",
@@ -125,7 +134,7 @@ export async function generateMetadata({
 			modifiedTime: post.lastUpdated ?? post.date,
 			authors: [post.author.name],
 			...(post.image && { images: [post.image] }),
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: post.title,

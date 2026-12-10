@@ -18,6 +18,16 @@ function trpcError(
 }
 
 describe("formatError", () => {
+	it("prints the hint any error carries", () => {
+		const error = Object.assign(new Error("No workspace"), {
+			hint: "Pass --workspace",
+		});
+		expect(formatError(error, "superset")).toEqual({
+			message: "No workspace",
+			hint: "Pass --workspace",
+		});
+	});
+
 	it("keeps the server message for NOT_FOUND", () => {
 		const result = formatError(
 			trpcError(
@@ -51,7 +61,7 @@ describe("formatError", () => {
 		);
 		expect(result.message).toBe("Automations require the Pro plan.");
 		expect(result.hint).toContain("Needs the Pro plan");
-		expect(result.hint).toContain("superset.sh/pricing");
+		expect(result.hint).toContain("paradev.com/pricing");
 	});
 
 	it("names Enterprise when that is the tier", () => {

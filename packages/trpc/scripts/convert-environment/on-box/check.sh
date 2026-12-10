@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# check.sh facts DIR [SKIP..]  on the golden's fork: write DIR/executables, print the trees without SKIP
+# check.sh tree PATH    "<entries> <bytes> <sha256 of every entry>" of one tree, via rootdiff.py beside this file
+# check.sh verify DIR   in the converted box's overlay: one "CHECK <name> PASS|FAIL <detail>" per check
+set -euo pipefail
+. "$(dirname "$0")/contract.sh"
+H="$SUPERSET_USER_HOME"
+
+packages() { dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}=${Version}\n' | awk '$1 == "ii" { print $2 }' | sort -u; }
+tree() { python3 -I "$(dirname "$0")/rootdiff.py" tree "$@"; }
+executables() {
+	local d p
+	for d in /usr/local/bin /usr/local/sbin "$H/.local/bin" "$H/.bun/bin" "$H/.cargo/bin" "$H/go/bin" "$H/.npm-global/bin"; do
+		[ -d "$d" ] || continue
+		find "$d" -maxdepth 1 \( -type f -o -type l \) -print | while IFS= read -r p; do [ -x "$p" ] && echo "$p" || true; done
+	done
+}
+check() { echo "CHECK $1 $2"; }
+
+case "$1" in
+facts)
+	executables > "$2/executables"
+	echo "home $(tree "$H" "${@:3}")"
+	echo "workspace $(tree "$SUPERSET_WORKSPACE_DIR" "${@:3}")"
+	;;
+tree) tree "$2" ;;
+verify)
+	fs="$(findmnt -no FSTYPE /)"
+	[ "$fs" = overlay ] && check overlay PASS || check overlay "FAIL root is $fs"
+	audit="$(dpkg --audit 2>&1)" || true
+	[ -z "$audit" ] && check dpkg-audit PASS || check dpkg-audit "FAIL $(echo "$audit" | head -3 | tr '\n' ' ')"
+	sort -u -o "$2/packages" "$2/packages"
+	missing="$(comm -3 "$2/packages" <(packages))"
+	total="$(wc -l < "$2/packages")"
+	n="$(printf '%s' "$missing" | grep -c . || true)"
+	[ "$n" = 0 ] && check packages "PASS $total/$total" || check packages "FAIL $n differ from $total expected: $(echo $missing | head -c 300)"
+	ok=0 all=0 bad=""
+	while IFS= read -r p; do
+		grep -qxF -- "$p" "$2/dropped" && continue
+		all=$((all + 1))
+		if [ -x "$p" ] && [ -e "$(readlink -f "$p")" ]; then ok=$((ok + 1)); else bad="$bad $p"; fi
+	done < "$2/executables"
+	[ "$ok" = "$all" ] && check executables "PASS $ok/$all" || check executables "FAIL $ok/$all missing$bad"
+	;;
+*) echo "usage: check.sh facts|tree|verify" >&2; exit 64 ;;
+esac

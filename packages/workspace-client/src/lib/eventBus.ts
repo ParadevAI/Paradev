@@ -6,6 +6,7 @@ import type {
 	TerminalLifecycleMessage,
 } from "@superset/host-service/events";
 import type { AgentIdentity } from "@superset/shared/agent-identity";
+import { probeSandboxHost } from "@superset/shared/sandbox/reach";
 import { DIAL_TIMEOUT_MS } from "@superset/shared/tunnel-protocol";
 import type { FsWatchEvent } from "@superset/workspace-fs/host";
 import type { RelayHostProbe } from "./probeRelayHost";
@@ -199,6 +200,22 @@ const ACCESS_DENIED_RETRY_MS = 5 * 60_000;
 // at which an offline host is re-probed: one cheap relay request per window.
 const HOST_OFFLINE_RETRY_MS = 30_000;
 
+// A relay can lose the host side of a stream and keep our side OPEN with
+// nothing flowing: no close, no events, and so no reconnect refetch. We ping
+// the host and redial when a ping stays unanswered. Only enforced once the
+// host has answered a pong; older hosts never answer. The latch outlives a
+// reconnect, because a path that dies before its first pong is still dead.
+const livenessTiming = { pingIntervalMs: 15_000, pongTimeoutMs: 20_000 };
+
+/** Test hook: shorten the heartbeat. Returns a restore function. */
+export function setEventBusLivenessTiming(
+	next: typeof livenessTiming,
+): () => void {
+	const previous = { ...livenessTiming };
+	Object.assign(livenessTiming, next);
+	return () => Object.assign(livenessTiming, previous);
+}
+
 export type HostConnectionState =
 	| "connecting"
 	| "open"
@@ -231,6 +248,11 @@ interface ConnectionState {
 	/** Replaced, never mutated, so `useSyncExternalStore` snapshots stay stable. */
 	status: HostConnectionStatus;
 	statusListeners: Set<ConnectionStatusListener>;
+	/** The host answered a ping; cleared when a ping times out. */
+	pongSeen: boolean;
+	/** Fires when the outstanding ping goes unanswered; any inbound frame clears it. */
+	pongDeadline: ReturnType<typeof setTimeout> | null;
+	livenessTimer: ReturnType<typeof setInterval>;
 }
 
 function fileWatchKey(workspaceId: string, absolutePath: string): string {
@@ -279,11 +301,36 @@ function sendCommand(state: ConnectionState, message: ClientMessage): void {
 	}
 }
 
+function clearPongDeadline(state: ConnectionState): void {
+	if (state.pongDeadline === null) return;
+	clearTimeout(state.pongDeadline);
+	state.pongDeadline = null;
+}
+
+function sendPing(state: ConnectionState): void {
+	if (state.socket.readyState !== WebSocket.OPEN) return;
+	if (state.pongDeadline !== null) return;
+	sendCommand(state, { type: "ping" });
+	state.pongDeadline = setTimeout(() => {
+		state.pongDeadline = null;
+		if (!state.pongSeen || state.socket.readyState !== WebSocket.OPEN) return;
+		state.pongSeen = false;
+		state.socket.reconnect(4000, "heartbeat timeout");
+		setConnectionStatus(state, { state: "connecting" });
+	}, livenessTiming.pongTimeoutMs);
+}
+
 function handleMessage(state: ConnectionState, data: unknown): void {
+	clearPongDeadline(state);
 	let message: ServerMessage;
 	try {
 		message = JSON.parse(String(data)) as ServerMessage;
 	} catch {
+		return;
+	}
+
+	if (message.type === "pong") {
+		state.pongSeen = true;
 		return;
 	}
 
@@ -413,8 +460,9 @@ function handleMessage(state: ConnectionState, data: unknown): void {
 
 function getOrCreateConnection(
 	hostUrl: string,
-	getWsToken: () => string | null,
+	getWsToken: () => string | null | Promise<string | null>,
 	getUrlParams?: () => Record<string, string> | null,
+	getSandboxTicket?: () => string | null,
 ): ConnectionState {
 	const key = hostUrl;
 	const existing = connections.get(key);
@@ -446,6 +494,18 @@ function getOrCreateConnection(
 		onProbe: (probe) => {
 			setConnectionStatus(state, { probe });
 		},
+		isStopped: getSandboxTicket
+			? async () => {
+					const ticket = getSandboxTicket();
+					return (
+						ticket !== null &&
+						(await probeSandboxHost(hostUrl, ticket)) === "stopped"
+					);
+				}
+			: undefined,
+		onStopped: () => {
+			setConnectionStatus(state, { state: "closed" });
+		},
 	});
 
 	const state: ConnectionState = {
@@ -457,6 +517,12 @@ function getOrCreateConnection(
 		gitWatchedWorkspaces: new Map(),
 		status: { state: "connecting", since: Date.now(), probe: null },
 		statusListeners: new Set(),
+		pongSeen: false,
+		pongDeadline: null,
+		livenessTimer: setInterval(
+			() => sendPing(state),
+			livenessTiming.pingIntervalMs,
+		),
 	};
 
 	socket.addEventListener("close", () => {
@@ -468,7 +534,9 @@ function getOrCreateConnection(
 		});
 	});
 	socket.addEventListener("open", () => {
+		clearPongDeadline(state);
 		setConnectionStatus(state, { state: "open" });
+		sendPing(state);
 
 		// Re-send all active fs:watch commands
 		for (const workspaceId of state.fsWatchedWorkspaces.keys()) {
@@ -501,7 +569,7 @@ function getOrCreateConnection(
 
 /**
  * Dial the existing connection for `hostUrl` now, if there is one and it
- * isn't open. For the moment a client learns the host's endpoint or
+ * is neither open nor already dialing. For the moment a client learns the host's endpoint or
  * credentials changed (a host-service restart handing out a fresh port or
  * secret): the socket may be mid-backoff, or its last dial may have lost the
  * race against the credential update and been auth-rejected — either way the
@@ -511,9 +579,24 @@ function getOrCreateConnection(
  */
 export function reconnectEventBusIfDown(hostUrl: string): void {
 	const state = connections.get(hostUrl);
-	if (!state || state.status.state === "open") return;
+	if (
+		!state ||
+		state.status.state === "open" ||
+		state.status.state === "connecting"
+	)
+		return;
 	state.socket.reconnect(1000, "endpoint or credentials refreshed");
 	setConnectionStatus(state, { state: "connecting" });
+}
+
+/**
+ * A host's connection status, or undefined when nothing holds a connection to
+ * it. Never creates a connection, so render code can call it.
+ */
+export function peekEventBusConnectionStatus(
+	hostUrl: string,
+): HostConnectionStatus | undefined {
+	return connections.get(hostUrl)?.status;
 }
 
 function maybeCleanupConnection(hostUrl: string): void {
@@ -532,6 +615,8 @@ function maybeCleanupConnection(hostUrl: string): void {
 		return;
 	}
 
+	clearInterval(state.livenessTimer);
+	clearPongDeadline(state);
 	state.socket.close(1000, "No more subscribers");
 	connections.delete(key);
 }
@@ -575,13 +660,19 @@ export interface EventBusHandle {
  */
 export function getEventBus(
 	hostUrl: string,
-	getWsToken: () => string | null,
+	getWsToken: () => string | null | Promise<string | null>,
 	/**
 	 * Extra query params for the socket URL. A browser can't set headers on a
 	 * WebSocket upgrade, so a host fronted by a gateway that authenticates on
 	 * one (a cloud workspace sandbox) has to pass it here instead.
 	 */
 	getUrlParams?: () => Record<string, string> | null,
+	/**
+	 * The gate ticket of a cloud workspace's box, null when this host is not
+	 * one. A box the gate reports stopped closes the socket until
+	 * `reconnectEventBusIfDown` or `reconnect()`.
+	 */
+	getSandboxTicket?: () => string | null,
 ): EventBusHandle {
 	// Resolve the connection per call, never once at creation. A handle is
 	// typically minted during render (a useMemo) and only takes its hold in an
@@ -591,7 +682,8 @@ export function getEventBus(
 	// bound to it would pin its caller to a socket that never dials again and
 	// report "closed" for as long as it stayed mounted, behind a workspace
 	// whose other subscribers were already live on a fresh connection.
-	const live = () => getOrCreateConnection(hostUrl, getWsToken, getUrlParams);
+	const live = () =>
+		getOrCreateConnection(hostUrl, getWsToken, getUrlParams, getSandboxTicket);
 	// Release paths must not mint a connection nobody will ever hold.
 	const peek = () => connections.get(hostUrl);
 

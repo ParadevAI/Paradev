@@ -20,9 +20,10 @@ export type Slot =
 	| "emoji"
 	| "actor"
 	| "messageFilter"
+	| "threadReplies"
 	| "completionReaction";
 
-export type SentencePart = { text: string } | { slot: Slot };
+type SentencePart = { text: string } | { slot: Slot };
 
 export const SLACK_SENTENCES: Record<SlackTriggerEvent, SentencePart[]> = {
 	// The filter chip is the subject — "[Any message] from [Anyone] in [#x]" —
@@ -34,6 +35,7 @@ export const SLACK_SENTENCES: Record<SlackTriggerEvent, SentencePart[]> = {
 		{ text: "in" },
 		{ slot: "channels" },
 		{ slot: "account" },
+		{ slot: "threadReplies" },
 		{ text: "; react with" },
 		{ slot: "completionReaction" },
 		{ text: "upon completion" },
@@ -55,6 +57,11 @@ export const SLACK_SENTENCES: Record<SlackTriggerEvent, SentencePart[]> = {
 		{ slot: "account" },
 	],
 };
+
+export const THREAD_REPLY_OPTIONS = [
+	{ value: "top", label: msg({ message: "top-level only" }) },
+	{ value: "replies", label: msg({ message: "including thread replies" }) },
+] as const;
 
 export const SLACK_MENU: TriggerMenuEntry<SlackConfig>[] = [
 	leaf(
@@ -85,7 +92,7 @@ function leaf(label: MessageDescriptor, event: SlackTriggerEvent) {
  * A new trigger of this event: the channel still to be chosen, every optional
  * filter wide open.
  */
-export function createSlackConfig(event: SlackTriggerEvent): SlackConfig {
+function createSlackConfig(event: SlackTriggerEvent): SlackConfig {
 	return {
 		kind: "slack",
 		event,
@@ -106,5 +113,6 @@ export function createSlackConfig(event: SlackTriggerEvent): SlackConfig {
 		// no single message to react to.
 		completionReaction:
 			event === "message_in_channel" ? "white_check_mark" : null,
+		includeThreadReplies: false,
 	};
 }

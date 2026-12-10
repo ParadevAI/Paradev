@@ -1,0 +1,34 @@
+.cloud-glyph-outline {
+	transition: opacity 300ms ease-out;
+}
+
+.cloud-glyph-asleep {
+	stroke-dasharray: 1.6 1.4;
+	opacity: 0.5;
+}
+
+/* Keep in sync with the 120 frames, 16 units apart, in CloudGlyph.tsx. */
+.cloud-glyph-arc {
+	width: max-content;
+	animation:
+		cloud-glyph-arc-travel 2s steps(120, end) infinite,
+		cloud-glyph-arc-fade-in 300ms ease-out both;
+}
+
+@keyframes cloud-glyph-arc-travel {
+	to {
+		transform: translateX(-1920px);
+	}
+}
+
+@keyframes cloud-glyph-arc-fade-in {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.cloud-glyph-arc {
+		animation: cloud-glyph-arc-fade-in 300ms ease-out both;
+	}
+}

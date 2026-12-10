@@ -5,8 +5,8 @@
  *
  *   1. the host-service runtime asset (this checkout's host-service and
  *      pty-daemon, natives installed for the box), this checkout's CLI, the
- *      latest claude, codex and Chrome (a fetch that fails keeps the
- *      committed pin) and the bundle, published
+ *      latest claude, codex, Chrome, opencode and pi (a fetch or digest
+ *      check that fails keeps the committed pin) and the bundle, published
  *   2. the image in Vercel Container Registry under a candidate tag, unless
  *      --skip-image; `latest`, which every image environment resolves to,
  *      stays on the previous release
@@ -38,15 +38,25 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
+import { RESERVED_PARADEV_ENV_KEYS } from "@superset/shared/public-env";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
+	SANDBOX_KINDS,
 	SANDBOX_PATHS,
 	SANDBOX_ROOT_CHECKOUT,
 	type SandboxIdentity,
 	sandboxCheckoutDir,
-} from "@superset/shared/sandbox-contract";
-import { DEFAULT_SANDBOX_REGION } from "@superset/shared/sandbox-regions";
+} from "@superset/shared/sandbox/contract";
+import {
+	DEFAULT_SANDBOX_REGION,
+	isSandboxRegionId,
+	SANDBOX_REGION_IDS,
+} from "@superset/shared/sandbox/regions";
 import { Sandbox } from "@vercel/sandbox";
+import { waitForStartHook } from "./start-hook";
+import { previousGoldenToDelete } from "./utils/previousGoldenToDelete";
+import { sameRepository } from "./utils/sameRepository";
 
 // The provisioning code imports the API env schema; an operator running this
 // should not need every API secret to exist locally.
@@ -55,7 +65,7 @@ process.env.SKIP_ENV_VALIDATION ??= "1";
 const SKIP_IMAGE = process.argv.includes("--skip-image");
 const KEEP_OLD = process.argv.includes("--keep-old");
 const PRODUCTION = process.argv.includes("--production");
-const FOLLOWED_UPSTREAM = ["claude", "codex", "chrome"];
+const FOLLOWED_UPSTREAM = ["claude", "codex", "chrome", "opencode", "pi"];
 /** The environment the release rebuilds; without it, the release creates one named INTERNAL_NAME. */
 const ENVIRONMENT_ID = process.env.SUPERSET_INTERNAL_ENVIRONMENT_ID;
 const INTERNAL_NAME =
@@ -63,11 +73,11 @@ const INTERNAL_NAME =
 const ORGANIZATION_ID = process.env.SUPERSET_INTERNAL_ORGANIZATION_ID;
 const ENV_FILE = process.env.SUPERSET_INTERNAL_ENV_FILE;
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
-const REPO_URL = "https://github.com/paradevai/paradev.git";
+const REPO_URL = "https://github.com/ParadevAI/Paradev.git";
 const REPO_PATH = SANDBOX_ROOT_CHECKOUT;
 const REPO_DIR = sandboxCheckoutDir(SANDBOX_PATHS.workspace, REPO_PATH);
 const REPO_FULL_NAME = "paradevai/paradev";
-/** The monorepo branch the golden is built from; its `.superset/config.json` supplies `start`. */
+/** The monorepo branch the golden is built from; its `.paradev/config.json` supplies `start`. */
 const BRANCH = process.env.SUPERSET_INTERNAL_BRANCH ?? "main";
 const REGION = DEFAULT_SANDBOX_REGION;
 
@@ -147,6 +157,39 @@ log(
 await publishBundle(bundle, { dry: false });
 log(`bundle: ${bundle.sha256} published`);
 
+// 1b. the bundle's agent-tools drive in every region, before any row points
+// at the bundle so no box mounts one mid-write. Every region, so an
+// environment created there before the next release finds its drive. A
+// region a box is in must have a drive with every required agent.
+const agentTools = await import("../agent-tools");
+const driveHost = agentTools.vercelDriveHost(credentials);
+async function environmentRegions(): Promise<Set<string>> {
+	const { db } = await import("@superset/db/client");
+	const rows = await db.query.environments.findMany({
+		columns: { region: true },
+	});
+	return new Set(
+		[REGION, ...rows.map((row) => row.region)].filter(isSandboxRegionId),
+	);
+}
+const neededRegions = await environmentRegions();
+const published = await agentTools.publishAgentToolsDrives({
+	host: driveHost,
+	regions: SANDBOX_REGION_IDS,
+	bundleSha: bundle.sha256,
+	assets: bundle.assets,
+});
+for (const line of agentTools.describeAgentToolsPublish(
+	published,
+	bundle.assets,
+)) {
+	if (line.startsWith("::warning::")) console.log(line);
+	else log(line);
+}
+const gaps = agentTools.agentToolsGaps(published, neededRegions);
+if (gaps.length)
+	fail(`agent-tools: ${gaps.join("; ")}; no image, golden or row changed`);
+
 // 2. image
 const candidateTag = `release-${bundle.sha256.slice(0, 12)}`;
 const goldenImage = SKIP_IMAGE
@@ -196,6 +239,8 @@ function identityFor(workspaceId: string, sourceRef: string): SandboxIdentity {
 		]),
 		SUPERSET_SANDBOX_IMAGE_TAG: sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
+		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+		HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	};
 }
 
@@ -210,7 +255,7 @@ for (;;) {
 	try {
 		await provisionSandbox({
 			name: golden,
-			kind: "environment",
+			kind: SANDBOX_KINDS.internal,
 			environment: {
 				sourceKind: "image",
 				sourceRef: goldenImage,
@@ -288,6 +333,7 @@ async function runLong(
 			`golden: the checkout never reported ready; ${golden} left for inspection`,
 		);
 }
+log(`golden: start hook ${await waitForStartHook(goldenBox)}`);
 log(
 	"golden: running the setup hook (dependency install takes several minutes)",
 );
@@ -302,8 +348,18 @@ for (const line of setup.logs
 if (setup.code !== 0)
 	fail(`setup hook exited ${setup.code}; ${golden} left for inspection`);
 
-const checks: Array<[label: string, command: string, expect: RegExp]> = [
-	["repo", `git -C ${REPO_DIR} remote get-url origin`, /paradevai\/paradev/],
+const checks: Array<
+	[
+		label: string,
+		command: string,
+		expect: RegExp | ((output: string) => boolean),
+	]
+> = [
+	[
+		"repo",
+		`git -C ${REPO_DIR} remote get-url origin`,
+		(origin) => sameRepository(origin, REPO_URL),
+	],
 	["dependencies", `test -d ${REPO_DIR}/node_modules && echo ok`, /ok/],
 	[
 		"turbo",
@@ -317,7 +373,7 @@ const checks: Array<[label: string, command: string, expect: RegExp]> = [
 	],
 	[
 		"the repository's cloud setup and dev stack",
-		"test -x /workspace/.superset/setup.cloud.sh && test -x /workspace/.superset/dev-stack.cloud.sh && echo ok",
+		"test -x /workspace/.paradev/setup.cloud.sh && test -x /workspace/.paradev/dev-stack.cloud.sh && echo ok",
 		/ok/,
 	],
 	["neonctl", "neonctl --version", /^\d+\.\d+/m],
@@ -332,7 +388,7 @@ const checks: Array<[label: string, command: string, expect: RegExp]> = [
 let failed = 0;
 for (const [label, command, expect] of checks) {
 	const { logs } = await run(goldenBox, command);
-	const ok = expect.test(logs);
+	const ok = expect instanceof RegExp ? expect.test(logs) : expect(logs);
 	log(
 		`${ok ? "ok  " : "FAIL"} ${label}: ${logs.trim().split("\n").pop() ?? "(no output)"}`,
 	);
@@ -349,6 +405,7 @@ log(`golden: ${golden} stripped, stopped and snapshotted`);
 // 4. probe, as a workspace
 const RESERVED_PREFIXES = ["SUPERSET_", "HOST_SERVICE_", "VERCEL_"];
 const RESERVED_KEYS = new Set([
+	...RESERVED_PARADEV_ENV_KEYS,
 	// A box the release throws away must not be able to create a database
 	// branch: setup then keeps the environment's own DATABASE_URL, which is
 	// what a check of the image wants anyway.
@@ -398,7 +455,7 @@ const { networkPolicy, managedEnv } = await deriveSandboxCredentials({
 	environmentEnv: probeEnv,
 	userAgentEnv: probeSignInKey ? { ANTHROPIC_API_KEY: probeSignInKey } : {},
 	githubToken: null,
-	gitAuthor: { name: "Superset release", email: "noreply@superset.sh" },
+	gitAuthor: { name: "Paradev release", email: "noreply@superset.sh" },
 });
 const probeClaim = {
 	identity: identityFor(probeWorkspaceId, golden),
@@ -410,6 +467,7 @@ const probeClaim = {
 log(`probe: provisioning ${probe} as a fork of ${golden}`);
 await provisionSandbox({
 	name: probe,
+	kind: SANDBOX_KINDS.internal,
 	environment: { sourceKind: "fork", sourceRef: golden, region: REGION },
 	claim: probeClaim,
 });
@@ -465,7 +523,7 @@ if (probeFailed)
 	fail(
 		`${probeFailed} probe check(s) failed; ${golden} and ${probe} left for inspection`,
 	);
-await deleteSandbox(probe);
+await deleteSandbox(probe, { madeByCaller: true });
 log(`probe: ${probe} deleted`);
 
 if (!SKIP_IMAGE) {
@@ -476,17 +534,16 @@ if (!SKIP_IMAGE) {
 
 // 5. rows
 const { db, dbWs } = await import("@superset/db/client");
-const { environments, environmentRepositories } = await import(
-	"@superset/db/schema"
-);
-const { eq, isNull } = await import("drizzle-orm");
+const { environmentBuilds, environments, environmentRepositories } =
+	await import("@superset/db/schema");
+const { eq } = await import("drizzle-orm");
 const { releaseRepositoryWhere } = await import(
 	"./utils/releaseRepositoryWhere"
 );
 const { recordReleasedBundle } = await import("./record-bundle");
 
 // The golden baked the monorepo at its path; a fork asks for the same, and
-// the box acts on the monorepo's own .superset/config.json.
+// the box acts on the monorepo's own .paradev/config.json.
 const monorepo = await db.query.githubRepositories.findFirst({
 	where: releaseRepositoryWhere(ORGANIZATION_ID as string, REPO_FULL_NAME),
 });
@@ -526,7 +583,6 @@ const { internal, bundled } = await dbWs.transaction(async (tx) => {
 	const bundled = await tx
 		.update(environments)
 		.set({ bundleSha: bundle.sha256 })
-		.where(isNull(environments.archivedAt))
 		.returning({ id: environments.id });
 	const [internal] = previous
 		? await tx
@@ -564,16 +620,25 @@ if (!previous)
 		`rows: created; set SUPERSET_INTERNAL_ENVIRONMENT_ID=${internal.id} so the next release updates it`,
 	);
 
-if (
-	previous &&
-	previous.sourceKind === "fork" &&
-	previous.sourceRef !== golden
-) {
+// Old agents drives are deleted by the API's cleanup job.
+
+const buildGoldens = previous
+	? await db
+			.select({ goldenRef: environmentBuilds.goldenRef })
+			.from(environmentBuilds)
+			.where(eq(environmentBuilds.environmentId, previous.id))
+	: [];
+const stale = previousGoldenToDelete(
+	previous,
+	golden,
+	new Set(buildGoldens.map((build) => build.goldenRef)),
+);
+if (stale) {
 	if (KEEP_OLD) {
-		log(`previous golden ${previous.sourceRef} kept (--keep-old)`);
+		log(`previous golden ${stale} kept (--keep-old)`);
 	} else {
-		await deleteSandbox(previous.sourceRef);
-		log(`previous golden ${previous.sourceRef} deleted`);
+		const deleted = await deleteSandbox(stale, { madeByCaller: PRODUCTION });
+		log(`previous golden ${stale} ${deleted ? "deleted" : "kept"}`);
 	}
 }
 log("release done");

@@ -4,6 +4,7 @@ import { stub } from "../../../test/stub";
 import { posthog } from "../analytics";
 
 let flagResult: boolean | undefined;
+let flagError: Error | null = null;
 let storedEmail: string | null;
 let lookups = 0;
 let calls: Array<{
@@ -27,14 +28,16 @@ stub(posthog, {
 		options?: { personProperties?: Record<string, string> },
 	) => {
 		calls.push({ key, distinctId, options });
-		return Promise.resolve(flagResult);
+		return flagError ? Promise.reject(flagError) : Promise.resolve(flagResult);
 	},
 });
 
-const { assertCloudAccess } = await import("./cloud-guards");
+const { assertCloudAccess, organizationOrFirst } = await import(
+	"./cloud-guards"
+);
 
 const signedIn = (email: string, id = "user-1") => ({
-	userId: "user-1",
+	principal: { userId: "user-1" },
 	session: { user: { id, email } },
 });
 
@@ -103,7 +106,75 @@ describe("assertCloudAccess", () => {
 		flagResult = false;
 		storedEmail = null;
 		await expect(
-			assertCloudAccess({ userId: "user-1", session: null }, null),
+			assertCloudAccess(
+				{ principal: { userId: "user-1" }, session: null },
+				null,
+			),
 		).rejects.toThrow(/this account/);
+	});
+});
+
+describe("cloudAccess within one request", () => {
+	beforeEach(() => {
+		calls = [];
+		flagResult = true;
+		flagError = null;
+	});
+
+	const inRequest = (headers: Headers) => ({
+		...signedIn("someone@superset.sh"),
+		headers,
+	});
+
+	test("a batch asks PostHog once per organization", async () => {
+		const headers = new Headers();
+		await Promise.all([
+			assertCloudAccess(inRequest(headers), null),
+			assertCloudAccess(inRequest(headers), null),
+			assertCloudAccess(inRequest(headers), null),
+		]);
+		expect(calls).toHaveLength(1);
+	});
+
+	test("a rejected evaluation is not remembered", async () => {
+		const headers = new Headers();
+		flagError = new Error("flags unavailable");
+		await expect(assertCloudAccess(inRequest(headers), null)).rejects.toThrow(
+			"flags unavailable",
+		);
+		flagError = null;
+		await assertCloudAccess(inRequest(headers), null);
+		expect(calls).toHaveLength(2);
+	});
+
+	test("the next request asks again", async () => {
+		await assertCloudAccess(inRequest(new Headers()), null);
+		flagResult = false;
+		await expect(
+			assertCloudAccess(inRequest(new Headers()), null),
+		).rejects.toThrow(/not enabled for/);
+		expect(calls).toHaveLength(2);
+	});
+});
+
+describe("organizationOrFirst", () => {
+	const caller = (
+		activeOrganizationId: string | null,
+		organizationIds?: string[],
+	) => ({
+		principal: { userId: "user-1" },
+		session: organizationIds ? { session: { organizationIds } } : null,
+		activeOrganizationId,
+		sandboxCaller: null,
+	});
+
+	test("a bearer that names no organization gets its token's first", () => {
+		expect(organizationOrFirst(caller(null, ["org-a", "org-b"]))).toBe("org-a");
+	});
+
+	test("the organization a request names wins", () => {
+		expect(organizationOrFirst(caller("org-b", ["org-a", "org-b"]))).toBe(
+			"org-b",
+		);
 	});
 });

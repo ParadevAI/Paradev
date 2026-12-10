@@ -10,7 +10,26 @@ import {
 	setupAgentIntegrations,
 } from "@superset/agent-setup";
 import { desiredPluginMcpServers } from "@superset/shared/plugins";
+import { createApiClient } from "../api/createApiClient";
+import { env } from "../env";
+import { SandboxApiAuthProvider } from "../providers/auth";
+import { setAgentIntegrationsReady } from "./agent-integrations-ready";
+import { installStandaloneCliShim } from "./cli-shim";
 import { seedSandboxPlugins } from "./sandbox-plugins";
+
+/** Agent launches wait for the first pass; an API that never answers must not hold them longer. */
+const FIRST_PASS_DEADLINE_MS = 10_000;
+
+function organizationBundleFetcher(signal?: AbortSignal) {
+	if (env.SUPERSET_HOST_RUN_MODE !== "sandbox") return undefined;
+	const api = createApiClient(
+		env.SUPERSET_API_URL,
+		new SandboxApiAuthProvider(),
+		env.ORGANIZATION_ID,
+	);
+	return (name: string) =>
+		api.plugins.organization.bundle.query({ name }, { signal });
+}
 
 /**
  * Locates the agent-setup template assets for this deployment. The CLI
@@ -31,7 +50,7 @@ function resolveAgentTemplatesDir(): string | undefined {
 }
 
 /**
- * Provisions agent lifecycle hooks (~/.superset/hooks/notify.sh + managed
+ * Provisions agent lifecycle hooks (~/.paradev/hooks/notify.sh + managed
  * entries in each agent's global config), PATH wrappers, and the zsh/bash
  * bootstrap files host-service's shell-launch path expects. The Electron app
  * does this at boot for hosts it spawns; a standalone (CLI-launched) host has
@@ -39,24 +58,35 @@ function resolveAgentTemplatesDir(): string | undefined {
  * (#6254). Headless hosts have no per-agent disable setting, so every
  * supported agent is provisioned.
  */
-export async function provisionAgentIntegrations(): Promise<void> {
+async function provisionAgentIntegrations({
+	preferCache,
+	signal,
+}: {
+	preferCache: boolean;
+	signal?: AbortSignal;
+}): Promise<{ incomplete: boolean }> {
 	try {
 		const templatesDir = resolveAgentTemplatesDir();
 		if (templatesDir) setAgentSetupTemplatesDir(templatesDir);
 		// The ledger has to be on disk, and resolved against the templates dir
 		// just applied, before setupAgentIntegrations reads it.
-		await seedSandboxPlugins();
+		const seeded = await seedSandboxPlugins(
+			process.env,
+			organizationBundleFetcher(signal),
+			{ preferCache },
+		);
 		// Individual writers soft-fail on missing templates (each is
 		// try/caught), which is exactly the silence that hid #6254 — surface a
 		// broken install loudly instead of one warn per agent.
 		const effectiveDir = getAgentSetupTemplatesDir();
 		if (!existsSync(path.join(effectiveDir, "notify-hook.template.sh"))) {
 			console.error(
-				`[host-service] agent-setup templates missing at ${effectiveDir} — agent hooks will NOT work on this host. ` +
-					"Reinstall the CLI or set SUPERSET_AGENT_TEMPLATES_DIR.",
+				"[host-service] agent-setup templates missing; agent hooks will NOT work on this host. Reinstall the CLI or set SUPERSET_AGENT_TEMPLATES_DIR (dir):",
+				effectiveDir,
 			);
 		}
 		setupAgentIntegrations();
+		installStandaloneCliShim();
 
 		// Plugin MCP entries converge here as well as at install time. An
 		// install writes config only from the desktop process, so one made on
@@ -82,14 +112,35 @@ export async function provisionAgentIntegrations(): Promise<void> {
 		for (const report of reports) {
 			if (report.wrote) {
 				console.log(
-					`[host-service] ${report.agent} MCP config updated: ${report.stale.join(", ")}`,
+					"[host-service] MCP config updated (agent, servers):",
+					report.agent,
+					report.stale.join(", "),
 				);
 			}
 		}
+		return seeded;
 	} catch (error) {
 		console.warn(
 			"[host-service] agent integration provisioning failed (continuing):",
 			error,
 		);
+		return { incomplete: false };
 	}
+}
+
+/**
+ * Starts provisioning without holding up listen(). Agent launches await the
+ * first pass (`waitForAgentIntegrations()`), which uses an organization
+ * plugin tree already on the drive and stops downloading at the deadline.
+ * A plugin that got no fresh download is fetched again after it, unbounded.
+ */
+export function startAgentIntegrationsProvisioning(): void {
+	const ready = provisionAgentIntegrations({
+		preferCache: true,
+		signal: AbortSignal.timeout(FIRST_PASS_DEADLINE_MS),
+	});
+	setAgentIntegrationsReady(ready);
+	void ready.then(({ incomplete }) =>
+		incomplete ? provisionAgentIntegrations({ preferCache: false }) : undefined,
+	);
 }

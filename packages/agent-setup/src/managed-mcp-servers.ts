@@ -9,22 +9,28 @@ import {
 } from "@superset/shared/plugins";
 import { writeFileIfChanged } from "./agent-wrappers-common";
 import {
+	envForHome,
+	resolveAmbientClaudeStatePath,
+	resolveAmbientCodexHome,
+} from "./ambient-config-dirs";
+import {
 	ensureManagedTomlBlock,
 	type ManagedTomlBlockSpec,
 	removeManagedTomlBlock,
 } from "./managed-toml-block";
-import { resolveSupersetHomeDir } from "./paths";
+import { resolveAppHomeDir } from "./paths";
 
 /**
  * Materializes the MCP servers of installed Superset plugins into agent
- * configs, and reaps them on uninstall. Targets: Claude Code (`~/.claude.json`),
- * Codex (`~/.codex/config.toml`), and pdev (`~/.paradev/agent/mcp.json`).
+ * configs, and reaps them on uninstall. Targets: Claude Code (`~/.claude.json`,
+ * or `$CLAUDE_CONFIG_DIR/.claude.json`), Codex (`$CODEX_HOME/config.toml`,
+ * default `~/.codex`), and pdev (`~/.paradev/agent/mcp.json`).
  *
  * Ownership models differ per dialect because an MCP entry has no natural
  * fingerprint (unlike hooks, recognized by their notify-script path):
  *
  * - Claude's `mcpServers` is a name→object map inside a user-owned file, so a
- *   sidecar ledger (`~/.superset/plugins/mcp-ledger.json`) records which keys
+ *   sidecar ledger (`~/.paradev/plugins/mcp-ledger.json`) records which keys
  *   we wrote and a hash of each value. Reap removes only keys whose current
  *   value still matches what we wrote; a user-edited entry transfers to the
  *   user. A pre-existing key we never wrote is never touched.
@@ -40,9 +46,31 @@ import { resolveSupersetHomeDir } from "./paths";
 export interface SyncManagedMcpServersOptions {
 	/** Override for tests. */
 	homeDir?: string;
-	/** Override for tests; production resolves ~/.superset. */
+	/** Override for tests; production resolves ~/.paradev. */
 	supersetHomeDir?: string;
 	pdevAgentDir?: string;
+	env?: NodeJS.ProcessEnv;
+}
+
+export function getClaudeMcpConfigPath(
+	options: SyncManagedMcpServersOptions = {},
+): string {
+	return resolveAmbientClaudeStatePath(
+		options.homeDir ?? os.homedir(),
+		envForHome(options),
+	);
+}
+
+export function getCodexMcpConfigPath(
+	options: SyncManagedMcpServersOptions = {},
+): string {
+	return path.join(
+		resolveAmbientCodexHome(
+			options.homeDir ?? os.homedir(),
+			envForHome(options),
+		),
+		"config.toml",
+	);
 }
 
 export function getPdevMcpConfigPath(
@@ -50,8 +78,7 @@ export function getPdevMcpConfigPath(
 ): string {
 	const homeDir = options.homeDir ?? os.homedir();
 	const override =
-		options.pdevAgentDir ||
-		(options.homeDir ? undefined : process.env.PDEV_CODING_AGENT_DIR);
+		options.pdevAgentDir || envForHome(options).PDEV_CODING_AGENT_DIR;
 	const agentDir = override || path.join(homeDir, ".paradev", "agent");
 	const expanded =
 		agentDir === "~"
@@ -311,12 +338,12 @@ function codexServerTable(name: string, config: PluginMcpServerConfig): string {
 
 function codexMcpSpec(
 	desired: Record<string, PluginMcpServerConfig>,
-	homeDir: string,
+	filePath: string,
 ): ManagedTomlBlockSpec {
 	return {
 		markerStart: CODEX_MARKER_START,
 		markerEnd: CODEX_MARKER_END,
-		getFilePath: () => path.join(homeDir, ".codex", "config.toml"),
+		getFilePath: () => filePath,
 		fileLabel: "Codex config.toml",
 		removeLabel: "Codex managed MCP servers",
 		fileMode: 0o644,
@@ -345,7 +372,7 @@ function codexMcpSpec(
 
 /**
  * Server names the user configured in agent configs *outside* Superset:
- * `mcpServers` keys in ~/.claude.json the ledger doesn't track, plus
+ * `mcpServers` keys in Claude's `.claude.json` the ledger doesn't track, plus
  * `[mcp_servers.<name>]` tables in Codex's config.toml outside our managed
  * block. Read-only — lets the catalog mark such plugins "already set up"
  * instead of offering Install. Unreadable files contribute nothing.
@@ -354,7 +381,7 @@ export function readExternallyConfiguredMcpServers(
 	options: SyncManagedMcpServersOptions = {},
 ): ExternalMcpServer[] {
 	const homeDir = options.homeDir ?? os.homedir();
-	const supersetHomeDir = options.supersetHomeDir ?? resolveSupersetHomeDir();
+	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
 	const ledger = readLedger(supersetHomeDir);
 	const bySourceAndName = new Map<string, ExternalMcpServer>();
 
@@ -379,7 +406,7 @@ export function readExternallyConfiguredMcpServers(
 	// Claude: user scope (mcpServers keys the ledger doesn't track) plus every
 	// project scope — `claude mcp add` defaults to project scope, so most
 	// hand-added servers live under projects[*].mcpServers.
-	const claudePath = path.join(homeDir, ".claude.json");
+	const claudePath = getClaudeMcpConfigPath(options);
 	const tracked = ledger.files[claudePath] ?? {};
 	if (fs.existsSync(claudePath)) {
 		try {
@@ -439,7 +466,7 @@ export function readExternallyConfiguredMcpServers(
 		}
 	}
 
-	const codexPath = path.join(homeDir, ".codex", "config.toml");
+	const codexPath = getCodexMcpConfigPath(options);
 	let codexContent: string | null = null;
 	try {
 		codexContent = fs.existsSync(codexPath)
@@ -532,8 +559,7 @@ export function syncManagedMcpServers(
 	desired: Record<string, PluginMcpServerConfig>,
 	options: SyncManagedMcpServersOptions = {},
 ): void {
-	const homeDir = options.homeDir ?? os.homedir();
-	const supersetHomeDir = options.supersetHomeDir ?? resolveSupersetHomeDir();
+	const supersetHomeDir = options.supersetHomeDir ?? resolveAppHomeDir();
 	const scoped = getDesiredMcpServersByAgent(desired, options);
 	const errors: unknown[] = [];
 	const attempt = (sync: () => void) => {
@@ -554,7 +580,7 @@ export function syncManagedMcpServers(
 	attempt(() =>
 		syncJsonMcpServers(
 			scoped.claude,
-			path.join(homeDir, ".claude.json"),
+			getClaudeMcpConfigPath(options),
 			"Claude",
 			ledger,
 		),
@@ -569,7 +595,7 @@ export function syncManagedMcpServers(
 	);
 	attempt(() => writeLedger(supersetHomeDir, ledger));
 	attempt(() => {
-		const spec = codexMcpSpec(scoped.codex, homeDir);
+		const spec = codexMcpSpec(scoped.codex, getCodexMcpConfigPath(options));
 		if (Object.keys(scoped.codex).length === 0) {
 			// Removing an absent block would reformat a user-owned config.
 			if (

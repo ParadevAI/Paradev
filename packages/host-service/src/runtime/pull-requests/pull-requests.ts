@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import type { Octokit } from "@octokit/rest";
 import { parseGitHubRemote } from "@superset/shared/github-remote";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { computeChecksStatus } from "@superset/shared/pull-request-checks";
+import { and, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import {
 	projects,
@@ -12,26 +13,36 @@ import {
 } from "../../db/schema";
 import type { EventBus } from "../../events/event-bus";
 import type { GitWatcher } from "../../events/git-watcher";
+import { getLocalProject } from "../../projects/local-project-store";
 import type { ExecGh } from "../../trpc/router/workspace-creation/utils/exec-gh";
 import { type GitFactory, resolveDefaultBranchName } from "../git";
 import { ConditionalGh } from "./utils/conditional-gh";
 import {
+	classifyGitHubHold,
 	GitHubAvailabilityGate,
 	type GitHubAvailabilityStatus,
 	GitHubUnavailableError,
 	isGitHubUnreachableError,
 } from "./utils/github-availability";
+import { isGithubRateLimitError } from "./utils/github-errors";
 import {
+	BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
+	type BatchedPullRequest,
 	fetchOpenPullRequests,
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHead,
 	fetchPullRequestByHeadFromGh,
+	fetchPullRequestByNumber,
+	fetchPullRequestByNumberFromGh,
 	fetchPullRequestChecks,
 	fetchPullRequestChecksFromGh,
 	fetchPullRequestMergeQueueState,
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecision,
 	fetchPullRequestReviewDecisionFromGh,
+	fetchPullRequestsByHeads,
+	fetchPullRequestsByHeadsFromGh,
+	parseBatchedPullRequests,
 	parseMergedAt,
 } from "./utils/github-query";
 import type {
@@ -45,7 +56,6 @@ import {
 	coerceChecksStatus,
 	coercePullRequestState,
 	coerceReviewDecision,
-	computeChecksStatus,
 	mapPullRequestState,
 	mapReviewDecision,
 	type PullRequestCheck,
@@ -69,8 +79,9 @@ const SAFETY_NET_INTERVAL_MS = 5 * 60_000;
 // branch/HEAD/upstream changes. The 60s repo-PR cache deduplicates across
 // concurrent triggers.
 const PROJECT_REFRESH_INTERVAL_MS = 5 * 60_000;
-// Sweeps outlive this cache on purpose: they revalidate through ConditionalGh,
-// and a 304 costs no rate limit. Raising it past the sweep only makes PRs staler.
+// Sweeps outlive this cache on purpose: a sweep costs one batched query per
+// repository (304s on the REST fallback). Raising it past the sweep only makes
+// PRs staler.
 const REPO_PULL_REQUEST_CACHE_TTL_MS = 60_000;
 // A fetch that keeps failing (payload over maxBuffer, revoked auth, …) must
 // not respawn `gh` at full cadence forever: each consecutive failure doubles
@@ -79,6 +90,8 @@ const REPO_PULL_REQUEST_CACHE_MAX_TTL_MS = 30 * 60_000;
 // Re-probe cadence for worktrees observed missing on disk. existsSync-only —
 // cheap enough to run every tick; spawning git against a missing dir is not.
 const MISSING_WORKTREE_PROBE_INTERVAL_MS = 30_000;
+const PAST_PULL_REQUEST_LOOKUP_BATCH = 8;
+const PAST_PULL_REQUEST_REFRESH_STATES: string[] = ["open", "draft", "queued"];
 // Dedup + link-assignment key. Branch stays case-sensitive: `feature` and
 // `Feature` are distinct branches with distinct PRs, so collapsing them here
 // would mislink. Case drift is tolerated only in the fallback in
@@ -90,6 +103,21 @@ function upstreamKey(
 ): string | null {
 	if (!owner || !repo) return null;
 	return `${owner.toLowerCase()}/${repo.toLowerCase()}#${branch}`;
+}
+
+// Branch stays case-sensitive so two case-variant branches can't share a
+// cache entry and return each other's PR.
+function pullRequestHeadCacheKey(
+	repo: { owner: string; name: string },
+	head: GitHubPullRequestHeadRef,
+): string {
+	return [
+		repo.owner.toLowerCase(),
+		repo.name.toLowerCase(),
+		head.owner.toLowerCase(),
+		head.repo.toLowerCase(),
+		head.branch,
+	].join("/");
 }
 
 type RepoProvider = "github";
@@ -261,10 +289,26 @@ export class PullRequestRuntimeManager {
 			fingerprint?: string;
 		}
 	>();
+	private readonly batchedPullRequestCache = new Map<
+		string,
+		{
+			promise: Promise<BatchedPullRequest | null>;
+			fetchedAt: number;
+			consecutiveFailures: number;
+		}
+	>();
 	private readonly openPullRequestsCache = new Map<
 		string,
 		{
 			promise: Promise<GitHubPullRequestNode[]>;
+			fetchedAt: number;
+			consecutiveFailures: number;
+		}
+	>();
+	private readonly pullRequestNumberCache = new Map<
+		string,
+		{
+			promise: Promise<GitHubPullRequestNode | null>;
 			fetchedAt: number;
 			consecutiveFailures: number;
 		}
@@ -652,10 +696,11 @@ export class PullRequestRuntimeManager {
 	}
 
 	/**
-	 * Append-only memory of every PR a workspace has been linked to. The
-	 * current-link pointer moves on when the branch does; this row stays, so
-	 * the workspace's whole PR history remains listable. Unlinking hides a PR
-	 * from the sidebar surfaces, never from here.
+	 * Memory of every PR a workspace has been linked to. The current-link
+	 * pointer moves on when the branch does; this row stays, so the
+	 * workspace's whole PR history remains listable. Unlinking hides a PR
+	 * from the sidebar surfaces, never from here. Only
+	 * `forgetPastPromotionLinks` deletes rows.
 	 */
 	private recordWorkspacePullRequestLink(
 		workspaceId: string,
@@ -668,6 +713,57 @@ export class PullRequestRuntimeManager {
 			.onConflictDoNothing()
 			.run();
 		if (changes === 0) return;
+		for (const listener of this.linkListeners) listener();
+	}
+
+	// Drops head=<default> PRs this workspace only picked up after they had
+	// closed (past promotions such as main -> staging). A PR linked while
+	// open, e.g. a git-flow release PR, keeps its history row.
+	private forgetPastPromotionLinks(
+		workspaceId: string,
+		projectId: string,
+		repo: NormalizedRepoIdentity,
+	): void {
+		if (!repo.defaultBranch) return;
+		const staleIds = this.db
+			.select({
+				pullRequestId: workspacePullRequests.pullRequestId,
+				linkedAt: workspacePullRequests.linkedAt,
+				mergedAt: pullRequests.mergedAt,
+			})
+			.from(workspacePullRequests)
+			.innerJoin(
+				pullRequests,
+				eq(workspacePullRequests.pullRequestId, pullRequests.id),
+			)
+			.innerJoin(
+				workspaces,
+				eq(workspacePullRequests.workspaceId, workspaces.id),
+			)
+			.where(
+				and(
+					eq(workspacePullRequests.workspaceId, workspaceId),
+					isNull(workspaces.archivedAt),
+					eq(pullRequests.projectId, projectId),
+					eq(pullRequests.repoOwner, repo.owner),
+					eq(pullRequests.repoName, repo.name),
+					eq(pullRequests.headBranch, repo.defaultBranch),
+					notInArray(pullRequests.state, ["open", "draft"]),
+				),
+			)
+			.all()
+			.filter((row) => row.mergedAt == null || row.mergedAt <= row.linkedAt)
+			.map((row) => row.pullRequestId);
+		if (staleIds.length === 0) return;
+		this.db
+			.delete(workspacePullRequests)
+			.where(
+				and(
+					eq(workspacePullRequests.workspaceId, workspaceId),
+					inArray(workspacePullRequests.pullRequestId, staleIds),
+				),
+			)
+			.run();
 		for (const listener of this.linkListeners) listener();
 	}
 
@@ -986,6 +1082,13 @@ export class PullRequestRuntimeManager {
 
 		const { failedKeys, matched: keyToPullRequest } =
 			await this.fetchRepoPullRequests(projectId, repo, wantedRefs, options);
+		await this.refreshPastPullRequests(
+			projectId,
+			repo,
+			projectWorkspaces.map((workspace) => workspace.id),
+			new Set([...keyToPullRequest.values()].map((match) => match.id)),
+			options,
+		);
 
 		for (const workspace of projectWorkspaces) {
 			const key = this.effectiveUpstreamKey(workspace, repo);
@@ -1016,9 +1119,18 @@ export class PullRequestRuntimeManager {
 				continue;
 			}
 			const rawMatch = keyToPullRequest.get(key);
+			// A head=<default> PR that is merged or closed is a past promotion
+			// (e.g. main -> staging), never the default-branch workspace's work.
+			const isPastPromotion =
+				!!rawMatch &&
+				!rawMatch.isOpen &&
+				this.tracksBaseDefaultBranch(workspace, repo);
+			if (this.tracksBaseDefaultBranch(workspace, repo)) {
+				this.forgetPastPromotionLinks(workspace.id, projectId, repo);
+			}
 			// A PR the user unlinked stays unlinked; a different PR still links.
 			const match =
-				rawMatch?.id === workspace.suppressedPullRequestId
+				rawMatch?.id === workspace.suppressedPullRequestId || isPastPromotion
 					? undefined
 					: rawMatch;
 			if (match) {
@@ -1052,9 +1164,7 @@ export class PullRequestRuntimeManager {
 	private async getProjectRepository(
 		projectId: string,
 	): Promise<NormalizedRepoIdentity | null> {
-		const project = this.db.query.projects
-			.findFirst({ where: eq(projects.id, projectId) })
-			.sync();
+		const project = getLocalProject(this.db, projectId);
 		if (!project) return null;
 
 		let identity: Omit<NormalizedRepoIdentity, "defaultBranch">;
@@ -1121,28 +1231,37 @@ export class PullRequestRuntimeManager {
 		}
 	}
 
+	// Base repo only, so fork / `gh pr checkout` renames whose head is
+	// `<default>` are not treated as tracking the default branch.
+	private tracksBaseDefaultBranch(
+		workspace: typeof workspaces.$inferSelect,
+		repo: NormalizedRepoIdentity,
+	): boolean {
+		return (
+			repo.defaultBranch !== null &&
+			(workspace.upstreamBranch ?? workspace.branch) === repo.defaultBranch &&
+			workspace.upstreamOwner?.toLowerCase() === repo.owner.toLowerCase() &&
+			workspace.upstreamRepo?.toLowerCase() === repo.name.toLowerCase()
+		);
+	}
+
 	// Guard: a workspace that merely tracks `origin/<default>` (branched off it,
 	// never pushed) must not key on `<default>` and grab a head=<default> PR —
-	// only its own default-branch workspace may. Base repo only, so fork /
-	// `gh pr checkout` renames whose head is `<default>` still link.
+	// only its own default-branch workspace may.
 	private effectiveUpstreamKey(
 		workspace: typeof workspaces.$inferSelect,
 		repo: NormalizedRepoIdentity,
 	): string | null {
-		const upstreamBranch = workspace.upstreamBranch ?? workspace.branch;
 		if (
-			repo.defaultBranch &&
-			upstreamBranch === repo.defaultBranch &&
-			workspace.branch !== repo.defaultBranch &&
-			workspace.upstreamOwner?.toLowerCase() === repo.owner.toLowerCase() &&
-			workspace.upstreamRepo?.toLowerCase() === repo.name.toLowerCase()
+			this.tracksBaseDefaultBranch(workspace, repo) &&
+			workspace.branch !== repo.defaultBranch
 		) {
 			return null;
 		}
 		return upstreamKey(
 			workspace.upstreamOwner,
 			workspace.upstreamRepo,
-			upstreamBranch,
+			workspace.upstreamBranch ?? workspace.branch,
 		);
 	}
 
@@ -1285,6 +1404,7 @@ export class PullRequestRuntimeManager {
 		// hold: it is one call, and its success is what reopens the gate early
 		// once the network is back.
 		if (!options.probe) this.githubGate.assertReachable();
+		let ghFailure: unknown;
 		try {
 			const result = await viaGh();
 			this.githubGate.recordSuccess();
@@ -1294,6 +1414,7 @@ export class PullRequestRuntimeManager {
 				this.noteGitHubFailure(ghError);
 				throw ghError;
 			}
+			ghFailure = ghError;
 			console.warn(
 				`[host-service:pull-request-runtime] gh ${what} failed; falling back to Octokit`,
 				{ ...context, error: ghError },
@@ -1304,7 +1425,14 @@ export class PullRequestRuntimeManager {
 			this.githubGate.recordSuccess();
 			return result;
 		} catch (octokitError) {
-			this.noteGitHubFailure(octokitError);
+			// An Octokit failure that says nothing about the host (no token, a
+			// 404) must not hide a gh rate limit, or every sweep retries it.
+			this.noteGitHubFailure(
+				isGithubRateLimitError(ghFailure) &&
+					!isGithubRateLimitError(octokitError)
+					? ghFailure
+					: octokitError,
+			);
 			throw octokitError;
 		}
 	}
@@ -1401,18 +1529,9 @@ export class PullRequestRuntimeManager {
 		head: GitHubPullRequestHeadRef,
 		options: { bypassCache?: boolean } = {},
 	): Promise<GitHubPullRequestNode | null> {
-		// Branch stays case-sensitive so two case-variant branches can't share
-		// a cache entry and return each other's PR.
-		const cacheKey = [
-			repo.owner.toLowerCase(),
-			repo.name.toLowerCase(),
-			head.owner.toLowerCase(),
-			head.repo.toLowerCase(),
-			head.branch,
-		].join("/");
 		return this.cachedGitHubFetch(
 			this.pullRequestHeadCache,
-			cacheKey,
+			pullRequestHeadCacheKey(repo, head),
 			options,
 			() =>
 				this.fetchFromGitHub(
@@ -1433,6 +1552,73 @@ export class PullRequestRuntimeManager {
 					{ probe: options.bypassCache === true },
 				),
 		);
+	}
+
+	/**
+	 * One GraphQL query per repository for up to
+	 * `BATCHED_PULL_REQUEST_HEADS_PER_QUERY` heads, carrying each PR with its
+	 * reviews, checks, and merge-queue entry. The per-head REST path costs five
+	 * calls per branch on every sweep; this costs one per repository.
+	 */
+	private getBatchedPullRequestsByHead(
+		repo: NormalizedRepoIdentity,
+		heads: Map<string, GitHubPullRequestHeadRef>,
+		options: { bypassCache?: boolean },
+	): Map<string, Promise<BatchedPullRequest | null>> {
+		const results = new Map<string, Promise<BatchedPullRequest | null>>();
+		const pending: {
+			head: GitHubPullRequestHeadRef;
+			resolve: (value: BatchedPullRequest | null) => void;
+			reject: (error: unknown) => void;
+		}[] = [];
+		for (const [key, head] of heads) {
+			results.set(
+				key,
+				this.cachedGitHubFetch(
+					this.batchedPullRequestCache,
+					pullRequestHeadCacheKey(repo, head),
+					options,
+					() =>
+						new Promise((resolve, reject) => {
+							pending.push({ head, resolve, reject });
+						}),
+				),
+			);
+		}
+
+		for (
+			let start = 0;
+			start < pending.length;
+			start += BATCHED_PULL_REQUEST_HEADS_PER_QUERY
+		) {
+			const chunk = pending.slice(
+				start,
+				start + BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
+			);
+			const chunkHeads = chunk.map((entry) => entry.head);
+			this.fetchFromGitHub(
+				"batched PR lookup",
+				{ owner: repo.owner, name: repo.name, heads: chunkHeads.length },
+				() => fetchPullRequestsByHeadsFromGh(this.execGh, repo, chunkHeads),
+				async () =>
+					fetchPullRequestsByHeads(await this.github(), repo, chunkHeads),
+				{ probe: options.bypassCache === true },
+			)
+				.then((data) => parseBatchedPullRequests(data, chunkHeads))
+				.then(
+					(found) => {
+						chunk.forEach((entry, index) => {
+							const result = found[index] ?? null;
+							if (result instanceof Error) entry.reject(result);
+							else entry.resolve(result);
+						});
+					},
+					(error: unknown) => {
+						for (const entry of chunk) entry.reject(error);
+					},
+				);
+		}
+		return results;
 	}
 
 	private getCachedPullRequestDetails(
@@ -1548,22 +1734,166 @@ export class PullRequestRuntimeManager {
 		);
 	}
 
+	// A head lookup only reaches the PR on a workspace's current branch. PRs it
+	// linked before (another stack layer, an earlier branch) are fetched by
+	// number until GitHub reports them closed or merged.
+	private async refreshPastPullRequests(
+		projectId: string,
+		repo: NormalizedRepoIdentity,
+		workspaceIds: string[],
+		refreshedRowIds: ReadonlySet<string>,
+		options: { bypassCache?: boolean } = {},
+	): Promise<void> {
+		const rowIds = this.db
+			.selectDistinct({ id: pullRequests.id })
+			.from(workspacePullRequests)
+			.innerJoin(
+				pullRequests,
+				eq(workspacePullRequests.pullRequestId, pullRequests.id),
+			)
+			.where(
+				and(
+					inArray(workspacePullRequests.workspaceId, workspaceIds),
+					eq(pullRequests.repoProvider, repo.provider),
+					eq(pullRequests.repoOwner, repo.owner),
+					eq(pullRequests.repoName, repo.name),
+					inArray(pullRequests.state, PAST_PULL_REQUEST_REFRESH_STATES),
+				),
+			)
+			.all()
+			.map((row) => row.id)
+			.filter((id) => !refreshedRowIds.has(id));
+
+		for (
+			let start = 0;
+			start < rowIds.length;
+			start += PAST_PULL_REQUEST_LOOKUP_BATCH
+		) {
+			await Promise.all(
+				rowIds
+					.slice(start, start + PAST_PULL_REQUEST_LOOKUP_BATCH)
+					.map((id) =>
+						this.refreshPastPullRequest(projectId, repo, id, options),
+					),
+			);
+		}
+	}
+
+	private async refreshPastPullRequest(
+		projectId: string,
+		repo: NormalizedRepoIdentity,
+		rowId: string,
+		options: { bypassCache?: boolean },
+	): Promise<void> {
+		const existing = this.findPullRequestRowById(rowId);
+		if (!existing) return;
+		const { prNumber } = existing;
+		const context = {
+			projectId,
+			owner: repo.owner,
+			name: repo.name,
+			prNumber,
+		};
+		const startedAt = Date.now();
+		try {
+			const node = await this.cachedGitHubFetch(
+				this.pullRequestNumberCache,
+				`${repo.owner.toLowerCase()}/${repo.name.toLowerCase()}#${prNumber}`,
+				options,
+				() =>
+					this.fetchFromGitHub(
+						"PR number lookup",
+						context,
+						() => fetchPullRequestByNumberFromGh(this.execGh, repo, prNumber),
+						async () =>
+							fetchPullRequestByNumber(await this.github(), repo, prNumber),
+						{ probe: options.bypassCache === true },
+					),
+			);
+			if (!node || node.number !== prNumber) return;
+			// A lookup that started earlier can resolve later; never let it
+			// overwrite what a newer one already stored.
+			const latest = this.findPullRequestRowById(rowId);
+			if (
+				!latest ||
+				!PAST_PULL_REQUEST_REFRESH_STATES.includes(latest.state) ||
+				(latest.lastFetchedAt ?? 0) > startedAt
+			) {
+				return;
+			}
+			const headChanged = latest.headSha !== node.headRefOid;
+			const now = Date.now();
+			this.upsertPullRequestRow({
+				existing: latest,
+				projectId: latest.projectId,
+				prNumber,
+				repo,
+				url: node.url,
+				title: node.title,
+				state: mapPullRequestState(node.state, node.isDraft),
+				isDraft: node.isDraft,
+				headBranch: node.headRefName,
+				headSha: node.headRefOid,
+				mergedAt: node.mergedAt,
+				reviewDecision: coerceReviewDecision(latest.reviewDecision),
+				checksStatus: headChanged
+					? "none"
+					: coerceChecksStatus(latest.checksStatus),
+				checksJson: headChanged ? "[]" : latest.checksJson,
+				lastFetchedAt: now,
+				error: null,
+				now,
+			});
+		} catch (error) {
+			console.warn(
+				"[host-service:pull-request-runtime] Failed to fetch past PR by number",
+				{ ...context, error },
+			);
+		}
+	}
+
 	private async fetchRepoPullRequests(
 		projectId: string,
 		repo: NormalizedRepoIdentity,
 		wantedRefs: Map<string, GitHubPullRequestHeadRef>,
 		options: { bypassCache?: boolean } = {},
 	): Promise<{
-		matched: Map<string, { id: string }>;
+		matched: Map<string, { id: string; isOpen: boolean }>;
 		failedKeys: Set<string>;
 	}> {
-		const matched = new Map<string, { id: string }>();
+		const matched = new Map<string, { id: string; isOpen: boolean }>();
 		const failedKeys = new Set<string>();
 		if (wantedRefs.size === 0) return { matched, failedKeys };
 
 		const latestByKey = new Map<string, GitHubPullRequestNode>();
+		const detailsByNumber = new Map<number, PullRequestDetails>();
+		const batched = this.getBatchedPullRequestsByHead(
+			repo,
+			wantedRefs,
+			options,
+		);
 		await Promise.all(
 			Array.from(wantedRefs.entries()).map(async ([key, head]) => {
+				try {
+					const found = await batched.get(key);
+					if (found) {
+						latestByKey.set(key, found.node);
+						if (!found.checksTruncated) {
+							detailsByNumber.set(found.node.number, found);
+						}
+					}
+					return;
+				} catch (error) {
+					// A held, rate-limited, or rejected request fails the same way
+					// over REST; only an answer the batch could not use falls back.
+					if (
+						error instanceof GitHubUnavailableError ||
+						classifyGitHubHold(error)
+					) {
+						failedKeys.add(key);
+						return;
+					}
+				}
 				try {
 					const node = await this.getCachedPullRequestByHead(
 						repo,
@@ -1636,9 +1966,9 @@ export class PullRequestRuntimeManager {
 
 		const now = Date.now();
 
-		const detailsByNumber = new Map<number, PullRequestDetails>();
 		await Promise.all(
 			Array.from(latestByKey.values()).map(async (node) => {
+				if (detailsByNumber.has(node.number)) return;
 				try {
 					detailsByNumber.set(
 						node.number,
@@ -1692,7 +2022,7 @@ export class PullRequestRuntimeManager {
 				now,
 			});
 
-			matched.set(key, { id: rowId });
+			matched.set(key, { id: rowId, isOpen: node.state === "OPEN" });
 		}
 
 		return { matched, failedKeys };

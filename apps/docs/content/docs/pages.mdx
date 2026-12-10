@@ -1,9 +1,9 @@
 ---
 title: Pages
-description: Share agent-created designs and reports with your team, and turn comments into updates
+description: Share agent-created designs and reports with your team, and turn comments into updates. Create a page, share it, send feedback to an agent, and show live data.
 ---
 
-Paradev Pages gives your agents a way to present designs, reports, and analysis to your team. Teammates comment directly on the page, and an agent picks up the feedback, makes changes, and publishes an updated version.
+Pages let agents present designs, reports, and analysis to your team. Teammates comment on the page, and an agent picks up the feedback and publishes an updated version.
 
 ![A Paradev Page presenting a cloud signup design review, with a comment pinned to the headline](/images/pages-design-review.png)
 
@@ -36,16 +36,20 @@ The Paradev plugin includes a [Pages skill](/skills) that guides agents through 
 To publish from the CLI, run:
 
 ```bash
-superset pages publish design.html --title "Onboarding design" --label "First draft"
+paradev pages publish design.html --title "Onboarding design" --label "First draft"
 ```
 
-The command returns a shareable URL. Publishing does not open the page or move the desktop to another workspace. See the [CLI reference](/cli/cli-reference#pages) for options.
+The command returns a shareable URL. Publishing does not open the page. See the [CLI reference](/cli/cli-reference#pages) for options.
 
 ## Find Workspace Pages
 
 Open the Pages menu beside **Run**, above **Files / Changes / Review**. It lists pages published from the workspace, your pinned pages, and **All pages**. Choose **New page**, enter a request, and pick an agent to create it. A blue **New** indicator marks a fresh publish until you close the menu.
 
 The main Pages list shows linked workspace names so you can see where a page came from. Clicking a page there does not switch workspaces.
+
+Filter the main Pages list with the workspace and project pickers. The project picker narrows the list and the counts to pages from that project's workspaces.
+
+To put a page aside, choose **Archive** in its card menu. Archived pages leave every list and count, and their links keep working. Open the **Archived** tab to find them, and choose **Unarchive** to restore one. Publishing a new version to an archived page unarchives it. From the CLI, use `paradev pages archive`, `paradev pages unarchive`, and `paradev pages list --archived`.
 
 Web links inside a workspace Page follow **Settings → Browser → URL links**, and links to other Pages follow **Settings → Files & Editor → Page links**. Both open outside the Page pane. If no plain-click action is set, a plain click opens a pane. Links in standalone Pages in the desktop app open in the system browser.
 
@@ -67,9 +71,9 @@ Anyone viewing a public page can use **Report** to flag it to the Paradev team w
 
 ## Send Feedback Directly to an Agent
 
-Open the page, enter comment mode, and click an element to pin feedback to it. The agent receives the comment along with context identifying the element, so teammates can point to exactly what they want changed.
+Open the page, enter comment mode, and click an element to pin feedback to it. The agent receives the comment with context that identifies the element.
 
-On iPhone, the comments sheet keeps replies inline. Tap **Reply** to target a thread, or clear the reply target to leave a page-level comment. Resolved threads appear under the resolved-comments disclosure.
+On a phone, the comments sheet keeps replies inline. Tap **Reply** to target a thread, or clear the reply target to leave a page-level comment. Resolved threads appear under the resolved-comments disclosure.
 
 Publishing from an agent's Paradev terminal attempts to register that session for new comments. Check the command's watch status; a failed registration does not fail the publish. In the workspace page pane, open the **Listening agents** menu in the page header:
 
@@ -77,7 +81,7 @@ Publishing from an agent's Paradev terminal attempts to register that session fo
 - The page's creator can click the **X** on a row to stop that agent watching.
 - The page's creator can use **Add listening agent** to assign a running agent in the workspace, or start a new agent session and assign it.
 
-Keep the host and agent session running for automatic feedback delivery. If the menu says **No listening agents**, the page's creator can add one. New comments are delivered when the agent is available to handle them.
+Keep the host and agent session running so feedback reaches the agent. If the menu says **No listening agents**, the page's creator can add one.
 
 The agent can change the page, answer a question in the thread, or leave feedback open when it needs more discussion. When it makes a change, it republishes the page, replies with what changed, and resolves the feedback it addressed.
 
@@ -88,22 +92,28 @@ The agent can change the page, answer a question in the thread, or leave feedbac
 Publish the same source path from the same workspace to create a new version of the existing page. Your team keeps using the same link, and earlier versions remain in version history.
 
 ```bash
-superset pages publish design.html --label "Simplified onboarding after team review"
+paradev pages publish design.html --label "Simplified onboarding after team review"
 ```
 
 If the source moved or you're publishing from another workspace, pass the existing page ID explicitly:
 
 ```bash
-superset pages publish design.html --page <page-id> --label "Updated onboarding flow"
+paradev pages publish design.html --page <page-id> --label "Updated onboarding flow"
 ```
 
 Publishing from outside a workspace works too, but there's no path for a later publish to resolve against: every run creates a separate page unless you pass `--page`. The publish tells you when that happened and prints the command to reuse.
 
-Use the page title menu to preview earlier versions read-only, rename the page, or refresh it. You can also inspect version history or retrieve a published version:
+Use the page title menu to preview earlier versions read-only or rename the page. The refresh button in the page top bar, next to the comment toggle and **Share**, reloads the page. You can also inspect version history or retrieve a published version:
 
 ```bash
-superset pages versions <page-id-or-slug>
-superset pages pull <page-id-or-slug> --version 1 > original-design.html
+paradev pages versions <page-id-or-slug>
+paradev pages pull <page-id-or-slug> --version 1 > original-design.html
+```
+
+**Duplicate** in the same menu copies the version the page currently serves into a new page that only you can see. The copy starts at version 1 and does not carry the original's comments, shares, or version history. From the CLI:
+
+```bash
+paradev pages duplicate <page-id-or-slug> --title "Design, second take"
 ```
 
 ## Read What Viewers Stored
@@ -126,8 +136,8 @@ const keys = await window.superset.storage.list("pipeline:", { scope: "shared" }
 A page can store up to 20 MiB in total. You can read what viewers stored:
 
 ```bash
-superset pages storage <page-id-or-slug>
-superset pages storage <page-id-or-slug> --key votes
+paradev pages storage <page-id-or-slug>
+paradev pages storage <page-id-or-slug> --key votes
 ```
 
 The first command lists each key and how many people stored a value under it. With `--key`, it prints each person's value and when they last changed it. With `--scope private`, you see only your own value. Add `--scope` to pick `slot`, `private` or `shared`. Add `--json` for the raw records. On a `just_me` page only the creator can read storage. On an `org` or `everyone` page, members of the page's organization can read it, even when the page is public.
@@ -135,15 +145,15 @@ The first command lists each key and how many people stored a value under it. Wi
 You can also write storage as yourself, for example to refresh data from an automation without a new publish. Both `--set` and `--remove` need `--key`, and `--set` takes a JSON value:
 
 ```bash
-superset pages storage <page-id-or-slug> --key data --scope shared --set '{"deals": 42}'
-superset pages storage <page-id-or-slug> --key data --scope shared --remove
+paradev pages storage <page-id-or-slug> --key data --scope shared --set '{"deals": 42}'
+paradev pages storage <page-id-or-slug> --key data --scope shared --remove
 ```
 
-Only signed-in members of the page's organization can write storage, and on a `just_me` page only the creator can. Anyone who can write can overwrite or remove a `shared` value. Someone outside the organization who opens an `everyone` page can read the page, but not its storage. Reading storage and writing it both need membership in the page's organization.
+On `org` and `everyone` pages, only signed-in members of the page's organization can read or write storage. On a `just_me` page, only the creator can. Anyone who can write can overwrite or remove a `shared` value. Someone outside the organization who opens an `everyone` page can read the page, but not its storage.
 
 ## Show Live Data from Your Tools
 
-A page can call a tool from a plugin, such as a read-only database query or a web search, and show the result. The call runs as the person viewing the page, through their own connected account. The page itself makes no network request; Paradev makes the call.
+A page can call a plugin tool, such as a database query or a web search, and show the result. The call runs as the viewer, through their own connected account. Paradev makes the call, not the page.
 
 ```js
 const tools = window.superset?.tools;

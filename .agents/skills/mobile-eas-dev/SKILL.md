@@ -33,7 +33,7 @@ apps/mobile/scripts/eas-dev.sh --user maya@local.test   # sign the app in as thi
   setup bakes in for the first launch.
 
 - **Reload with `--reload`.** It opens the dev-client URL and waits for a new `iOS Bundled` line in the
-  Metro log, three tries. Never `agent-device open Superset`: that relaunches the app without the
+  Metro log, three tries. Never `agent-device open Paradev`: that relaunches the app without the
   Metro URL and it fails with "Could not connect to the server".
 - **Switch sessions with `--new`,** never `eas simulator` by hand. The egress client is bound to the
   session it started with, so the script stops the old client and starts one for the new session.
@@ -85,4 +85,4 @@ agent-device help                               # the rest
   `eas simulator:stop` from `apps/mobile`.
 - The Expo account runs two builds at a time; a build can wait in the queue behind the team's.
 
-Needs `EXPO_TOKEN` and this repo's `.env` (`.superset/setup.sh` or `.superset/setup.cloud.sh`).
+Needs `EXPO_TOKEN` and this repo's `.env` (`.paradev/setup.sh` or `.paradev/setup.cloud.sh`).

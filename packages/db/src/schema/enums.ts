@@ -1,5 +1,21 @@
 import type { TriggerConfigInput } from "@superset/shared/automation-triggers";
+import {
+	ACTIVE_CPU_MINUTES_FEATURE_ID,
+	BOX_GB_MINUTES_FEATURE_ID,
+} from "@superset/shared/billing";
 import { z } from "zod";
+
+export {
+	type CloudWorkspaceBootEndReason,
+	type CloudWorkspaceFailureReason,
+	type CloudWorkspaceStatus,
+	cloudWorkspaceBootEndReasonEnum,
+	cloudWorkspaceBootEndReasonValues,
+	cloudWorkspaceFailureReasonEnum,
+	cloudWorkspaceFailureReasonValues,
+	cloudWorkspaceStatusEnum,
+	cloudWorkspaceStatusValues,
+} from "@superset/shared/cloud-workspace-status";
 
 export const taskStatusEnumValues = [
 	"backlog",
@@ -60,18 +76,12 @@ export const commandStatusEnum = z.enum(commandStatusValues);
 export type CommandStatus = z.infer<typeof commandStatusEnum>;
 
 /**
- * No sleep/wake states: the provider wakes a sandbox on the first inbound
- * connection, so "asleep" is invisible to callers and could only ever be
- * reported stale. `ready` means addressable, awake or not.
+ * `asleep`: the box session ended, and the box answers nothing until `access`
+ * with `wake` resumes it. Only `sandbox-sleep.ts` and `sandbox-expiry.ts` move
+ * a row between `awake` and `asleep`. `ready` and `deleted` are the old names
+ * of `awake` and `archived`: no row holds them, and Postgres cannot drop an
+ * enum value without rebuilding the type.
  */
-export const cloudWorkspaceStatusValues = [
-	"provisioning",
-	"ready",
-	"failed",
-	"deleted",
-] as const;
-export const cloudWorkspaceStatusEnum = z.enum(cloudWorkspaceStatusValues);
-export type CloudWorkspaceStatus = z.infer<typeof cloudWorkspaceStatusEnum>;
 
 /** Who else can open a cloud workspace besides its creator and the people it is shared with. `just_me` predates sharing: it means no one else. */
 export const cloudWorkspaceVisibilityValues = ["just_me", "org"] as const;
@@ -80,6 +90,27 @@ export const cloudWorkspaceVisibilityEnum = z.enum(
 );
 export type CloudWorkspaceVisibility = z.infer<
 	typeof cloudWorkspaceVisibilityEnum
+>;
+
+/** The Autumn features a cloud workspace boot is billed on; the values are Autumn feature ids. */
+export const cloudUsageFeatureValues = [
+	BOX_GB_MINUTES_FEATURE_ID,
+	ACTIVE_CPU_MINUTES_FEATURE_ID,
+] as const;
+export const cloudUsageFeatureEnum = z.enum(cloudUsageFeatureValues);
+export type CloudUsageFeature = z.infer<typeof cloudUsageFeatureEnum>;
+
+/** Who inserted a boot row: a create or a wake that authorized it, or the reconcile that found its session unmetered. */
+export const cloudWorkspaceBootOriginValues = [
+	"create",
+	"wake",
+	"adopt",
+] as const;
+export const cloudWorkspaceBootOriginEnum = z.enum(
+	cloudWorkspaceBootOriginValues,
+);
+export type CloudWorkspaceBootOrigin = z.infer<
+	typeof cloudWorkspaceBootOriginEnum
 >;
 
 /** Who made a change: a person (bot accounts included) or Superset itself. */
@@ -142,6 +173,31 @@ export type SuggestionEntity = (typeof suggestionEntityValues)[number];
 export const environmentScopeValues = ["organization", "personal"] as const;
 export type EnvironmentScope = (typeof environmentScopeValues)[number];
 
+export const environmentBuildStatusValues = [
+	"running",
+	"succeeded",
+	"failed",
+] as const;
+export type EnvironmentBuildStatus =
+	(typeof environmentBuildStatusValues)[number];
+
+/** `promote` records a golden saved from a workspace that a build replaced, so retention can delete it. */
+export const environmentBuildTriggerValues = [
+	"manual",
+	"daily",
+	"promote",
+	"release",
+] as const;
+export type EnvironmentBuildTrigger =
+	(typeof environmentBuildTriggerValues)[number];
+
+/** `incremental` forks the current golden; `fresh` starts from the base image. */
+export const environmentBuildKindValues = ["incremental", "fresh"] as const;
+export type EnvironmentBuildKind = (typeof environmentBuildKindValues)[number];
+
+export const FIRST_VERSION = 1;
+export const DRIVE_VERSION = 2;
+
 export const environmentSourceKindValues = ["image", "fork"] as const;
 export const environmentSourceKindEnum = z.enum(environmentSourceKindValues);
 export type EnvironmentSourceKind = z.infer<typeof environmentSourceKindEnum>;
@@ -181,6 +237,7 @@ export const automationRunErrorCodeValues = [
 	"cloud_access_denied",
 	"cloud_environment_unusable",
 	"cloud_usage_limit_reached",
+	"host_timeout",
 ] as const;
 export const automationRunErrorCodeEnum = z.enum(automationRunErrorCodeValues);
 export type AutomationRunErrorCode = z.infer<typeof automationRunErrorCodeEnum>;
@@ -252,7 +309,7 @@ export const pageVisibilityValues = ["just_me", "org", "everyone"] as const;
 export const pageVisibilityEnum = z.enum(pageVisibilityValues);
 export type PageVisibility = z.infer<typeof pageVisibilityEnum>;
 
-export const pageShareRoleValues = ["view", "comment"] as const;
+export const pageShareRoleValues = ["view", "comment", "edit"] as const;
 export const pageShareRoleEnum = z.enum(pageShareRoleValues);
 export type PageShareRole = z.infer<typeof pageShareRoleEnum>;
 
@@ -316,8 +373,11 @@ export const channelNotifyValues = ["all", "mentions", "none"] as const;
 export const channelNotifyEnum = z.enum(channelNotifyValues);
 export type ChannelNotify = z.infer<typeof channelNotifyEnum>;
 
-/** Where a Dev works: its DM with a person, or a thread it was mentioned in. */
-export const agentSessionKindValues = ["dm", "thread"] as const;
+/**
+ * `main` is the one session every message to a Dev reaches; `task` is work it
+ * delegates, on its own box. `dm` and `thread` are retired and no longer created.
+ */
+export const agentSessionKindValues = ["dm", "thread", "main", "task"] as const;
 export const agentSessionKindEnum = z.enum(agentSessionKindValues);
 export type AgentSessionKind = z.infer<typeof agentSessionKindEnum>;
 
@@ -326,6 +386,7 @@ export const agentTurnStatusValues = [
 	"completed",
 	"failed",
 	"interrupted",
+	"queued",
 ] as const;
 export const agentTurnStatusEnum = z.enum(agentTurnStatusValues);
 export type AgentTurnStatus = z.infer<typeof agentTurnStatusEnum>;
@@ -335,12 +396,38 @@ export const agentTurnReasonValues = [
 	"direct_message",
 	"mention",
 	"thread_reply",
+	"channel_message",
+	"task_start",
+	"task_update",
+	"routine",
 ] as const;
 export const agentTurnReasonEnum = z.enum(agentTurnReasonValues);
 export type AgentTurnReason = z.infer<typeof agentTurnReasonEnum>;
+export const agentTaskStatusValues = [
+	"queued",
+	"running",
+	"done",
+	"failed",
+	"stopped",
+] as const;
+export const agentTaskStatusEnum = z.enum(agentTaskStatusValues);
+export type AgentTaskStatus = z.infer<typeof agentTaskStatusEnum>;
+
+export const agentTaskRoleValues = ["writer", "reviewer"] as const;
+export const agentTaskRoleEnum = z.enum(agentTaskRoleValues);
+export type AgentTaskRole = z.infer<typeof agentTaskRoleEnum>;
+
 export const channelBroadcastValues = ["here", "channel", "everyone"] as const;
 export const channelBroadcastEnum = z.enum(channelBroadcastValues);
 export type ChannelBroadcast = z.infer<typeof channelBroadcastEnum>;
+
+/** Slack's membership message subtypes; a message without one is a post. */
+export const channelMessageSubtypeValues = [
+	"channel_join",
+	"channel_leave",
+] as const;
+export const channelMessageSubtypeEnum = z.enum(channelMessageSubtypeValues);
+export type ChannelMessageSubtype = z.infer<typeof channelMessageSubtypeEnum>;
 
 export const dockBounceValues = ["off", "once", "until_focused"] as const;
 export const dockBounceEnum = z.enum(dockBounceValues);

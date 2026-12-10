@@ -46,6 +46,25 @@ const team = { self_serve: true, family: "team", display_order: 2 };
 const ultra = { self_serve: true, family: "ultra", display_order: 3 };
 
 describe("planPriceValues", () => {
+	test("states each plan's member cap; the unlimited sentinel reads as unlimited", () => {
+		const catalog = planCatalogFromAutumn([
+			...plan("pro", 20, "month", { ...pro, max_seats: 5 }),
+			...plan("team", 60, "month", { ...team, max_seats: 2147483647 }),
+			...plan("ultra", 200, "month", { ...ultra, max_seats: 1 }),
+		]);
+		const values = planPriceValues(catalog, setupI18n({ locale: "en" }));
+		expect(values.byFamily.pro).toMatchObject({
+			members: "Up to 5",
+			membersFeature: "Up to 5 members",
+		});
+		expect(values.byFamily.team).toMatchObject({
+			members: "Unlimited",
+			membersFeature: "Unlimited members",
+		});
+		expect(values.byFamily.ultra?.membersFeature).toBe("Up to 1 member");
+		expect(featureShown({ needs: "members" }, values.byFamily.pro)).toBe(true);
+	});
+
 	test("formats each family's prices, GB-hours and hours on the standard box", () => {
 		const catalog = planCatalogFromAutumn([
 			...plan("pro", 20, "month", pro, 19200),
@@ -62,8 +81,6 @@ describe("planPriceValues", () => {
 			yearlyTotal: "$648",
 			gbHours: "1,200",
 			hours: "150",
-			overage: "$0.06",
-			overageRate: "$0.06 per GB-hour",
 			environments: "5",
 			previousName: "Pro",
 		});
@@ -73,7 +90,15 @@ describe("planPriceValues", () => {
 			hasYearlyDiscount: false,
 			environments: "10",
 		});
-		expect(values.byFamily.pro).toMatchObject({ environments: null });
+		expect(values.byFamily.pro).toMatchObject({
+			gbHours: null,
+			hours: null,
+			environments: null,
+		});
+		expect(values.allowanceItems).toHaveLength(2);
+		expect(values.allowanceItems.some((item) => item.startsWith("Pro:"))).toBe(
+			false,
+		);
 		expect(values.maxDiscount).toBe("20%");
 		expect(values.fromPrice).toBe("$16");
 	});
@@ -99,14 +124,13 @@ describe("planPriceValues", () => {
 					: candidate,
 			);
 		const catalog = planCatalogFromAutumn([
-			...plan("pro", 20, "month", pro),
+			...withPack(plan("pro", 20, "month", pro, 19200)),
 			...withPack(plan("team", 60, "month", team, 72000)),
 			...withPack(plan("ultra", 200, "month", ultra, 240000)),
 		]);
 		const values = planPriceValues(catalog, setupI18n({ locale: "en" }));
 		expect(values.byFamily.pro).toMatchObject({
 			gbHours: null,
-			overageRate: null,
 			pack: null,
 		});
 		expect(values.byFamily.team).toMatchObject({
@@ -115,6 +139,11 @@ describe("planPriceValues", () => {
 		});
 		expect(values.byFamily.ultra).toMatchObject({ hours: "500" });
 		expect(values.packPrice).toBe("$0.06");
+		expect(values.byFamily.pro).toMatchObject({
+			members: null,
+			membersFeature: null,
+		});
+		expect(featureShown({ needs: "members" }, values.byFamily.pro)).toBe(false);
 		expect(featureShown({ needs: "gbHours" }, values.byFamily.pro)).toBe(false);
 		expect(featureShown({ needs: "gbHours" }, values.byFamily.ultra)).toBe(
 			true,

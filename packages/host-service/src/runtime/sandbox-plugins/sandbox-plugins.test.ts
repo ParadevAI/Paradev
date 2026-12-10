@@ -6,6 +6,7 @@ import {
 	readdirSync,
 	readFileSync,
 	rmSync,
+	statSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,6 +18,14 @@ import {
 	readInstalledPluginSources,
 	setAgentSetupTemplatesDir,
 } from "@superset/agent-setup";
+import {
+	packPluginBundle,
+	pluginBundleHash,
+} from "@superset/shared/plugins/bundle";
+import {
+	setAgentIntegrationsReady,
+	waitForAgentIntegrations,
+} from "../agent-integrations-ready";
 import { seedSandboxPlugins } from "./sandbox-plugins";
 
 let home: string;
@@ -94,6 +103,167 @@ describe("seedSandboxPlugins", () => {
 		expect(existsSync(join(cached, "plugin.json"))).toBe(true);
 		expect(existsSync(join(cached, "skills"))).toBe(true);
 		expect(existsSync(join(cached, "extra", "thing.txt"))).toBe(true);
+	});
+
+	it("unpacks an organization plugin's uploaded tree, so its skills reach the box", async () => {
+		const marketplace = "organization-org-1";
+		const bundle = packPluginBundle(
+			new Map([
+				["plugin.json", Buffer.from('{"name":"team-tools","version":"2.0.0"}')],
+				["skills/triage/SKILL.md", Buffer.from("---\nname: triage\n---\n")],
+				["scripts/run.sh", Buffer.from("#!/bin/sh\n")],
+			]),
+			new Set(["scripts/run.sh"]),
+		);
+		await seedSandboxPlugins(
+			{
+				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+					{ marketplace, name: "team-tools", version: "1.0.0", enabled: true },
+				]),
+			},
+			async (name) => ({
+				name,
+				marketplace,
+				version: "2.0.0",
+				contentHash: pluginBundleHash(bundle),
+				bundle: bundle.toString("base64"),
+			}),
+		);
+
+		const cached = pluginCachePath(marketplace, "team-tools", "2.0.0");
+		expect(ledger().plugins[0]).toMatchObject({
+			version: "2.0.0",
+			installPath: cached,
+		});
+		expect(existsSync(join(cached, "skills", "triage", "SKILL.md"))).toBe(true);
+		expect(statSync(join(cached, "scripts", "run.sh")).mode & 0o111).not.toBe(
+			0,
+		);
+		expect(
+			statSync(join(cached, "skills", "triage", "SKILL.md")).mode & 0o111,
+		).toBe(0);
+	});
+
+	it("keeps an organization plugin's cached tree when its download fails", async () => {
+		const marketplace = "organization-org-1";
+		const cached = pluginCachePath(marketplace, "team-tools", "2.0.0");
+		mkdirSync(cached, { recursive: true });
+		writeFileSync(join(cached, "plugin.json"), '{"name":"team-tools"}');
+		mkdirSync(join(home, "plugins"), { recursive: true });
+		writeFileSync(
+			join(home, "plugins", "installed_plugins.json"),
+			JSON.stringify({
+				version: 1,
+				plugins: [
+					{
+						marketplace: "acme",
+						name: "team-tools",
+						version: "9.0.0",
+						installPath: "/elsewhere",
+					},
+					{
+						marketplace,
+						name: "team-tools",
+						version: "2.0.0",
+						installPath: cached,
+					},
+				],
+			}),
+		);
+
+		await seedSandboxPlugins(
+			{
+				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+					{ marketplace, name: "team-tools", version: "3.0.0", enabled: true },
+				]),
+			},
+			async () => {
+				throw new Error("offline");
+			},
+		);
+
+		expect(ledger().plugins[0]).toMatchObject({
+			marketplace,
+			version: "2.0.0",
+			installPath: cached,
+		});
+	});
+
+	it("uses the tree already on the drive without a download when asked to", async () => {
+		const marketplace = "organization-org-1";
+		const cached = pluginCachePath(marketplace, "team-tools", "2.0.0");
+		mkdirSync(cached, { recursive: true });
+		writeFileSync(join(cached, "plugin.json"), '{"name":"team-tools"}');
+		mkdirSync(join(home, "plugins"), { recursive: true });
+		writeFileSync(
+			join(home, "plugins", "installed_plugins.json"),
+			JSON.stringify({
+				version: 1,
+				plugins: [
+					{
+						marketplace,
+						name: "team-tools",
+						version: "2.0.0",
+						installPath: cached,
+					},
+				],
+			}),
+		);
+		let downloads = 0;
+
+		const seeded = await seedSandboxPlugins(
+			{
+				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+					{ marketplace, name: "team-tools", version: "1.0.0", enabled: true },
+				]),
+			},
+			async () => {
+				downloads++;
+				throw new Error("not called");
+			},
+			{ preferCache: true },
+		);
+
+		expect(downloads).toBe(0);
+		expect(seeded.incomplete).toBe(true);
+		expect(ledger().plugins[0]).toMatchObject({
+			version: "2.0.0",
+			installPath: cached,
+		});
+	});
+
+	it("holds an agent launch until the first pass ends at its deadline", async () => {
+		const deadline = AbortSignal.timeout(50);
+		const first = seedSandboxPlugins(
+			{
+				SUPERSET_SANDBOX_PLUGINS: JSON.stringify([
+					{
+						marketplace: "organization-org-1",
+						name: "team-tools",
+						version: "1.0.0",
+						enabled: true,
+					},
+				]),
+			},
+			() =>
+				new Promise((_, reject) =>
+					deadline.addEventListener("abort", () => reject(deadline.reason)),
+				),
+			{ preferCache: true },
+		);
+		setAgentIntegrationsReady(first);
+		let launched = false;
+		const launch = waitForAgentIntegrations().then(() => {
+			launched = true;
+		});
+
+		await Bun.sleep(10);
+		expect(launched).toBe(false);
+		await launch;
+		expect(deadline.aborted).toBe(true);
+		expect((await first).incomplete).toBe(true);
+		expect(ledger().plugins[0]).not.toHaveProperty("installPath");
+		setAgentIntegrationsReady(Promise.resolve());
 	});
 
 	it("leaves no partial tree behind when the copy fails", async () => {

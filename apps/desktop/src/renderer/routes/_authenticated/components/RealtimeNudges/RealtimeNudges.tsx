@@ -1,3 +1,4 @@
+import { parseBoxPressureMessage } from "@superset/shared/box-pressure";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import {
 	ORG_PRESENCE_AWAY_AFTER_MS,
@@ -9,7 +10,6 @@ import {
 } from "@superset/shared/org-presence";
 import {
 	parseRealtimeNudgeMessage,
-	REALTIME_NUDGE_KINDS,
 	type RealtimeNudgeKind,
 	type RealtimeUpdate,
 	realtimeNudgesPath,
@@ -21,20 +21,24 @@ import { env } from "renderer/env.renderer";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { ensureFreshJwt } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useBoxPressureStore } from "renderer/stores/box-pressure";
 import { useOrgPresenceStore } from "renderer/stores/org-presence";
+import { refetchOnEveryOpen } from "./utils/refetchOnEveryOpen";
+import { withoutCoveredKinds } from "./utils/withoutCoveredKinds";
 
 /**
  * One socket per window to the realtime Worker. The API sends a nudge after
- * it writes hosts, cloud workspaces, pull requests or automation runs: a kind refetches the matching query,
+ * it writes hosts, cloud workspaces, pull requests, automation runs or organization plugins: a kind refetches the matching query,
  * a patch is applied to the cache without one, which is why neither polls.
- * A reopen refetches everything once, since nudges sent while the socket
- * was down are gone. Rendered inside the providers: the subscription needs
+ * Each open refetches everything once, since nudges sent before the subscribe
+ * or while the socket was down are gone. Rendered inside the providers: the subscription needs
  * the active organization.
  *
  * With channels on, the same socket carries presence: the window pings so
  * the hub can drop it if it goes silent, reports away after ten minutes
  * without input, and hears who else in the organization has a window open.
- * The hub only sends presence to windows that report it.
+ * The hub only sends presence to windows that report it. It also sends the
+ * cloud boxes under pressure: the whole set on open, then each change.
  */
 export function RealtimeNudges() {
 	const organizationId = useActiveOrganizationId();
@@ -51,7 +55,7 @@ export function RealtimeNudges() {
 			const options = {
 				refetchType: document.hidden ? ("none" as const) : ("active" as const),
 			};
-			for (const kind of kinds) {
+			for (const kind of withoutCoveredKinds(kinds)) {
 				switch (kind) {
 					case "hosts":
 						void utils.host.roster.invalidate(undefined, options);
@@ -67,6 +71,10 @@ export function RealtimeNudges() {
 							undefined,
 							options,
 						);
+						break;
+					case "plugins":
+						void utils.plugins.list.invalidate(undefined, options);
+						void utils.plugins.organization.invalidate(undefined, options);
 						break;
 					case "automation_runs":
 						void utils.automation.latestRuns.invalidate(undefined, options);
@@ -132,18 +140,17 @@ export function RealtimeNudges() {
 			? setInterval(checkAway, ORG_PRESENCE_PING_MS)
 			: undefined;
 
-		// The first open follows the queries' own initial fetch; only a reopen
-		// can have missed something.
-		let opened = false;
-		socket.addEventListener("open", () => {
-			report();
-			if (opened) invalidate(REALTIME_NUDGE_KINDS);
-			opened = true;
-		});
+		socket.addEventListener("open", report);
+		refetchOnEveryOpen(socket, invalidate);
 		socket.addEventListener("message", (event) => {
 			const presence = parseOrgPresenceMessage(event.data);
 			if (presence) {
 				useOrgPresenceStore.getState().setUsers(presence.users);
+				return;
+			}
+			const boxPressure = parseBoxPressureMessage(event.data);
+			if (boxPressure) {
+				useBoxPressureStore.getState().apply(boxPressure);
 				return;
 			}
 			const message = parseRealtimeNudgeMessage(event.data);
@@ -156,6 +163,7 @@ export function RealtimeNudges() {
 			clearInterval(ping);
 			clearInterval(awayCheck);
 			useOrgPresenceStore.getState().setUsers({});
+			useBoxPressureStore.getState().clear();
 			socket.close(1000, "unsubscribed");
 		};
 	}, [organizationId, utils, reportsPresence]);

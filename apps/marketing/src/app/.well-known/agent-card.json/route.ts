@@ -1,6 +1,6 @@
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
-import { API_URL, MCP_SERVER_URL } from "@/lib/llms";
+import { MCP_AUTH_URL, MCP_SERVER_URL } from "@/lib/llms";
 
 export function GET() {
 	const baseUrl = COMPANY.MARKETING_URL;
@@ -8,7 +8,7 @@ export function GET() {
 	const card = {
 		protocolVersion: "0.3.0",
 		name: BRAND.NAME,
-		description: `${BRAND.NAME} runs parallel AI coding agents in isolated Git worktrees. This service speaks the Model Context Protocol (JSON-RPC over Streamable HTTP) rather than the A2A message protocol. Connect an MCP client to the URL below to create workspaces, launch coding agents, set up automations, and manage tasks on behalf of a ${BRAND.NAME} user.`,
+		description: `${BRAND.NAME} runs parallel AI coding agents, each in its own Git worktree and branch. This service speaks the Model Context Protocol (JSON-RPC over Streamable HTTP) rather than the A2A message protocol. Connect an MCP client to the URL below to create workspaces, launch coding agents, set up automations, and manage tasks on behalf of a ${BRAND.NAME} user.`,
 		url: MCP_SERVER_URL,
 		preferredTransport: "JSONRPC",
 		provider: {
@@ -29,8 +29,8 @@ export function GET() {
 					"OAuth 2.1 authorization code + PKCE with RFC 7591 dynamic client registration. Discovery via RFC 9728 protected resource metadata.",
 				flows: {
 					authorizationCode: {
-						authorizationUrl: `${API_URL}/api/auth/oauth2/authorize`,
-						tokenUrl: `${API_URL}/api/auth/oauth2/token`,
+						authorizationUrl: `${MCP_AUTH_URL}/api/auth/oauth2/authorize`,
+						tokenUrl: `${MCP_AUTH_URL}/api/auth/oauth2/token`,
 						scopes: {
 							openid: "OpenID Connect",
 							profile: "User profile",

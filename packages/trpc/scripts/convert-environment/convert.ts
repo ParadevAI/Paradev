@@ -1,0 +1,317 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
+import {
+	renderContractShell,
+	SANDBOX_PATHS,
+	sandboxAgentToolsDrive,
+} from "@superset/shared/sandbox/contract";
+import { Drive } from "@vercel/sandbox";
+import {
+	DRIVE_INHERITED_IDENTITY,
+	deleteSandbox,
+	findDrive,
+	getSandbox,
+	INHERITED_IDENTITY,
+	waitForDriveDetached,
+} from "../../src/lib/sandbox/vercel";
+import {
+	agentsMount,
+	boot,
+	createScratch,
+	credentials,
+	download,
+	driveMount,
+	identity,
+	imageDigest,
+	mustRun,
+	upload,
+	waitStatus,
+} from "./box";
+import type { EnvironmentRow } from "./record";
+import type { Run } from "./scratch";
+
+export const WORK = `${SANDBOX_PATHS.workspaceDrive}/.convert`;
+const MOVE_LIMIT_MS = 40 * 60 * 1000;
+const HOST_READY_LIMIT_MS = 45_000;
+/** Work files stay under /tmp, which the root diff skips. */
+const TMP = "/tmp/convert";
+const CHECK_NAMES =
+	"overlay dpkg-audit packages executables host-ready home workspace".split(
+		" ",
+	);
+
+export class Refusal extends Error {}
+
+export interface Moved {
+	seconds: number;
+	/** Entries, bytes, digest and skipped sockets of the upper, equal on the fork and the drive. */
+	upper: string;
+	upperBytes: number;
+	driveBytes: number;
+	diff: {
+		upperPaths: number;
+		whiteouts: number;
+		conflicts: string[];
+		statusFromGolden: number;
+		droppedWithImage: number;
+		notCopied: string[];
+		/** User links into a tree the bundle fills, left to the lower's own. */
+		bundleLinks: string[];
+	};
+}
+
+const onBox = (file: string) => readFile(join(import.meta.dir, "on-box", file));
+/** Today's contract: an old box's /etc/superset/contract.sh predates names the scripts read. */
+const CONTRACT = Buffer.from(renderContractShell());
+
+const fields = (out: string) =>
+	Object.fromEntries(
+		out
+			.trim()
+			.split("\n")
+			.map((line) => [line.split(" ")[0], line.slice(line.indexOf(" ") + 1)]),
+	) as Record<string, string | undefined>;
+
+export type Manifest = Awaited<ReturnType<typeof manifestOf>>;
+
+export async function manifestOf(
+	run: Run,
+	box: string,
+	image: string,
+	base: Base,
+) {
+	const made = await run.make(() =>
+		createScratch({
+			name: box,
+			image,
+			region: base.region,
+			mounts: agentsMount(base.agents),
+		}),
+	);
+	const digest = imageDigest(made.image);
+	if (!digest) throw new Error(`${box} reports no image digest`);
+	await boot(box, base.conf);
+	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
+	await mustRun(box, `python3 -I ${TMP}/rootdiff.py manifest / ${TMP}/m.tsv`);
+	const manifest = {
+		digest,
+		tsv: await download(box, `${TMP}/m.tsv`),
+		status: await download(box, "/var/lib/dpkg/status"),
+	};
+	await deleteSandbox(box, { madeByCaller: true });
+	return manifest;
+}
+
+export type Facts = Awaited<ReturnType<typeof goldenFacts>>;
+
+/** `skip`: box paths the move deletes, so the copy cannot have them. */
+export async function goldenFacts(box: string, skip: readonly string[]) {
+	await waitStatus(box, "running");
+	await upload(box, `${TMP}/check.sh`, await onBox("check.sh"), 0o755);
+	await upload(box, `${TMP}/contract.sh`, CONTRACT);
+	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
+	const trees = fields(
+		await mustRun(box, `bash ${TMP}/check.sh facts ${TMP} ${skip.join(" ")}`),
+	);
+	return {
+		executables: await download(box, `${TMP}/executables`),
+		home: trees.home,
+		workspace: trees.workspace,
+	};
+}
+
+async function move(box: string): Promise<Moved> {
+	await mustRun(
+		box,
+		`nohup bash -c 'bash ${WORK}/move.sh > ${TMP}/move.log 2>&1; echo $? > ${TMP}/move.done' > /dev/null 2>&1 < /dev/null &`,
+	);
+	const deadline = Date.now() + MOVE_LIMIT_MS;
+	for (;;) {
+		const done = (await mustRun(box, `cat ${TMP}/move.done || true`)).trim();
+		if (done) {
+			const log = (await mustRun(box, `cat ${TMP}/move.log`)).trim();
+			if (done !== "0")
+				throw new Error(`move exited ${done}: ${log.slice(-800)}`);
+			return JSON.parse(log.split("\n").at(-1) ?? "") as Moved;
+		}
+		if (Date.now() > deadline) throw new Error("the move took over 40 minutes");
+		await Bun.sleep(5000);
+	}
+}
+
+export async function forkDrive(run: Run, from: string, to: string) {
+	for (let tries = 0; !(await waitForDriveDetached(from)); tries++) {
+		if (tries === 5) throw new Error(`${from} is still attached`);
+	}
+	await run.make(async () =>
+		(await Drive.get({ ...credentials(), name: from })).fork({ name: to }),
+	);
+}
+
+export type Base = { region: string; agents: string | null; conf: string };
+
+/** Everything --apply does but the record; the converted drive is `<prefix>drive`. */
+export async function testRun(args: {
+	environment: EnvironmentRow;
+	run: Run;
+	repositoryUrl: string;
+	branch: string;
+	log: (line: string) => void;
+}) {
+	const { environment: env, run } = args;
+	const name = (role: string) => `${run.prefix}${role}`;
+	const goldenDigest = imageDigest((await getSandbox(env.sourceRef))?.image);
+	if (!goldenDigest) {
+		throw new Refusal(`golden ${env.sourceRef} reports no image digest`);
+	}
+	const agentsName = sandboxAgentToolsDrive(env.region, env.bundleSha);
+	const conf = (overlay: boolean) => identity({ ...env, ...args, overlay });
+	const base: Base = {
+		region: env.region,
+		agents: (await findDrive(agentsName)) ? agentsName : null,
+		conf: conf(false),
+	};
+	const [drive, src, chk] = [name("drive"), name("src"), name("chk")];
+	await run.make(() =>
+		Drive.getOrCreate({
+			...credentials(),
+			name: drive,
+			region: env.region as "sfo1",
+		}),
+	);
+
+	const [today, facts] = await Promise.all([
+		manifestOf(run, name("new"), SANDBOX_IMAGE_NAME, base),
+		run
+			.make(() =>
+				createScratch({
+					name: src,
+					golden: env.sourceRef,
+					region: env.region,
+					mounts: driveMount(drive),
+				}),
+			)
+			.then(() => goldenFacts(src, INHERITED_IDENTITY)),
+	]);
+	const old =
+		today.digest === goldenDigest
+			? today
+			: await manifestOf(
+					run,
+					name("base"),
+					`${SANDBOX_IMAGE_NAME}@${goldenDigest}`,
+					base,
+				).catch((error: unknown) => {
+					throw new Refusal(
+						`the golden's image ${goldenDigest.slice(7, 19)} cannot boot: ${String(error).slice(0, 300)}`,
+					);
+				});
+	args.log(
+		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  today ${today.digest.slice(7, 19)}`,
+	);
+
+	const { moved, packages, dropped } = await moveOnto(src, old, today, true);
+	const checks = await checkOnFork(run, {
+		drive,
+		chk,
+		base: { ...base, conf: conf(true) },
+		facts,
+		packages,
+		dropped,
+	});
+	return { moved, checks, drive };
+}
+
+/** Runs move.sh on `src` against the two manifests, then deletes `src`. `dropIdentity` is for templates. */
+export async function moveOnto(
+	src: string,
+	old: Manifest,
+	today: Manifest,
+	dropIdentity: boolean,
+) {
+	for (const [file, content, mode] of [
+		["rootdiff.py", await onBox("rootdiff.py"), 0o644],
+		["move.sh", await onBox("move.sh"), 0o755],
+		["contract.sh", CONTRACT, 0o644],
+		["b_old.tsv", old.tsv, 0o644],
+		["b_new.tsv", today.tsv, 0o644],
+		["status.b_old", old.status, 0o644],
+		["status.b_new", today.status, 0o644],
+	] as const) {
+		await upload(src, `${WORK}/${file}`, content, mode);
+	}
+	const moved = await move(src);
+	const packages = await download(src, `${WORK}/packages.expected`);
+	const dropped = await download(src, `${WORK}/dropped.list`);
+	await mustRun(
+		src,
+		`rm -rf -- ${dropIdentity ? DRIVE_INHERITED_IDENTITY.join(" ") : ""} ${WORK} && sync`,
+	);
+	await deleteSandbox(src, { madeByCaller: true });
+	return { moved, packages, dropped };
+}
+
+/** Boots today's image with an overlay root on a fork of `drive` and runs the checks. */
+export async function checkOnFork(
+	run: Run,
+	args: {
+		drive: string;
+		chk: string;
+		base: Base;
+		facts: Facts;
+		packages: Buffer;
+		/** Paths the move left to today's image, which no longer has them: not expected on the copy. */
+		dropped: Buffer;
+	},
+) {
+	const { drive, chk, base, facts, packages } = args;
+	await forkDrive(run, drive, chk);
+	await run.make(() =>
+		createScratch({
+			name: chk,
+			image: SANDBOX_IMAGE_NAME,
+			region: base.region,
+			mounts: { ...agentsMount(base.agents), ...driveMount(chk) },
+		}),
+	);
+	await upload(chk, "/root/check/check.sh", await onBox("check.sh"), 0o755);
+	await upload(chk, "/root/check/contract.sh", CONTRACT);
+	await upload(chk, "/root/check/rootdiff.py", await onBox("rootdiff.py"));
+	await upload(chk, "/root/check/packages", packages);
+	await upload(chk, "/root/check/executables", facts.executables);
+	await upload(chk, "/root/check/dropped", args.dropped);
+	const tree = async (path: string) =>
+		(await mustRun(chk, `bash /root/check/check.sh tree ${path}`)).trim();
+	const home = await tree(SANDBOX_PATHS.driveHome);
+	const workspace = await tree(SANDBOX_PATHS.driveWorkspace);
+	const hostReadyMs = await boot(chk, base.conf);
+	const hostUp = await mustRun(chk, "pgrep -f host-service.js || true");
+	const verified = await mustRun(
+		chk,
+		`${SANDBOX_PATHS.overlayRootCommand} run bash /root/check/check.sh verify /root/check`,
+	);
+	const printed = fields(
+		[...verified.matchAll(/^CHECK (\S+ (?:PASS|FAIL).*)$/gm)]
+			.map((match) => match[1])
+			.join("\n"),
+	);
+	const digestOf = (tree: string | undefined) =>
+		tree?.split(" ").slice(0, 3).join(" ");
+	const same = (golden: string | undefined, box: string) =>
+		`${golden !== undefined && digestOf(golden) === digestOf(box) ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (entries bytes digest)`;
+	Object.assign(printed, {
+		"host-ready": `${hostUp.trim() && hostReadyMs <= HOST_READY_LIMIT_MS ? "PASS" : "FAIL"} ${(hostReadyMs / 1000).toFixed(0)} s${hostUp.trim() ? "" : ", host-service not running"}`,
+		home: same(facts.home, home),
+		workspace: same(facts.workspace, workspace),
+	});
+	const checks = CHECK_NAMES.map((checkName) => {
+		const line = printed[checkName] ?? "FAIL not printed";
+		return {
+			name: checkName,
+			pass: line.startsWith("PASS"),
+			detail: line.replace(/^(PASS|FAIL) ?/, ""),
+		};
+	});
+	return checks;
+}

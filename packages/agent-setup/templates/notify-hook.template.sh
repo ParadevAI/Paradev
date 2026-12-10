@@ -1,8 +1,19 @@
 #!/bin/bash
 {{MARKER}}
-# CLI agent lifecycle hook — POSTs an AgentIdentity payload to the v2
-# host-service endpoint, with a v1 Electron hook fallback while both
-# terminal stacks are supported.
+# SUPERSET_* wins so existing overrides keep working; PARADEV_* fills in when it is unset.
+SUPERSET_TERMINAL_ID="${SUPERSET_TERMINAL_ID:-${PARADEV_TERMINAL_ID:-}}"
+SUPERSET_TAB_ID="${SUPERSET_TAB_ID:-${PARADEV_TAB_ID:-}}"
+SUPERSET_PANE_ID="${SUPERSET_PANE_ID:-${PARADEV_PANE_ID:-}}"
+SUPERSET_WORKSPACE_ID="${SUPERSET_WORKSPACE_ID:-${PARADEV_WORKSPACE_ID:-}}"
+SUPERSET_HOME_DIR="${SUPERSET_HOME_DIR:-${PARADEV_HOME_DIR:-}}"
+SUPERSET_HOST_AGENT_HOOK_URL="${SUPERSET_HOST_AGENT_HOOK_URL:-${PARADEV_HOST_AGENT_HOOK_URL:-}}"
+SUPERSET_ENV="${SUPERSET_ENV:-${PARADEV_ENV:-}}"
+# CLI agent lifecycle hook — POSTs an AgentIdentity payload to the
+# host-service endpoint.
+
+# Apple ships a universal /usr/bin/curl; a PATH curl can be the wrong arch (x86_64 Anaconda on Apple Silicon).
+CURL_BIN=/usr/bin/curl
+[ -x "$CURL_BIN" ] || CURL_BIN=$(command -v curl)
 
 # Codex passes JSON as argv; Claude/Mastra/Droid/Kimi/Grok pipe via stdin.
 if [ -n "$1" ]; then
@@ -59,8 +70,13 @@ json_field() {
     [ -n "$VALUE" ] && { printf '%s' "$VALUE"; return; }
   done
 }
-SUBAGENT_ID=$(json_field agent_id agentId)
-SUBAGENT_TYPE=$(json_field agent_type agentType)
+# A tool's own input or result can name an agent too: Claude's Agent tool
+# result carries the child's agentId. Claude writes the hook's own fields
+# before tool_input, so its markers are read from there.
+HOOK_FIELDS="$INPUT"
+[ "$AGENT_ID" = "claude" ] && HOOK_FIELDS=${INPUT%%'"tool_input"'*}
+SUBAGENT_ID=$(INPUT=$HOOK_FIELDS json_field agent_id agentId)
+SUBAGENT_TYPE=$(INPUT=$HOOK_FIELDS json_field agent_type agentType)
 # transcript_path is the file the hook ran against (Claude: the parent
 # session; Codex: the child's own rollout); agent_transcript_path is the
 # child's transcript on SubagentStop. The host derives the child's file from
@@ -69,7 +85,7 @@ SUBAGENT_TYPE=$(json_field agent_type agentType)
 TRANSCRIPT_PATH=$(json_field transcript_path transcriptPath)
 AGENT_TRANSCRIPT_PATH=$(json_field agent_transcript_path agentTranscriptPath)
 
-HOOK_SESSION_ID=$(json_field session_id sessionId)
+HOOK_SESSION_ID=$(json_field session_id sessionId conversationId)
 RESOURCE_ID=$(json_field resourceId resource_id)
 SESSION_ID=${RESOURCE_ID:-$HOOK_SESSION_ID}
 if [ -z "$SESSION_ID" ]; then
@@ -80,7 +96,11 @@ fi
 
 # Claude/Mastra/Droid/Kimi use "hook_event_name"; Grok uses camelCase
 # "hookEventName" (snake_case values, mapped server-side); Codex uses "type".
-EVENT_TYPE=$(json_field hook_event_name hookEventName)
+# Antigravity's payload names no event, so its hook config sets
+# SUPERSET_HOOK_EVENT. It wins over the payload, which carries the user's
+# prompt text verbatim.
+EVENT_TYPE="$SUPERSET_HOOK_EVENT"
+[ -z "$EVENT_TYPE" ] && EVENT_TYPE=$(json_field hook_event_name hookEventName)
 if [ -z "$EVENT_TYPE" ]; then
   CODEX_TYPE=$(json_field type)
   case "$CODEX_TYPE" in
@@ -140,7 +160,7 @@ json_escape() {
 # is frozen into the agent's env at terminal creation; after a host-service
 # restart on a new port it would point at a dead socket forever (a live
 # process's env can't change). Each org's manifest
-# (~/.superset/host/<orgId>/manifest.json) is rewritten with the live endpoint
+# (~/.paradev/host/<orgId>/manifest.json) is rewritten with the live endpoint
 # on every start, so it never goes stale. Try the env URL first (fast path),
 # then every org manifest's endpoint. Only the host that owns this terminal
 # answers "ignored":false; probing the other orgs' hosts is a harmless no-op.
@@ -152,7 +172,7 @@ dispatch_to_host() {
   HOOK_ACCEPTED="0"
   HOOK_DELIVERED_2XX="0"
   HOOK_CANDIDATE_URLS="$SUPERSET_HOST_AGENT_HOOK_URL"
-  for MANIFEST_FILE in "${SUPERSET_HOME_DIR:-$HOME/.superset}"/host/*/manifest.json; do
+  for MANIFEST_FILE in "${SUPERSET_HOME_DIR:-$HOME/{{APP_HOME_DIR_NAME}}}"/host/*/manifest.json; do
     [ -f "$MANIFEST_FILE" ] || continue
     MANIFEST_ENDPOINT=$(grep -oE '"endpoint"[[:space:]]*:[[:space:]]*"[^"]*"' "$MANIFEST_FILE" | head -1 | grep -oE '"[^"]*"$' | tr -d '"')
     [ -n "$MANIFEST_ENDPOINT" ] || continue
@@ -164,7 +184,7 @@ dispatch_to_host() {
     case " $SEEN_HOOK_URLS " in *" $HOOK_URL "*) continue ;; esac
     SEEN_HOOK_URLS="$SEEN_HOOK_URLS $HOOK_URL"
 
-    RESPONSE=$(curl -sX POST "$HOOK_URL" \
+    RESPONSE=$("$CURL_BIN" -sX POST "$HOOK_URL" \
       --connect-timeout 2 --max-time 5 \
       -H "Content-Type: application/json" \
       -d "$DISPATCH_PAYLOAD" \
@@ -188,7 +208,7 @@ dispatch_to_host() {
   return 0
 }
 
-# Subagent events go to the host-service roster only: no v1 fallback, no
+# Subagent events go to the host-service roster only: no
 # session id (a Codex child's session_id is its own thread, never the
 # terminal's resumable session), and the raw event name so the host can tell
 # a start from a stop.
@@ -201,24 +221,15 @@ fi
 
 debug_log "event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID tabId=$SUPERSET_TAB_ID"
 
-V1_EVENT_TYPE="$EVENT_TYPE"
-case "$V1_EVENT_TYPE" in
-  Attached|attached|SessionStart|sessionStart|session_start)
-    V1_EVENT_TYPE="Start"
-    ;;
-  Detached|detached|SessionEnd|sessionEnd|session_end)
-    V1_EVENT_TYPE="Stop"
-    ;;
-esac
 
 PREVIEW_FIELD=""
 PREVIEW_KEYS="last_assistant_message last-assistant-message message"
 case "$EVENT_TYPE" in
   StopFailure|stop_failure|Failed|failed) PREVIEW_KEYS="error_details error_message message last_assistant_message last-assistant-message" ;;
-  PermissionRequest|Notification|notification|PreToolUse|preToolUse|pre_tool_use|exec_approval_request|apply_patch_approval_request|request_user_input) PREVIEW_KEYS="message last_assistant_message last-assistant-message" ;;
+  PermissionRequest|Elicitation|Notification|notification|PreToolUse|preToolUse|pre_tool_use|exec_approval_request|apply_patch_approval_request|request_user_input) PREVIEW_KEYS="message last_assistant_message last-assistant-message" ;;
 esac
 case "$EVENT_TYPE" in
-  Stop|stop|Interrupt|AfterAgent|agent-turn-complete|task_complete|post_agent|post_agent_turn|StopFailure|stop_failure|Failed|failed|PermissionRequest|Notification|notification|PreToolUse|preToolUse|pre_tool_use|exec_approval_request|apply_patch_approval_request|request_user_input)
+  Stop|stop|Interrupt|AfterAgent|agent-turn-complete|task_complete|post_agent|post_agent_turn|StopFailure|stop_failure|Failed|failed|PermissionRequest|Elicitation|Notification|notification|PreToolUse|preToolUse|pre_tool_use|exec_approval_request|apply_patch_approval_request|request_user_input)
     for PREVIEW_KEY in $PREVIEW_KEYS; do
       PREVIEW_VALUE=$(printf '%s' "$INPUT" | grep -oE "\"$PREVIEW_KEY\"[[:space:]]*:[[:space:]]*\"(\\\\.|[^\"\\\\])*\"" | head -n 1 | sed -E 's/^[^:]*:[[:space:]]*//')
       if [ -n "$PREVIEW_VALUE" ] && [ "$PREVIEW_VALUE" != '""' ]; then
@@ -266,53 +277,6 @@ esac
 
 if [ -n "$SUPERSET_TERMINAL_ID" ]; then
   dispatch_to_host "{\"json\":{\"terminalId\":\"$(json_escape "$SUPERSET_TERMINAL_ID")\",\"eventType\":\"$(json_escape "$EVENT_TYPE")\",\"agent\":{\"agentId\":\"$(json_escape "$AGENT_ID")\",\"sessionId\":\"$(json_escape "$SESSION_ID")\"}$PREVIEW_FIELD$ACCOUNT_FIELD$TRANSCRIPT_FIELD$LAUNCH_FIELD$ATTRIBUTION_FIELD}}"
-  [ "$HOOK_ACCEPTED" = "1" ] && exit 0
-  # Delivered somewhere (2xx) but no host owned the terminal: keep the
-  # pre-existing "any 2xx wins" behavior and skip the v1 fallback.
-  [ "$HOOK_DELIVERED_2XX" = "1" ] && exit 0
-fi
-
-# v1 fallback: Electron localhost hook server. Kept while v1 terminals exist.
-[ -z "$SUPERSET_TAB_ID" ] && [ -z "$SESSION_ID" ] && [ -z "$SUPERSET_TERMINAL_ID" ] && exit 0
-
-# rawEventType keeps the un-collapsed event (SessionStart/SessionEnd survive)
-# so the app can tell an agent's own goodbye from a turn Stop — the v1 pane
-# agent-session capture needs that to mirror v2 resume-candidate detection.
-if [ "$DEBUG_HOOKS_ENABLED" = "1" ]; then
-  STATUS_CODE=$(curl -sG "http://127.0.0.1:${SUPERSET_PORT:-{{DEFAULT_PORT}}}/hook/complete" \
-    --connect-timeout 1 --max-time 2 \
-    --data-urlencode "paneId=$SUPERSET_PANE_ID" \
-    --data-urlencode "tabId=$SUPERSET_TAB_ID" \
-    --data-urlencode "workspaceId=$SUPERSET_WORKSPACE_ID" \
-    --data-urlencode "terminalId=$SUPERSET_TERMINAL_ID" \
-    --data-urlencode "sessionId=$SESSION_ID" \
-    --data-urlencode "hookSessionId=$HOOK_SESSION_ID" \
-    --data-urlencode "resourceId=$RESOURCE_ID" \
-    --data-urlencode "eventType=$V1_EVENT_TYPE" \
-    --data-urlencode "rawEventType=$EVENT_TYPE" \
-    --data-urlencode "agentId=$AGENT_ID" \
-    --data-urlencode "env=$SUPERSET_ENV" \
-    --data-urlencode "version=$SUPERSET_HOOK_VERSION" \
-    -o /dev/null -w "%{http_code}" 2>/dev/null)
-  echo "[notify-hook] v1 dispatched status=$STATUS_CODE" >&2
-  debug_log "v1 status=$STATUS_CODE port=${SUPERSET_PORT:-{{DEFAULT_PORT}}}"
-else
-  debug_log "v1 dispatch port=${SUPERSET_PORT:-{{DEFAULT_PORT}}}"
-  curl -sG "http://127.0.0.1:${SUPERSET_PORT:-{{DEFAULT_PORT}}}/hook/complete" \
-    --connect-timeout 1 --max-time 2 \
-    --data-urlencode "paneId=$SUPERSET_PANE_ID" \
-    --data-urlencode "tabId=$SUPERSET_TAB_ID" \
-    --data-urlencode "workspaceId=$SUPERSET_WORKSPACE_ID" \
-    --data-urlencode "terminalId=$SUPERSET_TERMINAL_ID" \
-    --data-urlencode "sessionId=$SESSION_ID" \
-    --data-urlencode "hookSessionId=$HOOK_SESSION_ID" \
-    --data-urlencode "resourceId=$RESOURCE_ID" \
-    --data-urlencode "eventType=$V1_EVENT_TYPE" \
-    --data-urlencode "rawEventType=$EVENT_TYPE" \
-    --data-urlencode "agentId=$AGENT_ID" \
-    --data-urlencode "env=$SUPERSET_ENV" \
-    --data-urlencode "version=$SUPERSET_HOOK_VERSION" \
-    > /dev/null 2>&1
 fi
 
 exit 0

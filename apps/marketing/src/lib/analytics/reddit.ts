@@ -1,4 +1,4 @@
-import { ANALYTICS_CONSENT_KEY } from "@/lib/constants";
+import { canTrack } from "./consent";
 
 declare global {
 	interface Window {
@@ -14,18 +14,10 @@ function generateConversionId(): string {
 	return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-function hasDeclinedAnalytics(): boolean {
-	try {
-		return window.localStorage?.getItem(ANALYTICS_CONSENT_KEY) === "declined";
-	} catch {
-		return false;
-	}
-}
-
 /**
  * Fire a Reddit Pixel conversion event. No-ops on the server, before the
- * base pixel (injected in the root layout) has defined `window.rdt`, or after
- * the visitor declines analytics. Reddit
+ * base pixel (loaded by AdTrackers) has defined `window.rdt`, or while
+ * consent does not allow tracking. Reddit
  * standard events include "PageVisit", "Lead", "SignUp", and "Purchase".
  *
  * A unique `conversionId` is attached for deduplication; pass an explicit
@@ -39,7 +31,7 @@ export function trackReddit(
 	if (
 		typeof window === "undefined" ||
 		typeof window.rdt !== "function" ||
-		hasDeclinedAnalytics()
+		!canTrack()
 	) {
 		return;
 	}

@@ -4,33 +4,49 @@
  * its identity file, the credential rules for the firewall, the managed
  * environment to push after boot, and the host secret for the boot command.
  */
-import { createHmac } from "node:crypto";
 import { db } from "@superset/db/client";
 import { type cloudWorkspaces, users } from "@superset/db/schema";
-import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
+import {
+	GOLDEN_BOX_VCPUS,
+	LEGACY_MACHINE_SIZE,
+} from "@superset/shared/billing";
 import { BRAND } from "@superset/shared/brand";
 import {
 	type CloudAgentLaunch,
 	cloudAgentLaunchToEnv,
 } from "@superset/shared/cloud-agent-launch";
+import { FEATURE_FLAGS, SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
+	SANDBOX_PATHS,
+	SANDBOX_TEMPLATE_DRIVE_PATTERN,
 	type SandboxIdentity,
 	type SandboxRepository,
-} from "@superset/shared/sandbox-contract";
+} from "@superset/shared/sandbox/contract";
 import { eq } from "drizzle-orm";
 import { env } from "../../env";
-import {
-	type AgentSignIns,
-	resolveAgentSignIns,
-} from "../../router/agent-credential";
+import { resolveAgentSignIns } from "../../router/agent-credential";
+import { accessTokenExpiresAt } from "../../router/agent-credential/utils/chatgpt";
+import { currentBundleSha } from "../../router/environment/current-bundle";
 import { resolveEnvironment } from "../../router/environment/resolve-environment";
+import { posthog } from "../analytics";
 import { resolveMachineSize } from "../billing/plan";
+import { organizationFlagEnabled } from "../feature-flags";
 import { githubUserConnectionFor, githubUserTokenFor } from "../github-user";
 import { sandboxHostSecretFor } from "./access";
-import { deriveSandboxCredentials, gitAuthorFor } from "./credentials";
-import { creatorPlugins } from "./plugins";
-import { readRepoHooks } from "./repo-hooks";
+import { agentSignInKinds } from "./agent-sign-in-kinds";
+import {
+	deriveSandboxCredentials,
+	gitAuthorFor,
+	sandboxApiUrl,
+} from "./credentials";
+import {
+	allowedPlugins,
+	creatorPlugins,
+	environmentMcpAllowlist,
+} from "./plugins";
+import { environmentHooks } from "./repo-hooks";
 import {
 	installationTokenFor,
 	toSandboxRepositories,
@@ -40,35 +56,15 @@ import type { SandboxClaim, SandboxEnvironment } from "./vercel";
 
 type CloudWorkspaceRow = typeof cloudWorkspaces.$inferSelect;
 
-/**
- * A ChatGPT sign-in counts by its account, not its access token: the API
- * renews that token every few days and the firewall carries the new one, so a
- * renewal is not a change a running agent has to restart for.
- */
-function agentCredentialDigest(signIns: AgentSignIns): string {
-	const values: Record<string, string> = {
-		...signIns.env,
-		...(signIns.codexChatgpt
-			? { CODEX_CHATGPT_ACCOUNT: signIns.codexChatgpt.accountId }
-			: {}),
-	};
-	const sorted = Object.keys(values)
-		.sort()
-		.map((key) => [key, values[key]]);
-	return createHmac("sha256", env.SANDBOX_GATE_SECRET)
-		.update(`agent-credentials:${JSON.stringify(sorted)}`)
-		.digest("hex");
-}
-
 /** Commits by a workspace nobody created, such as an automation's. */
 const SUPERSET_GIT_AUTHOR = { name: BRAND.NAME, email: "noreply@superset.sh" };
 
 /** A size the org no longer offers falls back to its default at the next start. */
-async function boxVcpus(row: CloudWorkspaceRow): Promise<number> {
+export async function boxVcpus(row: CloudWorkspaceRow): Promise<number> {
 	const size =
 		(await resolveMachineSize(
 			row.organizationId,
-			row.machineSize ?? "large",
+			row.machineSize ?? LEGACY_MACHINE_SIZE,
 		)) ?? (await resolveMachineSize(row.organizationId, null));
 	return size?.vcpus ?? GOLDEN_BOX_VCPUS;
 }
@@ -77,8 +73,9 @@ export async function buildSandboxClaim(args: {
 	row: CloudWorkspaceRow;
 	launch?: CloudAgentLaunch;
 	/**
-	 * Read the repository's own hooks too. Only a create needs them (ports
-	 * are fixed once the box exists), and it costs a GitHub request.
+	 * Read the environment's hooks too. Only a create needs them (ports are
+	 * fixed once the box exists), and without an environment config it costs
+	 * a GitHub request.
 	 */
 	withRepoHooks?: boolean;
 }): Promise<{
@@ -86,14 +83,32 @@ export async function buildSandboxClaim(args: {
 	environment: SandboxEnvironment;
 	repositories: SandboxRepository[];
 	agentCredentialDigest: string;
+	/** When the first token in the rules expires; null when none does. */
+	rulesExpireAt: Date | null;
 }> {
-	const [environment, signIns] = await Promise.all([
+	const [environment, signIns, boxLogs] = await Promise.all([
 		resolveEnvironment(args.row.environmentId, args.row.organizationId),
 		args.row.createdByUserId
 			? resolveAgentSignIns({ userId: args.row.createdByUserId })
 			: Promise.resolve({ env: {}, codexChatgpt: null }),
+		env.SENTRY_DSN_SANDBOX
+			? organizationFlagEnabled(
+					posthog,
+					FEATURE_FLAGS.SANDBOX_BOX_LOGS,
+					args.row.organizationId,
+				)
+			: false,
 	]);
 	if (!environment) throw new Error("Environment not found");
+	const workspaceDrive = args.row.workspaceDrive;
+	const source =
+		workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(environment.sourceRef)
+			? {
+					sourceKind: "image" as const,
+					sourceRef: SANDBOX_IMAGE_NAME,
+					bundleSha: await currentBundleSha(),
+				}
+			: environment;
 	const checkouts = await workspaceRepositories({
 		cloudWorkspaceId: args.row.id,
 		primaryRepositoryId: environment.primaryRepositoryId,
@@ -111,16 +126,27 @@ export async function buildSandboxClaim(args: {
 				}),
 			])
 		: [null, null, undefined];
-	const plugins = await creatorPlugins(creator);
+	const plugins = allowedPlugins(
+		await creatorPlugins(creator, args.row.organizationId),
+		environmentMcpAllowlist(environment.config),
+	);
 	// The creator's own token when they have connected GitHub: pushes and pull
 	// requests are theirs. The App's installation token otherwise.
-	const token =
-		userToken ??
-		(await installationTokenFor(checkouts.map((entry) => entry.repository)));
+	const installation = userToken
+		? null
+		: await installationTokenFor(checkouts.map((entry) => entry.repository));
+	const token = userToken ?? installation?.token ?? null;
+	const expiries = [
+		userToken ? githubAccount?.accessTokenExpiresAt : installation?.expiresAt,
+		signIns.codexChatgpt
+			? accessTokenExpiresAt(signIns.codexChatgpt.accessToken)
+			: null,
+	].filter((at): at is Date => at instanceof Date);
 	const primaryCheckout = checkouts[0];
 	const repoHooks =
 		args.withRepoHooks && primaryCheckout
-			? await readRepoHooks({
+			? await environmentHooks({
+					config: environment.config,
 					repo: primaryCheckout.repository,
 					branch: primaryCheckout.baseBranch,
 					token,
@@ -130,15 +156,18 @@ export async function buildSandboxClaim(args: {
 
 	const identity: SandboxIdentity = {
 		SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
-		SUPERSET_API_URL: env.NEXT_PUBLIC_API_URL,
+		SUPERSET_API_URL: sandboxApiUrl(),
 		SUPERSET_SANDBOX_WORKSPACE_ID: args.row.id,
 		SUPERSET_SANDBOX_ORGANIZATION_ID: args.row.organizationId,
 		...(creator ? { SUPERSET_SANDBOX_CREATOR_USER_ID: creator } : {}),
 		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify(repositories),
 		SUPERSET_SANDBOX_PLUGINS: JSON.stringify(plugins),
-		SUPERSET_SANDBOX_IMAGE_TAG: environment.sourceRef,
+		SUPERSET_SANDBOX_IMAGE_TAG: source.sourceRef,
 		SUPERSET_SANDBOX_PROVIDER: args.row.provider,
-		SUPERSET_BUNDLE_SHA: environment.bundleSha,
+		SUPERSET_BUNDLE_SHA: source.bundleSha,
+		HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+		HOST_SERVICE_SAZABI_OTLP_URL: env.SAZABI_OTLP_URL_SANDBOX,
+		...(workspaceDrive ? { SUPERSET_SANDBOX_OVERLAY: "1" as const } : {}),
 		...(env.SENTRY_DSN_SANDBOX
 			? {
 					HOST_SERVICE_SENTRY_DSN: env.SENTRY_DSN_SANDBOX,
@@ -146,6 +175,7 @@ export async function buildSandboxClaim(args: {
 						env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? "development",
 				}
 			: {}),
+		...(boxLogs ? { SUPERSET_SANDBOX_BOX_LOGS: "1" as const } : {}),
 		...(cloudAgentLaunchToEnv(args.launch) as Partial<SandboxIdentity>),
 	};
 	const { networkPolicy, managedEnv, files } = await deriveSandboxCredentials({
@@ -171,16 +201,26 @@ export async function buildSandboxClaim(args: {
 			hostSecret: await sandboxHostSecretFor(args.row.id),
 			managedEnv,
 			networkPolicy,
-			files,
+			files: [
+				...files,
+				{
+					path: SANDBOX_PATHS.environmentConfig,
+					content: environment.config ?? "",
+				},
+			],
 			ports: repoHooks?.ports,
 			vcpus: await boxVcpus(args.row),
+			...(workspaceDrive ? { workspaceDrive } : {}),
 		},
 		environment: {
-			sourceKind: environment.sourceKind,
-			sourceRef: environment.sourceRef,
+			sourceKind: source.sourceKind,
+			sourceRef: source.sourceRef,
 			region: environment.region,
 		},
 		repositories,
-		agentCredentialDigest: agentCredentialDigest(signIns),
+		agentCredentialDigest: agentSignInKinds(signIns),
+		rulesExpireAt: expiries.length
+			? new Date(Math.min(...expiries.map((at) => at.getTime())))
+			: null,
 	};
 }

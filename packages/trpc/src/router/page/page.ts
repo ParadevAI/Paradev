@@ -1,7 +1,5 @@
 import { db, dbWs } from "@superset/db/client";
 import {
-	members,
-	organizations,
 	pageComments,
 	pageCommentThreads,
 	pages,
@@ -23,6 +21,7 @@ import {
 	and,
 	desc,
 	eq,
+	exists,
 	ilike,
 	inArray,
 	isNotNull,
@@ -39,11 +38,18 @@ import { env } from "../../env";
 import { detachAll, reapOrphanFiles } from "../../lib/files";
 import { deletePageStorage } from "../../lib/page-store";
 import { deleteObjects, objectExists, presignedGetUrl } from "../../lib/r2";
-import { protectedProcedure, publicProcedure, userError } from "../../trpc";
+import { requesterIp } from "../../lib/requester-ip";
+import {
+	actorProcedure,
+	personProcedure,
+	publicProcedure,
+	userError,
+} from "../../trpc";
 import { requireActiveOrgMembership } from "../utils/active-org";
 import {
+	assertPageEditable,
+	assertPageOwned,
 	assertPageReadable,
-	assertPageWritable,
 	loadPageShareRole,
 	pageAccess,
 	pageReadableBy,
@@ -52,15 +58,25 @@ import {
 import { pageAssetRouter } from "./assets";
 import { withCommentSummaries } from "./comment-summary";
 import { decodePageCursor, encodePageCursor } from "./cursor";
+import { duplicatePage } from "./duplicate";
+import { noPageAccess, pageCaller, pageReader } from "./page-caller";
 import { pageUrl } from "./page-url";
 import { pagePreview } from "./preview";
+import { PUBLIC_DOWNLOAD_SECONDS, publicDownloadUrl } from "./public-download";
 import { publishPage } from "./publish";
 import { isEntryPathConflict } from "./publish-rules";
+import {
+	loadReadablePage,
+	pageIdentity,
+	pageNotFound,
+	versionNotServed,
+} from "./read-loader";
 import { pageReportRouter } from "./reports";
 import {
 	clearPageWatchSchema,
 	createPageSchema,
 	deletePageSchema,
+	duplicatePageSchema,
 	type ListPagesInput,
 	legacyListPagesSchema,
 	listPagesSchema,
@@ -74,13 +90,18 @@ import {
 	publicPageSchema,
 	publishPageSchema,
 	pullPageSchema,
+	setPageArchivedSchema,
 	setPageOrganizationRoleSchema,
 	setPageVisibilitySchema,
 	setPageWatchSchema,
 	setSharedVersionSchema,
 	updatePageSchema,
 } from "./schema";
-import { resolveSharedVersion, servedVersion } from "./shared-version";
+import {
+	isPubliclyServed,
+	resolveSharedVersion,
+	servedVersion,
+} from "./shared-version";
 import { pageSharingRouter } from "./sharing";
 import {
 	deletePageObjects,
@@ -124,6 +145,25 @@ function scopeFilter(scope: PageListScope, userId: string): SQL | undefined {
 }
 
 /**
+ * `exists`, not a join: a page can link to several workspaces of one project,
+ * and a join would return it once per link.
+ */
+function linkedToAnyWorkspace(workspaceIds: string[] | undefined) {
+	if (!workspaceIds) return undefined;
+	return exists(
+		db
+			.select({ one: sql`1` })
+			.from(workspacePages)
+			.where(
+				and(
+					eq(workspacePages.pageId, pages.id),
+					inArray(workspacePages.workspaceId, workspaceIds),
+				),
+			),
+	);
+}
+
+/**
  * Shared by `list` and `counts` so a tab's count and its contents can't be
  * answered by two different WHERE clauses.
  */
@@ -133,10 +173,14 @@ function pageFilters(
 		scope?: PageListScope | undefined;
 		authorId?: string | undefined;
 		ids?: string[] | undefined;
+		workspaceIds?: string[] | undefined;
+		archived?: boolean | undefined;
 	},
 	userId: string,
 ): (SQL | undefined)[] {
-	const filters: (SQL | undefined)[] = [];
+	const filters: (SQL | undefined)[] = [
+		input.archived ? isNotNull(pages.archivedAt) : isNull(pages.archivedAt),
+	];
 
 	if (input.search) {
 		const term = `%${escapeLikePattern(input.search)}%`;
@@ -154,36 +198,9 @@ function pageFilters(
 	// An empty array is "no pins", which must return nothing rather than
 	// degrade to the unfiltered list.
 	if (input.ids) filters.push(inArray(pages.id, input.ids));
+	filters.push(linkedToAnyWorkspace(input.workspaceIds));
 
 	return filters;
-}
-
-async function pageNotFound(identity: SQL, userId: string): Promise<TRPCError> {
-	const [elsewhere] = await db
-		.select({ organizationName: organizations.name })
-		.from(pages)
-		.innerJoin(
-			members,
-			and(
-				eq(members.organizationId, pages.organizationId),
-				eq(members.userId, userId),
-			),
-		)
-		.innerJoin(organizations, eq(organizations.id, pages.organizationId))
-		.where(and(identity, pageReadableBy(userId)))
-		.limit(1);
-
-	if (!elsewhere) {
-		return userError({
-			code: "NOT_FOUND",
-			message: "Page not found",
-			i18nKey: "serverError.page.pageNotFound",
-		});
-	}
-	return new TRPCError({
-		code: "FORBIDDEN",
-		message: `This page belongs to ${elsewhere.organizationName}. Switch to that organization to open it.`,
-	});
 }
 
 async function loadPage({
@@ -197,15 +214,7 @@ async function loadPage({
 	organizationId: string;
 	userId: string;
 }): Promise<SelectPage> {
-	const identity = id ? eq(pages.id, id) : slug ? eq(pages.slug, slug) : null;
-	if (!identity) {
-		throw userError({
-			code: "BAD_REQUEST",
-			message: "Provide either id or slug",
-			i18nKey: "serverError.page.provideEitherIdOrSlug",
-		});
-	}
-
+	const identity = pageIdentity({ id, slug });
 	const [page] = await db
 		.select()
 		.from(pages)
@@ -217,6 +226,28 @@ async function loadPage({
 	}
 	assertPageReadable(page, userId, await loadPageShareRole(page, userId));
 	return page;
+}
+
+const NOT_WATCHING = { watching: false, agentId: null } as const;
+
+async function servedDownloadUrl(
+	pageId: string,
+	version: number,
+	headers: Headers,
+): Promise<string | null> {
+	const [row] = await db
+		.select({ storageKey: pageVersions.storageKey })
+		.from(pageVersions)
+		.where(
+			and(eq(pageVersions.pageId, pageId), eq(pageVersions.version, version)),
+		)
+		.limit(1);
+	return row
+		? publicDownloadUrl({
+				storageKey: row.storageKey,
+				requester: requesterIp(headers),
+			})
+		: null;
 }
 
 async function loadOwner(userId: string | null) {
@@ -291,7 +322,9 @@ async function listPageBatch({
 			title: pages.title,
 			description: pages.description,
 			visibility: pages.visibility,
+			organizationRole: pages.organizationRole,
 			sharedVersion: pages.sharedVersion,
+			archivedAt: pages.archivedAt,
 			createdAt: pages.createdAt,
 			updatedAt: pages.updatedAt,
 			// `::text` keeps the microseconds a JS Date would truncate, which
@@ -425,7 +458,7 @@ export const pageRouter = {
 	 * publish that carries them creates the page here and publishes into it.
 	 * A publish with no assets still mints its own page and never needs this.
 	 */
-	create: protectedProcedure
+	create: personProcedure
 		.input(createPageSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -490,18 +523,21 @@ export const pageRouter = {
 			});
 		}),
 
-	publish: protectedProcedure
+	publish: actorProcedure
 		.input(publishPageSchema)
 		.mutation(async ({ ctx, input }) => {
-			const organizationId = await requireActiveOrgMembership(ctx);
+			const caller = await pageCaller(ctx);
+			if (!caller.reader && (input.pageId || input.workspaceId)) {
+				throw noPageAccess();
+			}
 			return await publishPage({
 				input,
-				organizationId,
-				userId: ctx.session.user.id,
+				organizationId: caller.organizationId,
+				userId: caller.userId,
 			});
 		}),
 
-	list: protectedProcedure
+	list: personProcedure
 		.input(legacyListPagesSchema)
 		.query(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -525,12 +561,14 @@ export const pageRouter = {
 			return all;
 		}),
 
-	listPaginated: protectedProcedure
+	listPaginated: actorProcedure
 		.input(listPagesSchema)
 		.query(async ({ ctx, input }) => {
-			const userId = ctx.session.user.id;
+			const caller = await pageCaller(ctx);
+			const userId = caller.reader;
+			if (!userId) return { items: [], nextCursor: null };
 			const batch = await listPageBatch({
-				organizationId: await requireActiveOrgMembership(ctx),
+				organizationId: caller.organizationId,
 				userId,
 				input,
 			});
@@ -540,7 +578,7 @@ export const pageRouter = {
 			};
 		}),
 
-	counts: protectedProcedure
+	counts: personProcedure
 		.input(pageCountsSchema)
 		.query(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -554,14 +592,16 @@ export const pageRouter = {
 				});
 			}
 
-			const filters: (SQL | undefined)[] = [
+			const readable = [
 				eq(pages.organizationId, organizationId),
 				pageReadableBy(userId),
-				...pageFilters(
-					{ search: input?.search, authorId: input?.authorId },
-					userId,
-				),
 			];
+			const unscoped = { search: input?.search, archived: input?.archived };
+			const filters: (SQL | undefined)[] = [
+				...readable,
+				...pageFilters({ ...unscoped, authorId: input?.authorId }, userId),
+			];
+			const inProject = linkedToAnyWorkspace(input?.workspaceIds);
 
 			const pinned = input?.pinnedIds ?? [];
 			const selection = {
@@ -575,24 +615,26 @@ export const pageRouter = {
 			};
 
 			const query = db.select(selection).from(pages);
-			const [row] = await (input?.workspaceId
+			const totals = input?.workspaceId
 				? query
 						.innerJoin(workspacePages, eq(workspacePages.pageId, pages.id))
 						.where(
 							and(
 								...filters,
+								inProject,
 								eq(workspacePages.workspaceId, input.workspaceId),
 							),
 						)
-				: query.where(and(...filters)));
+				: query.where(and(...filters, inProject));
 
 			// Each picker's own counts, so choosing an option does not depend on
 			// having downloaded every page to count them. A breakdown is never
 			// narrowed by the dimension it offers — that is the choice being made,
 			// and narrowing by it collapses the list to whatever is already
 			// selected — but it is narrowed by every other active filter, or it
-			// offers options that lead to an empty list.
-			const workspaces = await db
+			// offers options that lead to an empty list. A project is a set of
+			// workspaces, so the workspace breakdown is not narrowed by it either.
+			const workspaces = db
 				.select({
 					workspaceId: workspacePages.workspaceId,
 					count: sql<number>`count(*)::int`,
@@ -623,43 +665,50 @@ export const pageRouter = {
 				);
 			}
 
-			const authors = await authorsBase
+			const authors = authorsBase
 				.where(
 					and(
-						eq(pages.organizationId, organizationId),
-						pageReadableBy(userId),
+						...readable,
 						// `authorId` deliberately absent; `search` still applies.
-						...pageFilters({ search: input?.search }, userId),
+						...pageFilters(unscoped, userId),
+						inProject,
 						isNotNull(pages.createdByUserId),
 					),
 				)
 				.groupBy(pages.createdByUserId, users.name, users.image);
 
-			return {
-				...(row ?? { all: 0, team: 0, mine: 0, shared: 0, pinned: 0 }),
+			const [[row], workspaceRows, authorRows] = await Promise.all([
+				totals,
 				workspaces,
 				authors,
+			]);
+
+			return {
+				...(row ?? { all: 0, team: 0, mine: 0, shared: 0, pinned: 0 }),
+				workspaces: workspaceRows,
+				authors: authorRows,
 			};
 		}),
 
-	get: protectedProcedure.input(pageRefSchema).query(async ({ ctx, input }) => {
-		const organizationId = await requireActiveOrgMembership(ctx);
-		const page = await loadPage({
-			id: input.id,
-			slug: input.slug,
-			organizationId,
-			userId: ctx.session.user.id,
-		});
+	get: actorProcedure.input(pageRefSchema).query(async ({ ctx, input }) => {
+		const read = await loadReadablePage(ctx, input);
+		const { page, member } = read;
+		const reader = read.member ? pageReader(read.caller) : null;
+		const canEdit = reader
+			? pageAccess(page, reader, await loadPageShareRole(page, reader)).canEdit
+			: false;
 
 		const latestVersion = await latestVersionNumber(page.id);
 		const served = servedVersion(page.sharedVersion, latestVersion);
-		const workspaceLinks = await db
-			.select({
-				workspaceId: workspacePages.workspaceId,
-				entryPath: workspacePages.entryPath,
-			})
-			.from(workspacePages)
-			.where(eq(workspacePages.pageId, page.id));
+		const workspaceLinks = member
+			? await db
+					.select({
+						workspaceId: workspacePages.workspaceId,
+						entryPath: workspacePages.entryPath,
+					})
+					.from(workspacePages)
+					.where(eq(workspacePages.pageId, page.id))
+			: [];
 		const { watchState: _ownership, ...pageDetails } = page;
 		return {
 			...pageDetails,
@@ -668,19 +717,23 @@ export const pageRouter = {
 				baseUrl: env.USERCONTENT_URL,
 				pageId: page.id,
 				version: served,
-				ticket: await mintPageTicket(
-					page,
-					served === null ? {} : { version: served },
-				),
+				ticket: member
+					? await mintPageTicket(
+							page,
+							served === null ? {} : { version: served },
+						)
+					: undefined,
 			}),
-			latestVersion,
+			latestVersion: member ? latestVersion : served,
 			servedVersion: served,
 			workspaceLinks,
-			watch: watchState(page, Date.now()),
+			watch: member ? watchState(page, Date.now()) : NOT_WATCHING,
+			canEdit,
+			member,
 		};
 	}),
 
-	preview: protectedProcedure
+	preview: personProcedure
 		.input(pagePreviewSchema)
 		.query(async ({ ctx, input }) =>
 			pagePreview({
@@ -696,7 +749,7 @@ export const pageRouter = {
 	 * unchanged files instead of re-uploading. Mirrors the republish lookup —
 	 * only the caller's own pages match.
 	 */
-	resolveByEntryPath: protectedProcedure
+	resolveByEntryPath: personProcedure
 		.input(
 			z
 				.object({
@@ -754,13 +807,13 @@ export const pageRouter = {
 			};
 		}),
 
-	update: protectedProcedure
+	update: personProcedure
 		.input(updatePageSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await loadPage({ id: input.id, organizationId, userId });
-			assertPageWritable(page, userId);
+			await assertPageEditable(page, userId);
 
 			const [updated] = await db
 				.update(pages)
@@ -788,13 +841,13 @@ export const pageRouter = {
 			};
 		}),
 
-	setVisibility: protectedProcedure
+	setVisibility: personProcedure
 		.input(setPageVisibilitySchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await loadPage({ id: input.id, organizationId, userId });
-			assertPageWritable(page, userId);
+			await assertPageEditable(page, userId);
 
 			const [updated] = await db
 				.update(pages)
@@ -821,13 +874,13 @@ export const pageRouter = {
 			return { id: updated.id, visibility: updated.visibility };
 		}),
 
-	setOrganizationRole: protectedProcedure
+	setOrganizationRole: personProcedure
 		.input(setPageOrganizationRoleSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await loadPage({ id: input.id, organizationId, userId });
-			assertPageWritable(page, userId);
+			await assertPageEditable(page, userId);
 			await db
 				.update(pages)
 				.set({ organizationRole: input.role })
@@ -835,7 +888,7 @@ export const pageRouter = {
 			return { id: page.id, organizationRole: input.role };
 		}),
 
-	claimWatch: protectedProcedure
+	claimWatch: personProcedure
 		.input(
 			z.object({
 				id: pageFields.id,
@@ -850,10 +903,10 @@ export const pageRouter = {
 				organizationId,
 				userId: ctx.session.user.id,
 			});
-			assertPageWritable(page, ctx.session.user.id);
+			await assertPageEditable(page, ctx.session.user.id);
 			return claimPageWatch(input);
 		}),
-	renewWatch: protectedProcedure
+	renewWatch: personProcedure
 		.input(z.object({ id: pageFields.id, token: z.uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -862,10 +915,10 @@ export const pageRouter = {
 				organizationId,
 				userId: ctx.session.user.id,
 			});
-			assertPageWritable(page, ctx.session.user.id);
+			await assertPageEditable(page, ctx.session.user.id);
 			return renewPageWatch(input);
 		}),
-	releaseWatch: protectedProcedure
+	releaseWatch: personProcedure
 		.input(z.object({ id: pageFields.id, token: z.uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -874,10 +927,10 @@ export const pageRouter = {
 				organizationId,
 				userId: ctx.session.user.id,
 			});
-			assertPageWritable(page, ctx.session.user.id);
+			await assertPageEditable(page, ctx.session.user.id);
 			return releasePageWatch(input);
 		}),
-	reserveWatchDelivery: protectedProcedure
+	reserveWatchDelivery: personProcedure
 		.input(
 			z.object({
 				id: pageFields.id,
@@ -895,10 +948,10 @@ export const pageRouter = {
 				organizationId,
 				userId: ctx.session.user.id,
 			});
-			assertPageWritable(page, ctx.session.user.id);
+			await assertPageEditable(page, ctx.session.user.id);
 			return reservePageWatchDelivery(input);
 		}),
-	finishWatchDelivery: protectedProcedure
+	finishWatchDelivery: personProcedure
 		.input(
 			z.object({
 				id: pageFields.id,
@@ -914,17 +967,17 @@ export const pageRouter = {
 				organizationId,
 				userId: ctx.session.user.id,
 			});
-			assertPageWritable(page, ctx.session.user.id);
+			await assertPageEditable(page, ctx.session.user.id);
 			return finishPageWatchDelivery(input);
 		}),
 
-	setWatch: protectedProcedure
+	setWatch: personProcedure
 		.input(setPageWatchSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await loadPage({ id: input.id, organizationId, userId });
-			assertPageWritable(page, userId);
+			await assertPageEditable(page, userId);
 
 			await db
 				.update(pages)
@@ -937,13 +990,13 @@ export const pageRouter = {
 			return { id: page.id };
 		}),
 
-	clearWatch: protectedProcedure
+	clearWatch: personProcedure
 		.input(clearPageWatchSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await loadPage({ id: input.id, organizationId, userId });
-			assertPageWritable(page, userId);
+			await assertPageEditable(page, userId);
 
 			await db
 				.update(pages)
@@ -953,37 +1006,40 @@ export const pageRouter = {
 			return { id: page.id };
 		}),
 
-	access: protectedProcedure
-		.input(pageRefSchema)
-		.query(async ({ ctx, input }) => {
-			const organizationId = await requireActiveOrgMembership(ctx);
-			const page = await loadPage({
-				id: input.id,
-				slug: input.slug,
-				organizationId,
-				userId: ctx.session.user.id,
-			});
-
-			const userId = ctx.session.user.id;
-			const { canComment, canManage } = pageAccess(
-				page,
-				userId,
-				await loadPageShareRole(page, userId),
-			);
+	access: personProcedure.input(pageRefSchema).query(async ({ ctx, input }) => {
+		const { page, member } = await loadReadablePage(ctx, input);
+		if (!member) {
 			return {
-				owner: await loadOwner(page.createdByUserId),
-				canComment,
-				canManage,
+				owner: null,
+				canComment: false,
+				canEdit: false,
+				canManage: false,
+				member,
 			};
-		}),
+		}
 
-	setSharedVersion: protectedProcedure
+		const userId = ctx.session.user.id;
+		const { canComment, canEdit, canManage } = pageAccess(
+			page,
+			userId,
+			await loadPageShareRole(page, userId),
+		);
+		return {
+			owner: await loadOwner(page.createdByUserId),
+			canComment,
+			canEdit,
+			canManage,
+			member,
+		};
+	}),
+
+	setSharedVersion: personProcedure
 		.input(setSharedVersionSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await loadPage({ id: input.id, organizationId, userId });
-			assertPageWritable(page, userId);
+			await assertPageEditable(page, userId);
 
 			if (input.version !== null) {
 				const [row] = await db
@@ -1030,13 +1086,34 @@ export const pageRouter = {
 			return { id: updated.id, sharedVersion: updated.sharedVersion };
 		}),
 
-	delete: protectedProcedure
+	setArchived: personProcedure
+		.input(setPageArchivedSchema)
+		.mutation(async ({ ctx, input }) => {
+			const organizationId = await requireActiveOrgMembership(ctx);
+			const userId = ctx.session.user.id;
+			const page = await loadPage({ id: input.id, organizationId, userId });
+			await assertPageEditable(page, userId);
+
+			if (Boolean(page.archivedAt) !== input.archived) {
+				await db
+					.update(pages)
+					.set({
+						archivedAt: input.archived ? new Date() : null,
+						updatedAt: page.updatedAt,
+					})
+					.where(eq(pages.id, page.id));
+			}
+
+			return { id: page.id, archived: input.archived };
+		}),
+
+	delete: personProcedure
 		.input(deletePageSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			const page = await loadPage({ id: input.id, organizationId, userId });
-			assertPageWritable(page, userId);
+			assertPageOwned(page, userId);
 
 			if (input.onlyIfEmpty) {
 				const [discarded] = await db
@@ -1142,16 +1219,22 @@ export const pageRouter = {
 			return { id: page.id, deleted: true };
 		}),
 
-	versions: protectedProcedure
+	duplicate: personProcedure
+		.input(duplicatePageSchema)
+		.mutation(async ({ ctx, input }) => {
+			const organizationId = await requireActiveOrgMembership(ctx);
+			const userId = ctx.session.user.id;
+			const source = await loadPage({ id: input.id, organizationId, userId });
+			return await duplicatePage({ source, title: input.title, userId });
+		}),
+
+	versions: actorProcedure
 		.input(pageRefSchema)
 		.query(async ({ ctx, input }) => {
-			const organizationId = await requireActiveOrgMembership(ctx);
-			const page = await loadPage({
-				id: input.id,
-				slug: input.slug,
-				organizationId,
-				userId: ctx.session.user.id,
-			});
+			const { page, member } = await loadReadablePage(ctx, input);
+			const served = member
+				? null
+				: servedVersion(page.sharedVersion, await latestVersionNumber(page.id));
 
 			const rows = await db
 				.select({
@@ -1164,121 +1247,129 @@ export const pageRouter = {
 					createdByUserId: pageVersions.createdByUserId,
 				})
 				.from(pageVersions)
-				.where(eq(pageVersions.pageId, page.id))
+				.where(
+					and(
+						eq(pageVersions.pageId, page.id),
+						member ? undefined : eq(pageVersions.version, served ?? 0),
+					),
+				)
 				.orderBy(desc(pageVersions.version));
 
 			const baseUrl = env.USERCONTENT_URL;
 			return await Promise.all(
 				rows.map(async (row) => ({
 					...row,
+					createdByUserId: member ? row.createdByUserId : null,
 					thumbnailUrl: pageThumbnailUrl({
 						baseUrl,
 						pageId: page.id,
 						version: row.version,
-						ticket: await mintPageTicket(page, { version: row.version }),
+						ticket: member
+							? await mintPageTicket(page, { version: row.version })
+							: undefined,
 					}),
 				})),
 			);
 		}),
 
-	pull: protectedProcedure
-		.input(pullPageSchema)
-		.query(async ({ ctx, input }) => {
-			const organizationId = await requireActiveOrgMembership(ctx);
-			const page = await loadPage({
-				id: input.id,
-				slug: input.slug,
-				organizationId,
-				userId: ctx.session.user.id,
+	pull: actorProcedure.input(pullPageSchema).query(async ({ ctx, input }) => {
+		const { page, member, caller } = await loadReadablePage(ctx, input);
+
+		const latestVersion = await latestVersionNumber(page.id);
+		const served = servedVersion(page.sharedVersion, latestVersion);
+		const version = input.version ?? served;
+		if (!member && version !== served) {
+			throw await versionNotServed(caller, input, version);
+		}
+		if (version === null) {
+			throw userError({
+				code: "NOT_FOUND",
+				message: "Page has no versions",
+				i18nKey: "serverError.page.pageHasNoVersions",
 			});
+		}
 
-			const latestVersion = await latestVersionNumber(page.id);
-			const version =
-				input.version ?? servedVersion(page.sharedVersion, latestVersion);
-			if (version === null) {
-				throw userError({
-					code: "NOT_FOUND",
-					message: "Page has no versions",
-					i18nKey: "serverError.page.pageHasNoVersions",
-				});
-			}
+		const [row] = await db
+			.select()
+			.from(pageVersions)
+			.where(
+				and(
+					eq(pageVersions.pageId, page.id),
+					eq(pageVersions.version, version),
+				),
+			)
+			.limit(1);
 
-			const [row] = await db
-				.select()
-				.from(pageVersions)
-				.where(
-					and(
-						eq(pageVersions.pageId, page.id),
-						eq(pageVersions.version, version),
-					),
-				)
-				.limit(1);
+		if (!row) {
+			throw new TRPCError({
+				code: "NOT_FOUND",
+				message: `Version ${version} not found`,
+			});
+		}
 
-			if (!row) {
-				throw new TRPCError({
-					code: "NOT_FOUND",
-					message: `Version ${version} not found`,
-				});
-			}
-
-			let downloadUrl: string;
-			try {
-				downloadUrl = await presignedGetUrl(row.storageKey);
-			} catch (error) {
-				console.error("[pages] presign failed", {
-					pageId: page.id,
-					version,
-					error,
-				});
-				throw userError({
-					code: "NOT_FOUND",
-					message: "Page content is not available",
-					i18nKey: "serverError.page.pageContentIsNotAvailable",
-				});
-			}
-
-			const viewUrl = pageViewUrl({
-				baseUrl: env.USERCONTENT_URL,
+		let downloadUrl: string;
+		try {
+			downloadUrl = await presignedGetUrl(
+				row.storageKey,
+				member ? undefined : PUBLIC_DOWNLOAD_SECONDS,
+			);
+		} catch (error) {
+			console.error("[pages] presign failed", {
 				pageId: page.id,
-				version: row.version,
-				ticket: await mintPageTicket(page, { version: row.version }),
+				version,
+				error,
 			});
+			throw userError({
+				code: "NOT_FOUND",
+				message: "Page content is not available",
+				i18nKey: "serverError.page.pageContentIsNotAvailable",
+			});
+		}
 
-			return {
-				id: page.id,
-				slug: page.slug,
-				url: pageUrl(page.slug),
-				title: page.title,
-				description: page.description,
-				visibility: page.visibility,
-				createdByUserId: page.createdByUserId,
-				updatedAt: page.updatedAt,
-				sharedVersion: page.sharedVersion,
-				latestVersion,
-				servedVersion: servedVersion(page.sharedVersion, latestVersion),
-				watch: watchState(page, Date.now()),
-				version: row.version,
-				label: row.label,
-				contentType: row.contentType,
-				sizeBytes: row.sizeBytes,
-				sha256: row.sha256,
-				createdAt: row.createdAt,
-				storageKey: row.storageKey,
-				downloadUrl,
-				viewUrl,
-			};
-		}),
+		const viewUrl = pageViewUrl({
+			baseUrl: env.USERCONTENT_URL,
+			pageId: page.id,
+			version: row.version,
+			ticket: member
+				? await mintPageTicket(page, { version: row.version })
+				: undefined,
+		});
+
+		return {
+			id: page.id,
+			slug: page.slug,
+			url: pageUrl(page.slug),
+			title: page.title,
+			description: page.description,
+			visibility: page.visibility,
+			createdByUserId: page.createdByUserId,
+			updatedAt: page.updatedAt,
+			sharedVersion: page.sharedVersion,
+			latestVersion: member ? latestVersion : served,
+			servedVersion: served,
+			watch: member ? watchState(page, Date.now()) : NOT_WATCHING,
+			version: row.version,
+			label: row.label,
+			contentType: row.contentType,
+			sizeBytes: row.sizeBytes,
+			sha256: row.sha256,
+			createdAt: row.createdAt,
+			storageKey: row.storageKey,
+			downloadUrl,
+			viewUrl,
+			member,
+		};
+	}),
 
 	publicView: publicProcedure
 		.input(publicPageSchema)
-		.query(async ({ input }) => {
+		.query(async ({ ctx, input }) => {
 			const [page] = await db
 				.select()
 				.from(pages)
 				.where(eq(pages.slug, input.slug))
 				.limit(1);
-			if (!page || page.visibility !== "everyone") return null;
-			if (page.takenDownAt) return null;
+			if (!page || !isPubliclyServed(page)) return null;
 
 			const version = servedVersion(
 				page.sharedVersion,
@@ -1301,6 +1392,9 @@ export const pageRouter = {
 				viewUrl: pageViewUrl({ baseUrl, pageId: page.id, version }),
 				thumbnailUrl: captured
 					? pageThumbnailUrl({ baseUrl, pageId: page.id, version })
+					: null,
+				downloadUrl: input.download
+					? await servedDownloadUrl(page.id, version, ctx.headers)
 					: null,
 			};
 		}),

@@ -1,39 +1,30 @@
 import { presetForAnyHarness } from "@superset/chat/core";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
-import { useQueries } from "@tanstack/react-query";
-import { useFeatureFlag } from "posthog-react-native";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useMemo } from "react";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
+import { useSameMap } from "@/hooks/useSameMap";
 import { getChatTransport } from "@/lib/chat";
 import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { useTerminalSeenStore } from "@/screens/(authenticated)/stores/terminalSeenStore";
-import { type LiveChat, listLiveChats } from "./utils/listLiveChats";
+import { ATTENTION_PRIORITY, type TerminalAttention } from "./attention";
+import {
+	getHostTerminalsQueryKey,
+	hostTerminalsQueryOptions,
+} from "./utils/hostTerminalsQuery";
+import { listOpenChats, type OpenChat } from "./utils/listOpenChats";
 
 export interface TerminalsHost {
 	organizationId: string;
 	machineId: string;
 	isOnline: boolean;
-	/**
-	 * Poll cadence override. Session marks on a list can be lazier than the
-	 * tab strip of an open workspace — and the query key is shared, so when a
-	 * workspace screen also observes this host, its faster interval wins for
-	 * as long as it is open.
-	 */
+	/** Poll cadence override. */
 	refetchIntervalMs?: number;
+	/** Lists only this workspace's chats, as desktop does for an open workspace. */
+	workspaceId?: string;
 }
-
-export type TerminalAttention = "working" | "permission" | "failed" | "review";
-
-// Desktop's STATUS_PRIORITY: a live permission prompt is actionable right
-// now; a failure is terminal; review is the least urgent.
-const ATTENTION_PRIORITY: Record<TerminalAttention, number> = {
-	review: 1,
-	working: 2,
-	failed: 3,
-	permission: 4,
-};
 
 export interface TerminalRowData {
 	/** A chat has no PTY: `terminalId` is its chat session id. */
@@ -54,13 +45,24 @@ export interface TerminalRowData {
 	/** Specific agent definition (a custom config id, or the preset id). */
 	definitionId: string | null;
 	attention: TerminalAttention | null;
+	/** Set on chat rows: a finished chat resumes its agent session when opened. */
+	chat?: { live: boolean; harness: string; harnessSessionId: string | null };
 }
 
-const TERMINALS_REFETCH_INTERVAL_MS = 5_000;
-
-export function getHostTerminalsQueryKey(machineId: string | null) {
-	return ["host-terminals", "list", machineId] as const;
+async function fetchHostTerminals(hostUrl: string, workspaceId?: string) {
+	const client = getHostServiceClientByUrl(hostUrl);
+	const [listed, bindings, chats] = await Promise.all([
+		client.terminal.list.query({}),
+		client.terminalAgents.list.query(),
+		// A host without chat, or one too old to serve it, has no chats.
+		listOpenChats(getChatTransport(hostUrl), workspaceId).catch(
+			(): OpenChat[] => [],
+		),
+	]);
+	return { sessions: listed.sessions, bindings, chats };
 }
+
+type HostTerminalsData = Awaited<ReturnType<typeof fetchHostTerminals>>;
 
 /**
  * Mirror of desktop's deriveTerminalAgentStatus. `permission` is a live
@@ -68,7 +70,7 @@ export function getHostTerminalsQueryKey(machineId: string | null) {
  * when the seen mark catches up to the binding's lastEventAt.
  */
 function chatAttention(
-	chat: LiveChat,
+	chat: OpenChat,
 	lastSeenAt: number | undefined,
 ): TerminalAttention | null {
 	switch (chat.status) {
@@ -131,9 +133,11 @@ export interface UseHostTerminalsResult {
  */
 export function useHostsTerminals(
 	hosts: TerminalsHost[],
+	{ pollWhileCovered = false }: { pollWhileCovered?: boolean } = {},
 ): UseHostTerminalsResult {
 	const terminalSeenAt = useTerminalSeenStore((state) => state.terminalSeenAt);
-	const acpChat = Boolean(useFeatureFlag(FEATURE_FLAGS.ACP_CHAT));
+	const queryClient = useQueryClient();
+	const polling = useIsScreenVisible() || pollWhileCovered;
 
 	const online = useMemo(
 		() =>
@@ -142,38 +146,30 @@ export function useHostsTerminals(
 				.map((host) => ({
 					machineId: host.machineId,
 					hostUrl: hostServiceUrl(host.organizationId, host.machineId),
-					refetchIntervalMs:
-						host.refetchIntervalMs ?? TERMINALS_REFETCH_INTERVAL_MS,
+					refetchIntervalMs: host.refetchIntervalMs,
+					workspaceId: host.workspaceId,
 				})),
 		[hosts],
 	);
 
 	const queries = useQueries({
-		queries: online.map((host) => ({
-			queryKey: [...getHostTerminalsQueryKey(host.machineId), acpChat],
-			refetchInterval: host.refetchIntervalMs,
-			refetchIntervalInBackground: false,
-			refetchOnWindowFocus: false,
-			retry: 1,
-			networkMode: "always" as const,
-			queryFn: async () => {
-				const client = getHostServiceClientByUrl(host.hostUrl);
-				const [listed, bindings, chats] = await Promise.all([
-					client.terminal.list.query({}),
-					client.terminalAgents.list.query(),
-					// A host without chat, or one too old to serve it, has no chats.
-					acpChat
-						? listLiveChats(getChatTransport(host.hostUrl)).catch(
-								(): LiveChat[] => [],
-							)
-						: ([] as LiveChat[]),
-				]);
-				return { sessions: listed.sessions, bindings, chats };
-			},
-		})),
+		queries: online.map((host) =>
+			hostTerminalsQueryOptions({
+				machineId: host.machineId,
+				workspaceId: host.workspaceId,
+				refetchIntervalMs: host.refetchIntervalMs,
+				polling,
+				placeholderData: host.workspaceId
+					? queryClient.getQueryData<HostTerminalsData>(
+							getHostTerminalsQueryKey(host.machineId),
+						)
+					: undefined,
+				queryFn: () => fetchHostTerminals(host.hostUrl, host.workspaceId),
+			}),
+		),
 	});
 
-	return useMemo(() => {
+	const computed = useMemo(() => {
 		const terminalsByWorkspace = new Map<string, TerminalRowData[]>();
 		const attentionByWorkspace = new Map<string, TerminalAttention>();
 
@@ -222,7 +218,7 @@ export function useHostsTerminals(
 					}
 				}
 			}
-			for (const chat of acpChat ? (query.data?.chats ?? []) : []) {
+			for (const chat of query.data?.chats ?? []) {
 				const agentId = presetForAnyHarness(chat.harness) ?? null;
 				const attention = chatAttention(chat, terminalSeenAt[chat.sessionId]);
 				let firstSeenAt = chatFirstSeenAt.get(chat.sessionId);
@@ -242,6 +238,11 @@ export function useHostsTerminals(
 					agentId,
 					definitionId: agentId,
 					attention,
+					chat: {
+						live: chat.live,
+						harness: chat.harness,
+						harnessSessionId: chat.harnessSessionId,
+					},
 				};
 				const group = terminalsByWorkspace.get(chat.workspaceId);
 				if (group) group.push(row);
@@ -263,16 +264,35 @@ export function useHostsTerminals(
 		return {
 			terminalsByWorkspace,
 			attentionByWorkspace,
-			isReady: queries.every((query) => query.isSuccess || query.isError),
+			// The host-wide placeholder can miss this workspace's chat; it is not an answer.
+			isReady: queries.every(
+				(query) =>
+					(query.isSuccess && !query.isPlaceholderData) || query.isError,
+			),
 			isError: queries.some((query) => query.isError),
 		};
-	}, [queries, terminalSeenAt, acpChat]);
+	}, [queries, terminalSeenAt]);
+
+	const terminalsByWorkspace = useSameMap(computed.terminalsByWorkspace);
+	const attentionByWorkspace = useSameMap(computed.attentionByWorkspace);
+	const { isReady, isError } = computed;
+	return useMemo(
+		() => ({ terminalsByWorkspace, attentionByWorkspace, isReady, isError }),
+		[terminalsByWorkspace, attentionByWorkspace, isReady, isError],
+	);
 }
 
-/** One host's terminals — see `useHostsTerminals`. */
+/**
+ * One host's terminals — see `useHostsTerminals`. Pass `workspaceId` when the
+ * caller only reads that workspace's rows.
+ */
 export function useHostTerminals(
 	host: TerminalsHost | null,
+	workspaceId?: string,
 ): UseHostTerminalsResult {
-	const hosts = useMemo(() => (host ? [host] : []), [host]);
+	const hosts = useMemo(
+		() => (host ? [workspaceId ? { ...host, workspaceId } : host] : []),
+		[host, workspaceId],
+	);
 	return useHostsTerminals(hosts);
 }

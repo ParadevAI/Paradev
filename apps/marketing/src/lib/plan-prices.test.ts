@@ -9,6 +9,7 @@ function family(
 	monthly: number,
 	yearly: number | null,
 	gbMinutesPerSeat: number | null,
+	advertisedGbHoursPerSeat: number | null,
 ): PlanFamily {
 	return {
 		family: id,
@@ -20,16 +21,18 @@ function family(
 			: null,
 		legacy: [],
 		gbMinutesPerSeat,
+		advertisedGbHoursPerSeat,
 		overagePerGbHour: null,
 		pack: null,
 		environments: null,
+		maxSeats: null,
 	};
 }
 
 const catalog = [
-	family("pro", 20, 192, null),
-	family("team", 60, 648, 72000),
-	family("ultra", 200, 2400, 240000),
+	family("pro", 20, 192, 19200, null),
+	family("team", 60, 648, 72000, 1200),
+	family("ultra", 200, 2400, 240000, 4000),
 ];
 
 describe("fillPlanPrices", () => {
@@ -40,6 +43,10 @@ describe("fillPlanPrices", () => {
 				catalog,
 			),
 		).toBe("Pro $20 or $16 yearly; Team $60 with 1,200 GB-hours; Ultra $200");
+	});
+
+	test("Pro GB-hours are not advertised", () => {
+		expect(fillPlanPrices("{{gbHours:pro}}", catalog)).toBe(MISSING_PLAN_PRICE);
 	});
 
 	test("an empty catalog falls back to the pricing page", () => {

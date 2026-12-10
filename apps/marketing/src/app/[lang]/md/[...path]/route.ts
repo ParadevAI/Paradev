@@ -1,13 +1,16 @@
 import type { I18n, MessageDescriptor } from "@lingui/core";
-import { isSupportedLocale } from "@superset/i18n";
+import { isSupportedLocale, type SupportedLocale } from "@superset/i18n";
 import { getI18nInstance, preloadServerLocale } from "@superset/i18n/server";
 import type { PlanFamily } from "@superset/shared/billing";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
-import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
 import {
 	COMPARISON_SECTIONS,
 	type ComparisonValue,
+} from "@superset/shared/plan-comparison";
+import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
+import { hasLocalizedContent, localeUrl } from "@/app/[lang]/metadata";
+import {
 	ENTERPRISE_TIER,
 	PRICING_FAQ_ITEMS,
 	pricingTiers,
@@ -31,12 +34,15 @@ import { getBlogPost } from "@/lib/blog";
 import { getCategoryPage } from "@/lib/category";
 import { getChangelogEntry } from "@/lib/changelog";
 import { getPricedComparisonPage } from "@/lib/compare-prices";
+import { contentMarkdown } from "@/lib/content-markdown";
+import { normalizeContentDate } from "@/lib/content-utils";
+import { getLegalPage } from "@/lib/legal";
 import {
 	buildFrontmatter,
-	MARKDOWN_HEADERS,
+	MARKDOWN_TWIN_HEADERS,
 	MCP_SERVER_URL,
-	stripMdxSyntax,
 } from "@/lib/llms";
+import { localizeMarkdownLinks } from "@/lib/localized-mdx";
 import { markdownNotFound } from "@/lib/markdown-not-found";
 import { getAllPeople } from "@/lib/people";
 import { renderProfileMarkdown } from "@/lib/profile-markdown";
@@ -108,7 +114,7 @@ function pricingPage(i18n: I18n, catalog: PlanFamily[]): MarkdownPage {
 	});
 	const tierNames = allTiers.map(tierName);
 	const comparison = COMPARISON_SECTIONS.flatMap((section) => [
-		`### ${text(i18n, section.title)}${section.badge ? ` (${text(i18n, section.badge)})` : ""}`,
+		`### ${text(i18n, section.title)}`,
 		"",
 		`| | ${tierNames.join(" | ")} |`,
 		`|---|${tierNames.map(() => "---").join("|")}|`,
@@ -262,6 +268,7 @@ async function loadPage(
 	i18n: I18n,
 	section: string,
 	slug: string,
+	locale: SupportedLocale,
 ): Promise<MarkdownPage | undefined> {
 	const baseUrl = COMPANY.MARKETING_URL;
 	if (section === "page") {
@@ -277,18 +284,23 @@ async function loadPage(
 			lastUpdated: post.lastUpdated,
 			author: post.author.name,
 			description: post.description,
-			content: stripMdxSyntax(post.content),
+			content: contentMarkdown(post.content),
 		};
 	}
 	if (section === "compare") {
-		const page = await getPricedComparisonPage(slug);
+		const contentLocale = hasLocalizedContent(`/compare/${slug}`, locale)
+			? locale
+			: "en";
+		const page = await getPricedComparisonPage(slug, contentLocale);
 		if (!page) return undefined;
 		return {
 			title: page.title,
 			url: `${baseUrl}/compare/${page.slug}`,
 			date: page.lastUpdated ?? page.date,
 			description: page.description,
-			content: stripMdxSyntax(page.content),
+			content: contentMarkdown(
+				localizeMarkdownLinks(page.content, contentLocale),
+			),
 		};
 	}
 	if (section === "category") {
@@ -299,7 +311,20 @@ async function loadPage(
 			url: `${baseUrl}${page.url}`,
 			date: page.lastUpdated ?? page.date,
 			description: page.description,
-			content: stripMdxSyntax(page.content),
+			content: contentMarkdown(page.content),
+		};
+	}
+	if (section === "legal") {
+		const page = getLegalPage(slug);
+		if (!page) return undefined;
+		return {
+			title: page.title,
+			url: `${baseUrl}/${page.slug}`,
+			lastUpdated: normalizeContentDate(page.lastUpdated, {
+				fallbackToNow: false,
+			}),
+			description: page.description,
+			content: contentMarkdown(page.content),
 		};
 	}
 	if (section === "user") {
@@ -323,7 +348,7 @@ async function loadPage(
 			url: `${baseUrl}/changelog/${entry.slug}`,
 			date: entry.date,
 			description: entry.description,
-			content: stripMdxSyntax(entry.content),
+			content: contentMarkdown(entry.content),
 		};
 	}
 	return undefined;
@@ -345,7 +370,7 @@ export async function GET(
 	try {
 		page =
 			path.length === 2 && section && slug
-				? await loadPage(i18n, section, slug)
+				? await loadPage(i18n, section, slug, locale)
 				: undefined;
 	} catch (error) {
 		console.error("[marketing/md] page load failed:", error);
@@ -362,15 +387,11 @@ export async function GET(
 		return markdownNotFound();
 	}
 
-	// The document a localized twin is the markdown of is the localized page,
-	// not the English one.
-	const canonical =
-		locale === "en"
-			? page.url
-			: page.url.replace(
-					COMPANY.MARKETING_URL,
-					`${COMPANY.MARKETING_URL}/${locale}`,
-				);
+	const pagePath = page.url.slice(COMPANY.MARKETING_URL.length);
+	const canonical = localeUrl(
+		hasLocalizedContent(pagePath, locale) ? locale : "en",
+		pagePath,
+	);
 
 	const lines = [
 		...buildFrontmatter({
@@ -391,5 +412,5 @@ export async function GET(
 		"",
 	];
 
-	return new Response(lines.join("\n"), { headers: MARKDOWN_HEADERS });
+	return new Response(lines.join("\n"), { headers: MARKDOWN_TWIN_HEADERS });
 }

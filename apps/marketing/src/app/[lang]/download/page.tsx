@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
+import { localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { DownloadInterstitial } from "./components/DownloadInterstitial";
 import { ReleaseList } from "./components/ReleaseList";
@@ -18,12 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
 		),
 		description: i18n._(
 			msg({
-				message: "Your Paradev download is starting.",
+				message:
+					"Get the Paradev desktop app for macOS and Linux, the CLI, and the iOS and Android app, with installers for recent desktop releases.",
 			}),
 		),
-		// The page fires the download on arrival, so it must not be a search
-		// result someone lands on cold.
-		robots: { index: false, follow: true },
+		alternates: localizedAlternates(_lang, "/download"),
 	};
 }
 
@@ -33,7 +33,7 @@ export default async function DownloadPage() {
 
 	return (
 		<main className="mx-auto w-full max-w-6xl px-6 py-12 sm:px-8 sm:py-16">
-			<DownloadInterstitial latestRelease={releases[0] ?? null} />
+			<DownloadInterstitial />
 			<SurfaceCards />
 			<div className="mt-12 sm:mt-16">
 				<ReleaseList releases={releases} />

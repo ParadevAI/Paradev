@@ -5,7 +5,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	canonicalUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import type { getComparisonPages } from "@/lib/compare";
 import { getPricedComparisonPages } from "@/lib/compare-prices";
@@ -28,16 +32,13 @@ export async function generateMetadata(): Promise<Metadata> {
 	return {
 		title,
 		description,
-		alternates: {
-			canonical: localeUrl(lang, "/compare"),
-			languages: localizedAlternates(lang, "/compare").languages,
-		},
-		openGraph: {
+		alternates: localizedAlternates(lang, "/compare"),
+		openGraph: pageOpenGraph({
 			title: `${title} | Paradev`,
 			description: description,
-			url: localeUrl(lang, "/compare"),
+			url: canonicalUrl(lang, "/compare"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: `${title} | Paradev`,

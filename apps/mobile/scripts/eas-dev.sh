@@ -15,7 +15,7 @@
 #   MOBILE_EAS_BUILD_ID=<id> apps/mobile/scripts/eas-dev.sh   # install this build, skip the lookup
 #
 # Requires: EXPO_TOKEN (or `eas login`), this repo's .env already written
-# (.superset/setup.sh or setup.cloud.sh), and local egress enabled on the Expo
+# (.paradev/setup.sh or setup.cloud.sh), and local egress enabled on the Expo
 # account.
 set -euo pipefail
 
@@ -57,7 +57,7 @@ if [ "$NEW" = "1" ] && [ "$RELOAD" = "1" ]; then
 fi
 
 if [ ! -f .env ]; then
-	echo "No .env here — run .superset/setup.sh or .superset/setup.cloud.sh first." >&2
+	echo "No .env here — run .paradev/setup.sh or .paradev/setup.cloud.sh first." >&2
 	exit 1
 fi
 set -a
@@ -342,6 +342,8 @@ else
 	EGRESS_PORTS=("$METRO_PORT" "$API_PORT")
 	[ -n "${REALTIME_PORT:-}" ] && EGRESS_PORTS+=("$REALTIME_PORT")
 	[ -n "${RELAY_PORT:-}" ] && EGRESS_PORTS+=("$RELAY_PORT")
+	GATE_PORT="$(sed -nE 's#^https?://(localhost|127\.0\.0\.1):([0-9]+)/?$#\2#p' <<<"${SANDBOX_GATE_ORIGIN:-}")"
+	[ -n "$GATE_PORT" ] && EGRESS_PORTS+=("$GATE_PORT")
 	ALLOW=()
 	for port in "${EGRESS_PORTS[@]}"; do ALLOW+=(--egress-allow "localhost:$port"); done
 	TAGS=()

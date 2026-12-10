@@ -16,7 +16,7 @@ import type {
 
 const DETAIL_REFETCH_MS = 20_000;
 
-export function getPullRequestDetailQueryKey(
+function getPullRequestDetailQueryKey(
 	owner: string | null,
 	repo: string | null,
 	pullNumber: number | null,
@@ -136,6 +136,8 @@ function toDetail(raw: PullRequestDetailRead): PullRequestDetail {
 				: null,
 			allowedMergeMethods: raw.mergeability
 				.allowedMergeMethods as MergeMethod[],
+			defaultMergeMethod: (raw.mergeability.defaultMergeMethod ??
+				null) as MergeMethod | null,
 		},
 		capabilities: raw.capabilities,
 	};

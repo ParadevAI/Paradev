@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { AgentJobRunner, jobIdForCall } from "./agent-jobs";
@@ -7,12 +13,10 @@ import { AgentJobRunner, jobIdForCall } from "./agent-jobs";
 let root: string;
 let cwd: string;
 let runner: AgentJobRunner;
-const activity: string[] = [];
 
 function newRunner(now?: () => number) {
 	return new AgentJobRunner({
 		rootDir: join(root, "agent-jobs"),
-		onActivity: (workspaceId) => activity.push(workspaceId),
 		now,
 	});
 }
@@ -36,7 +40,6 @@ async function waitForEnd(sessionId: string, jobId: string) {
 beforeEach(() => {
 	root = mkdtempSync(join(tmpdir(), "agent-jobs-"));
 	cwd = mkdtempSync(join(tmpdir(), "agent-jobs-cwd-"));
-	activity.length = 0;
 	runner = newRunner();
 });
 
@@ -56,6 +59,7 @@ describe("AgentJobRunner", () => {
 			command: "echo ran >> runs.txt; echo hello",
 		};
 		const first = runner.start(input);
+		expect(runner.hasRunning()).toBe(true);
 		const second = runner.start(input);
 		expect(second.jobId).toBe(first.jobId);
 		expect(first.jobId).toBe(jobIdForCall("s1:call_1"));
@@ -64,11 +68,11 @@ describe("AgentJobRunner", () => {
 		expect(out.status).toBe("done");
 		expect(out.exitCode).toBe(0);
 		expect(out.chunk).toBe("hello\n");
+		expect(runner.hasRunning()).toBe(false);
 		expect(readFileSync(join(cwd, "runs.txt"), "utf8")).toBe("ran\n");
 
 		runner.start(input);
 		expect(readFileSync(join(cwd, "runs.txt"), "utf8")).toBe("ran\n");
-		expect(activity).toContain("w1");
 	});
 
 	it("writes a log the agent can read, with a header and an exit footer", async () => {
@@ -182,5 +186,35 @@ describe("AgentJobRunner", () => {
 		const later = newRunner(() => Date.now() + 25 * 60 * 60 * 1000);
 		await later.sweep();
 		expect(() => later.get("s1", job.jobId)).toThrow();
+	});
+
+	it("a job the sweep cannot delete does not stop it deleting the others", async () => {
+		const finishedJob = async (sessionId: string) => {
+			const job = runner.start({
+				callId: `${sessionId}:call_8`,
+				sessionId,
+				workspaceId: "w1",
+				cwd,
+				command: "true",
+			});
+			await waitForEnd(sessionId, job.jobId);
+			return job;
+		};
+		const stuck = await finishedJob("s1");
+		const other = await finishedJob("s2");
+		const stuckLog = join(root, "not-removable");
+		mkdirSync(join(stuckLog, "inside"), { recursive: true });
+		const stuckMeta = join(root, "agent-jobs", "s1", `${stuck.jobId}.json`);
+		writeFileSync(
+			stuckMeta,
+			JSON.stringify({
+				...JSON.parse(readFileSync(stuckMeta, "utf8")),
+				logPath: stuckLog,
+			}),
+		);
+
+		const later = newRunner(() => Date.now() + 25 * 60 * 60 * 1000);
+		await later.sweep();
+		expect(() => later.get("s2", other.jobId)).toThrow();
 	});
 });

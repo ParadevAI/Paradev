@@ -1,5 +1,5 @@
 import { boolean, CLIError, string } from "@superset/cli-framework";
-import { clearAgentStatusAfterInterrupt } from "../../../lib/agent-binding";
+import { clearAgentStatusAfterInterrupt } from "@superset/tools";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 import { shellQuote } from "../../../lib/shell-quote";
@@ -9,6 +9,7 @@ import {
 	interruptIn,
 	terminalAttachUrl,
 } from "../../../lib/terminal-attach";
+import { asToolHostClient } from "../../../lib/tool-context";
 
 const SSH_CONNECTION_FAILED = 255;
 const COMMAND_NOT_FOUND = 127;
@@ -18,7 +19,7 @@ export default command({
 	options: {
 		workspace: string().required().desc("Workspace ID"),
 		host: string().desc(
-			"Host the workspace lives on (default: the cloud if your account has cloud workspaces, else this machine)",
+			"Host the workspace lives on, or `cloud` (default: the cloud if your account has cloud workspaces, else this machine)",
 		),
 		local: boolean().desc("The workspace is on this machine"),
 		terminal: string().required().desc("Terminal ID to attach to"),
@@ -33,7 +34,7 @@ export default command({
 		if (inCi || !process.stdin.isTTY || !process.stdout.isTTY) {
 			throw new CLIError(
 				"attach needs an interactive terminal",
-				"Scripts can use `superset terminals read` and `terminals send` instead",
+				"Scripts can use `paradev terminals read` and `terminals send` instead",
 			);
 		}
 
@@ -66,7 +67,7 @@ export default command({
 			if (exitCode === COMMAND_NOT_FOUND) {
 				throw new CLIError(
 					`\`superset\` is not installed on ${options.ssh}`,
-					"Install the CLI there and run `superset auth login`",
+					"Install the CLI there and run `paradev auth login`",
 				);
 			}
 			if (exitCode !== 0) {
@@ -83,7 +84,7 @@ export default command({
 
 		const organizationId = ctx.config.organizationId;
 		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
+			throw new CLIError("No active organization", "Run: paradev auth login");
 		}
 		const { target } = await resolveWorkspaceTarget(
 			{
@@ -108,9 +109,9 @@ export default command({
 			onInput: (chunk) => {
 				const interrupt = interruptIn(chunk);
 				if (!interrupt) return;
-				clearAgentStatusAfterInterrupt(target.client, ref, [interrupt]).catch(
-					() => {},
-				);
+				clearAgentStatusAfterInterrupt(asToolHostClient(target.client), ref, [
+					interrupt,
+				]).catch(() => {});
 			},
 			signal,
 		});
@@ -119,7 +120,7 @@ export default command({
 			case "error":
 				throw new CLIError(
 					`Terminal ${options.terminal}: ${end.message}`,
-					"List live terminals with `superset terminals list`",
+					"List live terminals with `paradev terminals list`",
 				);
 			case "exited":
 				return {

@@ -1,6 +1,12 @@
 import { CLIError, positional, string } from "@superset/cli-framework";
+import { readPublicEnv } from "@superset/shared/public-env";
+import { workspacesDescriptionSet } from "@superset/tools/operations/workspaces/description-set";
 import { command } from "../../../../lib/command";
 import { readStdin } from "../../../../lib/plugins/inputs";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 export default command({
 	description:
@@ -16,31 +22,19 @@ export default command({
 		),
 	},
 	run: async ({ ctx, args, options }) => {
-		const id = options.workspace ?? process.env.SUPERSET_SANDBOX_WORKSPACE_ID;
+		const id = options.workspace ?? readPublicEnv("SANDBOX_WORKSPACE_ID");
 		if (!id) {
 			throw new CLIError(
 				"No cloud workspace",
 				"Pass --workspace <id>, or run this inside a cloud workspace",
 			);
 		}
-		const description = (
-			(args.description as string | undefined) ??
-			(await readStdin()) ??
-			""
-		).trim();
-		if (!description) {
-			throw new CLIError(
-				"Empty description",
-				"Pass the description or pipe it in",
-			);
-		}
-		const result = await ctx.api.cloudWorkspace.setDescription.mutate({
-			id,
-			description,
-		});
-		return {
-			data: { id, description: result.description },
-			message: "Description updated",
-		};
+		const description =
+			(args.description as string | undefined) ?? (await readStdin()) ?? "";
+		return runOperation(
+			workspacesDescriptionSet,
+			{ id, description },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
 	},
 });

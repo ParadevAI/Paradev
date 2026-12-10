@@ -1,0 +1,148 @@
+---
+title: "2026 年最好用的 Claude Code 开源客户端推荐"
+description: "能运行 Claude Code 的开源应用、GUI 和编辑器：Zed、OpenHands Agent Canvas、Neovim、Emdash、cmux、Nimbalyst、Happy、opcode 和 Paradev。对比许可证、支持平台、Claude Code 在各自中的运行方式，以及如何选择。"
+date: 2026-12-08
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - zed
+  - openhands
+  - neovim
+  - emdash
+  - cmux
+  - nimbalyst
+  - happy
+  - opcode
+  - vibe-kanban
+  - conductor
+keywords:
+  - best open source app for claude code
+  - best app for claude code
+  - best gui for claude code
+  - open source claude code gui
+  - open source claude code desktop client
+  - claude code without terminal
+  - open source alternative to conductor
+  - claude code neovim
+  - claude code zed
+---
+
+哪款开源应用最适合 Claude Code，取决于你同时运行多少个会话。如果只在编辑器里跑一个会话，可以用 Zed（GPL-3.0-or-later），它把 Claude Code 作为外部智能体运行；也可以用装了 claudecode.nvim 插件（MIT）的 Neovim。如果要并行运行多个 Claude Code 会话，并让每个会话在自己的分支上产出可审查的差异，就用工作区类应用：Paradev（MIT）还能在手机上操作，Emdash Classic（Apache-2.0）支持 Windows，Nimbalyst（MIT）提供可视化编辑器。如果想在 macOS 上用一款专为智能体设计的终端，选 cmux（GPL-3.0-or-later）。Claude Code 本身是专有软件，开源的是运行它的应用。
+
+本指南由 Paradev 发布。其他工具的信息来自各厂商截至 2026 年 12 月 8 日的网站、文档和代码仓库。
+
+---
+
+## Claude Code 是开源的吗？
+
+不是。Anthropic `claude-code` 仓库中的 [LICENSE.md](https://github.com/anthropics/claude-code/blob/main/LICENSE.md) 写明“All rights reserved”，并指向 Anthropic 的 Commercial Terms of Service。公开仓库里只有文档、插件和 Issue。本页介绍的所有应用都通过 CLI 或 Claude Agent SDK 运行 Claude Code，使用你自己的 Claude 订阅或 API 密钥，因此模型费用付给 Anthropic。开源的是应用，里面运行的智能体并不开源。
+
+Anthropic 官方提供的使用方式包括 CLI、桌面应用、VS Code 和 JetBrains 扩展、Web 端以及 Claude 移动应用（[概览](https://code.claude.com/docs/en/overview)），它们都不是开源的。[桌面应用](https://code.claude.com/docs/en/desktop)支持 macOS 和 Windows，Linux 版处于 beta 阶段。
+
+## 有哪些开源应用可以运行 Claude Code？
+
+| 应用 | 类型 | Claude Code 的运行方式 | 许可证 | 平台 | 并行会话 |
+| --- | --- | --- | --- | --- | --- |
+| [Zed](https://zed.dev) | 编辑器 | 通过 Claude Agent 适配器，作为 ACP 外部智能体运行 | [GPL-3.0-or-later，部分为 Apache-2.0](https://github.com/zed-industries/zed/blob/main/LICENSE-GPL) | macOS、Windows、Linux | 按线程，可选每个线程一个工作树 |
+| [OpenHands Agent Canvas](https://github.com/OpenHands/OpenHands) | 自托管的智能体控制中心 | 与 OpenHands 智能体并列的 ACP 智能体 | [MIT](https://github.com/OpenHands/OpenHands/blob/main/LICENSE) | 本地或远程服务器上的浏览器界面 | 支持，可跨多个后端 |
+| [Neovim + claudecode.nvim](https://github.com/coder/claudecode.nvim) | 编辑器插件 | 在分屏中运行 Claude Code CLI，连接方式与官方 IDE 扩展相同 | [MIT](https://github.com/coder/claudecode.nvim/blob/main/LICENSE)（Neovim：[Apache-2.0 和 Vim](https://github.com/neovim/neovim/blob/master/LICENSE.txt)） | 任何能运行 Neovim 的环境 | 每个编辑器一个会话 |
+| [Emdash Classic](https://github.com/generalaction/emdash) | 桌面工作区 | 每个任务在独立的 Git 工作树中运行 CLI | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md) | macOS、Windows、Linux | 支持 |
+| [cmux](https://github.com/manaflow-ai/cmux) | 面向智能体的终端 | 在标签页和分屏窗格中运行 CLI | [GPL-3.0-or-later；服务端代码为 BUSL-1.1](https://github.com/manaflow-ai/cmux/blob/main/LICENSE) | macOS；iOS 应用在 TestFlight 测试中 | 多个窗格，隔离需自行处理 |
+| [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | 可视化工作区 | 使用你的 Claude Code 订阅或 API 密钥，可选每个会话一个工作树 | [MIT](https://github.com/nimbalyst/nimbalyst/blob/main/LICENSE) | macOS、Windows、Linux；iOS 配套应用 | 支持 |
+| [Happy](https://github.com/slopus/happy) | 移动端和桌面端客户端 | 封装你电脑上的 Claude Code CLI | [MIT](https://github.com/slopus/happy/blob/main/LICENSE) | iOS、Android、Web；桌面端支持 macOS、Windows、Linux | 支持 |
+| [opcode](https://github.com/winfunc/opcode) | 桌面 GUI | 为你的 Claude Code 会话和项目提供 GUI | [AGPL-3.0](https://github.com/winfunc/opcode/blob/main/LICENSE) | macOS、Windows、Linux | 会话列表，无工作树 |
+| [Paradev](https://github.com/ParadevAI/Paradev) | 桌面工作区 | 每个任务一个 Git 工作树，在终端中运行 CLI，或通过 ACP 以聊天形式运行 | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | macOS、实验性 Linux；iPhone、iPad、Android | 支持 |
+
+## 各应用如何运行 Claude Code？
+
+### Zed
+
+Zed 是一款用 Rust 编写的高性能编辑器。它把 Claude Code 作为[外部智能体](https://zed.dev/docs/ai/external-agents)运行：从 ACP 注册表添加 Claude Agent，然后用 API 密钥或 Claude Code 登录。适配器是 [claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp)（Apache-2.0）。Zed 的 [Parallel Agents](https://zed.dev/docs/ai/parallel-agents) 侧边栏可以容纳多个线程，每个线程有自己的智能体。Zed 文档建议，当两个线程可能修改同一批文件时，在新的 Git 工作树中启动线程。修改以代码块（hunk）的形式显示，你可以逐个接受或拒绝。使用自己的密钥或外部智能体时，Personal 计划免费（[价格](https://zed.dev/pricing)）。
+
+**适合**：想在日常写代码的编辑器里运行一个或少量 Claude Code 会话的开发者，不限桌面操作系统。
+
+### OpenHands Agent Canvas
+
+OpenHands 仓库现在包含 Agent Canvas，README 称它是“the self-hosted developer control center for coding agents and automations”。它默认运行 OpenHands 智能体，也可以通过 [ACP](https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents) 运行 Claude Code、Codex、Gemini 等智能体。通过 npm 或 Docker 安装后在浏览器中打开。智能体可以运行在笔记本电脑、Docker、虚拟机或 OpenHands Cloud 上；自动化任务可以按计划运行，也可以由 Slack、GitHub 和 Linear 的 Webhook 触发。
+
+**适合**：想要一台自托管服务器、让智能体持续运行并由计划任务和 Webhook 触发的团队。
+
+### Neovim + claudecode.nvim
+
+[claudecode.nvim](https://github.com/coder/claudecode.nvim) 是 Coder 开发的纯 Lua 插件。README 说明它实现了与 Anthropic VS Code 和 JetBrains 扩展相同的 WebSocket MCP 协议，因此在 Neovim 分屏中运行的 Claude Code 能看到你的选区，并在 Neovim 中打开差异。最新版本发布于 2026 年 11 月。另一个较早的插件 greggh/claude-code.nvim 用于在终端窗口中切换显示 Claude Code，自 2026 年 2 月以来没有新的提交。
+
+**适合**：已经常驻 Neovim、一次只运行一个会话的终端优先开发者。
+
+### Emdash Classic
+
+Emdash Classic 是一款开源桌面应用，它让每个任务的智能体在独立的 Git 工作树中运行，可以在本地运行，也可以通过 SSH 运行。其[文档](https://emdash.com/docs)列出了 34 个 CLI 智能体，支持从 Linear、Jira、GitHub 等导入 Issue，还有按计划运行提示词的[自动化](https://emdash.com/docs/automations)。[Emdash 官网](https://emdash.com)称 Classic“still gets fixes, but new development has moved to Emdash 2.0”。Emdash 2.0 是处于抢先体验阶段的团队与云端产品。
+
+**适合**：需要在 Windows 或 Linux 上运行并行工作树会话、并对接多种 Issue 跟踪工具的开发者。
+
+### cmux
+
+[cmux](https://github.com/manaflow-ai/cmux) 是基于 libghostty 构建的 macOS 原生终端。它用垂直标签页和分屏窗格展示多个智能体会话，在某个窗格需要处理时高亮提醒，还提供可脚本化的浏览器和 SSH 工作区。它不会为每个会话创建工作树。应用本身免费；[付费计划](https://cmux.com/pricing)增加 Linux 云虚拟机和 iOS 应用。
+
+**适合**：想用最顺手的终端同时盯着多个智能体、自己管理分支的 macOS 用户。
+
+### Nimbalyst
+
+[Nimbalyst](https://nimbalyst.com) 是 Crystal 的后继产品，Crystal 已于 2026 年 2 月被其开发者弃用。它是一款桌面工作区，提供 Markdown、原型图、Mermaid 和代码的可视化编辑器，红绿对比的差异审查，以及各自运行在独立 Git 工作树中的并行会话。它支持 Claude Code 和 Codex，OpenCode 和 GitHub Copilot 处于 alpha 阶段，并提供 iOS 配套应用。
+
+**适合**：不只写代码，还要和智能体一起处理文档、计划和原型图的开发者。
+
+### Happy
+
+[Happy](https://happy.engineering) 封装你电脑上的 Claude Code、Codex 和其他智能体，让同一批会话也能在手机上使用。README 介绍了一款支持 iOS、Android 和 Web 的端到端加密移动应用，以及一款桌面应用。登录时使用你现有的 Claude 订阅。
+
+**适合**：主要想在手机上回复 Claude Code 的用户。
+
+### opcode
+
+[opcode](https://github.com/winfunc/opcode)（原名 Claudia）是一款基于 Tauri 的桌面应用，可以列出你的 Claude Code 项目和会话、创建自定义智能体并跟踪用量。它的最后一个版本是 2025 年 8 月发布的 v0.2.0，最后一次提交在 2026 年 11 月。
+
+**适合**：想以可视化方式查看 Claude Code 会话历史、并且不介意版本更新较慢的用户。
+
+### Paradev
+
+[Paradev](/compare/what-is-paradev) 为每个任务提供一个工作区：一个位于独立分支上的 Git 工作树，终端、差异查看器和拉取请求都在同一个窗口里。Claude Code 可以在终端中运行，也可以通过 ACP 以[聊天](https://docs.paradev.com/chat)形式运行，点一下就能批准工具调用；一个开关即可让同一个会话在两种形式之间切换。Workspaces 看板会把每个会话归入 Idle、Working、Needs attention、Finished · unread、In review、Merged 和 Deleted。付费计划增加 iPhone、iPad 和 Android 应用，可以通过 Remote Access 或云端工作区打开同样的工作区。Free 计划面向单个用户，包含本地工作区、桌面应用和 `paradev` CLI。
+
+**适合**：同时运行多个 Claude Code 会话、希望逐个审查差异并在手机上回复智能体的开发者或团队。
+
+## 应该选哪款开源应用？
+
+- **在编辑器中运行一个会话**：Zed，或 Neovim + claudecode.nvim。两者都让 Claude Code 紧挨着你正在编辑的代码。
+- **在同一个仓库中运行多个并行会话**：Paradev、Emdash Classic 或 Nimbalyst。它们都为每个会话提供独立的工作树和可审查的差异。需要拉取请求审查和手机访问选 Paradev，需要 Windows 选 Emdash Classic，需要可视化编辑器选 Nimbalyst。
+- **终端优先**：在 macOS 上需要多个窗格选 cmux，只跑一个会话选 Neovim。想在终端之上使用工作树，请参阅[面向 AI 智能体的 Git 工作树](/compare/git-worktrees-for-ai-agents)。
+- **手机访问**：Paradev 的付费计划可以在 iPhone、iPad 和 Android 上打开你的工作区、差异和智能体。Happy 是一款免费、采用 MIT 许可证的手机客户端，用于连接你电脑上的会话。请参阅[编码智能体手机应用](/compare/coding-agent-mobile-apps)。
+- **带自动化功能的自托管服务器**：OpenHands Agent Canvas。
+
+## Conductor、Vibe Kanban 和 Crystal 怎么样？
+
+- **Conductor** 在 Mac 和 Conductor Cloud 上用并行工作树运行 Claude Code 和 Codex。它是闭源的，页脚现在写着“Conductor from Meta”（[官网](https://www.conductor.build)）。大多数开源选项都会拿它来作比较。请参阅 [Conductor 替代方案](/compare/conductor-alternative)。
+- **Vibe Kanban** 采用 Apache-2.0 许可证，但其 [README](https://github.com/BloopAI/vibe-kanban) 表示项目正在逐步停止维护：bloop 已于 2026 年 4 月关闭，并把项目交给了社区。
+- **Crystal** 现在就是上文介绍的 Nimbalyst。
+
+想了解这个领域的 Y Combinator 公司，请参阅[打造编码智能体工具的 YC 公司](/compare/yc-companies-building-coding-agent-tools)。闭源编辑器和 Anthropic 官方的使用方式，请参阅[最适合 Claude Code 的 IDE](/compare/best-ide-for-claude-code)。能运行任意智能体的编辑器，请参阅[最适合 AI 编码智能体的 IDE](/compare/best-ide-for-ai-agents)。
+
+## 常见问题
+
+### Claude Code 最好用的应用是什么？
+
+只运行一个会话的话，用 Claude Code CLI 或 Anthropic 的 VS Code 和 JetBrains 扩展。想要开源编辑器，选 Zed。要并行运行多个会话并进行审查，选 Paradev 或 Emdash Classic 这类基于工作树的工作区。
+
+### Claude Code 最好用的 GUI 是什么？
+
+取决于用途。只运行一个会话的话，Zed 是最好的开源编辑器 GUI。Paradev、Emdash Classic 和 Nimbalyst 是在独立工作树中运行多个会话的桌面 GUI。Anthropic 自己的 Claude 桌面应用也是 GUI，但它不是开源的。
+
+### 不用终端可以使用 Claude Code 吗？
+
+可以。Anthropic 的桌面应用、Web 应用和 IDE 扩展都能在不打开终端的情况下运行 Claude Code。在开源应用中，Zed 和 OpenHands Agent Canvas 把它作为 ACP 智能体运行，Paradev 的聊天界面把 Claude Code 会话显示为聊天，点一下即可批准操作。使用 Paradev 的聊天时仍需安装 CLI。
+
+### 有开源的 Claude Code 桌面客户端吗？
+
+有。Paradev（MIT）、Emdash Classic（Apache-2.0）、Nimbalyst（MIT）、opcode（AGPL-3.0）和 Happy（MIT）都是开源桌面应用，使用你自己的 Claude 订阅或 API 密钥运行 Claude Code。Claude Code 本身仍是专有软件。
+
+### Conductor 有哪些开源替代品？
+
+最接近的是 Paradev（MIT）和 Emdash Classic（Apache-2.0）：两者都让每个智能体在独立的 Git 工作树中运行，并提供可审查的差异。Paradev 还提供手机应用，并能把拉取请求的审查评论直接发给智能体。Emdash Classic 提供 Windows 版本。Paradev 提供[从 Conductor 迁移](https://docs.paradev.com/migrate-from-conductor)的指南。

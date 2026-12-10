@@ -1,0 +1,130 @@
+---
+title: "What Is Paradev? Platforms, License, Pricing, and Limits"
+description: "Paradev is an open-source app that runs Claude Code, Codex, and other coding agents in parallel. Where it runs and what the free plan has."
+date: 2026-12-07
+lastUpdated: 2026-12-08
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+keywords:
+  - what is paradev
+  - paradev coding agents
+  - paradev pricing
+  - paradev free plan
+  - paradev license
+  - paradev open source
+  - paradev linux
+  - paradev vs apache superset
+---
+
+Paradev is an open-source platform, under the MIT License, for running AI coding agents in parallel. It runs the agents you already use, such as Claude Code and Codex, and gives each task its own workspace: a Git worktree on its own branch, with terminals, a diff viewer, and pull requests in the same window. The desktop app runs on macOS, with an experimental Linux build, and there are iPhone, iPad, and Android apps, a CLI, an SDK, and an MCP server. The Free plan covers one user with local workspaces, the desktop app, and the CLI. Remote access, automations, the mobile apps, integrations, and teammates need a paid plan. Agents use your own subscriptions and API keys.
+
+This page is published by Paradev. Facts come from the [Paradev docs](https://docs.paradev.com) and the [pricing page](/pricing) as of December 8, 2026.
+
+---
+
+## What is Paradev, and what is it not?
+
+Paradev is a workspace for coding agents. It does not ship its own model. It launches the CLI agents you have installed, such as Claude Code, Codex, OpenCode, Amp, Gemini CLI, and Cursor Agent, in a terminal or in a built-in chat interface. The [supported agents table](https://docs.paradev.com/supported-agents) lists each one and which status signals it reports.
+
+Each task gets a workspace with its own worktree and branch, so several agents can work at once without writing over each other's files. You read each diff, send follow-ups, open a pull request, and check CI from the same app. [Design Mode](https://docs.paradev.com/browser#design-mode) in the in-app browser lets you click an element on a page and send a note about it to an agent. To ask for a code change, select lines in a pull request's diff and [send the comment to an agent](https://docs.paradev.com/pull-requests#comment-straight-to-an-agent), with or without posting it on GitHub.
+
+Paradev (formerly Superset) is not [Apache Superset](https://superset.apache.org/), the business-intelligence tool. The two are unrelated. It is also not a hosted coding agent that bills you for model usage.
+
+## Who is Paradev for?
+
+- **A solo developer** who uses Claude Code, Codex, or another CLI agent and wants to run more than one task at a time without stashing and switching branches. The Free plan covers one user.
+- **A small team** that wants shared hosts, automations that start agents from GitHub, Slack, Linear, or Sentry events, and a mobile app to answer agents away from the desk. These come with the paid plans.
+- **An organization** that needs SAML SSO, SCIM provisioning, audit logs, or an uptime SLA. These come with Enterprise.
+
+## Which platforms does Paradev run on?
+
+| Surface | Runs on | Requirements |
+| --- | --- | --- |
+| Desktop app | macOS, Apple Silicon or Intel. A Linux x64 AppImage ships with each release as an experimental build. | Git. The GitHub CLI for pull request workflows. At least one coding agent. |
+| iPhone and iPad app | iOS 26 or iPadOS 26 or later | A paid plan. Remote Access on the computer, or a cloud workspace. |
+| Android app | Google Play | A paid plan. Remote Access on the computer, or a cloud workspace. |
+| CLI (`paradev`) | macOS on Apple Silicon or Intel, Linux on x64 or arm64 | Included with the desktop app, or a standalone install |
+| SDK | Node, Bun, and Deno | Early alpha, not for production use |
+| MCP server | Any MCP client, such as Claude Code or Codex | A Paradev account |
+| Remote hosts | A machine running `paradev start`, such as a Mac mini or a Linux server | A paid plan. `git` and `gh` on the host. |
+| Cloud workspaces | A cloud sandbox per workspace | The Team or Ultra plan, and GitHub connected |
+
+Windows is planned, with no date yet. The [install docs](https://docs.paradev.com/install), [CLI docs](https://docs.paradev.com/cli/getting-started), and [mobile docs](https://docs.paradev.com/mobile) have the details.
+
+## What license is Paradev under?
+
+The MIT License. The source is on [GitHub](https://github.com/ParadevAI/Paradev), and you can use, change, and ship it for anything, including commercial work. Keep the license notice when you share copies. Paradev moved from the Elastic License 2.0 to MIT on November 4, 2026, and the TypeScript SDK moved from Apache-2.0 to MIT at the same time. See [Paradev is now open source under the MIT license](/blog/paradev-is-now-mit).
+
+## How much does Paradev cost, and which features need a paid plan?
+
+Paradev has a Free plan, paid plans priced per user per month (Pro, Team, and Ultra), and Enterprise. Current prices are on the [pricing page](/pricing).
+
+| Feature | Free | Paid plans | Enterprise |
+| --- | --- | --- | --- |
+| Desktop app and CLI | Yes | Yes | Yes |
+| Local workspaces and projects | Unlimited | Unlimited | Unlimited |
+| Team members | 1 | Set by each plan | Unlimited |
+| Remote access to other hosts | | Yes | Yes |
+| Automations | | Yes | Yes |
+| iPhone, iPad, and Android apps | | Yes | Yes |
+| Linear and Slack integrations | | Yes | Yes |
+| Team collaboration | | Yes | Yes |
+| Cloud workspaces | | Team and Ultra | Custom |
+| SAML SSO, SCIM, audit logs, uptime SLA | | | Yes |
+
+Cloud workspaces are metered in GB-hours: the memory of the machine multiplied by the hours it runs. Each seat on Team or Ultra adds hours to one pool your team shares, and the pool resets every month. Bring Your Own Cloud, which runs the host on a Linux server in your own cloud account, needs a paid plan because the server is a Remote Access host.
+
+You can upgrade, downgrade, or cancel from **Settings → Billing** in the app.
+
+## What stays on my machine, and how are model calls billed?
+
+Local workspaces stay on the machine that hosts them: repositories, worktrees, terminal output, and agent sessions. Cloud sync covers account and organization metadata. Data leaves the machine in these cases:
+
+- **Remote Access** sends workspace traffic through the Paradev relay. It is off by default.
+- **Cloud workspaces** run your code in a cloud sandbox.
+- **Pages** upload the content you publish.
+- **Usage data** from the desktop app (product analytics, error reports, and session recordings) is shared by default. Turn it off under **Settings → Behavior → Share usage data** and restart Paradev, or set the `DO_NOT_TRACK` environment variable.
+- **Agents** send prompts and context to the model providers you configure.
+
+Paradev does not proxy model calls. Agents use your own subscriptions, such as a Claude or ChatGPT plan, or your own API keys, and your provider bills you directly. Bedrock, Vertex, OpenRouter, and other providers are set up as described in the [providers docs](https://docs.paradev.com/providers). In a cloud workspace, agents use the sign-ins from **Settings → Agents**, and no API key or token is copied into the sandbox.
+
+## What are Paradev's limits?
+
+- **A worktree separates files, not processes.** Each workspace has its own working files and branch. Agents on one machine still share processes, the network, and files outside the worktree, and two branches can still conflict at merge time.
+- **Agents on your laptop pause while it sleeps.** To keep them working, use a host that stays awake, a cloud workspace, or Bring Your Own Cloud. See [keep agents running](https://docs.paradev.com/keep-agents-running).
+- **The phone apps reach agents on a computer only through Remote Access.** That computer must be awake, online, and running Paradev. Cloud workspaces work from the phone without your own computer.
+- **Projects are Git repositories.** Every project is a repository, and its workspaces are worktrees. One branch belongs to one workspace. For a scratch space without a repository, use a session.
+- **GitHub is fully supported.** Repositories with other remotes work locally, and cross-machine project identity follows GitHub.
+- **Some agents report fewer states.** Claude Code and Codex report working, waiting for input, and finished. Some agents report only that they finished.
+
+## Frequently Asked Questions
+
+### Is Paradev the same as Apache Superset?
+
+No. Apache Superset is an open-source business-intelligence and data visualization tool. Paradev is a workspace for coding agents. The two projects are unrelated.
+
+### Does Paradev replace Claude Code or Codex?
+
+No. Paradev runs them. You keep your Claude Code, Codex, or other agent subscription, and Paradev gives each agent its own workspace, diff view, and pull request flow.
+
+### Is Paradev free?
+
+Yes, for one user. The Free plan includes local workspaces, the desktop app, and the CLI, with no credit card. See [pricing](/pricing) for the paid plans.
+
+### Does Paradev run on Linux?
+
+The desktop app ships a Linux x64 AppImage with each release as an experimental build. The CLI and the host server run on Linux x64 and arm64, which is the usual setup for a Linux server or Bring Your Own Cloud.
+
+### Is Paradev open source?
+
+Yes. Paradev is under the MIT License, and the source is at [github.com/ParadevAI/Paradev](https://github.com/ParadevAI/Paradev).
+
+### Does Paradev charge for model usage?
+
+No. Paradev does not proxy model calls. Your agents use your own subscriptions and API keys, and your provider bills you.
+
+### Which plan do I need for the mobile app?
+
+A paid plan. The iPhone, iPad, and Android apps are included with Pro and the plans above it.

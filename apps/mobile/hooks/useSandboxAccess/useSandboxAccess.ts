@@ -1,10 +1,14 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { AppState } from "react-native";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { errorCopy } from "@/lib/errors";
+import { neverLoaded } from "@/lib/query";
 import { addressSandboxAccess, wakeSandboxAccess } from "@/lib/sandbox-access";
+import { fellAsleep } from "./utils/fellAsleep";
+import { sandboxAccessFailed } from "./utils/sandboxAccessFailed";
 
 /**
  * A wake is also what extends the sandbox's session: it stops after hours of
@@ -27,12 +31,13 @@ export interface SandboxTarget {
 
 export interface SandboxAccessValue {
 	target: SandboxTarget | null;
-	/** True while the last attempt to address it failed, or billing refused to wake it. */
+	/** True from the first failed address or failed wake (after its retries) until one succeeds, or while billing refuses to wake it. */
 	isError: boolean;
 	/** True until the sandbox has been woken since this workspace opened. */
 	isWaking: boolean;
 	refusalMessage: string | null;
 	retry: () => void;
+	retrying: boolean;
 }
 
 /**
@@ -54,10 +59,11 @@ export function useSandboxAccess(
 ): SandboxAccessValue {
 	const queryClient = useQueryClient();
 
-	// Only a `ready` row has a sandbox to address: `access` refuses anything
+	// Only an `awake` or `asleep` row has a sandbox to address: `access` refuses anything
 	// else, and a provisioning workspace asking for a ticket every few seconds
 	// would be a retry loop against a guaranteed rejection.
-	const ready = cloud?.status === "ready" ? cloud : null;
+	const ready =
+		cloud && isLiveCloudWorkspaceStatus(cloud.status) ? cloud : null;
 	const addressKey = [...SANDBOX_ADDRESS_QUERY_KEY, ready?.id ?? null] as const;
 
 	const address = useQuery({
@@ -111,8 +117,21 @@ export function useSandboxAccess(
 		return () => subscription.remove();
 	}, [queryClient]);
 
+	const id = ready?.id ?? null;
+	const status = ready?.status ?? null;
+	const lastStatus = useRef(status);
+	useEffect(() => {
+		if (fellAsleep(lastStatus.current, status))
+			void queryClient.resetQueries({
+				queryKey: [...SANDBOX_WAKE_QUERY_KEY, id],
+			});
+		lastStatus.current = status;
+	}, [status, id, queryClient]);
+
 	const url = address.data?.url ?? null;
 	const refused = ready !== null && isCloudUsageRefusal(wake.error);
+	const failed = sandboxAccessFailed(address, wake, refused);
+	const wakeFailed = neverLoaded(wake);
 	return useMemo<SandboxAccessValue>(
 		() => ({
 			target:
@@ -123,23 +142,28 @@ export function useSandboxAccess(
 							url,
 						}
 					: null,
-			isError: address.isError || refused,
-			isWaking: ready !== null && wake.data === undefined && !refused,
+			isError: failed,
+			isWaking:
+				ready !== null && wake.data === undefined && !refused && !wakeFailed,
 			refusalMessage: refused ? errorCopy(wake.error) : null,
 			retry: () => {
 				void address.refetch();
 				void wake.refetch();
 			},
+			retrying: address.isFetching || wake.isFetching,
 		}),
 		[
 			ready,
 			url,
-			address.isError,
+			failed,
 			address.refetch,
 			refused,
+			wakeFailed,
 			wake.data,
 			wake.error,
 			wake.refetch,
+			address.isFetching,
+			wake.isFetching,
 		],
 	);
 }

@@ -1,4 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Checkbox } from "@superset/ui/checkbox";
 import { useNavigate } from "@tanstack/react-router";
@@ -6,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { GoIssueClosed, GoIssueOpened } from "react-icons/go";
 import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
 import { LuMinus, LuPlus, LuRefreshCw } from "react-icons/lu";
+import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useOpenNewWorkspace } from "renderer/hooks/useOpenNewWorkspace";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
@@ -13,11 +15,15 @@ import { LoadMoreSentinel } from "renderer/routes/_authenticated/_dashboard/comp
 import { serializeProjectFilters } from "renderer/routes/_authenticated/_dashboard/components/ProjectFilter/project-filter-utils";
 import type { ProjectQueryTarget } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectQueryTargets";
 import { useWorkItemsList } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkItemsList";
-import { GitHubAuthorAvatar } from "renderer/routes/_authenticated/_dashboard/tasks/components/GitHubAuthorAvatar";
+import {
+	linkedContextSeed,
+	linkedIssueChip,
+} from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
 import {
 	type LinkedIssue,
 	useNewWorkspaceDraftStore,
 } from "renderer/stores/new-workspace-draft";
+import { GitHubIssueAuthor } from "./components/GitHubIssueAuthor";
 
 export interface SelectedIssue {
 	issueNumber: number;
@@ -53,6 +59,7 @@ export function GitHubIssuesContent({
 	onCollapse,
 	onSelectionChange,
 }: GitHubIssuesContentProps) {
+	const isDark = useIsDarkTheme();
 	const { t } = useLingui();
 	const [selectedIssues, setSelectedIssues] = useState<
 		Map<string, SelectedIssue>
@@ -144,7 +151,7 @@ export function GitHubIssuesContent({
 
 	const handleAddToWorkspace = (issue: (typeof issues)[number]) => {
 		const linkedIssue: LinkedIssue = {
-			slug: `gh-${issue.issueNumber}`,
+			slug: `#${issue.issueNumber}`,
 			title: issue.title,
 			source: "github",
 			url: issue.url,
@@ -153,8 +160,10 @@ export function GitHubIssuesContent({
 		};
 		resetDraft();
 		selectProject(issue.projectId);
-		updateDraft({ hostId: issue.hostId, linkedIssues: [linkedIssue] });
-		openNewWorkspace(issue.projectId);
+		updateDraft({
+			promptDraft: linkedContextSeed([linkedIssueChip(linkedIssue, isDark)]),
+		});
+		openNewWorkspace(issue.projectId, issue.hostId ?? undefined);
 	};
 
 	const handleOpenUrl = (url: string) => {
@@ -245,7 +254,8 @@ export function GitHubIssuesContent({
 					disabled={isFetching}
 					onClick={() => refetch()}
 				>
-					<LuRefreshCw
+					<SpinningIcon
+						icon={LuRefreshCw}
 						className={
 							isFetching
 								? "size-3.5 animate-spin motion-reduce:animate-none"
@@ -284,7 +294,10 @@ export function GitHubIssuesContent({
 					</div>
 				) : isInitialLoad ? (
 					<div className="flex h-full items-center justify-center gap-2 p-8 text-muted-foreground">
-						<LuRefreshCw className="size-4 animate-spin motion-reduce:animate-none" />
+						<SpinningIcon
+							icon={LuRefreshCw}
+							className="size-4 animate-spin motion-reduce:animate-none"
+						/>
 						<span className="text-sm">
 							<Trans>Loading issues…</Trans>
 						</span>
@@ -373,15 +386,7 @@ export function GitHubIssuesContent({
 										{issue.title}
 									</span>
 									{issue.authorLogin && (
-										<span
-											className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground"
-											title={issue.authorLogin}
-										>
-											<GitHubAuthorAvatar login={issue.authorLogin} />
-											<span className="hidden @md:inline">
-												{issue.authorLogin}
-											</span>
-										</span>
+										<GitHubIssueAuthor login={issue.authorLogin} />
 									)}
 									<div className="flex items-center gap-1">
 										<Button

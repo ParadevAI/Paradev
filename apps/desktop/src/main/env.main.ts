@@ -11,24 +11,26 @@ import { z } from "zod/v4";
 
 // electron.vite.config.ts loads this file in Node, which cannot resolve
 // @superset/shared's extensionless imports, so derive the defaults here.
-const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh";
+const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || "paradev.com";
 
 export const env = createEnv({
 	server: {
 		NODE_ENV: z
 			.enum(["development", "production", "test"])
 			.default("development"),
-		NEXT_PUBLIC_API_URL: z.url().default("https://api.superset.sh"),
-		NEXT_PUBLIC_STREAMS_URL: z.url().default(`https://streams.${rootDomain}`),
-		NEXT_PUBLIC_WEB_URL: z.url().default("https://app.superset.sh"),
+		NEXT_PUBLIC_API_URL: z.url().default("https://api.paradev.com"),
+		NEXT_PUBLIC_STREAMS_URL: z.url().default("https://streams.superset.sh"),
+		NEXT_PUBLIC_WEB_URL: z.url().default("https://app.paradev.com"),
 		NEXT_PUBLIC_MARKETING_URL: z.url().default(`https://${rootDomain}`),
 		NEXT_PUBLIC_POSTHOG_KEY: z.string().optional(),
 		NEXT_PUBLIC_POSTHOG_HOST: z.string().default("https://us.i.posthog.com"),
 		SENTRY_DSN_DESKTOP: z.string().optional(),
 		SENTRY_DSN_HOST_SERVICE: z.string().optional(),
+		SAZABI_OTLP_URL_HOST_SERVICE: z.url(),
 		STREAMS_URL: z.url().default("https://superset-stream.fly.dev"),
 		RELAY_URL: z.url().default("https://relay.superset.sh"),
-		DESKTOP_DISPLAY_NAME: z.string().default("Superset"),
+		REALTIME_URL: z.url().default("https://realtime.superset.sh"),
+		DESKTOP_DISPLAY_NAME: z.string().default("Paradev"),
 	},
 
 	runtimeEnv: {
@@ -44,8 +46,10 @@ export const env = createEnv({
 		NEXT_PUBLIC_POSTHOG_HOST: process.env.NEXT_PUBLIC_POSTHOG_HOST,
 		SENTRY_DSN_DESKTOP: process.env.SENTRY_DSN_DESKTOP,
 		SENTRY_DSN_HOST_SERVICE: process.env.SENTRY_DSN_HOST_SERVICE,
+		SAZABI_OTLP_URL_HOST_SERVICE: process.env.SAZABI_OTLP_URL_HOST_SERVICE,
 		STREAMS_URL: process.env.STREAMS_URL,
 		RELAY_URL: process.env.RELAY_URL,
+		REALTIME_URL: process.env.REALTIME_URL,
 		DESKTOP_DISPLAY_NAME: process.env.DESKTOP_DISPLAY_NAME,
 	},
 	emptyStringAsUndefined: true,

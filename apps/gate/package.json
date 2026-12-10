@@ -4,19 +4,20 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "dotenv -e ../../.env -- sh -c 'exec wrangler dev --env dev --port ${SANDBOX_GATE_DEV_PORT:-8790} --var SANDBOX_GATE_SECRET:$SANDBOX_GATE_SECRET'",
+		"dev": "dotenv -e ../../.env -- sh -c 'exec wrangler dev --env dev --port ${SANDBOX_GATE_DEV_PORT:-8790} --var SANDBOX_GATE_SECRET:$SANDBOX_GATE_SECRET --var NEXT_PUBLIC_API_URL:${NEXT_PUBLIC_API_URL:-http://localhost:3001}'",
 		"deploy": "wrangler deploy",
+		"test": "bun test",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},
 	"dependencies": {
 		"@superset/shared": "workspace:*",
-		"jose": "6.2.2",
-		"zod": "4.6.5"
+		"jose": "6.2.13",
+		"zod": "4.6.6"
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "5.20260801.1",
 		"@superset/typescript": "workspace:*",
 		"typescript": "7.0.2",
-		"wrangler": "4.118.0"
+		"wrangler": "4.129.1"
 	}
 }

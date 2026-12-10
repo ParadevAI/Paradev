@@ -3,6 +3,7 @@
 import { type ReactNode, useState } from "react";
 import { cn } from "../../../../lib/utils";
 import { DeletePageDialog } from "./components/DeletePageDialog";
+import { PageRefreshButton } from "./components/PageRefreshButton";
 import { PageShareButton } from "./components/PageShareButton";
 import { PageTitleMenu } from "./components/PageTitleMenu";
 import { PageVersionBanner } from "./components/PageVersionBanner";
@@ -22,6 +23,8 @@ interface PageHeaderProps extends PageHeaderActions {
 	className?: string;
 	/** The empty space between the title and the actions, e.g. a window-drag region. */
 	fillerClassName?: string;
+	refreshing?: boolean;
+	now?: Date;
 }
 
 export function PageHeader({
@@ -32,9 +35,12 @@ export function PageHeader({
 	trailing,
 	className,
 	fillerClassName,
+	refreshing,
+	now,
 	onSetVisibility,
 	onSetSharedVersion,
 	onDelete,
+	onDuplicate,
 	onRename,
 	onRefresh,
 	onPreviewVersion,
@@ -48,6 +54,7 @@ export function PageHeader({
 
 	const isOwner =
 		currentUserId !== undefined && currentUserId === page.createdByUserId;
+	const editable = page.canEdit ?? isOwner;
 
 	return (
 		<>
@@ -62,7 +69,7 @@ export function PageHeader({
 					<PageTitleMenu
 						page={page}
 						versions={versions}
-						editable={isOwner}
+						editable={editable}
 						isOwner={isOwner}
 						open={menuOpen}
 						onOpenChange={setMenuOpen}
@@ -74,9 +81,10 @@ export function PageHeader({
 							setMenuOpen(false);
 							setDeleteOpen(true);
 						}}
+						onDuplicate={onDuplicate}
 						onRename={() => setRenameOpen(true)}
-						onRefresh={onRefresh}
 						onPreviewVersion={onPreviewVersion}
+						now={now}
 					/>
 					{!isOwner && page.owner ? (
 						<span className="ml-2 min-w-0 truncate text-muted-foreground text-xs">
@@ -88,16 +96,18 @@ export function PageHeader({
 				<div className={cn("h-full min-w-0 flex-1", fillerClassName)} />
 				<div className="flex shrink-0 items-center gap-1">
 					{trailing}
+					<PageRefreshButton onRefresh={onRefresh} refreshing={refreshing} />
 					<PageShareButton
 						page={page}
 						versions={versions}
-						editable={isOwner}
+						editable={editable}
 						open={shareOpen}
 						onOpenChange={setShareOpen}
 						onSetVisibility={onSetVisibility}
 						onSetSharedVersion={onSetSharedVersion}
 						currentUserId={currentUserId}
 						sharing={sharing}
+						now={now}
 					/>
 				</div>
 

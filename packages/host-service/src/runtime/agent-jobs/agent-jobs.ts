@@ -23,7 +23,6 @@ import {
 	JOB_LOG_FIELD_WIDTHS,
 } from "./jobLog";
 
-const ACTIVITY_INTERVAL_MS = 60_000;
 const RUNNING_FOR_INTERVAL_MS = 5_000;
 const KILL_GRACE_MS = 3_000;
 const MAX_CHUNK_BYTES = 256 * 1024;
@@ -64,7 +63,6 @@ interface LiveJob {
 
 export interface AgentJobRunnerOptions {
 	rootDir: string;
-	onActivity: (workspaceId: string) => void;
 	onFinish?: (meta: AgentJobMeta) => void;
 	now?: () => number;
 }
@@ -161,12 +159,7 @@ export class AgentJobRunner {
 			else this.finish(job, code === 0 ? "done" : "failed", code);
 		});
 
-		this.options.onActivity(input.workspaceId);
 		job.timers.push(
-			setInterval(
-				() => this.options.onActivity(input.workspaceId),
-				ACTIVITY_INTERVAL_MS,
-			),
 			setInterval(() => this.writeRunningFor(job), RUNNING_FOR_INTERVAL_MS),
 			setTimeout(
 				() => this.kill(jobId, "timed_out"),
@@ -175,6 +168,10 @@ export class AgentJobRunner {
 		);
 		for (const timer of job.timers) timer.unref();
 		return meta;
+	}
+
+	hasRunning(): boolean {
+		return this.live.size > 0;
 	}
 
 	get(sessionId: string, jobId: string): AgentJobMeta {
@@ -241,20 +238,26 @@ export class AgentJobRunner {
 		setTimeout(() => signalGroup(pid, "SIGKILL"), KILL_GRACE_MS).unref();
 	}
 
+	// Every host-service process sweeps the same tree, so a sweep can lose an
+	// rm race to another one (EPERM on macOS).
 	async sweep(): Promise<void> {
 		const cutoff = this.now() - RETENTION_MS;
 		for (const session of safeReaddir(this.options.rootDir)) {
 			const dir = join(this.options.rootDir, session);
-			for (const file of safeReaddir(dir)) {
-				if (!file.endsWith(".json")) continue;
-				const meta = readJson(join(dir, file));
-				if (!meta || meta.status === "running" || !meta.endedAt) continue;
-				if (Date.parse(meta.endedAt) > cutoff) continue;
-				await rm(join(dir, file), { force: true });
-				await rm(meta.logPath, { force: true });
+			try {
+				for (const file of safeReaddir(dir)) {
+					if (!file.endsWith(".json")) continue;
+					const meta = readJson(join(dir, file));
+					if (!meta || meta.status === "running" || !meta.endedAt) continue;
+					if (Date.parse(meta.endedAt) > cutoff) continue;
+					await rm(join(dir, file), { force: true });
+					await rm(meta.logPath, { force: true });
+				}
+				if (safeReaddir(dir).length === 0)
+					await rm(dir, { recursive: true, force: true });
+			} catch (error) {
+				console.warn(`[agent-jobs] Could not clean up ${dir}:`, error);
 			}
-			if (safeReaddir(dir).length === 0)
-				await rm(dir, { recursive: true, force: true });
 		}
 	}
 

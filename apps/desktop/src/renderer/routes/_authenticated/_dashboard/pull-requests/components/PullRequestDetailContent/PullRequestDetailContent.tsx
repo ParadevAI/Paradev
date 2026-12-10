@@ -2,9 +2,12 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { cn } from "@superset/ui/utils";
 import { lazy, type ReactNode, Suspense } from "react";
+import { GithubAttachmentProvider } from "renderer/components/MarkdownRenderer/providers/GithubAttachmentProvider";
+import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 import { WorkItemDetailState } from "../../../components/WorkItemDetailState";
 import type { PullRequestDetail } from "../../hooks/usePullRequestDetail";
+import type { PullRequestPreview } from "../../hooks/usePullRequestListPreview";
 import { needsGithubConnection } from "../../utils/pullRequestClient";
 import type { PullRequestActivityThreads } from "../PullRequestActivity";
 import type { PullRequestCommentTarget } from "../PullRequestConversationComposer";
@@ -32,6 +35,7 @@ export function PullRequestDetailContent({
 	threads,
 	summaryAside,
 	commentTarget = null,
+	preview = null,
 }: {
 	activeTab: PullRequestDetailTab;
 	projectId: string | null;
@@ -51,8 +55,11 @@ export function PullRequestDetailContent({
 	summaryAside?: ReactNode;
 	/** Where a conversation comment posts; null hides the composer. */
 	commentTarget?: PullRequestCommentTarget | null;
+	/** Shown in the loading skeleton's header slot until the detail arrives. */
+	preview?: PullRequestPreview | null;
 }) {
 	const { t } = useLingui();
+	const organizationId = useActiveOrganizationId();
 	if (prNumber === null || (!repoFullName && !projectId && !detail.isLoading)) {
 		return (
 			<WorkItemDetailState
@@ -61,14 +68,15 @@ export function PullRequestDetailContent({
 			/>
 		);
 	}
-	if (detail.isResolvingProject) return <PullRequestDetailSkeleton />;
+	if (detail.isResolvingProject)
+		return <PullRequestDetailSkeleton preview={preview} />;
 	const prUrl =
 		detail.data?.url ??
 		(repoFullName
 			? `https://github.com/${repoFullName}/pull/${prNumber}`
 			: null);
 	const detailState = detail.data ? null : detail.isLoading ? (
-		<PullRequestDetailSkeleton />
+		<PullRequestDetailSkeleton preview={preview} />
 	) : (
 		<WorkItemDetailState
 			message={
@@ -92,7 +100,10 @@ export function PullRequestDetailContent({
 		/>
 	);
 	return (
-		<>
+		<GithubAttachmentProvider
+			repoFullName={repoFullName}
+			organizationId={organizationId}
+		>
 			{detail.data ? (
 				<div
 					className={cn(
@@ -125,6 +136,6 @@ export function PullRequestDetailContent({
 					</Suspense>
 				</div>
 			)}
-		</>
+		</GithubAttachmentProvider>
 	);
 }

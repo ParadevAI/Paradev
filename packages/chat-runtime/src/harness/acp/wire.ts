@@ -85,6 +85,13 @@ export const acpUsageUpdateSchema = z.looseObject({
 	used: z.number().nonnegative().optional().catch(undefined),
 	size: z.number().positive().optional().catch(undefined),
 	cost: z.unknown().optional(),
+	_meta: z
+		.looseObject({
+			"_claude/rateLimit": z.unknown().optional(),
+			"_claude/model": z.unknown().optional(),
+		})
+		.nullish()
+		.catch(undefined),
 });
 export type AcpUsageUpdate = z.infer<typeof acpUsageUpdateSchema>;
 
@@ -124,6 +131,10 @@ const acpToolCallContentSchema = z.looseObject({
 		.looseObject({ format: z.string().optional(), text: z.string() })
 		.nullable()
 		.optional(),
+	_meta: z
+		.looseObject({ kind: z.string().optional() })
+		.optional()
+		.catch(undefined),
 });
 export type AcpToolCallContent = z.infer<typeof acpToolCallContentSchema>;
 
@@ -215,6 +226,30 @@ export const acpPlanUpdateSchema = z.looseObject({
 		planId: z.string().min(1),
 		entries: acpPlanEntriesSchema.optional(),
 	}),
+});
+
+export const acpCompactionStatusSchema = z.enum([
+	"in_progress",
+	"completed",
+	"failed",
+	"cancelled",
+]);
+export type AcpCompactionStatus = z.infer<typeof acpCompactionStatusSchema>;
+
+export const acpCompactionUpdateSchema = z.looseObject({
+	compactionId: z.string().min(1),
+	status: acpCompactionStatusSchema,
+	error: z.string().nullable().optional(),
+});
+
+export const acpCompactionSummaryChunkSchema = z.looseObject({
+	compactionId: z.string().min(1),
+});
+
+export const acpNoticeSchema = z.looseObject({
+	severity: z.string(),
+	title: z.string().min(1),
+	description: z.string().nullable().optional(),
 });
 
 /**
@@ -424,6 +459,7 @@ export const acpCreateElicitationParamsSchema = z.looseObject({
 	sessionId: z.string().min(1).optional(),
 	mode: z.string().optional(),
 	message: z.string(),
+	url: z.string().optional(),
 	toolCallId: z.string().min(1).optional(),
 	requestedSchema: z
 		.looseObject({

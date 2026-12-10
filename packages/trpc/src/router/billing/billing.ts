@@ -1,17 +1,34 @@
-import { billingUsesAutumn } from "@superset/auth/autumn";
-import { type CloudUsage, organizationBilling } from "@superset/auth/billing";
+import { autumnClient, billingUsesAutumn } from "@superset/auth/autumn";
+import {
+	allAutumnPlans,
+	type CloudUsage,
+	type CreditsUsd,
+	creditQuoteOf,
+	creditsUsdOf,
+	organizationBilling,
+} from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
-import { ACTIVE_SUBSCRIPTION_STATUSES } from "@superset/shared/billing";
+import {
+	ACTIVE_SUBSCRIPTION_STATUSES,
+	type AutumnCatalogPlan,
+	BOX_GB_MINUTES_FEATURE_ID,
+	isActiveSubscriptionStatus,
+} from "@superset/shared/billing";
+import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
+import type { ListInvoicesList, ListInvoicesStatus } from "autumn-js";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type Stripe from "stripe";
 import { z } from "zod";
 import { env } from "../../env";
 import { organizationEnvironmentLimit } from "../../lib/billing/plan";
-import { protectedProcedure, userError } from "../../trpc";
+import { personProcedure, userError } from "../../trpc";
 import { countEnvironments } from "../environment/limit";
+import { requireActiveOrgRole } from "../utils/active-org";
+import { recordUpgradeIntent } from "./upgrade-nudge";
+import { upgradeNudgeDeps } from "./upgrade-nudge-deps";
 
 function subtractMonthsClamped(date: Date, months: number) {
 	const result = new Date(date);
@@ -90,9 +107,12 @@ const EMPTY_ACTIVE_PLAN = {
 	 * @deprecated TODO(2027-01-31): read `paymentState`.
 	 */
 	lapsed: false,
+	/** Members the organization may hold; null when there is no paid cap to show. */
+	seatLimit: null as number | null,
+	scheduledSeatLimit: null as number | null,
 };
 
-function isUnpaid(invoice: Stripe.Invoice): boolean {
+function isUnpaid(invoice: { status: string | null }): boolean {
 	return invoice.status === "open" || invoice.status === "uncollectible";
 }
 
@@ -100,13 +120,16 @@ function isUnpaid(invoice: Stripe.Invoice): boolean {
  * Drafts are not owed yet and voided invoices never will be; everything else
  * — paid, open, uncollectible — is part of the customer's billing history.
  */
-function isBillableInvoice(invoice: Stripe.Invoice): boolean {
-	return invoice.status === "paid" || isUnpaid(invoice);
-}
+const BILLABLE_INVOICE_STATUSES: ListInvoicesStatus[] = [
+	"paid",
+	"open",
+	"uncollectible",
+];
+const MAX_INVOICE_PAGES_PER_READ = 10;
 
 function toInvoiceSummary(
 	invoice: Stripe.Invoice,
-	options: { includeHostedUrl?: boolean } = {},
+	options: { includeHostedUrl: boolean },
 ) {
 	return {
 		id: invoice.id,
@@ -118,10 +141,87 @@ function toInvoiceSummary(
 		// still owed after any partial payment through the hosted invoice.
 		amountDue: invoice.amount_remaining ?? invoice.amount_due,
 		currency: invoice.currency,
-		hostedInvoiceUrl:
-			options.includeHostedUrl === false ? null : invoice.hosted_invoice_url,
+		hostedInvoiceUrl: options.includeHostedUrl
+			? invoice.hosted_invoice_url
+			: null,
 		dueDate: invoice.due_date,
 	};
+}
+
+const toCents = (amount: number) => Math.round(amount * 100);
+
+function toInvoiceRow(
+	invoice: ListInvoicesList,
+	plans: AutumnCatalogPlan[],
+	includeHostedUrl: boolean,
+) {
+	const total = toCents(invoice.total);
+	const amountPaid = toCents(invoice.amountPaid ?? 0);
+	const items = invoice.items ?? [];
+	const isCreditPurchase =
+		items.length > 0 &&
+		items.every((item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID);
+	return {
+		id: invoice.stripeId,
+		date: Math.floor(invoice.createdAt / 1000),
+		status: invoice.status,
+		isUnpaid: isUnpaid(invoice),
+		amountPaid,
+		amountDue: isUnpaid(invoice) ? total - amountPaid : 0,
+		total,
+		currency: invoice.currency,
+		hostedInvoiceUrl: includeHostedUrl
+			? (invoice.hostedInvoiceUrl ?? null)
+			: null,
+		dueDate: null,
+		isCreditPurchase,
+		planName:
+			plans.find((plan) => plan.id === invoice.planIds[0])?.name ?? null,
+	};
+}
+
+export function toInvoiceRows(
+	invoices: ListInvoicesList[],
+	plans: AutumnCatalogPlan[],
+	options: { includeHostedUrl: boolean; since: Date },
+) {
+	return invoices
+		.filter((invoice) => invoice.createdAt >= options.since.getTime())
+		.sort((a, b) => b.createdAt - a.createdAt)
+		.map((invoice) => toInvoiceRow(invoice, plans, options.includeHostedUrl));
+}
+
+async function autumnInvoices(
+	customerId: string,
+	since: Date,
+): Promise<ListInvoicesList[]> {
+	const invoices: ListInvoicesList[] = [];
+	let startCursor = "";
+	for (let page = 0; page < MAX_INVOICE_PAGES_PER_READ; page++) {
+		const { list, nextCursor } = await autumnClient.invoices.list({
+			customerId,
+			startCursor,
+			limit: 100,
+			status: BILLABLE_INVOICE_STATUSES,
+		});
+		invoices.push(...list);
+		const reachedSince = list.some(
+			(invoice) => invoice.createdAt < since.getTime(),
+		);
+		if (!nextCursor || reachedSince) break;
+		startCursor = nextCursor;
+	}
+	return invoices;
+}
+
+async function adminCloudUsage(
+	ctx: Parameters<typeof requireActiveOrgRole>[0],
+): Promise<CloudUsage | null> {
+	const activeOrgId = ctx.activeOrganizationId;
+	if (!activeOrgId) return null;
+	if (!(await requireActiveOrgRole(ctx)).isAdmin) return null;
+	if (!billingUsesAutumn) return null;
+	return (await organizationBilling(activeOrgId)).cloudUsage ?? null;
 }
 
 async function isBillingOwner(userId: string, organizationId: string) {
@@ -135,7 +235,21 @@ async function isBillingOwner(userId: string, organizationId: string) {
 }
 
 export const billingRouter = {
-	activePlan: protectedProcedure.query(async ({ ctx }) => {
+	recordUpgradeIntent: personProcedure
+		.input(z.object({ feature: z.string().trim().min(1).max(64) }))
+		.mutation(async ({ ctx, input }) => {
+			await recordUpgradeIntent(
+				{
+					user: ctx.session.user,
+					organizationId: ctx.activeOrganizationId,
+					feature: input.feature,
+				},
+				upgradeNudgeDeps,
+			);
+			return { ok: true as const };
+		}),
+
+	activePlan: personProcedure.query(async ({ ctx }) => {
 		const activeOrgId = ctx.activeOrganizationId;
 		const billingProvider = billingUsesAutumn
 			? ("autumn" as const)
@@ -161,6 +275,8 @@ export const billingRouter = {
 				billingInterval: billing.billingInterval,
 				lapsed: billing.lapsed,
 				paymentState: billing.paymentState,
+				seatLimit: billing.seatLimit ?? null,
+				scheduledSeatLimit: billing.scheduledSeatLimit ?? null,
 				billingProvider,
 			};
 		}
@@ -206,20 +322,32 @@ export const billingRouter = {
 			periodEnd: subscription.periodEnd,
 			billingInterval: subscription.billingInterval,
 			lapsed: false,
+			seatLimit: null,
+			scheduledSeatLimit: null,
 			billingProvider,
 		};
 	}),
 
-	cloudUsage: protectedProcedure.query(
-		async ({ ctx }): Promise<CloudUsage | null> => {
-			const activeOrgId = ctx.activeOrganizationId;
-			if (!billingUsesAutumn || !activeOrgId) return null;
-			const billing = await organizationBilling(activeOrgId);
-			return billing.cloudUsage ?? null;
+	cloudUsage: personProcedure.query(
+		async ({
+			ctx,
+		}): Promise<(CloudUsage & { creditsUsd: CreditsUsd }) | null> => {
+			const cloudUsage = await adminCloudUsage(ctx);
+			return (
+				cloudUsage && { ...cloudUsage, creditsUsd: creditsUsdOf(cloudUsage) }
+			);
 		},
 	),
 
-	environmentUsage: protectedProcedure.query(
+	creditQuote: personProcedure
+		.input(z.object({ usd: z.number().min(0).max(1_000_000) }))
+		.output(creditQuoteSchema)
+		.query(async ({ ctx, input }) => {
+			const cloudUsage = await adminCloudUsage(ctx);
+			return cloudUsage && creditQuoteOf(cloudUsage, input.usd);
+		}),
+
+	environmentUsage: personProcedure.query(
 		async ({ ctx }): Promise<{ used: number; limit: number | null } | null> => {
 			const activeOrgId = ctx.activeOrganizationId;
 			if (!activeOrgId) return null;
@@ -234,7 +362,7 @@ export const billingRouter = {
 		},
 	),
 
-	invoices: protectedProcedure.query(async ({ ctx }) => {
+	invoices: personProcedure.query(async ({ ctx }) => {
 		const activeOrgId = ctx.activeOrganizationId;
 		if (!activeOrgId) {
 			throw userError({
@@ -249,22 +377,20 @@ export const billingRouter = {
 			columns: { stripeCustomerId: true },
 		});
 
-		if (!organization?.stripeCustomerId) {
+		if (!billingUsesAutumn || !organization?.stripeCustomerId) {
 			return [];
 		}
 
-		const twelveMonthsAgo = subtractMonthsClamped(new Date(), 12);
-
-		const invoiceList = await stripeClient.invoices.list({
-			customer: organization.stripeCustomerId,
-			limit: 100,
-			created: { gte: Math.floor(twelveMonthsAgo.getTime() / 1000) },
-		});
-
-		return invoiceList.data
-			.filter(isBillableInvoice)
-			.sort((a, b) => b.created - a.created)
-			.map((invoice) => toInvoiceSummary(invoice));
+		const since = subtractMonthsClamped(new Date(), 12);
+		const [invoices, isOwner, plans] = await Promise.all([
+			autumnInvoices(activeOrgId, since),
+			isBillingOwner(ctx.session.user.id, activeOrgId),
+			allAutumnPlans().catch((error) => {
+				console.error("[billing/invoices] plan list unavailable", error);
+				return [];
+			}),
+		]);
+		return toInvoiceRows(invoices, plans, { includeHostedUrl: isOwner, since });
 	}),
 
 	/**
@@ -272,7 +398,7 @@ export const billingRouter = {
 	 * "Pay now" link on the payment-failure surfaces, which otherwise can only
 	 * say that something failed.
 	 */
-	outstandingInvoice: protectedProcedure.query(async ({ ctx }) => {
+	outstandingInvoice: personProcedure.query(async ({ ctx }) => {
 		const activeOrgId = ctx.activeOrganizationId;
 		if (!activeOrgId) {
 			throw userError({
@@ -306,23 +432,33 @@ export const billingRouter = {
 		return toInvoiceSummary(unpaid, { includeHostedUrl: isOwner });
 	}),
 
-	details: protectedProcedure.query(async ({ ctx }) => {
+	details: personProcedure.query(async ({ ctx }) => {
 		const stripeCustomerId = await requireOwnerWithCustomer(ctx);
 		if (!stripeCustomerId) return null;
 
-		const [customer, taxIds, paymentMethods] = await Promise.all([
-			stripeClient.customers.retrieve(stripeCustomerId),
-			stripeClient.customers.listTaxIds(stripeCustomerId, { limit: 1 }),
-			stripeClient.paymentMethods.list({
-				customer: stripeCustomerId,
-				limit: 1,
+		const [customer, taxIds] = await Promise.all([
+			stripeClient.customers.retrieve(stripeCustomerId, {
+				expand: [
+					"invoice_settings.default_payment_method",
+					"subscriptions.data.default_payment_method",
+				],
 			}),
+			stripeClient.customers.listTaxIds(stripeCustomerId, { limit: 1 }),
 		]);
 
 		if ((customer as Stripe.DeletedCustomer).deleted) return null;
 
-		const { name, email, address } = customer as Stripe.Customer;
-		const pm = paymentMethods.data[0] ?? null;
+		const { name, email, address, invoice_settings, subscriptions } =
+			customer as Stripe.Customer;
+		// Stripe charges a subscription invoice with the subscription's default first.
+		const subscriptionDefault = subscriptions?.data.find(
+			(subscription) =>
+				isActiveSubscriptionStatus(subscription.status) &&
+				subscription.default_payment_method,
+		)?.default_payment_method;
+		const pm = (subscriptionDefault ??
+			invoice_settings.default_payment_method ??
+			null) as Stripe.PaymentMethod | null;
 		const taxId = taxIds.data[0] ?? null;
 
 		function getPaymentMethodSummary(pm: Stripe.PaymentMethod | null) {
@@ -365,7 +501,7 @@ export const billingRouter = {
 		};
 	}),
 
-	portal: protectedProcedure
+	portal: personProcedure
 		.input(
 			z.object({
 				flowType: z

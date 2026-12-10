@@ -1,18 +1,44 @@
+import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { readPublicEnv } from "@superset/shared/public-env";
+
+export const APP_HOME_DIR_NAME = ".paradev";
 
 /**
- * Canonical Superset home directory resolution, shared by every process that
- * provisions or consumes ~/.superset artifacts (Electron main, host-service,
- * CLI). Resolved lazily because the desktop rewrites SUPERSET_HOME_DIR into
- * process.env during boot (dev-workspace builds use ~/.superset-<workspace>),
- * and headless hosts may not have it set at all.
+ * The one home directory resolver for every process that provisions or
+ * consumes the app's per-machine files (Electron main, host-service, CLI,
+ * pty daemon). Resolved lazily because the desktop rewrites SUPERSET_HOME_DIR
+ * into process.env during boot, and headless hosts may not have it set at all.
  */
-export function resolveSupersetHomeDir(): string {
+export function resolveAppHomeDir(): string {
+	return readPublicEnv("HOME_DIR")?.trim() || defaultAppHomeDir();
+}
+
+export function defaultAppHomeDir(): string {
+	return path.join(resolveUserHomeDir(), APP_HOME_DIR_NAME);
+}
+
+/** Also true for the pre-rename `~/.superset`, which is a link to it once moved. */
+export function isDefaultAppHomeDir(dir: string | undefined): boolean {
+	if (!dir?.trim()) return true;
+	const resolved = path.resolve(dir);
+	const defaults = [
+		defaultAppHomeDir(),
+		path.join(resolveUserHomeDir(), ".superset"),
+	];
 	return (
-		process.env.SUPERSET_HOME_DIR?.trim() ||
-		path.join(resolveUserHomeDir(), ".superset")
+		defaults.includes(resolved) ||
+		defaults.map(realPath).includes(realPath(resolved))
 	);
+}
+
+function realPath(dir: string): string {
+	try {
+		return fs.realpathSync(dir);
+	} catch {
+		return dir;
+	}
 }
 
 /**
@@ -25,19 +51,44 @@ export function resolveUserHomeDir(): string {
 }
 
 export function getBinDir(): string {
-	return path.join(resolveSupersetHomeDir(), "bin");
+	return path.join(resolveAppHomeDir(), "bin");
+}
+
+/** Tools the app installs for the user (gh). Last on PATH, so the user's own install wins. */
+export function getToolsBinDir(): string {
+	return path.join(resolveAppHomeDir(), "tools", "bin");
+}
+
+/** `first` dirs go to the front of PATH and `last` dirs to the end, each once. */
+export function withPathDirs(
+	env: Record<string, string>,
+	{ first = [], last = [] }: { first?: string[]; last?: string[] },
+): Record<string, string> {
+	const key =
+		Object.keys(env).find((name) => name.toUpperCase() === "PATH") ?? "PATH";
+	const placed = new Set([...first, ...last]);
+	const rest = (env[key] ?? "")
+		.split(path.delimiter)
+		.filter((entry) => entry && !placed.has(entry));
+	return { ...env, [key]: [...first, ...rest, ...last].join(path.delimiter) };
+}
+
+export function withAppToolsOnPath(
+	env: Record<string, string>,
+): Record<string, string> {
+	return withPathDirs(env, { last: [getToolsBinDir()] });
 }
 
 export function getHooksDir(): string {
-	return path.join(resolveSupersetHomeDir(), "hooks");
+	return path.join(resolveAppHomeDir(), "hooks");
 }
 
 export function getZshDir(): string {
-	return path.join(resolveSupersetHomeDir(), "zsh");
+	return path.join(resolveAppHomeDir(), "zsh");
 }
 
 export function getBashDir(): string {
-	return path.join(resolveSupersetHomeDir(), "bash");
+	return path.join(resolveAppHomeDir(), "bash");
 }
 
 export function getOpenCodeConfigDir(): string {
@@ -46,4 +97,9 @@ export function getOpenCodeConfigDir(): string {
 
 export function getOpenCodePluginDir(): string {
 	return path.join(getOpenCodeConfigDir(), "plugin");
+}
+
+/** OpenCode V2's TUI only discovers plugin directories under `plugins/`. */
+export function getOpenCodeTuiPluginDir(): string {
+	return path.join(getOpenCodeConfigDir(), "plugins", "superset-notify");
 }

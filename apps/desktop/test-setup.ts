@@ -32,6 +32,8 @@ export const nativeWebGlobals = {
 
 process.env.NODE_ENV = "test";
 process.env.SKIP_ENV_VALIDATION = "1";
+process.env.SAZABI_OTLP_URL_HOST_SERVICE ??=
+	"https://otlp.intake.sazabi.invalid";
 
 const testTmpDir = join(tmpdir(), "superset-test");
 
@@ -127,10 +129,25 @@ mock.module("electron", () => ({
 		),
 		showMessageBox: mock(() => Promise.resolve({ response: 0 })),
 	},
-	BrowserWindow: mock(() => ({
-		webContents: { send: mock() },
-		loadURL: mock(),
-		on: mock(),
+	BrowserWindow: Object.assign(
+		mock(() => ({
+			webContents: { send: mock() },
+			loadURL: mock(),
+			on: mock(),
+		})),
+		{
+			getFocusedWindow: mock(() => null),
+			getAllWindows: mock(() => []),
+			fromWebContents: mock(() => null),
+		},
+	),
+	WebContentsView: mock(() => ({
+		webContents: {
+			send: mock(),
+			once: mock(),
+			loadURL: mock(() => Promise.resolve()),
+			close: mock(),
+		},
 	})),
 	ipcMain: {
 		handle: mock(),
@@ -169,6 +186,24 @@ mock.module("electron", () => ({
 		buildFromTemplate: mock(() => ({})),
 		setApplicationMenu: mock(),
 	},
+	session: {
+		defaultSession: {},
+		fromPartition: mock(() => ({})),
+	},
+	net: {},
+	nativeImage: {
+		createFromBuffer: mock(() => ({})),
+	},
+	powerMonitor: {
+		getSystemIdleState: mock(() => "active"),
+	},
+	contextBridge: {
+		executeInMainWorld: mock(),
+		exposeInMainWorld: mock(),
+	},
+	// Named so preloads can import it. Undefined, as in the main process, so
+	// electron-log does not start its renderer bridge.
+	ipcRenderer: undefined,
 }));
 
 // =============================================================================
@@ -234,6 +269,7 @@ const localDbMock = () => ({
 	organizationMembers: mockTable("organization_members"),
 	tasks: mockTable("tasks"),
 	workspaceSections: mockTable("workspace_sections"),
+	screenshots: mockTable("screenshots"),
 	agentPresetOverrideSchema,
 	agentPresetOverrideEnvelopeSchema,
 	agentCustomDefinitionSchema,
@@ -340,7 +376,13 @@ mock.module("@lingui/react/macro", () => ({
 	SelectOrdinal: ({ value, ...branches }: { value: number }) =>
 		pickPluralBranch(value, branches),
 	useLingui: () => ({
-		t: (descriptor: MessageDescriptor) => renderMessage(descriptor),
+		t: (
+			descriptor: MessageDescriptor | TemplateStringsArray,
+			...values: unknown[]
+		) =>
+			Array.isArray(descriptor)
+				? String.raw({ raw: descriptor }, ...values)
+				: renderMessage(descriptor as MessageDescriptor),
 		i18n: { _: (descriptor: MessageDescriptor) => renderMessage(descriptor) },
 	}),
 }));

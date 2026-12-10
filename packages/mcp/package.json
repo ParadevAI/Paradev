@@ -18,18 +18,23 @@
 		}
 	},
 	"scripts": {
+		"test": "bun test",
+		"precheck:tool-parity": "bun run --filter=@superset/i18n build",
+		"check:tool-parity": "bun scripts/check-tool-parity.ts",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
 	},
 	"dependencies": {
-		"@modelcontextprotocol/sdk": "1.31.0",
+		"@modelcontextprotocol/sdk": "1.32.0",
 		"@superset/auth": "workspace:*",
 		"@superset/db": "workspace:*",
 		"@superset/shared": "workspace:*",
+		"@superset/tools": "workspace:*",
 		"@superset/trpc": "workspace:*",
+		"@trpc/client": "11.16.0",
 		"better-auth": "1.6.22",
 		"drizzle-orm": "0.45.2",
 		"superjson": "2.2.6",
-		"zod": "4.6.5"
+		"zod": "4.6.6"
 	},
 	"devDependencies": {
 		"@superset/typescript": "workspace:*",

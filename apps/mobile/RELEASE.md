@@ -1,6 +1,8 @@
 # Mobile App Release Process
 
-iOS only. Builds and submissions go through EAS; the App Store listing and the
+iOS and Android ship together from one run of `release.yml`. Android specifics
+are in [Android](#android).
+Builds and submissions go through EAS; the App Store listing and the
 App Review notes live in [`store.config.js`](./store.config.js) and are pushed
 with `eas metadata:push`. This file is the runbook for shipping a build and for
 getting unstuck when App Review rejects or stalls it.
@@ -27,38 +29,84 @@ getting unstuck when App Review rejects or stalls it.
 
 ## Shipping a build
 
-Authenticate once per machine: `eas login` (or `EXPO_TOKEN` in CI, with
-`--non-interactive`). Submissions use the App Store Connect API key stored in
-EAS credentials, so no Apple password is needed locally. The demo-account
-credentials live in 1Password; copy them into `APP_REVIEW_EMAIL` and
+A release is two runs, one per store step, and the platforms never wait on
+each other:
+
+1. **`release.yml`** (EAS) builds iOS and Android from `main` on GitHub. iOS
+   goes to App Store Connect (TestFlight). Android goes to the Play
+   production track, where Google reviews it and then rolls it out, with no
+   further step.
+2. **Submit iOS for App Review** (`.github/workflows/submit-ios-review.yml`,
+   GitHub Actions) sends the uploaded iOS build to App Review.
+
+Main must already carry the new version (see Versioning; step 2 opens the bump
+PR after each submission). Run the pre-flight below before step 1: it submits
+Android to Google's review at once.
+
+```bash
+bun run release mobile                                  # step 1, from the repo root
+bun run release mobile review --whats-new "…"           # step 2, once iOS has processed
+```
+
+`release mobile` fetches `main`, shows the version and commit it will build,
+and asks before it starts (`--yes` skips the prompt).
+
+Do not run `eas build` for a store build from a dev checkout. The local
+fingerprint differs from the one EAS computes (dependency paths, a leftover
+`ios/` or `android/` folder), and the build fails at "Configure expo-updates".
+`--ref` runs the workflow from GitHub and uploads nothing from this machine.
+
+iOS and Android run as separate jobs: each platform has its own build and
+submit job, named after the platform, and a failure in one does not stop the
+other. To retry only a failed submission, submit the existing build:
+`eas submit -p android --profile release --id <build id>`. To rebuild only one
+platform, run `bun run release mobile --platform android --ref <commit>` (or
+`ios`) with the first run's commit, so both platforms ship the same source and
+version. `eas workflow:view <run id>` shows that commit (`git_commit_hash` in
+each build job's outputs).
+
+Once App Store Connect has processed the iOS build, run **Submit iOS for App
+Review** with `bun run release mobile review --whats-new "…"` (or from the
+Actions tab), optionally with `--build <number>` (default: the newest
+processed build) and `--dry-run`. After a reviewer on the
+`mobile-release` environment approves the run, `scripts/submit-review.ts`:
+
+1. pushes the listing and App Review notes (`eas metadata:push`, with the
+   version set to the build's),
+2. creates or reuses that App Store version, sets "What's New" and attaches
+   the build,
+3. submits it for review, refusing if another submission is already waiting
+   or in review,
+4. opens the PR that bumps the patch version (see Versioning). That PR is
+   opened with `GITHUB_TOKEN`, so close and reopen it to run CI.
+
+Run it with `dry_run` first when anything about the release is unusual; it
+prints every App Store Connect call without making it. The same script runs
+from a laptop after `eas login`:
+`bun run scripts/submit-review.ts --whats-new "…" --dry-run`.
+
+The workflow needs `EXPO_TOKEN`, `APP_REVIEW_EMAIL` and `APP_REVIEW_PASSWORD`
+as secrets on the `mobile-release` environment (`APP_REVIEW_VIDEO_URL` is an
+optional variable). The App Store Connect API key is the one EAS Submit uses,
+read from EAS credentials, so it is not duplicated in GitHub.
+
+### iOS App Review by hand
+
+The fallback when the workflow is broken. Run `eas login` once per machine.
+Copy the demo-account credentials from 1Password into `APP_REVIEW_EMAIL` and
 `APP_REVIEW_PASSWORD` in the main checkout's root `.env`, which
 `store.config.js` loads. Without them the push blanks the sign-in App Review
-uses.
+uses. Recordings go in the version's App Review attachment, not the notes:
+the notes are near the 4,000-character limit.
 
 ```bash
 cd apps/mobile
-
-# 1. Build. Production profile auto-increments the build number.
-eas build --platform ios --profile production
-
-# 2. Upload the build to App Store Connect (TestFlight). This does not submit
-#    it for App Review.
-eas submit --platform ios --profile production --latest
-
-# 3. Listing + App Review notes, once App Store Connect has processed the
-#    build. APP_REVIEW_VIDEO_URL is optional but worth it: a two-minute screen
-#    recording of sign-in and the main flows is the single most effective
-#    thing in the notes.
-eas metadata:push   # from the main checkout; APP_REVIEW_EMAIL / APP_REVIEW_PASSWORD come from the root .env
-
-# 4. In App Store Connect, attach the processed build to the version and
-#    press "Submit for Review".
-
-# 5. Bump the patch version on main (see Versioning).
+eas metadata:push   # from the main checkout
+# In App Store Connect, attach the processed build to the version and press
+# "Submit for Review".
 ```
 
-Before pressing submit, run the pre-flight below. Most first-submission
-rejections in this category are one of these.
+Most first-submission rejections in this category are one of these.
 
 ### Pre-flight
 
@@ -69,10 +117,24 @@ rejections in this category are one of these.
       (the headings in that file map to the guidelines reviewers check:
       payments, Sign in with Apple, account deletion, on-device code execution,
       permissions).
-- [ ] No in-app button, link, or copy points at a web page where a plan can be
-      bought (guideline 3.1.1 outside the US storefront; we ship one build
-      worldwide). Mentioning that plans are managed on the web is fine;
-      linking to it is not.
+- [ ] On iOS, no button, link, or copy points at a web page where a plan can
+      be bought, or says how to upgrade (guideline 3.1.1). Our Nov 6, 2026 reply
+      to App Review promised this for every storefront, so the US link-out that
+      3.1.1(a) allows stays off until a release says otherwise in its notes. On
+      Android (Google Play Payments: we sell nothing in-app), a
+      paid organization gets a "Manage Plan" link and a Free one gets plain,
+      non-tappable "Upgrade to Pro at <host>" text. Billing URLs live only in
+      `lib/web-links.ts` and `lib/upgrade/checkout`, read only by `useUpgrade`,
+      which decides through `billingAccess`; `no-purchase-links.test.ts`
+      enforces it.
+      Reviewers sign in with Sign in with Apple as a new free account every
+      time, so they always see the paywall.
+- [ ] Every `UIBackgroundModes` entry has a feature the reviewer can reach
+      (2.5.4). App Review accepted the voice-mode recording with 1.2.2, so the
+      notes no longer mention one. Attachments do not carry over to a new
+      version: attach a new recording only when a background mode changes.
+- [ ] The review notes are 4,000 characters or fewer (App Store Connect
+      rejects longer notes; `store.config.test.ts` enforces it).
 - [ ] Sign in with Apple is present on the sign-in screen whenever any other
       third-party sign-in is (4.8).
 - [ ] Account deletion works from Settings without leaving the app (5.1.1 v).
@@ -98,7 +160,9 @@ Channels: `preview` for internal builds, `production` for the store build.
 | Change | Lane |
 |---|---|
 | JS merged to main, under the `deploy.yml` trigger paths | `deploy.yml` publishes to `preview` and `production` |
-| Native merged to main | `deploy.yml` builds and uploads to App Store Connect; App Review stays manual |
+| Native merged to main | `deploy.yml` builds both platforms, uploads to App Store Connect and to the Play internal track as a draft |
+| Store release | `release.yml`, run by hand, builds both platforms, uploads to App Store Connect and submits to Play production |
+| iOS App Review | `submit-ios-review.yml` (GitHub Actions, run by hand, with approval) attaches an uploaded build to its App Store version and submits it |
 | JS on a pull request | `pr-preview.yml` publishes to a branch named after the git branch and comments a QR code, when a development build matches the fingerprint |
 | Native on a pull request | Add the `mobile-build` label; `build-pr.yml` builds a development client |
 
@@ -106,7 +170,7 @@ Channels: `preview` for internal builds, `production` for the store build.
 
 Every merge to main that touches the app or a package it imports (the
 `deploy.yml` trigger paths) publishes to everyone on the production channel,
-TestFlight and App Store alike — one binary, one channel. A new workspace
+TestFlight, App Store and Play alike — one channel. A new workspace
 dependency of the app goes in those paths, or its fixes never publish. Installed builds have to track
 main: the API and host-service move with every merge, and a build left on old
 JS meets them without the client half of each change. The runtime version
@@ -153,6 +217,63 @@ carries `MINIMUM_MOBILE_VERSION`; a build below it shows a full-screen
 "Update Required" with an App Store button and nothing else. Raise it only
 once the replacement build is live in the store, or that build is bricked.
 The check fails open: no answer from the server, no gate.
+
+## Android
+
+Same EAS project and `production` build profile as iOS. Store releases use the
+`release` submit profile.
+
+### Versioning
+
+- `version` in `app.config.ts` is the Android `versionName` too. Bump it with
+  iOS; Play does not care about the number, only users see it.
+- `versionCode` is the Android build number, and it works like iOS's: EAS keeps
+  it server-side (`appVersionSource: "remote"`) and the `production` profile
+  raises it on every build (`autoIncrement: true`). Never set it by hand or in
+  `app.config.ts`; EAS writes it into the build. Read it with
+  `eas build:version:get -p android --profile production`.
+- Play rejects an upload whose `versionCode` is not higher than every code it
+  has seen on any track, and a code is spent even if the build is never
+  uploaded. A `--local` production build raises the remote counter too, so
+  gaps are normal. If a build was ever uploaded with a code EAS does not know
+  (a hand-built `.aab`), move EAS past it with `eas build:version:set -p android`.
+- The fingerprint ignores versions (`fingerprint.config.js`), so a version bump
+  does not need a new binary on Android either.
+
+### Shipping a build
+
+`release.yml` ships Android with iOS (see Shipping a build above), with the
+`release` submit profile: Play production track, release status completed.
+The Google service account key in EAS credentials does the upload.
+
+`deploy.yml` builds on every merge to main only when no build matches the
+fingerprint, and sends that build to the internal track as a draft. A version
+bump alone does not change the fingerprint, so it never builds a new store
+version: use `release.yml` for that. `deploy.yml` also publishes each merge's
+JS to Android as an OTA update, as it does for iOS.
+
+### Checking a release build without publishing
+
+```bash
+cd apps/mobile
+eas build -p android --profile production --local --output /tmp/superset.aab
+bundletool build-apks --bundle=/tmp/superset.aab --output=/tmp/superset.apks \
+  --mode=universal   # signs with the debug key; fine for an emulator
+unzip -p /tmp/superset.apks universal.apk > /tmp/superset.apk
+adb install -r /tmp/superset.apk
+```
+
+`--local` needs JDK 17 and the Android SDK, and pulls the `production` EAS
+environment and the upload keystore. It submits nothing, but it spends a
+`versionCode`. The installed app talks to production. Check
+`adb shell pm get-app-links com.paradev.mobile` for the App Links hosts.
+
+- R8 runs in full mode in release builds only. A keep rule it ignores shows up
+  at run time, not at build time: look for `NoSuchMethodException` or
+  `ClassNotFoundException` in `adb logcat` after you open each screen. Add
+  rules with `extraProguardRules` in the `expo-build-properties` entry.
+- bundletool signs the APK with the debug key, so Google sign-in falls back to
+  the browser and the App Links do not verify against `assetlinks.json`.
 
 ## When the build is rejected
 

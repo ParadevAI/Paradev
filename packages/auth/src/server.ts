@@ -15,9 +15,13 @@ import { MemberRemovedEmail } from "@superset/email/emails/team/member-removed";
 import { NOREPLY_FROM } from "@superset/email/sender";
 import { canInvite, type OrganizationRole } from "@superset/shared/auth";
 import { ACTIVE_SUBSCRIPTION_STATUSES } from "@superset/shared/billing";
+import { getBrowserApiUrl } from "@superset/shared/browser-api-url";
+import { getConnector } from "@superset/shared/connectors";
 import { COMPANY } from "@superset/shared/constants";
+import { parseOriginList } from "@superset/shared/origin-list";
 import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
+import { acceptedAudiences, tokenIssuer } from "@superset/shared/verify-jwt";
 import { Client } from "@upstash/qstash";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -38,9 +42,11 @@ import { billingUsesAutumn } from "./autumn";
 import { env } from "./env";
 import { acceptInvitationEndpoint } from "./lib/accept-invitation-endpoint";
 import {
+	assertSeatAvailable,
 	autumnBillingDeps,
 	autumnBillingRoutes,
 	handleStripeBillingEvent,
+	memberLimitsFromAutumn,
 	organizationPlanFromAutumn,
 	seatItem,
 	setAutumnSeats,
@@ -54,12 +60,15 @@ import {
 import { jwksAdapter } from "./lib/cached-jwks";
 import { generateMagicTokenForInvite } from "./lib/generate-magic-token";
 import { loadCustomSessionData } from "./lib/load-custom-session-data";
+import { deleteOrganizationCloudOrRefuse } from "./lib/organization-cloud-teardown";
+import { withOrganizationMembersLock } from "./lib/organization-members-lock";
 import {
 	convertPendingShares,
 	removeInvitationShares,
 	removeMemberShares,
 } from "./lib/pending-shares";
 import { invitationRateLimit } from "./lib/rate-limit";
+import { nullOnRejectedApiKey } from "./lib/rejected-api-key";
 import { resend } from "./lib/resend";
 import {
 	resolveSessionOrganizationState,
@@ -68,6 +77,8 @@ import {
 import { stripeClient, syncCustomerName } from "./stripe";
 import {
 	countBillableSeats,
+	countInvitationsAhead,
+	countMembers,
 	formatPrice,
 	getOrganizationBillingRecipients,
 } from "./utils";
@@ -111,14 +122,65 @@ const desktopDevOrigins =
 			]
 		: [];
 
+const adminMcpUrl = getConnector("paradev_admin_mcp")?.methods.find(
+	(method) => method.type === "oauth2",
+)?.authorization_url;
+
+async function refuseMemberOverLimit(
+	organizationId: string,
+	email: string,
+): Promise<void> {
+	if (billingUsesAutumn) {
+		const limits = await memberLimitsFromAutumn(organizationId);
+		if (!limits) return;
+		if (limits.tier !== "free") {
+			const [memberCount, invitationsAhead] = await Promise.all([
+				countMembers(organizationId),
+				countInvitationsAhead(organizationId, email),
+			]);
+			assertSeatAvailable(limits, memberCount + invitationsAhead);
+			return;
+		}
+	} else if (
+		await db.query.subscriptions.findFirst({
+			where: and(
+				eq(subscriptions.referenceId, organizationId),
+				eq(subscriptions.status, "active"),
+			),
+		})
+	) {
+		return;
+	}
+
+	// Domain-allowlisted users bypass the free-plan member limit.
+	// If an admin put the user's domain in allowedDomains, they've
+	// already explicitly opted in to letting those users join.
+	const userDomain = email.split("@")[1]?.toLowerCase();
+	if (userDomain) {
+		const orgRow = await db.query.organizations.findFirst({
+			where: eq(authSchema.organizations.id, organizationId),
+			columns: { allowedDomains: true },
+		});
+		if (orgRow?.allowedDomains?.includes(userDomain)) {
+			return;
+		}
+	}
+
+	if ((await countMembers(organizationId)) >= 1) {
+		throw new Error(
+			"Free plan is limited to 1 user. Upgrade to add more members.",
+		);
+	}
+}
+
 export const auth = betterAuth({
-	baseURL: env.NEXT_PUBLIC_API_URL,
+	baseURL: getBrowserApiUrl(env),
 	secret: env.BETTER_AUTH_SECRET,
 	onAPIError: {
 		// Without this, production better-auth sends OAuth failures to the API root, a 404.
 		errorURL: `${env.NEXT_PUBLIC_WEB_URL}/sign-in`,
 	},
-	disabledPaths: [],
+	disabledPaths: ["/organization/accept-invitation"],
 	database: drizzleAdapter(db, {
 		provider: "pg",
 		usePlural: true,
@@ -128,10 +190,12 @@ export const auth = betterAuth({
 		...withOwnDomainTwins([
 			env.NEXT_PUBLIC_WEB_URL,
 			env.NEXT_PUBLIC_API_URL,
+			getBrowserApiUrl(env),
 			env.NEXT_PUBLIC_MARKETING_URL,
 			env.NEXT_PUBLIC_ADMIN_URL,
 			env.NEXT_PUBLIC_DESKTOP_URL,
 		]),
+		...parseOriginList(env.MOBILE_WEB_ORIGINS),
 		...getTrustedVercelPreviewOrigins(request?.url ?? env.NEXT_PUBLIC_API_URL),
 		...desktopDevOrigins,
 		"superset://app",
@@ -266,13 +330,15 @@ export const auth = betterAuth({
 
 						for (const org of matchingOrgs) {
 							try {
-								await auth.api.addMember({
-									body: {
-										organizationId: org.id,
-										userId: user.id,
-										role: "member",
-									},
-								});
+								await withOrganizationMembersLock(org.id, () =>
+									auth.api.addMember({
+										body: {
+											organizationId: org.id,
+											userId: user.id,
+											role: "member",
+										},
+									}),
+								);
 								if (!enrolledOrgId) {
 									enrolledOrgId = org.id;
 								}
@@ -361,7 +427,7 @@ export const auth = betterAuth({
 			},
 			adapter: jwksAdapter(),
 			jwt: {
-				issuer: env.NEXT_PUBLIC_API_URL,
+				issuer: tokenIssuer(env.NEXT_PUBLIC_API_URL, getBrowserApiUrl(env)),
 				audience: env.NEXT_PUBLIC_API_URL,
 				expirationTime: "1h",
 				definePayload: async ({
@@ -404,10 +470,8 @@ export const auth = betterAuth({
 			allowUnauthenticatedClientRegistration: true,
 			accessTokenExpiresIn: 60 * 60 * 24 * 7,
 			validAudiences: [
-				env.NEXT_PUBLIC_API_URL,
-				`${env.NEXT_PUBLIC_API_URL}/`,
-				`${env.NEXT_PUBLIC_API_URL}/api/v2/agent/mcp`,
-				`${env.NEXT_PUBLIC_API_URL}/mcp`,
+				...acceptedAudiences(env.NEXT_PUBLIC_API_URL),
+				...(adminMcpUrl ? [adminMcpUrl] : []),
 			],
 			silenceWarnings: {
 				oauthAuthServerConfig: true,
@@ -539,6 +603,17 @@ export const auth = betterAuth({
 						throw new Error("Cannot invite users with this role");
 					}
 
+					const limits = billingUsesAutumn
+						? await memberLimitsFromAutumn(organizationId)
+						: null;
+					if (limits && limits.tier !== "free") {
+						const [memberCount, invitationsAhead] = await Promise.all([
+							countMembers(organizationId),
+							countInvitationsAhead(organizationId, data.invitation.email),
+						]);
+						assertSeatAvailable(limits, memberCount + invitationsAhead);
+					}
+
 					if (!teamId) {
 						const oldestTeam = await db.query.teams.findFirst({
 							where: eq(authSchema.teams.organizationId, organizationId),
@@ -607,7 +682,10 @@ export const auth = betterAuth({
 							),
 						);
 					if ((otherMemberships?.value ?? 0) === 0) {
-						throw new Error("You should be a member of at least one team");
+						throw new APIError("BAD_REQUEST", {
+							message: "You should be a member of at least one team",
+							code: "MUST_BELONG_TO_A_TEAM",
+						});
 					}
 				},
 
@@ -676,6 +754,7 @@ export const auth = betterAuth({
 				},
 
 				beforeDeleteOrganization: async ({ organization }) => {
+					await deleteOrganizationCloudOrRefuse(organization.id);
 					if (!organization.stripeCustomerId) return;
 
 					const subs = await stripeClient.subscriptions.list({
@@ -701,50 +780,12 @@ export const auth = betterAuth({
 					});
 				},
 
-				beforeAddMember: async ({ organization, user }) => {
-					// Domain-allowlisted users bypass the free-plan member limit.
-					// If an admin put the user's domain in allowedDomains, they've
-					// already explicitly opted in to letting those users join.
-					// (allowedDomains isn't on the hook's organization arg because
-					// it isn't declared as a better-auth additionalField — fetch it.)
-					const userDomain = user.email.split("@")[1]?.toLowerCase();
-					if (userDomain) {
-						const orgRow = await db.query.organizations.findFirst({
-							where: eq(authSchema.organizations.id, organization.id),
-							columns: { allowedDomains: true },
-						});
-						if (orgRow?.allowedDomains?.includes(userDomain)) {
-							return;
-						}
-					}
+				beforeAddMember: ({ organization, user }) =>
+					refuseMemberOverLimit(organization.id, user.email),
 
-					const paying = billingUsesAutumn
-						? (await organizationPlanFromAutumn(organization.id)) !== "free"
-						: !!(await db.query.subscriptions.findFirst({
-								where: and(
-									eq(subscriptions.referenceId, organization.id),
-									eq(subscriptions.status, "active"),
-								),
-							}));
-
-					if (paying) return;
-
-					// Not countBillableSeats: the free-plan limit is about how many
-					// people are in the organization, not how many seats we bill,
-					// so a member pending deletion still occupies the one slot.
-					const memberCount = await db
-						.select({ count: count() })
-						.from(members)
-						.where(eq(members.organizationId, organization.id));
-
-					const currentCount = memberCount[0]?.count ?? 0;
-
-					if (currentCount >= 1) {
-						throw new Error(
-							"Free plan is limited to 1 user. Upgrade to add more members.",
-						);
-					}
-				},
+				// better-auth's own accept route skips beforeAddMember.
+				beforeAcceptInvitation: ({ organization, user }) =>
+					refuseMemberOverLimit(organization.id, user.email),
 
 				afterAddMember: async ({ member, user, organization }) => {
 					try {
@@ -1275,6 +1316,11 @@ export const auth = betterAuth({
 
 export type Session = typeof auth.$Infer.Session;
 export type User = typeof auth.$Infer.Session.user;
+
+/** `auth.api.getSession` for a request, where a rejected API key means no session instead of a thrown error. */
+export function getRequestSession(headers: Headers) {
+	return nullOnRejectedApiKey(auth.api.getSession({ headers }));
+}
 
 /**
  * Mints a short-lived JWT signed with the same JWKS key the Better Auth JWT

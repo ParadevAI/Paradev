@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { SANDBOX_CREDENTIAL_PLACEHOLDER } from "@superset/shared/constants";
 import {
+	buildClaudeRouterBlock,
 	buildDefaultAccountResolver,
 	buildWrapperScript,
 	createWrapper,
@@ -8,10 +10,12 @@ import {
 	getManagedNotifyHookCommand,
 	isManagedArtifactGuardCommand,
 	isManagedNotifyCommand,
+	removeOwnedFileIfMarked,
 	writeFileIfChanged,
 } from "./agent-wrappers-common";
 import { getArtifactGuardScriptPath } from "./artifact-guard-hook";
 import { getTemplatePath } from "./config";
+import { managedAgentBinaryPath } from "./managed-agent-binaries";
 import {
 	buildNestedDesiredEntries,
 	cleanNestedHookDefinition,
@@ -22,8 +26,10 @@ import {
 } from "./managed-json-hooks";
 import { getNotifyScriptPath } from "./notify-hook";
 import {
+	getBinDir,
 	getOpenCodeConfigDir,
 	getOpenCodePluginDir,
+	getOpenCodeTuiPluginDir,
 	resolveUserHomeDir,
 } from "./paths";
 
@@ -32,12 +38,18 @@ export const OPENCODE_PLUGIN_FILE = "superset-notify.js";
 const OPENCODE_PLUGIN_SIGNATURE = "// Superset opencode plugin";
 const OPENCODE_PLUGIN_VERSION = "v11";
 export const OPENCODE_PLUGIN_MARKER = `${OPENCODE_PLUGIN_SIGNATURE} ${OPENCODE_PLUGIN_VERSION}`;
+const OPENCODE_TUI_PLUGIN_SIGNATURE = "// Superset opencode tui plugin";
+export const OPENCODE_TUI_PLUGIN_MARKER = `${OPENCODE_TUI_PLUGIN_SIGNATURE} v2`;
 
 /**
  * Returns the environment-scoped OpenCode plugin path under Superset home.
  */
 export function getOpenCodePluginPath(): string {
 	return path.join(getOpenCodePluginDir(), OPENCODE_PLUGIN_FILE);
+}
+
+export function getOpenCodeTuiPluginPath(): string {
+	return path.join(getOpenCodeTuiPluginDir(), "tui.js");
 }
 
 /** @see https://opencode.ai/docs/plugins */
@@ -77,7 +89,9 @@ export function getClaudeGlobalSettingsJsonPath(): string {
 // StopFailure is the API-error hook; it fires while the session stays alive,
 // unlike Stop. SubagentStart/SubagentStop feed the per-terminal subagent
 // roster; the notify script routes them by their agent_id, never as the
-// terminal's own lifecycle.
+// terminal's own lifecycle. An MCP elicitation dialog (form or URL) fires no
+// PermissionRequest. Elicitation fires when it opens; the Notification subtype
+// follows seconds later and is all that older Claude Code versions send.
 const CLAUDE_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	SessionStart: {},
 	SessionEnd: {},
@@ -89,6 +103,9 @@ const CLAUDE_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	PostToolUse: { matcher: "*" },
 	PostToolUseFailure: { matcher: "*" },
 	PermissionRequest: { matcher: "*" },
+	Elicitation: {},
+	ElicitationResult: {},
+	Notification: { matcher: "elicitation_dialog|elicitation_url_dialog" },
 };
 
 function claudeHooksSpec(
@@ -190,6 +207,8 @@ const CODEX_MANAGED_EVENTS: Record<string, { matcher?: string }> = {
 	// A planning question blocks on user input; resume working after its answer.
 	// Match only this tool so ordinary tool calls never signal a waiting state.
 	PreToolUse: { matcher: "^request_user_input$" },
+	// Command, patch and MCP tool approvals; the TUI session log records none of them.
+	PermissionRequest: { matcher: "*" },
 	// Reassert working state after any tool call so a cleared or missed Start
 	// self-heals during a turn, matching Claude's lifecycle behavior.
 	PostToolUse: { matcher: "*" },
@@ -290,19 +309,38 @@ export function getOpenCodePluginContent(notifyPath: string): string {
 		.replace("{{NOTIFY_PATH}}", notifyPath);
 }
 
+export function getOpenCodeTuiPluginContent(notifyPath: string): string {
+	const template = fs.readFileSync(
+		getTemplatePath("opencode-tui-plugin.template.js"),
+		"utf-8",
+	);
+	return template
+		.replace("{{MARKER}}", OPENCODE_TUI_PLUGIN_MARKER)
+		.replace("{{NOTIFY_PATH}}", () => JSON.stringify(notifyPath));
+}
+
 /**
  * Wrapper for Claude: forwards SUPERSET_* env vars into the agent process
  * tree and follows the Usage-tab account switch at launch time. Hooks live
  * in ~/.claude/settings.json (createClaudeSettingsJson).
  */
 export function createClaudeWrapper(): void {
-	const script = buildWrapperScript("claude", `exec "$REAL_BIN" "$@"`, {
-		agentId: "claude",
-		beforeLaunch: buildDefaultAccountResolver(
-			"CLAUDE_CONFIG_DIR",
-			"default-claude-config-dir",
-		),
-	});
+	const script = buildWrapperScript(
+		"claude",
+		`exec "$REAL_BIN" "\${_superset_claude_args[@]}" "$@"`,
+		{
+			agentId: "claude",
+			beforeLaunch: `${buildDefaultAccountResolver(
+				"CLAUDE_CONFIG_DIR",
+				"default-claude-config-dir",
+				"SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR",
+			)}${buildClaudeRouterBlock(
+				supersetBinPath(),
+				SANDBOX_CREDENTIAL_PLACEHOLDER,
+			)}`,
+			fallbackBinary: managedAgentBinaryPath("claude"),
+		},
+	);
 	createWrapper("claude", script);
 }
 
@@ -322,20 +360,31 @@ export function createCodexWrapper(): void {
 				"default-codex-home",
 				"SUPERSET_AMBIENT_CODEX_HOME",
 			),
+			fallbackBinary: managedAgentBinaryPath("codex"),
 		},
 	);
 	createWrapper("codex", script);
 }
 
+function supersetBinPath(): string {
+	return path.join(getBinDir(), "superset");
+}
+
 /**
  * Builds the Codex wrapper exec block from the shell template.
  */
-export function buildCodexWrapperExecLine(notifyPath: string): string {
+export function buildCodexWrapperExecLine(
+	notifyPath: string,
+	supersetBin = supersetBinPath(),
+): string {
 	const template = fs.readFileSync(
 		getTemplatePath("codex-wrapper-exec.template.sh"),
 		"utf-8",
 	);
-	return template.replaceAll("{{NOTIFY_PATH}}", notifyPath);
+	return template
+		.replaceAll("{{NOTIFY_PATH}}", notifyPath)
+		.replaceAll("{{SUPERSET_BIN}}", supersetBin)
+		.replaceAll("{{ROUTER_PLACEHOLDER}}", SANDBOX_CREDENTIAL_PLACEHOLDER);
 }
 
 /**
@@ -347,8 +396,29 @@ export function createOpenCodePlugin(): void {
 	const notifyPath = getNotifyScriptPath();
 	const content = getOpenCodePluginContent(notifyPath);
 	const changed = writeFileIfChanged(pluginPath, content, 0o644);
-	console.log(
+	(changed ? console.log : console.debug)(
 		`[agent-setup] ${changed ? "Updated" : "Verified"} OpenCode plugin`,
+	);
+}
+
+export function createOpenCodeTuiPlugin(): void {
+	fs.mkdirSync(getOpenCodeTuiPluginDir(), { recursive: true });
+	const content = getOpenCodeTuiPluginContent(getNotifyScriptPath());
+	const changed = writeFileIfChanged(
+		getOpenCodeTuiPluginPath(),
+		content,
+		0o644,
+	);
+	(changed ? console.log : console.debug)(
+		`[agent-setup] ${changed ? "Updated" : "Verified"} OpenCode TUI plugin`,
+	);
+}
+
+export function removeOpenCodeTuiPlugin(): void {
+	removeOwnedFileIfMarked(
+		getOpenCodeTuiPluginPath(),
+		OPENCODE_TUI_PLUGIN_SIGNATURE,
+		"OpenCode TUI plugin",
 	);
 }
 

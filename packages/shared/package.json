@@ -4,15 +4,34 @@
 	"private": true,
 	"type": "module",
 	"exports": {
+		"./legacy-integration-connect": "./src/legacy-integration-connect/index.ts",
+		"./domain-move": "./src/domain-move/index.ts",
+		"./oauth-resource": "./src/oauth-resource/index.ts",
+		"./browser-api-url": "./src/browser-api-url.ts",
+		"./mdx-to-markdown": "./src/mdx-to-markdown/index.ts",
+		"./detect-git": {
+			"types": "./src/detect-git/index.ts",
+			"default": "./src/detect-git/index.ts"
+		},
+		"./agent-routines": {
+			"types": "./src/agent-routines.ts",
+			"default": "./src/agent-routines.ts"
+		},
 		"./project-config": {
 			"types": "./src/project-config/index.ts",
 			"default": "./src/project-config/index.ts"
+		},
+		"./project-config/dir": {
+			"types": "./src/project-config/dir.ts",
+			"default": "./src/project-config/dir.ts"
 		},
 		"./oauth-refresh": {
 			"types": "./src/oauth-refresh.ts",
 			"default": "./src/oauth-refresh.ts"
 		},
 		"./terminal-colors": "./src/terminal-colors.ts",
+		"./cloud-usage-display": "./src/cloud-usage-display.ts",
+		"./plan-comparison": "./src/plan-comparison.ts",
 		"./slack-links": {
 			"types": "./src/slack-links.ts",
 			"default": "./src/slack-links.ts"
@@ -28,6 +47,18 @@
 		"./account-labels": {
 			"types": "./src/account-labels.ts",
 			"default": "./src/account-labels.ts"
+		},
+		"./machine-size-names": {
+			"types": "./src/machine-size-names.ts",
+			"default": "./src/machine-size-names.ts"
+		},
+		"./html-preview": {
+			"types": "./src/html-preview.ts",
+			"default": "./src/html-preview.ts"
+		},
+		"./posthog-privacy": {
+			"types": "./src/posthog-privacy.ts",
+			"default": "./src/posthog-privacy.ts"
 		},
 		"./page-zoom": {
 			"types": "./src/page-zoom.ts",
@@ -60,6 +91,10 @@
 		"./page-tools-runtime": {
 			"types": "./src/page-tools-runtime.ts",
 			"default": "./src/page-tools-runtime.ts"
+		},
+		"./move-book": {
+			"types": "./src/move-book/index.ts",
+			"default": "./src/move-book/index.ts"
 		},
 		"./page-storage-hub": {
 			"types": "./src/page-storage-hub.ts",
@@ -101,6 +136,10 @@
 			"types": "./src/env-file.ts",
 			"default": "./src/env-file.ts"
 		},
+		"./public-env": {
+			"types": "./src/public-env.ts",
+			"default": "./src/public-env.ts"
+		},
 		"./environment-secrets": {
 			"types": "./src/environment-secrets.ts",
 			"default": "./src/environment-secrets.ts"
@@ -112,6 +151,14 @@
 		"./cloud-agent-launch": {
 			"types": "./src/cloud-agent-launch.ts",
 			"default": "./src/cloud-agent-launch.ts"
+		},
+		"./agent-run-result": {
+			"types": "./src/agent-run-result.ts",
+			"default": "./src/agent-run-result.ts"
+		},
+		"./chat-session-text": {
+			"types": "./src/chat-session-text.ts",
+			"default": "./src/chat-session-text.ts"
 		},
 		"./cloud-environments": {
 			"types": "./src/cloud-environments.ts",
@@ -173,13 +220,25 @@
 			"types": "./src/plugins/index.ts",
 			"default": "./src/plugins/index.ts"
 		},
-		"./sandbox-regions": {
-			"types": "./src/sandbox-regions.ts",
-			"default": "./src/sandbox-regions.ts"
+		"./sandbox/regions": {
+			"types": "./src/sandbox/regions.ts",
+			"default": "./src/sandbox/regions.ts"
 		},
-		"./sandbox-contract": {
-			"types": "./src/sandbox-contract.ts",
-			"default": "./src/sandbox-contract.ts"
+		"./sandbox/boot-stamps": {
+			"types": "./src/sandbox/boot-stamps.ts",
+			"default": "./src/sandbox/boot-stamps.ts"
+		},
+		"./sandbox/build-errors": {
+			"types": "./src/sandbox/build-errors.ts",
+			"default": "./src/sandbox/build-errors.ts"
+		},
+		"./sandbox/memguard-log": {
+			"types": "./src/sandbox/memguard-log.ts",
+			"default": "./src/sandbox/memguard-log.ts"
+		},
+		"./sandbox/contract": {
+			"types": "./src/sandbox/contract.ts",
+			"default": "./src/sandbox/contract.ts"
 		},
 		"./pull-request-diff": {
 			"types": "./src/pull-request-diff/index.ts",
@@ -189,6 +248,10 @@
 			"types": "./src/pull-request.ts",
 			"default": "./src/pull-request.ts"
 		},
+		"./github-attachment": {
+			"types": "./src/github-attachment/index.ts",
+			"default": "./src/github-attachment/index.ts"
+		},
 		"./pull-request-github": {
 			"types": "./src/pull-request-github/index.ts",
 			"default": "./src/pull-request-github/index.ts"
@@ -197,17 +260,49 @@
 			"types": "./src/pull-request-detail/index.ts",
 			"default": "./src/pull-request-detail/index.ts"
 		},
+		"./pull-request-merge-methods": {
+			"types": "./src/pull-request-merge-methods/index.ts",
+			"default": "./src/pull-request-merge-methods/index.ts"
+		},
+		"./pull-request-stack": {
+			"types": "./src/pull-request-stack/index.ts",
+			"default": "./src/pull-request-stack/index.ts"
+		},
+		"./pull-request-async-merge": {
+			"types": "./src/pull-request-async-merge/index.ts",
+			"default": "./src/pull-request-async-merge/index.ts"
+		},
+		"./pull-request-checks": {
+			"types": "./src/pull-request-checks/index.ts",
+			"default": "./src/pull-request-checks/index.ts"
+		},
 		"./pull-request-threads": {
 			"types": "./src/pull-request-threads/index.ts",
 			"default": "./src/pull-request-threads/index.ts"
 		},
-		"./sandbox-gate": {
-			"types": "./src/sandbox-gate.ts",
-			"default": "./src/sandbox-gate.ts"
+		"./sandbox/gate": {
+			"types": "./src/sandbox/gate.ts",
+			"default": "./src/sandbox/gate.ts"
+		},
+		"./sandbox/access": {
+			"types": "./src/sandbox/access.ts",
+			"default": "./src/sandbox/access.ts"
+		},
+		"./sandbox/reach": {
+			"types": "./src/sandbox/reach.ts",
+			"default": "./src/sandbox/reach.ts"
+		},
+		"./sandbox/watch": {
+			"types": "./src/sandbox/watch.ts",
+			"default": "./src/sandbox/watch.ts"
 		},
 		"./sentry": {
 			"types": "./src/sentry.ts",
 			"default": "./src/sentry.ts"
+		},
+		"./sentry-gate": {
+			"types": "./src/sentry-gate.ts",
+			"default": "./src/sentry-gate.ts"
 		},
 		"./sentry-throttle": {
 			"types": "./src/sentry-throttle.ts",
@@ -333,6 +428,14 @@
 			"types": "./src/billing.ts",
 			"default": "./src/billing.ts"
 		},
+		"./cloud-usage-api": {
+			"types": "./src/cloud-usage-api.ts",
+			"default": "./src/cloud-usage-api.ts"
+		},
+		"./box-pressure": {
+			"types": "./src/box-pressure.ts",
+			"default": "./src/box-pressure.ts"
+		},
 		"./workspace-launch": {
 			"types": "./src/workspace-launch/index.ts",
 			"default": "./src/workspace-launch/index.ts"
@@ -357,9 +460,21 @@
 			"types": "./src/workspace-tags.ts",
 			"default": "./src/workspace-tags.ts"
 		},
+		"./project-colors": {
+			"types": "./src/project-colors.ts",
+			"default": "./src/project-colors.ts"
+		},
+		"./workspace-tag-folders": {
+			"types": "./src/workspace-tag-folders.ts",
+			"default": "./src/workspace-tag-folders.ts"
+		},
 		"./workspace-attachments": {
 			"types": "./src/workspace-attachments.ts",
 			"default": "./src/workspace-attachments.ts"
+		},
+		"./workspace-attachments-dir": {
+			"types": "./src/workspace-attachments-dir.ts",
+			"default": "./src/workspace-attachments-dir.ts"
 		},
 		"./agent-permissions-migration": {
 			"types": "./src/agent-permissions-migration.ts",
@@ -376,6 +491,10 @@
 		"./claude-command": {
 			"types": "./src/claude-command.ts",
 			"default": "./src/claude-command.ts"
+		},
+		"./origin-list": {
+			"types": "./src/origin-list.ts",
+			"default": "./src/origin-list.ts"
 		},
 		"./vercel-preview-origins": {
 			"types": "./src/vercel-preview-origins.ts",
@@ -409,6 +528,10 @@
 			"types": "./src/channels.ts",
 			"default": "./src/channels.ts"
 		},
+		"./chats-realtime": {
+			"types": "./src/chats-realtime/index.ts",
+			"default": "./src/chats-realtime/index.ts"
+		},
 		"./dev-avatar": {
 			"types": "./src/dev-avatar.ts",
 			"default": "./src/dev-avatar.ts"
@@ -437,6 +560,10 @@
 			"types": "./src/github-remote.ts",
 			"default": "./src/github-remote.ts"
 		},
+		"./resolve-command": {
+			"types": "./src/resolve-command.ts",
+			"default": "./src/resolve-command.ts"
+		},
 		"./simple-git-options": {
 			"types": "./src/simple-git-options.ts",
 			"default": "./src/simple-git-options.ts"
@@ -444,6 +571,10 @@
 		"./shell-ready-scanner": {
 			"types": "./src/shell-ready-scanner.ts",
 			"default": "./src/shell-ready-scanner.ts"
+		},
+		"./shell-exit-marker": {
+			"types": "./src/shell-exit-marker.ts",
+			"default": "./src/shell-exit-marker.ts"
 		},
 		"./leaked-input-mode-reclaim": {
 			"types": "./src/leaked-input-mode-reclaim.ts",
@@ -465,9 +596,25 @@
 			"types": "./src/themes/types.ts",
 			"default": "./src/themes/types.ts"
 		},
+		"./plugins/bundled-skills": {
+			"types": "./src/plugins/bundled-skills.generated.ts",
+			"default": "./src/plugins/bundled-skills.generated.ts"
+		},
+		"./plugins/bundle": {
+			"types": "./src/plugins/bundle.ts",
+			"default": "./src/plugins/bundle.ts"
+		},
+		"./plugins/plugin-icon": {
+			"types": "./src/plugins/plugin-icon.ts",
+			"default": "./src/plugins/plugin-icon.ts"
+		},
 		"./plugins/manifest-schema": {
 			"types": "./src/plugins/manifest-schema.ts",
 			"default": "./src/plugins/manifest-schema.ts"
+		},
+		"./cloud-workspace-status": {
+			"types": "./src/cloud-workspace-status.ts",
+			"default": "./src/cloud-workspace-status.ts"
 		},
 		"./cloud-workspace-groups": {
 			"types": "./src/cloud-workspace-groups.ts",
@@ -488,6 +635,10 @@
 		"./missing-procedure-error": {
 			"types": "./src/missing-procedure-error.ts",
 			"default": "./src/missing-procedure-error.ts"
+		},
+		"./automation-group": {
+			"types": "./src/automation-group.ts",
+			"default": "./src/automation-group.ts"
 		}
 	},
 	"scripts": {
@@ -497,22 +648,24 @@
 	},
 	"dependencies": {
 		"@date-fns/tz": "1.4.1",
-		"@lingui/core": "6.8.0",
+		"@lingui/core": "6.12.0",
 		"@superset/i18n": "workspace:*",
 		"culori": "4.0.2",
 		"drizzle-orm": "0.45.2",
 		"friendly-words": "1.3.1",
-		"jose": "6.2.2",
+		"jose": "6.2.13",
 		"rrule": "2.8.1",
 		"semver": "7.7.4",
+		"shell-quote": "1.11.0",
 		"smol-toml": "1.9.1",
-		"zod": "4.6.5"
+		"zod": "4.6.6"
 	},
 	"devDependencies": {
 		"@superset/typescript": "workspace:*",
 		"@types/culori": "4.0.1",
 		"@types/friendly-words": "1.2.2",
 		"@types/semver": "7.7.1",
+		"@types/shell-quote": "1.7.5",
 		"@xterm/xterm": "6.1.0-beta.315",
 		"bun-types": "1.4.3",
 		"typescript": "7.0.2"

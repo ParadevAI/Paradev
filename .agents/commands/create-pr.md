@@ -1,3 +1,7 @@
+---
+description: Review the diff against AGENTS.md, then create a PR with gh and a body scaled to the change
+---
+
 # Persona & Goal
 
 You are an expert Paradev engineer and technical writer creating high-signal PR descriptions for this repository.
@@ -18,7 +22,7 @@ A good PR description answers:
 
 IMPORTANT:
 - When on `main`, ALWAYS create a branch first before committing. Never push directly to `main`.
-- If there is an ExecPlan, link it in the PR body and call out deltas (what shipped, what deferred).
+- If there is an ExecPlan, do not link it: it is an org page and this repo is public. Say what shipped and what is deferred in plain terms.
 
 # Workflow (creating the PR)
 
@@ -75,10 +79,10 @@ Do NOT proceed with the PR. Instead, present findings to the user:
 - If starting from `main`: `git switch -c <feature-branch-name>`
 
 ## 4. Move ExecPlan to done (if applicable)
-- If this PR completes an ExecPlan:
-  `git mv apps/<app>/plans/<plan-name>.md apps/<app>/plans/done/<plan-name>.md`
-- Fill in `Outcomes & Retrospective` first.
-- Update the PR body link to point at the `done/` path.
+- ExecPlans are org pages, never files in a repo.
+- If this PR completes an ExecPlan, fill in `Outcomes & Retrospective`, mark it done and republish
+  it with `superset pages publish <source>.html --label "done"`.
+- Never link, quote or name the plan in this public PR.
 - Skip if there is no ExecPlan or it spans multiple PRs.
 
 ## 5. Stage and commit changes
@@ -160,7 +164,6 @@ Use **High-risk/Complex** when any of these are true:
 ## Standard PR template
 
     **Links (optional)**
-    - ExecPlan: `apps/<app>/plans/<plan-name>.md`
     - Issue: <link>
 
     ## Summary
@@ -187,7 +190,6 @@ Use **High-risk/Complex** when any of these are true:
     - `bun run typecheck` (required)
     - `bun run lint` (required)
     - `bun test <suite-or-file>` (when touching logic)
-    - `bun run lint:check-node-imports` (when touching Desktop renderer/shared)
     - `bun turbo run build --filter=@superset/desktop` (when touching Desktop)
 
     ## Design Decisions (optional)
@@ -209,7 +211,6 @@ Use **High-risk/Complex** when any of these are true:
 For PRs bundling multiple features, use Part headers to organize (like PR #559):
 
     **Links**
-    - ExecPlan: `apps/<app>/plans/<plan-name>.md`
     - Issue: <link>
 
     ## Summary
@@ -282,7 +283,6 @@ For PRs bundling multiple features, use Part headers to organize (like PR #559):
     - `bun run typecheck` (required)
     - `bun run lint` (required)
     - `bun test` (required)
-    - `bun run lint:check-node-imports` (when touching Desktop renderer/shared)
     - `bun turbo run build --filter=@superset/desktop` (when touching Desktop)
 
     ## Design Decisions
@@ -326,7 +326,7 @@ Use these as templates for the Manual QA Checklist section. Pick categories appr
 - [ ] App launches without errors
 - [ ] No console errors in DevTools (main + renderer)
 - [ ] Feature works after app restart
-- [ ] Ran `bun run lint:check-node-imports` (no Node.js in renderer)
+- [ ] No Node.js imports in `apps/desktop/src/renderer/`
 
 ### tRPC over Electron IPC
 - [ ] tRPC router changes validated from renderer call-sites
@@ -475,13 +475,9 @@ Use these as templates for the Manual QA Checklist section. Pick categories appr
 - **Keyboard shortcuts table** for changes that add shortcuts.
 - **Decision tables** for changes with multiple trade-offs.
 - **Files changed summary** for large PRs (helps reviewers navigate).
-- **Plan deltas** when an ExecPlan exists (what deviated and why).
 - **"How to review" hints** for large diffs (suggested review order, key files to focus on).
 
 # Example (Standard - Desktop Feature)
-
-    **Links**
-    - ExecPlan: `apps/desktop/plans/done/workspace-sidebar-exec-plan.md`
 
     ## Summary
     - Add configurable workspace navigation sidebar as alternative to top bar tabs.
@@ -523,7 +519,6 @@ Use these as templates for the Manual QA Checklist section. Pick categories appr
     ## Testing
     - `bun run typecheck`
     - `bun run lint`
-    - `bun run lint:check-node-imports`
     - Manual testing in dev mode
 
     ## Design Decisions

@@ -4,7 +4,7 @@ import { withUniwind } from "uniwind";
 import { TextClassContext } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
-type IconProps = LucideProps & {
+type IconProps = Omit<LucideProps, "style"> & {
 	as: LucideIcon;
 } & React.RefAttributes<LucideIcon>;
 

@@ -1,21 +1,33 @@
+import { Trans } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDragLayer } from "react-dnd";
 import { useStore } from "zustand";
 import { isPaneInLinkedStore } from "../../../core/transfer";
 import type { Pane, Tab as TabType } from "../../../types";
+import {
+	PaneAppearanceContext,
+	PaneFlushContext,
+} from "../../hooks/usePaneAppearance";
+import { PaneAreaFocusedContext } from "../../hooks/usePaneAreaFocused";
+import { PaneAsideRenderContext } from "../../hooks/usePaneAside";
 import type { WorkspaceProps } from "../../types";
+import { EmptyAreaDropZone } from "./components/EmptyAreaDropZone";
 import { KeptTab } from "./components/KeptTab";
 import { Tab } from "./components/Tab";
 import { TabBar } from "./components/TabBar";
 import { TAB_DRAG_TYPE } from "./components/TabBar/components/TabItem";
 import { useWorkspaceInteractionState } from "./hooks/useWorkspaceInteractionState";
+import { keepFocusAfterClose } from "./utils/keepFocusAfterClose";
 import { type KeptTabEntry, nextKeptTabs } from "./utils/nextKeptTabs";
 import { notifyClosedPanes } from "./utils/notifyClosedPanes";
 
 const NO_KEPT_TABS: readonly KeptTabEntry[] = [];
 
 export function Workspace<TData>({
+	appearance = "default",
+	flush = false,
+	isFocused = true,
 	store,
 	registry,
 	className,
@@ -23,6 +35,7 @@ export function Workspace<TData>({
 	renderTabIcon,
 	isPreviewTab,
 	renameTabs = true,
+	onTabRenamed,
 	onTabClick,
 	renderEmptyState,
 	renderAddTabMenu,
@@ -30,6 +43,10 @@ export function Workspace<TData>({
 	renderTabBarLeading,
 	renderTabBarTrailing,
 	renderBelowTabBar,
+	tabBarClassName,
+	tabBarDragGutter,
+	renderTabBar,
+	renderPaneAside,
 	onBeforeCloseTab,
 	onAfterCloseTab,
 	onInteractionStateChange,
@@ -106,6 +123,7 @@ export function Workspace<TData>({
 	useEffect(
 		() =>
 			store.getState().subscribePaneClose((panes) => {
+				keepFocusAfterClose(store);
 				notifyClosedPanes(panes, registry);
 			}),
 		[store, registry],
@@ -144,90 +162,113 @@ export function Workspace<TData>({
 		}
 	};
 
+	const tabBar = (
+		<TabBar
+			className={tabBarClassName}
+			dragGutter={tabBarDragGutter}
+			store={store}
+			tabs={tabs}
+			registry={registry}
+			activeTabId={activeTabId}
+			onSelectTab={(tabId) => store.getState().setActiveTab(tabId)}
+			onCloseTab={closeTab}
+			onCloseOtherTabs={async (tabId) => {
+				for (const tab of tabs) {
+					if (tab.id !== tabId) await closeTab(tab.id);
+				}
+			}}
+			onCloseAllTabs={async () => {
+				for (const tab of tabs) {
+					await closeTab(tab.id);
+				}
+			}}
+			onRenameTab={
+				renameTabs
+					? (tabId, title) => {
+							const state = store.getState();
+							const tab = state.tabs.find((t) => t.id === tabId);
+							state.setTabTitleOverride({ tabId, titleOverride: title });
+							if (tab) onTabRenamed?.(tab, title);
+						}
+					: undefined
+			}
+			onTabClick={onTabClick}
+			isPreviewTab={isPreviewTab}
+			onReorderTab={(tabId, toIndex) =>
+				store.getState().reorderTab({ tabId, toIndex })
+			}
+			onMovePaneToNewTab={(paneId, toIndex) =>
+				store.getState().movePaneToNewTab({ paneId, toIndex })
+			}
+			renderTabIcon={renderTabIcon}
+			renderAddTabMenu={renderAddTabMenu}
+			onAddTab={onAddTab}
+			renderTabBarLeading={renderTabBarLeading}
+			renderTabBarTrailing={renderTabBarTrailing}
+			renderTabAccessory={renderTabAccessory}
+		/>
+	);
+
 	return (
-		<div
-			className={cn(
-				"flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden bg-background text-foreground",
-				className,
-			)}
-		>
-			<TabBar
-				store={store}
-				tabs={tabs}
-				registry={registry}
-				activeTabId={activeTabId}
-				onSelectTab={(tabId) => store.getState().setActiveTab(tabId)}
-				onCloseTab={closeTab}
-				onCloseOtherTabs={async (tabId) => {
-					for (const tab of tabs) {
-						if (tab.id !== tabId) await closeTab(tab.id);
-					}
-				}}
-				onCloseAllTabs={async () => {
-					for (const tab of tabs) {
-						await closeTab(tab.id);
-					}
-				}}
-				onRenameTab={
-					renameTabs
-						? (tabId, title) =>
-								store
-									.getState()
-									.setTabTitleOverride({ tabId, titleOverride: title })
-						: undefined
-				}
-				onTabClick={onTabClick}
-				isPreviewTab={isPreviewTab}
-				onReorderTab={(tabId, toIndex) =>
-					store.getState().reorderTab({ tabId, toIndex })
-				}
-				onMovePaneToNewTab={(paneId, toIndex) =>
-					store.getState().movePaneToNewTab({ paneId, toIndex })
-				}
-				renderTabIcon={renderTabIcon}
-				renderAddTabMenu={renderAddTabMenu}
-				onAddTab={onAddTab}
-				renderTabBarLeading={renderTabBarLeading}
-				renderTabBarTrailing={renderTabBarTrailing}
-				renderTabAccessory={renderTabAccessory}
-			/>
-			{renderBelowTabBar?.()}
-			{keepAliveTabs > 0 ? (
-				<div className="relative min-h-0 min-w-0 flex-1">
-					{mountedTabs.map((tab) => (
-						<KeptTab
-							key={tab.id}
-							isVisible={tab.id === displayedTab?.id}
-							store={store}
-							tab={tab}
-							registry={registry}
-							paneActions={paneActions}
-							contextMenuActions={contextMenuActions}
-							onPaneError={onPaneError}
-							onSplitResizeDragging={onSplitResizeDragging}
-						/>
-					))}
-					{!displayedTab && (
-						<div className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-							{renderEmptyState?.() ?? "No tabs open"}
+		<PaneAppearanceContext.Provider value={appearance}>
+			<PaneFlushContext.Provider value={flush}>
+				<PaneAreaFocusedContext.Provider value={isFocused}>
+					<PaneAsideRenderContext.Provider value={renderPaneAside}>
+						<div
+							className={cn(
+								"flex h-full w-full min-h-0 min-w-0 flex-col overflow-hidden text-foreground",
+								appearance !== "cards" && "bg-background",
+								className,
+							)}
+						>
+							{renderTabBar ? renderTabBar(tabBar) : tabBar}
+							{renderBelowTabBar?.()}
+							{keepAliveTabs > 0 ? (
+								<div className="relative min-h-0 min-w-0 flex-1">
+									{mountedTabs.map((tab) => (
+										<KeptTab
+											key={tab.id}
+											isVisible={tab.id === displayedTab?.id}
+											store={store}
+											tab={tab}
+											registry={registry}
+											paneActions={paneActions}
+											contextMenuActions={contextMenuActions}
+											onPaneError={onPaneError}
+											onSplitResizeDragging={onSplitResizeDragging}
+										/>
+									))}
+									{!displayedTab && (
+										<EmptyAreaDropZone
+											store={store}
+											className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground"
+										>
+											{renderEmptyState?.() ?? <Trans>No tabs open</Trans>}
+										</EmptyAreaDropZone>
+									)}
+								</div>
+							) : displayedTab ? (
+								<Tab
+									store={store}
+									tab={displayedTab}
+									registry={registry}
+									paneActions={paneActions}
+									contextMenuActions={contextMenuActions}
+									onPaneError={onPaneError}
+									onSplitResizeDragging={onSplitResizeDragging}
+								/>
+							) : (
+								<EmptyAreaDropZone
+									store={store}
+									className="flex min-h-0 min-w-0 flex-1 items-center justify-center text-sm text-muted-foreground"
+								>
+									{renderEmptyState?.() ?? <Trans>No tabs open</Trans>}
+								</EmptyAreaDropZone>
+							)}
 						</div>
-					)}
-				</div>
-			) : displayedTab ? (
-				<Tab
-					store={store}
-					tab={displayedTab}
-					registry={registry}
-					paneActions={paneActions}
-					contextMenuActions={contextMenuActions}
-					onPaneError={onPaneError}
-					onSplitResizeDragging={onSplitResizeDragging}
-				/>
-			) : (
-				<div className="flex min-h-0 min-w-0 flex-1 items-center justify-center text-sm text-muted-foreground">
-					{renderEmptyState?.() ?? "No tabs open"}
-				</div>
-			)}
-		</div>
+					</PaneAsideRenderContext.Provider>
+				</PaneAreaFocusedContext.Provider>
+			</PaneFlushContext.Provider>
+		</PaneAppearanceContext.Provider>
 	);
 }

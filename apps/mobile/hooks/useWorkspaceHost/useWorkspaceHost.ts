@@ -1,5 +1,6 @@
-import { useQueries } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useEffectEvent, useMemo } from "react";
 import {
 	type CloudWorkspaceRow,
 	useCloudWorkspaces,
@@ -7,7 +8,10 @@ import {
 import {
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceRow,
+	ownWorkspaceRefetchInterval,
+	shareEqualRows,
 } from "@/hooks/useHostWorkspaces";
+import { useIsScreenVisible } from "@/hooks/useIsScreenVisible";
 import { type OrgHost, useOrgHosts } from "@/hooks/useOrgHosts";
 import { type SandboxTarget, useSandboxAccess } from "@/hooks/useSandboxAccess";
 import {
@@ -22,10 +26,11 @@ const SANDBOX_REFETCH_INTERVAL_MS = 30_000;
  * workspace's id: the sandbox reports the machine id of the container it
  * happens to run in, which addresses nothing from here.
  */
-function sandboxWorkspacesQuery(target: SandboxTarget) {
+function sandboxWorkspacesQuery(target: SandboxTarget, organizationId: string) {
 	return {
-		queryKey: getHostWorkspacesQueryKey(target.workspaceId, target.url),
+		queryKey: getHostWorkspacesQueryKey(target.workspaceId, organizationId),
 		refetchInterval: SANDBOX_REFETCH_INTERVAL_MS,
+		structuralSharing: shareEqualRows,
 		retry: 1,
 		networkMode: "always" as const,
 		queryFn: async (): Promise<HostWorkspaceRow[]> => {
@@ -51,6 +56,7 @@ export interface WorkspaceHostResult {
 	sandboxWaking: boolean;
 	sandboxRefusal: string | null;
 	retrySandbox: () => void;
+	sandboxRetrying: boolean;
 	/** True while no host has answered yet. */
 	isResolving: boolean;
 }
@@ -66,8 +72,10 @@ export interface WorkspaceHostResult {
  */
 export function useWorkspaceHost(
 	workspaceId: string | null,
+	{ refresh = false }: { refresh?: boolean } = {},
 ): WorkspaceHostResult {
 	const { hosts, query: hostsQuery } = useOrgHosts();
+	const polling = useIsScreenVisible() && refresh;
 
 	const { workspaces: cloudRows, isReady: cloudReady } = useCloudWorkspaces();
 	const cloud = useMemo(
@@ -80,6 +88,7 @@ export function useWorkspaceHost(
 		isWaking: sandboxWaking,
 		refusalMessage: sandboxRefusal,
 		retry: retrySandbox,
+		retrying: sandboxRetrying,
 	} = useSandboxAccess(cloud);
 
 	const targets = useMemo(
@@ -95,13 +104,43 @@ export function useWorkspaceHost(
 		[cloud, hosts],
 	);
 
+	const queryClient = useQueryClient();
+	const refetchStaleOwnList = useEffectEvent(() => {
+		for (const { host } of targets) {
+			void queryClient.refetchQueries(
+				{
+					queryKey: getHostWorkspacesQueryKey(
+						host.machineId,
+						host.organizationId,
+					),
+					stale: true,
+					predicate: (query) =>
+						(query.state.data as HostWorkspaceRow[] | undefined)?.some(
+							(row) => row.id === workspaceId,
+						) ?? false,
+				},
+				{ cancelRefetch: false },
+			);
+		}
+	});
+	useEffect(() => {
+		if (polling) refetchStaleOwnList();
+	}, [polling]);
+
 	const queries = useQueries({
 		queries: [
-			...(sandbox ? [sandboxWorkspacesQuery(sandbox)] : []),
+			...(sandbox && cloud
+				? [sandboxWorkspacesQuery(sandbox, cloud.organizationId)]
+				: []),
 			...targets.map(({ host, hostUrl }) => ({
-				queryKey: getHostWorkspacesQueryKey(host.machineId, hostUrl),
+				queryKey: getHostWorkspacesQueryKey(
+					host.machineId,
+					host.organizationId,
+				),
 				enabled: workspaceId !== null,
 				staleTime: 30_000,
+				structuralSharing: shareEqualRows,
+				refetchInterval: ownWorkspaceRefetchInterval(workspaceId, polling),
 				retry: 1,
 				networkMode: "always" as const,
 				queryFn: async (): Promise<HostWorkspaceRow[]> =>
@@ -127,6 +166,7 @@ export function useWorkspaceHost(
 						version: null,
 						platform: null,
 						installSource: null,
+						allowCloudWorkspaces: false,
 						// A sandbox is reachable or it isn't; there is no offline
 						// device behind it to report on.
 						isOnline: true,
@@ -143,7 +183,8 @@ export function useWorkspaceHost(
 					retrySandbox();
 					void served?.refetch();
 				},
-				isResolving: !host && cloud.status === "ready",
+				sandboxRetrying,
+				isResolving: !host && isLiveCloudWorkspaceStatus(cloud.status),
 			};
 		}
 		let workspace: HostWorkspaceRow | null = null;
@@ -169,6 +210,7 @@ export function useWorkspaceHost(
 			sandboxWaking: false,
 			sandboxRefusal: null,
 			retrySandbox,
+			sandboxRetrying: false,
 			isResolving,
 		};
 	}, [
@@ -178,6 +220,7 @@ export function useWorkspaceHost(
 		sandboxWaking,
 		sandboxRefusal,
 		retrySandbox,
+		sandboxRetrying,
 		targets,
 		queries,
 		workspaceId,

@@ -1,15 +1,18 @@
 import { readFileSync } from "node:fs";
 import { boolean, CLIError, string } from "@superset/cli-framework";
 import { MACHINE_SIZES } from "@superset/shared/billing";
+import { automationsCreate } from "@superset/tools/operations/automations/create";
 import { command } from "../../../lib/command";
 import { resolveHostFilter } from "../../../lib/host-target";
-import { formatAutomationDate } from "../format";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { resolveAutomationTarget } from "../resolveAutomationTarget";
 import {
 	refuseHostFlagsForCloud,
 	resolveCloudAutomationTarget,
+	splitCloudHost,
 } from "../resolveCloudAutomationTarget";
 import { resolveTriggers } from "../resolveTriggers";
+import { toIsoDateTime } from "../toIsoDateTime";
 
 const DEFAULT_TIMEZONE =
 	Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
@@ -27,7 +30,7 @@ export default command({
 			"Trigger set as a JSON array, for event triggers (Slack, GitHub, Linear, ...). See --triggers-file",
 		),
 		triggersFile: string().desc(
-			"Path to a JSON file holding the trigger set. Run `superset automations trigger-options --group slack` to resolve the ids a scope filters on",
+			"Path to a JSON file holding the trigger set. Run `paradev automations trigger-options --group slack` to resolve the ids a scope filters on",
 		),
 		timezone: string().desc(`IANA timezone (default: host TZ, else UTC)`),
 		dtstart: string().desc("ISO 8601 start anchor (default: now)"),
@@ -49,10 +52,10 @@ export default command({
 				"Machine size of each run's new cloud workspace: `small`, `medium` (the default) or `large`; `xlarge` and `2xlarge` where your plan includes them. Implies --cloud",
 			),
 		continueSession: boolean().desc(
-			"Deliver each run's prompt into the agent session the previous run left, instead of starting another. Requires --workspace",
+			"Deliver each run's prompt into the agent session the previous run left, instead of starting another. Without --workspace, the first run's workspace is kept for the next runs",
 		),
 		host: string().desc(
-			"Host the target project/workspace lives on (default: this machine)",
+			"Host the target project/workspace lives on, or `cloud` for --cloud (default: this machine)",
 		),
 		local: boolean().desc("Run the automation on this machine (the default)"),
 		agent: string()
@@ -63,6 +66,9 @@ export default command({
 			.desc(
 				"Workspace tag applied to each run's created workspace. Repeatable. Each tag files the workspace into a sidebar folder of the same name",
 			),
+		group: string().desc(
+			"Group the automation is listed under in the automations table",
+		),
 	},
 	run: async ({ ctx, options }) => {
 		const prompt = options.prompt
@@ -82,16 +88,21 @@ export default command({
 			);
 		}
 
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
-		}
+		const tools = createCliToolContext(ctx, {
+			host: undefined,
+			local: undefined,
+		});
+		const { organizationId } = tools;
+		const hostFlag = splitCloudHost(options.host);
 		const cloud = Boolean(
-			options.cloud || options.environment || options.machineSize,
+			options.cloud ||
+				hostFlag.cloud ||
+				options.environment ||
+				options.machineSize,
 		);
 		if (cloud) {
 			refuseHostFlagsForCloud({
-				"--host": options.host,
+				"--host": hostFlag.host,
 				"--local": options.local,
 				"--project": options.project,
 				"--tag": options.tag?.length ? options.tag : undefined,
@@ -114,7 +125,7 @@ export default command({
 						userJwt: ctx.bearer,
 						api: ctx.api,
 						hostId: resolveHostFilter({
-							host: options.host ?? undefined,
+							host: hostFlag.host,
 							local: options.local ?? undefined,
 						}),
 						workspaceId: options.workspace ?? undefined,
@@ -123,30 +134,31 @@ export default command({
 					v2WorkspaceId: options.workspace ?? undefined,
 				};
 
-		const result = await ctx.api.automation.create.mutate({
-			name: options.name,
-			prompt,
-			agent: options.agent,
-			...target,
-			continueAgentSession: options.continueSession ?? undefined,
-			...(options.machineSize ? { machineSize: options.machineSize } : {}),
-			rrule: options.rrule ?? undefined,
-			dtstart: options.dtstart ? new Date(options.dtstart) : undefined,
-			timezone: options.timezone ?? DEFAULT_TIMEZONE,
-			...(triggers ? { triggers } : {}),
-			...(options.tag?.length ? { tags: options.tag } : {}),
-		});
-
-		const schedule = result.nextRunAt
-			? `\nNext run: ${formatAutomationDate(result.nextRunAt, result.timezone)}`
-			: "";
+		const { data, message } = await runOperation(
+			automationsCreate,
+			{
+				name: options.name,
+				prompt,
+				agent: options.agent,
+				...target,
+				continueAgentSession: options.continueSession ?? undefined,
+				...(options.machineSize ? { machineSize: options.machineSize } : {}),
+				rrule: options.rrule ?? undefined,
+				dtstart: toIsoDateTime(options.dtstart),
+				timezone: options.timezone ?? DEFAULT_TIMEZONE,
+				...(triggers ? { triggers } : {}),
+				...(options.tag?.length ? { tags: options.tag } : {}),
+				...(options.group ? { group: options.group } : {}),
+			},
+			tools,
+		);
+		if (!cloudTarget || !message) return { data, message };
+		const [created, ...schedule] = message.split("\n");
 		return {
-			data: result,
-			message:
-				[
-					`Created automation "${result.name}" (${result.id})`,
-					...(cloudTarget ? [`Runs ${cloudTarget.placement}`] : []),
-				].join("\n") + schedule,
+			data,
+			message: [created, `Runs ${cloudTarget.placement}`, ...schedule].join(
+				"\n",
+			),
 		};
 	},
 });

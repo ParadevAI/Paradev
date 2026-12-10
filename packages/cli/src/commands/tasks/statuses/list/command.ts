@@ -1,11 +1,11 @@
-import { CLIError, string, table } from "@superset/cli-framework";
+import { string, table } from "@superset/cli-framework";
+import { tasksStatusesList } from "@superset/tools/operations/tasks/statuses-list";
 import { command } from "../../../../lib/command";
-import { linearTeam, linearWorkspace } from "../../linear";
 import {
-	requireOrganizationId,
-	resolveTracker,
-	trackerOption,
-} from "../../tracker";
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
+import { trackerOption } from "../../tracker";
 
 export default command({
 	description: "List task statuses in the active organization",
@@ -28,18 +28,17 @@ export default command({
 				);
 	},
 	run: async ({ ctx, options }) => {
-		if ((await resolveTracker(ctx, options.tracker)) === "linear") {
-			const workspace = await linearWorkspace(ctx, requireOrganizationId(ctx));
-			const teams = options.team
-				? [linearTeam(workspace, options.team)]
-				: workspace.teams;
-			return teams.flatMap((team) =>
-				team.states.map((state) => ({ team: team.key, ...state })),
-			);
-		}
-		if (options.team) {
-			throw new CLIError("Paradev statuses are shared by every team");
-		}
-		return ctx.api.task.statuses.list.query();
+		const { data } = await runOperation(
+			tasksStatusesList,
+			{
+				tracker:
+					options.tracker === "superset" || options.tracker === "linear"
+						? options.tracker
+						: undefined,
+				team: options.team ?? undefined,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
+		return data.statuses;
 	},
 });

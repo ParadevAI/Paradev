@@ -255,7 +255,7 @@ describe("probeIdentity", () => {
 			"tools/call",
 			"[DELETE]",
 		]);
-		expect(calls[2]?.params?.name).toBe("execute_sentry_tool");
+		expect(calls[2]?.params?.name).toBe("whoami");
 		expect(calls[1]?.protocolHeader).toBe("2025-06-18");
 		expect(calls[2]?.protocolHeader).toBe("2025-06-18");
 		expect(identity.account).toEqual({ id: "42", label: "h@tegon.ai" });
@@ -350,6 +350,56 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "org-cold-bar", label: "Tegon" });
 	});
 
+	test("peec_mcp reads the first project from a columnar result", async () => {
+		const projects = {
+			columns: ["id", "name", "status"],
+			rows: [["or_7499a251", "Tegon", "ACTIVE"]],
+			rowCount: 1,
+		};
+		const calls: { method?: string; name?: string; auth: string | null }[] = [];
+		globalThis.fetch = (async (_url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string };
+					})
+				: {};
+			calls.push({
+				method: body.method,
+				name: body.params?.name,
+				auth: new Headers(init.headers).get("Authorization"),
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method === "tools/call"
+					? { content: [{ type: "text", text: JSON.stringify(projects) }] }
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: { "Content-Type": "application/json" },
+				},
+			);
+		}) as unknown as typeof fetch;
+
+		const identity = await probeIdentity(
+			"peec_mcp",
+			connectorMethod(requireConnector("peec_mcp")),
+			"peec-test",
+		);
+
+		expect(calls[2]).toEqual({
+			method: "tools/call",
+			name: "list_projects",
+			auth: "Bearer peec-test",
+		});
+		expect(identity.account).toEqual({ id: "or_7499a251", label: "Tegon" });
+		expect(identity.user).toEqual({ id: "or_7499a251", label: "Tegon" });
+	});
+
 	test("posthog_mcp asks the authorization server's userinfo endpoint", async () => {
 		const calls = respond({ sub: "user_01", email: "h@tegon.ai" });
 
@@ -368,6 +418,228 @@ describe("probeIdentity", () => {
 		]);
 		expect(identity.account).toEqual({ id: "user_01", label: "h@tegon.ai" });
 		expect(identity.user).toEqual({ id: "user_01", label: "h@tegon.ai" });
+	});
+
+	test("sazabi_mcp asks Sazabi's userinfo endpoint after OAuth", async () => {
+		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
+
+		const identity = await probeIdentity(
+			"sazabi_mcp",
+			connectorMethod(requireConnector("sazabi_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.platform.sazabi.com/api/auth/oauth2/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+	});
+
+	test("axiom_mcp asks Axiom's userinfo endpoint after OAuth", async () => {
+		const calls = respond({ sub: "usr_01", email: "h@tegon.ai" });
+
+		const identity = await probeIdentity(
+			"axiom_mcp",
+			connectorMethod(requireConnector("axiom_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://authorization.axiom.co/oauth2/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
+	});
+
+	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
+		const calls = respond({
+			credentialType: "secret",
+			organization: { id: "org_01", name: "Tegon", slug: "tegon" },
+			keyName: "paradev",
+			projectId: null,
+		});
+
+		const identity = await probeIdentity(
+			"sazabi_mcp",
+			connectorMethod(requireConnector("sazabi_mcp"), "api_key"),
+			"sk-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.sazabi.com/v1/me",
+				method: "GET",
+				auth: "Bearer sk-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "org_01", label: "Tegon" });
+		expect(identity.user).toEqual({ id: "org_01", label: "paradev" });
+	});
+
+	test("inngest_mcp reads the account under data", async () => {
+		const calls = respond({
+			data: { id: "acct_01", email: "h@tegon.ai", name: "Tegon" },
+			metadata: {},
+		});
+
+		const identity = await probeIdentity(
+			"inngest_mcp",
+			connectorMethod(requireConnector("inngest_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.inngest.com/v2/account",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "acct_01", label: "Tegon" });
+		expect(identity.user).toEqual({ id: "acct_01", label: "h@tegon.ai" });
+	});
+
+	test("supabase_mcp reads the authorized organization", async () => {
+		const calls = respond([{ id: "org_01", name: "Tegon" }]);
+
+		const identity = await probeIdentity(
+			"supabase_mcp",
+			connectorMethod(requireConnector("supabase_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://api.supabase.com/v1/organizations",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "org_01", label: "Tegon" });
+		expect(identity.user).toEqual({ id: "org_01", label: "Tegon" });
+	});
+
+	test("planetscale_mcp keys on email, since PlanetScale's sub is pairwise per client", async () => {
+		const calls = respond({ sub: "pairwise_01", email: "h@paradev.com" });
+
+		const identity = await probeIdentity(
+			"planetscale_mcp",
+			connectorMethod(requireConnector("planetscale_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://auth.planetscale.com/oauth/userinfo",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({
+			id: "h@paradev.com",
+			label: "h@paradev.com",
+		});
+		expect(identity.user).toEqual({
+			id: "h@paradev.com",
+			label: "h@paradev.com",
+		});
+	});
+
+	test("traceroot_mcp names an OAuth grant's project and person from /whoami/check", async () => {
+		const calls = respond({
+			kind: "oauth",
+			project_id: "p_123",
+			project_name: "Checkout agent",
+			project_url: "https://app.traceroot.ai/projects/p_123/home",
+			identity: {
+				user_id: "u_123",
+				name: "Hana",
+				email: "h@paradev.com",
+				api_key_name: null,
+			},
+		});
+
+		const identity = await probeIdentity(
+			"traceroot_mcp",
+			connectorMethod(requireConnector("traceroot_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://app.traceroot.ai/api/v1/public/whoami/check",
+				method: "GET",
+				auth: "Bearer oauth-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "p_123", label: "Checkout agent" });
+		expect(identity.user).toEqual({ id: "u_123", label: "h@paradev.com" });
+	});
+
+	test("traceroot_mcp names an API key's project and key from /whoami/check", async () => {
+		const calls = respond({
+			kind: "api_key",
+			project_id: "p_123",
+			project_name: "Checkout agent",
+			project_url: "https://app.traceroot.ai/projects/p_123/home",
+			identity: {
+				user_id: null,
+				name: null,
+				email: null,
+				api_key_name: "paradev",
+			},
+		});
+
+		const identity = await probeIdentity(
+			"traceroot_mcp",
+			connectorMethod(requireConnector("traceroot_mcp"), "api_key"),
+			"tr-test",
+		);
+
+		expect(calls).toEqual([
+			{
+				url: "https://app.traceroot.ai/api/v1/public/whoami/check",
+				method: "GET",
+				auth: "Bearer tr-test",
+			},
+		]);
+		expect(identity.account).toEqual({ id: "p_123", label: "Checkout agent" });
+		expect(identity.user).toEqual({ id: "p_123", label: "paradev" });
+	});
+
+	test("firecrawl_mcp takes the team and user from the token response", async () => {
+		const identity = await probeIdentity(
+			"firecrawl_mcp",
+			connectorMethod(requireConnector("firecrawl_mcp")),
+			"fco_test",
+			undefined,
+			{ access_token: "fco_test", team_id: "team_01", user_id: "user_01" },
+		);
+
+		expect(identity.account).toEqual({ id: "team_01", label: null });
+		expect(identity.user).toEqual({ id: "user_01", label: null });
+	});
+
+	test("ahrefs_mcp keys on token_type, the one field a token response must carry", async () => {
+		const identity = await probeIdentity(
+			"ahrefs_mcp",
+			connectorMethod(requireConnector("ahrefs_mcp")),
+			"ahrefs_test",
+			undefined,
+			{ access_token: "ahrefs_test", token_type: "Bearer" },
+		);
+
+		expect(identity.account).toEqual({ id: "Bearer", label: null });
+		expect(identity.user).toEqual({ id: "Bearer", label: null });
 	});
 
 	test("stripe survives an account with no name", async () => {
@@ -684,10 +956,10 @@ describe("authorization response issuer (RFC 9207)", () => {
 
 describe("authorizeUrl for a dynamic client", () => {
 	const realFetch = globalThis.fetch;
-	const realBase = process.env.PLUGIN_CLIENT_METADATA_BASE_URL;
+	const realBrowser = process.env.BROWSER_API_URL;
 
 	beforeEach(() => {
-		process.env.PLUGIN_CLIENT_METADATA_BASE_URL = "https://api.test";
+		process.env.BROWSER_API_URL = "https://api.test";
 		const routes: Record<string, unknown> = {
 			"https://mcp.granola.ai/.well-known/oauth-protected-resource/mcp": {
 				resource: "https://mcp.granola.ai/mcp",
@@ -738,9 +1010,8 @@ describe("authorizeUrl for a dynamic client", () => {
 
 	afterEach(() => {
 		globalThis.fetch = realFetch;
-		if (realBase === undefined)
-			delete process.env.PLUGIN_CLIENT_METADATA_BASE_URL;
-		else process.env.PLUGIN_CLIENT_METADATA_BASE_URL = realBase;
+		if (realBrowser === undefined) delete process.env.BROWSER_API_URL;
+		else process.env.BROWSER_API_URL = realBrowser;
 	});
 
 	test("granola_mcp names the resource and asks for its scopes", async () => {

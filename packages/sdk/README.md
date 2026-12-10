@@ -1,6 +1,6 @@
 # Paradev TypeScript SDK
 
-Typed wrapper around the Paradev API for cloud workspaces: sandboxes Paradev runs for your organization, and the terminals and agents inside them. Follows the [`superset` CLI](https://docs.paradev.com/cli/getting-started) — same procedures, same shapes.
+Typed wrapper around the Paradev API for cloud workspaces: sandboxes Paradev runs for your organization, and the terminals and agents inside them. Follows the [`paradev` CLI](https://docs.paradev.com/cli/getting-started) — same procedures, same shapes.
 
 Full docs: **<https://docs.paradev.com/sdk/getting-started>**
 
@@ -14,11 +14,11 @@ npm install @superset_sh/sdk
 ## Quickstart
 
 ```ts
-import Superset from '@superset_sh/sdk';
+import Paradev from '@superset_sh/sdk';
 
-const client = new Superset({
-  apiKey: process.env.SUPERSET_API_KEY,             // sk_live_…
-  organizationId: process.env.SUPERSET_ORGANIZATION_ID, // required for most resources
+const client = new Paradev({
+  apiKey: process.env.PARADEV_API_KEY,             // sk_live_…
+  organizationId: process.env.PARADEV_ORGANIZATION_ID, // required for most resources
 });
 
 // Start a cloud workspace from an environment, with an agent on first boot
@@ -28,7 +28,7 @@ const workspace = await client.workspaces.create({
   prompt: 'Fix the flaky login test',
 });
 
-// Provisioning runs in the background: wait for `ready`
+// Provisioning runs in the background: wait for it to finish
 let current = workspace;
 while (current.status === 'provisioning') {
   await new Promise((resolve) => setTimeout(resolve, 5_000));
@@ -36,7 +36,7 @@ while (current.status === 'provisioning') {
   if (!next) throw new Error('Workspace was deleted');
   current = next;
 }
-if (current.status !== 'ready') throw new Error(`Workspace is ${current.status}`);
+if (current.status === 'failed') throw new Error('Workspace failed to start');
 
 // Drive it: open a terminal, launch another agent, read its screen
 const { terminalId } = await client.terminals.create({ workspaceId: workspace.id, command: 'bun test' });
@@ -51,14 +51,16 @@ await client.tasks.update({ id: task.id, statusId: '<uuid>' });
 await client.workspaces.delete(workspace.id);
 ```
 
-Both `apiKey` and `organizationId` are picked up automatically from `SUPERSET_API_KEY` / `SUPERSET_ORGANIZATION_ID` environment variables — you can omit them in the constructor.
+Both `apiKey` and `organizationId` are picked up automatically from `PARADEV_API_KEY` / `PARADEV_ORGANIZATION_ID` environment variables — you can omit them in the constructor.
 
-Find your `organizationId` via `superset organization list` in the CLI, or in the URL of any org dashboard.
+`Superset` and `SupersetError` are deprecated aliases of `Paradev` and `ParadevError`, so existing code keeps working. The variables the SDK reads (`PARADEV_API_KEY`, `PARADEV_ORGANIZATION_ID`, `PARADEV_BASE_URL`, `PARADEV_LOG`, `PARADEV_CUSTOM_HEADERS`, `PARADEV_TELEMETRY`) fall back to their `SUPERSET_*` names when they are not set.
+
+Find your `organizationId` via `paradev organization list` in the CLI, or in the URL of any org dashboard.
 
 ## Configuration
 
 ```ts
-const client = new Superset({
+const client = new Paradev({
   apiKey: 'sk_live_…',
   organizationId: '…',
   baseURL: 'https://api.superset.sh',     // override for staging / self-hosted
@@ -87,8 +89,8 @@ try {
 
 Most methods hit `api.superset.sh` directly. `terminals.*` and `agents.create` run inside a workspace's sandbox: the SDK asks the API for a short-lived ticket for that workspace (waking its sandbox if it had stopped), caches it, and calls the sandbox through Paradev's gate with it. Your API key is only ever sent to the API.
 
-The workspace must be `ready`; otherwise the ticket request fails with a `412`.
+The workspace must be `awake` or `asleep`; otherwise the ticket request fails with a `412`.
 
 ## License
 
-Apache-2.0
+MIT

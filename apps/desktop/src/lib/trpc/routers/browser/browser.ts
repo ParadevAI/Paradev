@@ -3,14 +3,21 @@ import { session } from "electron";
 import {
 	type BrowserOpenRequest,
 	browserManager,
+	guestUrlOrBlank,
 } from "main/lib/browser/browser-manager";
+import { clearPaneData } from "main/lib/browser/clear-pane-data";
+import { type PaneViewEvent, paneViews } from "main/lib/browser/pane-views";
 import { screenshotManager } from "main/lib/screenshot-manager";
+import { BROWSER_PARTITION, BROWSER_ZOOM } from "shared/constants";
 import type { ForwardedKey } from "shared/hotkey-chord";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
+import { createBrowserExtensionsRouter } from "./extensions";
 
 export const createBrowserRouter = () => {
 	return router({
+		extensions: createBrowserExtensionsRouter(),
+
 		register: publicProcedure
 			.input(
 				z.object({
@@ -34,8 +41,148 @@ export const createBrowserRouter = () => {
 			.input(z.object({ paneId: z.string() }))
 			.mutation(({ input }) => {
 				browserManager.unregister(input.paneId);
+				paneViews.destroy(input.paneId);
 				return { success: true };
 			}),
+
+		createView: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					url: z.string(),
+					workspaceId: z.string().optional(),
+				}),
+			)
+			.mutation(({ input, ctx }) => {
+				if (!ctx.senderWindow) return { webContentsId: null };
+				const webContentsId = paneViews.create(
+					input.paneId,
+					ctx.senderWindow,
+					guestUrlOrBlank(input.url),
+				);
+				browserManager.register(input.paneId, webContentsId, input.workspaceId);
+				return { webContentsId };
+			}),
+
+		placeView: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					rect: z.object({
+						x: z.number(),
+						y: z.number(),
+						width: z.number(),
+						height: z.number(),
+					}),
+					placement: z.enum(["shown", "parked", "hidden"]),
+				}),
+			)
+			.mutation(({ input }) => {
+				paneViews.place(input.paneId, input.rect, input.placement);
+			}),
+
+		onViewEvent: publicProcedure.subscription(({ ctx }) => {
+			return observable<PaneViewEvent>((emit) => {
+				const windowId = ctx.senderWindow?.id;
+				if (windowId == null) return () => {};
+				const handler = (event: PaneViewEvent) => emit.next(event);
+				paneViews.on(`event:${windowId}`, handler);
+				return () => {
+					paneViews.off(`event:${windowId}`, handler);
+				};
+			});
+		}),
+
+		getViewState: publicProcedure
+			.input(z.object({ paneId: z.string() }))
+			.query(({ input }) => paneViews.committed(input.paneId)),
+
+		captureView: publicProcedure
+			.input(z.object({ paneId: z.string() }))
+			.mutation(async ({ input }) => {
+				const wc = browserManager.getWebContents(input.paneId);
+				if (!wc) return { dataUrl: null };
+				// Chromium reports a view that presented no frame this way, or as an empty image.
+				const image = await wc.capturePage().catch((error: unknown) => {
+					if (error instanceof Error && error.message === "UnknownVizError") {
+						return null;
+					}
+					throw error;
+				});
+				if (!image || image.isEmpty()) return { dataUrl: null };
+				return {
+					dataUrl: `data:image/jpeg;base64,${image.toJPEG(85).toString("base64")}`,
+				};
+			}),
+
+		focusView: publicProcedure
+			.input(z.object({ paneId: z.string() }))
+			.mutation(({ input }) => {
+				browserManager.getWebContents(input.paneId)?.focus();
+			}),
+
+		focusHost: publicProcedure.mutation(({ ctx }) => {
+			ctx.senderWindow?.webContents.focus();
+		}),
+
+		findInPage: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					text: z.string(),
+					forward: z.boolean().optional(),
+					findNext: z.boolean().optional(),
+					matchCase: z.boolean().optional(),
+				}),
+			)
+			.mutation(({ input }) => {
+				const { paneId, text, ...options } = input;
+				browserManager.getWebContents(paneId)?.findInPage(text, options);
+			}),
+
+		stopFindInPage: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					action: z.enum([
+						"clearSelection",
+						"keepSelection",
+						"activateSelection",
+					]),
+				}),
+			)
+			.mutation(({ input }) => {
+				browserManager
+					.getWebContents(input.paneId)
+					?.stopFindInPage(input.action);
+			}),
+
+		print: publicProcedure
+			.input(z.object({ paneId: z.string() }))
+			.mutation(({ input }) => {
+				browserManager
+					.getWebContents(input.paneId)
+					?.print({ printBackground: true });
+			}),
+
+		setZoomFactor: publicProcedure
+			.input(
+				z.object({
+					paneId: z.string(),
+					factor: z.number().min(BROWSER_ZOOM.min).max(BROWSER_ZOOM.max),
+				}),
+			)
+			.mutation(({ input }) => {
+				browserManager
+					.getWebContents(input.paneId)
+					?.setZoomFactor(input.factor);
+			}),
+
+		stepZoomFactor: publicProcedure
+			.input(z.object({ paneId: z.string(), direction: z.enum(["in", "out"]) }))
+			.mutation(({ input }) => ({
+				factor: paneViews.stepZoom(input.paneId, input.direction),
+			})),
 
 		navigate: publicProcedure
 			.input(z.object({ paneId: z.string(), url: z.string() }))
@@ -304,6 +451,29 @@ export const createBrowserRouter = () => {
 			});
 		}),
 
+		resolveOpenRequest: publicProcedure
+			.input(z.object({ requestId: z.string(), paneId: z.string() }))
+			.mutation(({ input }) => {
+				browserManager.resolveOpenRequest(input.requestId, input.paneId);
+				return { success: true };
+			}),
+
+		getUnloadInfo: publicProcedure
+			.input(z.object({ paneIds: z.array(z.string()) }))
+			.query(({ input }) => browserManager.getUnloadInfo(input.paneIds)),
+
+		onAgentUse: publicProcedure.subscription(() => {
+			return observable<{ paneId: string }>((emit) => {
+				const handler = (event: { paneId: string }) => {
+					emit.next(event);
+				};
+				browserManager.on("agent-use", handler);
+				return () => {
+					browserManager.off("agent-use", handler);
+				};
+			});
+		}),
+
 		// Panes with agent work in flight (a live CDP session or an in-flight
 		// capture). The renderer registry parks these presentable — a
 		// visibility-hidden webview gets no compositor frames, so screenshots
@@ -351,24 +521,10 @@ export const createBrowserRouter = () => {
 				}),
 			)
 			.mutation(async ({ input }) => {
-				const ses = session.fromPartition("persist:superset");
-				switch (input.type) {
-					case "cookies":
-						await ses.clearStorageData({ storages: ["cookies"] });
-						break;
-					case "cache":
-						await ses.clearCache();
-						break;
-					case "storage":
-						await ses.clearStorageData({
-							storages: ["localstorage", "indexdb"],
-						});
-						break;
-					case "all":
-						await ses.clearStorageData();
-						await ses.clearCache();
-						break;
-				}
+				await clearPaneData(
+					session.fromPartition(BROWSER_PARTITION),
+					input.type,
+				);
 				return { success: true };
 			}),
 
@@ -379,7 +535,11 @@ export const createBrowserRouter = () => {
 				z.object({
 					paneId: z.string(),
 					params: z
-						.object({ width: z.number(), height: z.number() })
+						.object({
+							width: z.number(),
+							height: z.number(),
+							scale: z.number().positive().max(1).optional(),
+						})
 						.nullable(),
 				}),
 			)
@@ -393,7 +553,7 @@ export const createBrowserRouter = () => {
 		// (imported "logins" are cookies, not stored passwords).
 		getCookieDomains: publicProcedure.query(async () => {
 			const cookies = await session
-				.fromPartition("persist:superset")
+				.fromPartition(BROWSER_PARTITION)
 				.cookies.get({});
 			const domains = new Map<string, number>();
 			for (const cookie of cookies) {
@@ -409,7 +569,7 @@ export const createBrowserRouter = () => {
 		clearCookiesForDomain: publicProcedure
 			.input(z.object({ domain: z.string() }))
 			.mutation(async ({ input }) => {
-				const ses = session.fromPartition("persist:superset");
+				const ses = session.fromPartition(BROWSER_PARTITION);
 				const cookies = await ses.cookies.get({ domain: input.domain });
 				await Promise.all(
 					cookies.map((cookie) => {

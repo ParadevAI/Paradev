@@ -1,15 +1,18 @@
 import { POSTHOG_COOKIE_NAME } from "@superset/shared/constants";
+import type { PostHog } from "posthog-js";
 
 import { env } from "@/env";
-import { declineAnalytics } from "@/lib/analytics/decline";
-import { setPosthogInstance } from "@/lib/analytics/lazy";
-import { ANALYTICS_CONSENT_KEY } from "@/lib/constants";
 import {
-	BOOTSTRAP_DISTINCT_ID_COOKIE,
-	HERO_HEADLINE_FLAG,
-	POSTHOG_PERSISTENCE_COOKIE,
-	readAssignedHeadlineVariant,
-} from "@/lib/hero-headline";
+	CUSTOM_CAMPAIGN_PARAMS,
+	campaignProperties,
+} from "@/lib/analytics/campaign";
+import { onConsentChange } from "@/lib/analytics/consent";
+import { geoProperties, readDocumentGeo } from "@/lib/analytics/geo";
+import { setAnonymousPosthog, setPosthogInstance } from "@/lib/analytics/lazy";
+import {
+	createPosthogStarter,
+	type PosthogMode,
+} from "@/lib/analytics/posthog-start";
 
 // posthog-js and @sentry/nextjs together add ~200KiB to the initial bundle,
 // which tanks the Lighthouse LCP on throttled mobile. Both are dynamically
@@ -18,36 +21,15 @@ import {
 // before then are queued via withPosthog().
 
 type SentryClient = typeof import("@sentry/nextjs");
-type BootstrapConfig = NonNullable<
-	import("posthog-js").PostHogConfig["bootstrap"]
->;
 
 let sentryClient: SentryClient | null = null;
 let started = false;
 
-function readCookie(name: string): string | undefined {
-	const prefix = `${name}=`;
-	return document.cookie
-		.split("; ")
-		.find((cookie) => cookie.startsWith(prefix))
-		?.slice(prefix.length);
-}
-
-/** The flags the proxy evaluated, and the new visitor's id it evaluated them for. */
-function bootstrapData(): BootstrapConfig | undefined {
-	const variant = readAssignedHeadlineVariant();
-	if (!variant) return undefined;
-	const id = readCookie(BOOTSTRAP_DISTINCT_ID_COOKIE);
-	return {
-		featureFlags: { [HERO_HEADLINE_FLAG]: variant },
-		...(id && !readCookie(POSTHOG_PERSISTENCE_COOKIE)
-			? { distinctID: decodeURIComponent(id) }
-			: {}),
-	};
-}
-
-async function initPosthog() {
-	const { default: posthog } = await import("posthog-js");
+function startPosthog(posthog: PostHog, mode: PosthogMode) {
+	if (mode === "cookieless") {
+		startCookielessPosthog(posthog);
+		return;
+	}
 
 	posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
 		api_host: "/ingest",
@@ -59,18 +41,59 @@ async function initPosthog() {
 		debug: false,
 		cross_subdomain_cookie: true,
 		person_profiles: "always",
+		custom_campaign_params: CUSTOM_CAMPAIGN_PARAMS,
 		persistence: "cookie",
 		persistence_name: POSTHOG_COOKIE_NAME,
 		disable_session_recording: true,
-		bootstrap: bootstrapData(),
-		loaded: (posthog) => {
-			const consent = localStorage.getItem(ANALYTICS_CONSENT_KEY);
-			if (consent === "declined") {
-				declineAnalytics(posthog);
-			}
-		},
 	});
+	if (posthog.has_opted_out_capturing()) {
+		posthog.opt_in_capturing({ captureEventName: false });
+	}
 
+	registerPageProperties(posthog);
+	setPosthogInstance(posthog);
+}
+
+function startCookielessPosthog(posthog: PostHog) {
+	posthog.toolbar.maybeLoadToolbar = () => false;
+	posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
+		api_host: "/ingest",
+		ui_host: "https://us.posthog.com",
+		defaults: "2025-11-30",
+		cookieless_mode: "always",
+		persistence: "memory",
+		disable_persistence: true,
+		capture_pageview: "history_change",
+		capture_pageleave: true,
+		autocapture: {
+			capture_copied_text: false,
+			element_attribute_ignorelist: ["value"],
+		},
+		capture_exceptions: true,
+		capture_heatmaps: true,
+		capture_dead_clicks: false,
+		capture_performance: false,
+		custom_campaign_params: CUSTOM_CAMPAIGN_PARAMS,
+		save_campaign_params: false,
+		mask_personal_data_properties: true,
+		disable_session_recording: true,
+		disable_surveys: true,
+		disable_conversations: true,
+		disable_product_tours: true,
+		disable_web_experiments: true,
+		advanced_disable_flags: true,
+		person_profiles: "never",
+	});
+	posthog.clear_opt_in_out_capturing();
+	registerPageProperties(posthog);
+	posthog.register({
+		...campaignProperties(window.location.search),
+		...geoProperties(readDocumentGeo()),
+	});
+	setAnonymousPosthog(posthog);
+}
+
+function registerPageProperties(posthog: PostHog) {
 	posthog.register({
 		app_name: "marketing",
 		domain: window.location.hostname,
@@ -80,9 +103,12 @@ async function initPosthog() {
 		app_locale: document.documentElement.lang,
 		app_locale_source: "url",
 	});
-
-	setPosthogInstance(posthog);
 }
+
+const initPosthog = createPosthogStarter(
+	async () => (await import("posthog-js")).default,
+	startPosthog,
+);
 
 async function initSentry() {
 	const [Sentry, { SENTRY_DENY_URLS, SENTRY_IGNORE_ERRORS }] =
@@ -117,6 +143,7 @@ function start() {
 	started = true;
 	void initPosthog();
 	void initSentry();
+	onConsentChange(() => void initPosthog());
 }
 
 function scheduleIdle() {

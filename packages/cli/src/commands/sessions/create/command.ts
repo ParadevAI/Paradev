@@ -1,9 +1,8 @@
 import { string } from "@superset/cli-framework";
+import { sessionsCreate } from "@superset/tools/operations/sessions/create";
 import { command } from "../../../lib/command";
-import {
-	resolveSessionWorkspace,
-	sessionWorkspaceOptions,
-} from "../../../lib/sessions";
+import { sessionWorkspaceOptions } from "../../../lib/sessions";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { uploadAttachments } from "../../../lib/upload-attachments";
 
 export default command({
@@ -32,25 +31,29 @@ export default command({
 			),
 	},
 	run: async ({ ctx, options }) => {
-		const { target, sessions } = await resolveSessionWorkspace(ctx, options);
-
-		const uploadedIds = options.attachment
-			? await uploadAttachments(target.client, options.attachment)
-			: [];
-		const attachmentIds = [...(options.attachmentId ?? []), ...uploadedIds];
-
-		const result = await sessions.create.mutate({
-			workspaceId: options.workspace,
-			agent: options.agent,
-			prompt: options.prompt,
-			model: options.model,
-			mode: options.mode,
-			attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-
-		return {
-			data: result,
-			message: `Started ${result.label} chat session ${result.sessionId} in workspace ${options.workspace}`,
-		};
+		const uploadedIds = options.attachment
+			? await uploadAttachments({
+					target: (await tools.workspaceTarget(options.workspace)).target,
+					api: ctx.api,
+					paths: options.attachment,
+				})
+			: [];
+		return runOperation(
+			sessionsCreate,
+			{
+				workspaceId: options.workspace,
+				agent: options.agent,
+				prompt: options.prompt ?? undefined,
+				model: options.model ?? undefined,
+				mode: options.mode ?? undefined,
+				attachmentIds: [...(options.attachmentId ?? []), ...uploadedIds],
+				openInDesktop: true,
+			},
+			tools,
+		);
 	},
 });

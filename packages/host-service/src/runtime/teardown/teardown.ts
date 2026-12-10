@@ -33,12 +33,13 @@ interface RunTeardownOptions {
 	db: HostDb;
 	workspaceId: string;
 	worktreePath: string;
-	/** Main repo path — source of truth for `.superset/config.json`. */
+	/** Main repo path — source of truth for the repo's config. */
 	repoPath: string;
 	projectId: string;
 	timeoutMs?: number;
-	/** Override $HOME for tests. Defaults to `os.homedir()`. */
-	homeDir?: string;
+	appHomeDir?: string;
+	/** Kills the script like the timeout does. */
+	abortSignal?: AbortSignal;
 }
 
 /**
@@ -48,8 +49,8 @@ interface RunTeardownOptions {
  * setup runs.
  *
  * The teardown to run is resolved by {@link resolveTeardownCommand}: the
- * configured `teardown` commands from `.superset/config.json` take precedence,
- * falling back to a `.superset/teardown.sh` script (worktree first, then main
+ * configured `teardown` commands from the repo's config take precedence,
+ * falling back to a `teardown.sh` script in the config dir (worktree first, then main
  * repo). Skipped (as a success) when no source resolves to anything runnable.
  *
  * Silent by design — the PTY session is transient and not surfaced as a
@@ -62,13 +63,14 @@ export async function runTeardown({
 	repoPath,
 	projectId,
 	timeoutMs = TEARDOWN_TIMEOUT_MS,
-	homeDir,
+	appHomeDir,
+	abortSignal,
 }: RunTeardownOptions): Promise<TeardownResult> {
 	const resolved = resolveTeardownCommand({
 		repoPath,
 		projectId,
 		worktreePath,
-		homeDir,
+		appHomeDir,
 	});
 	if (resolved === null) return { status: "skipped" };
 
@@ -132,10 +134,12 @@ export async function runTeardown({
 			});
 		});
 
-		const timer = setTimeout(() => {
-			if (settled) return;
+		let stopping = false;
+		const stop = (note: string) => {
+			if (settled || stopping) return;
+			stopping = true;
 			timedOut = true;
-			appendTail(`\n[teardown timed out after ${timeoutMs}ms]\n`);
+			appendTail(`\n[${note}]\n`);
 			try {
 				void session.pty.kill().catch(() => {});
 			} catch {
@@ -152,8 +156,16 @@ export async function runTeardown({
 					outputTail: tail,
 				});
 			}, KILL_GRACE_MS).unref();
-		}, timeoutMs);
+		};
+		const timer = setTimeout(
+			() => stop(`teardown timed out after ${timeoutMs}ms`),
+			timeoutMs,
+		);
 		timer.unref();
+		if (abortSignal?.aborted) stop("teardown cancelled");
+		abortSignal?.addEventListener("abort", () => stop("teardown cancelled"), {
+			once: true,
+		});
 	});
 }
 
@@ -168,8 +180,7 @@ export function resolveTeardownCommand(args: {
 	repoPath: string;
 	projectId: string;
 	worktreePath: string;
-	/** Override $HOME for tests. */
-	homeDir?: string;
+	appHomeDir?: string;
 }): { initialCommand: string; cwd?: string } | null {
 	const config = loadProjectConfig(args);
 	if (config?.kind !== "ok") return null;

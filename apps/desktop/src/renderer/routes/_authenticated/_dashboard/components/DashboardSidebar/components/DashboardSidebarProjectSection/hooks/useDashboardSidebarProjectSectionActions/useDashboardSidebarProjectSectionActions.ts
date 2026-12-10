@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { toast } from "@superset/ui/sonner";
-import { useMatchRoute, useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
@@ -73,19 +73,20 @@ export function useDashboardSidebarProjectSectionActions({
 	// Hiding or deleting the project you are inside would leave the view
 	// pointing at a workspace the sidebar no longer shows (or that no longer
 	// exists), so both land on the workspaces list first.
-	const matchRoute = useMatchRoute();
-	const activeWorkspaceMatch = matchRoute({ to: "/v2-workspace/$workspaceId" });
-	const activeWorkspaceId = activeWorkspaceMatch
-		? activeWorkspaceMatch.workspaceId
-		: null;
+	const router = useRouter();
 	const { workspaces: hostWorkspaces } = useHostWorkspaces();
 	const leaveProjectIfActive = () => {
-		if (!activeWorkspaceId) return;
+		const activeWorkspaceMatch = router.matchRoute({
+			to: "/workspace/$workspaceId",
+		} as Parameters<typeof router.matchRoute>[0]) as
+			| false
+			| { workspaceId: string };
+		if (!activeWorkspaceMatch) return;
 		const active = hostWorkspaces.find(
-			(workspace) => workspace.id === activeWorkspaceId,
+			(workspace) => workspace.id === activeWorkspaceMatch.workspaceId,
 		);
 		if (active?.projectId === project.id) {
-			navigate({ to: "/v2-workspaces" });
+			navigate({ to: "/workspaces" });
 		}
 	};
 
@@ -109,7 +110,7 @@ export function useDashboardSidebarProjectSectionActions({
 		if (!servingHostUrl) {
 			toast.error(
 				t({
-					message: "Project's host is unreachable — cannot rename right now",
+					message: "Project's host is unreachable. Cannot rename right now",
 				}),
 			);
 			return;
@@ -199,7 +200,7 @@ export function useDashboardSidebarProjectSectionActions({
 			toast.error(
 				t({
 					message:
-						"Project's host is unreachable — cannot import worktrees right now",
+						"Project's host is unreachable. Cannot import worktrees right now",
 				}),
 			);
 			return;
@@ -246,7 +247,7 @@ export function useDashboardSidebarProjectSectionActions({
 			toast.error(
 				t({
 					message:
-						"Project's host is unreachable — cannot import worktrees right now",
+						"Project's host is unreachable. Cannot import worktrees right now",
 				}),
 			);
 			return;

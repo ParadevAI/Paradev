@@ -1,10 +1,16 @@
+import { useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
+import {
+	HEADER_ICON_BUTTON_CLASS,
+	HEADER_ICON_STROKE_WIDTH,
+} from "@superset/ui/lib/header-controls";
 import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
+import { cn } from "@superset/ui/utils";
 import { PlusIcon } from "lucide-react";
 import {
 	type ComponentProps,
@@ -22,17 +28,38 @@ import {
 	transferTabToIndex,
 } from "../../../../../core/transfer";
 import type { Tab } from "../../../../../types";
+import { usePaneAppearance } from "../../../../hooks/usePaneAppearance";
 import type { AddTabMenuActions, PaneRegistry } from "../../../../types";
 import { PANE_DRAG_TYPE } from "../Tab/components/Pane/components/PaneHeader";
 import { TAB_DRAG_TYPE, TabItem } from "./components/TabItem";
 import {
+	ADD_TAB_SLOT_WIDTH,
 	computeInsertIndex,
+	DRAG_GUTTER_WIDTH,
 	scrollLeftToRevealTab,
 	TAB_BAR_FADE_WIDTH,
-	TAB_WIDTH,
+	TAB_MAX_WIDTH,
+	TAB_MIN_WIDTH,
+	tabsFitWithAddSlot,
 } from "./utils";
 
+function drawnTabWidth(track: HTMLElement): number {
+	return (
+		track.querySelector("[data-tab-slot]")?.getBoundingClientRect().width ??
+		TAB_MAX_WIDTH
+	);
+}
+
+function layoutTabWidth(track: HTMLElement): number {
+	const slot = track.querySelector<HTMLElement>("[data-tab-slot]");
+	return slot ? Number.parseFloat(getComputedStyle(slot).width) : TAB_MAX_WIDTH;
+}
+
 interface TabBarProps<TData> {
+	/** Classes for the bar row, merged over its defaults. */
+	className?: string;
+	/** Keeps a window-drag gap after the tabs, for a bar in a window title bar. */
+	dragGutter?: boolean;
 	store: StoreApi<WorkspaceStore<TData>>;
 	tabs: Tab<TData>[];
 	registry: PaneRegistry<TData>;
@@ -64,9 +91,22 @@ function AddTabButton<_TData>({
 	renderAddTabMenu?: (actions: AddTabMenuActions) => ReactNode;
 	onAddTab?: () => void;
 }) {
+	const { t } = useLingui();
 	const pendingActionRef = useRef<(() => void) | null>(null);
-	const button = (
+	const isCards = usePaneAppearance() === "cards";
+	const label = t({ message: "New tab" });
+	const button = isCards ? (
+		<button
+			aria-label={label}
+			className={HEADER_ICON_BUTTON_CLASS}
+			type="button"
+			onClick={onAddTab}
+		>
+			<PlusIcon className="size-4" strokeWidth={HEADER_ICON_STROKE_WIDTH} />
+		</button>
+	) : (
 		<Button
+			aria-label={label}
 			className="ml-1.5 size-7 rounded-md border border-border/60 bg-muted/30 px-1 text-muted-foreground shadow-none hover:bg-accent/60 hover:text-foreground"
 			size="icon"
 			type="button"
@@ -106,6 +146,8 @@ function AddTabButton<_TData>({
 }
 
 export function TabBar<TData>({
+	className,
+	dragGutter = false,
 	store,
 	tabs,
 	registry,
@@ -126,23 +168,69 @@ export function TabBar<TData>({
 	renderTabBarTrailing,
 	renderTabAccessory,
 }: TabBarProps<TData>) {
+	const isCards = usePaneAppearance() === "cards";
 	const tabsTrackRef = useRef<HTMLDivElement>(null);
 	const [hasHorizontalOverflow, setHasHorizontalOverflow] = useState(false);
 	const activeTabIndex = tabs.findIndex((tab) => tab.id === activeTabId);
+	const rootRef = useRef<HTMLDivElement | null>(null);
+	const [tabWidthHold, setTabWidthHold] = useState<{
+		width: number;
+		tabCount: number;
+	} | null>(null);
+	const [previousTabCount, setPreviousTabCount] = useState(tabs.length);
+	if (previousTabCount !== tabs.length) {
+		setPreviousTabCount(tabs.length);
+		if (tabs.length > previousTabCount) setTabWidthHold(null);
+	}
+	const heldTabWidth =
+		tabWidthHold && tabs.length <= tabWidthHold.tabCount
+			? tabWidthHold.width
+			: null;
 	useLayoutEffect(() => {
-		const scroller = tabsTrackRef.current?.parentElement;
-		if (!scroller || !hasHorizontalOverflow || activeTabIndex < 0) return;
-		const next = scrollLeftToRevealTab(
-			activeTabIndex,
-			scroller.scrollLeft,
-			scroller.clientWidth,
-			TAB_BAR_FADE_WIDTH,
-		);
-		if (next !== null) scroller.scrollTo({ left: next, behavior: "smooth" });
-	}, [activeTabIndex, hasHorizontalOverflow]);
+		const track = tabsTrackRef.current;
+		const scroller = track?.parentElement;
+		if (!track || !scroller || !hasHorizontalOverflow || activeTabIndex < 0)
+			return;
+		const reveal = (behavior: ScrollBehavior) => {
+			const next = scrollLeftToRevealTab({
+				index: activeTabIndex,
+				tabWidth: heldTabWidth ?? layoutTabWidth(track),
+				scrollLeft: scroller.scrollLeft,
+				viewportWidth: scroller.clientWidth,
+				endInset: TAB_BAR_FADE_WIDTH,
+			});
+			if (next !== null) scroller.scrollTo({ left: next, behavior });
+		};
+		let revealedWidth: number | null = null;
+		const frame = requestAnimationFrame(() => {
+			revealedWidth = scroller.clientWidth;
+			reveal("smooth");
+		});
+		const observer = new ResizeObserver(() => {
+			if (revealedWidth === null || scroller.clientWidth === revealedWidth)
+				return;
+			revealedWidth = scroller.clientWidth;
+			reveal("instant");
+		});
+		observer.observe(scroller);
+		return () => {
+			cancelAnimationFrame(frame);
+			observer.disconnect();
+		};
+	}, [activeTabIndex, hasHorizontalOverflow, heldTabWidth]);
 
 	const insertIndexRef = useRef<number | null>(null);
-	const [insertIndex, setInsertIndex] = useState<number | null>(null);
+	const [insertLineLeft, setInsertLineLeft] = useState<number | null>(null);
+	const closeTabHoldingWidths = (tabId: string) => {
+		const track = tabsTrackRef.current;
+		if (track && rootRef.current?.matches(":hover")) {
+			setTabWidthHold({
+				width: layoutTabWidth(track),
+				tabCount: tabs.length - 1,
+			});
+		}
+		onCloseTab(tabId);
+	};
 
 	const [{ isOver }, connectDrop] = useDrop(
 		() => ({
@@ -152,22 +240,22 @@ export function TabBar<TData>({
 				const offset = monitor.getClientOffset();
 				if (!track || !offset) return;
 
+				const tabWidth = drawnTabWidth(track);
 				const idx = computeInsertIndex(
 					offset.x,
 					track.getBoundingClientRect(),
 					tabs.length,
+					tabWidth,
 				);
-				if (idx !== insertIndexRef.current) {
-					insertIndexRef.current = idx;
-					setInsertIndex(idx);
-				}
+				insertIndexRef.current = idx;
+				setInsertLineLeft(idx * layoutTabWidth(track));
 			},
 			drop: (item: TabDragItem | PaneDragItem, monitor) => {
 				const idx = insertIndexRef.current;
 				if (idx === null) return;
 
 				insertIndexRef.current = null;
-				setInsertIndex(null);
+				setInsertLineLeft(null);
 
 				const source = item.store as typeof store | undefined;
 				if (source && source !== store) {
@@ -217,11 +305,12 @@ export function TabBar<TData>({
 	// Clear indicator when cursor leaves the tab bar
 	if (!isOver && insertIndexRef.current !== null) {
 		insertIndexRef.current = null;
-		if (insertIndex !== null) setInsertIndex(null);
+		if (insertLineLeft !== null) setInsertLineLeft(null);
 	}
 
 	const setRootRef = useCallback(
 		(node: HTMLDivElement | null) => {
+			rootRef.current = node;
 			connectDrop(node);
 		},
 		[connectDrop],
@@ -232,40 +321,108 @@ export function TabBar<TData>({
 			ComponentProps<typeof OverflowFadeContainer>["onOverflowChange"]
 		>
 	>((state) => {
-		setHasHorizontalOverflow(state.hasOverflowX);
+		if (state.hasOverflowX) setHasHorizontalOverflow(true);
 	}, []);
 
-	const insertLineLeft = insertIndex !== null ? insertIndex * TAB_WIDTH : null;
+	const tabCount = tabs.length;
+	useLayoutEffect(() => {
+		const scroller = tabsTrackRef.current?.parentElement;
+		const bar = scroller?.parentElement;
+		if (!scroller || !bar || !hasHorizontalOverflow) return;
+		const check = () => {
+			const style = getComputedStyle(scroller);
+			const gutter = bar.querySelector<HTMLElement>(
+				":scope > [data-drag-gutter]",
+			);
+			const trackWidth =
+				scroller.clientWidth -
+				Number.parseFloat(style.paddingLeft) -
+				Number.parseFloat(style.paddingRight) +
+				ADD_TAB_SLOT_WIDTH -
+				Math.max(0, bar.scrollWidth - bar.clientWidth) -
+				(gutter ? Math.max(0, DRAG_GUTTER_WIDTH - gutter.offsetWidth) : 0);
+			if (
+				tabsFitWithAddSlot({
+					tabCount,
+					tabWidth: heldTabWidth ?? TAB_MIN_WIDTH,
+					trackWidth,
+				})
+			) {
+				setHasHorizontalOverflow(false);
+			}
+		};
+		check();
+		const observer = new ResizeObserver(check);
+		observer.observe(bar);
+		observer.observe(scroller);
+		return () => observer.disconnect();
+	}, [hasHorizontalOverflow, tabCount, heldTabWidth]);
 
 	return (
+		// biome-ignore lint/a11y/noStaticElementInteractions: leaving the bar only releases held tab widths
 		<div
 			ref={setRootRef}
-			// Only the empty filler right of the tabs is an
-			// Electron window-drag region — marking the whole bar `drag` and carving
-			// children out with `no-drag` loses the carve-outs once they sit inside
-			// the masked/scrollable OverflowFadeContainer, which made the entire bar
-			// swallow clicks.
-			className="group/root-tabs flex h-12 min-w-0 shrink-0 items-stretch bg-muted/45 shadow-[inset_0_-1px_0_var(--border)] dark:bg-muted/35"
+			onMouseLeave={() => setTabWidthHold(null)}
+			// Not `drag` with `no-drag` children: the carve-outs are lost inside
+			// the masked, scrollable OverflowFadeContainer, and the whole bar
+			// then swallows clicks.
+			className={cn(
+				isCards
+					? "group/root-tabs flex h-12 min-w-0 shrink-0 items-stretch shadow-[inset_0_-1px_0_var(--border)]"
+					: "group/root-tabs flex h-12 min-w-0 shrink-0 items-stretch bg-muted/45 shadow-[inset_0_-1px_0_var(--border)] dark:bg-muted/35",
+				className,
+			)}
 		>
 			{renderTabBarLeading && (
-				<div className="flex h-full shrink-0 items-stretch border-b border-border">
+				<div
+					className={cn(
+						"flex h-full shrink-0 items-stretch",
+						!isCards && "border-b border-border",
+					)}
+				>
 					{renderTabBarLeading()}
 				</div>
 			)}
 			<OverflowFadeContainer
 				observeChildren
 				onOverflowChange={handleOverflowChange}
-				className="hide-scrollbar flex min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden"
+				style={
+					isCards && !dragGutter
+						? { minWidth: TAB_MIN_WIDTH + TAB_BAR_FADE_WIDTH }
+						: undefined
+				}
+				className={cn(
+					"hide-scrollbar flex w-0 min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden",
+					isCards && "pl-1.5",
+				)}
 			>
 				<div
 					ref={tabsTrackRef}
-					className="no-drag relative flex h-full flex-1 items-stretch"
+					// Not `no-drag`: the window-drag map ignores scroll clipping, so the
+					// scrolled-away part of a `no-drag` track cancels drag regions
+					// that come before the bar.
+					className="relative flex h-full flex-1 items-stretch [-webkit-app-region:initial]"
 				>
 					{tabs.map((tab, i) => (
 						<div
-							className="h-full shrink-0 pt-1"
+							className={
+								isCards ? "flex h-full items-center px-0.5" : "h-full pt-1"
+							}
+							data-tab-slot
 							key={tab.id}
-							style={{ width: TAB_WIDTH }}
+							style={
+								heldTabWidth === null
+									? {
+											flex: `0 1 ${TAB_MAX_WIDTH}px`,
+											minWidth: TAB_MIN_WIDTH,
+											contain: "inline-size",
+										}
+									: {
+											flex: `0 0 ${heldTabWidth}px`,
+											minWidth: 0,
+											contain: "inline-size",
+										}
+							}
 						>
 							<TabItem
 								tab={tab}
@@ -275,7 +432,7 @@ export function TabBar<TData>({
 								index={i}
 								isActive={tab.id === activeTabId}
 								onSelect={() => onSelectTab(tab.id)}
-								onClose={() => onCloseTab(tab.id)}
+								onClose={() => closeTabHoldingWidths(tab.id)}
 								onCloseOthers={() => onCloseOtherTabs(tab.id)}
 								onCloseAll={onCloseAllTabs}
 								onRename={
@@ -297,28 +454,59 @@ export function TabBar<TData>({
 						/>
 					)}
 					{!hasHorizontalOverflow && (
-						<div className="flex h-full w-10 shrink-0 items-center justify-center pt-1">
+						<div
+							style={{ width: ADD_TAB_SLOT_WIDTH }}
+							className={cn(
+								"flex h-full shrink-0 items-center justify-center",
+								!isCards && "pt-1",
+							)}
+						>
 							<AddTabButton
 								renderAddTabMenu={renderAddTabMenu}
 								onAddTab={onAddTab}
 							/>
 						</div>
 					)}
-					{/* Empty space to the right of the tabs (collapses to 0 when the
-					    tabs overflow); the bar's only window-drag region. */}
-					<div className="drag h-full flex-1 border-b border-border" />
+					{/* Empty space to the right of the tabs; collapses to 0 when the tabs fill the bar. */}
+					<div
+						className={cn(
+							"drag h-full flex-1",
+							!isCards && "border-b border-border",
+						)}
+					/>
 				</div>
 			</OverflowFadeContainer>
 			{hasHorizontalOverflow && (
-				<div className="no-drag flex h-full w-10 shrink-0 items-center justify-center pt-1">
+				<div
+					style={{ width: ADD_TAB_SLOT_WIDTH }}
+					className={cn(
+						"no-drag flex h-full shrink-0 items-center justify-center",
+						!isCards && "pt-1",
+					)}
+				>
 					<AddTabButton
 						renderAddTabMenu={renderAddTabMenu}
 						onAddTab={onAddTab}
 					/>
 				</div>
 			)}
+			{dragGutter && (
+				<div
+					data-drag-gutter
+					style={{ width: DRAG_GUTTER_WIDTH }}
+					className={cn(
+						"drag h-full min-w-2 shrink",
+						!isCards && "border-b border-border",
+					)}
+				/>
+			)}
 			{renderTabBarTrailing && (
-				<div className="no-drag flex h-full shrink-0 items-center px-1 border-b border-border">
+				<div
+					className={cn(
+						"no-drag flex h-full shrink-0 items-center px-1",
+						!isCards && "border-b border-border",
+					)}
+				>
 					{renderTabBarTrailing()}
 				</div>
 			)}

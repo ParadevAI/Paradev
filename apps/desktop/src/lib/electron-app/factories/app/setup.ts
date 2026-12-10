@@ -1,7 +1,9 @@
 import { app, BrowserWindow } from "electron";
 import { env } from "main/env.main";
+import { isPaneViewContents } from "main/lib/browser/pane-views";
 import { isBrowserPanePopup } from "main/lib/browser/popup-window";
 import { loadReactDevToolsExtension } from "main/lib/extensions";
+import { leavesHtmlPreview } from "main/lib/html-preview-protocol";
 import { safeOpenExternal } from "main/lib/safe-url";
 import { PLATFORM } from "shared/constants";
 import { makeAppId } from "shared/utils";
@@ -26,6 +28,7 @@ function guardWebContents(
 		webPreferences.contextIsolation = true;
 		webPreferences.webSecurity = true;
 		webPreferences.allowRunningInsecureContent = false;
+		webPreferences.transparent = false;
 	});
 	// Fallback only: app windows and browser-pane popups replace it with their own.
 	contents.setWindowOpenHandler(({ url }) => {
@@ -39,11 +42,17 @@ function guardWebContents(
 		// sign-in in a different cookie jar than the pane that started it
 		// (SUPER-1272). Checked here rather than above because the popup is
 		// marked on `did-create-window`, after this listener is attached.
-		if (isBrowserPanePopup(contents)) return;
+		if (isBrowserPanePopup(contents) || isPaneViewContents(contents)) return;
 		// Only the app's own document: any other would get the preload bridge.
 		if (isSameAppDocument(contents.getURL(), url)) return;
 		event.preventDefault();
 		void safeOpenExternal(url);
+	});
+	contents.on("will-frame-navigate", (event) => {
+		if (event.isMainFrame) return;
+		if (leavesHtmlPreview(event.frame?.url ?? "", event.url)) {
+			event.preventDefault();
+		}
 	});
 }
 
@@ -82,11 +91,6 @@ export async function makeAppSetup(
 	return window;
 }
 
-// macOS Sequoia+: occluded window throttling can corrupt GPU compositor layers
-if (PLATFORM.IS_MAC) {
-	app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
-}
-
 PLATFORM.IS_WINDOWS &&
 	app.setAppUserModelId(
 		env.NODE_ENV === "development" ? process.execPath : makeAppId(),
@@ -99,9 +103,14 @@ if (env.NODE_ENV === "development" && process.env.RENDERER_REMOTE_DEBUG_PORT) {
 		"remote-debugging-port",
 		process.env.RENDERER_REMOTE_DEBUG_PORT,
 	);
+} else {
+	// A program that relaunches the app with these flags could drive every
+	// browser pane, signed-in password managers included.
+	app.commandLine.removeSwitch("remote-debugging-port");
+	app.commandLine.removeSwitch("remote-debugging-pipe");
 }
 
-// Each xterm pane holds one WebGL context. v2 parking keeps panes alive
+// Each xterm pane holds one WebGL context. parking keeps panes alive
 // across workspace switches, so cumulative contexts can reach the low
 // hundreds — past Chromium's default cap of 16, Blink force-evicts the
 // oldest context and the terminal blanks out. 256 covers the parking load

@@ -9,23 +9,37 @@ import { readInstalledPluginSources } from "./installed-plugins";
 export const MANAGED_SKILL_MARKER = "<!-- superset-managed-skill v1 -->";
 
 /**
+ * Marks the `paradev-<skill>` dirs under ~/.agents/skills. Builds from before
+ * that name know only MANAGED_SKILL_MARKER, so they leave these dirs alone
+ * instead of reaping them as stale.
+ */
+export const PARADEV_MANAGED_SKILL_MARKER = "<!-- paradev-managed-skill v1 -->";
+
+/**
  * Sentinel file marking a directory as Superset-managed (used for the Claude
  * plugin dir, whose manifest is JSON and can't carry the markdown marker).
  */
 export const MANAGED_SENTINEL_NAME = ".superset-managed";
 
-/** Namespace subdirectory for managed commands under ~/.agents/commands. */
-export const MANAGED_COMMAND_NAMESPACE = "superset";
+/** Namespace subdirectories for managed commands under ~/.agents/commands. */
+export const MANAGED_COMMAND_NAMESPACE = "paradev";
+
+/** Reaped, never written. */
+export const LEGACY_MANAGED_COMMAND_NAMESPACE = "superset";
 
 /**
  * Claude Code loads any ~/.claude/skills/<name> directory containing a
  * .claude-plugin/plugin.json as a "skills-directory plugin" named
- * `<name>@skills-dir`, namespacing its skills as `<name>:<skill>`. There is
- * exactly one such directory: marketplace plugin skills are grafted into it
- * rather than each claiming a directory of its own, so Claude sees a single
- * Superset plugin however many plugins are installed.
+ * `<name>@skills-dir`, namespacing its skills as `<name>:<skill>`. Marketplace
+ * plugin skills are grafted into it rather than each claiming a directory of
+ * their own, so Claude sees one Paradev plugin however many are installed.
  */
-const BUNDLED_SOURCE_NAME = "superset";
+const BUNDLED_SOURCE_NAME = "paradev";
+
+/** Still honoured in disabled-skill ids and refused as a plugin name. */
+const LEGACY_BUNDLED_SOURCE_NAME = "superset";
+
+export const CLAUDE_PLUGIN_NAME = "paradev";
 
 /**
  * Skills exposed as slash commands to the in-app chat. Deliberately a curated
@@ -63,14 +77,17 @@ export interface ManagedSkillsOptions {
  * Inserts the managed marker right after the frontmatter block so both the
  * writer and the reaper can tell managed files apart from user-authored ones.
  */
-export function withManagedMarker(content: string): string {
-	if (content.includes(MANAGED_SKILL_MARKER)) return content;
+export function withManagedMarker(
+	content: string,
+	marker: string = MANAGED_SKILL_MARKER,
+): string {
+	if (content.includes(marker)) return content;
 	const frontmatterEnd = content.startsWith("---\n")
 		? content.indexOf("\n---\n", 4)
 		: -1;
-	if (frontmatterEnd === -1) return `${MANAGED_SKILL_MARKER}\n${content}`;
+	if (frontmatterEnd === -1) return `${marker}\n${content}`;
 	const insertAt = frontmatterEnd + "\n---\n".length;
-	return `${content.slice(0, insertAt)}${MANAGED_SKILL_MARKER}\n${content.slice(insertAt)}`;
+	return `${content.slice(0, insertAt)}${marker}\n${content.slice(insertAt)}`;
 }
 
 /** Rewrites the frontmatter `name:` so it matches the destination directory. */
@@ -89,13 +106,17 @@ function isSkillDisabled(
 	skillName: string,
 ): boolean {
 	if (disabled.has(`${sourceName}/${skillName}`)) return true;
-	return sourceName === BUNDLED_SOURCE_NAME && disabled.has(skillName);
+	if (sourceName !== BUNDLED_SOURCE_NAME) return false;
+	return (
+		disabled.has(skillName) ||
+		disabled.has(`${LEGACY_BUNDLED_SOURCE_NAME}/${skillName}`)
+	);
 }
 
 function resolvePluginSources(
 	pluginSources: readonly PluginSkillSource[] = [],
 ): ResolvedSource[] {
-	const seen = new Set([BUNDLED_SOURCE_NAME]);
+	const seen = new Set([BUNDLED_SOURCE_NAME, LEGACY_BUNDLED_SOURCE_NAME]);
 	const resolved: ResolvedSource[] = [];
 	for (const source of pluginSources) {
 		if (seen.has(source.name)) {
@@ -118,7 +139,11 @@ function resolvePluginSources(
 
 function isUserOwnedFile(filePath: string): boolean {
 	if (!fs.existsSync(filePath)) return false;
-	return !fs.readFileSync(filePath, "utf-8").includes(MANAGED_SKILL_MARKER);
+	const contents = fs.readFileSync(filePath, "utf-8");
+	return (
+		!contents.includes(MANAGED_SKILL_MARKER) &&
+		!contents.includes(PARADEV_MANAGED_SKILL_MARKER)
+	);
 }
 
 function isManagedDir(dirPath: string): boolean {
@@ -160,17 +185,21 @@ async function syncDir(
 	extraTrees: readonly ExtraTree[] = [],
 	isPreserved?: (relativePath: string) => boolean,
 ): Promise<void> {
-	const copies: { source: string; relative: string; contents?: string }[] =
-		listFilesRecursive(src)
-			.filter((file) => !isExcluded?.(file))
-			.map((file) => ({ source: path.join(src, file), relative: file }));
+	const copies: {
+		source: string;
+		relative: string;
+		contents?: string;
+	}[] = listFilesRecursive(src)
+		.filter((file) => !isExcluded?.(file))
+		.map((file) => ({ source: path.join(src, file), relative: file }));
 
 	for (const tree of extraTrees) {
 		for (const file of listFilesRecursive(tree.src)) {
 			const source = path.join(tree.src, file);
+			const relative = path.join(tree.destRelative, file);
 			copies.push({
 				source,
-				relative: path.join(tree.destRelative, file),
+				relative,
 				contents: tree.transform?.(file, fs.readFileSync(source, "utf-8")),
 			});
 		}
@@ -208,9 +237,9 @@ async function syncDir(
 }
 
 /**
- * Marketplace plugin skills as directories to graft under the Superset plugin
+ * Marketplace plugin skills as directories to graft under the Paradev plugin
  * dir's own `skills/`. Claude namespaces by plugin directory, so these answer
- * to `superset:<plugin>-<skill>`; the prefix is what keeps two plugins
+ * to `paradev:<plugin>-<skill>`; the prefix is what keeps two plugins
  * shipping the same skill name apart, and it matches the directory names used
  * under ~/.agents/skills so a skill is called the same thing everywhere.
  */
@@ -237,11 +266,12 @@ function claudeSkillTrees(
 }
 
 /**
- * Provisions the bundled plugin, plus every installed plugin's skills, as one
- * Claude Code skills-directory plugin inside one Claude config dir —
+ * Provisions the bundled plugin, plus every installed plugin's skills, as the
+ * `paradev` Claude Code skills-directory plugin inside one Claude config dir —
  * `~/.claude` for the default account, or a profile dir whose own `skills/`
  * the user owns (a shared profile links `skills/` at the default account
- * instead, and gets it that way).
+ * instead, and gets it that way). Writes nothing when the directory exists
+ * without our sentinel: the user owns it.
  */
 async function provisionClaudePlugin(
 	bundledPluginDir: string,
@@ -249,41 +279,48 @@ async function provisionClaudePlugin(
 	disabledSkills: ReadonlySet<string>,
 	pluginSources: readonly ResolvedSource[],
 ): Promise<void> {
-	const target = path.join(claudeDir, "skills", BUNDLED_SOURCE_NAME);
+	const skillsRoot = path.join(claudeDir, "skills");
+	const target = path.join(skillsRoot, CLAUDE_PLUGIN_NAME);
 	const sentinel = path.join(target, MANAGED_SENTINEL_NAME);
 	if (fs.existsSync(target) && !fs.existsSync(sentinel)) {
 		console.log(`[agent-setup] Skipping user-owned plugin dir at ${target}`);
-		return;
+	} else {
+		const unreadable = pluginSources
+			.filter((entry) => entry.skills === null)
+			.map((entry) => ({
+				name: entry.source.name,
+				prefix: `skills${path.sep}${entry.source.name}-`,
+			}));
+		await syncDir(
+			bundledPluginDir,
+			target,
+			(relativePath) => {
+				const [dir, skillName] = relativePath.split(path.sep);
+				return (
+					dir === "skills" &&
+					isSkillDisabled(disabledSkills, BUNDLED_SOURCE_NAME, skillName ?? "")
+				);
+			},
+			claudeSkillTrees(pluginSources, disabledSkills),
+			(relativePath) =>
+				unreadable.some(
+					(entry) =>
+						relativePath.startsWith(entry.prefix) &&
+						!isSkillDisabled(
+							disabledSkills,
+							entry.name,
+							relativePath.slice(entry.prefix.length).split(path.sep)[0] ?? "",
+						),
+				),
+		);
+		writeFileIfChanged(sentinel, `${MANAGED_SKILL_MARKER}\n`, 0o644);
 	}
-	const unreadable = pluginSources
-		.filter((entry) => entry.skills === null)
-		.map((entry) => ({
-			name: entry.source.name,
-			prefix: `skills${path.sep}${entry.source.name}-`,
-		}));
-	await syncDir(
-		bundledPluginDir,
-		target,
-		(relativePath) => {
-			const [dir, skillName] = relativePath.split(path.sep);
-			return (
-				dir === "skills" &&
-				isSkillDisabled(disabledSkills, BUNDLED_SOURCE_NAME, skillName ?? "")
-			);
-		},
-		claudeSkillTrees(pluginSources, disabledSkills),
-		(relativePath) =>
-			unreadable.some(
-				(entry) =>
-					relativePath.startsWith(entry.prefix) &&
-					!isSkillDisabled(
-						disabledSkills,
-						entry.name,
-						relativePath.slice(entry.prefix.length).split(path.sep)[0] ?? "",
-					),
-			),
-	);
-	writeFileIfChanged(sentinel, `${MANAGED_SKILL_MARKER}\n`, 0o644);
+}
+
+function agentsSkillMarker(sourceName: string): string {
+	return sourceName === BUNDLED_SOURCE_NAME
+		? PARADEV_MANAGED_SKILL_MARKER
+		: MANAGED_SKILL_MARKER;
 }
 
 function readPluginSkill(
@@ -297,7 +334,7 @@ function readPluginSkill(
 
 /**
  * Every skill in a source ships everywhere automatically unless the user
- * disabled it — adding a skill to plugins/superset/skills/ requires no code
+ * disabled it — adding a skill to plugins/paradev/skills/ requires no code
  * change here. Returns null on enumeration failure, which the caller must
  * treat as "keep whatever this source already provisioned": an empty desired
  * set would hand every one of its directories to the reaper.
@@ -335,6 +372,14 @@ async function copyBundledExtras(
 		const target = path.join(targetDir, file);
 		await mkdir(path.dirname(target), { recursive: true });
 		await copyFile(path.join(sourceDir, file), target);
+	}
+}
+
+function isSameDir(a: string, b: string): boolean {
+	try {
+		return fs.realpathSync(a) === fs.realpathSync(b);
+	} catch {
+		return false;
 	}
 }
 
@@ -382,8 +427,23 @@ async function reapStaleCommands(
 	}
 }
 
-export async function createManagedSkills(
+let provisioning: Promise<void> = Promise.resolve();
+
+/**
+ * Runs one provisioning after another. Each reads installed_plugins.json when
+ * it starts and reaps what is absent, so an overlapping older run could delete
+ * the skills a newer one just wrote; boot starts one without waiting for it.
+ */
+export function createManagedSkills(
 	options: ManagedSkillsOptions = {},
+): Promise<void> {
+	const next = provisioning.then(() => provisionManagedSkills(options));
+	provisioning = next.catch(() => undefined);
+	return next;
+}
+
+async function provisionManagedSkills(
+	options: ManagedSkillsOptions,
 ): Promise<void> {
 	const homeDir = options.homeDir ?? os.homedir();
 	const bundledPluginDir = options.templatesDir
@@ -398,12 +458,15 @@ export async function createManagedSkills(
 		return;
 	}
 
+	const claudeDir = path.join(homeDir, ".claude");
+	const claudeSkillsRoot = path.join(claudeDir, "skills");
 	const agentsSkillsRoot = path.join(homeDir, ".agents", "skills");
-	const commandNamespaceDir = path.join(
-		homeDir,
-		".agents",
-		"commands",
-		MANAGED_COMMAND_NAMESPACE,
+	const sharedSkillsRoot = isSameDir(claudeSkillsRoot, agentsSkillsRoot);
+	const commandsRoot = path.join(homeDir, ".agents", "commands");
+	const commandsDir = path.join(commandsRoot, MANAGED_COMMAND_NAMESPACE);
+	const legacyCommandsDir = path.join(
+		commandsRoot,
+		LEGACY_MANAGED_COMMAND_NAMESPACE,
 	);
 
 	const installed =
@@ -420,10 +483,14 @@ export async function createManagedSkills(
 	try {
 		await provisionClaudePlugin(
 			bundledPluginDir,
-			path.join(homeDir, ".claude"),
+			claudeDir,
 			disabledSkills,
 			pluginSources,
 		);
+		// skills/ holds only the plugin dir; anything else marker-bearing there is stale.
+		if (!sharedSkillsRoot) {
+			await reapStaleSkillDirs(claudeSkillsRoot, new Set([CLAUDE_PLUGIN_NAME]));
+		}
 	} catch (error) {
 		console.warn("[agent-setup] Failed to provision Claude plugin:", error);
 	}
@@ -476,7 +543,10 @@ export async function createManagedSkills(
 				fs.mkdirSync(targetDir, { recursive: true });
 				writeFileIfChanged(
 					skillMdPath,
-					withManagedMarker(setFrontmatterName(raw, dirName)),
+					withManagedMarker(
+						setFrontmatterName(raw, dirName),
+						agentsSkillMarker(source.name),
+					),
 					0o644,
 				);
 				await copyBundledExtras(
@@ -503,12 +573,12 @@ export async function createManagedSkills(
 			const raw = readPluginSkill(bundledPluginDir, pluginSkill);
 			if (raw === null) continue;
 			desiredCommandFiles.add(fileName);
-			const filePath = path.join(commandNamespaceDir, fileName);
+			const filePath = path.join(commandsDir, fileName);
 			if (isUserOwnedFile(filePath)) {
 				console.log(`[agent-setup] Skipping user-owned command at ${filePath}`);
 				continue;
 			}
-			fs.mkdirSync(commandNamespaceDir, { recursive: true });
+			fs.mkdirSync(commandsDir, { recursive: true });
 			writeFileIfChanged(filePath, withManagedMarker(raw), 0o644);
 		} catch (error) {
 			desiredCommandFiles.add(fileName);
@@ -520,14 +590,14 @@ export async function createManagedSkills(
 	}
 
 	try {
-		// ~/.claude/skills holds only the plugin dir; anything else marker-bearing
-		// there (including dirs from earlier versions of this mechanism) is stale.
 		await reapStaleSkillDirs(
-			path.join(homeDir, ".claude", "skills"),
-			new Set([BUNDLED_SOURCE_NAME]),
+			agentsSkillsRoot,
+			sharedSkillsRoot
+				? new Set([...desiredAgentsDirs, CLAUDE_PLUGIN_NAME])
+				: desiredAgentsDirs,
 		);
-		await reapStaleSkillDirs(agentsSkillsRoot, desiredAgentsDirs);
-		await reapStaleCommands(commandNamespaceDir, desiredCommandFiles);
+		await reapStaleCommands(commandsDir, desiredCommandFiles);
+		await reapStaleCommands(legacyCommandsDir, new Set());
 	} catch (error) {
 		console.warn("[agent-setup] Failed to reap stale managed skills:", error);
 	}
@@ -568,5 +638,9 @@ export async function provisionManagedClaudePluginAt(
 		claudeDir,
 		new Set(options.disabledSkills ?? []),
 		resolvePluginSources(installed),
+	);
+	await reapStaleSkillDirs(
+		path.join(claudeDir, "skills"),
+		new Set([CLAUDE_PLUGIN_NAME]),
 	);
 }

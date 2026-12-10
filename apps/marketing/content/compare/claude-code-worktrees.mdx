@@ -1,6 +1,6 @@
 ---
 title: "Claude Code Worktrees: How to Run Claude Code in Git Worktrees (2026)"
-description: "How to use Git worktrees with Claude Code: manual worktree commands, Claude Code's built-in worktree support and /batch, and running several Claude Code sessions in parallel worktrees with Paradev."
+description: "How to use Git worktrees with Claude Code: manual commands, built-in worktree support, or Paradev for parallel sessions."
 date: 2026-10-13
 type: "tutorial"
 competitors:
@@ -53,12 +53,12 @@ See Anthropic's [Claude Code docs](https://code.claude.com/docs/en/agents) for t
 
 ## Option 3: Paradev
 
-[Paradev](/) is a desktop workspace that creates a worktree, branch, and terminal for every new local branch-based workspace, and runs Claude Code in it. You can run as many sessions as you like on the same repository, next to Codex or other agents, and:
+[Paradev](/) is an open-source (MIT) desktop workspace that creates a worktree, branch, and terminal for every new local branch-based workspace, and runs Claude Code in it. You can run as many sessions as you like on the same repository, next to Codex or other agents, and:
 
-- **Configured setup runs automatically.** If you add a `setup` command to `.superset/config.json`, Paradev runs it for each new worktree. Configure it to install dependencies and copy `.env` files. See [Project Lifecycle Scripts](https://docs.paradev.com/setup-teardown-scripts).
+- **Configured setup runs automatically.** If you add a `setup` command to `.paradev/config.json`, Paradev runs it for each new worktree. Configure it to install dependencies and copy `.env` files. See [Project Lifecycle Scripts](https://docs.paradev.com/setup-teardown-scripts).
 - **Review is built in.** Each workspace's Changes pane shows the diff, and you can commit, push, and open a pull request from it.
 - **Sessions survive restarts.** Terminals run in a background daemon, so closing or updating the app does not stop Claude Code.
-- **You can check on it from your phone** with the [iPhone and iPad app](/mobile).
+- **You can check on it from your phone** with the [iPhone, iPad, and Android app](/mobile).
 
 Paradev runs Claude Code on your own Claude plan or API key and never proxies model calls.
 

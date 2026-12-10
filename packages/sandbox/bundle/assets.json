@@ -1,4 +1,11 @@
 {
+	"agy": {
+		"sha256": "7265b9b1ce68fce4e5b29e12bcfbb2c67a04c675d5b1f7698ed6d693e93422d2",
+		"suffix": ".tar.gz",
+		"mode": "0644",
+		"source": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.27-6126849739325440/linux-x64/cli_linux_x64.tar.gz",
+		"version": "1.5.27"
+	},
 	"chrome": {
 		"sha256": "9bb44e33031c2f2857cf36b4343051a12f93058e4b781e3c76313df87f6c8d32",
 		"suffix": ".deb",
@@ -10,7 +17,6 @@
 	"claude": {
 		"sha256": "1e08503dbdf3c2cb0d706d32f3408277388d1c76ef108673e8fe42c1b322925b",
 		"suffix": "",
-		"dest": "/usr/local/share/superset/media/claude-2.1.280",
 		"mode": "0755",
 		"source": "https://storage.googleapis.com/claude-code-dist-86c565f3-f756-42ad-8dfa-d59b1c096819/claude-code-releases/2.1.280/linux-x64/claude",
 		"version": "2.1.280"
@@ -25,7 +31,6 @@
 	"codex": {
 		"sha256": "a676f5722aae0d86cbe3764332f08eab1fdd89dc0a300b3ad4ffbf48611fa3e3",
 		"suffix": ".tar.gz",
-		"dest": "/usr/local/share/superset/media/codex-0.162.1.tar.gz",
 		"mode": "0644",
 		"source": "https://github.com/openai/codex/releases/download/rust-v0.162.1/codex-package-x86_64-unknown-linux-musl.tar.gz",
 		"version": "0.162.1"
@@ -166,13 +171,26 @@
 		"version": "1.29.0+bfc1ec72a",
 		"node": 24
 	},
-	"pdev": {
-		"sha256": "fc16cd4c039a98e05dd2da478aa1cbd02b12139ed84f41b4444cc2e3558a6817",
+	"opencode": {
+		"sha256": "fc0f81522aceeabac47693d88389efa2bc517ce74c2c38fd6967819fcc6e4d3b",
 		"suffix": ".tar.gz",
-		"dest": "/usr/local/share/superset/media/pdev-0.2.2.tar.gz",
 		"mode": "0644",
-		"source": "https://github.com/ParadevAI/pdev/releases/download/v0.2.2/pdev-0.2.2-linux-x64.tar.gz",
-		"version": "0.2.2"
+		"source": "https://github.com/anomalyco/opencode/releases/download/v2.3.0/opencode-linux-x64.tar.gz",
+		"version": "2.3.0"
+	},
+	"pdev": {
+		"sha256": "5a51852a4de0a40e20c0137b873f83e1b26255b4c5d01b6b0a2f608e152d8535",
+		"suffix": ".tar.gz",
+		"mode": "0644",
+		"source": "https://github.com/ParadevAI/pdev/releases/download/v0.2.5/pdev-0.2.5-linux-x64.tar.gz",
+		"version": "0.2.5"
+	},
+	"pi": {
+		"sha256": "811c6f2c9e7aaee252b5404252e556fb713aa209c1f7f924226aa77d4ef70cb5",
+		"suffix": ".tar.gz",
+		"mode": "0644",
+		"source": "https://github.com/earendil-works/pi/releases/download/v1.5.2/pi-linux-x64.tar.gz",
+		"version": "1.5.2"
 	},
 	"wallpaper-0": {
 		"sha256": "497a4edb230a58ea385c8b63fe8135e47554cb4a5169de3f6bbae293a1f5435a",

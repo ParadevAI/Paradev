@@ -1,12 +1,24 @@
 import fs from "node:fs";
 import path from "node:path";
+import { quoteSingleShell } from "@superset/shared/agent-prompt-launch";
+import { wrapperBinDirCasePattern } from "./agent-binary";
 import { SUPERSET_MANAGED_BINARIES } from "./agent-setup-targets";
 import { ARTIFACT_GUARD_SCRIPT_NAME } from "./artifact-guard-hook";
 import { NOTIFY_SCRIPT_NAME } from "./notify-hook";
 import { getBinDir } from "./paths";
 
-export const WRAPPER_MARKER = "# Superset agent-wrapper v5";
 export { SUPERSET_MANAGED_BINARIES };
+
+export const WRAPPER_MARKER_PREFIX = "# Superset agent-wrapper";
+export const WRAPPER_MARKER = `${WRAPPER_MARKER_PREFIX} v5`;
+
+/** Wrapper passes allowed per binary in one process tree before it refuses to run. */
+export const MAX_WRAPPER_NESTING = 8;
+export const WRAPPER_LOOP_EXIT_STATUS = 126;
+
+export function getWrapperDepthVar(binaryName: string): string {
+	return `SUPERSET_WRAPPER_DEPTH_${binaryName.replace(/[^A-Za-z0-9]/g, "_")}`;
+}
 
 /** Path (under SUPERSET_HOME_DIR) of the runtime notify hook script. */
 export const MANAGED_NOTIFY_RELATIVE_PATH = `hooks/${NOTIFY_SCRIPT_NAME}`;
@@ -30,9 +42,16 @@ export const DYNAMIC_NOTIFY_PATH_MARKER = `$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_R
  * `~/.claude/settings.json`, and an agent's tool call can launch a second CLI
  * whose config fires under the terminal's agent — and the notify script uses
  * the disagreement to drop those events instead of relabeling the terminal.
+ *
+ * `eventType` sets `SUPERSET_HOOK_EVENT` for harnesses whose payload does not
+ * name the event (Antigravity); the notify script prefers it over the payload.
  */
-export function getManagedNotifyHookCommand(agentId: string): string {
-	return `[ -n "$SUPERSET_HOME_DIR" ] && [ -x "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" ] && SUPERSET_HOOK_HARNESS=${agentId} "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" || true`;
+export function getManagedNotifyHookCommand(
+	agentId: string,
+	eventType?: string,
+): string {
+	const eventAssignment = eventType ? ` SUPERSET_HOOK_EVENT=${eventType}` : "";
+	return `[ -n "$SUPERSET_HOME_DIR" ] && [ -x "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" ] && SUPERSET_HOOK_HARNESS=${agentId}${eventAssignment} "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" || true`;
 }
 
 export const MANAGED_ARTIFACT_GUARD_RELATIVE_PATH = `hooks/${ARTIFACT_GUARD_SCRIPT_NAME}`;
@@ -43,11 +62,11 @@ export function getManagedArtifactGuardHookCommand(): string {
 	return `[ -n "$SUPERSET_HOME_DIR" ] && [ -x "$SUPERSET_HOME_DIR/${MANAGED_ARTIFACT_GUARD_RELATIVE_PATH}" ] && "$SUPERSET_HOME_DIR/${MANAGED_ARTIFACT_GUARD_RELATIVE_PATH}" || true`;
 }
 
-// Dev setup (.superset/lib/setup/steps.sh) points SUPERSET_HOME_DIR at
-// $PWD/superset-dev-data — without a leading dot — so we must recognize that
+// Dev setup (.paradev/lib/setup/steps.sh) points SUPERSET_HOME_DIR at
+// $PWD/paradev-dev-data — without a leading dot — so we must recognize that
 // variant to reap stale notify.sh paths from deleted worktrees.
 const SUPERSET_MANAGED_HOOK_PATH_PATTERN =
-	/\/(?:\.superset(?:-[^/'"\s\\]+)?|superset-dev-data)\//;
+	/\/(?:\.(?:superset|paradev)(?:-[^/'"\s\\]+)?|(?:paradev|superset)-dev-data)\//;
 
 import { writeFileIfChanged } from "./write-file-if-changed";
 
@@ -110,23 +129,55 @@ export function isManagedArtifactGuardCommand(
 	);
 }
 
+/**
+ * A candidate is never the real binary when it is this wrapper (`-ef` follows
+ * symlinks, so aliased bin dirs, links elsewhere on PATH and relative or
+ * duplicate entries all match) or any other Superset wrapper, found by the
+ * marker on its second line. Neither check depends on HOME or on where the
+ * wrapper was generated.
+ */
 function buildRealBinaryResolver(): string {
 	return `find_real_binary() {
   local name="$1"
   local IFS=:
+  local dir candidate first_line marker_line
   for dir in $PATH; do
     [ -z "$dir" ] && continue
     dir="\${dir%/}"
     case "$dir" in
-      "${getBinDir()}"|"$HOME"/.superset/bin|"$HOME"/.superset-*/bin) continue ;;
+      ${wrapperBinDirCasePattern()}) continue ;;
     esac
-    if [ -x "$dir/$name" ] && [ ! -d "$dir/$name" ]; then
-      printf "%s\\n" "$dir/$name"
-      return 0
-    fi
+    candidate="$dir/$name"
+    [ -x "$candidate" ] && [ ! -d "$candidate" ] || continue
+    [ "$candidate" -ef "$0" ] && continue
+    marker_line=""
+    { IFS= read -r -n 256 first_line; IFS= read -r -n 256 marker_line; } 2>/dev/null <"$candidate"
+    case "$marker_line" in
+      "${WRAPPER_MARKER_PREFIX}"*) continue ;;
+    esac
+    printf "%s\\n" "$candidate"
+    return 0
   done
   return 1
 }
+`;
+}
+
+/**
+ * Last line of defense if the resolver ever lets the wrapper find itself: the
+ * counter lives in the environment, which every re-entry inherits (child or
+ * exec), so the loop ends after a few passes with a clear message.
+ */
+function buildLoopGuard(binaryName: string): string {
+	const depthVar = getWrapperDepthVar(binaryName);
+	return `_superset_depth="\${${depthVar}:-0}"
+case "$_superset_depth" in *[!0-9]*) _superset_depth=0 ;; esac
+if [ "$_superset_depth" -ge ${MAX_WRAPPER_NESTING} ]; then
+  echo "Paradev: ${binaryName} wrapper started ${MAX_WRAPPER_NESTING} times in one process tree. Either a PATH entry leads back to this wrapper ($0), or ${binaryName} is nested more than ${MAX_WRAPPER_NESTING} levels deep. Run 'type -a ${binaryName}' to see each ${binaryName} on PATH." >&2
+  exit ${WRAPPER_LOOP_EXIT_STATUS}
+fi
+export ${depthVar}=$((10#$_superset_depth + 1))
+
 `;
 }
 
@@ -170,12 +221,95 @@ fi
 `;
 }
 
+const OWN_CLAUDE_SETUP =
+	'"(apiKeyHelper|ANTHROPIC_(BASE_URL|AUTH_TOKEN|API_KEY)|CLAUDE_CODE_USE_[A-Z]+)"[[:space:]]*:';
+
+/**
+ * Claude's settings files win over the environment, so a gateway set there
+ * would receive the Paradev token.
+ */
+function buildOwnClaudeSetupCheck(): string {
+	return `_superset_own_claude_setup() {
+  [ -n "$CLAUDE_CODE_USE_BEDROCK$CLAUDE_CODE_USE_VERTEX$CLAUDE_CODE_USE_FOUNDRY" ] && return 0
+  local arg
+  for arg in "$@"; do
+    case "$arg" in
+      --) break ;;
+      --settings|--settings=*) return 0 ;;
+    esac
+  done
+  grep -qsE '${OWN_CLAUDE_SETUP}' \\
+    "\${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" \\
+    "$PWD/.claude/settings.json" "$PWD/.claude/settings.local.json" \\
+    "/Library/Application Support/ClaudeCode/managed-settings.json" \\
+    /etc/claude-code/managed-settings.json
+}
+`;
+}
+
+// A box sends the placeholder; its firewall adds the credential.
+export function buildClaudeRouterBlock(
+	supersetBin: string,
+	placeholder: string,
+): string {
+	const bin = quoteSingleShell(supersetBin);
+	const settings = quoteSingleShell(
+		JSON.stringify({ apiKeyHelper: `${bin} auth token` }),
+	);
+	return `${buildOwnClaudeSetupCheck()}_superset_claude_args=()
+if [ -n "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ] && [ "$ANTHROPIC_BASE_URL" = "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ]; then
+  unset ANTHROPIC_BASE_URL
+fi
+unset SUPERSET_ROUTED_ANTHROPIC_BASE_URL
+superset_router_url=""
+if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] \\
+  && [ -z "$ANTHROPIC_BASE_URL" ] && [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ] \\
+  && { [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ] || [ -x ${bin} ]; }; then
+  superset_router_url="$(cat "$SUPERSET_HOME_DIR/state/agent-router-claude-$SUPERSET_ORGANIZATION_ID" 2>/dev/null)"
+fi
+if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
+  export ANTHROPIC_BASE_URL="$superset_router_url/claude"
+  export SUPERSET_ROUTED_ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL"
+  unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY
+  superset_org_header="x-superset-organization-id: $SUPERSET_ORGANIZATION_ID"
+  case "$ANTHROPIC_CUSTOM_HEADERS" in
+    *"$superset_org_header"*) ;;
+    *) export ANTHROPIC_CUSTOM_HEADERS="\${ANTHROPIC_CUSTOM_HEADERS:+$ANTHROPIC_CUSTOM_HEADERS
+}$superset_org_header" ;;
+  esac
+  if [ -n "$SUPERSET_SANDBOX_WORKSPACE_ID" ]; then
+    export ANTHROPIC_AUTH_TOKEN="${placeholder}"
+  else
+    unset ANTHROPIC_AUTH_TOKEN
+    export CLAUDE_CODE_API_KEY_HELPER_TTL_MS="\${CLAUDE_CODE_API_KEY_HELPER_TTL_MS:-600000}"
+    _superset_claude_args=(--settings ${settings})
+  fi
+fi
+
+`;
+}
+
 function getMissingBinaryMessage(name: string): string {
 	return `Paradev: ${name} not found in PATH. Install it and ensure it is on PATH, then retry.`;
 }
 
 export function getWrapperPath(binaryName: string): string {
 	return path.join(getBinDir(), binaryName);
+}
+
+function buildExitReportBlock(): string {
+	return `if [ -n "$_superset_owns_launch" ] && [ -z "$_superset_skip_launch_report" ] \\
+  && [ -n "$SUPERSET_TERMINAL_ID" ] && [ -n "$SUPERSET_HOME_DIR" ] \\
+  && [ -x "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" ]; then
+  "$REAL_BIN" "$@"
+  _superset_status=$?
+  if [ "$_superset_status" -lt 128 ]; then
+    "$SUPERSET_HOME_DIR/${MANAGED_NOTIFY_RELATIVE_PATH}" '{"hook_event_name":"SessionEnd"}' >/dev/null 2>&1 </dev/null || true
+  fi
+  exit "$_superset_status"
+fi
+
+`;
 }
 
 export interface BuildWrapperScriptOptions {
@@ -194,6 +328,15 @@ export interface BuildWrapperScriptOptions {
 	 */
 	agentId?: string;
 	beforeLaunch?: string;
+	/**
+	 * For a harness with no session-end hook: run it as a child and report
+	 * its exit, so a session quit in the middle of a turn does not stay
+	 * "working". A signal death is not reported, which keeps a session that
+	 * died with its pty a resume candidate.
+	 */
+	reportExit?: boolean;
+	/** Used only when PATH has no such binary, so the user's own install wins. */
+	fallbackBinary?: string;
 }
 
 /**
@@ -233,6 +376,15 @@ fi
 `;
 }
 
+function buildFallbackBinaryBlock(fallbackBinary: string | undefined): string {
+	if (!fallbackBinary) return "";
+	const quoted = quoteSingleShell(fallbackBinary);
+	return `if [ -z "$REAL_BIN" ] && [ -x ${quoted} ] && [ ! -d ${quoted} ]; then
+  REAL_BIN=${quoted}
+fi
+`;
+}
+
 export function buildWrapperScript(
 	binaryName: string,
 	execLine: string,
@@ -243,29 +395,31 @@ export function buildWrapperScript(
 		? `if [ -z "$SUPERSET_AGENT_ID" ]; then
 export SUPERSET_AGENT_ID="${options.agentId}"
 export SUPERSET_AGENT_LAUNCH_ID="$$-$(date +%s)"
+_superset_owns_launch="1"
 
 ${buildLaunchReportBlock()}fi
 
 `
 		: "";
+	const exitReport = options.reportExit ? buildExitReportBlock() : "";
 	return `#!/bin/bash
 ${WRAPPER_MARKER}
 # Superset wrapper for ${binaryName}
 
-${buildRealBinaryResolver()}
+${buildLoopGuard(binaryName)}${buildRealBinaryResolver()}
 REAL_BIN="$(find_real_binary "${binaryName}")"
-if [ -z "$REAL_BIN" ]; then
+${buildFallbackBinaryBlock(options.fallbackBinary)}if [ -z "$REAL_BIN" ]; then
   echo "${getMissingBinaryMessage(binaryName)}" >&2
   exit 127
 fi
 
-${options.beforeLaunch ?? ""}${identity}${execLine}
+${options.beforeLaunch ?? ""}${identity}${exitReport}${execLine}
 `;
 }
 
 export function createWrapper(binaryName: string, script: string): void {
 	const changed = writeFileIfChanged(getWrapperPath(binaryName), script, 0o755);
-	console.log(
+	(changed ? console.log : console.debug)(
 		`[agent-setup] ${changed ? "Updated" : "Verified"} ${binaryName} wrapper`,
 	);
 }

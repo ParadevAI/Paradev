@@ -1,9 +1,18 @@
 import * as Sentry from "@sentry/cloudflare";
+import { parseBoxPressure } from "@superset/shared/box-pressure";
 import {
 	parseChannelRealtimeEvent,
 	USER_EVENTS_PATH,
 	USERS_PUBLISH_PATH,
 } from "@superset/shared/channels";
+import {
+	CHATS_PUBLISH_PATH,
+	CHATS_REALTIME_PATH,
+	chatsTicketFromProtocols,
+	isChatsChannel,
+	verifyChatsRealtimeTicket,
+} from "@superset/shared/chats-realtime";
+import type { MoveBookRequest } from "@superset/shared/move-book";
 import {
 	MAX_PAGE_STORAGE_KEY_LENGTH,
 	MAX_PAGE_STORAGE_VALUE_BYTES,
@@ -31,6 +40,8 @@ import { cors } from "hono/cors";
 import { getServerByName } from "partyserver";
 import type { AppendInput } from "./agent-session/AgentSessionLog";
 import { AgentSessionHub } from "./agent-session-hub";
+import { ChatsChannel } from "./chats-channel";
+import { MoveHub } from "./move-hub";
 import { ORG_USER_HEADER, OrgHub } from "./org-hub";
 import { CLAIMS_HEADER, PageHub } from "./page-hub";
 import type { RealtimeEnv } from "./types";
@@ -104,6 +115,24 @@ app.post("/v2/page/:pageId/storage/admin", async (c) => {
 		return c.json({ error: "op required" }, 400);
 	}
 	const stub = await getServerByName(c.env.PageHub, c.req.param("pageId"));
+	return c.json(await stub.apply(request));
+});
+
+app.post("/v2/org/:organizationId/moves", async (c) => {
+	const token = extractToken(c);
+	if (!token || token !== c.env.NUDGE_SECRET) {
+		return c.json({ error: "Unauthorized" }, 401);
+	}
+	const request = (await c.req
+		.json()
+		.catch(() => null)) as MoveBookRequest | null;
+	if (!request || typeof request.op !== "string") {
+		return c.json({ error: "op required" }, 400);
+	}
+	const stub = await getServerByName(
+		c.env.MoveHub,
+		c.req.param("organizationId"),
+	);
 	return c.json(await stub.apply(request));
 });
 
@@ -384,6 +413,50 @@ app.get("/organization/:organizationId/workspace/:workspaceId", async (c) => {
 	return stub.fetch("https://realtime/presence", { headers });
 });
 
+app.get(
+	"/organization/:organizationId/workspace/:workspaceId/forwards",
+	async (c) => {
+		const organizationId = c.req.param("organizationId");
+		const workspaceId = c.req.param("workspaceId");
+		if (!UUID.test(workspaceId)) return c.json({ error: "Not found" }, 404);
+		const token = extractToken(c);
+		const stubName = `${organizationId}:${workspaceId}`;
+
+		if (c.req.header("Upgrade")?.toLowerCase() !== "websocket") {
+			if (!token || !secretMatches(token, c.env.NUDGE_SECRET)) {
+				return c.json({ error: "Unauthorized" }, 401);
+			}
+			const stub = await getServerByName(c.env.WorkspaceHub, stubName);
+			return c.json({ forwards: await stub.listForwards() });
+		}
+
+		if (!token) return acceptAndClose(4401, "Unauthorized");
+		const auth = await verifyJWT(token, c.env.NEXT_PUBLIC_API_URL);
+		if (!auth) return acceptAndClose(4401, "Unauthorized");
+		if (!auth.organizationIds.includes(organizationId)) {
+			return acceptAndClose(4403, "Not a member of this organization");
+		}
+		const { success } = await c.env.WORKSPACE_PRESENCE_BY_USER.limit({
+			key: auth.sub,
+		});
+		if (!success) return acceptAndClose(4429, "Too many requests");
+		const stub = await getServerByName(c.env.WorkspaceHub, stubName);
+		const headers = new Headers({ Upgrade: "websocket" });
+		headers.set(
+			WORKSPACE_CLAIMS_HEADER,
+			JSON.stringify({
+				userId: auth.sub,
+				name: auth.name ?? "Someone",
+				image: auth.image ?? null,
+				organizationIds: auth.organizationIds,
+				teamIds: auth.teamIds,
+				forwarder: true,
+			}),
+		);
+		return stub.fetch("https://realtime/forwards", { headers });
+	},
+);
+
 app.post(
 	"/organization/:organizationId/workspace/:workspaceId/access",
 	async (c) => {
@@ -467,7 +540,94 @@ app.post(USERS_PUBLISH_PATH, async (c) => {
 	return c.json({ ok: true });
 });
 
+// ── Chats: one channel per group and per user, resumed by seq ────────
+
+function chatsChannelStub(env: RealtimeEnv, channel: string) {
+	return env.ChatsChannel.get(env.ChatsChannel.idFromName(channel));
+}
+
+app.get(`${CHATS_REALTIME_PATH}/:channel`, async (c) => {
+	if (c.req.header("Upgrade")?.toLowerCase() !== "websocket") {
+		return c.json({ error: "WebSocket upgrade required" }, 426);
+	}
+	const channel = c.req.param("channel");
+	const ticket = chatsTicketFromProtocols(
+		c.req.header("Sec-WebSocket-Protocol") ?? null,
+	);
+	const grant = ticket
+		? await verifyChatsRealtimeTicket(c.env.NUDGE_SECRET, ticket)
+		: null;
+	if (!grant) return c.json({ error: "Unauthorized" }, 401);
+	if (!grant.channels.includes(channel)) {
+		return c.json({ error: "Forbidden" }, 403);
+	}
+	const since = c.req.query("since");
+	const forward = new URL("https://channel/connect");
+	forward.searchParams.set("channel", channel);
+	forward.searchParams.set("exp", String(grant.exp));
+	if (since && /^\d+$/.test(since)) forward.searchParams.set("since", since);
+	return chatsChannelStub(c.env, channel).fetch(
+		new Request(forward.toString(), c.req.raw),
+	);
+});
+
+app.post(CHATS_PUBLISH_PATH, async (c) => {
+	const token = extractToken(c);
+	if (!token || !secretMatches(token, c.env.NUDGE_SECRET)) {
+		return c.json({ error: "Unauthorized" }, 401);
+	}
+	const body = (await c.req.json().catch(() => null)) as {
+		channel?: unknown;
+		data?: unknown;
+		ephemeral?: unknown;
+	} | null;
+	if (
+		!body ||
+		typeof body.channel !== "string" ||
+		!isChatsChannel(body.channel) ||
+		body.data === undefined
+	) {
+		return c.json({ error: "expected { channel, data }" }, 400);
+	}
+	const seq = await chatsChannelStub(c.env, body.channel).publish(
+		body.channel,
+		JSON.stringify(body.data),
+		body.ephemeral === true,
+	);
+	return c.json({ seq });
+});
+
 // ── Emit: the API, after a write ────────────────────────────────────
+
+app.post("/v2/box-pressure", async (c) => {
+	const token = extractToken(c);
+	if (!token || !secretMatches(token, c.env.NUDGE_SECRET)) {
+		return c.json({ error: "Unauthorized" }, 401);
+	}
+	const body = (await c.req.json().catch(() => null)) as {
+		organizationId?: unknown;
+		workspaceId?: unknown;
+		pressure?: unknown;
+	} | null;
+	const organizationId = body?.organizationId;
+	const workspaceId = body?.workspaceId;
+	if (
+		typeof organizationId !== "string" ||
+		organizationId.length === 0 ||
+		typeof workspaceId !== "string" ||
+		!UUID.test(workspaceId)
+	) {
+		return c.json({ error: "organizationId and workspaceId required" }, 400);
+	}
+	const pressure =
+		body?.pressure === null ? null : parseBoxPressure(body?.pressure);
+	if (body?.pressure !== null && !pressure) {
+		return c.json({ error: "invalid pressure" }, 400);
+	}
+	const stub = await getServerByName(c.env.OrgHub, organizationId);
+	await stub.reportBoxPressure(workspaceId, pressure);
+	return c.json({ ok: true });
+});
 
 app.post("/v2/nudge", async (c) => {
 	const token = extractToken(c);
@@ -630,12 +790,22 @@ const InstrumentedAgentSessionHub = Sentry.instrumentDurableObjectWithSentry(
 	sentryOptions,
 	AgentSessionHub,
 );
+const InstrumentedMoveHub = Sentry.instrumentDurableObjectWithSentry(
+	sentryOptions,
+	MoveHub,
+);
+const InstrumentedChatsChannel = Sentry.instrumentDurableObjectWithSentry(
+	sentryOptions,
+	ChatsChannel,
+);
 export {
+	InstrumentedChatsChannel as ChatsChannel,
 	InstrumentedOrgHub as OrgHub,
 	InstrumentedPageHub as PageHub,
 	InstrumentedWorkspaceHub as WorkspaceHub,
 	InstrumentedUserHub as UserHub,
 	InstrumentedAgentSessionHub as AgentSessionHub,
+	InstrumentedMoveHub as MoveHub,
 };
 
 export default Sentry.withSentry(sentryOptions, {

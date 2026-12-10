@@ -31,7 +31,7 @@ import {
  * process and the standalone (CLI-launched) host-service alike.
  *
  * Callers without their own settings store (headless hosts) omit
- * `disabledAgentIds`/`disabledSkillIds`; the shared ~/.superset mirror files
+ * `disabledAgentIds`/`disabledSkillIds`; the shared ~/.paradev mirror files
  * (agent-hooks.json, disabled-skills.json) and their SUPERSET_DISABLED_*
  * env overrides apply instead, so a machine running both the desktop and CLI
  * hosts converges on one disable set.
@@ -48,16 +48,24 @@ export function setupAgentIntegrations(
 
 	fs.mkdirSync(getBinDir(), { recursive: true });
 	fs.mkdirSync(getHooksDir(), { recursive: true });
-	fs.mkdirSync(getZshDir(), { recursive: true });
-	fs.mkdirSync(getBashDir(), { recursive: true });
 	fs.mkdirSync(getOpenCodePluginDir(), { recursive: true });
 
 	setupAgentCapabilities({ disabledAgentIds, disabledSkillIds });
-
-	runSetupAction("zsh-wrapper", createZshWrapper);
-	runSetupAction("bash-wrapper", createBashWrapper);
+	setupShellWrappers();
 
 	console.log("[agent-setup] Agent integrations provisioned");
+}
+
+/** Writes the terminal shell wrappers, which live only under the app home. */
+export function setupShellWrappers(): void {
+	runSetupAction("zsh-wrapper", () => {
+		fs.mkdirSync(getZshDir(), { recursive: true });
+		createZshWrapper();
+	});
+	runSetupAction("bash-wrapper", () => {
+		fs.mkdirSync(getBashDir(), { recursive: true });
+		createBashWrapper();
+	});
 }
 
 export { setupSingleAgent, teardownSingleAgent };
@@ -66,15 +74,23 @@ export {
 	ensureClaudeManagedHooksAt,
 	ensureCodexManagedHooksAt,
 } from "./agent-wrappers-claude-codex-opencode";
+export { resolveAmbientCodexHome } from "./ambient-config-dirs";
 export {
 	type ProfileProvisionReport,
 	provisionClaudeProfile,
 	provisionCodexProfile,
-	resolveAmbientCodexHome,
 } from "./provider-profiles";
 
 export { getCommandShellArgs, getShellArgs, getShellEnv };
 
+export {
+	type AgentBinary,
+	isExecutableFile,
+	isWrapperBinDir,
+	meetsMinVersion,
+	parseAgentVersion,
+	resolveAgentBinary,
+} from "./agent-binary";
 export { getWrapperPath } from "./agent-wrappers-common";
 export {
 	getAgentSetupTemplatesDir,
@@ -91,13 +107,21 @@ export {
 	writeSharedDisabledSkillIds,
 } from "./disabled-skills";
 export {
+	adoptInstalledPlugins,
 	type EnabledPlugin,
+	findInstalledTree,
 	type InstalledPluginEntry,
 	installedPluginsFilePath,
 	readEnabledPlugins,
 	readInstalledPluginSources,
+	readInstalledVersions,
 	writeInstalledPlugins,
 } from "./installed-plugins";
+export {
+	isManagedCodingAgent,
+	type ManagedCodingAgent,
+	managedAgentBinaryPath,
+} from "./managed-agent-binaries";
 export {
 	hashMcpServerValue,
 	readExternallyConfiguredMcpServers,
@@ -108,14 +132,72 @@ export {
 	createManagedSkills,
 	type PluginSkillSource,
 } from "./managed-skills";
-export { getBinDir, resolveSupersetHomeDir } from "./paths";
+export { getBinDir, resolveAppHomeDir } from "./paths";
 export {
 	assertSafePluginSegment,
 	isSafePluginSegment,
 	pluginCacheDir,
 	pluginCachePath,
+	writePluginTree,
 } from "./plugin-cache";
+export { serializePluginChange } from "./plugin-changes";
 export { mcpHeadersHelperCommand } from "./plugin-connections";
+export { PluginError, type PluginErrorCode } from "./plugin-error";
+export {
+	type InstalledPluginIcon,
+	readInstalledPluginIcons,
+} from "./plugin-icon";
+export {
+	type AvailablePlugin,
+	availablePlugins,
+	type ChangedPlugin,
+	ensureDefaultMarketplace,
+	findAvailablePlugin,
+	type InstallMarketplaceResult,
+	type InstallPluginOptions,
+	type InstallPluginResult,
+	installMarketplace,
+	installPlugin,
+	ledgerWithPlugin,
+	listAvailable,
+	listSkills,
+	type PluginRecord,
+	parseMarketplaceSource,
+	recordPlugin,
+	refreshMarketplaces,
+	removePlugin,
+	restorePluginTrees,
+	type SkillEntry,
+	type SyncResult,
+	setPluginEnabled,
+	syncPlugins,
+} from "./plugin-install";
+export {
+	assertSafeSegment,
+	MARKETPLACE_FILE,
+	type Marketplace,
+	type MarketplaceEntry,
+	releaseTag,
+} from "./plugin-marketplace";
+export { syncPluginMcpServers } from "./plugin-mcp-servers";
+export {
+	forgetOrganizationPlugins,
+	installOrganizationPlugin,
+	type OrganizationPluginApi,
+	reconcileOrganizationPlugins,
+} from "./plugin-organization";
+export {
+	findInstalled,
+	type KnownMarketplace,
+	type MarketplaceSource,
+	marketplaceManifest,
+	marketplacesDir,
+	pluginsRoot,
+	readInstalledPlugins,
+	readKnownMarketplaces,
+	skillsRoot,
+	writeKnownMarketplaces,
+} from "./plugin-state";
 export {
 	type McpReconcileReport,
 	reconcileMcpServers,
