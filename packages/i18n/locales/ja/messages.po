@@ -6724,9 +6724,6 @@ msgstr "編集を保存できませんでした"
 msgid "Couldn't save the change"
 msgstr "変更を保存できませんでした"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "選択を保存できませんでした。もう一度お試しください。"
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "保存できませんでした。編集するかフォーカスを外して再試行してください"
 
@@ -10577,9 +10574,6 @@ msgstr "どう始めればいいですか?"
 msgid "How do the paid plans work?"
 msgstr "有料プランの仕組みは?"
 
-msgid "How do you want to work?"
-msgstr "どのように作業しますか？"
-
 msgid "How does pricing work?"
 msgstr "料金はどのような仕組みですか?"
 
@@ -10639,9 +10633,6 @@ msgstr "コードを守る仕組み"
 
 msgid "How we work"
 msgstr "私たちの働き方"
-
-msgid "How you run agents"
-msgstr "エージェントの実行方法"
 
 msgid "How you work"
 msgstr "作業のしかた"
@@ -24650,9 +24641,6 @@ msgstr "追加した Dev は @ で呼び出せます。ほかのメンバーは�
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "添付できるファイルは最大{MAX_ATTACHMENTS}件です"
-
-msgid "You can change this later in Settings."
-msgstr "あとで設定から変更できます。"
 
 msgid "You can close this tab."
 msgstr "このタブは閉じてかまいません。"

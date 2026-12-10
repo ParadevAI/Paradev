@@ -6724,9 +6724,6 @@ msgstr "Düzenlemeler kaydedilemedi"
 msgid "Couldn't save the change"
 msgstr "Değişiklik kaydedilemedi"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "Seçiminiz kaydedilemedi. Tekrar deneyin."
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "Kaydedilemedi. Yeniden denemek için düzenleyin veya başka bir yere tıklayın"
 
@@ -10577,9 +10574,6 @@ msgstr "Nasıl başlarım?"
 msgid "How do the paid plans work?"
 msgstr "Ücretli planlar nasıl işler?"
 
-msgid "How do you want to work?"
-msgstr "Nasıl çalışmak istersiniz?"
-
 msgid "How does pricing work?"
 msgstr "Fiyatlandırma nasıl işliyor?"
 
@@ -10639,9 +10633,6 @@ msgstr "Kodu nasıl koruyoruz"
 
 msgid "How we work"
 msgstr "Nasıl çalışıyoruz"
-
-msgid "How you run agents"
-msgstr "Ajanları nasıl çalıştırdığınız"
 
 msgid "How you work"
 msgstr "Nasıl çalışırsınız"
@@ -24650,9 +24641,6 @@ msgstr "Eklediğiniz bir Dev'i @ ile anabilirsiniz. Diğer kişiler ona grubun D
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "En fazla {MAX_ATTACHMENTS} dosya ekleyebilirsiniz"
-
-msgid "You can change this later in Settings."
-msgstr "Bunu daha sonra Ayarlar'dan değiştirebilirsiniz."
 
 msgid "You can close this tab."
 msgstr "Bu sekmeyi kapatabilirsiniz."

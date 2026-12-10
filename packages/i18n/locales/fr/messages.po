@@ -6724,9 +6724,6 @@ msgstr "Impossible d'enregistrer les modifications"
 msgid "Couldn't save the change"
 msgstr "Impossible d’enregistrer la modification"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "Impossible d'enregistrer votre choix. Réessayez."
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "Échec de l'enregistrement. Modifiez ou cliquez ailleurs pour réessayer"
 
@@ -10577,9 +10574,6 @@ msgstr "Comment commencer ?"
 msgid "How do the paid plans work?"
 msgstr "Comment fonctionnent les forfaits payants ?"
 
-msgid "How do you want to work?"
-msgstr "Comment voulez-vous travailler ?"
-
 msgid "How does pricing work?"
 msgstr "Comment fonctionne la tarification ?"
 
@@ -10639,9 +10633,6 @@ msgstr "Comment nous protégeons le code"
 
 msgid "How we work"
 msgstr "Comment nous travaillons"
-
-msgid "How you run agents"
-msgstr "Votre façon d'exécuter les agents"
 
 msgid "How you work"
 msgstr "Votre façon de travailler"
@@ -24650,9 +24641,6 @@ msgstr "Vous pouvez mentionner avec @ un Dev que vous ajoutez. Les autres person
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "Vous pouvez joindre jusqu'à {MAX_ATTACHMENTS} fichiers"
-
-msgid "You can change this later in Settings."
-msgstr "Vous pourrez changer cela plus tard dans les Réglages."
 
 msgid "You can close this tab."
 msgstr "Vous pouvez fermer cet onglet."

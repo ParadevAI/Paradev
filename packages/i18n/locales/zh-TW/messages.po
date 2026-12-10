@@ -6724,9 +6724,6 @@ msgstr "無法儲存編輯"
 msgid "Couldn't save the change"
 msgstr "無法儲存變更"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "無法儲存你的選擇。請再試一次。"
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "儲存失敗。編輯或點選別處以重試"
 
@@ -10577,9 +10574,6 @@ msgstr "如何開始？"
 msgid "How do the paid plans work?"
 msgstr "付費方案如何計費?"
 
-msgid "How do you want to work?"
-msgstr "你想如何工作？"
-
 msgid "How does pricing work?"
 msgstr "價格是怎麼算的？"
 
@@ -10639,9 +10633,6 @@ msgstr "我們如何保護程式碼"
 
 msgid "How we work"
 msgstr "我們的工作方式"
-
-msgid "How you run agents"
-msgstr "執行代理程式的方式"
 
 msgid "How you work"
 msgstr "工作方式"
@@ -24650,9 +24641,6 @@ msgstr "你可以用 @ 提及自己新增的 Dev。這裡的其他人透過群�
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "最多可附加{MAX_ATTACHMENTS}個檔案"
-
-msgid "You can change this later in Settings."
-msgstr "之後可以在設定中變更。"
 
 msgid "You can close this tab."
 msgstr "你可以關閉此分頁。"

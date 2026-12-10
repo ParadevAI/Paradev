@@ -6724,9 +6724,6 @@ msgstr "Couldn't save edits"
 msgid "Couldn't save the change"
 msgstr "Couldn't save the change"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "Couldn't save your choice. Try again."
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "Couldn't save. Edit or click away to retry"
 
@@ -10577,9 +10574,6 @@ msgstr "How do I get started?"
 msgid "How do the paid plans work?"
 msgstr "How do the paid plans work?"
 
-msgid "How do you want to work?"
-msgstr "How do you want to work?"
-
 msgid "How does pricing work?"
 msgstr "How does pricing work?"
 
@@ -10639,9 +10633,6 @@ msgstr "How we protect code"
 
 msgid "How we work"
 msgstr "How we work"
-
-msgid "How you run agents"
-msgstr "How you run agents"
 
 msgid "How you work"
 msgstr "How you work"
@@ -24650,9 +24641,6 @@ msgstr "You can @ a Dev you add. Other people here reach it through the group's 
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "You can attach up to {MAX_ATTACHMENTS} files"
-
-msgid "You can change this later in Settings."
-msgstr "You can change this later in Settings."
 
 msgid "You can close this tab."
 msgstr "You can close this tab."

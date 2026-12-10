@@ -6724,9 +6724,6 @@ msgstr "Kan bewerkingen niet opslaan"
 msgid "Couldn't save the change"
 msgstr "Kon de wijziging niet opslaan"
 
-msgid "Couldn't save your choice. Try again."
-msgstr "Je keuze kon niet worden opgeslagen. Probeer het opnieuw."
-
 msgid "Couldn't save. Edit or click away to retry"
 msgstr "Kan niet opslaan. Bewerk of klik ernaast om opnieuw te proberen"
 
@@ -10577,9 +10574,6 @@ msgstr "Hoe ga ik van start?"
 msgid "How do the paid plans work?"
 msgstr "Hoe werken de betaalde abonnementen?"
 
-msgid "How do you want to work?"
-msgstr "Hoe wil je werken?"
-
 msgid "How does pricing work?"
 msgstr "Hoe werkt de prijsstelling?"
 
@@ -10639,9 +10633,6 @@ msgstr "Zo beschermen we code"
 
 msgid "How we work"
 msgstr "Hoe we werken"
-
-msgid "How you run agents"
-msgstr "Hoe je agents uitvoert"
 
 msgid "How you work"
 msgstr "Hoe je werkt"
@@ -24650,9 +24641,6 @@ msgstr "Een Dev die je toevoegt kun je met @ noemen. Anderen bereiken hem via de
 
 msgid "You can attach up to {MAX_ATTACHMENTS} files"
 msgstr "Je kunt maximaal {MAX_ATTACHMENTS} bestanden toevoegen"
-
-msgid "You can change this later in Settings."
-msgstr "Je kunt dit later wijzigen in Instellingen."
 
 msgid "You can close this tab."
 msgstr "Je kunt dit tabblad sluiten."
