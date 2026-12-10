@@ -63,6 +63,11 @@ export function useNewPortForwardPrompt({
 		const livePortIds = new Set(ports.map(idOf));
 		for (const [portId, toastId] of prompts) {
 			if (livePortIds.has(portId)) continue;
+			for (const [sharedPortId, sharedToastId] of prompts) {
+				if (sharedToastId === toastId && livePortIds.has(sharedPortId)) {
+					offeredPortIds.delete(sharedPortId);
+				}
+			}
 			toast.dismiss(toastId);
 			forgetPrompt(toastId);
 		}
