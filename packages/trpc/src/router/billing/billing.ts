@@ -1,4 +1,4 @@
-import { autumnRest, billingUsesAutumn } from "@superset/auth/autumn";
+import { autumnClient, billingUsesAutumn } from "@superset/auth/autumn";
 import {
 	type CloudUsage,
 	type CreditsUsd,
@@ -18,6 +18,7 @@ import {
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
+import { AutumnError, type ListInvoicesList } from "autumn-js";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type Stripe from "stripe";
 import { z } from "zod";
@@ -144,19 +145,6 @@ function toInvoiceSummary(
 	};
 }
 
-/** Autumn's REST shape; the SDK's customer schema drops `amount_paid` and `items`. */
-interface AutumnInvoice {
-	stripe_id: string;
-	plan_ids: string[];
-	status: string;
-	total: number;
-	amount_paid: number | null;
-	currency: string;
-	created_at: number;
-	hosted_invoice_url?: string | null;
-	items?: Array<{ feature_id?: string | null }>;
-}
-
 const toCents = (amount: number) => Math.round(amount * 100);
 
 /**
@@ -164,19 +152,19 @@ const toCents = (amount: number) => Math.round(amount * 100);
  * credit purchase, else the plan name as the row label.
  */
 function toInvoiceRow(
-	invoice: AutumnInvoice,
+	invoice: ListInvoicesList,
 	plans: AutumnCatalogPlan[],
 	includeHostedUrl: boolean,
 ) {
 	const total = toCents(invoice.total);
-	const amountPaid = toCents(invoice.amount_paid ?? 0);
+	const amountPaid = toCents(invoice.amountPaid ?? 0);
 	const items = invoice.items ?? [];
 	const isCreditPurchase =
 		items.length > 0 &&
-		items.every((item) => item.feature_id === BOX_GB_MINUTES_FEATURE_ID);
+		items.every((item) => item.featureId === BOX_GB_MINUTES_FEATURE_ID);
 	return {
-		id: invoice.stripe_id,
-		date: Math.floor(invoice.created_at / 1000),
+		id: invoice.stripeId,
+		date: Math.floor(invoice.createdAt / 1000),
 		status: invoice.status,
 		isUnpaid: isUnpaid(invoice),
 		amountPaid,
@@ -184,18 +172,18 @@ function toInvoiceRow(
 		total,
 		currency: invoice.currency,
 		hostedInvoiceUrl: includeHostedUrl
-			? (invoice.hosted_invoice_url ?? null)
+			? (invoice.hostedInvoiceUrl ?? null)
 			: null,
 		dueDate: null,
 		purchase: isCreditPurchase ? { kind: "credits" as const } : null,
 		description: isCreditPurchase
 			? null
-			: (plans.find((plan) => plan.id === invoice.plan_ids[0])?.name ?? null),
+			: (plans.find((plan) => plan.id === invoice.planIds[0])?.name ?? null),
 	};
 }
 
 export function toInvoiceRows(
-	invoices: AutumnInvoice[],
+	invoices: ListInvoicesList[],
 	plans: AutumnCatalogPlan[],
 	options: { includeHostedUrl: boolean; since: Date },
 ) {
@@ -203,10 +191,35 @@ export function toInvoiceRows(
 		.filter(
 			(invoice) =>
 				isBillableInvoice(invoice) &&
-				invoice.created_at >= options.since.getTime(),
+				invoice.createdAt >= options.since.getTime(),
 		)
-		.sort((a, b) => b.created_at - a.created_at)
+		.sort((a, b) => b.createdAt - a.createdAt)
 		.map((invoice) => toInvoiceRow(invoice, plans, options.includeHostedUrl));
+}
+
+async function autumnInvoices(
+	customerId: string,
+	since: Date,
+): Promise<ListInvoicesList[]> {
+	const invoices: ListInvoicesList[] = [];
+	let startCursor = "";
+	for (let page = 0; page < 10; page++) {
+		const { list, nextCursor } = await autumnClient.invoices
+			.list({ customerId, startCursor, limit: 100 })
+			.catch((error: unknown) => {
+				if (error instanceof AutumnError && error.statusCode === 404) {
+					return { list: [], nextCursor: null };
+				}
+				throw error;
+			});
+		invoices.push(...list);
+		const reachedSince = list.some(
+			(invoice) => invoice.createdAt < since.getTime(),
+		);
+		if (!nextCursor || reachedSince) break;
+		startCursor = nextCursor;
+	}
+	return invoices;
 }
 
 async function adminCloudUsage(
@@ -376,18 +389,13 @@ export const billingRouter = {
 			return [];
 		}
 
-		const [{ invoices = [] }, isOwner, plans] = await Promise.all([
-			autumnRest<{ invoices?: AutumnInvoice[] }>("customers.get", {
-				customer_id: activeOrgId,
-				expand: ["invoices"],
-			}),
+		const since = subtractMonthsClamped(new Date(), 12);
+		const [invoices, isOwner, plans] = await Promise.all([
+			autumnInvoices(activeOrgId, since),
 			isBillingOwner(ctx.session.user.id, activeOrgId),
 			catalogAutumnPlans().catch(() => []),
 		]);
-		return toInvoiceRows(invoices, plans, {
-			includeHostedUrl: isOwner,
-			since: subtractMonthsClamped(new Date(), 12),
-		});
+		return toInvoiceRows(invoices, plans, { includeHostedUrl: isOwner, since });
 	}),
 
 	/**

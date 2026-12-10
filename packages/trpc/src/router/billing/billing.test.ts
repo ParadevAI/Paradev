@@ -57,19 +57,19 @@ describe("billing.cloudUsage", () => {
 describe("toInvoiceRows", () => {
 	const plans = [{ id: "pro_annual", name: "Pro (annual)", items: [] }];
 	const invoice = {
-		stripe_id: "in_test",
-		plan_ids: ["pro_annual"],
+		stripeId: "in_test",
+		planIds: ["pro_annual"],
 		status: "paid",
 		total: 360,
-		amount_paid: 360,
+		amountPaid: 360,
 		currency: "usd",
-		created_at: 1_700_000_000_000,
-		hosted_invoice_url: "https://invoice.example.com/in_test",
-		items: [{ feature_id: "seats" }],
+		createdAt: 1_700_000_000_000,
+		hostedInvoiceUrl: "https://invoice.example.com/in_test",
+		items: [{ featureId: null }],
 	};
-	const credits = { feature_id: "box_gb_minutes" };
+	const credits = { featureId: "box_gb_minutes" };
 	const rows = (overrides: object, includeHostedUrl = true) =>
-		toInvoiceRows([{ ...invoice, ...overrides }], plans, {
+		toInvoiceRows([{ ...invoice, ...overrides } as never], plans, {
 			includeHostedUrl,
 			since: new Date(0),
 		});
@@ -90,30 +90,30 @@ describe("toInvoiceRows", () => {
 		["plan renewal", {}, row({ total: 36_000, amountPaid: 36_000 })],
 		[
 			"credit invoice",
-			{ total: -189.53, amount_paid: 0 },
+			{ total: -189.53, amountPaid: 0 },
 			row({ total: -18_953, amountPaid: 0 }),
 		],
-		["$0 invoice", { total: 0, amount_paid: 0 }, row({ total: 0 })],
+		["$0 invoice", { total: 0, amountPaid: 0 }, row({ total: 0 })],
 		[
 			"credit pack",
-			{ total: 60, amount_paid: 60, items: [credits] },
+			{ total: 60, amountPaid: 60, items: [credits] },
 			row({ total: 6_000, purchase: { kind: "credits" }, description: null }),
 		],
 		[
-			"renewal with GB-minute overage",
-			{ items: [{ feature_id: "seats" }, credits] },
+			"renewal with a GB-minutes item",
+			{ items: [{ ...credits, quantity: 0 }, { featureId: null }] },
 			row({ total: 36_000 }),
 		],
 		[
 			"open invoice",
-			{ status: "open", total: 60, amount_paid: 0 },
+			{ status: "open", total: 60, amountPaid: 0 },
 			row({ isUnpaid: true, amountDue: 6_000, total: 6_000 }),
 		],
 		["void invoice", { status: "void" }, []],
 		["draft invoice", { status: "draft" }, []],
 		[
 			"unknown plan",
-			{ plan_ids: ["enterprise_custom"] },
+			{ planIds: ["enterprise_custom"] },
 			row({ description: null }),
 		],
 	])("%s", (_, overrides, expected) => {
