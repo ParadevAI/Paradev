@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import {
+	desktopCheckoutCancelUrl,
 	desktopCheckoutReturnUrl,
 	isDesktopProtocol,
 } from "./desktop-protocol";
@@ -27,18 +28,48 @@ describe("isDesktopProtocol", () => {
 });
 
 describe("desktopCheckoutReturnUrl", () => {
-	test("links back to the desktop's billing page", () => {
-		expect(desktopCheckoutReturnUrl("paradev")).toBe(
-			"paradev://settings/billing?checkout=success",
+	test("links back to the desktop's billing page with the org and plan", () => {
+		expect(
+			desktopCheckoutReturnUrl({
+				protocol: "paradev",
+				organizationId: "org-1",
+				planId: "team_monthly",
+			}),
+		).toBe(
+			"paradev://settings/billing?checkout=success&organization=org-1&plan=team_monthly",
 		);
-		expect(desktopCheckoutReturnUrl("superset-my-worktree")).toBe(
+		expect(desktopCheckoutReturnUrl({ protocol: "superset-my-worktree" })).toBe(
 			"superset-my-worktree://settings/billing?checkout=success",
 		);
 	});
 
+	test("encodes values so they cannot add parameters", () => {
+		expect(
+			desktopCheckoutReturnUrl({
+				protocol: "paradev",
+				organizationId: "a&checkout=x",
+			}),
+		).toBe(
+			"paradev://settings/billing?checkout=success&organization=a%26checkout%3Dx",
+		);
+	});
+
 	test("returns nothing for a missing or foreign scheme", () => {
-		expect(desktopCheckoutReturnUrl(undefined)).toBeNull();
-		expect(desktopCheckoutReturnUrl("https")).toBeNull();
-		expect(desktopCheckoutReturnUrl("javascript")).toBeNull();
+		expect(desktopCheckoutReturnUrl({})).toBeNull();
+		expect(desktopCheckoutReturnUrl({ protocol: "https" })).toBeNull();
+		expect(desktopCheckoutReturnUrl({ protocol: "javascript" })).toBeNull();
+	});
+});
+
+describe("desktopCheckoutCancelUrl", () => {
+	test("links back to the desktop's billing page", () => {
+		expect(desktopCheckoutCancelUrl("paradev")).toBe(
+			"paradev://settings/billing",
+		);
+	});
+
+	test("returns nothing for a missing or foreign scheme", () => {
+		expect(desktopCheckoutCancelUrl(undefined)).toBeNull();
+		expect(desktopCheckoutCancelUrl("https")).toBeNull();
 	});
 });

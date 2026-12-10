@@ -1,0 +1,51 @@
+import { useLingui } from "@lingui/react/macro";
+import { toast } from "@superset/ui/sonner";
+import { useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { waitForPlan } from "./utils/waitForPlan";
+
+const PLAN_POLL_ATTEMPTS = 15;
+const PLAN_POLL_DELAY_MS = 2000;
+
+export function useCheckoutReturn({
+	checkout,
+	organization,
+	plan,
+}: {
+	checkout?: string;
+	organization?: string;
+	plan?: string;
+}) {
+	const { t } = useLingui();
+	const navigate = useNavigate();
+	const utils = cloudTrpc.useUtils();
+	const activeOrgId = useActiveOrganizationId();
+
+	useEffect(() => {
+		if (checkout !== "success" || !activeOrgId) return;
+		void navigate({ to: "/settings/billing", search: {}, replace: true });
+
+		const paidHere = !organization || organization === activeOrgId;
+		if (!paidHere || !plan) {
+			void utils.billing.invalidate();
+			return;
+		}
+
+		void waitForPlan({
+			planId: plan,
+			fetchPlan: () =>
+				utils.billing.activePlan.fetch(undefined, { staleTime: 0 }),
+			attempts: PLAN_POLL_ATTEMPTS,
+			delayMs: PLAN_POLL_DELAY_MS,
+		}).then((updated) => {
+			void utils.billing.invalidate();
+			if (updated) {
+				toast.success(t({ message: "Plan updated" }), {
+					id: "checkout-success",
+				});
+			}
+		});
+	}, [checkout, organization, plan, activeOrgId, navigate, utils, t]);
+}

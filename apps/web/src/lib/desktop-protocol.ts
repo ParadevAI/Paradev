@@ -19,9 +19,25 @@ export function isDesktopProtocol(protocol: string): boolean {
 	return DESKTOP_PROTOCOL.test(protocol);
 }
 
-export function desktopCheckoutReturnUrl(
+export function desktopCheckoutReturnUrl({
+	protocol,
+	organizationId,
+	planId,
+}: {
+	protocol?: string;
+	organizationId?: string;
+	planId?: string;
+}): string | null {
+	if (!protocol || !isDesktopProtocol(protocol)) return null;
+	const search = new URLSearchParams({ checkout: "success" });
+	if (organizationId) search.set("organization", organizationId);
+	if (planId) search.set("plan", planId);
+	return `${protocol}://settings/billing?${search}`;
+}
+
+export function desktopCheckoutCancelUrl(
 	protocol: string | undefined,
 ): string | null {
 	if (!protocol || !isDesktopProtocol(protocol)) return null;
-	return `${protocol}://settings/billing?checkout=success`;
+	return `${protocol}://settings/billing`;
 }

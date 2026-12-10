@@ -1,1 +1,0 @@
-export { checkoutSuccessUrl } from "./checkoutSuccessUrl";
