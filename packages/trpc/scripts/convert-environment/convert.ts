@@ -99,6 +99,7 @@ export type Facts = Awaited<ReturnType<typeof goldenFacts>>;
 export async function goldenFacts(box: string) {
 	await waitStatus(box, "running");
 	await upload(box, `${TMP}/check.sh`, await onBox("check.sh"), 0o755);
+	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
 	const trees = fields(await mustRun(box, `bash ${TMP}/check.sh facts ${TMP}`));
 	return {
 		executables: await download(box, `${TMP}/executables`),
@@ -259,6 +260,7 @@ export async function checkOnFork(
 		}),
 	);
 	await upload(chk, "/root/check/check.sh", await onBox("check.sh"), 0o755);
+	await upload(chk, "/root/check/rootdiff.py", await onBox("rootdiff.py"));
 	await upload(chk, "/root/check/packages", packages);
 	await upload(chk, "/root/check/executables", facts.executables);
 	const tree = async (path: string) =>
@@ -277,7 +279,7 @@ export async function checkOnFork(
 			.join("\n"),
 	);
 	const same = (golden: string | undefined, box: string) =>
-		`${golden !== undefined && golden === box ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (files bytes)`;
+		`${golden !== undefined && golden === box ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (entries bytes digest)`;
 	Object.assign(printed, {
 		"host-ready": `${hostUp.trim() && hostReadyMs <= HOST_READY_LIMIT_MS ? "PASS" : "FAIL"} ${(hostReadyMs / 1000).toFixed(0)} s${hostUp.trim() ? "" : ", host-service not running"}`,
 		home: same(facts.home, home),
