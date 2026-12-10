@@ -27,7 +27,12 @@ export const tasksCreate = defineOperation({
 	},
 	input: z.object({
 		tracker: trackerInput,
-		title: z.string().min(1).describe("Task title."),
+		title: z
+			.string()
+			.min(1)
+			.describe(
+				"Task title: short and imperative, about 4-5 words. Put the detail in description.",
+			),
 		description: z.string().nullish().describe("Optional task description."),
 		statusId: z
 			.string()

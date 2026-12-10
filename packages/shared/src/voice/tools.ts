@@ -241,7 +241,13 @@ export const VOICE_TOOLS = [
 		description:
 			"Record a task to track work for later. Does not start any work.",
 		parameters: z.object({
-			title: z.string().min(1).max(200),
+			title: z
+				.string()
+				.min(1)
+				.max(200)
+				.describe(
+					"Short and imperative, about 4-5 words. Put the detail in description.",
+				),
 			description: z.string().max(4000).optional(),
 			priority: z
 				.enum(["urgent", "high", "medium", "low", "none"])
