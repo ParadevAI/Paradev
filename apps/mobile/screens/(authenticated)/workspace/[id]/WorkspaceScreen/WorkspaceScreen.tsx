@@ -11,10 +11,7 @@ import { i18n } from "@superset/i18n";
 import { rawErrorMessage } from "@superset/i18n/errors";
 import { BRAND } from "@superset/shared/brand";
 import { CLOUD_WORKSPACE_FALLBACK_NAME } from "@superset/shared/cloud-workspace-status";
-import {
-	hostReadsAttachmentParts,
-	hostResumesChatInPlace,
-} from "@superset/shared/host-version";
+import { hostReadsAttachmentParts } from "@superset/shared/host-version";
 import { pressableTitle, TitlePress } from "@superset/title-press";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
@@ -144,6 +141,7 @@ import {
 	LAUNCH_BACKSTOP_MS,
 	launchStage,
 } from "./utils/pendingLaunch";
+import { resumePath } from "./utils/resumePath";
 import { sendQueued } from "./utils/sendQueued";
 import { storedChatShown } from "./utils/storedChatShown";
 
@@ -632,17 +630,20 @@ export function WorkspaceScreen() {
 	const storedChatReady =
 		storedChatFits &&
 		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
-	const showStoredChat = storedChatShown({
+	const storedChatView = storedChatShown({
 		sessionId: activeTerminalId,
 		fits: storedChatFits,
 		storedLoaded: storedChatReady,
 		hostKnown: host !== null,
 		waking: wakingFromIdle,
 		chat:
-			storedChat.loading ||
-			storedChat.isChat ||
-			(cloud !== null && tabKind === "chat"),
+			storedChat.isChat || (cloud !== null && tabKind === "chat")
+				? true
+				: storedChat.loading
+					? null
+					: false,
 	});
+	const showStoredChat = storedChatView === "chat";
 	const chatShown =
 		activeIsChat || showStoredChat || launching || failedCreate !== null;
 	useEffect(() => {
@@ -714,6 +715,7 @@ export function WorkspaceScreen() {
 				harnessSessionId: string;
 			},
 			commandId: string,
+			inPlace: boolean,
 		) => {
 			if (!hostUrl || !id) return;
 			resumeChat({
@@ -721,7 +723,7 @@ export function WorkspaceScreen() {
 				workspaceId: id,
 				chat,
 				commandId,
-				resumeInPlace: hostResumesChatInPlace(hostVersion)
+				resumeInPlace: inPlace
 					? () =>
 							getHostServiceClientByUrl(hostUrl).sessions.resume.mutate({
 								workspaceId: id,
@@ -730,7 +732,8 @@ export function WorkspaceScreen() {
 							})
 					: undefined,
 			})
-				.then((sessionId) => {
+				.then(({ sessionId, notice }) => {
+					if (notice) Alert.alert(notice);
 					setStoredChatOf((current) => ({
 						...current,
 						[sessionId]: current[chat.sessionId] ?? chat.sessionId,
@@ -743,34 +746,69 @@ export function WorkspaceScreen() {
 						t({ message: "Could not resume the chat" }),
 						errorCopy(error),
 						[
-							{ text: t({ message: "Cancel" }), style: "cancel" },
+							{
+								text: t({ message: "Cancel" }),
+								style: "cancel",
+								onPress: () => {
+									resumingChatRef.current = null;
+								},
+							},
 							{
 								text: t({ message: "Retry" }),
-								onPress: () => resumeReplaced(chat, commandId),
+								onPress: () => resumeReplaced(chat, commandId, inPlace),
 							},
 						],
 					),
 				);
 		},
-		[hostUrl, id, hostVersion, openSession, t],
+		[hostUrl, id, openSession, t],
 	);
 	const resumingChatRef = useRef<string | null>(null);
+	const recheckedForRef = useRef<string | null>(null);
+	const { answered, failed, recheck } = hostCompatibility;
 	useEffect(() => {
 		const chat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
-		if (!activeRow || !chat || chat.live || !chat.harnessSessionId) return;
-		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
+		if (!activeRow || !chat) return;
+		const sessionId = activeRow.terminalId;
+		if (chat.live) {
+			if (resumingChatRef.current === sessionId) resumingChatRef.current = null;
+			if (recheckedForRef.current === sessionId) recheckedForRef.current = null;
 			return;
-		if (!hostCompatibility.checked) return;
-		resumingChatRef.current = activeRow.terminalId;
+		}
+		if (!chat.harnessSessionId || !hostUrl || !id) return;
+		if (resumingChatRef.current === sessionId) return;
+		const path = resumePath({
+			hostVersion,
+			answered,
+			failed,
+			rechecked: recheckedForRef.current === sessionId,
+		});
+		if (path === "wait") return;
+		if (path === "recheck") {
+			recheckedForRef.current = sessionId;
+			void recheck();
+			return;
+		}
+		resumingChatRef.current = sessionId;
 		resumeReplaced(
 			{
-				sessionId: activeRow.terminalId,
+				sessionId,
 				harness: chat.harness,
 				harnessSessionId: chat.harnessSessionId,
 			},
 			randomUUID(),
+			path === "inPlace",
 		);
-	}, [activeRow, hostUrl, id, hostCompatibility.checked, resumeReplaced]);
+	}, [
+		activeRow,
+		hostUrl,
+		id,
+		hostVersion,
+		answered,
+		failed,
+		recheck,
+		resumeReplaced,
+	]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
 	const sendQueuedToTerminal = useCallback(
@@ -1549,17 +1587,22 @@ export function WorkspaceScreen() {
 						}}
 						onRetryHistory={storedChat.retry}
 						onTap={dismissComposer}
+						loading={!storedChat.snapshot && !storedChat.failed}
 						pendingPrompts={pendingPrompts}
 						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 						status={
 							sandboxUnreachable || (!sandboxWaking && terminalsFailed)
 								? "reconnecting"
-								: sandboxWaking
+								: wakingFromIdle
 									? "waking"
 									: null
 						}
 						workspaceId={id}
 					/>
+				) : storedChatView === "pending" ? (
+					<Centered>
+						<ActivityIndicator />
+					</Centered>
 				) : activeTerminalId && host && id ? (
 					<>
 						<TerminalWebView

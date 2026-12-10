@@ -4,9 +4,11 @@ export interface StoredChatInput {
 	storedLoaded: boolean;
 	hostKnown: boolean;
 	waking: boolean;
-	chat: boolean;
+	/** Null while the session's kind is still being looked up. */
+	chat: boolean | null;
 }
 
+/** "pending": the session may be a terminal, so neither view shows yet. */
 export function storedChatShown({
 	sessionId,
 	fits,
@@ -14,10 +16,9 @@ export function storedChatShown({
 	hostKnown,
 	waking,
 	chat,
-}: StoredChatInput): boolean {
-	return (
-		sessionId !== null &&
-		fits &&
-		(storedLoaded || ((hostKnown || waking) && chat))
-	);
+}: StoredChatInput): "chat" | "pending" | null {
+	if (sessionId === null || !fits) return null;
+	if (storedLoaded) return "chat";
+	if (!hostKnown && !waking) return null;
+	return chat === null ? "pending" : chat ? "chat" : null;
 }

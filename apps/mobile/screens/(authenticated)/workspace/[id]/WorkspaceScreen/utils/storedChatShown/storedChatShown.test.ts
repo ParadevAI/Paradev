@@ -10,25 +10,26 @@ const asleep: StoredChatInput = {
 	chat: true,
 };
 
-test.each<[string, Partial<StoredChatInput>, boolean]>([
-	["a chat on a box that wakes, before its host answers", {}, true],
+test.each<[string, Partial<StoredChatInput>, "chat" | "pending" | null]>([
+	["a chat on a box that wakes, before its host answers", {}, "chat"],
 	[
 		"a chat whose host answered, before its sessions list",
 		{ waking: false, hostKnown: true },
-		true,
+		"chat",
 	],
 	[
 		"a stored copy with no host and no wake",
 		{ waking: false, storedLoaded: true },
-		true,
+		"chat",
 	],
-	["a box that is not waking and has no host", { waking: false }, false],
-	["a session not known to be a chat", { chat: false }, false],
-	["no session", { sessionId: null }, false],
+	["a box that is not waking and has no host", { waking: false }, null],
+	["a session known not to be a chat", { chat: false }, null],
+	["a session whose kind is still loading", { chat: null }, "pending"],
+	["no session", { sessionId: null }, null],
 	[
 		"a session the live view or a refusal owns",
 		{ fits: false, storedLoaded: true },
-		false,
+		null,
 	],
 ])("%s", (_, change, shown) => {
 	expect(storedChatShown({ ...asleep, ...change })).toBe(shown);

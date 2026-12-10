@@ -205,7 +205,7 @@ export function NewSessionSheet() {
 		if (launchingKey !== null) return;
 		setLaunchingKey(chat.sessionId);
 		try {
-			const sessionId = await resumeChat({
+			const { sessionId } = await resumeChat({
 				transport: getChatTransport(hostUrl),
 				workspaceId: workspace.id,
 				chat: { ...chat, harnessSessionId: chat.harnessSessionId },

@@ -3,14 +3,17 @@ import { useQuery } from "@tanstack/react-query";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 
 const HOST_INFO_STALE_MS = 30_000;
+const HOST_INFO_TIMEOUT_MS = 5_000;
 
 export interface HostCompatibility {
 	/** The host answered with a version below the shared wire-contract floor. */
 	incompatible: boolean;
 	hostVersion: string | null;
 	minVersion: string;
-	/** The host answered, or gave up answering. */
-	checked: boolean;
+	answered: boolean;
+	/** The last check failed or timed out, and none is running. */
+	failed: boolean;
+	recheck: () => unknown;
 }
 
 /**
@@ -30,7 +33,16 @@ export function useHostCompatibility(
 		networkMode: "always" as const,
 		queryFn: async () => {
 			if (!hostUrl) throw new Error("no host");
-			return getHostServiceClientByUrl(hostUrl).host.info.query();
+			let timer: ReturnType<typeof setTimeout> | undefined;
+			return Promise.race([
+				getHostServiceClientByUrl(hostUrl).host.info.query(),
+				new Promise<never>((_, reject) => {
+					timer = setTimeout(
+						() => reject(new Error("host.info timed out")),
+						HOST_INFO_TIMEOUT_MS,
+					);
+				}),
+			]).finally(() => clearTimeout(timer));
 		},
 	});
 
@@ -41,7 +53,9 @@ export function useHostCompatibility(
 			!meetsMinimum(hostVersion, MIN_HOST_SERVICE_VERSION),
 		hostVersion,
 		minVersion: MIN_HOST_SERVICE_VERSION,
-		checked: query.isFetched,
+		answered: query.data !== undefined,
+		failed: query.isError && !query.isFetching,
+		recheck: query.refetch,
 	};
 }
 

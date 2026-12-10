@@ -127,6 +127,8 @@ describe("hostResumesChatInPlace", () => {
 			true,
 		);
 		expect(hostResumesChatInPlace("2.0.12")).toBe(false);
+		expect(hostResumesChatInPlace("2.0.13-canary.20261210000000")).toBe(true);
+		expect(hostResumesChatInPlace("2.0.12-canary.20261210000000")).toBe(false);
 		expect(hostResumesChatInPlace(undefined)).toBe(false);
 	});
 });
