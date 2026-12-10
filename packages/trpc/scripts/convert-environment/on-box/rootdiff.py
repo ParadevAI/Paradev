@@ -213,8 +213,10 @@ def diff(root, m):
             dropped.append(p)
         if p == STATUS or old.get(p) == e or new.get(p) == e:
             continue
+        # The old image may predate the bundle making this link; today's image making it shows it does.
         was_link = old.get(p, "|||").split("|")[3].startswith("l:")
-        if (was_link and into_bundle(p, kinds[p])) or bundle_file(p, new):
+        today_link = into_bundle(p, new.get(p, "|||").split("|")[3])
+        if ((was_link or today_link) and into_bundle(p, kinds[p])) or bundle_file(p, new):
             bundle_links.append(p)
             continue
         changed.append(p)
