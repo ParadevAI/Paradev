@@ -301,3 +301,15 @@ test("a socket in the root is left out of the upper and listed, so the copy side
 	expect(upper).toBe("root root/.gnupg");
 	expect(report.sockets).toEqual(["/root/.gnupg/S.gpg-agent"]);
 });
+
+test("a file the bundle installed and its .hash follow the image, whichever bundle the box last ran", () => {
+	const tool = "usr/local/bin/superset-overlay-root";
+	const { upper, report, dropped } = fixture(
+		"bundle-file",
+		(box) => write(box, `${tool}=spike ${tool}.hash=hs usr/local/bin/mine=m`),
+		(image) => write(image, `${tool}=old ${tool}.hash=ho`),
+	);
+	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mine");
+	expect(report.conflicts).toEqual([]);
+	expect(dropped).toBe(`/${tool}\n/${tool}.hash\n`);
+});
