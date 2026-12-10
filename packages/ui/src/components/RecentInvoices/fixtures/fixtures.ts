@@ -36,3 +36,14 @@ export const INVOICES: InvoiceSummary[] = [
 		purchase: { kind: "plan", planName: "Pro", seats: 3 },
 	}),
 ];
+
+export const LONGEST_UNPAID: InvoiceSummary[] = [
+	invoice(0, {
+		status: "open",
+		isUnpaid: true,
+		amountPaid: 0,
+		amountDue: 4_800_000,
+		purchase: { kind: "plan", planName: "Enterprise", seats: 120 },
+	}),
+	...INVOICES.slice(1),
+];

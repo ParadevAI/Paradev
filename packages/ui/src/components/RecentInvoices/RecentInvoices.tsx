@@ -46,7 +46,7 @@ export function RecentInvoices({
 									{formatDate(invoice.date)}
 								</span>
 								{invoice.purchase && (
-									<span className="whitespace-nowrap">
+									<span className="min-w-0 truncate">
 										<Trans>
 											{invoice.purchase.planName} plan,{" "}
 											<Plural
