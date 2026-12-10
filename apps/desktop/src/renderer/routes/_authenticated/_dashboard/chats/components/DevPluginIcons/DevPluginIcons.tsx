@@ -80,6 +80,7 @@ export function DevPluginIcons({ plugins, className }: DevPluginIconsProps) {
 				align="end"
 				className="w-52 p-1.5"
 				onClick={(event) => event.stopPropagation()}
+				onPointerDown={(event) => event.stopPropagation()}
 			>
 				<ul className="flex max-h-96 flex-col overflow-y-auto">
 					{plugins.map((plugin) => (
