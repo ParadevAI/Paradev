@@ -704,6 +704,9 @@ msgstr "{0}% toàn bộ token · {1} token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% tổng chi phí · {1} token · * theo bảng giá API"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} không còn chấp nhận phiên đăng nhập đã lưu. Hãy kết nối lại để agent có thể tiếp tục."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} đã thêm nhãn {label}"
 
@@ -1068,6 +1071,9 @@ msgstr "{devName} bắt đầu ngay và nhắc bạn vào lúc đó"
 
 msgid "{devName} starts then"
 msgstr "{devName} bắt đầu vào lúc đó"
+
+msgid "{displayName} is connected"
+msgstr "Đã kết nối {displayName}"
 
 msgid "{distance} ago"
 msgstr "{distance} trước"
@@ -5535,6 +5541,12 @@ msgstr "Xung đột với {0}"
 msgid "Connect"
 msgstr "Kết nối"
 
+msgid "Connect {account}"
+msgstr "Kết nối {account}"
+
+msgid "Connect {displayName}"
+msgstr "Kết nối {displayName}"
+
 msgid "Connect {name}"
 msgstr "Kết nối {name}"
 
@@ -5842,6 +5854,9 @@ msgstr "Tiếp tục với GitHub"
 
 msgid "Continue with Google"
 msgstr "Tiếp tục với Google"
+
+msgid "Continued"
+msgstr "Đã tiếp tục"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Để tiếp tục phiên agent, cần ghim một workspace"
@@ -7930,6 +7945,9 @@ msgstr "Ngắt kết nối GitHub?"
 msgid "Disconnect Google?"
 msgstr "Ngắt kết nối Google?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "Bạn có thể ngắt kết nối bất cứ lúc nào trong Plugin."
+
 msgid "Disconnect Linear?"
 msgstr "Ngắt kết nối Linear?"
 
@@ -9558,6 +9576,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "Hoàn tất review"
+
+msgid "Finish signing in to {account} in your browser. This card updates by itself."
+msgstr "Hoàn tất đăng nhập {account} trong trình duyệt. Thẻ này sẽ tự cập nhật."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Hoàn tất đăng nhập {agentLabel} trong trình duyệt"
@@ -14789,6 +14810,9 @@ msgstr "Hãy mở một pull request để xem trạng thái review, check và b
 msgid "Open actions menu"
 msgstr "Mở menu hành động"
 
+msgid "Open again"
+msgstr "Mở lại"
+
 msgid "Open agents in chat"
 msgstr "Mở agent trong chat"
 
@@ -17234,6 +17258,9 @@ msgstr "Kích thước khuyến nghị 256×256."
 
 msgid "Reconnect"
 msgstr "Kết nối lại"
+
+msgid "Reconnect {displayName}"
+msgstr "Kết nối lại {displayName}"
 
 msgid "Reconnect {name}"
 msgstr "Kết nối lại {name}"
@@ -20020,6 +20047,9 @@ msgstr "Đăng nhập thất bại"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Đăng nhập thất bại ({reason}). Vui lòng thử lại."
 
+msgid "Sign-in rejected"
+msgstr "Đăng nhập bị từ chối"
+
 msgid "Sign-up completion"
 msgstr "Tỷ lệ hoàn tất đăng ký"
 
@@ -21467,6 +21497,9 @@ msgstr "tổ chức đang hoạt động"
 msgid "The address is unreachable"
 msgstr "Không tới được địa chỉ này"
 
+msgid "The agent can use {displayName} now. Continue where it stopped."
+msgstr "Agent giờ có thể dùng {displayName}. Hãy tiếp tục từ chỗ đã dừng."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agent nhấp và gõ trong cùng một ngăn để kiểm tra thay đổi. Bạn xem nó làm."
 
@@ -21482,8 +21515,17 @@ msgstr "Agent đã đăng xuất"
 msgid "The agent lost this conversation"
 msgstr "Agent đã mất cuộc trò chuyện này"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "Agent cần tài khoản {account} của bạn cho yêu cầu này."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "Agent cần tài khoản {account} của bạn để dùng {displayName} cho yêu cầu này."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Agent làm chủ một tác vụ từ ticket đến diff. Con người review kết quả, không phải từng thao tác gõ. Sự chú ý dịch từ viết code sang đặc tả công việc và đánh giá nó. Một kỹ sư chạy nhiều agent cùng lúc trong các workspace tách biệt."
+
+msgid "The agent picked up where it stopped."
+msgstr "Agent đã tiếp tục từ chỗ đã dừng."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Agent tiếp tục từ chỗ lần chạy trước dừng lại"
@@ -23815,6 +23857,9 @@ msgstr "Chờ CPU {0}% trong phút vừa qua"
 msgid "waiting for {0} and {1}…"
 msgstr "đang chờ {0} và {1}…"
 
+msgid "Waiting for {account}"
+msgstr "Đang chờ {account}"
+
 msgid "Waiting for {name}…"
 msgstr "Đang chờ {name}…"
 
@@ -24737,6 +24782,9 @@ msgstr "Bạn được mời tham gia {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "Kết nối {account} của bạn đã hết hạn. Hãy kết nối lại để agent có thể tiếp tục."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Bạn có thể kết nối tài khoản sau trong Cài đặt → Kết nối"

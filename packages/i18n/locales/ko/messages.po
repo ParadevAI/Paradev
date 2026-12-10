@@ -704,6 +704,9 @@ msgstr "전체 토큰의 {0}% · 토큰 {1}개"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "전체 비용의 {0}% · 토큰 {1}개 · * API 정가 기준"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account}에서 저장된 로그인을 더 이상 허용하지 않습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} 님이 라벨 {label}을(를) 추가했습니다"
 
@@ -1068,6 +1071,9 @@ msgstr "{devName}이(가) 지금 시작하고 그때 알려 줍니다"
 
 msgid "{devName} starts then"
 msgstr "{devName}이(가) 그때 시작합니다"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} 연결됨"
 
 msgid "{distance} ago"
 msgstr "{distance} 전"
@@ -5535,6 +5541,12 @@ msgstr "{0}과(와) 충돌"
 msgid "Connect"
 msgstr "연결"
 
+msgid "Connect {account}"
+msgstr "{account} 연결"
+
+msgid "Connect {displayName}"
+msgstr "{displayName} 연결"
+
 msgid "Connect {name}"
 msgstr "{name} 연결"
 
@@ -5842,6 +5854,9 @@ msgstr "GitHub로 계속하기"
 
 msgid "Continue with Google"
 msgstr "Google로 계속하기"
+
+msgid "Continued"
+msgstr "이어서 진행함"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "에이전트 세션을 계속하려면 고정된 워크스페이스가 필요합니다"
@@ -7930,6 +7945,9 @@ msgstr "GitHub 연결을 해제할까요?"
 msgid "Disconnect Google?"
 msgstr "Google 연결을 해제할까요?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "플러그인에서 언제든지 연결을 해제할 수 있습니다."
+
 msgid "Disconnect Linear?"
 msgstr "Linear 연결을 해제할까요?"
 
@@ -9558,6 +9576,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "리뷰 마치기"
+
+msgid "Finish signing in to {account} in your browser. This card updates by itself."
+msgstr "브라우저에서 {account} 로그인을 완료하세요. 이 카드는 자동으로 업데이트됩니다."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "브라우저에서 {agentLabel} 로그인을 완료하세요"
@@ -14789,6 +14810,9 @@ msgstr "리뷰 상태, 검사, 코멘트를 보려면 풀 리퀘스트를 여세
 msgid "Open actions menu"
 msgstr "작업 메뉴 열기"
 
+msgid "Open again"
+msgstr "다시 열기"
+
 msgid "Open agents in chat"
 msgstr "에이전트를 채팅에서 열기"
 
@@ -17234,6 +17258,9 @@ msgstr "권장 크기 256×256."
 
 msgid "Reconnect"
 msgstr "다시 연결"
+
+msgid "Reconnect {displayName}"
+msgstr "{displayName} 다시 연결"
 
 msgid "Reconnect {name}"
 msgstr "{name} 다시 연결"
@@ -20020,6 +20047,9 @@ msgstr "로그인 실패"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "로그인에 실패했습니다({reason}). 다시 시도해 주세요."
 
+msgid "Sign-in rejected"
+msgstr "로그인 거부됨"
+
 msgid "Sign-up completion"
 msgstr "가입 완료율"
 
@@ -21467,6 +21497,9 @@ msgstr "활성 조직"
 msgid "The address is unreachable"
 msgstr "이 주소에 연결할 수 없습니다"
 
+msgid "The agent can use {displayName} now. Continue where it stopped."
+msgstr "이제 에이전트가 {displayName}을(를) 사용할 수 있습니다. 멈춘 곳에서 이어서 하세요."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "에이전트가 같은 패널에서 클릭하고 입력하며 변경 사항을 테스트합니다. 그 과정을 지켜보세요."
 
@@ -21482,8 +21515,17 @@ msgstr "에이전트가 로그아웃되었습니다"
 msgid "The agent lost this conversation"
 msgstr "에이전트가 이 대화를 잃어버렸습니다"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "이 요청에는 에이전트에 {account} 계정이 필요합니다."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "이 요청에 {displayName}을(를) 사용하려면 에이전트에 {account} 계정이 필요합니다."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "에이전트가 티켓부터 차이까지 작업을 맡습니다. 사람은 키 입력이 아니라 결과를 리뷰합니다. 관심은 코드를 쓰는 데서 일을 명세하고 판단하는 데로 옮겨 갑니다. 엔지니어 한 명이 격리된 워크스페이스에서 여러 에이전트를 동시에 돌립니다."
+
+msgid "The agent picked up where it stopped."
+msgstr "에이전트가 멈춘 곳에서 이어서 진행했습니다."
 
 msgid "The agent picks up where the last run left off"
 msgstr "에이전트가 마지막 실행이 끝난 곳에서 이어갑니다"
@@ -23815,6 +23857,9 @@ msgstr "지난 1분 중 {0}% 동안 CPU 대기"
 msgid "waiting for {0} and {1}…"
 msgstr "{0}와 {1}을(를) 기다리는 중…"
 
+msgid "Waiting for {account}"
+msgstr "{account} 대기 중"
+
 msgid "Waiting for {name}…"
 msgstr "{name} 기다리는 중…"
 
@@ -24737,6 +24782,9 @@ msgstr "{organization}에 초대되었습니다"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "{account} 연결이 만료되었습니다. 에이전트가 계속할 수 있도록 다시 연결하세요."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "계정은 나중에 설정 → 연결에서 연결할 수 있습니다"

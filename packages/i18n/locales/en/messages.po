@@ -704,6 +704,9 @@ msgstr "{0}% of all tokens · {1} tokens"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% of total cost · {1} tokens · * at API list rates"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} added the label {label}"
 
@@ -1068,6 +1071,9 @@ msgstr "{devName} starts now and reminds you then"
 
 msgid "{devName} starts then"
 msgstr "{devName} starts then"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} is connected"
 
 msgid "{distance} ago"
 msgstr "{distance} ago"
@@ -5535,6 +5541,12 @@ msgstr "Conflicts with {0}"
 msgid "Connect"
 msgstr "Connect"
 
+msgid "Connect {account}"
+msgstr "Connect {account}"
+
+msgid "Connect {displayName}"
+msgstr "Connect {displayName}"
+
 msgid "Connect {name}"
 msgstr "Connect {name}"
 
@@ -5842,6 +5854,9 @@ msgstr "Continue with GitHub"
 
 msgid "Continue with Google"
 msgstr "Continue with Google"
+
+msgid "Continued"
+msgstr "Continued"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Continuing an agent session requires a pinned workspace"
@@ -7930,6 +7945,9 @@ msgstr "Disconnect GitHub?"
 msgid "Disconnect Google?"
 msgstr "Disconnect Google?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "Disconnect it any time in Plugins."
+
 msgid "Disconnect Linear?"
 msgstr "Disconnect Linear?"
 
@@ -9558,6 +9576,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "Finish review"
+
+msgid "Finish signing in to {account} in your browser. This card updates by itself."
+msgstr "Finish signing in to {account} in your browser. This card updates by itself."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Finish signing in to {agentLabel} in your browser"
@@ -14789,6 +14810,9 @@ msgstr "Open a pull request to view review status, checks, and comments."
 msgid "Open actions menu"
 msgstr "Open actions menu"
 
+msgid "Open again"
+msgstr "Open again"
+
 msgid "Open agents in chat"
 msgstr "Open agents in chat"
 
@@ -17234,6 +17258,9 @@ msgstr "Recommended size 256×256."
 
 msgid "Reconnect"
 msgstr "Reconnect"
+
+msgid "Reconnect {displayName}"
+msgstr "Reconnect {displayName}"
 
 msgid "Reconnect {name}"
 msgstr "Reconnect {name}"
@@ -20020,6 +20047,9 @@ msgstr "Sign-in failed"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Sign-in failed ({reason}). Please try again."
 
+msgid "Sign-in rejected"
+msgstr "Sign-in rejected"
+
 msgid "Sign-up completion"
 msgstr "Sign-up completion"
 
@@ -21467,6 +21497,9 @@ msgstr "the active organization"
 msgid "The address is unreachable"
 msgstr "The address is unreachable"
 
+msgid "The agent can use {displayName} now. Continue where it stopped."
+msgstr "The agent can use {displayName} now. Continue where it stopped."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "The agent clicks and types in the same pane to test the change. You watch it happen."
 
@@ -21482,8 +21515,17 @@ msgstr "The agent is signed out"
 msgid "The agent lost this conversation"
 msgstr "The agent lost this conversation"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "The agent needs your {account} account for this request."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "The agent needs your {account} account to use {displayName} for this request."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
+
+msgid "The agent picked up where it stopped."
+msgstr "The agent picked up where it stopped."
 
 msgid "The agent picks up where the last run left off"
 msgstr "The agent picks up where the last run left off"
@@ -23815,6 +23857,9 @@ msgstr "Waiting {0}% of the last minute"
 msgid "waiting for {0} and {1}…"
 msgstr "waiting for {0} and {1}…"
 
+msgid "Waiting for {account}"
+msgstr "Waiting for {account}"
+
 msgid "Waiting for {name}…"
 msgstr "Waiting for {name}…"
 
@@ -24737,6 +24782,9 @@ msgstr "You've been invited to join {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "Your {account} connection expired. Reconnect it so the agent can keep going."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Your account can be connected later in Settings → Connections"

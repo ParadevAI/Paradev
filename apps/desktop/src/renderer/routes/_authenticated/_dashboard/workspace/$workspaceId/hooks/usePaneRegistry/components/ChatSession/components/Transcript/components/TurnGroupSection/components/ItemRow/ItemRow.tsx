@@ -2,6 +2,7 @@ import type { AvailableCommand, Decision, Item } from "@superset/chat/protocol";
 import { isKnownItem } from "@superset/chat/protocol";
 import { memo } from "react";
 import type { ChatForkTarget } from "../../../../../../types";
+import { pluginConnectRequest } from "../../../../utils/pluginConnectRequest";
 import { rowKindForItem } from "../../../../utils/rowKind";
 import { isNestedTool, subagentLines } from "../../../../utils/subagentLines";
 import { AgentMessageRow } from "../../../AgentMessageRow";
@@ -9,6 +10,7 @@ import { ApprovalRow } from "../../../ApprovalRow";
 import { NestedToolCallRow } from "../../../NestedToolCallRow";
 import { NoticeRow } from "../../../NoticeRow";
 import { PlanRow } from "../../../PlanRow";
+import { PluginConnectCard } from "../../../PluginConnectCard";
 import { ReasoningRow } from "../../../ReasoningRow";
 import { ToolCallRow } from "../../../ToolCallRow";
 import { UnknownItemRow } from "../../../UnknownItemRow";
@@ -74,7 +76,15 @@ export const ItemRow = memo(function ItemRow({
 			);
 		case "reasoning":
 			return <ReasoningRow item={item} text={text} />;
-		case "tool_call":
+		case "tool_call": {
+			const connectRequest = pluginConnectRequest(item);
+			if (connectRequest) {
+				return (
+					<RailStep>
+						<PluginConnectCard request={connectRequest} />
+					</RailStep>
+				);
+			}
 			if (subagentLines(item, childItems)) {
 				return <NestedToolCallRow item={item} />;
 			}
@@ -87,6 +97,7 @@ export const ItemRow = memo(function ItemRow({
 					)}
 				</RailStep>
 			);
+		}
 		case "plan":
 			return <PlanRow item={item} />;
 		case "approval_request":

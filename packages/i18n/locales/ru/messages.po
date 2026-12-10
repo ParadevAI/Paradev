@@ -704,6 +704,9 @@ msgstr "{0}% от всех токенов · {1} токенов"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% от общей стоимости · {1} токенов · * по прайс-листу API"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} больше не принимает сохранённый вход. Подключите заново, чтобы агент мог продолжить."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} добавил(а) метку {label}"
 
@@ -1068,6 +1071,9 @@ msgstr "{devName} начнёт сейчас и напомнит вам в это
 
 msgid "{devName} starts then"
 msgstr "{devName} начнёт в это время"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} подключён"
 
 msgid "{distance} ago"
 msgstr "{distance} назад"
@@ -5535,6 +5541,12 @@ msgstr "Конфликты с {0}"
 msgid "Connect"
 msgstr "Подключить"
 
+msgid "Connect {account}"
+msgstr "Подключить {account}"
+
+msgid "Connect {displayName}"
+msgstr "Подключить {displayName}"
+
 msgid "Connect {name}"
 msgstr "Подключить {name}"
 
@@ -5842,6 +5854,9 @@ msgstr "Продолжить с GitHub"
 
 msgid "Continue with Google"
 msgstr "Продолжить с Google"
+
+msgid "Continued"
+msgstr "Продолжено"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Для продолжения сессии агента нужно закреплённое рабочее пространство"
@@ -7930,6 +7945,9 @@ msgstr "Отключить GitHub?"
 msgid "Disconnect Google?"
 msgstr "Отключить Google?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "Отключить можно в любой момент в разделе «Плагины»."
+
 msgid "Disconnect Linear?"
 msgstr "Отключить Linear?"
 
@@ -9558,6 +9576,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "Завершить ревью"
+
+msgid "Finish signing in to {account} in your browser. This card updates by itself."
+msgstr "Завершите вход в {account} в браузере. Эта карточка обновится сама."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Завершите вход в {agentLabel} в браузере"
@@ -14789,6 +14810,9 @@ msgstr "Откройте пул-реквест, чтобы видеть стат
 msgid "Open actions menu"
 msgstr "Открыть меню действий"
 
+msgid "Open again"
+msgstr "Открыть снова"
+
 msgid "Open agents in chat"
 msgstr "Открывать агентов в чате"
 
@@ -17234,6 +17258,9 @@ msgstr "Рекомендуемый размер 256×256."
 
 msgid "Reconnect"
 msgstr "Переподключить"
+
+msgid "Reconnect {displayName}"
+msgstr "Переподключить {displayName}"
 
 msgid "Reconnect {name}"
 msgstr "Переподключить {name}"
@@ -20020,6 +20047,9 @@ msgstr "Не удалось войти"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Не удалось войти ({reason}). Попробуйте ещё раз."
 
+msgid "Sign-in rejected"
+msgstr "Вход отклонён"
+
 msgid "Sign-up completion"
 msgstr "Доля завершённых регистраций"
 
@@ -21467,6 +21497,9 @@ msgstr "активная организация"
 msgid "The address is unreachable"
 msgstr "Адрес недоступен"
 
+msgid "The agent can use {displayName} now. Continue where it stopped."
+msgstr "Теперь агент может использовать {displayName}. Продолжите с того места, где он остановился."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Агент кликает и вводит текст в той же панели, чтобы проверить изменение. Вы видите это сами."
 
@@ -21482,8 +21515,17 @@ msgstr "Агент вышел из системы"
 msgid "The agent lost this conversation"
 msgstr "Агент потерял этот разговор"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "Для этого запроса агенту нужен ваш аккаунт {account}."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "Агенту нужен ваш аккаунт {account}, чтобы использовать {displayName} для этого запроса."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Агент ведёт задачу от тикета до diff. Человек проверяет результат, а не нажатия клавиш. Внимание смещается с написания кода на постановку задач и оценку результата. Один инженер ведёт несколько агентов одновременно в изолированных рабочих областях."
+
+msgid "The agent picked up where it stopped."
+msgstr "Агент продолжил с того места, где остановился."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Агент продолжает с того места, где остановился последний запуск"
@@ -23815,6 +23857,9 @@ msgstr "Ожидание CPU {0}% последней минуты"
 msgid "waiting for {0} and {1}…"
 msgstr "ожидание {0} и {1}…"
 
+msgid "Waiting for {account}"
+msgstr "Ожидание {account}"
+
 msgid "Waiting for {name}…"
 msgstr "Ожидание {name}…"
 
@@ -24737,6 +24782,9 @@ msgstr "Вас пригласили в {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "Срок подключения к {account} истёк. Подключите заново, чтобы агент мог продолжить."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Аккаунт можно подключить позже в Настройки → Подключения"

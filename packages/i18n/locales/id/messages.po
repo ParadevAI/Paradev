@@ -704,6 +704,9 @@ msgstr "{0}% dari semua token · {1} token"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% dari total biaya · {1} token · * pada tarif daftar API"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} tidak lagi menerima login yang tersimpan. Hubungkan ulang agar agen bisa melanjutkan."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} menambahkan label {label}"
 
@@ -1068,6 +1071,9 @@ msgstr "{devName} mulai sekarang dan mengingatkan Anda saat itu"
 
 msgid "{devName} starts then"
 msgstr "{devName} mulai saat itu"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} terhubung"
 
 msgid "{distance} ago"
 msgstr "{distance} lalu"
@@ -5535,6 +5541,12 @@ msgstr "Konflik dengan {0}"
 msgid "Connect"
 msgstr "Hubungkan"
 
+msgid "Connect {account}"
+msgstr "Hubungkan {account}"
+
+msgid "Connect {displayName}"
+msgstr "Hubungkan {displayName}"
+
 msgid "Connect {name}"
 msgstr "Hubungkan {name}"
 
@@ -5842,6 +5854,9 @@ msgstr "Lanjutkan dengan GitHub"
 
 msgid "Continue with Google"
 msgstr "Lanjutkan dengan Google"
+
+msgid "Continued"
+msgstr "Dilanjutkan"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Melanjutkan sesi agen memerlukan ruang kerja yang disematkan"
@@ -7930,6 +7945,9 @@ msgstr "Putuskan GitHub?"
 msgid "Disconnect Google?"
 msgstr "Putuskan Google?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "Putuskan kapan saja di Plugin."
+
 msgid "Disconnect Linear?"
 msgstr "Putuskan Linear?"
 
@@ -9558,6 +9576,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "Selesaikan review"
+
+msgid "Finish signing in to {account} in your browser. This card updates by itself."
+msgstr "Selesaikan login ke {account} di browser Anda. Kartu ini diperbarui sendiri."
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Selesaikan masuk ke {agentLabel} di browser Anda"
@@ -14789,6 +14810,9 @@ msgstr "Buka sebuah pull request untuk melihat status review, check, dan komenta
 msgid "Open actions menu"
 msgstr "Buka menu aksi"
 
+msgid "Open again"
+msgstr "Buka lagi"
+
 msgid "Open agents in chat"
 msgstr "Buka agen di chat"
 
@@ -17234,6 +17258,9 @@ msgstr "Ukuran yang disarankan 256×256."
 
 msgid "Reconnect"
 msgstr "Hubungkan ulang"
+
+msgid "Reconnect {displayName}"
+msgstr "Hubungkan ulang {displayName}"
 
 msgid "Reconnect {name}"
 msgstr "Hubungkan ulang {name}"
@@ -20020,6 +20047,9 @@ msgstr "Gagal masuk"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Gagal masuk ({reason}). Silakan coba lagi."
 
+msgid "Sign-in rejected"
+msgstr "Login ditolak"
+
 msgid "Sign-up completion"
 msgstr "Penyelesaian pendaftaran"
 
@@ -21467,6 +21497,9 @@ msgstr "organisasi aktif"
 msgid "The address is unreachable"
 msgstr "Alamatnya tidak bisa dijangkau"
 
+msgid "The agent can use {displayName} now. Continue where it stopped."
+msgstr "Agen sekarang bisa memakai {displayName}. Lanjutkan dari titik berhentinya."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "Agen mengklik dan mengetik di panel yang sama untuk menguji perubahan. Anda bisa melihatnya."
 
@@ -21482,8 +21515,17 @@ msgstr "Agen sudah keluar"
 msgid "The agent lost this conversation"
 msgstr "Agen kehilangan percakapan ini"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "Agen memerlukan akun {account} Anda untuk permintaan ini."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "Agen memerlukan akun {account} Anda untuk memakai {displayName} pada permintaan ini."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "Agen memegang tugas dari tiket sampai diff. Manusia mereview hasilnya, bukan tiap ketukan tombolnya. Perhatian bergeser dari menulis kode ke menentukan pekerjaan dan menilainya. Satu engineer menjalankan beberapa agen sekaligus di workspace terisolasi."
+
+msgid "The agent picked up where it stopped."
+msgstr "Agen melanjutkan dari titik berhentinya."
 
 msgid "The agent picks up where the last run left off"
 msgstr "Agent melanjutkan dari tempat run terakhir berhenti"
@@ -23815,6 +23857,9 @@ msgstr "Menunggu CPU {0}% dari menit terakhir"
 msgid "waiting for {0} and {1}…"
 msgstr "menunggu {0} dan {1}…"
 
+msgid "Waiting for {account}"
+msgstr "Menunggu {account}"
+
 msgid "Waiting for {name}…"
 msgstr "Menunggu {name}…"
 
@@ -24737,6 +24782,9 @@ msgstr "Anda diundang bergabung ke {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "Koneksi {account} Anda kedaluwarsa. Hubungkan ulang agar agen bisa melanjutkan."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Akun Anda bisa dihubungkan nanti di Pengaturan → Koneksi"

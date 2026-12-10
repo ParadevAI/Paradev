@@ -704,6 +704,9 @@ msgstr "全トークンの{0}% · {1}トークン"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "総コストの{0}% · {1}トークン · * API定価換算"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} は保存済みのサインインを受け付けなくなりました。エージェントが続行できるよう再接続してください。"
+
 msgid "{actor} added the label {label}"
 msgstr "{actor}がラベル {label} を追加しました"
 
@@ -1068,6 +1071,9 @@ msgstr "{devName} は今すぐ開始し、その時刻にリマインドしま�
 
 msgid "{devName} starts then"
 msgstr "{devName} はその時刻に開始します"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} に接続済み"
 
 msgid "{distance} ago"
 msgstr "{distance}前"
@@ -5535,6 +5541,12 @@ msgstr "{0} とコンフリクトしています"
 msgid "Connect"
 msgstr "接続"
 
+msgid "Connect {account}"
+msgstr "{account} を接続"
+
+msgid "Connect {displayName}"
+msgstr "{displayName} を接続"
+
 msgid "Connect {name}"
 msgstr "{name} を接続"
 
@@ -5842,6 +5854,9 @@ msgstr "GitHubで続行"
 
 msgid "Continue with Google"
 msgstr "Googleで続行"
+
+msgid "Continued"
+msgstr "続行済み"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "エージェントセッションを継続するには、ワークスペースをピン留めする必要があります"
@@ -7930,6 +7945,9 @@ msgstr "GitHubの接続を解除しますか?"
 msgid "Disconnect Google?"
 msgstr "Googleの接続を解除しますか?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "プラグインからいつでも接続を解除できます。"
+
 msgid "Disconnect Linear?"
 msgstr "Linearの接続を解除しますか?"
 
@@ -9558,6 +9576,9 @@ msgstr "Finder"
 
 msgid "Finish review"
 msgstr "レビューを完了"
+
+msgid "Finish signing in to {account} in your browser. This card updates by itself."
+msgstr "ブラウザで {account} へのサインインを完了してください。このカードは自動で更新されます。"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "ブラウザで {agentLabel} へのサインインを完了してください"
@@ -14789,6 +14810,9 @@ msgstr "プルリクエストを開くと、レビュー状態、チェック、
 msgid "Open actions menu"
 msgstr "アクションメニューを開く"
 
+msgid "Open again"
+msgstr "もう一度開く"
+
 msgid "Open agents in chat"
 msgstr "エージェントをチャットで開く"
 
@@ -17234,6 +17258,9 @@ msgstr "推奨サイズは256×256です。"
 
 msgid "Reconnect"
 msgstr "再接続"
+
+msgid "Reconnect {displayName}"
+msgstr "{displayName} を再接続"
 
 msgid "Reconnect {name}"
 msgstr "{name} を再接続"
@@ -20020,6 +20047,9 @@ msgstr "サインインに失敗しました"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "サインインに失敗しました（{reason}）。もう一度お試しください。"
 
+msgid "Sign-in rejected"
+msgstr "サインインが拒否されました"
+
 msgid "Sign-up completion"
 msgstr "登録完了率"
 
@@ -21467,6 +21497,9 @@ msgstr "アクティブな組織"
 msgid "The address is unreachable"
 msgstr "アドレスに到達できません"
 
+msgid "The agent can use {displayName} now. Continue where it stopped."
+msgstr "エージェントが {displayName} を使えるようになりました。中断したところから続行してください。"
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "エージェントが同じペインでクリックや入力をして変更をテストします。その様子を見守れます。"
 
@@ -21482,8 +21515,17 @@ msgstr "エージェントがサインアウトしています"
 msgid "The agent lost this conversation"
 msgstr "エージェントがこの会話を失いました"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "このリクエストには、エージェントにあなたの {account} アカウントが必要です。"
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "このリクエストで {displayName} を使うには、エージェントにあなたの {account} アカウントが必要です。"
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "エージェントがチケットから差分までタスクを引き受けます。人間はキー入力ではなく結果をレビューします。関心はコードを書くことから、作業を仕様化し判断することへ移ります。エンジニア1人が独立したワークスペースで複数のエージェントを同時に動かします。"
+
+msgid "The agent picked up where it stopped."
+msgstr "エージェントは中断したところから再開しました。"
 
 msgid "The agent picks up where the last run left off"
 msgstr "エージェントは前回の実行の続きから再開します"
@@ -23815,6 +23857,9 @@ msgstr "直近 1 分間の {0}% は CPU 待ち"
 msgid "waiting for {0} and {1}…"
 msgstr "{0}と{1}を待っています…"
 
+msgid "Waiting for {account}"
+msgstr "{account} を待機中"
+
 msgid "Waiting for {name}…"
 msgstr "{name} を待っています…"
 
@@ -24737,6 +24782,9 @@ msgstr "{organization}への招待が届いています"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "{account} の接続の有効期限が切れました。エージェントが続行できるよう再接続してください。"
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "アカウントは後で 設定 → 接続 から接続できます"
