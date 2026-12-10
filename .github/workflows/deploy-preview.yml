@@ -737,6 +737,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        # The docs build dates each page from git history. In a shallow
+        # clone it gives no date, so the sitemap loses every lastmod.
         with:
           fetch-depth: 0
           filter: blob:none
