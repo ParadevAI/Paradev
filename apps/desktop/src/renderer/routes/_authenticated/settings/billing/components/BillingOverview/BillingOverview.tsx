@@ -147,7 +147,11 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	return (
 		<div className="p-6 max-w-4xl w-full space-y-10">
 			<BillingHeader
-				onContact={contact}
+				contactLink={
+					<button type="button" onClick={contact}>
+						<Trans>Contact us</Trans>
+					</button>
+				}
 				plansLink={
 					<PageLink>
 						<Link to="/settings/billing/plans">

@@ -258,14 +258,6 @@ export const TEAM_UPCOMING_CHARGE: UpcomingCharge = {
 	plusUsage: true,
 };
 
-/** A yearly plan prepays its cloud hours, so nothing is billed on top. */
-export const TEAM_YEARLY_UPCOMING_CHARGE: UpcomingCharge = {
-	amountDue: 230400,
-	currency: "usd",
-	date: new Date("2027-11-18T08:00:00.000Z"),
-	plusUsage: false,
-};
-
 export const PRO_PLAN = {
 	...TEAM_PLAN,
 	autumnPlanId: "pro_monthly",

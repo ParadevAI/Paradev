@@ -8,7 +8,61 @@ const ORGANIZATION_ID = "a0000000-0000-4000-8000-000000000001";
 let role: "owner" | "admin" | "member" | null = null;
 let billingReads = 0;
 let previews = 0;
-let meteredLineAmount = 0;
+
+const RENEWAL = 1_797_580_800;
+const NEXT_MONTH = 1_795_000_000;
+const SEATS = {
+	id: "si_seats",
+	current_period_end: RENEWAL,
+	price: { recurring: { usage_type: "licensed" } },
+};
+const USAGE = {
+	id: "si_usage",
+	current_period_end: NEXT_MONTH,
+	price: { recurring: { usage_type: "metered" } },
+};
+
+function liveSubscription(
+	changes: Record<string, unknown> = {},
+	items: unknown[] = [SEATS, USAGE],
+) {
+	return {
+		id: "sub_0",
+		status: "active",
+		cancel_at: null,
+		cancel_at_period_end: false,
+		schedule: null,
+		items: { data: items },
+		...changes,
+	};
+}
+
+function line(item: string, amount: number, periodStart: number) {
+	return {
+		amount,
+		period: { start: periodStart },
+		parent: {
+			subscription_item_details: { subscription_item: item, proration: false },
+		},
+	};
+}
+
+function invoice(amountDue: number, lines: unknown[]) {
+	return {
+		amount_due: amountDue,
+		currency: "usd",
+		lines: { has_more: false, data: lines },
+	};
+}
+
+const SEAT_RENEWAL = invoice(24000, [
+	line("si_seats", 24000, RENEWAL),
+	line("si_usage", 0, NEXT_MONTH),
+]);
+
+let liveRows = 1;
+let subscription: unknown = liveSubscription();
+let preview: unknown = SEAT_RENEWAL;
 
 stub(db.query.members, {
 	findFirst: async () => (role ? { role } : undefined),
@@ -34,52 +88,18 @@ stub(stripeClient.invoices, {
 	}),
 	createPreview: async () => {
 		previews += 1;
-		return {
-			amount_due: 24000,
-			currency: "usd",
-			next_payment_attempt: 1_797_580_800,
-			period_end: 1_797_580_800,
-			lines: {
-				has_more: false,
-				data: [
-					{
-						amount: 24000,
-						parent: {
-							subscription_item_details: { subscription_item: "si_seats" },
-						},
-					},
-					{
-						amount: meteredLineAmount,
-						parent: {
-							subscription_item_details: { subscription_item: "si_usage" },
-						},
-					},
-				],
-			},
-		};
+		if (preview instanceof Error) throw preview;
+		return preview;
 	},
 });
 stub(stripeClient.subscriptions, {
-	list: async () => ({
-		data: [
-			{
-				id: "sub_test",
-				status: "active",
-				cancel_at: null,
-				cancel_at_period_end: false,
-				schedule: null,
-				items: {
-					data: [
-						{
-							id: "si_seats",
-							price: { recurring: { usage_type: "licensed" } },
-						},
-						{ id: "si_usage", price: { recurring: { usage_type: "metered" } } },
-					],
-				},
-			},
-		],
-	}),
+	retrieve: async () => subscription,
+});
+stub(db.query.subscriptions, {
+	findMany: async () =>
+		Array.from({ length: liveRows }, (_, index) => ({
+			stripeSubscriptionId: `sub_${index}`,
+		})),
 });
 stub(autumnBilling, {
 	organizationBilling: async () => {
@@ -145,20 +165,81 @@ describe("billing.upcomingCharge", () => {
 		expect(previews).toBe(0);
 	});
 
-	test("before any usage, the renewal is the invoice's amount due plus usage", async () => {
-		role = "admin";
-		meteredLineAmount = 0;
-		expect(await caller.billing.upcomingCharge()).toEqual({
-			amountDue: 24000,
-			currency: "usd",
-			date: new Date(1_797_580_800_000),
-			plusUsage: true,
-		});
-	});
+	const cases: {
+		name: string;
+		rows?: number;
+		subscription?: unknown;
+		preview?: unknown;
+		expected: Awaited<ReturnType<typeof caller.billing.upcomingCharge>>;
+	}[] = [
+		{
+			name: "monthly seats before any usage: amount plus usage",
+			expected: {
+				amountDue: 24000,
+				currency: "usd",
+				date: new Date(RENEWAL * 1000),
+				plusUsage: true,
+			},
+		},
+		{
+			name: "no metered item: the whole amount",
+			subscription: liveSubscription({}, [SEATS]),
+			preview: invoice(24000, [line("si_seats", 24000, RENEWAL)]),
+			expected: {
+				amountDue: 24000,
+				currency: "usd",
+				date: new Date(RENEWAL * 1000),
+				plusUsage: false,
+			},
+		},
+		{
+			name: "annual seats with monthly usage: next invoice is usage only",
+			preview: invoice(0, [line("si_usage", 0, NEXT_MONTH)]),
+			expected: null,
+		},
+		{
+			name: "usage already on the invoice",
+			preview: invoice(24360, [
+				line("si_seats", 24000, RENEWAL),
+				line("si_usage", 360, NEXT_MONTH),
+			]),
+			expected: null,
+		},
+		{
+			name: "cancel_at",
+			subscription: liveSubscription({ cancel_at: RENEWAL }),
+			expected: null,
+		},
+		{
+			name: "cancel_at_period_end",
+			subscription: liveSubscription({ cancel_at_period_end: true }),
+			expected: null,
+		},
+		{
+			name: "schedule",
+			subscription: liveSubscription({ schedule: "sub_sched_test" }),
+			expected: null,
+		},
+		{
+			name: "past_due",
+			subscription: liveSubscription({ status: "past_due" }),
+			expected: null,
+		},
+		{ name: "two live subscriptions", rows: 2, expected: null },
+		{
+			name: "preview error",
+			preview: new Error("Stripe down"),
+			expected: null,
+		},
+	];
 
-	test("once usage is on the invoice, no amount is stated", async () => {
-		role = "owner";
-		meteredLineAmount = 360;
-		expect(await caller.billing.upcomingCharge()).toBeNull();
-	});
+	for (const testCase of cases) {
+		test(testCase.name, async () => {
+			role = "admin";
+			liveRows = testCase.rows ?? 1;
+			subscription = testCase.subscription ?? liveSubscription();
+			preview = testCase.preview ?? SEAT_RENEWAL;
+			expect(await caller.billing.upcomingCharge()).toEqual(testCase.expected);
+		});
+	}
 });

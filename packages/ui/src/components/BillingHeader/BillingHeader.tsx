@@ -1,12 +1,13 @@
 import { Trans } from "@lingui/react/macro";
+import { Slot } from "@radix-ui/react-slot";
 import type { ReactNode } from "react";
 
 interface BillingHeaderProps {
-	onContact: () => void;
+	contactLink: ReactNode;
 	plansLink: ReactNode;
 }
 
-export function BillingHeader({ onContact, plansLink }: BillingHeaderProps) {
+export function BillingHeader({ contactLink, plansLink }: BillingHeaderProps) {
 	return (
 		<header className="space-y-1">
 			<h2 className="text-xl font-semibold">
@@ -17,13 +18,9 @@ export function BillingHeader({ onContact, plansLink }: BillingHeaderProps) {
 					<span className="whitespace-nowrap">
 						<Trans>Billing questions?</Trans>
 					</span>{" "}
-					<button
-						type="button"
-						onClick={onContact}
-						className="whitespace-nowrap text-foreground underline-offset-4 hover:underline"
-					>
-						<Trans>Contact us</Trans>
-					</button>
+					<Slot className="whitespace-nowrap text-foreground underline-offset-4 hover:underline">
+						{contactLink}
+					</Slot>
 				</p>
 				<div className="-mr-3 shrink-0">{plansLink}</div>
 			</div>

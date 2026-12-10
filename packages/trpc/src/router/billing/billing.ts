@@ -7,6 +7,7 @@ import {
 	creditQuoteOf,
 	creditsUsdOf,
 	organizationBilling,
+	seatItem,
 } from "@superset/auth/billing";
 import { stripeClient } from "@superset/auth/stripe";
 import { db } from "@superset/db/client";
@@ -15,7 +16,6 @@ import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
 	invoicePurchase,
 	isActiveSubscriptionStatus,
-	isPaymentFailingStatus,
 	seatProductPlanNames,
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
@@ -166,45 +166,66 @@ async function adminCloudUsage(
 }
 
 /**
- * The next renewal invoice, or null when Stripe cannot state it exactly. A
- * metered item bills cloud usage at renewal, so the amount holds only before
- * any usage is on the invoice and is then "plus usage".
+ * The licensed seat item's renewal, when the subscription's next invoice is
+ * that renewal and Stripe can state it exactly; else null. Usage is billed by a
+ * metered item on the same subscription, so the amount holds only before any
+ * usage is on the invoice and is then "plus usage".
  */
-async function upcomingRenewal(customer: string) {
-	const { data } = await stripeClient.subscriptions.list({ customer });
-	const [subscription, ...others] = data.filter((candidate) =>
-		isActiveSubscriptionStatus(candidate.status),
-	);
-	if (
-		!subscription ||
-		others.length > 0 ||
-		isPaymentFailingStatus(subscription.status) ||
-		subscription.cancel_at ||
-		subscription.cancel_at_period_end ||
-		subscription.schedule
-	) {
-		return null;
+async function upcomingRenewal(organizationId: string) {
+	const [row, other] = await db.query.subscriptions.findMany({
+		where: and(
+			eq(subscriptions.referenceId, organizationId),
+			inArray(subscriptions.status, ACTIVE_SUBSCRIPTION_STATUSES),
+		),
+		columns: { stripeSubscriptionId: true },
+		limit: 2,
+	});
+	if (!row?.stripeSubscriptionId || other) return null;
+	if (billingUsesAutumn) {
+		const billing = await organizationBilling(organizationId);
+		if (billing.scheduledPlanId || billing.cancelAt) return null;
 	}
-	const meteredItems = new Set(
-		subscription.items.data
-			.filter((item) => item.price.recurring?.usage_type === "metered")
-			.map((item) => item.id),
-	);
 	try {
+		const subscription = await stripeClient.subscriptions.retrieve(
+			row.stripeSubscriptionId,
+		);
+		const seats = seatItem(subscription);
+		if (
+			!seats ||
+			seats.price.recurring?.usage_type === "metered" ||
+			(subscription.status !== "active" &&
+				subscription.status !== "trialing") ||
+			subscription.cancel_at ||
+			subscription.cancel_at_period_end ||
+			subscription.schedule
+		) {
+			return null;
+		}
+		const meteredItems = new Set(
+			subscription.items.data
+				.filter((item) => item.price.recurring?.usage_type === "metered")
+				.map((item) => item.id),
+		);
 		const preview = await stripeClient.invoices.createPreview({
-			customer,
 			subscription: subscription.id,
+		});
+		const renewsSeats = preview.lines.data.some((line) => {
+			const details = line.parent?.subscription_item_details;
+			return (
+				details?.subscription_item === seats.id &&
+				!details.proration &&
+				line.period.start === seats.current_period_end
+			);
 		});
 		const usageOnInvoice = preview.lines.data.some((line) => {
 			const item = line.parent?.subscription_item_details?.subscription_item;
 			return item && meteredItems.has(item) && line.amount !== 0;
 		});
-		const date = preview.next_payment_attempt ?? preview.period_end;
-		if (preview.lines.has_more || usageOnInvoice || !date) return null;
+		if (preview.lines.has_more || !renewsSeats || usageOnInvoice) return null;
 		return {
 			amountDue: preview.amount_due,
 			currency: preview.currency,
-			date: new Date(date * 1000),
+			date: new Date(seats.current_period_end * 1000),
 			plusUsage: meteredItems.size > 0,
 		};
 	} catch (error) {
@@ -339,13 +360,7 @@ export const billingRouter = {
 	upcomingCharge: personProcedure.query(async ({ ctx }) => {
 		const { organizationId, isAdmin } = await requireActiveOrgRole(ctx);
 		if (!isAdmin) return null;
-		const organization = await db.query.organizations.findFirst({
-			where: eq(organizations.id, organizationId),
-			columns: { stripeCustomerId: true },
-		});
-		return organization?.stripeCustomerId
-			? upcomingRenewal(organization.stripeCustomerId)
-			: null;
+		return upcomingRenewal(organizationId);
 	}),
 
 	environmentUsage: personProcedure.query(

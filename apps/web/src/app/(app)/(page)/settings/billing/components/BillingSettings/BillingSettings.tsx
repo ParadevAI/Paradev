@@ -69,7 +69,6 @@ export function BillingSettings({
 		...trpc.billing.upcomingCharge.queryOptions(),
 		enabled: plan === "pro",
 	});
-	const contact = () => window.location.assign(COMPANY.MAIL_TO);
 	const [isBuyOpen, setIsBuyOpen] = useState(false);
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
 	const isSetToCancel =
@@ -111,7 +110,11 @@ export function BillingSettings({
 	return (
 		<div className="mx-auto max-w-4xl space-y-10">
 			<BillingHeader
-				onContact={contact}
+				contactLink={
+					<a href={COMPANY.MAIL_TO}>
+						<Trans>Contact us</Trans>
+					</a>
+				}
 				plansLink={
 					<PageLink>
 						<Link href="/settings/billing/plans">
@@ -163,8 +166,10 @@ export function BillingSettings({
 						/>
 					)
 				) : plan === "enterprise" ? (
-					<Button variant="outline" size="sm" onClick={contact}>
-						<Trans>Contact us</Trans>
+					<Button variant="outline" size="sm" asChild>
+						<a href={COMPANY.MAIL_TO}>
+							<Trans>Contact us</Trans>
+						</a>
 					</Button>
 				) : (
 					!(plan === "free" && showUpgradeCard) && (

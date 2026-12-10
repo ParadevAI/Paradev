@@ -62,6 +62,7 @@ export const NextCharge: Story = {
 	},
 };
 
+/** Yearly seats: the next invoice is monthly usage, so the server gives no amount. */
 export const Yearly: Story = {
 	args: {
 		catalogPlan: {
@@ -70,17 +71,14 @@ export const Yearly: Story = {
 			interval: "year",
 			seatPrice: 576,
 		},
-		nextCharge: {
-			amountDue: 230400,
-			currency: "usd",
-			date: new Date("2027-11-18T08:00:00.000Z"),
-			plusUsage: false,
-		},
+		periodEnd: new Date("2027-11-18T08:00:00.000Z"),
 	},
 	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
 		await expect(
-			within(canvasElement).getByText("Renews at $2,304 on Nov 18, 2027"),
+			canvas.getByText("$576 per user, billed yearly"),
 		).toBeVisible();
+		await expect(canvas.getByText("Renews on Nov 18, 2027")).toBeVisible();
 	},
 };
 

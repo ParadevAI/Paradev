@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { COMPANY } from "@superset/shared/constants";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { webParameters } from "@/lib/storybook/story-context";
 import { PENDING, trpcError } from "@/lib/storybook/trpc-react";
@@ -27,7 +28,6 @@ import {
 	TEAM_PLAN,
 	TEAM_UPCOMING_CHARGE,
 	TEAM_YEARLY_PLAN,
-	TEAM_YEARLY_UPCOMING_CHARGE,
 	TOPPED_UP_CLOUD_USAGE,
 	USED_UP_CLOUD_USAGE,
 } from "../../fixtures";
@@ -192,11 +192,10 @@ export const TeamPlanOwner: Story = {
 	},
 };
 
-/** A yearly plan prepays its cloud hours: the renewal is the whole amount. */
+/** Yearly seats share the subscription with monthly usage, so the next invoice is usage and the line gives the seat renewal date alone. */
 export const TeamYearly: Story = {
 	parameters: answers(TEAM_YEARLY_PLAN, {
 		"billing.cloudUsage": BILLING_CLOUD_USAGE,
-		"billing.upcomingCharge": TEAM_YEARLY_UPCOMING_CHARGE,
 		"cloud.periods.list": CLOUD_PERIODS,
 	}),
 	play: async ({ canvasElement }) => {
@@ -205,7 +204,7 @@ export const TeamYearly: Story = {
 			await canvas.findByText("$576 per user, billed yearly"),
 		).toBeVisible();
 		await expect(
-			await canvas.findByText("Renews at $2,304 on Nov 18, 2027"),
+			await canvas.findByText("Renews on Nov 18, 2027"),
 		).toBeVisible();
 	},
 };
@@ -418,8 +417,11 @@ export const Enterprise: Story = {
 		await expect(
 			canvas.queryByRole("link", { name: "Change plan" }),
 		).not.toBeInTheDocument();
-		const [, contactUs] = canvas.getAllByRole("button", { name: "Contact us" });
-		await expect(contactUs).toBeVisible();
+		for (const contactUs of canvas.getAllByRole("link", {
+			name: "Contact us",
+		})) {
+			await expect(contactUs).toHaveAttribute("href", COMPANY.MAIL_TO);
+		}
 		await expect(await canvas.findByText("Billing details")).toBeVisible();
 		await expect(await canvas.findByText("Recent invoices")).toBeVisible();
 		await expect(

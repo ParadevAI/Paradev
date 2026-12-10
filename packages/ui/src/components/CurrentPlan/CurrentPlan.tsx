@@ -122,6 +122,7 @@ export function CurrentPlan({
 					<Trans>{planLabel} plan</Trans>
 				</h3>
 				{details.length > 0 && (
+					// Each part draws its "·" in a gutter the -ml-5 hides, so a part that starts a line shows none.
 					<div className="mt-1 overflow-hidden text-sm text-muted-foreground">
 						<div className="-ml-5 flex flex-wrap">
 							{details.map((part) => (
