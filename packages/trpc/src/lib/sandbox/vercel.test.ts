@@ -6,6 +6,7 @@ import {
 	describe,
 	expect,
 	setSystemTime,
+	spyOn,
 	test,
 } from "bun:test";
 import * as Sentry from "@sentry/core";
@@ -139,6 +140,7 @@ describe("findSandboxSession", () => {
 				egressBytes: 2_048,
 				crashed: false,
 				timedOut: false,
+				hitSessionCap: false,
 			},
 		});
 	});
@@ -165,6 +167,37 @@ describe("a session Vercel aborted", () => {
 	test("is a crash", async () => {
 		const found = await findSandboxSession("workspace", "session_1");
 		expect(found?.session?.crashed).toBe(true);
+	});
+});
+
+describe("a session Vercel ended at its timeout", () => {
+	let timeout = 0;
+	stub(Sandbox, {
+		get: async () => ({
+			listSessions: async () =>
+				(async function* () {
+					yield {
+						id: "session_1",
+						memory: 8192,
+						vcpus: 4,
+						timeout,
+						status: "stopped",
+						stopReason: "timeout",
+						startedAt: NOW - timeout,
+						stoppedAt: NOW,
+						updatedAt: NOW,
+					};
+				})(),
+		}),
+	});
+
+	test("is capped when the last extension it asked for was refused at 24h, not when it went idle", async () => {
+		timeout = 86_112_645;
+		const capped = await findSandboxSession("workspace", "session_1");
+		expect(capped?.session?.hitSessionCap).toBe(true);
+		timeout = 78_380_110;
+		const idle = await findSandboxSession("workspace", "session_1");
+		expect(idle?.session?.hitSessionCap).toBe(false);
 	});
 });
 
@@ -658,6 +691,13 @@ describe("provisionOnDrive", () => {
 			throw new Error("created");
 		},
 	});
+	const spans: string[] = [];
+	stub(Sentry, {
+		startSpan: (options: { name: string }, run: (span: unknown) => unknown) => {
+			spans.push(options.name);
+			return run({ setAttribute: () => {}, setAttributes: () => {} });
+		},
+	});
 	let now = 0;
 	const clock = {
 		now: () => now,
@@ -691,6 +731,7 @@ describe("provisionOnDrive", () => {
 			"drive held by none",
 			"create ws-new",
 		]);
+		expect(spans[0]).toBe("wait for drive");
 	});
 
 	test("a retry whose own box holds the drive finds that box by name", async () => {
@@ -945,6 +986,33 @@ describe("wakeSandbox", () => {
 	test("a box read stopped runs beforeResume once, before its own resume", async () => {
 		running = false;
 		expect(await wake()).toEqual([{ memoryMb: 8192, vcpus: 4 }]);
+	});
+
+	test("a refused session extension is reported once and the wake goes on", async () => {
+		running = true;
+		calls.length = 0;
+		const refusal = new Error("extension refused");
+		const extend = box.extendTimeout;
+		box.extendTimeout = async () => {
+			throw refusal;
+		};
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			await wake();
+			const reports = warn.mock.calls.filter(([message]) =>
+				String(message).includes("session extension failed"),
+			);
+			expect(reports).toEqual([
+				[
+					`[sandbox] session extension failed for workspace ${identity.SUPERSET_SANDBOX_WORKSPACE_ID} (ws-box)`,
+					refusal,
+				],
+			]);
+			expect(calls).toContain("update");
+		} finally {
+			warn.mockRestore();
+			box.extendTimeout = extend;
+		}
 	});
 
 	test("a wake only for a running box leaves a box that stopped since the caller looked", async () => {

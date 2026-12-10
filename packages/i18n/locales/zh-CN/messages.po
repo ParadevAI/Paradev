@@ -582,6 +582,11 @@ msgstr "自有账户 {0}，公司密钥 {1}，Paradev 支付 {2}"
 msgid "{0} options"
 msgstr "{0}选项"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} 方案，{1, plural, other {# 个席位}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}个项目"
@@ -2746,6 +2751,9 @@ msgstr "所有打开的终端会话都会被结束，正在运行的主机服务
 msgid "All pages"
 msgstr "所有页面"
 
+msgid "All plans"
+msgstr "所有方案"
+
 msgid "All plugins"
 msgstr "所有插件"
 
@@ -3798,6 +3806,9 @@ msgstr "账单"
 msgid "Billing details"
 msgstr "账单信息"
 
+msgid "Billing questions?"
+msgstr "账单问题？"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "账单拒绝启动云工作区：方案不包含云工作区，或组织已用完本周期的全部云用量。请查看设置的账单，或在设备上运行此自动化。"
 
@@ -4288,9 +4299,9 @@ msgstr "已取消"
 msgid "Cancelled the invite for {name}"
 msgstr "已取消对 {name} 的邀请"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "将于{0}取消。"
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "将于{0}取消"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "无法{action}：未选择活动组织。请选择一个组织或重新登录。"
@@ -5772,6 +5783,9 @@ msgstr "联系支持"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "如有问题、反馈或支持需求，请联系 {companyName} 团队。可以在此页面发送留言，或在 GitHub 上提交 issue 报告 bug 和想法。"
 
+msgid "Contact us"
+msgstr "联系我们"
+
 msgid "Contact Us"
 msgstr "联系我们"
 
@@ -6730,6 +6744,9 @@ msgstr "无法暂存设计反馈"
 msgid "Couldn't stage file"
 msgstr "无法暂存文件"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "无法启动{agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "无法启动新的智能体会话"
 
@@ -7138,6 +7155,9 @@ msgstr "凭据保留在服务器上"
 
 msgid "Credit balance"
 msgstr "额度余额"
+
+msgid "Credit purchase"
+msgstr "额度购买"
 
 msgid "Credits"
 msgstr "额度"
@@ -17642,9 +17662,17 @@ msgstr "Markdown文件的渲染样式。Tufte采用受Edward Tufte著作启发�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "在下拉菜单／菜单栏项中渲染已注册的快捷键"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "将于{0}续订。"
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "将于{0}续订，金额 {charge}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "将于{0}续订，金额 {charge} 加用量费用"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "将于{0}续订"
 
 msgid "Reopen"
 msgstr "重新打开"
@@ -19390,6 +19418,10 @@ msgstr "会话已结束"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "会话已结束。按 Enter 启动新的 Shell。"
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "会话时长上限"
+
 msgid "Session name"
 msgstr "会话名称"
 
@@ -21039,9 +21071,9 @@ msgstr "切换工作区"
 msgid "Switch Workspace"
 msgstr "切换工作区"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "将于 {0} 切换到 {nextPlanName}。"
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "将于 {0} 切换到 {nextPlanName}"
 
 msgid "Switching…"
 msgstr "正在切换…"

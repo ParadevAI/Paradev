@@ -6,6 +6,7 @@ import type {
 	TerminalLifecycleMessage,
 } from "@superset/host-service/events";
 import type { AgentIdentity } from "@superset/shared/agent-identity";
+import { probeSandboxHost } from "@superset/shared/sandbox/reach";
 import { DIAL_TIMEOUT_MS } from "@superset/shared/tunnel-protocol";
 import type { FsWatchEvent } from "@superset/workspace-fs/host";
 import type { RelayHostProbe } from "./probeRelayHost";
@@ -461,6 +462,7 @@ function getOrCreateConnection(
 	hostUrl: string,
 	getWsToken: () => string | null | Promise<string | null>,
 	getUrlParams?: () => Record<string, string> | null,
+	getSandboxTicket?: () => string | null,
 ): ConnectionState {
 	const key = hostUrl;
 	const existing = connections.get(key);
@@ -491,6 +493,18 @@ function getOrCreateConnection(
 		maxEnqueuedMessages: 0,
 		onProbe: (probe) => {
 			setConnectionStatus(state, { probe });
+		},
+		isStopped: getSandboxTicket
+			? async () => {
+					const ticket = getSandboxTicket();
+					return (
+						ticket !== null &&
+						(await probeSandboxHost(hostUrl, ticket)) === "stopped"
+					);
+				}
+			: undefined,
+		onStopped: () => {
+			setConnectionStatus(state, { state: "closed" });
 		},
 	});
 
@@ -555,7 +569,7 @@ function getOrCreateConnection(
 
 /**
  * Dial the existing connection for `hostUrl` now, if there is one and it
- * isn't open. For the moment a client learns the host's endpoint or
+ * is neither open nor already dialing. For the moment a client learns the host's endpoint or
  * credentials changed (a host-service restart handing out a fresh port or
  * secret): the socket may be mid-backoff, or its last dial may have lost the
  * race against the credential update and been auth-rejected — either way the
@@ -565,7 +579,12 @@ function getOrCreateConnection(
  */
 export function reconnectEventBusIfDown(hostUrl: string): void {
 	const state = connections.get(hostUrl);
-	if (!state || state.status.state === "open") return;
+	if (
+		!state ||
+		state.status.state === "open" ||
+		state.status.state === "connecting"
+	)
+		return;
 	state.socket.reconnect(1000, "endpoint or credentials refreshed");
 	setConnectionStatus(state, { state: "connecting" });
 }
@@ -648,6 +667,12 @@ export function getEventBus(
 	 * one (a cloud workspace sandbox) has to pass it here instead.
 	 */
 	getUrlParams?: () => Record<string, string> | null,
+	/**
+	 * The gate ticket of a cloud workspace's box, null when this host is not
+	 * one. A box the gate reports stopped closes the socket until
+	 * `reconnectEventBusIfDown` or `reconnect()`.
+	 */
+	getSandboxTicket?: () => string | null,
 ): EventBusHandle {
 	// Resolve the connection per call, never once at creation. A handle is
 	// typically minted during render (a useMemo) and only takes its hold in an
@@ -657,7 +682,8 @@ export function getEventBus(
 	// bound to it would pin its caller to a socket that never dials again and
 	// report "closed" for as long as it stayed mounted, behind a workspace
 	// whose other subscribers were already live on a fresh connection.
-	const live = () => getOrCreateConnection(hostUrl, getWsToken, getUrlParams);
+	const live = () =>
+		getOrCreateConnection(hostUrl, getWsToken, getUrlParams, getSandboxTicket);
 	// Release paths must not mint a connection nobody will ever hold.
 	const peek = () => connections.get(hostUrl);
 

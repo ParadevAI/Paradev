@@ -5,6 +5,7 @@ import {
 	isValidElement,
 	type ReactElement,
 	useCallback,
+	useEffect,
 	useImperativeHandle,
 	useRef,
 } from "react";
@@ -39,8 +40,10 @@ export const ConversationList: ConversationListComponent = ({
 	keyboardDismissMode,
 	onAtBottomChange,
 	onScroll,
+	onLoad,
 }) => {
 	const scrollRef = useRef<ScrollViewInstance>(null);
+	useEffect(() => onLoad?.({ elapsedTimeInMs: 0 }), [onLoad]);
 	const pinned = useRef(true);
 	const lastOffset = useRef(0);
 

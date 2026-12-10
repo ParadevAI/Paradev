@@ -47,8 +47,11 @@ export function useFormat() {
 				options?: Intl.NumberFormatOptions,
 				selectedLocale = locale,
 			) => format.formatCurrency(value, currency, options, selectedLocale),
-			formatPrice: (value: number, currency: string) =>
-				format.formatPrice(value, currency, locale),
+			formatPrice: (
+				value: number,
+				currency: string,
+				options?: Intl.NumberFormatOptions,
+			) => format.formatPrice(value, currency, options, locale),
 			formatRelativeTime: (
 				value: Date | number,
 				now?: Date | number,

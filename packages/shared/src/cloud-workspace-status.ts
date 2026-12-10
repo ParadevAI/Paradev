@@ -23,6 +23,7 @@ export const cloudWorkspaceBootEndReasonValues = [
 	"failed",
 	"released",
 	"crashed",
+	"session_limit",
 	"unknown",
 ] as const;
 export const cloudWorkspaceBootEndReasonEnum = z.enum(

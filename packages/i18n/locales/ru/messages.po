@@ -582,6 +582,11 @@ msgstr "{0} — на собственных аккаунтах, {1} — на к�
 msgid "{0} options"
 msgstr "Параметры {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Тариф {0}, {1, plural, one {# место} few {# места} many {# мест} other {# места}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} проектов"
@@ -2746,6 +2751,9 @@ msgstr "Все открытые сессии терминала будут за�
 msgid "All pages"
 msgstr "Все страницы"
 
+msgid "All plans"
+msgstr "Все тарифы"
+
 msgid "All plugins"
 msgstr "Все плагины"
 
@@ -3798,6 +3806,9 @@ msgstr "Оплата"
 msgid "Billing details"
 msgstr "Платёжные данные"
 
+msgid "Billing questions?"
+msgstr "Вопросы об оплате?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Оплата не позволила запустить облачное рабочее пространство: план не включает облачные рабочие пространства, или организация израсходовала всё облачное использование за этот период. Откройте Настройки, Оплата или запустите автоматизацию на устройстве."
 
@@ -4288,9 +4299,9 @@ msgstr "Отменено"
 msgid "Cancelled the invite for {name}"
 msgstr "Приглашение для {name} отменено"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Отменяется {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Отменяется {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Не удалось {action}: активная организация не выбрана. Выберите организацию или войдите снова."
@@ -5772,6 +5783,9 @@ msgstr "Связаться с поддержкой"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Свяжитесь с командой {companyName} с вопросами, отзывами или запросами в поддержку. Отправьте сообщение с этой страницы или создайте issue на GitHub для ошибок и идей."
 
+msgid "Contact us"
+msgstr "Связаться с нами"
+
 msgid "Contact Us"
 msgstr "Связаться с нами"
 
@@ -6730,6 +6744,9 @@ msgstr "Не удалось подготовить отзыв по дизайн�
 msgid "Couldn't stage file"
 msgstr "Не удалось проиндексировать файл"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Не удалось запустить {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Не удалось запустить новую сессию агента"
 
@@ -7138,6 +7155,9 @@ msgstr "Учётные данные остаются на сервере"
 
 msgid "Credit balance"
 msgstr "Баланс кредитов"
+
+msgid "Credit purchase"
+msgstr "Покупка кредитов"
 
 msgid "Credits"
 msgstr "Кредиты"
@@ -17642,9 +17662,17 @@ msgstr "Стиль отображения markdown-файлов. Tufte испо�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Рендерит зарегистрированное сочетание клавиш внутри элементов выпадающего меню и menubar"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Продлевается {0}."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Продлевается {0} за {charge}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Продлевается {0} за {charge} плюс использование"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Продлевается {0}"
 
 msgid "Reopen"
 msgstr "Открыть снова"
@@ -19390,6 +19418,10 @@ msgstr "Сеанс завершён"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Сеанс завершён. Нажмите Enter, чтобы запустить новую оболочку."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Лимит сеанса"
+
 msgid "Session name"
 msgstr "Имя сессии"
 
@@ -21039,9 +21071,9 @@ msgstr "Сменить рабочую область"
 msgid "Switch Workspace"
 msgstr "Сменить рабочую область"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Переход на {nextPlanName} {0}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Переход на {nextPlanName} {0}"
 
 msgid "Switching…"
 msgstr "Переключение…"

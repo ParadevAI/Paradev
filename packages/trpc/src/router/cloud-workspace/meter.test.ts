@@ -296,6 +296,7 @@ beforeEach(() => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
+		hitSessionCap: false,
 	};
 	renewalAllowed = true;
 	finalizeError = null;
@@ -517,6 +518,20 @@ describe("settleBoot", () => {
 		await settleBoot("boot_1");
 		expect(endReasonOf(writes.at(-1))).toBe(
 			'coalesce("cloud_workspace_boots"."end_reason", $1) ["idle"]',
+		);
+	});
+
+	test("a session Vercel ended at the 24h session cap closes as session_limit, over idle only", async () => {
+		session = {
+			...(session as BoxSession),
+			startedAt: NOW - 24 * 60 * MINUTE,
+			endedAt: NOW - 5 * MINUTE,
+			timedOut: true,
+			hitSessionCap: true,
+		};
+		await settleBoot("boot_1");
+		expect(endReasonOf(writes.at(-1))).toBe(
+			`case when "cloud_workspace_boots"."end_reason" is null or "cloud_workspace_boots"."end_reason" = 'idle' then 'session_limit' else "cloud_workspace_boots"."end_reason" end []`,
 		);
 	});
 
@@ -797,6 +812,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
+		hitSessionCap: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -808,6 +824,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
+		hitSessionCap: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });

@@ -152,6 +152,7 @@ type NonResumingSandbox = Pick<
 	| "name"
 	| "status"
 	| "region"
+	| "image"
 	| "vcpus"
 	| "expiresAt"
 	| "currentSnapshotId"
@@ -181,7 +182,7 @@ async function getSandboxToWake(
 	}
 }
 
-const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
+export const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
 	getSandboxToWake;
 
 export interface SandboxEnvironment {
@@ -275,7 +276,7 @@ export async function waitForDriveDetached(
 	}
 }
 
-function findDrive(name: string): Promise<Drive | null> {
+export function findDrive(name: string): Promise<Drive | null> {
 	return Drive.get({ ...credentials(), name }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
@@ -598,7 +599,11 @@ export async function provisionOnDrive(args: {
 }> {
 	const clock = args.clock ?? systemClock;
 	const drive = args.claim.workspaceDrive;
-	if (!(await waitForDriveDetached(drive, clock, args.name))) {
+	const detached = await Sentry.startSpan(
+		{ name: "wait for drive", op: "sandbox" },
+		() => waitForDriveDetached(drive, clock, args.name),
+	);
+	if (!detached) {
 		const holder = (await findDrive(drive))?.currentSandboxName;
 		const status = holder && ((await getSandbox(holder))?.status ?? "gone");
 		throw new CloudWorkspaceNotStartedError(
@@ -904,11 +909,16 @@ export async function wakeSandbox(args: {
 		if (wasRunning) {
 			const extension = extensionToEnd(sandbox.expiresAt, SESSION_TIMEOUT_MS);
 			if (extension) {
-				// Past the plan's per-session cap the extension is refused; the
-				// session then ends and the next open resumes it.
+				// The provider refuses an extension past the plan's 24h session cap.
+				// The wake goes on: the session ends at its current expiry.
 				await providerStep("extend session", () =>
 					sandbox.extendTimeout(extension),
-				).catch(() => {});
+				).catch((error) =>
+					console.warn(
+						`[sandbox] session extension failed for workspace ${args.claim.identity.SUPERSET_SANDBOX_WORKSPACE_ID} (${args.providerSandboxId})`,
+						error,
+					),
+				);
 			}
 		}
 		const edgeAt = clock.now();
@@ -1468,7 +1478,11 @@ export interface BoxSession {
 	crashed: boolean;
 	/** Vercel ended it at its timeout, not on a stop request. */
 	timedOut: boolean;
+	hitSessionCap: boolean;
 }
+
+const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
+const LONGEST_EXTENSION_MS = keepaliveWindowMs();
 
 const LIVE_STATUSES = new Set(["pending", "running"]);
 const CRASHED_STATUSES = new Set(["failed", "aborted"]);
@@ -1494,6 +1508,7 @@ interface RawSession {
 	id: string;
 	memory: number;
 	vcpus: number;
+	timeout: number;
 	status: string;
 	startedAt?: number;
 	stoppedAt?: number;
@@ -1517,6 +1532,9 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		egressBytes: session.networkTransfer?.egress ?? null,
 		crashed: CRASHED_STATUSES.has(session.status),
 		timedOut: session.stopReason === "timeout",
+		hitSessionCap:
+			session.stopReason === "timeout" &&
+			session.timeout + LONGEST_EXTENSION_MS > SESSION_MAX_MS,
 	};
 }
 
@@ -1562,7 +1580,6 @@ export async function findSandboxSession(
 	return { session: null };
 }
 
-const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
 const UNSETTLED_SANDBOX_STATUSES = new Set([
 	"pending",
 	"running",

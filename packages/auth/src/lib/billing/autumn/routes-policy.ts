@@ -1,7 +1,10 @@
 import {
 	AUTO_TOPUP_THRESHOLD,
+	type AutumnCatalogPlan,
 	autoTopupThresholdForUsd,
+	BOX_GB_MINUTES_FEATURE_ID,
 	type GbHourPack,
+	PLAN_METADATA,
 } from "@superset/shared/billing";
 
 export type BillingRole = "owner" | "admin" | "member";
@@ -36,6 +39,25 @@ export const ADMIN_EXPAND = [
 	"flags.feature",
 	"balances.feature",
 ] as const;
+
+/** Autumn refuses the option on a scheduled change (a downgrade) and moves Pro usage onto the pay-per-use row, so only Team to Ultra sends it. */
+export function carryOverCloudUsage(
+	leavingPlanId: string | null,
+	targetPlanId: string,
+	plans: AutumnCatalogPlan[],
+) {
+	const familyOf = (planId: string | null) =>
+		plans.find((plan) => plan.id === planId)?.metadata?.[PLAN_METADATA.family];
+	return familyOf(leavingPlanId) === "team" &&
+		familyOf(targetPlanId) === "ultra"
+		? {
+				carryOverUsages: {
+					enabled: true,
+					featureIds: [BOX_GB_MINUTES_FEATURE_ID],
+				},
+			}
+		: {};
+}
 
 export function checkoutSessionParams(args: {
 	yearly: boolean;

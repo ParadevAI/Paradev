@@ -56,6 +56,7 @@ export interface WorkspaceHostResult {
 	sandboxWaking: boolean;
 	sandboxRefusal: string | null;
 	retrySandbox: () => void;
+	sandboxRetrying: boolean;
 	/** True while no host has answered yet. */
 	isResolving: boolean;
 }
@@ -87,6 +88,7 @@ export function useWorkspaceHost(
 		isWaking: sandboxWaking,
 		refusalMessage: sandboxRefusal,
 		retry: retrySandbox,
+		retrying: sandboxRetrying,
 	} = useSandboxAccess(cloud);
 
 	const targets = useMemo(
@@ -181,6 +183,7 @@ export function useWorkspaceHost(
 					retrySandbox();
 					void served?.refetch();
 				},
+				sandboxRetrying,
 				isResolving: !host && isLiveCloudWorkspaceStatus(cloud.status),
 			};
 		}
@@ -207,6 +210,7 @@ export function useWorkspaceHost(
 			sandboxWaking: false,
 			sandboxRefusal: null,
 			retrySandbox,
+			sandboxRetrying: false,
 			isResolving,
 		};
 	}, [
@@ -216,6 +220,7 @@ export function useWorkspaceHost(
 		sandboxWaking,
 		sandboxRefusal,
 		retrySandbox,
+		sandboxRetrying,
 		targets,
 		queries,
 		workspaceId,

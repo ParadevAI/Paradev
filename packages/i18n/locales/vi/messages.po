@@ -582,6 +582,11 @@ msgstr "{0} trên tài khoản riêng, {1} trên khóa công ty, {2} do Paradev 
 msgid "{0} options"
 msgstr "Tùy chọn {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Gói {0}, {1, plural, other {# người dùng}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} dự án"
@@ -2746,6 +2751,9 @@ msgstr "Mọi phiên terminal đang mở sẽ bị kết thúc và các host-ser
 msgid "All pages"
 msgstr "Tất cả các trang"
 
+msgid "All plans"
+msgstr "Tất cả gói"
+
 msgid "All plugins"
 msgstr "Tất cả plugin"
 
@@ -3798,6 +3806,9 @@ msgstr "Thanh toán"
 msgid "Billing details"
 msgstr "Thông tin thanh toán"
 
+msgid "Billing questions?"
+msgstr "Câu hỏi về thanh toán?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Thanh toán đã từ chối khởi động không gian làm việc trên đám mây: gói không bao gồm không gian làm việc trên đám mây, hoặc tổ chức đã dùng hết mức sử dụng đám mây của kỳ này. Xem Cài đặt, Thanh toán, hoặc chạy tự động hóa trên một thiết bị."
 
@@ -4288,9 +4299,9 @@ msgstr "Đã hủy"
 msgid "Cancelled the invite for {name}"
 msgstr "Đã hủy lời mời cho {name}"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Hủy vào {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Hủy vào {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Không thể {action}: chưa chọn tổ chức nào đang hoạt động. Hãy chọn một tổ chức hoặc đăng nhập lại."
@@ -5772,6 +5783,9 @@ msgstr "Liên hệ hỗ trợ"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Liên hệ đội ngũ {companyName} khi có câu hỏi, góp ý hoặc yêu cầu hỗ trợ. Gửi lời nhắn từ trang này, hoặc mở issue trên GitHub cho lỗi và ý tưởng."
 
+msgid "Contact us"
+msgstr "Liên hệ với chúng tôi"
+
 msgid "Contact Us"
 msgstr "Liên hệ"
 
@@ -6730,6 +6744,9 @@ msgstr "Không thể chuẩn bị góp ý thiết kế"
 msgid "Couldn't stage file"
 msgstr "Không thể stage tệp"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Không thể khởi động {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Không thể bắt đầu phiên agent mới"
 
@@ -7138,6 +7155,9 @@ msgstr "Thông tin xác thực được giữ trên máy chủ"
 
 msgid "Credit balance"
 msgstr "Số dư tín dụng"
+
+msgid "Credit purchase"
+msgstr "Mua tín dụng"
 
 msgid "Credits"
 msgstr "Tín dụng"
@@ -17642,9 +17662,17 @@ msgstr "Kiểu hiển thị cho tệp markdown. Tufte dùng kiểu chữ serif t
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Hiển thị một phím tắt đã đăng ký bên trong mục dropdown/menubar"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Gia hạn vào {0}."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Gia hạn với giá {charge} vào {0}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Gia hạn với giá {charge} cộng phí sử dụng vào {0}"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Gia hạn vào {0}"
 
 msgid "Reopen"
 msgstr "Mở lại"
@@ -19390,6 +19418,10 @@ msgstr "Phiên đã kết thúc"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Phiên đã kết thúc. Nhấn Enter để mở shell mới."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Giới hạn phiên"
+
 msgid "Session name"
 msgstr "Tên phiên"
 
@@ -21039,9 +21071,9 @@ msgstr "Chuyển workspace"
 msgid "Switch Workspace"
 msgstr "Chuyển workspace"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Chuyển sang {nextPlanName} vào {0}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Chuyển sang {nextPlanName} vào {0}"
 
 msgid "Switching…"
 msgstr "Đang chuyển đổi…"

@@ -29,6 +29,7 @@ import {
 	type SandboxAccess,
 	sandboxAccess,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
+import { useReconnectWhenWoken } from "./hooks/useReconnectWhenWoken";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
 import {
 	accessRefetchInterval,
@@ -250,6 +251,8 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		if (open) next.push(open);
 		return next;
 	}, [workspaces, access, organizationId, openUrl, openRow, heldOpenUrl]);
+
+	useReconnectWhenWoken(workspaces, targets);
 
 	const [kept, setKept] = useState<{ id?: string; error: unknown }>({
 		error: null,

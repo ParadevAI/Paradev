@@ -582,6 +582,11 @@ msgstr "{0} on own accounts, {1} on company keys, {2} paid by Paradev"
 msgid "{0} options"
 msgstr "{0} options"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} plan, {1, plural, one {# seat} other {# seats}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projects"
@@ -2746,6 +2751,9 @@ msgstr "All open terminal sessions will be killed and any running host-services 
 msgid "All pages"
 msgstr "All pages"
 
+msgid "All plans"
+msgstr "All plans"
+
 msgid "All plugins"
 msgstr "All plugins"
 
@@ -3798,6 +3806,9 @@ msgstr "Billing"
 msgid "Billing details"
 msgstr "Billing details"
 
+msgid "Billing questions?"
+msgstr "Billing questions?"
+
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 
@@ -4288,9 +4299,9 @@ msgstr "Cancelled"
 msgid "Cancelled the invite for {name}"
 msgstr "Cancelled the invite for {name}"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Cancels {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Cancels on {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Cannot {action}: no active organization is selected. Select an organization or sign in again."
@@ -5772,6 +5783,9 @@ msgstr "Contact Support"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 
+msgid "Contact us"
+msgstr "Contact us"
+
 msgid "Contact Us"
 msgstr "Contact Us"
 
@@ -6730,6 +6744,9 @@ msgstr "Couldn't stage design feedback"
 msgid "Couldn't stage file"
 msgstr "Couldn't stage file"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Couldn't start {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Couldn't start a new agent session"
 
@@ -7138,6 +7155,9 @@ msgstr "Credentials stay on the server"
 
 msgid "Credit balance"
 msgstr "Credit balance"
+
+msgid "Credit purchase"
+msgstr "Credit purchase"
 
 msgid "Credits"
 msgstr "Credits"
@@ -17642,9 +17662,17 @@ msgstr "Rendering style for markdown files. Tufte uses elegant serif typography 
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Renders a registered hotkey inside dropdown/menubar items"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Renews {0}."
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} on {0}"
+msgstr "Renews at {charge} on {0}"
+
+#. placeholder {0}: unbrokenDate(nextCharge.date)
+msgid "Renews at {charge} plus usage on {0}"
+msgstr "Renews at {charge} plus usage on {0}"
+
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Renews on {0}"
 
 msgid "Reopen"
 msgstr "Reopen"
@@ -19390,6 +19418,10 @@ msgstr "Session ended"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Session ended. Press Enter to start a new shell."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Session limit"
+
 msgid "Session name"
 msgstr "Session name"
 
@@ -21039,9 +21071,9 @@ msgstr "Switch workspace"
 msgid "Switch Workspace"
 msgstr "Switch Workspace"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Switches to {nextPlanName} on {0}."
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Switches to {nextPlanName} on {0}"
 
 msgid "Switching…"
 msgstr "Switching…"
