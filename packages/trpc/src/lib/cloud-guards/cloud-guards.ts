@@ -2,7 +2,7 @@ import { organizationBilling } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { users } from "@superset/db/schema";
 import { findOrgMembership } from "@superset/db/utils";
-import { planIncludesCloudWorkspaces } from "@superset/shared/billing";
+import { hasCloudWorkspaces } from "@superset/shared/billing";
 import { eq } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import type { SandboxCaller } from "../sandbox/api-credential";
@@ -16,8 +16,8 @@ interface CloudAccessContext {
 
 /**
  * Gate every cloud-sandbox procedure — workspaces, environments, secrets — on
- * the organization's plan in Autumn. A plan Autumn cannot read resolves to
- * free, so an outage with no last-known plan refuses.
+ * the organization's `cloud_access` in Autumn. Billing Autumn cannot read
+ * resolves to the last known state, then free: an outage with none refuses.
  */
 export async function assertCloudAccess(
 	ctx: CloudAccessContext,
@@ -61,12 +61,11 @@ export function cloudAccess(
 	return evaluated;
 }
 
-async function organizationHasCloud(organizationId: string): Promise<boolean> {
-	const planTier = await organizationBilling(organizationId).then(
-		(billing) => billing.planTier,
-		() => null,
+function organizationHasCloud(organizationId: string): Promise<boolean> {
+	return organizationBilling(organizationId).then(
+		hasCloudWorkspaces,
+		() => false,
 	);
-	return planIncludesCloudWorkspaces(planTier);
 }
 
 /**

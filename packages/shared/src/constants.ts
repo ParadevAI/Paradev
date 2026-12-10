@@ -204,8 +204,8 @@ export const FEATURE_FLAGS = {
 	 */
 	/**
 	 * Read only by released desktop and mobile builds, to show the Cloud
-	 * option. The server and newer builds decide from the plan
-	 * (`planIncludesCloudWorkspaces`); keep the release conditions equal to it.
+	 * option. The server and newer builds decide from billing (`hasCloudWorkspaces`:
+	 * the `cloud_access` feature in Autumn); keep the release conditions close to it.
 	 */
 	CLOUD_WORKSPACES: "cloud-workspaces",
 	/** Per organization: shows Settings, Cloud usage, and gates the `cloud.*` procedures server-side. Unloaded or offline is off. */

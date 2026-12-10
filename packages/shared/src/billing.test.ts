@@ -10,6 +10,7 @@ import {
 	gbHourPurchase,
 	gbHourPurchaseForUsd,
 	gbHourRatesOf,
+	hasCloudWorkspaces,
 	isCloudUsageRefusal,
 	lineupRatePerGbHour,
 	machineSpec,
@@ -631,5 +632,32 @@ describe("subscriptionIsYearly", () => {
 			}),
 		).toBe(false);
 		expect(subscriptionIsYearly({})).toBeNull();
+	});
+});
+
+describe("hasCloudWorkspaces", () => {
+	test("the cloud_access feature opens cloud workspaces on any plan", () => {
+		expect(hasCloudWorkspaces({ cloudWorkspaces: true, planTier: "pro" })).toBe(
+			true,
+		);
+		expect(
+			hasCloudWorkspaces({ cloudWorkspaces: true, planTier: "free" }),
+		).toBe(true);
+	});
+
+	test("without the feature, a Pro or free plan has none", () => {
+		expect(
+			hasCloudWorkspaces({ cloudWorkspaces: false, planTier: "pro" }),
+		).toBe(false);
+		expect(hasCloudWorkspaces({ planTier: "free" })).toBe(false);
+		expect(hasCloudWorkspaces({ planTier: null })).toBe(false);
+	});
+
+	test("Team, Ultra and Enterprise keep them without the feature, for now", () => {
+		for (const planTier of ["team", "ultra", "enterprise"]) {
+			expect(hasCloudWorkspaces({ cloudWorkspaces: false, planTier })).toBe(
+				true,
+			);
+		}
 	});
 });

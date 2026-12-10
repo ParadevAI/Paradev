@@ -6,3 +6,4 @@ export const MACHINE_SIZE_FEATURE_IDS = {
 	xlarge: "machine_size_xlarge",
 	"2xlarge": "machine_size_2xlarge",
 } as const;
+export const CLOUD_ACCESS_FEATURE_ID = "cloud_access";

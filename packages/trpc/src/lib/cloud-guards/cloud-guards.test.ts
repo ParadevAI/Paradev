@@ -4,6 +4,7 @@ import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 
 let planTier: string;
+let cloudWorkspaces = false;
 let billingError: Error | null = null;
 let billingReads: string[] = [];
 let storedEmail: string | null;
@@ -22,7 +23,7 @@ stub(autumnBilling, {
 		billingReads.push(organizationId);
 		return billingError
 			? Promise.reject(billingError)
-			: Promise.resolve({ planTier });
+			: Promise.resolve({ planTier, cloudWorkspaces });
 	},
 });
 
@@ -41,19 +42,26 @@ describe("assertCloudAccess", () => {
 		billingError = null;
 		lookups = 0;
 		storedEmail = "stored@example.com";
+		cloudWorkspaces = false;
+	});
+
+	test("allows a Pro organization that has the cloud_access feature", async () => {
+		planTier = "pro";
+		cloudWorkspaces = true;
+		await assertCloudAccess(signedIn("someone@example.com"), "org-1");
+		expect(billingReads).toEqual(["org-1"]);
+		expect(lookups).toBe(0);
 	});
 
 	for (const tier of ["team", "ultra", "enterprise"]) {
-		test(`allows an organization on ${tier}`, async () => {
+		test(`allows ${tier} without the feature, until every subscription carries it`, async () => {
 			planTier = tier;
 			await assertCloudAccess(signedIn("someone@example.com"), "org-1");
-			expect(billingReads).toEqual(["org-1"]);
-			expect(lookups).toBe(0);
 		});
 	}
 
 	for (const tier of ["free", "pro"]) {
-		test(`refuses an organization on ${tier}, naming the account`, async () => {
+		test(`refuses ${tier} without the feature, naming the account`, async () => {
 			planTier = tier;
 			await expect(
 				assertCloudAccess(signedIn("Someone@Example.com"), "org-1"),
@@ -80,6 +88,7 @@ describe("assertCloudAccess", () => {
 
 	test("refuses when billing cannot be read", async () => {
 		planTier = "team";
+		cloudWorkspaces = true;
 		billingError = new Error("billing unavailable");
 		await expect(
 			assertCloudAccess(signedIn("someone@example.com"), "org-1"),
@@ -113,6 +122,7 @@ describe("cloudAccess within one request", () => {
 		billingReads = [];
 		billingError = null;
 		planTier = "team";
+		cloudWorkspaces = false;
 	});
 
 	const inRequest = (headers: Headers) => ({

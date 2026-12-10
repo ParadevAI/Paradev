@@ -1,9 +1,8 @@
-import { planIncludesCloudWorkspaces } from "@superset/shared/billing";
 import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/lib/auth/client";
 import { apiClient } from "@/lib/trpc/client";
 
-/** Whether the active organization's plan includes cloud workspaces; false until it loads. */
+/** Whether the active organization has cloud workspaces; false until it loads. */
 export function useCloudWorkspacesEnabled(): boolean {
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
@@ -15,6 +14,6 @@ export function useCloudWorkspacesEnabled(): boolean {
 	});
 	return (
 		activePlan?.organizationId === organizationId &&
-		planIncludesCloudWorkspaces(activePlan.planTier)
+		activePlan.cloudWorkspaces === true
 	);
 }

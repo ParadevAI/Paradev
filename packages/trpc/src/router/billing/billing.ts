@@ -11,6 +11,7 @@ import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
+	hasCloudWorkspaces,
 	isActiveSubscriptionStatus,
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
@@ -106,6 +107,7 @@ const EMPTY_ACTIVE_PLAN = {
 	/** Members the organization may hold; null when there is no paid cap to show. */
 	seatLimit: null as number | null,
 	scheduledSeatLimit: null as number | null,
+	cloudWorkspaces: false,
 };
 
 function isUnpaid(invoice: Stripe.Invoice): boolean {
@@ -204,6 +206,7 @@ export const billingRouter = {
 				paymentState: billing.paymentState,
 				seatLimit: billing.seatLimit ?? null,
 				scheduledSeatLimit: billing.scheduledSeatLimit ?? null,
+				cloudWorkspaces: hasCloudWorkspaces(billing),
 				billingProvider,
 			};
 		}
@@ -251,6 +254,7 @@ export const billingRouter = {
 			lapsed: false,
 			seatLimit: null,
 			scheduledSeatLimit: null,
+			cloudWorkspaces: hasCloudWorkspaces({ planTier: subscription.plan }),
 			billingProvider,
 		};
 	}),

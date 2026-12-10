@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { gatedMachineSizesFromFlags } from "./entitlements";
+import {
+	cloudWorkspacesFromFlags,
+	gatedMachineSizesFromFlags,
+} from "./entitlements";
 
 const on = { planId: null };
 
@@ -10,5 +13,22 @@ describe("gatedMachineSizesFromFlags", () => {
 			"xlarge",
 		]);
 		expect(gatedMachineSizesFromFlags(undefined)).toEqual([]);
+	});
+});
+
+describe("cloudWorkspacesFromFlags", () => {
+	test("on while the cloud_access feature is on, from a plan or an add-on", () => {
+		expect(cloudWorkspacesFromFlags({ cloud_access: on })).toBe(true);
+		expect(
+			cloudWorkspacesFromFlags({
+				pro_access: { planId: "pro_v2" },
+				cloud_access: { planId: "cloud_access_grant" },
+			}),
+		).toBe(true);
+	});
+
+	test("off on a plan without it, and with no customer", () => {
+		expect(cloudWorkspacesFromFlags({ pro_access: on })).toBe(false);
+		expect(cloudWorkspacesFromFlags(undefined)).toBe(false);
 	});
 });

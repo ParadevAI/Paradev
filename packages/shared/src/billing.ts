@@ -50,20 +50,21 @@ export function isPaidPlanTier(
 }
 
 /**
- * Plan families, as `planTier` names them, that include cloud workspaces.
- * Enterprise plans carry no family in Autumn, so their `planTier` is the
- * entitlement tier `enterprise`.
+ * Temporary. Autumn grants `cloud_access` only to subscriptions moved onto the
+ * plan versions that carry it; until every Team, Ultra and Enterprise
+ * subscription is, these plan families keep cloud workspaces without the flag.
+ * Enterprise plans carry no family, so their `planTier` is `enterprise`.
  */
-export const CLOUD_WORKSPACE_PLAN_TIERS = [
-	"team",
-	"ultra",
-	"enterprise",
-] as const;
+const CLOUD_ACCESS_FALLBACK_PLAN_TIERS = ["team", "ultra", "enterprise"];
 
-export function planIncludesCloudWorkspaces(
-	planTier: string | null | undefined,
-): boolean {
-	return CLOUD_WORKSPACE_PLAN_TIERS.some((tier) => tier === planTier);
+export function hasCloudWorkspaces(billing: {
+	cloudWorkspaces?: boolean;
+	planTier?: string | null;
+}): boolean {
+	return (
+		billing.cloudWorkspaces === true ||
+		CLOUD_ACCESS_FALLBACK_PLAN_TIERS.includes(billing.planTier ?? "")
+	);
 }
 
 /**
