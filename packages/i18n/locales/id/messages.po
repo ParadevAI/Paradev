@@ -24687,6 +24687,9 @@ msgstr "Anda tidak dapat menambahkan proyek sampai Git terpasang. Layar berikutn
 msgid "You cannot leave the organization as the only owner"
 msgstr "Anda tidak dapat keluar dari organisasi sebagai satu-satunya pemilik"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "Anda mengubah prompt, jadi prompt tidak dikirim. Tekan kirim lagi."
+
 msgid "You control the access"
 msgstr "Anda mengendalikan akses"
 

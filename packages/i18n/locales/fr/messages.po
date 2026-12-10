@@ -24687,6 +24687,9 @@ msgstr "Vous ne pouvez pas ajouter de projet tant que Git n'est pas installé. L
 msgid "You cannot leave the organization as the only owner"
 msgstr "Vous ne pouvez pas quitter l'organisation en tant que seul propriétaire"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "Vous avez modifié le prompt, il n'a donc pas été envoyé. Appuyez à nouveau sur envoyer."
+
 msgid "You control the access"
 msgstr "Vous contrôlez l'accès"
 

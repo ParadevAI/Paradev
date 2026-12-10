@@ -24687,6 +24687,9 @@ msgstr "Gitをインストールするまでプロジェクトを追加できま
 msgid "You cannot leave the organization as the only owner"
 msgstr "唯一のオーナーは組織から退出できません"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "プロンプトが変更されたため、送信されませんでした。もう一度送信を押してください。"
+
 msgid "You control the access"
 msgstr "アクセス権はあなたが管理します"
 

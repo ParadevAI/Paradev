@@ -24687,6 +24687,9 @@ msgstr "Git yüklenene kadar proje ekleyemezsiniz. Sonraki ekranlar bunu yeniden
 msgid "You cannot leave the organization as the only owner"
 msgstr "Tek sahip olarak kuruluştan ayrılamazsınız"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "İstemi değiştirdiğiniz için gönderilmedi. Tekrar gönder'e basın."
+
 msgid "You control the access"
 msgstr "Erişimi siz kontrol edersiniz"
 

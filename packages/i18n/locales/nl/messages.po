@@ -24687,6 +24687,9 @@ msgstr "Je kunt geen project toevoegen totdat Git is geïnstalleerd. De volgende
 msgid "You cannot leave the organization as the only owner"
 msgstr "Je kunt de organisatie niet verlaten als enige eigenaar"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "Je hebt de prompt gewijzigd, dus hij is niet verzonden. Druk nogmaals op verzenden."
+
 msgid "You control the access"
 msgstr "Jij bepaalt de toegang"
 

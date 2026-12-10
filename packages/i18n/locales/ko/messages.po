@@ -24687,6 +24687,9 @@ msgstr "Git을 설치하기 전에는 프로젝트를 추가할 수 없습니다
 msgid "You cannot leave the organization as the only owner"
 msgstr "유일한 소유자는 조직에서 나갈 수 없습니다"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "프롬프트를 변경하여 전송되지 않았습니다. 다시 전송을 누르세요."
+
 msgid "You control the access"
 msgstr "접근 권한은 사용자가 관리합니다"
 

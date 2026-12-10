@@ -24687,6 +24687,9 @@ msgstr "Нельзя добавить проект, пока не установ
 msgid "You cannot leave the organization as the only owner"
 msgstr "Вы не можете покинуть организацию, так как вы её единственный владелец"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "Вы изменили промпт, поэтому он не был отправлен. Нажмите «Отправить» ещё раз."
+
 msgid "You control the access"
 msgstr "Вы контролируете доступ"
 

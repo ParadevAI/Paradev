@@ -410,9 +410,10 @@ export function NewWorkspaceScreen({
 			: undefined,
 	});
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
-	const [heldSend, setHeldSend] = useState<{ fromOnboarding: boolean } | null>(
-		null,
-	);
+	const [heldSend, setHeldSend] = useState<{
+		fromOnboarding: boolean;
+		prompt: string;
+	} | null>(null);
 	const isCloudTargetLoading =
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
@@ -1055,7 +1056,10 @@ export function NewWorkspaceScreen({
 							}),
 						);
 					}
-					setHeldSend({ fromOnboarding });
+					setHeldSend({
+						fromOnboarding,
+						prompt: draftText(draft.promptDraft),
+					});
 					return;
 				}
 				if (next === "stop") return;
@@ -1088,6 +1092,7 @@ export function NewWorkspaceScreen({
 			onboarding.check,
 			onboarding.isWaiting,
 			heldSend,
+			draft.promptDraft,
 			isCloudTargetLoading,
 			createWorkspace,
 			isStarting,
@@ -1116,11 +1121,23 @@ export function NewWorkspaceScreen({
 			setHeldSend(null);
 			return;
 		}
+		if (draftText(draft.promptDraft) !== heldSend.prompt) {
+			setHeldSend(null);
+			toast(
+				t({
+					message:
+						"You changed the prompt, so it was not sent. Press send again.",
+				}),
+			);
+			return;
+		}
 		if (isCloudTargetLoading || onboarding.isWaiting(selectedAgent)) return;
 		setHeldSend(null);
-		handleSubmit(heldSend);
+		handleSubmit({ fromOnboarding: heldSend.fromOnboarding });
 	}, [
 		heldSend,
+		draft.promptDraft,
+		t,
 		isCloudHost,
 		isCloudTargetLoading,
 		onboarding.isWaiting,

@@ -24687,6 +24687,9 @@ msgstr "Dokud nebude nainstalovaný Git, nemůžete přidat projekt. Další obr
 msgid "You cannot leave the organization as the only owner"
 msgstr "Organizaci nemůžete opustit, protože jste jejím jediným vlastníkem"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "Změnili jste prompt, takže nebyl odeslán. Stiskněte znovu Odeslat."
+
 msgid "You control the access"
 msgstr "Přístup máte pod kontrolou"
 

@@ -24687,6 +24687,9 @@ msgstr "Bạn chưa thể thêm dự án cho đến khi cài đặt Git. Các m�
 msgid "You cannot leave the organization as the only owner"
 msgstr "Bạn không thể rời tổ chức khi là chủ sở hữu duy nhất"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "Bạn đã thay đổi prompt nên prompt chưa được gửi. Hãy nhấn gửi lại."
+
 msgid "You control the access"
 msgstr "Bạn kiểm soát quyền truy cập"
 

@@ -24687,6 +24687,9 @@ msgstr "安装 Git 之前无法添加项目。接下来的页面会再次提供�
 msgid "You cannot leave the organization as the only owner"
 msgstr "你是唯一的所有者，无法退出组织"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "你更改了提示词，因此未发送。请再次点击发送。"
+
 msgid "You control the access"
 msgstr "访问权限由你掌控"
 

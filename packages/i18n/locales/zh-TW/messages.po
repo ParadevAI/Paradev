@@ -24687,6 +24687,9 @@ msgstr "安裝 Git 之前無法新增專案。接下來的畫面會再次提供�
 msgid "You cannot leave the organization as the only owner"
 msgstr "你是唯一的擁有者，無法退出組織"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "你變更了提示詞，因此未傳送。請再次按下傳送。"
+
 msgid "You control the access"
 msgstr "存取權限由你掌控"
 
