@@ -1,5 +1,7 @@
 import { billingUsesAutumn } from "@superset/auth/autumn";
 import {
+	type BillingCatalog,
+	billingCatalog,
 	type CloudUsage,
 	type CreditsUsd,
 	creditQuoteOf,
@@ -11,8 +13,10 @@ import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
+	invoicePurchase,
 	isActiveSubscriptionStatus,
 	isPaymentFailingStatus,
+	seatProductPlanNames,
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
@@ -140,6 +144,15 @@ function toInvoiceSummary(
 			: null,
 		dueDate: invoice.due_date,
 	};
+}
+
+async function invoiceCatalog(): Promise<BillingCatalog> {
+	const none = { plans: [], creditProductId: null };
+	if (!billingUsesAutumn) return none;
+	return billingCatalog().catch((error) => {
+		console.error("[billing/invoices] plan catalog unavailable", error);
+		return none;
+	});
 }
 
 async function adminCloudUsage(
@@ -371,19 +384,27 @@ export const billingRouter = {
 
 		const twelveMonthsAgo = subtractMonthsClamped(new Date(), 12);
 
-		const invoiceList = await stripeClient.invoices.list({
-			customer: organization.stripeCustomerId,
-			limit: 100,
-			created: { gte: Math.floor(twelveMonthsAgo.getTime() / 1000) },
-		});
-
-		const isOwner = await isBillingOwner(ctx.session.user.id, activeOrgId);
+		const [invoiceList, isOwner, catalog] = await Promise.all([
+			stripeClient.invoices.list({
+				customer: organization.stripeCustomerId,
+				limit: 100,
+				created: { gte: Math.floor(twelveMonthsAgo.getTime() / 1000) },
+			}),
+			isBillingOwner(ctx.session.user.id, activeOrgId),
+			invoiceCatalog(),
+		]);
+		const seatPlanNames = seatProductPlanNames(catalog.plans);
 		return invoiceList.data
 			.filter(isBillableInvoice)
 			.sort((a, b) => b.created - a.created)
-			.map((invoice) =>
-				toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
-			);
+			.map((invoice) => ({
+				...toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
+				purchase: invoicePurchase(
+					invoice,
+					seatPlanNames,
+					catalog.creditProductId,
+				),
+			}));
 	}),
 
 	/**

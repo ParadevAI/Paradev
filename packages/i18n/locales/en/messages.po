@@ -582,6 +582,11 @@ msgstr "{0} on own accounts, {1} on company keys, {2} paid by Paradev"
 msgid "{0} options"
 msgstr "{0} options"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} plan, {1, plural, one {# seat} other {# seats}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projects"
@@ -7150,6 +7155,9 @@ msgstr "Credentials stay on the server"
 
 msgid "Credit balance"
 msgstr "Credit balance"
+
+msgid "Credit purchase"
+msgstr "Credit purchase"
 
 msgid "Credits"
 msgstr "Credits"
