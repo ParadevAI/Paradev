@@ -119,9 +119,14 @@ export const FreeNoInvoices: Story = {
 	},
 };
 
-/** The catalog gives Pro no cloud allowance: no usage card, and no seat count, which comes from it. */
+/** Pro, four seats at $20 a month. */
 export const ProPlan: Story = {
 	parameters: answers(PRO_PLAN, {
+		"billing.cloudUsage": {
+			...BILLING_CLOUD_USAGE,
+			pack: null,
+			creditsUsd: null,
+		},
 		"billing.upcomingCharge": { ...TEAM_UPCOMING_CHARGE, amountDue: 8000 },
 	}),
 	play: async ({ canvasElement }) => {
@@ -130,8 +135,7 @@ export const ProPlan: Story = {
 		await expect(
 			await canvas.findByText("Renews at $80 plus usage on Dec 18, 2026"),
 		).toBeVisible();
-		await expect(canvas.queryByText(/\d seats?$/)).not.toBeInTheDocument();
-		await expect(canvas.queryByText("Cloud usage")).not.toBeInTheDocument();
+		await expect(canvas.getByText("4 seats")).toBeVisible();
 		await expect(await canvas.findByText("Upgrade to Team")).toBeVisible();
 		await expect(
 			canvas.getByRole("link", { name: "Change plan" }),
@@ -192,7 +196,6 @@ export const TeamPlanOwner: Story = {
 	},
 };
 
-/** Yearly seats share the subscription with monthly usage, so the next invoice is usage and the line gives the seat renewal date alone. */
 export const TeamYearly: Story = {
 	parameters: answers(TEAM_YEARLY_PLAN, {
 		"billing.cloudUsage": BILLING_CLOUD_USAGE,

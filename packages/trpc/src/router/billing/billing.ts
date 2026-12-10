@@ -165,12 +165,7 @@ async function adminCloudUsage(
 	return (await organizationBilling(activeOrgId)).cloudUsage ?? null;
 }
 
-/**
- * The licensed seat item's renewal, when the subscription's next invoice is
- * that renewal and Stripe can state it exactly; else null. Usage is billed by a
- * metered item on the same subscription, so the amount holds only before any
- * usage is on the invoice and is then "plus usage".
- */
+/** Cloud usage is billed by a metered item on the same subscription as the seats. */
 async function upcomingRenewal(organizationId: string) {
 	const [row, other] = await db.query.subscriptions.findMany({
 		where: and(
@@ -209,19 +204,27 @@ async function upcomingRenewal(organizationId: string) {
 		const preview = await stripeClient.invoices.createPreview({
 			subscription: subscription.id,
 		});
-		const renewsSeats = preview.lines.data.some((line) => {
+		const isSeatRenewal = (line: Stripe.InvoiceLineItem) => {
 			const details = line.parent?.subscription_item_details;
 			return (
 				details?.subscription_item === seats.id &&
 				!details.proration &&
 				line.period.start === seats.current_period_end
 			);
-		});
-		const usageOnInvoice = preview.lines.data.some((line) => {
+		};
+		const isUnusedMeter = (line: Stripe.InvoiceLineItem) => {
 			const item = line.parent?.subscription_item_details?.subscription_item;
-			return item && meteredItems.has(item) && line.amount !== 0;
-		});
-		if (preview.lines.has_more || !renewsSeats || usageOnInvoice) return null;
+			return !!item && meteredItems.has(item) && line.amount === 0;
+		};
+		const lines = preview.lines.data;
+		if (
+			preview.lines.has_more ||
+			preview.starting_balance !== 0 ||
+			!lines.some(isSeatRenewal) ||
+			!lines.every((line) => isSeatRenewal(line) || isUnusedMeter(line))
+		) {
+			return null;
+		}
 		return {
 			amountDue: preview.amount_due,
 			currency: preview.currency,

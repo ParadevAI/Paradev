@@ -37,19 +37,25 @@ function liveSubscription(
 	};
 }
 
-function line(item: string, amount: number, periodStart: number) {
+function line(
+	item: string,
+	amount: number,
+	periodStart: number,
+	proration = false,
+) {
 	return {
 		amount,
 		period: { start: periodStart },
 		parent: {
-			subscription_item_details: { subscription_item: item, proration: false },
+			subscription_item_details: { subscription_item: item, proration },
 		},
 	};
 }
 
-function invoice(amountDue: number, lines: unknown[]) {
+function invoice(amountDue: number, lines: unknown[], startingBalance = 0) {
 	return {
 		amount_due: amountDue,
+		starting_balance: startingBalance,
 		currency: "usd",
 		lines: { has_more: false, data: lines },
 	};
@@ -203,6 +209,24 @@ describe("billing.upcomingCharge", () => {
 				line("si_seats", 24000, RENEWAL),
 				line("si_usage", 360, NEXT_MONTH),
 			]),
+			expected: null,
+		},
+		{
+			name: "pending proration line",
+			preview: invoice(26000, [
+				line("si_seats", 24000, RENEWAL),
+				line("si_seats", 2000, NEXT_MONTH, true),
+				line("si_usage", 0, NEXT_MONTH),
+			]),
+			expected: null,
+		},
+		{
+			name: "customer credit balance",
+			preview: invoice(
+				20000,
+				[line("si_seats", 24000, RENEWAL), line("si_usage", 0, NEXT_MONTH)],
+				-4000,
+			),
 			expected: null,
 		},
 		{

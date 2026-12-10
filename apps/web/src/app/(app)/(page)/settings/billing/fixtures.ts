@@ -250,7 +250,6 @@ export const TEAM_YEARLY_PLAN = {
 	billingInterval: "year",
 } as ActivePlan;
 
-/** Team, four seats a month at $60, before any cloud usage is billed. */
 export const TEAM_UPCOMING_CHARGE: UpcomingCharge = {
 	amountDue: 24000,
 	currency: "usd",
