@@ -183,13 +183,13 @@ function expectTarget(workspaceId: string) {
 
 test.each([
 	["NEXT_WORKSPACE", "pinned-project", "pinned-session"],
-	["NEXT_WORKSPACE", "pinned-session", "session"],
-	["NEXT_WORKSPACE", "session", "project-workspace"],
-	["NEXT_WORKSPACE", "project-workspace", "pinned-project"],
+	["NEXT_WORKSPACE", "pinned-session", "project-workspace"],
+	["NEXT_WORKSPACE", "project-workspace", "session"],
+	["NEXT_WORKSPACE", "session", "pinned-project"],
 	["PREV_WORKSPACE", "pinned-session", "pinned-project"],
-	["PREV_WORKSPACE", "session", "pinned-session"],
-	["PREV_WORKSPACE", "project-workspace", "session"],
-	["PREV_WORKSPACE", "pinned-project", "project-workspace"],
+	["PREV_WORKSPACE", "project-workspace", "pinned-session"],
+	["PREV_WORKSPACE", "session", "project-workspace"],
+	["PREV_WORKSPACE", "pinned-project", "session"],
 ])("%s from %s follows sidebar order to %s", (key, from, to) => {
 	currentWorkspaceId = from;
 	renderHook(() =>
@@ -232,8 +232,8 @@ test("leaves a collapsed Projects section collapsed for a pinned target", async 
 	renderHook(() =>
 		useDashboardSidebarShortcuts(groups, sessions, [], { pinnedWorkspaces }),
 	);
-	press("NEXT_WORKSPACE");
-	expectTarget("pinned-project");
+	press("PREV_WORKSPACE");
+	expectTarget("pinned-session");
 	await flushNavigationEffects();
 	expect(useSidebarSectionsCollapseStore.getState().collapsed.workspaces).toBe(
 		true,
@@ -247,7 +247,7 @@ test("skips a pinned workspace being deleted", () => {
 		useDashboardSidebarShortcuts(groups, sessions, [], { pinnedWorkspaces }),
 	);
 	press("NEXT_WORKSPACE");
-	expectTarget("session");
+	expectTarget("project-workspace");
 });
 
 test("pin changes update navigation without renumbering regular workspace shortcuts", async () => {
@@ -261,14 +261,14 @@ test("pin changes update navigation without renumbering regular workspace shortc
 			initialProps: { pins: pinnedWorkspaces },
 		},
 	);
-	expect(result.current.get("session")).toBe("⌘1");
-	press("JUMP_TO_WORKSPACE_1");
+	expect(result.current.get("session")).toBe("⌘2");
+	press("JUMP_TO_WORKSPACE_2");
 	expectTarget("session");
 	rerender({ pins: [pinnedWorkspaces[0]] });
-	press("PREV_WORKSPACE");
+	press("NEXT_WORKSPACE");
 	expectTarget("pinned-project");
 	rerender({ pins: [] });
-	press("PREV_WORKSPACE");
+	press("NEXT_WORKSPACE");
 	expectTarget("project-workspace");
 	expect(expandProject).not.toHaveBeenCalled();
 	await flushNavigationEffects();
@@ -276,7 +276,7 @@ test("pin changes update navigation without renumbering regular workspace shortc
 });
 
 test.each([
-	"JUMP_TO_WORKSPACE_2",
+	"JUMP_TO_WORKSPACE_1",
 	"NEXT_WORKSPACE",
 	"PREV_WORKSPACE",
 ])("%s expands rather than toggles containers after navigation", async (key) => {
@@ -312,7 +312,7 @@ test.each([
 });
 
 test.each([
-	"JUMP_TO_WORKSPACE_2",
+	"JUMP_TO_WORKSPACE_1",
 	"PREV_WORKSPACE",
 	"NEXT_WORKSPACE",
 ])("%s preserves collapse preferences when reveal is disabled", async (key) => {
