@@ -83,7 +83,7 @@ export function DashboardSidebarSessionsSection({
 	}
 
 	return (
-		<div className="mt-3 pb-1 first:mt-0">
+		<div className="mt-3 pb-8 first:mt-0">
 			<DashboardSidebarSectionHeader
 				label={t({
 					message: "Sessions",
