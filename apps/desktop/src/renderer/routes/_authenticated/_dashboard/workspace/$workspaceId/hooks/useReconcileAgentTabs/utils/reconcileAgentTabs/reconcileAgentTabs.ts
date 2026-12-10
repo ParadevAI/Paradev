@@ -3,6 +3,7 @@ import {
 	createWorkspaceStore,
 	type WorkspaceState,
 } from "@superset/panes";
+import { WORKSPACE_SETUP_TERMINAL_TITLE } from "@superset/shared/project-config";
 import type {
 	ChatPaneData,
 	PaneViewerData,
@@ -26,6 +27,7 @@ type Layout = WorkspaceState<PaneViewerData>;
 export interface ListedTerminalSession {
 	terminalId: string;
 	createdAt?: number;
+	customTitle?: string | null;
 }
 
 export interface AgentTabHiding {
@@ -61,6 +63,7 @@ interface PaneRef {
 interface NewTab {
 	at: number;
 	chat: boolean;
+	setup: boolean;
 	pane: CreatePaneInput<PaneViewerData>;
 }
 
@@ -86,7 +89,12 @@ export function reconcileAgentTabs(
 		return { main: input.main, linked: [...input.linked], changed: false };
 	}
 	return {
-		main: withNewTabs(keptMain, newTabs, input.openedEmpty),
+		main: withNewTabs(
+			keptMain,
+			newTabs,
+			input.openedEmpty,
+			setupTerminalIds(input.terminals),
+		),
 		linked: keptLinked,
 		changed: true,
 	};
@@ -252,6 +260,7 @@ function tabsToAdd(
 		newTabs.push({
 			at: conversation.updatedAt,
 			chat: true,
+			setup: false,
 			pane: {
 				kind: "chat-v3",
 				data: {
@@ -276,6 +285,7 @@ function tabsToAdd(
 		newTabs.push({
 			at: terminal.createdAt ?? 0,
 			chat: false,
+			setup: terminal.customTitle === WORKSPACE_SETUP_TERMINAL_TITLE,
 			pane: {
 				kind: "terminal",
 				data: { terminalId } satisfies TerminalPaneData,
@@ -294,10 +304,23 @@ function withoutPanes(layout: Layout, refs: readonly PaneRef[]): Layout {
 	return snapshot(store.getState());
 }
 
+function setupTerminalIds(
+	terminals: readonly ListedTerminalSession[] = [],
+): ReadonlySet<string> {
+	return new Set(
+		terminals
+			.filter(
+				(terminal) => terminal.customTitle === WORKSPACE_SETUP_TERMINAL_TITLE,
+			)
+			.map((terminal) => terminal.terminalId),
+	);
+}
+
 function withNewTabs(
 	layout: Layout,
 	newTabs: readonly NewTab[],
 	openedEmpty: boolean,
+	setupTerminals: ReadonlySet<string>,
 ): Layout {
 	if (newTabs.length === 0) return layout;
 	const selectChat =
@@ -307,18 +330,26 @@ function withNewTabs(
 		);
 	const store = createWorkspaceStore<PaneViewerData>({ initialState: layout });
 	const addedTabIds: string[] = [];
+	let oldestNonSetupTabId: string | null = null;
 	let newestChatTabId: string | null = null;
 	for (const newTab of newTabs) {
 		store.getState().addTab({ panes: [newTab.pane], focus: false });
 		const tabId = store.getState().activeTabId;
 		if (!tabId) continue;
 		addedTabIds.push(tabId);
+		if (!newTab.setup) oldestNonSetupTabId ??= tabId;
 		if (newTab.chat) newestChatTabId = tabId;
 	}
 	const selected = tabToSelect({
 		layout,
 		newestChatTabId: selectChat ? newestChatTabId : null,
-		oldestAddedTabId: addedTabIds[0] ?? null,
+		oldestAddedTabId: oldestNonSetupTabId ?? addedTabIds[0] ?? null,
+		// A workspace that opened empty and still shows only its setup script
+		// had that tab chosen for it: the agent that starts after it wins.
+		setupOnly:
+			openedEmpty &&
+			layout.tabs.length > 0 &&
+			layout.tabs.every((tab) => isSetupTab(tab, setupTerminals)),
 	});
 	if (selected) store.getState().setActiveTab(selected);
 	return snapshot(store.getState());
@@ -328,15 +359,36 @@ function tabToSelect({
 	layout,
 	newestChatTabId,
 	oldestAddedTabId,
+	setupOnly,
 }: {
 	layout: Layout;
 	newestChatTabId: string | null;
 	oldestAddedTabId: string | null;
+	setupOnly: boolean;
 }): string | null {
-	const usersTab = layout.tabs.some((tab) => tab.id === layout.activeTabId)
-		? layout.activeTabId
-		: null;
+	const usersTab =
+		!setupOnly && layout.tabs.some((tab) => tab.id === layout.activeTabId)
+			? layout.activeTabId
+			: null;
 	return newestChatTabId ?? usersTab ?? oldestAddedTabId;
+}
+
+function isSetupTab(
+	tab: Layout["tabs"][number],
+	setupTerminals: ReadonlySet<string>,
+): boolean {
+	const panes = Object.values(tab.panes);
+	return (
+		panes.length > 0 &&
+		panes.every((pane) => {
+			const { terminalId } = paneClaimKeys(pane);
+			return (
+				pane.kind === "terminal" &&
+				!!terminalId &&
+				setupTerminals.has(terminalId)
+			);
+		})
+	);
 }
 
 function snapshot(state: Layout): Layout {
