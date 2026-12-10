@@ -17,6 +17,9 @@ const status = (packages: string) =>
 		})
 		.join("");
 
+const sha256 = (content: string) =>
+	new Bun.CryptoHasher("sha256").update(content).digest("hex");
+
 /** `files` is "path=content path=content ...". */
 function write(root: string, files: string) {
 	for (const [path, content] of files.split(" ").map((f) => f.split("="))) {
@@ -369,11 +372,14 @@ test("a file the bundle installed after the old image was baked follows today's 
 	const { upper, report } = fixture(
 		"bundle-file-new",
 		(box) =>
-			write(box, `${tool}=bundleA ${tool}.hash=ha usr/local/bin/plain=mine`),
+			write(
+				box,
+				`${tool}=bundleA ${tool}.hash=${sha256("bundleA")} usr/local/bin/plain=mine`,
+			),
 		(image) =>
 			write(
 				join(dirname(image), "today"),
-				`${tool}=bundleB ${tool}.hash=hb usr/local/bin/plain=today`,
+				`${tool}=bundleB ${tool}.hash=${sha256("bundleB")} usr/local/bin/plain=today`,
 			),
 	);
 	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/plain");
@@ -403,4 +409,56 @@ test("a bundle link the old image never had follows today's image when today's i
 	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mycli");
 	expect(report.conflicts).toEqual([]);
 	expect(dropped).toBe("/usr/local/bin/opencode\n");
+});
+
+test("an edited bundle tool is copied and its .hash left to the image, so the drive wake keeps the edit; an unedited one follows the image", () => {
+	const daemon = "etc/docker/daemon.json";
+	const guard = "usr/local/bin/superset-memguard";
+	const both = (root: string, content: string) =>
+		write(
+			root,
+			`${daemon}=${content} ${daemon}.hash=${sha256(content)} ${guard}=${content} ${guard}.hash=${sha256(content)}`,
+		);
+	const { upper, report, dropped } = fixture(
+		"edited-tool",
+		(box) =>
+			write(
+				box,
+				`${daemon}=mirrors ${guard}=bundleA ${guard}.hash=${sha256("bundleA")}`,
+			),
+		(image) => {
+			both(image, "old");
+			both(join(dirname(image), "today"), "today");
+		},
+	);
+	expect(upper.split(" ")).toContain(daemon);
+	expect(upper.split(" ")).not.toContain(`${daemon}.hash`);
+	expect(upper).not.toContain(guard);
+	expect(report.conflicts).toEqual([`/${daemon}`]);
+	expect(dropped).not.toContain(daemon);
+	const lower = fs.readFileSync(
+		join(dir, "edited-tool", "today", `${daemon}.hash`),
+		"utf8",
+	);
+	expect(lower).toBe(sha256("today"));
+});
+
+test("a bundle tool whose sidecar is gone from the box counts as edited and is copied, never dropped", () => {
+	const daemon = "etc/docker/daemon.json";
+	const { upper, dropped } = fixture(
+		"no-sidecar",
+		(box) => {
+			write(box, `${daemon}=mirrors`);
+			fs.rmSync(join(box, `${daemon}.hash`));
+		},
+		(image) => {
+			write(image, `${daemon}=old ${daemon}.hash=${sha256("old")}`);
+			write(
+				join(dirname(image), "today"),
+				`${daemon}=today ${daemon}.hash=${sha256("today")}`,
+			);
+		},
+	);
+	expect(upper.split(" ")).toContain(daemon);
+	expect(dropped).not.toContain(daemon);
 });

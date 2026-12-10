@@ -175,12 +175,21 @@ def info_of(p):
     return os.path.basename(p).rsplit(".", 1)[0].split(":")[0]
 
 
-def bundle_file(p, new):
+def bundle_file(prefix, p, new, what):
     """A file setup apply-rootfs installs, or its .hash: today's image has the sidecar, so the wake's
     bundle installs its own copy. An image baked before the bundle shipped the file does not have it,
-    and a sidecar on the box alone is the user's."""
+    and a sidecar on the box alone is the user's. A tool whose content is not what its sidecar says
+    was edited: apply-rootfs keeps an edit until the bundle changes the file, so it is copied."""
     tool = p[:-len(".hash")] if p.endswith(".hash") else p
-    return tool + ".hash" in new
+    if tool + ".hash" not in new:
+        return False
+    if p != tool:
+        return True
+    try:
+        with open(prefix + tool + ".hash", encoding="utf-8") as f:
+            return what == "f:" + f.read().strip()
+    except OSError:
+        return False
 
 
 def into_bundle(p, what):
@@ -216,7 +225,7 @@ def diff(root, m):
         # The old image may predate the bundle making this link; today's image making it shows it does.
         was_link = old.get(p, "|||").split("|")[3].startswith("l:")
         today_link = into_bundle(p, new.get(p, "|||").split("|")[3])
-        if ((was_link or today_link) and into_bundle(p, kinds[p])) or bundle_file(p, new):
+        if ((was_link or today_link) and into_bundle(p, kinds[p])) or bundle_file(prefix, p, new, kinds[p]):
             bundle_links.append(p)
             continue
         changed.append(p)
