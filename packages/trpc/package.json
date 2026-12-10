@@ -180,6 +180,10 @@
 			"types": "./src/lib/posthog-persons.ts",
 			"default": "./src/lib/posthog-persons.ts"
 		},
+		"./plugin-activation": {
+			"types": "./src/lib/plugin-activation.ts",
+			"default": "./src/lib/plugin-activation.ts"
+		},
 		"./plugins-proxy": {
 			"types": "./src/router/plugins/proxy/index.ts",
 			"default": "./src/router/plugins/proxy/index.ts"

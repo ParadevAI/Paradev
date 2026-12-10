@@ -5,6 +5,7 @@ import {
 	getConnector,
 	secretInputNames,
 } from "@superset/shared/connectors";
+import type { PluginConnectReason } from "@superset/shared/plugins/connect-request";
 import { env } from "../../../env";
 import {
 	connectionById,
@@ -83,7 +84,9 @@ export type PluginTarget = TargetIdentity &
 		| {
 				kind: "needs-auth";
 				connector: string;
+				connectorLabel: string;
 				connectUrl: string;
+				cause: PluginConnectReason;
 				reason?: string;
 		  }
 	);
@@ -296,7 +299,9 @@ export async function resolveTarget(
 			...identity,
 			kind: "needs-auth",
 			connector: slug,
+			connectorLabel: getConnector(slug)?.displayName ?? slug,
 			connectUrl: connectUrl(slug, request.organizationId),
+			cause: row ? "expired" : "not_connected",
 		};
 	}
 
@@ -314,7 +319,9 @@ export async function resolveTarget(
 				...identity,
 				kind: "needs-auth",
 				connector: slug,
+				connectorLabel: getConnector(slug)?.displayName ?? slug,
 				connectUrl: connectUrl(slug, request.organizationId),
+				cause: "expired",
 				reason: error.message,
 			};
 		}

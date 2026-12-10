@@ -13,6 +13,7 @@ import {
 	encryptOptional,
 	encryptSecret,
 } from "../../router/plugins/crypto";
+import { sendPluginConnected } from "../plugin-activation";
 import type { ConnectorIdentity, ConnectorTokens } from "./index";
 import { userConnection } from "./lookup";
 import {
@@ -64,7 +65,7 @@ export async function connectionConflict(
 
 export type UpsertConnectionResult =
 	| { conflict: ConnectionConflict }
-	| { conflict?: undefined; connectionId: string };
+	| { conflict?: undefined; connectionId: string; isReconnect: boolean };
 
 export async function upsertConnection(input: {
 	connector: Connector;
@@ -127,7 +128,7 @@ export async function upsertConnection(input: {
 	// matching both accounts — and the retry could not repair it, because by
 	// then the new row is in `previousConnectionIds` and the transition it
 	// keys on has already happened.
-	return dbWs.transaction(async (tx) => {
+	const result = await dbWs.transaction(async (tx) => {
 		const previousConnectionIds =
 			ownerKind === "user"
 				? await liveConnectionIds(organizationId, slug, userId, tx)
@@ -175,7 +176,7 @@ export async function upsertConnection(input: {
 					disconnectReason: null,
 				},
 			})
-			.returning({ id: connections.id });
+			.returning({ id: connections.id, inserted: sql<boolean>`(xmax = 0)` });
 
 		if (!row)
 			return { conflict: { ownerEmail: null, ownerOrganizationId: null } };
@@ -191,8 +192,19 @@ export async function upsertConnection(input: {
 			});
 		}
 
-		return { connectionId: row.id };
+		return { connectionId: row.id, isReconnect: !row.inserted };
 	});
+
+	if (!result.conflict) {
+		sendPluginConnected({
+			userId,
+			organizationId,
+			connector: slug,
+			authMethod: input.authMethod,
+			isReconnect: result.isReconnect,
+		});
+	}
+	return result;
 }
 
 async function encryptStored(

@@ -8,9 +8,14 @@ import {
 	CallToolRequestSchema,
 	type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
+import { readPluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { at } from "../../../../test/at";
 import { memoryRedis, unreachableRedis } from "../../../../test/session-redis";
-import { buildPluginServer, endUpstreamSessions } from "./plugin-server";
+import {
+	buildPluginServer,
+	endUpstreamSessions,
+	type ObserveToolCall,
+} from "./plugin-server";
 import { type PluginTarget, PluginTargetError } from "./resolve-target";
 import {
 	type ResumableSession,
@@ -67,7 +72,9 @@ function expiredTarget(): PluginTarget {
 		plugin: "gmail",
 		version: "1.0.0",
 		connector: "google",
+		connectorLabel: "Google",
 		connectUrl: "https://api.superset.test/api/connectors/google/connect",
+		cause: "expired",
 		reason: "the token expired",
 	};
 }
@@ -76,9 +83,11 @@ async function connect(
 	target: PluginTarget,
 	rejected: string[] = [],
 	sessions?: UpstreamSessions,
+	observe?: ObserveToolCall,
 ) {
 	const server = await buildPluginServer(target, {
 		sessions,
+		observe,
 		recordRejection: async (connectionId) => {
 			rejected.push(connectionId);
 		},
@@ -475,6 +484,42 @@ describe("a vendor rejecting the credential mid-session", () => {
 	});
 });
 
+describe("a plugin with no usable connection", () => {
+	test("authenticate returns a connect request the chat can render", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const { client, close } = await connect(
+			expiredTarget(),
+			[],
+			undefined,
+			(call) => observed.push(call),
+		);
+
+		try {
+			const result = await client.callTool({
+				name: "authenticate",
+				arguments: {},
+			});
+			expect(result.isError).toBe(true);
+			expect(JSON.stringify(result.content)).toContain(
+				"https://api.superset.test/api/connectors/google/connect",
+			);
+			expect(readPluginConnectRequest(result.structuredContent)).toEqual({
+				plugin: "gmail",
+				connector: "google",
+				connectorLabel: "Google",
+				connectUrl: "https://api.superset.test/api/connectors/google/connect",
+				reason: "expired",
+				accounts: [],
+			});
+			expect(observed).toEqual([
+				{ tool: "authenticate", outcome: "needs_auth" },
+			]);
+		} finally {
+			await close();
+		}
+	});
+});
+
 describe("review regressions", () => {
 	test("every account expired lists the authenticate tool with each reconnect link", async () => {
 		const { client, close } = await connect(
@@ -493,6 +538,9 @@ describe("review regressions", () => {
 			expect(JSON.stringify(result.content)).toContain(
 				"https://api.superset.test/api/connectors/google/connect",
 			);
+			expect(
+				readPluginConnectRequest(result.structuredContent)?.accounts,
+			).toHaveLength(ACCOUNTS.length);
 		} finally {
 			await close();
 		}
