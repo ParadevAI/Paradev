@@ -4294,7 +4294,7 @@ msgstr "İptal edildi"
 msgid "Cancelled the invite for {name}"
 msgstr "{name} için davet iptal edildi"
 
-#. placeholder {0}: formatDate(cancelAt)
+#. placeholder {0}: unbrokenDate(cancelAt)
 msgid "Cancels on {0}"
 msgstr "{0} tarihinde iptal edilir"
 
@@ -17654,15 +17654,15 @@ msgstr "Markdown dosyaları için işleme stili. Tufte, Edward Tufte'nin kitapla
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Açılır menü/menü çubuğu öğelerinde kayıtlı bir kısayolu gösterir"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} on {0}"
 msgstr "{0} tarihinde {charge} karşılığında yenilenir"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} plus usage on {0}"
 msgstr "{0} tarihinde {charge} artı kullanım karşılığında yenilenir"
 
-#. placeholder {0}: formatDate(periodEnd)
+#. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "{0} tarihinde yenilenir"
 
@@ -21059,7 +21059,7 @@ msgstr "Çalışma alanı değiştir"
 msgid "Switch Workspace"
 msgstr "Çalışma alanı değiştir"
 
-#. placeholder {0}: formatDate(switchAt)
+#. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "{0} tarihinde {nextPlanName} planına geçer"
 

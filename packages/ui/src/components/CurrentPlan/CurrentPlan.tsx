@@ -11,6 +11,10 @@ import type { ReactNode } from "react";
 
 const YEARLY_PRICE = msg({ message: "{yearlyTotal} per user, billed yearly" });
 
+function unbrokenDate(date: Date) {
+	return formatDate(date).replaceAll(" ", "\u00a0");
+}
+
 interface NextCharge {
 	amountDue: number;
 	currency: string;
@@ -63,20 +67,20 @@ export function CurrentPlan({
 	const hint =
 		nextPlanName && switchAt
 			? t({
-					message: `Switches to ${nextPlanName} on ${formatDate(switchAt)}`,
+					message: `Switches to ${nextPlanName} on ${unbrokenDate(switchAt)}`,
 				})
 			: cancelAt
-				? t({ message: `Cancels on ${formatDate(cancelAt)}` })
+				? t({ message: `Cancels on ${unbrokenDate(cancelAt)}` })
 				: charge && nextCharge
 					? nextCharge.plusUsage
 						? t({
-								message: `Renews at ${charge} plus usage on ${formatDate(nextCharge.date)}`,
+								message: `Renews at ${charge} plus usage on ${unbrokenDate(nextCharge.date)}`,
 							})
 						: t({
-								message: `Renews at ${charge} on ${formatDate(nextCharge.date)}`,
+								message: `Renews at ${charge} on ${unbrokenDate(nextCharge.date)}`,
 							})
 					: plan !== "free" && periodEnd
-						? t({ message: `Renews on ${formatDate(periodEnd)}` })
+						? t({ message: `Renews on ${unbrokenDate(periodEnd)}` })
 						: null;
 	const price =
 		plan === "pro" && catalogPlan

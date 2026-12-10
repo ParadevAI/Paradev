@@ -4288,7 +4288,7 @@ msgstr "Скасовано"
 msgid "Cancelled the invite for {name}"
 msgstr "Запрошення для {name} скасовано"
 
-#. placeholder {0}: formatDate(cancelAt)
+#. placeholder {0}: unbrokenDate(cancelAt)
 msgid "Cancels on {0}"
 msgstr "Буде скасовано {0}"
 
@@ -17648,15 +17648,15 @@ msgstr "Стиль відображення файлів markdown. Tufte вик�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Показує зареєстровану гарячу клавішу в пунктах спадного меню або рядка меню"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} on {0}"
 msgstr "Поновлюється {0} за {charge}"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} plus usage on {0}"
 msgstr "Поновлюється {0} за {charge} плюс використання"
 
-#. placeholder {0}: formatDate(periodEnd)
+#. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "Поновлюється {0}"
 
@@ -21053,7 +21053,7 @@ msgstr "Змінити робочий простір"
 msgid "Switch Workspace"
 msgstr "Змінити робочий простір"
 
-#. placeholder {0}: formatDate(switchAt)
+#. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Тариф зміниться на {nextPlanName} {0}"
 

@@ -4294,7 +4294,7 @@ msgstr "Dibatalkan"
 msgid "Cancelled the invite for {name}"
 msgstr "Undangan untuk {name} dibatalkan"
 
-#. placeholder {0}: formatDate(cancelAt)
+#. placeholder {0}: unbrokenDate(cancelAt)
 msgid "Cancels on {0}"
 msgstr "Berakhir pada {0}"
 
@@ -17654,15 +17654,15 @@ msgstr "Gaya render untuk file markdown. Tufte memakai tipografi serif elegan ya
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Merender hotkey terdaftar di dalam item dropdown/menubar"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} on {0}"
 msgstr "Diperpanjang {charge} pada {0}"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} plus usage on {0}"
 msgstr "Diperpanjang {charge} ditambah pemakaian pada {0}"
 
-#. placeholder {0}: formatDate(periodEnd)
+#. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "Diperpanjang pada {0}"
 
@@ -21059,7 +21059,7 @@ msgstr "Ganti workspace"
 msgid "Switch Workspace"
 msgstr "Ganti workspace"
 
-#. placeholder {0}: formatDate(switchAt)
+#. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "Beralih ke {nextPlanName} pada {0}"
 

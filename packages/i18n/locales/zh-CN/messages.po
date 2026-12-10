@@ -4294,7 +4294,7 @@ msgstr "已取消"
 msgid "Cancelled the invite for {name}"
 msgstr "已取消对 {name} 的邀请"
 
-#. placeholder {0}: formatDate(cancelAt)
+#. placeholder {0}: unbrokenDate(cancelAt)
 msgid "Cancels on {0}"
 msgstr "将于{0}取消"
 
@@ -17654,15 +17654,15 @@ msgstr "Markdown文件的渲染样式。Tufte采用受Edward Tufte著作启发�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "在下拉菜单／菜单栏项中渲染已注册的快捷键"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} on {0}"
 msgstr "将于{0}续订，金额 {charge}"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} plus usage on {0}"
 msgstr "将于{0}续订，金额 {charge} 加用量费用"
 
-#. placeholder {0}: formatDate(periodEnd)
+#. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "将于{0}续订"
 
@@ -21059,7 +21059,7 @@ msgstr "切换工作区"
 msgid "Switch Workspace"
 msgstr "切换工作区"
 
-#. placeholder {0}: formatDate(switchAt)
+#. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "将于 {0} 切换到 {nextPlanName}"
 

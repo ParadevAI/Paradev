@@ -4294,7 +4294,7 @@ msgstr "キャンセル済み"
 msgid "Cancelled the invite for {name}"
 msgstr "{name}への招待を取り消しました"
 
-#. placeholder {0}: formatDate(cancelAt)
+#. placeholder {0}: unbrokenDate(cancelAt)
 msgid "Cancels on {0}"
 msgstr "{0}にキャンセルされます"
 
@@ -17654,15 +17654,15 @@ msgstr "Markdownファイルの表示スタイル。TufteはEdward Tufteの著�
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "ドロップダウンやメニューバーの項目内に登録済みホットキーを表示します"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} on {0}"
 msgstr "{0}に{charge}で更新されます"
 
-#. placeholder {0}: formatDate(nextCharge.date)
+#. placeholder {0}: unbrokenDate(nextCharge.date)
 msgid "Renews at {charge} plus usage on {0}"
 msgstr "{0}に{charge}と使用料で更新されます"
 
-#. placeholder {0}: formatDate(periodEnd)
+#. placeholder {0}: unbrokenDate(periodEnd)
 msgid "Renews on {0}"
 msgstr "{0}に更新されます"
 
@@ -21059,7 +21059,7 @@ msgstr "ワークスペースを切り替え"
 msgid "Switch Workspace"
 msgstr "ワークスペースを切り替え"
 
-#. placeholder {0}: formatDate(switchAt)
+#. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
 msgstr "{0} に {nextPlanName} に切り替わります"
 
