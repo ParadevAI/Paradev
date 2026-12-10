@@ -121,7 +121,7 @@ export function CurrentPlan({
 							{details.map((part) => (
 								<span
 									key={part.key}
-									className="before:inline-block before:w-5 before:text-center before:content-['·'_/_'']"
+									className="-indent-5 pl-5 before:inline-block before:w-5 before:indent-0 before:text-center before:content-['·'_/_'']"
 								>
 									{part.text}
 								</span>

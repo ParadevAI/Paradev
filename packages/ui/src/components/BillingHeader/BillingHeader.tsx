@@ -25,7 +25,7 @@ export function BillingHeader({ onContact, plansLink }: BillingHeaderProps) {
 						</button>
 					</Trans>
 				</p>
-				<div className="-mr-3">{plansLink}</div>
+				<div className="-mr-3 ml-auto">{plansLink}</div>
 			</div>
 		</header>
 	);
