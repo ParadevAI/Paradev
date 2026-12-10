@@ -86,6 +86,16 @@ retire_tmp() {
 
 empty_trash() { [ ! -d "$TRASH" ] || find "$TRASH" -mindepth 1 -maxdepth 1 -exec rm -rf {} +; }
 
+# Every box of an image has that image's machine-id, and a wake can bring a new
+# image. The upper keeps the first one it sees, or the one a move carried over.
+keep_identity() {
+	local path
+	for path in etc/machine-id var/lib/dbus/machine-id; do
+		{ [ -e "$1/$path" ] || [ -L "$1/$path" ] || [ ! -f "$2/$path" ]; } && continue
+		(cd "$2" && cp -a --parents "$path" "$1/")
+	done
+}
+
 inner() {
 	mount --make-rslave /
 	mkdir -p "$LOWER" "$MERGED"
@@ -138,6 +148,7 @@ case "${1:-}" in
 		mount_upper_fs
 		install -d -m 0755 "${UPPER_FS}/upper" "${UPPER_FS}/work"
 		prepare_upper "${UPPER_FS}/upper"
+		keep_identity "${UPPER_FS}/upper" /
 		setsid "$0" __empty_trash < /dev/null > /dev/null 2>&1 9>&- &
 		exec unshare --mount --propagation unchanged -- "$0" __inner "$@"
 		;;

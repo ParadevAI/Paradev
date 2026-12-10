@@ -489,3 +489,16 @@ test("codex and pdev linked into /opt/codex and /opt/pdev by a bundle before the
 	expect(report.conflicts).toEqual([]);
 	expect(dropped).toBe("/usr/local/bin/codex\n/usr/local/bin/pdev\n");
 });
+
+test("the box keeps its own machine-id, also when it is still its image's", () => {
+	const { upper, dropped, report } = fixture(
+		"machine-id",
+		() => {},
+		(image) => write(image, "etc/machine-id=e4e9 var/lib/dbus/machine-id=e4e9"),
+	);
+	expect(upper).toBe(
+		"etc etc/machine-id var var/lib var/lib/dbus var/lib/dbus/machine-id",
+	);
+	expect(dropped).toBe("");
+	expect(report.conflicts).toEqual([]);
+});

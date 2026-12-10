@@ -207,6 +207,37 @@ mount -o noatime,nodelalloc /dev/loop7 /upper
 		});
 	});
 
+	test("the upper keeps the first machine-id it sees, so a wake on a new image keeps the workspace's", () => {
+		const start = overlayRoot.indexOf("keep_identity() {");
+		const block = overlayRoot.slice(
+			start,
+			overlayRoot.indexOf("\n}\n", start) + 3,
+		);
+		const fs = mkdtempSync(join(tmpdir(), "ovl-identity-"));
+		const read = (path: string) => readFileSync(join(fs, path), "utf8");
+		const wake = (id: string) => {
+			for (const path of ["etc/machine-id", "var/lib/dbus/machine-id"]) {
+				mkdirSync(join(fs, "lower", path, ".."), { recursive: true });
+				writeFileSync(join(fs, "lower", path), id);
+			}
+			return spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -euo pipefail\n${block}keep_identity "$1/upper" "$1/lower"`,
+					"_",
+					fs,
+				],
+				{ encoding: "utf8" },
+			).status;
+		};
+		mkdirSync(join(fs, "upper"));
+		expect(wake("first-image")).toBe(0);
+		expect(wake("second-image")).toBe(0);
+		expect(read("upper/etc/machine-id")).toBe("first-image");
+		expect(read("upper/var/lib/dbus/machine-id")).toBe("first-image");
+	});
+
 	const retireTmp = (shims: string) => {
 		const start = overlayRoot.indexOf("retire_tmp() {");
 		const end = overlayRoot.indexOf("\ninner() {", start);
