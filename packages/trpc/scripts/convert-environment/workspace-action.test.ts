@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+	changedSince,
 	decideWorkspaceAction,
 	type WorkspaceActionInput,
 } from "./workspace-action";
@@ -28,4 +29,24 @@ test.each([
 	"MOVE" | "SKIP" | "REFUSE",
 ][])("%o → %s", (change, kind) => {
 	expect(decideWorkspaceAction({ ...MOVABLE, ...change }).kind).toBe(kind);
+});
+
+test("changedSince names each way a wake can change the saved box", () => {
+	const seen = { snapshot: "snap_a", updatedAt: 1000 };
+	const box = {
+		status: "stopped",
+		currentSnapshotId: "snap_a",
+		updatedAt: new Date(1000),
+	};
+	expect(changedSince(seen, box)).toBeNull();
+	expect(changedSince(seen, null)).toBe("the saved box is gone");
+	expect(changedSince(seen, { ...box, status: "running" })).toBe(
+		"the saved box is running",
+	);
+	expect(changedSince(seen, { ...box, currentSnapshotId: "snap_b" })).toBe(
+		"the saved box has a new snapshot",
+	);
+	expect(changedSince(seen, { ...box, updatedAt: new Date(2000) })).toBe(
+		"the saved box was updated",
+	);
 });
