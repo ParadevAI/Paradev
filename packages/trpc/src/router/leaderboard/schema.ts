@@ -107,6 +107,10 @@ export function cloudWorkspaceHostId(workspaceId: string): string {
 	return `${CLOUD_WORKSPACE_HOST_PREFIX}${workspaceId}`;
 }
 
+export function isCloudWorkspaceHostId(hostId: string): boolean {
+	return hostId.startsWith(CLOUD_WORKSPACE_HOST_PREFIX);
+}
+
 export const publishSchema = z.object({
 	payloadVersion: z.union([z.literal(1), z.literal(2)]),
 	hostId: z.string().min(1).max(128),

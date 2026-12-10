@@ -13,6 +13,7 @@ const {
 } = await import("@superset/db/schema");
 const { and, eq, inArray } = await import("drizzle-orm");
 const { leaderboardRouter } = await import("./leaderboard");
+const { cloudWorkspaceHostId } = await import("./schema");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
 	await import("../../trpc");
 
@@ -25,8 +26,6 @@ const OUTSIDER_BOX = crypto.randomUUID();
 const LAPTOP = "a".repeat(32);
 const suffix = Date.now();
 const TODAY = new Date().toISOString().slice(0, 10);
-const cloudWorkspaceHostId = (workspaceId: string) =>
-	`cloud-workspace:${workspaceId}`;
 
 const createCaller = createCallerFactory(
 	createTRPCRouter({ leaderboard: leaderboardRouter }),
@@ -181,11 +180,13 @@ describe("leaderboard publish from a cloud workspace", () => {
 	});
 
 	test("a box can ask whether its creator takes part, and nothing else", async () => {
-		expect(await callerFor(OWNER, OWNER_BOX).participating()).toEqual({
+		expect(await callerFor(OWNER, OWNER_BOX).participating()).toMatchObject({
 			participating: true,
+			optedInAt: expect.any(Date),
 		});
 		expect(await callerFor(OUTSIDER, OUTSIDER_BOX).participating()).toEqual({
 			participating: false,
+			optedInAt: null,
 		});
 	});
 
@@ -232,11 +233,14 @@ describe("leaderboard publish from a cloud workspace", () => {
 		);
 	});
 
-	test("a signed-in client cannot dodge the machine budget with a made-up cloud host id", async () => {
+	test("a signed-in client cannot write under a cloud workspace host id", async () => {
 		await expect(
 			callerFor(OTHER).publish(
 				publish(cloudWorkspaceHostId(crypto.randomUUID()), 1),
 			),
+		).rejects.toMatchObject({ code: "BAD_REQUEST" });
+		await expect(
+			callerFor(OWNER).publish(publish(cloudWorkspaceHostId(OWNER_BOX), 9)),
 		).rejects.toMatchObject({ code: "BAD_REQUEST" });
 		const rows = await db
 			.select({ hostId: leaderboardDaily.hostId })

@@ -202,8 +202,7 @@ async function main(): Promise<void> {
 		startTerminalReaper(db);
 		startVitalsLog();
 		startLeaderboardPublisher({
-			participating: async () =>
-				(await api.leaderboard.participating.query()).participating,
+			participation: () => api.leaderboard.participating.query(),
 			buildPayload: (days) => buildLeaderboardPayload(db, days),
 			publish: (batch) =>
 				api.leaderboard.publish.mutate({

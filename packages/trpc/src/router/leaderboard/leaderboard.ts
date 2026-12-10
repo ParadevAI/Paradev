@@ -51,6 +51,7 @@ import {
 } from "./queries";
 import {
 	cloudWorkspaceHostId,
+	isCloudWorkspaceHostId,
 	joinSchema,
 	MAX_HOSTS_PER_USER,
 	meSchema,
@@ -130,8 +131,8 @@ type Tx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
  * Both daily tables carry hostId, so counting one lets a factory-only payload
  * mint hosts freely. The participant row is locked first so concurrent
  * publishes cannot each observe a count below the cap and all write.
- * A cloud workspace's host id is set by the server, not the client, so the
- * user's own workspaces are not counted.
+ * Cloud workspace host ids are only ever written by the server, so they are
+ * not counted.
  */
 async function enforceHostBudget(
 	tx: Tx,
@@ -142,8 +143,6 @@ async function enforceHostBudget(
 		sql`select 1 from public_profiles where user_id = ${userId} for update`,
 	);
 
-	const cloudPrefix = cloudWorkspaceHostId("");
-	const cloudWorkspaceId = sql`substr(hosts.host_id, ${cloudPrefix.length + 1})`;
 	const seen = await tx.execute<{ hosts: number }>(sql`
 		select count(*)::int as hosts from (
 			select host_id from leaderboard_daily
@@ -152,15 +151,7 @@ async function enforceHostBudget(
 			select host_id from leaderboard_daily_factory
 			where user_id = ${userId} and host_id <> ${hostId}
 		) hosts
-		where not exists (
-			select 1 from cloud_workspaces c
-			where c.created_by_user_id = ${userId}
-				and c.id = case
-					when starts_with(hosts.host_id, ${cloudPrefix})
-						and ${cloudWorkspaceId} ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-					then ${cloudWorkspaceId}::uuid
-				end
-		)
+		where not starts_with(hosts.host_id, ${cloudWorkspaceHostId("")})
 	`);
 
 	if (Number(seen.rows[0]?.hosts ?? 0) >= MAX_HOSTS_PER_USER) {
@@ -775,12 +766,18 @@ export const leaderboardRouter = createTRPCRouter({
 		.input(publishSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
+			if (!ctx.sandboxCaller && isCloudWorkspaceHostId(input.hostId)) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "That host id is reserved for cloud workspaces.",
+				});
+			}
 			const hostId = ctx.sandboxCaller
 				? cloudWorkspaceHostId(ctx.sandboxCaller.workspaceId)
 				: input.hostId;
 			await enforce(
 				publishRateLimit,
-				userId,
+				`${userId}:${hostId}`,
 				"Too many publishes. Try again later.",
 			);
 			await requireParticipant(userId);
@@ -976,11 +973,16 @@ export const leaderboardRouter = createTRPCRouter({
 
 	participating: personProcedure.query(async ({ ctx }) => {
 		const [row] = await db
-			.select({ revokedAt: publicProfiles.revokedAt })
+			.select({
+				revokedAt: publicProfiles.revokedAt,
+				optedInAt: publicProfiles.optedInAt,
+			})
 			.from(publicProfiles)
 			.where(eq(publicProfiles.userId, ctx.session.user.id))
 			.limit(1);
-		return { participating: Boolean(row && !row.revokedAt) };
+		return row && !row.revokedAt
+			? { participating: true, optedInAt: row.optedInAt }
+			: { participating: false, optedInAt: null };
 	}),
 
 	viewer: personProcedure.query(({ ctx }) =>

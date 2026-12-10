@@ -7,6 +7,8 @@ import {
 
 const DAY = 24 * 60 * 60 * 1000;
 const INTERVAL = 1_000;
+const START = Date.parse("2026-09-18T12:00:00.000Z");
+const LAUNCH_BACKFILL = 52;
 
 afterEach(() => jest.useRealTimers());
 
@@ -14,7 +16,7 @@ function payload(output: number): LeaderboardPayload {
 	return {
 		payloadVersion: 2,
 		pricingTableUpdated: "2026-12-01",
-		days: [{ day: "2026-12-10", output } as LeaderboardPayload["days"][number]],
+		days: [{ day: "2026-09-18", output } as LeaderboardPayload["days"][number]],
 		factoryDays: [],
 	};
 }
@@ -26,15 +28,21 @@ async function advance(ms: number) {
 
 function setup(state: {
 	participating: boolean;
+	optedInAt?: Date;
 	output: number;
 	fail?: boolean;
 }) {
 	jest.useFakeTimers();
 	const windows: number[] = [];
 	const published: number[] = [];
-	let clock = 0;
+	let clock = START;
 	const stop = startLeaderboardPublisher({
-		participating: async () => state.participating,
+		participation: async () => ({
+			participating: state.participating,
+			optedInAt: state.participating
+				? (state.optedInAt ?? new Date(START))
+				: null,
+		}),
 		buildPayload: async (days) => {
 			windows.push(days);
 			return payload(state.output);
@@ -60,8 +68,7 @@ function setup(state: {
 
 describe("startLeaderboardPublisher", () => {
 	test("does not read usage on a host whose user is not on the leaderboard", async () => {
-		const state = { participating: false, output: 1 };
-		const run = setup(state);
+		const run = setup({ participating: false, output: 1 });
 		await run.tick(0);
 		await run.tick();
 		run.stop();
@@ -69,7 +76,7 @@ describe("startLeaderboardPublisher", () => {
 		expect(run.published).toEqual([]);
 	});
 
-	test("backfills on the first publish, then sends only changed usage", async () => {
+	test("backfills to launch day first, then sends only changed usage", async () => {
 		const state = { participating: true, output: 1 };
 		const run = setup(state);
 		await run.tick(0);
@@ -77,7 +84,7 @@ describe("startLeaderboardPublisher", () => {
 		state.output = 2;
 		await run.tick();
 		run.stop();
-		expect(run.windows).toEqual([30, 2, 2]);
+		expect(run.windows).toEqual([LAUNCH_BACKFILL, 2, 2]);
 		expect(run.published).toEqual([1, 2]);
 	});
 
@@ -88,30 +95,29 @@ describe("startLeaderboardPublisher", () => {
 		state.fail = false;
 		await run.tick();
 		run.stop();
-		expect(run.windows).toEqual([30, 30]);
+		expect(run.windows).toEqual([LAUNCH_BACKFILL, LAUNCH_BACKFILL]);
 		expect(run.published).toEqual([1]);
 	});
 
-	test("publishes again in full after the user rejoins", async () => {
-		const state = { participating: true, output: 1 };
+	test("backfills again after the user leaves and rejoins between two checks", async () => {
+		const state: { participating: boolean; output: number; optedInAt?: Date } =
+			{ participating: true, output: 1 };
 		const run = setup(state);
 		await run.tick(0);
-		state.participating = false;
-		await run.tick();
-		state.participating = true;
+		state.optedInAt = new Date(START + INTERVAL);
 		await run.tick();
 		run.stop();
-		expect(run.windows).toEqual([30, 30]);
+		expect(run.windows).toEqual([LAUNCH_BACKFILL, LAUNCH_BACKFILL]);
 		expect(run.published).toEqual([1, 1]);
 	});
 });
 
 describe("publishWindowDays", () => {
 	test("widens to cover the time since the last publish, within bounds", () => {
-		expect(publishWindowDays(null, 0)).toBe(30);
-		expect(publishWindowDays(0, 1_000)).toBe(2);
-		expect(publishWindowDays(0, 6 * DAY)).toBe(7);
-		expect(publishWindowDays(0, 400 * DAY)).toBe(30);
-		expect(publishWindowDays(5 * DAY, 0)).toBe(2);
+		expect(publishWindowDays(null, START)).toBe(LAUNCH_BACKFILL);
+		expect(publishWindowDays(START, START + 1_000)).toBe(2);
+		expect(publishWindowDays(START, START + 6 * DAY)).toBe(7);
+		expect(publishWindowDays(START, START + 400 * DAY)).toBe(30);
+		expect(publishWindowDays(START + 5 * DAY, START)).toBe(2);
 	});
 });
