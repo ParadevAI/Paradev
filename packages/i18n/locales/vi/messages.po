@@ -6739,6 +6739,9 @@ msgstr "Không thể chuẩn bị góp ý thiết kế"
 msgid "Couldn't stage file"
 msgstr "Không thể stage tệp"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Không thể khởi động {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Không thể bắt đầu phiên agent mới"
 

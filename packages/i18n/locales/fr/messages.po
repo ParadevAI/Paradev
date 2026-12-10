@@ -6739,6 +6739,9 @@ msgstr "Impossible de préparer le retour de design"
 msgid "Couldn't stage file"
 msgstr "Impossible d'indexer le fichier"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Impossible de démarrer {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Impossible de démarrer une nouvelle session d'agent"
 

@@ -6733,6 +6733,9 @@ msgstr "Не вдалося підготувати відгук щодо диз�
 msgid "Couldn't stage file"
 msgstr "Не вдалося проіндексувати файл"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Не вдалося запустити {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Не вдалося почати новий сеанс агента"
 

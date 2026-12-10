@@ -6739,6 +6739,9 @@ msgstr "Design-Feedback konnte nicht vorbereitet werden"
 msgid "Couldn't stage file"
 msgstr "Datei konnte nicht gestaged werden"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel} konnte nicht gestartet werden"
+
 msgid "Couldn't start a new agent session"
 msgstr "Es konnte keine neue Agenten-Sitzung gestartet werden"
 

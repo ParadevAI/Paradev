@@ -6739,6 +6739,9 @@ msgstr "デザインフィードバックを準備できませんでした"
 msgid "Couldn't stage file"
 msgstr "ファイルをステージできませんでした"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel}を起動できませんでした"
+
 msgid "Couldn't start a new agent session"
 msgstr "新しいエージェントセッションを開始できませんでした"
 

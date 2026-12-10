@@ -6739,6 +6739,9 @@ msgstr "Couldn't stage design feedback"
 msgid "Couldn't stage file"
 msgstr "Couldn't stage file"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Couldn't start {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Couldn't start a new agent session"
 

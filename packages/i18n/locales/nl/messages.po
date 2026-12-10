@@ -6739,6 +6739,9 @@ msgstr "Kan designfeedback niet klaarzetten"
 msgid "Couldn't stage file"
 msgstr "Kan bestand niet stagen"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Kan {agentLabel} niet starten"
+
 msgid "Couldn't start a new agent session"
 msgstr "Kan geen nieuwe agentsessie starten"
 

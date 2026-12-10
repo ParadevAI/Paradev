@@ -6739,6 +6739,9 @@ msgstr "Не удалось подготовить отзыв по дизайн�
 msgid "Couldn't stage file"
 msgstr "Не удалось проиндексировать файл"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Не удалось запустить {agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "Не удалось запустить новую сессию агента"
 

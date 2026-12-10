@@ -6739,6 +6739,9 @@ msgstr "無法暫存設計回饋"
 msgid "Couldn't stage file"
 msgstr "無法暫存檔案"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "無法啟動{agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "無法啟動新的代理程式會話"
 

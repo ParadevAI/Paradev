@@ -6739,6 +6739,9 @@ msgstr "无法暂存设计反馈"
 msgid "Couldn't stage file"
 msgstr "无法暂存文件"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "无法启动{agentLabel}"
+
 msgid "Couldn't start a new agent session"
 msgstr "无法启动新的智能体会话"
 
