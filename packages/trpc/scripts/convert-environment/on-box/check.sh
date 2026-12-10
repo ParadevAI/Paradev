@@ -3,7 +3,7 @@
 # check.sh tree PATH    "<entries> <bytes> <sha256 of every entry>" of one tree, via rootdiff.py beside this file
 # check.sh verify DIR   in the converted box's overlay: one "CHECK <name> PASS|FAIL <detail>" per check
 set -euo pipefail
-. /etc/superset/contract.sh
+. "$(dirname "$0")/contract.sh"
 H="$SUPERSET_USER_HOME"
 
 packages() { dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}=${Version}\n' | awk '$1 == "ii" { print $2 }' | sort -u; }
