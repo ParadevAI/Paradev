@@ -10,9 +10,14 @@ Use the Revyl MCP tools when they are listed; this skill is the fallback.
 
 ## Set up
 
-If `revyl` isn't on `PATH`, install it with
-`curl -fsSL https://revyl.com/install.sh | sh` (it installs to
-`~/.revyl/bin`). Check sign-in with `revyl auth status`. If it isn't signed
+If `revyl` isn't on `PATH`, install it and add it to this shell's `PATH`:
+
+```bash
+curl -fsSL https://revyl.com/install.sh | sh
+export PATH="$HOME/.revyl/bin:$PATH"
+```
+
+Check sign-in with `revyl auth status`. If it isn't signed
 in, run `revyl auth login` and give the user its approval link; in a cloud
 workspace, `REVYL_API_KEY` set as an environment secret signs it in. Never
 print or ask for a key.
@@ -23,7 +28,7 @@ Confirm the app, platform, and build once, and say the session uses device
 time. Then, from the app directory:
 
 ```bash
-revyl device start --platform ios --branch "<branch>" --timeout 600 --json --open=false
+revyl device start --platform <ios|android> --branch "<branch>" --timeout 600 --json --open=false
 ```
 
 Record `session_id` and open `viewer_url` in a pane next to this terminal:

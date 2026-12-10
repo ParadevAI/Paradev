@@ -39,9 +39,11 @@ the user's logins, so the first time the user signs in to Revyl in that pane.
 
 ## 4. Act and check
 
-Drive only the changed behavior with `device_instruction`, one plain-language
-step at a time, and check outcomes with `device_validation`. Take a
-`screenshot` and look at it before you describe the screen. A failed step is
+Pass the recorded `session_id` to every call from here on, including
+`stop_device_session` and `get_session_recording`. Drive only the changed
+behavior with `device_instruction`, one plain-language step at a time, and
+check outcomes with `device_validation`. Take a `screenshot` and look at it
+before you describe the screen. A failed step is
 a finding to report, not a reason to start another device.
 
 ## 5. Stop, then report

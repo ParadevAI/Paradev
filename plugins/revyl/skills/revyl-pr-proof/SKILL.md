@@ -9,7 +9,8 @@ allowed-tools: mcp__revyl__*
 
 ## 1. Find the pull request's build
 
-Get the PR's head branch (`gh pr view --json headRefName,headRefOid`). Call
+Get the PR's head branch and commit (`gh pr view --json headRefName,headRefOid`)
+and keep that commit as the one you test. Call
 `list_builds` with the app and that branch, and use the build for the head
 commit. When it is still building, follow it with `get_build` until it is
 ready. If there is no build for the head commit, say so and ask before calling
@@ -25,7 +26,9 @@ a check fails.
 
 ## 3. Post the proof
 
-Comment on the PR with `gh pr comment`: one line with the verdict, the steps
+Read `headRefOid` again first. If the head moved, say the proof is for the
+older commit and post no pass for the new head. Comment on the PR with
+`gh pr comment`: one line with the verdict and the tested commit, the steps
 you checked, the screenshot, and the session's report or recording link from
 `get_session_recording`. State a failure plainly with the step that failed.
 Never paste a sign-in link, token, or the viewer URL of a session still
