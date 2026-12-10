@@ -14,7 +14,6 @@ import {
 } from "@superset/shared/agent-models";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { hostLaunchesChatWithEffort } from "@superset/shared/host-version";
 import { Button } from "@superset/ui/button";
@@ -24,7 +23,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { HistoryIcon, Settings2Icon } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LuGitPullRequest } from "react-icons/lu";
 import { GitHubStarPill } from "renderer/components/GitHubStarPill";
@@ -40,6 +38,7 @@ import { useAgentEffortPreference } from "renderer/hooks/useAgentEffortPreferenc
 import { useAgentLaunchPreferences } from "renderer/hooks/useAgentLaunchPreferences";
 import { useAgentModePreference } from "renderer/hooks/useAgentModePreference";
 import { useCloudAgentChoices } from "renderer/hooks/useCloudAgentChoices";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { useSelectedHostProjectIds } from "renderer/hooks/useSelectedHostProjectIds";
@@ -198,7 +197,7 @@ export function NewWorkspaceScreen({
 		clearIntent: clearHostIntent,
 	});
 	const isCloudHost = hostId === CLOUD_HOST_ID;
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
+	const cloudEnabled = useCloudWorkspacesEnabled();
 	const setLastProjectChoice = useWorkspaceCreateDefaultsStore(
 		(state) => state.setLastProjectChoice,
 	);

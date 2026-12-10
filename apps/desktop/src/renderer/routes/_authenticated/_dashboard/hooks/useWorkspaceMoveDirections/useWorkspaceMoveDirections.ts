@@ -1,6 +1,7 @@
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 
@@ -24,7 +25,7 @@ const selectMachineIds = (hosts: { machineId: string }[]) =>
 export function useWorkspaceMoveDirections(
 	hostId: string,
 ): WorkspaceMoveDirection[] {
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
+	const cloudEnabled = useCloudWorkspacesEnabled();
 	const movesEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.WORKSPACE_MOVES);
 	const { machineId } = useLocalHostService();
 	const organizationId = useActiveOrganizationId();

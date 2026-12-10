@@ -4,7 +4,6 @@ import { errorMessage } from "@superset/i18n/errors";
 import { AGENT_TYPES } from "@superset/shared/agent-command";
 import type { PromptTransport } from "@superset/shared/agent-prompt-launch";
 import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { getPresetById } from "@superset/shared/host-agent-presets";
 import {
 	AlertDialog,
@@ -24,8 +23,8 @@ import { Switch } from "@superset/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useMutation } from "@tanstack/react-query";
 import { Info, RotateCcw, Trash2 } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useEffect, useState } from "react";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import {
 	getAgentCommandText,
 	isAgentCommandPatchChanged,
@@ -67,8 +66,7 @@ export function AgentDetail({
 	const isHooksSetupTarget = (AGENT_TYPES as readonly string[]).includes(
 		config.presetId,
 	);
-	const cloudEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
+	const cloudEnabled = useCloudWorkspacesEnabled() === true;
 	const managedAgent =
 		config.presetId === "claude" || config.presetId === "codex"
 			? config.presetId

@@ -3,6 +3,7 @@ import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { env } from "renderer/env.renderer";
 import { useCloudUsageEnabled } from "renderer/hooks/useCloudUsageEnabled";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { useIsOrganizationAdmin } from "renderer/hooks/useIsOrganizationAdmin";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getOfferedSections } from "../../utils/settings-search";
@@ -15,8 +16,7 @@ export function useSettingsSectionVisibility(): SettingsSectionVisibility {
 	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
 	const isMac = platform === "darwin";
 	const cloudUsageEnabled = useCloudUsageEnabled();
-	const cloudWorkspacesEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
+	const cloudWorkspacesEnabled = useCloudWorkspacesEnabled() === true;
 	const allowedSections = useMemo(
 		() => getOfferedSections(cloudWorkspacesEnabled),
 		[cloudWorkspacesEnabled],

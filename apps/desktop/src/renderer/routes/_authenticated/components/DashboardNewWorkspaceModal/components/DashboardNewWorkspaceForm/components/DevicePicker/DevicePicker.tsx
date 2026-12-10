@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import {
 	DropdownMenu,
@@ -12,13 +11,13 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import {
 	HiCheck,
 	HiOutlineComputerDesktop,
 	HiOutlineServer,
 } from "react-icons/hi2";
 import { GATED_FEATURES, paywall } from "renderer/components/Paywall";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { CloudGlyph } from "renderer/routes/_authenticated/components/CloudGlyph";
 import {
 	FORM_PICKER_MENU_CLASS,
@@ -74,7 +73,7 @@ export function DevicePicker({
 }: DevicePickerProps) {
 	const { t } = useLingui();
 	const { machineId } = useLocalHostService();
-	const cloudEnabled = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
+	const cloudEnabled = useCloudWorkspacesEnabled();
 	const isNewPage = useNewWorkspacePageEnabled();
 	const { currentDeviceName, localHostIsOnline, otherHosts } =
 		useWorkspaceHostOptions();

@@ -18,7 +18,6 @@ import { CSS } from "@dnd-kit/utilities";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { HostAgentConfig } from "@superset/host-service/settings";
 import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import type { HostAgentPreset } from "@superset/shared/host-agent-presets";
 import {
 	DropdownMenu,
@@ -29,10 +28,10 @@ import {
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
 import { Cloud, Plus, Wrench } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useMemo } from "react";
 import { LuGripVertical } from "react-icons/lu";
 import { AgentIcon } from "renderer/components/AgentIcon";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import {
 	SettingsListSidebar,
 	settingsListItemClass,
@@ -184,8 +183,7 @@ interface AgentSidebarRowProps {
 
 function AgentSidebarRow({ row, isActive, onSelect }: AgentSidebarRowProps) {
 	const { t } = useLingui();
-	const cloudEnabled =
-		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
+	const cloudEnabled = useCloudWorkspacesEnabled() === true;
 	const {
 		setNodeRef,
 		setActivatorNodeRef,

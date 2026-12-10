@@ -1,14 +1,13 @@
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import {
 	type CloudWorkspaceRow,
 	useCloudWorkspaces,
 } from "renderer/hooks/useCloudWorkspaces";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -86,7 +85,7 @@ function WorkspaceLayout() {
 	const isCloud = sandbox !== null;
 	// The cloud row exists from the moment the workspace is created, which is
 	// well before there is a sandbox to serve it.
-	const cloudFlag = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
+	const cloudFlag = useCloudWorkspacesEnabled();
 	const { workspaces: cloudWorkspaces = [], organizationId } =
 		useCloudWorkspaces();
 	const cloudEnabled = Boolean(cloudFlag && organizationId);

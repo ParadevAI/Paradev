@@ -111,6 +111,7 @@ const EMPTY_ACTIVE_PLAN = {
 	/** Members the organization may hold; null when there is no paid cap to show. */
 	seatLimit: null as number | null,
 	scheduledSeatLimit: null as number | null,
+	cloudWorkspaces: false,
 };
 
 function isUnpaid(invoice: Stripe.Invoice): boolean {
@@ -289,6 +290,7 @@ export const billingRouter = {
 				paymentState: billing.paymentState,
 				seatLimit: billing.seatLimit ?? null,
 				scheduledSeatLimit: billing.scheduledSeatLimit ?? null,
+				cloudWorkspaces: billing.cloudWorkspaces,
 				billingProvider,
 			};
 		}
@@ -336,6 +338,7 @@ export const billingRouter = {
 			lapsed: false,
 			seatLimit: null,
 			scheduledSeatLimit: null,
+			cloudWorkspaces: false,
 			billingProvider,
 		};
 	}),

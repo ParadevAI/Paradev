@@ -1,15 +1,14 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import { useFeatureFlagEnabled } from "posthog-js/react";
 import type { ReactNode } from "react";
 import {
 	GATED_FEATURES,
 	paywall,
 	usePaywall,
 } from "renderer/components/Paywall";
+import { useCloudWorkspacesEnabled } from "renderer/hooks/useCloudWorkspacesEnabled";
 import { useOpenNewWorkspaceForHost } from "renderer/hooks/useOpenNewWorkspace";
 import { track } from "renderer/lib/analytics";
 import { CliScene } from "./components/CliScene";
@@ -45,7 +44,7 @@ export function ParadevAnywherePanel({
 	const startCliTour = useStartCliTour();
 	const openNewWorkspaceForHost = useOpenNewWorkspaceForHost();
 	// Team and Ultra plans: the flag is evaluated with the org's plan tier.
-	const hasCloud = useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES);
+	const hasCloud = useCloudWorkspacesEnabled();
 
 	const surfaces: Surface[] = [
 		{

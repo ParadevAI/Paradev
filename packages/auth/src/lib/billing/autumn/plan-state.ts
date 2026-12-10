@@ -32,6 +32,7 @@ const FREE: OrganizationBilling = {
 	cloudUsage: null,
 	planTier: "free",
 	gatedMachineSizes: [],
+	cloudWorkspaces: false,
 	environmentLimit: 0,
 	seatLimit: null,
 	scheduledSeatLimit: null,
@@ -57,6 +58,7 @@ async function readShared(key: string): Promise<OrganizationBilling | null> {
 		return {
 			...value,
 			planTier: value.planTier ?? value.tier,
+			cloudWorkspaces: value.cloudWorkspaces ?? false,
 			scheduledPlanId: value.scheduledPlanId ?? null,
 			scheduledAt: value.scheduledAt ?? null,
 			seatLimit: value.seatLimit ?? null,

@@ -21,6 +21,7 @@ const PRO: OrganizationBilling = {
 	cloudUsage: null,
 	planTier: "pro",
 	gatedMachineSizes: ["xlarge"],
+	cloudWorkspaces: true,
 	environmentLimit: 3,
 	seatLimit: 5,
 	scheduledSeatLimit: 5,
@@ -74,6 +75,19 @@ test("an outage keeps the last known plan as it was read, limits included", asyn
 	const fetchSpy = autumnDownWithLastKnown(PRO);
 	try {
 		expect(await organizationBilling("org-outage-pro")).toEqual(PRO);
+	} finally {
+		fetchSpy.mockRestore();
+	}
+});
+
+test("a last known plan saved before cloud access existed reads it as off", async () => {
+	const { cloudWorkspaces: _, ...savedBefore } = PRO;
+	const fetchSpy = autumnDownWithLastKnown(savedBefore as OrganizationBilling);
+	try {
+		expect(await organizationBilling("org-outage-old-cache")).toMatchObject({
+			planTier: "pro",
+			cloudWorkspaces: false,
+		});
 	} finally {
 		fetchSpy.mockRestore();
 	}

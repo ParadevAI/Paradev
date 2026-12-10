@@ -85,6 +85,7 @@ describe("activePlan read from Autumn keeps the shape released clients read", ()
 			cloudUsage: null,
 			planTier: "pro",
 			gatedMachineSizes: [],
+			cloudWorkspaces: false,
 			environmentLimit: null,
 			seatLimit: null,
 			scheduledSeatLimit: null,

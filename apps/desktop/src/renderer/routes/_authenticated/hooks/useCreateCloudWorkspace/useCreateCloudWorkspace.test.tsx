@@ -85,6 +85,11 @@ function renderCreate() {
 			},
 		],
 	);
+	queryClient.setQueryData([["billing", "activePlan"], { type: "query" }], {
+		organizationId: ORGANIZATION_ID,
+		planTier: "team",
+		cloudWorkspaces: true,
+	});
 	const posthog = {
 		isFeatureEnabled: () => true,
 		onFeatureFlags: () => () => {},
