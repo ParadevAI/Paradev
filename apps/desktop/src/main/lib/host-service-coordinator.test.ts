@@ -327,6 +327,42 @@ describe("HostServiceCoordinator.reconcile", () => {
 		expect(killedPids).toContainEqual({ pid: 2001, signal: "SIGTERM" });
 	});
 
+	test("starts four organizations at a time, a requested one first", async () => {
+		const pending: Array<() => void> = [];
+		const startMock = mock(
+			(_organizationId: string) =>
+				new Promise<{ port: number; secret: string; machineId: string }>(
+					(resolve) => {
+						pending.push(() =>
+							resolve({ port: 60_000, secret: "secret", machineId: "host-1" }),
+						);
+					},
+				),
+		);
+		coordinator.start = startMock;
+		const startedIds = () => startMock.mock.calls.map(([id]) => id);
+		const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+		const reconciliation = coordinator.reconcile(
+			["org-1", "org-2", "org-3", "org-4", "org-5", "org-6"],
+			spawnConfig,
+		);
+		coordinator.startFirst("org-6");
+		expect(startedIds()).toEqual(["org-1", "org-2", "org-3", "org-4"]);
+		expect(coordinator.getProcessStatus("org-5")).toBe("starting");
+
+		pending.shift()?.();
+		await settle();
+		expect(startedIds()).toEqual(["org-1", "org-2", "org-3", "org-4", "org-6"]);
+
+		while (pending.length > 0) {
+			pending.shift()?.();
+			await settle();
+		}
+		await reconciliation;
+		expect(startedIds().at(-1)).toBe("org-5");
+	});
+
 	test("an older in-flight reconciliation cannot restore a removed org", async () => {
 		let releaseOldStart: () => void = () => {};
 		const startMock = mock(async (organizationId: string) => {

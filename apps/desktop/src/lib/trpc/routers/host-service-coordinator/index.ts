@@ -20,6 +20,7 @@ export const createHostServiceCoordinatorRouter = () => {
 	return router({
 		getConnection: publicProcedure.input(orgInput).query(({ input }) => {
 			const coordinator = getHostServiceCoordinator();
+			coordinator.startFirst(input.organizationId);
 			return coordinator.getConnection(input.organizationId);
 		}),
 
