@@ -445,6 +445,8 @@ export const ChatSessionView = forwardRef<
 		],
 	);
 
+	// LegendList draws nothing until its first layout; the placeholder covers a launch.
+	const listHidden = textRows.length > 0 && !listLoaded && !placeholder;
 	const tapHandlers = useTapHandlers(onTap);
 	const columnInset = useColumnInset(16);
 
@@ -513,8 +515,10 @@ export const ChatSessionView = forwardRef<
 				</View>
 			</ItemBodiesProvider>
 			<ChatLoadState
-				empty={textRows.length === 0}
-				loading={!loaded || chat.history === "retrying" || starting}
+				empty={textRows.length === 0 || listHidden}
+				loading={
+					!loaded || chat.history === "retrying" || starting || listHidden
+				}
 			/>
 			{isChatEmpty({
 				loaded,

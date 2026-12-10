@@ -143,9 +143,11 @@ import {
 	launchStage,
 } from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
+import { sessionsListed } from "./utils/sessionsListed";
 import { storedChatShown } from "./utils/storedChatShown";
 
 const NOTICE_MS = 1500;
+const WAKE_SETTLE_MS = 10_000;
 const NO_STORED_HISTORY = emptySnapshot();
 
 // No fullScreenGestureEnabled: false here. On iOS 26 the system's back swipe
@@ -267,6 +269,19 @@ export function WorkspaceScreen() {
 	});
 	const launching = stage === "starting" || stage === "unreachable";
 	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
+	const [wakeSettling, setWakeSettling] = useState(false);
+	if (wakingFromIdle && !wakeSettling) setWakeSettling(true);
+	useEffect(() => {
+		if (!wakeSettling || wakingFromIdle) return;
+		const timer = setTimeout(() => setWakeSettling(false), WAKE_SETTLE_MS);
+		return () => clearTimeout(timer);
+	}, [wakeSettling, wakingFromIdle]);
+	const listed = sessionsListed({
+		ready: terminalsReady,
+		failed: terminalsFailed,
+		empty: rows.length === 0,
+		settling: wakeSettling,
+	});
 	const failedCreate = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.failure) || null,
 	);
@@ -283,7 +298,7 @@ export function WorkspaceScreen() {
 		if (!tabsHydrated) return null;
 		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
 		// An unanswered or failed list says nothing about whether it is gone.
-		if (!terminalsReady || terminalsFailed || (cloud && !host)) {
+		if (!listed || (cloud && !host)) {
 			return candidates.find((candidate) => !!candidate) ?? null;
 		}
 		for (const candidate of candidates) {
@@ -295,8 +310,7 @@ export function WorkspaceScreen() {
 	}, [
 		launchingSession,
 		tabsHydrated,
-		terminalsReady,
-		terminalsFailed,
+		listed,
 		cloud,
 		host,
 		pickedTerminalId,
@@ -602,8 +616,7 @@ export function WorkspaceScreen() {
 		);
 		return () => clearTimeout(timer);
 	}, [id, stage, startedAt, returnDraft]);
-	const sessionsUnknown =
-		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
+	const sessionsUnknown = !listed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow
 		? activeRow.kind
 		: activeTerminalId !== null && activeTerminalId === rememberedTerminalId
@@ -1652,6 +1665,7 @@ export function WorkspaceScreen() {
 					/>
 				) : isResolving ||
 					((!terminalsReady ||
+						(wakeSettling && rows.length === 0) ||
 						!tabsHydrated ||
 						(cloud && terminalsFailed && rows.length === 0)) &&
 						host) ? (
