@@ -141,6 +141,7 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	],
 	["src/renderer/stores/workspace-agents-row.ts", ["workspace-agents-row"]],
 	["src/renderer/stores/chat-turn-snapshots.ts", ["chat-turn-snapshots"]],
+	["src/renderer/stores/suggest-next-prompt.ts", ["suggest-next-prompt"]],
 	["src/renderer/stores/paradev-shell.ts", ["paradev-shell"]],
 	["src/renderer/stores/new-workspace-page.ts", ["new-workspace-page"]],
 	[

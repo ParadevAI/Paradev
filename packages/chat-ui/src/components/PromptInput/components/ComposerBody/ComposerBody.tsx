@@ -17,6 +17,7 @@ import { $getNearestNodeOfType, IS_APPLE } from "@lexical/utils";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isLargePaste, normalizePastedText } from "@superset/chat/core";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
+import { Kbd } from "@superset/ui/kbd";
 import { getClipboardFiles } from "@superset/ui/lib/clipboard-files";
 import { cn } from "@superset/ui/utils";
 import {
@@ -187,6 +188,9 @@ export type ComposerBodyProps = Required<
 > &
 	Pick<
 		PromptInputProps,
+		| "suggestion"
+		| "onSuggestionAccept"
+		| "onSuggestionDismiss"
 		| "mentionProviders"
 		| "commands"
 		| "dictation"
@@ -251,6 +255,9 @@ function $collectChips(): ComposerChip[] {
 
 export function ComposerBody({
 	placeholder,
+	suggestion,
+	onSuggestionAccept,
+	onSuggestionDismiss,
 	layout,
 	mentionProviders,
 	commands,
@@ -372,6 +379,7 @@ export function ComposerBody({
 		[addAttachments, addQuotes, editor, focusAtEnd],
 	);
 	const [isEmpty, setIsEmpty] = useState(true);
+	const [hasNoText, setHasNoText] = useState(true);
 	const [dragging, setDragging] = useState(false);
 	const [mentionQuery, setMentionQuery] = useState<string | null>(null);
 	const [commandQuery, setCommandQuery] = useState<string | null>(null);
@@ -388,12 +396,36 @@ export function ComposerBody({
 		(ComposerMentionProvider & { browse: ComposerMentionBrowse }) | null
 	>(null);
 	const [typeaheadDismissed, setTypeaheadDismissed] = useState(false);
+	const [dismissedSuggestion, setDismissedSuggestion] = useState<string | null>(
+		null,
+	);
+	useEffect(() => {
+		if (!suggestion) setDismissedSuggestion(null);
+	}, [suggestion]);
+	const suggestionVisible = Boolean(
+		suggestion?.trim() &&
+			suggestion !== dismissedSuggestion &&
+			status === "ready" &&
+			hasNoText &&
+			attachments.length === 0 &&
+			quotes.length === 0 &&
+			!disabled &&
+			!pending &&
+			mentionQuery === null &&
+			commandQuery === null &&
+			!browseOpen &&
+			!submenu &&
+			!panel,
+	);
 	const renderChip = useRenderChip();
 	const rootRef = useRef<HTMLDivElement>(null);
 	const fileInputRef = useRef<HTMLInputElement>(null);
 	// Lexical command listeners register once; this ref bridges them to live React state.
 	const stateRef = useRef({
 		attachments,
+		suggestion: suggestionVisible ? suggestion : undefined,
+		onSuggestionAccept,
+		onSuggestionDismiss,
 		onStop,
 		stopOnEscape,
 		steerByDefault,
@@ -408,6 +440,9 @@ export function ComposerBody({
 	});
 	stateRef.current = {
 		attachments,
+		suggestion: suggestionVisible ? suggestion : undefined,
+		onSuggestionAccept,
+		onSuggestionDismiss,
 		onStop,
 		stopOnEscape,
 		steerByDefault,
@@ -765,9 +800,10 @@ export function ComposerBody({
 	}, [isDictationIdle, layout, editor, isFocusUnclaimed]);
 
 	useEffect(() => {
-		const unregisterText = editor.registerTextContentListener((text) =>
-			setIsEmpty(text.trim().length === 0),
-		);
+		const unregisterText = editor.registerTextContentListener((text) => {
+			setIsEmpty(text.trim().length === 0);
+			setHasNoText(text.length === 0);
+		});
 		const unregisterEnter = editor.registerCommand<KeyboardEvent | null>(
 			KEY_ENTER_COMMAND,
 			(event) => {
@@ -794,7 +830,28 @@ export function ComposerBody({
 		const unregisterEscape = editor.registerCommand<KeyboardEvent | null>(
 			KEY_ESCAPE_COMMAND,
 			(event) => {
-				const { status, onStop, stopOnEscape } = stateRef.current;
+				const {
+					status,
+					onStop,
+					stopOnEscape,
+					suggestion,
+					onSuggestionDismiss,
+				} = stateRef.current;
+				if (
+					suggestion &&
+					event &&
+					!event.isComposing &&
+					event.keyCode !== 229 &&
+					!event.metaKey &&
+					!event.ctrlKey &&
+					!event.altKey &&
+					!event.shiftKey
+				) {
+					event?.preventDefault();
+					setDismissedSuggestion(suggestion);
+					onSuggestionDismiss?.();
+					return true;
+				}
 				if (status === "streaming" && onStop && stopOnEscape) {
 					event?.preventDefault();
 					onStop();
@@ -847,6 +904,25 @@ export function ComposerBody({
 		const unregisterTab = editor.registerCommand<KeyboardEvent | null>(
 			KEY_TAB_COMMAND,
 			(event) => {
+				const { suggestion, onSuggestionAccept } = stateRef.current;
+				if (
+					suggestion &&
+					event &&
+					!event.shiftKey &&
+					!event.metaKey &&
+					!event.ctrlKey &&
+					!event.altKey &&
+					!event.isComposing &&
+					event.keyCode !== 229 &&
+					$getRoot().getTextContent() === ""
+				) {
+					event.preventDefault();
+					$appendDraftSegments([{ type: "text", text: suggestion }]);
+					$getRoot().selectEnd();
+					setDismissedSuggestion(suggestion);
+					onSuggestionAccept?.();
+					return true;
+				}
 				const selection = $getSelection();
 				if (
 					!$isRangeSelection(selection) ||
@@ -1152,6 +1228,7 @@ export function ComposerBody({
 							inline && "prompt-input-editor-inline",
 						)}
 						aria-label={t`Prompt`}
+						aria-keyshortcuts={suggestionVisible ? "Tab" : undefined}
 						spellCheck={false}
 					/>
 				}
@@ -1161,10 +1238,28 @@ export function ComposerBody({
 							"pointer-events-none absolute text-sm leading-[1.625]",
 							inline
 								? "top-[3px] left-0 text-muted-foreground"
-								: "top-3.5 right-4 left-4 line-clamp-2 text-muted-foreground/70",
+								: "top-3.5 right-4 left-4 text-muted-foreground/70",
+							!inline && !suggestionVisible && "line-clamp-2",
 						)}
 					>
-						{placeholder}
+						{suggestionVisible ? (
+							<output className="flex items-start gap-2">
+								<span className={inline ? "truncate" : "line-clamp-2"}>
+									{suggestion}
+								</span>
+								<Kbd
+									className="mt-0.5 h-4 shrink-0 bg-foreground/[0.06] text-[10px]"
+									aria-hidden="true"
+								>
+									<Trans>Tab</Trans>
+								</Kbd>
+								<span className="sr-only">
+									<Trans>Tab to fill</Trans>
+								</span>
+							</output>
+						) : (
+							placeholder
+						)}
 					</span>
 				}
 				ErrorBoundary={LexicalErrorBoundary}

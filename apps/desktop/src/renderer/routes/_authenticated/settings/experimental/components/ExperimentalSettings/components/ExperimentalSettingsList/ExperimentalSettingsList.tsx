@@ -22,6 +22,7 @@ import { ChatTurnSnapshotsSetting } from "../ChatTurnSnapshotsSetting";
 import { NewLayoutSetting } from "../NewLayoutSetting";
 import { NewWorkspacePageSetting } from "../NewWorkspacePageSetting";
 import { RestartOnboardingSetting } from "../RestartOnboardingSetting";
+import { SuggestNextPromptSetting } from "../SuggestNextPromptSetting";
 import { WaitForSetupBeforeAgentSetting } from "../WaitForSetupBeforeAgentSetting";
 
 interface ExperimentalSettingsListProps {
@@ -49,6 +50,10 @@ export function ExperimentalSettingsList({
 	);
 	const showChatTurnSnapshots = isItemVisible(
 		SETTING_ITEM_ID.EXPERIMENTAL_CHAT_TURN_SNAPSHOTS,
+		visibleItems,
+	);
+	const showSuggestNextPrompt = isItemVisible(
+		SETTING_ITEM_ID.EXPERIMENTAL_SUGGEST_NEXT_PROMPT,
 		visibleItems,
 	);
 	const showWaitForSetupBeforeAgent = isItemVisible(
@@ -185,6 +190,7 @@ export function ExperimentalSettingsList({
 					</div>
 				)}
 				{showChatTurnSnapshots && <ChatTurnSnapshotsSetting />}
+				{showSuggestNextPrompt && <SuggestNextPromptSetting />}
 				{showWaitForSetupBeforeAgent && <WaitForSetupBeforeAgentSetting />}
 				{showRestartOnboarding && <RestartOnboardingSetting />}
 			</div>

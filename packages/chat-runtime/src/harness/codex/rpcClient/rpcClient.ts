@@ -144,14 +144,39 @@ export class CodexRpcClient {
 		return initializeResponseSchema.parse(result);
 	}
 
-	request(method: string, params?: unknown): Promise<unknown> {
+	request(
+		method: string,
+		params?: unknown,
+		cancel?: { signal: AbortSignal; method: string },
+	): Promise<unknown> {
+		if (cancel?.signal.aborted) return Promise.reject(cancel.signal.reason);
 		if (this.closed) {
 			return Promise.reject(new Error(`${method}: codex app-server closed`));
 		}
 		const id = this.nextId++;
 		const frame = { jsonrpc: "2.0", id, method, params: params ?? {} };
 		return new Promise((resolve, reject) => {
-			this.pending.set(id, { method, resolve, reject });
+			if (cancel) {
+				const abort = () => {
+					this.pending.delete(id);
+					reject(cancel.signal.reason);
+					void this.request(cancel.method, { requestId: id }).catch(() => {});
+				};
+				cancel.signal.addEventListener("abort", abort, { once: true });
+				this.pending.set(id, {
+					method,
+					resolve: (result) => {
+						cancel.signal.removeEventListener("abort", abort);
+						resolve(result);
+					},
+					reject: (error) => {
+						cancel.signal.removeEventListener("abort", abort);
+						reject(error);
+					},
+				});
+			} else {
+				this.pending.set(id, { method, resolve, reject });
+			}
 			this.write(frame);
 		});
 	}

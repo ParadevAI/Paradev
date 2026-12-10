@@ -47,6 +47,13 @@ export interface HarnessAdapter {
 	start(options: HarnessStartOptions): AsyncIterable<AdapterEvent>;
 	prompt(content: UserContent[]): void;
 	cancelTurn(): void;
+	/** The env the agent process was started with; `undefined` before it starts. */
+	launchEnv?(): Record<string, string | undefined> | undefined;
+	/** `undefined` when the agent cannot suggest natively, so the caller may use another way. */
+	suggestNextPrompt?(
+		turnId: string,
+		signal?: AbortSignal,
+	): Promise<string | null | undefined>;
 	canSteer?(): boolean;
 	/** Resolves false when the agent did not accept the prompt, so the caller queues it. */
 	steer?(content: UserContent[]): Promise<boolean>;

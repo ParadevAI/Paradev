@@ -20899,6 +20899,12 @@ msgstr "成功！"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "成功執行 <0>· 7天</0>"
 
+msgid "Suggest a follow-up using the active chat model when supported. This can use additional model quota."
+msgstr "如果目前的聊天模型支援此功能，將用它產生一則後續訊息建議。這可能會消耗額外的模型配額。"
+
+msgid "Suggest next prompt"
+msgstr "建議下一個提示詞"
+
 msgid "Suggested"
 msgstr "推薦"
 

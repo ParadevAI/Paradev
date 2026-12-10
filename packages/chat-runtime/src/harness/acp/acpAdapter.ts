@@ -497,6 +497,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private lastStartMs = 0;
 	/** What `initialize` settled on; v2 features stay dark below it. */
 	private negotiatedVersion = 1;
+	private supportsPromptSuggestions = false;
 	private agentCapabilities: Record<string, unknown> = {};
 	private supportsSteering = false;
 	private cycleEnded = false;
@@ -545,6 +546,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private stderrTail = "";
 	private turnStderr = "";
 	private loginCommand: string | undefined;
+	private startedEnv: Record<string, string | undefined> | undefined;
 	private customAnswer: string | null = null;
 	private heldTurnId: string | null = null;
 	private readonly shellPids = new Map<string, number>();
@@ -679,6 +681,51 @@ export class AcpAdapter implements HarnessAdapter {
 			this.syncAwaitingBackground();
 		}
 		return outcome === "injected" || outcome === "startedNewTurn";
+	}
+
+	launchEnv(): Record<string, string | undefined> | undefined {
+		return this.startedEnv;
+	}
+
+	async suggestNextPrompt(
+		turnId: string,
+		signal?: AbortSignal,
+	): Promise<string | null | undefined> {
+		const { client, sessionId, currentTurn } = this;
+		if (!this.supportsPromptSuggestions || !client || !sessionId) {
+			return undefined;
+		}
+		if (
+			signal?.aborted ||
+			currentTurn?.id !== turnId ||
+			currentTurn.status !== "completed"
+		) {
+			return null;
+		}
+
+		try {
+			const result = await client.request(
+				"_paradev/session/suggestNextPrompt",
+				{ sessionId },
+				20_000,
+			);
+			const parsed = z
+				.object({ text: z.string().nullable() })
+				.safeParse(result);
+			const text = parsed.success ? parsed.data.text?.trim() : undefined;
+			if (
+				signal?.aborted ||
+				this.currentTurn?.id !== turnId ||
+				!text ||
+				text.length > 240 ||
+				/[\r\n]/.test(text)
+			) {
+				return null;
+			}
+			return text;
+		} catch {
+			return undefined;
+		}
 	}
 
 	cancelTurn(): void {
@@ -1146,6 +1193,7 @@ export class AcpAdapter implements HarnessAdapter {
 		const launch = await this.options.launch?.();
 		if (this.disposed) return;
 		this.loginCommand = launch?.loginCommand;
+		this.startedEnv = launch?.env ?? this.options.env;
 		const client = new AcpRpcClient({
 			createTransport: (handlers) => {
 				const transport = (this.options.createTransport ?? spawnAcpTransport)(
@@ -1212,6 +1260,8 @@ export class AcpAdapter implements HarnessAdapter {
 		this.agentCapabilities =
 			negotiated.data.capabilities ?? negotiated.data.agentCapabilities ?? {};
 		this.supportsSteering = negotiated.data._meta?.steering?.supported === true;
+		this.supportsPromptSuggestions =
+			negotiated.data._meta?.promptSuggestions === true;
 	}
 
 	private async bootstrap(startOptions: HarnessStartOptions): Promise<void> {

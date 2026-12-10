@@ -20899,6 +20899,12 @@ msgstr "Thành công!"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "Lần chạy thành công <0>· 7 ngày</0>"
 
+msgid "Suggest a follow-up using the active chat model when supported. This can use additional model quota."
+msgstr "Đề xuất tin nhắn tiếp theo bằng mô hình đang dùng trong cuộc trò chuyện nếu được hỗ trợ. Tính năng này có thể tiêu tốn thêm hạn mức của mô hình."
+
+msgid "Suggest next prompt"
+msgstr "Đề xuất lời nhắc tiếp theo"
+
 msgid "Suggested"
 msgstr "Gợi ý"
 

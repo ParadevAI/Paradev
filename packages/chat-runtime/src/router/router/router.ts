@@ -25,6 +25,7 @@ import {
 	undoTurnFilesInputSchema,
 	updateQueuedPromptInputSchema,
 } from "@superset/chat/protocol";
+import { presetForAnyHarness } from "@superset/chat/core";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { initTRPC, TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -35,7 +36,26 @@ const t = initTRPC.create();
 
 export const createChatCallerFactory = t.createCallerFactory;
 
+const nextPromptInputSchema = z.object({
+	sessionId: z.string().min(1).max(200),
+	turnId: z.string().min(1).max(200),
+	userMessage: z.string().trim().min(1).max(4_000).optional(),
+	assistantReply: z.string().trim().min(1).max(4_000).optional(),
+	modelId: z.string().min(1).max(200).optional(),
+});
+
+export type NextPromptFallbackInput = z.infer<typeof nextPromptInputSchema> & {
+	agent: string;
+	/** The env the chat's agent was started with, so the same account answers. */
+	env: Record<string, string | undefined>;
+};
+
 export type ChatRouterOptions = {
+	/** Asks the chat's own agent CLI, for agents with no native suggestion. */
+	suggestNextPrompt?: (
+		input: NextPromptFallbackInput,
+		signal?: AbortSignal,
+	) => Promise<string | null>;
 	resolveCwd(workspaceId: string): string | Promise<string>;
 };
 
@@ -98,6 +118,36 @@ export function createChatRouter(
 	}
 
 	return t.router({
+		suggestNextPrompt: t.procedure
+			.input(nextPromptInputSchema)
+			.mutation(async ({ input, signal }) => {
+				const session = runtime.live.get(input.sessionId);
+				if (
+					!session ||
+					session.busy ||
+					session.turn?.status !== "completed" ||
+					session.turn.id !== input.turnId
+				) {
+					return { suggestion: null };
+				}
+				const native = await session.suggestNextPrompt(input.turnId, signal);
+				if (native !== undefined) return { suggestion: native };
+				const agent = presetForAnyHarness(session.harness);
+				const env = session.launchEnv;
+				const suggestion =
+					agent && env && !signal?.aborted
+						? await options.suggestNextPrompt?.(
+								{
+									...input,
+									agent,
+									env,
+								},
+								signal,
+							)
+						: null;
+				return { suggestion: suggestion ?? null };
+			}),
+
 		createSession: t.procedure
 			.input(createSessionInputSchema)
 			.mutation(async ({ input }) => {

@@ -20899,6 +20899,12 @@ msgstr "Başarılı!"
 msgid "Successful runs <0>· 7d</0>"
 msgstr "Başarılı çalıştırmalar <0>· 7g</0>"
 
+msgid "Suggest a follow-up using the active chat model when supported. This can use additional model quota."
+msgstr "Destekleniyorsa etkin sohbet modelini kullanarak bir takip mesajı önerir. Bu işlem ek model kotası tüketebilir."
+
+msgid "Suggest next prompt"
+msgstr "Sonraki istemi öner"
+
 msgid "Suggested"
 msgstr "Önerilen"
 
