@@ -1,8 +1,8 @@
 import { autumnClient, billingUsesAutumn } from "@superset/auth/autumn";
 import {
+	allAutumnPlans,
 	type CloudUsage,
 	type CreditsUsd,
-	catalogAutumnPlans,
 	creditQuoteOf,
 	creditsUsdOf,
 	organizationBilling,
@@ -18,7 +18,7 @@ import {
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
-import { AutumnError, type ListInvoicesList } from "autumn-js";
+import type { ListInvoicesList, ListInvoicesStatus } from "autumn-js";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import type Stripe from "stripe";
 import { z } from "zod";
@@ -120,9 +120,12 @@ function isUnpaid(invoice: { status: string | null }): boolean {
  * Drafts are not owed yet and voided invoices never will be; everything else
  * — paid, open, uncollectible — is part of the customer's billing history.
  */
-function isBillableInvoice(invoice: { status: string | null }): boolean {
-	return invoice.status === "paid" || isUnpaid(invoice);
-}
+const BILLABLE_INVOICE_STATUSES: ListInvoicesStatus[] = [
+	"paid",
+	"open",
+	"uncollectible",
+];
+const MAX_INVOICE_PAGES_PER_READ = 10;
 
 function toInvoiceSummary(
 	invoice: Stripe.Invoice,
@@ -147,10 +150,6 @@ function toInvoiceSummary(
 
 const toCents = (amount: number) => Math.round(amount * 100);
 
-/**
- * `purchase` and `description` keep the shape released clients render: a
- * credit purchase, else the plan name as the row label.
- */
 function toInvoiceRow(
 	invoice: ListInvoicesList,
 	plans: AutumnCatalogPlan[],
@@ -175,10 +174,9 @@ function toInvoiceRow(
 			? (invoice.hostedInvoiceUrl ?? null)
 			: null,
 		dueDate: null,
-		purchase: isCreditPurchase ? { kind: "credits" as const } : null,
-		description: isCreditPurchase
-			? null
-			: (plans.find((plan) => plan.id === invoice.planIds[0])?.name ?? null),
+		isCreditPurchase,
+		planName:
+			plans.find((plan) => plan.id === invoice.planIds[0])?.name ?? null,
 	};
 }
 
@@ -188,11 +186,7 @@ export function toInvoiceRows(
 	options: { includeHostedUrl: boolean; since: Date },
 ) {
 	return invoices
-		.filter(
-			(invoice) =>
-				isBillableInvoice(invoice) &&
-				invoice.createdAt >= options.since.getTime(),
-		)
+		.filter((invoice) => invoice.createdAt >= options.since.getTime())
 		.sort((a, b) => b.createdAt - a.createdAt)
 		.map((invoice) => toInvoiceRow(invoice, plans, options.includeHostedUrl));
 }
@@ -203,15 +197,13 @@ async function autumnInvoices(
 ): Promise<ListInvoicesList[]> {
 	const invoices: ListInvoicesList[] = [];
 	let startCursor = "";
-	for (let page = 0; page < 10; page++) {
-		const { list, nextCursor } = await autumnClient.invoices
-			.list({ customerId, startCursor, limit: 100 })
-			.catch((error: unknown) => {
-				if (error instanceof AutumnError && error.statusCode === 404) {
-					return { list: [], nextCursor: null };
-				}
-				throw error;
-			});
+	for (let page = 0; page < MAX_INVOICE_PAGES_PER_READ; page++) {
+		const { list, nextCursor } = await autumnClient.invoices.list({
+			customerId,
+			startCursor,
+			limit: 100,
+			status: BILLABLE_INVOICE_STATUSES,
+		});
 		invoices.push(...list);
 		const reachedSince = list.some(
 			(invoice) => invoice.createdAt < since.getTime(),
@@ -393,7 +385,10 @@ export const billingRouter = {
 		const [invoices, isOwner, plans] = await Promise.all([
 			autumnInvoices(activeOrgId, since),
 			isBillingOwner(ctx.session.user.id, activeOrgId),
-			catalogAutumnPlans().catch(() => []),
+			allAutumnPlans().catch((error) => {
+				console.error("[billing/invoices] plan list unavailable", error);
+				return [];
+			}),
 		]);
 		return toInvoiceRows(invoices, plans, { includeHostedUrl: isOwner, since });
 	}),

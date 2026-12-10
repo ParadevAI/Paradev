@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import * as autumnBilling from "@superset/auth/billing";
 import { db } from "@superset/db/client";
+import type { ListInvoicesItem, ListInvoicesList } from "autumn-js";
 import { stub } from "../../../test/stub";
 
 const ORGANIZATION_ID = "a0000000-0000-4000-8000-000000000001";
@@ -55,21 +56,46 @@ describe("billing.cloudUsage", () => {
 });
 
 describe("toInvoiceRows", () => {
-	const plans = [{ id: "pro_annual", name: "Pro (annual)", items: [] }];
-	const invoice = {
+	const plans = [
+		{ id: "pro_annual", name: "Pro (annual)", items: [] },
+		{ id: "enterprise_acme", name: "Enterprise", items: [] },
+	];
+	const item = (
+		featureId: string | null,
+		quantity: number | null,
+	): ListInvoicesItem => ({
+		id: `item_${featureId}`,
+		description: "",
+		periodStart: null,
+		periodEnd: null,
+		planId: "pro_annual",
+		featureId,
+		featureName: null,
+		quantity,
+		amount: 0,
+		entities: [],
+	});
+	const invoice: ListInvoicesList = {
+		id: "inv_test",
 		stripeId: "in_test",
+		processorType: "stripe",
+		customerId: "org_test",
+		entityId: null,
 		planIds: ["pro_annual"],
 		status: "paid",
 		total: 360,
 		amountPaid: 360,
+		refundedAmount: 0,
 		currency: "usd",
 		createdAt: 1_700_000_000_000,
 		hostedInvoiceUrl: "https://invoice.example.com/in_test",
-		items: [{ featureId: null }],
+		items: [item(null, 6)],
 	};
-	const credits = { featureId: "box_gb_minutes" };
-	const rows = (overrides: object, includeHostedUrl = true) =>
-		toInvoiceRows([{ ...invoice, ...overrides } as never], plans, {
+	const rows = (
+		overrides: Partial<ListInvoicesList>,
+		includeHostedUrl = true,
+	) =>
+		toInvoiceRows([{ ...invoice, ...overrides }], plans, {
 			includeHostedUrl,
 			since: new Date(0),
 		});
@@ -79,14 +105,14 @@ describe("toInvoiceRows", () => {
 			date: 1_700_000_000,
 			isUnpaid: false,
 			amountDue: 0,
-			purchase: null,
-			description: "Pro (annual)",
+			isCreditPurchase: false,
+			planName: "Pro (annual)",
 			hostedInvoiceUrl: "https://invoice.example.com/in_test",
 			...expected,
 		},
 	];
 
-	test.each([
+	test.each<[string, Partial<ListInvoicesList>, object[]]>([
 		["plan renewal", {}, row({ total: 36_000, amountPaid: 36_000 })],
 		[
 			"credit invoice",
@@ -96,12 +122,12 @@ describe("toInvoiceRows", () => {
 		["$0 invoice", { total: 0, amountPaid: 0 }, row({ total: 0 })],
 		[
 			"credit pack",
-			{ total: 60, amountPaid: 60, items: [credits] },
-			row({ total: 6_000, purchase: { kind: "credits" }, description: null }),
+			{ total: 60, amountPaid: 60, items: [item("box_gb_minutes", 1)] },
+			row({ total: 6_000, isCreditPurchase: true }),
 		],
 		[
 			"renewal with a GB-minutes item",
-			{ items: [{ ...credits, quantity: 0 }, { featureId: null }] },
+			{ items: [item("box_gb_minutes", 0), item(null, 6)] },
 			row({ total: 36_000 }),
 		],
 		[
@@ -109,13 +135,12 @@ describe("toInvoiceRows", () => {
 			{ status: "open", total: 60, amountPaid: 0 },
 			row({ isUnpaid: true, amountDue: 6_000, total: 6_000 }),
 		],
-		["void invoice", { status: "void" }, []],
-		["draft invoice", { status: "draft" }, []],
 		[
-			"unknown plan",
-			{ planIds: ["enterprise_custom"] },
-			row({ description: null }),
+			"enterprise plan",
+			{ planIds: ["enterprise_acme"] },
+			row({ planName: "Enterprise" }),
 		],
+		["unknown plan", { planIds: ["custom_gone"] }, row({ planName: null })],
 	])("%s", (_, overrides, expected) => {
 		expect(rows(overrides)).toMatchObject(expected);
 	});

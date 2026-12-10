@@ -352,8 +352,8 @@ export const INVOICES = [
 		currency: "usd",
 		hostedInvoiceUrl: "https://example.com/invoice",
 		dueDate: null,
-		purchase: null,
-		description: "Team",
+		isCreditPurchase: false,
+		planName: "Team",
 	},
 ] satisfies Invoices;
 

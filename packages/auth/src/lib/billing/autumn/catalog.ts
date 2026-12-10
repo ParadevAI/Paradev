@@ -16,8 +16,8 @@ import { billingRedis } from "./redis";
 const MEMORY_TTL_MS = 60_000;
 const SHARED_TTL_SECONDS = 5 * 60;
 const LAST_KNOWN_TTL_SECONDS = 30 * 24 * 60 * 60;
-const SHARED_KEY = "billing:catalog:v3";
-const LAST_KNOWN_KEY = "billing:catalog:v3:last";
+const SHARED_KEY = "billing:catalog:v4";
+const LAST_KNOWN_KEY = "billing:catalog:v4:last";
 
 interface BillingCatalog {
 	plans: AutumnCatalogPlan[];
@@ -39,15 +39,10 @@ async function fetchCatalog(): Promise<BillingCatalog> {
 		"plans.list",
 		{},
 	);
-	return {
-		plans: catalogPlansFrom(list.map(fromAutumnRest), LEGACY_CLIENT_PLAN_IDS),
-	};
+	return { plans: list.map(fromAutumnRest) };
 }
 
-/**
- * The self-serve plans with their seat licenses and the retired plans
- * organizations still hold, served from the last good copy when Autumn fails.
- */
+/** Every Autumn plan, served from the last good copy when Autumn fails. */
 async function billingCatalog(): Promise<BillingCatalog> {
 	if (memory && memory.expiresAt > Date.now()) return memory.catalog;
 	const shared = await readShared(SHARED_KEY);
@@ -78,8 +73,13 @@ async function billingCatalog(): Promise<BillingCatalog> {
 	}
 }
 
-export async function catalogAutumnPlans(): Promise<AutumnCatalogPlan[]> {
+export async function allAutumnPlans(): Promise<AutumnCatalogPlan[]> {
 	return (await billingCatalog()).plans;
+}
+
+/** The self-serve plans with their seat licenses and the retired plans organizations still hold. */
+export async function catalogAutumnPlans(): Promise<AutumnCatalogPlan[]> {
+	return catalogPlansFrom(await allAutumnPlans(), LEGACY_CLIENT_PLAN_IDS);
 }
 
 /** The price per GB-hour for an organization with no plan of its own. */

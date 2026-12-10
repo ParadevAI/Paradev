@@ -38,12 +38,11 @@ export function RecentInvoices({
 				<div className="@container">
 					<div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 divide-y divide-border text-sm @sm:grid-cols-[auto_minmax(0,1fr)_auto_auto] @[45rem]:gap-x-6">
 						{invoices.map((invoice) => {
-							const label =
-								invoice.purchase?.kind === "credits" ? (
-									<Trans>Credit purchase</Trans>
-								) : (
-									invoice.description || null
-								);
+							const label = invoice.isCreditPurchase ? (
+								<Trans>Credit purchase</Trans>
+							) : (
+								invoice.planName || null
+							);
 							return (
 								<div
 									key={invoice.id}

@@ -10,7 +10,6 @@ export interface InvoiceSummary {
 	total?: number;
 	currency: string;
 	hostedInvoiceUrl: string | null | undefined;
-	purchase: { kind: "credits" } | null;
-	/** The plan's name. */
-	description?: string | null;
+	isCreditPurchase?: boolean;
+	planName?: string | null;
 }

@@ -16,8 +16,8 @@ const invoice = (
 	total: 54_000,
 	currency: "usd",
 	hostedInvoiceUrl: "https://example.com/invoice",
-	purchase: null,
-	description: "Team",
+	isCreditPurchase: false,
+	planName: "Team",
 	...overrides,
 });
 
@@ -31,13 +31,12 @@ export const INVOICES: InvoiceSummary[] = [
 	invoice(1, {
 		amountPaid: 6_000,
 		total: 6_000,
-		purchase: { kind: "credits" },
-		description: null,
+		isCreditPurchase: true,
 	}),
 	invoice(1.5, { amountPaid: 0, total: -18_953 }),
-	invoice(1.75, { amountPaid: 0, total: 0, description: "Pro (annual)" }),
-	invoice(2, { amountPaid: 2_000, total: 2_000, description: null }),
-	invoice(3, { amountPaid: 6_000, total: 6_000, description: "Pro" }),
+	invoice(1.75, { amountPaid: 0, total: 0, planName: "Pro (annual)" }),
+	invoice(2, { amountPaid: 2_000, total: 2_000, planName: null }),
+	invoice(3, { amountPaid: 6_000, total: 6_000, planName: "Pro" }),
 ];
 
 export const LONGEST_UNPAID: InvoiceSummary[] = [
@@ -47,7 +46,7 @@ export const LONGEST_UNPAID: InvoiceSummary[] = [
 		amountPaid: 0,
 		amountDue: 4_800_000,
 		total: 4_800_000,
-		description: "Enterprise (annual)",
+		planName: "Enterprise (annual)",
 	}),
 	...INVOICES.slice(1),
 ];
