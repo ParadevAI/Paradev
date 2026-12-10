@@ -2,6 +2,7 @@ import { waitUntil } from "@vercel/functions";
 import { isI18nErrorCause } from "../../i18n-error";
 import { posthog } from "../../lib/analytics";
 import type { TRPCContext } from "../../trpc";
+import { environmentSource } from "./environment-source";
 import { priorCloudWorkspaceDays } from "./prior-cloud-days";
 
 const FAILURE_REASONS = new Map([
@@ -71,7 +72,7 @@ export function cloudCreateOrigin(
 interface CreatedCloudWorkspace {
 	id: string;
 	organizationId: string;
-	projectId: string | null;
+	environmentId: string;
 	branch: string;
 	createdAt: Date;
 }
@@ -81,21 +82,31 @@ export function sendCloudWorkspaceCreated({
 	workspace,
 	origin,
 	agent,
+	projectId = null,
 }: {
 	userId: string;
 	workspace: CreatedCloudWorkspace;
 	origin: CloudCreateOrigin;
 	agent: string | null;
+	projectId?: string | null;
 }): Promise<void> {
-	const sent = priorCloudWorkspaceDays(userId, workspace.createdAt)
-		.then((days) => {
+	const sent = Promise.all([
+		priorCloudWorkspaceDays(userId, workspace.createdAt),
+		environmentSource(workspace.environmentId).catch(() => ({
+			projectId: null,
+			repositoryId: null,
+		})),
+	])
+		.then(([days, source]) => {
 			posthog.capture({
 				distinctId: userId,
 				event: "workspace_created",
 				properties: {
 					workspace_id: workspace.id,
 					organization_id: workspace.organizationId,
-					project_id: workspace.projectId,
+					project_id: projectId ?? source.projectId,
+					environment_id: workspace.environmentId,
+					repository_id: source.repositoryId,
 					branch: workspace.branch,
 					host_kind: "cloud",
 					source: "api",
@@ -177,9 +188,18 @@ export function cloudActivationTracking(
 			throw error;
 		},
 
-		created(workspace: CreatedCloudWorkspace, agent: string | null) {
+		created(
+			workspace: CreatedCloudWorkspace,
+			{ agent, projectId }: { agent: string | null; projectId: string | null },
+		) {
 			if (!send) return Promise.resolve();
-			return sendCloudWorkspaceCreated({ userId, workspace, origin, agent });
+			return sendCloudWorkspaceCreated({
+				userId,
+				workspace,
+				origin,
+				agent,
+				projectId,
+			});
 		},
 	};
 }

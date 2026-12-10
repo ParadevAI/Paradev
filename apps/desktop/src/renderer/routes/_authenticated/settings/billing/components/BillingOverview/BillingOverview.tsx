@@ -68,7 +68,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const currentMember = members?.find((m) => m.userId === currentUserId);
 	const isOwner = currentMember?.role === "owner";
 
-	const { plan, activePlan } = useCurrentPlan();
+	const { plan, activePlan, isReady } = useCurrentPlan();
 	const activeOrgId = useActiveOrganizationId();
 
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
@@ -132,6 +132,16 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		}
 		await startUpgrade();
 	};
+
+	if (!isReady) {
+		return (
+			<div className="p-6 max-w-4xl w-full">
+				<p className="py-16 text-center text-sm text-muted-foreground">
+					<Trans>Loading...</Trans>
+				</p>
+			</div>
+		);
+	}
 
 	return (
 		<div className="p-6 max-w-4xl w-full space-y-10">

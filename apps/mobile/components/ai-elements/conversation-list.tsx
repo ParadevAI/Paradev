@@ -17,11 +17,16 @@ export const ConversationList: ConversationListComponent = ({
 	onScrollEndDrag,
 	onTouchStart,
 	onContentSizeChange,
+	onLayout,
 	...listProps
 }) => {
 	const listRef = useRef<LegendListRef>(null);
 	const [isDragging, setIsDragging] = useState(false);
 	const touched = useRef(false);
+	const viewportHeight = useRef(0);
+	const contentHeight = useRef(0);
+	const fitted = useRef(false);
+	const [fits, setFits] = useState(false);
 	useImperativeHandle(ref, () => ({
 		scrollToEnd: (options) => listRef.current?.scrollToEnd(options),
 	}));
@@ -59,10 +64,30 @@ export const ConversationList: ConversationListComponent = ({
 	// mount opened at its top. Follow that growth until the reader touches.
 	const handleContentSizeChange = useCallback(
 		(width: number, height: number) => {
-			if (!touched.current) listRef.current?.scrollToEnd({ animated: false });
+			contentHeight.current = height;
+			if (viewportHeight.current > 0) {
+				// Scrolling a chat shorter than the list to its end overshoots for a frame.
+				const fit = height <= viewportHeight.current;
+				if (!fit && (!touched.current || fitted.current))
+					listRef.current?.scrollToEnd({ animated: false });
+				fitted.current = fit;
+				setFits(fit);
+			}
 			onContentSizeChange?.(width, height);
 		},
 		[onContentSizeChange],
+	);
+
+	const handleLayout = useCallback<NonNullable<typeof onLayout>>(
+		(event) => {
+			viewportHeight.current = event.nativeEvent.layout.height;
+			if (contentHeight.current > 0) {
+				fitted.current = contentHeight.current <= viewportHeight.current;
+				setFits(fitted.current);
+			}
+			onLayout?.(event);
+		},
+		[onLayout],
 	);
 
 	const handleScrollEndDrag = useCallback(
@@ -87,7 +112,7 @@ export const ConversationList: ConversationListComponent = ({
 			// sticks to bottom via `dataChange` (every chunk replaces the data
 			// array) and `layout` covers keyboard/list resizes. Off while a
 			// finger drags, or each chunk pulls the reader back down.
-			maintainScrollAtEnd={isDragging ? false : MAINTAIN_SCROLL_AT_END}
+			maintainScrollAtEnd={isDragging || fits ? false : MAINTAIN_SCROLL_AT_END}
 			maintainScrollAtEndThreshold={0.15}
 			recycleItems={false}
 			{...listProps}
@@ -96,6 +121,7 @@ export const ConversationList: ConversationListComponent = ({
 			onScrollEndDrag={handleScrollEndDrag}
 			onTouchStart={handleTouchStart}
 			onContentSizeChange={handleContentSizeChange}
+			onLayout={handleLayout}
 			ref={listRef}
 		/>
 	);

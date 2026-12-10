@@ -29,11 +29,23 @@ test("Cursor level ids fold into one model per family, each level its own launch
 				{ id: "medium", label: "Medium", model: "gpt-5.3-codex" },
 				{ id: "xhigh", label: "xHigh", model: "gpt-5.3-codex-xhigh" },
 			],
+			variant: {
+				base: "gpt-5.3-codex",
+				label: "Codex 5.3",
+				fast: false,
+				thinking: false,
+			},
 		},
 		{
 			id: "gpt-5.3-codex-fast",
 			label: "Codex 5.3 Fast",
 			efforts: [{ id: "low", label: "Low", model: "gpt-5.3-codex-low-fast" }],
+			variant: {
+				base: "gpt-5.3-codex",
+				label: "Codex 5.3",
+				fast: true,
+				thinking: false,
+			},
 		},
 		{
 			id: "gpt-5.5-medium",
@@ -71,6 +83,126 @@ test("Cursor ids with a suffix after the level fold into one family", () => {
 				{ id: "max", label: "Max", model: "claude-4.6-opus-max-thinking" },
 			],
 		},
+	]);
+});
+
+test("Cursor fast and thinking ids become variants of one base, wherever thinking sits", () => {
+	const models = parseCursorModels(
+		[
+			"claude-opus-5-5-1m-low - Claude Opus 5.5 1M Low",
+			"claude-opus-5-5-1m-low-fast - Claude Opus 5.5 1M Low Fast",
+			"claude-opus-5-5-1m - Claude Opus 5.5 1M",
+			"claude-opus-5-5-1m-fast - Claude Opus 5.5 1M Fast",
+			"claude-opus-5-5-1m-high-thinking - Claude Opus 5.5 1M High Thinking",
+			"claude-fable-5-1-high - Claude Fable 5.1 High",
+			"claude-fable-5-1-thinking-high - Claude Fable 5.1 Thinking High",
+			"claude-fable-5-1-thinking-max - Claude Fable 5.1 Thinking Max",
+			"composer-2.5-fast - Composer 2.5 Fast",
+		].join("\n"),
+	);
+	expect(
+		models.map(({ id, label, variant, efforts }) => ({
+			id,
+			label,
+			variant,
+			levels: efforts?.map((effort) => effort.model),
+		})),
+	).toEqual([
+		{
+			id: "claude-opus-5-5-1m",
+			label: "Claude Opus 5.5 1M",
+			variant: {
+				base: "claude-opus-5-5-1m",
+				label: "Claude Opus 5.5 1M",
+				fast: false,
+				thinking: false,
+			},
+			levels: ["claude-opus-5-5-1m-low"],
+		},
+		{
+			id: "claude-opus-5-5-1m-fast",
+			label: "Claude Opus 5.5 1M Fast",
+			variant: {
+				base: "claude-opus-5-5-1m",
+				label: "Claude Opus 5.5 1M",
+				fast: true,
+				thinking: false,
+			},
+			levels: ["claude-opus-5-5-1m-low-fast"],
+		},
+		{
+			id: "claude-opus-5-5-1m-high-thinking",
+			label: "Claude Opus 5.5 1M Thinking",
+			variant: {
+				base: "claude-opus-5-5-1m",
+				label: "Claude Opus 5.5 1M",
+				fast: false,
+				thinking: true,
+			},
+			levels: ["claude-opus-5-5-1m-high-thinking"],
+		},
+		{
+			id: "claude-fable-5-1-high",
+			label: "Claude Fable 5.1",
+			variant: {
+				base: "claude-fable-5-1",
+				label: "Claude Fable 5.1",
+				fast: false,
+				thinking: false,
+			},
+			levels: ["claude-fable-5-1-high"],
+		},
+		{
+			id: "claude-fable-5-1-thinking-high",
+			label: "Claude Fable 5.1 Thinking",
+			variant: {
+				base: "claude-fable-5-1",
+				label: "Claude Fable 5.1",
+				fast: false,
+				thinking: true,
+			},
+			levels: [
+				"claude-fable-5-1-thinking-high",
+				"claude-fable-5-1-thinking-max",
+			],
+		},
+		{
+			id: "composer-2.5-fast",
+			label: "Composer 2.5 Fast",
+			variant: undefined,
+			levels: undefined,
+		},
+	]);
+});
+
+test("a trait every sibling has stays in the name, and levelless -fast models stay apart", () => {
+	const models = parseCursorModels(
+		[
+			"claude-4-sonnet-thinking-high - Claude 4 Sonnet Thinking High",
+			"claude-4-sonnet-thinking-high-fast - Claude 4 Sonnet Thinking High Fast",
+			"grok-4 - Grok 4",
+			"grok-4-fast - Grok 4 Fast",
+		].join("\n"),
+	);
+	expect(
+		models.map(({ id, label, variant }) => ({
+			id,
+			label,
+			variant: variant?.label,
+		})),
+	).toEqual([
+		{
+			id: "claude-4-sonnet-thinking-high",
+			label: "Claude 4 Sonnet Thinking",
+			variant: "Claude 4 Sonnet Thinking",
+		},
+		{
+			id: "claude-4-sonnet-thinking-high-fast",
+			label: "Claude 4 Sonnet Thinking Fast",
+			variant: "Claude 4 Sonnet Thinking",
+		},
+		{ id: "grok-4", label: "Grok 4", variant: undefined },
+		{ id: "grok-4-fast", label: "Grok 4 Fast", variant: undefined },
 	]);
 });
 

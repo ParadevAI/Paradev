@@ -37,20 +37,6 @@ export function useHostRouterAccounts(hostUrl: string | null) {
 	return { ...query, invalidate };
 }
 
-export function useHostRouterUsage(hostUrl: string | null, days: number) {
-	return useQuery({
-		queryKey: [...HOST_AGENT_ROUTER_QUERY_KEY, "my-usage", hostUrl, days],
-		enabled: !!hostUrl,
-		queryFn: () => {
-			if (!hostUrl) throw new Error("No host");
-			return getHostServiceClientByUrl(hostUrl).agentRouter.myUsage.query({
-				days,
-			});
-		},
-		retry: 1,
-	});
-}
-
 export function useHostPdevUsage(
 	hostUrl: string | null,
 	sessionId: string | null = null,

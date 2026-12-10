@@ -1,11 +1,14 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import { db, dbWs } from "@superset/db/client";
 import { cloudWorkspaces } from "@superset/db/schema";
+import type { SQL } from "drizzle-orm";
+import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
 import * as plan from "../../lib/billing/plan";
 import * as guards from "../../lib/cloud-guards";
 import * as sandbox from "../../lib/sandbox";
 import * as environmentBuild from "../../lib/sandbox/environment-build";
+import * as overlayRoot from "../../lib/sandbox/overlay-root";
 import { userError } from "../../trpc";
 import * as access from "../cloud-workspace/access";
 import * as wake from "../cloud-workspace/wake";
@@ -258,12 +261,21 @@ describe("environment.promote of a running workspace", () => {
 	const restarted: Array<[string, { sessionId: string | null }]> = [];
 	const order: string[] = [];
 	const inserted: unknown[] = [];
+	const updated: Record<string, unknown>[] = [];
 	const deleted: string[] = [];
 	const pruned: string[] = [];
 	let selected: unknown[][] = [];
 	let wokenDuringSave = false;
+	let newVersion = 1;
+	const versionAsked: unknown[] = [];
 	beforeEach(() => {
 		wokenDuringSave = false;
+	});
+	stub(overlayRoot, {
+		newEnvironmentVersion: async (organizationId: string, region: string) => {
+			versionAsked.push([organizationId, region]);
+			return newVersion;
+		},
 	});
 	const query = (rows: unknown[]) => {
 		type Query = Promise<unknown[]> & {
@@ -340,11 +352,14 @@ describe("environment.promote of a running workspace", () => {
 			const tx = {
 				select: () => query(selected.shift() ?? []),
 				update: () => ({
-					set: (values: Record<string, unknown>) => ({
-						where: () => ({
-							returning: async () => [{ ...environment, ...values }],
-						}),
-					}),
+					set: (values: Record<string, unknown>) => {
+						updated.push(values);
+						return {
+							where: () => ({
+								returning: async () => [{ ...environment, ...values }],
+							}),
+						};
+					},
 				}),
 				insert: () => ({
 					values: (values: unknown) => {
@@ -375,6 +390,7 @@ describe("environment.promote of a running workspace", () => {
 				name: "Saved",
 				config: environment.config,
 				machineSize: "large",
+				version: 1,
 			}),
 		);
 		expect(inserted).toContainEqual(
@@ -384,6 +400,21 @@ describe("environment.promote of a running workspace", () => {
 				goldenRef: expect.stringMatching(/^env-/),
 			}),
 		);
+	});
+
+	test("a save from a saved box takes its version by the create rule, from the organization and the golden's region", async () => {
+		newVersion = 2;
+		versionAsked.length = 0;
+		inserted.length = 0;
+		await caller.environment.promote({
+			cloudWorkspaceId: WORKSPACE_ID,
+			name: "Saved",
+		});
+		expect(versionAsked).toEqual([[expect.any(String), "iad1"]]);
+		expect(inserted).toContainEqual(
+			expect.objectContaining({ name: "Saved", version: 2 }),
+		);
+		newVersion = 1;
 	});
 
 	test("a checkpoint keeps the snapshot it replaces in history, with that snapshot's repositories, and leaves deleting to retention", async () => {
@@ -416,6 +447,9 @@ describe("environment.promote of a running workspace", () => {
 		);
 		expect(deleted).toEqual([]);
 		expect(pruned).toEqual([ENVIRONMENT_ID]);
+		const version = new PgDialect().sqlToQuery(updated.at(-1)?.version as SQL);
+		expect(version.sql).toBe('greatest("environments"."version", $1)');
+		expect(version.params).toEqual([1]);
 	});
 
 	test("a drive workspace is saved as a fork of its drive: the source starts again before the scrub, and the row records the fork with no golden", async () => {
@@ -433,6 +467,7 @@ describe("environment.promote of a running workspace", () => {
 				sourceKind: "fork",
 				sourceRef: expect.stringMatching(/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-sfo1$/),
 				region: "sfo1",
+				version: 2,
 			}),
 		);
 		expect(inserted).toContainEqual(

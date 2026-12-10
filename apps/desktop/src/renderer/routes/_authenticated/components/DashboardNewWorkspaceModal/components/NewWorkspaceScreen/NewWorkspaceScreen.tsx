@@ -9,6 +9,8 @@ import {
 	getAgentEfforts,
 	getAgentModelSupport,
 	getAgentModeSupport,
+	modelTraitsOf,
+	pickModelVariant,
 } from "@superset/shared/agent-models";
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { startableCloudEnvironments } from "@superset/shared/cloud-environments";
@@ -108,6 +110,7 @@ import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
 import {
 	AGENT_DEFAULT_OPTION_ID,
+	isLaunchTraitOption,
 	LAUNCH_EFFORT_OPTION_ID,
 	LAUNCH_MODEL_OPTION_ID,
 	launchConfigOptions,
@@ -721,6 +724,12 @@ export function NewWorkspaceScreen({
 					defaultModel: t({ message: "Default" }),
 					effort: t({ message: "Effort" }),
 					defaultEffort: t({ message: "Default" }),
+					traits: {
+						fast: t({ message: "Fast" }),
+						thinking: t({ message: "Thinking" }),
+					},
+					on: t({ message: "On" }),
+					off: t({ message: "Off" }),
 				},
 			}),
 		[
@@ -733,13 +742,33 @@ export function NewWorkspaceScreen({
 		],
 	);
 	const [modelPickerOpen, setModelPickerOpen] = useState(false);
+	const launchModels = modelSupport?.models;
 	const selectLaunchOption = useCallback(
 		(configId: string, value: string) => {
 			const picked = launchOptionValue(value);
-			if (configId === LAUNCH_MODEL_OPTION_ID) setSelectedModel(picked);
-			else if (configId === LAUNCH_EFFORT_OPTION_ID) setSelectedEffort(picked);
+			const models = launchModels ?? [];
+			if (configId === LAUNCH_MODEL_OPTION_ID) {
+				setSelectedModel(
+					picked && selectedModel
+						? pickModelVariant(
+								models,
+								picked,
+								{},
+								modelTraitsOf(models, selectedModel),
+							)
+						: picked,
+				);
+			} else if (configId === LAUNCH_EFFORT_OPTION_ID) {
+				setSelectedEffort(picked);
+			} else if (isLaunchTraitOption(configId) && selectedModel) {
+				setSelectedModel(
+					pickModelVariant(models, selectedModel, {
+						[configId]: value === "on",
+					}),
+				);
+			}
 		},
-		[setSelectedEffort, setSelectedModel],
+		[launchModels, selectedModel, setSelectedEffort, setSelectedModel],
 	);
 	const pendingSwitchModel = useRef<{
 		agent: WorkspaceCreateAgent;

@@ -152,6 +152,7 @@ type NonResumingSandbox = Pick<
 	| "name"
 	| "status"
 	| "region"
+	| "image"
 	| "vcpus"
 	| "expiresAt"
 	| "currentSnapshotId"
@@ -181,7 +182,7 @@ async function getSandboxToWake(
 	}
 }
 
-const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
+export const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
 	getSandboxToWake;
 
 export interface SandboxEnvironment {
@@ -275,7 +276,7 @@ export async function waitForDriveDetached(
 	}
 }
 
-function findDrive(name: string): Promise<Drive | null> {
+export function findDrive(name: string): Promise<Drive | null> {
 	return Drive.get({ ...credentials(), name }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
@@ -904,11 +905,16 @@ export async function wakeSandbox(args: {
 		if (wasRunning) {
 			const extension = extensionToEnd(sandbox.expiresAt, SESSION_TIMEOUT_MS);
 			if (extension) {
-				// Past the plan's per-session cap the extension is refused; the
-				// session then ends and the next open resumes it.
+				// The provider refuses an extension past the plan's 24h session cap.
+				// The wake goes on: the session ends at its current expiry.
 				await providerStep("extend session", () =>
 					sandbox.extendTimeout(extension),
-				).catch(() => {});
+				).catch((error) =>
+					console.warn(
+						`[sandbox] session extension failed for workspace ${args.claim.identity.SUPERSET_SANDBOX_WORKSPACE_ID} (${args.providerSandboxId})`,
+						error,
+					),
+				);
 			}
 		}
 		const edgeAt = clock.now();
@@ -922,19 +928,21 @@ export async function wakeSandbox(args: {
 			: null;
 		const serving = host === "serving";
 		const probeAt = clock.now();
-		const crashed =
-			host === "not listening" &&
+		const dead =
+			wasRunning &&
+			!serving &&
 			args.claim.workspaceDrive &&
 			!(await providerStep("check commands", () =>
 				answersCommands(sandbox, clock),
 			));
-		if (crashed) {
+		if (dead && host === "not listening") {
 			throw new SandboxCrashedError(args.providerSandboxId, {
 				edge: host,
 				edgeMs: probeAt - edgeAt,
 				probeMs: clock.now() - probeAt,
 			});
 		}
+		if (dead) throw new CloudWorkspaceNotStartedError();
 		// A box that is already serving needs neither a fresh identity file nor
 		// another boot. The policy still goes out: a credential may have aged.
 		await Sentry.startSpan(

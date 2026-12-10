@@ -1,24 +1,25 @@
 import { Trans } from "@lingui/react/macro";
+import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { Link } from "@tanstack/react-router";
+import { useFeatureFlagEnabled } from "posthog-js/react";
 import { useState } from "react";
 import { LuEye, LuEyeOff, LuRefreshCw } from "react-icons/lu";
 import {
 	getPresetIcon,
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
-import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
-import { dedupeUsageAccounts } from "renderer/routes/_authenticated/components/AgentAccounts/utils/dedupeUsageAccounts";
+import { useAgentAccountRows } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useAgentAccountRows";
+import { routerAccountId } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
 import {
 	isManagedAgent,
 	visibleQuotaAgents,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { LeaderboardCard } from "../LeaderboardCard";
-import { RouterUsageCard } from "../RouterUsageCard";
 import { UsageHistorySection } from "../UsageHistorySection";
 
 export function UsageView({
@@ -30,18 +31,29 @@ export function UsageView({
 	focusedAccountKey?: string;
 	focusedAgent?: string;
 }) {
-	const quotaQuery = useHostUsageQuota(hostUrl);
+	const {
+		quotaQuery,
+		routerQuery,
+		localAccounts,
+		accountsFor,
+		refresh,
+		isRefreshing,
+	} = useAgentAccountRows(hostUrl);
+	const cloudEnabled =
+		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isDark = useIsDarkTheme();
-	const [isRefreshing, setIsRefreshing] = useState(false);
 	const [hideEmails, setHideEmails] = useState(false);
 
-	const accounts = dedupeUsageAccounts(quotaQuery.data ?? []);
+	const accounts = visibleQuotaAgents(localAccounts).flatMap((agent) =>
+		isManagedAgent(agent)
+			? accountsFor(agent)
+			: localAccounts.filter((account) => account.agent === agent),
+	);
 	const isBusy = quotaQuery.isFetching || isRefreshing;
 
 	return (
 		<div className="mx-auto flex min-h-full w-full max-w-5xl flex-col gap-3 px-6 py-4">
 			<LeaderboardCard hostUrl={hostUrl} />
-			<RouterUsageCard hostUrl={hostUrl} />
 			<div className="flex items-center gap-2">
 				<span className="ml-auto text-[10px] text-muted-foreground">
 					<Trans>Official quota · refreshes every 5 min</Trans>
@@ -65,14 +77,7 @@ export function UsageView({
 					size="icon"
 					className="size-6"
 					disabled={isBusy || !hostUrl}
-					onClick={() => {
-						setIsRefreshing(true);
-						void quotaQuery
-							.refresh()
-							// A failed refresh keeps the last good data; the next poll retries.
-							.catch(() => {})
-							.finally(() => setIsRefreshing(false));
-					}}
+					onClick={refresh}
 				>
 					<SpinningIcon
 						icon={LuRefreshCw}
@@ -80,6 +85,12 @@ export function UsageView({
 					/>
 				</Button>
 			</div>
+
+			{routerQuery.isError && (
+				<p className="text-xs text-muted-foreground">
+					<Trans>Can't load your Paradev accounts right now.</Trans>
+				</p>
+			)}
 
 			{visibleQuotaAgents(accounts).map((agent) => {
 				const icon = getPresetIcon(agent, isDark);
@@ -108,6 +119,13 @@ export function UsageView({
 							accounts={agentAccounts}
 							isPending={quotaQuery.isPending}
 							hideEmails={hideEmails}
+							showLocalTag={
+								isManagedAgent(agent) &&
+								(cloudEnabled ||
+									agentAccounts.some(
+										(account) => routerAccountId(account) !== null,
+									))
+							}
 							focusedAccountKey={
 								!focusedAgent || focusedAgent === agent
 									? focusedAccountKey

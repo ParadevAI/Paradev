@@ -85,6 +85,46 @@ export async function recordReplacedGolden(
 	});
 }
 
+/**
+ * The rows of saving a template drive as the environment's: the golden it
+ * replaces stays restorable, and the save is a succeeded promote build.
+ */
+export async function recordTemplateSave(
+	tx: Transaction,
+	args: {
+		buildId: string;
+		environmentId: string;
+		organizationId: string;
+		replaced: CurrentGolden | null;
+		repositoryIds: string[];
+		primaryRepositoryId: string | null;
+		goldenRef: string | null;
+		templateDrive: string | null;
+	},
+): Promise<void> {
+	const savedAt = new Date();
+	await recordReplacedGolden(tx, {
+		environmentId: args.environmentId,
+		organizationId: args.organizationId,
+		replaced: args.replaced,
+		replacedAt: new Date(savedAt.getTime() - 1),
+	});
+	await tx.insert(environmentBuilds).values({
+		id: args.buildId,
+		environmentId: args.environmentId,
+		organizationId: args.organizationId,
+		status: "succeeded",
+		trigger: "promote",
+		kind: "incremental",
+		repositoryIds: args.repositoryIds,
+		primaryRepositoryId: args.primaryRepositoryId,
+		goldenRef: args.goldenRef,
+		templateDrive: args.templateDrive,
+		startedAt: savedAt,
+		finishedAt: savedAt,
+	});
+}
+
 export async function loadBuild(buildId: string): Promise<{
 	build: SelectEnvironmentBuild;
 	environment: EnvironmentRow;
@@ -234,6 +274,7 @@ export async function restoreGolden(args: {
 	build: SelectEnvironmentBuild;
 	goldenRef: string;
 	previousSourceRef: string;
+	version?: number;
 }): Promise<boolean> {
 	return dbWs.transaction(async (tx) => {
 		const replaced = await currentGolden(tx, args.build.environmentId);
@@ -243,6 +284,7 @@ export async function restoreGolden(args: {
 				sourceKind: "fork",
 				sourceRef: args.goldenRef,
 				primaryRepositoryId: args.build.primaryRepositoryId,
+				...(args.version === undefined ? {} : { version: args.version }),
 			})
 			.where(
 				and(
@@ -334,23 +376,40 @@ export async function undeletedGoldens(environmentId: string): Promise<
 	});
 }
 
-export async function currentTemplate(
+// The internal release's golden has no build row; it keeps the newest sealed template.
+export async function newWorkspaceTemplate(
 	environmentId: string,
 ): Promise<string | null> {
+	const sourceRef = sql`(${db
+		.select({ sourceRef: environments.sourceRef })
+		.from(environments)
+		.where(eq(environments.id, environmentId))})`;
+	const own = or(
+		eq(environmentBuilds.goldenRef, sourceRef),
+		eq(environmentBuilds.templateDrive, sourceRef),
+	);
 	const [row] = await db
-		.select({ templateDrive: environmentBuilds.templateDrive })
+		.select({
+			templateDrive: environmentBuilds.templateDrive,
+			templateDeletedAt: environmentBuilds.templateDeletedAt,
+		})
 		.from(environmentBuilds)
 		.where(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
 				eq(environmentBuilds.status, "succeeded"),
-				isNotNull(environmentBuilds.templateDrive),
-				isNull(environmentBuilds.templateDeletedAt),
+				or(
+					own,
+					and(
+						isNotNull(environmentBuilds.templateDrive),
+						isNull(environmentBuilds.templateDeletedAt),
+					),
+				),
 			),
 		)
-		.orderBy(desc(environmentBuilds.startedAt))
+		.orderBy(sql`(${own}) desc nulls last`, desc(environmentBuilds.startedAt))
 		.limit(1);
-	return row?.templateDrive ?? null;
+	return row && !row.templateDeletedAt ? row.templateDrive : null;
 }
 
 export async function markGoldenDeleted(buildId: string): Promise<void> {

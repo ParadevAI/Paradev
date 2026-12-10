@@ -1,6 +1,7 @@
 import { PostHogMaskView } from "posthog-react-native";
-import { useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EnrichedMarkdownText } from "react-native-enriched-markdown";
+import { createWorkletRuntime, runOnRuntimeAsync } from "react-native-worklets";
 import remend, { type RemendOptions } from "remend";
 import { useOpenLink } from "@/hooks/useOpenLink";
 import type { MessageMarkdownComponent } from "./message-markdown.types";
@@ -18,13 +19,38 @@ const REMEND_OPTIONS: RemendOptions = {
 	setextHeadings: true,
 };
 
+const remendRuntime = createWorkletRuntime({ name: "message-remend" });
+
+function closeMarkdown(markdown: string): string {
+	"worklet";
+	return remend(markdown, REMEND_OPTIONS);
+}
+
+function useClosedMarkdown(markdown: string): string {
+	const [closed, setClosed] = useState(markdown);
+	const mounted = useRef(true);
+	useEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
+		};
+	}, []);
+	useEffect(() => {
+		void runOnRuntimeAsync(remendRuntime, closeMarkdown, markdown).then(
+			(result) => {
+				if (mounted.current) setClosed(result);
+			},
+		);
+	}, [markdown]);
+	return closed;
+}
+
 export const MessageMarkdown: MessageMarkdownComponent = ({
 	markdown,
 	markdownStyle,
 }) => {
 	const openLink = useOpenLink();
-	// StreamdownText closes open markdown on a worklet and draws nothing until it answers, so a new reply showed empty.
-	const closed = useMemo(() => remend(markdown, REMEND_OPTIONS), [markdown]);
+	const closed = useClosedMarkdown(markdown);
 
 	return (
 		<PostHogMaskView>
