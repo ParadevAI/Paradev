@@ -170,6 +170,37 @@ describe("a session Vercel aborted", () => {
 	});
 });
 
+describe("a session Vercel ended at its timeout", () => {
+	let timeout = 0;
+	stub(Sandbox, {
+		get: async () => ({
+			listSessions: async () =>
+				(async function* () {
+					yield {
+						id: "session_1",
+						memory: 8192,
+						vcpus: 4,
+						timeout,
+						status: "stopped",
+						stopReason: "timeout",
+						startedAt: NOW - timeout,
+						stoppedAt: NOW,
+						updatedAt: NOW,
+					};
+				})(),
+		}),
+	});
+
+	test("is capped when the last extension it asked for was refused at 24h, not when it went idle", async () => {
+		timeout = 86_112_645;
+		const capped = await findSandboxSession("workspace", "session_1");
+		expect(capped?.session?.capped).toBe(true);
+		timeout = 78_380_110;
+		const idle = await findSandboxSession("workspace", "session_1");
+		expect(idle?.session?.capped).toBe(false);
+	});
+});
+
 describe("listSandboxSessions", () => {
 	const raw = (id: string, startedAt: number, stoppedAt?: number) => ({
 		id,

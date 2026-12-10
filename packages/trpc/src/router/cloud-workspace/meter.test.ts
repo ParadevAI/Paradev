@@ -524,7 +524,8 @@ describe("settleBoot", () => {
 	test("a session Vercel ended at the 24h session cap closes as session_limit, over idle only", async () => {
 		session = {
 			...(session as BoxSession),
-			endedAt: NOW - MINUTE,
+			startedAt: NOW - 24 * 60 * MINUTE,
+			endedAt: NOW - 5 * MINUTE,
 			timedOut: true,
 			capped: true,
 		};

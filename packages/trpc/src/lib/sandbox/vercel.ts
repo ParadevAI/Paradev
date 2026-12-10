@@ -1478,6 +1478,7 @@ export interface BoxSession {
 }
 
 const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
+const LONGEST_EXTENSION_MS = keepaliveWindowMs();
 
 const LIVE_STATUSES = new Set(["pending", "running"]);
 const CRASHED_STATUSES = new Set(["failed", "aborted"]);
@@ -1529,7 +1530,7 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		timedOut: session.stopReason === "timeout",
 		capped:
 			session.stopReason === "timeout" &&
-			session.timeout + MIN_TOP_UP_MS > SESSION_MAX_MS,
+			session.timeout + LONGEST_EXTENSION_MS > SESSION_MAX_MS,
 	};
 }
 
