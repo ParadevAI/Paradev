@@ -11,10 +11,11 @@ const invoice = (
 	date: LATEST - months * 30 * DAY,
 	status: "paid",
 	isUnpaid: false,
-	amountPaid: 12_000,
+	amountPaid: 54_000,
 	amountDue: 0,
 	currency: "usd",
 	hostedInvoiceUrl: "https://example.com/invoice",
+	purchase: { kind: "plan", planName: "Team", seats: 9 },
 	...overrides,
 });
 
@@ -23,9 +24,15 @@ export const INVOICES: InvoiceSummary[] = [
 		status: "open",
 		isUnpaid: true,
 		amountPaid: 0,
-		amountDue: 12_000,
+		amountDue: 54_000,
 	}),
-	invoice(1),
-	invoice(2, { amountPaid: 9_000 }),
-	invoice(3, { amountPaid: 9_000 }),
+	invoice(1, { amountPaid: 6_000, purchase: null }),
+	invoice(2, {
+		amountPaid: 6_000,
+		purchase: { kind: "plan", planName: "Team", seats: 1 },
+	}),
+	invoice(3, {
+		amountPaid: 6_000,
+		purchase: { kind: "plan", planName: "Pro", seats: 3 },
+	}),
 ];

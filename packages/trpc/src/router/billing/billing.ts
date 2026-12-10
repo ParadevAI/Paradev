@@ -2,6 +2,7 @@ import { billingUsesAutumn } from "@superset/auth/autumn";
 import {
 	type CloudUsage,
 	type CreditsUsd,
+	catalogAutumnPlans,
 	creditQuoteOf,
 	creditsUsdOf,
 	organizationBilling,
@@ -11,7 +12,12 @@ import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
+	type AutumnCatalogPlan,
 	isActiveSubscriptionStatus,
+	PLAN_METADATA,
+	planCatalogFromAutumn,
+	seatLicensePlan,
+	seatPriceOf,
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
@@ -139,6 +145,64 @@ function toInvoiceSummary(
 			: null,
 		dueDate: invoice.due_date,
 	};
+}
+
+function seatProductPlanNames(plans: AutumnCatalogPlan[]) {
+	const familyNames = new Map(
+		planCatalogFromAutumn(plans).map((family) => [family.family, family.name]),
+	);
+	const names = new Map<string, string | null>();
+	for (const plan of plans) {
+		const name = familyNames.get(
+			plan.metadata?.[PLAN_METADATA.family] as string,
+		);
+		const license = seatLicensePlan(plan, plans);
+		const product = license
+			? license.stripeProductId
+			: seatPriceOf(plan, plans) && plan.stripeProductId;
+		if (!name || !product) continue;
+		const known = names.get(product);
+		names.set(product, known === undefined || known === name ? name : null);
+	}
+	return names;
+}
+
+/**
+ * Only subscription invoices carry the seat count as a line quantity. Autumn's
+ * one-off invoices (bought credit, auto top-ups, a mid-period seat change)
+ * do not, and a top-up cannot be told from a bought pack.
+ */
+function planPurchase(
+	invoice: Stripe.Invoice,
+	seatPlanNames: Map<string, string | null>,
+) {
+	if (!invoice.billing_reason?.startsWith("subscription")) return null;
+	if (invoice.lines.has_more) return null;
+	const seatLines = invoice.lines.data.flatMap((line) => {
+		const product = line.pricing?.price_details?.product;
+		const planName = product ? seatPlanNames.get(product) : undefined;
+		return planName === undefined || line.amount < 0
+			? []
+			: [{ planName, seats: line.quantity }];
+	});
+	const planNames = new Set(seatLines.map((line) => line.planName));
+	const seatCounts = new Set(seatLines.map((line) => line.seats));
+	const [planName] = planNames;
+	const [seats] = seatCounts;
+	if (planNames.size !== 1 || seatCounts.size !== 1 || !planName || !seats) {
+		return null;
+	}
+	return { kind: "plan" as const, planName, seats };
+}
+
+async function invoiceSeatPlanNames() {
+	if (!billingUsesAutumn) return new Map<string, string | null>();
+	try {
+		return seatProductPlanNames(await catalogAutumnPlans());
+	} catch (error) {
+		console.error("[billing/invoices] plan catalog unavailable", error);
+		return new Map<string, string | null>();
+	}
 }
 
 async function adminCloudUsage(
@@ -316,13 +380,17 @@ export const billingRouter = {
 			created: { gte: Math.floor(twelveMonthsAgo.getTime() / 1000) },
 		});
 
-		const isOwner = await isBillingOwner(ctx.session.user.id, activeOrgId);
+		const [isOwner, seatPlanNames] = await Promise.all([
+			isBillingOwner(ctx.session.user.id, activeOrgId),
+			invoiceSeatPlanNames(),
+		]);
 		return invoiceList.data
 			.filter(isBillableInvoice)
 			.sort((a, b) => b.created - a.created)
-			.map((invoice) =>
-				toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
-			);
+			.map((invoice) => ({
+				...toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
+				purchase: planPurchase(invoice, seatPlanNames),
+			}));
 	}),
 
 	/**

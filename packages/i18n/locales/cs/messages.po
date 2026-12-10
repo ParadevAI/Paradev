@@ -582,6 +582,11 @@ msgstr "{0} na vlastních účtech, {1} na firemních klíčích, {2} hradí Par
 msgid "{0} options"
 msgstr "Možnosti {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Tarif {0}, {1, plural, one {# místo} few {# místa} many {# místa} other {# míst}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} projektů"

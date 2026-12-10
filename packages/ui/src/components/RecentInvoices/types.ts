@@ -8,4 +8,11 @@ export interface InvoiceSummary {
 	amountDue: number;
 	currency: string;
 	hostedInvoiceUrl: string | null | undefined;
+	purchase: InvoicePurchase | null;
+}
+
+export interface InvoicePurchase {
+	kind: "plan";
+	planName: string;
+	seats: number;
 }

@@ -582,6 +582,11 @@ msgstr "본인 계정 {0}, 회사 키 {1}, Paradev 부담 {2}"
 msgid "{0} options"
 msgstr "{0} 옵션"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} 플랜, {1, plural, other {좌석 #개}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "프로젝트 {0}개"

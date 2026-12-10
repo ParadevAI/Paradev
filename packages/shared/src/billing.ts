@@ -187,6 +187,7 @@ export interface AutumnCatalogPlan {
 	id: string;
 	name: string;
 	metadata?: Record<string, unknown> | null;
+	stripeProductId?: string | null;
 	price?: CatalogPrice | null;
 	licenses?: Array<{ licensePlanId: string }> | null;
 	items: Array<{
@@ -200,6 +201,7 @@ export interface AutumnRestPlan {
 	id: string;
 	name: string;
 	metadata?: Record<string, unknown> | null;
+	processors?: { stripe?: { product_id?: string | null } | null } | null;
 	price?: { amount?: number | null; interval?: string | null } | null;
 	licenses?: Array<{ license_plan_id: string }> | null;
 	items: Array<{
@@ -218,6 +220,7 @@ export function fromAutumnRest(plan: AutumnRestPlan): AutumnCatalogPlan {
 		id: plan.id,
 		name: plan.name,
 		metadata: plan.metadata,
+		stripeProductId: plan.processors?.stripe?.product_id ?? null,
 		price: plan.price
 			? { amount: plan.price.amount, interval: plan.price.interval }
 			: null,

@@ -1,4 +1,4 @@
-import { Trans } from "@lingui/react/macro";
+import { Plural, Trans } from "@lingui/react/macro";
 import { formatDate as formatLocaleDate } from "@superset/i18n/format";
 import { useFormat } from "@superset/i18n/react";
 import { HiArrowTopRightOnSquare } from "react-icons/hi2";
@@ -41,10 +41,22 @@ export function RecentInvoices({
 							key={invoice.id}
 							className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0 sm:gap-8"
 						>
-							<div className="flex items-center gap-3 text-sm sm:gap-6">
+							<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm sm:gap-x-6">
 								<span className="whitespace-nowrap text-muted-foreground tabular-nums">
 									{formatDate(invoice.date)}
 								</span>
+								{invoice.purchase && (
+									<span className="whitespace-nowrap">
+										<Trans>
+											{invoice.purchase.planName} plan,{" "}
+											<Plural
+												value={invoice.purchase.seats}
+												one="# seat"
+												other="# seats"
+											/>
+										</Trans>
+									</span>
+								)}
 								<span
 									className={cn(
 										"tabular-nums",
