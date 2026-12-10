@@ -5125,6 +5125,12 @@ msgstr "云端沙箱"
 msgid "Cloud usage"
 msgstr "云端用量"
 
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
+msgstr "本周期的云用量即将用完。此工作区将在 30 分钟内停止。所有者可以购买更多以使其继续运行。"
+
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
+msgstr "本周期的云用量即将用完。此工作区将在 30 分钟内停止。所有者可以升级到 Team 或 Ultra 以使其继续运行。"
+
 msgid "Cloud usage is not enabled for this organization."
 msgstr "此组织未启用云端用量。"
 
@@ -5136,12 +5142,6 @@ msgstr "本周期的云用量已用完。所有者可以在设置的账单中购
 
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "本周期的云用量已用完。所有者可以在设置的账单中升级到 Team 或 Ultra。"
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "本周期的云用量已用完。此工作区将在 10 分钟后停止。所有者可以购买更多以使其继续运行。"
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "本周期的云用量已用完。此工作区将在 10 分钟后停止。所有者可以升级到 Team 或 Ultra 以使其继续运行。"
 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "本周期的云用量已用完。工作区无法启动。"

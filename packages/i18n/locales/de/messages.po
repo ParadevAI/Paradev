@@ -5125,6 +5125,12 @@ msgstr "Cloud-Sandboxes"
 msgid "Cloud usage"
 msgstr "Cloud-Nutzung"
 
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
+msgstr "Die Cloud-Nutzung für diesen Zeitraum ist fast aufgebraucht. Dieser Workspace stoppt in weniger als 30 Minuten. Ein Inhaber kann mehr kaufen, damit er weiterläuft."
+
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
+msgstr "Die Cloud-Nutzung für diesen Zeitraum ist fast aufgebraucht. Dieser Workspace stoppt in weniger als 30 Minuten. Ein Inhaber kann auf Team oder Ultra upgraden, damit er weiterläuft."
+
 msgid "Cloud usage is not enabled for this organization."
 msgstr "Cloud-Nutzung ist für diese Organisation nicht aktiviert."
 
@@ -5136,12 +5142,6 @@ msgstr "Die Cloud-Nutzung für diesen Zeitraum ist aufgebraucht. Ein Inhaber kan
 
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "Die Cloud-Nutzung für diesen Zeitraum ist aufgebraucht. Ein Inhaber kann in Einstellungen, Abrechnung zu Team oder Ultra wechseln."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "Die Cloud-Nutzung für diesen Zeitraum ist aufgebraucht. Dieser Workspace stoppt in 10 Minuten. Ein Inhaber kann mehr kaufen, damit er weiterläuft."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Die Cloud-Nutzung für diesen Zeitraum ist aufgebraucht. Dieser Workspace stoppt in 10 Minuten. Ein Inhaber kann auf Team oder Ultra upgraden, damit er weiterläuft."
 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Die Cloud-Nutzung für diesen Zeitraum ist aufgebraucht. Workspaces können nicht starten."

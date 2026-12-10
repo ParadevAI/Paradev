@@ -5125,6 +5125,12 @@ msgstr "Cloudsandboxen"
 msgid "Cloud usage"
 msgstr "Cloudgebruik"
 
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
+msgstr "Het cloudgebruik voor deze periode is bijna op. Deze workspace stopt binnen 30 minuten. Een eigenaar kan meer kopen om hem te laten doordraaien."
+
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
+msgstr "Het cloudgebruik voor deze periode is bijna op. Deze workspace stopt binnen 30 minuten. Een eigenaar kan upgraden naar Team of Ultra om hem te laten doordraaien."
+
 msgid "Cloud usage is not enabled for this organization."
 msgstr "Cloudgebruik is niet ingeschakeld voor deze organisatie."
 
@@ -5136,12 +5142,6 @@ msgstr "Het cloudgebruik voor deze periode is op. Een eigenaar kan meer kopen in
 
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "Het cloudgebruik voor deze periode is op. Een eigenaar kan overstappen op Team of Ultra in Instellingen, Facturering."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "Het cloudgebruik voor deze periode is op. Deze workspace stopt over 10 minuten. Een eigenaar kan meer kopen om hem te laten doordraaien."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Het cloudgebruik voor deze periode is op. Deze workspace stopt over 10 minuten. Een eigenaar kan upgraden naar Team of Ultra om hem te laten doordraaien."
 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Het cloudgebruik voor deze periode is op. Workspaces kunnen niet starten."

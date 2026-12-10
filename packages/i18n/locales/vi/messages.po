@@ -5125,6 +5125,12 @@ msgstr "Sandbox trên cloud"
 msgid "Cloud usage"
 msgstr "Mức sử dụng đám mây"
 
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
+msgstr "Sắp dùng hết mức sử dụng đám mây của kỳ này. Workspace này sẽ dừng trong vòng chưa đến 30 phút. Chủ sở hữu có thể mua thêm để nó tiếp tục chạy."
+
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
+msgstr "Sắp dùng hết mức sử dụng đám mây của kỳ này. Workspace này sẽ dừng trong vòng chưa đến 30 phút. Chủ sở hữu có thể nâng cấp lên Team hoặc Ultra để nó tiếp tục chạy."
+
 msgid "Cloud usage is not enabled for this organization."
 msgstr "Mức sử dụng đám mây chưa được bật cho tổ chức này."
 
@@ -5136,12 +5142,6 @@ msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Chủ s�
 
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Chủ sở hữu có thể nâng cấp lên Team hoặc Ultra trong Cài đặt, Thanh toán."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Workspace này sẽ dừng sau 10 phút. Chủ sở hữu có thể mua thêm để nó tiếp tục chạy."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Workspace này sẽ dừng sau 10 phút. Chủ sở hữu có thể nâng cấp lên Team hoặc Ultra để nó tiếp tục chạy."
 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Đã dùng hết mức sử dụng đám mây của kỳ này. Không thể khởi động workspace."

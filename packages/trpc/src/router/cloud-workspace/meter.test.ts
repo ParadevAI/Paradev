@@ -38,6 +38,13 @@ let boot: Record<string, unknown> | null;
 let openBoots: Record<string, unknown>[] | null;
 let session: BoxSession | null;
 let renewalAllowed: boolean;
+let remaining: number;
+/** Autumn's balance in GB-minutes, with its holds, when a test follows it. */
+let ledger: {
+	balance: number;
+	holds: Map<string, number>;
+	capped: Set<string>;
+} | null;
 let finalizeError: Error | null;
 let duringFinalize: () => void;
 let trackError: Error | null;
@@ -197,6 +204,24 @@ stub(autumnClient, {
 		autumnCalls.push({ method: "check", params });
 		if (renewalError) throw renewalError;
 		const check = params as Parameters<typeof autumnClient.check>[0];
+		if (ledger) {
+			const required = check.requiredBalance ?? 0;
+			const cap = check.lock?.overageBehavior === "cap";
+			const held = cap
+				? Math.min(required, Math.max(0, ledger.balance))
+				: required;
+			const allowed = cap || ledger.balance >= required;
+			if (allowed && check.lock) {
+				ledger.balance -= held;
+				ledger.holds.set(check.lock.lockId, held);
+				if (cap) ledger.capped.add(check.lock.lockId);
+			}
+			return {
+				allowed: allowed && (cap ? held > 0 : true),
+				balance: { remaining: ledger.balance },
+				flag: null,
+			};
+		}
 		if (usageEvents && check.lock && renewalAllowed) {
 			const event = {
 				featureId: check.featureId,
@@ -206,12 +231,18 @@ stub(autumnClient, {
 			reservations.set(check.lock.lockId, event);
 			usageEvents.push(event);
 		}
-		return { allowed: renewalAllowed, balance: { remaining: 0 }, flag: null };
+		const capped = check.lock?.overageBehavior === "cap" && remaining > 0;
+		return {
+			allowed: renewalAllowed || capped,
+			balance: { remaining },
+			flag: null,
+		};
 	},
 	track: async (params: unknown, options?: { headers?: unknown }) => {
 		autumnCalls.push({ method: "track", params, headers: options?.headers });
 		if (trackError) throw trackError;
 		const track = params as Parameters<typeof autumnClient.track>[0];
+		if (ledger) ledger.balance -= track.value ?? 1;
 		if (usageEvents && track.featureId) {
 			usageEvents.push({
 				featureId: track.featureId,
@@ -230,6 +261,17 @@ stub(autumnClient.balances, {
 		const finalize = params as Parameters<
 			typeof autumnClient.balances.finalize
 		>[0];
+		const held = ledger?.holds.get(finalize.lockId);
+		if (ledger && held !== undefined) {
+			const over = (finalize.overrideValue ?? held) - held;
+			ledger.balance -=
+				finalize.action === "release"
+					? -held
+					: ledger.capped.has(finalize.lockId)
+						? Math.min(over, Math.max(0, ledger.balance))
+						: over;
+			ledger.holds.delete(finalize.lockId);
+		}
 		const reservation = reservations.get(finalize.lockId);
 		if (usageEvents && reservation) {
 			const finalValue =
@@ -301,6 +343,8 @@ beforeEach(() => {
 		hitSessionCap: false,
 	};
 	renewalAllowed = true;
+	remaining = 0;
+	ledger = null;
 	finalizeError = null;
 	duringFinalize = () => {};
 	trackError = null;
@@ -505,17 +549,24 @@ describe("settleBoot", () => {
 		expect(await settleBoot("boot_1")).toBe("closed");
 	});
 
-	test("a box refused at the spend cap is warned and given ten minutes, not stopped", async () => {
+	test("a box refused its next 30 minutes holds what is left under a new lock and is stopped when that runs out", async () => {
 		renewalAllowed = false;
+		remaining = 20 * 16;
 		expect(await settleBoot("boot_1")).toBe("warned");
 		expect(stopped).toEqual([]);
+		expect(
+			autumnCalls.filter((call) => call.method === "check").at(-1)?.params,
+		).toMatchObject({
+			requiredBalance: 320,
+			lock: { lockId: "boot_1:2", overageBehavior: "cap" },
+		});
+		expect(writes).toContainEqual(
+			expect.objectContaining({ lockSeq: 2, lockOpen: true }),
+		);
 		const stopAt = writes.find((write) => "usageStopAt" in write)
 			?.usageStopAt as Date;
-		expect(stopAt.getTime() - Date.now()).toBeGreaterThan(9 * MINUTE);
-		expect(delayedSettles).toEqual([600]);
-		expect(writes).toContainEqual(
-			expect.objectContaining({ lockSeq: 1, lockOpen: false }),
-		);
+		expect((stopAt.getTime() - Date.now()) / MINUTE).toBeCloseTo(20, 1);
+		expect(delayedSettles).toEqual([1200]);
 	});
 
 	test("a closed boot keeps the reason its stop site wrote, or is unknown", async () => {
@@ -565,16 +616,15 @@ describe("settleBoot", () => {
 
 	test("a box stopped at the spend cap ends its boot as usage_limit", async () => {
 		renewalAllowed = false;
-		usageStopAt = new Date(NOW - MINUTE);
 		await settleBoot("boot_1");
 		expect(endedBoots).toEqual([
 			["ws_1", { sessionId: "session_1", reason: "usage_limit" }],
 		]);
 	});
 
-	test("a box still refused once its grace ends is stopped, recorded asleep for the session it stopped, and the warning cleared", async () => {
+	test("a box refused with nothing left is stopped at once, recorded asleep for the session it stopped, and the warning cleared", async () => {
 		renewalAllowed = false;
-		usageStopAt = new Date(NOW - MINUTE);
+		usageStopAt = new Date(NOW + 5 * MINUTE);
 		expect(await settleBoot("boot_1")).toBe("stopped");
 		expect(stopped).toEqual(["ws-box"]);
 		expect(recordedAsleep).toEqual([["ws_1", { sessionId: "session_1" }]]);
@@ -1048,6 +1098,48 @@ describe("Autumn attribution and Vercel runtime parity", () => {
 	test("a boot records the call that authorized it", async () => {
 		await reserve();
 		expect(writes[0]).toMatchObject({ origin: "wake" });
+	});
+});
+
+describe("the last minutes of a balance", () => {
+	stub(billing, { ensureAutumnCustomer: async () => ({ id: "org_1" }) });
+
+	test("20 minutes left: the box starts, holds the 20 minutes, stops at their end, and the balance ends at 0", async () => {
+		ledger = { balance: 20 * 16, holds: new Map(), capped: new Set() };
+		await assertMayBoot("org_1", 8);
+		const { bootId } = await authorizeBoot(
+			{
+				organizationId: "org_1",
+				cloudWorkspaceId: "ws_1",
+				createdByUserId: "user_1",
+				memoryMb: 16_384,
+				vcpus: 8,
+				origin: "wake",
+				traceId: "trace_1",
+			},
+			{ billingEnabled: true },
+		);
+		expect(ledger.holds.get(`${bootId}:1`)).toBe(320);
+		expect(ledger.balance).toBe(0);
+		const stopAt = writes.find((write) => "usageStopAt" in write)
+			?.usageStopAt as Date;
+		expect((stopAt.getTime() - Date.now()) / MINUTE).toBeCloseTo(20, 1);
+		expect(delayedSettles).toEqual([1200]);
+
+		usageStopAt = new Date(NOW - MINUTE);
+		boxRunning = true;
+		boot = { ...boot, id: bootId, lockSeq: 1, finalizedThrough: null };
+		session = {
+			...(session as BoxSession),
+			startedAt: NOW - MINUTE - 20 * MINUTE - 5_000,
+		};
+		expect(await settleBoot(bootId as string)).toBe("closed");
+		expect(stopped).toEqual(["ws-box"]);
+		expect(endedBoots).toEqual([
+			["ws_1", { sessionId: "session_1", reason: "usage_limit" }],
+		]);
+		expect(autumnCalls.some((call) => call.method === "track")).toBe(false);
+		expect(ledger.balance).toBe(0);
 	});
 });
 

@@ -5125,6 +5125,12 @@ msgstr "Sandbox cloud"
 msgid "Cloud usage"
 msgstr "Penggunaan cloud"
 
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
+msgstr "Penggunaan cloud untuk periode ini hampir habis. Workspace ini berhenti dalam kurang dari 30 menit. Pemilik dapat membeli lagi agar tetap berjalan."
+
+msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
+msgstr "Penggunaan cloud untuk periode ini hampir habis. Workspace ini berhenti dalam kurang dari 30 menit. Pemilik dapat upgrade ke Team atau Ultra agar tetap berjalan."
+
 msgid "Cloud usage is not enabled for this organization."
 msgstr "Penggunaan cloud tidak diaktifkan untuk organisasi ini."
 
@@ -5136,12 +5142,6 @@ msgstr "Penggunaan cloud untuk periode ini sudah habis. Pemilik dapat membeli la
 
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "Penggunaan cloud untuk periode ini sudah habis. Pemilik dapat upgrade ke Team atau Ultra di Pengaturan, Penagihan."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "Penggunaan cloud untuk periode ini sudah habis. Workspace ini berhenti dalam 10 menit. Pemilik dapat membeli lagi agar tetap berjalan."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Penggunaan cloud untuk periode ini sudah habis. Workspace ini berhenti dalam 10 menit. Pemilik dapat upgrade ke Team atau Ultra agar tetap berjalan."
 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Penggunaan cloud untuk periode ini sudah habis. Workspace tidak dapat dimulai."

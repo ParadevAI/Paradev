@@ -22,11 +22,11 @@ export function CloudUsageStoppingBanner() {
 				canBuy
 					? t({
 							message:
-								"Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running.",
+								"Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running.",
 						})
 					: t({
 							message:
-								"Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running.",
+								"Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running.",
 						})
 			}
 			actions={
