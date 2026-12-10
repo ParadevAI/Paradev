@@ -51,3 +51,27 @@ export const NoTitleNoOutput: Story = {
 		}),
 	},
 };
+
+/** An MCP call from a known plugin: its brand mark and the bare tool name. */
+export const McpPlugin: Story = {
+	args: {
+		item: toolCall("tool-mcp-linear", {
+			title: "mcp__linear__get_issue",
+			toolKind: "other",
+			toolName: "mcp__linear__get_issue",
+			mcpServer: { name: "linear", tool: "get_issue" },
+		}),
+	},
+};
+
+/** An MCP server with no brand mark keeps the generic icon and names the server. */
+export const McpUnknownServer: Story = {
+	args: {
+		item: toolCall("tool-mcp-internal", {
+			title: "mcp__acme-tools__lookup_order",
+			toolKind: "other",
+			toolName: "mcp__acme-tools__lookup_order",
+			mcpServer: { name: "acme-tools", tool: "lookup_order" },
+		}),
+	},
+};
