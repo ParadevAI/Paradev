@@ -46,7 +46,7 @@ const scheduledJobs: Record<
 		run: () => queueDailyBuilds(),
 		productionOnly: true,
 	},
-	// A preview shares production's database but not its Vercel project, so it cannot see these boxes.
+	// A preview uses production's database and Vercel project: it would fork the same boxes again.
 	"cloud-workspace-snapshot-renewal": {
 		cron: "45 6 * * *",
 		run: () => renewExpiringSnapshots(),

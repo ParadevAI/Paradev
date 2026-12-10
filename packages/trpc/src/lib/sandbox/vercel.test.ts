@@ -30,6 +30,7 @@ import {
 	promoteSandboxToEnvironment,
 	provisionOnDrive,
 	provisionSandbox,
+	renewSavedSnapshot,
 	type SandboxClaim,
 	SandboxCrashedError,
 	SandboxNotReadyError,
@@ -1534,4 +1535,33 @@ test("in the drive layout a home claim file is written to the drive; other paths
 	expect(claimFileWrites(files, undefined)).toEqual(
 		files.map((file) => ({ ...file, mode: 0o644 })),
 	);
+});
+
+describe("renewSavedSnapshot", () => {
+	const forkParams: Array<Parameters<typeof Sandbox.fork>[0]> = [];
+	const deleted: string[] = [];
+	stub(Sandbox, {
+		fork: async (params: Parameters<typeof Sandbox.fork>[0]) => {
+			forkParams.push(params);
+			throw new Error("fork aborted after the server made it");
+		},
+		get: async ({ name }: { name: string }) => ({
+			delete: async () => void deleted.push(name),
+		}),
+	});
+
+	test("forks with no persistence, no network and internal tags, and deletes the fork when the fork call throws", async () => {
+		await expect(renewSavedSnapshot("ws-saved")).rejects.toThrow(
+			"fork aborted",
+		);
+		const [params] = forkParams;
+		expect(params).toMatchObject({
+			sourceSandbox: "ws-saved",
+			persistent: false,
+			networkPolicy: "deny-all",
+			tags: { kind: "internal" },
+		});
+		expect(params?.signal).toBeInstanceOf(AbortSignal);
+		expect(deleted).toEqual([params?.name ?? "missing"]);
+	});
 });

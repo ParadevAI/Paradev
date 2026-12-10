@@ -196,17 +196,35 @@ export async function savedSnapshotExpiry(name: string): Promise<Date | null> {
 	return snapshot.status === "created" ? (snapshot.expiresAt ?? null) : null;
 }
 
-/** Restoring a snapshot into a fork renews its expiry. The fork runs nothing and is deleted. */
+const RENEW_STEP_MS = 30_000;
+
+/** Restoring a snapshot into a fork renews its expiry. The fork runs nothing and is deleted, also when the fork call fails. */
 export async function renewSavedSnapshot(name: string): Promise<void> {
-	const fork = await Sandbox.fork({
-		...credentials(),
-		sourceSandbox: name,
-		persistent: false,
-		networkPolicy: "deny-all",
-		timeout: 60_000,
-		tags: sandboxTags({ kind: SANDBOX_KINDS.internal }),
-	});
-	await fork.delete();
+	const forkName = `renew-${Date.now().toString(36)}-${name}`;
+	let fork: NonResumingSandbox | null = null;
+	try {
+		fork = await Sandbox.fork({
+			...credentials(),
+			sourceSandbox: name,
+			name: forkName,
+			persistent: false,
+			networkPolicy: "deny-all",
+			timeout: 60_000,
+			tags: sandboxTags({ kind: SANDBOX_KINDS.internal }),
+			signal: AbortSignal.timeout(RENEW_STEP_MS),
+		});
+	} finally {
+		fork ??= await Sandbox.get({
+			...credentials(),
+			name: forkName,
+			resume: false,
+			signal: AbortSignal.timeout(RENEW_STEP_MS),
+		}).catch((error) => {
+			if (isNotFound(error)) return null;
+			throw error;
+		});
+		await fork?.delete({ signal: AbortSignal.timeout(RENEW_STEP_MS) });
+	}
 }
 
 export interface SandboxEnvironment {
