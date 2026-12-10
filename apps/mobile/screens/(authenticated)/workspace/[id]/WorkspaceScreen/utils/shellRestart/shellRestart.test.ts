@@ -30,3 +30,12 @@ test("a restart the host never lists within the bound is released; one it lists 
 		idleShellRestart,
 	);
 });
+
+test("a new wake clears the given-up shell, so a second sleep and wake tries the restart again", () => {
+	const gaveUp = shellRestart(started, { type: "failed", id: "shell-1" });
+	const rewoken = shellRestart(gaveUp, { type: "wake" });
+	expect(rewoken).toEqual(idleShellRestart);
+	expect(shellToRestart({ ...woken, abandoned: rewoken.abandoned })).toBe(
+		"shell-1",
+	);
+});

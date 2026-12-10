@@ -338,6 +338,8 @@ export function WorkspaceScreen() {
 	const openingCandidate =
 		pickedTerminalId ?? params.tab ?? rememberedTerminalId ?? null;
 	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
+	if (wakingFromIdle && restart.abandoned !== null)
+		dispatchRestart({ type: "wake" });
 	const deadShell = shellToRestart({
 		afterWake: wakeSettling,
 		listed,
