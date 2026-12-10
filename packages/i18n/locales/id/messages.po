@@ -19401,6 +19401,10 @@ msgstr "Sesi berakhir"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Sesi berakhir. Tekan Enter untuk memulai shell baru."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Batas sesi"
+
 msgid "Session name"
 msgstr "Nama sesi"
 

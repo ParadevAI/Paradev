@@ -28,4 +28,8 @@ export const END_BADGES: Record<
 	failed: { label: msg({ message: "Could not start" }), tone: "bad" },
 	released: { label: msg({ message: "Released before use" }), tone: "idle" },
 	crashed: { label: msg({ message: "Crashed" }), tone: "bad" },
+	session_limit: {
+		label: msg({ message: "Session limit", context: "cloud workspace boot" }),
+		tone: "idle",
+	},
 };

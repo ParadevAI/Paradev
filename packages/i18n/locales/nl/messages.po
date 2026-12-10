@@ -19401,6 +19401,10 @@ msgstr "Sessie beëindigd"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Sessie beëindigd. Druk op Enter om een nieuwe shell te starten."
 
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Sessielimiet"
+
 msgid "Session name"
 msgstr "Sessienaam"
 
