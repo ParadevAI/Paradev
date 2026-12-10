@@ -340,3 +340,19 @@ test("a link into a bundle tree where the old image had a file is the user's cha
 	expect(upper).toBe("usr usr/bin usr/bin/tool");
 	expect(dropped).toBe("");
 });
+
+test("a file the bundle installed after the old image was baked follows today's image; a file with no sidecar still conflicts", () => {
+	const tool = "usr/local/bin/superset-overlay-root";
+	const { upper, report } = fixture(
+		"bundle-file-new",
+		(box) =>
+			write(box, `${tool}=bundleA ${tool}.hash=ha usr/local/bin/plain=mine`),
+		(image) =>
+			write(
+				join(dirname(image), "today"),
+				`${tool}=bundleB ${tool}.hash=hb usr/local/bin/plain=today`,
+			),
+	);
+	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/plain");
+	expect(report.conflicts).toEqual(["/usr/local/bin/plain"]);
+});

@@ -175,11 +175,12 @@ def info_of(p):
     return os.path.basename(p).rsplit(".", 1)[0].split(":")[0]
 
 
-def bundle_file(prefix, p, old):
+def bundle_file(prefix, p, new):
     """A file setup apply-rootfs installed, or its .hash: it is what the box's last bundle shipped,
-    and the wake's bundle installs its own over it."""
+    and the wake's bundle installs its own over it. An image baked before the bundle shipped the
+    file does not have it, so the sidecar on the box or in today's image decides."""
     tool = p[:-len(".hash")] if p.endswith(".hash") else p
-    return tool in old and os.path.isfile(prefix + tool + ".hash")
+    return os.path.isfile(prefix + tool + ".hash") or tool + ".hash" in new
 
 
 def into_bundle(p, what):
@@ -213,7 +214,7 @@ def diff(root, m):
         if p == STATUS or old.get(p) == e or new.get(p) == e:
             continue
         was_link = old.get(p, "|||").split("|")[3].startswith("l:")
-        if (was_link and into_bundle(p, kinds[p])) or bundle_file(prefix, p, old):
+        if (was_link and into_bundle(p, kinds[p])) or bundle_file(prefix, p, new):
             bundle_links.append(p)
             continue
         changed.append(p)
