@@ -126,7 +126,7 @@ export function useCloudOnboardingGate({
 			return pickCloudOnboardingSteps({
 				onboarded,
 				githubAppInstalled,
-				accountsFailed: accounts.isError,
+				accountsFailed: accounts.isError && !agent?.builtIn,
 				isAgentReady,
 			});
 		},

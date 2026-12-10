@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { CommandTerminal } from "renderer/routes/_authenticated/components/CommandTerminal";
 import {
@@ -65,7 +65,16 @@ export function AgentAccountStep({
 		setError(null);
 	}, []);
 
+	const mounted = useRef(true);
+	useEffect(
+		() => () => {
+			mounted.current = false;
+		},
+		[],
+	);
+
 	const accountSaved = (agent: string, picked: AgentAccountMethod) => {
+		if (!mounted.current) return;
 		onAccountAdded({ agent, method: picked });
 		if (agent === agentId) {
 			onContinue();

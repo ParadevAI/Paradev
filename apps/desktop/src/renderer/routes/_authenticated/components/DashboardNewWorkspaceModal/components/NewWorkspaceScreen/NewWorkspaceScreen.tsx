@@ -410,7 +410,9 @@ export function NewWorkspaceScreen({
 			: undefined,
 	});
 	const [sendAfterOnboarding, setSendAfterOnboarding] = useState(false);
-	const [heldSend, setHeldSend] = useState(false);
+	const [heldSend, setHeldSend] = useState<{ fromOnboarding: boolean } | null>(
+		null,
+	);
 	const isCloudTargetLoading =
 		environmentsQuery.isLoading || github.isLoading || !areProjectsReady;
 	const [isCreatingEnvironment, setIsCreatingEnvironment] = useState(false);
@@ -1053,7 +1055,7 @@ export function NewWorkspaceScreen({
 							}),
 						);
 					}
-					setHeldSend(true);
+					setHeldSend({ fromOnboarding });
 					return;
 				}
 				if (next === "stop") return;
@@ -1111,12 +1113,12 @@ export function NewWorkspaceScreen({
 	useEffect(() => {
 		if (!heldSend) return;
 		if (!isCloudHost) {
-			setHeldSend(false);
+			setHeldSend(null);
 			return;
 		}
 		if (isCloudTargetLoading || onboarding.isWaiting(selectedAgent)) return;
-		setHeldSend(false);
-		handleSubmit();
+		setHeldSend(null);
+		handleSubmit(heldSend);
 	}, [
 		heldSend,
 		isCloudHost,
