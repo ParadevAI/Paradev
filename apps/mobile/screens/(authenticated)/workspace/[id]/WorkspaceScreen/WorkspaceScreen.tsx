@@ -32,7 +32,14 @@ import {
 	SquareTerminal,
 	TriangleAlert,
 } from "lucide-react-native";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useMemo,
+	useReducer,
+	useRef,
+	useState,
+} from "react";
 import type { ViewInstance } from "react-native";
 import {
 	ActivityIndicator,
@@ -162,6 +169,7 @@ import {
 } from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
 import { sessionsListed } from "./utils/sessionsListed";
+import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
 import { storedChatShown } from "./utils/storedChatShown";
 import { wakeLanded } from "./utils/wakeLanded";
@@ -329,6 +337,7 @@ export function WorkspaceScreen() {
 	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
 	const openingCandidate =
 		pickedTerminalId ?? params.tab ?? rememberedTerminalId ?? null;
+	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
 	const deadShell = shellToRestart({
 		afterWake: wakeSettling,
 		listed,
@@ -336,13 +345,14 @@ export function WorkspaceScreen() {
 		rememberedTerminalId,
 		rememberedKind,
 		rows,
+		abandoned: restart.abandoned,
 	});
-	const [restartedShell, setRestartedShell] = useState<string | null>(null);
+	const restartedShell = restart.restarting;
 	if (
 		restartedShell !== null &&
 		rows.some((row) => row.terminalId === restartedShell)
 	)
-		setRestartedShell(null);
+		dispatchRestart({ type: "listed", id: restartedShell });
 	const restartingShell =
 		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
 	const activeTerminalId = useMemo(() => {
@@ -803,11 +813,21 @@ export function WorkspaceScreen() {
 
 	useEffect(() => {
 		if (!deadShell || !hostUrl || !id) return;
-		setRestartedShell(deadShell);
+		dispatchRestart({ type: "start", id: deadShell });
 		getHostServiceClientByUrl(hostUrl)
 			.terminal.createSession.mutate({ workspaceId: id, terminalId: deadShell })
-			.then(invalidateTerminals, () => setRestartedShell(null));
+			.then(invalidateTerminals, () =>
+				dispatchRestart({ type: "failed", id: deadShell }),
+			);
 	}, [deadShell, hostUrl, id, invalidateTerminals]);
+	useEffect(() => {
+		if (!restartedShell) return;
+		const timer = setTimeout(
+			() => dispatchRestart({ type: "lapsed", id: restartedShell }),
+			WAKE_SETTLE_MS,
+		);
+		return () => clearTimeout(timer);
+	}, [restartedShell]);
 
 	const endFresh = useCallback(
 		() => router.setParams({ fresh: undefined }),

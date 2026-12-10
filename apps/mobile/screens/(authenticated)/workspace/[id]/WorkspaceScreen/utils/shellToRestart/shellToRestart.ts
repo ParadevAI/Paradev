@@ -8,6 +8,7 @@ export function shellToRestart({
 	rememberedTerminalId,
 	rememberedKind,
 	rows,
+	abandoned = null,
 }: {
 	afterWake: boolean;
 	listed: boolean;
@@ -15,8 +16,10 @@ export function shellToRestart({
 	rememberedTerminalId: string | undefined;
 	rememberedKind: SessionTabKind | undefined;
 	rows: readonly { terminalId: string }[];
+	abandoned?: string | null;
 }): string | null {
 	if (!afterWake || !listed || candidate === null) return null;
+	if (candidate === abandoned) return null;
 	if (candidate !== rememberedTerminalId || rememberedKind !== "terminal")
 		return null;
 	return rows.some((row) => row.terminalId === candidate) ? null : candidate;
