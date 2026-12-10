@@ -94,7 +94,6 @@ interface ChatSessionViewProps {
 		diffstat: PullRequestDiffstat | null;
 	};
 	onOpenPullRequests?: () => void;
-	/** The box has just woken: keep one loader up, with no delay, until the chat is loaded and drawn. */
 	afterWake?: boolean;
 }
 
@@ -451,12 +450,16 @@ export const ChatSessionView = forwardRef<
 		],
 	);
 
+	const [rowsShown, setRowsShown] = useState(false);
 	const loader = chatLoader({
 		rows: textRows.length,
 		drawn: listLoaded || placeholder !== undefined,
+		shown: rowsShown,
 		loading: !loaded || chat.history === "retrying" || starting,
 		afterWake,
 	});
+	if (listLoaded && textRows.length > 0 && !loader.hidden && !rowsShown)
+		setRowsShown(true);
 	const tapHandlers = useTapHandlers(onTap);
 	const columnInset = useColumnInset(16);
 

@@ -14,7 +14,6 @@ export function ChatLoadState({
 }: {
 	empty: boolean;
 	loading: boolean;
-	/** Takes over from another loader, so it shows without the slow-load delay. */
 	immediate?: boolean;
 }) {
 	const { t } = useLingui();
