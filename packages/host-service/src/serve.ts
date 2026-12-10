@@ -1,7 +1,9 @@
 import { join } from "node:path";
 import { serve } from "@hono/node-server";
 import { moveLegacyAppHome } from "@superset/agent-setup/legacy-home-move";
+import { getHostId } from "@superset/shared/host-info";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
+import { PUBLISH_PAYLOAD_VERSION } from "@superset/trpc/leaderboard-schema";
 import { createApp } from "./app";
 import { getSupervisor, startDaemonBootstrap } from "./daemon";
 import { env } from "./env";
@@ -21,6 +23,10 @@ import {
 } from "./runtime/boot-stamps";
 import { readSandboxBoxResources } from "./runtime/box-resources";
 import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
+import {
+	buildLeaderboardPayload,
+	startLeaderboardPublisher,
+} from "./runtime/leaderboard-publisher";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
 import { startSandboxAgentStatusReporter } from "./runtime/sandbox-agent-status";
 import { startSandboxBoxPressureReporter } from "./runtime/sandbox-box-pressure";
@@ -195,6 +201,17 @@ async function main(): Promise<void> {
 
 		startTerminalReaper(db);
 		startVitalsLog();
+		startLeaderboardPublisher({
+			participating: async () =>
+				(await api.leaderboard.participating.query()).participating,
+			buildPayload: (days) => buildLeaderboardPayload(db, days),
+			publish: (batch) =>
+				api.leaderboard.publish.mutate({
+					payloadVersion: PUBLISH_PAYLOAD_VERSION,
+					hostId: getHostId(),
+					...batch,
+				}),
+		});
 		// A cloud workspace created with an agent starts it now: the pty daemon
 		// and event bus are up, and a person opening the workspace sees the
 		// agent's terminal the way they would on their own machine.
