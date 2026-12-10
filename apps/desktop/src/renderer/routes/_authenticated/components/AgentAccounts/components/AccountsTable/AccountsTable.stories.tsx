@@ -46,6 +46,25 @@ const workAccount: UsageAccount = {
 	isDefault: true,
 };
 
+const weeklyOnlyAccount: UsageAccount = {
+	...workAccount,
+	windows: [
+		{
+			id: "seven_day",
+			label: "Weekly",
+			usedPercent: 14,
+			resetsAt: new Date("2026-11-05T15:00:00Z"),
+		},
+	],
+};
+
+const staleAccount: UsageAccount = {
+	...personalAccount,
+	status: "token_stale",
+	statusDetail: "Refreshes when Claude Code next runs.",
+	windows: [],
+};
+
 const meta = {
 	component: AccountsTable,
 	args: {
@@ -77,5 +96,13 @@ export const LastAccountFocused: Story = {
 		await expect(rowStyle.borderBottomRightRadius).toBe(
 			rowStyle.borderBottomLeftRadius,
 		);
+	},
+};
+
+export const StaleLogin: Story = {
+	args: { accounts: [weeklyOnlyAccount, staleAccount] },
+	play: async ({ canvasElement }) => {
+		const status = within(canvasElement).getByText("Refreshes on next run");
+		await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth);
 	},
 };

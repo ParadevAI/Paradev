@@ -20042,6 +20042,12 @@ msgstr "Hai effettuato l'accesso come <0>{userName}</0>"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Accesso effettuato solo su questo computer. Aggiungi l'account per usarlo negli spazi di lavoro cloud."
 
+msgid "signed in through Paradev as {account}"
+msgstr "accesso effettuato tramite Paradev come {account}"
+
+msgid "Signed in through Paradev as {account}"
+msgstr "Accesso effettuato tramite Paradev come {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Accesso effettuato, ma {label} non si è riavviato."
 

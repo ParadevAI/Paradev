@@ -20036,6 +20036,12 @@ msgstr "Ви ввійшли як <0>{userName}</0>"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Вхід виконано лише на цьому комп’ютері. Додайте обліковий запис, щоб використовувати його в хмарних робочих просторах."
 
+msgid "signed in through Paradev as {account}"
+msgstr "вхід виконано через Paradev як {account}"
+
+msgid "Signed in through Paradev as {account}"
+msgstr "Вхід виконано через Paradev як {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Вхід виконано, але {label} не перезапустився."
 

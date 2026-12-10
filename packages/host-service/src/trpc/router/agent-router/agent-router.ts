@@ -1,4 +1,5 @@
 import { AGENT_ROUTER_URL } from "@superset/shared/constants";
+import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import { callRouter, type RouterCaller } from "./client";
@@ -72,6 +73,34 @@ async function added(
 	);
 	await syncAfterAdd(target, result.account);
 	return result;
+}
+
+/** The router answers with no account, so the account is read first: a failed read changes nothing. */
+export async function makeRouterAccountDefault(
+	target: RouterCaller,
+	id: string,
+): Promise<{ account: RouterAccount }> {
+	const account = (await listAndSyncRouterAccounts(target)).find(
+		(candidate) => candidate.id === id,
+	);
+	if (!account) {
+		throw new TRPCError({
+			code: "NOT_FOUND",
+			message: "This account is no longer in Paradev.",
+		});
+	}
+	const result = await callRouter<{ account?: RouterAccount }>(
+		target,
+		`/v1/accounts/${id}/default`,
+		{ method: "POST" },
+	);
+	if (account.agent !== "pdev") await clearLocalDefault(account.agent);
+	const synced = (await syncAfterChange(target)).find(
+		(candidate) => candidate.id === id,
+	);
+	return {
+		account: synced ?? result.account ?? { ...account, isDefault: true },
+	};
 }
 
 async function changed<T>(
@@ -152,18 +181,9 @@ export const agentRouterRouter = router({
 
 	setDefault: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
-		.mutation(async ({ ctx, input }) => {
-			const result = await changed(ctx, (target) =>
-				callRouter<{ account: RouterAccount }>(
-					target,
-					`/v1/accounts/${input.id}/default`,
-					{ method: "POST" },
-				),
-			);
-			const { agent } = result.account;
-			if (agent !== "pdev") await clearLocalDefault(agent);
-			return result;
-		}),
+		.mutation(({ ctx, input }) =>
+			makeRouterAccountDefault(caller(ctx), input.id),
+		),
 
 	refreshQuota: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))

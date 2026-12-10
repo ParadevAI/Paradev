@@ -20042,6 +20042,12 @@ msgstr "Sesión iniciada como <0>{userName}</0>"
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Sesión iniciada solo en este equipo. Añade la cuenta para usarla en los espacios de trabajo en la nube."
 
+msgid "signed in through Paradev as {account}"
+msgstr "sesión iniciada a través de Paradev como {account}"
+
+msgid "Signed in through Paradev as {account}"
+msgstr "Sesión iniciada a través de Paradev como {account}"
+
 msgid "Signed in, but {label} did not restart."
 msgstr "Sesión iniciada, pero {label} no se reinició."
 

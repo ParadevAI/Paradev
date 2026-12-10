@@ -6,6 +6,7 @@ import { mergeRouterAccounts } from "../../utils/routerUsageAccounts";
 import {
 	type AccountAgent,
 	isManagedAgent,
+	visibleQuotaAgents,
 } from "../../utils/visibleQuotaAgents";
 
 export function useAgentAccountRows(hostUrl: string | null) {
@@ -23,6 +24,11 @@ export function useAgentAccountRows(hostUrl: string | null) {
 				: [],
 			routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
 		);
+	const accounts = visibleQuotaAgents(localAccounts).flatMap((agent) =>
+		isManagedAgent(agent)
+			? accountsFor(agent)
+			: localAccounts.filter((account) => account.agent === agent),
+	);
 
 	const refresh = () => {
 		setIsRefreshing(true);
@@ -37,6 +43,7 @@ export function useAgentAccountRows(hostUrl: string | null) {
 		quotaQuery,
 		routerQuery,
 		localAccounts,
+		accounts,
 		accountsFor,
 		refresh,
 		isRefreshing,
