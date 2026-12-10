@@ -599,7 +599,11 @@ export async function provisionOnDrive(args: {
 }> {
 	const clock = args.clock ?? systemClock;
 	const drive = args.claim.workspaceDrive;
-	if (!(await waitForDriveDetached(drive, clock, args.name))) {
+	const detached = await Sentry.startSpan(
+		{ name: "wait for drive", op: "sandbox" },
+		() => waitForDriveDetached(drive, clock, args.name),
+	);
+	if (!detached) {
 		const holder = (await findDrive(drive))?.currentSandboxName;
 		const status = holder && ((await getSandbox(holder))?.status ?? "gone");
 		throw new CloudWorkspaceNotStartedError(
