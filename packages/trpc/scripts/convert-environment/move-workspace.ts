@@ -35,7 +35,14 @@ import {
 	imageDigest,
 	unlessMissing,
 } from "./box";
-import { checkOnFork, goldenFacts, manifestOf, moveOnto } from "./convert";
+import {
+	checkOnFork,
+	goldenFacts,
+	manifestOf,
+	manifestScriptSha,
+	moveOnto,
+	tagDigest,
+} from "./convert";
 import { ManifestCache } from "./manifest-cache";
 import { newRunId, runPrefix } from "./names";
 import { loadEnvironment } from "./record";
@@ -278,7 +285,7 @@ async function move(id: string): Promise<number> {
 	};
 	try {
 		log(
-			`run ${runId}  ${flags.apply ? `--apply onto ${drive}` : "test run"}  base cache ${cache ? (cache.disabled ? "disabled" : (cache.today()?.slice(7, 19) ?? "empty")) : "off"}`,
+			`run ${runId}  ${flags.apply ? `--apply onto ${drive}` : "test run"}  base cache ${cache ? (cache.disabled ? "disabled" : "on") : "off"}`,
 		);
 		await run.make(() =>
 			Drive.getOrCreate({
@@ -306,10 +313,13 @@ async function move(id: string): Promise<number> {
 			conf: conf(sha, overlay),
 		});
 		const plain = await base(wakeBundle, false);
+		const script = await manifestScriptSha();
 		const keyOf = (image: string) => ({
 			digest: image,
 			bundleSha: wakeBundle,
 			agents: plain.agents,
+			region,
+			script,
 		});
 		const bootBase = (role: string, image?: string) =>
 			manifestOf(
@@ -322,14 +332,9 @@ async function move(id: string): Promise<number> {
 			cache
 				? cache.get(keyOf(image), () => bootBase(role, image))
 				: bootBase(role, image);
-		const pinned = cache?.today();
+		const tag = cache ? await tagDigest(run, name("tag"), region) : null;
 		const [today, old] = await Promise.all([
-			pinned
-				? cached("new", pinned)
-				: bootBase("new").then((made) => {
-						cache?.put(keyOf(made.digest), made, true);
-						return made;
-					}),
+			tag ? cached("new", tag) : bootBase("new"),
 			cached("base", digest),
 		]);
 		const { moved, packages, dropped } = await moveOnto(src, old, today, false);

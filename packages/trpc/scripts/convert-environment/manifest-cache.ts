@@ -35,15 +35,30 @@ function firstDifference(made: Manifest, cached: Manifest): string {
 	return `first at ${(fresh[at] ?? kept[at] ?? "").split("\t")[0]}`;
 }
 
+/**
+ * What a base boot puts in its manifest. The boot's organization, repository and branch are not
+ * in it: they reach only /etc/superset and /workspace, which the manifest skips.
+ */
 export type CacheKey = {
 	digest: string;
 	bundleSha: string;
 	agents: string | null;
+	region: string;
+	/** sha256 of rootdiff.py, which writes the manifest. */
+	script: string;
 };
 
-export const cacheKey = ({ digest, bundleSha, agents }: CacheKey) =>
+export const cacheKey = (key: CacheKey) =>
 	new Bun.CryptoHasher("sha256")
-		.update(`${digest} ${bundleSha} ${agents ?? "-"}`)
+		.update(
+			[
+				key.digest,
+				key.bundleSha,
+				key.agents ?? "-",
+				key.region,
+				key.script,
+			].join(" "),
+		)
 		.digest("hex");
 
 /** Base manifests shared by the runs of one batch dir; parallel runs write by rename. */
@@ -67,23 +82,11 @@ export class ManifestCache {
 		return existsSync(this.file("disabled"));
 	}
 
-	/** The digest the image tag had when the batch first booted it. */
-	today(): string | null {
-		return existsSync(this.file("today"))
-			? readFileSync(this.file("today"), "utf8").trim()
-			: null;
-	}
-
-	put(key: CacheKey, manifest: Manifest, pinToday = false): void {
+	put(key: CacheKey, manifest: Manifest): void {
 		if (this.disabled) return;
 		const id = cacheKey(key);
 		this.write(`${id}.status`, manifest.status);
 		this.write(`${id}.tsv`, manifest.tsv);
-		if (pinToday) {
-			try {
-				writeFileSync(this.file("today"), manifest.digest, { flag: "wx" });
-			} catch {}
-		}
 	}
 
 	async get(key: CacheKey, fresh: () => Promise<Manifest>): Promise<Manifest> {
