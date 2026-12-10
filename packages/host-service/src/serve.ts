@@ -317,6 +317,6 @@ process.on("SIGTERM", () => stopOnSignal("SIGTERM"));
 void main().catch(async (error) => {
 	if (stopping.signal.aborted) return;
 	stopping.abort();
-	console.error("[host-service] Failed to start:", caught(error));
+	console.error("[host-service] Failed to start:", error);
 	await shutdown("startup failure", () => captureFatalStartupError(error));
 });

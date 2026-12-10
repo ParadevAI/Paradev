@@ -1,5 +1,3 @@
-import { caught } from "./runtime/box-log-filter";
-
 interface StandaloneShutdownOptions {
 	stopServing: () => Promise<void>;
 	dispose: () => Promise<void>;
@@ -70,7 +68,7 @@ export function createStandaloneShutdown({
 			try {
 				await cleanup?.();
 			} catch (error) {
-				log("[host-service] shutdown step failed:", name, caught(error));
+				log("[host-service] shutdown step failed:", name, { error });
 			}
 		}
 		if (finished) return;
