@@ -5125,12 +5125,6 @@ msgstr "클라우드 샌드박스"
 msgid "Cloud usage"
 msgstr "클라우드 사용량"
 
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
-msgstr "이번 기간의 클라우드 사용량을 거의 모두 사용했습니다. 이 워크스페이스는 30분 안에 중지됩니다. 소유자가 더 구매하면 계속 실행할 수 있습니다."
-
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "이번 기간의 클라우드 사용량을 거의 모두 사용했습니다. 이 워크스페이스는 30분 안에 중지됩니다. 소유자가 Team 또는 Ultra로 업그레이드하면 계속 실행할 수 있습니다."
-
 msgid "Cloud usage is not enabled for this organization."
 msgstr "이 조직에는 클라우드 사용량이 켜져 있지 않습니다."
 

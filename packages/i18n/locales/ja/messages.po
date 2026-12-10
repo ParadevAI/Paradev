@@ -5125,12 +5125,6 @@ msgstr "クラウドサンドボックス"
 msgid "Cloud usage"
 msgstr "クラウド使用量"
 
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
-msgstr "この期間のクラウド使用量がまもなく上限に達します。このワークスペースは 30 分以内に停止します。オーナーが追加購入すれば実行を続けられます。"
-
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "この期間のクラウド使用量がまもなく上限に達します。このワークスペースは 30 分以内に停止します。オーナーが Team または Ultra にアップグレードすれば実行を続けられます。"
-
 msgid "Cloud usage is not enabled for this organization."
 msgstr "この組織ではクラウド使用量が有効になっていません。"
 

@@ -5125,12 +5125,6 @@ msgstr "Bulut sandbox'ları"
 msgid "Cloud usage"
 msgstr "Bulut kullanımı"
 
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
-msgstr "Bu dönemin bulut kullanımı neredeyse tükendi. Bu çalışma alanı 30 dakikadan kısa sürede durur. Bir sahip çalışmaya devam etmesi için daha fazla satın alabilir."
-
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Bu dönemin bulut kullanımı neredeyse tükendi. Bu çalışma alanı 30 dakikadan kısa sürede durur. Bir sahip çalışmaya devam etmesi için Team veya Ultra'ya yükseltebilir."
-
 msgid "Cloud usage is not enabled for this organization."
 msgstr "Bu kuruluş için bulut kullanımı açık değil."
 

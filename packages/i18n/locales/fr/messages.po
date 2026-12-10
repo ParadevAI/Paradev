@@ -5125,12 +5125,6 @@ msgstr "Bacs à sable cloud"
 msgid "Cloud usage"
 msgstr "Utilisation du cloud"
 
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
-msgstr "L’utilisation cloud de cette période est presque épuisée. Cet espace de travail s’arrête dans moins de 30 minutes. Un propriétaire peut en acheter davantage pour qu’il continue."
-
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "L’utilisation cloud de cette période est presque épuisée. Cet espace de travail s’arrête dans moins de 30 minutes. Un propriétaire peut passer à Team ou Ultra pour qu’il continue."
-
 msgid "Cloud usage is not enabled for this organization."
 msgstr "L’utilisation du cloud n’est pas activée pour cette organisation."
 

@@ -5125,12 +5125,6 @@ msgstr "Cloud sandboxes"
 msgid "Cloud usage"
 msgstr "Cloud usage"
 
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
-msgstr "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
-
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
-
 msgid "Cloud usage is not enabled for this organization."
 msgstr "Cloud usage is not enabled for this organization."
 

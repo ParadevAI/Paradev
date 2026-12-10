@@ -5125,12 +5125,6 @@ msgstr "Sandboxes na nuvem"
 msgid "Cloud usage"
 msgstr "Uso da nuvem"
 
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
-msgstr "O uso de nuvem deste período está quase esgotado. Este workspace para em menos de 30 minutos. Um proprietário pode comprar mais para mantê-lo em execução."
-
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "O uso de nuvem deste período está quase esgotado. Este workspace para em menos de 30 minutos. Um proprietário pode fazer upgrade para Team ou Ultra para mantê-lo em execução."
-
 msgid "Cloud usage is not enabled for this organization."
 msgstr "O uso da nuvem não está ativado para esta organização."
 

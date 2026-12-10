@@ -5125,12 +5125,6 @@ msgstr "Облачные песочницы"
 msgid "Cloud usage"
 msgstr "Использование облака"
 
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can buy more to keep it running."
-msgstr "Облачное использование за этот период почти исчерпано. Это рабочее пространство остановится менее чем через 30 минут. Владелец может докупить, чтобы оно продолжило работать."
-
-msgid "Cloud usage is almost used up for this period. This workspace stops in less than 30 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Облачное использование за этот период почти исчерпано. Это рабочее пространство остановится менее чем через 30 минут. Владелец может перейти на Team или Ultra, чтобы оно продолжило работать."
-
 msgid "Cloud usage is not enabled for this organization."
 msgstr "Использование облака не включено для этой организации."
 
