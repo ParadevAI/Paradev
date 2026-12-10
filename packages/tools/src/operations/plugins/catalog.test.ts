@@ -48,6 +48,27 @@ describe("rankPlugins", () => {
 		).toEqual(["linear", "github"]);
 	});
 
+	test("short filler words do not match plugin names", () => {
+		const slack = row({
+			name: "slack",
+			displayName: "Slack",
+			description: "Send messages to channels",
+		});
+		expect(
+			rankPlugins([GITHUB, LINEAR, slack], "post it in slack", 5).map(
+				(match) => match.name,
+			),
+		).toEqual(["slack"]);
+	});
+
+	test("reads a hyphenated word as one word", () => {
+		expect(
+			rankPlugins([GITHUB, GMAIL], "send an e-mail", 5).map(
+				(match) => match.name,
+			),
+		).toEqual(["gmail"]);
+	});
+
 	test("on an equal match, offers the plugin the user can already use", () => {
 		const jira = row({
 			name: "jira",

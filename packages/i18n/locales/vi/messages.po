@@ -23046,6 +23046,12 @@ msgstr "biến kết quả nghiên cứu onboarding thành một trang"
 msgid "Turned off because its files changed"
 msgstr "Đã tắt vì các tệp của tiện ích đã thay đổi"
 
+msgid "Turning on"
+msgstr "Đang bật"
+
+msgid "Turning on {displayName}"
+msgstr "Đang bật {displayName}"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Hướng dẫn"

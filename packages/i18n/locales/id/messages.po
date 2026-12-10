@@ -23046,6 +23046,12 @@ msgstr "ubah temuan onboarding menjadi halaman"
 msgid "Turned off because its files changed"
 msgstr "Dimatikan karena file-nya berubah"
 
+msgid "Turning on"
+msgstr "Mengaktifkan"
+
+msgid "Turning on {displayName}"
+msgstr "Mengaktifkan {displayName}"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Tutorial"

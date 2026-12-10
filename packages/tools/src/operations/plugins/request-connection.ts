@@ -6,7 +6,7 @@ import {
 import { z } from "zod";
 import { ToolError } from "../../errors";
 import { defineOperation } from "../../operation";
-import { loadCatalog, pluginStatus } from "./catalog";
+import { loadCatalog, pluginStatus, STATUS_ORDER } from "./catalog";
 
 const REASONS: Record<
 	Exclude<ReturnType<typeof pluginStatus>, "ready">,
@@ -44,7 +44,9 @@ export const pluginsRequestConnection = defineOperation({
 				row.name === input.plugin &&
 				(!input.marketplace || row.marketplace === input.marketplace),
 		);
-		const [row] = rows;
+		const [row] = rows.sort(
+			(a, b) => STATUS_ORDER[pluginStatus(a)] - STATUS_ORDER[pluginStatus(b)],
+		);
 		if (!row) {
 			throw new ToolError(
 				`No plugin named "${input.plugin}". Call plugins_search to find one.`,
@@ -59,7 +61,7 @@ export const pluginsRequestConnection = defineOperation({
 		}
 		return {
 			status,
-			message: `Showed the user a card to set up ${row.displayName}. Stop here; the chat continues once they finish.`,
+			message: `Showed the user a card in the chat to set up ${row.displayName}. Stop here; the chat continues once they finish. Where the user sees no card, as in a terminal, tell them to set up ${row.displayName} in Paradev under Plugins, then ask again.`,
 			...pluginConnectStructuredContent({
 				plugin: row.name,
 				marketplace: row.marketplace,

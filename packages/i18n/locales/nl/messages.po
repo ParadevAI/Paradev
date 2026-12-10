@@ -23046,6 +23046,12 @@ msgstr "maak van de onboarding-bevindingen een pagina"
 msgid "Turned off because its files changed"
 msgstr "Uitgeschakeld omdat de bestanden zijn gewijzigd"
 
+msgid "Turning on"
+msgstr "Aanzetten"
+
+msgid "Turning on {displayName}"
+msgstr "{displayName} aanzetten…"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Tutorial"

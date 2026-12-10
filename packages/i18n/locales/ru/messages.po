@@ -23046,6 +23046,12 @@ msgstr "сделай страницу из выводов по онбордин�
 msgid "Turned off because its files changed"
 msgstr "Отключено, так как его файлы изменились"
 
+msgid "Turning on"
+msgstr "Включение"
+
+msgid "Turning on {displayName}"
+msgstr "Включение {displayName}"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Руководство"

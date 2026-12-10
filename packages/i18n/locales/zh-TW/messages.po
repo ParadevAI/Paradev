@@ -23046,6 +23046,12 @@ msgstr "把新手引導的調查結果做成頁面"
 msgid "Turned off because its files changed"
 msgstr "已關閉，因為其檔案已變更"
 
+msgid "Turning on"
+msgstr "正在開啟"
+
+msgid "Turning on {displayName}"
+msgstr "正在開啟 {displayName}"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "教學"

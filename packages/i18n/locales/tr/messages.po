@@ -23046,6 +23046,12 @@ msgstr "onboarding bulgularını bir sayfaya dönüştür"
 msgid "Turned off because its files changed"
 msgstr "Dosyaları değiştiği için kapatıldı"
 
+msgid "Turning on"
+msgstr "Açılıyor"
+
+msgid "Turning on {displayName}"
+msgstr "{displayName} açılıyor"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Eğitim"

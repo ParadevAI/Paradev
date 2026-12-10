@@ -23046,6 +23046,12 @@ msgstr "convierte los hallazgos del onboarding en una página"
 msgid "Turned off because its files changed"
 msgstr "Desactivada porque sus archivos cambiaron"
 
+msgid "Turning on"
+msgstr "Activando"
+
+msgid "Turning on {displayName}"
+msgstr "Activando {displayName}"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Tutorial"

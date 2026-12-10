@@ -23046,6 +23046,12 @@ msgstr "온보딩 조사 결과를 페이지로 만들어 줘"
 msgid "Turned off because its files changed"
 msgstr "파일이 변경되어 꺼졌습니다"
 
+msgid "Turning on"
+msgstr "켜는 중"
+
+msgid "Turning on {displayName}"
+msgstr "{displayName} 켜는 중"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "튜토리얼"

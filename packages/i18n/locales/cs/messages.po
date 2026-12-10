@@ -23046,6 +23046,12 @@ msgstr "udělej z poznatků o onboardingu stránku"
 msgid "Turned off because its files changed"
 msgstr "Vypnuto, protože se změnily jeho soubory"
 
+msgid "Turning on"
+msgstr "Zapínání"
+
+msgid "Turning on {displayName}"
+msgstr "Zapínání {displayName}"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Návod"

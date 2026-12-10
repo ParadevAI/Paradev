@@ -23046,6 +23046,12 @@ msgstr "オンボーディングの調査結果をページにして"
 msgid "Turned off because its files changed"
 msgstr "ファイルが変更されたためオフになっています"
 
+msgid "Turning on"
+msgstr "オンにしています"
+
+msgid "Turning on {displayName}"
+msgstr "{displayName} をオンにしています"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "チュートリアル"

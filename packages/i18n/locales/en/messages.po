@@ -23046,6 +23046,12 @@ msgstr "turn the onboarding findings into a page"
 msgid "Turned off because its files changed"
 msgstr "Turned off because its files changed"
 
+msgid "Turning on"
+msgstr "Turning on"
+
+msgid "Turning on {displayName}"
+msgstr "Turning on {displayName}"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Tutorial"

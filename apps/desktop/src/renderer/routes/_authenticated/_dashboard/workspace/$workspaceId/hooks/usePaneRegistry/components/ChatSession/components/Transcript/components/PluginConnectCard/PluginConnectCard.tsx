@@ -94,9 +94,9 @@ export function PluginConnectCard({
 	const connected =
 		!slug || (request ? requestSatisfied(request, connections) : false);
 	const satisfied = loaded && installed && connected;
-	const [initiallySatisfied, setInitiallySatisfied] = useState<
-		boolean | null
-	>(null);
+	const [initiallySatisfied, setInitiallySatisfied] = useState<boolean | null>(
+		null,
+	);
 	useEffect(() => {
 		if (loaded && request && initiallySatisfied === null) {
 			setInitiallySatisfied(satisfied);

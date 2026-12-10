@@ -23040,6 +23040,12 @@ msgstr "перетвори висновки з онбордингу на сто�
 msgid "Turned off because its files changed"
 msgstr "Вимкнено, бо його файли змінилися"
 
+msgid "Turning on"
+msgstr "Увімкнення"
+
+msgid "Turning on {displayName}"
+msgstr "Увімкнення {displayName}"
+
 msgctxt "compare page type"
 msgid "Tutorial"
 msgstr "Посібник"

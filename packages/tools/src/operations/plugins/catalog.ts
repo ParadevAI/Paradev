@@ -16,22 +16,68 @@ export function pluginStatus(row: CatalogRow): PluginStatus {
 	return "ready";
 }
 
-const STATUS_ORDER: Record<PluginStatus, number> = {
+export const STATUS_ORDER: Record<PluginStatus, number> = {
 	ready: 0,
 	needs_connection: 1,
 	disabled: 2,
 	not_installed: 3,
 };
 
+const STOP_WORDS = new Set([
+	"a",
+	"an",
+	"and",
+	"are",
+	"as",
+	"at",
+	"be",
+	"by",
+	"can",
+	"do",
+	"for",
+	"from",
+	"get",
+	"how",
+	"in",
+	"into",
+	"is",
+	"it",
+	"me",
+	"my",
+	"of",
+	"on",
+	"or",
+	"our",
+	"please",
+	"the",
+	"this",
+	"to",
+	"up",
+	"use",
+	"using",
+	"via",
+	"we",
+	"with",
+	"you",
+	"your",
+]);
+
 function words(text: string): string[] {
 	return text
+		.normalize("NFKC")
 		.toLowerCase()
+		.replace(/(\p{L})-(\p{L})/gu, "$1$2")
 		.split(/[^\p{L}\p{N}]+/u)
-		.filter((word) => word.length > 1);
+		.filter((word) => word.length > 0 && !STOP_WORDS.has(word));
+}
+
+function nameMatches(name: readonly string[], joined: string, word: string) {
+	return name.includes(word) || (word.length >= 3 && joined.includes(word));
 }
 
 function score(row: CatalogRow, query: readonly string[]): number {
-	const name = `${row.name} ${row.displayName}`.toLowerCase();
+	const nameWords = words(`${row.name} ${row.displayName}`);
+	const name = nameWords.join(" ");
 	const about = words(
 		[
 			row.description,
@@ -41,13 +87,13 @@ function score(row: CatalogRow, query: readonly string[]): number {
 	);
 	let total = 0;
 	for (const word of query) {
-		if (name.includes(word)) total += 5;
+		if (nameMatches(nameWords, name, word)) total += 5;
+		if (word.length < 3) continue;
 		total += about.filter((candidate) => candidate.startsWith(word)).length;
 	}
 	return total;
 }
 
-/** Catalog rows that match `query`, best first; on a tie, usable plugins come first. */
 export function rankPlugins(
 	rows: readonly CatalogRow[],
 	query: string,
