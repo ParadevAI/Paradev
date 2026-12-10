@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+	asleepMs,
 	changedSince,
 	decideWorkspaceAction,
 	savedBoxProblem,
@@ -64,4 +65,15 @@ test("a revert refuses a saved box whose snapshot is gone, since the row would n
 	expect(savedBoxProblem({ ...BOX, snapshotExpired: "deleted" })).toContain(
 		"cannot wake",
 	);
+});
+
+test("a box stopped two hours ago is asleep two hours, though a settings write moved its updatedAt a minute ago", () => {
+	const now = Date.UTC(2026, 11, 10, 6);
+	const box = { updatedAt: new Date(now - 60_000) };
+	const slept = asleepMs(box, new Date(now - 7_200_000), now);
+	expect(slept).toBe(7_200_000);
+	expect(
+		decideWorkspaceAction({ ...MOVABLE, box: { ...BOX, asleepMs: slept } })
+			.kind,
+	).toBe("MOVE");
 });
