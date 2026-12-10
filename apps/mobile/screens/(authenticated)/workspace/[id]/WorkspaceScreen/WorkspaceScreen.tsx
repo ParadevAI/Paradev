@@ -576,27 +576,34 @@ export function WorkspaceScreen() {
 		},
 		[id],
 	);
+	const returnDraft = useCallback(
+		(text: string) => {
+			if (!id || !text) return;
+			if (composerRef.current) return composerRef.current.appendDraft(text);
+			const creates = usePendingCloudCreatesStore.getState();
+			const waiting = creates.byId[id]?.draft;
+			creates.put(id, { draft: waiting ? `${waiting}\n\n${text}` : text });
+		},
+		[id],
+	);
 	const endLaunch = useCallback(
 		(lost: boolean) => {
-			if (!id || !launch) return;
-			if (!lost) return void dropLaunch(id, true);
-			const text = [launch.prompt, dropLaunch(id)].filter(Boolean).join("\n\n");
-			composerRef.current?.appendDraft(text);
+			if (!id) return;
+			returnDraft(dropLaunch(id, lost ? "lost" : "chat"));
 		},
-		[id, launch],
+		[id, returnDraft],
 	);
 	const startedAt = launch?.startedAt;
 	useEffect(() => {
 		if (!id || stage === "chat") return;
-		const end = () => {
-			const text = dropLaunch(id);
-			if (text) composerRef.current?.appendDraft(text);
-		};
-		if (stage === "ended") return end();
+		if (stage === "ended") return returnDraft(dropLaunch(id));
 		if (!startedAt) return;
-		const timer = setTimeout(end, startedAt + LAUNCH_BACKSTOP_MS - Date.now());
+		const timer = setTimeout(
+			() => returnDraft(dropLaunch(id)),
+			startedAt + LAUNCH_BACKSTOP_MS - Date.now(),
+		);
 		return () => clearTimeout(timer);
-	}, [id, stage, startedAt]);
+	}, [id, stage, startedAt, returnDraft]);
 	const sessionsUnknown =
 		!terminalsReady || terminalsFailed || (cloud !== null && isResolving);
 	const knownKind: SessionTabKind | null = activeRow

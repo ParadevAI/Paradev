@@ -30,19 +30,23 @@ export function launchStage({
 	return unreachable ? "unreachable" : "starting";
 }
 
-export function dropLaunch(workspaceId: string, keepQueued = false): string {
+/** Only a chat that settled with no history shows its first prompt never ran; otherwise the server may still deliver it. */
+export function dropLaunch(
+	workspaceId: string,
+	end: "chat" | "lost" | "ended" = "ended",
+): string {
 	const creates = usePendingCloudCreatesStore.getState();
-	const sessionId = creates.byId[workspaceId]?.launch?.sessionId;
+	const launch = creates.byId[workspaceId]?.launch;
 	creates.put(workspaceId, { row: null, launch: null });
-	if (!sessionId || keepQueued) return "";
+	if (!launch || end === "chat") return "";
 	const prompts = usePendingPromptsStore.getState();
-	const text = (prompts.bySession[sessionId] ?? [])
-		.map((prompt) =>
-			prompt
-				.flatMap((part) => (part.type === "text" ? [part.text] : []))
-				.join(""),
-		)
+	const followUps = (prompts.bySession[launch.sessionId] ?? []).map((prompt) =>
+		prompt
+			.flatMap((part) => (part.type === "text" ? [part.text] : []))
+			.join(""),
+	);
+	prompts.clear(launch.sessionId);
+	return [end === "lost" ? launch.prompt : "", ...followUps]
+		.filter(Boolean)
 		.join("\n\n");
-	prompts.clear(sessionId);
-	return text;
 }
