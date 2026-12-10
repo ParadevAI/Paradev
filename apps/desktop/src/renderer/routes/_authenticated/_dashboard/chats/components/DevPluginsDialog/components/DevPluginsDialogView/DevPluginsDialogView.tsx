@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import type { Dev } from "@superset/chats-core";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
-import { Checkbox } from "@superset/ui/checkbox";
 import {
 	Dialog,
 	DialogContent,
@@ -11,6 +10,7 @@ import {
 	DialogTitle,
 } from "@superset/ui/dialog";
 import { Switch } from "@superset/ui/switch";
+import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import { LuLoader } from "react-icons/lu";
 import { PluginIcon } from "renderer/components/PluginIcon";
@@ -123,14 +123,17 @@ export function DevPluginsDialogView({
 						<span className="min-w-0 flex-1 truncate font-medium text-sm">
 							<Trans>Select all</Trans>
 						</span>
-						<span className="flex w-8 justify-center">
-							<Checkbox
-								id="dev-plugins-select-all"
-								checked={isAllOn || (isSomeOn && "indeterminate")}
-								disabled={!installed}
-								onCheckedChange={(checked) => setAll(checked === true)}
-							/>
-						</span>
+						<Switch
+							id="dev-plugins-select-all"
+							checked={isAllOn}
+							disabled={!installed}
+							onCheckedChange={setAll}
+							className={cn(
+								isSomeOn &&
+									!isAllOn &&
+									"bg-primary/50! [&>[data-slot=switch-thumb]]:translate-x-[7px]!",
+							)}
+						/>
 					</label>
 					<div className="mt-1 flex max-h-[50vh] flex-col overflow-y-auto border-t pt-1">
 						{row(
