@@ -5226,6 +5226,9 @@ msgstr "Cloudové pracovní prostory se otevírají v něm a jeho konfigurace Pa
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudové pracovní prostory spouštějí každého agenta pod jeho vlastním účtem. Přidejte agenty, které používáte. Další můžete přidat později v Nastavení → Agenti."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Cloudové pracovní prostory používají výchozí klíč."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloudové pracovní prostory použijí tento účet, když spouštějí {agentLabel}."
 
@@ -6193,6 +6196,9 @@ msgstr "Nepodařilo se vypsat adresář"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Nepodařilo se načíst agenty z {0}"
+
+msgid "Could not load billing."
+msgstr "Fakturaci se nepodařilo načíst."
 
 msgid "Could not load environments"
 msgstr "Nepodařilo se načíst prostředí"

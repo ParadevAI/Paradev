@@ -5226,6 +5226,9 @@ msgstr "Workspace cloud dibuka di repositori ini, dan konfigurasi Paradev milikn
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Workspace cloud menjalankan setiap agen dengan akunnya sendiri. Tambahkan agen yang Anda gunakan. Anda bisa menambahkan lainnya nanti di Pengaturan → Agen."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Workspace cloud menggunakan kunci default."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Workspace cloud menggunakan akun ini saat menjalankan {agentLabel}."
 
@@ -6193,6 +6196,9 @@ msgstr "Tidak bisa menampilkan isi direktori"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Tidak bisa memuat agen dari {0}"
+
+msgid "Could not load billing."
+msgstr "Tidak dapat memuat penagihan."
 
 msgid "Could not load environments"
 msgstr "Tidak dapat memuat environment"

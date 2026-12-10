@@ -5220,6 +5220,9 @@ msgstr "Хмарні робочі простори відкриваються в
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Хмарні робочі простори запускають кожного агента з його власним обліковим записом. Додайте агентів, якими користуєтеся. Інших можна додати пізніше в «Налаштування → Агенти»."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Хмарні робочі простори використовують ключ за замовчуванням."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Хмарні робочі простори використовують цей обліковий запис, коли запускають {agentLabel}."
 
@@ -6187,6 +6190,9 @@ msgstr "Не вдалося отримати вміст папки"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Не вдалося завантажити агентів з {0}"
+
+msgid "Could not load billing."
+msgstr "Не вдалося завантажити дані про оплату."
 
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"

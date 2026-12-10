@@ -1,4 +1,4 @@
-export type RouterAgent = "claude" | "codex" | "pdev";
+export type RouterAgent = "claude" | "codex" | "pdev" | "agy";
 
 export interface RouterQuotaWindow {
 	id: string;

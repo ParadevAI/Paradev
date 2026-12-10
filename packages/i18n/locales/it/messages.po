@@ -5226,6 +5226,9 @@ msgstr "I workspace cloud si aprono su di esso e la sua configurazione Paradev e
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Gli spazi di lavoro cloud eseguono ogni agente con il proprio account. Aggiungi gli agenti che usi. Puoi aggiungerne altri più tardi in Impostazioni → Agenti."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Gli spazi di lavoro cloud usano la chiave predefinita."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Gli spazi di lavoro cloud usano questo account quando eseguono {agentLabel}."
 
@@ -6193,6 +6196,9 @@ msgstr "Impossibile elencare la directory"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Impossibile caricare gli agenti da {0}"
+
+msgid "Could not load billing."
+msgstr "Impossibile caricare la fatturazione."
 
 msgid "Could not load environments"
 msgstr "Impossibile caricare gli ambienti"

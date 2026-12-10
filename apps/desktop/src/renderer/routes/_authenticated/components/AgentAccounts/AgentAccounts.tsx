@@ -23,13 +23,13 @@ import { useRemoveUsageAccount } from "./hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "./hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "./hooks/useSetDefaultUsageAccount";
 import { routerAccountId } from "./utils/routerUsageAccounts";
-import type { ManagedAgent } from "./utils/visibleQuotaAgents";
+import { type AccountAgent, isManagedAgent } from "./utils/visibleQuotaAgents";
 
 export function AgentAccounts({
 	agent,
 	cloudEnabled,
 }: {
-	agent: ManagedAgent;
+	agent: AccountAgent;
 	cloudEnabled: boolean;
 }) {
 	const { t } = useLingui();
@@ -51,6 +51,7 @@ export function AgentAccounts({
 	const [restartPrompt, setRestartPrompt] =
 		useState<RestartSessionsPrompt | null>(null);
 
+	const managedAgent = isManagedAgent(agent) ? agent : null;
 	const accounts = accountsFor(agent);
 	const hasRouterAccounts = accounts.some(
 		(account) => routerAccountId(account) !== null,
@@ -96,7 +97,8 @@ export function AgentAccounts({
 	const handleDefaultSwitched = async (accountLabel: string) => {
 		let candidateCount = 0;
 		try {
-			candidateCount = await countRestartCandidates(agent);
+			if (managedAgent)
+				candidateCount = await countRestartCandidates(managedAgent);
 		} catch {
 			// Fall through to the plain toast.
 		}
@@ -124,8 +126,9 @@ export function AgentAccounts({
 			});
 			return;
 		}
+		if (!managedAgent) return;
 		setDefault.mutate(
-			{ agent, selection: account.selection },
+			{ agent: managedAgent, selection: account.selection },
 			{
 				onSuccess: () => {
 					void routerQuery.invalidate();
@@ -162,7 +165,11 @@ export function AgentAccounts({
 					<Trans>Accounts</Trans>
 				</h3>
 				<p className="text-xs text-muted-foreground">
-					<Trans>New agent launches use the default account.</Trans>
+					{managedAgent ? (
+						<Trans>New agent launches use the default account.</Trans>
+					) : (
+						<Trans>Cloud workspaces use the default key.</Trans>
+					)}
 				</p>
 			</div>
 
@@ -177,27 +184,34 @@ export function AgentAccounts({
 				accounts={accounts}
 				isPending={quotaQuery.isPending}
 				addOptions={
-					agent === "claude"
+					agent === "agy"
 						? [
 								{
-									label: t({ message: "Claude subscription" }),
-									onSelect: openAddAccount,
-								},
-								{
 									label: t({ message: "API key" }),
 									onSelect: () => setApiKeyOpen(true),
 								},
 							]
-						: [
-								{
-									label: t({ message: "Sign in with ChatGPT" }),
-									onSelect: () => setChatgptOpen(true),
-								},
-								{
-									label: t({ message: "API key" }),
-									onSelect: () => setApiKeyOpen(true),
-								},
-							]
+						: agent === "claude"
+							? [
+									{
+										label: t({ message: "Claude subscription" }),
+										onSelect: openAddAccount,
+									},
+									{
+										label: t({ message: "API key" }),
+										onSelect: () => setApiKeyOpen(true),
+									},
+								]
+							: [
+									{
+										label: t({ message: "Sign in with ChatGPT" }),
+										onSelect: () => setChatgptOpen(true),
+									},
+									{
+										label: t({ message: "API key" }),
+										onSelect: () => setApiKeyOpen(true),
+									},
+								]
 				}
 				addDisabled={!hostUrl}
 				showLocalTag={cloudEnabled || hasRouterAccounts}
@@ -247,9 +261,9 @@ export function AgentAccounts({
 						});
 						return;
 					}
-					if (removeTarget.selection === null) return;
+					if (removeTarget.selection === null || !managedAgent) return;
 					removeAccount.mutate(
-						{ agent, selection: removeTarget.selection },
+						{ agent: managedAgent, selection: removeTarget.selection },
 						{
 							onSuccess: () => {
 								const removedLabel =
@@ -272,11 +286,11 @@ export function AgentAccounts({
 					showMadeDefaultToast(accountLabel);
 				}}
 				onConfirm={() => {
-					if (!restartPrompt) return;
+					if (!restartPrompt || !managedAgent) return;
 					const { accountLabel } = restartPrompt;
 					setRestartPrompt(null);
 					restartMutation.mutate(
-						{ agent },
+						{ agent: managedAgent },
 						{
 							onSuccess: () => {
 								toast.success(
@@ -306,25 +320,27 @@ export function AgentAccounts({
 				<AddApiKeyDialog
 					hostUrl={hostUrl}
 					agent={agent}
-					providerLabel={providerLabel}
+					providerLabel={agent === "agy" ? "Gemini" : providerLabel}
 					open={apiKeyOpen}
 					onOpenChange={setApiKeyOpen}
 					onAdded={() => void routerQuery.invalidate()}
 				/>
 			)}
 
-			<AddAccountDialog
-				open={isDialogOpen}
-				onOpenChange={(open) => {
-					setIsDialogOpen(open);
-					if (!open) setSwitchTarget(null);
-				}}
-				agent={agent}
-				switchTarget={switchTarget}
-				hostUrl={hostUrl}
-				onAccountAdded={refresh}
-				cloudEnabled={cloudEnabled}
-			/>
+			{managedAgent && (
+				<AddAccountDialog
+					open={isDialogOpen}
+					onOpenChange={(open) => {
+						setIsDialogOpen(open);
+						if (!open) setSwitchTarget(null);
+					}}
+					agent={managedAgent}
+					switchTarget={switchTarget}
+					hostUrl={hostUrl}
+					onAccountAdded={refresh}
+					cloudEnabled={cloudEnabled}
+				/>
+			)}
 		</section>
 	);
 }

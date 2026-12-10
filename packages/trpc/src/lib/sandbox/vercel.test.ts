@@ -421,6 +421,63 @@ describe("a claim apply that a session call refuses", () => {
 	});
 });
 
+describe("a delete of a running box", () => {
+	const calls: string[] = [];
+	let status = "running";
+	let stopEnds = true;
+	let now = 0;
+	const clock = {
+		now: () => now,
+		sleep: async (ms: number) => {
+			now += ms;
+		},
+	};
+	stub(Sandbox, {
+		get: async () => {
+			const read = status;
+			if (status === "stopping" && stopEnds) status = "stopped";
+			calls.push(`read ${read}`);
+			return {
+				status: read,
+				currentSession: () => ({ sessionId: "sess_A" }),
+				stop: async () => {
+					calls.push("stop");
+					status = "stopping";
+				},
+				delete: async () => {
+					calls.push("delete");
+				},
+			};
+		},
+	});
+	beforeEach(() => {
+		calls.length = 0;
+		status = "running";
+		now = 0;
+	});
+
+	test("stops it and deletes it only once its session has ended", async () => {
+		stopEnds = true;
+		await deleteSandbox("ws-box", { madeByCaller: true }, clock);
+		expect(calls).toEqual([
+			"read running",
+			"stop",
+			"read stopping",
+			"read stopped",
+			"delete",
+		]);
+	});
+
+	test("throws and leaves it when the session is still stopping at the deadline", async () => {
+		stopEnds = false;
+		await expect(
+			deleteSandbox("ws-box", { madeByCaller: true }, clock),
+		).rejects.toThrow("ws-box did not stop");
+		expect(calls).toContain("stop");
+		expect(calls).not.toContain("delete");
+	});
+});
+
 describe("only production deletes, except a box the caller made", () => {
 	const deleted: string[] = [];
 	stub(Drive, {
@@ -430,6 +487,7 @@ describe("only production deletes, except a box the caller made", () => {
 	});
 	stub(Sandbox, {
 		get: async ({ name }: { name: string }) => ({
+			status: "stopped",
 			delete: async () => {
 				deleted.push(name);
 			},

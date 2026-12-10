@@ -5226,6 +5226,9 @@ msgstr "雲端工作區會在此開啟，並由它的 Paradev 組態執行設定
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "雲端工作區會以每個代理程式自己的帳號執行它。新增你使用的代理程式。你也可以稍後在 設定 → 代理程式 中新增更多。"
 
+msgid "Cloud workspaces use the default key."
+msgstr "雲端工作區會使用預設金鑰。"
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "雲端工作區執行 {agentLabel} 時會使用此帳號。"
 
@@ -6193,6 +6196,9 @@ msgstr "無法列出目錄"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "無法從{0}載入代理程式"
+
+msgid "Could not load billing."
+msgstr "無法載入帳單。"
 
 msgid "Could not load environments"
 msgstr "無法載入環境"

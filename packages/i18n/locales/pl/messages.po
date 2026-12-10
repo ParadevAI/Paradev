@@ -5226,6 +5226,9 @@ msgstr "Obszary robocze w chmurze otwierają się w nim, a jego konfiguracja Par
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Chmurowe obszary robocze uruchamiają każdego agenta na jego własnym koncie. Dodaj agentów, których używasz. Kolejnych możesz dodać później w Ustawienia → Agenci."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Chmurowe obszary robocze używają klucza domyślnego."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Chmurowe obszary robocze używają tego konta, gdy uruchamiają {agentLabel}."
 
@@ -6193,6 +6196,9 @@ msgstr "Nie udało się wylistować katalogu"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "Nie udało się wczytać agentów z {0}"
+
+msgid "Could not load billing."
+msgstr "Nie udało się wczytać rozliczeń."
 
 msgid "Could not load environments"
 msgstr "Nie udało się wczytać środowisk"

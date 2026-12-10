@@ -1,11 +1,11 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
 import {
 	type LimitAction,
 	LimitReachedMessage,
-} from "@superset/ui/cloud-usage-page";
+} from "../CloudUsagePage/components/LimitReachedMessage";
+import { Button } from "../ui/button";
 
 interface LimitReachedBannerProps {
 	resetsAt: string | null;

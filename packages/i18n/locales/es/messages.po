@@ -5226,6 +5226,9 @@ msgstr "Los espacios de trabajo en la nube se abren en él y su configuración d
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Los espacios de trabajo en la nube ejecutan cada agente con su propia cuenta. Añade los agentes que usas. Puedes añadir más después en Ajustes → Agentes."
 
+msgid "Cloud workspaces use the default key."
+msgstr "Los espacios de trabajo en la nube usan la clave predeterminada."
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Los espacios de trabajo en la nube usan esta cuenta cuando ejecutan {agentLabel}."
 
@@ -6193,6 +6196,9 @@ msgstr "No se pudo listar el directorio"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "No se pudieron cargar los agentes de {0}"
+
+msgid "Could not load billing."
+msgstr "No se pudo cargar la facturación."
 
 msgid "Could not load environments"
 msgstr "No se pudieron cargar los entornos"

@@ -216,8 +216,14 @@ async function wake(
 			bootId,
 		});
 		if (name !== row.providerSandboxId) {
-			await deleteSandbox(row.providerSandboxId).catch((error) =>
-				Sentry.captureException(error, { tags: controlTags(scope) }),
+			waitUntil(
+				deleteSandbox(row.providerSandboxId).catch((error) => {
+					console.error(
+						`[cloud-workspace] could not delete ${row.providerSandboxId}`,
+						error,
+					);
+					Sentry.captureException(error, { tags: controlTags(scope) });
+				}),
 			);
 		}
 		return { ...box, booted: true, rebooted: true };

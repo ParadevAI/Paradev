@@ -74,6 +74,22 @@ export const Loading: Story = {
 	},
 };
 
+export const LoadFailed: Story = {
+	parameters: answers(FREE_PLAN, {
+		"billing.activePlan": trpcError("Plan service unavailable"),
+	}),
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText("Could not load billing."),
+		).toBeVisible();
+		await expect(canvas.getByRole("button", { name: "Retry" })).toBeVisible();
+		await expect(
+			canvas.queryByText(/Plan service unavailable/),
+		).not.toBeInTheDocument();
+	},
+};
+
 const SOLO_OWNER = OWNER_MEMBERS.slice(0, 1);
 
 /** A free organization has one member and no cloud allowance. */

@@ -16,7 +16,7 @@ import type {
 
 const READ_TIMEOUT_MS = 20_000;
 const DAYS = z.number().int().min(1).max(365);
-const AGENT = z.enum(["claude", "codex", "pdev"]);
+const AGENT = z.enum(["claude", "codex", "pdev", "agy"]);
 
 function caller(ctx: {
 	apiAuth?: RouterCaller["apiAuth"];

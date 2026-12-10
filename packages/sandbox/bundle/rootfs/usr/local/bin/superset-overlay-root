@@ -14,6 +14,7 @@ DRIVE="$SUPERSET_WORKSPACE_DRIVE_DIR"
 STATE=/var/lib/superset-overlay
 IMAGE="${DRIVE}/upper.img"
 UPPER_FS="${STATE}/upper"
+TRASH="${UPPER_FS}/trash"
 LOWER="${STATE}/lower"
 MERGED="${STATE}/root"
 # Kernel 6.18 hands out mount namespace ids out of order, so binding a
@@ -52,7 +53,8 @@ mount_upper_fs() {
 # drop what in the upper would hide them (a copy, a whiteout, an opaque
 # parent); and /tmp starts empty on every boot.
 prepare_upper() {
-	printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS /tmp | python3 -I -c '
+	retire_tmp "$1"
+	printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS | python3 -I -c '
 import base64, os, shutil, sys
 upper, tools, home, workspace = sys.argv[1:]
 paths = list(filter(None, sys.stdin.read().split("\n")))
@@ -69,11 +71,20 @@ for path in paths:
         try: os.removexattr(upper + d, "trusted.overlay.opaque")
         except OSError: pass
         d = os.path.dirname(d)
-os.mkdir(upper + "/tmp", 0o1777)
-os.chmod(upper + "/tmp", 0o1777)
 os.setxattr(upper + "/tmp", "trusted.overlay.opaque", b"y")' \
 		"$1" "${SUPERSET_BUNDLE_ROOT}/current/tools.tsv" "$SUPERSET_USER_HOME" "$SUPERSET_WORKSPACE_DIR"
 }
+
+# A large /tmp takes seconds to delete, so it moves aside and is deleted after
+# the boot. A full disk can refuse the move or the new /tmp; deleting frees it.
+retire_tmp() {
+	if [ -e "$1/tmp" ] || [ -L "$1/tmp" ]; then
+		{ mkdir -p "$TRASH" && mv -T "$1/tmp" "${TRASH}/tmp.$(date +%s%N)"; } 2> /dev/null || rm -rf "$1/tmp"
+	fi
+	mkdir -m 1777 "$1/tmp" 2> /dev/null || { empty_trash; mkdir -m 1777 "$1/tmp"; }
+}
+
+empty_trash() { [ ! -d "$TRASH" ] || find "$TRASH" -mindepth 1 -maxdepth 1 -exec rm -rf {} +; }
 
 inner() {
 	mount --make-rslave /
@@ -127,9 +138,20 @@ case "${1:-}" in
 		mount_upper_fs
 		install -d -m 0755 "${UPPER_FS}/upper" "${UPPER_FS}/work"
 		prepare_upper "${UPPER_FS}/upper"
+		setsid "$0" __empty_trash < /dev/null > /dev/null 2>&1 9>&- &
 		exec unshare --mount --propagation unchanged -- "$0" __inner "$@"
 		;;
 	__inner) shift; inner "$@" ;;
+	__empty_trash)
+		timeout 120 bash -c 'until [ -f "$1" ]; do sleep 1; done' _ "${SUPERSET_RUN_DIR}/host-service.ready" || :
+		ionice -c 3 -p $$ || :
+		renice -n 19 -p $$ > /dev/null || :
+		entries=0
+		[ ! -d "$TRASH" ] || entries="$(find "$TRASH" -mindepth 1 -maxdepth 1 | wc -l)"
+		started="$(date +%s%3N)"
+		if empty_trash; then result=emptied; else result=failed; fi
+		printf '%s overlay.trash.%s entries=%s ms=%s\n' "$(date +%s%3N)" "$result" "$entries" "$(($(date +%s%3N) - started))" >> "$SUPERSET_BOOT_LOG"
+		;;
 	run)
 		shift
 		pid="$(holder)" || refuse "no live namespace"

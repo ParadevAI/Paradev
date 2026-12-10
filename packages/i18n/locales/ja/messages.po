@@ -5226,6 +5226,9 @@ msgstr "クラウドワークスペースはこのリポジトリで開き、そ
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
 
+msgid "Cloud workspaces use the default key."
+msgstr "クラウドワークスペースはデフォルトのキーを使用します。"
+
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "クラウドワークスペースは {agentLabel} を実行するときにこのアカウントを使用します。"
 
@@ -6193,6 +6196,9 @@ msgstr "ディレクトリを一覧表示できませんでした"
 #. placeholder {0}: host.name
 msgid "Could not load agents from {0}"
 msgstr "{0}からエージェントを読み込めませんでした"
+
+msgid "Could not load billing."
+msgstr "請求情報を読み込めませんでした。"
 
 msgid "Could not load environments"
 msgstr "環境を読み込めませんでした"

@@ -16,6 +16,7 @@ import { StateScreenShell } from "renderer/routes/_authenticated/_dashboard/comp
 import { WorkspaceNotFoundState } from "renderer/routes/_authenticated/_dashboard/components/WorkspaceNotFoundState";
 import { useUnarchiveCloudWorkspace } from "renderer/routes/_authenticated/_dashboard/hooks/useUnarchiveCloudWorkspace";
 import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
+import { cloudWorkspaceTitle } from "renderer/routes/_authenticated/_dashboard/utils/cloudWorkspaceTitle";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
@@ -98,7 +99,7 @@ function WorkspaceLayout() {
 	const workspace = useMemo(() => {
 		if (hostWorkspace) {
 			return cloudWorkspace
-				? { ...hostWorkspace, name: cloudWorkspace.name }
+				? { ...hostWorkspace, name: cloudWorkspaceTitle(cloudWorkspace) }
 				: hostWorkspace;
 		}
 		return isCloud && cloudWorkspace
@@ -177,7 +178,7 @@ function WorkspaceLayout() {
 			<StateScreenShell>
 				<CloudWorkspaceProvisioningState
 					workspaceId={cloudWorkspace.id}
-					name={cloudWorkspace.name}
+					name={cloudWorkspaceTitle(cloudWorkspace)}
 					status={cloudWorkspace.status}
 				/>
 			</StateScreenShell>
@@ -265,7 +266,7 @@ function hostShapedCloudWorkspace(row: CloudWorkspaceRow): HostShapedWorkspace {
 		id: row.id,
 		organizationId: row.organizationId,
 		hostId: row.id,
-		name: row.name,
+		name: cloudWorkspaceTitle(row),
 		branch: row.branch,
 		projectId: null,
 		type: "local",
