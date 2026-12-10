@@ -4,15 +4,16 @@ import { resumePath } from "./resumePath";
 const unanswered = {
 	hostVersion: null,
 	answered: false,
-	failed: true,
+	checking: false,
 	rechecked: false,
 };
 
 test.each<[string, Partial<typeof unanswered>, string]>([
 	["a check that failed before the wake is asked again", {}, "recheck"],
+	["the first check is still running", { checking: true }, "wait"],
 	[
 		"the second check is still running",
-		{ rechecked: true, failed: false },
+		{ rechecked: true, checking: true },
 		"wait",
 	],
 	["the check after the wake failed too", { rechecked: true }, "replace"],

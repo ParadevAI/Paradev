@@ -746,13 +746,7 @@ export function WorkspaceScreen() {
 						t({ message: "Could not resume the chat" }),
 						errorCopy(error),
 						[
-							{
-								text: t({ message: "Cancel" }),
-								style: "cancel",
-								onPress: () => {
-									resumingChatRef.current = null;
-								},
-							},
+							{ text: t({ message: "Cancel" }), style: "cancel" },
 							{
 								text: t({ message: "Retry" }),
 								onPress: () => resumeReplaced(chat, commandId, inPlace),
@@ -763,33 +757,33 @@ export function WorkspaceScreen() {
 		},
 		[hostUrl, id, openSession, t],
 	);
-	const resumingChatRef = useRef<string | null>(null);
-	const recheckedForRef = useRef<string | null>(null);
-	const { answered, failed, recheck } = hostCompatibility;
+	// One resume per chat per visit to the tab; after that only Retry asks again.
+	const resumeMarkRef = useRef<{
+		sessionId: string;
+		step: "rechecked" | "resumed";
+	} | null>(null);
+	const { answered, checking, recheck } = hostCompatibility;
 	useEffect(() => {
 		const chat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
-		if (!activeRow || !chat) return;
+		if (!activeRow || !chat || chat.live || !chat.harnessSessionId) return;
+		if (!hostUrl || !id) return;
 		const sessionId = activeRow.terminalId;
-		if (chat.live) {
-			if (resumingChatRef.current === sessionId) resumingChatRef.current = null;
-			if (recheckedForRef.current === sessionId) recheckedForRef.current = null;
-			return;
-		}
-		if (!chat.harnessSessionId || !hostUrl || !id) return;
-		if (resumingChatRef.current === sessionId) return;
+		const mark = resumeMarkRef.current;
+		const step = mark?.sessionId === sessionId ? mark.step : null;
+		if (step === "resumed") return;
 		const path = resumePath({
 			hostVersion,
 			answered,
-			failed,
-			rechecked: recheckedForRef.current === sessionId,
+			checking,
+			rechecked: step === "rechecked",
 		});
 		if (path === "wait") return;
 		if (path === "recheck") {
-			recheckedForRef.current = sessionId;
+			resumeMarkRef.current = { sessionId, step: "rechecked" };
 			void recheck();
 			return;
 		}
-		resumingChatRef.current = sessionId;
+		resumeMarkRef.current = { sessionId, step: "resumed" };
 		resumeReplaced(
 			{
 				sessionId,
@@ -805,7 +799,7 @@ export function WorkspaceScreen() {
 		id,
 		hostVersion,
 		answered,
-		failed,
+		checking,
 		recheck,
 		resumeReplaced,
 	]);
@@ -1528,6 +1522,7 @@ export function WorkspaceScreen() {
 					<StoredChatView
 						history="loaded"
 						key={failedCreate ? "failed-create" : "launch"}
+						loading={false}
 						notice={
 							failedCreate
 								? { message: failedCreate.message }
@@ -1587,7 +1582,13 @@ export function WorkspaceScreen() {
 						}}
 						onRetryHistory={storedChat.retry}
 						onTap={dismissComposer}
-						loading={!storedChat.snapshot && !storedChat.failed}
+						loading={
+							storedChat.loading ||
+							(!storedChat.snapshot &&
+								!storedChat.failed &&
+								!terminalsFailed &&
+								!sandboxUnreachable)
+						}
 						pendingPrompts={pendingPrompts}
 						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 						status={

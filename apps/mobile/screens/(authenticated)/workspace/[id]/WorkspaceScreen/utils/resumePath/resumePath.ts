@@ -1,22 +1,19 @@
 import { hostResumesChatInPlace } from "@superset/shared/host-version";
 
-/**
- * A version check from before the wake may have failed against the asleep box,
- * so one made after it is asked first. Only that one failing falls back.
- */
+/** A check that failed against the asleep box is asked once more; only that one failing falls back. */
 export function resumePath({
 	hostVersion,
 	answered,
-	failed,
+	checking,
 	rechecked,
 }: {
 	hostVersion: string | null;
 	answered: boolean;
-	failed: boolean;
+	checking: boolean;
 	rechecked: boolean;
 }): "recheck" | "wait" | "inPlace" | "replace" {
 	if (answered)
 		return hostResumesChatInPlace(hostVersion) ? "inPlace" : "replace";
-	if (!rechecked) return "recheck";
-	return failed ? "replace" : "wait";
+	if (checking) return "wait";
+	return rechecked ? "replace" : "recheck";
 }

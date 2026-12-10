@@ -69,4 +69,27 @@ describe("resumeChat", () => {
 		});
 		expect(closed).toEqual([{ sessionId: "old-session" }]);
 	});
+
+	test("a resume that keeps the id closes nothing", async () => {
+		const closed: unknown[] = [];
+		const resumed = await resumeChat({
+			transport: {
+				closeSession: async (input) => {
+					closed.push(input);
+					return undefined as never;
+				},
+				createSession: () => Promise.reject(new Error("created")),
+			},
+			workspaceId: "workspace-1",
+			chat: {
+				sessionId: "old-session",
+				harness: "claude-acp",
+				harnessSessionId: "native-1",
+			},
+			commandId: "command-1",
+			resumeInPlace: async () => ({ sessionId: "old-session" }),
+		});
+		expect(resumed).toEqual({ sessionId: "old-session" });
+		expect(closed).toEqual([]);
+	});
 });

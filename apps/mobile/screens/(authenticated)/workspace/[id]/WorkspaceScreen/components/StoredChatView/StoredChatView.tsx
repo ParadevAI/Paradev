@@ -30,7 +30,7 @@ export function StoredChatView({
 	pendingPrompts,
 	status,
 	history,
-	loading = false,
+	loading,
 	notice,
 	onRetry,
 	onRetryHistory,
@@ -42,8 +42,7 @@ export function StoredChatView({
 	pendingPrompts: UserContent[][];
 	status: "waking" | "reconnecting" | null;
 	history: "loaded" | "failed" | "retrying";
-	/** The transcript has not arrived yet. */
-	loading?: boolean;
+	loading: boolean;
 	notice?: {
 		message: string;
 		action?: string;

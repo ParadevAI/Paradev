@@ -17,14 +17,10 @@ export async function resumeChat({
 	commandId: string;
 	resumeInPlace?: () => Promise<{ sessionId: string; notice?: string }>;
 }): Promise<{ sessionId: string; notice?: string }> {
-	const close = () =>
-		transport.closeSession({ sessionId: chat.sessionId }).catch(() => {});
-	if (resumeInPlace) {
-		const resumed = await resumeInPlace();
-		if (resumed.sessionId !== chat.sessionId) await close();
-		return resumed;
-	}
-	await close();
+	const resumed = await resumeInPlace?.();
+	if (resumed?.sessionId === chat.sessionId) return resumed;
+	await transport.closeSession({ sessionId: chat.sessionId }).catch(() => {});
+	if (resumed) return resumed;
 	const created = await transport.createSession({
 		commandId,
 		workspaceId,

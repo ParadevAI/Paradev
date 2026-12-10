@@ -11,8 +11,7 @@ export interface HostCompatibility {
 	hostVersion: string | null;
 	minVersion: string;
 	answered: boolean;
-	/** The last check failed or timed out, and none is running. */
-	failed: boolean;
+	checking: boolean;
 	recheck: () => unknown;
 }
 
@@ -54,7 +53,7 @@ export function useHostCompatibility(
 		hostVersion,
 		minVersion: MIN_HOST_SERVICE_VERSION,
 		answered: query.data !== undefined,
-		failed: query.isError && !query.isFetching,
+		checking: query.isFetching,
 		recheck: query.refetch,
 	};
 }
