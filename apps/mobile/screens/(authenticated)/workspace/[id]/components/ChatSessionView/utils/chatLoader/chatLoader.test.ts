@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { chatLoader } from "./chatLoader";
 
-test("the loader stays until the chat's rows are drawn and, after a wake, loaded unless already shown", () => {
+test("the loader stays until the chat's rows are drawn and, after a wake, loaded unless already shown; a fresh chat has nothing to load", () => {
 	const row = (
 		rows: number,
 		drawn: boolean,
@@ -34,6 +34,26 @@ test("the loader stays until the chat's rows are drawn and, after a wake, loaded
 		empty: false,
 		loading: true,
 	});
+	expect(
+		chatLoader({
+			rows: 0,
+			drawn: true,
+			shown: false,
+			loading: true,
+			afterWake: false,
+			fresh: true,
+		}),
+	).toEqual({ hidden: false, empty: true, loading: false });
+	expect(
+		chatLoader({
+			rows: 0,
+			drawn: true,
+			shown: true,
+			loading: true,
+			afterWake: false,
+			fresh: true,
+		}),
+	).toEqual({ hidden: false, empty: true, loading: true });
 	expect(row(3, true, false, true)).toEqual({
 		hidden: false,
 		empty: false,

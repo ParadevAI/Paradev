@@ -203,7 +203,11 @@ const STATE_BANNERS: Partial<
 export function WorkspaceScreen() {
 	const { t } = useLingui();
 	const appName = BRAND.NAME;
-	const params = useLocalSearchParams<{ id: string; tab?: string }>();
+	const params = useLocalSearchParams<{
+		id: string;
+		tab?: string;
+		fresh?: string;
+	}>();
 	const id = params.id;
 	const router = useRouter();
 	const insets = useSafeAreaInsets();
@@ -326,6 +330,8 @@ export function WorkspaceScreen() {
 		// picking the first row now attaches a stream to the wrong session and
 		// swaps it out from under the user when the remembered tab lands.
 		if (!tabsHydrated) return null;
+		if (params.fresh && params.fresh === (pickedTerminalId ?? params.tab))
+			return params.fresh;
 		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
 		// An unanswered or failed list says nothing about whether it is gone.
 		if (!listed || (cloud && !host)) {
@@ -345,6 +351,7 @@ export function WorkspaceScreen() {
 		host,
 		pickedTerminalId,
 		params.tab,
+		params.fresh,
 		rememberedTerminalId,
 		rows,
 	]);
@@ -602,6 +609,10 @@ export function WorkspaceScreen() {
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
 	const activeChatClosed = activeRow?.chat?.live === false;
+	const freshChat =
+		activeTerminalId !== null &&
+		params.fresh === activeTerminalId &&
+		!activeIsChat;
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
 		const creates = usePendingCloudCreatesStore.getState();
@@ -750,6 +761,10 @@ export function WorkspaceScreen() {
 		});
 	}, [host, queryClient]);
 
+	const endFresh = useCallback(
+		() => router.setParams({ fresh: undefined }),
+		[router],
+	);
 	const openSession = useCallback(
 		(sessionId: string) => {
 			router.setParams({ tab: sessionId });
@@ -1142,7 +1157,7 @@ export function WorkspaceScreen() {
 				return;
 			}
 			if (
-				(showStoredChat || launching || activeChatClosed) &&
+				(showStoredChat || launching || activeChatClosed || freshChat) &&
 				activeTerminalId
 			) {
 				if (!text.trim()) return;
@@ -1207,6 +1222,7 @@ export function WorkspaceScreen() {
 			activeTerminalId,
 			id,
 			showStoredChat,
+			freshChat,
 			activeChatClosed,
 			launching,
 			activeIsChat,
@@ -1601,7 +1617,7 @@ export function WorkspaceScreen() {
 						onRetry={retrySandbox}
 						refreshing={refreshing}
 					/>
-				) : (failedCreate || launching || blankChat) && id ? (
+				) : (failedCreate || launching || blankChat || freshChat) && id ? (
 					<StoredChatView
 						history="loaded"
 						key={failedCreate ? "failed-create" : "launch"}
@@ -1632,6 +1648,8 @@ export function WorkspaceScreen() {
 					/>
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
+						fresh={params.fresh === activeTerminalId}
+						onFreshEnd={endFresh}
 						afterWake={wakeSettling && !storedChatOf[activeTerminalId]}
 						holdPendingPrompts={activeChatClosed}
 						onLaunchEnd={endLaunch}
