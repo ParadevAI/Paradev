@@ -29,3 +29,18 @@ test("a chat that is loading, launching or not startable is not empty", () => {
 		expect(isChatEmpty({ ...empty, ...change })).toBe(false);
 	}
 });
+
+test("a chat just made from New session is empty before it has loaded or started", () => {
+	expect(
+		isChatEmpty({
+			...empty,
+			loaded: false,
+			launching: true,
+			sessionStatus: undefined,
+			fresh: true,
+		}),
+	).toBe(true);
+	expect(
+		isChatEmpty({ ...empty, loaded: false, fresh: true, rowCount: 1 }),
+	).toBe(false);
+});

@@ -625,6 +625,13 @@ export function WorkspaceScreen() {
 		);
 		return () => clearTimeout(timer);
 	}, [freshChat]);
+	const freshStuck =
+		freshChat &&
+		freshChatStuck({
+			listFailed: terminalsFailed,
+			unreachable: sandboxUnreachable,
+			timedOut: freshTimedOut,
+		});
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
 		const creates = usePendingCloudCreatesStore.getState();
@@ -1641,13 +1648,7 @@ export function WorkspaceScreen() {
 						notice={
 							failedCreate
 								? { message: failedCreate.message }
-								: stage === "unreachable" ||
-										(freshChat &&
-											freshChatStuck({
-												listFailed: terminalsFailed,
-												unreachable: sandboxUnreachable,
-												timedOut: freshTimedOut,
-											}))
+								: stage === "unreachable" || freshStuck
 									? {
 											message: t({ message: "Couldn't reach workspace" }),
 											action: t({ message: "Try again" }),
@@ -1659,6 +1660,7 @@ export function WorkspaceScreen() {
 										}
 									: undefined
 						}
+						empty={freshChat && !freshStuck}
 						onRefresh={blankChat ? onRefresh : undefined}
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
