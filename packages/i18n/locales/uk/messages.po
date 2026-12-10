@@ -6188,6 +6188,9 @@ msgstr "Не вдалося отримати вміст папки"
 msgid "Could not load agents from {0}"
 msgstr "Не вдалося завантажити агентів з {0}"
 
+msgid "Could not load billing."
+msgstr "Не вдалося завантажити дані про оплату."
+
 msgid "Could not load environments"
 msgstr "Не вдалося завантажити середовища"
 

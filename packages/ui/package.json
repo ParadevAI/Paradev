@@ -35,6 +35,7 @@
 		"./plan-comparison": "./src/components/PlanComparison/index.ts",
 		"./billing-header": "./src/components/BillingHeader/index.ts",
 		"./current-plan": "./src/components/CurrentPlan/index.ts",
+		"./limit-reached-banner": "./src/components/LimitReachedBanner/index.ts",
 		"./payment-failed-banner": "./src/components/PaymentFailedBanner/index.ts",
 		"./recent-invoices": "./src/components/RecentInvoices/index.ts",
 		"./upgrade-card": "./src/components/UpgradeCard/index.ts",

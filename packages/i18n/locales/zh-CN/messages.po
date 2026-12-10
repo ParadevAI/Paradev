@@ -6194,6 +6194,9 @@ msgstr "无法列出目录"
 msgid "Could not load agents from {0}"
 msgstr "无法从{0}加载智能体"
 
+msgid "Could not load billing."
+msgstr "无法加载账单。"
+
 msgid "Could not load environments"
 msgstr "无法加载环境"
 

@@ -6194,6 +6194,9 @@ msgstr "Dizin listelenemedi"
 msgid "Could not load agents from {0}"
 msgstr "{0} üzerinden ajanlar yüklenemedi"
 
+msgid "Could not load billing."
+msgstr "Faturalandırma yüklenemedi."
+
 msgid "Could not load environments"
 msgstr "Ortamlar yüklenemedi"
 
