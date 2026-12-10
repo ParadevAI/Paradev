@@ -17,6 +17,6 @@ export function chatLoader({
 	return {
 		hidden,
 		empty: rows === 0 || hidden,
-		loading: (loading && !(fresh && rows === 0)) || hidden,
+		loading: (loading && !(fresh && rows === 0 && !shown)) || hidden,
 	};
 }

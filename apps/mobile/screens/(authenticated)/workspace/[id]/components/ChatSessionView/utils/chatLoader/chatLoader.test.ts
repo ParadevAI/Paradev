@@ -44,6 +44,16 @@ test("the loader stays until the chat's rows are drawn and, after a wake, loaded
 			fresh: true,
 		}),
 	).toEqual({ hidden: false, empty: true, loading: false });
+	expect(
+		chatLoader({
+			rows: 0,
+			drawn: true,
+			shown: true,
+			loading: true,
+			afterWake: false,
+			fresh: true,
+		}),
+	).toEqual({ hidden: false, empty: true, loading: true });
 	expect(row(3, true, false, true)).toEqual({
 		hidden: false,
 		empty: false,

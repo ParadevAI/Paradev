@@ -330,6 +330,8 @@ export function WorkspaceScreen() {
 		// picking the first row now attaches a stream to the wrong session and
 		// swaps it out from under the user when the remembered tab lands.
 		if (!tabsHydrated) return null;
+		if (params.fresh && params.fresh === (pickedTerminalId ?? params.tab))
+			return params.fresh;
 		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
 		// An unanswered or failed list says nothing about whether it is gone.
 		if (!listed || (cloud && !host)) {
@@ -349,6 +351,7 @@ export function WorkspaceScreen() {
 		host,
 		pickedTerminalId,
 		params.tab,
+		params.fresh,
 		rememberedTerminalId,
 		rows,
 	]);
@@ -758,6 +761,10 @@ export function WorkspaceScreen() {
 		});
 	}, [host, queryClient]);
 
+	const endFresh = useCallback(
+		() => router.setParams({ fresh: undefined }),
+		[router],
+	);
 	const openSession = useCallback(
 		(sessionId: string) => {
 			router.setParams({ tab: sessionId });
@@ -1642,6 +1649,7 @@ export function WorkspaceScreen() {
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
 						fresh={params.fresh === activeTerminalId}
+						onFreshEnd={endFresh}
 						afterWake={wakeSettling && !storedChatOf[activeTerminalId]}
 						holdPendingPrompts={activeChatClosed}
 						onLaunchEnd={endLaunch}

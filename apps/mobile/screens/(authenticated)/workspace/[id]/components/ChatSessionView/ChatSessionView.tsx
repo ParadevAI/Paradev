@@ -96,6 +96,7 @@ interface ChatSessionViewProps {
 	onOpenPullRequests?: () => void;
 	afterWake?: boolean;
 	fresh?: boolean;
+	onFreshEnd?: () => void;
 }
 
 /**
@@ -124,6 +125,7 @@ export const ChatSessionView = forwardRef<
 		onOpenPullRequests,
 		afterWake = false,
 		fresh = false,
+		onFreshEnd,
 	},
 	ref,
 ) {
@@ -463,6 +465,9 @@ export const ChatSessionView = forwardRef<
 	});
 	if (listLoaded && textRows.length > 0 && !loader.hidden && !rowsShown)
 		setRowsShown(true);
+	useEffect(() => {
+		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
+	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
 	const tapHandlers = useTapHandlers(onTap);
 	const columnInset = useColumnInset(16);
 
