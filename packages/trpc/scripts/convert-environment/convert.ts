@@ -23,6 +23,7 @@ import {
 	driveMount,
 	identity,
 	imageDigest,
+	lastBundle,
 	mustRun,
 	upload,
 	waitStatus,
@@ -137,6 +138,11 @@ export async function forkDrive(run: Run, from: string, to: string) {
 
 export type Base = { region: string; agents: string | null; conf: string };
 
+export async function agentsDrive(region: string, bundleSha: string) {
+	const drive = sandboxAgentToolsDrive(region, bundleSha);
+	return (await findDrive(drive)) ? drive : null;
+}
+
 /** Everything --apply does but the record; the converted drive is `<prefix>drive`. */
 export async function testRun(args: {
 	environment: EnvironmentRow;
@@ -151,13 +157,9 @@ export async function testRun(args: {
 	if (!goldenDigest) {
 		throw new Refusal(`golden ${env.sourceRef} reports no image digest`);
 	}
-	const agentsName = sandboxAgentToolsDrive(env.region, env.bundleSha);
 	const conf = (overlay: boolean) => identity({ ...env, ...args, overlay });
-	const base: Base = {
-		region: env.region,
-		agents: (await findDrive(agentsName)) ? agentsName : null,
-		conf: conf(false),
-	};
+	const agents = await agentsDrive(env.region, env.bundleSha);
+	const base: Base = { region: env.region, agents, conf: conf(false) };
 	const [drive, src, chk] = [name("drive"), name("src"), name("chk")];
 	await run.make(() =>
 		Drive.getOrCreate({
@@ -180,21 +182,31 @@ export async function testRun(args: {
 			)
 			.then(() => goldenFacts(src)),
 	]);
+	const goldenBundle = await lastBundle(src);
 	const old =
-		today.digest === goldenDigest
+		today.digest === goldenDigest && goldenBundle === env.bundleSha
 			? today
 			: await manifestOf(
 					run,
 					name("base"),
 					`${SANDBOX_IMAGE_NAME}@${goldenDigest}`,
-					base,
+					{
+						region: env.region,
+						agents: (await agentsDrive(env.region, goldenBundle)) ?? agents,
+						conf: identity({
+							...env,
+							...args,
+							bundleSha: goldenBundle,
+							overlay: false,
+						}),
+					},
 				).catch((error: unknown) => {
 					throw new Refusal(
 						`the golden's image ${goldenDigest.slice(7, 19)} cannot boot: ${String(error).slice(0, 300)}`,
 					);
 				});
 	args.log(
-		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  today ${today.digest.slice(7, 19)}`,
+		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  bundle ${goldenBundle.slice(0, 12)}  today ${today.digest.slice(7, 19)}  pin ${env.bundleSha.slice(0, 12)}`,
 	);
 
 	const { moved, packages } = await moveOnto(src, old, today, true);

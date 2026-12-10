@@ -13,12 +13,10 @@ import {
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
 	SANDBOX_TAG_KEYS,
-	sandboxAgentToolsDrive,
 	sandboxWorkspaceDrive,
 } from "@superset/shared/sandbox/contract";
 import { Drive } from "@vercel/sandbox";
 import { and, eq, isNull } from "drizzle-orm";
-import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
 import { currentBundleSha } from "../../src/router/environment/current-bundle";
 import {
@@ -29,9 +27,15 @@ import {
 	findBox,
 	identity,
 	imageDigest,
-	mustRun,
+	lastBundle,
 } from "./box";
-import { checkOnFork, goldenFacts, manifestOf, moveOnto } from "./convert";
+import {
+	agentsDrive,
+	checkOnFork,
+	goldenFacts,
+	manifestOf,
+	moveOnto,
+} from "./convert";
 import { newRunId, runPrefix } from "./names";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
@@ -154,10 +158,6 @@ async function move(id: string): Promise<number> {
 			branch: primaryRepository?.defaultBranch ?? row.baseBranch,
 			overlay,
 		});
-	const agentsFor = async (sha: string) => {
-		const drive = sandboxAgentToolsDrive(region, sha);
-		return (await findDrive(drive)) ? drive : null;
-	};
 	try {
 		log(`run ${runId}  ${flags.apply ? `--apply onto ${drive}` : "test run"}`);
 		await run.make(() =>
@@ -178,15 +178,12 @@ async function move(id: string): Promise<number> {
 				}),
 			)
 			.then(() => goldenFacts(src));
-		// The box's own last bundle, not the environment's pin: its rootfs and CLI links came from it.
-		const boxBundle = (
-			await mustRun(src, "cat /opt/superset/bundle/current.bundle-hash")
-		).trim();
+		const boxBundle = await lastBundle(src);
 		const wakeBundle = await currentBundleSha();
-		const wakeAgents = await agentsFor(wakeBundle);
+		const wakeAgents = await agentsDrive(region, wakeBundle);
 		const base = async (sha: string, overlay: boolean) => ({
 			region,
-			agents: (await agentsFor(sha)) ?? wakeAgents,
+			agents: (await agentsDrive(region, sha)) ?? wakeAgents,
 			conf: conf(sha, overlay),
 		});
 		const [today, old] = await Promise.all([
