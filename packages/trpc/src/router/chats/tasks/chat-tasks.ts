@@ -429,7 +429,10 @@ async function handleTime(deps: TurnDeps, found: ChatTask, version: number) {
 	const key = `${taskId}:${version}`;
 	if (!found.chat.assigneeAgentId) return remind(found, key);
 	if (!(found.chat.remind && found.chat.scheduledAt)) {
-		if (found.status === "todo") await startTaskWork(deps, found);
+		// A set time wakes the Dev on an open task; a date alone only starts work not yet begun.
+		if (found.chat.scheduledAt || found.status === "todo") {
+			await startTaskWork(deps, found);
+		}
 		return;
 	}
 	if (!(await startTaskWork(deps, found))) return remind(found, key);

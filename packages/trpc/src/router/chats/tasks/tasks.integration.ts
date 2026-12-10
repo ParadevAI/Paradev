@@ -198,6 +198,36 @@ test("a person's task with a time posts a reminder card when the time comes, onc
 	expect(await thread(group.id)).toEqual([]);
 });
 
+test("a Dev's task that is in progress with no turn running still gets its turn when its time comes", async () => {
+	const { group, dev } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Check",
+		color: "#F2B23E",
+		description: "Checks back",
+	});
+	const { task } = await owner.chats.createTask({
+		groupId: group.id,
+		task: {
+			title: "check the build",
+			scheduledAt: new Date(Date.now() + 60 * 60_000).toISOString(),
+		},
+	});
+	expect(task).toMatchObject({ assigneeDevId: dev.id, status: "todo" });
+	const taskId = task?.id ?? "";
+	await owner.chats.updateTask({ taskId, patch: { status: "in_progress" } });
+	await db
+		.update(chatsTasks)
+		.set({ scheduledAt: new Date(Date.now() - 1_000) })
+		.where(eq(chatsTasks.taskId, taskId));
+	expect(started).toEqual([]);
+
+	await fireTask(deps, taskId, 0);
+	const turn = await startedTurn(1);
+	expect(turn.text.split("\n")[0]).toBe("## Scheduled task");
+	await settleTurn(deps, turn, { answer: "Still building." });
+	await runs.idle();
+});
+
 test("where times are durable runs, a near time gets a short run, and a time that passed is handled once: not while another handles it, and not again after an edit", async () => {
 	const scheduled: string[] = [];
 	let fails = true;
