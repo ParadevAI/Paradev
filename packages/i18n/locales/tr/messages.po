@@ -820,6 +820,9 @@ msgstr "{agentId} izliyor"
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel}, alt ajanlarına mesaj göndermenize izin vermiyor."
 
+msgid "{agentLabel} needs an account before it can run in the cloud."
+msgstr "{agentLabel} bulutta çalışabilmek için bir hesaba ihtiyaç duyar."
+
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents} oturumları, çalışma alanlarını açtığınızda devam eder."
 
@@ -2158,8 +2161,8 @@ msgstr "{0} öğesini çalışma alanına ekle"
 msgid "Add {localizedName}?"
 msgstr "{localizedName} eklensin mi?"
 
-msgid "Add {missingLabel} to continue, or pick another agent."
-msgstr "Devam etmek için {missingLabel} ekleyin veya başka bir ajan seçin."
+msgid "Add {missingLabel} to send your prompt."
+msgstr "İsteminizi göndermek için {missingLabel} ekleyin."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Önce {repositoryName} deposunu {computer} üzerinde proje olarak ekleyin"
@@ -2169,9 +2172,6 @@ msgstr "Önce {repositoryName} deposunu bu cihazda proje olarak ekleyin"
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber} birleştirme kuyruğuna eklensin mi?"
-
-msgid "Add a {agentLabel} account"
-msgstr "{agentLabel} hesabı ekle"
 
 msgid "Add a {providerLabel} API key"
 msgstr "{providerLabel} API anahtarı ekle"
@@ -2220,6 +2220,9 @@ msgstr "Yayımlamak istediğinizde ajan yapılandırmalarını buraya ekleyin."
 
 msgid "Add agents…"
 msgstr "Ajan ekle…"
+
+msgid "Add an account for {agentLabel}"
+msgstr "{agentLabel} hesabı ekle"
 
 msgid "Add an account in Usage settings"
 msgstr "Kullanım ayarlarından hesap ekle"
@@ -3384,6 +3387,9 @@ msgstr "Ajanlarının ne yaptığını sor ya da birine sırada ne yapacağını
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> adlı Dev'e soruldu"
 
+msgid "Asked for a code?"
+msgstr "Kod mu istendi?"
+
 #. placeholder {0}: state.members[question.forUserId]?.name ?? "someone"
 msgid "Asking {0}"
 msgstr "{0} adlı kişiye soruyor"
@@ -3767,6 +3773,12 @@ msgstr "Son 30 gündeki {0} token temel alınmıştır; {1} sayılıyor."
 
 msgid "Before"
 msgstr "Önce"
+
+msgid "Before the first cloud run, install the Paradev GitHub App and add an account for {agentLabel}."
+msgstr "İlk bulut çalıştırmasından önce Paradev GitHub App'i kurun ve bir {agentLabel} hesabı ekleyin."
+
+msgid "Before the first cloud run, install the Paradev GitHub App."
+msgstr "İlk bulut çalıştırmasından önce Paradev GitHub App'i kurun."
 
 msgid "Behind base"
 msgstr "Tabanın gerisinde"
@@ -4610,8 +4622,8 @@ msgstr "Sağlayıcıyla kontrol ediliyor."
 msgid "Checking workspaces"
 msgstr "Çalışma alanları kontrol ediliyor"
 
-msgid "Checking your cloud setup…"
-msgstr "Bulut kurulumunuz kontrol ediliyor…"
+msgid "Checking your cloud setup… Your prompt is sent when it is done."
+msgstr "Bulut kurulumunuz kontrol ediliyor… Bittiğinde isteminiz gönderilir."
 
 msgid "Checking..."
 msgstr "Denetleniyor..."
@@ -5116,6 +5128,9 @@ msgstr "Koltuk başına aylık bulut GB-saat"
 
 msgid "Cloud sandboxes"
 msgstr "Bulut sandbox'ları"
+
+msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
+msgstr "Bulut kurulumu tamamlanmadığı için isteminiz gönderilmedi. İstem hâlâ yazma alanında."
 
 msgid "Cloud usage"
 msgstr "Bulut kullanımı"
@@ -5623,6 +5638,9 @@ msgstr "{pluginLabel} hesabınızı bağlayın, ardından bu sayfayı yeniden y�
 msgid "Connect your AWS Marketplace subscription"
 msgstr "AWS Marketplace aboneliğinizi bağlayın"
 
+msgid "Connect your GitHub account"
+msgstr "GitHub hesabınızı bağlayın"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
 msgstr "Depo eklemek için GitHub hesabınızı bağlayın; eşitlemeler depoyu sizin hesabınızla okur"
@@ -5935,6 +5953,9 @@ msgstr "Kodu kopyala"
 msgid "Copy code and open"
 msgstr "Kodu kopyala ve aç"
 
+msgid "Copy code and open sign-in page"
+msgstr "Kodu kopyala ve oturum açma sayfasını aç"
+
 msgid "Copy command"
 msgstr "Komutu kopyala"
 
@@ -6218,6 +6239,9 @@ msgstr "Bu dosya yüklenemedi."
 
 msgid "Could not load this pull request."
 msgstr "Bu pull request yüklenemedi."
+
+msgid "Could not load your agent accounts."
+msgstr "Ajan hesaplarınız yüklenemedi."
 
 msgid "Could not load your machines"
 msgstr "Makineleriniz yüklenemedi"
@@ -8554,11 +8578,11 @@ msgstr "{minimum} ile {maximum} arasında bir tutar girin."
 msgid "Enter new value"
 msgstr "Yeni değer girin"
 
+msgid "Enter this code on the ChatGPT sign-in page:"
+msgstr "Bu kodu ChatGPT oturum açma sayfasına girin:"
+
 msgid "Enter this code on the page we opened:"
 msgstr "Bu kodu açtığımız sayfaya girin:"
-
-msgid "Enter this code when it asks for one:"
-msgstr "Kod istendiğinde bu kodu girin:"
 
 msgid "Enter URL or search..."
 msgstr "URL girin veya arayın..."
@@ -9977,6 +10001,9 @@ msgstr "{0} al"
 msgid "Get {plan}"
 msgstr "{plan} al"
 
+msgid "Get a key"
+msgstr "Anahtar al"
+
 msgid "Get extensions"
 msgstr "Uzantı ekle"
 
@@ -10406,6 +10433,9 @@ msgstr "Çözülenleri gizle ({resolvedCount})"
 msgid "Hide resolved comments"
 msgstr "Çözülen yorumları gizle"
 
+msgid "Hide terminal"
+msgstr "Terminali gizle"
+
 msgid "Hide text"
 msgstr "Metni gizle"
 
@@ -10689,8 +10719,8 @@ msgstr "Boşta · dal push edildi"
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev` bulunamazsa aynı komutu `superset` ile çalıştır: bu, önceki adıyla aynı CLI’dır."
 
-msgid "If the browser does not open, use the link in the terminal below."
-msgstr "Tarayıcı açılmazsa aşağıdaki terminaldeki bağlantıyı kullanın."
+msgid "If ChatGPT says device code sign-in is off, turn it on in ChatGPT settings and start again."
+msgstr "ChatGPT cihaz koduyla oturum açmanın kapalı olduğunu söylerse, ChatGPT ayarlarında açın ve yeniden başlayın."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Taşınmayı seçerseniz dallarınızı kaydedin ve saklamak istediğiniz verileri dışa aktarın. Dışa aktarımlar Conductor sohbetlerini {companyName}'e içe aktarmaz."
@@ -15142,9 +15172,6 @@ msgstr "Terminal açabilir ve ajanlara komut verebilir"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Değişiklikler panelini yeni sekmede açar veya mevcut olana odaklanır"
 
-msgid "Open the ChatGPT sign-in page."
-msgstr "ChatGPT oturum açma sayfasını açın."
-
 msgid "Open the Dev's chat"
 msgstr "Dev'in sohbetini aç"
 
@@ -18439,6 +18466,9 @@ msgstr "Zamanlamayla veya olaylarla çalıştırın, isteğe bağlı çalıştı
 msgid "Run on any machine"
 msgstr "Herhangi bir makinede çalışır"
 
+msgid "Run on this computer"
+msgstr "Bu bilgisayarda çalıştır"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Paradev ile paralel kodlama ajanları çalıştırın"
 
@@ -18585,6 +18615,9 @@ msgstr "Tümünü kaydet"
 
 msgid "Save and continue"
 msgstr "Kaydet ve devam et"
+
+msgid "Save and send"
+msgstr "Kaydet ve gönder"
 
 msgid "Save as environment"
 msgstr "Ortam olarak kaydet"
@@ -20556,6 +20589,9 @@ msgstr "Yeni sohbet başlat"
 msgid "Start a session"
 msgstr "Bir oturum başlat"
 
+msgid "Start again"
+msgstr "Yeniden başla"
+
 msgid "Start agent"
 msgstr "Ajanı başlat"
 
@@ -21063,6 +21099,9 @@ msgstr "Çalışma alanı değiştir"
 
 msgid "Switch Workspace"
 msgstr "Çalışma alanı değiştir"
+
+msgid "Switched to this computer. Press send to run your prompt here."
+msgstr "Bu bilgisayara geçildi. İsteminizi burada çalıştırmak için Gönder'e basın."
 
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
@@ -21696,6 +21735,9 @@ msgstr "Host çevrimiçi. Bir çalışma alanı oluştururken onu seç."
 
 msgid "The host reported a failed update."
 msgstr "Ana makine başarısız bir güncelleme bildirdi."
+
+msgid "The host service on this computer is not running."
+msgstr "Bu bilgisayardaki ana makine hizmeti çalışmıyor."
 
 msgid "The host service restarts once the download is verified. Terminals reconnect on their own; the previous build is kept until the new one answers."
 msgstr "İndirme doğrulandıktan sonra ana makine hizmeti yeniden başlar. Terminaller kendiliğinden yeniden bağlanır; yeni derleme yanıt verene kadar önceki derleme korunur."
@@ -22483,6 +22525,9 @@ msgstr "Bu işlem, hazırlanmamış tüm değişiklikleri geri alır ve izlenmey
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Bu işlem, hazırlanmış tüm değişiklikleri hazırlıktan çıkarır ve geri alır. Hazırlanmış yeni dosyalar silinir. Bu geri alınamaz."
 
+msgid "This window updates when you approve."
+msgstr "Onayladığınızda bu pencere güncellenir."
+
 msgid "This workspace"
 msgstr "Bu çalışma alanı"
 
@@ -22897,9 +22942,6 @@ msgstr "“Bu cihaza röle üzerinden uzaktan erişime izin ver” seçeneğini 
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
-
-msgid "Turn on device code sign-in for Codex."
-msgstr "Codex için cihaz koduyla girişi açın."
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."
@@ -23472,6 +23514,9 @@ msgstr "Kullanım: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "“{0}” kullan"
 
+msgid "Use {builtInAgentLabel} instead"
+msgstr "Bunun yerine {builtInAgentLabel} kullan"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Çalışma alanına göreli bir yol ya da mutlak bir klasör kullanın."
 
@@ -23854,8 +23899,8 @@ msgstr "Terminal çıktısı bekleniyor"
 msgid "Waiting for the subagent's first message…"
 msgstr "Alt ajanın ilk mesajı bekleniyor…"
 
-msgid "Waiting for you to approve. Keep this window open."
-msgstr "Onayınız bekleniyor. Bu pencereyi açık tutun."
+msgid "Waiting for you to approve in the browser."
+msgstr "Tarayıcıda onaylamanız bekleniyor."
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "Tarayıcıda bitirmeniz bekleniyor…"
@@ -24870,6 +24915,9 @@ msgstr "Planınız {startDate} tarihinde {planName} olarak değişir. Bugün üc
 
 msgid "Your prompt"
 msgstr "İsteminiz"
+
+msgid "Your prompt is sent when you finish."
+msgstr "Bitirdiğinizde isteminiz gönderilir."
 
 msgid "Your rank"
 msgstr "Sıralamanız"

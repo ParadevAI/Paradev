@@ -820,6 +820,9 @@ msgstr "{agentId} sleduje"
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} vám nedovolí posílat zprávy svým subagentům."
 
+msgid "{agentLabel} needs an account before it can run in the cloud."
+msgstr "{agentLabel} potřebuje účet, aby mohl běžet v cloudu."
+
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Relace {agents} se obnoví, když otevřete jejich pracovní prostor."
 
@@ -2158,8 +2161,8 @@ msgstr "Přidat {0} do pracovního prostoru"
 msgid "Add {localizedName}?"
 msgstr "Přidat {localizedName}?"
 
-msgid "Add {missingLabel} to continue, or pick another agent."
-msgstr "Pokračujte přidáním agenta {missingLabel}, nebo vyberte jiného agenta."
+msgid "Add {missingLabel} to send your prompt."
+msgstr "Přidejte {missingLabel}, abyste mohli odeslat prompt."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Nejdřív přidejte {repositoryName} jako projekt na počítači {computer}"
@@ -2169,9 +2172,6 @@ msgstr "Nejprve přidejte {repositoryName} jako projekt na tomto zařízení"
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Přidat #{prNumber} do fronty slučování?"
-
-msgid "Add a {agentLabel} account"
-msgstr "Přidat účet {agentLabel}"
 
 msgid "Add a {providerLabel} API key"
 msgstr "Přidat API klíč {providerLabel}"
@@ -2220,6 +2220,9 @@ msgstr "Konfigurace agentů sem přidejte později, až je budete chtít zveřej
 
 msgid "Add agents…"
 msgstr "Přidat agenty…"
+
+msgid "Add an account for {agentLabel}"
+msgstr "Přidat účet {agentLabel}"
 
 msgid "Add an account in Usage settings"
 msgstr "Přidat účet v nastavení využití"
@@ -3384,6 +3387,9 @@ msgstr "Zeptej se, co dělají tvoji agenti, nebo jednomu řekni, co má dělat 
 msgid "Asked <0>{name}</0>"
 msgstr "Dotaz na <0>{name}</0> odeslán"
 
+msgid "Asked for a code?"
+msgstr "Požaduje se kód?"
+
 #. placeholder {0}: state.members[question.forUserId]?.name ?? "someone"
 msgid "Asking {0}"
 msgstr "Ptá se: {0}"
@@ -3767,6 +3773,12 @@ msgstr "Na základě {0} tokenů za posledních 30 dní, počítáno z {1}."
 
 msgid "Before"
 msgstr "Před"
+
+msgid "Before the first cloud run, install the Paradev GitHub App and add an account for {agentLabel}."
+msgstr "Před prvním spuštěním v cloudu nainstalujte Paradev GitHub App a přidejte účet {agentLabel}."
+
+msgid "Before the first cloud run, install the Paradev GitHub App."
+msgstr "Před prvním spuštěním v cloudu nainstalujte Paradev GitHub App."
 
 msgid "Behind base"
 msgstr "Za základní větví"
@@ -4610,8 +4622,8 @@ msgstr "Ověřování u poskytovatele."
 msgid "Checking workspaces"
 msgstr "Kontroluji pracovní prostory"
 
-msgid "Checking your cloud setup…"
-msgstr "Kontroluje se nastavení cloudu…"
+msgid "Checking your cloud setup… Your prompt is sent when it is done."
+msgstr "Kontroluje se nastavení cloudu… Prompt se odešle po dokončení."
 
 msgid "Checking..."
 msgstr "Ověřuji..."
@@ -5116,6 +5128,9 @@ msgstr "Cloudové GB-hodiny na místo měsíčně"
 
 msgid "Cloud sandboxes"
 msgstr "Cloudové sandboxy"
+
+msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
+msgstr "Nastavení cloudu není dokončené, proto se prompt neodeslal. Je stále v poli pro psaní."
 
 msgid "Cloud usage"
 msgstr "Využití cloudu"
@@ -5623,6 +5638,9 @@ msgstr "Připojte svůj účet {pluginLabel} a pak tuto stránku znovu načtěte
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Propojte předplatné AWS Marketplace"
 
+msgid "Connect your GitHub account"
+msgstr "Připojte svůj účet GitHub"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
 msgstr "Připojte svůj účet GitHub, abyste mohli přidat repozitář; synchronizace ho čte vaším účtem"
@@ -5935,6 +5953,9 @@ msgstr "Kopírovat kód"
 msgid "Copy code and open"
 msgstr "Zkopírovat kód a otevřít"
 
+msgid "Copy code and open sign-in page"
+msgstr "Zkopírovat kód a otevřít přihlašovací stránku"
+
 msgid "Copy command"
 msgstr "Kopírovat příkaz"
 
@@ -6218,6 +6239,9 @@ msgstr "Tento soubor se nepodařilo načíst."
 
 msgid "Could not load this pull request."
 msgstr "Tento pull request se nepodařilo načíst."
+
+msgid "Could not load your agent accounts."
+msgstr "Účty agentů se nepodařilo načíst."
 
 msgid "Could not load your machines"
 msgstr "Nepodařilo se načíst vaše počítače"
@@ -8554,11 +8578,11 @@ msgstr "Zadejte částku od {minimum} do {maximum}."
 msgid "Enter new value"
 msgstr "Zadejte novou hodnotu"
 
+msgid "Enter this code on the ChatGPT sign-in page:"
+msgstr "Zadejte tento kód na přihlašovací stránce ChatGPT:"
+
 msgid "Enter this code on the page we opened:"
 msgstr "Zadejte tento kód na stránce, kterou jsme otevřeli:"
-
-msgid "Enter this code when it asks for one:"
-msgstr "Až o něj budete požádáni, zadejte tento kód:"
 
 msgid "Enter URL or search..."
 msgstr "Zadejte URL nebo hledejte..."
@@ -9977,6 +10001,9 @@ msgstr "Získat {0}"
 msgid "Get {plan}"
 msgstr "Získat {plan}"
 
+msgid "Get a key"
+msgstr "Získat klíč"
+
 msgid "Get extensions"
 msgstr "Získat rozšíření"
 
@@ -10406,6 +10433,9 @@ msgstr "Skrýt vyřešené ({resolvedCount})"
 msgid "Hide resolved comments"
 msgstr "Skrýt vyřešené komentáře"
 
+msgid "Hide terminal"
+msgstr "Skrýt terminál"
+
 msgid "Hide text"
 msgstr "Skrýt text"
 
@@ -10689,8 +10719,8 @@ msgstr "Nečinné · větev odeslána"
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Pokud `paradev` nenajdeš, spusť stejný příkaz se `superset`: je to stejné CLI pod dřívějším názvem."
 
-msgid "If the browser does not open, use the link in the terminal below."
-msgstr "Pokud se prohlížeč neotevře, použijte odkaz v terminálu níže."
+msgid "If ChatGPT says device code sign-in is off, turn it on in ChatGPT settings and start again."
+msgstr "Pokud ChatGPT hlásí, že přihlášení kódem zařízení je vypnuté, zapněte ho v nastavení ChatGPT a začněte znovu."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Pokud se rozhodnete přejít, uložte větve a exportujte data, která chcete zachovat. Exporty neimportují chaty Conductor do {companyName}."
@@ -15142,9 +15172,6 @@ msgstr "Otevírat terminály a zadávat prompty agentům"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Otevře panel Změny na nové kartě, nebo zaměří existující"
 
-msgid "Open the ChatGPT sign-in page."
-msgstr "Otevřete přihlašovací stránku ChatGPT."
-
 msgid "Open the Dev's chat"
 msgstr "Otevřít chat Deva"
 
@@ -18439,6 +18466,9 @@ msgstr "Spouštění podle plánu nebo událostí, na vyžádání, pozastavení
 msgid "Run on any machine"
 msgstr "Na jakémkoli počítači"
 
+msgid "Run on this computer"
+msgstr "Spustit na tomto počítači"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Spouštějte paralelní coding agenty s Paradev"
 
@@ -18585,6 +18615,9 @@ msgstr "Uložit vše"
 
 msgid "Save and continue"
 msgstr "Uložit a pokračovat"
+
+msgid "Save and send"
+msgstr "Uložit a odeslat"
 
 msgid "Save as environment"
 msgstr "Uložit jako prostředí"
@@ -20556,6 +20589,9 @@ msgstr "Zahájit nový chat"
 msgid "Start a session"
 msgstr "Spustit relaci"
 
+msgid "Start again"
+msgstr "Začít znovu"
+
 msgid "Start agent"
 msgstr "Spustit agenta"
 
@@ -21063,6 +21099,9 @@ msgstr "Přepnout pracovní prostor"
 
 msgid "Switch Workspace"
 msgstr "Přepnout pracovní prostor"
+
+msgid "Switched to this computer. Press send to run your prompt here."
+msgstr "Přepnuto na tento počítač. Stiskněte Odeslat a prompt se spustí zde."
 
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
@@ -21696,6 +21735,9 @@ msgstr "Host je online. Vyberte ho při vytváření pracovního prostoru."
 
 msgid "The host reported a failed update."
 msgstr "Hostitel nahlásil neúspěšnou aktualizaci."
+
+msgid "The host service on this computer is not running."
+msgstr "Služba hostitele na tomto počítači neběží."
 
 msgid "The host service restarts once the download is verified. Terminals reconnect on their own; the previous build is kept until the new one answers."
 msgstr "Služba hostitele se restartuje po ověření stažení. Terminály se připojí samy; předchozí sestavení zůstane, dokud nové neodpoví."
@@ -22483,6 +22525,9 @@ msgstr "Tímto se vrátí všechny nepřipravené úpravy a smažou se nesledova
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Tímto zrušíte přípravu a vrátíte všechny připravené změny. Připravené nové soubory budou smazány. Tuto akci nelze vrátit zpět."
 
+msgid "This window updates when you approve."
+msgstr "Toto okno se aktualizuje, jakmile schválíte."
+
 msgid "This workspace"
 msgstr "Tento pracovní prostor"
 
@@ -22897,9 +22942,6 @@ msgstr "Zapněte „Povolit vzdálený přístup k tomuto zařízení přes rela
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zapněte Design a klikněte na část stránky, kterou chcete změnit."
-
-msgid "Turn on device code sign-in for Codex."
-msgstr "Zapněte pro Codex přihlášení kódem zařízení."
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Proměňte konverzace ve Slacku v úkoly, spouštějte agenty ze svého pracovního prostoru a držte kolegy v obraze tam, kde práce začíná."
@@ -23472,6 +23514,9 @@ msgstr "Použití: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Použít „{0}“"
 
+msgid "Use {builtInAgentLabel} instead"
+msgstr "Použít místo toho {builtInAgentLabel}"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Použijte cestu relativní k pracovnímu prostoru nebo absolutní složku."
 
@@ -23854,8 +23899,8 @@ msgstr "Čekám na výstup terminálu"
 msgid "Waiting for the subagent's first message…"
 msgstr "Čekání na první zprávu subagenta…"
 
-msgid "Waiting for you to approve. Keep this window open."
-msgstr "Čeká se na vaše schválení. Nechte toto okno otevřené."
+msgid "Waiting for you to approve in the browser."
+msgstr "Čeká se na vaše schválení v prohlížeči."
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "Čekáme, až to dokončíte v prohlížeči…"
@@ -24870,6 +24915,9 @@ msgstr "Váš plán se změní na {planName} dne {startDate}. Dnes se nic neúč
 
 msgid "Your prompt"
 msgstr "Váš prompt"
+
+msgid "Your prompt is sent when you finish."
+msgstr "Prompt se odešle, jakmile skončíte."
 
 msgid "Your rank"
 msgstr "Vaše pozice"

@@ -820,6 +820,9 @@ msgstr "{agentId} đang theo dõi"
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "{agentLabel} không cho phép bạn nhắn tin cho các agent con của nó."
 
+msgid "{agentLabel} needs an account before it can run in the cloud."
+msgstr "{agentLabel} cần một tài khoản để có thể chạy trên cloud."
+
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "Các phiên {agents} sẽ tiếp tục khi bạn mở workspace của chúng."
 
@@ -2158,8 +2161,8 @@ msgstr "Thêm {0} vào workspace"
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
 
-msgid "Add {missingLabel} to continue, or pick another agent."
-msgstr "Thêm {missingLabel} để tiếp tục hoặc chọn agent khác."
+msgid "Add {missingLabel} to send your prompt."
+msgstr "Thêm {missingLabel} để gửi prompt của bạn."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Hãy thêm {repositoryName} làm dự án trên {computer} trước"
@@ -2169,9 +2172,6 @@ msgstr "Hãy thêm {repositoryName} làm dự án trên thiết bị này trư�
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "Thêm #{prNumber} vào hàng đợi merge?"
-
-msgid "Add a {agentLabel} account"
-msgstr "Thêm tài khoản {agentLabel}"
 
 msgid "Add a {providerLabel} API key"
 msgstr "Thêm khóa API {providerLabel}"
@@ -2220,6 +2220,9 @@ msgstr "Thêm cấu hình agent vào đây khi bạn muốn công bố chúng."
 
 msgid "Add agents…"
 msgstr "Thêm agent…"
+
+msgid "Add an account for {agentLabel}"
+msgstr "Thêm tài khoản {agentLabel}"
 
 msgid "Add an account in Usage settings"
 msgstr "Thêm tài khoản trong cài đặt sử dụng"
@@ -3384,6 +3387,9 @@ msgstr "Hỏi xem các agent đang làm gì, hoặc bảo một agent làm gì t
 msgid "Asked <0>{name}</0>"
 msgstr "Đã hỏi <0>{name}</0>"
 
+msgid "Asked for a code?"
+msgstr "Được yêu cầu nhập mã?"
+
 #. placeholder {0}: state.members[question.forUserId]?.name ?? "someone"
 msgid "Asking {0}"
 msgstr "Đang hỏi {0}"
@@ -3767,6 +3773,12 @@ msgstr "Dựa trên {0} token trong 30 ngày qua, tính cả {1}."
 
 msgid "Before"
 msgstr "Trước"
+
+msgid "Before the first cloud run, install the Paradev GitHub App and add an account for {agentLabel}."
+msgstr "Trước lần chạy cloud đầu tiên, hãy cài Paradev GitHub App và thêm tài khoản {agentLabel}."
+
+msgid "Before the first cloud run, install the Paradev GitHub App."
+msgstr "Trước lần chạy cloud đầu tiên, hãy cài Paradev GitHub App."
 
 msgid "Behind base"
 msgstr "Đi sau base"
@@ -4610,8 +4622,8 @@ msgstr "Đang kiểm tra với nhà cung cấp."
 msgid "Checking workspaces"
 msgstr "Đang kiểm tra workspace"
 
-msgid "Checking your cloud setup…"
-msgstr "Đang kiểm tra thiết lập cloud…"
+msgid "Checking your cloud setup… Your prompt is sent when it is done."
+msgstr "Đang kiểm tra thiết lập cloud… Prompt của bạn sẽ được gửi khi xong."
 
 msgid "Checking..."
 msgstr "Đang kiểm tra..."
@@ -5116,6 +5128,9 @@ msgstr "GB-giờ đám mây cho mỗi người dùng mỗi tháng"
 
 msgid "Cloud sandboxes"
 msgstr "Sandbox trên cloud"
+
+msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
+msgstr "Thiết lập cloud chưa xong nên prompt của bạn chưa được gửi. Prompt vẫn còn trong ô soạn thảo."
 
 msgid "Cloud usage"
 msgstr "Mức sử dụng đám mây"
@@ -5623,6 +5638,9 @@ msgstr "Kết nối tài khoản {pluginLabel} của bạn, sau đó tải lại
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Kết nối gói đăng ký AWS Marketplace của bạn"
 
+msgid "Connect your GitHub account"
+msgstr "Kết nối tài khoản GitHub của bạn"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
 msgstr "Kết nối tài khoản GitHub của bạn để thêm kho; việc đồng bộ đọc kho bằng tài khoản của bạn"
@@ -5935,6 +5953,9 @@ msgstr "Sao chép mã"
 msgid "Copy code and open"
 msgstr "Sao chép mã và mở"
 
+msgid "Copy code and open sign-in page"
+msgstr "Sao chép mã và mở trang đăng nhập"
+
 msgid "Copy command"
 msgstr "Sao chép lệnh"
 
@@ -6218,6 +6239,9 @@ msgstr "Không thể tải tệp này."
 
 msgid "Could not load this pull request."
 msgstr "Không thể tải pull request này."
+
+msgid "Could not load your agent accounts."
+msgstr "Không tải được tài khoản agent của bạn."
 
 msgid "Could not load your machines"
 msgstr "Không thể tải danh sách máy của bạn"
@@ -8554,11 +8578,11 @@ msgstr "Nhập số tiền từ {minimum} đến {maximum}."
 msgid "Enter new value"
 msgstr "Nhập giá trị mới"
 
+msgid "Enter this code on the ChatGPT sign-in page:"
+msgstr "Nhập mã này trên trang đăng nhập ChatGPT:"
+
 msgid "Enter this code on the page we opened:"
 msgstr "Nhập mã này trên trang chúng tôi đã mở:"
-
-msgid "Enter this code when it asks for one:"
-msgstr "Nhập mã này khi được yêu cầu:"
 
 msgid "Enter URL or search..."
 msgstr "Nhập URL hoặc tìm kiếm..."
@@ -9977,6 +10001,9 @@ msgstr "Lấy {0}"
 msgid "Get {plan}"
 msgstr "Chọn {plan}"
 
+msgid "Get a key"
+msgstr "Lấy khóa"
+
 msgid "Get extensions"
 msgstr "Tải tiện ích mở rộng"
 
@@ -10406,6 +10433,9 @@ msgstr "Ẩn các mục đã xử lý ({resolvedCount})"
 msgid "Hide resolved comments"
 msgstr "Ẩn bình luận đã giải quyết"
 
+msgid "Hide terminal"
+msgstr "Ẩn terminal"
+
 msgid "Hide text"
 msgstr "Ẩn văn bản"
 
@@ -10689,8 +10719,8 @@ msgstr "Rảnh · đã push nhánh"
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Nếu không tìm thấy `paradev`, hãy chạy cùng lệnh đó bằng `superset`: đó là cùng một CLI với tên cũ."
 
-msgid "If the browser does not open, use the link in the terminal below."
-msgstr "Nếu trình duyệt không mở, hãy dùng liên kết trong terminal bên dưới."
+msgid "If ChatGPT says device code sign-in is off, turn it on in ChatGPT settings and start again."
+msgstr "Nếu ChatGPT báo đăng nhập bằng mã thiết bị đang tắt, hãy bật trong cài đặt ChatGPT rồi bắt đầu lại."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Nếu quyết định chuyển, hãy lưu các nhánh và xuất dữ liệu bạn muốn giữ. Tệp xuất không nhập các cuộc trò chuyện Conductor vào {companyName}."
@@ -15142,9 +15172,6 @@ msgstr "Mở terminal và giao việc cho tác nhân"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Mở bảng thay đổi trong tab mới, hoặc chuyển tiêu điểm đến bảng hiện có"
 
-msgid "Open the ChatGPT sign-in page."
-msgstr "Mở trang đăng nhập ChatGPT."
-
 msgid "Open the Dev's chat"
 msgstr "Mở cuộc trò chuyện của Dev"
 
@@ -18439,6 +18466,9 @@ msgstr "Chạy theo lịch hoặc theo sự kiện, chạy khi cần, tạm dừ
 msgid "Run on any machine"
 msgstr "Chạy trên mọi máy"
 
+msgid "Run on this computer"
+msgstr "Chạy trên máy tính này"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Chạy song song các coding agent với Paradev"
 
@@ -18585,6 +18615,9 @@ msgstr "Lưu tất cả"
 
 msgid "Save and continue"
 msgstr "Lưu và tiếp tục"
+
+msgid "Save and send"
+msgstr "Lưu và gửi"
 
 msgid "Save as environment"
 msgstr "Lưu thành environment"
@@ -20556,6 +20589,9 @@ msgstr "Bắt đầu trò chuyện mới"
 msgid "Start a session"
 msgstr "Bắt đầu một phiên"
 
+msgid "Start again"
+msgstr "Bắt đầu lại"
+
 msgid "Start agent"
 msgstr "Bắt đầu agent"
 
@@ -21063,6 +21099,9 @@ msgstr "Chuyển workspace"
 
 msgid "Switch Workspace"
 msgstr "Chuyển workspace"
+
+msgid "Switched to this computer. Press send to run your prompt here."
+msgstr "Đã chuyển sang máy tính này. Nhấn Gửi để chạy prompt của bạn tại đây."
 
 #. placeholder {0}: unbrokenDate(switchAt)
 msgid "Switches to {nextPlanName} on {0}"
@@ -21696,6 +21735,9 @@ msgstr "Host đã trực tuyến. Hãy chọn nó khi tạo workspace."
 
 msgid "The host reported a failed update."
 msgstr "Máy chủ báo cáo cập nhật thất bại."
+
+msgid "The host service on this computer is not running."
+msgstr "Dịch vụ máy chủ trên máy tính này chưa chạy."
 
 msgid "The host service restarts once the download is verified. Terminals reconnect on their own; the previous build is kept until the new one answers."
 msgstr "Dịch vụ máy chủ sẽ khởi động lại sau khi xác minh bản tải xuống. Các terminal tự kết nối lại; bản dựng cũ được giữ cho đến khi bản mới phản hồi."
@@ -22483,6 +22525,9 @@ msgstr "Thao tác này sẽ hoàn nguyên mọi chỉnh sửa chưa stage và x�
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Thao tác này sẽ bỏ stage và hoàn nguyên toàn bộ thay đổi đã stage. Các tệp mới đã stage sẽ bị xóa. Không thể hoàn tác."
 
+msgid "This window updates when you approve."
+msgstr "Cửa sổ này sẽ cập nhật khi bạn phê duyệt."
+
 msgid "This workspace"
 msgstr "Workspace này"
 
@@ -22897,9 +22942,6 @@ msgstr "Bật “Cho phép truy cập từ xa vào thiết bị này qua relay�
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
-
-msgid "Turn on device code sign-in for Codex."
-msgstr "Bật đăng nhập bằng mã thiết bị cho Codex."
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace của bạn và giữ đồng đội nắm thông tin ngay nơi công việc bắt đầu."
@@ -23472,6 +23514,9 @@ msgstr "Cách dùng: /{name} {hint}"
 msgid "Use “{0}”"
 msgstr "Dùng “{0}”"
 
+msgid "Use {builtInAgentLabel} instead"
+msgstr "Dùng {builtInAgentLabel} thay thế"
+
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Dùng đường dẫn tương đối với workspace hoặc một thư mục tuyệt đối."
 
@@ -23854,8 +23899,8 @@ msgstr "Đang chờ đầu ra terminal"
 msgid "Waiting for the subagent's first message…"
 msgstr "Đang chờ tin nhắn đầu tiên của agent con…"
 
-msgid "Waiting for you to approve. Keep this window open."
-msgstr "Đang chờ bạn phê duyệt. Hãy giữ cửa sổ này mở."
+msgid "Waiting for you to approve in the browser."
+msgstr "Đang chờ bạn phê duyệt trong trình duyệt."
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "Đang chờ bạn hoàn tất trong trình duyệt…"
@@ -24870,6 +24915,9 @@ msgstr "Gói của bạn chuyển sang {planName} vào {startDate}. Hôm nay kh�
 
 msgid "Your prompt"
 msgstr "Prompt của bạn"
+
+msgid "Your prompt is sent when you finish."
+msgstr "Prompt của bạn sẽ được gửi khi bạn hoàn tất."
 
 msgid "Your rank"
 msgstr "Thứ hạng của bạn"
