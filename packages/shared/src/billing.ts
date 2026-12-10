@@ -50,24 +50,6 @@ export function isPaidPlanTier(
 }
 
 /**
- * Temporary. Autumn grants `cloud_access` only to subscriptions moved onto the
- * plan versions that carry it; until every Team, Ultra and Enterprise
- * subscription is, these plan families keep cloud workspaces without the flag.
- * Enterprise plans carry no family, so their `planTier` is `enterprise`.
- */
-const CLOUD_ACCESS_FALLBACK_PLAN_TIERS = ["team", "ultra", "enterprise"];
-
-export function hasCloudWorkspaces(billing: {
-	cloudWorkspaces?: boolean;
-	planTier?: string | null;
-}): boolean {
-	return (
-		billing.cloudWorkspaces === true ||
-		CLOUD_ACCESS_FALLBACK_PLAN_TIERS.includes(billing.planTier ?? "")
-	);
-}
-
-/**
  * The tier to render right now. The subscription row wins over the session
  * (which can lag a checkout), but an unresolved query must not read as free —
  * that would show a live Upgrade to an organization that may already pay —

@@ -53,14 +53,7 @@ describe("assertCloudAccess", () => {
 		expect(lookups).toBe(0);
 	});
 
-	for (const tier of ["team", "ultra", "enterprise"]) {
-		test(`allows ${tier} without the feature, until every subscription carries it`, async () => {
-			planTier = tier;
-			await assertCloudAccess(signedIn("someone@example.com"), "org-1");
-		});
-	}
-
-	for (const tier of ["free", "pro"]) {
+	for (const tier of ["free", "pro", "team", "ultra", "enterprise"]) {
 		test(`refuses ${tier} without the feature, naming the account`, async () => {
 			planTier = tier;
 			await expect(
@@ -122,7 +115,7 @@ describe("cloudAccess within one request", () => {
 		billingReads = [];
 		billingError = null;
 		planTier = "team";
-		cloudWorkspaces = false;
+		cloudWorkspaces = true;
 	});
 
 	const inRequest = (headers: Headers) => ({
@@ -142,7 +135,7 @@ describe("cloudAccess within one request", () => {
 
 	test("the next request reads again", async () => {
 		await assertCloudAccess(inRequest(new Headers()), "org-1");
-		planTier = "pro";
+		cloudWorkspaces = false;
 		await expect(
 			assertCloudAccess(inRequest(new Headers()), "org-1"),
 		).rejects.toThrow(/not enabled for/);

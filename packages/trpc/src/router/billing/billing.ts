@@ -11,7 +11,6 @@ import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
-	hasCloudWorkspaces,
 	isActiveSubscriptionStatus,
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
@@ -206,7 +205,7 @@ export const billingRouter = {
 				paymentState: billing.paymentState,
 				seatLimit: billing.seatLimit ?? null,
 				scheduledSeatLimit: billing.scheduledSeatLimit ?? null,
-				cloudWorkspaces: hasCloudWorkspaces(billing),
+				cloudWorkspaces: billing.cloudWorkspaces,
 				billingProvider,
 			};
 		}
@@ -254,7 +253,7 @@ export const billingRouter = {
 			lapsed: false,
 			seatLimit: null,
 			scheduledSeatLimit: null,
-			cloudWorkspaces: hasCloudWorkspaces({ planTier: subscription.plan }),
+			cloudWorkspaces: false,
 			billingProvider,
 		};
 	}),

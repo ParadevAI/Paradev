@@ -2,7 +2,6 @@ import { organizationBilling } from "@superset/auth/billing";
 import { db } from "@superset/db/client";
 import { users } from "@superset/db/schema";
 import { findOrgMembership } from "@superset/db/utils";
-import { hasCloudWorkspaces } from "@superset/shared/billing";
 import { eq } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import type { SandboxCaller } from "../sandbox/api-credential";
@@ -63,7 +62,7 @@ export function cloudAccess(
 
 function organizationHasCloud(organizationId: string): Promise<boolean> {
 	return organizationBilling(organizationId).then(
-		hasCloudWorkspaces,
+		(billing) => billing.cloudWorkspaces === true,
 		() => false,
 	);
 }
