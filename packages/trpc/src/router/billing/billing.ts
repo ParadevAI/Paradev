@@ -13,7 +13,7 @@ import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
-	invoicePurchase,
+	describeInvoice,
 	isActiveSubscriptionStatus,
 	seatProductPlanNames,
 } from "@superset/shared/billing";
@@ -338,11 +338,7 @@ export const billingRouter = {
 			.sort((a, b) => b.created - a.created)
 			.map((invoice) => ({
 				...toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
-				purchase: invoicePurchase(
-					invoice,
-					seatPlanNames,
-					catalog.creditProductId,
-				),
+				...describeInvoice(invoice, seatPlanNames, catalog.creditProductId),
 			}));
 	}),
 

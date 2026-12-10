@@ -12,7 +12,9 @@ export default command({
 	description: "Create a task",
 	options: {
 		tracker: trackerOption,
-		title: string().required().desc("Task title"),
+		title: string()
+			.required()
+			.desc("Task title (short and imperative, about 4-5 words)"),
 		description: string().desc("Task description"),
 		priority: string()
 			.enum("urgent", "high", "medium", "low", "none")

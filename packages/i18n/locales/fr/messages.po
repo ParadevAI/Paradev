@@ -5137,12 +5137,6 @@ msgstr "L’utilisation cloud de cette période est épuisée. Un propriétaire 
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "L’utilisation cloud de cette période est épuisée. Un propriétaire peut passer à Team ou Ultra dans Paramètres, Facturation."
 
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "L’utilisation cloud de cette période est épuisée. Cet espace de travail s’arrête dans 10 minutes. Un propriétaire peut en acheter davantage pour qu’il continue."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "L’utilisation cloud de cette période est épuisée. Cet espace de travail s’arrête dans 10 minutes. Un propriétaire peut passer à Team ou Ultra pour qu’il continue."
-
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "L’utilisation cloud de cette période est épuisée. Les espaces de travail ne peuvent pas démarrer."
 

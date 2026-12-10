@@ -5,7 +5,6 @@ import { useSandboxAccess } from "renderer/routes/_authenticated/providers/Sandb
 import { AgentCredentialsChangedBanner } from "./components/AgentCredentialsChangedBanner";
 import { BoxOutOfMemoryBanner } from "./components/BoxOutOfMemoryBanner";
 import { CloudUsageRefusedBanner } from "./components/CloudUsageRefusedBanner";
-import { CloudUsageStoppingBanner } from "./components/CloudUsageStoppingBanner";
 import { CloudWorkspaceFilesGoneBanner } from "./components/CloudWorkspaceFilesGoneBanner";
 import { CloudWorkspaceNotStartedBanner } from "./components/CloudWorkspaceNotStartedBanner";
 import { filesGone, notStartedFor } from "./utils/filesGone";
@@ -22,7 +21,6 @@ export function WorkspaceHostGate({
 	const { workspaces: cloudWorkspaces } = useCloudWorkspaces();
 	const cloudRow = cloudWorkspaces?.find((row) => row.id === workspace.hostId);
 	const isCloudWorkspace = Boolean(cloudRow);
-	const stoppingAtLimit = Boolean(cloudRow?.usageStopAt);
 	const shownNotStarted = notStartedFor(workspace.hostId, notStarted, cloudRow);
 
 	// The wrapper renders unconditionally — dropping it when the host is
@@ -41,7 +39,6 @@ export function WorkspaceHostGate({
 			{isCloudWorkspace ? (
 				<BoxOutOfMemoryBanner workspaceId={workspace.hostId} />
 			) : null}
-			{stoppingAtLimit ? <CloudUsageStoppingBanner /> : null}
 			{usageRefusal?.workspaceId === workspace.hostId ? (
 				<CloudUsageRefusedBanner
 					workspaceId={workspace.hostId}
