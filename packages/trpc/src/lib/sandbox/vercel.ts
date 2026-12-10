@@ -1478,6 +1478,7 @@ export interface BoxSession {
 	crashed: boolean;
 	/** Vercel ended it at its timeout, not on a stop request. */
 	timedOut: boolean;
+	/** Inferred: timed out with less than the longest extension left before 24 h, so a box that got its last extension inside that window and then went idle also counts. */
 	hitSessionCap: boolean;
 }
 

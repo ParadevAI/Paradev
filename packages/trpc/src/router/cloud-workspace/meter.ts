@@ -128,32 +128,30 @@ function remainingOf(result: { balance?: { remaining: number } | null }) {
 	return result.balance?.remaining ?? 0;
 }
 
-/** When 30 minutes are refused, holds the rest under the next seq; `stopAt` is when it runs out. */
+/** When 30 minutes are refused, holds the rest instead; `stopAt` is when it runs out. */
 async function reserveLock(
 	boot: Pick<Boot, "id" | "lockSeq" | "organizationId" | "cloudWorkspaceId">,
 	memoryMb: number,
 	user: UsageUser | null,
 ) {
-	const lock = (lockSeq: number, requiredBalance: number, cap: boolean) =>
+	const lock = (requiredBalance: number) =>
 		autumnClient.check({
 			customerId: boot.organizationId,
 			featureId: BOX_GB_MINUTES_FEATURE_ID,
 			requiredBalance,
-			properties: usageProperties({ ...boot, lockSeq }, user),
+			properties: usageProperties(boot, user),
 			lock: {
 				enabled: true,
-				lockId: lockIdFor(boot.id, lockSeq),
+				lockId: lockIdFor(boot.id, boot.lockSeq),
 				expiresAt: Date.now() + LOCK_TTL_MS,
-				...(cap ? { overageBehavior: "cap" as const } : {}),
 			},
 		});
-	const full = await lock(boot.lockSeq, reservation(memoryMb), false);
+	const full = await lock(reservation(memoryMb));
 	const rest = full.allowed ? 0 : remainingOf(full);
-	if (rest <= 0) return { ...full, lockSeq: boot.lockSeq, stopAt: null };
-	const partial = await lock(boot.lockSeq + 1, rest, true);
+	if (rest <= 0) return { ...full, stopAt: null };
+	const partial = await lock(rest);
 	return {
 		...partial,
-		lockSeq: boot.lockSeq + 1,
 		stopAt: partial.allowed
 			? new Date(Date.now() + (rest / reservation(memoryMb)) * LOCK_WINDOW_MS)
 			: null,
@@ -267,7 +265,6 @@ export async function authorizeBoot(
 		memoryMb: args.memoryMb,
 		vcpus: args.vcpus,
 		startedAt: new Date(),
-		lockSeq: result?.lockSeq ?? 0,
 		lockOpen: result !== null,
 		createdByUserId: args.createdByUserId,
 		origin: args.origin,
@@ -670,7 +667,6 @@ export async function settleBoot(
 					providerSandboxId: workspace.providerSandboxId,
 				});
 				await clearLease(bootId);
-				if (workspace.usageStopAt) await queueSettle(bootId, 60);
 				return "skipped";
 			}
 			await releaseBoot(bootId, "never_attached");
@@ -689,22 +685,7 @@ export async function settleBoot(
 			await releaseBoot(bootId, "sandbox_lost");
 			return "closed";
 		}
-		let { session } = found;
-		if (
-			workspace?.usageStopAt &&
-			workspace.usageStopAt.getTime() <= Date.now() &&
-			session.endedAt === null &&
-			(await usageRunOut(boot.organizationId, session.memoryMb))
-		) {
-			await stopForUsage(workspace.providerSandboxId, boot);
-			session =
-				(
-					await findSandboxSession(
-						workspace.providerSandboxId,
-						boot.vercelSessionId,
-					)
-				)?.session ?? session;
-		}
+		const { session } = found;
 		const user = workspace?.createdByUserId
 			? {
 					id: workspace.createdByUserId,
@@ -770,7 +751,7 @@ export async function settleBoot(
 		await db
 			.update(cloudWorkspaceBoots)
 			.set({
-				lockSeq: renewal.lockSeq,
+				lockSeq: nextSeq,
 				lockOpen: renewal.allowed,
 				settleLeaseUntil: null,
 			})
@@ -778,55 +759,31 @@ export async function settleBoot(
 		if (!workspace || !boot.cloudWorkspaceId) {
 			return renewal.allowed ? "renewed" : "stopped";
 		}
+		const scope = {
+			cloudWorkspaceId: boot.cloudWorkspaceId,
+			organizationId: boot.organizationId,
+			bootId,
+		};
 		if (renewal.stopAt) {
-			await scheduleUsageStop(
-				{
-					cloudWorkspaceId: boot.cloudWorkspaceId,
-					organizationId: boot.organizationId,
-					bootId,
-				},
-				renewal.stopAt,
-			);
+			await scheduleUsageStop(scope, renewal.stopAt);
 			return "warned";
 		}
 		if (renewal.allowed) {
 			if (workspace.usageStopAt) await setUsageStopAt(boot, null);
 			return "renewed";
 		}
-		await stopForUsage(workspace.providerSandboxId, boot);
+		const stopped = await stopSandbox(workspace.providerSandboxId);
+		await recordBoxStopped(scope, {
+			sessionId: stopped.sessionId ?? boot.vercelSessionId,
+			reason: "usage_limit",
+		});
 		await setUsageStopAt(boot, null);
+		logControl("meter.cap_stopped", scope, { source: "settle" }, "warn");
 		return "stopped";
 	} catch (error) {
 		await clearLease(bootId);
 		throw error;
 	}
-}
-
-async function usageRunOut(
-	organizationId: string,
-	memoryMb: number,
-): Promise<boolean> {
-	const result = await autumnClient.check({
-		customerId: organizationId,
-		featureId: BOX_GB_MINUTES_FEATURE_ID,
-		requiredBalance: reservation(memoryMb),
-	});
-	return !result.allowed && remainingOf(result) <= 0;
-}
-
-async function stopForUsage(providerSandboxId: string, boot: Boot) {
-	if (!boot.cloudWorkspaceId) return;
-	const scope = {
-		cloudWorkspaceId: boot.cloudWorkspaceId,
-		organizationId: boot.organizationId,
-		bootId: boot.id,
-	};
-	const stopped = await stopSandbox(providerSandboxId);
-	await recordBoxStopped(scope, {
-		sessionId: stopped.sessionId ?? boot.vercelSessionId,
-		reason: "usage_limit",
-	});
-	logControl("meter.cap_stopped", scope, { source: "settle" }, "warn");
 }
 
 async function openBootIds(cloudWorkspaceId?: string): Promise<string[]> {
@@ -1055,7 +1012,6 @@ async function adoptRunningBoxes(
 						memoryMb: session.memoryMb,
 						vcpus: session.vcpus,
 						startedAt: new Date(session.startedAt),
-						lockSeq: lock?.lockSeq ?? 0,
 						lockOpen,
 						createdByUserId: workspace.createdByUserId,
 						origin: "adopt",
@@ -1066,7 +1022,7 @@ async function adoptRunningBoxes(
 				if (inserted.length === 0) {
 					await releaseLock({
 						id: bootId,
-						lockSeq: lock?.lockSeq ?? 0,
+						lockSeq: 0,
 						lockOpen,
 						organizationId: workspace.organizationId,
 						cloudWorkspaceId: workspace.id,
