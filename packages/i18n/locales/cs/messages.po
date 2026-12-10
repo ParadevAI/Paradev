@@ -15145,6 +15145,9 @@ msgstr "Otevřít PR"
 msgid "Open PR #{0}"
 msgstr "Otevřít PR #{0}"
 
+msgid "Open preview"
+msgstr "Otevřít náhled"
+
 msgid "Open Preview"
 msgstr "Otevřít náhled"
 
@@ -18735,6 +18738,9 @@ msgstr "uložit agenta"
 
 msgid "save the agent command"
 msgstr "uložit příkaz agenta"
+
+msgid "Save to Downloads"
+msgstr "Uložit do Stažených souborů"
 
 msgid "Save to get URL"
 msgstr "Uložením získáte URL"

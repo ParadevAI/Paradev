@@ -15145,6 +15145,9 @@ msgstr "PR を作成"
 msgid "Open PR #{0}"
 msgstr "PR #{0} を開く"
 
+msgid "Open preview"
+msgstr "プレビューを開く"
+
 msgid "Open Preview"
 msgstr "プレビューを開く"
 
@@ -18735,6 +18738,9 @@ msgstr "エージェントを保存する"
 
 msgid "save the agent command"
 msgstr "エージェントコマンドを保存する"
+
+msgid "Save to Downloads"
+msgstr "ダウンロードフォルダに保存"
 
 msgid "Save to get URL"
 msgstr "保存するとURLが表示されます"

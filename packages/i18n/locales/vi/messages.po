@@ -15145,6 +15145,9 @@ msgstr "Mở PR"
 msgid "Open PR #{0}"
 msgstr "Mở PR #{0}"
 
+msgid "Open preview"
+msgstr "Mở xem trước"
+
 msgid "Open Preview"
 msgstr "Mở bản xem trước"
 
@@ -18735,6 +18738,9 @@ msgstr "lưu agent"
 
 msgid "save the agent command"
 msgstr "lưu lệnh của agent"
+
+msgid "Save to Downloads"
+msgstr "Lưu vào Downloads"
 
 msgid "Save to get URL"
 msgstr "Lưu để lấy URL"

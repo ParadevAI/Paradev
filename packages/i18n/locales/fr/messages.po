@@ -15145,6 +15145,9 @@ msgstr "Ouvrir la PR"
 msgid "Open PR #{0}"
 msgstr "Ouvrir la PR #{0}"
 
+msgid "Open preview"
+msgstr "Ouvrir l’aperçu"
+
 msgid "Open Preview"
 msgstr "Ouvrir l'aperçu"
 
@@ -18735,6 +18738,9 @@ msgstr "enregistrer l'agent"
 
 msgid "save the agent command"
 msgstr "enregistrer la commande de l'agent"
+
+msgid "Save to Downloads"
+msgstr "Enregistrer dans Téléchargements"
 
 msgid "Save to get URL"
 msgstr "Enregistrez pour obtenir l'URL"

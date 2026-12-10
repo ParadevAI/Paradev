@@ -15145,6 +15145,9 @@ msgstr "Open PR"
 msgid "Open PR #{0}"
 msgstr "Open PR #{0}"
 
+msgid "Open preview"
+msgstr "Open preview"
+
 msgid "Open Preview"
 msgstr "Open Preview"
 
@@ -18735,6 +18738,9 @@ msgstr "save the agent"
 
 msgid "save the agent command"
 msgstr "save the agent command"
+
+msgid "Save to Downloads"
+msgstr "Save to Downloads"
 
 msgid "Save to get URL"
 msgstr "Save to get URL"

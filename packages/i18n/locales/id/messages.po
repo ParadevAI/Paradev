@@ -15145,6 +15145,9 @@ msgstr "Buka PR"
 msgid "Open PR #{0}"
 msgstr "Buka PR #{0}"
 
+msgid "Open preview"
+msgstr "Buka pratinjau"
+
 msgid "Open Preview"
 msgstr "Buka Pratinjau"
 
@@ -18735,6 +18738,9 @@ msgstr "menyimpan agen"
 
 msgid "save the agent command"
 msgstr "menyimpan perintah agen"
+
+msgid "Save to Downloads"
+msgstr "Simpan ke Downloads"
 
 msgid "Save to get URL"
 msgstr "Simpan untuk dapat URL"

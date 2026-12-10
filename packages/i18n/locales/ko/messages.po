@@ -15145,6 +15145,9 @@ msgstr "PR 열기"
 msgid "Open PR #{0}"
 msgstr "PR #{0} 열기"
 
+msgid "Open preview"
+msgstr "미리 보기 열기"
+
 msgid "Open Preview"
 msgstr "미리보기 열기"
 
@@ -18735,6 +18738,9 @@ msgstr "에이전트를 저장할"
 
 msgid "save the agent command"
 msgstr "에이전트 명령을 저장할"
+
+msgid "Save to Downloads"
+msgstr "다운로드 폴더에 저장"
 
 msgid "Save to get URL"
 msgstr "저장하면 URL이 생성됩니다"
