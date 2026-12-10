@@ -28,13 +28,14 @@ import { type AccountAgent, isManagedAgent } from "./utils/visibleQuotaAgents";
 export function AgentAccounts({
 	agent,
 	cloudEnabled,
-	title,
+	heading,
 	hideEmails = false,
 	focusedAccountKey,
 }: {
 	agent: AccountAgent;
 	cloudEnabled: boolean;
-	title?: ReactNode;
+	/** Replaces the title, hint and load error, for a page that shows its own. */
+	heading?: ReactNode;
 	hideEmails?: boolean;
 	focusedAccountKey?: string;
 }) {
@@ -166,23 +167,28 @@ export function AgentAccounts({
 
 	return (
 		<section className="space-y-2">
-			<div>
-				<h3 className="flex items-center gap-1.5 text-sm font-medium">
-					{title ?? <Trans>Accounts</Trans>}
-				</h3>
-				<p className="text-xs text-muted-foreground">
-					{managedAgent ? (
-						<Trans>New agent launches use the default account.</Trans>
-					) : (
-						<Trans>Cloud workspaces use the default key.</Trans>
+			{heading ? (
+				<div className="flex items-center gap-1.5">{heading}</div>
+			) : (
+				<>
+					<div>
+						<h3 className="text-sm font-medium">
+							<Trans>Accounts</Trans>
+						</h3>
+						<p className="text-xs text-muted-foreground">
+							{managedAgent ? (
+								<Trans>New agent launches use the default account.</Trans>
+							) : (
+								<Trans>Cloud workspaces use the default key.</Trans>
+							)}
+						</p>
+					</div>
+					{routerQuery.isError && (
+						<p className="text-xs text-muted-foreground">
+							<Trans>Can't load your Paradev accounts right now.</Trans>
+						</p>
 					)}
-				</p>
-			</div>
-
-			{routerQuery.isError && (
-				<p className="text-xs text-muted-foreground">
-					<Trans>Can't load your Paradev accounts right now.</Trans>
-				</p>
+				</>
 			)}
 
 			<AccountsTable

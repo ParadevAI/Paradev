@@ -79,7 +79,7 @@ export function UsageView({
 				</Button>
 			</div>
 
-			{routerQuery.isError && !managesAccounts && (
+			{routerQuery.isError && (
 				<p className="text-xs text-muted-foreground">
 					<Trans>Can't load your Paradev accounts right now.</Trans>
 				</p>
@@ -94,18 +94,21 @@ export function UsageView({
 					!focusedAgent || focusedAgent === agent
 						? focusedAccountKey
 						: undefined;
+				const heading = (
+					<>
+						{icon && <img src={icon} alt="" className="size-3.5" />}
+						<span className="text-xs font-medium">
+							{QUOTA_AGENT_LABELS[agent]}
+						</span>
+					</>
+				);
 				if (isManagedAgent(agent) && managesAccounts) {
 					return (
 						<AgentAccounts
 							key={agent}
 							agent={agent}
 							cloudEnabled={cloudEnabled}
-							title={
-								<>
-									{icon && <img src={icon} alt="" className="size-3.5" />}
-									{QUOTA_AGENT_LABELS[agent]}
-								</>
-							}
+							heading={heading}
 							hideEmails={hideEmails}
 							focusedAccountKey={focused}
 						/>
@@ -114,10 +117,7 @@ export function UsageView({
 				return (
 					<section key={agent} className="space-y-2">
 						<div className="flex items-center gap-1.5">
-							{icon && <img src={icon} alt="" className="size-3.5" />}
-							<span className="text-xs font-medium">
-								{QUOTA_AGENT_LABELS[agent]}
-							</span>
+							{heading}
 							{isManagedAgent(agent) && (
 								<Link
 									to="/settings/agents/$agentId"
