@@ -206,6 +206,37 @@ mount -o noatime,nodelalloc /dev/loop7 /upper
 		});
 	});
 
+	const retireTmp = (shims: string) => {
+		const start = overlayRoot.indexOf("retire_tmp() {");
+		const end = overlayRoot.indexOf("\ninner() {", start);
+		const fs = mkdtempSync(join(tmpdir(), "ovl-retire-tmp-"));
+		mkdirSync(join(fs, "upper/tmp/old"), { recursive: true });
+		writeFileSync(join(fs, "upper/tmp/old/file"), "x");
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\n${shims}\n${overlayRoot.slice(start, end)}\nretire_tmp "$UPPER_FS/upper"\nstat -c %a "$UPPER_FS/upper/tmp"; ls -A "$UPPER_FS/upper/tmp"\nls -A "$TRASH" 2>/dev/null | wc -l; empty_trash; ls -A "$TRASH" 2>/dev/null | wc -l`,
+			],
+			{
+				env: { PATH: process.env.PATH, UPPER_FS: fs, TRASH: join(fs, "trash") },
+				encoding: "utf8",
+			},
+		);
+		return { status: result.status, lines: result.stdout.trim().split("\n") };
+	};
+
+	test("/tmp starts empty, and the old one waits in the trash beside the upper", () => {
+		expect(retireTmp("")).toEqual({ status: 0, lines: ["1777", "1", "0"] });
+	});
+
+	test("on a full disk /tmp still starts empty", () => {
+		expect(
+			retireTmp(`mkdir() { [ "$1" != -p ] && [ ! -e "$UPPER_FS/refused" ] && : > "$UPPER_FS/refused" && return 1; command mkdir "$@"; }
+mv() { return 1; }`),
+		).toEqual({ status: 0, lines: ["1777", "0", "0"] });
+	});
+
 	const rootfsPass = () => {
 		const start = boot.indexOf("installed=");
 		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
