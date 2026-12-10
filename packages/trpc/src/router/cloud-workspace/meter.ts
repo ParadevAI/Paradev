@@ -695,7 +695,7 @@ export async function settleBoot(
 					egressBytes: session.egressBytes,
 					endReason: session.crashed
 						? "crashed"
-						: session.capped
+						: session.hitSessionCap
 							? sql`case when ${cloudWorkspaceBoots.endReason} is null or ${cloudWorkspaceBoots.endReason} = 'idle' then 'session_limit' else ${cloudWorkspaceBoots.endReason} end`
 							: sql`coalesce(${cloudWorkspaceBoots.endReason}, ${session.timedOut ? "idle" : "unknown"})`,
 				})

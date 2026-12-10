@@ -140,7 +140,7 @@ describe("findSandboxSession", () => {
 				egressBytes: 2_048,
 				crashed: false,
 				timedOut: false,
-				capped: false,
+				hitSessionCap: false,
 			},
 		});
 	});
@@ -194,10 +194,10 @@ describe("a session Vercel ended at its timeout", () => {
 	test("is capped when the last extension it asked for was refused at 24h, not when it went idle", async () => {
 		timeout = 86_112_645;
 		const capped = await findSandboxSession("workspace", "session_1");
-		expect(capped?.session?.capped).toBe(true);
+		expect(capped?.session?.hitSessionCap).toBe(true);
 		timeout = 78_380_110;
 		const idle = await findSandboxSession("workspace", "session_1");
-		expect(idle?.session?.capped).toBe(false);
+		expect(idle?.session?.hitSessionCap).toBe(false);
 	});
 });
 

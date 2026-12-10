@@ -296,7 +296,7 @@ beforeEach(() => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
-		capped: false,
+		hitSessionCap: false,
 	};
 	renewalAllowed = true;
 	finalizeError = null;
@@ -527,7 +527,7 @@ describe("settleBoot", () => {
 			startedAt: NOW - 24 * 60 * MINUTE,
 			endedAt: NOW - 5 * MINUTE,
 			timedOut: true,
-			capped: true,
+			hitSessionCap: true,
 		};
 		await settleBoot("boot_1");
 		expect(endReasonOf(writes.at(-1))).toBe(
@@ -812,7 +812,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
-		capped: false,
+		hitSessionCap: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -824,7 +824,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		egressBytes: null,
 		crashed: false,
 		timedOut: false,
-		capped: false,
+		hitSessionCap: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });

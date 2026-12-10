@@ -1474,7 +1474,7 @@ export interface BoxSession {
 	crashed: boolean;
 	/** Vercel ended it at its timeout, not on a stop request. */
 	timedOut: boolean;
-	capped: boolean;
+	hitSessionCap: boolean;
 }
 
 const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
@@ -1528,7 +1528,7 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		egressBytes: session.networkTransfer?.egress ?? null,
 		crashed: CRASHED_STATUSES.has(session.status),
 		timedOut: session.stopReason === "timeout",
-		capped:
+		hitSessionCap:
 			session.stopReason === "timeout" &&
 			session.timeout + LONGEST_EXTENSION_MS > SESSION_MAX_MS,
 	};
