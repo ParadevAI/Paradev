@@ -5,8 +5,8 @@ import { useEffect, useMemo } from "react";
 import { AppState } from "react-native";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { errorCopy } from "@/lib/errors";
-import { neverLoaded } from "@/lib/query";
 import { addressSandboxAccess, wakeSandboxAccess } from "@/lib/sandbox-access";
+import { sandboxAccessFailed } from "./utils/sandboxAccessFailed";
 
 /**
  * A wake is also what extends the sandbox's session: it stops after hours of
@@ -117,7 +117,7 @@ export function useSandboxAccess(
 
 	const url = address.data?.url ?? null;
 	const refused = ready !== null && isCloudUsageRefusal(wake.error);
-	const unaddressed = neverLoaded(address);
+	const failed = sandboxAccessFailed(address, refused);
 	return useMemo<SandboxAccessValue>(
 		() => ({
 			target:
@@ -128,7 +128,7 @@ export function useSandboxAccess(
 							url,
 						}
 					: null,
-			isError: unaddressed || refused,
+			isError: failed,
 			isWaking: ready !== null && wake.data === undefined && !refused,
 			refusalMessage: refused ? errorCopy(wake.error) : null,
 			retry: () => {
@@ -140,7 +140,7 @@ export function useSandboxAccess(
 		[
 			ready,
 			url,
-			unaddressed,
+			failed,
 			address.refetch,
 			refused,
 			wake.data,

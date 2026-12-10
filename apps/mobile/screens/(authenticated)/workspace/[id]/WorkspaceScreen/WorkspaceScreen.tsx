@@ -1490,7 +1490,7 @@ export function WorkspaceScreen() {
 									? {
 											message: t({ message: "Couldn't reach workspace" }),
 											action: t({ message: "Try again" }),
-											retrying: sandboxRetrying || !sandboxUnreachable,
+											retrying: sandboxRetrying,
 											onRetry: retrySandbox,
 										}
 									: undefined
