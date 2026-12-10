@@ -89,6 +89,8 @@ stub(stripeClient.invoices, {
 				currency: "usd",
 				hosted_invoice_url: "https://invoice.example.com/in_test",
 				due_date: null,
+				billing_reason: "manual",
+				lines: { has_more: false, data: [] },
 			},
 		],
 	}),

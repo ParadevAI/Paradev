@@ -19012,9 +19012,6 @@ msgstr "Buscando sesiones de chat"
 msgid "Searching for Kbd usages"
 msgstr "Buscando usos de Kbd"
 
-msgid "Seat change"
-msgstr "Cambio de puestos"
-
 msgid "Secondary"
 msgstr "Secundario"
 

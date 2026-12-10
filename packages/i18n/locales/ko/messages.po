@@ -19012,9 +19012,6 @@ msgstr "채팅 세션 검색 중"
 msgid "Searching for Kbd usages"
 msgstr "Kbd 사용처를 검색하는 중"
 
-msgid "Seat change"
-msgstr "좌석 변경"
-
 msgid "Secondary"
 msgstr "보조"
 

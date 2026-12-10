@@ -28,7 +28,11 @@ export const INVOICES: InvoiceSummary[] = [
 	}),
 	invoice(1, { amountPaid: 6_000, purchase: { kind: "credits" } }),
 	invoice(1.5, { amountPaid: 2_000, purchase: null }),
-	invoice(1.75, { amountPaid: 1_200, purchase: { kind: "seats" } }),
+	invoice(1.75, {
+		amountPaid: 4_000,
+		purchase: null,
+		description: "2x Pro seat",
+	}),
 	invoice(2, {
 		amountPaid: 6_000,
 		purchase: { kind: "plan", planName: "Team", seats: 1 },

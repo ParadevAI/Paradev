@@ -19006,9 +19006,6 @@ msgstr "Пошук у сеансах чату"
 msgid "Searching for Kbd usages"
 msgstr "Шукаємо використання Kbd"
 
-msgid "Seat change"
-msgstr "Зміна кількості місць"
-
 msgid "Secondary"
 msgstr "Другорядний"
 

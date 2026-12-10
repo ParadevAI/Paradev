@@ -19012,9 +19012,6 @@ msgstr "Przeszukiwanie sesji czatu"
 msgid "Searching for Kbd usages"
 msgstr "Szukanie użyć Kbd"
 
-msgid "Seat change"
-msgstr "Zmiana liczby miejsc"
-
 msgid "Secondary"
 msgstr "Secondary"
 

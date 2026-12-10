@@ -19012,9 +19012,6 @@ msgstr "正在搜索聊天会话"
 msgid "Searching for Kbd usages"
 msgstr "正在搜索Kbd的使用处"
 
-msgid "Seat change"
-msgstr "席位变更"
-
 msgid "Secondary"
 msgstr "次要"
 

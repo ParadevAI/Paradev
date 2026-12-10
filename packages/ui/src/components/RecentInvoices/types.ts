@@ -11,4 +11,6 @@ export interface InvoiceSummary {
 	currency: string;
 	hostedInvoiceUrl: string | null | undefined;
 	purchase: InvoicePurchase | null;
+	/** Stripe's own line text, for an invoice that is not a known purchase. */
+	description?: string | null;
 }

@@ -19012,9 +19012,6 @@ msgstr "Sedang mencari sesi chat"
 msgid "Searching for Kbd usages"
 msgstr "Mencari penggunaan Kbd"
 
-msgid "Seat change"
-msgstr "Perubahan kursi"
-
 msgid "Secondary"
 msgstr "Secondary"
 

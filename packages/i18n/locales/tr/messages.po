@@ -19012,9 +19012,6 @@ msgstr "Sohbet oturumları aranıyor"
 msgid "Searching for Kbd usages"
 msgstr "Kbd kullanımları aranıyor"
 
-msgid "Seat change"
-msgstr "Koltuk değişikliği"
-
 msgid "Secondary"
 msgstr "İkincil"
 
