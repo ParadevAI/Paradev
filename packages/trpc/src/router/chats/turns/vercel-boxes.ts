@@ -145,10 +145,11 @@ export function vercelBoxes(opts: {
 	/** Stops and deletes the sandbox. A stop returns before the sandbox has ended, and its name and Drive stay taken until then. */
 	async function remove(name: string, sandbox: DevBoxSandbox) {
 		if (!ended(sandbox)) await sandbox.stop().catch(() => {});
-		await settled(async () => {
+		const stopped = await settled(async () => {
 			const current = await api.get(name);
 			return !current || ended(current);
 		});
+		if (!stopped) throw new Error(`${name} did not stop`);
 		await sandbox.delete();
 	}
 
