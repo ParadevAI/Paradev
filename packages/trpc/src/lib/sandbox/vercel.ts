@@ -1131,11 +1131,6 @@ export async function scrubTemplateDrive(args: {
 			`rm -rf -- ${DRIVE_INHERITED_IDENTITY.join(" ")} && sync`,
 		);
 		await stopBuildBox(args.box);
-		const deadline = Date.now() + 60_000;
-		while (!(await buildBoxStopped(args.box))) {
-			if (Date.now() > deadline) throw new Error(`${args.box} did not stop`);
-			await delay(1000);
-		}
 	} finally {
 		await deleteSandbox(args.box, { madeByCaller: true });
 	}
@@ -1667,9 +1662,29 @@ export async function deleteDrive(
 	return true;
 }
 
+const ENDED_SANDBOX_STATUSES = new Set(["stopped", "failed", "aborted"]);
+const SANDBOX_STOP_TIMEOUT_MS = 3 * 60 * 1000;
+
+/** Vercel drops a session deleted before it ended from every listing, so its usage is never reported. */
+async function endedSandbox(name: string): Promise<NonResumingSandbox | null> {
+	const deadline = Date.now() + SANDBOX_STOP_TIMEOUT_MS;
+	for (let stopSent = false; ; ) {
+		const sandbox = await getSandbox(name);
+		if (!sandbox || ENDED_SANDBOX_STATUSES.has(sandbox.status)) return sandbox;
+		if (!stopSent && LIVE_STATUSES.has(sandbox.status)) {
+			await sandbox.stop();
+			stopSent = true;
+			continue;
+		}
+		if (Date.now() >= deadline) throw new Error(`${name} did not stop`);
+		await delay(STOP_SNAPSHOT_POLL_MS);
+	}
+}
+
 /**
  * Best-effort: a sandbox already gone is the state we wanted. False when
- * refused. `madeByCaller`: this process or workflow made the box.
+ * refused. Stops the box and deletes it once its session has ended; throws
+ * when it does not end in time. `madeByCaller`: this process or workflow made the box.
  * `beforeDelete` gets the box's session; its failure does not stop the delete.
  */
 export async function deleteSandbox(
@@ -1683,7 +1698,7 @@ export async function deleteSandbox(
 	} = {},
 ): Promise<boolean> {
 	if (!deleteAllowed(`box ${providerSandboxId}`, madeByCaller)) return false;
-	const sandbox = await getSandbox(providerSandboxId);
+	const sandbox = await endedSandbox(providerSandboxId);
 	if (!sandbox) return true;
 	const sessionId = sessionIdOf(sandbox);
 	if (sessionId && beforeDelete) {

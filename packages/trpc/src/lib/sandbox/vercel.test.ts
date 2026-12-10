@@ -389,6 +389,40 @@ describe("a claim apply that a session call refuses", () => {
 	});
 });
 
+describe("a delete of a running box", () => {
+	const calls: string[] = [];
+	let status = "running";
+	stub(Sandbox, {
+		get: async () => {
+			const read = status;
+			if (status === "stopping") status = "stopped";
+			calls.push(`read ${read}`);
+			return {
+				status: read,
+				currentSession: () => ({ sessionId: "sess_A" }),
+				stop: async () => {
+					calls.push("stop");
+					status = "stopping";
+				},
+				delete: async () => {
+					calls.push("delete");
+				},
+			};
+		},
+	});
+
+	test("stops it and deletes it only once its session has ended", async () => {
+		await deleteSandbox("ws-box", { madeByCaller: true });
+		expect(calls).toEqual([
+			"read running",
+			"stop",
+			"read stopping",
+			"read stopped",
+			"delete",
+		]);
+	});
+});
+
 describe("only production deletes, except a box the caller made", () => {
 	const deleted: string[] = [];
 	stub(Drive, {
@@ -398,6 +432,7 @@ describe("only production deletes, except a box the caller made", () => {
 	});
 	stub(Sandbox, {
 		get: async ({ name }: { name: string }) => ({
+			status: "stopped",
 			delete: async () => {
 				deleted.push(name);
 			},
