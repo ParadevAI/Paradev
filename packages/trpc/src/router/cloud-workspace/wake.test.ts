@@ -469,14 +469,26 @@ describe("a drive-layout wake", () => {
 	let moveWhere = { sql: "", params: [] as unknown[] };
 	let writeWhere = { sql: "", params: [] as unknown[] };
 	let movedTo: unknown;
+	let bootsUnderWay = 0;
+	let wokenBox: unknown;
+	let sleeps = 0;
+	stub(sandbox.systemClock, {
+		sleep: async () => {
+			sleeps += 1;
+		},
+	});
 	stub(sandbox, {
 		buildSandboxClaim: async () => ({
 			claim: { vcpus: 4, workspaceDrive: "drive-ws" },
 			environment: { sourceKind: "image", sourceRef: "img", region: "sfo1" },
 			agentCredentialDigest: "digest",
 		}),
-		wakeSandbox: async (args: { onlyIfRunning?: boolean }) => {
+		wakeSandbox: async (args: {
+			onlyIfRunning?: boolean;
+			providerSandboxId: string;
+		}) => {
 			onlyIfRunning = args.onlyIfRunning;
+			wokenBox = args.providerSandboxId;
 			if (box === "gone") throw new sandbox.SandboxUnavailableError("ws-box");
 			if (box === "crashed")
 				throw new sandbox.SandboxCrashedError("ws-box", {
@@ -525,6 +537,20 @@ describe("a drive-layout wake", () => {
 	});
 	stub(sandboxExpiry, { recordSandboxAwake: async () => {} });
 	stub(db, {
+		select: () => ({
+			from: () => ({
+				where: () => ({
+					limit: async () => {
+						calls.push("read boots");
+						bootsUnderWay -= 1;
+						return bootsUnderWay >= 0 ? [{ id: "boot_other" }] : [];
+					},
+					// biome-ignore lint/suspicious/noThenProperty: the builder is awaited directly too
+					then: (resolve: (rows: unknown[]) => void) =>
+						resolve([{ ...ROW, providerSandboxId: "ws-made" }]),
+				}),
+			}),
+		}),
 		update: () => ({
 			set: (values: Record<string, unknown>) => ({
 				where: (where: SQL) => ({
@@ -565,6 +591,21 @@ describe("a drive-layout wake", () => {
 		]);
 		expect(writeWhere.params).toEqual([ROW.id, movedTo]);
 		expect(movedTo).not.toBe("ws-box");
+	});
+
+	test("a wake that finds another wake's box being made waits for it and boots nothing of its own", async () => {
+		box = "running";
+		bootsUnderWay = 2;
+		sleeps = 0;
+		await wakeCloudWorkspace({ ...ROW, workspaceDrive: "drive-ws" });
+		expect(calls).toEqual([
+			"read boots",
+			"read boots",
+			"read boots",
+			"boot ws-box again",
+		]);
+		expect(sleeps).toBe(2);
+		expect(wokenBox).toBe("ws-made");
 	});
 
 	test("a usage refusal moves nothing: the row keeps naming its box", async () => {

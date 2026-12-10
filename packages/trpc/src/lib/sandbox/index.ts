@@ -92,6 +92,7 @@ export {
 	stopForDriveFork,
 	stopSandbox,
 	stripWorkspaceIdentity,
+	systemClock,
 	topUpSandboxSession,
 	waitForDriveDetached,
 	wakeSandbox,
