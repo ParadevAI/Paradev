@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Run as root on the test copy of a golden. ROOT is / on a box, a temp dir in the test.
 
+  tree ROOT           "<entries> <bytes> <digest>" of the tree at ROOT, see tree()
   manifest ROOT OUT   record this root, one "path<TAB>entry" line per path
   diff ROOT M         against M/b_old.tsv (the golden's image) and M/b_new.tsv (today's), write
                       M/upper.list, M/whiteouts.list, M/diff.json, M/packages.expected, and
                       M/status.merged when the golden changed a package; M/status.b_old and
                       M/status.b_new hold the two images' dpkg status
 """
-import hashlib, json, os, re, stat, sys
+import concurrent.futures, hashlib, json, os, re, stat, sys
 
 SKIP = {
     "/proc", "/sys", "/dev", "/run", "/tmp", "/mnt", "/lost+found",
@@ -77,6 +78,28 @@ def entry(full, st):
     except OSError:
         caps = ""
     return "%o|%d|%d|%s|%s" % (stat.S_IMODE(m), st.st_uid, st.st_gid, what, caps)
+
+
+def tree(top):
+    """Entries, regular-file bytes and a sha256 over every path under TOP on its filesystem: kind,
+    mode, owner, size, link target, content and xattrs. Two trees print the same line only if all match.
+    Hashes in 16 threads: a fresh fork fetches each block on first read, so one reader waits on latency."""
+    dev, paths = os.lstat(top).st_dev, []
+    for d, dirs, files in os.walk(top):
+        dirs[:] = [x for x in dirs if os.lstat(os.path.join(d, x)).st_dev == dev]
+        paths += [os.path.join(d, n) for n in dirs + files]
+
+    def line(full):
+        st = os.lstat(full)
+        xattrs = [(k, os.getxattr(full, k, follow_symlinks=False).hex())
+                  for k in sorted(os.listxattr(full, follow_symlinks=False))]
+        size = st.st_size if stat.S_ISREG(st.st_mode) else 0
+        return size, "%s\t%s\t%s" % (os.path.relpath(full, top), entry(full, st), xattrs)
+
+    with concurrent.futures.ThreadPoolExecutor(16) as pool:
+        lines = list(pool.map(line, paths))
+    digest = hashlib.sha256("\n".join(sorted(l for _, l in lines)).encode("utf-8", "surrogateescape"))
+    print(len(lines), sum(n for n, _ in lines), digest.hexdigest()[:16])
 
 
 def load(path):
@@ -181,3 +204,5 @@ if __name__ == "__main__":
                 out.write(p + "\t" + entry(prefix + p, st) + "\n")
     elif cmd == "diff":
         diff(root, sys.argv[3])
+    elif cmd == "tree":
+        tree(root)

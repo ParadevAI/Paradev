@@ -130,3 +130,16 @@ test("a golden that changed no package leaves the package database to today's im
 		"base:amd64=2\nlibc:amd64=1\nnew:amd64=1\nzlib:amd64=1\n",
 	);
 });
+
+test("tree differs when only a mode or the content changes, not the size", () => {
+	const top = join(dir, "tree");
+	write(top, "a/b=one c=two");
+	const tree = () =>
+		Bun.spawnSync(["python3", "-I", ROOTDIFF, "tree", top]).stdout.toString();
+	const first = tree();
+	fs.chmodSync(join(top, "c"), 0o600);
+	const moded = tree();
+	write(top, "c=owt");
+	expect(new Set([first, moded, tree()]).size).toBe(3);
+	expect(first.split(" ").slice(0, 2)).toEqual(["3", "6"]);
+});

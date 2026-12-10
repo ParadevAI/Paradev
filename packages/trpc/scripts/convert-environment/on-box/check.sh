@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # check.sh facts DIR    on the golden's fork: write DIR/executables, print the trees
-# check.sh tree PATH    "<files> <bytes>" of one tree
+# check.sh tree PATH    "<entries> <bytes> <sha256 of every entry>" of one tree, via rootdiff.py beside this file
 # check.sh verify DIR   in the converted box's overlay: one "CHECK <name> PASS|FAIL <detail>" per check
 set -euo pipefail
 . /etc/superset/contract.sh
 H="$SUPERSET_USER_HOME"
 
 packages() { dpkg-query -W -f '${db:Status-Abbrev} ${Package}:${Architecture}=${Version}\n' | awk '$1 == "ii" { print $2 }' | sort -u; }
-tree() { echo "$(find "$1" -xdev | wc -l) $(find "$1" -xdev -type f -printf '%s\n' | awk '{ s += $1 } END { print s + 0 }')"; }
+tree() { python3 -I "$(dirname "$0")/rootdiff.py" tree "$1"; }
 executables() {
 	local d p
 	for d in /usr/local/bin /usr/local/sbin "$H/.local/bin" "$H/.bun/bin" "$H/.cargo/bin" "$H/go/bin" "$H/.npm-global/bin"; do
