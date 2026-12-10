@@ -80,6 +80,11 @@ export const env = createEnv({
 			.string()
 			.url()
 			.or(z.string().regex(/^https?:\/\/\*\./)),
+		// Devs run in a deployment once all three are set: the box image in the
+		// sandbox project's registry, and the key pair boxes and the API trust.
+		CHATS_BOX_IMAGE: z.string().min(1).optional(),
+		CHATS_BOX_PRIVATE_KEY: z.string().min(1).optional(),
+		CHATS_BOX_PUBLIC_KEY: z.string().min(1).optional(),
 		// Where a sandbox calls this API; unset keeps NEXT_PUBLIC_API_URL. A
 		// local API sets a public tunnel here, since a box cannot reach localhost.
 		SANDBOX_API_URL: z.string().url().optional(),

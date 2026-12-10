@@ -13,6 +13,7 @@ interface PreUpdateConfirmPopoverProps {
 	notice: DesktopNotice | null;
 	onConfirm: () => void;
 	onCancel: () => void;
+	side?: "top" | "bottom";
 	children: ReactNode;
 }
 
@@ -26,6 +27,7 @@ export function PreUpdateConfirmPopover({
 	notice,
 	onConfirm,
 	onCancel,
+	side = "top",
 	children,
 }: PreUpdateConfirmPopoverProps) {
 	if (!notice) return <>{children}</>;
@@ -54,7 +56,7 @@ export function PreUpdateConfirmPopover({
 				<Popover open={open} onOpenChange={(o) => !o && onCancel()}>
 					{anchor}
 					<PopoverContent
-						side="top"
+						side={side}
 						align="start"
 						className="relative w-72 overflow-hidden rounded-none p-0"
 					>

@@ -53,6 +53,7 @@
 		"release:canary": "./scripts/release-canary.sh",
 		"check:versions": "bun scripts/release/check-versions.ts",
 		"check:plugins": "bun scripts/check-plugins.ts",
+		"check:tool-parity": "bun run --cwd packages/mcp check:tool-parity",
 		"generate:skills": "bun scripts/generate-bundled-skills.ts",
 		"check:i18n": "bun run --cwd packages/i18n check",
 		"typecheck:release": "tsc -p scripts/release/tsconfig.json",

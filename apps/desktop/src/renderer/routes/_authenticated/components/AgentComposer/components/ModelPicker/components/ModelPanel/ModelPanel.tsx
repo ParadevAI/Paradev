@@ -1,6 +1,8 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import {
+	collapsedModelId,
+	collapseModelVariants,
 	DEFAULT_ALIAS_MODEL_ID,
 	filterModelCatalog,
 	type ModelMetadata,
@@ -22,7 +24,10 @@ import {
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
 import { MENU_ROW_CLASS } from "../../../../constants";
-import { useFavoriteModels } from "../../hooks/useFavoriteModels";
+import {
+	type FavoriteModel,
+	useFavoriteModels,
+} from "../../hooks/useFavoriteModels";
 import type { AgentSwitcher } from "../../types";
 
 type Row = {
@@ -81,11 +86,20 @@ export function ModelPanel({
 	}, [searchRef]);
 
 	const rowKey = (row: Row) => `${row.presetId}:${row.id ?? ""}`;
-	const isFavorite = (row: Row) =>
-		favorites.some(
-			(favorite) =>
-				favorite.presetId === row.presetId && favorite.id === row.id,
+	const favoriteRowId = (favorite: FavoriteModel) =>
+		collapsedModelId(
+			agentSwitcher?.agents.find(
+				(agent) => agent.presetId === favorite.presetId,
+			)?.models ?? [],
+			favorite.id,
 		);
+	const favoritesOf = (row: Row) =>
+		favorites.filter(
+			(favorite) =>
+				favorite.presetId === row.presetId &&
+				favoriteRowId(favorite) === row.id,
+		);
+	const isFavorite = (row: Row) => favoritesOf(row).length > 0;
 	const rowsFor = (presetId: string): Row[] => {
 		const agent = agentSwitcher?.agents.find(
 			(entry) => entry.presetId === presetId,
@@ -103,7 +117,10 @@ export function ModelPanel({
 				presetId,
 			}));
 		}
-		const models = presetId === currentPresetId ? [] : (agent?.models ?? []);
+		const models =
+			presetId === currentPresetId
+				? []
+				: collapseModelVariants(agent?.models ?? []);
 		return [
 			{
 				presetId,
@@ -135,14 +152,22 @@ export function ModelPanel({
 		else if (catalogKey) loadRef.current?.();
 	}, [tab, catalogKey]);
 	const rows: Row[] = onFavoritesTab
-		? favorites.flatMap((favorite) => {
+		? favorites.flatMap((favorite, index) => {
 				const agent = agentSwitcher?.agents.find(
 					(entry) => entry.presetId === favorite.presetId,
 				);
+				const rowId = favoriteRowId(favorite);
 				const available = rowsFor(favorite.presetId).find(
-					(row) => row.id === favorite.id,
+					(row) => row.id === rowId,
 				);
-				return agent && available
+				const shownEarlier = favorites
+					.slice(0, index)
+					.some(
+						(earlier) =>
+							earlier.presetId === favorite.presetId &&
+							favoriteRowId(earlier) === rowId,
+					);
+				return agent && available && !shownEarlier
 					? [{ ...available, agentLabel: agent.label }]
 					: [];
 			})
@@ -312,11 +337,12 @@ export function ModelPanel({
 						event.preventDefault();
 						event.stopPropagation();
 						if (row.id) {
-							toggle({
-								presetId: row.presetId,
-								id: row.id,
-								label: row.label,
-							});
+							const stored = favoritesOf(row);
+							for (const favorite of stored.length > 0
+								? stored
+								: [{ presetId: row.presetId, id: row.id, label: row.label }]) {
+								toggle(favorite);
+							}
 						}
 						searchRef.current?.focus();
 					}}

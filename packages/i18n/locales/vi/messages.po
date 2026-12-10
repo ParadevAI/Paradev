@@ -841,9 +841,6 @@ msgstr "{behindCount, plural, one {Chậm hơn main # commit, cần rebase} othe
 msgid "{branchPosition} of {totalBranches}"
 msgstr "{branchPosition} trong {totalBranches}"
 
-msgid "{calls} calls · {tokens} tokens · {cost} estimated · {own} on your own accounts"
-msgstr "{calls} lượt gọi · {tokens} token · ước tính {cost} · {own} trên tài khoản riêng của bạn"
-
 msgid "{calls} calls in 30 days"
 msgstr "{calls} lượt gọi trong 30 ngày"
 
@@ -2495,9 +2492,6 @@ msgstr "So với main"
 
 msgid "Agent"
 msgstr "Agent"
-
-msgid "Agent calls through Paradev's router, last 30 days"
-msgstr "Lượt gọi agent qua router của Paradev, 30 ngày qua"
 
 msgid "Agent Configs"
 msgstr "Cấu hình agent"
@@ -8158,6 +8152,9 @@ msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "Đang tải xuống trang"
 
+msgid "Downloading update"
+msgstr "Đang tải bản cập nhật"
+
 msgid "Downloading..."
 msgstr "Đang tải xuống..."
 
@@ -11054,6 +11051,9 @@ msgstr "Cài ứng dụng máy tính"
 
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Cài đặt Paradev GitHub App trên từng tổ chức hoặc tài khoản GitHub có kho mã bạn muốn kết nối."
+
+msgid "Install the update. Sessions keep running"
+msgstr "Cài đặt bản cập nhật. Các phiên vẫn tiếp tục chạy"
 
 msgid "Install them in any coding agent:"
 msgstr "Cài đặt chúng vào bất kỳ agent lập trình nào:"
@@ -23232,6 +23232,9 @@ msgstr "Cập nhật daemon"
 
 msgid "Update Error"
 msgstr "Lỗi cập nhật"
+
+msgid "Update failed"
+msgstr "Cập nhật thất bại"
 
 msgid "Update host service"
 msgstr "Cập nhật dịch vụ máy chủ"
