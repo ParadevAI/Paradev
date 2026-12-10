@@ -14,7 +14,6 @@ import {
 	VisibleScreens,
 } from "@/lib/navigation";
 import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
-// Hydrates at launch, so a workspace opens on its remembered tab from the first frame.
 import "@/screens/(authenticated)/stores/lastSessionTabStore";
 
 export const unstable_settings = { anchor: "(home)" };

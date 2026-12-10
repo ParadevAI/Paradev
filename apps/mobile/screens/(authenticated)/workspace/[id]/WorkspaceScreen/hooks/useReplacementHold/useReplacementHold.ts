@@ -27,7 +27,6 @@ export function useReplacementHold(
 	hostRef.current = host;
 	const [held, setHeld] = useState<{
 		replacement: string;
-		since: number;
 		resolve: () => void;
 		reject: (error: Error) => void;
 	} | null>(null);
@@ -71,9 +70,7 @@ export function useReplacementHold(
 			});
 		}
 		const timer =
-			step === "wait"
-				? setTimeout(settle, held.since + REPLACEMENT_TIMEOUT_MS - Date.now())
-				: undefined;
+			step === "wait" ? setTimeout(settle, REPLACEMENT_TIMEOUT_MS) : undefined;
 		return () => {
 			current = false;
 			clearTimeout(timer);
@@ -82,7 +79,7 @@ export function useReplacementHold(
 	return useCallback(
 		(replacement: string) =>
 			new Promise<void>((resolve, reject) =>
-				setHeld({ replacement, since: Date.now(), resolve, reject }),
+				setHeld({ replacement, resolve, reject }),
 			),
 		[],
 	);
