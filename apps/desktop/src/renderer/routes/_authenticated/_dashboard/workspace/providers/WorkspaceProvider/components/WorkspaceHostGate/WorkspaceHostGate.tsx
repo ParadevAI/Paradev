@@ -6,7 +6,9 @@ import { AgentCredentialsChangedBanner } from "./components/AgentCredentialsChan
 import { BoxOutOfMemoryBanner } from "./components/BoxOutOfMemoryBanner";
 import { CloudUsageRefusedBanner } from "./components/CloudUsageRefusedBanner";
 import { CloudUsageStoppingBanner } from "./components/CloudUsageStoppingBanner";
+import { CloudWorkspaceFilesGoneBanner } from "./components/CloudWorkspaceFilesGoneBanner";
 import { CloudWorkspaceNotStartedBanner } from "./components/CloudWorkspaceNotStartedBanner";
+import { filesGone, notStartedFor } from "./utils/filesGone";
 
 /** Keeps loaded panes accessible while reporting cloud workspace limits. */
 export function WorkspaceHostGate({
@@ -21,6 +23,7 @@ export function WorkspaceHostGate({
 	const cloudRow = cloudWorkspaces?.find((row) => row.id === workspace.hostId);
 	const isCloudWorkspace = Boolean(cloudRow);
 	const stoppingAtLimit = Boolean(cloudRow?.usageStopAt);
+	const shownNotStarted = notStartedFor(workspace.hostId, notStarted, cloudRow);
 
 	// The wrapper renders unconditionally — dropping it when the host is
 	// reachable would move `children` in the tree and remount the whole
@@ -48,10 +51,10 @@ export function WorkspaceHostGate({
 			{cloudRow && filesGone(cloudRow) ? (
 				<CloudWorkspaceFilesGoneBanner />
 			) : null}
-			{notStarted?.workspaceId === workspace.hostId ? (
+			{shownNotStarted ? (
 				<CloudWorkspaceNotStartedBanner
-					error={notStarted.error}
-					retrying={notStarted.retrying}
+					error={shownNotStarted.error}
+					retrying={shownNotStarted.retrying}
 				/>
 			) : null}
 		</div>
