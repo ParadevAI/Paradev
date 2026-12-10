@@ -290,6 +290,72 @@ describe("useChatSession", () => {
 		await stack.runtime.dispose();
 	});
 
+	test("a failure while ready, then a ready flip, loads at once and drops the backoff wait", async () => {
+		const stack = await startStack();
+		let up = false;
+		const host = unreachableUntil(stack.transport, () => up);
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const view = render(<Probe client={client} wait={manual.wait} hostReady />);
+		await domWaitFor(() => expect(manual.delays).toContain(250));
+		const waiting = manual.pendingCount();
+
+		up = true;
+		view.rerender(
+			<Probe client={client} wait={manual.wait} hostReady={false} />,
+		);
+		view.rerender(<Probe client={client} wait={manual.wait} hostReady />);
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		expect(manual.pendingCount()).toBeLessThan(waiting);
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a ready flip abandons a first load still in flight and starts a new one", async () => {
+		const stack = await startStack();
+		const host = heldUntilReleased(stack.transport);
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const view = render(<Probe client={client} wait={manual.wait} hostReady />);
+		await domWaitFor(() => expect(host.requested).toContain("getSession"));
+		const before = host.requested.length;
+
+		view.rerender(
+			<Probe client={client} wait={manual.wait} hostReady={false} />,
+		);
+		view.rerender(<Probe client={client} wait={manual.wait} hostReady />);
+		await domWaitFor(() =>
+			expect(host.requested.length).toBeGreaterThan(before),
+		);
+		host.release();
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
+	test("a host that stops being ready after the load leaves the stream alone", async () => {
+		const stack = await startStack();
+		const client = stack.makeClient();
+		const view = render(<Probe client={client} hostReady />);
+		await domWaitFor(() => expect(session().connection).toBe("open"));
+
+		view.rerender(<Probe client={client} hostReady={false} />);
+		await act(async () => {});
+		expect(session().status).toBe("ready");
+		expect(session().connection).toBe("open");
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
+
 	test("holds a prompt sent before the host connects and sends it once connected", async () => {
 		const stack = await startStack();
 		let up = false;

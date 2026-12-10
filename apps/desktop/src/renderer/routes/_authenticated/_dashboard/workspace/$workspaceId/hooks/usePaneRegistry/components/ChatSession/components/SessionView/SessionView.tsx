@@ -97,7 +97,6 @@ import { useLaunchPromptDelivered } from "./hooks/useLaunchPromptDelivered";
 import { useMainSend } from "./hooks/useMainSend";
 import { useMoveToBackground } from "./hooks/useMoveToBackground";
 import { useRestoreUnsentPrompts } from "./hooks/useRestoreUnsentPrompts";
-import { useSandboxHostReady } from "./hooks/useSandboxHostReady";
 import { useSubagentNavigation } from "./hooks/useSubagentNavigation";
 import { useSubagentTarget } from "./hooks/useSubagentTarget";
 import { contentDraft } from "./utils/contentDraft";
@@ -146,6 +145,7 @@ export function SessionView({
 	terminalId,
 	onNewChat,
 	workspaceId,
+	hostReady,
 }: {
 	client: SessionClient;
 	chatKey: string;
@@ -210,10 +210,11 @@ export function SessionView({
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
 	onNewChat?: () => void;
+	/** Only for a chat served by the workspace's cloud box. */
+	hostReady?: boolean;
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
-	const hostReady = useSandboxHostReady(workspaceId);
 	const session = useChatSession({
 		client,
 		sendEnabled: held === undefined,

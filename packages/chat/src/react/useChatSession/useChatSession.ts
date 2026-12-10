@@ -283,9 +283,9 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	waitRef.current = options.wait ?? defaultWait;
 	const hostReady = options.hostReady ?? true;
 	const hostReadyRef = useRef(hostReady);
-	hostReadyRef.current = hostReady;
 	const firstLoadRef = useRef<((restart: boolean) => void) | null>(null);
-	useEffect(() => {
+	useLayoutEffect(() => {
+		hostReadyRef.current = hostReady;
 		if (hostReady) firstLoadRef.current?.(true);
 	}, [hostReady]);
 	const connectedRef = useRef<SessionClient | null>(null);
@@ -525,13 +525,17 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 			);
 		let seedFailures = 0;
 		let seeding = false;
+		let seedAttempt = 0;
 		const firstLoad = (restart = false) => {
-			if (restart) seedFailures = 0;
+			if (restart) {
+				seedFailures = 0;
+				seeding = false;
+			}
 			if (cancelled || seeding || !hostReadyRef.current) return;
 			cancelRetry?.();
 			cancelRetry = null;
 			seeding = true;
-			void seed();
+			void seed(++seedAttempt);
 		};
 		let historyAttempts = 0;
 		let historyScheduled = false;
@@ -573,14 +577,14 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 
 		const timed = timedWith(waitRef.current);
 
-		const seed = async () => {
+		const seed = async (attempt: number) => {
 			let session: InitialLoad[0];
 			let seed: InitialLoad[1];
 			try {
 				[session, seed] = await fetchInitialLoad(client, pageSize, timed);
 			} catch {
+				if (cancelled || attempt !== seedAttempt) return;
 				seeding = false;
-				if (cancelled) return;
 				if (hostReadyRef.current) {
 					cancelRetry = waitRef.current(
 						() => firstLoad(),
@@ -589,7 +593,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				}
 				return;
 			}
-			if (cancelled) return;
+			if (cancelled || attempt !== seedAttempt) return;
 			if (firstLoadRef.current === firstLoad) firstLoadRef.current = null;
 			let seeded: SessionSnapshot | null = null;
 			if (seed) {

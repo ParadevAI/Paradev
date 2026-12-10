@@ -79,8 +79,6 @@ interface ChatSessionViewProps {
 	workspaceId: string;
 	host: ChatHost;
 	hostUrl: string;
-	/** False while the cloud box is waking: the chat's first load waits for it. */
-	hostReady: boolean;
 	onOpenSession: (sessionId: string) => void;
 	onTap?: () => void;
 	/** The newest pull request sets the mark and the diffstat. */
@@ -110,7 +108,6 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 		host,
 		hostUrl,
-		hostReady,
 		onOpenSession,
 		onTap,
 		pullRequestChip,
@@ -131,7 +128,7 @@ export const ChatSessionView = forwardRef<
 	);
 	useEffect(() => () => client.close(), [client]);
 
-	const chat = useChatSession({ client, hostReady });
+	const chat = useChatSession({ client });
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
 		workspaceId,
