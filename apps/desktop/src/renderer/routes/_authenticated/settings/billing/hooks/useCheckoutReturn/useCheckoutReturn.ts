@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { toast } from "@superset/ui/sonner";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { waitForPlan } from "./utils/waitForPlan";
@@ -22,13 +22,16 @@ export function useCheckoutReturn({
 	const navigate = useNavigate();
 	const utils = cloudTrpc.useUtils();
 	const activeOrgId = useActiveOrganizationId();
+	const activeOrgIdRef = useRef(activeOrgId);
+	useEffect(() => {
+		activeOrgIdRef.current = activeOrgId;
+	}, [activeOrgId]);
 
 	useEffect(() => {
 		if (checkout !== "success" || !activeOrgId) return;
 		void navigate({ to: "/settings/billing", search: {}, replace: true });
 
-		const paidHere = !organization || organization === activeOrgId;
-		if (!paidHere || !plan) {
+		if (organization !== activeOrgId || !plan) {
 			void utils.billing.invalidate();
 			return;
 		}
@@ -40,6 +43,7 @@ export function useCheckoutReturn({
 			attempts: PLAN_POLL_ATTEMPTS,
 			delayMs: PLAN_POLL_DELAY_MS,
 		}).then((updated) => {
+			if (activeOrgIdRef.current !== organization) return;
 			void utils.billing.invalidate();
 			if (updated) {
 				toast.success(t({ message: "Plan updated" }), {
