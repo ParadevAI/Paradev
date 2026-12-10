@@ -6194,6 +6194,9 @@ msgstr "디렉터리를 나열할 수 없습니다"
 msgid "Could not load agents from {0}"
 msgstr "{0}에서 에이전트를 불러오지 못했습니다"
 
+msgid "Could not load billing."
+msgstr "결제 정보를 불러올 수 없습니다."
+
 msgid "Could not load environments"
 msgstr "환경을 불러오지 못했습니다"
 

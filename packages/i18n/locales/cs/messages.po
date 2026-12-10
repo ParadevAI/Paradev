@@ -6194,6 +6194,9 @@ msgstr "Nepodařilo se vypsat adresář"
 msgid "Could not load agents from {0}"
 msgstr "Nepodařilo se načíst agenty z {0}"
 
+msgid "Could not load billing."
+msgstr "Fakturaci se nepodařilo načíst."
+
 msgid "Could not load environments"
 msgstr "Nepodařilo se načíst prostředí"
 

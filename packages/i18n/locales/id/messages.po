@@ -6194,6 +6194,9 @@ msgstr "Tidak bisa menampilkan isi direktori"
 msgid "Could not load agents from {0}"
 msgstr "Tidak bisa memuat agen dari {0}"
 
+msgid "Could not load billing."
+msgstr "Tidak dapat memuat penagihan."
+
 msgid "Could not load environments"
 msgstr "Tidak dapat memuat environment"
 

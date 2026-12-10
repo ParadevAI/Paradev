@@ -6194,6 +6194,9 @@ msgstr "ディレクトリを一覧表示できませんでした"
 msgid "Could not load agents from {0}"
 msgstr "{0}からエージェントを読み込めませんでした"
 
+msgid "Could not load billing."
+msgstr "請求情報を読み込めませんでした。"
+
 msgid "Could not load environments"
 msgstr "環境を読み込めませんでした"
 

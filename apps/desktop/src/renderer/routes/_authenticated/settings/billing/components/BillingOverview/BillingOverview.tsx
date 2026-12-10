@@ -11,6 +11,7 @@ import { BillingHeader } from "@superset/ui/billing-header";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
+import { LimitReachedBanner } from "@superset/ui/limit-reached-banner";
 import { PageLink } from "@superset/ui/page-link";
 import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
 import { toast } from "@superset/ui/sonner";
@@ -34,7 +35,6 @@ import { PlanChangeDialog } from "../PlanChangeDialog";
 import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
-import { LimitReachedBanner } from "./components/LimitReachedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
 
 interface BillingOverviewProps {
@@ -70,7 +70,7 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 	const currentMember = members?.find((m) => m.userId === currentUserId);
 	const isOwner = currentMember?.role === "owner";
 
-	const { plan, activePlan, isReady } = useCurrentPlan();
+	const { plan, activePlan, isReady, loadFailed, retry } = useCurrentPlan();
 	const activeOrgId = useActiveOrganizationId();
 
 	const isPaymentFailing = isPaymentFailingStatus(activePlan?.status);
@@ -139,6 +139,17 @@ export function BillingOverview({ visibleItems }: BillingOverviewProps) {
 		}
 		await startUpgrade();
 	};
+
+	if (loadFailed) {
+		return (
+			<div className="p-6 max-w-4xl w-full flex items-center gap-3 text-sm text-muted-foreground">
+				<Trans>Could not load billing.</Trans>
+				<Button size="sm" variant="outline" onClick={retry}>
+					<Trans>Retry</Trans>
+				</Button>
+			</div>
+		);
+	}
 
 	if (!isReady) {
 		return null;
