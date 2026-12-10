@@ -14516,11 +14516,11 @@ msgstr "{total}人中"
 msgid "of {total} F3 and F4 gates"
 msgstr "F3・F4の全{total}ゲート中"
 
-msgid "of all tokens"
-msgstr "全トークン中"
-
 msgid "of calls on people's own accounts"
 msgstr "の呼び出しが各自のアカウント"
+
+msgid "of input tokens"
+msgstr "入力トークン中"
 
 msgid "Off"
 msgstr "オフ"

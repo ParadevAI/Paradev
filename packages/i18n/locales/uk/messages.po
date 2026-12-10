@@ -14510,11 +14510,11 @@ msgstr "з {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "з {total} порогів F3 і F4"
 
-msgid "of all tokens"
-msgstr "від усіх токенів"
-
 msgid "of calls on people's own accounts"
 msgstr "викликів на власних облікових записах учасників"
+
+msgid "of input tokens"
+msgstr "від вхідних токенів"
 
 msgid "Off"
 msgstr "Вимкнено"

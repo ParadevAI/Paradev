@@ -14516,11 +14516,11 @@ msgstr "{total} içinde"
 msgid "of {total} F3 and F4 gates"
 msgstr "toplam {total} F3 ve F4 eşiğinden"
 
-msgid "of all tokens"
-msgstr "tüm token'ların"
-
 msgid "of calls on people's own accounts"
 msgstr "çağrı kişilerin kendi hesaplarında"
+
+msgid "of input tokens"
+msgstr "girdi token'larının"
 
 msgid "Off"
 msgstr "Kapalı"

@@ -14516,11 +14516,11 @@ msgstr "dari {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "dari {total} gerbang F3 dan F4"
 
-msgid "of all tokens"
-msgstr "dari semua token"
-
 msgid "of calls on people's own accounts"
 msgstr "panggilan di akun milik orang sendiri"
+
+msgid "of input tokens"
+msgstr "dari token input"
 
 msgid "Off"
 msgstr "Mati"

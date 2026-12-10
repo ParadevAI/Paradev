@@ -14516,11 +14516,11 @@ msgstr "{total}명 중"
 msgid "of {total} F3 and F4 gates"
 msgstr "총 {total}개 F3·F4 관문 중"
 
-msgid "of all tokens"
-msgstr "전체 토큰 대비"
-
 msgid "of calls on people's own accounts"
 msgstr "의 호출이 개인 계정 사용"
+
+msgid "of input tokens"
+msgstr "입력 토큰 대비"
 
 msgid "Off"
 msgstr "끔"

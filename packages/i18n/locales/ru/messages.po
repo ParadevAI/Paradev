@@ -14516,11 +14516,11 @@ msgstr "из {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "из {total} шлюзов F3 и F4"
 
-msgid "of all tokens"
-msgstr "от всех токенов"
-
 msgid "of calls on people's own accounts"
 msgstr "вызовов на собственных аккаунтах участников"
+
+msgid "of input tokens"
+msgstr "от входных токенов"
 
 msgid "Off"
 msgstr "Выкл."

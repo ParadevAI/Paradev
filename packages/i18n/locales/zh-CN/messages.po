@@ -14516,11 +14516,11 @@ msgstr "共{total}名"
 msgid "of {total} F3 and F4 gates"
 msgstr "共{total}项F3和F4关卡"
 
-msgid "of all tokens"
-msgstr "占全部token"
-
 msgid "of calls on people's own accounts"
 msgstr "的调用使用个人自有账户"
+
+msgid "of input tokens"
+msgstr "占输入token"
 
 msgid "Off"
 msgstr "关闭"

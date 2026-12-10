@@ -14516,11 +14516,11 @@ msgstr "z {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "z {total} bramek F3 i F4"
 
-msgid "of all tokens"
-msgstr "wszystkich tokenów"
-
 msgid "of calls on people's own accounts"
 msgstr "wywołań na własnych kontach użytkowników"
+
+msgid "of input tokens"
+msgstr "tokenów wejściowych"
 
 msgid "Off"
 msgstr "Wył."
