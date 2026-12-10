@@ -419,6 +419,20 @@
         "wrangler": "4.129.1",
       },
     },
+    "apps/log-intake": {
+      "name": "@superset/log-intake",
+      "version": "0.1.0",
+      "dependencies": {
+        "@superset/shared": "workspace:*",
+        "zod": "4.6.6",
+      },
+      "devDependencies": {
+        "@cloudflare/workers-types": "5.20260801.1",
+        "@superset/typescript": "workspace:*",
+        "typescript": "7.0.2",
+        "wrangler": "4.129.1",
+      },
+    },
     "apps/marketing": {
       "name": "@superset/marketing",
       "version": "0.1.0",
@@ -3515,6 +3529,8 @@
     "@superset/i18n": ["@superset/i18n@workspace:packages/i18n"],
 
     "@superset/local-db": ["@superset/local-db@workspace:packages/local-db"],
+
+    "@superset/log-intake": ["@superset/log-intake@workspace:apps/log-intake"],
 
     "@superset/macos-process-metrics": ["@superset/macos-process-metrics@workspace:packages/macos-process-metrics"],
 

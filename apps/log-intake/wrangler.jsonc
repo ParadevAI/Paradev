@@ -1,0 +1,29 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "log-intake",
+	"main": "src/index.ts",
+	"workers_dev": false,
+	"routes": [{ "pattern": "logs.paradev.com", "custom_domain": true }],
+	"compatibility_date": "2026-07-01",
+	"vars": {
+		"AXIOM_OTLP_URL": "https://api.axiom.co",
+		"AXIOM_LOGS_DATASET": "hosts"
+	},
+	// AXIOM_INGEST_TOKEN, SAZABI_OTLP_URL and SANDBOX_GATE_SECRET are secrets the deploy job sets.
+	"ratelimits": [
+		{
+			"name": "WORKSPACE_LIMIT",
+			"namespace_id": "4101",
+			"simple": { "limit": 30, "period": 60 }
+		}
+	],
+	"observability": {
+		"enabled": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs", "axiom-logs"]
+		}
+	},
+	"dev": { "port": 8791 }
+}
