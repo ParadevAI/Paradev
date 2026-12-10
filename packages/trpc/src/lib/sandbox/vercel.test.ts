@@ -1087,6 +1087,43 @@ describe("wakeSandbox", () => {
 		expect(woken).toBeNull();
 		expect(calls).toEqual([]);
 	});
+
+	test("a wake only for a running box leaves a box that stops under it with nothing to resume", async () => {
+		running = true;
+		const edge = globalThis.fetch;
+		globalThis.fetch = (async () =>
+			new Response("This sandbox isn’t listening", {
+				status: 502,
+				headers: { "x-vercel-error": "SANDBOX_NOT_LISTENING" },
+			})) as unknown as typeof fetch;
+		const run = box.runCommand;
+		box.runCommand = async () => {
+			throw new APIError(new Response(null, { status: 400 }), {
+				json: {
+					error: {
+						code: "snapshot_not_found",
+						message: "Cannot resume sandbox: no snapshot available.",
+					},
+				},
+			});
+		};
+		try {
+			const woken = await wakeSandbox({
+				providerSandboxId: "ws-box",
+				claim: {
+					vcpus: 4,
+					identity,
+					networkPolicy: {},
+					workspaceDrive: "drive-ws",
+				} as never,
+				onlyIfRunning: true,
+			});
+			expect(woken).toBeNull();
+		} finally {
+			box.runCommand = run;
+			globalThis.fetch = edge;
+		}
+	});
 });
 
 describe("a running drive-layout box whose host does not answer", () => {
