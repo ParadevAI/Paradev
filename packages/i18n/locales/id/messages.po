@@ -582,6 +582,11 @@ msgstr "{0} di akun sendiri, {1} di kunci perusahaan, {2} dibayar oleh Paradev"
 msgid "{0} options"
 msgstr "Opsi {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Paket {0}, {1, plural, other {# kursi}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0} proyek"
@@ -7141,6 +7146,9 @@ msgstr "Kredensial tetap di server"
 
 msgid "Credit balance"
 msgstr "Saldo kredit"
+
+msgid "Credit purchase"
+msgstr "Pembelian kredit"
 
 msgid "Credits"
 msgstr "Kredit"

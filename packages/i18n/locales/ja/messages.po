@@ -582,6 +582,11 @@ msgstr "自分のアカウントで {0}、会社のキーで {1}、Paradev 負�
 msgid "{0} options"
 msgstr "{0}のオプション"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} プラン、{1, plural, other {#席}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}件のプロジェクト"
@@ -7141,6 +7146,9 @@ msgstr "認証情報はサーバー上に保持されます"
 
 msgid "Credit balance"
 msgstr "クレジット残高"
+
+msgid "Credit purchase"
+msgstr "クレジットの購入"
 
 msgid "Credits"
 msgstr "クレジット"

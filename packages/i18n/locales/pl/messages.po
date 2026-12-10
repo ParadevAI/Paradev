@@ -582,6 +582,11 @@ msgstr "{0} na własnych kontach, {1} na kluczach firmowych, {2} opłacone przez
 msgid "{0} options"
 msgstr "Opcje {0}"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "Plan {0}, {1, plural, one {# miejsce} few {# miejsca} many {# miejsc} other {# miejsca}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "projekty: {0}"
@@ -7141,6 +7146,9 @@ msgstr "Poświadczenia pozostają na serwerze"
 
 msgid "Credit balance"
 msgstr "Saldo kredytów"
+
+msgid "Credit purchase"
+msgstr "Zakup kredytów"
 
 msgid "Credits"
 msgstr "Kredyty"
