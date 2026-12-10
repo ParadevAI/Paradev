@@ -1033,7 +1033,7 @@ export async function wakeSandbox(args: {
  * Identity a workspace writes for itself on boot. A golden must carry none of
  * it, or every fork would come up as the promoted workspace.
  */
-const INHERITED_IDENTITY = [
+export const INHERITED_IDENTITY = [
 	SANDBOX_PATHS.conf,
 	// A fork's logs start with its own boot, not the golden's.
 	SANDBOX_PATHS.logs,

@@ -289,7 +289,7 @@ async function move(id: string): Promise<number> {
 					mounts: driveMount(drive),
 				}),
 			)
-			.then(() => goldenFacts(src));
+			.then(() => goldenFacts(src, []));
 		const wakeBundle = await currentBundleSha();
 		const wakeAgents = await agentsFor(wakeBundle);
 		const base = async (sha: string, overlay: boolean) => ({

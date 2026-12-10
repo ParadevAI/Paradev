@@ -184,6 +184,24 @@ test("tree differs when only a mode or the content changes, not the size", () =>
 	expect(first.split(" ").slice(0, 2)).toEqual(["3", "6"]);
 });
 
+test("tree leaves out the paths it is told to skip and what is under them", () => {
+	const a = join(dir, "skip-a");
+	const b = join(dir, "skip-b");
+	write(a, "x=1 host/log=2");
+	write(b, "x=1");
+	const tree = (top: string, ...skip: string[]) =>
+		Bun.spawnSync([
+			"python3",
+			"-I",
+			ROOTDIFF,
+			"tree",
+			top,
+			...skip,
+		]).stdout.toString();
+	expect(tree(a)).not.toBe(tree(b));
+	expect(tree(a, join(a, "host"))).toBe(tree(b));
+});
+
 const run = (...args: string[]) =>
 	Bun.spawnSync(["python3", "-I", ROOTDIFF, ...args]);
 

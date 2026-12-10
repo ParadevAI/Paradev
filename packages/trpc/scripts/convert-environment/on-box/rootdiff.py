@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run as root on the test copy of a golden. ROOT is / on a box, a temp dir in the test.
 
-  tree ROOT           "<entries> <bytes> <digest> skipped=<sockets and fifos>" of the tree at ROOT
+  tree ROOT [SKIP..]  "<entries> <bytes> <digest> skipped=<sockets and fifos>" of the tree at ROOT,
+                      without the absolute paths in SKIP and what is under them
   upper ROOT LIST     the same over the NUL-separated ROOT-relative paths in LIST
   manifest ROOT OUT   record this root, one "path<TAB>entry" line per path
   diff ROOT M         against M/b_old.tsv (the golden's image) and M/b_new.tsv (today's), write
@@ -112,11 +113,12 @@ def digest(top, rels):
     print(len(kept), sum(n for n, _ in kept), h.hexdigest()[:16], "skipped=%d" % (len(lines) - len(kept)))
 
 
-def tree(top):
+def tree(top, skip):
     dev, rels = os.lstat(top).st_dev, []
     for d, dirs, files in os.walk(top, onerror=lambda error: UNREADABLE.append(str(error))):
         dirs[:] = [x for x in dirs if os.lstat(os.path.join(d, x)).st_dev == dev]
-        rels += [os.path.relpath(os.path.join(d, n), top) for n in dirs + files]
+        dirs[:] = [x for x in dirs if os.path.join(d, x) not in skip]
+        rels += [os.path.relpath(p, top) for p in (os.path.join(d, n) for n in dirs + files) if p not in skip]
     digest(top, rels)
 
 
@@ -265,7 +267,7 @@ if __name__ == "__main__":
     elif cmd == "diff":
         diff(root, sys.argv[3])
     elif cmd == "tree":
-        tree(root)
+        tree(root, set(sys.argv[3:]))
     elif cmd == "upper":
         with open(sys.argv[3], "rb") as f:
             digest(root, [os.fsdecode(p) for p in f.read().split(b"\0") if p])
