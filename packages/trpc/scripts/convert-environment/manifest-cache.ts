@@ -14,13 +14,26 @@ import type { Manifest } from "./convert";
 const PROVEN_AFTER = 2;
 
 /**
- * Every boot writes its own CA bundle. The root diff copies these from the box in any case
- * (rule "golden"), because the box's copy never equals a base's.
+ * Every boot writes its own CA bundle, which the root diff copies from the box in any case
+ * (rule "golden"). colord makes its databases after boot.done, so a base may hash them or not;
+ * either way the new box gets a usable copy, from the box or from colord's next start.
  */
 const PER_BOOT =
-	/^\/etc\/ssl\/certs\/(ca-certificates\.crt|java\/cacerts)\t.*\n/gm;
+	/^(\/etc\/ssl\/certs\/(ca-certificates\.crt|java\/cacerts)|\/var\/lib\/colord\/[^\t]*)\t.*\n/gm;
 const sameManifest = (a: Buffer, b: Buffer) =>
 	a.toString().replace(PER_BOOT, "") === b.toString().replace(PER_BOOT, "");
+
+function firstDifference(made: Manifest, cached: Manifest): string {
+	if (made.digest !== cached.digest) return `digest ${made.digest}`;
+	if (!made.status.equals(cached.status)) return "dpkg status";
+	const fresh = made.tsv.toString().replace(PER_BOOT, "").split("\n");
+	const kept = cached.tsv.toString().replace(PER_BOOT, "").split("\n");
+	const length = Math.max(fresh.length, kept.length);
+	const at =
+		Array.from({ length }, (_, i) => i).find((i) => fresh[i] !== kept[i]) ??
+		length;
+	return `first at ${(fresh[at] ?? kept[at] ?? "").split("\t")[0]}`;
+}
 
 export type CacheKey = {
 	digest: string;
@@ -103,7 +116,9 @@ export class ManifestCache {
 			);
 			return made;
 		}
-		const reason = `hit ${hit} of ${short} differs from a fresh boot`;
+		const reason = `hit ${hit} of ${short} differs from a fresh boot: ${firstDifference(made, cached)}`;
+		this.write(`${id}.fresh-${hit}.tsv`, made.tsv);
+		this.write(`${id}.fresh-${hit}.status`, made.status);
 		writeFileSync(this.file("disabled"), `${reason}\n`);
 		this.log(`  base      cache DISABLED for this batch: ${reason}`);
 		return made;
