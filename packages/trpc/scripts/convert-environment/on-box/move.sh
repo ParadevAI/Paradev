@@ -9,6 +9,9 @@ M="$D/.convert"
 UP=/var/lib/convert-upper
 T0="$(date +%s.%N)"
 
+for src in "$SUPERSET_USER_HOME" "$SUPERSET_WORKSPACE_DIR"; do
+	[ -n "$(ls -A "$src" 2>/dev/null)" ] || { echo "nothing to move at $src" >&2; exit 1; }
+done
 mountpoint -q "$D" || { echo "no drive at $D" >&2; exit 1; }
 [ ! -e "$SUPERSET_DRIVE_WORKSPACE_DIR" ] || { echo "drive already laid out" >&2; exit 1; }
 if pgrep -x dockerd > /dev/null; then echo "dockerd is running: the box was booted" >&2; exit 1; fi

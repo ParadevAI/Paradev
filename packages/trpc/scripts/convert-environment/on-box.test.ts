@@ -24,9 +24,32 @@ test("the on-box scripts never read the box's own contract, and every name they 
 
 test("move.sh reads the contract beside it, not an old box's /etc/superset/contract.sh", () => {
 	fs.writeFileSync(join(dir, "move.sh"), script("move.sh"));
-	fs.writeFileSync(join(dir, "contract.sh"), renderContractShell());
+	fs.writeFileSync(
+		join(dir, "contract.sh"),
+		`${renderContractShell()}SUPERSET_USER_HOME='${import.meta.dir}'\nSUPERSET_WORKSPACE_DIR='${import.meta.dir}'\n`,
+	);
 	const run = Bun.spawnSync(["bash", join(dir, "move.sh")]);
 	const stderr = run.stderr.toString();
 	expect(stderr).not.toContain("unbound variable");
 	expect(stderr).toContain(`no drive at ${SANDBOX_PATHS.workspaceDrive}`);
+});
+
+test("move.sh fails when the home is empty or the workspace is missing, instead of copying nothing", () => {
+	const empty = join(dir, "empty-home");
+	fs.mkdirSync(empty);
+	const run = (home: string, workspace: string) => {
+		fs.writeFileSync(join(dir, "move.sh"), script("move.sh"));
+		fs.writeFileSync(
+			join(dir, "contract.sh"),
+			`${renderContractShell()}SUPERSET_USER_HOME='${home}'\nSUPERSET_WORKSPACE_DIR='${workspace}'\n`,
+		);
+		return Bun.spawnSync(["bash", join(dir, "move.sh")]);
+	};
+	const emptyHome = run(empty, import.meta.dir);
+	expect(emptyHome.exitCode).toBe(1);
+	expect(emptyHome.stderr.toString()).toContain(`nothing to move at ${empty}`);
+	const noWorkspace = run(import.meta.dir, join(dir, "gone"));
+	expect(noWorkspace.stderr.toString()).toContain(
+		`nothing to move at ${join(dir, "gone")}`,
+	);
 });
