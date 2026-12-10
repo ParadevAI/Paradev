@@ -2,7 +2,9 @@
  * Moves an asleep saved-box workspace onto a workspace drive, from a fork of the box's last
  * snapshot: the box is never resumed and is kept, tagged, as the rollback. Run by hand only:
  * --project <Vercel project id> --database <Neon endpoint id> --workspace ID [--plan | --apply]
+ * [--results FILE]
  */
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { db } from "@superset/db/client";
 import {
@@ -44,10 +46,22 @@ const { values: flags } = parseArgs({
 		apply: { type: "boolean" },
 		project: { type: "string" },
 		database: { type: "string" },
+		results: { type: "string" },
 	},
 	strict: true,
 });
 const log = (line: string) => console.log(line);
+
+/** One JSON line per workspace; a move skips a workspace already in the file, so a batch resumes. */
+const record = (fields: Record<string, unknown>) => {
+	if (!flags.results) return;
+	const line = { at: new Date().toISOString(), ...fields };
+	appendFileSync(flags.results, `${JSON.stringify(line)}\n`);
+};
+const recorded = (id: string) =>
+	!!flags.results &&
+	existsSync(flags.results) &&
+	readFileSync(flags.results, "utf8").includes(`"id":"${id}"`);
 
 async function describe(id: string) {
 	const row = await db.query.cloudWorkspaces.findFirst({
@@ -69,6 +83,7 @@ async function describe(id: string) {
 		},
 	});
 	const digest = imageDigest(box?.image);
+	if (flags.plan) record({ id, plan: action.kind, reason: action.reason });
 	log(
 		`${row.id.slice(0, 8)} "${row.name}"  ${environment.region}  ${row.status}  ${row.providerSandboxId}  image ${digest?.slice(7, 19) ?? "-"}  ${action.kind} (${action.reason})`,
 	);
@@ -77,7 +92,7 @@ async function describe(id: string) {
 		region: environment.region,
 		primaryRepository,
 		digest,
-		move: action.kind === "MOVE",
+		action,
 	};
 }
 
@@ -114,10 +129,23 @@ async function switchToDrive(
 }
 
 async function move(id: string): Promise<number> {
-	const { row, region, primaryRepository, digest, move } = await describe(id);
-	if (!move) return 0;
+	const { row, region, primaryRepository, digest, action } = await describe(id);
+	const line: Record<string, unknown> = { id };
+	const done = (result: string, cleaned?: Cleaned) =>
+		record({
+			...line,
+			result,
+			seconds: Math.round(process.uptime()),
+			cleanup: cleaned && cleanedLine(cleaned),
+		});
+	if (action.kind !== "MOVE") {
+		done(`${action.kind} (${action.reason})`);
+		return 0;
+	}
 	if (!digest) {
-		log("  result    REFUSE (the saved box reports no image digest)");
+		const refusal = "REFUSE (the saved box reports no image digest)";
+		log(`  result    ${refusal}`);
+		done(refusal);
 		return 2;
 	}
 	const runId = newRunId();
@@ -141,6 +169,7 @@ async function move(id: string): Promise<number> {
 			log(`  ${signal.padEnd(9)} cleaning up`);
 			void finish().then((cleaned) => {
 				log(`  result    ${verdict} (stopped by ${signal})`);
+				done(`${verdict} (stopped by ${signal})`, cleaned);
 				process.exit(cleaned.left.length ? 3 : 130);
 			});
 		});
@@ -204,6 +233,12 @@ async function move(id: string): Promise<number> {
 			),
 		]);
 		const { moved, packages } = await moveOnto(src, old, today, false);
+		Object.assign(line, {
+			upperPaths: moved.diff.upperPaths,
+			upperBytes: moved.upperBytes,
+			driveBytes: moved.driveBytes,
+			conflicts: moved.diff.conflicts.length,
+		});
 		log(
 			`  move      box bundle ${boxBundle.slice(0, 12)}  wake bundle ${wakeBundle.slice(0, 12)}  ${moved.seconds} s  ${moved.diff.upperPaths} paths  ${moved.diff.whiteouts} whiteouts`,
 		);
@@ -220,6 +255,8 @@ async function move(id: string): Promise<number> {
 		log(
 			`  conflicts ${moved.diff.conflicts.length}  ${moved.diff.conflicts.join("  ")}`,
 		);
+		line.checks = `${checks.filter((c) => c.pass).length}/${checks.length}`;
+		line.failed = checks.filter((c) => !c.pass).map((c) => c.name);
 		verdict = !checks.every((c) => c.pass)
 			? "FAIL"
 			: moved.diff.conflicts.length
@@ -250,14 +287,28 @@ async function move(id: string): Promise<number> {
 	}
 	const cleaned = await finish();
 	log(`  result    ${verdict}`);
+	done(verdict, cleaned);
 	return exitCode(verdict, cleaned);
 }
+
+const failed = (id: string, error: unknown) => {
+	const message = String(error instanceof Error ? error.message : error);
+	log(`${id.slice(0, 8)}  ERROR ${message.slice(0, 300)}`);
+	record({ id, result: `ERROR (${message.slice(0, 300)})` });
+	return 1;
+};
 
 log(await assertTargets(flags.project, flags.database));
 const [id, ...more] = flags.workspace ?? [];
 if (flags.plan) {
-	for (const each of flags.workspace ?? []) await describe(each);
+	for (const each of flags.workspace ?? []) {
+		await describe(each).catch((error) => failed(each, error));
+	}
 	process.exit(0);
 }
 if (!id || more.length) throw new Error("one --workspace per run");
-process.exit(await move(id));
+if (recorded(id)) {
+	log(`${id.slice(0, 8)}  already in ${flags.results}`);
+	process.exit(0);
+}
+process.exit(await move(id).catch((error) => failed(id, error)));
