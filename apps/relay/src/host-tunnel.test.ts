@@ -187,3 +187,22 @@ test("a replaced control socket's close fails the HTTP exchanges not yet dialed 
 	});
 	expect(await answerWithin(sentToReplacement, 20)).toBe("no answer yet");
 });
+
+test("a frame for a peer socket that already closed is dropped", () => {
+	const send = mock(() => {
+		throw new TypeError("Can't call WebSocket send() after close()");
+	});
+	const client = socket("terminal", "client");
+	client.setState({ kind: "client", ticket: "ticket", peer: "terminal-dial" });
+	const dial = {
+		...socket("terminal-dial", "dial"),
+		readyState: WebSocket.CLOSED,
+		send,
+	} as unknown as Connection;
+	const tunnel = tunnelWith([client, dial]);
+	tunnel.getConnection = ((id: string) =>
+		id === dial.id ? dial : undefined) as typeof tunnel.getConnection;
+
+	expect(() => tunnel.onMessage(client, "frame")).not.toThrow();
+	expect(send).not.toHaveBeenCalled();
+});
