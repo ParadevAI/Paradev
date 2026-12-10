@@ -50,6 +50,20 @@ export function isPaidPlanTier(
 }
 
 /**
+ * Undefined until the plan loads. An API from before `cloudWorkspaces` (or a
+ * rollback to one) sends a plan without it; the `cloud-workspaces` flag decides then.
+ */
+export function cloudWorkspacesEnabled(
+	activePlan: { cloudWorkspaces?: boolean } | null | undefined,
+	flag: boolean | undefined,
+): boolean | undefined {
+	if (!activePlan) return undefined;
+	return typeof activePlan.cloudWorkspaces === "boolean"
+		? activePlan.cloudWorkspaces
+		: flag;
+}
+
+/**
  * The tier to render right now. The subscription row wins over the session
  * (which can lag a checkout), but an unresolved query must not read as free —
  * that would show a live Upgrade to an organization that may already pay —

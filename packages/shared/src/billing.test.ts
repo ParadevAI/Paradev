@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
 	type AutumnCatalogPlan,
 	catalogPlansFrom,
+	cloudWorkspacesEnabled,
 	defaultMachineSize,
 	familyForPlan,
 	finiteSeatLimit,
@@ -631,5 +632,27 @@ describe("subscriptionIsYearly", () => {
 			}),
 		).toBe(false);
 		expect(subscriptionIsYearly({})).toBeNull();
+	});
+});
+
+describe("cloudWorkspacesEnabled", () => {
+	test("the plan's cloudWorkspaces true wins over the flag", () => {
+		expect(cloudWorkspacesEnabled({ cloudWorkspaces: true }, false)).toBe(true);
+	});
+
+	test("the plan's cloudWorkspaces false wins over the flag", () => {
+		expect(cloudWorkspacesEnabled({ cloudWorkspaces: false }, true)).toBe(
+			false,
+		);
+	});
+
+	test("a loaded plan without the field, from an older API, uses the flag", () => {
+		expect(cloudWorkspacesEnabled({}, true)).toBe(true);
+		expect(cloudWorkspacesEnabled({}, false)).toBe(false);
+		expect(cloudWorkspacesEnabled({}, undefined)).toBeUndefined();
+	});
+
+	test("undefined while the plan is loading, whatever the flag", () => {
+		expect(cloudWorkspacesEnabled(undefined, true)).toBeUndefined();
 	});
 });
