@@ -158,18 +158,24 @@ describe("gate", () => {
 		expect(events("error")).toEqual(["gate.box_response"]);
 	});
 
-	test("a replayed request is always logged", async () => {
+	test("a replayed request logs both attempts, and a 502 that is replayed is not an error", async () => {
 		serve({
-			"https://old.test": 410,
+			"https://old.test": 502,
 			[API]: { target: "https://new.test" },
 			"https://new.test": 200,
 		});
 		expect((await call("GET", "https://old.test")).status).toBe(200);
-		expect(logs.log.mock.calls[0]?.[0]).toMatchObject({
-			event: "gate.box_response",
-			status: 200,
-			attempt: 2,
-		});
+		expect(events("error")).toEqual([]);
+		expect(logs.log.mock.calls.map((call) => call[0])).toMatchObject([
+			{ event: "gate.box_response", status: 502, attempt: 1 },
+			{ event: "gate.box_response", status: 200, attempt: 2 },
+		]);
+	});
+
+	test("a request with no ticket is refused without a log", async () => {
+		const request = new Request("https://gate.test/favicon.ico");
+		expect((await gate.fetch(request as never, ENV as never)).status).toBe(401);
+		expect(events("warn")).toEqual([]);
 	});
 
 	test("an API the gate cannot reach is logged before the 502", async () => {

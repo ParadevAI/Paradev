@@ -39,7 +39,7 @@ function ticketFrom(request: Request, url: URL): string | null {
 	return url.searchParams.get(SANDBOX_GATE_TICKET_PARAM);
 }
 
-type RefusalReason = "no_ticket" | "bad_ticket" | "wrong_host";
+type RefusalReason = "bad_ticket" | "wrong_host";
 
 interface LogContext {
 	workspaceId: string;
@@ -155,7 +155,7 @@ export default {
 		const claims = ticket
 			? await verifySandboxGateTicket(env.SANDBOX_GATE_SECRET, ticket)
 			: null;
-		if (!ticket) return refused("no_ticket");
+		if (!ticket) return answer(401);
 		if (!claims) return refused("bad_ticket");
 		const context: LogContext = {
 			workspaceId: claims.workspaceId,
@@ -201,36 +201,46 @@ export default {
 				redirect: "manual",
 			});
 			attempts += 1;
-			const level = logLevel(response.status);
+			return { response, sentAt, attempt: attempts };
+		};
+		type Sent = Awaited<ReturnType<typeof forward>>;
+		const report = (
+			{ response, sentAt, attempt }: Sent,
+			level: "error" | "warn" | "log",
+		) => {
+			const answeredAt = Date.now();
+			console[level]({
+				event: "gate.box_response",
+				message: "[gate] box response",
+				ms: answeredAt - receivedAt,
+				boxMs: answeredAt - sentAt,
+				status: response.status,
+				method: request.method,
+				webSocket,
+				colo: request.cf?.colo ?? null,
+				country: request.cf?.country ?? null,
+				workspaceId: claims.workspaceId,
+				userId: claims.userId,
+				port: claims.port,
+				...(asksApi &&
+					!webSocket &&
+					url.pathname.startsWith(TRPC_PREFIX) && {
+						procedure: url.pathname.slice(TRPC_PREFIX.length),
+					}),
+				attempt,
+			});
+		};
+		const answerWith = (sent: Sent) => {
+			const level = logLevel(sent.response.status);
 			if (
 				sampled ||
 				level !== "log" ||
-				attempts > 1 ||
-				(webSocket && response.status === 101)
+				sent.attempt > 1 ||
+				(webSocket && sent.response.status === 101)
 			) {
-				const answeredAt = Date.now();
-				console[level]({
-					event: "gate.box_response",
-					message: "[gate] box response",
-					ms: answeredAt - receivedAt,
-					boxMs: answeredAt - sentAt,
-					status: response.status,
-					method: request.method,
-					webSocket,
-					colo: request.cf?.colo ?? null,
-					country: request.cf?.country ?? null,
-					workspaceId: claims.workspaceId,
-					userId: claims.userId,
-					port: claims.port,
-					...(asksApi &&
-						!webSocket &&
-						url.pathname.startsWith(TRPC_PREFIX) && {
-							procedure: url.pathname.slice(TRPC_PREFIX.length),
-						}),
-					attempt: attempts,
-				});
+				report(sent, level);
 			}
-			return response;
+			return withCors(sent.response);
 		};
 
 		if (!claims.target) {
@@ -240,27 +250,30 @@ export default {
 				return answer(502);
 			}
 			if (current instanceof Response) return current;
-			return withCors(await forward(current.target));
+			return answerWith(await forward(current.target));
 		}
-		const response = await forward(claims.target);
+		const first = await forward(claims.target);
+		const { response } = first;
 		if (
 			!asksApi ||
 			!replayable ||
 			(response.status !== 410 && response.status !== 502)
 		) {
-			return withCors(response);
+			return answerWith(first);
 		}
 		const current = await askApi(env, ticket, context);
 		if (current instanceof Response) {
-			if (current.status !== SANDBOX_STOPPED_STATUS) return withCors(response);
+			if (current.status !== SANDBOX_STOPPED_STATUS) return answerWith(first);
+			report(first, "log");
 			await response.body?.cancel();
 			return current;
 		}
 		if (!current || current.target === claims.target) {
-			return withCors(response);
+			return answerWith(first);
 		}
+		report(first, "log");
 		await response.body?.cancel();
-		const replayed = withCors(await forward(current.target));
+		const replayed = answerWith(await forward(current.target));
 		if (!replayed.webSocket) {
 			replayed.headers.set(SANDBOX_GATE_READDRESSED_HEADER, "1");
 		}

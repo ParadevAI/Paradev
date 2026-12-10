@@ -10,6 +10,16 @@ test("a non-ASCII name survives the header as ASCII", () => {
 	expect(decodeClaimsHeader(header)).toEqual(claims);
 });
 
+test("ASCII claims are sent as raw JSON, unchanged", () => {
+	const ascii = {
+		userId: "user-1",
+		name: "Ada",
+		image: "https://x.test/a?b=c",
+	};
+	expect(encodeClaimsHeader(ascii)).toBe(JSON.stringify(ascii));
+	expect(decodeClaimsHeader(encodeClaimsHeader(ascii))).toEqual(ascii);
+});
+
 test("raw JSON from an older sender is still read", () => {
 	expect(decodeClaimsHeader(JSON.stringify(claims))).toEqual(claims);
 });
