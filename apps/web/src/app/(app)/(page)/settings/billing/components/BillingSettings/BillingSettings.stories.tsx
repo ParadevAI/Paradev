@@ -66,7 +66,7 @@ type Story = StoryObj<typeof meta>;
 export const Loading: Story = {
 	parameters: webParameters({ trpc: { "billing.activePlan": PENDING } }),
 	play: async ({ canvasElement }) => {
-		await expect(within(canvasElement).getByText("Loading...")).toBeVisible();
+		await expect(canvasElement.textContent).toBe("");
 	},
 };
 

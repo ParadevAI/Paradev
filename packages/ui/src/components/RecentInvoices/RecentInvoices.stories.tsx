@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { withSettingsShell } from "../CloudUsagePage/fixtures";
-import { INVOICES } from "./fixtures";
+import { INVOICES, LONGEST_UNPAID } from "./fixtures";
 import { RecentInvoices } from "./RecentInvoices";
 
 const meta = {
@@ -15,3 +15,14 @@ type Story = StoryObj<typeof meta>;
 
 export const WithUnpaid: Story = {};
 export const AllPaid: Story = { args: { invoices: INVOICES.slice(1) } };
+
+export const DesktopMinimumWidth: Story = {
+	args: { invoices: LONGEST_UNPAID },
+	decorators: [
+		(Story) => (
+			<div style={{ width: 316 }}>
+				<Story />
+			</div>
+		),
+	],
+};

@@ -29,6 +29,8 @@ function closeMarkdown(markdown: string): string {
 function useClosedMarkdown(markdown: string): string {
 	const [closed, setClosed] = useState(markdown);
 	const mounted = useRef(true);
+	const latest = useRef(markdown);
+	const running = useRef(false);
 	useEffect(() => {
 		mounted.current = true;
 		return () => {
@@ -36,11 +38,21 @@ function useClosedMarkdown(markdown: string): string {
 		};
 	}, []);
 	useEffect(() => {
-		void runOnRuntimeAsync(remendRuntime, closeMarkdown, markdown).then(
-			(result) => {
-				if (mounted.current) setClosed(result);
-			},
-		);
+		latest.current = markdown;
+		if (running.current) return;
+		const run = (text: string) => {
+			running.current = true;
+			const settle = (result: string) => {
+				running.current = false;
+				if (!mounted.current) return;
+				setClosed(result);
+				if (latest.current !== text) run(latest.current);
+			};
+			runOnRuntimeAsync(remendRuntime, closeMarkdown, text).then(settle, () =>
+				settle(text),
+			);
+		};
+		run(markdown);
 	}, [markdown]);
 	return closed;
 }

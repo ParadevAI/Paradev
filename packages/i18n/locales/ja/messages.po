@@ -582,6 +582,11 @@ msgstr "自分のアカウントで {0}、会社のキーで {1}、Paradev 負�
 msgid "{0} options"
 msgstr "{0}のオプション"
 
+#. placeholder {0}: invoice.purchase.planName
+#. placeholder {1}: invoice.purchase.seats
+msgid "{0} plan, {1, plural, one {# seat} other {# seats}}"
+msgstr "{0} プラン、{1, plural, other {#席}}"
+
 #. placeholder {0}: normalizedProjectIds.length
 msgid "{0} projects"
 msgstr "{0}件のプロジェクト"
@@ -6730,6 +6735,9 @@ msgstr "デザインフィードバックを準備できませんでした"
 msgid "Couldn't stage file"
 msgstr "ファイルをステージできませんでした"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "{agentLabel}を起動できませんでした"
+
 msgid "Couldn't start a new agent session"
 msgstr "新しいエージェントセッションを開始できませんでした"
 
@@ -7138,6 +7146,9 @@ msgstr "認証情報はサーバー上に保持されます"
 
 msgid "Credit balance"
 msgstr "クレジット残高"
+
+msgid "Credit purchase"
+msgstr "クレジットの購入"
 
 msgid "Credits"
 msgstr "クレジット"
@@ -19389,6 +19400,10 @@ msgstr "セッション終了"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "セッションが終了しました。Enter キーを押すと新しいシェルを起動します。"
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "セッション上限"
 
 msgid "Session name"
 msgstr "セッション名"
