@@ -521,12 +521,22 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				DEFAULT_BACKOFF_MAX_MS,
 			);
 		let retryAttempt: number | null = null;
+		let readyWhileLoading = false;
 		const retry = (attempt: number) => {
+			if (readyWhileLoading) {
+				readyWhileLoading = false;
+				void seed(attempt + 1);
+				return;
+			}
 			retryAttempt = attempt;
 			cancelRetry = waitRef.current(retryNow, backoffMs(attempt));
 		};
 		const retryNow = () => {
-			if (cancelled || retryAttempt === null) return;
+			if (cancelled) return;
+			if (retryAttempt === null) {
+				readyWhileLoading = true;
+				return;
+			}
 			const attempt = retryAttempt;
 			retryAttempt = null;
 			cancelRetry?.();
