@@ -313,7 +313,9 @@ async function move(id: string): Promise<number> {
 			let changed =
 				now.action.kind !== "MOVE"
 					? `${now.action.kind} ${now.action.reason}`
-					: seen && changedSince(seen, box);
+					: seen
+						? changedSince(seen, box)
+						: "the saved box is gone";
 			if (!changed && box) {
 				const tags = { ...box.tags };
 				await box.update({
