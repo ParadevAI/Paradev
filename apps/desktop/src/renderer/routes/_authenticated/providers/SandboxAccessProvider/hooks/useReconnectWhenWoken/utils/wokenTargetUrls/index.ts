@@ -1,1 +1,0 @@
-export { wokenTargetUrls } from "./wokenTargetUrls";

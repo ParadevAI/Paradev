@@ -1,7 +1,5 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import { createSandboxAccess } from "@superset/shared/sandbox/access";
 import {
-	closeEventBus,
 	getEventBus,
 	type HostConnectionState,
 	peekEventBusConnectionStatus,
@@ -261,46 +259,6 @@ describe("eventBus", () => {
 			await waitFor(() => box.dials === 2);
 			expect(bus.getConnectionStatus().state).toBe("reconnecting");
 			expect(box.probes).toBe(0);
-		});
-	});
-
-	describe("a box whose access grant is revoked", () => {
-		async function openGrantedBox() {
-			const host = makeHostServer();
-			cleanups.push(() => host.server.stop(true));
-			const bus = getEventBus(host.hostUrl, () => "tok");
-			cleanups.push(bus.retain());
-			await waitFor(() => bus.getConnectionStatus().state === "open");
-			const access = createSandboxAccess(
-				async () => ({
-					url: host.hostUrl,
-					token: "ticket",
-					expiresAt: Date.now() + 3_600_000,
-				}),
-				{
-					onGrant: (grant) => reconnectEventBusIfDown(grant.url),
-					onRevoke: closeEventBus,
-				},
-			);
-			await access.address("ws-1");
-			return { host, bus, access };
-		}
-
-		it("closes and stays closed when the grant stored after open is pruned", async () => {
-			const { host, bus, access } = await openGrantedBox();
-			access.prune(new Set());
-			expect(bus.getConnectionStatus().state).toBe("closed");
-			await Bun.sleep(50);
-			expect(bus.getConnectionStatus().state).toBe("closed");
-			expect(host.upgrades.length).toBe(1);
-		});
-
-		it("dials again when the grant comes back", async () => {
-			const { host, bus, access } = await openGrantedBox();
-			access.prune(new Set());
-			await access.address("ws-1");
-			await waitFor(() => bus.getConnectionStatus().state === "open");
-			expect(host.upgrades.length).toBe(2);
 		});
 	});
 

@@ -589,14 +589,6 @@ export function reconnectEventBusIfDown(hostUrl: string): void {
 	setConnectionStatus(state, { state: "connecting" });
 }
 
-/** Close the connection to `hostUrl` until `reconnectEventBusIfDown` dials it again. */
-export function closeEventBus(hostUrl: string): void {
-	const state = connections.get(hostUrl);
-	if (!state) return;
-	state.socket.close(1000, "access revoked");
-	setConnectionStatus(state, { state: "closed" });
-}
-
 /**
  * A host's connection status, or undefined when nothing holds a connection to
  * it. Never creates a connection, so render code can call it.
