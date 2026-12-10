@@ -165,6 +165,7 @@ msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#项失败} other {#项失败}}"
 
 #. placeholder {0}: detail.pullRequest.changedFiles
+#. placeholder {0}: row.files.length
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#个文件已更改} other {#个文件已更改}}"
 
@@ -271,6 +272,7 @@ msgstr "{0, plural, one {#个会话运行中} other {#个会话运行中}}"
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#项已跳过} other {#项已跳过}}"
 
+#. placeholder {0}: row.nested.length
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, other {# 个子智能体}}"
@@ -320,6 +322,10 @@ msgstr "{0, plural, one {评论将发送给此智能体} other {评论将发送�
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {无法删除#个工作区} other {无法删除#个工作区}}"
+
+#. placeholder {0}: card.rows.length
+msgid "{0, plural, one {Created subagent} other {Created # subagents}}"
+msgstr "{0, plural, other {创建了 # 个子智能体}}"
 
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
@@ -1080,6 +1086,9 @@ msgstr "该工作区中的 {entryPath} 已在另一个组织中发布为页面�
 msgid "{failed, plural, one {# failed} other {# failed}}"
 msgstr "{failed, plural, one {#项失败} other {#项失败}}"
 
+msgid "{failed} failed"
+msgstr "{failed} 个失败"
+
 msgid "{failing} of {total} check failing"
 msgstr "{total}项检查中有{failing}项失败"
 
@@ -1091,6 +1100,9 @@ msgstr "{fileCount, plural, one {此工作区中有 # 个文件更改} other {�
 
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {编辑了 # 个文件} other {编辑了 # 个文件}}"
+
+msgid "{finished} finished"
+msgstr "{finished} 个已完成"
 
 msgid "{first}–{last} of {total}"
 msgstr "第 {first}–{last} 条，共 {total} 条"
@@ -1249,14 +1261,8 @@ msgstr "{name} 目前无法接收消息。"
 msgid "{name} can't take messages. Your text is back in the main chat."
 msgstr "{name} 无法接收消息。你的文本已放回主聊天。"
 
-msgid "{name} failed"
-msgstr "{name} 失败"
-
 msgid "{name} failed and can't take messages."
 msgstr "{name} 已失败，无法接收消息。"
-
-msgid "{name} finished"
-msgstr "{name} 已完成"
 
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} 分组，{count, plural, other {# 个工作区}}"
@@ -1299,12 +1305,6 @@ msgstr "{name} 尚未安装"
 
 msgid "{name} plugin"
 msgstr "{name} 插件"
-
-msgid "{name} started working"
-msgstr "{name} 开始工作"
-
-msgid "{name} stopped"
-msgstr "{name} 已停止"
 
 msgid "{name} stopped and can't take messages."
 msgstr "{name} 已停止，无法接收消息。"
@@ -1478,6 +1478,9 @@ msgstr "剩余 {remaining} 个 token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
 
+msgid "{running} running"
+msgstr "{running} 个运行中"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 名成员}}"
 
@@ -1524,6 +1527,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {已启动 # 个自动化} other {已启动 # 个自动化}}"
+
+msgid "{stopped} stopped"
+msgstr "{stopped} 个已停止"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# 个子智能体运行中}}"
@@ -1605,6 +1611,9 @@ msgstr "{vendor} 当前正在限制下载。请稍等片刻后重试。"
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}人等待"
+
+msgid "{waitingOn, plural, one {waiting on # subagent} other {waiting on # subagents}}"
+msgstr "{waitingOn, plural, other {正在等待 # 个子智能体}}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} 限额：已使用 {percent}"
@@ -8922,6 +8931,9 @@ msgctxt "tool call status"
 msgid "Failed"
 msgstr "失败"
 
+msgid "failed · exit {exitCode}"
+msgstr "失败 · 退出码 {exitCode}"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "失败运行 <0>· 7天</0>"
 
@@ -9580,6 +9592,9 @@ msgstr "完成审查"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "请在浏览器中完成 {agentLabel} 登录"
+
+msgid "finished"
+msgstr "已完成"
 
 msgid "Finished"
 msgstr "已完成"
@@ -12767,6 +12782,9 @@ msgstr "正在合并…"
 msgid "Mesh Gradient"
 msgstr "网格渐变"
 
+msgid "Message"
+msgstr "发消息"
+
 msgid "Message {name}…"
 msgstr "发消息给 {name}…"
 
@@ -13033,6 +13051,9 @@ msgstr "把设置改成模态框，这样大家不用离开工作区。保留搜
 msgid "Move the actions in t3.json to .paradev/config.json, or ask an agent to do it for you."
 msgstr "把 t3.json 中的操作移到 .paradev/config.json，或者让智能体替你完成。"
 
+msgid "Move the running subagent to the background"
+msgstr "将正在运行的子智能体移到后台"
+
 msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to do it for you."
 msgstr "把 orca.yaml 中的脚本移到 .paradev/config.json，或者让智能体替你完成。"
 
@@ -13049,6 +13070,9 @@ msgid "Move to {companyName} in minutes."
 msgstr "几分钟即可迁移到 {companyName}。"
 
 msgid "Move to background"
+msgstr "移到后台"
+
+msgid "Move to Background"
 msgstr "移到后台"
 
 msgid "Move to cloud"
@@ -20798,6 +20822,9 @@ msgstr "停止 {label}"
 msgid "Stop {name}"
 msgstr "停止 {name}"
 
+msgid "Stop all"
+msgstr "全部停止"
+
 msgid "Stop dictation"
 msgstr "停止语音输入"
 
@@ -20879,9 +20906,6 @@ msgstr "子智能体"
 
 msgid "Subagents"
 msgstr "子智能体"
-
-msgid "Subagents · {count}"
-msgstr "子智能体 · {count}"
 
 msgid "Subject contains..."
 msgstr "主题包含..."
@@ -21497,6 +21521,13 @@ msgstr "该插件来源不存在"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "这次运行会被错过，且不会重试。之后可用“立即运行”启动它。"
+
+msgid "The \"{name}\" subagent failed. Run it again with the same task:\n"
+"\n"
+"{task}"
+msgstr "子智能体“{name}”失败了。请用相同的任务再运行一次：\n"
+"\n"
+"{task}"
 
 msgid "The 2026 bet"
 msgstr "2026年的赌注"

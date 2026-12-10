@@ -165,6 +165,7 @@ msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# fallito} other {# falliti}}"
 
 #. placeholder {0}: detail.pullRequest.changedFiles
+#. placeholder {0}: row.files.length
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# file modificato} other {# file modificati}}"
 
@@ -271,6 +272,7 @@ msgstr "{0, plural, one {# sessione in esecuzione} other {# sessioni in esecuzio
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# saltato} other {# saltati}}"
 
+#. placeholder {0}: row.nested.length
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, one {# sottoagente} other {# sottoagenti}}"
@@ -320,6 +322,10 @@ msgstr "{0, plural, one {I commenti vanno a questo agente} other {I commenti van
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {Impossibile eliminare # workspace} other {Impossibile eliminare # workspace}}"
+
+#. placeholder {0}: card.rows.length
+msgid "{0, plural, one {Created subagent} other {Created # subagents}}"
+msgstr "{0, plural, one {Sottoagente creato} other {# sottoagenti creati}}"
 
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
@@ -1080,6 +1086,9 @@ msgstr "{entryPath} in questo workspace è già pubblicato come pagina in un'alt
 msgid "{failed, plural, one {# failed} other {# failed}}"
 msgstr "{failed, plural, one {# fallito} other {# falliti}}"
 
+msgid "{failed} failed"
+msgstr "{failed} con errore"
+
 msgid "{failing} of {total} check failing"
 msgstr "{failing} controllo su {total} non superato"
 
@@ -1091,6 +1100,9 @@ msgstr "{fileCount, plural, one {# file modificato in questo workspace} other {#
 
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Modificato # file} other {Modificati # file}}"
+
+msgid "{finished} finished"
+msgstr "completati: {finished}"
 
 msgid "{first}–{last} of {total}"
 msgstr "{first}–{last} di {total}"
@@ -1249,14 +1261,8 @@ msgstr "{name} non può ricevere messaggi ora."
 msgid "{name} can't take messages. Your text is back in the main chat."
 msgstr "{name} non può ricevere messaggi. Il tuo testo è di nuovo nella chat principale."
 
-msgid "{name} failed"
-msgstr "{name} non è riuscito"
-
 msgid "{name} failed and can't take messages."
 msgstr "{name} non è riuscito e non può ricevere messaggi."
-
-msgid "{name} finished"
-msgstr "{name} ha finito"
 
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Gruppo {name}, {count, plural, one {# workspace} other {# workspace}}"
@@ -1299,12 +1305,6 @@ msgstr "{name} non è ancora installato"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
-
-msgid "{name} started working"
-msgstr "{name} ha iniziato a lavorare"
-
-msgid "{name} stopped"
-msgstr "{name} è stato interrotto"
 
 msgid "{name} stopped and can't take messages."
 msgstr "{name} si è fermato e non può ricevere messaggi."
@@ -1478,6 +1478,9 @@ msgstr "{remaining} token rimanenti"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Annullate le modifiche a # file.} other {Annullate le modifiche a # file.}}"
 
+msgid "{running} running"
+msgstr "{running} in esecuzione"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} di # membro} other {{seatsUsed} di # membri}}"
 
@@ -1524,6 +1527,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# automazione avviata} other {# automazioni avviate}}"
+
+msgid "{stopped} stopped"
+msgstr "arrestati: {stopped}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# sottoagente in esecuzione} other {# sottoagenti in esecuzione}}"
@@ -1605,6 +1611,9 @@ msgstr "{vendor} sta limitando i download in questo momento. Attendi un minuto e
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} in attesa"
+
+msgid "{waitingOn, plural, one {waiting on # subagent} other {waiting on # subagents}}"
+msgstr "{waitingOn, plural, one {in attesa di # sottoagente} other {in attesa di # sottoagenti}}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "Limite {windowLabel}: {percent} utilizzato"
@@ -8922,6 +8931,9 @@ msgctxt "tool call status"
 msgid "Failed"
 msgstr "Non riuscito"
 
+msgid "failed · exit {exitCode}"
+msgstr "non riuscito · codice di uscita {exitCode}"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "Esecuzioni fallite <0>· 7g</0>"
 
@@ -9580,6 +9592,9 @@ msgstr "Concludi la revisione"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Completa l'accesso a {agentLabel} nel browser"
+
+msgid "finished"
+msgstr "completato"
 
 msgid "Finished"
 msgstr "Completato"
@@ -12767,6 +12782,9 @@ msgstr "Unione in corso…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message"
+msgstr "Messaggio"
+
 msgid "Message {name}…"
 msgstr "Messaggio per {name}…"
 
@@ -13033,6 +13051,9 @@ msgstr "Sposta le Impostazioni in una finestra modale così le persone non lasci
 msgid "Move the actions in t3.json to .paradev/config.json, or ask an agent to do it for you."
 msgstr "Sposta le azioni di t3.json in .paradev/config.json, oppure chiedi a un agente di farlo per te."
 
+msgid "Move the running subagent to the background"
+msgstr "Sposta in background il sottoagente in esecuzione"
+
 msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to do it for you."
 msgstr "Sposta gli script di orca.yaml in .paradev/config.json, oppure chiedi a un agente di farlo per te."
 
@@ -13049,6 +13070,9 @@ msgid "Move to {companyName} in minutes."
 msgstr "Passa a {companyName} in pochi minuti."
 
 msgid "Move to background"
+msgstr "Sposta in background"
+
+msgid "Move to Background"
 msgstr "Sposta in background"
 
 msgid "Move to cloud"
@@ -20798,6 +20822,9 @@ msgstr "Interrompi {label}"
 msgid "Stop {name}"
 msgstr "Interrompi {name}"
 
+msgid "Stop all"
+msgstr "Arresta tutti"
+
 msgid "Stop dictation"
 msgstr "Interrompi la dettatura"
 
@@ -20879,9 +20906,6 @@ msgstr "Sottoagente"
 
 msgid "Subagents"
 msgstr "Sottoagenti"
-
-msgid "Subagents · {count}"
-msgstr "Sottoagenti · {count}"
 
 msgid "Subject contains..."
 msgstr "L'oggetto contiene..."
@@ -21497,6 +21521,13 @@ msgstr "Questa sorgente di plugin non esiste"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "Quell'esecuzione viene persa e non viene ripetuta. Usa Esegui ora per avviarla più tardi."
+
+msgid "The \"{name}\" subagent failed. Run it again with the same task:\n"
+"\n"
+"{task}"
+msgstr "Il sottoagente \"{name}\" non è riuscito. Eseguilo di nuovo con la stessa attività:\n"
+"\n"
+"{task}"
 
 msgid "The 2026 bet"
 msgstr "La scommessa del 2026"

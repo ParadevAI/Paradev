@@ -165,6 +165,7 @@ msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# thất bại} other {# thất bại}}"
 
 #. placeholder {0}: detail.pullRequest.changedFiles
+#. placeholder {0}: row.files.length
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# tệp thay đổi} other {# tệp thay đổi}}"
 
@@ -271,6 +272,7 @@ msgstr "{0, plural, one {# phiên đang chạy} other {# phiên đang chạy}}"
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# bỏ qua} other {# bỏ qua}}"
 
+#. placeholder {0}: row.nested.length
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, other {# agent con}}"
@@ -320,6 +322,10 @@ msgstr "{0, plural, one {Bình luận sẽ được gửi tới agent này} othe
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {Không thể xóa # workspace} other {Không thể xóa # workspace}}"
+
+#. placeholder {0}: card.rows.length
+msgid "{0, plural, one {Created subagent} other {Created # subagents}}"
+msgstr "{0, plural, other {Đã tạo # agent con}}"
 
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
@@ -1080,6 +1086,9 @@ msgstr "{entryPath} trong workspace này đã được xuất bản thành một
 msgid "{failed, plural, one {# failed} other {# failed}}"
 msgstr "{failed, plural, one {# thất bại} other {# thất bại}}"
 
+msgid "{failed} failed"
+msgstr "{failed} thất bại"
+
 msgid "{failing} of {total} check failing"
 msgstr "{failing}/{total} check đang thất bại"
 
@@ -1091,6 +1100,9 @@ msgstr "{fileCount, plural, one {# tệp đã thay đổi trong workspace này} 
 
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Đã sửa # tệp} other {Đã sửa # tệp}}"
+
+msgid "{finished} finished"
+msgstr "{finished} đã xong"
 
 msgid "{first}–{last} of {total}"
 msgstr "{first}–{last} trên {total}"
@@ -1249,14 +1261,8 @@ msgstr "{name} hiện không thể nhận tin nhắn."
 msgid "{name} can't take messages. Your text is back in the main chat."
 msgstr "{name} không thể nhận tin nhắn. Văn bản của bạn đã quay lại cuộc trò chuyện chính."
 
-msgid "{name} failed"
-msgstr "{name} đã thất bại"
-
 msgid "{name} failed and can't take messages."
 msgstr "{name} đã thất bại và không thể nhận tin nhắn."
-
-msgid "{name} finished"
-msgstr "{name} đã xong"
 
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Nhóm {name}, {count, plural, other {# workspace}}"
@@ -1299,12 +1305,6 @@ msgstr "{name} chưa được cài đặt"
 
 msgid "{name} plugin"
 msgstr "Plugin {name}"
-
-msgid "{name} started working"
-msgstr "{name} đã bắt đầu làm việc"
-
-msgid "{name} stopped"
-msgstr "{name} đã dừng"
 
 msgid "{name} stopped and can't take messages."
 msgstr "{name} đã dừng và không thể nhận tin nhắn."
@@ -1478,6 +1478,9 @@ msgstr "Còn {remaining} token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} other {Đã hoàn tác thay đổi ở # tệp.}}"
 
+msgid "{running} running"
+msgstr "{running} đang chạy"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {{seatsUsed}/# thành viên}}"
 
@@ -1524,6 +1527,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Đã khởi chạy # tự động hóa} other {Đã khởi chạy # tự động hóa}}"
+
+msgid "{stopped} stopped"
+msgstr "{stopped} đã dừng"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# agent con đang chạy}}"
@@ -1605,6 +1611,9 @@ msgstr "{vendor} đang giới hạn lượt tải xuống. Hãy chờ một phú
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} đang chờ"
+
+msgid "{waitingOn, plural, one {waiting on # subagent} other {waiting on # subagents}}"
+msgstr "{waitingOn, plural, other {đang chờ # agent con}}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "Giới hạn {windowLabel}: đã dùng {percent}"
@@ -8922,6 +8931,9 @@ msgctxt "tool call status"
 msgid "Failed"
 msgstr "Thất bại"
 
+msgid "failed · exit {exitCode}"
+msgstr "thất bại · mã thoát {exitCode}"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "Lần chạy thất bại <0>· 7 ngày</0>"
 
@@ -9580,6 +9592,9 @@ msgstr "Hoàn tất review"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Hoàn tất đăng nhập {agentLabel} trong trình duyệt"
+
+msgid "finished"
+msgstr "đã xong"
 
 msgid "Finished"
 msgstr "Đã xong"
@@ -12767,6 +12782,9 @@ msgstr "Đang merge…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message"
+msgstr "Nhắn tin"
+
 msgid "Message {name}…"
 msgstr "Nhắn cho {name}…"
 
@@ -13033,6 +13051,9 @@ msgstr "Chuyển Cài đặt vào một modal để mọi người không phải
 msgid "Move the actions in t3.json to .paradev/config.json, or ask an agent to do it for you."
 msgstr "Chuyển các action trong t3.json sang .paradev/config.json, hoặc nhờ một agent làm giúp bạn."
 
+msgid "Move the running subagent to the background"
+msgstr "Chuyển agent con đang chạy sang chạy nền"
+
 msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to do it for you."
 msgstr "Chuyển các script trong orca.yaml sang .paradev/config.json, hoặc nhờ một agent làm giúp bạn."
 
@@ -13049,6 +13070,9 @@ msgid "Move to {companyName} in minutes."
 msgstr "Chuyển sang {companyName} chỉ trong vài phút."
 
 msgid "Move to background"
+msgstr "Chuyển sang chạy nền"
+
+msgid "Move to Background"
 msgstr "Chuyển sang chạy nền"
 
 msgid "Move to cloud"
@@ -20798,6 +20822,9 @@ msgstr "Dừng {label}"
 msgid "Stop {name}"
 msgstr "Dừng {name}"
 
+msgid "Stop all"
+msgstr "Dừng tất cả"
+
 msgid "Stop dictation"
 msgstr "Dừng đọc chính tả"
 
@@ -20879,9 +20906,6 @@ msgstr "Agent con"
 
 msgid "Subagents"
 msgstr "Agent con"
-
-msgid "Subagents · {count}"
-msgstr "Agent con · {count}"
 
 msgid "Subject contains..."
 msgstr "Tiêu đề chứa..."
@@ -21497,6 +21521,13 @@ msgstr "Nguồn plugin đó không tồn tại"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "Lượt chạy đó bị bỏ lỡ và không được thử lại. Dùng Chạy ngay để chạy nó sau."
+
+msgid "The \"{name}\" subagent failed. Run it again with the same task:\n"
+"\n"
+"{task}"
+msgstr "Agent con \"{name}\" đã thất bại. Hãy chạy lại với cùng nhiệm vụ:\n"
+"\n"
+"{task}"
 
 msgid "The 2026 bet"
 msgstr "Canh bạc 2026"

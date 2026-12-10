@@ -165,6 +165,7 @@ msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {#件失敗} other {#件失敗}}"
 
 #. placeholder {0}: detail.pullRequest.changedFiles
+#. placeholder {0}: row.files.length
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#件のファイルを変更} other {#件のファイルを変更}}"
 
@@ -271,6 +272,7 @@ msgstr "{0, plural, one {#件のセッションが実行中} other {#件のセ�
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {#件スキップ} other {#件スキップ}}"
 
+#. placeholder {0}: row.nested.length
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, other {サブエージェント # 件}}"
@@ -320,6 +322,10 @@ msgstr "{0, plural, one {コメントはこのエージェントに送られま�
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {#件のワークスペースを削除できませんでした} other {#件のワークスペースを削除できませんでした}}"
+
+#. placeholder {0}: card.rows.length
+msgid "{0, plural, one {Created subagent} other {Created # subagents}}"
+msgstr "{0, plural, other {# 件のサブエージェントを作成}}"
 
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
@@ -1080,6 +1086,9 @@ msgstr "このワークスペースの {entryPath} は、別の組織のペー�
 msgid "{failed, plural, one {# failed} other {# failed}}"
 msgstr "{failed, plural, one {#件失敗} other {#件失敗}}"
 
+msgid "{failed} failed"
+msgstr "{failed} 件失敗"
+
 msgid "{failing} of {total} check failing"
 msgstr "{total}件中{failing}件のチェックが失敗"
 
@@ -1091,6 +1100,9 @@ msgstr "{fileCount, plural, one {このワークスペースで変更された�
 
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {#件のファイルを編集} other {#件のファイルを編集}}"
+
+msgid "{finished} finished"
+msgstr "{finished} 件完了"
 
 msgid "{first}–{last} of {total}"
 msgstr "{total} 件中 {first}–{last}"
@@ -1249,14 +1261,8 @@ msgstr "{name} は現在メッセージを受け取れません。"
 msgid "{name} can't take messages. Your text is back in the main chat."
 msgstr "{name} はメッセージを受け取れません。テキストはメインチャットに戻しました。"
 
-msgid "{name} failed"
-msgstr "{name} が失敗しました"
-
 msgid "{name} failed and can't take messages."
 msgstr "{name} は失敗したため、メッセージを受け取れません。"
-
-msgid "{name} finished"
-msgstr "{name} が完了しました"
 
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "グループ {name}、{count, plural, other {# 件のワークスペース}}"
@@ -1299,12 +1305,6 @@ msgstr "{name} はまだインストールされていません"
 
 msgid "{name} plugin"
 msgstr "{name} プラグイン"
-
-msgid "{name} started working"
-msgstr "{name} が作業を開始しました"
-
-msgid "{name} stopped"
-msgstr "{name} が停止しました"
 
 msgid "{name} stopped and can't take messages."
 msgstr "{name} は停止したため、メッセージを受け取れません。"
@@ -1478,6 +1478,9 @@ msgstr "残り {remaining} トークン"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
 
+msgid "{running} running"
+msgstr "{running} 件実行中"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {# 人中 {seatsUsed} 人のメンバー}}"
 
@@ -1524,6 +1527,9 @@ msgstr "{start}～{end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {#件のオートメーションを開始しました} other {#件のオートメーションを開始しました}}"
+
+msgid "{stopped} stopped"
+msgstr "{stopped} 件停止"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, other {# 件のサブエージェントが実行中}}"
@@ -1605,6 +1611,9 @@ msgstr "{vendor} が現在ダウンロードを制限しています。少し待
 
 msgid "{waiting} Waiting"
 msgstr "{waiting}件待機中"
+
+msgid "{waitingOn, plural, one {waiting on # subagent} other {waiting on # subagents}}"
+msgstr "{waitingOn, plural, other {# 件のサブエージェントを待機中}}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} の上限: {percent} 使用済み"
@@ -8922,6 +8931,9 @@ msgctxt "tool call status"
 msgid "Failed"
 msgstr "失敗"
 
+msgid "failed · exit {exitCode}"
+msgstr "失敗 · 終了コード {exitCode}"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "失敗した実行 <0>· 7日</0>"
 
@@ -9580,6 +9592,9 @@ msgstr "レビューを完了"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "ブラウザで {agentLabel} へのサインインを完了してください"
+
+msgid "finished"
+msgstr "完了"
 
 msgid "Finished"
 msgstr "完了"
@@ -12767,6 +12782,9 @@ msgstr "マージ中…"
 msgid "Mesh Gradient"
 msgstr "Mesh Gradient"
 
+msgid "Message"
+msgstr "メッセージ"
+
 msgid "Message {name}…"
 msgstr "{name} へのメッセージ…"
 
@@ -13033,6 +13051,9 @@ msgstr "ワークスペースを離れずに済むよう、設定をモーダル
 msgid "Move the actions in t3.json to .paradev/config.json, or ask an agent to do it for you."
 msgstr "t3.json のアクションを .paradev/config.json に移すか、エージェントに任せましょう。"
 
+msgid "Move the running subagent to the background"
+msgstr "実行中のサブエージェントをバックグラウンドに移動"
+
 msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to do it for you."
 msgstr "orca.yaml のスクリプトを .paradev/config.json に移すか、エージェントに任せましょう。"
 
@@ -13049,6 +13070,9 @@ msgid "Move to {companyName} in minutes."
 msgstr "数分で {companyName} に移行できます。"
 
 msgid "Move to background"
+msgstr "バックグラウンドに移動"
+
+msgid "Move to Background"
 msgstr "バックグラウンドに移動"
 
 msgid "Move to cloud"
@@ -20798,6 +20822,9 @@ msgstr "{label} を停止"
 msgid "Stop {name}"
 msgstr "{name} を停止"
 
+msgid "Stop all"
+msgstr "すべて停止"
+
 msgid "Stop dictation"
 msgstr "音声入力を停止"
 
@@ -20879,9 +20906,6 @@ msgstr "サブエージェント"
 
 msgid "Subagents"
 msgstr "サブエージェント"
-
-msgid "Subagents · {count}"
-msgstr "サブエージェント · {count}"
 
 msgid "Subject contains..."
 msgstr "件名に含む..."
@@ -21497,6 +21521,13 @@ msgstr "そのプラグインソースは存在しません"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "その実行はスキップされ、再試行されません。あとで「今すぐ実行」で開始できます。"
+
+msgid "The \"{name}\" subagent failed. Run it again with the same task:\n"
+"\n"
+"{task}"
+msgstr "サブエージェント「{name}」が失敗しました。同じタスクでもう一度実行してください:\n"
+"\n"
+"{task}"
 
 msgid "The 2026 bet"
 msgstr "2026年の賭け"

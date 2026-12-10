@@ -48,19 +48,6 @@ export const SubagentsOnly: Story = { args: { backgroundTasks: SUBAGENTS } };
 
 export const ShellsOnly: Story = { args: { backgroundTasks: SHELLS } };
 
-export const SubagentsShownByTurn: Story = {
-	args: { hiddenSubagents: new Set(["sub-1", "sub-2"]) },
-	play: async ({ canvasElement }) => {
-		const count = 2;
-		await expect(
-			within(canvasElement).queryByRole("button", {
-				name: (name) =>
-					name.startsWith(i18n._(msg({ message: `Subagents · ${count}` }))),
-			}),
-		).toBeNull();
-	},
-};
-
 export const NoWork: Story = { args: { backgroundTasks: undefined } };
 
 export const ManyTasks: Story = {

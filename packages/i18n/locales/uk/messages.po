@@ -159,6 +159,7 @@ msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# з помилкою} few {# з помилкою} many {# з помилкою} other {# з помилкою}}"
 
 #. placeholder {0}: detail.pullRequest.changedFiles
+#. placeholder {0}: row.files.length
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
 
@@ -265,6 +266,7 @@ msgstr "{0, plural, one {Працює # сеанс} few {Працюють # се
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# пропущено} few {# пропущено} many {# пропущено} other {# пропущено}}"
 
+#. placeholder {0}: row.nested.length
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, one {# субагент} few {# субагенти} many {# субагентів} other {# субагента}}"
@@ -314,6 +316,10 @@ msgstr "{0, plural, =1 {Коментарі надходять цьому аге�
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {Не вдалося видалити # робочий простір} few {Не вдалося видалити # робочі простори} many {Не вдалося видалити # робочих просторів} other {Не вдалося видалити # робочого простору}}"
+
+#. placeholder {0}: card.rows.length
+msgid "{0, plural, one {Created subagent} other {Created # subagents}}"
+msgstr "{0, plural, one {Створено # субагента} few {Створено # субагенти} many {Створено # субагентів} other {Створено # субагента}}"
 
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
@@ -1074,6 +1080,9 @@ msgstr "{entryPath} у цьому робочому просторі вже оп�
 msgid "{failed, plural, one {# failed} other {# failed}}"
 msgstr "{failed, plural, one {# не пройдено} few {# не пройдено} many {# не пройдено} other {# не пройдено}}"
 
+msgid "{failed} failed"
+msgstr "з помилкою: {failed}"
+
 msgid "{failing} of {total} check failing"
 msgstr "Не пройдено {failing} з {total} перевірки"
 
@@ -1085,6 +1094,9 @@ msgstr "{fileCount, plural, one {У цьому робочому просторі
 
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
+
+msgid "{finished} finished"
+msgstr "завершено: {finished}"
 
 msgid "{first}–{last} of {total}"
 msgstr "{first}–{last} з {total}"
@@ -1243,14 +1255,8 @@ msgstr "{name} зараз не може отримувати повідомле�
 msgid "{name} can't take messages. Your text is back in the main chat."
 msgstr "{name} не може отримувати повідомлення. Ваш текст знову в основному чаті."
 
-msgid "{name} failed"
-msgstr "{name}: помилка"
-
 msgid "{name} failed and can't take messages."
 msgstr "{name} завершився з помилкою і не може отримувати повідомлення."
-
-msgid "{name} finished"
-msgstr "{name}: роботу завершено"
 
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Група {name}, {count, plural, one {# робочий простір} few {# робочі простори} many {# робочих просторів} other {# робочого простору}}"
@@ -1293,12 +1299,6 @@ msgstr "{name} ще не встановлено"
 
 msgid "{name} plugin"
 msgstr "Плагін {name}"
-
-msgid "{name} started working"
-msgstr "{name}: роботу розпочато"
-
-msgid "{name} stopped"
-msgstr "{name}: зупинено"
 
 msgid "{name} stopped and can't take messages."
 msgstr "{name} зупинено, і він не може отримувати повідомлення."
@@ -1472,6 +1472,9 @@ msgstr "Залишилося токенів: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Скасовано зміни в # файлі.} few {Скасовано зміни в # файлах.} many {Скасовано зміни в # файлах.} other {Скасовано зміни в # файла.}}"
 
+msgid "{running} running"
+msgstr "працюють: {running}"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} з # учасника} few {{seatsUsed} з # учасників} many {{seatsUsed} з # учасників} other {{seatsUsed} з # учасника}}"
 
@@ -1518,6 +1521,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Запущено # автоматизацію} few {Запущено # автоматизації} many {Запущено # автоматизацій} other {Запущено # автоматизації}}"
+
+msgid "{stopped} stopped"
+msgstr "зупинено: {stopped}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {Працює # субагент} few {Працюють # субагенти} many {Працює # субагентів} other {Працює # субагента}}"
@@ -1599,6 +1605,9 @@ msgstr "{vendor} зараз обмежує завантаження. Зачек�
 
 msgid "{waiting} Waiting"
 msgstr "Очікують: {waiting}"
+
+msgid "{waitingOn, plural, one {waiting on # subagent} other {waiting on # subagents}}"
+msgstr "{waitingOn, plural, one {чекає на # субагента} few {чекає на # субагентів} many {чекає на # субагентів} other {чекає на # субагента}}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "Ліміт «{windowLabel}»: використано {percent}"
@@ -8916,6 +8925,9 @@ msgctxt "tool call status"
 msgid "Failed"
 msgstr "Помилка"
 
+msgid "failed · exit {exitCode}"
+msgstr "помилка · код виходу {exitCode}"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "Невдалі запуски <0>· 7 дн.</0>"
 
@@ -9574,6 +9586,9 @@ msgstr "Завершити рев'ю"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Завершіть вхід у {agentLabel} у браузері"
+
+msgid "finished"
+msgstr "завершено"
 
 msgid "Finished"
 msgstr "Завершено"
@@ -12761,6 +12776,9 @@ msgstr "Злиття…"
 msgid "Mesh Gradient"
 msgstr "Сітчастий градієнт"
 
+msgid "Message"
+msgstr "Написати"
+
 msgid "Message {name}…"
 msgstr "Повідомлення для {name}…"
 
@@ -13027,6 +13045,9 @@ msgstr "Перенеси налаштування в модальне вікно
 msgid "Move the actions in t3.json to .paradev/config.json, or ask an agent to do it for you."
 msgstr "Перенесіть дії з t3.json у .paradev/config.json або попросіть агента зробити це за вас."
 
+msgid "Move the running subagent to the background"
+msgstr "Перевести запущений субагент у фоновий режим"
+
 msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to do it for you."
 msgstr "Перенесіть скрипти з orca.yaml у .paradev/config.json або попросіть агента зробити це за вас."
 
@@ -13043,6 +13064,9 @@ msgid "Move to {companyName} in minutes."
 msgstr "Перейдіть на {companyName} за кілька хвилин."
 
 msgid "Move to background"
+msgstr "Перевести у фоновий режим"
+
+msgid "Move to Background"
 msgstr "Перевести у фоновий режим"
 
 msgid "Move to cloud"
@@ -20792,6 +20816,9 @@ msgstr "Зупинити {label}"
 msgid "Stop {name}"
 msgstr "Зупинити {name}"
 
+msgid "Stop all"
+msgstr "Зупинити все"
+
 msgid "Stop dictation"
 msgstr "Зупинити диктування"
 
@@ -20873,9 +20900,6 @@ msgstr "Субагент"
 
 msgid "Subagents"
 msgstr "Субагенти"
-
-msgid "Subagents · {count}"
-msgstr "Субагенти · {count}"
 
 msgid "Subject contains..."
 msgstr "Тема містить..."
@@ -21491,6 +21515,13 @@ msgstr "Такого джерела плагінів не існує"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "Цей запуск пропущено, і його не буде повторено. Щоб запустити його пізніше, скористайтеся кнопкою «Запустити зараз»."
+
+msgid "The \"{name}\" subagent failed. Run it again with the same task:\n"
+"\n"
+"{task}"
+msgstr "Субагент «{name}» завершився з помилкою. Запусти його знову з тим самим завданням:\n"
+"\n"
+"{task}"
 
 msgid "The 2026 bet"
 msgstr "Ставка на 2026 рік"

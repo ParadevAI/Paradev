@@ -165,6 +165,7 @@ msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# başarısız} other {# başarısız}}"
 
 #. placeholder {0}: detail.pullRequest.changedFiles
+#. placeholder {0}: row.files.length
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# dosya değişti} other {# dosya değişti}}"
 
@@ -271,6 +272,7 @@ msgstr "{0, plural, one {# oturum çalışıyor} other {# oturum çalışıyor}}
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# atlandı} other {# atlandı}}"
 
+#. placeholder {0}: row.nested.length
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, one {# alt ajan} other {# alt ajan}}"
@@ -320,6 +322,10 @@ msgstr "{0, plural, one {Yorumlar bu ajana gider} other {Yorumlar bu ajanlara gi
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {# çalışma alanı silinemedi} other {# çalışma alanı silinemedi}}"
+
+#. placeholder {0}: card.rows.length
+msgid "{0, plural, one {Created subagent} other {Created # subagents}}"
+msgstr "{0, plural, one {Alt ajan oluşturuldu} other {# alt ajan oluşturuldu}}"
 
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
@@ -1080,6 +1086,9 @@ msgstr "Bu çalışma alanındaki {entryPath} başka bir organizasyonda zaten sa
 msgid "{failed, plural, one {# failed} other {# failed}}"
 msgstr "{failed, plural, one {# başarısız} other {# başarısız}}"
 
+msgid "{failed} failed"
+msgstr "{failed} başarısız"
+
 msgid "{failing} of {total} check failing"
 msgstr "{total} kontrolden {failing} tanesi başarısız"
 
@@ -1091,6 +1100,9 @@ msgstr "{fileCount, plural, one {Bu çalışma alanında # dosya değişti} othe
 
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {# dosya düzenlendi} other {# dosya düzenlendi}}"
+
+msgid "{finished} finished"
+msgstr "{finished} tamamlandı"
 
 msgid "{first}–{last} of {total}"
 msgstr "{total} içinde {first}–{last}"
@@ -1249,14 +1261,8 @@ msgstr "{name} şu anda mesaj alamıyor."
 msgid "{name} can't take messages. Your text is back in the main chat."
 msgstr "{name} mesaj alamıyor. Metniniz ana sohbete geri kondu."
 
-msgid "{name} failed"
-msgstr "{name} başarısız oldu"
-
 msgid "{name} failed and can't take messages."
 msgstr "{name} başarısız oldu ve mesaj alamıyor."
-
-msgid "{name} finished"
-msgstr "{name} bitti"
 
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} grubu, {count, plural, one {# çalışma alanı} other {# çalışma alanı}}"
@@ -1299,12 +1305,6 @@ msgstr "{name} henüz kurulu değil"
 
 msgid "{name} plugin"
 msgstr "{name} eklentisi"
-
-msgid "{name} started working"
-msgstr "{name} çalışmaya başladı"
-
-msgid "{name} stopped"
-msgstr "{name} durduruldu"
 
 msgid "{name} stopped and can't take messages."
 msgstr "{name} durdu ve mesaj alamıyor."
@@ -1478,6 +1478,9 @@ msgstr "{remaining} token kaldı"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
 
+msgid "{running} running"
+msgstr "{running} çalışıyor"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {# üyeden {seatsUsed} tanesi} other {# üyeden {seatsUsed} tanesi}}"
 
@@ -1524,6 +1527,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {# otomasyon başlatıldı} other {# otomasyon başlatıldı}}"
+
+msgid "{stopped} stopped"
+msgstr "{stopped} durduruldu"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# alt ajan çalışıyor} other {# alt ajan çalışıyor}}"
@@ -1605,6 +1611,9 @@ msgstr "{vendor} şu anda indirmeleri sınırlıyor. Bir dakika bekleyip yeniden
 
 msgid "{waiting} Waiting"
 msgstr "{waiting} bekliyor"
+
+msgid "{waitingOn, plural, one {waiting on # subagent} other {waiting on # subagents}}"
+msgstr "{waitingOn, plural, one {# alt ajanı bekliyor} other {# alt ajanı bekliyor}}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "{windowLabel} sınırı: {percent} kullanıldı"
@@ -8922,6 +8931,9 @@ msgctxt "tool call status"
 msgid "Failed"
 msgstr "Başarısız"
 
+msgid "failed · exit {exitCode}"
+msgstr "başarısız · çıkış kodu {exitCode}"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "Başarısız çalıştırmalar <0>· 7g</0>"
 
@@ -9580,6 +9592,9 @@ msgstr "İncelemeyi bitir"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "{agentLabel} oturum açma işlemini tarayıcınızda tamamlayın"
+
+msgid "finished"
+msgstr "tamamlandı"
 
 msgid "Finished"
 msgstr "Tamamlandı"
@@ -12767,6 +12782,9 @@ msgstr "Birleştiriliyor…"
 msgid "Mesh Gradient"
 msgstr "Mesh gradyanı"
 
+msgid "Message"
+msgstr "Mesaj"
+
 msgid "Message {name}…"
 msgstr "Mesaj gönder: {name}…"
 
@@ -13033,6 +13051,9 @@ msgstr "İnsanlar çalışma alanlarından ayrılmasın diye Ayarlar'ı bir moda
 msgid "Move the actions in t3.json to .paradev/config.json, or ask an agent to do it for you."
 msgstr "t3.json'daki eylemleri .paradev/config.json'a taşıyın veya bir ajandan bunu sizin için yapmasını isteyin."
 
+msgid "Move the running subagent to the background"
+msgstr "Çalışan alt ajanı arka plana taşı"
+
 msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to do it for you."
 msgstr "orca.yaml'daki betikleri .paradev/config.json'a taşıyın veya bir ajandan bunu sizin için yapmasını isteyin."
 
@@ -13050,6 +13071,9 @@ msgstr "Dakikalar içinde {companyName}'e geçin."
 
 msgid "Move to background"
 msgstr "Arka plana taşı"
+
+msgid "Move to Background"
+msgstr "Arka Plana Taşı"
 
 msgid "Move to cloud"
 msgstr "Buluta taşı"
@@ -20798,6 +20822,9 @@ msgstr "{label} öğesini durdur"
 msgid "Stop {name}"
 msgstr "{name} öğesini durdur"
 
+msgid "Stop all"
+msgstr "Tümünü durdur"
+
 msgid "Stop dictation"
 msgstr "Sesle yazmayı durdur"
 
@@ -20879,9 +20906,6 @@ msgstr "Alt ajan"
 
 msgid "Subagents"
 msgstr "Alt ajanlar"
-
-msgid "Subagents · {count}"
-msgstr "Alt ajanlar · {count}"
 
 msgid "Subject contains..."
 msgstr "Konu şunu içerir..."
@@ -21497,6 +21521,13 @@ msgstr "Bu eklenti kaynağı yok"
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "O çalıştırma kaçırılır ve yeniden denenmez. Daha sonra başlatmak için Şimdi çalıştır'ı kullanın."
+
+msgid "The \"{name}\" subagent failed. Run it again with the same task:\n"
+"\n"
+"{task}"
+msgstr "\"{name}\" alt ajanı başarısız oldu. Aynı görevle yeniden çalıştır:\n"
+"\n"
+"{task}"
 
 msgid "The 2026 bet"
 msgstr "2026 bahsi"

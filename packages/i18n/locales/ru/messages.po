@@ -165,6 +165,7 @@ msgid "{0, plural, one {# failing} other {# failing}}"
 msgstr "{0, plural, one {# с ошибкой} few {# с ошибкой} many {# с ошибкой} other {# с ошибкой}}"
 
 #. placeholder {0}: detail.pullRequest.changedFiles
+#. placeholder {0}: row.files.length
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# файл изменён} few {# файла изменено} many {# файлов изменено} other {# файла изменено}}"
 
@@ -271,6 +272,7 @@ msgstr "{0, plural, one {# сессия работает} few {# сессии р
 msgid "{0, plural, one {# skipped} other {# skipped}}"
 msgstr "{0, plural, one {# пропущено} few {# пропущено} many {# пропущено} other {# пропущено}}"
 
+#. placeholder {0}: row.nested.length
 #. placeholder {0}: subagents.length
 msgid "{0, plural, one {# subagent} other {# subagents}}"
 msgstr "{0, plural, one {# субагент} few {# субагента} many {# субагентов} other {# субагента}}"
@@ -320,6 +322,10 @@ msgstr "{0, plural, one {Комментарии отправляются это�
 #. placeholder {0}: nextFailures.length
 msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
 msgstr "{0, plural, one {Не удалось удалить # рабочую область} few {Не удалось удалить # рабочие области} many {Не удалось удалить # рабочих областей} other {Не удалось удалить # рабочих областей}}"
+
+#. placeholder {0}: card.rows.length
+msgid "{0, plural, one {Created subagent} other {Created # subagents}}"
+msgstr "{0, plural, one {Создан # субагент} few {Создано # субагента} many {Создано # субагентов} other {Создано # субагента}}"
 
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
@@ -1080,6 +1086,9 @@ msgstr "{entryPath} в этом рабочем пространстве уже �
 msgid "{failed, plural, one {# failed} other {# failed}}"
 msgstr "{failed, plural, one {# не пройдено} few {# не пройдено} many {# не пройдено} other {# не пройдено}}"
 
+msgid "{failed} failed"
+msgstr "с ошибкой: {failed}"
+
 msgid "{failing} of {total} check failing"
 msgstr "{failing} из {total} проверки не пройдена"
 
@@ -1091,6 +1100,9 @@ msgstr "{fileCount, plural, one {В этой рабочей области из�
 
 msgid "{fileCount, plural, one {Edited # file} other {Edited # files}}"
 msgstr "{fileCount, plural, one {Изменён # файл} few {Изменено # файла} many {Изменено # файлов} other {Изменено # файла}}"
+
+msgid "{finished} finished"
+msgstr "завершено: {finished}"
 
 msgid "{first}–{last} of {total}"
 msgstr "{first}–{last} из {total}"
@@ -1249,14 +1261,8 @@ msgstr "{name} сейчас не может получать сообщения.
 msgid "{name} can't take messages. Your text is back in the main chat."
 msgstr "{name} не может получать сообщения. Ваш текст снова в основном чате."
 
-msgid "{name} failed"
-msgstr "{name}: ошибка"
-
 msgid "{name} failed and can't take messages."
 msgstr "{name} завершился с ошибкой и не может получать сообщения."
-
-msgid "{name} finished"
-msgstr "{name} завершил работу"
 
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Группа {name}, {count, plural, one {# рабочая область} few {# рабочие области} many {# рабочих областей} other {# рабочей области}}"
@@ -1299,12 +1305,6 @@ msgstr "{name} ещё не установлен"
 
 msgid "{name} plugin"
 msgstr "Плагин {name}"
-
-msgid "{name} started working"
-msgstr "{name} начал работу"
-
-msgid "{name} stopped"
-msgstr "{name} остановлен"
 
 msgid "{name} stopped and can't take messages."
 msgstr "{name} остановлен и не может получать сообщения."
@@ -1478,6 +1478,9 @@ msgstr "Осталось токенов: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Изменения в # файле отменены.} few {Изменения в # файлах отменены.} many {Изменения в # файлах отменены.} other {Изменения в # файла отменены.}}"
 
+msgid "{running} running"
+msgstr "выполняются: {running}"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} из # участника} few {{seatsUsed} из # участников} many {{seatsUsed} из # участников} other {{seatsUsed} из # участника}}"
 
@@ -1524,6 +1527,9 @@ msgstr "{start} – {end}"
 
 msgid "{started, plural, one {Started # automation} other {Started # automations}}"
 msgstr "{started, plural, one {Запущена # автоматизация} few {Запущено # автоматизации} many {Запущено # автоматизаций} other {Запущено # автоматизаций}}"
+
+msgid "{stopped} stopped"
+msgstr "остановлено: {stopped}"
 
 msgid "{subagentCount, plural, one {# subagent running} other {# subagents running}}"
 msgstr "{subagentCount, plural, one {# субагент выполняется} few {# субагента выполняются} many {# субагентов выполняются} other {# субагента выполняются}}"
@@ -1605,6 +1611,9 @@ msgstr "{vendor} сейчас ограничивает загрузки. Под�
 
 msgid "{waiting} Waiting"
 msgstr "Ожидают: {waiting}"
+
+msgid "{waitingOn, plural, one {waiting on # subagent} other {waiting on # subagents}}"
+msgstr "{waitingOn, plural, one {ждёт # субагента} few {ждёт # субагентов} many {ждёт # субагентов} other {ждёт # субагента}}"
 
 msgid "{windowLabel} limit {percent} used"
 msgstr "Лимит «{windowLabel}»: использовано {percent}"
@@ -8922,6 +8931,9 @@ msgctxt "tool call status"
 msgid "Failed"
 msgstr "Ошибка"
 
+msgid "failed · exit {exitCode}"
+msgstr "ошибка · код выхода {exitCode}"
+
 msgid "Failed runs <0>· 7d</0>"
 msgstr "Неудачные запуски <0>· 7 дн.</0>"
 
@@ -9580,6 +9592,9 @@ msgstr "Завершить ревью"
 
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Завершите вход в {agentLabel} в браузере"
+
+msgid "finished"
+msgstr "завершено"
 
 msgid "Finished"
 msgstr "Завершено"
@@ -12767,6 +12782,9 @@ msgstr "Объединение…"
 msgid "Mesh Gradient"
 msgstr "Mesh-градиент"
 
+msgid "Message"
+msgstr "Написать"
+
 msgid "Message {name}…"
 msgstr "Сообщение для {name}…"
 
@@ -13033,6 +13051,9 @@ msgstr "Перенеси настройки в модальное окно, чт
 msgid "Move the actions in t3.json to .paradev/config.json, or ask an agent to do it for you."
 msgstr "Перенесите действия из t3.json в .paradev/config.json или попросите агента сделать это за вас."
 
+msgid "Move the running subagent to the background"
+msgstr "Перевести работающий субагент в фон"
+
 msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to do it for you."
 msgstr "Перенесите скрипты из orca.yaml в .paradev/config.json или попросите агента сделать это за вас."
 
@@ -13049,6 +13070,9 @@ msgid "Move to {companyName} in minutes."
 msgstr "Перейдите на {companyName} за несколько минут."
 
 msgid "Move to background"
+msgstr "Перевести в фон"
+
+msgid "Move to Background"
 msgstr "Перевести в фон"
 
 msgid "Move to cloud"
@@ -20798,6 +20822,9 @@ msgstr "Остановить {label}"
 msgid "Stop {name}"
 msgstr "Остановить {name}"
 
+msgid "Stop all"
+msgstr "Остановить все"
+
 msgid "Stop dictation"
 msgstr "Остановить диктовку"
 
@@ -20879,9 +20906,6 @@ msgstr "Субагент"
 
 msgid "Subagents"
 msgstr "Субагенты"
-
-msgid "Subagents · {count}"
-msgstr "Субагенты · {count}"
 
 msgid "Subject contains..."
 msgstr "Тема содержит..."
@@ -21497,6 +21521,13 @@ msgstr "Такого источника плагинов не существуе
 
 msgid "That run is missed and isn't retried. Use Run now to start it later."
 msgstr "Этот запуск пропускается и не повторяется. Запустите его позже кнопкой «Запустить сейчас»."
+
+msgid "The \"{name}\" subagent failed. Run it again with the same task:\n"
+"\n"
+"{task}"
+msgstr "Субагент «{name}» завершился с ошибкой. Запусти его снова с той же задачей:\n"
+"\n"
+"{task}"
 
 msgid "The 2026 bet"
 msgstr "Ставка на 2026"
