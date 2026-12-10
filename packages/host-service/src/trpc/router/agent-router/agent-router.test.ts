@@ -38,16 +38,40 @@ afterEach(() => {
 	});
 });
 
-test("making an added account the default clears the local default when the router answers with no account", async () => {
+function markLocalDefault() {
 	const state = join(resolveAppHomeDir(), "state");
 	mkdirSync(state, { recursive: true });
 	writeFileSync(join(state, "agent-local-default-claude"), "");
+}
+
+test("making an added account the default clears the local default when the router answers with no account", async () => {
+	markLocalDefault();
 	const fetcher = (async (url: string, init?: RequestInit) =>
 		init?.method === "POST" && url.endsWith(`/v1/accounts/${ID}/default`)
 			? new Response(null, { status: 204 })
 			: Response.json({ accounts: [added] })) as unknown as typeof fetch;
 
-	await makeRouterAccountDefault({ organizationId: ORG, fetch: fetcher }, ID);
+	const { account } = await makeRouterAccountDefault(
+		{ organizationId: ORG, fetch: fetcher },
+		ID,
+	);
 
+	expect(account.id).toBe(ID);
 	expect(localDefaultAgents()).toEqual([]);
+});
+
+test("a failed account read switches nothing and keeps the local default", async () => {
+	markLocalDefault();
+	const posts: string[] = [];
+	const fetcher = (async (url: string, init?: RequestInit) => {
+		if (init?.method === "POST") posts.push(url);
+		return new Response(null, { status: 503 });
+	}) as unknown as typeof fetch;
+
+	await expect(
+		makeRouterAccountDefault({ organizationId: ORG, fetch: fetcher }, ID),
+	).rejects.toThrow();
+
+	expect(posts).toEqual([]);
+	expect(localDefaultAgents()).toEqual(["claude"]);
 });
