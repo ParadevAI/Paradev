@@ -403,9 +403,21 @@ async function revert(id: string): Promise<number> {
 				gt(cloudWorkspaceBoots.startedAt, movedAt),
 			),
 		);
-	if (boots?.n && !flags["discard-drive-writes"]) {
+	// Boot rows exist only where billing is on; the drive's box exists once the drive has booted.
+	const driveBox = await Sandbox.get({
+		...credentials(),
+		name: row.providerSandboxId,
+		resume: false,
+	}).then(
+		(box) => box.name,
+		(error) => {
+			if (error?.response?.status === 404) return null;
+			throw error;
+		},
+	);
+	if ((boots?.n || driveBox) && !flags["discard-drive-writes"]) {
 		return say(
-			`REFUSE (${boots.n} boots on the drive since the move; --discard-drive-writes loses their writes)`,
+			`REFUSE (booted on the drive since the move: ${boots?.n ?? 0} boots, box ${driveBox ?? "none"}; --discard-drive-writes loses their writes)`,
 			2,
 		);
 	}
