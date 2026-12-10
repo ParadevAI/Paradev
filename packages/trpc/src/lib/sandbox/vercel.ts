@@ -1034,7 +1034,7 @@ export async function wakeSandbox(args: {
 function hasNothingToResume(error: unknown): boolean {
 	return (
 		error instanceof APIError &&
-		error.response.status === 400 &&
+		(error.response.status === 400 || error.response.status === 410) &&
 		(error.json as { error?: { code?: string } } | undefined)?.error?.code ===
 			"snapshot_not_found"
 	);

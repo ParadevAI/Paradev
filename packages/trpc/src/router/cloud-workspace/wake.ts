@@ -196,7 +196,7 @@ async function wake(
 		}).catch(async (error) => {
 			if (!workspaceDrive) throw error;
 			if (error instanceof SandboxUnavailableError) {
-				goneName = row.providerSandboxId;
+				goneName = error.snapshotExpired ? undefined : row.providerSandboxId;
 				return null;
 			}
 			if (!(error instanceof SandboxCrashedError)) throw error;

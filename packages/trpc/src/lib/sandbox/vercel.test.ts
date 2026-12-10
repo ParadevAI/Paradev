@@ -1088,7 +1088,10 @@ describe("wakeSandbox", () => {
 		expect(calls).toEqual([]);
 	});
 
-	test("a wake only for a running box leaves a box that stops under it with nothing to resume", async () => {
+	const stoppedUnder = async (
+		error: APIError<unknown>,
+		onlyIfRunning: boolean,
+	) => {
 		running = true;
 		const edge = globalThis.fetch;
 		globalThis.fetch = (async () =>
@@ -1098,17 +1101,10 @@ describe("wakeSandbox", () => {
 			})) as unknown as typeof fetch;
 		const run = box.runCommand;
 		box.runCommand = async () => {
-			throw new APIError(new Response(null, { status: 400 }), {
-				json: {
-					error: {
-						code: "snapshot_not_found",
-						message: "Cannot resume sandbox: no snapshot available.",
-					},
-				},
-			});
+			throw error;
 		};
 		try {
-			const woken = await wakeSandbox({
+			return await wakeSandbox({
 				providerSandboxId: "ws-box",
 				claim: {
 					vcpus: 4,
@@ -1116,13 +1112,38 @@ describe("wakeSandbox", () => {
 					networkPolicy: {},
 					workspaceDrive: "drive-ws",
 				} as never,
-				onlyIfRunning: true,
+				onlyIfRunning,
 			});
-			expect(woken).toBeNull();
 		} finally {
 			box.runCommand = run;
 			globalThis.fetch = edge;
 		}
+	};
+	const nothingToResume = (status: number) =>
+		new APIError(new Response(null, { status }), {
+			json: {
+				error: {
+					code: "snapshot_not_found",
+					message: "Cannot resume sandbox: no snapshot available.",
+				},
+			},
+		});
+
+	test.each([
+		400, 410,
+	])("a wake only for a running box leaves a box that stops under it with nothing to resume (%i)", async (status) => {
+		expect(await stoppedUnder(nothingToResume(status), true)).toBeNull();
+	});
+
+	test("a bare 400 under a wake only for a running box still fails the wake", async () => {
+		const bare = new APIError(new Response(null, { status: 400 }));
+		await expect(stoppedUnder(bare, true)).rejects.toBe(bare);
+	});
+
+	test("nothing to resume fails a wake that may resume", async () => {
+		await expect(
+			stoppedUnder(nothingToResume(400), false),
+		).rejects.toBeInstanceOf(APIError);
 	});
 });
 
