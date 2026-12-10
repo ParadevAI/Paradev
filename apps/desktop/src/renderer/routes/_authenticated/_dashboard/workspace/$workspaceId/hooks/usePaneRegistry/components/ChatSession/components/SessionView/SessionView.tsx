@@ -210,7 +210,6 @@ export function SessionView({
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
 	onNewChat?: () => void;
-	/** Only for a chat served by the workspace's cloud box. */
 	hostReady?: boolean;
 }) {
 	const { t } = useLingui();
