@@ -162,6 +162,7 @@ import {
 } from "./utils/pendingLaunch";
 import { sendQueued } from "./utils/sendQueued";
 import { sessionsListed } from "./utils/sessionsListed";
+import { shellToRestart } from "./utils/shellToRestart";
 import { storedChatShown } from "./utils/storedChatShown";
 import { wakeLanded } from "./utils/wakeLanded";
 
@@ -326,6 +327,24 @@ export function WorkspaceScreen() {
 		[launch],
 	);
 	const launchingSession = launching ? (launch?.sessionId ?? null) : null;
+	const openingCandidate =
+		pickedTerminalId ?? params.tab ?? rememberedTerminalId ?? null;
+	const deadShell = shellToRestart({
+		afterWake: wakeSettling,
+		listed,
+		candidate: openingCandidate,
+		rememberedTerminalId,
+		rememberedKind,
+		rows,
+	});
+	const [restartedShell, setRestartedShell] = useState<string | null>(null);
+	if (
+		restartedShell !== null &&
+		rows.some((row) => row.terminalId === restartedShell)
+	)
+		setRestartedShell(null);
+	const restartingShell =
+		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
 	const activeTerminalId = useMemo(() => {
 		if (launchingSession) return launchingSession;
 		// Nothing to resolve against until AsyncStorage answers (~165ms cold):
@@ -339,6 +358,7 @@ export function WorkspaceScreen() {
 		if (!listed || (cloud && !host)) {
 			return candidates.find((candidate) => !!candidate) ?? null;
 		}
+		if (restartingShell) return restartingShell;
 		for (const candidate of candidates) {
 			if (candidate && rows.some((row) => row.terminalId === candidate)) {
 				return candidate;
@@ -355,6 +375,7 @@ export function WorkspaceScreen() {
 		params.tab,
 		params.fresh,
 		rememberedTerminalId,
+		restartingShell,
 		rows,
 	]);
 
@@ -779,6 +800,14 @@ export function WorkspaceScreen() {
 			queryKey: getHostTerminalsQueryKey(host.machineId),
 		});
 	}, [host, queryClient]);
+
+	useEffect(() => {
+		if (!deadShell || !hostUrl || !id) return;
+		setRestartedShell(deadShell);
+		getHostServiceClientByUrl(hostUrl)
+			.terminal.createSession.mutate({ workspaceId: id, terminalId: deadShell })
+			.then(invalidateTerminals, () => setRestartedShell(null));
+	}, [deadShell, hostUrl, id, invalidateTerminals]);
 
 	const endFresh = useCallback(
 		() => router.setParams({ fresh: undefined }),
