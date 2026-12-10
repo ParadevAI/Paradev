@@ -92,6 +92,19 @@ test("the upper holds what the golden changed, whiteouts what it removed, none u
 	expect(report.conflicts).toEqual(["/usr/bin/tool"]);
 });
 
+test("a link into a tree the bundle fills stays out of the upper, so the CLI link of the golden's bundle cannot dangle", () => {
+	const { upper } = fixture("bundle-link", (box) => {
+		fs.mkdirSync(join(box, "usr/local/bin"), { recursive: true });
+		fs.symlinkSync(
+			"/usr/local/share/superset/media/superset-2.0.13",
+			join(box, "usr/local/bin/superset"),
+		);
+		fs.symlinkSync("../../../opt/agents/claude", join(box, "usr/local/bin/claude"));
+		fs.symlinkSync("/home/ubuntu/bin/mine", join(box, "usr/local/bin/mine"));
+	});
+	expect(upper).toBe("usr usr/local usr/local/bin usr/local/bin/mine");
+});
+
 test("under /var/log and /var/cache the golden's new directories are kept and its files are not, and debconf follows the golden", () => {
 	const { upper, report } = fixture("logs", (box) => {
 		write(

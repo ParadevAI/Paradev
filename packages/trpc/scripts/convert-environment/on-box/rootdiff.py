@@ -18,6 +18,9 @@ SKIP = {
     "/etc/hosts", "/etc/hostname", "/etc/resolv.conf",
 }
 STATUS = "/var/lib/dpkg/status"
+# Skipped trees the new box's bundle fills. A link into one names the golden's bundle, e.g.
+# /usr/local/bin/superset -> .../media/superset-<CLI version>, so the lower's own link is kept.
+BUNDLE_OWNED = ("/opt/superset", "/opt/agents", "/opt/google/chrome", "/usr/local/share/superset")
 # Conflict rule. "image": files never copied, today's copy is used; directories are kept. "golden":
 # the golden's copy is used and is not a conflict. Anything else that both the golden and today's
 # image changed is a conflict.
@@ -125,6 +128,13 @@ def status(root, m):
     return len(golden)
 
 
+def into_bundle(p, what):
+    if not what.startswith("l:"):
+        return False
+    target = os.path.normpath(os.path.join(os.path.dirname(p), what[2:]))
+    return any(target == d or target.startswith(d + "/") for d in BUNDLE_OWNED)
+
+
 def diff(root, m):
     root = root.rstrip("/") or "/"
     prefix = "" if root == "/" else root
@@ -135,7 +145,7 @@ def diff(root, m):
     for p, st in walk(prefix, skip):
         e = entry(prefix + p, st)
         kinds[p] = e.split("|")[3]
-        if p == STATUS or old.get(p) == e or new.get(p) == e:
+        if p == STATUS or old.get(p) == e or new.get(p) == e or into_bundle(p, kinds[p]):
             continue
         changed.append(p)
         if old.get(p) != new.get(p) and not CONFLICT_RULE["golden"].match(p):

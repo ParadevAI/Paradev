@@ -110,23 +110,6 @@ export async function mustRun(name: string, script: string): Promise<string> {
 	return done.stdout();
 }
 
-export function bundleHash(text: string): string {
-	const sha = text.trim();
-	if (!/^[0-9a-f]{64}$/.test(sha)) {
-		throw new Error(`no bundle hash on the box: "${sha.slice(0, 80)}"`);
-	}
-	return sha;
-}
-
-/** The bundle the box last booted: its rootfs and CLI links came from it, not from a pin. */
-export const lastBundle = async (name: string) =>
-	bundleHash(
-		await mustRun(
-			name,
-			`cat ${SANDBOX_PATHS.bundleRoot}/current.bundle-hash 2>/dev/null || true`,
-		),
-	);
-
 /** Writes through /tmp, then moves it as root, so the target may be root-owned. */
 export async function upload(
 	name: string,
