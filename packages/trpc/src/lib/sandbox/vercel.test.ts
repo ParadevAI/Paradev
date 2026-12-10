@@ -6,6 +6,7 @@ import {
 	describe,
 	expect,
 	setSystemTime,
+	spyOn,
 	test,
 } from "bun:test";
 import * as Sentry from "@sentry/core";
@@ -945,6 +946,33 @@ describe("wakeSandbox", () => {
 	test("a box read stopped runs beforeResume once, before its own resume", async () => {
 		running = false;
 		expect(await wake()).toEqual([{ memoryMb: 8192, vcpus: 4 }]);
+	});
+
+	test("a refused session extension is reported once and the wake goes on", async () => {
+		running = true;
+		calls.length = 0;
+		const refusal = new Error("extension refused");
+		const extend = box.extendTimeout;
+		box.extendTimeout = async () => {
+			throw refusal;
+		};
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			await wake();
+			const reports = warn.mock.calls.filter(([message]) =>
+				String(message).includes("session extension failed"),
+			);
+			expect(reports).toEqual([
+				[
+					`[sandbox] session extension failed for workspace ${identity.SUPERSET_SANDBOX_WORKSPACE_ID} (ws-box)`,
+					refusal,
+				],
+			]);
+			expect(calls).toContain("update");
+		} finally {
+			warn.mockRestore();
+			box.extendTimeout = extend;
+		}
 	});
 
 	test("a wake only for a running box leaves a box that stopped since the caller looked", async () => {

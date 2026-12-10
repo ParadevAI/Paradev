@@ -11,8 +11,8 @@ export {
 export {
 	type CurrentGolden,
 	currentGolden,
-	currentTemplate,
 	markGoldenDeleted,
+	newWorkspaceTemplate,
 	recordReplacedGolden,
 	recordTemplateSave,
 	restoreGolden,

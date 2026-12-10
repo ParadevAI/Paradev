@@ -46,10 +46,10 @@ import { BUILD_LIMIT_MS } from "./limits";
 import { checkoutScript } from "./policy";
 import { pruneGoldens } from "./prune";
 import {
-	currentTemplate,
 	failBuild,
 	loadBuild,
 	markBuildFresh,
+	newWorkspaceTemplate,
 	recordBuildCommit,
 	recordBuildSandbox,
 	recordBuildSession,
@@ -102,19 +102,27 @@ async function runningBoxName(buildId: string): Promise<string> {
 
 /**
  * The golden the build starts from, which is also what its swap is guarded
- * on; null for a build that already finished. A version-2 environment's
- * build in the overlay region also writes a template drive, decided here once.
+ * on, and the template decided once for the build; null for a build that
+ * already finished.
  */
-export async function beginBuild(
-	buildId: string,
-): Promise<{ sourceRef: string; templateDrive: string | null } | null> {
+export async function beginBuild(buildId: string): Promise<{
+	sourceRef: string;
+	templateDrive: string | null;
+	templateFrom: string | null;
+} | null> {
 	"use step";
 	const loaded = await loadBuild(buildId);
 	if (!loaded || loaded.build.status !== "running") return null;
 	const { build, environment } = loaded;
-	const templateDrive =
+	const drives =
 		environment.region === OVERLAY_ROOT_REGION &&
-		environment.version >= DRIVE_VERSION
+		environment.version >= DRIVE_VERSION;
+	const templateFrom =
+		drives && build.kind === "incremental"
+			? await newWorkspaceTemplate(environment.id)
+			: null;
+	const templateDrive =
+		drives && (build.kind === "fresh" || templateFrom)
 			? sandboxTemplateDrive(environment.id, buildId, environment.region)
 			: null;
 	logControl("build.started", scopeOf(build), {
@@ -122,7 +130,10 @@ export async function beginBuild(
 		"build.trigger": build.trigger,
 		"build.template": templateDrive !== null,
 	});
-	return { sourceRef: environment.sourceRef, templateDrive };
+	if (drives && !templateDrive) {
+		logControl("build.template_skipped", scopeOf(build), {}, "warn");
+	}
+	return { sourceRef: environment.sourceRef, templateDrive, templateFrom };
 }
 
 /**
@@ -167,6 +178,7 @@ export async function createBox(
 export async function createTemplateBox(
 	buildId: string,
 	templateDrive: string,
+	templateFrom: string | null,
 ): Promise<string> {
 	"use step";
 	const { build, environment } = await runningBuild(buildId);
@@ -181,10 +193,7 @@ export async function createTemplateBox(
 			buildId: build.id,
 			sessionTimeoutMs: BUILD_LIMIT_MS,
 			templateDrive,
-			templateFrom:
-				build.kind === "incremental"
-					? await currentTemplate(environment.id)
-					: null,
+			templateFrom,
 		}),
 		BOX_READY_MS,
 		`The box was not ready within ${BOX_READY_MS / 1000} seconds`,

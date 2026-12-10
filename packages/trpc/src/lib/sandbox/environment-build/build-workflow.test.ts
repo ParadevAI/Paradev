@@ -250,7 +250,7 @@ stub(vercel, {
 });
 
 stub(store, {
-	currentTemplate: async () => currentTpl,
+	newWorkspaceTemplate: async () => currentTpl,
 	loadBuild: async () => ({ build, environment }),
 	recordBuildSandbox: async (_id: string, providerSandboxId: string) => {
 		build = { ...build, providerSandboxId };
@@ -558,6 +558,7 @@ describe("environmentBuildWorkflow", () => {
 		const TEMPLATE = "tpl-00000000-00000000-sfo1";
 		beforeEach(() => {
 			environment = { ...environment, region: "sfo1", version: 2 };
+			currentTpl = "tpl-saved000-00000000-sfo1";
 		});
 
 		test("writes a template drive from the image beside the golden, and activates only once the template's builder let go of the drive", async () => {
@@ -586,8 +587,7 @@ describe("environmentBuildWorkflow", () => {
 			});
 		});
 
-		test("an incremental build's template forks the current one, so what was saved stays; a fresh build starts it empty", async () => {
-			currentTpl = "tpl-saved000-00000000-sfo1";
+		test("an incremental build's template forks the current golden's, so what was saved stays; a fresh build starts it empty", async () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(drives).toEqual([`fork:${currentTpl}->${TEMPLATE}`]);
 			drives.length = 0;
@@ -609,6 +609,16 @@ describe("environmentBuildWorkflow", () => {
 				`sess-${BOX}-fresh`,
 				`sess-${BOX}-tpl`,
 			]);
+		});
+
+		test("an incremental build on a golden with no template writes none, rather than an empty or older one", async () => {
+			currentTpl = null;
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(drives).toEqual([]);
+			expect(build).toMatchObject({ templateDrive: null, goldenRef: BOX });
+			expect(logged.map(([event]) => event)).toContain(
+				"build.template_skipped",
+			);
 		});
 
 		test("a template and a golden that each take most of the build limit both finish", async () => {
