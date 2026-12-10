@@ -84,7 +84,7 @@ export function AgentAccountList({
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex-1 text-xs text-muted-foreground">
 					{loadError ? null : missingLabel ? (
-						<Trans>Add {missingLabel} to send your prompt.</Trans>
+						<Trans>Add {missingLabel} to continue.</Trans>
 					) : addedCount === 0 ? (
 						<Trans>Add at least one agent to continue.</Trans>
 					) : (

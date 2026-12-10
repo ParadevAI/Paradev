@@ -258,7 +258,7 @@ export const B1ClaudePickedNotSetUp: Story = {
 	render: () => <AccountList pdevEnabled steps={["account"]} />,
 	play: async ({ canvasElement }) => {
 		const page = within(canvasElement.ownerDocument.body);
-		const hint = await page.findByText(/to send your prompt/);
+		const hint = await page.findByText(/to continue\./);
 		await waitFor(() => expect(hint).toBeVisible());
 		await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
 	},

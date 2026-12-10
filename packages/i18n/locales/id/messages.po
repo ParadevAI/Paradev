@@ -2161,8 +2161,8 @@ msgstr "Tambahkan {0} ke workspace"
 msgid "Add {localizedName}?"
 msgstr "Tambahkan {localizedName}?"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "Tambahkan {missingLabel} untuk mengirim prompt Anda."
+msgid "Add {missingLabel} to continue."
+msgstr "Tambahkan {missingLabel} untuk melanjutkan."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Tambahkan {repositoryName} sebagai proyek di {computer} terlebih dahulu"

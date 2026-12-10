@@ -2161,8 +2161,8 @@ msgstr "{0} toevoegen aan werkruimte"
 msgid "Add {localizedName}?"
 msgstr "{localizedName} toevoegen?"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "Voeg {missingLabel} toe om je prompt te versturen."
+msgid "Add {missingLabel} to continue."
+msgstr "Voeg {missingLabel} toe om door te gaan."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Voeg {repositoryName} eerst toe als project op {computer}"

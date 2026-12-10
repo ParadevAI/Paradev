@@ -2161,8 +2161,8 @@ msgstr "{0} öğesini çalışma alanına ekle"
 msgid "Add {localizedName}?"
 msgstr "{localizedName} eklensin mi?"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "İsteminizi göndermek için {missingLabel} ekleyin."
+msgid "Add {missingLabel} to continue."
+msgstr "Devam etmek için {missingLabel} ekleyin."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Önce {repositoryName} deposunu {computer} üzerinde proje olarak ekleyin"

@@ -2161,8 +2161,8 @@ msgstr "{0}을(를) 워크스페이스에 추가"
 msgid "Add {localizedName}?"
 msgstr "{localizedName}을(를) 추가하시겠습니까?"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "프롬프트를 보내려면 {missingLabel}을(를) 추가하세요."
+msgid "Add {missingLabel} to continue."
+msgstr "계속하려면 {missingLabel}을(를) 추가하세요."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "먼저 {computer}에 {repositoryName}을(를) 프로젝트로 추가하세요"

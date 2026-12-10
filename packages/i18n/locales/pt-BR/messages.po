@@ -2161,8 +2161,8 @@ msgstr "Adicionar {0} à área de trabalho"
 msgid "Add {localizedName}?"
 msgstr "Adicionar {localizedName}?"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "Adicione {missingLabel} para enviar seu prompt."
+msgid "Add {missingLabel} to continue."
+msgstr "Adicione {missingLabel} para continuar."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Primeiro adicione {repositoryName} como projeto em {computer}"

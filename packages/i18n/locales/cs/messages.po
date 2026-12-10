@@ -2161,8 +2161,8 @@ msgstr "Přidat {0} do pracovního prostoru"
 msgid "Add {localizedName}?"
 msgstr "Přidat {localizedName}?"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "Přidejte {missingLabel}, abyste mohli odeslat prompt."
+msgid "Add {missingLabel} to continue."
+msgstr "Pro pokračování přidejte {missingLabel}."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Nejdřív přidejte {repositoryName} jako projekt na počítači {computer}"

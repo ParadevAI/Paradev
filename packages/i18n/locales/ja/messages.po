@@ -2161,8 +2161,8 @@ msgstr "{0} をワークスペースに追加"
 msgid "Add {localizedName}?"
 msgstr "{localizedName} を追加しますか？"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "プロンプトを送信するには {missingLabel} を追加してください。"
+msgid "Add {missingLabel} to continue."
+msgstr "続行するには {missingLabel} を追加してください。"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "先に {computer} で {repositoryName} をプロジェクトとして追加してください"

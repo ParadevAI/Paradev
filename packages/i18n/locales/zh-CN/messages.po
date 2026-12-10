@@ -2161,8 +2161,8 @@ msgstr "将{0}添加到工作区"
 msgid "Add {localizedName}?"
 msgstr "要添加“{localizedName}”吗？"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "添加 {missingLabel} 后即可发送提示词。"
+msgid "Add {missingLabel} to continue."
+msgstr "添加 {missingLabel} 以继续。"
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "请先在 {computer} 上将 {repositoryName} 添加为项目"

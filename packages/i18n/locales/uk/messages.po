@@ -2155,8 +2155,8 @@ msgstr "Додати {0} до робочого простору"
 msgid "Add {localizedName}?"
 msgstr "Додати {localizedName}?"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "Додайте {missingLabel}, щоб надіслати промпт."
+msgid "Add {missingLabel} to continue."
+msgstr "Додайте {missingLabel}, щоб продовжити."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Спершу додайте {repositoryName} як проєкт на комп’ютері {computer}"

@@ -2161,8 +2161,8 @@ msgstr "Thêm {0} vào workspace"
 msgid "Add {localizedName}?"
 msgstr "Thêm {localizedName}?"
 
-msgid "Add {missingLabel} to send your prompt."
-msgstr "Thêm {missingLabel} để gửi prompt của bạn."
+msgid "Add {missingLabel} to continue."
+msgstr "Thêm {missingLabel} để tiếp tục."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Hãy thêm {repositoryName} làm dự án trên {computer} trước"
