@@ -145,6 +145,7 @@ export function SessionView({
 	terminalId,
 	onNewChat,
 	workspaceId,
+	hostReady,
 }: {
 	client: SessionClient;
 	chatKey: string;
@@ -209,6 +210,7 @@ export function SessionView({
 	/** Opens the pane header's chat history picker, as `/resume` does. */
 	onOpenHistory?: () => void;
 	onNewChat?: () => void;
+	hostReady?: boolean;
 }) {
 	const { t } = useLingui();
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
@@ -216,6 +218,7 @@ export function SessionView({
 		client,
 		sendEnabled: held === undefined,
 		snapshotWorktree,
+		hostReady,
 	});
 	const composerRef = useRef<ComposerHandle>(null);
 	const drawerRef = useRef<WorkDrawerHandle>(null);
