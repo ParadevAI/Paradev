@@ -25,6 +25,7 @@ export const ConversationList: ConversationListComponent = ({
 	const touched = useRef(false);
 	const viewportHeight = useRef(0);
 	const contentHeight = useRef(0);
+	const fitted = useRef(false);
 	const [fits, setFits] = useState(false);
 	useImperativeHandle(ref, () => ({
 		scrollToEnd: (options) => listRef.current?.scrollToEnd(options),
@@ -63,12 +64,15 @@ export const ConversationList: ConversationListComponent = ({
 	// mount opened at its top. Follow that growth until the reader touches.
 	const handleContentSizeChange = useCallback(
 		(width: number, height: number) => {
-			// On content shorter than the list, scrolling to its end overshoots for a frame.
 			contentHeight.current = height;
-			const fit = height <= viewportHeight.current;
-			setFits(fit);
-			if (!touched.current && !fit)
-				listRef.current?.scrollToEnd({ animated: false });
+			if (viewportHeight.current > 0) {
+				// Scrolling a chat shorter than the list to its end overshoots for a frame.
+				const fit = height <= viewportHeight.current;
+				if (!fit && (!touched.current || fitted.current))
+					listRef.current?.scrollToEnd({ animated: false });
+				fitted.current = fit;
+				setFits(fit);
+			}
 			onContentSizeChange?.(width, height);
 		},
 		[onContentSizeChange],
@@ -77,7 +81,10 @@ export const ConversationList: ConversationListComponent = ({
 	const handleLayout = useCallback<NonNullable<typeof onLayout>>(
 		(event) => {
 			viewportHeight.current = event.nativeEvent.layout.height;
-			setFits(contentHeight.current <= viewportHeight.current);
+			if (contentHeight.current > 0) {
+				fitted.current = contentHeight.current <= viewportHeight.current;
+				setFits(fitted.current);
+			}
 			onLayout?.(event);
 		},
 		[onLayout],
