@@ -555,6 +555,7 @@ export function WorkspaceScreen() {
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	const activeIsChat = activeRow?.kind === "chat";
+	const activeChatClosed = activeRow?.chat?.live === false;
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
 		const creates = usePendingCloudCreatesStore.getState();
@@ -734,13 +735,15 @@ export function WorkspaceScreen() {
 				commandId,
 			})
 				.then(async (sessionId) => {
-					await holdReplacement(sessionId);
 					setStoredChatOf((current) => ({
 						...current,
 						[sessionId]: current[chat.sessionId] ?? chat.sessionId,
 					}));
+					const open = await holdReplacement(sessionId);
 					usePendingPromptsStore.getState().move(chat.sessionId, sessionId);
-					if (activeTabRef.current === chat.sessionId) openSession(sessionId);
+					const tab = activeTabRef.current;
+					if (open && (tab === chat.sessionId || tab === sessionId))
+						openSession(sessionId);
 				})
 				.catch((error: unknown) =>
 					Alert.alert(
@@ -1039,7 +1042,10 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
-			if ((showStoredChat || launching) && activeTerminalId) {
+			if (
+				(showStoredChat || launching || activeChatClosed) &&
+				activeTerminalId
+			) {
 				if (!text.trim()) return;
 				usePendingPromptsStore
 					.getState()
@@ -1097,6 +1103,7 @@ export function WorkspaceScreen() {
 			activeTerminalId,
 			id,
 			showStoredChat,
+			activeChatClosed,
 			launching,
 			activeIsChat,
 			cloud,
@@ -1515,7 +1522,7 @@ export function WorkspaceScreen() {
 					/>
 				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
-						holdPendingPrompts={activeRow?.chat?.live === false}
+						holdPendingPrompts={activeChatClosed}
 						onLaunchEnd={endLaunch}
 						placeholder={
 							launch?.sessionId === activeTerminalId
