@@ -44,3 +44,8 @@ test("a chat just made from New session is empty before it has loaded or started
 		isChatEmpty({ ...empty, loaded: false, fresh: true, rowCount: 1 }),
 	).toBe(false);
 });
+
+test("a fresh chat with a queued prompt or a failed history is not empty", () => {
+	expect(isChatEmpty({ ...empty, fresh: true, queuedCount: 1 })).toBe(false);
+	expect(isChatEmpty({ ...empty, fresh: true, history: "failed" })).toBe(false);
+});

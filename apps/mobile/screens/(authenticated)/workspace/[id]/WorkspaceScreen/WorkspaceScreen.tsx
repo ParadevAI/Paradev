@@ -1660,7 +1660,7 @@ export function WorkspaceScreen() {
 										}
 									: undefined
 						}
-						empty={freshChat && !freshStuck}
+						empty={freshChat && !freshStuck && !failedCreate}
 						onRefresh={blankChat ? onRefresh : undefined}
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
