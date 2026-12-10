@@ -183,6 +183,23 @@ test("a running sandbox whose runner does not answer is replaced, as is one that
 	]);
 });
 
+test("a box that never ends is not deleted", async () => {
+	const fake = fakeApi();
+	let clock = 0;
+	const provider = boxes(fake, {
+		now: () => clock,
+		sleep: async (ms) => {
+			clock += ms;
+		},
+	});
+	await wake(provider);
+	const [sandbox] = [...fake.sandboxes.values()];
+	if (sandbox) sandbox.stop = async () => {};
+
+	await expect(provider.destroy(AGENT)).rejects.toThrow("did not stop");
+	expect(fake.log.filter((line) => line.startsWith("delete"))).toEqual([]);
+});
+
 test("a stopped Dev's folder is read from a sandbox with no network, which then stops", async () => {
 	const fake = fakeApi();
 	const provider = boxes(fake);
