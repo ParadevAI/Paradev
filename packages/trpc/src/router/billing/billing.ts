@@ -1,8 +1,9 @@
-import { autumnRest, billingUsesAutumn } from "@superset/auth/autumn";
+import { billingUsesAutumn } from "@superset/auth/autumn";
 import {
+	type BillingCatalog,
+	billingCatalog,
 	type CloudUsage,
 	type CreditsUsd,
-	catalogAutumnPlans,
 	creditQuoteOf,
 	creditsUsdOf,
 	organizationBilling,
@@ -12,13 +13,8 @@ import { db } from "@superset/db/client";
 import { members, organizations, subscriptions } from "@superset/db/schema";
 import {
 	ACTIVE_SUBSCRIPTION_STATUSES,
-	type AutumnCatalogPlan,
-	BOX_GB_MINUTES_FEATURE_ID,
+	invoicePurchase,
 	isActiveSubscriptionStatus,
-	PLAN_METADATA,
-	planCatalogFromAutumn,
-	seatLicensePlan,
-	seatPriceOf,
 } from "@superset/shared/billing";
 import { creditQuoteSchema } from "@superset/shared/cloud-usage-api";
 import type { TRPCRouterRecord } from "@trpc/server";
@@ -148,104 +144,13 @@ function toInvoiceSummary(
 	};
 }
 
-function seatProductPlanNames(plans: AutumnCatalogPlan[]) {
-	const familyNames = new Map(
-		planCatalogFromAutumn(plans).map((family) => [family.family, family.name]),
-	);
-	const names = new Map<string, string | null>();
-	for (const plan of plans) {
-		const name = familyNames.get(
-			plan.metadata?.[PLAN_METADATA.family] as string,
-		);
-		const license = seatLicensePlan(plan, plans);
-		const product = license
-			? license.stripeProductId
-			: seatPriceOf(plan, plans) && plan.stripeProductId;
-		if (!name || !product) continue;
-		const known = names.get(product);
-		names.set(product, known === undefined || known === name ? name : null);
-	}
-	return names;
-}
-
-/**
- * Only subscription invoices carry the seat count as a line quantity; Autumn's
- * one-off invoice for a mid-period seat change does not.
- */
-function planPurchase(
-	invoice: Stripe.Invoice,
-	seatPlanNames: Map<string, string | null>,
-) {
-	if (!invoice.billing_reason?.startsWith("subscription")) return null;
-	if (invoice.lines.has_more) return null;
-	const seatLines = invoice.lines.data.flatMap((line) => {
-		const product = line.pricing?.price_details?.product;
-		const planName = product ? seatPlanNames.get(product) : undefined;
-		return planName === undefined || line.amount < 0
-			? []
-			: [{ planName, seats: line.quantity }];
-	});
-	const planNames = new Set(seatLines.map((line) => line.planName));
-	const seatCounts = new Set(seatLines.map((line) => line.seats));
-	const [planName] = planNames;
-	const [seats] = seatCounts;
-	if (planNames.size !== 1 || seatCounts.size !== 1 || !planName || !seats) {
-		return null;
-	}
-	return { kind: "plan" as const, planName, seats };
-}
-
-/** Autumn bills bought credit and auto top-ups alike, so both are a credit purchase. */
-function isCreditPurchase(
-	invoice: Stripe.Invoice,
-	creditProductId: string | null,
-): boolean {
-	return (
-		creditProductId !== null &&
-		invoice.billing_reason === "manual" &&
-		!invoice.parent?.subscription_details &&
-		!invoice.lines.has_more &&
-		invoice.lines.data.length > 0 &&
-		invoice.lines.data.every(
-			(line) => line.pricing?.price_details?.product === creditProductId,
-		)
-	);
-}
-
-function invoicePurchase(
-	invoice: Stripe.Invoice,
-	labels: Awaited<ReturnType<typeof invoiceLabels>>,
-) {
-	if (isCreditPurchase(invoice, labels.creditProductId)) {
-		return { kind: "credits" as const };
-	}
-	return planPurchase(invoice, labels.seatPlanNames);
-}
-
-async function invoiceLabels() {
-	const none = {
-		seatPlanNames: new Map<string, string | null>(),
-		creditProductId: null,
-	};
+async function invoiceCatalog(): Promise<BillingCatalog> {
+	const none = { plans: [], creditProductId: null };
 	if (!billingUsesAutumn) return none;
-	const [plans, creditFeature] = await Promise.all([
-		catalogAutumnPlans().catch((error) => {
-			console.error("[billing/invoices] plan catalog unavailable", error);
-			return [];
-		}),
-		autumnRest<{
-			processors?: { stripe?: { product_id?: string | null } | null } | null;
-		}>("features.get", { feature_id: BOX_GB_MINUTES_FEATURE_ID }).catch(
-			(error) => {
-				console.error("[billing/invoices] credit feature unavailable", error);
-				return null;
-			},
-		),
-	]);
-	return {
-		seatPlanNames: seatProductPlanNames(plans),
-		creditProductId: creditFeature?.processors?.stripe?.product_id ?? null,
-	};
+	return billingCatalog().catch((error) => {
+		console.error("[billing/invoices] plan catalog unavailable", error);
+		return none;
+	});
 }
 
 async function adminCloudUsage(
@@ -417,21 +322,25 @@ export const billingRouter = {
 
 		const twelveMonthsAgo = subtractMonthsClamped(new Date(), 12);
 
-		const [invoiceList, isOwner, labels] = await Promise.all([
+		const [invoiceList, isOwner, catalog] = await Promise.all([
 			stripeClient.invoices.list({
 				customer: organization.stripeCustomerId,
 				limit: 100,
 				created: { gte: Math.floor(twelveMonthsAgo.getTime() / 1000) },
 			}),
 			isBillingOwner(ctx.session.user.id, activeOrgId),
-			invoiceLabels(),
+			invoiceCatalog(),
 		]);
 		return invoiceList.data
 			.filter(isBillableInvoice)
 			.sort((a, b) => b.created - a.created)
 			.map((invoice) => ({
 				...toInvoiceSummary(invoice, { includeHostedUrl: isOwner }),
-				purchase: invoicePurchase(invoice, labels),
+				purchase: invoicePurchase(
+					invoice,
+					catalog.plans,
+					catalog.creditProductId,
+				),
 			}));
 	}),
 
