@@ -9822,6 +9822,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Teruskan"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Teruskan untuk membukanya di browser di komputer ini."
+
+msgid "Forward ports to this computer"
+msgstr "Teruskan port ke komputer ini"
+
 msgid "Found 12 tooltip call sites"
 msgstr "Menemukan 12 call site tooltip"
 
@@ -13903,6 +13909,9 @@ msgstr "Tidak ada plugin yang cocok dengan \"{0}\""
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Belum ada plugin. Tambahkan repositori untuk menyinkronkannya."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Belum ada port. Jalankan server di terminal dalam workspace ini, lalu klik Teruskan pada port-nya untuk membukanya di komputer ini."
+
 msgid "No posts yet."
 msgstr "Belum ada tulisan."
 
@@ -16219,6 +16228,12 @@ msgstr "Model populer"
 
 msgid "Port"
 msgstr "Port"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "Port {portNumber} ada di localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "Port {portNumber} berjalan di workspace cloud ini"
 
 msgid "Port label"
 msgstr "Label port"

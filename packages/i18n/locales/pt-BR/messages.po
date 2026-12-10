@@ -9822,6 +9822,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Encaminhar"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Encaminhe para abrir em um navegador neste computador."
+
+msgid "Forward ports to this computer"
+msgstr "Encaminhar portas para este computador"
+
 msgid "Found 12 tooltip call sites"
 msgstr "12 pontos de chamada de tooltip encontrados"
 
@@ -13903,6 +13909,9 @@ msgstr "Nenhum plugin corresponde a \"{0}\""
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Nenhum plugin ainda. Adicione um repositório para sincronizá-los."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Nenhuma porta ainda. Inicie um servidor em um terminal desta área de trabalho e clique em Encaminhar na porta para abri-la neste computador."
+
 msgid "No posts yet."
 msgstr "Nenhum post ainda."
 
@@ -16219,6 +16228,12 @@ msgstr "Modelos populares"
 
 msgid "Port"
 msgstr "Porta"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "A porta {portNumber} está em localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "A porta {portNumber} está em execução nesta área de trabalho na nuvem"
 
 msgid "Port label"
 msgstr "Rótulo da porta"

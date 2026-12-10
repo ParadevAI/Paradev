@@ -9816,6 +9816,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Переадресувати"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Переадресуйте його, щоб відкрити в браузері на цьому комп’ютері."
+
+msgid "Forward ports to this computer"
+msgstr "Переадресувати порти на цей комп’ютер"
+
 msgid "Found 12 tooltip call sites"
 msgstr "Знайдено 12 місць виклику підказок"
 
@@ -13897,6 +13903,9 @@ msgstr "Немає плагінів, що відповідають «{0}»"
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Плагінів ще немає. Додайте репозиторій, щоб синхронізувати їх."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Портів поки немає. Запустіть сервер у терміналі цього робочого простору, а потім натисніть «Переадресувати» біля його порту, щоб відкрити його на цьому комп’ютері."
+
 msgid "No posts yet."
 msgstr "Публікацій ще немає."
 
@@ -16213,6 +16222,12 @@ msgstr "Популярні моделі"
 
 msgid "Port"
 msgstr "Порт"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "Порт {portNumber} доступний на localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "Порт {portNumber} працює в цьому хмарному робочому просторі"
 
 msgid "Port label"
 msgstr "Підпис порту"

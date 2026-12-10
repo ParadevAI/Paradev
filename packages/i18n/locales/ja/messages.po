@@ -9822,6 +9822,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "転送"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "転送すると、このコンピューターのブラウザーで開けます。"
+
+msgid "Forward ports to this computer"
+msgstr "ポートをこのコンピューターに転送"
+
 msgid "Found 12 tooltip call sites"
 msgstr "tooltipの呼び出し元を12か所検出"
 
@@ -13903,6 +13909,9 @@ msgstr "「{0}」に一致するプラグインがありません"
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "プラグインはまだありません。リポジトリを追加して同期してください。"
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "ポートはまだありません。このワークスペースのターミナルでサーバーを起動し、そのポートの「転送」をクリックすると、このコンピューターで開けます。"
+
 msgid "No posts yet."
 msgstr "投稿はまだありません。"
 
@@ -16219,6 +16228,12 @@ msgstr "人気のモデル"
 
 msgid "Port"
 msgstr "ポート"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "ポート {portNumber} は localhost:{localPort} にあります"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "ポート {portNumber} がこのクラウドワークスペースで実行中です"
 
 msgid "Port label"
 msgstr "ポートのラベル"

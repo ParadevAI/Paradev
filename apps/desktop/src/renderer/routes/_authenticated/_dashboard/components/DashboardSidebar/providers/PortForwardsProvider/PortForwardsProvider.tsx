@@ -14,10 +14,11 @@ import { portForwardClientId } from "../../utils/portForwardClientId";
 const PortForwardsContext = createContext<Map<string, PortForward> | null>(
 	null,
 );
+const PortForwardsLoadedContext = createContext(false);
 
 /** Mirrors the main process's port-forward list; one subscription per window. */
 export function PortForwardsProvider({ children }: { children: ReactNode }) {
-	const [forwards, setForwards] = useState<PortForward[]>([]);
+	const [forwards, setForwards] = useState<PortForward[] | null>(null);
 	// clientId ties this window's subscription lifetime to its wanted
 	// forwards in main: window closes -> subscription tears down -> released.
 	electronTrpc.portForwards.subscribe.useSubscription(
@@ -25,14 +26,20 @@ export function PortForwardsProvider({ children }: { children: ReactNode }) {
 		{ onData: setForwards },
 	);
 	const byId = useMemo(
-		() => new Map(forwards.map((f) => [f.id, f])),
+		() => new Map((forwards ?? []).map((f) => [f.id, f])),
 		[forwards],
 	);
 	return (
-		<PortForwardsContext.Provider value={byId}>
-			{children}
-		</PortForwardsContext.Provider>
+		<PortForwardsLoadedContext.Provider value={forwards !== null}>
+			<PortForwardsContext.Provider value={byId}>
+				{children}
+			</PortForwardsContext.Provider>
+		</PortForwardsLoadedContext.Provider>
 	);
+}
+
+export function usePortForwardsLoaded(): boolean {
+	return useContext(PortForwardsLoadedContext);
 }
 
 /** Finds the forward for any sidebar port, or null when none runs for it. */

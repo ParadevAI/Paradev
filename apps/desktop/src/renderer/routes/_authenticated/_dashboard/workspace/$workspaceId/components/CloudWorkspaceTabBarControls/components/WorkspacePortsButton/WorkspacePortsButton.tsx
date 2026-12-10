@@ -9,6 +9,7 @@ import { PortsCountIcon } from "renderer/routes/_authenticated/_dashboard/compon
 import { portForwardId } from "shared/types";
 import { WorkspacePortRow } from "./components/WorkspacePortRow";
 import { WorkspaceStaleForwardRow } from "./components/WorkspaceStaleForwardRow";
+import { useNewPortForwardPrompt } from "./hooks/useNewPortForwardPrompt";
 
 interface WorkspacePortsButtonProps {
 	workspaceId: string;
@@ -32,8 +33,8 @@ export function WorkspacePortsButton({
 		(forward) => !detected.has(forward.id),
 	);
 	const totalPortCount = ports.length;
-
-	if (ports.length === 0 && stale.length === 0) return null;
+	const isEmpty = ports.length === 0 && stale.length === 0;
+	useNewPortForwardPrompt(ports);
 
 	return (
 		<Popover>
@@ -54,7 +55,7 @@ export function WorkspacePortsButton({
 				</TooltipTrigger>
 				<TooltipContent side="bottom">
 					<p className="text-xs">
-						<Trans>Ports</Trans>
+						<Trans>Forward ports to this computer</Trans>
 					</p>
 				</TooltipContent>
 			</Tooltip>
@@ -67,17 +68,26 @@ export function WorkspacePortsButton({
 						<Trans>Only you. Teammates forward their own.</Trans>
 					</span>
 				</div>
-				<div className="max-h-80 overflow-y-auto p-1">
-					{ports.map((port) => (
-						<WorkspacePortRow
-							key={`${port.terminalId}:${port.port}`}
-							port={port}
-						/>
-					))}
-					{stale.map((forward) => (
-						<WorkspaceStaleForwardRow key={forward.id} forward={forward} />
-					))}
-				</div>
+				{isEmpty ? (
+					<p className="px-3 py-3 text-[11px] text-muted-foreground">
+						<Trans>
+							No ports yet. Start a server in a terminal in this workspace, then
+							click Forward on its port to open it on this computer.
+						</Trans>
+					</p>
+				) : (
+					<div className="max-h-80 overflow-y-auto p-1">
+						{ports.map((port) => (
+							<WorkspacePortRow
+								key={`${port.terminalId}:${port.port}`}
+								port={port}
+							/>
+						))}
+						{stale.map((forward) => (
+							<WorkspaceStaleForwardRow key={forward.id} forward={forward} />
+						))}
+					</div>
+				)}
 			</PopoverContent>
 		</Popover>
 	);

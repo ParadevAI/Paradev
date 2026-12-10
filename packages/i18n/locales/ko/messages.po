@@ -9822,6 +9822,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "전달"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "전달하면 이 컴퓨터의 브라우저에서 열 수 있습니다."
+
+msgid "Forward ports to this computer"
+msgstr "포트를 이 컴퓨터로 전달"
+
 msgid "Found 12 tooltip call sites"
 msgstr "툴팁 호출 지점 12곳 발견"
 
@@ -13903,6 +13909,9 @@ msgstr "\"{0}\"과(와) 일치하는 플러그인이 없습니다"
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "아직 플러그인이 없습니다. 리포지토리를 추가해 동기화하세요."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "아직 포트가 없습니다. 이 워크스페이스의 터미널에서 서버를 시작한 다음 해당 포트의 전달을 클릭하면 이 컴퓨터에서 열 수 있습니다."
+
 msgid "No posts yet."
 msgstr "아직 게시물이 없습니다."
 
@@ -16219,6 +16228,12 @@ msgstr "인기 모델"
 
 msgid "Port"
 msgstr "포트"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "포트 {portNumber}이(가) localhost:{localPort}에 있습니다"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "포트 {portNumber}이(가) 이 클라우드 워크스페이스에서 실행 중입니다"
 
 msgid "Port label"
 msgstr "포트 레이블"

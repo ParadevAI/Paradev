@@ -9822,6 +9822,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "转发"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "转发后即可在此计算机的浏览器中打开。"
+
+msgid "Forward ports to this computer"
+msgstr "将端口转发到此计算机"
+
 msgid "Found 12 tooltip call sites"
 msgstr "找到12处tooltip调用"
 
@@ -13903,6 +13909,9 @@ msgstr "没有匹配“{0}”的插件"
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "暂无插件。添加一个仓库来同步插件。"
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "暂无端口。在此工作区的终端中启动服务器，然后点击其端口上的“转发”，即可在此计算机上打开。"
+
 msgid "No posts yet."
 msgstr "暂无文章。"
 
@@ -16219,6 +16228,12 @@ msgstr "热门模型"
 
 msgid "Port"
 msgstr "端口"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "端口 {portNumber} 位于 localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "端口 {portNumber} 正在此云端工作区中运行"
 
 msgid "Port label"
 msgstr "端口标签"

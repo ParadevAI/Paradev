@@ -9822,6 +9822,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Doorsturen"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Stuur deze door om hem in een browser op deze computer te openen."
+
+msgid "Forward ports to this computer"
+msgstr "Poorten doorsturen naar deze computer"
+
 msgid "Found 12 tooltip call sites"
 msgstr "12 tooltip-aanroepplekken gevonden"
 
@@ -13903,6 +13909,9 @@ msgstr "Geen plugins gevonden voor \"{0}\""
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Nog geen plugins. Voeg een repository toe om ze te synchroniseren."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Nog geen poorten. Start een server in een terminal in deze werkruimte en klik daarna bij de poort op Doorsturen om hem op deze computer te openen."
+
 msgid "No posts yet."
 msgstr "Nog geen berichten."
 
@@ -16219,6 +16228,12 @@ msgstr "Populaire modellen"
 
 msgid "Port"
 msgstr "Poort"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "Poort {portNumber} staat op localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "Poort {portNumber} draait in deze cloudwerkruimte"
 
 msgid "Port label"
 msgstr "Poortlabel"

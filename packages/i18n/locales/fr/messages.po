@@ -9822,6 +9822,12 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Rediriger"
 
+msgid "Forward it to open it in a browser on this computer."
+msgstr "Redirigez-le pour l’ouvrir dans un navigateur sur cet ordinateur."
+
+msgid "Forward ports to this computer"
+msgstr "Rediriger les ports vers cet ordinateur"
+
 msgid "Found 12 tooltip call sites"
 msgstr "12 sites d'appel de tooltip trouvés"
 
@@ -13903,6 +13909,9 @@ msgstr "Aucun plugin ne correspond à \"{0}\""
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Aucun plugin pour l'instant. Ajoutez un dépôt pour les synchroniser."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Aucun port pour l’instant. Démarrez un serveur dans un terminal de cet espace de travail, puis cliquez sur Rediriger sur son port pour l’ouvrir sur cet ordinateur."
+
 msgid "No posts yet."
 msgstr "Aucun article pour l'instant."
 
@@ -16219,6 +16228,12 @@ msgstr "Modèles populaires"
 
 msgid "Port"
 msgstr "Port"
+
+msgid "Port {portNumber} is on localhost:{localPort}"
+msgstr "Le port {portNumber} est sur localhost:{localPort}"
+
+msgid "Port {portNumber} is running in this cloud workspace"
+msgstr "Le port {portNumber} est actif dans cet espace de travail cloud"
 
 msgid "Port label"
 msgstr "Libellé du port"

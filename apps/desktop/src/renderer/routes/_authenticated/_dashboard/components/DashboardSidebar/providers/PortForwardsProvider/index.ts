@@ -3,4 +3,5 @@ export {
 	useExplicitForwards,
 	usePortForward,
 	usePortForwardLookup,
+	usePortForwardsLoaded,
 } from "./PortForwardsProvider";
