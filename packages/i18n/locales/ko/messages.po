@@ -214,6 +214,10 @@ msgstr "{0, plural, one {#개 대기 중} other {#개 대기 중}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# 명}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, other {이 클라우드 워크스페이스에서 포트 #개가 실행 중입니다}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {프로젝트 #개를 선택했습니다.} other {프로젝트 #개를 선택했습니다.}}"
@@ -4723,6 +4727,9 @@ msgstr "Paradev가 언제 알릴지 선택하세요."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "댓글, 디자인 모드 및 Pages에서 시작한 에이전트를 열 위치를 선택하세요."
+
+msgid "Choose which ones to forward to this computer."
+msgstr "이 컴퓨터로 전달할 포트를 선택하세요."
 
 msgid "CI failed"
 msgstr "CI 실패"
@@ -19821,6 +19828,9 @@ msgstr "열린 항목 표시"
 
 msgid "Show original"
 msgstr "원문 보기"
+
+msgid "Show ports"
+msgstr "포트 보기"
 
 msgid "Show pull request list"
 msgstr "풀 리퀘스트 목록 표시"

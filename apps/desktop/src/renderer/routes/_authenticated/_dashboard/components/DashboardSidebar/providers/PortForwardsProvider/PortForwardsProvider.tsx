@@ -1,8 +1,11 @@
 import {
 	createContext,
 	type ReactNode,
+	useCallback,
 	useContext,
+	useEffect,
 	useMemo,
+	useRef,
 	useState,
 } from "react";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -15,6 +18,9 @@ const PortForwardsContext = createContext<Map<string, PortForward> | null>(
 	null,
 );
 const PortForwardsLoadedContext = createContext(false);
+const PortForwardGetterContext = createContext<
+	(id: string) => PortForward | null
+>(() => null);
 
 /** Mirrors the main process's port-forward list; one subscription per window. */
 export function PortForwardsProvider({ children }: { children: ReactNode }) {
@@ -29,17 +35,32 @@ export function PortForwardsProvider({ children }: { children: ReactNode }) {
 		() => new Map((forwards ?? []).map((f) => [f.id, f])),
 		[forwards],
 	);
+	const latestById = useRef(byId);
+	useEffect(() => {
+		latestById.current = byId;
+	}, [byId]);
+	const getForward = useCallback(
+		(id: string) => latestById.current.get(id) ?? null,
+		[],
+	);
 	return (
 		<PortForwardsLoadedContext.Provider value={forwards !== null}>
-			<PortForwardsContext.Provider value={byId}>
-				{children}
-			</PortForwardsContext.Provider>
+			<PortForwardGetterContext.Provider value={getForward}>
+				<PortForwardsContext.Provider value={byId}>
+					{children}
+				</PortForwardsContext.Provider>
+			</PortForwardGetterContext.Provider>
 		</PortForwardsLoadedContext.Provider>
 	);
 }
 
 export function usePortForwardsLoaded(): boolean {
 	return useContext(PortForwardsLoadedContext);
+}
+
+/** Reads the list when called, so a callback that outlives its component sees the current forward. */
+export function usePortForwardGetter(): (id: string) => PortForward | null {
+	return useContext(PortForwardGetterContext);
 }
 
 /** Finds the forward for any sidebar port, or null when none runs for it. */

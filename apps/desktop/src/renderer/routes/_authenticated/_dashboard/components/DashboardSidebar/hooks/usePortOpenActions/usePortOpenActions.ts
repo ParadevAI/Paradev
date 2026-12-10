@@ -1,7 +1,11 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
+import {
+	DEFAULT_V2_USER_PREFERENCES,
+	V2_USER_PREFERENCES_ID,
+} from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import type { PortForward } from "shared/types";
 import { usePortForward } from "../../providers/PortForwardsProvider";
 import type { DashboardSidebarPort } from "../useDashboardSidebarPortsData";
@@ -37,7 +41,7 @@ export function getPortBrowserUrl(
 export function usePortOpener() {
 	const navigate = useNavigate();
 	const openUrl = electronTrpc.external.openUrl.useMutation();
-	const { preferences } = useUserPreferences();
+	const collections = useCollections();
 
 	const openExternal = (url: string) => {
 		if (!openUrl.isPending) openUrl.mutate(url);
@@ -59,15 +63,17 @@ export function usePortOpener() {
 			});
 			return;
 		}
-		if (preferences.portOpenAction === "external") {
+		const { portOpenAction } =
+			collections.userPreferences.get(V2_USER_PREFERENCES_ID) ??
+			DEFAULT_V2_USER_PREFERENCES;
+		if (portOpenAction === "external") {
 			openExternal(url);
 			return;
 		}
 		void navigateToWorkspace(port.workspaceId, navigate, {
 			search: {
 				openUrl: url,
-				openUrlTarget:
-					preferences.portOpenAction === "newTab" ? "new-tab" : "current-tab",
+				openUrlTarget: portOpenAction === "newTab" ? "new-tab" : "current-tab",
 				openUrlRequestId: crypto.randomUUID(),
 			},
 		});

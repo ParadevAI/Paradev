@@ -1,7 +1,6 @@
 import type { ForwardablePort } from "renderer/routes/_authenticated/_dashboard/hooks/useForwardCloudPort";
 import { type PortForward, portForwardId } from "shared/types";
 
-/** Marks every port it sees as offered, so a port forwarded later is never offered. */
 export function selectPortsToPrompt<T extends ForwardablePort>({
 	ports,
 	offered,

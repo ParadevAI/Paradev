@@ -214,6 +214,10 @@ msgstr "{0, plural, one {# tertunda} other {# tertunda}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# orang}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, other {# port berjalan di workspace cloud ini}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# proyek dipilih.} other {# proyek dipilih.}}"
@@ -4723,6 +4727,9 @@ msgstr "Pilih kapan Paradev memberi tahu Anda."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Pilih tempat membuka agen yang dimulai dari komentar, mode desain, dan Pages."
+
+msgid "Choose which ones to forward to this computer."
+msgstr "Pilih yang ingin diteruskan ke komputer ini."
 
 msgid "CI failed"
 msgstr "CI gagal"
@@ -19821,6 +19828,9 @@ msgstr "Tampilkan item yang terbuka"
 
 msgid "Show original"
 msgstr "Tampilkan asli"
+
+msgid "Show ports"
+msgstr "Tampilkan port"
 
 msgid "Show pull request list"
 msgstr "Tampilkan daftar pull request"

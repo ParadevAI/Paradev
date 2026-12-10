@@ -214,6 +214,10 @@ msgstr "{0, plural, one {#項待處理} other {#項待處理}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# 人}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, other {# 個連接埠正在此雲端工作區中執行}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {已選擇#個專案。} other {已選擇#個專案。}}"
@@ -4723,6 +4727,9 @@ msgstr "選擇Paradev在什麼時候通知你。"
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "選擇從留言、設計模式和 Pages 啟動的代理程式的開啟位置。"
+
+msgid "Choose which ones to forward to this computer."
+msgstr "選擇要轉送到此電腦的連接埠。"
 
 msgid "CI failed"
 msgstr "CI失敗"
@@ -19821,6 +19828,9 @@ msgstr "只顯示開啟的條目"
 
 msgid "Show original"
 msgstr "顯示原文"
+
+msgid "Show ports"
+msgstr "顯示連接埠"
 
 msgid "Show pull request list"
 msgstr "顯示拉取請求列表"

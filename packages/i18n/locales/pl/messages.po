@@ -214,6 +214,10 @@ msgstr "{0, plural, one {# oczekująca} few {# oczekujące} many {# oczekującyc
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, one {W tym obszarze roboczym w chmurze działa # port} few {W tym obszarze roboczym w chmurze działają # porty} many {W tym obszarze roboczym w chmurze działa # portów} other {W tym obszarze roboczym w chmurze działa # portu}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Wybrano # projekt.} few {Wybrano # projekty.} many {Wybrano # projektów.} other {Wybrano # projektu.}}"
@@ -4723,6 +4727,9 @@ msgstr "Wybierz, kiedy Paradev ma Cię powiadamiać."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Wybierz, gdzie otwierać agentów uruchamianych z komentarzy, trybu projektowania i Pages."
+
+msgid "Choose which ones to forward to this computer."
+msgstr "Wybierz, które przekierować na ten komputer."
 
 msgid "CI failed"
 msgstr "CI nie przeszło"
@@ -19821,6 +19828,9 @@ msgstr "Pokaż otwarte elementy"
 
 msgid "Show original"
 msgstr "Pokaż oryginał"
+
+msgid "Show ports"
+msgstr "Pokaż porty"
 
 msgid "Show pull request list"
 msgstr "Pokaż listę pull requestów"

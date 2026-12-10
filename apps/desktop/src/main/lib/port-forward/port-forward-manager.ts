@@ -50,6 +50,7 @@ export class PortForwardManager extends EventEmitter<{
 		Map<string, ForwardTarget>
 	>();
 	private readonly explicit = new Map<string, ForwardTarget>();
+	private readonly starting = new Map<string, Promise<void>>();
 
 	constructor(private readonly options: PortForwardManagerOptions) {
 		super();
@@ -71,6 +72,8 @@ export class PortForwardManager extends EventEmitter<{
 	async forward(target: ForwardTarget): Promise<PortForward[]> {
 		const id = portForwardId(target);
 		this.explicit.set(id, target);
+		const inFlight = this.starting.get(id);
+		if (inFlight) await inFlight;
 		// A window's unbound entry (busy or unreachable) restarts so it gets
 		// the explicit behaviour: a nearby free port, bound for recovery.
 		const existing = this.entries.get(id);
@@ -135,7 +138,13 @@ export class PortForwardManager extends EventEmitter<{
 		await Promise.all(
 			Array.from(union.entries())
 				.filter(([id]) => !this.entries.has(id))
-				.map(([, target]) => this.start(target)),
+				.map(([id, target]) => {
+					const started = this.start(target).finally(() => {
+						if (this.starting.get(id) === started) this.starting.delete(id);
+					});
+					this.starting.set(id, started);
+					return started;
+				}),
 		);
 		return this.list();
 	}

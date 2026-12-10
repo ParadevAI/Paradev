@@ -214,6 +214,10 @@ msgstr "{0, plural, one {# čeká} few {# čekají} many {# čeká} other {# če
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# osoba} few {# osoby} many {# osoby} other {# osob}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, one {V tomto cloudovém pracovním prostoru běží # port} few {V tomto cloudovém pracovním prostoru běží # porty} many {V tomto cloudovém pracovním prostoru běží # portu} other {V tomto cloudovém pracovním prostoru běží # portů}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Vybrán # projekt.} few {Vybrány # projekty.} many {Vybráno # projektu.} other {Vybráno # projektů.}}"
@@ -4723,6 +4727,9 @@ msgstr "Zvolte, kdy vás Paradev upozorní."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Vyberte, kde se otevřou agenti spuštění z komentářů, režimu návrhu a stránek Pages."
+
+msgid "Choose which ones to forward to this computer."
+msgstr "Vyberte, které z nich přesměrovat na tento počítač."
 
 msgid "CI failed"
 msgstr "CI selhalo"
@@ -19821,6 +19828,9 @@ msgstr "Zobrazit otevřené položky"
 
 msgid "Show original"
 msgstr "Zobrazit originál"
+
+msgid "Show ports"
+msgstr "Zobrazit porty"
 
 msgid "Show pull request list"
 msgstr "Zobrazit seznam pull requestů"

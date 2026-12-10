@@ -214,6 +214,10 @@ msgstr "{0, plural, one {#项待处理} other {#项待处理}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# 人}}"
 
+#. placeholder {0}: newPorts.length
+msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
+msgstr "{0, plural, other {# 个端口正在此云端工作区中运行}}"
+
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {已选择#个项目。} other {已选择#个项目。}}"
@@ -4723,6 +4727,9 @@ msgstr "选择Paradev在什么时候通知你。"
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "选择从评论、设计模式和 Pages 启动的智能体的打开位置。"
+
+msgid "Choose which ones to forward to this computer."
+msgstr "选择要转发到此计算机的端口。"
 
 msgid "CI failed"
 msgstr "CI失败"
@@ -19821,6 +19828,9 @@ msgstr "只显示打开的条目"
 
 msgid "Show original"
 msgstr "显示原文"
+
+msgid "Show ports"
+msgstr "显示端口"
 
 msgid "Show pull request list"
 msgstr "显示拉取请求列表"
