@@ -166,7 +166,7 @@ export function NewSessionSheet() {
 						});
 						openDesktopChatTab(client, workspaceId, sessionId);
 					},
-					() => {},
+					() => usePendingPromptsStore.getState().clear(launchId),
 				);
 				fresh = `&fresh=${terminalId}`;
 			} else {
