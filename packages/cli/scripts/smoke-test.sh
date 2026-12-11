@@ -46,6 +46,11 @@ fi
 		}
 		const entry = join(dirname(adapter), "dist/index.js");
 		if (!existsSync(entry)) throw new Error("Missing " + name + " entry: " + entry);
+		const run = require("node:child_process").spawnSync(process.execPath, [entry], {
+			input: "", encoding: "utf8", timeout: 10000,
+			env: { ...process.env, NODE_PATH: "", CODEX_PATH: "/bin/false", CLAUDE_CODE_EXECUTABLE: "/bin/false" },
+		});
+		if (run.status !== 0) throw new Error(name + " failed to load (exit " + run.status + "): " + run.stderr);
 		console.log("[smoke]", name, "OK");
 	}
 ' )
