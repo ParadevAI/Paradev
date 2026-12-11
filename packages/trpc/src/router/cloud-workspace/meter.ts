@@ -56,6 +56,7 @@ import { recordBoxStopped } from "./sandbox-sleep";
 
 const LOCK_WINDOW_MS = 30 * 60 * 1000;
 const LOCK_TTL_MS = 70 * 60 * 1000;
+const MIN_SETTLE_DELAY_MS = 1000;
 const SETTLE_LEASE_MS = 2 * 60 * 1000;
 const UNATTACHED_BOOT_GRACE_MS = 60 * 60 * 1000;
 const UNATTACHED_RETRY_S = 60;
@@ -148,7 +149,9 @@ async function reserveLock(
 		});
 	const full = await lock(reservation(memoryMb));
 	const rest = full.allowed ? 0 : remainingOf(full);
-	if (rest <= 0) return { ...full, stopAt: null };
+	if (rest < gbMinutes({ ms: MIN_SETTLE_DELAY_MS, memoryMb })) {
+		return { ...full, stopAt: null };
+	}
 	const partial = await lock(rest).catch((error) => {
 		Sentry.captureException(error, {
 			tags: { "organization.id": boot.organizationId },
@@ -543,7 +546,6 @@ async function recordUsage(
 	const { amount } = window;
 	const properties = usageProperties(boot, window.user);
 	const lockId = lockIdFor(boot.id, boot.lockSeq);
-	let releaseAfterTrack = false;
 	if (boot.lockOpen) {
 		try {
 			await autumnClient.balances.finalize(
@@ -558,8 +560,17 @@ async function recordUsage(
 				return recordSentUsage(boot, BOX_GB_MINUTES_FEATURE_ID, window);
 			}
 			if (error.statusCode >= 500) throw error;
-			releaseAfterTrack = error.body.includes("insufficient_balance");
-			if (!releaseAfterTrack) {
+			if (error.body.includes("insufficient_balance")) {
+				if (!(await releaseLock(boot))) {
+					throw new Error(
+						`[cloud-workspace/meter] lock ${lockId} not released`,
+					);
+				}
+				await db
+					.update(cloudWorkspaceBoots)
+					.set({ lockOpen: false })
+					.where(eq(cloudWorkspaceBoots.id, boot.id));
+			} else {
 				Sentry.captureException(error, {
 					tags: bootTags(boot),
 					extra: { lockId },
@@ -583,9 +594,6 @@ async function recordUsage(
 	} catch (error) {
 		if (!(error instanceof AutumnError && error.statusCode === 409))
 			throw error;
-	}
-	if (releaseAfterTrack && !(await releaseLock(boot))) {
-		throw new Error(`[cloud-workspace/meter] lock ${lockId} not released`);
 	}
 	return recordSentUsage(boot, BOX_GB_MINUTES_FEATURE_ID, window);
 }
@@ -844,9 +852,10 @@ export async function queueSettleWorkspace(
 	});
 	await Promise.all(
 		ids.map((id) =>
-			queueSettle(id).catch((error) =>
-				console.error(`[cloud-workspace/meter] could not queue ${id}`, error),
-			),
+			queueSettle(id).catch((error) => {
+				console.error(`[cloud-workspace/meter] could not queue ${id}`, error);
+				Sentry.captureException(error, { tags: { job: "settle-workspace" } });
+			}),
 		),
 	);
 }
@@ -1088,6 +1097,9 @@ export async function reconcileCloudWorkspaceUsage({
 			if (result.status === "rejected") {
 				failed += 1;
 				console.error("[cloud-workspace/meter] queue failed", result.reason);
+				Sentry.captureException(result.reason, {
+					tags: { job: "reconcile-usage" },
+				});
 			}
 		}
 	}

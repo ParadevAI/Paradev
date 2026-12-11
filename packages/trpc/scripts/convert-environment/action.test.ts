@@ -5,16 +5,44 @@ const savedBox: ActionInput = {
 	archived: false,
 	sourceKind: "fork",
 	sourceRef: "env-golden",
+	version: 1,
 	region: "iad1",
 	regionHasDrives: true,
 	liveTemplateOfGolden: false,
 	goldenPresent: true,
+	buildRunning: false,
+	anyLiveTemplate: false,
 };
 
 test.each([
 	["a saved box with its golden", {}, "CONVERT"],
 	["one saved from a drive", { sourceRef: "tpl-a-b-sfo1" }, "SKIP"],
-	["a never-built one", { sourceKind: "image" as const }, "SKIP"],
+	["a never-built one", { sourceKind: "image" as const }, "VERSION"],
+	[
+		"a never-built one already on drives",
+		{ sourceKind: "image" as const, version: 2 },
+		"SKIP",
+	],
+	[
+		"a never-built one already on drives in a region with none now",
+		{ sourceKind: "image" as const, version: 2, regionHasDrives: false },
+		"SKIP",
+	],
+	[
+		"a never-built one with a build running",
+		{ sourceKind: "image" as const, buildRunning: true },
+		"REFUSE",
+	],
+	[
+		"a never-built one an earlier build left a template drive",
+		{ sourceKind: "image" as const, anyLiveTemplate: true },
+		"REFUSE",
+	],
+	[
+		"a never-built one whose region has no agents drive",
+		{ sourceKind: "image" as const, regionHasDrives: false },
+		"REFUSE",
+	],
 	[
 		"one whose golden has a live template",
 		{ liveTemplateOfGolden: true },

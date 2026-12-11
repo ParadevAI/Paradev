@@ -196,10 +196,6 @@ msgstr "{0, plural, one {# Label} other {# Labels}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# Login} other {# Logins}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# braucht Eingabe} other {# brauchen Eingabe}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# bestanden} other {# bestanden}}"
@@ -214,10 +210,6 @@ msgstr "{0, plural, one {# ausstehend} other {# ausstehend}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# Person} other {# Personen}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {# Port läuft in diesem Cloud-Arbeitsbereich} other {# Ports laufen in diesem Cloud-Arbeitsbereich}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# Projekt ausgewählt.} other {# Projekte ausgewählt.}}"
@@ -229,10 +221,6 @@ msgstr "{0, plural, one {# Projekt} other {# Projekte}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# Pull Request} other {# Pull Requests}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# bereit} other {# bereit}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -295,18 +283,10 @@ msgstr "{0, plural, one {# Terminal läuft} other {# Terminals laufen}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# unveränderte Zeile} other {# unveränderte Zeilen}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# arbeitet} other {# arbeiten}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# Arbeitsbereich} other {# Arbeitsbereiche}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {Ein laufender Agent nutzt noch das vorherige Konto. Der Wechsel gilt nur für neue Starts.} other {# laufende Agenten nutzen noch das vorherige Konto. Der Wechsel gilt nur für neue Starts.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1494,6 +1474,9 @@ msgstr "Noch {remaining} Tokens frei"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Änderungen an # Datei rückgängig gemacht.} other {Änderungen an # Dateien rückgängig gemacht.}}"
 
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Den laufenden Agenten jetzt mit diesem Konto neu starten. Die Sitzung setzt ihre Unterhaltung fort.} other {# laufende Agenten jetzt mit diesem Konto neu starten. Jede Sitzung setzt ihre Unterhaltung fort.}}"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} von # Mitglied} other {{seatsUsed} von # Mitgliedern}}"
 
@@ -1754,9 +1737,6 @@ msgstr "<0>Nerd Fonts</0> werden empfohlen."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs.</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
 
 msgid "~{stars} projected this week"
 msgstr "~{stars} erwartet diese Woche"
@@ -4763,9 +4743,6 @@ msgstr "Wähle, wann Paradev dich anstupst."
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Wähle, wo aus Kommentaren, dem Designmodus und Pages gestartete Agenten geöffnet werden."
 
-msgid "Choose which ones to forward to this computer."
-msgstr "Wähle aus, welche du an diesen Computer weiterleiten willst."
-
 msgid "CI failed"
 msgstr "CI fehlgeschlagen"
 
@@ -5194,6 +5171,9 @@ msgstr "Cloud-Arbeitsbereich: Arbeitsspeicher voll"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Cloud-Arbeitsbereich: hohe Last"
+
+msgid "Cloud workspace: waking"
+msgstr "Cloud-Arbeitsbereich: wird aufgeweckt"
 
 msgid "Cloud workspaces"
 msgstr "Cloud-Arbeitsbereiche"
@@ -9888,9 +9868,6 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Weiterleiten"
 
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Leite ihn weiter, um ihn in einem Browser auf diesem Computer zu öffnen."
-
 msgid "Forward ports to this computer"
 msgstr "Ports an diesen Computer weiterleiten"
 
@@ -12508,6 +12485,9 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
+msgid "Make {accountLabel} the default?"
+msgstr "{accountLabel} als Standard festlegen?"
+
 msgid "Make all panes equal size"
 msgstr "Alle Bereiche gleich groß machen"
 
@@ -13314,6 +13294,9 @@ msgstr "Neu"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Neue {providerLabel}-Agenten nutzen {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Neue {providerLabel}-Agenten verwenden dieses Konto."
 
 msgid "New agent"
 msgstr "Neuer Agent"
@@ -14432,9 +14415,6 @@ msgstr "Unter {pathname} liegt nichts."
 
 msgid "Nothing needs a retry"
 msgstr "Nichts muss erneut ausgeführt werden"
-
-msgid "Nothing needs you right now"
-msgstr "Gerade braucht dich nichts"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "In den letzten 30 Tagen wurde noch nichts veröffentlicht. Dein Rang erscheint, sobald die Nutzung von diesem Rechner synchronisiert wird — Veröffentlichung als <0>{handle}</0>."
@@ -16313,12 +16293,6 @@ msgstr "Beliebte Modelle"
 msgid "Port"
 msgstr "Port"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Port {portNumber} ist auf localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Port {portNumber} läuft in diesem Cloud-Arbeitsbereich"
-
 msgid "Port label"
 msgstr "Port-Bezeichnung"
 
@@ -18038,26 +18012,17 @@ msgstr "Alle Terminals neu starten?"
 msgid "Restart and close sessions"
 msgstr "Neu starten und Sitzungen schließen"
 
-msgid "Restart and resume"
-msgstr "Neu starten und fortsetzen"
-
 msgid "Restart Browser"
 msgstr "Browser neu starten"
 
 msgid "Restart host service"
 msgstr "Host-Dienst neu starten"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Starte sie jetzt neu, um sie auf {accountLabel} umzustellen; jede Sitzung setzt ihre Unterhaltung dort fort, wo sie aufgehört hat."
-
 msgid "Restart onboarding"
 msgstr "Onboarding neu starten"
 
 msgid "Restart Paradev to apply"
 msgstr "Starte Paradev neu, um die Änderung anzuwenden"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Laufende {providerLabel}-Agenten neu starten?"
 
 msgid "Restart terminal daemon?"
 msgstr "Terminal-Daemon neu starten?"
@@ -19929,9 +19894,6 @@ msgstr "Offene Einträge anzeigen"
 msgid "Show original"
 msgstr "Original anzeigen"
 
-msgid "Show ports"
-msgstr "Ports anzeigen"
-
 msgid "Show pull request list"
 msgstr "Pull-Request-Liste anzeigen"
 
@@ -20681,6 +20643,9 @@ msgstr "Startet eine neue Agent-Sitzung mit dem jüngsten Kontext dieses Termina
 msgid "Start a new chat"
 msgstr "Neuen Chat starten"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Neuen Arbeitsbereich aus {branch} starten"
+
 msgid "Start a session"
 msgstr "Sitzung starten"
 
@@ -20873,9 +20838,6 @@ msgstr "Der Host ist weiterhin nicht erreichbar."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Wird weiter versucht. Wenn es weiter fehlschlägt, archiviere ihn und erstelle einen neuen."
-
-msgid "Still waking up…"
-msgstr "Wird noch aufgeweckt…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Läuft noch — große Repos können ein paar Minuten dauern. Du kannst weggehen; der Arbeitsbereich erscheint auf der Startseite, sobald er bereit ist."
@@ -22272,12 +22234,6 @@ msgstr "Dadurch werden die ausgewählten Arbeitsbereiche und ihre Terminals gesc
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Dadurch werden der Arbeitsbereich und seine Terminals geschlossen. Die Dateien, Branches und anderen Arbeitsbereiche des Projekts bleiben unverändert."
 
-msgid "This cloud workspace can't start"
-msgstr "Dieser Cloud-Arbeitsbereich kann nicht starten"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Dieser Cloud-Workspace wird gerade aufgeweckt. Nach Inaktivität kann das bis zu 30 Sekunden dauern."
-
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Diese Konfiguration enthält Einstellungen, die diese Version von Paradev nicht anzeigen kann, daher kann sie hier nicht bearbeitet werden. Aktualisiere Paradev oder ändere sie mit superset environments update."
 
@@ -22665,8 +22621,8 @@ msgstr "Dieser Arbeitsbereich wurde verschoben"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Dieser Arbeitsbereich-Eintrag existiert noch, aber sein Worktree-Ordner liegt nicht mehr auf diesem Host. Terminals und Dateiaktionen sind nicht verfügbar."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "Die Dateien dieses Arbeitsbereichs sind nicht mehr verfügbar, daher kann er nicht mehr starten. Archiviere ihn, um ihn zu entfernen."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "Die Dateien dieses Arbeitsbereichs konnten nicht behalten werden, daher kann er nicht mehr starten."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Der Host dieses Arbeitsbereichs kann Dateiänderungen noch nicht rückgängig machen."
@@ -24039,9 +23995,6 @@ msgstr "Wartet auf deine Eingabe"
 msgid "Waiting on background work"
 msgstr "Wartet auf Hintergrundarbeit"
 
-msgid "Waking up workspace"
-msgstr "Arbeitsbereich wird aufgeweckt"
-
 msgid "Waking up…"
 msgstr "Wacht auf…"
 
@@ -24528,6 +24481,9 @@ msgstr "Arbeitsbereichsdetails"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Arbeitsbereichsdetails in Orca, etwa Pins, Kommentare und verknüpfte Issues"
+
+msgid "Workspace files are gone"
+msgstr "Die Dateien des Arbeitsbereichs sind weg"
 
 msgid "Workspace ID copied"
 msgstr "Arbeitsbereich-ID kopiert"

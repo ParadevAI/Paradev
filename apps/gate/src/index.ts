@@ -67,7 +67,7 @@ function logLevel(status: number): "error" | "warn" | "log" {
 
 const API_TIMEOUT_MS = 75_000;
 
-const LATENCY_SAMPLE_RATE = 0.01;
+const LOG_SAMPLE_RATE = 0.01;
 
 const TRPC_PREFIX = "/trpc/";
 
@@ -126,6 +126,10 @@ async function askApi(
 	) {
 		return answer(response.status);
 	}
+	if (response.status === 404) {
+		console.warn({ event: "gate.unknown_workspace", ...context });
+		return null;
+	}
 	console.error({
 		event: "gate.api_failed",
 		...context,
@@ -156,7 +160,10 @@ export default {
 			? await verifySandboxGateTicket(env.SANDBOX_GATE_SECRET, ticket)
 			: null;
 		if (!ticket) return answer(401);
-		if (!claims) return refused("bad_ticket");
+		if (!claims) {
+			if (Math.random() < LOG_SAMPLE_RATE) return refused("bad_ticket");
+			return answer(401);
+		}
 		const context: LogContext = {
 			workspaceId: claims.workspaceId,
 			userId: claims.userId,
@@ -186,7 +193,7 @@ export default {
 		const asksApi = claims.port === SANDBOX_PORTS.hostService;
 		const webSocket =
 			request.headers.get("upgrade")?.toLowerCase() === "websocket";
-		const sampled = Math.random() < LATENCY_SAMPLE_RATE;
+		const sampled = Math.random() < LOG_SAMPLE_RATE;
 		let attempts = 0;
 		const forward = async (target: string) => {
 			const upstream = new URL(`${url.pathname}${url.search}`, target);

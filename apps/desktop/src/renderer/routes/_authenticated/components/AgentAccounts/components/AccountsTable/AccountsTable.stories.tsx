@@ -98,3 +98,44 @@ export const StaleLogin: Story = {
 		await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth);
 	},
 };
+
+const signedOutAccount: UsageAccount = {
+	...personalAccount,
+	accountKey: "signed-out",
+	email: "alex@old.example",
+	status: "signed_out",
+	windows: [],
+};
+
+const rowActions = {
+	onMakeDefault: () => {},
+	onReconnect: () => {},
+	onSwitchSignIn: null,
+	onRemove: () => {},
+	onRefresh: () => {},
+	isSwitching: false,
+	isRefreshing: false,
+};
+
+export const SwitchAndReconnect: Story = {
+	args: {
+		accounts: [workAccount, personalAccount, signedOutAccount],
+		actionsFor: () => rowActions,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getAllByRole("button", { name: "Make default" }),
+		).toHaveLength(1);
+		await expect(
+			canvas.getAllByRole("button", { name: "Reconnect" }),
+		).toHaveLength(1);
+		const defaultRow = canvas.getByText("Default").closest("[tabindex]");
+		if (!defaultRow) throw new Error("Expected the default account row");
+		await expect(
+			within(defaultRow as HTMLElement).queryByRole("button", {
+				name: "Make default",
+			}),
+		).toBeNull();
+	},
+};

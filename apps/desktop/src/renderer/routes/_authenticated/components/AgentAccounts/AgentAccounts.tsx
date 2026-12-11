@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -13,12 +13,13 @@ import {
 } from "./components/AddAccountDialog";
 import { AddApiKeyDialog } from "./components/AddApiKeyDialog";
 import { ChatgptSignInDialog } from "./components/ChatgptSignInDialog";
-import { RemoveAccountDialog } from "./components/RemoveAccountDialog";
 import {
-	RestartSessionsDialog,
-	type RestartSessionsPrompt,
-} from "./components/RestartSessionsDialog";
+	MakeDefaultDialog,
+	type MakeDefaultPrompt,
+} from "./components/MakeDefaultDialog";
+import { RemoveAccountDialog } from "./components/RemoveAccountDialog";
 import { useAgentAccountRows } from "./hooks/useAgentAccountRows";
+import { useReconnectRouterAccount } from "./hooks/useReconnectRouterAccount";
 import { useRemoveUsageAccount } from "./hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "./hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "./hooks/useSetDefaultUsageAccount";
@@ -46,6 +47,7 @@ export function AgentAccounts({
 	const [chatgptOpen, setChatgptOpen] = useState(false);
 	const [apiKeyOpen, setApiKeyOpen] = useState(false);
 	const [routerBusy, setRouterBusy] = useState(false);
+	const [preparingDefault, setPreparingDefault] = useState(false);
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
 	const removeAccount = useRemoveUsageAccount(hostUrl);
 	const { countRestartCandidates, restartMutation } =
@@ -55,8 +57,12 @@ export function AgentAccounts({
 		null,
 	);
 	const [removeTarget, setRemoveTarget] = useState<UsageAccount | null>(null);
-	const [restartPrompt, setRestartPrompt] =
-		useState<RestartSessionsPrompt | null>(null);
+	const [makeDefault, setMakeDefault] = useState<{
+		account: UsageAccount;
+		prompt: MakeDefaultPrompt;
+	} | null>(null);
+	const reconnect = useReconnectRouterAccount(hostUrl);
+	const [addAccountName, setAddAccountName] = useState<string | undefined>();
 
 	const managedAgent = isManagedAgent(agent) ? agent : null;
 	const accounts = accountsFor(agent);
@@ -83,8 +89,9 @@ export function AgentAccounts({
 		}
 	};
 	const providerLabel = QUOTA_AGENT_LABELS[agent];
-	const openAddAccount = () => {
+	const openAddAccount = (name?: string) => {
 		setSwitchTarget(null);
+		setAddAccountName(name);
 		setIsDialogOpen(true);
 	};
 
@@ -101,35 +108,64 @@ export function AgentAccounts({
 		);
 	};
 
-	const handleDefaultSwitched = async (accountLabel: string) => {
-		let candidateCount = 0;
+	const accountLabelOf = (account: UsageAccount) =>
+		account.email ?? account.label ?? account.sourceLabel;
+
+	const askMakeDefault = async (account: UsageAccount) => {
+		setPreparingDefault(true);
+		let runningCount = 0;
 		try {
 			if (managedAgent)
-				candidateCount = await countRestartCandidates(managedAgent);
+				runningCount = await countRestartCandidates(managedAgent);
 		} catch {
-			// Fall through to the plain toast.
+			// Ask without the restart choice.
 		}
-		if (candidateCount > 0) {
-			setRestartPrompt({
+		setPreparingDefault(false);
+		setMakeDefault({
+			account,
+			prompt: {
 				providerLabel,
-				accountLabel,
-				count: candidateCount,
-			});
-			return;
-		}
-		showMadeDefaultToast(accountLabel);
+				accountLabel: accountLabelOf(account),
+				runningCount,
+			},
+		});
 	};
 
-	const makeDefaultAccount = (account: UsageAccount) => {
+	const restartRunningAgents = (accountLabel: string) => {
+		if (!managedAgent) return;
+		restartMutation.mutate(
+			{ agent: managedAgent },
+			{
+				onSuccess: () => {
+					toast.success(
+						t({ message: `Restarting agents on ${accountLabel}.` }),
+						{
+							description: t({
+								message: "Each session resumes where it left off.",
+							}),
+						},
+					);
+				},
+				onError: (error) => toast.error(errorMessage(error)),
+			},
+		);
+	};
+
+	const makeDefaultAccount = (
+		account: UsageAccount,
+		restartRunning: boolean,
+	) => {
+		const accountLabel = accountLabelOf(account);
+		const onSwitched = () => {
+			if (restartRunning) restartRunningAgents(accountLabel);
+			else showMadeDefaultToast(accountLabel);
+		};
 		const id = routerAccountId(account);
 		if (id) {
 			void changeRouterAccount((client) =>
 				client.setDefault.mutate({ id }),
 			).then((changed) => {
-				if (changed)
-					void handleDefaultSwitched(
-						account.label ?? account.email ?? account.sourceLabel,
-					);
+				if (changed) onSwitched();
 			});
 			return;
 		}
@@ -139,7 +175,7 @@ export function AgentAccounts({
 			{
 				onSuccess: () => {
 					void routerQuery.invalidate();
-					void handleDefaultSwitched(account.email ?? account.sourceLabel);
+					onSwitched();
 				},
 				onError: (error) => toast.error(errorMessage(error)),
 			},
@@ -158,12 +194,39 @@ export function AgentAccounts({
 		setIsDialogOpen(true);
 	};
 
-	const invalidateRouter = routerQuery.invalidate;
-	const onChatgptSignedIn = useCallback(() => {
+	const startReconnect = (account: UsageAccount) => {
+		const id = routerAccountId(account);
+		const routerAccounts = routerQuery.data?.accounts ?? [];
+		const signedOut = routerAccounts.find((candidate) => candidate.id === id);
+		if (!signedOut) {
+			openSwitchSignIn(account);
+			return;
+		}
+		const localDefault =
+			routerQuery.data?.localDefaultAgents?.includes(agent) ?? false;
+		reconnect.start(
+			signedOut,
+			routerAccounts,
+			signedOut.isDefault && !localDefault,
+		);
+		if (signedOut.kind === "api_key") setApiKeyOpen(true);
+		else if (agent === "codex") setChatgptOpen(true);
+		else openAddAccount(signedOut.label ?? undefined);
+	};
+
+	const onRouterAccountAdded = () => {
+		void reconnect
+			.finish((account) =>
+				showMadeDefaultToast(account.email ?? account.label ?? account.hint),
+			)
+			.catch((error) => toast.error(errorMessage(error)))
+			.finally(() => void routerQuery.invalidate());
+	};
+	const onChatgptSignedIn = () => {
 		setChatgptOpen(false);
 		toast.success(t({ message: "ChatGPT account added." }));
-		void invalidateRouter();
-	}, [invalidateRouter, t]);
+		onRouterAccountAdded();
+	};
 
 	return (
 		<section className="space-y-2">
@@ -207,7 +270,7 @@ export function AgentAccounts({
 							? [
 									{
 										label: t({ message: "Claude subscription" }),
-										onSelect: openAddAccount,
+										onSelect: () => openAddAccount(),
 									},
 									{
 										label: t({ message: "API key" }),
@@ -233,26 +296,28 @@ export function AgentAccounts({
 					const id = routerAccountId(account);
 					if (id) {
 						return {
-							onMakeDefault: () => makeDefaultAccount(account),
+							onMakeDefault: () => void askMakeDefault(account),
+							onReconnect: () => startReconnect(account),
 							onSwitchSignIn: null,
 							onRemove: () => setRemoveTarget(account),
 							onRefresh: () =>
 								void changeRouterAccount((client) =>
 									client.refreshQuota.mutate({ id }),
 								),
-							isSwitching: routerBusy,
+							isSwitching: routerBusy || preparingDefault,
 							isRefreshing: routerBusy,
 						};
 					}
 					return {
-						onMakeDefault: () => makeDefaultAccount(account),
+						onMakeDefault: () => void askMakeDefault(account),
+						onReconnect: managedAgent ? () => openSwitchSignIn(account) : null,
 						onSwitchSignIn: () => openSwitchSignIn(account),
 						onRemove:
 							account.selection !== null
 								? () => setRemoveTarget(account)
 								: null,
 						onRefresh: refresh,
-						isSwitching: setDefault.isPending,
+						isSwitching: setDefault.isPending || preparingDefault,
 						isRefreshing,
 					};
 				}}
@@ -291,34 +356,13 @@ export function AgentAccounts({
 				}}
 			/>
 
-			<RestartSessionsDialog
-				prompt={restartPrompt}
-				onDecline={() => {
-					if (!restartPrompt) return;
-					const { accountLabel } = restartPrompt;
-					setRestartPrompt(null);
-					showMadeDefaultToast(accountLabel);
-				}}
-				onConfirm={() => {
-					if (!restartPrompt || !managedAgent) return;
-					const { accountLabel } = restartPrompt;
-					setRestartPrompt(null);
-					restartMutation.mutate(
-						{ agent: managedAgent },
-						{
-							onSuccess: () => {
-								toast.success(
-									t({ message: `Restarting agents on ${accountLabel}.` }),
-									{
-										description: t({
-											message: "Each session resumes where it left off.",
-										}),
-									},
-								);
-							},
-							onError: (error) => toast.error(errorMessage(error)),
-						},
-					);
+			<MakeDefaultDialog
+				prompt={makeDefault?.prompt ?? null}
+				onCancel={() => setMakeDefault(null)}
+				onConfirm={(restartRunning) => {
+					if (!makeDefault) return;
+					setMakeDefault(null);
+					makeDefaultAccount(makeDefault.account, restartRunning);
 				}}
 			/>
 
@@ -326,7 +370,10 @@ export function AgentAccounts({
 				<ChatgptSignInDialog
 					hostUrl={hostUrl}
 					open={chatgptOpen}
-					onOpenChange={setChatgptOpen}
+					onOpenChange={(open) => {
+						setChatgptOpen(open);
+						if (!open) reconnect.cancel();
+					}}
 					onSignedIn={onChatgptSignedIn}
 				/>
 			)}
@@ -336,8 +383,11 @@ export function AgentAccounts({
 					agent={agent}
 					providerLabel={agent === "agy" ? "Gemini" : providerLabel}
 					open={apiKeyOpen}
-					onOpenChange={setApiKeyOpen}
-					onAdded={() => void routerQuery.invalidate()}
+					onOpenChange={(open) => {
+						setApiKeyOpen(open);
+						if (!open) reconnect.cancel();
+					}}
+					onAdded={onRouterAccountAdded}
 				/>
 			)}
 
@@ -346,12 +396,19 @@ export function AgentAccounts({
 					open={isDialogOpen}
 					onOpenChange={(open) => {
 						setIsDialogOpen(open);
-						if (!open) setSwitchTarget(null);
+						if (!open) {
+							setSwitchTarget(null);
+							reconnect.cancel();
+						}
 					}}
 					agent={managedAgent}
 					switchTarget={switchTarget}
+					defaultName={addAccountName}
 					hostUrl={hostUrl}
-					onAccountAdded={refresh}
+					onAccountAdded={() => {
+						refresh();
+						onRouterAccountAdded();
+					}}
 					cloudEnabled={cloudEnabled}
 				/>
 			)}

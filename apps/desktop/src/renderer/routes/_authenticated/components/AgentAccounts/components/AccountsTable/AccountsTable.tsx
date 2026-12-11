@@ -20,6 +20,7 @@ import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { QuotaAgent } from "../../utils/visibleQuotaAgents";
 import { AccountRow, type AccountRowActions } from "./components/AccountRow";
 import { quotaColumns } from "./utils/quotaColumns";
+import { rowButton } from "./utils/rowButton";
 
 export function AccountsTable({
 	agent,
@@ -55,7 +56,12 @@ export function AccountsTable({
 		account,
 		actions: actionsFor?.(account),
 	}));
-	const gridTemplate = `minmax(0,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem 3.5rem`;
+	const actionsWidth = rows.some(
+		({ account, actions }) => rowButton(account, actions) !== null,
+	)
+		? "10rem"
+		: "3.5rem";
+	const gridTemplate = `minmax(8rem,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem ${actionsWidth}`;
 
 	useEffect(() => {
 		if (!focusedAccountKey || focusedOnce.current === focusedAccountKey) return;
@@ -74,7 +80,7 @@ export function AccountsTable({
 		});
 
 	return (
-		<div className="overflow-hidden rounded-lg border">
+		<div className="overflow-x-auto rounded-lg border">
 			<div className="flex items-center justify-between gap-3 border-b px-3 py-2">
 				<span className="text-xs font-medium">
 					{t({

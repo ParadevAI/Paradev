@@ -45,6 +45,7 @@ let restError: Error | null;
 let finalizeError: Error | null;
 let duringFinalize: () => void;
 let trackError: Error | null;
+let duringTrack: (value: number) => void;
 let renewalError: Error | null;
 let writes: Record<string, unknown>[];
 let autumnCalls: { method: string; params: unknown; headers?: unknown }[];
@@ -60,6 +61,7 @@ let insertError: Error | null;
 let usageRowError: Error | null;
 let reported: unknown[];
 let queuedSettles: string[];
+let queueError: Error | null;
 let listed: BoxSession[];
 type UsageEvent = {
 	featureId: string;
@@ -190,6 +192,7 @@ stub(jobs, {
 		delaySeconds?: number;
 		body: { bootId: string };
 	}) => {
+		if (queueError) throw queueError;
 		delayedSettles.push(job.delaySeconds ?? 0);
 		queuedSettles.push(job.body.bootId);
 	},
@@ -223,6 +226,7 @@ stub(autumnClient, {
 		autumnCalls.push({ method: "track", params, headers: options?.headers });
 		if (trackError) throw trackError;
 		const track = params as Parameters<typeof autumnClient.track>[0];
+		duringTrack(track.value ?? 1);
 		if (usageEvents && track.featureId) {
 			usageEvents.push({
 				featureId: track.featureId,
@@ -318,6 +322,7 @@ beforeEach(() => {
 	finalizeError = null;
 	duringFinalize = () => {};
 	trackError = null;
+	duringTrack = () => {};
 	renewalError = null;
 	writes = [];
 	autumnCalls = [];
@@ -336,6 +341,7 @@ beforeEach(() => {
 	usageRowError = null;
 	reported = [];
 	queuedSettles = [];
+	queueError = null;
 	listed = [];
 	usageEvents = null;
 	reservations = new Map();
@@ -593,6 +599,11 @@ describe("settleBoot", () => {
 	test.each([
 		["nothing is left", 0, false],
 		["another box took the rest first", 20 * 16, true],
+		[
+			"less than a second is left",
+			gbMinutes({ ms: 500, memoryMb: 16_384 }),
+			false,
+		],
 	])("a refused box is stopped at once when %s, and recorded asleep for the session it stopped", async (_, left, taken) => {
 		renewalAllowed = false;
 		remaining = left;
@@ -626,35 +637,35 @@ describe("settleBoot", () => {
 		expect(stopped).toEqual(["ws-box"]);
 	});
 
-	test("minutes above the hold with nothing else free are tracked in full, then the lock is released", async () => {
-		const insufficient = autumnError(
-			400,
-			'{"code":"insufficient_balance","message":"Insufficient balance"}',
-		);
+	test("a box holding the last of the balance is stopped at its next settle, not held again", async () => {
+		const held = gbMinutes({ ms: 100, memoryMb: 16_384 });
+		renewalAllowed = false;
 		duringFinalize = () => {
+			const last = autumnCalls.at(-1)?.params as { action: string };
 			finalizeError =
-				autumnCalls.filter((call) => call.method === "finalize").length === 1
-					? insufficient
+				last.action === "confirm"
+					? autumnError(
+							400,
+							'{"code":"insufficient_balance","message":"Insufficient balance"}',
+						)
 					: null;
+			if (last.action === "release") remaining += held;
 		};
-		await settleBoot("boot_1");
+		duringTrack = (value) => {
+			remaining = Math.max(0, remaining - value);
+		};
+		expect(await settleBoot("boot_1")).toBe("stopped");
 		expect(
 			autumnCalls
 				.filter((call) => call.method !== "check")
-				.map((call) => [call.method, call.params, call.headers]),
+				.map((call) => [call.method, call.params]),
 		).toMatchObject([
-			["finalize", { lockId: "boot_1:0", action: "confirm" }, {}],
-			[
-				"track",
-				{
-					featureId: "box_gb_minutes",
-					value: expect.closeTo(160, 0),
-					overageBehavior: "overflow",
-				},
-				{ "Idempotency-Key": `boot_1:0:track:${NOW - 10 * MINUTE}` },
-			],
-			["finalize", { lockId: "boot_1:0", action: "release" }, undefined],
+			["finalize", { lockId: "boot_1:0", action: "confirm" }],
+			["finalize", { lockId: "boot_1:0", action: "release" }],
+			["track", { value: expect.closeTo(160, 0), overageBehavior: "overflow" }],
 		]);
+		expect(stopped).toEqual(["ws-box"]);
+		expect(delayedSettles).toEqual([]);
 		expect(reported).toEqual([]);
 	});
 
@@ -838,6 +849,15 @@ describe("the reconcile queues a settle for every open boot", () => {
 		).toEqual({ adopted: 0, queued: 3, failed: 0 });
 		expect(queuedSettles).toEqual(["boot_1", "boot_2", "boot_3"]);
 		expect(delayedSettles).toEqual([0, 0, 0]);
+	});
+
+	test("a settle that cannot be queued is counted and reported", async () => {
+		openBoots = [{ ...boot, id: "boot_1" }];
+		queueError = new Error("queue down");
+		expect(
+			await reconcileCloudWorkspaceUsage({ billingEnabled: true }),
+		).toEqual({ adopted: 0, queued: 0, failed: 1 });
+		expect(reported).toContain(queueError);
 	});
 });
 

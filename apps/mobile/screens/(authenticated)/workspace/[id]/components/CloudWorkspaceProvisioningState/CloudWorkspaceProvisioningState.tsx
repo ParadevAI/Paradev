@@ -1,18 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import {
-	isArchivedCloudWorkspaceStatus,
-	isLiveCloudWorkspaceStatus,
-} from "@superset/shared/cloud-workspace-status";
-import {
 	AlertCircle,
 	Archive,
 	ArchiveRestore,
 	Check,
-	GitBranch,
-	type LucideIcon,
 } from "lucide-react-native";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -21,6 +15,13 @@ import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { cn } from "@/lib/utils";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
+import { WorkspaceWaitState } from "../WorkspaceWaitState";
+import { ArchiveWorkspaceButton } from "./components/ArchiveWorkspaceButton";
+import { BranchLine } from "./components/BranchLine";
+import { CloudWorkspaceFilesGoneState } from "./components/CloudWorkspaceFilesGoneState";
+import { Frame } from "./components/Frame";
+import { Heading } from "./components/Heading";
+import { cloudWaitView } from "./utils/cloudWaitView";
 
 /**
  * A warm sandbox is up in a second or two; the first ones after an image
@@ -34,9 +35,8 @@ const STUCK_AFTER_SECONDS = 45;
  *
  * The screen is opened the moment the row exists, so this — not a toast, and
  * not the host-offline placeholder — is where the sandbox coming up is
- * visible. Its steps are read off the row's status and whether the sandbox
- * has answered, never a timer, so they can't claim progress that hasn't
- * happened.
+ * visible. Its steps are read off the row's status, never a timer, so they
+ * can't claim progress that hasn't happened.
  */
 export function CloudWorkspaceProvisioningState({
 	cloud,
@@ -51,26 +51,20 @@ export function CloudWorkspaceProvisioningState({
 	const { t } = useLingui();
 	const elapsed = useElapsedSeconds();
 
-	if (isArchivedCloudWorkspaceStatus(cloud.status)) {
-		return <CloudWorkspaceArchivedState cloud={cloud} />;
-	}
-	if (cloud.status === "failed") {
-		return <CloudWorkspaceFailedState cloud={cloud} />;
-	}
 	// A booting sandbox fails its first requests too; only a stuck one is unreachable.
-	if (
-		isLiveCloudWorkspaceStatus(cloud.status) &&
-		unreachable &&
-		elapsed >= STUCK_AFTER_SECONDS
-	) {
+	const view = cloudWaitView({
+		status: cloud.status,
+		failureReason: cloud.failureReason,
+		unreachable,
+		stuck: elapsed >= STUCK_AFTER_SECONDS,
+	});
+	if (view === "archived") return <CloudWorkspaceArchivedState cloud={cloud} />;
+	if (view === "files-gone")
+		return <CloudWorkspaceFilesGoneState cloud={cloud} />;
+	if (view === "failed") return <CloudWorkspaceFailedState cloud={cloud} />;
+	if (view === "unreachable")
 		return <CloudWorkspaceUnreachableState cloud={cloud} onRetry={onRetry} />;
-	}
-
-	// `ready` means the provider handed back a preview URL, which is a step
-	// short of host-service answering on it. Until the sandbox serves the
-	// workspace this screen keeps rendering, so the second step is the honest
-	// place to be.
-	const sandboxReady = cloud.status !== "provisioning";
+	if (view === "wait") return <WorkspaceWaitState />;
 
 	return (
 		<Frame icon={CloudIcon} iconClassName="text-muted-foreground">
@@ -88,13 +82,13 @@ export function CloudWorkspaceProvisioningState({
 					label={t({
 						message: "Creating sandbox",
 					})}
-					state={sandboxReady ? "done" : "active"}
+					state="active"
 				/>
 				<StepRow
 					label={t({
 						message: "Connecting to the workspace",
 					})}
-					state={sandboxReady ? "active" : "pending"}
+					state="pending"
 				/>
 			</View>
 			<Text className="text-muted-foreground/80 font-mono text-[11px] tabular-nums">
@@ -201,86 +195,6 @@ function CloudWorkspaceUnreachableState({
 				<ArchiveWorkspaceButton workspaceId={cloud.id} />
 			</View>
 		</Frame>
-	);
-}
-
-function ArchiveWorkspaceButton({ workspaceId }: { workspaceId: string }) {
-	const { t } = useLingui();
-	const { archive } = useCloudWorkspaceActions();
-
-	return (
-		<Button
-			variant="secondary"
-			onPress={() =>
-				void archive(workspaceId).catch(() =>
-					Alert.alert(t({ message: "Archive failed" })),
-				)
-			}
-		>
-			<Text>
-				<Trans>Archive workspace</Trans>
-			</Text>
-		</Button>
-	);
-}
-
-function Frame({
-	icon,
-	iconClassName,
-	children,
-}: {
-	icon: LucideIcon;
-	iconClassName: string;
-	children: ReactNode;
-}) {
-	return (
-		<View className="flex-1 items-center justify-center px-8">
-			<View className="w-full max-w-md items-center gap-5">
-				<Icon
-					as={icon}
-					className={cn("size-12", iconClassName)}
-					strokeWidth={1.25}
-				/>
-				{children}
-			</View>
-		</View>
-	);
-}
-
-function Heading({ title, name }: { title: string; name: string }) {
-	const { t } = useLingui();
-	return (
-		<View className="items-center gap-1">
-			<Text className="text-center text-lg font-semibold">{title}</Text>
-			<Text
-				className="text-muted-foreground text-center text-[15px]"
-				numberOfLines={1}
-			>
-				{name ||
-					t({
-						message: "Untitled workspace",
-					})}
-			</Text>
-		</View>
-	);
-}
-
-function BranchLine({ branch }: { branch: string }) {
-	if (!branch) return null;
-	return (
-		<View className="flex-row items-center gap-1.5">
-			<Icon
-				as={GitBranch}
-				className="text-muted-foreground/80 size-3 shrink-0"
-				strokeWidth={2}
-			/>
-			<Text
-				className="text-muted-foreground shrink font-mono text-xs"
-				numberOfLines={1}
-			>
-				{branch}
-			</Text>
-		</View>
 	);
 }
 

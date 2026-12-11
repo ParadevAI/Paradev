@@ -30,7 +30,7 @@ export function routedRouterAccount(
 	return usable.find((account) => account.isDefault) ?? usable[0] ?? null;
 }
 
-/** One list with one default: a router account, unless none works or the person made a local login the default. */
+/** One list with one default: the account launches actually use, a local login when none works or the person chose it. */
 export function mergeRouterAccounts(
 	agent: AccountAgent,
 	routerAccounts: RouterAccount[],
@@ -38,8 +38,8 @@ export function mergeRouterAccounts(
 	localDefault: boolean,
 ): UsageAccount[] {
 	const own = routerAccounts.filter((account) => account.agent === agent);
-	const isRouted =
-		routedRouterAccount(agent, routerAccounts, localDefault) !== null;
+	const routedId =
+		routedRouterAccount(agent, routerAccounts, localDefault)?.id ?? null;
 	const routed = own
 		.sort((a, b) => a.priority - b.priority)
 		.map((account): UsageAccount => {
@@ -65,14 +65,14 @@ export function mergeRouterAccounts(
 				creditsBalance: null,
 				extraUsage: null,
 				selection: null,
-				isDefault: isRouted && account.isDefault,
+				isDefault: account.id === routedId,
 				fetchedAt,
 			};
 		});
 	return [
 		...routed,
 		...localAccounts.map((account) =>
-			isRouted ? { ...account, isDefault: false } : account,
+			routedId ? { ...account, isDefault: false } : account,
 		),
 	];
 }

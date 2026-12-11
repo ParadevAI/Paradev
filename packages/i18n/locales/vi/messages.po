@@ -196,10 +196,6 @@ msgstr "{0, plural, other {# nhãn}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# đăng nhập} other {# đăng nhập}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# cần nhập thêm} other {# cần nhập thêm}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# đã qua} other {# đã qua}}"
@@ -214,10 +210,6 @@ msgstr "{0, plural, one {# đang chờ} other {# đang chờ}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# người}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, other {# cổng đang chạy trong không gian làm việc đám mây này}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Đã chọn # dự án.} other {Đã chọn # dự án.}}"
@@ -229,10 +221,6 @@ msgstr "{0, plural, one {# dự án} other {# dự án}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, other {# pull request}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# sẵn sàng} other {# sẵn sàng}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -295,18 +283,10 @@ msgstr "{0, plural, other {# terminal đang chạy}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {# dòng không thay đổi}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# đang chạy} other {# đang chạy}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# workspace} other {# workspace}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {# agent đang chạy vẫn dùng tài khoản trước. Việc chuyển chỉ áp dụng cho lần khởi chạy mới.} other {# agent đang chạy vẫn dùng tài khoản trước. Việc chuyển chỉ áp dụng cho lần khởi chạy mới.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1494,6 +1474,9 @@ msgstr "Còn {remaining} token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} other {Đã hoàn tác thay đổi ở # tệp.}}"
 
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, other {Khởi động lại # agent đang chạy trên tài khoản này ngay bây giờ. Mỗi phiên sẽ tiếp tục cuộc trò chuyện.}}"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {{seatsUsed}/# thành viên}}"
 
@@ -1754,9 +1737,6 @@ msgstr "Khuyến nghị dùng <0>Nerd Fonts</0>."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} giây"
 
 msgid "~{stars} projected this week"
 msgstr "dự kiến ~{stars} tuần này"
@@ -4763,9 +4743,6 @@ msgstr "Chọn khi nào Paradev báo cho bạn."
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Chọn nơi mở tác nhân được khởi chạy từ bình luận, chế độ thiết kế và Pages."
 
-msgid "Choose which ones to forward to this computer."
-msgstr "Chọn những cổng cần chuyển tiếp đến máy tính này."
-
 msgid "CI failed"
 msgstr "CI thất bại"
 
@@ -5194,6 +5171,9 @@ msgstr "Workspace cloud: hết bộ nhớ"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Workspace cloud: tải cao"
+
+msgid "Cloud workspace: waking"
+msgstr "Workspace cloud: đang đánh thức"
 
 msgid "Cloud workspaces"
 msgstr "Không gian làm việc đám mây"
@@ -9888,9 +9868,6 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Chuyển tiếp"
 
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Chuyển tiếp để mở trong trình duyệt trên máy tính này."
-
 msgid "Forward ports to this computer"
 msgstr "Chuyển tiếp cổng đến máy tính này"
 
@@ -12508,6 +12485,9 @@ msgstr "Đỏ tía"
 msgid "Main"
 msgstr "Main"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Đặt {accountLabel} làm mặc định?"
+
 msgid "Make all panes equal size"
 msgstr "Làm mọi khung bằng nhau"
 
@@ -13314,6 +13294,9 @@ msgstr "Mới"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Các agent {providerLabel} mới sẽ dùng {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Các agent {providerLabel} mới sẽ dùng tài khoản này."
 
 msgid "New agent"
 msgstr "Agent mới"
@@ -14432,9 +14415,6 @@ msgstr "Không có gì ở {pathname}."
 
 msgid "Nothing needs a retry"
 msgstr "Không có gì cần chạy lại"
-
-msgid "Nothing needs you right now"
-msgstr "Hiện không có gì cần bạn"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Chưa có gì được công khai trong 30 ngày qua. Thứ hạng của bạn sẽ xuất hiện khi dữ liệu sử dụng từ máy này đồng bộ, công khai dưới tên <0>{handle}</0>."
@@ -16313,12 +16293,6 @@ msgstr "Mô hình phổ biến"
 msgid "Port"
 msgstr "Cổng"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Cổng {portNumber} ở localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Cổng {portNumber} đang chạy trong không gian làm việc đám mây này"
-
 msgid "Port label"
 msgstr "Nhãn cổng"
 
@@ -18038,26 +18012,17 @@ msgstr "Khởi động lại toàn bộ terminal?"
 msgid "Restart and close sessions"
 msgstr "Khởi động lại và đóng các phiên"
 
-msgid "Restart and resume"
-msgstr "Khởi động lại và tiếp tục"
-
 msgid "Restart Browser"
 msgstr "Khởi động lại trình duyệt"
 
 msgid "Restart host service"
 msgstr "Khởi động lại dịch vụ host"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Khởi động lại ngay để chuyển sang {accountLabel}; mỗi phiên sẽ tiếp tục cuộc trò chuyện từ chỗ đang dở."
-
 msgid "Restart onboarding"
 msgstr "Bắt đầu lại phần hướng dẫn"
 
 msgid "Restart Paradev to apply"
 msgstr "Khởi động lại Paradev để áp dụng"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Khởi động lại các agent {providerLabel} đang chạy?"
 
 msgid "Restart terminal daemon?"
 msgstr "Khởi động lại daemon terminal?"
@@ -19929,9 +19894,6 @@ msgstr "Chỉ hiện mục đang mở"
 msgid "Show original"
 msgstr "Xem bản gốc"
 
-msgid "Show ports"
-msgstr "Hiện các cổng"
-
 msgid "Show pull request list"
 msgstr "Hiện danh sách pull request"
 
@@ -20681,6 +20643,9 @@ msgstr "Bắt đầu một phiên agent mới với ngữ cảnh gần đây c�
 msgid "Start a new chat"
 msgstr "Bắt đầu trò chuyện mới"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Bắt đầu workspace mới từ {branch}"
+
 msgid "Start a session"
 msgstr "Bắt đầu một phiên"
 
@@ -20873,9 +20838,6 @@ msgstr "Vẫn không thể kết nối tới host."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Vẫn đang thử. Nếu tiếp tục lỗi, hãy lưu trữ nó và tạo cái mới."
-
-msgid "Still waking up…"
-msgstr "Vẫn đang đánh thức…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Vẫn đang xử lý — repo lớn có thể mất vài phút. Bạn có thể rời đi; workspace sẽ xuất hiện ở Trang chủ khi sẵn sàng."
@@ -22272,12 +22234,6 @@ msgstr "Thao tác này đóng các workspace đã chọn và terminal của chú
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Thao tác này đóng workspace và các terminal của nó. Tệp, nhánh và các workspace khác của dự án vẫn giữ nguyên."
 
-msgid "This cloud workspace can't start"
-msgstr "Không thể khởi động workspace cloud này"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Không gian làm việc đám mây này đang được đánh thức, có thể mất tới 30 giây sau một thời gian không hoạt động."
-
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Cấu hình này có các thiết lập mà phiên bản Paradev này không hiển thị được, nên không thể sửa ở đây. Hãy cập nhật Paradev, hoặc thay đổi bằng superset environments update."
 
@@ -22665,8 +22621,8 @@ msgstr "Không gian làm việc này đã được chuyển"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Bản ghi workspace này vẫn còn, nhưng thư mục worktree của nó không còn trên host này. Terminal và các thao tác với tệp không dùng được."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "Các tệp của workspace này không còn nữa, nên không thể khởi động lại. Hãy lưu trữ để gỡ nó."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "Không thể giữ lại các tệp của workspace này nên nó không thể khởi động lại."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Máy chủ của workspace này chưa thể hoàn tác thay đổi tệp."
@@ -24039,9 +23995,6 @@ msgstr "Đang chờ bạn phản hồi"
 msgid "Waiting on background work"
 msgstr "Đang chờ tác vụ nền"
 
-msgid "Waking up workspace"
-msgstr "Đang đánh thức workspace"
-
 msgid "Waking up…"
 msgstr "Đang thức dậy…"
 
@@ -24528,6 +24481,9 @@ msgstr "Chi tiết workspace"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Chi tiết workspace trong Orca, như ghim, bình luận và issue đã liên kết"
+
+msgid "Workspace files are gone"
+msgstr "Các tệp của workspace không còn nữa"
 
 msgid "Workspace ID copied"
 msgstr "Đã sao chép ID workspace"

@@ -19,6 +19,7 @@ import {
 	recordBootStamp,
 	startSandboxBoxLogForward,
 } from "./runtime/boot-stamps";
+import { boxLogsRunning } from "./runtime/box-logs";
 import { readSandboxBoxResources } from "./runtime/box-resources";
 import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
@@ -33,7 +34,7 @@ import { startVitalsLog } from "./runtime/vitals";
 import { detachFromLaunchDirectory } from "./runtime/working-directory";
 import { installProcessSafetyNet, installUpgradeSocketGuard } from "./safety";
 import { configureSelfUpdater } from "./self-update";
-import { boxLogsEnabled, captureFatalStartupError, initSentry } from "./sentry";
+import { captureFatalStartupError, initSentry } from "./sentry";
 import { startTerminalBaseEnvResolution } from "./terminal/env";
 import { startTerminalReaper } from "./terminal/reaper";
 import { startRouterAccountSync } from "./trpc/router/agent-router";
@@ -216,7 +217,7 @@ async function main(): Promise<void> {
 				hostSecret: env.HOST_SERVICE_SECRET,
 				read: readSandboxBoxResources,
 			});
-			if (boxLogsEnabled()) {
+			if (boxLogsRunning()) {
 				startSandboxBoxLogForward({
 					files: [
 						{ path: SANDBOX_PATHS.bootLog, source: "boot" },

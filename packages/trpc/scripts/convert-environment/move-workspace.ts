@@ -301,6 +301,7 @@ async function move(id: string): Promise<number> {
 			.make(() =>
 				createScratch({
 					name: src,
+					runPrefix: run.prefix,
 					golden: row.providerSandboxId,
 					region,
 					mounts: driveMount(drive),
@@ -339,7 +340,8 @@ async function move(id: string): Promise<number> {
 			tag ? cached("new", tag) : bootBase("new"),
 			cached("base", digest),
 		]);
-		const { moved, packages, dropped } = await moveOnto(src, old, today, false);
+		const moveResult = await moveOnto(src, old, today, facts, false);
+		const { moved, packages, dropped, accounts } = moveResult;
 		Object.assign(line, {
 			upperPaths: moved.diff.upperPaths,
 			upper: moved.upper,
@@ -353,6 +355,7 @@ async function move(id: string): Promise<number> {
 			`  move      wake bundle ${wakeBundle.slice(0, 12)}  ${moved.seconds} s  ${moved.diff.upperPaths} paths  ${moved.diff.whiteouts} whiteouts  upper ${moved.upper} on fork and drive`,
 		);
 		log(`  not copied ${moved.diff.notCopied.join(" ")}`);
+		log(`  home      re-copied ${moveResult.recopied}`);
 		log(
 			`  bundle links left to the image: ${moved.diff.bundleLinks.join(" ") || "none"}`,
 		);
@@ -361,9 +364,10 @@ async function move(id: string): Promise<number> {
 			chk: name("chk"),
 			base: await base(wakeBundle, true),
 			imageDigest: today.digest,
-			facts,
+			facts: moveResult.facts,
 			packages,
 			dropped,
+			accounts,
 		});
 		log(
 			`  checks    ${checks.map((c) => `${c.name} ${c.pass ? "PASS" : "FAIL"} ${c.detail}`.trim()).join("  ")}`,
@@ -371,6 +375,10 @@ async function move(id: string): Promise<number> {
 		log(
 			`  conflicts ${moved.diff.conflicts.length}  ${moved.diff.conflicts.join("  ")}`,
 		);
+		if (moved.diff.accountsMerged.length)
+			log(`  accounts  merged ${moved.diff.accountsMerged.join(" ")}`);
+		if (moved.diff.goldenTrees.length)
+			log(`  trees     from the golden ${moved.diff.goldenTrees.join(" ")}`);
 		line.checks = `${checks.filter((c) => c.pass).length}/${checks.length}`;
 		line.failed = checks.filter((c) => !c.pass).map((c) => c.name);
 		verdict = !checks.every((c) => c.pass)

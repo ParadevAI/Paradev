@@ -54,6 +54,7 @@ import {
 	pruneGoldens,
 	recordTemplateSave,
 	restoreGolden,
+	shownInHistory,
 	startEnvironmentBuild,
 	templateBoxName,
 	undeletedGoldens,
@@ -477,7 +478,7 @@ export const environmentRouter = {
 				throw primaryNotIncluded();
 			}
 			const region = input.region ?? regionForRequest(ctx.headers);
-			const version = await newEnvironmentVersion(input.organizationId, region);
+			const version = await newEnvironmentVersion(region);
 			const [row] = await dbWs.transaction(async (tx) => {
 				await assertEnvironmentCapacityLocked(tx, input.organizationId, limit);
 				const bundleSha = await currentBundleSha();
@@ -736,7 +737,7 @@ export const environmentRouter = {
 				primaryRepositoryId,
 				version: copy.templateDrive
 					? DRIVE_VERSION
-					: await newEnvironmentVersion(workspace.organizationId, copy.region),
+					: await newEnvironmentVersion(copy.region),
 			};
 			const row = await dbWs
 				.transaction(async (tx) => {
@@ -913,7 +914,12 @@ export const environmentRouter = {
 			const rows = await db
 				.select()
 				.from(environmentBuilds)
-				.where(eq(environmentBuilds.environmentId, environment.id))
+				.where(
+					and(
+						eq(environmentBuilds.environmentId, environment.id),
+						shownInHistory,
+					),
+				)
 				.orderBy(desc(environmentBuilds.startedAt), desc(environmentBuilds.id))
 				.limit(input.limit ?? 20);
 			const kept = keptGoldenRefs(

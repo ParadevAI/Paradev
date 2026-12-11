@@ -602,6 +602,57 @@ jobs:
             --env AUTUMN_SECRET_KEY=$AUTUMN_SECRET_KEY \
             --env SERVER_ANTHROPIC_API_KEY=$SERVER_ANTHROPIC_API_KEY
 
+  submit-indexnow:
+    name: Submit Marketing URLs to IndexNow
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: deploy-marketing
+    if: github.ref == 'refs/heads/main'
+    continue-on-error: true
+    # One at a time: each run submits what changed since the state the last
+    # one saved.
+    concurrency:
+      group: production-indexnow
+      cancel-in-progress: false
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          sparse-checkout: apps/marketing
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: .bun-version
+
+      # The URLs already submitted, with the day each last changed. This runs
+      # on every push to main, and IndexNow asks for changed URLs only. With
+      # no state (the first run, or an evicted cache) the whole sitemap goes.
+      - name: Restore submitted URLs
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: apps/marketing/.indexnow-state.json
+          key: indexnow-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-state-
+
+      - name: Submit changed URLs to IndexNow
+        working-directory: apps/marketing
+        shell: bash
+        run: |
+          if ! timeout 120 bun run indexnow --state .indexnow-state.json; then
+            echo "::warning title=IndexNow submission failed::The marketing deploy is live. The next deploy submits these URLs again."
+            exit 1
+          fi
+
+      - name: Save submitted URLs
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: apps/marketing/.indexnow-state.json
+          key: indexnow-state-${{ github.run_id }}-${{ github.run_attempt }}
+
   # Every relay deploy restarts every Durable Object, which drops the control
   # socket of every connected host at once. Only deploy when the push touches
   # something the relay bundle is built from.
@@ -963,6 +1014,11 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        # The docs build dates each page from git history. In a shallow
+        # clone it gives no date, so the sitemap loses every lastmod.
+        with:
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Setup Bun
         id: setup-bun

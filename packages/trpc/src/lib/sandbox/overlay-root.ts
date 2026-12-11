@@ -1,39 +1,45 @@
 import * as Sentry from "@sentry/core";
 import { DRIVE_VERSION, FIRST_VERSION } from "@superset/db/schema";
-import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { sandboxAgentToolsDrive } from "@superset/shared/sandbox/contract";
 import { currentBundleSha } from "../../router/environment/current-bundle";
-import { posthog } from "../analytics";
-import { organizationFlagEnabled } from "../feature-flags";
 import { findDrive } from "./vercel";
+
+const DRIVE_LOOKUP_TIMEOUT_MS = 3_000;
 
 /**
  * A region has drives once the release published its agents drive for today's
  * bundle; template and workspace drives are made in the environment's region.
  */
-export async function regionHasDrives(region: string): Promise<boolean> {
+export async function regionHasDrives(
+	region: string,
+	timeoutMs = DRIVE_LOOKUP_TIMEOUT_MS,
+): Promise<boolean> {
+	const signal = AbortSignal.timeout(timeoutMs);
+	const timedOut = new Promise<never>((_, reject) =>
+		signal.addEventListener("abort", () => reject(signal.reason), {
+			once: true,
+		}),
+	);
 	try {
-		return (
-			(await findDrive(
-				sandboxAgentToolsDrive(region, await currentBundleSha()),
-			)) !== null
-		);
+		const drive = await Promise.race([
+			currentBundleSha().then((sha) =>
+				findDrive(sandboxAgentToolsDrive(region, sha), signal),
+			),
+			timedOut,
+		]);
+		return drive !== null;
 	} catch (error) {
 		Sentry.captureException(error, { tags: { region } });
 		return false;
 	}
 }
 
-/** The version a new environment records. The only read of the flag, so an existing environment keeps its version. */
+/** The version a new environment records: drives wherever the region has them. */
 export async function newEnvironmentVersion(
-	organizationId: string,
 	region: string,
+	timeoutMs?: number,
 ): Promise<number> {
-	const drives =
-		(await organizationFlagEnabled(
-			posthog,
-			FEATURE_FLAGS.SANDBOX_OVERLAY_ROOT,
-			organizationId,
-		)) && (await regionHasDrives(region));
-	return drives ? DRIVE_VERSION : FIRST_VERSION;
+	return (await regionHasDrives(region, timeoutMs))
+		? DRIVE_VERSION
+		: FIRST_VERSION;
 }

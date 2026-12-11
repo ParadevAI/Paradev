@@ -196,10 +196,6 @@ msgstr "{0, plural, other {# 个标签}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#项登录信息} other {#项登录信息}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {#个需要输入} other {#个需要输入}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {#项通过} other {#项通过}}"
@@ -214,10 +210,6 @@ msgstr "{0, plural, one {#项待处理} other {#项待处理}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# 人}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, other {# 个端口正在此云端工作区中运行}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {已选择#个项目。} other {已选择#个项目。}}"
@@ -229,10 +221,6 @@ msgstr "{0, plural, one {# 个项目} other {# 个项目}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, other {# 个拉取请求}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {#个待审查} other {#个待审查}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -295,18 +283,10 @@ msgstr "{0, plural, other {# 个终端正在运行}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {# 行未修改}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {#个运行中} other {#个运行中}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {#个工作区} other {#个工作区}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {#个运行中的智能体仍在使用之前的账户。切换只对新启动生效。} other {#个运行中的智能体仍在使用之前的账户。切换只对新启动生效。}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1494,6 +1474,9 @@ msgstr "剩余 {remaining} 个 token"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
 
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, other {立即在此账户上重启 # 个正在运行的智能体。每个会话都会接着之前的对话继续。}}"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 名成员}}"
 
@@ -1754,9 +1737,6 @@ msgstr "推荐使用<0>Nerd Fonts</0>。"
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>对比</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "约 {secondsLeft} 秒"
 
 msgid "~{stars} projected this week"
 msgstr "本周预计约{stars}"
@@ -4763,9 +4743,6 @@ msgstr "选择Paradev在什么时候通知你。"
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "选择从评论、设计模式和 Pages 启动的智能体的打开位置。"
 
-msgid "Choose which ones to forward to this computer."
-msgstr "选择要转发到此计算机的端口。"
-
 msgid "CI failed"
 msgstr "CI失败"
 
@@ -5194,6 +5171,9 @@ msgstr "云端工作区：内存不足"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "云端工作区：负载过高"
+
+msgid "Cloud workspace: waking"
+msgstr "云端工作区，正在唤醒"
 
 msgid "Cloud workspaces"
 msgstr "云工作区"
@@ -9888,9 +9868,6 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "转发"
 
-msgid "Forward it to open it in a browser on this computer."
-msgstr "转发后即可在此计算机的浏览器中打开。"
-
 msgid "Forward ports to this computer"
 msgstr "将端口转发到此计算机"
 
@@ -12508,6 +12485,9 @@ msgstr "品红"
 msgid "Main"
 msgstr "主进程"
 
+msgid "Make {accountLabel} the default?"
+msgstr "将 {accountLabel} 设为默认？"
+
 msgid "Make all panes equal size"
 msgstr "使所有窗格大小相同"
 
@@ -13314,6 +13294,9 @@ msgstr "新"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "新的{providerLabel}智能体将使用{accountLabel}。"
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "新的 {providerLabel} 智能体将使用此账户。"
 
 msgid "New agent"
 msgstr "新建智能体"
@@ -14432,9 +14415,6 @@ msgstr "{pathname}下没有任何内容。"
 
 msgid "Nothing needs a retry"
 msgstr "没有需要重试的运行"
-
-msgid "Nothing needs you right now"
-msgstr "目前没有需要你处理的内容"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "最近30天还没有已公开的数据。待本机用量同步后，你的排名就会显示，将以<0>{handle}</0>身份公开。"
@@ -16313,12 +16293,6 @@ msgstr "热门模型"
 msgid "Port"
 msgstr "端口"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "端口 {portNumber} 位于 localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "端口 {portNumber} 正在此云端工作区中运行"
-
 msgid "Port label"
 msgstr "端口标签"
 
@@ -18038,26 +18012,17 @@ msgstr "重启所有终端？"
 msgid "Restart and close sessions"
 msgstr "重启并关闭会话"
 
-msgid "Restart and resume"
-msgstr "重新启动并恢复"
-
 msgid "Restart Browser"
 msgstr "重启浏览器"
 
 msgid "Restart host service"
 msgstr "重启主机服务"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "立即重新启动即可迁移到{accountLabel}；每个会话都会从中断处继续。"
-
 msgid "Restart onboarding"
 msgstr "重新开始引导"
 
 msgid "Restart Paradev to apply"
 msgstr "重启 Paradev 以应用"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "要重新启动运行中的{providerLabel}智能体吗？"
 
 msgid "Restart terminal daemon?"
 msgstr "重启终端守护进程？"
@@ -19929,9 +19894,6 @@ msgstr "只显示打开的条目"
 msgid "Show original"
 msgstr "显示原文"
 
-msgid "Show ports"
-msgstr "显示端口"
-
 msgid "Show pull request list"
 msgstr "显示拉取请求列表"
 
@@ -20681,6 +20643,9 @@ msgstr "以该终端最近的上下文启动一个新的智能体会话。工作
 msgid "Start a new chat"
 msgstr "开始新的聊天"
 
+msgid "Start a new workspace from {branch}"
+msgstr "从 {branch} 新建工作区"
+
 msgid "Start a session"
 msgstr "开始一个会话"
 
@@ -20873,9 +20838,6 @@ msgstr "仍然无法连接到主机。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "仍在重试。如果一直失败，归档它，再建一个。"
-
-msgid "Still waking up…"
-msgstr "仍在唤醒…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "仍在处理 — 大仓库可能需要几分钟。你可以离开；工作区就绪后会出现在首页。"
@@ -22272,12 +22234,6 @@ msgstr "这将关闭所选工作区及其终端。项目的文件和分支保持
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "这将关闭该工作区及其终端。项目的文件、分支和其他工作区保持不变。"
 
-msgid "This cloud workspace can't start"
-msgstr "无法启动此云端工作区"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "正在唤醒此云工作区。如果它已闲置一段时间，可能需要最多 30 秒。"
-
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "此配置包含此版本的 Paradev 无法显示的设置，因此无法在这里编辑。请更新 Paradev，或使用 superset environments update 修改。"
 
@@ -22665,8 +22621,8 @@ msgstr "此工作区已移动"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "此工作区记录仍然存在，但它的worktree文件夹已不在此主机上。终端和文件操作不可用。"
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "此工作区的文件已不可用，因此无法再次启动。请将其归档以移除。"
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "无法保留此工作区的文件，因此它无法再次启动。"
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "此工作区的主机尚不能撤销文件更改。"
@@ -24039,9 +23995,6 @@ msgstr "等待你的输入"
 msgid "Waiting on background work"
 msgstr "正在等待后台任务"
 
-msgid "Waking up workspace"
-msgstr "正在唤醒工作区"
-
 msgid "Waking up…"
 msgstr "正在唤醒…"
 
@@ -24528,6 +24481,9 @@ msgstr "工作区详情"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Orca 中的工作区信息，例如置顶、评论和关联的 issue"
+
+msgid "Workspace files are gone"
+msgstr "工作区文件已丢失"
 
 msgid "Workspace ID copied"
 msgstr "已复制工作区ID"

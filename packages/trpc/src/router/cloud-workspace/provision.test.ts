@@ -18,7 +18,6 @@ const logged: unknown[] = [];
 const boxCalls: string[] = [];
 const captured: unknown[] = [];
 let claimError: unknown;
-let overlayRoot = true;
 let template: string | null = null;
 const forks: string[] = [];
 let forkError: Error | null = null;
@@ -31,7 +30,7 @@ let environment = imageEnvironment;
 stub(environmentBuild, { newWorkspaceTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
 const claimedRows: Array<{ workspaceDrive?: string | null }> = [];
-stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
+stub(featureFlags, { organizationFlagEnabled: async () => false });
 let workspaceDrive: string | null = null;
 stub(db.query.cloudWorkspaces, {
 	findFirst: async () => ({
@@ -104,9 +103,8 @@ describe("a provision by the environment's version", () => {
 	const sets: unknown[] = [];
 	stub(db, rowUpdate(true, sets));
 
-	test("a version-2 environment with a template gets a drive and records version 2 with the flag off; a version-1 environment gets none with the flag on", async () => {
+	test("a version-2 environment with a template gets a drive and records version 2; a version-1 environment gets none", async () => {
 		claimError = new Error("stop after the claim");
-		overlayRoot = false;
 		environment = { ...imageEnvironment, version: 2 };
 		template = "tpl-1";
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
@@ -117,7 +115,6 @@ describe("a provision by the environment's version", () => {
 		expect(forks).toEqual(["tpl-1->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
 		sets.length = 0;
-		overlayRoot = true;
 		environment = imageEnvironment;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });

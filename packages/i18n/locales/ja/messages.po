@@ -196,10 +196,6 @@ msgstr "{0, plural, other {# 個のラベル}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#件のログイン情報} other {#件のログイン情報}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {入力待ち#件} other {入力待ち#件}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {#件成功} other {#件成功}}"
@@ -214,10 +210,6 @@ msgstr "{0, plural, one {#件保留中} other {#件保留中}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# 人}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, other {#個のポートがこのクラウドワークスペースで実行中です}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {#件のプロジェクトを選択中。} other {#件のプロジェクトを選択中。}}"
@@ -229,10 +221,6 @@ msgstr "{0, plural, one {# 件のプロジェクト} other {# 件のプロジェ
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, other {# 件のプルリクエスト}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {レビュー可能#件} other {レビュー可能#件}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -295,18 +283,10 @@ msgstr "{0, plural, other {ターミナル # 個が実行中}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {変更なし #行} other {変更なし #行}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {実行中#件} other {実行中#件}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {#件のワークスペース} other {#件のワークスペース}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {実行中の#件のエージェントはまだ以前のアカウントを使用しています。切り替えが適用されるのは新規起動のみです。} other {実行中の#件のエージェントはまだ以前のアカウントを使用しています。切り替えが適用されるのは新規起動のみです。}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1494,6 +1474,9 @@ msgstr "残り {remaining} トークン"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
 
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, other {実行中の#件のエージェントを今すぐこのアカウントで再起動します。各セッションは会話を再開します。}}"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {# 人中 {seatsUsed} 人のメンバー}}"
 
@@ -1754,9 +1737,6 @@ msgstr "<0>Nerd Fonts</0>を推奨します。"
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "約{secondsLeft}秒"
 
 msgid "~{stars} projected this week"
 msgstr "今週は約{stars}の見込み"
@@ -4763,9 +4743,6 @@ msgstr "Paradevから通知するタイミングを選びます。"
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "コメント、デザインモード、Pages から起動したエージェントを開く場所を選択します。"
 
-msgid "Choose which ones to forward to this computer."
-msgstr "このコンピューターに転送するポートを選んでください。"
-
 msgid "CI failed"
 msgstr "CIが失敗しました"
 
@@ -5194,6 +5171,9 @@ msgstr "クラウドワークスペース: メモリ不足"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "クラウドワークスペース: 高負荷"
+
+msgid "Cloud workspace: waking"
+msgstr "クラウドワークスペース：起動中"
 
 msgid "Cloud workspaces"
 msgstr "クラウドワークスペース"
@@ -9888,9 +9868,6 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "転送"
 
-msgid "Forward it to open it in a browser on this computer."
-msgstr "転送すると、このコンピューターのブラウザーで開けます。"
-
 msgid "Forward ports to this computer"
 msgstr "ポートをこのコンピューターに転送"
 
@@ -12508,6 +12485,9 @@ msgstr "マゼンタ"
 msgid "Main"
 msgstr "メイン"
 
+msgid "Make {accountLabel} the default?"
+msgstr "{accountLabel}をデフォルトにしますか？"
+
 msgid "Make all panes equal size"
 msgstr "すべてのペインを同じサイズにする"
 
@@ -13314,6 +13294,9 @@ msgstr "新着"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "新規の{providerLabel}エージェントは{accountLabel}を使用します。"
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "新しい{providerLabel}エージェントはこのアカウントを使用します。"
 
 msgid "New agent"
 msgstr "新しいエージェント"
@@ -14432,9 +14415,6 @@ msgstr "{pathname}には何もありません。"
 
 msgid "Nothing needs a retry"
 msgstr "再実行が必要なものはありません"
-
-msgid "Nothing needs you right now"
-msgstr "今対応が必要なものはありません"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "直近30日に公開された実績はまだありません。このマシンの利用状況が同期されるとランクが表示されます(<0>{handle}</0>として公開)。"
@@ -16313,12 +16293,6 @@ msgstr "人気のモデル"
 msgid "Port"
 msgstr "ポート"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "ポート {portNumber} は localhost:{localPort} にあります"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "ポート {portNumber} がこのクラウドワークスペースで実行中です"
-
 msgid "Port label"
 msgstr "ポートのラベル"
 
@@ -18038,26 +18012,17 @@ msgstr "すべてのターミナルを再起動しますか?"
 msgid "Restart and close sessions"
 msgstr "再起動してセッションを閉じる"
 
-msgid "Restart and resume"
-msgstr "再起動して再開"
-
 msgid "Restart Browser"
 msgstr "ブラウザを再起動"
 
 msgid "Restart host service"
 msgstr "ホストサービスを再起動"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "今すぐ再起動すると{accountLabel}に移行し、各セッションは会話を中断したところから再開します。"
-
 msgid "Restart onboarding"
 msgstr "オンボーディングをやり直す"
 
 msgid "Restart Paradev to apply"
 msgstr "適用するには Paradev を再起動してください"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "実行中の{providerLabel}エージェントを再起動しますか？"
 
 msgid "Restart terminal daemon?"
 msgstr "ターミナルデーモンを再起動しますか?"
@@ -19929,9 +19894,6 @@ msgstr "オープンな項目を表示"
 msgid "Show original"
 msgstr "原文を表示"
 
-msgid "Show ports"
-msgstr "ポートを表示"
-
 msgid "Show pull request list"
 msgstr "プルリクエスト一覧を表示"
 
@@ -20681,6 +20643,9 @@ msgstr "このターミナルの直近のコンテキストを引き継いで、
 msgid "Start a new chat"
 msgstr "新しいチャットを開始"
 
+msgid "Start a new workspace from {branch}"
+msgstr "{branch} から新しいワークスペースを開始"
+
 msgid "Start a session"
 msgstr "セッションを開始"
 
@@ -20873,9 +20838,6 @@ msgstr "ホストにまだ接続できません。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "再試行しています。失敗が続く場合は、アーカイブして新しく作成してください。"
-
-msgid "Still waking up…"
-msgstr "まだ起動中…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "処理を続けています — 大きなリポジトリでは数分かかることがあります。画面を離れても構いません。準備ができるとホームに表示されます。"
@@ -22272,12 +22234,6 @@ msgstr "選択したワークスペースとそのターミナルを閉じます
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "ワークスペースとそのターミナルを閉じます。プロジェクトのファイル、ブランチ、他のワークスペースはそのまま残ります。"
 
-msgid "This cloud workspace can't start"
-msgstr "このクラウドワークスペースを起動できません"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "このクラウドワークスペースを起動しています。しばらく使われていなかった場合は、最大30秒かかることがあります。"
-
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "この設定には、このバージョンの Paradev では表示できない項目が含まれているため、ここでは編集できません。Paradev を更新するか、superset environments update で変更してください。"
 
@@ -22665,8 +22621,8 @@ msgstr "このワークスペースは移動しました"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "このワークスペースの記録は残っていますが、ワークツリーフォルダはこのホスト上にありません。ターミナルとファイル操作は利用できません。"
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "このワークスペースのファイルは利用できなくなったため、再び起動できません。アーカイブして削除してください。"
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "このワークスペースのファイルを保持できなかったため、再度起動できません。"
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "このワークスペースのホストはまだファイルの変更を取り消せません。"
@@ -24039,9 +23995,6 @@ msgstr "入力を待っています"
 msgid "Waiting on background work"
 msgstr "バックグラウンド処理を待っています"
 
-msgid "Waking up workspace"
-msgstr "ワークスペースを起動中"
-
 msgid "Waking up…"
 msgstr "起動中…"
 
@@ -24528,6 +24481,9 @@ msgstr "ワークスペースの詳細"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Orca 内のワークスペース情報（ピン留め、コメント、リンクされた課題など）"
+
+msgid "Workspace files are gone"
+msgstr "ワークスペースのファイルが失われました"
 
 msgid "Workspace ID copied"
 msgstr "ワークスペースIDをコピーしました"

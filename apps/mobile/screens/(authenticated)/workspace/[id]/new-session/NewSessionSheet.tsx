@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import { useTheme } from "@/hooks/useTheme";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { getChatTransport } from "@/lib/chat";
@@ -17,11 +18,15 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
+import { sandboxHostUrlFor } from "@/lib/sandbox-access";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
 import { ListRow } from "@/screens/(authenticated)/components/ListRow";
-import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
+import {
+	USER_SETTINGS_QUERY_KEY,
+	useResolveAcpChatEnabled,
+} from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import {
 	agentLaunchPresetId,
 	describeAgentLaunchPreferences,
@@ -33,6 +38,8 @@ import { usePendingPromptsStore } from "../stores/pendingPromptsStore";
 import { startChat } from "../utils/chatStarts";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
+import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
+import { draftAfterFailedStart } from "./utils/draftAfterFailedStart";
 
 /**
  * Bottom sheet for the tab strip's + — the host's agent presets plus a plain
@@ -47,13 +54,13 @@ export function NewSessionSheet() {
 	const theme = useTheme();
 	const queryClient = useQueryClient();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
-	const { workspace, host, isResolving } = useWorkspaceHost(id ?? null);
+	const { workspace, host, cloud, isResolving } = useWorkspaceHost(id ?? null);
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
 
 	const presetsQuery = useHostAgentConfigs({
-		machineId: host?.machineId ?? null,
+		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
 	});
 	const presets = presetsQuery.data ?? [];
@@ -103,7 +110,7 @@ export function NewSessionSheet() {
 	let notice: string | null = null;
 	let isLoading = false;
 	let canRetry = false;
-	if (!host) {
+	if (!host && presets.length === 0) {
 		if (isResolving) isLoading = true;
 		else
 			notice = t({
@@ -124,29 +131,46 @@ export function NewSessionSheet() {
 		}
 	}
 
+	const unreachable = t({
+		message: "Could not reach this workspace's machine",
+	});
+
 	const launch = async (preset: (typeof presets)[number] | null) => {
-		if (!workspace || !hostUrl || launchingKey !== null) return;
+		if (!id || launchingKey !== null) return;
 		setLaunchingKey(preset?.presetId ?? "shell");
-		const chatHarness = (await resolveAcpChatEnabled())
+		const chat = await acpChatAtLaunch(
+			queryClient.getQueryData<{ experimentalChat: boolean }>(
+				USER_SETTINGS_QUERY_KEY,
+			),
+			resolveAcpChatEnabled,
+		);
+		const chatHarness = chat
 			? acpHarnessForPreset(preset?.presetId)
 			: undefined;
 		try {
-			const client = getHostServiceClientByUrl(hostUrl);
+			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
+			const boxUrl = () =>
+				cloud
+					? (sandboxHostUrlFor(cloud.id) ?? undefined)
+					: (hostUrl ?? undefined);
 			let terminalId: string;
 			let fresh = "";
 			if (preset === null) {
+				if (!client) throw new Error(unreachable);
 				const created = await client.terminal.createSession.mutate({
-					workspaceId: workspace.id,
+					workspaceId: id,
 				});
 				terminalId = created.terminalId;
 			} else if (chatHarness) {
 				const { model, effort } = launchFor(preset);
 				const commandId = randomUUID();
-				const workspaceId = workspace.id;
+				const workspaceId = id;
 				const launchId = randomUUID();
 				terminalId = launchId;
-				void startChat(launchId, () =>
-					getChatTransport(hostUrl)
+				void startChat(launchId, () => {
+					const url = boxUrl();
+					if (!url) return Promise.reject(new Error(unreachable));
+					return getChatTransport(url)
 						.createSession({
 							commandId,
 							workspaceId,
@@ -155,8 +179,8 @@ export function NewSessionSheet() {
 							modelId: model?.id,
 							terminalId: launchId,
 						})
-						.then((created) => created.sessionId),
-				).then(
+						.then((created) => created.sessionId);
+				}).then(
 					(sessionId) => {
 						usePendingPromptsStore.getState().move(launchId, sessionId);
 						queueChatLaunch(sessionId, {
@@ -164,15 +188,32 @@ export function NewSessionSheet() {
 							modelLabel: model?.label ?? null,
 							effortLabel: effort?.label ?? null,
 						});
-						openDesktopChatTab(client, workspaceId, sessionId);
+						const url = boxUrl();
+						if (url) {
+							openDesktopChatTab(
+								getHostServiceClientByUrl(url),
+								workspaceId,
+								sessionId,
+							);
+						}
 					},
-					() => usePendingPromptsStore.getState().clear(launchId),
+					() => {
+						const prompts = usePendingPromptsStore.getState();
+						const creates = usePendingCloudCreatesStore.getState();
+						const draft = draftAfterFailedStart(
+							prompts.bySession[launchId] ?? [],
+							creates.byId[workspaceId]?.draft ?? null,
+						);
+						prompts.clear(launchId);
+						if (draft) creates.put(workspaceId, { draft });
+					},
 				);
 				fresh = `&fresh=${terminalId}`;
 			} else {
+				if (!client) throw new Error(unreachable);
 				const { model, effort } = launchFor(preset);
 				const result = await client.agents.run.mutate({
-					workspaceId: workspace.id,
+					workspaceId: id,
 					agent: preset.presetId,
 					prompt: "",
 					model: model?.id,
@@ -189,7 +230,7 @@ export function NewSessionSheet() {
 				});
 			}
 			router.dismissTo(
-				`/(authenticated)/workspace/${workspace.id}?tab=${terminalId}${fresh}`,
+				`/(authenticated)/workspace/${id}?tab=${terminalId}${fresh}`,
 			);
 		} catch (error) {
 			setLaunchingKey(null);

@@ -7,7 +7,7 @@ export function PlaceEmptyNote({ label }: { label: string | null }) {
 		<View
 			className="items-start pb-1"
 			style={{
-				paddingLeft: LIST_GRID.nameColumn,
+				paddingLeft: LIST_GRID.margin,
 				paddingRight: LIST_GRID.margin,
 			}}
 		>

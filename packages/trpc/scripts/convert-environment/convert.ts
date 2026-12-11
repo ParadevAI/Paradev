@@ -30,6 +30,7 @@ import {
 } from "./box";
 import type { EnvironmentRow } from "./record";
 import type { Run } from "./scratch";
+import { bucketDiff } from "./tree-buckets";
 
 export const WORK = `${SANDBOX_PATHS.workspaceDrive}/.convert`;
 const MOVE_LIMIT_MS = 40 * 60 * 1000;
@@ -37,7 +38,7 @@ const HOST_READY_LIMIT_MS = 45_000;
 /** Work files stay under /tmp, which the root diff skips. */
 const TMP = "/tmp/convert";
 const CHECK_NAMES =
-	"overlay dpkg-audit packages executables host-ready home workspace".split(
+	"overlay dpkg-audit packages executables accounts host-ready home workspace".split(
 		" ",
 	);
 
@@ -53,6 +54,9 @@ export interface Moved {
 		upperPaths: number;
 		whiteouts: number;
 		conflicts: string[];
+		/** Account files both changed, merged per entry instead. */
+		accountsMerged: string[];
+		goldenTrees: string[];
 		statusFromGolden: number;
 		droppedWithImage: number;
 		notCopied: string[];
@@ -84,6 +88,7 @@ export async function manifestOf(
 	const made = await run.make(() =>
 		createScratch({
 			name: box,
+			runPrefix: run.prefix,
 			image,
 			region: base.region,
 			mounts: agentsMount(base.agents),
@@ -93,11 +98,15 @@ export async function manifestOf(
 	if (!digest) throw new Error(`${box} reports no image digest`);
 	await boot(box, base.conf);
 	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
-	await mustRun(box, `python3 -I ${TMP}/rootdiff.py manifest / ${TMP}/m.tsv`);
+	await mustRun(
+		box,
+		`python3 -I ${TMP}/rootdiff.py manifest / ${TMP}/m.tsv && python3 -I ${TMP}/rootdiff.py accounts / ${TMP}/accounts.json`,
+	);
 	const manifest = {
 		digest,
 		tsv: await download(box, `${TMP}/m.tsv`),
 		status: await download(box, "/var/lib/dpkg/status"),
+		accounts: await download(box, `${TMP}/accounts.json`),
 	};
 	await deleteSandbox(box, { madeByCaller: true });
 	return manifest;
@@ -106,7 +115,13 @@ export async function manifestOf(
 /** The digest the image tag has now, which a wake of the moved workspace gets. */
 export async function tagDigest(run: Run, box: string, region: string) {
 	const made = await run.make(() =>
-		createScratch({ name: box, image: SANDBOX_IMAGE_NAME, region, mounts: {} }),
+		createScratch({
+			name: box,
+			runPrefix: run.prefix,
+			image: SANDBOX_IMAGE_NAME,
+			region,
+			mounts: {},
+		}),
 	);
 	await deleteSandbox(box, { madeByCaller: true });
 	const digest = imageDigest(made.image);
@@ -132,7 +147,11 @@ export async function goldenFacts(box: string, skip: readonly string[]) {
 	);
 	return {
 		executables: await download(box, `${TMP}/executables`),
+		audit: await download(box, `${TMP}/audit`),
+		homeBuckets: (await download(box, `${TMP}/home.buckets`)).toString(),
 		home: trees.home,
+		/** Paths of the first read the home no longer had when read again after the move. */
+		homeLost: "",
 		workspace: trees.workspace,
 	};
 }
@@ -171,7 +190,7 @@ export type Base = { region: string; agents: string | null; conf: string };
 export async function testRun(args: {
 	environment: EnvironmentRow;
 	run: Run;
-	repositoryUrl: string;
+	repositoryUrl: string | null;
 	branch: string;
 	log: (line: string) => void;
 }) {
@@ -203,6 +222,7 @@ export async function testRun(args: {
 			.make(() =>
 				createScratch({
 					name: src,
+					runPrefix: run.prefix,
 					golden: env.sourceRef,
 					region: env.region,
 					mounts: driveMount(drive),
@@ -227,24 +247,31 @@ export async function testRun(args: {
 		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  today ${today.digest.slice(7, 19)}`,
 	);
 
-	const { moved, packages, dropped } = await moveOnto(src, old, today, true);
+	const moveResult = await moveOnto(src, old, today, facts, true);
+	const { moved, packages, dropped, accounts } = moveResult;
+	args.log(`  home      re-copied ${moveResult.recopied}`);
 	const checks = await checkOnFork(run, {
 		drive,
 		chk,
 		base: { ...base, conf: conf(true) },
 		imageDigest: today.digest,
-		facts,
+		facts: moveResult.facts,
 		packages,
 		dropped,
+		accounts,
 	});
 	return { moved, checks, drive };
 }
 
-/** Runs move.sh on `src` against the two manifests, then deletes `src`. `dropIdentity` is for templates. */
+/**
+ * Runs move.sh on `src` against the two manifests, re-copies the home buckets that differ from the
+ * home as read again, then deletes `src`. `facts` comes back with that home. `dropIdentity` is for templates.
+ */
 export async function moveOnto(
 	src: string,
 	old: Manifest,
 	today: Manifest,
+	facts: Facts,
 	dropIdentity: boolean,
 ) {
 	for (const [file, content, mode] of [
@@ -255,18 +282,40 @@ export async function moveOnto(
 		["b_new.tsv", today.tsv, 0o644],
 		["status.b_old", old.status, 0o644],
 		["status.b_new", today.status, 0o644],
+		["accounts.b_old.json", old.accounts, 0o600],
+		["accounts.b_new.json", today.accounts, 0o600],
 	] as const) {
 		await upload(src, `${WORK}/${file}`, content, mode);
 	}
 	const moved = await move(src);
 	const packages = await download(src, `${WORK}/packages.expected`);
 	const dropped = await download(src, `${WORK}/dropped.list`);
+	const accounts = await download(src, `${WORK}/accounts.expected`);
+	const again = fields(
+		await mustRun(
+			src,
+			`bash ${TMP}/check.sh home-again ${TMP} ${dropIdentity ? INHERITED_IDENTITY.join(" ") : ""}`,
+		),
+	);
+	const reread = {
+		...facts,
+		home: again.home,
+		homeBuckets: (await download(src, `${TMP}/home.buckets`)).toString(),
+		homeLost: again.lost ?? "",
+	};
 	await mustRun(
 		src,
 		`rm -rf -- ${dropIdentity ? DRIVE_INHERITED_IDENTITY.join(" ") : ""} ${WORK} && sync`,
 	);
 	await deleteSandbox(src, { madeByCaller: true });
-	return { moved, packages, dropped };
+	return {
+		moved,
+		packages,
+		dropped,
+		accounts,
+		facts: reread,
+		recopied: again.recopied || "none",
+	};
 }
 
 /** Boots today's image with an overlay root on a fork of `drive` and runs the checks. */
@@ -281,6 +330,8 @@ export async function checkOnFork(
 		packages: Buffer;
 		/** Paths the move left to today's image, which no longer has them: not expected on the copy. */
 		dropped: Buffer;
+		/** "user|group NAME ID" for each account the golden added or changed: the copy must have it. */
+		accounts: Buffer;
 	},
 ) {
 	const { drive, chk, base, facts, packages } = args;
@@ -288,6 +339,7 @@ export async function checkOnFork(
 	await run.make(() =>
 		createScratch({
 			name: chk,
+			runPrefix: run.prefix,
 			image: `${SANDBOX_IMAGE_NAME}@${args.imageDigest}`,
 			region: base.region,
 			mounts: { ...agentsMount(base.agents), ...driveMount(chk) },
@@ -298,10 +350,15 @@ export async function checkOnFork(
 	await upload(chk, "/root/check/rootdiff.py", await onBox("rootdiff.py"));
 	await upload(chk, "/root/check/packages", packages);
 	await upload(chk, "/root/check/executables", facts.executables);
+	await upload(chk, "/root/check/audit", facts.audit);
+	await upload(chk, "/root/check/accounts", args.accounts);
 	await upload(chk, "/root/check/dropped", args.dropped);
-	const tree = async (path: string) =>
-		(await mustRun(chk, `bash /root/check/check.sh tree ${path}`)).trim();
-	const home = await tree(SANDBOX_PATHS.driveHome);
+	const tree = async (path: string, env = "") =>
+		(await mustRun(chk, `${env}bash /root/check/check.sh tree ${path}`)).trim();
+	const home = await tree(
+		SANDBOX_PATHS.driveHome,
+		"TREE_BUCKETS=/root/check/home.buckets ",
+	);
 	const workspace = await tree(SANDBOX_PATHS.driveWorkspace);
 	const hostReadyMs = await boot(chk, base.conf);
 	const hostUp = await mustRun(chk, "pgrep -f host-service.js || true");
@@ -320,7 +377,13 @@ export async function checkOnFork(
 		`${golden !== undefined && digestOf(golden) === digestOf(box) ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (entries bytes digest)`;
 	Object.assign(printed, {
 		"host-ready": `${hostUp.trim() && hostReadyMs <= HOST_READY_LIMIT_MS ? "PASS" : "FAIL"} ${(hostReadyMs / 1000).toFixed(0)} s${hostUp.trim() ? "" : ", host-service not running"}`,
-		home: same(facts.home, home),
+		home: facts.homeLost
+			? `FAIL lost on the source during the move: ${facts.homeLost}`
+			: `${same(facts.home, home)}${
+					digestOf(facts.home) === digestOf(home)
+						? ""
+						: ` differs in ${bucketDiff(facts.homeBuckets, await mustRun(chk, "cat /root/check/home.buckets"))}`
+				}`,
 		workspace: same(facts.workspace, workspace),
 	});
 	const checks = CHECK_NAMES.map((checkName) => {

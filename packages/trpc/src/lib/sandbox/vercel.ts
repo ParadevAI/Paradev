@@ -277,8 +277,11 @@ export async function waitForDriveDetached(
 	}
 }
 
-export function findDrive(name: string): Promise<Drive | null> {
-	return Drive.get({ ...credentials(), name }).catch((error) => {
+export function findDrive(
+	name: string,
+	signal?: AbortSignal,
+): Promise<Drive | null> {
+	return Drive.get({ ...credentials(), name, signal }).catch((error) => {
 		if (isNotFound(error)) return null;
 		throw error;
 	});

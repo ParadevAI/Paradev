@@ -30,6 +30,13 @@ describe("migrateWorkspacesFilter", () => {
 	test("maps the version 0 sort default", () => {
 		expect(
 			migrateWorkspacesFilter({ sort: "updatedAt", scope: "host" }, 0).sort,
-		).toBe("manual");
+		).toBe("active");
+	});
+
+	test("manual order becomes Last active", () => {
+		expect(migrateWorkspacesFilter({ sort: "manual" }, 3).sort).toBe("active");
+		expect(migrateWorkspacesFilter({ sort: "created" }, 3).sort).toBe(
+			"created",
+		);
 	});
 });

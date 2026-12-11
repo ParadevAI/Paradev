@@ -18,10 +18,8 @@ import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { ChatNotice } from "./components/ChatNotice";
 import { ConnectionPill } from "./components/ConnectionPill";
-import { useCountdown } from "./hooks/useCountdown";
 
 const PILL_SPACE = 46;
-const WAKE_UP_ESTIMATE_SECONDS = 30;
 const ignore = () => {};
 
 export function StoredChatView({
@@ -44,7 +42,7 @@ export function StoredChatView({
 	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "waking" | "reconnecting" | null;
+	status: "reconnecting" | null;
 	history: "loaded" | "failed" | "retrying";
 	loading: boolean;
 	notice?: {
@@ -71,27 +69,10 @@ export function StoredChatView({
 		workspaceId,
 	);
 	const harness = snapshot.session?.harness;
-	const secondsLeft = useCountdown(WAKE_UP_ESTIMATE_SECONDS);
 	const pill =
-		status === "waking"
-			? {
-					label:
-						secondsLeft > 0
-							? t({ message: "Waking up workspace" })
-							: t({ message: "Still waking up…" }),
-					detail: t({
-						message:
-							"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
-					}),
-					trailing: secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
-				}
-			: status === "reconnecting"
-				? {
-						label: t({ message: "Reconnecting…" }),
-						detail: undefined,
-						trailing: null,
-					}
-				: null;
+		status === "reconnecting"
+			? { label: t({ message: "Reconnecting…" }) }
+			: null;
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
@@ -115,11 +96,9 @@ export function StoredChatView({
 		<View className="flex-1">
 			{pill ? (
 				<ConnectionPill
-					detail={pill.detail}
 					label={pill.label}
 					onRetry={onRetry}
 					top={headerHeight + 8}
-					trailing={pill.trailing}
 				/>
 			) : null}
 			<ItemBodiesProvider requestItemBodies={ignore}>

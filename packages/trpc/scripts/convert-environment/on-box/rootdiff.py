@@ -5,12 +5,15 @@
                       without the absolute paths in SKIP and what is under them
   upper ROOT LIST     the same over the NUL-separated ROOT-relative paths in LIST
   manifest ROOT OUT   record this root, one "path<TAB>entry" line per path
+  accounts ROOT OUT   the account files of this root as one JSON object, path to content
   diff ROOT M         against M/b_old.tsv (the golden's image) and M/b_new.tsv (today's), write
                       M/upper.list, M/whiteouts.list, M/diff.json, M/packages.expected, and
                       M/status.merged when the golden changed a package; M/status.b_old and
-                      M/status.b_new hold the two images' dpkg status
+                      M/status.b_new hold the two images' dpkg status, M/accounts.b_old.json and
+                      M/accounts.b_new.json their account files, and an account file both changed
+                      is written merged to M/accounts/<path>
 """
-import concurrent.futures, hashlib, json, os, re, stat, sys
+import concurrent.futures, hashlib, json, os, re, stat, subprocess, sys
 
 SKIP = {
     "/proc", "/sys", "/dev", "/run", "/tmp", "/mnt", "/lost+found",
@@ -34,14 +37,18 @@ STATUS = "/var/lib/dpkg/status"
 BUNDLE_OWNED = ("/opt/superset", "/opt/agents", "/opt/google/chrome", "/usr/local/share/superset",
                 "/opt/codex", "/opt/pdev")
 UNREADABLE = []
+# Never copied: today's image has its own. Listed in notCopied when the golden has them.
+IMAGE_OWNED = ("/root/.npm/_cacache", "/root/.npm/_logs", "/var/lib/colord", "/etc/machine-id",
+               "/var/lib/dbus/machine-id")
 # Conflict rule. "image": files never copied, today's copy is used; directories are kept. "golden":
 # the golden's copy is used and is not a conflict. Anything else that both the golden and today's
 # image changed is a conflict.
 CONFLICT_RULE = {
-    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"),
+    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"
+                        + "".join("|^%s(?:/|$)" % re.escape(d) for d in IMAGE_OWNED)),
     "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"
                          r"|^/etc/mailcap$|^/usr/share/applications/(bamf-2\.index|mimeinfo\.cache)$"
-                         r"|^/var/lib/apt/extended_states$"),
+                         r"|^/var/lib/apt/extended_states$|^/etc/gitconfig$"),
 }
 
 
@@ -113,6 +120,19 @@ def digest(top, rels):
         lines = list(pool.map(line, rels))
     kept = [l for l in lines if l]
     h = hashlib.sha256("\n".join(sorted(l for _, l in kept)).encode("utf-8", "surrogateescape"))
+    if os.environ.get("TREE_BUCKETS"):
+        buckets = {}
+        for n, l in kept:
+            b = buckets.setdefault("/".join(l.split("\t", 1)[0].split("/")[:2]), [0, 0, []])
+            b[0], b[1] = b[0] + 1, b[1] + n
+            b[2].append(l)
+        with open(os.environ["TREE_BUCKETS"], "w", encoding="utf-8", errors="surrogateescape") as out:
+            for k, (c, n, ls) in sorted(buckets.items()):
+                d = hashlib.sha256("\n".join(sorted(ls)).encode("utf-8", "surrogateescape")).hexdigest()[:16]
+                out.write("%s\t%d\t%d\t%s\n" % (k, c, n, d))
+    if os.environ.get("TREE_PATHS"):
+        with open(os.environ["TREE_PATHS"], "w", encoding="utf-8", errors="surrogateescape") as out:
+            out.write("".join(p + "\n" for p in sorted(l.split("\t", 1)[0] for _, l in kept)))
     print(len(kept), sum(n for n, _ in kept), h.hexdigest()[:16], "skipped=%d" % (len(lines) - len(kept)))
 
 
@@ -132,6 +152,73 @@ def load(path):
             p, e = line.rstrip("\n").split("\t", 1)
             out[p] = e
     return out
+
+
+# Account files are merged per entry, like the package database. The value is the index of the
+# field that only records when a password last changed, which a boot or package rewrites.
+ACCOUNTS = {
+    "/etc/passwd": None, "/etc/passwd-": None, "/etc/group": None, "/etc/group-": None,
+    "/etc/shadow": 2, "/etc/shadow-": 2, "/etc/gshadow": None, "/etc/gshadow-": None,
+}
+ACCOUNT_IDS = {"/etc/passwd", "/etc/passwd-", "/etc/group", "/etc/group-"}
+
+
+def entries(text):
+    out = {}
+    for line in text.splitlines():
+        if line and not line.startswith("#"):
+            out.setdefault(line.split(":", 1)[0], line)
+    return out
+
+
+def duplicates(text):
+    names = [line.split(":", 1)[0] for line in text.splitlines() if line and not line.startswith("#")]
+    return {n for n in names if names.count(n) > 1}
+
+
+def owners(by_name):
+    out = {}
+    for name, line in by_name.items():
+        fields = (line or "").split(":")
+        if len(fields) > 2:
+            out.setdefault(fields[2], set()).add(name)
+    return out
+
+
+def merge_accounts(path, old_text, new_text, box_text):
+    """Per name: the golden's entry when it added, changed or removed it, else today's. A name both
+    changed differently, or an id the merge gives two names, is a conflict. Returns (text, reasons)."""
+    old, new, box = entries(old_text), entries(new_text), entries(box_text)
+    noise = ACCOUNTS[path]
+
+    def same(a, b):
+        if a is None or b is None or noise is None:
+            return a == b
+        fa, fb = a.split(":"), b.split(":")
+        # lastchg 0 forces a password change at the next login.
+        return len(fa) == len(fb) and all(x == y for i, (x, y) in enumerate(zip(fa, fb))
+                                          if i != noise or "0" in (x, y))
+
+    taken = {}
+    reasons = ["duplicate %s" % n for n in sorted(duplicates(old_text) | duplicates(new_text) | duplicates(box_text))]
+    for name in list(new) + [n for n in box if n not in new] + [n for n in old if n not in new and n not in box]:
+        if name in taken:
+            continue
+        o, n, b = old.get(name), new.get(name), box.get(name)
+        if same(b, o) or same(b, n):
+            taken[name] = n
+        elif same(n, o):
+            taken[name] = b
+        else:
+            reasons.append(name)
+    if path in ACCOUNT_IDS:
+        merged, ours, image = owners(taken), owners(box), owners(new)
+        for i, names in sorted(merged.items()):
+            if len(names) > 1 and not (names <= ours.get(i, set()) or names <= image.get(i, set())):
+                reasons.append("id %s is %s" % (i, " and ".join(sorted(names))))
+    if reasons:
+        return None, reasons
+    return "".join(line + "\n" for line in taken.values() if line is not None), []
 
 
 def stanzas(text):
@@ -171,6 +258,40 @@ def status(root, m):
     return golden, {name for name, arch in golden if (name, arch) in box}
 
 
+def not_older(root, m, golden):
+    """The packages of GOLDEN the golden has, except those today's image has at a newer version."""
+    box, new = stanzas(read(root.rstrip("/") + STATUS)), stanzas(read(os.path.join(m, "status.b_new")))
+
+    def version(stanza):
+        hit = re.search(r"^Version: (.+)$", stanza or "", re.M)
+        return hit.group(1) if hit else None
+
+    return {k for k in golden if k in box and not (
+        version(new.get(k)) and version(box[k])
+        and subprocess.run(["dpkg", "--compare-versions", version(new[k]), "gt", version(box[k])]).returncode == 0)}
+
+
+def owned_by(prefix, packages):
+    """Each path the golden's dpkg lists under PACKAGES, (name, arch) pairs, with the packages that
+    list it. An info file without an arch in its name belongs to the packages of that name."""
+    info, out = prefix + "/var/lib/dpkg/info", {}
+    for f in os.listdir(info) if os.path.isdir(info) else []:
+        if not f.endswith(".list"):
+            continue
+        name, _, arch = f[:-len(".list")].partition(":")
+        keys = {(name, arch)} & packages if arch else {k for k in packages if k[0] == name}
+        for p in read(os.path.join(info, f)).splitlines() if keys else []:
+            out.setdefault(p, set()).update(keys)
+    return out
+
+
+def edited_by_image(p, keys, old, new):
+    """Whether today's image changed P apart from installing its package: the package is as the old
+    image had it, or P is one of its conffiles, which an image's build edits."""
+    return any(new.get(k) == old.get(k) or re.search(r"^ %s [0-9a-f]{32}" % re.escape(p), new.get(k) or "", re.M)
+               for k in keys)
+
+
 def info_of(p):
     """The package a dpkg info file belongs to, e.g. /var/lib/dpkg/info/libc6:amd64.list is libc6."""
     if not p.startswith("/var/lib/dpkg/info/"):
@@ -195,6 +316,52 @@ def bundle_file(prefix, p, new, what):
         return False
 
 
+# Self-contained installs: when the golden changed one, its whole tree is taken, never mixed file by
+# file with today's, so the user's node, npm or bun stays the version they had.
+# Node's release unpacks into /usr/local as one install: these paths are taken from the golden
+# together. Only node, its headers, npm and corepack decide that; the release files and the links
+# in /usr/local/bin into them follow them.
+# Global npm packages are their own trees.
+NODE = re.compile(r"^/usr/local/(?:bin/node|include/node|lib/node_modules/(?:npm|corepack)|CHANGELOG\.md|LICENSE"
+                  r"|README\.md|share/man/man1/node\.1|share/doc/node|share/systemtap/tapset/node\.stp)(?:/|$)")
+NODE_TRIGGERS = re.compile(r"^/usr/local/(?:bin/node|include/node|lib/node_modules/(?:npm|corepack))(?:/|$)")
+GOLDEN_TREES = re.compile(r"^(/usr/local/lib/node_modules/(?:@[^/]+/[^/]+|[^/.@][^/]*))(?:/|$)")
+
+
+def candidates(p, what):
+    """P, then the target of a link P in /usr/local/bin."""
+    out = [p]
+    if what.startswith("l:") and os.path.dirname(p) == "/usr/local/bin":
+        out.append(os.path.normpath(os.path.join("/usr/local/bin", what[2:])))
+    return out
+
+
+def tree_of(p, what):
+    """The tree P is part of, or None. A link in /usr/local/bin outside every tree is part of the
+    tree it points into."""
+    for q in candidates(p, what):
+        if NODE.match(q):
+            return "node"
+        hit = GOLDEN_TREES.match(q)
+        if hit:
+            return hit.group(1)
+    return None
+
+
+def triggers(p, what):
+    """Whether the golden changing P makes it take P's tree."""
+    return tree_of(p, what) != "node" or bool(NODE_TRIGGERS.match(p))
+
+
+def by_tree(manifest):
+    out = {}
+    for p, e in manifest.items():
+        t = tree_of(p, e.split("|")[3])
+        if t:
+            out.setdefault(t, {})[p] = e
+    return out
+
+
 def into_bundle(p, what):
     if not what.startswith("l:"):
         return False
@@ -209,15 +376,27 @@ def diff(root, m):
     new = load(os.path.join(m, "b_new.tsv"))
     skip = SKIP | mounts(root)
     changed, conflicts, kinds, bundle_links, dropped, sockets = [], [], {}, [], [], []
+    accounts_merged, trees, taken = [], {}, []
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
+    golden_owned = owned_by(prefix, not_older(root, m, golden))
+    old_status, new_status = (stanzas(read(os.path.join(m, "status.b_" + side))) for side in ("old", "new"))
+    images = {}
+    for side in ("old", "new"):
+        path = os.path.join(m, "accounts.b_%s.json" % side)
+        if not os.path.exists(path):
+            sys.exit("no %s: the account files of each image are needed" % path)
+        images[side] = json.loads(read(path) or "{}")
     for p, st in walk(prefix, skip):
         e = entry(prefix + p, st)
         kinds[p] = e.split("|")[3]
         if stat.S_ISSOCK(st.st_mode):
             sockets.append(p)
             continue
+        t = tree_of(p, kinds[p])
+        if t:
+            trees.setdefault(t, {})[p] = e
         if info_of(p) in from_golden:
             changed.append(p)
             continue
@@ -232,8 +411,43 @@ def diff(root, m):
             bundle_links.append(p)
             continue
         changed.append(p)
-        if old.get(p) != new.get(p) and not CONFLICT_RULE["golden"].match(p):
-            conflicts.append(p)
+        # A file of a package whose stanza the merge takes from the golden follows the golden too.
+        if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p) or (
+                p in golden_owned and not edited_by_image(p, golden_owned[p], old_status, new_status)):
+            continue
+        if p in ACCOUNTS:
+            was, now = images["old"].get(p), images["new"].get(p)
+            # An image with no copy of the file keeps the other side's entries; an empty merge drops them.
+            was, now = (now if was is None else was) or "", (was if now is None else now) or ""
+            text, reasons = merge_accounts(p, was, now, read(prefix + p))
+            if text is not None:
+                out = os.path.join(m, "accounts" + p)
+                os.makedirs(os.path.dirname(out), mode=0o700, exist_ok=True)
+                with os.fdopen(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w",
+                               encoding="utf-8", errors="surrogateescape") as f:
+                    f.write(text)
+                accounts_merged.append(p)
+                continue
+            conflicts.append("%s (%s)" % (p, ", ".join(reasons)))
+            continue
+        conflicts.append(p)
+
+    # A taken tree overrides the per-file rules: every path of it the golden has is the golden's,
+    # those of today's tree included, and today's others are whited out.
+    old_trees, new_trees, extra, forced = by_tree(old), by_tree(new), set(), set()
+
+    def deciding(tree):
+        return {p: e for p, e in tree.items() if triggers(p, e.split("|")[3])}
+
+    for t in sorted(set(trees) | set(old_trees)):
+        mine, today = trees.get(t, {}), set(new_trees.get(t, {}))
+        if deciding(mine) != deciding(old_trees.get(t, {})):
+            taken.append(t)
+            forced |= set(mine) | (today & set(kinds))
+            extra |= today - set(kinds)
+    changed += sorted(forced - set(changed))
+    conflicts = [c for c in conflicts if c not in forced]
+    dropped = [p for p in dropped if p not in forced]
 
     def under(p, test):
         d = os.path.dirname(p)
@@ -244,7 +458,7 @@ def diff(root, m):
         return False
 
     gone = {p for p in old if p not in kinds and p in new and p not in skip and not under(p, skip.__contains__)
-            and not CONFLICT_RULE["image"].match(p)}
+            and not CONFLICT_RULE["image"].match(p)} | extra
     # A file or link that replaced a directory hides everything under it; no whiteout goes there.
     whiteouts = sorted(p for p in gone if os.path.dirname(p) not in gone
                        and not under(p, lambda d: kinds.get(d, "d") != "d"))
@@ -259,14 +473,23 @@ def diff(root, m):
             out.write(os.fsencode(p.lstrip("/")) + b"\0")
     with open(os.path.join(m, "dropped.list"), "w", encoding="utf-8", errors="surrogateescape") as out:
         out.write("".join(p + "\n" for p in sorted(dropped + bundle_links)))
+    with open(os.path.join(m, "accounts.expected"), "w", encoding="utf-8", errors="surrogateescape") as out:
+        for kind, p in (("user", "/etc/passwd"), ("group", "/etc/group")):
+            old_entries, box_entries = entries(images["old"].get(p, "")), entries(read(prefix + p))
+            for name, line in box_entries.items():
+                fields = line.split(":")
+                if old_entries.get(name) != line and len(fields) > 2:
+                    out.write("%s %s %s\n" % (kind, name, fields[2]))
     with open(os.path.join(m, "whiteouts.list"), "wb") as out:
         for p in whiteouts:
             out.write(os.fsencode(p) + b"\0")
     report = {"upperPaths": len(listed), "whiteouts": len(whiteouts),
-              "conflicts": sorted(conflicts), "statusFromGolden": len(golden),
+              "conflicts": sorted(conflicts), "accountsMerged": sorted(accounts_merged),
+              "goldenTrees": taken,
+              "statusFromGolden": len(golden),
               "droppedWithImage": len(dropped),
               "bundleLinks": sorted(bundle_links), "sockets": sorted(sockets),
-              "notCopied": sorted(p for p in SKIP - ELSEWHERE if os.path.lexists(prefix + p))
+              "notCopied": sorted(p for p in (SKIP - ELSEWHERE) | set(IMAGE_OWNED) if os.path.lexists(prefix + p))
               + ["/var/log", "/var/cache"]}
     with open(os.path.join(m, "diff.json"), "w") as out:
         json.dump(report, out)
@@ -281,6 +504,10 @@ if __name__ == "__main__":
                 out.write(p + "\t" + entry(prefix + p, st) + "\n")
     elif cmd == "diff":
         diff(root, sys.argv[3])
+    elif cmd == "accounts":
+        prefix = "" if root.rstrip("/") == "" else root.rstrip("/")
+        with os.fdopen(os.open(sys.argv[3], os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as out:
+            json.dump({p: read(prefix + p) for p in ACCOUNTS if os.path.exists(prefix + p)}, out)
     elif cmd == "tree":
         tree(root, set(sys.argv[3:]))
     elif cmd == "upper":

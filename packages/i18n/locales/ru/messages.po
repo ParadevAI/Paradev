@@ -196,10 +196,6 @@ msgstr "{0, plural, one {# метка} few {# метки} many {# меток} ot
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# логин} few {# логина} many {# логинов} other {# логина}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# ждёт ввода} few {# ждут ввода} many {# ждут ввода} other {# ждут ввода}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# пройдено} few {# пройдено} many {# пройдено} other {# пройдено}}"
@@ -214,10 +210,6 @@ msgstr "{0, plural, one {# в ожидании} few {# в ожидании} many
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# человек} few {# человека} many {# человек} other {# человека}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {В этой облачной рабочей области работает # порт} few {В этой облачной рабочей области работают # порта} many {В этой облачной рабочей области работают # портов} other {В этой облачной рабочей области работают # порта}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Выбран # проект.} few {Выбрано # проекта.} many {Выбрано # проектов.} other {Выбрано # проекта.}}"
@@ -229,10 +221,6 @@ msgstr "{0, plural, one {# проект} few {# проекта} many {# прое
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# пул-реквест} few {# пул-реквеста} many {# пул-реквестов} other {# пул-реквеста}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# готово} few {# готово} many {# готово} other {# готово}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -295,18 +283,10 @@ msgstr "{0, plural, one {# терминал запущен} few {# термин�
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# строка без изменений} few {# строки без изменений} many {# строк без изменений} other {# строки без изменений}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# работает} few {# работают} many {# работают} other {# работают}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# рабочая область} few {# рабочие области} many {# рабочих областей} other {# рабочей области}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {# работающий агент всё ещё использует прежний аккаунт. Переключение действует только для новых запусков.} few {# работающих агента всё ещё используют прежний аккаунт. Переключение действует только для новых запусков.} many {# работающих агентов всё ещё используют прежний аккаунт. Переключение действует только для новых запусков.} other {# работающего агента всё ещё использует прежний аккаунт. Переключение действует только для новых запусков.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1494,6 +1474,9 @@ msgstr "Осталось токенов: {remaining}"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Изменения в # файле отменены.} few {Изменения в # файлах отменены.} many {Изменения в # файлах отменены.} other {Изменения в # файла отменены.}}"
 
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Перезапустить # работающий агент на этом аккаунте сейчас. Каждая сессия продолжит свой разговор.} few {Перезапустить # работающих агента на этом аккаунте сейчас. Каждая сессия продолжит свой разговор.} many {Перезапустить # работающих агентов на этом аккаунте сейчас. Каждая сессия продолжит свой разговор.} other {Перезапустить # работающего агента на этом аккаунте сейчас. Каждая сессия продолжит свой разговор.}}"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} из # участника} few {{seatsUsed} из # участников} many {{seatsUsed} из # участников} other {{seatsUsed} из # участника}}"
 
@@ -1754,9 +1737,6 @@ msgstr "Рекомендуются <0>Nerd Fonts</0>."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} с"
 
 msgid "~{stars} projected this week"
 msgstr "прогноз на неделю: ~{stars}"
@@ -4763,9 +4743,6 @@ msgstr "Выберите, когда Paradev вас уведомляет."
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Выберите, где открывать агентов, запущенных из комментариев, режима дизайна и Pages."
 
-msgid "Choose which ones to forward to this computer."
-msgstr "Выберите, какие из них перенаправить на этот компьютер."
-
 msgid "CI failed"
 msgstr "CI упал"
 
@@ -5194,6 +5171,9 @@ msgstr "Облачная рабочая область: нехватка пам�
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Облачная рабочая область: высокая нагрузка"
+
+msgid "Cloud workspace: waking"
+msgstr "Облачная рабочая область: пробуждение"
 
 msgid "Cloud workspaces"
 msgstr "Облачные рабочие области"
@@ -9888,9 +9868,6 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Перенаправить"
 
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Перенаправьте его, чтобы открыть в браузере на этом компьютере."
-
 msgid "Forward ports to this computer"
 msgstr "Перенаправить порты на этот компьютер"
 
@@ -12508,6 +12485,9 @@ msgstr "Пурпурный"
 msgid "Main"
 msgstr "Основной"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Сделать {accountLabel} аккаунтом по умолчанию?"
+
 msgid "Make all panes equal size"
 msgstr "Сделать все панели одинакового размера"
 
@@ -13314,6 +13294,9 @@ msgstr "Новая"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Новые агенты {providerLabel} будут использовать {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Новые агенты {providerLabel} будут использовать этот аккаунт."
 
 msgid "New agent"
 msgstr "Новый агент"
@@ -14432,9 +14415,6 @@ msgstr "По адресу {pathname} ничего нет."
 
 msgid "Nothing needs a retry"
 msgstr "Повторять нечего"
-
-msgid "Nothing needs you right now"
-msgstr "Сейчас ничего не ждёт вас"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "За последние 30 дней ещё ничего не опубликовано. Ваше место появится, как только синхронизируется использование с этой машины; публикация как <0>{handle}</0>."
@@ -16313,12 +16293,6 @@ msgstr "Популярные модели"
 msgid "Port"
 msgstr "Порт"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Порт {portNumber} доступен на localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Порт {portNumber} работает в этой облачной рабочей области"
-
 msgid "Port label"
 msgstr "Подпись порта"
 
@@ -18038,26 +18012,17 @@ msgstr "Перезапустить все терминалы?"
 msgid "Restart and close sessions"
 msgstr "Перезапустить и закрыть сессии"
 
-msgid "Restart and resume"
-msgstr "Перезапустить и продолжить"
-
 msgid "Restart Browser"
 msgstr "Перезапустить браузер"
 
 msgid "Restart host service"
 msgstr "Перезапустить службу хоста"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Перезапустите их сейчас, чтобы перевести на {accountLabel}; каждая сессия продолжит разговор с того места, где остановилась."
-
 msgid "Restart onboarding"
 msgstr "Пройти онбординг заново"
 
 msgid "Restart Paradev to apply"
 msgstr "Перезапустите Paradev, чтобы применить"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Перезапустить работающих агентов {providerLabel}?"
 
 msgid "Restart terminal daemon?"
 msgstr "Перезапустить демон терминала?"
@@ -19929,9 +19894,6 @@ msgstr "Показывать только открытые"
 msgid "Show original"
 msgstr "Показать оригинал"
 
-msgid "Show ports"
-msgstr "Показать порты"
-
 msgid "Show pull request list"
 msgstr "Показать список пул-реквестов"
 
@@ -20681,6 +20643,9 @@ msgstr "Запускает новую сессию агента с недавн�
 msgid "Start a new chat"
 msgstr "Начать новый чат"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Создать новую рабочую область из {branch}"
+
 msgid "Start a session"
 msgstr "Запустить сессию"
 
@@ -20873,9 +20838,6 @@ msgstr "Хост по-прежнему недоступен."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Продолжаем попытки. Если не получится, архивируйте её и создайте новую."
-
-msgid "Still waking up…"
-msgstr "Всё ещё пробуждается…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Ещё работаем — большие репозитории могут занять несколько минут. Можно выйти; рабочая область появится на главной, когда будет готова."
@@ -22272,12 +22234,6 @@ msgstr "Выбранные рабочие области и их термина�
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Рабочая область и её терминалы будут закрыты. Файлы, ветки и другие рабочие области проекта останутся без изменений."
 
-msgid "This cloud workspace can't start"
-msgstr "Не удаётся запустить эту облачную рабочую область"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Облачное рабочее пространство запускается. После простоя это может занять до 30 секунд."
-
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "В этой конфигурации есть настройки, которые эта версия Paradev не может показать, поэтому её нельзя изменить здесь. Обновите Paradev или измените её командой superset environments update."
 
@@ -22665,8 +22621,8 @@ msgstr "Эта рабочая область перенесена"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Запись об этой рабочей области ещё существует, но её папки worktree больше нет на этом хосте. Терминалы и действия с файлами недоступны."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "Файлы этой рабочей области больше недоступны, поэтому её нельзя запустить снова. Архивируйте её, чтобы убрать."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "Файлы этой рабочей области не удалось сохранить, поэтому она больше не может запуститься."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Хост этой рабочей области пока не умеет отменять изменения файлов."
@@ -24039,9 +23995,6 @@ msgstr "Ждёт вашего ответа"
 msgid "Waiting on background work"
 msgstr "Ожидание фоновых задач"
 
-msgid "Waking up workspace"
-msgstr "Пробуждение рабочей области"
-
 msgid "Waking up…"
 msgstr "Просыпается…"
 
@@ -24528,6 +24481,9 @@ msgstr "Сведения о рабочей области"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Данные рабочих областей в Orca, например закрепления, комментарии и связанные задачи"
+
+msgid "Workspace files are gone"
+msgstr "Файлы рабочей области утеряны"
 
 msgid "Workspace ID copied"
 msgstr "ID рабочей области скопирован"
