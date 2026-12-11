@@ -24,6 +24,7 @@ export function activeTerminal({
 	rememberedTerminalId,
 	listed,
 	rowsUnknown,
+	storedChats,
 	restartingShell,
 	rows,
 }: {
@@ -37,6 +38,8 @@ export function activeTerminal({
 	rememberedTerminalId: string | undefined;
 	listed: boolean;
 	rowsUnknown: boolean;
+	/** Chats the API keeps for this cloud workspace; null while unknown. A box may not list them, as desktop keeps their panes. */
+	storedChats: ReadonlySet<string> | null;
 	restartingShell: string | null;
 	rows: readonly TerminalRowData[];
 }): string | null {
@@ -52,12 +55,16 @@ export function activeTerminal({
 		(candidate) => candidate !== failedLaunch,
 	);
 	// An unanswered or failed list says nothing about whether it is gone.
-	if (!listed || rowsUnknown) {
+	if (!listed || rowsUnknown || storedChats === null) {
 		return candidates.find((candidate) => !!candidate) ?? null;
 	}
 	if (restartingShell) return restartingShell;
 	for (const candidate of candidates) {
-		if (candidate && rows.some((row) => row.terminalId === candidate)) {
+		if (
+			candidate &&
+			(rows.some((row) => row.terminalId === candidate) ||
+				storedChats.has(candidate))
+		) {
 			return candidate;
 		}
 	}

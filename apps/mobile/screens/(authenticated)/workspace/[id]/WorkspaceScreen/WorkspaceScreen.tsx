@@ -138,6 +138,7 @@ import { useHostCompatibility } from "../hooks/useHostCompatibility";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
 import { useStoredChatSnapshot } from "../hooks/useStoredChatSnapshot";
+import { useStoredChats } from "../hooks/useStoredChats";
 import { useWorkspaceHeaderActions } from "../hooks/useWorkspaceHeaderActions";
 import { useWorkspacePullRequests } from "../hooks/useWorkspacePullRequest";
 import {
@@ -172,6 +173,7 @@ import {
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
 import { connectionShown } from "./utils/connectionShown";
+import { endedChat } from "./utils/endedChat";
 import { freshChatStuck } from "./utils/freshChatStuck";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
@@ -181,6 +183,7 @@ import {
 	LAUNCH_BACKSTOP_MS,
 	launchStage,
 } from "./utils/pendingLaunch";
+import { promptsText } from "./utils/promptsText";
 import { queuedTerminal } from "./utils/queuedTerminal";
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
@@ -410,6 +413,7 @@ export function WorkspaceScreen() {
 		dispatchRestart({ type: "listed", id: restartedShell });
 	const restartingShell =
 		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
+	const storedChats = useStoredChats(cloud ? (id ?? null) : null);
 	const activeTerminalId = useMemo(
 		() =>
 			activeTerminal({
@@ -422,6 +426,7 @@ export function WorkspaceScreen() {
 				rememberedTerminalId,
 				listed,
 				rowsUnknown: unknownSessions,
+				storedChats,
 				restartingShell,
 				rows,
 			}),
@@ -435,6 +440,7 @@ export function WorkspaceScreen() {
 			rememberedTerminalId,
 			listed,
 			unknownSessions,
+			storedChats,
 			restartingShell,
 			rows,
 		],
@@ -764,6 +770,14 @@ export function WorkspaceScreen() {
 		kind: knownKind,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
+	const ended = endedChat({
+		cloud: cloud !== null,
+		sessionsUnknown: unknownSessions,
+		sessionId: activeTerminalId,
+		listed: activeRow !== undefined,
+		stored: activeTerminalId !== null && !!storedChats?.has(activeTerminalId),
+		starting: launching || freshChat,
+	});
 	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
@@ -771,7 +785,9 @@ export function WorkspaceScreen() {
 		activeIsChat,
 		launching,
 		tabKind,
+		storedSettled: !storedChat.loading,
 		chatClosed: activeChatClosed,
+		ended,
 	});
 	const liveChat = activeIsChat || chatWaiting;
 	// Remembered here rather than in the menu handler: every route into a
@@ -787,10 +803,11 @@ export function WorkspaceScreen() {
 		}
 	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
 	const storedFits =
-		unknownSessions && !liveChat && !hostCompatibility.incompatible;
+		(unknownSessions || ended) && !liveChat && !hostCompatibility.incompatible;
 	const storedChatReady =
 		storedFits &&
-		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
+		(storedChat.snapshot !== null ||
+			(storedChat.isChat && !storedChat.loading));
 	const storedChatView = storedChatShown({
 		sessionId: activeTerminalId,
 		fits: storedFits,
@@ -820,44 +837,76 @@ export function WorkspaceScreen() {
 		activeTerminalId,
 		storedSessionId: storedChat.sessionId,
 	});
+	const autoPickedRef = useRef<string | null>(null);
 	useEffect(() => {
-		if (storedPick) pickUnder(storedPick, params.tab ?? null);
+		if (!storedPick) return;
+		autoPickedRef.current = storedPick;
+		pickUnder(storedPick, params.tab ?? null);
 	}, [storedPick, params.tab, pickUnder]);
 	const pendingPrompts = usePendingPromptsStore((state) =>
 		activeTerminalId
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
 			: NO_PENDING_PROMPTS,
 	);
-	const shownSessionRef = useRef(activeTerminalId);
+	const shownSessionRef = useRef<{
+		id: string;
+		chat: boolean;
+		picked: boolean;
+	} | null>(null);
+	const leftSessionsRef = useRef(
+		new Map<string, { chat: boolean; picked: boolean }>(),
+	);
 	useEffect(() => {
-		const previous = shownSessionRef.current;
-		shownSessionRef.current = activeTerminalId;
-		if (!previous) return;
+		const shown = shownSessionRef.current;
+		const leftNow = shown && shown.id !== activeTerminalId ? shown.id : null;
+		if (shown && leftNow) leftSessionsRef.current.set(shown.id, shown);
+		shownSessionRef.current = activeTerminalId
+			? {
+					id: activeTerminalId,
+					chat: tabKind === "chat",
+					picked: activeTerminalId === autoPickedRef.current,
+				}
+			: null;
+		if (unknownSessions) return;
 		const prompts = usePendingPromptsStore.getState();
-		const queued = prompts.bySession[previous];
-		const stranded = strandedPrompts({
-			previous,
-			next: activeTerminalId,
-			nextIsChat: tabKind === "chat",
-			listed: !unknownSessions,
-			previousListed: rows.some((row) => row.terminalId === previous),
-			queued: queued !== undefined,
-		});
-		if (stranded === "move" && activeTerminalId) {
-			prompts.move(previous, activeTerminalId);
-		} else if (stranded === "return" && queued) {
-			prompts.clear(previous);
-			returnDraft(
-				queued
-					.map((content) =>
-						content
-							.flatMap((part) => (part.type === "text" ? [part.text] : []))
-							.join(""),
-					)
-					.join("\n\n"),
-			);
+		for (const [previous, left] of leftSessionsRef.current) {
+			leftSessionsRef.current.delete(previous);
+			const queued = prompts.bySession[previous];
+			const stranded = strandedPrompts({
+				previous,
+				next: activeTerminalId,
+				previousListed: rows.some((row) => row.terminalId === previous),
+				queued: queued !== undefined,
+				launch: previous === launch?.sessionId,
+				picked: left.picked,
+				previousIsChat: left.chat,
+				fellBack: previous === leftNow,
+				nextIsChat: tabKind === "chat",
+			});
+			if (stranded === "move" && activeTerminalId) {
+				prompts.move(previous, activeTerminalId);
+			} else if (stranded === "return" && queued) {
+				prompts.clear(previous);
+				returnDraft(promptsText(queued));
+			}
 		}
-	}, [activeTerminalId, tabKind, unknownSessions, rows, returnDraft]);
+	}, [
+		activeTerminalId,
+		tabKind,
+		unknownSessions,
+		rows,
+		launch?.sessionId,
+		returnDraft,
+	]);
+	useEffect(() => {
+		if (!ended || !activeTerminalId || pendingPrompts.length === 0) return;
+		usePendingPromptsStore.getState().clear(activeTerminalId);
+		returnDraft(promptsText(pendingPrompts));
+		Alert.alert(
+			t({ message: "This chat has ended." }),
+			t({ message: "Couldn't send your message. It's back in the composer." }),
+		);
+	}, [ended, activeTerminalId, pendingPrompts, returnDraft, t]);
 	const clearPendingPrompts = useCallback(() => {
 		if (activeTerminalId) {
 			usePendingPromptsStore.getState().clear(activeTerminalId);
@@ -1479,6 +1528,7 @@ export function WorkspaceScreen() {
 		(failedCreate !== null ||
 			blankChat ||
 			(activeTerminalId !== null &&
+				storedChatView !== "pending" &&
 				(host !== null || showStoredChat || launching))) &&
 		!hostCompatibility.incompatible;
 	const returnedDraft = usePendingCloudCreatesStore(
@@ -1786,6 +1836,11 @@ export function WorkspaceScreen() {
 								!storedChat.failed &&
 								!terminalsFailed &&
 								!sandboxUnreachable)
+						}
+						notice={
+							ended
+								? { message: t({ message: "This chat has ended." }) }
+								: undefined
 						}
 						pendingPrompts={pendingPrompts}
 						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}

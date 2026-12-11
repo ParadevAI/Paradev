@@ -8,7 +8,7 @@ export interface StoredChatInput {
 	chat: boolean | null;
 }
 
-/** "pending": the session may be a terminal, so neither view shows yet. */
+/** "pending": the stored copy has not answered, or the session may be a terminal, so neither view shows yet. */
 export function storedChatShown({
 	sessionId,
 	fits,
@@ -20,6 +20,5 @@ export function storedChatShown({
 	if (sessionId === null || !fits) return null;
 	if (storedLoaded) return "chat";
 	if (!hostKnown && !waking) return null;
-	if (chat) return "chat";
-	return chat === null || !hostKnown ? "pending" : null;
+	return chat === false && hostKnown ? null : "pending";
 }

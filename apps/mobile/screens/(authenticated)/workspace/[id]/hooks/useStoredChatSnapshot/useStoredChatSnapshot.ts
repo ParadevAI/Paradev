@@ -4,6 +4,7 @@ import { TRPCClientError } from "@trpc/client";
 import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
+import { storedChatsQuery } from "../useStoredChats";
 import { storedChatTarget } from "./utils/storedChatTarget";
 
 const PAGE_SIZE = 1000;
@@ -40,15 +41,8 @@ export function useStoredChatSnapshot({
 	const asked = workspaceId !== null && kind !== "terminal";
 	const knownChat = kind === "chat" && sessionId !== null;
 	const chats = useQuery({
-		queryKey: ["cloud", "chatHistory", "ofWorkspace", workspaceId],
-		queryFn: () =>
-			apiClient.chatHistory.ofWorkspace.query(
-				{ workspaceId: workspaceId as string },
-				{ context: { skipBatch: true } },
-			),
+		...storedChatsQuery(workspaceId),
 		enabled: asked && !knownChat,
-		staleTime: STALE_MS,
-		retry: false,
 	});
 	const { storedId, isChat } = storedChatTarget({
 		sessionId,

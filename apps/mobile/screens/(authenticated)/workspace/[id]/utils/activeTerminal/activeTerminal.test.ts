@@ -16,6 +16,7 @@ test("New session from inside a chat shows the new chat", () => {
 			rememberedTerminalId: "old-chat",
 			listed: true,
 			rowsUnknown: false,
+			storedChats: new Set(),
 			restartingShell: null,
 			rows: [row("old-chat")],
 		}),
@@ -33,6 +34,7 @@ test("a launch whose start failed is never shown, though the tab and pick still 
 		rememberedTerminalId: "old-chat",
 		listed: true,
 		rowsUnknown: false,
+		storedChats: new Set(),
 		restartingShell: null,
 		rows: [row("old-chat")],
 	};
@@ -45,4 +47,44 @@ test("a launch whose start failed is never shown, though the tab and pick still 
 			rememberedTerminalId: undefined,
 		}),
 	).toBe("old-chat");
+});
+
+const listedBox = {
+	launchingSession: null,
+	tabsHydrated: true,
+	pick: null,
+	tab: undefined,
+	fresh: undefined,
+	failedLaunch: null,
+	rememberedTerminalId: "older-chat",
+	listed: true,
+	rowsUnknown: false,
+	storedChats: new Set(["older-chat", "newest-chat"]),
+	restartingShell: null,
+	rows: [row("newest-chat")],
+};
+
+test("a remembered chat the box does not list stays open when the API keeps it", () => {
+	expect(activeTerminal(listedBox)).toBe("older-chat");
+});
+
+test("a remembered chat the box lists stays open over a newer one", () => {
+	expect(
+		activeTerminal({
+			...listedBox,
+			rows: [row("newest-chat"), row("older-chat")],
+		}),
+	).toBe("older-chat");
+});
+
+test("the remembered tab is kept while the API's chats are unknown", () => {
+	expect(activeTerminal({ ...listedBox, storedChats: null })).toBe(
+		"older-chat",
+	);
+});
+
+test("a remembered session neither the box nor the API knows falls back to the newest row", () => {
+	expect(activeTerminal({ ...listedBox, storedChats: new Set() })).toBe(
+		"newest-chat",
+	);
 });

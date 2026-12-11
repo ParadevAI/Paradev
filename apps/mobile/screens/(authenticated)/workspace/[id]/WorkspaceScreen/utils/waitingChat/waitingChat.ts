@@ -12,7 +12,11 @@ export function waitingChat(state: {
 	activeIsChat: boolean;
 	launching: boolean;
 	tabKind: SessionTabKind | null;
+	/** The stored copy has answered, so the live view opens on it rather than on an empty chat. */
+	storedSettled: boolean;
 	chatClosed: boolean;
+	/** A stored chat the box does not list. */
+	ended: boolean;
 }): { waiting: boolean; holdsPrompts: boolean } {
 	const waiting =
 		state.cloud &&
@@ -20,9 +24,11 @@ export function waitingChat(state: {
 		state.sessionsUnknown &&
 		!state.activeIsChat &&
 		!state.launching &&
-		state.tabKind === "chat";
+		state.tabKind === "chat" &&
+		state.storedSettled;
 	return {
 		waiting,
-		holdsPrompts: state.chatClosed || (state.cloud && state.sessionsUnknown),
+		holdsPrompts:
+			state.chatClosed || state.ended || (state.cloud && state.sessionsUnknown),
 	};
 }

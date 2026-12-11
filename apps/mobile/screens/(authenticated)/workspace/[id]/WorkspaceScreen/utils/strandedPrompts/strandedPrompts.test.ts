@@ -1,35 +1,58 @@
 import { expect, test } from "bun:test";
 import { strandedPrompts } from "./strandedPrompts";
 
-const switched = {
+const pickedFallBack = {
 	previous: "c1",
 	next: "c2",
-	nextIsChat: true,
-	listed: true,
 	previousListed: false,
 	queued: true,
+	launch: false,
+	picked: true,
+	previousIsChat: true,
+	fellBack: true,
+	nextIsChat: true,
 };
 
-test("prompts queued under a chat the box did not list move to the chat it shows", () => {
-	expect(strandedPrompts(switched)).toBe("move");
+test("prompts under a chat the screen picked move to the chat it falls back to", () => {
+	expect(strandedPrompts(pickedFallBack)).toBe("move");
 });
 
-test("they go back to the composer when the box lists no chat to show", () => {
-	expect(strandedPrompts({ ...switched, next: null })).toBe("return");
+test("a remembered or chosen chat's prompts go back to the composer", () => {
+	expect(strandedPrompts({ ...pickedFallBack, picked: false })).toBe("return");
 });
 
-test("they go back to the composer when the box shows a terminal", () => {
-	expect(strandedPrompts({ ...switched, nextIsChat: false })).toBe("return");
+test("a terminal's queue goes back to the composer, never to a chat", () => {
+	expect(
+		strandedPrompts({
+			...pickedFallBack,
+			picked: false,
+			previousIsChat: false,
+		}),
+	).toBe("return");
 });
 
-test("they stay while the box's list is unknown", () => {
-	expect(strandedPrompts({ ...switched, listed: false })).toBeNull();
+test("an unlisted session the user switched away from does not move", () => {
+	expect(strandedPrompts({ ...pickedFallBack, fellBack: false })).toBe(
+		"return",
+	);
+});
+
+test("prompts go back to the composer when the box shows no chat", () => {
+	expect(strandedPrompts({ ...pickedFallBack, nextIsChat: false })).toBe(
+		"return",
+	);
+});
+
+test("a launch's prompts are left to the launch", () => {
+	expect(strandedPrompts({ ...pickedFallBack, launch: true })).toBeNull();
 });
 
 test("they stay under a session the box listed", () => {
-	expect(strandedPrompts({ ...switched, previousListed: true })).toBeNull();
+	expect(
+		strandedPrompts({ ...pickedFallBack, previousListed: true }),
+	).toBeNull();
 });
 
 test("nothing moves when nothing was queued", () => {
-	expect(strandedPrompts({ ...switched, queued: false })).toBeNull();
+	expect(strandedPrompts({ ...pickedFallBack, queued: false })).toBeNull();
 });
