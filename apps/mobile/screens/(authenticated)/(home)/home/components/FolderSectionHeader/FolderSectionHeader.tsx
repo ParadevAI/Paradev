@@ -68,6 +68,7 @@ export function FolderSectionHeader({
 				accessibilityState={{ expanded: !collapsed }}
 				className="web:hover:opacity-80 min-h-11 flex-1 flex-row items-center gap-3 active:opacity-60"
 			>
+				<View className="w-6" />
 				<View className="shrink flex-row items-center gap-2">
 					<Text
 						className="text-muted-foreground shrink text-[16px]"

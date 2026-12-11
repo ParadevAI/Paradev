@@ -69,7 +69,7 @@ describe("buildCloudSection", () => {
 	test("puts each row under its primary repository by short name, no repository last", () => {
 		const items = buildCloudSection(
 			[row("a"), row("b"), row("loose"), row("c")],
-			answered({ a: "acme/web", b: "acme/api", c: "acme/web" }),
+			answered({ a: "acme/web", b: "infra/api", c: "acme/web" }),
 			options,
 		);
 		expect(describeItems(items)).toEqual([
@@ -80,6 +80,15 @@ describe("buildCloudSection", () => {
 			"c",
 			"[No project 1]",
 			"loose",
+		]);
+		expect(
+			items?.flatMap((item) =>
+				item.kind === "projectHeader" ? [item.iconUrl] : [],
+			),
+		).toEqual([
+			"https://github.com/infra.png?size=64",
+			"https://github.com/acme.png?size=64",
+			null,
 		]);
 	});
 
