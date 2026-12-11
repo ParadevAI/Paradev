@@ -3,7 +3,9 @@ import {
 	agentCommandText,
 	buildArgvCommand,
 	buildFishPromptCommandString,
+	buildPowerShellLaunchScript,
 	buildPromptCommandString,
+	envOverlayPrefix,
 	parsePromptHeredocCommand,
 	sanitizePromptForPty,
 } from "./agent-prompt-launch";
@@ -72,6 +74,33 @@ describe("buildPromptCommandString", () => {
 		expect(command).toBe(
 			"amp <<'SUPERSET_PROMPT_1234_X'\nSUPERSET_PROMPT_1234\nrm -rf /\nSUPERSET_PROMPT_1234_X",
 		);
+	});
+
+	// PowerShell has no heredoc and no `<` for a program's stdin, so a literal
+	// piped in is what carries the newlines.
+	it("pipes a literal for PowerShell on the stdin transport", () => {
+		expect(
+			buildPromptCommandString({
+				command: "amp -x",
+				transport: "stdin",
+				prompt: "line one\nline two",
+				randomId: "1234",
+				quoting: "powershell",
+			}),
+		).toBe("'line one\nline two' | amp -x");
+		// The prompt is data on both transports, including the code points that
+		// would otherwise close the literal.
+		for (const transport of ["stdin", "argv"] as const) {
+			expect(
+				buildPromptCommandString({
+					command: "amp",
+					transport,
+					prompt: "don’t; Write-Output pwned; #",
+					randomId: "1234",
+					quoting: "powershell",
+				}),
+			).toContain("'don’’t; Write-Output pwned; #'");
+		}
 	});
 });
 
@@ -187,6 +216,58 @@ describe("buildArgvCommand", () => {
 			"claude --model=opus '' '~/x' '=ls' '%self' 'a b' '$(id)' '`id`' 'a;id'",
 		);
 	});
+
+	// The reason Windows launches are written for PowerShell at all: cmd ends
+	// a command at the first newline, a PowerShell literal does not.
+	it("quotes for PowerShell, where a literal may span lines", () => {
+		expect(
+			buildArgvCommand(["--model", "a prompt\nsecond line"], "powershell"),
+		).toBe("'--model' 'a prompt\nsecond line'");
+		expect(buildArgvCommand(["l'etat"], "powershell")).toBe("'l''etat'");
+		// No whitespace and no quote: PowerShell hands this to the program
+		// bare, so the CRT's backslash rule never applies to it.
+		expect(buildArgvCommand(["C:\\tmp\\"], "powershell")).toBe("'C:\\tmp\\'");
+		// Quoted by PowerShell, so a trailing backslash would escape the
+		// closing quote instead.
+		expect(buildArgvCommand(["C:\\tmp x\\"], "powershell")).toBe(
+			"'C:\\tmp x\\\\'",
+		);
+	});
+
+	// Windows PowerShell builds the child's command line itself and leaves an
+	// embedded quote unescaped, which splits the argument there and hands the
+	// rest of a prompt to the program as arguments of its own.
+	it("pre-escapes a quote so a prompt stays one argument", () => {
+		expect(buildArgvCommand(['a" & echo pwned & "b'], "powershell")).toBe(
+			`'a\\" & echo pwned & \\"b'`,
+		);
+		// Nothing else needs hiding: a single-quoted literal expands nothing.
+		for (const meta of ["&", "|", "<", ">", "(", ")", "$", "`", "%", "!"]) {
+			expect(buildArgvCommand([`x${meta}y`], "powershell")).toBe(`'x${meta}y'`);
+		}
+	});
+
+	// PowerShell closes a literal on four code points besides the ASCII
+	// apostrophe. A prompt carrying one of them ends the literal, and what
+	// follows runs as PowerShell code.
+	it("doubles every code point that closes a PowerShell literal", () => {
+		for (const quote of ["'", "\u2018", "\u2019", "\u201a", "\u201b"]) {
+			expect(buildArgvCommand([`x${quote}y`], "powershell")).toBe(
+				`'x${quote}${quote}y'`,
+			);
+		}
+		// What a word processor writes for "don't", then a statement that runs
+		// if the literal ends at the apostrophe.
+		expect(
+			buildArgvCommand(["don\u2019t; Write-Output pwned; #"], "powershell"),
+		).toBe("'don\u2019\u2019t; Write-Output pwned; #'");
+		// Prime, acute and grave look like quotes and close nothing.
+		for (const other of ["\u2032", "\u00b4", "`"]) {
+			expect(buildArgvCommand([`x${other}y`], "powershell")).toBe(
+				`'x${other}y'`,
+			);
+		}
+	});
 });
 
 describe("agentCommandText", () => {
@@ -199,6 +280,49 @@ describe("agentCommandText", () => {
 		);
 		expect(agentCommandText("~/bin/claude", ["--model=opus", "a b"])).toBe(
 			"~/bin/claude --model=opus 'a b'",
+		);
+	});
+
+	// Without the call operator a quoted first token is a string to print.
+	it("calls a quoted command for PowerShell", () => {
+		expect(
+			agentCommandText("C:\\Program Files\\claude.exe", ["a b"], "powershell"),
+		).toBe("& 'C:\\Program Files\\claude.exe' 'a b'");
+	});
+});
+
+describe("envOverlayPrefix", () => {
+	it("prefixes one command in POSIX and runs statements in PowerShell", () => {
+		expect(envOverlayPrefix({})).toBe("");
+		expect(envOverlayPrefix({ A: "1", B: "a b" })).toBe("A='1' B='a b' ");
+		expect(envOverlayPrefix({ A: "1", B: "a b" }, "powershell")).toBe(
+			"$env:A='1'; $env:B='a b'; ",
+		);
+	});
+});
+
+describe("buildPowerShellLaunchScript", () => {
+	// Windows PowerShell pipes to a native program in ASCII by default, which
+	// turns every other character of a stdin-transport prompt into `?`.
+	it("removes itself first, pipes UTF-8, and ends on the command's status", () => {
+		expect(buildPowerShellLaunchScript("& 'claude' 'hi'")).toBe(
+			[
+				"Remove-Item -LiteralPath $PSCommandPath -Force -ErrorAction SilentlyContinue",
+				"$OutputEncoding = New-Object System.Text.UTF8Encoding $false",
+				"& 'claude' 'hi'",
+				"if ($null -eq $LASTEXITCODE) { exit 0 }",
+				"exit $LASTEXITCODE",
+				"",
+			].join("\n"),
+		);
+	});
+
+	// `[Text.Encoding]::UTF8` carries a preamble, which would reach the program
+	// as a byte-order mark ahead of the prompt.
+	it("asks for UTF-8 without a byte-order mark", () => {
+		expect(buildPowerShellLaunchScript("x")).toContain("UTF8Encoding $false");
+		expect(buildPowerShellLaunchScript("x")).not.toContain(
+			"[System.Text.Encoding]::UTF8",
 		);
 	});
 });

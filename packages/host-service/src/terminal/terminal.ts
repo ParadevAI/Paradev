@@ -87,6 +87,7 @@ import {
 	getShellReadyMarkerEvidence,
 	recordShellReadyMarkerEvidence,
 } from "./shell-ready-evidence.ts";
+import { stagedCommandFor } from "./staged-command.ts";
 import { TerminalColorAuthority } from "./TerminalColorAuthority";
 import {
 	createModeTracker,
@@ -2232,30 +2233,25 @@ void (async () => {
  * Stage an oversized initialCommand as a temp script and return the short
  * source line to type instead, keeping the typed input under MAX_CANON.
  * Sourcing (not `sh <path>`) preserves the interactive shell context, so the
- * command behaves exactly as if typed. The script deletes itself on its first
- * line — the shell keeps reading from the already-open fd — so cleanup never
- * waits on a long-running agent process. Returns null when the write fails;
- * the caller falls back to typing the full text.
+ * command behaves exactly as if typed. What each shell needs is in
+ * stagedCommandFor. Returns null when the write fails; the caller falls back
+ * to typing the full text.
  */
 function stageInitialCommandScript(
 	session: TerminalSession,
 	commandText: string,
 ): { typedLine: string; scriptPath: string } | null {
 	const safeId = session.terminalId.replace(/[^\w-]/g, "_").slice(0, 60);
-	const scriptPath = join(
-		tmpdir(),
-		`superset-launch-${safeId}-${randomBytes(4).toString("hex")}.sh`,
+	const { scriptPath, body, typedLine } = stagedCommandFor(
+		session.launchShellName,
+		join(
+			tmpdir(),
+			`superset-launch-${safeId}-${randomBytes(4).toString("hex")}`,
+		),
+		commandText,
 	);
-	// tmpdir paths never contain quotes, so this quoting is identical in
-	// POSIX shells and fish.
-	const quotedPath = `'${scriptPath.replaceAll("'", "'\\''")}'`;
-	const sourceKeyword = session.launchShellName === "fish" ? "source" : ".";
 	try {
-		writeFileSync(
-			scriptPath,
-			`command rm -f -- ${quotedPath}\n${commandText}\n`,
-			{ mode: 0o600, flag: "wx" },
-		);
+		writeFileSync(scriptPath, body, { mode: 0o600, flag: "wx" });
 	} catch (error) {
 		console.warn("[terminal] failed to stage long initial command; typing it", {
 			terminalId: session.terminalId,
@@ -2263,7 +2259,7 @@ function stageInitialCommandScript(
 		});
 		return null;
 	}
-	return { typedLine: `${sourceKeyword} ${quotedPath}`, scriptPath };
+	return { typedLine, scriptPath };
 }
 
 /**

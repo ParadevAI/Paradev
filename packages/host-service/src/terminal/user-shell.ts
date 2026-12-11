@@ -1,6 +1,23 @@
 import os from "node:os";
+import type { ShellQuoting } from "@superset/shared/agent-prompt-launch";
 
 type ShellEnvSource = Record<string, string | undefined>;
+
+/**
+ * The language an agent launch command is written in.
+ *
+ * Everywhere but Windows the command is typed into the user's own shell, as if
+ * they had typed it. On Windows that shell is cmd, which ends a command at the
+ * first newline and has no continuation inside an argument, so a multi-line
+ * prompt can never be one of its arguments: the launch is written in
+ * PowerShell and staged as a script, and only a short invocation of that
+ * script is typed.
+ */
+export function agentLaunchQuoting(
+	platform: NodeJS.Platform = process.platform,
+): ShellQuoting {
+	return platform === "win32" ? "powershell" : "posix";
+}
 
 export interface ResolveConfiguredShellOptions {
 	platform?: NodeJS.Platform;
