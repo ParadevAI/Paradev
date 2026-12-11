@@ -13,7 +13,7 @@
                       M/accounts.b_new.json their account files, and an account file both changed
                       is written merged to M/accounts/<path>
 """
-import concurrent.futures, hashlib, json, os, re, stat, subprocess, sys
+import concurrent.futures, fnmatch, hashlib, json, os, re, stat, subprocess, sys
 
 SKIP = {
     "/proc", "/sys", "/dev", "/run", "/tmp", "/mnt", "/lost+found",
@@ -247,18 +247,43 @@ def newer(a, b):
     return bool(a and b) and subprocess.run(["dpkg", "--compare-versions", a, "gt", b]).returncode == 0
 
 
+def apt_pins(root):
+    """The package patterns of each apt preferences stanza that pins a version or forces one."""
+    d = root.rstrip("/") + "/etc/apt/preferences.d"
+    files = [root.rstrip("/") + "/etc/apt/preferences"] + sorted(
+        os.path.join(d, f) for f in (os.listdir(d) if os.path.isdir(d) else [])
+        if re.fullmatch(r"[A-Za-z0-9_.-]+", f) and ("." not in f or f.endswith(".pref")))
+    out = []
+    for block in (b for f in files for b in read(f).split("\n\n")):
+        names = re.search(r"^Package:\s*(.+)$", block, re.M)
+        pin = re.search(r"^Pin:\s*(\S+)", block, re.M)
+        priority = re.search(r"^Pin-Priority:\s*(-?\d+)", block, re.M)
+        if names and ((pin and pin.group(1) == "version") or (priority and int(priority.group(1)) >= 1000)):
+            out += names.group(1).split()
+    return out
+
+
+def pinned(name, stanza, pins):
+    """Whether the user holds the package with dpkg or pins it with apt."""
+    if re.search(r"^Status: hold ", stanza or "", re.M):
+        return True
+    return any(re.search(p[1:-1], name) if len(p) > 1 and p[0] == p[-1] == "/" else fnmatch.fnmatchcase(name, p)
+               for p in pins)
+
+
 def status(root, m):
     """Per package, as for files: the golden's stanza when it differs from the old image's, none
-    when the golden removed it, else today's. Today's also when the golden upgraded the package or
-    installed it, and today's image has it at a newer version still: the golden's files of it are then
-    not copied either. Returns the golden's packages, those taken from today, and those held: the
-    golden downgraded them and today's is newer, so their files conflict."""
+    when the golden removed it, else today's. Today's also when today's image has the package at a
+    newer version than the golden and the user did not pin it: the golden's files of it are then not
+    copied either. Returns the golden's packages, those taken from today, and those held: the
+    user pinned them and today's is newer, so their files conflict."""
     new_text = read(os.path.join(m, "status.b_new"))
     new, old = stanzas(new_text), stanzas(read(os.path.join(m, "status.b_old")))
     box = stanzas(read(root.rstrip("/") + STATUS))
     changed = {k for k in old.keys() | box.keys() if box.get(k) != old.get(k)}
     newer_today = {k for k in changed if k in box and k in new and newer(version_of(new[k]), version_of(box[k]))}
-    held = {k for k in newer_today if k in old and newer(version_of(old[k]), version_of(box[k]))}
+    pins = apt_pins(root)
+    held = {k for k in newer_today if pinned(k[0], box[k], pins)}
     today = newer_today - held
     golden = changed - today
     merged = {k: v for k, v in new.items() if k not in golden}

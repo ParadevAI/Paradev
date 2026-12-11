@@ -298,7 +298,7 @@ test("a file the golden kept from the old image that today's image dropped is li
 	expect(report.droppedWithImage).toBe(1);
 });
 
-test("when today's image has the package at a third version, its info files still follow the golden instead of conflicting", () => {
+test("when today's image has the package at a newer third version, its info files follow today's package instead of conflicting", () => {
 	const info = "var/lib/dpkg/info/google-chrome-stable";
 	const { upper, report } = fixture(
 		"chrome-today",
@@ -314,9 +314,8 @@ test("when today's image has the package at a third version, its info files stil
 			write(today, `${info}.list=files ${info}.md5sums=sumsC`);
 		},
 	);
-	expect(upper.split(" ")).toEqual(
-		expect.arrayContaining([`${info}.list`, `${info}.md5sums`]),
-	);
+	expect(upper).not.toContain(info);
+	expect(report.packagesFromToday).toEqual(["google-chrome-stable:amd64"]);
 	expect(report.conflicts).toEqual([]);
 });
 
@@ -960,6 +959,7 @@ function cups(
 	versions: [string, string, string],
 	list: string,
 	conffile = false,
+	golden: (box: string) => void = () => {},
 ) {
 	const [atOld, atGolden, atToday] = versions;
 	return fixture(
@@ -972,6 +972,7 @@ function cups(
 				join(box, "var/lib/dpkg/info", list),
 				`/usr/lib\n/${LIB}\n`,
 			);
+			golden(box);
 		},
 		(image) => {
 			writeStatus(image, `base libcups2=${atOld}`);
@@ -1015,11 +1016,65 @@ test("a package today's image has at a newer version than the golden is today's:
 	expect(expected).toContain("libcups2:amd64=2.4.7\n");
 });
 
-test("a package the golden downgraded still holds when today's image has it at a newer version", () => {
-	const { report } = cups(
-		"package-downgraded",
-		["2.4.5", "2.4.2", "2.4.7"],
+const writeText = (root: string, path: string, text: string) => {
+	fs.mkdirSync(dirname(join(root, path)), { recursive: true });
+	fs.writeFileSync(join(root, path), text);
+};
+const [U9, U10, U11] = ["9", "10", "11"].map((u) => `2.4.2-3+deb12u${u}`) as [
+	string,
+	string,
+	string,
+];
+
+test("a golden older than both images that the user did not pin takes today's package, as on 669adadc", () => {
+	const { upper, report } = cups(
+		"package-older-golden",
+		[U11, U9, U10],
 		"libcups2:amd64.list",
+		false,
+		(box) =>
+			writeText(
+				box,
+				"etc/apt/preferences.d/backports",
+				"Package: *\nPin: release a=bookworm-backports\nPin-Priority: 100\n",
+			),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(upper).not.toContain(LIB);
+});
+
+test("a package the user holds with dpkg still holds when today's image has it at a newer version", () => {
+	const { report } = cups(
+		"package-dpkg-hold",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) =>
+			fs.writeFileSync(
+				join(box, "var/lib/dpkg/status"),
+				status(`base libcups2=${U9}`).replace(
+					"Package: libcups2\nStatus: install ok installed",
+					"Package: libcups2\nStatus: hold ok installed",
+				),
+			),
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package an apt preferences stanza pins to a version still holds when today's image has it newer", () => {
+	const { report } = cups(
+		"package-apt-pin",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) =>
+			writeText(
+				box,
+				"etc/apt/preferences.d/cups.pref",
+				`Package: libcups*\nPin: version ${U9}\nPin-Priority: 1001\n`,
+			),
 	);
 	expect(report.packagesFromToday).toEqual([]);
 	expect(report.conflicts).toEqual([`/${LIB}`]);
