@@ -41,6 +41,27 @@ function cut(text: string): string {
 	return bytes.subarray(0, end).toString();
 }
 
+const LEADING_TAG = /^\[([^\]\n]{1,80})\]/;
+const FIRST_STACK_FRAME = /\n[ \t]+at \S/;
+
+/**
+ * A console line split for search: the leading `[tag]` as `log.component`,
+ * and the stack frames as `exception.stacktrace`. The message keeps the tag
+ * and the error's first line.
+ */
+export function structureBoxLogLine(message: string): {
+	message: string;
+	attributes: Record<string, string>;
+} {
+	const attributes: Record<string, string> = {};
+	const component = LEADING_TAG.exec(message)?.[1];
+	if (component) attributes["log.component"] = component;
+	const frames = FIRST_STACK_FRAME.exec(message);
+	if (!frames) return { message, attributes };
+	attributes["exception.stacktrace"] = message.slice(frames.index + 1);
+	return { message: message.slice(0, frames.index), attributes };
+}
+
 /**
  * The `beforeSendLog` of a box: every line redacted and cut, at most
  * `cap` an hour. The line past the cap becomes `box.logs.capped`.
@@ -73,14 +94,17 @@ export function boxLogSend(options: {
 		// still holds a whole secret that starts inside the kept part.
 		const sendable = (text: string) =>
 			cut(scrub(text.slice(0, 2 * BOX_LOG_LINE_BYTES)));
+		const line = structureBoxLogLine(String(log.message));
 		return {
 			...log,
-			message: sendable(String(log.message)),
+			message: sendable(line.message),
 			attributes: Object.fromEntries(
-				Object.entries(log.attributes ?? {}).map(([key, value]) => [
-					key,
-					typeof value === "string" ? sendable(value) : value,
-				]),
+				Object.entries({ ...log.attributes, ...line.attributes }).map(
+					([key, value]) => [
+						key,
+						typeof value === "string" ? sendable(value) : value,
+					],
+				),
 			),
 		};
 	};
