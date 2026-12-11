@@ -138,7 +138,7 @@ case "${1:-}" in
 		# still use: a second overlay on the same upper would corrupt it.
 		if pid="$(holder)"; then exec nsenter --target "$pid" --mount --wdns=/ -- "$@"; fi
 		mount_upper_fs
-		printf '%s overlay.upper.%s\n' "$(date +%s%3N)" "$(mount_opts "$UPPER_FS")" >> "$SUPERSET_BOOT_LOG"
+		printf '%s overlay.upper.%s\n' "$(date +%s%3N)" "$(mount_opts "$UPPER_FS")" >> "$SUPERSET_BOOT_LOG" || :
 		install -d -m 0755 "${UPPER_FS}/upper" "${UPPER_FS}/work"
 		prepare_upper "${UPPER_FS}/upper"
 		setsid "$0" __empty_trash < /dev/null > /dev/null 2>&1 9>&- &
