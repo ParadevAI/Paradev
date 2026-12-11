@@ -346,7 +346,7 @@ def diff(root, m):
         if was.keys() != mine.keys() or any(was[p] != e for p, (e, _) in mine.items()):
             taken.append(t)
             changed += list(mine)
-            extra |= set(new_trees.get(t, {})) - set(mine)
+            extra |= set(new_trees.get(t, {})) - set(kinds)
         else:
             dropped += [p for p, (e, st) in mine.items() if p not in new and not stat.S_ISDIR(st.st_mode)]
 

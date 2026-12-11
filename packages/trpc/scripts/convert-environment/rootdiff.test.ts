@@ -602,6 +602,28 @@ test("a global npm package the golden changed is taken whole, with its links, an
 	expect(whiteouts).toContain(`${NM}/npm/c`);
 });
 
+test("a file the golden keeps where today's image links into a taken tree is copied, not whited out", () => {
+	const { upper, whiteouts, report } = fixture(
+		"tree-own-link",
+		(box) => {
+			write(box, `${NM}/npm/a=golden`);
+			fs.rmSync(join(box, "usr/local/bin/npx"));
+			write(box, "usr/local/bin/npx=mine");
+		},
+		(image) => {
+			write(image, `${NM}/npm/a=1`);
+			link(image, "usr/local/bin/npx", "../lib/node_modules/npm/a");
+		},
+		(today) => {
+			write(today, `${NM}/npm/a=2`);
+			link(today, "usr/local/bin/npx", "../lib/node_modules/npm/a");
+		},
+	);
+	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/npm"]);
+	expect(upper).toContain("usr/local/bin/npx");
+	expect(whiteouts).not.toContain("usr/local/bin/npx");
+});
+
 test("the golden's /usr/local/bin/node is taken instead of holding", () => {
 	const { upper, report } = fixture(
 		"tree-node",
