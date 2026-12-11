@@ -6,6 +6,7 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
+import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatEmptyState } from "../../../components/ChatEmptyState";
 import { ChatLoadState } from "../../../components/ChatLoadState";
@@ -26,6 +27,7 @@ export function StoredChatView({
 	snapshot,
 	pendingPrompts,
 	history,
+	truncated = false,
 	loading,
 	notice,
 	onRetryHistory,
@@ -39,6 +41,7 @@ export function StoredChatView({
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
 	history: "loaded" | "failed" | "retrying";
+	truncated?: boolean;
 	loading: boolean;
 	notice?: {
 		message: string;
@@ -94,7 +97,16 @@ export function StoredChatView({
 						data={textRows}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							history === "loaded" ? null : (
+							history === "loaded" ? (
+								truncated ? (
+									<Text className="text-muted-foreground px-4 pb-3 text-center text-xs">
+										{t({
+											message:
+												"This chat is long, so only its latest part is shown. All of it opens once the workspace starts.",
+										})}
+									</Text>
+								) : null
+							) : (
 								<ChatNotice
 									action={t({
 										message: "Couldn't load earlier messages. Retry",

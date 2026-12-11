@@ -6,21 +6,19 @@ import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessio
 
 const PAGE_SIZE = 1000;
 const STALE_MS = 60_000;
+const SYNC_STALE_MS = 30 * 60_000;
 
 export interface StoredChat {
 	sessionId: string | null;
 	/** The session is a chat, whether or not the database has a copy of it. */
 	isChat: boolean;
 	snapshot: SessionSnapshot | null;
+	/** More history than was loaded: only the newest part shows. */
+	truncated: boolean;
 	loading: boolean;
 	failed: boolean;
 	retrying: boolean;
 	retry: () => void;
-}
-
-/** Shared by every view of one stored chat, so the next one shows it from cache. */
-export function storedChatSnapshotKey(chatSessionId: string | null) {
-	return ["cloud", "chatHistory", "snapshot", chatSessionId] as const;
 }
 
 /**
@@ -39,6 +37,14 @@ export function useStoredChatSnapshot({
 	kind: SessionTabKind | null;
 }): StoredChat {
 	const asked = workspaceId !== null && kind !== "terminal";
+	const sync = useQuery({
+		queryKey: ["cloud", "chatHistory", "syncEnabled"],
+		queryFn: () => apiClient.chatHistory.syncEnabled.query(),
+		enabled: asked,
+		staleTime: SYNC_STALE_MS,
+		retry: false,
+	});
+	const syncing = asked && sync.data?.enabled === true;
 	const knownChat = kind === "chat" && sessionId !== null;
 	const chats = useQuery({
 		queryKey: ["cloud", "chatHistory", "ofWorkspace", workspaceId],
@@ -46,11 +52,11 @@ export function useStoredChatSnapshot({
 			apiClient.chatHistory.ofWorkspace.query({
 				workspaceId: workspaceId as string,
 			}),
-		enabled: asked && !knownChat,
+		enabled: syncing && !knownChat,
 		staleTime: STALE_MS,
 		retry: false,
 	});
-	const storedId = !asked
+	const storedId = !syncing
 		? null
 		: knownChat
 			? sessionId
@@ -60,10 +66,10 @@ export function useStoredChatSnapshot({
 					: null
 				: (chats.data?.[0]?.id ?? null);
 	const snapshot = useQuery({
-		queryKey: storedChatSnapshotKey(storedId),
-		queryFn: async () => {
+		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
+		queryFn: () => {
 			const id = storedId as string;
-			const stored = await loadStoredChat(id, (beforeSeq) =>
+			return loadStoredChat(id, (beforeSeq) =>
 				apiClient.chatHistory.events.query({
 					chatSessionId: id,
 					latest: true,
@@ -71,7 +77,6 @@ export function useStoredChatSnapshot({
 					limit: PAGE_SIZE,
 				}),
 			);
-			return stored?.snapshot ?? null;
 		},
 		enabled: storedId !== null,
 		staleTime: STALE_MS,
@@ -81,16 +86,23 @@ export function useStoredChatSnapshot({
 	});
 	const failing = !asked
 		? null
-		: !knownChat && neverLoaded(chats)
-			? chats
-			: neverLoaded(snapshot)
-				? snapshot
-				: null;
+		: neverLoaded(sync)
+			? sync
+			: !knownChat && neverLoaded(chats)
+				? chats
+				: neverLoaded(snapshot)
+					? snapshot
+					: null;
+	const stored = storedId ? snapshot.data : undefined;
 	return {
 		sessionId: storedId,
 		isChat: storedId !== null,
-		snapshot: storedId ? (snapshot.data ?? null) : null,
-		loading: chats.isLoading || (storedId !== null && snapshot.isLoading),
+		snapshot: stored?.snapshot ?? null,
+		truncated: stored?.truncated === true,
+		loading:
+			sync.isLoading ||
+			chats.isLoading ||
+			(storedId !== null && snapshot.isLoading),
 		failed: failing !== null,
 		retrying: failing?.isFetching ?? false,
 		retry: () => void failing?.refetch(),

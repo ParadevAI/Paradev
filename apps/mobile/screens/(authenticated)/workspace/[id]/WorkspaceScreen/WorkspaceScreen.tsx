@@ -171,6 +171,7 @@ import {
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { connectionShown } from "./utils/connectionShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
@@ -187,6 +188,7 @@ import { sessionsListed } from "./utils/sessionsListed";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
 import { storedChatShown } from "./utils/storedChatShown";
+import { waitingChat } from "./utils/waitingChat";
 import { wakeLanded } from "./utils/wakeLanded";
 import { wakeStarts } from "./utils/wakeStarts";
 
@@ -752,13 +754,16 @@ export function WorkspaceScreen() {
 		kind: knownKind,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
-	const waitingChat =
-		cloud !== null &&
-		sessionsUnknown &&
-		!activeIsChat &&
-		!launching &&
-		tabKind === "chat";
-	const liveChat = activeIsChat || waitingChat;
+	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
+		cloud: cloud !== null,
+		hostKnown: host !== null && hostUrl !== null,
+		sessionsUnknown,
+		activeIsChat,
+		launching,
+		tabKind,
+		chatClosed: activeChatClosed,
+	});
+	const liveChat = activeIsChat || chatWaiting;
 	// Remembered here rather than in the menu handler: every route into a
 	// session ends at this value — the sessions menu, the sessions sheet, a new
 	// session's ?tab=, the fallback when the one you were on exits — and the
@@ -797,7 +802,7 @@ export function WorkspaceScreen() {
 		launching,
 		freshChat,
 		blankChat,
-		storedChat: showStoredChat || waitingChat,
+		storedChat: showStoredChat || chatWaiting,
 		chatClosed: activeChatClosed,
 	});
 	useEffect(() => {
@@ -1411,10 +1416,13 @@ export function WorkspaceScreen() {
 		});
 	}, [connectionState, id, activeTerminalId]);
 
-	const bannerDescriptor =
-		cloud && connectionState !== "denied"
-			? undefined
-			: STATE_BANNERS[connectionState];
+	const shownConnection = connectionShown({
+		cloud: cloud !== null,
+		state: connectionState,
+	});
+	const bannerDescriptor = shownConnection
+		? STATE_BANNERS[shownConnection]
+		: undefined;
 	const banner = bannerDescriptor ? i18n._(bannerDescriptor) : undefined;
 
 	// A stopped sandbox refused everything asked of it before the wake landed.
@@ -1621,11 +1629,7 @@ export function WorkspaceScreen() {
 					</Text>
 				</View>
 			) : null}
-			{connectionState === "error" &&
-			!cloud &&
-			activeTerminalId &&
-			host &&
-			!chatShown ? (
+			{shownConnection === "error" && activeTerminalId && host && !chatShown ? (
 				<View className="bg-muted flex-row items-center justify-center gap-3 px-3 py-1.5">
 					<Text className="text-muted-foreground text-xs">
 						<Trans>Connection failed.</Trans>
@@ -1709,7 +1713,7 @@ export function WorkspaceScreen() {
 						fresh={params.fresh === activeTerminalId}
 						onFreshEnd={endFresh}
 						hostReady={cloud ? terminalsReady && !terminalsFailed : undefined}
-						holdPendingPrompts={activeChatClosed}
+						holdPendingPrompts={holdsPrompts}
 						onLaunchEnd={endLaunch}
 						placeholder={
 							launch?.sessionId === activeTerminalId
@@ -1752,6 +1756,7 @@ export function WorkspaceScreen() {
 						}
 						pendingPrompts={pendingPrompts}
 						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
+						truncated={storedChat.truncated}
 						workspaceId={id}
 					/>
 				) : storedChatView === "pending" && !sandboxUnreachable ? (

@@ -18,24 +18,23 @@ function message(seq: number) {
 	};
 }
 
-test("pages back from the newest events, oldest first, and says when it stopped short", async () => {
-	const asked: (number | undefined)[] = [];
-	const pages = (stop: number) => async (beforeSeq: number | undefined) => {
+/** Pages of two events back from seq 12; the oldest page is the one starting after `first`. */
+function storedPages(first: number, asked: (number | undefined)[] = []) {
+	return async (beforeSeq: number | undefined): Promise<StoredEventsPage> => {
 		asked.push(beforeSeq);
 		const top = beforeSeq ?? 13;
 		const from = Math.max(1, top - 2);
 		const events = [];
 		for (let seq = from; seq < top; seq += 1) events.push(message(seq));
-		return {
-			epoch: "e1",
-			events,
-			nextBeforeSeq: from > stop ? from : null,
-		} satisfies StoredEventsPage;
+		return { epoch: "e1", events, nextBeforeSeq: from > first ? from : null };
 	};
+}
 
-	const whole = await loadStoredChat("s1", pages(5));
-	expect(whole?.truncated).toBe(false);
-	expect([...(whole?.snapshot.items.keys() ?? [])]).toEqual([
+test("pages back from the newest events and shows them oldest first", async () => {
+	const asked: (number | undefined)[] = [];
+	const stored = await loadStoredChat("s1", storedPages(5, asked));
+	expect(asked).toEqual([undefined, 11, 9, 7]);
+	expect([...(stored?.snapshot.items.keys() ?? [])]).toEqual([
 		"m5",
 		"m6",
 		"m7",
@@ -45,15 +44,29 @@ test("pages back from the newest events, oldest first, and says when it stopped 
 		"m11",
 		"m12",
 	]);
-	expect(asked).toEqual([undefined, 11, 9, 7]);
+	expect(stored?.truncated).toBe(false);
+});
 
-	const long = await loadStoredChat("s1", pages(0));
-	expect(long?.truncated).toBe(true);
-	expect(long?.snapshot.items.size).toBe(10);
+test("a chat longer than five pages keeps its newest part and is marked truncated", async () => {
+	const stored = await loadStoredChat("s1", storedPages(0));
+	expect(stored?.truncated).toBe(true);
+	expect(stored?.snapshot.items.size).toBe(10);
+});
 
+test("is null when the database holds no copy of the chat", async () => {
 	expect(
 		await loadStoredChat("s1", async () => ({
 			epoch: null,
+			events: [],
+			nextBeforeSeq: null,
+		})),
+	).toBeNull();
+});
+
+test("is null when the copy has an epoch but no events", async () => {
+	expect(
+		await loadStoredChat("s1", async () => ({
+			epoch: "e1",
 			events: [],
 			nextBeforeSeq: null,
 		})),
