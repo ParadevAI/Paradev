@@ -1,16 +1,13 @@
-/**
- * Which stored chat to load. A known chat is a chat even before the sync
- * switch answers; the database is asked only once it says sync is on.
- */
+/** Which stored chat to load. A known chat is a chat whatever the database holds. */
 export function storedChatTarget({
 	sessionId,
 	knownChat,
-	syncing,
+	asked,
 	listedChats,
 }: {
 	sessionId: string | null;
 	knownChat: boolean;
-	syncing: boolean;
+	asked: boolean;
 	listedChats: readonly { id: string }[] | undefined;
 }): { storedId: string | null; isChat: boolean } {
 	const listed = sessionId
@@ -18,6 +15,6 @@ export function storedChatTarget({
 			? sessionId
 			: null
 		: (listedChats?.[0]?.id ?? null);
-	const storedId = !syncing ? null : knownChat ? sessionId : listed;
-	return { storedId, isChat: knownChat || storedId !== null };
+	const storedId = !asked ? null : knownChat ? sessionId : listed;
+	return { storedId, isChat: asked && (knownChat || storedId !== null) };
 }
