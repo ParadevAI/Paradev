@@ -5,6 +5,7 @@ import { createSentryEventThrottle } from "@superset/shared/sentry-throttle";
 import { session } from "electron";
 import { APP_PARTITION } from "shared/constants";
 import { env } from "../env.main";
+import { isPaneViewContents } from "./browser/pane-views";
 import { telemetryGatedOfflineTransport } from "./sentry-transport";
 
 let sentryInitialized = false;
@@ -37,6 +38,10 @@ export function initSentry(): void {
 				Sentry.makeElectronTransport,
 			),
 			ipcMode: IPCMode.Classic,
+			// The minidump integration has no fallback name: undefined tags the
+			// crash `unknown`, so app renderers must return "renderer".
+			getRendererName: (contents) =>
+				isPaneViewContents(contents) ? "browser-pane" : "renderer",
 			getSessions: () => [
 				session.defaultSession,
 				session.fromPartition(APP_PARTITION),
