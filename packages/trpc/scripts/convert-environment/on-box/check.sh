@@ -2,6 +2,7 @@
 # check.sh facts DIR [SKIP..]  on the golden's fork: write DIR/executables, print the trees without SKIP
 # check.sh tree PATH    "<entries> <bytes> <sha256 of every entry>" of one tree, via rootdiff.py beside this file
 # check.sh verify DIR   in the converted box's overlay: one "CHECK <name> PASS|FAIL <detail>" per check
+# check.sh new-audit DIR  dpkg --audit lines the golden's own DIR/audit does not have
 set -euo pipefail
 . "$(dirname "$0")/contract.sh"
 H="$SUPERSET_USER_HOME"
@@ -17,19 +18,22 @@ executables() {
 }
 accounts() { awk -F: '{ print "user " $1 " " $3 }' /etc/passwd; awk -F: '{ print "group " $1 " " $3 }' /etc/group; }
 check() { echo "CHECK $1 $2"; }
+new_audit() { dpkg --audit 2>&1 | grep -vxF -f "$1/audit" || true; }
 
 case "$1" in
 facts)
 	executables > "$2/executables"
-	echo "home $(tree "$H" "${@:3}")"
+	dpkg --audit > "$2/audit" 2>&1 || true
+	echo "home $(TREE_BUCKETS="$2/home.buckets" tree "$H" "${@:3}")"
 	echo "workspace $(tree "$SUPERSET_WORKSPACE_DIR" "${@:3}")"
 	;;
 tree) tree "$2" ;;
+new-audit) new_audit "$2" ;;
 verify)
 	fs="$(findmnt -no FSTYPE /)"
 	[ "$fs" = overlay ] && check overlay PASS || check overlay "FAIL root is $fs"
-	audit="$(dpkg --audit 2>&1)" || true
-	[ -z "$audit" ] && check dpkg-audit PASS || check dpkg-audit "FAIL $(echo "$audit" | head -3 | tr '\n' ' ')"
+	audit="$(new_audit "$2")"
+	[ -z "$audit" ] && check dpkg-audit "PASS $(grep -c . "$2/audit") inherited" || check dpkg-audit "FAIL $(echo "$audit" | head -3 | tr '\n' ' ')"
 	sort -u -o "$2/packages" "$2/packages"
 	missing="$(comm -3 "$2/packages" <(packages))"
 	total="$(wc -l < "$2/packages")"

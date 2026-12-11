@@ -667,3 +667,145 @@ test("a tree the golden did not change stays today's", () => {
 	expect(upper).not.toContain("node_modules/bun");
 	expect(upper).not.toContain("usr/local/bin/bun");
 });
+
+test("an account file the old image lacks keeps today's entries", () => {
+	const { report, merged } = fixture(
+		"accounts-missing",
+		(box) => writeAccounts(box, "root:0 postgres:113", "20400"),
+		(image) => {
+			writeAccounts(image, "root:0", "20300");
+			fs.rmSync(join(image, "etc/shadow"));
+		},
+		(today) => writeAccounts(today, "root:0", "20500"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines("root:*:20500:0:99999:7:::", "postgres:*:20400:0:99999:7:::"),
+	);
+});
+
+test("an account file today's image lacks keeps the old image's entries, so untouched users are not dropped", () => {
+	const { report, merged } = fixture(
+		"accounts-missing-today",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => {
+			writeAccounts(today, "root:0 ubuntu:1000", "20500");
+			fs.rmSync(join(today, "etc/shadow"));
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:20300:0:99999:7:::",
+			"ubuntu:*:20300:0:99999:7:::",
+			"postgres:*:20400:0:99999:7:::",
+		),
+	);
+});
+
+test("a name listed twice is a conflict", () => {
+	const { report } = fixture(
+		"accounts-duplicate",
+		(box) => {
+			writeAccounts(box, "root:0 postgres:113", "20300");
+			fs.appendFileSync(
+				join(box, "etc/passwd"),
+				"postgres:x:114:114::/:/bin/sh\n",
+			);
+		},
+		(image) => writeAccounts(image, "root:0", "20300"),
+		(today) => writeAccounts(today, "root:0 newsvc:120", "20300"),
+	);
+	expect(report.conflicts).toContain("/etc/passwd (duplicate postgres)");
+});
+
+test("a password change the golden forced (lastchg 0) carries over", () => {
+	const { report, merged } = fixture(
+		"accounts-golden-set-0",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000", "0"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "20500"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:0:0:99999:7:::",
+			"ubuntu:*:0:0:99999:7:::",
+			"newsvc:*:20500:0:99999:7:::",
+		),
+	);
+});
+
+test("a password change today's image forces (lastchg 0) is kept", () => {
+	const { report, merged } = fixture(
+		"accounts-image-set-0",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "0"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:0:0:99999:7:::",
+			"ubuntu:*:0:0:99999:7:::",
+			"newsvc:*:0:0:99999:7:::",
+			"postgres:*:20400:0:99999:7:::",
+		),
+	);
+});
+
+test("a forced password change the golden cleared stays cleared", () => {
+	const { report, merged } = fixture(
+		"accounts-golden-cleared-0",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "0"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "0"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:20400:0:99999:7:::",
+			"ubuntu:*:20400:0:99999:7:::",
+			"newsvc:*:0:0:99999:7:::",
+		),
+	);
+});
+
+test("root's npm cache follows today's image instead of holding", () => {
+	const { upper, report } = fixture(
+		"npm-cache",
+		(box) =>
+			write(box, "root/.npm/_cacache/index-v5/a=golden root/.npm/_logs/l=g"),
+		(image) =>
+			write(image, "root/.npm/_cacache/index-v5/a=old root/.npm/_logs/l=o"),
+		(today) =>
+			write(today, "root/.npm/_cacache/index-v5/a=today root/.npm/_logs/l=t"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).not.toContain("root/.npm/_cacache");
+	expect(upper).not.toContain("root/.npm/_logs");
+});
+
+test("an old image with no account files at all keeps today's entries, and the golden's users are expected", () => {
+	const { report, merged, accounts } = fixture(
+		"accounts-none",
+		(box) => writeAccounts(box, "root:0 postgres:113", "20400"),
+		(image) => {
+			writeAccounts(image, "root:0", "20300");
+			for (const f of ["passwd", "group", "shadow"])
+				fs.rmSync(join(image, "etc", f));
+		},
+		(today) => writeAccounts(today, "root:0", "20500"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/passwd")).toBe(
+		lines(
+			"root:x:0:0::/home/root:/bin/sh",
+			"postgres:x:113:113::/home/postgres:/bin/sh",
+		),
+	);
+	expect(accounts).toBe(
+		"user root 0\nuser postgres 113\ngroup root 0\ngroup postgres 113\n",
+	);
+});

@@ -41,7 +41,8 @@ UNREADABLE = []
 # the golden's copy is used and is not a conflict. Anything else that both the golden and today's
 # image changed is a conflict.
 CONFLICT_RULE = {
-    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"),
+    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"
+                        r"|^/root/\.npm/(_cacache|_logs)/"),
     "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"
                          r"|^/etc/mailcap$|^/usr/share/applications/(bamf-2\.index|mimeinfo\.cache)$"
                          r"|^/var/lib/apt/extended_states$"),
@@ -116,6 +117,16 @@ def digest(top, rels):
         lines = list(pool.map(line, rels))
     kept = [l for l in lines if l]
     h = hashlib.sha256("\n".join(sorted(l for _, l in kept)).encode("utf-8", "surrogateescape"))
+    if os.environ.get("TREE_BUCKETS"):
+        buckets = {}
+        for n, l in kept:
+            b = buckets.setdefault("/".join(l.split("\t", 1)[0].split("/")[:2]), [0, 0, []])
+            b[0], b[1] = b[0] + 1, b[1] + n
+            b[2].append(l)
+        with open(os.environ["TREE_BUCKETS"], "w", encoding="utf-8", errors="surrogateescape") as out:
+            for k, (c, n, ls) in sorted(buckets.items()):
+                d = hashlib.sha256("\n".join(sorted(ls)).encode("utf-8", "surrogateescape")).hexdigest()[:16]
+                out.write("%s\t%d\t%d\t%s\n" % (k, c, n, d))
     print(len(kept), sum(n for n, _ in kept), h.hexdigest()[:16], "skipped=%d" % (len(lines) - len(kept)))
 
 
@@ -154,6 +165,11 @@ def entries(text):
     return out
 
 
+def duplicates(text):
+    names = [line.split(":", 1)[0] for line in text.splitlines() if line and not line.startswith("#")]
+    return {n for n in names if names.count(n) > 1}
+
+
 def owners(by_name):
     out = {}
     for name, line in by_name.items():
@@ -173,9 +189,12 @@ def merge_accounts(path, old_text, new_text, box_text):
         if a is None or b is None or noise is None:
             return a == b
         fa, fb = a.split(":"), b.split(":")
-        return len(fa) == len(fb) and all(x == y for i, (x, y) in enumerate(zip(fa, fb)) if i != noise)
+        # lastchg 0 forces a password change at the next login.
+        return len(fa) == len(fb) and all(x == y for i, (x, y) in enumerate(zip(fa, fb))
+                                          if i != noise or "0" in (x, y))
 
-    taken, reasons = {}, []
+    taken = {}
+    reasons = ["duplicate %s" % n for n in sorted(duplicates(old_text) | duplicates(new_text) | duplicates(box_text))]
     for name in list(new) + [n for n in box if n not in new] + [n for n in old if n not in new and n not in box]:
         if name in taken:
             continue
@@ -298,8 +317,12 @@ def diff(root, m):
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
-    images = {side: json.loads(read(os.path.join(m, "accounts.b_%s.json" % side)) or "{}")
-              for side in ("old", "new")}
+    images = {}
+    for side in ("old", "new"):
+        path = os.path.join(m, "accounts.b_%s.json" % side)
+        if not os.path.exists(path):
+            sys.exit("no %s: the account files of each image are needed" % path)
+        images[side] = json.loads(read(path) or "{}")
     for p, st in walk(prefix, skip):
         e = entry(prefix + p, st)
         kinds[p] = e.split("|")[3]
@@ -326,8 +349,11 @@ def diff(root, m):
         changed.append(p)
         if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p):
             continue
-        if p in ACCOUNTS and p in images["old"] and p in images["new"]:
-            text, reasons = merge_accounts(p, images["old"][p], images["new"][p], read(prefix + p))
+        if p in ACCOUNTS:
+            was, now = images["old"].get(p), images["new"].get(p)
+            # An image with no copy of the file keeps the other side's entries; an empty merge drops them.
+            was, now = (now if was is None else was) or "", (was if now is None else now) or ""
+            text, reasons = merge_accounts(p, was, now, read(prefix + p))
             if text is not None:
                 out = os.path.join(m, "accounts" + p)
                 os.makedirs(os.path.dirname(out), mode=0o700, exist_ok=True)
@@ -376,9 +402,7 @@ def diff(root, m):
         out.write("".join(p + "\n" for p in sorted(dropped + bundle_links)))
     with open(os.path.join(m, "accounts.expected"), "w", encoding="utf-8", errors="surrogateescape") as out:
         for kind, p in (("user", "/etc/passwd"), ("group", "/etc/group")):
-            if p not in images["old"]:
-                continue
-            old_entries, box_entries = entries(images["old"][p]), entries(read(prefix + p))
+            old_entries, box_entries = entries(images["old"].get(p, "")), entries(read(prefix + p))
             for name, line in box_entries.items():
                 fields = line.split(":")
                 if old_entries.get(name) != line and len(fields) > 2:
