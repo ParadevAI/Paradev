@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# đang chờ} other {# đang chờ}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# người}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, other {# cổng đang chạy trong không gian làm việc đám mây này}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Đã chọn # dự án.} other {Đã chọn # dự án.}}"
@@ -1754,9 +1750,6 @@ msgstr "Khuyến nghị dùng <0>Nerd Fonts</0>."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} giây"
 
 msgid "~{stars} projected this week"
 msgstr "dự kiến ~{stars} tuần này"
@@ -4762,9 +4755,6 @@ msgstr "Chọn khi nào Paradev báo cho bạn."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Chọn nơi mở tác nhân được khởi chạy từ bình luận, chế độ thiết kế và Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Chọn những cổng cần chuyển tiếp đến máy tính này."
 
 msgid "CI failed"
 msgstr "CI thất bại"
@@ -9887,9 +9877,6 @@ msgstr "Tiến"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Chuyển tiếp"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Chuyển tiếp để mở trong trình duyệt trên máy tính này."
 
 msgid "Forward ports to this computer"
 msgstr "Chuyển tiếp cổng đến máy tính này"
@@ -16313,12 +16300,6 @@ msgstr "Mô hình phổ biến"
 msgid "Port"
 msgstr "Cổng"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Cổng {portNumber} ở localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Cổng {portNumber} đang chạy trong không gian làm việc đám mây này"
-
 msgid "Port label"
 msgstr "Nhãn cổng"
 
@@ -19929,9 +19910,6 @@ msgstr "Chỉ hiện mục đang mở"
 msgid "Show original"
 msgstr "Xem bản gốc"
 
-msgid "Show ports"
-msgstr "Hiện các cổng"
-
 msgid "Show pull request list"
 msgstr "Hiện danh sách pull request"
 
@@ -20876,9 +20854,6 @@ msgstr "Vẫn không thể kết nối tới host."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Vẫn đang thử. Nếu tiếp tục lỗi, hãy lưu trữ nó và tạo cái mới."
-
-msgid "Still waking up…"
-msgstr "Vẫn đang đánh thức…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Vẫn đang xử lý — repo lớn có thể mất vài phút. Bạn có thể rời đi; workspace sẽ xuất hiện ở Trang chủ khi sẵn sàng."
@@ -22274,12 +22249,6 @@ msgstr "Thao tác này đóng các workspace đã chọn và terminal của chú
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Thao tác này đóng workspace và các terminal của nó. Tệp, nhánh và các workspace khác của dự án vẫn giữ nguyên."
-
-msgid "This cloud workspace can't start"
-msgstr "Không thể khởi động workspace cloud này"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Không gian làm việc đám mây này đang được đánh thức, có thể mất tới 30 giây sau một thời gian không hoạt động."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Cấu hình này có các thiết lập mà phiên bản Paradev này không hiển thị được, nên không thể sửa ở đây. Hãy cập nhật Paradev, hoặc thay đổi bằng superset environments update."
@@ -24041,9 +24010,6 @@ msgstr "Đang chờ bạn phản hồi"
 
 msgid "Waiting on background work"
 msgstr "Đang chờ tác vụ nền"
-
-msgid "Waking up workspace"
-msgstr "Đang đánh thức workspace"
 
 msgid "Waking up…"
 msgstr "Đang thức dậy…"

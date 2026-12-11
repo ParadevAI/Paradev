@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# pendente} other {# pendentes}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# pessoa} other {# pessoas}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {# porta está em execução nesta área de trabalho na nuvem} other {# portas estão em execução nesta área de trabalho na nuvem}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# projeto selecionado.} other {# projetos selecionados.}}"
@@ -1754,9 +1750,6 @@ msgstr "Recomendamos as <0>Nerd Fonts</0>."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
 
 msgid "~{stars} projected this week"
 msgstr "~{stars} projetadas esta semana"
@@ -4762,9 +4755,6 @@ msgstr "Escolha quando o Paradev te avisa."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Escolha onde abrir os agentes iniciados em comentários, no modo de design e no Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Escolha quais encaminhar para este computador."
 
 msgid "CI failed"
 msgstr "CI falhou"
@@ -9887,9 +9877,6 @@ msgstr "Avançar"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Encaminhar"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Encaminhe para abrir em um navegador neste computador."
 
 msgid "Forward ports to this computer"
 msgstr "Encaminhar portas para este computador"
@@ -16313,12 +16300,6 @@ msgstr "Modelos populares"
 msgid "Port"
 msgstr "Porta"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "A porta {portNumber} está em localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "A porta {portNumber} está em execução nesta área de trabalho na nuvem"
-
 msgid "Port label"
 msgstr "Rótulo da porta"
 
@@ -19929,9 +19910,6 @@ msgstr "Mostrar itens abertos"
 msgid "Show original"
 msgstr "Mostrar o original"
 
-msgid "Show ports"
-msgstr "Mostrar portas"
-
 msgid "Show pull request list"
 msgstr "Mostrar a lista de pull requests"
 
@@ -20876,9 +20854,6 @@ msgstr "O host continua inacessível."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Ainda tentando. Se continuar falhando, arquive e crie outra."
-
-msgid "Still waking up…"
-msgstr "Ainda ativando…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Ainda trabalhando — repositórios grandes podem levar alguns minutos. Você pode sair; a área de trabalho aparece no Início quando ficar pronta."
@@ -22274,12 +22249,6 @@ msgstr "Isso fecha as áreas de trabalho selecionadas e seus terminais. Os arqui
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Isso fecha a área de trabalho e seus terminais. Os arquivos, as branches e as outras áreas de trabalho do projeto permanecem como estão."
-
-msgid "This cloud workspace can't start"
-msgstr "Não é possível iniciar esta área de trabalho na nuvem"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Este workspace na nuvem está sendo ativado, o que pode levar até 30 segundos depois de um período inativo."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Esta configuração tem ajustes que esta versão do Paradev não consegue mostrar, então não pode ser editada aqui. Atualize o Paradev ou altere-a com superset environments update."
@@ -24041,9 +24010,6 @@ msgstr "Aguardando sua resposta"
 
 msgid "Waiting on background work"
 msgstr "Aguardando trabalho em segundo plano"
-
-msgid "Waking up workspace"
-msgstr "Ativando a área de trabalho"
 
 msgid "Waking up…"
 msgstr "Acordando…"

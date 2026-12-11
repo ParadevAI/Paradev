@@ -208,10 +208,6 @@ msgstr "{0, plural, one {# в очікуванні} few {# в очікуванн
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# людина} few {# людини} many {# людей} other {# людини}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {У цьому хмарному робочому просторі працює # порт} few {У цьому хмарному робочому просторі працюють # порти} many {У цьому хмарному робочому просторі працюють # портів} other {У цьому хмарному робочому просторі працюють # порту}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Вибрано # проєкт.} few {Вибрано # проєкти.} many {Вибрано # проєктів.} other {Вибрано # проєкту.}}"
@@ -1748,9 +1744,6 @@ msgstr "Рекомендовано <0>Nerd Fonts</0>."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} с"
 
 msgid "~{stars} projected this week"
 msgstr "прогноз на тиждень: ~{stars}"
@@ -4756,9 +4749,6 @@ msgstr "Виберіть, коли Paradev надсилатиме вам спо�
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Виберіть, де відкриваються агенти, запущені з коментарів, режиму дизайну та Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Виберіть, які з них переадресувати на цей комп’ютер."
 
 msgid "CI failed"
 msgstr "CI не пройдено"
@@ -9881,9 +9871,6 @@ msgstr "Уперед"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Переадресувати"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Переадресуйте його, щоб відкрити в браузері на цьому комп’ютері."
 
 msgid "Forward ports to this computer"
 msgstr "Переадресувати порти на цей комп’ютер"
@@ -16307,12 +16294,6 @@ msgstr "Популярні моделі"
 msgid "Port"
 msgstr "Порт"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Порт {portNumber} доступний на localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Порт {portNumber} працює в цьому хмарному робочому просторі"
-
 msgid "Port label"
 msgstr "Підпис порту"
 
@@ -19923,9 +19904,6 @@ msgstr "Показувати відкриті елементи"
 msgid "Show original"
 msgstr "Показати оригінал"
 
-msgid "Show ports"
-msgstr "Показати порти"
-
 msgid "Show pull request list"
 msgstr "Показати список пул-реквестів"
 
@@ -20870,9 +20848,6 @@ msgstr "Хост досі недоступний."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Ще пробуємо. Якщо не вдасться, архівуйте його й створіть новий."
-
-msgid "Still waking up…"
-msgstr "Ще прокидається…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Ще працюємо — для великих репозиторіїв це може тривати кілька хвилин. Можете піти; робочий простір з'явиться на головній, щойно буде готовий."
@@ -22268,12 +22243,6 @@ msgstr "Це закриє вибрані робочі простори та їх
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Це закриє робочий простір і його термінали. Файли, гілки та інші робочі простори проєкту залишаться без змін."
-
-msgid "This cloud workspace can't start"
-msgstr "Цей хмарний робочий простір не може запуститися"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Цей хмарний робочий простір прокидається; після простою це може тривати до 30 секунд."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "У цій конфігурації є налаштування, які ця версія Paradev не може показати, тому її не можна змінити тут. Оновіть Paradev або змініть її командою superset environments update."
@@ -24035,9 +24004,6 @@ msgstr "Чекає на вашу відповідь"
 
 msgid "Waiting on background work"
 msgstr "Очікування фонових завдань"
-
-msgid "Waking up workspace"
-msgstr "Пробудження робочого простору"
 
 msgid "Waking up…"
 msgstr "Прокидається…"

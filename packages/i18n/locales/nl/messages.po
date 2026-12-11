@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# in behandeling} other {# in behandeling}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# persoon} other {# personen}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {# poort draait in deze cloudwerkruimte} other {# poorten draaien in deze cloudwerkruimte}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# project geselecteerd.} other {# projecten geselecteerd.}}"
@@ -1754,9 +1750,6 @@ msgstr "<0>Nerd Fonts</0> worden aanbevolen."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
 
 msgid "~{stars} projected this week"
 msgstr "~{stars} verwacht deze week"
@@ -4762,9 +4755,6 @@ msgstr "Kies wanneer Paradev je een seintje geeft."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Kies waar agents worden geopend die vanuit opmerkingen, de ontwerpmodus en Pages worden gestart."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Kies welke je naar deze computer wilt doorsturen."
 
 msgid "CI failed"
 msgstr "CI mislukt"
@@ -9887,9 +9877,6 @@ msgstr "Vooruit"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Doorsturen"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Stuur deze door om hem in een browser op deze computer te openen."
 
 msgid "Forward ports to this computer"
 msgstr "Poorten doorsturen naar deze computer"
@@ -16313,12 +16300,6 @@ msgstr "Populaire modellen"
 msgid "Port"
 msgstr "Poort"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Poort {portNumber} staat op localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Poort {portNumber} draait in deze cloudwerkruimte"
-
 msgid "Port label"
 msgstr "Poortlabel"
 
@@ -19929,9 +19910,6 @@ msgstr "Open items tonen"
 msgid "Show original"
 msgstr "Origineel tonen"
 
-msgid "Show ports"
-msgstr "Poorten tonen"
-
 msgid "Show pull request list"
 msgstr "Lijst met pull requests tonen"
 
@@ -20876,9 +20854,6 @@ msgstr "De host is nog steeds onbereikbaar."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "We blijven het proberen. Als het blijft mislukken, archiveer deze en maak een nieuwe aan."
-
-msgid "Still waking up…"
-msgstr "Wordt nog gewekt…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Nog bezig — grote repo's kunnen een paar minuten duren. Je kunt weggaan; de werkruimte verschijnt op Home zodra die klaar is."
@@ -22274,12 +22249,6 @@ msgstr "Hiermee sluit je de geselecteerde werkruimtes en hun terminals. De besta
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Hiermee sluit je de werkruimte en de bijbehorende terminals. De bestanden, branches en andere werkruimtes van het project blijven ongewijzigd."
-
-msgid "This cloud workspace can't start"
-msgstr "Deze cloudwerkruimte kan niet starten"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Deze cloudwerkruimte wordt gewekt. Na inactiviteit kan dat tot 30 seconden duren."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Deze configuratie bevat instellingen die deze versie van Paradev niet kan tonen, dus je kunt hem hier niet bewerken. Werk Paradev bij of wijzig hem met superset environments update."
@@ -24041,9 +24010,6 @@ msgstr "Wacht op je invoer"
 
 msgid "Waiting on background work"
 msgstr "Wacht op achtergrondwerk"
-
-msgid "Waking up workspace"
-msgstr "Werkruimte wordt gewekt"
 
 msgid "Waking up…"
 msgstr "Wordt wakker…"

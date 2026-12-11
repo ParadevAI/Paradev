@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# čeká} few {# čekají} many {# čeká} other {# če
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# osoba} few {# osoby} many {# osoby} other {# osob}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {V tomto cloudovém pracovním prostoru běží # port} few {V tomto cloudovém pracovním prostoru běží # porty} many {V tomto cloudovém pracovním prostoru běží # portu} other {V tomto cloudovém pracovním prostoru běží # portů}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Vybrán # projekt.} few {Vybrány # projekty.} many {Vybráno # projektu.} other {Vybráno # projektů.}}"
@@ -1754,9 +1750,6 @@ msgstr "Doporučujeme <0>Nerd Fonts</0>."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
 
 msgid "~{stars} projected this week"
 msgstr "~{stars} odhad na tento týden"
@@ -4762,9 +4755,6 @@ msgstr "Zvolte, kdy vás Paradev upozorní."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Vyberte, kde se otevřou agenti spuštění z komentářů, režimu návrhu a stránek Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Vyberte, které z nich přesměrovat na tento počítač."
 
 msgid "CI failed"
 msgstr "CI selhalo"
@@ -9887,9 +9877,6 @@ msgstr "Vpřed"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Přesměrovat"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Přesměrujte jej, abyste jej otevřeli v prohlížeči na tomto počítači."
 
 msgid "Forward ports to this computer"
 msgstr "Přesměrovat porty na tento počítač"
@@ -16313,12 +16300,6 @@ msgstr "Oblíbené modely"
 msgid "Port"
 msgstr "Port"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Port {portNumber} je na localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Port {portNumber} běží v tomto cloudovém pracovním prostoru"
-
 msgid "Port label"
 msgstr "Popisek portu"
 
@@ -19929,9 +19910,6 @@ msgstr "Zobrazit otevřené položky"
 msgid "Show original"
 msgstr "Zobrazit originál"
 
-msgid "Show ports"
-msgstr "Zobrazit porty"
-
 msgid "Show pull request list"
 msgstr "Zobrazit seznam pull requestů"
 
@@ -20876,9 +20854,6 @@ msgstr "Host je stále nedostupný."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Stále to zkoušíme. Pokud to dál selhává, archivujte ho a vytvořte nový."
-
-msgid "Still waking up…"
-msgstr "Stále se probouzí…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Stále pracuji — u velkých repozitářů to může trvat pár minut. Můžete odejít; pracovní prostor se objeví na úvodní obrazovce, až bude hotový."
@@ -22274,12 +22249,6 @@ msgstr "Tím se zavřou vybrané pracovní prostory a jejich terminály. Soubory
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Tím se zavře pracovní prostor a jeho terminály. Soubory, větve a ostatní pracovní prostory projektu zůstanou beze změny."
-
-msgid "This cloud workspace can't start"
-msgstr "Tento cloudový pracovní prostor nelze spustit"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Tento cloudový workspace se probouzí, což může po nečinnosti trvat až 30 sekund."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Tato konfigurace obsahuje nastavení, která tato verze Paradev nedokáže zobrazit, takže ji zde nelze upravit. Aktualizujte Paradev, nebo ji změňte příkazem superset environments update."
@@ -24041,9 +24010,6 @@ msgstr "Čeká na váš vstup"
 
 msgid "Waiting on background work"
 msgstr "Čeká se na práci na pozadí"
-
-msgid "Waking up workspace"
-msgstr "Probouzení pracovního prostoru"
 
 msgid "Waking up…"
 msgstr "Probouzí se…"

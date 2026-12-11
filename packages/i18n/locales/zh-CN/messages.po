@@ -214,10 +214,6 @@ msgstr "{0, plural, one {#项待处理} other {#项待处理}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# 人}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, other {# 个端口正在此云端工作区中运行}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {已选择#个项目。} other {已选择#个项目。}}"
@@ -1754,9 +1750,6 @@ msgstr "推荐使用<0>Nerd Fonts</0>。"
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>对比</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "约 {secondsLeft} 秒"
 
 msgid "~{stars} projected this week"
 msgstr "本周预计约{stars}"
@@ -4762,9 +4755,6 @@ msgstr "选择Paradev在什么时候通知你。"
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "选择从评论、设计模式和 Pages 启动的智能体的打开位置。"
-
-msgid "Choose which ones to forward to this computer."
-msgstr "选择要转发到此计算机的端口。"
 
 msgid "CI failed"
 msgstr "CI失败"
@@ -9887,9 +9877,6 @@ msgstr "前进"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "转发"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "转发后即可在此计算机的浏览器中打开。"
 
 msgid "Forward ports to this computer"
 msgstr "将端口转发到此计算机"
@@ -16313,12 +16300,6 @@ msgstr "热门模型"
 msgid "Port"
 msgstr "端口"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "端口 {portNumber} 位于 localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "端口 {portNumber} 正在此云端工作区中运行"
-
 msgid "Port label"
 msgstr "端口标签"
 
@@ -19929,9 +19910,6 @@ msgstr "只显示打开的条目"
 msgid "Show original"
 msgstr "显示原文"
 
-msgid "Show ports"
-msgstr "显示端口"
-
 msgid "Show pull request list"
 msgstr "显示拉取请求列表"
 
@@ -20876,9 +20854,6 @@ msgstr "仍然无法连接到主机。"
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "仍在重试。如果一直失败，归档它，再建一个。"
-
-msgid "Still waking up…"
-msgstr "仍在唤醒…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "仍在处理 — 大仓库可能需要几分钟。你可以离开；工作区就绪后会出现在首页。"
@@ -22274,12 +22249,6 @@ msgstr "这将关闭所选工作区及其终端。项目的文件和分支保持
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "这将关闭该工作区及其终端。项目的文件、分支和其他工作区保持不变。"
-
-msgid "This cloud workspace can't start"
-msgstr "无法启动此云端工作区"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "正在唤醒此云工作区。如果它已闲置一段时间，可能需要最多 30 秒。"
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "此配置包含此版本的 Paradev 无法显示的设置，因此无法在这里编辑。请更新 Paradev，或使用 superset environments update 修改。"
@@ -24041,9 +24010,6 @@ msgstr "等待你的输入"
 
 msgid "Waiting on background work"
 msgstr "正在等待后台任务"
-
-msgid "Waking up workspace"
-msgstr "正在唤醒工作区"
 
 msgid "Waking up…"
 msgstr "正在唤醒…"

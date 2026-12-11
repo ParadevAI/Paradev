@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# tertunda} other {# tertunda}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# orang}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, other {# port berjalan di workspace cloud ini}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# proyek dipilih.} other {# proyek dipilih.}}"
@@ -1754,9 +1750,6 @@ msgstr "<0>Nerd Fonts</0> disarankan."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} dtk"
 
 msgid "~{stars} projected this week"
 msgstr "~{stars} diperkirakan minggu ini"
@@ -4762,9 +4755,6 @@ msgstr "Pilih kapan Paradev memberi tahu Anda."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Pilih tempat membuka agen yang dimulai dari komentar, mode desain, dan Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Pilih yang ingin diteruskan ke komputer ini."
 
 msgid "CI failed"
 msgstr "CI gagal"
@@ -9887,9 +9877,6 @@ msgstr "Maju"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Teruskan"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Teruskan untuk membukanya di browser di komputer ini."
 
 msgid "Forward ports to this computer"
 msgstr "Teruskan port ke komputer ini"
@@ -16313,12 +16300,6 @@ msgstr "Model populer"
 msgid "Port"
 msgstr "Port"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Port {portNumber} ada di localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Port {portNumber} berjalan di workspace cloud ini"
-
 msgid "Port label"
 msgstr "Label port"
 
@@ -19929,9 +19910,6 @@ msgstr "Tampilkan item yang terbuka"
 msgid "Show original"
 msgstr "Tampilkan asli"
 
-msgid "Show ports"
-msgstr "Tampilkan port"
-
 msgid "Show pull request list"
 msgstr "Tampilkan daftar pull request"
 
@@ -20876,9 +20854,6 @@ msgstr "Host masih tidak dapat dijangkau."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Masih mencoba. Jika terus gagal, arsipkan dan buat yang baru."
-
-msgid "Still waking up…"
-msgstr "Masih membangunkan…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Masih berjalan — repo besar bisa makan beberapa menit. Anda boleh keluar; workspace-nya akan muncul di Beranda saat siap."
@@ -22274,12 +22249,6 @@ msgstr "Ini menutup workspace yang dipilih beserta terminalnya. File dan branch 
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Ini menutup workspace beserta terminalnya. File, branch, dan workspace lain dari proyek tetap seperti semula."
-
-msgid "This cloud workspace can't start"
-msgstr "Workspace cloud ini tidak dapat dimulai"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Workspace cloud ini sedang dibangunkan, yang bisa memakan waktu hingga 30 detik setelah tidak aktif."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Konfigurasi ini berisi pengaturan yang tidak bisa ditampilkan versi Paradev ini, jadi tidak bisa diedit di sini. Perbarui Paradev, atau ubah dengan superset environments update."
@@ -24041,9 +24010,6 @@ msgstr "Menunggu masukan Anda"
 
 msgid "Waiting on background work"
 msgstr "Menunggu pekerjaan latar belakang"
-
-msgid "Waking up workspace"
-msgstr "Membangunkan workspace"
 
 msgid "Waking up…"
 msgstr "Sedang bangun…"

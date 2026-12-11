@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# beklemede} other {# beklemede}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# kişi} other {# kişi}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {Bu bulut çalışma alanında # port çalışıyor} other {Bu bulut çalışma alanında # port çalışıyor}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# proje seçildi.} other {# proje seçildi.}}"
@@ -1754,9 +1750,6 @@ msgstr "<0>Nerd Fonts</0> önerilir."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} sn"
 
 msgid "~{stars} projected this week"
 msgstr "bu hafta için ~{stars} öngörülüyor"
@@ -4762,9 +4755,6 @@ msgstr "Paradev'in sizi ne zaman uyaracağını seçin."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Yorumlardan, tasarım modundan ve Pages üzerinden başlatılan ajanların nerede açılacağını seçin."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Bu bilgisayara hangilerinin yönlendirileceğini seçin."
 
 msgid "CI failed"
 msgstr "CI başarısız"
@@ -9887,9 +9877,6 @@ msgstr "İleri"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Yönlendir"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Bu bilgisayardaki bir tarayıcıda açmak için yönlendirin."
 
 msgid "Forward ports to this computer"
 msgstr "Portları bu bilgisayara yönlendir"
@@ -16313,12 +16300,6 @@ msgstr "Popüler modeller"
 msgid "Port"
 msgstr "Port"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "{portNumber} portu localhost:{localPort} adresinde"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "{portNumber} portu bu bulut çalışma alanında çalışıyor"
-
 msgid "Port label"
 msgstr "Port etiketi"
 
@@ -19929,9 +19910,6 @@ msgstr "Açık öğeleri göster"
 msgid "Show original"
 msgstr "Özgün metni göster"
 
-msgid "Show ports"
-msgstr "Portları göster"
-
 msgid "Show pull request list"
 msgstr "Pull request listesini göster"
 
@@ -20876,9 +20854,6 @@ msgstr "Host'a hâlâ ulaşılamıyor."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Hâlâ deneniyor. Başarısız olmaya devam ederse bunu arşivleyip yeni bir tane oluşturun."
-
-msgid "Still waking up…"
-msgstr "Hâlâ uyandırılıyor…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Hâlâ çalışıyor — büyük depolar birkaç dakika sürebilir. Ayrılabilirsiniz; çalışma alanı hazır olduğunda Ana sayfada görünecek."
@@ -22274,12 +22249,6 @@ msgstr "Bu, seçili çalışma alanlarını ve terminallerini kapatır. Projenin
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Bu, çalışma alanını ve terminallerini kapatır. Projenin dosyaları, dalları ve diğer çalışma alanları olduğu gibi kalır."
-
-msgid "This cloud workspace can't start"
-msgstr "Bu bulut çalışma alanı başlatılamıyor"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Bu bulut çalışma alanı uyandırılıyor; bir süre kullanılmadıysa bu işlem 30 saniyeye kadar sürebilir."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Bu yapılandırma, Paradev'in bu sürümünün gösteremediği ayarlar içerdiğinden burada düzenlenemez. Paradev'i güncelleyin veya superset environments update ile değiştirin."
@@ -24041,9 +24010,6 @@ msgstr "Girdinizi bekliyor"
 
 msgid "Waiting on background work"
 msgstr "Arka plan işi bekleniyor"
-
-msgid "Waking up workspace"
-msgstr "Çalışma alanı uyandırılıyor"
 
 msgid "Waking up…"
 msgstr "Uyanıyor…"

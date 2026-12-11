@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { sandboxHostUrl } from "@superset/shared/sandbox/open";
 import type { AppRouter } from "@superset/trpc";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
@@ -11,7 +12,6 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { hasOrAwaitsHostServiceSecret } from "renderer/lib/host-service-auth";
 import { useCloudWorkspaceRepositories } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudWorkspaceRepositories";
 import { CollectionsContext } from "renderer/routes/_authenticated/providers/CollectionsProvider/CollectionsProvider";
-import { cloudHostUrl } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import { useCreateCloudWorkspace } from "./useCreateCloudWorkspace";
 
 const ORGANIZATION_ID = "00000000-0000-4000-8000-000000000001";
@@ -204,7 +204,7 @@ test("a create keeps its repository through a repositories read from before the 
 test("a create without a chat holds requests to its box until the create answers", async () => {
 	const api = renderCreate();
 	const id = await api.start();
-	const hostUrl = cloudHostUrl(GATE_ORIGIN, id);
+	const hostUrl = sandboxHostUrl(GATE_ORIGIN, id);
 	expect(hasOrAwaitsHostServiceSecret(hostUrl)).toBe(true);
 
 	await api.answerCreate();

@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# en attente} other {# en attente}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# personne} other {# personnes}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {# port est actif dans cet espace de travail cloud} other {# ports sont actifs dans cet espace de travail cloud}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# projet sélectionné.} other {# projets sélectionnés.}}"
@@ -1754,9 +1750,6 @@ msgstr "Les <0>Nerd Fonts</0> sont recommandées."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
 
 msgid "~{stars} projected this week"
 msgstr "~{stars} projetées cette semaine"
@@ -4762,9 +4755,6 @@ msgstr "Choisissez quand Paradev vous notifie."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Choisissez où ouvrir les agents lancés depuis les commentaires, le mode design et Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Choisissez ceux à rediriger vers cet ordinateur."
 
 msgid "CI failed"
 msgstr "CI en échec"
@@ -9887,9 +9877,6 @@ msgstr "Suivant"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Rediriger"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Redirigez-le pour l’ouvrir dans un navigateur sur cet ordinateur."
 
 msgid "Forward ports to this computer"
 msgstr "Rediriger les ports vers cet ordinateur"
@@ -16313,12 +16300,6 @@ msgstr "Modèles populaires"
 msgid "Port"
 msgstr "Port"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Le port {portNumber} est sur localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Le port {portNumber} est actif dans cet espace de travail cloud"
-
 msgid "Port label"
 msgstr "Libellé du port"
 
@@ -19929,9 +19910,6 @@ msgstr "Afficher les éléments ouverts"
 msgid "Show original"
 msgstr "Afficher l'original"
 
-msgid "Show ports"
-msgstr "Afficher les ports"
-
 msgid "Show pull request list"
 msgstr "Afficher la liste des pull requests"
 
@@ -20876,9 +20854,6 @@ msgstr "L'hôte reste injoignable."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Nouvelle tentative en cours. Si l'échec persiste, archivez-le et créez-en un nouveau."
-
-msgid "Still waking up…"
-msgstr "Réveil toujours en cours…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Toujours en cours — les gros dépôts peuvent prendre quelques minutes. Vous pouvez quitter ; l'espace de travail apparaîtra sur l'accueil dès qu'il sera prêt."
@@ -22274,12 +22249,6 @@ msgstr "Cela ferme les espaces de travail sélectionnés et leurs terminaux. Les
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Cela ferme l'espace de travail et ses terminaux. Les fichiers, les branches et les autres espaces de travail du projet restent tels quels."
-
-msgid "This cloud workspace can't start"
-msgstr "Impossible de démarrer cet espace de travail cloud"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Cet espace de travail cloud est en train de se réveiller, ce qui peut prendre jusqu’à 30 secondes après une période d’inactivité."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Cette configuration contient des paramètres que cette version de Paradev ne peut pas afficher, elle ne peut donc pas être modifiée ici. Mettez à jour Paradev, ou modifiez-la avec superset environments update."
@@ -24041,9 +24010,6 @@ msgstr "En attente de votre réponse"
 
 msgid "Waiting on background work"
 msgstr "En attente du travail en arrière-plan"
-
-msgid "Waking up workspace"
-msgstr "Réveil de l’espace de travail"
 
 msgid "Waking up…"
 msgstr "Réveil en cours…"

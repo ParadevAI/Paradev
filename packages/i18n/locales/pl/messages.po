@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# oczekująca} few {# oczekujące} many {# oczekującyc
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# osoba} few {# osoby} many {# osób} other {# osoby}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {W tym obszarze roboczym w chmurze działa # port} few {W tym obszarze roboczym w chmurze działają # porty} many {W tym obszarze roboczym w chmurze działa # portów} other {W tym obszarze roboczym w chmurze działa # portu}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Wybrano # projekt.} few {Wybrano # projekty.} many {Wybrano # projektów.} other {Wybrano # projektu.}}"
@@ -1754,9 +1750,6 @@ msgstr "Zalecane są <0>Nerd Fonts</0>."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
 
 msgid "~{stars} projected this week"
 msgstr "~{stars} prognozowanych w tym tygodniu"
@@ -4762,9 +4755,6 @@ msgstr "Wybierz, kiedy Paradev ma Cię powiadamiać."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Wybierz, gdzie otwierać agentów uruchamianych z komentarzy, trybu projektowania i Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Wybierz, które przekierować na ten komputer."
 
 msgid "CI failed"
 msgstr "CI nie przeszło"
@@ -9887,9 +9877,6 @@ msgstr "Dalej"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Przekieruj"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Przekieruj go, aby otworzyć go w przeglądarce na tym komputerze."
 
 msgid "Forward ports to this computer"
 msgstr "Przekieruj porty na ten komputer"
@@ -16313,12 +16300,6 @@ msgstr "Popularne modele"
 msgid "Port"
 msgstr "Port"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Port {portNumber} jest dostępny pod localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Port {portNumber} działa w tym obszarze roboczym w chmurze"
-
 msgid "Port label"
 msgstr "Etykieta portu"
 
@@ -19929,9 +19910,6 @@ msgstr "Pokaż otwarte elementy"
 msgid "Show original"
 msgstr "Pokaż oryginał"
 
-msgid "Show ports"
-msgstr "Pokaż porty"
-
 msgid "Show pull request list"
 msgstr "Pokaż listę pull requestów"
 
@@ -20876,9 +20854,6 @@ msgstr "Host nadal jest nieosiągalny."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Wciąż próbujemy. Jeśli nadal się nie uda, zarchiwizuj go i utwórz nowy."
-
-msgid "Still waking up…"
-msgstr "Nadal trwa wybudzanie…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Wciąż trwa — duże repozytoria mogą zająć kilka minut. Możesz wyjść; obszar roboczy pojawi się na ekranie głównym, gdy będzie gotowy."
@@ -22274,12 +22249,6 @@ msgstr "Spowoduje to zamknięcie wybranych obszarów roboczych i ich terminali. 
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Spowoduje to zamknięcie obszaru roboczego i jego terminali. Pliki, gałęzie i pozostałe obszary robocze projektu pozostaną bez zmian."
-
-msgid "This cloud workspace can't start"
-msgstr "Nie można uruchomić tego obszaru roboczego w chmurze"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Ten obszar roboczy w chmurze jest wybudzany. Po okresie bezczynności może to potrwać do 30 sekund."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Ta konfiguracja zawiera ustawienia, których ta wersja Paradev nie potrafi wyświetlić, więc nie można jej tu edytować. Zaktualizuj Paradev lub zmień ją poleceniem superset environments update."
@@ -24041,9 +24010,6 @@ msgstr "Czeka na Twoją odpowiedź"
 
 msgid "Waiting on background work"
 msgstr "Oczekiwanie na zadania w tle"
-
-msgid "Waking up workspace"
-msgstr "Wybudzanie obszaru roboczego"
 
 msgid "Waking up…"
 msgstr "Budzi się…"
