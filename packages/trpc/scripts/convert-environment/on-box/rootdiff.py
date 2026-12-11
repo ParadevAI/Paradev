@@ -5,10 +5,13 @@
                       without the absolute paths in SKIP and what is under them
   upper ROOT LIST     the same over the NUL-separated ROOT-relative paths in LIST
   manifest ROOT OUT   record this root, one "path<TAB>entry" line per path
+  accounts ROOT OUT   the account files of this root as one JSON object, path to content
   diff ROOT M         against M/b_old.tsv (the golden's image) and M/b_new.tsv (today's), write
                       M/upper.list, M/whiteouts.list, M/diff.json, M/packages.expected, and
                       M/status.merged when the golden changed a package; M/status.b_old and
-                      M/status.b_new hold the two images' dpkg status
+                      M/status.b_new hold the two images' dpkg status, M/accounts.b_old.json and
+                      M/accounts.b_new.json their account files, and an account file both changed
+                      is written merged to M/accounts/<path>
 """
 import concurrent.futures, hashlib, json, os, re, stat, sys
 
@@ -134,6 +137,65 @@ def load(path):
     return out
 
 
+# Account files are merged per entry, like the package database. The value is the index of the
+# field that only records when a password last changed, which a boot or package rewrites.
+ACCOUNTS = {
+    "/etc/passwd": None, "/etc/passwd-": None, "/etc/group": None, "/etc/group-": None,
+    "/etc/shadow": 2, "/etc/shadow-": 2, "/etc/gshadow": None, "/etc/gshadow-": None,
+}
+ACCOUNT_IDS = {"/etc/passwd", "/etc/passwd-", "/etc/group", "/etc/group-"}
+
+
+def entries(text):
+    out = {}
+    for line in text.splitlines():
+        if line and not line.startswith("#"):
+            out.setdefault(line.split(":", 1)[0], line)
+    return out
+
+
+def owners(by_name):
+    out = {}
+    for name, line in by_name.items():
+        fields = (line or "").split(":")
+        if len(fields) > 2:
+            out.setdefault(fields[2], set()).add(name)
+    return out
+
+
+def merge_accounts(path, old_text, new_text, box_text):
+    """Per name: the golden's entry when it added, changed or removed it, else today's. A name both
+    changed differently, or an id the merge gives two names, is a conflict. Returns (text, reasons)."""
+    old, new, box = entries(old_text), entries(new_text), entries(box_text)
+    noise = ACCOUNTS[path]
+
+    def same(a, b):
+        if a is None or b is None or noise is None:
+            return a == b
+        fa, fb = a.split(":"), b.split(":")
+        return len(fa) == len(fb) and all(x == y for i, (x, y) in enumerate(zip(fa, fb)) if i != noise)
+
+    taken, reasons = {}, []
+    for name in list(new) + [n for n in box if n not in new] + [n for n in old if n not in new and n not in box]:
+        if name in taken:
+            continue
+        o, n, b = old.get(name), new.get(name), box.get(name)
+        if same(b, o) or same(b, n):
+            taken[name] = n
+        elif same(n, o):
+            taken[name] = b
+        else:
+            reasons.append(name)
+    if path in ACCOUNT_IDS:
+        merged, ours, image = owners(taken), owners(box), owners(new)
+        for i, names in sorted(merged.items()):
+            if len(names) > 1 and not (names <= ours.get(i, set()) or names <= image.get(i, set())):
+                reasons.append("id %s is %s" % (i, " and ".join(sorted(names))))
+    if reasons:
+        return None, reasons
+    return "".join(line + "\n" for line in taken.values() if line is not None), []
+
+
 def stanzas(text):
     out = {}
     for block in text.split("\n\n"):
@@ -209,9 +271,12 @@ def diff(root, m):
     new = load(os.path.join(m, "b_new.tsv"))
     skip = SKIP | mounts(root)
     changed, conflicts, kinds, bundle_links, dropped, sockets = [], [], {}, [], [], []
+    accounts_merged = []
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
+    images = {side: json.loads(read(os.path.join(m, "accounts.b_%s.json" % side)) or "{}")
+              for side in ("old", "new")}
     for p, st in walk(prefix, skip):
         e = entry(prefix + p, st)
         kinds[p] = e.split("|")[3]
@@ -232,8 +297,21 @@ def diff(root, m):
             bundle_links.append(p)
             continue
         changed.append(p)
-        if old.get(p) != new.get(p) and not CONFLICT_RULE["golden"].match(p):
-            conflicts.append(p)
+        if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p):
+            continue
+        if p in ACCOUNTS and p in images["old"] and p in images["new"]:
+            text, reasons = merge_accounts(p, images["old"][p], images["new"][p], read(prefix + p))
+            if text is not None:
+                out = os.path.join(m, "accounts" + p)
+                os.makedirs(os.path.dirname(out), mode=0o700, exist_ok=True)
+                with os.fdopen(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w",
+                               encoding="utf-8", errors="surrogateescape") as f:
+                    f.write(text)
+                accounts_merged.append(p)
+                continue
+            conflicts.append("%s (%s)" % (p, ", ".join(reasons)))
+            continue
+        conflicts.append(p)
 
     def under(p, test):
         d = os.path.dirname(p)
@@ -259,11 +337,21 @@ def diff(root, m):
             out.write(os.fsencode(p.lstrip("/")) + b"\0")
     with open(os.path.join(m, "dropped.list"), "w", encoding="utf-8", errors="surrogateescape") as out:
         out.write("".join(p + "\n" for p in sorted(dropped + bundle_links)))
+    with open(os.path.join(m, "accounts.expected"), "w", encoding="utf-8", errors="surrogateescape") as out:
+        for kind, p in (("user", "/etc/passwd"), ("group", "/etc/group")):
+            if p not in images["old"]:
+                continue
+            old_entries, box_entries = entries(images["old"][p]), entries(read(prefix + p))
+            for name, line in box_entries.items():
+                fields = line.split(":")
+                if old_entries.get(name) != line and len(fields) > 2:
+                    out.write("%s %s %s\n" % (kind, name, fields[2]))
     with open(os.path.join(m, "whiteouts.list"), "wb") as out:
         for p in whiteouts:
             out.write(os.fsencode(p) + b"\0")
     report = {"upperPaths": len(listed), "whiteouts": len(whiteouts),
-              "conflicts": sorted(conflicts), "statusFromGolden": len(golden),
+              "conflicts": sorted(conflicts), "accountsMerged": sorted(accounts_merged),
+              "statusFromGolden": len(golden),
               "droppedWithImage": len(dropped),
               "bundleLinks": sorted(bundle_links), "sockets": sorted(sockets),
               "notCopied": sorted(p for p in SKIP - ELSEWHERE if os.path.lexists(prefix + p))
@@ -281,6 +369,10 @@ if __name__ == "__main__":
                 out.write(p + "\t" + entry(prefix + p, st) + "\n")
     elif cmd == "diff":
         diff(root, sys.argv[3])
+    elif cmd == "accounts":
+        prefix = "" if root.rstrip("/") == "" else root.rstrip("/")
+        with os.fdopen(os.open(sys.argv[3], os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as out:
+            json.dump({p: read(prefix + p) for p in ACCOUNTS if os.path.exists(prefix + p)}, out)
     elif cmd == "tree":
         tree(root, set(sys.argv[3:]))
     elif cmd == "upper":

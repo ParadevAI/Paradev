@@ -15,6 +15,7 @@ executables() {
 		find "$d" -maxdepth 1 \( -type f -o -type l \) -print | while IFS= read -r p; do [ -x "$p" ] && echo "$p" || true; done
 	done
 }
+accounts() { awk -F: '{ print "user " $1 " " $3 }' /etc/passwd; awk -F: '{ print "group " $1 " " $3 }' /etc/group; }
 check() { echo "CHECK $1 $2"; }
 
 case "$1" in
@@ -41,6 +42,11 @@ verify)
 		if [ -x "$p" ] && [ -e "$(readlink -f "$p")" ]; then ok=$((ok + 1)); else bad="$bad $p"; fi
 	done < "$2/executables"
 	[ "$ok" = "$all" ] && check executables "PASS $ok/$all" || check executables "FAIL $ok/$all missing$bad"
+	sort -u -o "$2/accounts" "$2/accounts"
+	missing="$(comm -23 "$2/accounts" <(accounts | sort -u))"
+	total="$(grep -c . "$2/accounts" || true)"
+	n="$(printf '%s' "$missing" | grep -c . || true)"
+	[ "$n" = 0 ] && check accounts "PASS $total/$total" || check accounts "FAIL $n of $total missing or renumbered: $(echo $missing | head -c 300)"
 	;;
 *) echo "usage: check.sh facts|tree|verify" >&2; exit 64 ;;
 esac
