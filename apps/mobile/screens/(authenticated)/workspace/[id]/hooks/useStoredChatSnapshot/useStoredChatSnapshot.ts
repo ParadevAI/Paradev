@@ -42,9 +42,10 @@ export function useStoredChatSnapshot({
 	const chats = useQuery({
 		queryKey: ["cloud", "chatHistory", "ofWorkspace", workspaceId],
 		queryFn: () =>
-			apiClient.chatHistory.ofWorkspace.query({
-				workspaceId: workspaceId as string,
-			}),
+			apiClient.chatHistory.ofWorkspace.query(
+				{ workspaceId: workspaceId as string },
+				{ context: { skipBatch: true } },
+			),
 		enabled: asked && !knownChat,
 		staleTime: STALE_MS,
 		retry: false,
@@ -60,12 +61,10 @@ export function useStoredChatSnapshot({
 		queryFn: () => {
 			const id = storedId as string;
 			return loadStoredChat(id, (beforeSeq) =>
-				apiClient.chatHistory.events.query({
-					chatSessionId: id,
-					latest: true,
-					beforeSeq,
-					limit: PAGE_SIZE,
-				}),
+				apiClient.chatHistory.events.query(
+					{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
+					{ context: { skipBatch: true } },
+				),
 			).catch((error: unknown) => {
 				// A chat the database never got a copy of.
 				if (

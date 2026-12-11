@@ -48,7 +48,7 @@ test("with no session, the newest listed chat is taken", () => {
 	).toEqual({ storedId: "c2", isChat: true });
 });
 
-test("a chat with no harness is skipped, as desktop skips it", () => {
+test("the newest-chat pick skips a chat with no harness, as desktop does", () => {
 	expect(
 		storedChatTarget({
 			sessionId: null,
@@ -60,4 +60,15 @@ test("a chat with no harness is skipped, as desktop skips it", () => {
 			],
 		}),
 	).toEqual({ storedId: "c1", isChat: true });
+});
+
+test("a named chat with no harness is still a chat", () => {
+	expect(
+		storedChatTarget({
+			sessionId: "c2",
+			knownChat: false,
+			asked: true,
+			listedChats: [{ id: "c2", harness: null }],
+		}),
+	).toEqual({ storedId: "c2", isChat: true });
 });

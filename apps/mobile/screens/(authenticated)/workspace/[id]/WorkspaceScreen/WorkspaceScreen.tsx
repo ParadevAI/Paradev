@@ -181,6 +181,7 @@ import {
 	LAUNCH_BACKSTOP_MS,
 	launchStage,
 } from "./utils/pendingLaunch";
+import { queuedTerminal } from "./utils/queuedTerminal";
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
@@ -188,9 +189,9 @@ import { sessionsListed } from "./utils/sessionsListed";
 import { sessionsUnknown } from "./utils/sessionsUnknown";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
-import { storedChatFits } from "./utils/storedChatFits";
 import { storedChatPick } from "./utils/storedChatPick";
 import { storedChatShown } from "./utils/storedChatShown";
+import { strandedPrompts } from "./utils/strandedPrompts";
 import { waitingChat } from "./utils/waitingChat";
 import { wakeLanded } from "./utils/wakeLanded";
 import { wakeStarts } from "./utils/wakeStarts";
@@ -363,6 +364,12 @@ export function WorkspaceScreen() {
 		empty: rows.length === 0,
 		settling: wakeSettling,
 	});
+	const unknownSessions = sessionsUnknown({
+		listed,
+		cloud: cloud !== null,
+		resolving: isResolving,
+		hostKnown: host !== null,
+	});
 	const failedCreate = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.failure) || null,
 	);
@@ -414,7 +421,7 @@ export function WorkspaceScreen() {
 				failedLaunch,
 				rememberedTerminalId,
 				listed,
-				rowsUnknown: !!cloud && !host,
+				rowsUnknown: unknownSessions,
 				restartingShell,
 				rows,
 			}),
@@ -427,8 +434,7 @@ export function WorkspaceScreen() {
 			failedLaunch,
 			rememberedTerminalId,
 			listed,
-			cloud,
-			host,
+			unknownSessions,
 			restartingShell,
 			rows,
 		],
@@ -697,6 +703,7 @@ export function WorkspaceScreen() {
 			listFailed: terminalsFailed,
 			unreachable: sandboxUnreachable,
 			waking: sandboxWaking,
+			wakeFailed: sandboxNotStarted !== null,
 		});
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
@@ -746,12 +753,6 @@ export function WorkspaceScreen() {
 		);
 		return () => clearTimeout(timer);
 	}, [id, stage, startedAt, returnDraft]);
-	const unknownSessions = sessionsUnknown({
-		listed,
-		cloud: cloud !== null,
-		resolving: isResolving,
-		hostKnown: host !== null,
-	});
 	const knownKind: SessionTabKind | null = activeRow
 		? activeRow.kind
 		: activeTerminalId !== null && activeTerminalId === rememberedTerminalId
@@ -785,12 +786,8 @@ export function WorkspaceScreen() {
 			setLastSessionTab(id, activeTerminalId, tabKind);
 		}
 	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
-	const storedFits = storedChatFits({
-		sessionsUnknown: unknownSessions,
-		liveChat,
-		hostKnown: host !== null && hostUrl !== null,
-		incompatible: hostCompatibility.incompatible,
-	});
+	const storedFits =
+		unknownSessions && !liveChat && !hostCompatibility.incompatible;
 	const storedChatReady =
 		storedFits &&
 		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
@@ -831,6 +828,36 @@ export function WorkspaceScreen() {
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
 			: NO_PENDING_PROMPTS,
 	);
+	const shownSessionRef = useRef(activeTerminalId);
+	useEffect(() => {
+		const previous = shownSessionRef.current;
+		shownSessionRef.current = activeTerminalId;
+		if (!previous) return;
+		const prompts = usePendingPromptsStore.getState();
+		const queued = prompts.bySession[previous];
+		const stranded = strandedPrompts({
+			previous,
+			next: activeTerminalId,
+			nextIsChat: tabKind === "chat",
+			listed: !unknownSessions,
+			previousListed: rows.some((row) => row.terminalId === previous),
+			queued: queued !== undefined,
+		});
+		if (stranded === "move" && activeTerminalId) {
+			prompts.move(previous, activeTerminalId);
+		} else if (stranded === "return" && queued) {
+			prompts.clear(previous);
+			returnDraft(
+				queued
+					.map((content) =>
+						content
+							.flatMap((part) => (part.type === "text" ? [part.text] : []))
+							.join(""),
+					)
+					.join("\n\n"),
+			);
+		}
+	}, [activeTerminalId, tabKind, unknownSessions, rows, returnDraft]);
 	const clearPendingPrompts = useCallback(() => {
 		if (activeTerminalId) {
 			usePendingPromptsStore.getState().clear(activeTerminalId);
@@ -1036,10 +1063,12 @@ export function WorkspaceScreen() {
 		},
 		[hostUrl, id, t],
 	);
-	const queuedTerminalId =
-		activeRow && activeRow.kind !== "chat" && pendingPrompts.length > 0
-			? activeRow.terminalId
-			: null;
+	const queuedTerminalId = queuedTerminal({
+		terminalId: activeRow?.terminalId ?? null,
+		isChat: activeRow?.kind === "chat",
+		queued: pendingPrompts.length > 0,
+		held: holdsPrompts,
+	});
 	useEffect(() => {
 		if (queuedTerminalId) sendQueuedToTerminal(queuedTerminalId);
 	}, [queuedTerminalId, sendQueuedToTerminal]);

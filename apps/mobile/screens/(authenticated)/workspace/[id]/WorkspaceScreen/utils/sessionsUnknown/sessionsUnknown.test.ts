@@ -11,8 +11,10 @@ test("a cloud box that listed its sessions is known", () => {
 	expect(sessionsUnknown(known)).toBe(false);
 });
 
-test("a cloud workspace still being resolved is unknown", () => {
-	expect(sessionsUnknown({ ...known, resolving: true })).toBe(true);
+test("a workspace not yet known to be cloud is unknown while it resolves", () => {
+	expect(sessionsUnknown({ ...known, cloud: false, resolving: true })).toBe(
+		true,
+	);
 });
 
 test("a workspace that has not listed its sessions is unknown", () => {

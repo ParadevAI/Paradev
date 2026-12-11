@@ -10,12 +10,11 @@ export function storedChatTarget({
 	asked: boolean;
 	listedChats: readonly { id: string; harness: string | null }[] | undefined;
 }): { storedId: string | null; isChat: boolean } {
-	const chats = listedChats?.filter((chat) => chat.harness);
 	const listed = sessionId
-		? chats?.some((chat) => chat.id === sessionId)
+		? listedChats?.some((chat) => chat.id === sessionId)
 			? sessionId
 			: null
-		: (chats?.[0]?.id ?? null);
+		: (listedChats?.find((chat) => chat.harness)?.id ?? null);
 	const storedId = !asked ? null : knownChat ? sessionId : listed;
 	return { storedId, isChat: asked && (knownChat || storedId !== null) };
 }
