@@ -1,63 +1,59 @@
 import { describe, expect, it } from "bun:test";
 import { InMemoryLogRecordExporter } from "@opentelemetry/sdk-logs";
-import * as Sentry from "@sentry/node";
-import {
-	boxLogSend,
-	captureConsoleAsBoxLogs,
-	hostSazabiLogs,
-	hostSentryOptions,
-} from "./sentry";
+import { LOG_INTAKE_URL } from "@superset/shared/sandbox/gate";
+import { HOST_SERVICE_VERSION } from "./install-source";
+import { boxLogCredential, hostBoxLogs, hostSentryOptions } from "./sentry";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
-const OTLP_URL = "https://otlp-key.intake.sazabi.invalid";
-const DSNS = {
-	HOST_SERVICE_SENTRY_DSN: DSN,
-	HOST_SERVICE_SAZABI_OTLP_URL: OTLP_URL,
-};
+const DSNS = { HOST_SERVICE_SENTRY_DSN: DSN };
+const HOST_SECRET = "hs_6c1f0b9e2d8a4f7e93b5c0d1a2e3f4b5";
 const BOX = {
-	...DSNS,
 	SUPERSET_HOST_RUN_MODE: "sandbox",
-	SUPERSET_SANDBOX_BOX_LOGS: "1",
+	SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1",
+	HOST_SERVICE_SECRET: HOST_SECRET,
 };
 
-function sendsLines(env: NodeJS.ProcessEnv): boolean {
-	const options = hostSentryOptions(env, "org");
-	return Boolean(options?.enableLogs || options?.beforeSendLog);
+function boxLogsOf(env: NodeJS.ProcessEnv) {
+	const exporter = new InMemoryLogRecordExporter();
+	const calls: Array<{ url: string; headers?: Record<string, string> }> = [];
+	const logs = hostBoxLogs(env, "org-1", (url, options) => {
+		calls.push({ url, headers: options?.headers });
+		return exporter;
+	});
+	const sent = async () => {
+		await logs?.flush(1_000);
+		return exporter.getFinishedLogRecords();
+	};
+	return { logs, calls, sent };
 }
 
 describe("hostSentryOptions", () => {
-	it("refuses a Sentry DSN without a Sazabi OTLP URL", () => {
-		expect(() =>
-			hostSentryOptions(
-				{
-					HOST_SERVICE_SENTRY_DSN: DSN,
-				},
-				"org",
-			),
-		).toThrow();
+	it("sends no logs to Sentry from any host", () => {
+		for (const env of [DSNS, { ...DSNS, ...BOX }]) {
+			const options = hostSentryOptions(env, "org");
+			expect(options?.enableLogs).toBe(false);
+			expect(options?.beforeSendLog).toBeUndefined();
+		}
 	});
 
-	it("redacts the OTLP intake host in a box line", () => {
-		const options = hostSentryOptions(BOX, "org");
+	it("needs no Sazabi URL", () => {
+		expect(hostSentryOptions(DSNS, "org")).not.toBe(null);
+	});
+
+	it("names the release from the env, else the version of this build", () => {
 		expect(
-			options?.beforeSendLog?.({
-				level: "info",
-				message: `[sandbox] intake: ${new URL(OTLP_URL).host}`,
-				attributes: { "sentry.origin": "auto.log.console" },
-			}),
-		).toEqual({
-			level: "info",
-			message: "[sandbox] intake: [redacted]",
-			attributes: { "sentry.origin": "auto.log.console" },
-		});
+			hostSentryOptions({ ...DSNS, HOST_SERVICE_SENTRY_RELEASE: "2.0.15" }, "o")
+				?.release,
+		).toBe("2.0.15");
+		expect(hostSentryOptions(DSNS, "o")?.release).toBe(HOST_SERVICE_VERSION);
 	});
 
-	it("drops the breadcrumb of a request to the OTLP intake", () => {
+	it("drops the breadcrumb of a request to the log intake", () => {
 		const options = hostSentryOptions(DSNS, "org");
 		const other = { category: "http", data: { url: "https://api.github.com" } };
 		expect(
 			options?.beforeBreadcrumb?.(
-				{ category: "http", data: { url: `${OTLP_URL}/v1/logs` } },
+				{ category: "http", data: { url: `${LOG_INTAKE_URL}/v1/logs` } },
 				{},
 			),
 		).toBe(null);
@@ -76,7 +72,6 @@ describe("hostSentryOptions", () => {
 		try {
 			const env: NodeJS.ProcessEnv = {
 				HOST_SERVICE_SENTRY_DSN: `http://public@127.0.0.1:${server.port}/1`,
-				HOST_SERVICE_SAZABI_OTLP_URL: OTLP_URL,
 			};
 			const options = hostSentryOptions(env, "org");
 			if (!options?.beforeSend || typeof options.transport !== "function") {
@@ -106,201 +101,83 @@ describe("hostSentryOptions", () => {
 	});
 
 	it("does not set up Sentry when DO_NOT_TRACK is set", () => {
-		expect(hostSentryOptions(DSNS, "org")).not.toBe(null);
 		expect(hostSentryOptions({ ...DSNS, DO_NOT_TRACK: "1" }, "org")).toBe(null);
 	});
 
-	it("sends no lines, to Sentry or Sazabi, from a host that is not a flagged box", () => {
-		const notFlagged = [
-			DSNS,
-			{
-				...DSNS,
-				SUPERSET_HOST_RUN_MODE: "local",
-				SUPERSET_SANDBOX_BOX_LOGS: "1",
-			},
-			{ ...DSNS, SUPERSET_SANDBOX_BOX_LOGS: "1" },
-			{ ...DSNS, SUPERSET_HOST_RUN_MODE: "sandbox" },
-			{ ...BOX, DO_NOT_TRACK: "1" },
-		];
-		for (const env of notFlagged) {
-			expect(sendsLines(env)).toBe(false);
-			expect(hostSazabiLogs(env, "org")).toBe(null);
-		}
-		expect(sendsLines(BOX)).toBe(true);
-		expect(hostSazabiLogs(BOX, "org")).not.toBe(null);
-	});
-
-	it("names the workspace and organization as the control plane and the readers do", () => {
-		const options = hostSentryOptions(
-			{ ...DSNS, SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1" },
-			"org-1",
-		);
-		const scope = options?.initialScope as {
-			tags: Record<string, unknown>;
-			attributes: Record<string, unknown>;
-		};
-		const ids = { "cloud_workspace.id": "ws-1", "organization.id": "org-1" };
-		expect(scope.tags).toMatchObject(ids);
-		expect(scope.attributes).toMatchObject(ids);
-	});
-
-	it("sends a flagged box's lines whole, with every value redacted and cut at 2 KB", () => {
-		const env = {
-			...BOX,
-			HOST_SERVICE_SECRET: "hs_6c1f0b9e2d8a4f7e93b5c0d1a2e3f4b5",
-		};
-		expect(sendsLines(env)).toBe(true);
-		const sent = hostSentryOptions(env, "org")?.beforeSendLog?.({
-			level: "warn",
-			message: `[git] fetch failed: ${env.HOST_SERVICE_SECRET} ${"x".repeat(3_000)}`,
-			attributes: {
-				"sentry.origin": "auto.log.console",
-				"sentry.message.template": "[git] fetch failed: {}",
-				"sentry.message.parameter.0": env.HOST_SERVICE_SECRET,
-				"sentry.message.parameter.1": 7,
-			},
-		});
-		expect(sent?.message).toStartWith("[git] fetch failed: [redacted] xxx");
-		expect(Buffer.byteLength(String(sent?.message))).toBe(2_048);
-		expect(sent?.attributes).toEqual({
-			"sentry.origin": "auto.log.console",
-			"sentry.message.template": "[git] fetch failed: {}",
-			"sentry.message.parameter.0": "[redacted]",
-			"sentry.message.parameter.1": 7,
-		});
-	});
-
-	it("names the boot the control plane authorized", () => {
+	it("tags the workspace, organization and boot as the control plane and the readers do", () => {
 		const scope = hostSentryOptions(
-			{ ...BOX, SUPERSET_SANDBOX_BOOT_ID: "boot-1" },
-			"org",
-		)?.initialScope as { attributes: Record<string, unknown> };
-		expect(scope.attributes["boot.id"]).toBe("boot-1");
-	});
-});
-
-describe("captureConsoleAsBoxLogs", () => {
-	it("prints the line as written and sends it with each error reduced, at the console's level", () => {
-		const printed: unknown[][] = [];
-		const sent: Array<[string, string]> = [];
-		const print = (...args: unknown[]) => void printed.push(args);
-		const target = { log: print, info: print, warn: print, error: print };
-		const send =
-			(level: string) =>
-			(...[message]: Parameters<typeof Sentry.logger.info>) =>
-				void sent.push([level, String(message)]);
-		captureConsoleAsBoxLogs(target, {
-			info: send("info"),
-			warn: send("warn"),
-			error: send("error"),
-		});
-		const error = Object.assign(new Error("Command failed: git push"), {
-			cmd: "git push",
-			stderr: "customer-output",
-		});
-		target.warn("[git] push failed:", error);
-		target.log("[host-service] listening on %d", 3000);
-		expect(printed[0]?.[1]).toBe(error);
-		expect(sent[0]?.[0]).toBe("warn");
-		expect(sent[0]?.[1]).toStartWith("[git] push failed: Error\n    at ");
-		expect(sent[0]?.[1]).not.toContain("customer-output");
-		expect(sent[0]?.[1]).not.toContain("git push");
-		expect(sent[1]).toEqual(["info", "[host-service] listening on 3000"]);
-	});
-
-	it("keeps a failed send away from the caller and prints one line instead", () => {
-		const printed: unknown[][] = [];
-		const print = (...args: unknown[]) => void printed.push(args);
-		const target = { log: print, info: print, warn: print, error: print };
-		const fail = () => {};
-		captureConsoleAsBoxLogs(target, { info: fail, warn: fail, error: fail });
-		const hostile = {
-			get detail(): string {
-				throw new Error("getter failed");
-			},
-		};
-		expect(() => target.warn("[x] state:", hostile)).not.toThrow();
-		expect(printed[1]).toEqual([
-			"[box-logs] could not send a line:",
-			"Error: getter failed",
-		]);
-	});
-});
-
-describe("box log pipeline", () => {
-	it("hands the Sazabi copy the line after redaction", () => {
-		const env = {
-			...BOX,
-			HOST_SERVICE_SECRET: "hs_6c1f0b9e2d8a4f7e93b5c0d1a2e3f4b5",
-		};
-		const options = hostSentryOptions(env, "org");
-		const client = new Sentry.NodeClient({
-			...options,
-			dsn: DSN,
-			integrations: [],
-			stackParser: Sentry.defaultStackParser,
-			transport: () => ({
-				send: async () => ({}),
-				flush: async () => true,
-			}),
-		});
-		const copies: string[] = [];
-		client.on(
-			"afterCaptureLog",
-			(log) => void copies.push(String(log.message)),
-		);
-		const scope = new Sentry.Scope();
-		scope.setClient(client);
-		Sentry.logger.info(
-			`[tunnel] secret ${env.HOST_SERVICE_SECRET}`,
-			{},
-			{ scope },
-		);
-		expect(copies).toEqual(["[tunnel] secret [redacted]"]);
-	});
-});
-
-describe("boxLogSend", () => {
-	it("sends at most the cap an hour, then one capped line, and starts again the next hour", () => {
-		let now = 0;
-		const send = boxLogSend({ secrets: () => [], cap: 2, now: () => now });
-		const line = (message: string) => send({ level: "info", message });
-		expect(
-			["a", "b", "c", "d"].map((message) => line(message)?.message ?? null),
-		).toEqual(["a", "b", "box.logs.capped", null]);
-		now += 60 * 60_000;
-		expect(line("e")?.message).toBe("e");
-	});
-});
-
-describe("hostSazabiLogs", () => {
-	it("sends a flagged box's lines with the service resource and the box's attributes", async () => {
-		const exporter = new InMemoryLogRecordExporter();
-		const logs = hostSazabiLogs(
-			{
-				...BOX,
-				SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1",
-				HOST_SERVICE_SENTRY_RELEASE: "2.0.15",
-				HOST_SERVICE_SENTRY_ENVIRONMENT: "production",
-			},
+			{ ...DSNS, ...BOX, SUPERSET_SANDBOX_BOOT_ID: "boot-1" },
 			"org-1",
-			() => exporter,
-		);
-		logs?.emit({ level: "info", message: "[sandbox] ready" });
-		await logs?.flush(1_000);
-		const [record] = exporter.getFinishedLogRecords();
-		expect(record?.resource.attributes).toEqual({
+		)?.initialScope as { tags: Record<string, unknown> };
+		expect(scope.tags).toMatchObject({
+			"cloud_workspace.id": "ws-1",
+			"organization.id": "org-1",
+			"boot.id": "boot-1",
+		});
+	});
+});
+
+describe("hostBoxLogs", () => {
+	it("sends from every box, with or without a Sentry DSN, and from no other host", () => {
+		expect(boxLogsOf(BOX).logs).not.toBe(null);
+		expect(boxLogsOf({ ...BOX, ...DSNS }).logs).not.toBe(null);
+		const notSending = [
+			{ ...BOX, SUPERSET_HOST_RUN_MODE: "local" },
+			{ ...BOX, SUPERSET_HOST_RUN_MODE: undefined },
+			{ ...BOX, DO_NOT_TRACK: "1" },
+			{ ...BOX, SUPERSET_SANDBOX_WORKSPACE_ID: undefined },
+			{ ...BOX, HOST_SERVICE_SECRET: undefined },
+		];
+		for (const env of notSending) expect(boxLogsOf(env).logs).toBe(null);
+	});
+
+	it("posts to the log intake with the box's credential", () => {
+		const { calls } = boxLogsOf(BOX);
+		expect(calls).toEqual([
+			{
+				url: LOG_INTAKE_URL,
+				headers: { "x-superset-sandbox-credential": `ws-1.${HOST_SECRET}` },
+			},
+		]);
+		expect(boxLogCredential(BOX)).toBe(`ws-1.${HOST_SECRET}`);
+	});
+
+	it("names the service, release, workspace, organization and boot on the resource", async () => {
+		const { logs, sent } = boxLogsOf({
+			...BOX,
+			SUPERSET_SANDBOX_BOOT_ID: "boot-1",
+			HOST_SERVICE_SENTRY_RELEASE: "2.0.15",
+			HOST_SERVICE_SENTRY_ENVIRONMENT: "production",
+		});
+		logs?.emit("info", "[sandbox] ready");
+		const [record] = await sent();
+		expect(record?.resource.attributes).toMatchObject({
 			"service.name": "host-service",
 			"service.version": "2.0.15",
 			"deployment.environment.name": "production",
 			run_mode: "sandbox",
-		});
-		expect(record?.severityText).toBe("info");
-		expect(record?.body).toBe("[sandbox] ready");
-		expect(record?.attributes).toMatchObject({
 			"cloud_workspace.id": "ws-1",
 			"organization.id": "org-1",
-			"log.source": "host-service",
+			"boot.id": "boot-1",
 		});
+		expect(record?.body).toBe("[sandbox] ready");
+		expect(record?.attributes["log.source"]).toBe("host-service");
+	});
+
+	it("redacts the host secret, the intake credential, the DSN and the Sazabi URL", async () => {
+		const sazabi = "https://otlp-key.intake.sazabi.invalid/k";
+		const { logs, sent } = boxLogsOf({
+			...BOX,
+			...DSNS,
+			HOST_SERVICE_SAZABI_OTLP_URL: sazabi,
+		});
+		logs?.emit(
+			"warn",
+			`[x] ${boxLogCredential(BOX)} ${HOST_SECRET} ${DSN} ${sazabi}`,
+		);
+		const [record] = await sent();
+		expect(String(record?.body)).toBe(
+			"[x] [redacted] [redacted] [redacted] [redacted]",
+		);
 	});
 });
