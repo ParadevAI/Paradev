@@ -25,6 +25,13 @@ desktop app is not released for Windows.
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) for the local
   Postgres + Redis stack
 - Git for Windows, and `jq` only if you run the shell setup script
+- **Git long paths enabled.** The desktop route tree nests deeper than Windows'
+  260-character `MAX_PATH`, so a clone fails without it:
+
+  ```powershell
+  git config --global core.longpaths true
+  ```
+
 - Optional: Visual Studio Build Tools with the C++ workload, needed to rebuild
   `better-sqlite3`, `node-pty`, and `@parcel/watcher` against Electron
 

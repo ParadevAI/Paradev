@@ -376,6 +376,12 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
+      # Checkout runs before anything can configure the repo, so this has to be
+      # its own step. Without it git fails on the deeply nested route folders
+      # ("Filename too long", MAX_PATH 260).
+      - name: Enable Git long paths
+        run: git config --global core.longpaths true
+
       - name: Check out code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
 
