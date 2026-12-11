@@ -53,6 +53,19 @@ elif [ -n "$SUPERSET_HOOK_HARNESS" ] && [ "$SUPERSET_HOOK_HARNESS" != "$AGENT_ID
   exit 0
 fi
 
+# The user turned this agent's hooks off. Teardown removes its hook config,
+# but its wrapper stays and can still report on its own — Codex's session
+# watcher sends Start while the Stop hook is gone, pinning the terminal at
+# "working". Disabled means no status at all. agent-hooks.json is the
+# machine-shared mirror of the toggle; SUPERSET_DISABLED_AGENT_HOOKS is the
+# headless override (see disabled-agent-hooks.ts).
+if [ -n "$AGENT_ID" ]; then
+  case ",$(printf '%s' "$SUPERSET_DISABLED_AGENT_HOOKS" | tr -d ' ')," in
+    *",$AGENT_ID,"*) exit 0 ;;
+  esac
+  grep -qF "\"$AGENT_ID\"" "${SUPERSET_HOME_DIR:-$HOME/{{APP_HOME_DIR_NAME}}}/agent-hooks.json" 2>/dev/null && exit 0
+fi
+
 # Claude Code and Codex set agent_id only when the hook fires inside a
 # subagent (Task tool / spawn_agent). Subagent activity must not drive
 # terminal-level agent status, notifications, or the session id binding —
