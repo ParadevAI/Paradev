@@ -18,7 +18,13 @@ executables() {
 }
 accounts() { awk -F: '{ print "user " $1 " " $3 }' /etc/passwd; awk -F: '{ print "group " $1 " " $3 }' /etc/group; }
 check() { echo "CHECK $1 $2"; }
-new_audit() { dpkg --audit 2>&1 | grep -vxF -f "$1/audit" || true; }
+# Each dpkg --audit line keyed by its section's first line, so a package that moved section is new.
+sections() { awk 'NF == 0 { s = ""; next } s == "" { s = $0 } { print s "\t" $0 }'; }
+new_audit() {
+	[ -f "$1/audit" ] || { echo "no golden audit at $1/audit"; return; }
+	{ dpkg --audit 2>&1 || true; } | sections |
+		awk 'FILENAME == ARGV[1] { had[$0]; next } !($0 in had) { print substr($0, index($0, "\t") + 1) }' <(sections < "$1/audit") -
+}
 
 case "$1" in
 facts)
