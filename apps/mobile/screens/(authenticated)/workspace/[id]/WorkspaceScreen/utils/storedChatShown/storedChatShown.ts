@@ -6,7 +6,7 @@ export interface StoredChatInput {
 	waking: boolean;
 	/** Null while the session's kind is still being looked up. */
 	chat: boolean | null;
-	/** The box has not answered and is reachable: a chat waits for its copy rather than drawing empty. */
+	/** No host yet and the box may still answer: a chat waits for its copy, as desktop draws nothing with no client. */
 	waitsOnCopy: boolean;
 }
 

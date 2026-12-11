@@ -3506,6 +3506,9 @@ msgstr "Uploaden van bijlage mislukt: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Bijlage is niet geüpload — verstuur eerst de gegevens"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Bijlagen kunnen pas worden verzonden als de chat klaar is. Je bericht en bijlagen staan nog in het invoerveld."
+
 msgid "Attachments need an online host"
 msgstr "Bijlagen vereisen een online host"
 

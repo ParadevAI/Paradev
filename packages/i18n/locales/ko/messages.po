@@ -3506,6 +3506,9 @@ msgstr "첨부 파일 업로드 실패: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "첨부 파일이 업로드되지 않았습니다 — 먼저 데이터를 전송하세요"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "채팅이 준비될 때까지 첨부 파일을 보낼 수 없습니다. 메시지와 첨부 파일은 입력란에 그대로 있습니다."
+
 msgid "Attachments need an online host"
 msgstr "첨부하려면 호스트가 온라인이어야 합니다"
 

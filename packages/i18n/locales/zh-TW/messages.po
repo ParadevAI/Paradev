@@ -3506,6 +3506,9 @@ msgstr "附件上傳失敗：{0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "附件尚未上傳 — 請先傳送資料"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "聊天準備好之前無法傳送附件。你的訊息和附件仍在輸入框中。"
+
 msgid "Attachments need an online host"
 msgstr "附件需要主機線上"
 

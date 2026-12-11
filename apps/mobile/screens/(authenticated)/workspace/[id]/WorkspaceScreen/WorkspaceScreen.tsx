@@ -800,7 +800,6 @@ export function WorkspaceScreen() {
 		activeIsChat,
 		launching,
 		tabKind,
-		storedSettled: !storedChat.loading,
 		chatClosed: activeChatClosed,
 		ended,
 	});
@@ -829,7 +828,7 @@ export function WorkspaceScreen() {
 		storedLoaded: storedChatReady,
 		hostKnown: host !== null,
 		waking: wakingFromIdle,
-		waitsOnCopy: listUnknown && !sandboxUnreachable,
+		waitsOnCopy: listUnknown && !sandboxUnreachable && host === null,
 		chat:
 			storedChat.isChat || (cloud !== null && tabKind === "chat")
 				? true
@@ -1430,6 +1429,13 @@ export function WorkspaceScreen() {
 			if (ended) throw new Error(t({ message: "This chat has ended." }));
 			if (queuesMessage(mode) && activeTerminalId) {
 				if (!text.trim()) return;
+				if (attachments.length > 0)
+					throw new Error(
+						t({
+							message:
+								"Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer.",
+						}),
+					);
 				usePendingPromptsStore
 					.getState()
 					.queue(activeTerminalId, [{ type: "text", text }]);

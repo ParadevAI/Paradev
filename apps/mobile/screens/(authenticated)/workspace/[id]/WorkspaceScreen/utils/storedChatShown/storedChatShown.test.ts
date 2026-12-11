@@ -21,8 +21,8 @@ test.each<[string, Partial<StoredChatInput>, "chat" | "pending" | null]>([
 	],
 	[
 		"a chat whose host answered, before its copy answers",
-		{ waking: false, hostKnown: true },
-		"pending",
+		{ waking: false, hostKnown: true, waitsOnCopy: false },
+		"chat",
 	],
 	[
 		"a stored copy with no host and no wake",

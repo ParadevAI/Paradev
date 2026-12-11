@@ -12,8 +12,6 @@ export function waitingChat(state: {
 	activeIsChat: boolean;
 	launching: boolean;
 	tabKind: SessionTabKind | null;
-	/** The stored copy has answered, so the live view opens on it rather than on an empty chat. */
-	storedSettled: boolean;
 	chatClosed: boolean;
 	/** A stored chat the box does not list. */
 	ended: boolean;
@@ -24,8 +22,7 @@ export function waitingChat(state: {
 		state.sessionsUnknown &&
 		!state.activeIsChat &&
 		!state.launching &&
-		state.tabKind === "chat" &&
-		state.storedSettled;
+		state.tabKind === "chat";
 	return {
 		waiting,
 		holdsPrompts:

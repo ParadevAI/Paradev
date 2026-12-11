@@ -3506,6 +3506,9 @@ msgstr "Nahrání přílohy selhalo: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Příloha nebyla nahrána — nejdřív odešlete data"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Přílohy nelze odeslat, dokud chat není připravený. Zpráva i přílohy zůstávají v poli pro psaní."
+
 msgid "Attachments need an online host"
 msgstr "Přílohy vyžadují hosta online"
 

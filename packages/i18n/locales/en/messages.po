@@ -3506,6 +3506,9 @@ msgstr "Attachment upload failed: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Attachment was not uploaded — send the bytes first"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+
 msgid "Attachments need an online host"
 msgstr "Attachments need an online host"
 

@@ -3506,6 +3506,9 @@ msgstr "添付ファイルのアップロードに失敗しました: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "添付ファイルがアップロードされていません — 先にデータを送信してください"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "チャットの準備ができるまで添付ファイルは送信できません。メッセージと添付ファイルは入力欄に残っています。"
+
 msgid "Attachments need an online host"
 msgstr "添付にはオンラインのホストが必要です"
 

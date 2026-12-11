@@ -8,7 +8,6 @@ const opening = {
 	activeIsChat: false,
 	launching: false,
 	tabKind: "chat" as const,
-	storedSettled: true,
 	chatClosed: false,
 	ended: false,
 };
@@ -52,10 +51,6 @@ test("a terminal does not wait", () => {
 
 test("a launch does not wait", () => {
 	expect(waitingChat({ ...opening, launching: true }).waiting).toBe(false);
-});
-
-test("the live view waits for the stored copy to answer", () => {
-	expect(waitingChat({ ...opening, storedSettled: false }).waiting).toBe(false);
 });
 
 test("an ended chat holds its prompts", () => {

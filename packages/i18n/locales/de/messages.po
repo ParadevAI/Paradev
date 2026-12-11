@@ -3506,6 +3506,9 @@ msgstr "Upload des Anhangs fehlgeschlagen: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Anhang wurde nicht hochgeladen — sende zuerst die Daten"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Anhänge können erst gesendet werden, wenn der Chat bereit ist. Deine Nachricht und die Anhänge sind noch im Eingabefeld."
+
 msgid "Attachments need an online host"
 msgstr "Anhänge brauchen einen Host, der online ist"
 
