@@ -42,6 +42,7 @@ function fixture(
 	name: string,
 	golden: (root: string) => void,
 	oldImageOnly: (root: string) => void = () => {},
+	todayOnly: (root: string) => void = () => {},
 ) {
 	const [image, today, box, m] = ["image", "today", "box", "m"].map((part) =>
 		join(dir, name, part),
@@ -57,6 +58,7 @@ function fixture(
 		"usr/bin/tool=v2 etc/conf=c2 var/log/apt/history.log=h2 etc/ld.so.cache=l2 var/cache/debconf/config.dat=d2",
 	);
 	writeStatus(today, "base=2 libc zlib new");
+	todayOnly(today);
 	oldImageOnly(image);
 	fs.cpSync(image, box, { recursive: true });
 	golden(box);
@@ -65,6 +67,8 @@ function fixture(
 	rootdiff("manifest", today, join(m, "b_new.tsv"));
 	fs.cpSync(join(image, "var/lib/dpkg/status"), join(m, "status.b_old"));
 	fs.cpSync(join(today, "var/lib/dpkg/status"), join(m, "status.b_new"));
+	rootdiff("accounts", image, join(m, "accounts.b_old.json"));
+	rootdiff("accounts", today, join(m, "accounts.b_new.json"));
 	rootdiff("diff", box, m);
 	const list = (file: string) =>
 		fs
@@ -77,9 +81,14 @@ function fixture(
 		upper: list("upper.list"),
 		whiteouts: list("whiteouts.list"),
 		report: JSON.parse(fs.readFileSync(join(m, "diff.json"), "utf8")),
-		merged: join(m, "status.merged"),
+		statusMerged: join(m, "status.merged"),
 		dropped: fs.readFileSync(join(m, "dropped.list"), "utf8"),
 		expected: fs.readFileSync(join(m, "packages.expected"), "utf8"),
+		accounts: fs.readFileSync(join(m, "accounts.expected"), "utf8"),
+		merged: (path: string) =>
+			fs.existsSync(join(m, "accounts", path))
+				? fs.readFileSync(join(m, "accounts", path), "utf8")
+				: null,
 	};
 }
 
@@ -149,11 +158,11 @@ test("under /var/log and /var/cache the golden's new directories are kept and it
 });
 
 test("each package follows the golden when it changed or removed it, else today's image", () => {
-	const { report, merged, expected } = fixture("packages", (box) => {
+	const { report, statusMerged, expected } = fixture("packages", (box) => {
 		writeStatus(box, "base libc=9 cowsay");
 	});
 	expect(report.statusFromGolden).toBe(3);
-	expect(fs.readFileSync(merged, "utf8")).toBe(
+	expect(fs.readFileSync(statusMerged, "utf8")).toBe(
 		status("base=2 new cowsay libc=9"),
 	);
 	expect(expected).toBe(
@@ -162,13 +171,13 @@ test("each package follows the golden when it changed or removed it, else today'
 });
 
 test("a golden that changed no package leaves the package database to today's image", () => {
-	const { upper, whiteouts, report, merged, expected } = fixture(
+	const { upper, whiteouts, report, statusMerged, expected } = fixture(
 		"unchanged",
 		() => {},
 	);
 	expect(upper + whiteouts).toBe("");
 	expect(report).toMatchObject({ conflicts: [], statusFromGolden: 0 });
-	expect(fs.existsSync(merged)).toBe(false);
+	expect(fs.existsSync(statusMerged)).toBe(false);
 	expect(expected).toBe(
 		"base:amd64=2\nlibc:amd64=1\nnew:amd64=1\nzlib:amd64=1\n",
 	);
@@ -488,4 +497,78 @@ test("codex and pdev linked into /opt/codex and /opt/pdev by a bundle before the
 	expect(upper).toBe("");
 	expect(report.conflicts).toEqual([]);
 	expect(dropped).toBe("/usr/local/bin/codex\n/usr/local/bin/pdev\n");
+});
+
+const lines = (...entries: string[]) => entries.map((e) => `${e}\n`).join("");
+/** passwd, group and shadow of an image, "name:uid" each, shadow's lastchg set to `day`. */
+function writeAccounts(root: string, users: string, day: string) {
+	const each = users.split(" ").map((u) => u.split(":") as [string, string]);
+	fs.mkdirSync(join(root, "etc"), { recursive: true });
+	fs.writeFileSync(
+		join(root, "etc/passwd"),
+		lines(...each.map(([n, id]) => `${n}:x:${id}:${id}::/home/${n}:/bin/sh`)),
+	);
+	fs.writeFileSync(
+		join(root, "etc/group"),
+		lines(...each.map(([n, id]) => `${n}:x:${id}:`)),
+	);
+	fs.writeFileSync(
+		join(root, "etc/shadow"),
+		lines(...each.map(([n]) => `${n}:*:${day}:0:99999:7:::`)),
+	);
+}
+
+test("a system user a package added in the golden carries over beside today's own users; a lastchg-only difference is not a conflict", () => {
+	const { report, merged, accounts } = fixture(
+		"accounts",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "20500"),
+	);
+	expect(report).toMatchObject({
+		conflicts: [],
+		accountsMerged: ["/etc/group", "/etc/passwd", "/etc/shadow"],
+	});
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:20500:0:99999:7:::",
+			"ubuntu:*:20500:0:99999:7:::",
+			"newsvc:*:20500:0:99999:7:::",
+			"postgres:*:20400:0:99999:7:::",
+		),
+	);
+	expect(merged("etc/passwd")).toBe(
+		lines(
+			"root:x:0:0::/home/root:/bin/sh",
+			"ubuntu:x:1000:1000::/home/ubuntu:/bin/sh",
+			"newsvc:x:120:120::/home/newsvc:/bin/sh",
+			"postgres:x:113:113::/home/postgres:/bin/sh",
+		),
+	);
+	expect(accounts).toBe("user postgres 113\ngroup postgres 113\n");
+});
+
+test("an id the golden and today's image gave to different users, or one user both changed, stays a conflict", () => {
+	const clash = fixture(
+		"accounts-id",
+		(box) => writeAccounts(box, "root:0 postgres:120", "20300"),
+		(image) => writeAccounts(image, "root:0", "20300"),
+		(today) => writeAccounts(today, "root:0 newsvc:120", "20300"),
+	);
+	expect(clash.report.conflicts).toEqual([
+		"/etc/group (id 120 is newsvc and postgres)",
+		"/etc/passwd (id 120 is newsvc and postgres)",
+	]);
+	expect(clash.merged("etc/passwd")).toBeNull();
+
+	const both = fixture(
+		"accounts-both",
+		(box) => writeAccounts(box, "root:0 ubuntu:1001", "20300"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1002", "20300"),
+	);
+	expect(both.report.conflicts).toEqual([
+		"/etc/group (ubuntu)",
+		"/etc/passwd (ubuntu)",
+	]);
 });

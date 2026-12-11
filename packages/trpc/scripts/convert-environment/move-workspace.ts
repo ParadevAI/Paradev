@@ -339,7 +339,12 @@ async function move(id: string): Promise<number> {
 			tag ? cached("new", tag) : bootBase("new"),
 			cached("base", digest),
 		]);
-		const { moved, packages, dropped } = await moveOnto(src, old, today, false);
+		const { moved, packages, dropped, accounts } = await moveOnto(
+			src,
+			old,
+			today,
+			false,
+		);
 		Object.assign(line, {
 			upperPaths: moved.diff.upperPaths,
 			upper: moved.upper,
@@ -364,6 +369,7 @@ async function move(id: string): Promise<number> {
 			facts,
 			packages,
 			dropped,
+			accounts,
 		});
 		log(
 			`  checks    ${checks.map((c) => `${c.name} ${c.pass ? "PASS" : "FAIL"} ${c.detail}`.trim()).join("  ")}`,
@@ -371,6 +377,8 @@ async function move(id: string): Promise<number> {
 		log(
 			`  conflicts ${moved.diff.conflicts.length}  ${moved.diff.conflicts.join("  ")}`,
 		);
+		if (moved.diff.accountsMerged.length)
+			log(`  accounts  merged ${moved.diff.accountsMerged.join(" ")}`);
 		line.checks = `${checks.filter((c) => c.pass).length}/${checks.length}`;
 		line.failed = checks.filter((c) => !c.pass).map((c) => c.name);
 		verdict = !checks.every((c) => c.pass)

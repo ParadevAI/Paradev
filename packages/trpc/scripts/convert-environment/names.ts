@@ -10,3 +10,21 @@ export const runPrefix = (environmentId: string, runId: string) =>
 
 export const isScratch = (name: string, prefix = "conv-") =>
 	SCRATCH.test(name) && name.startsWith(prefix);
+
+/**
+ * A create the SDK sent again after a dropped answer can find the box the first try made. A
+ * scratch name holds this process's run id, so a box of that name is this run's own.
+ */
+export async function createOwnScratch<T>(
+	name: string,
+	create: () => Promise<T>,
+	existing: () => Promise<T>,
+): Promise<T> {
+	try {
+		return await create();
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		if (!isScratch(name) || !/already exists/.test(message)) throw error;
+		return existing();
+	}
+}

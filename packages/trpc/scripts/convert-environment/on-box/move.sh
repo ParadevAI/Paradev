@@ -48,6 +48,11 @@ done < "$M/whiteouts.list"
 if [ -f "$M/status.merged" ]; then
 	install -D -m 0644 "$M/status.merged" "$UP/upper/var/lib/dpkg/status"
 fi
+if [ -d "$M/accounts/etc" ]; then
+	for merged in "$M"/accounts/etc/*; do
+		cat "$merged" > "$UP/upper/etc/$(basename "$merged")"
+	done
+fi
 UPPER_BYTES="$(du -sb "$UP/upper" | cut -f1)"
 dev="$(findmnt -no SOURCE "$UP")"
 umount "$UP"

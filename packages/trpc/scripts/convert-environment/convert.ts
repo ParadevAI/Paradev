@@ -37,7 +37,7 @@ const HOST_READY_LIMIT_MS = 45_000;
 /** Work files stay under /tmp, which the root diff skips. */
 const TMP = "/tmp/convert";
 const CHECK_NAMES =
-	"overlay dpkg-audit packages executables host-ready home workspace".split(
+	"overlay dpkg-audit packages executables accounts host-ready home workspace".split(
 		" ",
 	);
 
@@ -53,6 +53,8 @@ export interface Moved {
 		upperPaths: number;
 		whiteouts: number;
 		conflicts: string[];
+		/** Account files both changed, merged per entry instead. */
+		accountsMerged: string[];
 		statusFromGolden: number;
 		droppedWithImage: number;
 		notCopied: string[];
@@ -93,11 +95,15 @@ export async function manifestOf(
 	if (!digest) throw new Error(`${box} reports no image digest`);
 	await boot(box, base.conf);
 	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
-	await mustRun(box, `python3 -I ${TMP}/rootdiff.py manifest / ${TMP}/m.tsv`);
+	await mustRun(
+		box,
+		`python3 -I ${TMP}/rootdiff.py manifest / ${TMP}/m.tsv && python3 -I ${TMP}/rootdiff.py accounts / ${TMP}/accounts.json`,
+	);
 	const manifest = {
 		digest,
 		tsv: await download(box, `${TMP}/m.tsv`),
 		status: await download(box, "/var/lib/dpkg/status"),
+		accounts: await download(box, `${TMP}/accounts.json`),
 	};
 	await deleteSandbox(box, { madeByCaller: true });
 	return manifest;
@@ -171,7 +177,7 @@ export type Base = { region: string; agents: string | null; conf: string };
 export async function testRun(args: {
 	environment: EnvironmentRow;
 	run: Run;
-	repositoryUrl: string;
+	repositoryUrl: string | null;
 	branch: string;
 	log: (line: string) => void;
 }) {
@@ -227,7 +233,12 @@ export async function testRun(args: {
 		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  today ${today.digest.slice(7, 19)}`,
 	);
 
-	const { moved, packages, dropped } = await moveOnto(src, old, today, true);
+	const { moved, packages, dropped, accounts } = await moveOnto(
+		src,
+		old,
+		today,
+		true,
+	);
 	const checks = await checkOnFork(run, {
 		drive,
 		chk,
@@ -236,6 +247,7 @@ export async function testRun(args: {
 		facts,
 		packages,
 		dropped,
+		accounts,
 	});
 	return { moved, checks, drive };
 }
@@ -255,18 +267,21 @@ export async function moveOnto(
 		["b_new.tsv", today.tsv, 0o644],
 		["status.b_old", old.status, 0o644],
 		["status.b_new", today.status, 0o644],
+		["accounts.b_old.json", old.accounts, 0o600],
+		["accounts.b_new.json", today.accounts, 0o600],
 	] as const) {
 		await upload(src, `${WORK}/${file}`, content, mode);
 	}
 	const moved = await move(src);
 	const packages = await download(src, `${WORK}/packages.expected`);
 	const dropped = await download(src, `${WORK}/dropped.list`);
+	const accounts = await download(src, `${WORK}/accounts.expected`);
 	await mustRun(
 		src,
 		`rm -rf -- ${dropIdentity ? DRIVE_INHERITED_IDENTITY.join(" ") : ""} ${WORK} && sync`,
 	);
 	await deleteSandbox(src, { madeByCaller: true });
-	return { moved, packages, dropped };
+	return { moved, packages, dropped, accounts };
 }
 
 /** Boots today's image with an overlay root on a fork of `drive` and runs the checks. */
@@ -281,6 +296,8 @@ export async function checkOnFork(
 		packages: Buffer;
 		/** Paths the move left to today's image, which no longer has them: not expected on the copy. */
 		dropped: Buffer;
+		/** "user|group NAME ID" for each account the golden added or changed: the copy must have it. */
+		accounts: Buffer;
 	},
 ) {
 	const { drive, chk, base, facts, packages } = args;
@@ -298,6 +315,7 @@ export async function checkOnFork(
 	await upload(chk, "/root/check/rootdiff.py", await onBox("rootdiff.py"));
 	await upload(chk, "/root/check/packages", packages);
 	await upload(chk, "/root/check/executables", facts.executables);
+	await upload(chk, "/root/check/accounts", args.accounts);
 	await upload(chk, "/root/check/dropped", args.dropped);
 	const tree = async (path: string) =>
 		(await mustRun(chk, `bash /root/check/check.sh tree ${path}`)).trim();

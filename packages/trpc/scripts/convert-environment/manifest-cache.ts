@@ -26,6 +26,7 @@ const sameManifest = (a: Buffer, b: Buffer) =>
 function firstDifference(made: Manifest, cached: Manifest): string {
 	if (made.digest !== cached.digest) return `digest ${made.digest}`;
 	if (!made.status.equals(cached.status)) return "dpkg status";
+	if (!made.accounts.equals(cached.accounts)) return "account files";
 	const fresh = made.tsv.toString().replace(PER_BOOT, "").split("\n");
 	const kept = cached.tsv.toString().replace(PER_BOOT, "").split("\n");
 	const length = Math.max(fresh.length, kept.length);
@@ -86,13 +87,18 @@ export class ManifestCache {
 		if (this.disabled) return;
 		const id = cacheKey(key);
 		this.write(`${id}.status`, manifest.status);
+		this.write(`${id}.accounts`, manifest.accounts);
 		this.write(`${id}.tsv`, manifest.tsv);
 	}
 
 	async get(key: CacheKey, fresh: () => Promise<Manifest>): Promise<Manifest> {
 		const id = cacheKey(key);
 		const short = `${key.digest.slice(7, 19)}/${key.bundleSha.slice(0, 12)}`;
-		if (this.disabled || !existsSync(this.file(`${id}.tsv`))) {
+		if (
+			this.disabled ||
+			!existsSync(this.file(`${id}.tsv`)) ||
+			!existsSync(this.file(`${id}.accounts`))
+		) {
 			const made = await fresh();
 			this.put(key, made);
 			return made;
@@ -101,6 +107,7 @@ export class ManifestCache {
 			digest: key.digest,
 			tsv: readFileSync(this.file(`${id}.tsv`)),
 			status: readFileSync(this.file(`${id}.status`)),
+			accounts: readFileSync(this.file(`${id}.accounts`)),
 		};
 		appendFileSync(this.file(`${id}.hits`), "x\n");
 		const hit = statSync(this.file(`${id}.hits`)).size / 2;
@@ -112,7 +119,8 @@ export class ManifestCache {
 		if (
 			made.digest === cached.digest &&
 			sameManifest(made.tsv, cached.tsv) &&
-			made.status.equals(cached.status)
+			made.status.equals(cached.status) &&
+			made.accounts.equals(cached.accounts)
 		) {
 			this.log(
 				`  base      ${short} hit ${hit}/${PROVEN_AFTER} equals a fresh boot`,

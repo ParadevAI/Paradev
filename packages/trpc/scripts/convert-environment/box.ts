@@ -13,6 +13,7 @@ import {
 } from "@vercel/sandbox";
 import { env } from "../../src/env";
 import { getSandbox } from "../../src/lib/sandbox/vercel";
+import { createOwnScratch } from "./names";
 
 const BOOT_LIMIT_MS = 3 * 60 * 1000;
 
@@ -94,13 +95,21 @@ export function createScratch(args: {
 		mounts: args.mounts,
 		networkPolicy: "deny-all" as const,
 	};
-	return args.golden
-		? Sandbox.fork({ ...common, sourceSandbox: args.golden })
-		: Sandbox.create({
-				...common,
-				image: args.image,
-				region: args.region as SandboxRegion,
-			});
+	return createOwnScratch(
+		args.name,
+		() =>
+			args.golden
+				? Sandbox.fork({ ...common, sourceSandbox: args.golden })
+				: Sandbox.create({
+						...common,
+						image: args.image,
+						region: args.region as SandboxRegion,
+					}),
+		async () => {
+			await waitStatus(args.name, "running");
+			return box(args.name);
+		},
+	);
 }
 
 export async function mustRun(name: string, script: string): Promise<string> {
@@ -150,7 +159,8 @@ export async function waitStatus(
 export function identity(args: {
 	bundleSha: string;
 	organizationId: string;
-	repositoryUrl: string;
+	/** null boots with no checkout, as a workspace of an environment with no repository does. */
+	repositoryUrl: string | null;
 	branch: string;
 	overlay: boolean;
 }): string {
@@ -160,9 +170,11 @@ export function identity(args: {
 		SUPERSET_API_URL: "https://api.convert-check.invalid",
 		SUPERSET_SANDBOX_WORKSPACE_ID: crypto.randomUUID(),
 		SUPERSET_SANDBOX_ORGANIZATION_ID: args.organizationId,
-		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([
-			{ url: args.repositoryUrl, branch: args.branch, path: "." },
-		]),
+		SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify(
+			args.repositoryUrl
+				? [{ url: args.repositoryUrl, branch: args.branch, path: "." }]
+				: [],
+		),
 		SUPERSET_SANDBOX_IMAGE_TAG: "superset-hostsvc",
 		SUPERSET_SANDBOX_PROVIDER: "vercel",
 		HOST_SERVICE_SAZABI_SENTRY_DSN: "https://sazabi@intake.sazabi.invalid/0",
