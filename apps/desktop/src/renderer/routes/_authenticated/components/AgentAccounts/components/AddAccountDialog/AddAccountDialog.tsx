@@ -53,6 +53,8 @@ interface AddAccountDialogProps {
 	/** When set, the dialog re-signs this existing login instead of adding a
 	 * Claude subscription. */
 	switchTarget?: SwitchSignInTarget | null;
+	/** Name of a new Claude subscription, such as the one being reconnected. */
+	defaultName?: string;
 	cloudEnabled: boolean;
 }
 
@@ -63,6 +65,7 @@ export function AddAccountDialog({
 	agent,
 	onAccountAdded,
 	switchTarget = null,
+	defaultName = "work",
 	cloudEnabled,
 }: AddAccountDialogProps) {
 	const { t } = useLingui();
@@ -71,7 +74,7 @@ export function AddAccountDialog({
 	const [terminalRunning, setTerminalRunning] = useState(false);
 	const [commandSucceeded, setCommandSucceeded] = useState(false);
 	const nameId = useId();
-	const [name, setName] = useState("work");
+	const [name, setName] = useState(defaultName);
 	const [copied, setCopied] = useState(false);
 	const [foundLabel, setFoundLabel] = useState<string | null>(null);
 	const baselineRef = useRef<UsageLogins | null>(null);
@@ -81,6 +84,10 @@ export function AddAccountDialog({
 		hostUrl,
 		open && !foundLabel && !!switchTarget,
 	);
+
+	useEffect(() => {
+		if (open) setName(defaultName);
+	}, [open, defaultName]);
 
 	// The first poll result after opening is the baseline; anything beyond it
 	// is the sign-in we are waiting for.

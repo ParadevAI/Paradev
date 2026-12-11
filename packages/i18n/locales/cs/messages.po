@@ -288,10 +288,6 @@ msgstr "{0, plural, one {# nezměněný řádek} few {# nezměněné řádky} ma
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# pracovní prostor} few {# pracovní prostory} many {# pracovního prostoru} other {# pracovních prostorů}}"
 
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {# běžící agent stále používá předchozí účet. Přepnutí platí jen pro nová spuštění.} few {# běžící agenti stále používají předchozí účet. Přepnutí platí jen pro nová spuštění.} many {# běžícího agenta stále používá předchozí účet. Přepnutí platí jen pro nová spuštění.} other {# běžících agentů stále používá předchozí účet. Přepnutí platí jen pro nová spuštění.}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {# automatizace archivována} few {# automatizace archivovány} many {# automatizace archivováno} other {# automatizací archivováno}}"
@@ -1477,6 +1473,9 @@ msgstr "Zbývající tokeny: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Změny v # souborech byly vráceny.} many {Změny v # souboru byly vráceny.} other {Změny v # souborech byly vráceny.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Restartovat teď běžícího agenta na tomto účtu. Relace pokračuje v konverzaci.} few {Restartovat teď # běžící agenty na tomto účtu. Každá relace pokračuje v konverzaci.} many {Restartovat teď # běžícího agenta na tomto účtu. Každá relace pokračuje v konverzaci.} other {Restartovat teď # běžících agentů na tomto účtu. Každá relace pokračuje v konverzaci.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} z # člena} few {{seatsUsed} z # členů} many {{seatsUsed} z # člena} other {{seatsUsed} z # členů}}"
@@ -12486,6 +12485,9 @@ msgstr "Purpurová"
 msgid "Main"
 msgstr "Hlavní"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Nastavit {accountLabel} jako výchozí?"
+
 msgid "Make all panes equal size"
 msgstr "Nastavit všem panelům stejnou velikost"
 
@@ -13292,6 +13294,9 @@ msgstr "Nové"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Noví agenti {providerLabel} použijí {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Noví agenti {providerLabel} budou používat tento účet."
 
 msgid "New agent"
 msgstr "Nový agent"
@@ -18007,26 +18012,17 @@ msgstr "Restartovat všechny terminály?"
 msgid "Restart and close sessions"
 msgstr "Restartovat a zavřít relace"
 
-msgid "Restart and resume"
-msgstr "Restartovat a navázat"
-
 msgid "Restart Browser"
 msgstr "Restartovat prohlížeč"
 
 msgid "Restart host service"
 msgstr "Restartovat host service"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Restartujte je teď a přejdou na {accountLabel}; každá relace naváže na rozhovor tam, kde skončila."
-
 msgid "Restart onboarding"
 msgstr "Spustit úvodní průvodce znovu"
 
 msgid "Restart Paradev to apply"
 msgstr "Pro použití restartujte Paradev"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Restartovat běžící agenty {providerLabel}?"
 
 msgid "Restart terminal daemon?"
 msgstr "Restartovat terminálového démona?"

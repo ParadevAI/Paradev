@@ -55,7 +55,8 @@ export function AccountsTable({
 		account,
 		actions: actionsFor?.(account),
 	}));
-	const gridTemplate = `minmax(0,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem 3.5rem`;
+	const actionsWidth = rows.some(({ actions }) => actions) ? "10rem" : "3.5rem";
+	const gridTemplate = `minmax(0,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem ${actionsWidth}`;
 
 	useEffect(() => {
 		if (!focusedAccountKey || focusedOnce.current === focusedAccountKey) return;

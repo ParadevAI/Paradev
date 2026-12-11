@@ -282,10 +282,6 @@ msgstr "{0, plural, one {# рядок без змін} few {# рядки без 
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# робочий простір} few {# робочі простори} many {# робочих просторів} other {# робочого простору}}"
 
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, =1 {Запущений агент досі використовує попередній обліковий запис. Перемикання діє лише для нових запусків.} one {# запущений агент досі використовує попередній обліковий запис. Перемикання діє лише для нових запусків.} few {# запущені агенти досі використовують попередній обліковий запис. Перемикання діє лише для нових запусків.} many {# запущених агентів досі використовують попередній обліковий запис. Перемикання діє лише для нових запусків.} other {# запущеного агента досі використовує попередній обліковий запис. Перемикання діє лише для нових запусків.}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {# автоматизацію архівовано} few {# автоматизації архівовано} many {# автоматизацій архівовано} other {# автоматизації архівовано}}"
@@ -1471,6 +1467,9 @@ msgstr "Залишилося токенів: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Скасовано зміни в # файлі.} few {Скасовано зміни в # файлах.} many {Скасовано зміни в # файлах.} other {Скасовано зміни в # файла.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Перезапустити # запущений агент на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} few {Перезапустити # запущені агенти на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} many {Перезапустити # запущених агентів на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} other {Перезапустити # запущеного агента на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} з # учасника} few {{seatsUsed} з # учасників} many {{seatsUsed} з # учасників} other {{seatsUsed} з # учасника}}"
@@ -12480,6 +12479,9 @@ msgstr "Пурпуровий"
 msgid "Main"
 msgstr "Основний"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Зробити {accountLabel} обліковим записом за замовчуванням?"
+
 msgid "Make all panes equal size"
 msgstr "Зробити всі панелі однакового розміру"
 
@@ -13286,6 +13288,9 @@ msgstr "Нове"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Нові агенти {providerLabel} використовуватимуть {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Нові агенти {providerLabel} використовуватимуть цей обліковий запис."
 
 msgid "New agent"
 msgstr "Новий агент"
@@ -18001,26 +18006,17 @@ msgstr "Перезапустити всі термінали?"
 msgid "Restart and close sessions"
 msgstr "Перезапустити й закрити сеанси"
 
-msgid "Restart and resume"
-msgstr "Перезапустити й продовжити"
-
 msgid "Restart Browser"
 msgstr "Перезапустити браузер"
 
 msgid "Restart host service"
 msgstr "Перезапустити службу хоста"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Перезапустіть їх зараз, щоб перенести на {accountLabel}; кожен сеанс продовжить розмову з того місця, де зупинився."
-
 msgid "Restart onboarding"
 msgstr "Пройти онбординг заново"
 
 msgid "Restart Paradev to apply"
 msgstr "Перезапустіть Paradev, щоб застосувати"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Перезапустити запущених агентів {providerLabel}?"
 
 msgid "Restart terminal daemon?"
 msgstr "Перезапустити демон термінала?"

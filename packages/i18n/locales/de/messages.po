@@ -288,10 +288,6 @@ msgstr "{0, plural, one {# unveränderte Zeile} other {# unveränderte Zeilen}}"
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# Arbeitsbereich} other {# Arbeitsbereiche}}"
 
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {Ein laufender Agent nutzt noch das vorherige Konto. Der Wechsel gilt nur für neue Starts.} other {# laufende Agenten nutzen noch das vorherige Konto. Der Wechsel gilt nur für neue Starts.}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {# Automatisierung archiviert} other {# Automatisierungen archiviert}}"
@@ -1477,6 +1473,9 @@ msgstr "Noch {remaining} Tokens frei"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Änderungen an # Datei rückgängig gemacht.} other {Änderungen an # Dateien rückgängig gemacht.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Den laufenden Agenten jetzt mit diesem Konto neu starten. Die Sitzung setzt ihre Unterhaltung fort.} other {# laufende Agenten jetzt mit diesem Konto neu starten. Jede Sitzung setzt ihre Unterhaltung fort.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} von # Mitglied} other {{seatsUsed} von # Mitgliedern}}"
@@ -12486,6 +12485,9 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
+msgid "Make {accountLabel} the default?"
+msgstr "{accountLabel} als Standard festlegen?"
+
 msgid "Make all panes equal size"
 msgstr "Alle Bereiche gleich groß machen"
 
@@ -13292,6 +13294,9 @@ msgstr "Neu"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Neue {providerLabel}-Agenten nutzen {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Neue {providerLabel}-Agenten verwenden dieses Konto."
 
 msgid "New agent"
 msgstr "Neuer Agent"
@@ -18007,26 +18012,17 @@ msgstr "Alle Terminals neu starten?"
 msgid "Restart and close sessions"
 msgstr "Neu starten und Sitzungen schließen"
 
-msgid "Restart and resume"
-msgstr "Neu starten und fortsetzen"
-
 msgid "Restart Browser"
 msgstr "Browser neu starten"
 
 msgid "Restart host service"
 msgstr "Host-Dienst neu starten"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Starte sie jetzt neu, um sie auf {accountLabel} umzustellen; jede Sitzung setzt ihre Unterhaltung dort fort, wo sie aufgehört hat."
-
 msgid "Restart onboarding"
 msgstr "Onboarding neu starten"
 
 msgid "Restart Paradev to apply"
 msgstr "Starte Paradev neu, um die Änderung anzuwenden"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Laufende {providerLabel}-Agenten neu starten?"
 
 msgid "Restart terminal daemon?"
 msgstr "Terminal-Daemon neu starten?"
