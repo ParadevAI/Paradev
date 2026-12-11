@@ -314,6 +314,7 @@ beforeEach(() => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	};
 	renewalAllowed = true;
 	remaining = 0;
@@ -575,6 +576,19 @@ describe("settleBoot", () => {
 		expect(endReasonOf(writes.at(-1))).toBe(
 			`case when "cloud_workspace_boots"."end_reason" is null or "cloud_workspace_boots"."end_reason" = 'idle' then 'session_limit' else "cloud_workspace_boots"."end_reason" end []`,
 		);
+	});
+
+	test("a session still stopping is settled again once Vercel says why it stopped", async () => {
+		session = {
+			...(session as BoxSession),
+			startedAt: NOW - 24 * 60 * MINUTE,
+			endedAt: NOW - 5 * MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1")).toBe("skipped");
+		expect(writes.filter((write) => "endReason" in write)).toEqual([]);
+		expect(usageRows()).toEqual([]);
+		expect(delayedSettles).toEqual([60]);
 	});
 
 	test("a session Vercel failed or aborted closes as crashed", async () => {
@@ -913,6 +927,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	});
 	const timedOut: BoxSession = {
 		id: "sess_1",
@@ -925,6 +940,7 @@ describe("the reconcile adopts sessions no boot meters", () => {
 		crashed: false,
 		timedOut: false,
 		hitSessionCap: false,
+		stopping: false,
 	};
 	const reconcile = () =>
 		reconcileCloudWorkspaceUsage({ active: [box], billingEnabled: true });

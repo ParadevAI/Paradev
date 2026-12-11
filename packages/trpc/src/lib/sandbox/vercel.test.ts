@@ -147,6 +147,7 @@ describe("findSandboxSession", () => {
 				crashed: false,
 				timedOut: false,
 				hitSessionCap: false,
+				stopping: false,
 			},
 		});
 	});

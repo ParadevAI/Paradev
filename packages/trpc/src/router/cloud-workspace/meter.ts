@@ -59,7 +59,7 @@ const LOCK_TTL_MS = 70 * 60 * 1000;
 const MIN_SETTLE_DELAY_MS = 1000;
 const SETTLE_LEASE_MS = 2 * 60 * 1000;
 const UNATTACHED_BOOT_GRACE_MS = 60 * 60 * 1000;
-const UNATTACHED_RETRY_S = 60;
+const SETTLE_RETRY_S = 60;
 const ADOPT_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 const RECONCILE_CONCURRENCY = 25;
 
@@ -693,7 +693,7 @@ export async function settleBoot(
 				if (!attached?.vercelSessionId || attached.stoppedAt) {
 					await clearLease(bootId);
 					if (!attached?.stoppedAt) {
-						await queueSettle(bootId, UNATTACHED_RETRY_S);
+						await queueSettle(bootId, SETTLE_RETRY_S);
 					}
 					return "skipped";
 				}
@@ -717,6 +717,11 @@ export async function settleBoot(
 			return "closed";
 		}
 		const { session } = found;
+		if (session.stopping) {
+			await clearLease(bootId);
+			await queueSettle(bootId, SETTLE_RETRY_S);
+			return "skipped";
+		}
 		const user = workspace?.createdByUserId
 			? {
 					id: workspace.createdByUserId,

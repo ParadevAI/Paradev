@@ -1594,6 +1594,8 @@ export interface BoxSession {
 	/** Vercel ended it at its timeout, not on a stop request. */
 	timedOut: boolean;
 	hitSessionCap: boolean;
+	/** Ended but not yet stopped: Vercel sets `stopReason` only once it has. */
+	stopping: boolean;
 }
 
 const SESSION_MAX_MS = 24 * 60 * 60 * 1000;
@@ -1601,6 +1603,7 @@ const LONGEST_EXTENSION_MS = keepaliveWindowMs();
 
 const LIVE_STATUSES = new Set(["pending", "running"]);
 const CRASHED_STATUSES = new Set(["failed", "aborted"]);
+const STOPPING_STATUSES = new Set(["stopping", "snapshotting"]);
 const SESSION_PAGE_SIZE = 20;
 
 export function sessionEndedAt(session: {
@@ -1650,6 +1653,7 @@ function toBoxSession(session: RawSession): BoxSession | null {
 		hitSessionCap:
 			session.stopReason === "timeout" &&
 			session.timeout + LONGEST_EXTENSION_MS > SESSION_MAX_MS,
+		stopping: STOPPING_STATUSES.has(session.status),
 	};
 }
 
