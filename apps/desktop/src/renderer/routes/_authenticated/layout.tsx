@@ -26,6 +26,7 @@ import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-
 import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog";
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
+import { HostTerminalThemeSync } from "renderer/routes/_authenticated/components/HostTerminalThemeSync";
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
 import { LeaderboardAutoPublish } from "renderer/routes/_authenticated/components/LeaderboardAutoPublish";
 import { OrganizationPluginSync } from "renderer/routes/_authenticated/components/OrganizationPluginSync";
@@ -285,6 +286,7 @@ function AuthenticatedLayout() {
 									highlighterOptions={PIERRE_HIGHLIGHTER_OPTIONS}
 								>
 									<DiffThemeSync />
+									<HostTerminalThemeSync />
 									<AgentHooks />
 									<FileMenuListener />
 									<NotificationController />
