@@ -59,7 +59,6 @@ import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import { getHostWorkspacesQueryPrefix } from "@/hooks/useHostWorkspaces";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
-import { agentIconSource } from "@/lib/agent-icons";
 import { chatAttachmentParts } from "@/lib/attachments/chatParts";
 import {
 	awaitAttachmentUploads,
@@ -72,7 +71,7 @@ import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
-import { contentScrollsUnderHeader, HeaderToolbar } from "@/lib/navigation";
+import { contentScrollsUnderHeader } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
@@ -80,7 +79,6 @@ import {
 	DEFAULT_AGENT_ID,
 	useNewSessionPreferencesStore,
 } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
-import { useAttentionLabel } from "@/screens/(authenticated)/(home)/home/hooks/useAttentionLabel";
 import {
 	getHostTerminalsQueryKey,
 	useHostTerminals,
@@ -161,6 +159,10 @@ import { CloudRefusalPlaceholder } from "./components/CloudRefusalPlaceholder";
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
+import {
+	type WorkspaceHeaderActions,
+	WorkspaceHeaderToolbar,
+} from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
 import { freshChatStuck } from "./utils/freshChatStuck";
@@ -172,6 +174,7 @@ import {
 	LAUNCH_BACKSTOP_MS,
 	launchStage,
 } from "./utils/pendingLaunch";
+import { sameMenuRows } from "./utils/sameMenuRows";
 import { sendQueued } from "./utils/sendQueued";
 import { sessionsListed } from "./utils/sessionsListed";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
@@ -818,9 +821,13 @@ export function WorkspaceScreen() {
 
 	// A cloud workspace exists on screen before its sandbox is even addressed;
 	// the menu would offer sessions on one that isn't reachable yet.
-	const menuRows = cloud && !host ? [] : rows;
+	const listedMenuRows = cloud && !host ? [] : rows;
+	const menuRowsRef = useRef(listedMenuRows);
+	if (!sameMenuRows(menuRowsRef.current, listedMenuRows))
+		menuRowsRef.current = listedMenuRows;
+	const menuRows = menuRowsRef.current;
 	const sessionsBadge = sessionsNeedingMe(menuRows, activeTerminalId);
-	const attentionLabel = useAttentionLabel();
+	const headerActions = useRef<WorkspaceHeaderActions | null>(null);
 
 	const invalidateTerminals = useCallback(() => {
 		if (!host) return;
@@ -1171,6 +1178,22 @@ export function WorkspaceScreen() {
 		},
 		[handleCopied, id],
 	);
+	headerActions.current = {
+		pickTerminal,
+		newSession: openAddMenu,
+		manageSessions: openSessions,
+		renameSession: promptRenameTerminal,
+		copySessionId: copyTerminalId,
+		closeSession: confirmCloseTerminal,
+		details: openActions,
+		renameWorkspace: () => void renameWorkspace(),
+		togglePin: () => id && togglePin(id),
+		markUnread: () => id && setManualUnread(id),
+		copyLink: () => copyLink(handleCopied),
+		copyId: () => copyId(handleCopied),
+		share: () => shareWorkspace(anchorOf(shareAnchorRef)),
+		deleteWorkspace,
+	};
 
 	useEffect(() => {
 		const animate = (event: KeyboardEvent) =>
@@ -1562,131 +1585,22 @@ export function WorkspaceScreen() {
 									visibleFor={NOTICE_MS}
 								/>
 							)
-						: workspace
+						: workspace || cloud
 							? pressableTitle(openActions)
 							: undefined,
 				}}
 			/>
 
-			{workspace ? <TitlePress onPress={openActions} /> : null}
-			{workspace ? (
-				<HeaderToolbar placement="right">
-					<HeaderToolbar.Menu
-						accessibilityLabel={t({ message: "Sessions" })}
-						icon="sessions"
-						badge={sessionsBadge}
-					>
-						{menuRows.map((row) => (
-							<HeaderToolbar.MenuAction
-								key={row.terminalId}
-								image={row.agentId ? agentIconSource(row.agentId) : undefined}
-								icon={row.kind === "chat" ? undefined : "terminal"}
-								isOn={row.terminalId === activeTerminalId}
-								subtitle={
-									row.attention ? attentionLabel(row.attention) : undefined
-								}
-								onPress={() => pickTerminal(row.terminalId)}
-							>
-								{row.title}
-							</HeaderToolbar.MenuAction>
-						))}
-						<HeaderToolbar.MenuSection>
-							<HeaderToolbar.MenuAction icon="add" onPress={openAddMenu}>
-								{t({ message: "New session" })}
-							</HeaderToolbar.MenuAction>
-							<HeaderToolbar.MenuAction icon="sessions" onPress={openSessions}>
-								{t({ message: "Manage sessions" })}
-							</HeaderToolbar.MenuAction>
-						</HeaderToolbar.MenuSection>
-						{activeRow ? (
-							<HeaderToolbar.MenuSection>
-								{activeRow.kind === "chat" ? null : (
-									<HeaderToolbar.MenuAction
-										icon="rename"
-										onPress={() => promptRenameTerminal(activeRow.terminalId)}
-									>
-										{t({ message: "Rename session" })}
-									</HeaderToolbar.MenuAction>
-								)}
-								<HeaderToolbar.MenuAction
-									icon="copy"
-									onPress={() => copyTerminalId(activeRow.terminalId)}
-								>
-									{t({ message: "Copy session ID" })}
-								</HeaderToolbar.MenuAction>
-								<HeaderToolbar.MenuAction
-									icon="close"
-									destructive
-									onPress={() => confirmCloseTerminal(activeRow.terminalId)}
-								>
-									{t({ message: "Close session" })}
-								</HeaderToolbar.MenuAction>
-							</HeaderToolbar.MenuSection>
-						) : null}
-					</HeaderToolbar.Menu>
-					<HeaderToolbar.Menu
-						icon="more"
-						accessibilityLabel={t({ message: "Workspace actions" })}
-					>
-						<HeaderToolbar.MenuAction icon="info" onPress={openActions}>
-							{t({ message: "Workspace details" })}
-						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuAction
-							icon="rename"
-							onPress={() => void renameWorkspace()}
-						>
-							{t({ message: "Rename" })}
-						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuAction
-							icon={pinned ? "unpin" : "pin"}
-							onPress={() => id && togglePin(id)}
-						>
-							{pinned ? t({ message: "Unpin" }) : t({ message: "Pin" })}
-						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuAction
-							icon="markUnread"
-							onPress={() => id && setManualUnread(id)}
-						>
-							{t({ message: "Mark as Unread" })}
-						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuSection>
-							<HeaderToolbar.Submenu icon="copy" title={t({ message: "Copy" })}>
-								<HeaderToolbar.MenuAction
-									onPress={() => copyLink(handleCopied)}
-								>
-									{t({ message: "Copy link" })}
-								</HeaderToolbar.MenuAction>
-								<HeaderToolbar.MenuAction onPress={() => copyId(handleCopied)}>
-									{t({ message: "Copy ID" })}
-								</HeaderToolbar.MenuAction>
-							</HeaderToolbar.Submenu>
-							<HeaderToolbar.MenuAction
-								icon="share"
-								onPress={() => shareWorkspace(anchorOf(shareAnchorRef))}
-							>
-								{t({ message: "Share" })}
-							</HeaderToolbar.MenuAction>
-						</HeaderToolbar.MenuSection>
-						<HeaderToolbar.MenuSection>
-							{cloud ? (
-								<HeaderToolbar.MenuAction
-									icon="archive"
-									onPress={deleteWorkspace}
-								>
-									{t({ message: "Archive workspace" })}
-								</HeaderToolbar.MenuAction>
-							) : (
-								<HeaderToolbar.MenuAction
-									icon="delete"
-									destructive
-									onPress={deleteWorkspace}
-								>
-									{t({ message: "Delete workspace" })}
-								</HeaderToolbar.MenuAction>
-							)}
-						</HeaderToolbar.MenuSection>
-					</HeaderToolbar.Menu>
-				</HeaderToolbar>
+			{workspace || cloud ? <TitlePress onPress={openActions} /> : null}
+			{workspace || cloud ? (
+				<WorkspaceHeaderToolbar
+					rows={menuRows}
+					activeTerminalId={activeTerminalId}
+					badge={sessionsBadge}
+					pinned={pinned}
+					cloud={!!cloud}
+					actions={headerActions}
+				/>
 			) : null}
 
 			{banner && activeTerminalId && host && !chatShown ? (
