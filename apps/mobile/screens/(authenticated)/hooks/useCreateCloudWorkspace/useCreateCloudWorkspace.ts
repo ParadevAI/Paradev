@@ -36,7 +36,11 @@ import { provisioningRow } from "./utils/provisioningRow";
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
 	message: PromptInputMessage;
 	onCreated?: () => void;
+	/** Where the create started, for analytics. */
+	source?: CreateSource;
 }
+
+type CreateSource = "mobile_composer" | "mobile_files_gone";
 
 export function useCreateCloudWorkspace() {
 	const router = useRouter();
@@ -48,11 +52,15 @@ export function useCreateCloudWorkspace() {
 	const pathnameRef = useRef(pathname);
 	pathnameRef.current = pathname;
 	const captureFailure = useCallback(
-		(error: unknown, branch: string | null) =>
+		(
+			error: unknown,
+			branch: string | null,
+			source: CreateSource = "mobile_composer",
+		) =>
 			posthog.capture("workspace_create_failed", {
 				organization_id: organizationId,
 				host_kind: "cloud",
-				source: "mobile_composer",
+				source,
 				base_branch: branch,
 				// Stable English, never the display copy.
 				failure_kind: transportFailureKind(error) ?? "server",
@@ -64,6 +72,7 @@ export function useCreateCloudWorkspace() {
 		mutationFn: async ({
 			message,
 			onCreated,
+			source,
 			...request
 		}: CreateCloudWorkspaceArgs): Promise<{ id: string } | null> => {
 			const { branch, environmentId, agent, model, effort, reuse } = request;
@@ -167,7 +176,7 @@ export function useCreateCloudWorkspace() {
 					.getState()
 					.put(HOME_DRAFT_KEY, { draft: text });
 			if (!after.stay || !launch) throw error;
-			captureFailure(error, branch);
+			captureFailure(error, branch, source);
 			usePendingCloudCreatesStore.getState().put(id, {
 				draft: text,
 				failure: {
@@ -185,7 +194,7 @@ export function useCreateCloudWorkspace() {
 		},
 		onSuccess: (
 			created,
-			{ branch, agent, model, effort, message, onCreated },
+			{ branch, agent, model, effort, message, onCreated, source },
 		) => {
 			onCreated?.();
 			if (!created) return;
@@ -195,7 +204,7 @@ export function useCreateCloudWorkspace() {
 				workspace_id: id,
 				organization_id: organizationId,
 				host_kind: "cloud",
-				source: "mobile_composer",
+				source: source ?? "mobile_composer",
 				base_branch: branch,
 				agent: agent && message.text.trim() ? agent : null,
 				model,
@@ -207,8 +216,8 @@ export function useCreateCloudWorkspace() {
 				queryKey: getCloudWorkspacesQueryKey(organizationId),
 			});
 		},
-		onError: (error, { branch }) => {
-			captureFailure(error, branch);
+		onError: (error, { branch, source }) => {
+			captureFailure(error, branch, source);
 			const refusal = billingRefusalKey(error) !== null;
 			if (refusal && !canManagePlan) recordUpgradeIntent("cloud-workspaces");
 			Alert.alert(

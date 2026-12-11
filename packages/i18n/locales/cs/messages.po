@@ -20681,6 +20681,9 @@ msgstr "Spustí novou relaci agenta s nedávným kontextem tohoto terminálu. Zd
 msgid "Start a new chat"
 msgstr "Zahájit nový chat"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Založit nový pracovní prostor z {branch}"
+
 msgid "Start a session"
 msgstr "Spustit relaci"
 
@@ -22665,8 +22668,8 @@ msgstr "Tento pracovní prostor byl přesunut"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Záznam tohoto pracovního prostoru pořád existuje, ale jeho složka worktree už na tomto hostu není. Terminály a operace se soubory nejsou k dispozici."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "Soubory tohoto pracovního prostoru už nejsou dostupné, takže ho nelze znovu spustit. Archivujte ho, abyste ho odstranili."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "Soubory tohoto pracovního prostoru se nepodařilo zachovat, takže se už nemůže znovu spustit."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Hostitel tohoto pracovního prostoru zatím neumí vracet změny souborů."
@@ -24528,6 +24531,9 @@ msgstr "Podrobnosti pracovního prostoru"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Údaje o pracovních prostorech v aplikaci Orca, například připnutí, komentáře a propojené issues"
+
+msgid "Workspace files are gone"
+msgstr "Soubory pracovního prostoru jsou pryč"
 
 msgid "Workspace ID copied"
 msgstr "ID pracovního prostoru zkopírováno"

@@ -5,10 +5,8 @@ import {
 	Archive,
 	ArchiveRestore,
 	Check,
-	GitBranch,
-	type LucideIcon,
 } from "lucide-react-native";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -18,6 +16,11 @@ import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { cn } from "@/lib/utils";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
 import { WorkspaceWaitState } from "../WorkspaceWaitState";
+import { ArchiveWorkspaceButton } from "./components/ArchiveWorkspaceButton";
+import { BranchLine } from "./components/BranchLine";
+import { CloudWorkspaceFilesGoneState } from "./components/CloudWorkspaceFilesGoneState";
+import { Frame } from "./components/Frame";
+import { Heading } from "./components/Heading";
 import { cloudWaitView } from "./utils/cloudWaitView";
 
 /**
@@ -51,10 +54,13 @@ export function CloudWorkspaceProvisioningState({
 	// A booting sandbox fails its first requests too; only a stuck one is unreachable.
 	const view = cloudWaitView({
 		status: cloud.status,
+		failureReason: cloud.failureReason,
 		unreachable,
 		stuck: elapsed >= STUCK_AFTER_SECONDS,
 	});
 	if (view === "archived") return <CloudWorkspaceArchivedState cloud={cloud} />;
+	if (view === "files-gone")
+		return <CloudWorkspaceFilesGoneState cloud={cloud} />;
 	if (view === "failed") return <CloudWorkspaceFailedState cloud={cloud} />;
 	if (view === "unreachable")
 		return <CloudWorkspaceUnreachableState cloud={cloud} onRetry={onRetry} />;
@@ -189,86 +195,6 @@ function CloudWorkspaceUnreachableState({
 				<ArchiveWorkspaceButton workspaceId={cloud.id} />
 			</View>
 		</Frame>
-	);
-}
-
-function ArchiveWorkspaceButton({ workspaceId }: { workspaceId: string }) {
-	const { t } = useLingui();
-	const { archive } = useCloudWorkspaceActions();
-
-	return (
-		<Button
-			variant="secondary"
-			onPress={() =>
-				void archive(workspaceId).catch(() =>
-					Alert.alert(t({ message: "Archive failed" })),
-				)
-			}
-		>
-			<Text>
-				<Trans>Archive workspace</Trans>
-			</Text>
-		</Button>
-	);
-}
-
-function Frame({
-	icon,
-	iconClassName,
-	children,
-}: {
-	icon: LucideIcon;
-	iconClassName: string;
-	children: ReactNode;
-}) {
-	return (
-		<View className="flex-1 items-center justify-center px-8">
-			<View className="w-full max-w-md items-center gap-5">
-				<Icon
-					as={icon}
-					className={cn("size-12", iconClassName)}
-					strokeWidth={1.25}
-				/>
-				{children}
-			</View>
-		</View>
-	);
-}
-
-function Heading({ title, name }: { title: string; name: string }) {
-	const { t } = useLingui();
-	return (
-		<View className="items-center gap-1">
-			<Text className="text-center text-lg font-semibold">{title}</Text>
-			<Text
-				className="text-muted-foreground text-center text-[15px]"
-				numberOfLines={1}
-			>
-				{name ||
-					t({
-						message: "Untitled workspace",
-					})}
-			</Text>
-		</View>
-	);
-}
-
-function BranchLine({ branch }: { branch: string }) {
-	if (!branch) return null;
-	return (
-		<View className="flex-row items-center gap-1.5">
-			<Icon
-				as={GitBranch}
-				className="text-muted-foreground/80 size-3 shrink-0"
-				strokeWidth={2}
-			/>
-			<Text
-				className="text-muted-foreground shrink font-mono text-xs"
-				numberOfLines={1}
-			>
-				{branch}
-			</Text>
-		</View>
 	);
 }
 

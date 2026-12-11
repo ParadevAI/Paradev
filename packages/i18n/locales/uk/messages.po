@@ -20675,6 +20675,9 @@ msgstr "Запускає новий сеанс агента з недавнім 
 msgid "Start a new chat"
 msgstr "Почати новий чат"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Створити новий робочий простір з {branch}"
+
 msgid "Start a session"
 msgstr "Почати сеанс"
 
@@ -22659,8 +22662,8 @@ msgstr "Цей робочий простір переміщено"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Запис цього робочого простору ще існує, але його папки worktree більше немає на цьому хості. Термінали й дії з файлами недоступні."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "Файли цього робочого простору більше недоступні, тому його не можна запустити знову. Архівуйте його, щоб прибрати."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "Файли цього робочого простору не вдалося зберегти, тому він більше не може запуститися."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Хост цього робочого простору поки не вміє скасовувати зміни у файлах."
@@ -24522,6 +24525,9 @@ msgstr "Відомості про робочий простір"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Дані робочих просторів в Orca, як-от закріплення, коментарі та пов'язані задачі"
+
+msgid "Workspace files are gone"
+msgstr "Файли робочого простору втрачено"
 
 msgid "Workspace ID copied"
 msgstr "ID робочого простору скопійовано"

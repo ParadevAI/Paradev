@@ -20681,6 +20681,9 @@ msgstr "以這個終端最近的上下文啟動新的代理程式會話。工作
 msgid "Start a new chat"
 msgstr "開始新的聊天"
 
+msgid "Start a new workspace from {branch}"
+msgstr "從 {branch} 建立新工作區"
+
 msgid "Start a session"
 msgstr "開始一個會話"
 
@@ -22665,8 +22668,8 @@ msgstr "此工作區已移動"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "此工作區記錄仍然存在，但它的worktree資料夾已不在此主機上。終端和檔案操作不可用。"
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "此工作區的檔案已無法使用，因此無法再次啟動。請將其歸檔以移除。"
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "無法保留此工作區的檔案，因此它無法再次啟動。"
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "此工作區的主機尚無法撤銷檔案更改。"
@@ -24528,6 +24531,9 @@ msgstr "工作區詳細資料"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Orca 中的工作區資訊，例如釘選、留言和連結的 issue"
+
+msgid "Workspace files are gone"
+msgstr "工作區檔案已遺失"
 
 msgid "Workspace ID copied"
 msgstr "已複製工作區ID"

@@ -20681,6 +20681,9 @@ msgstr "Memulai sesi agen baru dengan konteks terbaru dari terminal ini. Berkas 
 msgid "Start a new chat"
 msgstr "Mulai chat baru"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Mulai workspace baru dari {branch}"
+
 msgid "Start a session"
 msgstr "Mulai sesi"
 
@@ -22665,8 +22668,8 @@ msgstr "Workspace ini telah dipindahkan"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Catatan workspace ini masih ada, tapi folder worktree-nya sudah tidak ada di host ini. Terminal dan aksi file tidak tersedia."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "File workspace ini sudah tidak tersedia, jadi workspace ini tidak bisa dimulai lagi. Arsipkan untuk menghapusnya."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "File workspace ini tidak dapat disimpan, jadi workspace ini tidak bisa dimulai lagi."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Host workspace ini belum bisa membatalkan perubahan file."
@@ -24528,6 +24531,9 @@ msgstr "Detail workspace"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Detail workspace di Orca, seperti pin, komentar, dan issue yang ditautkan"
+
+msgid "Workspace files are gone"
+msgstr "File workspace sudah tidak ada"
 
 msgid "Workspace ID copied"
 msgstr "ID workspace disalin"

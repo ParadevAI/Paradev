@@ -20681,6 +20681,9 @@ msgstr "Startet eine neue Agent-Sitzung mit dem jüngsten Kontext dieses Termina
 msgid "Start a new chat"
 msgstr "Neuen Chat starten"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Neuen Arbeitsbereich aus {branch} starten"
+
 msgid "Start a session"
 msgstr "Sitzung starten"
 
@@ -22665,8 +22668,8 @@ msgstr "Dieser Arbeitsbereich wurde verschoben"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Dieser Arbeitsbereich-Eintrag existiert noch, aber sein Worktree-Ordner liegt nicht mehr auf diesem Host. Terminals und Dateiaktionen sind nicht verfügbar."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "Die Dateien dieses Arbeitsbereichs sind nicht mehr verfügbar, daher kann er nicht mehr starten. Archiviere ihn, um ihn zu entfernen."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "Die Dateien dieses Arbeitsbereichs konnten nicht behalten werden, daher kann er nicht mehr starten."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Der Host dieses Arbeitsbereichs kann Dateiänderungen noch nicht rückgängig machen."
@@ -24528,6 +24531,9 @@ msgstr "Arbeitsbereichsdetails"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Arbeitsbereichsdetails in Orca, etwa Pins, Kommentare und verknüpfte Issues"
+
+msgid "Workspace files are gone"
+msgstr "Die Dateien des Arbeitsbereichs sind weg"
 
 msgid "Workspace ID copied"
 msgstr "Arbeitsbereich-ID kopiert"

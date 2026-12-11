@@ -1,14 +1,5 @@
+import { isFilesGoneCloudWorkspace } from "@superset/shared/cloud-workspace-status";
 import type { CloudWorkspaceRow } from "renderer/hooks/useCloudWorkspaces";
-
-export function filesGone(
-	row: Pick<CloudWorkspaceRow, "status" | "failureReason">,
-): boolean {
-	return (
-		row.status === "failed" &&
-		(row.failureReason === "snapshot_expired" ||
-			row.failureReason === "sandbox_gone")
-	);
-}
 
 export function notStartedFor<T extends { workspaceId: string }>(
 	hostId: string,
@@ -16,5 +7,5 @@ export function notStartedFor<T extends { workspaceId: string }>(
 	row: Pick<CloudWorkspaceRow, "status" | "failureReason"> | undefined,
 ): T | null {
 	if (notStarted?.workspaceId !== hostId) return null;
-	return row && filesGone(row) ? null : notStarted;
+	return row && isFilesGoneCloudWorkspace(row) ? null : notStarted;
 }
