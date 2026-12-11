@@ -99,7 +99,13 @@ export const accounts = authSchema.table(
 			.$onUpdate(() => new Date())
 			.notNull(),
 	},
-	(table) => [index("accounts_user_id_idx").on(table.userId)],
+	(table) => [
+		index("accounts_user_id_idx").on(table.userId),
+		index("accounts_provider_id_account_id_idx").on(
+			table.providerId,
+			table.accountId,
+		),
+	],
 );
 
 export const verifications = authSchema.table(
