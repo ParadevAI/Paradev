@@ -154,6 +154,11 @@ def entries(text):
     return out
 
 
+def duplicates(text):
+    names = [line.split(":", 1)[0] for line in text.splitlines() if line and not line.startswith("#")]
+    return {n for n in names if names.count(n) > 1}
+
+
 def owners(by_name):
     out = {}
     for name, line in by_name.items():
@@ -173,9 +178,12 @@ def merge_accounts(path, old_text, new_text, box_text):
         if a is None or b is None or noise is None:
             return a == b
         fa, fb = a.split(":"), b.split(":")
-        return len(fa) == len(fb) and all(x == y for i, (x, y) in enumerate(zip(fa, fb)) if i != noise)
+        # lastchg 0 forces a password change at the next login.
+        return len(fa) == len(fb) and all(x == y for i, (x, y) in enumerate(zip(fa, fb))
+                                          if i != noise or "0" in (x, y))
 
-    taken, reasons = {}, []
+    taken = {}
+    reasons = ["duplicate %s" % n for n in sorted(duplicates(old_text) | duplicates(new_text) | duplicates(box_text))]
     for name in list(new) + [n for n in box if n not in new] + [n for n in old if n not in new and n not in box]:
         if name in taken:
             continue
@@ -299,8 +307,8 @@ def diff(root, m):
         changed.append(p)
         if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p):
             continue
-        if p in ACCOUNTS and p in images["old"] and p in images["new"]:
-            text, reasons = merge_accounts(p, images["old"][p], images["new"][p], read(prefix + p))
+        if p in ACCOUNTS and images["old"] and images["new"]:
+            text, reasons = merge_accounts(p, images["old"].get(p, ""), images["new"].get(p, ""), read(prefix + p))
             if text is not None:
                 out = os.path.join(m, "accounts" + p)
                 os.makedirs(os.path.dirname(out), mode=0o700, exist_ok=True)
