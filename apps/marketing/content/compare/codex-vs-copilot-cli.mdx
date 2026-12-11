@@ -15,7 +15,7 @@ keywords:
   - best coding agent
 ---
 
-Codex CLI is OpenAI's open-source terminal agent, included in ChatGPT plans. GitHub Copilot CLI brings Copilot's agent to the terminal, with models from several vendors and GitHub built in. Both can hand work to the cloud: Codex with `codex cloud` tasks, Copilot CLI with `/delegate` and `copilot --cloud`. The choice comes down to OpenAI's models on your ChatGPT plan versus many vendors' models on a Copilot plan, inside GitHub.
+Codex CLI is OpenAI's open-source terminal agent, included in ChatGPT plans. GitHub Copilot CLI brings Copilot's agent to the terminal, with models from several vendors and GitHub built in. Both can hand work to the cloud: Codex with `codex --cloud` tasks, Copilot CLI with `/delegate` and `copilot --cloud`. The choice comes down to OpenAI's models on your ChatGPT plan versus many vendors' models on a Copilot plan, inside GitHub.
 
 Facts were checked against OpenAI's and GitHub's own docs on October 13, 2026.
 
@@ -31,7 +31,7 @@ Facts were checked against OpenAI's and GitHub's own docs on October 13, 2026.
 | **Price** | Included in ChatGPT Free, Go, Plus, Pro, Business, Edu, Enterprise; or API key | Free tier; Pro $10, Pro+ $39, Max $100/mo |
 | **Parallel work** | Subagents, `/agents` view | `/fleet`, custom agents |
 | **Worktrees** | On by default | Not documented |
-| **Cloud handoff** | `codex cloud` tasks, from ChatGPT Plus up | `/delegate` to the Copilot cloud agent, `--cloud` sandboxes (preview) |
+| **Cloud handoff** | `codex --cloud` tasks, from ChatGPT Plus up | `/delegate` to the Copilot cloud agent, `--cloud` sandboxes (preview) |
 | **GitHub** | GitHub Action | Built in: GitHub MCP server by default |
 | **Phone** | ChatGPT iOS app, paired with the ChatGPT desktop app | GitHub Mobile, and GitHub.com |
 | **Headless and SDK** | `codex exec`, Codex SDK | `copilot -p`, Copilot SDK (MIT) |
@@ -60,7 +60,7 @@ Codex runs OpenAI's models and comes with any ChatGPT plan, including Free. Copi
 
 ### GitHub and Cloud Handoff
 
-Both move work off your machine. Codex sends tasks to its cloud with `codex cloud` on ChatGPT Plus and above. Copilot CLI hands work to Copilot's cloud agent with `/delegate`, or runs a whole session in a cloud sandbox with `--cloud`, and that agent already lives in GitHub next to your issues and pull requests. Teams that run everything through GitHub will find Copilot CLI closer to their flow.
+Both move work off your machine. Codex sends tasks to its cloud with `codex --cloud` on ChatGPT Plus and above. Copilot CLI hands work to Copilot's cloud agent with `/delegate`, or runs a whole session in a cloud sandbox with `--cloud`, and that agent already lives in GitHub next to your issues and pull requests. Teams that run everything through GitHub will find Copilot CLI closer to their flow.
 
 ### Local Parallel Work
 
@@ -100,7 +100,7 @@ Yes. Copilot CLI offers GPT models along with Claude, Gemini, Grok, and Kimi mod
 
 ### Which one hands work to the cloud?
 
-Both. Codex has `codex cloud` tasks. Copilot CLI has `/delegate` to Copilot's cloud agent and `copilot --cloud` sandboxes, which are in public preview.
+Both. Codex has `codex --cloud` tasks. Copilot CLI has `/delegate` to Copilot's cloud agent and `copilot --cloud` sandboxes, which are in public preview.
 
 ### Can I run Codex and Copilot CLI at the same time?
 
