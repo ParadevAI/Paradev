@@ -78,8 +78,11 @@ jobs:
           SENTRY_DSN_DESKTOP: ${{ secrets.SENTRY_DSN_DESKTOP }}
           SENTRY_DSN_HOST_SERVICE: ${{ secrets.SENTRY_DSN_HOST_SERVICE }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-          RELAY_URL: ${{ secrets.RELAY_URL }}
-          REALTIME_URL: ${{ secrets.REALTIME_URL }}
+          # Empty strings defeat the schema defaults (z.url().default() only
+          # applies to undefined), and the renderer throws at import time when
+          # these are "".
+          RELAY_URL: ${{ secrets.RELAY_URL || 'https://relay.superset.sh' }}
+          REALTIME_URL: ${{ secrets.REALTIME_URL || 'https://realtime.superset.sh' }}
           SUPERSET_WORKSPACE_NAME: superset
           TARGET_ARCH: x64
         run: bun run compile:app
