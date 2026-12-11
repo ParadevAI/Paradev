@@ -242,6 +242,14 @@ export const TOOLS = {
 		mcpServer: { name: "linear", tool: "create_issue" },
 		content: [{ type: "text", text: "Created issue ENG-1042." }],
 	}),
+	pluginPdevHyphenated: toolCall({
+		id: "tool-plugin-pdev-hyphenated",
+		title: "mcp__google_calendar__list_events",
+		toolKind: "other",
+		toolName: "mcp__google_calendar__list_events",
+		mcpServer: { name: "google_calendar", tool: "list_events" },
+		content: [{ type: "text", text: "3 events today." }],
+	}),
 	paradevTask: toolCall({
 		id: "tool-paradev-task",
 		title: "mcp__paradev__tasks_create",

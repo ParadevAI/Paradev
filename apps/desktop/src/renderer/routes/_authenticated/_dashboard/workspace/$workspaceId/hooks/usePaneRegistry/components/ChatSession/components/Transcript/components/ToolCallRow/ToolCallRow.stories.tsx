@@ -106,6 +106,25 @@ export const PluginTool: Story = {
 	],
 };
 
+export const PluginToolHyphenated: Story = {
+	args: { item: TOOLS.pluginPdevHyphenated },
+	decorators: [
+		(Story) => (
+			<TranscriptPluginsProvider
+				value={[
+					{
+						name: "google-calendar",
+						displayName: "Google Calendar",
+						description: "",
+					},
+				]}
+			>
+				<Story />
+			</TranscriptPluginsProvider>
+		),
+	],
+};
+
 export const PluginToolNotInstalled: Story = { args: { item: TOOLS.plugin } };
 
 export const ParadevTaskChip: Story = { args: { item: TOOLS.paradevTask } };

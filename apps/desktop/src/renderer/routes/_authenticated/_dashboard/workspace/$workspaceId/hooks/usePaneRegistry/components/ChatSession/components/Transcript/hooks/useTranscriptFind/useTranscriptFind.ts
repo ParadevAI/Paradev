@@ -13,6 +13,7 @@ import {
 import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useHotkey } from "renderer/hotkeys";
 import { usePaneHotkeyEnabled } from "renderer/routes/_authenticated/_dashboard/hooks/usePaneHotkeyEnabled";
+import { mcpServerPluginKey } from "../../utils/mcpServerPluginKey";
 import { rowElement } from "../../utils/rowElement";
 import { toolTitleText } from "../../utils/toolTitle";
 import {
@@ -137,7 +138,7 @@ export function useTranscriptFind({
 				item,
 				t,
 				item.mcpServer !== undefined &&
-					installedPluginNames.has(item.mcpServer.name),
+					installedPluginNames.has(mcpServerPluginKey(item.mcpServer.name)),
 			),
 		[t, installedPluginNames],
 	);

@@ -54,6 +54,7 @@ import { useNestedItems } from "./providers/NestedItemsProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 import { copySourceText } from "./utils/copySourceText";
 import { galleryImages } from "./utils/galleryImages";
+import { mcpServerPluginKey } from "./utils/mcpServerPluginKey";
 import { pluginConnectCall } from "./utils/pluginConnectCall";
 import { replyFooters } from "./utils/replyFooters";
 import { subagentLines } from "./utils/subagentLines";
@@ -154,7 +155,7 @@ export function Transcript({
 	const { t } = useLingui();
 	const plugins = useTranscriptPlugins();
 	const installedPluginNames = useMemo(
-		() => new Set(plugins.map((plugin) => plugin.name)),
+		() => new Set(plugins.map((plugin) => mcpServerPluginKey(plugin.name))),
 		[plugins],
 	);
 	const [viewportRef, scrollbarGutter, viewport] =

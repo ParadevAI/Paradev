@@ -13,6 +13,7 @@ import type { ReactNode } from "react";
 import { useState } from "react";
 import { PluginIcon } from "renderer/components/PluginIcon";
 import { useTranscriptPlugins } from "../../providers/TranscriptPluginsProvider";
+import { mcpServerPluginKey } from "../../utils/mcpServerPluginKey";
 import {
 	paradevToolChips,
 	paradevToolLabel,
@@ -42,7 +43,11 @@ export function ToolCallRow({ item }: { item: ToolCall }) {
 	const installedPlugins = useTranscriptPlugins();
 	const mcpServer = item.mcpServer;
 	const plugin = mcpServer
-		? installedPlugins.find((candidate) => candidate.name === mcpServer.name)
+		? installedPlugins.find(
+				(candidate) =>
+					mcpServerPluginKey(candidate.name) ===
+					mcpServerPluginKey(mcpServer.name),
+			)
 		: undefined;
 	const { change, command, intent, label } = toolTitle(
 		item,

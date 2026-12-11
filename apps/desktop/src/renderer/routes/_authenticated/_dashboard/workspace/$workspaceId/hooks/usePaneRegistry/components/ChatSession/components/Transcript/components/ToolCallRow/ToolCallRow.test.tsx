@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import type { ToolCall } from "@superset/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
+import { TranscriptPluginsProvider } from "../../providers/TranscriptPluginsProvider";
 import { ToolCallRow } from "./ToolCallRow";
 
 // File icons resolve against the page URL, and the test DOM starts on about:blank.
@@ -72,4 +73,49 @@ test("a created Paradev task shows its label and a chip for the task", () => {
 	expect(
 		view.container.querySelector('[data-chip-kind="task"]')?.textContent,
 	).toBe("Fix login");
+});
+
+function mcpCall(server: string, tool: string): ToolCall {
+	return {
+		id: "call-mcp",
+		kind: "tool_call",
+		title: `mcp__${server}__${tool}`,
+		toolKind: "other",
+		toolName: `mcp__${server}__${tool}`,
+		status: "completed",
+		startedAtMs: 1,
+		content: [],
+		mcpServer: { name: server, tool },
+	};
+}
+
+function renderWithPlugin(item: ToolCall, plugin: string) {
+	return render(
+		<TranscriptPluginsProvider
+			value={[{ name: plugin, displayName: plugin, description: "" }]}
+		>
+			<ToolCallRow item={item} />
+		</TranscriptPluginsProvider>,
+	);
+}
+
+test("an MCP call of an installed plugin shows its icon and the tool name", () => {
+	const view = renderWithPlugin(mcpCall("linear", "list_issues"), "linear");
+	expect(view.container.textContent).toBe("list_issues");
+	expect(view.container.querySelector("svg, img")).not.toBeNull();
+});
+
+test("an MCP call of a server no plugin matches keeps its raw title and has no icon", () => {
+	const view = render(<ToolCallRow item={mcpCall("linear", "list_issues")} />);
+	expect(view.container.textContent).toBe("mcp__linear__list_issues");
+	expect(view.container.querySelector("svg, img")).toBeNull();
+});
+
+test("a pdev MCP call to a hyphenated plugin matches it by its underscored name", () => {
+	const view = renderWithPlugin(
+		mcpCall("google_calendar", "list_events"),
+		"google-calendar",
+	);
+	expect(view.container.textContent).toBe("list_events");
+	expect(view.container.querySelector("svg, img")).not.toBeNull();
 });
