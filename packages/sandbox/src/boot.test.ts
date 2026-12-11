@@ -13,7 +13,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
-import { BOOT_PHASE_FAMILIES } from "@superset/shared/sandbox/boot-stamps";
+import {
+	BOOT_PHASE_FAMILIES,
+	parseBootStamps,
+} from "@superset/shared/sandbox/boot-stamps";
 import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
 
@@ -636,4 +639,29 @@ describe("the log lines host-service reads", () => {
 			},
 		]);
 	});
+});
+
+test("the drive's and the upper's mount options reach the boot row as phases", () => {
+	for (const script of [boot, overlayRoot]) {
+		const fn = /^mount_opts\(\) \{.*\}$/m.exec(script)?.[0];
+		const opts = (findmnt: string) =>
+			spawnSync(
+				"bash",
+				["-c", `findmnt() { ${findmnt}; }\n${fn}\nmount_opts /mnt/drive`],
+				{ encoding: "utf8" },
+			).stdout;
+		expect(opts("echo rw,relatime,data=ordered,Errors=remount-ro")).toBe(
+			"rw.relatime.data-ordered.errors-remount-ro",
+		);
+		expect(opts("return 1")).toBe("unknown");
+		expect(
+			parseBootStamps(
+				`1700000000000 boot.start\n1700000000001 drive.mounted.${opts("echo rw,data=ordered")}`,
+			).map((stamp) => stamp.phase),
+		).toEqual(["boot.start", "drive.mounted.rw.data-ordered"]);
+	}
+	expect(boot.indexOf('stamp "drive.mounted.')).toBeGreaterThan(
+		boot.indexOf('stamp "boot.start'),
+	);
+	expect(overlayRoot).toMatch(/overlay\.upper\.%s.*mount_opts "\$UPPER_FS"/);
 });
