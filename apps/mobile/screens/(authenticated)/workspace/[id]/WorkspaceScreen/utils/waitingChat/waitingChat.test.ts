@@ -10,36 +10,44 @@ const opening = {
 	tabKind: "chat" as const,
 	chatClosed: false,
 };
+const listedOpen = { ...opening, sessionsUnknown: false, activeIsChat: true };
 
 test("a cloud chat opened before the list answers waits on its live view", () => {
 	expect(waitingChat(opening).waiting).toBe(true);
 });
 
-test("prompts typed while it waits are held until the list says the chat is open", () => {
+test("prompts typed while it waits are held", () => {
 	expect(waitingChat(opening).holdsPrompts).toBe(true);
-	expect(
-		waitingChat({ ...opening, sessionsUnknown: false, activeIsChat: true })
-			.holdsPrompts,
-	).toBe(false);
+});
+
+test("a cached live row with the list unknown still holds prompts", () => {
+	expect(waitingChat({ ...opening, activeIsChat: true }).holdsPrompts).toBe(
+		true,
+	);
+});
+
+test("prompts go out once the list says the chat is open", () => {
+	expect(waitingChat(listedOpen).holdsPrompts).toBe(false);
 });
 
 test("a closed chat holds its prompts once listed", () => {
-	expect(
-		waitingChat({
-			...opening,
-			sessionsUnknown: false,
-			activeIsChat: true,
-			chatClosed: true,
-		}).holdsPrompts,
-	).toBe(true);
+	expect(waitingChat({ ...listedOpen, chatClosed: true }).holdsPrompts).toBe(
+		true,
+	);
 });
 
 test("with no host yet, the stored copy shows instead of a live view", () => {
 	expect(waitingChat({ ...opening, hostKnown: false }).waiting).toBe(false);
 });
 
-test("a computer's chat, a terminal, or a launch does not wait", () => {
+test("a computer's chat does not wait", () => {
 	expect(waitingChat({ ...opening, cloud: false }).waiting).toBe(false);
+});
+
+test("a terminal does not wait", () => {
 	expect(waitingChat({ ...opening, tabKind: "terminal" }).waiting).toBe(false);
+});
+
+test("a launch does not wait", () => {
 	expect(waitingChat({ ...opening, launching: true }).waiting).toBe(false);
 });

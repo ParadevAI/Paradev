@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
+import { storedChatTarget } from "./utils/storedChatTarget";
 
 const PAGE_SIZE = 1000;
 const STALE_MS = 60_000;
@@ -56,15 +57,12 @@ export function useStoredChatSnapshot({
 		staleTime: STALE_MS,
 		retry: false,
 	});
-	const storedId = !syncing
-		? null
-		: knownChat
-			? sessionId
-			: sessionId
-				? chats.data?.some((chat) => chat.id === sessionId)
-					? sessionId
-					: null
-				: (chats.data?.[0]?.id ?? null);
+	const { storedId, isChat } = storedChatTarget({
+		sessionId,
+		knownChat,
+		syncing,
+		listedChats: chats.data,
+	});
 	const snapshot = useQuery({
 		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
 		queryFn: () => {
@@ -96,7 +94,7 @@ export function useStoredChatSnapshot({
 	const stored = storedId ? snapshot.data : undefined;
 	return {
 		sessionId: storedId,
-		isChat: storedId !== null,
+		isChat,
 		snapshot: stored?.snapshot ?? null,
 		truncated: stored?.truncated === true,
 		loading:

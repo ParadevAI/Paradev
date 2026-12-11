@@ -2,8 +2,8 @@ import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessio
 
 /**
  * A cloud chat opened before its box lists the sessions: its live view mounts
- * at once, over the stored copy, and holds typed prompts until the list says
- * whether the chat is still open, as desktop holds them while it checks.
+ * at once, over the stored copy. Typed prompts wait while a cloud box's list
+ * is unknown, cached rows included, as desktop holds them while it checks.
  */
 export function waitingChat(state: {
 	cloud: boolean;
@@ -21,5 +21,8 @@ export function waitingChat(state: {
 		!state.activeIsChat &&
 		!state.launching &&
 		state.tabKind === "chat";
-	return { waiting, holdsPrompts: state.chatClosed || waiting };
+	return {
+		waiting,
+		holdsPrompts: state.chatClosed || (state.cloud && state.sessionsUnknown),
+	};
 }
