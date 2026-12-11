@@ -165,7 +165,6 @@ import {
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
-import { composerShown } from "./utils/composerShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
@@ -1430,16 +1429,12 @@ export function WorkspaceScreen() {
 		lastWakeState.current = wakeState;
 	}, [wakeState, invalidateTerminals, queryClient]);
 	const voiceActive = useVoiceActive();
-	const showComposer = composerShown({
-		incompatible: hostCompatibility.incompatible,
-		failedCreate: failedCreate !== null,
-		blankChat,
-		activeTerminal: activeTerminalId !== null,
-		hostKnown: host !== null,
-		storedChat: showStoredChat,
-		launching,
-		freshChat,
-	});
+	const showComposer =
+		(failedCreate !== null ||
+			blankChat ||
+			(activeTerminalId !== null &&
+				(host !== null || showStoredChat || launching))) &&
+		!hostCompatibility.incompatible;
 	const returnedDraft = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.draft) || null,
 	);
