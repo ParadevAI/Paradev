@@ -16,6 +16,7 @@ const manifest = (digest: string, tsv: string) => ({
 	tsv: Buffer.from(tsv),
 	status: Buffer.from("status"),
 	accounts: Buffer.from("{}"),
+	lists: Buffer.from(""),
 });
 const newCache = () => {
 	const dir = mkdtempSync(join(tmpdir(), "bases-"));

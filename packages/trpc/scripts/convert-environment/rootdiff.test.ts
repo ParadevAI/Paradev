@@ -69,6 +69,7 @@ function fixture(
 	fs.cpSync(join(today, "var/lib/dpkg/status"), join(m, "status.b_new"));
 	rootdiff("accounts", image, join(m, "accounts.b_old.json"));
 	rootdiff("accounts", today, join(m, "accounts.b_new.json"));
+	rootdiff("lists", today, join(m, "lists.b_new"));
 	rootdiff("diff", box, m);
 	const list = (file: string) =>
 		fs
@@ -960,6 +961,10 @@ function cups(
 	list: string,
 	conffile = false,
 	golden: (box: string) => void = () => {},
+	images: {
+		old?: (root: string) => void;
+		today?: (root: string) => void;
+	} = {},
 ) {
 	const [atOld, atGolden, atToday] = versions;
 	return fixture(
@@ -977,6 +982,7 @@ function cups(
 		(image) => {
 			writeStatus(image, `base libcups2=${atOld}`);
 			write(image, `${LIB}=old`);
+			images.old?.(image);
 		},
 		(today) => {
 			writeStatus(today, `base libcups2=${atToday}`);
@@ -989,6 +995,7 @@ function cups(
 					),
 				);
 			write(today, `${LIB}=today`);
+			images.today?.(today);
 		},
 	);
 }
@@ -1060,6 +1067,106 @@ test("a package the user holds with dpkg still holds when today's image has it a
 			),
 	);
 	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+/** The golden's dpkg status with libcups2's Status line replaced. */
+const cupsStatus = (version: string, line: string) => (box: string) =>
+	fs.writeFileSync(
+		join(box, "var/lib/dpkg/status"),
+		status(`base libcups2=${version}`).replace(
+			"Package: libcups2\nStatus: install ok installed",
+			`Package: libcups2\nStatus: ${line}`,
+		),
+	);
+
+test("a package the user holds at the old image's version still holds when today's image has it newer", () => {
+	const { report } = cups(
+		"package-held-at-old",
+		["2.4.1", "2.4.1", "2.4.7"],
+		"libcups2:amd64.list",
+		false,
+		cupsStatus("2.4.1", "hold ok installed"),
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package the user removed, leaving its config files, is never put back from today's image", () => {
+	const { report } = cups(
+		"package-config-files",
+		["2.4.1", "2.4.1", "2.4.7"],
+		"libcups2:amd64.list",
+		false,
+		cupsStatus("2.4.1", "deinstall ok config-files"),
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("info files follow their package by arch: today's amd64 package does not take the golden's i386 one", () => {
+	const info = "var/lib/dpkg/info";
+	const { upper, report } = cups(
+		"package-two-arches",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) => {
+			fs.appendFileSync(
+				join(box, "var/lib/dpkg/status"),
+				"Package: libcups2\nStatus: install ok installed\nArchitecture: i386\nVersion: 1\n\n",
+			);
+			write(
+				box,
+				`${info}/libcups2:i386.list=/usr/lib/i386 ${info}/libcups2:amd64.md5sums=golden`,
+			);
+		},
+		{ today: (today) => write(today, `${info}/libcups2:amd64.md5sums=today`) },
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(upper.split(" ")).toContain(`${info}/libcups2:i386.list`);
+	expect(upper).not.toContain("libcups2:amd64");
+	expect(report.conflicts).toEqual([]);
+});
+
+test("a file of today's package that the older golden lacks is not whited out", () => {
+	const doc = "usr/share/doc/libcups2/NEWS";
+	const { whiteouts, report } = cups(
+		"package-file-gone",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) => fs.rmSync(join(box, doc)),
+		{
+			old: (image) => write(image, `${doc}=old`),
+			today: (today) => {
+				write(today, `${doc}=today`);
+				writeText(
+					today,
+					"var/lib/dpkg/info/libcups2:amd64.list",
+					`/usr/lib\n/${LIB}\n/${doc}\n`,
+				);
+			},
+		},
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(whiteouts).not.toContain(doc);
+});
+
+test("a package file the user moved aside with dpkg-divert --local is theirs, not the package's", () => {
+	const { report } = cups(
+		"package-diverted",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) =>
+			writeText(
+				box,
+				"var/lib/dpkg/diversions",
+				`/${LIB}\n/${LIB}.distrib\n:\n`,
+			),
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
 	expect(report.conflicts).toEqual([`/${LIB}`]);
 });
 
