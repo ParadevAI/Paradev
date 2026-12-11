@@ -18,6 +18,7 @@ import {
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { routerAccountId } from "../../../../utils/routerUsageAccounts";
 import { bindingWindow, type QuotaColumn } from "../../utils/quotaColumns";
+import { rowButton } from "../../utils/rowButton";
 import { AccountDetails } from "./components/AccountDetails";
 import { QuotaMeter } from "./components/QuotaMeter";
 
@@ -60,10 +61,7 @@ export function AccountRow({
 	const showsQuota =
 		account.credentialKind !== "api_key" && account.status === "ok";
 	const reset = showsQuota ? bindingWindow(account) : null;
-	const isSignedOut =
-		account.status === "signed_out" || account.status === "token_expired";
-	const canMakeDefault = !!actions && !account.isDefault && !isSignedOut;
-	const reconnect = isSignedOut ? (actions?.onReconnect ?? null) : null;
+	const button = rowButton(account, actions);
 	const subtitle = [account.plan, account.sourceLabel].filter(Boolean);
 	const statusLabel =
 		account.credentialKind === "api_key"
@@ -187,7 +185,7 @@ export function AccountRow({
 				)}
 
 				<div className="flex items-center justify-end gap-1">
-					{canMakeDefault && (
+					{actions && button === "make-default" && (
 						<Button
 							variant="outline"
 							size="sm"
@@ -200,12 +198,13 @@ export function AccountRow({
 							</span>
 						</Button>
 					)}
-					{reconnect && (
+					{actions?.onReconnect && button === "reconnect" && (
 						<Button
 							variant="outline"
 							size="sm"
 							className="h-6 min-w-0 px-2 text-[11px]"
-							onClick={reconnect}
+							disabled={actions.isSwitching}
+							onClick={actions.onReconnect}
 						>
 							<span className="truncate">
 								<Trans>Reconnect</Trans>
@@ -231,7 +230,7 @@ export function AccountRow({
 								>
 									<Trans>Refresh usage</Trans>
 								</DropdownMenuItem>
-								{actions.onSwitchSignIn && !reconnect && (
+								{actions.onSwitchSignIn && button !== "reconnect" && (
 									<DropdownMenuItem onClick={actions.onSwitchSignIn}>
 										<Trans>Switch sign-in…</Trans>
 									</DropdownMenuItem>

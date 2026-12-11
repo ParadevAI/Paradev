@@ -53,7 +53,6 @@ interface AddAccountDialogProps {
 	/** When set, the dialog re-signs this existing login instead of adding a
 	 * Claude subscription. */
 	switchTarget?: SwitchSignInTarget | null;
-	/** Name of a new Claude subscription, such as the one being reconnected. */
 	defaultName?: string;
 	cloudEnabled: boolean;
 }

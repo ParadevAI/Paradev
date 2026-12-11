@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
-import { type ReactNode, useCallback, useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -47,6 +47,7 @@ export function AgentAccounts({
 	const [chatgptOpen, setChatgptOpen] = useState(false);
 	const [apiKeyOpen, setApiKeyOpen] = useState(false);
 	const [routerBusy, setRouterBusy] = useState(false);
+	const [preparingDefault, setPreparingDefault] = useState(false);
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
 	const removeAccount = useRemoveUsageAccount(hostUrl);
 	const { countRestartCandidates, restartMutation } =
@@ -111,6 +112,7 @@ export function AgentAccounts({
 		account.email ?? account.label ?? account.sourceLabel;
 
 	const askMakeDefault = async (account: UsageAccount) => {
+		setPreparingDefault(true);
 		let runningCount = 0;
 		try {
 			if (managedAgent)
@@ -118,6 +120,7 @@ export function AgentAccounts({
 		} catch {
 			// Ask without the restart choice.
 		}
+		setPreparingDefault(false);
 		setMakeDefault({
 			account,
 			prompt: {
@@ -205,18 +208,25 @@ export function AgentAccounts({
 		else openAddAccount(signedOut.label ?? undefined);
 	};
 
-	const invalidateRouter = routerQuery.invalidate;
-	const finishReconnect = reconnect.finish;
-	const onRouterAccountAdded = useCallback(() => {
-		void finishReconnect()
+	const onRouterAccountAdded = () => {
+		void reconnect
+			.finish()
+			.then((reconnected) => {
+				if (reconnected?.madeDefault)
+					showMadeDefaultToast(
+						reconnected.account.email ??
+							reconnected.account.label ??
+							reconnected.account.hint,
+					);
+			})
 			.catch((error) => toast.error(errorMessage(error)))
-			.finally(() => void invalidateRouter());
-	}, [finishReconnect, invalidateRouter]);
-	const onChatgptSignedIn = useCallback(() => {
+			.finally(() => void routerQuery.invalidate());
+	};
+	const onChatgptSignedIn = () => {
 		setChatgptOpen(false);
 		toast.success(t({ message: "ChatGPT account added." }));
 		onRouterAccountAdded();
-	}, [onRouterAccountAdded, t]);
+	};
 
 	return (
 		<section className="space-y-2">
@@ -294,7 +304,7 @@ export function AgentAccounts({
 								void changeRouterAccount((client) =>
 									client.refreshQuota.mutate({ id }),
 								),
-							isSwitching: routerBusy,
+							isSwitching: routerBusy || preparingDefault,
 							isRefreshing: routerBusy,
 						};
 					}
@@ -307,7 +317,7 @@ export function AgentAccounts({
 								? () => setRemoveTarget(account)
 								: null,
 						onRefresh: refresh,
-						isSwitching: setDefault.isPending,
+						isSwitching: setDefault.isPending || preparingDefault,
 						isRefreshing,
 					};
 				}}

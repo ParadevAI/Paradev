@@ -3,11 +3,6 @@ import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRout
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { reconnectedAccount } from "../../utils/reconnectedAccount";
 
-/**
- * Signing a signed-out account in again adds a new router account. This one
- * takes the old one's place: it becomes the default when the old one was, and
- * the old one is removed.
- */
 export function useReconnectRouterAccount(hostUrl: string | null) {
 	const pending = useRef<{
 		account: RouterAccount;
@@ -28,17 +23,21 @@ export function useReconnectRouterAccount(hostUrl: string | null) {
 		pending.current = null;
 	}, []);
 
-	const finish = useCallback(async () => {
+	const finish = useCallback(async (): Promise<{
+		account: RouterAccount;
+		madeDefault: boolean;
+	} | null> => {
 		const target = pending.current;
 		pending.current = null;
-		if (!target || !hostUrl) return;
+		if (!target || !hostUrl) return null;
 		const client = getHostServiceClientByUrl(hostUrl).agentRouter;
 		const { accounts } = await client.accounts.query();
 		const fresh = reconnectedAccount(target.account, target.knownIds, accounts);
-		if (!fresh) return;
-		if (target.account.isDefault)
-			await client.setDefault.mutate({ id: fresh.id });
+		if (!fresh) return null;
+		const madeDefault = target.account.isDefault;
+		if (madeDefault) await client.setDefault.mutate({ id: fresh.id });
 		await client.remove.mutate({ id: target.account.id });
+		return { account: fresh, madeDefault };
 	}, [hostUrl]);
 
 	return { start, cancel, finish };

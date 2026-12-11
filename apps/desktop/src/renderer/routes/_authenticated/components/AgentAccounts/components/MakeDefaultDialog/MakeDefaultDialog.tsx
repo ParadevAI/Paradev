@@ -30,12 +30,12 @@ export function MakeDefaultDialog({
 	onConfirm: (restartRunning: boolean) => void;
 }) {
 	const restartId = useId();
-	const [restartRunning, setRestartRunning] = useState(true);
+	const [restartRunning, setRestartRunning] = useState(false);
 	// Radix animates the dialog out after `prompt` clears; keep the last one so the exit frames keep their text.
 	const [shown, setShown] = useState(prompt);
 	if (prompt !== null && prompt !== shown) {
 		setShown(prompt);
-		setRestartRunning(true);
+		setRestartRunning(false);
 	}
 	const providerLabel = shown?.providerLabel ?? "";
 	const accountLabel = shown?.accountLabel ?? "";
