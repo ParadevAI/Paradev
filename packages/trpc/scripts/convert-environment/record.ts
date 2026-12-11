@@ -4,6 +4,7 @@ import {
 	environmentBuilds,
 	environmentRepositories,
 	environments,
+	FIRST_VERSION,
 	githubRepositories,
 } from "@superset/db/schema";
 import { and, desc, eq, isNotNull, isNull, like, sql } from "drizzle-orm";
@@ -98,6 +99,77 @@ export async function recordConversion(args: {
 			.where(eq(environmentBuilds.id, args.buildId));
 		return true;
 	});
+}
+
+/**
+ * An environment that forks nothing takes version 2 with no box: its next
+ * workspace or build makes the drives. The promote row is the marker `--revert` reads.
+ */
+export async function recordImageVersion(args: {
+	environment: EnvironmentRow;
+	runId: string;
+}): Promise<boolean> {
+	const { environment } = args;
+	return dbWs.transaction(async (tx) => {
+		const [row] = await tx
+			.update(environments)
+			.set({ version: DRIVE_VERSION })
+			.where(imageAt(environment, FIRST_VERSION))
+			.returning({ id: environments.id });
+		if (!row) return false;
+		const repositories = await tx
+			.select({ id: environmentRepositories.repositoryId })
+			.from(environmentRepositories)
+			.where(eq(environmentRepositories.environmentId, environment.id));
+		const now = new Date();
+		await tx.insert(environmentBuilds).values({
+			environmentId: environment.id,
+			organizationId: environment.organizationId,
+			status: "succeeded",
+			trigger: "promote",
+			kind: "fresh",
+			repositoryIds: repositories.map((repository) => repository.id),
+			primaryRepositoryId: environment.primaryRepositoryId,
+			workflowRunId: `${MARK} run=${args.runId} image version=${FIRST_VERSION}`,
+			startedAt: now,
+			finishedAt: now,
+		});
+		return true;
+	});
+}
+
+/** Back to version 1, only for an image environment this script moved and nothing changed since. */
+export async function revertImageVersion(
+	environment: EnvironmentRow,
+): Promise<"reverted" | "not ours" | "changed"> {
+	const [marker] = await db
+		.select({ id: environmentBuilds.id })
+		.from(environmentBuilds)
+		.where(
+			and(
+				eq(environmentBuilds.environmentId, environment.id),
+				eq(environmentBuilds.trigger, "promote"),
+				like(environmentBuilds.workflowRunId, `${MARK} % image %`),
+			),
+		)
+		.limit(1);
+	if (!marker) return "not ours";
+	const [row] = await db
+		.update(environments)
+		.set({ version: FIRST_VERSION })
+		.where(imageAt(environment, DRIVE_VERSION))
+		.returning({ id: environments.id });
+	return row ? "reverted" : "changed";
+}
+
+function imageAt(environment: EnvironmentRow, version: number) {
+	return and(
+		eq(environments.id, environment.id),
+		eq(environments.sourceKind, "image"),
+		eq(environments.sourceRef, environment.sourceRef),
+		eq(environments.version, version),
+		isNull(environments.archivedAt),
+	);
 }
 
 /** Null when this script did not make the environment's template drive. */
