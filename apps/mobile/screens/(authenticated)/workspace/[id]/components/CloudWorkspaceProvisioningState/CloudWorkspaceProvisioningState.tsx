@@ -32,9 +32,8 @@ const STUCK_AFTER_SECONDS = 45;
  *
  * The screen is opened the moment the row exists, so this — not a toast, and
  * not the host-offline placeholder — is where the sandbox coming up is
- * visible. Its steps are read off the row's status and whether the sandbox
- * has answered, never a timer, so they can't claim progress that hasn't
- * happened.
+ * visible. Its steps are read off the row's status, never a timer, so they
+ * can't claim progress that hasn't happened.
  */
 export function CloudWorkspaceProvisioningState({
 	cloud,
@@ -61,12 +60,6 @@ export function CloudWorkspaceProvisioningState({
 		return <CloudWorkspaceUnreachableState cloud={cloud} onRetry={onRetry} />;
 	if (view === "wait") return <WorkspaceWaitState />;
 
-	// `ready` means the provider handed back a preview URL, which is a step
-	// short of host-service answering on it. Until the sandbox serves the
-	// workspace this screen keeps rendering, so the second step is the honest
-	// place to be.
-	const sandboxReady = cloud.status !== "provisioning";
-
 	return (
 		<Frame icon={CloudIcon} iconClassName="text-muted-foreground">
 			<Heading
@@ -83,13 +76,13 @@ export function CloudWorkspaceProvisioningState({
 					label={t({
 						message: "Creating sandbox",
 					})}
-					state={sandboxReady ? "done" : "active"}
+					state="active"
 				/>
 				<StepRow
 					label={t({
 						message: "Connecting to the workspace",
 					})}
-					state={sandboxReady ? "active" : "pending"}
+					state="pending"
 				/>
 			</View>
 			<Text className="text-muted-foreground/80 font-mono text-[11px] tabular-nums">
