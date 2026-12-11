@@ -26,6 +26,13 @@ test.each([
 	[{}, "MOVE"],
 	[{ version: 2 }, "SKIP"],
 	[{ status: "awake" }, "REFUSE"],
+	[{ status: "failed" }, "MOVE"],
+	[{ status: "failed", box: null }, "REFUSE"],
+	[{ status: "failed", box: { ...BOX, status: "running" } }, "REFUSE"],
+	[
+		{ status: "failed", box: { ...BOX, snapshotExpired: "2026-11-19" } },
+		"REFUSE",
+	],
 	[{ regionHasDrives: false }, "REFUSE"],
 	[{ environmentArchived: true }, "REFUSE"],
 	[{ box: null }, "REFUSE"],

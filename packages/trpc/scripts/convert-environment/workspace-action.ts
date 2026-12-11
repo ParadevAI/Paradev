@@ -31,9 +31,15 @@ export function savedBoxProblem(box: SavedBox | null): string | null {
 export function decideWorkspaceAction(input: WorkspaceActionInput) {
 	const { box } = input;
 	const problem = savedBoxProblem(box);
+	// A stale failure, such as sandbox_gone, over a saved box that can still wake.
+	const wakeableFailed = input.status === "failed" && problem === null;
 	const rules: [boolean, "SKIP" | "REFUSE", string][] = [
 		[input.version >= 2, "SKIP", "already on a drive"],
-		[input.status !== "asleep", "REFUSE", `${input.status}, not asleep`],
+		[
+			input.status !== "asleep" && !wakeableFailed,
+			"REFUSE",
+			`${input.status}, not asleep`,
+		],
 		[
 			!input.regionHasDrives,
 			"REFUSE",
@@ -46,7 +52,9 @@ export function decideWorkspaceAction(input: WorkspaceActionInput) {
 	const [, kind, reason] = rules.find(([holds]) => holds) ?? [
 		true,
 		"MOVE",
-		"asleep saved box",
+		wakeableFailed
+			? "failed row over a wakeable saved box"
+			: "asleep saved box",
 	];
 	return { kind, reason };
 }

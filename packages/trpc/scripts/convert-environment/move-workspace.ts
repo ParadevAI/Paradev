@@ -164,8 +164,9 @@ async function describe(id: string) {
 }
 
 /**
- * Points the row at the drive only while it is still the asleep saved-box row
- * read at the start. A wake that resumes the saved box after this records
+ * Points the row at the drive only while it is still the saved-box row read at
+ * the start, asleep or failed over a box that can still wake; a failed row
+ * comes out asleep. A wake that resumes the saved box after this records
  * nothing: its write is conditional on the box the row names.
  */
 async function switchToDrive(
@@ -178,11 +179,14 @@ async function switchToDrive(
 			providerSandboxId: next.box,
 			workspaceDrive: next.drive,
 			version: DRIVE_VERSION,
+			status: "asleep",
+			failureReason: null,
+			failedAt: null,
 		})
 		.where(
 			and(
 				eq(cloudWorkspaces.id, row.id),
-				eq(cloudWorkspaces.status, "asleep"),
+				eq(cloudWorkspaces.status, row.status),
 				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
 				eq(cloudWorkspaces.version, FIRST_VERSION),
 				isNull(cloudWorkspaces.workspaceDrive),
