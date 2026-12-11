@@ -65,10 +65,12 @@ jobs:
           NEXT_PUBLIC_POSTHOG_HOST: ${{ secrets.NEXT_PUBLIC_POSTHOG_HOST }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GH_CLIENT_ID: ${{ secrets.GH_CLIENT_ID }}
-          NEXT_PUBLIC_WEB_URL: ${{ secrets.DESKTOP_WEB_URL || secrets.NEXT_PUBLIC_WEB_URL }}
-          NEXT_PUBLIC_API_URL: ${{ secrets.DESKTOP_API_URL || secrets.NEXT_PUBLIC_API_URL }}
-          NEXT_PUBLIC_DOCS_URL: ${{ secrets.NEXT_PUBLIC_DOCS_URL }}
-          NEXT_PUBLIC_ROOT_DOMAIN: ${{ secrets.NEXT_PUBLIC_ROOT_DOMAIN }}
+          # Fall back to production values so a fork (which has no secrets) still
+          # produces an app that can reach the real API and render its UI.
+          NEXT_PUBLIC_WEB_URL: ${{ secrets.DESKTOP_WEB_URL || secrets.NEXT_PUBLIC_WEB_URL || 'https://app.paradev.com' }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.DESKTOP_API_URL || secrets.NEXT_PUBLIC_API_URL || 'https://api.paradev.com' }}
+          NEXT_PUBLIC_DOCS_URL: ${{ secrets.NEXT_PUBLIC_DOCS_URL || 'https://docs.paradev.com' }}
+          NEXT_PUBLIC_ROOT_DOMAIN: ${{ secrets.NEXT_PUBLIC_ROOT_DOMAIN || 'paradev.com' }}
           DESKTOP_DISPLAY_NAME: ${{ secrets.DESKTOP_DISPLAY_NAME }}
           SENTRY_DSN_DESKTOP: ${{ secrets.SENTRY_DSN_DESKTOP }}
           SENTRY_DSN_HOST_SERVICE: ${{ secrets.SENTRY_DSN_HOST_SERVICE }}
@@ -113,5 +115,20 @@ jobs:
         with:
           name: desktop-windows-update-manifest
           path: apps/desktop/release/latest.yml
+          retention-days: 14
+          if-no-files-found: error
+
+      # The unpacked build runs without installing anything, which is what a
+      # smoke test needs. The installer above is the shippable artifact.
+      - name: Package the unpacked build for smoke tests
+        shell: pwsh
+        working-directory: apps/desktop
+        run: Compress-Archive -Path release/win-unpacked/* -DestinationPath release/windows-unpacked.zip -CompressionLevel Optimal
+
+      - name: Upload unpacked build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: desktop-windows-unpacked
+          path: apps/desktop/release/windows-unpacked.zip
           retention-days: 14
           if-no-files-found: error
