@@ -74,3 +74,42 @@ test("check.sh reports only the dpkg --audit lines the golden did not already ha
 	});
 	expect(run.stdout.toString()).toBe("new broken\n");
 });
+
+function newAudit(name: string, now: string, golden: string | null, exit = 0) {
+	const at = join(dir, name);
+	fs.mkdirSync(join(at, "bin"), { recursive: true });
+	fs.writeFileSync(
+		join(at, "bin/dpkg"),
+		`#!/bin/sh\nprintf '${now}'\nexit ${exit}\n`,
+		{
+			mode: 0o755,
+		},
+	);
+	fs.writeFileSync(join(at, "check.sh"), script("check.sh"));
+	fs.writeFileSync(join(at, "contract.sh"), renderContractShell());
+	if (golden !== null) fs.writeFileSync(join(at, "audit"), golden);
+	return Bun.spawnSync(["bash", join(at, "check.sh"), "new-audit", at], {
+		env: { ...process.env, PATH: `${join(at, "bin")}:${process.env.PATH}` },
+	}).stdout.toString();
+}
+
+test("check.sh reports a package the golden had in one dpkg --audit section that is now in another", () => {
+	expect(
+		newAudit(
+			"audit-moved",
+			"Half configured:\\n cowsay\\n",
+			"Unpacked only:\n cowsay\n",
+		),
+	).toBe("Half configured:\n cowsay\n");
+});
+
+test("check.sh reports every dpkg --audit line when the golden's audit was clean and dpkg exits 1", () => {
+	expect(newAudit("audit-clean", "Half configured:\\n cowsay\\n", "", 1)).toBe(
+		"Half configured:\n cowsay\n",
+	);
+});
+
+test("check.sh reports a missing golden audit instead of passing", () => {
+	const out = newAudit("audit-missing", "", null);
+	expect(out).toContain("no golden audit at");
+});

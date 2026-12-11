@@ -679,7 +679,7 @@ test("a forced password change the golden cleared stays cleared", () => {
 	);
 });
 
-test("root's npm cache follows today's image instead of holding", () => {
+test("root's npm cache follows today's image instead of holding, and is listed as not copied", () => {
 	const { upper, report } = fixture(
 		"npm-cache",
 		(box) =>
@@ -692,6 +692,9 @@ test("root's npm cache follows today's image instead of holding", () => {
 	expect(report.conflicts).toEqual([]);
 	expect(upper).not.toContain("root/.npm/_cacache");
 	expect(upper).not.toContain("root/.npm/_logs");
+	expect(report.notCopied).toEqual(
+		expect.arrayContaining(["/root/.npm/_cacache", "/root/.npm/_logs"]),
+	);
 });
 
 test("an old image with no account files at all keeps today's entries, and the golden's users are expected", () => {
