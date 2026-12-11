@@ -288,10 +288,6 @@ msgstr "{0, plural, other {# 行未修改}}"
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {#个工作区} other {#个工作区}}"
 
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {#个运行中的智能体仍在使用之前的账户。切换只对新启动生效。} other {#个运行中的智能体仍在使用之前的账户。切换只对新启动生效。}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {已归档 # 个自动化} other {已归档 # 个自动化}}"
@@ -1477,6 +1473,9 @@ msgstr "剩余 {remaining} 个 token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, other {立即在此账户上重启 # 个正在运行的智能体。每个会话都会接着之前的对话继续。}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 名成员}}"
@@ -12486,6 +12485,9 @@ msgstr "品红"
 msgid "Main"
 msgstr "主进程"
 
+msgid "Make {accountLabel} the default?"
+msgstr "将 {accountLabel} 设为默认？"
+
 msgid "Make all panes equal size"
 msgstr "使所有窗格大小相同"
 
@@ -13292,6 +13294,9 @@ msgstr "新"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "新的{providerLabel}智能体将使用{accountLabel}。"
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "新的 {providerLabel} 智能体将使用此账户。"
 
 msgid "New agent"
 msgstr "新建智能体"
@@ -18007,26 +18012,17 @@ msgstr "重启所有终端？"
 msgid "Restart and close sessions"
 msgstr "重启并关闭会话"
 
-msgid "Restart and resume"
-msgstr "重新启动并恢复"
-
 msgid "Restart Browser"
 msgstr "重启浏览器"
 
 msgid "Restart host service"
 msgstr "重启主机服务"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "立即重新启动即可迁移到{accountLabel}；每个会话都会从中断处继续。"
-
 msgid "Restart onboarding"
 msgstr "重新开始引导"
 
 msgid "Restart Paradev to apply"
 msgstr "重启 Paradev 以应用"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "要重新启动运行中的{providerLabel}智能体吗？"
 
 msgid "Restart terminal daemon?"
 msgstr "重启终端守护进程？"

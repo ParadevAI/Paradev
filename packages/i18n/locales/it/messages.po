@@ -288,10 +288,6 @@ msgstr "{0, plural, one {# riga non modificata} other {# righe non modificate}}"
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# workspace} other {# workspace}}"
 
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {Un agente in esecuzione usa ancora l'account precedente: il cambio vale solo per i nuovi avvii.} other {# agenti in esecuzione usano ancora l'account precedente: il cambio vale solo per i nuovi avvii.}}"
-
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
 msgstr "{0, plural, one {# automazione archiviata} other {# automazioni archiviate}}"
@@ -1477,6 +1473,9 @@ msgstr "{remaining} token rimanenti"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Annullate le modifiche a # file.} other {Annullate le modifiche a # file.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Riavvia ora l'agente in esecuzione su questo account. La sessione riprende la conversazione.} other {Riavvia ora i # agenti in esecuzione su questo account. Ogni sessione riprende la conversazione.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} di # membro} other {{seatsUsed} di # membri}}"
@@ -12486,6 +12485,9 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Principale"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Impostare {accountLabel} come predefinito?"
+
 msgid "Make all panes equal size"
 msgstr "Rendi tutti i pannelli della stessa dimensione"
 
@@ -13292,6 +13294,9 @@ msgstr "Nuova"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "I nuovi agenti {providerLabel} useranno {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "I nuovi agenti {providerLabel} useranno questo account."
 
 msgid "New agent"
 msgstr "Nuovo agente"
@@ -18007,26 +18012,17 @@ msgstr "Riavviare tutti i terminali?"
 msgid "Restart and close sessions"
 msgstr "Riavvia e chiudi le sessioni"
 
-msgid "Restart and resume"
-msgstr "Riavvia e riprendi"
-
 msgid "Restart Browser"
 msgstr "Riavvia il browser"
 
 msgid "Restart host service"
 msgstr "Riavvia il servizio host"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Riavviali ora per spostarli su {accountLabel}; ogni sessione riprende la conversazione da dove si era interrotta."
-
 msgid "Restart onboarding"
 msgstr "Ricomincia l'introduzione"
 
 msgid "Restart Paradev to apply"
 msgstr "Riavvia Paradev per applicare"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Riavviare gli agenti {providerLabel} in esecuzione?"
 
 msgid "Restart terminal daemon?"
 msgstr "Riavviare il daemon del terminale?"
