@@ -238,13 +238,29 @@ def read(path):
         return f.read()
 
 
+def version_of(stanza):
+    hit = re.search(r"^Version: (.+)$", stanza or "", re.M)
+    return hit.group(1) if hit else None
+
+
+def newer(a, b):
+    return bool(a and b) and subprocess.run(["dpkg", "--compare-versions", a, "gt", b]).returncode == 0
+
+
 def status(root, m):
     """Per package, as for files: the golden's stanza when it differs from the old image's, none
-    when the golden removed it, else today's."""
+    when the golden removed it, else today's. Today's also when the golden upgraded the package or
+    installed it, and today's image has it at a newer version still: the golden's files of it are then
+    not copied either. Returns the golden's packages, those taken from today, and those held: the
+    golden downgraded them and today's is newer, so their files conflict."""
     new_text = read(os.path.join(m, "status.b_new"))
     new, old = stanzas(new_text), stanzas(read(os.path.join(m, "status.b_old")))
     box = stanzas(read(root.rstrip("/") + STATUS))
-    golden = {k for k in old.keys() | box.keys() if box.get(k) != old.get(k)}
+    changed = {k for k in old.keys() | box.keys() if box.get(k) != old.get(k)}
+    newer_today = {k for k in changed if k in box and k in new and newer(version_of(new[k]), version_of(box[k]))}
+    held = {k for k in newer_today if k in old and newer(version_of(old[k]), version_of(box[k]))}
+    today = newer_today - held
+    golden = changed - today
     merged = {k: v for k, v in new.items() if k not in golden}
     merged.update({k: box[k] for k in sorted(golden) if k in box})
     if golden:
@@ -255,20 +271,7 @@ def status(root, m):
             version = re.search(r"^Version: (.+)$", v, re.M)
             if re.search(r"^Status: install ok installed$", v, re.M) and version:
                 out.write("%s:%s=%s\n" % (name, arch, version.group(1)))
-    return golden, {name for name, arch in golden if (name, arch) in box}
-
-
-def not_older(root, m, golden):
-    """The packages of GOLDEN the golden has, except those today's image has at a newer version."""
-    box, new = stanzas(read(root.rstrip("/") + STATUS)), stanzas(read(os.path.join(m, "status.b_new")))
-
-    def version(stanza):
-        hit = re.search(r"^Version: (.+)$", stanza or "", re.M)
-        return hit.group(1) if hit else None
-
-    return {k for k in golden if k in box and not (
-        version(new.get(k)) and version(box[k])
-        and subprocess.run(["dpkg", "--compare-versions", version(new[k]), "gt", version(box[k])]).returncode == 0)}
+    return golden, today, held
 
 
 def owned_by(prefix, packages):
@@ -285,11 +288,14 @@ def owned_by(prefix, packages):
     return out
 
 
+def conffile(p, stanza):
+    return bool(re.search(r"^ %s [0-9a-f]{32}" % re.escape(p), stanza or "", re.M))
+
+
 def edited_by_image(p, keys, old, new):
     """Whether today's image changed P apart from installing its package: the package is as the old
     image had it, or P is one of its conffiles, which an image's build edits."""
-    return any(new.get(k) == old.get(k) or re.search(r"^ %s [0-9a-f]{32}" % re.escape(p), new.get(k) or "", re.M)
-               for k in keys)
+    return any(new.get(k) == old.get(k) or conffile(p, new.get(k)) for k in keys)
 
 
 def info_of(p):
@@ -379,9 +385,11 @@ def diff(root, m):
     accounts_merged, trees, taken = [], {}, []
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
-    golden, from_golden = status(root, m)
-    golden_owned = owned_by(prefix, not_older(root, m, golden))
+    golden, from_today, held = status(root, m)
+    golden_owned, today_owned = owned_by(prefix, golden - held), owned_by(prefix, from_today)
     old_status, new_status = (stanzas(read(os.path.join(m, "status.b_" + side))) for side in ("old", "new"))
+    box_status = stanzas(read(prefix + STATUS))
+    from_golden = {name for name, arch in golden if (name, arch) in box_status}
     images = {}
     for side in ("old", "new"):
         path = os.path.join(m, "accounts.b_%s.json" % side)
@@ -400,6 +408,8 @@ def diff(root, m):
         if info_of(p) in from_golden:
             changed.append(p)
             continue
+        if info_of(p) in {name for name, _ in from_today}:
+            continue
         if old.get(p) == e and p not in new and not stat.S_ISDIR(st.st_mode):
             dropped.append(p)
         if p == STATUS or old.get(p) == e or new.get(p) == e:
@@ -409,6 +419,10 @@ def diff(root, m):
         today_link = into_bundle(p, new.get(p, "|||").split("|")[3])
         if ((was_link or today_link) and into_bundle(p, kinds[p])) or bundle_file(prefix, p, new, kinds[p]):
             bundle_links.append(p)
+            continue
+        # A file of a package today's image has at a newer version is today's, unless it is a conffile.
+        if p in new and p in today_owned and not any(
+                conffile(p, s.get(k)) for k in today_owned[p] for s in (new_status, box_status)):
             continue
         changed.append(p)
         # A file of a package whose stanza the merge takes from the golden follows the golden too.
@@ -487,6 +501,7 @@ def diff(root, m):
               "conflicts": sorted(conflicts), "accountsMerged": sorted(accounts_merged),
               "goldenTrees": taken,
               "statusFromGolden": len(golden),
+              "packagesFromToday": sorted("%s:%s" % k for k in from_today),
               "droppedWithImage": len(dropped),
               "bundleLinks": sorted(bundle_links), "sockets": sorted(sockets),
               "notCopied": sorted(p for p in (SKIP - ELSEWHERE) | set(IMAGE_OWNED) if os.path.lexists(prefix + p))

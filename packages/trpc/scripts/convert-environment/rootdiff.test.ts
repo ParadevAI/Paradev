@@ -1002,11 +1002,35 @@ test("a file of a package whose stanza comes from the golden follows the golden"
 	expect(upper).toContain(LIB);
 });
 
-test("a package file holds when today's image has the package at a newer version than the golden", () => {
-	const { report } = cups(
+test("a package today's image has at a newer version than the golden is today's: its stanza, files and info files", () => {
+	const { upper, report, expected } = cups(
 		"package-newer",
 		["2.4.1", "2.4.2", "2.4.7"],
 		"libcups2:amd64.list",
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(upper).not.toContain(LIB);
+	expect(upper).not.toContain("libcups2:amd64.list");
+	expect(expected).toContain("libcups2:amd64=2.4.7\n");
+});
+
+test("a package the golden downgraded still holds when today's image has it at a newer version", () => {
+	const { report } = cups(
+		"package-downgraded",
+		["2.4.5", "2.4.2", "2.4.7"],
+		"libcups2:amd64.list",
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a conffile of a package today's image has at a newer version still holds when both changed it", () => {
+	const { report } = cups(
+		"package-newer-conffile",
+		["2.4.1", "2.4.2", "2.4.7"],
+		"libcups2:amd64.list",
+		true,
 	);
 	expect(report.conflicts).toEqual([`/${LIB}`]);
 });
