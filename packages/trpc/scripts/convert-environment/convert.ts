@@ -150,6 +150,8 @@ export async function goldenFacts(box: string, skip: readonly string[]) {
 		audit: await download(box, `${TMP}/audit`),
 		homeBuckets: (await download(box, `${TMP}/home.buckets`)).toString(),
 		home: trees.home,
+		/** Paths of the first read the home no longer had when read again after the move. */
+		homeLost: "",
 		workspace: trees.workspace,
 	};
 }
@@ -245,18 +247,15 @@ export async function testRun(args: {
 		`  golden    ${env.sourceRef}  image ${goldenDigest.slice(7, 19)}  today ${today.digest.slice(7, 19)}`,
 	);
 
-	const { moved, packages, dropped, accounts } = await moveOnto(
-		src,
-		old,
-		today,
-		true,
-	);
+	const moveResult = await moveOnto(src, old, today, facts, true);
+	const { moved, packages, dropped, accounts } = moveResult;
+	args.log(`  home      re-copied ${moveResult.recopied}`);
 	const checks = await checkOnFork(run, {
 		drive,
 		chk,
 		base: { ...base, conf: conf(true) },
 		imageDigest: today.digest,
-		facts,
+		facts: moveResult.facts,
 		packages,
 		dropped,
 		accounts,
@@ -264,11 +263,15 @@ export async function testRun(args: {
 	return { moved, checks, drive };
 }
 
-/** Runs move.sh on `src` against the two manifests, then deletes `src`. `dropIdentity` is for templates. */
+/**
+ * Runs move.sh on `src` against the two manifests, re-copies the home buckets that differ from the
+ * home as read again, then deletes `src`. `facts` comes back with that home. `dropIdentity` is for templates.
+ */
 export async function moveOnto(
 	src: string,
 	old: Manifest,
 	today: Manifest,
+	facts: Facts,
 	dropIdentity: boolean,
 ) {
 	for (const [file, content, mode] of [
@@ -288,12 +291,31 @@ export async function moveOnto(
 	const packages = await download(src, `${WORK}/packages.expected`);
 	const dropped = await download(src, `${WORK}/dropped.list`);
 	const accounts = await download(src, `${WORK}/accounts.expected`);
+	const again = fields(
+		await mustRun(
+			src,
+			`bash ${TMP}/check.sh home-again ${TMP} ${dropIdentity ? INHERITED_IDENTITY.join(" ") : ""}`,
+		),
+	);
+	const reread = {
+		...facts,
+		home: again.home,
+		homeBuckets: (await download(src, `${TMP}/home.buckets`)).toString(),
+		homeLost: again.lost ?? "",
+	};
 	await mustRun(
 		src,
 		`rm -rf -- ${dropIdentity ? DRIVE_INHERITED_IDENTITY.join(" ") : ""} ${WORK} && sync`,
 	);
 	await deleteSandbox(src, { madeByCaller: true });
-	return { moved, packages, dropped, accounts };
+	return {
+		moved,
+		packages,
+		dropped,
+		accounts,
+		facts: reread,
+		recopied: again.recopied || "none",
+	};
 }
 
 /** Boots today's image with an overlay root on a fork of `drive` and runs the checks. */
@@ -355,11 +377,13 @@ export async function checkOnFork(
 		`${golden !== undefined && digestOf(golden) === digestOf(box) ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (entries bytes digest)`;
 	Object.assign(printed, {
 		"host-ready": `${hostUp.trim() && hostReadyMs <= HOST_READY_LIMIT_MS ? "PASS" : "FAIL"} ${(hostReadyMs / 1000).toFixed(0)} s${hostUp.trim() ? "" : ", host-service not running"}`,
-		home: `${same(facts.home, home)}${
-			digestOf(facts.home) === digestOf(home)
-				? ""
-				: ` differs in ${bucketDiff(facts.homeBuckets, await mustRun(chk, "cat /root/check/home.buckets"))}`
-		}`,
+		home: facts.homeLost
+			? `FAIL lost on the source during the move: ${facts.homeLost}`
+			: `${same(facts.home, home)}${
+					digestOf(facts.home) === digestOf(home)
+						? ""
+						: ` differs in ${bucketDiff(facts.homeBuckets, await mustRun(chk, "cat /root/check/home.buckets"))}`
+				}`,
 		workspace: same(facts.workspace, workspace),
 	});
 	const checks = CHECK_NAMES.map((checkName) => {

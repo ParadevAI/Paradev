@@ -340,12 +340,8 @@ async function move(id: string): Promise<number> {
 			tag ? cached("new", tag) : bootBase("new"),
 			cached("base", digest),
 		]);
-		const { moved, packages, dropped, accounts } = await moveOnto(
-			src,
-			old,
-			today,
-			false,
-		);
+		const moveResult = await moveOnto(src, old, today, facts, false);
+		const { moved, packages, dropped, accounts } = moveResult;
 		Object.assign(line, {
 			upperPaths: moved.diff.upperPaths,
 			upper: moved.upper,
@@ -359,6 +355,7 @@ async function move(id: string): Promise<number> {
 			`  move      wake bundle ${wakeBundle.slice(0, 12)}  ${moved.seconds} s  ${moved.diff.upperPaths} paths  ${moved.diff.whiteouts} whiteouts  upper ${moved.upper} on fork and drive`,
 		);
 		log(`  not copied ${moved.diff.notCopied.join(" ")}`);
+		log(`  home      re-copied ${moveResult.recopied}`);
 		log(
 			`  bundle links left to the image: ${moved.diff.bundleLinks.join(" ") || "none"}`,
 		);
@@ -367,7 +364,7 @@ async function move(id: string): Promise<number> {
 			chk: name("chk"),
 			base: await base(wakeBundle, true),
 			imageDigest: today.digest,
-			facts,
+			facts: moveResult.facts,
 			packages,
 			dropped,
 			accounts,
