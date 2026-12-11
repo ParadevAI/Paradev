@@ -148,6 +148,17 @@ test("home-again names a file the source lost between the two reads, so the chec
 	expect(out[1]).toBe("lost .local/state/zsh/history");
 });
 
+test("home-again fails when the first read of the home is missing, instead of reporting nothing lost", () => {
+	const { out, exitCode } = homeAgain(
+		"home-no-first-read",
+		".bashrc=x",
+		".bashrc=x",
+		(home) => fs.rmSync(join(home, "..", "home.paths")),
+	);
+	expect(exitCode).not.toBe(0);
+	expect(out.join("\n")).not.toContain("lost");
+});
+
 test("check.sh facts fails when it cannot read the home, instead of printing an empty tree", () => {
 	const at = join(dir, "facts-crash");
 	fs.mkdirSync(at, { recursive: true });

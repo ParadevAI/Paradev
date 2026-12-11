@@ -24,6 +24,7 @@ check() { echo "CHECK $1 $2"; }
 home_again() {
 	local dir="$1" dh="$SUPERSET_DRIVE_HOME_DIR" s b again
 	shift
+	[ -s "$dir/home.paths" ] || { echo "no first read of the home at $dir/home.paths" >&2; return 1; }
 	local drive_skip=()
 	for s in "$@"; do [[ "$s" == "$H"/* ]] && drive_skip+=("$dh${s#"$H"}"); done
 	again="$(TREE_BUCKETS="$dir/home.buckets" TREE_PATHS="$dir/home.again.paths" tree "$H" "$@")"
