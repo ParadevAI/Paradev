@@ -196,10 +196,6 @@ msgstr "{0, plural, one {# štítek} few {# štítky} many {# štítku} other {#
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# přihlášení} few {# přihlášení} many {# přihlášení} other {# přihlášení}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# čeká na vstup} few {# čekají na vstup} many {# čeká na vstup} other {# čeká na vstup}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# prošlo} few {# prošlo} many {# prošlo} other {# prošlo}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# projekt} few {# projekty} many {# projektu} other {# 
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# pull request} few {# pull requesty} many {# pull requestu} other {# pull requestů}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# připraven} few {# připraveny} many {# připraveno} other {# připraveno}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -291,18 +283,10 @@ msgstr "{0, plural, one {# běžící terminál} few {# běžící terminály} m
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# nezměněný řádek} few {# nezměněné řádky} many {# nezměněného řádku} other {# nezměněných řádků}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# pracuje} few {# pracují} many {# pracuje} other {# pracuje}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# pracovní prostor} few {# pracovní prostory} many {# pracovního prostoru} other {# pracovních prostorů}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {# běžící agent stále používá předchozí účet. Přepnutí platí jen pro nová spuštění.} few {# běžící agenti stále používají předchozí účet. Přepnutí platí jen pro nová spuštění.} many {# běžícího agenta stále používá předchozí účet. Přepnutí platí jen pro nová spuštění.} other {# běžících agentů stále používá předchozí účet. Přepnutí platí jen pro nová spuštění.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1489,6 +1473,9 @@ msgstr "Zbývající tokeny: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Změny v # souborech byly vráceny.} many {Změny v # souboru byly vráceny.} other {Změny v # souborech byly vráceny.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Restartovat teď běžícího agenta na tomto účtu. Relace pokračuje v konverzaci.} few {Restartovat teď # běžící agenty na tomto účtu. Každá relace pokračuje v konverzaci.} many {Restartovat teď # běžícího agenta na tomto účtu. Každá relace pokračuje v konverzaci.} other {Restartovat teď # běžících agentů na tomto účtu. Každá relace pokračuje v konverzaci.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} z # člena} few {{seatsUsed} z # členů} many {{seatsUsed} z # člena} other {{seatsUsed} z # členů}}"
@@ -5184,6 +5171,9 @@ msgstr "Cloudový pracovní prostor: nedostatek paměti"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Cloudový pracovní prostor: vysoká zátěž"
+
+msgid "Cloud workspace: waking"
+msgstr "Cloudový pracovní prostor: probouzí se"
 
 msgid "Cloud workspaces"
 msgstr "Cloudové pracovní prostory"
@@ -12495,6 +12485,9 @@ msgstr "Purpurová"
 msgid "Main"
 msgstr "Hlavní"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Nastavit {accountLabel} jako výchozí?"
+
 msgid "Make all panes equal size"
 msgstr "Nastavit všem panelům stejnou velikost"
 
@@ -13301,6 +13294,9 @@ msgstr "Nové"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Noví agenti {providerLabel} použijí {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Noví agenti {providerLabel} budou používat tento účet."
 
 msgid "New agent"
 msgstr "Nový agent"
@@ -14419,9 +14415,6 @@ msgstr "Na {pathname} nic není."
 
 msgid "Nothing needs a retry"
 msgstr "Není co opakovat"
-
-msgid "Nothing needs you right now"
-msgstr "Teď na vás nic nečeká"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Za posledních 30 dní zatím nebylo nic publikováno. Vaše pozice se objeví, jakmile se synchronizuje využití z tohoto počítače; publikujete jako <0>{handle}</0>."
@@ -18019,26 +18012,17 @@ msgstr "Restartovat všechny terminály?"
 msgid "Restart and close sessions"
 msgstr "Restartovat a zavřít relace"
 
-msgid "Restart and resume"
-msgstr "Restartovat a navázat"
-
 msgid "Restart Browser"
 msgstr "Restartovat prohlížeč"
 
 msgid "Restart host service"
 msgstr "Restartovat host service"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Restartujte je teď a přejdou na {accountLabel}; každá relace naváže na rozhovor tam, kde skončila."
-
 msgid "Restart onboarding"
 msgstr "Spustit úvodní průvodce znovu"
 
 msgid "Restart Paradev to apply"
 msgstr "Pro použití restartujte Paradev"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Restartovat běžící agenty {providerLabel}?"
 
 msgid "Restart terminal daemon?"
 msgstr "Restartovat terminálového démona?"

@@ -196,10 +196,6 @@ msgstr "{0, plural, other {# label}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# login} other {# login}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# perlu input} other {# perlu input}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# lulus} other {# lulus}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# proyek} other {# proyek}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, other {# pull request}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# siap} other {# siap}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -291,18 +283,10 @@ msgstr "{0, plural, other {# terminal berjalan}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {# baris tidak diubah}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# bekerja} other {# bekerja}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# workspace} other {# workspace}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {# agen yang sedang berjalan masih memakai akun sebelumnya. Pergantian hanya berlaku untuk peluncuran baru.} other {# agen yang sedang berjalan masih memakai akun sebelumnya. Pergantian hanya berlaku untuk peluncuran baru.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1489,6 +1473,9 @@ msgstr "Sisa {remaining} token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Perubahan pada # file dibatalkan.} other {Perubahan pada # file dibatalkan.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, other {Mulai ulang # agen yang sedang berjalan di akun ini sekarang. Setiap sesi melanjutkan percakapannya.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {{seatsUsed} dari # anggota}}"
@@ -5184,6 +5171,9 @@ msgstr "Workspace cloud: kehabisan memori"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Workspace cloud: beban tinggi"
+
+msgid "Cloud workspace: waking"
+msgstr "Workspace cloud: sedang dibangunkan"
 
 msgid "Cloud workspaces"
 msgstr "Workspace cloud"
@@ -12495,6 +12485,9 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Jadikan {accountLabel} sebagai default?"
+
 msgid "Make all panes equal size"
 msgstr "Samakan ukuran semua panel"
 
@@ -13301,6 +13294,9 @@ msgstr "Baru"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Agen {providerLabel} yang baru akan memakai {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Agen {providerLabel} baru akan memakai akun ini."
 
 msgid "New agent"
 msgstr "Agen baru"
@@ -14419,9 +14415,6 @@ msgstr "Tidak ada apa pun di {pathname}."
 
 msgid "Nothing needs a retry"
 msgstr "Tidak ada yang perlu dicoba ulang"
-
-msgid "Nothing needs you right now"
-msgstr "Tidak ada yang menunggu Anda saat ini"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Belum ada yang dipublikasikan dalam 30 hari terakhir. Peringkat Anda muncul setelah penggunaan dari mesin ini tersinkron, dipublikasikan sebagai <0>{handle}</0>."
@@ -18019,26 +18012,17 @@ msgstr "Mulai ulang semua terminal?"
 msgid "Restart and close sessions"
 msgstr "Mulai ulang dan tutup sesi"
 
-msgid "Restart and resume"
-msgstr "Jalankan ulang dan lanjutkan"
-
 msgid "Restart Browser"
 msgstr "Mulai Ulang Browser"
 
 msgid "Restart host service"
 msgstr "Mulai ulang layanan host"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Jalankan ulang sekarang untuk memindahkannya ke {accountLabel}; setiap sesi melanjutkan percakapan dari titik terakhir."
-
 msgid "Restart onboarding"
 msgstr "Mulai ulang orientasi"
 
 msgid "Restart Paradev to apply"
 msgstr "Mulai ulang Paradev untuk menerapkan"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Jalankan ulang agen {providerLabel} yang sedang berjalan?"
 
 msgid "Restart terminal daemon?"
 msgstr "Mulai ulang daemon terminal?"

@@ -1,47 +1,54 @@
+import type { LucideIcon } from "lucide-react-native";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import { Button } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
-import { RowHairline } from "@/screens/(authenticated)/(home)/components/RowHairline";
+import { ProjectAvatar } from "@/screens/(authenticated)/(home)/filter/components/ProjectAvatar";
 import { LIST_GRID } from "@/screens/(authenticated)/(home)/utils/listGrid";
 import type { GroupBarSpan } from "../../types";
 import { GroupBar } from "../GroupBar";
-import { RowDetailLine, type RowDetailPart } from "../RowDetailLine";
+
+export interface RowPullRequest {
+	icon: LucideIcon;
+	ink: string;
+	label: string;
+	onPress: () => void;
+}
 
 /**
- * A workspace row's layout, shared by host, Cloud and search rows: the
- * mark in a 24pt lead slot, the name at 52pt (68pt in a group), the detail
- * line under it, anything trailing, 64pt tall.
+ * A workspace row's layout, shared by host, Cloud and search rows, after
+ * desktop's DashboardSidebarCloudRow: name, PR, status. The project's avatar
+ * leads only where no project header names it.
  */
 export function WorkspaceRowFrame({
-	lead,
+	avatar = null,
 	name,
 	nameMuted = false,
-	nameLines = 1,
-	detailWrap = false,
-	detailParts,
+	badge,
 	trailing,
+	pullRequest = null,
+	status,
 	card = false,
 	grouped = false,
 	bar = null,
-	separator = false,
 	onPress,
 	disabled = false,
 	accessibilityLabel,
 	phLabel,
 }: {
-	lead: ReactNode;
+	avatar?: { name: string; iconUrl: string | null } | null;
 	name: string;
 	nameMuted?: boolean;
-	/** 0 lets the name wrap without a limit. */
-	nameLines?: number;
-	detailWrap?: boolean;
-	detailParts: RowDetailPart[];
+	/** Sits right after the name, e.g. the creator's avatar and the cloud glyph. */
+	badge?: ReactNode;
 	trailing?: ReactNode;
+	pullRequest?: RowPullRequest | null;
+	status: ReactNode;
 	card?: boolean;
 	grouped?: boolean;
 	bar?: GroupBarSpan | null;
-	separator?: boolean;
 	onPress: () => void;
 	disabled?: boolean;
 	accessibilityLabel: string;
@@ -53,7 +60,7 @@ export function WorkspaceRowFrame({
 		// the hold animation, and custom press feedback fights it.
 		<Pressable
 			className={cn(
-				"bg-background web:hover:bg-accent/60 min-h-16 flex-row items-center gap-3 rounded-xl py-2",
+				"bg-background web:hover:bg-accent/60 flex-row items-center gap-3 rounded-xl py-2 min-h-10",
 				card
 					? "px-3"
 					: inGroup
@@ -65,21 +72,59 @@ export function WorkspaceRowFrame({
 			accessibilityState={{ disabled }}
 			accessibilityRole="button"
 			accessibilityLabel={accessibilityLabel}
+			accessibilityActions={
+				pullRequest
+					? [{ name: "openPullRequest", label: pullRequest.label }]
+					: undefined
+			}
+			onAccessibilityAction={(event) => {
+				if (event.nativeEvent.actionName === "openPullRequest") {
+					pullRequest?.onPress();
+				}
+			}}
 			ph-label={phLabel}
 		>
 			{bar && inGroup ? <GroupBar span={bar} /> : null}
-			{lead}
-			<View className="min-w-0 flex-1">
+			{avatar ? (
+				<View className="size-6 items-center justify-center">
+					<ProjectAvatar
+						name={avatar.name}
+						iconUrl={avatar.iconUrl}
+						size={20}
+					/>
+				</View>
+			) : null}
+			<View className="min-w-0 flex-1 flex-row items-center gap-1.5">
 				<Text
-					className={cn("text-[16px]", nameMuted && "text-muted-foreground")}
-					numberOfLines={nameLines}
+					className={cn(
+						"shrink font-medium text-[15px]",
+						nameMuted && "text-muted-foreground",
+					)}
+					numberOfLines={1}
 				>
 					{name}
 				</Text>
-				<RowDetailLine parts={detailParts} wrap={detailWrap} />
+				{badge}
 			</View>
 			{trailing}
-			{separator && !card ? <RowHairline grouped={inGroup} /> : null}
+			{pullRequest ? (
+				<Button
+					accessibilityLabel={pullRequest.label}
+					ph-label="workspace-row-pull-request"
+					variant="ghost"
+					size="icon"
+					className="-my-1 size-7 rounded-md"
+					hitSlop={8}
+					onPress={pullRequest.onPress}
+				>
+					<Icon
+						as={pullRequest.icon}
+						className={cn("size-4", pullRequest.ink)}
+						strokeWidth={1.75}
+					/>
+				</Button>
+			) : null}
+			<View className="min-w-6 items-end">{status}</View>
 		</Pressable>
 	);
 }

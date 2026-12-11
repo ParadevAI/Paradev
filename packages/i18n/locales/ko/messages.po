@@ -196,10 +196,6 @@ msgstr "{0, plural, other {라벨 #개}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {로그인 #개} other {로그인 #개}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {입력 필요 #개} other {입력 필요 #개}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {#개 통과} other {#개 통과}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {프로젝트 #개} other {프로젝트 #개}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, other {풀 리퀘스트 #개}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {준비됨 #개} other {준비됨 #개}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -291,18 +283,10 @@ msgstr "{0, plural, other {터미널 #개 실행 중}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {변경 없는 줄 #개}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {작업 중 #개} other {작업 중 #개}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {워크스페이스 #개} other {워크스페이스 #개}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {실행 중인 에이전트 #개가 아직 이전 계정을 사용하고 있습니다. 전환은 새 실행에만 적용됩니다.} other {실행 중인 에이전트 #개가 아직 이전 계정을 사용하고 있습니다. 전환은 새 실행에만 적용됩니다.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1489,6 +1473,9 @@ msgstr "{remaining} 토큰 남음"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다.} other {파일 #개의 변경을 취소했습니다.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, other {실행 중인 에이전트 #개를 지금 이 계정으로 다시 시작합니다. 각 세션은 대화를 이어서 진행합니다.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {멤버 #명 중 {seatsUsed}명}}"
@@ -5184,6 +5171,9 @@ msgstr "클라우드 워크스페이스: 메모리 부족"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "클라우드 워크스페이스: 부하 높음"
+
+msgid "Cloud workspace: waking"
+msgstr "클라우드 워크스페이스: 깨우는 중"
 
 msgid "Cloud workspaces"
 msgstr "클라우드 워크스페이스"
@@ -12495,6 +12485,9 @@ msgstr "자홍"
 msgid "Main"
 msgstr "메인"
 
+msgid "Make {accountLabel} the default?"
+msgstr "{accountLabel}을(를) 기본값으로 설정할까요?"
+
 msgid "Make all panes equal size"
 msgstr "모든 패널을 같은 크기로 맞춥니다"
 
@@ -13301,6 +13294,9 @@ msgstr "새 항목"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "새 {providerLabel} 에이전트는 {accountLabel}을(를) 사용합니다."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "새 {providerLabel} 에이전트가 이 계정을 사용합니다."
 
 msgid "New agent"
 msgstr "새 에이전트"
@@ -14419,9 +14415,6 @@ msgstr "{pathname}에는 아무것도 없습니다."
 
 msgid "Nothing needs a retry"
 msgstr "재시도가 필요한 항목이 없습니다"
-
-msgid "Nothing needs you right now"
-msgstr "지금 확인할 항목이 없습니다"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "최근 30일 동안 게시된 사용량이 아직 없습니다. 이 기기의 사용량이 동기화되면 <0>{handle}</0>(으)로 게시되며 순위가 표시됩니다."
@@ -18019,26 +18012,17 @@ msgstr "모든 터미널을 다시 시작할까요?"
 msgid "Restart and close sessions"
 msgstr "다시 시작하고 세션 닫기"
 
-msgid "Restart and resume"
-msgstr "다시 시작하고 이어가기"
-
 msgid "Restart Browser"
 msgstr "브라우저 다시 시작"
 
 msgid "Restart host service"
 msgstr "호스트 서비스 다시 시작"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "지금 다시 시작하면 {accountLabel}(으)로 이동하며, 각 세션은 중단된 대화를 이어서 진행합니다."
-
 msgid "Restart onboarding"
 msgstr "온보딩 다시 시작"
 
 msgid "Restart Paradev to apply"
 msgstr "적용하려면 Paradev를 다시 시작하세요"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "실행 중인 {providerLabel} 에이전트를 다시 시작할까요?"
 
 msgid "Restart terminal daemon?"
 msgstr "터미널 데몬을 다시 시작할까요?"

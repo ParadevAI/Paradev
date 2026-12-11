@@ -42,6 +42,7 @@ function fixture(
 	name: string,
 	golden: (root: string) => void,
 	oldImageOnly: (root: string) => void = () => {},
+	todayOnly: (root: string) => void = () => {},
 ) {
 	const [image, today, box, m] = ["image", "today", "box", "m"].map((part) =>
 		join(dir, name, part),
@@ -51,20 +52,24 @@ function fixture(
 		"usr/bin/tool=v1 etc/conf=c1 usr/lib/x/a.so=a usr/lib/x/b.so=b opt/kit/inner=i var/log/apt/history.log=h1 etc/ld.so.cache=l1 var/cache/debconf/config.dat=d1",
 	);
 	writeStatus(image, "base libc zlib");
-	fs.cpSync(image, today, { recursive: true });
+	fs.cpSync(image, today, { recursive: true, verbatimSymlinks: true });
 	write(
 		today,
 		"usr/bin/tool=v2 etc/conf=c2 var/log/apt/history.log=h2 etc/ld.so.cache=l2 var/cache/debconf/config.dat=d2",
 	);
 	writeStatus(today, "base=2 libc zlib new");
+	todayOnly(today);
 	oldImageOnly(image);
-	fs.cpSync(image, box, { recursive: true });
+	fs.cpSync(image, box, { recursive: true, verbatimSymlinks: true });
 	golden(box);
 	fs.mkdirSync(m);
 	rootdiff("manifest", image, join(m, "b_old.tsv"));
 	rootdiff("manifest", today, join(m, "b_new.tsv"));
 	fs.cpSync(join(image, "var/lib/dpkg/status"), join(m, "status.b_old"));
 	fs.cpSync(join(today, "var/lib/dpkg/status"), join(m, "status.b_new"));
+	rootdiff("accounts", image, join(m, "accounts.b_old.json"));
+	rootdiff("accounts", today, join(m, "accounts.b_new.json"));
+	rootdiff("lists", today, join(m, "lists.b_new"));
 	rootdiff("diff", box, m);
 	const list = (file: string) =>
 		fs
@@ -77,9 +82,15 @@ function fixture(
 		upper: list("upper.list"),
 		whiteouts: list("whiteouts.list"),
 		report: JSON.parse(fs.readFileSync(join(m, "diff.json"), "utf8")),
-		merged: join(m, "status.merged"),
+		statusMerged: join(m, "status.merged"),
 		dropped: fs.readFileSync(join(m, "dropped.list"), "utf8"),
 		expected: fs.readFileSync(join(m, "packages.expected"), "utf8"),
+		accounts: fs.readFileSync(join(m, "accounts.expected"), "utf8"),
+		mode: (path: string) => fs.statSync(join(m, "accounts", path)).mode & 0o777,
+		merged: (path: string) =>
+			fs.existsSync(join(m, "accounts", path))
+				? fs.readFileSync(join(m, "accounts", path), "utf8")
+				: null,
 	};
 }
 
@@ -149,11 +160,11 @@ test("under /var/log and /var/cache the golden's new directories are kept and it
 });
 
 test("each package follows the golden when it changed or removed it, else today's image", () => {
-	const { report, merged, expected } = fixture("packages", (box) => {
+	const { report, statusMerged, expected } = fixture("packages", (box) => {
 		writeStatus(box, "base libc=9 cowsay");
 	});
 	expect(report.statusFromGolden).toBe(3);
-	expect(fs.readFileSync(merged, "utf8")).toBe(
+	expect(fs.readFileSync(statusMerged, "utf8")).toBe(
 		status("base=2 new cowsay libc=9"),
 	);
 	expect(expected).toBe(
@@ -162,13 +173,13 @@ test("each package follows the golden when it changed or removed it, else today'
 });
 
 test("a golden that changed no package leaves the package database to today's image", () => {
-	const { upper, whiteouts, report, merged, expected } = fixture(
+	const { upper, whiteouts, report, statusMerged, expected } = fixture(
 		"unchanged",
 		() => {},
 	);
 	expect(upper + whiteouts).toBe("");
 	expect(report).toMatchObject({ conflicts: [], statusFromGolden: 0 });
-	expect(fs.existsSync(merged)).toBe(false);
+	expect(fs.existsSync(statusMerged)).toBe(false);
 	expect(expected).toBe(
 		"base:amd64=2\nlibc:amd64=1\nnew:amd64=1\nzlib:amd64=1\n",
 	);
@@ -288,7 +299,7 @@ test("a file the golden kept from the old image that today's image dropped is li
 	expect(report.droppedWithImage).toBe(1);
 });
 
-test("when today's image has the package at a third version, its info files still follow the golden instead of conflicting", () => {
+test("when today's image has the package at a newer third version, its info files follow today's package instead of conflicting", () => {
 	const info = "var/lib/dpkg/info/google-chrome-stable";
 	const { upper, report } = fixture(
 		"chrome-today",
@@ -304,9 +315,8 @@ test("when today's image has the package at a third version, its info files stil
 			write(today, `${info}.list=files ${info}.md5sums=sumsC`);
 		},
 	);
-	expect(upper.split(" ")).toEqual(
-		expect.arrayContaining([`${info}.list`, `${info}.md5sums`]),
-	);
+	expect(upper).not.toContain(info);
+	expect(report.packagesFromToday).toEqual(["google-chrome-stable:amd64"]);
 	expect(report.conflicts).toEqual([]);
 });
 
@@ -488,4 +498,831 @@ test("codex and pdev linked into /opt/codex and /opt/pdev by a bundle before the
 	expect(upper).toBe("");
 	expect(report.conflicts).toEqual([]);
 	expect(dropped).toBe("/usr/local/bin/codex\n/usr/local/bin/pdev\n");
+});
+
+const lines = (...entries: string[]) => entries.map((e) => `${e}\n`).join("");
+/** passwd, group and shadow of an image, "name:uid" each, shadow's lastchg set to `day`. */
+function writeAccounts(root: string, users: string, day: string) {
+	const each = users.split(" ").map((u) => u.split(":") as [string, string]);
+	fs.mkdirSync(join(root, "etc"), { recursive: true });
+	fs.writeFileSync(
+		join(root, "etc/passwd"),
+		lines(...each.map(([n, id]) => `${n}:x:${id}:${id}::/home/${n}:/bin/sh`)),
+	);
+	fs.writeFileSync(
+		join(root, "etc/group"),
+		lines(...each.map(([n, id]) => `${n}:x:${id}:`)),
+	);
+	fs.writeFileSync(
+		join(root, "etc/shadow"),
+		lines(...each.map(([n]) => `${n}:*:${day}:0:99999:7:::`)),
+	);
+}
+
+test("a system user a package added in the golden carries over beside today's own users; a lastchg-only difference is not a conflict", () => {
+	const { report, merged, mode, accounts } = fixture(
+		"accounts",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "20500"),
+	);
+	expect(report).toMatchObject({
+		conflicts: [],
+		accountsMerged: ["/etc/group", "/etc/passwd", "/etc/shadow"],
+	});
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:20500:0:99999:7:::",
+			"ubuntu:*:20500:0:99999:7:::",
+			"newsvc:*:20500:0:99999:7:::",
+			"postgres:*:20400:0:99999:7:::",
+		),
+	);
+	expect(merged("etc/passwd")).toBe(
+		lines(
+			"root:x:0:0::/home/root:/bin/sh",
+			"ubuntu:x:1000:1000::/home/ubuntu:/bin/sh",
+			"newsvc:x:120:120::/home/newsvc:/bin/sh",
+			"postgres:x:113:113::/home/postgres:/bin/sh",
+		),
+	);
+	expect(accounts).toBe("user postgres 113\ngroup postgres 113\n");
+	expect([mode("etc"), mode("etc/shadow")]).toEqual([0o700, 0o600]);
+});
+
+test("an id the golden and today's image gave to different users, or one user both changed, stays a conflict", () => {
+	const clash = fixture(
+		"accounts-id",
+		(box) => writeAccounts(box, "root:0 postgres:120", "20300"),
+		(image) => writeAccounts(image, "root:0", "20300"),
+		(today) => writeAccounts(today, "root:0 newsvc:120", "20300"),
+	);
+	expect(clash.report.conflicts).toEqual([
+		"/etc/group (id 120 is newsvc and postgres)",
+		"/etc/passwd (id 120 is newsvc and postgres)",
+	]);
+	expect(clash.merged("etc/passwd")).toBeNull();
+
+	const both = fixture(
+		"accounts-both",
+		(box) => writeAccounts(box, "root:0 ubuntu:1001", "20300"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1002", "20300"),
+	);
+	expect(both.report.conflicts).toEqual([
+		"/etc/group (ubuntu)",
+		"/etc/passwd (ubuntu)",
+	]);
+});
+
+const NM = "usr/local/lib/node_modules";
+const link = (root: string, path: string, target: string) => {
+	fs.mkdirSync(dirname(join(root, path)), { recursive: true });
+	fs.rmSync(join(root, path), { force: true });
+	fs.symlinkSync(target, join(root, path));
+};
+
+test("a global npm package the golden changed is taken whole, with its links, and today's extra files are whited out", () => {
+	const { upper, whiteouts, report } = fixture(
+		"tree-package",
+		(box) => write(box, `${NM}/pyright/a=golden`),
+		(image) => {
+			write(image, `${NM}/pyright/a=1 ${NM}/pyright/b=1`);
+			link(image, "usr/local/bin/pyright", "../lib/node_modules/pyright/a");
+		},
+		(today) => {
+			write(today, `${NM}/pyright/a=2 ${NM}/pyright/b=2 ${NM}/pyright/c=2`);
+			link(today, "usr/local/bin/pyright", "../lib/node_modules/pyright/a");
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/pyright"]);
+	expect(upper).toContain(`${NM}/pyright/a ${NM}/pyright/b`);
+	expect(upper).toContain("usr/local/bin/pyright");
+	expect(whiteouts).toContain(`${NM}/pyright/c`);
+});
+
+test("a file the golden keeps where today's image links into a taken tree is copied, not whited out", () => {
+	const { upper, whiteouts, report } = fixture(
+		"tree-own-link",
+		(box) => {
+			write(box, `${NM}/pyright/a=golden`);
+			fs.rmSync(join(box, "usr/local/bin/pyright"));
+			write(box, "usr/local/bin/pyright=mine");
+		},
+		(image) => {
+			write(image, `${NM}/pyright/a=1`);
+			link(image, "usr/local/bin/pyright", "../lib/node_modules/pyright/a");
+		},
+		(today) => {
+			write(today, `${NM}/pyright/a=2`);
+			link(today, "usr/local/bin/pyright", "../lib/node_modules/pyright/a");
+		},
+	);
+	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/pyright"]);
+	expect(upper).toContain("usr/local/bin/pyright");
+	expect(whiteouts).not.toContain("usr/local/bin/pyright");
+});
+
+/** A node release unpacked into /usr/local at `v`, as the image's base does. */
+function nodeRelease(root: string, v: string) {
+	write(
+		root,
+		[
+			`usr/local/bin/node=${v}`,
+			`usr/local/include/node/a.h=${v}`,
+			`${NM}/npm/a=${v}`,
+			`${NM}/corepack/a=${v}`,
+			`usr/local/CHANGELOG.md=${v}`,
+			`usr/local/LICENSE=${v}`,
+			`usr/local/README.md=${v}`,
+			`usr/local/share/man/man1/node.1=${v}`,
+		].join(" "),
+	);
+	link(root, "usr/local/bin/npm", "../lib/node_modules/npm/a");
+}
+
+test("node's release in /usr/local, its release files and man page included, is taken from the golden as one unit", () => {
+	const { upper, whiteouts, report } = fixture(
+		"node-release",
+		(box) => nodeRelease(box, "golden"),
+		(image) => nodeRelease(image, "old"),
+		(today) => {
+			nodeRelease(today, "today");
+			write(today, "usr/local/include/node/b.h=today");
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["node"]);
+	for (const p of [
+		"usr/local/bin/node",
+		"usr/local/bin/npm",
+		"usr/local/include/node/a.h",
+		`${NM}/npm/a`,
+		`${NM}/corepack/a`,
+		"usr/local/CHANGELOG.md",
+		"usr/local/LICENSE",
+		"usr/local/README.md",
+		"usr/local/share/man/man1/node.1",
+	])
+		expect(upper.split(" ")).toContain(p);
+	expect(whiteouts).toContain("usr/local/include/node/b.h");
+});
+
+test("a golden /usr/local/bin/node that links elsewhere takes the whole node unit instead of holding", () => {
+	const { upper, report } = fixture(
+		"node-link",
+		(box) =>
+			link(box, "usr/local/bin/node", "/opt/nvm/versions/node/v20/bin/node"),
+		(image) => nodeRelease(image, "old"),
+		(today) => nodeRelease(today, "today"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["node"]);
+	expect(upper.split(" ")).toEqual(
+		expect.arrayContaining([
+			"usr/local/bin/node",
+			"usr/local/include/node/a.h",
+			`${NM}/npm/a`,
+			"usr/local/CHANGELOG.md",
+		]),
+	);
+});
+
+test("node's release files follow the node unit but never take it: a README the user wrote conflicts with today's upgraded node", () => {
+	const { report } = fixture(
+		"node-readme",
+		(box) => write(box, "usr/local/README.md=mine"),
+		(image) => nodeRelease(image, "old"),
+		(today) => nodeRelease(today, "today"),
+	);
+	expect(report.goldenTrees).toEqual([]);
+	expect(report.conflicts).toEqual(["/usr/local/README.md"]);
+});
+
+test("a taken tree takes the golden's entry for a path today's image links into it, so the link does not dangle", () => {
+	const { upper, whiteouts, report } = fixture(
+		"node-yarn",
+		(box) => nodeRelease(box, "golden"),
+		(image) => {
+			nodeRelease(image, "old");
+			link(image, "usr/local/bin/yarn", "/opt/yarn/bin/yarn");
+		},
+		(today) => {
+			nodeRelease(today, "today");
+			link(
+				today,
+				"usr/local/bin/yarn",
+				"../lib/node_modules/corepack/dist/yarn.js",
+			);
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["node"]);
+	expect(upper.split(" ")).toContain("usr/local/bin/yarn");
+	expect(whiteouts).not.toContain("usr/local/bin/yarn");
+});
+
+test("a link of a taken node unit stays checked: one today's image dropped is not listed as dropped", () => {
+	const corepack = "usr/local/bin/corepack";
+	const { upper, dropped, report } = fixture(
+		"node-corepack",
+		(box) => nodeRelease(box, "golden"),
+		(image) => {
+			nodeRelease(image, "old");
+			link(image, corepack, "../lib/node_modules/corepack/dist/corepack.js");
+		},
+		(today) => nodeRelease(today, "today"),
+	);
+	expect(report.goldenTrees).toEqual(["node"]);
+	expect(upper.split(" ")).toContain(corepack);
+	expect(dropped).not.toContain(corepack);
+});
+
+test("a yarn link the golden moved from corepack to its own yarn tree takes the yarn tree, not the node unit", () => {
+	const yarn = "usr/local/bin/yarn";
+	const { upper, report } = fixture(
+		"node-yarn-moved",
+		(box) => {
+			fs.rmSync(join(box, yarn));
+			write(box, `${NM}/yarn/bin/yarn.js=golden`);
+			link(box, yarn, "../lib/node_modules/yarn/bin/yarn.js");
+		},
+		(image) => {
+			nodeRelease(image, "old");
+			link(image, yarn, "../lib/node_modules/corepack/dist/yarn.js");
+		},
+		(today) => {
+			nodeRelease(today, "today");
+			link(today, yarn, "../lib/node_modules/corepack/dist/yarn.js");
+		},
+	);
+	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/yarn"]);
+	expect(report.conflicts).toEqual([]);
+	expect(upper.split(" ")).toContain(yarn);
+	expect(upper).not.toContain("usr/local/bin/node");
+});
+
+test("a tree the golden did not change stays today's", () => {
+	const { upper, report } = fixture(
+		"tree-untouched",
+		() => {},
+		(image) => {
+			write(image, `${NM}/bun/bin/bun.exe=1`);
+			link(image, "usr/local/bin/bun", "../lib/node_modules/bun/bin/bun.exe");
+		},
+		(today) => {
+			write(today, `${NM}/bun/bin/bun.exe=2`);
+			link(today, "usr/local/bin/bun", "../lib/node_modules/bun/bin/bun.exe");
+		},
+	);
+	expect(report.goldenTrees).toEqual([]);
+	expect(upper).not.toContain("node_modules/bun");
+	expect(upper).not.toContain("usr/local/bin/bun");
+});
+
+test("an account file the old image lacks keeps today's entries", () => {
+	const { report, merged } = fixture(
+		"accounts-missing",
+		(box) => writeAccounts(box, "root:0 postgres:113", "20400"),
+		(image) => {
+			writeAccounts(image, "root:0", "20300");
+			fs.rmSync(join(image, "etc/shadow"));
+		},
+		(today) => writeAccounts(today, "root:0", "20500"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines("root:*:20500:0:99999:7:::", "postgres:*:20400:0:99999:7:::"),
+	);
+});
+
+test("an account file today's image lacks keeps the old image's entries, so untouched users are not dropped", () => {
+	const { report, merged } = fixture(
+		"accounts-missing-today",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => {
+			writeAccounts(today, "root:0 ubuntu:1000", "20500");
+			fs.rmSync(join(today, "etc/shadow"));
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:20300:0:99999:7:::",
+			"ubuntu:*:20300:0:99999:7:::",
+			"postgres:*:20400:0:99999:7:::",
+		),
+	);
+});
+
+test("a name listed twice is a conflict", () => {
+	const { report } = fixture(
+		"accounts-duplicate",
+		(box) => {
+			writeAccounts(box, "root:0 postgres:113", "20300");
+			fs.appendFileSync(
+				join(box, "etc/passwd"),
+				"postgres:x:114:114::/:/bin/sh\n",
+			);
+		},
+		(image) => writeAccounts(image, "root:0", "20300"),
+		(today) => writeAccounts(today, "root:0 newsvc:120", "20300"),
+	);
+	expect(report.conflicts).toContain("/etc/passwd (duplicate postgres)");
+});
+
+test("a password change the golden forced (lastchg 0) carries over", () => {
+	const { report, merged } = fixture(
+		"accounts-golden-set-0",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000", "0"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "20500"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:0:0:99999:7:::",
+			"ubuntu:*:0:0:99999:7:::",
+			"newsvc:*:20500:0:99999:7:::",
+		),
+	);
+});
+
+test("a password change today's image forces (lastchg 0) is kept", () => {
+	const { report, merged } = fixture(
+		"accounts-image-set-0",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "0"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:0:0:99999:7:::",
+			"ubuntu:*:0:0:99999:7:::",
+			"newsvc:*:0:0:99999:7:::",
+			"postgres:*:20400:0:99999:7:::",
+		),
+	);
+});
+
+test("a forced password change the golden cleared stays cleared", () => {
+	const { report, merged } = fixture(
+		"accounts-golden-cleared-0",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "0"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "0"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:20400:0:99999:7:::",
+			"ubuntu:*:20400:0:99999:7:::",
+			"newsvc:*:0:0:99999:7:::",
+		),
+	);
+});
+
+test("root's npm cache follows today's image instead of holding, and is listed as not copied", () => {
+	const { upper, report } = fixture(
+		"npm-cache",
+		(box) =>
+			write(box, "root/.npm/_cacache/index-v5/a=golden root/.npm/_logs/l=g"),
+		(image) =>
+			write(image, "root/.npm/_cacache/index-v5/a=old root/.npm/_logs/l=o"),
+		(today) =>
+			write(today, "root/.npm/_cacache/index-v5/a=today root/.npm/_logs/l=t"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).not.toContain("root/.npm/_cacache");
+	expect(upper).not.toContain("root/.npm/_logs");
+	expect(report.notCopied).toEqual(
+		expect.arrayContaining(["/root/.npm/_cacache", "/root/.npm/_logs"]),
+	);
+});
+
+test("an old image with no account files at all keeps today's entries, and the golden's users are expected", () => {
+	const { report, merged, accounts } = fixture(
+		"accounts-none",
+		(box) => writeAccounts(box, "root:0 postgres:113", "20400"),
+		(image) => {
+			writeAccounts(image, "root:0", "20300");
+			for (const f of ["passwd", "group", "shadow"])
+				fs.rmSync(join(image, "etc", f));
+		},
+		(today) => writeAccounts(today, "root:0", "20500"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/passwd")).toBe(
+		lines(
+			"root:x:0:0::/home/root:/bin/sh",
+			"postgres:x:113:113::/home/postgres:/bin/sh",
+		),
+	);
+	expect(accounts).toBe(
+		"user root 0\nuser postgres 113\ngroup root 0\ngroup postgres 113\n",
+	);
+});
+
+test("machine ids follow today's image and are listed as not copied, so forks of a template do not share the golden's", () => {
+	const ids = (root: string, id: string) =>
+		write(root, `etc/machine-id=${id} var/lib/dbus/machine-id=${id}`);
+	const { upper, report } = fixture(
+		"machine-id",
+		(box) => ids(box, "golden"),
+		(image) => ids(image, "old"),
+		(today) => ids(today, "today"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).not.toContain("machine-id");
+	expect(report.notCopied).toEqual(
+		expect.arrayContaining(["/etc/machine-id", "/var/lib/dbus/machine-id"]),
+	);
+});
+
+test("the golden's /etc/gitconfig is the user's and is kept", () => {
+	const { upper, report } = fixture(
+		"gitconfig",
+		(box) => write(box, "etc/gitconfig=golden"),
+		(image) => write(image, "etc/gitconfig=old"),
+		(today) => write(today, "etc/gitconfig=today"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).toContain("etc/gitconfig");
+});
+
+const LIB = "usr/lib/x86_64-linux-gnu/libcups.so.2";
+/** libcups2 at versions old, golden and today, with the golden's .list named `list`. */
+function cups(
+	name: string,
+	versions: [string, string, string],
+	list: string,
+	conffile = false,
+	golden: (box: string) => void = () => {},
+	images: {
+		old?: (root: string) => void;
+		today?: (root: string) => void;
+	} = {},
+) {
+	const [atOld, atGolden, atToday] = versions;
+	return fixture(
+		name,
+		(box) => {
+			writeStatus(box, `base libcups2=${atGolden}`);
+			write(box, `${LIB}=golden`);
+			fs.mkdirSync(join(box, "var/lib/dpkg/info"), { recursive: true });
+			fs.writeFileSync(
+				join(box, "var/lib/dpkg/info", list),
+				`/usr/lib\n/${LIB}\n`,
+			);
+			golden(box);
+		},
+		(image) => {
+			writeStatus(image, `base libcups2=${atOld}`);
+			write(image, `${LIB}=old`);
+			images.old?.(image);
+		},
+		(today) => {
+			writeStatus(today, `base libcups2=${atToday}`);
+			if (conffile)
+				fs.writeFileSync(
+					join(today, "var/lib/dpkg/status"),
+					status(`base libcups2=${atToday}`).replace(
+						`Version: ${atToday}\n`,
+						`Version: ${atToday}\nConffiles:\n /${LIB} ${"0".repeat(32)}\n`,
+					),
+				);
+			write(today, `${LIB}=today`);
+			images.today?.(today);
+		},
+	);
+}
+
+test("a file of a package whose stanza comes from the golden follows the golden", () => {
+	const { upper, report } = cups(
+		"package-file",
+		["2.4.1", "2.4.7", "2.4.2"],
+		"libcups2:amd64.list",
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).toContain(LIB);
+});
+
+test("a package today's image has at a newer version than the golden is today's: its stanza, files and info files", () => {
+	const { upper, report, expected } = cups(
+		"package-newer",
+		["2.4.1", "2.4.2", "2.4.7"],
+		"libcups2:amd64.list",
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(upper).not.toContain(LIB);
+	expect(upper).not.toContain("libcups2:amd64.list");
+	expect(expected).toContain("libcups2:amd64=2.4.7\n");
+});
+
+const writeText = (root: string, path: string, text: string) => {
+	fs.mkdirSync(dirname(join(root, path)), { recursive: true });
+	fs.writeFileSync(join(root, path), text);
+};
+const [U9, U10, U11] = ["9", "10", "11"].map((u) => `2.4.2-3+deb12u${u}`) as [
+	string,
+	string,
+	string,
+];
+
+test("a golden older than both images that the user did not pin takes today's package, as on 669adadc", () => {
+	const { upper, report } = cups(
+		"package-older-golden",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(upper).not.toContain(LIB);
+});
+
+/** libcups2 at 669adadc's versions with this apt preferences file in the golden. */
+const pinnedBy = (name: string, preferences: string, source = "") =>
+	cups(name, [U11, U9, U10], "libcups2:amd64.list", false, (box) => {
+		writeText(box, "etc/apt/preferences.d/pins", preferences);
+		if (source)
+			fs.writeFileSync(
+				join(box, "var/lib/dpkg/status"),
+				status(`base libcups2=${U9}`).replace(
+					"Package: libcups2\n",
+					`Package: libcups2\nSource: ${source}\n`,
+				),
+			);
+	}).report;
+
+test("any apt pin of the package holds it: a release pin at 990, a Package: * origin pin, name:arch, and src:", () => {
+	for (const [name, preferences, source] of [
+		[
+			"pin-release",
+			"Package: libcups2\nPin: release a=bookworm\nPin-Priority: 990\n",
+		],
+		[
+			"pin-all",
+			"Package: *\nPin: release a=bookworm-backports\nPin-Priority: 100\n",
+		],
+		[
+			"pin-arch",
+			`Package: libcups2:amd64\nPin: version ${U9}\nPin-Priority: 1001\n`,
+		],
+		[
+			"pin-src",
+			"Package: src:cups\nPin: origin deb.debian.org\nPin-Priority: -1\n",
+			"cups (2.4.2-3)",
+		],
+	]) {
+		const report = pinnedBy(name ?? "", preferences ?? "", source);
+		expect(report.packagesFromToday).toEqual([]);
+		expect(report.conflicts).toEqual([`/${LIB}`]);
+	}
+});
+
+test("apt reads preference field names in any case, so a lowercase package:/pin: stanza holds", () => {
+	const report = pinnedBy(
+		"pin-lowercase",
+		"package: libcups2\npin: release a=bookworm\npin-priority: 990\n",
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("apt preferences stanzas split on a blank line that holds spaces, so a second stanza's pin counts", () => {
+	const report = pinnedBy(
+		"pin-spaced",
+		"Package: zlib\nPin: version 1\n  \nPackage: libcups2\nPin: version 1\nPin-Priority: 1001\n",
+	);
+	expect(report.packagesFromToday).toEqual([]);
+});
+
+test("an empty Package line names no package: the Pin line under it is not read as one", () => {
+	const report = pinnedBy(
+		"pin-empty",
+		"Package:\nPin: version *\nPin-Priority: 1001\n",
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+});
+
+test("a conffile of today's package that the user deleted stays deleted", () => {
+	const conf = "etc/cups/client.conf";
+	const { whiteouts, report } = cups(
+		"package-conffile-deleted",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) => fs.rmSync(join(box, conf)),
+		{
+			old: (image) => write(image, `${conf}=old`),
+			today: (today) => {
+				write(today, `${conf}=today`);
+				writeText(
+					today,
+					"var/lib/dpkg/info/libcups2:amd64.list",
+					`/usr/lib\n/${LIB}\n/${conf}\n`,
+				);
+				fs.writeFileSync(
+					join(today, "var/lib/dpkg/status"),
+					status(`base libcups2=${U10}`).replace(
+						`Version: ${U10}\n`,
+						`Version: ${U10}\nConffiles:\n /${conf} ${"0".repeat(32)}\n`,
+					),
+				);
+			},
+		},
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(whiteouts.split(" ")).toContain(`/${conf}`);
+});
+
+test("a package the user holds with dpkg still holds when today's image has it at a newer version", () => {
+	const { report } = cups(
+		"package-dpkg-hold",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) =>
+			fs.writeFileSync(
+				join(box, "var/lib/dpkg/status"),
+				status(`base libcups2=${U9}`).replace(
+					"Package: libcups2\nStatus: install ok installed",
+					"Package: libcups2\nStatus: hold ok installed",
+				),
+			),
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+/** The golden's dpkg status with libcups2's Status line replaced. */
+const cupsStatus = (version: string, line: string) => (box: string) =>
+	fs.writeFileSync(
+		join(box, "var/lib/dpkg/status"),
+		status(`base libcups2=${version}`).replace(
+			"Package: libcups2\nStatus: install ok installed",
+			`Package: libcups2\nStatus: ${line}`,
+		),
+	);
+
+test("a package the user holds at the old image's version still holds when today's image has it newer", () => {
+	const { report } = cups(
+		"package-held-at-old",
+		["2.4.1", "2.4.1", "2.4.7"],
+		"libcups2:amd64.list",
+		false,
+		cupsStatus("2.4.1", "hold ok installed"),
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package the user removed, leaving its config files, is never put back from today's image", () => {
+	const { report } = cups(
+		"package-config-files",
+		["2.4.1", "2.4.1", "2.4.7"],
+		"libcups2:amd64.list",
+		false,
+		cupsStatus("2.4.1", "deinstall ok config-files"),
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("info files follow their package by arch: today's amd64 package does not take the golden's i386 one", () => {
+	const info = "var/lib/dpkg/info";
+	const { upper, report } = cups(
+		"package-two-arches",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) => {
+			fs.appendFileSync(
+				join(box, "var/lib/dpkg/status"),
+				"Package: libcups2\nStatus: install ok installed\nArchitecture: i386\nVersion: 1\n\n",
+			);
+			write(
+				box,
+				`${info}/libcups2:i386.list=/usr/lib/i386 ${info}/libcups2:amd64.md5sums=golden`,
+			);
+		},
+		{ today: (today) => write(today, `${info}/libcups2:amd64.md5sums=today`) },
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(upper.split(" ")).toContain(`${info}/libcups2:i386.list`);
+	expect(upper).not.toContain("libcups2:amd64");
+	expect(report.conflicts).toEqual([]);
+});
+
+test("a file of today's package that the older golden lacks is not whited out", () => {
+	const doc = "usr/share/doc/libcups2/NEWS";
+	const { whiteouts, report } = cups(
+		"package-file-gone",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) => fs.rmSync(join(box, doc)),
+		{
+			old: (image) => write(image, `${doc}=old`),
+			today: (today) => {
+				write(today, `${doc}=today`);
+				writeText(
+					today,
+					"var/lib/dpkg/info/libcups2:amd64.list",
+					`/usr/lib\n/${LIB}\n/${doc}\n`,
+				);
+			},
+		},
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(whiteouts).not.toContain(doc);
+});
+
+test("a package file the user moved aside with dpkg-divert --local is theirs, not the package's", () => {
+	const { report } = cups(
+		"package-diverted",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) =>
+			writeText(
+				box,
+				"var/lib/dpkg/diversions",
+				`/${LIB}\n/${LIB}.distrib\n:\n`,
+			),
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package an apt preferences stanza pins to a version still holds when today's image has it newer", () => {
+	const { report } = cups(
+		"package-apt-pin",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) =>
+			writeText(
+				box,
+				"etc/apt/preferences.d/cups.pref",
+				`Package: libcups*\nPin: version ${U9}\nPin-Priority: 1001\n`,
+			),
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a conffile of a package today's image has at a newer version still holds when both changed it", () => {
+	const { report } = cups(
+		"package-newer-conffile",
+		["2.4.1", "2.4.2", "2.4.7"],
+		"libcups2:amd64.list",
+		true,
+	);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package file holds when the golden lists it under the same name at another arch", () => {
+	const { report } = cups(
+		"package-arch",
+		["2.4.1", "2.4.7", "2.4.2"],
+		"libcups2:i386.list",
+	);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package file holds when today's image changed it without changing the package", () => {
+	const { report } = cups(
+		"package-edited",
+		["2.4.1", "2.4.7", "2.4.1"],
+		"libcups2:amd64.list",
+	);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package's conffile today's image changed holds, as an edited sshd_config does", () => {
+	const { report } = cups(
+		"package-conffile",
+		["2.4.1", "2.4.7", "2.4.2"],
+		"libcups2:amd64.list",
+		true,
+	);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("colord's device database follows today's image instead of holding", () => {
+	const db = "var/lib/colord/storage.db";
+	const { upper, report } = fixture(
+		"colord",
+		(box) => write(box, `${db}=golden`),
+		(image) => write(image, `${db}=old`),
+		(today) => write(today, `${db}=today`),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).not.toContain(db);
+	expect(report.notCopied).toContain("/var/lib/colord");
 });

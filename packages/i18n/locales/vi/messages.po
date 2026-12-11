@@ -196,10 +196,6 @@ msgstr "{0, plural, other {# nhãn}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# đăng nhập} other {# đăng nhập}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# cần nhập thêm} other {# cần nhập thêm}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# đã qua} other {# đã qua}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# dự án} other {# dự án}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, other {# pull request}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# sẵn sàng} other {# sẵn sàng}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -291,18 +283,10 @@ msgstr "{0, plural, other {# terminal đang chạy}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {# dòng không thay đổi}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# đang chạy} other {# đang chạy}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# workspace} other {# workspace}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {# agent đang chạy vẫn dùng tài khoản trước. Việc chuyển chỉ áp dụng cho lần khởi chạy mới.} other {# agent đang chạy vẫn dùng tài khoản trước. Việc chuyển chỉ áp dụng cho lần khởi chạy mới.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1489,6 +1473,9 @@ msgstr "Còn {remaining} token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} other {Đã hoàn tác thay đổi ở # tệp.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, other {Khởi động lại # agent đang chạy trên tài khoản này ngay bây giờ. Mỗi phiên sẽ tiếp tục cuộc trò chuyện.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {{seatsUsed}/# thành viên}}"
@@ -5184,6 +5171,9 @@ msgstr "Workspace cloud: hết bộ nhớ"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Workspace cloud: tải cao"
+
+msgid "Cloud workspace: waking"
+msgstr "Workspace cloud: đang đánh thức"
 
 msgid "Cloud workspaces"
 msgstr "Không gian làm việc đám mây"
@@ -12495,6 +12485,9 @@ msgstr "Đỏ tía"
 msgid "Main"
 msgstr "Main"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Đặt {accountLabel} làm mặc định?"
+
 msgid "Make all panes equal size"
 msgstr "Làm mọi khung bằng nhau"
 
@@ -13301,6 +13294,9 @@ msgstr "Mới"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Các agent {providerLabel} mới sẽ dùng {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Các agent {providerLabel} mới sẽ dùng tài khoản này."
 
 msgid "New agent"
 msgstr "Agent mới"
@@ -14419,9 +14415,6 @@ msgstr "Không có gì ở {pathname}."
 
 msgid "Nothing needs a retry"
 msgstr "Không có gì cần chạy lại"
-
-msgid "Nothing needs you right now"
-msgstr "Hiện không có gì cần bạn"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Chưa có gì được công khai trong 30 ngày qua. Thứ hạng của bạn sẽ xuất hiện khi dữ liệu sử dụng từ máy này đồng bộ, công khai dưới tên <0>{handle}</0>."
@@ -18019,26 +18012,17 @@ msgstr "Khởi động lại toàn bộ terminal?"
 msgid "Restart and close sessions"
 msgstr "Khởi động lại và đóng các phiên"
 
-msgid "Restart and resume"
-msgstr "Khởi động lại và tiếp tục"
-
 msgid "Restart Browser"
 msgstr "Khởi động lại trình duyệt"
 
 msgid "Restart host service"
 msgstr "Khởi động lại dịch vụ host"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Khởi động lại ngay để chuyển sang {accountLabel}; mỗi phiên sẽ tiếp tục cuộc trò chuyện từ chỗ đang dở."
-
 msgid "Restart onboarding"
 msgstr "Bắt đầu lại phần hướng dẫn"
 
 msgid "Restart Paradev to apply"
 msgstr "Khởi động lại Paradev để áp dụng"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Khởi động lại các agent {providerLabel} đang chạy?"
 
 msgid "Restart terminal daemon?"
 msgstr "Khởi động lại daemon terminal?"

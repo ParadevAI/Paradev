@@ -128,10 +128,6 @@ async function convert(id: string, apply: boolean): Promise<number> {
 		const code = action.kind === "SKIP" ? 0 : 2;
 		return result(`${action.kind} (nothing made, nothing recorded)`, code);
 	}
-	if (!primaryRepository) {
-		return result("REFUSE (no primary repository for the check box)", 2);
-	}
-
 	const run = new Run(runPrefix(env.id, runId));
 	let verdict = "FAIL";
 	let stoppedBy: string | null = null;
@@ -171,8 +167,10 @@ async function convert(id: string, apply: boolean): Promise<number> {
 		const { moved, checks, drive } = await testRun({
 			environment: env,
 			run,
-			repositoryUrl: `https://github.com/${primaryRepository.fullName}`,
-			branch: primaryRepository.defaultBranch,
+			repositoryUrl: primaryRepository
+				? `https://github.com/${primaryRepository.fullName}`
+				: null,
+			branch: primaryRepository?.defaultBranch ?? "main",
 			log,
 		});
 		const { diff } = moved;
@@ -184,6 +182,10 @@ async function convert(id: string, apply: boolean): Promise<number> {
 			`  checks    ${checks.map((check) => `${check.name} ${check.pass ? "PASS" : "FAIL"} ${check.detail}`.trim()).join("  ")}`,
 		);
 		log(`  conflicts ${diff.conflicts.length}  ${diff.conflicts.join("  ")}`);
+		if (diff.accountsMerged.length)
+			log(`  accounts  merged ${diff.accountsMerged.join(" ")}`);
+		if (diff.goldenTrees.length)
+			log(`  trees     from the golden ${diff.goldenTrees.join(" ")}`);
 		verdict = !checks.every((check) => check.pass)
 			? "FAIL"
 			: diff.conflicts.length

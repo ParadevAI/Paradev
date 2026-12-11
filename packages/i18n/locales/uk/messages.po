@@ -190,10 +190,6 @@ msgstr "{0, plural, one {# мітка} few {# мітки} many {# міток} ot
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# логін} few {# логіни} many {# логінів} other {# логіна}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# чекає на введення} few {# чекають на введення} many {# чекають на введення} other {# чекають на введення}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# пройдено} few {# пройдено} many {# пройдено} other {# пройдено}}"
@@ -219,10 +215,6 @@ msgstr "{0, plural, one {# проєкт} few {# проєкти} many {# проє
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# пул-реквест} few {# пул-реквести} many {# пул-реквестів} other {# пул-реквесту}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# готово} few {# готово} many {# готово} other {# готово}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -285,18 +277,10 @@ msgstr "{0, plural, one {Запущено # термінал} few {Запуще�
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# рядок без змін} few {# рядки без змін} many {# рядків без змін} other {# рядка без змін}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# працює} few {# працюють} many {# працюють} other {# працюють}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# робочий простір} few {# робочі простори} many {# робочих просторів} other {# робочого простору}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, =1 {Запущений агент досі використовує попередній обліковий запис. Перемикання діє лише для нових запусків.} one {# запущений агент досі використовує попередній обліковий запис. Перемикання діє лише для нових запусків.} few {# запущені агенти досі використовують попередній обліковий запис. Перемикання діє лише для нових запусків.} many {# запущених агентів досі використовують попередній обліковий запис. Перемикання діє лише для нових запусків.} other {# запущеного агента досі використовує попередній обліковий запис. Перемикання діє лише для нових запусків.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1483,6 +1467,9 @@ msgstr "Залишилося токенів: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Скасовано зміни в # файлі.} few {Скасовано зміни в # файлах.} many {Скасовано зміни в # файлах.} other {Скасовано зміни в # файла.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Перезапустити # запущений агент на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} few {Перезапустити # запущені агенти на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} many {Перезапустити # запущених агентів на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.} other {Перезапустити # запущеного агента на цьому обліковому записі зараз. Кожен сеанс продовжить свою розмову.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} з # учасника} few {{seatsUsed} з # учасників} many {{seatsUsed} з # учасників} other {{seatsUsed} з # учасника}}"
@@ -5178,6 +5165,9 @@ msgstr "Хмарний робочий простір: бракує пам'яті
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Хмарний робочий простір: високе навантаження"
+
+msgid "Cloud workspace: waking"
+msgstr "Хмарний робочий простір: пробудження"
 
 msgid "Cloud workspaces"
 msgstr "Хмарні робочі простори"
@@ -12489,6 +12479,9 @@ msgstr "Пурпуровий"
 msgid "Main"
 msgstr "Основний"
 
+msgid "Make {accountLabel} the default?"
+msgstr "Зробити {accountLabel} обліковим записом за замовчуванням?"
+
 msgid "Make all panes equal size"
 msgstr "Зробити всі панелі однакового розміру"
 
@@ -13295,6 +13288,9 @@ msgstr "Нове"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Нові агенти {providerLabel} використовуватимуть {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Нові агенти {providerLabel} використовуватимуть цей обліковий запис."
 
 msgid "New agent"
 msgstr "Новий агент"
@@ -14413,9 +14409,6 @@ msgstr "За адресою {pathname} нічого немає."
 
 msgid "Nothing needs a retry"
 msgstr "Нічого не потребує повторної спроби"
-
-msgid "Nothing needs you right now"
-msgstr "Зараз нічого не чекає на вас"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "За останні 30 днів ще нічого не опубліковано. Ваше місце з'явиться, щойно синхронізується використання з цього комп'ютера; публікація від імені <0>{handle}</0>."
@@ -18013,26 +18006,17 @@ msgstr "Перезапустити всі термінали?"
 msgid "Restart and close sessions"
 msgstr "Перезапустити й закрити сеанси"
 
-msgid "Restart and resume"
-msgstr "Перезапустити й продовжити"
-
 msgid "Restart Browser"
 msgstr "Перезапустити браузер"
 
 msgid "Restart host service"
 msgstr "Перезапустити службу хоста"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Перезапустіть їх зараз, щоб перенести на {accountLabel}; кожен сеанс продовжить розмову з того місця, де зупинився."
-
 msgid "Restart onboarding"
 msgstr "Пройти онбординг заново"
 
 msgid "Restart Paradev to apply"
 msgstr "Перезапустіть Paradev, щоб застосувати"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Перезапустити запущених агентів {providerLabel}?"
 
 msgid "Restart terminal daemon?"
 msgstr "Перезапустити демон термінала?"

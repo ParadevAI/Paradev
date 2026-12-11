@@ -196,10 +196,6 @@ msgstr "{0, plural, one {# Label} other {# Labels}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# Login} other {# Logins}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# braucht Eingabe} other {# brauchen Eingabe}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# bestanden} other {# bestanden}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# Projekt} other {# Projekte}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# Pull Request} other {# Pull Requests}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# bereit} other {# bereit}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -291,18 +283,10 @@ msgstr "{0, plural, one {# Terminal läuft} other {# Terminals laufen}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# unveränderte Zeile} other {# unveränderte Zeilen}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# arbeitet} other {# arbeiten}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# Arbeitsbereich} other {# Arbeitsbereiche}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {Ein laufender Agent nutzt noch das vorherige Konto. Der Wechsel gilt nur für neue Starts.} other {# laufende Agenten nutzen noch das vorherige Konto. Der Wechsel gilt nur für neue Starts.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1489,6 +1473,9 @@ msgstr "Noch {remaining} Tokens frei"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Änderungen an # Datei rückgängig gemacht.} other {Änderungen an # Dateien rückgängig gemacht.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Den laufenden Agenten jetzt mit diesem Konto neu starten. Die Sitzung setzt ihre Unterhaltung fort.} other {# laufende Agenten jetzt mit diesem Konto neu starten. Jede Sitzung setzt ihre Unterhaltung fort.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} von # Mitglied} other {{seatsUsed} von # Mitgliedern}}"
@@ -5184,6 +5171,9 @@ msgstr "Cloud-Arbeitsbereich: Arbeitsspeicher voll"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Cloud-Arbeitsbereich: hohe Last"
+
+msgid "Cloud workspace: waking"
+msgstr "Cloud-Arbeitsbereich: wird aufgeweckt"
 
 msgid "Cloud workspaces"
 msgstr "Cloud-Arbeitsbereiche"
@@ -12495,6 +12485,9 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
+msgid "Make {accountLabel} the default?"
+msgstr "{accountLabel} als Standard festlegen?"
+
 msgid "Make all panes equal size"
 msgstr "Alle Bereiche gleich groß machen"
 
@@ -13301,6 +13294,9 @@ msgstr "Neu"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Neue {providerLabel}-Agenten nutzen {accountLabel}."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Neue {providerLabel}-Agenten verwenden dieses Konto."
 
 msgid "New agent"
 msgstr "Neuer Agent"
@@ -14419,9 +14415,6 @@ msgstr "Unter {pathname} liegt nichts."
 
 msgid "Nothing needs a retry"
 msgstr "Nichts muss erneut ausgeführt werden"
-
-msgid "Nothing needs you right now"
-msgstr "Gerade braucht dich nichts"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "In den letzten 30 Tagen wurde noch nichts veröffentlicht. Dein Rang erscheint, sobald die Nutzung von diesem Rechner synchronisiert wird — Veröffentlichung als <0>{handle}</0>."
@@ -18019,26 +18012,17 @@ msgstr "Alle Terminals neu starten?"
 msgid "Restart and close sessions"
 msgstr "Neu starten und Sitzungen schließen"
 
-msgid "Restart and resume"
-msgstr "Neu starten und fortsetzen"
-
 msgid "Restart Browser"
 msgstr "Browser neu starten"
 
 msgid "Restart host service"
 msgstr "Host-Dienst neu starten"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Starte sie jetzt neu, um sie auf {accountLabel} umzustellen; jede Sitzung setzt ihre Unterhaltung dort fort, wo sie aufgehört hat."
-
 msgid "Restart onboarding"
 msgstr "Onboarding neu starten"
 
 msgid "Restart Paradev to apply"
 msgstr "Starte Paradev neu, um die Änderung anzuwenden"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Laufende {providerLabel}-Agenten neu starten?"
 
 msgid "Restart terminal daemon?"
 msgstr "Terminal-Daemon neu starten?"

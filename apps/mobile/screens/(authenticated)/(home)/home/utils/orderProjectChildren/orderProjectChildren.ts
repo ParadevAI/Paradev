@@ -10,12 +10,9 @@ const rank = (time: number) =>
 	Number.isNaN(time) ? Number.NEGATIVE_INFINITY : time;
 
 /**
- * One project's rows in desktop's order for a sort mode. Folders and their
- * rows keep the order they arrive in, which the caller has already sorted.
- *
- * - `manual`: ungrouped rows, then folders, as on a desktop sidebar nobody
- *   has dragged.
- * - `active` and `created`: rows and folders mixed, newest first. A folder's activity is its newest row's. Its creation time
+ * One project's rows in desktop's order for a sort mode: rows and folders
+ * mixed, newest first. Folders and their rows keep the order they arrive in,
+ * which the caller has already sorted. A folder's activity is its newest row's. Its creation time
  *   is unknown here, so under `created` folders sink below the rows, as
  *   desktop's folders without a stored row do.
  */
@@ -30,8 +27,6 @@ export function orderProjectChildren<W extends { name: string }>(
 	const groups = folders.map(
 		(folder): ProjectChild<W> => ({ type: "folder", folder }),
 	);
-	if (sort === "manual") return [...rows, ...groups];
-
 	const childTime = (child: ProjectChild<W>) => {
 		if (child.type === "workspace") return rank(time(child.workspace));
 		if (sort === "created") return Number.NEGATIVE_INFINITY;

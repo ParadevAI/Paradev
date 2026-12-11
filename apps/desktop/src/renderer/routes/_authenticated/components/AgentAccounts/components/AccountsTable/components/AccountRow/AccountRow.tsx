@@ -8,7 +8,7 @@ import {
 } from "@superset/ui/dropdown-menu";
 import { cn } from "@superset/ui/utils";
 import type { Ref } from "react";
-import { LuChevronDown, LuEllipsis } from "react-icons/lu";
+import { LuCheck, LuChevronDown, LuEllipsis } from "react-icons/lu";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useNow } from "renderer/hooks/useNow";
 import {
@@ -18,11 +18,13 @@ import {
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { routerAccountId } from "../../../../utils/routerUsageAccounts";
 import { bindingWindow, type QuotaColumn } from "../../utils/quotaColumns";
+import { rowButton } from "../../utils/rowButton";
 import { AccountDetails } from "./components/AccountDetails";
 import { QuotaMeter } from "./components/QuotaMeter";
 
 export interface AccountRowActions {
 	onMakeDefault: () => void;
+	onReconnect: (() => void) | null;
 	onSwitchSignIn: (() => void) | null;
 	onRemove: (() => void) | null;
 	onRefresh: () => void;
@@ -59,8 +61,7 @@ export function AccountRow({
 	const showsQuota =
 		account.credentialKind !== "api_key" && account.status === "ok";
 	const reset = showsQuota ? bindingWindow(account) : null;
-	const canMakeDefault = !account.isDefault && actions?.onMakeDefault;
-	const hasMenu = !!actions;
+	const button = rowButton(account, actions);
 	const subtitle = [account.plan, account.sourceLabel].filter(Boolean);
 	const statusLabel =
 		account.credentialKind === "api_key"
@@ -77,7 +78,10 @@ export function AccountRow({
 		<div
 			ref={focusRef}
 			tabIndex={-1}
-			className="border-t outline-none first:border-t-0"
+			className={cn(
+				"border-t outline-none first:border-t-0",
+				account.isDefault && "bg-muted/40",
+			)}
 		>
 			<div
 				className="grid items-center gap-3 px-3 py-2"
@@ -105,12 +109,13 @@ export function AccountRow({
 							</span>
 							{account.isDefault && (
 								<span
-									className="shrink-0 rounded bg-primary/15 px-1 text-[9px] font-medium uppercase tracking-wide text-primary"
+									className="inline-flex shrink-0 items-center gap-0.5 rounded bg-emerald-500/10 px-1 text-[9px] font-medium uppercase tracking-wide text-emerald-600 dark:text-emerald-400"
 									title={t({
 										message:
 											"New agent launches use this account. Relaunch a running agent to switch it.",
 									})}
 								>
+									<LuCheck className="size-2.5" strokeWidth={3} />
 									<Trans>Default</Trans>
 								</span>
 							)}
@@ -180,7 +185,33 @@ export function AccountRow({
 				)}
 
 				<div className="flex items-center justify-end gap-1">
-					{hasMenu && (
+					{actions && button === "make-default" && (
+						<Button
+							variant="outline"
+							size="sm"
+							className="h-6 min-w-0 px-2 text-[11px]"
+							disabled={actions.isSwitching}
+							onClick={actions.onMakeDefault}
+						>
+							<span className="truncate">
+								<Trans>Make default</Trans>
+							</span>
+						</Button>
+					)}
+					{actions?.onReconnect && button === "reconnect" && (
+						<Button
+							variant="outline"
+							size="sm"
+							className="h-6 min-w-0 px-2 text-[11px]"
+							disabled={actions.isSwitching}
+							onClick={actions.onReconnect}
+						>
+							<span className="truncate">
+								<Trans>Reconnect</Trans>
+							</span>
+						</Button>
+					)}
+					{actions && (
 						<DropdownMenu modal={false}>
 							<DropdownMenuTrigger asChild>
 								<Button
@@ -193,26 +224,18 @@ export function AccountRow({
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end">
-								{canMakeDefault && (
-									<DropdownMenuItem
-										disabled={actions?.isSwitching}
-										onClick={actions?.onMakeDefault ?? undefined}
-									>
-										<Trans>Make default</Trans>
-									</DropdownMenuItem>
-								)}
 								<DropdownMenuItem
-									disabled={actions?.isRefreshing}
-									onClick={actions?.onRefresh}
+									disabled={actions.isRefreshing}
+									onClick={actions.onRefresh}
 								>
 									<Trans>Refresh usage</Trans>
 								</DropdownMenuItem>
-								{actions?.onSwitchSignIn && (
+								{actions.onSwitchSignIn && button !== "reconnect" && (
 									<DropdownMenuItem onClick={actions.onSwitchSignIn}>
 										<Trans>Switch sign-in…</Trans>
 									</DropdownMenuItem>
 								)}
-								{actions?.onRemove && (
+								{actions.onRemove && (
 									<DropdownMenuItem
 										variant="destructive"
 										onClick={actions.onRemove}

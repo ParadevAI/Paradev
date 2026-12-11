@@ -196,10 +196,6 @@ msgstr "{0, plural, one {# etiket} other {# etiket}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# oturum bilgisi} other {# oturum bilgisi}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# giriş bekliyor} other {# giriş bekliyor}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# geçti} other {# geçti}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# proje} other {# proje}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# pull request} other {# pull request}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# hazır} other {# hazır}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -291,18 +283,10 @@ msgstr "{0, plural, one {# terminal çalışıyor} other {# terminal çalışıy
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# değişmemiş satır} other {# değişmemiş satır}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# çalışıyor} other {# çalışıyor}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# çalışma alanı} other {# çalışma alanı}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {Çalışan bir ajan hâlâ önceki hesabı kullanıyor. Geçiş yalnızca yeni başlatmalar için geçerli.} other {Çalışan # ajan hâlâ önceki hesabı kullanıyor. Geçiş yalnızca yeni başlatmalar için geçerli.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -1489,6 +1473,9 @@ msgstr "{remaining} token kaldı"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
+
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Çalışan ajanı şimdi bu hesapla yeniden başlat. Oturum konuşmasına kaldığı yerden devam eder.} other {Çalışan # ajanı şimdi bu hesapla yeniden başlat. Her oturum konuşmasına kaldığı yerden devam eder.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {# üyeden {seatsUsed} tanesi} other {# üyeden {seatsUsed} tanesi}}"
@@ -5184,6 +5171,9 @@ msgstr "Bulut çalışma alanı: bellek yetersiz"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Bulut çalışma alanı: yoğun yük"
+
+msgid "Cloud workspace: waking"
+msgstr "Bulut çalışma alanı: uyandırılıyor"
 
 msgid "Cloud workspaces"
 msgstr "Bulut çalışma alanları"
@@ -12495,6 +12485,9 @@ msgstr "Macenta"
 msgid "Main"
 msgstr "Ana"
 
+msgid "Make {accountLabel} the default?"
+msgstr "{accountLabel} varsayılan yapılsın mı?"
+
 msgid "Make all panes equal size"
 msgstr "Tüm bölmeleri eşit boyuta getir"
 
@@ -13301,6 +13294,9 @@ msgstr "Yeni"
 
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Yeni {providerLabel} ajanları {accountLabel} hesabını kullanacak."
+
+msgid "New {providerLabel} agents will use this account."
+msgstr "Yeni {providerLabel} ajanları bu hesabı kullanacak."
 
 msgid "New agent"
 msgstr "Yeni ajan"
@@ -14419,9 +14415,6 @@ msgstr "{pathname} yolunda bir şey yok."
 
 msgid "Nothing needs a retry"
 msgstr "Yeniden denenecek bir şey yok"
-
-msgid "Nothing needs you right now"
-msgstr "Şu an seni bekleyen bir şey yok"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Son 30 günde henüz hiçbir şey yayınlanmadı. Bu makinedeki kullanım eşitlendiğinde sıralamanız görünür; <0>{handle}</0> olarak yayınlanıyor."
@@ -18019,26 +18012,17 @@ msgstr "Tüm terminaller yeniden başlatılsın mı?"
 msgid "Restart and close sessions"
 msgstr "Yeniden başlat ve oturumları kapat"
 
-msgid "Restart and resume"
-msgstr "Yeniden başlat ve devam et"
-
 msgid "Restart Browser"
 msgstr "Tarayıcıyı yeniden başlat"
 
 msgid "Restart host service"
 msgstr "Host hizmetini yeniden başlat"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Şimdi yeniden başlatarak {accountLabel} hesabına taşıyın; her oturum konuşmasına kaldığı yerden devam eder."
-
 msgid "Restart onboarding"
 msgstr "Başlangıç adımlarını yeniden başlat"
 
 msgid "Restart Paradev to apply"
 msgstr "Uygulamak için Paradev'i yeniden başlatın"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Çalışan {providerLabel} ajanları yeniden başlatılsın mı?"
 
 msgid "Restart terminal daemon?"
 msgstr "Terminal daemon'u yeniden başlatılsın mı?"
