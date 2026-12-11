@@ -10,7 +10,10 @@ import {
 	test,
 } from "bun:test";
 import * as Sentry from "@sentry/core";
-import { LEGACY_SAZABI_SENTRY_DSN } from "@superset/shared/sandbox/contract";
+import {
+	LEGACY_SAZABI_SENTRY_DSN,
+	SANDBOX_PATHS,
+} from "@superset/shared/sandbox/contract";
 import { APIError, Drive, Sandbox, Snapshot } from "@vercel/sandbox";
 import { stub } from "../../../test/stub";
 import {
@@ -24,6 +27,7 @@ import {
 	findSandboxSession,
 	forkDetachedDrive,
 	forkWorkspaceDrive,
+	IDLE_STOP_BACKSTOP_MS,
 	keepaliveWindowMs,
 	listActiveWorkspaceSandboxes,
 	listSandboxSessions,
@@ -36,6 +40,8 @@ import {
 	SandboxUnavailableError,
 	SESSION_TIMEOUT_MS,
 	sandboxExists,
+	stopIdleSandbox,
+	stopQuiesced,
 	stopSandbox,
 	topUpSandboxSession,
 	WAKE_READY_DEADLINE_MS,
@@ -1323,12 +1329,14 @@ describe("topUpSandboxSession", () => {
 	beforeAll(() => setSystemTime(new Date(NOW)));
 	afterAll(() => setSystemTime());
 
-	test("extends a session to end a full timeout from now, unless it nearly does", async () => {
-		expiresAt = new Date(NOW + SESSION_TIMEOUT_MS / 2);
+	test("extends a session so its idle stop is a full timeout from now, and Vercel's backstop after it, unless it nearly is", async () => {
+		expiresAt = new Date(NOW + SESSION_TIMEOUT_MS / 2 + IDLE_STOP_BACKSTOP_MS);
 		await topUpSandboxSession("sbx");
 		expect(extended).toEqual([SESSION_TIMEOUT_MS / 2]);
 
-		expiresAt = new Date(NOW + SESSION_TIMEOUT_MS - 30_000);
+		expiresAt = new Date(
+			NOW + SESSION_TIMEOUT_MS + IDLE_STOP_BACKSTOP_MS - 30_000,
+		);
 		await topUpSandboxSession("sbx");
 		expect(extended).toEqual([SESSION_TIMEOUT_MS / 2]);
 	});
@@ -1344,7 +1352,8 @@ describe("keepaliveWindowMs", () => {
 
 describe("wakeSandbox", () => {
 	const updates: unknown[] = [];
-	let savedTimeout = SESSION_TIMEOUT_MS;
+	const providerTimeout = SESSION_TIMEOUT_MS + IDLE_STOP_BACKSTOP_MS;
+	let savedTimeout = providerTimeout;
 	let mountRefused = false;
 	stub(Sandbox, {
 		get: async () => ({
@@ -1391,8 +1400,8 @@ describe("wakeSandbox", () => {
 	test("gives a box created with an older timeout the current one before it resumes", async () => {
 		savedTimeout = HOUR;
 		await expect(wakeUntilResume()).rejects.toBe(stop);
-		expect(updates[0]).toEqual({ timeout: SESSION_TIMEOUT_MS });
-		savedTimeout = SESSION_TIMEOUT_MS;
+		expect(updates[0]).toEqual({ timeout: providerTimeout });
+		savedTimeout = providerTimeout;
 	});
 
 	test("a refused mounts update fails the wake as could-not-start before the box resumes", async () => {
@@ -1592,4 +1601,87 @@ test("in the drive layout a home claim file is written to the drive; other paths
 	expect(claimFileWrites(files, undefined)).toEqual(
 		files.map((file) => ({ ...file, mode: 0o644 })),
 	);
+});
+
+describe("every stop we send quiesces the drive first", () => {
+	let steps: string[];
+	let commands: unknown[];
+	let answer: (signal: AbortSignal) => Promise<{ exitCode: number }>;
+	let expiresAt: Date;
+	let onFreeze: () => void;
+	const clock = { now: () => NOW, sleep: async () => {} };
+	const box = (stopFails = false) =>
+		({
+			name: "ws-box",
+			status: "running",
+			get expiresAt() {
+				return expiresAt;
+			},
+			currentSession: () => ({
+				sessionId: "sess_A",
+				runCommand: async (params: { args: string[]; signal: AbortSignal }) => {
+					commands.push(params);
+					const mode = params.args[0] ?? "";
+					steps.push(mode);
+					if (mode === "freeze") onFreeze();
+					return answer(params.signal);
+				},
+			}),
+			stop: async () => {
+				steps.push("stop");
+				if (stopFails) throw new Error("stop refused");
+			},
+		}) as unknown as Parameters<typeof stopQuiesced>[0];
+	stub(Sandbox, { get: async () => box() });
+	stub(console, { warn: () => {} });
+	beforeEach(() => {
+		steps = [];
+		commands = [];
+		answer = async () => ({ exitCode: 0 });
+		expiresAt = new Date(NOW + IDLE_STOP_BACKSTOP_MS - 1);
+		onFreeze = () => {};
+	});
+
+	test("freezes as root, then stops", async () => {
+		await stopQuiesced(box());
+		expect(steps).toEqual(["freeze", "stop"]);
+		expect(commands[0]).toMatchObject({
+			cmd: SANDBOX_PATHS.quiesceCommand,
+			args: ["freeze"],
+			sudo: true,
+		});
+	});
+
+	test("a stop that fails thaws the box again and still fails", async () => {
+		await expect(stopQuiesced(box(true))).rejects.toThrow("stop refused");
+		expect(steps).toEqual(["freeze", "stop", "thaw"]);
+	});
+
+	test("a box that cannot quiesce, or not by the deadline, is stopped as it is", async () => {
+		answer = async () => ({ exitCode: 1, stderr: async () => "busy" }) as never;
+		await stopQuiesced(box());
+		answer = async (signal) => {
+			if (signal.aborted) throw signal.reason;
+			return new Promise(() => {});
+		};
+		await stopQuiesced(box(), () => AbortSignal.abort());
+		expect(steps).toEqual(["freeze", "stop", "freeze", "stop"]);
+	});
+
+	test("the idle stop stops a box past its idle point, and leaves one before it alone", async () => {
+		expect(await stopIdleSandbox("ws-box", clock)).toEqual({
+			sessionId: "sess_A",
+		});
+		expiresAt = new Date(NOW + IDLE_STOP_BACKSTOP_MS + 1);
+		expect(await stopIdleSandbox("ws-box", clock)).toBeNull();
+		expect(steps).toEqual(["freeze", "stop"]);
+	});
+
+	test("the idle stop thaws and keeps running a box extended during the quiesce", async () => {
+		onFreeze = () => {
+			expiresAt = new Date(NOW + HOUR);
+		};
+		expect(await stopIdleSandbox("ws-box", clock)).toBeNull();
+		expect(steps).toEqual(["freeze", "thaw"]);
+	});
 });

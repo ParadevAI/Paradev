@@ -13,7 +13,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
-import { BOOT_PHASE_FAMILIES } from "@superset/shared/sandbox/boot-stamps";
+import {
+	BOOT_PHASE_FAMILIES,
+	parseBootStamps,
+} from "@superset/shared/sandbox/boot-stamps";
 import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
 
@@ -24,6 +27,11 @@ const boot = readFileSync(
 
 const overlayRoot = readFileSync(
 	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-overlay-root"),
+	"utf8",
+);
+
+const quiesce = readFileSync(
+	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-quiesce"),
 	"utf8",
 );
 
@@ -636,4 +644,69 @@ describe("the log lines host-service reads", () => {
 			},
 		]);
 	});
+});
+
+describe("superset-quiesce", () => {
+	const run = (mode: string, refuse = "") =>
+		spawnSync(
+			"bash",
+			[
+				"-c",
+				`mountpoint() { return 0; }
+timeout() { shift; "$@"; }
+sync() { echo sync; }
+fsfreeze() { echo "fsfreeze $*"; [ "$2" != "${refuse}" ]; }
+${quiesce.replace(". /etc/superset/contract.sh", "")}`,
+				"superset-quiesce",
+				mode,
+			],
+			{
+				env: { SUPERSET_WORKSPACE_DRIVE_DIR: "/mnt/drive" },
+				encoding: "utf8",
+			},
+		);
+
+	test("syncs, then freezes the upper image's fs before the drive it lives on", () => {
+		expect(run("freeze")).toMatchObject({
+			status: 0,
+			stdout:
+				"sync\nfsfreeze -f /var/lib/superset-overlay/upper\nfsfreeze -f /mnt/drive\n",
+		});
+	});
+
+	test("thaws in reverse, also when a freeze fails halfway", () => {
+		expect(run("thaw").stdout).toBe(
+			"fsfreeze -u /mnt/drive\nfsfreeze -u /var/lib/superset-overlay/upper\n",
+		);
+		expect(run("freeze", "/mnt/drive")).toMatchObject({
+			status: 1,
+			stdout:
+				"sync\nfsfreeze -f /var/lib/superset-overlay/upper\nfsfreeze -f /mnt/drive\nfsfreeze -u /mnt/drive\nfsfreeze -u /var/lib/superset-overlay/upper\n",
+		});
+	});
+});
+
+test("the drive's and the upper's mount options reach the boot row as phases", () => {
+	for (const script of [boot, overlayRoot]) {
+		const fn = /^mount_opts\(\) \{.*\}$/m.exec(script)?.[0];
+		const opts = (findmnt: string) =>
+			spawnSync(
+				"bash",
+				["-c", `findmnt() { ${findmnt}; }\n${fn}\nmount_opts /mnt/drive`],
+				{ encoding: "utf8" },
+			).stdout;
+		expect(opts("echo rw,relatime,data=ordered,Errors=remount-ro")).toBe(
+			"rw.relatime.data-ordered.errors-remount-ro",
+		);
+		expect(opts("return 1")).toBe("unknown");
+		expect(
+			parseBootStamps(
+				`1700000000000 boot.start\n1700000000001 drive.mounted.${opts("echo rw,data=ordered")}`,
+			).map((stamp) => stamp.phase),
+		).toEqual(["boot.start", "drive.mounted.rw.data-ordered"]);
+	}
+	expect(boot.indexOf('stamp "drive.mounted.')).toBeGreaterThan(
+		boot.indexOf('stamp "boot.start'),
+	);
+	expect(overlayRoot).toMatch(/overlay\.upper\.%s.*mount_opts "\$UPPER_FS"/);
 });

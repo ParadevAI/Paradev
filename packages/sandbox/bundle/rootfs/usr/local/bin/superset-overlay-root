@@ -24,6 +24,8 @@ HOLDER=/run/superset-overlay.pid
 OPTS="redirect_dir=off,index=off,metacopy=off,xino=off"
 
 refuse() { echo "superset-overlay-root: $*" >&2; exit 1; }
+# The same as superset-boot's: a mount's options as phase segments.
+mount_opts() { local o; o="$(findmnt -no OPTIONS "$1" 2> /dev/null | tr 'A-Z,=' 'a-z.-' | tr -cd 'a-z0-9.-')"; printf '%s' "${o:-unknown}"; }
 
 holder() {
 	local pid
@@ -136,6 +138,7 @@ case "${1:-}" in
 		# still use: a second overlay on the same upper would corrupt it.
 		if pid="$(holder)"; then exec nsenter --target "$pid" --mount --wdns=/ -- "$@"; fi
 		mount_upper_fs
+		printf '%s overlay.upper.%s\n' "$(date +%s%3N)" "$(mount_opts "$UPPER_FS")" >> "$SUPERSET_BOOT_LOG"
 		install -d -m 0755 "${UPPER_FS}/upper" "${UPPER_FS}/work"
 		prepare_upper "${UPPER_FS}/upper"
 		setsid "$0" __empty_trash < /dev/null > /dev/null 2>&1 9>&- &

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Run as root by the control plane right before it stops the box, so that the
+# drive's snapshot holds no half-written journal. The upper image lives on the
+# drive, so it is frozen first and thawed last.
+#
+#   superset-quiesce freeze   sync, then freeze the upper image's fs and the drive's
+#   superset-quiesce thaw     undo a freeze, for a stop that failed
+set -uo pipefail
+. /etc/superset/contract.sh
+
+DRIVE="$SUPERSET_WORKSPACE_DRIVE_DIR"
+UPPER_FS=/var/lib/superset-overlay/upper
+STEP_SECONDS=5
+
+thaw() {
+	local fs
+	for fs in "$DRIVE" "$UPPER_FS"; do
+		mountpoint -q "$fs" && fsfreeze -u "$fs" 2> /dev/null
+	done
+	return 0
+}
+
+freeze() {
+	timeout "$STEP_SECONDS" sync || echo "superset-quiesce: sync did not finish" >&2
+	local fs
+	for fs in "$UPPER_FS" "$DRIVE"; do
+		mountpoint -q "$fs" || continue
+		if ! timeout "$STEP_SECONDS" fsfreeze -f "$fs"; then
+			echo "superset-quiesce: cannot freeze ${fs}" >&2
+			thaw
+			return 1
+		fi
+	done
+}
+
+case "${1:-}" in
+	freeze) freeze ;;
+	thaw) thaw ;;
+	*) echo "usage: superset-quiesce freeze|thaw" >&2; exit 64 ;;
+esac
