@@ -41,7 +41,8 @@ UNREADABLE = []
 # the golden's copy is used and is not a conflict. Anything else that both the golden and today's
 # image changed is a conflict.
 CONFLICT_RULE = {
-    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"),
+    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"
+                        r"|^/root/\.npm/(_cacache|_logs)/"),
     "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"
                          r"|^/etc/mailcap$|^/usr/share/applications/(bamf-2\.index|mimeinfo\.cache)$"
                          r"|^/var/lib/apt/extended_states$"),
@@ -116,6 +117,16 @@ def digest(top, rels):
         lines = list(pool.map(line, rels))
     kept = [l for l in lines if l]
     h = hashlib.sha256("\n".join(sorted(l for _, l in kept)).encode("utf-8", "surrogateescape"))
+    if os.environ.get("TREE_BUCKETS"):
+        buckets = {}
+        for n, l in kept:
+            b = buckets.setdefault("/".join(l.split("\t", 1)[0].split("/")[:2]), [0, 0, []])
+            b[0], b[1] = b[0] + 1, b[1] + n
+            b[2].append(l)
+        with open(os.environ["TREE_BUCKETS"], "w", encoding="utf-8", errors="surrogateescape") as out:
+            for k, (c, n, ls) in sorted(buckets.items()):
+                d = hashlib.sha256("\n".join(sorted(ls)).encode("utf-8", "surrogateescape")).hexdigest()[:16]
+                out.write("%s\t%d\t%d\t%s\n" % (k, c, n, d))
     print(len(kept), sum(n for n, _ in kept), h.hexdigest()[:16], "skipped=%d" % (len(lines) - len(kept)))
 
 

@@ -57,3 +57,20 @@ test("move.sh fails when the home is empty or the workspace is missing, and move
 	expect(emptyWorkspace.stderr.toString()).not.toContain("nothing to move");
 	expect(emptyWorkspace.stderr.toString()).toContain("no drive at");
 });
+
+test("check.sh reports only the dpkg --audit lines the golden did not already have", () => {
+	const bin = join(dir, "audit-bin");
+	fs.mkdirSync(bin, { recursive: true });
+	fs.writeFileSync(
+		join(bin, "dpkg"),
+		"#!/bin/sh\nprintf 'old half-configured\\nnew broken\\n'\n",
+		{ mode: 0o755 },
+	);
+	fs.writeFileSync(join(dir, "check.sh"), script("check.sh"));
+	fs.writeFileSync(join(dir, "contract.sh"), renderContractShell());
+	fs.writeFileSync(join(dir, "audit"), "old half-configured\n");
+	const run = Bun.spawnSync(["bash", join(dir, "check.sh"), "new-audit", dir], {
+		env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+	});
+	expect(run.stdout.toString()).toBe("new broken\n");
+});
