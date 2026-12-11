@@ -286,7 +286,7 @@ export function SearchScreen() {
 						</Text>
 					) : undefined
 				}
-				renderItem={({ item: workspace, index }) => {
+				renderItem={({ item: workspace }) => {
 					const host = hostsById.get(workspace.hostId);
 					const cloudRow = cloudRowsById.get(workspace.id);
 					return (
@@ -306,7 +306,6 @@ export function SearchScreen() {
 									: rowAttention.host(workspace)
 							}
 							creating={cloudRow?.status === "provisioning"}
-							separator={index < results.length - 1}
 							unreachable={isUnreachable(workspace)}
 							onOpen={() => open(workspace)}
 						/>

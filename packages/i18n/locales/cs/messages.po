@@ -196,10 +196,6 @@ msgstr "{0, plural, one {# štítek} few {# štítky} many {# štítku} other {#
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# přihlášení} few {# přihlášení} many {# přihlášení} other {# přihlášení}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# čeká na vstup} few {# čekají na vstup} many {# čeká na vstup} other {# čeká na vstup}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# prošlo} few {# prošlo} many {# prošlo} other {# prošlo}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# projekt} few {# projekty} many {# projektu} other {# 
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# pull request} few {# pull requesty} many {# pull requestu} other {# pull requestů}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# připraven} few {# připraveny} many {# připraveno} other {# připraveno}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -290,10 +282,6 @@ msgstr "{0, plural, one {# běžící terminál} few {# běžící terminály} m
 #. placeholder {0}: row.lines
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# nezměněný řádek} few {# nezměněné řádky} many {# nezměněného řádku} other {# nezměněných řádků}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# pracuje} few {# pracují} many {# pracuje} other {# pracuje}}"
 
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
@@ -5184,6 +5172,9 @@ msgstr "Cloudový pracovní prostor: nedostatek paměti"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Cloudový pracovní prostor: vysoká zátěž"
+
+msgid "Cloud workspace: waking"
+msgstr "Cloudový pracovní prostor: probouzí se"
 
 msgid "Cloud workspaces"
 msgstr "Cloudové pracovní prostory"
@@ -14419,9 +14410,6 @@ msgstr "Na {pathname} nic není."
 
 msgid "Nothing needs a retry"
 msgstr "Není co opakovat"
-
-msgid "Nothing needs you right now"
-msgstr "Teď na vás nic nečeká"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Za posledních 30 dní zatím nebylo nic publikováno. Vaše pozice se objeví, jakmile se synchronizuje využití z tohoto počítače; publikujete jako <0>{handle}</0>."

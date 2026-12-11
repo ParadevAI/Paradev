@@ -19,18 +19,15 @@ export function HostListRow({
 	const row = (
 		<WorkspaceRow
 			workspace={workspace}
+			avatar={item.outsideProject ? context.projectAvatar(workspace) : null}
 			pullRequest={context.hostPullRequest(workspace)}
-			diffStats={context.diffStats.get(workspace.id) ?? null}
 			cache={context.cache}
 			attention={context.attentionByWorkspace.get(workspace.id) ?? null}
 			sessions={context.terminalsByWorkspace.get(workspace.id) ?? []}
 			onCopied={context.onCopied}
 			card={card}
 			group={item.group}
-			detail={item.detail}
 			disabled={item.offline}
-			separator={item.separator}
-			stateInLabel={item.stateInLabel}
 			groups={
 				groups && actions
 					? {

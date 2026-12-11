@@ -68,9 +68,6 @@ export function FolderSectionHeader({
 				accessibilityState={{ expanded: !collapsed }}
 				className="web:hover:opacity-80 min-h-11 flex-1 flex-row items-center gap-3 active:opacity-60"
 			>
-				<View className="size-6 items-center justify-center">
-					<Caret size={12} color={theme.mutedForeground} strokeWidth={2.5} />
-				</View>
 				<View className="shrink flex-row items-center gap-2">
 					<Text
 						className="text-muted-foreground shrink text-[16px]"
@@ -81,6 +78,9 @@ export function FolderSectionHeader({
 					<Text className="text-muted-foreground text-[14px] tabular-nums">
 						{formatNumber(count)}
 					</Text>
+					<View className="-ml-1">
+						<Caret size={12} color={theme.mutedForeground} strokeWidth={2.5} />
+					</View>
 					{attention ? <AttentionMark attention={attention} /> : null}
 				</View>
 			</Pressable>

@@ -44,7 +44,6 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	cloudHasRows: false,
 	cloudInPlaces: false,
 	archived: false,
-	needsMeActive: false,
 	sort: "active",
 	pinnedAt: {},
 	collapsed: {},
@@ -55,9 +54,6 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 		noProject: "No project",
 		cloud: "Cloud",
 		pinned: "Pinned",
-		needsInput: "Needs input",
-		readyForReview: "Ready for review",
-		working: "Working",
 		hostFailed: "failed",
 		hostEmpty: "empty",
 		nothingSaved: "nothing saved",
@@ -81,34 +77,10 @@ describe("buildHomeList", () => {
 		expect(workspaceIds(list.items)).toEqual(["b", "a"]);
 	});
 
-	test("counts a pinned row once in Needs me", () => {
-		const list = buildHomeList(
-			input({
-				hosts: [host("m1", ["a", "b"])],
-				pinnedAt: { b: 1 },
-				needsMeActive: true,
-			}),
-		);
-		expect(list.needsMeTotal).toBe(2);
-		expect(workspaceIds(list.items)).toEqual(["a", "b"]);
-	});
-
-	test("leaves an offline host's rows out of Needs me", () => {
-		const list = buildHomeList(
-			input({
-				hosts: [host("m1", ["a"]), host("m2", ["x"], false)],
-				needsMeActive: true,
-			}),
-		);
-		expect(list.needsMeTotal).toBe(1);
-		expect(workspaceIds(list.items)).toEqual(["a"]);
-	});
-
 	test("shows the placeholder for one offline host with nothing cached", () => {
 		const offline = { ...host("m1", [], false), state: undefined };
 		const list = buildHomeList(input({ scope: "host", hosts: [offline] }));
 		expect(list.showOfflinePlaceholder).toBe(true);
-		expect(list.needsMeHidden).toBe(true);
 		expect(list.items).toEqual([
 			{ kind: "hostOffline", hostName: "m1", lastSeenAt: undefined },
 		]);

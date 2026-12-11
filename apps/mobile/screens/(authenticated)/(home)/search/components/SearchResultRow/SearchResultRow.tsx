@@ -1,10 +1,9 @@
-import { useLingui } from "@lingui/react/macro";
 import { View } from "react-native";
 import { RowLink } from "@/components/RowLink";
+import { Text } from "@/components/ui/text";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
-import { rowDetailParts } from "@/screens/(authenticated)/(home)/home/components/RowDetailLine";
-import { WorkspaceLead } from "@/screens/(authenticated)/(home)/home/components/WorkspaceLead";
 import { WorkspaceRowFrame } from "@/screens/(authenticated)/(home)/home/components/WorkspaceRowFrame";
+import { WorkspaceStatus } from "@/screens/(authenticated)/(home)/home/components/WorkspaceStatus";
 import { useAttentionLabel } from "@/screens/(authenticated)/(home)/home/hooks/useAttentionLabel";
 import type { TerminalAttention } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { placeDetail } from "@/screens/(authenticated)/(home)/utils/placeDetail";
@@ -15,7 +14,6 @@ export function SearchResultRow({
 	projectName,
 	attention,
 	creating,
-	separator,
 	unreachable,
 	onOpen,
 }: {
@@ -24,41 +22,34 @@ export function SearchResultRow({
 	projectName: string | null;
 	attention: TerminalAttention | null;
 	creating: boolean;
-	separator: boolean;
 	unreachable: boolean;
 	onOpen: () => void;
 }) {
-	const { t } = useLingui();
 	const attentionLabel = useAttentionLabel();
-	const detailParts = rowDetailParts({
-		state: attention ? attentionLabel(attention) : null,
-		pullRequest: null,
-		diff: null,
-		name: workspace.name,
-		branch: workspace.branch,
-		context: placeDetail({ placeName, projectName }),
-		noChanges: t({ message: "No changes" }),
-	});
 	return (
 		<RowLink href={`/workspace/${workspace.id}`}>
 			<View className={unreachable ? "opacity-50" : undefined}>
 				<WorkspaceRowFrame
-					lead={
-						<WorkspaceLead
-							attention={attention}
-							creating={creating}
-							failed={false}
-						/>
-					}
+					avatar={{ name: projectName ?? workspace.name, iconUrl: null }}
 					name={workspace.name}
-					detailParts={detailParts}
-					separator={separator}
+					trailing={
+						<Text
+							className="text-muted-foreground max-w-[40%] text-[12px]"
+							numberOfLines={1}
+						>
+							{placeName}
+						</Text>
+					}
+					status={<WorkspaceStatus attention={attention} creating={creating} />}
 					onPress={onOpen}
 					disabled={unreachable}
 					accessibilityLabel={[
 						workspace.name,
-						...detailParts.map((part) => part.text),
-					].join(", ")}
+						placeDetail({ placeName, projectName }),
+						attention ? attentionLabel(attention) : null,
+					]
+						.filter(Boolean)
+						.join(", ")}
 					phLabel="search-workspace-row"
 				/>
 			</View>
