@@ -575,8 +575,8 @@ test("an id the golden and today's image gave to different users, or one user bo
 	]);
 });
 
-test("an account file one image lacks merges as empty, a duplicate name is a conflict, and a forced password change carries over", () => {
-	const missing = fixture(
+test("an account file one image lacks merges as empty", () => {
+	const { report, merged } = fixture(
 		"accounts-missing",
 		(box) => writeAccounts(box, "root:0 postgres:113", "20400"),
 		(image) => {
@@ -585,12 +585,14 @@ test("an account file one image lacks merges as empty, a duplicate name is a con
 		},
 		(today) => writeAccounts(today, "root:0", "20500"),
 	);
-	expect(missing.report.conflicts).toEqual([]);
-	expect(missing.merged("etc/shadow")).toBe(
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
 		lines("root:*:20500:0:99999:7:::", "postgres:*:20400:0:99999:7:::"),
 	);
+});
 
-	const duplicate = fixture(
+test("a name listed twice is a conflict", () => {
+	const { report } = fixture(
 		"accounts-duplicate",
 		(box) => {
 			writeAccounts(box, "root:0 postgres:113", "20300");
@@ -602,22 +604,57 @@ test("an account file one image lacks merges as empty, a duplicate name is a con
 		(image) => writeAccounts(image, "root:0", "20300"),
 		(today) => writeAccounts(today, "root:0 newsvc:120", "20300"),
 	);
-	expect(duplicate.report.conflicts).toContain(
-		"/etc/passwd (duplicate postgres)",
-	);
+	expect(report.conflicts).toContain("/etc/passwd (duplicate postgres)");
+});
 
-	const forced = fixture(
-		"accounts-forced",
+test("a password change the golden forced (lastchg 0) carries over", () => {
+	const { report, merged } = fixture(
+		"accounts-golden-set-0",
 		(box) => writeAccounts(box, "root:0 ubuntu:1000", "0"),
 		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
 		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "20500"),
 	);
-	expect(forced.report.conflicts).toEqual([]);
-	expect(forced.merged("etc/shadow")).toBe(
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
 		lines(
 			"root:*:0:0:99999:7:::",
 			"ubuntu:*:0:0:99999:7:::",
 			"newsvc:*:20500:0:99999:7:::",
+		),
+	);
+});
+
+test("a password change today's image forces (lastchg 0) is kept", () => {
+	const { report, merged } = fixture(
+		"accounts-image-set-0",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "0"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:0:0:99999:7:::",
+			"ubuntu:*:0:0:99999:7:::",
+			"newsvc:*:0:0:99999:7:::",
+			"postgres:*:20400:0:99999:7:::",
+		),
+	);
+});
+
+test("a forced password change the golden cleared stays cleared", () => {
+	const { report, merged } = fixture(
+		"accounts-golden-cleared-0",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "0"),
+		(today) => writeAccounts(today, "root:0 ubuntu:1000 newsvc:120", "0"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:20400:0:99999:7:::",
+			"ubuntu:*:20400:0:99999:7:::",
+			"newsvc:*:0:0:99999:7:::",
 		),
 	);
 });
