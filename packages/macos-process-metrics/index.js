@@ -25,4 +25,8 @@ function getPhysFootprints(pids) {
 	return native.getPhysFootprints(pids);
 }
 
-module.exports = { getPhysFootprints };
+async function getPortSnapshot() {
+	return native?.getPortSnapshot?.() ?? null;
+}
+
+module.exports = { getPhysFootprints, getPortSnapshot };

@@ -3,6 +3,7 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import type { NativePortSnapshotReader } from "@superset/port-scanner";
 import { TELEMETRY_HEADER } from "@superset/shared/constants";
 import {
 	SUPERSET_LAUNCH_SOURCE_HEADER,
@@ -115,6 +116,7 @@ export interface CreateAppOptions {
 	};
 	/** The CLI or an automation called; the desktop sends no launch source. */
 	onClientRequest?: () => void;
+	readNativePortSnapshot?: NativePortSnapshotReader;
 	/**
 	 * Test-harness override hooks. Production never sets these — `createApp`
 	 * builds each subsystem itself when omitted. `db` is overridden so tests
@@ -153,6 +155,9 @@ export interface CreateAppResult {
 
 export function createApp(options: CreateAppOptions): CreateAppResult {
 	const { config, providers } = options;
+	if (options.readNativePortSnapshot) {
+		portManager.setNativePortSnapshotReader(options.readNativePortSnapshot);
+	}
 
 	const api =
 		options.api ??
