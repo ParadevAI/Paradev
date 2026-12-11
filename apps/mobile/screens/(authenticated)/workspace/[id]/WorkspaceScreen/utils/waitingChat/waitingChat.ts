@@ -22,6 +22,7 @@ export function waitingChat(state: {
 		state.sessionsUnknown &&
 		!state.activeIsChat &&
 		!state.launching &&
+		!state.ended &&
 		state.tabKind === "chat";
 	return {
 		waiting,

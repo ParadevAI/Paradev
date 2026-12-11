@@ -1,8 +1,17 @@
 export const MAX_RESUMES = 3;
 
-export type ChatResume = "none" | "checking" | "resuming" | "stopped";
+export type ChatResume =
+	| "none"
+	| "checking"
+	| "resuming"
+	| "stopped"
+	| "unresumable";
 
-/** A stopped chat resumes a few times, as desktop's chat pane does, then stops holding prompts and offers Resume. */
+/**
+ * A stopped chat resumes a few times, as desktop's chat pane does, then stops
+ * holding prompts and offers Resume. A chat with no agent session to load
+ * cannot resume, so it offers only a new chat.
+ */
 export function chatResume(state: {
 	checking: boolean;
 	wanted: boolean;
@@ -11,9 +20,8 @@ export function chatResume(state: {
 }): ChatResume {
 	if (state.checking) return "checking";
 	if (!state.wanted) return "none";
-	return state.resumable && state.failures < MAX_RESUMES
-		? "resuming"
-		: "stopped";
+	if (!state.resumable) return "unresumable";
+	return state.failures < MAX_RESUMES ? "resuming" : "stopped";
 }
 
 /** Desktop's backoff: the first try at once, then 1 s, 2 s. */

@@ -851,7 +851,7 @@ export function WorkspaceScreen() {
 		resumable: resumeHarnessSessionId !== null,
 		failures: failedResumes,
 	});
-	const resumeStopped = resume === "stopped";
+	const resumeStopped = resume === "stopped" || resume === "unresumable";
 	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
@@ -1925,8 +1925,12 @@ export function WorkspaceScreen() {
 								: resumeStopped
 									? {
 											message: t({ message: "This chat was stopped." }),
-											action: t({ message: "Resume" }),
-											onRetry: retryResume,
+											...(resume === "stopped"
+												? {
+														action: t({ message: "Resume" }),
+														onRetry: retryResume,
+													}
+												: {}),
 											secondaryAction: t({ message: "Start a new chat" }),
 											onSecondary: openAddMenu,
 										}

@@ -17,8 +17,8 @@ test("out of tries, the chat stops and offers Resume", () => {
 	expect(chatResume({ ...stopped, failures: MAX_RESUMES })).toBe("stopped");
 });
 
-test("a stopped chat with no agent session to load stops at once", () => {
-	expect(chatResume({ ...stopped, resumable: false })).toBe("stopped");
+test("a stopped chat with no agent session to load offers no Resume", () => {
+	expect(chatResume({ ...stopped, resumable: false })).toBe("unresumable");
 });
 
 test("a chat the box has not answered for is checking", () => {

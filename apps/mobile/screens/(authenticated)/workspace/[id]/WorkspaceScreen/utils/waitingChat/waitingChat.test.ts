@@ -56,3 +56,7 @@ test("a launch does not wait", () => {
 test("an ended chat holds its prompts", () => {
 	expect(waitingChat({ ...listedOpen, ended: true }).holdsPrompts).toBe(true);
 });
+
+test("an ended chat shows its stored copy and notice, not a live view", () => {
+	expect(waitingChat({ ...opening, ended: true }).waiting).toBe(false);
+});

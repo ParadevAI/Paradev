@@ -143,11 +143,7 @@ export function StoredChatView({
 					) : null}
 				</View>
 			</ItemBodiesProvider>
-			<ChatLoadState
-				empty={textRows.length === 0}
-				immediate
-				loading={loading}
-			/>
+			<ChatLoadState empty={textRows.length === 0} loading={loading} />
 			{empty && textRows.length === 0 ? <ChatEmptyState /> : null}
 		</View>
 	);
