@@ -128,6 +128,9 @@ def digest(top, rels):
             for k, (c, n, ls) in sorted(buckets.items()):
                 d = hashlib.sha256("\n".join(sorted(ls)).encode("utf-8", "surrogateescape")).hexdigest()[:16]
                 out.write("%s\t%d\t%d\t%s\n" % (k, c, n, d))
+    if os.environ.get("TREE_PATHS"):
+        with open(os.environ["TREE_PATHS"], "w", encoding="utf-8", errors="surrogateescape") as out:
+            out.write("".join(p + "\n" for p in sorted(l.split("\t", 1)[0] for _, l in kept)))
     print(len(kept), sum(n for n, _ in kept), h.hexdigest()[:16], "skipped=%d" % (len(lines) - len(kept)))
 
 

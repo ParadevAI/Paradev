@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # check.sh facts DIR [SKIP..]  on the golden's fork: write DIR/executables, print the trees without SKIP
 # check.sh tree PATH    "<entries> <bytes> <sha256 of every entry>" of one tree, via rootdiff.py beside this file
-# check.sh home-tree PATH  the same for a home, without the caches a box rewrites as it runs
 # check.sh home-again DIR [SKIP..]  on the golden's fork after move.sh: re-read the home, re-copy to the
-#                       drive each bucket that differs, print the buckets and the home as read again
+#                       drive each bucket that differs, print the buckets, the paths the home lost since
+#                       DIR/home.paths was read, and the home as read again
 # check.sh verify DIR   in the converted box's overlay: one "CHECK <name> PASS|FAIL <detail>" per check
 # check.sh new-audit DIR  dpkg --audit lines the golden's own DIR/audit does not have
 set -euo pipefail
@@ -21,19 +21,13 @@ executables() {
 }
 accounts() { awk -F: '{ print "user " $1 " " $3 }' /etc/passwd; awk -F: '{ print "group " $1 " " $3 }' /etc/group; }
 check() { echo "CHECK $1 $2"; }
-HOME_CACHES=(.cache .npm/_cacache .npm/_logs .bun/install/cache .local/state)
-home_tree() {
-	local top="$1"
-	shift
-	echo "$(tree "$top" "${HOME_CACHES[@]/#/$top/}" "$@") uncompared=$(cd "$top" && ls -d "${HOME_CACHES[@]}" 2>/dev/null | paste -sd, -)"
-}
 home_again() {
-	local dir="$1" dh="$SUPERSET_DRIVE_HOME_DIR" s b
+	local dir="$1" dh="$SUPERSET_DRIVE_HOME_DIR" s b again
 	shift
 	local drive_skip=()
 	for s in "$@"; do [[ "$s" == "$H"/* ]] && drive_skip+=("$dh${s#"$H"}"); done
-	TREE_BUCKETS="$dir/home.buckets" home_tree "$H" "$@" > /dev/null
-	TREE_BUCKETS="$dir/drive.buckets" home_tree "$dh" "${drive_skip[@]}" > /dev/null
+	again="$(TREE_BUCKETS="$dir/home.buckets" TREE_PATHS="$dir/home.again.paths" tree "$H" "$@")"
+	TREE_BUCKETS="$dir/drive.buckets" tree "$dh" "${drive_skip[@]}" > /dev/null
 	local differ
 	differ="$(sort "$dir/home.buckets" "$dir/drive.buckets" | uniq -u | cut -f1 | sort -u)"
 	while IFS= read -r b; do
@@ -44,7 +38,8 @@ home_again() {
 			tar -C "$dh" --xattrs --xattrs-include='*' --acls --numeric-owner -xpf -
 	done <<< "$differ"
 	echo "recopied $(printf '%s' "$differ" | paste -sd' ' -)"
-	echo "home $(TREE_BUCKETS="$dir/home.buckets" home_tree "$H" "$@")"
+	echo "lost $(LC_ALL=C comm -23 <(LC_ALL=C sort "$dir/home.paths") <(LC_ALL=C sort "$dir/home.again.paths") | head -3 | paste -sd' ' -)"
+	echo "home $again"
 }
 # Each dpkg --audit line keyed by its section's first line, so a package that moved section is new.
 sections() { awk 'NF == 0 { s = ""; next } s == "" { s = $0 } { print s "\t" $0 }'; }
@@ -58,11 +53,12 @@ case "$1" in
 facts)
 	executables > "$2/executables"
 	dpkg --audit > "$2/audit" 2>&1 || true
-	echo "home $(TREE_BUCKETS="$2/home.buckets" home_tree "$H" "${@:3}")"
-	echo "workspace $(tree "$SUPERSET_WORKSPACE_DIR" "${@:3}")"
+	home="$(TREE_BUCKETS="$2/home.buckets" TREE_PATHS="$2/home.paths" tree "$H" "${@:3}")"
+	workspace="$(tree "$SUPERSET_WORKSPACE_DIR" "${@:3}")"
+	echo "home $home"
+	echo "workspace $workspace"
 	;;
 tree) tree "$2" ;;
-home-tree) home_tree "$2" ;;
 home-again) home_again "$2" "${@:3}" ;;
 new-audit) new_audit "$2" ;;
 verify)

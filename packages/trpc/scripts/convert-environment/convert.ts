@@ -150,6 +150,8 @@ export async function goldenFacts(box: string, skip: readonly string[]) {
 		audit: await download(box, `${TMP}/audit`),
 		homeBuckets: (await download(box, `${TMP}/home.buckets`)).toString(),
 		home: trees.home,
+		/** Paths of the first read the home no longer had when read again after the move. */
+		homeLost: "",
 		workspace: trees.workspace,
 	};
 }
@@ -299,6 +301,7 @@ export async function moveOnto(
 		...facts,
 		home: again.home,
 		homeBuckets: (await download(src, `${TMP}/home.buckets`)).toString(),
+		homeLost: again.lost ?? "",
 	};
 	await mustRun(
 		src,
@@ -350,14 +353,11 @@ export async function checkOnFork(
 	await upload(chk, "/root/check/audit", facts.audit);
 	await upload(chk, "/root/check/accounts", args.accounts);
 	await upload(chk, "/root/check/dropped", args.dropped);
-	const tree = async (path: string, env = "", kind = "tree") =>
-		(
-			await mustRun(chk, `${env}bash /root/check/check.sh ${kind} ${path}`)
-		).trim();
+	const tree = async (path: string, env = "") =>
+		(await mustRun(chk, `${env}bash /root/check/check.sh tree ${path}`)).trim();
 	const home = await tree(
 		SANDBOX_PATHS.driveHome,
 		"TREE_BUCKETS=/root/check/home.buckets ",
-		"home-tree",
 	);
 	const workspace = await tree(SANDBOX_PATHS.driveWorkspace);
 	const hostReadyMs = await boot(chk, base.conf);
@@ -377,11 +377,13 @@ export async function checkOnFork(
 		`${golden !== undefined && digestOf(golden) === digestOf(box) ? "PASS" : "FAIL"} ${box} of ${golden ?? "?"} (entries bytes digest)`;
 	Object.assign(printed, {
 		"host-ready": `${hostUp.trim() && hostReadyMs <= HOST_READY_LIMIT_MS ? "PASS" : "FAIL"} ${(hostReadyMs / 1000).toFixed(0)} s${hostUp.trim() ? "" : ", host-service not running"}`,
-		home: `${same(facts.home, home)}${
-			digestOf(facts.home) === digestOf(home)
-				? ""
-				: ` differs in ${bucketDiff(facts.homeBuckets, await mustRun(chk, "cat /root/check/home.buckets"))}`
-		}`,
+		home: facts.homeLost
+			? `FAIL lost on the source during the move: ${facts.homeLost}`
+			: `${same(facts.home, home)}${
+					digestOf(facts.home) === digestOf(home)
+						? ""
+						: ` differs in ${bucketDiff(facts.homeBuckets, await mustRun(chk, "cat /root/check/home.buckets"))}`
+				}`,
 		workspace: same(facts.workspace, workspace),
 	});
 	const checks = CHECK_NAMES.map((checkName) => {
