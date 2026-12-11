@@ -2,7 +2,7 @@
 title: "How to Run Codex CLI Sessions in Parallel: Terminal Workspace, Cloud Chats, and Remote Control"
 description: "Run several Codex CLI sessions at once with worktrees, the terminal workspace, codex --cloud, and /rc, or side by side in Paradev."
 date: 2026-11-20
-lastUpdated: 2026-12-04
+lastUpdated: 2026-12-11
 type: "tutorial"
 competitors:
   - codex
@@ -11,7 +11,9 @@ keywords:
   - codex cli parallel sessions
   - codex cli 0.171.0
   - codex cli 0.174.0
+  - codex cli 0.175.0
   - codex --cloud
+  - codex exec --cloud
   - codex cloud tasks
   - codex terminal workspace
   - codex remote control
@@ -21,7 +23,7 @@ keywords:
   - run codex in parallel
 ---
 
-To run several Codex CLI sessions in parallel, give each task its own Git worktree and branch and start one `codex` session in each. From Codex CLI 0.171.0, the terminal workspace is on by default: `/agents` opens the agent command center, `/side` opens a side chat, and the sidebar lists each subagent with its status. `/rc` turns on remote control so a paired device can reach sessions on your computer. From Codex CLI 0.174.0, `codex --cloud` starts a chat that runs in Codex Cloud, and `/agents` lists local and Cloud tasks together. In Paradev, create one workspace per task with Codex as the agent, or run `paradev ws create` with `--agent codex` and a `--prompt` once per task ([full commands below](#run-parallel-codex-sessions-in-paradev)). Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+To run several Codex CLI sessions in parallel, give each task its own Git worktree and branch and start one `codex` session in each. From Codex CLI 0.171.0, the terminal workspace is on by default: `/agents` opens the agent command center, `/side` opens a side chat, and the sidebar lists each subagent with its status. `/rc` turns on remote control so a paired device can reach sessions on your computer. From Codex CLI 0.174.0, `codex --cloud` starts a chat that runs in Codex Cloud, and `/agents` lists local and Cloud tasks together. From Codex CLI 0.175.0, `codex exec --cloud` submits a Cloud task from a script. In Paradev, create one workspace per task with Codex as the agent, or run `paradev ws create` with `--agent codex` and a `--prompt` once per task ([full commands below](#run-parallel-codex-sessions-in-paradev)). Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
 
 ## What shipped
 
@@ -127,6 +129,29 @@ The same release makes `/agents` list local and Cloud tasks together, with **Sho
 
 Use Cloud chats for tasks you want to run while your computer is off or busy. Keep local sessions in worktrees for work that needs your local services, files outside the repository, or tools that are only on your machine.
 
+## Cloud tasks from scripts with `codex exec --cloud`
+
+OpenAI released [Codex CLI 0.175.0](https://github.com/openai/codex/releases/tag/rust-v0.175.0) on December 9, 2026. Its release notes say: "Run Cloud tasks from scripts with `codex exec --cloud`, resume existing Cloud threads, and stream results as JSON." `codex --cloud` opens an interactive chat; `codex exec --cloud` sends one prompt, waits for the reply, and exits, so a shell loop or a CI job can start several Cloud tasks without a terminal UI for each.
+
+```bash
+npm install -g @openai/codex@0.175.0
+codex exec --cloud --env ENV_ID "Find and fix the flaky tests in the payments suite"
+codex exec --cloud --json "Update the changelog for the last release" > changelog-task.jsonl
+codex exec resume --cloud THREAD_ID "Also cover the retry path"
+```
+
+Per the [pull request](https://github.com/openai/codex/pull/65586), the command uses your saved ChatGPT login. `--env` starts the task in a saved Cloud environment; without it, Codex infers the project from the GitHub origin of the working directory. A resumed thread keeps its saved environment and model, so `--env` and `--model` are rejected there. The run exits with an error if the Cloud thread needs an approval or an answer from you, so give scripted tasks prompts that can finish without one.
+
+To start a batch, call it once per task and send each to the background:
+
+```bash
+codex exec --cloud --env ENV_ID --json "Add regression tests for the input parser" > parser.jsonl &
+codex exec --cloud --env ENV_ID --json "Move the billing logic into one module" > billing.jsonl &
+wait
+```
+
+The same release removed the older `codex cloud` and `codex apply` commands. Its notes say: "Use `codex exec --cloud` for non-interactive Cloud runs." Per the [removal pull request](https://github.com/openai/codex/pull/65173), Codex now rejects `cloud` and `apply` as the first word of a command, so an old script fails with an error and does not start a session with "cloud" as its prompt. Replace `codex cloud exec` in scripts with `codex exec --cloud`.
+
 ## Remote control with `/rc`
 
 Type `/rc` (or `/remote`) in the Codex terminal UI. Per the [pull request](https://github.com/openai/codex/pull/62121), the menu turns remote control on or off for the local background server and saves the choice for the next restart. Once it is on, **Add device** shows a pairing code. The actions apply to local sessions only, even if you open the menu while viewing a cloud session.
@@ -188,6 +213,10 @@ Released on November 20, 2026, it turns the terminal workspace on by default, ad
 ### What is `codex --cloud`?
 
 Added in Codex CLI 0.174.0 on December 4, 2026, it starts an interactive Codex chat that runs in Codex Cloud. `--env <ENV_ID>` picks the Cloud environment, and `codex resume --cloud` reopens a Cloud chat. `/agents` then lists your local and Cloud tasks in one place.
+
+### What replaced `codex cloud exec`?
+
+`codex exec --cloud`. Codex CLI 0.175.0, released on December 9, 2026, removed the `codex cloud` and `codex apply` commands. `codex exec --cloud "task"` submits one Cloud task and exits, `--env <ENV_ID>` picks the environment, `--json` streams the result as JSON, and `codex exec resume --cloud <THREAD_ID>` continues a Cloud thread.
 
 ### Should I use Codex Cloud chats or a Paradev cloud workspace?
 

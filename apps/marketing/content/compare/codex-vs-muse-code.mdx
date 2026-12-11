@@ -32,7 +32,7 @@ Facts were checked against OpenAI's and Meta's own docs on October 13, 2026.
 | **Subagents** | Yes, with an `/agents` view | On by default, up to 8 agents per tree counting the root (raisable to 64) |
 | **Multi-agent runs** | Subagents | Workflows run teams of subagents in parallel or in stages |
 | **Worktrees** | On by default | Muse-managed worktree per subagent |
-| **Cloud** | `codex cloud` tasks, from ChatGPT Plus up | None listed |
+| **Cloud** | `codex --cloud` tasks, from ChatGPT Plus up | None listed |
 | **Headless** | `codex exec`, Codex SDK, GitHub Action | `muse exec`, `muse serve`, TypeScript and Python SDKs |
 | **Extensions** | MCP, hooks, skills, plugins | MCP, 17 hook events, imports Claude and Codex skills and Claude plugins |
 | **Platforms** | macOS, Linux, Windows | macOS and Windows installers; docs also describe Linux |
@@ -41,7 +41,7 @@ Facts were checked against OpenAI's and Meta's own docs on October 13, 2026.
 
 ## What Is Codex CLI?
 
-OpenAI calls Codex CLI a "lightweight coding agent that runs in your terminal." It is open source under Apache-2.0. The latest stable release is 0.162.1, and the default model is GPT-6.1 Sol. Codex runs subagents, and worktrees have been on by default since 0.156. It has an `/agents` view, voice input, and `codex cloud` for cloud tasks. For automation there is `codex exec`, the Codex SDK, and a GitHub Action, plus MCP, hooks, skills, and plugins. It is included in every ChatGPT plan, from Free up; cloud features start at Plus. With an API key you get the CLI, SDK, and IDE extension at API rates, but no cloud features.
+OpenAI calls Codex CLI a "lightweight coding agent that runs in your terminal." It is open source under Apache-2.0. The latest stable release is 0.162.1, and the default model is GPT-6.1 Sol. Codex runs subagents, and worktrees have been on by default since 0.156. It has an `/agents` view, voice input, and `codex --cloud` for cloud tasks. For automation there is `codex exec`, the Codex SDK, and a GitHub Action, plus MCP, hooks, skills, and plugins. It is included in every ChatGPT plan, from Free up; cloud features start at Plus. With an API key you get the CLI, SDK, and IDE extension at API rates, but no cloud features.
 
 ## What Is Muse Code?
 
@@ -63,7 +63,7 @@ Muse Code is stronger at structured multi-agent runs inside one session: subagen
 
 ### Cloud and Mobile
 
-Codex has cloud tasks with `codex cloud` on ChatGPT Plus and above, and the ChatGPT iOS app can pair with a computer running the ChatGPT desktop app to start, steer, and review Codex tasks. Meta lists no cloud tasks or desktop app for Muse Code.
+Codex has cloud tasks with `codex --cloud` on ChatGPT Plus and above, and the ChatGPT iOS app can pair with a computer running the ChatGPT desktop app to start, steer, and review Codex tasks. Meta lists no cloud tasks or desktop app for Muse Code.
 
 ### Moving Between Them
 
