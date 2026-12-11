@@ -71,6 +71,7 @@ export function activeTerminal({
 		if (
 			rows.some((row) => row.terminalId === candidate) ||
 			(stored && candidate !== autoPicked) ||
+			stored === null ||
 			(settling && stored !== false)
 		) {
 			return candidate;

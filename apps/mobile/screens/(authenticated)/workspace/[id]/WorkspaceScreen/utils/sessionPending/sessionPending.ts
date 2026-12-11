@@ -1,8 +1,7 @@
 /**
- * A cloud session the box does not list yet, while the box is still settling
- * after a wake and the API keeps it as a chat or has not answered. Once the box
- * has settled its list wins, as desktop stops waiting on stored chats once the
- * host answers.
+ * A cloud session the box does not list yet, while the API has not answered,
+ * or while a woken box settles and the API keeps it as a chat. Once the box
+ * has settled and the API has answered, the box's list wins.
  */
 export function sessionPending(state: {
 	cloud: boolean;
@@ -14,9 +13,8 @@ export function sessionPending(state: {
 }): boolean {
 	return (
 		state.cloud &&
-		state.settling &&
 		state.sessionId !== null &&
 		!state.listed &&
-		state.stored !== false
+		(state.stored === null || (state.settling && state.stored))
 	);
 }

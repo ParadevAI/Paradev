@@ -88,9 +88,9 @@ test("the remembered tab is kept while a woken box settles and the API's chats a
 	).toBe("older-chat");
 });
 
-test("once the box has settled, its list wins over an unanswered API", () => {
+test("the remembered tab is kept on an awake box until the API answers", () => {
 	expect(activeTerminal({ ...listedBox, storedChats: null })).toBe(
-		"newest-chat",
+		"older-chat",
 	);
 });
 

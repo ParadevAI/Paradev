@@ -21,8 +21,14 @@ test("a session the API does not keep is not pending", () => {
 	expect(sessionPending({ ...settlingUnlisted, stored: false })).toBe(false);
 });
 
-test("once the box has settled, its list wins over an unanswered API", () => {
-	expect(sessionPending({ ...settlingUnlisted, settling: false })).toBe(false);
+test("an unlisted session is pending on an awake box until the API answers", () => {
+	expect(sessionPending({ ...settlingUnlisted, settling: false })).toBe(true);
+});
+
+test("once the box has settled and the API has answered, the box's list wins", () => {
+	expect(
+		sessionPending({ ...settlingUnlisted, settling: false, stored: true }),
+	).toBe(false);
 });
 
 test("a session the box lists is settled", () => {
