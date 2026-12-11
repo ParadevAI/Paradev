@@ -1386,6 +1386,8 @@ export const workspacesRouter = router({
 					};
 					trackTerminalAgentLaunched(ctx, chainAgent.config, {
 						workspaceId: workspaceRow.id,
+						model: soleLaunch?.model,
+						effort: soleLaunch?.effort,
 					});
 				}
 			}
