@@ -49,12 +49,16 @@ mount_upper_fs() {
 	mount -o noatime,nodelalloc "$(losetup --direct-io=on --find --show "$IMAGE")" "$UPPER_FS"
 }
 
+# The firewall's CA is new each session, and the platform writes it into the
+# trust store on the lower; a copy in the upper keeps the last session's CA.
+TRUST_STORE="/etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/java/cacerts /etc/pki/ca-trust"
+
 # Before the overlay is mounted: platform paths always come from the lower, so
 # drop what in the upper would hide them (a copy, a whiteout, an opaque
 # parent); and /tmp starts empty on every boot.
 prepare_upper() {
 	retire_tmp "$1"
-	printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $SUPERSET_OVERLAY_SHARED_DIRS | python3 -I -c '
+	printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $TRUST_STORE $SUPERSET_OVERLAY_SHARED_DIRS | python3 -I -c '
 import base64, os, shutil, sys
 upper, tools, home, workspace = sys.argv[1:]
 paths = list(filter(None, sys.stdin.read().split("\n")))

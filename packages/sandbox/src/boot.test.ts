@@ -288,6 +288,52 @@ mv() { return 1; }`),
 		);
 	});
 
+	test("a wake drops the upper's copy of the trust store, so the firewall's new CA comes from the lower", () => {
+		const start = overlayRoot.indexOf("TRUST_STORE=");
+		const end = overlayRoot.indexOf("\n# A large /tmp", start);
+		const prepareUpper = overlayRoot
+			.slice(start, end)
+			.replace("os.setxattr(", "(lambda *_: None)(");
+		const fs = mkdtempSync(join(tmpdir(), "ovl-trust-store-"));
+		const upper = join(fs, "upper");
+		for (const file of [
+			"etc/ssl/certs/ca-certificates.crt",
+			"etc/ssl/certs/java/cacerts",
+			"etc/pki/ca-trust/source/blocklist/vercel-untrusted-roots.pem",
+			"etc/ssl/certs/my-company-ca.pem",
+		]) {
+			mkdirSync(join(upper, file, ".."), { recursive: true });
+			writeFileSync(join(upper, file), "x");
+		}
+		mkdirSync(join(fs, "bundle/current"), { recursive: true });
+		writeFileSync(join(fs, "bundle/current/tools.tsv"), "");
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\nretire_tmp() { :; }\n${prepareUpper}\nprepare_upper "$UPPER"`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					UPPER: upper,
+					SUPERSET_BUNDLE_ROOT: join(fs, "bundle"),
+					SUPERSET_USER_HOME: "/home/ubuntu",
+					SUPERSET_WORKSPACE_DIR: "/workspace",
+					SUPERSET_OVERLAY_SHARED_DIRS: "/etc/superset /etc/codex",
+				},
+				encoding: "utf8",
+			},
+		);
+		expect(result.status).toBe(0);
+		expect(readdirSync(join(upper, "etc/ssl/certs")).sort()).toEqual([
+			"java",
+			"my-company-ca.pem",
+		]);
+		expect(readdirSync(join(upper, "etc/ssl/certs/java"))).toEqual([]);
+		expect(existsSync(join(upper, "etc/pki/ca-trust"))).toBe(false);
+	});
+
 	const rootfsPass = () => {
 		const start = boot.indexOf("installed=");
 		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);
