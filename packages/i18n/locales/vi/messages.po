@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# đang chờ} other {# đang chờ}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, other {# người}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, other {# cổng đang chạy trong không gian làm việc đám mây này}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {Đã chọn # dự án.} other {Đã chọn # dự án.}}"
@@ -4762,9 +4758,6 @@ msgstr "Chọn khi nào Paradev báo cho bạn."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Chọn nơi mở tác nhân được khởi chạy từ bình luận, chế độ thiết kế và Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Chọn những cổng cần chuyển tiếp đến máy tính này."
 
 msgid "CI failed"
 msgstr "CI thất bại"
@@ -9887,9 +9880,6 @@ msgstr "Tiến"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Chuyển tiếp"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Chuyển tiếp để mở trong trình duyệt trên máy tính này."
 
 msgid "Forward ports to this computer"
 msgstr "Chuyển tiếp cổng đến máy tính này"
@@ -16313,12 +16303,6 @@ msgstr "Mô hình phổ biến"
 msgid "Port"
 msgstr "Cổng"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "Cổng {portNumber} ở localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "Cổng {portNumber} đang chạy trong không gian làm việc đám mây này"
-
 msgid "Port label"
 msgstr "Nhãn cổng"
 
@@ -19928,9 +19912,6 @@ msgstr "Chỉ hiện mục đang mở"
 
 msgid "Show original"
 msgstr "Xem bản gốc"
-
-msgid "Show ports"
-msgstr "Hiện các cổng"
 
 msgid "Show pull request list"
 msgstr "Hiện danh sách pull request"

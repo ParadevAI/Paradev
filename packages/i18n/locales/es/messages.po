@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# pendiente} other {# pendientes}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# persona} other {# personas}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {# puerto se está ejecutando en este espacio de trabajo en la nube} other {# puertos se están ejecutando en este espacio de trabajo en la nube}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# proyecto seleccionado.} other {# proyectos seleccionados.}}"
@@ -4762,9 +4758,6 @@ msgstr "Elige cuándo te avisa Paradev."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Elige dónde se abren los agentes iniciados desde comentarios, el modo de diseño y Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Elige cuáles reenviar a este equipo."
 
 msgid "CI failed"
 msgstr "CI falló"
@@ -9887,9 +9880,6 @@ msgstr "Adelante"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Reenviar"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Reenvíalo para abrirlo en un navegador de este equipo."
 
 msgid "Forward ports to this computer"
 msgstr "Reenviar puertos a este equipo"
@@ -16313,12 +16303,6 @@ msgstr "Modelos populares"
 msgid "Port"
 msgstr "Puerto"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "El puerto {portNumber} está en localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "El puerto {portNumber} se está ejecutando en este espacio de trabajo en la nube"
-
 msgid "Port label"
 msgstr "Etiqueta del puerto"
 
@@ -19928,9 +19912,6 @@ msgstr "Mostrar elementos abiertos"
 
 msgid "Show original"
 msgstr "Ver el original"
-
-msgid "Show ports"
-msgstr "Mostrar puertos"
 
 msgid "Show pull request list"
 msgstr "Mostrar la lista de pull requests"
