@@ -12,6 +12,7 @@ import {
 } from "@/screens/(authenticated)/workspace/[id]/utils/pullRequest";
 import { useAttentionLabel } from "../../hooks/useAttentionLabel";
 import type { CloudPullRequest } from "../../hooks/useCloudPullRequests";
+import { cloudRepoIconUrl, repoShortName } from "../../utils/buildCloudSection";
 import { cloudRowAttention, isCloudRowUnread } from "../../utils/rowAttention";
 import { WorkspaceRowFrame } from "../WorkspaceRowFrame";
 import { WorkspaceStatus } from "../WorkspaceStatus";
@@ -77,7 +78,6 @@ export function CloudWorkspaceRow({
 	};
 	const owner = row.createdBy;
 	const isMine = owner !== null && owner.userId === viewerId;
-	const [repoOwner, repoName] = repoFullName?.split("/") ?? [];
 	const prStatus = pullRequest
 		? PULL_REQUEST_STATUS[pullRequestStatus(pullRequest)]
 		: null;
@@ -99,10 +99,8 @@ export function CloudWorkspaceRow({
 			avatar={
 				showRepo
 					? {
-							name: repoName ?? name,
-							iconUrl: repoOwner
-								? `https://github.com/${repoOwner}.png?size=64`
-								: null,
+							name: repoFullName ? repoShortName(repoFullName) : name,
+							iconUrl: repoFullName ? cloudRepoIconUrl(repoFullName) : null,
 						}
 					: null
 			}

@@ -85,13 +85,15 @@ export function WorkspaceRowFrame({
 			ph-label={phLabel}
 		>
 			{bar && inGroup ? <GroupBar span={bar} /> : null}
-			{avatar ? (
+			{avatar || !card ? (
 				<View className="size-6 items-center justify-center">
-					<ProjectAvatar
-						name={avatar.name}
-						iconUrl={avatar.iconUrl}
-						size={20}
-					/>
+					{avatar ? (
+						<ProjectAvatar
+							name={avatar.name}
+							iconUrl={avatar.iconUrl}
+							size={20}
+						/>
+					) : null}
 				</View>
 			) : null}
 			<View className="min-w-0 flex-1 flex-row items-center gap-1.5">
