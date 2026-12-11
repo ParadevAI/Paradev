@@ -20681,6 +20681,9 @@ msgstr "Bu terminalin son bağlamıyla yeni bir ajan oturumu başlatır. Çalı�
 msgid "Start a new chat"
 msgstr "Yeni sohbet başlat"
 
+msgid "Start a new workspace from {branch}"
+msgstr "{branch} dalından yeni bir çalışma alanı başlat"
+
 msgid "Start a session"
 msgstr "Bir oturum başlat"
 
@@ -22665,8 +22668,8 @@ msgstr "Bu çalışma alanı taşındı"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Bu çalışma alanı kaydı hâlâ var, ancak worktree klasörü artık bu host'ta değil. Terminaller ve dosya eylemleri kullanılamıyor."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "Bu çalışma alanının dosyaları artık mevcut değil, bu yüzden yeniden başlatılamaz. Kaldırmak için arşivleyin."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "Bu çalışma alanının dosyaları korunamadı, bu yüzden yeniden başlatılamaz."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "Bu çalışma alanının ana makinesi henüz dosya değişikliklerini geri alamıyor."
@@ -24528,6 +24531,9 @@ msgstr "Çalışma alanı ayrıntıları"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Orca'daki çalışma alanı ayrıntıları; sabitlemeler, yorumlar ve bağlı issue'lar gibi"
+
+msgid "Workspace files are gone"
+msgstr "Çalışma alanı dosyaları artık yok"
 
 msgid "Workspace ID copied"
 msgstr "Çalışma alanı kimliği kopyalandı"

@@ -20681,6 +20681,9 @@ msgstr "Start een nieuwe agentsessie met de recente context van deze terminal. D
 msgid "Start a new chat"
 msgstr "Nieuwe chat starten"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Nieuwe werkruimte starten vanaf {branch}"
+
 msgid "Start a session"
 msgstr "Sessie starten"
 
@@ -22665,8 +22668,8 @@ msgstr "Deze werkruimte is verplaatst"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Dit werkruimterecord bestaat nog, maar de worktree-map staat niet meer op deze host. Terminals en bestandsacties zijn niet beschikbaar."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "De bestanden van deze werkruimte zijn niet meer beschikbaar, dus hij kan niet opnieuw starten. Archiveer hem om hem te verwijderen."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "De bestanden van deze werkruimte konden niet worden bewaard, dus hij kan niet opnieuw starten."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "De host van deze werkruimte kan bestandswijzigingen nog niet ongedaan maken."
@@ -24528,6 +24531,9 @@ msgstr "Werkruimtedetails"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Werkruimtegegevens in Orca, zoals pins, opmerkingen en gekoppelde issues"
+
+msgid "Workspace files are gone"
+msgstr "De bestanden van de werkruimte zijn weg"
 
 msgid "Workspace ID copied"
 msgstr "Werkruimte-ID gekopieerd"

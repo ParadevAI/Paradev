@@ -46,7 +46,7 @@ export function WorkspaceHostGate({
 				/>
 			) : null}
 			{cloudRow && filesGone(cloudRow) ? (
-				<CloudWorkspaceFilesGoneBanner />
+				<CloudWorkspaceFilesGoneBanner row={cloudRow} />
 			) : null}
 			{shownNotStarted ? (
 				<CloudWorkspaceNotStartedBanner

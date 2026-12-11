@@ -20681,6 +20681,9 @@ msgstr "このターミナルの直近のコンテキストを引き継いで、
 msgid "Start a new chat"
 msgstr "新しいチャットを開始"
 
+msgid "Start a new workspace from {branch}"
+msgstr "{branch} から新しいワークスペースを開始"
+
 msgid "Start a session"
 msgstr "セッションを開始"
 
@@ -22665,8 +22668,8 @@ msgstr "このワークスペースは移動しました"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "このワークスペースの記録は残っていますが、ワークツリーフォルダはこのホスト上にありません。ターミナルとファイル操作は利用できません。"
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "このワークスペースのファイルは利用できなくなったため、再び起動できません。アーカイブして削除してください。"
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "このワークスペースのファイルを保持できなかったため、再度起動できません。"
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "このワークスペースのホストはまだファイルの変更を取り消せません。"
@@ -24528,6 +24531,9 @@ msgstr "ワークスペースの詳細"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Orca 内のワークスペース情報（ピン留め、コメント、リンクされた課題など）"
+
+msgid "Workspace files are gone"
+msgstr "ワークスペースのファイルが失われました"
 
 msgid "Workspace ID copied"
 msgstr "ワークスペースIDをコピーしました"

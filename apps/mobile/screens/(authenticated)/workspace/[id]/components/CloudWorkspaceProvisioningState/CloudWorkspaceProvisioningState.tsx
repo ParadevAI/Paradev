@@ -21,6 +21,7 @@ import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { cn } from "@/lib/utils";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
+import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 
 /**
  * A warm sandbox is up in a second or two; the first ones after an image
@@ -53,6 +54,13 @@ export function CloudWorkspaceProvisioningState({
 
 	if (isArchivedCloudWorkspaceStatus(cloud.status)) {
 		return <CloudWorkspaceArchivedState cloud={cloud} />;
+	}
+	if (
+		cloud.status === "failed" &&
+		(cloud.failureReason === "snapshot_expired" ||
+			cloud.failureReason === "sandbox_gone")
+	) {
+		return <CloudWorkspaceFilesGoneState cloud={cloud} />;
 	}
 	if (cloud.status === "failed") {
 		return <CloudWorkspaceFailedState cloud={cloud} />;
@@ -162,6 +170,44 @@ function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
 				<Trans>Nothing is running. Archive it and create a new one.</Trans>
 			</Text>
+			<ArchiveWorkspaceButton workspaceId={cloud.id} />
+		</Frame>
+	);
+}
+
+function CloudWorkspaceFilesGoneState({ cloud }: { cloud: CloudWorkspaceRow }) {
+	const { t } = useLingui();
+	const create = useCreateCloudWorkspace();
+	const { branch } = cloud;
+
+	return (
+		<Frame icon={AlertCircle} iconClassName="text-destructive">
+			<Heading
+				title={t({ message: "Workspace files are gone" })}
+				name={cloud.name}
+			/>
+			<BranchLine branch={branch} />
+			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
+				<Trans>
+					This workspace's files could not be kept, so it can't start again.
+				</Trans>
+			</Text>
+			<Button
+				disabled={create.isPending}
+				onPress={() =>
+					create.mutate({
+						branch,
+						environmentId: cloud.environmentId,
+						agent: null,
+						model: null,
+						effort: null,
+						attachmentFileIds: [],
+						message: { text: "", attachments: [] },
+					})
+				}
+			>
+				<Text>{t({ message: `Start a new workspace from ${branch}` })}</Text>
+			</Button>
 			<ArchiveWorkspaceButton workspaceId={cloud.id} />
 		</Frame>
 	);

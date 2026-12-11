@@ -20681,6 +20681,9 @@ msgstr "이 터미널의 최근 컨텍스트를 넘겨받아 새 에이전트 �
 msgid "Start a new chat"
 msgstr "새 채팅 시작"
 
+msgid "Start a new workspace from {branch}"
+msgstr "{branch}에서 새 워크스페이스 시작"
+
 msgid "Start a session"
 msgstr "세션 시작"
 
@@ -22665,8 +22668,8 @@ msgstr "이 워크스페이스를 옮겼습니다"
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "이 워크스페이스 기록은 남아 있지만, worktree 폴더가 이 호스트에 더 이상 없습니다. 터미널과 파일 작업을 사용할 수 없습니다."
 
-msgid "This workspace's files are no longer available, so it can't start again. Archive it to remove it."
-msgstr "이 워크스페이스의 파일을 더 이상 사용할 수 없어 다시 시작할 수 없습니다. 보관하여 제거하세요."
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "이 워크스페이스의 파일을 보존할 수 없어 다시 시작할 수 없습니다."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "이 워크스페이스의 호스트는 아직 파일 변경을 실행 취소할 수 없습니다."
@@ -24528,6 +24531,9 @@ msgstr "워크스페이스 세부 정보"
 
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Orca의 워크스페이스 정보(고정, 댓글, 연결된 이슈 등)"
+
+msgid "Workspace files are gone"
+msgstr "워크스페이스 파일이 사라졌습니다"
 
 msgid "Workspace ID copied"
 msgstr "워크스페이스 ID 복사됨"
