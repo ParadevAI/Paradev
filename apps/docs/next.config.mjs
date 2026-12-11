@@ -22,6 +22,59 @@ const withMDX = createMDX();
 const DOCS_PAGE_PATH =
 	"(?!api/|mcp$|og/|ingest|monitoring|_next/|llms\\.mdx|\\.well-known/)[^.]+";
 
+const isProduction = process.env.NODE_ENV === "production";
+
+const contentSecurityPolicy = [
+	"default-src 'self'",
+	"base-uri 'self'",
+	[
+		"connect-src 'self'",
+		"https://*.ingest.sentry.io",
+		"https://*.sentry.io",
+		"https://us.posthog.com",
+		"https://cloudflareinsights.com",
+		!isProduction && "ws:",
+		!isProduction && "wss:",
+	]
+		.filter(Boolean)
+		.join(" "),
+	"font-src 'self' data:",
+	"form-action 'self'",
+	"frame-ancestors 'self'",
+	"frame-src https://www.youtube.com",
+	"img-src 'self' data: blob: https:",
+	"media-src 'self'",
+	"object-src 'none'",
+	[
+		"script-src 'self' 'unsafe-inline'",
+		"https://static.cloudflareinsights.com",
+		!isProduction && "'unsafe-eval'",
+	]
+		.filter(Boolean)
+		.join(" "),
+	"style-src 'self' 'unsafe-inline'",
+	"worker-src 'self' blob:",
+].join("; ");
+
+const securityHeaders = [
+	{ key: "Content-Security-Policy", value: contentSecurityPolicy },
+	{ key: "X-Content-Type-Options", value: "nosniff" },
+	{ key: "X-Frame-Options", value: "SAMEORIGIN" },
+	{ key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+	{
+		key: "Permissions-Policy",
+		value: "camera=(), microphone=(), geolocation=()",
+	},
+	...(isProduction
+		? [
+				{
+					key: "Strict-Transport-Security",
+					value: "max-age=31536000; includeSubDomains",
+				},
+			]
+		: []),
+];
+
 /** @type {import('next').NextConfig} */
 const config = {
 	reactStrictMode: true,
@@ -130,6 +183,10 @@ const config = {
 	async headers() {
 		// Keep raw markdown surfaces out of the index (they duplicate rendered pages).
 		return [
+			{
+				source: "/(.*)",
+				headers: securityHeaders,
+			},
 			{
 				source: "/:path*.mdx",
 				headers: [{ key: "X-Robots-Tag", value: "noindex" }],
