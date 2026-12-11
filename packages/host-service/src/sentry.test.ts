@@ -6,6 +6,7 @@ import {
 	captureConsoleAsBoxLogs,
 	hostSazabiLogs,
 	hostSentryOptions,
+	structureBoxLogLine,
 } from "./sentry";
 
 const DSN = "https://public@o0.ingest.sentry.io/0";
@@ -48,7 +49,10 @@ describe("hostSentryOptions", () => {
 		).toEqual({
 			level: "info",
 			message: "[sandbox] intake: [redacted]",
-			attributes: { "sentry.origin": "auto.log.console" },
+			attributes: {
+				"sentry.origin": "auto.log.console",
+				"log.component": "sandbox",
+			},
 		});
 	});
 
@@ -164,6 +168,7 @@ describe("hostSentryOptions", () => {
 		expect(Buffer.byteLength(String(sent?.message))).toBe(2_048);
 		expect(sent?.attributes).toEqual({
 			"sentry.origin": "auto.log.console",
+			"log.component": "git",
 			"sentry.message.template": "[git] fetch failed: {}",
 			"sentry.message.parameter.0": "[redacted]",
 			"sentry.message.parameter.1": 7,
@@ -200,12 +205,17 @@ describe("captureConsoleAsBoxLogs", () => {
 		});
 		target.warn("[git] push failed:", error);
 		target.log("[host-service] listening on %d", 3000);
+		target.error("[host-service] uncaughtException — staying up");
 		expect(printed[0]?.[1]).toBe(error);
 		expect(sent[0]?.[0]).toBe("warn");
 		expect(sent[0]?.[1]).toStartWith("[git] push failed: Error\n    at ");
 		expect(sent[0]?.[1]).not.toContain("customer-output");
 		expect(sent[0]?.[1]).not.toContain("git push");
 		expect(sent[1]).toEqual(["info", "[host-service] listening on 3000"]);
+		expect(sent[2]).toEqual([
+			"error",
+			"[host-service] uncaughtException — staying up",
+		]);
 	});
 
 	it("keeps a failed send away from the caller and prints one line instead", () => {
@@ -244,19 +254,20 @@ describe("box log pipeline", () => {
 				flush: async () => true,
 			}),
 		});
-		const copies: string[] = [];
-		client.on(
-			"afterCaptureLog",
-			(log) => void copies.push(String(log.message)),
-		);
+		const copies: Sentry.Log[] = [];
+		client.on("afterCaptureLog", (log) => void copies.push(log));
 		const scope = new Sentry.Scope();
 		scope.setClient(client);
 		Sentry.logger.info(
-			`[tunnel] secret ${env.HOST_SERVICE_SECRET}`,
+			`[tunnel] secret ${env.HOST_SERVICE_SECRET}\n    at connect (/srv/${env.HOST_SERVICE_SECRET}.js:1:1)`,
 			{},
 			{ scope },
 		);
-		expect(copies).toEqual(["[tunnel] secret [redacted]"]);
+		expect(copies[0]?.message).toBe("[tunnel] secret [redacted]");
+		expect(copies[0]?.attributes).toMatchObject({
+			"log.component": "tunnel",
+			"exception.stacktrace": "    at connect (/srv/[redacted].js:1:1)",
+		});
 	});
 });
 
@@ -270,6 +281,33 @@ describe("boxLogSend", () => {
 		).toEqual(["a", "b", "box.logs.capped", null]);
 		now += 60 * 60_000;
 		expect(line("e")?.message).toBe("e");
+	});
+});
+
+describe("structureBoxLogLine", () => {
+	it("lifts the leading tag into log.component and keeps the message", () => {
+		const message =
+			"[host-service] starting (org, port, NODE_ENV): org-1 4879 production";
+		expect(structureBoxLogLine(message)).toEqual({
+			message,
+			attributes: { "log.component": "host-service" },
+		});
+	});
+
+	it("moves the stack frames into exception.stacktrace and keeps the error's first line", () => {
+		expect(
+			structureBoxLogLine(
+				"[sandbox] could not fetch a plugin tree (plugin): admin Error [TRPCClientError]: fetch failed\n    at TRPCClientError.from (file:///host-service.js:1:2)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+			),
+		).toEqual({
+			message:
+				"[sandbox] could not fetch a plugin tree (plugin): admin Error [TRPCClientError]: fetch failed",
+			attributes: {
+				"log.component": "sandbox",
+				"exception.stacktrace":
+					"    at TRPCClientError.from (file:///host-service.js:1:2)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+			},
+		});
 	});
 });
 
