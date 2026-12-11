@@ -17,6 +17,7 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
+import { getSandboxAccess } from "@/lib/sandbox-access";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
@@ -51,13 +52,13 @@ export function NewSessionSheet() {
 	const theme = useTheme();
 	const queryClient = useQueryClient();
 	const resolveAcpChatEnabled = useResolveAcpChatEnabled();
-	const { workspace, host, isResolving } = useWorkspaceHost(id ?? null);
+	const { workspace, host, cloud, isResolving } = useWorkspaceHost(id ?? null);
 	const hostUrl = host
 		? hostServiceUrl(host.organizationId, host.machineId)
 		: null;
 
 	const presetsQuery = useHostAgentConfigs({
-		machineId: host?.machineId ?? null,
+		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
 	});
 	const presets = presetsQuery.data ?? [];
@@ -107,7 +108,7 @@ export function NewSessionSheet() {
 	let notice: string | null = null;
 	let isLoading = false;
 	let canRetry = false;
-	if (!host) {
+	if (!host && presets.length === 0) {
 		if (isResolving) isLoading = true;
 		else
 			notice = t({
@@ -128,8 +129,12 @@ export function NewSessionSheet() {
 		}
 	}
 
+	const unreachable = t({
+		message: "Could not reach this workspace's machine",
+	});
+
 	const launch = async (preset: (typeof presets)[number] | null) => {
-		if (!id || !hostUrl || launchingKey !== null) return;
+		if (!id || launchingKey !== null) return;
 		setLaunchingKey(preset?.presetId ?? "shell");
 		const chat = await acpChatAtLaunch(
 			queryClient.getQueryData<{ experimentalChat: boolean }>(
@@ -141,10 +146,13 @@ export function NewSessionSheet() {
 			? acpHarnessForPreset(preset?.presetId)
 			: undefined;
 		try {
-			const client = getHostServiceClientByUrl(hostUrl);
+			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
+			const boxUrl = () =>
+				hostUrl ?? (cloud ? getSandboxAccess(cloud.id)?.url : undefined);
 			let terminalId: string;
 			let fresh = "";
 			if (preset === null) {
+				if (!client) throw new Error(unreachable);
 				const created = await client.terminal.createSession.mutate({
 					workspaceId: id,
 				});
@@ -155,8 +163,10 @@ export function NewSessionSheet() {
 				const workspaceId = id;
 				const launchId = randomUUID();
 				terminalId = launchId;
-				void startChat(launchId, () =>
-					getChatTransport(hostUrl)
+				void startChat(launchId, () => {
+					const url = boxUrl();
+					if (!url) return Promise.reject(new Error(unreachable));
+					return getChatTransport(url)
 						.createSession({
 							commandId,
 							workspaceId,
@@ -165,8 +175,8 @@ export function NewSessionSheet() {
 							modelId: model?.id,
 							terminalId: launchId,
 						})
-						.then((created) => created.sessionId),
-				).then(
+						.then((created) => created.sessionId);
+				}).then(
 					(sessionId) => {
 						usePendingPromptsStore.getState().move(launchId, sessionId);
 						queueChatLaunch(sessionId, {
@@ -174,12 +184,20 @@ export function NewSessionSheet() {
 							modelLabel: model?.label ?? null,
 							effortLabel: effort?.label ?? null,
 						});
-						openDesktopChatTab(client, workspaceId, sessionId);
+						const url = boxUrl();
+						if (url) {
+							openDesktopChatTab(
+								getHostServiceClientByUrl(url),
+								workspaceId,
+								sessionId,
+							);
+						}
 					},
 					() => usePendingPromptsStore.getState().clear(launchId),
 				);
 				fresh = `&fresh=${terminalId}`;
 			} else {
+				if (!client) throw new Error(unreachable);
 				const { model, effort } = launchFor(preset);
 				const result = await client.agents.run.mutate({
 					workspaceId: id,
