@@ -3,7 +3,7 @@ import { View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { LOADING_COLOR } from "@/lib/theme";
 import { WaveSpinner } from "@/screens/(authenticated)/components/WaveSpinner";
-import { useDelayElapsed } from "./hooks/useDelayElapsed";
+import { useDelayElapsed } from "../../hooks/useDelayElapsed";
 
 const SLOW_LOAD_MS = 500;
 
