@@ -13,7 +13,7 @@
                       M/accounts.b_new.json their account files, and an account file both changed
                       is written merged to M/accounts/<path>
 """
-import concurrent.futures, hashlib, json, os, re, stat, sys
+import concurrent.futures, hashlib, json, os, re, stat, subprocess, sys
 
 SKIP = {
     "/proc", "/sys", "/dev", "/run", "/tmp", "/mnt", "/lost+found",
@@ -37,16 +37,18 @@ STATUS = "/var/lib/dpkg/status"
 BUNDLE_OWNED = ("/opt/superset", "/opt/agents", "/opt/google/chrome", "/usr/local/share/superset",
                 "/opt/codex", "/opt/pdev")
 UNREADABLE = []
-NPM_CACHE = ("/root/.npm/_cacache", "/root/.npm/_logs")
+# Never copied: today's image has its own. Listed in notCopied when the golden has them.
+IMAGE_OWNED = ("/root/.npm/_cacache", "/root/.npm/_logs", "/var/lib/colord", "/etc/machine-id",
+               "/var/lib/dbus/machine-id")
 # Conflict rule. "image": files never copied, today's copy is used; directories are kept. "golden":
 # the golden's copy is used and is not a conflict. Anything else that both the golden and today's
 # image changed is a conflict.
 CONFLICT_RULE = {
     "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"
-                        + "".join("|^%s/" % re.escape(d) for d in NPM_CACHE)),
+                        + "".join("|^%s(?:/|$)" % re.escape(d) for d in IMAGE_OWNED)),
     "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"
                          r"|^/etc/mailcap$|^/usr/share/applications/(bamf-2\.index|mimeinfo\.cache)$"
-                         r"|^/var/lib/apt/extended_states$"),
+                         r"|^/var/lib/apt/extended_states$|^/etc/gitconfig$"),
 }
 
 
@@ -256,6 +258,33 @@ def status(root, m):
     return golden, {name for name, arch in golden if (name, arch) in box}
 
 
+def not_older(root, m, golden):
+    """The packages of GOLDEN the golden has, except those today's image has at a newer version."""
+    box, new = stanzas(read(root.rstrip("/") + STATUS)), stanzas(read(os.path.join(m, "status.b_new")))
+
+    def version(stanza):
+        hit = re.search(r"^Version: (.+)$", stanza or "", re.M)
+        return hit.group(1) if hit else None
+
+    return {k for k in golden if k in box and not (
+        version(new.get(k)) and version(box[k])
+        and subprocess.run(["dpkg", "--compare-versions", version(new[k]), "gt", version(box[k])]).returncode == 0)}
+
+
+def owned_by(prefix, packages):
+    """The paths the golden's dpkg lists under PACKAGES, (name, arch) pairs. An info file without an
+    arch in its name belongs to the package of that name."""
+    info, out = prefix + "/var/lib/dpkg/info", set()
+    names = {name for name, _ in packages}
+    for f in os.listdir(info) if os.path.isdir(info) else []:
+        if not f.endswith(".list"):
+            continue
+        name, _, arch = f[:-len(".list")].partition(":")
+        if ((name, arch) in packages) if arch else name in names:
+            out.update(read(os.path.join(info, f)).splitlines())
+    return out
+
+
 def info_of(p):
     """The package a dpkg info file belongs to, e.g. /var/lib/dpkg/info/libc6:amd64.list is libc6."""
     if not p.startswith("/var/lib/dpkg/info/"):
@@ -321,6 +350,7 @@ def diff(root, m):
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
+    golden_owned = owned_by(prefix, not_older(root, m, golden))
     images = {}
     for side in ("old", "new"):
         path = os.path.join(m, "accounts.b_%s.json" % side)
@@ -351,7 +381,8 @@ def diff(root, m):
             bundle_links.append(p)
             continue
         changed.append(p)
-        if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p):
+        # A file of a package whose stanza the merge takes from the golden follows the golden too.
+        if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p) or p in golden_owned:
             continue
         if p in ACCOUNTS:
             was, now = images["old"].get(p), images["new"].get(p)
@@ -420,7 +451,7 @@ def diff(root, m):
               "statusFromGolden": len(golden),
               "droppedWithImage": len(dropped),
               "bundleLinks": sorted(bundle_links), "sockets": sorted(sockets),
-              "notCopied": sorted(p for p in (SKIP - ELSEWHERE) | set(NPM_CACHE) if os.path.lexists(prefix + p))
+              "notCopied": sorted(p for p in (SKIP - ELSEWHERE) | set(IMAGE_OWNED) if os.path.lexists(prefix + p))
               + ["/var/log", "/var/cache"]}
     with open(os.path.join(m, "diff.json"), "w") as out:
         json.dump(report, out)
