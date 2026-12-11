@@ -32,30 +32,30 @@ test("a chat a person closed has ended", () => {
 	).toBe("ended");
 });
 
-test("a chat the box has no row for has ended", () => {
+test("a chat the box has no row for opens live, as desktop's pane does", () => {
 	expect(
 		unlistedChat({ ...unlisted, check: { live: false, session: null } }),
-	).toBe("ended");
+	).toBe("open");
 });
 
-test("a chat with no agent session to load has ended", () => {
-	expect(
-		unlistedChat({
-			...unlisted,
-			check: { live: false, session: { ...session, harnessSessionId: null } },
-		}),
-	).toBe("ended");
-});
-
-test("a chat the box runs but did not list yet is live", () => {
+test("a chat the box runs but did not list yet opens live", () => {
 	expect(unlistedChat({ ...unlisted, check: { live: true, session } })).toBe(
-		"live",
+		"open",
 	);
 });
 
-test("a listed chat, a session the API does not keep, a launch and a computer's chat are not checked", () => {
+test("a listed chat is not checked", () => {
 	expect(unlistedChat({ ...unlisted, listed: true })).toBe("none");
+});
+
+test("a session the API does not keep as a chat is not checked", () => {
 	expect(unlistedChat({ ...unlisted, storedChat: false })).toBe("none");
+});
+
+test("a chat that is still launching is not checked", () => {
 	expect(unlistedChat({ ...unlisted, starting: true })).toBe("none");
+});
+
+test("a computer's chat is not checked", () => {
 	expect(unlistedChat({ ...unlisted, cloud: false })).toBe("none");
 });

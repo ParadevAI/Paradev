@@ -49,6 +49,8 @@ export function StoredChatView({
 		action?: string;
 		retrying?: boolean;
 		onRetry?: () => void;
+		secondaryAction?: string;
+		onSecondary?: () => void;
 	};
 	onRetryHistory: () => void;
 	onTap?: () => void;
@@ -141,7 +143,11 @@ export function StoredChatView({
 					) : null}
 				</View>
 			</ItemBodiesProvider>
-			<ChatLoadState empty={textRows.length === 0} loading={loading} />
+			<ChatLoadState
+				empty={textRows.length === 0}
+				immediate
+				loading={loading}
+			/>
 			{empty && textRows.length === 0 ? <ChatEmptyState /> : null}
 		</View>
 	);

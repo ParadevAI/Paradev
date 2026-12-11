@@ -532,7 +532,11 @@ export const ChatSessionView = forwardRef<
 					) : null}
 				</View>
 			</ItemBodiesProvider>
-			<ChatLoadState empty={loader.empty} loading={loader.loading} />
+			<ChatLoadState
+				empty={loader.empty}
+				immediate={cloud}
+				loading={loader.loading}
+			/>
 			{isChatEmpty({
 				loaded,
 				history: chat.history,

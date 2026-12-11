@@ -174,8 +174,11 @@ import {
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { chatResume, resumeDelayMs } from "./utils/chatResume";
+import { chatToCheck } from "./utils/chatToCheck";
 import { connectionShown } from "./utils/connectionShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
+import { knownChats } from "./utils/knownChats";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
 import { opensBlankChat } from "./utils/opensBlankChat";
@@ -417,7 +420,16 @@ export function WorkspaceScreen() {
 		dispatchRestart({ type: "listed", id: restartedShell });
 	const restartingShell =
 		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
-	const storedChats = useStoredChats(cloud ? (id ?? null) : null);
+	const apiChats = useStoredChats(cloud ? (id ?? null) : null);
+	const storedChats = useMemo(
+		() =>
+			knownChats({
+				storedChats: apiChats,
+				rememberedTerminalId,
+				rememberedKind,
+			}),
+		[apiChats, rememberedTerminalId, rememberedKind],
+	);
 	const activeTerminalId = useMemo(
 		() =>
 			activeTerminal({
@@ -807,14 +819,39 @@ export function WorkspaceScreen() {
 		starting: launching || freshChat || activeTerminalId === launch?.sessionId,
 	};
 	const liveness = useChatLiveness(
-		unlistedChat({ ...unlistedChatCheck, check: undefined }) === "checking" &&
-			host !== null
-			? hostUrl
-			: null,
-		activeTerminalId,
+		hostUrl,
+		chatToCheck({
+			reachable:
+				host !== null && terminalsReady && !terminalsFailed && !wakingFromIdle,
+			checking:
+				unlistedChat({ ...unlistedChatCheck, check: undefined }) === "checking",
+			sessionId: activeTerminalId,
+		}),
 	);
 	const unlisted = unlistedChat({ ...unlistedChatCheck, check: liveness });
 	const ended = unlisted === "ended";
+	const listedChat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
+	const resumeTarget =
+		listedChat && !listedChat.live
+			? listedChat
+			: unlisted === "resume"
+				? liveness?.session
+				: undefined;
+	const resumeHarness = resumeTarget?.harness;
+	const resumeHarnessSessionId = resumeTarget?.harnessSessionId ?? null;
+	const [resumeFailures, setResumeFailures] = useState<{
+		sessionId: string;
+		count: number;
+	} | null>(null);
+	const failedResumes =
+		resumeFailures?.sessionId === activeTerminalId ? resumeFailures.count : 0;
+	const resume = chatResume({
+		checking: unlisted === "checking",
+		wanted: activeChatClosed || unlisted === "resume",
+		resumable: resumeHarnessSessionId !== null,
+		failures: failedResumes,
+	});
+	const resumeStopped = resume === "stopped";
 	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
@@ -822,10 +859,11 @@ export function WorkspaceScreen() {
 		activeIsChat,
 		launching,
 		tabKind,
-		chatClosed: activeChatClosed || (unlisted !== "none" && !ended),
-		ended,
+		chatClosed: resume === "checking" || resume === "resuming",
+		ended: ended || resumeStopped,
 	});
-	const liveChat = activeIsChat || chatWaiting;
+	const liveChat =
+		(activeIsChat || chatWaiting || unlisted === "open") && !resumeStopped;
 	// Remembered here rather than in the menu handler: every route into a
 	// session ends at this value — the sessions menu, the sessions sheet, a new
 	// session's ?tab=, the fallback when the one you were on exits — and the
@@ -839,7 +877,7 @@ export function WorkspaceScreen() {
 		}
 	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
 	const storedFits =
-		(listUnknown || unlisted !== "none") &&
+		(listUnknown || unlisted !== "none" || resumeStopped) &&
 		!liveChat &&
 		!hostCompatibility.incompatible;
 	const storedChatReady =
@@ -918,18 +956,23 @@ export function WorkspaceScreen() {
 			t({ message: "Couldn't send your message. It's back in the composer." }),
 		);
 	}, [activeTerminalId, listUnknown, rows, launch?.sessionId, returnDraft, t]);
+	const refusal = ended
+		? t({ message: "This chat has ended." })
+		: resumeStopped
+			? t({ message: "This chat was stopped." })
+			: null;
 	useEffect(() => {
-		if (!ended || !activeTerminalId || pendingPrompts.length === 0) return;
+		if (!refusal || !activeTerminalId || pendingPrompts.length === 0) return;
 		const prompts = usePendingPromptsStore.getState();
 		const queued = prompts.bySession[activeTerminalId];
 		if (!queued) return;
 		prompts.clear(activeTerminalId);
 		returnDraft(promptsText(queued));
 		Alert.alert(
-			t({ message: "This chat has ended." }),
+			refusal,
 			t({ message: "Couldn't send your message. It's back in the composer." }),
 		);
-	}, [ended, activeTerminalId, pendingPrompts.length, returnDraft, t]);
+	}, [refusal, activeTerminalId, pendingPrompts.length, returnDraft, t]);
 	const clearPendingPrompts = useCallback(() => {
 		if (activeTerminalId) {
 			usePendingPromptsStore.getState().clear(activeTerminalId);
@@ -1056,84 +1099,63 @@ export function WorkspaceScreen() {
 			},
 			commandId: string,
 		) => {
-			if (!hostUrl || !id) return;
-			resumeChat({
+			if (!hostUrl || !id) return Promise.resolve();
+			return resumeChat({
 				transport: getChatTransport(hostUrl),
 				workspaceId: id,
 				chat,
 				commandId,
-			})
-				.then(async (sessionId) => {
-					setStoredChatOf((current) => ({
-						...current,
-						[sessionId]: current[chat.sessionId] ?? chat.sessionId,
-					}));
-					const prompts = usePendingPromptsStore.getState();
-					prompts.move(chat.sessionId, sessionId);
-					await holdReplacement(sessionId).catch((error: unknown) => {
-						prompts.move(sessionId, chat.sessionId);
-						throw error;
-					});
-					prompts.move(chat.sessionId, sessionId);
-					const tab = activeTabRef.current;
-					if (tab === chat.sessionId || tab === sessionId)
-						openSession(sessionId);
-				})
-				.catch((error: unknown) =>
-					Alert.alert(
-						t({ message: "Could not resume the chat" }),
-						errorCopy(error),
-						[
-							{ text: t({ message: "Cancel" }), style: "cancel" },
-							{
-								text: t({ message: "Retry" }),
-								onPress: () => resumeReplaced(chat, randomUUID()),
-							},
-						],
-					),
-				);
+			}).then(async (sessionId) => {
+				setStoredChatOf((current) => ({
+					...current,
+					[sessionId]: current[chat.sessionId] ?? chat.sessionId,
+				}));
+				await holdReplacement(sessionId);
+				usePendingPromptsStore.getState().move(chat.sessionId, sessionId);
+				const tab = activeTabRef.current;
+				if (tab === chat.sessionId || tab === sessionId) openSession(sessionId);
+			});
 		},
-		[hostUrl, id, holdReplacement, openSession, t],
+		[hostUrl, id, holdReplacement, openSession],
 	);
 	const resumingChatRef = useRef<string | null>(null);
-	const listedChat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
-	const resumable =
-		listedChat && !listedChat.live
-			? {
-					harness: listedChat.harness,
-					harnessSessionId: listedChat.harnessSessionId,
-				}
-			: unlisted === "resume" && liveness?.session
-				? {
-						harness: liveness.session.harness,
-						harnessSessionId: liveness.session.harnessSessionId,
-					}
-				: null;
-	const resumeHarness = resumable?.harness;
-	const resumeHarnessSessionId = resumable?.harnessSessionId;
 	useEffect(() => {
-		if (!activeTerminalId || !resumeHarness || !resumeHarnessSessionId) return;
-		if (!hostUrl || !id || resumingChatRef.current === activeTerminalId) return;
-		resumingChatRef.current = activeTerminalId;
-		resumeReplaced(
-			{
-				sessionId: activeTerminalId,
-				harness: resumeHarness,
-				harnessSessionId: resumeHarnessSessionId,
-			},
-			randomUUID(),
-		);
+		if (resume !== "resuming" || !activeTerminalId || !hostUrl || !id) return;
+		if (!resumeHarness || !resumeHarnessSessionId) return;
+		if (resumingChatRef.current === activeTerminalId) return;
+		const sessionId = activeTerminalId;
+		const timer = setTimeout(() => {
+			resumingChatRef.current = sessionId;
+			resumeReplaced(
+				{
+					sessionId,
+					harness: resumeHarness,
+					harnessSessionId: resumeHarnessSessionId,
+				},
+				randomUUID(),
+			).catch(() => {
+				resumingChatRef.current = null;
+				setResumeFailures({ sessionId, count: failedResumes + 1 });
+			});
+		}, resumeDelayMs(failedResumes));
+		return () => clearTimeout(timer);
 	}, [
+		resume,
 		activeTerminalId,
 		resumeHarness,
 		resumeHarnessSessionId,
+		failedResumes,
 		hostUrl,
 		id,
 		resumeReplaced,
 	]);
+	const retryResume = useCallback(() => {
+		resumingChatRef.current = null;
+		setResumeFailures(null);
+	}, []);
 	useEffect(() => {
-		if (unlisted === "live") invalidateTerminals();
-	}, [unlisted, invalidateTerminals]);
+		if (unlisted === "open" && liveness?.live) invalidateTerminals();
+	}, [unlisted, liveness?.live, invalidateTerminals]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
 	const sendQueuedToTerminal = useCallback(
@@ -1466,7 +1488,7 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
-			if (ended) throw new Error(t({ message: "This chat has ended." }));
+			if (refusal) throw new Error(refusal);
 			if (queuesMessage(mode) && activeTerminalId) {
 				if (attachments.length > 0)
 					throw new Error(
@@ -1541,7 +1563,7 @@ export function WorkspaceScreen() {
 			hostVersion,
 			failedCreate,
 			createCloudWorkspace,
-			ended,
+			refusal,
 			t,
 		],
 	);
@@ -1900,9 +1922,17 @@ export function WorkspaceScreen() {
 						notice={
 							ended
 								? { message: t({ message: "This chat has ended." }) }
-								: sandboxUnreachable
-									? unreachableNotice
-									: undefined
+								: resumeStopped
+									? {
+											message: t({ message: "This chat was stopped." }),
+											action: t({ message: "Resume" }),
+											onRetry: retryResume,
+											secondaryAction: t({ message: "Start a new chat" }),
+											onSecondary: openAddMenu,
+										}
+									: sandboxUnreachable
+										? unreachableNotice
+										: undefined
 						}
 						pendingPrompts={pendingPrompts}
 						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}

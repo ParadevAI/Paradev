@@ -8,14 +8,27 @@ import {
 import type { DurableEvent } from "@superset/chat/protocol";
 import { chatLoader } from "./chatLoader";
 
-test("the loader shows over an empty chat; a fresh chat has nothing to load until its rows show", () => {
-	const row = (rows: number, loading: boolean) =>
-		chatLoader({ rows, shown: false, loading });
-	expect(row(0, true)).toEqual({ empty: true, loading: true });
-	expect(row(3, true)).toEqual({ empty: false, loading: true });
+test("the loader shows over an empty chat that is loading", () => {
+	expect(chatLoader({ rows: 0, shown: false, loading: true })).toEqual({
+		empty: true,
+		loading: true,
+	});
+});
+
+test("a chat with rows is not empty while it loads", () => {
+	expect(chatLoader({ rows: 3, shown: false, loading: true })).toEqual({
+		empty: false,
+		loading: true,
+	});
+});
+
+test("a fresh chat has nothing to load before its first rows", () => {
 	expect(
 		chatLoader({ rows: 0, shown: false, loading: true, fresh: true }),
 	).toEqual({ empty: true, loading: false });
+});
+
+test("a fresh chat whose rows showed loads again like any chat", () => {
 	expect(
 		chatLoader({ rows: 0, shown: true, loading: true, fresh: true }),
 	).toEqual({ empty: true, loading: true });

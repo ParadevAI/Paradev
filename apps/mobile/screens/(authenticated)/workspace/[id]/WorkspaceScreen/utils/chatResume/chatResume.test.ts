@@ -1,0 +1,38 @@
+import { expect, test } from "bun:test";
+import { chatResume, MAX_RESUMES, resumeDelayMs } from "./chatResume";
+
+const stopped = { checking: false, wanted: true, resumable: true, failures: 0 };
+
+test("a stopped chat resumes", () => {
+	expect(chatResume(stopped)).toBe("resuming");
+});
+
+test("a chat still resumes after fewer failures than the limit", () => {
+	expect(chatResume({ ...stopped, failures: MAX_RESUMES - 1 })).toBe(
+		"resuming",
+	);
+});
+
+test("out of tries, the chat stops and offers Resume", () => {
+	expect(chatResume({ ...stopped, failures: MAX_RESUMES })).toBe("stopped");
+});
+
+test("a stopped chat with no agent session to load stops at once", () => {
+	expect(chatResume({ ...stopped, resumable: false })).toBe("stopped");
+});
+
+test("a chat the box has not answered for is checking", () => {
+	expect(chatResume({ ...stopped, checking: true })).toBe("checking");
+});
+
+test("a chat that does not need a resume is left alone", () => {
+	expect(chatResume({ ...stopped, wanted: false })).toBe("none");
+});
+
+test("the first try runs at once", () => {
+	expect(resumeDelayMs(0)).toBe(0);
+});
+
+test("each later try waits twice as long", () => {
+	expect([1, 2].map(resumeDelayMs)).toEqual([1_000, 2_000]);
+});

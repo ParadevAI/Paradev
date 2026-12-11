@@ -7,13 +7,14 @@ export interface ChatLiveness {
 	} | null;
 }
 
-export type UnlistedChat = "none" | "checking" | "live" | "resume" | "ended";
+export type UnlistedChat = "none" | "checking" | "open" | "resume" | "ended";
 
 /**
  * A stored cloud chat the box does not list, as the box itself answers for it.
  * A box that restarts closes its chats without a person closing them, and they
  * resume, as desktop's chat pane does. A chat has ended only when the box's own
- * row says a person closed it, or the box has nothing left to resume.
+ * row says a person closed it. A running chat, or one the box has no row for,
+ * opens live over its stored copy, as desktop's pane does.
  */
 export function unlistedChat(state: {
 	cloud: boolean;
@@ -35,7 +36,6 @@ export function unlistedChat(state: {
 	}
 	const { check } = state;
 	if (check === undefined) return "checking";
-	if (!check.session || check.session.closedByUser === true) return "ended";
-	if (check.live) return "live";
-	return check.session.harnessSessionId ? "resume" : "ended";
+	if (!check.session || check.live) return "open";
+	return check.session.closedByUser === true ? "ended" : "resume";
 }
