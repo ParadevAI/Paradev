@@ -42,11 +42,11 @@ NPM_CACHE = ("/root/.npm/_cacache", "/root/.npm/_logs")
 # the golden's copy is used and is not a conflict. Anything else that both the golden and today's
 # image changed is a conflict.
 CONFLICT_RULE = {
-    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"
+    "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$|^/var/lib/colord/"
                         + "".join("|^%s/" % re.escape(d) for d in NPM_CACHE)),
     "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"
                          r"|^/etc/mailcap$|^/usr/share/applications/(bamf-2\.index|mimeinfo\.cache)$"
-                         r"|^/var/lib/apt/extended_states$"),
+                         r"|^/var/lib/apt/extended_states$|^/etc/machine-id$|^/var/lib/dbus/machine-id$|^/etc/gitconfig$"),
 }
 
 
@@ -253,6 +253,15 @@ def status(root, m):
     return golden, {name for name, arch in golden if (name, arch) in box}
 
 
+def owned_by(prefix, names):
+    """The paths the golden's dpkg lists under the packages NAMES."""
+    info, out = prefix + "/var/lib/dpkg/info", set()
+    for f in os.listdir(info) if os.path.isdir(info) else []:
+        if f.endswith(".list") and f.rsplit(".", 1)[0].split(":")[0] in names:
+            out.update(read(os.path.join(info, f)).splitlines())
+    return out
+
+
 def info_of(p):
     """The package a dpkg info file belongs to, e.g. /var/lib/dpkg/info/libc6:amd64.list is libc6."""
     if not p.startswith("/var/lib/dpkg/info/"):
@@ -318,6 +327,7 @@ def diff(root, m):
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
+    golden_owned = owned_by(prefix, from_golden)
     images = {}
     for side in ("old", "new"):
         path = os.path.join(m, "accounts.b_%s.json" % side)
@@ -348,7 +358,8 @@ def diff(root, m):
             bundle_links.append(p)
             continue
         changed.append(p)
-        if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p):
+        # A file of a package whose stanza the merge takes from the golden follows the golden too.
+        if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p) or p in golden_owned:
             continue
         if p in ACCOUNTS:
             was, now = images["old"].get(p), images["new"].get(p)

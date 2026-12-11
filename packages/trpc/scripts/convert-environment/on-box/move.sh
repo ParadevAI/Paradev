@@ -47,6 +47,8 @@ while IFS= read -r -d '' gone; do
 	rm -rf "$UP/upper$gone"
 	mknod "$UP/upper$gone" c 0 0
 done < "$M/whiteouts.list"
+# The boot sets this on the lower only, where the golden's /etc/gitconfig in the upper hides it.
+[ ! -f "$UP/upper/etc/gitconfig" ] || git config -f "$UP/upper/etc/gitconfig" core.fsync objects
 if [ -f "$M/status.merged" ]; then
 	install -D -m 0644 "$M/status.merged" "$UP/upper/var/lib/dpkg/status"
 fi

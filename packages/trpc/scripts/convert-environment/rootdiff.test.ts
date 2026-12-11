@@ -812,3 +812,66 @@ test("an old image with no account files at all keeps today's entries, and the g
 		"user root 0\nuser postgres 113\ngroup root 0\ngroup postgres 113\n",
 	);
 });
+
+test("the golden's machine ids are kept, so the box keeps its identity", () => {
+	const ids = (root: string, id: string) =>
+		write(root, `etc/machine-id=${id} var/lib/dbus/machine-id=${id}`);
+	const { upper, report } = fixture(
+		"machine-id",
+		(box) => ids(box, "golden"),
+		(image) => ids(image, "old"),
+		(today) => ids(today, "today"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).toContain("etc/machine-id");
+	expect(upper).toContain("var/lib/dbus/machine-id");
+});
+
+test("the golden's /etc/gitconfig is the user's and is kept", () => {
+	const { upper, report } = fixture(
+		"gitconfig",
+		(box) => write(box, "etc/gitconfig=golden"),
+		(image) => write(image, "etc/gitconfig=old"),
+		(today) => write(today, "etc/gitconfig=today"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).toContain("etc/gitconfig");
+});
+
+test("a file of a package whose stanza comes from the golden follows the golden", () => {
+	const lib = "usr/lib/x86_64-linux-gnu/libcups.so.2";
+	const { upper, report } = fixture(
+		"package-file",
+		(box) => {
+			writeStatus(box, "base libcups2=B");
+			write(box, `${lib}=golden`);
+			fs.mkdirSync(join(box, "var/lib/dpkg/info"), { recursive: true });
+			fs.writeFileSync(
+				join(box, "var/lib/dpkg/info/libcups2:amd64.list"),
+				`/usr/lib\n/${lib}\n`,
+			);
+		},
+		(image) => {
+			writeStatus(image, "base libcups2=A");
+			write(image, `${lib}=old`);
+		},
+		(today) => {
+			writeStatus(today, "base libcups2=C");
+			write(today, `${lib}=today`);
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).toContain(lib);
+});
+
+test("colord's device database follows today's image instead of holding", () => {
+	const db = "var/lib/colord/storage.db";
+	const { upper, report } = fixture(
+		"colord",
+		(box) => write(box, `${db}=golden`),
+		(image) => write(image, `${db}=old`),
+		(today) => write(today, `${db}=today`),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).not.toContain(db);
+});
