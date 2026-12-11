@@ -3,7 +3,9 @@
  * deleted or expired. Each one is archived as the app's Delete does, by the system, so an
  * unarchive undoes it. Dry run by default. Run by hand only:
  *
- *   bun scripts/archive-gone-workspaces/archive-gone-workspaces.ts --project prj_… --database ep-… [--apply] [--out DIR]
+ *   bun scripts/archive-gone-workspaces/archive-gone-workspaces.ts --project prj_… --database ep-… [--apply] [--out DIR] [--id ID]...
+ *
+ * --id (repeatable) limits the run to those workspaces, for a canary.
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -27,6 +29,7 @@ const { values: flags } = parseArgs({
 		database: { type: "string" },
 		apply: { type: "boolean", default: false },
 		out: { type: "string", default: "." },
+		id: { type: "string", multiple: true },
 	},
 });
 console.log(
@@ -95,8 +98,13 @@ const candidates = await load(
 		inArray(cloudWorkspaces.status, ["asleep", "failed"]),
 		isNull(cloudWorkspaces.deletedAt),
 		eq(cloudWorkspaces.provider, "vercel"),
+		flags.id ? inArray(cloudWorkspaces.id, flags.id) : undefined,
 	),
 );
+for (const id of flags.id ?? []) {
+	if (!candidates.some((row) => row.id === id))
+		console.log(`not a candidate ${id}`);
+}
 const limit = createConcurrencyLimit(8);
 const results = await Promise.all(
 	candidates.map(({ id }) =>
