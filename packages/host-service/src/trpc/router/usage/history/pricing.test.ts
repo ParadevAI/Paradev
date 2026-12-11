@@ -57,18 +57,20 @@ describe("matchModelRate", () => {
 		});
 	});
 
-	test("prices GPT-6.2 Astra and Sol, with long-context rates above 272k", () => {
-		expect(matchModelRate("codex", "gpt-6.2-astra")).toMatchObject({
-			inputPerM: 8,
-			outputPerM: 40,
-			cacheReadPerM: 0.4,
-			approximate: false,
-		});
-		expect(matchModelRate("codex", "gpt-6.2-astra", 272_001)).toMatchObject({
-			inputPerM: 16,
-			outputPerM: 60,
-			cacheReadPerM: 0.8,
-		});
+	test("prices GPT-6.3 Astra, GPT-6.2 Astra and Sol, with long-context rates above 272k", () => {
+		for (const model of ["gpt-6.3-astra", "gpt-6.2-astra"]) {
+			expect(matchModelRate("codex", model)).toMatchObject({
+				inputPerM: 8,
+				outputPerM: 40,
+				cacheReadPerM: 0.4,
+				approximate: false,
+			});
+			expect(matchModelRate("codex", model, 272_001)).toMatchObject({
+				inputPerM: 16,
+				outputPerM: 60,
+				cacheReadPerM: 0.8,
+			});
+		}
 		expect(matchModelRate("codex", "gpt-6.2-sol")).toMatchObject({
 			inputPerM: 2,
 			outputPerM: 10,

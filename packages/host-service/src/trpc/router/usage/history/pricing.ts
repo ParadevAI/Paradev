@@ -8,7 +8,7 @@ import type { UsageAgent } from "../types";
  * Longest-prefix match on the lowercased model id; unknown models fall back
  * to the agent's cheapest rate and mark the result approximate.
  */
-export const PRICING_TABLE_UPDATED = "2026-11-17";
+export const PRICING_TABLE_UPDATED = "2026-12-12";
 
 export interface ModelRate {
 	inputPerM: number;
@@ -53,6 +53,13 @@ const CLAUDE_RATES: Record<string, ModelRate> = {
 };
 
 const CODEX_RATES: Record<string, ModelRate> = {
+	"gpt-6.3-astra": {
+		inputPerM: 8,
+		outputPerM: 40,
+		cacheReadPerM: 0.4,
+		longContextThreshold: 272_000,
+		longContext: { inputPerM: 16, outputPerM: 60, cacheReadPerM: 0.8 },
+	},
 	"gpt-6.2-astra": {
 		inputPerM: 8,
 		outputPerM: 40,
