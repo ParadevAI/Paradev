@@ -56,6 +56,7 @@ export interface Moved {
 		conflicts: string[];
 		/** Account files both changed, merged per entry instead. */
 		accountsMerged: string[];
+		goldenTrees: string[];
 		statusFromGolden: number;
 		droppedWithImage: number;
 		notCopied: string[];

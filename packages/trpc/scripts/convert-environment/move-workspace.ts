@@ -380,6 +380,8 @@ async function move(id: string): Promise<number> {
 		);
 		if (moved.diff.accountsMerged.length)
 			log(`  accounts  merged ${moved.diff.accountsMerged.join(" ")}`);
+		if (moved.diff.goldenTrees.length)
+			log(`  trees     from the golden ${moved.diff.goldenTrees.join(" ")}`);
 		line.checks = `${checks.filter((c) => c.pass).length}/${checks.length}`;
 		line.failed = checks.filter((c) => !c.pass).map((c) => c.name);
 		verdict = !checks.every((c) => c.pass)
