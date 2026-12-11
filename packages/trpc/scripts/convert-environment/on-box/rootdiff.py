@@ -249,24 +249,29 @@ def newer(a, b):
 
 
 def apt_pins(root):
-    """The package patterns of each apt preferences stanza that pins a version or forces one."""
+    """The package patterns of every apt preferences stanza with a Pin line."""
     d = root.rstrip("/") + "/etc/apt/preferences.d"
     files = [root.rstrip("/") + "/etc/apt/preferences"] + sorted(
         os.path.join(d, f) for f in (os.listdir(d) if os.path.isdir(d) else [])
         if re.fullmatch(r"[A-Za-z0-9_.-]+", f) and ("." not in f or f.endswith(".pref")))
     out = []
-    for block in (b for f in files for b in read(f).split("\n\n")):
-        names = re.search(r"^Package:\s*(.+)$", block, re.M)
-        pin = re.search(r"^Pin:\s*(\S+)", block, re.M)
-        priority = re.search(r"^Pin-Priority:\s*(-?\d+)", block, re.M)
-        if names and ((pin and pin.group(1) == "version") or (priority and int(priority.group(1)) >= 1000)):
+    for block in (b for f in files for b in re.split(r"\n[ \t]*\n", read(f))):
+        names = re.search(r"^Package:[ \t]*(\S.*)$", block, re.M)
+        if names and re.search(r"^Pin:", block, re.M):
             out += names.group(1).split()
     return out
 
 
-def apt_pinned(name, pins):
-    return any(re.search(p[1:-1], name) if len(p) > 1 and p[0] == p[-1] == "/" else fnmatch.fnmatchcase(name, p)
-               for p in pins)
+def apt_pinned(key, stanza, pins):
+    """Whether a pin names the package as name, name:arch, or src: its source package."""
+    name, arch = key
+    source = re.search(r"^Source:[ \t]*(\S+)", stanza or "", re.M)
+    names = [name, "%s:%s" % (name, arch), "src:" + (source.group(1) if source else name)]
+
+    def match(p, n):
+        return re.search(p[1:-1], n) if len(p) > 1 and p[0] == p[-1] == "/" else fnmatch.fnmatchcase(n, p)
+
+    return any(match(p, n) for p in pins for n in names)
 
 
 def status(root, m):
@@ -283,7 +288,7 @@ def status(root, m):
     newer_today = {k for k in changed if k in box and k in new and newer(version_of(new[k]), version_of(box[k]))}
     pins = apt_pins(root)
     today = {k for k in newer_today
-             if re.search(r"^Status: install ok installed$", box[k], re.M) and not apt_pinned(k[0], pins)}
+             if re.search(r"^Status: install ok installed$", box[k], re.M) and not apt_pinned(k, box[k], pins)}
     held = newer_today - today
     golden = changed - today
     merged = {k: v for k, v in new.items() if k not in golden}
@@ -445,6 +450,12 @@ def diff(root, m):
         for p, keys in owned_by(listed, from_today).items():
             if p not in diverted:
                 today_owned.setdefault(p, set()).update(keys)
+
+    def today_file(p):
+        """A path of a package taken from today, unless a conffile: a user's edit or delete stands."""
+        return p in today_owned and not any(
+            conffile(p, s.get(k)) for k in today_owned[p] for s in (new_status, box_status))
+
     images = {}
     for side in ("old", "new"):
         path = os.path.join(m, "accounts.b_%s.json" % side)
@@ -476,8 +487,7 @@ def diff(root, m):
             bundle_links.append(p)
             continue
         # A file of a package today's image has at a newer version is today's, unless it is a conffile.
-        if p in new and p in today_owned and not any(
-                conffile(p, s.get(k)) for k in today_owned[p] for s in (new_status, box_status)):
+        if p in new and today_file(p):
             continue
         changed.append(p)
         # A file of a package whose stanza the merge takes from the golden follows the golden too.
@@ -527,7 +537,7 @@ def diff(root, m):
         return False
 
     gone = {p for p in old if p not in kinds and p in new and p not in skip and not under(p, skip.__contains__)
-            and not CONFLICT_RULE["image"].match(p) and p not in today_owned} | extra
+            and not CONFLICT_RULE["image"].match(p) and not today_file(p)} | extra
     # A file or link that replaced a directory hides everything under it; no whiteout goes there.
     whiteouts = sorted(p for p in gone if os.path.dirname(p) not in gone
                        and not under(p, lambda d: kinds.get(d, "d") != "d"))

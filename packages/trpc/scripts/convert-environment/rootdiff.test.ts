@@ -1038,17 +1038,97 @@ test("a golden older than both images that the user did not pin takes today's pa
 		"package-older-golden",
 		[U11, U9, U10],
 		"libcups2:amd64.list",
-		false,
-		(box) =>
-			writeText(
-				box,
-				"etc/apt/preferences.d/backports",
-				"Package: *\nPin: release a=bookworm-backports\nPin-Priority: 100\n",
-			),
 	);
 	expect(report.conflicts).toEqual([]);
 	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
 	expect(upper).not.toContain(LIB);
+});
+
+/** libcups2 at 669adadc's versions with this apt preferences file in the golden. */
+const pinnedBy = (name: string, preferences: string, source = "") =>
+	cups(name, [U11, U9, U10], "libcups2:amd64.list", false, (box) => {
+		writeText(box, "etc/apt/preferences.d/pins", preferences);
+		if (source)
+			fs.writeFileSync(
+				join(box, "var/lib/dpkg/status"),
+				status(`base libcups2=${U9}`).replace(
+					"Package: libcups2\n",
+					`Package: libcups2\nSource: ${source}\n`,
+				),
+			);
+	}).report;
+
+test("any apt pin of the package holds it: a release pin at 990, a Package: * origin pin, name:arch, and src:", () => {
+	for (const [name, preferences, source] of [
+		[
+			"pin-release",
+			"Package: libcups2\nPin: release a=bookworm\nPin-Priority: 990\n",
+		],
+		[
+			"pin-all",
+			"Package: *\nPin: release a=bookworm-backports\nPin-Priority: 100\n",
+		],
+		[
+			"pin-arch",
+			`Package: libcups2:amd64\nPin: version ${U9}\nPin-Priority: 1001\n`,
+		],
+		[
+			"pin-src",
+			"Package: src:cups\nPin: origin deb.debian.org\nPin-Priority: -1\n",
+			"cups (2.4.2-3)",
+		],
+	]) {
+		const report = pinnedBy(name ?? "", preferences ?? "", source);
+		expect(report.packagesFromToday).toEqual([]);
+		expect(report.conflicts).toEqual([`/${LIB}`]);
+	}
+});
+
+test("apt preferences stanzas split on a blank line that holds spaces, so a second stanza's pin counts", () => {
+	const report = pinnedBy(
+		"pin-spaced",
+		"Package: zlib\nPin: version 1\n  \nPackage: libcups2\nPin: version 1\nPin-Priority: 1001\n",
+	);
+	expect(report.packagesFromToday).toEqual([]);
+});
+
+test("an empty Package line names no package: the Pin line under it is not read as one", () => {
+	const report = pinnedBy(
+		"pin-empty",
+		"Package:\nPin: version *\nPin-Priority: 1001\n",
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+});
+
+test("a conffile of today's package that the user deleted stays deleted", () => {
+	const conf = "etc/cups/client.conf";
+	const { whiteouts, report } = cups(
+		"package-conffile-deleted",
+		[U11, U9, U10],
+		"libcups2:amd64.list",
+		false,
+		(box) => fs.rmSync(join(box, conf)),
+		{
+			old: (image) => write(image, `${conf}=old`),
+			today: (today) => {
+				write(today, `${conf}=today`);
+				writeText(
+					today,
+					"var/lib/dpkg/info/libcups2:amd64.list",
+					`/usr/lib\n/${LIB}\n/${conf}\n`,
+				);
+				fs.writeFileSync(
+					join(today, "var/lib/dpkg/status"),
+					status(`base libcups2=${U10}`).replace(
+						`Version: ${U10}\n`,
+						`Version: ${U10}\nConffiles:\n /${conf} ${"0".repeat(32)}\n`,
+					),
+				);
+			},
+		},
+	);
+	expect(report.packagesFromToday).toEqual(["libcups2:amd64"]);
+	expect(whiteouts.split(" ")).toContain(`/${conf}`);
 });
 
 test("a package the user holds with dpkg still holds when today's image has it at a newer version", () => {
