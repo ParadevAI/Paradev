@@ -6,7 +6,11 @@ import {
 	runningTurnId,
 	type SessionSnapshot,
 } from "@superset/chat/core";
-import type { Decision, UserContent } from "@superset/chat/protocol";
+import {
+	type Decision,
+	notRunningSessionId,
+	type UserContent,
+} from "@superset/chat/protocol";
 import {
 	ItemBodiesProvider,
 	useApprovals,
@@ -83,6 +87,8 @@ interface ChatSessionViewProps {
 	hostReady?: boolean;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
+	/** Takes prompts the host refused because the chat's agent is gone; false leaves them as failed rows. */
+	onSessionGone?: (prompts: UserContent[][]) => boolean;
 	onLaunchEnd?: (lost: boolean) => void;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
@@ -116,6 +122,7 @@ export const ChatSessionView = forwardRef<
 		sessionId,
 		storedSessionId,
 		placeholder,
+		onSessionGone,
 		onLaunchEnd,
 		pendingPrompts,
 		holdPendingPrompts,
@@ -155,8 +162,9 @@ export const ChatSessionView = forwardRef<
 		kind: "chat",
 	});
 	const history = useStoredHistory(stored.snapshot, chat.snapshot);
-	const [settled, setSettled] = useState(false);
-	if (chat.connection !== "connecting" && !settled) setSettled(true);
+	const [settledId, setSettledId] = useState<string | null>(null);
+	const settled = settledId === sessionId;
+	if (chat.connection !== "connecting" && !settled) setSettledId(sessionId);
 	const chrome = chatSessionChrome({
 		hasPlaceholder: placeholder !== undefined,
 		historyShown: history.items.size > 0,
@@ -178,6 +186,18 @@ export const ChatSessionView = forwardRef<
 		ready: chat.status === "ready",
 		sendPrompt: chat.sendPrompt,
 	});
+	const sentOutbox = chat.outbox;
+	const discardPrompt = chat.discardPrompt;
+	useEffect(() => {
+		const gone = sentOutbox.filter(
+			(entry) =>
+				entry.state === "failed" &&
+				notRunningSessionId(entry.lastError) !== null,
+		);
+		if (gone.length === 0) return;
+		if (onSessionGone?.(gone.map((entry) => entry.content)) !== true) return;
+		for (const entry of gone) discardPrompt(entry.clientId);
+	}, [sentOutbox, discardPrompt, onSessionGone]);
 	const outbox = useMemo(
 		() =>
 			pendingPrompts.length === 0

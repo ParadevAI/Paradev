@@ -1,5 +1,5 @@
-import type { UserContent } from "@superset/chat/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { UserContent } from "../../protocol";
 
 const HANDOFF_WINDOW_MS = 60_000;
 

@@ -1,3 +1,5 @@
+import type { ChatLiveness } from "../unlistedChat";
+
 export const MAX_RESUMES = 3;
 
 export type ChatResume =
@@ -27,4 +29,9 @@ export function chatResume(state: {
 /** Desktop's backoff: the first try at once, then 1 s, 2 s. */
 export function resumeDelayMs(failures: number): number {
 	return failures === 0 ? 0 : 1_000 * 2 ** (failures - 1);
+}
+
+/** A chat whose agent the box no longer runs, and no person closed: desktop's pane resumes it. */
+export function stoppedOnBox(check: ChatLiveness | undefined): boolean {
+	return !!check?.session && !check.live && check.session.closedByUser !== true;
 }

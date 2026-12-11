@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
-import { chatResume, MAX_RESUMES, resumeDelayMs } from "./chatResume";
+import {
+	chatResume,
+	MAX_RESUMES,
+	resumeDelayMs,
+	stoppedOnBox,
+} from "./chatResume";
 
 const stopped = { checking: false, wanted: true, resumable: true, failures: 0 };
 
@@ -35,4 +40,28 @@ test("the first try runs at once", () => {
 
 test("each later try waits twice as long", () => {
 	expect([1, 2].map(resumeDelayMs)).toEqual([1_000, 2_000]);
+});
+
+const session = {
+	harness: "claude",
+	harnessSessionId: "h1",
+	closedByUser: false,
+};
+
+test("a chat the box no longer runs is stopped on the box", () => {
+	expect(stoppedOnBox({ live: false, session })).toBe(true);
+});
+
+test("a running chat is not stopped", () => {
+	expect(stoppedOnBox({ live: true, session })).toBe(false);
+});
+
+test("a chat a person closed is not stopped, it ended", () => {
+	expect(
+		stoppedOnBox({ live: false, session: { ...session, closedByUser: true } }),
+	).toBe(false);
+});
+
+test("an unanswered chat is not stopped", () => {
+	expect(stoppedOnBox(undefined)).toBe(false);
 });

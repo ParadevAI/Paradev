@@ -55,3 +55,40 @@ test("a held prompt is sent with the client id its row had while held", () => {
 	rerender({ held: false });
 	expect(sendPrompt.mock.calls[0]?.[2]).toBe(heldId as string);
 });
+
+test("a held prompt keeps its id when the store copies it", () => {
+	const prompt: UserContent[] = [{ type: "text", text: "while waking" }];
+	const { result, rerender } = renderHook(
+		(props: { prompts: UserContent[][] }) =>
+			usePendingPrompts({
+				...props,
+				held: true,
+				onSent: () => {},
+				ready: true,
+				sendPrompt: () => {},
+			}),
+		{ initialProps: { prompts: [prompt] } },
+	);
+	const [before] = result.current.clientIds;
+	rerender({ prompts: [structuredClone(prompt)] });
+	expect(result.current.clientIds[0]).toBe(before as string);
+});
+
+test("a queue sent and filled again gets new ids", () => {
+	const prompt: UserContent[] = [{ type: "text", text: "again" }];
+	const { result, rerender } = renderHook(
+		(props: { prompts: UserContent[][] }) =>
+			usePendingPrompts({
+				...props,
+				held: true,
+				onSent: () => {},
+				ready: true,
+				sendPrompt: () => {},
+			}),
+		{ initialProps: { prompts: [prompt] } },
+	);
+	const [first] = result.current.clientIds;
+	rerender({ prompts: [] });
+	rerender({ prompts: [prompt] });
+	expect(result.current.clientIds[0]).not.toBe(first as string);
+});

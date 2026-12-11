@@ -3,4 +3,5 @@ export {
 	chatResume,
 	MAX_RESUMES,
 	resumeDelayMs,
+	stoppedOnBox,
 } from "./chatResume";

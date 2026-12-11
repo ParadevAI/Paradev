@@ -2,9 +2,9 @@ import { useEffect, useMemo, useRef } from "react";
 import type { UserContent } from "../../protocol";
 
 /**
- * Sends prompts held until the chat is ready. Each held prompt gets its client
- * id when it is first seen, and is sent with it, so a row keyed by the returned
- * id stays the same row from held to sent.
+ * Sends prompts held until the chat is ready, each with the client id its held
+ * row had. A held queue only grows until it is sent, so an id belongs to a
+ * place in the queue, not to a prompt object a store may copy.
  */
 export function usePendingPrompts({
 	held,
@@ -23,19 +23,13 @@ export function usePendingPrompts({
 		clientId: string,
 	) => unknown;
 }): { clientIds: string[] } {
-	const ids = useRef(new WeakMap<UserContent[], string>());
-	const clientIds = useMemo(
-		() =>
-			prompts.map((prompt) => {
-				let id = ids.current.get(prompt);
-				if (!id) {
-					id = crypto.randomUUID();
-					ids.current.set(prompt, id);
-				}
-				return id;
-			}),
-		[prompts],
-	);
+	const ids = useRef<string[]>([]);
+	const clientIds = useMemo(() => {
+		const next = ids.current.slice(0, prompts.length);
+		while (next.length < prompts.length) next.push(crypto.randomUUID());
+		ids.current = next;
+		return next;
+	}, [prompts]);
 	const sent = useRef(false);
 	useEffect(() => {
 		if (prompts.length === 0) {

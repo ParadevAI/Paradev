@@ -51,6 +51,7 @@ export function StoredChatView({
 		onRetry?: () => void;
 		secondaryAction?: string;
 		onSecondary?: () => void;
+		detail?: string;
 	};
 	onRetryHistory: () => void;
 	onTap?: () => void;

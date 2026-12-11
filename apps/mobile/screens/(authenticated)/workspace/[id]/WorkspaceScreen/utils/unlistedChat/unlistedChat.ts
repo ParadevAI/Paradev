@@ -1,5 +1,6 @@
 export interface ChatLiveness {
 	live: boolean;
+	lastError?: string;
 	session: {
 		harness: string;
 		harnessSessionId: string | null;
