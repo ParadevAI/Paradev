@@ -431,8 +431,18 @@ export class LiveSession {
 	updateQueued(itemId: string, content: UserContent[]): void {
 		const pending = this.queue[this.requireQueuedIndex(itemId)];
 		if (!pending) return;
-		pending.content = content;
-		pending.item = { ...pending.item, content };
+		const isHidden = (part: UserContent) =>
+			part.type === "text" && part.hidden === true;
+		// Editors only see the shown parts, so hidden parts they did not send are kept.
+		const typed = content.some(isHidden)
+			? content
+			: [...content, ...(pending.typed ?? []).filter(isHidden)];
+		pending.typed = typed;
+		pending.content = withHiddenWrapped(typed);
+		pending.item = {
+			...pending.item,
+			content: typed.filter((part) => !isHidden(part)),
+		};
 		this.appendDurable({
 			type: "item",
 			item: pending.item,
