@@ -20,6 +20,7 @@ import {
 	pathIsMissing,
 	RelativePathWithoutCwdError,
 	resolvePath,
+	shellOpenError,
 	spawnAsync,
 } from "./helpers";
 
@@ -139,17 +140,14 @@ export const createExternalRouter = () => {
 			try {
 				await shell.openExternal(input);
 			} catch (error) {
-				const errorMessage =
-					error instanceof Error ? error.message : "Unknown error";
 				console.error(
 					"[external/openUrl] Failed to open URL:",
 					externalUrlLogLabel(input),
 					error,
 				);
-				throw new TRPCError({
-					code: "INTERNAL_SERVER_ERROR",
-					message: errorMessage,
-				});
+				throw shellOpenError(
+					error instanceof Error ? error.message : "Unknown error",
+				);
 			}
 		}),
 
@@ -171,12 +169,7 @@ export const createExternalRouter = () => {
 					});
 				}
 				const errorMessage = await shell.openPath(input);
-				if (errorMessage) {
-					throw new TRPCError({
-						code: "INTERNAL_SERVER_ERROR",
-						message: errorMessage,
-					});
-				}
+				if (errorMessage) throw shellOpenError(errorMessage);
 			}),
 
 		saveToDownloads: publicProcedure
