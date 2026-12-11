@@ -1751,9 +1751,6 @@ msgstr "<0>Nerd Fonts</0> werden empfohlen."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs.</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
-
 msgid "~{stars} projected this week"
 msgstr "~{stars} erwartet diese Woche"
 
@@ -20858,9 +20855,6 @@ msgstr "Der Host ist weiterhin nicht erreichbar."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Wird weiter versucht. Wenn es weiter fehlschlägt, archiviere ihn und erstelle einen neuen."
 
-msgid "Still waking up…"
-msgstr "Wird noch aufgeweckt…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Läuft noch — große Repos können ein paar Minuten dauern. Du kannst weggehen; der Arbeitsbereich erscheint auf der Startseite, sobald er bereit ist."
 
@@ -22255,12 +22249,6 @@ msgstr "Dadurch werden die ausgewählten Arbeitsbereiche und ihre Terminals gesc
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Dadurch werden der Arbeitsbereich und seine Terminals geschlossen. Die Dateien, Branches und anderen Arbeitsbereiche des Projekts bleiben unverändert."
-
-msgid "This cloud workspace can't start"
-msgstr "Dieser Cloud-Arbeitsbereich kann nicht starten"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Dieser Cloud-Workspace wird gerade aufgeweckt. Nach Inaktivität kann das bis zu 30 Sekunden dauern."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Diese Konfiguration enthält Einstellungen, die diese Version von Paradev nicht anzeigen kann, daher kann sie hier nicht bearbeitet werden. Aktualisiere Paradev oder ändere sie mit superset environments update."
@@ -24022,9 +24010,6 @@ msgstr "Wartet auf deine Eingabe"
 
 msgid "Waiting on background work"
 msgstr "Wartet auf Hintergrundarbeit"
-
-msgid "Waking up workspace"
-msgstr "Arbeitsbereich wird aufgeweckt"
 
 msgid "Waking up…"
 msgstr "Wacht auf…"

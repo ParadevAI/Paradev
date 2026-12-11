@@ -9,6 +9,8 @@
  */
 import { errors, jwtVerify, SignJWT } from "jose";
 
+export { sandboxGateHostLabel, sandboxGateUrl } from "./open";
+
 /** The query param a WebSocket upgrade carries its ticket in; browsers cannot set headers on one. */
 export const SANDBOX_GATE_TICKET_PARAM = "token";
 
@@ -129,26 +131,6 @@ export function sandboxApiCredential(
 	workspaceId: string,
 ): Promise<string> {
 	return derive(secret, `api:${workspaceId}`);
-}
-
-export function sandboxGateHostLabel(
-	workspaceId: string,
-	port: number,
-): string {
-	return `${workspaceId}-${port}`;
-}
-
-/**
- * The client-facing URL for a workspace's port. `origin` is the gate with a
- * `*` where the per-workspace label goes (`https://*.sandbox.example.com`);
- * an origin without one — a local `wrangler dev` — serves every workspace.
- */
-export function sandboxGateUrl(
-	origin: string,
-	workspaceId: string,
-	port: number,
-): string {
-	return origin.replace("*", sandboxGateHostLabel(workspaceId, port));
 }
 
 export function parseSandboxGateHost(

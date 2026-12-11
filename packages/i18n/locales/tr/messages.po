@@ -1751,9 +1751,6 @@ msgstr "<0>Nerd Fonts</0> önerilir."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} sn"
-
 msgid "~{stars} projected this week"
 msgstr "bu hafta için ~{stars} öngörülüyor"
 
@@ -20858,9 +20855,6 @@ msgstr "Host'a hâlâ ulaşılamıyor."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Hâlâ deneniyor. Başarısız olmaya devam ederse bunu arşivleyip yeni bir tane oluşturun."
 
-msgid "Still waking up…"
-msgstr "Hâlâ uyandırılıyor…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Hâlâ çalışıyor — büyük depolar birkaç dakika sürebilir. Ayrılabilirsiniz; çalışma alanı hazır olduğunda Ana sayfada görünecek."
 
@@ -22255,12 +22249,6 @@ msgstr "Bu, seçili çalışma alanlarını ve terminallerini kapatır. Projenin
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Bu, çalışma alanını ve terminallerini kapatır. Projenin dosyaları, dalları ve diğer çalışma alanları olduğu gibi kalır."
-
-msgid "This cloud workspace can't start"
-msgstr "Bu bulut çalışma alanı başlatılamıyor"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Bu bulut çalışma alanı uyandırılıyor; bir süre kullanılmadıysa bu işlem 30 saniyeye kadar sürebilir."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Bu yapılandırma, Paradev'in bu sürümünün gösteremediği ayarlar içerdiğinden burada düzenlenemez. Paradev'i güncelleyin veya superset environments update ile değiştirin."
@@ -24022,9 +24010,6 @@ msgstr "Girdinizi bekliyor"
 
 msgid "Waiting on background work"
 msgstr "Arka plan işi bekleniyor"
-
-msgid "Waking up workspace"
-msgstr "Çalışma alanı uyandırılıyor"
 
 msgid "Waking up…"
 msgstr "Uyanıyor…"

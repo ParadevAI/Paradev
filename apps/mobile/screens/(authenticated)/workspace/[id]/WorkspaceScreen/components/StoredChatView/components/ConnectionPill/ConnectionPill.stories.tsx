@@ -15,10 +15,7 @@ const meta = {
 		),
 	],
 	args: {
-		label: "Waking up workspace",
-		detail:
-			"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
-		trailing: "~24s",
+		label: "Reconnecting…",
 		top: 16,
 		onRetry: action("retry"),
 	},
@@ -28,18 +25,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** A cloud workspace waking, with the countdown. */
-export const Waking: Story = {};
-
-/** The countdown ran out. */
-export const StillWaking: Story = {
-	args: { label: "Still waking up…", trailing: null },
-};
+export const Reconnecting: Story = {};
 
 export const Connecting: Story = {
-	args: { label: "Connecting…", detail: undefined, trailing: null },
-};
-
-export const Reconnecting: Story = {
-	args: { label: "Reconnecting…", detail: undefined, trailing: null },
+	args: { label: "Connecting…" },
 };

@@ -1751,9 +1751,6 @@ msgstr "Zalecane są <0>Nerd Fonts</0>."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
-
 msgid "~{stars} projected this week"
 msgstr "~{stars} prognozowanych w tym tygodniu"
 
@@ -20858,9 +20855,6 @@ msgstr "Host nadal jest nieosiągalny."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Wciąż próbujemy. Jeśli nadal się nie uda, zarchiwizuj go i utwórz nowy."
 
-msgid "Still waking up…"
-msgstr "Nadal trwa wybudzanie…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Wciąż trwa — duże repozytoria mogą zająć kilka minut. Możesz wyjść; obszar roboczy pojawi się na ekranie głównym, gdy będzie gotowy."
 
@@ -22255,12 +22249,6 @@ msgstr "Spowoduje to zamknięcie wybranych obszarów roboczych i ich terminali. 
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Spowoduje to zamknięcie obszaru roboczego i jego terminali. Pliki, gałęzie i pozostałe obszary robocze projektu pozostaną bez zmian."
-
-msgid "This cloud workspace can't start"
-msgstr "Nie można uruchomić tego obszaru roboczego w chmurze"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Ten obszar roboczy w chmurze jest wybudzany. Po okresie bezczynności może to potrwać do 30 sekund."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Ta konfiguracja zawiera ustawienia, których ta wersja Paradev nie potrafi wyświetlić, więc nie można jej tu edytować. Zaktualizuj Paradev lub zmień ją poleceniem superset environments update."
@@ -24022,9 +24010,6 @@ msgstr "Czeka na Twoją odpowiedź"
 
 msgid "Waiting on background work"
 msgstr "Oczekiwanie na zadania w tle"
-
-msgid "Waking up workspace"
-msgstr "Wybudzanie obszaru roboczego"
 
 msgid "Waking up…"
 msgstr "Budzi się…"

@@ -1745,9 +1745,6 @@ msgstr "Рекомендовано <0>Nerd Fonts</0>."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} с"
-
 msgid "~{stars} projected this week"
 msgstr "прогноз на тиждень: ~{stars}"
 
@@ -20852,9 +20849,6 @@ msgstr "Хост досі недоступний."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Ще пробуємо. Якщо не вдасться, архівуйте його й створіть новий."
 
-msgid "Still waking up…"
-msgstr "Ще прокидається…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Ще працюємо — для великих репозиторіїв це може тривати кілька хвилин. Можете піти; робочий простір з'явиться на головній, щойно буде готовий."
 
@@ -22249,12 +22243,6 @@ msgstr "Це закриє вибрані робочі простори та їх
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Це закриє робочий простір і його термінали. Файли, гілки та інші робочі простори проєкту залишаться без змін."
-
-msgid "This cloud workspace can't start"
-msgstr "Цей хмарний робочий простір не може запуститися"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Цей хмарний робочий простір прокидається; після простою це може тривати до 30 секунд."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "У цій конфігурації є налаштування, які ця версія Paradev не може показати, тому її не можна змінити тут. Оновіть Paradev або змініть її командою superset environments update."
@@ -24016,9 +24004,6 @@ msgstr "Чекає на вашу відповідь"
 
 msgid "Waiting on background work"
 msgstr "Очікування фонових завдань"
-
-msgid "Waking up workspace"
-msgstr "Пробудження робочого простору"
 
 msgid "Waking up…"
 msgstr "Прокидається…"

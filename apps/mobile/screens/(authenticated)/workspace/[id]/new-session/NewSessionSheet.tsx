@@ -17,7 +17,7 @@ import {
 	hostServiceUrl,
 } from "@/lib/host-service/client";
 import { HeaderToolbar } from "@/lib/navigation";
-import { getSandboxAccess } from "@/lib/sandbox-access";
+import { sandboxHostUrlFor } from "@/lib/sandbox-access";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
 import { getHostTerminalsQueryKey } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import { AgentMark } from "@/screens/(authenticated)/(home)/new-session/agent";
@@ -148,7 +148,8 @@ export function NewSessionSheet() {
 		try {
 			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
 			const boxUrl = () =>
-				hostUrl ?? (cloud ? getSandboxAccess(cloud.id)?.url : undefined);
+				hostUrl ??
+				(cloud ? (sandboxHostUrlFor(cloud.id) ?? undefined) : undefined);
 			let terminalId: string;
 			let fresh = "";
 			if (preset === null) {

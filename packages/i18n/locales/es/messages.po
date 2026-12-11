@@ -1751,9 +1751,6 @@ msgstr "Se recomiendan las <0>Nerd Fonts</0>."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
-
 msgid "~{stars} projected this week"
 msgstr "~{stars} previstas esta semana"
 
@@ -20858,9 +20855,6 @@ msgstr "El host sigue sin responder."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Seguimos intentándolo. Si sigue fallando, archívalo y crea uno nuevo."
 
-msgid "Still waking up…"
-msgstr "Aún activando…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Sigue en marcha: los repositorios grandes pueden tardar unos minutos. Puedes salir; el espacio de trabajo aparecerá en Inicio cuando esté listo."
 
@@ -22255,12 +22249,6 @@ msgstr "Esto cierra los espacios de trabajo seleccionados y sus terminales. Los 
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Esto cierra el espacio de trabajo y sus terminales. Los archivos, las ramas y los demás espacios de trabajo del proyecto se mantienen tal cual."
-
-msgid "This cloud workspace can't start"
-msgstr "No se puede iniciar este espacio de trabajo en la nube"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Este espacio de trabajo en la nube se está reactivando, lo que puede tardar hasta 30 segundos tras un periodo de inactividad."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Esta configuración tiene ajustes que esta versión de Paradev no puede mostrar, así que no se puede editar aquí. Actualiza Paradev o cámbiala con superset environments update."
@@ -24022,9 +24010,6 @@ msgstr "Esperando tu respuesta"
 
 msgid "Waiting on background work"
 msgstr "Esperando el trabajo en segundo plano"
-
-msgid "Waking up workspace"
-msgstr "Activando el espacio de trabajo"
 
 msgid "Waking up…"
 msgstr "Despertando…"

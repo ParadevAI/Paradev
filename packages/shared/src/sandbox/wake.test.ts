@@ -4,8 +4,9 @@ import {
 	accessRefetchInterval,
 	createFailureStreak,
 	MAX_ERROR_RETRY_MS,
+	shownWakeError,
 	wakeRefetchInterval,
-} from "./accessRefetchInterval";
+} from "./wake";
 
 const NOW = 1_000_000;
 const error = { data: { code: "INTERNAL_SERVER_ERROR" } };
@@ -89,4 +90,12 @@ describe("createFailureStreak", () => {
 		expect(streak("a", { status: "error", errorUpdateCount: 1 })).toBe(1);
 		expect(streak("b", { status: "error", errorUpdateCount: 6 })).toBe(1);
 	});
+});
+
+test("keeps the last wake error while a retry runs, and drops it once a wake settles without one", () => {
+	const failed = new Error("Failed to fetch");
+	expect(shownWakeError(null, failed, false)).toBe(failed);
+	expect(shownWakeError(failed, null, true)).toBe(failed);
+	expect(shownWakeError(failed, null, false)).toBeNull();
+	expect(shownWakeError(null, null, true)).toBeNull();
 });

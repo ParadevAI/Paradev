@@ -26,6 +26,7 @@ import {
 	useLocalSearchParams,
 	useRouter,
 } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import {
 	CloudOff,
 	Plus,
@@ -73,6 +74,7 @@ import {
 import { contentScrollsUnderHeader } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
+import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
 import {
 	DEFAULT_AGENT_ID,
@@ -155,7 +157,7 @@ import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { resumeChat } from "../utils/resumeChat";
 import { sessionsNeedingMe } from "../utils/sessionsNeedingMe";
-import { CloudRefusalPlaceholder } from "./components/CloudRefusalPlaceholder";
+import { CloudWorkspaceBanner } from "./components/CloudWorkspaceBanner";
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
@@ -249,10 +251,18 @@ export function WorkspaceScreen() {
 		sandboxUnreachable,
 		sandboxWaking,
 		sandboxRefusal,
+		sandboxNotStarted,
 		retrySandbox,
 		sandboxRetrying,
 		isResolving,
-	} = useWorkspaceHost(id ?? null, { refresh: true });
+	} = useWorkspaceHost(id ?? null, { refresh: true, wake: true });
+	const headerHeight = useHeaderHeight();
+	const { isResolved, canManagePlan, openBillingSettings } = useUpgrade();
+	const refusedForPlan = cloud !== null && sandboxRefusal !== null;
+	useEffect(() => {
+		if (refusedForPlan && isResolved && !canManagePlan)
+			recordUpgradeIntent("cloud-workspaces");
+	}, [refusedForPlan, isResolved, canManagePlan]);
 	const { workspaces: archivedRows } = useArchivedCloudWorkspaces({
 		enabled: !cloud && !workspace && !isResolving,
 	});
@@ -751,10 +761,7 @@ export function WorkspaceScreen() {
 		}
 	}, [id, activeTerminalId, tabKind, setLastSessionTab]);
 	const storedChatFits =
-		sessionsUnknown &&
-		!activeIsChat &&
-		!hostCompatibility.incompatible &&
-		!(cloud && sandboxRefusal);
+		sessionsUnknown && !activeIsChat && !hostCompatibility.incompatible;
 	const storedChatReady =
 		storedChatFits &&
 		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
@@ -1393,18 +1400,8 @@ export function WorkspaceScreen() {
 		});
 	}, [connectionState, id, activeTerminalId]);
 
-	const wakingMessage = t({
-		message:
-			"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
-	});
 	const bannerDescriptor = STATE_BANNERS[connectionState];
-	const banner =
-		wakingFromIdle &&
-		(connectionState === "connecting" || connectionState === "reconnecting")
-			? wakingMessage
-			: bannerDescriptor
-				? i18n._(bannerDescriptor)
-				: undefined;
+	const banner = bannerDescriptor ? i18n._(bannerDescriptor) : undefined;
 
 	// A stopped sandbox refused everything asked of it before the wake landed.
 	const wakeState = useMemo(
@@ -1633,6 +1630,17 @@ export function WorkspaceScreen() {
 						: composerBottom,
 				}}
 			>
+				{cloud && !failedCreate && (sandboxRefusal ?? sandboxNotStarted) ? (
+					<CloudWorkspaceBanner
+						message={sandboxRefusal ?? sandboxNotStarted?.message ?? ""}
+						onManagePlan={
+							sandboxRefusal && canManagePlan ? openBillingSettings : undefined
+						}
+						onRetry={retrySandbox}
+						retrying={sandboxRetrying}
+						top={headerHeight + 8}
+					/>
+				) : null}
 				{hostCompatibility.incompatible ? (
 					<WorkspacePlaceholder
 						body={t({
@@ -1644,13 +1652,6 @@ export function WorkspaceScreen() {
 						title={t({
 							message: "This host needs an update",
 						})}
-					/>
-				) : cloud && sandboxRefusal ? (
-					<CloudRefusalPlaceholder
-						message={sandboxRefusal}
-						onRefresh={onRefresh}
-						onRetry={retrySandbox}
-						refreshing={refreshing}
 					/>
 				) : (failedCreate || launching || blankChat || freshChat) && id ? (
 					<StoredChatView
@@ -1740,9 +1741,7 @@ export function WorkspaceScreen() {
 						status={
 							sandboxUnreachable || (!sandboxWaking && terminalsFailed)
 								? "reconnecting"
-								: wakingFromIdle
-									? "waking"
-									: null
+								: null
 						}
 						workspaceId={id}
 					/>
@@ -1819,9 +1818,7 @@ export function WorkspaceScreen() {
 						!tabsHydrated ||
 						(cloud && terminalsFailed && rows.length === 0)) &&
 						host) ? (
-					<WorkspaceWaitState
-						label={wakingFromIdle ? wakingMessage : undefined}
-					/>
+					<WorkspaceWaitState />
 				) : !host ? (
 					<WorkspacePlaceholder
 						body={t({

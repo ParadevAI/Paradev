@@ -1,6 +1,8 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import { supportsCloudAgentChat } from "@superset/shared/cloud-agent-launch";
+import { sandboxHostUrl } from "@superset/shared/sandbox/open";
+import type { RouterOutputs } from "@superset/trpc";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { randomUUID } from "expo-crypto";
 import { usePathname, useRouter } from "expo-router";
@@ -13,6 +15,7 @@ import {
 	getCloudWorkspacesQueryKey,
 	usePendingCloudCreatesStore,
 } from "@/hooks/useCloudWorkspaces";
+import { gateOriginQuery } from "@/hooks/useSandboxAccess";
 import { useSession } from "@/lib/auth/client";
 import {
 	billingRefusalKey,
@@ -20,6 +23,7 @@ import {
 	transportFailureKind,
 } from "@/lib/errors";
 import { posthog } from "@/lib/posthog";
+import { holdSandboxHost, setSandboxTicket } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
 import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
@@ -41,6 +45,7 @@ interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
 }
 
 type CreateSource = "mobile_composer" | "mobile_files_gone";
+type GateOrigin = RouterOutputs["cloudWorkspace"]["gateOrigin"];
 
 export function useCreateCloudWorkspace() {
 	const router = useRouter();
@@ -89,6 +94,11 @@ export function useCreateCloudWorkspace() {
 				supportsCloudAgentChat(launchAgent) &&
 				knownAcpChatEnabled(queryClient, userSettingsQuery);
 			const key = getCloudWorkspacesQueryKey(organizationId);
+			// Never in front of the create: without a known origin, this create is not held.
+			const gate = queryClient.getQueryData<GateOrigin>(
+				gateOriginQuery.queryKey,
+			);
+			if (!gate) void queryClient.prefetchQuery(gateOriginQuery);
 			const result = await attemptCloudCreate({
 				prompt,
 				reuse,
@@ -123,25 +133,35 @@ export function useCreateCloudWorkspace() {
 					}
 					return launch;
 				},
-				create: ({ id, sessionId, terminalId }) =>
-					apiClient.cloudWorkspace.create.mutate({
-						organizationId,
-						environmentId,
-						id,
-						prompt: prompt || undefined,
-						// Omitted when unresolved: the server falls back to the repo's
-						// actual default branch, which the client must not guess.
-						branch: branch ?? undefined,
-						agent: launchAgent,
-						model: launchAgent ? (model ?? undefined) : undefined,
-						effort: launchAgent ? (effort ?? undefined) : undefined,
-						agentTerminalId: chat ? terminalId : undefined,
-						agentSessionId: chat ? sessionId : undefined,
-						// Only with an agent to hand them to.
-						...(launchAgent && request.attachmentFileIds.length > 0
-							? { attachmentFileIds: request.attachmentFileIds }
-							: {}),
-					}),
+				create: ({ id, sessionId, terminalId }) => {
+					const created = apiClient.cloudWorkspace.create
+						.mutate({
+							organizationId,
+							environmentId,
+							id,
+							prompt: prompt || undefined,
+							// Omitted when unresolved: the server falls back to the repo's
+							// actual default branch, which the client must not guess.
+							branch: branch ?? undefined,
+							agent: launchAgent,
+							model: launchAgent ? (model ?? undefined) : undefined,
+							effort: launchAgent ? (effort ?? undefined) : undefined,
+							agentTerminalId: chat ? terminalId : undefined,
+							agentSessionId: chat ? sessionId : undefined,
+							// Only with an agent to hand them to.
+							...(launchAgent && request.attachmentFileIds.length > 0
+								? { attachmentFileIds: request.attachmentFileIds }
+								: {}),
+						})
+						.then((row) => {
+							if (row.ticket)
+								setSandboxTicket(row.ticket.url, row.ticket.token);
+							return row;
+						});
+					if (gate)
+						holdSandboxHost(id, sandboxHostUrl(gate.origin, id), created);
+					return created;
+				},
 				recordedPrompt: (id) =>
 					apiClient.cloudWorkspace.list
 						.query({ organizationId })
