@@ -272,17 +272,24 @@ def not_older(root, m, golden):
 
 
 def owned_by(prefix, packages):
-    """The paths the golden's dpkg lists under PACKAGES, (name, arch) pairs. An info file without an
-    arch in its name belongs to the package of that name."""
-    info, out = prefix + "/var/lib/dpkg/info", set()
-    names = {name for name, _ in packages}
+    """Each path the golden's dpkg lists under PACKAGES, (name, arch) pairs, with the packages that
+    list it. An info file without an arch in its name belongs to the packages of that name."""
+    info, out = prefix + "/var/lib/dpkg/info", {}
     for f in os.listdir(info) if os.path.isdir(info) else []:
         if not f.endswith(".list"):
             continue
         name, _, arch = f[:-len(".list")].partition(":")
-        if ((name, arch) in packages) if arch else name in names:
-            out.update(read(os.path.join(info, f)).splitlines())
+        keys = {(name, arch)} & packages if arch else {k for k in packages if k[0] == name}
+        for p in read(os.path.join(info, f)).splitlines() if keys else []:
+            out.setdefault(p, set()).update(keys)
     return out
+
+
+def edited_by_image(p, keys, old, new):
+    """Whether today's image changed P apart from installing its package: the package is as the old
+    image had it, or P is one of its conffiles, which an image's build edits."""
+    return any(new.get(k) == old.get(k) or re.search(r"^ %s [0-9a-f]{32}" % re.escape(p), new.get(k) or "", re.M)
+               for k in keys)
 
 
 def info_of(p):
@@ -312,7 +319,8 @@ def bundle_file(prefix, p, new, what):
 # Self-contained installs: when the golden changed one, its whole tree is taken, never mixed file by
 # file with today's, so the user's node, npm or bun stays the version they had.
 # Node's release unpacks into /usr/local as one install: these paths are taken from the golden
-# together. Only node, its headers, npm and corepack decide that; the release files follow them.
+# together. Only node, its headers, npm and corepack decide that; the release files and the links
+# in /usr/local/bin into them follow them.
 # Global npm packages are their own trees.
 NODE = re.compile(r"^/usr/local/(?:bin/node|include/node|lib/node_modules/(?:npm|corepack)|CHANGELOG\.md|LICENSE"
                   r"|README\.md|share/man/man1/node\.1|share/doc/node|share/systemtap/tapset/node\.stp)(?:/|$)")
@@ -342,7 +350,7 @@ def tree_of(p, what):
 
 def triggers(p, what):
     """Whether the golden changing P makes it take P's tree."""
-    return tree_of(p, what) != "node" or any(NODE_TRIGGERS.match(q) for q in candidates(p, what))
+    return tree_of(p, what) != "node" or bool(NODE_TRIGGERS.match(p))
 
 
 def by_tree(manifest):
@@ -373,6 +381,7 @@ def diff(root, m):
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
     golden_owned = owned_by(prefix, not_older(root, m, golden))
+    old_status, new_status = (stanzas(read(os.path.join(m, "status.b_" + side))) for side in ("old", "new"))
     images = {}
     for side in ("old", "new"):
         path = os.path.join(m, "accounts.b_%s.json" % side)
@@ -403,7 +412,8 @@ def diff(root, m):
             continue
         changed.append(p)
         # A file of a package whose stanza the merge takes from the golden follows the golden too.
-        if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p) or p in golden_owned:
+        if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p) or (
+                p in golden_owned and not edited_by_image(p, golden_owned[p], old_status, new_status)):
             continue
         if p in ACCOUNTS:
             was, now = images["old"].get(p), images["new"].get(p)
@@ -437,6 +447,7 @@ def diff(root, m):
             extra |= today - set(kinds)
     changed += sorted(forced - set(changed))
     conflicts = [c for c in conflicts if c not in forced]
+    dropped = [p for p in dropped if p not in forced]
 
     def under(p, test):
         d = os.path.dirname(p)

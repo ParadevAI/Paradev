@@ -723,6 +723,46 @@ test("a taken tree takes the golden's entry for a path today's image links into 
 	expect(whiteouts).not.toContain("usr/local/bin/yarn");
 });
 
+test("a link of a taken node unit stays checked: one today's image dropped is not listed as dropped", () => {
+	const corepack = "usr/local/bin/corepack";
+	const { upper, dropped, report } = fixture(
+		"node-corepack",
+		(box) => nodeRelease(box, "golden"),
+		(image) => {
+			nodeRelease(image, "old");
+			link(image, corepack, "../lib/node_modules/corepack/dist/corepack.js");
+		},
+		(today) => nodeRelease(today, "today"),
+	);
+	expect(report.goldenTrees).toEqual(["node"]);
+	expect(upper.split(" ")).toContain(corepack);
+	expect(dropped).not.toContain(corepack);
+});
+
+test("a yarn link the golden moved from corepack to its own yarn tree takes the yarn tree, not the node unit", () => {
+	const yarn = "usr/local/bin/yarn";
+	const { upper, report } = fixture(
+		"node-yarn-moved",
+		(box) => {
+			fs.rmSync(join(box, yarn));
+			write(box, `${NM}/yarn/bin/yarn.js=golden`);
+			link(box, yarn, "../lib/node_modules/yarn/bin/yarn.js");
+		},
+		(image) => {
+			nodeRelease(image, "old");
+			link(image, yarn, "../lib/node_modules/corepack/dist/yarn.js");
+		},
+		(today) => {
+			nodeRelease(today, "today");
+			link(today, yarn, "../lib/node_modules/corepack/dist/yarn.js");
+		},
+	);
+	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/yarn"]);
+	expect(report.conflicts).toEqual([]);
+	expect(upper.split(" ")).toContain(yarn);
+	expect(upper).not.toContain("usr/local/bin/node");
+});
+
 test("a tree the golden did not change stays today's", () => {
 	const { upper, report } = fixture(
 		"tree-untouched",
@@ -915,7 +955,12 @@ test("the golden's /etc/gitconfig is the user's and is kept", () => {
 
 const LIB = "usr/lib/x86_64-linux-gnu/libcups.so.2";
 /** libcups2 at versions old, golden and today, with the golden's .list named `list`. */
-function cups(name: string, versions: [string, string, string], list: string) {
+function cups(
+	name: string,
+	versions: [string, string, string],
+	list: string,
+	conffile = false,
+) {
 	const [atOld, atGolden, atToday] = versions;
 	return fixture(
 		name,
@@ -934,6 +979,14 @@ function cups(name: string, versions: [string, string, string], list: string) {
 		},
 		(today) => {
 			writeStatus(today, `base libcups2=${atToday}`);
+			if (conffile)
+				fs.writeFileSync(
+					join(today, "var/lib/dpkg/status"),
+					status(`base libcups2=${atToday}`).replace(
+						`Version: ${atToday}\n`,
+						`Version: ${atToday}\nConffiles:\n /${LIB} ${"0".repeat(32)}\n`,
+					),
+				);
 			write(today, `${LIB}=today`);
 		},
 	);
@@ -963,6 +1016,25 @@ test("a package file holds when the golden lists it under the same name at anoth
 		"package-arch",
 		["2.4.1", "2.4.7", "2.4.2"],
 		"libcups2:i386.list",
+	);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package file holds when today's image changed it without changing the package", () => {
+	const { report } = cups(
+		"package-edited",
+		["2.4.1", "2.4.7", "2.4.1"],
+		"libcups2:amd64.list",
+	);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package's conffile today's image changed holds, as an edited sshd_config does", () => {
+	const { report } = cups(
+		"package-conffile",
+		["2.4.1", "2.4.7", "2.4.2"],
+		"libcups2:amd64.list",
+		true,
 	);
 	expect(report.conflicts).toEqual([`/${LIB}`]);
 });
