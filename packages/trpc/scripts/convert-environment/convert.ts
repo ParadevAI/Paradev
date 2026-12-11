@@ -86,6 +86,7 @@ export async function manifestOf(
 	const made = await run.make(() =>
 		createScratch({
 			name: box,
+			runPrefix: run.prefix,
 			image,
 			region: base.region,
 			mounts: agentsMount(base.agents),
@@ -112,7 +113,13 @@ export async function manifestOf(
 /** The digest the image tag has now, which a wake of the moved workspace gets. */
 export async function tagDigest(run: Run, box: string, region: string) {
 	const made = await run.make(() =>
-		createScratch({ name: box, image: SANDBOX_IMAGE_NAME, region, mounts: {} }),
+		createScratch({
+			name: box,
+			runPrefix: run.prefix,
+			image: SANDBOX_IMAGE_NAME,
+			region,
+			mounts: {},
+		}),
 	);
 	await deleteSandbox(box, { madeByCaller: true });
 	const digest = imageDigest(made.image);
@@ -209,6 +216,7 @@ export async function testRun(args: {
 			.make(() =>
 				createScratch({
 					name: src,
+					runPrefix: run.prefix,
 					golden: env.sourceRef,
 					region: env.region,
 					mounts: driveMount(drive),
@@ -305,6 +313,7 @@ export async function checkOnFork(
 	await run.make(() =>
 		createScratch({
 			name: chk,
+			runPrefix: run.prefix,
 			image: `${SANDBOX_IMAGE_NAME}@${args.imageDigest}`,
 			region: base.region,
 			mounts: { ...agentsMount(base.agents), ...driveMount(chk) },

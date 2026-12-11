@@ -301,6 +301,7 @@ async function move(id: string): Promise<number> {
 			.make(() =>
 				createScratch({
 					name: src,
+					runPrefix: run.prefix,
 					golden: row.providerSandboxId,
 					region,
 					mounts: driveMount(drive),

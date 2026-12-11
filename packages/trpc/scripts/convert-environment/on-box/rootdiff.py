@@ -303,8 +303,9 @@ def diff(root, m):
             text, reasons = merge_accounts(p, images["old"][p], images["new"][p], read(prefix + p))
             if text is not None:
                 out = os.path.join(m, "accounts" + p)
-                os.makedirs(os.path.dirname(out), exist_ok=True)
-                with open(out, "w", encoding="utf-8", errors="surrogateescape") as f:
+                os.makedirs(os.path.dirname(out), mode=0o700, exist_ok=True)
+                with os.fdopen(os.open(out, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w",
+                               encoding="utf-8", errors="surrogateescape") as f:
                     f.write(text)
                 accounts_merged.append(p)
                 continue
@@ -370,7 +371,7 @@ if __name__ == "__main__":
         diff(root, sys.argv[3])
     elif cmd == "accounts":
         prefix = "" if root.rstrip("/") == "" else root.rstrip("/")
-        with open(sys.argv[3], "w") as out:
+        with os.fdopen(os.open(sys.argv[3], os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as out:
             json.dump({p: read(prefix + p) for p in ACCOUNTS if os.path.exists(prefix + p)}, out)
     elif cmd == "tree":
         tree(root, set(sys.argv[3:]))

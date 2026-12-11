@@ -14,25 +14,35 @@ test("a run's names share one prefix that only scratch matches", () => {
 	expect(isScratch("agent-tools-sfo1-034bae0cc07b")).toBe(false);
 });
 
-test("a scratch create that finds its own name already made takes that box; any other error or name still throws", async () => {
+test("a scratch create that finds its own name already made takes that box; another run's name, any other name or error still throws", async () => {
+	const prefix = "conv-5dab7a78-abc123-";
 	const taken = new Error(
-		"Status code 400 is not ok: A sandbox with the name 'conv-5dab7a78-abc123-new' already exists for this project.",
+		`Status code 400 is not ok: A sandbox with the name '${prefix}new' already exists for this project.`,
 	);
 	const fail = (error: Error) => () => Promise.reject(error);
 	const existing = () => Promise.resolve("existing");
 	expect(
-		await createOwnScratch("conv-5dab7a78-abc123-new", fail(taken), existing),
+		await createOwnScratch(`${prefix}new`, prefix, fail(taken), existing),
 	).toBe("existing");
 	await expect(
-		createOwnScratch("ws-5dab7a785dab7a785dab7a78", fail(taken), existing),
+		createOwnScratch("conv-5dab7a78-def456-new", prefix, fail(taken), existing),
+	).rejects.toBe(taken);
+	await expect(
+		createOwnScratch(
+			"ws-5dab7a785dab7a785dab7a78",
+			prefix,
+			fail(taken),
+			existing,
+		),
 	).rejects.toBe(taken);
 	const other = new Error("Status code 429 is not ok");
 	await expect(
-		createOwnScratch("conv-5dab7a78-abc123-new", fail(other), existing),
+		createOwnScratch(`${prefix}new`, prefix, fail(other), existing),
 	).rejects.toBe(other);
 	expect(
 		await createOwnScratch(
-			"conv-5dab7a78-abc123-new",
+			`${prefix}new`,
+			prefix,
 			() => Promise.resolve("made"),
 			existing,
 		),

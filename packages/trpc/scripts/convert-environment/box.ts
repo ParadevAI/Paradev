@@ -79,6 +79,8 @@ export const agentsMount = (drive: string | null): SandboxMounts =>
 /** No network: a golden's docker data may hold restart-always containers. */
 export function createScratch(args: {
 	name: string;
+	/** The run's prefix: a name taken under it is this run's own box. */
+	runPrefix: string;
 	region: string;
 	mounts: SandboxMounts;
 	image?: string;
@@ -97,6 +99,7 @@ export function createScratch(args: {
 	};
 	return createOwnScratch(
 		args.name,
+		args.runPrefix,
 		() =>
 			args.golden
 				? Sandbox.fork({ ...common, sourceSandbox: args.golden })

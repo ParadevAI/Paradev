@@ -85,6 +85,7 @@ function fixture(
 		dropped: fs.readFileSync(join(m, "dropped.list"), "utf8"),
 		expected: fs.readFileSync(join(m, "packages.expected"), "utf8"),
 		accounts: fs.readFileSync(join(m, "accounts.expected"), "utf8"),
+		mode: (path: string) => fs.statSync(join(m, "accounts", path)).mode & 0o777,
 		merged: (path: string) =>
 			fs.existsSync(join(m, "accounts", path))
 				? fs.readFileSync(join(m, "accounts", path), "utf8")
@@ -519,7 +520,7 @@ function writeAccounts(root: string, users: string, day: string) {
 }
 
 test("a system user a package added in the golden carries over beside today's own users; a lastchg-only difference is not a conflict", () => {
-	const { report, merged, accounts } = fixture(
+	const { report, merged, mode, accounts } = fixture(
 		"accounts",
 		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
 		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
@@ -546,6 +547,7 @@ test("a system user a package added in the golden carries over beside today's ow
 		),
 	);
 	expect(accounts).toBe("user postgres 113\ngroup postgres 113\n");
+	expect([mode("etc"), mode("etc/shadow")]).toEqual([0o700, 0o600]);
 });
 
 test("an id the golden and today's image gave to different users, or one user both changed, stays a conflict", () => {
