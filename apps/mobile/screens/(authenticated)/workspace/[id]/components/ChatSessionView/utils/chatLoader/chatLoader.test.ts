@@ -8,42 +8,17 @@ import {
 import type { DurableEvent } from "@superset/chat/protocol";
 import { chatLoader } from "./chatLoader";
 
-test("rows show once drawn, whatever is still loading; a fresh chat has nothing to load", () => {
-	const row = (rows: number, drawn: boolean, loading: boolean) =>
-		chatLoader({ rows, drawn, shown: false, loading });
-	expect(row(0, true, true)).toEqual({
-		hidden: false,
-		empty: true,
-		loading: true,
-	});
-	expect(row(3, false, false)).toEqual({
-		hidden: true,
-		empty: true,
-		loading: true,
-	});
-	expect(row(3, true, true)).toEqual({
-		hidden: false,
-		empty: false,
-		loading: true,
-	});
+test("the loader shows over an empty chat; a fresh chat has nothing to load until its rows show", () => {
+	const row = (rows: number, loading: boolean) =>
+		chatLoader({ rows, shown: false, loading });
+	expect(row(0, true)).toEqual({ empty: true, loading: true });
+	expect(row(3, true)).toEqual({ empty: false, loading: true });
 	expect(
-		chatLoader({
-			rows: 0,
-			drawn: true,
-			shown: false,
-			loading: true,
-			fresh: true,
-		}),
-	).toEqual({ hidden: false, empty: true, loading: false });
+		chatLoader({ rows: 0, shown: false, loading: true, fresh: true }),
+	).toEqual({ empty: true, loading: false });
 	expect(
-		chatLoader({
-			rows: 0,
-			drawn: true,
-			shown: true,
-			loading: true,
-			fresh: true,
-		}),
-	).toEqual({ hidden: false, empty: true, loading: true });
+		chatLoader({ rows: 0, shown: true, loading: true, fresh: true }),
+	).toEqual({ empty: true, loading: true });
 });
 
 test("stored history with the host not answering yet shows its rows and no loader", () => {
@@ -64,9 +39,8 @@ test("stored history with the host not answering yet shows its rows and no loade
 	expect(
 		chatLoader({
 			rows: shown.items.size,
-			drawn: true,
 			shown: false,
 			loading: true,
 		}),
-	).toEqual({ hidden: false, empty: false, loading: true });
+	).toEqual({ empty: false, loading: true });
 });

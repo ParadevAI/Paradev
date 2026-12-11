@@ -1,1 +1,0 @@
-export { endedChat } from "./endedChat";

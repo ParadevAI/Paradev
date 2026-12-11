@@ -56,6 +56,7 @@ import { ChatEmptyState } from "../ChatEmptyState";
 import { ChatLoadState } from "../ChatLoadState";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { RowsBeforeLayout } from "../RowsBeforeLayout";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
@@ -461,13 +462,11 @@ export const ChatSessionView = forwardRef<
 	const [rowsShown, setRowsShown] = useState(false);
 	const loader = chatLoader({
 		rows: textRows.length,
-		drawn: listLoaded || placeholder !== undefined,
 		shown: rowsShown,
 		loading: !loaded || chat.history === "retrying" || starting,
 		fresh,
 	});
-	if (listLoaded && textRows.length > 0 && !loader.hidden && !rowsShown)
-		setRowsShown(true);
+	if (listLoaded && textRows.length > 0 && !rowsShown) setRowsShown(true);
 	useEffect(() => {
 		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
 	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
@@ -492,11 +491,7 @@ export const ChatSessionView = forwardRef<
 				</View>
 			) : null}
 			<ItemBodiesProvider requestItemBodies={chat.requestItemBodies}>
-				<View
-					className="flex-1"
-					style={{ opacity: loader.hidden ? 0 : 1 }}
-					{...tapHandlers}
-				>
+				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
 							paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
@@ -526,20 +521,14 @@ export const ChatSessionView = forwardRef<
 						<StickToBottom inset={dockHeight} />
 						<ScrollToBottom />
 					</Conversation>
-					{/* LegendList hides a new list until its first layout, so the launch rows stay drawn until then. */}
-					{placeholder && !listLoaded ? (
-						<View
-							className="absolute inset-0"
-							pointerEvents="none"
-							style={{
-								paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
-								paddingHorizontal: columnInset,
-							}}
-						>
-							{textRows.map((item, index) => (
-								<View key={item.row.key}>{renderRow({ item, index })}</View>
-							))}
-						</View>
+					{!listLoaded && textRows.length > 0 ? (
+						<RowsBeforeLayout
+							paddingBottom={dockHeight + 8}
+							paddingHorizontal={columnInset}
+							paddingTop={headerHeight + 16 + (banner ? BANNER_SPACE : 0)}
+							renderRow={renderRow}
+							rows={textRows}
+						/>
 					) : null}
 				</View>
 			</ItemBodiesProvider>

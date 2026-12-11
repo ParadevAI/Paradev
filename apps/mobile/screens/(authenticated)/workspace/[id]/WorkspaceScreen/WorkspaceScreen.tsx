@@ -172,9 +172,9 @@ import {
 	WorkspaceHeaderToolbar,
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
+import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useReplacementHold } from "./hooks/useReplacementHold";
 import { connectionShown } from "./utils/connectionShown";
-import { endedChat } from "./utils/endedChat";
 import { freshChatStuck } from "./utils/freshChatStuck";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
@@ -197,6 +197,7 @@ import { shellToRestart } from "./utils/shellToRestart";
 import { storedChatPick } from "./utils/storedChatPick";
 import { storedChatShown } from "./utils/storedChatShown";
 import { strandedPrompts } from "./utils/strandedPrompts";
+import { unlistedChat } from "./utils/unlistedChat";
 import { waitingChat } from "./utils/waitingChat";
 import { wakeLanded } from "./utils/wakeLanded";
 import { wakeStarts } from "./utils/wakeStarts";
@@ -795,17 +796,25 @@ export function WorkspaceScreen() {
 		(tabKind === "chat" || storedChat.isChat || storedChat.loading)
 			? t({ message: "Loading chat" })
 			: undefined;
-	const ended = endedChat({
+	const unlistedChatCheck = {
 		cloud: cloud !== null,
-		sessionsUnknown: listUnknown,
 		sessionId: activeTerminalId,
 		listed: activeRow !== undefined,
-		stored:
+		storedChat:
 			activeTerminalId !== null &&
 			activeTerminalId !== autoPicked &&
 			!!storedChats?.has(activeTerminalId),
 		starting: launching || freshChat || activeTerminalId === launch?.sessionId,
-	});
+	};
+	const liveness = useChatLiveness(
+		unlistedChat({ ...unlistedChatCheck, check: undefined }) === "checking" &&
+			host !== null
+			? hostUrl
+			: null,
+		activeTerminalId,
+	);
+	const unlisted = unlistedChat({ ...unlistedChatCheck, check: liveness });
+	const ended = unlisted === "ended";
 	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
@@ -813,7 +822,7 @@ export function WorkspaceScreen() {
 		activeIsChat,
 		launching,
 		tabKind,
-		chatClosed: activeChatClosed,
+		chatClosed: activeChatClosed || (unlisted !== "none" && !ended),
 		ended,
 	});
 	const liveChat = activeIsChat || chatWaiting;
@@ -830,7 +839,9 @@ export function WorkspaceScreen() {
 		}
 	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
 	const storedFits =
-		(listUnknown || ended) && !liveChat && !hostCompatibility.incompatible;
+		(listUnknown || unlisted !== "none") &&
+		!liveChat &&
+		!hostCompatibility.incompatible;
 	const storedChatReady =
 		storedFits &&
 		(storedChat.snapshot !== null ||
@@ -1085,21 +1096,44 @@ export function WorkspaceScreen() {
 		[hostUrl, id, holdReplacement, openSession, t],
 	);
 	const resumingChatRef = useRef<string | null>(null);
+	const listedChat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
+	const resumable =
+		listedChat && !listedChat.live
+			? {
+					harness: listedChat.harness,
+					harnessSessionId: listedChat.harnessSessionId,
+				}
+			: unlisted === "resume" && liveness?.session
+				? {
+						harness: liveness.session.harness,
+						harnessSessionId: liveness.session.harnessSessionId,
+					}
+				: null;
+	const resumeHarness = resumable?.harness;
+	const resumeHarnessSessionId = resumable?.harnessSessionId;
 	useEffect(() => {
-		const chat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
-		if (!activeRow || !chat || chat.live || !chat.harnessSessionId) return;
-		if (!hostUrl || !id || resumingChatRef.current === activeRow.terminalId)
-			return;
-		resumingChatRef.current = activeRow.terminalId;
+		if (!activeTerminalId || !resumeHarness || !resumeHarnessSessionId) return;
+		if (!hostUrl || !id || resumingChatRef.current === activeTerminalId) return;
+		resumingChatRef.current = activeTerminalId;
 		resumeReplaced(
 			{
-				sessionId: activeRow.terminalId,
-				harness: chat.harness,
-				harnessSessionId: chat.harnessSessionId,
+				sessionId: activeTerminalId,
+				harness: resumeHarness,
+				harnessSessionId: resumeHarnessSessionId,
 			},
 			randomUUID(),
 		);
-	}, [activeRow, hostUrl, id, resumeReplaced]);
+	}, [
+		activeTerminalId,
+		resumeHarness,
+		resumeHarnessSessionId,
+		hostUrl,
+		id,
+		resumeReplaced,
+	]);
+	useEffect(() => {
+		if (unlisted === "live") invalidateTerminals();
+	}, [unlisted, invalidateTerminals]);
 
 	// Prompts queued before the box said this session is a terminal go to it.
 	const sendQueuedToTerminal = useCallback(
