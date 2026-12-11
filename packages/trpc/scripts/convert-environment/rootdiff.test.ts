@@ -813,7 +813,7 @@ test("an old image with no account files at all keeps today's entries, and the g
 	);
 });
 
-test("the golden's machine ids are kept, so the box keeps its identity", () => {
+test("machine ids follow today's image and are listed as not copied, so forks of a template do not share the golden's", () => {
 	const ids = (root: string, id: string) =>
 		write(root, `etc/machine-id=${id} var/lib/dbus/machine-id=${id}`);
 	const { upper, report } = fixture(
@@ -823,8 +823,10 @@ test("the golden's machine ids are kept, so the box keeps its identity", () => {
 		(today) => ids(today, "today"),
 	);
 	expect(report.conflicts).toEqual([]);
-	expect(upper).toContain("etc/machine-id");
-	expect(upper).toContain("var/lib/dbus/machine-id");
+	expect(upper).not.toContain("machine-id");
+	expect(report.notCopied).toEqual(
+		expect.arrayContaining(["/etc/machine-id", "/var/lib/dbus/machine-id"]),
+	);
 });
 
 test("the golden's /etc/gitconfig is the user's and is kept", () => {
@@ -838,30 +840,58 @@ test("the golden's /etc/gitconfig is the user's and is kept", () => {
 	expect(upper).toContain("etc/gitconfig");
 });
 
-test("a file of a package whose stanza comes from the golden follows the golden", () => {
-	const lib = "usr/lib/x86_64-linux-gnu/libcups.so.2";
-	const { upper, report } = fixture(
-		"package-file",
+const LIB = "usr/lib/x86_64-linux-gnu/libcups.so.2";
+/** libcups2 at versions old, golden and today, with the golden's .list named `list`. */
+function cups(name: string, versions: [string, string, string], list: string) {
+	const [atOld, atGolden, atToday] = versions;
+	return fixture(
+		name,
 		(box) => {
-			writeStatus(box, "base libcups2=B");
-			write(box, `${lib}=golden`);
+			writeStatus(box, `base libcups2=${atGolden}`);
+			write(box, `${LIB}=golden`);
 			fs.mkdirSync(join(box, "var/lib/dpkg/info"), { recursive: true });
 			fs.writeFileSync(
-				join(box, "var/lib/dpkg/info/libcups2:amd64.list"),
-				`/usr/lib\n/${lib}\n`,
+				join(box, "var/lib/dpkg/info", list),
+				`/usr/lib\n/${LIB}\n`,
 			);
 		},
 		(image) => {
-			writeStatus(image, "base libcups2=A");
-			write(image, `${lib}=old`);
+			writeStatus(image, `base libcups2=${atOld}`);
+			write(image, `${LIB}=old`);
 		},
 		(today) => {
-			writeStatus(today, "base libcups2=C");
-			write(today, `${lib}=today`);
+			writeStatus(today, `base libcups2=${atToday}`);
+			write(today, `${LIB}=today`);
 		},
 	);
+}
+
+test("a file of a package whose stanza comes from the golden follows the golden", () => {
+	const { upper, report } = cups(
+		"package-file",
+		["2.4.1", "2.4.7", "2.4.2"],
+		"libcups2:amd64.list",
+	);
 	expect(report.conflicts).toEqual([]);
-	expect(upper).toContain(lib);
+	expect(upper).toContain(LIB);
+});
+
+test("a package file holds when today's image has the package at a newer version than the golden", () => {
+	const { report } = cups(
+		"package-newer",
+		["2.4.1", "2.4.2", "2.4.7"],
+		"libcups2:amd64.list",
+	);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
+test("a package file holds when the golden lists it under the same name at another arch", () => {
+	const { report } = cups(
+		"package-arch",
+		["2.4.1", "2.4.7", "2.4.2"],
+		"libcups2:i386.list",
+	);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
 });
 
 test("colord's device database follows today's image instead of holding", () => {
@@ -874,4 +904,5 @@ test("colord's device database follows today's image instead of holding", () => 
 	);
 	expect(report.conflicts).toEqual([]);
 	expect(upper).not.toContain(db);
+	expect(report.notCopied).toContain("/var/lib/colord");
 });
