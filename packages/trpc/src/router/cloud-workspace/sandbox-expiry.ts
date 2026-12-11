@@ -32,21 +32,26 @@ export interface WatchSandboxExpiryInput {
  * For a box we know runs `sessionId` until `expiresAt`. A new session starts
  * the expiry watch; an extension only moves the expiry, and the watch follows
  * it. A report for a session already recorded asleep is stale: Vercel never
- * resumes a session, it starts a new one.
+ * resumes a session, it starts a new one. With `box`, it records only while
+ * the row names that box, and returns false when the row names another.
  */
 export async function recordSandboxAwake(
 	cloudWorkspaceId: string,
 	session: { expiresAt: Date; sessionId: string | null },
-): Promise<void> {
-	await markAwake(cloudWorkspaceId, session).catch((error) =>
-		reportSleepWriteFailure(cloudWorkspaceId, error),
-	);
+	box?: string,
+): Promise<boolean> {
+	return markAwake(cloudWorkspaceId, session, box).catch((error) => {
+		reportSleepWriteFailure(cloudWorkspaceId, error);
+		return true;
+	});
 }
 
 async function markAwake(
 	cloudWorkspaceId: string,
 	{ expiresAt, sessionId }: { expiresAt: Date; sessionId: string | null },
-): Promise<void> {
+	box?: string,
+): Promise<boolean> {
+	const namesBox = box ? eq(cloudWorkspaces.providerSandboxId, box) : undefined;
 	const newSession = sql`${cloudWorkspaces.sandboxSessionId} is distinct from ${sessionId}`;
 	const [woke] = await db
 		.update(cloudWorkspaces)
@@ -59,6 +64,7 @@ async function markAwake(
 		.where(
 			and(
 				eq(cloudWorkspaces.id, cloudWorkspaceId),
+				namesBox,
 				or(
 					and(eq(cloudWorkspaces.status, "asleep"), newSession),
 					and(
@@ -74,12 +80,20 @@ async function markAwake(
 		)
 		.returning({ organizationId: cloudWorkspaces.organizationId });
 	if (!woke) {
+		if (box) {
+			const [named] = await db
+				.select({ box: cloudWorkspaces.providerSandboxId })
+				.from(cloudWorkspaces)
+				.where(eq(cloudWorkspaces.id, cloudWorkspaceId));
+			if (named && named.box !== box) return false;
+		}
 		await db
 			.update(cloudWorkspaces)
 			.set({ sandboxExpiresAt: expiresAt, ...keepUpdatedAt })
 			.where(
 				and(
 					eq(cloudWorkspaces.id, cloudWorkspaceId),
+					namesBox,
 					eq(cloudWorkspaces.status, "awake"),
 					sessionId === null
 						? undefined
@@ -87,7 +101,7 @@ async function markAwake(
 					lt(cloudWorkspaces.sandboxExpiresAt, expiresAt),
 				),
 			);
-		return;
+		return true;
 	}
 	nudge(woke.organizationId, "cloud_workspaces");
 	logControl("workspace.awake", {
@@ -95,6 +109,7 @@ async function markAwake(
 		organizationId: woke.organizationId,
 	});
 	await queueWatch(cloudWorkspaceId, expiresAt);
+	return true;
 }
 
 function queueWatch(cloudWorkspaceId: string, expiresAt: Date): Promise<void> {

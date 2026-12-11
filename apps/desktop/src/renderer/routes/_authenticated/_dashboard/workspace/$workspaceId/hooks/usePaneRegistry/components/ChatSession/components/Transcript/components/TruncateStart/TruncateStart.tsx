@@ -6,7 +6,7 @@ const BIDI_MARK_STYLE = { "--bidi-mark": "'‎'" } as CSSProperties;
 
 /**
  * Truncates from the left, so a long path keeps the segments nearest the file.
- * The mark keeps the bidi algorithm from reordering the punctuation.
+ * The marks keep the bidi algorithm from moving punctuation at either end.
  */
 export function TruncateStart({
 	children,
@@ -20,7 +20,7 @@ export function TruncateStart({
 	return (
 		<span
 			className={cn(
-				"block min-w-0 truncate before:content-[var(--bidi-mark)]",
+				"block min-w-0 truncate before:content-[var(--bidi-mark)] after:content-[var(--bidi-mark)]",
 				className,
 			)}
 			dir="rtl"

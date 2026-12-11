@@ -11,6 +11,11 @@ import {
 	useAgentConfigs,
 	v2AgentConfigsQueryOptions,
 } from "renderer/hooks/useAgentConfigs";
+import {
+	firstHostChatPreset,
+	hostChatsWith,
+	useAskHostChatSupport,
+} from "renderer/hooks/useHostChatSupport";
 import { useTerminalAppearance } from "renderer/hooks/useTerminalAppearance";
 import { terminalQueryColors } from "renderer/lib/terminal/terminal-query-colors";
 import type { StoreApi } from "zustand/vanilla";
@@ -19,7 +24,10 @@ import type {
 	PaneViewerData,
 	TerminalPaneData,
 } from "../../types";
-import { focusOrAddTerminalPane } from "../../utils/focusTerminalPane";
+import {
+	focusOrAddTerminalPane,
+	focusTerminalPane,
+} from "../../utils/focusTerminalPane";
 import { readLastChatAgent } from "../../utils/lastChatAgent";
 
 export interface CreateNewAgentSessionInput {
@@ -66,6 +74,7 @@ export function useAgentSessionLauncher({
 	const { hostUrl } = useWorkspaceClient();
 	const { data: agentConfigs } = useAgentConfigs(hostUrl);
 	const queryClient = useQueryClient();
+	const askHostChatSupport = useAskHostChatSupport();
 
 	const openChatPane = useCallback<OpenAgentChat>(
 		async (input) => {
@@ -77,16 +86,19 @@ export function useAgentSessionLauncher({
 				configs.find((entry) => entry.presetId === input.presetId);
 			const presetId = config?.presetId;
 			if (!presetId || !acpHarnessForPreset(presetId)) return null;
+			if (!(await hostChatsWith(presetId, askHostChatSupport))) return null;
 			const state = store.getState();
 			const terminalId = crypto.randomUUID();
 			const label = config?.label;
 			const pane = {
 				kind: "chat-v3" as const,
-				...(label ? { titleOverride: label } : {}),
 				data: {
 					terminalId,
 					sessionId: null,
 					agent: { id: presetId },
+					// The agent's label is only the starting name; the session's
+					// generated title replaces it. titleOverride is for user renames.
+					...(label ? { chatTitle: label } : {}),
 					...(input.prompt ? { pendingPrompt: input.prompt } : {}),
 					...(input.attachments?.length
 						? { pendingAttachments: input.attachments }
@@ -102,7 +114,7 @@ export function useAgentSessionLauncher({
 			}
 			return { terminalId };
 		},
-		[queryClient, hostUrl, agentConfigs, store],
+		[queryClient, hostUrl, agentConfigs, store, askHostChatSupport],
 	);
 
 	const openAgentChat = useCallback<OpenAgentChat>(
@@ -118,15 +130,19 @@ export function useAgentSessionLauncher({
 		const chatPresetIds = configs
 			.map((config) => config.presetId)
 			.filter((presetId) => acpHarnessForPreset(presetId));
-		const presetId = [readLastChatAgent(), "claude", ...chatPresetIds].find(
-			(candidate) => candidate && chatPresetIds.includes(candidate),
+		const presetId = await firstHostChatPreset(
+			[...new Set([readLastChatAgent(), "claude", ...chatPresetIds])].filter(
+				(candidate): candidate is string =>
+					!!candidate && chatPresetIds.includes(candidate),
+			),
+			askHostChatSupport,
 		);
 		if (!presetId) {
 			toast.error(t({ message: "No installed agent can be opened as a chat" }));
 			return null;
 		}
 		return openChatPane({ configId: "", presetId, placement: "new-tab" });
-	}, [queryClient, hostUrl, agentConfigs, openChatPane, t]);
+	}, [queryClient, hostUrl, agentConfigs, openChatPane, askHostChatSupport, t]);
 
 	const createNewAgentSession = useCallback<CreateNewAgentSession>(
 		async (input) => {
@@ -166,6 +182,7 @@ export function useAgentSessionLauncher({
 					return null;
 				}
 				const terminalId = result.sessionId;
+				if (focusTerminalPane(store, terminalId)) return { terminalId };
 				const state = store.getState();
 				const pane = {
 					kind: "terminal" as const,

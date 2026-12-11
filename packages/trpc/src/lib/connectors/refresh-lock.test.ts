@@ -1,0 +1,59 @@
+import { describe, expect, test } from "bun:test";
+import { redisRefreshLock } from "./refresh-lock";
+
+const timing = { ttlMs: 1_000, renewEveryMs: 5, callTimeoutMs: 20 };
+
+function fakeRedis(options: { setHangs?: boolean } = {}) {
+	const store = new Map<string, string>();
+	const renewals: string[] = [];
+	const redis = {
+		set: (key: string, value: string) => {
+			if (options.setHangs) return new Promise<never>(() => {});
+			if (store.has(key)) return Promise.resolve(null);
+			store.set(key, value);
+			return Promise.resolve("OK" as const);
+		},
+		eval: (script: string, keys: string[], args: string[]) => {
+			const key = keys[0] ?? "";
+			if (store.get(key) !== args[0]) return Promise.resolve(0);
+			if (script.includes("pexpire")) renewals.push(key);
+			else store.delete(key);
+			return Promise.resolve(1);
+		},
+	};
+	return { redis: redis as never, store, renewals };
+}
+
+describe("redisRefreshLock", () => {
+	test("a second caller does not get the lock until the holder releases", async () => {
+		const { redis } = fakeRedis();
+		const lock = redisRefreshLock(redis, timing);
+
+		const release = await lock.acquire("c1");
+		expect(release).not.toBeNull();
+		expect(await lock.acquire("c1")).toBeNull();
+
+		release?.();
+		await Promise.resolve();
+		expect(await lock.acquire("c1")).not.toBeNull();
+	});
+
+	test("the holder renews the lock while it works and stops on release", async () => {
+		const { redis, renewals } = fakeRedis();
+		const release = await redisRefreshLock(redis, timing).acquire("c1");
+
+		await new Promise((resolve) => setTimeout(resolve, 30));
+		release?.();
+		const renewed = renewals.length;
+		expect(renewed).toBeGreaterThan(0);
+
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(renewals.length).toBe(renewed);
+	});
+
+	test("a Redis call that hangs runs the refresh unlocked", async () => {
+		const { redis } = fakeRedis({ setHangs: true });
+		const release = await redisRefreshLock(redis, timing).acquire("c1");
+		expect(release).not.toBeNull();
+	});
+});

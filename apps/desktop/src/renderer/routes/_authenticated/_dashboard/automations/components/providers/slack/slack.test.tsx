@@ -240,6 +240,28 @@ describe("a Slack row's completion reaction", () => {
 });
 
 /**
+ * Whether replies inside a thread fire the trigger too:
+ *
+ *   … in [#general ▾] [top-level only ▾] ; react with …
+ */
+describe("a Slack message row's thread replies", () => {
+	test("are left out by default, also on a row saved before the option", async () => {
+		const { chip } = await row(message());
+		expect(chip("top-level only")).toBeDefined();
+	});
+
+	test("show when the trigger includes them", async () => {
+		const { chip } = await row(message({ includeThreadReplies: true }));
+		expect(chip("including thread replies")).toBeDefined();
+	});
+
+	test("are not offered on a reaction row", async () => {
+		const { queryChip } = await row(reaction());
+		expect(queryChip("top-level only")).toBeNull();
+	});
+});
+
+/**
  * A channel-created row — no channel to pick, because it is workspace-wide:
  *
  *   ⌗ Channel created matching [Any name ▾]                     [🗑]
@@ -353,7 +375,7 @@ describe("a Slack row whose integration is not connected", () => {
  *   ⌗ [Any message ▾] from Anyone in [Select channels ▾](!)
  */
 describe("a Slack row a save was refused on", () => {
-	const MARK = "ring-amber-500/50";
+	const MARK = "bg-amber-500/15";
 	const refused = () =>
 		row(message(), {
 			problems: [{ index: 0, field: "channels", message: "Choose a channel" }],
@@ -390,7 +412,7 @@ describe("the wording of a Slack row", () => {
 	test("a message trigger leads with the filter, then who, then where", async () => {
 		const { sentence } = await row(message());
 		expect(sentence).toBe(
-			"Any message from Anyone in Select channels ; react with ✅ upon completion",
+			"Any message from Anyone in Select channels top-level only ; react with ✅ upon completion",
 		);
 	});
 

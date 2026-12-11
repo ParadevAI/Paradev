@@ -7,6 +7,9 @@ interface Box {
 
 // The webview is hoisted out of the pane tree, so it does not inherit the
 // clipping of the containers its placeholder sits in.
+// Layout rounds boxes to fractions of a pixel, which is not clipping.
+const SUBPIXEL = 0.5;
+
 export function visibleClipPath(box: Box, clips: Box[]): string {
 	let top = box.top;
 	let left = box.left;
@@ -25,7 +28,7 @@ export function visibleClipPath(box: Box, clips: Box[]): string {
 		box.top + box.height - bottom,
 		left - box.left,
 	];
-	if (insets.every((inset) => inset <= 0)) return "";
+	if (insets.every((inset) => inset < SUBPIXEL)) return "";
 	return `inset(${insets.map((inset) => `${Math.max(0, inset)}px`).join(" ")})`;
 }
 

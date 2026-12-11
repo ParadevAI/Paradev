@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Run coding agents in cloud workspaces that keep working when your laptop is closed. Included with Team and Ultra.",
+					"Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/cloud"),
@@ -43,7 +43,7 @@ export default async function CloudPage() {
 						<p className="mt-5 max-w-xl text-lg text-muted-foreground leading-relaxed">
 							<Trans>
 								Each workspace gets its own cloud machine and keeps working when
-								your laptop is closed. Check in from desktop, iPhone, or iPad.
+								your laptop is closed. Check in from your desktop or phone.
 							</Trans>
 						</p>
 						<UpgradeActions placement="hero" />

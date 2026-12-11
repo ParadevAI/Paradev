@@ -1,9 +1,4 @@
-import { canUseWASM } from "@pierre/diffs";
-import {
-	type WorkerInitializationRenderOptions,
-	WorkerPoolContextProvider,
-	type WorkerPoolOptions,
-} from "@pierre/diffs/react";
+import { WorkerPoolContextProvider } from "@pierre/diffs/react";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import {
@@ -11,6 +6,7 @@ import {
 	Outlet,
 	useLocation,
 	useNavigate,
+	useRouter,
 	useRouterState,
 } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
@@ -20,14 +16,14 @@ import { Paywall } from "renderer/components/Paywall";
 import { Redirect } from "renderer/components/Redirect";
 import { env } from "renderer/env.renderer";
 import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
-import { useOnlineStatus } from "renderer/hooks/useOnlineStatus";
+import { useSessionRecovery } from "renderer/hooks/useSessionRecovery";
 import { useSettingsExternalChangeListener } from "renderer/hooks/useSettingsExternalChangeListener";
 import { useSignOut } from "renderer/hooks/useSignOut";
-import { authClient, getAuthToken } from "renderer/lib/auth-client";
 import { dragDropManager } from "renderer/lib/dnd";
 import { electronTrpc } from "renderer/lib/electron-trpc";
+import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
-import { ChannelsRealtime } from "renderer/routes/_authenticated/components/ChannelsRealtime";
+import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog";
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
 import { InterruptedChatsDialog } from "renderer/routes/_authenticated/components/InterruptedChatsDialog";
@@ -36,6 +32,7 @@ import { OrganizationPluginSync } from "renderer/routes/_authenticated/component
 import { ParadevShellSync } from "renderer/routes/_authenticated/components/ParadevShellSync";
 import { PendingDeletionScreen } from "renderer/routes/_authenticated/components/PendingDeletionScreen";
 import { PostHogPlanFlags } from "renderer/routes/_authenticated/components/PostHogPlanFlags";
+import { PostOnboardingSetup } from "renderer/routes/_authenticated/components/PostOnboardingSetup";
 import { RealtimeNudges } from "renderer/routes/_authenticated/components/RealtimeNudges";
 import { StarNagObserver } from "renderer/routes/_authenticated/components/StarNagObserver";
 import {
@@ -52,6 +49,7 @@ import { useForwardedHotkeys } from "renderer/routes/_authenticated/hooks/useFor
 import { useZoomHotkeys } from "renderer/routes/_authenticated/hooks/useZoomHotkeys";
 import { useSettingsStore } from "renderer/stores/settings-state";
 import { MOCK_ORG_ID, NOTIFICATION_EVENTS } from "shared/constants";
+import { ChatsStoreBridge } from "./_dashboard/chats/components/ChatsStoreBridge";
 import { AgentHooks } from "./components/AgentHooks";
 import { DockBadgeController } from "./components/DockBadgeController";
 import { FileAutoSave } from "./components/FileAutoSave";
@@ -63,7 +61,10 @@ import { InviteMemberDialog } from "./components/InviteMemberDialog";
 import { NotificationController } from "./components/NotificationController";
 import { ResizeMachineConfirmDialog } from "./components/ResizeMachineConfirmDialog";
 import { WindowTitle } from "./components/WindowTitle";
-import { createPierreWorker } from "./lib/pierreWorker";
+import {
+	PIERRE_HIGHLIGHTER_OPTIONS,
+	PIERRE_POOL_OPTIONS,
+} from "./lib/pierreWorker";
 import { CollectionsProvider } from "./providers/CollectionsProvider";
 import { HostWorkspacesProvider } from "./providers/HostWorkspacesProvider";
 import { LocalHostServiceProvider } from "./providers/LocalHostServiceProvider";
@@ -82,28 +83,18 @@ const onboardingRedirect = <Redirect to="/onboarding" replace />;
 
 const SESSION_PENDING_TIMEOUT_MS = 15_000;
 
-const HIGHLIGHT_WITH_WASM = canUseWASM();
-const PIERRE_POOL_OPTIONS: WorkerPoolOptions = HIGHLIGHT_WITH_WASM
-	? {
-			workerFactory: createPierreWorker,
-			poolSize: 2,
-			mainThreadMaxCharacters: 200_000,
-		}
-	: { workerFactory: createPierreWorker, poolSize: 8 };
-const PIERRE_HIGHLIGHTER_OPTIONS: WorkerInitializationRenderOptions = {
-	preferredHighlighter: HIGHLIGHT_WITH_WASM ? "highlights" : "shiki-js",
-};
-
 function AuthenticatedLayout() {
 	const {
-		data: session,
+		session,
+		hasLocalToken,
+		isOnline,
 		isPending,
+		isRecovering,
 		isRefetching,
 		refetch,
-	} = authClient.useSession();
-	const hasLocalToken = !!getAuthToken();
-	const isOnline = useOnlineStatus();
+	} = useSessionRecovery();
 	const navigate = useNavigate();
+	const router = useRouter();
 	const location = useLocation();
 	// The onboarding gate below must key off the route being RENDERED, not
 	// `useLocation()`. `location` is the pending navigation, so the instant the
@@ -117,12 +108,15 @@ function AuthenticatedLayout() {
 	const setOriginRoute = useSettingsStore((s) => s.setOriginRoute);
 
 	const isSignedIn = env.SKIP_ENV_VALIDATION || !!session?.user;
+	const isOnboarded = env.SKIP_ENV_VALIDATION || !!session?.user?.onboardedAt;
 	const activeOrganizationId = env.SKIP_ENV_VALIDATION
 		? MOCK_ORG_ID
 		: session?.session?.activeOrganizationId;
 
 	const isAuthPending =
-		(isPending || (isRefetching && !session?.user && hasLocalToken)) &&
+		(isPending ||
+			isRecovering ||
+			(isRefetching && !session?.user && hasLocalToken)) &&
 		!env.SKIP_ENV_VALIDATION;
 	const authPendingTimedOut = useDelayElapsed(
 		isAuthPending,
@@ -148,16 +142,20 @@ function AuthenticatedLayout() {
 				event.type === NOTIFICATION_EVENTS.FOCUS_NOTIFICATION_SOURCE &&
 				event.data
 			) {
-				localStorage.setItem("lastViewedWorkspaceId", event.data.workspaceId);
-				const source = event.data.source;
-				void navigate({
-					to: "/workspace/$workspaceId",
-					params: { workspaceId: event.data.workspaceId },
-					search: {
-						terminalId: source.id,
-						focusRequestId: crypto.randomUUID(),
+				const { workspaceId, source } = event.data;
+				void navigateToWorkspaceAndThen(
+					workspaceId,
+					router,
+					() => {
+						localStorage.setItem("lastViewedWorkspaceId", workspaceId);
 					},
-				});
+					{
+						search: {
+							terminalId: source.id,
+							focusRequestId: crypto.randomUUID(),
+						},
+					},
+				).catch(reportRendererError);
 			}
 		},
 	});
@@ -290,12 +288,17 @@ function AuthenticatedLayout() {
 									<AgentHooks />
 									<FileMenuListener />
 									<NotificationController />
+									<ChatsStoreBridge />
 									<DockBadgeController />
 									<StarNagObserver />
 									<LeaderboardAutoPublish />
-									<OrganizationPluginSync />
+									{isOnboarded && (
+										<>
+											<PostOnboardingSetup />
+											<OrganizationPluginSync />
+										</>
+									)}
 									<RealtimeNudges />
-									<ChannelsRealtime />
 									<DaemonAutoUpdateFailureDialog />
 									<InterruptedChatsDialog />
 									<Outlet />

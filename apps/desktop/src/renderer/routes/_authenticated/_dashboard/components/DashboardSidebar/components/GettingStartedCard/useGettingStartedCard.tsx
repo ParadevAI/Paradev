@@ -24,8 +24,16 @@ export function useGettingStartedCard(): SidebarCardEntry | null {
 	const { data: automations } = cloudTrpc.automation.list.useQuery(undefined, {
 		enabled: visible,
 	});
+	const { data: githubUser } = cloudTrpc.githubUser.get.useQuery(undefined, {
+		enabled: visible,
+	});
+	const githubDone =
+		!!githubUser && (!!githubUser.connection || githubUser.available === false);
 	const completed =
-		(tried & 1) | (remoteEnabled ? 2 : 0) | (automations?.length ? 4 : 0);
+		(tried & 1) |
+		(remoteEnabled ? 2 : 0) |
+		(automations?.length ? 4 : 0) |
+		(githubDone ? 8 : 0);
 	const allCompleted = GETTING_STARTED_STEPS.every(
 		(step) => (completed & (1 << step.progressIndex)) !== 0,
 	);

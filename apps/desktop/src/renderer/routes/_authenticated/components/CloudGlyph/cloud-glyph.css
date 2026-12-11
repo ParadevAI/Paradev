@@ -7,16 +7,17 @@
 	opacity: 0.5;
 }
 
+/* Keep in sync with the 120 frames, 16 units apart, in CloudGlyph.tsx. */
 .cloud-glyph-arc {
-	stroke-dasharray: 26 74;
+	width: max-content;
 	animation:
-		cloud-glyph-arc-travel 2s linear infinite,
+		cloud-glyph-arc-travel 2s steps(120, end) infinite,
 		cloud-glyph-arc-fade-in 300ms ease-out both;
 }
 
 @keyframes cloud-glyph-arc-travel {
 	to {
-		stroke-dashoffset: -100;
+		transform: translateX(-1920px);
 	}
 }
 

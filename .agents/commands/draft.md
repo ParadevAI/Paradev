@@ -29,7 +29,7 @@ Prefer the Explore agent for broad investigation (>3 queries). Use direct tools 
 
 Produce two things: a **Title** (Linear's title field) and a **Description** (Linear's description field, markdown).
 
-**Title** — one short imperative line, under 80 chars. Prefix with type: `Fix:`, `Feat:`, `Chore:`, or `Refactor:`. No trailing period.
+**Title** — one short imperative line, about 4-5 words after the prefix; details belong in the description. Prefix with type: `Fix:`, `Feat:`, `Chore:`, or `Refactor:`. No trailing period.
 
 **Description** — markdown body following the canonical structure in `.agents/skills/ticket-format/SKILL.md`. Use these H2 sections in this order, and skip any that don't apply:
 

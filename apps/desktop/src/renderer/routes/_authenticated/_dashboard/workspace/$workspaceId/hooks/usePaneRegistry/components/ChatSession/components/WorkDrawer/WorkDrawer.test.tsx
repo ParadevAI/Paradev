@@ -1,7 +1,7 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import type { UserContent, UserMessage } from "@superset/chat/protocol";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, createRef, useRef } from "react";
 import { useDrawerEntry } from "../Composer/hooks/useDrawerEntry";
 import type { DrawerQueue, WorkDrawerHandle } from "./types";
 import { WorkDrawer } from "./WorkDrawer";
@@ -79,7 +79,7 @@ test("a notice heads the drawer and speaks for a queue the limit paused", () => 
 	expect(rowNames(view)).toEqual(["next"]);
 });
 
-test("the drawer caps its height and scrolls", () => {
+test("the drawer caps its height and scrolls only the queue body", () => {
 	const paneRef: { current: HTMLDivElement | null } = { current: null };
 	const attachPane = (node: HTMLDivElement | null) => {
 		if (node)
@@ -106,10 +106,11 @@ test("the drawer caps its height and scrolls", () => {
 		"[data-work-drawer-scroller]",
 	);
 	expect(scroller?.className).toContain("overflow-y-auto");
-	expect(scroller?.style.maxHeight).toBe("min(13.5rem, 200px)");
+	expect(scroller?.parentElement?.style.maxHeight).toBe("min(13.5rem, 200px)");
 	expect(view.getAllByRole("option")).toHaveLength(10);
 	const header = view.getByRole("button", { name: /^Queued 10/ });
-	expect(header.className).toContain("sticky");
+	expect(scroller?.contains(header)).toBe(false);
+	expect(scroller?.querySelectorAll('[role="option"]')).toHaveLength(10);
 });
 
 test("the queue collapses", () => {
@@ -249,6 +250,22 @@ test("enter steers a queued prompt and backspace removes one", () => {
 	expect(onExit).toHaveBeenCalledWith("composer");
 	fireEvent.keyDown(row, { key: "Backspace" });
 	expect(queue.remove).toHaveBeenCalledWith("q1");
+});
+
+test("the handle steers the first queued prompt, and nothing while it is still sending", () => {
+	const ref = createRef<WorkDrawerHandle>();
+	const queue = queueOf([prompt("q1", "first"), prompt("q2", "second")]);
+	renderDrawer({ queue, ref });
+	ref.current?.steerFirst();
+	expect(queue.steer).toHaveBeenCalledTimes(1);
+	expect(queue.steer).toHaveBeenCalledWith("q1");
+
+	cleanup();
+	const sendingRef = createRef<WorkDrawerHandle>();
+	const sending = { ...queueOf([]), sending: [prompt("s1", "on its way")] };
+	renderDrawer({ queue: sending, ref: sendingRef });
+	sendingRef.current?.steerFirst();
+	expect(sending.steer).not.toHaveBeenCalled();
 });
 
 test("a prompt still on its way to the queue shows without actions", () => {

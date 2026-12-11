@@ -71,7 +71,10 @@ export const ConfirmationTitle = ({
 	className,
 	...props
 }: ConfirmationTitleProps) => (
-	<AlertDescription className={cn("inline", className)} {...props} />
+	<AlertDescription
+		className={cn("inline [overflow-wrap:anywhere]", className)}
+		{...props}
+	/>
 );
 
 export type ConfirmationRequestProps = {

@@ -1,13 +1,19 @@
-import { appendFileSync, readFileSync } from "node:fs";
-
-/**
- * One phase of a sandbox boot: `at` is the epoch in milliseconds, written by
- * the boot script (`stamp <phase>`) or by this process once it listens.
- */
-export interface BootStamp {
-	phase: string;
-	at: number;
-}
+import {
+	appendFileSync,
+	closeSync,
+	openSync,
+	readFileSync,
+	readSync,
+	statSync,
+	writeFileSync,
+} from "node:fs";
+import {
+	BOOT_PHASE_FAMILIES,
+	type BootPhase,
+	type BootStamp,
+	parseBootStamps,
+} from "@superset/shared/sandbox/boot-stamps";
+import { type BoxLogEmit, boxLog } from "../box-logs";
 
 export interface SandboxBootReport {
 	/** The current boot's stamps in order, starting at its `boot.start`. */
@@ -22,39 +28,18 @@ export interface SandboxBootReport {
 	ready: Record<string, boolean>;
 }
 
-const BOOT_START = "boot.start";
-/** `<epoch ms> <phase> [detail]`; the runner's own lines (`setup …`) carry no phase and are skipped below. */
-const STAMP_LINE = /^(\d{13}) ([a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+)(?: .*)?$/;
-
-/**
- * The boot log is append-only across wakes, so a boot is the run of lines
- * from the last `boot.start`. A phase is a dotted token; a line's trailing
- * detail and lines the runner's subcommands print are skipped.
- */
-export function parseBootStamps(log: string): BootStamp[] {
-	let current: BootStamp[] = [];
-	for (const line of log.split("\n")) {
-		const match = STAMP_LINE.exec(line.trim());
-		if (!match?.[1] || !match[2]) continue;
-		const stamp = { at: Number(match[1]), phase: match[2] };
-		if (stamp.phase === BOOT_START) current = [];
-		current.push(stamp);
-	}
-	return current;
-}
-
 function bootLogPath(): string | undefined {
 	return process.env.SUPERSET_SANDBOX_BOOT_LOG;
 }
 
 /** Appends a phase to the boot log; a host without one (every non-sandbox host) records nothing. */
-export function recordBootStamp(phase: string, at = Date.now()): void {
+export function recordBootStamp(phase: BootPhase, at = Date.now()): void {
 	const path = bootLogPath();
 	if (!path) return;
 	try {
 		appendFileSync(path, `${at} ${phase}\n`);
 	} catch (error) {
-		console.warn(`[boot-stamps] could not write ${phase}`, error);
+		console.warn("[boot-stamps] could not write (phase):", phase, error);
 	}
 }
 
@@ -63,12 +48,136 @@ export function processStartedAt(): number {
 	return Date.now() - Math.round(process.uptime() * 1000);
 }
 
-export function readBootStamps(): BootStamp[] {
-	const path = bootLogPath();
-	if (!path) return [];
+function readStamps(path: string): BootStamp[] {
 	try {
 		return parseBootStamps(readFileSync(path, "utf8"));
 	} catch {
 		return [];
 	}
+}
+
+export function readBootStamps(): BootStamp[] {
+	const path = bootLogPath();
+	return path ? readStamps(path) : [];
+}
+
+const BOX_LOG_CHECK_MS = 5_000;
+
+export type BoxLogSource = "boot" | "memguard" | "desktop";
+
+const OWN_LINE: Record<Exclude<BoxLogSource, "boot">, RegExp> = {
+	memguard: /^\d+ memguard (?!rank )/,
+	desktop: /^\d+ desktop /,
+};
+
+/** Phases whose detail names a repository, a branch or a path of the customer. */
+const PRIVATE_DETAIL_PHASE = /^checkout\./;
+
+const OWN_PHASE_FAMILIES = new Set<string>(BOOT_PHASE_FAMILIES);
+
+function readOffsets(path: string | undefined): Record<string, number> {
+	if (!path) return {};
+	try {
+		return JSON.parse(readFileSync(path, "utf8")) as Record<string, number>;
+	} catch {
+		return {};
+	}
+}
+
+/**
+ * Sends each new line our own scripts wrote to the box's logs, once. Each
+ * boot starts these files empty. A stamp in boot.log goes as `boot.phase`;
+ * the output of the steps and of every other program in these files stays on
+ * the box, as do memguard's routine `rank` lines. The offsets live in the run
+ * dir, which a boot clears, so a restarted host-service resumes where the
+ * last one stopped.
+ */
+export function startSandboxBoxLogForward(args: {
+	files: ReadonlyArray<{ path: string; source: BoxLogSource }>;
+	offsetsPath?: string;
+	every?: (tick: () => void, ms: number) => () => void;
+	send?: BoxLogEmit;
+}): () => void {
+	const emit = args.send ?? boxLog;
+	const offsets = readOffsets(args.offsetsPath);
+	let bootStartedAt: number | undefined;
+	let offsetsWriteFailed = false;
+	const readFailed = new Set<string>();
+	const send = (path: string, source: BoxLogSource, line: string) => {
+		if (source !== "boot") {
+			if (OWN_LINE[source].test(line)) {
+				emit("info", line, { "log.source": source });
+			}
+			return;
+		}
+		const [stamp] = parseBootStamps(line);
+		if (!stamp || !OWN_PHASE_FAMILIES.has(stamp.phase.split(".")[0] ?? "")) {
+			return;
+		}
+		bootStartedAt ??= readStamps(path)[0]?.at ?? stamp.at;
+		const detail = PRIVATE_DETAIL_PHASE.test(stamp.phase)
+			? ""
+			: line.slice(`${stamp.at} ${stamp.phase}`.length).trim();
+		emit("info", "boot.phase", {
+			"log.source": "boot",
+			"boot.phase": stamp.phase,
+			"boot.at": stamp.at,
+			"boot.ms": stamp.at - bootStartedAt,
+			...(detail ? { "boot.detail": detail } : {}),
+		});
+	};
+	const readNewLines = (path: string): string[] => {
+		const size = statSync(path, { throwIfNoEntry: false })?.size ?? 0;
+		let from = offsets[path] ?? 0;
+		if (size < from) from = 0;
+		if (size === from) return [];
+		const chunk = Buffer.alloc(size - from);
+		const fd = openSync(path, "r");
+		try {
+			readSync(fd, chunk, 0, chunk.length, from);
+		} finally {
+			closeSync(fd);
+		}
+		const end = chunk.lastIndexOf(0x0a);
+		if (end < 0) return [];
+		offsets[path] = from + end + 1;
+		return chunk.subarray(0, end).toString("utf8").split("\n");
+	};
+	const tick = () => {
+		let moved = false;
+		for (const { path, source } of args.files) {
+			let lines: string[];
+			try {
+				lines = readNewLines(path);
+			} catch (error) {
+				if (!readFailed.has(path)) {
+					readFailed.add(path);
+					console.warn("[box-logs] could not read (path):", path, error);
+				}
+				continue;
+			}
+			for (const line of lines) {
+				if (line.trim()) send(path, source, line);
+			}
+			if (lines.length) moved = true;
+		}
+		if (moved && args.offsetsPath) {
+			try {
+				writeFileSync(args.offsetsPath, JSON.stringify(offsets));
+			} catch (error) {
+				if (!offsetsWriteFailed) {
+					offsetsWriteFailed = true;
+					console.warn("[box-logs] could not save offsets:", error);
+				}
+			}
+		}
+	};
+	const every =
+		args.every ??
+		((run: () => void, ms: number) => {
+			const timer = setInterval(run, ms);
+			timer.unref?.();
+			return () => clearInterval(timer);
+		});
+	return every(tick, BOX_LOG_CHECK_MS);
 }

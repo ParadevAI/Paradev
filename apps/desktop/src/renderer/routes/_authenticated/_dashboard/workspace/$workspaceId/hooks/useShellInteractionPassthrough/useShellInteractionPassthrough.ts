@@ -1,8 +1,9 @@
 import type { WorkspaceInteractionState } from "@superset/panes";
 import { useCallback, useEffect, useRef } from "react";
-import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
-
-const SOURCE = "shell-resize";
+import {
+	pointerPassthrough,
+	RESIZE_SOURCE,
+} from "renderer/lib/pointer-passthrough";
 
 interface UseShellInteractionPassthroughArgs {
 	sidebarOpen: boolean;
@@ -21,7 +22,7 @@ export function useShellInteractionPassthrough({
 
 	const syncBrowserShellInteractionPassthrough = useCallback(() => {
 		pointerPassthrough.set(
-			SOURCE,
+			RESIZE_SOURCE,
 			workspaceResizeActiveRef.current || sidebarResizeActiveRef.current,
 		);
 	}, []);
@@ -45,7 +46,7 @@ export function useShellInteractionPassthrough({
 	const clearBrowserShellInteractionPassthrough = useCallback(() => {
 		workspaceResizeActiveRef.current = false;
 		sidebarResizeActiveRef.current = false;
-		pointerPassthrough.set(SOURCE, false);
+		pointerPassthrough.set(RESIZE_SOURCE, false);
 	}, []);
 
 	useEffect(() => {

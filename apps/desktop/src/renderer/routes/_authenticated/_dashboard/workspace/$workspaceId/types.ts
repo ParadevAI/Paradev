@@ -1,7 +1,6 @@
 import type { UserContent } from "@superset/chat/protocol";
 import type { WorkspaceStore } from "@superset/panes";
 import type { AgentIdentityId } from "@superset/shared/agent-catalog";
-import type { CloudAgentLaunchSurface } from "@superset/shared/cloud-agent-launch";
 import type { StoreApi } from "zustand/vanilla";
 export interface FilePosition {
 	line: number;
@@ -93,17 +92,10 @@ export interface PagePaneData {
 export const PENDING_CLOUD_LAUNCH_PANE_KIND = "pending-cloud-chat";
 
 export interface PendingCloudLaunchPaneData {
-	draftId: string;
 	agentId: string;
-	/** Absent on panes saved before terminal launches had one, which were all chat. */
-	surface?: CloudAgentLaunchSurface;
 	/** The id the box launches the agent under; the pane opens whatever starts with it. */
 	terminalId?: string;
-	/** What the user typed; shown until the box's transcript has it. */
 	launchPrompt?: string;
-	queuedPrompts?: UserContent[][];
-	chatModelId?: string;
-	chatModeId?: string;
 }
 
 export interface ChatPaneData {
@@ -124,6 +116,8 @@ export interface ChatPaneData {
 	}>;
 	queuedPrompts?: UserContent[][];
 	launchPrompt?: string;
+	/** The chat a cloud create launched; the pane holds while it is `sessionId`. */
+	launchSessionId?: string;
 	chatModelId?: string;
 	chatEffortId?: string;
 	chatModeId?: string;

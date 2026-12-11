@@ -1,12 +1,7 @@
 import * as Sentry from "@sentry/core";
 import type { CloudWorkspaceBootPhase } from "@superset/db/schema";
+import type { BootStamp } from "@superset/shared/sandbox/boot-stamps";
 import { z } from "zod";
-
-/** A phase of the box's boot: `at` is epoch ms on the box's own clock. */
-export interface BootStamp {
-	phase: string;
-	at: number;
-}
 
 /** What host-service said the first time it answered: the current boot's stamps so far. */
 export interface HostAnswer {
@@ -45,12 +40,16 @@ export function bootBeganSince(answer: HostAnswer, since: number): boolean {
 	return first !== undefined && first.at >= since - CLOCK_SKEW_MS;
 }
 
-/** One phase per stamp, running to the next stamp; the last runs to the answer. */
+/**
+ * One phase per stamp, running to the next stamp; the last runs to the answer.
+ * The API's poll can get the first answer before the box stamps host.ready, so
+ * then the answer is host.ready.
+ */
 export function bootPhases({
 	stamps,
 	answeredAt,
 }: HostAnswer): CloudWorkspaceBootPhase[] {
-	return stamps.map((stamp, index) => {
+	const phases = stamps.map((stamp, index) => {
 		// The answer is on our clock, which can trail the box's a little.
 		const end = Math.max(stamp.at, stamps[index + 1]?.at ?? answeredAt);
 		return {
@@ -58,8 +57,16 @@ export function bootPhases({
 			source: "box",
 			at: stamp.at,
 			ms: end - stamp.at,
-		};
+		} satisfies CloudWorkspaceBootPhase;
 	});
+	const last = phases.at(-1);
+	if (!last || stamps.some((stamp) => stamp.phase === "host.ready")) {
+		return phases;
+	}
+	return [
+		...phases,
+		{ name: "host.ready", source: "api", at: last.at + last.ms, ms: 0 },
+	];
 }
 
 /** The box's boot as spans under the active one, at the times the box stamped. */

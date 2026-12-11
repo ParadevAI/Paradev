@@ -8,10 +8,15 @@ import { ArrowLeft, Download } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { BreadcrumbJsonLd, JsonLdScript } from "@/components/JsonLd";
 import { getThemeListing, themeListings } from "@/lib/marketplace";
+import { themeMetaDescription } from "./utils/themeMetaDescription";
 
 interface PageProps {
 	params: Promise<{ slug: string }>;
@@ -34,8 +39,8 @@ export async function generateMetadata({
 
 	const kind = theme.type === "dark" ? "Dark" : "Light";
 	const title = `${theme.name}: ${kind} Theme for Paradev`;
-	const description = `${theme.description} Download the ${theme.name} ${kind.toLowerCase()} theme for Paradev, the local-first AI coding workspace.`;
-	const url = localeUrl(lang, `/marketplace/themes/${theme.slug}`);
+	const description = themeMetaDescription(theme);
+	const url = localeUrl("en", `/marketplace/themes/${theme.slug}`);
 
 	return {
 		title,
@@ -47,7 +52,7 @@ export async function generateMetadata({
 			...theme.tags,
 		],
 		alternates: localizedAlternates(lang, `/marketplace/themes/${theme.slug}`),
-		openGraph: { title, description, url, type: "website" },
+		openGraph: pageOpenGraph({ title, description, url, type: "website" }),
 		twitter: { card: "summary", title, description },
 	};
 }

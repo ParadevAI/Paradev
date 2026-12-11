@@ -3,6 +3,11 @@ import {
 	teardownSingleAgent,
 	writeSharedDisabledAgentIds,
 } from "@superset/agent-setup";
+import {
+	isDoNotTrackSet,
+	readTelemetrySetting,
+	writeTelemetrySetting,
+} from "@superset/agent-setup/telemetry";
 import type { SupportedLocale } from "@superset/i18n/locales";
 import { isSupportedLocale } from "@superset/i18n/locales";
 import {
@@ -32,7 +37,6 @@ import {
 	DEFAULT_EXPOSE_HOST_SERVICE_VIA_RELAY,
 	DEFAULT_FILE_AUTO_SAVE,
 	DEFAULT_SHOW_RESOURCE_MONITOR,
-	DEFAULT_SHOW_USAGE_IN_SIDEBAR,
 	DEFAULT_TERMINAL_COPY_ON_SELECT,
 	DEFAULT_TERMINAL_PARKED_RUNTIME_CAP,
 	DEFAULT_WAIT_FOR_SETUP_BEFORE_AGENT,
@@ -61,6 +65,7 @@ import {
 	type PresetWithUnknownMode,
 	shouldPersistNormalizedTerminalPresets,
 } from "./preset-execution-mode";
+import { createTelemetryStateChannel } from "./telemetry-state";
 
 function isValidRingtoneId(ringtoneId: string): boolean {
 	if (isBuiltInRingtoneId(ringtoneId)) {
@@ -140,6 +145,11 @@ function initializeDefaultPresets() {
 
 	return mergedPresets;
 }
+
+const telemetryState = createTelemetryStateChannel(() => ({
+	enabled: readTelemetrySetting(),
+	doNotTrack: isDoNotTrackSet(),
+}));
 
 export const createSettingsRouter = () => {
 	return router({
@@ -548,30 +558,6 @@ export const createSettingsRouter = () => {
 				return { success: true };
 			}),
 
-		getShowUsageInSidebar: publicProcedure.query(() => {
-			const row = getSettings();
-			return row.showUsageInSidebar ?? DEFAULT_SHOW_USAGE_IN_SIDEBAR;
-		}),
-
-		setShowUsageInSidebar: publicProcedure
-			.input(z.object({ enabled: z.boolean() }))
-			.mutation(({ input }) => {
-				// Target the row getSettings() reads: legacy DBs can hold a non-1
-				// row id, and upserting id 1 there would split settings across
-				// two rows.
-				const { id } = getSettings();
-				localDb
-					.insert(settings)
-					.values({ id, showUsageInSidebar: input.enabled })
-					.onConflictDoUpdate({
-						target: settings.id,
-						set: { showUsageInSidebar: input.enabled },
-					})
-					.run();
-
-				return { success: true };
-			}),
-
 		getBrowserHomepageUrl: publicProcedure.query(() => {
 			const row = getSettings();
 			return row.browserHomepageUrl ?? null;
@@ -685,14 +671,17 @@ export const createSettingsRouter = () => {
 				return { ran };
 			}),
 
-		// TODO: remove telemetry procedures once telemetry_enabled column is dropped
-		getTelemetryEnabled: publicProcedure.query(() => {
-			return true;
-		}),
+		getTelemetryState: publicProcedure.query(telemetryState.read),
+
+		onTelemetryChange: publicProcedure.subscription(() =>
+			telemetryState.observe(),
+		),
 
 		setTelemetryEnabled: publicProcedure
 			.input(z.object({ enabled: z.boolean() }))
-			.mutation(() => {
+			.mutation(({ input }) => {
+				writeTelemetrySetting(input.enabled);
+				telemetryState.publish();
 				return { success: true };
 			}),
 	});

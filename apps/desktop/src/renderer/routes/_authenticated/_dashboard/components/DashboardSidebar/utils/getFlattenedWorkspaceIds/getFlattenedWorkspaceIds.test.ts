@@ -32,6 +32,7 @@ function makeCollections(args: {
 	}>;
 	workspaces: Array<{
 		workspaceId: string;
+		projectId?: string | null;
 		sectionId?: string | null;
 		tabOrder: number;
 	}>;
@@ -58,7 +59,10 @@ function makeCollections(args: {
 				workspaceId: workspace.workspaceId,
 				createdAt: DATE,
 				sidebarState: {
-					projectId: PROJECT_ID,
+					projectId:
+						workspace.projectId === undefined
+							? PROJECT_ID
+							: workspace.projectId,
 					tabOrder: workspace.tabOrder,
 					sectionId: workspace.sectionId ?? null,
 					isHidden: false,
@@ -69,6 +73,31 @@ function makeCollections(args: {
 		),
 	} as unknown as Collections;
 }
+
+describe("getFlattenedWorkspaceIds with sessions", () => {
+	it("lists sessions after the project workspaces, in their own tab order", () => {
+		const collections = makeCollections({
+			workspaces: [
+				{ workspaceId: "s-late", projectId: null, tabOrder: 2 },
+				{ workspaceId: "s-early", projectId: null, tabOrder: 1 },
+				{ workspaceId: "w-project", tabOrder: 5 },
+			],
+		});
+		const hostWorkspaces = [
+			{ id: "s-late", projectId: null, tags: [] },
+			{ id: "s-early", projectId: null, tags: [] },
+			{ id: "w-project", projectId: PROJECT_ID, tags: [] },
+		];
+
+		expect(
+			getFlattenedWorkspaceIds(
+				collections,
+				hostWorkspaces,
+				EMPTY_TAG_FOLDER_CONTEXT,
+			),
+		).toEqual(["w-project", "s-early", "s-late"]);
+	});
+});
 
 describe("getFlattenedWorkspaceIds with tag folders", () => {
 	it("tag-derived members flatten under their folder at the bottom, not as top-level rows", () => {

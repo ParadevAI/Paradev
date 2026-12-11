@@ -1,9 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { toast } from "@superset/ui/sonner";
-import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import type { DashboardSidebarPort } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useDashboardSidebarPortsData";
+import { useForwardCloudPort } from "renderer/routes/_authenticated/_dashboard/hooks/useForwardCloudPort";
 import type { PortForward } from "shared/types";
 
 interface CloudPortForwardActionsProps {
@@ -19,15 +19,8 @@ export function CloudPortForwardActions({
 	forward,
 }: CloudPortForwardActionsProps) {
 	const { t } = useLingui();
-	const organizationId = useActiveOrganizationId();
 	const portNumber = port.port;
-	const start = electronTrpc.portForwards.forward.useMutation({
-		onError: (error) => {
-			toast.error(t({ message: `Couldn't forward port ${portNumber}` }), {
-				description: errorMessage(error),
-			});
-		},
-	});
+	const start = useForwardCloudPort();
 	const stop = electronTrpc.portForwards.stopForward.useMutation({
 		onError: (error) => {
 			toast.error(
@@ -57,13 +50,7 @@ export function CloudPortForwardActions({
 			disabled={pending}
 			onClick={(e) => {
 				e.stopPropagation();
-				start.mutate({
-					hostUrl: port.hostUrl,
-					workspaceId: port.workspaceId,
-					remotePort: port.port,
-					organizationId: organizationId ?? undefined,
-					viaGate: true,
-				});
+				start.forwardPort(port);
 			}}
 			className={BUTTON_CLASS}
 		>

@@ -14,8 +14,8 @@ Parse `$ARGUMENTS` for:
 ## Steps
 
 1. Parse the arguments to extract the task description and optional priority
-2. Generate a clear, concise task title from the description (imperative form, under 80 chars)
-3. If the user provided more detail beyond a short title, include it as a markdown description on the task
+2. Generate a short task title from the description (imperative form, about 4-5 words)
+3. Put any detail beyond the short title in a markdown description on the task
 4. Resolve the current user's ID by calling `mcp__superset__organization_members_list` and matching against the git user (run `git config user.email` to get the current user's email)
 5. Create the task using `mcp__superset__tasks_create` with:
    - `title`: The generated title

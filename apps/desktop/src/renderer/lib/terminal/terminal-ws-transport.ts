@@ -19,6 +19,7 @@ import {
 	shouldSurfaceDiagnosis,
 } from "./attach-retry-diagnosis";
 import { terminalQueryColors } from "./terminal-query-colors";
+import { writeReplayedOutput } from "./terminal-replay-write";
 import {
 	classifyTerminalFailure,
 	type TerminalFailureClassification,
@@ -46,7 +47,7 @@ type TerminalServerMessage =
 	// `code: "session-gone"` = the server says the session is permanently
 	// destroyed (not found / disposed / exited), not a transient attach failure.
 	| { type: "error"; message: string; code?: string }
-	| { type: "exit"; exitCode: number; signal: number }
+	| { type: "exit"; exitCode: number; signal: number; shellExited?: boolean }
 	| { type: "title"; title: string | null }
 	// The PTY's size: the smallest box across the clients showing it. Sent
 	// after each of our resizes and whenever it changes.
@@ -59,6 +60,8 @@ type TerminalServerMessage =
 			type: "synced";
 			epoch: string;
 			seq: number;
+			// Live stream position; bytes before it are replayed. Old hosts omit it.
+			head?: number;
 			mode: "exact" | "tail" | "reanchor";
 	  }
 	// Liveness probe. The host drops a client that answered before and then
@@ -96,7 +99,12 @@ export interface TerminalTransport {
 	 */
 	sessionEnded: boolean;
 	/** Set by a live `exit`; null when the session ended without one (`session-gone`). */
-	exitStatus: { exitCode: number; signal: number } | null;
+	exitStatus: {
+		exitCode: number;
+		signal: number;
+		/** The interactive shell ended by itself; absent from older hosts. */
+		shellExited?: boolean;
+	} | null;
 	/**
 	 * True while the PTY is narrower than this pane because a smaller client
 	 * (another device, or a narrower split) is showing the same terminal.
@@ -188,16 +196,33 @@ export interface TerminalTransport {
 	 * With `_seqCounting` still false at close time, it means a pre-seq host
 	 * fed the xterm uncounted bytes — the anchor is invalidated. */
 	_bytesSinceAttach: boolean;
+	/** Replayed bytes still to come on this connection, from `synced`. */
+	_replayBytesLeft: number;
 	/**
 	 * True when the xterm was born with content (restored snapshot or seeded
 	 * from a sibling instance). Without an anchor, such an xterm must never
 	 * request the ring tail (`seq=new`) — it would double-paint.
 	 */
 	_xtermHadContent: boolean;
+	/**
+	 * "needed": the xterm may not match the PTY's screen (it came from a
+	 * snapshot, or its rows changed while detached), so the next resize asks
+	 * the host for a repaint. "sent": waiting for the host's `size` answer.
+	 */
+	_repaintRequest: "none" | "needed" | "sent";
 	/** Internal: wall-clock-gap watchdog for laptop sleep/wake detection. */
 	_livenessTimer: ReturnType<typeof setInterval> | null;
 	/** Internal: Date.now() at the last watchdog tick. */
 	_lastLivenessTick: number;
+	/** Internal: `_now()` when the current socket last delivered any frame. */
+	_lastInboundAt: number;
+	/**
+	 * Internal: the host pings this terminal, so silence from it means the
+	 * relay path is dead even though the socket still reads OPEN. Old hosts
+	 * never ping and are never held to it. Kept across reconnects, since a
+	 * path can die before the host's first ping on the new connection.
+	 */
+	_hostPings: boolean;
 	/** Internal: bound resume handler shared by the online/focus/visibility
 	 * listeners, so they can be removed on teardown. */
 	_resumeListener: (() => void) | null;
@@ -462,10 +487,14 @@ export function createTransport(
 		seqAnchor: null,
 		_seqCounting: false,
 		_seqEverSynced: false,
+		_replayBytesLeft: 0,
 		_bytesSinceAttach: false,
 		_xtermHadContent: false,
+		_repaintRequest: "none",
 		_livenessTimer: null,
 		_lastLivenessTick: 0,
+		_lastInboundAt: 0,
+		_hostPings: false,
 		_resumeListener: null,
 		_disposeFocusListeners: null,
 		_visible: true,
@@ -481,6 +510,33 @@ export function createTransport(
 // focused both before and after sleep.
 const LIVENESS_CHECK_INTERVAL_MS = 5_000;
 const LIVENESS_SUSPEND_GAP_MS = 20_000;
+// The host pings every visible client every 15s. A relay that loses the host
+// side of a stream can keep our side OPEN with nothing flowing, so a pane that
+// stays this long without a frame is dead and must redial.
+export const INBOUND_SILENCE_LIMIT_MS = 40_000;
+// Tighter limit checked when the user types or returns to the window, so a
+// keystroke into a dead socket redials at once instead of being lost.
+export const INPUT_SILENCE_LIMIT_MS = 25_000;
+
+function isInboundStale(transport: TerminalTransport, limitMs: number) {
+	return (
+		transport.connectionState === "open" &&
+		transport._hostPings &&
+		transport._visible &&
+		!transport._backgrounded &&
+		transport._now() - transport._lastInboundAt > limitMs
+	);
+}
+
+function reconnectSilentSocket(transport: TerminalTransport) {
+	transport._hostPings = false;
+	pushLog(
+		transport,
+		"warn",
+		`No data from ${formatWsEndpoint(transport.currentUrl)} for ${Math.round((transport._now() - transport._lastInboundAt) / 1000)}s. Reconnecting.`,
+	);
+	forceReconnect(transport);
+}
 
 // Force an immediate re-dial without waiting for a `close` event that a
 // half-open socket will never deliver. partysocket.reconnect() resets its retry
@@ -497,10 +553,11 @@ function forceReconnect(transport: TerminalTransport) {
 	transport._diagnosisLogged = false;
 	transport.lastDiagnosis = null;
 	resetAttachRetryState(transport._attachRetry);
-	setConnectionState(transport, "connecting");
 	// reconnect() also resets partysocket's retryCount, so the diagnosis budget
-	// starts fresh.
+	// starts fresh. Its synchronous close lands first, so publish "connecting"
+	// after it: input typed now is then queued for the next attach.
 	socket.reconnect();
+	setConnectionState(transport, "connecting");
 }
 
 // DOM resume signal (online/focus/visibilitychange). Reconnect only if the
@@ -509,6 +566,10 @@ function handleResume(transport: TerminalTransport) {
 	if (transport._terminated) return;
 	const socket = transport._socket;
 	if (!socket) return;
+	if (isInboundStale(transport, INPUT_SILENCE_LIMIT_MS)) {
+		reconnectSilentSocket(transport);
+		return;
+	}
 	if (
 		socket.readyState === WebSocket.OPEN ||
 		socket.readyState === WebSocket.CONNECTING
@@ -525,7 +586,13 @@ function setupLiveness(transport: TerminalTransport) {
 			const now = Date.now();
 			const gap = now - transport._lastLivenessTick;
 			transport._lastLivenessTick = now;
-			if (gap > LIVENESS_SUSPEND_GAP_MS) forceReconnect(transport);
+			if (gap > LIVENESS_SUSPEND_GAP_MS) {
+				forceReconnect(transport);
+				return;
+			}
+			if (isInboundStale(transport, INBOUND_SILENCE_LIMIT_MS)) {
+				reconnectSilentSocket(transport);
+			}
 		}, LIVENESS_CHECK_INTERVAL_MS);
 	}
 	if (!transport._resumeListener) {
@@ -653,6 +720,7 @@ export function connect(
 	// double-painting its whole FIFO into an xterm that already has content.
 	if (transport.currentUrl && stripToken(transport.currentUrl) !== base) {
 		transport._seqEverSynced = false;
+		transport._hostPings = false;
 	}
 	transport.currentUrl = wsUrl;
 	transport._localToken = extractToken(wsUrl);
@@ -787,6 +855,7 @@ function attachSocketListeners(
 	socket.addEventListener("message", (event) => {
 		// Ignore events from a socket we've detached (teardown nulls _socket).
 		if (transport._socket !== socket) return;
+		transport._lastInboundAt = transport._now();
 		const data = (event as { data: unknown }).data;
 
 		// Binary frame = PTY output bytes (data + replay collapsed onto one
@@ -802,7 +871,15 @@ function attachSocketListeners(
 			if (transport._seqCounting && transport.seqAnchor) {
 				transport.seqAnchor.seq += data.byteLength;
 			}
-			transport._writeCoalescer?.push(new Uint8Array(data));
+			let bytes = new Uint8Array(data);
+			if (transport._replayBytesLeft > 0) {
+				const replayed = bytes.subarray(0, transport._replayBytesLeft);
+				transport._replayBytesLeft -= replayed.byteLength;
+				bytes = bytes.subarray(replayed.byteLength);
+				transport._writeCoalescer?.flushSync();
+				writeReplayedOutput(terminal, replayed);
+			}
+			if (bytes.byteLength > 0) transport._writeCoalescer?.push(bytes);
 			transport._hasReceivedBytes = true;
 			transport._bytesSinceAttach = true;
 			return;
@@ -818,6 +895,7 @@ function attachSocketListeners(
 		}
 
 		if (message.type === "ping") {
+			transport._hostPings = true;
 			socket.send(JSON.stringify({ type: "pong" }));
 			return;
 		}
@@ -828,6 +906,9 @@ function attachSocketListeners(
 		}
 
 		if (message.type === "size") {
+			if (transport._repaintRequest === "sent") {
+				transport._repaintRequest = "none";
+			}
 			setNarrowedByOtherClient(transport, message.cols < terminal.cols);
 			return;
 		}
@@ -848,9 +929,14 @@ function attachSocketListeners(
 			// pre-seq host, and neither advances the stream position.
 			transport._seqCounting = false;
 			transport._bytesSinceAttach = false;
+			transport._replayBytesLeft = 0;
 			setConnectionState(transport, "open");
 			sendColors(transport, terminal.options?.theme);
 			sendVisibleState(transport);
+			// The last connection ended before the host answered the request.
+			if (transport._repaintRequest === "sent") {
+				transport._repaintRequest = "needed";
+			}
 			sendResize(transport, terminal.cols, terminal.rows);
 			flushPendingInput(transport);
 			return;
@@ -860,6 +946,10 @@ function attachSocketListeners(
 			transport.seqAnchor = { epoch: message.epoch, seq: message.seq };
 			transport._seqCounting = true;
 			transport._seqEverSynced = true;
+			transport._replayBytesLeft = Math.max(
+				0,
+				(message.head ?? message.seq) - message.seq,
+			);
 			// Re-assert current keyboard focus so the running program's focus
 			// state can't stay stale across the reattach (tmux does the same on
 			// client attach). xterm's own DECSET-1004 self-report fires while
@@ -929,6 +1019,7 @@ function attachSocketListeners(
 			markSessionEnded(transport, {
 				exitCode: message.exitCode,
 				signal: message.signal,
+				shellExited: message.shellExited,
 			});
 			transport.lastDiagnosis = {
 				category: "unknown",
@@ -1041,6 +1132,9 @@ function attachSocketListeners(
 
 	transport._onDataDisposable?.dispose();
 	transport._onDataDisposable = terminal.onData((data) => {
+		if (isInboundStale(transport, INPUT_SILENCE_LIMIT_MS)) {
+			reconnectSilentSocket(transport);
+		}
 		if (
 			transport.connectionState === "open" &&
 			socket.readyState === WebSocket.OPEN
@@ -1206,6 +1300,8 @@ function sendVisibleState(transport: TerminalTransport) {
 export function setVisible(transport: TerminalTransport, visible: boolean) {
 	if (transport._visible === visible) return;
 	transport._visible = visible;
+	// The host does not ping hidden clients; restart the silence clock.
+	if (visible) transport._lastInboundAt = transport._now();
 	if (transport.connectionState !== "open") return;
 	sendVisibleState(transport);
 }
@@ -1218,7 +1314,11 @@ export function sendResize(
 	const socket = transport._socket;
 	if (!socket || socket.readyState !== WebSocket.OPEN) return;
 	if (transport.connectionState !== "open") return;
-	socket.send(JSON.stringify({ type: "resize", cols, rows }));
+	const repaint = transport._repaintRequest === "needed" || undefined;
+	if (repaint) {
+		transport._repaintRequest = "sent";
+	}
+	socket.send(JSON.stringify({ type: "resize", cols, rows, repaint }));
 }
 
 export function sendDispose(transport: TerminalTransport) {

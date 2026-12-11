@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Calendar } from "@superset/ui/calendar";
 import { Checkbox } from "@superset/ui/checkbox";
 import {
@@ -49,6 +48,7 @@ import { ComponentCard } from "../ComponentCard";
 import { ShowcaseSection } from "../ShowcaseSection";
 
 export function InputsSection() {
+	const { i18n } = useLingui();
 	const [date, setDate] = useState<Date | undefined>(new Date(2026, 6, 24));
 
 	return (
@@ -181,7 +181,10 @@ export function InputsSection() {
 				importPath="@superset/ui/select"
 			>
 				<Select defaultValue="sonnet">
-					<SelectTrigger className="w-56">
+					<SelectTrigger
+						className="w-56"
+						aria-label={i18n._(msg({ message: "Model" }))}
+					>
 						<SelectValue
 							placeholder={i18n._(
 								msg({
@@ -254,7 +257,12 @@ export function InputsSection() {
 				importPath="@superset/ui/slider"
 			>
 				<div className="w-full max-w-64 space-y-6">
-					<Slider defaultValue={[60]} max={100} step={1} />
+					<Slider
+						defaultValue={[60]}
+						max={100}
+						step={1}
+						aria-label={i18n._(msg({ message: "Volume" }))}
+					/>
 					<Slider defaultValue={[25, 75]} max={100} step={5} />
 				</div>
 			</ComponentCard>
@@ -267,7 +275,10 @@ export function InputsSection() {
 				)}
 				importPath="@superset/ui/input-otp"
 			>
-				<InputOTP maxLength={6}>
+				<InputOTP
+					maxLength={6}
+					aria-label={i18n._(msg({ message: "Verification code" }))}
+				>
 					<InputOTPGroup>
 						<InputOTPSlot index={0} />
 						<InputOTPSlot index={1} />

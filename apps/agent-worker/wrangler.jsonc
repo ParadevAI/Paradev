@@ -1,6 +1,6 @@
 {
 	"$schema": "../../node_modules/wrangler/config-schema.json",
-	"name": "superset-agent-worker",
+	"name": "agent-worker",
 	"main": "cloudflare/worker.ts",
 	// Not on the realtime Worker: a deploy there must not restart running agent turns.
 	"workers_dev": false,
@@ -31,5 +31,13 @@
 	},
 	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["AgentWorker"] }],
 	"triggers": { "crons": ["* * * * *"] },
-	"observability": { "enabled": true }
+	"observability": {
+		"enabled": true,
+		"redact_query_string": true,
+		"logs": {
+			"enabled": true,
+			"invocation_logs": false,
+			"destinations": ["sazabi-logs", "axiom-logs"]
+		}
+	}
 }

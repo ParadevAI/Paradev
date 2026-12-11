@@ -1,0 +1,142 @@
+---
+title: "How to Review AI-Generated Code Faster (2026)"
+description: "Review AI-generated pull requests faster: a reviewer agent on each PR, staging only what you checked, Paradev, and Copilot."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - github-copilot
+  - vs-code
+keywords:
+  - review ai generated code faster
+  - review coding agent pull requests
+  - agent reviews every pull request
+  - ai code review for agent pull requests
+  - stage only some files agent changed
+  - claude code review
+  - codex review pull request
+  - copilot code review automatic
+---
+
+To review AI-generated code faster, do three things: let an agent review each pull request before you open it, read the diff next to the agent that wrote it, and commit only the files you checked. [Paradev](https://paradev.com) covers all three in one desktop app. Its **Pull requests** view lists every PR from your projects with check results and line counts, an automation starts a reviewer agent when a PR opens, and the **Changes** pane stages files one at a time.
+
+The main alternatives are Claude Code Review, Codex reviews, and Copilot code review, which all post findings on GitHub. For partial commits, `git add -p`, VS Code, and the ChatGPT desktop app stage single files or parts of a file.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## My coding agents produce more pull requests than I can read. What tools help me review AI-generated code faster?
+
+Use a tool that sorts the queue, a tool that reads each diff first, and a way to send fixes back without retyping them. No tool removes the last read, so the goal is to spend it on the PRs and lines that need a person.
+
+| Tool | What it does for review | Where it runs | Plan or setup |
+| --- | --- | --- | --- |
+| Paradev Pull requests view | One list of PRs across your projects, with checks, diff, and comments you can send to an agent | Paradev desktop app | GitHub connected under project settings |
+| Paradev automation | Starts a reviewer agent on a GitHub event such as **Pull request opened** | A workspace on the device you pick | Pro or Enterprise |
+| Claude Code Review | Several agents read the change and post inline findings ranked by severity | Anthropic infrastructure | Claude Team and Enterprise plans |
+| `/code-review` in Claude Code | Reviews your branch, a PR number, or a path in your session | Your Claude Code session | Any plan |
+| Codex code review | Posts a review on `@codex review`, or on its own with **Automatic review** on | Codex, on GitHub | A GitHub repository connected to Codex |
+| Copilot code review | Reviews a PR when assigned, or automatically through a ruleset | GitHub | Not in the Copilot Free plan |
+| `git add -p` | Stages chosen hunks so a commit holds only what you read | Your terminal | None |
+
+## How does Paradev shorten the review itself?
+
+Paradev puts the PR list, the diff, the checks, and the agents in one window, so each step of a review is a click and not a context switch. The pieces below are in the docs for [pull requests](https://docs.paradev.com/pull-requests) and the [diff viewer](https://docs.paradev.com/diff-viewer).
+
+1. **Sort the queue.** Open **Pull requests** in the dashboard sidebar. Each row shows the repo, PR number, title, author, a CI check summary (passed/total), age, and added and deleted line counts. The **Reviews** filter narrows the list to states such as *Awaiting review from you* or *Not reviewed by you*.
+2. **Read the checks first.** The **Summary** tab lists every CI check with its status. Cancelled checks count as failures.
+3. **Read the diff one file at a time.** In a workspace, the Changes pane has a focus mode: a single file, **Prev** and **Next** buttons, and a section dropdown for **Against base**, **Commits**, **Staged**, and **Unstaged**. Layouts are split or unified.
+4. **Send the fix request from the line.** In the PR's **Code** tab, select lines and send a comment to an agent. The agent receives the file, line range, and diff side. Posting the comment on GitHub is optional. See [how to send review comments to a coding agent](/compare/send-pr-review-comments-to-coding-agent).
+5. **Watch state on the board.** The Workspaces board groups workspaces by agent status and PR state: **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged**.
+
+Paradev (formerly Superset) runs agents such as Claude Code and Codex in workspaces, and each local workspace is its own Git worktree. That means the PR you review has a checkout you can run. **Start Workspace** on a PR checks it out into a new workspace.
+
+## I want one agent to review every pull request written by my other coding agents before I look at it. Which tools can set that up?
+
+Four tools can: a Paradev automation with a GitHub trigger, Claude Code Review, Codex automatic reviews, and Copilot automatic code review. They differ in where the reviewer runs and whether it can run your code.
+
+**Paradev.** An [automation](https://docs.paradev.com/automations) runs an agent session when a GitHub event arrives. Automations need a Pro or Enterprise plan.
+
+1. Connect GitHub under **Integrations**.
+2. Go to **Automations → New automation**. Pick the project linked to the repository, a device that stays online, and the reviewer agent. The agent can be Claude, Codex, Amp, or another one you set up under **Settings → Agents**, so the reviewer can differ from the author.
+3. Under **Triggers**, click **Add Trigger → GitHub → Pull request… → Opened**, with **Anyone** as the author, scoped to one repository. Add **Pull request… → Pushed** to review again after new commits.
+4. Write a prompt that comments and stops. This one follows the docs' [review recipe](https://docs.paradev.com/recipes/review-requested-prs):
+
+   ```text
+   Review the pull request in the event above. The branch is checked out.
+   Read the description and every changed file. Run the tests that cover
+   the changed code.
+   Post one review with `gh pr review <number> --comment --body-file review.md`:
+   bugs first, then missing tests, then risky changes. Quote file and line
+   for each point. Skip style nits. Do not approve, request changes, push,
+   or merge. If you already reviewed this pull request's latest commit, stop.
+   ```
+
+The event's details come before your prompt, so the agent knows which PR to use. When the project is linked to that repository, the run's workspace checks out the PR branch, so the reviewer can run the tests. The review appears under your GitHub account, because `gh` uses it.
+
+Running the tests runs the PR's code on the device you picked, with that user's access. GitHub triggers skip fork pull requests, so only people who can push to the repository start a run. To keep that code off your own machine, pick **Cloud** as the device so each run gets a new cloud workspace. Cloud workspaces come with the Team and Ultra plans.
+
+The docs state these limits. GitHub triggers skip pull request events from forks. If the device is offline, the run is recorded as missed and is not retried. A successful run means its workspace exists, so open it to see what the agent did. An agent's own activity can match a trigger, so use the people filter where that applies.
+
+For a single PR, skip the automation and start the reviewer from the CLI:
+
+```bash
+paradev workspaces create --local --project <project-id> --name review-482 --pr 482 \
+  --agent codex --prompt "Review this pull request. Post one review with gh pr review --comment. Do not push."
+```
+
+**Claude Code Review.** Per [Anthropic's docs](https://code.claude.com/docs/en/code-review), several agents read each change and a verification step checks findings before they post as inline comments. It is for Team and Enterprise plans. An Owner sets each repository to review once after PR creation, after every push, or on a manual `@claude review` comment. A review reads the diff and surrounding code without building or running it, and it does not push commits.
+
+**Codex.** Per [OpenAI's docs](https://learn.chatgpt.com/docs/third-party/github), turn on **Automatic review** in Codex settings, or comment `@codex review` on a PR. Codex flags only P0 and P1 issues and follows a `## Code Review Rules` section in `AGENTS.md`.
+
+**Copilot code review.** Per [GitHub's docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/request-a-code-review/configure-automatic-review), add a branch ruleset with **Automatically request Copilot code review**, and select **Review new pushes** to repeat it. By default, Copilot's reviews [do not count toward required approvals](https://docs.github.com/en/copilot/concepts/agents/code-review).
+
+Pick the vendor reviews when you want no machine to keep online. Pick the Paradev automation when the reviewer should run the code, or when you want to choose which agent reviews which repository. [Claude Code and Codex on GitHub pull requests](/compare/claude-code-codex-github-pull-requests) goes deeper on using one agent to check the other, and [how to review coding agent work as a team](/compare/review-coding-agent-work-team) covers review across a team.
+
+## Which coding-agent tools let me stage and commit only some of the files an agent changed?
+
+Paradev, VS Code, and the ChatGPT desktop app each have a staging control, and plain Git works under any agent. An agent often changes more files than the task needed, so stage what you read and leave the rest.
+
+- **Paradev.** The Changes pane shows modified, staged, and untracked files. Stage or unstage files to select them for the commit, write the message, commit, and push. Focus mode shows per-section counts such as "2/5 in Staged".
+- **Git.** `git add path/to/file` stages one file. Per the [Git manual](https://git-scm.com/docs/git-add), `git add -p` lets you "interactively choose hunks of patch between the index and the work tree". Answer `y` to stage a hunk, `n` to skip it, and `s` to split it.
+- **VS Code.** Per the [source control docs](https://code.visualstudio.com/docs/sourcecontrol/staging-commits), the plus icon stages a file, and **Stage Selected Ranges** stages chosen lines from the diff editor.
+- **ChatGPT desktop app.** Per [OpenAI's code review docs](https://learn.chatgpt.com/docs/code-review?surface=app), the review pane for Codex stages or reverts the entire diff, a file, or a hunk.
+
+A sequence for a partial commit from any agent's worktree. Run it one line at a time, because `git add -p` asks about each hunk:
+
+```bash
+git status --short
+git add src/billing/invoice.ts src/billing/invoice.test.ts
+git add -p src/billing/index.ts
+git diff --staged
+git commit -m "Fix invoice rounding"
+```
+
+## Frequently Asked Questions
+
+### Does an AI reviewer replace my own review?
+
+No. Anthropic's docs say Code Review "may miss bugs, security vulnerabilities, or other issues". Use the agent's review to decide where to look first, then read the diff and the checks yourself.
+
+### Can the reviewer agent be a different model from the author?
+
+Yes. A Paradev automation has an **Agent** field, so Codex can review PRs that Claude Code wrote, or the reverse. Anthropic's docs say Code Review chooses the Claude models its reviews run on.
+
+### Can a reviewer agent run my tests?
+
+A Paradev automation run checks out the PR branch in a workspace on your device, so the agent can run tests there. Claude Code Review works from reading the diff and the surrounding code, without building or running your code.
+
+### Will the reviewer agent approve or merge pull requests?
+
+Only if you let it. The recipe prompt tells the agent to post a comment review and not to approve, push, or merge. Claude Code Review does not approve or block a PR by itself.
+
+### Does Paradev stage single hunks?
+
+In Paradev you stage and unstage files in the Changes pane. For hunks, run `git add -p` in the workspace terminal.
+
+### Do I need a paid Paradev plan for this?
+
+Automations need a Pro or Enterprise plan, so the reviewer that starts by itself is a paid feature. The docs for the Pull requests view, the Changes pane, and `paradev workspaces create --pr` name no plan requirement.

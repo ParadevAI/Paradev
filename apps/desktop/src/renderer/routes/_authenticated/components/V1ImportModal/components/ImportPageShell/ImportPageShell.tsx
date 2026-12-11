@@ -1,5 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import type { ReactNode } from "react";
@@ -55,7 +56,8 @@ export function ImportPageShell({
 							aria-label={translate(msg({ message: "Refresh" }))}
 							className="h-7 w-7 shrink-0 text-muted-foreground hover:text-foreground"
 						>
-							<LuRefreshCw
+							<SpinningIcon
+								icon={LuRefreshCw}
 								className={`size-3.5${isRefreshing ? " animate-spin" : ""}`}
 								strokeWidth={2}
 							/>

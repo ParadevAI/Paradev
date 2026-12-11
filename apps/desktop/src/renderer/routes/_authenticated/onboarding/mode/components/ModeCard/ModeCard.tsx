@@ -25,7 +25,7 @@ export function ModeCard({
 			className={cn(
 				"group flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow] duration-300 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
 				selected
-					? "border-foreground/60 ring-1 ring-foreground/60"
+					? "border-foreground/60"
 					: "border-border hover:border-foreground/25",
 			)}
 		>

@@ -1,4 +1,8 @@
-import { PROTOCOL_SCHEMES } from "@superset/shared/constants";
+import {
+	ACCEPTED_PROTOCOL_SCHEMES,
+	LINK_PROTOCOL_SCHEME,
+	PROTOCOL_SCHEMES,
+} from "@superset/shared/constants";
 import { getWorkspaceName } from "./env.shared";
 
 export const PLATFORM = {
@@ -9,14 +13,24 @@ export const PLATFORM = {
 
 const workspace = getWorkspaceName();
 export const PROTOCOL_SCHEME = workspace
-	? `superset-${workspace}`
-	: PROTOCOL_SCHEMES.PROD;
+	? `${PROTOCOL_SCHEMES.PROD}-${workspace}`
+	: LINK_PROTOCOL_SCHEME;
+/** A dev build claims only its own scheme so it never takes links from the installed app. */
+export const REGISTERED_PROTOCOL_SCHEMES: readonly string[] = workspace
+	? [PROTOCOL_SCHEME]
+	: ACCEPTED_PROTOCOL_SCHEMES;
+export const DEEP_LINK_SCHEMES: readonly string[] = [
+	...new Set([PROTOCOL_SCHEME, ...ACCEPTED_PROTOCOL_SCHEMES]),
+];
 /** Height of the Windows/Linux window-controls overlay the window opens with. */
 export const TITLE_BAR_OVERLAY_HEIGHT = 40;
 
 // Separate sessions keep browser-pane extensions away from the app's own requests.
 export const APP_PARTITION = "persist:superset";
 export const BROWSER_PARTITION = "persist:browser";
+
+/** Page-zoom bounds and step for a browser pane (1 = 100%). */
+export const BROWSER_ZOOM = Object.freeze({ min: 0.25, max: 5, step: 0.1 });
 
 export const NOTIFICATION_EVENTS = {
 	FOCUS_NOTIFICATION_SOURCE: "focus-v2-notification-source",
@@ -48,7 +62,5 @@ export const DEFAULT_CONFIRM_ON_QUIT = true;
 export const DEFAULT_TERMINAL_COPY_ON_SELECT = false;
 export const DEFAULT_FILE_AUTO_SAVE = "off" as const;
 export const DEFAULT_WAIT_FOR_SETUP_BEFORE_AGENT = false;
-export const DEFAULT_TELEMETRY_ENABLED = true;
 export const DEFAULT_SHOW_RESOURCE_MONITOR = true;
-export const DEFAULT_SHOW_USAGE_IN_SIDEBAR = false;
 export const DEFAULT_EXPOSE_HOST_SERVICE_VIA_RELAY = false;

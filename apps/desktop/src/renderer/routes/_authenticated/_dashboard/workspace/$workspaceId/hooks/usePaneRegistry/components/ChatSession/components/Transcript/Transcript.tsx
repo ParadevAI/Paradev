@@ -38,11 +38,13 @@ import {
 	CHAT_SCROLLER_GUTTER_CLASSNAME,
 } from "../../constants";
 import type { ChatForkTarget } from "../../types";
+import { ReplySelectionToolbar } from "./components/ReplySelectionToolbar";
 import { TranscriptFindBar } from "./components/TranscriptFindBar";
 import { TranscriptRowItem } from "./components/TranscriptRowItem";
 import { useCarriedReaderPosition } from "./hooks/useCarriedReaderPosition";
 import { useLoadOlderOnReach } from "./hooks/useLoadOlderOnReach";
 import { useNearRows } from "./hooks/useNearRows";
+import { useReplySelection } from "./hooks/useReplySelection";
 import { useScrollAnchorKey } from "./hooks/useScrollAnchorKey";
 import { useScrollbarGutter } from "./hooks/useScrollbarGutter";
 import { useTranscriptFind } from "./hooks/useTranscriptFind";
@@ -52,6 +54,7 @@ import { useNestedItems } from "./providers/NestedItemsProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 import { copySourceText } from "./utils/copySourceText";
 import { galleryImages } from "./utils/galleryImages";
+import { pluginConnectCall } from "./utils/pluginConnectCall";
 import { replyFooters } from "./utils/replyFooters";
 import { subagentLines } from "./utils/subagentLines";
 import {
@@ -88,12 +91,12 @@ export type TranscriptProps = {
 	onRespond: (approvalId: string, decision: Decision) => void;
 	onFork?: ((target: ChatForkTarget) => void) | undefined;
 	canForkToWorktree?: boolean;
-	onRetryPrompt: (clientId: string) => void;
-	onDiscardPrompt: (clientId: string) => void;
 	/** The pane has focus, so ⌘F opens the find bar here. */
 	isActive?: boolean;
 	/** The reader closed the find bar; focus belongs back in the composer. */
 	onCloseFind?: (() => void) | undefined;
+	/** Puts text picked from a reply in this chat's composer. */
+	onQuote?: ((text: string) => void) | undefined;
 	ref?: Ref<TranscriptHandle>;
 };
 
@@ -136,13 +139,12 @@ export function Transcript({
 	hasOlder,
 	isActive = false,
 	onCloseFind,
-	onDiscardPrompt,
 	onFork,
 	onLoadOlder,
 	onRequestItemBodies,
 	onRespond,
-	onRetryPrompt,
 	onMessageRevealed,
+	onQuote,
 	outbox,
 	ref,
 	revealMessageId = null,
@@ -157,6 +159,11 @@ export function Transcript({
 	);
 	const [viewportRef, scrollbarGutter, viewport] =
 		useScrollbarGutter<HTMLDivElement>();
+	const replySelection = useReplySelection({
+		viewport,
+		resetKey: sessionId,
+		enabled: onQuote !== undefined,
+	});
 	const scroller = useMessageScroller();
 	const scrollerRef = useRef(scroller);
 	scrollerRef.current = scroller;
@@ -236,7 +243,9 @@ export function Transcript({
 					pendingApprovalTargets,
 					findPageLinks,
 					commandsInApprovals,
-					(tool) => subagentLines(tool, childrenByParent.get(tool.id)) !== null,
+					(tool) =>
+						subagentLines(tool, childrenByParent.get(tool.id)) !== null ||
+						pluginConnectCall(tool) !== null,
 				),
 			),
 		[
@@ -333,11 +342,8 @@ export function Transcript({
 			carriedRowKey,
 		],
 		observeRow,
-		find: {
-			isOpen: find.isOpen,
-			mountsAll: findMountsAll,
-			awayFromEnd: scrollable.end,
-		},
+		awayFromEnd: scrollable.end,
+		find: { isOpen: find.isOpen, mountsAll: findMountsAll },
 	});
 	const { holdRevealUntilScrollEnds } = transcriptWindow;
 
@@ -379,10 +385,8 @@ export function Transcript({
 					key={row.key}
 					lastReply={inlineReplyKeys.has(row.key)}
 					messageId={rowMessageId(row)}
-					onDiscardPrompt={onDiscardPrompt}
 					onFork={onFork}
 					onRespond={onRespond}
-					onRetryPrompt={onRetryPrompt}
 					onToggleEntry={onToggleEntry}
 					rendered={
 						recent ||
@@ -400,7 +404,10 @@ export function Transcript({
 		});
 
 	return (
-		<MessageScroller.Root className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+		<MessageScroller.Root
+			data-theme-surface="chat"
+			className="relative flex min-h-0 min-w-0 flex-1 flex-col"
+		>
 			<ChatImageGalleryProvider images={gallery}>
 				<TranscriptFindBar
 					currentIndex={find.currentIndex}
@@ -419,11 +426,12 @@ export function Transcript({
 				<MessageScroller.Viewport
 					aria-label={t({ message: "Messages" })}
 					className={cn(
-						"min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
+						"ph-no-capture min-h-0 flex-1 overflow-y-auto [scrollbar-gutter:stable_both-edges]",
 						CHAT_SCROLLER_GUTTER_CLASSNAME,
 					)}
 					onCopy={copySourceText}
 					onKeyDown={onViewportKeyDown}
+					onMouseUp={replySelection.onMouseUp}
 					onPointerDown={onViewportPointerDown}
 					onTouchMove={markReaderScroll}
 					onWheel={markReaderScroll}
@@ -468,6 +476,16 @@ export function Transcript({
 				<div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center">
 					<ScrollToBottomButton />
 				</div>
+				{replySelection.selection && onQuote && viewport && (
+					<ReplySelectionToolbar
+						anchor={replySelection.selection.anchor}
+						boundary={viewport}
+						onAddToChat={() => replySelection.commit(onQuote)}
+						onCopied={replySelection.dismiss}
+						ref={replySelection.toolbarRef}
+						text={replySelection.selection.text}
+					/>
+				)}
 			</ChatImageGalleryProvider>
 		</MessageScroller.Root>
 	);

@@ -6,6 +6,7 @@ import {
 	deriveQueuedPrompts,
 	deriveTimeline,
 	emptySnapshot,
+	isContinuePrompt,
 	isStartingMode,
 	outlineSnapshot,
 	reduceMany,
@@ -63,6 +64,7 @@ import {
 	respondToUsageLimitInputSchema,
 	resumeQueueInputSchema,
 	rewindSessionInputSchema,
+	sessionNotRunningMessage,
 	setConfigOptionInputSchema,
 	setModeInputSchema,
 	steerSubagentInputSchema,
@@ -104,6 +106,8 @@ export const createSessionCommandSchema = createSessionInputSchema
 		interactive: z.boolean().optional(),
 		/** `null` launches on the default account and inherits no config from another chat. */
 		agentConfigId: z.string().min(1).nullable().optional(),
+		/** Taken when free; a taken id is never overwritten, the session gets a fresh one. */
+		sessionId: z.string().uuid().optional(),
 		resume: z
 			.object({
 				harnessSessionId: z.string().min(1),
@@ -205,7 +209,8 @@ function carriedFrom(
 	}
 	const queued = deriveQueuedPrompts(snapshot)
 		.sort((a, b) => a.startedAtMs - b.startedAtMs)
-		.map((message) => message.content);
+		.map((message) => message.content)
+		.filter((content) => !isContinuePrompt(content));
 	return {
 		turn: failedLastTurn(snapshot),
 		canceledToolIds,
@@ -274,6 +279,7 @@ export type ContinueSessionInput = {
 	sessionId: string;
 	cwd: string;
 	harnessSessionId: string;
+	agentConfigId?: string;
 	terminalId?: string;
 };
 
@@ -609,6 +615,15 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		);
 	};
 
+	/** A chat resumed in place of another takes over the tab that showed it. */
+	const inheritedTerminalId = (
+		input: z.output<typeof createSessionCommandSchema>,
+		replacedRow: ChatSessionRow | null,
+	): string | null =>
+		replacedRow?.scopeId === input.scopeId && !replacedRow.closedByUser
+			? (replacedRow.launchTerminalId ?? null)
+			: null;
+
 	return {
 		createSession(input) {
 			const parsed = createSessionCommandSchema.parse(input);
@@ -662,12 +677,19 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					selections.modeId = parsed.fallbackModeId;
 				}
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
-				const sessionId = mintSessionId();
+				const terminalId =
+					parsed.terminalId ?? inheritedTerminalId(parsed, replacedRow);
+				const sessionId =
+					parsed.sessionId && !options.sessions.get(parsed.sessionId)
+						? parsed.sessionId
+						: mintSessionId();
 				const opened = options.journal.open({
 					sessionId,
 					scopeId: parsed.scopeId,
 					harness: parsed.harness,
 					agentConfigId,
+					harnessSessionId: parsed.resume?.harnessSessionId,
+					launchTerminalId: terminalId,
 				});
 				try {
 					options.live.create({
@@ -678,7 +700,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						cwd: parsed.cwd,
 						...selections,
 						resume: parsed.resume,
-						terminalId: parsed.terminalId,
+						...(terminalId ? { terminalId } : {}),
 					});
 				} catch (error) {
 					options.journal.discard(sessionId);
@@ -768,6 +790,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				harness: session.harness,
 				harnessSessionId: input.harnessSessionId,
 			});
+			if (session.closedAt) options.sessions.markOpen(input.sessionId);
 			// Removes the dead entry at once, so `create` can take its id.
 			if (live) {
 				void options.live
@@ -783,6 +806,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				sessionId: input.sessionId,
 				scopeId: session.scopeId,
 				harness: session.harness,
+				...(input.agentConfigId ? { agentConfigId: input.agentConfigId } : {}),
 				cwd: input.cwd,
 				...selections,
 				// The history is already in the journal: replaying it again would show it twice.
@@ -798,7 +822,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				options.live
 					.require(parsed.sessionId)
 					.prompt(parsed.content, parsed.clientId, {
-						steerTurnId: parsed.steer?.expectedTurnId,
+						steerTurnId:
+							parsed.steer?.expectedTurnId ?? parsed.softSteer?.expectedTurnId,
+						softSteer: parsed.steer === undefined,
 						snapshotWorktree: parsed.snapshotWorktree === true,
 					}),
 			);
@@ -952,7 +978,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					? { agentConfigId: source.agentConfigId }
 					: {}),
 				resume: { harnessSessionId: forked },
-				terminalId: parsed.terminalId ?? live.terminalId,
+				...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
 			});
 		},
 
@@ -970,7 +996,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					const source = options.sessions.get(parsed.sessionId);
 					const replay = replaySession(parsed.sessionId);
 					if (!source || !replay.ok) {
-						throw new Error(`chat session ${parsed.sessionId} is not running`);
+						throw new Error(sessionNotRunningMessage(parsed.sessionId));
 					}
 					const before = transcriptBefore(
 						replay.snapshot,

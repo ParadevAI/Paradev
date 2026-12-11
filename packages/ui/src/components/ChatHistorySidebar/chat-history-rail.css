@@ -30,6 +30,7 @@
 		oklch(85% 0 0) var(--rail-top-fade) calc(100% - var(--rail-bottom-fade)),
 		oklch(60% 0 0 / 0)
 	);
+	/* animation-guard-allow scroll-driven-paint: The fade is a true see-through mask, a compositor version cannot look the same, measured cost is about 0.7 ms per frame only while the rail scrolls. */
 	animation-name: chat-history-rail-edge-fade;
 	animation-timing-function: linear;
 	animation-fill-mode: both;

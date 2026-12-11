@@ -48,8 +48,7 @@ function lastRowIsLive(group: TurnGroup): boolean {
 		return entry.items.some((item) => item.status === "running");
 	const item = entry.item;
 	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
-	if (item.kind === "agent_message" || item.kind === "reasoning")
-		return item.completedAtMs === undefined;
+	if (item.kind === "reasoning") return item.completedAtMs === undefined;
 	if (item.kind === "approval_request")
 		return (item as { status: string }).status === "pending";
 	return false;

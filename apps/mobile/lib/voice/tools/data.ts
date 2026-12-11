@@ -12,6 +12,7 @@ import { getCloudWorkspacesQueryKey } from "@/hooks/useCloudWorkspaces";
 import {
 	getHostWorkspacesQueryKey,
 	type HostWorkspaceRow,
+	shareEqualRows,
 } from "@/hooks/useHostWorkspaces";
 import type { OrgHostRow } from "@/hooks/useOrgHosts";
 import {
@@ -173,8 +174,9 @@ export function createVoiceData({
 		return withTimeout(
 			queryClient.fetchQuery({
 				networkMode: "always",
-				queryKey: getHostWorkspacesQueryKey(host.machineId, hostUrl),
+				queryKey: getHostWorkspacesQueryKey(host.machineId, organizationId),
 				staleTime: FRESH_MS,
+				structuralSharing: shareEqualRows,
 				queryFn: (): Promise<HostWorkspaceRow[]> =>
 					getHostServiceClientByUrl(hostUrl).workspace.list.query(),
 			}),
@@ -553,10 +555,7 @@ export function createVoiceData({
 				machine.name,
 			);
 			void queryClient.invalidateQueries({
-				queryKey: getHostWorkspacesQueryKey(
-					machine.hostId,
-					hostServiceUrl(organizationId, machine.hostId),
-				),
+				queryKey: getHostWorkspacesQueryKey(machine.hostId, organizationId),
 			});
 			const launched = result.agents.find((launch) => launch.ok);
 			return {

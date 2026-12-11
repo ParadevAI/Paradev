@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readClaudeLoginFingerprint } from "./claude";
+import { readClaudeLoginFingerprint, readClaudeLoginState } from "./claude";
 
 const dirs: string[] = [];
 afterEach(async () => {
@@ -44,5 +44,31 @@ describe("Claude login fingerprint", () => {
 		expect(before).toMatch(/^[a-f0-9]{64}$/);
 		await write("second-test-token");
 		expect(await readClaudeLoginFingerprint(dir)).not.toBe(before);
+	});
+	it("stays signed in while only the access token has lapsed", async () => {
+		const dir = await mkdtemp(join(tmpdir(), "superset-login-test-"));
+		dirs.push(dir);
+		const write = async (refreshTokenExpiresAt: number) =>
+			writeFile(
+				join(dir, ".credentials.json"),
+				JSON.stringify({
+					claudeAiOauth: {
+						accessToken: "lapsed-test-token",
+						expiresAt: 1,
+						refreshToken: "refresh-test-token",
+						refreshTokenExpiresAt,
+					},
+				}),
+			);
+		await write(Date.now() + 60000);
+		expect(await readClaudeLoginState(dir)).toEqual({
+			fingerprint: null,
+			signedIn: true,
+		});
+		await write(1);
+		expect(await readClaudeLoginState(dir)).toEqual({
+			fingerprint: null,
+			signedIn: false,
+		});
 	});
 });

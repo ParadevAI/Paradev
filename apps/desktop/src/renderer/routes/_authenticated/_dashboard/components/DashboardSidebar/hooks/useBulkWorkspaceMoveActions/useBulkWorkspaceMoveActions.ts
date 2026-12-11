@@ -25,7 +25,8 @@ export function useBulkWorkspaceMoveActions({
 	workspacesById,
 	sectionIdByWorkspaceId,
 }: UseBulkWorkspaceMoveActionsOptions) {
-	const { createSection, moveWorkspaceToSection } = useDashboardSidebarState();
+	const { createSection, moveWorkspaceToSection, setWorkspacePinned } =
+		useDashboardSidebarState();
 	const { v2Workspaces } = useOptimisticActions();
 	const { workspaces: hostWorkspaces } = useHostWorkspaces();
 	const { requestSectionRename } = useDashboardSidebarSectionRename();
@@ -69,7 +70,6 @@ export function useBulkWorkspaceMoveActions({
 				sectionId,
 			))
 				updateSessionWorkspaceGroup(workspaceId, sectionId);
-			clearSelection();
 			return;
 		}
 		for (const workspaceId of workspaceIdsForSectionMove(
@@ -79,7 +79,6 @@ export function useBulkWorkspaceMoveActions({
 		)) {
 			moveWorkspaceToSection(workspaceId, projectId, sectionId);
 		}
-		clearSelection();
 	};
 
 	const createGroupFromSelection = () => {
@@ -96,7 +95,6 @@ export function useBulkWorkspaceMoveActions({
 		if (projectId === null) {
 			for (const workspaceId of [...groupedWorkspaceIds].reverse())
 				updateSessionWorkspaceGroup(workspaceId, null);
-			clearSelection();
 			return;
 		}
 		// Each move inserts directly below the row's former group, so processing
@@ -105,13 +103,19 @@ export function useBulkWorkspaceMoveActions({
 		for (const workspaceId of [...groupedWorkspaceIds].reverse()) {
 			moveWorkspaceToSection(workspaceId, projectId, null);
 		}
-		clearSelection();
+	};
+
+	const pinSelection = () => {
+		for (const workspace of selectedWorkspaces) {
+			setWorkspacePinned(workspace.id, workspace.projectId, true);
+		}
 	};
 
 	return {
 		createGroupFromSelection,
 		groupedWorkspaceIds,
 		moveSelectionToSection,
+		pinSelection,
 		sectionMenuState,
 		sections,
 		selectedWorkspaces,

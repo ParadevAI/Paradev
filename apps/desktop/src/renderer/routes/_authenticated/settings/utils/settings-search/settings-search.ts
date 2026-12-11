@@ -3,6 +3,11 @@ import {
 	type IntegrationProvider,
 } from "@superset/shared/integrations";
 import type { SettingsSection } from "renderer/stores/settings-state";
+import {
+	isSettingsSectionVisible,
+	SETTINGS_SECTION_GROUPS,
+	type SettingsSectionVisibility,
+} from "../settingsSections";
 
 export const SETTING_ITEM_ID = {
 	MOBILE_APP: "mobile-app",
@@ -42,18 +47,22 @@ export const SETTING_ITEM_ID = {
 	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
 	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
+	BEHAVIOR_CHAT_SEND_MODE: "behavior-chat-send-mode",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
 	BEHAVIOR_DICTATION: "behavior-dictation",
 	BEHAVIOR_PARADEV_ANYWHERE: "behavior-paradev-anywhere",
-	USAGE_IN_SIDEBAR: "usage-in-sidebar",
+	USAGE_RAIL_RINGS: "usage-rail-rings",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
+	BEHAVIOR_TELEMETRY: "behavior-telemetry",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_IMPORT_HISTORY: "browser-import-history",
 
+	GIT_GITHUB_CLI: "git-github-cli",
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
 
+	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
 	AGENTS_COMMANDS: "agents-commands",
 	AGENTS_TASK_PROMPTS: "agents-task-prompts",
@@ -85,6 +94,9 @@ export const SETTING_ITEM_ID = {
 	BILLING_OVERVIEW: "billing-overview",
 	BILLING_PLANS: "billing-plans",
 	BILLING_USAGE: "billing-usage",
+
+	CLOUD_USAGE: "cloud-usage",
+	AGENT_USAGE: "agent-usage",
 
 	PROJECT_NAME: "project-name",
 	PROJECT_PATH: "project-path",
@@ -206,8 +218,18 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		id: SETTING_ITEM_ID.MOBILE_APP,
 		section: "mobile",
 		title: "Mobile",
-		description: "Use Paradev on your iPhone",
-		keywords: ["phone", "mobile", "qr", "scan", "ios", "app store"],
+		description: "Use Paradev on your phone",
+		keywords: [
+			"phone",
+			"mobile",
+			"qr",
+			"scan",
+			"ios",
+			"iphone",
+			"app store",
+			"android",
+			"google play",
+		],
 	},
 	{
 		id: SETTING_ITEM_ID.ACCOUNT_PROFILE,
@@ -648,6 +670,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.GIT_GITHUB_CLI,
+		section: "git",
+		title: "GitHub CLI",
+		description: "Install and sign in to the GitHub CLI",
+		keywords: [
+			"github",
+			"gh",
+			"github cli",
+			"sign in",
+			"connect",
+			"private repo",
+			"pull request",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.GIT_BRANCH_PREFIX,
 		section: "git",
 		title: "Branch Prefix",
@@ -725,6 +762,26 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.BEHAVIOR_CHAT_SEND_MODE,
+		section: "behavior",
+		title: "Follow-up messages",
+		description:
+			"Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends. Cmd+Enter or Ctrl+Enter does the opposite.",
+		keywords: [
+			"chat",
+			"steer",
+			"queue",
+			"message",
+			"send",
+			"enter",
+			"interrupt",
+			"follow up",
+			"running",
+			"turn",
+			"agent",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.BEHAVIOR_CHANGES_OPEN_TARGET,
 		section: "behavior",
 		title: "Changes open target",
@@ -799,20 +856,22 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.USAGE_IN_SIDEBAR,
+		id: SETTING_ITEM_ID.USAGE_RAIL_RINGS,
 		section: "usage",
-		title: "Show usage tab on sidebar",
-		description: "Show a Usage button in the home sidebar, under Pull requests",
+		title: "Show quota rings on sidebar",
+		description:
+			"Show how much quota each model provider has used, at the bottom of the sidebar",
 		keywords: [
 			"sidebar",
 			"rail",
-			"button",
-			"shortcut",
-			"nav",
-			"home",
-			"gauge",
-			"pull requests",
+			"quota",
+			"rate limit",
 			"usage",
+			"ring",
+			"claude",
+			"codex",
+			"hide",
+			"show",
 		],
 	},
 	{
@@ -830,6 +889,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"storage",
 			"base",
 			"default",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_TELEMETRY,
+		section: "behavior",
+		title: "Share usage data",
+		description: "Help improve Paradev by sending usage data and crash reports",
+		keywords: [
+			"telemetry",
+			"analytics",
+			"usage data",
+			"privacy",
+			"tracking",
+			"do not track",
+			"crash reports",
+			"error reports",
+			"session recording",
+			"opt out",
 		],
 	},
 	{
@@ -879,6 +956,24 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"arc",
 			"chromium",
 			"migrate",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENTS_INSTALL,
+		section: "agents",
+		title: "Install Claude Code and Codex",
+		description: "Install, update, and sign in to Claude Code and Codex",
+		keywords: [
+			"claude",
+			"claude code",
+			"codex",
+			"chatgpt",
+			"install",
+			"update",
+			"sign in",
+			"login",
+			"version",
+			"agent",
 		],
 	},
 	{
@@ -1456,6 +1551,21 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.CLOUD_USAGE,
+		section: "cloudUsage",
+		title: "Cloud usage",
+		description: "Cloud usage by day, person and workspace",
+		keywords: ["cloud", "usage", "gb-hours", "workspaces", "boots", "billing"],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENT_USAGE,
+		section: "agentUsage",
+		title: "Agent usage",
+		description:
+			"Who uses Claude Code and Codex, on whose account, and who is blocked",
+		keywords: ["claude", "codex", "router", "accounts", "members", "quota"],
+	},
+	{
 		id: SETTING_ITEM_ID.PROJECT_NAME,
 		section: "project",
 		title: "Project Name",
@@ -1735,9 +1845,9 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.AGENT_ACCOUNTS,
-		section: "agentAccounts",
-		title: "Agents",
-		description: "Sign-ins cloud agents run with",
+		section: "agents",
+		title: "Agent accounts",
+		description: "Accounts agents sign in with, on this machine and in cloud",
 		keywords: [
 			"claude",
 			"codex",
@@ -1779,6 +1889,9 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"fork",
 			"base",
 			"template",
+			"config",
+			"config.toml",
+			"build",
 		],
 	},
 	{
@@ -1953,7 +2066,6 @@ export function getVisibleItemsForSection(params: {
 /** Sections offered only with the cloud workspaces flag. */
 const CLOUD_WORKSPACE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
 	"environments",
-	"agentAccounts",
 	"connections",
 ]);
 
@@ -1964,17 +2076,24 @@ function isItemOffered(
 	return cloudWorkspaces || !CLOUD_WORKSPACE_SECTIONS.has(item.section);
 }
 
-/** Like `getMatchCountBySection`, but excludes items that are not offered. */
+const NAV_ITEMS = new Map(
+	SETTINGS_SECTION_GROUPS.flatMap((group) => group.items).map((item) => [
+		item.section,
+		item,
+	]),
+);
+
+/** Like `getMatchCountBySection`, but only for sections the settings nav shows. */
 export function getVisibleMatchCountBySection(
 	query: string,
-	cloudWorkspaces: boolean,
-	pluginsVisible = false,
+	visibility: SettingsSectionVisibility,
 ): Partial<Record<SettingsSection, number>> {
-	const matches = searchSettings(query).filter(
-		(item) =>
-			isItemOffered(item, cloudWorkspaces) &&
-			(item.section !== "plugins" || pluginsVisible),
-	);
+	const matches = searchSettings(query).filter((item) => {
+		const navItem = NAV_ITEMS.get(item.section);
+		return navItem
+			? isSettingsSectionVisible(navItem, visibility)
+			: visibility.allowedSections.has(item.section);
+	});
 	const counts: Partial<Record<SettingsSection, number>> = {};
 	for (const item of matches) {
 		counts[item.section] = (counts[item.section] || 0) + 1;

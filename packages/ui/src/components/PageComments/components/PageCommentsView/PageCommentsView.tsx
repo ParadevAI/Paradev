@@ -380,7 +380,7 @@ export function PageCommentsView({
 						}}
 						// Same reasoning as the pin: this outline sits on the reader's
 						// page, so it cannot borrow the app theme's colours.
-						className="absolute top-0 left-0 rounded-sm bg-blue-500/5 ring-1 ring-blue-500/70 transition-opacity duration-150"
+						className="absolute top-0 left-0 rounded-sm bg-blue-500/10 transition-opacity duration-150"
 					/>
 				) : null}
 
@@ -391,7 +391,7 @@ export function PageCommentsView({
 							width: draftRect.width,
 							height: draftRect.height,
 						}}
-						className="absolute top-0 left-0 rounded-sm bg-blue-500/10 ring-1 ring-blue-500/70"
+						className="absolute top-0 left-0 rounded-sm bg-blue-500/15"
 					/>
 				) : null}
 
@@ -430,7 +430,7 @@ export function PageCommentsView({
 				})}
 			</div>
 
-			<div className="pointer-events-none absolute inset-0">
+			<div className="pointer-events-none absolute inset-0 z-30">
 				{draft && draftPoint ? (
 					<CommentPopover
 						point={draftPoint}

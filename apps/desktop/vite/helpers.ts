@@ -59,7 +59,7 @@ const RESOURCES_TO_COPY = [
 	// this nests inside it. Bundles the repo's Claude Code plugin so
 	// agent-setup can provision its skills into user environments at boot.
 	{
-		src: resolve(__dirname, "../../../plugins/superset"),
+		src: resolve(__dirname, "../../../plugins/paradev"),
 		dest: resolve(__dirname, "..", devPath, "main/templates/plugin"),
 	},
 ];
@@ -132,12 +132,14 @@ function connectSrcOrigins(): string {
 	const origins = [
 		process.env.NEXT_PUBLIC_API_URL || "https://api.paradev.com",
 		process.env.NEXT_PUBLIC_MARKETING_URL ||
-			`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || "superset.sh"}`,
+			`https://${process.env.NEXT_PUBLIC_ROOT_DOMAIN || "paradev.com"}`,
 		process.env.RELAY_URL || "https://relay.superset.sh",
 		process.env.REALTIME_URL || "https://realtime.superset.sh",
 		process.env.SANDBOX_GATE_ORIGIN ||
 			"https://*.sandbox.supersetusercontent.com",
 		process.env.R2_ENDPOINT || "https://*.r2.cloudflarestorage.com",
+		// A Dev's box, where the app watches a turn as it runs.
+		"https://*.vercel.run",
 	];
 	return withOwnDomainTwins(
 		origins.flatMap((url) => [url, url.replace(/^http/, "ws")]),

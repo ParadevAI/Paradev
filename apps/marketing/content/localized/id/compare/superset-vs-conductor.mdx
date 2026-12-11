@@ -2,7 +2,7 @@
 title: "Paradev vs Conductor: agen lokal, ruang kerja cloud, dan peninjauan"
 description: "Bandingkan Paradev dan Conductor untuk agen coding paralel, ruang kerja lokal dan cloud, peninjauan, kolaborasi tim, serta akses seluler."
 date: 2026-02-02
-lastUpdated: 2026-11-14
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - conductor
@@ -14,35 +14,35 @@ keywords:
   - conductor vs superset
   - conductor berhenti beroperasi
   - migrasi dari conductor
+  - conductor meta
+  - conductor untuk tim
 ---
 
-Jika Anda memilih untuk berpindah, lihat [Beralih dari Conductor ke Paradev](/conductor) untuk opsi migrasi, atau ikuti [Migrasi dari Conductor](https://docs.paradev.com/migrate-from-conductor) untuk aplikasi lokal atau [Migrasi dari Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) untuk ruang kerja cloud.
-
-Paradev dan Conductor sama-sama mengatur tugas coding paralel ke dalam ruang kerja terpisah. Conductor menawarkan ruang kerja cloud, percakapan tim bersama, API dan server MCP, Routines terjadwal, serta aplikasi iOS dengan akses cloud dan kendali jarak jauh eksperimental atas ruang kerja Mac lokal. Aplikasi iPhone dan iPad Paradev terhubung ke ruang kerja cloud dan host milik Anda, sehingga Anda dapat melanjutkan penggunaan terminal ruang kerja dan meninjau diff di mana pun agen berjalan.
+Paradev dan Conductor sama-sama mengatur tugas coding paralel ke dalam ruang kerja terpisah. Conductor masih dikembangkan secara aktif setelah bergabung dengan Meta: [changelog-nya](https://www.conductor.build/changelog) mengumumkan "Conductor is joining Meta" pada 4 November 2026, lalu pada 13 November menyatakan ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back), dan mencantumkan versi 0.104.0 pada 4 Desember 2026. Conductor menawarkan ruang kerja Mac lokal, ruang kerja cloud dengan fitur multiplayer, API dan server MCP, Routines terjadwal, serta aplikasi iOS dengan akses cloud dan kendali jarak jauh eksperimental atas ruang kerja Mac lokal. Aplikasi iPhone, iPad, dan Android Paradev terhubung ke ruang kerja cloud dan host milik Anda, sehingga Anda dapat melanjutkan penggunaan terminal ruang kerja dan meninjau diff di mana pun agen berjalan.
 
 ## Sekilas
 
 | Kebutuhan | Paradev | Conductor |
 |---|---|---|
-| Agen | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp, dan agen CLI kustom apa pun yang Anda tambahkan | Claude Code, Codex, Cursor, OpenCode |
+| Agen | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp, dan agen CLI kustom apa pun yang Anda tambahkan | Claude Code, Codex, Cursor, OpenCode, Muse Code, dan Antigravity |
 | Lokasi kerja | Ruang kerja lokal, host terhubung, server Linux milik Anda ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), dan [ruang kerja cloud](https://docs.paradev.com/cloud-workspaces) | Ruang kerja Mac lokal dan sandbox cloud |
 | Peninjauan | Panel Changes melakukan commit, push, dan membuka PR; panel PR menampilkan pemeriksaan, utas peninjauan, dan merge | Diff, pemeriksaan, pull request, merge, dan arsip |
-| Akses tim | Host yang Anda tambahkan, dengan akses yang diberikan per anggota, serta akses organisasi | Ruang kerja dan percakapan cloud bersama |
+| Akses tim | Host yang Anda tambahkan, dengan akses yang diberikan per anggota, serta akses organisasi | Ruang kerja cloud bersama; tautan ruang kerja multiplayer tempat rekan tim memberi prompt ke agen bersama-sama; paket Team hanya melalui undangan |
 | Browser | Panel browser dalam aplikasi dengan Design Mode: pilih elemen dan kirim ke agen | Pratinjau browser |
 | Otomatisasi | Pro menjalankan agen terjadwal di host pilihan, dengan riwayat proses dan percobaan ulang untuk proses yang gagal | Routines terjadwal atau dipicu oleh tindakan GitHub, berjalan di cloud |
 | Kendali terprogram | CLI, SDK TypeScript, dan server MCP | API dan Conductor MCP |
 | Ponsel | Aplikasi iPhone dan iPad di App Store, iOS atau iPadOS 26+, Pro; berfungsi dengan ruang kerja cloud dan host milik Anda | Aplikasi iOS; ruang kerja cloud dan [kendali jarak jauh eksperimental atas ruang kerja Mac lokal](https://www.conductor.build/docs/reference/remote-control). Mac harus tetap terbuka, aktif, dan online agar kendali jarak jauh berfungsi. |
 | Harga | Gratis; Pro {{price:pro}}/pengguna/bulan atau {{price:pro:yearly}} ditagihkan tahunan; Team {{price:team}} atau {{price:team:yearly}} ditagihkan tahunan; Ultra {{price:ultra}}; Enterprise dengan harga khusus. Paket berbayar dapat mengakses cloud; lihat [harga](/pricing) untuk penggunaan inklusif dan tambahan yang ditagihkan sesuai pemakaian. | Lihat [paket dan akses akun terkini](https://www.conductor.build/docs/cloud/faq) dari Conductor |
 
-[Pengenalan](https://www.conductor.build/docs) Conductor mencantumkan empat harness agen dan alur peninjauannya. [Dokumentasi Cloud](https://www.conductor.build/docs/cloud) menjelaskan lingkungan bersama dan sandbox terisolasi. Dokumentasi terkininya juga menjelaskan [kendali jarak jauh eksperimental atas ruang kerja Mac lokal dari iPhone](https://www.conductor.build/docs/reference/remote-control).
+[Halaman beranda](https://www.conductor.build/) Conductor mencantumkan enam agen dan ruang kerja multiplayer-nya, dan [pengenalannya](https://www.conductor.build/docs) menjelaskan alur peninjauannya. [Dokumentasi Cloud](https://www.conductor.build/docs/cloud) menjelaskan lingkungan bersama dan sandbox terisolasi. Dokumentasi terkininya juga menjelaskan [kendali jarak jauh eksperimental atas ruang kerja Mac lokal dari iPhone](https://www.conductor.build/docs/reference/remote-control). Fakta tentang Conductor diperiksa berdasarkan situs, dokumentasi, dan changelog-nya pada 7 Desember 2026.
 
 ## Persyaratan Paradev
 
-Paradev menjalankan agen coding CLI di ruang kerja terpisah, dengan terminal dan peninjauan diff dalam satu aplikasi. Versi desktop mendukung macOS dan AppImage Linux eksperimental. Windows belum tersedia. Paradev adalah sumber terbuka di bawah Lisensi MIT. Pengguna Conductor yang menyukai fitur chat dapat menggunakan [antarmuka chat](https://docs.paradev.com/chat) untuk Claude Code, Codex, OpenCode, dan Pi.
+Paradev menjalankan agen coding CLI di ruang kerja terpisah, dengan terminal dan peninjauan diff dalam satu aplikasi. Versi desktop mendukung macOS dan AppImage Linux eksperimental. Paradev adalah sumber terbuka di bawah Lisensi MIT. Pengguna Conductor yang menyukai fitur chat dapat menggunakan [antarmuka chat](https://docs.paradev.com/chat) untuk Claude Code, Codex, OpenCode, dan Pi.
 
-Untuk menangani banyak sesi sekaligus, halaman Workspaces mengelompokkan ruang kerja berdasarkan status (Needs attention, Working, Needs review, Idle, Merged) di semua host Anda. Sesi agen yang terputus dapat dilanjutkan di panel yang sama, dan subagen yang dimulai Claude Code atau Codex ditampilkan di bawah agen induknya.
+Untuk menangani banyak sesi sekaligus, papan Workspace mengurutkan ruang kerja ke dalam kolom berdasarkan status (Idle, Bekerja, Perlu perhatian, Selesai · belum dibaca, Dalam review, Di-merge, Dihapus) di semua host Anda. Sesi agen yang terputus dapat dilanjutkan di panel yang sama, dan subagen yang dimulai Claude Code atau Codex ditampilkan di bawah agen induknya.
 
-Untuk menggunakan [Paradev di iPhone dan iPad](/mobile), Anda memerlukan iOS 26 atau iPadOS 26 atau yang lebih baru, serta Pro. Ruang kerja cloud berfungsi tanpa perlu menjaga komputer sendiri tetap terhubung; untuk ruang kerja di mesin Anda sendiri, host tersebut harus tetap online. Akses jarak jauh dan otomatisasi juga memerlukan paket berbayar. Lihat [harga](/pricing) dan [penyiapan akses jarak jauh](https://docs.paradev.com/remote-access).
+Untuk menggunakan [Paradev di iPhone, iPad, atau Android](/mobile), Anda memerlukan Pro. Di iPhone dan iPad, diperlukan iOS 26 atau iPadOS 26 atau yang lebih baru. Ruang kerja cloud berfungsi tanpa perlu menjaga komputer sendiri tetap terhubung; untuk ruang kerja di mesin Anda sendiri, host tersebut harus tetap online. Akses jarak jauh dan otomatisasi juga memerlukan paket berbayar. Lihat [harga](/pricing) dan [penyiapan akses jarak jauh](https://docs.paradev.com/remote-access).
 
 ## Coba di repositori Anda
 
@@ -62,11 +62,24 @@ Ukur waktu penyiapan dan peninjauan secara terpisah dari waktu eksekusi agen. Ul
 
 ![Meninjau perubahan di Paradev.](/images/readme/diff-viewer.png)
 
-## Yang dapat dilakukan pengguna Conductor sekarang
+## Mana yang lebih baik untuk tim yang memakai Mac?
 
-Jika memilih untuk berpindah, simpan branch dan ekspor catatan yang ingin Anda pertahankan.
+Keduanya berjalan di Mac, jadi pilihannya bergantung pada cara tim Anda berbagi pekerjaan.
 
-Pilih Paradev jika Anda ingin merespons agen dari iPhone dan meninjau perubahannya saat tugas berjalan di komputer sendiri, host, atau ruang kerja cloud, dengan agen CLI apa pun. Validasi penyiapan melalui [panduan penggunaan ponsel](/blog/claude-code-codex-iphone). Untuk memindahkan pekerjaan, ikuti [panduan aplikasi lokal](https://docs.paradev.com/migrate-from-conductor) atau [panduan Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+Pilih Conductor jika tim Anda ingin bekerja di ruang kerja cloud yang sama pada waktu yang sama. Halaman berandanya menjelaskan ruang kerja multiplayer: bagikan tautan ruang kerja, lihat siapa yang sedang aktif, dan beri prompt ke agen bersama-sama secara real time. [Dokumentasi Cloud](https://www.conductor.build/docs/cloud) Conductor memberi setiap organisasi satu Cloud Computer bersama yang menjadi titik awal ruang kerja baru. Periksa akses terlebih dahulu: [FAQ Cloud](https://www.conductor.build/docs/cloud/faq) Conductor menyebutkan bahwa ruang kerja cloud memerlukan paket Pro, Teams, atau Enterprise, dan bahwa paket Team saat ini hanya tersedia melalui undangan.
+
+Pilih Paradev jika tim Anda menginginkan mesin bersama yang dikendalikan sendiri dan proses terjadwal yang dapat ditinjau:
+
+- **Host Mac atau Linux bersama.** Aktifkan Akses Jarak Jauh di Mac mini atau server Linux, lalu berikan akses ke setiap rekan tim di **Pengaturan → Host**. Agen tetap bekerja di sana saat laptop ditutup.
+- **Ruang kerja cloud di Team atau Ultra.** Secara default, ruang kerja cloud terlihat oleh organisasi Anda, atau hanya oleh Anda serta anggota atau tim yang Anda beri akses.
+- **Proses terjadwal yang dapat dilanjutkan rekan tim.** Otomatisasi Pro berjalan di host atau di ruang kerja cloud, dan setiap proses membuat ruang kerja yang dapat dibuka, ditinjau, dan dilanjutkan oleh siapa pun yang memiliki akses.
+- **Agen CLI apa pun.** Setiap rekan tim dapat menggunakan agen yang sudah mereka bayar. Ruang kerja cloud yang dimulai seseorang menggunakan login agen orang tersebut, dan ruang kerja cloud bersama tetap menggunakan login pembuatnya.
+
+Jalankan dua tugas yang sama di kedua aplikasi pada satu repositori tim, lalu bandingkan cara orang kedua menemukan, meninjau, dan menyelesaikan pekerjaan tersebut.
+
+Jika Anda memilih untuk berpindah, lihat [Beralih dari Conductor ke Paradev](/conductor) untuk opsinya, dan simpan terlebih dahulu branch serta catatan yang ingin Anda pertahankan. Lalu ikuti [panduan aplikasi lokal](https://docs.paradev.com/migrate-from-conductor) atau [panduan Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+
+Dengan Paradev, setiap rekan tim juga dapat merespons agen dari ponsel dan meninjau perubahannya saat tugas berjalan di komputer, host, atau ruang kerja cloud. Validasi penyiapan melalui [panduan penggunaan ponsel](/blog/claude-code-codex-iphone).
 
 Bandingkan [paket Paradev](/pricing) saat ini, termasuk biaya komputasi dan penyedia agen. Penggunaan penyedia agen ditagihkan secara terpisah.
 
@@ -78,7 +91,7 @@ Tidak. Dokumentasi Conductor mencakup ruang kerja Mac lokal dan [sandbox cloud](
 
 ### Bisakah Conductor menjalankan OpenCode?
 
-Ya. Pengenalannya mencantumkan OpenCode bersama Claude Code, Codex, dan Cursor.
+Ya. Halaman berandanya mencantumkan OpenCode bersama Claude Code, Codex, Cursor, Muse Code, dan Antigravity.
 
 ### Apakah Paradev mengharuskan saya beralih editor?
 

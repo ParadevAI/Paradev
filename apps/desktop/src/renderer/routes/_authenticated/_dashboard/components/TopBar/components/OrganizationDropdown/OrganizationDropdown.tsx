@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Avatar } from "@superset/ui/atoms/Avatar";
-import { Badge } from "@superset/ui/badge";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -19,7 +18,6 @@ import { useState } from "react";
 import { FiUsers } from "react-icons/fi";
 import {
 	HiCheck,
-	HiChevronUpDown,
 	HiOutlineArrowRightOnRectangle,
 	HiOutlineArrowsRightLeft,
 	HiOutlineCog6Tooth,
@@ -34,13 +32,16 @@ import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { HelpSubMenu } from "./components/HelpSubMenu";
-import { PauseNotificationsSubMenu } from "./components/PauseNotificationsSubMenu";
+import {
+	OrganizationDropdownTrigger,
+	type OrganizationDropdownVariant,
+} from "./components/OrganizationDropdownTrigger";
 import { SubmitPromptDialog } from "./components/SubmitPromptDialog";
 
 export function OrganizationDropdown({
 	variant = "topbar",
 }: {
-	variant?: "topbar" | "expanded" | "collapsed" | "rail";
+	variant?: OrganizationDropdownVariant;
 }) {
 	const { t } = useLingui();
 	const { data: session } = authClient.useSession();
@@ -87,84 +88,17 @@ export function OrganizationDropdown({
 	const isPaid = currentPlan !== "free";
 	const planName = activePlan?.planTier ?? currentPlan;
 	const planLabel = planName.charAt(0).toUpperCase() + planName.slice(1);
-	const planBadge = isPaid ? (
-		<Badge
-			variant="default"
-			className="px-1 py-0 text-[9px] leading-none uppercase tracking-wide h-3.5 bg-muted-foreground text-background transition-colors group-hover:bg-highlight group-hover:text-highlight-foreground"
-		>
-			{planLabel}
-		</Badge>
-	) : null;
-
-	const triggerButton =
-		variant === "rail" ? (
-			<button
-				type="button"
-				className="flex size-[30px] items-center justify-center rounded-full transition-colors hover:bg-fill-hover"
-				aria-label={t({
-					message: "Organization menu",
-				})}
-			>
-				<Avatar
-					size="sm"
-					fullName={userName ?? activeOrganization?.name}
-					image={session?.user?.image ?? undefined}
-					className="size-[22px] rounded-full"
-				/>
-			</button>
-		) : variant === "collapsed" ? (
-			<button
-				type="button"
-				className="flex size-8 items-center justify-center rounded-md transition-colors text-muted-foreground hover:bg-fill-hover"
-				aria-label={t({
-					message: "Organization menu",
-				})}
-			>
-				<Avatar
-					size="xs"
-					fullName={activeOrganization?.name}
-					image={activeOrganization?.logo}
-					className="rounded size-4"
-				/>
-			</button>
-		) : variant === "expanded" ? (
-			<button
-				type="button"
-				className="group flex w-full items-center gap-2 rounded-md px-2 py-1 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground min-w-0"
-				aria-label={t({
-					message: "Organization menu",
-				})}
-			>
-				<Avatar
-					size="xs"
-					fullName={activeOrganization?.name}
-					image={activeOrganization?.logo}
-					className="rounded size-4 shrink-0"
-				/>
-				<span className="truncate">{displayName}</span>
-				{planBadge}
-			</button>
-		) : (
-			<button
-				type="button"
-				className="group no-drag flex items-center gap-1.5 h-6 px-1.5 rounded border border-border/60 bg-secondary/50 hover:bg-secondary hover:border-border transition-all duration-150 ease-out focus:outline-none focus:ring-1 focus:ring-ring"
-				aria-label={t({
-					message: "Organization menu",
-				})}
-			>
-				<Avatar
-					size="xs"
-					fullName={activeOrganization?.name}
-					image={activeOrganization?.logo}
-					className="rounded size-4"
-				/>
-				<span className="text-xs font-medium truncate max-w-32">
-					{displayName}
-				</span>
-				{planBadge}
-				<HiChevronUpDown className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-			</button>
-		);
+	const triggerButton = (
+		<OrganizationDropdownTrigger
+			variant={variant}
+			displayName={displayName}
+			organizationName={activeOrganization?.name}
+			organizationLogo={activeOrganization?.logo}
+			userName={userName}
+			userImage={session?.user?.image}
+			planLabel={isPaid ? planLabel : null}
+		/>
+	);
 
 	const contentAlign =
 		variant === "topbar" || variant === "rail" ? "end" : "start";
@@ -263,8 +197,6 @@ export function OrganizationDropdown({
 							<Trans>New window</Trans>
 						</span>
 					</DropdownMenuItem>
-
-					<PauseNotificationsSubMenu />
 
 					<HelpSubMenu onSubmitPrompt={() => setSubmitPromptOpen(true)} />
 

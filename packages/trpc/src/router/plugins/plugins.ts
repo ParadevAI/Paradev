@@ -13,7 +13,7 @@ import {
 	organizationPluginAccess,
 } from "@superset/shared/plugins";
 import type { TRPCError, TRPCRouterRecord } from "@trpc/server";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { userError } from "../../i18n-error";
 import { AmbiguousConnectionError } from "../../lib/connectors/lookup";
@@ -22,7 +22,9 @@ import {
 	accessibleTo,
 	ensureManagedInstalls,
 	memberRole,
+	organizationPluginIconUrl,
 } from "../../lib/organization-plugins";
+import { pluginActivationTracking } from "../../lib/plugin-activation";
 import { createTRPCRouter, personProcedure } from "../../trpc";
 import {
 	requireActiveOrgId,
@@ -30,6 +32,7 @@ import {
 } from "../utils/active-org";
 import {
 	AmbiguousPluginError,
+	accountOrOrganizationInstalls,
 	installedPlugin,
 	installRecord,
 } from "./connections";
@@ -46,6 +49,213 @@ import { slack } from "./servers/slack/tools";
 import { createSlackLinkPreviewLoader } from "./slack-link-preview";
 
 const FIRST_PARTY = "superset";
+const INSERTED = sql<boolean>`(xmax = 0)`;
+
+async function installToAccount(
+	ctx: Parameters<typeof requireActiveOrgId>[0],
+	input: { name: string; marketplace?: string },
+) {
+	if (input.marketplace && isOrganizationMarketplace(input.marketplace)) {
+		const organizationId = requireActiveOrgId(ctx);
+		const role = await memberRole(ctx.session.user.id, organizationId);
+		const plugin =
+			input.marketplace === organizationMarketplace(organizationId)
+				? await accessiblePlugin(organizationId, role, input.name, {
+						offered: true,
+					})
+				: null;
+		if (!plugin) {
+			throw userError({
+				code: "NOT_FOUND",
+				message: `Unknown plugin "${input.name}"`,
+				i18nKey: "serverError.plugins.unknownPlugin",
+				params: { plugin: input.name },
+			});
+		}
+
+		const manifest = plugin.manifest as PluginManifest;
+		const [row] = await db
+			.insert(pluginInstalls)
+			.values({
+				userId: ctx.session.user.id,
+				organizationId,
+				marketplace: input.marketplace,
+				pluginName: plugin.name,
+				version: plugin.version,
+				manifest,
+				organizationPluginId: plugin.id,
+				enabled: true,
+			})
+			.onConflictDoUpdate({
+				target: [
+					pluginInstalls.userId,
+					pluginInstalls.marketplace,
+					pluginInstalls.pluginName,
+				],
+				set: {
+					version: plugin.version,
+					manifest,
+					organizationPluginId: plugin.id,
+				},
+			})
+			.returning({ id: pluginInstalls.id, inserted: INSERTED });
+
+		return {
+			id: row?.id,
+			isUpdate: !row?.inserted,
+			plugin: plugin.name,
+			version: plugin.version,
+			marketplace: input.marketplace,
+			connector: pluginConnector(manifest) ?? null,
+			needsConnection: pluginNeedsConnection(manifest),
+		};
+	}
+
+	if (input.marketplace && input.marketplace !== FIRST_PARTY) {
+		throw userError({
+			code: "BAD_REQUEST",
+			message: `Account install resolves "${FIRST_PARTY}" manifests only, so "${input.name}" from "${input.marketplace}" cannot be installed to your account yet. It stays installed on this machine.`,
+			i18nKey: "serverError.plugins.marketplaceNotResolvable",
+			params: { plugin: input.name, marketplace: input.marketplace },
+		});
+	}
+
+	const manifest = firstPartyManifest(input.name);
+	if (!manifest) {
+		throw userError({
+			code: "NOT_FOUND",
+			message: `Unknown plugin "${input.name}"`,
+			i18nKey: "serverError.plugins.unknownPlugin",
+			params: { plugin: input.name },
+		});
+	}
+
+	const [row] = await db
+		.insert(pluginInstalls)
+		.values({
+			userId: ctx.session.user.id,
+			organizationId: null,
+			marketplace: FIRST_PARTY,
+			pluginName: input.name,
+			version: manifest.version,
+			manifest,
+			enabled: true,
+		})
+		.onConflictDoUpdate({
+			target: [
+				pluginInstalls.userId,
+				pluginInstalls.marketplace,
+				pluginInstalls.pluginName,
+			],
+			// An install over an existing row is an update, so it carries the
+			// new manifest and leaves `enabled` alone: re-enabling here
+			// would turn a plugin the user disabled back on behind them.
+			set: { version: manifest.version, manifest },
+		})
+		.returning({ id: pluginInstalls.id, inserted: INSERTED });
+
+	return {
+		id: row?.id,
+		isUpdate: !row?.inserted,
+		plugin: input.name,
+		version: manifest.version,
+		marketplace: FIRST_PARTY,
+		connector: pluginConnector(manifest) ?? null,
+		needsConnection: pluginNeedsConnection(manifest),
+	};
+}
+
+async function uninstallFromAccount(
+	ctx: Parameters<typeof requireActiveOrgId>[0],
+	input: { name: string; marketplace?: string },
+) {
+	const install = await installRecord(
+		ctx.session.user.id,
+		ctx.activeOrganizationId,
+		input.name,
+		input.marketplace,
+	).catch(ambiguous);
+	if (!install) throw notInstalled(input.name);
+
+	const { id, marketplace } = install;
+
+	const [uninstalled] = await db
+		.select({
+			manifest: pluginInstalls.manifest,
+			marketplace: pluginInstalls.marketplace,
+			pluginName: pluginInstalls.pluginName,
+			organizationId: pluginInstalls.organizationId,
+			policy: organizationPlugins.installPolicy,
+		})
+		.from(pluginInstalls)
+		.leftJoin(
+			organizationPlugins,
+			eq(organizationPlugins.id, pluginInstalls.organizationPluginId),
+		)
+		.where(eq(pluginInstalls.id, id))
+		.limit(1);
+
+	if (uninstalled?.policy && uninstalled.organizationId) {
+		const role = await memberRole(
+			ctx.session.user.id,
+			uninstalled.organizationId,
+		);
+		if (
+			organizationPluginAccess(uninstalled.policy, role ?? "") === "installed"
+		) {
+			throw userError({
+				code: "FORBIDDEN",
+				message: `Your organization installs ${input.name} for you, so it cannot be uninstalled. You can disable it.`,
+				i18nKey: "serverError.plugins.managedByOrganization",
+				params: { plugin: input.name },
+			});
+		}
+	}
+
+	await db.delete(pluginInstalls).where(eq(pluginInstalls.id, id));
+
+	const connector = uninstalled ? installConnector(uninstalled) : null;
+
+	const stillShared =
+		connector &&
+		(
+			await db
+				.select({
+					manifest: pluginInstalls.manifest,
+					marketplace: pluginInstalls.marketplace,
+					pluginName: pluginInstalls.pluginName,
+				})
+				.from(pluginInstalls)
+				.where(eq(pluginInstalls.userId, ctx.session.user.id))
+		).some((entry) => installConnector(entry) === connector);
+
+	const disconnected =
+		connector && !stillShared
+			? await db
+					.update(connections)
+					.set({
+						disconnectedAt: new Date(),
+						disconnectReason: "plugin_uninstalled",
+					})
+					.where(
+						and(
+							eq(connections.connector, connector),
+							eq(connections.ownerKind, "user"),
+							eq(connections.connectedByUserId, ctx.session.user.id),
+							isNull(connections.disconnectedAt),
+						),
+					)
+					.returning({ id: connections.id })
+			: [];
+
+	for (const row of disconnected) forgetUpstreamTools(row.id);
+
+	return {
+		uninstalled: input.name,
+		marketplace,
+		disconnected: disconnected.length,
+	};
+}
 
 function ambiguous(error: unknown): never {
 	if (error instanceof AmbiguousPluginError) {
@@ -89,6 +299,7 @@ function describe(
 		skills?: { name: string; description: string }[];
 	},
 	marketplace: string,
+	iconUrl: string | null,
 ) {
 	const extension = supersetExtension(manifest);
 	return {
@@ -99,6 +310,7 @@ function describe(
 		displayName: extension?.interface?.displayName ?? manifest.name,
 		category: extension?.interface?.category ?? "Developer tools",
 		icon: extension?.interface?.icon,
+		iconUrl,
 		connector: pluginConnector(manifest) ?? null,
 		mcpUrl: extension?.mcp?.url ?? null,
 		skills: manifest.skills ?? [],
@@ -215,6 +427,7 @@ const marketplacesRouter = {
 					and(
 						eq(pluginInstalls.userId, ctx.session.user.id),
 						eq(pluginInstalls.marketplace, input.name),
+						accountOrOrganizationInstalls(ctx.activeOrganizationId),
 					),
 				);
 			if (dependents.length) {
@@ -253,6 +466,8 @@ const connectionsRouter = {
 	list: personProcedure
 		.input(z.object({ plugin: z.string().min(1).optional() }).optional())
 		.query(async ({ ctx, input }) => {
+			const organizationId = ctx.activeOrganizationId;
+			if (!organizationId) return [];
 			const install = input?.plugin
 				? await installedPlugin(ctx.session.user.id, input.plugin).catch(
 						() => null,
@@ -273,6 +488,7 @@ const connectionsRouter = {
 				.from(connections)
 				.where(
 					and(
+						eq(connections.organizationId, organizationId),
 						eq(connections.connectedByUserId, ctx.session.user.id),
 						isNull(connections.disconnectedAt),
 						wanted ? eq(connections.connector, wanted) : undefined,
@@ -298,6 +514,7 @@ const connectionsRouter = {
 				.where(
 					and(
 						eq(connections.id, input.connectionId),
+						eq(connections.organizationId, requireActiveOrgId(ctx)),
 						eq(connections.connectedByUserId, ctx.session.user.id),
 						isNull(connections.disconnectedAt),
 					),
@@ -358,20 +575,23 @@ export const pluginsRouter = createTRPCRouter({
 					.from(pluginInstalls)
 					.where(eq(pluginInstalls.userId, ctx.session.user.id))
 					.orderBy(asc(pluginInstalls.pluginName)),
-				db
-					.select({
-						id: connections.id,
-						connector: connections.connector,
-						account: connections.externalAccountLabel,
-						user: connections.externalUserLabel,
-					})
-					.from(connections)
-					.where(
-						and(
-							eq(connections.connectedByUserId, ctx.session.user.id),
-							isNull(connections.disconnectedAt),
-						),
-					),
+				ctx.activeOrganizationId
+					? db
+							.select({
+								id: connections.id,
+								connector: connections.connector,
+								account: connections.externalAccountLabel,
+								user: connections.externalUserLabel,
+							})
+							.from(connections)
+							.where(
+								and(
+									eq(connections.organizationId, ctx.activeOrganizationId),
+									eq(connections.connectedByUserId, ctx.session.user.id),
+									isNull(connections.disconnectedAt),
+								),
+							)
+					: [],
 				organizationId
 					? db
 							.select()
@@ -393,6 +613,7 @@ export const pluginsRouter = createTRPCRouter({
 				): ((typeof everyInstall)[number] & {
 					latest?: string;
 					managed?: boolean;
+					iconUrl?: string | null;
 				})[] => {
 					if (!row.organizationPluginId) return [row];
 					const current = publishedById.get(row.organizationPluginId);
@@ -402,6 +623,10 @@ export const pluginsRouter = createTRPCRouter({
 									...row,
 									manifest: current.manifest,
 									latest: current.version,
+									iconUrl: organizationPluginIconUrl(
+										current.organizationId,
+										current,
+									),
 									managed:
 										organizationPluginAccess(
 											current.installPolicy,
@@ -431,7 +656,11 @@ export const pluginsRouter = createTRPCRouter({
 						? firstPartyManifest(row.pluginName)?.version
 						: row.latest;
 				return {
-					...describe(row.manifest as PluginManifest, row.marketplace),
+					...describe(
+						row.manifest as PluginManifest,
+						row.marketplace,
+						row.iconUrl ?? null,
+					),
 					connector: slug ?? null,
 					installed: true,
 					enabled: row.enabled,
@@ -462,6 +691,7 @@ export const pluginsRouter = createTRPCRouter({
 					const described = describe(
 						manifest as unknown as PluginManifest,
 						FIRST_PARTY,
+						null,
 					);
 					const held_ =
 						described.connector && !claimedByOthers.has(described.connector)
@@ -498,6 +728,7 @@ export const pluginsRouter = createTRPCRouter({
 							const described = describe(
 								row.manifest as PluginManifest,
 								organizationMarketplace(organizationId),
+								organizationPluginIconUrl(organizationId, row),
 							);
 							const held_ =
 								described.connector &&
@@ -528,112 +759,18 @@ export const pluginsRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			if (input.marketplace && isOrganizationMarketplace(input.marketplace)) {
-				const organizationId = requireActiveOrgId(ctx);
-				const role = await memberRole(ctx.session.user.id, organizationId);
-				const plugin =
-					input.marketplace === organizationMarketplace(organizationId)
-						? await accessiblePlugin(organizationId, role, input.name, {
-								offered: true,
-							})
-						: null;
-				if (!plugin) {
-					throw userError({
-						code: "NOT_FOUND",
-						message: `Unknown plugin "${input.name}"`,
-						i18nKey: "serverError.plugins.unknownPlugin",
-						params: { plugin: input.name },
-					});
-				}
-
-				const manifest = plugin.manifest as PluginManifest;
-				const [row] = await db
-					.insert(pluginInstalls)
-					.values({
-						userId: ctx.session.user.id,
-						organizationId,
-						marketplace: input.marketplace,
-						pluginName: plugin.name,
-						version: plugin.version,
-						manifest,
-						organizationPluginId: plugin.id,
-						enabled: true,
-					})
-					.onConflictDoUpdate({
-						target: [
-							pluginInstalls.userId,
-							pluginInstalls.marketplace,
-							pluginInstalls.pluginName,
-						],
-						set: {
-							version: plugin.version,
-							manifest,
-							organizationPluginId: plugin.id,
-						},
-					})
-					.returning();
-
-				return {
-					id: row?.id,
-					plugin: plugin.name,
-					version: plugin.version,
+			const activation = pluginActivationTracking(ctx, {
+				userId: ctx.session.user.id,
+				organizationId: ctx.activeOrganizationId,
+			});
+			const result = await installToAccount(ctx, input).catch(
+				activation.failed("plugin_install_failed", {
+					plugin: input.name,
 					marketplace: input.marketplace,
-					connector: pluginConnector(manifest) ?? null,
-					needsConnection: pluginNeedsConnection(manifest),
-				};
-			}
-
-			if (input.marketplace && input.marketplace !== FIRST_PARTY) {
-				throw userError({
-					code: "BAD_REQUEST",
-					message: `Account install resolves "${FIRST_PARTY}" manifests only, so "${input.name}" from "${input.marketplace}" cannot be installed to your account yet. It stays installed on this machine.`,
-					i18nKey: "serverError.plugins.marketplaceNotResolvable",
-					params: { plugin: input.name, marketplace: input.marketplace },
-				});
-			}
-
-			const manifest = firstPartyManifest(input.name);
-			if (!manifest) {
-				throw userError({
-					code: "NOT_FOUND",
-					message: `Unknown plugin "${input.name}"`,
-					i18nKey: "serverError.plugins.unknownPlugin",
-					params: { plugin: input.name },
-				});
-			}
-
-			const [row] = await db
-				.insert(pluginInstalls)
-				.values({
-					userId: ctx.session.user.id,
-					organizationId: null,
-					marketplace: FIRST_PARTY,
-					pluginName: input.name,
-					version: manifest.version,
-					manifest,
-					enabled: true,
-				})
-				.onConflictDoUpdate({
-					target: [
-						pluginInstalls.userId,
-						pluginInstalls.marketplace,
-						pluginInstalls.pluginName,
-					],
-					// An install over an existing row is an update, so it carries the
-					// new manifest and leaves `enabled` alone: re-enabling here
-					// would turn a plugin the user disabled back on behind them.
-					set: { version: manifest.version, manifest },
-				})
-				.returning();
-
-			return {
-				id: row?.id,
-				plugin: input.name,
-				version: manifest.version,
-				marketplace: FIRST_PARTY,
-				connector: pluginConnector(manifest) ?? null,
-				needsConnection: pluginNeedsConnection(manifest),
-			};
+				}),
+			);
+			activation.installed(result);
+			return result;
 		}),
 
 	setEnabled: personProcedure
@@ -647,6 +784,7 @@ export const pluginsRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			const install = await installRecord(
 				ctx.session.user.id,
+				ctx.activeOrganizationId,
 				input.name,
 				input.marketplace,
 			).catch(ambiguous);
@@ -674,92 +812,22 @@ export const pluginsRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const install = await installRecord(
-				ctx.session.user.id,
-				input.name,
-				input.marketplace,
-			).catch(ambiguous);
-			if (!install) throw notInstalled(input.name);
-
-			const { id, marketplace } = install;
-
-			const [uninstalled] = await db
-				.select({
-					manifest: pluginInstalls.manifest,
-					marketplace: pluginInstalls.marketplace,
-					pluginName: pluginInstalls.pluginName,
-					organizationId: pluginInstalls.organizationId,
-					policy: organizationPlugins.installPolicy,
-				})
-				.from(pluginInstalls)
-				.leftJoin(
-					organizationPlugins,
-					eq(organizationPlugins.id, pluginInstalls.organizationPluginId),
-				)
-				.where(eq(pluginInstalls.id, id))
-				.limit(1);
-
-			if (uninstalled?.policy && uninstalled.organizationId) {
-				const role = await memberRole(
-					ctx.session.user.id,
-					uninstalled.organizationId,
-				);
-				if (
-					organizationPluginAccess(uninstalled.policy, role ?? "") ===
-					"installed"
-				) {
-					throw userError({
-						code: "FORBIDDEN",
-						message: `Your organization installs ${input.name} for you, so it cannot be uninstalled. You can disable it.`,
-						i18nKey: "serverError.plugins.managedByOrganization",
-						params: { plugin: input.name },
-					});
-				}
-			}
-
-			await db.delete(pluginInstalls).where(eq(pluginInstalls.id, id));
-
-			const connector = uninstalled ? installConnector(uninstalled) : null;
-
-			const stillShared =
-				connector &&
-				(
-					await db
-						.select({
-							manifest: pluginInstalls.manifest,
-							marketplace: pluginInstalls.marketplace,
-							pluginName: pluginInstalls.pluginName,
-						})
-						.from(pluginInstalls)
-						.where(eq(pluginInstalls.userId, ctx.session.user.id))
-				).some((entry) => installConnector(entry) === connector);
-
-			const disconnected =
-				connector && !stillShared
-					? await db
-							.update(connections)
-							.set({
-								disconnectedAt: new Date(),
-								disconnectReason: "plugin_uninstalled",
-							})
-							.where(
-								and(
-									eq(connections.connector, connector),
-									eq(connections.ownerKind, "user"),
-									eq(connections.connectedByUserId, ctx.session.user.id),
-									isNull(connections.disconnectedAt),
-								),
-							)
-							.returning({ id: connections.id })
-					: [];
-
-			for (const row of disconnected) forgetUpstreamTools(row.id);
-
-			return {
-				uninstalled: input.name,
-				marketplace,
-				disconnected: disconnected.length,
-			};
+			const activation = pluginActivationTracking(ctx, {
+				userId: ctx.session.user.id,
+				organizationId: ctx.activeOrganizationId,
+			});
+			const result = await uninstallFromAccount(ctx, input).catch(
+				activation.failed("plugin_uninstall_failed", {
+					plugin: input.name,
+					marketplace: input.marketplace,
+				}),
+			);
+			activation.uninstalled({
+				plugin: result.uninstalled,
+				marketplace: result.marketplace,
+				disconnected: result.disconnected,
+			});
+			return result;
 		}),
 
 	marketplaces: marketplacesRouter,

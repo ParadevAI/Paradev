@@ -4,6 +4,7 @@ import { i18n } from "@superset/i18n";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
 import { type RendererContext, usePaneAppearance } from "@superset/panes";
 import { AGENT_IDENTITY_LABELS } from "@superset/shared/agent-catalog";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -48,7 +49,6 @@ import type {
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import type { SurfaceForkSource } from "../../../../hooks/useSurfaceFork";
 import { useSurfaceForkSource } from "../../../../hooks/useSurfaceForkSource";
-import { AccountUsageMenuSection } from "../../../AccountUsageMenuSection";
 import { ForkMenuItems } from "../../../ForkMenuItems";
 import { StopHeaderEvents } from "../../../StopHeaderEvents";
 import { UsageWarningDot } from "../../../UsageWarningDot";
@@ -510,7 +510,10 @@ export function TerminalSessionDropdown({
 						<DropdownMenuLabel className="flex items-center gap-2 font-normal text-muted-foreground text-xs">
 							<Trans>Terminal sessions</Trans>
 							{sessionsQuery.isFetching && (
-								<LoaderCircle className="size-3 shrink-0 animate-spin" />
+								<SpinningIcon
+									icon={LoaderCircle}
+									className="size-3 shrink-0 animate-spin"
+								/>
 							)}
 						</DropdownMenuLabel>
 						<div className="max-h-80 overflow-y-auto">
@@ -636,10 +639,6 @@ export function TerminalSessionDropdown({
 								</DropdownMenuItem>
 							</>
 						)}
-						<AccountUsageMenuSection
-							workspaceId={workspaceId}
-							terminalId={terminalId}
-						/>
 					</DropdownMenuContent>
 				</StopHeaderEvents>
 			</DropdownMenu>

@@ -15,7 +15,7 @@ import {
  */
 export function useStoredChatSnapshot(
 	sessionId: string | null,
-): SessionSnapshot | null {
+): SessionSnapshot | null | undefined {
 	const { workspace } = useWorkspace();
 	const { workspaces: cloudWorkspaces = [] } = useCloudWorkspaces();
 	const isCloud = cloudWorkspaces.some((row) => row.id === workspace.id);
@@ -26,9 +26,12 @@ export function useStoredChatSnapshot(
 			queryFn: () => loadStoredChatSnapshot(sessionId as string),
 			enabled: isCloud && sessionId !== null,
 			staleTime: 60_000,
+			// A box that syncs pushes a running chat as it goes, so its copy can be behind within the minute.
+			refetchOnMount: (query) => (query.state.data ? "always" : true),
 			retry: false,
 		},
 		electronQueryClient,
 	);
+	if (query.isPending && query.fetchStatus === "fetching") return undefined;
 	return query.data ?? null;
 }

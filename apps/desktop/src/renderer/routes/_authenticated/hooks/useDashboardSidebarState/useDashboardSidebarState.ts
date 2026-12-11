@@ -470,8 +470,8 @@ export function useDashboardSidebarState() {
 	);
 
 	const ensureProjectInSidebar = useCallback(
-		(projectId: string) => {
-			ensureSidebarProjectRecord(collections, projectId);
+		(projectId: string, options?: { expand?: boolean }) => {
+			ensureSidebarProjectRecord(collections, projectId, options);
 		},
 		[collections],
 	);
@@ -498,6 +498,16 @@ export function useDashboardSidebarState() {
 			);
 		},
 		[collections, tagWorkspaces, tagFolderContext],
+	);
+
+	const expandProject = useCallback(
+		(projectId: string) => {
+			if (!collections.sidebarProjects.get(projectId)?.isCollapsed) return;
+			collections.sidebarProjects.update(projectId, (draft) => {
+				draft.isCollapsed = false;
+			});
+		},
+		[collections],
 	);
 
 	const toggleProjectCollapsed = useCallback(
@@ -743,6 +753,16 @@ export function useDashboardSidebarState() {
 			return sectionId;
 		},
 		[collections, tagWorkspaces, tagFolderContext, writeTagSetting],
+	);
+
+	const expandSection = useCallback(
+		(sectionId: string) => {
+			if (!collections.sidebarSections.get(sectionId)?.isCollapsed) return;
+			collections.sidebarSections.update(sectionId, (draft) => {
+				draft.isCollapsed = false;
+			});
+		},
+		[collections],
 	);
 
 	const toggleSectionCollapsed = useCallback(
@@ -1066,14 +1086,15 @@ export function useDashboardSidebarState() {
 	const reorderPinnedWorkspaces = useCallback(
 		(
 			orderedPins: Array<{ workspaceId: string; projectId: string | null }>,
-			options: { allowNewWorkspaceId?: string } = {},
+			options: { allowNewWorkspaceIds?: readonly string[] } = {},
 		) => {
-			// Safety net: a single drop may pin at most ONE new workspace (the
-			// dragged one). Anything else not already pinned is dropped here so a
-			// corrupted caller list can never mass-pin rows.
+			// Safety net: a single drop may pin only the rows it dragged.
+			// Anything else not already pinned is dropped here so a corrupted
+			// caller list can never mass-pin rows.
+			const allowedNewIds = new Set(options.allowNewWorkspaceIds);
 			const eligiblePins = orderedPins.filter(
 				({ workspaceId }) =>
-					workspaceId === options.allowNewWorkspaceId ||
+					allowedNewIds.has(workspaceId) ||
 					collections.workspaceLocalState.get(workspaceId)?.sidebarState
 						.pinnedAt != null,
 			);
@@ -1142,6 +1163,8 @@ export function useDashboardSidebarState() {
 	);
 
 	return {
+		expandProject,
+		expandSection,
 		createSection,
 		deleteSection,
 		ensureProjectInSidebar,

@@ -38,7 +38,7 @@ export function LinearBoardColumn({
 				onScroll={onScroll}
 				className={cn(
 					"flex min-h-[60px] flex-1 flex-col gap-1 overflow-y-auto rounded-md p-0.5 transition-colors",
-					isOver && "bg-accent/20 ring-1 ring-accent/40",
+					isOver && "bg-accent/20",
 				)}
 			>
 				{issues.map((issue) => (

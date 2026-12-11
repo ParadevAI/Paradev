@@ -22,7 +22,7 @@ export function DiffCardHeader({
 	const { openFile } = useChatPaneActions();
 	const name = fileName(path);
 	const directory = directoryOf(path, name);
-	const nameClassName = "shrink-0 font-medium font-mono text-foreground";
+	const nameClassName = "min-w-0 font-medium font-mono text-foreground";
 	return (
 		<div className="sticky top-0 z-10 flex items-center gap-2 border-border/60 border-b bg-background/95 py-1.5 pr-2 pl-3 text-xs backdrop-blur-sm">
 			<span className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -33,16 +33,16 @@ export function DiffCardHeader({
 						title={path}
 						type="button"
 					>
-						{name}
+						<TruncateStart>{name}</TruncateStart>
 					</button>
 				) : (
-					<span className={nameClassName} title={path}>
+					<TruncateStart className={nameClassName} title={path}>
 						{name}
-					</span>
+					</TruncateStart>
 				)}
 				{directory && (
 					<TruncateStart
-						className="font-mono text-muted-foreground/60"
+						className="max-w-max grow basis-0 font-mono text-muted-foreground/60"
 						title={path}
 					>
 						{directory}

@@ -21,6 +21,7 @@ const dialect = new PgDialect();
 let storedExpiry: Date | null;
 let storedStatus: string;
 let storedSession: string | null;
+let storedBox: string;
 let describedSessionId: string | null | undefined;
 let onDescribe: () => void;
 let liveExpiry: Date | null;
@@ -54,6 +55,15 @@ stub(db, {
 				return Object.assign(Promise.resolve(), {
 					returning: async () => {
 						if (writeError) throw writeError;
+						const boxGuard = rendered.sql.match(
+							/"provider_sandbox_id" = \$(\d+)/,
+						);
+						if (
+							boxGuard &&
+							rendered.params[Number(boxGuard[1]) - 1] !== storedBox
+						) {
+							return [];
+						}
 						const guard = rendered.sql.match(/"sandbox_session_id" = \$(\d+)/);
 						const guarded = guard
 							? rendered.params[Number(guard[1]) - 1]
@@ -82,6 +92,7 @@ stub(db, {
 					organizationId: "org_1",
 					providerSandboxId: "ws-box",
 					sandboxExpiresAt: storedExpiry,
+					box: storedBox,
 				},
 			],
 		}),
@@ -123,6 +134,7 @@ beforeEach(() => {
 	liveExpiry = null;
 	storedStatus = "awake";
 	storedSession = "session_1";
+	storedBox = "ws-box";
 	describedSessionId = undefined;
 	onDescribe = () => {};
 	writeError = null;
@@ -191,9 +203,20 @@ describe("watchSandboxExpiry", () => {
 				expiresAt: new Date(NOW + 60 * MINUTE),
 				sessionId: "session_1",
 			}),
-		).resolves.toBeUndefined();
+		).resolves.toBe(true);
 		expect(watches).toEqual([]);
 	});
+});
+
+test("a wake records only while the row names the box it resumed", async () => {
+	const session = { expiresAt: new Date(NOW + MINUTE), sessionId: "session_2" };
+	storedStatus = "asleep";
+	storedBox = "ws-drive";
+	expect(await recordSandboxAwake("ws_1", session, "ws-box")).toBe(false);
+	expect([storedStatus, watches.length]).toEqual(["asleep", 0]);
+	storedBox = "ws-box";
+	expect(await recordSandboxAwake("ws_1", session, "ws-box")).toBe(true);
+	expect(storedStatus).toBe("awake");
 });
 
 describe("recordBootEnd", () => {

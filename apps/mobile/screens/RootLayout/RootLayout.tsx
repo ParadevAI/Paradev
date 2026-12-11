@@ -32,29 +32,16 @@ Uniwind.setTheme("dark");
 import { PostHogUserIdentifier } from "./components/PostHogUserIdentifier";
 import { VersionGate } from "./components/VersionGate";
 import { PostHogProvider } from "./providers/PostHogProvider";
+import {
+	isPersistedQuery,
+	PERSISTED_QUERY_PREFIXES,
+} from "./utils/isPersistedQuery";
 import { queryCacheStorage } from "./utils/queryCacheStorage";
-
-// What Home's first paint waits on, kept so a returning launch opens on rows.
-// Full prefixes, not just queryKey[0]: ["cloud", "sandbox-access"] is a
-// credential and must not reach disk. Decoration and terminal lists are live.
-const PERSISTED_QUERY_PREFIXES = [
-	["cloud", "user", "myOrganizations"],
-	["cloud", "host", "roster"],
-	["cloud", "cloudWorkspace", "list"],
-	["host-service", "workspaces", "list"],
-	["host-service", "projects", "list"],
-] as const;
 
 const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 /** Bump when a persisted query's response shape changes. */
-const PERSIST_BUSTER = "v1";
-
-function isPersistedQuery(queryKey: readonly unknown[]): boolean {
-	return PERSISTED_QUERY_PREFIXES.some((prefix) =>
-		prefix.every((segment, index) => queryKey[index] === segment),
-	);
-}
+const PERSIST_BUSTER = "v3";
 
 const queryClient = new QueryClient();
 
@@ -71,7 +58,7 @@ const persister = createAsyncStoragePersister({
 });
 
 // Device-language inference on first load; a persisted user setting takes
-// precedence once it exists (plans/20260826-i18n-strategy.md). The provider
+// precedence once it exists. The provider
 // waits for the catalog before mounting native navigation.
 const deviceLocale = resolveLocale(
 	getLocales().map((locale) => locale.languageTag),

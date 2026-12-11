@@ -331,6 +331,28 @@ describe("PortForwardManager", () => {
 		echo.close();
 	});
 
+	test("a second Forward during the probe waits for the first instead of restarting it", async () => {
+		const echo = await startEcho();
+		const releases: Array<() => void> = [];
+		const m = manager({
+			...echoTransport(echo.port),
+			probe: () => new Promise<void>((r) => releases.push(r)),
+		});
+		const port = await freePort();
+		const target = { hostUrl: HOST, workspaceId: "cloud-ws", remotePort: port };
+		const first = m.forward(target);
+		const second = m.forward(target);
+		releases.shift()?.();
+		const [firstForward] = await first;
+		for (const release of releases) release();
+		const [secondForward] = await second;
+		expect(firstForward?.localPort).toBe(port);
+		expect(secondForward?.localPort).toBe(port);
+		expect(await roundTrip(port, "hello")).toBe("hello");
+		m.stopAll();
+		echo.close();
+	});
+
 	test("an explicit forward moves to a free port when its own is busy", async () => {
 		const echo = await startEcho();
 		const m = manager(echoTransport(echo.port));

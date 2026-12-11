@@ -1,3 +1,66 @@
+import { z } from "zod";
+
+export const cloudWorkspaceStatusValues = [
+	"provisioning",
+	"ready",
+	"failed",
+	"deleted",
+	"awake",
+	"asleep",
+	"archived",
+] as const;
+export const cloudWorkspaceStatusEnum = z.enum(cloudWorkspaceStatusValues);
+export type CloudWorkspaceStatus = z.infer<typeof cloudWorkspaceStatusEnum>;
+
+export const CLOUD_WORKSPACE_FALLBACK_NAME = "Cloud workspace";
+
+export const cloudWorkspaceBootEndReasonValues = [
+	"idle",
+	"user",
+	"usage_limit",
+	"archived",
+	"restarted",
+	"failed",
+	"released",
+	"crashed",
+	"session_limit",
+	"unknown",
+] as const;
+export const cloudWorkspaceBootEndReasonEnum = z.enum(
+	cloudWorkspaceBootEndReasonValues,
+);
+export type CloudWorkspaceBootEndReason = z.infer<
+	typeof cloudWorkspaceBootEndReasonEnum
+>;
+
+export const cloudWorkspaceFailureReasonValues = [
+	"usage_limit",
+	"needs_paid_plan",
+	"host_not_ready",
+	"create_failed",
+	"queue_failed",
+	"sandbox_gone",
+	"snapshot_expired",
+] as const;
+export const cloudWorkspaceFailureReasonEnum = z.enum(
+	cloudWorkspaceFailureReasonValues,
+);
+export type CloudWorkspaceFailureReason = z.infer<
+	typeof cloudWorkspaceFailureReasonEnum
+>;
+
+/** Failed because its saved box or snapshot is gone: it can never start again. */
+export function isFilesGoneCloudWorkspace(row: {
+	status: string;
+	failureReason: string | null;
+}): boolean {
+	return (
+		row.status === "failed" &&
+		(row.failureReason === "snapshot_expired" ||
+			row.failureReason === "sandbox_gone")
+	);
+}
+
 /**
  * Clients still accept `ready` and `deleted`, the old names of `awake` and
  * `archived`: the API sends them to builds below the legacy floors

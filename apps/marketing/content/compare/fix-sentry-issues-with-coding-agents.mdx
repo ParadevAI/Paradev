@@ -1,6 +1,6 @@
 ---
 title: "How to Have Coding Agents Pick Up New Sentry Issues Automatically (2026)"
-description: "Start Claude Code or Codex on every new Sentry error so it reproduces the bug in a test and opens a draft pull request. Paradev automations, Sentry Seer, and GitHub Copilot compared."
+description: "Start Claude Code or Codex on each new Sentry issue to reproduce it in a test and open a draft PR. Paradev and Sentry Seer."
 date: 2026-10-30
 lastUpdated: 2026-11-05
 type: "tutorial"
@@ -61,15 +61,15 @@ If a pull request for this Sentry issue already exists, stop.
 From the CLI, list the Sentry projects the trigger can watch, then create the automation:
 
 ```bash
-superset automations trigger-options --group sentry
-superset hosts list
-superset automations create --name "Sentry triage" --project <project-id> \
+paradev automations trigger-options --group sentry
+paradev hosts list
+paradev automations create --name "Sentry triage" --project <project-id> \
   --host <host-id> \
   --agent claude --prompt-file sentry-triage.md \
   --triggers '[{"config":{"kind":"sentry","event":"issue.created","projects":{"mode":"list","ids":["<sentry-project-id>"]},"level":{"mode":"list","ids":["error","fatal"]}}}]'
 ```
 
-Without `--host`, the automation runs on the machine where you type the command. Pass the ID of a host that stays online, from `superset hosts list`.
+Without `--host`, the automation runs on the machine where you type the command. Pass the ID of a host that stays online, from `paradev hosts list`.
 
 The trigger's event payload describes the issue, but the stack trace, breadcrumbs, and other events for the same issue come from Sentry itself. The Sentry plugin connects the agent to Sentry's MCP server for those, and Paradev keeps the Sentry credentials, so the agent and the machine never see them.
 
@@ -86,7 +86,7 @@ Start narrow. A noisy Sentry project can create dozens of issues an hour, and ea
 
 ## What should I know before I leave it running?
 
-- **The device must be online.** Runs fire on the device you picked. If it is asleep or offline when Sentry reports the issue, the run is recorded as missed and is not retried. Use a machine that stays on, such as a Mac mini or a Linux server running `superset start --daemon`, or pick **Cloud** as the device if your account has cloud workspaces.
+- **The device must be online.** Runs fire on the device you picked. If it is asleep or offline when Sentry reports the issue, the run is recorded as missed and is not retried. Use a machine that stays on, such as a Mac mini or a Linux server running `paradev start --daemon`, or pick **Cloud** as the device if your account has cloud workspaces.
 - **Runs can be delivered twice.** Delivery is at least once. The "if a pull request already exists, stop" line catches most repeats, but two runs that start at the same moment can both pass it, so a duplicate pull request is still possible. Close the extra one.
 - **A created run is not a fixed bug.** The run history shows that the workspace was created, not whether the agent's fix is right. Read the test and the diff.
 - **Production data.** The event payload can include request data or user details that Sentry captured. It goes into the agent's prompt, so set Sentry's data scrubbing to match what you are willing to send to your model provider.

@@ -8,6 +8,10 @@ const HELP: Record<AutomationRunErrorCode, MessageDescriptor> = {
 		message:
 			"The device was offline when this run started. It may have been asleep or shut down.",
 	}),
+	host_timeout: msg({
+		message:
+			"The device did not respond in time. It may be asleep, busy or disconnected. The run may still have started there, so check the device before you run it again.",
+	}),
 	agent_not_found: msg({
 		message:
 			"The agent this automation was set to run no longer exists on its host. The host's agents may have been reset or removed. Re-select an agent in the automation's settings.",
@@ -30,7 +34,7 @@ const HELP: Record<AutomationRunErrorCode, MessageDescriptor> = {
 	}),
 	cloud_usage_limit_reached: msg({
 		message:
-			"Billing refused to start a cloud workspace: the organization's plan does not include cloud workspaces, or it reached its cloud usage limit. Cloud workspaces need the Team or Ultra plan. Upgrade or raise the limit in Settings > Billing, or run the automation on a device.",
+			"Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device.",
 	}),
 	no_instructions: msg({
 		message:
@@ -62,9 +66,8 @@ export function dispatchErrorCode(error: unknown): string | null {
 }
 
 /**
- * How a failed run reads wherever it is shown. Leads with the plain-language
- * fix and keeps the raw host error for bug reports; both run lists call this
- * so the same run never reads two ways.
+ * A failed run as one string: the plain-language fix first, then the raw host
+ * error for bug reports.
  */
 export function describeRunError(run: {
 	error?: string | null;

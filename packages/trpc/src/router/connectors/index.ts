@@ -16,6 +16,7 @@ import {
 	requireConnector,
 	upsertConnection,
 } from "../../lib/connectors";
+import { sendPluginConnected } from "../../lib/plugin-activation";
 import { personProcedure } from "../../trpc";
 import { verifyOrgAdmin, verifyOrgMembership } from "../integration/utils";
 import { forgetUpstreamTools } from "../plugins/proxy";
@@ -169,6 +170,16 @@ export const connectorsRouter = {
 						: "Already connected in another organization",
 				});
 
+			if (!ctx.client?.telemetryOff) {
+				sendPluginConnected({
+					userId: ctx.session.user.id,
+					organizationId: input.organizationId,
+					plugin: null,
+					connector: input.slug,
+					authMethod: "api_key",
+					isReconnect: result.isReconnect,
+				});
+			}
 			return { connectionId: result.connectionId };
 		}),
 

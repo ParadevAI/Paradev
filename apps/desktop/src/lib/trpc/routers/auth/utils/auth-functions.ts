@@ -7,9 +7,9 @@ import {
 	SUPERSET_HOME_DIR_MODE,
 	SUPERSET_SENSITIVE_FILE_MODE,
 } from "main/lib/app-environment";
+import { isDeepLinkUrl } from "main/lib/deep-link";
 import { lock } from "proper-lockfile";
-import { PROTOCOL_SCHEME } from "shared/constants";
-import { decrypt, encrypt } from "./crypto-storage";
+import { decryptWithKeyInfo, encrypt } from "./crypto-storage";
 
 interface StoredAuth {
 	token: string;
@@ -35,7 +35,7 @@ const EMPTY_LOADED_AUTH: LoadedAuth = {
 
 type InspectedTokenStorage =
 	| { status: "missing" }
-	| { status: "valid"; storedAuth: StoredAuth }
+	| { status: "valid"; storedAuth: StoredAuth; staleKey: boolean }
 	| { status: "invalid"; reason: string };
 
 function getTokenFile(): string {
@@ -71,8 +71,8 @@ async function withAuthLock<Result>(
 	}
 }
 
-function parseStoredAuth(data: Buffer): StoredAuth {
-	const parsed: unknown = JSON.parse(decrypt(data));
+function parseStoredAuth(plaintext: string): StoredAuth {
+	const parsed: unknown = JSON.parse(plaintext);
 	if (!parsed || typeof parsed !== "object") {
 		throw new Error("Invalid stored auth payload");
 	}
@@ -132,7 +132,12 @@ async function inspectTokenStorage(
 
 	const encrypted = await fs.readFile(tokenFile);
 	try {
-		return { status: "valid", storedAuth: parseStoredAuth(encrypted) };
+		const { plaintext, staleKey } = decryptWithKeyInfo(encrypted);
+		return {
+			status: "valid",
+			storedAuth: parseStoredAuth(plaintext),
+			staleKey,
+		};
 	} catch {
 		return {
 			status: "invalid",
@@ -154,7 +159,10 @@ async function quarantineInvalidTokenStorage(
 }
 
 /** Returns the stored auth, quarantining the file if it is unusable. */
-async function readStoredAuth(): Promise<StoredAuth | null> {
+async function readStoredAuth(): Promise<Extract<
+	InspectedTokenStorage,
+	{ status: "valid" }
+> | null> {
 	const tokenFile = getTokenFile();
 	const inspected = await inspectTokenStorage(tokenFile);
 	if (inspected.status === "missing") return null;
@@ -162,7 +170,19 @@ async function readStoredAuth(): Promise<StoredAuth | null> {
 		await quarantineInvalidTokenStorage(tokenFile, inspected.reason);
 		return null;
 	}
-	return inspected.storedAuth;
+	return inspected;
+}
+
+/** Re-reads under the write lock, so a newer write is never replaced. */
+async function rewriteWithCurrentKey(): Promise<void> {
+	await serializeAuthWrite(async () => {
+		const inspected = await inspectTokenStorage(getTokenFile());
+		if (inspected.status === "valid" && inspected.staleKey) {
+			await writeStoredAuth(inspected.storedAuth);
+		}
+	}).catch((error) =>
+		console.warn("[auth] Failed to re-encrypt the auth token", error),
+	);
 }
 
 async function atomicWriteToken(
@@ -233,8 +253,10 @@ export const authEvents = new EventEmitter();
 export async function loadToken(): Promise<LoadedAuth> {
 	const tokenFile = getTokenFile();
 	try {
-		const storedAuth = await readStoredAuth();
-		if (!storedAuth) return EMPTY_LOADED_AUTH;
+		const stored = await readStoredAuth();
+		if (!stored) return EMPTY_LOADED_AUTH;
+		if (stored.staleKey) await rewriteWithCurrentKey();
+		const { storedAuth } = stored;
 
 		await fs
 			.chmod(tokenFile, SUPERSET_SENSITIVE_FILE_MODE)
@@ -299,7 +321,7 @@ export async function saveOrganizationIds({
 	| { status: "token-mismatch"; revision: number }
 > {
 	return await serializeAuthWrite(async () => {
-		const storedAuth = await readStoredAuth();
+		const storedAuth = (await readStoredAuth())?.storedAuth;
 		if (!storedAuth || storedAuth.token !== token) {
 			return { status: "token-mismatch" as const, revision: 0 };
 		}
@@ -384,7 +406,7 @@ type ParsedAuthDeepLink =
 export function parseAuthDeepLink(url: string): ParsedAuthDeepLink {
 	try {
 		const parsed = new URL(url);
-		if (parsed.protocol !== `${PROTOCOL_SCHEME}:`) return { type: "not-auth" };
+		if (!isDeepLinkUrl(url)) return { type: "not-auth" };
 		if (parsed.host !== "auth" || parsed.pathname !== "/callback") {
 			return { type: "not-auth" };
 		}

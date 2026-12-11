@@ -8,6 +8,8 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useDevWorkspaceCreator } from "renderer/hooks/useDevWorkspaceCreator";
+import { SaveCheckpointDialog } from "renderer/routes/_authenticated/_dashboard/components/SaveCheckpointDialog";
 import { useWorkspaceMoveDirections } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import { RenameBranchDialog } from "renderer/screens/main/components/WorkspaceSidebar/WorkspaceListItem/components";
@@ -28,7 +30,7 @@ import {
 	useWorkspaceRowContextMenu,
 } from "./components/DashboardSidebarWorkspaceBulkContextMenu";
 import { DashboardSidebarWorkspaceContextMenu } from "./components/DashboardSidebarWorkspaceContextMenu/DashboardSidebarWorkspaceContextMenu";
-import { ManageEnvironmentItem } from "./components/ManageEnvironmentItem";
+import { EnvironmentMenuItems } from "./components/EnvironmentMenuItems";
 import { useDashboardSidebarWorkspaceItemActions } from "./hooks/useDashboardSidebarWorkspaceItemActions";
 
 interface DashboardSidebarWorkspaceItemProps {
@@ -74,9 +76,22 @@ export function DashboardSidebarWorkspaceItem({
 	} = workspace;
 	const isSessionWorkspace = workspace.type === "session";
 	const isCloudWorkspace = hostType === "cloud";
-	const environmentItem = isCloudWorkspace ? (
-		<ManageEnvironmentItem workspaceId={id} />
-	) : undefined;
+	const [checkpointOpen, setCheckpointOpen] = useState(false);
+	const renderEnvironmentItems = isCloudWorkspace
+		? (runAfterClose: (action: () => void) => void) => (
+				<EnvironmentMenuItems
+					workspaceId={id}
+					onSaveCheckpoint={() => runAfterClose(() => setCheckpointOpen(true))}
+				/>
+			)
+		: undefined;
+	const checkpointDialog = checkpointOpen ? (
+		<SaveCheckpointDialog
+			cloudWorkspaceId={id}
+			open
+			onOpenChange={setCheckpointOpen}
+		/>
+	) : null;
 	const moveDirections = useWorkspaceMoveDirections(workspace.hostId);
 	const move =
 		moveDirections.length > 0
@@ -86,6 +101,7 @@ export function DashboardSidebarWorkspaceItem({
 				}
 			: undefined;
 	const { status: workspaceStatus } = useSidebarWorkspaceStatus(id);
+	const creatorDevId = useDevWorkspaceCreator(id)?.devId ?? null;
 	const {
 		cancelRename,
 		pendingName,
@@ -298,7 +314,7 @@ export function DashboardSidebarWorkspaceItem({
 							onRemovePullRequest={handleRemovePullRequest}
 							onRename={startRename}
 							onDelete={requestDelete}
-							environmentItem={environmentItem}
+							renderEnvironmentItems={renderEnvironmentItems}
 							onToggleUnread={handleToggleUnread}
 							onClearStatus={handleClearStatus}
 						>
@@ -307,6 +323,7 @@ export function DashboardSidebarWorkspaceItem({
 					)}
 				</div>
 
+				{checkpointDialog}
 				{renameBranchTarget && (
 					<RenameBranchDialog
 						workspaceId={id}
@@ -336,6 +353,7 @@ export function DashboardSidebarWorkspaceItem({
 				renameValue={renameValue}
 				shortcutLabel={shortcutLabel}
 				pinnedContext={pinnedContext}
+				creatorDevId={creatorDevId}
 				workspaceStatus={workspaceStatus}
 				isInSection={isInSection}
 				indentation={indentation}
@@ -389,7 +407,7 @@ export function DashboardSidebarWorkspaceItem({
 						onRemovePullRequest={handleRemovePullRequest}
 						onRename={startRename}
 						onDelete={requestDelete}
-						environmentItem={environmentItem}
+						renderEnvironmentItems={renderEnvironmentItems}
 						onToggleUnread={handleToggleUnread}
 						onClearStatus={handleClearStatus}
 					>
@@ -398,6 +416,7 @@ export function DashboardSidebarWorkspaceItem({
 				)}
 			</div>
 
+			{checkpointDialog}
 			{renameBranchTarget && (
 				<RenameBranchDialog
 					workspaceId={id}

@@ -8,6 +8,7 @@ import type {
 } from "@superset/shared/pull-request";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
 import { cloudRepoProjectId } from "renderer/lib/github/cloudRepoProjectId";
+import { cloudWorkspaceTitle } from "renderer/routes/_authenticated/_dashboard/utils/cloudWorkspaceTitle";
 import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
 import type {
 	DashboardSidebarWorkspace,
@@ -23,6 +24,7 @@ export interface CloudSidebarWorkspaceInput {
 	agentStatusAt: Date | null;
 	createdBy: { userId: string; name: string; image: string | null } | null;
 	status?: CloudWorkspaceStatus;
+	prompt?: string | null;
 }
 
 export interface CloudSidebarPullRequestInput {
@@ -147,7 +149,10 @@ export function buildCloudSidebarWorkspaces({
 			type: "worktree",
 			hostIsOnline: null,
 			accentColor: null,
-			name: getWorkspaceDisplayName({ name: workspace.name, branch }),
+			name: getWorkspaceDisplayName({
+				name: cloudWorkspaceTitle(workspace),
+				branch,
+			}),
 			branch,
 			pullRequest: pullRequest ? toSidebarPullRequest(pullRequest) : null,
 			repoUrl: repoFullName ? `https://github.com/${repoFullName}` : null,

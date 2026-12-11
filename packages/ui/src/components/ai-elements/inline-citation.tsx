@@ -71,13 +71,16 @@ export const InlineCitationCardTrigger = ({
 		>
 			{sources[0] ? (
 				<>
-					{(() => {
-						try {
-							return new URL(sources[0]).hostname;
-						} catch {
-							return sources[0].slice(0, 30);
-						}
-					})()} {sources.length > 1 && `+${sources.length - 1}`}
+					<span className="max-w-48 truncate">
+						{(() => {
+							try {
+								return new URL(sources[0]).hostname;
+							} catch {
+								return sources[0];
+							}
+						})()}
+					</span>
+					{sources.length > 1 && ` +${sources.length - 1}`}
 				</>
 			) : (
 				"unknown"

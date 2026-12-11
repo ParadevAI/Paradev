@@ -7,6 +7,7 @@ import {
 	HiOutlineBell,
 	HiOutlineBuildingOffice2,
 	HiOutlineChartBar,
+	HiOutlineCloud,
 	HiOutlineCommandLine,
 	HiOutlineComputerDesktop,
 	HiOutlineCpuChip,
@@ -25,7 +26,7 @@ import {
 	HiOutlineUser,
 	HiOutlineUserGroup,
 } from "react-icons/hi2";
-import { LuGitBranch, LuKeyboard, LuKeyRound, LuLink } from "react-icons/lu";
+import { LuGitBranch, LuKeyboard, LuLink } from "react-icons/lu";
 import type { SettingsSection } from "renderer/stores/settings-state";
 
 export type SettingsRoute =
@@ -44,11 +45,12 @@ export type SettingsRoute =
 	| "/settings/agents"
 	| "/settings/terminal"
 	| "/settings/files"
-	| "/settings/agent-accounts"
 	| "/settings/experimental"
 	| "/settings/integrations"
 	| "/settings/plugins"
 	| "/settings/billing"
+	| "/settings/cloud-usage"
+	| "/settings/agent-usage"
 	| "/settings/api-keys"
 	| "/settings/security"
 	| "/settings/permissions"
@@ -115,6 +117,16 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				keywords: ["ringtones", "sounds"],
 			},
 			{
+				id: "/settings/agents",
+				section: "agents",
+				label: msg({
+					message: "Agents",
+				}),
+				icon: HiOutlineCpuChip,
+				keywords: ["accounts", "sign in", "subscription", "api key"],
+				fullWidth: true,
+			},
+			{
 				id: "/settings/usage",
 				section: "usage",
 				label: msg({
@@ -164,15 +176,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				icon: LuGitBranch,
 			},
 			{
-				id: "/settings/agents",
-				section: "agents",
-				label: msg({
-					message: "Agent commands",
-				}),
-				icon: HiOutlineCpuChip,
-				fullWidth: true,
-			},
-			{
 				id: "/settings/terminal",
 				section: "terminal",
 				label: msg({
@@ -212,14 +215,6 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 					message: "Environments",
 				}),
 				icon: HiOutlineCube,
-			},
-			{
-				id: "/settings/agent-accounts",
-				section: "agentAccounts",
-				label: msg({
-					message: "Agents",
-				}),
-				icon: LuKeyRound,
 			},
 		],
 	},
@@ -288,6 +283,25 @@ export const SETTINGS_SECTION_GROUPS: SettingsSectionGroup[] = [
 				icon: HiOutlineCreditCard,
 			},
 			{
+				id: "/settings/cloud-usage",
+				section: "cloudUsage",
+				label: msg({
+					message: "Cloud usage",
+				}),
+				icon: HiOutlineCloud,
+			},
+			{
+				id: "/settings/agent-usage",
+				section: "agentUsage",
+				label: msg({
+					message: "Agent usage",
+				}),
+				icon: HiOutlineChartBar,
+				keywords: ["claude", "codex", "router", "accounts", "members"],
+				adminOnly: true,
+				fullWidth: true,
+			},
+			{
 				id: "/settings/api-keys",
 				section: "apikeys",
 				label: msg({
@@ -348,6 +362,7 @@ export interface SettingsSectionVisibility {
 	isMac: boolean;
 	isAdmin: boolean;
 	pluginsEnabled: boolean;
+	cloudUsageEnabled: boolean;
 	allowedSections: ReadonlySet<SettingsSection>;
 }
 
@@ -358,6 +373,7 @@ export function isSettingsSectionVisible(
 	return (
 		(!item.macOnly || visibility.isMac) &&
 		(item.section !== "plugins" || visibility.pluginsEnabled) &&
+		(item.section !== "cloudUsage" || visibility.cloudUsageEnabled) &&
 		(!item.adminOnly || visibility.isAdmin) &&
 		visibility.allowedSections.has(item.section)
 	);

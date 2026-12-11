@@ -11,10 +11,16 @@ interface MeshGradientProps {
 
 interface GradientInstance {
 	initGradient: (selector: string) => void;
+	init: () => void;
+	resize: () => void;
+	animate: (time: number) => void;
 	disconnect?: () => void;
 	waitForCssVars?: () => void;
 	el?: HTMLElement | null;
 	conf?: { playing?: boolean };
+	t: number;
+	minigl?: { render: () => void };
+	mesh?: { material: { uniforms: { u_time: { value: number } } } };
 	uniforms?: {
 		u_global?: {
 			value?: {
@@ -61,9 +67,51 @@ export function MeshGradient({
 		const canvas = canvasRef.current;
 		if (!canvas || !supportsWebgl()) return;
 
-		const gradient = new Gradient() as GradientInstance;
+		const gradient = new Gradient() as unknown as GradientInstance;
+
+		// The library loop runs one frame after `conf.playing` turns false, and
+		// its `play` starts a second loop if that frame is still due.
+		let frameDue = false;
+		const libraryAnimate = gradient.animate;
+		gradient.animate = (time) => {
+			libraryAnimate(time);
+			frameDue = Boolean(gradient.conf?.playing);
+		};
+		const libraryInit = gradient.init.bind(gradient);
+		gradient.init = () => {
+			libraryInit();
+			frameDue = true;
+		};
+		// Resizing clears the canvas, so a paused gradient draws a still frame.
+		const libraryResize = gradient.resize;
+		gradient.resize = () => {
+			libraryResize();
+			if (!gradient.conf?.playing && gradient.mesh && gradient.minigl) {
+				gradient.mesh.material.uniforms.u_time.value = gradient.t;
+				gradient.minigl.render();
+			}
+		};
+
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		let onScreen = true;
+		const updatePlaying = () => {
+			if (!gradient.conf) return;
+			const playing = onScreen && !document.hidden && !reducedMotion.matches;
+			gradient.conf.playing = playing;
+			if (playing && gradient.mesh && !frameDue) {
+				frameDue = true;
+				requestAnimationFrame(gradient.animate);
+			}
+		};
+		const observer = new IntersectionObserver(([entry]) => {
+			onScreen = Boolean(entry?.isIntersecting);
+			updatePlaying();
+		});
 
 		const teardown = () => {
+			observer.disconnect();
+			reducedMotion.removeEventListener("change", updatePlaying);
+			document.removeEventListener("visibilitychange", updatePlaying);
 			if (gradient.conf) {
 				gradient.conf.playing = false;
 			}
@@ -92,6 +140,10 @@ export function MeshGradient({
 			teardown();
 			return;
 		}
+		updatePlaying();
+		observer.observe(canvas);
+		reducedMotion.addEventListener("change", updatePlaying);
+		document.addEventListener("visibilitychange", updatePlaying);
 
 		setTimeout(() => {
 			if (gradient?.uniforms?.u_global?.value?.noiseSpeed) {

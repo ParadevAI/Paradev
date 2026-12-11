@@ -1,8 +1,7 @@
-import { SUPPORTED_LOCALES } from "@superset/i18n";
 import { COMPANY } from "@superset/shared/constants";
 import { isProfileHandle } from "@superset/trpc/leaderboard-reserved-handles";
 import type { MetadataRoute } from "next";
-import { hasLocalizedContent, localeUrl } from "@/app/[lang]/metadata";
+import { contentLocales, localeUrl } from "@/app/[lang]/metadata";
 import { fetchPublicHandles } from "@/app/[lang]/utils/fetchLeaderboard";
 import { getBlogPosts } from "@/lib/blog";
 import { getCategoryPages } from "@/lib/category";
@@ -11,6 +10,7 @@ import { getComparisonPages } from "@/lib/compare";
 import { getAllLegalSlugs, getLegalPage } from "@/lib/legal";
 import { themeListings } from "@/lib/marketplace";
 import { getAllPeople } from "@/lib/people";
+import { isIndexedProfile } from "@/lib/profile-indexing";
 
 async function listProfileHandles() {
 	"use cache";
@@ -46,6 +46,16 @@ export async function buildSitemapGroups(): Promise<
 		},
 		{
 			url: `${baseUrl}/conductor`,
+			changeFrequency: "weekly",
+			priority: 0.8,
+		},
+		{
+			url: `${baseUrl}/t3-code`,
+			changeFrequency: "weekly",
+			priority: 0.8,
+		},
+		{
+			url: `${baseUrl}/orca`,
 			changeFrequency: "weekly",
 			priority: 0.8,
 		},
@@ -106,6 +116,16 @@ export async function buildSitemapGroups(): Promise<
 		},
 		{
 			url: `${baseUrl}/changelog`,
+			changeFrequency: "weekly",
+			priority: 0.9,
+		},
+		{
+			url: `${baseUrl}/land/black-friday`,
+			changeFrequency: "weekly",
+			priority: 0.8,
+		},
+		{
+			url: `${baseUrl}/download`,
 			changeFrequency: "weekly",
 			priority: 0.9,
 		},
@@ -245,14 +265,15 @@ export async function buildSitemapGroups(): Promise<
 	// their canonical URL is the bare English path.
 	const expand = (entry: MetadataRoute.Sitemap[number]) => {
 		const path = entry.url === baseUrl ? "/" : entry.url.slice(baseUrl.length);
-		if (!hasLocalizedContent(path)) return [entry];
+		const locales = contentLocales(path);
+		if (locales.length === 1) return [entry];
 		const languages: Record<string, string> = {
 			"x-default": localeUrl("en", path),
 		};
-		for (const locale of SUPPORTED_LOCALES) {
+		for (const locale of locales) {
 			languages[locale] = localeUrl(locale, path);
 		}
-		return SUPPORTED_LOCALES.map((locale) => ({
+		return locales.map((locale) => ({
 			...entry,
 			url: localeUrl(locale, path),
 			alternates: { languages },
@@ -266,10 +287,15 @@ export async function buildSitemapGroups(): Promise<
 		console.error("[marketing/sitemap] handles error:", error);
 		return [];
 	});
-	// A handle claimed before it was reserved has no page: the proxy only
-	// routes handles that pass isProfileHandle.
+	// An API without the rank field lists handles in token order, so the
+	// position stands in for the rank. A handle claimed before it was reserved
+	// has no page: the proxy only routes handles that pass isProfileHandle.
 	const profilePages: MetadataRoute.Sitemap = handles
-		.filter((profile) => isProfileHandle(profile.handle))
+		.filter(
+			(profile, position) =>
+				isIndexedProfile(profile.rank ?? position + 1) &&
+				isProfileHandle(profile.handle),
+		)
 		.map((profile) => ({
 			url: `${baseUrl}/${profile.handle}`,
 			lastModified: profile.lastPublishedAt ?? undefined,

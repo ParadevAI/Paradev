@@ -79,7 +79,7 @@ ul[data-type="taskList"]
 ul[data-type="taskList"]
 	li[data-type="taskItem"]
 	> label
-	> input[type="checkbox"]:focus {
+	> input[type="checkbox"]:focus-visible {
 	outline: none;
 	box-shadow:
 		0 0 0 2px hsl(var(--background)),

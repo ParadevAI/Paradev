@@ -1,5 +1,5 @@
 import type { ActiveAgentStatus } from "@superset/shared/agent-status";
-import { desc, sql } from "drizzle-orm";
+import { desc, type SQL, sql } from "drizzle-orm";
 import {
 	type AnyPgColumn,
 	bigint,
@@ -15,6 +15,7 @@ import {
 	pgTable,
 	primaryKey,
 	real,
+	smallint,
 	text,
 	timestamp,
 	unique,
@@ -43,6 +44,9 @@ import {
 	desktopNoticeCtaActionValues,
 	desktopNoticeSeverityValues,
 	desktopNoticeTriggerValues,
+	environmentBuildKindValues,
+	environmentBuildStatusValues,
+	environmentBuildTriggerValues,
 	environmentScopeValues,
 	environmentSourceKindValues,
 	integrationProviderValues,
@@ -68,6 +72,7 @@ import type {
 	AutomationEventDispatchInput,
 	CloudWorkspaceBootPhase,
 	IntegrationConfig,
+	PendingUsageEvent,
 	TriggerConfig,
 	UserIdentityMetadata,
 } from "./types";
@@ -133,6 +138,18 @@ export const environmentSourceKind = pgEnum(
 export const environmentScope = pgEnum(
 	"environment_scope",
 	environmentScopeValues,
+);
+export const environmentBuildStatus = pgEnum(
+	"environment_build_status",
+	environmentBuildStatusValues,
+);
+export const environmentBuildTrigger = pgEnum(
+	"environment_build_trigger",
+	environmentBuildTriggerValues,
+);
+export const environmentBuildKind = pgEnum(
+	"environment_build_kind",
+	environmentBuildKindValues,
 );
 export const v2ClientType = pgEnum("v2_client_type", v2ClientTypeValues);
 export const v2UsersHostRole = pgEnum(
@@ -638,6 +655,67 @@ export const dealRedemptions = pgTable(
 export type InsertDealRedemption = typeof dealRedemptions.$inferInsert;
 export type SelectDealRedemption = typeof dealRedemptions.$inferSelect;
 
+export const awsMarketplaceCustomerStatusValues = [
+	"pending",
+	"active",
+	"inactive",
+] as const;
+export type AwsMarketplaceCustomerStatus =
+	(typeof awsMarketplaceCustomerStatusValues)[number];
+
+export const awsMarketplaceCustomers = pgTable(
+	"aws_marketplace_customers",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		licenseArn: text("license_arn").notNull(),
+		awsAccountId: text("aws_account_id").notNull(),
+		customerIdentifier: text("customer_identifier"),
+		productCode: text("product_code").notNull(),
+		agreementId: text("agreement_id"),
+		organizationId: uuid("organization_id").references(() => organizations.id, {
+			onDelete: "set null",
+		}),
+		linkedByUserId: uuid("linked_by_user_id").references(() => users.id, {
+			onDelete: "set null",
+		}),
+		linkedAt: timestamp("linked_at"),
+		claimTokenHash: text("claim_token_hash"),
+		claimExpiresAt: timestamp("claim_expires_at"),
+		status: text()
+			.$type<AwsMarketplaceCustomerStatus>()
+			.notNull()
+			.default("pending"),
+		planId: text("plan_id"),
+		seats: integer(),
+		entitlementExpiresAt: timestamp("entitlement_expires_at"),
+		entitlementsSyncedAt: timestamp("entitlements_synced_at"),
+		createdAt: timestamp("created_at").notNull().defaultNow(),
+		updatedAt: timestamp("updated_at")
+			.notNull()
+			.defaultNow()
+			.$onUpdate(() => new Date()),
+	},
+	(table) => [
+		uniqueIndex("aws_marketplace_customers_license_arn_unique").on(
+			table.licenseArn,
+		),
+		uniqueIndex("aws_marketplace_customers_organization_id_unique")
+			.on(table.organizationId)
+			.where(sql`${table.organizationId} is not null`),
+		uniqueIndex("aws_marketplace_customers_claim_token_hash_unique").on(
+			table.claimTokenHash,
+		),
+		index("aws_marketplace_customers_aws_account_id_idx").on(
+			table.awsAccountId,
+		),
+	],
+);
+
+export type InsertAwsMarketplaceCustomer =
+	typeof awsMarketplaceCustomers.$inferInsert;
+export type SelectAwsMarketplaceCustomer =
+	typeof awsMarketplaceCustomers.$inferSelect;
+
 // Device presence — v1 concept. Tracks per-(user, machine) presence for
 // MCP ownership verification. Untouched by the v2 host consolidation; will
 // be retired when v1 is removed.
@@ -837,6 +915,7 @@ export const environments = pgTable(
 		region: text().notNull().default("sfo1"),
 		/** The sandbox bundle every workspace of this environment boots on: the newest `sandbox_bundles` row at create, moved by every release. */
 		bundleSha: text("bundle_sha").notNull(),
+		version: smallint().notNull().default(1),
 		/**
 		 * The repository a workspace opens on. Its Paradev config is the one
 		 * the box runs. Null only after the repository is removed from GitHub.
@@ -848,6 +927,8 @@ export const environments = pgTable(
 		scope: environmentScope().notNull().default("organization"),
 		/** The size a workspace boots at when its create names none; null means the organization's default. */
 		machineSize: text("machine_size"),
+		/** The `config.toml` its builds and boxes run; null falls back to the primary repository's own file. */
+		config: text(),
 		createdByUserId: uuid("created_by_user_id").references(() => users.id, {
 			onDelete: "set null",
 		}),
@@ -965,6 +1046,58 @@ export const environmentSecrets = pgTable(
 	],
 );
 
+/**
+ * One build of an environment's golden from `[install]`. The running row is
+ * the lock: at most one per environment. A build keeps the newest goldens
+ * and deletes older ones, setting `golden_deleted_at`; a kept one can be
+ * restored.
+ */
+export const environmentBuilds = pgTable(
+	"environment_builds",
+	{
+		id: uuid().primaryKey().defaultRandom(),
+		environmentId: uuid("environment_id")
+			.notNull()
+			.references(() => environments.id, { onDelete: "cascade" }),
+		// No foreign keys to the auth tables: creating one locks a hot parent.
+		organizationId: uuid("organization_id").notNull(),
+		status: environmentBuildStatus().notNull().default("running"),
+		trigger: environmentBuildTrigger().notNull(),
+		kind: environmentBuildKind().notNull(),
+		repositoryIds: uuid("repository_ids").array().notNull(),
+		primaryRepositoryId: uuid("primary_repository_id"),
+		commitSha: text("commit_sha"),
+		goldenRef: text("golden_ref"),
+		/** Vercel's name for the box that becomes the golden, set before it is created; a restarted build names its last box. */
+		providerSandboxId: text("provider_sandbox_id"),
+		/** Vercel session of each box the build made; the provider serves a deleted box's session only by this id. */
+		providerSessionIds: text("provider_session_ids")
+			.array()
+			.notNull()
+			.default([]),
+		workflowRunId: text("workflow_run_id"),
+		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
+		templateDrive: text("template_drive"),
+		templateDeletedAt: timestamp("template_deleted_at", { withTimezone: true }),
+		error: text(),
+		startedAt: timestamp("started_at", { withTimezone: true })
+			.notNull()
+			.defaultNow(),
+		finishedAt: timestamp("finished_at", { withTimezone: true }),
+	},
+	(table) => [
+		index("environment_builds_environment_id_started_at_idx").on(
+			table.environmentId,
+			desc(table.startedAt),
+		),
+		uniqueIndex("environment_builds_one_running_idx")
+			.on(table.environmentId)
+			.where(sql`${table.status} = 'running'`),
+	],
+);
+
+export type SelectEnvironmentBuild = typeof environmentBuilds.$inferSelect;
+
 export const cloudWorkspaces = pgTable(
 	"cloud_workspaces",
 	{
@@ -1016,6 +1149,9 @@ export const cloudWorkspaces = pgTable(
 		}),
 		failureReason: cloudWorkspaceFailureReason("failure_reason"),
 		failedAt: timestamp("failed_at", { withTimezone: true }),
+		/** The workspace's own read-write drive; null on a workspace without one. */
+		workspaceDrive: text("drive_name"),
+		version: smallint().notNull().default(1),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
@@ -1146,6 +1282,15 @@ export const cloudWorkspaceTags = pgTable(
 	],
 );
 
+/** A boot with usage left to finalize or a lock left to give back: the reconcile's open set. */
+export function openBoot(boot: {
+	stoppedAt: AnyPgColumn;
+	finalizedThrough: AnyPgColumn;
+	lockOpen: AnyPgColumn;
+}): SQL {
+	return sql`(${boot.stoppedAt} is null or ${boot.finalizedThrough} is null or ${boot.finalizedThrough} < ${boot.stoppedAt} or ${boot.lockOpen})`;
+}
+
 export const cloudWorkspaceBoots = pgTable(
 	"cloud_workspace_boots",
 	{
@@ -1170,6 +1315,10 @@ export const cloudWorkspaceBoots = pgTable(
 		egressBytes: bigint("egress_bytes", { mode: "number" }),
 		phases: jsonb().$type<CloudWorkspaceBootPhase[]>(),
 		traceId: text("trace_id"),
+		/** Usage rows Autumn accepted that could not be written; the meter's reconcile writes them. */
+		pendingUsageEvents: jsonb("pending_usage_events").$type<
+			PendingUsageEvent[]
+		>(),
 		// No foreign key, like organization_id: the boot keeps who it bills after the user is deleted.
 		createdByUserId: uuid("created_by_user_id"),
 		createdAt: timestamp("created_at", { withTimezone: true })
@@ -1185,11 +1334,12 @@ export const cloudWorkspaceBoots = pgTable(
 			table.cloudWorkspaceId,
 		),
 		index("cloud_workspace_boots_organization_id_idx").on(table.organizationId),
-		index("cloud_workspace_boots_open_idx")
+		index("cloud_workspace_boots_pending_usage_idx")
+			.on(table.id)
+			.where(sql`${table.pendingUsageEvents} is not null`),
+		index("cloud_workspace_boots_open_or_locked_idx")
 			.on(table.startedAt)
-			.where(
-				sql`${table.stoppedAt} is null or ${table.finalizedThrough} is null or ${table.finalizedThrough} < ${table.stoppedAt}`,
-			),
+			.where(openBoot(table)),
 	],
 );
 
@@ -1234,6 +1384,30 @@ export const cloudUsageEvents = pgTable(
 
 export type InsertCloudUsageEvent = typeof cloudUsageEvents.$inferInsert;
 export type SelectCloudUsageEvent = typeof cloudUsageEvents.$inferSelect;
+
+/**
+ * Billed box_gb_minutes events per billing day of sent_at: Vercel's day, Pacific time with daylight saving.
+ * Written only by the trigger cloud_usage_daily on cloud_usage_events, through cloud_usage_daily_apply and
+ * cloud_usage_daily_add. It keys on the boot's vcpus when the event is written, so a boot's vcpus must not
+ * change after its first event.
+ */
+export const cloudUsageDaily = pgTable(
+	"cloud_usage_daily",
+	{
+		organizationId: uuid("organization_id").notNull(),
+		day: date({ mode: "string" }).notNull(),
+		userId: uuid("user_id"),
+		vcpus: integer().notNull(),
+		gbMinutes: numeric("gb_minutes").notNull(),
+		seconds: numeric().notNull(),
+		events: integer().notNull(),
+	},
+	(table) => [
+		unique("cloud_usage_daily_key")
+			.on(table.organizationId, table.day, table.userId, table.vcpus)
+			.nullsNotDistinct(),
+	],
+);
 
 export const cloudWorkspacePullRequests = pgTable(
 	"cloud_workspace_pull_requests",
@@ -2232,6 +2406,7 @@ export const pages = pgTable(
 		watchedByAgent: text("watched_by_agent"),
 		watchState: jsonb("watch_state").$type<PageWatchOwnership>(),
 		watchHeartbeatAt: timestamp("watch_heartbeat_at", { withTimezone: true }),
+		archivedAt: timestamp("archived_at", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
@@ -2421,6 +2596,8 @@ export const attachmentParentKind = pgEnum("attachment_parent_kind", [
 	"project_description",
 	// A file sent in a channel; the parent id is the channel_messages row's.
 	"channel_message",
+	// A file sent in a chat; the parent id is the chats.messages row's.
+	"chats_message",
 ]);
 
 /**

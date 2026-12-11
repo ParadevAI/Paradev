@@ -1,0 +1,155 @@
+---
+title: "コーディングエージェントのスマホアプリ比較 2026：Claude Code、Codexなどをスマートフォンから操作"
+description: "2026年にスマートフォンからコーディングエージェントを実行・確認する方法をすべて比較します。Paradev、ChatGPTのCodex、Cursor、Claude CodeのRemote Control、GitHub Copilot、Amp、Orca、Paseo、T3 Codeを取り上げます。"
+date: 2026-10-13
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - codex-app
+  - cursor
+  - claude-code
+  - github-copilot
+  - amp
+  - orca
+  - paseo
+  - t3-code
+keywords:
+  - coding agent mobile app
+  - claude code on phone
+  - codex mobile
+  - run coding agents from phone
+  - ai coding agent ios app
+  - control coding agents remotely
+  - claude code android
+  - codex android app
+  - coding agent android app
+  - check coding agents from android phone
+---
+
+スマートフォンからコーディングエージェントを実行・確認するなら、Paradevの[iPhone、iPad、Androidアプリ](/mobile)が使えます。追加したすべてのマシンでParadevから実行しているエージェント（Claude Code、Codex、その他のCLIエージェント）を、1つのアプリで表示します。ベンダーのアプリは自社のエージェントを対象としています。Claude CodeにはClaudeアプリのRemote Controlがあり、CodexはChatGPTアプリから使えます。
+
+Androidスマートフォンで、Claude CodeとCodexを確認して返信できるアプリは、Claudeアプリ（Claude Code）、ChatGPTアプリ（Codex）、ParadevのAndroidアプリ（両方に加え、Paradevで実行する他のCLIエージェントにも対応）です。Orca、Paseo、T3 CodeにもAndroidアプリがあります。[Androidのセクション](#which-apps-let-me-check-on-claude-code-and-codex-from-an-android-phone)をご覧ください。
+
+どれか1つを選ぶ必要はありません。Paradevは本物のターミナルで本物の`claude` CLIを実行するため、Paradevで開始したセッションでもClaude CodeのRemote Controlはそのまま使えます。1つのエージェントとそのプッシュ通知にはベンダーのアプリを、複数のエージェントと複数のマシンをまとめて見るにはParadevを使うか、同じセッションで両方を使ってください。
+
+アプリには重要な違いがあります。スマートフォンが**自分のマシン上のエージェント**とやり取りするのか、**ベンダーのクラウド上のエージェント**とやり取りするのか、そして**1社のエージェント**だけに対応するのか、**あらゆるエージェント**に対応するのかです。各情報は2026年10月13日に各ベンダーのドキュメントと変更履歴で確認し、ParadevのRemote Control対応は2026年10月14日に再テストしました。Androidの対応状況は2026年12月7日に再確認しました。
+
+---
+
+## 概要
+
+| アプリ | エージェント | エージェントの実行場所 | スマートフォン |
+|---|---|---|---|
+| **Paradev** | あらゆるCLIエージェント | 自分のマシン（追加した任意のホスト）、自分のLinuxサーバー（BYOC）、またはParadevのクラウドワークスペース | iPhone、iPad、Android |
+| **ChatGPTのCodex** | Codex | 自分のMacまたはWindowsコンピューター、またはOpenAIのクラウド | iOS。Androidからもホストを操作可能 |
+| **Cursor** | Cursorのエージェント | 自分のコンピューター（リモート操作）またはCursorのクラウド | iPhoneとiPad |
+| **Claude Code** | Claude Code | 自分のコンピューター（Remote Control）またはAnthropicのクラウドセッション | iOSおよびAndroid向けClaudeアプリ |
+| **GitHub Copilot** | Copilot | Copilotのクラウドエージェント。CLIセッションの操作も可能 | iOSおよびAndroid向けGitHub Mobile |
+| **Amp** | Amp | Ampのクラウドマシン（orb）または自分のランナー | iPhone、iPad、Android |
+| **Orca、Paseo、T3 Code** | 複数のエージェント | 自分のマシン | iOSとAndroid |
+
+## AndroidスマートフォンからClaude CodeとCodexを確認できるアプリは？
+
+自分のコンピューターで動くエージェントに対応するAndroidアプリは3つあります。ClaudeアプリはRemote ControlでClaude Codeを追跡し、ChatGPTアプリはMacまたはWindowsコンピューター上のCodexを操作し、ParadevのAndroidアプリは両方のエージェントを1つのアプリで表示します。Orca、Paseo、T3 CodeにもAndroidアプリがあり、両方のエージェントに対応しています。
+
+| Androidアプリ | Claude Code | Codex | 必要なもの | 入手先 |
+|---|---|---|---|---|
+| **Paradev** | 対応 | 対応 | リモートアクセスを有効にし、スリープせずオンラインのままにしたコンピューター上のParadev、またはクラウドワークスペース。アプリにはParadev Proが必要で、クラウドワークスペースにはTeamまたはUltraが必要。 | [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) |
+| **Claude** | 対応 | 非対応 | 起動したままのマシンで`claude remote-control`または`/remote-control`で開始したClaude Codeセッション。Pro、Max、Ultra、Team、Enterpriseプランのclaude.aiログインが必要。APIキーでは使えない。 | [Google Play](https://play.google.com/store/apps/details?id=com.anthropic.claude) |
+| **ChatGPT** | 非対応 | 対応 | macOSまたはWindowsのChatGPTデスクトップアプリ。スリープせずオンラインのままで、同じアカウントとワークスペースにサインインし、Codexを利用できること | Android向けChatGPTアプリ |
+| **Orca** | 対応 | 対応 | スマートフォンとペアリングしたOrcaデスクトップアプリ | Google Play、またはGitHub ReleasesのAPK |
+| **Paseo** | 対応 | 対応 | エージェントを実行するマシン上のPaseoデーモン | Google Play |
+| **T3 Code** | 対応 | 対応 | エージェントをインストールしてサインイン済みの、コンピューター上のT3 Code | Google Play |
+
+GitHub MobileとAmpもAndroidで動きますが、対象はCopilotとAmpです。Cursorの変更履歴に記載されているのはiOSアプリだけです。
+
+AndroidからParadevを使う手順：
+
+1. [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile)からParadevをインストールします。Paradev Proが必要です。
+2. コンピューターで、**設定 → リモートアクセス**の**リモートアクセス**を有効にします。
+3. スマートフォンで、同じParadevアカウントでサインインし、同じ組織を選択します。
+4. コンピューターをスリープさせず、オンラインのままにして、Paradevを起動しておきます。
+
+ホームにはワークスペースが一覧表示されます。ワークスペースの黄色の点はエージェントが許可を求めていること、赤はエージェントの実行が失敗したこと、緑はエージェントが完了して作業のレビューができることを示します。ワークスペースを開くとセッションをリアルタイムで追えます。入力、音声入力、写真の添付でエージェントに答えたり、次のプロンプトを送ったりできます。スマートフォンから新しいエージェントを起動したり、行コメント付きで差分をレビューしたり、プルリクエストをマージしたりもできます。[モバイルアプリのドキュメント](https://docs.paradev.com/mobile)をご覧ください。
+
+アプリを開いていないときの返信には、ベンダーのアプリがプッシュ通知を送ります。Claudeは、Remote Controlのタスクが完了したときや判断が必要なときにスマートフォンに通知でき、ChatGPTはCodexのタスクが完了したときや対応が必要なときに通知します。Androidで通知が遅れて届く場合は、Claudeアプリをバッテリーの最適化の対象から外してください。
+
+## 選択肢
+
+### Paradev
+
+Paradevの[iPhone、iPad、Androidアプリ](/mobile)は、[クラウドワークスペース](/cloud)、[Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)で自分が運用するLinuxサーバー、リモートアクセスでホストとして追加した任意のマシンに接続し、そこで動くすべてのエージェントのターミナルと差分を表示します。対象はClaude Code、Codex、Cursorのエージェント、OpenCode、Antigravity CLI、その他のあらゆるCLIエージェントです。プロンプトへの回答、フォローアップの送信、差分のレビューができます。**設定 → ホスト → メンバーを追加**でホストに追加したチームメイトは、自分のスマートフォンからそのホストのワークスペースを開けます。デスクトップでは、各エージェントが専用のワークスペース（専用ブランチ上のGitワークツリー）で動くため、Claude CodeとCodexに同じタスクを並べて実行させ、2つの差分を比較できます（[ガイド](/compare/compare-coding-agents-side-by-side)）。[Proプラン](/pricing)が必要で、iPhoneとiPadではiOS 26またはiPadOS 26以降が必要です。クラウドワークスペースは、自分のコンピューターを接続したままにしなくても使えます。追加したホストはスリープせずオンラインのままにする必要があります。エージェントは自分のサブスクリプションを使い、自分のマシンでは実際の環境も使います。
+
+**向いている用途**：自分のマシンまたはクラウドワークスペースで複数の異なるエージェントを実行し、それらすべてを1つのアプリで確認する。
+
+### ChatGPTアプリのCodex
+
+2026年9月29日のOpenAI DevDay以降、ChatGPTのiOSアプリは、ChatGPTデスクトップアプリを実行しているMacまたはWindowsコンピューターとペアリングできます。スマートフォンから、そのコンピューターまたはクラウドでCodexのタスクを開始し、指示を出し、操作を承認し、差分とテスト結果をレビューできます。Androidスマートフォンからもホストを操作できます。コンピューターはスリープさせずにおく必要があります。
+
+**向いている用途**：スマートフォンから自分のコンピューター上のCodexを動かしたいCodexユーザー。
+
+### Cursor
+
+2026年10月6日以降、CursorのiOSアプリはデスクトップとペアリングし、コンピューターで動いているエージェントを表示して返信できます。コンピューターは起動したままにする必要があります。Cursorのクラウドエージェント向けには、iPhoneとiPadで受信トレイとPRのフルレビューが使えます。
+
+**向いている用途**：ローカルとクラウドの両方のエージェントを使うCursorユーザー。
+
+### Claude Code
+
+Claude Codeには、コンピューター上のセッション向けのRemote Controlと、Anthropicの環境で動くクラウドセッションがあります。Remote ControlはParadev内のClaude Codeセッションでも使えます。ワークスペースのターミナルで`/remote-control`と入力してください。APIキーではなく、Pro、Max、Ultra、Team、Enterpriseプランのclaude.aiログインが必要です。iOSとAndroidのClaudeアプリのどちらからも接続できます。Anthropicの[Remote Controlのドキュメント](https://code.claude.com/docs/en/remote-control)をご覧ください。
+
+**向いている用途**：最初から最後までAnthropic自身のツールを使いたいClaude Codeユーザー。
+
+### GitHub Copilot
+
+GitHub.comまたはGitHub MobileからCopilot CLIのセッションを操作でき、`/delegate`でCopilotのクラウドエージェントに作業を渡せます。
+
+**向いている用途**：GitHubで作業するチーム。
+
+### Amp
+
+Ampのスレッドは、ターミナルUI、Web、デスクトップアプリ、iPhone、iPad、Androidアプリの間で引き継がれます。「orb」と呼ばれるクラウドマシンは、ノートパソコンを閉じたあとも作業を続けます。
+
+**向いている用途**：管理されたクラウドマシンを使いたいAmpユーザー。
+
+### Orca、Paseo、T3 Code
+
+これらのエージェントワークスペースはいずれも、自分のマシン上のエージェントに接続するiOSアプリとAndroidアプリを提供しています。Orcaは無料でMITライセンスの開発環境、Paseoはセルフホスト型でApache-2.0のデーモン、T3 CodeはWebアプリも備えたMITライセンスの操作画面です。
+
+[ParadevとOrcaの比較](/compare/superset-vs-orca)、[ParadevとPaseoの比較](/compare/superset-vs-paseo)、[ParadevとT3 Codeの比較](/compare/superset-vs-t3-code)をご覧ください。
+
+## 選び方
+
+- **1社のエージェントだけを使う場合**：そのベンダーのアプリを使ってください。CodexユーザーにはChatGPTアプリ、CursorユーザーにはCursorのアプリがあります。ParadevでClaude Codeを実行している場合も、そのセッションでRemote Controlを使えます。
+- **複数の異なるエージェントを使う場合**：Paradevのようにモバイルアプリを備えたワークスペースを使えば、Claude Code、Codex、その他のエージェントを1つのアプリで扱えます。
+- **Androidの場合**：ClaudeアプリはClaude Code、ChatGPTアプリはCodexに対応し、[Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile)のParadev Androidアプリは両方を1つのアプリで扱えます。Orca、Paseo、T3 CodeにもAndroidアプリがあります。[Androidの表](#which-apps-let-me-check-on-claude-code-and-codex-from-an-android-phone)をご覧ください。
+
+## エージェントに接続できる状態を保つ
+
+自分のマシンでエージェントを動かす選択肢はすべて、そのマシンをスリープさせずオンラインのままにしておく必要があります。常時稼働させるには、Mac miniやLinuxサーバーなどの専用マシンでエージェントを動かしてください。Paradevでは、スタンドアロンのCLIからホストサービスを実行すると、デスクトップアプリを閉じていても接続できる状態を保てます。[Keep Agents Running](https://docs.paradev.com/keep-agents-running)をご覧ください。[Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)で自分のクラウドアカウントのLinuxサーバーでParadevのホストを動かすことも、自分のコンピューターを接続しておく必要のないParadevのクラウドワークスペースを使うこともできます。
+
+## よくある質問
+
+### スマートフォンからClaude Codeを実行できますか？
+
+はい。Claude Codeには、コンピューター上のセッション向けのRemote Controlがあります。ParadevのiPhone、iPad、Androidアプリでも、追加した任意のホストやクラウドワークスペースで動くClaude Codeのセッションを、他のエージェントと並べて表示できます。
+
+### Claude CodeのRemote ControlとParadevのモバイルアプリを同じセッションで使えますか？
+
+はい。ParadevのワークスペースでClaude Codeを起動し、`/remote-control`と入力してください。Claudeアプリはそのセッションを追跡し、Paradevのモバイルアプリは同じターミナルを他のエージェントと並べて表示します。ターミナルは開いたままにしてください。最後のペインを閉じるとセッションが終了します。
+
+### AndroidスマートフォンからClaude CodeとCodexを確認して返信できるアプリは？
+
+Android向けClaudeアプリは、Remote Controlを通じてコンピューター上のClaude Codeセッションを追跡します。Android向けChatGPTアプリは、ChatGPTデスクトップアプリを実行しているMacまたはWindowsコンピューター上のCodexを操作します。Google Playで入手でき、Paradev Proプランで使えるParadevのAndroidアプリは、両方のエージェントを1つのアプリで表示します。コンピューターでリモートアクセスを有効にし、スマートフォンで同じアカウントにサインインして、ワークスペースを開くとセッションを読んで返信できます。Orca、Paseo、T3 CodeにもAndroidアプリがあります。
+
+### スマートフォンから自分のコンピューター上のCodexを操作できますか？
+
+はい。2026年9月29日以降、ChatGPTのiOSアプリは、ChatGPTデスクトップアプリを実行しているMacまたはWindowsコンピューターとペアリングし、そのコンピューターでCodexのタスクを開始、操作、レビューできます。
+
+### すべてのコーディングエージェントに使える1つのアプリはありますか？
+
+Paradevのように、あらゆるエージェントを実行できるワークスペースなら、すべてのエージェントを1つのモバイルアプリで扱えます。ベンダーのアプリは自社のエージェントにしか対応していません。
+
+### エージェントはスマートフォン上で動くのですか？
+
+いいえ。ここで紹介したどの選択肢でも、エージェントはコンピューターまたはクラウドで動き、スマートフォンはリモコンとレビュー用の画面になります。

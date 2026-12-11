@@ -1,0 +1,1 @@
+export { CloudWorkspaceFilesGoneBanner } from "./CloudWorkspaceFilesGoneBanner";

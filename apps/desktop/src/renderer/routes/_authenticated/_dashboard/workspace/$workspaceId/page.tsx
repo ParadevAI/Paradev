@@ -30,11 +30,11 @@ import {
 	parseSubagentSearch,
 	readSubagentSearch,
 } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { getNotificationSourcesForTab } from "renderer/stores/notifications";
 import { useRightPaneAreaEnabled } from "renderer/stores/right-pane-area";
 import { useWorkspaceSidebarStore } from "renderer/stores/workspace-sidebar-state";
 import { useStore } from "zustand";
-import { usePendingCloudLaunchPane } from "../hooks/usePendingCloudLaunchPane";
 import { useWorkspace } from "../providers/WorkspaceProvider";
 import { AddTabMenu } from "./components/AddTabMenu";
 import { ChangesControl } from "./components/ChangesControl";
@@ -66,7 +66,6 @@ import {
 } from "./components/WorkspaceSplitLayout";
 import { WorkspaceToolbar } from "./components/WorkspaceToolbar";
 import { useAgentSessionLauncher } from "./hooks/useAgentSessionLauncher";
-import { useAutoAdoptBackgroundSessions } from "./hooks/useAutoAdoptBackgroundSessions";
 import { useCloseRightPaneAreaWhenEmpty } from "./hooks/useCloseRightPaneAreaWhenEmpty";
 import { useConsumeAutomationRunLink } from "./hooks/useConsumeAutomationRunLink";
 import { useConsumeOpenUrlRequest } from "./hooks/useConsumeOpenUrlRequest";
@@ -84,13 +83,14 @@ import { renderBrowserTabIcon } from "./hooks/usePaneRegistry/components/Browser
 import { browserRuntimeRegistry } from "./hooks/usePaneRegistry/components/BrowserPane/browserRuntimeRegistry";
 import { usePresetExecution } from "./hooks/usePresetExecution";
 import { usePullRequestPaneIntentOpener } from "./hooks/usePullRequestPaneIntentOpener";
+import { useReconcileAgentTabs } from "./hooks/useReconcileAgentTabs";
 import { useRestoreExpandedPaneArea } from "./hooks/useRestoreExpandedPaneArea";
 import { useRightSidebarHotkeys } from "./hooks/useRightSidebarHotkeys";
 import { useRunPendingChatHandoff } from "./hooks/useRunPendingChatHandoff";
 import { useRunWorkspaceCreationPresets } from "./hooks/useRunWorkspaceCreationPresets";
 import { useShellInteractionPassthrough } from "./hooks/useShellInteractionPassthrough";
-import { useSyncChatSessionTabs } from "./hooks/useSyncChatSessionTabs";
 import { useTabCloseGuard } from "./hooks/useTabCloseGuard";
+import { useTabSessionNames } from "./hooks/useTabSessionNames";
 import { useTerminalLauncher } from "./hooks/useTerminalLauncher";
 import { useWorkspaceFileNavigation } from "./hooks/useWorkspaceFileNavigation";
 import { useWorkspaceHotkeys } from "./hooks/useWorkspaceHotkeys";
@@ -119,8 +119,9 @@ import { openSubagentPaneInStore } from "./utils/openSubagentPaneInStore";
 import type { WorkspaceUrlOpenTarget } from "./utils/openUrlInWorkspace";
 
 const QUICK_OPEN_SEARCH_LIMIT = 50;
+const CENTER_KEPT_TABS = 2;
 
-const relayoutBrowserPanes = () => browserRuntimeRegistry.relayout();
+const browserPaneHold = browserRuntimeRegistry.createHold();
 
 const defaultRightPaneAreaWidth = (containerWidth: number) =>
 	Math.round(containerWidth * 0.4);
@@ -168,17 +169,19 @@ export const Route = createFileRoute(
 
 function WorkspacePage() {
 	const { workspace } = useWorkspace();
-	const pendingCloudLaunch = usePendingCloudLaunchPane(workspace.id);
+	const isCloud = useSandboxAccess().targets.some(
+		(target) => target.workspaceId === workspace.id,
+	);
 	const workspaceStatusQuery = workspaceTrpc.workspace.get.useQuery(
 		{ id: workspace.id },
 		{
-			enabled: !pendingCloudLaunch,
+			enabled: !isCloud,
 			staleTime: 0,
 			refetchOnWindowFocus: true,
 		},
 	);
 
-	if (isWorktreeMissing(workspaceStatusQuery, !!pendingCloudLaunch)) {
+	if (isWorktreeMissing(workspaceStatusQuery, isCloud)) {
 		return (
 			<StateScreenShell>
 				<WorkspaceMissingWorktreeState
@@ -365,18 +368,13 @@ function WorkspaceContent() {
 		executePreset,
 		resolvePresetCommands,
 	});
-	useAutoAdoptBackgroundSessions({
+	useReconcileAgentTabs({
 		store,
 		linkedStores: linkedPaneStores,
 		workspaceId,
 		isLayoutReady: isLayoutReady && isRightLayoutReady,
 	});
-	useSyncChatSessionTabs({
-		store,
-		linkedStores: linkedPaneStores,
-		workspaceId,
-		isLayoutReady: isLayoutReady && isRightLayoutReady,
-	});
+	const onTabRenamed = useTabSessionNames({ workspaceId });
 	useConsumeOpenUrlRequest({
 		viewer: viewerTarget,
 		url: openUrl,
@@ -712,7 +710,7 @@ function WorkspaceContent() {
 									onWidthChange: setRightSidebarWidth,
 								})}
 						onResizingChange={onSidebarResizeDragging}
-						onLayoutFrame={relayoutBrowserPanes}
+						hold={browserPaneHold}
 						keepMounted={isRightPaneAreaEnabled}
 						sidePanelClassName={
 							isParadevShell ? "border-l-0 pl-1.5" : undefined
@@ -768,11 +766,13 @@ function WorkspaceContent() {
 										appearance={isParadevShell ? "cards" : "default"}
 										flush={isParadevShell}
 										isFocused={!isRightAreaFocused}
+										keepAliveTabs={CENTER_KEPT_TABS}
 										registry={paneRegistry}
 										paneActions={defaultPaneActions}
 										contextMenuActions={centerContextMenuActions}
 										onPaneError={reportRendererError}
 										renderTabIcon={renderBrowserTabIcon}
+										onTabRenamed={onTabRenamed}
 										renderTabAccessory={(tab) => (
 											<NotificationStatusIndicator
 												sources={getNotificationSourcesForTab(tab)}

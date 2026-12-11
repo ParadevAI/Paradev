@@ -1,3 +1,9 @@
+# SUPERSET_* wins so existing overrides keep working; PARADEV_* fills in when it is unset.
+SUPERSET_TERMINAL_ID="${SUPERSET_TERMINAL_ID:-${PARADEV_TERMINAL_ID:-}}"
+SUPERSET_TAB_ID="${SUPERSET_TAB_ID:-${PARADEV_TAB_ID:-}}"
+SUPERSET_PANE_ID="${SUPERSET_PANE_ID:-${PARADEV_PANE_ID:-}}"
+SUPERSET_WORKSPACE_PATH="${SUPERSET_WORKSPACE_PATH:-${PARADEV_WORKSPACE_PATH:-}}"
+SUPERSET_ENV="${SUPERSET_ENV:-${PARADEV_ENV:-}}"
 # The wrapper uses Codex's process-scoped TUI session log for Start/permission
 # events. Avoid tailing global rollout files: concurrent Codex sessions share
 # that directory.
@@ -41,6 +47,34 @@ _superset_configure_project_trust() {
 }
 
 _superset_configure_project_trust
+
+# The box firewall rewrites headers and breaks WebSocket upgrades, so stay on HTTP.
+_superset_configure_router() {
+  [ -n "${SUPERSET_HOME_DIR:-}" ] && [ -n "${SUPERSET_ORGANIZATION_ID:-}" ] && [ -z "${OPENAI_BASE_URL:-}" ] || return 0
+  [ -n "${SUPERSET_SANDBOX_WORKSPACE_ID:-}" ] || [ -x "{{SUPERSET_BIN}}" ] || return 0
+  [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-codex" ] || return 0
+  # The user's own provider stays.
+  grep -qsE '^[[:space:]]*model_provider[[:space:]]*=' "${CODEX_HOME:-$HOME/.codex}/config.toml" && return 0
+  local _superset_router_file="$SUPERSET_HOME_DIR/state/agent-router-codex-$SUPERSET_ORGANIZATION_ID"
+  local _superset_router_url
+  _superset_router_url="$(cat "$_superset_router_file" 2>/dev/null)"
+  [ -n "$_superset_router_url" ] || return 0
+
+  local _superset_router_headers=",http_headers={\"x-superset-organization-id\"=\"$(_superset_toml_escape "$SUPERSET_ORGANIZATION_ID")\"}"
+  local _superset_router_auth
+  if [ -n "${SUPERSET_SANDBOX_WORKSPACE_ID:-}" ]; then
+    _superset_router_auth=",experimental_bearer_token=\"{{ROUTER_PLACEHOLDER}}\""
+  else
+    _superset_router_auth=",auth={command=\"$(_superset_toml_escape "{{SUPERSET_BIN}}")\",args=[\"auth\",\"token\"],refresh_interval_ms=600000}"
+  fi
+  _superset_codex_args+=(
+    "-c" "model_provider=\"paradev-router\""
+    "-c" "model_providers.paradev-router={name=\"Paradev router\",base_url=\"$(_superset_toml_escape "$_superset_router_url")/codex\",wire_api=\"responses\",supports_websockets=false,requires_openai_auth=false$_superset_router_headers$_superset_router_auth}"
+  )
+  _superset_debug "routing Codex through $_superset_router_url"
+}
+
+_superset_configure_router
 
 _superset_child_pids_for() {
   if command -v pgrep >/dev/null 2>&1; then

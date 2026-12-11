@@ -1,0 +1,148 @@
+---
+title: "Claude Codeを使えるおすすめのオープンソースアプリ 2026年版"
+description: "Claude Codeを動かせるオープンソースのアプリ、GUI、エディタを比較します。Zed、OpenHands Agent Canvas、Neovim、Emdash、cmux、Nimbalyst、Happy、opcode、Paradevのライセンス、対応プラットフォーム、Claude Codeの動かし方、選び方をまとめました。"
+date: 2026-12-08
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - zed
+  - openhands
+  - neovim
+  - emdash
+  - cmux
+  - nimbalyst
+  - happy
+  - opcode
+  - vibe-kanban
+  - conductor
+keywords:
+  - best open source app for claude code
+  - best app for claude code
+  - best gui for claude code
+  - open source claude code gui
+  - open source claude code desktop client
+  - claude code without terminal
+  - open source alternative to conductor
+  - claude code neovim
+  - claude code zed
+---
+
+Claude Codeに最適なオープンソースアプリは、同時に動かすセッションの数で決まります。エディタの中で1つのセッションを使うなら、Claude Codeを外部エージェントとして実行するZed（GPL-3.0-or-later）か、claudecode.nvimプラグイン（MIT）を入れたNeovimを使ってください。多数のClaude Codeセッションを並列で動かし、それぞれを専用ブランチで実行して差分をレビューするなら、ワークスペースアプリを使います。Paradev（MIT）はスマートフォンからも操作でき、Emdash Classic（Apache-2.0）はWindowsで動き、Nimbalyst（MIT）はビジュアルエディタを備えています。macOSでエージェント向けに作られたターミナルを使うなら、cmux（GPL-3.0-or-later）です。Claude Code自体はプロプライエタリで、オープンソースなのはそれを動かすアプリのほうです。
+
+このガイドはParadevが公開しています。他のツールに関する情報は、2026年12月8日時点の各ベンダーのサイト、ドキュメント、リポジトリに基づいています。
+
+---
+
+## Claude Codeはオープンソースですか？
+
+いいえ。Anthropicの`claude-code`リポジトリにある[LICENSE.md](https://github.com/anthropics/claude-code/blob/main/LICENSE.md)には「All rights reserved」と書かれており、AnthropicのCommercial Terms of Serviceを参照するよう示しています。公開リポジトリにあるのはドキュメント、プラグイン、Issueです。このページで紹介するアプリはすべて、CLIまたはClaude Agent SDKを通じて、自分のClaudeサブスクリプションまたはAPIキーでClaude Codeを動かします。そのため、モデルの料金はAnthropicに支払います。オープンソースなのはアプリで、中で動くエージェントはオープンソースではありません。
+
+Anthropic自身が提供する環境は、CLI、デスクトップアプリ、VS CodeとJetBrainsの拡張機能、Web、Claudeモバイルアプリです（[概要](https://code.claude.com/docs/en/overview)）。いずれもオープンソースではありません。[デスクトップアプリ](https://code.claude.com/docs/en/desktop)はmacOSとWindowsで動き、Linux版はベータです。
+
+## Claude Codeを動かせるオープンソースアプリは？
+
+| アプリ | 種類 | Claude Codeの動かし方 | ライセンス | プラットフォーム | 並列セッション |
+| --- | --- | --- | --- | --- | --- |
+| [Zed](https://zed.dev) | エディタ | Claude Agentアダプター経由で、ACPの外部エージェントとして実行 | [GPL-3.0-or-later、一部Apache-2.0](https://github.com/zed-industries/zed/blob/main/LICENSE-GPL) | macOS、Windows、Linux | スレッド単位。スレッドごとのワークツリーも選択可能 |
+| [OpenHands Agent Canvas](https://github.com/OpenHands/OpenHands) | セルフホスト型のエージェント管理センター | OpenHandsエージェントと並ぶACPエージェント | [MIT](https://github.com/OpenHands/OpenHands/blob/main/LICENSE) | ローカルまたはリモートサーバー上のブラウザUI | 対応（複数のバックエンドにまたがる） |
+| [Neovim + claudecode.nvim](https://github.com/coder/claudecode.nvim) | エディタプラグイン | 分割ウィンドウでClaude Code CLIを実行し、公式のIDE拡張機能と同じ方法で接続 | [MIT](https://github.com/coder/claudecode.nvim/blob/main/LICENSE)（Neovim本体：[Apache-2.0およびVim](https://github.com/neovim/neovim/blob/master/LICENSE.txt)） | Neovimが動く環境すべて | エディタごとに1セッション |
+| [Emdash Classic](https://github.com/generalaction/emdash) | デスクトップワークスペース | タスクごとに専用のGitワークツリーでCLIを実行 | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md) | macOS、Windows、Linux | 対応 |
+| [cmux](https://github.com/manaflow-ai/cmux) | エージェント向けターミナル | タブと分割ペインでCLIを実行 | [GPL-3.0-or-later、サーバーコードはBUSL-1.1](https://github.com/manaflow-ai/cmux/blob/main/LICENSE) | macOS。iOSアプリはTestFlightでベータ版 | 多数のペイン。分離は自分で管理 |
+| [Nimbalyst](https://github.com/nimbalyst/nimbalyst) | ビジュアルワークスペース | 自分のClaude CodeサブスクリプションまたはAPIキーで実行。セッションごとのワークツリーも選択可能 | [MIT](https://github.com/nimbalyst/nimbalyst/blob/main/LICENSE) | macOS、Windows、Linux。iOSコンパニオンアプリ | 対応 |
+| [Happy](https://github.com/slopus/happy) | モバイルとデスクトップのクライアント | 自分のコンピューター上のClaude Code CLIをラップ | [MIT](https://github.com/slopus/happy/blob/main/LICENSE) | iOS、Android、Web。デスクトップ版はmacOS、Windows、Linux | 対応 |
+| [opcode](https://github.com/winfunc/opcode) | デスクトップGUI | 自分のClaude Codeセッションとプロジェクトを扱うGUI | [AGPL-3.0](https://github.com/winfunc/opcode/blob/main/LICENSE) | macOS、Windows、Linux | セッション一覧。ワークツリーなし |
+| [Paradev](https://github.com/ParadevAI/Paradev) | デスクトップワークスペース | タスクごとのGitワークツリーで、ターミナルのCLIとして、またはACP経由のチャットとして実行 | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | macOS、Linux（試験版）。iPhone、iPad、Android | 対応 |
+
+## 各アプリはClaude Codeをどう扱うのか？
+
+### Zed
+
+ZedはRustで書かれた高速なエディタです。Claude Codeを[外部エージェント](https://zed.dev/docs/ai/external-agents)として実行します。ACPレジストリからClaude Agentを追加し、APIキーまたはClaude Codeでサインインします。アダプターは[claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp)（Apache-2.0）です。Zedの[Parallel Agents](https://zed.dev/docs/ai/parallel-agents)サイドバーには複数のスレッドを置け、それぞれが専用のエージェントを持ちます。Zedのドキュメントでは、2つのスレッドが同じファイルを編集する可能性がある場合、新しいGitワークツリーでスレッドを開始するよう案内しています。編集はハンク単位で表示され、受け入れるか却下するかを選べます。Personalプランは、自分のキーまたは外部エージェントを使う場合は無料です（[料金](https://zed.dev/pricing)）。
+
+**向いている人**：普段コードを書いているエディタの中で、1つまたは少数のClaude Codeセッションを使いたい開発者。デスクトップOSは問いません。
+
+### OpenHands Agent Canvas
+
+OpenHandsのリポジトリには現在Agent Canvasが含まれており、READMEでは「the self-hosted developer control center for coding agents and automations」と説明されています。デフォルトではOpenHandsエージェントを実行し、[ACP](https://docs.openhands.dev/openhands/usage/agent-canvas/acp-agents)経由でClaude Code、Codex、Geminiなどのエージェントも実行します。npmまたはDockerでインストールし、ブラウザで開きます。エージェントはノートパソコン、Docker、VM、OpenHands Cloudのいずれでも動かせます。オートメーションはスケジュール実行のほか、Slack、GitHub、LinearのWebhookから起動できます。
+
+**向いている人**：エージェントが動き続けるセルフホスト型のサーバーを、スケジュールやWebhookで起動したいチーム。
+
+### Neovim + claudecode.nvim
+
+[claudecode.nvim](https://github.com/coder/claudecode.nvim)は、Coderが開発したLuaだけで書かれたプラグインです。READMEによると、AnthropicのVS CodeおよびJetBrains拡張機能と同じWebSocket MCPプロトコルを実装しています。そのため、Neovimの分割ウィンドウで動くClaude Codeは選択範囲を認識し、差分をNeovimで開きます。最新リリースは2026年11月です。古いプラグインのgreggh/claude-code.nvimは、ターミナルウィンドウでClaude Codeの表示を切り替えるもので、2026年2月以降コミットがありません。
+
+**向いている人**：普段からNeovimを使い、1度に1つのセッションを動かすターミナル中心の開発者。
+
+### Emdash Classic
+
+Emdash Classicは、タスクごとのエージェントを専用のGitワークツリーで、ローカルまたはSSH経由で実行するオープンソースのデスクトップアプリです。[ドキュメント](https://emdash.com/docs)には、34種類のCLIエージェント、Linear、Jira、GitHubなどからのIssue取り込み、プロンプトをスケジュール実行する[オートメーション](https://emdash.com/docs/automations)が記載されています。[Emdashのサイト](https://emdash.com)では、Classicは「still gets fixes, but new development has moved to Emdash 2.0」と説明されています。Emdash 2.0は、アーリーアクセス中のチーム向けクラウド製品です。
+
+**向いている人**：WindowsまたはLinuxでワークツリーを使った並列セッションを動かし、多くのIssueトラッカーと連携したい開発者。
+
+### cmux
+
+[cmux](https://github.com/manaflow-ai/cmux)は、libghosttyをベースにしたmacOSネイティブのターミナルです。多数のエージェントセッションを縦タブと分割ペインで表示し、対応が必要なペインを光らせて知らせます。スクリプトで操作できるブラウザとSSHワークスペースも備えています。セッションごとにワークツリーを作る機能はありません。アプリは無料で、[有料プラン](https://cmux.com/pricing)ではLinuxのクラウドVMとiOSアプリが追加されます。
+
+**向いている人**：多数のエージェントを見守るためのターミナルを求め、ブランチは自分で管理するmacOSユーザー。
+
+### Nimbalyst
+
+[Nimbalyst](https://nimbalyst.com)はCrystalの後継で、Crystalは2026年2月に開発者によって非推奨になりました。Markdown、モックアップ、Mermaid、コード向けのビジュアルエディタ、赤と緑で表示する差分レビュー、それぞれ専用のGitワークツリーで動く並列セッションを備えたデスクトップワークスペースです。Claude CodeとCodexを実行でき、OpenCodeとGitHub Copilotはアルファ版で対応しています。iOSのコンパニオンアプリもあります。
+
+**向いている人**：コードだけでなく、ドキュメント、計画、モックアップもエージェントと一緒に作る開発者。
+
+### Happy
+
+[Happy](https://happy.engineering)は、コンピューター上のClaude Code、Codex、その他のエージェントをラップし、同じセッションをスマートフォンでも使えるようにします。READMEでは、iOS、Android、Web向けのエンドツーエンド暗号化されたモバイルアプリと、デスクトップアプリが説明されています。サインインには、すでに契約しているClaudeサブスクリプションを使います。
+
+**向いている人**：主にスマートフォンからClaude Codeに返信したい人。
+
+### opcode
+
+[opcode](https://github.com/winfunc/opcode)（旧名Claudia）は、Tauri製のデスクトップアプリです。Claude Codeのプロジェクトとセッションの一覧表示、カスタムエージェントの作成、使用量の追跡ができます。最後のリリースは2025年8月のv0.2.0で、最後のコミットは2026年11月です。
+
+**向いている人**：Claude Codeセッションの履歴を視覚的に見たい人。リリースの間隔が長くても気にならない場合に向いています。
+
+### Paradev
+
+[Paradev](/compare/what-is-paradev)は、タスクごとにワークスペースを用意します。ワークスペースは専用ブランチ上のGitワークツリーで、ターミナル、差分ビューアー、プルリクエストが同じウィンドウにまとまっています。Claude Codeはターミナルで動かすことも、ACP経由の[チャット](https://docs.paradev.com/chat)として動かしてツール呼び出しをクリックで承認することもでき、1つの切り替えで同じセッションを両者の間で移動できます。Workspacesボードは、すべてのセッションをIdle、Working、Needs attention、Finished · unread、In review、Merged、Deletedに分類します。有料プランでは、iPhone、iPad、Androidアプリが追加され、Remote Accessまたはクラウドワークスペースを通じて同じワークスペースを開けます。Freeプランは1ユーザー向けで、ローカルワークスペース、デスクトップアプリ、`paradev` CLIが使えます。
+
+**向いている人**：複数のClaude Codeセッションを同時に動かし、それぞれの差分をレビューして、スマートフォンからもエージェントに返信したい開発者やチーム。
+
+## どのオープンソースアプリを選べばよいですか？
+
+- **エディタの中で1つのセッション**：ZedまたはNeovim + claudecode.nvim。どちらも、編集中のコードのすぐそばでClaude Codeを使えます。
+- **1つのリポジトリで多数の並列セッション**：Paradev、Emdash Classic、Nimbalyst。いずれもセッションごとに専用のワークツリーとレビュー用の差分を用意します。プルリクエストのレビューとスマートフォンからの操作ならParadev、WindowsならEmdash Classic、ビジュアルエディタならNimbalystを選んでください。
+- **ターミナル中心**：多数のペインを使うならmacOSのcmux、1つのセッションならNeovim。ターミナルの上でワークツリーを使う方法は、[AIエージェントのためのGitワークツリー](/compare/git-worktrees-for-ai-agents)をご覧ください。
+- **スマートフォンからの操作**：Paradevは有料プランで、ワークスペース、差分、エージェントをiPhone、iPad、Androidで開けます。Happyは、コンピューター上のセッションに接続する無料でMITライセンスのスマートフォン向けクライアントです。[コーディングエージェントのモバイルアプリ](/compare/coding-agent-mobile-apps)をご覧ください。
+- **オートメーション付きのセルフホスト型サーバー**：OpenHands Agent Canvas。
+
+## Conductor、Vibe Kanban、Crystalはどうなのか？
+
+- **Conductor**は、Mac上とConductor CloudでClaude CodeとCodexを並列のワークツリーで実行します。クローズドソースで、現在フッターには「Conductor from Meta」と表示されています（[サイト](https://www.conductor.build)）。多くのオープンソースの選択肢が比較対象にするクローズドソースのアプリです。[Conductorの代替](/compare/conductor-alternative)をご覧ください。
+- **Vibe Kanban**はApache-2.0ですが、[README](https://github.com/BloopAI/vibe-kanban)によると提供終了に向かっています。bloopは2026年4月に事業を終了し、プロジェクトをコミュニティに引き渡しました。
+- **Crystal**は現在、上で紹介したNimbalystになっています。
+
+この分野のY Combinator企業については、[コーディングエージェントのツールを作るYC企業](/compare/yc-companies-building-coding-agent-tools)をご覧ください。クローズドソースのエディタとAnthropic自身の環境については[Claude Codeに最適なIDE](/compare/best-ide-for-claude-code)を、あらゆるエージェントを動かせるエディタについては[AIコーディングエージェントに最適なIDE](/compare/best-ide-for-ai-agents)をご覧ください。
+
+## よくある質問
+
+### Claude Codeに最適なアプリは？
+
+1つのセッションなら、Claude Code CLIまたはAnthropicのVS CodeおよびJetBrains拡張機能です。オープンソースのエディタならZedです。多数のセッションを並列で動かしてレビューするなら、ParadevやEmdash Classicのようなワークツリー型のワークスペースです。
+
+### Claude Codeに最適なGUIは？
+
+用途によって異なります。1つのセッションなら、オープンソースのエディタGUIとしてはZedが最適です。Paradev、Emdash Classic、Nimbalystは、多数のセッションを別々のワークツリーで動かすデスクトップGUIです。Anthropic自身のClaudeデスクトップアプリもGUIですが、オープンソースではありません。
+
+### ターミナルを使わずにClaude Codeを使えますか？
+
+はい。Anthropicのデスクトップアプリ、Webアプリ、IDE拡張機能は、ターミナルなしでClaude Codeを動かします。オープンソースのアプリでは、ZedとOpenHands Agent CanvasがACPエージェントとして実行し、Paradevのチャット画面はClaude Codeのセッションをチャットとして表示して、操作をクリックで承認できます。Paradevのチャットを使う場合も、CLIはインストールしておく必要があります。
+
+### オープンソースのClaude Codeデスクトップクライアントはありますか？
+
+はい。Paradev（MIT）、Emdash Classic（Apache-2.0）、Nimbalyst（MIT）、opcode（AGPL-3.0）、Happy（MIT）は、自分のClaudeサブスクリプションまたはAPIキーでClaude Codeを動かすオープンソースのデスクトップアプリです。Claude Code自体はプロプライエタリのままです。
+
+### Conductorのオープンソースの代替は？
+
+最も近いのはParadev（MIT）とEmdash Classic（Apache-2.0）です。どちらも各エージェントを専用のGitワークツリーで実行し、レビュー用の差分を用意します。Paradevはスマートフォンアプリを備え、プルリクエストのレビューコメントをエージェントに送れます。Emdash ClassicにはWindows版があります。Paradevには[Conductorからの移行](https://docs.paradev.com/migrate-from-conductor)ガイドがあります。

@@ -1,7 +1,7 @@
 import { CLIError } from "./errors";
 import type { ProcessedBuilderConfig } from "./option";
 
-const AGENT_ENV_VARS = [
+export const AGENT_ENV_VARS = [
 	"CLAUDE_CODE",
 	"CLAUDECODE",
 	"CLAUDE_CODE_ENTRYPOINT",
@@ -129,7 +129,7 @@ export function parseArgv(
 		}
 
 		// --flag value or -f value
-		if (arg.startsWith("-")) {
+		if (arg.startsWith("-") && arg !== "-") {
 			const entry = optionsByFlag.get(arg);
 			if (!entry) {
 				throw new CLIError(`Unknown option: ${arg}`);

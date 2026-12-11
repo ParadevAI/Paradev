@@ -86,7 +86,7 @@ export function ImageView({
 			<div
 				className={cn(
 					"group/image relative inline-block max-w-full",
-					selected && isEditable && "rounded-md ring-2 ring-primary/60",
+					selected && isEditable && "opacity-75",
 				)}
 			>
 				<img

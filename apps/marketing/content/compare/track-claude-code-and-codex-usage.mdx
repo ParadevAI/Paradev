@@ -1,0 +1,120 @@
+---
+title: "How to Track Claude Code and Codex Usage and Limits in One Place (2026)"
+description: "See Claude Code and Codex limits and token use in one place: what /usage and /status show, the Paradev Usage page, and ccusage."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+keywords:
+  - track claude code and codex usage
+  - claude code usage limits
+  - codex usage limits
+  - claude code codex usage in one place
+  - claude code 5 hour limit tracker
+  - codex weekly limit check
+  - ccusage codex
+  - coding agent token usage dashboard
+---
+
+To track Claude Code and Codex limits in one place, use a tool that reads both subscriptions' quota windows and both agents' local session logs. [Paradev](https://paradev.com) has a **Usage** page that shows the official subscription quota for every Claude Code and Codex login on your machine, one meter per window with the time until reset, refreshed every 5 minutes. Below the meters it charts token use and estimated cost for 13 agents by day, model, and workspace. The other routes are the built-in `/usage` (Claude Code) and `/status` (Codex) commands, the ccusage CLI, the Claude Code Usage extension for VS Code, and desktop trackers such as lpm and PonyMux.
+
+Paradev publishes this guide. Details about other tools come from their own docs and READMEs as of December 2026.
+
+---
+
+## How can I track usage and limits across my Claude Code and Codex subscriptions in one place?
+
+Decide which of two numbers you need, then pick a tool that reads it for both agents. The two numbers come from different places, and many tools show only one.
+
+- **Quota** is how much of your plan's allowance is left. The provider's servers hold it. Per [Anthropic's help center](https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan), Pro and Max plans have a five-hour session limit and a weekly limit, shared across Claude and Claude Code. Codex has five-hour and weekly windows too, per [OpenAI's help center](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan).
+- **Token use** is what your sessions consumed. Both CLIs write it to session files on your disk: Claude Code under `~/.claude/projects`, Codex under `sessions` in `CODEX_HOME` (default `~/.codex`). A tool can add those up without any network call. On a subscription the dollar figure is an estimate at API prices, not a bill.
+
+| Option | Claude Code quota | Codex quota | Token and cost history | Form |
+| --- | --- | --- | --- | --- |
+| `/usage` and `/status` | Yes, in a Claude Code session | Yes, in a Codex session | `/usage` has the session and a 24-hour or 7-day breakdown | Built into each CLI |
+| Paradev Usage page | Yes, per account | Yes, per account | 13 agents; 7, 30, or 90 days | Desktop app |
+| ccusage | No plan quota; `ccusage blocks` estimates 5-hour usage from local data | Not stated in its README | 20 sources, including Claude Code and Codex | CLI |
+| Claude Code Usage | Yes, 5-hour and weekly | Last local observation | Claude Code, Codex, Antigravity (Beta) | VS Code extension |
+| lpm | Yes, after you press Enable (Pro and Max) | Yes | Claude Code and Codex, by project, model, and session | Desktop app |
+| PonyMux | Yes | Yes | Not stated in its guide | Desktop app |
+
+## What do the built-in commands show?
+
+Each CLI reports its own subscription and nothing about the other. Use them as the reference when a tracker looks wrong.
+
+**Claude Code.** Run `/usage` at the prompt. Per [Anthropic's cost docs](https://code.claude.com/docs/en/costs), subscribers see plan usage bars, activity stats, and a breakdown of what counts against the plan, with shares for skills, subagents, plugins, and individual MCP servers. The breakdown is approximate and comes from session history on this machine, so usage from other devices or claude.ai is not in it. If the request for your limits fails, `/usage` shows the last bars it loaded in the past 60 minutes.
+
+**Codex.** Enter `/status` in an active Codex CLI session. OpenAI's help article also points to the usage dashboard at `chatgpt.com/codex/settings/usage`. At a limit, it lists four options: add credits, use an available reset, upgrade, or wait until the reset time shown.
+
+Two terminals and two commands answer the question for one account each. The tools below put the answers on one screen.
+
+## How do I see both in Paradev?
+
+Click the gauge icon in the sidebar to open the [Usage](https://docs.paradev.com/usage) page, and keep the pill toggle on **Token usage**. Paradev is a desktop workspace that runs Claude Code, Codex, and other CLI agents on your own subscriptions.
+
+**Quota meters.** The top of the page has a card for every Claude Code and Codex login on this host, and for Grok, Antigravity, and OpenCode logins. Each card shows the account's email, its plan, and one meter per quota window, such as **Session (5h)** and **Weekly** for Claude, with the fill percentage and time until reset. The meters refresh every 5 minutes, and a refresh button forces it. Paradev reads quota from the providers' usage endpoints with the agent credentials already stored on your machine.
+
+**Token costs.** Below the meters, a chart estimates spend from the agents' local session logs, priced at API list rates. It covers Claude Code, Codex, OpenCode, Grok, Cursor Agent, Copilot, Devin, Muse Code, Pi, Oh My Pi, Antigravity, fx, and Hermes.
+
+- Toggle **Cost** or **Tokens**, and pick a **7d**, **30d**, or **90d** range.
+- Click an agent to show or hide it. Click a day for that day's breakdown.
+- A **Model** table and **Workspace** bars break the spend down. Click a row for a per-model or per-workspace view.
+- A workspace view lists its top sessions by cost. Click one to copy its session ID for `claude --resume`.
+
+Subscription use is not billed per token, so the page shows **Cost to you: $0**. The estimate is what the same work would cost at API rates, plus how much caching saved.
+
+**Limits the docs state.** The page tracks this machine: its signed-in accounts, their session logs, and local processes. Remote hosts are not aggregated. Some plans, such as org-managed and education plans, do not expose limits. Only some agents have a quota meter; the [Supported Agents](https://docs.paradev.com/supported-agents) table lists which.
+
+If you have two Claude Code or two Codex subscriptions, each gets its own card, and one is marked as the default for new agent launches. See [how to switch between Claude Code accounts](/compare/switch-between-claude-code-accounts).
+
+## Which open-source and third-party trackers cover both agents?
+
+Four tools cover both agents today. They differ in where they run and in how they get the quota number.
+
+- **[ccusage](https://github.com/ryoppippi/ccusage)** (MIT, CLI). Run `npx ccusage@latest`. It reads local usage data and reports tokens and cost by `daily`, `weekly`, `monthly`, or `session`. `ccusage blocks` groups Claude Code use into 5-hour billing windows, and `ccusage codex daily` reports Codex. Its README lists 20 sources, among them OpenCode, Amp, and Gemini CLI.
+- **[Claude Code Usage](https://github.com/ClaudeCodeUsage/ClaudeCodeUsage)** (MIT, VS Code extension, `GrowthJack.claude-code-usage`). It shows today's tokens in the status bar and a dashboard with quota, cache use, and project trends. For Claude quota it calls Anthropic's OAuth usage endpoint with Claude Code's existing token. For Codex it shows the last allowance reading found in local logs, not a live balance.
+- **[lpm](https://lpm.cx/claude-code-codex-token-usage)** (free, MIT, desktop). macOS, with Windows and Linux builds in beta. It reads token counts from both agents' session files and Codex limits from the same files. For Claude limits you press **Enable**, and lpm wraps the status line in `~/.claude/settings.json` to pick up the 5-hour and weekly readings; that works for Pro and Max logins. Its page says it does not contact Anthropic or OpenAI for these numbers.
+- **[PonyMux](https://ponymux.com/guides/check-claude-code-codex-usage-limits)** (desktop, macOS 14 or later and Windows 10 or later). Its Agent Integrations panel has a usage ring for each connected agent (Claude Code, Codex, Grok Build), one circle per window, refreshed every three minutes while open.
+
+## Which one should I use?
+
+Match the tool to where you already work.
+
+- **You live in the terminal and want cost history.** ccusage runs with `npx`, with no global install.
+- **You work in VS Code or Cursor.** Claude Code Usage puts the numbers in the status bar.
+- **You want a tracker and nothing else.** lpm or PonyMux.
+- **You run several agents in parallel and want limits next to the work.** Paradev shows the meters in the same app that runs the agents, and its workspace view lists the sessions that cost the most. See [how to manage multiple coding agent sessions](/compare/manage-multiple-coding-agent-sessions).
+
+Whichever you pick, check it against `/usage` and `/status` once. Those two commands are the providers' own reading.
+
+## Frequently Asked Questions
+
+### How do I check my Claude Code usage limit?
+
+Run `/usage` in a Claude Code session. On a subscription it shows plan usage bars. Pro and Max plans have a five-hour session limit and a weekly limit, shared with Claude on the web.
+
+### How do I check my Codex usage limit?
+
+Enter `/status` in an active Codex CLI session, or open the usage dashboard at `chatgpt.com/codex/settings/usage`.
+
+### Can one tool show Claude Code and Codex limits together?
+
+Yes. Paradev's Usage page shows a quota card for every Claude Code and Codex login on the machine. lpm, PonyMux, and the Claude Code Usage extension for VS Code also show both.
+
+### Why does a tracker show a dollar cost when I pay a flat subscription?
+
+The figure is an estimate: your token counts multiplied by API list prices. Paradev labels it that way and shows **Cost to you: $0** for subscription use. The Claude Code Usage README says its costs are "not bills or subscription charges".
+
+### Does Paradev add up usage from all my machines?
+
+No. Per its docs, the Usage page covers the machine it runs on, and remote hosts are not aggregated.
+
+### Does Paradev route my model calls to read usage?
+
+No. Paradev never proxies model calls. It reads quota from the providers' usage endpoints with the credentials stored on your host, and it reads token counts from the agents' local session logs.
+
+### Can I track two Claude accounts at once?
+
+Yes. In Paradev, **Add account** on the Usage page signs in a second Claude Code or Codex account, and each account gets its own quota card.

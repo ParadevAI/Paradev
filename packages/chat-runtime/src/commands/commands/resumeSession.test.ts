@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { randomUUID } from "node:crypto";
+import { CONTINUE_PROMPT } from "@superset/chat/core";
 import type { SessionState, UserContent } from "@superset/chat/protocol";
 import { FakeHarness } from "../../harness/fake";
 import type { HarnessFactoryOptions, HarnessRegistry } from "../../sessions";
@@ -12,6 +13,7 @@ import {
 } from "../../testing/testUtils";
 
 const text = (value: string): UserContent[] => [{ type: "text", text: value }];
+const PROCEED = text(CONTINUE_PROMPT);
 
 function runtimeWithStartedAgents(session: Partial<SessionState> = {}) {
 	const started: HarnessFactoryOptions[] = [];
@@ -225,6 +227,34 @@ describe("resuming chats after a restart", () => {
 		await after.runtime.dispose();
 	});
 
+	test("a continue left in a paused queue counts as an interruption, not a queued prompt", async () => {
+		const { runtime } = runtimeWithStartedAgents();
+		const { sessionId } = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+		});
+		await waitFor(() => runtime.live.get(sessionId)?.state.status === "idle");
+		const live = runtime.live.require(sessionId);
+		live.prompt(text("first"), randomUUID());
+		await waitFor(() => live.turn?.status === "running");
+		for (const content of [text("held"), PROCEED, PROCEED]) {
+			live.prompt(content, randomUUID());
+		}
+		live.cancelTurn(undefined, true);
+		await waitFor(() => live.turn?.status === "interrupted");
+
+		expect(runtime.live.unfinished()).toEqual([
+			expect.objectContaining({
+				interrupted: true,
+				prompts: [],
+				pausedPrompts: [text("held")],
+			}),
+		]);
+		await runtime.dispose();
+	});
+
 	test("an idle chat with a command running in the background is unfinished", async () => {
 		const idle = runtimeWithStartedAgents();
 		const held = runtimeWithStartedAgents({
@@ -332,6 +362,68 @@ describe("resuming chats after a restart", () => {
 				.map((row) => row.sessionId),
 		).toEqual([resumed.sessionId]);
 		await runtime.dispose();
+	});
+
+	test("a resumed chat lists its agent session before the agent starts", async () => {
+		const { runtime } = runtimeWithStartedAgents();
+		const { sessionId } = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			resume: { harnessSessionId: "agent-1", replacesSessionId: "on-desktop" },
+		});
+
+		expect(
+			runtime.commands
+				.listSessions({ scopeId: "workspace-1" })
+				.find((row) => row.sessionId === sessionId)?.harnessSessionId,
+		).toBe("agent-1");
+		await runtime.dispose();
+	});
+});
+
+describe("the terminal a resumed chat is shown on", () => {
+	async function resumedFromAnotherDevice({ userClosed = false } = {}) {
+		const { runtime } = runtimeWithStartedAgents();
+		const original = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			terminalId: "desktop-terminal",
+		});
+		await waitFor(
+			() => runtime.live.get(original.sessionId)?.state.status === "idle",
+		);
+		await runtime.commands.closeSession({
+			sessionId: original.sessionId,
+			userClosed,
+		});
+		const resumed = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			resume: {
+				harnessSessionId: "agent-1",
+				replacesSessionId: original.sessionId,
+			},
+		});
+		await runtime.live.dispose(resumed.sessionId);
+		const listed = runtime.commands
+			.listSessions({ scopeId: "workspace-1" })
+			.find((row) => row.sessionId === resumed.sessionId);
+		await runtime.dispose();
+		return listed?.launchTerminalId;
+	}
+
+	test("keeps the replaced chat's terminal after its agent stops", async () => {
+		expect(await resumedFromAnotherDevice()).toBe("desktop-terminal");
+	});
+
+	test("does not take the terminal of a chat a person closed", async () => {
+		expect(await resumedFromAnotherDevice({ userClosed: true })).toBeNull();
 	});
 });
 

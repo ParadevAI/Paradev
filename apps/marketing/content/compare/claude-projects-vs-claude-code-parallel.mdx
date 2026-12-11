@@ -1,0 +1,154 @@
+---
+title: "Claude Projects vs Claude Code Sessions: How to Run Work in Parallel"
+description: "Claude projects run threads from one chat in parallel in the cloud. How that compares with Claude Code in worktrees and with Paradev."
+date: 2026-12-01
+lastUpdated: 2026-12-01
+type: "tutorial"
+competitors:
+  - claude-code
+  - git-worktrees
+keywords:
+  - claude projects
+  - claude projects beta
+  - claude projects coordinator
+  - claude projects threads
+  - claude projects vs claude code
+  - run claude threads in parallel
+  - claude cloud threads
+  - claude code worktrees
+---
+
+Claude projects and separate Claude Code sessions both run several tasks at once, in different ways. In a Claude project, you talk to one coordinator chat and it splits the work into threads, which run in the cloud by default, each on a new branch. With Claude Code, you start one session per task yourself, each in its own Git worktree on a machine you choose. Use a project when you want Claude to do the splitting and you are on an eligible plan. Use separate sessions when you want to choose the machine, the agent, and the branch for each task. Paradev does the second with one workspace per task.
+
+## What shipped
+
+Anthropic put [Claude projects in beta on Team and Enterprise plans on November 30, 2026](https://claude.com/resources/articles/claude-projects-beta-on-team-and-enterprise). The details below come from that post and the [Claude projects docs](https://code.claude.com/docs/en/claude-projects).
+
+| | Claude projects (beta) |
+|---|---|
+| **Announced** | November 30, 2026 |
+| **Plans in the announcement** | Team and Enterprise |
+| **Team rollout** | On by default from December 9, 2026, unless an Owner selects **Keep disabled** |
+| **Enterprise rollout** | Off until an Owner turns it on in **Organization settings > Projects** |
+| **Where it works** | Web, desktop app, and mobile apps |
+| **Where threads run** | In the cloud by default, or on your computer through Remote Control |
+| **Git** | A cloud thread works on a new branch from the repository's default branch |
+| **Billing** | By where the project was created: as Cowork from the Chat tab, or as Claude Code from the Code tab |
+
+Projects are not available to organizations with HIPAA-ready configurations, zero data retention, customer-managed encryption keys, or some custom data retention settings, or to Claude through third-party providers such as Amazon Bedrock.
+
+The earlier feature with the same name is now called classic projects. Classic projects keep working, and upgrading one is optional.
+
+## How a Claude project runs work in parallel
+
+Each project has a main chat called the **coordinator**. You describe what you want there. The coordinator sorts each request into its own **thread** and runs the threads in parallel. Threads start from the project's instructions.
+
+To start one:
+
+1. Select **New project** in the sidebar.
+2. Leave the **Project coordinator** toggle on.
+3. Select **Create project**, then describe the work in the coordinator chat.
+
+A few things to know before you give it several tasks:
+
+- **Cloud threads keep going after you close your laptop.** Each one works on a new branch, started from the repository's default branch.
+- **Pull requests.** A thread opens one when you ask. It can also open one on its own for a bug fix or another concrete change.
+- **Steering.** Write in a thread's own message box to redirect it. Select **Stop** while it works.
+- **Models.** **Project settings > General** sets the model and effort for new threads, and a separate model for the coordinator.
+- **No fixed thread count.** You can ask the coordinator to "run at most two threads at a time". The docs say this is a request, not a hard limit.
+- **Local threads.** A thread can run on your own computer through Remote Control. There, `claude remote-control --spawn worktree` gives each thread its own Git worktree.
+
+Anthropic also released [Claude Ship on November 23, 2026](https://claude.com/resources/articles/introducing-claude-ship), for the step after the code is written. `/ship` in Claude Code pushes the branch, opens a pull request, reviews it, and works on feedback and failing checks. It is for Team and Enterprise plans and GitHub repositories.
+
+## Claude projects vs separate Claude Code sessions
+
+| | Claude project | Separate Claude Code sessions |
+|---|---|---|
+| **Who splits the work** | The coordinator | You |
+| **Where it runs** | Anthropic's cloud by default | Your machine, or any machine you start it on |
+| **File separation** | A new branch per cloud thread | One Git worktree and branch per session |
+| **Other agents** | Claude only | Any agent you start in the next terminal |
+| **Plans** | Team and Enterprise in the announcement, with the exclusions above | Any plan or API key that runs Claude Code |
+
+Separate sessions take three commands per task:
+
+```bash
+git worktree add -b ai/billing-async ../repo-billing-async
+cd ../repo-billing-async
+claude
+```
+
+Or let Claude Code make the worktree:
+
+```bash
+claude --worktree billing-async
+```
+
+See [Claude Code worktrees](/compare/claude-code-worktrees) for the details. Worktrees separate working files. They do not give each task its own ports, database, or credentials, and branches can still conflict when you merge. The same is true of branches made by project threads: rerun your checks on the combined branch.
+
+## Run parallel Claude Code sessions in Paradev
+
+Paradev is a desktop app that runs Claude Code, Codex, and other CLI agents side by side. Each task runs in its own Git worktree and branch. Claude Code runs in a chat interface or a terminal, with a Changes pane and a pull request pane next to it. Paradev does not proxy model calls: Claude Code runs on your own Claude plan or API key. Paradev is open source under the MIT License.
+
+From the app:
+
+1. Create a new workspace for each task.
+2. Pick **Claude** and write the prompt.
+3. Repeat for the next task. Each workspace keeps its own branch and session.
+4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
+
+From the `paradev` CLI, you do the splitting that the coordinator does in a project, one command per task:
+
+```bash
+paradev ws create --local --project PROJECT_ID --name billing-async \
+  --branch ai/billing-async --tag billing-cleanup \
+  --agent claude --prompt "Move the billing module from callbacks to async/await"
+
+paradev ws create --local --project PROJECT_ID --name parser-tests \
+  --branch ai/parser-tests --tag billing-cleanup \
+  --agent claude --prompt "Add regression tests for the date parser"
+
+paradev ws list --local --tag billing-cleanup
+```
+
+`paradev projects list` gives the `PROJECT_ID`. Tagged workspaces collect in a sidebar folder with the tag's name. Replace `--agent claude` with `--agent codex` in one workspace to see how another agent handles the same prompt.
+
+For work that should continue with your laptop closed, run workspaces on a host you added through Remote Access, on your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or in a [cloud workspace](/cloud), and check on them from the [iPhone, iPad, and Android app](/mobile).
+
+## Frequently Asked Questions
+
+### What are Claude projects?
+
+A beta feature from Anthropic, announced November 30, 2026. Each project has a coordinator chat that splits your requests into threads and runs them in parallel.
+
+### Which plans have Claude projects?
+
+The announcement covers Team and Enterprise. Team organizations get it on by default from December 9, 2026, unless an Owner selects **Keep disabled**. Enterprise organizations get it when an Owner turns it on.
+
+### Where do Claude project threads run?
+
+In the cloud by default, so they keep working after you close your laptop. A thread can also run on your own computer through Remote Control.
+
+### Do Claude project threads use Git worktrees?
+
+Cloud threads work on a new branch from the repository's default branch. Local threads can use worktrees with `claude remote-control --spawn worktree`.
+
+### How many threads can run at once?
+
+The docs state no number. You can ask the coordinator to limit how many run at a time, and the docs say that is not a hard limit.
+
+### What happened to my old Claude projects?
+
+They are now called classic projects and keep working. Upgrading one to the new kind is optional.
+
+### Can I use Claude projects with Amazon Bedrock or zero data retention?
+
+No. The announcement lists both as not available, along with HIPAA-ready and customer-managed-key organizations.
+
+### Should I use a Claude project or separate sessions?
+
+Use a project when you want Claude to split the work and run it in Anthropic's cloud. Use separate sessions, on your own or in Paradev, when you want to choose the machine and branch for each task or run other agents next to Claude.
+
+### Where can I read more?
+
+See [How to run multiple Claude Code agents in parallel](/compare/multiple-claude-code-agents-parallel), [Claude Code worktrees](/compare/claude-code-worktrees), and [Paradev vs the Claude Code app](/compare/superset-vs-claude-code-app).

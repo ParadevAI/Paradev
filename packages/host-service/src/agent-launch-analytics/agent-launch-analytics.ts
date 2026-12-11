@@ -2,6 +2,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { homedir } from "node:os";
 import { delimiter } from "node:path";
 import { getBinDir } from "@superset/agent-setup";
+import { isExecutableFile } from "@superset/agent-setup/agent-binary";
+import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
 import hostServicePackageJson from "@superset/host-service/package.json" with {
 	type: "json",
 };
@@ -12,7 +14,7 @@ import {
 	type LaunchSource,
 } from "@superset/shared/host-routing";
 import { harnessBinary } from "../chat-v3/acpCatalogue";
-import { findOnPath, isExecutableFile } from "../chat-v3/agentCli";
+import { findOnPath } from "../chat-v3/agentCli";
 import type { HostDb } from "../db";
 import { getTerminalBaseEnv } from "../terminal/env";
 import {
@@ -180,7 +182,7 @@ export function trackAgentLaunched(
 		env: Record<string, string>;
 	},
 ): void {
-	if (!api) return;
+	if (!api || !isTelemetryEnabled()) return;
 	try {
 		const properties = agentLaunchProperties(launch, {
 			source: launchSourceStorage.getStore(),

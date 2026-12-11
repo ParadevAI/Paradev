@@ -4,6 +4,7 @@ import {
 	CONTINUE_PROMPT,
 	sessionSelections,
 	userStopOf,
+	withoutWaitingContinues,
 } from "@superset/chat/core";
 import {
 	type DiscoverSessionsResult,
@@ -257,9 +258,7 @@ export class LiveSession {
 			harnessSessionId,
 			terminalId: this.options.terminalId,
 			...sessionSelections(this.sessionState),
-			interrupted,
-			prompts,
-			pausedPrompts,
+			...withoutWaitingContinues({ interrupted, prompts, pausedPrompts }),
 		};
 	}
 
@@ -337,9 +336,13 @@ export class LiveSession {
 	prompt(
 		content: UserContent[],
 		clientId: string,
-		options: { steerTurnId?: string; snapshotWorktree?: boolean } = {},
+		options: {
+			steerTurnId?: string;
+			softSteer?: boolean;
+			snapshotWorktree?: boolean;
+		} = {},
 	): PromptResult {
-		const { steerTurnId, snapshotWorktree } = options;
+		const { steerTurnId, softSteer, snapshotWorktree } = options;
 		const itemId = this.mintId();
 		const seq = ++this.sent;
 		const shown = content.filter(
@@ -398,6 +401,7 @@ export class LiveSession {
 			}
 			if (
 				steerTurnId &&
+				!softSteer &&
 				this.currentTurn?.id === steerTurnId &&
 				this.currentTurn.status === "running"
 			) {

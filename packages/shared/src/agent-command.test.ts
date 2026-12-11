@@ -15,6 +15,20 @@ import {
 	isAgentPresetEnabled,
 } from "./host-agent-presets";
 
+describe("default agents", () => {
+	it("add Antigravity, and leave Gemini to the catalog", () => {
+		const seeded = getDefaultSeedPresets().map((preset) => preset.presetId);
+		expect(seeded.indexOf("agy")).toBe(3);
+		expect(seeded).not.toContain("gemini");
+		expect(DEFAULT_TERMINAL_PRESET_AGENT_TYPES.indexOf("agy")).toBe(3);
+		expect(DEFAULT_TERMINAL_PRESET_AGENT_TYPES).not.toContain("gemini");
+		expect(getPresetById("gemini")).toMatchObject({
+			command: "gemini",
+			forkArgs: [],
+		});
+	});
+});
+
 describe("UFO launches", () => {
 	it("passes a multiline prompt literally as one positional argument", () => {
 		const prompt =
@@ -190,7 +204,7 @@ describe("agy agent registration", () => {
 		});
 
 		expect(command).toStartWith(
-			"agy --mode accept-edits -i \"$(cat <<'SUPERSET_PROMPT_agy1234'",
+			"agy --dangerously-skip-permissions -i \"$(cat <<'SUPERSET_PROMPT_agy1234'",
 		);
 		expect(command).toEndWith('\n)"');
 	});
@@ -198,7 +212,7 @@ describe("agy agent registration", () => {
 	it("derives host preset args and id-based resume from the base command", () => {
 		const preset = getPresetById("agy");
 		expect(preset?.command).toBe("agy");
-		expect(preset?.args).toEqual(["--mode", "accept-edits"]);
+		expect(preset?.args).toEqual(["--dangerously-skip-permissions"]);
 		expect(preset?.promptArgs).toEqual(["-i"]);
 		expect(preset?.resumeArgs).toEqual(["--conversation"]);
 	});

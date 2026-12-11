@@ -64,7 +64,7 @@ import {
 	getAttachedTerminalIdsKey,
 	getBackgroundTerminalRefetchInterval,
 	getBackgroundTerminalSessions,
-	parseAttachedTerminalIdsKey,
+	getTabbedTerminalIds,
 } from "../../utils/backgroundTerminals";
 import { changesPillStats } from "../../utils/changesPillStats";
 import type { AgentWork } from "../../utils/collectAgentWork";
@@ -96,6 +96,7 @@ import {
 	PANEL_MAX_HEIGHT_PX,
 	VIEW_ENTER_CLASSNAME,
 } from "./constants";
+import { useActivityPanelVisibility } from "./hooks/useActivityPanelVisibility";
 import { useAgentWork } from "./hooks/useAgentWork";
 import { useAgentWorkActions } from "./hooks/useAgentWorkActions";
 import { useWorkspacePullRequests } from "./hooks/useWorkspacePullRequests";
@@ -172,10 +173,7 @@ export function WorkspaceActivityMenu({
 	const fits = useActivityPanelStore(
 		(state) => state.fits[workspaceId] === true,
 	);
-	const hidden = useActivityPanelStore(
-		(state) => state.hidden[workspaceId] === true,
-	);
-	const setHidden = useActivityPanelStore((state) => state.setHidden);
+	const { hidden, setHidden } = useActivityPanelVisibility(workspaceId);
 	const subagentsCollapsed = useActivityPanelStore(
 		(state) => state.subagentsCollapsed[workspaceId] === true,
 	);
@@ -343,13 +341,17 @@ export function WorkspaceActivityMenu({
 			isLayoutReady
 				? getBackgroundTerminalSessions(
 						terminalSessionsQuery.data?.sessions ?? [],
-						parseAttachedTerminalIdsKey(settledAttachedTerminalIdsKey),
+						getTabbedTerminalIds(
+							attachedTerminalIdsKey,
+							settledAttachedTerminalIdsKey,
+						),
 					)
 				: [],
 		[
 			isLayoutReady,
 			terminalSessionsQuery.data?.sessions,
 			settledAttachedTerminalIdsKey,
+			attachedTerminalIdsKey,
 		],
 	);
 	const processes = useMemo(
@@ -562,10 +564,16 @@ export function WorkspaceActivityMenu({
 				: null;
 	const onTriggerClick = () => {
 		if (fits) {
-			setHidden(workspaceId, !hidden);
+			setHidden(!hidden);
 			return;
 		}
 		setFloating(!popoverOpen);
+	};
+
+	const hidePanel = () => {
+		triggerRef.current?.focus();
+		if (fits) setHidden(true);
+		else setFloating(false);
 	};
 
 	const handleOpenPage = (page: MenuPage, event: MouseEvent) => {
@@ -585,7 +593,7 @@ export function WorkspaceActivityMenu({
 			return;
 		}
 		const pageData = { pageId: page.id, slug: page.slug, title: page.title };
-		if (rightPane) {
+		if (rightPane && action !== "newTab") {
 			rightPane.reveal();
 			openPagePaneInStore(rightPane.store, pageData, "tab");
 			return;
@@ -683,6 +691,7 @@ export function WorkspaceActivityMenu({
 			id={(variant === "docked") === docked ? panelId : undefined}
 			data-activity-panel
 			onKeyDown={(event) => {
+				if (!event.currentTarget.contains(event.target as Node)) return;
 				if (event.key === "Escape") {
 					if (!shipView && !composing) return;
 					event.preventDefault();
@@ -750,20 +759,24 @@ export function WorkspaceActivityMenu({
 						key="list"
 						className={cn("divide-y divide-border", VIEW_ENTER_CLASSNAME)}
 					>
-						{changes && !currentPr && (
-							<section className="py-1">
-								<ActivityMenuHeader
-									title={currentWorkspace.name}
-									canCreatePr={shipMenu.canCreatePr}
-									{...shipMenuProps}
-								/>
+						<section className="py-1">
+							<ActivityMenuHeader
+								title={currentWorkspace.name}
+								onHide={hidePanel}
+								shipActions={
+									changes && !currentPr
+										? { canCreatePr: shipMenu.canCreatePr, ...shipMenuProps }
+										: undefined
+								}
+							/>
+							{changes && !currentPr && (
 								<ChangesMenuRow
 									stats={changesStats}
 									isOpen={changes.isOpen}
 									onToggle={changes.onToggle}
 								/>
-							</section>
-						)}
+							)}
+						</section>
 						{pullRequests.length > 0 && (
 							<MenuGroup
 								title={<Trans>Pull requests</Trans>}
