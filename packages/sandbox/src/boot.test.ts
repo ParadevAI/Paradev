@@ -334,6 +334,73 @@ mv() { return 1; }`),
 		expect(existsSync(join(upper, "etc/pki/ca-trust"))).toBe(false);
 	});
 
+	test("prepare_upper removes stale agent links and clears their opaque parents, leaving the lower links intact", () => {
+		const start = overlayRoot.indexOf("TRUST_STORE=");
+		const prepareUpper = overlayRoot
+			.slice(start, overlayRoot.indexOf("\n# A large /tmp", start))
+			.replace("os.setxattr(", "(lambda *_: None)(")
+			.replace("os.removexattr(", "(lambda path, _: print(path))(");
+		const fs = mkdtempSync(join(tmpdir(), "ovl-agents-"));
+		const upper = join(fs, "upper");
+		const lower = join(fs, "lower");
+		const agents = join(fs, "agents");
+		for (const dir of [upper, lower]) {
+			mkdirSync(join(dir, "usr/local/bin"), { recursive: true });
+		}
+		mkdirSync(agents);
+		mkdirSync(join(fs, "bundle/current"), { recursive: true });
+		writeFileSync(join(fs, "bundle/current/tools.tsv"), "");
+		const target = `${agents}/agy/${"a".repeat(64)}/antigravity`;
+		symlinkSync(target, join(lower, "usr/local/bin/agy"));
+		symlinkSync("/missing/old-agent", join(upper, "usr/local/bin/agy"));
+		writeFileSync(join(upper, "usr/local/keep"), "keep");
+		const run = () =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -euo pipefail\nretire_tmp() { :; }\n${prepareUpper}\nprepare_upper "$UPPER"`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						UPPER: upper,
+						SUPERSET_BUNDLE_ROOT: join(fs, "bundle"),
+						SUPERSET_AGENTS_DIR: agents,
+						SUPERSET_USER_HOME: "/home/ubuntu",
+						SUPERSET_WORKSPACE_DIR: "/workspace",
+						SUPERSET_OVERLAY_SHARED_DIRS: "",
+					},
+					encoding: "utf8",
+				},
+			);
+		expect(run().status).toBe(0);
+		for (const invalid of ["{", "null", "{}"]) {
+			writeFileSync(join(agents, "manifest.json"), invalid);
+			expect(run().status).toBe(0);
+		}
+		expect(readlinkSync(join(upper, "usr/local/bin/agy"))).toBe(
+			"/missing/old-agent",
+		);
+		writeFileSync(
+			join(agents, "manifest.json"),
+			JSON.stringify([
+				{ name: "agy", sha: "a".repeat(64), bin: "antigravity" },
+				{ name: "../keep" },
+				{ name: "" },
+				null,
+			]),
+		);
+		const result = run();
+		expect(result).toMatchObject({ status: 0, stderr: "" });
+		for (const parent of ["usr/local/bin", "usr/local", "usr"]) {
+			expect(result.stdout.split("\n")).toContain(join(upper, parent));
+		}
+		expect(readdirSync(join(upper, "usr/local/bin"))).toEqual([]);
+		expect(readlinkSync(join(lower, "usr/local/bin/agy"))).toBe(target);
+		expect(readFileSync(join(upper, "usr/local/keep"), "utf8")).toBe("keep");
+	});
+
 	const rootfsPass = () => {
 		const start = boot.indexOf("installed=");
 		const block = boot.slice(start, boot.indexOf("\nfi\n", start) + 4);

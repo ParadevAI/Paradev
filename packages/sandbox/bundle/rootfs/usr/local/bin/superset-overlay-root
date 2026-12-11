@@ -59,9 +59,16 @@ TRUST_STORE="/etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/java/cacerts /etc
 prepare_upper() {
 	retire_tmp "$1"
 	printf '%s\n' /opt/superset /opt/google/chrome /usr/local/share/superset $TRUST_STORE $SUPERSET_OVERLAY_SHARED_DIRS | python3 -I -c '
-import base64, os, shutil, sys
-upper, tools, home, workspace = sys.argv[1:]
+import base64, json, os, re, shutil, sys
+upper, tools, home, workspace, manifest = sys.argv[1:]
 paths = list(filter(None, sys.stdin.read().split("\n")))
+try:
+    agents = json.load(open(manifest))
+except (OSError, ValueError): agents = []
+if isinstance(agents, list):
+    for agent in agents:
+        name = agent.get("name") if isinstance(agent, dict) else None
+        if isinstance(name, str) and re.fullmatch(r"[a-z0-9-]+", name): paths.append("/usr/local/bin/" + name)
 for row in open(tools):
     try: dest = base64.b64decode(row.rstrip("\n").split("\t")[3]).decode()
     except (IndexError, ValueError): continue
@@ -76,7 +83,7 @@ for path in paths:
         except OSError: pass
         d = os.path.dirname(d)
 os.setxattr(upper + "/tmp", "trusted.overlay.opaque", b"y")' \
-		"$1" "${SUPERSET_BUNDLE_ROOT}/current/tools.tsv" "$SUPERSET_USER_HOME" "$SUPERSET_WORKSPACE_DIR"
+		"$1" "${SUPERSET_BUNDLE_ROOT}/current/tools.tsv" "$SUPERSET_USER_HOME" "$SUPERSET_WORKSPACE_DIR" "${SUPERSET_AGENTS_DIR:-/opt/agents}/manifest.json"
 }
 
 # A large /tmp takes seconds to delete, so it moves aside and is deleted after

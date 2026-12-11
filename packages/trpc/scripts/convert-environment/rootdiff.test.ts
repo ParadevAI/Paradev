@@ -146,6 +146,37 @@ test("a link the old image had into a tree the bundle fills stays out of the upp
 	expect(dropped).toBe("/usr/local/bin/claude\n/usr/local/bin/superset\n");
 });
 
+test("missing bin links owned by the bundle in either image never become whiteouts, but user deletions still do", () => {
+	const links = (root: string, today: boolean) => {
+		fs.mkdirSync(join(root, "usr/local/bin"), { recursive: true });
+		for (const [name, target] of Object.entries({
+			agy: `/opt/agents/agy/${today ? "new" : "old"}/antigravity`,
+			claude: today ? "/opt/agents/claude/new/claude" : "/srv/claude",
+			codex: today ? "/srv/codex" : "../../../opt/codex/codex",
+			mine: "/home/ubuntu/bin/mine",
+			neighbor: "/opt/agents-extra/tool",
+		})) {
+			fs.symlinkSync(target, join(root, "usr/local/bin", name));
+		}
+	};
+	const { upper, whiteouts, report } = fixture(
+		"missing-bundle-links",
+		(box) => {
+			for (const name of ["agy", "claude", "codex", "mine", "neighbor"])
+				fs.unlinkSync(join(box, "usr/local/bin", name));
+		},
+		(image) => links(image, false),
+		(today) => links(today, true),
+	);
+	expect(whiteouts).toBe("/usr/local/bin/mine /usr/local/bin/neighbor");
+	expect(upper).toBe("usr usr/local usr/local/bin");
+	expect(report).toMatchObject({
+		whiteouts: 2,
+		bundleLinks: [],
+		conflicts: [],
+	});
+});
+
 test("under /var/log and /var/cache the golden's new directories are kept and its files are not, and debconf follows the golden", () => {
 	const { upper, report } = fixture("logs", (box) => {
 		write(
