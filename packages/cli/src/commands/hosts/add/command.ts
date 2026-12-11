@@ -8,6 +8,7 @@ import {
 } from "@superset/cli-framework";
 import { CANONICAL_URLS } from "@superset/shared/constants";
 import { getHostId, hostIdFromMachineId } from "@superset/shared/host-info";
+import { hostsList } from "@superset/tools/operations/hosts/list";
 import { type ApiClient, createApiClient } from "../../../lib/api-client";
 import { command } from "../../../lib/command";
 import { env } from "../../../lib/env";
@@ -36,6 +37,7 @@ import {
 	serviceKind,
 } from "../../../lib/ssh-host-setup/service";
 import { SshSession } from "../../../lib/ssh-host-setup/ssh-session";
+import { createCliToolContext } from "../../../lib/tool-context";
 
 const INSTALL_URL = `${CANONICAL_URLS.MARKETING}/cli/install.sh`;
 const ONLINE_TIMEOUT_MS = 120_000;
@@ -238,14 +240,13 @@ async function startHost({
 }
 
 async function waitOnline(
-	api: ApiClient,
-	organizationId: string,
+	listHosts: () => Promise<{ id: string; name: string; online: boolean }[]>,
 	hostId: string,
 	signal: AbortSignal,
 ): Promise<{ name: string } | null> {
 	const deadline = Date.now() + ONLINE_TIMEOUT_MS;
 	while (Date.now() < deadline && !signal.aborted) {
-		const hosts = await api.host.list.query({ organizationId }).catch(() => []);
+		const hosts = await listHosts().catch(() => []);
 		const host = hosts.find((row) => row.id === hostId);
 		if (host?.online) return { name: host.name };
 		await Bun.sleep(2_000);
@@ -341,7 +342,15 @@ export default command({
 
 			const spinner = p.spinner();
 			spinner.start(`Waiting for ${facts.hostname} to come online`);
-			const online = await waitOnline(api, organization.id, hostId, signal);
+			const toolContext = createCliToolContext(
+				{ ...ctx, config: { ...ctx.config, organizationId: organization.id } },
+				{ host: undefined, local: undefined },
+			);
+			const online = await waitOnline(
+				() => hostsList.run({}, toolContext),
+				hostId,
+				signal,
+			);
 			if (!online) {
 				spinner.stop("The host did not come online");
 				throw new CLIError(
