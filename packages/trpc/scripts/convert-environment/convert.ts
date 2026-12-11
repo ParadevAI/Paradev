@@ -100,13 +100,14 @@ export async function manifestOf(
 	await upload(box, `${TMP}/rootdiff.py`, await onBox("rootdiff.py"));
 	await mustRun(
 		box,
-		`python3 -I ${TMP}/rootdiff.py manifest / ${TMP}/m.tsv && python3 -I ${TMP}/rootdiff.py accounts / ${TMP}/accounts.json`,
+		`python3 -I ${TMP}/rootdiff.py manifest / ${TMP}/m.tsv && python3 -I ${TMP}/rootdiff.py accounts / ${TMP}/accounts.json && python3 -I ${TMP}/rootdiff.py lists / ${TMP}/lists`,
 	);
 	const manifest = {
 		digest,
 		tsv: await download(box, `${TMP}/m.tsv`),
 		status: await download(box, "/var/lib/dpkg/status"),
 		accounts: await download(box, `${TMP}/accounts.json`),
+		lists: await download(box, `${TMP}/lists`),
 	};
 	await deleteSandbox(box, { madeByCaller: true });
 	return manifest;
@@ -284,6 +285,7 @@ export async function moveOnto(
 		["status.b_new", today.status, 0o644],
 		["accounts.b_old.json", old.accounts, 0o600],
 		["accounts.b_new.json", today.accounts, 0o600],
+		["lists.b_new", today.lists, 0o644],
 	] as const) {
 		await upload(src, `${WORK}/${file}`, content, mode);
 	}
