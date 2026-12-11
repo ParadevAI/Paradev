@@ -16,7 +16,6 @@ STEP_SECONDS=5
 WATCHDOG_SECONDS=90
 # On the box's own disk, outside the overlay: writable while both are frozen.
 FROZEN=/run/superset-quiesce.frozen
-WATCHDOG=/run/superset-quiesce.watchdog
 
 # Only what a freeze of ours froze, drive first: a freeze someone else holds stays.
 thaw() {
@@ -29,15 +28,15 @@ thaw() {
 }
 
 watchdog() {
-	echo "$$" > "$WATCHDOG"
 	sleep "$WATCHDOG_SECONDS"
 	thaw
-	rm -f "$FROZEN" "$WATCHDOG"
+	rm -f "$FROZEN"
 }
 
 freeze() {
-	local fs error pid ours
-	pid="$(cat "$WATCHDOG" 2> /dev/null)" && kill "$pid" 2> /dev/null
+	local fs error ours
+	# By what it runs, never by a saved pid: /run outlives a stop, and the pid may be anything now.
+	pkill -f -- "^bash ([^ ]*/)?superset-quiesce __watchdog$"
 	touch "$FROZEN"
 	setsid -f "$0" __watchdog < /dev/null > /dev/null 2>&1
 	timeout "$STEP_SECONDS" sync || echo "superset-quiesce: sync did not finish" >&2
@@ -45,7 +44,7 @@ freeze() {
 		mountpoint -q "$fs" || continue
 		# Recorded before the call: a freeze the timeout gave up on can still land.
 		grep -qxF -- "$fs" "$FROZEN" && ours=1 || { ours=0; echo "$fs" >> "$FROZEN"; }
-		error="$(timeout "$STEP_SECONDS" fsfreeze -f "$fs" 2>&1)" && continue
+		error="$(LC_ALL=C timeout "$STEP_SECONDS" fsfreeze -f "$fs" 2>&1)" && continue
 		if [[ "$error" == *"Device or resource busy"* ]]; then
 			[ "$ours" = 1 ] && continue
 			grep -vxF -- "$fs" "$FROZEN" > "${FROZEN}.next"

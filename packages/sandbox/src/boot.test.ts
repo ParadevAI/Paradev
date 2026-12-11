@@ -714,6 +714,22 @@ ${quiesce.replace(". /etc/superset/contract.sh", "").replaceAll("/run/", `${dir}
 		expect(run(dir, "thaw").calls).toEqual([""]);
 	});
 
+	test("a new freeze stops the old watchdog by what it runs, never a process at a stale pid", async () => {
+		const dir = box();
+		const stranger = Bun.spawn(["sleep", "30"]);
+		writeFileSync(join(dir, "superset-quiesce.watchdog"), `${stranger.pid}\n`);
+		const old = join(dir, "superset-quiesce");
+		writeFileSync(old, "sleep 30\n");
+		const watchdog = Bun.spawn(["bash", old, "__watchdog"]);
+		await Bun.sleep(100);
+		run(dir, "freeze");
+		await Promise.race([stranger.exited, Bun.sleep(300)]);
+		expect(stranger.signalCode).toBeNull();
+		await watchdog.exited;
+		expect(watchdog.signalCode).toBe("SIGTERM");
+		stranger.kill();
+	});
+
 	test("a freeze that fails halfway thaws what it froze and fails", () => {
 		expect(run(box(), "freeze", { broken: DRIVE })).toEqual({
 			status: 1,
