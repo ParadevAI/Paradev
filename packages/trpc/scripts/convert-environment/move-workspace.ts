@@ -22,6 +22,7 @@ import {
 } from "@superset/shared/sandbox/contract";
 import { Drive, Sandbox, type SandboxRegion, Snapshot } from "@vercel/sandbox";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { nudge } from "../../src/lib/realtime";
 import { regionHasDrives } from "../../src/lib/sandbox/overlay-root";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
@@ -139,7 +140,6 @@ async function describe(id: string) {
 		...row,
 		region: environment.region,
 		regionHasDrives: await regionHasDrives(environment.region),
-		environmentArchived: environment.archivedAt !== null,
 		box: box && {
 			status: box.status,
 			persistent: box.persistent,
@@ -149,10 +149,18 @@ async function describe(id: string) {
 		},
 	});
 	const digest = imageDigest(box?.image);
-	if (flags.plan) record({ id, plan: action.kind, reason: action.reason });
+	const archivedAt = environment.archivedAt?.toISOString();
+	if (flags.plan)
+		record({
+			id,
+			plan: action.kind,
+			reason: action.reason,
+			...(archivedAt ? { environmentArchivedAt: archivedAt } : {}),
+		});
 	log(
 		`${row.id.slice(0, 8)} "${row.name}"  ${environment.region}  ${row.status}  ${row.providerSandboxId}  image ${digest?.slice(7, 19) ?? "-"}  snapshot expires ${expiresAt?.toISOString() ?? "never"}  ${action.kind} (${action.reason})`,
 	);
+	if (archivedAt) log(`  note      its environment was archived ${archivedAt}`);
 	return {
 		row,
 		region: environment.region,
@@ -164,8 +172,9 @@ async function describe(id: string) {
 }
 
 /**
- * Points the row at the drive only while it is still the asleep saved-box row
- * read at the start. A wake that resumes the saved box after this records
+ * Points the row at the drive only while it is still the saved-box row read at
+ * the start, asleep or failed over a box that can still wake; a failed row
+ * comes out asleep. A wake that resumes the saved box after this records
  * nothing: its write is conditional on the box the row names.
  */
 async function switchToDrive(
@@ -178,11 +187,14 @@ async function switchToDrive(
 			providerSandboxId: next.box,
 			workspaceDrive: next.drive,
 			version: DRIVE_VERSION,
+			status: "asleep",
+			failureReason: null,
+			failedAt: null,
 		})
 		.where(
 			and(
 				eq(cloudWorkspaces.id, row.id),
-				eq(cloudWorkspaces.status, "asleep"),
+				eq(cloudWorkspaces.status, row.status),
 				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
 				eq(cloudWorkspaces.version, FIRST_VERSION),
 				isNull(cloudWorkspaces.workspaceDrive),
@@ -405,7 +417,8 @@ async function move(id: string): Promise<number> {
 				const switched = await run.record(drive, () =>
 					switchToDrive(row, { box: nextBox, drive }),
 				);
-				if (!switched) {
+				if (switched) nudge(row.organizationId, "cloud_workspaces");
+				else {
 					changed = "the row changed";
 					await box.update({ tags });
 				}

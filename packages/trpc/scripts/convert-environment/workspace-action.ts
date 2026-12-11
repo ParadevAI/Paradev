@@ -1,9 +1,9 @@
 export interface WorkspaceActionInput {
 	status: string;
+	failureReason: string | null;
 	version: number;
 	region: string;
 	regionHasDrives: boolean;
-	environmentArchived: boolean;
 	box: (SavedBox & { asleepMs: number }) | null;
 }
 
@@ -31,22 +31,31 @@ export function savedBoxProblem(box: SavedBox | null): string | null {
 export function decideWorkspaceAction(input: WorkspaceActionInput) {
 	const { box } = input;
 	const problem = savedBoxProblem(box);
+	const wakeableFailed =
+		input.status === "failed" &&
+		input.failureReason === "sandbox_gone" &&
+		problem === null;
 	const rules: [boolean, "SKIP" | "REFUSE", string][] = [
 		[input.version >= 2, "SKIP", "already on a drive"],
-		[input.status !== "asleep", "REFUSE", `${input.status}, not asleep`],
+		[
+			input.status !== "asleep" && !wakeableFailed,
+			"REFUSE",
+			`${input.status}, not asleep`,
+		],
 		[
 			!input.regionHasDrives,
 			"REFUSE",
 			`${input.region} has no agents drive for today's bundle`,
 		],
-		[input.environmentArchived, "REFUSE", "the environment is archived"],
 		[problem !== null, "REFUSE", problem ?? ""],
 		[(box?.asleepMs ?? 0) < 3_600_000, "SKIP", "asleep for less than an hour"],
 	];
 	const [, kind, reason] = rules.find(([holds]) => holds) ?? [
 		true,
 		"MOVE",
-		"asleep saved box",
+		wakeableFailed
+			? "failed row over a wakeable saved box"
+			: "asleep saved box",
 	];
 	return { kind, reason };
 }
