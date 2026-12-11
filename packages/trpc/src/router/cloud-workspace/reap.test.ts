@@ -33,7 +33,7 @@ let recordedAsleep: Array<[string, { sessionId: string | null }]> = [];
 let endedBoots: unknown[] = [];
 stub(sandboxSleep, {
 	recordSandboxAsleep: (id: string, stopped: { sessionId: string | null }) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 		return Promise.resolve();
 	},
 	recordBootEnd: (scope: { cloudWorkspaceId: string }, ended: unknown) => {

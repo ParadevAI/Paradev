@@ -38,7 +38,7 @@ import {
 	releaseBoot,
 	settleWorkspaceNow,
 } from "./meter";
-import { nextSandboxNameFor } from "./provision";
+import { nextSandboxNameFor, provisionFailureReason } from "./provision";
 import { recordSandboxAwake } from "./sandbox-expiry";
 import {
 	recordBootTrace,
@@ -233,7 +233,15 @@ async function wake(
 			logControl(
 				"wake.failed",
 				scope,
-				{ ms: Date.now() - wakeStartedAt },
+				{
+					ms: Date.now() - wakeStartedAt,
+					"failure.reason":
+						error instanceof SandboxUnavailableError
+							? error.snapshotExpired
+								? "snapshot_expired"
+								: "sandbox_gone"
+							: provisionFailureReason(error),
+				},
 				"error",
 			);
 		}
@@ -260,8 +268,14 @@ async function wake(
 				const stopped = await stopSandbox(row.providerSandboxId);
 				await recordSandboxAsleep(row.id, {
 					sessionId: stopped.sessionId ?? resumed.sessionId,
+					reason: "usage_limit",
 				});
-				logControl("meter.cap_stopped", scope, { source: "wake" }, "warn");
+				logControl(
+					"meter.cap_stopped",
+					scope,
+					{ source: "wake", "end.reason": "usage_limit" },
+					"warn",
+				);
 			} catch (stopError) {
 				Sentry.captureException(stopError, { tags: controlTags(scope) });
 			}
