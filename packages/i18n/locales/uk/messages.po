@@ -190,10 +190,6 @@ msgstr "{0, plural, one {# мітка} few {# мітки} many {# міток} ot
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# логін} few {# логіни} many {# логінів} other {# логіна}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# чекає на введення} few {# чекають на введення} many {# чекають на введення} other {# чекають на введення}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# пройдено} few {# пройдено} many {# пройдено} other {# пройдено}}"
@@ -219,10 +215,6 @@ msgstr "{0, plural, one {# проєкт} few {# проєкти} many {# проє
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# пул-реквест} few {# пул-реквести} many {# пул-реквестів} other {# пул-реквесту}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# готово} few {# готово} many {# готово} other {# готово}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -284,10 +276,6 @@ msgstr "{0, plural, one {Запущено # термінал} few {Запуще�
 #. placeholder {0}: row.lines
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# рядок без змін} few {# рядки без змін} many {# рядків без змін} other {# рядка без змін}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# працює} few {# працюють} many {# працюють} other {# працюють}}"
 
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
@@ -5178,6 +5166,9 @@ msgstr "Хмарний робочий простір: бракує пам'яті
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Хмарний робочий простір: високе навантаження"
+
+msgid "Cloud workspace: waking"
+msgstr "Хмарний робочий простір: пробудження"
 
 msgid "Cloud workspaces"
 msgstr "Хмарні робочі простори"
@@ -14413,9 +14404,6 @@ msgstr "За адресою {pathname} нічого немає."
 
 msgid "Nothing needs a retry"
 msgstr "Нічого не потребує повторної спроби"
-
-msgid "Nothing needs you right now"
-msgstr "Зараз нічого не чекає на вас"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "За останні 30 днів ще нічого не опубліковано. Ваше місце з'явиться, щойно синхронізується використання з цього комп'ютера; публікація від імені <0>{handle}</0>."

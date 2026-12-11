@@ -35,7 +35,7 @@ const WAKE_RETRIES = 3;
 const GATE_ORIGIN_STALE_MS = 10 * 60 * 1000;
 
 const SANDBOX_ADDRESS_QUERY_KEY = ["cloud", "sandbox-address"] as const;
-const SANDBOX_WAKE_QUERY_KEY = ["cloud", "sandbox-wake"] as const;
+export const SANDBOX_WAKE_QUERY_KEY = ["cloud", "sandbox-wake"] as const;
 
 export const gateOriginQuery = {
 	queryKey: ["cloud", "cloudWorkspace", "gateOrigin"] as const,

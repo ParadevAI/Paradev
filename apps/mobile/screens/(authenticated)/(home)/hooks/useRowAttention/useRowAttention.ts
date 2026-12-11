@@ -5,7 +5,7 @@ import type { TerminalAttention } from "@/screens/(authenticated)/(home)/home/ho
 import {
 	cloudRowAttention,
 	hostRowAttention,
-} from "@/screens/(authenticated)/(home)/home/utils/needsMe";
+} from "@/screens/(authenticated)/(home)/home/utils/rowAttention";
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
 
 export function useRowAttention(
