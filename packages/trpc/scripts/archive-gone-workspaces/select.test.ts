@@ -1,13 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { type GoneCandidate, goneVerdict } from "./select";
+import { EXPIRY_MARGIN_MS, type GoneCandidate, goneVerdict } from "./select";
 
 const NOW = Date.parse("2026-12-11T00:00:00Z");
 const gone: GoneCandidate = {
 	status: "asleep",
 	version: 1,
 	deletedAt: null,
+	workspaceDrive: null,
 	box: { status: "stopped", snapshotId: "snap_1" },
-	snapshot: { status: "created", expiresAt: new Date(NOW - 1) },
+	snapshot: {
+		status: "created",
+		expiresAt: new Date(NOW - EXPIRY_MARGIN_MS - 1),
+	},
 };
 
 describe("goneVerdict", () => {
@@ -46,6 +50,11 @@ describe("goneVerdict", () => {
 		],
 		["not a live v1 row", { version: 2 }],
 		["not a live v1 row", { deletedAt: new Date(NOW) }],
+		["has a drive", { workspaceDrive: "drive-ws-1" }],
+		[
+			"snapshot expired less than 24 h ago",
+			{ snapshot: { status: "created", expiresAt: new Date(NOW - 1) } },
+		],
 		["box not found", { box: null }],
 		[
 			"box has no snapshot",

@@ -3,11 +3,14 @@
  * deleted or expired. Each one is archived as the app's Delete does, by the system, so an
  * unarchive undoes it. Dry run by default. Run by hand only:
  *
- *   bun scripts/archive-gone-workspaces/archive-gone-workspaces.ts --project prj_… --database ep-… [--apply] [--out DIR] [--id ID]...
+ *   bun scripts/archive-gone-workspaces/archive-gone-workspaces.ts --project prj_… --database ep-… [--out DIR]
+ *   bun scripts/archive-gone-workspaces/archive-gone-workspaces.ts … --apply (--ids FILE | --id ID...)
  *
- * --id (repeatable) limits the run to those workspaces, for a canary.
+ * The dry run writes the ids it would archive to DIR/archive-gone-<time>.ids.txt. --apply acts only on
+ * the ids given with --ids (that file, once reviewed) or --id (repeatable, for a canary), and appends
+ * each id to DIR/archive-gone-<time>.revert.txt as soon as it is archived.
  */
-import { writeFileSync } from "node:fs";
+import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { db } from "@superset/db/client";
@@ -30,8 +33,20 @@ const { values: flags } = parseArgs({
 		apply: { type: "boolean", default: false },
 		out: { type: "string", default: "." },
 		id: { type: "string", multiple: true },
+		ids: { type: "string" },
 	},
 });
+const listed = [
+	...(flags.id ?? []),
+	...(flags.ids
+		? readFileSync(flags.ids, "utf8").split(/\s+/).filter(Boolean)
+		: []),
+];
+if (flags.apply && listed.length === 0)
+	throw new Error("--apply needs the reviewed ids: --ids FILE or --id ID");
+const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+const revertFile = join(flags.out, `archive-gone-${stamp}.revert.txt`);
+if (flags.apply) writeFileSync(revertFile, "");
 console.log(
 	`${await assertTargets(flags.project, flags.database)}  ${flags.apply ? "--apply" : "dry run"}`,
 );
@@ -44,6 +59,7 @@ const load = (where: SQL | undefined) =>
 			status: cloudWorkspaces.status,
 			version: cloudWorkspaces.version,
 			deletedAt: cloudWorkspaces.deletedAt,
+			workspaceDrive: cloudWorkspaces.workspaceDrive,
 			provider: cloudWorkspaces.provider,
 			providerSandboxId: cloudWorkspaces.providerSandboxId,
 			sandboxSessionId: cloudWorkspaces.sandboxSessionId,
@@ -82,14 +98,14 @@ async function check(
 		Date.now(),
 	);
 	if (!verdict.archive || !flags.apply) return verdict;
-	return {
-		...verdict,
-		archived: await archiveCloudWorkspace(
-			row,
-			{ kind: "system" },
-			"snapshot_expired",
-		),
-	};
+	const archived = await archiveCloudWorkspace(
+		row,
+		{ kind: "system" },
+		"snapshot_expired",
+		{ from: ["asleep", "failed"], box: row.providerSandboxId },
+	);
+	if (archived) appendFileSync(revertFile, `${row.id}\n`);
+	return { ...verdict, archived };
 }
 
 const candidates = await load(
@@ -97,11 +113,12 @@ const candidates = await load(
 		eq(cloudWorkspaces.version, 1),
 		inArray(cloudWorkspaces.status, ["asleep", "failed"]),
 		isNull(cloudWorkspaces.deletedAt),
+		isNull(cloudWorkspaces.workspaceDrive),
 		eq(cloudWorkspaces.provider, "vercel"),
-		flags.id ? inArray(cloudWorkspaces.id, flags.id) : undefined,
+		listed.length ? inArray(cloudWorkspaces.id, listed) : undefined,
 	),
 );
-for (const id of flags.id ?? []) {
+for (const id of listed) {
 	if (!candidates.some((row) => row.id === id))
 		console.log(`not a candidate ${id}`);
 }
@@ -124,7 +141,7 @@ const results = await Promise.all(
 
 const counts = new Map<string, number>();
 for (const r of results) counts.set(r.reason, (counts.get(r.reason) ?? 0) + 1);
-console.log(`v1 asleep or failed rows: ${candidates.length}`);
+console.log(`v1 asleep or failed rows with no drive: ${candidates.length}`);
 for (const [reason, n] of [...counts].sort())
 	console.log(`  ${String(n).padStart(4)}  ${reason}`);
 for (const r of results.filter((r) => "error" in r))
@@ -132,21 +149,18 @@ for (const r of results.filter((r) => "error" in r))
 
 const gone = results.filter((r) => r.archive).map((r) => r.id);
 if (!flags.apply) {
-	console.log(`would archive ${gone.length}:`);
+	const file = join(flags.out, `archive-gone-${stamp}.ids.txt`);
+	writeFileSync(file, gone.map((id) => `${id}\n`).join(""));
+	console.log(`would archive ${gone.length}; ids for --apply --ids: ${file}`);
 	for (const id of gone) console.log(id);
 } else {
 	const archived = results
 		.filter((r) => "archived" in r && r.archived)
 		.map((r) => r.id);
-	const file = join(
-		flags.out,
-		`archive-gone-${new Date().toISOString().replace(/[:.]/g, "-")}.revert.txt`,
-	);
-	writeFileSync(file, archived.map((id) => `${id}\n`).join(""));
 	console.log(
-		`archived ${archived.length} of ${gone.length}; ids to unarchive: ${file}`,
+		`archived ${archived.length} of ${gone.length}; ids to unarchive: ${revertFile}`,
 	);
 	for (const id of gone.filter((id) => !archived.includes(id)))
-		console.log(`not archived (no longer live) ${id}`);
+		console.log(`not archived (no longer asleep or failed on that box) ${id}`);
 }
 process.exitCode = counts.has("error") ? 1 : 0;
