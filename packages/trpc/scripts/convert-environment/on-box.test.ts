@@ -211,3 +211,36 @@ test("check.sh reports a missing golden audit instead of passing", () => {
 	const out = newAudit("audit-missing", "", null);
 	expect(out).toContain("no golden audit at");
 });
+
+test("check.sh verify lists an executable that links into /tmp as not carried, not missing", () => {
+	const at = join(dir, "verify");
+	const [bin, exe, gone] = [join(at, "bin"), join(at, "exe"), join(at, "gone")];
+	fs.mkdirSync(bin, { recursive: true });
+	fs.writeFileSync(join(bin, "findmnt"), "#!/bin/sh\necho overlay\n", {
+		mode: 0o755,
+	});
+	for (const fake of ["dpkg", "dpkg-query"])
+		fs.writeFileSync(join(bin, fake), "#!/bin/sh\n", { mode: 0o755 });
+	fs.writeFileSync(join(at, "check.sh"), script("check.sh"));
+	fs.writeFileSync(join(at, "contract.sh"), renderContractShell());
+	for (const file of ["audit", "packages", "accounts", "dropped"])
+		fs.writeFileSync(join(at, file), "");
+	fs.writeFileSync(exe, "#!/bin/sh\n", { mode: 0o755 });
+	const intoTmp = join(at, "mcp");
+	fs.symlinkSync("/tmp/on-box-test-never-made/bin/mcp", intoTmp);
+	const executables = (line: string) => {
+		fs.writeFileSync(join(at, "executables"), line);
+		return Bun.spawnSync(["bash", join(at, "check.sh"), "verify", at], {
+			env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+		})
+			.stdout.toString()
+			.split("\n")
+			.find((l) => l.startsWith("CHECK executables"));
+	};
+	expect(executables(`${exe}\n${intoTmp}\n`)).toBe(
+		`CHECK executables PASS 1/1, not carried (links into /tmp): ${intoTmp}`,
+	);
+	expect(executables(`${exe}\n${gone}\n${intoTmp}\n`)).toBe(
+		`CHECK executables FAIL 1/2 missing ${gone}, not carried (links into /tmp): ${intoTmp}`,
+	);
+});

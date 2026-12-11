@@ -72,13 +72,16 @@ verify)
 	total="$(wc -l < "$2/packages")"
 	n="$(printf '%s' "$missing" | grep -c . || true)"
 	[ "$n" = 0 ] && check packages "PASS $total/$total" || check packages "FAIL $n differ from $total expected: $(echo $missing | head -c 300)"
-	ok=0 all=0 bad=""
+	ok=0 all=0 bad="" in_tmp=""
 	while IFS= read -r p; do
 		grep -qxF -- "$p" "$2/dropped" && continue
+		# The box never keeps /tmp, so a link into it cannot be carried.
+		if [ -L "$p" ] && [[ "$(readlink -m -- "$p")" == /tmp/* ]]; then in_tmp="$in_tmp $p"; continue; fi
 		all=$((all + 1))
 		if [ -x "$p" ] && [ -e "$(readlink -f "$p")" ]; then ok=$((ok + 1)); else bad="$bad $p"; fi
 	done < "$2/executables"
-	[ "$ok" = "$all" ] && check executables "PASS $ok/$all" || check executables "FAIL $ok/$all missing$bad"
+	not_carried="${in_tmp:+, not carried (links into /tmp):$in_tmp}"
+	[ "$ok" = "$all" ] && check executables "PASS $ok/$all$not_carried" || check executables "FAIL $ok/$all missing$bad$not_carried"
 	sort -u -o "$2/accounts" "$2/accounts"
 	missing="$(comm -23 "$2/accounts" <(accounts | sort -u))"
 	total="$(grep -c . "$2/accounts" || true)"
