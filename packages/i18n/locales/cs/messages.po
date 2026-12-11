@@ -21571,6 +21571,9 @@ msgstr "Tento koncový bod není povolen."
 msgid "That handle is taken."
 msgstr "Tato přezdívka je obsazená."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Toto ID hostitele je vyhrazeno pro cloudové pracovní prostory."
+
 msgid "That invitation is no longer pending"
 msgstr "Tato pozvánka už nečeká na přijetí"
 

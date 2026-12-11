@@ -40,6 +40,11 @@ import {
 	resolveDayRange,
 } from "./periods";
 import {
+	enforceHostBudget,
+	limitPublish,
+	resolvePublishHostId,
+} from "./publish-host";
+import {
 	getModelTrends,
 	getParticipant,
 	getStandingFor,
@@ -50,10 +55,7 @@ import {
 	searchParticipants,
 } from "./queries";
 import {
-	cloudWorkspaceHostId,
-	isCloudWorkspaceHostId,
 	joinSchema,
-	MAX_HOSTS_PER_USER,
 	meSchema,
 	participantSchema,
 	previewRankSchema,
@@ -74,10 +76,20 @@ const redis =
 const publishRateLimit = redis
 	? new Ratelimit({
 			redis,
-			limiter: Ratelimit.slidingWindow(30, "1 h"),
+			limiter: Ratelimit.slidingWindow(60, "1 h"),
 			prefix: "ratelimit:leaderboard:publish",
 		})
 	: null;
+
+const publishHostRateLimit = redis
+	? new Ratelimit({
+			redis,
+			limiter: Ratelimit.slidingWindow(12, "1 h"),
+			prefix: "ratelimit:leaderboard:publish-host",
+		})
+	: null;
+
+const PUBLISH_LIMIT_MESSAGE = "Too many publishes. Try again later.";
 
 const publicReadRateLimit = redis
 	? new Ratelimit({
@@ -122,44 +134,6 @@ async function enforce(
 	}
 	if (!success) {
 		throw new TRPCError({ code: "TOO_MANY_REQUESTS", message });
-	}
-}
-
-type Tx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
-
-/**
- * Both daily tables carry hostId, so counting one lets a factory-only payload
- * mint hosts freely. The participant row is locked first so concurrent
- * publishes cannot each observe a count below the cap and all write.
- * Cloud workspace host ids are only ever written by the server, so they are
- * not counted.
- */
-async function enforceHostBudget(
-	tx: Tx,
-	userId: string,
-	hostId: string,
-): Promise<void> {
-	await tx.execute(
-		sql`select 1 from public_profiles where user_id = ${userId} for update`,
-	);
-
-	const seen = await tx.execute<{ hosts: number }>(sql`
-		select count(*)::int as hosts from (
-			select host_id from leaderboard_daily
-			where user_id = ${userId} and host_id <> ${hostId}
-			union
-			select host_id from leaderboard_daily_factory
-			where user_id = ${userId} and host_id <> ${hostId}
-		) hosts
-		where not starts_with(hosts.host_id, ${cloudWorkspaceHostId("")})
-	`);
-
-	if (Number(seen.rows[0]?.hosts ?? 0) >= MAX_HOSTS_PER_USER) {
-		throw userError({
-			code: "BAD_REQUEST",
-			message: "Too many machines publishing for this account.",
-			i18nKey: "serverError.leaderboard.tooManyMachinesPublishing",
-		});
 	}
 }
 
@@ -766,19 +740,16 @@ export const leaderboardRouter = createTRPCRouter({
 		.input(publishSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
-			if (!ctx.sandboxCaller && isCloudWorkspaceHostId(input.hostId)) {
-				throw new TRPCError({
-					code: "BAD_REQUEST",
-					message: "That host id is reserved for cloud workspaces.",
-				});
-			}
-			const hostId = ctx.sandboxCaller
-				? cloudWorkspaceHostId(ctx.sandboxCaller.workspaceId)
-				: input.hostId;
-			await enforce(
-				publishRateLimit,
-				`${userId}:${hostId}`,
-				"Too many publishes. Try again later.",
+			const hostId = resolvePublishHostId(ctx.sandboxCaller, input.hostId);
+			await limitPublish(
+				{
+					perHost: (key) =>
+						enforce(publishHostRateLimit, key, PUBLISH_LIMIT_MESSAGE),
+					perUser: (key) =>
+						enforce(publishRateLimit, key, PUBLISH_LIMIT_MESSAGE),
+				},
+				userId,
+				hostId,
 			);
 			await requireParticipant(userId);
 

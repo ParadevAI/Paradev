@@ -21571,6 +21571,9 @@ msgstr "そのエンドポイントは許可されていません。"
 msgid "That handle is taken."
 msgstr "そのハンドルは使用済みです。"
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "このホストIDはクラウドワークスペース用に予約されています。"
+
 msgid "That invitation is no longer pending"
 msgstr "その招待はすでに保留中ではありません"
 

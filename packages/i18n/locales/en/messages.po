@@ -21571,6 +21571,9 @@ msgstr "That endpoint is not allowed."
 msgid "That handle is taken."
 msgstr "That handle is taken."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "That host id is reserved for cloud workspaces."
+
 msgid "That invitation is no longer pending"
 msgstr "That invitation is no longer pending"
 

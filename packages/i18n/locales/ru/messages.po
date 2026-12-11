@@ -21571,6 +21571,9 @@ msgstr "Эта конечная точка не разрешена."
 msgid "That handle is taken."
 msgstr "Этот ник занят."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Этот идентификатор хоста зарезервирован для облачных рабочих областей."
+
 msgid "That invitation is no longer pending"
 msgstr "Это приглашение больше не ожидает ответа"
 

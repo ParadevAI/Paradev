@@ -21571,6 +21571,9 @@ msgstr "Bu uç noktaya izin verilmiyor."
 msgid "That handle is taken."
 msgstr "Bu kullanıcı adı alınmış."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Bu ana bilgisayar kimliği bulut çalışma alanları için ayrılmıştır."
+
 msgid "That invitation is no longer pending"
 msgstr "Bu davet artık beklemede değil"
 

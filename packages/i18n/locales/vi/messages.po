@@ -21571,6 +21571,9 @@ msgstr "Endpoint đó không được phép."
 msgid "That handle is taken."
 msgstr "Tên định danh đó đã có người dùng."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "ID host này được dành riêng cho workspace cloud."
+
 msgid "That invitation is no longer pending"
 msgstr "Lời mời đó không còn đang chờ"
 

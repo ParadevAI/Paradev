@@ -21571,6 +21571,9 @@ msgstr "Endpoint itu tidak diizinkan."
 msgid "That handle is taken."
 msgstr "Handle itu sudah dipakai."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "ID host itu dicadangkan untuk workspace cloud."
+
 msgid "That invitation is no longer pending"
 msgstr "Undangan itu sudah tidak tertunda"
 

@@ -21571,6 +21571,9 @@ msgstr "Dat endpoint is niet toegestaan."
 msgid "That handle is taken."
 msgstr "Die handle is al bezet."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Deze host-ID is gereserveerd voor cloudwerkruimtes."
+
 msgid "That invitation is no longer pending"
 msgstr "Die uitnodiging staat niet meer open"
 

@@ -21565,6 +21565,9 @@ msgstr "Цей ендпоінт не дозволено."
 msgid "That handle is taken."
 msgstr "Цей нікнейм уже зайнятий."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Цей ідентифікатор хоста зарезервовано для хмарних робочих просторів."
+
 msgid "That invitation is no longer pending"
 msgstr "Це запрошення вже не очікує відповіді"
 

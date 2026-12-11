@@ -2,6 +2,7 @@ import { afterEach, describe, expect, jest, test } from "bun:test";
 import type { LeaderboardPayload } from "../../trpc/router/usage/history/leaderboard-days";
 import {
 	publishWindowDays,
+	retryDelayMs,
 	startLeaderboardPublisher,
 } from "./leaderboard-publisher";
 
@@ -31,6 +32,7 @@ function setup(state: {
 	optedInAt?: Date;
 	output: number;
 	fail?: boolean;
+	refuse?: boolean;
 }) {
 	jest.useFakeTimers();
 	const windows: number[] = [];
@@ -48,6 +50,11 @@ function setup(state: {
 			return payload(state.output);
 		},
 		publish: async (batch) => {
+			if (state.refuse) {
+				throw Object.assign(new Error("Too many machines"), {
+					data: { code: "BAD_REQUEST" },
+				});
+			}
 			if (state.fail) throw new Error("offline");
 			published.push(batch.days[0]?.output ?? -1);
 		},
@@ -99,6 +106,38 @@ describe("startLeaderboardPublisher", () => {
 		expect(run.published).toEqual([1]);
 	});
 
+	test("waits longer after each failure instead of rescanning every interval", async () => {
+		const state = { participating: true, output: 1, fail: true };
+		const run = setup(state);
+		await run.tick(0);
+		await run.tick();
+		await run.tick();
+		expect(run.windows.length).toBe(2);
+		await run.tick();
+		run.stop();
+		expect(run.windows.length).toBe(3);
+	});
+
+	test("stops when the server refuses the host, until the user joins again", async () => {
+		const state: {
+			participating: boolean;
+			output: number;
+			refuse: boolean;
+			optedInAt?: Date;
+		} = { participating: true, output: 1, refuse: true };
+		const run = setup(state);
+		await run.tick(0);
+		await run.tick();
+		await run.tick();
+		expect(run.windows).toEqual([LAUNCH_BACKFILL]);
+		state.refuse = false;
+		state.optedInAt = new Date(START + 3 * INTERVAL);
+		await run.tick();
+		run.stop();
+		expect(run.windows).toEqual([LAUNCH_BACKFILL, LAUNCH_BACKFILL]);
+		expect(run.published).toEqual([1]);
+	});
+
 	test("backfills again after the user leaves and rejoins between two checks", async () => {
 		const state: { participating: boolean; output: number; optedInAt?: Date } =
 			{ participating: true, output: 1 };
@@ -109,6 +148,16 @@ describe("startLeaderboardPublisher", () => {
 		run.stop();
 		expect(run.windows).toEqual([LAUNCH_BACKFILL, LAUNCH_BACKFILL]);
 		expect(run.published).toEqual([1, 1]);
+	});
+});
+
+describe("retryDelayMs", () => {
+	test("doubles from one interval up to four hours", () => {
+		const minute = 60_000;
+		expect(retryDelayMs(1, 15 * minute)).toBe(15 * minute);
+		expect(retryDelayMs(2, 15 * minute)).toBe(30 * minute);
+		expect(retryDelayMs(3, 15 * minute)).toBe(60 * minute);
+		expect(retryDelayMs(10, 15 * minute)).toBe(240 * minute);
 	});
 });
 

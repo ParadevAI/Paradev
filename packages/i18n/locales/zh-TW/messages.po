@@ -21571,6 +21571,9 @@ msgstr "不允許該端點。"
 msgid "That handle is taken."
 msgstr "該使用者名稱已被佔用。"
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "此主機 ID 已保留給雲端工作區。"
+
 msgid "That invitation is no longer pending"
 msgstr "該邀請已不再處於待處理狀態"
 
