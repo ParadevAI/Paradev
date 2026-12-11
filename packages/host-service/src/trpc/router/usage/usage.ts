@@ -37,7 +37,10 @@ import {
 	setDefaultAccountSelection,
 } from "./default-account";
 import { fetchGrokAccounts } from "./grok-quota";
-import { countAgentPrsByDay } from "./history/agent-prs";
+import {
+	leaderboardPayloadRunOptions,
+	leaderboardPayloadTaskInput,
+} from "./leaderboard-payload";
 import { fetchOpencodeAccounts } from "./opencode-quota";
 import { removeClaudeProfile, removeCodexHome } from "./profile-remove";
 import {
@@ -435,23 +438,9 @@ export const usageRouter = router({
 		.query(
 			usageOffLoop({
 				task: leaderboardPayloadTask,
-				prepare: ({ ctx, input }) => {
-					const nowMs = Date.now();
-					return {
-						days: input.days,
-						nowMs,
-						agentPrsByDay: countAgentPrsByDay(
-							ctx.db,
-							input.days,
-							new Date(nowMs),
-						),
-					};
-				},
-				options: ({ input }) => ({
-					dedupeKey: `usage-leaderboard-payload:${input.days}`,
-					strategy: "coalesce",
-					timeoutMs: 110_000,
-				}),
+				prepare: ({ ctx, input }) =>
+					leaderboardPayloadTaskInput(ctx.db, input.days),
+				options: ({ input }) => leaderboardPayloadRunOptions(input.days),
 			}),
 		),
 });

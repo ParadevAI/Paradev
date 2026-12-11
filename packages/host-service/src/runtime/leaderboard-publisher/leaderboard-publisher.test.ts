@@ -5,6 +5,7 @@ import {
 	retryDelayMs,
 	startLeaderboardPublisher,
 } from "./leaderboard-publisher";
+import type { PublisherState } from "./publisher-state";
 
 const DAY = 24 * 60 * 60 * 1000;
 const INTERVAL = 1_000;
@@ -33,6 +34,7 @@ function setup(state: {
 	output: number;
 	fail?: boolean;
 	refuse?: boolean;
+	saved?: { value: PublisherState | null; writes: number };
 }) {
 	jest.useFakeTimers();
 	const windows: number[] = [];
@@ -59,6 +61,16 @@ function setup(state: {
 			published.push(batch.days[0]?.output ?? -1);
 		},
 		now: () => clock,
+		state: state.saved
+			? {
+					load: async () => state.saved?.value ?? null,
+					save: async (value) => {
+						if (!state.saved) return;
+						state.saved.value = value;
+						state.saved.writes += 1;
+					},
+				}
+			: undefined,
 		firstDelayMs: 0,
 		intervalMs: INTERVAL,
 	});
@@ -104,6 +116,30 @@ describe("startLeaderboardPublisher", () => {
 		run.stop();
 		expect(run.windows).toEqual([LAUNCH_BACKFILL, LAUNCH_BACKFILL]);
 		expect(run.published).toEqual([1]);
+	});
+
+	test("after a restart, carries on from the saved state instead of backfilling", async () => {
+		const saved = { value: null as PublisherState | null, writes: 0 };
+		const first = setup({ participating: true, output: 1, saved });
+		await first.tick(0);
+		first.stop();
+		expect(first.windows).toEqual([LAUNCH_BACKFILL]);
+
+		const second = setup({ participating: true, output: 1, saved });
+		await second.tick(0);
+		await second.tick();
+		second.stop();
+		expect(second.windows).toEqual([2, 2]);
+		expect(second.published).toEqual([]);
+	});
+
+	test("does not write state on every check for a user who is not opted in", async () => {
+		const saved = { value: null as PublisherState | null, writes: 0 };
+		const run = setup({ participating: false, output: 1, saved });
+		await run.tick(0);
+		await run.tick();
+		run.stop();
+		expect(saved.writes).toBe(0);
 	});
 
 	test("waits longer after each failure instead of rescanning every interval", async () => {

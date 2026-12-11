@@ -5,6 +5,7 @@ import {
 } from "@superset/trpc/leaderboard-periods";
 import { publishBatches } from "@superset/trpc/leaderboard-publish-batches";
 import type { LeaderboardPayload } from "../../trpc/router/usage/history/leaderboard-days";
+import type { PublisherStateStore } from "./publisher-state";
 
 export const PUBLISH_INTERVAL_MS = 15 * 60 * 1000;
 const FIRST_PUBLISH_DELAY_MS = 2 * 60 * 1000;
@@ -51,6 +52,7 @@ export function startLeaderboardPublisher(args: {
 	now?: () => number;
 	intervalMs?: number;
 	firstDelayMs?: number;
+	state?: PublisherStateStore;
 }): () => void {
 	const now = args.now ?? Date.now;
 	const intervalMs = args.intervalMs ?? PUBLISH_INTERVAL_MS;
@@ -61,19 +63,42 @@ export function startLeaderboardPublisher(args: {
 	let retryAt = 0;
 	let refused = false;
 	let running = false;
+	let loaded = !args.state;
+
+	const save = () =>
+		args.state
+			?.save({ lastPublishedAt, lastHash, optedInAt })
+			.catch((error) =>
+				console.warn(
+					"[leaderboard-publisher] could not save state:",
+					error instanceof Error ? error.message : error,
+				),
+			);
 
 	const tick = async () => {
 		if (running || now() < retryAt) return;
 		running = true;
 		try {
+			if (!loaded) {
+				const saved = await args.state?.load();
+				if (saved) ({ lastPublishedAt, lastHash, optedInAt } = saved);
+				loaded = true;
+			}
 			const participation = await args.participation();
 			const joinedAt = participation.optedInAt?.getTime() ?? null;
-			if (!participation.participating || joinedAt !== optedInAt) {
+			const reset = !participation.participating || joinedAt !== optedInAt;
+			if (
+				reset &&
+				(lastPublishedAt !== null ||
+					lastHash !== null ||
+					optedInAt !== joinedAt)
+			) {
 				lastPublishedAt = null;
 				lastHash = null;
 				optedInAt = joinedAt;
-				refused = false;
+				await save();
 			}
+			if (reset) refused = false;
 			if (!participation.participating || refused) return;
 			const startedAt = now();
 			const payload = await args.buildPayload(
@@ -90,6 +115,7 @@ export function startLeaderboardPublisher(args: {
 			lastHash = hash;
 			lastPublishedAt = startedAt;
 			failures = 0;
+			await save();
 		} catch (error) {
 			const message = error instanceof Error ? error.message : error;
 			if (isRefusal(error)) {

@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { serve } from "@hono/node-server";
 import { moveLegacyAppHome } from "@superset/agent-setup/legacy-home-move";
 import { getHostId } from "@superset/shared/host-info";
@@ -25,6 +25,7 @@ import { readSandboxBoxResources } from "./runtime/box-resources";
 import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
 import {
 	buildLeaderboardPayload,
+	fileStateStore,
 	startLeaderboardPublisher,
 } from "./runtime/leaderboard-publisher";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
@@ -203,6 +204,9 @@ async function main(): Promise<void> {
 		startVitalsLog();
 		startLeaderboardPublisher({
 			participation: () => api.leaderboard.participating.query(),
+			state: fileStateStore(
+				join(dirname(env.HOST_DB_PATH), "leaderboard-publisher.json"),
+			),
 			buildPayload: (days) => buildLeaderboardPayload(db, days),
 			publish: (batch) =>
 				api.leaderboard.publish.mutate({
