@@ -12,7 +12,6 @@ import {
 	cloudWorkspaceBoots,
 	cloudWorkspaces,
 	DRIVE_VERSION,
-	FIRST_VERSION,
 } from "@superset/db/schema";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
@@ -21,7 +20,7 @@ import {
 	sandboxWorkspaceDrive,
 } from "@superset/shared/sandbox/contract";
 import { Drive, Sandbox, type SandboxRegion, Snapshot } from "@vercel/sandbox";
-import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { and, count, eq, gt } from "drizzle-orm";
 import { nudge } from "../../src/lib/realtime";
 import { regionHasDrives } from "../../src/lib/sandbox/overlay-root";
 import { findDrive } from "../../src/lib/sandbox/vercel";
@@ -49,6 +48,7 @@ import { ManifestCache } from "./manifest-cache";
 import { newRunId, runPrefix } from "./names";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
+import { switchBack, switchToDrive } from "./switch-row";
 import {
 	asleepMs,
 	changedSince,
@@ -169,72 +169,6 @@ async function describe(id: string) {
 		action,
 		seen: box && seenOf(box),
 	};
-}
-
-/**
- * Points the row at the drive only while it is still the saved-box row read at
- * the start, asleep or failed over a box that can still wake; a failed row
- * comes out asleep. A wake that resumes the saved box after this records
- * nothing: its write is conditional on the box the row names.
- */
-async function switchToDrive(
-	row: typeof cloudWorkspaces.$inferSelect,
-	next: { box: string; drive: string },
-): Promise<boolean> {
-	const moved = await db
-		.update(cloudWorkspaces)
-		.set({
-			providerSandboxId: next.box,
-			workspaceDrive: next.drive,
-			version: DRIVE_VERSION,
-			status: "asleep",
-			failureReason: null,
-			failedAt: null,
-		})
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				eq(cloudWorkspaces.status, row.status),
-				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
-				eq(cloudWorkspaces.version, FIRST_VERSION),
-				isNull(cloudWorkspaces.workspaceDrive),
-				row.sandboxSessionId === null
-					? isNull(cloudWorkspaces.sandboxSessionId)
-					: eq(cloudWorkspaces.sandboxSessionId, row.sandboxSessionId),
-			),
-		)
-		.returning({ id: cloudWorkspaces.id });
-	return moved.length > 0;
-}
-
-/** Back onto the saved box, only while the row is still the asleep drive row given. */
-async function switchBack(
-	row: typeof cloudWorkspaces.$inferSelect,
-	savedBox: string,
-): Promise<boolean> {
-	const back = await db
-		.update(cloudWorkspaces)
-		.set({
-			providerSandboxId: savedBox,
-			workspaceDrive: null,
-			version: FIRST_VERSION,
-			sandboxUrl: null,
-			sandboxSessionId: null,
-		})
-		.where(
-			and(
-				eq(cloudWorkspaces.id, row.id),
-				eq(cloudWorkspaces.status, "asleep"),
-				eq(cloudWorkspaces.providerSandboxId, row.providerSandboxId),
-				eq(cloudWorkspaces.version, DRIVE_VERSION),
-				eq(cloudWorkspaces.workspaceDrive, row.workspaceDrive ?? ""),
-				row.sandboxSessionId === null
-					? isNull(cloudWorkspaces.sandboxSessionId)
-					: eq(cloudWorkspaces.sandboxSessionId, row.sandboxSessionId),
-			),
-		)
-		.returning({ id: cloudWorkspaces.id });
-	return back.length > 0;
 }
 
 async function move(id: string): Promise<number> {
