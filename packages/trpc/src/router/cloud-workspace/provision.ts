@@ -61,7 +61,9 @@ export interface ProvisionCloudWorkspaceInput {
 	launch?: CloudAgentLaunch;
 }
 
-function provisionFailureReason(error: unknown): CloudWorkspaceFailureReason {
+export function provisionFailureReason(
+	error: unknown,
+): CloudWorkspaceFailureReason {
 	switch (cloudUsageRefusalKey(error)) {
 		case "serverError.cloudWorkspace.usageLimitReached":
 			return "usage_limit";
