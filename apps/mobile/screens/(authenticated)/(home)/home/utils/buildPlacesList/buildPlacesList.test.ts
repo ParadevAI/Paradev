@@ -21,7 +21,7 @@ const workspace = (
 	}) as unknown as HostWorkspaceItem;
 
 const options = {
-	sort: "manual" as const,
+	sort: "created" as const,
 	lifted: new Set<string>(),
 	activityTs: () => 0,
 	rowAttention: () => null,

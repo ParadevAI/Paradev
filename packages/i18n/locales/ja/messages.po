@@ -196,10 +196,6 @@ msgstr "{0, plural, other {# 個のラベル}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {#件のログイン情報} other {#件のログイン情報}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {入力待ち#件} other {入力待ち#件}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {#件成功} other {#件成功}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# 件のプロジェクト} other {# 件のプロジェ
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, other {# 件のプルリクエスト}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {レビュー可能#件} other {レビュー可能#件}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -290,10 +282,6 @@ msgstr "{0, plural, other {ターミナル # 個が実行中}}"
 #. placeholder {0}: row.lines
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {変更なし #行} other {変更なし #行}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {実行中#件} other {実行中#件}}"
 
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
@@ -5184,6 +5172,9 @@ msgstr "クラウドワークスペース: メモリ不足"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "クラウドワークスペース: 高負荷"
+
+msgid "Cloud workspace: waking"
+msgstr "クラウドワークスペース：起動中"
 
 msgid "Cloud workspaces"
 msgstr "クラウドワークスペース"
@@ -14419,9 +14410,6 @@ msgstr "{pathname}には何もありません。"
 
 msgid "Nothing needs a retry"
 msgstr "再実行が必要なものはありません"
-
-msgid "Nothing needs you right now"
-msgstr "今対応が必要なものはありません"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "直近30日に公開された実績はまだありません。このマシンの利用状況が同期されるとランクが表示されます(<0>{handle}</0>として公開)。"

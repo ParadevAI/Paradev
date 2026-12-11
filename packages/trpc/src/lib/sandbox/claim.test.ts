@@ -3,6 +3,7 @@ import { stub } from "../../../test/stub";
 import * as currentBundle from "../../router/environment/current-bundle";
 import * as resolve from "../../router/environment/resolve-environment";
 import * as plan from "../billing/plan";
+import * as featureFlags from "../feature-flags";
 import * as access from "./access";
 import { buildSandboxClaim } from "./claim";
 import * as credentials from "./credentials";
@@ -36,6 +37,7 @@ stub(credentials, {
 });
 stub(access, { sandboxHostSecretFor: async () => "secret" });
 stub(plan, { resolveMachineSize: async () => ({ vcpus: 4 }) });
+stub(featureFlags, { organizationFlagEnabled: async () => true });
 
 const ROW = {
 	id: "ws_1",
@@ -73,5 +75,10 @@ describe("buildSandboxClaim", () => {
 			sourceRef: "golden-env",
 			region: "sfo1",
 		});
+	});
+
+	test("no claim turns on the box logs of a released host-service, whatever the organization's flags", async () => {
+		const { claim } = await buildSandboxClaim({ row: ROW });
+		expect(claim.identity).not.toHaveProperty("SUPERSET_SANDBOX_BOX_LOGS");
 	});
 });

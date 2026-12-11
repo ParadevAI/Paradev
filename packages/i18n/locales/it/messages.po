@@ -196,10 +196,6 @@ msgstr "{0, plural, one {# etichetta} other {# etichette}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# accesso} other {# accessi}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# richiede input} other {# richiedono input}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# superato} other {# superati}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# progetto} other {# progetti}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# pull request} other {# pull request}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# pronto} other {# pronti}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -290,10 +282,6 @@ msgstr "{0, plural, one {# terminale in esecuzione} other {# terminali in esecuz
 #. placeholder {0}: row.lines
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# riga non modificata} other {# righe non modificate}}"
-
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# in corso} other {# in corso}}"
 
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
@@ -5184,6 +5172,9 @@ msgstr "Workspace cloud: memoria esaurita"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Workspace cloud: carico elevato"
+
+msgid "Cloud workspace: waking"
+msgstr "Workspace cloud: riattivazione in corso"
 
 msgid "Cloud workspaces"
 msgstr "Spazi di lavoro cloud"
@@ -14419,9 +14410,6 @@ msgstr "Non c'è niente in {pathname}."
 
 msgid "Nothing needs a retry"
 msgstr "Non c'è nulla da riprovare"
-
-msgid "Nothing needs you right now"
-msgstr "Niente ti aspetta in questo momento"
 
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Ancora nessuna pubblicazione negli ultimi 30 giorni. La tua posizione comparirà una volta sincronizzato l'utilizzo di questa macchina, pubblicando come <0>{handle}</0>."

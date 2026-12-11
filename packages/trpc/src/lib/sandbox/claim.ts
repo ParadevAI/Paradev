@@ -15,7 +15,7 @@ import {
 	type CloudAgentLaunch,
 	cloudAgentLaunchToEnv,
 } from "@superset/shared/cloud-agent-launch";
-import { FEATURE_FLAGS, SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
+import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
 	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
@@ -30,9 +30,7 @@ import { resolveAgentSignIns } from "../../router/agent-credential";
 import { accessTokenExpiresAt } from "../../router/agent-credential/utils/chatgpt";
 import { currentBundleSha } from "../../router/environment/current-bundle";
 import { resolveEnvironment } from "../../router/environment/resolve-environment";
-import { posthog } from "../analytics";
 import { resolveMachineSize } from "../billing/plan";
-import { organizationFlagEnabled } from "../feature-flags";
 import { githubUserConnectionFor, githubUserTokenFor } from "../github-user";
 import { sandboxHostSecretFor } from "./access";
 import { agentSignInKinds } from "./agent-sign-in-kinds";
@@ -86,18 +84,11 @@ export async function buildSandboxClaim(args: {
 	/** When the first token in the rules expires; null when none does. */
 	rulesExpireAt: Date | null;
 }> {
-	const [environment, signIns, boxLogs] = await Promise.all([
+	const [environment, signIns] = await Promise.all([
 		resolveEnvironment(args.row.environmentId, args.row.organizationId),
 		args.row.createdByUserId
 			? resolveAgentSignIns({ userId: args.row.createdByUserId })
 			: Promise.resolve({ env: {}, codexChatgpt: null }),
-		env.SENTRY_DSN_SANDBOX
-			? organizationFlagEnabled(
-					posthog,
-					FEATURE_FLAGS.SANDBOX_BOX_LOGS,
-					args.row.organizationId,
-				)
-			: false,
 	]);
 	if (!environment) throw new Error("Environment not found");
 	const workspaceDrive = args.row.workspaceDrive;
@@ -175,7 +166,6 @@ export async function buildSandboxClaim(args: {
 						env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? "development",
 				}
 			: {}),
-		...(boxLogs ? { SUPERSET_SANDBOX_BOX_LOGS: "1" as const } : {}),
 		...(cloudAgentLaunchToEnv(args.launch) as Partial<SandboxIdentity>),
 	};
 	const { networkPolicy, managedEnv, files } = await deriveSandboxCredentials({

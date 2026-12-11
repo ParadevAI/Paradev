@@ -55,15 +55,14 @@ export function HomeListItemView({
 			return (
 				<CloudWorkspaceRow
 					row={item.row}
+					repoFullName={context.cloudRepoFullName(item.row.id)}
+					showRepo={item.outsideProject}
 					pullRequest={context.cloudPullRequest(item.row.id)}
 					viewerId={context.viewerId}
 					cache={context.cloudCache}
 					onCopied={context.onCopied}
 					card={card}
-					detail={item.detail}
 					grouped={item.grouped}
-					separator={item.separator}
-					stateInLabel={item.stateInLabel}
 				/>
 			);
 		case "hostOffline":
