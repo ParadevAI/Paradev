@@ -41,10 +41,17 @@ export function useStoredChatSnapshot({
 	const knownChat = kind === "chat" && sessionId !== null;
 	const chats = useQuery({
 		queryKey: ["cloud", "chatHistory", "ofWorkspace", workspaceId],
-		queryFn: () =>
-			apiClient.chatHistory.ofWorkspace.query({
+		queryFn: async () => {
+			const at = Date.now();
+			console.log(`[asleep-debug] ofWorkspace start ${workspaceId}`);
+			const chats = await apiClient.chatHistory.ofWorkspace.query({
 				workspaceId: workspaceId as string,
-			}),
+			});
+			console.log(
+				`[asleep-debug] ofWorkspace done ${Date.now() - at}ms ${chats.length} chats`,
+			);
+			return chats;
+		},
 		enabled: asked && !knownChat,
 		staleTime: STALE_MS,
 		retry: false,
@@ -57,9 +64,11 @@ export function useStoredChatSnapshot({
 	});
 	const snapshot = useQuery({
 		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
-		queryFn: () => {
+		queryFn: async () => {
 			const id = storedId as string;
-			return loadStoredChat(id, (beforeSeq) =>
+			const at = Date.now();
+			console.log(`[asleep-debug] events start ${id}`);
+			const result = await loadStoredChat(id, (beforeSeq) =>
 				apiClient.chatHistory.events.query({
 					chatSessionId: id,
 					latest: true,
@@ -73,8 +82,13 @@ export function useStoredChatSnapshot({
 					error.data?.code === "NOT_FOUND"
 				)
 					return null;
+				console.log(`[asleep-debug] events error ${String(error)}`);
 				throw error;
 			});
+			console.log(
+				`[asleep-debug] events done ${Date.now() - at}ms ${result?.snapshot.items.size ?? "null"} items`,
+			);
+			return result;
 		},
 		enabled: storedId !== null,
 		staleTime: STALE_MS,

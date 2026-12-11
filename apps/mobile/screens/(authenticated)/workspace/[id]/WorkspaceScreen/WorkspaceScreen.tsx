@@ -1448,6 +1448,44 @@ export function WorkspaceScreen() {
 			(activeTerminalId !== null &&
 				(host !== null || showStoredChat || launching))) &&
 		!hostCompatibility.incompatible;
+	const debugMountedAt = useRef(Date.now());
+	const debugState = JSON.stringify({
+		cloudStatus: cloud?.status ?? null,
+		host: host?.machineId ?? null,
+		hostUrl: hostUrl !== null,
+		isResolving,
+		sandboxWaking,
+		sandboxUnreachable,
+		tabsHydrated,
+		remembered: rememberedTerminalId ?? null,
+		rememberedKind: rememberedKind ?? null,
+		tab: params.tab ?? null,
+		active: activeTerminalId,
+		knownKind,
+		terminalsReady,
+		terminalsFailed,
+		rows: rows.length,
+		listed,
+		sessionsUnknown,
+		stored: {
+			id: storedChat.sessionId,
+			isChat: storedChat.isChat,
+			loading: storedChat.loading,
+			failed: storedChat.failed,
+			items: storedChat.snapshot?.items.size ?? null,
+		},
+		storedChatView,
+		chatWaiting,
+		liveChat,
+		showStoredChat,
+		mode,
+		showComposer,
+	});
+	useEffect(() => {
+		console.log(
+			`[asleep-debug] +${Date.now() - debugMountedAt.current}ms ${debugState}`,
+		);
+	}, [debugState]);
 	const returnedDraft = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.draft) || null,
 	);
