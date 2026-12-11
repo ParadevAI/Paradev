@@ -7,7 +7,6 @@ import { nudge } from "../../lib/realtime";
 import {
 	type ActiveWorkspaceSandbox,
 	describeSandbox,
-	IDLE_STOP_BACKSTOP_MS,
 	idleStopAt,
 	listActiveWorkspaceSandboxes,
 	SandboxUnavailableError,
@@ -116,19 +115,10 @@ async function markAwake(
 }
 
 function queueWatch(cloudWorkspaceId: string, expiresAt: Date): Promise<void> {
-	const delayMs =
-		idleStopAt(expiresAt).getTime() - Date.now() + WATCH_AFTER_IDLE_STOP_MS;
-	return publishCloudWorkspaceJob<WatchSandboxExpiryInput>({
-		path: "/api/cloud-workspaces/sandbox-expiry",
-		body: { cloudWorkspaceId },
-		delaySeconds: Math.max(1, Math.ceil(delayMs / 1000)),
-		deduplicationId: `${cloudWorkspaceId}-${expiresAt.getTime()}`,
-		runLocally: watchSandboxExpiry,
-	}).catch((error) =>
-		console.error(
-			`[cloud-workspace] could not queue the expiry watch for ${cloudWorkspaceId}`,
-			error,
-		),
+	return publishWatch(
+		cloudWorkspaceId,
+		idleStopAt(expiresAt).getTime() - Date.now() + WATCH_AFTER_IDLE_STOP_MS,
+		`${cloudWorkspaceId}-${expiresAt.getTime()}`,
 	);
 }
 
@@ -137,8 +127,30 @@ function queueWatch(cloudWorkspaceId: string, expiresAt: Date): Promise<void> {
  * that wake can fail before it records: one more watch then finds the box.
  */
 function queueConfirmWatch(cloudWorkspaceId: string): Promise<void> {
-	const stoppedNow = new Date(Date.now() + IDLE_STOP_BACKSTOP_MS);
-	return queueWatch(cloudWorkspaceId, stoppedNow);
+	return publishWatch(
+		cloudWorkspaceId,
+		WATCH_AFTER_IDLE_STOP_MS,
+		`${cloudWorkspaceId}-confirm-${Date.now()}`,
+	);
+}
+
+function publishWatch(
+	cloudWorkspaceId: string,
+	delayMs: number,
+	deduplicationId: string,
+): Promise<void> {
+	return publishCloudWorkspaceJob<WatchSandboxExpiryInput>({
+		path: "/api/cloud-workspaces/sandbox-expiry",
+		body: { cloudWorkspaceId },
+		delaySeconds: Math.max(1, Math.ceil(delayMs / 1000)),
+		deduplicationId,
+		runLocally: watchSandboxExpiry,
+	}).catch((error) =>
+		console.error(
+			`[cloud-workspace] could not queue the expiry watch for ${cloudWorkspaceId}`,
+			error,
+		),
+	);
 }
 
 /**

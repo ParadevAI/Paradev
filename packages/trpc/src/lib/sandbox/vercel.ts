@@ -266,7 +266,8 @@ export async function forkWorkspaceDrive(
 }
 
 const DRIVE_DETACH_POLL_MS = 200;
-const DRIVE_DETACH_TIMEOUT_MS = 20_000;
+// A stop of a quiesced box lets go of its drive after about 37 s.
+const DRIVE_DETACH_TIMEOUT_MS = 60_000;
 
 /** A session that stops keeps its drive attached while it flushes; a mount taken meanwhile reads a torn filesystem. */
 export async function waitForDriveDetached(

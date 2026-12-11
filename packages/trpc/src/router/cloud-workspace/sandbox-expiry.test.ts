@@ -210,7 +210,8 @@ describe("watchSandboxExpiry", () => {
 	test("fires at the idle stop, before Vercel's own timeout", async () => {
 		storedExpiry = new Date(NOW + 30 * MINUTE);
 		await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" });
-		const idleStopInS = (30 * MINUTE - sandbox.IDLE_STOP_BACKSTOP_MS) / 1000;
+		const idleStopInS =
+			(sandbox.idleStopAt(storedExpiry).getTime() - NOW) / 1000;
 		expect(watches[0]?.delaySeconds).toBeGreaterThan(idleStopInS);
 		expect(watches[0]?.delaySeconds).toBeLessThan(idleStopInS + 10);
 	});
@@ -227,7 +228,12 @@ describe("watchSandboxExpiry", () => {
 			endReason: "idle",
 		});
 		expectAsleepGuardedBy("session_2");
-		expect(watches.map((watch) => watch.delaySeconds)).toEqual([5]);
+		expect(watches).toMatchObject([
+			{
+				delaySeconds: 5,
+				deduplicationId: expect.stringMatching(/^ws_1-confirm-\d+$/),
+			},
+		]);
 	});
 
 	test("a box extended while it was being quiesced stays awake, and the watch follows it", async () => {

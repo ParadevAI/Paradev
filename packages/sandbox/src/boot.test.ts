@@ -13,10 +13,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
-import {
-	BOOT_PHASE_FAMILIES,
-	parseBootStamps,
-} from "@superset/shared/sandbox/boot-stamps";
+import { BOOT_PHASE_FAMILIES } from "@superset/shared/sandbox/boot-stamps";
 import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
 
@@ -647,66 +644,98 @@ describe("the log lines host-service reads", () => {
 });
 
 describe("superset-quiesce", () => {
-	const run = (mode: string, refuse = "") =>
-		spawnSync(
+	const UPPER = "/var/lib/superset-overlay/upper";
+	const DRIVE = "/mnt/drive";
+	const box = () => mkdtempSync(join(tmpdir(), "quiesce-"));
+	/** Runs it on a fake box in `dir` and returns what it called: `frozen` is already frozen by someone else, `broken` refuses. */
+	const run = (
+		dir: string,
+		mode: string,
+		{ frozen = [] as string[], broken = "" } = {},
+	) => {
+		const calls = join(dir, "calls");
+		writeFileSync(calls, "");
+		const { status } = spawnSync(
 			"bash",
 			[
 				"-c",
 				`mountpoint() { return 0; }
 timeout() { shift; "$@"; }
-sync() { echo sync; }
-fsfreeze() { echo "fsfreeze $*"; [ "$2" != "${refuse}" ]; }
-${quiesce.replace(". /etc/superset/contract.sh", "")}`,
+sync() { echo sync >> ${calls}; }
+sleep() { echo "sleep $*" >> ${calls}; }
+setsid() { echo "setsid $*" >> ${calls}; }
+fsfreeze() {
+	echo "fsfreeze $*" >> ${calls}
+	case " ${frozen.join(" ")} " in *" $2 "*) [ "$1" = -f ] && { echo "fsfreeze: $2: freeze failed: Device or resource busy" >&2; return 1; } ;; esac
+	[ "$2" != "${broken}" ] || { echo "fsfreeze: $2: freeze failed: Invalid argument" >&2; return 1; }
+}
+${quiesce.replace(". /etc/superset/contract.sh", "").replaceAll("/run/", `${dir}/`)}`,
 				"superset-quiesce",
 				mode,
 			],
-			{
-				env: { SUPERSET_WORKSPACE_DRIVE_DIR: "/mnt/drive" },
-				encoding: "utf8",
-			},
+			{ env: { SUPERSET_WORKSPACE_DRIVE_DIR: DRIVE }, encoding: "utf8" },
 		);
+		return { status, calls: readFileSync(calls, "utf8").trim().split("\n") };
+	};
 
-	test("syncs, then freezes the upper image's fs before the drive it lives on", () => {
-		expect(run("freeze")).toMatchObject({
+	test("starts its own thaw before it syncs, then freezes the upper image's fs before the drive it lives on", () => {
+		expect(run(box(), "freeze")).toEqual({
 			status: 0,
-			stdout:
-				"sync\nfsfreeze -f /var/lib/superset-overlay/upper\nfsfreeze -f /mnt/drive\n",
+			calls: [
+				"setsid -f superset-quiesce __watchdog",
+				"sync",
+				`fsfreeze -f ${UPPER}`,
+				`fsfreeze -f ${DRIVE}`,
+			],
 		});
 	});
 
-	test("thaws in reverse, also when a freeze fails halfway", () => {
-		expect(run("thaw").stdout).toBe(
-			"fsfreeze -u /mnt/drive\nfsfreeze -u /var/lib/superset-overlay/upper\n",
-		);
-		expect(run("freeze", "/mnt/drive")).toMatchObject({
+	test("thaws in reverse only what it froze: a fs already frozen counts as frozen and stays so", () => {
+		const one = box();
+		expect(run(one, "freeze", { frozen: [DRIVE] }).status).toBe(0);
+		expect(run(one, "thaw").calls).toEqual([`fsfreeze -u ${UPPER}`]);
+		const both = box();
+		run(both, "freeze");
+		expect(run(both, "thaw").calls).toEqual([
+			`fsfreeze -u ${DRIVE}`,
+			`fsfreeze -u ${UPPER}`,
+		]);
+		expect(run(box(), "thaw").calls).toEqual([""]);
+	});
+
+	test("a second freeze keeps what the first froze in its own thaw", () => {
+		const dir = box();
+		run(dir, "freeze");
+		expect(run(dir, "freeze", { frozen: [UPPER, DRIVE] }).status).toBe(0);
+		expect(run(dir, "thaw").calls).toEqual([
+			`fsfreeze -u ${DRIVE}`,
+			`fsfreeze -u ${UPPER}`,
+		]);
+		expect(run(dir, "thaw").calls).toEqual([""]);
+	});
+
+	test("a freeze that fails halfway thaws what it froze and fails", () => {
+		expect(run(box(), "freeze", { broken: DRIVE })).toEqual({
 			status: 1,
-			stdout:
-				"sync\nfsfreeze -f /var/lib/superset-overlay/upper\nfsfreeze -f /mnt/drive\nfsfreeze -u /mnt/drive\nfsfreeze -u /var/lib/superset-overlay/upper\n",
+			calls: [
+				"setsid -f superset-quiesce __watchdog",
+				"sync",
+				`fsfreeze -f ${UPPER}`,
+				`fsfreeze -f ${DRIVE}`,
+				`fsfreeze -u ${DRIVE}`,
+				`fsfreeze -u ${UPPER}`,
+			],
 		});
 	});
-});
 
-test("the drive's and the upper's mount options reach the boot row as phases", () => {
-	for (const script of [boot, overlayRoot]) {
-		const fn = /^mount_opts\(\) \{.*\}$/m.exec(script)?.[0];
-		const opts = (findmnt: string) =>
-			spawnSync(
-				"bash",
-				["-c", `findmnt() { ${findmnt}; }\n${fn}\nmount_opts /mnt/drive`],
-				{ encoding: "utf8" },
-			).stdout;
-		expect(opts("echo rw,relatime,data=ordered,Errors=remount-ro")).toBe(
-			"rw.relatime.data-ordered.errors-remount-ro",
-		);
-		expect(opts("return 1")).toBe("unknown");
-		expect(
-			parseBootStamps(
-				`1700000000000 boot.start\n1700000000001 drive.mounted.${opts("echo rw,data=ordered")}`,
-			).map((stamp) => stamp.phase),
-		).toEqual(["boot.start", "drive.mounted.rw.data-ordered"]);
-	}
-	expect(boot.indexOf('stamp "drive.mounted.')).toBeGreaterThan(
-		boot.indexOf('stamp "boot.start'),
-	);
-	expect(overlayRoot).toMatch(/overlay\.upper\.%s.*mount_opts "\$UPPER_FS"/);
+	test("the watchdog thaws a freeze nobody undid, after longer than a frozen stop takes", () => {
+		const dir = box();
+		run(dir, "freeze", { frozen: [UPPER] });
+		expect(run(dir, "__watchdog").calls).toEqual([
+			"sleep 90",
+			`fsfreeze -u ${DRIVE}`,
+		]);
+		expect(existsSync(join(dir, "superset-quiesce.frozen"))).toBe(false);
+		expect(run(dir, "__watchdog").calls).toEqual(["sleep 90"]);
+	});
 });

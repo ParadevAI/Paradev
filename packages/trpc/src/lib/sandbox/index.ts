@@ -68,7 +68,6 @@ export {
 	forkDetachedDrive,
 	forkWorkspaceDrive,
 	HOST_SERVICE_PORT,
-	IDLE_STOP_BACKSTOP_MS,
 	idleStopAt,
 	keepaliveWindowMs,
 	type ListedSandbox,

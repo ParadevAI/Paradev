@@ -675,7 +675,7 @@ describe("waitForDriveDetached", () => {
 		},
 	});
 
-	test("waits while the earlier session holds the drive, gives up at the deadline, and takes a missing drive as detached", async () => {
+	test("waits while the earlier session holds the drive, also the 37 s a quiesced stop holds it, gives up at the deadline, and takes a missing drive as detached", async () => {
 		let now = 0;
 		const clock = {
 			now: () => now,
@@ -686,6 +686,10 @@ describe("waitForDriveDetached", () => {
 		attachedFor = 2;
 		expect(await waitForDriveDetached("drive-ws-box", clock)).toBe(true);
 		expect(now).toBe(400);
+		now = 0;
+		attachedFor = 40_000 / 200;
+		expect(await waitForDriveDetached("drive-ws-box", clock)).toBe(true);
+		expect(now).toBe(40_000);
 		attachedFor = Number.POSITIVE_INFINITY;
 		expect(await waitForDriveDetached("drive-ws-box", clock)).toBe(false);
 		gone = true;
