@@ -24,6 +24,7 @@ export function activeTerminal({
 	rememberedTerminalId,
 	listed,
 	rowsUnknown,
+	settling,
 	storedChats,
 	autoPicked,
 	restartingShell,
@@ -39,6 +40,8 @@ export function activeTerminal({
 	rememberedTerminalId: string | undefined;
 	listed: boolean;
 	rowsUnknown: boolean;
+	/** The box has just woken: its list may not show every session yet. */
+	settling: boolean;
 	/** Chats the API keeps for this cloud workspace; null while unknown. A box may not list them, as desktop keeps their panes. */
 	storedChats: ReadonlySet<string> | null;
 	/** The newest stored chat the screen opened itself: like a tab desktop shows from stored chats, it goes when the box does not list it. */
@@ -58,15 +61,17 @@ export function activeTerminal({
 		(candidate) => candidate !== failedLaunch,
 	);
 	// An unanswered or failed list says nothing about whether it is gone.
-	if (!listed || rowsUnknown || storedChats === null) {
+	if (!listed || rowsUnknown) {
 		return candidates.find((candidate) => !!candidate) ?? null;
 	}
 	if (restartingShell) return restartingShell;
 	for (const candidate of candidates) {
+		if (!candidate) continue;
+		const stored = storedChats?.has(candidate) ?? null;
 		if (
-			candidate &&
-			(rows.some((row) => row.terminalId === candidate) ||
-				(storedChats.has(candidate) && candidate !== autoPicked))
+			rows.some((row) => row.terminalId === candidate) ||
+			(stored && candidate !== autoPicked) ||
+			(settling && stored !== false)
 		) {
 			return candidate;
 		}

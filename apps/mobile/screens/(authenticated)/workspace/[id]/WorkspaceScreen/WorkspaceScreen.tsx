@@ -7,6 +7,7 @@ import {
 	emptySnapshot,
 	type SessionSnapshot,
 } from "@superset/chat/core";
+import type { UserContent } from "@superset/chat/protocol";
 import type {
 	ComposerHandle,
 	ComposerQuickKeysAction,
@@ -428,6 +429,7 @@ export function WorkspaceScreen() {
 				rememberedTerminalId,
 				listed,
 				rowsUnknown: unknownSessions,
+				settling: cloud !== null && wakeSettling,
 				storedChats,
 				autoPicked,
 				restartingShell,
@@ -443,6 +445,8 @@ export function WorkspaceScreen() {
 			rememberedTerminalId,
 			listed,
 			unknownSessions,
+			cloud,
+			wakeSettling,
 			storedChats,
 			autoPicked,
 			restartingShell,
@@ -705,9 +709,13 @@ export function WorkspaceScreen() {
 		unknownSessions ||
 		sessionPending({
 			cloud: cloud !== null,
-			storedChatsKnown: storedChats !== null,
+			settling: wakeSettling,
 			sessionId: activeTerminalId,
 			listed: activeRow !== undefined,
+			stored:
+				activeTerminalId === null || storedChats === null
+					? null
+					: storedChats.has(activeTerminalId),
 		});
 	const activeIsChat = activeRow?.kind === "chat";
 	const activeChatClosed = activeRow?.chat?.live === false;
@@ -782,6 +790,11 @@ export function WorkspaceScreen() {
 		kind: knownKind,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
+	const chatLoadingLabel =
+		cloud !== null &&
+		(tabKind === "chat" || storedChat.isChat || storedChat.loading)
+			? t({ message: "Loading chat" })
+			: undefined;
 	const ended = endedChat({
 		cloud: cloud !== null,
 		sessionsUnknown: listUnknown,
@@ -828,7 +841,6 @@ export function WorkspaceScreen() {
 		storedLoaded: storedChatReady,
 		hostKnown: host !== null,
 		waking: wakingFromIdle,
-		waitsOnCopy: listUnknown && !sandboxUnreachable && host === null,
 		chat:
 			storedChat.isChat || (cloud !== null && tabKind === "chat")
 				? true
@@ -862,57 +874,39 @@ export function WorkspaceScreen() {
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
 			: NO_PENDING_PROMPTS,
 	);
-	const shownSessionRef = useRef<{
-		id: string;
-		chat: boolean;
-		picked: boolean;
-	} | null>(null);
-	const leftSessionsRef = useRef(
-		new Map<string, { chat: boolean; picked: boolean }>(),
-	);
+	const shownSessionRef = useRef<string | null>(null);
+	const leftSessionsRef = useRef(new Set<string>());
 	useEffect(() => {
 		const shown = shownSessionRef.current;
-		const leftNow = shown && shown.id !== activeTerminalId ? shown.id : null;
-		if (shown && leftNow) leftSessionsRef.current.set(shown.id, shown);
-		shownSessionRef.current = activeTerminalId
-			? {
-					id: activeTerminalId,
-					chat: tabKind === "chat",
-					picked: activeTerminalId === autoPicked,
-				}
-			: null;
+		if (shown && shown !== activeTerminalId) leftSessionsRef.current.add(shown);
+		shownSessionRef.current = activeTerminalId;
 		if (listUnknown) return;
 		const prompts = usePendingPromptsStore.getState();
-		for (const [previous, left] of leftSessionsRef.current) {
+		const returned: UserContent[][] = [];
+		for (const previous of leftSessionsRef.current) {
 			leftSessionsRef.current.delete(previous);
 			const queued = prompts.bySession[previous];
-			const stranded = strandedPrompts({
-				previous,
-				next: activeTerminalId,
-				previousListed: rows.some((row) => row.terminalId === previous),
-				queued: queued !== undefined,
-				launch: previous === launch?.sessionId,
-				picked: left.picked,
-				previousIsChat: left.chat,
-				fellBack: previous === leftNow,
-				nextIsChat: tabKind === "chat",
-			});
-			if (stranded === "move" && activeTerminalId) {
-				prompts.move(previous, activeTerminalId);
-			} else if (stranded === "return" && queued) {
-				prompts.clear(previous);
-				returnDraft(promptsText(queued));
-			}
+			if (
+				!queued ||
+				!strandedPrompts({
+					previous,
+					next: activeTerminalId,
+					previousListed: rows.some((row) => row.terminalId === previous),
+					queued: true,
+					launch: previous === launch?.sessionId,
+				})
+			)
+				continue;
+			prompts.clear(previous);
+			returned.push(...queued);
 		}
-	}, [
-		activeTerminalId,
-		tabKind,
-		listUnknown,
-		rows,
-		launch?.sessionId,
-		returnDraft,
-		autoPicked,
-	]);
+		if (returned.length === 0) return;
+		returnDraft(promptsText(returned));
+		Alert.alert(
+			t({ message: "Could not send" }),
+			t({ message: "Couldn't send your message. It's back in the composer." }),
+		);
+	}, [activeTerminalId, listUnknown, rows, launch?.sessionId, returnDraft, t]);
 	useEffect(() => {
 		if (!ended || !activeTerminalId || pendingPrompts.length === 0) return;
 		const prompts = usePendingPromptsStore.getState();
@@ -964,6 +958,18 @@ export function WorkspaceScreen() {
 			queryKey: getHostTerminalsQueryKey(host.machineId),
 		});
 	}, [host, queryClient]);
+	const unreachableNotice = useMemo(
+		() => ({
+			message: t({ message: "Couldn't reach workspace" }),
+			action: t({ message: "Try again" }),
+			retrying: sandboxRetrying,
+			onRetry: () => {
+				retrySandbox();
+				invalidateTerminals();
+			},
+		}),
+		[t, sandboxRetrying, retrySandbox, invalidateTerminals],
+	);
 
 	useEffect(() => {
 		if (!deadShell || !hostUrl || !id) return;
@@ -1428,7 +1434,6 @@ export function WorkspaceScreen() {
 			}
 			if (ended) throw new Error(t({ message: "This chat has ended." }));
 			if (queuesMessage(mode) && activeTerminalId) {
-				if (!text.trim()) return;
 				if (attachments.length > 0)
 					throw new Error(
 						t({
@@ -1436,6 +1441,7 @@ export function WorkspaceScreen() {
 								"Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer.",
 						}),
 					);
+				if (!text.trim()) return;
 				usePendingPromptsStore
 					.getState()
 					.queue(activeTerminalId, [{ type: "text", text }]);
@@ -1795,15 +1801,7 @@ export function WorkspaceScreen() {
 							failedCreate
 								? { message: failedCreate.message }
 								: stage === "unreachable" || freshStuck
-									? {
-											message: t({ message: "Couldn't reach workspace" }),
-											action: t({ message: "Try again" }),
-											retrying: sandboxRetrying,
-											onRetry: () => {
-												retrySandbox();
-												invalidateTerminals();
-											},
-										}
+									? unreachableNotice
 									: undefined
 						}
 						empty={freshChat && !freshStuck && !failedCreate}
@@ -1868,7 +1866,9 @@ export function WorkspaceScreen() {
 						notice={
 							ended
 								? { message: t({ message: "This chat has ended." }) }
-								: undefined
+								: sandboxUnreachable
+									? unreachableNotice
+									: undefined
 						}
 						pendingPrompts={pendingPrompts}
 						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
@@ -1876,7 +1876,7 @@ export function WorkspaceScreen() {
 						workspaceId={id}
 					/>
 				) : storedChatView === "pending" && !sandboxUnreachable ? (
-					<WorkspaceWaitState />
+					<WorkspaceWaitState label={chatLoadingLabel} />
 				) : activeTerminalId && host && id ? (
 					<>
 						<TerminalWebView
@@ -1941,6 +1941,7 @@ export function WorkspaceScreen() {
 						cloud={cloud}
 						unreachable={sandboxUnreachable}
 						onRetry={retrySandbox}
+						waitLabel={chatLoadingLabel}
 					/>
 				) : isResolving ||
 					((!terminalsReady ||
@@ -1948,7 +1949,7 @@ export function WorkspaceScreen() {
 						!tabsHydrated ||
 						(cloud && terminalsFailed && rows.length === 0)) &&
 						host) ? (
-					<WorkspaceWaitState />
+					<WorkspaceWaitState label={chatLoadingLabel} />
 				) : !host ? (
 					<WorkspacePlaceholder
 						body={t({

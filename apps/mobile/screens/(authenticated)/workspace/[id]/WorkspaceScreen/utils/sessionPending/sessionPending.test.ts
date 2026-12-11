@@ -1,25 +1,34 @@
 import { expect, test } from "bun:test";
 import { sessionPending } from "./sessionPending";
 
-const unlisted = {
+const settlingUnlisted = {
 	cloud: true,
-	storedChatsKnown: false,
+	settling: true,
 	sessionId: "c1",
 	listed: false,
+	stored: null,
 };
 
-test("an unlisted cloud session is pending while the API's chats are unknown", () => {
-	expect(sessionPending(unlisted)).toBe(true);
+test("an unlisted cloud session is pending while the box settles and the API has not answered", () => {
+	expect(sessionPending(settlingUnlisted)).toBe(true);
 });
 
-test("it is settled once the API answers", () => {
-	expect(sessionPending({ ...unlisted, storedChatsKnown: true })).toBe(false);
+test("a chat the API keeps is pending while the box settles", () => {
+	expect(sessionPending({ ...settlingUnlisted, stored: true })).toBe(true);
+});
+
+test("a session the API does not keep is not pending", () => {
+	expect(sessionPending({ ...settlingUnlisted, stored: false })).toBe(false);
+});
+
+test("once the box has settled, its list wins over an unanswered API", () => {
+	expect(sessionPending({ ...settlingUnlisted, settling: false })).toBe(false);
 });
 
 test("a session the box lists is settled", () => {
-	expect(sessionPending({ ...unlisted, listed: true })).toBe(false);
+	expect(sessionPending({ ...settlingUnlisted, listed: true })).toBe(false);
 });
 
-test("a computer's session is never pending on the API", () => {
-	expect(sessionPending({ ...unlisted, cloud: false })).toBe(false);
+test("a computer's session is never pending", () => {
+	expect(sessionPending({ ...settlingUnlisted, cloud: false })).toBe(false);
 });

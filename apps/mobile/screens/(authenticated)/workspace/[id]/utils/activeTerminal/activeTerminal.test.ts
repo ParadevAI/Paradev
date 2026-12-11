@@ -16,6 +16,7 @@ test("New session from inside a chat shows the new chat", () => {
 			rememberedTerminalId: "old-chat",
 			listed: true,
 			rowsUnknown: false,
+			settling: false,
 			storedChats: new Set(),
 			autoPicked: null,
 			restartingShell: null,
@@ -35,6 +36,7 @@ test("a launch whose start failed is never shown, though the tab and pick still 
 		rememberedTerminalId: "old-chat",
 		listed: true,
 		rowsUnknown: false,
+		settling: false,
 		storedChats: new Set(),
 		autoPicked: null,
 		restartingShell: null,
@@ -80,10 +82,32 @@ test("a remembered chat the box lists stays open over a newer one", () => {
 	).toBe("older-chat");
 });
 
-test("the remembered tab is kept while the API's chats are unknown", () => {
+test("the remembered tab is kept while a woken box settles and the API's chats are unknown", () => {
+	expect(
+		activeTerminal({ ...listedBox, storedChats: null, settling: true }),
+	).toBe("older-chat");
+});
+
+test("once the box has settled, its list wins over an unanswered API", () => {
 	expect(activeTerminal({ ...listedBox, storedChats: null })).toBe(
-		"older-chat",
+		"newest-chat",
 	);
+});
+
+test("a chat the screen picked itself is kept while the box settles", () => {
+	expect(
+		activeTerminal({
+			...listedBox,
+			autoPicked: "older-chat",
+			settling: true,
+		}),
+	).toBe("older-chat");
+});
+
+test("a session the API does not keep falls back even while the box settles", () => {
+	expect(
+		activeTerminal({ ...listedBox, storedChats: new Set(), settling: true }),
+	).toBe("newest-chat");
 });
 
 test("a remembered session neither the box nor the API knows falls back to the newest row", () => {

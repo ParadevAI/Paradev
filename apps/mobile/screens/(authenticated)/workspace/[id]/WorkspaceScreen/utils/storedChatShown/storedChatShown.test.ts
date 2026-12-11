@@ -8,35 +8,33 @@ const asleep: StoredChatInput = {
 	hostKnown: false,
 	waking: true,
 	chat: true,
-	waitsOnCopy: true,
 };
 
 test.each<[string, Partial<StoredChatInput>, "chat" | "pending" | null]>([
-	["a chat on a box that wakes, before its copy answers", {}, "pending"],
+	["a chat on a box that wakes, before its copy answers", {}, "chat"],
 	["a chat whose copy answered", { storedLoaded: true }, "chat"],
 	[
-		"a chat whose copy never answers once the box has answered or is unreachable",
-		{ waitsOnCopy: false },
+		"a chat on an unreachable box, before its copy answers",
+		{ waking: false },
 		"chat",
 	],
 	[
 		"a chat whose host answered, before its copy answers",
-		{ waking: false, hostKnown: true, waitsOnCopy: false },
+		{ waking: false, hostKnown: true },
 		"chat",
 	],
-	[
-		"a stored copy with no host and no wake",
-		{ waking: false, storedLoaded: true },
-		"chat",
-	],
-	["a box that is not waking and has no host", { waking: false }, null],
+	["a session whose kind is still loading", { chat: null }, "pending"],
 	[
 		"a terminal on a box that wakes, before its host answers",
 		{ chat: false },
 		"pending",
 	],
 	["a terminal whose host answered", { chat: false, hostKnown: true }, null],
-	["a session whose kind is still loading", { chat: null }, "pending"],
+	[
+		"a session of unknown kind on a box that is not waking and has no host",
+		{ chat: null, waking: false },
+		null,
+	],
 	["no session", { sessionId: null }, null],
 	[
 		"a session the live view or a refusal owns",
