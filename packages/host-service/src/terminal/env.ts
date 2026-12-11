@@ -269,6 +269,15 @@ export function buildV2TerminalEnv(
 	env.SHELL = shell;
 	for (const key of TERMINAL_IDENTITY_ENV_KEYS) delete env[key];
 	env.COLORTERM = "truecolor";
+	// What this surface can show is its own property, not the launcher's, and
+	// the two lines above already decide it. A desktop started from a shell
+	// exporting either of these would otherwise send it to every terminal,
+	// while the same build started from the Dock or the Start menu would not.
+	// Only PTYs: a detached hook writing to a log still honours NO_COLOR.
+	// Deleted rather than emptied — supports-color reads an empty FORCE_COLOR
+	// as "force level 1", which would cost this terminal its truecolor.
+	delete env.NO_COLOR;
+	delete env.FORCE_COLOR;
 	env.COLORFGBG = themeType === "light" ? "0;15" : "15;0";
 	// TERM_THEME is an explicit light/dark hint that cursor-agent (and other
 	// TUIs) read before falling back to an OSC 11 background probe. Our PTY
