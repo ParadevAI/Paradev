@@ -42,7 +42,6 @@ import {
 } from "react";
 import type { ViewInstance } from "react-native";
 import {
-	ActivityIndicator,
 	Alert,
 	Dimensions,
 	Keyboard,
@@ -131,6 +130,7 @@ import {
 	TerminalWebView,
 	type TerminalWebViewHandle,
 } from "../components/TerminalWebView";
+import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
 import { useHostCompatibility } from "../hooks/useHostCompatibility";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
@@ -1820,9 +1820,7 @@ export function WorkspaceScreen() {
 						workspaceId={id}
 					/>
 				) : storedChatView === "pending" && !sandboxUnreachable ? (
-					<Centered>
-						<ActivityIndicator />
-					</Centered>
+					<WorkspaceWaitState />
 				) : activeTerminalId && host && id ? (
 					<>
 						<TerminalWebView
@@ -1894,14 +1892,9 @@ export function WorkspaceScreen() {
 						!tabsHydrated ||
 						(cloud && terminalsFailed && rows.length === 0)) &&
 						host) ? (
-					<Centered>
-						<ActivityIndicator />
-						{wakingFromIdle ? (
-							<Text className="text-muted-foreground mt-4 max-w-[280px] text-center text-[13px] leading-relaxed">
-								{wakingMessage}
-							</Text>
-						) : null}
-					</Centered>
+					<WorkspaceWaitState
+						label={wakingFromIdle ? wakingMessage : undefined}
+					/>
 				) : !host ? (
 					<WorkspacePlaceholder
 						body={t({
@@ -1974,8 +1967,4 @@ export function WorkspaceScreen() {
 			<ToolbarAnchor ref={shareAnchorRef} />
 		</View>
 	);
-}
-
-function Centered({ children }: { children: React.ReactNode }) {
-	return <View className="flex-1 items-center justify-center">{children}</View>;
 }

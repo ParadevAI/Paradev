@@ -40,11 +40,6 @@ type Story = StoryObj<typeof meta>;
 /** The provider is still creating the sandbox. */
 export const CreatingSandbox: Story = {};
 
-/** The sandbox is up; waiting for the workspace to answer. */
-export const Connecting: Story = {
-	args: { cloud: cloudRow({ status: "awake" }) },
-};
-
 export const UntitledWithoutBranch: Story = {
 	args: { cloud: cloudRow({ name: "", branch: "" }) },
 };

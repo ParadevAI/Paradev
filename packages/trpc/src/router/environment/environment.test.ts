@@ -272,8 +272,8 @@ describe("environment.promote of a running workspace", () => {
 		wokenDuringSave = false;
 	});
 	stub(overlayRoot, {
-		newEnvironmentVersion: async (organizationId: string, region: string) => {
-			versionAsked.push([organizationId, region]);
+		newEnvironmentVersion: async (region: string) => {
+			versionAsked.push(region);
 			return newVersion;
 		},
 	});
@@ -410,7 +410,7 @@ describe("environment.promote of a running workspace", () => {
 			cloudWorkspaceId: WORKSPACE_ID,
 			name: "Saved",
 		});
-		expect(versionAsked).toEqual([[expect.any(String), "iad1"]]);
+		expect(versionAsked).toEqual(["iad1"]);
 		expect(inserted).toContainEqual(
 			expect.objectContaining({ name: "Saved", version: 2 }),
 		);

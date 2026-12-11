@@ -212,8 +212,6 @@ export const FEATURE_FLAGS = {
 	CLOUD_USAGE: "cloud-usage",
 	/** Sends an organization's box logs (boot, host-service, memguard, desktop) to Sentry Logs, from each box's next create or wake. */
 	SANDBOX_BOX_LOGS: "sandbox-box-logs",
-	/** Per organization, read once at provision: a new workspace gets its own drive. */
-	SANDBOX_OVERLAY_ROOT: "sandbox-overlay-root",
 	/**
 	 * Moving a workspace and its chats to the cloud or to another computer:
 	 * shows the Move items, and gates
