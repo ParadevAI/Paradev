@@ -310,8 +310,10 @@ export const terminalRouter = router({
 
 			renameTerminalSession({
 				terminalId: input.terminalId,
+				workspaceId: input.workspaceId,
 				customTitle: input.title,
 				db: ctx.db,
+				eventBus: ctx.eventBus,
 			});
 			return { terminalId: input.terminalId, title: input.title };
 		}),
