@@ -28,7 +28,7 @@ type CloudWorkspaceRow = Pick<
 export async function archiveCloudWorkspace(
 	row: CloudWorkspaceRow,
 	actor: CloudWorkspaceActor,
-	trigger: "user" | "account_purge",
+	trigger: "user" | "account_purge" | "snapshot_expired",
 ): Promise<boolean> {
 	const archivedAt = new Date();
 	// From any state, provisioning included: the job checks the row
