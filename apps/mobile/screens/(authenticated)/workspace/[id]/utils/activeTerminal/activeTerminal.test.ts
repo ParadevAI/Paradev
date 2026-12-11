@@ -17,6 +17,7 @@ test("New session from inside a chat shows the new chat", () => {
 			listed: true,
 			rowsUnknown: false,
 			storedChats: new Set(),
+			autoPicked: null,
 			restartingShell: null,
 			rows: [row("old-chat")],
 		}),
@@ -35,6 +36,7 @@ test("a launch whose start failed is never shown, though the tab and pick still 
 		listed: true,
 		rowsUnknown: false,
 		storedChats: new Set(),
+		autoPicked: null,
 		restartingShell: null,
 		rows: [row("old-chat")],
 	};
@@ -60,6 +62,7 @@ const listedBox = {
 	listed: true,
 	rowsUnknown: false,
 	storedChats: new Set(["older-chat", "newest-chat"]),
+	autoPicked: null,
 	restartingShell: null,
 	rows: [row("newest-chat")],
 };
@@ -85,6 +88,12 @@ test("the remembered tab is kept while the API's chats are unknown", () => {
 
 test("a remembered session neither the box nor the API knows falls back to the newest row", () => {
 	expect(activeTerminal({ ...listedBox, storedChats: new Set() })).toBe(
+		"newest-chat",
+	);
+});
+
+test("a chat the screen picked itself falls back when the box does not list it", () => {
+	expect(activeTerminal({ ...listedBox, autoPicked: "older-chat" })).toBe(
 		"newest-chat",
 	);
 });

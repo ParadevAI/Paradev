@@ -188,6 +188,7 @@ import { queuedTerminal } from "./utils/queuedTerminal";
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
+import { sessionPending } from "./utils/sessionPending";
 import { sessionsListed } from "./utils/sessionsListed";
 import { sessionsUnknown } from "./utils/sessionsUnknown";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
@@ -320,6 +321,7 @@ export function WorkspaceScreen() {
 	// device remembers. Falls back gracefully when a candidate's terminal has
 	// died.
 	const [pick, setPick] = useState<TerminalPick | null>(null);
+	const [autoPicked, setAutoPicked] = useState<string | null>(null);
 	const [failedLaunch, setFailedLaunch] = useState<string | null>(null);
 	const pickedTerminalId = pickedTerminal(pick, params.tab);
 	const pickUnder = useCallback(
@@ -427,6 +429,7 @@ export function WorkspaceScreen() {
 				listed,
 				rowsUnknown: unknownSessions,
 				storedChats,
+				autoPicked,
 				restartingShell,
 				rows,
 			}),
@@ -441,6 +444,7 @@ export function WorkspaceScreen() {
 			listed,
 			unknownSessions,
 			storedChats,
+			autoPicked,
 			restartingShell,
 			rows,
 		],
@@ -697,6 +701,14 @@ export function WorkspaceScreen() {
 		(state) => state.markTerminalSeen,
 	);
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
+	const listUnknown =
+		unknownSessions ||
+		sessionPending({
+			cloud: cloud !== null,
+			storedChatsKnown: storedChats !== null,
+			sessionId: activeTerminalId,
+			listed: activeRow !== undefined,
+		});
 	const activeIsChat = activeRow?.kind === "chat";
 	const activeChatClosed = activeRow?.chat?.live === false;
 	const freshChat =
@@ -772,16 +784,19 @@ export function WorkspaceScreen() {
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
 	const ended = endedChat({
 		cloud: cloud !== null,
-		sessionsUnknown: unknownSessions,
+		sessionsUnknown: listUnknown,
 		sessionId: activeTerminalId,
 		listed: activeRow !== undefined,
-		stored: activeTerminalId !== null && !!storedChats?.has(activeTerminalId),
-		starting: launching || freshChat,
+		stored:
+			activeTerminalId !== null &&
+			activeTerminalId !== autoPicked &&
+			!!storedChats?.has(activeTerminalId),
+		starting: launching || freshChat || activeTerminalId === launch?.sessionId,
 	});
 	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
-		sessionsUnknown: unknownSessions,
+		sessionsUnknown: listUnknown,
 		activeIsChat,
 		launching,
 		tabKind,
@@ -803,7 +818,7 @@ export function WorkspaceScreen() {
 		}
 	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
 	const storedFits =
-		(unknownSessions || ended) && !liveChat && !hostCompatibility.incompatible;
+		(listUnknown || ended) && !liveChat && !hostCompatibility.incompatible;
 	const storedChatReady =
 		storedFits &&
 		(storedChat.snapshot !== null ||
@@ -814,6 +829,7 @@ export function WorkspaceScreen() {
 		storedLoaded: storedChatReady,
 		hostKnown: host !== null,
 		waking: wakingFromIdle,
+		waitsOnCopy: listUnknown && !sandboxUnreachable,
 		chat:
 			storedChat.isChat || (cloud !== null && tabKind === "chat")
 				? true
@@ -833,14 +849,13 @@ export function WorkspaceScreen() {
 	});
 	const storedPick = storedChatPick({
 		tabsHydrated,
-		sessionsUnknown: unknownSessions,
+		sessionsUnknown: listUnknown,
 		activeTerminalId,
 		storedSessionId: storedChat.sessionId,
 	});
-	const autoPickedRef = useRef<string | null>(null);
 	useEffect(() => {
 		if (!storedPick) return;
-		autoPickedRef.current = storedPick;
+		setAutoPicked(storedPick);
 		pickUnder(storedPick, params.tab ?? null);
 	}, [storedPick, params.tab, pickUnder]);
 	const pendingPrompts = usePendingPromptsStore((state) =>
@@ -864,10 +879,10 @@ export function WorkspaceScreen() {
 			? {
 					id: activeTerminalId,
 					chat: tabKind === "chat",
-					picked: activeTerminalId === autoPickedRef.current,
+					picked: activeTerminalId === autoPicked,
 				}
 			: null;
-		if (unknownSessions) return;
+		if (listUnknown) return;
 		const prompts = usePendingPromptsStore.getState();
 		for (const [previous, left] of leftSessionsRef.current) {
 			leftSessionsRef.current.delete(previous);
@@ -893,20 +908,24 @@ export function WorkspaceScreen() {
 	}, [
 		activeTerminalId,
 		tabKind,
-		unknownSessions,
+		listUnknown,
 		rows,
 		launch?.sessionId,
 		returnDraft,
+		autoPicked,
 	]);
 	useEffect(() => {
 		if (!ended || !activeTerminalId || pendingPrompts.length === 0) return;
-		usePendingPromptsStore.getState().clear(activeTerminalId);
-		returnDraft(promptsText(pendingPrompts));
+		const prompts = usePendingPromptsStore.getState();
+		const queued = prompts.bySession[activeTerminalId];
+		if (!queued) return;
+		prompts.clear(activeTerminalId);
+		returnDraft(promptsText(queued));
 		Alert.alert(
 			t({ message: "This chat has ended." }),
 			t({ message: "Couldn't send your message. It's back in the composer." }),
 		);
-	}, [ended, activeTerminalId, pendingPrompts, returnDraft, t]);
+	}, [ended, activeTerminalId, pendingPrompts.length, returnDraft, t]);
 	const clearPendingPrompts = useCallback(() => {
 		if (activeTerminalId) {
 			usePendingPromptsStore.getState().clear(activeTerminalId);
@@ -1408,6 +1427,7 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
+			if (ended) throw new Error(t({ message: "This chat has ended." }));
 			if (queuesMessage(mode) && activeTerminalId) {
 				if (!text.trim()) return;
 				usePendingPromptsStore
@@ -1475,6 +1495,8 @@ export function WorkspaceScreen() {
 			hostVersion,
 			failedCreate,
 			createCloudWorkspace,
+			ended,
+			t,
 		],
 	);
 
@@ -1983,7 +2005,7 @@ export function WorkspaceScreen() {
 					hideQuickKeys={
 						chatShown ||
 						showsLaunchView(mode) ||
-						(cloud !== null && unknownSessions) ||
+						(cloud !== null && listUnknown) ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}

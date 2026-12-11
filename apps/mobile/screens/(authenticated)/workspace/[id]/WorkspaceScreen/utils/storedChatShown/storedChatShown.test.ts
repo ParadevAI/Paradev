@@ -8,11 +8,17 @@ const asleep: StoredChatInput = {
 	hostKnown: false,
 	waking: true,
 	chat: true,
+	waitsOnCopy: true,
 };
 
 test.each<[string, Partial<StoredChatInput>, "chat" | "pending" | null]>([
 	["a chat on a box that wakes, before its copy answers", {}, "pending"],
 	["a chat whose copy answered", { storedLoaded: true }, "chat"],
+	[
+		"a chat whose copy never answers once the box has answered or is unreachable",
+		{ waitsOnCopy: false },
+		"chat",
+	],
 	[
 		"a chat whose host answered, before its copy answers",
 		{ waking: false, hostKnown: true },

@@ -25,6 +25,7 @@ export function activeTerminal({
 	listed,
 	rowsUnknown,
 	storedChats,
+	autoPicked,
 	restartingShell,
 	rows,
 }: {
@@ -40,6 +41,8 @@ export function activeTerminal({
 	rowsUnknown: boolean;
 	/** Chats the API keeps for this cloud workspace; null while unknown. A box may not list them, as desktop keeps their panes. */
 	storedChats: ReadonlySet<string> | null;
+	/** The newest stored chat the screen opened itself: like a tab desktop shows from stored chats, it goes when the box does not list it. */
+	autoPicked: string | null;
 	restartingShell: string | null;
 	rows: readonly TerminalRowData[];
 }): string | null {
@@ -63,7 +66,7 @@ export function activeTerminal({
 		if (
 			candidate &&
 			(rows.some((row) => row.terminalId === candidate) ||
-				storedChats.has(candidate))
+				(storedChats.has(candidate) && candidate !== autoPicked))
 		) {
 			return candidate;
 		}
