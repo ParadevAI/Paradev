@@ -6,6 +6,7 @@ import { createAuthRouter } from "./auth";
 import { createAutoUpdateRouter } from "./auto-update";
 import { createBrowserRouter } from "./browser/browser";
 import { createBrowserHistoryRouter } from "./browser-history";
+import { createBrowserSitePermissionsRouter } from "./browser-site-permissions";
 import { createCodingAgentsRouter } from "./coding-agents";
 import { createDeviceRouter } from "./device";
 import { createDictationRouter } from "./dictation";
@@ -38,6 +39,7 @@ export const createAppRouter = (getWindow: () => BrowserWindow | null) => {
 		attachments: createAttachmentsRouter(),
 		browser: createBrowserRouter(),
 		browserHistory: createBrowserHistoryRouter(),
+		browserSitePermissions: createBrowserSitePermissionsRouter(),
 		downloads: createDownloadsRouter(),
 		screenshots: createScreenshotsRouter(),
 		auth: createAuthRouter(),

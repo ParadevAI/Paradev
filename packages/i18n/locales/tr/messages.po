@@ -1341,6 +1341,21 @@ msgstr "{openCount} açık"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, one {# görev} other {# görev}}"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} konumunuzu öğrenmek istiyor"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} başka bir uygulama açmak istiyor"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} kopyaladığınız metni görmek istiyor"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} bildirim göstermek istiyor"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} mikrofonunuzu kullanmak istiyor"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} tersini yapar."
 
@@ -3842,6 +3857,9 @@ msgstr "Herhangi bir sayfadaki içeriği engelleme"
 msgid "blocked"
 msgstr "engellendi"
 
+msgid "Blocked"
+msgstr "Engellendi"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Engellendi"
@@ -4899,6 +4917,9 @@ msgstr "Oturum kimliğini kopyalamak için tıklayın (`claude --resume <id>` il
 
 msgid "Click two commits to define the range."
 msgstr "Aralığı tanımlamak için iki commit'e tıklayın."
+
+msgid "Clipboard"
+msgstr "Pano"
 
 msgid "Clone"
 msgstr "Klonla"
@@ -6250,6 +6271,9 @@ msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 msgid "Could not load presets from the host"
 msgstr "Host'tan hazır ayarlar yüklenemedi"
 
+msgid "Could not load site permissions."
+msgstr "Site izinleri yüklenemedi."
+
 msgid "Could not load this diff"
 msgstr "Bu fark yüklenemedi"
 
@@ -6348,6 +6372,9 @@ msgstr "Erişim kaldırılamadı"
 
 msgid "Could not remove repository"
 msgstr "Depo kaldırılamadı"
+
+msgid "Could not remove the site permission."
+msgstr "Site izni kaldırılamadı."
 
 msgid "Could not rename the session"
 msgstr "Oturum yeniden adlandırılamadı"
@@ -11400,6 +11427,9 @@ msgstr "\"{profileName}\" profilinizdeki çerezleri uygulama içi tarayıcıya k
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Zaten üyesi olmadığınız bir kuruluşa bağlı. Sahibinden sizi davet etmesini isteyin."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "{topOrigin} içine yerleştirilmiş. Yanıtınız yalnızca bu sayfa açıkken geçerlidir."
+
 msgid "It is linked to {organization}."
 msgstr "{organization} kuruluşuna bağlı."
 
@@ -11983,6 +12013,9 @@ msgstr "Görev bağla"
 msgid "Link this task"
 msgstr "Bu görevi bağla"
 
+msgid "Link: {url}"
+msgstr "Bağlantı: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug} çalışma alanına bağlandı"
 
@@ -12382,6 +12415,10 @@ msgstr "Yerelde, bir host'ta veya bulutta"
 msgid "localhost:{0} is in use on this computer."
 msgstr "localhost:{0} bu bilgisayarda kullanımda."
 
+msgid "Location"
+msgstr "Konum"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "Konum"
 
@@ -14083,6 +14120,9 @@ msgstr "Bana uyan bir pozisyon yok. Yine de iletişime geçmeli miyim?"
 
 msgid "No runs yet"
 msgstr "Henüz çalıştırma yok"
+
+msgid "No saved site permissions."
+msgstr "Kayıtlı site izni yok."
 
 msgid "No saved workspaces"
 msgstr "Kayıtlı çalışma alanı yok"
@@ -17477,6 +17517,9 @@ msgstr "Kalan bakiye"
 msgid "rematch"
 msgstr "rövanş"
 
+msgid "Remember this decision"
+msgstr "Bu kararı hatırla"
+
 msgid "Reminder"
 msgstr "Hatırlatma"
 
@@ -17527,6 +17570,9 @@ msgstr "{name} kaldır"
 
 msgid "Remove {name}?"
 msgstr "{name} kaldırılsın mı?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "{origin} için {permission} iznini kaldır"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo} kaldırılsın mı? Ondan eşitlenen tüm eklentiler kuruluşunuzdan ve onları yüklemiş her üyeden kaldırılır."
@@ -20195,6 +20241,9 @@ msgstr "Tek sekme + bölmeler"
 msgid "Single-select"
 msgstr "Tekli seçim"
 
+msgid "Site permissions"
+msgstr "Site izinleri"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Site geneli telemetri · {range}"
 
@@ -20203,6 +20252,9 @@ msgstr "Site geneli telemetri · tüm zamanlar"
 
 msgid "Sitemap"
 msgstr "Site haritası"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "İzin verdiğiniz veya engellediğiniz siteler. Yeniden sorulması için bir siteyi kaldırın."
 
 msgid "Six levels of factory autonomy"
 msgstr "Altı fabrika otonomi düzeyi"

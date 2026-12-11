@@ -1341,6 +1341,21 @@ msgstr "{openCount}개 열림"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, other {작업 #개}}"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin}에서 내 위치를 알고 싶어 합니다"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin}에서 다른 앱을 열려고 합니다"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin}에서 복사한 텍스트를 보려고 합니다"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin}에서 알림을 표시하려고 합니다"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin}에서 마이크를 사용하려고 합니다"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS}는 반대로 동작합니다."
 
@@ -3842,6 +3857,9 @@ msgstr "모든 페이지에서 콘텐츠 차단"
 msgid "blocked"
 msgstr "차단됨"
 
+msgid "Blocked"
+msgstr "차단됨"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "차단됨"
@@ -4899,6 +4917,9 @@ msgstr "클릭하면 세션 ID를 복사합니다(`claude --resume <id>`로 이�
 
 msgid "Click two commits to define the range."
 msgstr "커밋 두 개를 클릭해 범위를 지정하세요."
+
+msgid "Clipboard"
+msgstr "클립보드"
 
 msgid "Clone"
 msgstr "클론"
@@ -6250,6 +6271,9 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 msgid "Could not load presets from the host"
 msgstr "호스트에서 프리셋을 불러올 수 없습니다"
 
+msgid "Could not load site permissions."
+msgstr "사이트 권한을 불러올 수 없습니다."
+
 msgid "Could not load this diff"
 msgstr "이 차이를 불러올 수 없습니다"
 
@@ -6348,6 +6372,9 @@ msgstr "접근 권한을 제거할 수 없습니다"
 
 msgid "Could not remove repository"
 msgstr "리포지토리를 제거할 수 없습니다"
+
+msgid "Could not remove the site permission."
+msgstr "사이트 권한을 삭제할 수 없습니다."
 
 msgid "Could not rename the session"
 msgstr "세션 이름을 변경할 수 없습니다"
@@ -11400,6 +11427,9 @@ msgstr "\"{profileName}\" 프로필의 쿠키를 앱 내 브라우저로 복사�
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "이 구독은 회원이 아닌 조직에 이미 연결되어 있습니다. 조직 소유자에게 초대를 요청하세요."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "이 페이지는 {topOrigin}에 삽입되어 있습니다. 응답은 이 페이지가 열려 있는 동안에만 적용됩니다."
+
 msgid "It is linked to {organization}."
 msgstr "{organization}에 연결되어 있습니다."
 
@@ -11983,6 +12013,9 @@ msgstr "작업 연결"
 msgid "Link this task"
 msgstr "이 작업 연결"
 
+msgid "Link: {url}"
+msgstr "링크: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug}을(를) 워크스페이스에 연결했습니다"
 
@@ -12382,6 +12415,10 @@ msgstr "로컬, 호스트 또는 클라우드에서"
 msgid "localhost:{0} is in use on this computer."
 msgstr "이 컴퓨터에서 localhost:{0}을(를) 이미 사용 중입니다."
 
+msgid "Location"
+msgstr "위치"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "위치"
 
@@ -14083,6 +14120,9 @@ msgstr "맞는 포지션이 없어요. 그래도 연락해도 될까요?"
 
 msgid "No runs yet"
 msgstr "아직 실행 기록이 없습니다"
+
+msgid "No saved site permissions."
+msgstr "저장된 사이트 권한이 없습니다."
 
 msgid "No saved workspaces"
 msgstr "저장된 워크스페이스가 없습니다"
@@ -17477,6 +17517,9 @@ msgstr "남은 잔액"
 msgid "rematch"
 msgstr "재대결"
 
+msgid "Remember this decision"
+msgstr "이 결정 기억하기"
+
 msgid "Reminder"
 msgstr "알림"
 
@@ -17527,6 +17570,9 @@ msgstr "{name} 제거"
 
 msgid "Remove {name}?"
 msgstr "{name}을(를) 제거할까요?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "{origin}의 {permission} 권한 삭제"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "{repo}을(를) 제거할까요? 여기서 동기화된 모든 플러그인이 조직과 설치한 모든 구성원에게서 제거됩니다."
@@ -20195,6 +20241,9 @@ msgstr "단일 탭 + 패널"
 msgid "Single-select"
 msgstr "단일 선택"
 
+msgid "Site permissions"
+msgstr "사이트 권한"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "사이트 전체 텔레메트리 · {range}"
 
@@ -20203,6 +20252,9 @@ msgstr "사이트 전체 텔레메트리 · 전체 기간"
 
 msgid "Sitemap"
 msgstr "사이트맵"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "허용하거나 차단한 사이트입니다. 다시 확인하려면 사이트를 삭제하세요."
 
 msgid "Six levels of factory autonomy"
 msgstr "공장 자율성의 여섯 단계"

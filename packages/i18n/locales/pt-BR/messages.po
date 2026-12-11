@@ -1341,6 +1341,21 @@ msgstr "{openCount} abertos"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, one {# tarefa} other {# tarefas}}"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} quer saber sua localização"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} quer abrir outro app"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} quer ver o texto que você copiou"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} quer mostrar notificações"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} quer usar seu microfone"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} faz o contrário."
 
@@ -3842,6 +3857,9 @@ msgstr "Bloquear conteúdo em qualquer página"
 msgid "blocked"
 msgstr "bloqueada"
 
+msgid "Blocked"
+msgstr "Bloqueado"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Bloqueado"
@@ -4899,6 +4917,9 @@ msgstr "Clique para copiar o ID da sessão (retome com `claude --resume <id>`)."
 
 msgid "Click two commits to define the range."
 msgstr "Clique em dois commits para definir o intervalo."
+
+msgid "Clipboard"
+msgstr "Área de transferência"
 
 msgid "Clone"
 msgstr "Clonar"
@@ -6250,6 +6271,9 @@ msgstr "Não foi possível carregar os plugins. Verifique sua conexão e tente n
 msgid "Could not load presets from the host"
 msgstr "Não foi possível carregar os presets do host"
 
+msgid "Could not load site permissions."
+msgstr "Não foi possível carregar as permissões de sites."
+
 msgid "Could not load this diff"
 msgstr "Não foi possível carregar este diff"
 
@@ -6348,6 +6372,9 @@ msgstr "Não foi possível remover o acesso"
 
 msgid "Could not remove repository"
 msgstr "Não foi possível remover o repositório"
+
+msgid "Could not remove the site permission."
+msgstr "Não foi possível remover a permissão do site."
 
 msgid "Could not rename the session"
 msgstr "Não foi possível renomear a sessão"
@@ -11400,6 +11427,9 @@ msgstr "Copia os cookies do seu perfil \"{profileName}\" para o navegador do app
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Ela já está vinculada a uma organização da qual você não é membro. Peça ao proprietário para convidar você."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "Ele está incorporado em {topOrigin}. Sua resposta vale apenas enquanto esta página estiver aberta."
+
 msgid "It is linked to {organization}."
 msgstr "Ela está vinculada a {organization}."
 
@@ -11983,6 +12013,9 @@ msgstr "Vincular tarefa"
 msgid "Link this task"
 msgstr "Vincular esta tarefa"
 
+msgid "Link: {url}"
+msgstr "Link: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "{slug} vinculada à área de trabalho"
 
@@ -12384,6 +12417,10 @@ msgstr "localhost:{0} já está em uso neste computador."
 
 msgid "Location"
 msgstr "Local"
+
+msgctxt "geolocation"
+msgid "Location"
+msgstr "Localização"
 
 msgid "Location & checkout"
 msgstr "Local e checkout"
@@ -14083,6 +14120,9 @@ msgstr "Nenhuma vaga combina comigo. Ainda assim devo entrar em contato?"
 
 msgid "No runs yet"
 msgstr "Nenhuma execução ainda"
+
+msgid "No saved site permissions."
+msgstr "Nenhuma permissão de site salva."
 
 msgid "No saved workspaces"
 msgstr "Nenhuma área de trabalho salva"
@@ -17477,6 +17517,9 @@ msgstr "Saldo restante"
 msgid "rematch"
 msgstr "revanche"
 
+msgid "Remember this decision"
+msgstr "Lembrar desta decisão"
+
 msgid "Reminder"
 msgstr "Lembrete"
 
@@ -17527,6 +17570,9 @@ msgstr "Remover {name}"
 
 msgid "Remove {name}?"
 msgstr "Remover {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Remover a permissão “{permission}” de {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Remover {repo}? Todos os plugins sincronizados a partir dele são removidos da sua organização e de todos os membros que os instalaram."
@@ -20195,6 +20241,9 @@ msgstr "Aba única + painéis"
 msgid "Single-select"
 msgstr "Escolha única"
 
+msgid "Site permissions"
+msgstr "Permissões de sites"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Telemetria do site · {range}"
 
@@ -20203,6 +20252,9 @@ msgstr "Telemetria do site · desde o início"
 
 msgid "Sitemap"
 msgstr "Mapa do site"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Sites que você permitiu ou bloqueou. Remova um site para ser perguntado de novo."
 
 msgid "Six levels of factory autonomy"
 msgstr "Seis níveis de autonomia da fábrica"

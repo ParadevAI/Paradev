@@ -1341,6 +1341,21 @@ msgstr "{openCount} open"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, one {# task} other {# tasks}}"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} wants to know your location"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} wants to open another app"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} wants to see text you copied"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} wants to show notifications"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} wants to use your microphone"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} does the opposite."
 
@@ -3842,6 +3857,9 @@ msgstr "Block content on any page"
 msgid "blocked"
 msgstr "blocked"
 
+msgid "Blocked"
+msgstr "Blocked"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Blocked"
@@ -4899,6 +4917,9 @@ msgstr "Click to copy the session ID (resume with `claude --resume <id>`)."
 
 msgid "Click two commits to define the range."
 msgstr "Click two commits to define the range."
+
+msgid "Clipboard"
+msgstr "Clipboard"
 
 msgid "Clone"
 msgstr "Clone"
@@ -6250,6 +6271,9 @@ msgstr "Could not load plugins. Check your connection and try again."
 msgid "Could not load presets from the host"
 msgstr "Could not load presets from the host"
 
+msgid "Could not load site permissions."
+msgstr "Could not load site permissions."
+
 msgid "Could not load this diff"
 msgstr "Could not load this diff"
 
@@ -6348,6 +6372,9 @@ msgstr "Could not remove access"
 
 msgid "Could not remove repository"
 msgstr "Could not remove repository"
+
+msgid "Could not remove the site permission."
+msgstr "Could not remove the site permission."
 
 msgid "Could not rename the session"
 msgstr "Could not rename the session"
@@ -11400,6 +11427,9 @@ msgstr "It copies the cookies from your \"{profileName}\" profile into the in-ap
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+
 msgid "It is linked to {organization}."
 msgstr "It is linked to {organization}."
 
@@ -11983,6 +12013,9 @@ msgstr "Link task"
 msgid "Link this task"
 msgstr "Link this task"
 
+msgid "Link: {url}"
+msgstr "Link: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "Linked {slug} to workspace"
 
@@ -12382,6 +12415,10 @@ msgstr "Local, on a host, or in the cloud"
 msgid "localhost:{0} is in use on this computer."
 msgstr "localhost:{0} is in use on this computer."
 
+msgid "Location"
+msgstr "Location"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "Location"
 
@@ -14083,6 +14120,9 @@ msgstr "No role fits me. Should I still reach out?"
 
 msgid "No runs yet"
 msgstr "No runs yet"
+
+msgid "No saved site permissions."
+msgstr "No saved site permissions."
 
 msgid "No saved workspaces"
 msgstr "No saved workspaces"
@@ -17477,6 +17517,9 @@ msgstr "Remaining balance"
 msgid "rematch"
 msgstr "rematch"
 
+msgid "Remember this decision"
+msgstr "Remember this decision"
+
 msgid "Reminder"
 msgstr "Reminder"
 
@@ -17527,6 +17570,9 @@ msgstr "Remove {name}"
 
 msgid "Remove {name}?"
 msgstr "Remove {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Remove {permission} permission for {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
@@ -20195,6 +20241,9 @@ msgstr "Single tab + panes"
 msgid "Single-select"
 msgstr "Single-select"
 
+msgid "Site permissions"
+msgstr "Site permissions"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Site-wide telemetry · {range}"
 
@@ -20203,6 +20252,9 @@ msgstr "Site-wide telemetry · all time"
 
 msgid "Sitemap"
 msgstr "Sitemap"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Sites you allowed or blocked. Remove a site to be asked again."
 
 msgid "Six levels of factory autonomy"
 msgstr "Six levels of factory autonomy"

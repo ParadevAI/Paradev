@@ -1341,6 +1341,21 @@ msgstr "{openCount} otwartych"
 msgid "{openTaskCount, plural, one {# task} other {# tasks}}"
 msgstr "{openTaskCount, plural, one {# zadanie} few {# zadania} many {# zadań} other {# zadania}}"
 
+msgid "{origin} wants to know your location"
+msgstr "{origin} chce znać Twoją lokalizację"
+
+msgid "{origin} wants to open another app"
+msgstr "{origin} chce otworzyć inną aplikację"
+
+msgid "{origin} wants to see text you copied"
+msgstr "{origin} chce zobaczyć skopiowany przez Ciebie tekst"
+
+msgid "{origin} wants to show notifications"
+msgstr "{origin} chce wyświetlać powiadomienia"
+
+msgid "{origin} wants to use your microphone"
+msgstr "{origin} chce używać Twojego mikrofonu"
+
 msgid "{OTHER_SEND_KEYS} does the opposite."
 msgstr "{OTHER_SEND_KEYS} działa odwrotnie."
 
@@ -3842,6 +3857,9 @@ msgstr "Blokować treści na dowolnej stronie"
 msgid "blocked"
 msgstr "zablokowane"
 
+msgid "Blocked"
+msgstr "Zablokowane"
+
 msgctxt "pull request status"
 msgid "Blocked"
 msgstr "Zablokowany"
@@ -4899,6 +4917,9 @@ msgstr "Kliknij, aby skopiować ID sesji (wznów przez `claude --resume <id>`)."
 
 msgid "Click two commits to define the range."
 msgstr "Kliknij dwa commity, aby wyznaczyć zakres."
+
+msgid "Clipboard"
+msgstr "Schowek"
 
 msgid "Clone"
 msgstr "Klonuj"
@@ -6250,6 +6271,9 @@ msgstr "Nie udało się wczytać wtyczek. Sprawdź połączenie i spróbuj ponow
 msgid "Could not load presets from the host"
 msgstr "Nie udało się wczytać presetów z hosta"
 
+msgid "Could not load site permissions."
+msgstr "Nie udało się wczytać uprawnień witryn."
+
 msgid "Could not load this diff"
 msgstr "Nie udało się wczytać tych różnic"
 
@@ -6348,6 +6372,9 @@ msgstr "Nie udało się usunąć dostępu"
 
 msgid "Could not remove repository"
 msgstr "Nie udało się usunąć repozytorium"
+
+msgid "Could not remove the site permission."
+msgstr "Nie udało się usunąć uprawnienia witryny."
 
 msgid "Could not rename the session"
 msgstr "Nie można zmienić nazwy sesji"
@@ -11400,6 +11427,9 @@ msgstr "Kopiuje pliki cookie z Twojego profilu „{profileName}” do przegląda
 msgid "It is already linked to an organization you are not a member of. Ask its owner to invite you."
 msgstr "Jest już połączona z organizacją, której nie jesteś członkiem. Poproś jej właściciela o zaproszenie."
 
+msgid "It is embedded in {topOrigin}. Your answer applies only while this page is open."
+msgstr "Jest osadzona w {topOrigin}. Twoja odpowiedź obowiązuje tylko, dopóki ta strona jest otwarta."
+
 msgid "It is linked to {organization}."
 msgstr "Jest połączona z {organization}."
 
@@ -11983,6 +12013,9 @@ msgstr "Powiąż zadanie"
 msgid "Link this task"
 msgstr "Połącz to zadanie"
 
+msgid "Link: {url}"
+msgstr "Link: {url}"
+
 msgid "Linked {slug} to workspace"
 msgstr "Powiązano {slug} z obszarem roboczym"
 
@@ -12382,6 +12415,10 @@ msgstr "Lokalnie, na hoście lub w chmurze"
 msgid "localhost:{0} is in use on this computer."
 msgstr "localhost:{0} jest już używany na tym komputerze."
 
+msgid "Location"
+msgstr "Lokalizacja"
+
+msgctxt "geolocation"
 msgid "Location"
 msgstr "Lokalizacja"
 
@@ -14083,6 +14120,9 @@ msgstr "Żadne stanowisko do mnie nie pasuje. Czy mimo to warto się odezwać?"
 
 msgid "No runs yet"
 msgstr "Brak uruchomień"
+
+msgid "No saved site permissions."
+msgstr "Brak zapisanych uprawnień witryn."
 
 msgid "No saved workspaces"
 msgstr "Brak zapisanych obszarów roboczych"
@@ -17477,6 +17517,9 @@ msgstr "Pozostałe saldo"
 msgid "rematch"
 msgstr "rewanż"
 
+msgid "Remember this decision"
+msgstr "Zapamiętaj tę decyzję"
+
 msgid "Reminder"
 msgstr "Przypomnienie"
 
@@ -17527,6 +17570,9 @@ msgstr "Usuń {name}"
 
 msgid "Remove {name}?"
 msgstr "Usunąć {name}?"
+
+msgid "Remove {permission} permission for {origin}"
+msgstr "Usuń uprawnienie „{permission}” dla {origin}"
 
 msgid "Remove {repo}? Every plugin synced from it is removed from your organization and from every member who has it installed."
 msgstr "Usunąć {repo}? Wszystkie zsynchronizowane z niego wtyczki zostaną usunięte z Twojej organizacji i u każdego członka, który je zainstalował."
@@ -20195,6 +20241,9 @@ msgstr "Jedna karta + panele"
 msgid "Single-select"
 msgstr "Pojedynczy wybór"
 
+msgid "Site permissions"
+msgstr "Uprawnienia witryn"
+
 msgid "Site-wide telemetry · {range}"
 msgstr "Telemetria całego serwisu · {range}"
 
@@ -20203,6 +20252,9 @@ msgstr "Telemetria całego serwisu · od początku"
 
 msgid "Sitemap"
 msgstr "Mapa strony"
+
+msgid "Sites you allowed or blocked. Remove a site to be asked again."
+msgstr "Witryny, na które zezwolono lub które zablokowano. Usuń witrynę, aby zostać zapytanym ponownie."
 
 msgid "Six levels of factory autonomy"
 msgstr "Sześć poziomów autonomii fabryki"
