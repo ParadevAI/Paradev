@@ -71,7 +71,7 @@ export function ProjectSectionHeader({
 				<View className="size-6 items-center justify-center">
 					{icon ?? <ProjectAvatar name={name} iconUrl={iconUrl} size={20} />}
 				</View>
-				<View className="shrink flex-row items-center">
+				<View className="shrink flex-row items-center gap-2">
 					<Text
 						className="shrink text-[16px] font-semibold"
 						numberOfLines={enlargedText ? undefined : 1}
@@ -80,14 +80,8 @@ export function ProjectSectionHeader({
 					</Text>
 					{/* Two icons rather than one rotated: a transform on the icon itself
 					    doesn't reach the underlying SVG, so it renders nothing. */}
-					<View className="ml-2">
-						<Caret size={12} color={theme.mutedForeground} strokeWidth={2.5} />
-					</View>
-					{attention ? (
-						<View className="ml-2">
-							<AttentionMark attention={attention} />
-						</View>
-					) : null}
+					<Caret size={12} color={theme.mutedForeground} strokeWidth={2.5} />
+					{attention ? <AttentionMark attention={attention} /> : null}
 				</View>
 			</Pressable>
 			{onNewWorkspace ? (
