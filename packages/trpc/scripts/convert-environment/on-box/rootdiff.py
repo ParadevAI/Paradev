@@ -6,14 +6,15 @@
   upper ROOT LIST     the same over the NUL-separated ROOT-relative paths in LIST
   manifest ROOT OUT   record this root, one "path<TAB>entry" line per path
   accounts ROOT OUT   the account files of this root as one JSON object, path to content
+  lists ROOT OUT      one "stem<TAB>path" line per path a dpkg .list of this root names
   diff ROOT M         against M/b_old.tsv (the golden's image) and M/b_new.tsv (today's), write
                       M/upper.list, M/whiteouts.list, M/diff.json, M/packages.expected, and
                       M/status.merged when the golden changed a package; M/status.b_old and
                       M/status.b_new hold the two images' dpkg status, M/accounts.b_old.json and
-                      M/accounts.b_new.json their account files, and an account file both changed
-                      is written merged to M/accounts/<path>
+                      M/accounts.b_new.json their account files, M/lists.b_new today's dpkg
+                      lists, and an account file both changed is written merged to M/accounts/<path>
 """
-import concurrent.futures, hashlib, json, os, re, stat, subprocess, sys
+import concurrent.futures, fnmatch, hashlib, json, os, re, stat, subprocess, sys
 
 SKIP = {
     "/proc", "/sys", "/dev", "/run", "/tmp", "/mnt", "/lost+found",
@@ -238,13 +239,58 @@ def read(path):
         return f.read()
 
 
+def version_of(stanza):
+    hit = re.search(r"^Version: (.+)$", stanza or "", re.M)
+    return hit.group(1) if hit else None
+
+
+def newer(a, b):
+    return bool(a and b) and subprocess.run(["dpkg", "--compare-versions", a, "gt", b]).returncode == 0
+
+
+def apt_pins(root):
+    """The package patterns of every apt preferences stanza with a Pin line."""
+    d = root.rstrip("/") + "/etc/apt/preferences.d"
+    files = [root.rstrip("/") + "/etc/apt/preferences"] + sorted(
+        os.path.join(d, f) for f in (os.listdir(d) if os.path.isdir(d) else [])
+        if re.fullmatch(r"[A-Za-z0-9_.-]+", f) and ("." not in f or f.endswith(".pref")))
+    out = []
+    for block in (b for f in files for b in re.split(r"\n[ \t]*\n", read(f))):
+        names = re.search(r"^Package:[ \t]*(\S.*)$", block, re.M | re.I)
+        if names and re.search(r"^Pin:", block, re.M | re.I):
+            out += names.group(1).split()
+    return out
+
+
+def apt_pinned(key, stanza, pins):
+    """Whether a pin names the package as name, name:arch, or src: its source package."""
+    name, arch = key
+    source = re.search(r"^Source:[ \t]*(\S+)", stanza or "", re.M | re.I)
+    names = [name, "%s:%s" % (name, arch), "src:" + (source.group(1) if source else name)]
+
+    def match(p, n):
+        return re.search(p[1:-1], n) if len(p) > 1 and p[0] == p[-1] == "/" else fnmatch.fnmatchcase(n, p)
+
+    return any(match(p, n) for p in pins for n in names)
+
+
 def status(root, m):
     """Per package, as for files: the golden's stanza when it differs from the old image's, none
-    when the golden removed it, else today's."""
+    when the golden removed it, else today's. Today's also when today's image has the package at a
+    newer version than the golden, the golden has it installed and the user neither holds nor pins
+    it: the golden's files of it are then not copied either. Returns the golden's packages, those
+    taken from today, and those held: today's is newer but the package is held, pinned or not
+    installed, so their files conflict."""
     new_text = read(os.path.join(m, "status.b_new"))
     new, old = stanzas(new_text), stanzas(read(os.path.join(m, "status.b_old")))
     box = stanzas(read(root.rstrip("/") + STATUS))
-    golden = {k for k in old.keys() | box.keys() if box.get(k) != old.get(k)}
+    changed = {k for k in old.keys() | box.keys() if box.get(k) != old.get(k)}
+    newer_today = {k for k in changed if k in box and k in new and newer(version_of(new[k]), version_of(box[k]))}
+    pins = apt_pins(root)
+    today = {k for k in newer_today
+             if re.search(r"^Status: install ok installed$", box[k], re.M) and not apt_pinned(k, box[k], pins)}
+    held = newer_today - today
+    golden = changed - today
     merged = {k: v for k, v in new.items() if k not in golden}
     merged.update({k: box[k] for k in sorted(golden) if k in box})
     if golden:
@@ -255,48 +301,54 @@ def status(root, m):
             version = re.search(r"^Version: (.+)$", v, re.M)
             if re.search(r"^Status: install ok installed$", v, re.M) and version:
                 out.write("%s:%s=%s\n" % (name, arch, version.group(1)))
-    return golden, {name for name, arch in golden if (name, arch) in box}
+    return golden, today, held
 
 
-def not_older(root, m, golden):
-    """The packages of GOLDEN the golden has, except those today's image has at a newer version."""
-    box, new = stanzas(read(root.rstrip("/") + STATUS)), stanzas(read(os.path.join(m, "status.b_new")))
-
-    def version(stanza):
-        hit = re.search(r"^Version: (.+)$", stanza or "", re.M)
-        return hit.group(1) if hit else None
-
-    return {k for k in golden if k in box and not (
-        version(new.get(k)) and version(box[k])
-        and subprocess.run(["dpkg", "--compare-versions", version(new[k]), "gt", version(box[k])]).returncode == 0)}
+def of_packages(stem, packages):
+    """The (name, arch) pairs of PACKAGES an info file stem names: libc6:amd64 is that pair, and a
+    stem without an arch belongs to the packages of that name."""
+    name, _, arch = stem.partition(":")
+    return {(name, arch)} & packages if arch else {k for k in packages if k[0] == name}
 
 
-def owned_by(prefix, packages):
-    """Each path the golden's dpkg lists under PACKAGES, (name, arch) pairs, with the packages that
-    list it. An info file without an arch in its name belongs to the packages of that name."""
-    info, out = prefix + "/var/lib/dpkg/info", {}
-    for f in os.listdir(info) if os.path.isdir(info) else []:
-        if not f.endswith(".list"):
-            continue
-        name, _, arch = f[:-len(".list")].partition(":")
-        keys = {(name, arch)} & packages if arch else {k for k in packages if k[0] == name}
-        for p in read(os.path.join(info, f)).splitlines() if keys else []:
+def lists(prefix):
+    """Each dpkg .list under PREFIX as (stem, its paths)."""
+    info = prefix + "/var/lib/dpkg/info"
+    return [(f[:-len(".list")], read(os.path.join(info, f)).splitlines())
+            for f in sorted(os.listdir(info) if os.path.isdir(info) else []) if f.endswith(".list")]
+
+
+def owned_by(listed, packages):
+    """Each path LISTED, (stem, paths) pairs, puts under PACKAGES, with the packages that list it."""
+    out = {}
+    for stem, paths in listed:
+        keys = of_packages(stem, packages)
+        for p in paths if keys else []:
             out.setdefault(p, set()).update(keys)
     return out
+
+
+def local_diversions(prefix):
+    """The paths dpkg-divert --local moved, both where they were and where they went."""
+    lines = read(prefix + "/var/lib/dpkg/diversions").splitlines()
+    return {p for i in range(0, len(lines) - 2, 3) if lines[i + 2] == ":" for p in lines[i:i + 2]}
+
+
+def conffile(p, stanza):
+    return bool(re.search(r"^ %s [0-9a-f]{32}" % re.escape(p), stanza or "", re.M))
 
 
 def edited_by_image(p, keys, old, new):
     """Whether today's image changed P apart from installing its package: the package is as the old
     image had it, or P is one of its conffiles, which an image's build edits."""
-    return any(new.get(k) == old.get(k) or re.search(r"^ %s [0-9a-f]{32}" % re.escape(p), new.get(k) or "", re.M)
-               for k in keys)
+    return any(new.get(k) == old.get(k) or conffile(p, new.get(k)) for k in keys)
 
 
 def info_of(p):
-    """The package a dpkg info file belongs to, e.g. /var/lib/dpkg/info/libc6:amd64.list is libc6."""
+    """The stem of a dpkg info file, e.g. /var/lib/dpkg/info/libc6:amd64.list is libc6:amd64."""
     if not p.startswith("/var/lib/dpkg/info/"):
         return None
-    return os.path.basename(p).rsplit(".", 1)[0].split(":")[0]
+    return os.path.basename(p).rsplit(".", 1)[0]
 
 
 def bundle_file(prefix, p, new, what):
@@ -379,9 +431,31 @@ def diff(root, m):
     accounts_merged, trees, taken = [], {}, []
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
-    golden, from_golden = status(root, m)
-    golden_owned = owned_by(prefix, not_older(root, m, golden))
+    golden, from_today, held = status(root, m)
     old_status, new_status = (stanzas(read(os.path.join(m, "status.b_" + side))) for side in ("old", "new"))
+    box_status = stanzas(read(prefix + STATUS))
+    from_golden = {k for k in golden if k in box_status}
+    today_lists = os.path.join(m, "lists.b_new")
+    if not os.path.exists(today_lists):
+        sys.exit("no %s: today's image's dpkg lists are needed" % today_lists)
+    by_stem = {}
+    for line in read(today_lists).splitlines():
+        stem, _, path = line.partition("\t")
+        by_stem.setdefault(stem, []).append(path)
+    # A path the user moved aside with dpkg-divert --local is theirs, whichever package lists it.
+    diverted = local_diversions(prefix)
+    golden_owned = {p: k for p, k in owned_by(lists(prefix), from_golden - held).items() if p not in diverted}
+    today_owned = {}
+    for listed in (lists(prefix), by_stem.items()):
+        for p, keys in owned_by(listed, from_today).items():
+            if p not in diverted:
+                today_owned.setdefault(p, set()).update(keys)
+
+    def today_file(p):
+        """A path of a package taken from today, unless a conffile: a user's edit or delete stands."""
+        return p in today_owned and not any(
+            conffile(p, s.get(k)) for k in today_owned[p] for s in (new_status, box_status))
+
     images = {}
     for side in ("old", "new"):
         path = os.path.join(m, "accounts.b_%s.json" % side)
@@ -397,8 +471,10 @@ def diff(root, m):
         t = tree_of(p, kinds[p])
         if t:
             trees.setdefault(t, {})[p] = e
-        if info_of(p) in from_golden:
+        if info_of(p) and of_packages(info_of(p), from_golden):
             changed.append(p)
+            continue
+        if info_of(p) and of_packages(info_of(p), from_today):
             continue
         if old.get(p) == e and p not in new and not stat.S_ISDIR(st.st_mode):
             dropped.append(p)
@@ -409,6 +485,9 @@ def diff(root, m):
         today_link = into_bundle(p, new.get(p, "|||").split("|")[3])
         if ((was_link or today_link) and into_bundle(p, kinds[p])) or bundle_file(prefix, p, new, kinds[p]):
             bundle_links.append(p)
+            continue
+        # A file of a package today's image has at a newer version is today's, unless it is a conffile.
+        if p in new and today_file(p):
             continue
         changed.append(p)
         # A file of a package whose stanza the merge takes from the golden follows the golden too.
@@ -458,7 +537,7 @@ def diff(root, m):
         return False
 
     gone = {p for p in old if p not in kinds and p in new and p not in skip and not under(p, skip.__contains__)
-            and not CONFLICT_RULE["image"].match(p)} | extra
+            and not CONFLICT_RULE["image"].match(p) and not today_file(p)} | extra
     # A file or link that replaced a directory hides everything under it; no whiteout goes there.
     whiteouts = sorted(p for p in gone if os.path.dirname(p) not in gone
                        and not under(p, lambda d: kinds.get(d, "d") != "d"))
@@ -487,6 +566,7 @@ def diff(root, m):
               "conflicts": sorted(conflicts), "accountsMerged": sorted(accounts_merged),
               "goldenTrees": taken,
               "statusFromGolden": len(golden),
+              "packagesFromToday": sorted("%s:%s" % k for k in from_today),
               "droppedWithImage": len(dropped),
               "bundleLinks": sorted(bundle_links), "sockets": sorted(sockets),
               "notCopied": sorted(p for p in (SKIP - ELSEWHERE) | set(IMAGE_OWNED) if os.path.lexists(prefix + p))
@@ -504,6 +584,10 @@ if __name__ == "__main__":
                 out.write(p + "\t" + entry(prefix + p, st) + "\n")
     elif cmd == "diff":
         diff(root, sys.argv[3])
+    elif cmd == "lists":
+        prefix = "" if root.rstrip("/") == "" else root.rstrip("/")
+        with open(sys.argv[3], "w", encoding="utf-8", errors="surrogateescape") as out:
+            out.write("".join("%s\t%s\n" % (stem, p) for stem, paths in lists(prefix) for p in paths))
     elif cmd == "accounts":
         prefix = "" if root.rstrip("/") == "" else root.rstrip("/")
         with os.fdopen(os.open(sys.argv[3], os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as out:
