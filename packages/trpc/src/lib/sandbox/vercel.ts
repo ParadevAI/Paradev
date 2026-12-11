@@ -186,6 +186,27 @@ async function getSandboxToWake(
 export const getSandbox: (name: string) => Promise<NonResumingSandbox | null> =
 	getSandboxToWake;
 
+export interface SavedBoxRead {
+	status: string;
+	snapshotId?: string;
+	snapshotStatus?: string;
+}
+
+/** Read without resuming; null when the box is not found. */
+export async function readSavedBox(name: string): Promise<SavedBoxRead | null> {
+	const sandbox = await getSandbox(name);
+	if (!sandbox) return null;
+	const snapshotId = sandbox.currentSnapshotId;
+	const snapshot = snapshotId
+		? await Snapshot.get({ ...credentials(), snapshotId })
+		: null;
+	return {
+		status: sandbox.status,
+		snapshotId,
+		snapshotStatus: snapshot?.status,
+	};
+}
+
 export interface SandboxEnvironment {
 	sourceKind: "image" | "fork";
 	sourceRef: string;
