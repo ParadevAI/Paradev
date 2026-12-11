@@ -2,6 +2,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import {
 	isArchivedCloudWorkspaceStatus,
+	isFilesGoneCloudWorkspace,
 	isLiveCloudWorkspaceStatus,
 } from "@superset/shared/cloud-workspace-status";
 import {
@@ -9,10 +10,8 @@ import {
 	Archive,
 	ArchiveRestore,
 	Check,
-	GitBranch,
-	type LucideIcon,
 } from "lucide-react-native";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -21,7 +20,11 @@ import { useCloudWorkspaceActions } from "@/hooks/useCloudWorkspaceActions";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import { cn } from "@/lib/utils";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
-import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
+import { ArchiveWorkspaceButton } from "./components/ArchiveWorkspaceButton";
+import { BranchLine } from "./components/BranchLine";
+import { CloudWorkspaceFilesGoneState } from "./components/CloudWorkspaceFilesGoneState";
+import { Frame } from "./components/Frame";
+import { Heading } from "./components/Heading";
 
 /**
  * A warm sandbox is up in a second or two; the first ones after an image
@@ -55,11 +58,7 @@ export function CloudWorkspaceProvisioningState({
 	if (isArchivedCloudWorkspaceStatus(cloud.status)) {
 		return <CloudWorkspaceArchivedState cloud={cloud} />;
 	}
-	if (
-		cloud.status === "failed" &&
-		(cloud.failureReason === "snapshot_expired" ||
-			cloud.failureReason === "sandbox_gone")
-	) {
+	if (isFilesGoneCloudWorkspace(cloud)) {
 		return <CloudWorkspaceFilesGoneState cloud={cloud} />;
 	}
 	if (cloud.status === "failed") {
@@ -175,44 +174,6 @@ function CloudWorkspaceFailedState({ cloud }: { cloud: CloudWorkspaceRow }) {
 	);
 }
 
-function CloudWorkspaceFilesGoneState({ cloud }: { cloud: CloudWorkspaceRow }) {
-	const { t } = useLingui();
-	const create = useCreateCloudWorkspace();
-	const { branch } = cloud;
-
-	return (
-		<Frame icon={AlertCircle} iconClassName="text-destructive">
-			<Heading
-				title={t({ message: "Workspace files are gone" })}
-				name={cloud.name}
-			/>
-			<BranchLine branch={branch} />
-			<Text className="text-muted-foreground max-w-[300px] text-center text-[13px] leading-relaxed">
-				<Trans>
-					This workspace's files could not be kept, so it can't start again.
-				</Trans>
-			</Text>
-			<Button
-				disabled={create.isPending}
-				onPress={() =>
-					create.mutate({
-						branch,
-						environmentId: cloud.environmentId,
-						agent: null,
-						model: null,
-						effort: null,
-						attachmentFileIds: [],
-						message: { text: "", attachments: [] },
-					})
-				}
-			>
-				<Text>{t({ message: `Start a new workspace from ${branch}` })}</Text>
-			</Button>
-			<ArchiveWorkspaceButton workspaceId={cloud.id} />
-		</Frame>
-	);
-}
-
 /**
  * The row says ready but its sandbox won't wake or answer. Attempts keep
  * going behind this; one that never recovers is only cleared by removing it.
@@ -247,86 +208,6 @@ function CloudWorkspaceUnreachableState({
 				<ArchiveWorkspaceButton workspaceId={cloud.id} />
 			</View>
 		</Frame>
-	);
-}
-
-function ArchiveWorkspaceButton({ workspaceId }: { workspaceId: string }) {
-	const { t } = useLingui();
-	const { archive } = useCloudWorkspaceActions();
-
-	return (
-		<Button
-			variant="secondary"
-			onPress={() =>
-				void archive(workspaceId).catch(() =>
-					Alert.alert(t({ message: "Archive failed" })),
-				)
-			}
-		>
-			<Text>
-				<Trans>Archive workspace</Trans>
-			</Text>
-		</Button>
-	);
-}
-
-function Frame({
-	icon,
-	iconClassName,
-	children,
-}: {
-	icon: LucideIcon;
-	iconClassName: string;
-	children: ReactNode;
-}) {
-	return (
-		<View className="flex-1 items-center justify-center px-8">
-			<View className="w-full max-w-md items-center gap-5">
-				<Icon
-					as={icon}
-					className={cn("size-12", iconClassName)}
-					strokeWidth={1.25}
-				/>
-				{children}
-			</View>
-		</View>
-	);
-}
-
-function Heading({ title, name }: { title: string; name: string }) {
-	const { t } = useLingui();
-	return (
-		<View className="items-center gap-1">
-			<Text className="text-center text-lg font-semibold">{title}</Text>
-			<Text
-				className="text-muted-foreground text-center text-[15px]"
-				numberOfLines={1}
-			>
-				{name ||
-					t({
-						message: "Untitled workspace",
-					})}
-			</Text>
-		</View>
-	);
-}
-
-function BranchLine({ branch }: { branch: string }) {
-	if (!branch) return null;
-	return (
-		<View className="flex-row items-center gap-1.5">
-			<Icon
-				as={GitBranch}
-				className="text-muted-foreground/80 size-3 shrink-0"
-				strokeWidth={2}
-			/>
-			<Text
-				className="text-muted-foreground shrink font-mono text-xs"
-				numberOfLines={1}
-			>
-				{branch}
-			</Text>
-		</View>
 	);
 }
 

@@ -1,3 +1,4 @@
+import { isFilesGoneCloudWorkspace } from "@superset/shared/cloud-workspace-status";
 import type { ReactNode } from "react";
 import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
@@ -7,7 +8,7 @@ import { BoxOutOfMemoryBanner } from "./components/BoxOutOfMemoryBanner";
 import { CloudUsageRefusedBanner } from "./components/CloudUsageRefusedBanner";
 import { CloudWorkspaceFilesGoneBanner } from "./components/CloudWorkspaceFilesGoneBanner";
 import { CloudWorkspaceNotStartedBanner } from "./components/CloudWorkspaceNotStartedBanner";
-import { filesGone, notStartedFor } from "./utils/filesGone";
+import { notStartedFor } from "./utils/notStartedFor";
 
 /** Keeps loaded panes accessible while reporting cloud workspace limits. */
 export function WorkspaceHostGate({
@@ -45,7 +46,7 @@ export function WorkspaceHostGate({
 					error={usageRefusal.error}
 				/>
 			) : null}
-			{cloudRow && filesGone(cloudRow) ? (
+			{cloudRow && isFilesGoneCloudWorkspace(cloudRow) ? (
 				<CloudWorkspaceFilesGoneBanner row={cloudRow} />
 			) : null}
 			{shownNotStarted ? (
