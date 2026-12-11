@@ -216,7 +216,7 @@ export function useSandboxAccess(
 					: null,
 			retry: () => {
 				void address.refetch();
-				if (owner) void wake.refetch();
+				if (owner) void wake.refetch({ cancelRefetch: false });
 			},
 			retrying: address.isFetching || wake.isFetching,
 		};

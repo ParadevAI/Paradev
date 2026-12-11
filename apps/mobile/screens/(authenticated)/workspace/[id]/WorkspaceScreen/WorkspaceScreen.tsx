@@ -185,8 +185,11 @@ import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
 import { sessionsListed } from "./utils/sessionsListed";
+import { sessionsUnknown } from "./utils/sessionsUnknown";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
+import { storedChatFits } from "./utils/storedChatFits";
+import { storedChatPick } from "./utils/storedChatPick";
 import { storedChatShown } from "./utils/storedChatShown";
 import { waitingChat } from "./utils/waitingChat";
 import { wakeLanded } from "./utils/wakeLanded";
@@ -693,6 +696,7 @@ export function WorkspaceScreen() {
 		freshChatStuck({
 			listFailed: terminalsFailed,
 			unreachable: sandboxUnreachable,
+			waking: sandboxWaking,
 		});
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
@@ -742,7 +746,12 @@ export function WorkspaceScreen() {
 		);
 		return () => clearTimeout(timer);
 	}, [id, stage, startedAt, returnDraft]);
-	const sessionsUnknown = !listed || (cloud !== null && isResolving);
+	const unknownSessions = sessionsUnknown({
+		listed,
+		cloud: cloud !== null,
+		resolving: isResolving,
+		hostKnown: host !== null,
+	});
 	const knownKind: SessionTabKind | null = activeRow
 		? activeRow.kind
 		: activeTerminalId !== null && activeTerminalId === rememberedTerminalId
@@ -757,7 +766,7 @@ export function WorkspaceScreen() {
 	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
-		sessionsUnknown,
+		sessionsUnknown: unknownSessions,
 		activeIsChat,
 		launching,
 		tabKind,
@@ -776,14 +785,18 @@ export function WorkspaceScreen() {
 			setLastSessionTab(id, activeTerminalId, tabKind);
 		}
 	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
-	const storedChatFits =
-		sessionsUnknown && !liveChat && !hostCompatibility.incompatible;
+	const storedFits = storedChatFits({
+		sessionsUnknown: unknownSessions,
+		liveChat,
+		hostKnown: host !== null && hostUrl !== null,
+		incompatible: hostCompatibility.incompatible,
+	});
 	const storedChatReady =
-		storedChatFits &&
+		storedFits &&
 		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
 	const storedChatView = storedChatShown({
 		sessionId: activeTerminalId,
-		fits: storedChatFits,
+		fits: storedFits,
 		storedLoaded: storedChatReady,
 		hostKnown: host !== null,
 		waking: wakingFromIdle,
@@ -802,26 +815,17 @@ export function WorkspaceScreen() {
 		launching,
 		freshChat,
 		blankChat,
-		storedChat: showStoredChat || chatWaiting,
-		chatClosed: activeChatClosed,
+		held: holdsPrompts,
+	});
+	const storedPick = storedChatPick({
+		tabsHydrated,
+		sessionsUnknown: unknownSessions,
+		activeTerminalId,
+		storedSessionId: storedChat.sessionId,
 	});
 	useEffect(() => {
-		if (
-			tabsHydrated &&
-			storedChatReady &&
-			!activeTerminalId &&
-			storedChat.sessionId
-		) {
-			pickUnder(storedChat.sessionId, params.tab ?? null);
-		}
-	}, [
-		tabsHydrated,
-		storedChatReady,
-		activeTerminalId,
-		storedChat.sessionId,
-		params.tab,
-		pickUnder,
-	]);
+		if (storedPick) pickUnder(storedPick, params.tab ?? null);
+	}, [storedPick, params.tab, pickUnder]);
 	const pendingPrompts = usePendingPromptsStore((state) =>
 		activeTerminalId
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
@@ -1895,7 +1899,7 @@ export function WorkspaceScreen() {
 					hideQuickKeys={
 						chatShown ||
 						showsLaunchView(mode) ||
-						(cloud !== null && sessionsUnknown) ||
+						(cloud !== null && unknownSessions) ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}

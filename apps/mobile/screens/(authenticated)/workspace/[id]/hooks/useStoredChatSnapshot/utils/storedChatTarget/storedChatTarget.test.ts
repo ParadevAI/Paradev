@@ -29,7 +29,7 @@ test("a session of unknown kind is a chat only when the API lists it", () => {
 			sessionId: "t1",
 			knownChat: false,
 			asked: true,
-			listedChats: [{ id: "c1" }],
+			listedChats: [{ id: "c1", harness: "claude" }],
 		}),
 	).toEqual({ storedId: null, isChat: false });
 });
@@ -40,7 +40,24 @@ test("with no session, the newest listed chat is taken", () => {
 			sessionId: null,
 			knownChat: false,
 			asked: true,
-			listedChats: [{ id: "c2" }, { id: "c1" }],
+			listedChats: [
+				{ id: "c2", harness: "claude" },
+				{ id: "c1", harness: "claude" },
+			],
 		}),
 	).toEqual({ storedId: "c2", isChat: true });
+});
+
+test("a chat with no harness is skipped, as desktop skips it", () => {
+	expect(
+		storedChatTarget({
+			sessionId: null,
+			knownChat: false,
+			asked: true,
+			listedChats: [
+				{ id: "c2", harness: null },
+				{ id: "c1", harness: "claude" },
+			],
+		}),
+	).toEqual({ storedId: "c1", isChat: true });
 });

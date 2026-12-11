@@ -8,13 +8,14 @@ export function storedChatTarget({
 	sessionId: string | null;
 	knownChat: boolean;
 	asked: boolean;
-	listedChats: readonly { id: string }[] | undefined;
+	listedChats: readonly { id: string; harness: string | null }[] | undefined;
 }): { storedId: string | null; isChat: boolean } {
+	const chats = listedChats?.filter((chat) => chat.harness);
 	const listed = sessionId
-		? listedChats?.some((chat) => chat.id === sessionId)
+		? chats?.some((chat) => chat.id === sessionId)
 			? sessionId
 			: null
-		: (listedChats?.[0]?.id ?? null);
+		: (chats?.[0]?.id ?? null);
 	const storedId = !asked ? null : knownChat ? sessionId : listed;
 	return { storedId, isChat: asked && (knownChat || storedId !== null) };
 }
