@@ -4713,6 +4713,9 @@ msgstr "Вибрати застосунок"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Виберіть, як відкривати «Зміни» з верхньої панелі"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Виберіть, як цей хост відображатиметься на бічній панелі."
+
 msgid "Choose MCP servers for this message"
 msgstr "Виберіть MCP-сервери для цього повідомлення"
 
@@ -10277,6 +10280,9 @@ msgstr "Зелений/червоний (дейтеранопія)"
 msgid "Grepped"
 msgstr "Виконано grep"
 
+msgid "Grey"
+msgstr "Сірий"
+
 msgid "Group"
 msgstr "Група"
 
@@ -10492,6 +10498,15 @@ msgstr "Хост"
 
 msgid "Host"
 msgstr "Хост"
+
+msgid "Host appearance"
+msgstr "Вигляд хоста"
+
+msgid "Host icon"
+msgstr "Значок хоста"
+
+msgid "Host icon colour"
+msgstr "Колір значка хоста"
 
 msgid "Host ID"
 msgstr "ID хоста"
@@ -11634,6 +11649,9 @@ msgstr "Мова"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Мову збережено на цьому пристрої, але не вдалося синхронізувати її з вашим обліковим записом."
+
+msgid "Laptop"
+msgstr "Ноутбук"
 
 msgid "Laptop closed"
 msgstr "Ноутбук закрито"
@@ -12952,6 +12970,9 @@ msgstr "Використані моделі"
 
 msgid "Moderate reasoning effort"
 msgstr "Помірний рівень міркувань"
+
+msgid "Monitor"
+msgstr "Монітор"
 
 msgid "Monitor agents from your phone."
 msgstr "Стежте за агентами з телефона."
@@ -19461,6 +19482,9 @@ msgstr "Тригери Sentry перестануть спрацьовувати,
 msgid "Separator"
 msgstr "Роздільник"
 
+msgid "Server"
+msgstr "Сервер"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Доступність сервісу публікується на <0>{statusHost}</0>, а документація з безпеки та відповідності — на <1>{trustHost}</1>."
 
@@ -23423,6 +23447,9 @@ msgstr "Оновіть хост-службу на обох комп’ютера
 
 msgid "Update the host service on this device and try again."
 msgstr "Оновіть хост-службу на цьому пристрої та спробуйте ще раз."
+
+msgid "Update the host service to change its appearance."
+msgstr "Оновіть службу хоста, щоб змінити його вигляд."
 
 msgid "Update the setup guide"
 msgstr "Онови посібник із налаштування"

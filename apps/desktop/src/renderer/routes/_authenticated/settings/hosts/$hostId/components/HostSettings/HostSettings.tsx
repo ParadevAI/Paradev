@@ -18,6 +18,7 @@ import type { CandidateRow } from "./components/AddMemberDropdown";
 import { AddMemberDropdown } from "./components/AddMemberDropdown";
 import { CloudWorkspaceAccessSection } from "./components/CloudWorkspaceAccessSection";
 import { DeleteHostSection } from "./components/DeleteHostSection";
+import { HostAppearance } from "./components/HostAppearance";
 import { HostHeader } from "./components/HostHeader";
 import { HostServiceSection } from "./components/HostServiceSection";
 import type { MemberRowData } from "./components/MembersTable";
@@ -189,13 +190,21 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 					lastSeenAt={lastSeenAt}
 				/>
 
-				<WorktreeLocationSection
-					hostUrl={hostUrl}
-					hostName={host.name}
-					isRemoteTarget={isRemoteTarget}
-					isOnline={hostIsOnline || !isRemoteTarget}
-					canEdit={isOwner}
-				/>
+				<div className="grid gap-8 md:grid-cols-2">
+					<WorktreeLocationSection
+						hostUrl={hostUrl}
+						hostName={host.name}
+						isRemoteTarget={isRemoteTarget}
+						isOnline={hostIsOnline || !isRemoteTarget}
+						canEdit={isOwner}
+					/>
+					<HostAppearance
+						hostId={hostId}
+						hostName={host.name}
+						isOnline={hostIsOnline || !isRemoteTarget}
+						canEdit={isOwner}
+					/>
+				</div>
 
 				{hostId === machineId && (
 					<section className="space-y-3">

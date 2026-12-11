@@ -4719,6 +4719,9 @@ msgstr "选择应用"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "选择从顶栏打开更改视图的方式"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "选择此主机在侧边栏中的显示方式。"
+
 msgid "Choose MCP servers for this message"
 msgstr "为这条消息选择MCP服务器"
 
@@ -10283,6 +10286,9 @@ msgstr "绿/红（绿色盲）"
 msgid "Grepped"
 msgstr "已搜索"
 
+msgid "Grey"
+msgstr "灰色"
+
 msgid "Group"
 msgstr "群组"
 
@@ -10498,6 +10504,15 @@ msgstr "主机"
 
 msgid "Host"
 msgstr "主机"
+
+msgid "Host appearance"
+msgstr "主机外观"
+
+msgid "Host icon"
+msgstr "主机图标"
+
+msgid "Host icon colour"
+msgstr "主机图标颜色"
 
 msgid "Host ID"
 msgstr "主机ID"
@@ -11640,6 +11655,9 @@ msgstr "语言"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "语言已在此设备上保存，但同步到你的账户失败。"
+
+msgid "Laptop"
+msgstr "笔记本电脑"
 
 msgid "Laptop closed"
 msgstr "笔记本已合上"
@@ -12958,6 +12976,9 @@ msgstr "使用的模型"
 
 msgid "Moderate reasoning effort"
 msgstr "适中的推理投入"
+
+msgid "Monitor"
+msgstr "显示器"
 
 msgid "Monitor agents from your phone."
 msgstr "在手机上监控智能体。"
@@ -19467,6 +19488,9 @@ msgstr "在你重新连接之前，Sentry触发器会停止触发。该集成仍
 msgid "Separator"
 msgstr "分隔线"
 
+msgid "Server"
+msgstr "服务器"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "服务可用性发布在<0>{statusHost}</0>，安全与合规文档在<1>{trustHost}</1>。"
 
@@ -23429,6 +23453,9 @@ msgstr "请更新两台电脑上的主机服务，然后重试。"
 
 msgid "Update the host service on this device and try again."
 msgstr "请更新此设备上的主机服务，然后重试。"
+
+msgid "Update the host service to change its appearance."
+msgstr "更新主机服务以更改其外观。"
 
 msgid "Update the setup guide"
 msgstr "更新设置指南"

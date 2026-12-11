@@ -4719,6 +4719,9 @@ msgstr "Escolher app"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Escolha como a visualização de alterações abre pela barra superior"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Escolha como este host aparece na barra lateral."
+
 msgid "Choose MCP servers for this message"
 msgstr "Escolher servidores MCP para esta mensagem"
 
@@ -10283,6 +10286,9 @@ msgstr "Verde/vermelho (deuteranopia)"
 msgid "Grepped"
 msgstr "Grep feito"
 
+msgid "Grey"
+msgstr "Cinza"
+
 msgid "Group"
 msgstr "Grupo"
 
@@ -10498,6 +10504,15 @@ msgstr "Host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Aparência do host"
+
+msgid "Host icon"
+msgstr "Ícone do host"
+
+msgid "Host icon colour"
+msgstr "Cor do ícone do host"
 
 msgid "Host ID"
 msgstr "ID do host"
@@ -11640,6 +11655,9 @@ msgstr "Idioma"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "O idioma foi salvo neste dispositivo, mas a sincronização com sua conta falhou."
+
+msgid "Laptop"
+msgstr "Notebook"
 
 msgid "Laptop closed"
 msgstr "Notebook fechado"
@@ -12958,6 +12976,9 @@ msgstr "Modelos usados"
 
 msgid "Moderate reasoning effort"
 msgstr "Esforço de raciocínio moderado"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Acompanhe os agentes pelo celular."
@@ -19467,6 +19488,9 @@ msgstr "Os gatilhos do Sentry param de disparar até você conectar de novo. A i
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "Servidor"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "A disponibilidade do serviço fica em <0>{statusHost}</0>, e a documentação de segurança e conformidade em <1>{trustHost}</1>."
 
@@ -23429,6 +23453,9 @@ msgstr "Atualize o serviço de host nos dois computadores e tente novamente."
 
 msgid "Update the host service on this device and try again."
 msgstr "Atualize o serviço de host neste dispositivo e tente novamente."
+
+msgid "Update the host service to change its appearance."
+msgstr "Atualize o serviço do host para alterar sua aparência."
 
 msgid "Update the setup guide"
 msgstr "Atualize o guia de configuração"

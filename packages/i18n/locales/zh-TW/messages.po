@@ -4719,6 +4719,9 @@ msgstr "選擇應用"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "選擇從頂欄開啟變更檢視的方式"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "選擇此主機在側邊欄中的顯示方式。"
+
 msgid "Choose MCP servers for this message"
 msgstr "為這則訊息選擇MCP伺服器"
 
@@ -10283,6 +10286,9 @@ msgstr "綠/紅（綠色盲）"
 msgid "Grepped"
 msgstr "已搜尋"
 
+msgid "Grey"
+msgstr "灰色"
+
 msgid "Group"
 msgstr "群組"
 
@@ -10498,6 +10504,15 @@ msgstr "主機"
 
 msgid "Host"
 msgstr "主機"
+
+msgid "Host appearance"
+msgstr "主機外觀"
+
+msgid "Host icon"
+msgstr "主機圖示"
+
+msgid "Host icon colour"
+msgstr "主機圖示顏色"
 
 msgid "Host ID"
 msgstr "主機ID"
@@ -11640,6 +11655,9 @@ msgstr "語言"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "語言已在此裝置上儲存，但同步到你的帳戶失敗。"
+
+msgid "Laptop"
+msgstr "筆記型電腦"
 
 msgid "Laptop closed"
 msgstr "筆電已闔上"
@@ -12958,6 +12976,9 @@ msgstr "使用的模型"
 
 msgid "Moderate reasoning effort"
 msgstr "適中的推理投入"
+
+msgid "Monitor"
+msgstr "螢幕"
 
 msgid "Monitor agents from your phone."
 msgstr "在手機上監控代理程式。"
@@ -19467,6 +19488,9 @@ msgstr "在你重新連線之前，Sentry觸發器會停止觸發。該整合仍
 msgid "Separator"
 msgstr "分隔線"
 
+msgid "Server"
+msgstr "伺服器"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "服務可用性發布在<0>{statusHost}</0>，安全與合規文件在<1>{trustHost}</1>。"
 
@@ -23429,6 +23453,9 @@ msgstr "請更新兩台電腦上的主機服務，然後再試一次。"
 
 msgid "Update the host service on this device and try again."
 msgstr "請更新此裝置上的主機服務，然後再試一次。"
+
+msgid "Update the host service to change its appearance."
+msgstr "更新主機服務以變更其外觀。"
 
 msgid "Update the setup guide"
 msgstr "更新設定指南"

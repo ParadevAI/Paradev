@@ -4719,6 +4719,9 @@ msgstr "앱 선택"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "상단 바에서 변경 사항 보기를 여는 방식을 선택합니다"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "사이드바에서 이 호스트를 표시할 방식을 선택하세요."
+
 msgid "Choose MCP servers for this message"
 msgstr "이 메시지에 사용할 MCP 서버 선택"
 
@@ -10283,6 +10286,9 @@ msgstr "녹색/적색(제2색맹)"
 msgid "Grepped"
 msgstr "Grep 실행함"
 
+msgid "Grey"
+msgstr "회색"
+
 msgid "Group"
 msgstr "그룹"
 
@@ -10498,6 +10504,15 @@ msgstr "호스트"
 
 msgid "Host"
 msgstr "호스트"
+
+msgid "Host appearance"
+msgstr "호스트 모양"
+
+msgid "Host icon"
+msgstr "호스트 아이콘"
+
+msgid "Host icon colour"
+msgstr "호스트 아이콘 색상"
 
 msgid "Host ID"
 msgstr "호스트 ID"
@@ -11640,6 +11655,9 @@ msgstr "언어"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "이 기기에는 언어를 저장했지만 계정에 동기화하지 못했습니다."
+
+msgid "Laptop"
+msgstr "노트북"
 
 msgid "Laptop closed"
 msgstr "노트북 덮음"
@@ -12958,6 +12976,9 @@ msgstr "사용한 모델"
 
 msgid "Moderate reasoning effort"
 msgstr "적당한 추론"
+
+msgid "Monitor"
+msgstr "모니터"
 
 msgid "Monitor agents from your phone."
 msgstr "휴대폰에서 에이전트를 모니터링합니다."
@@ -19467,6 +19488,9 @@ msgstr "다시 연결할 때까지 Sentry 트리거가 실행되지 않습니다
 msgid "Separator"
 msgstr "구분선"
 
+msgid "Server"
+msgstr "서버"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "서비스 가용성은 <0>{statusHost}</0>에, 보안 및 규정 준수 문서는 <1>{trustHost}</1>에 공개되어 있습니다."
 
@@ -23429,6 +23453,9 @@ msgstr "두 컴퓨터의 호스트 서비스를 업데이트한 후 다시 시�
 
 msgid "Update the host service on this device and try again."
 msgstr "이 기기의 호스트 서비스를 업데이트한 후 다시 시도하세요."
+
+msgid "Update the host service to change its appearance."
+msgstr "모양을 변경하려면 호스트 서비스를 업데이트하세요."
 
 msgid "Update the setup guide"
 msgstr "설정 가이드 업데이트"

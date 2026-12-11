@@ -4719,6 +4719,9 @@ msgstr "Chọn ứng dụng"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Chọn cách chế độ xem thay đổi mở từ thanh trên cùng"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Chọn cách máy chủ này xuất hiện trong thanh bên."
+
 msgid "Choose MCP servers for this message"
 msgstr "Chọn server MCP cho tin nhắn này"
 
@@ -10283,6 +10286,9 @@ msgstr "Xanh lục/Đỏ (Deuteranopia)"
 msgid "Grepped"
 msgstr "Đã grep"
 
+msgid "Grey"
+msgstr "Xám"
+
 msgid "Group"
 msgstr "Nhóm"
 
@@ -10498,6 +10504,15 @@ msgstr "Host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Giao diện máy chủ"
+
+msgid "Host icon"
+msgstr "Biểu tượng máy chủ"
+
+msgid "Host icon colour"
+msgstr "Màu biểu tượng máy chủ"
 
 msgid "Host ID"
 msgstr "ID host"
@@ -11640,6 +11655,9 @@ msgstr "Ngôn ngữ"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Đã lưu ngôn ngữ trên thiết bị này, nhưng không đồng bộ được lên tài khoản của bạn."
+
+msgid "Laptop"
+msgstr "Máy tính xách tay"
 
 msgid "Laptop closed"
 msgstr "Laptop đã gập"
@@ -12958,6 +12976,9 @@ msgstr "Mô hình đã dùng"
 
 msgid "Moderate reasoning effort"
 msgstr "Mức suy luận vừa phải"
+
+msgid "Monitor"
+msgstr "Màn hình"
 
 msgid "Monitor agents from your phone."
 msgstr "Theo dõi agent ngay trên điện thoại."
@@ -19467,6 +19488,9 @@ msgstr "Các trigger Sentry sẽ ngừng chạy cho đến khi bạn kết nối
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "Máy chủ"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Tình trạng dịch vụ được công bố tại <0>{statusHost}</0>, còn tài liệu bảo mật và tuân thủ tại <1>{trustHost}</1>."
 
@@ -23429,6 +23453,9 @@ msgstr "Hãy cập nhật dịch vụ host trên cả hai máy tính rồi thử
 
 msgid "Update the host service on this device and try again."
 msgstr "Hãy cập nhật dịch vụ host trên thiết bị này rồi thử lại."
+
+msgid "Update the host service to change its appearance."
+msgstr "Cập nhật dịch vụ máy chủ để thay đổi giao diện."
 
 msgid "Update the setup guide"
 msgstr "Cập nhật hướng dẫn thiết lập"

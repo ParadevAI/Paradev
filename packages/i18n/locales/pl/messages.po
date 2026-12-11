@@ -4719,6 +4719,9 @@ msgstr "Wybierz aplikację"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Wybierz, jak widok zmian otwiera się z górnego paska"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Wybierz, jak ten host ma być wyświetlany na pasku bocznym."
+
 msgid "Choose MCP servers for this message"
 msgstr "Wybierz serwery MCP dla tej wiadomości"
 
@@ -10283,6 +10286,9 @@ msgstr "Zielony/czerwony (deuteranopia)"
 msgid "Grepped"
 msgstr "Przeszukano grepem"
 
+msgid "Grey"
+msgstr "Szary"
+
 msgid "Group"
 msgstr "Grupa"
 
@@ -10498,6 +10504,15 @@ msgstr "Host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Wygląd hosta"
+
+msgid "Host icon"
+msgstr "Ikona hosta"
+
+msgid "Host icon colour"
+msgstr "Kolor ikony hosta"
 
 msgid "Host ID"
 msgstr "ID hosta"
@@ -11640,6 +11655,9 @@ msgstr "Język"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Język zapisano na tym urządzeniu, ale synchronizacja z kontem się nie powiodła."
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Laptop closed"
 msgstr "Laptop zamknięty"
@@ -12958,6 +12976,9 @@ msgstr "Użyte modele"
 
 msgid "Moderate reasoning effort"
 msgstr "Umiarkowane rozumowanie"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Monitoruj agentów z telefonu."
@@ -19467,6 +19488,9 @@ msgstr "Wyzwalacze Sentry przestaną działać, dopóki nie połączysz ponownie
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "Serwer"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Dostępność usług publikujemy na <0>{statusHost}</0>, a dokumentację bezpieczeństwa i zgodności na <1>{trustHost}</1>."
 
@@ -23429,6 +23453,9 @@ msgstr "Zaktualizuj usługę hosta na obu komputerach i spróbuj ponownie."
 
 msgid "Update the host service on this device and try again."
 msgstr "Zaktualizuj usługę hosta na tym urządzeniu i spróbuj ponownie."
+
+msgid "Update the host service to change its appearance."
+msgstr "Zaktualizuj usługę hosta, aby zmienić jego wygląd."
 
 msgid "Update the setup guide"
 msgstr "Zaktualizuj przewodnik konfiguracji"

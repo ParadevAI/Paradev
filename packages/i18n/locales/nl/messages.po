@@ -4719,6 +4719,9 @@ msgstr "Kies app"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Kies hoe de weergave Wijzigingen vanuit de bovenbalk wordt geopend"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Kies hoe deze host in de zijbalk verschijnt."
+
 msgid "Choose MCP servers for this message"
 msgstr "Kies MCP-servers voor dit bericht"
 
@@ -10283,6 +10286,9 @@ msgstr "Groen/rood (deuteranopie)"
 msgid "Grepped"
 msgstr "Gegrepped"
 
+msgid "Grey"
+msgstr "Grijs"
+
 msgid "Group"
 msgstr "Groep"
 
@@ -10498,6 +10504,15 @@ msgstr "Host"
 
 msgid "Host"
 msgstr "Host"
+
+msgid "Host appearance"
+msgstr "Weergave van host"
+
+msgid "Host icon"
+msgstr "Hostpictogram"
+
+msgid "Host icon colour"
+msgstr "Kleur van hostpictogram"
 
 msgid "Host ID"
 msgstr "Host-ID"
@@ -11640,6 +11655,9 @@ msgstr "Taal"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Taal opgeslagen op dit apparaat, maar synchroniseren naar je account is mislukt."
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Laptop closed"
 msgstr "Laptop dicht"
@@ -12958,6 +12976,9 @@ msgstr "Gebruikte modellen"
 
 msgid "Moderate reasoning effort"
 msgstr "Gemiddelde redeneerinspanning"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Volg agents vanaf je telefoon."
@@ -19467,6 +19488,9 @@ msgstr "Sentry-triggers stoppen tot je opnieuw verbindt. De integratie blijft in
 msgid "Separator"
 msgstr "Separator"
 
+msgid "Server"
+msgstr "Server"
+
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "De beschikbaarheid van de dienst staat op <0>{statusHost}</0> en documentatie over security en compliance op <1>{trustHost}</1>."
 
@@ -23429,6 +23453,9 @@ msgstr "Werk de hostservice op beide computers bij en probeer het opnieuw."
 
 msgid "Update the host service on this device and try again."
 msgstr "Werk de hostservice op dit apparaat bij en probeer het opnieuw."
+
+msgid "Update the host service to change its appearance."
+msgstr "Werk de hostservice bij om de weergave te wijzigen."
 
 msgid "Update the setup guide"
 msgstr "Werk de installatiehandleiding bij"
