@@ -165,6 +165,7 @@ import {
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { composerShown } from "./utils/composerShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
@@ -177,6 +178,7 @@ import {
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { sendQueued } from "./utils/sendQueued";
 import { sessionsListed } from "./utils/sessionsListed";
+import { sessionsMenuHeld } from "./utils/sessionsMenuHeld";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
 import { storedChatShown } from "./utils/storedChatShown";
@@ -819,14 +821,19 @@ export function WorkspaceScreen() {
 		markTerminalSeen(activeRow.terminalId, activeRow.lastEventAt);
 	}, [activeRow, markTerminalSeen]);
 
-	// A cloud workspace exists on screen before its sandbox is even addressed;
-	// the menu would offer sessions on one that isn't reachable yet.
-	const listedMenuRows = cloud && !host ? [] : rows;
+	const menuHeld = sessionsMenuHeld({
+		cloud: cloud !== null,
+		hostKnown: host !== null,
+		listed,
+		settling: wakeSettling,
+	});
+	const listedMenuRows = menuHeld ? [] : rows;
 	const menuRowsRef = useRef(listedMenuRows);
 	if (!sameMenuRows(menuRowsRef.current, listedMenuRows))
 		menuRowsRef.current = listedMenuRows;
 	const menuRows = menuRowsRef.current;
-	const sessionsBadge = sessionsNeedingMe(menuRows, activeTerminalId);
+	const menuActiveTerminalId = menuHeld ? null : activeTerminalId;
+	const sessionsBadge = sessionsNeedingMe(menuRows, menuActiveTerminalId);
 	const headerActions = useRef<WorkspaceHeaderActions | null>(null);
 
 	const invalidateTerminals = useCallback(() => {
@@ -1423,12 +1430,16 @@ export function WorkspaceScreen() {
 		lastWakeState.current = wakeState;
 	}, [wakeState, invalidateTerminals, queryClient]);
 	const voiceActive = useVoiceActive();
-	const showComposer =
-		(failedCreate !== null ||
-			blankChat ||
-			(activeTerminalId !== null &&
-				(host !== null || showStoredChat || launching))) &&
-		!hostCompatibility.incompatible;
+	const showComposer = composerShown({
+		incompatible: hostCompatibility.incompatible,
+		failedCreate: failedCreate !== null,
+		blankChat,
+		activeTerminal: activeTerminalId !== null,
+		hostKnown: host !== null,
+		storedChat: showStoredChat,
+		launching,
+		freshChat,
+	});
 	const returnedDraft = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.draft) || null,
 	);
@@ -1595,7 +1606,7 @@ export function WorkspaceScreen() {
 			{workspace || cloud ? (
 				<WorkspaceHeaderToolbar
 					rows={menuRows}
-					activeTerminalId={activeTerminalId}
+					activeTerminalId={menuActiveTerminalId}
 					badge={sessionsBadge}
 					pinned={pinned}
 					cloud={!!cloud}
