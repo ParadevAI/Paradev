@@ -1,5 +1,5 @@
 /// <reference types="bun" />
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, setSystemTime, spyOn, test } from "bun:test";
 import {
 	logIntakeApiKey,
 	sandboxHostSecret,
@@ -91,7 +91,8 @@ const FORGED = JSON.stringify({
 		{
 			resource: {
 				attributes: [
-					{ key: "organization.id", value: { stringValue: "victim-org" } },
+					{ key: "environment.id", value: { stringValue: "victim-env" } },
+					{ key: "cloud_workspace.id", value: { stringValue: "ws-victim" } },
 				],
 			},
 			scopeLogs: [
@@ -99,6 +100,7 @@ const FORGED = JSON.stringify({
 					scope: {
 						attributes: [
 							{ key: "boot.id", value: { stringValue: "victim-boot" } },
+							{ key: "organization.id", value: { stringValue: "victim-org" } },
 						],
 					},
 					logRecords: [
@@ -203,4 +205,110 @@ test("Axiom's failure is a retryable answer for the box", async () => {
 	expect((await post(BATCH)).status).toBe(429);
 	serve(401);
 	expect((await post(BATCH)).status).toBe(502);
+});
+
+const resourceOf = (body: string | undefined) =>
+	Object.fromEntries(
+		JSON.parse(body ?? "{}").resourceLogs[0].resource.attributes.map(
+			(attribute: { key: string; value: { stringValue: string } }) => [
+				attribute.key,
+				attribute.value.stringValue,
+			],
+		),
+	);
+
+const boxBatch = (attributes: Record<string, string>) =>
+	JSON.stringify({
+		resourceLogs: [
+			{
+				resource: {
+					attributes: Object.entries(attributes).map(([key, value]) => ({
+						key,
+						value: { stringValue: value },
+					})),
+				},
+			},
+		],
+	});
+
+test("the organization and boot are the box's own resource values, when they have the shape of an id", async () => {
+	const sent = serve(200);
+
+	await post(
+		boxBatch({
+			"organization.id": "0b6c1f0e-2d8a-4f7e-93b5-c0d1a2e3f4b5",
+			"boot.id": "boot_01",
+			"service.name": "host-service",
+		}),
+	);
+	expect(resourceOf(sent[0]?.body)).toEqual({
+		"organization.id": "0b6c1f0e-2d8a-4f7e-93b5-c0d1a2e3f4b5",
+		"boot.id": "boot_01",
+		"service.name": "host-service",
+		"cloud_workspace.id": "ws-1",
+	});
+
+	await post(boxBatch({ "organization.id": "a b", "boot.id": "x".repeat(65) }));
+	expect(resourceOf(sent[2]?.body)).toEqual({ "cloud_workspace.id": "ws-1" });
+});
+
+test("each refusal is one warn line with its reason and the workspace, at most once a minute", async () => {
+	serve(200);
+	const lines: unknown[] = [];
+	const warn = spyOn(console, "warn").mockImplementation(
+		(line: unknown) => void lines.push(line),
+	);
+	setSystemTime(Date.now() + 10 * 60_000);
+	try {
+		await post(BATCH, { as: null });
+		await post(BATCH, { as: "ws-refused.wrong" });
+		await post("{}", { as: await credential("ws-refused") });
+		await post("{}", { as: await credential("ws-refused") });
+		allowed = false;
+		await post(BATCH, { as: await credential("ws-refused") });
+	} finally {
+		setSystemTime();
+		warn.mockRestore();
+	}
+	expect(lines).toEqual([
+		expect.objectContaining({
+			event: "log_intake.refused",
+			status: 401,
+			reason: "no_credential",
+		}),
+		{
+			event: "log_intake.refused",
+			status: 401,
+			reason: "bad_credential",
+			workspaceId: "ws-refused",
+		},
+		{
+			event: "log_intake.refused",
+			status: 400,
+			reason: "not_otlp_logs",
+			workspaceId: "ws-refused",
+		},
+		{
+			event: "log_intake.refused",
+			status: 429,
+			reason: "rate_limited",
+			workspaceId: "ws-refused",
+		},
+	]);
+});
+
+test("a failed forward to Axiom is an error line with the workspace", async () => {
+	serve(503);
+	const lines: unknown[] = [];
+	const error = spyOn(console, "error").mockImplementation(
+		(line: unknown) => void lines.push(line),
+	);
+	try {
+		await post(BATCH, { as: await credential("ws-axiom") });
+	} finally {
+		error.mockRestore();
+	}
+	expect(lines).toEqual([
+		{ event: "log_intake.axiom_failed", workspaceId: "ws-axiom", status: 503 },
+	]);
 });
