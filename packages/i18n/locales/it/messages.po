@@ -214,10 +214,6 @@ msgstr "{0, plural, one {# in attesa} other {# in attesa}}"
 msgid "{0, plural, one {# person} other {# people}}"
 msgstr "{0, plural, one {# persona} other {# persone}}"
 
-#. placeholder {0}: newPorts.length
-msgid "{0, plural, one {# port is running in this cloud workspace} other {# ports are running in this cloud workspace}}"
-msgstr "{0, plural, one {# porta è attiva in questo workspace cloud} other {# porte sono attive in questo workspace cloud}}"
-
 #. placeholder {0}: selectedProjects.length
 msgid "{0, plural, one {# project selected.} other {# projects selected.}}"
 msgstr "{0, plural, one {# progetto selezionato.} other {# progetti selezionati.}}"
@@ -4762,9 +4758,6 @@ msgstr "Scegli quando Paradev ti avvisa."
 
 msgid "Choose where agents started from comments, design mode, and Pages open."
 msgstr "Scegli dove aprire gli agenti avviati dai commenti, dalla modalità design e da Pages."
-
-msgid "Choose which ones to forward to this computer."
-msgstr "Scegli quali inoltrare a questo computer."
 
 msgid "CI failed"
 msgstr "CI fallita"
@@ -9887,9 +9880,6 @@ msgstr "Avanti"
 msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Inoltra"
-
-msgid "Forward it to open it in a browser on this computer."
-msgstr "Inoltrala per aprirla in un browser su questo computer."
 
 msgid "Forward ports to this computer"
 msgstr "Inoltra le porte a questo computer"
@@ -16313,12 +16303,6 @@ msgstr "Modelli popolari"
 msgid "Port"
 msgstr "Porta"
 
-msgid "Port {portNumber} is on localhost:{localPort}"
-msgstr "La porta {portNumber} è su localhost:{localPort}"
-
-msgid "Port {portNumber} is running in this cloud workspace"
-msgstr "La porta {portNumber} è attiva in questo workspace cloud"
-
 msgid "Port label"
 msgstr "Etichetta della porta"
 
@@ -19928,9 +19912,6 @@ msgstr "Mostra gli elementi aperti"
 
 msgid "Show original"
 msgstr "Mostra l'originale"
-
-msgid "Show ports"
-msgstr "Mostra porte"
 
 msgid "Show pull request list"
 msgstr "Mostra l'elenco delle pull request"
