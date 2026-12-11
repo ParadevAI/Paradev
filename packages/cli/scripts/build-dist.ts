@@ -36,6 +36,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { ACP_HARNESSES } from "@superset/host-service/acp-catalogue";
 import { linkBinAliases } from "./link-bin-aliases";
 
 type Target = "darwin-arm64" | "darwin-x64" | "linux-x64" | "linux-arm64";
@@ -58,8 +59,12 @@ const RUNTIME_PACKAGES = [
 	"node-pty",
 	"@parcel/watcher",
 	"@xterm/headless",
-	"@agentclientprotocol/claude-agent-acp",
-] as const;
+	...new Set(
+		Object.values(ACP_HARNESSES).flatMap(({ adapter }) =>
+			adapter ? [adapter] : [],
+		),
+	),
+];
 
 /**
  * Platform-specific native bindings that live in optional dependencies
