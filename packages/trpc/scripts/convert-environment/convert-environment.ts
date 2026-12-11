@@ -18,7 +18,13 @@ import { decideAction } from "./action";
 import { assertTargets } from "./box";
 import { forkDrive, Refusal, testRun } from "./convert";
 import { newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
-import { convertedFrom, loadEnvironment, recordConversion } from "./record";
+import {
+	convertedFrom,
+	loadEnvironment,
+	recordConversion,
+	recordImageVersion,
+	revertImageVersion,
+} from "./record";
 import {
 	type Cleaned,
 	cleanedLine,
@@ -50,6 +56,18 @@ async function revert(id: string): Promise<number> {
 	log(
 		`revert ${id.slice(0, 8)} "${env.name}"  version ${env.version}  ${env.sourceRef}`,
 	);
+	if (env.sourceKind === "image") {
+		if (env.version < DRIVE_VERSION)
+			return result("SKIP (already version 1)", 0);
+		const reverted = await revertImageVersion(env);
+		if (reverted === "not ours")
+			return result("REFUSE (this script did not change its version)", 2);
+		if (reverted === "build running")
+			return result("REFUSE (a build is running)", 2);
+		return reverted === "reverted"
+			? result("REVERTED to version 1", 0)
+			: result("CHANGED meanwhile, nothing written", 1);
+	}
 	if (!env.sourceRef.startsWith("tpl-")) {
 		return result("SKIP (not on a template drive)", 0);
 	}
@@ -75,6 +93,8 @@ async function convert(id: string, apply: boolean): Promise<number> {
 	const {
 		environment: env,
 		liveTemplateOfGolden,
+		anyLiveTemplate,
+		buildRunning,
 		primaryRepository,
 	} = await loadEnvironment(id);
 	log(
@@ -88,13 +108,22 @@ async function convert(id: string, apply: boolean): Promise<number> {
 		archived: env.archivedAt !== null,
 		sourceKind: env.sourceKind,
 		sourceRef: env.sourceRef,
+		version: env.version,
 		region: env.region,
 		regionHasDrives: await regionHasDrives(env.region),
 		liveTemplateOfGolden,
+		buildRunning,
+		anyLiveTemplate,
 		goldenPresent:
 			Boolean(golden?.currentSnapshotId) || golden?.status === "stopped",
 	});
 	log(`  action    ${action.kind} (${action.reason})`);
+	if (action.kind === "VERSION") {
+		if (!apply) return result("PASS (test run: nothing recorded)", 0);
+		return (await recordImageVersion({ environment: env, runId }))
+			? result(`PASS, recorded: version ${DRIVE_VERSION}, no box`, 0)
+			: result("CHANGED meanwhile, nothing recorded", 1);
+	}
 	if (action.kind !== "CONVERT") {
 		const code = action.kind === "SKIP" ? 0 : 2;
 		return result(`${action.kind} (nothing made, nothing recorded)`, code);

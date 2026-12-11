@@ -54,6 +54,7 @@ import {
 	pruneGoldens,
 	recordTemplateSave,
 	restoreGolden,
+	shownInHistory,
 	startEnvironmentBuild,
 	templateBoxName,
 	undeletedGoldens,
@@ -913,7 +914,12 @@ export const environmentRouter = {
 			const rows = await db
 				.select()
 				.from(environmentBuilds)
-				.where(eq(environmentBuilds.environmentId, environment.id))
+				.where(
+					and(
+						eq(environmentBuilds.environmentId, environment.id),
+						shownInHistory,
+					),
+				)
 				.orderBy(desc(environmentBuilds.startedAt), desc(environmentBuilds.id))
 				.limit(input.limit ?? 20);
 			const kept = keptGoldenRefs(
