@@ -8,6 +8,7 @@ import { useState } from "react";
 import { ActivityIndicator, Alert, ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Text } from "@/components/ui/text";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import { useTheme } from "@/hooks/useTheme";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
 import { getChatTransport } from "@/lib/chat";
@@ -38,6 +39,7 @@ import { startChat } from "../utils/chatStarts";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
 import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
+import { draftAfterFailedStart } from "./utils/draftAfterFailedStart";
 
 /**
  * Bottom sheet for the tab strip's + — the host's agent presets plus a plain
@@ -148,8 +150,9 @@ export function NewSessionSheet() {
 		try {
 			const client = hostUrl ? getHostServiceClientByUrl(hostUrl) : null;
 			const boxUrl = () =>
-				hostUrl ??
-				(cloud ? (sandboxHostUrlFor(cloud.id) ?? undefined) : undefined);
+				cloud
+					? (sandboxHostUrlFor(cloud.id) ?? undefined)
+					: (hostUrl ?? undefined);
 			let terminalId: string;
 			let fresh = "";
 			if (preset === null) {
@@ -194,7 +197,16 @@ export function NewSessionSheet() {
 							);
 						}
 					},
-					() => usePendingPromptsStore.getState().clear(launchId),
+					() => {
+						const prompts = usePendingPromptsStore.getState();
+						const creates = usePendingCloudCreatesStore.getState();
+						const draft = draftAfterFailedStart(
+							prompts.bySession[launchId] ?? [],
+							creates.byId[workspaceId]?.draft ?? null,
+						);
+						prompts.clear(launchId);
+						if (draft) creates.put(workspaceId, { draft });
+					},
 				);
 				fresh = `&fresh=${terminalId}`;
 			} else {

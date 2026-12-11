@@ -21,9 +21,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { randomUUID } from "expo-crypto";
 import {
+	type NativeStackNavigationProp,
 	Stack,
 	useFocusEffect,
 	useLocalSearchParams,
+	useNavigation,
 	useRouter,
 } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -36,6 +38,7 @@ import {
 import {
 	useCallback,
 	useEffect,
+	useEffectEvent,
 	useMemo,
 	useReducer,
 	useRef,
@@ -151,6 +154,7 @@ import {
 	type TerminalPick,
 } from "../utils/activeTerminal";
 import { chatStart, forgetChatStart } from "../utils/chatStarts";
+import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
@@ -177,6 +181,7 @@ import {
 	launchStage,
 } from "./utils/pendingLaunch";
 import { sameMenuRows } from "./utils/sameMenuRows";
+import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
 import { sessionsListed } from "./utils/sessionsListed";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
@@ -222,16 +227,24 @@ const STATE_BANNERS: Partial<
  * sessions menu) and the terminal composer, whose quick-key row also carries
  * this workspace's pull requests.
  */
+type WorkspaceParams = {
+	id: string;
+	tab?: string;
+	fresh?: string;
+};
+
 export function WorkspaceScreen() {
 	const { t } = useLingui();
 	const appName = BRAND.NAME;
-	const params = useLocalSearchParams<{
-		id: string;
-		tab?: string;
-		fresh?: string;
-	}>();
+	const params = useLocalSearchParams<WorkspaceParams>();
 	const id = params.id;
 	const router = useRouter();
+	const navigation =
+		useNavigation<NativeStackNavigationProp<Record<string, WorkspaceParams>>>();
+	const setScreenParams = useCallback(
+		(next: { tab?: string; fresh?: string }) => navigation.setParams(next),
+		[navigation],
+	);
 	const insets = useSafeAreaInsets();
 	const queryClient = useQueryClient();
 
@@ -298,6 +311,7 @@ export function WorkspaceScreen() {
 	// device remembers. Falls back gracefully when a candidate's terminal has
 	// died.
 	const [pick, setPick] = useState<TerminalPick | null>(null);
+	const [failedLaunch, setFailedLaunch] = useState<string | null>(null);
 	const pickedTerminalId = pickedTerminal(pick, params.tab);
 	const pickUnder = useCallback(
 		(terminalId: string, tab: string | null) =>
@@ -392,6 +406,7 @@ export function WorkspaceScreen() {
 				pick,
 				tab: params.tab,
 				fresh: params.fresh,
+				failedLaunch,
 				rememberedTerminalId,
 				listed,
 				rowsUnknown: !!cloud && !host,
@@ -404,6 +419,7 @@ export function WorkspaceScreen() {
 			pick,
 			params.tab,
 			params.fresh,
+			failedLaunch,
 			rememberedTerminalId,
 			listed,
 			cloud,
@@ -670,22 +686,11 @@ export function WorkspaceScreen() {
 		activeTerminalId !== null &&
 		params.fresh === activeTerminalId &&
 		!activeIsChat;
-	const [freshTimedOut, setFreshTimedOut] = useState(false);
-	useEffect(() => {
-		setFreshTimedOut(false);
-		if (!freshChat) return;
-		const timer = setTimeout(
-			() => setFreshTimedOut(true),
-			PENDING_CREATE_SESSION_TIMEOUT_MS,
-		);
-		return () => clearTimeout(timer);
-	}, [freshChat]);
 	const freshStuck =
 		freshChat &&
 		freshChatStuck({
 			listFailed: terminalsFailed,
 			unreachable: sandboxUnreachable,
-			timedOut: freshTimedOut,
 		});
 	const listedAfterAll = failedCreate !== null && cloud !== null;
 	useEffect(() => {
@@ -713,7 +718,7 @@ export function WorkspaceScreen() {
 			if (composerRef.current) return composerRef.current.appendDraft(text);
 			const creates = usePendingCloudCreatesStore.getState();
 			const waiting = creates.byId[id]?.draft;
-			creates.put(id, { draft: waiting ? `${waiting}\n\n${text}` : text });
+			creates.put(id, { draft: joinDrafts(waiting, text) });
 		},
 		[id],
 	);
@@ -756,10 +761,10 @@ export function WorkspaceScreen() {
 		(state) => state.setLastSessionTab,
 	);
 	useEffect(() => {
-		if (id && activeTerminalId) {
+		if (id && activeTerminalId && !freshChat) {
 			setLastSessionTab(id, activeTerminalId, tabKind);
 		}
-	}, [id, activeTerminalId, tabKind, setLastSessionTab]);
+	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
 	const storedChatFits =
 		sessionsUnknown && !activeIsChat && !hostCompatibility.incompatible;
 	const storedChatReady =
@@ -781,6 +786,14 @@ export function WorkspaceScreen() {
 	const showStoredChat = storedChatView === "chat";
 	const chatShown =
 		activeIsChat || showStoredChat || launching || failedCreate !== null;
+	const mode = screenMode({
+		failedCreate: failedCreate !== null,
+		launching,
+		freshChat,
+		blankChat,
+		storedChat: showStoredChat,
+		chatClosed: activeChatClosed,
+	});
 	useEffect(() => {
 		if (
 			tabsHydrated &&
@@ -862,46 +875,45 @@ export function WorkspaceScreen() {
 	}, [restartedShell]);
 
 	const endFresh = useCallback(
-		() => router.setParams({ fresh: undefined }),
-		[router],
+		() => setScreenParams({ fresh: undefined }),
+		[setScreenParams],
 	);
-	const activeTerminalRef = useRef(activeTerminalId);
-	activeTerminalRef.current = activeTerminalId;
+	const freshStarted = useEffectEvent(
+		(terminalId: string, sessionId: string) => {
+			setScreenParams(
+				activeTerminalId === terminalId
+					? { tab: sessionId, fresh: sessionId }
+					: { fresh: undefined },
+			);
+			invalidateTerminals();
+		},
+	);
+	const freshFailed = useEffectEvent((terminalId: string, error: unknown) => {
+		setFailedLaunch(terminalId);
+		setScreenParams({ fresh: undefined });
+		Alert.alert(t({ message: "Could not start session" }), errorCopy(error));
+	});
 	useEffect(() => {
 		const terminalId = params.fresh;
 		const started = terminalId ? chatStart(terminalId) : null;
 		if (!terminalId || !started) return;
 		let live = true;
 		started.then(
-			(sessionId) => {
-				if (!live) return;
-				router.setParams(
-					activeTerminalRef.current === terminalId
-						? { tab: sessionId, fresh: sessionId }
-						: { fresh: undefined },
-				);
-			},
-			(error: unknown) => {
-				if (!live) return;
-				router.setParams({ fresh: undefined });
-				Alert.alert(
-					t({ message: "Could not start session" }),
-					errorCopy(error),
-				);
-			},
+			(sessionId) => live && freshStarted(terminalId, sessionId),
+			(error: unknown) => live && freshFailed(terminalId, error),
 		);
 		return () => {
 			live = false;
 			if (!usePendingPromptsStore.getState().bySession[terminalId])
 				forgetChatStart(terminalId);
 		};
-	}, [params.fresh, router, t]);
+	}, [params.fresh]);
 	const openSession = useCallback(
 		(sessionId: string) => {
-			router.setParams({ tab: sessionId });
+			setScreenParams({ tab: sessionId });
 			invalidateTerminals();
 		},
-		[router, invalidateTerminals],
+		[setScreenParams, invalidateTerminals],
 	);
 
 	// Opening a finished chat starts its agent session again, as reopening a
@@ -1254,7 +1266,7 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
-			if (blankChat && hostUrl && id) {
+			if (mode === "blank" && hostUrl && id) {
 				if (!text.trim()) return;
 				composerRef.current?.blur();
 				if (blankStart) {
@@ -1303,10 +1315,7 @@ export function WorkspaceScreen() {
 				});
 				return;
 			}
-			if (
-				(showStoredChat || launching || activeChatClosed || freshChat) &&
-				activeTerminalId
-			) {
+			if (queuesMessage(mode) && activeTerminalId) {
 				if (!text.trim()) return;
 				usePendingPromptsStore
 					.getState()
@@ -1360,7 +1369,7 @@ export function WorkspaceScreen() {
 			});
 		},
 		[
-			blankChat,
+			mode,
 			blankStart,
 			agentConfigs.data,
 			openSession,
@@ -1368,10 +1377,6 @@ export function WorkspaceScreen() {
 			hostUrl,
 			activeTerminalId,
 			id,
-			showStoredChat,
-			freshChat,
-			activeChatClosed,
-			launching,
 			activeIsChat,
 			cloud,
 			hostVersion,
@@ -1653,7 +1658,7 @@ export function WorkspaceScreen() {
 							message: "This host needs an update",
 						})}
 					/>
-				) : (failedCreate || launching || blankChat || freshChat) && id ? (
+				) : showsLaunchView(mode) && id ? (
 					<StoredChatView
 						history="loaded"
 						key={failedCreate ? "failed-create" : "launch"}
@@ -1674,7 +1679,7 @@ export function WorkspaceScreen() {
 									: undefined
 						}
 						empty={freshChat && !freshStuck && !failedCreate}
-						onRefresh={blankChat ? onRefresh : undefined}
+						onRefresh={mode === "blank" ? onRefresh : undefined}
 						onRetryHistory={retrySandbox}
 						onTap={dismissComposer}
 						pendingPrompts={failedCreate ? [] : pendingPrompts}
@@ -1866,7 +1871,7 @@ export function WorkspaceScreen() {
 					allowAttachments={activeRow?.agentId != null}
 					slashCommands={slashCommands}
 					quickKeysAction={
-						chatShown || blankChat ? undefined : pullRequestAction
+						chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
 					}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
@@ -1880,7 +1885,7 @@ export function WorkspaceScreen() {
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
 						chatShown ||
-						blankChat ||
+						showsLaunchView(mode) ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}
