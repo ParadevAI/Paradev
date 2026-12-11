@@ -585,69 +585,108 @@ const link = (root: string, path: string, target: string) => {
 test("a global npm package the golden changed is taken whole, with its links, and today's extra files are whited out", () => {
 	const { upper, whiteouts, report } = fixture(
 		"tree-package",
-		(box) => write(box, `${NM}/npm/a=golden`),
+		(box) => write(box, `${NM}/pyright/a=golden`),
 		(image) => {
-			write(image, `${NM}/npm/a=1 ${NM}/npm/b=1`);
-			link(image, "usr/local/bin/npm", "../lib/node_modules/npm/a");
+			write(image, `${NM}/pyright/a=1 ${NM}/pyright/b=1`);
+			link(image, "usr/local/bin/pyright", "../lib/node_modules/pyright/a");
 		},
 		(today) => {
-			write(today, `${NM}/npm/a=2 ${NM}/npm/b=2 ${NM}/npm/c=2`);
-			link(today, "usr/local/bin/npm", "../lib/node_modules/npm/a");
+			write(today, `${NM}/pyright/a=2 ${NM}/pyright/b=2 ${NM}/pyright/c=2`);
+			link(today, "usr/local/bin/pyright", "../lib/node_modules/pyright/a");
 		},
 	);
 	expect(report.conflicts).toEqual([]);
-	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/npm"]);
-	expect(upper).toContain(`${NM}/npm/a ${NM}/npm/b`);
-	expect(upper).toContain("usr/local/bin/npm");
-	expect(whiteouts).toContain(`${NM}/npm/c`);
+	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/pyright"]);
+	expect(upper).toContain(`${NM}/pyright/a ${NM}/pyright/b`);
+	expect(upper).toContain("usr/local/bin/pyright");
+	expect(whiteouts).toContain(`${NM}/pyright/c`);
 });
 
 test("a file the golden keeps where today's image links into a taken tree is copied, not whited out", () => {
 	const { upper, whiteouts, report } = fixture(
 		"tree-own-link",
 		(box) => {
-			write(box, `${NM}/npm/a=golden`);
-			fs.rmSync(join(box, "usr/local/bin/npx"));
-			write(box, "usr/local/bin/npx=mine");
+			write(box, `${NM}/pyright/a=golden`);
+			fs.rmSync(join(box, "usr/local/bin/pyright"));
+			write(box, "usr/local/bin/pyright=mine");
 		},
 		(image) => {
-			write(image, `${NM}/npm/a=1`);
-			link(image, "usr/local/bin/npx", "../lib/node_modules/npm/a");
+			write(image, `${NM}/pyright/a=1`);
+			link(image, "usr/local/bin/pyright", "../lib/node_modules/pyright/a");
 		},
 		(today) => {
-			write(today, `${NM}/npm/a=2`);
-			link(today, "usr/local/bin/npx", "../lib/node_modules/npm/a");
+			write(today, `${NM}/pyright/a=2`);
+			link(today, "usr/local/bin/pyright", "../lib/node_modules/pyright/a");
 		},
 	);
-	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/npm"]);
-	expect(upper).toContain("usr/local/bin/npx");
-	expect(whiteouts).not.toContain("usr/local/bin/npx");
+	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/pyright"]);
+	expect(upper).toContain("usr/local/bin/pyright");
+	expect(whiteouts).not.toContain("usr/local/bin/pyright");
 });
 
-test("the golden's /usr/local/bin/node is taken instead of holding", () => {
-	const { upper, report } = fixture(
-		"tree-node",
-		(box) => write(box, "usr/local/bin/node=golden"),
-		(image) => write(image, "usr/local/bin/node=1"),
-		(today) => write(today, "usr/local/bin/node=2"),
+/** A node release unpacked into /usr/local at `v`, as the image's base does. */
+function nodeRelease(root: string, v: string) {
+	write(
+		root,
+		[
+			`usr/local/bin/node=${v}`,
+			`usr/local/include/node/a.h=${v}`,
+			`${NM}/npm/a=${v}`,
+			`${NM}/corepack/a=${v}`,
+			`usr/local/CHANGELOG.md=${v}`,
+			`usr/local/LICENSE=${v}`,
+			`usr/local/README.md=${v}`,
+			`usr/local/share/man/man1/node.1=${v}`,
+		].join(" "),
 	);
-	expect(report.conflicts).toEqual([]);
-	expect(report.goldenTrees).toEqual(["/usr/local/bin/node"]);
-	expect(upper).toContain("usr/local/bin/node");
-});
+	link(root, "usr/local/bin/npm", "../lib/node_modules/npm/a");
+}
 
-test("the golden's node headers are taken whole", () => {
+test("node's release in /usr/local, its release files and man page included, is taken from the golden as one unit", () => {
 	const { upper, whiteouts, report } = fixture(
-		"tree-include",
-		(box) => write(box, "usr/local/include/node/a.h=golden"),
-		(image) => write(image, "usr/local/include/node/a.h=1"),
-		(today) =>
-			write(today, "usr/local/include/node/a.h=2 usr/local/include/node/b.h=2"),
+		"node-release",
+		(box) => nodeRelease(box, "golden"),
+		(image) => nodeRelease(image, "old"),
+		(today) => {
+			nodeRelease(today, "today");
+			write(today, "usr/local/include/node/b.h=today");
+		},
 	);
 	expect(report.conflicts).toEqual([]);
-	expect(report.goldenTrees).toEqual(["/usr/local/include/node"]);
-	expect(upper).toContain("usr/local/include/node/a.h");
+	expect(report.goldenTrees).toEqual(["node"]);
+	for (const p of [
+		"usr/local/bin/node",
+		"usr/local/bin/npm",
+		"usr/local/include/node/a.h",
+		`${NM}/npm/a`,
+		`${NM}/corepack/a`,
+		"usr/local/CHANGELOG.md",
+		"usr/local/LICENSE",
+		"usr/local/README.md",
+		"usr/local/share/man/man1/node.1",
+	])
+		expect(upper.split(" ")).toContain(p);
 	expect(whiteouts).toContain("usr/local/include/node/b.h");
+});
+
+test("a golden /usr/local/bin/node that links elsewhere takes the whole node unit instead of holding", () => {
+	const { upper, report } = fixture(
+		"node-link",
+		(box) =>
+			link(box, "usr/local/bin/node", "/opt/nvm/versions/node/v20/bin/node"),
+		(image) => nodeRelease(image, "old"),
+		(today) => nodeRelease(today, "today"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["node"]);
+	expect(upper.split(" ")).toEqual(
+		expect.arrayContaining([
+			"usr/local/bin/node",
+			"usr/local/include/node/a.h",
+			`${NM}/npm/a`,
+			"usr/local/CHANGELOG.md",
+		]),
+	);
 });
 
 test("a tree the golden did not change stays today's", () => {

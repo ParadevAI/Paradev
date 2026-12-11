@@ -279,16 +279,26 @@ def bundle_file(prefix, p, new, what):
 
 # Self-contained installs: when the golden changed one, its whole tree is taken, never mixed file by
 # file with today's, so the user's node, npm or bun stays the version they had.
-GOLDEN_TREES = re.compile(r"^(/usr/local/bin/node|/usr/local/include/node"
-                          r"|/usr/local/lib/node_modules/(?:@[^/]+/[^/]+|[^/.@][^/]*))(?:/|$)")
+# Node's release unpacks into /usr/local as one install: these paths are taken from the golden
+# together. Global npm packages are their own trees.
+NODE = re.compile(r"^/usr/local/(?:bin/node|include/node|lib/node_modules/(?:npm|corepack)|CHANGELOG\.md|LICENSE"
+                  r"|README\.md|share/man/man1/node\.1|share/doc/node|share/systemtap/tapset/node\.stp)(?:/|$)")
+GOLDEN_TREES = re.compile(r"^(/usr/local/lib/node_modules/(?:@[^/]+/[^/]+|[^/.@][^/]*))(?:/|$)")
 
 
 def tree_of(p, what):
-    """The tree P is part of, or None. A link in /usr/local/bin is part of the tree it points into."""
+    """The tree P is part of, or None. A link in /usr/local/bin outside every tree is part of the
+    tree it points into."""
+    candidates = [p]
     if what.startswith("l:") and os.path.dirname(p) == "/usr/local/bin":
-        p = os.path.normpath(os.path.join("/usr/local/bin", what[2:]))
-    hit = GOLDEN_TREES.match(p)
-    return hit.group(1) if hit else None
+        candidates.append(os.path.normpath(os.path.join("/usr/local/bin", what[2:])))
+    for q in candidates:
+        if NODE.match(q):
+            return "node"
+        hit = GOLDEN_TREES.match(q)
+        if hit:
+            return hit.group(1)
+    return None
 
 
 def by_tree(manifest):
