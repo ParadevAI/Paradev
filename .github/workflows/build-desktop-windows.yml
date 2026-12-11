@@ -71,7 +71,10 @@ jobs:
           NEXT_PUBLIC_API_URL: ${{ secrets.DESKTOP_API_URL || secrets.NEXT_PUBLIC_API_URL || 'https://api.paradev.com' }}
           NEXT_PUBLIC_DOCS_URL: ${{ secrets.NEXT_PUBLIC_DOCS_URL || 'https://docs.paradev.com' }}
           NEXT_PUBLIC_ROOT_DOMAIN: ${{ secrets.NEXT_PUBLIC_ROOT_DOMAIN || 'paradev.com' }}
+          NEXT_PUBLIC_STREAMS_URL: ${{ secrets.NEXT_PUBLIC_STREAMS_URL || 'https://streams.superset.sh' }}
           DESKTOP_DISPLAY_NAME: ${{ secrets.DESKTOP_DISPLAY_NAME }}
+          # The only env var the schema requires without a default (z.url()).
+          SAZABI_OTLP_URL_HOST_SERVICE: ${{ secrets.SAZABI_OTLP_URL_HOST_SERVICE || 'https://otlp.intake.sazabi.invalid' }}
           SENTRY_DSN_DESKTOP: ${{ secrets.SENTRY_DSN_DESKTOP }}
           SENTRY_DSN_HOST_SERVICE: ${{ secrets.SENTRY_DSN_HOST_SERVICE }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
