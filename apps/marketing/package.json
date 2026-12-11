@@ -7,7 +7,7 @@
 		"build": "next build",
 		"clean": "git clean -xdf .cache .next .turbo node_modules",
 		"predev": "bun run --filter=@superset/i18n build",
-		"dev": "dotenv -e ../../.env -- sh -c 'exec next dev --port ${MARKETING_PORT:-3002}'",
+		"dev": "bun ../../scripts/dev-server.ts --port-default 3002 --port-var MARKETING_PORT -- next dev --port @port@",
 		"indexnow": "bun run scripts/indexnow-submit.ts",
 		"lint:prose": "vale --config=vale.ini content \"src/app/[lang]/layout.tsx\" src/components/JsonLd/JsonLd.tsx src/lib/product-facts.ts src/lib/llms.ts \"src/app/[lang]/components/Header/constants.tsx\" \"src/app/[lang]/components/HeroSection/HeroSection.tsx\" \"src/app/[lang]/components/HowItWorksSection\" \"src/app/[lang]/components/FeaturesSection/constants.ts\" \"src/app/[lang]/components/FAQSection/constants.ts\" \"src/app/[lang]/components/Footer/components/CTASection/CTASection.tsx\" \"src/app/[lang]/components/SecuritySection/SecuritySection.tsx\" \"src/app/[lang]/pages\" \"src/app/[lang]/automations\" \"src/app/[lang]/browser\" \"src/app/[lang]/cloud\" \"src/app/[lang]/plugins\"",
 		"start": "next start",

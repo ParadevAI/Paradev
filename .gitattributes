@@ -1,0 +1,11 @@
+# Normalize to LF everywhere. Windows checkouts default to CRLF, and the
+# formatter (Biome, lineEnding: lf) then fails on every file it reads.
+* text=auto eol=lf
+
+# Binary assets that must never be normalized.
+*.png binary
+*.ico binary
+*.icns binary
+*.dmg binary
+*.AppImage binary
+*.node binary

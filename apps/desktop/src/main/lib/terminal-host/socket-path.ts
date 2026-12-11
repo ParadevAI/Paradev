@@ -6,7 +6,17 @@ import { join, resolve } from "node:path";
 export function terminalHostSocketPath(
 	home: string,
 	temporaryRoot = tmpdir(),
+	platform: NodeJS.Platform = process.platform,
 ): string {
+	// Windows cannot bind a Unix socket file: Node listens on a named pipe
+	// there, and a pipe lives in the kernel namespace instead of a directory.
+	if (platform === "win32") {
+		const pipeId = createHash("sha256")
+			.update(resolve(home))
+			.digest("hex")
+			.slice(0, 16);
+		return `\\\\.\\pipe\\paradev-terminal-${pipeId}`;
+	}
 	const path = join(home, "terminal-host.sock");
 	// Darwin limits Unix socket paths to 104 bytes, including the terminator.
 	if (Buffer.byteLength(path) < 104) return path;
