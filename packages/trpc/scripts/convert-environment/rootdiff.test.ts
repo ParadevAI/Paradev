@@ -1084,6 +1084,15 @@ test("any apt pin of the package holds it: a release pin at 990, a Package: * or
 	}
 });
 
+test("apt reads preference field names in any case, so a lowercase package:/pin: stanza holds", () => {
+	const report = pinnedBy(
+		"pin-lowercase",
+		"package: libcups2\npin: release a=bookworm\npin-priority: 990\n",
+	);
+	expect(report.packagesFromToday).toEqual([]);
+	expect(report.conflicts).toEqual([`/${LIB}`]);
+});
+
 test("apt preferences stanzas split on a blank line that holds spaces, so a second stanza's pin counts", () => {
 	const report = pinnedBy(
 		"pin-spaced",

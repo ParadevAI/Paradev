@@ -256,8 +256,8 @@ def apt_pins(root):
         if re.fullmatch(r"[A-Za-z0-9_.-]+", f) and ("." not in f or f.endswith(".pref")))
     out = []
     for block in (b for f in files for b in re.split(r"\n[ \t]*\n", read(f))):
-        names = re.search(r"^Package:[ \t]*(\S.*)$", block, re.M)
-        if names and re.search(r"^Pin:", block, re.M):
+        names = re.search(r"^Package:[ \t]*(\S.*)$", block, re.M | re.I)
+        if names and re.search(r"^Pin:", block, re.M | re.I):
             out += names.group(1).split()
     return out
 
@@ -265,7 +265,7 @@ def apt_pins(root):
 def apt_pinned(key, stanza, pins):
     """Whether a pin names the package as name, name:arch, or src: its source package."""
     name, arch = key
-    source = re.search(r"^Source:[ \t]*(\S+)", stanza or "", re.M)
+    source = re.search(r"^Source:[ \t]*(\S+)", stanza or "", re.M | re.I)
     names = [name, "%s:%s" % (name, arch), "src:" + (source.group(1) if source else name)]
 
     def match(p, n):
