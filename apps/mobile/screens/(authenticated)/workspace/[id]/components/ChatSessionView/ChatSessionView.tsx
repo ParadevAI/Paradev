@@ -171,7 +171,7 @@ export const ChatSessionView = forwardRef<
 		if (chrome.launch === "done" || chrome.launch === "lost")
 			onLaunchEnd?.(chrome.launch === "lost");
 	}, [chrome.launch, onLaunchEnd]);
-	usePendingPrompts({
+	const { clientIds: pendingIds } = usePendingPrompts({
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,
 		prompts: pendingPrompts,
@@ -182,8 +182,8 @@ export const ChatSessionView = forwardRef<
 		() =>
 			pendingPrompts.length === 0
 				? chat.outbox
-				: [...chat.outbox, ...pendingOutbox(pendingPrompts)],
-		[chat.outbox, pendingPrompts],
+				: [...chat.outbox, ...pendingOutbox(pendingPrompts, pendingIds)],
+		[chat.outbox, pendingPrompts, pendingIds],
 	);
 	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
 		shown,
