@@ -74,3 +74,55 @@ test("check.sh reports only the dpkg --audit lines the golden did not already ha
 	});
 	expect(run.stdout.toString()).toBe("new broken\n");
 });
+
+function homeAgain(name: string, source: string, drive: string) {
+	const at = join(dir, name);
+	const [home, copy] = [join(at, "home"), join(at, "drive")];
+	const write = (root: string, files: string) => {
+		for (const spec of files.split(" ").filter(Boolean)) {
+			const [path, content] = spec.split("=");
+			fs.mkdirSync(join(root, path, ".."), { recursive: true });
+			fs.writeFileSync(join(root, path), content);
+		}
+	};
+	fs.mkdirSync(home, { recursive: true });
+	fs.mkdirSync(copy, { recursive: true });
+	write(home, source);
+	write(copy, drive);
+	for (const file of ["check.sh", "rootdiff.py"])
+		fs.writeFileSync(join(at, file), script(file));
+	fs.writeFileSync(
+		join(at, "contract.sh"),
+		`${renderContractShell()}SUPERSET_USER_HOME='${home}'\nSUPERSET_DRIVE_HOME_DIR='${copy}'\n`,
+	);
+	const out = Bun.spawnSync(["bash", join(at, "check.sh"), "home-again", at])
+		.stdout.toString()
+		.split("\n");
+	const tree = Bun.spawnSync(["bash", join(at, "check.sh"), "home-tree", copy])
+		.stdout.toString()
+		.trim();
+	return { out, tree, copy };
+}
+
+test("home-again re-copies only the bucket that differs, and leaves the caches out of the digest but names them", () => {
+	const { out, tree, copy } = homeAgain(
+		"home-again",
+		".local/bin/a=1 .local/bin/b=1 .bashrc=x .cache/pip/c=new",
+		".local/bin/a=1 .bashrc=x .cache/pip/c=old",
+	);
+	expect(out[0]).toBe("recopied .local/bin");
+	expect(fs.readFileSync(join(copy, ".local/bin/b"), "utf8")).toBe("1");
+	expect(fs.readFileSync(join(copy, ".cache/pip/c"), "utf8")).toBe("old");
+	expect(out[1]).toBe(`home ${tree}`);
+	expect(tree).toEndWith("uncompared=.cache");
+});
+
+test("home-again removes from the drive a bucket the source no longer has", () => {
+	const { out, copy } = homeAgain(
+		"home-gone",
+		".bashrc=x",
+		".bashrc=x .old/f=1",
+	);
+	expect(out[0]).toBe("recopied .old .old/f");
+	expect(fs.existsSync(join(copy, ".old/f"))).toBe(false);
+});
