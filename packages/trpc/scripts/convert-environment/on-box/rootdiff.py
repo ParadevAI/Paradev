@@ -257,6 +257,29 @@ def bundle_file(prefix, p, new, what):
         return False
 
 
+# Self-contained installs: when the golden changed one, its whole tree is taken, never mixed file by
+# file with today's, so the user's node, npm or bun stays the version they had.
+GOLDEN_TREES = re.compile(r"^(/usr/local/bin/node|/usr/local/include/node"
+                          r"|/usr/local/lib/node_modules/(?:@[^/]+/[^/]+|[^/.@][^/]*))(?:/|$)")
+
+
+def tree_of(p, what):
+    """The tree P is part of, or None. A link in /usr/local/bin is part of the tree it points into."""
+    if what.startswith("l:") and os.path.dirname(p) == "/usr/local/bin":
+        p = os.path.normpath(os.path.join("/usr/local/bin", what[2:]))
+    hit = GOLDEN_TREES.match(p)
+    return hit.group(1) if hit else None
+
+
+def by_tree(manifest):
+    out = {}
+    for p, e in manifest.items():
+        t = tree_of(p, e.split("|")[3])
+        if t:
+            out.setdefault(t, {})[p] = e
+    return out
+
+
 def into_bundle(p, what):
     if not what.startswith("l:"):
         return False
@@ -271,7 +294,7 @@ def diff(root, m):
     new = load(os.path.join(m, "b_new.tsv"))
     skip = SKIP | mounts(root)
     changed, conflicts, kinds, bundle_links, dropped, sockets = [], [], {}, [], [], []
-    accounts_merged = []
+    accounts_merged, trees, taken = [], {}, []
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
@@ -282,6 +305,10 @@ def diff(root, m):
         kinds[p] = e.split("|")[3]
         if stat.S_ISSOCK(st.st_mode):
             sockets.append(p)
+            continue
+        t = tree_of(p, kinds[p])
+        if t:
+            trees.setdefault(t, {})[p] = (e, st)
             continue
         if info_of(p) in from_golden:
             changed.append(p)
@@ -313,6 +340,16 @@ def diff(root, m):
             continue
         conflicts.append(p)
 
+    old_trees, new_trees, extra = by_tree(old), by_tree(new), set()
+    for t in sorted(set(trees) | set(old_trees)):
+        mine, was = trees.get(t, {}), old_trees.get(t, {})
+        if was.keys() != mine.keys() or any(was[p] != e for p, (e, _) in mine.items()):
+            taken.append(t)
+            changed += list(mine)
+            extra |= set(new_trees.get(t, {})) - set(mine)
+        else:
+            dropped += [p for p, (e, st) in mine.items() if p not in new and not stat.S_ISDIR(st.st_mode)]
+
     def under(p, test):
         d = os.path.dirname(p)
         while d != "/":
@@ -322,7 +359,7 @@ def diff(root, m):
         return False
 
     gone = {p for p in old if p not in kinds and p in new and p not in skip and not under(p, skip.__contains__)
-            and not CONFLICT_RULE["image"].match(p)}
+            and not CONFLICT_RULE["image"].match(p)} | extra
     # A file or link that replaced a directory hides everything under it; no whiteout goes there.
     whiteouts = sorted(p for p in gone if os.path.dirname(p) not in gone
                        and not under(p, lambda d: kinds.get(d, "d") != "d"))
@@ -351,6 +388,7 @@ def diff(root, m):
             out.write(os.fsencode(p) + b"\0")
     report = {"upperPaths": len(listed), "whiteouts": len(whiteouts),
               "conflicts": sorted(conflicts), "accountsMerged": sorted(accounts_merged),
+              "goldenTrees": taken,
               "statusFromGolden": len(golden),
               "droppedWithImage": len(dropped),
               "bundleLinks": sorted(bundle_links), "sockets": sorted(sockets),

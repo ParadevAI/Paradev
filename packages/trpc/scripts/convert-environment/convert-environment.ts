@@ -184,6 +184,8 @@ async function convert(id: string, apply: boolean): Promise<number> {
 		log(`  conflicts ${diff.conflicts.length}  ${diff.conflicts.join("  ")}`);
 		if (diff.accountsMerged.length)
 			log(`  accounts  merged ${diff.accountsMerged.join(" ")}`);
+		if (diff.goldenTrees.length)
+			log(`  trees     from the golden ${diff.goldenTrees.join(" ")}`);
 		verdict = !checks.every((check) => check.pass)
 			? "FAIL"
 			: diff.conflicts.length

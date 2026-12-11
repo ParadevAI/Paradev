@@ -52,7 +52,7 @@ function fixture(
 		"usr/bin/tool=v1 etc/conf=c1 usr/lib/x/a.so=a usr/lib/x/b.so=b opt/kit/inner=i var/log/apt/history.log=h1 etc/ld.so.cache=l1 var/cache/debconf/config.dat=d1",
 	);
 	writeStatus(image, "base libc zlib");
-	fs.cpSync(image, today, { recursive: true });
+	fs.cpSync(image, today, { recursive: true, verbatimSymlinks: true });
 	write(
 		today,
 		"usr/bin/tool=v2 etc/conf=c2 var/log/apt/history.log=h2 etc/ld.so.cache=l2 var/cache/debconf/config.dat=d2",
@@ -60,7 +60,7 @@ function fixture(
 	writeStatus(today, "base=2 libc zlib new");
 	todayOnly(today);
 	oldImageOnly(image);
-	fs.cpSync(image, box, { recursive: true });
+	fs.cpSync(image, box, { recursive: true, verbatimSymlinks: true });
 	golden(box);
 	fs.mkdirSync(m);
 	rootdiff("manifest", image, join(m, "b_old.tsv"));
@@ -573,4 +573,75 @@ test("an id the golden and today's image gave to different users, or one user bo
 		"/etc/group (ubuntu)",
 		"/etc/passwd (ubuntu)",
 	]);
+});
+
+const NM = "usr/local/lib/node_modules";
+const link = (root: string, path: string, target: string) => {
+	fs.mkdirSync(dirname(join(root, path)), { recursive: true });
+	fs.rmSync(join(root, path), { force: true });
+	fs.symlinkSync(target, join(root, path));
+};
+
+test("a global npm package the golden changed is taken whole, with its links, and today's extra files are whited out", () => {
+	const { upper, whiteouts, report } = fixture(
+		"tree-package",
+		(box) => write(box, `${NM}/npm/a=golden`),
+		(image) => {
+			write(image, `${NM}/npm/a=1 ${NM}/npm/b=1`);
+			link(image, "usr/local/bin/npm", "../lib/node_modules/npm/a");
+		},
+		(today) => {
+			write(today, `${NM}/npm/a=2 ${NM}/npm/b=2 ${NM}/npm/c=2`);
+			link(today, "usr/local/bin/npm", "../lib/node_modules/npm/a");
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["/usr/local/lib/node_modules/npm"]);
+	expect(upper).toContain(`${NM}/npm/a ${NM}/npm/b`);
+	expect(upper).toContain("usr/local/bin/npm");
+	expect(whiteouts).toContain(`${NM}/npm/c`);
+});
+
+test("the golden's /usr/local/bin/node is taken instead of holding", () => {
+	const { upper, report } = fixture(
+		"tree-node",
+		(box) => write(box, "usr/local/bin/node=golden"),
+		(image) => write(image, "usr/local/bin/node=1"),
+		(today) => write(today, "usr/local/bin/node=2"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["/usr/local/bin/node"]);
+	expect(upper).toContain("usr/local/bin/node");
+});
+
+test("the golden's node headers are taken whole", () => {
+	const { upper, whiteouts, report } = fixture(
+		"tree-include",
+		(box) => write(box, "usr/local/include/node/a.h=golden"),
+		(image) => write(image, "usr/local/include/node/a.h=1"),
+		(today) =>
+			write(today, "usr/local/include/node/a.h=2 usr/local/include/node/b.h=2"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["/usr/local/include/node"]);
+	expect(upper).toContain("usr/local/include/node/a.h");
+	expect(whiteouts).toContain("usr/local/include/node/b.h");
+});
+
+test("a tree the golden did not change stays today's", () => {
+	const { upper, report } = fixture(
+		"tree-untouched",
+		() => {},
+		(image) => {
+			write(image, `${NM}/bun/bin/bun.exe=1`);
+			link(image, "usr/local/bin/bun", "../lib/node_modules/bun/bin/bun.exe");
+		},
+		(today) => {
+			write(today, `${NM}/bun/bin/bun.exe=2`);
+			link(today, "usr/local/bin/bun", "../lib/node_modules/bun/bin/bun.exe");
+		},
+	);
+	expect(report.goldenTrees).toEqual([]);
+	expect(upper).not.toContain("node_modules/bun");
+	expect(upper).not.toContain("usr/local/bin/bun");
 });
