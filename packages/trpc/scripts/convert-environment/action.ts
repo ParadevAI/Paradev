@@ -10,6 +10,10 @@ export interface ActionInput {
 	region: string;
 	regionHasDrives: boolean;
 	liveTemplateOfGolden: boolean;
+	/** A build started less than the stale window ago is still running. */
+	buildRunning: boolean;
+	/** Any earlier build left a template drive that is not deleted. */
+	anyLiveTemplate: boolean;
 	goldenPresent: boolean;
 }
 
@@ -29,9 +33,16 @@ export function decideAction(input: ActionInput): {
 		};
 	}
 	if (input.sourceKind === "image") {
-		return input.version >= DRIVE_VERSION
-			? { kind: "SKIP", reason: "never built and already on drives" }
-			: { kind: "VERSION", reason: "never built: only its version changes" };
+		if (input.version >= DRIVE_VERSION)
+			return { kind: "SKIP", reason: "never built and already on drives" };
+		if (input.buildRunning)
+			return { kind: "REFUSE", reason: "a build is running" };
+		if (input.anyLiveTemplate)
+			return {
+				kind: "REFUSE",
+				reason: "an earlier build left a template drive",
+			};
+		return { kind: "VERSION", reason: "never built: only its version changes" };
 	}
 	if (input.liveTemplateOfGolden) {
 		return {

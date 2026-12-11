@@ -10,6 +10,8 @@ const savedBox: ActionInput = {
 	regionHasDrives: true,
 	liveTemplateOfGolden: false,
 	goldenPresent: true,
+	buildRunning: false,
+	anyLiveTemplate: false,
 };
 
 test.each([
@@ -20,6 +22,16 @@ test.each([
 		"a never-built one already on drives",
 		{ sourceKind: "image" as const, version: 2 },
 		"SKIP",
+	],
+	[
+		"a never-built one with a build running",
+		{ sourceKind: "image" as const, buildRunning: true },
+		"REFUSE",
+	],
+	[
+		"a never-built one an earlier build left a template drive",
+		{ sourceKind: "image" as const, anyLiveTemplate: true },
+		"REFUSE",
 	],
 	[
 		"a never-built one whose region has no agents drive",

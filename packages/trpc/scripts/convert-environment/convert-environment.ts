@@ -91,6 +91,8 @@ async function convert(id: string, apply: boolean): Promise<number> {
 	const {
 		environment: env,
 		liveTemplateOfGolden,
+		anyLiveTemplate,
+		buildRunning,
 		primaryRepository,
 	} = await loadEnvironment(id);
 	log(
@@ -108,6 +110,8 @@ async function convert(id: string, apply: boolean): Promise<number> {
 		region: env.region,
 		regionHasDrives: await regionHasDrives(env.region),
 		liveTemplateOfGolden,
+		buildRunning,
+		anyLiveTemplate,
 		goldenPresent:
 			Boolean(golden?.currentSnapshotId) || golden?.status === "stopped",
 	});
