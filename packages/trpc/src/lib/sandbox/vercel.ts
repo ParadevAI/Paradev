@@ -731,9 +731,9 @@ function extensionToEnd(expiresAt: Date | undefined, windowMs: number): number {
 }
 
 /**
- * Extends a running session so its idle stop is `windowMs` from now; never
- * wakes a stopped one. The provider only extends by a duration, and refuses
- * past the plan's 24h session cap. Goes through the session:
+ * Extends a running session so its idle stop is `windowMs` from now, or to
+ * the plan's 24h session cap, which the provider refuses to pass; never
+ * wakes a stopped one. Goes through the session:
  * `Sandbox.extendTimeout` resumes a session that stopped meanwhile.
  */
 export async function topUpSandboxSession(
@@ -742,10 +742,14 @@ export async function topUpSandboxSession(
 ): Promise<{ expiresAt: Date; sessionId: string | null } | null> {
 	const sandbox = await getSandbox(providerSandboxId);
 	if (sandbox?.status !== "running" || !sandbox.expiresAt) return null;
-	const extension = extensionToEnd(sandbox.expiresAt, windowMs);
-	if (extension) {
+	const session = sandbox.currentSession();
+	const extension = Math.min(
+		extensionToEnd(sandbox.expiresAt, windowMs),
+		SESSION_MAX_MS - session.timeout,
+	);
+	if (extension > 0) {
 		try {
-			await sandbox.currentSession().extendTimeout(extension);
+			await session.extendTimeout(extension);
 		} catch (error) {
 			if (isSessionStopped(error)) return null;
 			throw error;

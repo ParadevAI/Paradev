@@ -257,6 +257,7 @@ function fakeBox(read: "running" | "stopped") {
 	const session = {
 		sessionId: "sess_A",
 		vcpus: 4,
+		timeout: HOUR,
 		update: async () => {
 			if (box.live !== "running") throw stoppedError();
 		},
@@ -1316,6 +1317,7 @@ describe("listActiveWorkspaceSandboxes", () => {
 
 describe("topUpSandboxSession", () => {
 	let expiresAt: Date;
+	let sessionTimeout = SESSION_TIMEOUT_MS;
 	const extended: number[] = [];
 	stub(Sandbox, {
 		get: async () => ({
@@ -1324,6 +1326,7 @@ describe("topUpSandboxSession", () => {
 				return expiresAt;
 			},
 			currentSession: () => ({
+				timeout: sessionTimeout,
 				extendTimeout: async (ms: number) => {
 					extended.push(ms);
 				},
@@ -1332,6 +1335,10 @@ describe("topUpSandboxSession", () => {
 	});
 	beforeAll(() => setSystemTime(new Date(NOW)));
 	afterAll(() => setSystemTime());
+	beforeEach(() => {
+		extended.length = 0;
+		sessionTimeout = SESSION_TIMEOUT_MS;
+	});
 
 	test("extends a session so its idle stop is a full timeout from now, and Vercel's backstop after it, unless it nearly is", async () => {
 		expiresAt = new Date(NOW + SESSION_TIMEOUT_MS / 2 + IDLE_STOP_BACKSTOP_MS);
@@ -1343,6 +1350,18 @@ describe("topUpSandboxSession", () => {
 		);
 		await topUpSandboxSession("sbx");
 		expect(extended).toEqual([SESSION_TIMEOUT_MS / 2]);
+	});
+
+	test("extends a session near the 24h cap only up to the cap, and not at all at it", async () => {
+		const cap = 24 * 60 * 60_000;
+		expiresAt = new Date(NOW + IDLE_STOP_BACKSTOP_MS);
+		sessionTimeout = cap - 60_000;
+		expect(await topUpSandboxSession("sbx")).not.toBeNull();
+		expect(extended).toEqual([60_000]);
+
+		sessionTimeout = cap;
+		expect(await topUpSandboxSession("sbx")).not.toBeNull();
+		expect(extended).toEqual([60_000]);
 	});
 });
 
