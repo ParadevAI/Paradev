@@ -61,6 +61,7 @@ let insertError: Error | null;
 let usageRowError: Error | null;
 let reported: unknown[];
 let queuedSettles: string[];
+let queueError: Error | null;
 let listed: BoxSession[];
 type UsageEvent = {
 	featureId: string;
@@ -191,6 +192,7 @@ stub(jobs, {
 		delaySeconds?: number;
 		body: { bootId: string };
 	}) => {
+		if (queueError) throw queueError;
 		delayedSettles.push(job.delaySeconds ?? 0);
 		queuedSettles.push(job.body.bootId);
 	},
@@ -339,6 +341,7 @@ beforeEach(() => {
 	usageRowError = null;
 	reported = [];
 	queuedSettles = [];
+	queueError = null;
 	listed = [];
 	usageEvents = null;
 	reservations = new Map();
@@ -846,6 +849,15 @@ describe("the reconcile queues a settle for every open boot", () => {
 		).toEqual({ adopted: 0, queued: 3, failed: 0 });
 		expect(queuedSettles).toEqual(["boot_1", "boot_2", "boot_3"]);
 		expect(delayedSettles).toEqual([0, 0, 0]);
+	});
+
+	test("a settle that cannot be queued is counted and reported", async () => {
+		openBoots = [{ ...boot, id: "boot_1" }];
+		queueError = new Error("queue down");
+		expect(
+			await reconcileCloudWorkspaceUsage({ billingEnabled: true }),
+		).toEqual({ adopted: 0, queued: 0, failed: 1 });
+		expect(reported).toContain(queueError);
 	});
 });
 

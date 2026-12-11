@@ -852,9 +852,10 @@ export async function queueSettleWorkspace(
 	});
 	await Promise.all(
 		ids.map((id) =>
-			queueSettle(id).catch((error) =>
-				console.error(`[cloud-workspace/meter] could not queue ${id}`, error),
-			),
+			queueSettle(id).catch((error) => {
+				console.error(`[cloud-workspace/meter] could not queue ${id}`, error);
+				Sentry.captureException(error, { tags: { job: "settle-workspace" } });
+			}),
 		),
 	);
 }
@@ -1096,6 +1097,9 @@ export async function reconcileCloudWorkspaceUsage({
 			if (result.status === "rejected") {
 				failed += 1;
 				console.error("[cloud-workspace/meter] queue failed", result.reason);
+				Sentry.captureException(result.reason, {
+					tags: { job: "reconcile-usage" },
+				});
 			}
 		}
 	}
