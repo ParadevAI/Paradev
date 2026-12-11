@@ -659,6 +659,21 @@ test("a forced password change the golden cleared stays cleared", () => {
 	);
 });
 
+test("root's npm cache follows today's image instead of holding", () => {
+	const { upper, report } = fixture(
+		"npm-cache",
+		(box) =>
+			write(box, "root/.npm/_cacache/index-v5/a=golden root/.npm/_logs/l=g"),
+		(image) =>
+			write(image, "root/.npm/_cacache/index-v5/a=old root/.npm/_logs/l=o"),
+		(today) =>
+			write(today, "root/.npm/_cacache/index-v5/a=today root/.npm/_logs/l=t"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(upper).not.toContain("root/.npm/_cacache");
+	expect(upper).not.toContain("root/.npm/_logs");
+});
+
 test("an image with no account files at all merges as empty, and the golden's users are expected", () => {
 	const { report, merged, accounts } = fixture(
 		"accounts-none",
