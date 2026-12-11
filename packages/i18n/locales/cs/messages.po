@@ -1755,9 +1755,6 @@ msgstr "Doporučujeme <0>Nerd Fonts</0>."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
-
 msgid "~{stars} projected this week"
 msgstr "~{stars} odhad na tento týden"
 
@@ -20877,9 +20874,6 @@ msgstr "Host je stále nedostupný."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Stále to zkoušíme. Pokud to dál selhává, archivujte ho a vytvořte nový."
 
-msgid "Still waking up…"
-msgstr "Stále se probouzí…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Stále pracuji — u velkých repozitářů to může trvat pár minut. Můžete odejít; pracovní prostor se objeví na úvodní obrazovce, až bude hotový."
 
@@ -22274,12 +22268,6 @@ msgstr "Tím se zavřou vybrané pracovní prostory a jejich terminály. Soubory
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Tím se zavře pracovní prostor a jeho terminály. Soubory, větve a ostatní pracovní prostory projektu zůstanou beze změny."
-
-msgid "This cloud workspace can't start"
-msgstr "Tento cloudový pracovní prostor nelze spustit"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Tento cloudový workspace se probouzí, což může po nečinnosti trvat až 30 sekund."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Tato konfigurace obsahuje nastavení, která tato verze Paradev nedokáže zobrazit, takže ji zde nelze upravit. Aktualizujte Paradev, nebo ji změňte příkazem superset environments update."
@@ -24041,9 +24029,6 @@ msgstr "Čeká na váš vstup"
 
 msgid "Waiting on background work"
 msgstr "Čeká se na práci na pozadí"
-
-msgid "Waking up workspace"
-msgstr "Probouzení pracovního prostoru"
 
 msgid "Waking up…"
 msgstr "Probouzí se…"

@@ -6,14 +6,10 @@ import { WaveSpinner } from "@/screens/(authenticated)/components/WaveSpinner";
 
 export function ConnectionPill({
 	label,
-	detail,
-	trailing,
 	top,
 	onRetry,
 }: {
 	label: string;
-	detail?: string;
-	trailing: string | null;
 	top: number;
 	onRetry?: () => void;
 }) {
@@ -27,18 +23,12 @@ export function ConnectionPill({
 			<View className="bg-popover border-border max-w-full flex-row items-center gap-2.5 rounded-full border py-1.5 pr-1.5 pl-3 shadow-md">
 				<WaveSpinner color={LOADING_COLOR} />
 				<Text
-					accessibilityHint={detail}
 					accessibilityLiveRegion="polite"
 					className="text-popover-foreground shrink text-sm font-medium"
 					numberOfLines={1}
 				>
 					{label}
 				</Text>
-				{trailing ? (
-					<Text className="text-muted-foreground text-sm tabular-nums">
-						{trailing}
-					</Text>
-				) : null}
 				{onRetry ? (
 					<>
 						<View className="bg-border h-4 w-px" />

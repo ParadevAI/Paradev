@@ -1755,9 +1755,6 @@ msgstr "Рекомендуются <0>Nerd Fonts</0>."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} с"
-
 msgid "~{stars} projected this week"
 msgstr "прогноз на неделю: ~{stars}"
 
@@ -20877,9 +20874,6 @@ msgstr "Хост по-прежнему недоступен."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Продолжаем попытки. Если не получится, архивируйте её и создайте новую."
 
-msgid "Still waking up…"
-msgstr "Всё ещё пробуждается…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Ещё работаем — большие репозитории могут занять несколько минут. Можно выйти; рабочая область появится на главной, когда будет готова."
 
@@ -22274,12 +22268,6 @@ msgstr "Выбранные рабочие области и их термина�
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Рабочая область и её терминалы будут закрыты. Файлы, ветки и другие рабочие области проекта останутся без изменений."
-
-msgid "This cloud workspace can't start"
-msgstr "Не удаётся запустить эту облачную рабочую область"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Облачное рабочее пространство запускается. После простоя это может занять до 30 секунд."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "В этой конфигурации есть настройки, которые эта версия Paradev не может показать, поэтому её нельзя изменить здесь. Обновите Paradev или измените её командой superset environments update."
@@ -24041,9 +24029,6 @@ msgstr "Ждёт вашего ответа"
 
 msgid "Waiting on background work"
 msgstr "Ожидание фоновых задач"
-
-msgid "Waking up workspace"
-msgstr "Пробуждение рабочей области"
 
 msgid "Waking up…"
 msgstr "Просыпается…"

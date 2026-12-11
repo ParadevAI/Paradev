@@ -1755,9 +1755,6 @@ msgstr "推薦使用<0>Nerd Fonts</0>。"
 msgid "<0>vs</0> <1/>"
 msgstr "<0>對比</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "約 {secondsLeft} 秒"
-
 msgid "~{stars} projected this week"
 msgstr "本週預計約{stars}"
 
@@ -20877,9 +20874,6 @@ msgstr "仍然無法連線到主機。"
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "仍在重試。如果一直失敗，封存它，再建一個。"
 
-msgid "Still waking up…"
-msgstr "仍在喚醒…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "仍在處理 — 大儲存庫可能需要幾分鐘。你可以離開；工作區就緒後會出現在首頁。"
 
@@ -22274,12 +22268,6 @@ msgstr "這將關閉所選工作區及其終端機。專案的檔案和分支保
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "這將關閉該工作區及其終端機。專案的檔案、分支和其他工作區保持不變。"
-
-msgid "This cloud workspace can't start"
-msgstr "無法啟動此雲端工作區"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "正在喚醒此雲端工作區。如果它已閒置一段時間，可能需要最多 30 秒。"
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "此設定包含此版本的 Paradev 無法顯示的設定，因此無法在這裡編輯。請更新 Paradev，或使用 superset environments update 修改。"
@@ -24041,9 +24029,6 @@ msgstr "等待你的輸入"
 
 msgid "Waiting on background work"
 msgstr "正在等待背景工作"
-
-msgid "Waking up workspace"
-msgstr "正在喚醒工作區"
 
 msgid "Waking up…"
 msgstr "正在喚醒…"

@@ -1755,9 +1755,6 @@ msgstr "<0>Nerd Fonts</0> disarankan."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} dtk"
-
 msgid "~{stars} projected this week"
 msgstr "~{stars} diperkirakan minggu ini"
 
@@ -20877,9 +20874,6 @@ msgstr "Host masih tidak dapat dijangkau."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Masih mencoba. Jika terus gagal, arsipkan dan buat yang baru."
 
-msgid "Still waking up…"
-msgstr "Masih membangunkan…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Masih berjalan — repo besar bisa makan beberapa menit. Anda boleh keluar; workspace-nya akan muncul di Beranda saat siap."
 
@@ -22274,12 +22268,6 @@ msgstr "Ini menutup workspace yang dipilih beserta terminalnya. File dan branch 
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Ini menutup workspace beserta terminalnya. File, branch, dan workspace lain dari proyek tetap seperti semula."
-
-msgid "This cloud workspace can't start"
-msgstr "Workspace cloud ini tidak dapat dimulai"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Workspace cloud ini sedang dibangunkan, yang bisa memakan waktu hingga 30 detik setelah tidak aktif."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Konfigurasi ini berisi pengaturan yang tidak bisa ditampilkan versi Paradev ini, jadi tidak bisa diedit di sini. Perbarui Paradev, atau ubah dengan superset environments update."
@@ -24041,9 +24029,6 @@ msgstr "Menunggu masukan Anda"
 
 msgid "Waiting on background work"
 msgstr "Menunggu pekerjaan latar belakang"
-
-msgid "Waking up workspace"
-msgstr "Membangunkan workspace"
 
 msgid "Waking up…"
 msgstr "Sedang bangun…"

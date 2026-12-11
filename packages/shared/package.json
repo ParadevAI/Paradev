@@ -284,6 +284,18 @@
 			"types": "./src/sandbox/gate.ts",
 			"default": "./src/sandbox/gate.ts"
 		},
+		"./sandbox/open": {
+			"types": "./src/sandbox/open.ts",
+			"default": "./src/sandbox/open.ts"
+		},
+		"./sandbox/wake": {
+			"types": "./src/sandbox/wake.ts",
+			"default": "./src/sandbox/wake.ts"
+		},
+		"./sandbox/host-tickets": {
+			"types": "./src/sandbox/host-tickets.ts",
+			"default": "./src/sandbox/host-tickets.ts"
+		},
 		"./sandbox/access": {
 			"types": "./src/sandbox/access.ts",
 			"default": "./src/sandbox/access.ts"

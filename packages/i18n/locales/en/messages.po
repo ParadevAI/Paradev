@@ -1755,9 +1755,6 @@ msgstr "<0>Nerd Fonts</0> are recommended."
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
 
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft}s"
-
 msgid "~{stars} projected this week"
 msgstr "~{stars} projected this week"
 
@@ -20877,9 +20874,6 @@ msgstr "Still can't reach the host."
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "Still trying. If it keeps failing, archive it and create a new one."
 
-msgid "Still waking up…"
-msgstr "Still waking up…"
-
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 
@@ -22274,12 +22268,6 @@ msgstr "This closes the selected workspaces and their terminals. The project's f
 
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
-
-msgid "This cloud workspace can't start"
-msgstr "This cloud workspace can't start"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
 
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
@@ -24041,9 +24029,6 @@ msgstr "Waiting for your input"
 
 msgid "Waiting on background work"
 msgstr "Waiting on background work"
-
-msgid "Waking up workspace"
-msgstr "Waking up workspace"
 
 msgid "Waking up…"
 msgstr "Waking up…"
