@@ -59,18 +59,17 @@ function getFirstChangedLine(
 	if (!hunk) return undefined;
 	const change = hunk.hunkContent.find((block) => block.type === "change");
 	if (!change) return undefined;
-	if (change.additions > 0) {
+	if (change.deletions > 0) {
 		return {
 			lineNumber:
-				hunk.additionStart +
-				(change.additionLineIndex - hunk.additionLineIndex),
-			side: "additions",
+				hunk.deletionStart + (change.deletionLineIndex - hunk.deletionLineIndex),
+			side: "deletions",
 		};
 	}
 	return {
 		lineNumber:
-			hunk.deletionStart + (change.deletionLineIndex - hunk.deletionLineIndex),
-		side: "deletions",
+			hunk.additionStart + (change.additionLineIndex - hunk.additionLineIndex),
+		side: "additions",
 	};
 }
 

@@ -30,16 +30,16 @@ const itemTarget: CodeViewScrollTarget = {
 type Item = CodeViewItem<DiffAnnotationMetadata>;
 type ScrollOptions = Parameters<typeof useDiffCodeViewScroll>[0];
 
-function diffItem(addition = true): Item {
+function diffItem(addition = true, deletion = true): Item {
 	const patch = [
 		"diff --git a/a.ts b/a.ts",
 		"--- a/a.ts",
 		"+++ b/a.ts",
-		`@@ -1397,7 +1397,${addition ? 7 : 6} @@`,
+		`@@ -1397,${deletion ? 7 : 6} +1397,${addition ? 7 : 6} @@`,
 		" context a",
 		" context b",
 		" context c",
-		"-old line",
+		...(deletion ? ["-old line"] : []),
 		...(addition ? ["+new line"] : []),
 		" context d",
 		" context e",
@@ -127,6 +127,22 @@ describe("useDiffCodeViewScroll", () => {
 		rerender({ items: [loaded] });
 		expect(targets()).toEqual([
 			itemTarget,
+			itemTarget,
+			{
+				type: "line",
+				id: ITEM_ID,
+				lineNumber: 1400,
+				side: "deletions",
+				align: "center",
+				behavior: "smooth-auto",
+			},
+		]);
+	});
+
+	test("targets the first addition when a change has no deletions", () => {
+		const { targets } = renderScroll([diffItem(true, false)]);
+
+		expect(targets()).toEqual([
 			itemTarget,
 			{
 				type: "line",
