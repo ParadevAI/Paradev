@@ -96,3 +96,21 @@ export function isGithubNotFoundError(error: unknown): boolean {
 		githubErrorText(error),
 	);
 }
+
+/**
+ * GitHub answered and refused this credential by policy: an organization's
+ * SAML SSO or OAuth App restrictions (403), or a search naming a repo that
+ * does not exist or that the credential cannot see (422; GitHub does not say
+ * which). Only the user or the org admin can change it.
+ */
+export function isGithubAccessRefusedError(error: unknown): boolean {
+	const text = githubErrorText(error);
+	switch (statusOf(error)) {
+		case 403:
+			return /SAML enforcement|OAuth App access restrictions/i.test(text);
+		case 422:
+			return /cannot be searched/i.test(text);
+		default:
+			return false;
+	}
+}
