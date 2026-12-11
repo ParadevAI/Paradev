@@ -538,6 +538,8 @@ def diff(root, m):
 
     gone = {p for p in old if p not in kinds and p in new and p not in skip and not under(p, skip.__contains__)
             and not CONFLICT_RULE["image"].match(p) and not today_file(p)} | extra
+    gone = {p for p in gone if not (os.path.dirname(p) == "/usr/local/bin" and any(
+        into_bundle(p, image.get(p, "|||").split("|")[3]) for image in (old, new)))}
     # A file or link that replaced a directory hides everything under it; no whiteout goes there.
     whiteouts = sorted(p for p in gone if os.path.dirname(p) not in gone
                        and not under(p, lambda d: kinds.get(d, "d") != "d"))
