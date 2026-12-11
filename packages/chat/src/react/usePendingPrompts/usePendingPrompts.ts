@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { UserContent } from "../../protocol";
 
 /**
  * Sends prompts held until the chat is ready, each with the client id its held
- * row had. A held queue only grows until it is sent, so an id belongs to a
- * place in the queue, not to a prompt object a store may copy.
+ * row had. An id belongs to a place in the queue until the queue is sent, so a
+ * store that copies the prompts or empties the queue for a moment keeps it. A
+ * prompt handed back from a failed send keeps the id of its outbox row.
  */
 export function usePendingPrompts({
 	held,
@@ -22,14 +23,26 @@ export function usePendingPrompts({
 		steer: undefined,
 		clientId: string,
 	) => unknown;
-}): { clientIds: string[] } {
+}): {
+	clientIds: string[];
+	keepClientId: (content: UserContent[], clientId: string) => void;
+} {
 	const ids = useRef<string[]>([]);
+	const kept = useRef(new WeakMap<UserContent[], string>());
 	const clientIds = useMemo(() => {
-		const next = ids.current.slice(0, prompts.length);
-		while (next.length < prompts.length) next.push(crypto.randomUUID());
-		ids.current = next;
+		const next = prompts.map(
+			(prompt, index) =>
+				kept.current.get(prompt) ?? ids.current[index] ?? crypto.randomUUID(),
+		);
+		ids.current = [...next, ...ids.current.slice(next.length)];
 		return next;
 	}, [prompts]);
+	const keepClientId = useCallback(
+		(content: UserContent[], clientId: string) => {
+			kept.current.set(content, clientId);
+		},
+		[],
+	);
 	const sent = useRef(false);
 	useEffect(() => {
 		if (prompts.length === 0) {
@@ -41,7 +54,8 @@ export function usePendingPrompts({
 		prompts.forEach((prompt, index) => {
 			sendPrompt(prompt, undefined, clientIds[index] as string);
 		});
+		ids.current = [];
 		onSent();
 	}, [held, onSent, prompts, ready, sendPrompt, clientIds]);
-	return { clientIds };
+	return { clientIds, keepClientId };
 }

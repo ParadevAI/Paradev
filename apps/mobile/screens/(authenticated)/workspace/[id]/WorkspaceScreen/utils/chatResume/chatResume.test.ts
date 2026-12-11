@@ -3,6 +3,7 @@ import {
 	chatResume,
 	MAX_RESUMES,
 	resumeDelayMs,
+	resumeWanted,
 	stoppedOnBox,
 } from "./chatResume";
 
@@ -64,4 +65,26 @@ test("a chat a person closed is not stopped, it ended", () => {
 
 test("an unanswered chat is not stopped", () => {
 	expect(stoppedOnBox(undefined)).toBe(false);
+});
+
+test("a cloud chat the box runs does not resume on a stale listed row", () => {
+	expect(
+		resumeWanted({
+			cloud: true,
+			listedClosed: true,
+			unlistedResume: false,
+			boxStopped: false,
+		}),
+	).toBe(false);
+});
+
+test("a computer host's chat resumes on its listed row", () => {
+	expect(
+		resumeWanted({
+			cloud: false,
+			listedClosed: true,
+			unlistedResume: false,
+			boxStopped: false,
+		}),
+	).toBe(true);
 });

@@ -24,18 +24,14 @@ export function useSessionGoneHandoff({
 	onSessionGone: (prompts: UserContent[][]) => boolean;
 } {
 	const [hold, setHold] = useState<Hold | null>(null);
-	const [appended, setAppended] = useState(0);
 	const holdRef = useRef<Hold | null>(null);
-	// A ref, not state: the child SessionView's effects call onSessionGone before this hook's effects run.
-	const pending = useRef<UserContent[][]>([]);
 	const lastHandoff = useRef<Hold | null>(null);
 
 	const onSessionGone = useCallback(
 		(prompts: UserContent[][]) => {
 			if (!sessionId) return false;
 			if (holdRef.current?.sessionId === sessionId) {
-				pending.current.push(...prompts);
-				setAppended((count) => count + 1);
+				for (const prompt of prompts) onQueuePrompt(prompt);
 				return true;
 			}
 			const at = now();
@@ -46,23 +42,21 @@ export function useSessionGoneHandoff({
 			const next = { sessionId, at };
 			lastHandoff.current = next;
 			holdRef.current = next;
-			pending.current.push(...prompts);
+			for (const prompt of prompts) onQueuePrompt(prompt);
 			setHold(next);
 			recheck();
 			return true;
 		},
-		[sessionId, recheck, now],
+		[sessionId, recheck, now, onQueuePrompt],
 	);
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: appended is the trigger to flush prompts queued during a hold
 	useEffect(() => {
 		if (!hold) return;
-		for (const prompt of pending.current.splice(0)) onQueuePrompt(prompt);
 		const answered = !checking && checkedAt >= hold.at;
 		if (hold.sessionId === sessionId && !answered) return;
 		holdRef.current = null;
 		setHold(null);
-	}, [hold, appended, checking, checkedAt, sessionId, onQueuePrompt]);
+	}, [hold, checking, checkedAt, sessionId]);
 
 	return { holding: hold?.sessionId === sessionId, onSessionGone };
 }

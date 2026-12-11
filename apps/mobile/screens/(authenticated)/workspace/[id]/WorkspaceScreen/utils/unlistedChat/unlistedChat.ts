@@ -4,6 +4,7 @@ export interface ChatLiveness {
 	session: {
 		harness: string;
 		harnessSessionId: string | null;
+		agentConfigId?: string | null;
 		closedByUser?: boolean | null;
 	} | null;
 }

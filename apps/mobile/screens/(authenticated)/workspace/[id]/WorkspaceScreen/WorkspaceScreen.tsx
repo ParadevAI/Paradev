@@ -5,6 +5,7 @@ import { prompt } from "@superset/alert-prompt";
 import {
 	acpHarnessForPreset,
 	emptySnapshot,
+	presetForAnyHarness,
 	type SessionSnapshot,
 } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
@@ -78,6 +79,7 @@ import {
 } from "@/lib/host-service/client";
 import { contentScrollsUnderHeader } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
+import { sandboxHostUrlFor } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
 import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
@@ -165,6 +167,7 @@ import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { resumeChat } from "../utils/resumeChat";
 import { sessionsNeedingMe } from "../utils/sessionsNeedingMe";
+import { startAgentChat } from "../utils/startAgentChat";
 import { CloudWorkspaceBanner } from "./components/CloudWorkspaceBanner";
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
@@ -178,8 +181,8 @@ import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useReplacementHold } from "./hooks/useReplacementHold";
 import {
 	chatResume,
-	MAX_RESUMES,
 	resumeDelayMs,
+	resumeWanted,
 	stoppedOnBox,
 } from "./utils/chatResume";
 import { chatToCheck } from "./utils/chatToCheck";
@@ -844,12 +847,17 @@ export function WorkspaceScreen() {
 	const ended = unlisted === "ended";
 	const listedChat = activeRow?.kind === "chat" ? activeRow.chat : undefined;
 	const boxStopped = activeIsChat && stoppedOnBox(liveness.check);
-	const resumeTarget =
-		listedChat && !listedChat.live
-			? listedChat
-			: unlisted === "resume" || boxStopped
-				? liveness.check?.session
-				: undefined;
+	const wantsResume = resumeWanted({
+		cloud: cloud !== null,
+		listedClosed: activeChatClosed,
+		unlistedResume: unlisted === "resume",
+		boxStopped,
+	});
+	const resumeTarget = !wantsResume
+		? undefined
+		: cloud
+			? liveness.check?.session
+			: listedChat;
 	const resumeHarness = resumeTarget?.harness;
 	const resumeHarnessSessionId = resumeTarget?.harnessSessionId ?? null;
 	const [resumeFailures, setResumeFailures] = useState<{
@@ -861,7 +869,7 @@ export function WorkspaceScreen() {
 		resumeFailures?.sessionId === activeTerminalId ? resumeFailures.count : 0;
 	const resume = chatResume({
 		checking: unlisted === "checking",
-		wanted: activeChatClosed || unlisted === "resume" || boxStopped,
+		wanted: wantsResume,
 		resumable: resumeHarnessSessionId !== null,
 		failures: failedResumes,
 	});
@@ -1006,6 +1014,18 @@ export function WorkspaceScreen() {
 			t({ message: "Couldn't send your message. It's back in the composer." }),
 		);
 	}, [refusal, activeTerminalId, pendingPrompts.length, returnDraft, t]);
+	const returnFailedPrompts = useCallback(
+		(prompts: UserContent[][]) => {
+			returnDraft(promptsText(prompts));
+			Alert.alert(
+				t({ message: "Could not send" }),
+				t({
+					message: "Couldn't send your message. It's back in the composer.",
+				}),
+			);
+		},
+		[returnDraft, t],
+	);
 	const clearPendingPrompts = useCallback(() => {
 		if (activeTerminalId) {
 			usePendingPromptsStore.getState().clear(activeTerminalId);
@@ -1190,24 +1210,45 @@ export function WorkspaceScreen() {
 		id,
 		resumeReplaced,
 	]);
+	const resumeAgentConfigId =
+		liveness.check?.session?.agentConfigId ?? undefined;
 	const startFresh = useCallback(() => {
-		if (!hostUrl || !id || !activeTerminalId || !resumeHarness) return;
-		const sessionId = activeTerminalId;
-		getChatTransport(hostUrl)
-			.createSession({
-				commandId: randomUUID(),
-				workspaceId: id,
-				harness: resumeHarness,
-			})
-			.then((created) => openSession(created.sessionId))
-			.catch((error: unknown) =>
-				setResumeFailures({
-					sessionId,
-					count: MAX_RESUMES,
-					error: errorCopy(error),
-				}),
+		if (!id || !resumeHarness) return;
+		const configs = agentConfigs.data ?? [];
+		const preset =
+			configs.find((config) => config.id === resumeAgentConfigId) ??
+			configs.find(
+				(config) => config.presetId === presetForAnyHarness(resumeHarness),
 			);
-	}, [hostUrl, id, activeTerminalId, resumeHarness, openSession]);
+		const prefs = useNewSessionPreferencesStore.getState();
+		const launchId = startAgentChat({
+			workspaceId: id,
+			harness: resumeHarness,
+			agentConfigId: preset?.id ?? resumeAgentConfigId,
+			launch: preset
+				? resolveAgentLaunchPreferences(
+						agentLaunchPresetId(preset),
+						prefs.modelByAgent,
+						prefs.effortByAgent,
+					)
+				: { model: null, effort: null },
+			boxUrl: () =>
+				cloud
+					? (sandboxHostUrlFor(cloud.id) ?? undefined)
+					: (hostUrl ?? undefined),
+			unreachable: t({ message: "Could not reach this workspace's machine" }),
+		});
+		setScreenParams({ tab: launchId, fresh: launchId });
+	}, [
+		id,
+		resumeHarness,
+		resumeAgentConfigId,
+		agentConfigs.data,
+		cloud,
+		hostUrl,
+		t,
+		setScreenParams,
+	]);
 	const retryResume = useCallback(() => {
 		resumingChatRef.current = null;
 		setResumeFailures(null);
@@ -1953,6 +1994,7 @@ export function WorkspaceScreen() {
 							onOpenSession={openSession}
 							onPendingPromptsSent={clearPendingPrompts}
 							onSessionGone={cloud ? sessionGone.onSessionGone : undefined}
+							onPromptsReturned={returnFailedPrompts}
 							pendingPrompts={pendingPrompts}
 							storedSessionId={chatKey ?? activeTerminalId}
 							onOpenPullRequests={openPullRequests}

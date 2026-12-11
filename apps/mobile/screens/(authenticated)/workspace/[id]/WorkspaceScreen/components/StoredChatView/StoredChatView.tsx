@@ -19,6 +19,7 @@ import {
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { ChatNotice } from "./components/ChatNotice";
+import { NoticeFooter } from "./components/NoticeFooter";
 
 const ignore = () => {};
 
@@ -124,7 +125,13 @@ export function StoredChatView({
 							)
 						}
 						ListFooterComponent={
-							notice ? <ChatNotice {...notice} /> : <View className="h-4" />
+							notice ? (
+								<NoticeFooter>
+									<ChatNotice {...notice} />
+								</NoticeFooter>
+							) : (
+								<View className="h-4" />
+							)
 						}
 						keyboardDismissMode="interactive"
 						onLoad={() => setDrawnKey(listKey)}

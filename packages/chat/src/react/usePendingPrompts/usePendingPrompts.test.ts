@@ -77,6 +77,25 @@ test("a held prompt keeps its id when the store copies it", () => {
 test("a queue sent and filled again gets new ids", () => {
 	const prompt: UserContent[] = [{ type: "text", text: "again" }];
 	const { result, rerender } = renderHook(
+		(props: { held: boolean; prompts: UserContent[][] }) =>
+			usePendingPrompts({
+				...props,
+				onSent: () => {},
+				ready: true,
+				sendPrompt: () => {},
+			}),
+		{ initialProps: { held: true, prompts: [prompt] } },
+	);
+	const [first] = result.current.clientIds;
+	rerender({ held: false, prompts: [prompt] });
+	rerender({ held: true, prompts: [] });
+	rerender({ held: true, prompts: [structuredClone(prompt)] });
+	expect(result.current.clientIds[0]).not.toBe(first as string);
+});
+
+test("a held queue emptied for a moment keeps its ids", () => {
+	const prompt: UserContent[] = [{ type: "text", text: "moving" }];
+	const { result, rerender } = renderHook(
 		(props: { prompts: UserContent[][] }) =>
 			usePendingPrompts({
 				...props,
@@ -87,8 +106,32 @@ test("a queue sent and filled again gets new ids", () => {
 			}),
 		{ initialProps: { prompts: [prompt] } },
 	);
-	const [first] = result.current.clientIds;
+	const [before] = result.current.clientIds;
 	rerender({ prompts: [] });
 	rerender({ prompts: [prompt] });
-	expect(result.current.clientIds[0]).not.toBe(first as string);
+	expect(result.current.clientIds[0]).toBe(before as string);
+});
+
+test("a prompt handed back from a failed send keeps its outbox row's id", () => {
+	const sendPrompt = mock(
+		(_content: UserContent[], _steer: undefined, _clientId: string) => {},
+	);
+	const prompt: UserContent[] = [{ type: "text", text: "to a gone chat" }];
+	const { result, rerender } = renderHook(
+		(props: { held: boolean; prompts: UserContent[][] }) =>
+			usePendingPrompts({
+				...props,
+				onSent: () => {},
+				ready: true,
+				sendPrompt,
+			}),
+		{ initialProps: { held: false, prompts: [prompt] } },
+	);
+	const sentId = sendPrompt.mock.calls[0]?.[2] as string;
+	rerender({ held: true, prompts: [] });
+	result.current.keepClientId(prompt, sentId);
+	rerender({ held: true, prompts: [prompt] });
+	expect(result.current.clientIds[0]).toBe(sentId);
+	rerender({ held: false, prompts: [prompt] });
+	expect(sendPrompt.mock.calls[1]?.[2]).toBe(sentId);
 });

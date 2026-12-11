@@ -87,8 +87,9 @@ interface ChatSessionViewProps {
 	hostReady?: boolean;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
-	/** Takes prompts the host refused because the chat's agent is gone; false leaves them as failed rows. */
+	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
 	onSessionGone?: (prompts: UserContent[][]) => boolean;
+	onPromptsReturned?: (prompts: UserContent[][]) => void;
 	onLaunchEnd?: (lost: boolean) => void;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
@@ -123,6 +124,7 @@ export const ChatSessionView = forwardRef<
 		storedSessionId,
 		placeholder,
 		onSessionGone,
+		onPromptsReturned,
 		onLaunchEnd,
 		pendingPrompts,
 		holdPendingPrompts,
@@ -179,7 +181,7 @@ export const ChatSessionView = forwardRef<
 		if (chrome.launch === "done" || chrome.launch === "lost")
 			onLaunchEnd?.(chrome.launch === "lost");
 	}, [chrome.launch, onLaunchEnd]);
-	const { clientIds: pendingIds } = usePendingPrompts({
+	const { clientIds: pendingIds, keepClientId } = usePendingPrompts({
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,
 		prompts: pendingPrompts,
@@ -189,15 +191,28 @@ export const ChatSessionView = forwardRef<
 	const sentOutbox = chat.outbox;
 	const discardPrompt = chat.discardPrompt;
 	useEffect(() => {
-		const gone = sentOutbox.filter(
-			(entry) =>
-				entry.state === "failed" &&
-				notRunningSessionId(entry.lastError) !== null,
+		const failed = sentOutbox.filter((entry) => entry.state === "failed");
+		if (failed.length === 0) return;
+		const gone = failed.filter(
+			(entry) => notRunningSessionId(entry.lastError) !== null,
 		);
-		if (gone.length === 0) return;
-		if (onSessionGone?.(gone.map((entry) => entry.content)) !== true) return;
-		for (const entry of gone) discardPrompt(entry.clientId);
-	}, [sentOutbox, discardPrompt, onSessionGone]);
+		for (const entry of gone) keepClientId(entry.content, entry.clientId);
+		const handedOver =
+			gone.length > 0 &&
+			onSessionGone?.(gone.map((entry) => entry.content)) === true;
+		const restored = handedOver
+			? failed.filter((entry) => !gone.includes(entry))
+			: failed;
+		for (const entry of failed) discardPrompt(entry.clientId);
+		if (restored.length > 0)
+			onPromptsReturned?.(restored.map((entry) => entry.content));
+	}, [
+		sentOutbox,
+		discardPrompt,
+		onSessionGone,
+		onPromptsReturned,
+		keepClientId,
+	]);
 	const outbox = useMemo(
 		() =>
 			pendingPrompts.length === 0

@@ -1,0 +1,1 @@
+export { NoticeFooter } from "./NoticeFooter";

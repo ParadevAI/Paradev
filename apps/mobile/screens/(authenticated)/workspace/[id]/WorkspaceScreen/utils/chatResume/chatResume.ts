@@ -35,3 +35,15 @@ export function resumeDelayMs(failures: number): number {
 export function stoppedOnBox(check: ChatLiveness | undefined): boolean {
 	return !!check?.session && !check.live && check.session.closedByUser !== true;
 }
+
+/** A cloud chat resumes only on the box's own answer; a computer host's chat, which is not asked, on its listed row. */
+export function resumeWanted(state: {
+	cloud: boolean;
+	listedClosed: boolean;
+	unlistedResume: boolean;
+	boxStopped: boolean;
+}): boolean {
+	return state.cloud
+		? state.unlistedResume || state.boxStopped
+		: state.listedClosed;
+}
