@@ -76,7 +76,7 @@ verify)
 	while IFS= read -r p; do
 		grep -qxF -- "$p" "$2/dropped" && continue
 		# The box never keeps /tmp, so a link into it cannot be carried.
-		if [ -L "$p" ] && [[ "$(readlink -m -- "$p")" == /tmp/* ]]; then in_tmp="$in_tmp $p"; continue; fi
+		if [ -L "$p" ] && [[ "$(readlink -- "$p")" == /tmp/* ]]; then in_tmp="$in_tmp $p"; continue; fi
 		all=$((all + 1))
 		if [ -x "$p" ] && [ -e "$(readlink -f "$p")" ]; then ok=$((ok + 1)); else bad="$bad $p"; fi
 	done < "$2/executables"
