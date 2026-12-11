@@ -294,8 +294,12 @@ def diff(root, m):
     # A package whose stanza the merge takes from the golden takes its info files from it too, or
     # dpkg lists a package whose .list the lower may not have.
     golden, from_golden = status(root, m)
-    images = {side: json.loads(read(os.path.join(m, "accounts.b_%s.json" % side)) or "{}")
-              for side in ("old", "new")}
+    images = {}
+    for side in ("old", "new"):
+        path = os.path.join(m, "accounts.b_%s.json" % side)
+        if not os.path.exists(path):
+            sys.exit("no %s: the account files of each image are needed" % path)
+        images[side] = json.loads(read(path) or "{}")
     for p, st in walk(prefix, skip):
         e = entry(prefix + p, st)
         kinds[p] = e.split("|")[3]
@@ -318,7 +322,7 @@ def diff(root, m):
         changed.append(p)
         if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p):
             continue
-        if p in ACCOUNTS and images["old"] and images["new"]:
+        if p in ACCOUNTS:
             text, reasons = merge_accounts(p, images["old"].get(p, ""), images["new"].get(p, ""), read(prefix + p))
             if text is not None:
                 out = os.path.join(m, "accounts" + p)
@@ -358,9 +362,7 @@ def diff(root, m):
         out.write("".join(p + "\n" for p in sorted(dropped + bundle_links)))
     with open(os.path.join(m, "accounts.expected"), "w", encoding="utf-8", errors="surrogateescape") as out:
         for kind, p in (("user", "/etc/passwd"), ("group", "/etc/group")):
-            if p not in images["old"]:
-                continue
-            old_entries, box_entries = entries(images["old"][p]), entries(read(prefix + p))
+            old_entries, box_entries = entries(images["old"].get(p, "")), entries(read(prefix + p))
             for name, line in box_entries.items():
                 fields = line.split(":")
                 if old_entries.get(name) != line and len(fields) > 2:

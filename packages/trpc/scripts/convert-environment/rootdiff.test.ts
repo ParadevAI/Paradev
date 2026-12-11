@@ -672,4 +672,26 @@ test("root's npm cache follows today's image instead of holding", () => {
 	expect(report.conflicts).toEqual([]);
 	expect(upper).not.toContain("root/.npm/_cacache");
 	expect(upper).not.toContain("root/.npm/_logs");
+
+test("an image with no account files at all merges as empty, and the golden's users are expected", () => {
+	const { report, merged, accounts } = fixture(
+		"accounts-none",
+		(box) => writeAccounts(box, "root:0 postgres:113", "20400"),
+		(image) => {
+			writeAccounts(image, "root:0", "20300");
+			for (const f of ["passwd", "group", "shadow"])
+				fs.rmSync(join(image, "etc", f));
+		},
+		(today) => writeAccounts(today, "root:0", "20500"),
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/passwd")).toBe(
+		lines(
+			"root:x:0:0::/home/root:/bin/sh",
+			"postgres:x:113:113::/home/postgres:/bin/sh",
+		),
+	);
+	expect(accounts).toBe(
+		"user root 0\nuser postgres 113\ngroup root 0\ngroup postgres 113\n",
+	);
 });
