@@ -152,6 +152,7 @@ import {
 	type TerminalPick,
 } from "../utils/activeTerminal";
 import { chatStart, forgetChatStart } from "../utils/chatStarts";
+import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
@@ -300,6 +301,7 @@ export function WorkspaceScreen() {
 	// device remembers. Falls back gracefully when a candidate's terminal has
 	// died.
 	const [pick, setPick] = useState<TerminalPick | null>(null);
+	const [failedLaunch, setFailedLaunch] = useState<string | null>(null);
 	const pickedTerminalId = pickedTerminal(pick, params.tab);
 	const pickUnder = useCallback(
 		(terminalId: string, tab: string | null) =>
@@ -394,6 +396,7 @@ export function WorkspaceScreen() {
 				pick,
 				tab: params.tab,
 				fresh: params.fresh,
+				failedLaunch,
 				rememberedTerminalId,
 				listed,
 				rowsUnknown: !!cloud && !host,
@@ -406,6 +409,7 @@ export function WorkspaceScreen() {
 			pick,
 			params.tab,
 			params.fresh,
+			failedLaunch,
 			rememberedTerminalId,
 			listed,
 			cloud,
@@ -704,7 +708,7 @@ export function WorkspaceScreen() {
 			if (composerRef.current) return composerRef.current.appendDraft(text);
 			const creates = usePendingCloudCreatesStore.getState();
 			const waiting = creates.byId[id]?.draft;
-			creates.put(id, { draft: waiting ? `${waiting}\n\n${text}` : text });
+			creates.put(id, { draft: joinDrafts(waiting, text) });
 		},
 		[id],
 	);
@@ -867,19 +871,18 @@ export function WorkspaceScreen() {
 		() => setScreenParams({ fresh: undefined }),
 		[setScreenParams],
 	);
-	const activeTerminalRef = useRef(activeTerminalId);
-	activeTerminalRef.current = activeTerminalId;
 	const freshStarted = useEffectEvent(
 		(terminalId: string, sessionId: string) => {
 			setScreenParams(
-				activeTerminalRef.current === terminalId
+				activeTerminalId === terminalId
 					? { tab: sessionId, fresh: sessionId }
 					: { fresh: undefined },
 			);
 			invalidateTerminals();
 		},
 	);
-	const freshFailed = useEffectEvent((error: unknown) => {
+	const freshFailed = useEffectEvent((terminalId: string, error: unknown) => {
+		setFailedLaunch(terminalId);
 		setScreenParams({ fresh: undefined });
 		Alert.alert(t({ message: "Could not start session" }), errorCopy(error));
 	});
@@ -890,7 +893,7 @@ export function WorkspaceScreen() {
 		let live = true;
 		started.then(
 			(sessionId) => live && freshStarted(terminalId, sessionId),
-			(error: unknown) => live && freshFailed(error),
+			(error: unknown) => live && freshFailed(terminalId, error),
 		);
 		return () => {
 			live = false;
