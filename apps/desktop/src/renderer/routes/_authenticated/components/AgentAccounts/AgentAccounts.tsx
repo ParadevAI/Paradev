@@ -202,7 +202,13 @@ export function AgentAccounts({
 			openSwitchSignIn(account);
 			return;
 		}
-		reconnect.start(signedOut, routerAccounts);
+		const localDefault =
+			routerQuery.data?.localDefaultAgents?.includes(agent) ?? false;
+		reconnect.start(
+			signedOut,
+			routerAccounts,
+			signedOut.isDefault && !localDefault,
+		);
 		if (signedOut.kind === "api_key") setApiKeyOpen(true);
 		else if (agent === "codex") setChatgptOpen(true);
 		else openAddAccount(signedOut.label ?? undefined);
@@ -210,15 +216,9 @@ export function AgentAccounts({
 
 	const onRouterAccountAdded = () => {
 		void reconnect
-			.finish()
-			.then((reconnected) => {
-				if (reconnected?.madeDefault)
-					showMadeDefaultToast(
-						reconnected.account.email ??
-							reconnected.account.label ??
-							reconnected.account.hint,
-					);
-			})
+			.finish((account) =>
+				showMadeDefaultToast(account.email ?? account.label ?? account.hint),
+			)
 			.catch((error) => toast.error(errorMessage(error)))
 			.finally(() => void routerQuery.invalidate());
 	};
