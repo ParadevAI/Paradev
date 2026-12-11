@@ -142,12 +142,18 @@ codex exec resume --cloud THREAD_ID "Also cover the retry path"
 
 Per the [pull request](https://github.com/openai/codex/pull/65586), the command uses your saved ChatGPT login. `--env` starts the task in a saved Cloud environment; without it, Codex infers the project from the GitHub origin of the working directory. A resumed thread keeps its saved environment and model, so `--env` and `--model` are rejected there. The run exits with an error if the Cloud thread needs an approval or an answer from you, so give scripted tasks prompts that can finish without one.
 
-To start a batch, call it once per task and send each to the background:
+To start a batch, call it once per task and send each to the background. A bare `wait` returns 0 even when a task fails, so wait for each process ID and keep the failure:
 
 ```bash
 codex exec --cloud --env ENV_ID --json "Add regression tests for the input parser" > parser.jsonl &
+parser_pid=$!
 codex exec --cloud --env ENV_ID --json "Move the billing logic into one module" > billing.jsonl &
-wait
+billing_pid=$!
+
+status=0
+wait "$parser_pid" || status=$?
+wait "$billing_pid" || status=$?
+exit "$status"
 ```
 
 The same release removed the older `codex cloud` and `codex apply` commands. Its notes say: "Use `codex exec --cloud` for non-interactive Cloud runs." Per the [removal pull request](https://github.com/openai/codex/pull/65173), Codex now rejects `cloud` and `apply` as the first word of a command, so an old script fails with an error and does not start a session with "cloud" as its prompt. Replace `codex cloud exec` in scripts with `codex exec --cloud`.
