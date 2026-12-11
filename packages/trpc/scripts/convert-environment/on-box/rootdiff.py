@@ -280,25 +280,37 @@ def bundle_file(prefix, p, new, what):
 # Self-contained installs: when the golden changed one, its whole tree is taken, never mixed file by
 # file with today's, so the user's node, npm or bun stays the version they had.
 # Node's release unpacks into /usr/local as one install: these paths are taken from the golden
-# together. Global npm packages are their own trees.
+# together. Only node, its headers, npm and corepack decide that; the release files follow them.
+# Global npm packages are their own trees.
 NODE = re.compile(r"^/usr/local/(?:bin/node|include/node|lib/node_modules/(?:npm|corepack)|CHANGELOG\.md|LICENSE"
                   r"|README\.md|share/man/man1/node\.1|share/doc/node|share/systemtap/tapset/node\.stp)(?:/|$)")
+NODE_TRIGGERS = re.compile(r"^/usr/local/(?:bin/node|include/node|lib/node_modules/(?:npm|corepack))(?:/|$)")
 GOLDEN_TREES = re.compile(r"^(/usr/local/lib/node_modules/(?:@[^/]+/[^/]+|[^/.@][^/]*))(?:/|$)")
+
+
+def candidates(p, what):
+    """P, then the target of a link P in /usr/local/bin."""
+    out = [p]
+    if what.startswith("l:") and os.path.dirname(p) == "/usr/local/bin":
+        out.append(os.path.normpath(os.path.join("/usr/local/bin", what[2:])))
+    return out
 
 
 def tree_of(p, what):
     """The tree P is part of, or None. A link in /usr/local/bin outside every tree is part of the
     tree it points into."""
-    candidates = [p]
-    if what.startswith("l:") and os.path.dirname(p) == "/usr/local/bin":
-        candidates.append(os.path.normpath(os.path.join("/usr/local/bin", what[2:])))
-    for q in candidates:
+    for q in candidates(p, what):
         if NODE.match(q):
             return "node"
         hit = GOLDEN_TREES.match(q)
         if hit:
             return hit.group(1)
     return None
+
+
+def triggers(p, what):
+    """Whether the golden changing P makes it take P's tree."""
+    return tree_of(p, what) != "node" or any(NODE_TRIGGERS.match(q) for q in candidates(p, what))
 
 
 def by_tree(manifest):
@@ -342,8 +354,7 @@ def diff(root, m):
             continue
         t = tree_of(p, kinds[p])
         if t:
-            trees.setdefault(t, {})[p] = (e, st)
-            continue
+            trees.setdefault(t, {})[p] = e
         if info_of(p) in from_golden:
             changed.append(p)
             continue
@@ -377,15 +388,21 @@ def diff(root, m):
             continue
         conflicts.append(p)
 
-    old_trees, new_trees, extra = by_tree(old), by_tree(new), set()
+    # A taken tree overrides the per-file rules: every path of it the golden has is the golden's,
+    # those of today's tree included, and today's others are whited out.
+    old_trees, new_trees, extra, forced = by_tree(old), by_tree(new), set(), set()
+
+    def deciding(tree):
+        return {p: e for p, e in tree.items() if triggers(p, e.split("|")[3])}
+
     for t in sorted(set(trees) | set(old_trees)):
-        mine, was = trees.get(t, {}), old_trees.get(t, {})
-        if was.keys() != mine.keys() or any(was[p] != e for p, (e, _) in mine.items()):
+        mine, today = trees.get(t, {}), set(new_trees.get(t, {}))
+        if deciding(mine) != deciding(old_trees.get(t, {})):
             taken.append(t)
-            changed += list(mine)
-            extra |= set(new_trees.get(t, {})) - set(kinds)
-        else:
-            dropped += [p for p, (e, st) in mine.items() if p not in new and not stat.S_ISDIR(st.st_mode)]
+            forced |= set(mine) | (today & set(kinds))
+            extra |= today - set(kinds)
+    changed += sorted(forced - set(changed))
+    conflicts = [c for c in conflicts if c not in forced]
 
     def under(p, test):
         d = os.path.dirname(p)

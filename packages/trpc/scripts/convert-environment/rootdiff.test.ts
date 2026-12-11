@@ -689,6 +689,40 @@ test("a golden /usr/local/bin/node that links elsewhere takes the whole node uni
 	);
 });
 
+test("node's release files follow the node unit but never take it: a README the user wrote conflicts with today's upgraded node", () => {
+	const { report } = fixture(
+		"node-readme",
+		(box) => write(box, "usr/local/README.md=mine"),
+		(image) => nodeRelease(image, "old"),
+		(today) => nodeRelease(today, "today"),
+	);
+	expect(report.goldenTrees).toEqual([]);
+	expect(report.conflicts).toEqual(["/usr/local/README.md"]);
+});
+
+test("a taken tree takes the golden's entry for a path today's image links into it, so the link does not dangle", () => {
+	const { upper, whiteouts, report } = fixture(
+		"node-yarn",
+		(box) => nodeRelease(box, "golden"),
+		(image) => {
+			nodeRelease(image, "old");
+			link(image, "usr/local/bin/yarn", "/opt/yarn/bin/yarn");
+		},
+		(today) => {
+			nodeRelease(today, "today");
+			link(
+				today,
+				"usr/local/bin/yarn",
+				"../lib/node_modules/corepack/dist/yarn.js",
+			);
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(report.goldenTrees).toEqual(["node"]);
+	expect(upper.split(" ")).toContain("usr/local/bin/yarn");
+	expect(whiteouts).not.toContain("usr/local/bin/yarn");
+});
+
 test("a tree the golden did not change stays today's", () => {
 	const { upper, report } = fixture(
 		"tree-untouched",
