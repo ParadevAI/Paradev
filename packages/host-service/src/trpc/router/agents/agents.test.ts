@@ -345,8 +345,9 @@ describe("buildTerminalAgentLaunch", () => {
 				prompt: "p",
 				model,
 			});
+		// OpenCode takes its model through OPENCODE_CONFIG_CONTENT, not --model.
 		expect(launch("opencode", "private/new").fullCommand).toContain(
-			"--model private/new",
+			`OPENCODE_CONFIG_CONTENT='{"model":"private/new"}'`,
 		);
 		expect(() => launch("opencode", "bad id")).toThrow(/Unsupported model/);
 		expect(() => launch("claude", "private/new")).toThrow(/Unsupported model/);
