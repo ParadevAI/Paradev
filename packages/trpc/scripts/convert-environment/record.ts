@@ -185,13 +185,19 @@ export async function recordImageVersion(args: {
 /** Back to version 1, only for an image environment this script moved and nothing changed since; its marker goes too. */
 export async function revertImageVersion(
 	environment: EnvironmentRow,
-): Promise<"reverted" | "not ours" | "changed"> {
+): Promise<"reverted" | "not ours" | "build running" | "changed"> {
 	return dbWs.transaction(async (tx) => {
 		const markers = await tx
 			.select({ id: environmentBuilds.id })
 			.from(environmentBuilds)
 			.where(imageMarkers(environment.id));
 		if (!markers.length) return "not ours";
+		const [running] = await tx
+			.select({ id: environmentBuilds.id })
+			.from(environmentBuilds)
+			.where(runningBuild(environment.id))
+			.limit(1);
+		if (running) return "build running";
 		const [row] = await tx
 			.update(environments)
 			.set({ version: FIRST_VERSION })

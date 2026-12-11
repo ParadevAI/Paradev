@@ -26,6 +26,9 @@ export function decideAction(input: ActionInput): {
 	if (input.sourceRef.startsWith("tpl-")) {
 		return { kind: "SKIP", reason: "already on a template drive" };
 	}
+	if (input.sourceKind === "image" && input.version >= DRIVE_VERSION) {
+		return { kind: "SKIP", reason: "never built and already on drives" };
+	}
 	if (!input.regionHasDrives) {
 		return {
 			kind: "REFUSE",
@@ -33,8 +36,6 @@ export function decideAction(input: ActionInput): {
 		};
 	}
 	if (input.sourceKind === "image") {
-		if (input.version >= DRIVE_VERSION)
-			return { kind: "SKIP", reason: "never built and already on drives" };
 		if (input.buildRunning)
 			return { kind: "REFUSE", reason: "a build is running" };
 		if (input.anyLiveTemplate)

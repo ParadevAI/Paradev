@@ -62,6 +62,8 @@ async function revert(id: string): Promise<number> {
 		const reverted = await revertImageVersion(env);
 		if (reverted === "not ours")
 			return result("REFUSE (this script did not change its version)", 2);
+		if (reverted === "build running")
+			return result("REFUSE (a build is running)", 2);
 		return reverted === "reverted"
 			? result("REVERTED to version 1", 0)
 			: result("CHANGED meanwhile, nothing written", 1);

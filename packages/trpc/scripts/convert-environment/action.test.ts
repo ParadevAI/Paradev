@@ -24,6 +24,11 @@ test.each([
 		"SKIP",
 	],
 	[
+		"a never-built one already on drives in a region with none now",
+		{ sourceKind: "image" as const, version: 2, regionHasDrives: false },
+		"SKIP",
+	],
+	[
 		"a never-built one with a build running",
 		{ sourceKind: "image" as const, buildRunning: true },
 		"REFUSE",

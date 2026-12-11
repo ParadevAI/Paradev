@@ -325,7 +325,7 @@ export async function restoreGolden(args: {
 	});
 }
 
-/** Finished builds, newest first. */
+/** Finished builds, newest first; the converter's markers are not builds. */
 export async function finishedBuilds(
 	environmentId: string,
 	limit: number,
@@ -337,6 +337,7 @@ export async function finishedBuilds(
 			and(
 				eq(environmentBuilds.environmentId, environmentId),
 				ne(environmentBuilds.status, "running"),
+				shownInHistory,
 			),
 		)
 		.orderBy(desc(environmentBuilds.startedAt))
