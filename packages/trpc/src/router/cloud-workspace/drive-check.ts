@@ -2,7 +2,7 @@ import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
 import { cloudWorkspaces, environments } from "@superset/db/schema";
 import {
-	SANDBOX_TEMPLATE_DRIVE_PATTERN,
+	runsNewestBundle,
 	sandboxAgentToolsDrive,
 } from "@superset/shared/sandbox/contract";
 import { and, eq, inArray, isNull, lt } from "drizzle-orm";
@@ -47,6 +47,7 @@ const defaultDeps: DriveCheckDeps = {
 			)
 			.where(
 				and(
+					eq(cloudWorkspaces.provider, "vercel"),
 					inArray(cloudWorkspaces.status, ["ready", "awake", "asleep"]),
 					isNull(cloudWorkspaces.deletedAt),
 					lt(cloudWorkspaces.createdAt, createdBefore),
@@ -60,7 +61,12 @@ const defaultDeps: DriveCheckDeps = {
 				sourceRef: environments.sourceRef,
 			})
 			.from(environments)
-			.where(isNull(environments.archivedAt)),
+			.where(
+				and(
+					eq(environments.provider, "vercel"),
+					isNull(environments.archivedAt),
+				),
+			),
 	currentBundleSha,
 	driveNames: async () => (await listProjectDrives()).map((d) => d.name),
 	now: Date.now,
@@ -75,13 +81,10 @@ export async function checkDrivesExist(deps = defaultDeps) {
 		deps.driveNames(),
 	]);
 	const existing = new Set(names);
-	// The same choice the claim makes: a drive box or a template-drive source runs today's bundle.
 	const agentsOf = ({ region, bundleSha, sourceRef, drive }: Mounter) =>
 		sandboxAgentToolsDrive(
 			region,
-			drive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef)
-				? newestBundle
-				: bundleSha,
+			runsNewestBundle(drive, sourceRef) ? newestBundle : bundleSha,
 		);
 	const withDrive = rows.filter((row) => row.drive);
 	const missingWorkspaces = withDrive.filter(

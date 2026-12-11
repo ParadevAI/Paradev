@@ -96,6 +96,14 @@ export function sandboxTemplateDrive(
 export const SANDBOX_TEMPLATE_DRIVE_PATTERN =
 	/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-[a-z]+[0-9]+$/;
 
+/** A box with its own drive, or on a template-drive environment, runs the newest bundle, not the environment's. */
+export function runsNewestBundle(
+	workspaceDrive: string | null,
+	sourceRef: string,
+): boolean {
+	return !!workspaceDrive || SANDBOX_TEMPLATE_DRIVE_PATTERN.test(sourceRef);
+}
+
 /** Every port a workspace publishes, and the loopback ones behind them. */
 export const SANDBOX_PORTS = {
 	hostService: 4879,
