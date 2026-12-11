@@ -37,12 +37,13 @@ STATUS = "/var/lib/dpkg/status"
 BUNDLE_OWNED = ("/opt/superset", "/opt/agents", "/opt/google/chrome", "/usr/local/share/superset",
                 "/opt/codex", "/opt/pdev")
 UNREADABLE = []
+NPM_CACHE = ("/root/.npm/_cacache", "/root/.npm/_logs")
 # Conflict rule. "image": files never copied, today's copy is used; directories are kept. "golden":
 # the golden's copy is used and is not a conflict. Anything else that both the golden and today's
 # image changed is a conflict.
 CONFLICT_RULE = {
     "image": re.compile(r"^/var/log/|^/var/cache/(?!debconf(/|$))|^/var/lib/dpkg/[^/]+-old$"
-                        r"|^/root/\.npm/(_cacache|_logs)/"),
+                        + "".join("|^%s/" % re.escape(d) for d in NPM_CACHE)),
     "golden": re.compile(r"^/etc/ssl/certs/(ca-certificates\.crt|java/cacerts)$|^/etc/ld\.so\.cache$|^/var/cache/debconf/"
                          r"|^/etc/mailcap$|^/usr/share/applications/(bamf-2\.index|mimeinfo\.cache)$"
                          r"|^/var/lib/apt/extended_states$"),
@@ -416,7 +417,7 @@ def diff(root, m):
               "statusFromGolden": len(golden),
               "droppedWithImage": len(dropped),
               "bundleLinks": sorted(bundle_links), "sockets": sorted(sockets),
-              "notCopied": sorted(p for p in SKIP - ELSEWHERE if os.path.lexists(prefix + p))
+              "notCopied": sorted(p for p in (SKIP - ELSEWHERE) | set(NPM_CACHE) if os.path.lexists(prefix + p))
               + ["/var/log", "/var/cache"]}
     with open(os.path.join(m, "diff.json"), "w") as out:
         json.dump(report, out)
