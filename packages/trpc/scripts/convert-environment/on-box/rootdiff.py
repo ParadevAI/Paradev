@@ -323,7 +323,10 @@ def diff(root, m):
         if old.get(p) == new.get(p) or CONFLICT_RULE["golden"].match(p):
             continue
         if p in ACCOUNTS:
-            text, reasons = merge_accounts(p, images["old"].get(p, ""), images["new"].get(p, ""), read(prefix + p))
+            was, now = images["old"].get(p), images["new"].get(p)
+            # An image with no copy of the file keeps the other side's entries; an empty merge drops them.
+            was, now = (now if was is None else was) or "", (was if now is None else now) or ""
+            text, reasons = merge_accounts(p, was, now, read(prefix + p))
             if text is not None:
                 out = os.path.join(m, "accounts" + p)
                 os.makedirs(os.path.dirname(out), mode=0o700, exist_ok=True)

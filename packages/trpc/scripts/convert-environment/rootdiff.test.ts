@@ -575,7 +575,7 @@ test("an id the golden and today's image gave to different users, or one user bo
 	]);
 });
 
-test("an account file one image lacks merges as empty", () => {
+test("an account file the old image lacks keeps today's entries", () => {
 	const { report, merged } = fixture(
 		"accounts-missing",
 		(box) => writeAccounts(box, "root:0 postgres:113", "20400"),
@@ -588,6 +588,26 @@ test("an account file one image lacks merges as empty", () => {
 	expect(report.conflicts).toEqual([]);
 	expect(merged("etc/shadow")).toBe(
 		lines("root:*:20500:0:99999:7:::", "postgres:*:20400:0:99999:7:::"),
+	);
+});
+
+test("an account file today's image lacks keeps the old image's entries, so untouched users are not dropped", () => {
+	const { report, merged } = fixture(
+		"accounts-missing-today",
+		(box) => writeAccounts(box, "root:0 ubuntu:1000 postgres:113", "20400"),
+		(image) => writeAccounts(image, "root:0 ubuntu:1000", "20300"),
+		(today) => {
+			writeAccounts(today, "root:0 ubuntu:1000", "20500");
+			fs.rmSync(join(today, "etc/shadow"));
+		},
+	);
+	expect(report.conflicts).toEqual([]);
+	expect(merged("etc/shadow")).toBe(
+		lines(
+			"root:*:20300:0:99999:7:::",
+			"ubuntu:*:20300:0:99999:7:::",
+			"postgres:*:20400:0:99999:7:::",
+		),
 	);
 });
 
@@ -674,7 +694,7 @@ test("root's npm cache follows today's image instead of holding", () => {
 	expect(upper).not.toContain("root/.npm/_logs");
 });
 
-test("an image with no account files at all merges as empty, and the golden's users are expected", () => {
+test("an old image with no account files at all keeps today's entries, and the golden's users are expected", () => {
 	const { report, merged, accounts } = fixture(
 		"accounts-none",
 		(box) => writeAccounts(box, "root:0 postgres:113", "20400"),
