@@ -13,31 +13,36 @@ const gone: GoneCandidate = {
 		expiresAt: new Date(NOW - EXPIRY_MARGIN_MS - 1),
 	},
 };
+const verdict = (change: Partial<GoneCandidate>) =>
+	goneVerdict({ ...gone, ...change }, NOW);
 
 describe("goneVerdict", () => {
-	test("archives an asleep or failed v1 row whose snapshot is expired, deleted or not created", () => {
-		expect(goneVerdict(gone, NOW)).toEqual({
-			archive: true,
-			reason: "snapshot expired",
-		});
-		expect(
-			goneVerdict({ ...gone, status: "failed", snapshot: null }, NOW),
-		).toEqual({
+	test("archives a created snapshot more than 24 h past its expiry", () => {
+		expect(verdict({})).toEqual({ archive: true, reason: "snapshot expired" });
+	});
+
+	test("archives a snapshot Vercel answers 404 for", () => {
+		expect(verdict({ snapshot: null })).toEqual({
 			archive: true,
 			reason: "snapshot deleted",
 		});
+	});
+
+	test("archives a snapshot Vercel reports deleted", () => {
 		expect(
-			goneVerdict(
-				{ ...gone, snapshot: { status: "deleted", expiresAt: undefined } },
-				NOW,
-			).reason,
-		).toBe("snapshot deleted");
-		expect(
-			goneVerdict(
-				{ ...gone, snapshot: { status: "expired", expiresAt: undefined } },
-				NOW,
-			).archive,
-		).toBe(true);
+			verdict({ snapshot: { status: "deleted", expiresAt: undefined } }),
+		).toEqual({ archive: true, reason: "snapshot deleted" });
+	});
+
+	test("archives a row whose saved box Vercel answers 404 for", () => {
+		expect(verdict({ box: null })).toEqual({
+			archive: true,
+			reason: "box gone",
+		});
+	});
+
+	test("archives a failed row as well as an asleep one", () => {
+		expect(verdict({ status: "failed" }).archive).toBe(true);
 	});
 
 	test.each<[string, Partial<GoneCandidate>]>([
@@ -52,15 +57,18 @@ describe("goneVerdict", () => {
 		["not a live v1 row", { deletedAt: new Date(NOW) }],
 		["has a drive", { workspaceDrive: "drive-ws-1" }],
 		[
-			"snapshot expired less than 24 h ago",
-			{ snapshot: { status: "created", expiresAt: new Date(NOW - 1) } },
-		],
-		["box not found", { box: null }],
-		[
 			"box has no snapshot",
 			{ box: { status: "stopped", snapshotId: undefined } },
 		],
 		["snapshot not read", { snapshot: undefined }],
+		[
+			"snapshot failed",
+			{ snapshot: { status: "failed", expiresAt: undefined } },
+		],
+		[
+			"snapshot expired less than 24 h ago",
+			{ snapshot: { status: "created", expiresAt: new Date(NOW - 1) } },
+		],
 		[
 			"snapshot live",
 			{ snapshot: { status: "created", expiresAt: new Date(NOW + 1) } },
@@ -70,9 +78,6 @@ describe("goneVerdict", () => {
 			{ snapshot: { status: "created", expiresAt: undefined } },
 		],
 	])("keeps a row when %s", (reason, change) => {
-		expect(goneVerdict({ ...gone, ...change }, NOW)).toEqual({
-			archive: false,
-			reason,
-		});
+		expect(verdict(change)).toEqual({ archive: false, reason });
 	});
 });

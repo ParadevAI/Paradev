@@ -1,6 +1,6 @@
 /**
- * Archives v1 cloud workspaces that can never wake: Vercel reports their stopped box's snapshot
- * deleted or expired. Each one is archived as the app's Delete does, by the system, so an
+ * Archives v1 cloud workspaces that can never wake: Vercel reports their saved box gone, or its
+ * snapshot deleted or expired. Each one is archived as the app's Delete does, by the system, so an
  * unarchive undoes it. Dry run by default. Run by hand only:
  *
  *   bun scripts/archive-gone-workspaces/archive-gone-workspaces.ts --project prj_… --database ep-… [--out DIR]
@@ -42,6 +42,12 @@ const listed = [
 		? readFileSync(flags.ids, "utf8").split(/\s+/).filter(Boolean)
 		: []),
 ];
+const notIds = listed.filter(
+	(id) =>
+		!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id),
+);
+if (notIds.length)
+	throw new Error(`not workspace ids: ${notIds.slice(0, 5).join(" ")}`);
 if (flags.apply && listed.length === 0)
 	throw new Error("--apply needs the reviewed ids: --ids FILE or --id ID");
 const stamp = new Date().toISOString().replace(/[:.]/g, "-");
