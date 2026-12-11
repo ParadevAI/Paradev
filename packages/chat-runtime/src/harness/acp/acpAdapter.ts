@@ -707,9 +707,17 @@ export class AcpAdapter implements HarnessAdapter {
 			client.notify("session/cancel", { sessionId });
 	}
 
-	respondToApproval(approvalId: string, decision: Decision): void {
+	respondToApproval(approvalId: string, submitted: Decision): void {
 		const pending = this.pendingApprovals.get(approvalId);
 		if (!pending || !this.client) return;
+		const choice =
+			pending.selectsOption && submitted.type === "form"
+				? submitted.values[QUESTION_FIELD_ID]
+				: undefined;
+		const decision: Decision =
+			typeof choice === "string" && choice.trim() !== ""
+				? { type: "form", values: { [QUESTION_FIELD_ID]: choice } }
+				: submitted;
 		if (
 			decision.type === "form" &&
 			pending.item.form &&
@@ -2651,6 +2659,7 @@ export class AcpAdapter implements HarnessAdapter {
 												id: `${QUESTION_FIELD_ID}_custom`,
 												title: "Other",
 												description: "Type your own answer (optional).",
+												alternativeOnly: true,
 												input: "text" as const,
 											},
 										]

@@ -42,7 +42,11 @@ export function QuestionPage({
 	const current = values[field.id];
 	const isPicked = (value: string) =>
 		Array.isArray(current) ? current.includes(value) : current === value;
-	const textField = freeform ? field : other;
+	const textField = freeform
+		? field
+		: other?.alternativeOnly && answerText(current)
+			? undefined
+			: other;
 	const textValue = textField ? values[textField.id] : undefined;
 	const invalid = isInvalidNumber(field, values[field.id]);
 

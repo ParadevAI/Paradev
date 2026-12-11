@@ -189,7 +189,10 @@ export function QuestionForm({
 		setValues((current) => {
 			const next = { ...current, [field.id]: value };
 			if (unpick) delete next[field.id];
-			if (other && (unpick || current[field.id] === undefined))
+			if (
+				other &&
+				(other.alternativeOnly || unpick || current[field.id] === undefined)
+			)
 				delete next[other.id];
 			return next;
 		});

@@ -1,6 +1,7 @@
 import type { Decorator, Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import {
+	alternativeAnswerForm,
 	answered,
 	LONG_QUESTION_LONG_ANSWER,
 	LONG_QUESTION_SHORT_ANSWER,
@@ -141,6 +142,28 @@ export const Pending: Story = {
 	},
 };
 
+export const ReplacesTypedAlternativeWithSelectedChoice: Story = {
+	args: {
+		form: alternativeAnswerForm,
+		item: pending(alternativeAnswerForm),
+		onRespond: fn(),
+	},
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Write my own answer" }),
+		);
+		await userEvent.type(canvas.getByRole("textbox"), "Pick it up");
+		await userEvent.click(canvas.getByRole("button", { name: /^Mail/ }));
+		await expect(canvas.queryByRole("textbox")).not.toBeInTheDocument();
+		await userEvent.click(canvas.getByRole("button", { name: "Submit" }));
+		await expect(args.onRespond).toHaveBeenCalledWith("question", {
+			type: "form",
+			values: { answer: "mail" },
+		});
+	},
+};
+
 const MAX_OPTION_INSET = 70;
 
 const pendingCardFits =
@@ -172,6 +195,11 @@ const pendingCardFits =
 			);
 			await expect(textWidth - column).toBeLessThanOrEqual(MAX_OPTION_INSET);
 		}
+		await userEvent.click(
+			canvas.getByRole("button", {
+				name: /Write my own answer|Eigene Antwort schreiben/,
+			}),
+		);
 		const input = card.querySelector("input");
 		if (!input) throw new Error("text answer not found");
 		await expect(getComputedStyle(input).textOverflow).toBe("ellipsis");

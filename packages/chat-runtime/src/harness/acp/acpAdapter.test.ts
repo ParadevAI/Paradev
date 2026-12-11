@@ -3108,7 +3108,12 @@ describe("AcpAdapter on protocol v2", () => {
 							{ value: "choice-1", label: "Blue" },
 						],
 					},
-					{ id: "answer_custom", title: "Other", input: "text" },
+					{
+						id: "answer_custom",
+						title: "Other",
+						input: "text",
+						alternativeOnly: true,
+					},
 				],
 			},
 		});
@@ -3229,6 +3234,47 @@ describe("AcpAdapter on protocol v2", () => {
 			form: { fields: [{ input: "single" }] },
 		});
 		expect(agent.sent.some((f) => f.id === 9201)).toBe(false);
+
+		await adapter.dispose();
+	});
+
+	it("keeps the selected pdev answer when a client also sends custom text", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{ defaultModeId: "bypassPermissions", clientApprovalModes: true },
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "run" }]);
+		await flush();
+		agent.askQuestion("sess-1", "q-1");
+		await flush();
+
+		adapter.respondToApproval("approval:q-1", {
+			type: "form",
+			values: { answer: "choice-0", answer_custom: "stale custom text" },
+		});
+		await flush();
+		expect(agent.sent.find((frame) => frame.id === 9003)?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "choice-0" },
+		});
+		expect(
+			itemsOf(events)
+				.filter((item) => item.id === "approval:q-1")
+				.at(-1),
+		).toMatchObject({
+			status: "answered",
+			decision: { type: "form", values: { answer: "choice-0" } },
+		});
+
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(
+			agent.sent.filter((frame) => frame.method === "session/prompt"),
+		).toHaveLength(1);
 
 		await adapter.dispose();
 	});

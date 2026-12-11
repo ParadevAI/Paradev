@@ -88,7 +88,7 @@ export function QuestionForm({
 
 	const pick = (value: string) => {
 		if (!page) return;
-		const { field } = page;
+		const { field, other } = page;
 		if (field.input === "multi") {
 			setValues((current) => {
 				const picked = Array.isArray(current[field.id])
@@ -104,7 +104,11 @@ export function QuestionForm({
 			return;
 		}
 		const unpick = values[field.id] === value;
-		setValues((current) => ({ ...current, [field.id]: unpick ? "" : value }));
+		setValues((current) => {
+			const next = { ...current, [field.id]: unpick ? "" : value };
+			if (!unpick && other?.alternativeOnly) delete next[other.id];
+			return next;
+		});
 		if (unpick) cancelAdvance();
 		else if (!last) advanceTo(index + 1);
 	};

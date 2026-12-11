@@ -47,7 +47,7 @@ export function QuestionPage({
 	const writtenChoice = field.input === "single" && other !== undefined;
 	const ownAnswer =
 		writtenChoice && current === undefined && textValue !== undefined;
-	const note = writtenChoice && current !== undefined;
+	const note = writtenChoice && !other.alternativeOnly && current !== undefined;
 	const description = ownAnswer || note ? other?.description : undefined;
 	const invalid = isInvalidNumber(field, values[field.id]);
 
@@ -130,7 +130,9 @@ export function QuestionPage({
 						<span className="flex size-[18px] shrink-0 items-center justify-center rounded-full border border-foreground/40">
 							{ownAnswer && <Check className="size-3" />}
 						</span>
-						<Trans>Write my own answer</Trans>
+						<span className="min-w-0 flex-1">
+							<Trans>Write my own answer</Trans>
+						</span>
 					</button>
 				)}
 				{textField && (!writtenChoice || ownAnswer || note) && (
