@@ -62,6 +62,8 @@ export const SANDBOX_PATHS = {
 	/** On an overlay root, the directories of the box's own disk shared read-only into the overlay. */
 	overlayShared: ["/etc/superset", "/etc/codex"],
 	overlayRootCommand: "/usr/local/bin/superset-overlay-root",
+	/** Run as root right before every stop we send: `freeze`, or `thaw` when the stop failed. */
+	quiesceCommand: "/usr/local/bin/superset-quiesce",
 } as const;
 
 /**
