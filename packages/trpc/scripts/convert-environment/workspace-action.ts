@@ -3,7 +3,6 @@ export interface WorkspaceActionInput {
 	version: number;
 	region: string;
 	regionHasDrives: boolean;
-	environmentArchived: boolean;
 	box: (SavedBox & { asleepMs: number }) | null;
 }
 
@@ -45,7 +44,6 @@ export function decideWorkspaceAction(input: WorkspaceActionInput) {
 			"REFUSE",
 			`${input.region} has no agents drive for today's bundle`,
 		],
-		[input.environmentArchived, "REFUSE", "the environment is archived"],
 		[problem !== null, "REFUSE", problem ?? ""],
 		[(box?.asleepMs ?? 0) < 3_600_000, "SKIP", "asleep for less than an hour"],
 	];

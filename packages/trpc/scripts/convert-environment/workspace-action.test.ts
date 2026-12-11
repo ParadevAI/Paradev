@@ -18,7 +18,6 @@ const MOVABLE: WorkspaceActionInput = {
 	version: 1,
 	region: "iad1",
 	regionHasDrives: true,
-	environmentArchived: false,
 	box: BOX,
 };
 
@@ -34,7 +33,6 @@ test.each([
 		"REFUSE",
 	],
 	[{ regionHasDrives: false }, "REFUSE"],
-	[{ environmentArchived: true }, "REFUSE"],
 	[{ box: null }, "REFUSE"],
 	[{ box: { ...BOX, persistent: false } }, "REFUSE"],
 	[{ box: { ...BOX, status: "running" } }, "REFUSE"],

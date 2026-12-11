@@ -139,7 +139,6 @@ async function describe(id: string) {
 		...row,
 		region: environment.region,
 		regionHasDrives: await regionHasDrives(environment.region),
-		environmentArchived: environment.archivedAt !== null,
 		box: box && {
 			status: box.status,
 			persistent: box.persistent,
@@ -149,10 +148,18 @@ async function describe(id: string) {
 		},
 	});
 	const digest = imageDigest(box?.image);
-	if (flags.plan) record({ id, plan: action.kind, reason: action.reason });
+	const archivedAt = environment.archivedAt?.toISOString();
+	if (flags.plan)
+		record({
+			id,
+			plan: action.kind,
+			reason: action.reason,
+			...(archivedAt ? { environmentArchivedAt: archivedAt } : {}),
+		});
 	log(
 		`${row.id.slice(0, 8)} "${row.name}"  ${environment.region}  ${row.status}  ${row.providerSandboxId}  image ${digest?.slice(7, 19) ?? "-"}  snapshot expires ${expiresAt?.toISOString() ?? "never"}  ${action.kind} (${action.reason})`,
 	);
+	if (archivedAt) log(`  note      its environment was archived ${archivedAt}`);
 	return {
 		row,
 		region: environment.region,
