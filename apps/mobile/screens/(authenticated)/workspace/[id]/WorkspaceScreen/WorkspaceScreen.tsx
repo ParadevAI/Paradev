@@ -58,7 +58,6 @@ import { useArchivedCloudWorkspaces } from "@/hooks/useArchivedCloudWorkspaces";
 import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import { getHostWorkspacesQueryPrefix } from "@/hooks/useHostWorkspaces";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
-import { agentIconSource } from "@/lib/agent-icons";
 import { chatAttachmentParts } from "@/lib/attachments/chatParts";
 import {
 	awaitAttachmentUploads,
@@ -71,7 +70,7 @@ import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
-import { contentScrollsUnderHeader, HeaderToolbar } from "@/lib/navigation";
+import { contentScrollsUnderHeader } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
 import { useVoiceActive } from "@/lib/voice/voiceStore";
@@ -79,7 +78,6 @@ import {
 	DEFAULT_AGENT_ID,
 	useNewSessionPreferencesStore,
 } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
-import { useAttentionLabel } from "@/screens/(authenticated)/(home)/home/hooks/useAttentionLabel";
 import {
 	getHostTerminalsQueryKey,
 	useHostTerminals,
@@ -145,9 +143,13 @@ import {
 	NO_PENDING_PROMPTS,
 	usePendingPromptsStore,
 } from "../stores/pendingPromptsStore";
+import {
+	activeTerminal,
+	pickedTerminal,
+	type TerminalPick,
+} from "../utils/activeTerminal";
 import { chatStart, forgetChatStart } from "../utils/chatStarts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
-import { mostRecentTerminalRow } from "../utils/mostRecentTerminalRow";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
@@ -157,6 +159,10 @@ import { CloudRefusalPlaceholder } from "./components/CloudRefusalPlaceholder";
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
 import { WorkspaceCreatingState } from "./components/WorkspaceCreatingState";
+import {
+	type WorkspaceHeaderActions,
+	WorkspaceHeaderToolbar,
+} from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useReplacementHold } from "./hooks/useReplacementHold";
 import { freshChatStuck } from "./utils/freshChatStuck";
@@ -168,6 +174,7 @@ import {
 	LAUNCH_BACKSTOP_MS,
 	launchStage,
 } from "./utils/pendingLaunch";
+import { sameMenuRows } from "./utils/sameMenuRows";
 import { sendQueued } from "./utils/sendQueued";
 import { sessionsListed } from "./utils/sessionsListed";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
@@ -280,7 +287,17 @@ export function WorkspaceScreen() {
 	// link names a session on purpose — a notification has to win over what the
 	// device remembers. Falls back gracefully when a candidate's terminal has
 	// died.
-	const [pickedTerminalId, setPickedTerminalId] = useState<string | null>(null);
+	const [pick, setPick] = useState<TerminalPick | null>(null);
+	const pickedTerminalId = pickedTerminal(pick, params.tab);
+	const pickUnder = useCallback(
+		(terminalId: string, tab: string | null) =>
+			setPick((prev) =>
+				prev?.terminalId === terminalId && prev.tab === tab
+					? prev
+					: { terminalId, tab },
+			),
+		[],
+	);
 	const rememberedTerminalId = useLastSessionTabStore((state) =>
 		id ? state.tabByWorkspace[id] : undefined,
 	);
@@ -288,9 +305,6 @@ export function WorkspaceScreen() {
 		id ? state.kindByWorkspace[id] : undefined,
 	);
 	const tabsHydrated = useLastSessionTabStore((state) => state.hasHydrated);
-	useEffect(() => {
-		if (params.tab) setPickedTerminalId(null);
-	}, [params.tab]);
 	const launch = usePendingCloudCreatesStore(
 		(state) => (id && state.byId[id]?.launch) || null,
 	);
@@ -360,39 +374,34 @@ export function WorkspaceScreen() {
 		dispatchRestart({ type: "listed", id: restartedShell });
 	const restartingShell =
 		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
-	const activeTerminalId = useMemo(() => {
-		if (launchingSession) return launchingSession;
-		// Nothing to resolve against until AsyncStorage answers (~165ms cold):
-		// picking the first row now attaches a stream to the wrong session and
-		// swaps it out from under the user when the remembered tab lands.
-		if (!tabsHydrated) return null;
-		if (params.fresh && params.fresh === (pickedTerminalId ?? params.tab))
-			return params.fresh;
-		const candidates = [pickedTerminalId, params.tab, rememberedTerminalId];
-		// An unanswered or failed list says nothing about whether it is gone.
-		if (!listed || (cloud && !host)) {
-			return candidates.find((candidate) => !!candidate) ?? null;
-		}
-		if (restartingShell) return restartingShell;
-		for (const candidate of candidates) {
-			if (candidate && rows.some((row) => row.terminalId === candidate)) {
-				return candidate;
-			}
-		}
-		return mostRecentTerminalRow(rows)?.terminalId ?? null;
-	}, [
-		launchingSession,
-		tabsHydrated,
-		listed,
-		cloud,
-		host,
-		pickedTerminalId,
-		params.tab,
-		params.fresh,
-		rememberedTerminalId,
-		restartingShell,
-		rows,
-	]);
+	const activeTerminalId = useMemo(
+		() =>
+			activeTerminal({
+				launchingSession,
+				tabsHydrated,
+				pick,
+				tab: params.tab,
+				fresh: params.fresh,
+				rememberedTerminalId,
+				listed,
+				rowsUnknown: !!cloud && !host,
+				restartingShell,
+				rows,
+			}),
+		[
+			launchingSession,
+			tabsHydrated,
+			pick,
+			params.tab,
+			params.fresh,
+			rememberedTerminalId,
+			listed,
+			cloud,
+			host,
+			restartingShell,
+			rows,
+		],
+	);
 
 	// --- pending create (enqueued via `workspaces.createEnqueued`) ---
 	// The settled event only exists on the desktop's event bus, so poll the
@@ -566,7 +575,7 @@ export function WorkspaceScreen() {
 		setDraftAttachmentHome(workspaceDraftKey(id), cloud ? "cloud" : "host");
 	}, [id, isResolving, host, cloud]);
 	const { renameWorkspace, deleteWorkspace, copyId, copyLink, shareWorkspace } =
-		useWorkspaceHeaderActions(workspace, host);
+		useWorkspaceHeaderActions(workspace, host, cloud);
 	const pinned = usePinnedWorkspacesStore((state) =>
 		id ? id in state.pinnedAt : false,
 	);
@@ -598,7 +607,7 @@ export function WorkspaceScreen() {
 	const pickTerminal = useCallback(
 		(terminalId: string) => {
 			adoptedTabRef.current = params.tab ?? null;
-			setPickedTerminalId(terminalId);
+			pickUnder(terminalId, params.tab ?? null);
 			if (terminalId !== activeTerminalId) {
 				posthog.capture("session_switched", {
 					workspace_id: id ?? null,
@@ -606,7 +615,7 @@ export function WorkspaceScreen() {
 				});
 			}
 		},
-		[params.tab, activeTerminalId, id],
+		[params.tab, activeTerminalId, id, pickUnder],
 	);
 	useEffect(() => {
 		if (
@@ -615,11 +624,11 @@ export function WorkspaceScreen() {
 			rows.some((row) => row.terminalId === params.tab)
 		) {
 			adoptedTabRef.current = params.tab;
-			setPickedTerminalId(params.tab);
+			pickUnder(params.tab, params.tab);
 			return;
 		}
-		if (activeTerminalId) setPickedTerminalId(activeTerminalId);
-	}, [params.tab, rows, activeTerminalId]);
+		if (activeTerminalId) pickUnder(activeTerminalId, params.tab ?? null);
+	}, [params.tab, rows, activeTerminalId, pickUnder]);
 
 	// Opening the workspace reads it, the way clicking a desktop sidebar row
 	// does — the mark is only there to bring you back here.
@@ -772,9 +781,16 @@ export function WorkspaceScreen() {
 			!activeTerminalId &&
 			storedChat.sessionId
 		) {
-			setPickedTerminalId(storedChat.sessionId);
+			pickUnder(storedChat.sessionId, params.tab ?? null);
 		}
-	}, [tabsHydrated, storedChatReady, activeTerminalId, storedChat.sessionId]);
+	}, [
+		tabsHydrated,
+		storedChatReady,
+		activeTerminalId,
+		storedChat.sessionId,
+		params.tab,
+		pickUnder,
+	]);
 	const pendingPrompts = usePendingPromptsStore((state) =>
 		activeTerminalId
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
@@ -805,9 +821,13 @@ export function WorkspaceScreen() {
 
 	// A cloud workspace exists on screen before its sandbox is even addressed;
 	// the menu would offer sessions on one that isn't reachable yet.
-	const menuRows = cloud && !host ? [] : rows;
+	const listedMenuRows = cloud && !host ? [] : rows;
+	const menuRowsRef = useRef(listedMenuRows);
+	if (!sameMenuRows(menuRowsRef.current, listedMenuRows))
+		menuRowsRef.current = listedMenuRows;
+	const menuRows = menuRowsRef.current;
 	const sessionsBadge = sessionsNeedingMe(menuRows, activeTerminalId);
-	const attentionLabel = useAttentionLabel();
+	const headerActions = useRef<WorkspaceHeaderActions | null>(null);
 
 	const invalidateTerminals = useCallback(() => {
 		if (!host) return;
@@ -1158,6 +1178,22 @@ export function WorkspaceScreen() {
 		},
 		[handleCopied, id],
 	);
+	headerActions.current = {
+		pickTerminal,
+		newSession: openAddMenu,
+		manageSessions: openSessions,
+		renameSession: promptRenameTerminal,
+		copySessionId: copyTerminalId,
+		closeSession: confirmCloseTerminal,
+		details: openActions,
+		renameWorkspace: () => void renameWorkspace(),
+		togglePin: () => id && togglePin(id),
+		markUnread: () => id && setManualUnread(id),
+		copyLink: () => copyLink(handleCopied),
+		copyId: () => copyId(handleCopied),
+		share: () => shareWorkspace(anchorOf(shareAnchorRef)),
+		deleteWorkspace,
+	};
 
 	useEffect(() => {
 		const animate = (event: KeyboardEvent) =>
@@ -1549,131 +1585,22 @@ export function WorkspaceScreen() {
 									visibleFor={NOTICE_MS}
 								/>
 							)
-						: workspace
+						: workspace || cloud
 							? pressableTitle(openActions)
 							: undefined,
 				}}
 			/>
 
-			{workspace ? <TitlePress onPress={openActions} /> : null}
-			{workspace ? (
-				<HeaderToolbar placement="right">
-					<HeaderToolbar.Menu
-						accessibilityLabel={t({ message: "Sessions" })}
-						icon="sessions"
-						badge={sessionsBadge}
-					>
-						{menuRows.map((row) => (
-							<HeaderToolbar.MenuAction
-								key={row.terminalId}
-								image={row.agentId ? agentIconSource(row.agentId) : undefined}
-								icon={row.kind === "chat" ? undefined : "terminal"}
-								isOn={row.terminalId === activeTerminalId}
-								subtitle={
-									row.attention ? attentionLabel(row.attention) : undefined
-								}
-								onPress={() => pickTerminal(row.terminalId)}
-							>
-								{row.title}
-							</HeaderToolbar.MenuAction>
-						))}
-						<HeaderToolbar.MenuSection>
-							<HeaderToolbar.MenuAction icon="add" onPress={openAddMenu}>
-								{t({ message: "New session" })}
-							</HeaderToolbar.MenuAction>
-							<HeaderToolbar.MenuAction icon="sessions" onPress={openSessions}>
-								{t({ message: "Manage sessions" })}
-							</HeaderToolbar.MenuAction>
-						</HeaderToolbar.MenuSection>
-						{activeRow ? (
-							<HeaderToolbar.MenuSection>
-								{activeRow.kind === "chat" ? null : (
-									<HeaderToolbar.MenuAction
-										icon="rename"
-										onPress={() => promptRenameTerminal(activeRow.terminalId)}
-									>
-										{t({ message: "Rename session" })}
-									</HeaderToolbar.MenuAction>
-								)}
-								<HeaderToolbar.MenuAction
-									icon="copy"
-									onPress={() => copyTerminalId(activeRow.terminalId)}
-								>
-									{t({ message: "Copy session ID" })}
-								</HeaderToolbar.MenuAction>
-								<HeaderToolbar.MenuAction
-									icon="close"
-									destructive
-									onPress={() => confirmCloseTerminal(activeRow.terminalId)}
-								>
-									{t({ message: "Close session" })}
-								</HeaderToolbar.MenuAction>
-							</HeaderToolbar.MenuSection>
-						) : null}
-					</HeaderToolbar.Menu>
-					<HeaderToolbar.Menu
-						icon="more"
-						accessibilityLabel={t({ message: "Workspace actions" })}
-					>
-						<HeaderToolbar.MenuAction icon="info" onPress={openActions}>
-							{t({ message: "Workspace details" })}
-						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuAction
-							icon="rename"
-							onPress={() => void renameWorkspace()}
-						>
-							{t({ message: "Rename" })}
-						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuAction
-							icon={pinned ? "unpin" : "pin"}
-							onPress={() => id && togglePin(id)}
-						>
-							{pinned ? t({ message: "Unpin" }) : t({ message: "Pin" })}
-						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuAction
-							icon="markUnread"
-							onPress={() => id && setManualUnread(id)}
-						>
-							{t({ message: "Mark as Unread" })}
-						</HeaderToolbar.MenuAction>
-						<HeaderToolbar.MenuSection>
-							<HeaderToolbar.Submenu icon="copy" title={t({ message: "Copy" })}>
-								<HeaderToolbar.MenuAction
-									onPress={() => copyLink(handleCopied)}
-								>
-									{t({ message: "Copy link" })}
-								</HeaderToolbar.MenuAction>
-								<HeaderToolbar.MenuAction onPress={() => copyId(handleCopied)}>
-									{t({ message: "Copy ID" })}
-								</HeaderToolbar.MenuAction>
-							</HeaderToolbar.Submenu>
-							<HeaderToolbar.MenuAction
-								icon="share"
-								onPress={() => shareWorkspace(anchorOf(shareAnchorRef))}
-							>
-								{t({ message: "Share" })}
-							</HeaderToolbar.MenuAction>
-						</HeaderToolbar.MenuSection>
-						<HeaderToolbar.MenuSection>
-							{cloud ? (
-								<HeaderToolbar.MenuAction
-									icon="archive"
-									onPress={deleteWorkspace}
-								>
-									{t({ message: "Archive workspace" })}
-								</HeaderToolbar.MenuAction>
-							) : (
-								<HeaderToolbar.MenuAction
-									icon="delete"
-									destructive
-									onPress={deleteWorkspace}
-								>
-									{t({ message: "Delete workspace" })}
-								</HeaderToolbar.MenuAction>
-							)}
-						</HeaderToolbar.MenuSection>
-					</HeaderToolbar.Menu>
-				</HeaderToolbar>
+			{workspace || cloud ? <TitlePress onPress={openActions} /> : null}
+			{workspace || cloud ? (
+				<WorkspaceHeaderToolbar
+					rows={menuRows}
+					activeTerminalId={activeTerminalId}
+					badge={sessionsBadge}
+					pinned={pinned}
+					cloud={!!cloud}
+					actions={headerActions}
+				/>
 			) : null}
 
 			{banner && activeTerminalId && host && !chatShown ? (
