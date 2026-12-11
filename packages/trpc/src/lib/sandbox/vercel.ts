@@ -1506,7 +1506,14 @@ export async function stopIdleSandbox(
 	if (!idle(sandbox)) return null;
 	const session = sandbox.currentSession();
 	await quiesce(session, "freeze", providerSandboxId);
-	if (!idle(await getSandbox(providerSandboxId))) {
+	const stillIdle = await getSandbox(providerSandboxId).then(
+		idle,
+		async (error) => {
+			await quiesce(session, "thaw", providerSandboxId);
+			throw error;
+		},
+	);
+	if (!stillIdle) {
 		await quiesce(session, "thaw", providerSandboxId);
 		return null;
 	}

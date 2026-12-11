@@ -1609,6 +1609,7 @@ describe("every stop we send quiesces the drive first", () => {
 	let answer: (signal: AbortSignal) => Promise<{ exitCode: number }>;
 	let expiresAt: Date;
 	let onFreeze: () => void;
+	let rereadFails: boolean;
 	const clock = { now: () => NOW, sleep: async () => {} };
 	const box = (stopFails = false) =>
 		({
@@ -1632,9 +1633,15 @@ describe("every stop we send quiesces the drive first", () => {
 				if (stopFails) throw new Error("stop refused");
 			},
 		}) as unknown as Parameters<typeof stopQuiesced>[0];
-	stub(Sandbox, { get: async () => box() });
+	stub(Sandbox, {
+		get: async () => {
+			if (rereadFails) throw new Error("read failed");
+			return box();
+		},
+	});
 	stub(console, { warn: () => {} });
 	beforeEach(() => {
+		rereadFails = false;
 		steps = [];
 		commands = [];
 		answer = async () => ({ exitCode: 0 });
@@ -1682,6 +1689,16 @@ describe("every stop we send quiesces the drive first", () => {
 			expiresAt = new Date(NOW + HOUR);
 		};
 		expect(await stopIdleSandbox("ws-box", clock)).toBeNull();
+		expect(steps).toEqual(["freeze", "thaw"]);
+	});
+
+	test("the idle stop thaws a box it cannot read again after the freeze, and fails", async () => {
+		onFreeze = () => {
+			rereadFails = true;
+		};
+		await expect(stopIdleSandbox("ws-box", clock)).rejects.toThrow(
+			"read failed",
+		);
 		expect(steps).toEqual(["freeze", "thaw"]);
 	});
 });
