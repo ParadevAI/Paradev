@@ -100,6 +100,21 @@ const LOCATION_OTHER: FormField = {
 	title: "Other",
 };
 
+export const alternativeAnswerForm: Form = {
+	message: "Which delivery method should we use?",
+	fields: [
+		{
+			id: "answer",
+			input: "single",
+			options: [
+				{ value: "mail", label: "Mail" },
+				{ value: "courier", label: "Courier" },
+			],
+		},
+		{ id: "answer_custom", input: "text", alternativeOnly: true },
+	],
+};
+
 export const pathForm: Form = {
 	message: "Recovery notes",
 	fields: [

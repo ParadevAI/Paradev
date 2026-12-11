@@ -2091,6 +2091,63 @@ describe("AcpAdapter", () => {
 		await adapter.dispose();
 	});
 
+	it("returns a written Codex answer without requiring an unrelated choice", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		const id = agent.requestElicitation({
+			message: "Delivery?",
+			requestedSchema: {
+				type: "object",
+				required: ["delivery"],
+				properties: {
+					delivery: { type: "string", oneOf: [{ const: "Mail" }] },
+					delivery_custom: { type: "string" },
+					delivery_note: {
+						type: "string",
+						_meta: { codex: { role: "user_note", questionId: "delivery" } },
+					},
+					second_note: {
+						type: "string",
+						_meta: { codex: { role: "user_note", questionId: "delivery" } },
+					},
+				},
+			},
+		});
+		await flush();
+		const approval = itemsOf(events).find(
+			(item) => item.kind === "approval_request",
+		);
+		expect(approval).toMatchObject({
+			form: {
+				fields: [
+					{ id: "delivery" },
+					{ id: "delivery_custom" },
+					{ id: "delivery_note", answerFor: "delivery" },
+					{ id: "second_note", answerFor: "delivery" },
+				],
+			},
+		});
+		for (const field of ["delivery_custom", "second_note"]) {
+			adapter.respondToApproval(approval?.id ?? "", {
+				type: "form",
+				values: { [field]: "Pickup" },
+			});
+			await flush();
+			expect(agent.responseTo(id)).toBeUndefined();
+		}
+		adapter.respondToApproval(approval?.id ?? "", {
+			type: "form",
+			values: { delivery_note: "Pickup" },
+		});
+		await flush();
+		expect(agent.responseTo(id)?.result).toEqual({
+			action: "accept",
+			content: { delivery_note: "Pickup" },
+		});
+		await adapter.dispose();
+	});
+
 	it("types a generic form's answers by its schema", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);
@@ -3051,7 +3108,12 @@ describe("AcpAdapter on protocol v2", () => {
 							{ value: "choice-1", label: "Blue" },
 						],
 					},
-					{ id: "answer_custom", title: "Other", input: "text" },
+					{
+						id: "answer_custom",
+						title: "Other",
+						input: "text",
+						alternativeOnly: true,
+					},
 				],
 			},
 		});
@@ -3172,6 +3234,47 @@ describe("AcpAdapter on protocol v2", () => {
 			form: { fields: [{ input: "single" }] },
 		});
 		expect(agent.sent.some((f) => f.id === 9201)).toBe(false);
+
+		await adapter.dispose();
+	});
+
+	it("keeps the selected pdev answer when a client also sends custom text", async () => {
+		const agent = new FakeAcpAgent();
+		agent.holdPrompts = true;
+		const { adapter, events } = startAdapter(
+			agent,
+			undefined,
+			{},
+			{ defaultModeId: "bypassPermissions", clientApprovalModes: true },
+		);
+		await flush();
+		adapter.prompt([{ type: "text", text: "run" }]);
+		await flush();
+		agent.askQuestion("sess-1", "q-1");
+		await flush();
+
+		adapter.respondToApproval("approval:q-1", {
+			type: "form",
+			values: { answer: "choice-0", answer_custom: "stale custom text" },
+		});
+		await flush();
+		expect(agent.sent.find((frame) => frame.id === 9003)?.result).toEqual({
+			outcome: { outcome: "selected", optionId: "choice-0" },
+		});
+		expect(
+			itemsOf(events)
+				.filter((item) => item.id === "approval:q-1")
+				.at(-1),
+		).toMatchObject({
+			status: "answered",
+			decision: { type: "form", values: { answer: "choice-0" } },
+		});
+
+		agent.releasePrompts("end_turn");
+		await flush();
+		expect(
+			agent.sent.filter((frame) => frame.method === "session/prompt"),
+		).toHaveLength(1);
 
 		await adapter.dispose();
 	});
