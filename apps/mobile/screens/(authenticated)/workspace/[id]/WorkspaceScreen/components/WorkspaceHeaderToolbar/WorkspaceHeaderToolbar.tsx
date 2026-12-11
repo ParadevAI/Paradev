@@ -48,6 +48,11 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	return (
 		<HeaderToolbar placement="right">
+			<HeaderToolbar.Button
+				icon="add"
+				accessibilityLabel={t({ message: "New session" })}
+				onPress={() => actions.current?.newSession()}
+			/>
 			<HeaderToolbar.Menu
 				accessibilityLabel={t({ message: "Sessions" })}
 				icon="sessions"
@@ -66,12 +71,6 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 					</HeaderToolbar.MenuAction>
 				))}
 				<HeaderToolbar.MenuSection>
-					<HeaderToolbar.MenuAction
-						icon="add"
-						onPress={() => actions.current?.newSession()}
-					>
-						{t({ message: "New session" })}
-					</HeaderToolbar.MenuAction>
 					<HeaderToolbar.MenuAction
 						icon="sessions"
 						onPress={() => actions.current?.manageSessions()}

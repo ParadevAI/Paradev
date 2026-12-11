@@ -76,6 +76,10 @@ interface ChatSessionViewProps {
 	sessionId: string;
 	/** The chat whose stored copy shows until this one loads: a resumed chat's is the chat it replaced. */
 	storedSessionId: string;
+	/** A cloud box: its stored copy shows, and its wake shows no connection state. */
+	cloud: boolean;
+	/** Turning true cuts a waiting first load short. */
+	hostReady?: boolean;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
 	onLaunchEnd?: (lost: boolean) => void;
@@ -94,7 +98,6 @@ interface ChatSessionViewProps {
 		diffstat: PullRequestDiffstat | null;
 	};
 	onOpenPullRequests?: () => void;
-	afterWake?: boolean;
 	fresh?: boolean;
 	onFreshEnd?: () => void;
 }
@@ -123,7 +126,8 @@ export const ChatSessionView = forwardRef<
 		onTap,
 		pullRequestChip,
 		onOpenPullRequests,
-		afterWake = false,
+		cloud,
+		hostReady,
 		fresh = false,
 		onFreshEnd,
 	},
@@ -142,16 +146,14 @@ export const ChatSessionView = forwardRef<
 	);
 	useEffect(() => () => client.close(), [client]);
 
-	const chat = useChatSession({ client });
+	const chat = useChatSession({ client, hostReady });
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
-		workspaceId,
+		workspaceId: cloud ? workspaceId : null,
 		sessionId: storedSessionId,
 		kind: "chat",
-		fetch: false,
 	});
 	const history = useStoredHistory(stored.snapshot, chat.snapshot);
-	const wakeHides = afterWake && stored.snapshot === null;
 	const [settled, setSettled] = useState(false);
 	if (chat.connection !== "connecting" && !settled) setSettled(true);
 	const chrome = chatSessionChrome({
@@ -160,6 +162,7 @@ export const ChatSessionView = forwardRef<
 		sessionStatus: chat.snapshot.session?.status,
 		settled,
 		connection: chat.connection,
+		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
 	const shown = placeholder && showPlaceholder ? placeholder : history;
@@ -461,7 +464,6 @@ export const ChatSessionView = forwardRef<
 		drawn: listLoaded || placeholder !== undefined,
 		shown: rowsShown,
 		loading: !loaded || chat.history === "retrying" || starting,
-		afterWake: wakeHides,
 		fresh,
 	});
 	if (listLoaded && textRows.length > 0 && !loader.hidden && !rowsShown)
@@ -541,11 +543,7 @@ export const ChatSessionView = forwardRef<
 					) : null}
 				</View>
 			</ItemBodiesProvider>
-			<ChatLoadState
-				empty={loader.empty}
-				immediate={wakeHides}
-				loading={loader.loading}
-			/>
+			<ChatLoadState empty={loader.empty} loading={loader.loading} />
 			{isChatEmpty({
 				loaded,
 				history: chat.history,

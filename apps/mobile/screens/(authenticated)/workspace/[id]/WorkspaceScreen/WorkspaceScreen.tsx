@@ -187,10 +187,8 @@ import { sessionsListed } from "./utils/sessionsListed";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
 import { storedChatShown } from "./utils/storedChatShown";
-import { terminalNotice } from "./utils/terminalNotice";
 import { wakeLanded } from "./utils/wakeLanded";
 import { wakeStarts } from "./utils/wakeStarts";
-import { workspaceBody } from "./utils/workspaceBody";
 
 const NOTICE_MS = 1500;
 const WAKE_SETTLE_MS = 10_000;
@@ -752,9 +750,15 @@ export function WorkspaceScreen() {
 		workspaceId: cloud ? (id ?? null) : null,
 		sessionId: activeTerminalId,
 		kind: knownKind,
-		fetch: cloud !== null && sessionsUnknown && !launching,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
+	const waitingChat =
+		cloud !== null &&
+		sessionsUnknown &&
+		!activeIsChat &&
+		!launching &&
+		tabKind === "chat";
+	const liveChat = activeIsChat || waitingChat;
 	// Remembered here rather than in the menu handler: every route into a
 	// session ends at this value — the sessions menu, the sessions sheet, a new
 	// session's ?tab=, the fallback when the one you were on exits — and the
@@ -768,7 +772,7 @@ export function WorkspaceScreen() {
 		}
 	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
 	const storedChatFits =
-		sessionsUnknown && !activeIsChat && !hostCompatibility.incompatible;
+		sessionsUnknown && !liveChat && !hostCompatibility.incompatible;
 	const storedChatReady =
 		storedChatFits &&
 		(storedChat.snapshot !== null || (storedChat.failed && storedChat.isChat));
@@ -787,13 +791,13 @@ export function WorkspaceScreen() {
 	});
 	const showStoredChat = storedChatView === "chat";
 	const chatShown =
-		activeIsChat || showStoredChat || launching || failedCreate !== null;
+		liveChat || showStoredChat || launching || failedCreate !== null;
 	const mode = screenMode({
 		failedCreate: failedCreate !== null,
 		launching,
 		freshChat,
 		blankChat,
-		storedChat: showStoredChat,
+		storedChat: showStoredChat || waitingChat,
 		chatClosed: activeChatClosed,
 	});
 	useEffect(() => {
@@ -1407,22 +1411,10 @@ export function WorkspaceScreen() {
 		});
 	}, [connectionState, id, activeTerminalId]);
 
-	const body = workspaceBody({
-		incompatible: hostCompatibility.incompatible,
-		launch: showsLaunchView(mode) && !!id,
-		chat: activeIsChat && !!activeTerminalId && !!host && !!hostUrl && !!id,
-		storedChat: showStoredChat && !!activeTerminalId && !!id,
-		pending: storedChatView === "pending" && !sandboxUnreachable,
-		terminal: !!activeTerminalId && !!host && !!id,
-	});
-	const terminalState = terminalNotice({
-		terminalShown: body === "terminal",
-		state: connectionState,
-		afterWake: wakeSettling,
-	});
-	const bannerDescriptor = terminalState
-		? STATE_BANNERS[terminalState]
-		: undefined;
+	const bannerDescriptor =
+		cloud && connectionState !== "denied"
+			? undefined
+			: STATE_BANNERS[connectionState];
 	const banner = bannerDescriptor ? i18n._(bannerDescriptor) : undefined;
 
 	// A stopped sandbox refused everything asked of it before the wake landed.
@@ -1622,14 +1614,18 @@ export function WorkspaceScreen() {
 				/>
 			) : null}
 
-			{banner ? (
+			{banner && activeTerminalId && host && !chatShown ? (
 				<View className="bg-muted px-3 py-1.5">
 					<Text className="text-muted-foreground text-center text-xs">
 						{banner}
 					</Text>
 				</View>
 			) : null}
-			{terminalState === "error" ? (
+			{connectionState === "error" &&
+			!cloud &&
+			activeTerminalId &&
+			host &&
+			!chatShown ? (
 				<View className="bg-muted flex-row items-center justify-center gap-3 px-3 py-1.5">
 					<Text className="text-muted-foreground text-xs">
 						<Trans>Connection failed.</Trans>
@@ -1663,7 +1659,7 @@ export function WorkspaceScreen() {
 						top={headerHeight + 8}
 					/>
 				) : null}
-				{body === "incompatible" ? (
+				{hostCompatibility.incompatible ? (
 					<WorkspacePlaceholder
 						body={t({
 							message: `${host?.name ?? t({ message: "This host" })} is running host service ${hostCompatibility.hostVersion} — this app needs ${hostCompatibility.minVersion} or newer. Update ${appName} on that machine.`,
@@ -1675,7 +1671,7 @@ export function WorkspaceScreen() {
 							message: "This host needs an update",
 						})}
 					/>
-				) : body === "launch" && id ? (
+				) : showsLaunchView(mode) && id ? (
 					<StoredChatView
 						history="loaded"
 						key={failedCreate ? "failed-create" : "launch"}
@@ -1705,14 +1701,14 @@ export function WorkspaceScreen() {
 							(!failedCreate && (launchSnapshot ?? blankStart?.snapshot)) ||
 							NO_STORED_HISTORY
 						}
-						status={null}
 						workspaceId={id}
 					/>
-				) : body === "chat" && activeTerminalId && host && hostUrl && id ? (
+				) : liveChat && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
+						cloud={cloud !== null}
 						fresh={params.fresh === activeTerminalId}
 						onFreshEnd={endFresh}
-						afterWake={wakeSettling && !storedChatOf[activeTerminalId]}
+						hostReady={cloud ? terminalsReady && !terminalsFailed : undefined}
 						holdPendingPrompts={activeChatClosed}
 						onLaunchEnd={endLaunch}
 						placeholder={
@@ -1734,7 +1730,7 @@ export function WorkspaceScreen() {
 						sessionId={activeTerminalId}
 						workspaceId={id}
 					/>
-				) : body === "stored-chat" && activeTerminalId && id ? (
+				) : showStoredChat && activeTerminalId && id ? (
 					<StoredChatView
 						history={
 							!storedChat.failed
@@ -1745,10 +1741,6 @@ export function WorkspaceScreen() {
 						}
 						hostUrl={hostUrl ?? undefined}
 						key={activeTerminalId}
-						onRetry={() => {
-							retrySandbox();
-							invalidateTerminals();
-						}}
 						onRetryHistory={storedChat.retry}
 						onTap={dismissComposer}
 						loading={
@@ -1760,16 +1752,11 @@ export function WorkspaceScreen() {
 						}
 						pendingPrompts={pendingPrompts}
 						snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
-						status={
-							sandboxUnreachable || (!sandboxWaking && terminalsFailed)
-								? "reconnecting"
-								: null
-						}
 						workspaceId={id}
 					/>
-				) : body === "pending" ? (
+				) : storedChatView === "pending" && !sandboxUnreachable ? (
 					<WorkspaceWaitState />
-				) : body === "terminal" && activeTerminalId && host && id ? (
+				) : activeTerminalId && host && id ? (
 					<>
 						<TerminalWebView
 							ref={terminalRef}
@@ -1887,7 +1874,9 @@ export function WorkspaceScreen() {
 					workspaceId={id}
 					allowAttachments={activeRow?.agentId != null}
 					slashCommands={slashCommands}
-					quickKeysAction={body === "terminal" ? pullRequestAction : undefined}
+					quickKeysAction={
+						chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
+					}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1899,7 +1888,9 @@ export function WorkspaceScreen() {
 					selectActive={select.active}
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
-						body !== "terminal" ||
+						chatShown ||
+						showsLaunchView(mode) ||
+						(cloud !== null && sessionsUnknown) ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}

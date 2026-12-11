@@ -17,9 +17,7 @@ import {
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { ChatNotice } from "./components/ChatNotice";
-import { ConnectionPill } from "./components/ConnectionPill";
 
-const PILL_SPACE = 46;
 const ignore = () => {};
 
 export function StoredChatView({
@@ -27,11 +25,9 @@ export function StoredChatView({
 	hostUrl,
 	snapshot,
 	pendingPrompts,
-	status,
 	history,
 	loading,
 	notice,
-	onRetry,
 	onRetryHistory,
 	onTap,
 	onRefresh,
@@ -42,7 +38,6 @@ export function StoredChatView({
 	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "reconnecting" | null;
 	history: "loaded" | "failed" | "retrying";
 	loading: boolean;
 	notice?: {
@@ -51,7 +46,6 @@ export function StoredChatView({
 		retrying?: boolean;
 		onRetry?: () => void;
 	};
-	onRetry?: () => void;
 	onRetryHistory: () => void;
 	onTap?: () => void;
 	onRefresh?: () => void;
@@ -69,10 +63,6 @@ export function StoredChatView({
 		workspaceId,
 	);
 	const harness = snapshot.session?.harness;
-	const pill =
-		status === "reconnecting"
-			? { label: t({ message: "Reconnecting…" }) }
-			: null;
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
@@ -94,18 +84,11 @@ export function StoredChatView({
 
 	return (
 		<View className="flex-1">
-			{pill ? (
-				<ConnectionPill
-					label={pill.label}
-					onRetry={onRetry}
-					top={headerHeight + 8}
-				/>
-			) : null}
 			<ItemBodiesProvider requestItemBodies={ignore}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
-							paddingTop: headerHeight + 16 + (pill ? PILL_SPACE : 0),
+							paddingTop: headerHeight + 16,
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}

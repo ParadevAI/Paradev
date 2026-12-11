@@ -3,17 +3,15 @@ export function chatLoader({
 	drawn,
 	shown,
 	loading,
-	afterWake,
 	fresh = false,
 }: {
 	rows: number;
 	drawn: boolean;
 	shown: boolean;
 	loading: boolean;
-	afterWake: boolean;
 	fresh?: boolean;
 }): { hidden: boolean; empty: boolean; loading: boolean } {
-	const hidden = rows > 0 && (!drawn || (afterWake && loading && !shown));
+	const hidden = rows > 0 && !drawn;
 	return {
 		hidden,
 		empty: rows === 0 || hidden,

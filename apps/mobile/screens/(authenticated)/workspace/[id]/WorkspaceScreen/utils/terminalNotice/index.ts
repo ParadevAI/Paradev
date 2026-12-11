@@ -1,1 +1,0 @@
-export { terminalNotice } from "./terminalNotice";
