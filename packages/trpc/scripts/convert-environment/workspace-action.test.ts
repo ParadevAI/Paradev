@@ -15,23 +15,23 @@ const BOX = {
 };
 const MOVABLE: WorkspaceActionInput = {
 	status: "asleep",
+	failureReason: null,
 	version: 1,
 	region: "iad1",
 	regionHasDrives: true,
 	box: BOX,
 };
+const GONE = { status: "failed", failureReason: "sandbox_gone" };
 
 test.each([
 	[{}, "MOVE"],
 	[{ version: 2 }, "SKIP"],
 	[{ status: "awake" }, "REFUSE"],
-	[{ status: "failed" }, "MOVE"],
-	[{ status: "failed", box: null }, "REFUSE"],
-	[{ status: "failed", box: { ...BOX, status: "running" } }, "REFUSE"],
-	[
-		{ status: "failed", box: { ...BOX, snapshotExpired: "2026-11-19" } },
-		"REFUSE",
-	],
+	[{ ...GONE }, "MOVE"],
+	[{ status: "failed", failureReason: "create_failed" }, "REFUSE"],
+	[{ ...GONE, box: null }, "REFUSE"],
+	[{ ...GONE, box: { ...BOX, status: "running" } }, "REFUSE"],
+	[{ ...GONE, box: { ...BOX, snapshotExpired: "2026-11-19" } }, "REFUSE"],
 	[{ regionHasDrives: false }, "REFUSE"],
 	[{ box: null }, "REFUSE"],
 	[{ box: { ...BOX, persistent: false } }, "REFUSE"],

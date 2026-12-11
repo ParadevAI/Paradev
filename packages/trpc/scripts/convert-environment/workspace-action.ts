@@ -1,5 +1,6 @@
 export interface WorkspaceActionInput {
 	status: string;
+	failureReason: string | null;
 	version: number;
 	region: string;
 	regionHasDrives: boolean;
@@ -30,8 +31,10 @@ export function savedBoxProblem(box: SavedBox | null): string | null {
 export function decideWorkspaceAction(input: WorkspaceActionInput) {
 	const { box } = input;
 	const problem = savedBoxProblem(box);
-	// A stale failure, such as sandbox_gone, over a saved box that can still wake.
-	const wakeableFailed = input.status === "failed" && problem === null;
+	const wakeableFailed =
+		input.status === "failed" &&
+		input.failureReason === "sandbox_gone" &&
+		problem === null;
 	const rules: [boolean, "SKIP" | "REFUSE", string][] = [
 		[input.version >= 2, "SKIP", "already on a drive"],
 		[

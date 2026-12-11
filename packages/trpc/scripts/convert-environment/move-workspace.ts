@@ -22,6 +22,7 @@ import {
 } from "@superset/shared/sandbox/contract";
 import { Drive, Sandbox, type SandboxRegion, Snapshot } from "@vercel/sandbox";
 import { and, count, eq, gt, isNull } from "drizzle-orm";
+import { nudge } from "../../src/lib/realtime";
 import { regionHasDrives } from "../../src/lib/sandbox/overlay-root";
 import { findDrive } from "../../src/lib/sandbox/vercel";
 import { nextSandboxNameFor } from "../../src/router/cloud-workspace/provision";
@@ -416,7 +417,8 @@ async function move(id: string): Promise<number> {
 				const switched = await run.record(drive, () =>
 					switchToDrive(row, { box: nextBox, drive }),
 				);
-				if (!switched) {
+				if (switched) nudge(row.organizationId, "cloud_workspaces");
+				else {
 					changed = "the row changed";
 					await box.update({ tags });
 				}
