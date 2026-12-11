@@ -672,6 +672,7 @@ test("root's npm cache follows today's image instead of holding", () => {
 	expect(report.conflicts).toEqual([]);
 	expect(upper).not.toContain("root/.npm/_cacache");
 	expect(upper).not.toContain("root/.npm/_logs");
+});
 
 test("an image with no account files at all merges as empty, and the golden's users are expected", () => {
 	const { report, merged, accounts } = fixture(
