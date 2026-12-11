@@ -113,7 +113,6 @@ let goldens: Array<{
 let deleteFails: Set<string>;
 let deleteRefused: boolean;
 let goldensDeleted: string[];
-let overlayRoot: boolean;
 let drivesDeleted: string[];
 let driveStaysAttached: boolean;
 
@@ -319,7 +318,7 @@ stub(repositories, {
 stub(repoHooks, {
 	environmentHooks: async () => ({ install: { commands: ["bun install"] } }),
 });
-stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
+stub(featureFlags, { organizationFlagEnabled: async () => false });
 stub(resolveEnvironmentModule, { resolveEnvironment: async () => null });
 stub(credentials, {
 	deriveSandboxCredentials: async () => ({
@@ -402,7 +401,6 @@ beforeEach(() => {
 	deleteFails = new Set();
 	deleteRefused = false;
 	goldensDeleted = [];
-	overlayRoot = false;
 	currentTpl = null;
 	drives.length = 0;
 	drivesDeleted = [];
@@ -554,7 +552,7 @@ describe("environmentBuildWorkflow", () => {
 		expect(build.kind).toBe("incremental");
 	});
 
-	describe("a version-2 environment, with the flag off", () => {
+	describe("a version-2 environment", () => {
 		const TEMPLATE = "tpl-00000000-00000000-sfo1";
 		beforeEach(() => {
 			environment = { ...environment, region: "sfo1", version: 2 };
@@ -670,8 +668,7 @@ describe("environmentBuildWorkflow", () => {
 			expect(activatedAt).toBeLessThanOrEqual(1_000_000 + BUILD_LIMIT_MS);
 		});
 
-		test("a version-1 environment makes no template, with the flag on", async () => {
-			overlayRoot = true;
+		test("a version-1 environment makes no template", async () => {
 			environment = { ...environment, version: 1 };
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(calls).not.toContain("layout");
