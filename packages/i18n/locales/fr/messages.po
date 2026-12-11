@@ -14496,11 +14496,11 @@ msgstr "sur {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "sur {total} portes F3 et F4"
 
-msgid "of all tokens"
-msgstr "de tous les tokens"
-
 msgid "of calls on people's own accounts"
 msgstr "des appels sur les comptes personnels"
+
+msgid "of input tokens"
+msgstr "des tokens d'entrée"
 
 msgid "Off"
 msgstr "Désactivée"
@@ -21532,6 +21532,9 @@ msgstr "Ce point de terminaison n'est pas autorisé."
 
 msgid "That handle is taken."
 msgstr "Ce pseudo est déjà pris."
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Cet identifiant d'hôte est réservé aux espaces de travail cloud."
 
 msgid "That invitation is no longer pending"
 msgstr "Cette invitation n’est plus en attente"

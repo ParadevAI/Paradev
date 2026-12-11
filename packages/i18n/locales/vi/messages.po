@@ -14496,11 +14496,11 @@ msgstr "trong {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "trong {total} cổng F3 và F4"
 
-msgid "of all tokens"
-msgstr "trên tổng số token"
-
 msgid "of calls on people's own accounts"
 msgstr "lượt gọi trên tài khoản riêng của mọi người"
+
+msgid "of input tokens"
+msgstr "trên số token đầu vào"
 
 msgid "Off"
 msgstr "Tắt"
@@ -21532,6 +21532,9 @@ msgstr "Endpoint đó không được phép."
 
 msgid "That handle is taken."
 msgstr "Tên định danh đó đã có người dùng."
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "ID host này được dành riêng cho workspace cloud."
 
 msgid "That invitation is no longer pending"
 msgstr "Lời mời đó không còn đang chờ"

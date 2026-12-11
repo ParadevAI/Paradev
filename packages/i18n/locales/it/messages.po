@@ -14496,11 +14496,11 @@ msgstr "su {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "su {total} gate F3 e F4"
 
-msgid "of all tokens"
-msgstr "di tutti i token"
-
 msgid "of calls on people's own accounts"
 msgstr "delle chiamate su account personali"
+
+msgid "of input tokens"
+msgstr "dei token di input"
 
 msgid "Off"
 msgstr "Off"
@@ -21532,6 +21532,9 @@ msgstr "Questo endpoint non è consentito."
 
 msgid "That handle is taken."
 msgstr "Questo handle è già in uso."
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Questo ID host è riservato ai workspace cloud."
 
 msgid "That invitation is no longer pending"
 msgstr "Questo invito non è più in attesa"

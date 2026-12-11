@@ -14496,11 +14496,11 @@ msgstr "из {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "из {total} шлюзов F3 и F4"
 
-msgid "of all tokens"
-msgstr "от всех токенов"
-
 msgid "of calls on people's own accounts"
 msgstr "вызовов на собственных аккаунтах участников"
+
+msgid "of input tokens"
+msgstr "от входных токенов"
 
 msgid "Off"
 msgstr "Выкл."
@@ -21532,6 +21532,9 @@ msgstr "Эта конечная точка не разрешена."
 
 msgid "That handle is taken."
 msgstr "Этот ник занят."
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Этот идентификатор хоста зарезервирован для облачных рабочих областей."
 
 msgid "That invitation is no longer pending"
 msgstr "Это приглашение больше не ожидает ответа"

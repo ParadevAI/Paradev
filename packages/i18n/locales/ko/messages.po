@@ -14496,11 +14496,11 @@ msgstr "{total}명 중"
 msgid "of {total} F3 and F4 gates"
 msgstr "총 {total}개 F3·F4 관문 중"
 
-msgid "of all tokens"
-msgstr "전체 토큰 대비"
-
 msgid "of calls on people's own accounts"
 msgstr "의 호출이 개인 계정 사용"
+
+msgid "of input tokens"
+msgstr "입력 토큰 대비"
 
 msgid "Off"
 msgstr "끔"
@@ -21532,6 +21532,9 @@ msgstr "해당 엔드포인트는 허용되지 않습니다."
 
 msgid "That handle is taken."
 msgstr "이미 사용 중인 핸들입니다."
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "이 호스트 ID는 클라우드 워크스페이스용으로 예약되어 있습니다."
 
 msgid "That invitation is no longer pending"
 msgstr "더 이상 대기 중인 초대가 아닙니다"

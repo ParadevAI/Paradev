@@ -788,6 +788,12 @@ export const serverErrorMessages: Record<
 				message: "Rate limit exceeded.",
 			}),
 		),
+	"serverError.leaderboard.hostIdReservedForCloudWorkspaces": () =>
+		i18n._(
+			msg({
+				message: "That host id is reserved for cloud workspaces.",
+			}),
+		),
 	"serverError.leaderboard.thatHandleIsTaken": () =>
 		i18n._(
 			msg({

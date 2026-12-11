@@ -14490,11 +14490,11 @@ msgstr "з {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "з {total} порогів F3 і F4"
 
-msgid "of all tokens"
-msgstr "від усіх токенів"
-
 msgid "of calls on people's own accounts"
 msgstr "викликів на власних облікових записах учасників"
+
+msgid "of input tokens"
+msgstr "від вхідних токенів"
 
 msgid "Off"
 msgstr "Вимкнено"
@@ -21526,6 +21526,9 @@ msgstr "Цей ендпоінт не дозволено."
 
 msgid "That handle is taken."
 msgstr "Цей нікнейм уже зайнятий."
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Цей ідентифікатор хоста зарезервовано для хмарних робочих просторів."
 
 msgid "That invitation is no longer pending"
 msgstr "Це запрошення вже не очікує відповіді"

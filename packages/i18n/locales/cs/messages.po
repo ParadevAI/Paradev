@@ -14496,11 +14496,11 @@ msgstr "z {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "z {total} bran F3 a F4"
 
-msgid "of all tokens"
-msgstr "ze všech tokenů"
-
 msgid "of calls on people's own accounts"
 msgstr "volání na vlastních účtech lidí"
+
+msgid "of input tokens"
+msgstr "ze vstupních tokenů"
 
 msgid "Off"
 msgstr "Vypnuto"
@@ -21532,6 +21532,9 @@ msgstr "Tento koncový bod není povolen."
 
 msgid "That handle is taken."
 msgstr "Tato přezdívka je obsazená."
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Toto ID hostitele je vyhrazeno pro cloudové pracovní prostory."
 
 msgid "That invitation is no longer pending"
 msgstr "Tato pozvánka už nečeká na přijetí"

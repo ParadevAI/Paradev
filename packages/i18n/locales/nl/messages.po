@@ -14496,11 +14496,11 @@ msgstr "van {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "van {total} F3- en F4-drempels"
 
-msgid "of all tokens"
-msgstr "van alle tokens"
-
 msgid "of calls on people's own accounts"
 msgstr "van de aanroepen op eigen accounts van mensen"
+
+msgid "of input tokens"
+msgstr "van de invoertokens"
 
 msgid "Off"
 msgstr "Uit"
@@ -21532,6 +21532,9 @@ msgstr "Dat endpoint is niet toegestaan."
 
 msgid "That handle is taken."
 msgstr "Die handle is al bezet."
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Deze host-ID is gereserveerd voor cloudwerkruimtes."
 
 msgid "That invitation is no longer pending"
 msgstr "Die uitnodiging staat niet meer open"

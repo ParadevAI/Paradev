@@ -14496,11 +14496,11 @@ msgstr "共{total}名"
 msgid "of {total} F3 and F4 gates"
 msgstr "共{total}项F3和F4关卡"
 
-msgid "of all tokens"
-msgstr "占全部token"
-
 msgid "of calls on people's own accounts"
 msgstr "的调用使用个人自有账户"
+
+msgid "of input tokens"
+msgstr "占输入token"
 
 msgid "Off"
 msgstr "关闭"
@@ -21532,6 +21532,9 @@ msgstr "该端点不被允许。"
 
 msgid "That handle is taken."
 msgstr "该用户名已被占用。"
+
+msgid "That host id is reserved for cloud workspaces."
+msgstr "该主机 ID 已保留给云端工作区。"
 
 msgid "That invitation is no longer pending"
 msgstr "该邀请已不再处于待处理状态"

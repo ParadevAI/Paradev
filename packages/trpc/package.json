@@ -104,6 +104,10 @@
 			"types": "./src/router/leaderboard/schema.ts",
 			"default": "./src/router/leaderboard/schema.ts"
 		},
+		"./leaderboard-publish-batches": {
+			"types": "./src/router/leaderboard/publish-batches.ts",
+			"default": "./src/router/leaderboard/publish-batches.ts"
+		},
 		"./leaderboard-periods": {
 			"types": "./src/router/leaderboard/periods.ts",
 			"default": "./src/router/leaderboard/periods.ts"
