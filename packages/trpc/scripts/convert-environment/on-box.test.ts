@@ -243,4 +243,9 @@ test("check.sh verify lists an executable that links into /tmp as not carried, n
 	expect(executables(`${exe}\n${gone}\n${intoTmp}\n`)).toBe(
 		`CHECK executables FAIL 1/2 missing ${gone}, not carried (links into /tmp): ${intoTmp}`,
 	);
+	const outOfTmp = join(at, "escapes");
+	fs.symlinkSync(`/tmp/..${at}/gone-exe`, outOfTmp);
+	expect(executables(`${exe}\n${outOfTmp}\n`)).toBe(
+		`CHECK executables FAIL 1/2 missing ${outOfTmp}`,
+	);
 });
