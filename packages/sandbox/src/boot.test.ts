@@ -716,18 +716,34 @@ ${quiesce.replace(". /etc/superset/contract.sh", "").replaceAll("/run/", `${dir}
 
 	test("a new freeze stops the old watchdog by what it runs, never a process at a stale pid", async () => {
 		const dir = box();
-		const stranger = Bun.spawn(["sleep", "30"]);
+		const quiet = {
+			stdin: "ignore",
+			stdout: "ignore",
+			stderr: "ignore",
+		} as const;
+		const running = (pid: number) =>
+			spawnSync("ps", ["-o", "stat=", "-p", `${pid}`], { encoding: "utf8" })
+				.stdout.trim()
+				.replace(/^Z.*/, "");
+		const stranger = Bun.spawn(["sleep", "30"], quiet);
 		writeFileSync(join(dir, "superset-quiesce.watchdog"), `${stranger.pid}\n`);
 		const old = join(dir, "superset-quiesce");
 		writeFileSync(old, "sleep 30\n");
-		const watchdog = Bun.spawn(["bash", old, "__watchdog"]);
-		await Bun.sleep(100);
-		run(dir, "freeze");
-		await Promise.race([stranger.exited, Bun.sleep(300)]);
-		expect(stranger.signalCode).toBeNull();
-		await watchdog.exited;
-		expect(watchdog.signalCode).toBe("SIGTERM");
-		stranger.kill();
+		const watchdog = Bun.spawn(["bash", old, "__watchdog"], quiet);
+		try {
+			await Bun.sleep(100);
+			expect(running(stranger.pid)).not.toBe("");
+			expect(running(watchdog.pid)).not.toBe("");
+			run(dir, "freeze");
+			await Bun.sleep(300);
+			expect(running(stranger.pid)).not.toBe("");
+			expect(stranger.signalCode).toBeNull();
+			await watchdog.exited;
+			expect(watchdog.signalCode).toBe("SIGTERM");
+		} finally {
+			stranger.kill();
+			watchdog.kill();
+		}
 	});
 
 	test("a freeze that fails halfway thaws what it froze and fails", () => {
