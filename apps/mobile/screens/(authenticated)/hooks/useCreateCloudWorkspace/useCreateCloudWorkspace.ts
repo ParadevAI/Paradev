@@ -25,12 +25,12 @@ import { recordUpgradeIntent, useUpgrade } from "@/lib/upgrade";
 import { userSettingsQuery } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import { useAppReviewStore } from "@/screens/(authenticated)/stores/appReviewStore";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
-import { knownAcpChatEnabled } from "@/screens/(authenticated)/utils/knownAcpChatEnabled";
 import { dropLaunch } from "@/screens/(authenticated)/workspace/[id]/WorkspaceScreen/utils/pendingLaunch";
 import {
 	afterFailedCreate,
 	attemptCloudCreate,
 } from "./utils/attemptCloudCreate";
+import { knownAcpChatEnabled } from "./utils/knownAcpChatEnabled";
 import { provisioningRow } from "./utils/provisioningRow";
 
 interface CreateCloudWorkspaceArgs extends CloudCreateRequest {
