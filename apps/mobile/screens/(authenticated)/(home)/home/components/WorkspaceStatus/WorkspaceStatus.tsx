@@ -60,7 +60,7 @@ export function WorkspaceStatus({
 	if (attention === "working") {
 		return (
 			<View accessibilityLabel={attentionLabel("working")}>
-				<WaveSpinner color="#f59e0b" />
+				<WaveSpinner color={theme.foreground} />
 			</View>
 		);
 	}
