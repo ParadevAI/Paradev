@@ -575,7 +575,7 @@ export function WorkspaceScreen() {
 		setDraftAttachmentHome(workspaceDraftKey(id), cloud ? "cloud" : "host");
 	}, [id, isResolving, host, cloud]);
 	const { renameWorkspace, deleteWorkspace, copyId, copyLink, shareWorkspace } =
-		useWorkspaceHeaderActions(workspace, host);
+		useWorkspaceHeaderActions(workspace, host, cloud);
 	const pinned = usePinnedWorkspacesStore((state) =>
 		id ? id in state.pinnedAt : false,
 	);
