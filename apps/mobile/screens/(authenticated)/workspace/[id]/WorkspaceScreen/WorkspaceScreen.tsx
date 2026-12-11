@@ -187,8 +187,10 @@ import { sessionsListed } from "./utils/sessionsListed";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
 import { storedChatShown } from "./utils/storedChatShown";
+import { terminalNotice } from "./utils/terminalNotice";
 import { wakeLanded } from "./utils/wakeLanded";
 import { wakeStarts } from "./utils/wakeStarts";
+import { workspaceBody } from "./utils/workspaceBody";
 
 const NOTICE_MS = 1500;
 const WAKE_SETTLE_MS = 10_000;
@@ -1405,7 +1407,22 @@ export function WorkspaceScreen() {
 		});
 	}, [connectionState, id, activeTerminalId]);
 
-	const bannerDescriptor = STATE_BANNERS[connectionState];
+	const body = workspaceBody({
+		incompatible: hostCompatibility.incompatible,
+		launch: showsLaunchView(mode) && !!id,
+		chat: activeIsChat && !!activeTerminalId && !!host && !!hostUrl && !!id,
+		storedChat: showStoredChat && !!activeTerminalId && !!id,
+		pending: storedChatView === "pending" && !sandboxUnreachable,
+		terminal: !!activeTerminalId && !!host && !!id,
+	});
+	const terminalState = terminalNotice({
+		terminalShown: body === "terminal",
+		state: connectionState,
+		afterWake: wakeSettling,
+	});
+	const bannerDescriptor = terminalState
+		? STATE_BANNERS[terminalState]
+		: undefined;
 	const banner = bannerDescriptor ? i18n._(bannerDescriptor) : undefined;
 
 	// A stopped sandbox refused everything asked of it before the wake landed.
@@ -1605,14 +1622,14 @@ export function WorkspaceScreen() {
 				/>
 			) : null}
 
-			{banner && activeTerminalId && host && !chatShown ? (
+			{banner ? (
 				<View className="bg-muted px-3 py-1.5">
 					<Text className="text-muted-foreground text-center text-xs">
 						{banner}
 					</Text>
 				</View>
 			) : null}
-			{connectionState === "error" && activeTerminalId && host && !chatShown ? (
+			{terminalState === "error" ? (
 				<View className="bg-muted flex-row items-center justify-center gap-3 px-3 py-1.5">
 					<Text className="text-muted-foreground text-xs">
 						<Trans>Connection failed.</Trans>
@@ -1646,7 +1663,7 @@ export function WorkspaceScreen() {
 						top={headerHeight + 8}
 					/>
 				) : null}
-				{hostCompatibility.incompatible ? (
+				{body === "incompatible" ? (
 					<WorkspacePlaceholder
 						body={t({
 							message: `${host?.name ?? t({ message: "This host" })} is running host service ${hostCompatibility.hostVersion} — this app needs ${hostCompatibility.minVersion} or newer. Update ${appName} on that machine.`,
@@ -1658,7 +1675,7 @@ export function WorkspaceScreen() {
 							message: "This host needs an update",
 						})}
 					/>
-				) : showsLaunchView(mode) && id ? (
+				) : body === "launch" && id ? (
 					<StoredChatView
 						history="loaded"
 						key={failedCreate ? "failed-create" : "launch"}
@@ -1691,7 +1708,7 @@ export function WorkspaceScreen() {
 						status={null}
 						workspaceId={id}
 					/>
-				) : activeIsChat && activeTerminalId && host && hostUrl && id ? (
+				) : body === "chat" && activeTerminalId && host && hostUrl && id ? (
 					<ChatSessionView
 						fresh={params.fresh === activeTerminalId}
 						onFreshEnd={endFresh}
@@ -1717,7 +1734,7 @@ export function WorkspaceScreen() {
 						sessionId={activeTerminalId}
 						workspaceId={id}
 					/>
-				) : showStoredChat && activeTerminalId && id ? (
+				) : body === "stored-chat" && activeTerminalId && id ? (
 					<StoredChatView
 						history={
 							!storedChat.failed
@@ -1750,9 +1767,9 @@ export function WorkspaceScreen() {
 						}
 						workspaceId={id}
 					/>
-				) : storedChatView === "pending" && !sandboxUnreachable ? (
+				) : body === "pending" ? (
 					<WorkspaceWaitState />
-				) : activeTerminalId && host && id ? (
+				) : body === "terminal" && activeTerminalId && host && id ? (
 					<>
 						<TerminalWebView
 							ref={terminalRef}
@@ -1870,9 +1887,7 @@ export function WorkspaceScreen() {
 					workspaceId={id}
 					allowAttachments={activeRow?.agentId != null}
 					slashCommands={slashCommands}
-					quickKeysAction={
-						chatShown || showsLaunchView(mode) ? undefined : pullRequestAction
-					}
+					quickKeysAction={body === "terminal" ? pullRequestAction : undefined}
 					onQuickKeysActionPress={openPullRequests}
 					attachmentTarget={attachmentTarget}
 					onActiveChange={setComposerActive}
@@ -1884,8 +1899,7 @@ export function WorkspaceScreen() {
 					selectActive={select.active}
 					selectHasSelection={select.hasSelection}
 					hideQuickKeys={
-						chatShown ||
-						showsLaunchView(mode) ||
+						body !== "terminal" ||
 						(typingInTerminal !== null && typingInTerminal === activeTerminalId)
 					}
 					sendsAttachments={chatShown}

@@ -151,6 +151,7 @@ export const ChatSessionView = forwardRef<
 		fetch: false,
 	});
 	const history = useStoredHistory(stored.snapshot, chat.snapshot);
+	const wakeHides = afterWake && stored.snapshot === null;
 	const [settled, setSettled] = useState(false);
 	if (chat.connection !== "connecting" && !settled) setSettled(true);
 	const chrome = chatSessionChrome({
@@ -460,7 +461,7 @@ export const ChatSessionView = forwardRef<
 		drawn: listLoaded || placeholder !== undefined,
 		shown: rowsShown,
 		loading: !loaded || chat.history === "retrying" || starting,
-		afterWake,
+		afterWake: wakeHides,
 		fresh,
 	});
 	if (listLoaded && textRows.length > 0 && !loader.hidden && !rowsShown)
@@ -542,7 +543,7 @@ export const ChatSessionView = forwardRef<
 			</ItemBodiesProvider>
 			<ChatLoadState
 				empty={loader.empty}
-				immediate={afterWake}
+				immediate={wakeHides}
 				loading={loader.loading}
 			/>
 			{isChatEmpty({
