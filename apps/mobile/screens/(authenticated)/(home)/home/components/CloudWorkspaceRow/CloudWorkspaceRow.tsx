@@ -16,7 +16,11 @@ import { cloudRowAttention, isCloudRowUnread } from "../../utils/rowAttention";
 import { WorkspaceRowFrame } from "../WorkspaceRowFrame";
 import { WorkspaceStatus } from "../WorkspaceStatus";
 import { ArchivedCloudRowMenu } from "./components/ArchivedCloudRowMenu";
-import { CloudStateGlyph, cloudGlyphState } from "./components/CloudStateGlyph";
+import {
+	CloudStateGlyph,
+	cloudGlyphState,
+	useCloudGlyphLabel,
+} from "./components/CloudStateGlyph";
 import { CloudWorkspaceRowMenu } from "./components/CloudWorkspaceRowMenu";
 import { UnarchiveButton } from "./components/UnarchiveButton";
 import { useIsSandboxWaking } from "./hooks/useIsSandboxWaking";
@@ -87,6 +91,7 @@ export function CloudWorkspaceRow({
 			? t({ message: "Sandbox stopped responding" })
 			: null;
 	const name = row.name || t({ message: "Untitled workspace" });
+	const glyphLabel = useCloudGlyphLabel();
 	const glyphState = cloudGlyphState(row.status, useIsSandboxWaking(row.id));
 
 	const body = (
@@ -149,6 +154,7 @@ export function CloudWorkspaceRow({
 				provisioning
 					? t({ message: "Creating the sandbox" })
 					: (failedLabel ?? (attention ? attentionLabel(attention) : null)),
+				glyphState ? glyphLabel(glyphState) : null,
 				prStatus && pullRequest && !archived
 					? t({ message: `Pull request #${pullRequest.number}` })
 					: null,

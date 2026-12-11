@@ -1,4 +1,3 @@
-import { useLingui } from "@lingui/react/macro";
 import { useEffect } from "react";
 import { View } from "react-native";
 import Animated, {
@@ -10,13 +9,14 @@ import Animated, {
 } from "react-native-reanimated";
 import { Icon } from "@/components/ui/icon";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
+import { useCloudGlyphLabel } from "./hooks/useCloudGlyphLabel";
 import type { CloudGlyphState } from "./utils/cloudGlyphState";
 
 const ASLEEP_DASH = "2.8 2.5";
 
 /** The cloud mark after a cloud row's name: solid awake, dashed asleep, pulsing while it wakes. */
 export function CloudStateGlyph({ state }: { state: CloudGlyphState }) {
-	const { t } = useLingui();
+	const label = useCloudGlyphLabel();
 	const opacity = useSharedValue(1);
 	const waking = state === "waking";
 
@@ -35,13 +35,7 @@ export function CloudStateGlyph({ state }: { state: CloudGlyphState }) {
 	return (
 		<View
 			accessible
-			accessibilityLabel={
-				state === "asleep"
-					? t({ message: "Cloud workspace: asleep" })
-					: waking
-						? t({ message: "Cloud workspace: waking" })
-						: t({ message: "Cloud workspace" })
-			}
+			accessibilityLabel={label(state)}
 			className={state === "asleep" ? "opacity-50" : undefined}
 		>
 			<Animated.View style={pulse}>

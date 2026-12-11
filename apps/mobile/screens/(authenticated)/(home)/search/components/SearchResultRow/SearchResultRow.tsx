@@ -37,7 +37,7 @@ export function SearchResultRow({
 							className="text-muted-foreground max-w-[40%] text-[12px]"
 							numberOfLines={1}
 						>
-							{placeName}
+							{placeDetail({ placeName, projectName })}
 						</Text>
 					}
 					status={<WorkspaceStatus attention={attention} creating={creating} />}

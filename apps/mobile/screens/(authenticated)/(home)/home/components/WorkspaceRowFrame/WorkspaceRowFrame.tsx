@@ -72,6 +72,16 @@ export function WorkspaceRowFrame({
 			accessibilityState={{ disabled }}
 			accessibilityRole="button"
 			accessibilityLabel={accessibilityLabel}
+			accessibilityActions={
+				pullRequest
+					? [{ name: "openPullRequest", label: pullRequest.label }]
+					: undefined
+			}
+			onAccessibilityAction={(event) => {
+				if (event.nativeEvent.actionName === "openPullRequest") {
+					pullRequest?.onPress();
+				}
+			}}
 			ph-label={phLabel}
 		>
 			{bar && inGroup ? <GroupBar span={bar} /> : null}
