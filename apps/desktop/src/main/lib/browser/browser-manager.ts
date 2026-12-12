@@ -892,13 +892,13 @@ class BrowserManager extends EventEmitter {
 		this.emit("agent-active", { paneIds: this.getAgentActivePaneIds() });
 	}
 
-	navigate(paneId: string, url: string, workspaceId?: string): void {
+	navigate(paneId: string, url: string, workspaceId?: string): Promise<void> {
 		// Resolve first: a disallowed scheme throws here rather than silently
 		// becoming a web search, so the caller gets a clear error.
 		const resolved = resolveGuestUrl(url);
 		const wc = this.getWebContents(paneId, workspaceId);
 		if (!wc) throw new Error(`No webContents for pane ${paneId}`);
-		wc.loadURL(resolved);
+		return wc.loadURL(resolved);
 	}
 
 	async screenshot(
