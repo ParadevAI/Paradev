@@ -4,32 +4,26 @@ import { ActivityIndicator, Pressable, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 
-/** A cloud workspace that will not start, over the workspace: billing refused it, or its wake failed. */
+/** A strip along the workspace's bottom edge, as on desktop: billing refused the cloud workspace, or its wake failed. */
 export function CloudWorkspaceBanner({
 	message,
-	top,
 	retrying,
 	onRetry,
 	onManagePlan,
 }: {
 	message: string;
-	top: number;
 	retrying: boolean;
 	onRetry: () => void;
 	onManagePlan?: () => void;
 }) {
 	return (
-		<View
-			className="absolute inset-x-0 z-20 px-4"
-			pointerEvents="box-none"
-			style={{ top }}
-		>
-			<View className="bg-popover border-border gap-2.5 rounded-xl border p-3 shadow-md">
+		<View className="bg-background border-border border-t px-4 py-2.5">
+			<View className="gap-2.5">
 				<View className="flex-row items-start gap-2">
 					<Icon as={CloudOff} className="text-destructive mt-0.5 size-4" />
 					<Text
 						accessibilityLiveRegion="polite"
-						className="text-popover-foreground flex-1 text-sm"
+						className="text-foreground flex-1 text-sm"
 					>
 						{message}
 					</Text>
