@@ -1,10 +1,12 @@
 import { expect, test } from "bun:test";
+import type { StoredLaunch } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import {
 	CHAT_START_LIMIT_MS,
 	chatStart,
-	chatStartSettled,
 	releaseChatStart,
+	runningLaunch,
 	startChat,
+	startOutlived,
 } from "./chatStarts";
 
 const immediate = (callback: () => void, delayMs: number) => {
@@ -87,19 +89,25 @@ test("a start its screen leaves keeps running, and is forgotten once it settles"
 	expect(chatStart("terminal-4")).toBeNull();
 });
 
-test("a start that answers before its screen saves the tab is settled", async () => {
+test("a launch left mid-start fails on reopen once its limit has passed since the first tap", () => {
+	expect(startOutlived(1_000, 1_000 + CHAT_START_LIMIT_MS - 1)).toBe(false);
+	expect(startOutlived(1_000, 1_000 + CHAT_START_LIMIT_MS)).toBe(true);
+});
+
+test("a launch that answers before its screen saves the tab is no longer running", async () => {
+	const launch = { launchId: "terminal-5" } as StoredLaunch;
 	let answer = (_sessionId: string) => {};
 	const started = startChat(
-		"terminal-4",
+		"terminal-5",
 		() =>
 			new Promise<string>((resolve) => {
 				answer = resolve;
 			}),
+		{ launch },
 	);
-	expect(chatStartSettled("terminal-4")).toBe(false);
-	answer("session-4");
+	expect(runningLaunch("terminal-5")).toBe(launch);
+	answer("session-5");
 	await started;
-	expect(chatStartSettled("terminal-4")).toBe(true);
-	releaseChatStart("terminal-4");
-	expect(chatStartSettled("terminal-4")).toBe(false);
+	expect(runningLaunch("terminal-5")).toBeNull();
+	releaseChatStart("terminal-5");
 });
