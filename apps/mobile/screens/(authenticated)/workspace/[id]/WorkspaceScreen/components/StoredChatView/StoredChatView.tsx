@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
 import {
+	useListTimingLog,
 	useRowsDrawnLog,
 	useTranscriptCommitLog,
 } from "../../../hooks/useChatTimingLog";
@@ -68,6 +69,7 @@ export function StoredChatView({
 	);
 	useTranscriptCommitLog("stored", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("stored", textRows.length);
+	const logListTiming = useListTimingLog("stored");
 	const harness = snapshot.session?.harness;
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 
@@ -102,6 +104,7 @@ export function StoredChatView({
 						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						onLoad={textRows.length > 0 ? logRowsDrawn : undefined}
+						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						ListHeaderComponent={
 							history === "loaded" ? (
 								truncated ? (

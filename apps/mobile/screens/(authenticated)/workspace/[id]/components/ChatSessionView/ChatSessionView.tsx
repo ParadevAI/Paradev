@@ -47,6 +47,7 @@ import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import {
+	useListTimingLog,
 	useRowsDrawnLog,
 	useTranscriptCommitLog,
 } from "../../hooks/useChatTimingLog";
@@ -229,6 +230,7 @@ export const ChatSessionView = forwardRef<
 	);
 	useTranscriptCommitLog("live", textRows.length);
 	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
+	const logListTiming = useListTimingLog("live");
 	const handleLoad = useCallback(() => {
 		logRowsDrawn();
 		onDrawn?.();
@@ -550,6 +552,7 @@ export const ChatSessionView = forwardRef<
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
 						onLoad={textRows.length > 0 ? handleLoad : undefined}
+						onTiming={textRows.length > 0 ? logListTiming : undefined}
 						renderItem={renderRow}
 					>
 						<StickToBottom inset={dockHeight} />

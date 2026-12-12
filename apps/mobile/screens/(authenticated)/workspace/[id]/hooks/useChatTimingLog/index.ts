@@ -1,5 +1,6 @@
 export {
 	logChatTiming,
+	useListTimingLog,
 	useRowsDrawnLog,
 	useScreenCommitLog,
 	useTranscriptCommitLog,
