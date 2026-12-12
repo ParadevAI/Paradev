@@ -122,7 +122,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v23");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v24");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -383,6 +383,44 @@ describe("getNotifyScriptContent", () => {
 			expect(host.requests.map(({ json }) => json.subagent)).toEqual([
 				expect.objectContaining({ id: "claude-child" }),
 				expect.objectContaining({ id: "codex-child" }),
+			]);
+		} finally {
+			host.stop();
+		}
+	});
+
+	it("takes the session id from the hook's own fields, not from a tool input's resource_id", async () => {
+		const host = fakeHostService(false);
+		const hookUrl = `${host.url}/trpc/notifications.hook`;
+		try {
+			await runNotifyHookAsync(
+				{
+					session_id: "claude-session-1",
+					hook_event_name: "PermissionRequest",
+					tool_name: "mcp__cloud__tag_resource",
+					tool_input: { resource_id: "vm-eu-west-042", tag: "owner=web" },
+				},
+				{
+					SUPERSET_AGENT_ID: "claude",
+					SUPERSET_HOOK_HARNESS: "claude",
+					SUPERSET_HOST_AGENT_HOOK_URL: hookUrl,
+				},
+			);
+			await runNotifyHookAsync(
+				{
+					hook_event_name: "Stop",
+					resourceId: "amp-thread-1",
+					session_id: "amp-thread-1",
+				},
+				{
+					SUPERSET_AGENT_ID: "amp",
+					SUPERSET_HOST_AGENT_HOOK_URL: hookUrl,
+				},
+			);
+
+			expect(host.requests.map(({ json }) => json.agent)).toEqual([
+				{ agentId: "claude", sessionId: "claude-session-1" },
+				{ agentId: "amp", sessionId: "amp-thread-1" },
 			]);
 		} finally {
 			host.stop();
