@@ -1,17 +1,11 @@
 import { useDndContext } from "@dnd-kit/core";
 import { useLayoutEffect, useRef } from "react";
-import { useDashboardSidebarDnd } from "../../../../hooks/useSidebarDnd";
+import {
+	LANE_FOLD_SETTLE_MS,
+	scrollParentOf,
+	useDashboardSidebarDnd,
+} from "../../../../hooks/useSidebarDnd";
 import { laneListShift } from "./laneListShift";
-
-const FOLD_SETTLE_MS = 400;
-
-function scrollParentOf(element: HTMLElement): HTMLElement | null {
-	for (let node = element.parentElement; node; node = node.parentElement) {
-		const { overflowY } = getComputedStyle(node);
-		if (overflowY === "auto" || overflowY === "scroll") return node;
-	}
-	return null;
-}
 
 /**
  * The lanes fold at pickup, which moves the dragged lane's slot away from
@@ -48,7 +42,7 @@ export function useLaneDragAlignment() {
 				viewBottom: viewRect.bottom,
 			});
 			list.style.transform = `translateY(${shift}px)`;
-			if (performance.now() - startedAt < FOLD_SETTLE_MS) {
+			if (performance.now() - startedAt < LANE_FOLD_SETTLE_MS) {
 				frame = requestAnimationFrame(align);
 			}
 		};

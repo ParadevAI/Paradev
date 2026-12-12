@@ -51,4 +51,16 @@ describe("laneListShift", () => {
 			}),
 		).toBe(0);
 	});
+
+	test("a list taller than the view fills it and does not follow the scroll position", () => {
+		expect(
+			laneListShift({
+				...view,
+				pickupTop: 500,
+				slotTop: 860,
+				listTop: -1200,
+				listBottom: 900,
+			}),
+		).toBe(0);
+	});
 });

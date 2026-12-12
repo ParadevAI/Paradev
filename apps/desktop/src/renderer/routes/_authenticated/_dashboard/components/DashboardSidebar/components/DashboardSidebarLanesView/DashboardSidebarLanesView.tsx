@@ -2,7 +2,7 @@ import {
 	SortableContext,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import type {
 	SidebarProjectHostFilter,
 	SidebarProjectSortMode,
@@ -127,6 +127,14 @@ export function DashboardSidebarLanesView({
 						/>
 					))}
 				</SortableContext>
+				{!isCollapsed &&
+					!isFilterActive &&
+					customLanes.length > 0 &&
+					unfiledProjects.length === 0 && (
+						<div className="px-4 py-1 text-xs text-muted-foreground/70">
+							<Trans>No projects</Trans>
+						</div>
+					)}
 				{!isCollapsed && (
 					<DashboardSidebarHiddenProjects
 						projects={displayedHiddenProjects}

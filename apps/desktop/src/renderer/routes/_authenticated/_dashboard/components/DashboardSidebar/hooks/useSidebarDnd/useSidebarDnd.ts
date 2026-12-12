@@ -61,6 +61,7 @@ import {
 	workspaceItemKey,
 } from "../../utils/customLanes";
 import { DRAG_ACTIVATION_DISTANCE_PX } from "./constants";
+import { createLaneDragScroll, scrollParentOf } from "./laneDragScroll";
 import { laneRowPosition } from "./laneDrop";
 import { gatherBlockAtDrop, withoutFollowers } from "./multiDrag";
 import { crossListDropIndex } from "./projectDrop";
@@ -108,6 +109,36 @@ export function laneRectAfterTravel(
 		top: laneRect.top + travel,
 		bottom: laneRect.bottom + travel,
 	};
+}
+
+interface LaneDropRectInput {
+	/** Where the dragged lane sits now, folded. */
+	laneRect: ClientRect;
+	ghostRect: ClientRect;
+	/** Pointer travel, less the scroll after the fold settled. */
+	travel: number;
+	hasScrolled: boolean;
+	listHeight: number;
+	viewHeight: number;
+}
+
+/**
+ * The rect a dragged lane collides with. A folded list that fits the view is
+ * shifted so the lane's slot is under its ghost, and the slot plus the travel
+ * is exact. A taller list cannot always be shifted that far, so the ghost is
+ * the measure there: the lane drops where the user sees it.
+ */
+export function laneDropRect({
+	laneRect,
+	ghostRect,
+	travel,
+	hasScrolled,
+	listHeight,
+	viewHeight,
+}: LaneDropRectInput): ClientRect {
+	if (listHeight <= viewHeight) return laneRectAfterTravel(laneRect, travel);
+	const isPickupOnly = !hasScrolled && Math.abs(travel) < laneRect.height / 2;
+	return isPickupOnly ? laneRect : ghostRect;
 }
 
 const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
@@ -1076,6 +1107,7 @@ export function useSidebarDnd({
 		[commitDragItems, onPlaceItems],
 	);
 
+	const [laneDragScroll] = useState(createLaneDragScroll);
 	const collisionDetection = useCallback<CollisionDetection>(
 		(args) => {
 			const type = typeOf(args.active.id);
@@ -1094,12 +1126,27 @@ export function useSidebarDnd({
 				const laneRect = args.droppableRects.get(args.active.id);
 				const pickupRect = args.active.rect.current.initial;
 				if (!laneRect || !pickupRect) return closestCenter(laneArgs);
+				const laneNode = args.droppableContainers.find(
+					(container) => container.id === args.active.id,
+				)?.node.current;
+				const scroller = laneNode ? scrollParentOf(laneNode) : null;
+				if (!laneDragScroll.isStarted()) laneDragScroll.start(scroller);
+				const laneRects = laneArgs.droppableContainers.flatMap(
+					(container) => args.droppableRects.get(container.id) ?? [],
+				);
+				const scrolled = laneDragScroll.scrolledSinceFold();
 				return closestCenter({
 					...laneArgs,
-					collisionRect: laneRectAfterTravel(
+					collisionRect: laneDropRect({
 						laneRect,
-						args.collisionRect.top - pickupRect.top,
-					),
+						ghostRect: args.collisionRect,
+						travel: args.collisionRect.top - pickupRect.top - scrolled,
+						hasScrolled: scrolled !== 0,
+						listHeight:
+							Math.max(...laneRects.map((rect) => rect.bottom)) -
+							Math.min(...laneRects.map((rect) => rect.top)),
+						viewHeight: scroller?.clientHeight ?? Number.POSITIVE_INFINITY,
+					}),
 				});
 			}
 
@@ -1177,7 +1224,15 @@ export function useSidebarDnd({
 
 			return closestCenter(args);
 		},
-		[typeOf, projectIds, workspacesById, laneTargetOf],
+		[
+			typeOf,
+			projectIds,
+			workspacesById,
+			laneTargetOf,
+			laneDragScroll.isStarted,
+			laneDragScroll.scrolledSinceFold,
+			laneDragScroll.start,
+		],
 	);
 
 	// ── Persistence ──────────────────────────────────────────────────
@@ -1343,6 +1398,7 @@ export function useSidebarDnd({
 			const block = dragBlockRef.current;
 			clonedRef.current = null;
 			activeIdRef.current = null;
+			laneDragScroll.stop();
 			setActiveId(null);
 			setOverId(null);
 			setDragBlockSync([]);
@@ -1602,6 +1658,7 @@ export function useSidebarDnd({
 			persistWorkspaceDrop,
 			commitDragItems,
 			setDragBlockSync,
+			laneDragScroll.stop,
 		],
 	);
 
@@ -1633,10 +1690,16 @@ export function useSidebarDnd({
 		noteDragCancelled();
 		setDragBlockSync([]);
 		activeIdRef.current = null;
+		laneDragScroll.stop();
 		setActiveId(null);
 		setOverId(null);
 		clonedRef.current = null;
-	}, [commitDragItems, noteDragCancelled, setDragBlockSync]);
+	}, [
+		commitDragItems,
+		noteDragCancelled,
+		setDragBlockSync,
+		laneDragScroll.stop,
+	]);
 
 	const contextValue = useMemo<DashboardSidebarDndValue>(
 		() => ({
