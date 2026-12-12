@@ -158,3 +158,10 @@ export function withoutFiledWorkspaces(
 	});
 	return changed ? next : children;
 }
+
+export function hasEveryLane(
+	laneIds: readonly string[],
+	lanes: ReadonlyArray<{ id: string }>,
+): boolean {
+	return laneIds.every((laneId) => lanes.some(({ id }) => id === laneId));
+}

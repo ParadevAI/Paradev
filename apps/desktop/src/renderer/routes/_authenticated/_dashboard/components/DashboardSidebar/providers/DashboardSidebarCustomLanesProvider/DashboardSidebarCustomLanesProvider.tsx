@@ -11,6 +11,7 @@ import {
 import type { SidebarLaneKey } from "renderer/stores/sidebar-lane-order";
 import {
 	type CustomLanePosition,
+	hasEveryLane,
 	laneIdByItemKey,
 	type SidebarCustomLane,
 } from "../../utils/customLanes";
@@ -123,6 +124,10 @@ export function DashboardSidebarCustomLanesProvider({
 		setRequest(null);
 	};
 
+	const isRenamedLaneGone =
+		request?.type === "rename" && !hasEveryLane([request.laneId], lanes);
+	const openRequest = isRenamedLaneGone ? null : request;
+
 	const laneIds = useMemo(() => laneIdByItemKey(lanes), [lanes]);
 	const value = useMemo(
 		() => ({
@@ -154,9 +159,10 @@ export function DashboardSidebarCustomLanesProvider({
 			{children}
 			<CustomLaneDialog
 				request={
-					request && {
-						key: request.key,
-						initialName: request.type === "rename" ? request.name : null,
+					openRequest && {
+						key: openRequest.key,
+						initialName:
+							openRequest.type === "rename" ? openRequest.name : null,
 					}
 				}
 				onOpenChange={(open) => {

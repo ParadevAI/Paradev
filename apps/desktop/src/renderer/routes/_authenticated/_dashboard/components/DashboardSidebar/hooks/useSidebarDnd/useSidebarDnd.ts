@@ -57,6 +57,7 @@ import type {
 } from "../../types";
 import {
 	type CustomLanePosition,
+	hasEveryLane,
 	projectItemKey,
 	workspaceItemKey,
 } from "../../utils/customLanes";
@@ -701,6 +702,7 @@ export function useSidebarDnd({
 	const activeIdRef = useRef<UniqueIdentifier | null>(null);
 	const [overId, setOverId] = useState<UniqueIdentifier | null>(null);
 	const clonedRef = useRef<SidebarDndItems | null>(null);
+	const laneIdsAtDragStartRef = useRef<string[]>([]);
 
 	const projectIds = useMemo(
 		() => new Set(projects.map((project) => project.id)),
@@ -1311,6 +1313,7 @@ export function useSidebarDnd({
 			recentlyMovedToNewContainerRef.current = false;
 			setActiveId(active.id);
 			clonedRef.current = itemsRef.current;
+			laneIdsAtDragStartRef.current = customLanes.map(({ id }) => id);
 
 			const parsed = parseId(active.id);
 			const selected = selectedWorkspaceIdsRef.current;
@@ -1326,7 +1329,7 @@ export function useSidebarDnd({
 				clearSelection();
 			}
 		},
-		[setDragBlockSync, clearSelection],
+		[setDragBlockSync, clearSelection, customLanes],
 	);
 
 	const onDragOver = useCallback(
@@ -1407,7 +1410,12 @@ export function useSidebarDnd({
 				if (snapshot) commitDragItems(snapshot);
 			};
 
-			if (!over) {
+			// A lane removed in another window moves every row under the pointer.
+			const hasLostLane = !hasEveryLane(
+				laneIdsAtDragStartRef.current,
+				customLanes,
+			);
+			if (!over || hasLostLane) {
 				revert();
 				return;
 			}

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import {
+	hasEveryLane,
 	placeItemsInLane,
 	readCustomLanes,
 	type SidebarCustomLane,
@@ -98,4 +99,13 @@ test("withoutStaleItems drops the keys that no longer exist", () => {
 			key.startsWith("project:"),
 		),
 	).toEqual([lane("a", ["project:1"])]);
+});
+
+describe("hasEveryLane", () => {
+	test("a lane removed since the ids were read is reported", () => {
+		const lanes = [lane("work", []), lane("later", [])];
+		expect(hasEveryLane(["work", "later"], lanes)).toBe(true);
+		expect(hasEveryLane(["work", "gone"], lanes)).toBe(false);
+		expect(hasEveryLane([], [])).toBe(true);
+	});
 });
