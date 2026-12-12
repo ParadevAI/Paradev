@@ -89,7 +89,7 @@ export function DashboardSidebarLaneList({
 				items={mountedLanes.map(laneId)}
 				strategy={verticalListSortingStrategy}
 			>
-				<div ref={listRef}>
+				<div ref={listRef} className="mt-3 first:mt-0">
 					{mountedLanes.map((lane, index) => (
 						<SortableSidebarLane
 							key={lane}
