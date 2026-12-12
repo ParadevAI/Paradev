@@ -8,14 +8,19 @@ export interface WorkspaceActionInput {
 	minAsleepMs?: number;
 }
 
-/** `--min-asleep` as minutes or hours, such as 10m or 1h; one hour when not given. */
-export function parseMinAsleep(value = "1h"): number {
+/** A flag's minutes or hours, such as 10m or 1h. */
+export function parseDuration(flag: string, value: string): number {
 	const match = /^([1-9]\d*)(m|h)$/.exec(value);
 	if (!match)
 		throw new Error(
-			`--min-asleep ${value}: give minutes or hours, such as 10m or 1h`,
+			`${flag} ${value}: give minutes or hours, such as 10m or 1h`,
 		);
 	return Number(match[1]) * (match[2] === "h" ? 3_600_000 : 60_000);
+}
+
+/** `--min-asleep`; one hour when not given. */
+export function parseMinAsleep(value = "1h"): number {
+	return parseDuration("--min-asleep", value);
 }
 
 export interface SavedBox {
