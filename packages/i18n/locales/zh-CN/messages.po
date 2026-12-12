@@ -1923,6 +1923,9 @@ msgstr "集中清理全应用的崩溃、卡死和重连失败。"
 msgid "A friend or colleague"
 msgstr "朋友或同事"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "园丁在两道循环流淌的瀑布之间，给刚发芽的智能体浇水。"
+
 msgid "A gateway is signed in with an API key."
 msgstr "网关使用 API 密钥登录。"
 
@@ -1985,6 +1988,9 @@ msgstr "重建的智能体驱动聊天界面：更丰富的工具输出、更顺
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "某个仓库未连接到此组织，或这些仓库来自不同的 GitHub 安装"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "机械臂正在蜿蜒的传送带上组装一个智能体。"
 
 msgid "A routine can run at most once an hour."
 msgstr "例行任务每小时最多运行一次。"
@@ -8925,6 +8931,9 @@ msgstr "F4关卡 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "已越过F4关卡"
 
+msgid "Factory"
+msgstr "工厂"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "融资"
 
 msgid "Future home for reusable agent configs."
 msgstr "可复用智能体配置的未来归处。"
+
+msgid "Garden"
+msgstr "花园"
 
 msgid "Gates"
 msgstr "关卡"

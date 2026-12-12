@@ -1917,6 +1917,9 @@ msgstr "Цільове усунення збоїв, зависань і поми
 msgid "A friend or colleague"
 msgstr "Друг або колега"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "Садівник поливає паростки агентів між двома водоспадами, у яких вода тече по колу."
+
 msgid "A gateway is signed in with an API key."
 msgstr "Вхід у шлюз виконано за допомогою ключа API."
 
@@ -1979,6 +1982,9 @@ msgstr "Перероблений чат для керування агентам
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Репозиторій не підключено до цієї організації, або репозиторії належать до різних встановлень GitHub"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Роботизована рука збирає агента на звивистому конвеєрі."
 
 msgid "A routine can run at most once an hour."
 msgstr "Рутина може запускатися не частіше ніж раз на годину."
@@ -8919,6 +8925,9 @@ msgstr "Поріг F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Поріг F4 пройдено"
 
+msgid "Factory"
+msgstr "Фабрика"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9986,6 +9995,9 @@ msgstr "Фінансування"
 
 msgid "Future home for reusable agent configs."
 msgstr "Майбутнє місце для багаторазових конфігурацій агентів."
+
+msgid "Garden"
+msgstr "Сад"
 
 msgid "Gates"
 msgstr "Пороги"

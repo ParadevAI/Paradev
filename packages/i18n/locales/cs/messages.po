@@ -1923,6 +1923,9 @@ msgstr "Soustředěné likvidování pádů, zaseknutí a selhání při opětov
 msgid "A friend or colleague"
 msgstr "Přítel nebo kolega"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "Zahradník zalévá klíčící agenty mezi dvěma vodopády, které se stáčejí zpět ke svému prameni."
+
 msgid "A gateway is signed in with an API key."
 msgstr "Brána se přihlašuje pomocí API klíče."
 
@@ -1985,6 +1988,9 @@ msgstr "Přestavěné chatovací rozhraní pro řízení agentů: bohatší výs
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Repozitář není připojen k této organizaci, nebo repozitáře pocházejí z různých instalací GitHubu"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Robotické rameno sestavuje agenta na klikatém dopravním pásu."
 
 msgid "A routine can run at most once an hour."
 msgstr "Rutina se může spustit nejvýše jednou za hodinu."
@@ -8925,6 +8931,9 @@ msgstr "Brána F4 · {F4_GATE_SHARE} %"
 msgid "F4 gate crossed"
 msgstr "Brána F4 překročena"
 
+msgid "Factory"
+msgstr "Továrna"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "Financování"
 
 msgid "Future home for reusable agent configs."
 msgstr "Budoucí domov pro znovupoužitelné konfigurace agentů."
+
+msgid "Garden"
+msgstr "Zahrada"
 
 msgid "Gates"
 msgstr "Brány"

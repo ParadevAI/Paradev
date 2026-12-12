@@ -1923,6 +1923,9 @@ msgstr "Uygulama genelinde çökmelerin, donmaların ve yeniden bağlanma hatala
 msgid "A friend or colleague"
 msgstr "Bir arkadaş veya iş arkadaşı"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "Bir bahçıvan, suyun döngü halinde aktığı iki şelalenin arasında filizlenen ajanları suluyor."
+
 msgid "A gateway is signed in with an API key."
 msgstr "Ağ geçidi API anahtarıyla oturum açmış durumda."
 
@@ -1985,6 +1988,9 @@ msgstr "Ajanları yönetmek için yeniden yapılmış bir sohbet yüzeyi: daha z
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Bir depo bu organizasyona bağlı değil veya depolar farklı GitHub kurulumlarından geliyor"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Bir robot kol, kıvrımlı bir taşıma bandında bir ajanın parçalarını birleştiriyor."
 
 msgid "A routine can run at most once an hour."
 msgstr "Bir rutin saatte en fazla bir kez çalışabilir."
@@ -8925,6 +8931,9 @@ msgstr "F4 eşiği · %{F4_GATE_SHARE}"
 msgid "F4 gate crossed"
 msgstr "F4 eşiği aşıldı"
 
+msgid "Factory"
+msgstr "Fabrika"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "Yatırım"
 
 msgid "Future home for reusable agent configs."
 msgstr "Yeniden kullanılabilir ajan yapılandırmalarının gelecekteki evi."
+
+msgid "Garden"
+msgstr "Bahçe"
 
 msgid "Gates"
 msgstr "Eşikler"

@@ -1923,6 +1923,9 @@ msgstr "Pembersihan terfokus atas crash, hang, dan kegagalan sambung ulang di se
 msgid "A friend or colleague"
 msgstr "Teman atau rekan kerja"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "Seorang tukang kebun menyirami agen yang bertunas di antara dua air terjun yang mengalir melingkar."
+
 msgid "A gateway is signed in with an API key."
 msgstr "Gateway masuk menggunakan kunci API."
 
@@ -1985,6 +1988,9 @@ msgstr "Permukaan chat yang dibangun ulang untuk mengendalikan agen: output alat
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Sebuah repositori tidak terhubung ke organisasi ini, atau repositori berasal dari instalasi GitHub yang berbeda"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Lengan robot merakit agen di atas ban berjalan yang berkelok-kelok."
 
 msgid "A routine can run at most once an hour."
 msgstr "Rutinitas dapat berjalan paling banyak sekali per jam."
@@ -8925,6 +8931,9 @@ msgstr "Gerbang F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Gerbang F4 dilewati"
 
+msgid "Factory"
+msgstr "Pabrik"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "Pendanaan"
 
 msgid "Future home for reusable agent configs."
 msgstr "Rumah masa depan untuk konfigurasi agen yang bisa dipakai ulang."
+
+msgid "Garden"
+msgstr "Kebun"
 
 msgid "Gates"
 msgstr "Gerbang"

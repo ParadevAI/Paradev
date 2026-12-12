@@ -9,7 +9,7 @@ import { FaApple, FaGooglePlay } from "react-icons/fa";
 import { track } from "@/lib/analytics";
 import { DownloadButton } from "../DownloadButton";
 import { WaitlistModal } from "../WaitlistModal";
-import { FactoryLine } from "./components/FactoryLine";
+import { HeroScenes } from "./components/HeroScenes";
 
 export function HeroSection() {
 	const [isWaitlistOpen, setIsWaitlistOpen] = useState(false);
@@ -107,7 +107,7 @@ export function HeroSection() {
 						</Link>
 					</div>
 				</div>
-				<FactoryLine />
+				<HeroScenes />
 			</section>
 			<WaitlistModal
 				isOpen={isWaitlistOpen}

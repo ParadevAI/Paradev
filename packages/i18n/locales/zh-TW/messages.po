@@ -1923,6 +1923,9 @@ msgstr "集中清理全應用的崩潰、卡死和重連失敗。"
 msgid "A friend or colleague"
 msgstr "朋友或同事"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "園丁在兩道循環流動的瀑布之間，為剛發芽的代理程式澆水。"
+
 msgid "A gateway is signed in with an API key."
 msgstr "閘道使用 API 金鑰登入。"
 
@@ -1985,6 +1988,9 @@ msgstr "重建的代理程式驅動聊天介面：更豐富的工具輸出、更
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "某個儲存庫未連結至此組織，或這些儲存庫來自不同的 GitHub 安裝"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "機械手臂正在蜿蜒的輸送帶上組裝一個代理程式。"
 
 msgid "A routine can run at most once an hour."
 msgstr "例行任務每小時最多執行一次。"
@@ -8925,6 +8931,9 @@ msgstr "F4關卡 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "已越過F4關卡"
 
+msgid "Factory"
+msgstr "工廠"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "融資"
 
 msgid "Future home for reusable agent configs."
 msgstr "可複用代理程式配置的未來歸處。"
+
+msgid "Garden"
+msgstr "花園"
 
 msgid "Gates"
 msgstr "關卡"

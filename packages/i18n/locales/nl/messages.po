@@ -1923,6 +1923,9 @@ msgstr "Een gerichte opruiming van crashes, vastlopers en mislukte herverbinding
 msgid "A friend or colleague"
 msgstr "Een vriend of collega"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "Een tuinier geeft ontkiemende agents water tussen twee watervallen die in een kringloop stromen."
+
 msgid "A gateway is signed in with an API key."
 msgstr "Een gateway meldt zich aan met een API-sleutel."
 
@@ -1985,6 +1988,9 @@ msgstr "Een herbouwd chatoppervlak om agents aan te sturen: rijkere tooluitvoer,
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Een repository is niet gekoppeld aan deze organisatie, of de repositories komen uit verschillende GitHub-installaties"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Een robotarm zet een agent in elkaar op een kronkelende transportband."
 
 msgid "A routine can run at most once an hour."
 msgstr "Een routine kan hoogstens één keer per uur draaien."
@@ -8925,6 +8931,9 @@ msgstr "F4-drempel · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "F4-drempel gepasseerd"
 
+msgid "Factory"
+msgstr "Fabriek"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "Financiering"
 
 msgid "Future home for reusable agent configs."
 msgstr "Toekomstige plek voor herbruikbare agentconfiguraties."
+
+msgid "Garden"
+msgstr "Tuin"
 
 msgid "Gates"
 msgstr "Drempels"

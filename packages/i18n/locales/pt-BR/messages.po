@@ -1923,6 +1923,9 @@ msgstr "Um mutirão focado em travamentos, congelamentos e falhas de reconexão 
 msgid "A friend or colleague"
 msgstr "Um amigo ou colega"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "Um jardineiro rega agentes que brotam entre duas cachoeiras onde a água circula em um ciclo contínuo."
+
 msgid "A gateway is signed in with an API key."
 msgstr "Um gateway entra com uma chave de API."
 
@@ -1985,6 +1988,9 @@ msgstr "Uma superfície de chat reconstruída para conduzir agentes: saída de f
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Um repositório não está conectado a esta organização, ou os repositórios vêm de instalações diferentes do GitHub"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Um braço robótico monta um agente em uma esteira sinuosa."
 
 msgid "A routine can run at most once an hour."
 msgstr "Uma rotina pode ser executada no máximo uma vez por hora."
@@ -8925,6 +8931,9 @@ msgstr "Portão F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Portão F4 cruzado"
 
+msgid "Factory"
+msgstr "Fábrica"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "Investimento"
 
 msgid "Future home for reusable agent configs."
 msgstr "Casa futura das configurações de agente reutilizáveis."
+
+msgid "Garden"
+msgstr "Jardim"
 
 msgid "Gates"
 msgstr "Portões"

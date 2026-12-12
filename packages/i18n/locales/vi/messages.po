@@ -1923,6 +1923,9 @@ msgstr "Đợt tập trung xử lý crash, treo và lỗi kết nối lại trê
 msgid "A friend or colleague"
 msgstr "Bạn bè hoặc đồng nghiệp"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "Người làm vườn tưới nước cho các tác nhân đang nảy mầm giữa hai thác nước tuần hoàn."
+
 msgid "A gateway is signed in with an API key."
 msgstr "Gateway đăng nhập bằng khóa API."
 
@@ -1985,6 +1988,9 @@ msgstr "Giao diện chat được dựng lại để điều khiển agent: outp
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "Một repository chưa được kết nối với tổ chức này, hoặc các repository đến từ những cài đặt GitHub khác nhau"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "Cánh tay rô-bốt lắp ráp một tác nhân trên băng chuyền uốn lượn."
 
 msgid "A routine can run at most once an hour."
 msgstr "Một quy trình chỉ có thể chạy tối đa một lần mỗi giờ."
@@ -8925,6 +8931,9 @@ msgstr "Cổng F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Cổng F4 đã vượt"
 
+msgid "Factory"
+msgstr "Nhà máy"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "Gọi vốn"
 
 msgid "Future home for reusable agent configs."
 msgstr "Nơi sẽ chứa các cấu hình agent dùng lại được."
+
+msgid "Garden"
+msgstr "Khu vườn"
 
 msgid "Gates"
 msgstr "Cổng"

@@ -1923,6 +1923,9 @@ msgstr "A focused burn-down of crashes, hangs, and reconnect failures across the
 msgid "A friend or colleague"
 msgstr "A friend or colleague"
 
+msgid "A gardener waters sprouting agents between two looping waterfalls."
+msgstr "A gardener waters sprouting agents between two looping waterfalls."
+
 msgid "A gateway is signed in with an API key."
 msgstr "A gateway is signed in with an API key."
 
@@ -1985,6 +1988,9 @@ msgstr "A rebuilt chat surface for driving agents: richer tool output, smoother 
 
 msgid "A repository is not connected to this organization, or the repositories come from different GitHub installations"
 msgstr "A repository is not connected to this organization, or the repositories come from different GitHub installations"
+
+msgid "A robot arm assembles an agent on a winding conveyor."
+msgstr "A robot arm assembles an agent on a winding conveyor."
 
 msgid "A routine can run at most once an hour."
 msgstr "A routine can run at most once an hour."
@@ -8925,6 +8931,9 @@ msgstr "F4 gate · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "F4 gate crossed"
 
+msgid "Factory"
+msgstr "Factory"
+
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9992,6 +10001,9 @@ msgstr "Funding"
 
 msgid "Future home for reusable agent configs."
 msgstr "Future home for reusable agent configs."
+
+msgid "Garden"
+msgstr "Garden"
 
 msgid "Gates"
 msgstr "Gates"
