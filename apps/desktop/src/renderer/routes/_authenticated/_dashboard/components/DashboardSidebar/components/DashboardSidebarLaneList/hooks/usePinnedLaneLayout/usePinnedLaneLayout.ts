@@ -30,7 +30,10 @@ export function usePinnedLaneLayout(hasPinnedPages: boolean) {
 	const showsPinnedPages = isDraggingWorkspace
 		? pickup.hasPinnedPages
 		: hasPinnedPages;
-	const isFloatingDropZone = !hasPinnedItems && pickup.empty;
+	// Kept after the hovered row transfers in: the lane may sit far below
+	// the float, and mounting it then leaves the row's home rows under the
+	// pointer, which transfers the row straight back.
+	const isFloatingDropZone = pickup.empty;
 	const isLaneMounted = isFloatingDropZone
 		? showsPinnedPages
 		: hasPinnedItems || isDraggingWorkspace || hasPinnedPages;

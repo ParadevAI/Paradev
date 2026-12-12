@@ -71,6 +71,7 @@ export function DashboardSidebarSectionHeader({
 						{label}
 					</span>
 					<HiChevronRight
+						{...blockedDragProps}
 						className={cn(
 							"size-3 shrink-0 text-muted-foreground transition-[opacity,transform] duration-150",
 							isCollapsed
