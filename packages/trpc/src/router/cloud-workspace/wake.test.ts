@@ -772,6 +772,7 @@ describe("a wake that fails while another wake may be under way", () => {
 	const resuming = new Error("Status code 409 is not ok: sandbox is resuming");
 	const events: string[] = [];
 	let otherBoots: Array<{ id: string }> = [];
+	let bootsWhere: { sql: string; params: unknown[] } | undefined;
 	let current: Record<string, unknown> = {};
 	let clock = 0;
 	let sleeps = 0;
@@ -810,7 +811,12 @@ describe("a wake that fails while another wake may be under way", () => {
 		select: () => ({
 			from: (table: unknown) =>
 				table === cloudWorkspaceBoots
-					? { where: () => ({ limit: async () => otherBoots }) }
+					? {
+							where: (where: SQL) => {
+								bootsWhere = new PgDialect().sqlToQuery(where);
+								return { limit: async () => otherBoots };
+							},
+						}
 					: { where: async () => [current] },
 		}),
 	});
@@ -860,5 +866,16 @@ describe("a wake that fails while another wake may be under way", () => {
 		expect(events).not.toContain("wake.superseded");
 		expect(sleeps).toBeGreaterThan(0);
 		expect(clock).toBeGreaterThanOrEqual(sandbox.WAKE_READY_DEADLINE_MS);
+	});
+
+	test("counts only another open boot that started since this wake was called, give or take clock skew", async () => {
+		otherBoots = [];
+		clock = Date.parse("2026-12-12T12:00:00Z");
+		await expect(wakeCloudWorkspace(ROW)).rejects.toBe(resuming);
+		expect(bootsWhere?.params).toEqual([
+			ROW.id,
+			"boot_lost",
+			"2026-12-12T11:59:55.000Z",
+		]);
 	});
 });
