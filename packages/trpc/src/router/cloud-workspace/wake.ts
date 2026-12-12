@@ -57,18 +57,31 @@ export interface WokenCloudWorkspace {
 	agentCredentialsChanged: boolean;
 }
 
+export type WakeCaller =
+	| "cloudWorkspace.access"
+	| "cloudWorkspace.applySignIns"
+	| "cloudWorkspace.generateDescription"
+	| "cloudWorkspace.restart"
+	| "cloudWorkspace.setMachineSize"
+	| "cloudWorkspace.sleep"
+	| "environment.promote"
+	| "agent.turn"
+	| "automation.dispatch"
+	| "chatMove.workspaceHost";
+
 /** Resumes or extends the sandbox and records its current address. */
 export async function wakeCloudWorkspace(
 	row: CloudWorkspaceRow,
+	options: { caller: WakeCaller },
 ): Promise<WokenCloudWorkspace>;
 /** Hands the current sign-ins to a running box; null when the box is stopped. */
 export async function wakeCloudWorkspace(
 	row: CloudWorkspaceRow,
-	options: { adoptSignIns: true },
+	options: { caller: WakeCaller; adoptSignIns: true },
 ): Promise<WokenCloudWorkspace | null>;
 export async function wakeCloudWorkspace(
 	row: CloudWorkspaceRow,
-	options: { adoptSignIns?: boolean } = {},
+	options: { caller: WakeCaller; adoptSignIns?: boolean },
 ): Promise<WokenCloudWorkspace | null> {
 	try {
 		return await Sentry.startSpan(
@@ -146,7 +159,10 @@ async function bootUnderWay(cloudWorkspaceId: string): Promise<boolean> {
  */
 async function wake(
 	row: CloudWorkspaceRow,
-	{ adoptSignIns = false }: { adoptSignIns?: boolean },
+	{
+		adoptSignIns = false,
+		caller,
+	}: { caller: WakeCaller; adoptSignIns?: boolean },
 	span: Sentry.Span,
 ): Promise<
 	(WokenCloudWorkspace & { booted: boolean; rebooted: boolean }) | null
@@ -158,6 +174,7 @@ async function wake(
 	const scope: ControlScope = {
 		cloudWorkspaceId: row.id,
 		organizationId: row.organizationId,
+		caller,
 	};
 	let bootId: string | null = null;
 	let resumed: { sessionId: string | null; expiresAt: Date | null } | undefined;
@@ -176,6 +193,7 @@ async function wake(
 					...box,
 					origin: "wake",
 					traceId: span.spanContext().traceId,
+					caller,
 				}),
 		));
 		if (bootId) {
@@ -351,16 +369,18 @@ async function nameBox(row: CloudWorkspaceRow, name: string): Promise<string> {
 /** Ends every process on the box and boots it again from a fresh claim. */
 export async function restartCloudWorkspace(
 	row: CloudWorkspaceRow,
+	caller: WakeCaller,
 ): Promise<WokenCloudWorkspace> {
 	const box = await describeSandbox(row.providerSandboxId).catch((error) =>
 		error instanceof SandboxUnavailableError ? null : Promise.reject(error),
 	);
-	if (!box?.running) return wakeCloudWorkspace(row);
+	if (!box?.running) return wakeCloudWorkspace(row, { caller });
 	return wakeAfterStop(
 		row,
 		await stopAndSnapshot(row.providerSandboxId, {
 			waitForSnapshot: !row.workspaceDrive,
 		}),
+		caller,
 	);
 }
 
@@ -368,6 +388,7 @@ export async function restartCloudWorkspace(
 export async function wakeAfterStop(
 	row: CloudWorkspaceRow,
 	stopped: { sessionId: string | null },
+	caller: WakeCaller,
 ): Promise<WokenCloudWorkspace> {
 	await recordBoxStopped(
 		{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
@@ -377,7 +398,7 @@ export async function wakeAfterStop(
 		},
 	);
 	await queueSettleWorkspace(row.id);
-	return wakeCloudWorkspace(row);
+	return wakeCloudWorkspace(row, { caller });
 }
 
 /**

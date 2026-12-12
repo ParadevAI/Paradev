@@ -240,6 +240,7 @@ export async function authorizeBoot(
 		vcpus: number;
 		origin: CloudWorkspaceBootOrigin;
 		traceId: string;
+		caller?: string;
 	},
 	{ billingEnabled = billingUsesAutumn }: { billingEnabled?: boolean } = {},
 ): Promise<{ bootId: string | null }> {
@@ -261,6 +262,7 @@ export async function authorizeBoot(
 	const scope = {
 		cloudWorkspaceId: args.cloudWorkspaceId,
 		organizationId: args.organizationId,
+		caller: args.caller,
 	};
 	const refusal = result && refusalFor(result);
 	if (refusal) {
