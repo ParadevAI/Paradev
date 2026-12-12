@@ -1157,14 +1157,11 @@ msgstr "Тема: {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Доступ ролі {label} до {pluginName}"
 
-msgid "{label} left"
-msgstr "Залишилось {label}"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Використано ліміту {label}: {summary}. Відкрити налаштування використання"
 
-msgid "{left}% left"
-msgstr "Залишилось {left}%"
+msgid "{label} used"
+msgstr "{label}: витрати"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"

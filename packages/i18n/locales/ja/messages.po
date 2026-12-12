@@ -1163,14 +1163,11 @@ msgstr "{kindLabel}テーマ"
 msgid "{label} access to {pluginName}"
 msgstr "{label} の {pluginName} へのアクセス"
 
-msgid "{label} left"
-msgstr "{label} 残り"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
 
-msgid "{left}% left"
-msgstr "残り {left}%"
+msgid "{label} used"
+msgstr "{label} 使用済み"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
