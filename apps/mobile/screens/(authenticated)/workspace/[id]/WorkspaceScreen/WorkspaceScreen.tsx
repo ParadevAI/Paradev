@@ -162,7 +162,7 @@ import {
 	pickedTerminal,
 	type TerminalPick,
 } from "../utils/activeTerminal";
-import { chatStart, forgetChatStart } from "../utils/chatStarts";
+import { chatStart, releaseChatStart } from "../utils/chatStarts";
 import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
@@ -1190,8 +1190,7 @@ export function WorkspaceScreen() {
 		);
 		return () => {
 			live = false;
-			if (!usePendingPromptsStore.getState().bySession[terminalId])
-				forgetChatStart(terminalId);
+			releaseChatStart(terminalId);
 		};
 	}, [params.fresh]);
 	const openSession = useCallback(
