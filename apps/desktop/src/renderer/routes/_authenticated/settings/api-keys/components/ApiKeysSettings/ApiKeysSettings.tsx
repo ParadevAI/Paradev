@@ -213,7 +213,7 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 							</div>
 						))}
 					</div>
-				) : isError && apiKeys.length === 0 ? (
+				) : isError && !apiKeysData ? (
 					<div className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground">
 						<Trans>Could not load API keys.</Trans>
 						<Button size="sm" variant="outline" onClick={() => refetch()}>

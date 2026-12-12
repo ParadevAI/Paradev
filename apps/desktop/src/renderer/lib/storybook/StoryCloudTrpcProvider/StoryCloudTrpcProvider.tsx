@@ -1,5 +1,5 @@
 import type { AppRouter } from "@superset/trpc";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { TRPCLink } from "@trpc/client";
 import { TRPCClientError } from "@trpc/client";
 import { observable } from "@trpc/server/observable";
@@ -41,8 +41,10 @@ export function StoryCloudTrpcProvider({
 		cloudTrpc.createClient({ links: [answeringLink(answers)] }),
 	);
 	return (
-		<cloudTrpc.Provider client={client} queryClient={queryClient}>
-			{children}
-		</cloudTrpc.Provider>
+		<QueryClientProvider client={queryClient}>
+			<cloudTrpc.Provider client={client} queryClient={queryClient}>
+				{children}
+			</cloudTrpc.Provider>
+		</QueryClientProvider>
 	);
 }

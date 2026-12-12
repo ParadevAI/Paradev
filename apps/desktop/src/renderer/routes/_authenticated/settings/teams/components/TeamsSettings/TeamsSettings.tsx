@@ -90,7 +90,7 @@ export function TeamsSettings() {
 									</div>
 								))}
 							</div>
-						) : isError && teams.length === 0 ? (
+						) : isError && !teamsData ? (
 							<div className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground border rounded-lg">
 								<Trans>Could not load teams.</Trans>
 								<Button size="sm" variant="outline" onClick={() => refetch()}>
