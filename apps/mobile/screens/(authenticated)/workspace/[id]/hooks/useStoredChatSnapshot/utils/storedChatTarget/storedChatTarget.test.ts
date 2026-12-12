@@ -81,5 +81,8 @@ test("the newest listed chat with an agent opens when no session is open", () =>
 			{ id: "older", harness: "claude" },
 		]),
 	).toBe("newest");
+});
+
+test("no chat opens before the API lists the chats", () => {
 	expect(newestStoredChat(undefined)).toBeNull();
 });

@@ -1,10 +1,13 @@
 import { loadStoredChat, type SessionSnapshot } from "@superset/chat/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
+import { useContext, useState } from "react";
 import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
+import { LoadClockContext } from "../useLoadClock";
 import { storedChatsQuery } from "../useStoredChats";
+import { refetchStoredOnMount } from "./utils/refetchStoredOnMount";
 import { newestStoredChat, storedChatTarget } from "./utils/storedChatTarget";
 
 const PAGE_SIZE = 1000;
@@ -90,11 +93,13 @@ export function useStoredChatSnapshot({
 		asked,
 		listedChats: chats.data,
 	});
+	const [mountedAt] = useState(Date.now);
+	const openedAt = useContext(LoadClockContext) ?? mountedAt;
 	const snapshot = useQuery({
 		...storedSnapshotQuery(storedId),
 		enabled: storedId !== null,
-		// A box that syncs pushes a running chat as it goes, so its copy can be behind within the minute.
-		refetchOnMount: (query) => (query.state.data ? "always" : true),
+		refetchOnMount: (query) =>
+			refetchStoredOnMount(query.state.dataUpdatedAt, openedAt),
 	});
 	const failing = !asked
 		? null
