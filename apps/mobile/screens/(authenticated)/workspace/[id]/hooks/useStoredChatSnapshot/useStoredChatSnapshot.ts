@@ -19,12 +19,14 @@ function storedSnapshotQuery(storedId: string | null) {
 		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
 		queryFn: () => {
 			const id = storedId as string;
-			return loadStoredChat(id, (beforeSeq) =>
-				apiClient.chatHistory.events.query(
+			return loadStoredChat(id, (beforeSeq) => {
+				if (__DEV__)
+					logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
+				return apiClient.chatHistory.events.query(
 					{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
 					{ context: { skipBatch: true } },
-				),
-			)
+				);
+			})
 				.then((stored) => {
 					if (__DEV__)
 						logChatTiming(

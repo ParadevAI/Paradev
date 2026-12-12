@@ -46,7 +46,10 @@ import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
-import { useTranscriptCommitLog } from "../../hooks/useChatTimingLog";
+import {
+	useRowsDrawnLog,
+	useTranscriptCommitLog,
+} from "../../hooks/useChatTimingLog";
 import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
@@ -225,6 +228,11 @@ export const ChatSessionView = forwardRef<
 		workspaceId,
 	);
 	useTranscriptCommitLog("live", textRows.length);
+	const logRowsDrawn = useRowsDrawnLog("live", textRows.length);
+	const handleLoad = useCallback(() => {
+		logRowsDrawn();
+		onDrawn?.();
+	}, [logRowsDrawn, onDrawn]);
 	const [dockHeight, setDockHeight] = useState(0);
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 	const queued = useQueuedPrompts(chat.snapshot);
@@ -541,7 +549,7 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
-						onLoad={textRows.length > 0 ? onDrawn : undefined}
+						onLoad={textRows.length > 0 ? handleLoad : undefined}
 						renderItem={renderRow}
 					>
 						<StickToBottom inset={dockHeight} />
