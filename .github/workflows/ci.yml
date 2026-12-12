@@ -431,6 +431,19 @@ jobs:
           await dbWs.$client.end();
           PROBE
           bun probe.ts
+          for i in 1 2 3 4 5; do curl -s -o /dev/null -w "curl %{time_total}s\n" -H "Neon-Connection-String: $DATABASE_URL" -H "Content-Type: application/json" -d '{"query":"select 1","params":[]}' http://db.localtest.me:4444/sql; done
+          cat > fetchprobe.ts <<'PROBE'
+          const body = JSON.stringify({ query: "select 1", params: [] });
+          for (const close of [false, true]) {
+            const headers: Record<string, string> = { "Neon-Connection-String": process.env.DATABASE_URL ?? "", "Content-Type": "application/json" };
+            if (close) headers.Connection = "close";
+            await fetch("http://db.localtest.me:4444/sql", { method: "POST", headers, body }).then((r) => r.text());
+            const started = performance.now();
+            for (let i = 0; i < 20; i++) await fetch("http://db.localtest.me:4444/sql", { method: "POST", headers, body }).then((r) => r.text());
+            console.log(close ? "fetch close" : "fetch keepalive", ((performance.now() - started) / 20).toFixed(1), "ms per request");
+          }
+          PROBE
+          bun fetchprobe.ts
 
       - name: Database integration
         working-directory: packages/trpc
