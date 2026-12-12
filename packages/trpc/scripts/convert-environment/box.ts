@@ -16,6 +16,8 @@ import { getSandbox } from "../../src/lib/sandbox/vercel";
 import { createOwnScratch } from "./names";
 
 const BOOT_LIMIT_MS = 3 * 60 * 1000;
+/** A call on a session that ran out resumes a new one, which re-attaches the drive while the old one still holds it. */
+export const SCRATCH_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
 export const credentials = () => ({
 	token: env.VERCEL_SANDBOX_TOKEN,
@@ -88,7 +90,7 @@ export function createScratch(args: {
 }): Promise<Sandbox> {
 	const common = {
 		...credentials(),
-		timeout: 60 * 60 * 1000,
+		timeout: SCRATCH_TIMEOUT_MS,
 		env: {},
 		persistent: false,
 		resources: { vcpus: 4 },

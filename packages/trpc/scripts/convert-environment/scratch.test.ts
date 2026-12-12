@@ -1,4 +1,6 @@
 import { expect, test } from "bun:test";
+import { SCRATCH_TIMEOUT_MS } from "./box";
+import { MOVE_LIMIT_MS } from "./convert";
 import { SWEEP_AGE_MS } from "./names";
 import {
 	cleanedLine,
@@ -124,4 +126,11 @@ test("the sweep deletes scratch older than three hours and keeps newer scratch",
 		left: [],
 	});
 	expect([...project.boxes]).toEqual([`${PREFIX}new`]);
+});
+
+test("a scratch session outlives a full-length move by an hour, and ends before the sweep could take a live box", () => {
+	expect(SCRATCH_TIMEOUT_MS - MOVE_LIMIT_MS).toBeGreaterThanOrEqual(
+		60 * 60 * 1000,
+	);
+	expect(SCRATCH_TIMEOUT_MS).toBeLessThan(SWEEP_AGE_MS);
 });
