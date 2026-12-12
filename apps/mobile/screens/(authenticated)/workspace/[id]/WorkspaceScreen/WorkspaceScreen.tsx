@@ -212,6 +212,7 @@ import { storedChatNotice } from "./utils/storedChatNotice";
 import { storedChatPick } from "./utils/storedChatPick";
 import { storedChatShown } from "./utils/storedChatShown";
 import { strandedPrompts } from "./utils/strandedPrompts";
+import { tabToRemember } from "./utils/tabToRemember";
 import { unlistedChat } from "./utils/unlistedChat";
 import { waitingChat } from "./utils/waitingChat";
 import { wakeLanded } from "./utils/wakeLanded";
@@ -912,9 +913,13 @@ export function WorkspaceScreen() {
 		(state) => state.setLastSessionTab,
 	);
 	useEffect(() => {
-		if (id && activeTerminalId && !freshChat) {
-			setLastSessionTab(id, activeTerminalId, tabKind);
-		}
+		const tab = tabToRemember({
+			terminalId: activeTerminalId,
+			starting: !!activeTerminalId && chatStart(activeTerminalId) !== null,
+			fresh: freshChat,
+			kind: tabKind,
+		});
+		if (id && tab) setLastSessionTab(id, tab.terminalId, tab.kind);
 	}, [id, activeTerminalId, tabKind, freshChat, setLastSessionTab]);
 	const storedFits =
 		(listUnknown || unlisted !== "none" || resumeStopped) &&
