@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import { useContext, useLayoutEffect, useRef } from "react";
+import { useCallback, useContext, useLayoutEffect, useRef } from "react";
 import { LoadClockContext } from "../useLoadClock";
 import { chatTimingUrl } from "./utils/chatTimingUrl";
 
@@ -27,6 +27,29 @@ export function useScreenCommitLog(openedAt: number) {
 		logged.current = true;
 		logChatTiming(`screen opened=${openedAt} committed`, openedAt);
 	}, [openedAt]);
+}
+
+/** A chat list's own milestones, from its first size to its first native scroll; none outside development builds. */
+export function useListTimingLog(
+	view: string,
+): ((event: string) => void) | undefined {
+	const openedAt = useContext(LoadClockContext);
+	const log = useCallback(
+		(event: string) => logChatTiming(`list ${view} ${event}`, openedAt),
+		[view, openedAt],
+	);
+	return __DEV__ ? log : undefined;
+}
+
+/** The handler for a list's first load: its rows are drawn. */
+export function useRowsDrawnLog(view: string, rows: number) {
+	const openedAt = useContext(LoadClockContext);
+	const logged = useRef(false);
+	return useCallback(() => {
+		if (!__DEV__ || logged.current) return;
+		logged.current = true;
+		logChatTiming(`rows ${view} rows=${rows} drawn`, openedAt);
+	}, [view, rows, openedAt]);
 }
 
 export function useTranscriptCommitLog(view: string, rows: number) {

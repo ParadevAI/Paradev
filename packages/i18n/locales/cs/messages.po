@@ -1163,14 +1163,11 @@ msgstr "{kindLabel} motiv"
 msgid "{label} access to {pluginName}"
 msgstr "Přístup role {label} k {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} zbývá"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Využitá kvóta {label}: {summary}. Otevřít nastavení využití"
 
-msgid "{left}% left"
-msgstr "{left} % zbývá"
+msgid "{label} used"
+msgstr "Využito {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "Nepodařilo se vypsat adresář"
 msgid "Could not load agents from {0}"
 msgstr "Nepodařilo se načíst agenty z {0}"
 
+msgid "Could not load API keys."
+msgstr "Klíče API se nepodařilo načíst."
+
 msgid "Could not load billing."
 msgstr "Fakturaci se nepodařilo načíst."
 
@@ -6238,17 +6238,29 @@ msgstr "Nepodařilo se načíst prostředí."
 msgid "Could not load image"
 msgstr "Obrázek se nepodařilo načíst"
 
+msgid "Could not load invitations."
+msgstr "Pozvánky se nepodařilo načíst."
+
 msgid "Could not load members."
 msgstr "Členy se nepodařilo načíst."
 
 msgid "Could not load plans."
 msgstr "Plány se nepodařilo načíst."
 
+msgid "Could not load plugins."
+msgstr "Pluginy se nepodařilo načíst."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
 
 msgid "Could not load presets from the host"
 msgstr "Nepodařilo se načíst přednastavení z hosta"
+
+msgid "Could not load repositories."
+msgstr "Repozitáře se nepodařilo načíst."
+
+msgid "Could not load teams."
+msgstr "Týmy se nepodařilo načíst."
 
 msgid "Could not load this diff"
 msgstr "Tento rozdíl se nepodařilo načíst"
@@ -6261,6 +6273,9 @@ msgstr "Tento pull request se nepodařilo načíst."
 
 msgid "Could not load your agent accounts."
 msgstr "Účty agentů se nepodařilo načíst."
+
+msgid "Could not load your GitHub connection"
+msgstr "Nepodařilo se načíst vaše připojení ke GitHubu"
 
 msgid "Could not load your machines"
 msgstr "Nepodařilo se načíst vaše počítače"

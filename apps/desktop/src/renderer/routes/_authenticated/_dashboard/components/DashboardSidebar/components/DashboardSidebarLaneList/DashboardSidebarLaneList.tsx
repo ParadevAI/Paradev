@@ -19,6 +19,7 @@ import type {
 import { DashboardSidebarPinnedSection } from "../DashboardSidebarPinnedSection";
 import { SortableSidebarLane } from "../SortableSidebarLane";
 import { PinnedFloatingDropZone } from "./components/PinnedFloatingDropZone";
+import { useLaneDragAlignment } from "./hooks/useLaneDragAlignment";
 import { usePinnedLaneLayout } from "./hooks/usePinnedLaneLayout";
 
 interface DashboardSidebarLaneListProps {
@@ -62,6 +63,7 @@ export function DashboardSidebarLaneList({
 	);
 	const { pinnedPages, setFavorite } = usePinnedPages();
 	const pinnedLayout = usePinnedLaneLayout(pinnedPages.length > 0);
+	const listRef = useLaneDragAlignment();
 	const customLanesById = new Map(customLanes.map((lane) => [lane.id, lane]));
 	const customLaneOf = (lane: SidebarLaneKey) =>
 		customLanesById.get(customLaneIdOf(lane) ?? "");
@@ -128,17 +130,19 @@ export function DashboardSidebarLaneList({
 				items={mountedLanes.map(laneId)}
 				strategy={verticalListSortingStrategy}
 			>
-				{mountedLanes.map((lane, index) => (
-					<SortableSidebarLane
-						key={lane}
-						lane={lane}
-						isLast={index === mountedLanes.length - 1}
-						isDragDisabled={isDragDisabled}
-						onMove={moveLane}
-					>
-						{renderLane(lane)}
-					</SortableSidebarLane>
-				))}
+				<div ref={listRef} className="mt-3 first:mt-0">
+					{mountedLanes.map((lane, index) => (
+						<SortableSidebarLane
+							key={lane}
+							lane={lane}
+							isLast={index === mountedLanes.length - 1}
+							isDragDisabled={isDragDisabled}
+							onMove={moveLane}
+						>
+							{renderLane(lane)}
+						</SortableSidebarLane>
+					))}
+				</div>
 			</SortableContext>
 		</>
 	);

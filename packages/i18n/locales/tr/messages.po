@@ -1163,14 +1163,11 @@ msgstr "{kindLabel} tema"
 msgid "{label} access to {pluginName}"
 msgstr "{label} rolünün {pluginName} erişimi"
 
-msgid "{label} left"
-msgstr "{label} kalan"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} kullanılan kota: {summary}. Kullanım ayarlarını aç"
 
-msgid "{left}% left"
-msgstr "%{left} kaldı"
+msgid "{label} used"
+msgstr "{label} kullanıldı"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "Dizin listelenemedi"
 msgid "Could not load agents from {0}"
 msgstr "{0} üzerinden ajanlar yüklenemedi"
 
+msgid "Could not load API keys."
+msgstr "API anahtarları yüklenemedi."
+
 msgid "Could not load billing."
 msgstr "Faturalandırma yüklenemedi."
 
@@ -6238,17 +6238,29 @@ msgstr "Ortamlar yüklenemedi."
 msgid "Could not load image"
 msgstr "Görsel yüklenemedi"
 
+msgid "Could not load invitations."
+msgstr "Davetler yüklenemedi."
+
 msgid "Could not load members."
 msgstr "Üyeler yüklenemedi."
 
 msgid "Could not load plans."
 msgstr "Planlar yüklenemedi."
 
+msgid "Could not load plugins."
+msgstr "Eklentiler yüklenemedi."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
 msgid "Could not load presets from the host"
 msgstr "Host'tan hazır ayarlar yüklenemedi"
+
+msgid "Could not load repositories."
+msgstr "Depolar yüklenemedi."
+
+msgid "Could not load teams."
+msgstr "Takımlar yüklenemedi."
 
 msgid "Could not load this diff"
 msgstr "Bu fark yüklenemedi"
@@ -6261,6 +6273,9 @@ msgstr "Bu pull request yüklenemedi."
 
 msgid "Could not load your agent accounts."
 msgstr "Ajan hesaplarınız yüklenemedi."
+
+msgid "Could not load your GitHub connection"
+msgstr "GitHub bağlantınız yüklenemedi"
 
 msgid "Could not load your machines"
 msgstr "Makineleriniz yüklenemedi"

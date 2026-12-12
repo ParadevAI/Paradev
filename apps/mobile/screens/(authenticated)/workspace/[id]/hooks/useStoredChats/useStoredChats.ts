@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { apiClient } from "@/lib/trpc/client";
+import { logChatTiming } from "../useChatTimingLog";
 
 const NO_CHATS: ReadonlySet<string> = new Set();
 
@@ -8,11 +9,13 @@ const NO_CHATS: ReadonlySet<string> = new Set();
 export function storedChatsQuery(workspaceId: string | null) {
 	return {
 		queryKey: ["cloud", "chatHistory", "ofWorkspace", workspaceId],
-		queryFn: () =>
-			apiClient.chatHistory.ofWorkspace.query(
+		queryFn: () => {
+			if (__DEV__) logChatTiming("request ofWorkspace sent", null);
+			return apiClient.chatHistory.ofWorkspace.query(
 				{ workspaceId: workspaceId as string },
 				{ context: { skipBatch: true } },
-			),
+			);
+		},
 		staleTime: 60_000,
 		retry: false,
 	};

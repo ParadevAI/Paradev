@@ -7,8 +7,8 @@ import {
 const SEGMENTS = 7;
 
 export function QuotaMeter({ usedPercent }: { usedPercent: number }) {
-	const left = Math.max(0, 100 - Math.min(usedPercent, 100));
-	const filled = Math.round((left / 100) * SEGMENTS);
+	const used = Math.min(Math.max(usedPercent, 0), 100);
+	const filled = Math.round((used / 100) * SEGMENTS);
 	const fill = QUOTA_METER_FILL_CLASS[quotaMeterTone(usedPercent)];
 	return (
 		<span className="inline-flex items-center gap-1.5">
@@ -24,7 +24,7 @@ export function QuotaMeter({ usedPercent }: { usedPercent: number }) {
 					/>
 				))}
 			</span>
-			<span className="text-[11px] tabular-nums">{left}%</span>
+			<span className="text-[11px] tabular-nums">{used}%</span>
 		</span>
 	);
 }

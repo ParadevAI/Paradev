@@ -1163,14 +1163,11 @@ msgstr "Thème {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Accès {label} à {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} restant"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Quota utilisé de {label} : {summary}. Ouvrir les réglages d’utilisation"
 
-msgid "{left}% left"
-msgstr "{left} % restant"
+msgid "{label} used"
+msgstr "Usage {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "Impossible de lister le répertoire"
 msgid "Could not load agents from {0}"
 msgstr "Impossible de charger les agents depuis {0}"
 
+msgid "Could not load API keys."
+msgstr "Impossible de charger les clés API."
+
 msgid "Could not load billing."
 msgstr "Impossible de charger la facturation."
 
@@ -6238,17 +6238,29 @@ msgstr "Impossible de charger les environnements."
 msgid "Could not load image"
 msgstr "Impossible de charger l'image"
 
+msgid "Could not load invitations."
+msgstr "Impossible de charger les invitations."
+
 msgid "Could not load members."
 msgstr "Impossible de charger les membres."
 
 msgid "Could not load plans."
 msgstr "Impossible de charger les forfaits."
 
+msgid "Could not load plugins."
+msgstr "Impossible de charger les plugins."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Impossible de charger les plugins. Vérifiez votre connexion et réessayez."
 
 msgid "Could not load presets from the host"
 msgstr "Impossible de charger les préréglages depuis l'hôte"
+
+msgid "Could not load repositories."
+msgstr "Impossible de charger les dépôts."
+
+msgid "Could not load teams."
+msgstr "Impossible de charger les équipes."
 
 msgid "Could not load this diff"
 msgstr "Impossible de charger ce diff"
@@ -6261,6 +6273,9 @@ msgstr "Impossible de charger cette pull request."
 
 msgid "Could not load your agent accounts."
 msgstr "Impossible de charger les comptes de vos agents."
+
+msgid "Could not load your GitHub connection"
+msgstr "Impossible de charger votre connexion GitHub"
 
 msgid "Could not load your machines"
 msgstr "Impossible de charger vos machines"

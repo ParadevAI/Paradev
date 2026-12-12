@@ -1163,14 +1163,11 @@ msgstr "{kindLabel} 테마"
 msgid "{label} access to {pluginName}"
 msgstr "{label}의 {pluginName} 접근 권한"
 
-msgid "{label} left"
-msgstr "{label} 남음"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 사용한 할당량: {summary}. 사용량 설정 열기"
 
-msgid "{left}% left"
-msgstr "{left}% 남음"
+msgid "{label} used"
+msgstr "{label} 사용됨"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "디렉터리를 나열할 수 없습니다"
 msgid "Could not load agents from {0}"
 msgstr "{0}에서 에이전트를 불러오지 못했습니다"
 
+msgid "Could not load API keys."
+msgstr "API 키를 불러올 수 없습니다."
+
 msgid "Could not load billing."
 msgstr "결제 정보를 불러올 수 없습니다."
 
@@ -6238,17 +6238,29 @@ msgstr "환경을 불러오지 못했습니다."
 msgid "Could not load image"
 msgstr "이미지를 불러올 수 없음"
 
+msgid "Could not load invitations."
+msgstr "초대를 불러올 수 없습니다."
+
 msgid "Could not load members."
 msgstr "멤버를 불러올 수 없습니다."
 
 msgid "Could not load plans."
 msgstr "플랜을 불러올 수 없습니다."
 
+msgid "Could not load plugins."
+msgstr "플러그인을 불러오지 못했습니다."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요."
 
 msgid "Could not load presets from the host"
 msgstr "호스트에서 프리셋을 불러올 수 없습니다"
+
+msgid "Could not load repositories."
+msgstr "저장소를 불러오지 못했습니다."
+
+msgid "Could not load teams."
+msgstr "팀을 불러올 수 없습니다."
 
 msgid "Could not load this diff"
 msgstr "이 차이를 불러올 수 없습니다"
@@ -6261,6 +6273,9 @@ msgstr "이 풀 리퀘스트를 불러오지 못했습니다."
 
 msgid "Could not load your agent accounts."
 msgstr "에이전트 계정을 불러오지 못했습니다."
+
+msgid "Could not load your GitHub connection"
+msgstr "GitHub 연결을 불러오지 못했습니다"
 
 msgid "Could not load your machines"
 msgstr "머신을 불러오지 못했습니다"

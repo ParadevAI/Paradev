@@ -128,7 +128,7 @@ export function DashboardSidebarBulkActions({
 	if (!hasSelection) return null;
 
 	return (
-		// -mb-3 cancels the `mt-3 first:mt-0` the first lane gains once it is
+		// -mb-3 cancels the `mt-3 first:mt-0` the lane list gains once it is
 		// no longer the scroller's first child.
 		<div className="-mb-3 sticky top-0 z-10 h-0 w-full">
 			<div

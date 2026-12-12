@@ -1163,14 +1163,11 @@ msgstr "{kindLabel} thema"
 msgid "{label} access to {pluginName}"
 msgstr "{label}-toegang tot {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} over"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Gebruikt quotum van {label}: {summary}. Gebruiksinstellingen openen"
 
-msgid "{left}% left"
-msgstr "{left}% over"
+msgid "{label} used"
+msgstr "{label} gebruikt"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "Kan map niet uitlezen"
 msgid "Could not load agents from {0}"
 msgstr "Kan agents van {0} niet laden"
 
+msgid "Could not load API keys."
+msgstr "API-sleutels konden niet worden geladen."
+
 msgid "Could not load billing."
 msgstr "Facturering kon niet worden geladen."
 
@@ -6238,17 +6238,29 @@ msgstr "Kon omgevingen niet laden."
 msgid "Could not load image"
 msgstr "Afbeelding kon niet worden geladen"
 
+msgid "Could not load invitations."
+msgstr "Uitnodigingen konden niet worden geladen."
+
 msgid "Could not load members."
 msgstr "Leden konden niet worden geladen."
 
 msgid "Could not load plans."
 msgstr "Abonnementen konden niet worden geladen."
 
+msgid "Could not load plugins."
+msgstr "Plugins konden niet worden geladen."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer het opnieuw."
 
 msgid "Could not load presets from the host"
 msgstr "Kan presets van de host niet laden"
+
+msgid "Could not load repositories."
+msgstr "Repository's konden niet worden geladen."
+
+msgid "Could not load teams."
+msgstr "Teams konden niet worden geladen."
 
 msgid "Could not load this diff"
 msgstr "Kan deze diff niet laden"
@@ -6261,6 +6273,9 @@ msgstr "Kan deze pull request niet laden."
 
 msgid "Could not load your agent accounts."
 msgstr "Je agentaccounts konden niet worden geladen."
+
+msgid "Could not load your GitHub connection"
+msgstr "Je GitHub-verbinding kon niet worden geladen"
 
 msgid "Could not load your machines"
 msgstr "Kan je machines niet laden"
