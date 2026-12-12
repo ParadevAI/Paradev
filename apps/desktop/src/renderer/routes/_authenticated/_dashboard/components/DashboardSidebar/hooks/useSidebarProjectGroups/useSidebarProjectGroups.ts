@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
+import { SIDEBAR_PROJECT_GROUP_LIMIT } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 
 /** User-made sidebar sections that hold projects, and the writes that change them. */
 export function useSidebarProjectGroups() {
@@ -24,7 +25,8 @@ export function useSidebarProjectGroups() {
 	);
 
 	const createGroup = useCallback(
-		(name: string): string => {
+		(name: string): string | null => {
+			if (groupsRef.current.length >= SIDEBAR_PROJECT_GROUP_LIMIT) return null;
 			const id = crypto.randomUUID();
 			setSidebarProjectGroups([
 				...groupsRef.current,
@@ -73,6 +75,7 @@ export function useSidebarProjectGroups() {
 
 	return {
 		groups,
+		canCreateGroup: groups.length < SIDEBAR_PROJECT_GROUP_LIMIT,
 		createGroup,
 		renameGroup,
 		removeGroup,

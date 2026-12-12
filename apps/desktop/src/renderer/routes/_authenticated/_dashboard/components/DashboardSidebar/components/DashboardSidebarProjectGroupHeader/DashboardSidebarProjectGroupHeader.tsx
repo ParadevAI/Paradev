@@ -7,6 +7,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
+import { useRef } from "react";
 import { LuEllipsis, LuListPlus, LuPencil, LuX } from "react-icons/lu";
 import type { SidebarProjectGroup } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import {
@@ -26,6 +27,7 @@ export function DashboardSidebarProjectGroupHeader({
 }: DashboardSidebarProjectGroupHeaderProps) {
 	const { t } = useLingui();
 	const {
+		canCreateGroup,
 		requestCreateGroup,
 		requestRenameGroup,
 		removeGroup,
@@ -37,6 +39,13 @@ export function DashboardSidebarProjectGroupHeader({
 		disabled: activeType !== "project",
 	});
 	const groupName = group.name;
+	// A dialog takes focus when an item opens one; any other close gives focus
+	// back to the trigger.
+	const opensDialogRef = useRef(false);
+	const openDialog = (open: () => void) => {
+		opensDialogRef.current = true;
+		open();
+	};
 
 	return (
 		<DashboardSidebarSectionHeader
@@ -60,15 +69,23 @@ export function DashboardSidebarProjectGroupHeader({
 				</DropdownMenuTrigger>
 				<DropdownMenuContent
 					align="end"
-					onCloseAutoFocus={(event) => event.preventDefault()}
+					onCloseAutoFocus={(event) => {
+						if (opensDialogRef.current) event.preventDefault();
+						opensDialogRef.current = false;
+					}}
 					onClick={(event) => event.stopPropagation()}
 					onKeyDown={(event) => event.stopPropagation()}
 				>
-					<DropdownMenuItem onSelect={() => requestRenameGroup(group.id)}>
+					<DropdownMenuItem
+						onSelect={() => openDialog(() => requestRenameGroup(group.id))}
+					>
 						<LuPencil className="size-4" />
 						<Trans>Rename</Trans>
 					</DropdownMenuItem>
-					<DropdownMenuItem onSelect={() => requestCreateGroup()}>
+					<DropdownMenuItem
+						disabled={!canCreateGroup}
+						onSelect={() => openDialog(() => requestCreateGroup())}
+					>
 						<LuListPlus className="size-4" />
 						<Trans>New section</Trans>
 					</DropdownMenuItem>

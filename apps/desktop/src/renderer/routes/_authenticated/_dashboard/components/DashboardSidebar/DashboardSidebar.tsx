@@ -502,7 +502,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					);
 					if (isFilterActive && projects.length === 0) return null;
 					return (
-						<div key={group.id} className="mt-3 first:mt-0">
+						<div key={group.id} className="mb-3">
 							<DashboardSidebarProjectGroupHeader group={group} />
 							<DashboardSidebarLaneBody isCollapsed={group.isCollapsed}>
 								{renderProjectList(projects)}
@@ -512,13 +512,12 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					);
 				})}
 			{!isCollapsed && (
-				<DashboardSidebarUngroupedDropTarget
-					disabled={projectGroups.length === 0}
-					className="mt-3 first:mt-0"
+				<DashboardSidebarBulkActions
+					projects={orderedGroups}
+					sessionChildren={sessionChildren}
 				>
-					<DashboardSidebarBulkActions
-						projects={orderedGroups}
-						sessionChildren={sessionChildren}
+					<DashboardSidebarUngroupedDropTarget
+						disabled={projectGroups.length === 0}
 					>
 						<DashboardSidebarWorkspacesHeader
 							sortMode={sortMode}
@@ -528,8 +527,8 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							filterQuery={projectFilterQuery}
 							onFilterQueryChange={setProjectFilterQuery}
 						/>
-					</DashboardSidebarBulkActions>
-				</DashboardSidebarUngroupedDropTarget>
+					</DashboardSidebarUngroupedDropTarget>
+				</DashboardSidebarBulkActions>
 			)}
 			<DashboardSidebarLaneBody
 				isCollapsed={!isCollapsed && workspacesListCollapsed}

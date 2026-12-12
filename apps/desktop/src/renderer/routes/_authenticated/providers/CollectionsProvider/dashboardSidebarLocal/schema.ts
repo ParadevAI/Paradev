@@ -50,6 +50,7 @@ const sidebarProjectGroupSchema = z.object({
 	isCollapsed: z.boolean().default(false),
 });
 export type SidebarProjectGroup = z.infer<typeof sidebarProjectGroupSchema>;
+export const SIDEBAR_PROJECT_GROUP_LIMIT = 50;
 
 const paneWorkspaceStateSchema = z.custom<WorkspaceState<unknown>>();
 

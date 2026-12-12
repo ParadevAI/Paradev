@@ -12,6 +12,8 @@ import { ProjectGroupDialog } from "./components/ProjectGroupDialog";
 
 interface DashboardSidebarProjectGroupsValue {
 	groups: SidebarProjectGroup[];
+	/** False at the section limit. */
+	canCreateGroup: boolean;
 	/** Opens the name dialog; the new section takes `projectId` when given. */
 	requestCreateGroup: (projectId?: string) => void;
 	requestRenameGroup: (groupId: string) => void;
@@ -34,6 +36,7 @@ export function DashboardSidebarProjectGroupsProvider({
 }) {
 	const {
 		groups,
+		canCreateGroup,
 		createGroup,
 		renameGroup,
 		removeGroup,
@@ -76,7 +79,9 @@ export function DashboardSidebarProjectGroupsProvider({
 			renameGroup(request.groupId, name);
 		} else if (request?.type === "create") {
 			const groupId = createGroup(name);
-			if (request.projectId) setProjectGroup(request.projectId, groupId);
+			if (groupId && request.projectId) {
+				setProjectGroup(request.projectId, groupId);
+			}
 		}
 		setRequest(null);
 	};
@@ -84,6 +89,7 @@ export function DashboardSidebarProjectGroupsProvider({
 	const value = useMemo(
 		() => ({
 			groups,
+			canCreateGroup,
 			requestCreateGroup,
 			requestRenameGroup,
 			removeGroup,
@@ -92,6 +98,7 @@ export function DashboardSidebarProjectGroupsProvider({
 		}),
 		[
 			groups,
+			canCreateGroup,
 			requestCreateGroup,
 			requestRenameGroup,
 			removeGroup,

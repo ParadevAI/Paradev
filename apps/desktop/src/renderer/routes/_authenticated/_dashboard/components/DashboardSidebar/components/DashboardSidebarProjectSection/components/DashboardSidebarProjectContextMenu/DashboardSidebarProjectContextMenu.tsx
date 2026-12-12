@@ -59,7 +59,7 @@ export function DashboardSidebarProjectContextMenu({
 	const { preferences, setTagFolderHidden } = useUserPreferences();
 	const hiddenTags = preferences.hiddenTagFolders[projectId] ?? [];
 	const hasCheckout = kind !== "cloud-repo";
-	const { groups, requestCreateGroup, setProjectGroup } =
+	const { groups, canCreateGroup, requestCreateGroup, setProjectGroup } =
 		useDashboardSidebarProjectGroups();
 	const currentGroup = groups.find((group) => group.id === groupId) ?? null;
 	const currentGroupName = currentGroup?.name;
@@ -135,7 +135,10 @@ export function DashboardSidebarProjectContextMenu({
 							</ContextMenuItem>
 						) : null}
 						{groups.length > 0 ? <ContextMenuSeparator /> : null}
-						<ContextMenuItem onSelect={() => requestCreateGroup(projectId)}>
+						<ContextMenuItem
+							disabled={!canCreateGroup}
+							onSelect={() => requestCreateGroup(projectId)}
+						>
 							<LuPlus className="size-4" />
 							<Trans>New section…</Trans>
 						</ContextMenuItem>
