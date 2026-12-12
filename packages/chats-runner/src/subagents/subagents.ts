@@ -14,6 +14,7 @@ import {
 import { Type } from "typebox";
 import type { BackgroundHost } from "../background/background.ts";
 import { backgroundTools } from "../background-tools/background-tools.ts";
+import { lastReplyText } from "../last-reply/last-reply.ts";
 import type { SessionModel } from "../model/model.ts";
 import { toAcpUpdates } from "../pi/event-map.ts";
 import { PromptLoader } from "../pi/prompt-loader.ts";
@@ -492,7 +493,7 @@ export function createSubagents(opts: SubagentOptions) {
 			const last = live.messages.findLast(
 				(m): m is AssistantMessage => m.role === "assistant",
 			);
-			const output = live.getLastAssistantText()?.trim() ?? "";
+			const output = lastReplyText(live.messages) ?? "";
 			if (signal.aborted) info.status = "cancelled";
 			else if (limited)
 				Object.assign(info, { status: "failed", error: limited });
