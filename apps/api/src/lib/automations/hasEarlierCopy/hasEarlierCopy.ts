@@ -6,11 +6,15 @@ import {
 	type PgQueryResultHKT,
 } from "drizzle-orm/pg-core";
 
+const SCOPE_KEYS = ["ownerUserId", "automationId", "triggerId"] as const;
+
 /**
  * Whether another connection in the same organization recorded this provider
- * event first. A provider that fans one event out per connection (Slack,
- * Linear, Notion) records a copy per connection, and a trigger pinned to no
- * connection must run for only one of them.
+ * event first, for the same candidate triggers. A provider that fans one event
+ * out per connection (Slack, Linear, Notion) records a copy per connection, and
+ * a trigger pinned to no connection must run for only one of them. Linear scopes
+ * each copy to its connection owner's automations, so only a copy with the same
+ * scope counts.
  */
 export async function hasEarlierCopy(
 	database: PgDatabase<PgQueryResultHKT, Record<string, unknown>>,
@@ -34,6 +38,10 @@ export async function hasEarlierCopy(
 				eq(other.provider, self.provider),
 				eq(other.externalEventId, self.externalEventId),
 				isNotNull(other.dispatchInput),
+				...SCOPE_KEYS.map(
+					(key) =>
+						sql`${other.dispatchInput}->>${key} is not distinct from ${self.dispatchInput}->>${key}`,
+				),
 			),
 		)
 		.where(eq(self.id, eventId))
