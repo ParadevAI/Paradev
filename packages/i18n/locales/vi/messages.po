@@ -6223,6 +6223,9 @@ msgstr "Không thể liệt kê thư mục"
 msgid "Could not load agents from {0}"
 msgstr "Không thể tải agent từ {0}"
 
+msgid "Could not load API keys."
+msgstr "Không thể tải khóa API."
+
 msgid "Could not load billing."
 msgstr "Không thể tải thông tin thanh toán."
 
@@ -6235,17 +6238,29 @@ msgstr "Không thể tải environments."
 msgid "Could not load image"
 msgstr "Không thể tải ảnh"
 
+msgid "Could not load invitations."
+msgstr "Không thể tải lời mời."
+
 msgid "Could not load members."
 msgstr "Không thể tải danh sách thành viên."
 
 msgid "Could not load plans."
 msgstr "Không thể tải các gói."
 
+msgid "Could not load plugins."
+msgstr "Không tải được plugin."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lại."
 
 msgid "Could not load presets from the host"
 msgstr "Không thể tải preset từ host"
+
+msgid "Could not load repositories."
+msgstr "Không tải được kho mã."
+
+msgid "Could not load teams."
+msgstr "Không thể tải danh sách nhóm."
 
 msgid "Could not load this diff"
 msgstr "Không thể tải diff này"
@@ -6258,6 +6273,9 @@ msgstr "Không thể tải pull request này."
 
 msgid "Could not load your agent accounts."
 msgstr "Không tải được tài khoản agent của bạn."
+
+msgid "Could not load your GitHub connection"
+msgstr "Không tải được kết nối GitHub của bạn"
 
 msgid "Could not load your machines"
 msgstr "Không thể tải danh sách máy của bạn"

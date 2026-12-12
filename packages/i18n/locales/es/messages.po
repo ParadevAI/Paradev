@@ -6223,6 +6223,9 @@ msgstr "No se pudo listar el directorio"
 msgid "Could not load agents from {0}"
 msgstr "No se pudieron cargar los agentes de {0}"
 
+msgid "Could not load API keys."
+msgstr "No se pudieron cargar las claves de API."
+
 msgid "Could not load billing."
 msgstr "No se pudo cargar la facturación."
 
@@ -6235,17 +6238,29 @@ msgstr "No se pudieron cargar los entornos."
 msgid "Could not load image"
 msgstr "No se pudo cargar la imagen"
 
+msgid "Could not load invitations."
+msgstr "No se pudieron cargar las invitaciones."
+
 msgid "Could not load members."
 msgstr "No se pudieron cargar los miembros."
 
 msgid "Could not load plans."
 msgstr "No se pudieron cargar los planes."
 
+msgid "Could not load plugins."
+msgstr "No se pudieron cargar los plugins."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "No se pudieron cargar los plugins. Comprueba tu conexión e inténtalo de nuevo."
 
 msgid "Could not load presets from the host"
 msgstr "No se pudieron cargar los preajustes del host"
+
+msgid "Could not load repositories."
+msgstr "No se pudieron cargar los repositorios."
+
+msgid "Could not load teams."
+msgstr "No se pudieron cargar los equipos."
 
 msgid "Could not load this diff"
 msgstr "No se pudo cargar este diff"
@@ -6258,6 +6273,9 @@ msgstr "No se pudo cargar esta pull request."
 
 msgid "Could not load your agent accounts."
 msgstr "No se pudieron cargar las cuentas de tus agentes."
+
+msgid "Could not load your GitHub connection"
+msgstr "No se pudo cargar tu conexión con GitHub"
 
 msgid "Could not load your machines"
 msgstr "No se pudieron cargar tus máquinas"

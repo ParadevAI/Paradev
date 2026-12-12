@@ -6223,6 +6223,9 @@ msgstr "ディレクトリを一覧表示できませんでした"
 msgid "Could not load agents from {0}"
 msgstr "{0}からエージェントを読み込めませんでした"
 
+msgid "Could not load API keys."
+msgstr "API キーを読み込めませんでした。"
+
 msgid "Could not load billing."
 msgstr "請求情報を読み込めませんでした。"
 
@@ -6235,17 +6238,29 @@ msgstr "環境を読み込めませんでした。"
 msgid "Could not load image"
 msgstr "画像を読み込めませんでした"
 
+msgid "Could not load invitations."
+msgstr "招待を読み込めませんでした。"
+
 msgid "Could not load members."
 msgstr "メンバーを読み込めませんでした。"
 
 msgid "Could not load plans."
 msgstr "プランを読み込めませんでした。"
 
+msgid "Could not load plugins."
+msgstr "プラグインを読み込めませんでした。"
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "プラグインを読み込めませんでした。接続を確認して再試行してください。"
 
 msgid "Could not load presets from the host"
 msgstr "ホストからプリセットを読み込めませんでした"
+
+msgid "Could not load repositories."
+msgstr "リポジトリを読み込めませんでした。"
+
+msgid "Could not load teams."
+msgstr "チームを読み込めませんでした。"
 
 msgid "Could not load this diff"
 msgstr "この差分を読み込めませんでした"
@@ -6258,6 +6273,9 @@ msgstr "このプルリクエストを読み込めませんでした。"
 
 msgid "Could not load your agent accounts."
 msgstr "エージェントのアカウントを読み込めませんでした。"
+
+msgid "Could not load your GitHub connection"
+msgstr "GitHub 接続を読み込めませんでした"
 
 msgid "Could not load your machines"
 msgstr "マシンを読み込めませんでした"

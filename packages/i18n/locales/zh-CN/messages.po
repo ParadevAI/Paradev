@@ -6223,6 +6223,9 @@ msgstr "无法列出目录"
 msgid "Could not load agents from {0}"
 msgstr "无法从{0}加载智能体"
 
+msgid "Could not load API keys."
+msgstr "无法加载 API 密钥。"
+
 msgid "Could not load billing."
 msgstr "无法加载账单。"
 
@@ -6235,17 +6238,29 @@ msgstr "无法加载环境。"
 msgid "Could not load image"
 msgstr "无法加载图片"
 
+msgid "Could not load invitations."
+msgstr "无法加载邀请。"
+
 msgid "Could not load members."
 msgstr "无法加载成员。"
 
 msgid "Could not load plans."
 msgstr "无法加载套餐。"
 
+msgid "Could not load plugins."
+msgstr "无法加载插件。"
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "无法加载插件。请检查网络连接后重试。"
 
 msgid "Could not load presets from the host"
 msgstr "无法从主机加载预设"
+
+msgid "Could not load repositories."
+msgstr "无法加载仓库。"
+
+msgid "Could not load teams."
+msgstr "无法加载团队。"
 
 msgid "Could not load this diff"
 msgstr "无法加载这个差异"
@@ -6258,6 +6273,9 @@ msgstr "无法加载此拉取请求。"
 
 msgid "Could not load your agent accounts."
 msgstr "无法加载你的智能体账号。"
+
+msgid "Could not load your GitHub connection"
+msgstr "无法加载你的 GitHub 连接"
 
 msgid "Could not load your machines"
 msgstr "无法加载你的机器"
