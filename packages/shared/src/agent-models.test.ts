@@ -60,6 +60,7 @@ describe("SUPERSET_CHAT_MODELS", () => {
 		expect(ids).toContain("anthropic/claude-opus-5");
 		expect(ids).toContain("anthropic/claude-fable-5-2");
 		expect(ids).toContain("anthropic/claude-fable-5-1");
+		expect(ids).toContain("openai/gpt-6.3-astra");
 		expect(ids).toContain("openai/gpt-6.2-astra");
 		expect(ids).toContain("openai/gpt-6.2-sol");
 		expect(ids).toContain("openai/gpt-6.1-sol");
@@ -228,6 +229,7 @@ describe("buildAgentModelArgs", () => {
 
 	it("offers every GPT-6 Codex model", () => {
 		for (const model of [
+			"gpt-6.3-astra",
 			"gpt-6.2-sol",
 			"gpt-6.2-astra",
 			"gpt-6.1-sol",
@@ -420,8 +422,8 @@ describe("buildAgentEffortArgs", () => {
 		).toEqual([]);
 	});
 
-	it("offers ultra on GPT-6.2 Astra and Sol", () => {
-		for (const model of ["gpt-6.2-astra", "gpt-6.2-sol"]) {
+	it("offers ultra on GPT-6.3 Astra and GPT-6.2 Astra and Sol", () => {
+		for (const model of ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"]) {
 			expect(buildAgentEffortArgs("codex", "ultra", model)).toEqual([
 				"-c",
 				"model_reasoning_effort=ultra",
@@ -429,9 +431,10 @@ describe("buildAgentEffortArgs", () => {
 		}
 	});
 
-	it("offers fable 5.2 and gpt-6.2 in opencode, and fable 5.2 in copilot", () => {
+	it("offers fable 5.2, gpt-6.3 and gpt-6.2 in opencode, and fable 5.2 in copilot", () => {
 		for (const model of [
 			"anthropic/claude-fable-5-2",
+			"openai/gpt-6.3-astra",
 			"openai/gpt-6.2-astra",
 			"openai/gpt-6.2-sol",
 		]) {

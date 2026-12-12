@@ -53,6 +53,13 @@ const CLAUDE_RATES: Record<string, ModelRate> = {
 };
 
 const CODEX_RATES: Record<string, ModelRate> = {
+	"gpt-6.3-astra": {
+		inputPerM: 8,
+		outputPerM: 40,
+		cacheReadPerM: 0.4,
+		longContextThreshold: 272_000,
+		longContext: { inputPerM: 16, outputPerM: 60, cacheReadPerM: 0.8 },
+	},
 	"gpt-6.2-astra": {
 		inputPerM: 8,
 		outputPerM: 40,
