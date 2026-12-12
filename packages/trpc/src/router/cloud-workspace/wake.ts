@@ -28,6 +28,7 @@ import {
 	stopAndSnapshot,
 	stopSandbox,
 	systemClock,
+	WAKE_READY_DEADLINE_MS,
 	wakeSandbox,
 } from "../../lib/sandbox";
 import {
@@ -122,6 +123,41 @@ async function joinBootUnderWay(
 }
 
 const BOOT_UNDER_WAY_POLL_MS = 500;
+const WINNER_RECORD_MARGIN_MS = 15_000;
+
+/** The box the wake that took this one's session made, once it records the row awake on that session. */
+async function awaitWinningWake(
+	cloudWorkspaceId: string,
+	sessionId: string,
+	until: number,
+): Promise<WokenCloudWorkspace & { booted: false; rebooted: false }> {
+	while (systemClock.now() < until) {
+		const [current] = await db
+			.select({
+				status: cloudWorkspaces.status,
+				sandboxSessionId: cloudWorkspaces.sandboxSessionId,
+				sandboxUrl: cloudWorkspaces.sandboxUrl,
+			})
+			.from(cloudWorkspaces)
+			.where(eq(cloudWorkspaces.id, cloudWorkspaceId));
+		if (
+			current?.status === "awake" &&
+			current.sandboxSessionId === sessionId &&
+			current.sandboxUrl
+		) {
+			return {
+				hostTarget: current.sandboxUrl,
+				booted: false,
+				rebooted: false,
+				agentsToRestart: [],
+				agentCredentialsChanged: false,
+			};
+		}
+		if (current?.status !== "asleep" && current?.status !== "awake") break;
+		await systemClock.sleep(BOOT_UNDER_WAY_POLL_MS);
+	}
+	throw new CloudWorkspaceNotStartedError();
+}
 
 async function bootUnderWay(cloudWorkspaceId: string): Promise<boolean> {
 	const [boot] = await db
@@ -228,8 +264,28 @@ async function wake(
 		}
 		return { ...box, booted: true, rebooted: true };
 	};
+	const race = { lostTo: null as string | null };
 	const woken = await wakeOrReplace().catch(async (error) => {
-		if (!isCloudUsageRefusal(error)) {
+		if (bootId) {
+			const failed = bootId;
+			race.lostTo = await attachBootSession({
+				bootId: failed,
+				providerSandboxId,
+			})
+				.then(async (takenBy) => {
+					await releaseBoot(failed, "never_attached", { onlyUnattached: true });
+					return takenBy;
+				})
+				.catch(() => null);
+		}
+		const refused = isCloudUsageRefusal(error);
+		if (race.lostTo && !refused) {
+			logControl("wake.superseded", scope, {
+				ms: Date.now() - wakeStartedAt,
+			});
+			return null;
+		}
+		if (!refused) {
 			logControl(
 				"wake.failed",
 				scope,
@@ -237,16 +293,8 @@ async function wake(
 				"error",
 			);
 		}
-		if (bootId) {
-			const failed = bootId;
-			await attachBootSession({ bootId: failed, providerSandboxId })
-				.then(() =>
-					releaseBoot(failed, "never_attached", { onlyUnattached: true }),
-				)
-				.catch(() => {});
-		}
 		// A call here resumed the box, and no boot meters that session.
-		if (resumed && isCloudUsageRefusal(error)) {
+		if (resumed && refused) {
 			console.error(
 				`[cloud-workspace] ${row.id} was resumed past its limit; stopping it`,
 			);
@@ -268,6 +316,13 @@ async function wake(
 		}
 		throw error;
 	});
+	if (race.lostTo) {
+		return awaitWinningWake(
+			row.id,
+			race.lostTo,
+			wakeStartedAt + WAKE_READY_DEADLINE_MS + WINNER_RECORD_MARGIN_MS,
+		);
+	}
 	if (!woken) return null;
 	const { hostTarget, booted, rebooted, answer, expiresAt, sessionId } = woken;
 	const set: Partial<CloudWorkspaceRow> = {

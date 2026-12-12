@@ -765,3 +765,46 @@ describe("a wake whose row moved to another box while it ran", () => {
 		expect(stopped).toEqual(["ws-box"]);
 	});
 });
+
+describe("a wake that lost the box's session to another wake", () => {
+	const events: string[] = [];
+	stub(Sentry.logger, {
+		info: (event: string) => void events.push(event),
+		warn: (event: string) => void events.push(event),
+		error: (event: string) => void events.push(event),
+	});
+	stub(sandbox, {
+		buildSandboxClaim: async () => ({ claim: {} }),
+		wakeSandbox: async (args: {
+			beforeResume: (box: { memoryMb: number; vcpus: number }) => Promise<void>;
+		}) => {
+			await args.beforeResume({ memoryMb: 8192, vcpus: 4 });
+			throw new Error("Status code 409 is not ok: sandbox is resuming");
+		},
+	});
+	stub(meter, {
+		authorizeBoot: async () => ({ bootId: "boot_lost" }),
+		attachBootSession: async () => "sess_won",
+		releaseBoot: async () => {},
+	});
+	stub(db, {
+		select: () => ({
+			from: () => ({
+				where: async () => [
+					{
+						status: "awake",
+						sandboxSessionId: "sess_won",
+						sandboxUrl: "https://won.test",
+					},
+				],
+			}),
+		}),
+	});
+
+	test("answers with the other wake's box and logs wake.superseded, not wake.failed", async () => {
+		const woken = await wakeCloudWorkspace(ROW);
+		expect(woken.hostTarget).toBe("https://won.test");
+		expect(events).toContain("wake.superseded");
+		expect(events).not.toContain("wake.failed");
+	});
+});
