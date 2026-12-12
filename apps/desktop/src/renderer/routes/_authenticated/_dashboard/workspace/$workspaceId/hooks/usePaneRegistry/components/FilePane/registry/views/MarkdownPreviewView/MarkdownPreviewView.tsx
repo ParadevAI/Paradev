@@ -1,7 +1,12 @@
 import { Trans } from "@lingui/react/macro";
-import { useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { TipTapMarkdownRenderer } from "renderer/components/MarkdownRenderer/components/TipTapMarkdownRenderer";
 import { LinkHoverHint } from "renderer/lib/clickPolicy";
+import {
+	createPaneScrollStateKey,
+	getPaneScrollState,
+	savePaneScrollState,
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/state/paneScrollStateCache";
 import { MarkdownSearch } from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/TabView/FileViewerPane/components/MarkdownSearch";
 import { useMarkdownSearch } from "renderer/screens/main/components/WorkspaceView/ContentView/TabsContent/TabView/FileViewerPane/hooks/useMarkdownSearch";
 import { useLinkClickHint } from "../../../../../hooks/useLinkClickHint";
@@ -15,6 +20,7 @@ const MAX_EDITABLE_LENGTH = 1_500_000;
 export function MarkdownPreviewView({
 	document,
 	filePath,
+	workspaceId,
 	isActive,
 	showFrontMatterNote = true,
 	onOpenUrl,
@@ -27,6 +33,25 @@ export function MarkdownPreviewView({
 		isRenderedMode: true,
 		filePath,
 	});
+	const scrollStateKey = useMemo(
+		() =>
+			createPaneScrollStateKey({
+				workspaceId,
+				viewId: "markdown-preview",
+				resourceId: filePath,
+			}),
+		[workspaceId, filePath],
+	);
+	const initialScrollPosition = useMemo(
+		() => getPaneScrollState(scrollStateKey),
+		[scrollStateKey],
+	);
+	const handleScrollPositionChange = useCallback(
+		(position: { scrollTop: number; scrollLeft: number }) => {
+			savePaneScrollState(scrollStateKey, position);
+		},
+		[scrollStateKey],
+	);
 
 	if (document.content.kind !== "text") {
 		return null;
@@ -51,9 +76,12 @@ export function MarkdownPreviewView({
 				onFindPrevious={search.findPrevious}
 				onClose={search.closeSearch}
 			/>
-			<div ref={containerRef} className="h-full overflow-auto p-4">
+			<div
+				ref={containerRef}
+				className="flex h-full flex-col overflow-auto p-4"
+			>
 				{frontMatter !== "" && showFrontMatterNote && (
-					<div className="mx-auto mb-2 max-w-3xl select-text text-xs text-muted-foreground">
+					<div className="mx-auto mb-2 w-full max-w-3xl shrink-0 select-text text-xs text-muted-foreground">
 						<Trans>
 							Front matter hidden. Switch to the Markdown view to edit it
 						</Trans>
@@ -67,6 +95,8 @@ export function MarkdownPreviewView({
 					onSave={() => void document.save()}
 					onOpenUrl={onOpenUrl}
 					onUnboundLinkClick={showHint}
+					initialScrollPosition={initialScrollPosition}
+					onScrollPositionChange={handleScrollPositionChange}
 				/>
 			</div>
 			<LinkHoverHint hoverLabel={null} hoverPosition={null} clickHint={hint} />
