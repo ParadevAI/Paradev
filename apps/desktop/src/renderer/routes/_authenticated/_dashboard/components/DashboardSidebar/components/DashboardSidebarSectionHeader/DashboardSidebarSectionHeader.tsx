@@ -1,8 +1,10 @@
 import { cn } from "@superset/ui/utils";
-import type { ReactNode } from "react";
+import type { ReactNode, SyntheticEvent } from "react";
 import { HiChevronRight } from "react-icons/hi2";
 import type { SidebarSectionKey } from "renderer/stores/sidebar-sections-collapse";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
+import { getBlockedDragProps } from "../../hooks/useBlockedDragNotice";
+import { useSidebarLaneDragHandle } from "../SortableSidebarLane";
 
 interface DashboardSidebarSectionHeaderProps {
 	label: string;
@@ -19,7 +21,8 @@ interface DashboardSidebarSectionHeaderProps {
 
 /**
  * Top-level section header strip (Pinned / Sessions / Projects). The whole
- * strip toggles the section's persisted collapse state; the chevron stays
+ * strip toggles the section's persisted collapse state and is the drag
+ * handle that reorders the section among the others; the chevron stays
  * visible while collapsed — it's the only cue that the rows below are hidden
  * rather than missing (GH #6009).
  */
@@ -33,6 +36,16 @@ export function DashboardSidebarSectionHeader({
 		(s) => s.collapsed[section],
 	);
 	const toggle = useSidebarSectionsCollapseStore((s) => s.toggle);
+	const dragHandle = useSidebarLaneDragHandle();
+	const laneDragListeners = Object.fromEntries(
+		Object.entries(dragHandle?.listeners ?? {}).map(([name, start]) => [
+			name,
+			(event: SyntheticEvent) => {
+				if (!(event.target as Element).closest("button, input")) start(event);
+			},
+		]),
+	);
+	const blockedDragProps = getBlockedDragProps(dragHandle?.isBlocked ?? false);
 
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: can't be a native <button> — it may nest action buttons
@@ -42,6 +55,7 @@ export function DashboardSidebarSectionHeader({
 			// The visible label is the accessible name; keep it when the label is
 			// hidden so the toggle is never an unnamed button.
 			aria-label={label}
+			{...laneDragListeners}
 			onClick={() => toggle(section)}
 			onKeyDown={(event) => {
 				if (event.key === "Enter" || event.key === " ") {
@@ -53,8 +67,11 @@ export function DashboardSidebarSectionHeader({
 		>
 			{!labelHidden && (
 				<>
-					<span className="min-w-0 truncate text-left">{label}</span>
+					<span className="min-w-0 truncate text-left" {...blockedDragProps}>
+						{label}
+					</span>
 					<HiChevronRight
+						{...blockedDragProps}
 						className={cn(
 							"size-3 shrink-0 text-muted-foreground transition-[opacity,transform] duration-150",
 							isCollapsed
@@ -62,7 +79,7 @@ export function DashboardSidebarSectionHeader({
 								: "rotate-90 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
 						)}
 					/>
-					<div className="min-w-0 flex-1" />
+					<div className="min-w-0 flex-1" {...blockedDragProps} />
 				</>
 			)}
 			{children}

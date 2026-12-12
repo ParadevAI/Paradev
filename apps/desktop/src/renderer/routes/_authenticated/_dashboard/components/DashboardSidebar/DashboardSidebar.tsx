@@ -36,12 +36,12 @@ import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
-import { DashboardSidebarCollapsible } from "./components/DashboardSidebarCollapsible";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
 import { DashboardSidebarHiddenProjects } from "./components/DashboardSidebarHiddenProjects";
 import { DashboardSidebarHoverCardOverlay } from "./components/DashboardSidebarHoverCardOverlay";
-import { DashboardSidebarPinnedSection } from "./components/DashboardSidebarPinnedSection";
+import { DashboardSidebarLaneBody } from "./components/DashboardSidebarLaneBody";
+import { DashboardSidebarLaneList } from "./components/DashboardSidebarLaneList";
 import { DashboardSidebarProjectSection } from "./components/DashboardSidebarProjectSection";
 import { DashboardSidebarSectionRenameProvider } from "./components/DashboardSidebarSectionRenameContext";
 import { DashboardSidebarSessionsSection } from "./components/DashboardSidebarSessionsSection";
@@ -431,31 +431,24 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		[reorderProjects],
 	);
 
-	const workspaceList = (
+	const projectsLane = (
 		<>
-			<DashboardSidebarPinnedSection
-				pinnedWorkspaces={displayedPinnedWorkspaces}
-				isCollapsed={isCollapsed}
-				onWorkspaceHover={refreshWorkspacePullRequest}
-			/>
 			{!isCollapsed && (
-				<div className="mt-3 first:mt-0">
-					<DashboardSidebarBulkActions
-						projects={orderedGroups}
-						sessionChildren={sessionChildren}
-					>
-						<DashboardSidebarWorkspacesHeader
-							sortMode={sortMode}
-							onSortModeChange={setSidebarProjectSortMode}
-							hostFilter={isCloudEnabled ? hostFilter : null}
-							onHostFilterChange={setSidebarProjectHostFilter}
-							filterQuery={projectFilterQuery}
-							onFilterQueryChange={setProjectFilterQuery}
-						/>
-					</DashboardSidebarBulkActions>
-				</div>
+				<DashboardSidebarBulkActions
+					projects={orderedGroups}
+					sessionChildren={sessionChildren}
+				>
+					<DashboardSidebarWorkspacesHeader
+						sortMode={sortMode}
+						onSortModeChange={setSidebarProjectSortMode}
+						hostFilter={isCloudEnabled ? hostFilter : null}
+						onHostFilterChange={setSidebarProjectHostFilter}
+						filterQuery={projectFilterQuery}
+						onFilterQueryChange={setProjectFilterQuery}
+					/>
+				</DashboardSidebarBulkActions>
 			)}
-			<DashboardSidebarCollapsible
+			<DashboardSidebarLaneBody
 				isCollapsed={!isCollapsed && workspacesListCollapsed}
 			>
 				<SortableContext
@@ -480,7 +473,7 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 						onShow={showHiddenProject}
 					/>
 				)}
-			</DashboardSidebarCollapsible>
+			</DashboardSidebarLaneBody>
 			{!isCollapsed && isFilterActive && hasNoMatches && (
 				<div className="select-text cursor-text px-4 py-2 text-xs text-muted-foreground">
 					{trimmedFilterQuery !== ""
@@ -492,17 +485,29 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							: t({ message: "No local workspaces" })}
 				</div>
 			)}
-			<DashboardSidebarSessionsSection
-				sessionWorkspaces={displayedSessionWorkspaces}
-				isCollapsed={isCollapsed}
-				hasProjectsAbove={displayedGroups.length > 0}
-				workspaceShortcutLabels={workspaceShortcutLabels}
-				onWorkspaceHover={refreshWorkspacePullRequest}
-				onDeleteSection={deleteSection}
-				onRenameSection={renameSection}
-				onToggleSectionCollapse={toggleSectionCollapsed}
-			/>
 		</>
+	);
+	const workspaceList = (
+		<DashboardSidebarLaneList
+			isCollapsed={isCollapsed}
+			isDragDisabled={isFilterActive}
+			pinnedWorkspaces={displayedPinnedWorkspaces}
+			hasProjects={displayedGroups.length > 0}
+			hasSessions={displayedSessionWorkspaces.length > 0}
+			projectsLane={projectsLane}
+			sessionsLane={
+				<DashboardSidebarSessionsSection
+					sessionWorkspaces={displayedSessionWorkspaces}
+					isCollapsed={isCollapsed}
+					workspaceShortcutLabels={workspaceShortcutLabels}
+					onWorkspaceHover={refreshWorkspacePullRequest}
+					onDeleteSection={deleteSection}
+					onRenameSection={renameSection}
+					onToggleSectionCollapse={toggleSectionCollapsed}
+				/>
+			}
+			onWorkspaceHover={refreshWorkspacePullRequest}
+		/>
 	);
 	const cardSlot = (
 		<SidebarCardSlot

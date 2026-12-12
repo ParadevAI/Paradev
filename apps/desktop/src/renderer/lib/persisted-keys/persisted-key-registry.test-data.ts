@@ -99,6 +99,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["rail-pins"],
 	],
 	[
+		"src/renderer/stores/sidebar-lane-order/sidebar-lane-order.ts",
+		["sidebar-lane-order"],
+	],
+	[
 		"src/renderer/stores/sidebar-sections-collapse.ts",
 		["sidebar-workspaces-collapse"],
 	],

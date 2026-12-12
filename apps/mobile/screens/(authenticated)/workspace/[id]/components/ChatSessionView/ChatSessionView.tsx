@@ -58,14 +58,11 @@ import {
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
 import { ChatEmptyState } from "../ChatEmptyState";
-import { ChatLoadState } from "../ChatLoadState";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
-import { RowsBeforeLayout } from "../RowsBeforeLayout";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
-import { chatLoader } from "./utils/chatLoader";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
 import { isChatEmpty } from "./utils/isChatEmpty";
 
@@ -109,6 +106,8 @@ interface ChatSessionViewProps {
 	onOpenPullRequests?: () => void;
 	fresh?: boolean;
 	onFreshEnd?: () => void;
+	/** The chat is drawn: its list shows at its end, or it has no rows to show. */
+	onDrawn?: () => void;
 }
 
 /**
@@ -141,6 +140,7 @@ export const ChatSessionView = forwardRef<
 		hostReady,
 		fresh = false,
 		onFreshEnd,
+		onDrawn,
 	},
 	ref,
 ) {
@@ -229,8 +229,6 @@ export const ChatSessionView = forwardRef<
 	useTranscriptCommitLog("live", textRows.length);
 	const [dockHeight, setDockHeight] = useState(0);
 	const listKey = textRows.length === 0 ? "empty" : "rows";
-	const [drawnKey, setDrawnKey] = useState<string | null>(null);
-	const listLoaded = drawnKey === listKey;
 	const queued = useQueuedPrompts(chat.snapshot);
 	const session = chat.snapshot.session;
 	const starting = session?.status === "starting";
@@ -496,14 +494,10 @@ export const ChatSessionView = forwardRef<
 		],
 	);
 
-	const [rowsShown, setRowsShown] = useState(false);
-	const loader = chatLoader({
-		rows: textRows.length,
-		shown: rowsShown,
-		loading: !loaded || chat.history === "retrying" || starting,
-		fresh,
-	});
-	if (listLoaded && textRows.length > 0 && !rowsShown) setRowsShown(true);
+	const nothingToDraw = textRows.length === 0 && (loaded || !stored.loading);
+	useEffect(() => {
+		if (nothingToDraw) onDrawn?.();
+	}, [nothingToDraw, onDrawn]);
 	useEffect(() => {
 		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
 	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
@@ -552,24 +546,14 @@ export const ChatSessionView = forwardRef<
 						}
 						ListFooterComponent={<View style={{ height: dockHeight + 8 }} />}
 						keyboardDismissMode="interactive"
-						onLoad={() => setDrawnKey(listKey)}
+						onLoad={textRows.length > 0 ? onDrawn : undefined}
 						renderItem={renderRow}
 					>
 						<StickToBottom inset={dockHeight} />
 						<ScrollToBottom />
 					</Conversation>
-					{!listLoaded && textRows.length > 0 ? (
-						<RowsBeforeLayout
-							paddingBottom={dockHeight + 8}
-							paddingHorizontal={columnInset}
-							paddingTop={headerHeight + 16 + (banner ? BANNER_SPACE : 0)}
-							renderRow={renderRow}
-							rows={textRows}
-						/>
-					) : null}
 				</View>
 			</ItemBodiesProvider>
-			<ChatLoadState empty={loader.empty} loading={loader.loading} />
 			{isChatEmpty({
 				loaded,
 				history: chat.history,

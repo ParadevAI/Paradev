@@ -10,7 +10,8 @@ import { LoadClockContext } from "../../hooks/useLoadClock";
 const SHOW_AFTER_MS = 500;
 const SLOW_AFTER_MS = 45_000;
 
-export function WorkspaceWaitState({ label }: { label?: string }) {
+/** `quiet` draws no spinner, only the slow message: a chat stays empty until its history draws. */
+export function WorkspaceWaitState({ quiet = false }: { quiet?: boolean }) {
 	const { t } = useLingui();
 	const shown = useDelayElapsed(
 		true,
@@ -18,21 +19,14 @@ export function WorkspaceWaitState({ label }: { label?: string }) {
 		useContext(LoadClockContext),
 	);
 	const slow = useDelayElapsed(true, SLOW_AFTER_MS);
-	if (!shown) return null;
+	if (quiet ? !slow : !shown) return null;
 	return (
 		<View
-			accessibilityLabel={label ?? t({ message: "Loading" })}
+			accessibilityLabel={t({ message: "Loading" })}
 			accessibilityLiveRegion="polite"
 			className="flex-1 items-center justify-center gap-3 p-4"
 		>
-			<View className="flex-row items-center gap-2">
-				<WaveSpinner color={LOADING_COLOR} />
-				{label ? (
-					<Text className="text-muted-foreground max-w-[280px] text-sm">
-						{label}
-					</Text>
-				) : null}
-			</View>
+			{quiet ? null : <WaveSpinner color={LOADING_COLOR} />}
 			{slow ? (
 				<Text className="text-muted-foreground max-w-[280px] text-center text-xs leading-relaxed">
 					<Trans>Taking longer than usual. It keeps going if you leave.</Trans>

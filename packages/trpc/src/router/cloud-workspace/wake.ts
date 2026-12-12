@@ -7,7 +7,7 @@ import {
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
 } from "@superset/shared/constants";
 import { waitUntil } from "@vercel/functions";
-import { and, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import {
 	type ControlScope,
 	controlTags,
@@ -28,6 +28,7 @@ import {
 	stopAndSnapshot,
 	stopSandbox,
 	systemClock,
+	WAKE_READY_DEADLINE_MS,
 	wakeSandbox,
 } from "../../lib/sandbox";
 import {
@@ -135,6 +136,61 @@ async function joinBootUnderWay(
 }
 
 const BOOT_UNDER_WAY_POLL_MS = 500;
+const WINNER_RECORD_MARGIN_MS = 15_000;
+
+async function otherWakeUnderWay(
+	cloudWorkspaceId: string,
+	ownBootId: string | null,
+): Promise<boolean> {
+	const [boot] = await db
+		.select({ id: cloudWorkspaceBoots.id })
+		.from(cloudWorkspaceBoots)
+		.where(
+			and(
+				eq(cloudWorkspaceBoots.cloudWorkspaceId, cloudWorkspaceId),
+				isNull(cloudWorkspaceBoots.stoppedAt),
+				ownBootId ? ne(cloudWorkspaceBoots.id, ownBootId) : undefined,
+				sql`${cloudWorkspaceBoots.startedAt} > now() - interval '60 seconds'`,
+			),
+		)
+		.limit(1);
+	return Boolean(boot);
+}
+
+/** A session the row held before this wake can be a crashed box's, so only a newer one counts. */
+async function awaitOtherWake(
+	cloudWorkspaceId: string,
+	sessionAtStart: string | null,
+	until: number,
+): Promise<(WokenCloudWorkspace & { booted: false; rebooted: false }) | null> {
+	while (systemClock.now() < until) {
+		const [current] = await db
+			.select({
+				status: cloudWorkspaces.status,
+				sandboxSessionId: cloudWorkspaces.sandboxSessionId,
+				sandboxUrl: cloudWorkspaces.sandboxUrl,
+			})
+			.from(cloudWorkspaces)
+			.where(eq(cloudWorkspaces.id, cloudWorkspaceId));
+		if (
+			current?.status === "awake" &&
+			current.sandboxSessionId &&
+			current.sandboxSessionId !== sessionAtStart &&
+			current.sandboxUrl
+		) {
+			return {
+				hostTarget: current.sandboxUrl,
+				booted: false,
+				rebooted: false,
+				agentsToRestart: [],
+				agentCredentialsChanged: false,
+			};
+		}
+		if (current?.status !== "asleep" && current?.status !== "awake") break;
+		await systemClock.sleep(BOOT_UNDER_WAY_POLL_MS);
+	}
+	return null;
+}
 
 async function bootUnderWay(cloudWorkspaceId: string): Promise<boolean> {
 	const [boot] = await db
@@ -178,7 +234,8 @@ async function wake(
 	};
 	let bootId: string | null = null;
 	let resumed: { sessionId: string | null; expiresAt: Date | null } | undefined;
-	const wakeStartedAt = Date.now();
+	const wakeStartedAt = systemClock.now();
+	const sessionAtStart = row.sandboxSessionId;
 	const { workspaceDrive } = claim;
 	let providerSandboxId = row.providerSandboxId;
 	let goneName: string | undefined;
@@ -246,15 +303,8 @@ async function wake(
 		}
 		return { ...box, booted: true, rebooted: true };
 	};
+	const race: { error?: unknown } = {};
 	const woken = await wakeOrReplace().catch(async (error) => {
-		if (!isCloudUsageRefusal(error)) {
-			logControl(
-				"wake.failed",
-				scope,
-				{ ms: Date.now() - wakeStartedAt },
-				"error",
-			);
-		}
 		if (bootId) {
 			const failed = bootId;
 			await attachBootSession({ bootId: failed, providerSandboxId })
@@ -263,8 +313,24 @@ async function wake(
 				)
 				.catch(() => {});
 		}
+		const refused = isCloudUsageRefusal(error);
+		if (
+			!refused &&
+			(await otherWakeUnderWay(row.id, bootId).catch(() => false))
+		) {
+			race.error = error;
+			return null;
+		}
+		if (!refused) {
+			logControl(
+				"wake.failed",
+				scope,
+				{ ms: systemClock.now() - wakeStartedAt },
+				"error",
+			);
+		}
 		// A call here resumed the box, and no boot meters that session.
-		if (resumed && isCloudUsageRefusal(error)) {
+		if (resumed && refused) {
 			console.error(
 				`[cloud-workspace] ${row.id} was resumed past its limit; stopping it`,
 			);
@@ -286,6 +352,20 @@ async function wake(
 		}
 		throw error;
 	});
+	if ("error" in race) {
+		const other = await awaitOtherWake(
+			row.id,
+			sessionAtStart,
+			wakeStartedAt + WAKE_READY_DEADLINE_MS + WINNER_RECORD_MARGIN_MS,
+		);
+		const ms = systemClock.now() - wakeStartedAt;
+		if (other) {
+			logControl("wake.superseded", scope, { ms });
+			return other;
+		}
+		logControl("wake.failed", scope, { ms }, "error");
+		throw race.error;
+	}
 	if (!woken) return null;
 	const { hostTarget, booted, rebooted, answer, expiresAt, sessionId } = woken;
 	const set: Partial<CloudWorkspaceRow> = {
@@ -333,7 +413,7 @@ async function wake(
 	await scheduleRulesRefresh(row.id, rulesExpireAt);
 	if (rebooted) {
 		logControl("wake.completed", scope, {
-			ms: Date.now() - wakeStartedAt,
+			ms: systemClock.now() - wakeStartedAt,
 			"box.resumed": booted,
 		});
 	}

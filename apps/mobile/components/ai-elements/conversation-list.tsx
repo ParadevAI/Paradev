@@ -8,9 +8,12 @@ const MAINTAIN_SCROLL_AT_END = {
 	animated: false,
 	on: { dataChange: true, layout: true },
 };
+const HIDDEN = { opacity: 0 };
 
+/** Opens at its end before it is seen, as desktop's MessageScroller does in a layout effect. */
 export const ConversationList: ConversationListComponent = ({
 	ref,
+	onLoad,
 	onAtBottomChange,
 	onScroll,
 	onScrollBeginDrag,
@@ -30,6 +33,7 @@ export const ConversationList: ConversationListComponent = ({
 	data.current = listProps.data;
 	const sizedData = useRef(listProps.data);
 	const [fits, setFits] = useState(false);
+	const [shown, setShown] = useState(false);
 	useImperativeHandle(ref, () => ({
 		scrollToEnd: (options) => listRef.current?.scrollToEnd(options),
 	}));
@@ -83,6 +87,14 @@ export const ConversationList: ConversationListComponent = ({
 		[onContentSizeChange],
 	);
 
+	const handleLoad = useCallback<NonNullable<typeof onLoad>>(
+		(info) => {
+			setShown(true);
+			onLoad?.(info);
+		},
+		[onLoad],
+	);
+
 	const handleLayout = useCallback<NonNullable<typeof onLayout>>(
 		(event) => {
 			viewportHeight.current = event.nativeEvent.layout.height;
@@ -121,6 +133,11 @@ export const ConversationList: ConversationListComponent = ({
 			maintainScrollAtEndThreshold={0.15}
 			recycleItems={false}
 			{...listProps}
+			style={[
+				listProps.style,
+				shown || listProps.data.length === 0 ? null : HIDDEN,
+			]}
+			onLoad={handleLoad}
 			onScroll={handleScroll}
 			onScrollBeginDrag={handleScrollBeginDrag}
 			onScrollEndDrag={handleScrollEndDrag}

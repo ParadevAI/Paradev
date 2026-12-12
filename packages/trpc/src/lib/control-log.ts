@@ -14,6 +14,7 @@ export type ControlEvent =
 	| "workspace.asleep"
 	| "workspace.awake"
 	| "wake.failed"
+	| "wake.superseded"
 	| "wake.completed"
 	| "wake.crash_verdict"
 	| "wake.box_moved"

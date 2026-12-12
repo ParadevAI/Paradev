@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from "bun:test";
 import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
+import { cloudWorkspaceBoots } from "@superset/db/schema";
 import { APIError } from "@vercel/sandbox";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
@@ -683,10 +684,11 @@ describe("a drive-layout wake", () => {
 		).rejects.toBeInstanceOf(sandbox.CloudWorkspaceNotStartedError);
 		winnerBoot = null;
 		createFails = false;
-		expect(calls.slice(-3)).toEqual([
+		expect(calls.slice(-4)).toEqual([
 			"create a new box",
 			"attach",
 			"release boot_winner onlyUnattached=true",
+			"read boots",
 		]);
 		calls.length = 0;
 		sleeps = 0;
@@ -712,7 +714,7 @@ describe("a drive-layout wake", () => {
 		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toThrow(
 			"usage refused",
 		);
-		expect(calls).toEqual(["settle", "authorize"]);
+		expect(calls).toEqual(["settle", "authorize", "read boots"]);
 	});
 
 	test.each([
@@ -724,7 +726,7 @@ describe("a drive-layout wake", () => {
 		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBeInstanceOf(
 			sandbox.CloudWorkspaceNotStartedError,
 		);
-		expect(calls).toEqual(["settle", "authorize", "move"]);
+		expect(calls).toEqual(["settle", "authorize", "move", "read boots"]);
 		expect(moveWhere.params).toEqual([ROW.id, "ws-box", "awake", "asleep"]);
 	});
 
@@ -807,5 +809,109 @@ describe("a wake whose row moved to another box while it ran", () => {
 			sandbox.CloudWorkspaceNotStartedError,
 		);
 		expect(stopped).toEqual(["ws-box"]);
+	});
+});
+
+describe("a wake that fails while another wake may be under way", () => {
+	const resuming = new Error("Status code 409 is not ok: sandbox is resuming");
+	const events: string[] = [];
+	let otherBoots: Array<{ id: string }> = [];
+	let current: Record<string, unknown> = {};
+	let clock = 0;
+	let sleeps = 0;
+	beforeEach(() => {
+		events.length = 0;
+		clock = 0;
+		sleeps = 0;
+	});
+	stub(Sentry.logger, {
+		info: (event: string) => void events.push(event),
+		warn: (event: string) => void events.push(event),
+		error: (event: string) => void events.push(event),
+	});
+	stub(sandbox.systemClock, {
+		now: () => clock,
+		sleep: async (ms: number) => {
+			clock += ms;
+			sleeps += 1;
+		},
+	});
+	stub(sandbox, {
+		buildSandboxClaim: async () => ({ claim: {} }),
+		wakeSandbox: async (args: {
+			beforeResume: (box: { memoryMb: number; vcpus: number }) => Promise<void>;
+		}) => {
+			await args.beforeResume({ memoryMb: 8192, vcpus: 4 });
+			throw resuming;
+		},
+	});
+	stub(meter, {
+		authorizeBoot: async () => ({ bootId: "boot_lost" }),
+		attachBootSession: async () => {},
+		releaseBoot: async () => {},
+	});
+	stub(db, {
+		select: () => ({
+			from: (table: unknown) =>
+				table === cloudWorkspaceBoots
+					? { where: () => ({ limit: async () => otherBoots }) }
+					: { where: async () => [current] },
+		}),
+	});
+
+	test("answers with the box the other wake records on a new session, and logs wake.superseded", async () => {
+		otherBoots = [{ id: "boot_won" }];
+		current = {
+			status: "awake",
+			sandboxSessionId: "sess_won",
+			sandboxUrl: "https://won.test",
+		};
+		const woken = await wakeCloudWorkspace(
+			{
+				...ROW,
+				sandboxSessionId: "sess_old",
+			} as Row,
+			ACCESS,
+		);
+		expect(woken.hostTarget).toBe("https://won.test");
+		expect(events).toContain("wake.superseded");
+		expect(events).not.toContain("wake.failed");
+	});
+
+	test("with no other wake under way, fails at once with its own error", async () => {
+		otherBoots = [];
+		current = {
+			status: "awake",
+			sandboxSessionId: "sess_old",
+			sandboxUrl: "https://box.test",
+		};
+		await expect(
+			wakeCloudWorkspace(
+				{ ...ROW, sandboxSessionId: "sess_old" } as Row,
+				ACCESS,
+			),
+		).rejects.toBe(resuming);
+		expect(events).toContain("wake.failed");
+		expect(events).not.toContain("wake.superseded");
+		expect(sleeps).toBe(0);
+	});
+
+	test("never answers with the session the row held when it started, and rethrows its own error at the deadline", async () => {
+		otherBoots = [{ id: "boot_old" }];
+		current = {
+			status: "awake",
+			sandboxSessionId: "sess_old",
+			sandboxUrl: "https://crashed.test",
+		};
+		await expect(
+			wakeCloudWorkspace(
+				{ ...ROW, sandboxSessionId: "sess_old" } as Row,
+				ACCESS,
+			),
+		).rejects.toBe(resuming);
+		expect(events).toContain("wake.failed");
+		expect(events).not.toContain("wake.superseded");
+		expect(sleeps).toBeGreaterThan(0);
+		expect(clock).toBeGreaterThanOrEqual(sandbox.WAKE_READY_DEADLINE_MS);
 	});
 });
