@@ -720,3 +720,33 @@ describe("replacing a chat keeps its mode", () => {
 		await runtime.dispose();
 	});
 });
+
+test("a launch started again after the host restarted gets the chat it already made", async () => {
+	const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
+	const { harnesses } = fakeHarnessRegistry({ turns: [] });
+	const launch = {
+		commandId: randomUUID(),
+		scopeId: "workspace-1",
+		harness: FAKE_HARNESS,
+		cwd: "/tmp/workspace",
+		terminalId: "launch-1",
+		reuseLaunchChat: true,
+	};
+	const before = createChatRuntime({
+		dataDir,
+		openDatabase: createBunChatDb,
+		harnesses,
+	});
+	const made = before.commands.createSession(launch);
+	const after = createChatRuntime({
+		dataDir,
+		openDatabase: createBunChatDb,
+		harnesses,
+	});
+
+	expect(after.commands.createSession(launch).sessionId).toBe(made.sessionId);
+	expect(after.sessions.list()).toHaveLength(1);
+
+	await after.dispose();
+	await before.dispose();
+});

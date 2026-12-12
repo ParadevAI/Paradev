@@ -628,6 +628,15 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		createSession(input) {
 			const parsed = createSessionCommandSchema.parse(input);
 			return options.dedupe.run(`createSession:${parsed.commandId}`, () => {
+				const launched =
+					parsed.reuseLaunchChat && parsed.terminalId && !parsed.resume
+						? options.sessions.findByLaunchTerminal(
+								parsed.scopeId,
+								parsed.terminalId,
+							)
+						: null;
+				if (launched)
+					return { sessionId: launched.sessionId, epoch: launched.epoch };
 				const pending = resumedFor(parsed);
 				// Recovery prompts stay with the account they were queued under.
 				const resumed =

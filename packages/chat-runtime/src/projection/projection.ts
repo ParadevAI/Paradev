@@ -162,6 +162,26 @@ export class ChatSessionStore {
 		);
 	}
 
+	/** The latest chat in a scope launched for this terminal id. */
+	findByLaunchTerminal(
+		scopeId: string,
+		launchTerminalId: string,
+	): ChatSessionRow | null {
+		return (
+			this.db
+				.select()
+				.from(chatSessionsLocal)
+				.where(
+					and(
+						eq(chatSessionsLocal.scopeId, scopeId),
+						eq(chatSessionsLocal.launchTerminalId, launchTerminalId),
+					),
+				)
+				.orderBy(desc(chatSessionsLocal.updatedAt))
+				.get() ?? null
+		);
+	}
+
 	listByScope(scopeId: string): ChatSessionRow[] {
 		return this.db
 			.select()
