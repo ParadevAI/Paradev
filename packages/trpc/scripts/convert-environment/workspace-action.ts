@@ -10,7 +10,7 @@ export interface WorkspaceActionInput {
 
 /** `--min-asleep` as minutes or hours, such as 10m or 1h; one hour when not given. */
 export function parseMinAsleep(value = "1h"): number {
-	const match = /^(\d+)(m|h)$/.exec(value);
+	const match = /^([1-9]\d*)(m|h)$/.exec(value);
 	if (!match)
 		throw new Error(
 			`--min-asleep ${value}: give minutes or hours, such as 10m or 1h`,
