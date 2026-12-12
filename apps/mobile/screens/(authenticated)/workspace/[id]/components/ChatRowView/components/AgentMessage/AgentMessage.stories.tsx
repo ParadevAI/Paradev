@@ -35,6 +35,7 @@ const meta = {
 	],
 	args: {
 		text: SHORT_REPLY,
+		streaming: false,
 		showActions: false,
 	},
 } satisfies Meta<typeof AgentMessage>;
