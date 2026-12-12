@@ -53,6 +53,7 @@ import {
 	HomeListItemView,
 } from "./components/HomeListItemView";
 import { HostOfflineView } from "./components/HostOfflineView";
+import { MarkdownWarmup } from "./components/MarkdownWarmup";
 import { NewChatWidget } from "./components/NewChatWidget";
 import { targetKeyFor } from "./components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "./components/NewChatWidget/stores/newSessionPreferencesStore";
@@ -516,6 +517,7 @@ export function HomeScreen() {
 
 	return (
 		<>
+			<MarkdownWarmup />
 			<ForwardSwipe
 				enabled={lastWorkspaceId !== null}
 				onSwipeBegin={() => {
