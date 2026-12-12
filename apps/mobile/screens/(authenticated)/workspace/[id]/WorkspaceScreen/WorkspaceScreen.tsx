@@ -98,6 +98,7 @@ import {
 import { useResolveAcpChatEnabled } from "@/screens/(authenticated)/hooks/useAcpChatEnabled";
 import {
 	agentLaunchPresetId,
+	describeAgentLaunchPreferences,
 	resolveAgentLaunchPreferences,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
@@ -110,6 +111,7 @@ import {
 } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import {
 	type SessionTabKind,
+	savedTab,
 	useLastSessionTabStore,
 } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
@@ -139,6 +141,7 @@ import {
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
 import { useScreenCommitLog } from "../hooks/useChatTimingLog";
 import { useHostCompatibility } from "../hooks/useHostCompatibility";
+import { useLaunchSession } from "../hooks/useLaunchSession";
 import { LoadClockContext, useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
@@ -159,7 +162,7 @@ import {
 	pickedTerminal,
 	type TerminalPick,
 } from "../utils/activeTerminal";
-import { chatStart, forgetChatStart } from "../utils/chatStarts";
+import { chatStart, releaseChatStart } from "../utils/chatStarts";
 import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
@@ -191,6 +194,7 @@ import { freshChatStuck } from "./utils/freshChatStuck";
 import { knownChats } from "./utils/knownChats";
 import { landedAfterAll } from "./utils/landedAfterAll";
 import { launchTranscript } from "./utils/launchTranscript";
+import { newSessionMenuItems } from "./utils/newSessionMenuItems";
 import { opensBlankChat } from "./utils/opensBlankChat";
 import {
 	dropLaunch,
@@ -351,10 +355,10 @@ export function WorkspaceScreen() {
 		[],
 	);
 	const rememberedTerminalId = useLastSessionTabStore((state) =>
-		id ? state.tabByWorkspace[id] : undefined,
+		id ? savedTab(state, id)?.terminalId : undefined,
 	);
 	const rememberedKind = useLastSessionTabStore((state) =>
-		id ? state.kindByWorkspace[id] : undefined,
+		id ? savedTab(state, id)?.kind : undefined,
 	);
 	const tabsHydrated = useLastSessionTabStore((state) => state.hasHydrated);
 	const launch = usePendingCloudCreatesStore(
@@ -643,8 +647,35 @@ export function WorkspaceScreen() {
 	const hostCompatibility = useHostCompatibility(hostUrl);
 	const hostVersion = hostCompatibility.hostVersion;
 	const agentConfigs = useHostAgentConfigs({
-		machineId: host?.machineId ?? null,
+		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
+	});
+	const modelByAgent = useNewSessionPreferencesStore(
+		(state) => state.modelByAgent,
+	);
+	const effortByAgent = useNewSessionPreferencesStore(
+		(state) => state.effortByAgent,
+	);
+	const newSessionItems = useMemo(
+		() =>
+			newSessionMenuItems(
+				agentConfigs.data,
+				(config) =>
+					describeAgentLaunchPreferences(
+						resolveAgentLaunchPreferences(
+							agentLaunchPresetId(config),
+							modelByAgent,
+							effortByAgent,
+						),
+					) ?? undefined,
+			),
+		[agentConfigs.data, modelByAgent, effortByAgent],
+	);
+	const { launch: launchSession } = useLaunchSession({
+		workspaceId: id ?? null,
+		hostUrl,
+		hostMachineId: host?.machineId ?? null,
+		cloudId: cloud?.id ?? null,
 	});
 	useEffect(() => {
 		if (!id || isResolving || !host) return;
@@ -1159,8 +1190,7 @@ export function WorkspaceScreen() {
 		);
 		return () => {
 			live = false;
-			if (!usePendingPromptsStore.getState().bySession[terminalId])
-				forgetChatStart(terminalId);
+			releaseChatStart(terminalId);
 		};
 	}, [params.fresh]);
 	const openSession = useCallback(
@@ -1507,6 +1537,15 @@ export function WorkspaceScreen() {
 	headerActions.current = {
 		pickTerminal,
 		newSession: openAddMenu,
+		launchSession: (config) =>
+			void launchSession(config).then((launched) => {
+				if (!launched) return;
+				const { terminalId, fresh } = launched;
+				setScreenParams({
+					tab: terminalId,
+					fresh: fresh ? terminalId : undefined,
+				});
+			}),
 		manageSessions: openSessions,
 		renameSession: promptRenameTerminal,
 		copySessionId: copyTerminalId,
@@ -1921,6 +1960,7 @@ export function WorkspaceScreen() {
 			{workspace || cloud ? (
 				<WorkspaceHeaderToolbar
 					rows={menuRows}
+					newSessionItems={newSessionItems}
 					activeTerminalId={activeTerminalId}
 					badge={sessionsBadge}
 					pinned={pinned}
