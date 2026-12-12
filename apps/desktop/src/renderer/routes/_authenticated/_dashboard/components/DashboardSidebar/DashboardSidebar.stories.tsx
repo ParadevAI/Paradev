@@ -52,6 +52,26 @@ export const WithUserSections: Story = {
 	},
 };
 
+export const EveryProjectInASection: Story = {
+	args: {
+		customLanes: [
+			{
+				id: "lane-everything",
+				name: "Everything",
+				isCollapsed: false,
+				itemKeys: PROJECTS.map((project) => `project:${project.id}`),
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const projectsLane = top(laneHeader(canvasElement, "Projects"));
+		await expect(top(canvas.getByText("No projects"))).toBeGreaterThan(
+			projectsLane,
+		);
+	},
+};
+
 export const NoProjects: Story = {
 	args: {
 		projects: [],
