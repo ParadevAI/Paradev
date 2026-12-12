@@ -32,6 +32,11 @@ export function startChat(
 	return started;
 }
 
+/** The start has answered, with a chat or a failure; its launch is no longer the tab to save. */
+export function chatStartSettled(terminalId: string): boolean {
+	return settled.has(terminalId);
+}
+
 export function chatStart(terminalId: string): Promise<string> | null {
 	return starts.get(terminalId) ?? null;
 }

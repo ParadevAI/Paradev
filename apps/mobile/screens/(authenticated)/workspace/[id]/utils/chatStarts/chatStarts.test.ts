@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	CHAT_START_LIMIT_MS,
 	chatStart,
+	chatStartSettled,
 	releaseChatStart,
 	startChat,
 } from "./chatStarts";
@@ -84,4 +85,21 @@ test("a start its screen leaves keeps running, and is forgotten once it settles"
 	expect(await started).toBe("session-4");
 	releaseChatStart("terminal-4");
 	expect(chatStart("terminal-4")).toBeNull();
+});
+
+test("a start that answers before its screen saves the tab is settled", async () => {
+	let answer = (_sessionId: string) => {};
+	const started = startChat(
+		"terminal-4",
+		() =>
+			new Promise<string>((resolve) => {
+				answer = resolve;
+			}),
+	);
+	expect(chatStartSettled("terminal-4")).toBe(false);
+	answer("session-4");
+	await started;
+	expect(chatStartSettled("terminal-4")).toBe(true);
+	releaseChatStart("terminal-4");
+	expect(chatStartSettled("terminal-4")).toBe(false);
 });

@@ -162,7 +162,11 @@ import {
 	pickedTerminal,
 	type TerminalPick,
 } from "../utils/activeTerminal";
-import { chatStart, releaseChatStart } from "../utils/chatStarts";
+import {
+	chatStart,
+	chatStartSettled,
+	releaseChatStart,
+} from "../utils/chatStarts";
 import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
@@ -1183,7 +1187,8 @@ export function WorkspaceScreen() {
 		const terminalId = params.fresh;
 		const started = terminalId ? chatStart(terminalId) : null;
 		if (!terminalId || !started) return;
-		if (id) useLastSessionTabStore.getState().setLaunchTab(id, terminalId);
+		if (id && !chatStartSettled(terminalId))
+			useLastSessionTabStore.getState().setLaunchTab(id, terminalId);
 		let live = true;
 		started.then(
 			(sessionId) => live && freshStarted(terminalId, sessionId),
