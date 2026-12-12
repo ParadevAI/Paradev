@@ -168,7 +168,7 @@ msgstr "{0, plural, one {# thất bại} other {# thất bại}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# tệp thay đổi} other {# tệp thay đổi}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# tệp} other {# tệp}}"
 
@@ -1734,6 +1734,9 @@ msgstr "<0>F3</0> · bạn đang ở đây"
 
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "Khuyến nghị dùng <0>Nerd Fonts</0>."
+
+msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgstr "<0>Biến các vấn đề thành pull request với Claude Code và Codex.</0> Chạy song song các tác nhân, xem xét thay đổi và quyết định nội dung phát hành."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -4045,6 +4048,9 @@ msgstr "Xây dựng công khai"
 msgid "Build your own"
 msgstr "Tự tạo plugin"
 
+msgid "Build your software factory"
+msgstr "Xây dựng nhà máy phần mềm của bạn"
+
 msgid "Building the last piece of software"
 msgstr "Xây phần mềm cuối cùng"
 
@@ -4062,9 +4068,6 @@ msgstr "Bạn đã tạo plugin? Gửi tại đây."
 
 msgid "Built in Paradev"
 msgstr "Được xây dựng trong Paradev"
-
-msgid "Built to be driven by agents"
-msgstr "Được xây dựng để agent điều khiển"
 
 msgid "builtin"
 msgstr "tích hợp sẵn"
@@ -4707,6 +4710,9 @@ msgstr "Chọn một mục."
 msgid "Choose agent"
 msgstr "Chọn agent"
 
+msgid "Choose an agent for each task"
+msgstr "Chọn tác nhân cho từng nhiệm vụ"
+
 msgid "Choose an existing repo folder"
 msgstr "Chọn một thư mục repo có sẵn"
 
@@ -5257,10 +5263,6 @@ msgstr "Khối mã"
 
 msgid "Code Block"
 msgstr "Code Block"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agent lập trình"
 
 msgid "Collapse"
 msgstr "Thu gọn"
@@ -8920,6 +8922,9 @@ msgstr "Factory 2026"
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
 
+msgid "Factory score"
+msgstr "Điểm nhà máy"
+
 msgid "Factory tier {tier}"
 msgstr "Hạng nhà máy {tier}"
 
@@ -9624,9 +9629,6 @@ msgstr "Vừa khung"
 msgid "Fix all failing checks"
 msgstr "Sửa mọi check đang lỗi"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "Sửa lỗi ngay khi lỗi được báo cáo"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "Sửa tổng giỏ hàng cho giỏ hàng trống. Thêm một test tái hiện TypeError."
 
@@ -9931,6 +9933,9 @@ msgstr "Từ mẫu"
 msgid "From GitHub"
 msgstr "Từ GitHub"
 
+msgid "From issue to pull request"
+msgstr "Từ vấn đề đến pull request"
+
 msgid "from main agent"
 msgstr "từ agent chính"
 
@@ -10185,6 +10190,9 @@ msgstr "Tên người dùng GitHub…"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Cho Claude Code, Codex hoặc bất kỳ agent CLI nào một workspace và nhánh riêng, rồi xem lại mọi thay đổi ở một nơi."
+
+msgid "Give each task its own branch"
+msgstr "Mỗi nhiệm vụ một nhánh riêng"
 
 msgid "Give it a name and say what it is for."
 msgstr "Đặt tên và cho biết nó dùng để làm gì."
@@ -12923,9 +12931,6 @@ msgstr "Ứng dụng di động"
 msgid "Mobile App"
 msgstr "Ứng dụng di động"
 
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "Di động, đám mây hoặc dàn máy của riêng bạn"
-
 msgid "Mode"
 msgstr "Chế độ"
 
@@ -15266,6 +15271,9 @@ msgstr "Mở workspace"
 msgid "Open your app."
 msgstr "Mở ứng dụng của bạn."
 
+msgid "Open-source agent orchestration"
+msgstr "Điều phối tác nhân mã nguồn mở"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI chưa hoàn tất đăng nhập. Hãy bắt đầu lại."
 
@@ -15359,9 +15367,6 @@ msgstr "Orca là nhãn hiệu của chủ sở hữu tương ứng. {0} không l
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Worktree của Orca chỉ là Git worktree thông thường. {0} dùng chúng ngay tại chỗ."
-
-msgid "Orchestrate Parallel Agents"
-msgstr "Điều phối agent song song"
 
 msgid "Orchestrated"
 msgstr "Điều phối"
@@ -15820,6 +15825,9 @@ msgstr "Paradev dành riêng tên này nên các workspace không nhận đượ
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev chạy cục bộ trên máy của lập trình viên. Chúng tôi không lưu code hay hội thoại AI của bạn, và Paradev đã hoàn tất kiểm toán SOC 2 Type II với một đơn vị kiểm toán độc lập. Hãy yêu cầu báo cáo và xem tài liệu bảo mật tại {trustHost}."
 
+msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
+msgstr "Paradev chấm điểm dựa trên hoạt động của tác nhân, các PR đã hợp nhất và chi phí mô hình ước tính. Hãy điều chỉnh các giá trị mẫu để xem điểm thay đổi ra sao."
+
 msgid "Paradev Skills"
 msgstr "Skill Paradev"
 
@@ -16117,9 +16125,6 @@ msgstr "Chọn bao nhiêu tùy ý"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Chọn một plugin trong ứng dụng Paradev. Plugin được lưu vào tài khoản của bạn."
-
-msgid "Pick the best agent."
-msgstr "Chọn agent tốt nhất."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "Chọn thư mục dự án mới trên {hostName}."
@@ -18329,9 +18334,6 @@ msgstr "Yêu cầu review"
 msgid "Review required"
 msgstr "Cần review"
 
-msgid "Review the result."
-msgstr "Review kết quả."
-
 msgid "Review these runs in All runs"
 msgstr "Xem lại các lần chạy này trong Tất cả lần chạy"
 
@@ -18466,10 +18468,6 @@ msgstr "Chạy agent theo lịch hoặc khi có sự kiện xảy ra."
 msgid "Run agents side by side"
 msgstr "Chạy các agent cạnh nhau"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Chạy cả một đội quân"
-
 msgid "Run an army of coding agents"
 msgstr "Vận hành cả một đội quân agent lập trình"
 
@@ -18562,6 +18560,9 @@ msgstr "Chạy agent của bạn từ desktop, bất kỳ terminal nào, hoặc 
 
 msgid "Run your coding agents in the cloud."
 msgstr "Chạy agent lập trình của bạn trên đám mây."
+
+msgid "Run your workflow from the CLI"
+msgstr "Chạy quy trình làm việc từ CLI"
 
 msgid "Run."
 msgstr "Chạy."
@@ -18762,9 +18763,6 @@ msgstr "Đang lưu..."
 
 msgid "Saving…"
 msgstr "Đang lưu…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "Mở rộng lên hàng trăm agent mà vẫn giữ chuẩn chất lượng"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "Quét mã QR, sau đó đăng nhập bằng cùng tài khoản Paradev và chọn tổ chức này."
@@ -19151,9 +19149,6 @@ msgstr "Xem các vị trí đang tuyển, hoặc dùng thử Paradev trước."
 
 msgid "See this gate on the scorecard"
 msgstr "Xem cổng này trên bảng điểm"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Xem những gì đã thay đổi, góp ý, và merge khi đã sẵn sàng."
 
 msgid "See what it can do"
 msgstr "Xem nó làm được gì"
@@ -20706,9 +20701,6 @@ msgstr "Script khởi động"
 msgid "Start voice mode"
 msgstr "Bắt đầu chế độ giọng nói"
 
-msgid "Start with the work."
-msgstr "Bắt đầu từ công việc."
-
 msgid "Start work from anywhere"
 msgstr "Bắt đầu công việc từ bất cứ đâu"
 
@@ -21629,9 +21621,6 @@ msgstr "Tự động hóa và lịch sử chạy của nó sẽ bị xóa. Khôn
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Chủ sở hữu của tự động hóa không còn dùng được workspace cloud trong tổ chức này. Hãy nhờ họ kiểm tra quyền truy cập, hoặc chạy tự động hóa trên một thiết bị."
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Agent tốt nhất sẽ thay đổi.<0/>Quy trình của bạn thì không."
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "Máy khởi động lại với {actual} vCPU thay vì {wanted}. Hãy khởi động lại để thử lần nữa."
@@ -22997,6 +22986,9 @@ msgstr "Tufte"
 msgid "Tunnel established"
 msgstr "Đã thiết lập tunnel"
 
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Biến cảnh báo Sentry thành bản nháp PR"
+
 msgid "Turn Fast mode on or off"
 msgstr "Bật hoặc tắt chế độ nhanh"
 
@@ -23017,6 +23009,9 @@ msgstr "Bật {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
+
+msgid "Turn on Sentry"
+msgstr "Bật Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace của bạn và giữ đồng đội nắm thông tin ngay nơi công việc bắt đầu."
@@ -23655,12 +23650,6 @@ msgstr "Dùng Paradev trên điện thoại với Pro."
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "Dùng gói agent và khóa API bạn đã có. Lệnh gọi mô hình đi thẳng tới nhà cung cấp của bạn."
 
-msgid "Use the best agent. Never get locked in."
-msgstr "Dùng agent tốt nhất. Không bao giờ bị khóa chặt."
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "Dùng những agent tốt nhất ngay khi chúng ra mắt. Sản phẩm đầu ra, nhánh và plugin của bạn hoạt động với tất cả."
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "Dùng ứng dụng máy tính để chạy song song nhiều agent lập trình."
 
@@ -24172,6 +24161,9 @@ msgstr "Những gì mang theo được"
 
 msgid "What did you see on the page?"
 msgstr "Bạn đã thấy gì trên trang này?"
+
+msgid "What did your agents ship?"
+msgstr "Các tác nhân của bạn đã phát hành những gì?"
 
 msgid "What do you want to do?"
 msgstr "Bạn muốn làm gì?"

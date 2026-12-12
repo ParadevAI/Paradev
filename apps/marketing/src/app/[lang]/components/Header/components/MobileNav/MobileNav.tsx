@@ -24,13 +24,13 @@ export function MobileNav({ ctaButtons, starCounter }: MobileNavProps) {
 	const close = () => setIsOpen(false);
 
 	return (
-		<div className="lg:hidden flex items-center gap-2">
+		<div className="min-[72rem]:hidden flex items-center gap-2">
 			<div className="hidden sm:flex items-center gap-2 shrink-0">
 				{ctaButtons}
 			</div>
 			<button
 				type="button"
-				className="p-2 text-muted-foreground hover:text-foreground transition-colors"
+				className="-mr-2 grid size-11 place-items-center rounded-xl transition-colors hover:bg-muted focus-visible:outline-brand"
 				onClick={() => setIsOpen((prev) => !prev)}
 				aria-label={
 					isOpen ? t({ message: "Close menu" }) : t({ message: "Open menu" })
@@ -43,7 +43,7 @@ export function MobileNav({ ctaButtons, starCounter }: MobileNavProps) {
 			<AnimatePresence>
 				{isOpen && (
 					<m.div
-						className="absolute inset-x-0 top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background"
+						className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.625rem)] overflow-y-auto border-t border-border bg-background"
 						initial={{ opacity: 0, height: 0 }}
 						animate={{ opacity: 1, height: "auto" }}
 						exit={{ opacity: 0, height: 0 }}
@@ -83,7 +83,7 @@ function MobileSection({
 	return (
 		<div className="flex flex-col gap-1">
 			{title && (
-				<p className="px-2 pb-1 text-xs uppercase tracking-wide text-muted-foreground/70">
+				<p className="px-2 pb-1 font-mono text-xs uppercase tracking-wide text-brand">
 					{title}
 				</p>
 			)}
@@ -94,7 +94,7 @@ function MobileSection({
 						href={link.href}
 						target="_blank"
 						rel="noopener noreferrer"
-						className="px-2 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+						className="px-2 py-2 text-sm text-foreground hover:text-brand transition-colors"
 					>
 						{link.label}
 					</a>
@@ -103,7 +103,7 @@ function MobileSection({
 						key={link.href}
 						href={link.href}
 						onClick={onNavigate}
-						className="px-2 py-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+						className="px-2 py-2 text-sm text-foreground hover:text-brand transition-colors"
 					>
 						{link.label}
 					</Link>

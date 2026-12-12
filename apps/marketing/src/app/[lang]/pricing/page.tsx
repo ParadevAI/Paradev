@@ -60,7 +60,7 @@ export default async function PricingPage() {
 	}));
 
 	return (
-		<main className="relative min-h-screen">
+		<main className="paper relative min-h-screen">
 			<FAQPageJsonLd items={faqJsonLdItems} />
 			<PricingHero />
 

@@ -68,7 +68,7 @@ export default async function CareersPage() {
 	const { photos } = getAbout();
 
 	return (
-		<main className="relative bg-background">
+		<main className="paper relative bg-background">
 			<div className="mx-auto max-w-[80rem] px-6 pt-12 sm:px-8 sm:pt-24">
 				<section className="grid gap-8 lg:grid-cols-[2fr_3fr] lg:gap-24 xl:gap-32">
 					<h1 className="m-0 max-w-[41.25rem] text-balance text-[2.375rem] leading-[1.1] font-[450] tracking-[-0.035em] text-foreground sm:text-[3.5rem] sm:leading-[1.06]">

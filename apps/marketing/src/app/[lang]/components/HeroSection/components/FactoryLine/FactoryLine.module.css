@@ -1,0 +1,44 @@
+@media (prefers-reduced-motion: no-preference) {
+	.track {
+		--travel: 2%;
+		animation: settle 1.2s cubic-bezier(0.18, 0.7, 0.22, 1) both;
+	}
+
+	.track:nth-child(2) {
+		--travel: 3%;
+	}
+
+	.track:last-child {
+		--travel: 4%;
+	}
+
+	@supports (animation-timeline: scroll()) {
+		.track {
+			animation:
+				settle 1.2s cubic-bezier(0.18, 0.7, 0.22, 1) both,
+				advance linear both;
+			animation-timeline: auto, scroll(root);
+			animation-range:
+				normal,
+				0 100vh;
+		}
+	}
+}
+
+@keyframes settle {
+	from {
+		translate: calc(-1 * var(--travel));
+	}
+	to {
+		translate: 0;
+	}
+}
+
+@keyframes advance {
+	from {
+		transform: translateX(0);
+	}
+	to {
+		transform: translateX(var(--travel));
+	}
+}

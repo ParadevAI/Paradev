@@ -23,6 +23,7 @@ import { Footer } from "./components/Footer";
 import { GitHubStarCounter } from "./components/GitHubStarCounter";
 import { Header } from "./components/Header";
 import "../globals.css";
+import "../controls.css";
 import { initServerI18n } from "../i18n-server";
 import { Providers } from "../providers";
 
@@ -107,6 +108,7 @@ export async function generateMetadata(): Promise<Metadata> {
 			icon: [
 				{ url: "/favicon.ico", sizes: "32x32" },
 				{ url: "/favicon-192.png", sizes: "192x192", type: "image/png" },
+				{ url: "/vision/paradev.svg", sizes: "any", type: "image/svg+xml" },
 			],
 			apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
 		},

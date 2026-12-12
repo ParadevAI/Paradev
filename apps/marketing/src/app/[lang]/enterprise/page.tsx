@@ -4,7 +4,6 @@ import { getI18nInstance } from "@superset/i18n/server";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
-import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { Soc2Badge } from "@/app/[lang]/components/Soc2Badge";
 import { localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
@@ -40,69 +39,44 @@ export default async function EnterprisePage() {
 	const { t } = useLingui();
 
 	return (
-		<main className="relative min-h-screen">
+		<main className="paper relative min-h-screen">
 			<FAQPageJsonLd
 				items={ENTERPRISE_FAQ_ITEMS.map((item) => ({
 					question: i18n._(item.question),
 					answer: i18n._(item.answer),
 				}))}
 			/>
-			{/* Vertical guide lines */}
-			<div
-				className="absolute inset-0 pointer-events-none"
-				style={{
-					backgroundImage: `
-						linear-gradient(to right, transparent 0%, transparent calc(50% - 384px), rgba(255,255,255,0.06) calc(50% - 384px), rgba(255,255,255,0.06) calc(50% - 383px), transparent calc(50% - 383px), transparent calc(50% + 383px), rgba(255,255,255,0.06) calc(50% + 383px), rgba(255,255,255,0.06) calc(50% + 384px), transparent calc(50% + 384px))
-					`,
-				}}
-			/>
-
-			{/* Header section */}
-			<header className="relative border-b border-border">
-				<div className="max-w-3xl mx-auto px-6 pt-16 pb-10 md:pt-20 md:pb-12 relative">
-					<GridCross className="top-0 left-0" />
-					<GridCross className="top-0 right-0" />
-
-					<div className="flex items-start justify-between gap-8">
-						<div>
-							<span className="text-sm font-mono text-muted-foreground uppercase tracking-wider">
-								<Trans>Enterprise</Trans>
-							</span>
-							<h1 className="text-3xl md:text-4xl font-medium tracking-tight text-foreground mt-4">
-								<Trans>Paradev for your team</Trans>
-							</h1>
-							<p className="text-muted-foreground mt-3 max-w-lg">
-								<Trans>
-									Interested in bringing Paradev to your organization? Reach out
-									and we&apos;ll work with you to find the right setup for your
-									team.
-								</Trans>
-							</p>
-						</div>
-						<a
-							href={COMPANY.TRUST_URL}
-							target="_blank"
-							rel="noopener noreferrer"
-							aria-label={t({
-								message: "SOC 2 Type II compliant. Request our report.",
-							})}
-							className="hidden md:block shrink-0 text-muted-foreground transition-colors hover:text-foreground"
-						>
-							<Soc2Badge size={104} />
-						</a>
-					</div>
-
-					<GridCross className="bottom-0 left-0" />
-					<GridCross className="bottom-0 right-0" />
+			<div className="mx-auto grid max-w-7xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_1.25fr] lg:gap-20 lg:py-20">
+				<header className="lg:pt-8">
+					<span className="text-sm font-medium text-brand">
+						<Trans>Enterprise</Trans>
+					</span>
+					<h1 className="display-heading mt-4">
+						<Trans>Paradev for your team</Trans>
+					</h1>
+					<p className="mt-5 max-w-md text-pretty text-base text-muted-foreground leading-relaxed sm:text-lg">
+						<Trans>
+							Interested in bringing Paradev to your organization? Reach out and
+							we&apos;ll work with you to find the right setup for your team.
+						</Trans>
+					</p>
+					<a
+						href={COMPANY.TRUST_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						aria-label={t({
+							message: "SOC 2 Type II compliant. Request our report.",
+						})}
+						className="mt-9 hidden w-fit text-muted-foreground transition-colors hover:text-foreground lg:block"
+					>
+						<Soc2Badge size={104} />
+					</a>
+				</header>
+				<div className="rounded-2xl bg-card p-5 shadow-xs ring-1 ring-foreground/10 sm:p-8">
+					<EnterpriseContactForm />
 				</div>
-			</header>
-
-			{/* Contact form */}
-			<div className="relative max-w-3xl mx-auto px-6 py-12 md:py-16">
-				<EnterpriseContactForm />
 			</div>
 
-			{/* FAQ */}
 			<div className="relative border-t border-border">
 				<div className="max-w-3xl mx-auto px-6 py-12 md:py-16">
 					<EnterpriseFAQ />

@@ -50,5 +50,4 @@ export interface FileDiffData {
 
 export interface AppMockupProps {
 	activeDemo?: ActiveDemo;
-	edgeGlare?: boolean;
 }

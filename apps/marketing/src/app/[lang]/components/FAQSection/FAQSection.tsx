@@ -28,11 +28,11 @@ export function FAQSection({ items }: { items?: FAQSectionItem[] }) {
 		}));
 
 	return (
-		<section className="relative py-24 sm:py-32">
+		<section className="relative py-14 sm:py-24">
 			<div className="max-w-7xl mx-auto px-6 sm:px-8">
 				<div className="grid grid-cols-1 xl:grid-cols-[1fr_1.5fr] gap-12 xl:gap-20">
 					<div className="xl:sticky xl:top-24 xl:self-start">
-						<h2 className="text-3xl sm:text-4xl lg:text-5xl font-light tracking-tight text-foreground leading-[1.1]">
+						<h2 className="display-heading">
 							<Trans>
 								Frequently
 								<br />

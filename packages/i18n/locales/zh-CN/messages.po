@@ -168,7 +168,7 @@ msgstr "{0, plural, one {#项失败} other {#项失败}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#个文件已更改} other {#个文件已更改}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {#个文件} other {#个文件}}"
 
@@ -1734,6 +1734,9 @@ msgstr "<0>F3</0> · 你在这里"
 
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "推荐使用<0>Nerd Fonts</0>。"
+
+msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgstr "<0>用 Claude Code 和 Codex 将问题转为拉取请求。</0>并行运行多个智能体，审查它们的更改，再决定发布哪些内容。"
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>对比</0> <1/>"
@@ -4045,6 +4048,9 @@ msgstr "公开构建"
 msgid "Build your own"
 msgstr "自己动手构建"
 
+msgid "Build your software factory"
+msgstr "打造你的软件工厂"
+
 msgid "Building the last piece of software"
 msgstr "打造最后一款软件"
 
@@ -4062,9 +4068,6 @@ msgstr "做了插件？在这里提交。"
 
 msgid "Built in Paradev"
 msgstr "在 Paradev 中构建"
-
-msgid "Built to be driven by agents"
-msgstr "为智能体驱动而生"
 
 msgid "builtin"
 msgstr "内置"
@@ -4707,6 +4710,9 @@ msgstr "选择一个分区。"
 msgid "Choose agent"
 msgstr "选择智能体"
 
+msgid "Choose an agent for each task"
+msgstr "为每项任务选择智能体"
+
 msgid "Choose an existing repo folder"
 msgstr "选择已有的仓库文件夹"
 
@@ -5257,10 +5263,6 @@ msgstr "代码块"
 
 msgid "Code Block"
 msgstr "代码块"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "编程智能体大军"
 
 msgid "Collapse"
 msgstr "折叠"
@@ -8920,6 +8922,9 @@ msgstr "Factory 2026"
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
 
+msgid "Factory score"
+msgstr "工厂评分"
+
 msgid "Factory tier {tier}"
 msgstr "工厂等级{tier}"
 
@@ -9624,9 +9629,6 @@ msgstr "适应窗口"
 msgid "Fix all failing checks"
 msgstr "修复所有失败的检查"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "问题一提交就修复"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "修复空购物车的总价。新增一个复现该 TypeError 的测试。"
 
@@ -9931,6 +9933,9 @@ msgstr "从模板开始"
 msgid "From GitHub"
 msgstr "来自 GitHub"
 
+msgid "From issue to pull request"
+msgstr "从问题到拉取请求"
+
 msgid "from main agent"
 msgstr "来自主智能体"
 
@@ -10185,6 +10190,9 @@ msgstr "GitHub用户名…"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "为 Claude Code、Codex 或任何 CLI 智能体分配独立的工作空间和分支，然后在一处审阅所有改动。"
+
+msgid "Give each task its own branch"
+msgstr "为每项任务分配独立分支"
 
 msgid "Give it a name and say what it is for."
 msgstr "给它起个名字，并说明它的用途。"
@@ -12923,9 +12931,6 @@ msgstr "移动应用"
 msgid "Mobile App"
 msgstr "移动应用"
 
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "移动端、云端，或使用你自己的机群"
-
 msgid "Mode"
 msgstr "模式"
 
@@ -15266,6 +15271,9 @@ msgstr "打开工作区"
 msgid "Open your app."
 msgstr "打开你的应用。"
 
+msgid "Open-source agent orchestration"
+msgstr "开源智能体编排"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI 未完成登录。请重新开始。"
 
@@ -15359,9 +15367,6 @@ msgstr "Orca 是其所有者的商标。{0} 与其无关联，也未获得其认
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Orca 的 worktree 就是普通的 Git worktree。{0} 会在原位置直接使用它们。"
-
-msgid "Orchestrate Parallel Agents"
-msgstr "编排并行智能体"
 
 msgid "Orchestrated"
 msgstr "编排"
@@ -15820,6 +15825,9 @@ msgstr "此名称由 Paradev 保留，工作区不会收到它。请删除它，
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev在你的开发者机器上本地运行。我们不存储你的代码或AI对话，并且Paradev已通过独立审计机构的SOC 2 Type II审计。可在{trustHost}索取报告并查阅我们的安全文档。"
 
+msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
+msgstr "Paradev 根据智能体活动、已合并的 PR 和预估模型费用综合评分。调整示例中的数值，看看哪些因素会影响评分。"
+
 msgid "Paradev Skills"
 msgstr "Paradev 技能"
 
@@ -16117,9 +16125,6 @@ msgstr "可多选"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "在 Paradev 应用中选一个，它会保存到你的账号。"
-
-msgid "Pick the best agent."
-msgstr "挑选最合适的智能体。"
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "在{hostName}上选择新的项目文件夹。"
@@ -18329,9 +18334,6 @@ msgstr "已请求审查"
 msgid "Review required"
 msgstr "需要审查"
 
-msgid "Review the result."
-msgstr "审查结果。"
-
 msgid "Review these runs in All runs"
 msgstr "在“所有运行”中查看这些运行"
 
@@ -18466,10 +18468,6 @@ msgstr "按计划或在发生某件事时运行智能体。"
 msgid "Run agents side by side"
 msgstr "并排运行智能体"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "调动一支"
-
 msgid "Run an army of coding agents"
 msgstr "调动一支编程智能体大军"
 
@@ -18562,6 +18560,9 @@ msgstr "在桌面端、任意终端或手机上运行你的智能体。"
 
 msgid "Run your coding agents in the cloud."
 msgstr "在云端运行你的编程智能体。"
+
+msgid "Run your workflow from the CLI"
+msgstr "通过 CLI 运行工作流"
 
 msgid "Run."
 msgstr "运行。"
@@ -18762,9 +18763,6 @@ msgstr "正在保存..."
 
 msgid "Saving…"
 msgstr "正在保存…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "扩展到数百个智能体，质量标准不降"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "扫描二维码，然后使用同一个 Paradev 账号登录并选择此组织。"
@@ -19151,9 +19149,6 @@ msgstr "查看空缺职位，或先试用 Paradev。"
 
 msgid "See this gate on the scorecard"
 msgstr "在评分表中查看这道关卡"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "查看改动、给出反馈，就绪后合并成果。"
 
 msgid "See what it can do"
 msgstr "看看它能做什么"
@@ -20706,9 +20701,6 @@ msgstr "启动脚本"
 msgid "Start voice mode"
 msgstr "开始语音模式"
 
-msgid "Start with the work."
-msgstr "从工作本身开始。"
-
 msgid "Start work from anywhere"
 msgstr "随时随地开始工作"
 
@@ -21629,9 +21621,6 @@ msgstr "此自动化及其运行历史将被删除。此操作无法撤销。"
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "该自动化的所有者已无法在此组织中使用云端工作区。请让其检查访问权限，或在设备上运行该自动化。"
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "最好的智能体会变。<0/>你的工作流不该变。"
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "机器以 {actual} vCPU 启动，而不是 {wanted} vCPU。请重启后重试。"
@@ -22997,6 +22986,9 @@ msgstr "Tufte"
 msgid "Tunnel established"
 msgstr "隧道已建立"
 
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "将 Sentry 告警转为 PR 草稿"
+
 msgid "Turn Fast mode on or off"
 msgstr "开启或关闭快速模式"
 
@@ -23017,6 +23009,9 @@ msgstr "开启 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "开启“设计”，然后点击页面上想修改的部分。"
+
+msgid "Turn on Sentry"
+msgstr "开启 Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack对话变成任务，从工作区运行智能体，让队友在工作开始的地方保持同步。"
@@ -23655,12 +23650,6 @@ msgstr "通过 Pro 在手机上使用 Paradev。"
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "使用你已有的智能体套餐和 API 密钥。模型调用直接发往你的服务商。"
 
-msgid "Use the best agent. Never get locked in."
-msgstr "用最好的智能体，永不被锁定。"
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "最好的智能体一发布就能用上。你的产出物、分支和插件在所有智能体之间通用。"
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "使用桌面应用开始并行运行编码智能体。"
 
@@ -24172,6 +24161,9 @@ msgstr "哪些可以带走"
 
 msgid "What did you see on the page?"
 msgstr "你在页面上看到了什么？"
+
+msgid "What did your agents ship?"
+msgstr "你的智能体交付了什么？"
 
 msgid "What do you want to do?"
 msgstr "你想做什么？"

@@ -42,18 +42,18 @@ export function MegaMenu({ sections, featured }: MegaMenuProps) {
 			<NavigationMenuLink asChild className="p-0 hover:bg-transparent">
 				<Link
 					href={featured.href}
-					className="group relative flex min-h-72 flex-col justify-between overflow-hidden border border-border p-5"
+					className="group dark relative flex min-h-72 flex-col justify-between overflow-hidden rounded-xl bg-pine p-5 text-paper"
 				>
 					<Image
 						src={featured.image}
 						alt=""
 						fill
 						sizes="16rem"
-						className="object-cover object-left-top opacity-40 transition-opacity duration-300 group-hover:opacity-55"
+						className="object-cover object-left-top opacity-20 transition-opacity duration-300 group-hover:opacity-30"
 					/>
-					<div className="absolute inset-0 bg-gradient-to-t from-background via-background/70 to-background/20" />
+					<div className="absolute inset-0 bg-linear-to-t from-pine via-pine/50 to-pine/10" />
 					<div className="relative">
-						<p className="font-mono text-brand text-xs uppercase tracking-wider">
+						<p className="font-mono text-sun text-xs uppercase tracking-wider">
 							{featured.eyebrow}
 						</p>
 						<p className="mt-2 font-medium text-2xl text-foreground tracking-tight">
@@ -61,7 +61,7 @@ export function MegaMenu({ sections, featured }: MegaMenuProps) {
 						</p>
 					</div>
 					<div className="relative">
-						<p className="text-muted-foreground text-sm leading-relaxed">
+						<p className="text-paper/90 text-sm leading-relaxed">
 							{featured.description}
 						</p>
 						<p className="mt-4 flex items-center gap-1.5 text-foreground text-sm">
@@ -81,7 +81,7 @@ export function MegaMenu({ sections, featured }: MegaMenuProps) {
 function MegaMenuItem({ link }: { link: NavLink }) {
 	return (
 		<li>
-			<NavigationMenuLink asChild className="gap-1 rounded-sm p-3">
+			<NavigationMenuLink asChild className="gap-1 rounded-lg p-3">
 				<Link
 					href={link.href}
 					{...(link.external && {

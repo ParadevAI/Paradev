@@ -168,7 +168,7 @@ msgstr "{0, plural, one {#件失敗} other {#件失敗}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {#件のファイルを変更} other {#件のファイルを変更}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {#ファイル} other {#ファイル}}"
 
@@ -1734,6 +1734,9 @@ msgstr "<0>F3</0> · 現在地"
 
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0>を推奨します。"
+
+msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgstr "<0>Claude Code と Codex で課題をプルリクエストに。</0>エージェントを並列で実行し、変更内容を確認して、何をリリースするかを決められます。"
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -4045,6 +4048,9 @@ msgstr "オープンに開発"
 msgid "Build your own"
 msgstr "自分で作る"
 
+msgid "Build your software factory"
+msgstr "ソフトウェア工場をつくろう"
+
 msgid "Building the last piece of software"
 msgstr "最後のソフトウェアを作る"
 
@@ -4062,9 +4068,6 @@ msgstr "プラグインを作りましたか？ここから送信してくださ
 
 msgid "Built in Paradev"
 msgstr "Paradevで開発"
-
-msgid "Built to be driven by agents"
-msgstr "エージェントが操作するために作られています"
 
 msgid "builtin"
 msgstr "ビルトイン"
@@ -4707,6 +4710,9 @@ msgstr "セクションを選んでください。"
 msgid "Choose agent"
 msgstr "エージェントを選択"
 
+msgid "Choose an agent for each task"
+msgstr "タスクごとにエージェントを選択"
+
 msgid "Choose an existing repo folder"
 msgstr "既存のリポジトリフォルダを選択"
 
@@ -5257,10 +5263,6 @@ msgstr "コードブロック"
 
 msgid "Code Block"
 msgstr "Code Block"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "コードを書こう"
 
 msgid "Collapse"
 msgstr "折りたたむ"
@@ -8920,6 +8922,9 @@ msgstr "Factory 2026"
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
 
+msgid "Factory score"
+msgstr "工場スコア"
+
 msgid "Factory tier {tier}"
 msgstr "ファクトリーティア{tier}"
 
@@ -9624,9 +9629,6 @@ msgstr "全体表示"
 msgid "Fix all failing checks"
 msgstr "失敗したチェックをすべて修正"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "バグは報告された瞬間に修正"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "空のカートでのカート合計を修正。TypeErrorを再現するテストを追加。"
 
@@ -9931,6 +9933,9 @@ msgstr "テンプレートから"
 msgid "From GitHub"
 msgstr "GitHub から"
 
+msgid "From issue to pull request"
+msgstr "課題からプルリクエストまで"
+
 msgid "from main agent"
 msgstr "メインエージェントから"
 
@@ -10185,6 +10190,9 @@ msgstr "GitHubユーザー名…"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code、Codex、その他の CLI エージェントそれぞれに専用のワークスペースとブランチを用意し、すべての変更を一か所でレビューできます。"
+
+msgid "Give each task its own branch"
+msgstr "タスクごとに専用のブランチを用意"
 
 msgid "Give it a name and say what it is for."
 msgstr "名前を付けて、何のためのものか伝えてください。"
@@ -12923,9 +12931,6 @@ msgstr "モバイルアプリ"
 msgid "Mobile App"
 msgstr "モバイルアプリ"
 
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "モバイル、クラウド、または自前のフリート"
-
 msgid "Mode"
 msgstr "モード"
 
@@ -15266,6 +15271,9 @@ msgstr "ワークスペースを開く"
 msgid "Open your app."
 msgstr "アプリを開きます。"
 
+msgid "Open-source agent orchestration"
+msgstr "オープンソースのエージェント管理ツール"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI がサインインを完了しませんでした。やり直してください。"
 
@@ -15359,9 +15367,6 @@ msgstr "Orca はその所有者の商標です。{0} は所有者と提携して
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Orca のワークツリーはただの Git ワークツリーです。{0} はそのままの場所で使います。"
-
-msgid "Orchestrate Parallel Agents"
-msgstr "並列エージェントを指揮"
 
 msgid "Orchestrated"
 msgstr "オーケストレーション"
@@ -15820,6 +15825,9 @@ msgstr "この名前は Paradev が予約しているため、ワークスペー
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradevは開発者のマシン上でローカルに動作します。コードやAIとの会話を当社が保存することはありません。また、Paradevは独立監査人によるSOC 2 Type II監査を完了しています。レポートのご請求やセキュリティ関連ドキュメントの確認は{trustHost}から行えます。"
 
+msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
+msgstr "Paradev はエージェントの活動、マージされた PR、モデルの推定コストをもとにスコアを算出します。例の数値を変えて、スコアの変化を確認しましょう。"
+
 msgid "Paradev Skills"
 msgstr "Paradev スキル"
 
@@ -16117,9 +16125,6 @@ msgstr "いくつでも選択"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Paradevアプリで選ぶだけ。アカウントに保存されます。"
-
-msgid "Pick the best agent."
-msgstr "最良のエージェントを選ぶ。"
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "{hostName}の新しいプロジェクトフォルダを選択してください。"
@@ -18329,9 +18334,6 @@ msgstr "レビューリクエスト"
 msgid "Review required"
 msgstr "レビュー必須"
 
-msgid "Review the result."
-msgstr "結果をレビューする。"
-
 msgid "Review these runs in All runs"
 msgstr "「すべての実行」でこれらの実行を確認"
 
@@ -18466,10 +18468,6 @@ msgstr "スケジュールで、または何かが起きたときにエージェ
 msgid "Run agents side by side"
 msgstr "エージェントを並べて実行"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "エージェント軍団で"
-
 msgid "Run an army of coding agents"
 msgstr "コーディングエージェント軍団を動かす"
 
@@ -18562,6 +18560,9 @@ msgstr "デスクトップ、任意のターミナル、スマートフォンか
 
 msgid "Run your coding agents in the cloud."
 msgstr "コーディングエージェントをクラウドで実行。"
+
+msgid "Run your workflow from the CLI"
+msgstr "CLI からワークフローを実行"
 
 msgid "Run."
 msgstr "実行。"
@@ -18762,9 +18763,6 @@ msgstr "保存中..."
 
 msgid "Saving…"
 msgstr "保存中…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "数百のエージェントに拡張しても、品質基準は維持"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "QRコードをスキャンし、同じParadevアカウントでサインインして、この組織を選択してください。"
@@ -19151,9 +19149,6 @@ msgstr "募集中のポジションを見るか、まずはParadevを試して�
 
 msgid "See this gate on the scorecard"
 msgstr "このゲートをスコアカードで見る"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "変更内容を確認し、フィードバックを送り、準備ができたら成果をマージします。"
 
 msgid "See what it can do"
 msgstr "できることを見る"
@@ -20706,9 +20701,6 @@ msgstr "起動スクリプト"
 msgid "Start voice mode"
 msgstr "音声モードを開始"
 
-msgid "Start with the work."
-msgstr "仕事から始める。"
-
 msgid "Start work from anywhere"
 msgstr "どこからでも作業を開始"
 
@@ -21629,9 +21621,6 @@ msgstr "オートメーションとその実行履歴が削除されます。こ
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "このオートメーションの所有者は、この組織でクラウドワークスペースを使用できなくなりました。所有者にアクセス権の確認を依頼するか、デバイス上でオートメーションを実行してください。"
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "最良のエージェントは変わります。<0/>ワークフローは変わるべきではありません。"
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "マシンは {wanted} vCPU ではなく {actual} vCPU で起動しました。もう一度再起動してください。"
@@ -22997,6 +22986,9 @@ msgstr "Tufte"
 msgid "Tunnel established"
 msgstr "トンネル確立"
 
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Sentry のアラートからドラフト PR を作成"
+
 msgid "Turn Fast mode on or off"
 msgstr "高速モードのオン/オフを切り替え"
 
@@ -23017,6 +23009,9 @@ msgstr "{displayName} をオンにする"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "デザインをオンにして、変更したいページの部分をクリックします。"
+
+msgid "Turn on Sentry"
+msgstr "Sentry をオンにする"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slackの会話をタスクに変え、ワークスペースからエージェントを実行し、仕事が始まる場所でチームと共有できます。"
@@ -23655,12 +23650,6 @@ msgstr "Pro でスマートフォンから Paradev を使えます。"
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "お持ちのエージェントのプランと API キーをそのまま使えます。モデルの呼び出しはプロバイダーへ直接届きます。"
 
-msgid "Use the best agent. Never get locked in."
-msgstr "最高のエージェントを使う。ロックインはなし。"
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "最高のエージェントを、登場したその日から使えます。成果物、ブランチ、プラグインは、どのエージェントでもそのまま使えます。"
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "デスクトップアプリで並列コーディングエージェントの実行を始めましょう。"
 
@@ -24172,6 +24161,9 @@ msgstr "引き継げるもの"
 
 msgid "What did you see on the page?"
 msgstr "ページで何を見ましたか？"
+
+msgid "What did your agents ship?"
+msgstr "エージェントの成果は？"
 
 msgid "What do you want to do?"
 msgstr "何をしますか?"

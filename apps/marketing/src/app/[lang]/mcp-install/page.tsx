@@ -36,7 +36,7 @@ export default async function McpPage() {
 	await initServerI18n();
 
 	return (
-		<main className="relative min-h-screen">
+		<main className="paper relative min-h-screen">
 			{/* Header + Install section */}
 			<header className="relative border-b border-border">
 				<div className="max-w-3xl mx-auto px-6 pt-16 pb-12 md:pt-20 md:pb-16 relative">
@@ -46,7 +46,7 @@ export default async function McpPage() {
 					<span className="text-sm font-mono text-muted-foreground uppercase tracking-wider">
 						<Trans>MCP Server</Trans>
 					</span>
-					<h1 className="text-3xl md:text-4xl font-medium tracking-tight text-foreground mt-4">
+					<h1 className="display-heading mt-4">
 						<Trans>Install Paradev MCP in your client</Trans>
 					</h1>
 					<p className="text-muted-foreground mt-3 max-w-lg">

@@ -1,1 +1,0 @@
-export { FooterBackdrop } from "./FooterBackdrop";

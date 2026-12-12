@@ -14,21 +14,21 @@ export function CTASection() {
 
 	return (
 		<>
-			<section className="w-full py-14 [@media(max-height:800px)]:py-8">
+			<section className="w-full bg-[url(/vision/grass.png)] bg-bottom bg-no-repeat bg-size-[max(100%,54rem)_auto] pt-16 pb-[max(10rem,16vw)] sm:pt-24">
 				<div className="max-w-7xl mx-auto px-6 sm:px-8 flex flex-col items-center text-center">
-					<h2 className="text-3xl sm:text-5xl lg:text-7xl lg:[@media(max-height:800px)]:text-6xl font-light tracking-tight leading-[1.1] text-foreground mb-10 [@media(max-height:800px)]:mb-8">
+					<h2 className="display-heading mb-8 text-foreground">
 						<Trans comment="Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.">
 							Smash your backlog.
 						</Trans>
 					</h2>
-					<div className="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+					<div className="flex flex-wrap items-center justify-center gap-2">
 						<DownloadButton
 							source="footer"
 							onJoinWaitlist={() => setIsWaitlistOpen(true)}
 						/>
 						<button
 							type="button"
-							className="px-4 py-2.5 sm:px-6 sm:py-3 text-sm sm:text-base font-normal bg-background border border-border text-foreground hover:bg-muted transition-colors flex items-center gap-2"
+							className="site-button site-button-secondary"
 							onClick={() => {
 								track("github_clicked", { source: "cta_section" });
 								window.open(

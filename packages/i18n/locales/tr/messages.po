@@ -168,7 +168,7 @@ msgstr "{0, plural, one {# başarısız} other {# başarısız}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# dosya değişti} other {# dosya değişti}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# dosya} other {# dosya}}"
 
@@ -1734,6 +1734,9 @@ msgstr "<0>F3</0> · buradasınız"
 
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> önerilir."
+
+msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgstr "<0>Claude Code ve Codex ile iş kayıtlarını pull request’lere dönüştürün.</0> Ajanları paralel çalıştırın, değişikliklerini inceleyin ve nelerin yayınlanacağına karar verin."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -4045,6 +4048,9 @@ msgstr "Herkesin gözü önünde geliştiriyoruz"
 msgid "Build your own"
 msgstr "Kendinizinkini oluşturun"
 
+msgid "Build your software factory"
+msgstr "Yazılım fabrikanızı kurun"
+
 msgid "Building the last piece of software"
 msgstr "Son yazılım parçasını inşa etmek"
 
@@ -4062,9 +4068,6 @@ msgstr "Bir eklenti mi geliştirdiniz? Buradan gönderin."
 
 msgid "Built in Paradev"
 msgstr "Paradev ile geliştirildi"
-
-msgid "Built to be driven by agents"
-msgstr "Ajanlar tarafından yönetilmek üzere tasarlandı"
 
 msgid "builtin"
 msgstr "yerleşik"
@@ -4707,6 +4710,9 @@ msgstr "Bir bölüm seçin."
 msgid "Choose agent"
 msgstr "Ajan seçin"
 
+msgid "Choose an agent for each task"
+msgstr "Her görev için bir ajan seçin"
+
 msgid "Choose an existing repo folder"
 msgstr "Mevcut bir depo klasörü seçin"
 
@@ -5257,10 +5263,6 @@ msgstr "Kod bloğu"
 
 msgid "Code Block"
 msgstr "Kod bloğu"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "bir ordu çalıştırın"
 
 msgid "Collapse"
 msgstr "Daralt"
@@ -8920,6 +8922,9 @@ msgstr "Factory 2026"
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
 
+msgid "Factory score"
+msgstr "Fabrika puanı"
+
 msgid "Factory tier {tier}"
 msgstr "Fabrika katmanı {tier}"
 
@@ -9624,9 +9629,6 @@ msgstr "Sığdır"
 msgid "Fix all failing checks"
 msgstr "Başarısız tüm kontrolleri düzelt"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "Hataları bildirildikleri anda düzeltin"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "Boş sepetlerde sepet toplamını düzeltir. TypeError'ı yeniden üreten bir test ekler."
 
@@ -9931,6 +9933,9 @@ msgstr "Şablondan"
 msgid "From GitHub"
 msgstr "GitHub'dan"
 
+msgid "From issue to pull request"
+msgstr "İş kaydından pull request’e"
+
 msgid "from main agent"
 msgstr "ana ajandan"
 
@@ -10185,6 +10190,9 @@ msgstr "GitHub kullanıcı adı…"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Claude Code, Codex veya herhangi bir CLI ajanına kendi workspace'ini ve branch'ini verin, ardından her değişikliği tek bir yerde inceleyin."
+
+msgid "Give each task its own branch"
+msgstr "Her göreve ayrı bir dal verin"
 
 msgid "Give it a name and say what it is for."
 msgstr "Bir ad verin ve ne işe yaradığını söyleyin."
@@ -12923,9 +12931,6 @@ msgstr "Mobil uygulama"
 msgid "Mobile App"
 msgstr "Mobil uygulama"
 
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "Mobil, bulut veya kendi filonuz"
-
 msgid "Mode"
 msgstr "Mod"
 
@@ -15266,6 +15271,9 @@ msgstr "Çalışma alanını aç"
 msgid "Open your app."
 msgstr "Uygulamanızı açın."
 
+msgid "Open-source agent orchestration"
+msgstr "Açık kaynaklı ajan orkestrasyonu"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI girişi tamamlamadı. Yeniden başlayın."
 
@@ -15359,9 +15367,6 @@ msgstr "Orca, sahibinin ticari markasıdır. {0}, onunla bağlantılı değildir
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Orca worktree'leri sıradan Git worktree'leridir. {0} bunları oldukları yerde kullanır."
-
-msgid "Orchestrate Parallel Agents"
-msgstr "Paralel ajanları orkestre edin"
 
 msgid "Orchestrated"
 msgstr "Orkestre edilmiş"
@@ -15820,6 +15825,9 @@ msgstr "Paradev bu adı ayırır, bu yüzden çalışma alanları onu almaz. Sil
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev, geliştiricilerinizin makinelerinde yerel olarak çalışır. Kodunuzu veya AI konuşmalarınızı saklamayız ve Paradev, bağımsız bir denetçiyle SOC 2 Type II denetimini tamamlamıştır. Raporu talep edin ve güvenlik belgelerimizi {trustHost} adresinde inceleyin."
 
+msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
+msgstr "Paradev, ajan etkinliğini, birleştirilen PR’ları ve tahmini model maliyetini birlikte puanlar. Puanı nelerin etkilediğini görmek için örnekteki değerleri değiştirin."
+
 msgid "Paradev Skills"
 msgstr "Paradev Becerileri"
 
@@ -16117,9 +16125,6 @@ msgstr "İstediğiniz kadar seçin"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Paradev uygulamasında birini seçin. Hesabınıza kaydedilir."
-
-msgid "Pick the best agent."
-msgstr "En iyi ajanı seçin."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "{hostName} üzerindeki yeni proje klasörünü seçin."
@@ -18329,9 +18334,6 @@ msgstr "İnceleme istendi"
 msgid "Review required"
 msgstr "İnceleme gerekli"
 
-msgid "Review the result."
-msgstr "Sonucu inceleyin."
-
 msgid "Review these runs in All runs"
 msgstr "Bu çalıştırmaları Tüm çalıştırmalar'da incele"
 
@@ -18466,10 +18468,6 @@ msgstr "Ajanları bir zamanlamayla veya bir şey olduğunda çalıştırın."
 msgid "Run agents side by side"
 msgstr "Ajanları yan yana çalıştırın"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Kodlama ajanlarından"
-
 msgid "Run an army of coding agents"
 msgstr "Bir kodlama ajanı ordusu yönetin"
 
@@ -18562,6 +18560,9 @@ msgstr "Ajanlarınızı masaüstünden, herhangi bir terminalden veya telefonunu
 
 msgid "Run your coding agents in the cloud."
 msgstr "Kodlama ajanlarınızı bulutta çalıştırın."
+
+msgid "Run your workflow from the CLI"
+msgstr "İş akışınızı CLI üzerinden çalıştırın"
 
 msgid "Run."
 msgstr "Çalıştırın."
@@ -18762,9 +18763,6 @@ msgstr "Kaydediliyor..."
 
 msgid "Saving…"
 msgstr "Kaydediliyor…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "Kalite çıtasını koruyarak yüzlerce ajana ölçeklenin"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "QR kodunu tarayın, ardından aynı Paradev hesabıyla oturum açıp bu kuruluşu seçin."
@@ -19151,9 +19149,6 @@ msgstr "Açık pozisyonlara bakın ya da önce Paradev'i deneyin."
 
 msgid "See this gate on the scorecard"
 msgstr "Bu eşiği puan tablosunda gör"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Neyin değiştiğini görün, geri bildirim verin ve hazır olduğunda işi birleştirin."
 
 msgid "See what it can do"
 msgstr "Neler yapabildiğini görün"
@@ -20706,9 +20701,6 @@ msgstr "Başlangıç betiği"
 msgid "Start voice mode"
 msgstr "Sesli modu başlat"
 
-msgid "Start with the work."
-msgstr "İşle başlayın."
-
 msgid "Start work from anywhere"
 msgstr "Her yerden işe başlayın"
 
@@ -21629,9 +21621,6 @@ msgstr "Otomasyon ve çalıştırma geçmişi kaldırılır. Bu işlem geri alı
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Otomasyonun sahibi artık bu kuruluşta bulut çalışma alanlarını kullanamıyor. Erişimini kontrol etmesini isteyin veya otomasyonu bir cihazda çalıştırın."
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "En iyi ajan değişecek.<0/>İş akışınız değişmemeli."
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "Makine {wanted} yerine {actual} vCPU ile açıldı. Yeniden denemek için yeniden başlatın."
@@ -22997,6 +22986,9 @@ msgstr "Tufte"
 msgid "Tunnel established"
 msgstr "Tünel kuruldu"
 
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Sentry uyarısını taslak PR’a dönüştürün"
+
 msgid "Turn Fast mode on or off"
 msgstr "Hızlı modu aç veya kapat"
 
@@ -23017,6 +23009,9 @@ msgstr "{displayName} aç"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
+
+msgid "Turn on Sentry"
+msgstr "Sentry’yi aç"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."
@@ -23655,12 +23650,6 @@ msgstr "Pro ile Paradev’i telefonunuzda kullanın."
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "Elinizdeki ajan planlarını ve API anahtarlarını kullanın. Model çağrıları doğrudan sağlayıcınıza gider."
 
-msgid "Use the best agent. Never get locked in."
-msgstr "En iyi ajanı kullanın. Hiçbirine bağımlı kalmayın."
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "En iyi ajanları çıktıkları anda kullanın. Çıktılarınız, dallarınız ve eklentileriniz hepsinde çalışır."
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "Paralel kodlama ajanları çalıştırmaya başlamak için masaüstü uygulamasını kullanın."
 
@@ -24172,6 +24161,9 @@ msgstr "Sizinle neler gelir"
 
 msgid "What did you see on the page?"
 msgstr "Sayfada ne gördünüz?"
+
+msgid "What did your agents ship?"
+msgstr "Ajanlarınız neleri yayına aldı?"
 
 msgid "What do you want to do?"
 msgstr "Ne yapmak istiyorsunuz?"

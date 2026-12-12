@@ -35,7 +35,7 @@ export function TabBar({ activeDemo }: TabBarProps) {
 				)}
 				{activeDemo === "Automate Tasks" && (
 					<Tab
-						icon={<LuZap className="size-4 text-neutral-100/90" />}
+						icon={<LuZap className="size-4 text-foreground" />}
 						label={t({ message: "Automations" })}
 						active
 					/>

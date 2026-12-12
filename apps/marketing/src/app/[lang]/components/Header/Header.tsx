@@ -1,11 +1,7 @@
-"use client";
-
-import { m } from "framer-motion";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { ParadevLogo } from "../ParadevLogo";
 import { DesktopNav } from "./components/DesktopNav";
 import { MobileNav } from "./components/MobileNav";
-import { SupersetLogo } from "./components/SupersetLogo";
 
 interface HeaderProps {
 	ctaButtons: React.ReactNode;
@@ -13,48 +9,23 @@ interface HeaderProps {
 }
 
 export function Header({ ctaButtons, starCounter }: HeaderProps) {
-	const [scrolled, setScrolled] = useState(false);
-
-	useEffect(() => {
-		const onScroll = () => setScrolled(window.scrollY > 0);
-		onScroll();
-		window.addEventListener("scroll", onScroll, { passive: true });
-		return () => window.removeEventListener("scroll", onScroll);
-	}, []);
-
 	return (
-		<header
-			className={`sticky top-0 z-50 border-b bg-background/80 backdrop-blur-sm transition-colors duration-200 ${scrolled ? "border-border" : "border-transparent"}`}
-		>
-			<div className="px-4 sm:px-6">
-				<div className="flex items-center justify-between h-16">
-					<m.div
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1 }}
-						transition={{ duration: 0.3 }}
-						className="flex items-center"
-					>
-						<Link
-							href="/"
-							className="flex items-center text-foreground hover:text-foreground/80 transition-colors"
-						>
-							<SupersetLogo />
-						</Link>
-					</m.div>
-
-					<m.div
-						className="hidden lg:flex items-center gap-8"
-						initial={{ opacity: 0 }}
-						animate={{ opacity: 1 }}
-						transition={{ duration: 0.3, delay: 0.1 }}
-					>
-						<DesktopNav />
-						{starCounter}
-						<div className="flex items-center gap-3 shrink-0">{ctaButtons}</div>
-					</m.div>
-
-					<MobileNav ctaButtons={ctaButtons} starCounter={starCounter} />
+		<header className="paper sticky top-0 z-50 bg-background">
+			<div className="mx-auto flex h-[3.625rem] max-w-7xl items-center justify-between gap-4 xl:gap-7 px-5 sm:px-8 after:absolute after:inset-x-5 after:bottom-0 after:mx-auto after:max-w-[76rem] after:border-b after:border-border sm:after:inset-x-8">
+				<Link
+					href="/"
+					className="flex shrink-0 transition-opacity hover:opacity-75"
+				>
+					<ParadevLogo />
+				</Link>
+				<div className="hidden min-[72rem]:block">
+					<DesktopNav />
 				</div>
+				<div className="ml-auto hidden items-center gap-5 min-[72rem]:flex">
+					{starCounter}
+					<div className="flex items-center gap-3">{ctaButtons}</div>
+				</div>
+				<MobileNav ctaButtons={ctaButtons} starCounter={starCounter} />
 			</div>
 		</header>
 	);

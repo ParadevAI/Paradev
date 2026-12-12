@@ -162,7 +162,7 @@ msgstr "{0, plural, one {# з помилкою} few {# з помилкою} many
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {Змінено # файл} few {Змінено # файли} many {Змінено # файлів} other {Змінено # файлу}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# файл} few {# файли} many {# файлів} other {# файлу}}"
 
@@ -1728,6 +1728,9 @@ msgstr "<0>F3</0> · ви тут"
 
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "Рекомендовано <0>Nerd Fonts</0>."
+
+msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgstr "<0>Перетворюйте тікети на пул-реквести за допомогою Claude Code і Codex.</0> Запускайте агентів паралельно, перевіряйте зміни й вирішуйте, що ввійде до релізу."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -4039,6 +4042,9 @@ msgstr "Працюємо відкрито"
 msgid "Build your own"
 msgstr "Створіть свій"
 
+msgid "Build your software factory"
+msgstr "Створіть власну фабрику ПЗ"
+
 msgid "Building the last piece of software"
 msgstr "Створюємо останню програму"
 
@@ -4056,9 +4062,6 @@ msgstr "Створили плагін? Надішліть його тут."
 
 msgid "Built in Paradev"
 msgstr "Створено в Paradev"
-
-msgid "Built to be driven by agents"
-msgstr "Створено, щоб ним керували агенти"
 
 msgid "builtin"
 msgstr "вбудований"
@@ -4701,6 +4704,9 @@ msgstr "Виберіть розділ."
 msgid "Choose agent"
 msgstr "Вибрати агента"
 
+msgid "Choose an agent for each task"
+msgstr "Вибирайте агента для кожного завдання"
+
 msgid "Choose an existing repo folder"
 msgstr "Виберіть наявну папку репозиторію"
 
@@ -5251,10 +5257,6 @@ msgstr "Блок коду"
 
 msgid "Code Block"
 msgstr "Блок коду"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "кодинг-агентів"
 
 msgid "Collapse"
 msgstr "Згорнути"
@@ -8914,6 +8916,9 @@ msgstr "Factory 2026"
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
 
+msgid "Factory score"
+msgstr "Оцінка фабрики"
+
 msgid "Factory tier {tier}"
 msgstr "Рівень фабрики {tier}"
 
@@ -9618,9 +9623,6 @@ msgstr "За розміром"
 msgid "Fix all failing checks"
 msgstr "Виправити всі невдалі перевірки"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "Виправляйте баги щойно про них повідомили"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "Виправляє суму кошика для порожніх кошиків. Додає тест, який відтворює TypeError."
 
@@ -9925,6 +9927,9 @@ msgstr "Із шаблону"
 msgid "From GitHub"
 msgstr "З GitHub"
 
+msgid "From issue to pull request"
+msgstr "Від тікета до пул-реквесту"
+
 msgid "from main agent"
 msgstr "від основного агента"
 
@@ -10179,6 +10184,9 @@ msgstr "Ім'я користувача GitHub…"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Дайте Claude Code, Codex або будь-якому CLI-агенту власний робочий простір і гілку, а потім переглядайте всі зміни в одному місці."
+
+msgid "Give each task its own branch"
+msgstr "Окрема гілка для кожного завдання"
 
 msgid "Give it a name and say what it is for."
 msgstr "Дайте йому ім'я та скажіть, для чого він."
@@ -12917,9 +12925,6 @@ msgstr "Мобільний застосунок"
 msgid "Mobile App"
 msgstr "Мобільний застосунок"
 
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "Мобільний застосунок, хмара або власний парк машин"
-
 msgid "Mode"
 msgstr "Режим"
 
@@ -15260,6 +15265,9 @@ msgstr "Відкрити робочий простір"
 msgid "Open your app."
 msgstr "Відкрийте свій застосунок."
 
+msgid "Open-source agent orchestration"
+msgstr "Керування агентами з відкритим кодом"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI не завершив вхід. Почніть знову."
 
@@ -15353,9 +15361,6 @@ msgstr "Orca — торговельна марка свого власника. 
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Worktree з Orca — це звичайні Git worktree. {0} використовує їх там, де вони є."
-
-msgid "Orchestrate Parallel Agents"
-msgstr "Оркеструйте паралельних агентів"
 
 msgid "Orchestrated"
 msgstr "З оркестрацією"
@@ -15814,6 +15819,9 @@ msgstr "Paradev резервує цю назву, тому робочі прос
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev працює локально на комп'ютерах ваших розробників. Ми не зберігаємо ваш код або розмови з ШІ, а Paradev пройшов аудит SOC 2 Type II у незалежного аудитора. Запросіть звіт і перегляньте нашу документацію з безпеки на {trustHost}."
 
+msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
+msgstr "Paradev враховує активність агентів, злиті PR і орієнтовну вартість роботи моделей. Змініть значення в прикладі й подивіться, як це впливає на оцінку."
+
 msgid "Paradev Skills"
 msgstr "Навички Paradev"
 
@@ -16111,9 +16119,6 @@ msgstr "Виберіть будь-які"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Виберіть його в застосунку Paradev. Вибір зберігається у вашому обліковому записі."
-
-msgid "Pick the best agent."
-msgstr "Вибирайте найкращого агента."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "Виберіть нову папку проєкту на {hostName}."
@@ -18323,9 +18328,6 @@ msgstr "Запит на рев'ю"
 msgid "Review required"
 msgstr "Потрібне рев'ю"
 
-msgid "Review the result."
-msgstr "Перевірте результат."
-
 msgid "Review these runs in All runs"
 msgstr "Перегляньте ці запуски в розділі «Усі запуски»"
 
@@ -18460,10 +18462,6 @@ msgstr "Запускайте агентів за розкладом або ко�
 msgid "Run agents side by side"
 msgstr "Запускайте агентів пліч-о-пліч"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Запустіть армію"
-
 msgid "Run an army of coding agents"
 msgstr "Запускайте цілу армію кодинг-агентів"
 
@@ -18556,6 +18554,9 @@ msgstr "Запускайте агентів із комп'ютера, будь-�
 
 msgid "Run your coding agents in the cloud."
 msgstr "Запускайте своїх кодинг-агентів у хмарі."
+
+msgid "Run your workflow from the CLI"
+msgstr "Запускайте робочий процес із командного рядка"
 
 msgid "Run."
 msgstr "Запустіть."
@@ -18756,9 +18757,6 @@ msgstr "Збереження..."
 
 msgid "Saving…"
 msgstr "Збереження…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "Масштабуйтеся до сотень агентів, тримаючи планку якості"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "Відскануйте QR-код, потім увійдіть у той самий обліковий запис Paradev і виберіть цю організацію."
@@ -19145,9 +19143,6 @@ msgstr "Перегляньте вакансії або спершу спробу
 
 msgid "See this gate on the scorecard"
 msgstr "Переглянути цей поріг у таблиці оцінок"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Подивіться, що змінилося, залиште відгук і злийте роботу, коли вона буде готова."
 
 msgid "See what it can do"
 msgstr "Подивіться, що він уміє"
@@ -20700,9 +20695,6 @@ msgstr "Скрипт запуску"
 msgid "Start voice mode"
 msgstr "Увімкнути голосовий режим"
 
-msgid "Start with the work."
-msgstr "Почніть із роботи."
-
 msgid "Start work from anywhere"
 msgstr "Починайте роботу будь-де"
 
@@ -21623,9 +21615,6 @@ msgstr "Автоматизацію та її історію запусків б�
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Власник автоматизації більше не може використовувати хмарні робочі простори в цій організації. Попросіть його перевірити свій доступ або запускайте автоматизацію на пристрої."
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Найкращий агент зміниться.<0/>Ваш робочий процес — ні."
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "Машина запустилася з {actual} vCPU замість {wanted}. Перезапустіть її, щоб спробувати знову."
@@ -22991,6 +22980,9 @@ msgstr "Tufte"
 msgid "Tunnel established"
 msgstr "Тунель встановлено"
 
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Перетворіть сповіщення Sentry на чернетку PR"
+
 msgid "Turn Fast mode on or off"
 msgstr "Увімкнути або вимкнути швидкий режим"
 
@@ -23011,6 +23003,9 @@ msgstr "Увімкнути {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
+
+msgid "Turn on Sentry"
+msgstr "Увімкнути Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Перетворюйте розмови в Slack на завдання, запускайте агентів зі свого робочого простору й тримайте колег у курсі там, де починається робота."
@@ -23649,12 +23644,6 @@ msgstr "Користуйтеся Paradev на телефоні з Pro."
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "Використовуйте тарифи агентів і API-ключі, які у вас уже є. Запити до моделей ідуть напряму до вашого провайдера."
 
-msgid "Use the best agent. Never get locked in."
-msgstr "Використовуйте найкращого агента. Без прив’язки до одного."
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "Використовуйте найкращих агентів щойно вони виходять. Ваші артефакти, гілки та плагіни працюють з усіма."
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "Використовуйте десктопний застосунок, щоб запускати паралельних кодинг-агентів."
 
@@ -24166,6 +24155,9 @@ msgstr "Що переноситься"
 
 msgid "What did you see on the page?"
 msgstr "Що ви побачили на сторінці?"
+
+msgid "What did your agents ship?"
+msgstr "Що випустили ваші агенти?"
 
 msgid "What do you want to do?"
 msgstr "Що ви хочете зробити?"

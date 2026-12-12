@@ -168,7 +168,7 @@ msgstr "{0, plural, one {# selhává} few {# selhávají} many {# selhává} oth
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# změněný soubor} few {# změněné soubory} many {# změněného souboru} other {# změněných souborů}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# soubor} few {# soubory} many {# souboru} other {# souborů}}"
 
@@ -1734,6 +1734,9 @@ msgstr "<0>F3</0> · jste tady"
 
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "Doporučujeme <0>Nerd Fonts</0>."
+
+msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgstr "<0>S Claude Code a Codexem proměníte úkoly v pull requesty.</0> Spouštějte agenty souběžně, kontrolujte jejich změny a rozhodujte, co vydáte."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -4045,6 +4048,9 @@ msgstr "Vyvíjíme veřejně"
 msgid "Build your own"
 msgstr "Vytvořte vlastní"
 
+msgid "Build your software factory"
+msgstr "Vybudujte si vlastní továrnu na software"
+
 msgid "Building the last piece of software"
 msgstr "Stavíme poslední kus softwaru"
 
@@ -4062,9 +4068,6 @@ msgstr "Vytvořili jste plugin? Odešlete ho sem."
 
 msgid "Built in Paradev"
 msgstr "Vytvořeno v Paradev"
-
-msgid "Built to be driven by agents"
-msgstr "Stvořeno k tomu, aby ho řídili agenti"
 
 msgid "builtin"
 msgstr "vestavěný"
@@ -4707,6 +4710,9 @@ msgstr "Vyberte sekci."
 msgid "Choose agent"
 msgstr "Vyberte agenta"
 
+msgid "Choose an agent for each task"
+msgstr "Pro každý úkol vyberte agenta"
+
 msgid "Choose an existing repo folder"
 msgstr "Vyberte složku s existujícím repozitářem"
 
@@ -5257,10 +5263,6 @@ msgstr "Blok kódu"
 
 msgid "Code Block"
 msgstr "Blok kódu"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Kódovacích agentů"
 
 msgid "Collapse"
 msgstr "Sbalit"
@@ -8920,6 +8922,9 @@ msgstr "Factory 2026"
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
 
+msgid "Factory score"
+msgstr "Skóre továrny"
+
 msgid "Factory tier {tier}"
 msgstr "Tovární úroveň {tier}"
 
@@ -9624,9 +9629,6 @@ msgstr "Přizpůsobit"
 msgid "Fix all failing checks"
 msgstr "Opravit všechny selhávající kontroly"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "Opravujte chyby ve chvíli, kdy jsou nahlášeny"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "Oprava součtu košíku pro prázdné košíky. Přidává test, který reprodukuje TypeError."
 
@@ -9931,6 +9933,9 @@ msgstr "Ze šablony"
 msgid "From GitHub"
 msgstr "Z GitHubu"
 
+msgid "From issue to pull request"
+msgstr "Od úkolu k pull requestu"
+
 msgid "from main agent"
 msgstr "od hlavního agenta"
 
@@ -10185,6 +10190,9 @@ msgstr "GitHub uživatelské jméno…"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Dejte Claude Code, Codexu nebo jakémukoli CLI agentovi vlastní workspace a větev a pak zkontrolujte každou změnu na jednom místě."
+
+msgid "Give each task its own branch"
+msgstr "Každý úkol má vlastní větev"
 
 msgid "Give it a name and say what it is for."
 msgstr "Dejte mu jméno a řekněte, k čemu slouží."
@@ -12923,9 +12931,6 @@ msgstr "Mobilní aplikace"
 msgid "Mobile App"
 msgstr "Mobilní aplikace"
 
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "Mobil, cloud nebo vlastní flotila"
-
 msgid "Mode"
 msgstr "Režim"
 
@@ -15266,6 +15271,9 @@ msgstr "Otevřít pracovní prostor"
 msgid "Open your app."
 msgstr "Otevřete aplikaci."
 
+msgid "Open-source agent orchestration"
+msgstr "Open-source nástroj pro řízení agentů"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI přihlášení nedokončilo. Začněte znovu."
 
@@ -15359,9 +15367,6 @@ msgstr "Orca je ochranná známka svého vlastníka. {0} s ním není spojen a n
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Worktree z Orca jsou obyčejné Git worktree. {0} je používá tam, kde jsou."
-
-msgid "Orchestrate Parallel Agents"
-msgstr "Řiďte paralelní agenty"
 
 msgid "Orchestrated"
 msgstr "Orchestrovaný"
@@ -15820,6 +15825,9 @@ msgstr "Paradev si tento název vyhrazuje, takže ho workspacy nedostanou. Smaž
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev běží lokálně na počítačích vašich vývojářů. Neukládáme váš kód ani konverzace s AI a Paradev prošel auditem SOC 2 Type II u nezávislého auditora. Vyžádejte si zprávu a projděte si dokumentaci k bezpečnosti na {trustHost}."
 
+msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
+msgstr "Paradev hodnotí aktivitu agentů, sloučené PR a odhadované náklady na modely. Upravte hodnoty v příkladu a sledujte, jak se skóre mění."
+
 msgid "Paradev Skills"
 msgstr "Paradev Skills"
 
@@ -16117,9 +16125,6 @@ msgstr "Vyberte libovolné"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Vyberte si jeden v aplikaci Paradev. Uloží se k vašemu účtu."
-
-msgid "Pick the best agent."
-msgstr "Vyberte nejlepšího agenta."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "Vyberte novou složku projektu na {hostName}."
@@ -18329,9 +18334,6 @@ msgstr "Vyžádána revize"
 msgid "Review required"
 msgstr "Vyžadována revize"
 
-msgid "Review the result."
-msgstr "Zrevidujte výsledek."
-
 msgid "Review these runs in All runs"
 msgstr "Zkontrolovat tyto běhy v sekci Všechny běhy"
 
@@ -18466,10 +18468,6 @@ msgstr "Spouštějte agenty podle plánu nebo když se něco stane."
 msgid "Run agents side by side"
 msgstr "Spouštějte agenty vedle sebe"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Spusťte armádu"
-
 msgid "Run an army of coding agents"
 msgstr "Řiďte armádu kódovacích agentů"
 
@@ -18562,6 +18560,9 @@ msgstr "Spouštějte své agenty z desktopu, libovolného terminálu nebo telefo
 
 msgid "Run your coding agents in the cloud."
 msgstr "Spouštějte své programovací agenty v cloudu."
+
+msgid "Run your workflow from the CLI"
+msgstr "Spouštějte pracovní postupy z příkazové řádky"
 
 msgid "Run."
 msgstr "Spusťte."
@@ -18762,9 +18763,6 @@ msgstr "Ukládání…"
 
 msgid "Saving…"
 msgstr "Ukládám…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "Škálujte na stovky agentů a udržte laťku kvality"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "Naskenujte QR kód, přihlaste se stejným účtem Paradev a vyberte tuto organizaci."
@@ -19151,9 +19149,6 @@ msgstr "Podívejte se na otevřené pozice, nebo si nejdřív vyzkoušejte Parad
 
 msgid "See this gate on the scorecard"
 msgstr "Zobrazit tuto bránu v hodnoticí tabulce"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Podívejte se, co se změnilo, dejte zpětnou vazbu a slučte práci, až bude hotová."
 
 msgid "See what it can do"
 msgstr "Podívejte se, co umí"
@@ -20706,9 +20701,6 @@ msgstr "Spouštěcí skript"
 msgid "Start voice mode"
 msgstr "Spustit hlasový režim"
 
-msgid "Start with the work."
-msgstr "Začněte prací."
-
 msgid "Start work from anywhere"
 msgstr "Začněte pracovat odkudkoli"
 
@@ -21629,9 +21621,6 @@ msgstr "Automatizace a její historie spuštění budou odstraněny. Tuto akci n
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Vlastník automatizace už v této organizaci nemůže používat cloudové pracovní prostory. Požádejte ho, aby si zkontroloval přístup, nebo automatizaci spusťte na zařízení."
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Nejlepší agent se změní.<0/>Vaše workflow ne."
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "Stroj se spustil s {actual} vCPU místo {wanted}. Restartujte ho a zkuste to znovu."
@@ -22997,6 +22986,9 @@ msgstr "Tufte"
 msgid "Tunnel established"
 msgstr "Tunel navázán"
 
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Z upozornění v Sentry vytvořte návrh PR"
+
 msgid "Turn Fast mode on or off"
 msgstr "Zapnout nebo vypnout rychlý režim"
 
@@ -23017,6 +23009,9 @@ msgstr "Zapnout {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zapněte Design a klikněte na část stránky, kterou chcete změnit."
+
+msgid "Turn on Sentry"
+msgstr "Zapnout Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Proměňte konverzace ve Slacku v úkoly, spouštějte agenty ze svého pracovního prostoru a držte kolegy v obraze tam, kde práce začíná."
@@ -23655,12 +23650,6 @@ msgstr "Používejte Paradev na telefonu s Pro."
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "Používejte tarify agentů a API klíče, které už máte. Volání modelů jdou přímo k vašemu poskytovateli."
 
-msgid "Use the best agent. Never get locked in."
-msgstr "Používejte nejlepšího agenta. Bez uzamčení u jednoho."
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "Používejte nejlepší agenty, jakmile vyjdou. Vaše artefakty, větve a pluginy fungují se všemi."
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "Pro spouštění paralelních kódovacích agentů použijte desktopovou aplikaci."
 
@@ -24172,6 +24161,9 @@ msgstr "Co jde s vámi"
 
 msgid "What did you see on the page?"
 msgstr "Co jste na stránce viděli?"
+
+msgid "What did your agents ship?"
+msgstr "Co vaši agenti dodali?"
 
 msgid "What do you want to do?"
 msgstr "Co chcete udělat?"

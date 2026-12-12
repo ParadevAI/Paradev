@@ -13,7 +13,7 @@ export function SessionRow({ session, active }: SessionRowProps) {
 
 	return (
 		<div
-			className={`flex h-7 items-center gap-2 rounded-md px-2 transition-colors duration-200 ${active ? "bg-neutral-100/[0.08]" : ""}`}
+			className={`flex h-7 items-center gap-2 rounded-md px-2 transition-colors duration-200 ${active ? "bg-cobalt/10" : ""}`}
 		>
 			<AgentLogo agent={session.agent} dimmed={!active} />
 			{isWorking ? (
@@ -22,7 +22,7 @@ export function SessionRow({ session, active }: SessionRowProps) {
 				</ShimmerText>
 			) : (
 				<span
-					className={`min-w-0 flex-1 truncate ${active || needsYou ? "text-neutral-100/90" : "text-neutral-100/70"}`}
+					className={`min-w-0 flex-1 truncate ${active || needsYou ? "text-foreground" : "text-foreground/80"}`}
 				>
 					{session.title}
 				</span>

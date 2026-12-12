@@ -19,7 +19,7 @@ export function PagePopup({ visible, phase }: PagePopupProps) {
 
 	return (
 		<m.div
-			className="absolute top-[300px] right-5 w-[66%] overflow-hidden rounded-lg border border-border bg-background shadow-[0_1px_1px_rgba(0,0,0,0.4),0_24px_70px_-16px_rgba(0,0,0,0.75)]"
+			className="absolute bottom-6 right-5 w-[calc(100%-2.5rem)] max-w-[850px] overflow-hidden rounded-lg border border-foreground/15 bg-white shadow-[0_2px_4px_#18161e12,0_24px_70px_-16px_#18161e40]"
 			style={{ pointerEvents: visible ? "auto" : "none" }}
 			aria-hidden={!visible}
 			initial={false}
@@ -30,8 +30,6 @@ export function PagePopup({ visible, phase }: PagePopupProps) {
 			}}
 			transition={{ duration: 0.3, ease: "easeOut" }}
 		>
-			<div className="pointer-events-none absolute inset-0 z-10 rounded-lg ring-1 ring-inset ring-white/[0.06] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]" />
-
 			<div className="flex h-9 items-center gap-3 border-b border-border/60 bg-card px-3 text-[11px]">
 				<div className="flex items-center gap-1.5">
 					<div className="size-2 rounded-full bg-[#ff5f57]/85" />
@@ -50,7 +48,7 @@ export function PagePopup({ visible, phase }: PagePopupProps) {
 				</span>
 				<m.span
 					key={revised ? "v2" : "v1"}
-					className={`rounded-sm border px-1.5 font-mono text-[10px] ${revised ? "border-emerald-500/40 text-emerald-300" : "border-border text-muted-foreground"}`}
+					className={`rounded-sm border px-1.5 font-mono text-[10px] ${revised ? "border-emerald-500/40 text-emerald-700" : "border-border text-muted-foreground"}`}
 					initial={{ opacity: 0.4, scale: 0.9 }}
 					animate={{ opacity: 1, scale: 1 }}
 					transition={{ duration: 0.25 }}
@@ -221,7 +219,7 @@ export function PagePopup({ visible, phase }: PagePopupProps) {
 								exit={{ opacity: 0 }}
 								transition={{ duration: 0.25, delay: 0.3 }}
 							>
-								<LuCheck className="size-3 text-emerald-400/85" />
+								<LuCheck className="size-3 text-emerald-700" />
 								<Trans>Resolved</Trans>
 								<span className="ml-auto font-mono">v1 → v2</span>
 							</m.div>

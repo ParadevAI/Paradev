@@ -168,7 +168,7 @@ msgstr "{0, plural, one {# fallito} other {# falliti}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# file modificato} other {# file modificati}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# file} other {# file}}"
 
@@ -1734,6 +1734,9 @@ msgstr "<0>F3</0> · sei qui"
 
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "Sono consigliati i <0>Nerd Font</0>."
+
+msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgstr "<0>Trasforma le segnalazioni in pull request con Claude Code e Codex.</0> Esegui gli agenti in parallelo, esamina le modifiche e decidi cosa rilasciare."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -4045,6 +4048,9 @@ msgstr "Costruire in pubblico"
 msgid "Build your own"
 msgstr "Crea il tuo"
 
+msgid "Build your software factory"
+msgstr "Crea la tua fabbrica del software"
+
 msgid "Building the last piece of software"
 msgstr "Costruiamo l'ultimo pezzo di software"
 
@@ -4062,9 +4068,6 @@ msgstr "Hai creato un plugin? Invialo qui."
 
 msgid "Built in Paradev"
 msgstr "Costruito in Paradev"
-
-msgid "Built to be driven by agents"
-msgstr "Creato per essere guidato dagli agenti"
 
 msgid "builtin"
 msgstr "integrato"
@@ -4707,6 +4710,9 @@ msgstr "Scegli una sezione."
 msgid "Choose agent"
 msgstr "Scegli l'agente"
 
+msgid "Choose an agent for each task"
+msgstr "Scegli un agente per ogni attività"
+
 msgid "Choose an existing repo folder"
 msgstr "Scegli una cartella di repo esistente"
 
@@ -5257,10 +5263,6 @@ msgstr "Blocco di codice"
 
 msgid "Code Block"
 msgstr "Code Block"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Agenti di coding"
 
 msgid "Collapse"
 msgstr "Comprimi"
@@ -8920,6 +8922,9 @@ msgstr "Factory 2026"
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
 
+msgid "Factory score"
+msgstr "Punteggio della fabbrica"
+
 msgid "Factory tier {tier}"
 msgstr "Livello di fabbrica {tier}"
 
@@ -9624,9 +9629,6 @@ msgstr "Adatta"
 msgid "Fix all failing checks"
 msgstr "Correggi tutti i controlli falliti"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "Correggi i bug nel momento in cui vengono segnalati"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "Corregge il totale del carrello per i carrelli vuoti. Aggiunge un test che riproduce il TypeError."
 
@@ -9931,6 +9933,9 @@ msgstr "Da un modello"
 msgid "From GitHub"
 msgstr "Da GitHub"
 
+msgid "From issue to pull request"
+msgstr "Dalla segnalazione alla pull request"
+
 msgid "from main agent"
 msgstr "dall'agente principale"
 
@@ -10185,6 +10190,9 @@ msgstr "Nome utente GitHub…"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Dai a Claude Code, Codex o qualsiasi agente CLI il proprio workspace e branch, poi rivedi ogni modifica in un unico posto."
+
+msgid "Give each task its own branch"
+msgstr "Un ramo per ogni attività"
 
 msgid "Give it a name and say what it is for."
 msgstr "Dagli un nome e di' a cosa serve."
@@ -12923,9 +12931,6 @@ msgstr "App mobile"
 msgid "Mobile App"
 msgstr "App mobile"
 
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "Mobile, cloud o la tua flotta"
-
 msgid "Mode"
 msgstr "Modalità"
 
@@ -15266,6 +15271,9 @@ msgstr "Apri il workspace"
 msgid "Open your app."
 msgstr "Apri la tua app."
 
+msgid "Open-source agent orchestration"
+msgstr "Orchestrazione open source degli agenti"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI non ha completato l'accesso. Ricomincia."
 
@@ -15359,9 +15367,6 @@ msgstr "Orca è un marchio del rispettivo proprietario. {0} non è affiliato a q
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "I worktree di Orca sono normali worktree Git. {0} li usa dove si trovano."
-
-msgid "Orchestrate Parallel Agents"
-msgstr "Orchestra agenti in parallelo"
 
 msgid "Orchestrated"
 msgstr "Orchestrato"
@@ -15820,6 +15825,9 @@ msgstr "Paradev riserva questo nome, quindi i workspace non la ricevono. Elimina
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev gira localmente sulle macchine dei tuoi sviluppatori. Non conserviamo il tuo codice né le conversazioni con l'AI, e Paradev ha completato un audit SOC 2 Type II con un revisore indipendente. Richiedi il report e consulta la nostra documentazione sulla sicurezza su {trustHost}."
 
+msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
+msgstr "Paradev valuta l’attività degli agenti, le PR unite e il costo stimato dei modelli. Modifica i valori di esempio per vedere come cambia il punteggio."
+
 msgid "Paradev Skills"
 msgstr "Skill di Paradev"
 
@@ -16117,9 +16125,6 @@ msgstr "Scegline quante vuoi"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Scegline uno nell'app Paradev. Viene salvato nel tuo account."
-
-msgid "Pick the best agent."
-msgstr "Scegli l'agente migliore."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "Scegli la nuova cartella del progetto su {hostName}."
@@ -18329,9 +18334,6 @@ msgstr "Richiesta di revisione"
 msgid "Review required"
 msgstr "Revisione richiesta"
 
-msgid "Review the result."
-msgstr "Rivedi il risultato."
-
 msgid "Review these runs in All runs"
 msgstr "Esamina queste esecuzioni in Tutte le esecuzioni"
 
@@ -18466,10 +18468,6 @@ msgstr "Esegui agenti a orario o quando succede qualcosa."
 msgid "Run agents side by side"
 msgstr "Esegui gli agenti fianco a fianco"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Esegui un esercito di"
-
 msgid "Run an army of coding agents"
 msgstr "Gestisci un esercito di agenti di coding"
 
@@ -18562,6 +18560,9 @@ msgstr "Esegui i tuoi agenti dal desktop, da qualsiasi terminale o dal telefono.
 
 msgid "Run your coding agents in the cloud."
 msgstr "Esegui i tuoi agenti di programmazione nel cloud."
+
+msgid "Run your workflow from the CLI"
+msgstr "Avvia il flusso di lavoro dalla CLI"
 
 msgid "Run."
 msgstr "Esegui."
@@ -18762,9 +18763,6 @@ msgstr "Salvataggio..."
 
 msgid "Saving…"
 msgstr "Salvataggio…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "Scala a centinaia di agenti mantenendo lo standard di qualità"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "Scansiona il codice QR, poi accedi con lo stesso account Paradev e seleziona questa organizzazione."
@@ -19151,9 +19149,6 @@ msgstr "Guarda le posizioni aperte, oppure prova prima Paradev."
 
 msgid "See this gate on the scorecard"
 msgstr "Vedi questo gate nella scheda di valutazione"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Guarda cosa è cambiato, dai un feedback e unisci il lavoro quando è pronto."
 
 msgid "See what it can do"
 msgstr "Scopri cosa può fare"
@@ -20706,9 +20701,6 @@ msgstr "Script di avvio"
 msgid "Start voice mode"
 msgstr "Avvia la modalità vocale"
 
-msgid "Start with the work."
-msgstr "Parti dal lavoro."
-
 msgid "Start work from anywhere"
 msgstr "Inizia a lavorare ovunque"
 
@@ -21629,9 +21621,6 @@ msgstr "L'automazione e la sua cronologia delle esecuzioni vengono rimosse. L'op
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "Il proprietario dell'automazione non può più usare i workspace cloud in questa organizzazione. Chiedigli di verificare il suo accesso, oppure esegui l'automazione su un dispositivo."
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "Il miglior agente cambierà.<0/>Il tuo flusso di lavoro no."
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "La macchina è ripartita con {actual} vCPU invece di {wanted}. Riavviala per riprovare."
@@ -22997,6 +22986,9 @@ msgstr "Tufte"
 msgid "Tunnel established"
 msgstr "Tunnel stabilito"
 
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Trasforma un avviso di Sentry in una bozza di PR"
+
 msgid "Turn Fast mode on or off"
 msgstr "Attiva o disattiva la modalità veloce"
 
@@ -23017,6 +23009,9 @@ msgstr "Attiva {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Attiva Design e clicca sulla parte della pagina che vuoi modificare."
+
+msgid "Turn on Sentry"
+msgstr "Attiva Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Trasforma le conversazioni Slack in task, esegui agenti dal tuo workspace e tieni aggiornati i colleghi dove nasce il lavoro."
@@ -23655,12 +23650,6 @@ msgstr "Usa Paradev sul telefono con Pro."
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "Usa i piani degli agenti e le chiavi API che hai già. Le chiamate ai modelli vanno dritte al tuo provider."
 
-msgid "Use the best agent. Never get locked in."
-msgstr "Usa l’agente migliore. Senza mai restare vincolato."
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "Usa gli agenti migliori appena escono. I tuoi artefatti, branch e plugin funzionano con tutti."
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "Usa l'app desktop per iniziare a eseguire agenti di programmazione in parallelo."
 
@@ -24172,6 +24161,9 @@ msgstr "Cosa viene con te"
 
 msgid "What did you see on the page?"
 msgstr "Che cosa hai visto sulla pagina?"
+
+msgid "What did your agents ship?"
+msgstr "Cosa hanno rilasciato i tuoi agenti?"
 
 msgid "What do you want to do?"
 msgstr "Cosa vuoi fare?"

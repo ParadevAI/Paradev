@@ -35,7 +35,7 @@ export default async function MarketplaceThemesPage() {
 	const { t } = useLingui();
 
 	return (
-		<main className="min-h-screen">
+		<main className="paper min-h-screen">
 			<div className="mx-auto max-w-4xl px-6 py-10">
 				<h1 className="mb-6 text-xl font-semibold text-foreground md:text-2xl">
 					<Trans>Themes</Trans>

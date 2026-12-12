@@ -130,6 +130,45 @@ export const FILE_DIFFS: FileDiffData[] = [
 			{ kind: "separator", lines: 38 },
 		],
 	},
+	{
+		path: "src/settings/SettingsDialog.tsx",
+		add: 86,
+		del: 32,
+		rows: [
+			{ kind: "separator", lines: 7 },
+			{
+				kind: "line",
+				number: 8,
+				change: "del",
+				code: "export function SettingsPage() {",
+				mark: "SettingsPage",
+			},
+			{
+				kind: "line",
+				number: 8,
+				change: "add",
+				code: "export function SettingsDialog() {",
+				mark: "SettingsDialog",
+			},
+			{ kind: "line", number: 9, code: "  const query = useSettingsSearch();" },
+			{ kind: "line", number: 10, code: "  return (" },
+			{
+				kind: "line",
+				number: 11,
+				change: "add",
+				code: "    <Dialog open={open} onClose={close}>",
+			},
+			{
+				kind: "line",
+				number: 12,
+				code: "      <SettingsContent query={query} />",
+			},
+			{ kind: "line", number: 13, change: "add", code: "    </Dialog>" },
+			{ kind: "separator", lines: 21 },
+		],
+	},
+	{ path: "src/settings/index.ts", add: 3, del: 1, rows: [] },
+	{ path: "src/routes/root.tsx", add: 12, del: 8, rows: [] },
 ];
 
 export interface AutomationRow {

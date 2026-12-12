@@ -12,19 +12,19 @@ export function CodeText({ code }: CodeTextProps) {
 				const key = `${index}-${part}`;
 				if (part.startsWith('"'))
 					return (
-						<span key={key} className="text-neutral-100/55">
+						<span key={key} className="text-sky-800">
 							{part}
 						</span>
 					);
 				if (part.startsWith("//"))
 					return (
-						<span key={key} className="text-neutral-100/40">
+						<span key={key} className="text-foreground/60">
 							{part}
 						</span>
 					);
 				if (index % 2 === 1)
 					return (
-						<span key={key} className="text-neutral-100/90">
+						<span key={key} className="text-violet-800">
 							{part}
 						</span>
 					);

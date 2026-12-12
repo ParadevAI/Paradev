@@ -1,0 +1,146 @@
+@layer components {
+	.site-button,
+	.site-segment {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		font-weight: 400;
+		letter-spacing: -0.012em;
+		transition:
+			background-color 160ms,
+			color 160ms,
+			box-shadow 160ms,
+			border-color 160ms,
+			transform 120ms;
+	}
+
+	.site-button {
+		min-height: 2.25rem;
+		padding: 0.375rem 0.9375rem;
+		border: 1px solid transparent;
+		border-radius: 0.6875rem;
+		background: var(--foreground);
+		color: var(--background);
+		box-shadow:
+			inset 0 1px 0 #ffffff15,
+			0 1px 2px #1519120d;
+	}
+
+	.site-button-small {
+		min-height: 2rem;
+		padding: 0.25rem 0.6875rem;
+		border-radius: 0.5625rem;
+	}
+
+	.site-button-secondary {
+		background: var(--card);
+		border-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+		color: var(--foreground);
+		box-shadow: 0 1px 2px #15191208;
+	}
+
+	.site-button:disabled {
+		cursor: wait;
+		opacity: 0.6;
+	}
+
+	.site-button:focus-visible,
+	.site-segment:focus-visible {
+		outline: 2px solid var(--brand);
+		outline-offset: 3px;
+	}
+
+	.site-segments {
+		display: inline-flex;
+		gap: 0.125rem;
+		padding: 0.25rem;
+		border-radius: 0.875rem;
+		background: var(--muted);
+		box-shadow: inset 0 0 0 1px
+			color-mix(in srgb, var(--foreground) 5%, transparent);
+	}
+
+	.site-segment {
+		position: relative;
+		min-height: 2rem;
+		padding: 0.375rem 0.875rem;
+		border-radius: 0.625rem;
+		color: var(--muted-foreground);
+	}
+
+	.site-segment:is([aria-pressed="true"], [aria-selected="true"]) {
+		color: var(--foreground);
+		background: var(--card);
+		box-shadow:
+			0 0 0 1px #1419120c,
+			0 1px 2px #1419120d,
+			0 2px 5px #14191208;
+	}
+
+	.site-field {
+		width: 100%;
+		min-height: 2.5rem;
+		padding: 0.5625rem 0.8125rem;
+		border-radius: 0.625rem;
+		border: 1px solid color-mix(in srgb, var(--foreground) 16%, transparent);
+		background: var(--card);
+		color: var(--foreground);
+		font-size: 0.875rem;
+		line-height: 1.25rem;
+		box-shadow: 0 1px 2px #15191207;
+		transition:
+			border-color 160ms,
+			box-shadow 160ms;
+	}
+
+	.site-field::placeholder {
+		color: color-mix(in srgb, var(--muted-foreground) 80%, transparent);
+	}
+
+	.site-field:focus {
+		border-color: var(--brand);
+		box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 11%, transparent);
+		outline: 2px solid transparent;
+	}
+
+	@media (hover: hover) {
+		.site-button:not(:disabled):hover {
+			background-color: color-mix(
+				in srgb,
+				var(--foreground) 88%,
+				var(--background)
+			);
+		}
+		.site-button-secondary:not(:disabled):hover {
+			background-color: color-mix(in srgb, var(--foreground) 4%, var(--card));
+			border-color: color-mix(in srgb, var(--foreground) 26%, transparent);
+		}
+		.site-segment:hover {
+			color: var(--foreground);
+		}
+		.site-field:not(:focus):hover {
+			border-color: color-mix(in srgb, var(--foreground) 32%, transparent);
+		}
+	}
+
+	@media (pointer: coarse) {
+		.site-button,
+		.site-segment,
+		.site-field {
+			min-height: 2.75rem;
+		}
+		.site-field {
+			font-size: 1rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.site-button:not(:disabled):active,
+		.site-segment:active {
+			transform: scale(0.98);
+		}
+	}
+}

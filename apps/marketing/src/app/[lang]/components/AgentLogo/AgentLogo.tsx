@@ -15,7 +15,7 @@ const LOGO_SRC = {
 	fx: "/app-icons/fx.svg",
 	agy: "/app-icons/agy.svg",
 	kiro: "/app-icons/kiro.svg",
-	pi: "/app-icons/pi-white.svg",
+	pi: "/app-icons/pi.svg",
 } as const;
 
 export type AgentId = keyof typeof LOGO_SRC;
@@ -32,6 +32,16 @@ interface AgentLogoProps {
 	dimmed?: boolean;
 }
 
+const WHITE_ICONS = new Set<AgentId>([
+	"codex",
+	"devin",
+	"fx",
+	"grok",
+	"hermes",
+	"kimi",
+	"muse",
+]);
+
 export function AgentLogo({ agent, dimmed }: AgentLogoProps) {
 	return (
 		<Image
@@ -39,7 +49,7 @@ export function AgentLogo({ agent, dimmed }: AgentLogoProps) {
 			alt=""
 			width={16}
 			height={16}
-			className={`size-4 shrink-0 object-contain ${OPTICAL_SCALE[agent] ?? ""} ${dimmed ? "opacity-60 brightness-150 grayscale" : ""}`}
+			className={`size-4 shrink-0 object-contain ${OPTICAL_SCALE[agent] ?? ""} ${WHITE_ICONS.has(agent) ? "invert" : ""} ${dimmed ? "opacity-65 grayscale" : ""}`}
 		/>
 	);
 }

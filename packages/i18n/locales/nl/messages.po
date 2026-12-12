@@ -168,7 +168,7 @@ msgstr "{0, plural, one {# mislukt} other {# mislukt}}"
 msgid "{0, plural, one {# file changed} other {# files changed}}"
 msgstr "{0, plural, one {# bestand gewijzigd} other {# bestanden gewijzigd}}"
 
-#. placeholder {0}: 4
+#. placeholder {0}: FILE_DIFFS.length
 msgid "{0, plural, one {# file} other {# files}}"
 msgstr "{0, plural, one {# bestand} other {# bestanden}}"
 
@@ -1734,6 +1734,9 @@ msgstr "<0>F3</0> · hier sta je nu"
 
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> worden aanbevolen."
+
+msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgstr "<0>Zet issues om in pull requests met Claude Code en Codex.</0> Laat agenten tegelijk werken, bekijk hun wijzigingen en bepaal wat je uitbrengt."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -4045,6 +4048,9 @@ msgstr "Bouwen in het openbaar"
 msgid "Build your own"
 msgstr "Bouw je eigen"
 
+msgid "Build your software factory"
+msgstr "Bouw je eigen softwarefabriek"
+
 msgid "Building the last piece of software"
 msgstr "Het laatste stuk software bouwen"
 
@@ -4062,9 +4068,6 @@ msgstr "Een plugin gebouwd? Dien hem hier in."
 
 msgid "Built in Paradev"
 msgstr "Gebouwd in Paradev"
-
-msgid "Built to be driven by agents"
-msgstr "Gebouwd om door agents te worden aangestuurd"
 
 msgid "builtin"
 msgstr "ingebouwd"
@@ -4707,6 +4710,9 @@ msgstr "Kies een onderdeel."
 msgid "Choose agent"
 msgstr "Kies agent"
 
+msgid "Choose an agent for each task"
+msgstr "Kies een agent voor elke taak"
+
 msgid "Choose an existing repo folder"
 msgstr "Kies een bestaande repo-map"
 
@@ -5257,10 +5263,6 @@ msgstr "Codeblok"
 
 msgid "Code Block"
 msgstr "Codeblok"
-
-#. Homepage headline, line 2 of 2, after “Run an Army of”.
-msgid "Coding Agents"
-msgstr "Coding agents"
 
 msgid "Collapse"
 msgstr "Inklappen"
@@ -8920,6 +8922,9 @@ msgstr "Factory 2026"
 msgid "Factory 2026 | Paradev"
 msgstr "Factory 2026 | Paradev"
 
+msgid "Factory score"
+msgstr "Fabrieksscore"
+
 msgid "Factory tier {tier}"
 msgstr "Fabrieksniveau {tier}"
 
@@ -9624,9 +9629,6 @@ msgstr "Passend"
 msgid "Fix all failing checks"
 msgstr "Alle mislukte checks fixen"
 
-msgid "Fix bugs the moment they're filed"
-msgstr "Los bugs op zodra ze gemeld worden"
-
 msgid "Fix cart total for empty carts. Adds a test that reproduces the TypeError."
 msgstr "Lost het winkelwagentotaal op voor lege winkelwagens. Voegt een test toe die de TypeError reproduceert."
 
@@ -9931,6 +9933,9 @@ msgstr "Vanuit een sjabloon"
 msgid "From GitHub"
 msgstr "Van GitHub"
 
+msgid "From issue to pull request"
+msgstr "Van issue tot pull request"
+
 msgid "from main agent"
 msgstr "van de hoofdagent"
 
@@ -10185,6 +10190,9 @@ msgstr "GitHub-gebruikersnaam…"
 
 msgid "Give Claude Code, Codex, or any CLI agent its own workspace and branch, then review every change in one place."
 msgstr "Geef Claude Code, Codex of elke CLI-agent een eigen workspace en branch, en review daarna elke wijziging op één plek."
+
+msgid "Give each task its own branch"
+msgstr "Geef elke taak een eigen branch"
 
 msgid "Give it a name and say what it is for."
 msgstr "Geef hem een naam en zeg waarvoor hij is."
@@ -12923,9 +12931,6 @@ msgstr "Mobiele app"
 msgid "Mobile App"
 msgstr "Mobiele app"
 
-msgid "Mobile, Cloud, or bring your own fleet"
-msgstr "Mobiel, cloud of je eigen vloot"
-
 msgid "Mode"
 msgstr "Modus"
 
@@ -15266,6 +15271,9 @@ msgstr "Werkruimte openen"
 msgid "Open your app."
 msgstr "Open je app."
 
+msgid "Open-source agent orchestration"
+msgstr "Opensourceplatform voor agentorkestratie"
+
 msgid "OpenAI did not complete the sign-in. Start again."
 msgstr "OpenAI heeft de aanmelding niet voltooid. Begin opnieuw."
 
@@ -15359,9 +15367,6 @@ msgstr "Orca is een handelsmerk van de eigenaar ervan. {0} is niet verbonden aan
 #. placeholder {0}: BRAND.NAME
 msgid "Orca worktrees are plain Git worktrees. {0} uses them where they are."
 msgstr "Orca-worktrees zijn gewone Git-worktrees. {0} gebruikt ze waar ze staan."
-
-msgid "Orchestrate Parallel Agents"
-msgstr "Parallelle agents orkestreren"
 
 msgid "Orchestrated"
 msgstr "Georkestreerd"
@@ -15820,6 +15825,9 @@ msgstr "Paradev reserveert deze naam, dus workspaces ontvangen hem niet. Verwijd
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev draait lokaal op de machines van je ontwikkelaars. We slaan je code of AI-gesprekken niet op, en Paradev heeft een SOC 2 Type II-audit door een onafhankelijke auditor afgerond. Vraag het rapport aan en bekijk onze securitydocumentatie op {trustHost}."
 
+msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
+msgstr "Paradev berekent een score op basis van agentactiviteit, samengevoegde PR’s en geschatte modelkosten. Pas het voorbeeld aan om te zien hoe de score verandert."
+
 msgid "Paradev Skills"
 msgstr "Paradev Skills"
 
@@ -16117,9 +16125,6 @@ msgstr "Kies er zoveel als je wilt"
 
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Kies er een in de Paradev-app. Hij wordt in je account opgeslagen."
-
-msgid "Pick the best agent."
-msgstr "Kies de beste agent."
 
 msgid "Pick the new project folder on {hostName}."
 msgstr "Kies de nieuwe projectmap op {hostName}."
@@ -18329,9 +18334,6 @@ msgstr "Review gevraagd"
 msgid "Review required"
 msgstr "Review vereist"
 
-msgid "Review the result."
-msgstr "Review het resultaat."
-
 msgid "Review these runs in All runs"
 msgstr "Bekijk deze runs in Alle runs"
 
@@ -18466,10 +18468,6 @@ msgstr "Draai agents volgens schema of als er iets gebeurt."
 msgid "Run agents side by side"
 msgstr "Draai agents naast elkaar"
 
-#. Homepage headline, line 1 of 2. Line 2 is “Coding Agents”; reorder the two lines if the language needs it.
-msgid "Run an Army of"
-msgstr "Draai een leger"
-
 msgid "Run an army of coding agents"
 msgstr "Zet een leger aan codeeragents in"
 
@@ -18562,6 +18560,9 @@ msgstr "Draai je agents vanaf de desktop, elke terminal of je telefoon."
 
 msgid "Run your coding agents in the cloud."
 msgstr "Draai je codeeragents in de cloud."
+
+msgid "Run your workflow from the CLI"
+msgstr "Start je workflow via de CLI"
 
 msgid "Run."
 msgstr "Voer uit."
@@ -18762,9 +18763,6 @@ msgstr "Opslaan..."
 
 msgid "Saving…"
 msgstr "Opslaan…"
-
-msgid "Scale to 100s of agents, maintain quality bar"
-msgstr "Schaal naar honderden agents en houd de kwaliteitslat hoog"
 
 msgid "Scan the QR code, then sign in with the same Paradev account and select this organization."
 msgstr "Scan de QR-code, log in met hetzelfde Paradev-account en selecteer deze organisatie."
@@ -19151,9 +19149,6 @@ msgstr "Bekijk de openstaande vacatures, of probeer Paradev eerst."
 
 msgid "See this gate on the scorecard"
 msgstr "Bekijk deze drempel op de scorekaart"
-
-msgid "See what changed, give feedback, and merge the work when it's ready."
-msgstr "Zie wat er veranderd is, geef feedback en merge het werk als het klaar is."
 
 msgid "See what it can do"
 msgstr "Bekijk wat het kan"
@@ -20706,9 +20701,6 @@ msgstr "Startscript"
 msgid "Start voice mode"
 msgstr "Spraakmodus starten"
 
-msgid "Start with the work."
-msgstr "Begin bij het werk."
-
 msgid "Start work from anywhere"
 msgstr "Begin overal met werken"
 
@@ -21629,9 +21621,6 @@ msgstr "De automatisering en haar uitvoergeschiedenis worden verwijderd. Dit kan
 
 msgid "The automation's owner can't use cloud workspaces in this organization anymore. Ask them to check their access, or run the automation on a device."
 msgstr "De eigenaar van de automatisering kan in deze organisatie geen cloudwerkruimtes meer gebruiken. Vraag diegene de toegang te controleren, of voer de automatisering uit op een apparaat."
-
-msgid "The best agent will change.<0/>Your workflow shouldn't."
-msgstr "De beste agent verandert.<0/>Jouw workflow niet."
 
 msgid "The box came back at {actual} vCPU instead of {wanted}. Restart it to try again."
 msgstr "De machine kwam terug met {actual} vCPU in plaats van {wanted}. Start hem opnieuw om het nog eens te proberen."
@@ -22997,6 +22986,9 @@ msgstr "Tufte"
 msgid "Tunnel established"
 msgstr "Tunnel opgezet"
 
+msgid "Turn a Sentry alert into a draft PR"
+msgstr "Maak van een Sentry-melding een concept-PR"
+
 msgid "Turn Fast mode on or off"
 msgstr "Snelle modus in- of uitschakelen"
 
@@ -23017,6 +23009,9 @@ msgstr "{displayName} aanzetten"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zet Design aan en klik op het deel van de pagina dat je wilt wijzigen."
+
+msgid "Turn on Sentry"
+msgstr "Sentry aanzetten"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Zet Slack-gesprekken om in taken, laat agents draaien vanuit je werkruimte en houd teamgenoten op de hoogte waar het werk begint."
@@ -23655,12 +23650,6 @@ msgstr "Gebruik Paradev op je telefoon met Pro."
 msgid "Use the agent plans and API keys you already have. Model calls go straight to your provider."
 msgstr "Gebruik de agentabonnementen en API-sleutels die je al hebt. Modelaanroepen gaan rechtstreeks naar je provider."
 
-msgid "Use the best agent. Never get locked in."
-msgstr "Gebruik de beste agent. Zonder ooit vast te zitten."
-
-msgid "Use the best agents as soon as they come out. Your artifacts, branches, and plugins work across all of them."
-msgstr "Gebruik de beste agents zodra ze uitkomen. Je artefacten, branches en plugins werken met allemaal."
-
 msgid "Use the desktop app to start running parallel coding agents."
 msgstr "Gebruik de desktop-app om parallelle coding agents te draaien."
 
@@ -24172,6 +24161,9 @@ msgstr "Wat meegaat"
 
 msgid "What did you see on the page?"
 msgstr "Wat heb je op de pagina gezien?"
+
+msgid "What did your agents ship?"
+msgstr "Wat hebben je agenten opgeleverd?"
 
 msgid "What do you want to do?"
 msgstr "Wat wil je doen?"

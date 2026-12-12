@@ -44,7 +44,7 @@ export function TrustStrip() {
 						alt={client.label}
 						width={160}
 						height={client.height}
-						className="object-contain grayscale brightness-0 invert"
+						className="object-contain brightness-0"
 						style={{ height: client.height, width: "auto" }}
 						unoptimized
 					/>

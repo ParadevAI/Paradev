@@ -18,7 +18,7 @@ export function LogoMarquee() {
 	return (
 		<div className="logo-marquee overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
 			<style>{MARQUEE_CSS}</style>
-			<ul className="logo-marquee-track flex w-max items-center gap-12">
+			<ul className="logo-marquee-track flex w-max in-[.paper]:invert items-center gap-12">
 				{[...CLIENT_LOGOS, ...CLIENT_LOGOS].map((client, index) => (
 					<li
 						key={`${client.name}-${index}`}

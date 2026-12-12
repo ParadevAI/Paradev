@@ -61,11 +61,11 @@ export function DownloadLinkForm() {
 		<form onSubmit={handleSubmit} className="w-full max-w-md">
 			<label
 				htmlFor="download-email"
-				className="mb-2 block font-mono text-xs uppercase tracking-wider text-muted-foreground"
+				className="mb-2 block text-sm font-medium"
 			>
 				<Trans>Email address</Trans>
 			</label>
-			<div className="flex flex-col gap-2 sm:flex-row sm:gap-0">
+			<div className="flex flex-col gap-2 sm:flex-row">
 				<input
 					id="download-email"
 					type="email"
@@ -76,12 +76,12 @@ export function DownloadLinkForm() {
 					placeholder="you@company.com"
 					value={email}
 					onChange={(event) => setEmail(event.target.value)}
-					className="min-w-0 flex-1 border border-border bg-background px-4 py-3 text-base text-foreground placeholder:text-muted-foreground/70 focus:border-foreground focus:outline-none sm:border-r-0"
+					className="site-field min-w-0 flex-1"
 				/>
 				<button
 					type="submit"
 					disabled={isSubmitting}
-					className="group flex shrink-0 items-center justify-center gap-2 bg-foreground px-5 py-3 text-sm font-normal text-background transition-colors hover:bg-brand hover:text-white disabled:cursor-wait disabled:opacity-60"
+					className="group site-button shrink-0"
 				>
 					{isSubmitting ? (
 						<Trans>Sending…</Trans>

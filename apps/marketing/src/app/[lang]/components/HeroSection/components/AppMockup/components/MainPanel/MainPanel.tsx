@@ -36,24 +36,24 @@ export function MainPanel({ activeDemo, pagePhase }: MainPanelProps) {
 	};
 
 	return (
-		<div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-r-xl bg-[#161616]">
+		<div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl bg-white shadow-xs">
 			<div className="flex h-10 shrink-0 items-center justify-between py-1.5 pr-1.5 pl-3">
 				<div className="flex items-center gap-2.5">
 					{isAutomate ? (
-						<LuZap className="size-4 text-neutral-100/90" />
+						<LuZap className="size-4 text-foreground" />
 					) : (
 						<AgentLogo agent="claude" />
 					)}
-					<span className="font-medium text-neutral-100/90">
+					<span className="font-medium text-foreground">
 						{titles[activeDemo]}
 					</span>
 				</div>
 				<div className="flex items-center gap-0.5">
 					{SCENES[activeDemo].showChanges && (
-						<span className="flex h-7 items-center gap-1.5 rounded-md bg-neutral-100/[0.06] pr-2 pl-1.5 font-medium tabular-nums">
-							<LuGitFork className="size-4 text-neutral-100/70" />
-							<span className="text-[#58da98]">+128</span>
-							<span className="text-[#ff6557]">−41</span>
+						<span className="flex h-7 items-center gap-1.5 rounded-md bg-foreground/[0.06] pr-2 pl-1.5 font-medium tabular-nums">
+							<LuGitFork className="size-4 text-foreground/80" />
+							<span className="text-emerald-700">+128</span>
+							<span className="text-red-700">−41</span>
 						</span>
 					)}
 					<IconButton icon={LuX} />
@@ -72,9 +72,9 @@ export function MainPanel({ activeDemo, pagePhase }: MainPanelProps) {
 				<SceneLayer visible={isCloud}>
 					<DitherClouds
 						visible={isCloud}
-						className="pointer-events-none absolute inset-0 h-full w-full"
+						className="pointer-events-none absolute inset-0 h-full w-full bg-linear-to-b from-white via-[#f6f9ff] to-[#d0e1fa]"
 					/>
-					<div className="pointer-events-none absolute inset-0 flex items-start justify-center pt-24">
+					<div className="pointer-events-none absolute inset-0 flex items-center justify-center pb-24">
 						<div
 							className={`transition-transform duration-[250ms] ease-out motion-reduce:transition-none ${isCloud ? "" : "translate-y-2.5 scale-[0.98]"}`}
 						>
