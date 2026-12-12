@@ -54,8 +54,8 @@ export function IntegrationRow({
 	);
 
 	return (
-		<div className="flex items-center justify-between gap-8 py-3">
-			<div className="flex items-center gap-3 min-w-0">
+		<div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-3">
+			<div className="flex min-w-0 flex-1 basis-56 items-center gap-3">
 				<div className="flex size-8 shrink-0 items-center justify-center text-foreground">
 					{icon}
 				</div>
@@ -73,7 +73,7 @@ export function IntegrationRow({
 					</div>
 				</div>
 			</div>
-			<div className="flex min-w-0 max-w-[50%] items-center gap-3">
+			<div className="flex min-w-0 max-w-full items-center gap-3">
 				{status}
 				<Button
 					variant="outline"

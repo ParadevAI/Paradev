@@ -77,7 +77,7 @@ export function EnvironmentsSettings({
 	return (
 		<div className="p-6 max-w-4xl w-full">
 			<div className="mb-8 flex flex-wrap items-center justify-between gap-6">
-				<div>
+				<div className="min-w-0 flex-1 basis-64">
 					<h2 className="text-xl font-semibold">
 						<Trans>Environments</Trans>
 					</h2>
