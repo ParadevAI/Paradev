@@ -1163,14 +1163,11 @@ msgstr "{kindLabel} 테마"
 msgid "{label} access to {pluginName}"
 msgstr "{label}의 {pluginName} 접근 권한"
 
-msgid "{label} left"
-msgstr "{label} 남음"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 사용한 할당량: {summary}. 사용량 설정 열기"
 
-msgid "{left}% left"
-msgstr "{left}% 남음"
+msgid "{label} used"
+msgstr "{label} 사용됨"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -23008,6 +23005,9 @@ msgstr "{displayName} 켜기"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "디자인을 켜고 변경하고 싶은 페이지 부분을 클릭하세요."
+
+msgid "Turn on Sentry"
+msgstr "Sentry 켜기"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack 대화를 작업으로 바꾸고, 워크스페이스에서 에이전트를 실행하고, 일이 시작되는 곳에서 팀원과 상황을 공유하세요."

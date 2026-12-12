@@ -1163,14 +1163,11 @@ msgstr "Chủ đề {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Quyền {label} với {pluginName}"
 
-msgid "{label} left"
-msgstr "Còn lại {label}"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Hạn mức đã dùng của {label}: {summary}. Mở cài đặt mức dùng"
 
-msgid "{left}% left"
-msgstr "Còn lại {left}%"
+msgid "{label} used"
+msgstr "Đã dùng {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -23008,6 +23005,9 @@ msgstr "Bật {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Bật Thiết kế và nhấp vào phần của trang mà bạn muốn thay đổi."
+
+msgid "Turn on Sentry"
+msgstr "Bật Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Biến hội thoại Slack thành tác vụ, chạy agent từ workspace của bạn và giữ đồng đội nắm thông tin ngay nơi công việc bắt đầu."

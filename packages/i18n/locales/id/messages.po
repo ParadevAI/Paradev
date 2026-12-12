@@ -1163,14 +1163,11 @@ msgstr "Tema {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Akses {label} ke {pluginName}"
 
-msgid "{label} left"
-msgstr "Sisa {label}"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Kuota {label} terpakai: {summary}. Buka pengaturan penggunaan"
 
-msgid "{left}% left"
-msgstr "Sisa {left}%"
+msgid "{label} used"
+msgstr "{label} terpakai"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -23008,6 +23005,9 @@ msgstr "Aktifkan {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Aktifkan Desain dan klik bagian halaman yang ingin Anda ubah."
+
+msgid "Turn on Sentry"
+msgstr "Aktifkan Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Ubah percakapan Slack menjadi tugas, jalankan agen dari workspace Anda, dan libatkan rekan tim di tempat pekerjaan dimulai."

@@ -1163,14 +1163,11 @@ msgstr "Tema {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Acceso de {label} a {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} restante"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Cuota usada de {label}: {summary}. Abrir ajustes de uso"
 
-msgid "{left}% left"
-msgstr "{left} % restante"
+msgid "{label} used"
+msgstr "{label} usado"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -23008,6 +23005,9 @@ msgstr "Activar {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Activa Diseño y haz clic en la parte de la página que quieras cambiar."
+
+msgid "Turn on Sentry"
+msgstr "Activar Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Convertir conversaciones de Slack en tareas, ejecutar agentes desde el espacio de trabajo y mantener al equipo al tanto allí donde empieza el trabajo."

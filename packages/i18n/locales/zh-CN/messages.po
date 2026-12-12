@@ -1163,14 +1163,11 @@ msgstr "{kindLabel}主题"
 msgid "{label} access to {pluginName}"
 msgstr "{label} 对 {pluginName} 的访问权限"
 
-msgid "{label} left"
-msgstr "{label} 剩余"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 已用配额：{summary}。打开用量设置"
 
-msgid "{left}% left"
-msgstr "剩余 {left}%"
+msgid "{label} used"
+msgstr "已使用 {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -23008,6 +23005,9 @@ msgstr "开启 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "开启“设计”，然后点击页面上想修改的部分。"
+
+msgid "Turn on Sentry"
+msgstr "开启 Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack对话变成任务，从工作区运行智能体，让队友在工作开始的地方保持同步。"

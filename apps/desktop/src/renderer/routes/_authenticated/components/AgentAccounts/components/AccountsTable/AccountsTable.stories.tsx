@@ -96,6 +96,8 @@ export const StaleLogin: Story = {
 	play: async ({ canvasElement }) => {
 		const status = within(canvasElement).getByText("Refreshes on next run");
 		await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth);
+		await expect(within(canvasElement).getByText("7d used")).toBeVisible();
+		await expect(within(canvasElement).getByText("14%")).toBeVisible();
 	},
 };
 
@@ -137,5 +139,46 @@ export const SwitchAndReconnect: Story = {
 				name: "Make default",
 			}),
 		).toBeNull();
+	},
+};
+
+const unusedAccount: UsageAccount = {
+	...personalAccount,
+	accountKey: "unused",
+	email: "alex@fresh.example",
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 0, resetsAt: null },
+		{
+			id: "seven_day_fable",
+			label: "Weekly · Fable",
+			usedPercent: 0,
+			resetsAt: null,
+		},
+	],
+};
+
+const nearlySpentAccount: UsageAccount = {
+	...workAccount,
+	accountKey: "nearly-spent",
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 94, resetsAt: null },
+		{
+			id: "seven_day_fable",
+			label: "Weekly · Fable",
+			usedPercent: 95,
+			resetsAt: null,
+		},
+	],
+};
+
+export const UnusedAndNearlySpent: Story = {
+	args: {
+		accounts: [unusedAccount, nearlySpentAccount],
+		focusedAccountKey: nearlySpentAccount.accountKey,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getAllByText("0%")).toHaveLength(2);
+		await expect(canvas.getAllByText("94%")).toHaveLength(2);
 	},
 };
