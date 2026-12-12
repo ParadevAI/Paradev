@@ -2,7 +2,6 @@ import { useLingui } from "@lingui/react/macro";
 import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { useRef } from "react";
 import { RowLink } from "@/components/RowLink";
 import type { CloudWorkspaceRow as CloudWorkspaceRowData } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspacesCacheOps } from "@/hooks/useHostWorkspaces";
@@ -63,7 +62,6 @@ export function CloudWorkspaceRow({
 	const attentionLabel = useAttentionLabel();
 	const router = useRouter();
 	const queryClient = useQueryClient();
-	const pressedAt = useRef(0);
 	const archived = isArchivedCloudWorkspaceStatus(row.status);
 	const readAt = useUnreadWorkspacesStore((state) => state.cloudReadAt[row.id]);
 	const manuallyUnread = useUnreadWorkspacesStore(
@@ -157,15 +155,12 @@ export function CloudWorkspaceRow({
 			}
 			card={card}
 			grouped={grouped}
-			onPressIn={() => {
-				pressedAt.current = Date.now();
+			onPress={() => {
+				noteChatOpen(row.id, Date.now());
 				if (!archived && !savedTab(useLastSessionTabStore.getState(), row.id)) {
 					void queryClient.prefetchQuery(storedChatsQuery(row.id));
 					void queryClient.prefetchQuery(newestPageQuery(row.id));
 				}
-			}}
-			onPress={() => {
-				noteChatOpen(row.id, pressedAt.current || Date.now());
 				router.navigate(`/(authenticated)/workspace/${row.id}`);
 			}}
 			accessibilityLabel={[

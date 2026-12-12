@@ -34,7 +34,6 @@ export function WorkspaceRowFrame({
 	grouped = false,
 	bar = null,
 	onPress,
-	onPressIn,
 	disabled = false,
 	accessibilityLabel,
 	phLabel,
@@ -51,7 +50,6 @@ export function WorkspaceRowFrame({
 	grouped?: boolean;
 	bar?: GroupBarSpan | null;
 	onPress: () => void;
-	onPressIn?: () => void;
 	disabled?: boolean;
 	accessibilityLabel: string;
 	phLabel: string;
@@ -70,7 +68,6 @@ export function WorkspaceRowFrame({
 						: LIST_GRID.rowPadding.plain,
 			)}
 			onPress={onPress}
-			onPressIn={onPressIn}
 			disabled={disabled}
 			accessibilityState={{ disabled }}
 			accessibilityRole="button"
