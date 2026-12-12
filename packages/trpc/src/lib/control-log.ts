@@ -14,6 +14,7 @@ export type ControlEvent =
 	| "workspace.asleep"
 	| "workspace.awake"
 	| "wake.failed"
+	| "wake.superseded"
 	| "wake.completed"
 	| "wake.crash_verdict"
 	| "wake.box_moved"
@@ -32,6 +33,8 @@ export interface ControlScope {
 	cloudWorkspaceId: string;
 	organizationId: string;
 	bootId?: string | null;
+	/** The procedure or route that asked for the wake. */
+	caller?: string;
 }
 
 export interface BuildScope {
@@ -54,6 +57,7 @@ export function controlTags(
 		[SANDBOX_TELEMETRY_KEYS.cloudWorkspaceId]: scope.cloudWorkspaceId,
 		[SANDBOX_TELEMETRY_KEYS.organizationId]: scope.organizationId,
 		...(scope.bootId ? { [SANDBOX_TELEMETRY_KEYS.bootId]: scope.bootId } : {}),
+		...(scope.caller ? { "wake.caller": scope.caller } : {}),
 	};
 }
 

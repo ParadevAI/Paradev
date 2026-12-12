@@ -1979,7 +1979,6 @@ export function WorkspaceScreen() {
 											? unreachableNotice
 											: undefined
 								}
-								empty={freshChat && !freshStuck && !failedCreate}
 								onRefresh={mode === "blank" ? onRefresh : undefined}
 								onRetryHistory={retrySandbox}
 								onTap={dismissComposer}

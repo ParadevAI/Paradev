@@ -5742,9 +5742,6 @@ msgstr "Conectando a {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Conectando à área de trabalho…"
 
-msgid "Connecting to the workspace"
-msgstr "Conectando à área de trabalho"
-
 msgid "Connecting…"
 msgstr "Conectando…"
 
@@ -7145,9 +7142,6 @@ msgstr "Criando PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Criando projeto"
-
-msgid "Creating sandbox"
-msgstr "Criando o sandbox"
 
 msgid "Creating session"
 msgstr "Criando a sessão"
@@ -19357,9 +19351,6 @@ msgstr "Auto-hospedado"
 msgid "Send"
 msgstr "Enviar"
 
-msgid "Send a message to start this chat."
-msgstr "Envie uma mensagem para iniciar este chat."
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Envie um convite para entrar em {organizationName}. Expira em 48 horas."
 
@@ -20800,9 +20791,6 @@ msgstr "Iniciando a área de trabalho"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Iniciando. Deve levar só um instante."
-
-msgid "Starting workspace"
-msgstr "Iniciando a área de trabalho"
 
 msgid "Starting…"
 msgstr "Iniciando…"

@@ -5742,9 +5742,6 @@ msgstr "Đang kết nối với {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Đang kết nối tới màn hình nền…"
 
-msgid "Connecting to the workspace"
-msgstr "Đang kết nối tới workspace"
-
 msgid "Connecting…"
 msgstr "Đang kết nối…"
 
@@ -7145,9 +7142,6 @@ msgstr "Đang tạo PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Đang tạo dự án"
-
-msgid "Creating sandbox"
-msgstr "Đang tạo sandbox"
 
 msgid "Creating session"
 msgstr "Đang tạo phiên"
@@ -19357,9 +19351,6 @@ msgstr "Tự lưu trữ"
 msgid "Send"
 msgstr "Gửi"
 
-msgid "Send a message to start this chat."
-msgstr "Gửi tin nhắn để bắt đầu cuộc trò chuyện này."
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Gửi lời mời tham gia {organizationName}. Hết hạn sau 48 giờ."
 
@@ -20800,9 +20791,6 @@ msgstr "Đang khởi động workspace"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Đang khởi động. Sẽ chỉ mất một lát."
-
-msgid "Starting workspace"
-msgstr "Đang khởi động workspace"
 
 msgid "Starting…"
 msgstr "Đang khởi động…"

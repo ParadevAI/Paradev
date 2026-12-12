@@ -60,6 +60,7 @@ function useClosedMarkdown(markdown: string): string {
 export const MessageMarkdown: MessageMarkdownComponent = ({
 	markdown,
 	markdownStyle,
+	streaming = false,
 }) => {
 	const openLink = useOpenLink();
 	const closed = useClosedMarkdown(markdown);
@@ -72,7 +73,7 @@ export const MessageMarkdown: MessageMarkdownComponent = ({
 				markdownStyle={markdownStyle}
 				onLinkPress={({ url }) => openLink(url)}
 				selectable
-				streamingAnimation
+				streamingAnimation={streaming}
 			/>
 		</PostHogMaskView>
 	);

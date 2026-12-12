@@ -5742,9 +5742,6 @@ msgstr "Подключение к {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Подключение к рабочему столу…"
 
-msgid "Connecting to the workspace"
-msgstr "Подключение к рабочей области"
-
 msgid "Connecting…"
 msgstr "Подключение…"
 
@@ -7145,9 +7142,6 @@ msgstr "Создание PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Создание проекта"
-
-msgid "Creating sandbox"
-msgstr "Создание песочницы"
 
 msgid "Creating session"
 msgstr "Создание сессии"
@@ -19357,9 +19351,6 @@ msgstr "Собственный хостинг"
 msgid "Send"
 msgstr "Отправить"
 
-msgid "Send a message to start this chat."
-msgstr "Отправьте сообщение, чтобы начать этот чат."
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Отправьте приглашение в {organizationName}. Действует 48 часов."
 
@@ -20800,9 +20791,6 @@ msgstr "Запуск рабочей области"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Запускается. Это займёт всего несколько мгновений."
-
-msgid "Starting workspace"
-msgstr "Запуск рабочей области"
 
 msgid "Starting…"
 msgstr "Запуск…"

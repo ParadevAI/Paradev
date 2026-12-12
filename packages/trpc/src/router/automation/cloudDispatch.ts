@@ -323,7 +323,9 @@ export async function reachablePin(
 		await assertMayBoot(row.organizationId, await boxVcpus(row));
 	}
 	try {
-		const { hostTarget } = await wakeCloudWorkspace(row);
+		const { hostTarget } = await wakeCloudWorkspace(row, {
+			caller: "automation.dispatch",
+		});
 		return { row, hostTarget };
 	} catch (error) {
 		if (!(error instanceof SandboxUnavailableError)) throw error;

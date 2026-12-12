@@ -97,6 +97,7 @@ export {
 	stripWorkspaceIdentity,
 	systemClock,
 	topUpSandboxSession,
+	WAKE_READY_DEADLINE_MS,
 	waitForDriveDetached,
 	wakeSandbox,
 } from "./vercel";

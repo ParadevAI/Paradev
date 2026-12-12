@@ -5742,9 +5742,6 @@ msgstr "Menghubungkan ke {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Menghubungkan ke desktop…"
 
-msgid "Connecting to the workspace"
-msgstr "Menghubungkan ke workspace"
-
 msgid "Connecting…"
 msgstr "Menghubungkan…"
 
@@ -7145,9 +7142,6 @@ msgstr "Membuat PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Sedang membuat proyek"
-
-msgid "Creating sandbox"
-msgstr "Membuat sandbox"
 
 msgid "Creating session"
 msgstr "Membuat sesi"
@@ -19357,9 +19351,6 @@ msgstr "Hosting mandiri"
 msgid "Send"
 msgstr "Kirim"
 
-msgid "Send a message to start this chat."
-msgstr "Kirim pesan untuk memulai obrolan ini."
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Kirim undangan untuk bergabung ke {organizationName}. Kedaluwarsa dalam 48 jam."
 
@@ -20800,9 +20791,6 @@ msgstr "Memulai workspace"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Sedang memulai. Ini hanya perlu sebentar."
-
-msgid "Starting workspace"
-msgstr "Memulai workspace"
 
 msgid "Starting…"
 msgstr "Memulai…"

@@ -5742,9 +5742,6 @@ msgstr "正在连接 {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "正在连接桌面…"
 
-msgid "Connecting to the workspace"
-msgstr "正在连接工作区"
-
 msgid "Connecting…"
 msgstr "正在连接…"
 
@@ -7145,9 +7142,6 @@ msgstr "正在创建PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "正在创建项目"
-
-msgid "Creating sandbox"
-msgstr "正在创建沙箱"
 
 msgid "Creating session"
 msgstr "正在创建会话"
@@ -19357,9 +19351,6 @@ msgstr "自托管"
 msgid "Send"
 msgstr "发送"
 
-msgid "Send a message to start this chat."
-msgstr "发送消息以开始此聊天。"
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "发送加入{organizationName}的邀请。48小时后过期。"
 
@@ -20800,9 +20791,6 @@ msgstr "正在启动工作区"
 
 msgid "Starting up. This should only take a moment."
 msgstr "正在启动，请稍等片刻。"
-
-msgid "Starting workspace"
-msgstr "正在启动工作区"
 
 msgid "Starting…"
 msgstr "正在启动…"

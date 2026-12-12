@@ -146,6 +146,7 @@ export const ChatRowView = memo(
 							onLongPressMessage ? () => onLongPressMessage(item.id) : undefined
 						}
 						showActions={isLastReply && item.completedAtMs !== undefined}
+						streaming={item.completedAtMs === undefined}
 						text={text}
 					/>
 				);

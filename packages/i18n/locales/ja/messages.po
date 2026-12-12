@@ -5742,9 +5742,6 @@ msgstr "{deviceName} に接続中…"
 msgid "Connecting to the desktop…"
 msgstr "デスクトップに接続しています…"
 
-msgid "Connecting to the workspace"
-msgstr "ワークスペースに接続中"
-
 msgid "Connecting…"
 msgstr "接続中…"
 
@@ -7145,9 +7142,6 @@ msgstr "PRを作成中…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "プロジェクトを作成中"
-
-msgid "Creating sandbox"
-msgstr "サンドボックスを作成中"
 
 msgid "Creating session"
 msgstr "セッションを作成中"
@@ -19357,9 +19351,6 @@ msgstr "セルフホスト"
 msgid "Send"
 msgstr "送信"
 
-msgid "Send a message to start this chat."
-msgstr "メッセージを送信して、このチャットを開始してください。"
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "{organizationName}への招待を送ります。48時間で失効します。"
 
@@ -20800,9 +20791,6 @@ msgstr "ワークスペースを起動しています"
 
 msgid "Starting up. This should only take a moment."
 msgstr "起動中です。まもなく準備が整います。"
-
-msgid "Starting workspace"
-msgstr "ワークスペースを開始中"
 
 msgid "Starting…"
 msgstr "起動中…"
