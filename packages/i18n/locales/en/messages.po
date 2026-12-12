@@ -6244,11 +6244,17 @@ msgstr "Could not load members."
 msgid "Could not load plans."
 msgstr "Could not load plans."
 
+msgid "Could not load plugins."
+msgstr "Could not load plugins."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Could not load plugins. Check your connection and try again."
 
 msgid "Could not load presets from the host"
 msgstr "Could not load presets from the host"
+
+msgid "Could not load repositories."
+msgstr "Could not load repositories."
 
 msgid "Could not load this diff"
 msgstr "Could not load this diff"
@@ -6261,6 +6267,9 @@ msgstr "Could not load this pull request."
 
 msgid "Could not load your agent accounts."
 msgstr "Could not load your agent accounts."
+
+msgid "Could not load your GitHub connection"
+msgstr "Could not load your GitHub connection"
 
 msgid "Could not load your machines"
 msgstr "Could not load your machines"

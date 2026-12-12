@@ -190,6 +190,11 @@ procedures you name, by path, and leaves every other call pending:
 
 A function that throws gives an error result.
 
+`StoryCloudTrpcProvider` from `apps/desktop/src/renderer/lib/storybook/StoryCloudTrpcProvider`
+does the same for the cloud API (`cloudTrpc`). A component that uses `Link` or `useNavigate`
+needs `StoryRouter` from `apps/desktop/src/renderer/lib/storybook/StoryRouter`, a memory router
+that does not change the page URL.
+
 `apps/storybook/.storybook/main.ts` sets `process.platform` to `"darwin"` for every story.
 
 So a component that reads data renders its loading or empty state. To show real states, split the

@@ -6244,11 +6244,17 @@ msgstr "Impossibile caricare i membri."
 msgid "Could not load plans."
 msgstr "Impossibile caricare i piani."
 
+msgid "Could not load plugins."
+msgstr "Impossibile caricare i plugin."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Impossibile caricare i plugin. Controlla la connessione e riprova."
 
 msgid "Could not load presets from the host"
 msgstr "Impossibile caricare i preset dall'host"
+
+msgid "Could not load repositories."
+msgstr "Impossibile caricare i repository."
 
 msgid "Could not load this diff"
 msgstr "Impossibile caricare questo diff"
@@ -6261,6 +6267,9 @@ msgstr "Impossibile caricare questa pull request."
 
 msgid "Could not load your agent accounts."
 msgstr "Impossibile caricare gli account dei tuoi agenti."
+
+msgid "Could not load your GitHub connection"
+msgstr "Impossibile caricare la tua connessione GitHub"
 
 msgid "Could not load your machines"
 msgstr "Impossibile caricare le tue macchine"

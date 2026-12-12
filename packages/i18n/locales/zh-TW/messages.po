@@ -6244,11 +6244,17 @@ msgstr "無法載入成員。"
 msgid "Could not load plans."
 msgstr "無法載入方案。"
 
+msgid "Could not load plugins."
+msgstr "無法載入外掛。"
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "無法載入外掛。請檢查連線後再試一次。"
 
 msgid "Could not load presets from the host"
 msgstr "無法從主機載入預設"
+
+msgid "Could not load repositories."
+msgstr "無法載入儲存庫。"
 
 msgid "Could not load this diff"
 msgstr "無法載入這個差異"
@@ -6261,6 +6267,9 @@ msgstr "無法載入此拉取請求。"
 
 msgid "Could not load your agent accounts."
 msgstr "無法載入你的代理程式帳號。"
+
+msgid "Could not load your GitHub connection"
+msgstr "無法載入你的 GitHub 連線"
 
 msgid "Could not load your machines"
 msgstr "無法載入你的機器"

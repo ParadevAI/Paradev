@@ -6244,11 +6244,17 @@ msgstr "Tidak dapat memuat anggota."
 msgid "Could not load plans."
 msgstr "Tidak dapat memuat paket."
 
+msgid "Could not load plugins."
+msgstr "Tidak dapat memuat plugin."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 
 msgid "Could not load presets from the host"
 msgstr "Tidak bisa memuat preset dari host"
+
+msgid "Could not load repositories."
+msgstr "Tidak dapat memuat repositori."
 
 msgid "Could not load this diff"
 msgstr "Tidak bisa memuat diff ini"
@@ -6261,6 +6267,9 @@ msgstr "Tidak bisa memuat pull request ini."
 
 msgid "Could not load your agent accounts."
 msgstr "Tidak dapat memuat akun agen Anda."
+
+msgid "Could not load your GitHub connection"
+msgstr "Tidak dapat memuat koneksi GitHub Anda"
 
 msgid "Could not load your machines"
 msgstr "Tidak bisa memuat mesin Anda"

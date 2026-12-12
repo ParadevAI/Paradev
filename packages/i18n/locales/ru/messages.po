@@ -6244,11 +6244,17 @@ msgstr "Не удалось загрузить участников."
 msgid "Could not load plans."
 msgstr "Не удалось загрузить тарифы."
 
+msgid "Could not load plugins."
+msgstr "Не удалось загрузить плагины."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Не удалось загрузить плагины. Проверьте подключение и попробуйте снова."
 
 msgid "Could not load presets from the host"
 msgstr "Не удалось загрузить пресеты с хоста"
+
+msgid "Could not load repositories."
+msgstr "Не удалось загрузить репозитории."
 
 msgid "Could not load this diff"
 msgstr "Не удалось загрузить этот diff"
@@ -6261,6 +6267,9 @@ msgstr "Не удалось загрузить этот пул-реквест."
 
 msgid "Could not load your agent accounts."
 msgstr "Не удалось загрузить аккаунты агентов."
+
+msgid "Could not load your GitHub connection"
+msgstr "Не удалось загрузить подключение к GitHub"
 
 msgid "Could not load your machines"
 msgstr "Не удалось загрузить ваши машины"

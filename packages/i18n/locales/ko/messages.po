@@ -6244,11 +6244,17 @@ msgstr "멤버를 불러올 수 없습니다."
 msgid "Could not load plans."
 msgstr "플랜을 불러올 수 없습니다."
 
+msgid "Could not load plugins."
+msgstr "플러그인을 불러오지 못했습니다."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요."
 
 msgid "Could not load presets from the host"
 msgstr "호스트에서 프리셋을 불러올 수 없습니다"
+
+msgid "Could not load repositories."
+msgstr "저장소를 불러오지 못했습니다."
 
 msgid "Could not load this diff"
 msgstr "이 차이를 불러올 수 없습니다"
@@ -6261,6 +6267,9 @@ msgstr "이 풀 리퀘스트를 불러오지 못했습니다."
 
 msgid "Could not load your agent accounts."
 msgstr "에이전트 계정을 불러오지 못했습니다."
+
+msgid "Could not load your GitHub connection"
+msgstr "GitHub 연결을 불러오지 못했습니다"
 
 msgid "Could not load your machines"
 msgstr "머신을 불러오지 못했습니다"
