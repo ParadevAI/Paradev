@@ -4,10 +4,13 @@ import { agentIconSource } from "@/lib/agent-icons";
 import { HeaderToolbar } from "@/lib/navigation";
 import { useAttentionLabel } from "@/screens/(authenticated)/(home)/home/hooks/useAttentionLabel";
 import type { TerminalRowData } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
+import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
+import type { NewSessionMenuItem } from "../../utils/newSessionMenuItems";
 
 export interface WorkspaceHeaderActions {
 	pickTerminal: (terminalId: string) => void;
 	newSession: () => void;
+	launchSession: (config: AgentConfigSummary | null) => void;
 	manageSessions: () => void;
 	renameSession: (terminalId: string) => void;
 	copySessionId: (terminalId: string) => void;
@@ -24,6 +27,7 @@ export interface WorkspaceHeaderActions {
 
 interface WorkspaceHeaderToolbarProps {
 	rows: readonly TerminalRowData[];
+	newSessionItems: readonly NewSessionMenuItem[] | null;
 	activeTerminalId: string | null;
 	badge: string | undefined;
 	pinned: boolean;
@@ -37,6 +41,7 @@ interface WorkspaceHeaderToolbarProps {
  */
 export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 	rows,
+	newSessionItems,
 	activeTerminalId,
 	badge,
 	pinned,
@@ -48,11 +53,45 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	return (
 		<HeaderToolbar placement="right">
-			<HeaderToolbar.Button
-				icon="add"
-				accessibilityLabel={t({ message: "New session" })}
-				onPress={() => actions.current?.newSession()}
-			/>
+			{newSessionItems ? (
+				<HeaderToolbar.Menu
+					icon="add"
+					accessibilityLabel={t({ message: "New session" })}
+				>
+					<HeaderToolbar.MenuSection>
+						{newSessionItems.map((item) => (
+							<HeaderToolbar.MenuAction
+								key={item.config.id}
+								image={agentIconSource(item.iconAgentId)}
+								subtitle={item.subtitle}
+								onPress={() => actions.current?.launchSession(item.config)}
+							>
+								{item.config.label}
+							</HeaderToolbar.MenuAction>
+						))}
+						<HeaderToolbar.MenuAction
+							icon="terminal"
+							onPress={() => actions.current?.launchSession(null)}
+						>
+							{t({ message: "Shell" })}
+						</HeaderToolbar.MenuAction>
+					</HeaderToolbar.MenuSection>
+					<HeaderToolbar.MenuSection>
+						<HeaderToolbar.MenuAction
+							icon="sessions"
+							onPress={() => actions.current?.newSession()}
+						>
+							{t({ message: "Resume a chat" })}
+						</HeaderToolbar.MenuAction>
+					</HeaderToolbar.MenuSection>
+				</HeaderToolbar.Menu>
+			) : (
+				<HeaderToolbar.Button
+					icon="add"
+					accessibilityLabel={t({ message: "New session" })}
+					onPress={() => actions.current?.newSession()}
+				/>
+			)}
 			<HeaderToolbar.Menu
 				accessibilityLabel={t({ message: "Sessions" })}
 				icon="sessions"
