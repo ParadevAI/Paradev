@@ -1163,14 +1163,11 @@ msgstr "Thème {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Accès {label} à {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} restant"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Quota utilisé de {label} : {summary}. Ouvrir les réglages d’utilisation"
 
-msgid "{left}% left"
-msgstr "{left} % restant"
+msgid "{label} used"
+msgstr "Usage {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "Impossible de lister le répertoire"
 msgid "Could not load agents from {0}"
 msgstr "Impossible de charger les agents depuis {0}"
 
+msgid "Could not load API keys."
+msgstr "Impossible de charger les clés API."
+
 msgid "Could not load billing."
 msgstr "Impossible de charger la facturation."
 
@@ -6238,17 +6238,29 @@ msgstr "Impossible de charger les environnements."
 msgid "Could not load image"
 msgstr "Impossible de charger l'image"
 
+msgid "Could not load invitations."
+msgstr "Impossible de charger les invitations."
+
 msgid "Could not load members."
 msgstr "Impossible de charger les membres."
 
 msgid "Could not load plans."
 msgstr "Impossible de charger les forfaits."
 
+msgid "Could not load plugins."
+msgstr "Impossible de charger les plugins."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Impossible de charger les plugins. Vérifiez votre connexion et réessayez."
 
 msgid "Could not load presets from the host"
 msgstr "Impossible de charger les préréglages depuis l'hôte"
+
+msgid "Could not load repositories."
+msgstr "Impossible de charger les dépôts."
+
+msgid "Could not load teams."
+msgstr "Impossible de charger les équipes."
 
 msgid "Could not load this diff"
 msgstr "Impossible de charger ce diff"
@@ -6261,6 +6273,9 @@ msgstr "Impossible de charger cette pull request."
 
 msgid "Could not load your agent accounts."
 msgstr "Impossible de charger les comptes de vos agents."
+
+msgid "Could not load your GitHub connection"
+msgstr "Impossible de charger votre connexion GitHub"
 
 msgid "Could not load your machines"
 msgstr "Impossible de charger vos machines"
@@ -6991,6 +7006,9 @@ msgstr "Créer un projet…"
 
 msgid "Create pull request"
 msgstr "Créer la pull request"
+
+msgid "Create section"
+msgstr "Créer la section"
 
 msgid "Create stack"
 msgstr "Créer une pile"
@@ -10295,6 +10313,9 @@ msgstr "Nom du groupe"
 msgid "Group new branches under a folder."
 msgstr "Regroupez les nouvelles branches dans un dossier."
 
+msgid "Group projects however you like"
+msgstr "Regroupez les projets comme vous le souhaitez"
+
 msgid "Grouping"
 msgstr "Regroupement"
 
@@ -13382,6 +13403,12 @@ msgstr "Nouveau projet"
 msgid "New push to branch"
 msgstr "Nouveau push sur une branche"
 
+msgid "New section"
+msgstr "Nouvelle section"
+
+msgid "New section…"
+msgstr "Nouvelle section…"
+
 msgid "New session"
 msgstr "Nouvelle session"
 
@@ -15339,6 +15366,9 @@ msgstr "Facultatif. Nous aide à savoir ce qui fonctionne."
 
 msgid "Options"
 msgstr "Options"
+
+msgid "Options for {groupName}"
+msgstr "Options de {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "ou collez le contenu d’un .env dans le champ Clé"
@@ -17537,6 +17567,9 @@ msgstr "Retirer la pièce jointe"
 msgid "Remove filter"
 msgstr "Retirer le filtre"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Retirer de {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Retirer des favoris"
 
@@ -17599,6 +17632,9 @@ msgstr "Supprimer le dépôt"
 
 msgid "Remove script"
 msgstr "Retirer le script"
+
+msgid "Remove section"
+msgstr "Supprimer la section"
 
 msgid "Remove team member?"
 msgstr "Retirer ce membre de l'équipe ?"
@@ -17705,6 +17741,9 @@ msgstr "Renommer l'hôte"
 
 msgid "Rename page"
 msgstr "Renommer la page"
+
+msgid "Rename section"
+msgstr "Renommer la section"
 
 msgid "Rename session"
 msgstr "Renommer la session"
@@ -19082,6 +19121,9 @@ msgstr "Secondaire"
 
 msgid "Secret Shift Lead"
 msgstr "Chef d'équipe secret"
+
+msgid "Section"
+msgstr "Section"
 
 msgid "Section name"
 msgstr "Nom de la section"

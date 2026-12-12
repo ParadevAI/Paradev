@@ -132,6 +132,8 @@ export interface DashboardSidebarProject {
 	createdAt: Date;
 	updatedAt: Date;
 	isCollapsed: boolean;
+	/** The user-made sidebar section holding the project; null for the default list. */
+	groupId: string | null;
 	children: DashboardSidebarProjectChild[];
 	/**
 	 * A `cloud-repo` project stands in for a GitHub repo that no host has a

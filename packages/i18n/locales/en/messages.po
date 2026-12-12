@@ -1163,14 +1163,11 @@ msgstr "{kindLabel} theme"
 msgid "{label} access to {pluginName}"
 msgstr "{label} access to {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} left"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} quota used: {summary}. Open usage settings"
 
-msgid "{left}% left"
-msgstr "{left}% left"
+msgid "{label} used"
+msgstr "{label} used"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "Could not list directory"
 msgid "Could not load agents from {0}"
 msgstr "Could not load agents from {0}"
 
+msgid "Could not load API keys."
+msgstr "Could not load API keys."
+
 msgid "Could not load billing."
 msgstr "Could not load billing."
 
@@ -6238,17 +6238,29 @@ msgstr "Could not load environments."
 msgid "Could not load image"
 msgstr "Could not load image"
 
+msgid "Could not load invitations."
+msgstr "Could not load invitations."
+
 msgid "Could not load members."
 msgstr "Could not load members."
 
 msgid "Could not load plans."
 msgstr "Could not load plans."
 
+msgid "Could not load plugins."
+msgstr "Could not load plugins."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Could not load plugins. Check your connection and try again."
 
 msgid "Could not load presets from the host"
 msgstr "Could not load presets from the host"
+
+msgid "Could not load repositories."
+msgstr "Could not load repositories."
+
+msgid "Could not load teams."
+msgstr "Could not load teams."
 
 msgid "Could not load this diff"
 msgstr "Could not load this diff"
@@ -6261,6 +6273,9 @@ msgstr "Could not load this pull request."
 
 msgid "Could not load your agent accounts."
 msgstr "Could not load your agent accounts."
+
+msgid "Could not load your GitHub connection"
+msgstr "Could not load your GitHub connection"
 
 msgid "Could not load your machines"
 msgstr "Could not load your machines"
@@ -6991,6 +7006,9 @@ msgstr "Create project…"
 
 msgid "Create pull request"
 msgstr "Create pull request"
+
+msgid "Create section"
+msgstr "Create section"
 
 msgid "Create stack"
 msgstr "Create stack"
@@ -10295,6 +10313,9 @@ msgstr "Group name"
 msgid "Group new branches under a folder."
 msgstr "Group new branches under a folder."
 
+msgid "Group projects however you like"
+msgstr "Group projects however you like"
+
 msgid "Grouping"
 msgstr "Grouping"
 
@@ -13382,6 +13403,12 @@ msgstr "New project"
 msgid "New push to branch"
 msgstr "New push to branch"
 
+msgid "New section"
+msgstr "New section"
+
+msgid "New section…"
+msgstr "New section…"
+
 msgid "New session"
 msgstr "New session"
 
@@ -15339,6 +15366,9 @@ msgstr "Optional. Helps us learn what works."
 
 msgid "Options"
 msgstr "Options"
+
+msgid "Options for {groupName}"
+msgstr "Options for {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "or paste .env contents in Key input"
@@ -17537,6 +17567,9 @@ msgstr "Remove attachment"
 msgid "Remove filter"
 msgstr "Remove filter"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Remove from {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Remove from favorites"
 
@@ -17599,6 +17632,9 @@ msgstr "Remove repository"
 
 msgid "Remove script"
 msgstr "Remove script"
+
+msgid "Remove section"
+msgstr "Remove section"
 
 msgid "Remove team member?"
 msgstr "Remove team member?"
@@ -17705,6 +17741,9 @@ msgstr "Rename host"
 
 msgid "Rename page"
 msgstr "Rename page"
+
+msgid "Rename section"
+msgstr "Rename section"
 
 msgid "Rename session"
 msgstr "Rename session"
@@ -19082,6 +19121,9 @@ msgstr "Secondary"
 
 msgid "Secret Shift Lead"
 msgstr "Secret Shift Lead"
+
+msgid "Section"
+msgstr "Section"
 
 msgid "Section name"
 msgstr "Section name"

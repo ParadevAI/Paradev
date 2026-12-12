@@ -1157,14 +1157,11 @@ msgstr "Тема: {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Доступ ролі {label} до {pluginName}"
 
-msgid "{label} left"
-msgstr "Залишилось {label}"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Використано ліміту {label}: {summary}. Відкрити налаштування використання"
 
-msgid "{left}% left"
-msgstr "Залишилось {left}%"
+msgid "{label} used"
+msgstr "{label}: витрати"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6220,6 +6217,9 @@ msgstr "Не вдалося отримати вміст папки"
 msgid "Could not load agents from {0}"
 msgstr "Не вдалося завантажити агентів з {0}"
 
+msgid "Could not load API keys."
+msgstr "Не вдалося завантажити ключі API."
+
 msgid "Could not load billing."
 msgstr "Не вдалося завантажити дані про оплату."
 
@@ -6232,17 +6232,29 @@ msgstr "Не вдалося завантажити середовища."
 msgid "Could not load image"
 msgstr "Не вдалося завантажити зображення"
 
+msgid "Could not load invitations."
+msgstr "Не вдалося завантажити запрошення."
+
 msgid "Could not load members."
 msgstr "Не вдалося завантажити учасників."
 
 msgid "Could not load plans."
 msgstr "Не вдалося завантажити тарифи."
 
+msgid "Could not load plugins."
+msgstr "Не вдалося завантажити плагіни."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Не вдалося завантажити плагіни. Перевірте з'єднання та спробуйте ще раз."
 
 msgid "Could not load presets from the host"
 msgstr "Не вдалося завантажити пресети з хоста"
+
+msgid "Could not load repositories."
+msgstr "Не вдалося завантажити репозиторії."
+
+msgid "Could not load teams."
+msgstr "Не вдалося завантажити команди."
 
 msgid "Could not load this diff"
 msgstr "Не вдалося завантажити цей diff"
@@ -6255,6 +6267,9 @@ msgstr "Не вдалося завантажити цей пул-реквест.
 
 msgid "Could not load your agent accounts."
 msgstr "Не вдалося завантажити облікові записи агентів."
+
+msgid "Could not load your GitHub connection"
+msgstr "Не вдалося завантажити підключення до GitHub"
 
 msgid "Could not load your machines"
 msgstr "Не вдалося завантажити ваші комп'ютери"
@@ -6985,6 +7000,9 @@ msgstr "Створити проєкт…"
 
 msgid "Create pull request"
 msgstr "Створити пул-реквест"
+
+msgid "Create section"
+msgstr "Створити розділ"
 
 msgid "Create stack"
 msgstr "Створити стек"
@@ -10289,6 +10307,9 @@ msgstr "Назва групи"
 msgid "Group new branches under a folder."
 msgstr "Групувати нові гілки в папці."
 
+msgid "Group projects however you like"
+msgstr "Групуйте проєкти як вам зручно"
+
 msgid "Grouping"
 msgstr "Групування"
 
@@ -13376,6 +13397,12 @@ msgstr "Новий проєкт"
 msgid "New push to branch"
 msgstr "Новий push у гілку"
 
+msgid "New section"
+msgstr "Новий розділ"
+
+msgid "New section…"
+msgstr "Новий розділ…"
+
 msgid "New session"
 msgstr "Новий сеанс"
 
@@ -15333,6 +15360,9 @@ msgstr "Необов'язково. Допомагає нам зрозуміти,
 
 msgid "Options"
 msgstr "Параметри"
+
+msgid "Options for {groupName}"
+msgstr "Параметри «{groupName}»"
 
 msgid "or paste .env contents in Key input"
 msgstr "або вставте вміст .env у поле «Ключ»"
@@ -17531,6 +17561,9 @@ msgstr "Прибрати вкладення"
 msgid "Remove filter"
 msgstr "Прибрати фільтр"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Прибрати з «{currentGroupName}»"
+
 msgid "Remove from favorites"
 msgstr "Прибрати з вибраного"
 
@@ -17593,6 +17626,9 @@ msgstr "Прибрати репозиторій"
 
 msgid "Remove script"
 msgstr "Видалити скрипт"
+
+msgid "Remove section"
+msgstr "Видалити розділ"
 
 msgid "Remove team member?"
 msgstr "Видалити учасника команди?"
@@ -17699,6 +17735,9 @@ msgstr "Перейменувати хост"
 
 msgid "Rename page"
 msgstr "Перейменувати сторінку"
+
+msgid "Rename section"
+msgstr "Перейменувати розділ"
 
 msgid "Rename session"
 msgstr "Перейменувати сеанс"
@@ -19076,6 +19115,9 @@ msgstr "Другорядний"
 
 msgid "Secret Shift Lead"
 msgstr "Таємний начальник зміни"
+
+msgid "Section"
+msgstr "Розділ"
 
 msgid "Section name"
 msgstr "Назва розділу"

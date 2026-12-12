@@ -24,11 +24,15 @@ export type RunWorkspace =
 	| { v2WorkspaceId: string }
 	| { cloudWorkspaceId: string };
 
-/** A dispatch failure that already knows which guidance a client should show. */
+/**
+ * A dispatch failure that already knows which guidance a client should show.
+ * `retryable` only when no agent was sent, so running again cannot start a second one.
+ */
 export class RunFailure extends Error {
 	constructor(
 		message: string,
 		readonly code: AutomationRunErrorCode | null,
+		readonly retryable = false,
 	) {
 		super(message);
 		this.name = "RunFailure";
