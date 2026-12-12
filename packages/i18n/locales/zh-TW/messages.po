@@ -1895,6 +1895,9 @@ msgstr "雲端自動化需要一個環境或一個雲端工作區"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "雲端自動化的指示最多 {max} 個字元"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "一朵積木雲在兩道循環流動的瀑布之間，為剛發芽的代理程式澆水。"
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "雲端工作區無法呼叫 {path}。請在你已登入的用戶端中執行。"
@@ -10221,6 +10224,9 @@ msgstr "給它取個名字，並說明它的用途。"
 msgid "Give me an example"
 msgstr "給我一個範例"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "讓兩個代理程式在不同分支上處理同一個議題，再比較各自的變更。"
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "給金鑰起一個描述性的名稱，方便記住它用在哪裡。"
 
@@ -10392,6 +10398,9 @@ msgstr "有未提交的改動和未推送的提交"
 
 msgid "Has unpushed commits"
 msgstr "有未推送的提交"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "請代理程式開啟預覽、測試修正結果並擷取螢幕畫面。"
 
 msgid "Head-to-Head Comparisons"
 msgstr "一對一對比"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作區休眠"
 
+msgid "Put your agents to work."
+msgstr "把工作交給代理程式。"
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "正在使工作區休眠"
@@ -18551,6 +18563,9 @@ msgstr "在工作區中執行任務"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "執行終端命令並與其他應用程式程式互動。"
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "每次有人建立提取要求時，在雲端工作區中執行測試。"
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "設定完成後在「工作區設定」終端中執行代理程式，而不是另外啟動第二個終端"
@@ -20310,10 +20325,6 @@ msgstr "小型"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "小型、中型或大型，最高 8 vCPU 和 16 GB。用量隨記憶體增加。"
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "清空你的待辦清單。"
 
 msgid "Smoother onboarding"
 msgstr "更順暢的上手流程"
@@ -24440,6 +24451,9 @@ msgstr "工作流執行完成…"
 
 msgid "Workflow Tutorials"
 msgstr "工作流教程"
+
+msgid "Workflows"
+msgstr "工作流程"
 
 msgid "Working"
 msgstr "工作中"

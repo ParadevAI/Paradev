@@ -1895,6 +1895,9 @@ msgstr "Облачной автоматизации нужно окружени�
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Инструкции облачной автоматизации могут содержать не более {max} символов"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "Облако из кубиков поливает ростки агентов между двумя водопадами, в которых вода течёт по кругу."
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Облачное рабочее пространство не может вызвать {path}. Сделайте это в клиенте, где вы вошли в систему."
@@ -10221,6 +10224,9 @@ msgstr "Дайте ему имя и скажите, для чего он нуж�
 msgid "Give me an example"
 msgstr "Приведи пример"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "Поручите двум агентам одну задачу в разных ветках, а затем сравните их изменения."
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Дайте ключу понятное название, чтобы помнить, где он используется."
 
@@ -10392,6 +10398,9 @@ msgstr "Есть незакоммиченные изменения и неотп
 
 msgid "Has unpushed commits"
 msgstr "Есть неотправленные коммиты"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "Попросите агента открыть предпросмотр, проверить исправление и сделать снимок экрана."
 
 msgid "Head-to-Head Comparisons"
 msgstr "Прямые сравнения"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Рабочая область переведена в спящий режим"
 
+msgid "Put your agents to work."
+msgstr "Дайте агентам задание."
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "Перевод рабочей области в спящий режим"
@@ -18551,6 +18563,9 @@ msgstr "запустить задачи в рабочих областях"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "Запускать команды в терминале и взаимодействовать с другими приложениями."
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "Запускайте тесты в облачном рабочем пространстве при открытии каждого пул-реквеста."
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "Запускать агента в терминале настройки рабочей области после завершения установки вместо запуска второго терминала рядом"
@@ -20310,10 +20325,6 @@ msgstr "Малая"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "Малая, Средняя или Большая, до 8 vCPU и 16 ГБ. Расход зависит от памяти."
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "Расправьтесь со своим бэклогом."
 
 msgid "Smoother onboarding"
 msgstr "Более гладкий онбординг"
@@ -24440,6 +24451,9 @@ msgstr "Запуск workflow завершён…"
 
 msgid "Workflow Tutorials"
 msgstr "Руководства по рабочим процессам"
+
+msgid "Workflows"
+msgstr "Рабочие процессы"
 
 msgid "Working"
 msgstr "Работает"

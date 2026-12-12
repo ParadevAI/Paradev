@@ -1895,6 +1895,9 @@ msgstr "Tự động hóa trên cloud cần một environment hoặc một works
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Hướng dẫn của một automation trên cloud tối đa {max} ký tự"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "Một đám mây ghép từ các khối lập phương tưới nước cho những tác tử đang nảy mầm giữa hai thác nước tuần hoàn."
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Workspace trên cloud không thể gọi {path}. Hãy làm việc này từ một client bạn đã đăng nhập."
@@ -10221,6 +10224,9 @@ msgstr "Đặt tên và cho biết nó dùng để làm gì."
 msgid "Give me an example"
 msgstr "Cho tôi một ví dụ"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "Giao cùng một vấn đề cho hai tác tử trên các nhánh riêng biệt, sau đó so sánh các thay đổi của họ."
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Đặt tên gợi nhớ để biết khóa này dùng ở đâu."
 
@@ -10392,6 +10398,9 @@ msgstr "Có thay đổi chưa commit và commit chưa push"
 
 msgid "Has unpushed commits"
 msgstr "Có commit chưa push"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "Yêu cầu tác tử mở bản xem trước, kiểm tra bản sửa lỗi và chụp ảnh màn hình."
 
 msgid "Head-to-Head Comparisons"
 msgstr "So sánh trực diện"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Đã cho workspace ngủ"
 
+msgid "Put your agents to work."
+msgstr "Giao việc cho các tác tử."
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "Đang cho workspace ngủ"
@@ -18551,6 +18563,9 @@ msgstr "chạy tác vụ trong workspace"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "Chạy lệnh terminal và tương tác với ứng dụng khác."
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "Chạy kiểm thử trong không gian làm việc trên đám mây mỗi khi có yêu cầu kéo mới."
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "Chạy agent trong terminal Workspace Setup sau khi setup xong thay vì mở thêm một terminal thứ hai bên cạnh"
@@ -20310,10 +20325,6 @@ msgstr "Nhỏ"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "Nhỏ, Vừa hoặc Lớn, tối đa 8 vCPU và 16 GB. Mức sử dụng tăng theo bộ nhớ."
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "Xử gọn backlog của bạn."
 
 msgid "Smoother onboarding"
 msgstr "Onboarding mượt hơn"
@@ -24440,6 +24451,9 @@ msgstr "Workflow chạy xong…"
 
 msgid "Workflow Tutorials"
 msgstr "Hướng dẫn quy trình"
+
+msgid "Workflows"
+msgstr "Quy trình"
 
 msgid "Working"
 msgstr "Đang làm"

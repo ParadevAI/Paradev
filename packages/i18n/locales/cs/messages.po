@@ -1895,6 +1895,9 @@ msgstr "Cloudová automatizace potřebuje prostředí nebo cloudový pracovní p
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Pokyny cloudové automatizace mohou mít nejvýše {max} znaků"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "Oblak z kostek zalévá rašící agenty mezi dvěma vodopády, které tečou v kruhu."
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Cloudový workspace nemůže volat {path}. Spusť to z klienta, kde jsi přihlášený."
@@ -10221,6 +10224,9 @@ msgstr "Dejte mu jméno a řekněte, k čemu slouží."
 msgid "Give me an example"
 msgstr "Uveď příklad"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "Zadejte dvěma agentům stejný úkol v samostatných větvích a pak porovnejte jejich změny."
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Pojmenujte klíč popisně, ať víte, kde se používá."
 
@@ -10392,6 +10398,9 @@ msgstr "Obsahuje necommitnuté změny a neodeslané commity"
 
 msgid "Has unpushed commits"
 msgstr "Obsahuje neodeslané commity"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "Nechte agenta otevřít náhled, otestovat opravu a pořídit snímek obrazovky."
 
 msgid "Head-to-Head Comparisons"
 msgstr "Přímá srovnání"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Pracovní prostor uspán"
 
+msgid "Put your agents to work."
+msgstr "Zapojte své agenty do práce."
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "Uspávám pracovní prostor"
@@ -18551,6 +18563,9 @@ msgstr "spustit úkoly v pracovních prostorech"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "Spouštět příkazy v terminálu a pracovat s dalšími aplikacemi."
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "Při každém otevření pull requestu spusťte testy v cloudovém pracovním prostoru."
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "Spustit agenta v terminálu Workspace Setup, jakmile setup doběhne, místo spuštění druhého terminálu vedle něj"
@@ -20310,10 +20325,6 @@ msgstr "Malý"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "Malý, Střední nebo Velký, až 8 vCPU a 16 GB. Spotřeba závisí na paměti."
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "Zdolejte svůj backlog."
 
 msgid "Smoother onboarding"
 msgstr "Plynulejší onboarding"
@@ -24440,6 +24451,9 @@ msgstr "Dokončen běh workflow…"
 
 msgid "Workflow Tutorials"
 msgstr "Návody k workflow"
+
+msgid "Workflows"
+msgstr "Pracovní postupy"
 
 msgid "Working"
 msgstr "Pracuje"

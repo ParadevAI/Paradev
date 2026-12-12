@@ -1895,6 +1895,9 @@ msgstr "云端自动化需要一个环境或一个云端工作区"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "云端自动化的指令最多 {max} 个字符"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "一朵积木云在两道循环流淌的瀑布之间，给刚发芽的智能体浇水。"
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "云端工作区无法调用 {path}。请在你已登录的客户端中执行。"
@@ -10221,6 +10224,9 @@ msgstr "给它起个名字，并说明它的用途。"
 msgid "Give me an example"
 msgstr "给我一个示例"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "让两个智能体在不同分支上处理同一个问题，然后比较它们的改动。"
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "给密钥起一个描述性的名称，方便记住它用在哪里。"
 
@@ -10392,6 +10398,9 @@ msgstr "有未提交的改动和未推送的提交"
 
 msgid "Has unpushed commits"
 msgstr "有未推送的提交"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "让智能体打开预览，测试修复效果并截图。"
 
 msgid "Head-to-Head Comparisons"
 msgstr "一对一对比"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "已使工作区休眠"
 
+msgid "Put your agents to work."
+msgstr "让智能体开始工作。"
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "正在使工作区休眠"
@@ -18551,6 +18563,9 @@ msgstr "在工作区中运行任务"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "运行终端命令并与其他应用程序交互。"
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "每当有人发起拉取请求时，在云工作区中运行测试。"
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "设置完成后在“工作区设置”终端中运行智能体，而不是另外启动第二个终端"
@@ -20310,10 +20325,6 @@ msgstr "小型"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "小型、中型或大型，最高 8 vCPU 和 16 GB。用量随内存增加。"
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "清空你的待办清单。"
 
 msgid "Smoother onboarding"
 msgstr "更顺畅的上手流程"
@@ -24440,6 +24451,9 @@ msgstr "工作流运行完成…"
 
 msgid "Workflow Tutorials"
 msgstr "工作流教程"
+
+msgid "Workflows"
+msgstr "工作流"
 
 msgid "Working"
 msgstr "工作中"

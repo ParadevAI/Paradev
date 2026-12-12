@@ -1895,6 +1895,9 @@ msgstr "Otomatisasi cloud memerlukan environment atau workspace cloud"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Instruksi automasi cloud maksimal {max} karakter"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "Awan dari balok menyirami agen yang bertunas di antara dua air terjun yang mengalir dalam putaran."
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Workspace cloud tidak bisa memanggil {path}. Lakukan dari klien tempat kamu masuk."
@@ -10221,6 +10224,9 @@ msgstr "Beri nama dan jelaskan kegunaannya."
 msgid "Give me an example"
 msgstr "Beri contoh"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "Berikan tugas yang sama kepada dua agen di cabang terpisah, lalu bandingkan perubahan mereka."
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Beri nama deskriptif agar Anda ingat kunci ini dipakai di mana."
 
@@ -10392,6 +10398,9 @@ msgstr "Ada perubahan yang belum di-commit dan commit yang belum di-push"
 
 msgid "Has unpushed commits"
 msgstr "Ada commit yang belum di-push"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "Minta agen membuka pratinjau, menguji perbaikan, dan mengambil tangkapan layar."
 
 msgid "Head-to-Head Comparisons"
 msgstr "Perbandingan Langsung"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Workspace ditidurkan"
 
+msgid "Put your agents to work."
+msgstr "Mulai jalankan agen Anda."
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "Sedang menidurkan workspace"
@@ -18551,6 +18563,9 @@ msgstr "menjalankan tugas di workspace"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "Menjalankan perintah terminal dan berinteraksi dengan aplikasi lain."
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "Jalankan pengujian di ruang kerja cloud setiap kali pull request dibuka."
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "Jalankan agen di terminal Workspace Setup setelah setup selesai, bukan membuka terminal kedua di sampingnya"
@@ -20310,10 +20325,6 @@ msgstr "Kecil"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "Kecil, Sedang, atau Besar, hingga 8 vCPU dan 16 GB. Pemakaian sesuai memori."
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "Tuntaskan backlog Anda."
 
 msgid "Smoother onboarding"
 msgstr "Onboarding yang lebih mulus"
@@ -24440,6 +24451,9 @@ msgstr "Run workflow selesai…"
 
 msgid "Workflow Tutorials"
 msgstr "Tutorial Alur Kerja"
+
+msgid "Workflows"
+msgstr "Alur kerja"
 
 msgid "Working"
 msgstr "Bekerja"

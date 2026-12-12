@@ -1895,6 +1895,9 @@ msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Bulut otomasyonunun talimatları en fazla {max} karakter olabilir"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "Bloklardan oluşan bir bulut, suyun döngü hâlinde aktığı iki şelalenin arasında filizlenen ajanları suluyor."
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Bulut çalışma alanı {path} çağıramaz. Bunu oturum açtığın bir istemciden yap."
@@ -10221,6 +10224,9 @@ msgstr "Bir ad verin ve ne işe yaradığını söyleyin."
 msgid "Give me an example"
 msgstr "Bana bir örnek ver"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "İki ajana farklı dallarda aynı görevi verin, ardından yaptıkları değişiklikleri karşılaştırın."
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Nerede kullanıldığını hatırlamak için anahtarınıza açıklayıcı bir ad verin."
 
@@ -10392,6 +10398,9 @@ msgstr "Commit'lenmemiş değişiklikler ve push edilmemiş commit'ler var"
 
 msgid "Has unpushed commits"
 msgstr "Push edilmemiş commit'ler var"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "Bir ajandan önizlemeyi açmasını, düzeltmeyi test etmesini ve ekran görüntüsü almasını isteyin."
 
 msgid "Head-to-Head Comparisons"
 msgstr "Birebir karşılaştırmalar"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Çalışma alanı uyku moduna alındı"
 
+msgid "Put your agents to work."
+msgstr "Ajanlarınızı çalıştırın."
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "Çalışma alanı uyku moduna alınıyor"
@@ -18551,6 +18563,9 @@ msgstr "görevleri çalışma alanlarında çalıştırma"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "Terminal komutları çalıştırın ve diğer uygulamalarla etkileşin."
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "Her yeni çekme isteğinde bulut çalışma alanında testleri çalıştırın."
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "Yanında ikinci bir terminal başlatmak yerine, kurulum bittikten sonra ajanı Çalışma Alanı Kurulumu terminalinde çalıştır"
@@ -20310,10 +20325,6 @@ msgstr "Küçük"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "Küçük, Orta veya Büyük, 8 vCPU ve 16 GB'a kadar. Kullanım belleğe göre artar."
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "Birikmiş işlerinizi eritin."
 
 msgid "Smoother onboarding"
 msgstr "Daha akıcı ilk kurulum"
@@ -24440,6 +24451,9 @@ msgstr "Workflow çalıştırması tamamlandı…"
 
 msgid "Workflow Tutorials"
 msgstr "İş akışı eğitimleri"
+
+msgid "Workflows"
+msgstr "İş akışları"
 
 msgid "Working"
 msgstr "Çalışıyor"

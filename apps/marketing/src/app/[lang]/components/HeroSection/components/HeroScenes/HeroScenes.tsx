@@ -2,19 +2,19 @@ import { useLingui } from "@lingui/react/macro";
 import { Factory, Sprout } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import styles from "./HeroScenes.module.css";
 
-type Scene = "garden" | "factory";
+type Scene = "factory" | "garden";
 
 export function HeroScenes() {
 	const { t } = useLingui();
-	const [scene, setScene] = useState<Scene>("garden");
+	const [scene, setScene] = useState<Scene>("factory");
+	const [classic, setClassic] = useState(false);
 
 	useEffect(() => {
-		if (
-			new URLSearchParams(window.location.search).get("scene") === "factory"
-		) {
-			setScene("factory");
-		}
+		const params = new URLSearchParams(window.location.search);
+		setScene(params.get("scene") === "garden" ? "garden" : "factory");
+		setClassic(params.get("art") === "classic");
 	}, []);
 
 	function selectScene(next: Scene) {
@@ -25,15 +25,6 @@ export function HeroScenes() {
 	}
 
 	const scenes = {
-		garden: {
-			label: t({ message: "Garden" }),
-			art: t({
-				message:
-					"A gardener waters sprouting agents between two looping waterfalls.",
-			}),
-			icon: Sprout,
-			color: "text-[#24864e]",
-		},
 		factory: {
 			label: t({ message: "Factory" }),
 			art: t({
@@ -41,8 +32,29 @@ export function HeroScenes() {
 			}),
 			icon: Factory,
 			color: "text-[#c45519]",
+			part: "clamp",
+			width: 128,
+			height: 88,
+		},
+		garden: {
+			label: t({ message: "Garden" }),
+			art: classic
+				? t({
+						message:
+							"A gardener waters sprouting agents between two looping waterfalls.",
+					})
+				: t({
+						message:
+							"A cloud of blocks waters sprouting agents between two looping waterfalls.",
+					}),
+			icon: Sprout,
+			color: "text-[#24864e]",
+			part: "rain",
+			width: 152,
+			height: 84,
 		},
 	};
+	const { art, part, width, height } = scenes[scene];
 
 	return (
 		<div className="relative flex flex-col gap-4 pt-7 lg:pt-6">
@@ -51,7 +63,7 @@ export function HeroScenes() {
 					className="site-segments pointer-events-auto"
 					aria-label={t({ message: "Theme" })}
 				>
-					{(["garden", "factory"] as const).map((key) => {
+					{(["factory", "garden"] as const).map((key) => {
 						const { label, icon: Icon, color } = scenes[key];
 						return (
 							<button
@@ -72,18 +84,32 @@ export function HeroScenes() {
 				</fieldset>
 			</div>
 			<div className="pointer-events-none flex items-center overflow-hidden select-none max-lg:-order-1 max-sm:aspect-[400/269]">
-				<Image
-					src={`/vision/blocks/${scene}.svg`}
-					alt={scenes[scene].art}
-					width={1600}
-					height={460}
-					loading="eager"
-					className={`relative left-1/2 block max-w-none shrink-0 -translate-x-1/2 sm:w-[146%] lg:w-full ${
-						scene === "factory"
-							? "max-sm:w-[208%] max-sm:-translate-x-[54%]"
-							: "max-sm:w-[234%]"
-					}`}
-				/>
+				<div
+					className={`relative left-1/2 shrink-0 -translate-x-1/2 sm:w-[146%] lg:w-full ${scene === "factory" ? "max-sm:w-[208%] max-sm:-translate-x-[54%]" : "max-sm:w-[234%]"}`}
+				>
+					<Image
+						src={`/vision/blocks/${scene}.${classic ? "svg" : "webp"}`}
+						alt={art}
+						width={1600}
+						height={460}
+						loading="eager"
+						fetchPriority="high"
+						unoptimized
+						className="block h-auto w-full"
+					/>
+					{!classic && (
+						<Image
+							key={part}
+							src={`/vision/blocks/${part}.webp`}
+							alt=""
+							width={width}
+							height={height}
+							loading="eager"
+							unoptimized
+							className={`absolute h-auto ${styles[part]}`}
+						/>
+					)}
+				</div>
 			</div>
 		</div>
 	);

@@ -1895,6 +1895,9 @@ msgstr "클라우드 자동화에는 환경 또는 클라우드 워크스페이�
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "클라우드 자동화의 지침은 최대 {max}자까지 입력할 수 있습니다"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "블록으로 만든 구름이 물이 순환하는 두 폭포 사이에서 새싹을 틔운 에이전트에게 물을 줍니다."
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "클라우드 워크스페이스에서는 {path}를 호출할 수 없습니다. 로그인한 클라이언트에서 실행하세요."
@@ -10221,6 +10224,9 @@ msgstr "이름을 지정하고 용도를 알려 주세요."
 msgid "Give me an example"
 msgstr "예시를 보여주세요"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "두 에이전트에게 각기 다른 브랜치에서 같은 이슈를 맡기고 변경 사항을 비교하세요."
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "어디에 사용하는 키인지 알 수 있도록 설명이 담긴 이름을 지정하세요."
 
@@ -10392,6 +10398,9 @@ msgstr "커밋되지 않은 변경 사항과 푸시되지 않은 커밋 있음"
 
 msgid "Has unpushed commits"
 msgstr "푸시되지 않은 커밋 있음"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "에이전트에게 미리보기를 열어 수정 사항을 테스트하고 스크린샷을 찍도록 하세요."
 
 msgid "Head-to-Head Comparisons"
 msgstr "1:1 비교"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "워크스페이스 절전 완료"
 
+msgid "Put your agents to work."
+msgstr "에이전트에게 일을 맡겨 보세요."
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "워크스페이스 절전 중"
@@ -18551,6 +18563,9 @@ msgstr "워크스페이스에서 작업을 실행할"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "터미널 명령을 실행하고 다른 애플리케이션과 상호작용합니다."
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "풀 리퀘스트가 열릴 때마다 클라우드 워크스페이스에서 테스트를 실행하세요."
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "터미널을 하나 더 띄우는 대신, 설정이 끝난 뒤 워크스페이스 설정 터미널에서 에이전트를 실행합니다"
@@ -20310,10 +20325,6 @@ msgstr "소형"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "소형, 중형, 대형 중에서 고르며 최대 8 vCPU, 16GB입니다. 사용량은 메모리에 비례합니다."
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "백로그를 한 번에 해치우세요."
 
 msgid "Smoother onboarding"
 msgstr "더 매끄러운 온보딩"
@@ -24440,6 +24451,9 @@ msgstr "워크플로 실행 완료…"
 
 msgid "Workflow Tutorials"
 msgstr "워크플로 튜토리얼"
+
+msgid "Workflows"
+msgstr "워크플로"
 
 msgid "Working"
 msgstr "작업 중"

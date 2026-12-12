@@ -1895,6 +1895,9 @@ msgstr "Automatyzacja w chmurze wymaga środowiska lub obszaru roboczego w chmur
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Instrukcje automatyzacji w chmurze mogą mieć maksymalnie {max} znaków"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "Chmura z klocków podlewa kiełkujących agentów między dwoma wodospadami o zamkniętym obiegu."
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Workspace w chmurze nie może wywołać {path}. Zrób to z klienta, do którego jesteś zalogowany."
@@ -10221,6 +10224,9 @@ msgstr "Nadaj mu nazwę i powiedz, do czego służy."
 msgid "Give me an example"
 msgstr "Podaj przykład"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "Przydziel to samo zgłoszenie dwóm agentom w osobnych gałęziach, a następnie porównaj ich zmiany."
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "Nadaj kluczowi opisową nazwę, aby pamiętać, gdzie jest używany."
 
@@ -10392,6 +10398,9 @@ msgstr "Ma niezacommitowane zmiany i niewypchnięte commity"
 
 msgid "Has unpushed commits"
 msgstr "Ma niewypchnięte commity"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "Poproś agenta, by otworzył podgląd, przetestował poprawkę i zrobił zrzut ekranu."
 
 msgid "Head-to-Head Comparisons"
 msgstr "Porównania jeden na jeden"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "Uśpiono obszar roboczy"
 
+msgid "Put your agents to work."
+msgstr "Zaangażuj agentów do pracy."
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "Usypianie obszaru roboczego"
@@ -18551,6 +18563,9 @@ msgstr "uruchomić zadań w obszarach roboczych"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "Uruchamianie poleceń terminala i interakcja z innymi aplikacjami."
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "Uruchamiaj testy w chmurowym obszarze roboczym przy każdym otwarciu pull requesta."
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "Uruchamiaj agenta w terminalu Konfiguracja obszaru roboczego po zakończeniu konfiguracji zamiast startować obok drugi terminal"
@@ -20310,10 +20325,6 @@ msgstr "Mała"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "Mała, Średnia lub Duża, do 8 vCPU i 16 GB. Zużycie zależy od pamięci."
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "Rozpraw się ze swoim backlogiem."
 
 msgid "Smoother onboarding"
 msgstr "Płynniejszy onboarding"
@@ -24440,6 +24451,9 @@ msgstr "Przebieg workflow zakończony…"
 
 msgid "Workflow Tutorials"
 msgstr "Poradniki workflow"
+
+msgid "Workflows"
+msgstr "Przepływy pracy"
 
 msgid "Working"
 msgstr "Pracuje"

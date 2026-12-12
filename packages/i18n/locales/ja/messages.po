@@ -1895,6 +1895,9 @@ msgstr "クラウドオートメーションには環境またはクラウドワ
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "クラウドオートメーションの指示は最大 {max} 文字までです"
 
+msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
+msgstr "ブロックでできた雲が、循環する2つの滝の間で芽を出したエージェントに水をやっています。"
+
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "クラウドワークスペースからは {path} を呼び出せません。サインイン済みのクライアントから実行してください。"
@@ -10221,6 +10224,9 @@ msgstr "名前を付けて、何のためのものか伝えてください。"
 msgid "Give me an example"
 msgstr "例を挙げて"
 
+msgid "Give two agents the same issue on separate branches, then compare their changes."
+msgstr "2つのエージェントに別々のブランチで同じ課題を任せ、変更内容を比較しましょう。"
+
 msgid "Give your key a descriptive name to remember where it's used."
 msgstr "どこで使うキーか分かる名前を付けてください。"
 
@@ -10392,6 +10398,9 @@ msgstr "未コミットの変更と未プッシュのコミットがあります
 
 msgid "Has unpushed commits"
 msgstr "未プッシュのコミットがあります"
+
+msgid "Have an agent open a preview, test the fix, and capture a screenshot."
+msgstr "エージェントにプレビューを開いて修正をテストし、スクリーンショットを撮るよう依頼しましょう。"
 
 msgid "Head-to-Head Comparisons"
 msgstr "1対1の比較"
@@ -16864,6 +16873,9 @@ msgctxt "Paradev tool"
 msgid "Put workspace to sleep"
 msgstr "ワークスペースをスリープさせました"
 
+msgid "Put your agents to work."
+msgstr "エージェントに仕事を任せよう。"
+
 msgctxt "Paradev tool"
 msgid "Putting workspace to sleep"
 msgstr "ワークスペースをスリープさせています"
@@ -18551,6 +18563,9 @@ msgstr "タスクをワークスペースで実行する"
 
 msgid "Run terminal commands and interact with other applications."
 msgstr "ターミナルコマンドの実行や他のアプリケーションとの連携を行います。"
+
+msgid "Run tests in a cloud workspace whenever a pull request opens."
+msgstr "プルリクエストが作成されるたびに、クラウドワークスペースでテストを実行します。"
 
 msgid "Run the agent in the Workspace Setup terminal once setup finishes instead of starting a second terminal alongside it"
 msgstr "2つ目のターミナルを並行して起動する代わりに、セットアップ完了後にワークスペースセットアップのターミナルでエージェントを実行します"
@@ -20310,10 +20325,6 @@ msgstr "小"
 
 msgid "Small, Medium, or Large, up to 8 vCPU and 16 GB. Usage scales with memory."
 msgstr "小、中、大から選べ、最大 8 vCPU・16 GB です。使用量はメモリに比例します。"
-
-#. Footer call to action. Use the natural idiom for clearing a work backlog fast, not a literal translation of “smash”.
-msgid "Smash your backlog."
-msgstr "バックログを、一気に片付けよう。"
 
 msgid "Smoother onboarding"
 msgstr "よりスムーズなオンボーディング"
@@ -24440,6 +24451,9 @@ msgstr "ワークフロー実行完了…"
 
 msgid "Workflow Tutorials"
 msgstr "ワークフローのチュートリアル"
+
+msgid "Workflows"
+msgstr "ワークフロー"
 
 msgid "Working"
 msgstr "作業中"
