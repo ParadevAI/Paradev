@@ -204,7 +204,8 @@
 	"scripts": {
 		"clean": "git clean -xdf .cache .turbo dist node_modules",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
-		"test": "bun test"
+		"test": "bun test",
+		"test:integration": "bun test --parallel=4 $(find ./src -name '*.integration.ts')"
 	},
 	"dependencies": {
 		"@anthropic-ai/sdk": "0.78.0",
