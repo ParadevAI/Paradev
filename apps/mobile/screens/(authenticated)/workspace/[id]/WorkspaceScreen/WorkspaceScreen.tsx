@@ -1183,6 +1183,7 @@ export function WorkspaceScreen() {
 		const terminalId = params.fresh;
 		const started = terminalId ? chatStart(terminalId) : null;
 		if (!terminalId || !started) return;
+		if (id) useLastSessionTabStore.getState().setLaunchTab(id, terminalId);
 		let live = true;
 		started.then(
 			(sessionId) => live && freshStarted(terminalId, sessionId),
@@ -1192,7 +1193,7 @@ export function WorkspaceScreen() {
 			live = false;
 			releaseChatStart(terminalId);
 		};
-	}, [params.fresh]);
+	}, [params.fresh, id]);
 	const openSession = useCallback(
 		(sessionId: string) => {
 			setScreenParams({ tab: sessionId });

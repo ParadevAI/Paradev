@@ -8,7 +8,7 @@ import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
 import { startChat } from "../chatStarts";
 import { openDesktopChatTab } from "../openDesktopChatTab";
 
-/** Starts a chat under a new launch id once the box answers, with the agent's remembered model and effort; returns the launch id. */
+/** Starts a chat under a new launch id once the box answers, with the agent's remembered model and effort; returns the launch id. The screen that opens it saves it as the tab. */
 export function startAgentChat({
 	workspaceId,
 	harness,
@@ -29,7 +29,6 @@ export function startAgentChat({
 	const commandId = randomUUID();
 	const launchId = randomUUID();
 	const tabs = useLastSessionTabStore.getState();
-	tabs.setLaunchTab(workspaceId, launchId);
 	void startChat(launchId, () => {
 		const url = boxUrl();
 		if (!url) return Promise.reject(new Error(unreachable));
