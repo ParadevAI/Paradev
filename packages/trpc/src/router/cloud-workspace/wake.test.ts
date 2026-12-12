@@ -921,14 +921,12 @@ describe("a wake that fails while another wake may be under way", () => {
 		expect(clock).toBeGreaterThanOrEqual(sandbox.WAKE_READY_DEADLINE_MS);
 	});
 
-	test("counts only another open boot that started since this wake was called, give or take clock skew", async () => {
+	test("counts only another open boot of this workspace from the last 60 s that has no session yet", async () => {
 		otherBoots = [];
-		clock = Date.parse("2026-12-12T12:00:00Z");
-		await expect(wakeCloudWorkspace(ROW)).rejects.toBe(resuming);
-		expect(bootsWhere?.params).toEqual([
-			ROW.id,
-			"boot_lost",
-			"2026-12-12T11:59:55.000Z",
-		]);
+		await expect(wakeCloudWorkspace(ROW, ACCESS)).rejects.toBe(resuming);
+		expect(bootsWhere?.sql).toBe(
+			'("cloud_workspace_boots"."cloud_workspace_id" = $1 and "cloud_workspace_boots"."stopped_at" is null and "cloud_workspace_boots"."vercel_session_id" is null and "cloud_workspace_boots"."id" <> $2 and "cloud_workspace_boots"."started_at" > now() - interval \'60 seconds\')',
+		);
+		expect(bootsWhere?.params).toEqual([ROW.id, "boot_lost"]);
 	});
 });

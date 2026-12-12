@@ -7,7 +7,7 @@ import {
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
 } from "@superset/shared/constants";
 import { waitUntil } from "@vercel/functions";
-import { and, eq, gte, inArray, isNull, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import {
 	type ControlScope,
 	controlTags,
@@ -137,12 +137,10 @@ async function joinBootUnderWay(
 
 const BOOT_UNDER_WAY_POLL_MS = 500;
 const WINNER_RECORD_MARGIN_MS = 15_000;
-const BOOT_CLOCK_SKEW_MS = 5_000;
 
 async function otherWakeUnderWay(
 	cloudWorkspaceId: string,
 	ownBootId: string | null,
-	since: number,
 ): Promise<boolean> {
 	const [boot] = await db
 		.select({ id: cloudWorkspaceBoots.id })
@@ -151,11 +149,9 @@ async function otherWakeUnderWay(
 			and(
 				eq(cloudWorkspaceBoots.cloudWorkspaceId, cloudWorkspaceId),
 				isNull(cloudWorkspaceBoots.stoppedAt),
+				isNull(cloudWorkspaceBoots.vercelSessionId),
 				ownBootId ? ne(cloudWorkspaceBoots.id, ownBootId) : undefined,
-				gte(
-					cloudWorkspaceBoots.startedAt,
-					new Date(since - BOOT_CLOCK_SKEW_MS),
-				),
+				sql`${cloudWorkspaceBoots.startedAt} > now() - interval '60 seconds'`,
 			),
 		)
 		.limit(1);
@@ -228,7 +224,6 @@ async function wake(
 ): Promise<
 	(WokenCloudWorkspace & { booted: boolean; rebooted: boolean }) | null
 > {
-	const calledAt = systemClock.now();
 	const { claim, environment, agentCredentialDigest, rulesExpireAt } =
 		await Sentry.startSpan({ name: "claim", op: "sandbox" }, () =>
 			buildSandboxClaim({ row }),
@@ -322,7 +317,7 @@ async function wake(
 		const refused = isCloudUsageRefusal(error);
 		if (
 			!refused &&
-			(await otherWakeUnderWay(row.id, bootId, calledAt).catch(() => false))
+			(await otherWakeUnderWay(row.id, bootId).catch(() => false))
 		) {
 			race.error = error;
 			return null;
