@@ -1,5 +1,5 @@
 import { cn } from "@superset/ui/utils";
-import type { ReactNode, Ref, SyntheticEvent } from "react";
+import type { KeyboardEvent, ReactNode, Ref, SyntheticEvent } from "react";
 import { HiChevronRight } from "react-icons/hi2";
 import type { SidebarSectionKey } from "renderer/stores/sidebar-sections-collapse";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
@@ -28,7 +28,8 @@ type DashboardSidebarSectionHeaderProps =
 /**
  * Top-level section header strip (Pinned / Sessions / Projects). The whole
  * strip toggles the section's persisted collapse state and is the drag
- * handle that reorders the section among the others; the chevron stays
+ * handle that reorders the section among the others (Alt+ArrowUp/Down from
+ * the keyboard); a user-made lane uses it too. The chevron stays
  * visible while collapsed — it's the only cue that the rows below are hidden
  * rather than missing (GH #6009).
  */
@@ -48,9 +49,14 @@ export function DashboardSidebarSectionHeader({
 	const toggleStored = useSidebarSectionsCollapseStore((s) => s.toggle);
 	const isCollapsed = section ? storedIsCollapsed : controlledIsCollapsed;
 	const toggle = () => (section ? toggleStored(section) : onToggle());
-	const laneDragHandle = useSidebarLaneDragHandle();
-	// A user-made section sits inside the Projects lane and must not drag it.
-	const dragHandle = section ? laneDragHandle : null;
+	const dragHandle = useSidebarLaneDragHandle();
+	const moveWithKeyboard = (event: KeyboardEvent<HTMLDivElement>) => {
+		if (!dragHandle || dragHandle.isBlocked) return;
+		const header = event.currentTarget;
+		dragHandle.move(event.key === "ArrowUp" ? -1 : 1);
+		// The lane's node moves in the list, which drops focus.
+		requestAnimationFrame(() => header.focus());
+	};
 	const laneDragListeners = Object.fromEntries(
 		Object.entries(dragHandle?.listeners ?? {}).map(([name, start]) => [
 			name,
@@ -73,6 +79,15 @@ export function DashboardSidebarSectionHeader({
 			{...laneDragListeners}
 			onClick={toggle}
 			onKeyDown={(event) => {
+				if (
+					event.altKey &&
+					event.target === event.currentTarget &&
+					(event.key === "ArrowUp" || event.key === "ArrowDown")
+				) {
+					event.preventDefault();
+					moveWithKeyboard(event);
+					return;
+				}
 				if (event.key === "Enter" || event.key === " ") {
 					event.preventDefault();
 					toggle();

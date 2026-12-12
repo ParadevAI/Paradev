@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import {
 	moveSidebarLane,
+	placeSidebarLaneAbove,
+	resolveSidebarLaneOrder,
+	type SidebarLaneKey,
 	sanitizeSidebarLaneOrder,
 } from "./sidebar-lane-order";
 
@@ -57,5 +60,53 @@ describe("moveSidebarLane", () => {
 	test("returns the same order when nothing moves", () => {
 		const order = ["pinned", "workspaces", "sessions"] as const;
 		expect(moveSidebarLane([...order], "pinned", "pinned")).toEqual([...order]);
+	});
+
+	test("moves a custom lane past a lane of another organization", () => {
+		expect(
+			moveSidebarLane(
+				["custom:a", "custom:other", "pinned", "workspaces", "sessions"],
+				"custom:a",
+				"pinned",
+			),
+		).toEqual(["custom:other", "pinned", "custom:a", "workspaces", "sessions"]);
+	});
+});
+
+describe("custom lanes", () => {
+	const stored: SidebarLaneKey[] = ["pinned", "workspaces", "sessions"];
+
+	test("a stored order keeps its custom lane keys", () => {
+		expect(
+			sanitizeSidebarLaneOrder(["custom:a", "sessions", "custom:", "custom:a"]),
+		).toEqual(["custom:a", "sessions", "pinned", "workspaces"]);
+	});
+
+	test("a lane with no stored position shows just above Projects, in the given order", () => {
+		expect(resolveSidebarLaneOrder(stored, ["custom:a", "custom:b"])).toEqual([
+			"pinned",
+			"custom:a",
+			"custom:b",
+			"workspaces",
+			"sessions",
+		]);
+	});
+
+	test("a stored lane that is not one of the current lanes is not shown", () => {
+		expect(
+			resolveSidebarLaneOrder(
+				["custom:gone", "pinned", "custom:a", "workspaces", "sessions"],
+				["custom:a"],
+			),
+		).toEqual(["pinned", "custom:a", "workspaces", "sessions"]);
+	});
+
+	test("a new lane is placed above its target", () => {
+		expect(placeSidebarLaneAbove(stored, "custom:a", "sessions")).toEqual([
+			"pinned",
+			"workspaces",
+			"custom:a",
+			"sessions",
+		]);
 	});
 });

@@ -13,10 +13,12 @@ import {
 	useSidebarDnd,
 } from "../../hooks/useSidebarDnd";
 import type {
+	DashboardSidebarCustomLane,
 	DashboardSidebarPinnedWorkspace,
 	DashboardSidebarProject,
 	DashboardSidebarProjectChild,
 } from "../../types";
+import type { CustomLanePosition } from "../../utils/customLanes";
 import { useDashboardSidebarHoverActions } from "../DashboardSidebarHoverProvider";
 
 interface DashboardSidebarDndProviderProps {
@@ -26,9 +28,12 @@ interface DashboardSidebarDndProviderProps {
 	sessionChildren: DashboardSidebarProjectChild[];
 	isSidebarCollapsed: boolean;
 	workspaceShortcutLabels: Map<string, string>;
-	onReorderProjects: (
-		projectIds: string[],
-		moved: { projectId: string; groupId: string | null },
+	customLanes: DashboardSidebarCustomLane[];
+	onReorderProjects: (projectIds: string[]) => void;
+	onPlaceItems: (
+		itemKeys: string[],
+		laneId: string | null,
+		position?: CustomLanePosition,
 	) => void;
 	/**
 	 * True while `projects` is a filtered view rather than the manual order —
@@ -55,7 +60,9 @@ export function DashboardSidebarDndProvider({
 	sessionChildren,
 	isSidebarCollapsed,
 	workspaceShortcutLabels,
+	customLanes,
 	onReorderProjects,
+	onPlaceItems,
 	isProjectDragDisabled = false,
 	isChildDragDisabled = false,
 	children,
@@ -72,7 +79,12 @@ export function DashboardSidebarDndProvider({
 		projects,
 		pinnedWorkspaces,
 		sessionChildren,
+		customLanes,
 		onReorderProjects,
+		onPlaceItems,
+		// The icon rail shows no lane headers, so a drop there must not move
+		// a row to another lane.
+		laneMovesDisabled: isSidebarCollapsed,
 		projectDragDisabled: isProjectDragDisabled,
 		childDragDisabled: isChildDragDisabled,
 	});

@@ -70,6 +70,7 @@ export function DashboardSidebarExpandedProjectContent({
 		projectItems,
 		sessionItems,
 		getContainerSortingStrategy,
+		activeId,
 		activeSectionId,
 		activeWorkspaceHome,
 		groupInfo,
@@ -93,6 +94,10 @@ export function DashboardSidebarExpandedProjectContent({
 	// of that container is pinned, the empty list needs an explicit drop target.
 	const dropZoneEligible =
 		flatItems.length === 0 && activeWorkspaceHome === containerId;
+	const activeWorkspaceId = activeId ? parseId(activeId)?.realId : undefined;
+	const isActivePinned =
+		activeWorkspaceId !== undefined &&
+		workspacesById.get(activeWorkspaceId)?.isPinned === true;
 
 	const selectableWorkspaceIds = useMemo(
 		() =>
@@ -193,9 +198,11 @@ export function DashboardSidebarExpandedProjectContent({
 				{dropZoneEligible && (
 					<SidebarDropZone
 						dropZoneId={dropZoneId(containerId)}
-						label={t({
-							message: "Drop to unpin",
-						})}
+						label={
+							isActivePinned
+								? t({ message: "Drop to unpin" })
+								: t({ message: "Drop here" })
+						}
 					/>
 				)}
 			</WorkspaceBulkMenuScope>

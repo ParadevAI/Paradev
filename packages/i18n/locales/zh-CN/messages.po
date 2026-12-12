@@ -8263,8 +8263,14 @@ msgstr "从脚本、CI或你自己的工具以编程方式驱动工作区、智�
 msgid "Drop files to attach"
 msgstr "拖放文件以添加附件"
 
+msgid "Drop here"
+msgstr "拖放到此处"
+
 msgid "Drop into {label}"
 msgstr "拖放到{label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "将项目、工作区或会话拖放到此处"
 
 msgid "Drop to attach"
 msgstr "拖放以添加附件"
@@ -10298,9 +10304,6 @@ msgstr "群组名称"
 msgid "Group new branches under a folder."
 msgstr "将新分支归入一个文件夹。"
 
-msgid "Group projects however you like"
-msgstr "按你喜欢的方式给项目分组"
-
 msgid "Grouping"
 msgstr "分组"
 
@@ -10484,6 +10487,9 @@ msgstr "历史"
 
 msgid "History"
 msgstr "历史"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "可容纳项目、工作区和会话"
 
 msgid "Home"
 msgstr "首页"
@@ -15352,8 +15358,8 @@ msgstr "可选。帮助我们了解哪些渠道有效。"
 msgid "Options"
 msgstr "选项"
 
-msgid "Options for {groupName}"
-msgstr "{groupName} 的选项"
+msgid "Options for {laneName}"
+msgstr "{laneName} 的选项"
 
 msgid "or paste .env contents in Key input"
 msgstr "或将 .env 内容粘贴到键输入框"
@@ -17552,8 +17558,8 @@ msgstr "移除附件"
 msgid "Remove filter"
 msgstr "移除筛选条件"
 
-msgid "Remove from {currentGroupName}"
-msgstr "从 {currentGroupName} 中移除"
+msgid "Remove from {currentLaneName}"
+msgstr "从 {currentLaneName} 中移除"
 
 msgid "Remove from favorites"
 msgstr "从收藏中移除"
@@ -19541,6 +19547,9 @@ msgstr "会话"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "会话 · 按费用排名前{0}"
+
+msgid "Sessions options"
+msgstr "会话选项"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

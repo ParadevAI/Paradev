@@ -8263,8 +8263,14 @@ msgstr "Điều khiển workspace, agent và phiên bằng lập trình từ scr
 msgid "Drop files to attach"
 msgstr "Thả tệp để đính kèm"
 
+msgid "Drop here"
+msgstr "Thả vào đây"
+
 msgid "Drop into {label}"
 msgstr "Thả vào {label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Thả dự án, workspace hoặc phiên vào đây"
 
 msgid "Drop to attach"
 msgstr "Thả để đính kèm"
@@ -10298,9 +10304,6 @@ msgstr "Tên nhóm"
 msgid "Group new branches under a folder."
 msgstr "Gom các nhánh mới vào một thư mục."
 
-msgid "Group projects however you like"
-msgstr "Nhóm các dự án theo ý bạn"
-
 msgid "Grouping"
 msgstr "Nhóm theo"
 
@@ -10484,6 +10487,9 @@ msgstr "lịch sử"
 
 msgid "History"
 msgstr "Lịch sử"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Chứa dự án, workspace và phiên"
 
 msgid "Home"
 msgstr "Trang chủ"
@@ -15352,8 +15358,8 @@ msgstr "Không bắt buộc. Giúp chúng tôi biết kênh nào hiệu quả."
 msgid "Options"
 msgstr "Tùy chọn"
 
-msgid "Options for {groupName}"
-msgstr "Tùy chọn cho {groupName}"
+msgid "Options for {laneName}"
+msgstr "Tùy chọn cho {laneName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "hoặc dán nội dung .env vào ô Khóa"
@@ -17552,8 +17558,8 @@ msgstr "Xóa tệp đính kèm"
 msgid "Remove filter"
 msgstr "Bỏ bộ lọc"
 
-msgid "Remove from {currentGroupName}"
-msgstr "Gỡ khỏi {currentGroupName}"
+msgid "Remove from {currentLaneName}"
+msgstr "Gỡ khỏi {currentLaneName}"
 
 msgid "Remove from favorites"
 msgstr "Xóa khỏi mục yêu thích"
@@ -19541,6 +19547,9 @@ msgstr "Phiên"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Phiên · {0} phiên tốn nhiều nhất"
+
+msgid "Sessions options"
+msgstr "Tùy chọn phiên"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

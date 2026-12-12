@@ -23,6 +23,8 @@ import { useBulkWorkspaceMoveActions } from "../../../../hooks/useBulkWorkspaceM
 import { useBulkWorkspaceRemoveActions } from "../../../../hooks/useBulkWorkspaceRemoveActions";
 import { useDashboardSidebarHoverActions } from "../../../../providers/DashboardSidebarHoverProvider";
 import { useDashboardSidebarSelection } from "../../../../providers/DashboardSidebarSelectionProvider";
+import { workspaceItemKey } from "../../../../utils/customLanes";
+import { CustomLaneMenuSub } from "../../../CustomLaneMenuSub";
 import { useWorkspaceBulkMenuScope } from "../WorkspaceBulkMenuScope";
 
 interface DashboardSidebarWorkspaceBulkContextMenuProps {
@@ -106,6 +108,12 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 						<Trans>Ungroup</Trans>
 					</ContextMenuItem>
 				)}
+				<CustomLaneMenuSub
+					itemKeys={selectedWorkspaces.map((workspace) =>
+						workspaceItemKey(workspace.id),
+					)}
+					homeLane={scope.projectId === null ? "sessions" : "workspaces"}
+				/>
 				<ContextMenuSeparator />
 				{deletableCount > 0 && (
 					<ContextMenuItem

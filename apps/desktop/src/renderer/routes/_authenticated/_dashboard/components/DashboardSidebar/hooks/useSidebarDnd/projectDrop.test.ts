@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { arrayMove } from "@dnd-kit/sortable";
-import { crossGroupDropIndex } from "./projectDrop";
+import { crossListDropIndex } from "./projectDrop";
 
 const drop = (
 	order: string[],
@@ -13,11 +13,11 @@ const drop = (
 	return arrayMove(
 		order,
 		oldIndex,
-		crossGroupDropIndex({ oldIndex, newIndex, isBelowTarget }),
+		crossListDropIndex({ oldIndex, newIndex, isBelowTarget }),
 	);
 };
 
-describe("crossGroupDropIndex", () => {
+describe("crossListDropIndex", () => {
 	test("a project dragged up lands on the side of the target it was dropped on", () => {
 		expect(drop(["a", "b", "p"], "p", "b", true)).toEqual(["a", "b", "p"]);
 		expect(drop(["a", "b", "p"], "p", "b", false)).toEqual(["a", "p", "b"]);

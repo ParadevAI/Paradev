@@ -1,10 +1,8 @@
 import {
 	SortableContext,
-	useSortable,
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
@@ -36,43 +34,48 @@ import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
+import { DashboardSidebarCustomLane } from "./components/DashboardSidebarCustomLane";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
 import { DashboardSidebarHiddenProjects } from "./components/DashboardSidebarHiddenProjects";
 import { DashboardSidebarHoverCardOverlay } from "./components/DashboardSidebarHoverCardOverlay";
 import { DashboardSidebarLaneBody } from "./components/DashboardSidebarLaneBody";
 import { DashboardSidebarLaneList } from "./components/DashboardSidebarLaneList";
-import { DashboardSidebarProjectGroupHeader } from "./components/DashboardSidebarProjectGroupHeader";
-import { DashboardSidebarProjectSection } from "./components/DashboardSidebarProjectSection";
 import { DashboardSidebarSectionRenameProvider } from "./components/DashboardSidebarSectionRenameContext";
 import { DashboardSidebarSessionsSection } from "./components/DashboardSidebarSessionsSection";
 import { DashboardSidebarShellHeader } from "./components/DashboardSidebarShellHeader";
-import { DashboardSidebarUngroupedDropTarget } from "./components/DashboardSidebarUngroupedDropTarget";
 import { DashboardSidebarWorkspacesHeader } from "./components/DashboardSidebarWorkspacesHeader";
 import { useGettingStartedCard } from "./components/GettingStartedCard";
 import { useSetupScriptCard } from "./components/SetupScriptCard";
-import {
-	getBlockedDragProps,
-	useBlockedDragNotice,
-} from "./hooks/useBlockedDragNotice";
+import { SortableProjectItem } from "./components/SortableProjectItem";
+import { useBlockedDragNotice } from "./hooks/useBlockedDragNotice";
 import { useDashboardSidebarData } from "./hooks/useDashboardSidebarData";
 import { useDashboardSidebarShortcuts } from "./hooks/useDashboardSidebarShortcuts";
 import { useMigrateLegacySidebarFolders } from "./hooks/useMigrateLegacySidebarFolders";
-import { useDashboardSidebarDnd } from "./hooks/useSidebarDnd";
 import { DashboardSidebarActionsProvider } from "./providers/DashboardSidebarActionsProvider";
+import {
+	DashboardSidebarCustomLanesProvider,
+	useDashboardSidebarCustomLanes,
+	useSyncSidebarItemLookup,
+} from "./providers/DashboardSidebarCustomLanesProvider";
 import { DashboardSidebarDndProvider } from "./providers/DashboardSidebarDndProvider";
 import { DashboardSidebarHoverProvider } from "./providers/DashboardSidebarHoverProvider";
-import {
-	DashboardSidebarProjectGroupsProvider,
-	useDashboardSidebarProjectGroups,
-} from "./providers/DashboardSidebarProjectGroupsProvider";
 import { DashboardSidebarSelectionProvider } from "./providers/DashboardSidebarSelectionProvider";
 import {
 	DashboardSidebarWorkspaceStatusProvider,
 	type SidebarStatusWorkspaceRef,
 } from "./providers/DashboardSidebarWorkspaceStatusProvider";
-import type { DashboardSidebarProject } from "./types";
+import type {
+	DashboardSidebarCustomLane as CustomLane,
+	DashboardSidebarProject,
+	DashboardSidebarWorkspace,
+} from "./types";
 import { collectSelectableWorkspaceIds } from "./utils/collectSelectableWorkspaceIds";
+import {
+	projectItemKey,
+	withoutFiledWorkspaces,
+	workspaceItemKey,
+} from "./utils/customLanes";
 import {
 	filterDashboardSidebarHiddenProjects,
 	filterDashboardSidebarProjects,
@@ -81,84 +84,13 @@ import {
 	filterDashboardSidebarProjectsByHost,
 	matchesHostFilter,
 } from "./utils/filterDashboardSidebarProjectsByHost";
-import { orderProjectsByGroup } from "./utils/orderProjectsByGroup";
 import { getProjectChildrenWorkspaces } from "./utils/projectChildren";
+import { resolveCustomLanes } from "./utils/resolveCustomLanes";
 import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
 
 interface DashboardSidebarProps {
 	isCollapsed?: boolean;
 }
-
-interface SortableProjectWrapperProps {
-	project: DashboardSidebarProject;
-	isCollapsed: boolean;
-	isDragDisabled: boolean;
-	workspaceShortcutLabels: Map<string, string>;
-	onWorkspaceHover: (workspaceId: string) => void | Promise<void>;
-	onToggleCollapse: (projectId: string) => void;
-}
-
-const SortableProjectWrapper = memo(function SortableProjectWrapper({
-	project,
-	isCollapsed,
-	isDragDisabled,
-	workspaceShortcutLabels,
-	onWorkspaceHover,
-	onToggleCollapse,
-}: SortableProjectWrapperProps) {
-	const { activeType } = useDashboardSidebarDnd();
-	const {
-		attributes,
-		listeners,
-		setNodeRef,
-		transform,
-		transition,
-		isDragging,
-	} = useSortable({ id: project.id, disabled: isDragDisabled });
-	const isDraggingProject = activeType === "project";
-
-	// useSortable re-renders this wrapper on every pointer move of any drag in
-	// the sidebar's DndContext; the project section subtree is expensive, so
-	// keep it referentially stable while only the wrapper transform changes.
-	const section = useMemo(
-		() => (
-			<DashboardSidebarProjectSection
-				project={project}
-				isSidebarCollapsed={isCollapsed}
-				isDraggingProject={isDraggingProject}
-				workspaceShortcutLabels={workspaceShortcutLabels}
-				onWorkspaceHover={onWorkspaceHover}
-				onToggleCollapse={onToggleCollapse}
-				dragHandleListeners={listeners}
-				dragHandleAttributes={attributes}
-			/>
-		),
-		[
-			project,
-			isCollapsed,
-			isDraggingProject,
-			workspaceShortcutLabels,
-			onWorkspaceHover,
-			onToggleCollapse,
-			listeners,
-			attributes,
-		],
-	);
-
-	return (
-		<div
-			ref={setNodeRef}
-			style={{
-				transform: CSS.Translate.toString(transform),
-				transition,
-				opacity: isDragging ? 0.5 : undefined,
-			}}
-			{...getBlockedDragProps(isDragDisabled)}
-		>
-			{section}
-		</div>
-	);
-});
 
 const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	isCollapsed = false,
@@ -185,8 +117,11 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		setProjectHidden,
 		toggleSectionCollapsed,
 	} = useDashboardSidebarState();
-	const { groups: projectGroups, setProjectGroup } =
-		useDashboardSidebarProjectGroups();
+	const {
+		lanes: storedLanes,
+		laneIdByItemKey,
+		placeItems,
+	} = useDashboardSidebarCustomLanes();
 	const showHiddenProject = useCallback(
 		(projectId: string) => setProjectHidden(projectId, false),
 		[setProjectHidden],
@@ -243,13 +178,10 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 
 	const orderedGroups = useMemo(() => {
 		const byId = new Map(groups.map((g) => [g.id, g]));
-		return orderProjectsByGroup(
-			projectOrder
-				.map((id) => byId.get(id))
-				.filter((g): g is DashboardSidebarProject => g != null),
-			projectGroups,
-		);
-	}, [groups, projectOrder, projectGroups]);
+		return projectOrder
+			.map((id) => byId.get(id))
+			.filter((g): g is DashboardSidebarProject => g != null);
+	}, [groups, projectOrder]);
 
 	// Sort, then filter, as derived views: `orderedGroups` and the persisted
 	// tabOrder stay untouched, so Manual restores the drag order exactly.
@@ -260,9 +192,31 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				: sortDashboardSidebarProjects(orderedGroups, sortMode),
 		[sortMode, orderedGroups],
 	);
+	const isWorkspaceFiled = useCallback(
+		(workspaceId: string) => laneIdByItemKey.has(workspaceItemKey(workspaceId)),
+		[laneIdByItemKey],
+	);
+	// A workspace filed in a custom lane leaves its project's list.
+	const unfiledSortedGroups = useMemo(
+		() =>
+			sortedGroups.map((project) => {
+				const children = withoutFiledWorkspaces(
+					project.children,
+					isWorkspaceFiled,
+				);
+				return children === project.children
+					? project
+					: { ...project, children };
+			}),
+		[sortedGroups, isWorkspaceFiled],
+	);
+	const unfiledSessionChildren = useMemo(
+		() => withoutFiledWorkspaces(sessionChildren, isWorkspaceFiled),
+		[sessionChildren, isWorkspaceFiled],
+	);
 	const hostFilteredGroups = useMemo(
-		() => filterDashboardSidebarProjectsByHost(sortedGroups, hostFilter),
-		[sortedGroups, hostFilter],
+		() => filterDashboardSidebarProjectsByHost(unfiledSortedGroups, hostFilter),
+		[unfiledSortedGroups, hostFilter],
 	);
 	const displayedPinnedWorkspaces = useMemo(
 		() =>
@@ -275,12 +229,12 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	);
 	const displayedSessionWorkspaces = useMemo(
 		() =>
-			hostFilter === "all"
-				? sessionWorkspaces
-				: sessionWorkspaces.filter((workspace) =>
-						matchesHostFilter(workspace, hostFilter),
-					),
-		[sessionWorkspaces, hostFilter],
+			sessionWorkspaces.filter(
+				(workspace) =>
+					!isWorkspaceFiled(workspace.id) &&
+					(hostFilter === "all" || matchesHostFilter(workspace, hostFilter)),
+			),
+		[sessionWorkspaces, hostFilter, isWorkspaceFiled],
 	);
 	const displayedGroups = useMemo(
 		() =>
@@ -294,12 +248,86 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	);
 	const trimmedFilterQuery = projectFilterQuery.trim();
 	const isFilterActive = trimmedFilterQuery !== "" || hostFilter !== "all";
+	const customLanes = useMemo(() => {
+		const workspacesById = new Map<string, DashboardSidebarWorkspace>();
+		for (const project of groups) {
+			for (const workspace of getProjectChildrenWorkspaces(project.children)) {
+				workspacesById.set(workspace.id, workspace);
+			}
+		}
+		for (const workspace of getProjectChildrenWorkspaces(sessionChildren)) {
+			workspacesById.set(workspace.id, workspace);
+		}
+		const query = trimmedFilterQuery.toLowerCase();
+		const resolved = resolveCustomLanes({
+			lanes: storedLanes,
+			projectsById: new Map(
+				displayedGroups.map((project) => [project.id, project]),
+			),
+			workspacesById,
+			isWorkspaceShown: (workspace) =>
+				(hostFilter === "all" || matchesHostFilter(workspace, hostFilter)) &&
+				workspace.name.toLowerCase().includes(query),
+		});
+		// A filter shows matches only, so a lane with none is left out.
+		return isFilterActive
+			? resolved.filter((lane) => lane.items.length > 0)
+			: resolved;
+	}, [
+		storedLanes,
+		groups,
+		sessionChildren,
+		displayedGroups,
+		hostFilter,
+		trimmedFilterQuery,
+		isFilterActive,
+	]);
+	const unfiledProjects = useMemo(
+		() =>
+			displayedGroups.filter(
+				(project) => !laneIdByItemKey.has(projectItemKey(project.id)),
+			),
+		[displayedGroups, laneIdByItemKey],
+	);
+	useSyncSidebarItemLookup(
+		useMemo(() => {
+			const itemKeys = new Set<string>();
+			for (const project of groups) {
+				itemKeys.add(projectItemKey(project.id));
+				for (const workspace of getProjectChildrenWorkspaces(
+					project.children,
+				)) {
+					itemKeys.add(workspaceItemKey(workspace.id));
+				}
+			}
+			for (const project of hiddenProjects) {
+				itemKeys.add(projectItemKey(project.id));
+			}
+			for (const workspace of sessionWorkspaces) {
+				itemKeys.add(workspaceItemKey(workspace.id));
+			}
+			for (const workspace of pinnedWorkspaces) {
+				itemKeys.add(workspaceItemKey(workspace.id));
+			}
+			return {
+				itemKeys,
+				pinnedProjectIds: new Map(
+					pinnedWorkspaces.map((workspace) => [
+						workspace.id,
+						workspace.projectId,
+					]),
+				),
+			};
+		}, [groups, hiddenProjects, sessionWorkspaces, pinnedWorkspaces]),
+	);
 	const isHiddenProjectMatchShown =
 		trimmedFilterQuery !== "" &&
 		!workspacesListCollapsed &&
 		displayedHiddenProjects.length > 0;
 	const hasNoMatches =
-		displayedGroups.length === 0 && !isHiddenProjectMatchShown;
+		displayedGroups.length === 0 &&
+		customLanes.length === 0 &&
+		!isHiddenProjectMatchShown;
 	// The sort modes only reorder rows inside a project, so the project list
 	// is still the manual order and stays draggable; only a filter, which
 	// hides projects outright, makes a project drop unsafe to commit.
@@ -323,14 +351,12 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		sessionChildren,
 		{ revealCollapsed: !isFilterActive, pinnedWorkspaces },
 	);
-	const collapsedProjectGroupIds = useMemo(
+	const collapsedCustomLaneIds = useMemo(
 		() =>
 			new Set(
-				projectGroups
-					.filter((group) => group.isCollapsed)
-					.map((group) => group.id),
+				storedLanes.filter((lane) => lane.isCollapsed).map((lane) => lane.id),
 			),
-		[projectGroups],
+		[storedLanes],
 	);
 	const sessionsLaneCollapsed = useSidebarSectionsCollapseStore(
 		(s) => s.collapsed.sessions,
@@ -340,22 +366,28 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const selectableWorkspaceIds = useMemo(
 		() =>
 			collectSelectableWorkspaceIds([
-				...displayedGroups.map((project) => ({
-					isCollapsed:
-						(project.groupId === null
-							? workspacesListCollapsed
-							: collapsedProjectGroupIds.has(project.groupId)) ||
-						project.isCollapsed,
-					children: project.children,
-				})),
-				{ isCollapsed: sessionsLaneCollapsed, children: sessionChildren },
+				...displayedGroups.map((project) => {
+					const laneId = laneIdByItemKey.get(projectItemKey(project.id));
+					return {
+						isCollapsed:
+							(laneId === undefined
+								? workspacesListCollapsed
+								: collapsedCustomLaneIds.has(laneId)) || project.isCollapsed,
+						children: project.children,
+					};
+				}),
+				{
+					isCollapsed: sessionsLaneCollapsed,
+					children: unfiledSessionChildren,
+				},
 			]),
 		[
 			displayedGroups,
-			sessionChildren,
+			unfiledSessionChildren,
 			sessionsLaneCollapsed,
 			workspacesListCollapsed,
-			collapsedProjectGroupIds,
+			collapsedCustomLaneIds,
+			laneIdByItemKey,
 		],
 	);
 
@@ -446,99 +478,54 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	const hiringCard = useHiringCard({ surface: "v2" });
 
 	const handleReorderProjects = useCallback(
-		(
-			reordered: string[],
-			moved: { projectId: string; groupId: string | null },
-		) => {
-			const current = orderedGroups.find(
-				(project) => project.id === moved.projectId,
-			);
-			// The icon rail shows no section headers, so a drop there must not
-			// move a project to another section.
-			if (isCollapsed && current && current.groupId !== moved.groupId) return;
+		(reordered: string[]) => {
 			setProjectOrder(reordered);
 			reorderProjects(reordered);
-			setProjectGroup(moved.projectId, moved.groupId);
 		},
-		[reorderProjects, setProjectGroup, orderedGroups, isCollapsed],
+		[reorderProjects],
 	);
-
-	const ungroupedProjects = useMemo(
-		() => displayedGroups.filter((project) => project.groupId === null),
-		[displayedGroups],
-	);
-	// One sortable list per section: rows of one list never shift across the
-	// header of another, and a drop still resolves against every project.
-	const renderProjectList = (projects: DashboardSidebarProject[]) => (
-		<SortableContext
-			items={projects.map((project) => project.id)}
-			strategy={verticalListSortingStrategy}
-		>
-			{projects.map((project) => (
-				<SortableProjectWrapper
-					key={project.id}
-					project={project}
-					isCollapsed={isCollapsed}
-					isDragDisabled={isProjectDragDisabled}
-					workspaceShortcutLabels={workspaceShortcutLabels}
-					onWorkspaceHover={refreshWorkspacePullRequest}
-					onToggleCollapse={toggleProjectCollapsed}
-				/>
-			))}
-		</SortableContext>
-	);
-	const emptyProjectList = (
-		<div className="px-4 py-1 text-xs text-muted-foreground/70">
-			<Trans>No projects</Trans>
-		</div>
+	const renderCustomLane = (lane: CustomLane) => (
+		<DashboardSidebarCustomLane
+			lane={lane}
+			isSidebarCollapsed={isCollapsed}
+			isProjectDragDisabled={isProjectDragDisabled}
+			workspaceShortcutLabels={workspaceShortcutLabels}
+			onWorkspaceHover={refreshWorkspacePullRequest}
+			onToggleProjectCollapse={toggleProjectCollapsed}
+		/>
 	);
 
 	const projectsLane = (
 		<>
-			{!isCollapsed &&
-				projectGroups.map((group) => {
-					const projects = displayedGroups.filter(
-						(project) => project.groupId === group.id,
-					);
-					if (isFilterActive && projects.length === 0) return null;
-					return (
-						<div key={group.id} className="mb-3">
-							<DashboardSidebarProjectGroupHeader group={group} />
-							<DashboardSidebarLaneBody isCollapsed={group.isCollapsed}>
-								{renderProjectList(projects)}
-								{projects.length === 0 && emptyProjectList}
-							</DashboardSidebarLaneBody>
-						</div>
-					);
-				})}
 			{!isCollapsed && (
-				<DashboardSidebarBulkActions
-					projects={orderedGroups}
-					sessionChildren={sessionChildren}
-				>
-					<DashboardSidebarUngroupedDropTarget
-						disabled={projectGroups.length === 0}
-					>
-						<DashboardSidebarWorkspacesHeader
-							sortMode={sortMode}
-							onSortModeChange={setSidebarProjectSortMode}
-							hostFilter={isCloudEnabled ? hostFilter : null}
-							onHostFilterChange={setSidebarProjectHostFilter}
-							filterQuery={projectFilterQuery}
-							onFilterQueryChange={setProjectFilterQuery}
-						/>
-					</DashboardSidebarUngroupedDropTarget>
-				</DashboardSidebarBulkActions>
+				<DashboardSidebarWorkspacesHeader
+					sortMode={sortMode}
+					onSortModeChange={setSidebarProjectSortMode}
+					hostFilter={isCloudEnabled ? hostFilter : null}
+					onHostFilterChange={setSidebarProjectHostFilter}
+					filterQuery={projectFilterQuery}
+					onFilterQueryChange={setProjectFilterQuery}
+				/>
 			)}
 			<DashboardSidebarLaneBody
 				isCollapsed={!isCollapsed && workspacesListCollapsed}
 			>
-				{renderProjectList(isCollapsed ? displayedGroups : ungroupedProjects)}
-				{!isCollapsed &&
-					!isFilterActive &&
-					projectGroups.length > 0 &&
-					ungroupedProjects.length === 0 &&
-					emptyProjectList}
+				<SortableContext
+					items={unfiledProjects.map((project) => project.id)}
+					strategy={verticalListSortingStrategy}
+				>
+					{unfiledProjects.map((project) => (
+						<SortableProjectItem
+							key={project.id}
+							project={project}
+							isCollapsed={isCollapsed}
+							isDragDisabled={isProjectDragDisabled}
+							workspaceShortcutLabels={workspaceShortcutLabels}
+							onWorkspaceHover={refreshWorkspacePullRequest}
+							onToggleCollapse={toggleProjectCollapsed}
+						/>
+					))}
+				</SortableContext>
 				{!isCollapsed && (
 					<DashboardSidebarHiddenProjects
 						projects={displayedHiddenProjects}
@@ -560,26 +547,36 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		</>
 	);
 	const workspaceList = (
-		<DashboardSidebarLaneList
-			isCollapsed={isCollapsed}
-			isDragDisabled={isFilterActive}
-			pinnedWorkspaces={displayedPinnedWorkspaces}
-			hasProjects={displayedGroups.length > 0}
-			hasSessions={displayedSessionWorkspaces.length > 0}
-			projectsLane={projectsLane}
-			sessionsLane={
-				<DashboardSidebarSessionsSection
-					sessionWorkspaces={displayedSessionWorkspaces}
-					isCollapsed={isCollapsed}
-					workspaceShortcutLabels={workspaceShortcutLabels}
-					onWorkspaceHover={refreshWorkspacePullRequest}
-					onDeleteSection={deleteSection}
-					onRenameSection={renameSection}
-					onToggleSectionCollapse={toggleSectionCollapsed}
+		<>
+			{!isCollapsed && (
+				<DashboardSidebarBulkActions
+					projects={groups}
+					sessionChildren={sessionChildren}
 				/>
-			}
-			onWorkspaceHover={refreshWorkspacePullRequest}
-		/>
+			)}
+			<DashboardSidebarLaneList
+				isCollapsed={isCollapsed}
+				isDragDisabled={isFilterActive}
+				pinnedWorkspaces={displayedPinnedWorkspaces}
+				hasProjects={unfiledProjects.length > 0}
+				hasSessions={displayedSessionWorkspaces.length > 0}
+				customLanes={customLanes}
+				renderCustomLane={renderCustomLane}
+				projectsLane={projectsLane}
+				sessionsLane={
+					<DashboardSidebarSessionsSection
+						sessionWorkspaces={displayedSessionWorkspaces}
+						isCollapsed={isCollapsed}
+						workspaceShortcutLabels={workspaceShortcutLabels}
+						onWorkspaceHover={refreshWorkspacePullRequest}
+						onDeleteSection={deleteSection}
+						onRenameSection={renameSection}
+						onToggleSectionCollapse={toggleSectionCollapsed}
+					/>
+				}
+				onWorkspaceHover={refreshWorkspacePullRequest}
+			/>
+		</>
 	);
 	const cardSlot = (
 		<SidebarCardSlot
@@ -613,10 +610,12 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							<DashboardSidebarDndProvider
 								projects={displayedGroups}
 								pinnedWorkspaces={pinnedWorkspaces}
-								sessionChildren={sessionChildren}
+								sessionChildren={unfiledSessionChildren}
+								customLanes={customLanes}
 								isSidebarCollapsed={isCollapsed}
 								workspaceShortcutLabels={workspaceShortcutLabels}
 								onReorderProjects={handleReorderProjects}
+								onPlaceItems={placeItems}
 								isProjectDragDisabled={isProjectDragDisabled}
 								isChildDragDisabled={isChildDragDisabled}
 							>
@@ -733,9 +732,9 @@ export const DashboardSidebar = memo(function DashboardSidebar(
 ) {
 	return (
 		<DashboardSidebarActionsProvider>
-			<DashboardSidebarProjectGroupsProvider>
+			<DashboardSidebarCustomLanesProvider>
 				<DashboardSidebarContent {...props} />
-			</DashboardSidebarProjectGroupsProvider>
+			</DashboardSidebarCustomLanesProvider>
 		</DashboardSidebarActionsProvider>
 	);
 });

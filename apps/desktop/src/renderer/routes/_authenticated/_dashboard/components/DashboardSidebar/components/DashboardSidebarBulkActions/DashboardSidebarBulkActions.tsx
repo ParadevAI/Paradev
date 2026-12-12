@@ -8,7 +8,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { type ReactNode, useEffect, useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
 	LuArchive,
 	LuFolderInput,
@@ -34,13 +34,17 @@ import type {
 interface DashboardSidebarBulkActionsProps {
 	projects: DashboardSidebarProject[];
 	sessionChildren: DashboardSidebarProjectChild[];
-	children: ReactNode;
 }
+
+/**
+ * The toolbar of a multi-row selection. It lies over the top of the sidebar
+ * scroller and takes no height, so the rows under the pointer hold still
+ * when a selection starts in any lane.
+ */
 
 export function DashboardSidebarBulkActions({
 	projects,
 	sessionChildren,
-	children,
 }: DashboardSidebarBulkActionsProps) {
 	const { t } = useLingui();
 	const { clearSelection, selectedProjectId, selectWorkspaces } =
@@ -121,183 +125,179 @@ export function DashboardSidebarBulkActions({
 		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, [hasSelection, selectedProjectId, selectWorkspaces, workspacesById]);
 
+	if (!hasSelection) return null;
+
 	return (
-		<>
-			{selectedWorkspaces.length === 0 ? (
-				children
-			) : (
-				<div
-					role="toolbar"
-					aria-label={t({
-						message: "Selected workspace actions",
-					})}
-					// Sticky: the toolbar's natural slot (the Workspaces header) can be
-					// scrolled far out of view when selecting rows at the bottom of a
-					// long sidebar — pin it to the scroller top so the selection always
-					// has visible actions.
-					className="sticky top-0 z-10 flex h-7 w-full shrink-0 items-center gap-0.5 bg-background/85 pl-2 pr-2 backdrop-blur-sm"
-				>
+		// -mb-3 cancels the `mt-3 first:mt-0` the first lane gains once it is
+		// no longer the scroller's first child.
+		<div className="-mb-3 sticky top-0 z-10 h-0 w-full">
+			<div
+				role="toolbar"
+				aria-label={t({
+					message: "Selected workspace actions",
+				})}
+				className="absolute inset-x-0 top-0 flex h-7 items-center gap-0.5 bg-background/85 pl-2 pr-2 backdrop-blur-sm"
+			>
+				<Tooltip delayDuration={300}>
+					<TooltipTrigger asChild>
+						<button
+							type="button"
+							onClick={clearSelection}
+							className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
+							aria-label={t({
+								message: "Clear workspace selection",
+							})}
+						>
+							<LuX className="size-3.5" />
+						</button>
+					</TooltipTrigger>
+					<TooltipContent side="bottom">
+						<Trans>Clear selection (Esc)</Trans>
+					</TooltipContent>
+				</Tooltip>
+
+				<span className="min-w-0 flex-1 truncate pl-1 text-xs font-medium text-foreground">
+					<Plural
+						value={selectedWorkspaces.length}
+						one="# workspace"
+						other="# workspaces"
+					/>
+				</span>
+
+				<div className="mx-1 h-4 w-px bg-border" />
+				<Tooltip delayDuration={300}>
+					<TooltipTrigger asChild>
+						<button
+							type="button"
+							onClick={pinSelection}
+							className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
+							aria-label={t({
+								message: "Pin selected workspaces",
+							})}
+						>
+							<LuPin className="size-3.5" />
+						</button>
+					</TooltipTrigger>
+					<TooltipContent side="bottom">
+						<Trans>Pin</Trans>
+					</TooltipContent>
+				</Tooltip>
+
+				<DropdownMenu>
 					<Tooltip delayDuration={300}>
 						<TooltipTrigger asChild>
-							<button
-								type="button"
-								onClick={clearSelection}
-								className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
-								aria-label={t({
-									message: "Clear workspace selection",
-								})}
-							>
-								<LuX className="size-3.5" />
-							</button>
-						</TooltipTrigger>
-						<TooltipContent side="bottom">
-							<Trans>Clear selection (Esc)</Trans>
-						</TooltipContent>
-					</Tooltip>
-
-					<span className="min-w-0 flex-1 truncate pl-1 text-xs font-medium text-foreground">
-						<Plural
-							value={selectedWorkspaces.length}
-							one="# workspace"
-							other="# workspaces"
-						/>
-					</span>
-
-					<div className="mx-1 h-4 w-px bg-border" />
-					<Tooltip delayDuration={300}>
-						<TooltipTrigger asChild>
-							<button
-								type="button"
-								onClick={pinSelection}
-								className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
-								aria-label={t({
-									message: "Pin selected workspaces",
-								})}
-							>
-								<LuPin className="size-3.5" />
-							</button>
-						</TooltipTrigger>
-						<TooltipContent side="bottom">
-							<Trans>Pin</Trans>
-						</TooltipContent>
-					</Tooltip>
-
-					<DropdownMenu>
-						<Tooltip delayDuration={300}>
-							<TooltipTrigger asChild>
-								<DropdownMenuTrigger asChild>
-									<button
-										type="button"
-										className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
-										aria-label={t({
-											message: plural(selectedWorkspaces.length, {
-												one: "Move # selected workspace to a group",
-												other: "Move # selected workspaces to a group",
-											}),
-										})}
-									>
-										<LuFolderInput className="size-3.5" />
-									</button>
-								</DropdownMenuTrigger>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">
-								<Trans>Move to group</Trans>
-							</TooltipContent>
-						</Tooltip>
-						<DropdownMenuContent align="end" side="bottom" className="w-48">
-							{sections?.map((section) => (
-								<DropdownMenuItem
-									key={section.id}
-									onSelect={() => moveSelectionToSection(section.id)}
-								>
-									<span
-										className="size-2 shrink-0 rounded-full bg-muted-foreground/40"
-										style={
-											section.color
-												? { backgroundColor: section.color }
-												: undefined
-										}
-									/>
-									<span className="truncate">{section.name}</span>
-								</DropdownMenuItem>
-							))}
-							{sectionMenuState !== "populated" && (
-								<DropdownMenuItem disabled>
-									{sectionMenuState === "empty" ? (
-										<Trans>No groups yet</Trans>
-									) : (
-										<Trans>Loading groups…</Trans>
-									)}
-								</DropdownMenuItem>
-							)}
-							<DropdownMenuSeparator />
-							<DropdownMenuItem onSelect={createGroupFromSelection}>
-								<LuFolderPlus className="size-4" />
-								<Trans>Create new group</Trans>
-							</DropdownMenuItem>
-						</DropdownMenuContent>
-					</DropdownMenu>
-
-					<Tooltip delayDuration={300}>
-						<TooltipTrigger asChild>
-							<button
-								type="button"
-								disabled={groupedWorkspaceIds.length === 0}
-								onClick={ungroupSelection}
-								className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-35"
-								aria-label={t({
-									message: "Ungroup selected workspaces",
-								})}
-							>
-								<LuUngroup className="size-3.5" />
-							</button>
-						</TooltipTrigger>
-						<TooltipContent side="bottom">
-							<Trans>Ungroup</Trans>
-						</TooltipContent>
-					</Tooltip>
-
-					{deletableCount > 0 && (
-						<Tooltip delayDuration={300}>
-							<TooltipTrigger asChild>
+							<DropdownMenuTrigger asChild>
 								<button
 									type="button"
-									onClick={requestDelete}
-									className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-									aria-label={t({
-										message: "Delete selected workspaces",
-									})}
-								>
-									<LuTrash2 className="size-3.5" />
-								</button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">
-								<Trans>Delete</Trans>
-							</TooltipContent>
-						</Tooltip>
-					)}
-
-					{archivableCount > 0 && (
-						<Tooltip delayDuration={300}>
-							<TooltipTrigger asChild>
-								<button
-									type="button"
-									onClick={archiveSelection}
 									className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
 									aria-label={t({
-										message: "Archive selected cloud workspaces",
+										message: plural(selectedWorkspaces.length, {
+											one: "Move # selected workspace to a group",
+											other: "Move # selected workspaces to a group",
+										}),
 									})}
 								>
-									<LuArchive className="size-3.5" />
+									<LuFolderInput className="size-3.5" />
 								</button>
-							</TooltipTrigger>
-							<TooltipContent side="bottom">
-								<Trans>Archive</Trans>
-							</TooltipContent>
-						</Tooltip>
-					)}
-				</div>
-			)}
-		</>
+							</DropdownMenuTrigger>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">
+							<Trans>Move to group</Trans>
+						</TooltipContent>
+					</Tooltip>
+					<DropdownMenuContent align="end" side="bottom" className="w-48">
+						{sections?.map((section) => (
+							<DropdownMenuItem
+								key={section.id}
+								onSelect={() => moveSelectionToSection(section.id)}
+							>
+								<span
+									className="size-2 shrink-0 rounded-full bg-muted-foreground/40"
+									style={
+										section.color
+											? { backgroundColor: section.color }
+											: undefined
+									}
+								/>
+								<span className="truncate">{section.name}</span>
+							</DropdownMenuItem>
+						))}
+						{sectionMenuState !== "populated" && (
+							<DropdownMenuItem disabled>
+								{sectionMenuState === "empty" ? (
+									<Trans>No groups yet</Trans>
+								) : (
+									<Trans>Loading groups…</Trans>
+								)}
+							</DropdownMenuItem>
+						)}
+						<DropdownMenuSeparator />
+						<DropdownMenuItem onSelect={createGroupFromSelection}>
+							<LuFolderPlus className="size-4" />
+							<Trans>Create new group</Trans>
+						</DropdownMenuItem>
+					</DropdownMenuContent>
+				</DropdownMenu>
+
+				<Tooltip delayDuration={300}>
+					<TooltipTrigger asChild>
+						<button
+							type="button"
+							disabled={groupedWorkspaceIds.length === 0}
+							onClick={ungroupSelection}
+							className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-35"
+							aria-label={t({
+								message: "Ungroup selected workspaces",
+							})}
+						>
+							<LuUngroup className="size-3.5" />
+						</button>
+					</TooltipTrigger>
+					<TooltipContent side="bottom">
+						<Trans>Ungroup</Trans>
+					</TooltipContent>
+				</Tooltip>
+
+				{deletableCount > 0 && (
+					<Tooltip delayDuration={300}>
+						<TooltipTrigger asChild>
+							<button
+								type="button"
+								onClick={requestDelete}
+								className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+								aria-label={t({
+									message: "Delete selected workspaces",
+								})}
+							>
+								<LuTrash2 className="size-3.5" />
+							</button>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">
+							<Trans>Delete</Trans>
+						</TooltipContent>
+					</Tooltip>
+				)}
+
+				{archivableCount > 0 && (
+					<Tooltip delayDuration={300}>
+						<TooltipTrigger asChild>
+							<button
+								type="button"
+								onClick={archiveSelection}
+								className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
+								aria-label={t({
+									message: "Archive selected cloud workspaces",
+								})}
+							>
+								<LuArchive className="size-3.5" />
+							</button>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">
+							<Trans>Archive</Trans>
+						</TooltipContent>
+					</Tooltip>
+				)}
+			</div>
+		</div>
 	);
 }

@@ -8257,8 +8257,14 @@ msgstr "Керуйте робочими просторами, агентами �
 msgid "Drop files to attach"
 msgstr "Перетягніть файли сюди, щоб прикріпити"
 
+msgid "Drop here"
+msgstr "Відпустіть тут"
+
 msgid "Drop into {label}"
 msgstr "Перемістити в {label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Відпустіть тут проєкти, робочі простори або сеанси"
 
 msgid "Drop to attach"
 msgstr "Відпустіть, щоб прикріпити"
@@ -10292,9 +10298,6 @@ msgstr "Назва групи"
 msgid "Group new branches under a folder."
 msgstr "Групувати нові гілки в папці."
 
-msgid "Group projects however you like"
-msgstr "Групуйте проєкти як вам зручно"
-
 msgid "Grouping"
 msgstr "Групування"
 
@@ -10478,6 +10481,9 @@ msgstr "історія"
 
 msgid "History"
 msgstr "Історія"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Містить проєкти, робочі простори та сеанси"
 
 msgid "Home"
 msgstr "Головна"
@@ -15346,8 +15352,8 @@ msgstr "Необов'язково. Допомагає нам зрозуміти,
 msgid "Options"
 msgstr "Параметри"
 
-msgid "Options for {groupName}"
-msgstr "Параметри «{groupName}»"
+msgid "Options for {laneName}"
+msgstr "Параметри «{laneName}»"
 
 msgid "or paste .env contents in Key input"
 msgstr "або вставте вміст .env у поле «Ключ»"
@@ -17546,8 +17552,8 @@ msgstr "Прибрати вкладення"
 msgid "Remove filter"
 msgstr "Прибрати фільтр"
 
-msgid "Remove from {currentGroupName}"
-msgstr "Прибрати з «{currentGroupName}»"
+msgid "Remove from {currentLaneName}"
+msgstr "Прибрати з «{currentLaneName}»"
 
 msgid "Remove from favorites"
 msgstr "Прибрати з вибраного"
@@ -19535,6 +19541,9 @@ msgstr "Сеанси"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Сеанси · топ-{0} за вартістю"
+
+msgid "Sessions options"
+msgstr "Параметри сеансів"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

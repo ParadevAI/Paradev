@@ -37,7 +37,8 @@ import {
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { laneProjectIdForScope } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
 import {
-	SIDEBAR_LANES,
+	customLaneKey,
+	isSidebarLaneKey,
 	type SidebarLaneKey,
 	useSidebarLaneOrderStore,
 } from "renderer/stores/sidebar-lane-order";
@@ -47,15 +48,22 @@ import {
 } from "renderer/stores/workspace-creates";
 import { useDashboardSidebarSelection } from "../../providers/DashboardSidebarSelectionProvider";
 import type {
+	DashboardSidebarCustomLane,
 	DashboardSidebarPinnedWorkspace,
 	DashboardSidebarProject,
 	DashboardSidebarProjectChild,
 	DashboardSidebarSection,
 	DashboardSidebarWorkspace,
 } from "../../types";
+import {
+	type CustomLanePosition,
+	projectItemKey,
+	workspaceItemKey,
+} from "../../utils/customLanes";
 import { DRAG_ACTIVATION_DISTANCE_PX } from "./constants";
+import { laneRowPosition } from "./laneDrop";
 import { gatherBlockAtDrop, withoutFollowers } from "./multiDrag";
-import { crossGroupDropIndex } from "./projectDrop";
+import { crossListDropIndex } from "./projectDrop";
 import {
 	buildTopLevelUnits,
 	closestUnitCenter,
@@ -87,7 +95,8 @@ export const laneId = (lane: SidebarLaneKey) => `${LANE}${lane}`;
 const parseLaneId = (id: UniqueIdentifier): SidebarLaneKey | null => {
 	const s = String(id);
 	if (!s.startsWith(LANE)) return null;
-	return SIDEBAR_LANES.find((lane) => lane === s.slice(LANE.length)) ?? null;
+	const lane = s.slice(LANE.length);
+	return isSidebarLaneKey(lane) ? lane : null;
 };
 
 export function laneRectAfterTravel(
@@ -112,26 +121,35 @@ const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
 // ── Containers ───────────────────────────────────────────────────────
 //
 // Every workspace row lives in exactly one container: the top-level Pinned
-// section, the top-level Sessions section, or its project's list. All rows
-// share one DndContext so drags can cross the pin boundary; a container-level
-// "drop zone" droppable stands in for containers that have no rows to target.
+// section, the top-level Sessions section, a custom lane, or its project's
+// list. All rows share one DndContext so drags can cross the pin boundary; a
+// container-level "drop zone" droppable stands in for containers that have no
+// rows to target. A custom lane's list also holds the ids of its projects.
 
 export const PINNED_CONTAINER = "pinned";
 export const SESSIONS_CONTAINER = "sessions";
 
-const PROJECT_GROUP = "pgroup::";
-const UNGROUPED = "default";
-/** Drop target of a project section header; null is the default Projects list. */
-export const projectGroupDropId = (groupId: string | null) =>
-	`${PROJECT_GROUP}${groupId ?? UNGROUPED}`;
-const parseProjectGroupDropId = (
-	id: UniqueIdentifier,
-): { groupId: string | null } | null => {
+const CUSTOM_LANE_CONTAINER = "clane::";
+export const customLaneContainer = (laneId: string) =>
+	`${CUSTOM_LANE_CONTAINER}${laneId}`;
+const customLaneIdOfContainer = (container: string | undefined) =>
+	container?.startsWith(CUSTOM_LANE_CONTAINER)
+		? container.slice(CUSTOM_LANE_CONTAINER.length)
+		: null;
+
+const CUSTOM_LANE_HEADER = "claneheader::";
+/** Drop target of a custom lane's header: the item lands first in the lane. */
+export const customLaneHeaderDropId = (laneId: string) =>
+	`${CUSTOM_LANE_HEADER}${laneId}`;
+const parseCustomLaneHeaderDropId = (id: UniqueIdentifier) => {
 	const s = String(id);
-	if (!s.startsWith(PROJECT_GROUP)) return null;
-	const groupId = s.slice(PROJECT_GROUP.length);
-	return { groupId: groupId === UNGROUPED ? null : groupId };
+	return s.startsWith(CUSTOM_LANE_HEADER)
+		? s.slice(CUSTOM_LANE_HEADER.length)
+		: null;
 };
+
+/** Drop target of the Projects header: a dragged project leaves its custom lane. */
+export const PROJECTS_HEADER_DROP_ID = "projectsheader";
 
 export const dropZoneId = (container: string) => `${DROP_ZONE}${container}`;
 const parseDropZoneId = (id: UniqueIdentifier): string | null => {
@@ -143,6 +161,8 @@ interface SidebarDndItems {
 	pinned: UniqueIdentifier[];
 	sessions: UniqueIdentifier[];
 	byProject: Record<string, UniqueIdentifier[]>;
+	/** Custom lane id to its rows: workspace rows and project ids. */
+	byLane: Record<string, UniqueIdentifier[]>;
 	/**
 	 * Explicit section membership: flat workspace id → flat section id.
 	 * Membership is NOT positional — an ungrouped row may sit below a section
@@ -167,6 +187,9 @@ function buildContainerMap(
 	for (const [projectId, list] of Object.entries(items.byProject)) {
 		for (const id of list) map.set(id, projectId);
 	}
+	for (const [laneId, list] of Object.entries(items.byLane)) {
+		for (const id of list) map.set(id, customLaneContainer(laneId));
+	}
 	return map;
 }
 
@@ -176,6 +199,8 @@ function getContainerList(
 ): UniqueIdentifier[] {
 	if (container === PINNED_CONTAINER) return items.pinned;
 	if (container === SESSIONS_CONTAINER) return items.sessions;
+	const laneId = customLaneIdOfContainer(container);
+	if (laneId !== null) return items.byLane[laneId] ?? [];
 	return items.byProject[container] ?? [];
 }
 
@@ -186,6 +211,10 @@ function withContainerList(
 ): SidebarDndItems {
 	if (container === PINNED_CONTAINER) return { ...items, pinned: list };
 	if (container === SESSIONS_CONTAINER) return { ...items, sessions: list };
+	const laneId = customLaneIdOfContainer(container);
+	if (laneId !== null) {
+		return { ...items, byLane: { ...items.byLane, [laneId]: list } };
+	}
 	return {
 		...items,
 		byProject: { ...items.byProject, [container]: list },
@@ -210,7 +239,54 @@ function withoutFollowersInEveryContainer(
 				lift(list),
 			]),
 		),
+		byLane: Object.fromEntries(
+			Object.entries(items.byLane).map(([laneId, list]) => [
+				laneId,
+				lift(list),
+			]),
+		),
 	};
+}
+
+function withoutEverywhere(
+	items: SidebarDndItems,
+	ids: readonly UniqueIdentifier[],
+): SidebarDndItems {
+	const drop = (list: UniqueIdentifier[]) =>
+		list.some((id) => ids.includes(id))
+			? list.filter((id) => !ids.includes(id))
+			: list;
+	const dropEach = (lists: Record<string, UniqueIdentifier[]>) =>
+		Object.fromEntries(
+			Object.entries(lists).map(([key, list]) => [key, drop(list)]),
+		);
+	return {
+		...items,
+		pinned: drop(items.pinned),
+		sessions: drop(items.sessions),
+		byProject: dropEach(items.byProject),
+		byLane: dropEach(items.byLane),
+	};
+}
+
+const itemKeyOf = (id: UniqueIdentifier): string => {
+	const parsed = parseId(id);
+	return parsed?.type === "workspace"
+		? workspaceItemKey(parsed.realId)
+		: projectItemKey(String(id));
+};
+
+function buildLaneItems(
+	customLanes: DashboardSidebarCustomLane[],
+): Record<string, UniqueIdentifier[]> {
+	return Object.fromEntries(
+		customLanes.map((lane) => [
+			lane.id,
+			lane.items.map((item) =>
+				item.type === "project" ? item.project.id : wsId(item.workspace.id),
+			),
+		]),
+	);
 }
 
 // ── Measuring config ─────────────────────────────────────────────────
@@ -366,7 +442,7 @@ function parseFlatItems(
 type SidebarDndItemType = "lane" | "project" | "workspace" | "section";
 
 type SidebarDndActiveItem =
-	| { type: "lane"; lane: SidebarLaneKey }
+	| { type: "lane"; lane: SidebarLaneKey; customName: string | null }
 	| { type: "project"; project: DashboardSidebarProject }
 	| {
 			type: "workspace";
@@ -388,6 +464,7 @@ interface DashboardSidebarDndValue {
 	pinnedItems: UniqueIdentifier[];
 	sessionItems: UniqueIdentifier[];
 	projectItems: Record<string, UniqueIdentifier[]>;
+	laneItems: Record<string, UniqueIdentifier[]>;
 	/** Sorting strategy for a container's SortableContext (see the hook). */
 	getContainerSortingStrategy: (containerId: string) => SortingStrategy;
 	activeId: UniqueIdentifier | null;
@@ -465,13 +542,14 @@ interface UseSidebarDndOptions {
 	pinnedWorkspaces: DashboardSidebarPinnedWorkspace[];
 	/** The Sessions lane, shaped like a project's children (rows + folders). */
 	sessionChildren: DashboardSidebarProjectChild[];
-	/**
-	 * `moved` names the dragged project and the section it landed in, when the
-	 * drop resolved one: a project it was dropped over, or a section header.
-	 */
-	onReorderProjects: (
-		projectIds: string[],
-		moved: { projectId: string; groupId: string | null },
+	/** The custom lanes with the rows each one shows. */
+	customLanes: DashboardSidebarCustomLane[];
+	onReorderProjects: (projectIds: string[]) => void;
+	/** Files items in a custom lane, or takes them out of theirs when null. */
+	onPlaceItems: (
+		itemKeys: string[],
+		laneId: string | null,
+		position?: CustomLanePosition,
 	) => void;
 	/**
 	 * True while a filter hides projects: the rendered project list is a
@@ -480,6 +558,8 @@ interface UseSidebarDndOptions {
 	 * set this — a project stays draggable while its workspaces are sorted.
 	 */
 	projectDragDisabled?: boolean;
+	/** True when a drop must not change which custom lane a row is in. */
+	laneMovesDisabled?: boolean;
 	/**
 	 * True while a non-manual sort or an active filter means every project's
 	 * child list is a transformed view of the manual order. Committing a drop
@@ -495,7 +575,10 @@ export function useSidebarDnd({
 	projects,
 	pinnedWorkspaces,
 	sessionChildren,
+	customLanes,
 	onReorderProjects,
+	onPlaceItems,
+	laneMovesDisabled = false,
 	projectDragDisabled = false,
 	childDragDisabled = false,
 }: UseSidebarDndOptions) {
@@ -562,6 +645,7 @@ export function useSidebarDnd({
 		byProject: Object.fromEntries(
 			projects.map((project) => [project.id, buildFlatItems(project.children)]),
 		),
+		byLane: buildLaneItems(customLanes),
 		membership: buildMembership(projects, sessionChildren),
 	}));
 	// Drag handlers read AND write these refs synchronously: pointer events can
@@ -633,6 +717,9 @@ export function useSidebarDnd({
 					(project) => `${project.id}:${fingerprintChildren(project.children)}`,
 				)
 				.join(";"),
+			Object.entries(buildLaneItems(customLanes))
+				.map(([laneId, list]) => `${laneId}:${list.join("|")}`)
+				.join(";"),
 		].join("\n");
 		const plan = planExternalSync({
 			inFlight: hasInFlightRowWrite(
@@ -660,6 +747,7 @@ export function useSidebarDnd({
 						buildFlatItems(project.children),
 					]),
 				),
+				byLane: buildLaneItems(customLanes),
 				membership: buildMembership(projects, sessionChildren),
 			});
 		}
@@ -667,6 +755,7 @@ export function useSidebarDnd({
 		projects,
 		pinnedWorkspaces,
 		sessionChildren,
+		customLanes,
 		activeId,
 		commitDragItems,
 		workspaceTransactionsById,
@@ -690,8 +779,15 @@ export function useSidebarDnd({
 		};
 		collect(sessionChildren);
 		for (const project of projects) collect(project.children);
+		for (const lane of customLanes) {
+			for (const item of lane.items) {
+				if (item.type === "workspace") {
+					map.set(item.workspace.id, item.workspace);
+				}
+			}
+		}
 		return map;
-	}, [projects, pinnedWorkspaces, sessionChildren]);
+	}, [projects, pinnedWorkspaces, sessionChildren, customLanes]);
 
 	const sectionsById = useMemo(() => {
 		const map = new Map<string, DashboardSidebarSection>();
@@ -754,7 +850,10 @@ export function useSidebarDnd({
 		if (!activeId) return null;
 		if (activeType === "lane") {
 			const lane = parseLaneId(activeId);
-			return lane ? { type: "lane", lane } : null;
+			if (!lane) return null;
+			const customName =
+				customLanes.find(({ id }) => customLaneKey(id) === lane)?.name ?? null;
+			return { type: "lane", lane, customName };
 		}
 		if (activeType === "project") {
 			const project = projectsById.get(String(activeId));
@@ -781,6 +880,7 @@ export function useSidebarDnd({
 		workspacesById,
 		sectionsById,
 		dragBlock,
+		customLanes,
 	]);
 
 	const dragFollowerIds = useMemo(
@@ -885,6 +985,97 @@ export function useSidebarDnd({
 		});
 	}, []);
 
+	/** The custom lane a drop on `id` files into: its header, hint or a row. */
+	const laneTargetOf = useCallback(
+		(
+			id: UniqueIdentifier,
+		): {
+			laneId: string;
+			row: UniqueIdentifier | null;
+			atStart: boolean;
+		} | null => {
+			const headerLaneId = parseCustomLaneHeaderDropId(id);
+			if (headerLaneId !== null) {
+				return { laneId: headerLaneId, row: null, atStart: true };
+			}
+			const zoneLaneId = customLaneIdOfContainer(
+				parseDropZoneId(id) ?? undefined,
+			);
+			if (zoneLaneId !== null) {
+				return { laneId: zoneLaneId, row: null, atStart: false };
+			}
+			const rowLaneId = customLaneIdOfContainer(
+				containerByIdRef.current.get(id),
+			);
+			return rowLaneId === null
+				? null
+				: { laneId: rowLaneId, row: id, atStart: false };
+		},
+		[],
+	);
+
+	/**
+	 * Files the dragged rows in a custom lane. The model moves at once so the
+	 * rows do not return to where they came from while the write lands.
+	 */
+	const dropInLane = useCallback(
+		(
+			movedIds: readonly UniqueIdentifier[],
+			target: {
+				laneId: string;
+				row: UniqueIdentifier | null;
+				atStart: boolean;
+			},
+			event: Pick<DragEndEvent, "active" | "over">,
+		) => {
+			const current = itemsRef.current;
+			const list = current.byLane[target.laneId] ?? [];
+			let position: CustomLanePosition = target.atStart ? "start" : "end";
+			if (target.row !== null) {
+				if (movedIds.includes(target.row)) return false;
+				const dragged = event.active.rect.current.translated;
+				const side = laneRowPosition({
+					fromIndex: list.indexOf(event.active.id),
+					toIndex: list.indexOf(target.row),
+					isBelowTarget:
+						dragged != null &&
+						event.over != null &&
+						dragged.top + dragged.height / 2 >
+							event.over.rect.top + event.over.rect.height / 2,
+				});
+				position =
+					side === "after"
+						? { after: itemKeyOf(target.row) }
+						: { before: itemKeyOf(target.row) };
+			}
+			const rest = list.filter((id) => !movedIds.includes(id));
+			const anchorIndex = target.row === null ? -1 : rest.indexOf(target.row);
+			const index =
+				position === "start"
+					? 0
+					: anchorIndex === -1
+						? rest.length
+						: typeof position !== "string" && "after" in position
+							? anchorIndex + 1
+							: anchorIndex;
+			const lifted = withoutEverywhere(current, movedIds);
+			commitDragItems({
+				...lifted,
+				byLane: {
+					...lifted.byLane,
+					[target.laneId]: [
+						...rest.slice(0, index),
+						...movedIds,
+						...rest.slice(index),
+					],
+				},
+			});
+			onPlaceItems(movedIds.map(itemKeyOf), target.laneId, position);
+			return true;
+		},
+		[commitDragItems, onPlaceItems],
+	);
+
 	const collisionDetection = useCallback<CollisionDetection>(
 		(args) => {
 			const type = typeOf(args.active.id);
@@ -916,9 +1107,10 @@ export function useSidebarDnd({
 				return closestCenter({
 					...args,
 					droppableContainers: args.droppableContainers.filter(
-						(container) =>
-							projectIds.has(String(container.id)) ||
-							parseProjectGroupDropId(container.id) !== null,
+						({ id }) =>
+							projectIds.has(String(id)) ||
+							id === PROJECTS_HEADER_DROP_ID ||
+							laneTargetOf(id) !== null,
 					),
 				});
 			}
@@ -953,7 +1145,11 @@ export function useSidebarDnd({
 						const container =
 							parseDropZoneId(candidate.id) ??
 							containerByIdRef.current.get(candidate.id);
-						return container === PINNED_CONTAINER || container === home;
+						return (
+							container === PINNED_CONTAINER ||
+							container === home ||
+							laneTargetOf(candidate.id) !== null
+						);
 					},
 				);
 
@@ -961,10 +1157,13 @@ export function useSidebarDnd({
 					...args,
 					droppableContainers,
 				});
-				const collisions =
+				const hits =
 					pointerCollisions.length > 0
 						? pointerCollisions
 						: rectIntersection({ ...args, droppableContainers });
+				// A project in a custom lane wraps its own rows: the row wins.
+				const rowHits = hits.filter(({ id }) => !projectIds.has(String(id)));
+				const collisions = rowHits.length > 0 ? rowHits : hits;
 				const overId = getFirstCollision(collisions, "id");
 				if (overId != null) {
 					lastOverIdRef.current = overId;
@@ -978,7 +1177,7 @@ export function useSidebarDnd({
 
 			return closestCenter(args);
 		},
-		[typeOf, projectIds, workspacesById],
+		[typeOf, projectIds, workspacesById, laneTargetOf],
 	);
 
 	// ── Persistence ──────────────────────────────────────────────────
@@ -1091,7 +1290,9 @@ export function useSidebarDnd({
 			if (
 				!sourceContainer ||
 				!targetContainer ||
-				sourceContainer === targetContainer
+				sourceContainer === targetContainer ||
+				// A custom lane takes the row on drop, not while it hovers.
+				laneTargetOf(over.id) !== null
 			) {
 				return;
 			}
@@ -1132,7 +1333,7 @@ export function useSidebarDnd({
 			}
 			commitDragItems({ ...next, membership });
 		},
-		[typeOf, commitDragItems, freezeCollisionsForOneFrame],
+		[typeOf, commitDragItems, freezeCollisionsForOneFrame, laneTargetOf],
 	);
 
 	const onDragEnd = useCallback(
@@ -1159,57 +1360,75 @@ export function useSidebarDnd({
 				const lane = parseLaneId(active.id);
 				const target = parseLaneId(over.id);
 				if (lane && target && lane !== target) {
-					useSidebarLaneOrderStore.getState().moveLane(lane, target);
+					useSidebarLaneOrderStore.getState().moveLane(
+						lane,
+						target,
+						customLanes.map(({ id }) => customLaneKey(id)),
+					);
 				}
 				return;
 			}
 
+			const laneTarget = laneTargetOf(over.id);
+			if (laneMovesDisabled && type !== "section") {
+				const fromLane = customLaneIdOfContainer(
+					containerByIdRef.current.get(active.id),
+				);
+				if (fromLane !== (laneTarget?.laneId ?? null)) {
+					revert();
+					return;
+				}
+			}
+
 			if (type === "project") {
 				const projectId = String(active.id);
+				if (laneTarget) {
+					if (!dropInLane([active.id], laneTarget, { active, over })) revert();
+					return;
+				}
+				const wasInLane =
+					customLaneIdOfContainer(containerByIdRef.current.get(active.id)) !==
+					null;
+				const leaveLane = () => {
+					if (!wasInLane) return;
+					commitDragItems(withoutEverywhere(itemsRef.current, [active.id]));
+					onPlaceItems([projectItemKey(projectId)], null);
+				};
 				const order = projects.map((project) => project.id);
 				const oldIndex = order.indexOf(projectId);
 				if (oldIndex === -1) return;
-				const header = parseProjectGroupDropId(over.id);
-				if (header) {
-					// A header drop puts the project first in that section.
-					const firstInGroup = projects.findIndex(
-						(project) =>
-							project.id !== projectId && project.groupId === header.groupId,
+				if (over.id === PROJECTS_HEADER_DROP_ID) {
+					if (!wasInLane) return;
+					// A header drop puts the project first in the Projects lane.
+					const first = order.findIndex(
+						(id) => id !== projectId && !containerByIdRef.current.has(id),
 					);
-					onReorderProjects(
-						firstInGroup === -1
-							? order
-							: arrayMove(
-									order,
-									oldIndex,
-									firstInGroup > oldIndex ? firstInGroup - 1 : firstInGroup,
-								),
-						{ projectId, groupId: header.groupId },
-					);
+					leaveLane();
+					if (first !== -1) {
+						onReorderProjects(
+							arrayMove(order, oldIndex, first > oldIndex ? first - 1 : first),
+						);
+					}
 					return;
 				}
 				if (active.id !== over.id && projectIds.has(String(over.id))) {
 					const newIndex = order.indexOf(String(over.id));
-					if (newIndex !== -1) {
-						const groupId = projects[newIndex]?.groupId ?? null;
-						const isSameGroup =
-							(projects[oldIndex]?.groupId ?? null) === groupId;
-						const dragged = active.rect.current.translated;
-						const isBelowTarget =
-							dragged !== null &&
-							dragged.top + dragged.height / 2 >
-								over.rect.top + over.rect.height / 2;
-						onReorderProjects(
-							arrayMove(
-								order,
-								oldIndex,
-								isSameGroup
-									? newIndex
-									: crossGroupDropIndex({ oldIndex, newIndex, isBelowTarget }),
-							),
-							{ projectId, groupId },
-						);
-					}
+					if (newIndex === -1) return;
+					const dragged = active.rect.current.translated;
+					const isBelowTarget =
+						dragged !== null &&
+						dragged.top + dragged.height / 2 >
+							over.rect.top + over.rect.height / 2;
+					leaveLane();
+					onReorderProjects(
+						arrayMove(
+							order,
+							oldIndex,
+							wasInLane
+								? crossListDropIndex({ oldIndex, newIndex, isBelowTarget })
+								: newIndex,
+						),
+					);
 				}
 				return;
 			}
@@ -1260,6 +1479,14 @@ export function useSidebarDnd({
 
 				const isBlockDrag = block.length > 0;
 				const movedIds = isBlockDrag ? block : [active.id];
+				if (laneTarget) {
+					if (dropInLane(movedIds, laneTarget, { active, over })) {
+						if (isBlockDrag) clearSelection();
+					} else {
+						revert();
+					}
+					return;
+				}
 				let targetList: UniqueIdentifier[];
 				// Followers leave their slots first, so the landing spot and its
 				// group are read without them.
@@ -1352,6 +1579,11 @@ export function useSidebarDnd({
 						targetList,
 						membership,
 					);
+					// A row dropped in its home list leaves its custom lane; a
+					// pinned row keeps its place there for when the pin goes.
+					if (targetContainer !== PINNED_CONTAINER) {
+						onPlaceItems(movedIds.map(itemKeyOf), null);
+					}
 				}
 			}
 		},
@@ -1359,7 +1591,13 @@ export function useSidebarDnd({
 			typeOf,
 			projects,
 			projectIds,
+			customLanes,
 			onReorderProjects,
+			onPlaceItems,
+			laneTargetOf,
+			laneMovesDisabled,
+			dropInLane,
+			clearSelection,
 			commitContainerToDb,
 			persistWorkspaceDrop,
 			commitDragItems,
@@ -1405,6 +1643,7 @@ export function useSidebarDnd({
 			pinnedItems: items.pinned,
 			sessionItems: items.sessions,
 			projectItems: items.byProject,
+			laneItems: items.byLane,
 			getContainerSortingStrategy,
 			activeId,
 			activeType,

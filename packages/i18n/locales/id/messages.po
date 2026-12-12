@@ -8263,8 +8263,14 @@ msgstr "Kendalikan workspace, agen, dan sesi secara terprogram dari skrip, CI, a
 msgid "Drop files to attach"
 msgstr "Lepas file untuk melampirkan"
 
+msgid "Drop here"
+msgstr "Lepas di sini"
+
 msgid "Drop into {label}"
 msgstr "Lepas ke {label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Lepas proyek, workspace, atau sesi di sini"
 
 msgid "Drop to attach"
 msgstr "Lepas untuk melampirkan"
@@ -10298,9 +10304,6 @@ msgstr "Nama grup"
 msgid "Group new branches under a folder."
 msgstr "Kelompokkan branch baru di bawah satu folder."
 
-msgid "Group projects however you like"
-msgstr "Kelompokkan proyek sesuka Anda"
-
 msgid "Grouping"
 msgstr "Pengelompokan"
 
@@ -10484,6 +10487,9 @@ msgstr "riwayat"
 
 msgid "History"
 msgstr "Riwayat"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Berisi proyek, workspace, dan sesi"
 
 msgid "Home"
 msgstr "Beranda"
@@ -15352,8 +15358,8 @@ msgstr "Opsional. Membantu kami mengetahui apa yang berhasil."
 msgid "Options"
 msgstr "Opsi"
 
-msgid "Options for {groupName}"
-msgstr "Opsi untuk {groupName}"
+msgid "Options for {laneName}"
+msgstr "Opsi untuk {laneName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "atau tempel isi .env di kolom Kunci"
@@ -17552,8 +17558,8 @@ msgstr "Hapus lampiran"
 msgid "Remove filter"
 msgstr "Hapus filter"
 
-msgid "Remove from {currentGroupName}"
-msgstr "Hapus dari {currentGroupName}"
+msgid "Remove from {currentLaneName}"
+msgstr "Hapus dari {currentLaneName}"
 
 msgid "Remove from favorites"
 msgstr "Hapus dari favorit"
@@ -19541,6 +19547,9 @@ msgstr "Sesi"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Sesi · {0} teratas menurut biaya"
+
+msgid "Sessions options"
+msgstr "Opsi sesi"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

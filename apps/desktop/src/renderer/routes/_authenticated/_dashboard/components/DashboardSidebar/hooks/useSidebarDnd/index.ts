@@ -1,9 +1,11 @@
 export {
+	customLaneContainer,
+	customLaneHeaderDropId,
 	dropZoneId,
 	laneId,
 	PINNED_CONTAINER,
+	PROJECTS_HEADER_DROP_ID,
 	parseId,
-	projectGroupDropId,
 	SESSIONS_CONTAINER,
 	SidebarDndContextProvider,
 	useDashboardSidebarDnd,

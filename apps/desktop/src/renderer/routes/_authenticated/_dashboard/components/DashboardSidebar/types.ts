@@ -132,14 +132,24 @@ export interface DashboardSidebarProject {
 	createdAt: Date;
 	updatedAt: Date;
 	isCollapsed: boolean;
-	/** The user-made sidebar section holding the project; null for the default list. */
-	groupId: string | null;
 	children: DashboardSidebarProjectChild[];
 	/**
 	 * A `cloud-repo` project stands in for a GitHub repo that no host has a
 	 * checkout of; it exists only to hold that repo's cloud workspaces.
 	 */
 	kind?: "cloud-repo";
+}
+
+export type DashboardSidebarCustomLaneItem =
+	| { type: "project"; project: DashboardSidebarProject }
+	| { type: "workspace"; workspace: DashboardSidebarWorkspace };
+
+/** A user-made lane ("Section" in the UI) with the rows it shows, in order. */
+export interface DashboardSidebarCustomLane {
+	id: string;
+	name: string;
+	isCollapsed: boolean;
+	items: DashboardSidebarCustomLaneItem[];
 }
 
 export type DashboardSidebarGithubHoldReason =

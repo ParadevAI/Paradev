@@ -28,6 +28,7 @@ import type {
 	WorkspaceMoveDirection,
 } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 import { useDashboardSidebarHoverActions } from "../../../../providers/DashboardSidebarHoverProvider";
+
 import { MoveToGroupItems } from "./components/MoveToGroupItems";
 
 interface DashboardSidebarWorkspaceContextMenuProps
@@ -46,6 +47,8 @@ interface DashboardSidebarWorkspaceContextMenuProps
 	renderEnvironmentItems?: (
 		runAfterClose: (action: () => void) => void,
 	) => React.ReactNode;
+	/** The "Section" submenu that files the row in a custom lane. */
+	customLaneItems?: React.ReactNode;
 	onCreateSection: () => void;
 	onMoveToSection: (sectionId: string | null) => void;
 	children: React.ReactNode;
@@ -59,6 +62,7 @@ export function DashboardSidebarWorkspaceContextMenu({
 	isCloudWorkspace = false,
 	showDeleteHotkey = false,
 	renderEnvironmentItems,
+	customLaneItems,
 	onCreateSection,
 	onMoveToSection,
 	onRename,
@@ -132,6 +136,12 @@ export function DashboardSidebarWorkspaceContextMenu({
 											<Trans>Ungroup</Trans>
 										</ContextMenuItem>
 									)}
+								</>
+							)}
+							{customLaneItems && (
+								<>
+									{(isPinned || !canJoinGroup) && <ContextMenuSeparator />}
+									{customLaneItems}
 								</>
 							)}
 							{renderEnvironmentItems?.(runAfterClose)}

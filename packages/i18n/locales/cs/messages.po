@@ -8263,8 +8263,14 @@ msgstr "Řiďte pracovní prostory, agenty a relace programově ze skriptů, CI 
 msgid "Drop files to attach"
 msgstr "Přetažením přiložte soubory"
 
+msgid "Drop here"
+msgstr "Přetáhněte sem"
+
 msgid "Drop into {label}"
 msgstr "Přetáhněte do {label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Přetáhněte sem projekty, pracovní prostory nebo relace"
 
 msgid "Drop to attach"
 msgstr "Přetažením přiložíte"
@@ -10298,9 +10304,6 @@ msgstr "Název skupiny"
 msgid "Group new branches under a folder."
 msgstr "Seskupit nové větve pod složku."
 
-msgid "Group projects however you like"
-msgstr "Seskupte projekty podle sebe"
-
 msgid "Grouping"
 msgstr "Seskupení"
 
@@ -10484,6 +10487,9 @@ msgstr "historie"
 
 msgid "History"
 msgstr "Historie"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Obsahuje projekty, pracovní prostory a relace"
 
 msgid "Home"
 msgstr "Domů"
@@ -15352,8 +15358,8 @@ msgstr "Nepovinné. Pomůže nám zjistit, co funguje."
 msgid "Options"
 msgstr "Možnosti"
 
-msgid "Options for {groupName}"
-msgstr "Možnosti pro {groupName}"
+msgid "Options for {laneName}"
+msgstr "Možnosti pro {laneName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "nebo vložte obsah souboru .env do pole Klíč"
@@ -17552,8 +17558,8 @@ msgstr "Odebrat přílohu"
 msgid "Remove filter"
 msgstr "Odebrat filtr"
 
-msgid "Remove from {currentGroupName}"
-msgstr "Odebrat z {currentGroupName}"
+msgid "Remove from {currentLaneName}"
+msgstr "Odebrat z {currentLaneName}"
 
 msgid "Remove from favorites"
 msgstr "Odebrat z oblíbených"
@@ -19541,6 +19547,9 @@ msgstr "Relace"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Relace · top {0} podle nákladů"
+
+msgid "Sessions options"
+msgstr "Možnosti relací"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

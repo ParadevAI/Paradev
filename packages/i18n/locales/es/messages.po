@@ -8263,8 +8263,14 @@ msgstr "Controla espacios de trabajo, agentes y sesiones mediante scripts, CI o 
 msgid "Drop files to attach"
 msgstr "Soltar archivos para adjuntar"
 
+msgid "Drop here"
+msgstr "Suelta aquí"
+
 msgid "Drop into {label}"
 msgstr "Soltar en {label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Suelta aquí proyectos, espacios de trabajo o sesiones"
 
 msgid "Drop to attach"
 msgstr "Soltar para adjuntar"
@@ -10298,9 +10304,6 @@ msgstr "Nombre del grupo"
 msgid "Group new branches under a folder."
 msgstr "Agrupa las ramas nuevas dentro de una carpeta."
 
-msgid "Group projects however you like"
-msgstr "Agrupa los proyectos como quieras"
-
 msgid "Grouping"
 msgstr "Agrupación"
 
@@ -10484,6 +10487,9 @@ msgstr "historial"
 
 msgid "History"
 msgstr "Historial"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Contiene proyectos, espacios de trabajo y sesiones"
 
 msgid "Home"
 msgstr "Inicio"
@@ -15352,8 +15358,8 @@ msgstr "Opcional. Nos ayuda a saber qué funciona."
 msgid "Options"
 msgstr "Opciones"
 
-msgid "Options for {groupName}"
-msgstr "Opciones de {groupName}"
+msgid "Options for {laneName}"
+msgstr "Opciones de {laneName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "o pega el contenido de un .env en el campo Clave"
@@ -17552,8 +17558,8 @@ msgstr "Quitar adjunto"
 msgid "Remove filter"
 msgstr "Quitar filtro"
 
-msgid "Remove from {currentGroupName}"
-msgstr "Quitar de {currentGroupName}"
+msgid "Remove from {currentLaneName}"
+msgstr "Quitar de {currentLaneName}"
 
 msgid "Remove from favorites"
 msgstr "Quitar de favoritos"
@@ -19541,6 +19547,9 @@ msgstr "Sesiones"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Sesiones · las {0} de mayor coste"
+
+msgid "Sessions options"
+msgstr "Opciones de sesiones"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

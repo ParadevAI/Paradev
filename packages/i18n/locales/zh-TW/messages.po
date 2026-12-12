@@ -8263,8 +8263,14 @@ msgstr "從指令碼、CI或你自己的工具以程式設計方式驅動工作�
 msgid "Drop files to attach"
 msgstr "拖放檔案以新增附件"
 
+msgid "Drop here"
+msgstr "拖放到此處"
+
 msgid "Drop into {label}"
 msgstr "拖放到{label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "將專案、工作區或會話拖放到此處"
 
 msgid "Drop to attach"
 msgstr "拖放以新增附件"
@@ -10298,9 +10304,6 @@ msgstr "群組名稱"
 msgid "Group new branches under a folder."
 msgstr "將新分支歸入一個資料夾。"
 
-msgid "Group projects however you like"
-msgstr "依你喜歡的方式將專案分組"
-
 msgid "Grouping"
 msgstr "分組"
 
@@ -10484,6 +10487,9 @@ msgstr "歷史"
 
 msgid "History"
 msgstr "歷史"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "可容納專案、工作區和會話"
 
 msgid "Home"
 msgstr "首頁"
@@ -15352,8 +15358,8 @@ msgstr "選填。幫助我們了解哪些管道有效。"
 msgid "Options"
 msgstr "選項"
 
-msgid "Options for {groupName}"
-msgstr "{groupName} 的選項"
+msgid "Options for {laneName}"
+msgstr "{laneName} 的選項"
 
 msgid "or paste .env contents in Key input"
 msgstr "或將 .env 內容貼到鍵輸入欄"
@@ -17552,8 +17558,8 @@ msgstr "移除附件"
 msgid "Remove filter"
 msgstr "移除篩選條件"
 
-msgid "Remove from {currentGroupName}"
-msgstr "從 {currentGroupName} 移除"
+msgid "Remove from {currentLaneName}"
+msgstr "從 {currentLaneName} 移除"
 
 msgid "Remove from favorites"
 msgstr "從最愛移除"
@@ -19541,6 +19547,9 @@ msgstr "會話"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "會話 · 按費用排名前{0}"
+
+msgid "Sessions options"
+msgstr "會話選項"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

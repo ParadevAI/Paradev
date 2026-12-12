@@ -41,16 +41,21 @@ export const dashboardSidebarProjectSchema = z.object({
 	isHidden: z.boolean().default(false),
 	tabOrder: z.number().int().default(0),
 	defaultOpenInApp: z.string().nullable().default(null),
+	// Written by builds where a custom lane held projects only. Read once to
+	// fill the lane's `itemKeys`, then cleared.
 	groupId: z.string().nullable().default(null),
 });
 
-const sidebarProjectGroupSchema = z.object({
+const sidebarCustomLaneSchema = z.object({
 	id: z.string().min(1),
 	name: z.string().trim().min(1),
 	isCollapsed: z.boolean().default(false),
+	// Absent on rows from builds that kept membership in the project row's `groupId`.
+	itemKeys: z.array(z.string()).optional(),
 });
-export type SidebarProjectGroup = z.infer<typeof sidebarProjectGroupSchema>;
-export const SIDEBAR_PROJECT_GROUP_LIMIT = 50;
+export type StoredSidebarCustomLane = z.infer<typeof sidebarCustomLaneSchema>;
+export const SIDEBAR_CUSTOM_LANE_LIMIT = 50;
+export const SIDEBAR_CUSTOM_LANE_ITEM_LIMIT = 500;
 
 const paneWorkspaceStateSchema = z.custom<WorkspaceState<unknown>>();
 
@@ -545,7 +550,9 @@ export const userPreferencesSchema = z.object({
 	// grouping without untagging anyone). Bounded by tags a user has ever
 	// hidden; entries for tags no longer in use are harmless and cheap.
 	hiddenTagFolders: z.record(z.string(), z.array(z.string())).default({}),
-	sidebarProjectGroups: z.array(sidebarProjectGroupSchema).default([]),
+	// The user-made sidebar lanes. The field keeps the name it had when a
+	// lane held projects only, so stored rows parse unchanged.
+	sidebarProjectGroups: z.array(sidebarCustomLaneSchema).default([]),
 });
 
 // The fixed set of built-in preset ids. Consumers derive their id constants
