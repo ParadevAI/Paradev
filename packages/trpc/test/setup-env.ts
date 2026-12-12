@@ -23,10 +23,12 @@ process.env.AGENT_SESSION_SECRET ??=
 process.env.AGENT_TURN_SIGNING_SECRET ??=
 	"test-agent-turn-signing-secret-placeholder-0";
 process.env.SAZABI_OTLP_URL_SANDBOX ??= "https://otlp.intake.sazabi.invalid";
-process.env.USERCONTENT_TOKEN_SECRET ??= "test-usercontent-token-secret-placeholder";
+process.env.USERCONTENT_TOKEN_SECRET ??=
+	"test-usercontent-token-secret-placeholder";
 process.env.QSTASH_TOKEN ??= "qstash_placeholder";
 process.env.NEXT_PUBLIC_WEB_URL ??= "https://app.superset.test";
 process.env.USERCONTENT_URL ??= "https://usercontent.superset.test";
+process.env.MEDIA_URL ??= "https://media.superset.test";
 process.env.R2_ENDPOINT ??= "https://r2.superset.test";
 process.env.R2_ACCESS_KEY_ID ??= "r2_placeholder";
 process.env.R2_SECRET_ACCESS_KEY ??= "r2_secret_placeholder";
