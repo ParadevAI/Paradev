@@ -1,1 +1,6 @@
-export { chatStart, releaseChatStart, startChat } from "./chatStarts";
+export {
+	chatStart,
+	releaseChatStart,
+	startChat,
+	startOutlived,
+} from "./chatStarts";

@@ -13,12 +13,15 @@ export function startChat(
 	{
 		wait,
 		now = Date.now,
+		startedAt = now(),
 	}: {
 		wait?: Parameters<typeof createWhenReachable>[0]["wait"];
 		now?: () => number;
+		/** When the user first asked for the chat; the limit counts from there. */
+		startedAt?: number;
 	} = {},
 ): Promise<string> {
-	const deadline = now() + CHAT_START_LIMIT_MS;
+	const deadline = startedAt + CHAT_START_LIMIT_MS;
 	const started = createWhenReachable({
 		attempt: create,
 		isReachableFailure: (error) =>
@@ -30,6 +33,11 @@ export function startChat(
 	const settle = () => settled.add(terminalId);
 	started.then(settle, settle);
 	return started;
+}
+
+/** A start this old is past its limit: it fails instead of trying again. */
+export function startOutlived(startedAt: number, now: number): boolean {
+	return now - startedAt >= CHAT_START_LIMIT_MS;
 }
 
 export function chatStart(terminalId: string): Promise<string> | null {

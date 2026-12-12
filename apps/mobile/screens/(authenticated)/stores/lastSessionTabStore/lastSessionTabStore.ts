@@ -5,7 +5,9 @@ import {
 	type LaunchTabs,
 	rememberLaunch,
 	rememberSession,
+	type StoredLaunch,
 	settleLaunch,
+	withoutBareLaunches,
 } from "./utils/launchTab";
 import type { SessionTabKind } from "./utils/rememberTab";
 
@@ -32,7 +34,7 @@ interface LastSessionTabStore extends LaunchTabs {
 		terminalId: string,
 		kind: SessionTabKind | null,
 	) => void;
-	setLaunchTab: (workspaceId: string, launchId: string) => void;
+	setLaunchTab: (workspaceId: string, launch: StoredLaunch) => void;
 	launchSettled: (
 		workspaceId: string,
 		launchId: string,
@@ -58,14 +60,9 @@ export const useLastSessionTabStore = create<LastSessionTabStore>()(
 					),
 				);
 			},
-			setLaunchTab: (workspaceId, launchId) => {
+			setLaunchTab: (workspaceId, launch) => {
 				set((state) =>
-					rememberLaunch(
-						state,
-						workspaceId,
-						launchId,
-						MAX_REMEMBERED_WORKSPACES,
-					),
+					rememberLaunch(state, workspaceId, launch, MAX_REMEMBERED_WORKSPACES),
 				);
 			},
 			launchSettled: (workspaceId, launchId, sessionId) => {
@@ -75,6 +72,13 @@ export const useLastSessionTabStore = create<LastSessionTabStore>()(
 		{
 			name: "last-session-tab-v1",
 			storage: createJSONStorage(() => AsyncStorage),
+			version: 1,
+			migrate: (persisted, version) =>
+				version < 1
+					? withoutBareLaunches(
+							persisted as Parameters<typeof withoutBareLaunches>[0],
+						)
+					: (persisted as LaunchTabs),
 			partialize: ({ tabByWorkspace, kindByWorkspace, launchByWorkspace }) => ({
 				tabByWorkspace,
 				kindByWorkspace,

@@ -4,6 +4,7 @@ import {
 	chatStart,
 	releaseChatStart,
 	startChat,
+	startOutlived,
 } from "./chatStarts";
 
 const immediate = (callback: () => void, delayMs: number) => {
@@ -84,4 +85,9 @@ test("a start its screen leaves keeps running, and is forgotten once it settles"
 	expect(await started).toBe("session-4");
 	releaseChatStart("terminal-4");
 	expect(chatStart("terminal-4")).toBeNull();
+});
+
+test("a launch left mid-start fails on reopen once its limit has passed since the first tap", () => {
+	expect(startOutlived(1_000, 1_000 + CHAT_START_LIMIT_MS - 1)).toBe(false);
+	expect(startOutlived(1_000, 1_000 + CHAT_START_LIMIT_MS)).toBe(true);
 });
