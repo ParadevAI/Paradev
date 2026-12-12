@@ -413,6 +413,22 @@ jobs:
       - name: Migrate
         run: cat packages/db/drizzle/*.sql | psql "$DATABASE_URL_UNPOOLED" --single-transaction -v ON_ERROR_STOP=1 -q
 
+      - name: Probe query latency (temporary)
+        working-directory: packages/trpc
+        run: |
+          cat > probe.ts <<'PROBE'
+          import { sql } from "drizzle-orm";
+          const { db, dbWs } = await import("@superset/db/client");
+          for (const [label, client] of [["http", db], ["ws", dbWs]] as const) {
+            await client.execute(sql`select 1`);
+            const started = performance.now();
+            for (let i = 0; i < 50; i++) await client.execute(sql`select 1`);
+            console.log(label, ((performance.now() - started) / 50).toFixed(1), "ms per query");
+          }
+          await dbWs.$client.end();
+          PROBE
+          bun --preload ./test/setup-env.ts probe.ts
+
       - name: Database integration
         working-directory: packages/trpc
         run: bun run test:integration

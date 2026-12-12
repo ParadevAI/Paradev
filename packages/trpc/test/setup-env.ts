@@ -25,3 +25,5 @@ process.env.AGENT_TURN_SIGNING_SECRET ??=
 process.env.SAZABI_OTLP_URL_SANDBOX ??= "https://otlp.intake.sazabi.invalid";
 process.env.USERCONTENT_TOKEN_SECRET ??= "test-usercontent-token-secret-placeholder";
 process.env.QSTASH_TOKEN ??= "qstash_placeholder";
+process.env.NEXT_PUBLIC_WEB_URL ??= "https://app.superset.test";
+process.env.USERCONTENT_URL ??= "https://usercontent.superset.test";
