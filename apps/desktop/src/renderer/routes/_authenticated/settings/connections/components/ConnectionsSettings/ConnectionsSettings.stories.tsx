@@ -21,7 +21,11 @@ const meta = {
 	},
 	decorators: [
 		(Story, { parameters }) => (
-			<StoryCloudTrpcProvider answers={parameters.cloud as StoryCloudAnswers}>
+			<StoryCloudTrpcProvider
+				answers={
+					parameters.cloudPending ? {} : (parameters.cloud as StoryCloudAnswers)
+				}
+			>
 				<Story />
 			</StoryCloudTrpcProvider>
 		),
@@ -70,7 +74,7 @@ export const NotAvailableOnServer: Story = {
 };
 
 export const Loading: Story = {
-	parameters: { cloud: {} },
+	parameters: { cloudPending: true },
 	play: async ({ canvasElement }) => {
 		await expect(
 			within(canvasElement).getByRole("button", { name: "Connect" }),

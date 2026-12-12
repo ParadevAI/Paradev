@@ -162,12 +162,12 @@ export function PluginSources() {
 										{source.repo}
 									</div>
 									<div className="mt-0.5 flex min-w-0 text-xs text-muted-foreground">
-										<span className="truncate">
+										<span className="min-w-0 shrink-[9999] truncate">
 											<Trans>
 												Ref {ref} · Path {path}
 											</Trans>
 										</span>
-										<span className="shrink-0 whitespace-pre">
+										<span className="min-w-0 truncate whitespace-pre">
 											{" · "}
 											{syncedAgo ? (
 												<Trans>Synced {syncedAgo}</Trans>

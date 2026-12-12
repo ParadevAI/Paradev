@@ -89,7 +89,11 @@ const meta = {
 	parameters: { cloud: cloudAnswers() },
 	decorators: [
 		(Story, { parameters }) => (
-			<StoryCloudTrpcProvider answers={parameters.cloud as StoryCloudAnswers}>
+			<StoryCloudTrpcProvider
+				answers={
+					parameters.cloudPending ? {} : (parameters.cloud as StoryCloudAnswers)
+				}
+			>
 				<LocalHostServiceContext.Provider value={LOCAL_HOST}>
 					<StoryRouter>
 						<Story />
@@ -139,7 +143,7 @@ export const Empty: Story = {
 };
 
 export const Loading: Story = {
-	parameters: { cloud: {} },
+	parameters: { cloudPending: true },
 	play: async ({ canvasElement }) => {
 		await expect(canvasElement).not.toHaveTextContent("No environments yet.");
 		await expect(
