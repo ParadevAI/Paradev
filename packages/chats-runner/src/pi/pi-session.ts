@@ -286,6 +286,7 @@ export async function openPiSession(
 		const model = await createSessionModel({ ...opts, chatId });
 		const mcp = createSessionMcp({ agentDir, apiUrl: opts.apiUrl, chatId });
 		const settingsManager = SettingsManager.inMemory({
+			cacheWarming: "streaming",
 			compaction: {
 				enabled: true,
 				reserveTokens: compactionReserve(model.model.contextWindow, limits),

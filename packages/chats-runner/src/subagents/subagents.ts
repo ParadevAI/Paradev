@@ -241,7 +241,9 @@ export function createSubagents(opts: SubagentOptions) {
 			apiUrl: opts.apiUrl,
 			chatId: opts.chatId,
 		});
-		const settingsManager = SettingsManager.inMemory();
+		const settingsManager = SettingsManager.inMemory({
+			cacheWarming: "streaming",
+		});
 		const loader = new PromptLoader(
 			{
 				cwd: opts.agentDir,
