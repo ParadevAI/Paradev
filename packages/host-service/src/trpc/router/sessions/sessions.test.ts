@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import {
 	type ChatRuntime,
 	FakeHarness,
+	type FakeHarnessScript,
 	type HarnessFactoryOptions,
 	type HarnessStartOptions,
 } from "@superset/chat-runtime";
@@ -24,6 +25,8 @@ let runtime: ChatRuntime;
 let db: HostDb;
 let startDead: boolean;
 let launches: HarnessFactoryOptions[];
+let harnesses: FakeHarness[];
+let script: Pick<FakeHarnessScript, "turns" | "steer">;
 let starts: HarnessStartOptions[];
 let caller: ReturnType<typeof sessionsRouter.createCaller>;
 let ctx: HostServiceContext;
@@ -31,6 +34,8 @@ let ctx: HostServiceContext;
 beforeEach(() => {
 	startDead = false;
 	launches = [];
+	harnesses = [];
+	script = { turns: [[], []] };
 	starts = [];
 	const sqlite = new Database(":memory:");
 	db = drizzle(sqlite, { schema }) as unknown as HostDb;
@@ -92,8 +97,9 @@ beforeEach(() => {
 								},
 							},
 						],
-						turns: [[], []],
+						...script,
 					});
+					harnesses.push(harness);
 					const start = harness.start.bind(harness);
 					harness.start = (startOptions) => {
 						starts.push(startOptions);
@@ -241,6 +247,47 @@ describe("sessions router", () => {
 		);
 		expect(created.terminalId).toBe(terminalId);
 		expect(runtime.live.get(created.sessionId)?.terminalId).toBe(terminalId);
+	});
+
+	test("send joins the running turn in steer mode and waits for it in queue mode", async () => {
+		script = {
+			steer: true,
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+			],
+		};
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const input = { workspaceId: WORKSPACE, sessionId: created.sessionId };
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		expect(await caller.send({ ...input, prompt: "Start" })).toMatchObject({
+			queued: false,
+			steered: false,
+		});
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.turn?.status === "running",
+		);
+
+		expect(
+			await caller.send({ ...input, prompt: "Change course", mode: "steer" }),
+		).toMatchObject({ queued: false, steered: true });
+		await waitFor(() => harnesses[0]?.steered.length === 1);
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
+
+		expect(await caller.send({ ...input, prompt: "Later" })).toMatchObject({
+			queued: true,
+			steered: false,
+		});
+		expect(harnesses[0]?.steered).toEqual(["Change course"]);
 	});
 
 	test("pages read with the before cursor without duplicate or lost events", async () => {
