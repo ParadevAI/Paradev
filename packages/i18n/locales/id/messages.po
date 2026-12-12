@@ -3493,6 +3493,9 @@ msgstr "Unggahan lampiran gagal: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Lampiran belum diunggah — kirim datanya terlebih dahulu"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Lampiran tidak dapat dikirim sampai chat siap. Pesan dan lampiran Anda masih ada di kolom penulisan."
+
 msgid "Attachments need an online host"
 msgstr "Lampiran memerlukan host yang online"
 

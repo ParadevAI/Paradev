@@ -1,6 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
-import type { UserContent } from "@superset/chat/protocol";
 import { createElement, useEffect } from "react";
+import type { UserContent } from "../../protocol";
+import { registerDom } from "../../testing/registerDom";
+
+registerDom();
 
 const { act, cleanup, render, renderHook } = await import(
 	"@testing-library/react"

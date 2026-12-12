@@ -1,62 +1,59 @@
 import { expect, test } from "bun:test";
+import {
+	emptySnapshot,
+	reduceMany,
+	storedEnvelopes,
+	withStoredHistory,
+} from "@superset/chat/core";
+import type { DurableEvent } from "@superset/chat/protocol";
 import { chatLoader } from "./chatLoader";
 
-test("the loader stays until the chat's rows are drawn and, after a wake, loaded unless already shown; a fresh chat has nothing to load", () => {
-	const row = (
-		rows: number,
-		drawn: boolean,
-		loading: boolean,
-		afterWake: boolean,
-		shown = false,
-	) => chatLoader({ rows, drawn, shown, loading, afterWake });
-	expect(row(0, true, true, false)).toEqual({
-		hidden: false,
+test("the loader shows over an empty chat that is loading", () => {
+	expect(chatLoader({ rows: 0, shown: false, loading: true })).toEqual({
 		empty: true,
 		loading: true,
 	});
-	expect(row(3, false, false, false)).toEqual({
-		hidden: true,
-		empty: true,
-		loading: true,
-	});
-	expect(row(3, true, true, true)).toEqual({
-		hidden: true,
-		empty: true,
-		loading: true,
-	});
-	expect(row(3, true, true, true, true)).toEqual({
-		hidden: false,
+});
+
+test("a chat with rows is not empty while it loads", () => {
+	expect(chatLoader({ rows: 3, shown: false, loading: true })).toEqual({
 		empty: false,
 		loading: true,
 	});
-	expect(row(3, true, true, false)).toEqual({
-		hidden: false,
-		empty: false,
-		loading: true,
-	});
+});
+
+test("a fresh chat has nothing to load before its first rows", () => {
+	expect(
+		chatLoader({ rows: 0, shown: false, loading: true, fresh: true }),
+	).toEqual({ empty: true, loading: false });
+});
+
+test("a fresh chat whose rows showed loads again like any chat", () => {
+	expect(
+		chatLoader({ rows: 0, shown: true, loading: true, fresh: true }),
+	).toEqual({ empty: true, loading: true });
+});
+
+test("stored history with the host not answering yet shows its rows and no loader", () => {
+	const stored = reduceMany(
+		emptySnapshot(),
+		storedEnvelopes("c1", "e1", [
+			{
+				seq: 1,
+				event: {
+					type: "item",
+					turnId: "t1",
+					item: { id: "m1", kind: "agent_message", text: "hi", startedAtMs: 1 },
+				} as DurableEvent,
+			},
+		]),
+	);
+	const shown = withStoredHistory(stored, emptySnapshot());
 	expect(
 		chatLoader({
-			rows: 0,
-			drawn: true,
+			rows: shown.items.size,
 			shown: false,
 			loading: true,
-			afterWake: false,
-			fresh: true,
 		}),
-	).toEqual({ hidden: false, empty: true, loading: false });
-	expect(
-		chatLoader({
-			rows: 0,
-			drawn: true,
-			shown: true,
-			loading: true,
-			afterWake: false,
-			fresh: true,
-		}),
-	).toEqual({ hidden: false, empty: true, loading: true });
-	expect(row(3, true, false, true)).toEqual({
-		hidden: false,
-		empty: false,
-		loading: false,
-	});
+	).toEqual({ empty: false, loading: true });
 });

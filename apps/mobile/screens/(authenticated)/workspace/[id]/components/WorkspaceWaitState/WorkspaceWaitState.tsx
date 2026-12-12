@@ -1,16 +1,22 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { useContext } from "react";
 import { View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { LOADING_COLOR } from "@/lib/theme";
 import { WaveSpinner } from "@/screens/(authenticated)/components/WaveSpinner";
 import { useDelayElapsed } from "../../hooks/useDelayElapsed";
+import { LoadClockContext } from "../../hooks/useLoadClock";
 
 const SHOW_AFTER_MS = 500;
 const SLOW_AFTER_MS = 45_000;
 
 export function WorkspaceWaitState({ label }: { label?: string }) {
 	const { t } = useLingui();
-	const shown = useDelayElapsed(true, SHOW_AFTER_MS);
+	const shown = useDelayElapsed(
+		true,
+		SHOW_AFTER_MS,
+		useContext(LoadClockContext),
+	);
 	const slow = useDelayElapsed(true, SLOW_AFTER_MS);
 	if (!shown) return null;
 	return (

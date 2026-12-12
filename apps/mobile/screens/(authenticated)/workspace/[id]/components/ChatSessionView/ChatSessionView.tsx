@@ -6,7 +6,11 @@ import {
 	runningTurnId,
 	type SessionSnapshot,
 } from "@superset/chat/core";
-import type { Decision, UserContent } from "@superset/chat/protocol";
+import {
+	type Decision,
+	notRunningSessionId,
+	type UserContent,
+} from "@superset/chat/protocol";
 import {
 	ItemBodiesProvider,
 	useApprovals,
@@ -56,6 +60,7 @@ import { ChatEmptyState } from "../ChatEmptyState";
 import { ChatLoadState } from "../ChatLoadState";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
+import { RowsBeforeLayout } from "../RowsBeforeLayout";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
@@ -76,8 +81,15 @@ interface ChatSessionViewProps {
 	sessionId: string;
 	/** The chat whose stored copy shows until this one loads: a resumed chat's is the chat it replaced. */
 	storedSessionId: string;
+	/** A cloud box: its stored copy shows, and its wake shows no connection state. */
+	cloud: boolean;
+	/** Turning true cuts a waiting first load short. */
+	hostReady?: boolean;
 	/** Shown until the chat has any history, so a launch hands over without a blank frame. */
 	placeholder?: SessionSnapshot;
+	/** Takes prompts the host refused because the chat's agent is gone; false returns them to the composer. */
+	onSessionGone?: (prompts: UserContent[][]) => boolean;
+	onPromptsReturned?: (prompts: UserContent[][]) => void;
 	onLaunchEnd?: (lost: boolean) => void;
 	pendingPrompts: UserContent[][];
 	holdPendingPrompts: boolean;
@@ -94,7 +106,6 @@ interface ChatSessionViewProps {
 		diffstat: PullRequestDiffstat | null;
 	};
 	onOpenPullRequests?: () => void;
-	afterWake?: boolean;
 	fresh?: boolean;
 	onFreshEnd?: () => void;
 }
@@ -112,6 +123,8 @@ export const ChatSessionView = forwardRef<
 		sessionId,
 		storedSessionId,
 		placeholder,
+		onSessionGone,
+		onPromptsReturned,
 		onLaunchEnd,
 		pendingPrompts,
 		holdPendingPrompts,
@@ -123,7 +136,8 @@ export const ChatSessionView = forwardRef<
 		onTap,
 		pullRequestChip,
 		onOpenPullRequests,
-		afterWake = false,
+		cloud,
+		hostReady,
 		fresh = false,
 		onFreshEnd,
 	},
@@ -142,23 +156,24 @@ export const ChatSessionView = forwardRef<
 	);
 	useEffect(() => () => client.close(), [client]);
 
-	const chat = useChatSession({ client });
+	const chat = useChatSession({ client, hostReady });
 	const steerByDefault = useChatSendMode() === "steer";
 	const stored = useStoredChatSnapshot({
-		workspaceId,
+		workspaceId: cloud ? workspaceId : null,
 		sessionId: storedSessionId,
 		kind: "chat",
-		fetch: false,
 	});
 	const history = useStoredHistory(stored.snapshot, chat.snapshot);
-	const [settled, setSettled] = useState(false);
-	if (chat.connection !== "connecting" && !settled) setSettled(true);
+	const [settledId, setSettledId] = useState<string | null>(null);
+	const settled = settledId === sessionId;
+	if (chat.connection !== "connecting" && !settled) setSettledId(sessionId);
 	const chrome = chatSessionChrome({
 		hasPlaceholder: placeholder !== undefined,
 		historyShown: history.items.size > 0,
 		sessionStatus: chat.snapshot.session?.status,
 		settled,
 		connection: chat.connection,
+		sandbox: cloud,
 	});
 	const showPlaceholder = chrome.launch === "waiting";
 	const shown = placeholder && showPlaceholder ? placeholder : history;
@@ -166,19 +181,44 @@ export const ChatSessionView = forwardRef<
 		if (chrome.launch === "done" || chrome.launch === "lost")
 			onLaunchEnd?.(chrome.launch === "lost");
 	}, [chrome.launch, onLaunchEnd]);
-	usePendingPrompts({
+	const { clientIds: pendingIds, keepClientId } = usePendingPrompts({
 		held: holdPendingPrompts,
 		onSent: onPendingPromptsSent,
 		prompts: pendingPrompts,
 		ready: chat.status === "ready",
 		sendPrompt: chat.sendPrompt,
 	});
+	const sentOutbox = chat.outbox;
+	const discardPrompt = chat.discardPrompt;
+	useEffect(() => {
+		const failed = sentOutbox.filter((entry) => entry.state === "failed");
+		if (failed.length === 0) return;
+		const gone = failed.filter(
+			(entry) => notRunningSessionId(entry.lastError) !== null,
+		);
+		for (const entry of gone) keepClientId(entry.content, entry.clientId);
+		const handedOver =
+			gone.length > 0 &&
+			onSessionGone?.(gone.map((entry) => entry.content)) === true;
+		const restored = handedOver
+			? failed.filter((entry) => !gone.includes(entry))
+			: failed;
+		for (const entry of failed) discardPrompt(entry.clientId);
+		if (restored.length > 0)
+			onPromptsReturned?.(restored.map((entry) => entry.content));
+	}, [
+		sentOutbox,
+		discardPrompt,
+		onSessionGone,
+		onPromptsReturned,
+		keepClientId,
+	]);
 	const outbox = useMemo(
 		() =>
 			pendingPrompts.length === 0
 				? chat.outbox
-				: [...chat.outbox, ...pendingOutbox(pendingPrompts)],
-		[chat.outbox, pendingPrompts],
+				: [...chat.outbox, ...pendingOutbox(pendingPrompts, pendingIds)],
+		[chat.outbox, pendingPrompts, pendingIds],
 	);
 	const { textRows, positions, replyEnds, openActivity } = useChatTranscript(
 		shown,
@@ -457,14 +497,11 @@ export const ChatSessionView = forwardRef<
 	const [rowsShown, setRowsShown] = useState(false);
 	const loader = chatLoader({
 		rows: textRows.length,
-		drawn: listLoaded || placeholder !== undefined,
 		shown: rowsShown,
 		loading: !loaded || chat.history === "retrying" || starting,
-		afterWake,
 		fresh,
 	});
-	if (listLoaded && textRows.length > 0 && !loader.hidden && !rowsShown)
-		setRowsShown(true);
+	if (listLoaded && textRows.length > 0 && !rowsShown) setRowsShown(true);
 	useEffect(() => {
 		if (fresh && ((loaded && !starting) || textRows.length > 0)) onFreshEnd?.();
 	}, [fresh, loaded, starting, textRows.length, onFreshEnd]);
@@ -489,11 +526,7 @@ export const ChatSessionView = forwardRef<
 				</View>
 			) : null}
 			<ItemBodiesProvider requestItemBodies={chat.requestItemBodies}>
-				<View
-					className="flex-1"
-					style={{ opacity: loader.hidden ? 0 : 1 }}
-					{...tapHandlers}
-				>
+				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
 							paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
@@ -523,28 +556,18 @@ export const ChatSessionView = forwardRef<
 						<StickToBottom inset={dockHeight} />
 						<ScrollToBottom />
 					</Conversation>
-					{/* LegendList hides a new list until its first layout, so the launch rows stay drawn until then. */}
-					{placeholder && !listLoaded ? (
-						<View
-							className="absolute inset-0"
-							pointerEvents="none"
-							style={{
-								paddingTop: headerHeight + 16 + (banner ? BANNER_SPACE : 0),
-								paddingHorizontal: columnInset,
-							}}
-						>
-							{textRows.map((item, index) => (
-								<View key={item.row.key}>{renderRow({ item, index })}</View>
-							))}
-						</View>
+					{!listLoaded && textRows.length > 0 ? (
+						<RowsBeforeLayout
+							paddingBottom={dockHeight + 8}
+							paddingHorizontal={columnInset}
+							paddingTop={headerHeight + 16 + (banner ? BANNER_SPACE : 0)}
+							renderRow={renderRow}
+							rows={textRows}
+						/>
 					) : null}
 				</View>
 			</ItemBodiesProvider>
-			<ChatLoadState
-				empty={loader.empty}
-				immediate={afterWake}
-				loading={loader.loading}
-			/>
+			<ChatLoadState empty={loader.empty} loading={loader.loading} />
 			{isChatEmpty({
 				loaded,
 				history: chat.history,

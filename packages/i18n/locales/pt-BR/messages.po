@@ -3493,6 +3493,9 @@ msgstr "Falha no envio do anexo: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "O anexo não foi enviado — envie os dados primeiro"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Não é possível enviar anexos até o chat estar pronto. Sua mensagem e os anexos continuam no campo de texto."
+
 msgid "Attachments need an online host"
 msgstr "Anexos precisam de um host online"
 

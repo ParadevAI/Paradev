@@ -3493,6 +3493,9 @@ msgstr "Échec de l'envoi de la pièce jointe : {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "La pièce jointe n'a pas été téléversée — envoyez d'abord les données"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Les pièces jointes ne peuvent pas être envoyées tant que le chat n'est pas prêt. Votre message et les pièces jointes sont toujours dans la zone de saisie."
+
 msgid "Attachments need an online host"
 msgstr "Les pièces jointes nécessitent un hôte en ligne"
 

@@ -3493,6 +3493,9 @@ msgstr "Tải tệp đính kèm lên thất bại: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Tệp đính kèm chưa được tải lên — hãy gửi dữ liệu trước"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Không thể gửi tệp đính kèm cho đến khi cuộc trò chuyện sẵn sàng. Tin nhắn và tệp đính kèm vẫn còn trong ô soạn thảo."
+
 msgid "Attachments need an online host"
 msgstr "Đính kèm cần một host đang trực tuyến"
 

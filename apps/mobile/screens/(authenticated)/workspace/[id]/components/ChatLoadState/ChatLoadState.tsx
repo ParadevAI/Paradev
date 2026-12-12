@@ -1,24 +1,28 @@
 import { useLingui } from "@lingui/react/macro";
+import { useContext } from "react";
 import { View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { LOADING_COLOR } from "@/lib/theme";
 import { WaveSpinner } from "@/screens/(authenticated)/components/WaveSpinner";
 import { useDelayElapsed } from "../../hooks/useDelayElapsed";
+import { LoadClockContext } from "../../hooks/useLoadClock";
 
 const SLOW_LOAD_MS = 500;
 
 export function ChatLoadState({
 	empty,
 	loading,
-	immediate = false,
 }: {
 	empty: boolean;
 	loading: boolean;
-	immediate?: boolean;
 }) {
 	const { t } = useLingui();
-	const slow = useDelayElapsed(loading, SLOW_LOAD_MS);
-	if (!empty || !loading || !(slow || immediate)) return null;
+	const slow = useDelayElapsed(
+		loading,
+		SLOW_LOAD_MS,
+		useContext(LoadClockContext),
+	);
+	if (!empty || !loading || !slow) return null;
 	return (
 		<View
 			accessibilityLiveRegion="polite"

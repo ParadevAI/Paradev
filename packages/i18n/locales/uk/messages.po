@@ -3487,6 +3487,9 @@ msgstr "Не вдалося завантажити вкладення: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Вкладення не завантажено — спочатку надішліть дані"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Вкладення не можна надіслати, доки чат не готовий. Повідомлення і вкладення залишилися в полі введення."
+
 msgid "Attachments need an online host"
 msgstr "Для вкладень потрібен хост у мережі"
 

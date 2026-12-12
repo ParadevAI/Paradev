@@ -13,6 +13,8 @@ export function chatSessionChrome(input: {
 	sessionStatus: SessionStatus | undefined;
 	settled: boolean;
 	connection: "connecting" | "open" | "closed";
+	/** A cloud box shows no connection state, as on desktop: its wake is not an outage. */
+	sandbox: boolean;
 }): {
 	launch: "waiting" | "done" | "lost" | null;
 	banner: "ended" | "reconnecting" | null;
@@ -32,7 +34,7 @@ export function chatSessionChrome(input: {
 		banner:
 			sessionStatus === "dead"
 				? "ended"
-				: input.settled && connection !== "open"
+				: input.settled && connection !== "open" && !input.sandbox
 					? "reconnecting"
 					: null,
 	};

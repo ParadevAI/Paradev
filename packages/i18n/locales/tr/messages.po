@@ -3493,6 +3493,9 @@ msgstr "Ek yüklenemedi: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Ek yüklenmedi — önce verileri gönderin"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Sohbet hazır olana kadar ekler gönderilemez. Mesajınız ve ekleriniz hâlâ yazma alanında."
+
 msgid "Attachments need an online host"
 msgstr "Ekler için çevrimiçi bir host gerekir"
 

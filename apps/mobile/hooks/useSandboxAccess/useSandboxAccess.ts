@@ -23,6 +23,7 @@ import {
 } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
 import { fellAsleep } from "./utils/fellAsleep";
+import { wakeRetry, wakeRetryDelayMs } from "./utils/wakeRetry";
 
 /**
  * A wake is also what extends the sandbox's session: it stops after hours of
@@ -31,7 +32,6 @@ import { fellAsleep } from "./utils/fellAsleep";
  */
 const KEEPALIVE_MS = 10 * 60 * 1000;
 const RETRY_MS = 30_000;
-const WAKE_RETRIES = 3;
 const GATE_ORIGIN_STALE_MS = 10 * 60 * 1000;
 
 const SANDBOX_ADDRESS_QUERY_KEY = ["cloud", "sandbox-address"] as const;
@@ -130,8 +130,8 @@ export function useSandboxAccess(
 			queryClient.setQueryData(addressKey, { url: access.url });
 			return { url: access.url };
 		},
-		retry: (failureCount, error) =>
-			!isCloudUsageRefusal(error) && failureCount < WAKE_RETRIES,
+		retry: wakeRetry,
+		retryDelay: wakeRetryDelayMs,
 		// No refetchIntervalInBackground: that flag is about browser window
 		// focus, which React Query never sees here — iOS freezes the timers
 		// wholesale, and the AppState listener below is the resume path.
@@ -216,7 +216,7 @@ export function useSandboxAccess(
 					: null,
 			retry: () => {
 				void address.refetch();
-				if (owner) void wake.refetch();
+				if (owner) void wake.refetch({ cancelRefetch: false });
 			},
 			retrying: address.isFetching || wake.isFetching,
 		};

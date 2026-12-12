@@ -3493,6 +3493,9 @@ msgstr "Caricamento dell'allegato non riuscito: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "L'allegato non è stato caricato — invia prima i dati"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Gli allegati non possono essere inviati finché la chat non è pronta. Il messaggio e gli allegati sono ancora nel campo di scrittura."
+
 msgid "Attachments need an online host"
 msgstr "Gli allegati richiedono un host online"
 

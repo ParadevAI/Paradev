@@ -223,7 +223,11 @@ export type ChatSession = {
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
 	requestItemBodies(itemIds: readonly string[]): void;
-	sendPrompt(content: UserContent[], steer?: PromptSteer): OutboxEntry;
+	sendPrompt(
+		content: UserContent[],
+		steer?: PromptSteer,
+		clientId?: string,
+	): OutboxEntry;
 	retryPrompt(clientId: string): void;
 	discardPrompt(clientId: string): void;
 	loadOlder(): Promise<boolean>;
@@ -666,8 +670,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
-		(content: UserContent[], steer?: PromptSteer) => {
-			const entry = outbox.enqueue(content, steer);
+		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
+			const entry = outbox.enqueue(content, steer, clientId);
 			void outbox.flush();
 			return entry;
 		},

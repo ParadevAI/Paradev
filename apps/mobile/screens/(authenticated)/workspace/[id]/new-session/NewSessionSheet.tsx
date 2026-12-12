@@ -33,11 +33,10 @@ import {
 	resolveAgentLaunchPreferences,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
-import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import { usePendingPromptsStore } from "../stores/pendingPromptsStore";
-import { startChat } from "../utils/chatStarts";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
 import { resumeChat } from "../utils/resumeChat";
+import { startAgentChat } from "../utils/startAgentChat";
 import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
 import { draftAfterFailedStart } from "./utils/draftAfterFailedStart";
 
@@ -89,7 +88,6 @@ export function NewSessionSheet() {
 		},
 	});
 	const endedChats = endedChatsQuery.data ?? [];
-	const queueChatLaunch = usePendingChatLaunchStore((state) => state.queue);
 	const modelByAgent = useNewSessionPreferencesStore(
 		(state) => state.modelByAgent,
 	);
@@ -162,42 +160,15 @@ export function NewSessionSheet() {
 				});
 				terminalId = created.terminalId;
 			} else if (chatHarness) {
-				const { model, effort } = launchFor(preset);
-				const commandId = randomUUID();
 				const workspaceId = id;
-				const launchId = randomUUID();
-				terminalId = launchId;
-				void startChat(launchId, () => {
-					const url = boxUrl();
-					if (!url) return Promise.reject(new Error(unreachable));
-					return getChatTransport(url)
-						.createSession({
-							commandId,
-							workspaceId,
-							harness: chatHarness,
-							agentConfigId: preset.id,
-							modelId: model?.id,
-							terminalId: launchId,
-						})
-						.then((created) => created.sessionId);
-				}).then(
-					(sessionId) => {
-						usePendingPromptsStore.getState().move(launchId, sessionId);
-						queueChatLaunch(sessionId, {
-							content: [],
-							modelLabel: model?.label ?? null,
-							effortLabel: effort?.label ?? null,
-						});
-						const url = boxUrl();
-						if (url) {
-							openDesktopChatTab(
-								getHostServiceClientByUrl(url),
-								workspaceId,
-								sessionId,
-							);
-						}
-					},
-					() => {
+				terminalId = startAgentChat({
+					workspaceId,
+					harness: chatHarness,
+					agentConfigId: preset.id,
+					launch: launchFor(preset),
+					boxUrl,
+					unreachable,
+					onFailed: (launchId) => {
 						const prompts = usePendingPromptsStore.getState();
 						const creates = usePendingCloudCreatesStore.getState();
 						const draft = draftAfterFailedStart(
@@ -207,7 +178,7 @@ export function NewSessionSheet() {
 						prompts.clear(launchId);
 						if (draft) creates.put(workspaceId, { draft });
 					},
-				);
+				});
 				fresh = `&fresh=${terminalId}`;
 			} else {
 				if (!client) throw new Error(unreachable);

@@ -1,1 +1,1 @@
-export { useDelayElapsed } from "./useDelayElapsed";
+export { delayLeft, useDelayElapsed } from "./useDelayElapsed";

@@ -3,13 +3,15 @@ import type { SessionSnapshot } from "@superset/chat/core";
 import type { UserContent } from "@superset/chat/protocol";
 import { ItemBodiesProvider } from "@superset/chat/react";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
+import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatEmptyState } from "../../../components/ChatEmptyState";
 import { ChatLoadState } from "../../../components/ChatLoadState";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
+import { RowsBeforeLayout } from "../../../components/RowsBeforeLayout";
 import {
 	type TextRow,
 	useChatTranscript,
@@ -17,9 +19,7 @@ import {
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
 import { ChatNotice } from "./components/ChatNotice";
-import { ConnectionPill } from "./components/ConnectionPill";
 
-const PILL_SPACE = 46;
 const ignore = () => {};
 
 export function StoredChatView({
@@ -27,11 +27,10 @@ export function StoredChatView({
 	hostUrl,
 	snapshot,
 	pendingPrompts,
-	status,
 	history,
+	truncated = false,
 	loading,
 	notice,
-	onRetry,
 	onRetryHistory,
 	onTap,
 	onRefresh,
@@ -42,16 +41,18 @@ export function StoredChatView({
 	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "reconnecting" | null;
 	history: "loaded" | "failed" | "retrying";
+	truncated?: boolean;
 	loading: boolean;
 	notice?: {
 		message: string;
 		action?: string;
 		retrying?: boolean;
 		onRetry?: () => void;
+		secondaryAction?: string;
+		onSecondary?: () => void;
+		detail?: string;
 	};
-	onRetry?: () => void;
 	onRetryHistory: () => void;
 	onTap?: () => void;
 	onRefresh?: () => void;
@@ -69,10 +70,8 @@ export function StoredChatView({
 		workspaceId,
 	);
 	const harness = snapshot.session?.harness;
-	const pill =
-		status === "reconnecting"
-			? { label: t({ message: "Reconnecting…" }) }
-			: null;
+	const listKey = textRows.length === 0 ? "empty" : "rows";
+	const [drawnKey, setDrawnKey] = useState<string | null>(null);
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
@@ -94,24 +93,27 @@ export function StoredChatView({
 
 	return (
 		<View className="flex-1">
-			{pill ? (
-				<ConnectionPill
-					label={pill.label}
-					onRetry={onRetry}
-					top={headerHeight + 8}
-				/>
-			) : null}
 			<ItemBodiesProvider requestItemBodies={ignore}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
-							paddingTop: headerHeight + 16 + (pill ? PILL_SPACE : 0),
+							paddingTop: headerHeight + 16,
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}
+						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							history === "loaded" ? null : (
+							history === "loaded" ? (
+								truncated ? (
+									<Text className="text-muted-foreground px-4 pb-3 text-center text-xs">
+										{t({
+											message:
+												"This chat is long, so only its latest part is shown. All of it opens once the workspace starts.",
+										})}
+									</Text>
+								) : null
+							) : (
 								<ChatNotice
 									action={t({
 										message: "Couldn't load earlier messages. Retry",
@@ -121,17 +123,26 @@ export function StoredChatView({
 								/>
 							)
 						}
-						ListFooterComponent={
-							notice ? <ChatNotice {...notice} /> : <View className="h-4" />
-						}
+						ListFooterComponent={<View className="h-4" />}
 						keyboardDismissMode="interactive"
+						onLoad={() => setDrawnKey(listKey)}
 						onRefresh={onRefresh}
 						progressViewOffset={headerHeight}
 						refreshing={refreshing}
 						renderItem={renderRow}
 					/>
+					{drawnKey !== listKey && textRows.length > 0 ? (
+						<RowsBeforeLayout
+							paddingBottom={16}
+							paddingHorizontal={columnInset}
+							paddingTop={headerHeight + 16}
+							renderRow={renderRow}
+							rows={textRows}
+						/>
+					) : null}
 				</View>
 			</ItemBodiesProvider>
+			{notice ? <ChatNotice {...notice} /> : null}
 			<ChatLoadState empty={textRows.length === 0} loading={loading} />
 			{empty && textRows.length === 0 ? <ChatEmptyState /> : null}
 		</View>

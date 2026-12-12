@@ -306,7 +306,7 @@ export function SessionView({
 
 	const configOptions = session.snapshot.session?.configOptions;
 
-	usePendingPrompts({
+	const { clientIds: pendingIds } = usePendingPrompts({
 		held: held !== undefined,
 		onSent: onPendingPromptsSent,
 		prompts: pendingPrompts,
@@ -721,11 +721,12 @@ export function SessionView({
 	const heldLaunched = held?.launched;
 	const heldOutbox = useMemo(
 		() =>
-			heldOutboxEntries(heldQueued ?? [], {
-				launched: heldLaunched,
-				items: snapshotItems,
-			}),
-		[heldLaunched, heldQueued, snapshotItems],
+			heldOutboxEntries(
+				heldQueued ?? [],
+				{ launched: heldLaunched, items: snapshotItems },
+				heldQueued === pendingPrompts ? pendingIds : [],
+			),
+		[heldLaunched, heldQueued, snapshotItems, pendingPrompts, pendingIds],
 	);
 	const transcriptOutbox = useMemo(
 		() =>

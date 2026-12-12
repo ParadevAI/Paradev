@@ -3493,6 +3493,9 @@ msgstr "Przesyłanie załącznika nie powiodło się: {0}"
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Załącznik nie został przesłany — najpierw wyślij dane"
 
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Załączników nie można wysłać, dopóki czat nie będzie gotowy. Wiadomość i załączniki nadal są w polu wpisywania."
+
 msgid "Attachments need an online host"
 msgstr "Załączniki wymagają hosta online"
 
