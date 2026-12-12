@@ -139,7 +139,7 @@ export function AccountsTable({
 							const label = column.label;
 							return (
 								<span key={column.id} className="truncate">
-									<Trans>{label} left</Trans>
+									<Trans>{label} used</Trans>
 								</span>
 							);
 						})}

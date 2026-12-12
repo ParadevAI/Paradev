@@ -8,6 +8,7 @@ import {
 	type FolderTierMap,
 	type LinkAction,
 	type LinkTierMap,
+	type SidebarProjectGroup,
 	type SidebarProjectHostFilter,
 	type SidebarProjectSortMode,
 	type UserPreferencesRow,
@@ -36,6 +37,7 @@ export interface UserPreferencesApi {
 	setBuiltinPresetHidden: (presetId: string, hidden: boolean) => void;
 	/** Hide/show a tag folder in one project without touching anyone's tags. */
 	setTagFolderHidden: (projectId: string, tag: string, hidden: boolean) => void;
+	setSidebarProjectGroups: (next: SidebarProjectGroup[]) => void;
 }
 
 export function useUserPreferences(): UserPreferencesApi {
@@ -368,6 +370,23 @@ export function useUserPreferences(): UserPreferencesApi {
 		[collections],
 	);
 
+	const setSidebarProjectGroups = useCallback(
+		(next: SidebarProjectGroup[]) => {
+			const existing = collections.userPreferences.get(V2_USER_PREFERENCES_ID);
+			if (!existing) {
+				collections.userPreferences.insert({
+					...DEFAULT_V2_USER_PREFERENCES,
+					sidebarProjectGroups: next,
+				});
+				return;
+			}
+			collections.userPreferences.update(V2_USER_PREFERENCES_ID, (draft) => {
+				draft.sidebarProjectGroups = next;
+			});
+		},
+		[collections],
+	);
+
 	return {
 		preferences,
 		setFileLinks,
@@ -389,5 +408,6 @@ export function useUserPreferences(): UserPreferencesApi {
 		setSidebarProjectHostFilter,
 		setBuiltinPresetHidden,
 		setTagFolderHidden,
+		setSidebarProjectGroups,
 	};
 }

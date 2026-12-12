@@ -30,6 +30,7 @@ import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useC
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAttachments";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
+import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/useChatTimingLog";
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
@@ -227,6 +228,7 @@ export function NewChatWidget({
 	const heldMessage = useRef<PromptInputMessage | null>(null);
 
 	const submit = async (message: PromptInputMessage) => {
+		if (__DEV__) logChatTiming("send", null);
 		if (sending.current) return;
 		sending.current = true;
 		setIsHoldingSend(true);

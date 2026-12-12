@@ -10,7 +10,7 @@ import {
 import { fileOriginalKey } from "@superset/shared/usercontent";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, ne, sql } from "drizzle-orm";
 import { anchorAttachments } from "../../lib/attachments";
 import { detachAll, reapOrphanFiles } from "../../lib/files";
 import { callMoves } from "../../lib/moves";
@@ -22,6 +22,7 @@ import {
 	chatEventsInputSchema,
 	chatsOfWorkspaceInputSchema,
 	createTranscriptUploadInputSchema,
+	newestChatOfWorkspaceInputSchema,
 	pushInputSchema,
 	searchInputSchema,
 	transcriptInputSchema,
@@ -379,6 +380,42 @@ export const chatHistoryRouter = {
 				)
 				.orderBy(desc(chatSessions.lastActiveAt))
 				.limit(MAX_WORKSPACE_CHATS);
+		}),
+
+	/**
+	 * The newest page of the chat a sleeping cloud workspace opens on: the
+	 * newest one `ofWorkspace` lists with an agent. One request, so a client
+	 * that has no chat id yet does not wait for the list before the events.
+	 */
+	newestOfWorkspace: personProcedure
+		.input(newestChatOfWorkspaceInputSchema)
+		.query(async ({ ctx, input }) => {
+			const caller = await callerOf(ctx);
+			const [cloud, session] = await Promise.all([
+				isCloudWorkspace(input.workspaceId),
+				db.query.chatSessions.findFirst({
+					where: and(
+						eq(chatSessions.v2WorkspaceId, input.workspaceId),
+						eq(chatSessions.organizationId, caller.organizationId),
+						eq(chatSessions.createdBy, caller.userId),
+						isNotNull(chatSessions.epoch),
+						ne(chatSessions.harness, ""),
+					),
+					orderBy: desc(chatSessions.lastActiveAt),
+				}),
+			]);
+			if (!cloud || !session?.epoch || !canAccess(caller, session)) {
+				return null;
+			}
+			const { events, nextBeforeSeq } = await loadLatestChatHistory(session, {
+				limit: input.limit,
+			});
+			return {
+				chatSessionId: session.id,
+				epoch: session.epoch,
+				events,
+				nextBeforeSeq,
+			};
 		}),
 
 	/** A page of a stored chat, in the order it shows, as its host recorded it. */

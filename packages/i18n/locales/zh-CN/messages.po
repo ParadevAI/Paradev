@@ -1163,14 +1163,11 @@ msgstr "{kindLabel}主题"
 msgid "{label} access to {pluginName}"
 msgstr "{label} 对 {pluginName} 的访问权限"
 
-msgid "{label} left"
-msgstr "{label} 剩余"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 已用配额：{summary}。打开用量设置"
 
-msgid "{left}% left"
-msgstr "剩余 {left}%"
+msgid "{label} used"
+msgstr "已使用 {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "无法列出目录"
 msgid "Could not load agents from {0}"
 msgstr "无法从{0}加载智能体"
 
+msgid "Could not load API keys."
+msgstr "无法加载 API 密钥。"
+
 msgid "Could not load billing."
 msgstr "无法加载账单。"
 
@@ -6238,17 +6238,29 @@ msgstr "无法加载环境。"
 msgid "Could not load image"
 msgstr "无法加载图片"
 
+msgid "Could not load invitations."
+msgstr "无法加载邀请。"
+
 msgid "Could not load members."
 msgstr "无法加载成员。"
 
 msgid "Could not load plans."
 msgstr "无法加载套餐。"
 
+msgid "Could not load plugins."
+msgstr "无法加载插件。"
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "无法加载插件。请检查网络连接后重试。"
 
 msgid "Could not load presets from the host"
 msgstr "无法从主机加载预设"
+
+msgid "Could not load repositories."
+msgstr "无法加载仓库。"
+
+msgid "Could not load teams."
+msgstr "无法加载团队。"
 
 msgid "Could not load this diff"
 msgstr "无法加载这个差异"
@@ -6261,6 +6273,9 @@ msgstr "无法加载此拉取请求。"
 
 msgid "Could not load your agent accounts."
 msgstr "无法加载你的智能体账号。"
+
+msgid "Could not load your GitHub connection"
+msgstr "无法加载你的 GitHub 连接"
 
 msgid "Could not load your machines"
 msgstr "无法加载你的机器"
@@ -6991,6 +7006,9 @@ msgstr "创建项目…"
 
 msgid "Create pull request"
 msgstr "创建拉取请求"
+
+msgid "Create section"
+msgstr "创建分区"
 
 msgid "Create stack"
 msgstr "创建堆栈"
@@ -10295,6 +10313,9 @@ msgstr "群组名称"
 msgid "Group new branches under a folder."
 msgstr "将新分支归入一个文件夹。"
 
+msgid "Group projects however you like"
+msgstr "按你喜欢的方式给项目分组"
+
 msgid "Grouping"
 msgstr "分组"
 
@@ -13382,6 +13403,12 @@ msgstr "新建项目"
 msgid "New push to branch"
 msgstr "向分支推送了新提交"
 
+msgid "New section"
+msgstr "新建分区"
+
+msgid "New section…"
+msgstr "新建分区…"
+
 msgid "New session"
 msgstr "新建会话"
 
@@ -15339,6 +15366,9 @@ msgstr "可选。帮助我们了解哪些渠道有效。"
 
 msgid "Options"
 msgstr "选项"
+
+msgid "Options for {groupName}"
+msgstr "{groupName} 的选项"
 
 msgid "or paste .env contents in Key input"
 msgstr "或将 .env 内容粘贴到键输入框"
@@ -17537,6 +17567,9 @@ msgstr "移除附件"
 msgid "Remove filter"
 msgstr "移除筛选条件"
 
+msgid "Remove from {currentGroupName}"
+msgstr "从 {currentGroupName} 中移除"
+
 msgid "Remove from favorites"
 msgstr "从收藏中移除"
 
@@ -17599,6 +17632,9 @@ msgstr "移除仓库"
 
 msgid "Remove script"
 msgstr "移除脚本"
+
+msgid "Remove section"
+msgstr "移除分区"
 
 msgid "Remove team member?"
 msgstr "移除团队成员？"
@@ -17705,6 +17741,9 @@ msgstr "重命名主机"
 
 msgid "Rename page"
 msgstr "重命名页面"
+
+msgid "Rename section"
+msgstr "重命名分区"
 
 msgid "Rename session"
 msgstr "重命名会话"
@@ -19082,6 +19121,9 @@ msgstr "次要"
 
 msgid "Secret Shift Lead"
 msgstr "秘密班长"
+
+msgid "Section"
+msgstr "分区"
 
 msgid "Section name"
 msgstr "分区名称"

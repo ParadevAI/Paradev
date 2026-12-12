@@ -76,8 +76,8 @@ export function EnvironmentsSettings({
 
 	return (
 		<div className="p-6 max-w-4xl w-full">
-			<div className="mb-8 flex items-center justify-between gap-6">
-				<div>
+			<div className="mb-8 flex flex-wrap items-center justify-between gap-6">
+				<div className="min-w-0 flex-1 basis-64">
 					<h2 className="text-xl font-semibold">
 						<Trans>Environments</Trans>
 					</h2>
@@ -88,7 +88,7 @@ export function EnvironmentsSettings({
 						</Trans>
 					</p>
 				</div>
-				<div className="flex shrink-0 items-center gap-3">
+				<div className="flex min-w-0 items-center gap-3">
 					{usage?.limit === 0 ? (
 						<span className="text-xs text-muted-foreground">
 							<Trans>Your plan does not include cloud environments.</Trans>{" "}
@@ -155,10 +155,10 @@ export function EnvironmentsSettings({
 							>
 								<HiOutlineCube className="h-4 w-4 shrink-0 text-muted-foreground" />
 								<div className="min-w-0">
-									<div className="text-sm font-medium truncate">
-										{environment.name}
+									<div className="flex min-w-0 items-baseline gap-2 text-sm font-medium">
+										<span className="truncate">{environment.name}</span>
 										{environment.scope === "personal" && (
-											<span className="ml-2 text-xs font-normal text-muted-foreground">
+											<span className="shrink-0 text-xs font-normal text-muted-foreground">
 												<Trans>Personal</Trans>
 											</span>
 										)}
@@ -172,7 +172,7 @@ export function EnvironmentsSettings({
 									</div>
 								</div>
 							</button>
-							<div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity">
+							<div className="flex items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
 								<Button
 									aria-label={t({ message: "Archive environment" })}
 									className="h-8 w-8 text-muted-foreground hover:text-destructive"

@@ -4,25 +4,20 @@ import {
 	createRouter,
 	RouterProvider,
 } from "@tanstack/react-router";
-import { createContext, type ReactNode, useContext, useState } from "react";
+import { type ReactNode, useState } from "react";
 
-const StoryContent = createContext<ReactNode>(null);
-
-function StoryRoot() {
-	return useContext(StoryContent);
+interface StoryRouterProps {
+	children: ReactNode;
+	initialPath?: string;
 }
 
-/** A memory router for a component that renders `Link` or calls `useNavigate`. Links do not leave the story. */
-export function StoryRouter({ children }: { children: ReactNode }) {
+/** Gives `Link` and `useNavigate` a memory router, so a story never changes the page URL. */
+export function StoryRouter({ children, initialPath = "/" }: StoryRouterProps) {
 	const [router] = useState(() =>
 		createRouter({
-			routeTree: createRootRoute({ component: StoryRoot }),
-			history: createMemoryHistory({ initialEntries: ["/"] }),
+			routeTree: createRootRoute({ component: () => children }),
+			history: createMemoryHistory({ initialEntries: [initialPath] }),
 		}),
 	);
-	return (
-		<StoryContent.Provider value={children}>
-			<RouterProvider router={router} />
-		</StoryContent.Provider>
-	);
+	return <RouterProvider router={router} />;
 }
