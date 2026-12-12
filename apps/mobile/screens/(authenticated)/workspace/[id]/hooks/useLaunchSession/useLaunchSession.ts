@@ -3,7 +3,6 @@ import { acpHarnessForPreset } from "@superset/chat/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
-import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { sandboxHostUrlFor } from "@/lib/sandbox-access";
@@ -18,10 +17,9 @@ import {
 	resolveAgentLaunchPreferences,
 } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
-import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
 import { startAgentChat } from "../../utils/startAgentChat";
 import { acpChatAtLaunch } from "./utils/acpChatAtLaunch";
-import { draftAfterFailedStart } from "./utils/draftAfterFailedStart";
+import { returnFailedLaunch } from "./utils/returnFailedLaunch";
 
 export interface LaunchedSession {
 	terminalId: string;
@@ -92,16 +90,7 @@ export function useLaunchSession({
 							? (sandboxHostUrlFor(cloudId) ?? undefined)
 							: (hostUrl ?? undefined),
 					unreachable,
-					onFailed: (launchId) => {
-						const prompts = usePendingPromptsStore.getState();
-						const creates = usePendingCloudCreatesStore.getState();
-						const draft = draftAfterFailedStart(
-							prompts.bySession[launchId] ?? [],
-							creates.byId[workspaceId]?.draft ?? null,
-						);
-						prompts.clear(launchId);
-						if (draft) creates.put(workspaceId, { draft });
-					},
+					onFailed: (launchId) => returnFailedLaunch(workspaceId, launchId),
 				});
 				launched = { terminalId, fresh: true };
 			} else {

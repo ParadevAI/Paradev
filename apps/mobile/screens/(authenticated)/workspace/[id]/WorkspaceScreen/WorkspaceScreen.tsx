@@ -141,7 +141,10 @@ import {
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
 import { useScreenCommitLog } from "../hooks/useChatTimingLog";
 import { useHostCompatibility } from "../hooks/useHostCompatibility";
-import { useLaunchSession } from "../hooks/useLaunchSession";
+import {
+	returnFailedLaunch,
+	useLaunchSession,
+} from "../hooks/useLaunchSession";
 import { LoadClockContext, useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
 import { usePullRequestIconUri } from "../hooks/usePullRequestIconUri";
@@ -162,7 +165,11 @@ import {
 	pickedTerminal,
 	type TerminalPick,
 } from "../utils/activeTerminal";
-import { chatStart, releaseChatStart } from "../utils/chatStarts";
+import {
+	chatStart,
+	releaseChatStart,
+	startOutlived,
+} from "../utils/chatStarts";
 import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
@@ -1198,9 +1205,16 @@ export function WorkspaceScreen() {
 	);
 	const cloudId = cloud?.id;
 	useEffect(() => {
-		if (!id || !storedLaunch || (!cloudId && !hostUrl)) return;
+		if (!id || !storedLaunch) return;
 		const { launchId } = storedLaunch;
-		if (!chatStart(launchId))
+		const running = chatStart(launchId) !== null;
+		if (!running && startOutlived(storedLaunch.startedAt, Date.now())) {
+			useLastSessionTabStore.getState().launchSettled(id, launchId, null);
+			returnFailedLaunch(id, launchId);
+			return;
+		}
+		if (!cloudId && !hostUrl) return;
+		if (!running)
 			startStoredLaunch(storedLaunch, {
 				workspaceId: id,
 				boxUrl: () =>
@@ -1208,6 +1222,7 @@ export function WorkspaceScreen() {
 						? (sandboxHostUrlFor(cloudId) ?? undefined)
 						: (hostUrl ?? undefined),
 				unreachable: t({ message: "Could not reach this workspace's machine" }),
+				onFailed: (failed) => returnFailedLaunch(id, failed),
 			});
 		if (!params.tab) setScreenParams({ tab: launchId, fresh: launchId });
 	}, [id, storedLaunch, cloudId, hostUrl, params.tab, setScreenParams, t]);

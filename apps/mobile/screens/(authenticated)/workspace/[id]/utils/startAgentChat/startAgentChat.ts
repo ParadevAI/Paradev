@@ -37,6 +37,7 @@ export function startAgentChat({
 		modelId: model?.id,
 		modelLabel: model?.label ?? null,
 		effortLabel: effort?.label ?? null,
+		startedAt: Date.now(),
 	};
 	startStoredLaunch(launch, target);
 	return launch.launchId;
@@ -50,20 +51,24 @@ export function startStoredLaunch(
 	const { launchId } = launch;
 	const tabs = useLastSessionTabStore.getState();
 	tabs.setLaunchTab(workspaceId, launch);
-	void startChat(launchId, () => {
-		const url = boxUrl();
-		if (!url) return Promise.reject(new Error(unreachable));
-		return getChatTransport(url)
-			.createSession({
-				commandId: launch.commandId,
-				workspaceId,
-				harness: launch.harness,
-				agentConfigId: launch.agentConfigId,
-				modelId: launch.modelId,
-				terminalId: launchId,
-			})
-			.then((created) => created.sessionId);
-	}).then(
+	void startChat(
+		launchId,
+		() => {
+			const url = boxUrl();
+			if (!url) return Promise.reject(new Error(unreachable));
+			return getChatTransport(url)
+				.createSession({
+					commandId: launch.commandId,
+					workspaceId,
+					harness: launch.harness,
+					agentConfigId: launch.agentConfigId,
+					modelId: launch.modelId,
+					terminalId: launchId,
+				})
+				.then((created) => created.sessionId);
+		},
+		{ startedAt: launch.startedAt },
+	).then(
 		(sessionId) => {
 			tabs.launchSettled(workspaceId, launchId, sessionId);
 			usePendingPromptsStore.getState().move(launchId, sessionId);

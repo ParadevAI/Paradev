@@ -15,6 +15,7 @@ const launch = {
 	modelId: "opus",
 	modelLabel: "Opus",
 	effortLabel: null,
+	startedAt: 0,
 };
 
 const before = rememberSession(

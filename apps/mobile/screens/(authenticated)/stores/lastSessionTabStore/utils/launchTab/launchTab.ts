@@ -13,6 +13,7 @@ export interface StoredLaunch {
 	modelId: string | undefined;
 	modelLabel: string | null;
 	effortLabel: string | null;
+	startedAt: number;
 }
 
 export interface LaunchTabs extends RememberedTabs {
