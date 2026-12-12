@@ -4,7 +4,7 @@ import {
 	expectNoSqueezedText,
 } from "renderer/lib/storybook/layoutChecks";
 import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronTrpcProvider";
-import { withStoryRouter } from "renderer/lib/storybook/withStoryRouter";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { expect, waitFor, within } from "storybook/test";
 import { SETTING_ITEM_ID } from "../../../../../utils/settings-search";
 import { ExperimentalSettingsList } from "./ExperimentalSettingsList";
@@ -22,7 +22,11 @@ const meta = {
 				</StoryElectronTrpcProvider>
 			</div>
 		),
-		withStoryRouter("/settings/experimental"),
+		(Story) => (
+			<StoryRouter initialPath="/settings/experimental">
+				<Story />
+			</StoryRouter>
+		),
 	],
 } satisfies Meta<typeof ExperimentalSettingsList>;
 

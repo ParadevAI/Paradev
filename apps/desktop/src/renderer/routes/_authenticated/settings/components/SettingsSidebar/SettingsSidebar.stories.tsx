@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronTrpcProvider";
-import { withStoryRouter } from "renderer/lib/storybook/withStoryRouter";
+import { StoryRouter } from "renderer/lib/storybook/StoryRouter";
 import { useSettingsStore } from "renderer/stores/settings-state";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { SettingsSidebar } from "./SettingsSidebar";
@@ -23,7 +23,11 @@ const meta = {
 				<Story />
 			</StoryElectronTrpcProvider>
 		),
-		withStoryRouter("/settings/appearance"),
+		(Story) => (
+			<StoryRouter initialPath="/settings/appearance">
+				<Story />
+			</StoryRouter>
+		),
 	],
 } satisfies Meta<typeof SettingsSidebar>;
 
