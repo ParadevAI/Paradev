@@ -211,6 +211,55 @@ seed_missing_env_placeholders() {
   return 0
 }
 
+# Writes each KEY=value line of block_file into env_file: over the first line
+# that sets KEY, dropping any later one, so a tool that reads the first value
+# gets the new one. Keys env_file lacks go at the end, under header.
+upsert_env_lines() {
+  local env_file="$1"
+  local block_file="$2"
+  local header="$3"
+  local link tmp
+  while [ -L "$env_file" ]; do
+    link="$(readlink "$env_file")" || return 1
+    case "$link" in
+      /*) env_file="$link" ;;
+      *) env_file="$(dirname "$env_file")/$link" ;;
+    esac
+  done
+  tmp="$(mktemp "$env_file.XXXXXX")" || return 1
+  if ! cp -p "$env_file" "$tmp" || ! awk -v block="$block_file" -v header="$header" '
+    BEGIN {
+      while ((getline line < block) > 0) {
+        if (match(line, /^[A-Za-z_][A-Za-z0-9_]*=/)) {
+          key = substr(line, 1, RLENGTH - 1)
+          if (!(key in value)) order[++count] = key
+          value[key] = line
+        }
+      }
+    }
+    match($0, /^[ \t]*(export[ \t]+)?[A-Za-z_][A-Za-z0-9_]*[ \t]*=/) {
+      key = substr($0, 1, RLENGTH - 1)
+      sub(/^[ \t]*(export[ \t]+)?/, "", key)
+      sub(/[ \t]+$/, "", key)
+      if (key in value) {
+        if (!(key in written)) { print value[key]; written[key] = 1 }
+        next
+      }
+    }
+    { print }
+    END {
+      for (i = 1; i <= count; i++) {
+        if (order[i] in written) continue
+        if (!appended) { print ""; print header; appended = 1 }
+        print value[order[i]]
+      }
+    }
+  ' "$env_file" > "$tmp" || ! mv -f "$tmp" "$env_file"; then
+    rm -f "$tmp"
+    return 1
+  fi
+}
+
 DEV_DATA_DIR="paradev-dev-data"
 
 prod_app_home() {
