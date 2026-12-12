@@ -46,6 +46,24 @@ fi
 	const entry = join(dirname(adapter), "dist/index.js");
 	if (!existsSync(entry)) throw new Error("Missing Claude ACP adapter entry: " + entry);
 	console.log("[smoke] Claude ACP adapter OK");
+	const codexAdapter = require.resolve("@agentclientprotocol/codex-acp/package.json");
+	if (!codexAdapter.startsWith(process.env.DIST + "/")) {
+		throw new Error("Codex ACP adapter resolved outside the distribution: " + codexAdapter);
+	}
+	const codexEntry = join(dirname(codexAdapter), "dist/index.js");
+	if (!existsSync(codexEntry)) throw new Error("Missing Codex ACP adapter entry: " + codexEntry);
+	// The Codex entry must load without its own dependency versions, because
+	// build-dist.ts copies shared dependencies for the Claude adapter first.
+	const { spawnSync } = require("node:child_process");
+	const loaded = spawnSync(process.execPath, [codexEntry, "--version"], {
+		encoding: "utf8",
+		stdio: ["ignore", "pipe", "inherit"],
+		timeout: 30000,
+	});
+	if (loaded.status !== 0 || !loaded.stdout.includes("@agentclientprotocol/codex-acp")) {
+		throw new Error("Codex ACP adapter did not load: status " + loaded.status + ", output " + loaded.stdout);
+	}
+	console.log("[smoke] Codex ACP adapter OK");
 ' )
 
 # node-pty must resolve from the bundled tree (not a leaked host copy), and a
