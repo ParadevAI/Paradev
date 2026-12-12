@@ -207,6 +207,7 @@ import { sessionsListed } from "./utils/sessionsListed";
 import { sessionsUnknown } from "./utils/sessionsUnknown";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
+import { storedChatNotice } from "./utils/storedChatNotice";
 import { storedChatPick } from "./utils/storedChatPick";
 import { storedChatShown } from "./utils/storedChatShown";
 import { strandedPrompts } from "./utils/strandedPrompts";
@@ -1249,6 +1250,11 @@ export function WorkspaceScreen() {
 		t,
 		setScreenParams,
 	]);
+	const noticeKind = storedChatNotice({
+		ended,
+		resume,
+		unreachable: sandboxUnreachable,
+	});
 	const retryResume = useCallback(() => {
 		resumingChatRef.current = null;
 		setResumeFailures(null);
@@ -2024,12 +2030,13 @@ export function WorkspaceScreen() {
 									!sandboxUnreachable)
 							}
 							notice={
-								ended
+								noticeKind === "ended"
 									? { message: t({ message: "This chat has ended." }) }
-									: resumeStopped
+									: noticeKind === "stopped" ||
+											noticeKind === "stopped-unresumable"
 										? {
 												message: t({ message: "This chat was stopped." }),
-												...(resume === "stopped"
+												...(noticeKind === "stopped"
 													? {
 															action: t({ message: "Resume" }),
 															onRetry: retryResume,
@@ -2039,7 +2046,7 @@ export function WorkspaceScreen() {
 												onSecondary: startFresh,
 												detail: stoppedDetail,
 											}
-										: sandboxUnreachable
+										: noticeKind === "unreachable"
 											? unreachableNotice
 											: undefined
 							}
