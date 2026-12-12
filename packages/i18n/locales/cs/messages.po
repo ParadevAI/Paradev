@@ -6992,6 +6992,9 @@ msgstr "Vytvořit projekt…"
 msgid "Create pull request"
 msgstr "Vytvořit pull request"
 
+msgid "Create section"
+msgstr "Vytvořit sekci"
+
 msgid "Create stack"
 msgstr "Vytvořit stack"
 
@@ -10295,6 +10298,9 @@ msgstr "Název skupiny"
 msgid "Group new branches under a folder."
 msgstr "Seskupit nové větve pod složku."
 
+msgid "Group projects however you like"
+msgstr "Seskupte projekty podle sebe"
+
 msgid "Grouping"
 msgstr "Seskupení"
 
@@ -13382,6 +13388,12 @@ msgstr "Nový projekt"
 msgid "New push to branch"
 msgstr "Nový push do větve"
 
+msgid "New section"
+msgstr "Nová sekce"
+
+msgid "New section…"
+msgstr "Nová sekce…"
+
 msgid "New session"
 msgstr "Nová relace"
 
@@ -15339,6 +15351,9 @@ msgstr "Nepovinné. Pomůže nám zjistit, co funguje."
 
 msgid "Options"
 msgstr "Možnosti"
+
+msgid "Options for {groupName}"
+msgstr "Možnosti pro {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "nebo vložte obsah souboru .env do pole Klíč"
@@ -17537,6 +17552,9 @@ msgstr "Odebrat přílohu"
 msgid "Remove filter"
 msgstr "Odebrat filtr"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Odebrat z {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Odebrat z oblíbených"
 
@@ -17599,6 +17617,9 @@ msgstr "Odebrat repozitář"
 
 msgid "Remove script"
 msgstr "Odebrat skript"
+
+msgid "Remove section"
+msgstr "Odebrat sekci"
 
 msgid "Remove team member?"
 msgstr "Odebrat člena týmu?"
@@ -17705,6 +17726,9 @@ msgstr "Přejmenovat hosta"
 
 msgid "Rename page"
 msgstr "Přejmenovat stránku"
+
+msgid "Rename section"
+msgstr "Přejmenovat sekci"
 
 msgid "Rename session"
 msgstr "Přejmenovat relaci"
@@ -19082,6 +19106,9 @@ msgstr "Secondary"
 
 msgid "Secret Shift Lead"
 msgstr "Tajný vedoucí směny"
+
+msgid "Section"
+msgstr "Sekce"
 
 msgid "Section name"
 msgstr "Název sekce"

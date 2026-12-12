@@ -1,23 +1,29 @@
 import { cn } from "@superset/ui/utils";
-import type { ReactNode, SyntheticEvent } from "react";
+import type { ReactNode, Ref, SyntheticEvent } from "react";
 import { HiChevronRight } from "react-icons/hi2";
 import type { SidebarSectionKey } from "renderer/stores/sidebar-sections-collapse";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import { getBlockedDragProps } from "../../hooks/useBlockedDragNotice";
 import { useSidebarLaneDragHandle } from "../SortableSidebarLane";
 
-interface DashboardSidebarSectionHeaderProps {
-	label: string;
-	section: SidebarSectionKey;
-	/**
-	 * Omit the label, chevron, and spacer so a child control can take the
-	 * whole row (the Projects header's expanded filter input). The strip
-	 * still toggles the section on click, so that control must stopPropagation.
-	 */
-	labelHidden?: boolean;
-	/** Right-aligned actions; they must stopPropagation on click/keydown so they don't toggle the collapse. */
-	children?: ReactNode;
-}
+type DashboardSidebarSectionHeaderCollapse =
+	| { section: SidebarSectionKey; isCollapsed?: never; onToggle?: never }
+	| { section?: never; isCollapsed: boolean; onToggle: () => void };
+
+type DashboardSidebarSectionHeaderProps =
+	DashboardSidebarSectionHeaderCollapse & {
+		label: string;
+		/**
+		 * Omit the label, chevron, and spacer so a child control can take the
+		 * whole row (the Projects header's expanded filter input). The strip
+		 * still toggles the section on click, so that control must stopPropagation.
+		 */
+		labelHidden?: boolean;
+		/** Right-aligned actions; they must stopPropagation on click/keydown so they don't toggle the collapse. */
+		children?: ReactNode;
+		className?: string;
+		headerRef?: Ref<HTMLDivElement>;
+	};
 
 /**
  * Top-level section header strip (Pinned / Sessions / Projects). The whole
@@ -29,14 +35,22 @@ interface DashboardSidebarSectionHeaderProps {
 export function DashboardSidebarSectionHeader({
 	label,
 	section,
+	isCollapsed: controlledIsCollapsed,
+	onToggle,
 	labelHidden = false,
 	children,
+	className,
+	headerRef,
 }: DashboardSidebarSectionHeaderProps) {
-	const isCollapsed = useSidebarSectionsCollapseStore(
-		(s) => s.collapsed[section],
+	const storedIsCollapsed = useSidebarSectionsCollapseStore((s) =>
+		section ? s.collapsed[section] : false,
 	);
-	const toggle = useSidebarSectionsCollapseStore((s) => s.toggle);
-	const dragHandle = useSidebarLaneDragHandle();
+	const toggleStored = useSidebarSectionsCollapseStore((s) => s.toggle);
+	const isCollapsed = section ? storedIsCollapsed : controlledIsCollapsed;
+	const toggle = () => (section ? toggleStored(section) : onToggle());
+	const laneDragHandle = useSidebarLaneDragHandle();
+	// A user-made section sits inside the Projects lane and must not drag it.
+	const dragHandle = section ? laneDragHandle : null;
 	const laneDragListeners = Object.fromEntries(
 		Object.entries(dragHandle?.listeners ?? {}).map(([name, start]) => [
 			name,
@@ -50,20 +64,24 @@ export function DashboardSidebarSectionHeader({
 	return (
 		// biome-ignore lint/a11y/useSemanticElements: can't be a native <button> — it may nest action buttons
 		<div
+			ref={headerRef}
 			role="button"
 			tabIndex={0}
 			// The visible label is the accessible name; keep it when the label is
 			// hidden so the toggle is never an unnamed button.
 			aria-label={label}
 			{...laneDragListeners}
-			onClick={() => toggle(section)}
+			onClick={toggle}
 			onKeyDown={(event) => {
 				if (event.key === "Enter" || event.key === " ") {
 					event.preventDefault();
-					toggle(section);
+					toggle();
 				}
 			}}
-			className="group flex h-7 w-full shrink-0 items-center gap-1.5 pl-4 pr-2 text-[10px] font-semibold uppercase tracking-[0.075em] text-muted-foreground transition-colors"
+			className={cn(
+				"group flex h-7 w-full shrink-0 items-center gap-1.5 pl-4 pr-2 text-[10px] font-semibold uppercase tracking-[0.075em] text-muted-foreground transition-colors",
+				className,
+			)}
 		>
 			{!labelHidden && (
 				<>

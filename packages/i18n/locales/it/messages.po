@@ -6992,6 +6992,9 @@ msgstr "Crea progetto…"
 msgid "Create pull request"
 msgstr "Crea la pull request"
 
+msgid "Create section"
+msgstr "Crea sezione"
+
 msgid "Create stack"
 msgstr "Crea stack"
 
@@ -10295,6 +10298,9 @@ msgstr "Nome del gruppo"
 msgid "Group new branches under a folder."
 msgstr "Raggruppa i nuovi branch sotto una cartella."
 
+msgid "Group projects however you like"
+msgstr "Raggruppa i progetti come preferisci"
+
 msgid "Grouping"
 msgstr "Raggruppamento"
 
@@ -13382,6 +13388,12 @@ msgstr "Nuovo progetto"
 msgid "New push to branch"
 msgstr "Nuovo push sul branch"
 
+msgid "New section"
+msgstr "Nuova sezione"
+
+msgid "New section…"
+msgstr "Nuova sezione…"
+
 msgid "New session"
 msgstr "Nuova sessione"
 
@@ -15339,6 +15351,9 @@ msgstr "Facoltativo. Ci aiuta a capire cosa funziona."
 
 msgid "Options"
 msgstr "Opzioni"
+
+msgid "Options for {groupName}"
+msgstr "Opzioni per {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "oppure incolla il contenuto di un .env nel campo Chiave"
@@ -17537,6 +17552,9 @@ msgstr "Rimuovi allegato"
 msgid "Remove filter"
 msgstr "Rimuovi filtro"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Rimuovi da {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Rimuovi dai preferiti"
 
@@ -17599,6 +17617,9 @@ msgstr "Rimuovi repository"
 
 msgid "Remove script"
 msgstr "Rimuovi lo script"
+
+msgid "Remove section"
+msgstr "Rimuovi sezione"
 
 msgid "Remove team member?"
 msgstr "Rimuovere il membro del team?"
@@ -17705,6 +17726,9 @@ msgstr "Rinomina l'host"
 
 msgid "Rename page"
 msgstr "Rinomina pagina"
+
+msgid "Rename section"
+msgstr "Rinomina sezione"
 
 msgid "Rename session"
 msgstr "Rinomina la sessione"
@@ -19082,6 +19106,9 @@ msgstr "Secondario"
 
 msgid "Secret Shift Lead"
 msgstr "Caposquadra Segreto"
+
+msgid "Section"
+msgstr "Sezione"
 
 msgid "Section name"
 msgstr "Nome della sezione"
