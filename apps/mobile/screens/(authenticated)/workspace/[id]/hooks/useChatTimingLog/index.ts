@@ -1,1 +1,5 @@
-export { useScreenCommitLog, useTranscriptCommitLog } from "./useChatTimingLog";
+export {
+	logChatTiming,
+	useScreenCommitLog,
+	useTranscriptCommitLog,
+} from "./useChatTimingLog";

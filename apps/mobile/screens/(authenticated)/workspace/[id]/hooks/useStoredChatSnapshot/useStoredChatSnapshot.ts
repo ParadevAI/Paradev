@@ -5,6 +5,7 @@ import { useContext, useState } from "react";
 import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
+import { logChatTiming } from "../useChatTimingLog";
 import { LoadClockContext } from "../useLoadClock";
 import { storedChatsQuery } from "../useStoredChats";
 import { refetchStoredOnMount } from "./utils/refetchStoredOnMount";
@@ -23,15 +24,24 @@ function storedSnapshotQuery(storedId: string | null) {
 					{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
 					{ context: { skipBatch: true } },
 				),
-			).catch((error: unknown) => {
-				// A chat the database never got a copy of.
-				if (
-					error instanceof TRPCClientError &&
-					error.data?.code === "NOT_FOUND"
-				)
-					return null;
-				throw error;
-			});
+			)
+				.then((stored) => {
+					if (__DEV__)
+						logChatTiming(
+							`events parsed items=${stored?.snapshot.items.size ?? 0}`,
+							null,
+						);
+					return stored;
+				})
+				.catch((error: unknown) => {
+					// A chat the database never got a copy of.
+					if (
+						error instanceof TRPCClientError &&
+						error.data?.code === "NOT_FOUND"
+					)
+						return null;
+					throw error;
+				});
 		},
 		staleTime: STALE_MS,
 		retry: false,

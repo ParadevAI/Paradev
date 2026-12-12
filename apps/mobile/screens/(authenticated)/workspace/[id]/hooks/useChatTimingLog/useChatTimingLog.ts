@@ -4,7 +4,7 @@ import { LoadClockContext } from "../useLoadClock";
 import { chatTimingUrl } from "./utils/chatTimingUrl";
 
 /** Development builds log `[chat-timing]` lines, in ms after the screen opened, and send each to the dev server, to place a slow chat open in a recording. */
-function logChatTiming(label: string, openedAt: number | null) {
+export function logChatTiming(label: string, openedAt: number | null) {
 	const now = Date.now();
 	const ms = openedAt === null ? null : now - openedAt;
 	console.log(
