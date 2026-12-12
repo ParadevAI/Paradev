@@ -494,7 +494,7 @@ export const ChatSessionView = forwardRef<
 		],
 	);
 
-	const nothingToDraw = textRows.length === 0;
+	const nothingToDraw = textRows.length === 0 && (loaded || !stored.loading);
 	useEffect(() => {
 		if (nothingToDraw) onDrawn?.();
 	}, [nothingToDraw, onDrawn]);

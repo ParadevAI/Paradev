@@ -133,7 +133,10 @@ export const ConversationList: ConversationListComponent = ({
 			maintainScrollAtEndThreshold={0.15}
 			recycleItems={false}
 			{...listProps}
-			style={[listProps.style, shown ? null : HIDDEN]}
+			style={[
+				listProps.style,
+				shown || listProps.data.length === 0 ? null : HIDDEN,
+			]}
 			onLoad={handleLoad}
 			onScroll={handleScroll}
 			onScrollBeginDrag={handleScrollBeginDrag}
