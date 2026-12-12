@@ -5,6 +5,7 @@ import { Button } from "@superset/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { cn } from "@superset/ui/utils";
 import { LuListFilter, LuRefreshCw } from "react-icons/lu";
+import type { HostProjectItem } from "renderer/hooks/host-projects/useHostProjects";
 import { PageHeader } from "renderer/routes/_authenticated/_dashboard/components/PageHeader";
 import { ProjectFilter } from "renderer/routes/_authenticated/_dashboard/components/ProjectFilter";
 import { WorkItemsSearch } from "renderer/routes/_authenticated/_dashboard/components/WorkItemsSearch";
@@ -22,6 +23,8 @@ type PullRequestsStateFilter = "open" | "all" | "merged";
 interface PullRequestsTopBarProps {
 	searchQuery: string;
 	onSearchChange: (query: string) => void;
+	hostProjects: HostProjectItem[];
+	areProjectsReady: boolean;
 	projectFilters: string[];
 	orgFilter: string | null;
 	organizations: string[];
@@ -46,6 +49,8 @@ interface PullRequestsTopBarProps {
 export function PullRequestsTopBar({
 	searchQuery,
 	onSearchChange,
+	hostProjects,
+	areProjectsReady,
 	projectFilters,
 	orgFilter,
 	organizations,
@@ -228,6 +233,8 @@ export function PullRequestsTopBar({
 								<Trans>Repository</Trans>
 							</span>
 							<ProjectFilter
+								hostProjects={hostProjects}
+								isReady={areProjectsReady}
 								value={projectFilters}
 								allowedProjectIds={orgFilter ? allowedProjectIds : undefined}
 								onChange={onProjectFiltersChange}

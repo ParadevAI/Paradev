@@ -40,6 +40,16 @@ test("opening a PR and clearing its organization never pins the list to that PR'
 	).toEqual(["web"]);
 });
 
+test("only valid organizations override a legacy repository link", () => {
+	const list = { project: "api", selectedPrNumber: null };
+	expect(resolvePullRequestProjectFilters({ ...list, orgs: "@@" })).toEqual([
+		"api",
+	]);
+	expect(resolvePullRequestProjectFilters({ ...list, orgs: "@acme" })).toEqual(
+		[],
+	);
+});
+
 test("legacy list links still select a single repository", () => {
 	expect(
 		resolvePullRequestProjectFilters({

@@ -128,7 +128,8 @@ export function resolvePullRequestProjectFilters({
 	orgs?: string;
 	selectedPrNumber: number | null;
 }) {
-	if (projects !== undefined || orgs) return parseProjectFilterParam(projects);
+	if (projects !== undefined || normalizeGithubLogins(orgs))
+		return parseProjectFilterParam(projects);
 	if (selectedPrNumber === null && project) {
 		return normalizeProjectFilters([project]);
 	}

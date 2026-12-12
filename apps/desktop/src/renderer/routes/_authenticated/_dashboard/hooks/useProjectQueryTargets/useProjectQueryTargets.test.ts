@@ -1,6 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import type { ProjectQueryTarget } from "./useProjectQueryTargets";
-import { groupProjectTargetsByHost } from "./useProjectQueryTargets";
+import {
+	canPruneProjectFilters,
+	groupProjectTargetsByHost,
+} from "./useProjectQueryTargets";
 
 const targets: ProjectQueryTarget[] = [
 	{
@@ -61,4 +64,44 @@ describe("groupProjectTargetsByHost", () => {
 		const [withOne] = groupProjectTargetsByHost(targets.slice(0, 1));
 		expect(withBoth?.key).not.toBe(withOne?.key);
 	});
+});
+
+test("pruning waits for host discovery and live project lists from every host", () => {
+	const local = {
+		target: {
+			machineId: "local",
+			organizationId: "org",
+			hostUrl: "http://localhost:3201",
+			isLocal: true,
+		},
+		rows: [],
+		reachable: true,
+	};
+	const offline = {
+		target: {
+			machineId: "remote",
+			organizationId: "org",
+			hostUrl: null,
+			isLocal: false,
+		},
+		rows: undefined,
+		reachable: false,
+	};
+	expect(canPruneProjectFilters(false, [local])).toBe(false);
+	expect(canPruneProjectFilters(true, [local, offline])).toBe(false);
+	expect(
+		canPruneProjectFilters(true, [
+			local,
+			{ ...offline, rows: [], reachable: true },
+		]),
+	).toBe(false);
+	const remote = {
+		...offline,
+		target: { ...offline.target, hostUrl: "https://relay.example.com/remote" },
+		rows: [],
+	};
+	expect(canPruneProjectFilters(true, [local, remote])).toBe(false);
+	expect(
+		canPruneProjectFilters(true, [local, { ...remote, reachable: true }]),
+	).toBe(true);
 });

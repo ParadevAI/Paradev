@@ -19,10 +19,15 @@ import {
 	HiOutlineSquares2X2,
 } from "react-icons/hi2";
 import { resolveProjectIconUrl } from "renderer/hooks/host-projects/resolveProjectIconUrl";
-import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
+import type { HostProjectItem } from "renderer/hooks/host-projects/useHostProjects";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 
 interface ProjectFilterProps {
+	hostProjects: readonly Pick<
+		HostProjectItem,
+		"projectKey" | "name" | "icon" | "repoOwner"
+	>[];
+	isReady: boolean;
 	value: string[];
 	allowedProjectIds?: ReadonlySet<string>;
 	onChange: (value: string[]) => void;
@@ -33,6 +38,8 @@ interface ProjectFilterProps {
 }
 
 export function ProjectFilter({
+	hostProjects,
+	isReady,
 	value,
 	onChange,
 	alwaysShowLabel,
@@ -42,8 +49,6 @@ export function ProjectFilter({
 	const [open, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
 
-	// Projects are fully local — identity comes from the host fan-out.
-	const { projects: hostProjects, isReady } = useHostProjects();
 	const projects = useMemo(
 		() =>
 			hostProjects

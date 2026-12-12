@@ -1,5 +1,8 @@
 import { useMemo } from "react";
-import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
+import {
+	type HostProjectRowsResult,
+	useHostProjects,
+} from "renderer/hooks/host-projects/useHostProjects";
 import { useHostUrls } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { selectServingHostId } from "../useProjectHost/useProjectHost";
@@ -50,8 +53,20 @@ export function groupProjectTargetsByHost(
 	}));
 }
 
+export function canPruneProjectFilters(
+	isReady: boolean,
+	hostResults: readonly HostProjectRowsResult[],
+) {
+	return (
+		isReady &&
+		hostResults.every(
+			({ target, reachable }) => target.hostUrl !== null && reachable,
+		)
+	);
+}
+
 export function useProjectQueryTargets(projectFilters: string[]) {
-	const { projects, isReady } = useHostProjects();
+	const { projects, isReady, hostResults } = useHostProjects();
 	const { machineId } = useLocalHostService();
 	const selectedProjects = useMemo(() => {
 		if (projectFilters.length === 0) return projects;
@@ -88,5 +103,10 @@ export function useProjectQueryTargets(projectFilters: string[]) {
 		[selectedProjects, machineId, hostUrlById],
 	);
 
-	return { projects, targets, isReady };
+	return {
+		projects,
+		targets,
+		isReady,
+		canPruneFilters: canPruneProjectFilters(isReady, hostResults),
+	};
 }

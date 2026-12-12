@@ -107,6 +107,7 @@ export function PullRequestsView({
 	);
 	const {
 		isReady: areProjectsReady,
+		canPruneFilters,
 		projects: hostProjects,
 		targets: repositoryTargets,
 	} = useProjectQueryTargets(projectFilters);
@@ -224,7 +225,7 @@ export function PullRequestsView({
 	);
 
 	useEffect(() => {
-		if (!areProjectsReady) return;
+		if (!canPruneFilters) return;
 		const availableFilters = projectFilters.filter((projectId) =>
 			projectIds.has(projectId),
 		);
@@ -241,7 +242,7 @@ export function PullRequestsView({
 			buildSearch({ projects: availableFilters, orgs: availableOrgs }),
 		);
 	}, [
-		areProjectsReady,
+		canPruneFilters,
 		buildSearch,
 		cancelPendingSearchNavigation,
 		navigateTo,
@@ -360,6 +361,8 @@ export function PullRequestsView({
 			<PullRequestsTopBar
 				searchQuery={searchQuery}
 				onSearchChange={handleSearchChange}
+				hostProjects={hostProjects}
+				areProjectsReady={areProjectsReady}
 				projectFilters={projectFilters}
 				orgFilter={orgFilter}
 				onProjectFiltersChange={handleProjectFiltersChange}
