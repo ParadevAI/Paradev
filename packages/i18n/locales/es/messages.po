@@ -19330,9 +19330,6 @@ msgstr "Autoalojado"
 msgid "Send"
 msgstr "Enviar"
 
-msgid "Send a message to start this chat."
-msgstr "Envía un mensaje para iniciar este chat."
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Envía una invitación para unirse a {organizationName}. Caduca en 48 horas."
 

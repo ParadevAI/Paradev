@@ -19330,9 +19330,6 @@ msgstr "Собственный хостинг"
 msgid "Send"
 msgstr "Отправить"
 
-msgid "Send a message to start this chat."
-msgstr "Отправьте сообщение, чтобы начать этот чат."
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Отправьте приглашение в {organizationName}. Действует 48 часов."
 

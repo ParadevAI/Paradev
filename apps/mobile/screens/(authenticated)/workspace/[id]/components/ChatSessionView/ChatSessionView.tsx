@@ -57,14 +57,12 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
-import { ChatEmptyState } from "../ChatEmptyState";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
-import { isChatEmpty } from "./utils/isChatEmpty";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
@@ -551,14 +549,6 @@ export const ChatSessionView = forwardRef<
 					</Conversation>
 				</View>
 			</ItemBodiesProvider>
-			{isChatEmpty({
-				history: chat.history,
-				rowCount: textRows.length,
-				queuedCount: queued.length,
-				fresh,
-			}) ? (
-				<ChatEmptyState />
-			) : null}
 			<View
 				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
 				style={{ paddingHorizontal: columnInset - 4 }}
