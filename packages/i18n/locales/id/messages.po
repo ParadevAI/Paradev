@@ -6223,6 +6223,9 @@ msgstr "Tidak bisa menampilkan isi direktori"
 msgid "Could not load agents from {0}"
 msgstr "Tidak bisa memuat agen dari {0}"
 
+msgid "Could not load API keys."
+msgstr "Tidak dapat memuat kunci API."
+
 msgid "Could not load billing."
 msgstr "Tidak dapat memuat penagihan."
 
@@ -6235,6 +6238,9 @@ msgstr "Tidak dapat memuat environment."
 msgid "Could not load image"
 msgstr "Gambar tidak dapat dimuat"
 
+msgid "Could not load invitations."
+msgstr "Tidak dapat memuat undangan."
+
 msgid "Could not load members."
 msgstr "Tidak dapat memuat anggota."
 
@@ -6246,6 +6252,9 @@ msgstr "Tidak dapat memuat plugin. Periksa koneksi Anda dan coba lagi."
 
 msgid "Could not load presets from the host"
 msgstr "Tidak bisa memuat preset dari host"
+
+msgid "Could not load teams."
+msgstr "Tidak dapat memuat tim."
 
 msgid "Could not load this diff"
 msgstr "Tidak bisa memuat diff ini"

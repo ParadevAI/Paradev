@@ -6223,6 +6223,9 @@ msgstr "디렉터리를 나열할 수 없습니다"
 msgid "Could not load agents from {0}"
 msgstr "{0}에서 에이전트를 불러오지 못했습니다"
 
+msgid "Could not load API keys."
+msgstr "API 키를 불러올 수 없습니다."
+
 msgid "Could not load billing."
 msgstr "결제 정보를 불러올 수 없습니다."
 
@@ -6235,6 +6238,9 @@ msgstr "환경을 불러오지 못했습니다."
 msgid "Could not load image"
 msgstr "이미지를 불러올 수 없음"
 
+msgid "Could not load invitations."
+msgstr "초대를 불러올 수 없습니다."
+
 msgid "Could not load members."
 msgstr "멤버를 불러올 수 없습니다."
 
@@ -6246,6 +6252,9 @@ msgstr "플러그인을 불러오지 못했습니다. 연결을 확인하고 다
 
 msgid "Could not load presets from the host"
 msgstr "호스트에서 프리셋을 불러올 수 없습니다"
+
+msgid "Could not load teams."
+msgstr "팀을 불러올 수 없습니다."
 
 msgid "Could not load this diff"
 msgstr "이 차이를 불러올 수 없습니다"

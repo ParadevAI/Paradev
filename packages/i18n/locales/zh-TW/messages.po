@@ -6223,6 +6223,9 @@ msgstr "無法列出目錄"
 msgid "Could not load agents from {0}"
 msgstr "無法從{0}載入代理程式"
 
+msgid "Could not load API keys."
+msgstr "無法載入 API 金鑰。"
+
 msgid "Could not load billing."
 msgstr "無法載入帳單。"
 
@@ -6235,6 +6238,9 @@ msgstr "無法載入環境。"
 msgid "Could not load image"
 msgstr "無法載入圖片"
 
+msgid "Could not load invitations."
+msgstr "無法載入邀請。"
+
 msgid "Could not load members."
 msgstr "無法載入成員。"
 
@@ -6246,6 +6252,9 @@ msgstr "無法載入外掛。請檢查連線後再試一次。"
 
 msgid "Could not load presets from the host"
 msgstr "無法從主機載入預設"
+
+msgid "Could not load teams."
+msgstr "無法載入團隊。"
 
 msgid "Could not load this diff"
 msgstr "無法載入這個差異"

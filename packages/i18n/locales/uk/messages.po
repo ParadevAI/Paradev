@@ -6217,6 +6217,9 @@ msgstr "Не вдалося отримати вміст папки"
 msgid "Could not load agents from {0}"
 msgstr "Не вдалося завантажити агентів з {0}"
 
+msgid "Could not load API keys."
+msgstr "Не вдалося завантажити ключі API."
+
 msgid "Could not load billing."
 msgstr "Не вдалося завантажити дані про оплату."
 
@@ -6229,6 +6232,9 @@ msgstr "Не вдалося завантажити середовища."
 msgid "Could not load image"
 msgstr "Не вдалося завантажити зображення"
 
+msgid "Could not load invitations."
+msgstr "Не вдалося завантажити запрошення."
+
 msgid "Could not load members."
 msgstr "Не вдалося завантажити учасників."
 
@@ -6240,6 +6246,9 @@ msgstr "Не вдалося завантажити плагіни. Переві�
 
 msgid "Could not load presets from the host"
 msgstr "Не вдалося завантажити пресети з хоста"
+
+msgid "Could not load teams."
+msgstr "Не вдалося завантажити команди."
 
 msgid "Could not load this diff"
 msgstr "Не вдалося завантажити цей diff"

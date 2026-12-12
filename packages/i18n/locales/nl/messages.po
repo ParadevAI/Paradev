@@ -6223,6 +6223,9 @@ msgstr "Kan map niet uitlezen"
 msgid "Could not load agents from {0}"
 msgstr "Kan agents van {0} niet laden"
 
+msgid "Could not load API keys."
+msgstr "API-sleutels konden niet worden geladen."
+
 msgid "Could not load billing."
 msgstr "Facturering kon niet worden geladen."
 
@@ -6235,6 +6238,9 @@ msgstr "Kon omgevingen niet laden."
 msgid "Could not load image"
 msgstr "Afbeelding kon niet worden geladen"
 
+msgid "Could not load invitations."
+msgstr "Uitnodigingen konden niet worden geladen."
+
 msgid "Could not load members."
 msgstr "Leden konden niet worden geladen."
 
@@ -6246,6 +6252,9 @@ msgstr "Plugins konden niet worden geladen. Controleer je verbinding en probeer 
 
 msgid "Could not load presets from the host"
 msgstr "Kan presets van de host niet laden"
+
+msgid "Could not load teams."
+msgstr "Teams konden niet worden geladen."
 
 msgid "Could not load this diff"
 msgstr "Kan deze diff niet laden"

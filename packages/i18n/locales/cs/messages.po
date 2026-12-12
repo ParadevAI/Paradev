@@ -6223,6 +6223,9 @@ msgstr "Nepodařilo se vypsat adresář"
 msgid "Could not load agents from {0}"
 msgstr "Nepodařilo se načíst agenty z {0}"
 
+msgid "Could not load API keys."
+msgstr "Klíče API se nepodařilo načíst."
+
 msgid "Could not load billing."
 msgstr "Fakturaci se nepodařilo načíst."
 
@@ -6235,6 +6238,9 @@ msgstr "Nepodařilo se načíst prostředí."
 msgid "Could not load image"
 msgstr "Obrázek se nepodařilo načíst"
 
+msgid "Could not load invitations."
+msgstr "Pozvánky se nepodařilo načíst."
+
 msgid "Could not load members."
 msgstr "Členy se nepodařilo načíst."
 
@@ -6246,6 +6252,9 @@ msgstr "Pluginy se nepodařilo načíst. Zkontrolujte připojení a zkuste to zn
 
 msgid "Could not load presets from the host"
 msgstr "Nepodařilo se načíst přednastavení z hosta"
+
+msgid "Could not load teams."
+msgstr "Týmy se nepodařilo načíst."
 
 msgid "Could not load this diff"
 msgstr "Tento rozdíl se nepodařilo načíst"

@@ -6223,6 +6223,9 @@ msgstr "Nie udało się wylistować katalogu"
 msgid "Could not load agents from {0}"
 msgstr "Nie udało się wczytać agentów z {0}"
 
+msgid "Could not load API keys."
+msgstr "Nie udało się wczytać kluczy API."
+
 msgid "Could not load billing."
 msgstr "Nie udało się wczytać rozliczeń."
 
@@ -6235,6 +6238,9 @@ msgstr "Nie udało się wczytać środowisk."
 msgid "Could not load image"
 msgstr "Nie udało się załadować obrazu"
 
+msgid "Could not load invitations."
+msgstr "Nie udało się wczytać zaproszeń."
+
 msgid "Could not load members."
 msgstr "Nie udało się wczytać członków."
 
@@ -6246,6 +6252,9 @@ msgstr "Nie udało się wczytać wtyczek. Sprawdź połączenie i spróbuj ponow
 
 msgid "Could not load presets from the host"
 msgstr "Nie udało się wczytać presetów z hosta"
+
+msgid "Could not load teams."
+msgstr "Nie udało się wczytać zespołów."
 
 msgid "Could not load this diff"
 msgstr "Nie udało się wczytać tych różnic"

@@ -6223,6 +6223,9 @@ msgstr "Impossible de lister le répertoire"
 msgid "Could not load agents from {0}"
 msgstr "Impossible de charger les agents depuis {0}"
 
+msgid "Could not load API keys."
+msgstr "Impossible de charger les clés API."
+
 msgid "Could not load billing."
 msgstr "Impossible de charger la facturation."
 
@@ -6235,6 +6238,9 @@ msgstr "Impossible de charger les environnements."
 msgid "Could not load image"
 msgstr "Impossible de charger l'image"
 
+msgid "Could not load invitations."
+msgstr "Impossible de charger les invitations."
+
 msgid "Could not load members."
 msgstr "Impossible de charger les membres."
 
@@ -6246,6 +6252,9 @@ msgstr "Impossible de charger les plugins. Vérifiez votre connexion et réessay
 
 msgid "Could not load presets from the host"
 msgstr "Impossible de charger les préréglages depuis l'hôte"
+
+msgid "Could not load teams."
+msgstr "Impossible de charger les équipes."
 
 msgid "Could not load this diff"
 msgstr "Impossible de charger ce diff"

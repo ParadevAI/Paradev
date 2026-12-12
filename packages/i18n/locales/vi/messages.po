@@ -6223,6 +6223,9 @@ msgstr "Không thể liệt kê thư mục"
 msgid "Could not load agents from {0}"
 msgstr "Không thể tải agent từ {0}"
 
+msgid "Could not load API keys."
+msgstr "Không thể tải khóa API."
+
 msgid "Could not load billing."
 msgstr "Không thể tải thông tin thanh toán."
 
@@ -6235,6 +6238,9 @@ msgstr "Không thể tải environments."
 msgid "Could not load image"
 msgstr "Không thể tải ảnh"
 
+msgid "Could not load invitations."
+msgstr "Không thể tải lời mời."
+
 msgid "Could not load members."
 msgstr "Không thể tải danh sách thành viên."
 
@@ -6246,6 +6252,9 @@ msgstr "Không tải được plugin. Hãy kiểm tra kết nối và thử lạ
 
 msgid "Could not load presets from the host"
 msgstr "Không thể tải preset từ host"
+
+msgid "Could not load teams."
+msgstr "Không thể tải danh sách nhóm."
 
 msgid "Could not load this diff"
 msgstr "Không thể tải diff này"
