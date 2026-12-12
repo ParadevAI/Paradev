@@ -46,6 +46,7 @@ import { errorCopy } from "@/lib/errors";
 import { useColumnInset } from "@/lib/layout";
 import { useChatSendMode } from "@/screens/(authenticated)/hooks/useChatSendMode";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
+import { useTranscriptCommitLog } from "../../hooks/useChatTimingLog";
 import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
 import type { PullRequestDiffstat } from "../../hooks/usePullRequestDiffstat";
 import { useStoredChatSnapshot } from "../../hooks/useStoredChatSnapshot";
@@ -225,6 +226,7 @@ export const ChatSessionView = forwardRef<
 		outbox,
 		workspaceId,
 	);
+	useTranscriptCommitLog("live", textRows.length);
 	const [dockHeight, setDockHeight] = useState(0);
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 	const [drawnKey, setDrawnKey] = useState<string | null>(null);

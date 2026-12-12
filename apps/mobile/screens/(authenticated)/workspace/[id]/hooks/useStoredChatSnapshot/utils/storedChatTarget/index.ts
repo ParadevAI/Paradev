@@ -1,1 +1,1 @@
-export { storedChatTarget } from "./storedChatTarget";
+export { newestStoredChat, storedChatTarget } from "./storedChatTarget";

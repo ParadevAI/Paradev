@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { storedChatTarget } from "./storedChatTarget";
+import { newestStoredChat, storedChatTarget } from "./storedChatTarget";
 
 test("a known chat is loaded at once, with no lookup first", () => {
 	expect(
@@ -71,4 +71,18 @@ test("a named chat with no harness is still a chat", () => {
 			listedChats: [{ id: "c2", harness: null }],
 		}),
 	).toEqual({ storedId: "c2", isChat: true });
+});
+
+test("the newest listed chat with an agent opens when no session is open", () => {
+	expect(
+		newestStoredChat([
+			{ id: "no-agent", harness: null },
+			{ id: "newest", harness: "claude" },
+			{ id: "older", harness: "claude" },
+		]),
+	).toBe("newest");
+});
+
+test("no chat opens before the API lists the chats", () => {
+	expect(newestStoredChat(undefined)).toBeNull();
 });
