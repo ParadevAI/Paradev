@@ -3,7 +3,6 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useEffectEvent, useMemo } from "react";
 import {
 	type CloudWorkspaceRow,
-	pendingRowDone,
 	useCloudWorkspaces,
 	usePendingCloudCreatesStore,
 } from "@/hooks/useCloudWorkspaces";
@@ -97,11 +96,6 @@ export function useWorkspaceHost(
 		() => cloudRowOf(cloudRows, workspaceId, pending),
 		[cloudRows, workspaceId, pending],
 	);
-	const listed = cloudRows.some((row) => row.id === workspaceId);
-	useEffect(() => {
-		if (workspaceId && pendingRowDone(pending, listed))
-			usePendingCloudCreatesStore.getState().put(workspaceId, { row: null });
-	}, [workspaceId, pending, listed]);
 	const {
 		target: sandbox,
 		isError: sandboxUnreachable,
