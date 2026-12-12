@@ -64,6 +64,7 @@ import {
 	matchesHostFilter,
 } from "./utils/filterDashboardSidebarProjectsByHost";
 import { orderProjectsByGroup } from "./utils/orderProjectsByGroup";
+import { planProjectDrop } from "./utils/planProjectDrop";
 import { getProjectChildrenWorkspaces } from "./utils/projectChildren";
 import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
 
@@ -361,15 +362,16 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 			reordered: string[],
 			moved: { projectId: string; groupId: string | null },
 		) => {
-			const current = orderedGroups.find(
-				(project) => project.id === moved.projectId,
+			const drop = planProjectDrop(
+				orderedGroups,
+				reordered,
+				moved,
+				isCollapsed,
 			);
-			// The icon rail shows no section headers, so a drop there must not
-			// move a project to another section.
-			if (isCollapsed && current && current.groupId !== moved.groupId) return;
-			setProjectOrder(reordered);
-			reorderProjects(reordered);
-			setProjectGroup(moved.projectId, moved.groupId);
+			if (!drop) return;
+			setProjectOrder(drop.order);
+			reorderProjects(drop.order);
+			setProjectGroup(drop.projectId, drop.groupId);
 		},
 		[reorderProjects, setProjectGroup, orderedGroups, isCollapsed],
 	);

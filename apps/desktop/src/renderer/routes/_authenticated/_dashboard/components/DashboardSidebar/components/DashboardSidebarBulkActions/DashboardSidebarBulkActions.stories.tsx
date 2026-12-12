@@ -7,7 +7,7 @@ import { prepareSidebarStory } from "../../storybook/prepareSidebarStory";
 const meta = {
 	component: BulkActionsStory,
 	beforeEach: prepareSidebarStory,
-	args: { project: BILLING_PROJECT },
+	args: { project: BILLING_PROJECT, headerLabel: "Projects" },
 } satisfies Meta<typeof BulkActionsStory>;
 
 export default meta;

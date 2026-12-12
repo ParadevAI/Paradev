@@ -98,37 +98,48 @@ const top = (element: HTMLElement) => element.getBoundingClientRect().top;
 export const DraggingSessionsAboveProjectsPutsItUnderPinned: Story = {
 	play: async ({ canvasElement }) => {
 		await dragWithMouse(laneHeader(canvasElement, "Sessions"), {
+			ghostText: "Sessions",
 			travel: (ghostTop) =>
 				top(laneHeader(canvasElement, "Projects")) - 4 - ghostTop,
 		});
-		await expect(laneOrder(canvasElement, LANES)).toEqual([
-			"Pinned",
-			"Sessions",
-			"Projects",
-		]);
+		await waitFor(() =>
+			expect(laneOrder(canvasElement, LANES)).toEqual([
+				"Pinned",
+				"Sessions",
+				"Projects",
+			]),
+		);
 	},
 };
 
 export const DraggingSessionsAbovePinnedPutsItFirst: Story = {
 	play: async ({ canvasElement }) => {
 		await dragWithMouse(laneHeader(canvasElement, "Sessions"), {
+			ghostText: "Sessions",
 			travel: (ghostTop) =>
 				top(laneHeader(canvasElement, "Pinned")) - 12 - ghostTop,
 		});
-		await expect(laneOrder(canvasElement, LANES)).toEqual([
-			"Sessions",
-			"Pinned",
-			"Projects",
-		]);
+		await waitFor(() =>
+			expect(laneOrder(canvasElement, LANES)).toEqual([
+				"Sessions",
+				"Pinned",
+				"Projects",
+			]),
+		);
 	},
 };
 
 export const PickingUpALaneAndReleasingItChangesNothing: Story = {
 	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
 		await dragWithMouse(laneHeader(canvasElement, "Projects"), {
+			ghostText: "Projects",
 			travel: () => 0,
 		});
-		await expect(laneOrder(canvasElement, LANES)).toEqual(LANES);
+		await waitFor(() =>
+			expect(canvas.getByText("Fix tax rounding on refunds")).toBeVisible(),
+		);
+		await waitFor(() => expect(laneOrder(canvasElement, LANES)).toEqual(LANES));
 	},
 };
 
@@ -138,12 +149,13 @@ export const DraggingAProjectOntoAnEmptySectionHeaderMovesItThere: Story = {
 		const canvas = within(canvasElement);
 		const section = canvas.getByText("Archive");
 		await dragWithMouse(canvas.getByText("Billing service"), {
+			ghostText: "Billing service",
 			travel: (ghostTop) => top(section) - ghostTop,
 		});
-		const project = top(canvas.getByText("Billing service"));
-		await expect(project).toBeGreaterThan(top(canvas.getByText("Archive")));
-		await expect(project).toBeLessThan(
-			top(laneHeader(canvasElement, "Projects")),
-		);
+		await waitFor(() => {
+			const project = top(canvas.getByText("Billing service"));
+			expect(project).toBeGreaterThan(top(canvas.getByText("Archive")));
+			expect(project).toBeLessThan(top(laneHeader(canvasElement, "Projects")));
+		});
 	},
 };

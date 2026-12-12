@@ -27,9 +27,7 @@ import { SortableProjectWrapper } from "../SortableProjectWrapper";
 
 interface DashboardSidebarLanesViewProps {
 	isCollapsed: boolean;
-	/** Every project in manual order, before the sort and the filters. */
 	orderedGroups: DashboardSidebarProject[];
-	/** The projects on screen: sorted and filtered. */
 	displayedGroups: DashboardSidebarProject[];
 	projectGroups: SidebarProjectGroup[];
 	displayedHiddenProjects: DashboardSidebarHiddenProject[];
@@ -56,7 +54,6 @@ interface DashboardSidebarLanesViewProps {
 	onToggleSectionCollapsed: (sectionId: string) => void;
 }
 
-/** The Pinned, Projects and Sessions lanes, from data the caller supplies. */
 export function DashboardSidebarLanesView({
 	isCollapsed,
 	orderedGroups,

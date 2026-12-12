@@ -6,16 +6,20 @@ import { SidebarStoryFrame } from "../SidebarStoryFrame";
 
 interface BulkActionsStoryProps {
 	project: DashboardSidebarProject;
+	headerLabel: string;
 }
 
 /** The toolbar with the rows that select into it; it has no props for the selection. */
-export function BulkActionsStory({ project }: BulkActionsStoryProps) {
+export function BulkActionsStory({
+	project,
+	headerLabel,
+}: BulkActionsStoryProps) {
 	return (
 		<div className="w-72 bg-background py-2" data-workspace-selection-surface>
 			<SidebarStoryFrame projects={[project]}>
 				<DashboardSidebarBulkActions projects={[project]} sessionChildren={[]}>
 					<DashboardSidebarSectionHeader
-						label="Projects"
+						label={headerLabel}
 						isCollapsed={false}
 						onToggle={() => {}}
 					/>

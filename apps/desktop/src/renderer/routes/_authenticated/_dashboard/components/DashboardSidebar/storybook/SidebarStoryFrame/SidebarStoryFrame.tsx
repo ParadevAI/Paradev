@@ -25,7 +25,7 @@ import type {
 } from "../../types";
 import { collectSelectableWorkspaceIds } from "../../utils/collectSelectableWorkspaceIds";
 import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
-import { StoryRouter } from "../fixtures/StoryRouter";
+import { SidebarStoryRouter } from "../fixtures/SidebarStoryRouter";
 
 type AgentStatus = SidebarStatusWorkspaceRef["reportedStatus"];
 
@@ -92,6 +92,7 @@ export function SidebarStoryFrame({
 	const collections = useCollections();
 	useState(() => {
 		if (projectGroups.length === 0) return;
+		if (collections.userPreferences.has(DEFAULT_V2_USER_PREFERENCES.id)) return;
 		collections.userPreferences.insert({
 			...DEFAULT_V2_USER_PREFERENCES,
 			sidebarProjectGroups: projectGroups,
@@ -128,7 +129,7 @@ export function SidebarStoryFrame({
 	);
 
 	return (
-		<StoryRouter
+		<SidebarStoryRouter
 			path={activeWorkspaceId ? `/workspace/${activeWorkspaceId}` : "/"}
 		>
 			<LocalHostServiceContext.Provider value={LOCAL_HOST_SERVICE}>
@@ -169,6 +170,6 @@ export function SidebarStoryFrame({
 					</TagFolderWorkspacesContext.Provider>
 				</HostWorkspacesContext.Provider>
 			</LocalHostServiceContext.Provider>
-		</StoryRouter>
+		</SidebarStoryRouter>
 	);
 }

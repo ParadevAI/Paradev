@@ -22,14 +22,17 @@ function createStoryRouter(path: string) {
 	});
 }
 
-interface StoryRouterProps {
+interface SidebarStoryRouterProps {
 	/** The open route, for example `/workspace/<id>`. */
 	path?: string;
 	children: ReactNode;
 }
 
 /** A router that shows the story at every path, so a navigation never leaves it. */
-export function StoryRouter({ path = "/", children }: StoryRouterProps) {
+export function SidebarStoryRouter({
+	path = "/",
+	children,
+}: SidebarStoryRouterProps) {
 	const [router] = useState(() => createStoryRouter(path));
 	return (
 		<StoryRouteContent.Provider value={children}>

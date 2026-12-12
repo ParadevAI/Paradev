@@ -1,14 +1,25 @@
-import { fireEvent } from "storybook/test";
+import { expect, fireEvent, waitFor, within } from "storybook/test";
 
-const STEP_PX = 6;
-const FOLD_SETTLE_MS = 500;
-const DROP_SETTLE_MS = 400;
-
-const wait = (ms: number) =>
-	new Promise<void>((resolve) => setTimeout(resolve, ms));
+const PICKUP_PX = 6;
+const STEP_PX = 20;
+const STABLE_FRAMES = 3;
+const MAX_FRAMES = 120;
 
 const nextFrame = () =>
 	new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+async function untilStable(read: () => number): Promise<number> {
+	let value = read();
+	let stable = 0;
+	for (let frame = 0; frame < MAX_FRAMES && stable < STABLE_FRAMES; frame++) {
+		await nextFrame();
+		const next = read();
+		stable = next === value ? stable + 1 : 0;
+		value = next;
+	}
+	if (stable < STABLE_FRAMES) throw new Error("The layout did not settle.");
+	return value;
+}
 
 /** The lane headers from top to bottom. */
 export function laneOrder(root: HTMLElement, labels: string[]): string[] {
@@ -25,9 +36,11 @@ export function laneOrder(root: HTMLElement, labels: string[]): string[] {
 }
 
 interface DragOptions {
+	/** Text that the drag overlay shows. The drag is active when it is on the page twice. */
+	ghostText: string;
 	/**
-	 * The pointer travel that is left, in pixels. It is read after the pickup,
-	 * when the lanes have folded. `ghostTop` is the top of the drag overlay:
+	 * The pointer travel that is left, in pixels. It is read when the layout
+	 * has settled after the pickup. `ghostTop` is the top of the drag overlay:
 	 * the handle's place at pickup plus the pointer travel so far.
 	 */
 	travel: (ghostTop: number) => number;
@@ -35,11 +48,12 @@ interface DragOptions {
 
 /**
  * Drags with mouse events at real coordinates, so the sensors, the collision
- * detection and the layout of dnd-kit all run. It calls no drag handler.
+ * detection and the layout of dnd-kit all run. It calls no drag handler, and
+ * it fails if the drag does not start.
  */
 export async function dragWithMouse(
 	handle: HTMLElement,
-	{ travel }: DragOptions,
+	{ ghostText, travel }: DragOptions,
 ): Promise<void> {
 	const rect = handle.getBoundingClientRect();
 	const clientX = rect.left + Math.min(rect.width / 2, 40);
@@ -52,18 +66,21 @@ export async function dragWithMouse(
 	};
 
 	fireEvent.mouseDown(handle, { clientX, clientY, button: 0, buttons: 1 });
-	await moveTo(clientY + STEP_PX);
-	await moveTo(clientY + STEP_PX);
-	await wait(FOLD_SETTLE_MS);
+	await moveTo(startY + PICKUP_PX);
+	await waitFor(() =>
+		expect(
+			within(document.body).getAllByText(ghostText).length,
+		).toBeGreaterThan(1),
+	);
 
-	const end = clientY + travel(rect.top + clientY - startY);
+	const left = await untilStable(() => travel(rect.top + clientY - startY));
+	const end = clientY + left;
 	while (Math.abs(end - clientY) > STEP_PX) {
 		await moveTo(clientY + Math.sign(end - clientY) * STEP_PX);
 	}
 	await moveTo(end);
 	await moveTo(end + 1);
-	await wait(DROP_SETTLE_MS);
+	await nextFrame();
 
 	fireEvent.mouseUp(document, { clientX, clientY, button: 0 });
-	await wait(DROP_SETTLE_MS);
 }

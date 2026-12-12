@@ -15,6 +15,7 @@ import {
 	filterDashboardSidebarHiddenProjects,
 	filterDashboardSidebarProjects,
 } from "../../utils/filterDashboardSidebarProjects";
+import { planProjectDrop } from "../../utils/planProjectDrop";
 import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
 import { SidebarStoryFrame } from "../SidebarStoryFrame";
 import { SidebarLanesStoryContent } from "./components/SidebarLanesStoryContent";
@@ -80,16 +81,23 @@ export function SidebarLanesStory({
 				agentStatuses={agentStatuses}
 				isSidebarCollapsed={isCollapsed}
 				isDragDisabled={isFilterActive}
-				onReorderProjects={(projectIds, moved) =>
-					setProjects((current) =>
-						projectIds.flatMap((id) => {
+				onReorderProjects={(reordered, moved) =>
+					setProjects((current) => {
+						const drop = planProjectDrop(
+							current,
+							reordered,
+							moved,
+							isCollapsed,
+						);
+						if (!drop) return current;
+						return drop.order.flatMap((id) => {
 							const project = current.find((item) => item.id === id);
 							if (!project) return [];
-							return project.id === moved.projectId
-								? { ...project, groupId: moved.groupId }
+							return project.id === drop.projectId
+								? { ...project, groupId: drop.groupId }
 								: project;
-						}),
-					)
+						});
+					})
 				}
 			>
 				<SidebarLanesStoryContent
