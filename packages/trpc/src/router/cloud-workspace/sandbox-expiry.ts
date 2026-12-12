@@ -124,7 +124,8 @@ function queueWatch(cloudWorkspaceId: string, expiresAt: Date): Promise<void> {
 
 /**
  * The asleep record of an idle stop loses to a wake that resumed the box, and
- * that wake can fail before it records: one more watch then finds the box.
+ * that wake can fail before it records: one more watch then finds the box,
+ * and watches again while its session is still starting.
  */
 function queueConfirmWatch(cloudWorkspaceId: string): Promise<void> {
 	return publishWatch(
@@ -197,6 +198,10 @@ export async function watchSandboxExpiry({
 		const session = { expiresAt: live.expiresAt, sessionId: live.sessionId };
 		await recordSandboxAwake(cloudWorkspaceId, session);
 		await queueWatch(cloudWorkspaceId, live.expiresAt);
+		return "rewatched";
+	}
+	if (live?.starting) {
+		await queueConfirmWatch(cloudWorkspaceId);
 		return "rewatched";
 	}
 	if (live?.running) {

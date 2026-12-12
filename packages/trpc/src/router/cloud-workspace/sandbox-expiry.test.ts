@@ -26,6 +26,7 @@ let describedSessionId: string | null | undefined;
 let onDescribe: () => void;
 let onIdleStop: () => { sessionId: string | null } | null;
 let liveExpiry: Date | null;
+let liveStarting: boolean;
 let calls: string[];
 let watches: { delaySeconds?: number; deduplicationId?: string }[];
 let writeError: Error | null;
@@ -106,6 +107,7 @@ stub(sandbox, {
 		return {
 			hostTarget: "https://box",
 			running: !!liveExpiry,
+			starting: liveStarting,
 			expiresAt: liveExpiry,
 			sessionId:
 				describedSessionId !== undefined
@@ -137,6 +139,7 @@ beforeEach(() => {
 	watches = [];
 	writes = [];
 	liveExpiry = null;
+	liveStarting = false;
 	storedStatus = "awake";
 	storedSession = "session_1";
 	storedBox = "ws-box";
@@ -250,6 +253,19 @@ describe("watchSandboxExpiry", () => {
 		expect(watches.map((watch) => watch.deduplicationId)).toContain(
 			`ws_1-${NOW + 20 * MINUTE}`,
 		);
+	});
+
+	test("a session a failed wake left starting is watched again, not ended or recorded asleep", async () => {
+		storedStatus = "asleep";
+		storedExpiry = new Date(NOW - 5_000);
+		liveStarting = true;
+		describedSessionId = "session_2";
+		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
+			"rewatched",
+		);
+		expect(writes).toEqual([]);
+		expect(watches).toHaveLength(1);
+		expect(watches[0]?.deduplicationId).toContain("ws_1-confirm-");
 	});
 
 	test("a failed sleep write is reported, not thrown into the box operation it follows", async () => {
