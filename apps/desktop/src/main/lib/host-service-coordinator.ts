@@ -120,6 +120,7 @@ const START_OR_ADOPT_DEADLINE_MS = SPAWN_LOCK_STALE_MS + HEALTH_POLL_TIMEOUT_MS;
 
 /** Poll interval while waiting for a peer instance's spawn to go healthy. */
 const ADOPT_WAIT_INTERVAL_MS = 250;
+const START_CONCURRENCY = 4;
 
 /**
  * How long a SIGTERMed child gets to exit on its own before SIGKILL. The
@@ -321,6 +322,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	private devReloadWatcher: fs.FSWatcher | null = null;
 	private respawns = new Map<string, RespawnState>();
 	private desiredOrganizationIds = new Set<string>();
+	private startQueue: string[] = [];
 	/**
 	 * SIGKILL escalations pending for SIGTERMed children, by pid. Cancelled by
 	 * `handleChildExit` so a pid the kernel has since recycled is never
@@ -548,6 +550,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	stopAll(options: { resumeChats?: boolean } = {}): number[] {
 		this.startGeneration++;
 		this.desiredOrganizationIds.clear();
+		this.startQueue = [];
 		const signalledPids: number[] = [];
 		for (const [id] of this.instances) {
 			const pid = this.stop(id, options);
@@ -609,6 +612,11 @@ export class HostServiceCoordinator extends EventEmitter {
 		return this.startWithPreferredPorts(organizationId, config, preferredPorts);
 	}
 
+	startFirst(organizationId: string): void {
+		const index = this.startQueue.indexOf(organizationId);
+		if (index > 0) this.startQueue.unshift(...this.startQueue.splice(index, 1));
+	}
+
 	getConnection(organizationId: string): Connection | null {
 		const instance = this.instances.get(organizationId);
 		if (!instance || instance.status !== "running") return null;
@@ -631,7 +639,12 @@ export class HostServiceCoordinator extends EventEmitter {
 	}
 
 	getProcessStatus(organizationId: string): HostServiceStatus {
-		if (this.pendingStarts.has(organizationId)) return "starting";
+		if (
+			this.pendingStarts.has(organizationId) ||
+			this.startQueue.includes(organizationId)
+		) {
+			return "starting";
+		}
 		return this.instances.get(organizationId)?.status ?? "stopped";
 	}
 
@@ -675,8 +688,12 @@ export class HostServiceCoordinator extends EventEmitter {
 		);
 		this.stopUndesiredOrganizations();
 
-		await Promise.all(
-			[...this.desiredOrganizationIds].map(async (organizationId) => {
+		const queue = [...this.desiredOrganizationIds];
+		this.startQueue = queue;
+		const startQueued = async () => {
+			while (this.startGeneration === reconciliationGeneration) {
+				const organizationId = queue.shift();
+				if (!organizationId) return;
 				try {
 					await this.start(organizationId, config);
 				} catch (error) {
@@ -690,8 +707,9 @@ export class HostServiceCoordinator extends EventEmitter {
 						this.scheduleRespawn(organizationId, "initial start failed");
 					}
 				}
-			}),
-		);
+			}
+		};
+		await Promise.all(Array.from({ length: START_CONCURRENCY }, startQueued));
 
 		// A newer reconciliation can replace the desired set while an older start
 		// is in flight. Re-check after every start settles so the older call cannot
