@@ -6,7 +6,7 @@ import * as plan from "../../lib/billing/plan";
 import * as meter from "../cloud-workspace/meter";
 import * as transition from "../cloud-workspace/transition";
 import * as wake from "../cloud-workspace/wake";
-import { reachablePin, sandboxAnswer } from "./cloudDispatch";
+import { reachablePin, sandboxAnswer, withDeadline } from "./cloudDispatch";
 import { HostTimeoutError } from "./relay-client";
 import { classifyDispatchError } from "./run";
 
@@ -83,5 +83,35 @@ describe("a sandbox that does not answer", () => {
 
 		expect(classifyDispatchError(failure)).toBe("cloud_not_ready");
 		expect(failure.message).toBe("agents.run: no response within 25s");
+		expect(failure.retryable).toBe(false);
+	});
+});
+
+describe("a cloud workspace that is not ready before the agent is sent", () => {
+	test("past the deadline, fails retryably", async () => {
+		const failure = await withDeadline(new Promise<never>(() => {}), 1).catch(
+			(err) => err,
+		);
+
+		expect(classifyDispatchError(failure)).toBe("cloud_not_ready");
+		expect(failure.retryable).toBe(true);
+	});
+});
+
+describe("a pinned workspace still provisioning", () => {
+	stub(db.query.cloudWorkspaces, {
+		findFirst: async () => ({
+			id: "ws_1",
+			organizationId: "org_1",
+			status: "provisioning",
+			createdAt: new Date(),
+		}),
+	});
+
+	test("fails retryably as cloud_not_ready", async () => {
+		const failure = await reachablePin("ws_1").catch((err) => err);
+
+		expect(classifyDispatchError(failure)).toBe("cloud_not_ready");
+		expect(failure.retryable).toBe(true);
 	});
 });

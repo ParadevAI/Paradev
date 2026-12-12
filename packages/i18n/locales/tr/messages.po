@@ -6992,6 +6992,9 @@ msgstr "Proje oluştur…"
 msgid "Create pull request"
 msgstr "Pull request oluştur"
 
+msgid "Create section"
+msgstr "Bölüm oluştur"
+
 msgid "Create stack"
 msgstr "Yığın oluştur"
 
@@ -10295,6 +10298,9 @@ msgstr "Grup adı"
 msgid "Group new branches under a folder."
 msgstr "Yeni dalları bir klasör altında toplayın."
 
+msgid "Group projects however you like"
+msgstr "Projeleri dilediğiniz gibi gruplayın"
+
 msgid "Grouping"
 msgstr "Gruplama"
 
@@ -13382,6 +13388,12 @@ msgstr "Yeni proje"
 msgid "New push to branch"
 msgstr "Dala yeni push"
 
+msgid "New section"
+msgstr "Yeni bölüm"
+
+msgid "New section…"
+msgstr "Yeni bölüm…"
+
 msgid "New session"
 msgstr "Yeni oturum"
 
@@ -15339,6 +15351,9 @@ msgstr "İsteğe bağlı. Neyin işe yaradığını anlamamıza yardımcı olur.
 
 msgid "Options"
 msgstr "Seçenekler"
+
+msgid "Options for {groupName}"
+msgstr "{groupName} seçenekleri"
 
 msgid "or paste .env contents in Key input"
 msgstr "veya .env içeriğini Anahtar alanına yapıştırın"
@@ -17537,6 +17552,9 @@ msgstr "Eki kaldır"
 msgid "Remove filter"
 msgstr "Filtreyi kaldır"
 
+msgid "Remove from {currentGroupName}"
+msgstr "{currentGroupName} bölümünden çıkar"
+
 msgid "Remove from favorites"
 msgstr "Favorilerden kaldır"
 
@@ -17599,6 +17617,9 @@ msgstr "Depoyu kaldır"
 
 msgid "Remove script"
 msgstr "Betiği kaldır"
+
+msgid "Remove section"
+msgstr "Bölümü kaldır"
 
 msgid "Remove team member?"
 msgstr "Takım üyesi kaldırılsın mı?"
@@ -17705,6 +17726,9 @@ msgstr "Host'u yeniden adlandır"
 
 msgid "Rename page"
 msgstr "Sayfayı yeniden adlandır"
+
+msgid "Rename section"
+msgstr "Bölümü yeniden adlandır"
 
 msgid "Rename session"
 msgstr "Oturumu yeniden adlandır"
@@ -19082,6 +19106,9 @@ msgstr "İkincil"
 
 msgid "Secret Shift Lead"
 msgstr "Gizli Vardiya Amiri"
+
+msgid "Section"
+msgstr "Bölüm"
 
 msgid "Section name"
 msgstr "Bölüm adı"
