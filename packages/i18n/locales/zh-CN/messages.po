@@ -7001,6 +7001,9 @@ msgstr "创建项目…"
 msgid "Create pull request"
 msgstr "创建拉取请求"
 
+msgid "Create section"
+msgstr "创建分区"
+
 msgid "Create stack"
 msgstr "创建堆栈"
 
@@ -10304,6 +10307,9 @@ msgstr "群组名称"
 msgid "Group new branches under a folder."
 msgstr "将新分支归入一个文件夹。"
 
+msgid "Group projects however you like"
+msgstr "按你喜欢的方式给项目分组"
+
 msgid "Grouping"
 msgstr "分组"
 
@@ -13391,6 +13397,12 @@ msgstr "新建项目"
 msgid "New push to branch"
 msgstr "向分支推送了新提交"
 
+msgid "New section"
+msgstr "新建分区"
+
+msgid "New section…"
+msgstr "新建分区…"
+
 msgid "New session"
 msgstr "新建会话"
 
@@ -15348,6 +15360,9 @@ msgstr "可选。帮助我们了解哪些渠道有效。"
 
 msgid "Options"
 msgstr "选项"
+
+msgid "Options for {groupName}"
+msgstr "{groupName} 的选项"
 
 msgid "or paste .env contents in Key input"
 msgstr "或将 .env 内容粘贴到键输入框"
@@ -17546,6 +17561,9 @@ msgstr "移除附件"
 msgid "Remove filter"
 msgstr "移除筛选条件"
 
+msgid "Remove from {currentGroupName}"
+msgstr "从 {currentGroupName} 中移除"
+
 msgid "Remove from favorites"
 msgstr "从收藏中移除"
 
@@ -17608,6 +17626,9 @@ msgstr "移除仓库"
 
 msgid "Remove script"
 msgstr "移除脚本"
+
+msgid "Remove section"
+msgstr "移除分区"
 
 msgid "Remove team member?"
 msgstr "移除团队成员？"
@@ -17714,6 +17735,9 @@ msgstr "重命名主机"
 
 msgid "Rename page"
 msgstr "重命名页面"
+
+msgid "Rename section"
+msgstr "重命名分区"
 
 msgid "Rename session"
 msgstr "重命名会话"
@@ -19091,6 +19115,9 @@ msgstr "次要"
 
 msgid "Secret Shift Lead"
 msgstr "秘密班长"
+
+msgid "Section"
+msgstr "分区"
 
 msgid "Section name"
 msgstr "分区名称"

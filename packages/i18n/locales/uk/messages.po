@@ -6995,6 +6995,9 @@ msgstr "Створити проєкт…"
 msgid "Create pull request"
 msgstr "Створити пул-реквест"
 
+msgid "Create section"
+msgstr "Створити розділ"
+
 msgid "Create stack"
 msgstr "Створити стек"
 
@@ -10298,6 +10301,9 @@ msgstr "Назва групи"
 msgid "Group new branches under a folder."
 msgstr "Групувати нові гілки в папці."
 
+msgid "Group projects however you like"
+msgstr "Групуйте проєкти як вам зручно"
+
 msgid "Grouping"
 msgstr "Групування"
 
@@ -13385,6 +13391,12 @@ msgstr "Новий проєкт"
 msgid "New push to branch"
 msgstr "Новий push у гілку"
 
+msgid "New section"
+msgstr "Новий розділ"
+
+msgid "New section…"
+msgstr "Новий розділ…"
+
 msgid "New session"
 msgstr "Новий сеанс"
 
@@ -15342,6 +15354,9 @@ msgstr "Необов'язково. Допомагає нам зрозуміти,
 
 msgid "Options"
 msgstr "Параметри"
+
+msgid "Options for {groupName}"
+msgstr "Параметри «{groupName}»"
 
 msgid "or paste .env contents in Key input"
 msgstr "або вставте вміст .env у поле «Ключ»"
@@ -17540,6 +17555,9 @@ msgstr "Прибрати вкладення"
 msgid "Remove filter"
 msgstr "Прибрати фільтр"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Прибрати з «{currentGroupName}»"
+
 msgid "Remove from favorites"
 msgstr "Прибрати з вибраного"
 
@@ -17602,6 +17620,9 @@ msgstr "Прибрати репозиторій"
 
 msgid "Remove script"
 msgstr "Видалити скрипт"
+
+msgid "Remove section"
+msgstr "Видалити розділ"
 
 msgid "Remove team member?"
 msgstr "Видалити учасника команди?"
@@ -17708,6 +17729,9 @@ msgstr "Перейменувати хост"
 
 msgid "Rename page"
 msgstr "Перейменувати сторінку"
+
+msgid "Rename section"
+msgstr "Перейменувати розділ"
 
 msgid "Rename session"
 msgstr "Перейменувати сеанс"
@@ -19085,6 +19109,9 @@ msgstr "Другорядний"
 
 msgid "Secret Shift Lead"
 msgstr "Таємний начальник зміни"
+
+msgid "Section"
+msgstr "Розділ"
 
 msgid "Section name"
 msgstr "Назва розділу"

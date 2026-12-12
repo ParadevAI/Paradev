@@ -69,6 +69,11 @@ export const chatsOfWorkspaceInputSchema = z.object({
 	workspaceId: z.string().uuid(),
 });
 
+export const newestChatOfWorkspaceInputSchema = z.object({
+	workspaceId: z.string().uuid(),
+	limit: z.number().int().min(1).max(1000).default(500),
+});
+
 export const chatEventsInputSchema = z.object({
 	chatSessionId: z.string().uuid(),
 	/** The seq of the last event already received. */
