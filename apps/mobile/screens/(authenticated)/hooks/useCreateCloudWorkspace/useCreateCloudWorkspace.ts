@@ -222,13 +222,9 @@ export function useCreateCloudWorkspace() {
 				effort,
 			});
 			useAppReviewStore.getState().recordWorkspaceCreated();
-			void queryClient
-				.invalidateQueries({
-					queryKey: getCloudWorkspacesQueryKey(organizationId),
-				})
-				.then(() =>
-					usePendingCloudCreatesStore.getState().put(id, { row: null }),
-				);
+			void queryClient.invalidateQueries({
+				queryKey: getCloudWorkspacesQueryKey(organizationId),
+			});
 		},
 		onError: (error, { branch, source }) => {
 			captureFailure(error, branch, source);

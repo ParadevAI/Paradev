@@ -61,13 +61,15 @@ export const usePendingCloudCreatesStore = create<PendingCloudCreatesStore>()(
 	}),
 );
 
+/** Rows of creates the fetched list does not name yet; a create it names drops its pending row. */
 export function withPendingCloudCreates(
 	rows: CloudWorkspaceRow[],
 	organizationId: string,
 ): CloudWorkspaceRow[] {
-	const unlisted = Object.values(
-		usePendingCloudCreatesStore.getState().byId,
-	).flatMap(({ row }) =>
+	const { byId, put } = usePendingCloudCreatesStore.getState();
+	for (const listed of rows)
+		if (byId[listed.id]?.row) put(listed.id, { row: null });
+	const unlisted = Object.values(byId).flatMap(({ row }) =>
 		row?.organizationId === organizationId &&
 		!rows.some((listed) => listed.id === row.id)
 			? [row]
