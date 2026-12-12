@@ -47,6 +47,23 @@ export function usePortOpener() {
 		if (!openUrl.isPending) openUrl.mutate(url);
 	};
 
+	const openPortUrl = (workspaceId: string, url: string) => {
+		const { portOpenAction } =
+			collections.userPreferences.get(V2_USER_PREFERENCES_ID) ??
+			DEFAULT_V2_USER_PREFERENCES;
+		if (portOpenAction === "external") {
+			openExternal(url);
+			return;
+		}
+		void navigateToWorkspace(workspaceId, navigate, {
+			search: {
+				openUrl: url,
+				openUrlTarget: portOpenAction === "newTab" ? "new-tab" : "current-tab",
+				openUrlRequestId: crypto.randomUUID(),
+			},
+		});
+	};
+
 	const openPort = (
 		port: OpenablePort,
 		forward:
@@ -63,23 +80,10 @@ export function usePortOpener() {
 			});
 			return;
 		}
-		const { portOpenAction } =
-			collections.userPreferences.get(V2_USER_PREFERENCES_ID) ??
-			DEFAULT_V2_USER_PREFERENCES;
-		if (portOpenAction === "external") {
-			openExternal(url);
-			return;
-		}
-		void navigateToWorkspace(port.workspaceId, navigate, {
-			search: {
-				openUrl: url,
-				openUrlTarget: portOpenAction === "newTab" ? "new-tab" : "current-tab",
-				openUrlRequestId: crypto.randomUUID(),
-			},
-		});
+		openPortUrl(port.workspaceId, url);
 	};
 
-	return { openPort, openExternal };
+	return { openPort, openPortUrl, openExternal };
 }
 
 export function usePortOpenActions(port: DashboardSidebarPort) {
