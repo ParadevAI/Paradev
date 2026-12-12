@@ -390,7 +390,7 @@ jobs:
 
       # drizzle-kit only has the Neon WebSocket driver here, which cannot reach a plain Postgres.
       - name: Migrate
-        run: cat packages/db/drizzle/*.sql | psql "$DATABASE_URL_UNPOOLED" -v ON_ERROR_STOP=1 -q
+        run: cat packages/db/drizzle/*.sql | psql "$DATABASE_URL_UNPOOLED" --single-transaction -v ON_ERROR_STOP=1 -q
 
       - name: Database integration
         working-directory: packages/trpc
