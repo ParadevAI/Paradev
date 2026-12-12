@@ -6,7 +6,7 @@ import { useDashboardSidebarDnd } from "../../hooks/useSidebarDnd";
 import type { DashboardSidebarProject } from "../../types";
 import { DashboardSidebarProjectSection } from "../DashboardSidebarProjectSection";
 
-interface SortableProjectItemProps {
+interface SortableProjectWrapperProps {
 	project: DashboardSidebarProject;
 	isCollapsed: boolean;
 	isDragDisabled: boolean;
@@ -15,14 +15,14 @@ interface SortableProjectItemProps {
 	onToggleCollapse: (projectId: string) => void;
 }
 
-export const SortableProjectItem = memo(function SortableProjectItem({
+export const SortableProjectWrapper = memo(function SortableProjectWrapper({
 	project,
 	isCollapsed,
 	isDragDisabled,
 	workspaceShortcutLabels,
 	onWorkspaceHover,
 	onToggleCollapse,
-}: SortableProjectItemProps) {
+}: SortableProjectWrapperProps) {
 	const { activeType } = useDashboardSidebarDnd();
 	const {
 		attributes,

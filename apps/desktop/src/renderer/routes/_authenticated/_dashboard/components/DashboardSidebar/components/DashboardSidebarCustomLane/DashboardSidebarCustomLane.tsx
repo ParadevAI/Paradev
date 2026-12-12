@@ -13,7 +13,7 @@ import type { DashboardSidebarCustomLane as CustomLane } from "../../types";
 import { DashboardSidebarLaneBody } from "../DashboardSidebarLaneBody";
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
 import { SidebarDropZone } from "../SidebarDropZone";
-import { SortableProjectItem } from "../SortableProjectItem";
+import { SortableProjectWrapper } from "../SortableProjectWrapper";
 import { SortableWorkspaceItem } from "../SortableWorkspaceItem";
 import { CustomLaneHeader } from "./components/CustomLaneHeader";
 
@@ -52,7 +52,7 @@ export function DashboardSidebarCustomLane({
 				if (workspaceId === undefined) {
 					const project = projectsById.get(String(id));
 					return project ? (
-						<SortableProjectItem
+						<SortableProjectWrapper
 							key={project.id}
 							project={project}
 							isCollapsed={isSidebarCollapsed}

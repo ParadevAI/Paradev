@@ -1,7 +1,3 @@
-import {
-	SortableContext,
-	verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
 import { useLingui } from "@lingui/react/macro";
 import { FEATURE_FLAGS } from "@superset/shared/constants";
 import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
@@ -32,31 +28,24 @@ import { useLocalHostService } from "renderer/routes/_authenticated/providers/Lo
 import { useNotificationStore } from "renderer/stores/notifications";
 import { useReleaseNotesCardStore } from "renderer/stores/release-notes-card";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
-import { DashboardSidebarBulkActions } from "./components/DashboardSidebarBulkActions";
 import { DashboardSidebarBulkDeleteMount } from "./components/DashboardSidebarBulkDeleteMount";
-import { DashboardSidebarCustomLane } from "./components/DashboardSidebarCustomLane";
 import { DashboardSidebarGithubNotice } from "./components/DashboardSidebarGithubNotice";
 import { DashboardSidebarHeader } from "./components/DashboardSidebarHeader";
-import { DashboardSidebarHiddenProjects } from "./components/DashboardSidebarHiddenProjects";
 import { DashboardSidebarHoverCardOverlay } from "./components/DashboardSidebarHoverCardOverlay";
-import { DashboardSidebarLaneBody } from "./components/DashboardSidebarLaneBody";
-import { DashboardSidebarLaneList } from "./components/DashboardSidebarLaneList";
+import { DashboardSidebarLanesView } from "./components/DashboardSidebarLanesView";
 import { DashboardSidebarSectionRenameProvider } from "./components/DashboardSidebarSectionRenameContext";
-import { DashboardSidebarSessionsSection } from "./components/DashboardSidebarSessionsSection";
 import { DashboardSidebarShellHeader } from "./components/DashboardSidebarShellHeader";
-import { DashboardSidebarWorkspacesHeader } from "./components/DashboardSidebarWorkspacesHeader";
 import { useGettingStartedCard } from "./components/GettingStartedCard";
 import { useSetupScriptCard } from "./components/SetupScriptCard";
-import { SortableProjectItem } from "./components/SortableProjectItem";
 import { useBlockedDragNotice } from "./hooks/useBlockedDragNotice";
 import { useDashboardSidebarData } from "./hooks/useDashboardSidebarData";
 import { useDashboardSidebarShortcuts } from "./hooks/useDashboardSidebarShortcuts";
 import { useMigrateLegacySidebarFolders } from "./hooks/useMigrateLegacySidebarFolders";
+import { useSidebarLaneContents } from "./hooks/useSidebarLaneContents";
 import { DashboardSidebarActionsProvider } from "./providers/DashboardSidebarActionsProvider";
 import {
 	DashboardSidebarCustomLanesProvider,
 	useDashboardSidebarCustomLanes,
-	useSyncSidebarItemLookup,
 } from "./providers/DashboardSidebarCustomLanesProvider";
 import { DashboardSidebarDndProvider } from "./providers/DashboardSidebarDndProvider";
 import { DashboardSidebarHoverProvider } from "./providers/DashboardSidebarHoverProvider";
@@ -65,27 +54,12 @@ import {
 	DashboardSidebarWorkspaceStatusProvider,
 	type SidebarStatusWorkspaceRef,
 } from "./providers/DashboardSidebarWorkspaceStatusProvider";
-import type {
-	DashboardSidebarCustomLane as CustomLane,
-	DashboardSidebarProject,
-	DashboardSidebarWorkspace,
-} from "./types";
+import type { DashboardSidebarProject } from "./types";
 import { collectSelectableWorkspaceIds } from "./utils/collectSelectableWorkspaceIds";
-import {
-	projectItemKey,
-	withoutFiledWorkspaces,
-	workspaceItemKey,
-} from "./utils/customLanes";
-import {
-	filterDashboardSidebarHiddenProjects,
-	filterDashboardSidebarProjects,
-} from "./utils/filterDashboardSidebarProjects";
-import {
-	filterDashboardSidebarProjectsByHost,
-	matchesHostFilter,
-} from "./utils/filterDashboardSidebarProjectsByHost";
+import { projectItemKey } from "./utils/customLanes";
+import { filterDashboardSidebarHiddenProjects } from "./utils/filterDashboardSidebarProjects";
+import { matchesHostFilter } from "./utils/filterDashboardSidebarProjectsByHost";
 import { getProjectChildrenWorkspaces } from "./utils/projectChildren";
-import { resolveCustomLanes } from "./utils/resolveCustomLanes";
 import { sortDashboardSidebarProjects } from "./utils/sortDashboardSidebarProjects";
 
 interface DashboardSidebarProps {
@@ -192,32 +166,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 				: sortDashboardSidebarProjects(orderedGroups, sortMode),
 		[sortMode, orderedGroups],
 	);
-	const isWorkspaceFiled = useCallback(
-		(workspaceId: string) => laneIdByItemKey.has(workspaceItemKey(workspaceId)),
-		[laneIdByItemKey],
-	);
-	// A workspace filed in a custom lane leaves its project's list.
-	const unfiledSortedGroups = useMemo(
-		() =>
-			sortedGroups.map((project) => {
-				const children = withoutFiledWorkspaces(
-					project.children,
-					isWorkspaceFiled,
-				);
-				return children === project.children
-					? project
-					: { ...project, children };
-			}),
-		[sortedGroups, isWorkspaceFiled],
-	);
-	const unfiledSessionChildren = useMemo(
-		() => withoutFiledWorkspaces(sessionChildren, isWorkspaceFiled),
-		[sessionChildren, isWorkspaceFiled],
-	);
-	const hostFilteredGroups = useMemo(
-		() => filterDashboardSidebarProjectsByHost(unfiledSortedGroups, hostFilter),
-		[unfiledSortedGroups, hostFilter],
-	);
 	const displayedPinnedWorkspaces = useMemo(
 		() =>
 			hostFilter === "all"
@@ -227,20 +175,22 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 					),
 		[pinnedWorkspaces, hostFilter],
 	);
-	const displayedSessionWorkspaces = useMemo(
-		() =>
-			sessionWorkspaces.filter(
-				(workspace) =>
-					!isWorkspaceFiled(workspace.id) &&
-					(hostFilter === "all" || matchesHostFilter(workspace, hostFilter)),
-			),
-		[sessionWorkspaces, hostFilter, isWorkspaceFiled],
-	);
-	const displayedGroups = useMemo(
-		() =>
-			filterDashboardSidebarProjects(hostFilteredGroups, projectFilterQuery),
-		[hostFilteredGroups, projectFilterQuery],
-	);
+	const {
+		displayedProjects: displayedGroups,
+		unfiledProjects,
+		customLanes,
+		displayedSessionWorkspaces,
+		unfiledSessionChildren,
+	} = useSidebarLaneContents({
+		projects: groups,
+		sortedProjects: sortedGroups,
+		hiddenProjects,
+		pinnedWorkspaces,
+		sessionWorkspaces,
+		sessionChildren,
+		hostFilter,
+		projectFilterQuery,
+	});
 	const displayedHiddenProjects = useMemo(
 		() =>
 			filterDashboardSidebarHiddenProjects(hiddenProjects, projectFilterQuery),
@@ -248,78 +198,6 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	);
 	const trimmedFilterQuery = projectFilterQuery.trim();
 	const isFilterActive = trimmedFilterQuery !== "" || hostFilter !== "all";
-	const customLanes = useMemo(() => {
-		const workspacesById = new Map<string, DashboardSidebarWorkspace>();
-		for (const project of groups) {
-			for (const workspace of getProjectChildrenWorkspaces(project.children)) {
-				workspacesById.set(workspace.id, workspace);
-			}
-		}
-		for (const workspace of getProjectChildrenWorkspaces(sessionChildren)) {
-			workspacesById.set(workspace.id, workspace);
-		}
-		const query = trimmedFilterQuery.toLowerCase();
-		const resolved = resolveCustomLanes({
-			lanes: storedLanes,
-			projectsById: new Map(
-				displayedGroups.map((project) => [project.id, project]),
-			),
-			workspacesById,
-			isWorkspaceShown: (workspace) =>
-				(hostFilter === "all" || matchesHostFilter(workspace, hostFilter)) &&
-				workspace.name.toLowerCase().includes(query),
-		});
-		// A filter shows matches only, so a lane with none is left out.
-		return isFilterActive
-			? resolved.filter((lane) => lane.items.length > 0)
-			: resolved;
-	}, [
-		storedLanes,
-		groups,
-		sessionChildren,
-		displayedGroups,
-		hostFilter,
-		trimmedFilterQuery,
-		isFilterActive,
-	]);
-	const unfiledProjects = useMemo(
-		() =>
-			displayedGroups.filter(
-				(project) => !laneIdByItemKey.has(projectItemKey(project.id)),
-			),
-		[displayedGroups, laneIdByItemKey],
-	);
-	useSyncSidebarItemLookup(
-		useMemo(() => {
-			const itemKeys = new Set<string>();
-			for (const project of groups) {
-				itemKeys.add(projectItemKey(project.id));
-				for (const workspace of getProjectChildrenWorkspaces(
-					project.children,
-				)) {
-					itemKeys.add(workspaceItemKey(workspace.id));
-				}
-			}
-			for (const project of hiddenProjects) {
-				itemKeys.add(projectItemKey(project.id));
-			}
-			for (const workspace of sessionWorkspaces) {
-				itemKeys.add(workspaceItemKey(workspace.id));
-			}
-			for (const workspace of pinnedWorkspaces) {
-				itemKeys.add(workspaceItemKey(workspace.id));
-			}
-			return {
-				itemKeys,
-				pinnedProjectIds: new Map(
-					pinnedWorkspaces.map((workspace) => [
-						workspace.id,
-						workspace.projectId,
-					]),
-				),
-			};
-		}, [groups, hiddenProjects, sessionWorkspaces, pinnedWorkspaces]),
-	);
 	const isHiddenProjectMatchShown =
 		trimmedFilterQuery !== "" &&
 		!workspacesListCollapsed &&
@@ -484,99 +362,36 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		},
 		[reorderProjects],
 	);
-	const renderCustomLane = (lane: CustomLane) => (
-		<DashboardSidebarCustomLane
-			lane={lane}
-			isSidebarCollapsed={isCollapsed}
-			isProjectDragDisabled={isProjectDragDisabled}
-			workspaceShortcutLabels={workspaceShortcutLabels}
-			onWorkspaceHover={refreshWorkspacePullRequest}
-			onToggleProjectCollapse={toggleProjectCollapsed}
-		/>
-	);
 
-	const projectsLane = (
-		<>
-			{!isCollapsed && (
-				<DashboardSidebarWorkspacesHeader
-					sortMode={sortMode}
-					onSortModeChange={setSidebarProjectSortMode}
-					hostFilter={isCloudEnabled ? hostFilter : null}
-					onHostFilterChange={setSidebarProjectHostFilter}
-					filterQuery={projectFilterQuery}
-					onFilterQueryChange={setProjectFilterQuery}
-				/>
-			)}
-			<DashboardSidebarLaneBody
-				isCollapsed={!isCollapsed && workspacesListCollapsed}
-			>
-				<SortableContext
-					items={unfiledProjects.map((project) => project.id)}
-					strategy={verticalListSortingStrategy}
-				>
-					{unfiledProjects.map((project) => (
-						<SortableProjectItem
-							key={project.id}
-							project={project}
-							isCollapsed={isCollapsed}
-							isDragDisabled={isProjectDragDisabled}
-							workspaceShortcutLabels={workspaceShortcutLabels}
-							onWorkspaceHover={refreshWorkspacePullRequest}
-							onToggleCollapse={toggleProjectCollapsed}
-						/>
-					))}
-				</SortableContext>
-				{!isCollapsed && (
-					<DashboardSidebarHiddenProjects
-						projects={displayedHiddenProjects}
-						onShow={showHiddenProject}
-					/>
-				)}
-			</DashboardSidebarLaneBody>
-			{!isCollapsed && isFilterActive && hasNoMatches && (
-				<div className="select-text cursor-text px-4 py-2 text-xs text-muted-foreground">
-					{trimmedFilterQuery !== ""
-						? t({
-								message: `No projects match "${trimmedFilterQuery}"`,
-							})
-						: hostFilter === "cloud"
-							? t({ message: "No cloud workspaces" })
-							: t({ message: "No local workspaces" })}
-				</div>
-			)}
-		</>
-	);
 	const workspaceList = (
-		<>
-			{!isCollapsed && (
-				<DashboardSidebarBulkActions
-					projects={groups}
-					sessionChildren={sessionChildren}
-				/>
-			)}
-			<DashboardSidebarLaneList
-				isCollapsed={isCollapsed}
-				isDragDisabled={isFilterActive}
-				pinnedWorkspaces={displayedPinnedWorkspaces}
-				hasProjects={unfiledProjects.length > 0}
-				hasSessions={displayedSessionWorkspaces.length > 0}
-				customLanes={customLanes}
-				renderCustomLane={renderCustomLane}
-				projectsLane={projectsLane}
-				sessionsLane={
-					<DashboardSidebarSessionsSection
-						sessionWorkspaces={displayedSessionWorkspaces}
-						isCollapsed={isCollapsed}
-						workspaceShortcutLabels={workspaceShortcutLabels}
-						onWorkspaceHover={refreshWorkspacePullRequest}
-						onDeleteSection={deleteSection}
-						onRenameSection={renameSection}
-						onToggleSectionCollapse={toggleSectionCollapsed}
-					/>
-				}
-				onWorkspaceHover={refreshWorkspacePullRequest}
-			/>
-		</>
+		<DashboardSidebarLanesView
+			isCollapsed={isCollapsed}
+			projects={groups}
+			unfiledProjects={unfiledProjects}
+			customLanes={customLanes}
+			displayedHiddenProjects={displayedHiddenProjects}
+			displayedPinnedWorkspaces={displayedPinnedWorkspaces}
+			displayedSessionWorkspaces={displayedSessionWorkspaces}
+			sessionChildren={sessionChildren}
+			workspacesListCollapsed={workspacesListCollapsed}
+			workspaceShortcutLabels={workspaceShortcutLabels}
+			sortMode={sortMode}
+			hostFilter={hostFilter}
+			isHostFilterShown={isCloudEnabled}
+			projectFilterQuery={projectFilterQuery}
+			isFilterActive={isFilterActive}
+			hasNoMatches={hasNoMatches}
+			isProjectDragDisabled={isProjectDragDisabled}
+			onSortModeChange={setSidebarProjectSortMode}
+			onHostFilterChange={setSidebarProjectHostFilter}
+			onProjectFilterQueryChange={setProjectFilterQuery}
+			onShowHiddenProject={showHiddenProject}
+			onWorkspaceHover={refreshWorkspacePullRequest}
+			onToggleProjectCollapsed={toggleProjectCollapsed}
+			onDeleteSection={deleteSection}
+			onRenameSection={renameSection}
+			onToggleSectionCollapsed={toggleSectionCollapsed}
+		/>
 	);
 	const cardSlot = (
 		<SidebarCardSlot
