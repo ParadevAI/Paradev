@@ -1,1 +1,1 @@
-export { storedChatLayer } from "./storedChatLayer";
+export { storedChatLayer, storedShownFor } from "./storedChatLayer";

@@ -207,7 +207,7 @@ import { sessionsListed } from "./utils/sessionsListed";
 import { sessionsUnknown } from "./utils/sessionsUnknown";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
-import { storedChatLayer } from "./utils/storedChatLayer";
+import { storedChatLayer, storedShownFor } from "./utils/storedChatLayer";
 import { storedChatNotice } from "./utils/storedChatNotice";
 import { storedChatPick } from "./utils/storedChatPick";
 import { storedChatShown } from "./utils/storedChatShown";
@@ -938,9 +938,13 @@ export function WorkspaceScreen() {
 					: false,
 	});
 	const showStoredChat = storedChatView === "chat";
-	const [storedShownFor, setStoredShownFor] = useState<string | null>(null);
-	if (showStoredChat && storedShownFor !== activeTerminalId)
-		setStoredShownFor(activeTerminalId);
+	const [shownFor, setShownFor] = useState<string | null>(null);
+	const nextShownFor = storedShownFor({
+		stored: showStoredChat,
+		sessionId: activeTerminalId,
+		previous: shownFor,
+	});
+	if (nextShownFor !== shownFor) setShownFor(nextShownFor);
 	const [liveDrawnFor, setLiveDrawnFor] = useState<string | null>(null);
 	if (showStoredChat && liveDrawnFor !== null) setLiveDrawnFor(null);
 	const markLiveDrawn = useCallback(
@@ -963,7 +967,7 @@ export function WorkspaceScreen() {
 			host !== null &&
 			hostUrl !== null &&
 			!hostCompatibility.incompatible,
-		storedShownFor,
+		storedShownFor: nextShownFor,
 		liveDrawnFor,
 		sessionId: activeTerminalId,
 	});
@@ -2023,9 +2027,7 @@ export function WorkspaceScreen() {
 							activeTerminalId &&
 							id ? null : storedChatView === "pending" &&
 							!sandboxUnreachable ? (
-							chatPath ? null : (
-								<WorkspaceWaitState />
-							)
+							<WorkspaceWaitState quiet={chatPath} />
 						) : activeTerminalId && host && id ? (
 							<>
 								<TerminalWebView
@@ -2098,9 +2100,7 @@ export function WorkspaceScreen() {
 								!tabsHydrated ||
 								(cloud && terminalsFailed && rows.length === 0)) &&
 								host) ? (
-							chatPath ? null : (
-								<WorkspaceWaitState />
-							)
+							<WorkspaceWaitState quiet={chatPath} />
 						) : !host ? (
 							<WorkspacePlaceholder
 								body={t({

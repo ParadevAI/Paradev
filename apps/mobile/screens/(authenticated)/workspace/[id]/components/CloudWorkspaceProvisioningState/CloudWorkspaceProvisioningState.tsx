@@ -48,7 +48,6 @@ export function CloudWorkspaceProvisioningState({
 	/** The sandbox couldn't be woken or didn't answer; attempts continue. */
 	unreachable: boolean;
 	onRetry: () => void;
-	/** Draws nothing while it waits: a chat stays empty until its history draws. */
 	quiet?: boolean;
 }) {
 	const { t } = useLingui();
@@ -67,7 +66,7 @@ export function CloudWorkspaceProvisioningState({
 	if (view === "failed") return <CloudWorkspaceFailedState cloud={cloud} />;
 	if (view === "unreachable")
 		return <CloudWorkspaceUnreachableState cloud={cloud} onRetry={onRetry} />;
-	if (view === "wait") return quiet ? null : <WorkspaceWaitState />;
+	if (view === "wait") return <WorkspaceWaitState quiet={quiet} />;
 
 	return (
 		<Frame icon={CloudIcon} iconClassName="text-muted-foreground">

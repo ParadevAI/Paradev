@@ -106,7 +106,7 @@ interface ChatSessionViewProps {
 	onOpenPullRequests?: () => void;
 	fresh?: boolean;
 	onFreshEnd?: () => void;
-	/** The chat is drawn: its list shows at its end, or it loaded with nothing to show. */
+	/** The chat is drawn: its list shows at its end, or it has no rows to show. */
 	onDrawn?: () => void;
 }
 
@@ -494,7 +494,7 @@ export const ChatSessionView = forwardRef<
 		],
 	);
 
-	const nothingToDraw = loaded && textRows.length === 0;
+	const nothingToDraw = textRows.length === 0;
 	useEffect(() => {
 		if (nothingToDraw) onDrawn?.();
 	}, [nothingToDraw, onDrawn]);

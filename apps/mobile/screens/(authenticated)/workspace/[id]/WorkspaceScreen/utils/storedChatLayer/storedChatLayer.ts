@@ -24,3 +24,17 @@ export function storedChatLayer({
 		liveDrawnFor !== sessionId
 	);
 }
+
+/** The chat whose stored copy was last on screen; a switch to another chat forgets it. */
+export function storedShownFor({
+	stored,
+	sessionId,
+	previous,
+}: {
+	stored: boolean;
+	sessionId: string | null;
+	previous: string | null;
+}): string | null {
+	if (stored) return sessionId;
+	return previous === sessionId ? previous : null;
+}
