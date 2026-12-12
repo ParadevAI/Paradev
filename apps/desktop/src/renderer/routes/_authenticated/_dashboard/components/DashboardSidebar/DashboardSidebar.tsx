@@ -181,6 +181,8 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 		customLanes,
 		displayedSessionWorkspaces,
 		unfiledSessionChildren,
+		unfiledSortedProjects,
+		shortcutWorkspaces,
 	} = useSidebarLaneContents({
 		projects: groups,
 		sortedProjects: sortedGroups,
@@ -224,10 +226,14 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 	// The filtered view expands matches through derived objects, so a jump
 	// must not toggle the persisted collapse state while it is active.
 	const workspaceShortcutLabels = useDashboardSidebarShortcuts(
-		sortedGroups,
+		unfiledSortedProjects,
 		sessionWorkspaces,
 		sessionChildren,
-		{ revealCollapsed: !isFilterActive, pinnedWorkspaces },
+		{
+			revealCollapsed: !isFilterActive,
+			pinnedWorkspaces,
+			orderedWorkspaces: shortcutWorkspaces,
+		},
 	);
 	const collapsedCustomLaneIds = useMemo(
 		() =>

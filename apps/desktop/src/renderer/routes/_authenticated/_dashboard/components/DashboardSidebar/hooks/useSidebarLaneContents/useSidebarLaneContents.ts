@@ -1,6 +1,11 @@
 import { useCallback, useMemo } from "react";
 import type { SidebarProjectHostFilter } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import {
+	customLaneKey,
+	resolveSidebarLaneOrder,
+	useSidebarLaneOrderStore,
+} from "renderer/stores/sidebar-lane-order";
+import {
 	useDashboardSidebarCustomLanes,
 	useSyncSidebarItemLookup,
 } from "../../providers/DashboardSidebarCustomLanesProvider";
@@ -21,6 +26,7 @@ import {
 	filterDashboardSidebarProjectsByHost,
 	matchesHostFilter,
 } from "../../utils/filterDashboardSidebarProjectsByHost";
+import { orderShortcutWorkspaces } from "../../utils/orderShortcutWorkspaces";
 import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
 import { resolveCustomLanes } from "../../utils/resolveCustomLanes";
 
@@ -91,16 +97,19 @@ export function useSidebarLaneContents({
 			),
 		[unfiledSortedProjects, hostFilter, projectFilterQuery],
 	);
-	const customLanes = useMemo(() => {
-		const workspacesById = new Map<string, DashboardSidebarWorkspace>();
+	const workspacesById = useMemo(() => {
+		const byId = new Map<string, DashboardSidebarWorkspace>();
 		for (const project of projects) {
 			for (const workspace of getProjectChildrenWorkspaces(project.children)) {
-				workspacesById.set(workspace.id, workspace);
+				byId.set(workspace.id, workspace);
 			}
 		}
 		for (const workspace of getProjectChildrenWorkspaces(sessionChildren)) {
-			workspacesById.set(workspace.id, workspace);
+			byId.set(workspace.id, workspace);
 		}
+		return byId;
+	}, [projects, sessionChildren]);
+	const customLanes = useMemo(() => {
 		const query = trimmedFilterQuery.toLowerCase();
 		const resolved = resolveCustomLanes({
 			lanes: storedLanes,
@@ -118,12 +127,48 @@ export function useSidebarLaneContents({
 			: resolved;
 	}, [
 		storedLanes,
-		projects,
-		sessionChildren,
+		workspacesById,
 		displayedProjects,
 		hostFilter,
 		trimmedFilterQuery,
 		isFilterActive,
+	]);
+	const laneOrder = useSidebarLaneOrderStore((state) => state.order);
+	// Not filtered, so the shortcut targets stay put while a filter is typed.
+	const shortcutWorkspaces = useMemo(() => {
+		const place = new Map(
+			resolveSidebarLaneOrder(
+				laneOrder,
+				storedLanes.map((lane) => customLaneKey(lane.id)),
+			).map((lane, index) => [lane, index]),
+		);
+		const placeOf = (laneId: string) => place.get(customLaneKey(laneId)) ?? 0;
+		return orderShortcutWorkspaces({
+			customLanes: resolveCustomLanes({
+				lanes: [...storedLanes].sort(
+					(left, right) => placeOf(left.id) - placeOf(right.id),
+				),
+				projectsById: new Map(
+					unfiledSortedProjects.map((project) => [project.id, project]),
+				),
+				workspacesById,
+				isWorkspaceShown: () => true,
+			}),
+			unfiledProjects: unfiledSortedProjects.filter(
+				(project) => !laneIdByItemKey.has(projectItemKey(project.id)),
+			),
+			unfiledSessions: sessionWorkspaces.filter(
+				(workspace) => !isWorkspaceFiled(workspace.id),
+			),
+		});
+	}, [
+		laneOrder,
+		storedLanes,
+		unfiledSortedProjects,
+		workspacesById,
+		laneIdByItemKey,
+		sessionWorkspaces,
+		isWorkspaceFiled,
 	]);
 	const unfiledProjects = useMemo(
 		() =>
@@ -170,5 +215,7 @@ export function useSidebarLaneContents({
 		customLanes,
 		displayedSessionWorkspaces,
 		unfiledSessionChildren,
+		unfiledSortedProjects,
+		shortcutWorkspaces,
 	};
 }
