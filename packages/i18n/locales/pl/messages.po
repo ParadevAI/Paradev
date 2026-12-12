@@ -1167,7 +1167,7 @@ msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Wykorzystany limit {label}: {summary}. Otwórz ustawienia użycia"
 
 msgid "{label} used"
-msgstr "Wykorzystano {label}"
+msgstr "{label}: zużyto"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -23033,8 +23033,6 @@ msgstr "Włącz {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Włącz Design i kliknij fragment strony, który chcesz zmienić."
 
-msgid "Turn on Sentry"
-msgstr "Włącz Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Zamieniaj rozmowy na Slacku w zadania, uruchamiaj agentów ze swojego obszaru roboczego i informuj zespół tam, gdzie zaczyna się praca."
