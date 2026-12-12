@@ -411,7 +411,9 @@ jobs:
 
       # drizzle-kit only has the Neon WebSocket driver here, which cannot reach a plain Postgres.
       - name: Migrate
-        run: cat packages/db/drizzle/*.sql | psql "$DATABASE_URL_UNPOOLED" --single-transaction -v ON_ERROR_STOP=1 -q
+        run: |
+          psql "$DATABASE_URL_UNPOOLED" -q -c "SET scram_iterations = 1" -c "ALTER ROLE postgres PASSWORD 'postgres'"
+          cat packages/db/drizzle/*.sql | psql "$DATABASE_URL_UNPOOLED" --single-transaction -v ON_ERROR_STOP=1 -q
 
       - name: Resolve the local Neon proxy without DNS
         run: echo "127.0.0.1 db.localtest.me" | sudo tee -a /etc/hosts
