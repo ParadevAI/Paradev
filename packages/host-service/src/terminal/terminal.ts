@@ -718,6 +718,7 @@ interface TerminalSession {
 	 * withheld and get a reanchor on return.
 	 */
 	hiddenSockets: Map<TerminalSocket, number | null>;
+	nestedAttachments?: Map<TerminalSocket, TerminalSession>;
 
 	/**
 	 * Tail of the in-flight follow-up send (writeFramedInputToSession).
@@ -1809,6 +1810,11 @@ function applyEffectiveDims(
 ): boolean {
 	if (session.exited) return false;
 	const next = effectiveDims(session);
+	if (session.nestedAttachments) {
+		for (const [socket, target] of session.nestedAttachments) {
+			setSocketVisible(target, socket, next !== null);
+		}
+	}
 	if (!next) return false;
 	const changed = next.cols !== session.cols || next.rows !== session.rows;
 	if (!changed && !options.force) return false;
@@ -1845,6 +1851,26 @@ function releaseSocketDims(session: TerminalSession, ws: TerminalSocket) {
 	const wasHidden = session.hiddenSockets.delete(ws);
 	// A hidden client was already outside the minimum, so nothing moved.
 	if (hadDims && !wasHidden) applyEffectiveDims(session);
+}
+
+function setSocketVisible(
+	session: TerminalSession,
+	ws: TerminalSocket,
+	visible: boolean,
+) {
+	const wasVisible = !session.hiddenSockets.has(ws);
+	if (visible === wasVisible) return;
+	if (visible) {
+		const divergedAt = session.hiddenSockets.get(ws);
+		session.hiddenSockets.delete(ws);
+		if (typeof divergedAt === "number") {
+			resumeHiddenSocket(session, ws);
+			return;
+		}
+	} else {
+		session.hiddenSockets.set(ws, null);
+	}
+	applyEffectiveDims(session);
 }
 
 /**
@@ -3717,6 +3743,10 @@ export function registerWorkspaceTerminalRoute({
 		upgradeWebSocket((c) => {
 			const terminalId = c.req.param("terminalId") ?? "";
 			const requestedWorkspaceId = c.req.query("workspaceId") || null;
+			const parentTerminalId = c.req.query("parentTerminalId");
+			const parent = parentTerminalId
+				? sessions.get(parentTerminalId)
+				: undefined;
 			const seqRequest = parseSeqAttachParam(c.req.query("seq"));
 			// Optimistic pane creation: the renderer inserts the pane first and
 			// lets this attach create the session, so plain terminal creation
@@ -3729,12 +3759,22 @@ export function registerWorkspaceTerminalRoute({
 					JSON.parse(c.req.query("colors") ?? "null"),
 				);
 			} catch {}
+			const onDisconnect = (_event: unknown, ws: TerminalSocket) => {
+				parent?.nestedAttachments?.delete(ws);
+				const session = sessions.get(terminalId);
+				if (session) detachSocket(session, ws);
+			};
 			const attachSocketToSession = (
 				session: TerminalSession,
 				ws: TerminalSocket,
 			): boolean => {
 				if (session.sockets.has(ws)) return false;
 				session.sockets.add(ws);
+				if (parent && parent !== session) {
+					parent.nestedAttachments ??= new Map();
+					parent.nestedAttachments.set(ws, session);
+					setSocketVisible(session, ws, effectiveDims(parent) !== null);
+				}
 				sendMessage(ws, { type: "attached", terminalId });
 				// Ping straight away so a client that speaks pong declares itself
 				// within a round trip, not after the first sweep interval — a
@@ -3985,19 +4025,7 @@ export function registerWorkspaceTerminalRoute({
 					}
 
 					if (message.type === "visible") {
-						if (message.visible) {
-							const divergedAt = session.hiddenSockets.get(ws);
-							session.hiddenSockets.delete(ws);
-							if (typeof divergedAt === "number") {
-								resumeHiddenSocket(session, ws);
-								return;
-							}
-						} else if (!session.hiddenSockets.has(ws)) {
-							session.hiddenSockets.set(ws, null);
-						}
-						// Going hidden releases this client's size constraint;
-						// coming back re-imposes it.
-						applyEffectiveDims(session);
+						setSocketVisible(session, ws, message.visible);
 						return;
 					}
 
@@ -4033,17 +4061,8 @@ export function registerWorkspaceTerminalRoute({
 					}
 				},
 
-				onClose: (_event, ws) => {
-					const session = sessions.get(terminalId ?? "");
-					if (!session) return;
-					detachSocket(session, ws);
-				},
-
-				onError: (_event, ws) => {
-					const session = sessions.get(terminalId ?? "");
-					if (!session) return;
-					detachSocket(session, ws);
-				},
+				onClose: onDisconnect,
+				onError: onDisconnect,
 			};
 		}),
 	);

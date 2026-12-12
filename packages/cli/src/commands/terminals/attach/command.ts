@@ -1,4 +1,5 @@
 import { boolean, CLIError, string } from "@superset/cli-framework";
+import { readPublicEnv } from "@superset/shared/public-env";
 import { clearAgentStatusAfterInterrupt } from "@superset/tools";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
@@ -105,7 +106,12 @@ export default command({
 			`Attaching to terminal ${options.terminal}. Detach with ${DETACH_KEY_LABEL}.\n`,
 		);
 		const end = await attachTerminal({
-			url: terminalAttachUrl(target.ws, options.workspace, options.terminal),
+			url: terminalAttachUrl(
+				target.ws,
+				options.workspace,
+				options.terminal,
+				target.kind === "local" ? readPublicEnv("TERMINAL_ID") : undefined,
+			),
 			onInput: (chunk) => {
 				const interrupt = interruptIn(chunk);
 				if (!interrupt) return;
