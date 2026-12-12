@@ -24,6 +24,7 @@ const {
 	handleAuthCallback,
 	loadToken,
 	parseAuthDeepLink,
+	persistPendingAuthStates,
 	saveOrganizationIds,
 	saveToken,
 	stateStore,
@@ -186,6 +187,32 @@ describe("auth token storage", () => {
 
 		expect(retriedResult).toEqual({ success: true });
 		expect(stateStore.has(state)).toBe(false);
+	});
+
+	test("accepts a sign-in state issued before a restart", async () => {
+		const state = "state-from-previous-process";
+		stateStore.set(state, Date.now());
+		await persistPendingAuthStates();
+		// A restart, or the protocol handler starting a new process, empties the map.
+		stateStore.clear();
+
+		await expect(
+			handleAuthCallback({ token: "token", expiresAt: "2099-01-01", state }),
+		).resolves.toEqual({ success: true });
+		expect(stateStore.has(state)).toBe(false);
+	});
+
+	test("rejects an unknown state even after hydrating", async () => {
+		await expect(
+			handleAuthCallback({
+				token: "token",
+				expiresAt: "2099-01-01",
+				state: "never-issued",
+			}),
+		).resolves.toMatchObject({
+			success: false,
+			reason: "invalid-state",
+		});
 	});
 
 	test("sign-out clears unusable storage from the token path before reporting success", async () => {

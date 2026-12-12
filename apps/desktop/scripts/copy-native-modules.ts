@@ -72,7 +72,7 @@ function copyModuleIfSymlink(
 		if (existsSync(bunFlatModulePath)) {
 			console.log(`  ${moduleName}: materializing from Bun store index`);
 			mkdirSync(dirname(modulePath), { recursive: true });
-			cpSync(realpathSync(bunFlatModulePath), modulePath, { recursive: true });
+			cpSync(realpathSync(bunFlatModulePath), modulePath, { recursive: true, dereference: true });
 			console.log(`    Copied to: ${modulePath}`);
 			return true;
 		}
@@ -95,8 +95,9 @@ function copyModuleIfSymlink(
 		// Remove the symlink
 		rmSync(modulePath);
 
-		// Copy the actual files
-		cpSync(realPath, modulePath, { recursive: true });
+		// Copy the actual files. Dereference: electron-builder needs real files,
+		// and Windows cannot create the symlinks a nested junction would become.
+		cpSync(realPath, modulePath, { recursive: true, dereference: true });
 
 		console.log(`    Copied to: ${modulePath}`);
 	} else {
@@ -164,7 +165,7 @@ function copyParcelWatcherPlatformPackages(nodeModulesDir: string): void {
 
 		console.log(`  ${platformPkg.name}: copying from Bun store`);
 		mkdirSync(dirname(destPath), { recursive: true });
-		cpSync(sourcePath, destPath, { recursive: true });
+		cpSync(sourcePath, destPath, { recursive: true, dereference: true });
 		resolvedPlatformPackage = true;
 	}
 

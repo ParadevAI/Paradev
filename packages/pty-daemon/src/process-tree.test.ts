@@ -1,9 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import {
 	collectProcessSignalTargets,
+	getProcessGroupAndTty,
 	hasRunningForegroundProcess,
 	parseForegroundProcessState,
 	parseProcessTable,
+	readProcessTable,
+	readProcessTableAsync,
+	signalProcessTreeAndGroups,
 } from "./process-tree.ts";
 
 describe("parseProcessTable", () => {
@@ -108,5 +112,39 @@ describe("hasRunningForegroundProcess", () => {
 		expect(await hasRunningForegroundProcess(-5)).toBe(false);
 		expect(await hasRunningForegroundProcess(Number.NaN)).toBe(false);
 		expect(await hasRunningForegroundProcess(1.5)).toBe(false);
+	});
+});
+
+describe("win32 branches", () => {
+	test("no process table and no pgid/tty capture without ps", async () => {
+		expect(readProcessTable("win32")).toEqual([]);
+		expect(await readProcessTableAsync("win32")).toEqual([]);
+		expect(await getProcessGroupAndTty(process.pid, "win32")).toEqual({
+			pgid: null,
+			tty: null,
+		});
+	});
+
+	test("hasRunningForegroundProcess reports no foreground group", async () => {
+		expect(await hasRunningForegroundProcess(process.pid, "win32")).toBe(false);
+	});
+
+	test("collectProcessSignalTargets names only the root", () => {
+		// Windows yields no rows, so there are no groups or tty stragglers.
+		expect(collectProcessSignalTargets(100, { table: [] })).toEqual([
+			{ target: "pid", id: 100 },
+		]);
+		expect(
+			collectProcessSignalTargets(100, { table: [], includeRoot: false }),
+		).toEqual([]);
+	});
+
+	test("signalProcessTreeAndGroups skips invalid pids instead of spawning", () => {
+		expect(
+			signalProcessTreeAndGroups(0, "SIGKILL", { platform: "win32" }),
+		).toEqual([]);
+		expect(
+			signalProcessTreeAndGroups(-1, "SIGKILL", { platform: "win32" }),
+		).toEqual([]);
 	});
 });

@@ -222,6 +222,66 @@ async function writeStoredAuth(storedAuth: StoredAuth): Promise<void> {
 }
 
 export const stateStore = new Map<string, number>();
+
+/**
+ * Pending OAuth states live on disk as well as in memory: on Windows the
+ * callback arrives through the protocol handler, which can start a fresh
+ * process (or a second profile) that never saw the state.
+ */
+const PENDING_STATES_FILE = "pending-auth-states.json";
+const PENDING_STATE_TTL_MS = 10 * 60 * 1000;
+
+function pendingStatesFile(): string {
+	return join(SUPERSET_HOME_DIR, PENDING_STATES_FILE);
+}
+
+async function readPendingStates(): Promise<Map<string, number>> {
+	const states = new Map<string, number>();
+	try {
+		const raw: unknown = JSON.parse(
+			await fs.readFile(pendingStatesFile(), "utf8"),
+		);
+		if (!Array.isArray(raw)) return states;
+		for (const entry of raw) {
+			if (
+				Array.isArray(entry) &&
+				typeof entry[0] === "string" &&
+				typeof entry[1] === "number"
+			) {
+				states.set(entry[0], entry[1]);
+			}
+		}
+	} catch {
+		// Missing or unreadable file means no pending states.
+	}
+	return states;
+}
+
+/** Merge states issued by any process, dropping expired ones. */
+export async function hydratePendingAuthStates(): Promise<void> {
+	const cutoff = Date.now() - PENDING_STATE_TTL_MS;
+	for (const [state, issuedAt] of await readPendingStates()) {
+		if (issuedAt >= cutoff && !stateStore.has(state)) {
+			stateStore.set(state, issuedAt);
+		}
+	}
+}
+
+export async function persistPendingAuthStates(): Promise<void> {
+	const cutoff = Date.now() - PENDING_STATE_TTL_MS;
+	const entries = [...stateStore].filter(([, issuedAt]) => issuedAt >= cutoff);
+	try {
+		await fs.mkdir(SUPERSET_HOME_DIR, {
+			recursive: true,
+			mode: SUPERSET_HOME_DIR_MODE,
+		});
+		await fs.writeFile(pendingStatesFile(), JSON.stringify(entries), {
+			mode: SUPERSET_SENSITIVE_FILE_MODE,
+		});
+	} catch (error) {
+		console.warn("[auth] Could not persist pending auth states", error);
+	}
+}
 let authWriteQueue: Promise<unknown> = Promise.resolve();
 
 function serializeAuthWrite<Result>(
@@ -362,6 +422,7 @@ export async function handleAuthCallback(params: {
 	| { success: true }
 	| { success: false; reason: "invalid-state" | "save-failed"; error: string }
 > {
+	await hydratePendingAuthStates();
 	const stateIssuedAt = stateStore.get(params.state);
 	if (stateIssuedAt === undefined) {
 		return {
@@ -371,6 +432,7 @@ export async function handleAuthCallback(params: {
 		};
 	}
 	stateStore.delete(params.state);
+	await persistPendingAuthStates();
 
 	try {
 		await saveToken({ token: params.token, expiresAt: params.expiresAt });

@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "dotenv -e ../../.env -- sh -c 'exec wrangler dev --env dev --port ${SANDBOX_GATE_DEV_PORT:-8790} --var SANDBOX_GATE_SECRET:$SANDBOX_GATE_SECRET --var NEXT_PUBLIC_API_URL:${NEXT_PUBLIC_API_URL:-http://localhost:3001}'",
+		"dev": "bun ../../scripts/dev-server.ts --port-default 8790 --port-var SANDBOX_GATE_DEV_PORT --default-env NEXT_PUBLIC_API_URL=http://localhost:3001 -- wrangler dev --env dev --port @port@ --var SANDBOX_GATE_SECRET:@SANDBOX_GATE_SECRET@ --var NEXT_PUBLIC_API_URL:@NEXT_PUBLIC_API_URL@",
 		"deploy": "wrangler deploy",
 		"test": "bun test",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
