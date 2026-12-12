@@ -222,6 +222,7 @@ export function useCreateCloudWorkspace() {
 				effort,
 			});
 			useAppReviewStore.getState().recordWorkspaceCreated();
+			usePendingCloudCreatesStore.getState().put(id, { created: true });
 			void queryClient.invalidateQueries({
 				queryKey: getCloudWorkspacesQueryKey(organizationId),
 			});

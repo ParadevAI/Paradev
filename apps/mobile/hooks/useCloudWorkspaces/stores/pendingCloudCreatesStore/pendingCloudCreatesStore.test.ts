@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import type { CloudWorkspaceRow } from "../../useCloudWorkspaces";
 import {
+	pendingRowDone,
 	usePendingCloudCreatesStore,
 	withPendingCloudCreates,
 } from "./pendingCloudCreatesStore";
@@ -17,13 +18,11 @@ test("a pending create shows until the list has the row", () => {
 	expect(statuses([row("new", "awake")])).toEqual(["awake"]);
 });
 
-test("a fetched list that names the create drops its pending row", () => {
-	const put = usePendingCloudCreatesStore.getState().put;
-	put("listed", { row: row("listed", "provisioning") });
-	statuses([row("old", "asleep")]);
-	expect(usePendingCloudCreatesStore.getState().byId.listed).toBeDefined();
-	statuses([row("listed", "awake")]);
-	expect(usePendingCloudCreatesStore.getState().byId.listed).toBeUndefined();
+test("a pending row goes only once the create succeeded and the delivered list names it", () => {
+	const row = { id: "new" } as CloudWorkspaceRow;
+	expect(pendingRowDone({ row, created: false }, true)).toBe(false);
+	expect(pendingRowDone({ row, created: true }, false)).toBe(false);
+	expect(pendingRowDone({ row, created: true }, true)).toBe(true);
 });
 
 test("a returned draft keeps the entry until the screen takes it", () => {
