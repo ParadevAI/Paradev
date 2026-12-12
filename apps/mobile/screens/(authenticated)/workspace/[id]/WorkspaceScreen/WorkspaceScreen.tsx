@@ -208,6 +208,7 @@ import { sessionsListed } from "./utils/sessionsListed";
 import { sessionsUnknown } from "./utils/sessionsUnknown";
 import { idleShellRestart, shellRestart } from "./utils/shellRestart";
 import { shellToRestart } from "./utils/shellToRestart";
+import { storedChatLayer } from "./utils/storedChatLayer";
 import { storedChatNotice } from "./utils/storedChatNotice";
 import { storedChatPick } from "./utils/storedChatPick";
 import { storedChatShown } from "./utils/storedChatShown";
@@ -815,11 +816,9 @@ export function WorkspaceScreen() {
 		kind: knownKind,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
-	const chatLoadingLabel =
+	const chatPath =
 		cloud !== null &&
-		(tabKind === "chat" || storedChat.isChat || storedChat.loading)
-			? t({ message: "Loading chat" })
-			: undefined;
+		(tabKind === "chat" || storedChat.isChat || storedChat.loading);
 	const unlistedChatCheck = {
 		cloud: cloud !== null,
 		sessionId: activeTerminalId,
@@ -941,6 +940,15 @@ export function WorkspaceScreen() {
 					: false,
 	});
 	const showStoredChat = storedChatView === "chat";
+	const [storedShownFor, setStoredShownFor] = useState<string | null>(null);
+	if (showStoredChat && storedShownFor !== activeTerminalId)
+		setStoredShownFor(activeTerminalId);
+	const [liveDrawnFor, setLiveDrawnFor] = useState<string | null>(null);
+	if (showStoredChat && liveDrawnFor !== null) setLiveDrawnFor(null);
+	const markLiveDrawn = useCallback(
+		() => setLiveDrawnFor(activeTerminalId),
+		[activeTerminalId],
+	);
 	const chatShown =
 		liveChat || showStoredChat || launching || failedCreate !== null;
 	const mode = screenMode({
@@ -949,6 +957,17 @@ export function WorkspaceScreen() {
 		freshChat,
 		blankChat,
 		held: holdsPrompts,
+	});
+	const storedLayer = storedChatLayer({
+		stored: showStoredChat && !showsLaunchView(mode),
+		live:
+			liveChat &&
+			host !== null &&
+			hostUrl !== null &&
+			!hostCompatibility.incompatible,
+		storedShownFor,
+		liveDrawnFor,
+		sessionId: activeTerminalId,
 	});
 	const storedPick = storedChatPick({
 		tabsHydrated,
@@ -1963,7 +1982,6 @@ export function WorkspaceScreen() {
 						<StoredChatView
 							history="loaded"
 							key={failedCreate ? "failed-create" : "launch"}
-							loading={false}
 							notice={
 								failedCreate
 									? { message: failedCreate.message }
@@ -1988,6 +2006,7 @@ export function WorkspaceScreen() {
 							cloud={cloud !== null}
 							fresh={params.fresh === activeTerminalId}
 							onFreshEnd={endFresh}
+							onDrawn={markLiveDrawn}
 							hostReady={cloud ? terminalsReady && !terminalsFailed : undefined}
 							holdPendingPrompts={holdsPrompts}
 							onLaunchEnd={endLaunch}
@@ -2012,53 +2031,12 @@ export function WorkspaceScreen() {
 							sessionId={activeTerminalId}
 							workspaceId={id}
 						/>
-					) : showStoredChat && activeTerminalId && id ? (
-						<StoredChatView
-							history={
-								!storedChat.failed
-									? "loaded"
-									: storedChat.retrying
-										? "retrying"
-										: "failed"
-							}
-							hostUrl={hostUrl ?? undefined}
-							key={activeTerminalId}
-							onRetryHistory={storedChat.retry}
-							onTap={dismissComposer}
-							loading={
-								storedChat.loading ||
-								(!storedChat.snapshot &&
-									!storedChat.failed &&
-									!sandboxUnreachable)
-							}
-							notice={
-								noticeKind === "ended"
-									? { message: t({ message: "This chat has ended." }) }
-									: noticeKind === "stopped" ||
-											noticeKind === "stopped-unresumable"
-										? {
-												message: t({ message: "This chat was stopped." }),
-												...(noticeKind === "stopped"
-													? {
-															action: t({ message: "Resume" }),
-															onRetry: retryResume,
-														}
-													: {}),
-												secondaryAction: t({ message: "Start a new chat" }),
-												onSecondary: startFresh,
-												detail: stoppedDetail,
-											}
-										: noticeKind === "unreachable"
-											? unreachableNotice
-											: undefined
-							}
-							pendingPrompts={pendingPrompts}
-							snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
-							truncated={storedChat.truncated}
-							workspaceId={id}
-						/>
-					) : storedChatView === "pending" && !sandboxUnreachable ? (
-						<WorkspaceWaitState label={chatLoadingLabel} />
+					) : showStoredChat &&
+						activeTerminalId &&
+						id ? null : storedChatView === "pending" && !sandboxUnreachable ? (
+						chatPath ? null : (
+							<WorkspaceWaitState />
+						)
 					) : activeTerminalId && host && id ? (
 						<>
 							<TerminalWebView
@@ -2123,7 +2101,7 @@ export function WorkspaceScreen() {
 							cloud={cloud}
 							unreachable={sandboxUnreachable}
 							onRetry={retrySandbox}
-							waitLabel={chatLoadingLabel}
+							quiet={chatPath}
 						/>
 					) : isResolving ||
 						((!terminalsReady ||
@@ -2131,7 +2109,9 @@ export function WorkspaceScreen() {
 							!tabsHydrated ||
 							(cloud && terminalsFailed && rows.length === 0)) &&
 							host) ? (
-						<WorkspaceWaitState label={chatLoadingLabel} />
+						chatPath ? null : (
+							<WorkspaceWaitState />
+						)
 					) : !host ? (
 						<WorkspacePlaceholder
 							body={t({
@@ -2171,6 +2151,48 @@ export function WorkspaceScreen() {
 							})}
 						/>
 					)}
+					{storedLayer && activeTerminalId && id ? (
+						<View className="bg-background absolute inset-0">
+							<StoredChatView
+								history={
+									!storedChat.failed
+										? "loaded"
+										: storedChat.retrying
+											? "retrying"
+											: "failed"
+								}
+								hostUrl={hostUrl ?? undefined}
+								key={activeTerminalId}
+								onRetryHistory={storedChat.retry}
+								onTap={dismissComposer}
+								notice={
+									noticeKind === "ended"
+										? { message: t({ message: "This chat has ended." }) }
+										: noticeKind === "stopped" ||
+												noticeKind === "stopped-unresumable"
+											? {
+													message: t({ message: "This chat was stopped." }),
+													...(noticeKind === "stopped"
+														? {
+																action: t({ message: "Resume" }),
+																onRetry: retryResume,
+															}
+														: {}),
+													secondaryAction: t({ message: "Start a new chat" }),
+													onSecondary: startFresh,
+													detail: stoppedDetail,
+												}
+											: noticeKind === "unreachable"
+												? unreachableNotice
+												: undefined
+								}
+								pendingPrompts={pendingPrompts}
+								snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
+								truncated={storedChat.truncated}
+								workspaceId={id}
+							/>
+						</View>
+					) : null}
 				</LoadClockContext.Provider>
 			</View>
 

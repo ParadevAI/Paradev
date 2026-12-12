@@ -1,16 +1,29 @@
 import { LegendList, type LegendListRef } from "@legendapp/list/react-native";
-import { useCallback, useImperativeHandle, useRef, useState } from "react";
+import {
+	useCallback,
+	useEffect,
+	useImperativeHandle,
+	useRef,
+	useState,
+} from "react";
 import type { NativeScrollEvent, NativeSyntheticEvent } from "react-native";
 import type { ConversationListComponent } from "./conversation-list.types";
+import { revealDelay } from "./conversation-reveal";
 
 const AT_BOTTOM_THRESHOLD = 48;
 const MAINTAIN_SCROLL_AT_END = {
 	animated: false,
 	on: { dataChange: true, layout: true },
 };
+const HIDDEN = { opacity: 0 };
 
+/**
+ * Opens at the end before it is seen, as desktop's MessageScroller does in a
+ * layout effect: hidden until its rows stop growing. `onLoad` fires once shown.
+ */
 export const ConversationList: ConversationListComponent = ({
 	ref,
+	onLoad,
 	onAtBottomChange,
 	onScroll,
 	onScrollBeginDrag,
@@ -30,6 +43,30 @@ export const ConversationList: ConversationListComponent = ({
 	data.current = listProps.data;
 	const sizedData = useRef(listProps.data);
 	const [fits, setFits] = useState(false);
+	const [shown, setShown] = useState(false);
+	const firstLayoutAt = useRef<number | null>(null);
+	const revealTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const onLoadRef = useRef(onLoad);
+	onLoadRef.current = onLoad;
+	const scheduleReveal = useCallback(() => {
+		const now = Date.now();
+		firstLayoutAt.current ??= now;
+		if (revealTimer.current) clearTimeout(revealTimer.current);
+		revealTimer.current = setTimeout(
+			() => {
+				revealTimer.current = null;
+				setShown(true);
+				onLoadRef.current?.({ elapsedTimeInMs: Date.now() - now });
+			},
+			revealDelay({ now, firstLayoutAt: firstLayoutAt.current }),
+		);
+	}, []);
+	useEffect(
+		() => () => {
+			if (revealTimer.current) clearTimeout(revealTimer.current);
+		},
+		[],
+	);
 	useImperativeHandle(ref, () => ({
 		scrollToEnd: (options) => listRef.current?.scrollToEnd(options),
 	}));
@@ -78,10 +115,15 @@ export const ConversationList: ConversationListComponent = ({
 				fitted.current = fit;
 				setFits(fit);
 			}
+			if (!shown) scheduleReveal();
 			onContentSizeChange?.(width, height);
 		},
-		[onContentSizeChange],
+		[onContentSizeChange, shown, scheduleReveal],
 	);
+
+	const handleLoad = useCallback(() => {
+		if (!shown) scheduleReveal();
+	}, [shown, scheduleReveal]);
 
 	const handleLayout = useCallback<NonNullable<typeof onLayout>>(
 		(event) => {
@@ -121,6 +163,8 @@ export const ConversationList: ConversationListComponent = ({
 			maintainScrollAtEndThreshold={0.15}
 			recycleItems={false}
 			{...listProps}
+			style={[listProps.style, shown ? null : HIDDEN]}
+			onLoad={handleLoad}
 			onScroll={handleScroll}
 			onScrollBeginDrag={handleScrollBeginDrag}
 			onScrollEndDrag={handleScrollEndDrag}
