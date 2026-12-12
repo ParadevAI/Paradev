@@ -23,6 +23,8 @@ import {
 } from "./sandbox-sleep";
 
 const WATCH_AFTER_IDLE_STOP_MS = 5_000;
+// Past this a session still starting is left to the reconcile.
+const MAX_STARTING_WAIT_MS = 2 * 60 * 1000;
 // The meter adopts only boxes this listing returns: keep it at least its ADOPT_LOOKBACK_MS.
 const LISTING_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 
@@ -201,6 +203,8 @@ export async function watchSandboxExpiry({
 		return "rewatched";
 	}
 	if (live?.starting) {
+		const waited = Date.now() - row.sandboxExpiresAt.getTime();
+		if (waited > MAX_STARTING_WAIT_MS) return "skipped";
 		await queueConfirmWatch(cloudWorkspaceId);
 		return "rewatched";
 	}
@@ -247,11 +251,11 @@ export async function syncSandboxExpiries(
 	for (const row of rows) {
 		const listed = liveByName.get(row.providerSandboxId);
 		if (!listed) continue;
-		const { expiresAt, sessionId } = listed;
+		const { expiresAt, sessionId, starting } = listed;
 		if (expiresAt && expiresAt.getTime() > now) {
 			await recordSandboxAwake(row.id, { expiresAt, sessionId });
 			await queueWatch(row.id, expiresAt);
-		} else if (sessionId) {
+		} else if (sessionId && !starting) {
 			await recordStopSeen(row, { sessionId });
 		}
 	}

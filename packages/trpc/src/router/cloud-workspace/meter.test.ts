@@ -901,7 +901,12 @@ describe("the reconcile writes the usage rows a settle could not", () => {
 
 describe("the reconcile adopts sessions no boot meters", () => {
 	stub(billing, { ensureAutumnCustomer: async () => ({ id: "org_1" }) });
-	const box = { name: "ws-box", expiresAt: null, sessionId: "sess_C" };
+	const box = {
+		name: "ws-box",
+		expiresAt: null,
+		sessionId: "sess_C",
+		starting: false,
+	};
 	const resumed = (endedAt: number | null): BoxSession => ({
 		id: "sess_C",
 		memoryMb: 16_384,

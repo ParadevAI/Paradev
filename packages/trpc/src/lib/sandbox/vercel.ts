@@ -1709,6 +1709,7 @@ export interface ActiveWorkspaceSandbox {
 	/** When the running session ends unless extended; null when it is not running. */
 	expiresAt: Date | null;
 	sessionId: string | null;
+	starting: boolean;
 }
 
 export async function listActiveWorkspaceSandboxes(
@@ -1735,6 +1736,7 @@ export async function listActiveWorkspaceSandboxes(
 						? new Date(sandbox.expiresAt)
 						: null,
 				sessionId: sandbox.currentSessionId ?? null,
+				starting: sandbox.status === "pending",
 			});
 		}
 	}

@@ -108,7 +108,8 @@ configs, and set the sync commit to the commit that holds the change.
   - The model's `WakeResume` always reaches `WakeRecord`. In the code a wake can resume the box
     and then fail before it records (host-service misses the ready deadline). The confirm watch
     that the idle stop queues then finds the box; while Vercel reports the new session `pending`
-    it queues one more watch instead of reading the box as stopped.
+    it queues one more watch instead of reading the box as stopped, for up to 2 minutes after
+    the recorded expiry. The reconcile and an address read record nothing for a `pending` box.
   - The model treats `WatchFire`'s provider read and its write as one step. The code reads, then
     writes; the same session guard covers the gap.
   - The idle stop's check and stop are one step in the model. The code reads the box, quiesces it,

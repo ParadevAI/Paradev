@@ -268,6 +268,18 @@ describe("watchSandboxExpiry", () => {
 		expect(watches[0]?.deduplicationId).toContain("ws_1-confirm-");
 	});
 
+	test("a session still starting long after the idle stop is left to the reconcile", async () => {
+		storedStatus = "asleep";
+		storedExpiry = new Date(NOW - 10 * MINUTE);
+		liveStarting = true;
+		describedSessionId = "session_2";
+		expect(await watchSandboxExpiry({ cloudWorkspaceId: "ws_1" })).toBe(
+			"skipped",
+		);
+		expect(writes).toEqual([]);
+		expect(watches).toEqual([]);
+	});
+
 	test("a failed sleep write is reported, not thrown into the box operation it follows", async () => {
 		writeError = new Error("db down");
 		await expect(
@@ -324,7 +336,7 @@ describe("a stale record never marks a running box asleep", () => {
 
 	test("the reconcile skips a stopped listing that carries no session id", async () => {
 		await syncSandboxExpiries([
-			{ name: "ws-box", expiresAt: null, sessionId: null },
+			{ name: "ws-box", expiresAt: null, sessionId: null, starting: false },
 		]);
 		expect(writes).toEqual([]);
 	});
@@ -334,19 +346,47 @@ describe("a stale record never marks a running box asleep", () => {
 			writes.filter((write) => "endReason" in write.set).map((w) => w.set);
 		storedExpiry = new Date(NOW + 10 * MINUTE);
 		await syncSandboxExpiries([
-			{ name: "ws-box", expiresAt: null, sessionId: "session_1" },
+			{
+				name: "ws-box",
+				expiresAt: null,
+				sessionId: "session_1",
+				starting: false,
+			},
 		]);
 		expect(endReasons()).toEqual([]);
 		storedExpiry = new Date(NOW - MINUTE);
 		await syncSandboxExpiries([
-			{ name: "ws-box", expiresAt: null, sessionId: "session_1" },
+			{
+				name: "ws-box",
+				expiresAt: null,
+				sessionId: "session_1",
+				starting: false,
+			},
 		]);
 		expect(endReasons()).toEqual([{ endReason: "idle" }]);
 	});
 
+	test("the reconcile records nothing for a listed session that is still starting", async () => {
+		storedExpiry = new Date(NOW - MINUTE);
+		await syncSandboxExpiries([
+			{
+				name: "ws-box",
+				expiresAt: null,
+				sessionId: "session_2",
+				starting: true,
+			},
+		]);
+		expect(writes).toEqual([]);
+	});
+
 	test("the reconcile writes asleep only while the row still records the listed session", async () => {
 		await syncSandboxExpiries([
-			{ name: "ws-box", expiresAt: null, sessionId: "session_listed" },
+			{
+				name: "ws-box",
+				expiresAt: null,
+				sessionId: "session_listed",
+				starting: false,
+			},
 		]);
 		expectAsleepGuardedBy("session_listed");
 	});
