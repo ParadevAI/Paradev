@@ -2745,6 +2745,9 @@ msgstr "Tutti gli aperti"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Tutte le sessioni del terminale aperte verranno terminate e i servizi host in esecuzione verranno arrestati. Usa invece “Chiudi {displayName}” se vuoi che i servizi restino attivi per il prossimo avvio."
 
+msgid "All organizations"
+msgstr "Tutte le organizzazioni"
+
 msgid "All pages"
 msgstr "Tutte le pagine"
 

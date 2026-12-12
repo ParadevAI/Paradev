@@ -2745,6 +2745,9 @@ msgstr "열린 작업 전체"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "열려 있는 모든 터미널 세션이 종료되고 실행 중인 호스트 서비스가 모두 중지됩니다. 다음 실행까지 서비스를 계속 실행하려면 “{displayName} 닫기”를 사용하세요."
 
+msgid "All organizations"
+msgstr "모든 조직"
+
 msgid "All pages"
 msgstr "모든 페이지"
 

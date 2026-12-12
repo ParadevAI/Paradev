@@ -2745,6 +2745,9 @@ msgstr "Tüm açıklar"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Açık tüm terminal oturumları sonlandırılacak ve çalışan host hizmetleri durdurulacak. Hizmetlerin sonraki açılış için çalışmaya devam etmesini istiyorsanız “{displayName}'i kapat” seçeneğini kullanın."
 
+msgid "All organizations"
+msgstr "Tüm kuruluşlar"
+
 msgid "All pages"
 msgstr "Tüm sayfalar"
 

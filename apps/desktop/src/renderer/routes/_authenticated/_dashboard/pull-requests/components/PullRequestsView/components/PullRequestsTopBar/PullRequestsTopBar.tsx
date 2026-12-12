@@ -13,6 +13,7 @@ import { PullRequestDetailToggle } from "renderer/routes/_authenticated/_dashboa
 import { usePullRequestsSplitViewStore } from "renderer/routes/_authenticated/_dashboard/pull-requests/stores/pullRequestsSplitViewStore";
 import type { PullRequestReviewFilter } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/pullRequestReviewFilter";
 import { AuthorFilter } from "./components/AuthorFilter";
+import { OrganizationFilter } from "./components/OrganizationFilter";
 import { ReviewerFilter } from "./components/ReviewerFilter";
 import { ReviewFilter } from "./components/ReviewFilter";
 
@@ -22,6 +23,10 @@ interface PullRequestsTopBarProps {
 	searchQuery: string;
 	onSearchChange: (query: string) => void;
 	projectFilters: string[];
+	orgFilter: string | null;
+	organizations: string[];
+	allowedProjectIds: ReadonlySet<string>;
+	onOrgFilterChange: (orgs: string | null) => void;
 	onProjectFiltersChange: (projectIds: string[]) => void;
 	projectTargets: ProjectQueryTarget[];
 	authorFilter: string | null;
@@ -42,6 +47,10 @@ export function PullRequestsTopBar({
 	searchQuery,
 	onSearchChange,
 	projectFilters,
+	orgFilter,
+	organizations,
+	allowedProjectIds,
+	onOrgFilterChange,
 	onProjectFiltersChange,
 	projectTargets,
 	authorFilter,
@@ -87,6 +96,7 @@ export function PullRequestsTopBar({
 	];
 	const activeFilterCount = [
 		projectFilters.length > 0,
+		!!orgFilter,
 		!!authorFilter,
 		!!reviewerFilter,
 		!!reviewFilter,
@@ -208,12 +218,18 @@ export function PullRequestsTopBar({
 						</Button>
 					</PopoverTrigger>
 					<PopoverContent align="end" className="w-80 p-2">
+						<OrganizationFilter
+							organizations={organizations}
+							value={orgFilter}
+							onChange={onOrgFilterChange}
+						/>
 						<div className="flex items-center justify-between gap-2">
 							<span className="pl-1 text-xs text-muted-foreground">
 								<Trans>Repository</Trans>
 							</span>
 							<ProjectFilter
 								value={projectFilters}
+								allowedProjectIds={orgFilter ? allowedProjectIds : undefined}
 								onChange={onProjectFiltersChange}
 								alwaysShowLabel
 							/>

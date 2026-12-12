@@ -2745,6 +2745,9 @@ msgstr "Tất cả đang mở"
 msgid "All open terminal sessions will be killed and any running host-services will be stopped. Use “Close {displayName}” instead if you want services to keep running for the next launch."
 msgstr "Mọi phiên terminal đang mở sẽ bị kết thúc và các host-service đang chạy sẽ bị dừng. Hãy dùng “Đóng {displayName}” nếu bạn muốn các dịch vụ tiếp tục chạy cho lần khởi động sau."
 
+msgid "All organizations"
+msgstr "Tất cả tổ chức"
+
 msgid "All pages"
 msgstr "Tất cả các trang"
 

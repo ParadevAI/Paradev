@@ -14,10 +14,12 @@ import {
 import { PullRequestsContent } from "./components/PullRequestsContent";
 import { PullRequestsTopBar } from "./components/PullRequestsTopBar";
 import { usePullRequestsList } from "./hooks/usePullRequestsList";
+import { getRepositoryScope } from "./utils/getRepositoryScope";
 
 interface PullRequestsViewProps {
 	initialSearch?: string;
 	initialProjects?: string[];
+	initialOrgs?: string;
 	initialAuthor?: string;
 	initialReviewer?: string;
 	initialReview?: string;
@@ -34,6 +36,7 @@ interface PullRequestsViewProps {
 export function PullRequestsView({
 	initialSearch,
 	initialProjects,
+	initialOrgs,
 	initialAuthor,
 	initialReviewer,
 	initialReview,
@@ -46,6 +49,7 @@ export function PullRequestsView({
 	const {
 		search: storedSearch,
 		projectFilters: storedProjectFilters,
+		orgFilter: storedOrgFilter,
 		authorFilter: storedAuthorFilter,
 		reviewerFilter: storedReviewerFilter,
 		reviewFilter: storedReviewFilter,
@@ -53,6 +57,7 @@ export function PullRequestsView({
 		mergedOnly: storedMergedOnly,
 		setSearch: storeSetSearch,
 		setProjectFilters: storeSetProjectFilters,
+		setOrgFilter: storeSetOrgFilter,
 		setAuthorFilter: storeSetAuthorFilter,
 		setReviewerFilter: storeSetReviewerFilter,
 		setReviewFilter: storeSetReviewFilter,
@@ -61,6 +66,10 @@ export function PullRequestsView({
 	} = usePullRequestsFilterStore();
 	const [searchQuery, setSearchQuery] = useState(initialSearch ?? storedSearch);
 	const projectFilters = initialProjects ?? storedProjectFilters;
+	const orgFilter =
+		initialOrgs === undefined && initialProjects === undefined
+			? storedOrgFilter
+			: normalizeGithubLogins(initialOrgs);
 	const authorFilter =
 		initialAuthor === undefined
 			? storedAuthorFilter
@@ -99,8 +108,19 @@ export function PullRequestsView({
 	const {
 		isReady: areProjectsReady,
 		projects: hostProjects,
-		targets: projectTargets,
+		targets: repositoryTargets,
 	} = useProjectQueryTargets(projectFilters);
+	const { organizations, projectIds, availableOrgs } = useMemo(
+		() => getRepositoryScope(hostProjects, orgFilter),
+		[hostProjects, orgFilter],
+	);
+	const projectTargets = useMemo(
+		() =>
+			orgFilter
+				? repositoryTargets.filter((target) => projectIds.has(target.projectId))
+				: repositoryTargets,
+		[repositoryTargets, projectIds, orgFilter],
+	);
 
 	// Sync only from the URL: depending on storedSearch would snap the input
 	// back to the stale URL value on every keystroke until the debounced
@@ -117,6 +137,7 @@ export function PullRequestsView({
 		(overrides: {
 			search?: string;
 			projects?: string[];
+			orgs?: string | null;
 			author?: string | null;
 			reviewer?: string | null;
 			review?: PullRequestReviewFilter | null;
@@ -129,6 +150,7 @@ export function PullRequestsView({
 					overrides.projects !== undefined
 						? overrides.projects
 						: projectFilters,
+				orgFilter: overrides.orgs === undefined ? orgFilter : overrides.orgs,
 				authorFilter:
 					overrides.author !== undefined ? overrides.author : authorFilter,
 				reviewerFilter:
@@ -145,6 +167,7 @@ export function PullRequestsView({
 			includeClosed,
 			mergedOnly,
 			projectFilters,
+			orgFilter,
 			reviewerFilter,
 			reviewFilter,
 			searchQuery,
@@ -162,6 +185,10 @@ export function PullRequestsView({
 	useEffect(() => {
 		storeSetProjectFilters(projectFilters);
 	}, [projectFilters, storeSetProjectFilters]);
+
+	useEffect(() => {
+		storeSetOrgFilter(orgFilter);
+	}, [orgFilter, storeSetOrgFilter]);
 
 	useEffect(() => {
 		storeSetAuthorFilter(authorFilter);
@@ -183,14 +210,6 @@ export function PullRequestsView({
 		storeSetMergedOnly(mergedOnly);
 	}, [mergedOnly, storeSetMergedOnly]);
 
-	const projects = useMemo(
-		() =>
-			hostProjects.map((project) => ({
-				id: project.projectKey,
-				name: project.name,
-			})),
-		[hostProjects],
-	);
 	const repoSlugByProjectId = useMemo(
 		() =>
 			new Map(
@@ -206,20 +225,32 @@ export function PullRequestsView({
 
 	useEffect(() => {
 		if (!areProjectsReady) return;
-		const availableIds = new Set(projects.map((project) => project.id));
 		const availableFilters = projectFilters.filter((projectId) =>
-			availableIds.has(projectId),
+			projectIds.has(projectId),
 		);
-		if (availableFilters.length === projectFilters.length) return;
+		if (
+			availableFilters.length === projectFilters.length &&
+			availableOrgs === orgFilter
+		) {
+			return;
+		}
 		cancelPendingSearchNavigation();
-		navigateTo(buildSearch({ projects: availableFilters }));
+		storeSetProjectFilters(availableFilters);
+		storeSetOrgFilter(availableOrgs);
+		navigateTo(
+			buildSearch({ projects: availableFilters, orgs: availableOrgs }),
+		);
 	}, [
 		areProjectsReady,
 		buildSearch,
 		cancelPendingSearchNavigation,
 		navigateTo,
 		projectFilters,
-		projects,
+		projectIds,
+		orgFilter,
+		availableOrgs,
+		storeSetProjectFilters,
+		storeSetOrgFilter,
 	]);
 
 	const handleSearchChange = useCallback(
@@ -230,6 +261,14 @@ export function PullRequestsView({
 		},
 		[storeSetSearch, syncSearchToUrl],
 	);
+
+	const handleOrgFilterChange = (orgs: string | null) => {
+		if (orgs === orgFilter) return;
+		cancelPendingSearchNavigation();
+		storeSetProjectFilters([]);
+		storeSetOrgFilter(orgs);
+		navigateTo(buildSearch({ projects: [], orgs }));
+	};
 
 	const handleProjectFiltersChange = (projects: string[]) => {
 		cancelPendingSearchNavigation();
@@ -322,7 +361,11 @@ export function PullRequestsView({
 				searchQuery={searchQuery}
 				onSearchChange={handleSearchChange}
 				projectFilters={projectFilters}
+				orgFilter={orgFilter}
 				onProjectFiltersChange={handleProjectFiltersChange}
+				organizations={organizations}
+				allowedProjectIds={projectIds}
+				onOrgFilterChange={handleOrgFilterChange}
 				projectTargets={projectTargets}
 				authorFilter={authorFilter}
 				onAuthorFilterChange={handleAuthorFilterChange}
@@ -340,9 +383,10 @@ export function PullRequestsView({
 				<PullRequestsContent
 					list={list}
 					projectFilters={projectFilters}
+					orgFilter={orgFilter}
 					projectTargets={projectTargets}
 					areProjectsReady={areProjectsReady}
-					hasProjects={projects.length > 0}
+					hasProjects={hostProjects.length > 0}
 					searchQuery={searchQuery}
 					authorFilter={authorFilter}
 					reviewerFilter={reviewerFilter}

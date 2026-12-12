@@ -22,13 +22,12 @@ import {
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import type { ProjectQueryTarget } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectQueryTargets";
 import {
+	MAX_GITHUB_LOGINS,
 	normalizeGithubLogin,
 	normalizeGithubLogins,
 } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/normalizeGithubLogins";
 
 export type PullRequestUserFilterKind = "author" | "reviewer";
-
-const MAX_SELECTED = 20;
 
 interface PullRequestUserFilterProps {
 	kind: PullRequestUserFilterKind;
@@ -219,7 +218,7 @@ export function PullRequestUserFilter({
 										aria-checked={isSelected(contributor.login)}
 										disabled={
 											!isSelected(contributor.login) &&
-											selected.length >= MAX_SELECTED
+											selected.length >= MAX_GITHUB_LOGINS
 										}
 										onSelect={() => handleSelect(contributor.login)}
 									>
@@ -242,7 +241,7 @@ export function PullRequestUserFilter({
 								))}
 								{showCustomOption && normalizedSearch && (
 									<CommandItem
-										disabled={selected.length >= MAX_SELECTED}
+										disabled={selected.length >= MAX_GITHUB_LOGINS}
 										onSelect={() => handleSelect(normalizedSearch)}
 									>
 										<Icon className="size-4 shrink-0" />
