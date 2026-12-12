@@ -63,11 +63,11 @@ function HotkeyRow({
 	return (
 		<div
 			className={cn(
-				"flex items-center justify-between gap-4 py-3 px-4 transition-colors",
+				"flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 px-4 transition-colors",
 				isRecording && "bg-destructive/5",
 			)}
 		>
-			<div className="flex flex-col">
+			<div className="flex min-w-0 flex-1 basis-48 flex-col">
 				<span className="text-sm text-foreground">{i18n._(label)}</span>
 				{description && (
 					<span className="text-xs text-muted-foreground">

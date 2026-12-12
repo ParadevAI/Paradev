@@ -33,7 +33,7 @@ import type { Run } from "./scratch";
 import { bucketDiff } from "./tree-buckets";
 
 export const WORK = `${SANDBOX_PATHS.workspaceDrive}/.convert`;
-const MOVE_LIMIT_MS = 40 * 60 * 1000;
+export const MOVE_LIMIT_MS = 40 * 60 * 1000;
 const HOST_READY_LIMIT_MS = 45_000;
 /** Work files stay under /tmp, which the root diff skips. */
 const TMP = "/tmp/convert";
