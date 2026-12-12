@@ -12,7 +12,7 @@ export const sessionsSend = defineOperation({
 	cli: ["sessions", "send"],
 	title: "Send to chat session",
 	description:
-		"Send a follow-up prompt to a chat session, resuming it first if it is stopped. When the agent is mid-turn, `mode` `queue` (the default) holds the prompt until the turn ends (`queued: true`), and `steer` delivers it now (`steered: true`): it joins the running turn when the agent can take it, else it interrupts the turn and runs next. Returns the prompt's `itemId` and the `sessionId` it went to, which differs from the one passed when a stopped session resumed into a new one. Read the reply with sessions_read. Omit hostId for a cloud workspace.",
+		"Send a follow-up prompt to a chat session, resuming it first if it is stopped. When the agent is mid-turn, `mode` `queue` (the default) holds the prompt until the turn ends (`queued: true`), and `steer` sends it at the running turn (`steered: true`): an agent that supports steering takes it into the turn, and for one that does not the turn is interrupted and the prompt runs next. A prompt that a steering agent declines waits in the queue. Returns the prompt's `itemId` and the `sessionId` it went to, which differs from the one passed when a stopped session resumed into a new one. Read the reply with sessions_read. Omit hostId for a cloud workspace.",
 	annotations: {
 		readOnlyHint: false,
 		destructiveHint: false,

@@ -193,8 +193,9 @@ only when its agent config is gone or another chat already runs the conversation
 --native-session` accepts the latter, with `--agent`, and adopts that conversation into a new chat.
 `sessions create` always starts a new chat. `sessions send` resumes a stopped chat first and returns
 the session ID the prompt went to. While the agent is mid-turn the prompt is queued until the turn
-ends; `--mode steer` delivers it now, joining the running turn when the agent can take it and
-interrupting the turn otherwise. `sessions list` lists Paradev-saved sessions for the workspace;
+ends; `--mode steer` sends it at the running turn: an agent that supports steering takes it into the
+turn, and for one that does not the turn is interrupted and the prompt runs next. A prompt that a
+steering agent declines waits in the queue. `sessions list` lists Paradev-saved sessions for the workspace;
 native provider discovery remains available in the chat header's history menu.
 
 `sessions create`, `import` and `resume` also open the chat in a background tab of the host's

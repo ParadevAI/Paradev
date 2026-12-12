@@ -290,6 +290,47 @@ describe("sessions router", () => {
 		expect(harnesses[0]?.steered).toEqual(["Change course"]);
 	});
 
+	test("send in steer mode interrupts the turn of an agent that cannot steer", async () => {
+		script = {
+			turns: [
+				[
+					{
+						kind: "turn",
+						turn: { id: "t1", status: "running", startedAtMs: 1 },
+					},
+				],
+				[
+					{
+						kind: "turn",
+						turn: { id: "t2", status: "running", startedAtMs: 2 },
+					},
+				],
+			],
+		};
+		const created = await caller.create({
+			workspaceId: WORKSPACE,
+			agent: "claude",
+		});
+		const input = { workspaceId: WORKSPACE, sessionId: created.sessionId };
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.state.status === "idle",
+		);
+		await caller.send({ ...input, prompt: "Start" });
+		await waitFor(
+			() => runtime.live.get(created.sessionId)?.turn?.status === "running",
+		);
+
+		expect(
+			await caller.send({ ...input, prompt: "Change course", mode: "steer" }),
+		).toMatchObject({ queued: true, steered: true });
+		await waitFor(() => harnesses[0]?.prompted.length === 2);
+		expect(harnesses[0]?.steered).toEqual([]);
+		await waitFor(
+			() => runtime.sessions.get(created.sessionId)?.queuedCount === 0,
+		);
+		expect(runtime.live.get(created.sessionId)?.turn?.id).toBe("t2");
+	});
+
 	test("pages read with the before cursor without duplicate or lost events", async () => {
 		const created = await caller.create({
 			workspaceId: WORKSPACE,
