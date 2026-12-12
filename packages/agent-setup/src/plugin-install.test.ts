@@ -3,8 +3,11 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { writeInstalledPlugins } from "./installed-plugins";
+import { writePluginTree } from "./plugin-cache";
 import {
 	findAvailablePlugin,
+	installPlugin,
 	ledgerWithPlugin,
 	listAvailable,
 	refreshMarketplaces,
@@ -163,5 +166,80 @@ describe("refreshMarketplaces", () => {
 		expect(failures).toHaveLength(1);
 		expect(failures[0]).toStartWith("broken:");
 		expect(listAvailable().map((a) => a.entry.name)).toContain("autumn");
+	});
+});
+
+describe("installPlugin --update", () => {
+	let home: string;
+	const previousHome = process.env.SUPERSET_HOME_DIR;
+
+	beforeEach(() => {
+		home = fs.mkdtempSync(path.join(os.tmpdir(), "install-update-"));
+		process.env.SUPERSET_HOME_DIR = home;
+	});
+
+	afterEach(() => {
+		if (previousHome === undefined) delete process.env.SUPERSET_HOME_DIR;
+		else process.env.SUPERSET_HOME_DIR = previousHome;
+		fs.rmSync(home, { recursive: true, force: true });
+	});
+
+	test("a refused update leaves the installed tree as it was", async () => {
+		const market = path.join(home, "market");
+		const plugin = path.join(market, "plugins", "tool");
+		const skills = ["alpha", "beta", "gamma"];
+		fs.mkdirSync(plugin, { recursive: true });
+		fs.writeFileSync(
+			path.join(market, MARKETPLACE_FILE),
+			JSON.stringify({
+				name: "local",
+				plugins: [{ name: "tool", source: "./plugins/tool", version: "1.0.0" }],
+			}),
+		);
+		const manifest = JSON.stringify({ name: "tool", version: "1.0.0" });
+		fs.writeFileSync(path.join(plugin, "plugin.json"), manifest);
+		const tree = new Map([["plugin.json", Buffer.from(manifest)]]);
+		for (const skill of skills) {
+			const file = path.join(plugin, "skills", skill, "SKILL.md");
+			fs.mkdirSync(path.dirname(file), { recursive: true });
+			fs.writeFileSync(file, `---\nname: ${skill}\n---\n`);
+			tree.set(`skills/${skill}/SKILL.md`, fs.readFileSync(file));
+		}
+		writeKnownMarketplaces({
+			local: {
+				source: { kind: "path", path: market },
+				installLocation: market,
+				lastUpdated: "then",
+			},
+		});
+		const installPath = writePluginTree("local", "tool", "1.0.0", tree);
+		writeInstalledPlugins([
+			{
+				name: "tool",
+				marketplace: "local",
+				version: "1.0.0",
+				installPath,
+				installedAt: "then",
+				enabled: true,
+			},
+		]);
+		const installed = () =>
+			skills.filter((skill) =>
+				fs.existsSync(path.join(installPath, "skills", skill, "SKILL.md")),
+			);
+
+		fs.chmodSync(path.join(plugin, "skills", "gamma", "SKILL.md"), 0);
+		await expect(
+			installPlugin("tool", "local", { update: true }),
+		).rejects.toThrow();
+		expect(installed()).toEqual(skills);
+
+		fs.renameSync(path.join(plugin, "skills"), path.join(market, "shared"));
+		fs.symlinkSync(path.join(market, "shared"), path.join(plugin, "skills"));
+		await expect(
+			installPlugin("tool", "local", { update: true }),
+		).rejects.toThrow("cannot ship a symlink");
+		expect(installed()).toEqual(skills);
+		expect(fs.readdirSync(path.dirname(installPath))).toEqual(["1.0.0"]);
 	});
 });
