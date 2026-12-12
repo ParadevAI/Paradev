@@ -105,36 +105,52 @@ def entry(full, st):
     return "%o|%d|%d|%s|%s" % (stat.S_IMODE(m), st.st_uid, st.st_gid, what, xattrs)
 
 
+DIGEST_CHUNK = int(os.environ.get("TREE_CHUNK") or 4096)
+
+
 def digest(top, rels):
     """Entries, regular-file bytes and a sha256 over the paths RELS under TOP: kind, mode, owner,
     content or link target, and xattrs (capabilities and ACLs among them). Sockets and fifos are left
     out and counted: tar does not copy sockets. Hashes in 16 threads: a fresh fork fetches each block
-    on first read, so one reader waits on latency."""
+    on first read, so one reader waits on latency. Only the sorted paths are held: entries are hashed
+    in path order, DIGEST_CHUNK at a time, as a big home does not fit in memory as entry lines."""
     def line(rel):
         full = os.path.join(top, rel)
         st = os.lstat(full)
         if stat.S_ISSOCK(st.st_mode) or stat.S_ISFIFO(st.st_mode):
             return None
-        return st.st_size if stat.S_ISREG(st.st_mode) else 0, "%s\t%s" % (rel, entry(full, st))
+        return st.st_size if stat.S_ISREG(st.st_mode) else 0, rel, "%s\t%s" % (rel, entry(full, st))
 
+    def add(h, text):
+        if h[1]:
+            h[0].update(b"\n")
+        h[0].update(text.encode("utf-8", "surrogateescape"))
+        h[1] = True
+
+    rels.sort()
+    whole, buckets, kept, size = [hashlib.sha256(), False], {}, 0, 0
+    paths = os.environ.get("TREE_PATHS")
+    paths = open(paths, "w", encoding="utf-8", errors="surrogateescape") if paths else None
     with concurrent.futures.ThreadPoolExecutor(16) as pool:
-        lines = list(pool.map(line, rels))
-    kept = [l for l in lines if l]
-    h = hashlib.sha256("\n".join(sorted(l for _, l in kept)).encode("utf-8", "surrogateescape"))
+        for at in range(0, len(rels), DIGEST_CHUNK):
+            for got in pool.map(line, rels[at:at + DIGEST_CHUNK]):
+                if not got:
+                    continue
+                n, rel, l = got
+                kept, size = kept + 1, size + n
+                add(whole, l)
+                b = buckets.setdefault("/".join(rel.split("/")[:2]), [0, 0, [hashlib.sha256(), False]])
+                b[0], b[1] = b[0] + 1, b[1] + n
+                add(b[2], l)
+                if paths:
+                    paths.write(rel + "\n")
+    if paths:
+        paths.close()
     if os.environ.get("TREE_BUCKETS"):
-        buckets = {}
-        for n, l in kept:
-            b = buckets.setdefault("/".join(l.split("\t", 1)[0].split("/")[:2]), [0, 0, []])
-            b[0], b[1] = b[0] + 1, b[1] + n
-            b[2].append(l)
         with open(os.environ["TREE_BUCKETS"], "w", encoding="utf-8", errors="surrogateescape") as out:
-            for k, (c, n, ls) in sorted(buckets.items()):
-                d = hashlib.sha256("\n".join(sorted(ls)).encode("utf-8", "surrogateescape")).hexdigest()[:16]
-                out.write("%s\t%d\t%d\t%s\n" % (k, c, n, d))
-    if os.environ.get("TREE_PATHS"):
-        with open(os.environ["TREE_PATHS"], "w", encoding="utf-8", errors="surrogateescape") as out:
-            out.write("".join(p + "\n" for p in sorted(l.split("\t", 1)[0] for _, l in kept)))
-    print(len(kept), sum(n for n, _ in kept), h.hexdigest()[:16], "skipped=%d" % (len(lines) - len(kept)))
+            for k, (c, n, h) in sorted(buckets.items()):
+                out.write("%s\t%d\t%d\t%s\n" % (k, c, n, h[0].hexdigest()[:16]))
+    print(kept, size, whole[0].hexdigest()[:16], "skipped=%d" % (len(rels) - kept))
 
 
 def tree(top, skip):

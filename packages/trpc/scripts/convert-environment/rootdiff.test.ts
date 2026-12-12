@@ -1357,3 +1357,57 @@ test("colord's device database follows today's image instead of holding", () => 
 	expect(upper).not.toContain(db);
 	expect(report.notCopied).toContain("/var/lib/colord");
 });
+
+test.skipIf(process.platform !== "linux")(
+	"tree holds no entry lines: its memory does not grow with the size of each entry, and hashing in chunks changes nothing",
+	() => {
+		const make = (top: string, xattrBytes: number) => {
+			const done = Bun.spawnSync([
+				"python3",
+				"-I",
+				"-c",
+				`import os, sys
+top, size = sys.argv[1], int(sys.argv[2])
+os.makedirs(top)
+for i in range(1000):
+    p = os.path.join(top, "d%d" % (i % 7), "f%d" % i)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write("x")
+    if size:
+        os.setxattr(p, "user.pad", b"a" * size)`,
+				top,
+				String(xattrBytes),
+			]);
+			if (done.exitCode !== 0) throw new Error(done.stderr.toString());
+		};
+		const plain = join(dir, "lines-plain");
+		const padded = join(dir, "lines-padded");
+		make(plain, 0);
+		make(padded, 3500);
+		const tree = (top: string, chunk: string) => {
+			const out = join(dir, `${chunk}-${top.endsWith("plain") ? "p" : "x"}`);
+			const done = Bun.spawnSync(["python3", "-I", ROOTDIFF, "tree", top], {
+				env: {
+					...process.env,
+					TREE_CHUNK: chunk,
+					TREE_BUCKETS: `${out}.buckets`,
+					TREE_PATHS: `${out}.paths`,
+				},
+			});
+			return {
+				printed: done.stdout.toString(),
+				buckets: fs.readFileSync(`${out}.buckets`, "utf8"),
+				paths: fs.readFileSync(`${out}.paths`, "utf8"),
+				rss: done.resourceUsage?.maxRSS ?? 0,
+			};
+		};
+		const small = tree(plain, "32");
+		const big = tree(padded, "32");
+		const whole = tree(padded, "100000");
+		expect(big.printed.split(" ")[0]).toBe("1007");
+		expect(big.printed).not.toBe(small.printed);
+		expect({ ...whole, rss: 0 }).toEqual({ ...big, rss: 0 });
+		// Held as lines, 1000 entries of ~7 KB grow it by about 20 MB.
+		expect(big.rss - small.rss).toBeLessThan(8 * 1024 * 1024);
+	},
+);
