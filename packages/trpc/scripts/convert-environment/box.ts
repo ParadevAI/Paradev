@@ -20,6 +20,9 @@ export const SCRATCH_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 /** Longer than any one command: a command started with less than this left could outlive its session. */
 export const KEEP_ALIVE_WINDOW_MS = 45 * 60 * 1000;
 const MIN_TOP_UP_MS = 5 * 60 * 1000;
+const EXTEND_RETRY_LEFT_MS = 10 * 60 * 1000;
+
+export class SessionResumed extends Error {}
 
 export const credentials = () => ({
 	token: env.VERCEL_SANDBOX_TOKEN,
@@ -38,13 +41,12 @@ const box = (name: string) =>
 		name,
 		resume: false,
 		onResume: async () => {
-			throw new Error(
+			throw new SessionResumed(
 				`${name} resumed a new session: its session ended and the run's state on it is gone`,
 			);
 		},
 	});
 
-/** How much to extend a session that ends at `expiresAt` so it runs `windowMs` past `now`; 0 when it already does. */
 export function topUpFor(
 	expiresAt: Date | undefined,
 	now: number,
@@ -52,7 +54,24 @@ export function topUpFor(
 ): number {
 	if (!expiresAt) return 0;
 	const short = now + windowMs - expiresAt.getTime();
-	return short >= MIN_TOP_UP_MS ? short : 0;
+	return short > 0 ? Math.max(short, MIN_TOP_UP_MS) : 0;
+}
+
+/** A failed extend with time still left is retried by the next command instead of ending the run. */
+export async function keepAlive(
+	sandbox: Pick<Sandbox, "expiresAt" | "extendTimeout">,
+	now = Date.now(),
+): Promise<void> {
+	const extension = topUpFor(sandbox.expiresAt, now);
+	if (!extension) return;
+	await sandbox.extendTimeout(extension).catch((error: unknown) => {
+		const left = (sandbox.expiresAt?.getTime() ?? now) - now;
+		if (error instanceof SessionResumed || left <= EXTEND_RETRY_LEFT_MS)
+			throw error;
+		console.warn(
+			`extending the session failed with ${Math.round(left / 60_000)} min left: ${error instanceof Error ? error.message : String(error)}`,
+		);
+	});
 }
 
 export async function assertProject(expected: string): Promise<string> {
@@ -146,8 +165,7 @@ export function createScratch(args: {
 
 export async function mustRun(name: string, script: string): Promise<string> {
 	const sandbox = await box(name);
-	const extension = topUpFor(sandbox.expiresAt, Date.now());
-	if (extension) await sandbox.extendTimeout(extension);
+	await keepAlive(sandbox);
 	const done = await sandbox.runCommand({
 		cmd: "bash",
 		args: ["-c", script],
