@@ -366,9 +366,27 @@ jobs:
           PG_CONNECTION_STRING: postgres://postgres:postgres@postgres:5432/main
         ports:
           - 4444:4444
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+      # The Upstash REST protocol in front of redis, as in docker-compose.yml.
+      serverless-redis-http:
+        image: hiett/serverless-redis-http@sha256:5b0bb9239fce53abf87b2018a7a0deb9ec7bd900c5360738fe5fbeeb426f9150
+        env:
+          SRH_MODE: env
+          SRH_TOKEN: local_dev_token
+          SRH_CONNECTION_STRING: redis://redis:6379
+        ports:
+          - 8079:80
     env:
       DATABASE_URL: postgres://postgres:postgres@db.localtest.me:4444/main
       DATABASE_URL_UNPOOLED: postgres://postgres:postgres@localhost:5432/main
+      KV_REST_API_URL: http://localhost:8079
+      KV_REST_API_TOKEN: local_dev_token
     steps:
       - name: Check out code
         uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1

@@ -23,3 +23,5 @@ process.env.AGENT_SESSION_SECRET ??=
 process.env.AGENT_TURN_SIGNING_SECRET ??=
 	"test-agent-turn-signing-secret-placeholder-0";
 process.env.SAZABI_OTLP_URL_SANDBOX ??= "https://otlp.intake.sazabi.invalid";
+process.env.USERCONTENT_TOKEN_SECRET ??= "test-usercontent-token-secret-placeholder";
+process.env.QSTASH_TOKEN ??= "qstash_placeholder";
