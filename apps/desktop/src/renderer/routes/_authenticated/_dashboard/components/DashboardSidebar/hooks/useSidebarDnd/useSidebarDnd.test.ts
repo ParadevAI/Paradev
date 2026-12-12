@@ -2,7 +2,6 @@ import { describe, expect, test } from "bun:test";
 import {
 	hasInFlightRowWrite,
 	laneDropRect,
-	laneRectAfterTravel,
 	planExternalSync,
 } from "./useSidebarDnd";
 
@@ -86,29 +85,6 @@ describe("planExternalSync", () => {
 	});
 });
 
-describe("laneRectAfterTravel", () => {
-	const folded = {
-		top: 132,
-		bottom: 160,
-		left: 0,
-		right: 280,
-		width: 280,
-		height: 28,
-	};
-
-	test("a drop without travel stays on the lane, wherever the pointer is", () => {
-		expect(laneRectAfterTravel(folded, 0)).toEqual(folded);
-	});
-
-	test("moves the lane's own rect by the distance dragged", () => {
-		expect(laneRectAfterTravel(folded, -44)).toMatchObject({
-			top: 88,
-			bottom: 116,
-			height: 28,
-		});
-	});
-});
-
 describe("laneDropRect", () => {
 	const laneRect = {
 		top: 1017,
@@ -119,42 +95,26 @@ describe("laneDropRect", () => {
 		height: 28,
 	};
 	const ghostRect = { ...laneRect, top: 150, bottom: 178 };
-	const tall = { listHeight: 2300, viewHeight: 960 };
 
-	test("a list taller than the view drops the lane where its ghost is", () => {
+	test("a dragged lane drops where its ghost is", () => {
 		expect(
 			laneDropRect({
 				laneRect,
 				ghostRect,
 				travel: -835,
 				hasScrolled: true,
-				...tall,
 			}),
 		).toEqual(ghostRect);
 	});
 
-	test("a pickup without travel stays in place in a tall list", () => {
+	test("a pickup without travel stays in place, wherever the ghost is", () => {
 		expect(
 			laneDropRect({
 				laneRect,
 				ghostRect: { ...laneRect, top: 979, bottom: 1007 },
 				travel: -6,
 				hasScrolled: false,
-				...tall,
 			}),
 		).toEqual(laneRect);
-	});
-
-	test("a list that fits the view measures from the lane plus the travel", () => {
-		expect(
-			laneDropRect({
-				laneRect,
-				ghostRect,
-				travel: -44,
-				hasScrolled: false,
-				listHeight: 300,
-				viewHeight: 960,
-			}),
-		).toMatchObject({ top: 973, bottom: 1001 });
 	});
 });

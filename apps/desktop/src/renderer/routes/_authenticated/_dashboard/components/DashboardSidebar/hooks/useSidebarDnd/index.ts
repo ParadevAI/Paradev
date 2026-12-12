@@ -1,4 +1,3 @@
-export { LANE_FOLD_SETTLE_MS, scrollParentOf } from "./laneDragScroll";
 export {
 	customLaneContainer,
 	customLaneHeaderDropId,

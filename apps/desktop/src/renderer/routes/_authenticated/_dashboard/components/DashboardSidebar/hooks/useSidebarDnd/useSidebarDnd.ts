@@ -101,17 +101,6 @@ const parseLaneId = (id: UniqueIdentifier): SidebarLaneKey | null => {
 	return isSidebarLaneKey(lane) ? lane : null;
 };
 
-export function laneRectAfterTravel(
-	laneRect: ClientRect,
-	travel: number,
-): ClientRect {
-	return {
-		...laneRect,
-		top: laneRect.top + travel,
-		bottom: laneRect.bottom + travel,
-	};
-}
-
 interface LaneDropRectInput {
 	/** Where the dragged lane sits now, folded. */
 	laneRect: ClientRect;
@@ -119,25 +108,20 @@ interface LaneDropRectInput {
 	/** Pointer travel, less the scroll after the fold settled. */
 	travel: number;
 	hasScrolled: boolean;
-	listHeight: number;
-	viewHeight: number;
 }
 
 /**
- * The rect a dragged lane collides with. A folded list that fits the view is
- * shifted so the lane's slot is under its ghost, and the slot plus the travel
- * is exact. A taller list cannot always be shifted that far, so the ghost is
- * the measure there: the lane drops where the user sees it.
+ * The rect a dragged lane collides with. The lanes fold at pickup, which
+ * moves the lane's slot away from its ghost, so the ghost is the measure:
+ * the lane drops where the user sees it. A pickup without travel stays in
+ * place.
  */
 export function laneDropRect({
 	laneRect,
 	ghostRect,
 	travel,
 	hasScrolled,
-	listHeight,
-	viewHeight,
 }: LaneDropRectInput): ClientRect {
-	if (listHeight <= viewHeight) return laneRectAfterTravel(laneRect, travel);
 	const isPickupOnly = !hasScrolled && Math.abs(travel) < laneRect.height / 2;
 	return isPickupOnly ? laneRect : ghostRect;
 }
@@ -1115,10 +1099,6 @@ export function useSidebarDnd({
 			const type = typeOf(args.active.id);
 
 			if (type === "lane") {
-				// The lanes fold at pickup, which moves every header away from
-				// the pointer (more so when the scroller clamps). Measure from
-				// where the dragged lane now sits plus the distance dragged, so
-				// a drop without travel is always a drop in place.
 				const laneArgs = {
 					...args,
 					droppableContainers: args.droppableContainers.filter(
@@ -1133,9 +1113,6 @@ export function useSidebarDnd({
 				)?.node.current;
 				const scroller = laneNode ? scrollParentOf(laneNode) : null;
 				if (!laneDragScroll.isStarted()) laneDragScroll.start(scroller);
-				const laneRects = laneArgs.droppableContainers.flatMap(
-					(container) => args.droppableRects.get(container.id) ?? [],
-				);
 				const scrolled = laneDragScroll.scrolledSinceFold();
 				return closestCenter({
 					...laneArgs,
@@ -1144,10 +1121,6 @@ export function useSidebarDnd({
 						ghostRect: args.collisionRect,
 						travel: args.collisionRect.top - pickupRect.top - scrolled,
 						hasScrolled: scrolled !== 0,
-						listHeight:
-							Math.max(...laneRects.map((rect) => rect.bottom)) -
-							Math.min(...laneRects.map((rect) => rect.top)),
-						viewHeight: scroller?.clientHeight ?? Number.POSITIVE_INFINITY,
 					}),
 				});
 			}
