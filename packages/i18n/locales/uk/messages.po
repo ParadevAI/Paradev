@@ -23027,7 +23027,6 @@ msgstr "Увімкнути {displayName}"
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
 
-
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Перетворюйте розмови в Slack на завдання, запускайте агентів зі свого робочого простору й тримайте колег у курсі там, де починається робота."
 
