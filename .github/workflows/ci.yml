@@ -388,6 +388,9 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen --ignore-scripts
 
+      - name: Compile message catalogs
+        run: bun run --cwd packages/i18n compile
+
       # drizzle-kit only has the Neon WebSocket driver here, which cannot reach a plain Postgres.
       - name: Migrate
         run: cat packages/db/drizzle/*.sql | psql "$DATABASE_URL_UNPOOLED" --single-transaction -v ON_ERROR_STOP=1 -q

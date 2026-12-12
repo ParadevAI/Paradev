@@ -170,16 +170,14 @@ beforeAll(async () => {
 		},
 	]);
 
-	await seedPage(shared, { visibility: "org", owner: OTHER_USER });
-	await seedPage(mine, { visibility: "just_me", owner: USER });
-	await seedPage(theirs, { visibility: "just_me", owner: OTHER_USER });
-	await seedPage(linked, {
-		visibility: "org",
-		owner: USER,
-		inWorkspace: true,
-	});
-	await seedPage(resolved, { visibility: "org", owner: USER });
-	await seedPage(activated, { visibility: "org", owner: USER });
+	await Promise.all([
+		seedPage(shared, { visibility: "org", owner: OTHER_USER }),
+		seedPage(mine, { visibility: "just_me", owner: USER }),
+		seedPage(theirs, { visibility: "just_me", owner: OTHER_USER }),
+		seedPage(linked, { visibility: "org", owner: USER, inWorkspace: true }),
+		seedPage(resolved, { visibility: "org", owner: USER }),
+		seedPage(activated, { visibility: "org", owner: USER }),
+	]);
 });
 
 afterAll(async () => {
