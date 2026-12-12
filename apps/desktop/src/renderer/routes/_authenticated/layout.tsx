@@ -23,6 +23,7 @@ import { dragDropManager } from "renderer/lib/dnd";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
+import { syncRailPinsAcrossWindows } from "renderer/routes/_authenticated/_dashboard/components/NavigationRail/stores/railPinsStore";
 import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { DaemonAutoUpdateFailureDialog } from "renderer/routes/_authenticated/components/DaemonAutoUpdateFailureDialog";
 import { DiffThemeSync } from "renderer/routes/_authenticated/components/DiffThemeSync";
@@ -106,6 +107,7 @@ function AuthenticatedLayout() {
 		select: (state) => state.matches[state.matches.length - 1]?.pathname ?? "",
 	});
 	const setOriginRoute = useSettingsStore((s) => s.setOriginRoute);
+	useEffect(syncRailPinsAcrossWindows, []);
 
 	const isSignedIn = env.SKIP_ENV_VALIDATION || !!session?.user;
 	const isOnboarded = env.SKIP_ENV_VALIDATION || !!session?.user?.onboardedAt;
