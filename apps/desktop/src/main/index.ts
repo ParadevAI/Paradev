@@ -69,7 +69,9 @@ import {
 } from "./lib/bundled-cli";
 import {
 	createDeepLinkDelivery,
+	createGuestDeepLinkPrompt,
 	DEEP_LINK_READY_CHANNEL,
+	deepLinkTarget,
 	deepLinkToRoute,
 	findDeepLinkInArgv,
 } from "./lib/deep-link";
@@ -224,8 +226,32 @@ ipcMain.on(DEEP_LINK_READY_CHANNEL, ({ sender }) => {
 	deepLinkDelivery.markListening(sender);
 });
 
+const promptGuestDeepLink = createGuestDeepLinkPrompt({
+	confirm: async (url) => {
+		const options: Electron.MessageBoxOptions = {
+			type: "question",
+			buttons: [
+				i18n._(msg({ message: "Open" })),
+				i18n._(msg({ message: "Cancel" })),
+			],
+			defaultId: 1,
+			cancelId: 1,
+			message: i18n._(
+				msg({ message: "A page in the browser wants to open a Paradev link" }),
+			),
+			detail: deepLinkTarget(url),
+		};
+		const parent = getFocusedOrLastWindow();
+		const { response } = parent
+			? await dialog.showMessageBox(parent, options)
+			: await dialog.showMessageBox(options);
+		return response === 0;
+	},
+	open: processDeepLink,
+});
+
 browserManager.on("deep-link", (url: string) => {
-	void processDeepLink(url);
+	void promptGuestDeepLink(url);
 });
 
 export function focusMainWindow(): void {

@@ -1959,6 +1959,9 @@ msgstr "ニュースレター・ブログ"
 msgid "A page can save each reader's answer, so a poll works with no backend."
 msgstr "ページは読み手ごとの回答を保存できるので、バックエンドなしでアンケートが作れます。"
 
+msgid "A page in the browser wants to open a Paradev link"
+msgstr "ブラウザー内のページが Paradev のリンクを開こうとしています"
+
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "普段私たちが取り組んでいるような、実践的なTypeScriptの課題です。アルゴリズムパズルは出しません。"
 
@@ -10775,6 +10778,9 @@ msgstr "画像がブロックされました: {0}"
 msgid "Image copied"
 msgstr "画像をコピーしました"
 
+msgid "Image from {host}"
+msgstr "{host} の画像"
+
 msgid "Image is too large (max 10MB)"
 msgstr "画像が大きすぎます(最大10MB)"
 
@@ -12250,6 +12256,9 @@ msgstr "差分を読み込む"
 
 msgid "Load earlier messages"
 msgstr "以前のメッセージを読み込む"
+
+msgid "Load image"
+msgstr "画像を読み込む"
 
 msgid "Load more"
 msgstr "もっと見る"

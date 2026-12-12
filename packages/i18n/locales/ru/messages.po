@@ -1959,6 +1959,9 @@ msgstr "Рассылка или блог"
 msgid "A page can save each reader's answer, so a poll works with no backend."
 msgstr "Страница может сохранять ответ каждого читателя, поэтому опрос работает без бэкенда."
 
+msgid "A page in the browser wants to open a Paradev link"
+msgstr "Страница в браузере хочет открыть ссылку Paradev"
+
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Практическая задача на TypeScript, вроде тех, что мы решаем каждый день. Никаких алгоритмических головоломок."
 
@@ -10775,6 +10778,9 @@ msgstr "Изображение заблокировано: {0}"
 msgid "Image copied"
 msgstr "Изображение скопировано"
 
+msgid "Image from {host}"
+msgstr "Изображение с {host}"
+
 msgid "Image is too large (max 10MB)"
 msgstr "Изображение слишком большое (макс. 10 МБ)"
 
@@ -12250,6 +12256,9 @@ msgstr "Загрузить diff"
 
 msgid "Load earlier messages"
 msgstr "Загрузить более ранние сообщения"
+
+msgid "Load image"
+msgstr "Загрузить изображение"
 
 msgid "Load more"
 msgstr "Показать ещё"

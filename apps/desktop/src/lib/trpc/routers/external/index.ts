@@ -22,6 +22,16 @@ import {
 	resolvePath,
 	spawnAsync,
 } from "./helpers";
+import { isLaunchablePath } from "./utils/isLaunchablePath";
+
+/** Opens `filePath` with the OS default handler, but reveals anything that handler would run. */
+async function openWithDefaultHandler(filePath: string): Promise<string> {
+	if (await isLaunchablePath(filePath)) {
+		shell.showItemInFolder(filePath);
+		return "";
+	}
+	return shell.openPath(filePath);
+}
 
 /**
  * Wraps a tRPC handler so a `RelativePathWithoutCwdError` (thrown by
@@ -116,7 +126,7 @@ async function openPathInApp(
 		throw lastError;
 	}
 
-	await shell.openPath(filePath);
+	await openWithDefaultHandler(filePath);
 }
 
 /**
@@ -170,7 +180,7 @@ export const createExternalRouter = () => {
 						message: `openFolderInFinder requires an absolute path (got ${JSON.stringify(input)}).`,
 					});
 				}
-				const errorMessage = await shell.openPath(input);
+				const errorMessage = await openWithDefaultHandler(input);
 				if (errorMessage) {
 					throw new TRPCError({
 						code: "INTERNAL_SERVER_ERROR",
@@ -328,7 +338,7 @@ export const createExternalRouter = () => {
 						// No preferred editor configured yet.
 						// Fall back to OS default file handler so Cmd/Ctrl+click still works
 						// even when Cursor (or any specific editor) isn't installed.
-						await shell.openPath(filePath);
+						await openWithDefaultHandler(filePath);
 						return;
 					}
 

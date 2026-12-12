@@ -4,6 +4,7 @@ import type { ComponentProps, FunctionComponent, JSX, ReactNode } from "react";
 import { createElement, memo, useMemo } from "react";
 import type { Components, ExtraProps, StreamdownProps } from "streamdown";
 import { defaultRemarkPlugins, Streamdown } from "streamdown";
+import { ChatImage } from "./components/ChatImage";
 import { TABLE_CLASSNAME, TABLE_SCROLLER_CLASSNAME } from "./constants";
 import { separateOrderedLists } from "./utils/separateOrderedLists";
 
@@ -118,6 +119,9 @@ export const chatMarkdownComponents = {
 	th: styled("th", "border border-border px-2 py-1 text-left font-medium"),
 	td: styled("td", "border border-border px-2 py-1"),
 	hr: Rule,
+	img: ChatImage,
+	// A `<picture>` source would load without asking; its `<img>` stays.
+	source: () => null,
 } satisfies Components;
 
 // The default placeholder href is blocked by Streamdown's URL filter, which
