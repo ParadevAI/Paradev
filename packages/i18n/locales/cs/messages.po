@@ -1163,14 +1163,11 @@ msgstr "{kindLabel} motiv"
 msgid "{label} access to {pluginName}"
 msgstr "Přístup role {label} k {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} zbývá"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Využitá kvóta {label}: {summary}. Otevřít nastavení využití"
 
-msgid "{left}% left"
-msgstr "{left} % zbývá"
+msgid "{label} used"
+msgstr "Využito {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"

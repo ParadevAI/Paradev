@@ -1163,14 +1163,11 @@ msgstr "Tema {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Acesso de {label} a {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} restante"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Cota usada de {label}: {summary}. Abrir configurações de uso"
 
-msgid "{left}% left"
-msgstr "{left}% restante"
+msgid "{label} used"
+msgstr "{label} usado"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"

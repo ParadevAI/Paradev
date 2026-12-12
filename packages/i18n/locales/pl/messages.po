@@ -1163,14 +1163,11 @@ msgstr "Motyw {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Dostęp roli {label} do {pluginName}"
 
-msgid "{label} left"
-msgstr "Pozostało {label}"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Wykorzystany limit {label}: {summary}. Otwórz ustawienia użycia"
 
-msgid "{left}% left"
-msgstr "Pozostało {left}%"
+msgid "{label} used"
+msgstr "{label}: zużyto"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"

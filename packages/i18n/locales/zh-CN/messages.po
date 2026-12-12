@@ -1163,14 +1163,11 @@ msgstr "{kindLabel}主题"
 msgid "{label} access to {pluginName}"
 msgstr "{label} 对 {pluginName} 的访问权限"
 
-msgid "{label} left"
-msgstr "{label} 剩余"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} 已用配额：{summary}。打开用量设置"
 
-msgid "{left}% left"
-msgstr "剩余 {left}%"
+msgid "{label} used"
+msgstr "已使用 {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"

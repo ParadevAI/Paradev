@@ -1163,14 +1163,11 @@ msgstr "Chủ đề {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Quyền {label} với {pluginName}"
 
-msgid "{label} left"
-msgstr "Còn lại {label}"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Hạn mức đã dùng của {label}: {summary}. Mở cài đặt mức dùng"
 
-msgid "{left}% left"
-msgstr "Còn lại {left}%"
+msgid "{label} used"
+msgstr "Đã dùng {label}"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
