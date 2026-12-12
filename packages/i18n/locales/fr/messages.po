@@ -5742,9 +5742,6 @@ msgstr "Connexion à {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Connexion au bureau…"
 
-msgid "Connecting to the workspace"
-msgstr "Connexion à l'espace de travail"
-
 msgid "Connecting…"
 msgstr "Connexion…"
 
@@ -7142,9 +7139,6 @@ msgstr "Création de la PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Création du projet"
-
-msgid "Creating sandbox"
-msgstr "Création du bac à sable"
 
 msgid "Creating session"
 msgstr "Création de la session"
@@ -20773,9 +20767,6 @@ msgstr "Démarrage de l'espace de travail"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Démarrage en cours. Cela ne devrait prendre qu’un instant."
-
-msgid "Starting workspace"
-msgstr "Démarrage de l'espace de travail"
 
 msgid "Starting…"
 msgstr "Démarrage…"

@@ -5742,9 +5742,6 @@ msgstr "Verbinden met {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Verbinden met het bureaublad…"
 
-msgid "Connecting to the workspace"
-msgstr "Verbinden met de werkruimte"
-
 msgid "Connecting…"
 msgstr "Verbinden…"
 
@@ -7142,9 +7139,6 @@ msgstr "PR wordt aangemaakt…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Project aanmaken"
-
-msgid "Creating sandbox"
-msgstr "Sandbox aanmaken"
 
 msgid "Creating session"
 msgstr "Sessie aanmaken"
@@ -20773,9 +20767,6 @@ msgstr "Werkruimte starten"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Bezig met starten. Dit duurt maar even."
-
-msgid "Starting workspace"
-msgstr "Werkruimte starten"
 
 msgid "Starting…"
 msgstr "Starten…"

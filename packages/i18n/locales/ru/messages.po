@@ -5742,9 +5742,6 @@ msgstr "Подключение к {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Подключение к рабочему столу…"
 
-msgid "Connecting to the workspace"
-msgstr "Подключение к рабочей области"
-
 msgid "Connecting…"
 msgstr "Подключение…"
 
@@ -7142,9 +7139,6 @@ msgstr "Создание PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Создание проекта"
-
-msgid "Creating sandbox"
-msgstr "Создание песочницы"
 
 msgid "Creating session"
 msgstr "Создание сессии"
@@ -20773,9 +20767,6 @@ msgstr "Запуск рабочей области"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Запускается. Это займёт всего несколько мгновений."
-
-msgid "Starting workspace"
-msgstr "Запуск рабочей области"
 
 msgid "Starting…"
 msgstr "Запуск…"

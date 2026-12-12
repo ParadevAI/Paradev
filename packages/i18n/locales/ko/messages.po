@@ -5742,9 +5742,6 @@ msgstr "{deviceName}에 연결하는 중…"
 msgid "Connecting to the desktop…"
 msgstr "데스크톱에 연결하는 중…"
 
-msgid "Connecting to the workspace"
-msgstr "워크스페이스에 연결하는 중"
-
 msgid "Connecting…"
 msgstr "연결 중…"
 
@@ -7142,9 +7139,6 @@ msgstr "PR 생성 중…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "프로젝트 생성 중"
-
-msgid "Creating sandbox"
-msgstr "샌드박스 만드는 중"
 
 msgid "Creating session"
 msgstr "세션 만드는 중"
@@ -20773,9 +20767,6 @@ msgstr "워크스페이스를 시작하는 중"
 
 msgid "Starting up. This should only take a moment."
 msgstr "시작 중이에요. 잠시만 기다려 주세요."
-
-msgid "Starting workspace"
-msgstr "워크스페이스 시작 중"
 
 msgid "Starting…"
 msgstr "시작하는 중…"

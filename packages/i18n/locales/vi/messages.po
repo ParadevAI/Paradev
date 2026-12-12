@@ -5742,9 +5742,6 @@ msgstr "Đang kết nối với {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Đang kết nối tới màn hình nền…"
 
-msgid "Connecting to the workspace"
-msgstr "Đang kết nối tới workspace"
-
 msgid "Connecting…"
 msgstr "Đang kết nối…"
 
@@ -7142,9 +7139,6 @@ msgstr "Đang tạo PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Đang tạo dự án"
-
-msgid "Creating sandbox"
-msgstr "Đang tạo sandbox"
 
 msgid "Creating session"
 msgstr "Đang tạo phiên"
@@ -20773,9 +20767,6 @@ msgstr "Đang khởi động workspace"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Đang khởi động. Sẽ chỉ mất một lát."
-
-msgid "Starting workspace"
-msgstr "Đang khởi động workspace"
 
 msgid "Starting…"
 msgstr "Đang khởi động…"

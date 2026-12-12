@@ -5742,9 +5742,6 @@ msgstr "正在连接 {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "正在连接桌面…"
 
-msgid "Connecting to the workspace"
-msgstr "正在连接工作区"
-
 msgid "Connecting…"
 msgstr "正在连接…"
 
@@ -7142,9 +7139,6 @@ msgstr "正在创建PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "正在创建项目"
-
-msgid "Creating sandbox"
-msgstr "正在创建沙箱"
 
 msgid "Creating session"
 msgstr "正在创建会话"
@@ -20773,9 +20767,6 @@ msgstr "正在启动工作区"
 
 msgid "Starting up. This should only take a moment."
 msgstr "正在启动，请稍等片刻。"
-
-msgid "Starting workspace"
-msgstr "正在启动工作区"
 
 msgid "Starting…"
 msgstr "正在启动…"

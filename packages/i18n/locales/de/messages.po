@@ -5742,9 +5742,6 @@ msgstr "Verbindung mit {deviceName} wird hergestellt …"
 msgid "Connecting to the desktop…"
 msgstr "Verbindung zum Desktop wird hergestellt …"
 
-msgid "Connecting to the workspace"
-msgstr "Verbindung zum Arbeitsbereich"
-
 msgid "Connecting…"
 msgstr "Verbindung wird hergestellt…"
 
@@ -7142,9 +7139,6 @@ msgstr "PR wird erstellt…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Projekt wird erstellt"
-
-msgid "Creating sandbox"
-msgstr "Sandbox wird erstellt"
 
 msgid "Creating session"
 msgstr "Sitzung wird erstellt"
@@ -20773,9 +20767,6 @@ msgstr "Arbeitsbereich wird gestartet"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Wird gestartet. Das dauert nur einen Moment."
-
-msgid "Starting workspace"
-msgstr "Arbeitsbereich wird gestartet"
 
 msgid "Starting…"
 msgstr "Startet…"

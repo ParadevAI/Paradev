@@ -5742,9 +5742,6 @@ msgstr "{deviceName} cihazına bağlanılıyor…"
 msgid "Connecting to the desktop…"
 msgstr "Masaüstüne bağlanılıyor…"
 
-msgid "Connecting to the workspace"
-msgstr "Çalışma alanına bağlanılıyor"
-
 msgid "Connecting…"
 msgstr "Bağlanılıyor…"
 
@@ -7142,9 +7139,6 @@ msgstr "PR oluşturuluyor…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Proje oluşturuluyor"
-
-msgid "Creating sandbox"
-msgstr "Sandbox oluşturuluyor"
 
 msgid "Creating session"
 msgstr "Oturum oluşturuluyor"
@@ -20773,9 +20767,6 @@ msgstr "Çalışma alanı başlatılıyor"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Başlatılıyor. Yalnızca kısa bir süre alacaktır."
-
-msgid "Starting workspace"
-msgstr "Çalışma alanı başlatılıyor"
 
 msgid "Starting…"
 msgstr "Başlatılıyor…"

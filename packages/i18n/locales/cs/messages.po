@@ -5742,9 +5742,6 @@ msgstr "Připojování k {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Připojování k ploše…"
 
-msgid "Connecting to the workspace"
-msgstr "Připojuji se k pracovnímu prostoru"
-
 msgid "Connecting…"
 msgstr "Připojuji…"
 
@@ -7142,9 +7139,6 @@ msgstr "Vytváření PR…"
 msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Vytvářím projekt"
-
-msgid "Creating sandbox"
-msgstr "Vytvářím sandbox"
 
 msgid "Creating session"
 msgstr "Vytvářím relaci"
@@ -20773,9 +20767,6 @@ msgstr "Spouštění pracovního prostoru"
 
 msgid "Starting up. This should only take a moment."
 msgstr "Spouští se. Mělo by to trvat jen chvilku."
-
-msgid "Starting workspace"
-msgstr "Spouštím pracovní prostor"
 
 msgid "Starting…"
 msgstr "Spouštím…"

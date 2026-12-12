@@ -9,7 +9,7 @@ function cloudRow(overrides: Partial<CloudWorkspaceRow>): CloudWorkspaceRow {
 		id: "6f1c2a9e-4b7d-4e15-9a3c-2d8e5f0b7c41",
 		name: "Hide archived workspaces",
 		branch: "kiet/hide-archived-workspaces",
-		status: "provisioning",
+		status: "failed",
 		deletedAt: null,
 		...overrides,
 	} as CloudWorkspaceRow;
@@ -37,8 +37,8 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
-/** The provider is still creating the sandbox. */
-export const CreatingSandbox: Story = {};
+/** The sandbox could not be made. */
+export const Failed: Story = {};
 
 export const UntitledWithoutBranch: Story = {
 	args: { cloud: cloudRow({ name: "", branch: "" }) },
