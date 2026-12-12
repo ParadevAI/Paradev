@@ -449,7 +449,7 @@ export class SessionStream {
 				? prior?.rawOutput
 				: withoutImageData(update.rawOutput);
 		const claudeCode = update._meta?.claudeCode;
-		const mcpServer = mcpServerOf(update._meta, prior?.mcpServer);
+		const mcpServer = mcpServerOf(update._meta, prior?.mcpServer, update.name);
 		const item: ToolCall = {
 			id,
 			kind: "tool_call",

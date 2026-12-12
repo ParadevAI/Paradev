@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { TranscriptHarnessProvider } from "../../providers/TranscriptHarnessProvider";
 import { TranscriptPluginsProvider } from "../../providers/TranscriptPluginsProvider";
 import { freezeNow, TOOLS } from "./fixtures";
 import {
@@ -102,6 +103,27 @@ export const PluginTool: Story = {
 			>
 				<Story />
 			</TranscriptPluginsProvider>
+		),
+	],
+};
+
+export const PluginToolHyphenated: Story = {
+	args: { item: TOOLS.pluginPdevHyphenated },
+	decorators: [
+		(Story) => (
+			<TranscriptHarnessProvider value="pdev-acp">
+				<TranscriptPluginsProvider
+					value={[
+						{
+							name: "google-calendar",
+							displayName: "Google Calendar",
+							description: "",
+						},
+					]}
+				>
+					<Story />
+				</TranscriptPluginsProvider>
+			</TranscriptHarnessProvider>
 		),
 	],
 };

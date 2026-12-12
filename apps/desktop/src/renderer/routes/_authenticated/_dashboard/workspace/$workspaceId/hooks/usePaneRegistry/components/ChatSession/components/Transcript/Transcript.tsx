@@ -51,6 +51,7 @@ import { useTranscriptFind } from "./hooks/useTranscriptFind";
 import { useTranscriptWindow } from "./hooks/useTranscriptWindow";
 import { ChatImageGalleryProvider } from "./providers/ChatImageGalleryProvider";
 import { useNestedItems } from "./providers/NestedItemsProvider";
+import { TranscriptHarnessProvider } from "./providers/TranscriptHarnessProvider";
 import { useTranscriptPlugins } from "./providers/TranscriptPluginsProvider";
 import { copySourceText } from "./utils/copySourceText";
 import { galleryImages } from "./utils/galleryImages";
@@ -153,10 +154,6 @@ export function Transcript({
 }: TranscriptProps) {
 	const { t } = useLingui();
 	const plugins = useTranscriptPlugins();
-	const installedPluginNames = useMemo(
-		() => new Set(plugins.map((plugin) => plugin.name)),
-		[plugins],
-	);
 	const [viewportRef, scrollbarGutter, viewport] =
 		useScrollbarGutter<HTMLDivElement>();
 	const replySelection = useReplySelection({
@@ -304,7 +301,7 @@ export function Transcript({
 	const find = useTranscriptFind({
 		rows,
 		onRequestItemBodies,
-		installedPluginNames,
+		installedPlugins: plugins,
 		snapshot,
 		viewport,
 		isActive,
@@ -470,7 +467,9 @@ export function Transcript({
 							"flex select-text flex-col pt-4 pb-8",
 						)}
 					>
-						{contentChildren}
+						<TranscriptHarnessProvider value={snapshot.session?.harness}>
+							{contentChildren}
+						</TranscriptHarnessProvider>
 					</MessageScroller.Content>
 				</MessageScroller.Viewport>
 				<div className="pointer-events-none absolute inset-x-0 bottom-9 flex justify-center">

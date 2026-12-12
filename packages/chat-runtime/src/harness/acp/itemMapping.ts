@@ -136,13 +136,14 @@ export function mapToolBody(
 export function mcpServerOf(
 	meta: unknown,
 	prior: ToolCall["mcpServer"],
+	name?: string | null,
 ): ToolCall["mcpServer"] {
 	const claudeCode = (
 		meta as {
 			claudeCode?: { toolName?: string; mcpServer?: { source?: string } };
 		}
 	)?.claudeCode;
-	const match = claudeCode?.toolName?.match(/^mcp__(.+?)__(.+)$/);
+	const match = (claudeCode?.toolName ?? name)?.match(/^mcp__(.+?)__(.+)$/);
 	if (!match) return prior;
 	const source = claudeCode?.mcpServer?.source ?? prior?.source;
 	return {
