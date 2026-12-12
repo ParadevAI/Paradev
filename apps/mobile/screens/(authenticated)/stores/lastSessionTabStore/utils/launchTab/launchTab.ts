@@ -4,9 +4,20 @@ import {
 	type SessionTabKind,
 } from "../rememberTab";
 
+/** What a launch needs to start its chat again after the app was closed mid-start. */
+export interface StoredLaunch {
+	launchId: string;
+	commandId: string;
+	harness: string;
+	agentConfigId: string | undefined;
+	modelId: string | undefined;
+	modelLabel: string | null;
+	effortLabel: string | null;
+}
+
 export interface LaunchTabs extends RememberedTabs {
-	/** Workspace → the launch id saved as its tab while the chat starts. */
-	launchByWorkspace: Record<string, string>;
+	/** Workspace → the launch saved as its tab while the chat starts. */
+	launchByWorkspace: Record<string, StoredLaunch>;
 }
 
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
@@ -15,15 +26,15 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 }
 
 function launchesOf(
-	launchByWorkspace: Record<string, string>,
+	launchByWorkspace: Record<string, StoredLaunch>,
 	tabs: RememberedTabs,
 	workspaceId: string,
-): Record<string, string> {
+): Record<string, StoredLaunch> {
 	return Object.fromEntries(
 		Object.entries(launchByWorkspace).filter(
-			([workspace, launchId]) =>
+			([workspace, launch]) =>
 				workspace !== workspaceId &&
-				tabs.tabByWorkspace[workspace] === launchId,
+				tabs.tabByWorkspace[workspace] === launch.launchId,
 		),
 	);
 }
@@ -46,19 +57,19 @@ export function rememberSession(
 export function rememberLaunch(
 	state: LaunchTabs,
 	workspaceId: string,
-	launchId: string,
+	launch: StoredLaunch,
 	maxWorkspaces: number,
 ): LaunchTabs {
 	const tabs = rememberSession(
 		state,
 		workspaceId,
-		launchId,
+		launch.launchId,
 		"chat",
 		maxWorkspaces,
 	);
 	return {
 		...tabs,
-		launchByWorkspace: { ...tabs.launchByWorkspace, [workspaceId]: launchId },
+		launchByWorkspace: { ...tabs.launchByWorkspace, [workspaceId]: launch },
 	};
 }
 
@@ -69,7 +80,7 @@ export function settleLaunch(
 	launchId: string,
 	sessionId: string | null,
 ): LaunchTabs {
-	if (state.launchByWorkspace[workspaceId] !== launchId) return state;
+	if (state.launchByWorkspace[workspaceId]?.launchId !== launchId) return state;
 	const launchByWorkspace = without(state.launchByWorkspace, workspaceId);
 	if (sessionId) {
 		return {
@@ -91,7 +102,27 @@ export function savedTab(
 	workspaceId: string,
 ): { terminalId: string; kind: SessionTabKind | undefined } | null {
 	const terminalId = state.tabByWorkspace[workspaceId];
-	if (!terminalId || state.launchByWorkspace[workspaceId] === terminalId)
+	if (
+		!terminalId ||
+		state.launchByWorkspace[workspaceId]?.launchId === terminalId
+	)
 		return null;
 	return { terminalId, kind: state.kindByWorkspace[workspaceId] };
+}
+
+/** Before version 1 a launch was saved as a bare id, which cannot start again: drop it and its tab, as a failed launch. */
+export function withoutBareLaunches(
+	state: RememberedTabs & { launchByWorkspace?: Record<string, string> },
+): LaunchTabs {
+	let tabs: RememberedTabs = state;
+	for (const [workspaceId, launchId] of Object.entries(
+		state.launchByWorkspace ?? {},
+	)) {
+		if (tabs.tabByWorkspace[workspaceId] !== launchId) continue;
+		tabs = {
+			tabByWorkspace: without(tabs.tabByWorkspace, workspaceId),
+			kindByWorkspace: without(tabs.kindByWorkspace, workspaceId),
+		};
+	}
+	return { ...tabs, launchByWorkspace: {} };
 }

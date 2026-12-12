@@ -170,7 +170,7 @@ import { orderTerminalRows } from "../utils/orderTerminalRows";
 import { PULL_REQUEST_SYMBOL, pullRequestStatus } from "../utils/pullRequest";
 import { resumeChat } from "../utils/resumeChat";
 import { sessionsNeedingMe } from "../utils/sessionsNeedingMe";
-import { startAgentChat } from "../utils/startAgentChat";
+import { startAgentChat, startStoredLaunch } from "../utils/startAgentChat";
 import { CloudWorkspaceBanner } from "./components/CloudWorkspaceBanner";
 import { StoredChatView } from "./components/StoredChatView";
 import { WorkspaceCreateFailedState } from "./components/WorkspaceCreateFailedState";
@@ -1193,6 +1193,24 @@ export function WorkspaceScreen() {
 			releaseChatStart(terminalId);
 		};
 	}, [params.fresh]);
+	const storedLaunch = useLastSessionTabStore((state) =>
+		id ? state.launchByWorkspace[id] : undefined,
+	);
+	const cloudId = cloud?.id;
+	useEffect(() => {
+		if (!id || !storedLaunch || (!cloudId && !hostUrl)) return;
+		const { launchId } = storedLaunch;
+		if (!chatStart(launchId))
+			startStoredLaunch(storedLaunch, {
+				workspaceId: id,
+				boxUrl: () =>
+					cloudId
+						? (sandboxHostUrlFor(cloudId) ?? undefined)
+						: (hostUrl ?? undefined),
+				unreachable: t({ message: "Could not reach this workspace's machine" }),
+			});
+		if (!params.tab) setScreenParams({ tab: launchId, fresh: launchId });
+	}, [id, storedLaunch, cloudId, hostUrl, params.tab, setScreenParams, t]);
 	const openSession = useCallback(
 		(sessionId: string) => {
 			setScreenParams({ tab: sessionId });
