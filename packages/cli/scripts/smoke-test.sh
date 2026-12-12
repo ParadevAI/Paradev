@@ -39,13 +39,20 @@ fi
 	}
 	const { dirname, join } = require("node:path");
 	const { existsSync } = require("node:fs");
-	const adapter = require.resolve("@agentclientprotocol/claude-agent-acp/package.json");
-	if (!adapter.startsWith(process.env.DIST + "/")) {
-		throw new Error("Claude ACP adapter resolved outside the distribution: " + adapter);
+	for (const name of ["@agentclientprotocol/claude-agent-acp", "@agentclientprotocol/codex-acp", "pi-acp"]) {
+		const adapter = require.resolve(name + "/package.json");
+		if (!adapter.startsWith(process.env.DIST + "/")) {
+			throw new Error(name + " resolved outside the distribution: " + adapter);
+		}
+		const entry = join(dirname(adapter), "dist/index.js");
+		if (!existsSync(entry)) throw new Error("Missing " + name + " entry: " + entry);
+		const run = require("node:child_process").spawnSync(process.execPath, [entry], {
+			input: "", encoding: "utf8", timeout: 10000,
+			env: { ...process.env, NODE_PATH: "", CODEX_PATH: "/bin/false", CLAUDE_CODE_EXECUTABLE: "/bin/false" },
+		});
+		if (run.status !== 0) throw new Error(name + " failed to load (exit " + run.status + "): " + run.stderr);
+		console.log("[smoke]", name, "OK");
 	}
-	const entry = join(dirname(adapter), "dist/index.js");
-	if (!existsSync(entry)) throw new Error("Missing Claude ACP adapter entry: " + entry);
-	console.log("[smoke] Claude ACP adapter OK");
 ' )
 
 # node-pty must resolve from the bundled tree (not a leaked host copy), and a

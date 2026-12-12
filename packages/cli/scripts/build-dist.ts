@@ -36,6 +36,7 @@ import {
 } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { ACP_HARNESSES } from "@superset/host-service/acp-catalogue";
 import { linkBinAliases } from "./link-bin-aliases";
 
 type Target = "darwin-arm64" | "darwin-x64" | "linux-x64" | "linux-arm64";
@@ -58,8 +59,12 @@ const RUNTIME_PACKAGES = [
 	"node-pty",
 	"@parcel/watcher",
 	"@xterm/headless",
-	"@agentclientprotocol/claude-agent-acp",
-] as const;
+	...new Set(
+		Object.values(ACP_HARNESSES).flatMap(({ adapter }) =>
+			adapter ? [adapter] : [],
+		),
+	),
+];
 
 /**
  * Platform-specific native bindings that live in optional dependencies
@@ -226,16 +231,31 @@ function findPackagePath(
 	return null;
 }
 
+function placedSourceSeenFrom(
+	packageName: string,
+	parentDest: string,
+	rootModules: string,
+	placed: Map<string, string>,
+): string | undefined {
+	let current = parentDest;
+	while (current.startsWith(rootModules)) {
+		const source = placed.get(join(current, "node_modules", packageName));
+		if (source) return source;
+		if (current === rootModules) break;
+		current = dirname(current);
+	}
+	return placed.get(join(rootModules, packageName));
+}
+
 function copyPackageWithDeps(
 	packageName: string,
 	startDir: string,
 	repoRoot: string,
-	destModules: string,
-	copied: Set<string>,
+	rootModules: string,
+	placed: Map<string, string>,
 	optional = false,
+	parentDest = rootModules,
 ): void {
-	if (copied.has(packageName)) return;
-
 	const sourcePath = findPackagePath(packageName, startDir, repoRoot);
 	if (!sourcePath) {
 		if (optional) {
@@ -248,9 +268,25 @@ function copyPackageWithDeps(
 			`Package not found: ${packageName}. Run 'bun install' first.`,
 		);
 	}
-	copied.add(packageName);
 
-	const destPath = join(destModules, packageName);
+	const visible = placedSourceSeenFrom(
+		packageName,
+		parentDest,
+		rootModules,
+		placed,
+	);
+	if (visible === sourcePath) return;
+	if (visible && parentDest === rootModules) {
+		throw new Error(
+			`${packageName} is shipped top-level but a dependency already placed another version there: ${visible}`,
+		);
+	}
+	// Node resolves the nearest node_modules first, so a second version nests under its dependent.
+	const destPath = visible
+		? join(parentDest, "node_modules", packageName)
+		: join(rootModules, packageName);
+	placed.set(destPath, sourcePath);
+
 	mkdirSync(dirname(destPath), { recursive: true });
 	cpSync(sourcePath, destPath, { recursive: true, dereference: true });
 
@@ -258,7 +294,15 @@ function copyPackageWithDeps(
 	if (existsSync(packageJsonPath)) {
 		const pkg = JSON.parse(readFileSync(packageJsonPath, "utf-8"));
 		for (const dep of Object.keys(pkg.dependencies ?? {})) {
-			copyPackageWithDeps(dep, sourcePath, repoRoot, destModules, copied);
+			copyPackageWithDeps(
+				dep,
+				sourcePath,
+				repoRoot,
+				rootModules,
+				placed,
+				false,
+				destPath,
+			);
 		}
 		// Packages we ship unbundled load their peer
 		// deps from disk at module init — a bundled consumer's inlined copy
@@ -267,7 +311,15 @@ function copyPackageWithDeps(
 		const peerMeta = pkg.peerDependenciesMeta ?? {};
 		for (const dep of Object.keys(pkg.peerDependencies ?? {})) {
 			if (peerMeta[dep]?.optional) continue;
-			copyPackageWithDeps(dep, sourcePath, repoRoot, destModules, copied, true);
+			copyPackageWithDeps(
+				dep,
+				sourcePath,
+				repoRoot,
+				rootModules,
+				placed,
+				true,
+				destPath,
+			);
 		}
 	}
 }
@@ -276,13 +328,13 @@ function copyRuntimePackages(libDir: string, target: Target): void {
 	const repoRoot = resolve(import.meta.dir, "../../..");
 	const destModules = join(libDir, "node_modules");
 	mkdirSync(destModules, { recursive: true });
-	const copied = new Set<string>();
+	const placed = new Map<string, string>();
 
 	const hostServiceDir = join(repoRoot, "packages", "host-service");
 	const packages = [...RUNTIME_PACKAGES, ...TARGET_NATIVE_PACKAGES[target]];
 	for (const pkg of packages) {
 		console.log(`[build-dist]   copying ${pkg} (+ deps)`);
-		copyPackageWithDeps(pkg, hostServiceDir, repoRoot, destModules, copied);
+		copyPackageWithDeps(pkg, hostServiceDir, repoRoot, destModules, placed);
 	}
 }
 
