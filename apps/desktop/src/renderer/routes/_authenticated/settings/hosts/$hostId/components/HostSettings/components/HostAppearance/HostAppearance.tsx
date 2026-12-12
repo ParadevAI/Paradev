@@ -5,8 +5,11 @@ import {
 	type HostIconName,
 	isHostIconName,
 } from "@superset/shared/host-appearance";
+import { Button } from "@superset/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { toast } from "@superset/ui/sonner";
 import { cn } from "@superset/ui/utils";
+import { LuChevronDown } from "react-icons/lu";
 import { ColorSelector } from "renderer/components/ColorSelector";
 import { HostIcon } from "renderer/components/HostIcon";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
@@ -70,7 +73,7 @@ export function HostAppearance({
 		setAppearance.mutate({ organizationId, machineId, ...next });
 
 	return (
-		<section className="space-y-3">
+		<section className="flex items-start justify-between gap-6">
 			<div>
 				<h3 className="text-sm font-medium">
 					<HighlightText
@@ -82,46 +85,74 @@ export function HostAppearance({
 					<Trans>Choose how this host appears in the sidebar.</Trans>
 				</p>
 			</div>
-			<div className="flex flex-wrap items-center gap-1">
-				{HOST_ICON_NAMES.map((name) => (
-					<button
-						key={name}
-						type="button"
-						title={iconLabels[name]}
-						aria-label={iconLabels[name]}
-						aria-pressed={name === selectedIcon}
+			<Popover>
+				<PopoverTrigger asChild>
+					<Button
+						variant="outline"
+						className="gap-2"
 						disabled={!canEdit}
-						onClick={() =>
-							save({ icon: name === "monitor" ? null : name, color })
-						}
-						className={cn(
-							"flex size-8 items-center justify-center rounded-md text-muted-foreground",
-							"hover:bg-accent hover:text-accent-foreground",
-							"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-							"disabled:cursor-not-allowed disabled:opacity-50",
-							name === selectedIcon && "bg-accent text-accent-foreground",
-						)}
+						aria-label={t({ message: "Host appearance" })}
 					>
 						<HostIcon
-							icon={name}
+							icon={selectedIcon}
 							color={color}
 							hostName={hostName}
 							className="size-4"
 						/>
-					</button>
-				))}
-			</div>
-			<ColorSelector
-				includeDefault
-				selectedColor={color}
-				disabled={!canEdit}
-				onSelectColor={(value) =>
-					save({
-						icon: isHostIconName(icon) ? icon : null,
-						color: value === PROJECT_COLOR_DEFAULT ? null : value,
-					})
-				}
-			/>
+						{iconLabels[selectedIcon]}
+						<LuChevronDown className="size-3.5 opacity-60" />
+					</Button>
+				</PopoverTrigger>
+				<PopoverContent align="end" className="w-66 space-y-3">
+					<div>
+						<p className="mb-1.5 text-xs font-medium text-muted-foreground">
+							<Trans>Icon</Trans>
+						</p>
+						<div className="grid grid-cols-7 gap-1">
+							{HOST_ICON_NAMES.map((name) => (
+								<button
+									key={name}
+									type="button"
+									title={iconLabels[name]}
+									aria-label={iconLabels[name]}
+									aria-pressed={name === selectedIcon}
+									onClick={() =>
+										save({ icon: name === "monitor" ? null : name, color })
+									}
+									className={cn(
+										"flex size-8 items-center justify-center rounded-md text-muted-foreground",
+										"hover:bg-accent hover:text-accent-foreground",
+										"focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+										name === selectedIcon && "bg-accent text-accent-foreground",
+									)}
+								>
+									<HostIcon
+										icon={name}
+										color={color}
+										hostName={hostName}
+										className="size-4"
+									/>
+								</button>
+							))}
+						</div>
+					</div>
+					<div>
+						<p className="mb-1.5 text-xs font-medium text-muted-foreground">
+							<Trans>Color</Trans>
+						</p>
+						<ColorSelector
+							includeDefault
+							selectedColor={color}
+							onSelectColor={(value) =>
+								save({
+									icon: isHostIconName(icon) ? icon : null,
+									color: value === PROJECT_COLOR_DEFAULT ? null : value,
+								})
+							}
+						/>
+					</div>
+				</PopoverContent>
+			</Popover>
 		</section>
 	);
 }
