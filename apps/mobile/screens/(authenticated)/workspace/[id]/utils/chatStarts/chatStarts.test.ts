@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import {
 	CHAT_START_LIMIT_MS,
 	chatStart,
-	forgetChatStart,
+	releaseChatStart,
 	startChat,
 } from "./chatStarts";
 
@@ -23,7 +23,7 @@ test("a launch has its pending start before the host answers", async () => {
 	expect(chatStart("terminal-1")).toBe(started);
 	answer("session-1");
 	expect(await started).toBe("session-1");
-	forgetChatStart("terminal-1");
+	releaseChatStart("terminal-1");
 });
 
 test("an asleep box is asked again until it answers", async () => {
@@ -39,7 +39,7 @@ test("an asleep box is asked again until it answers", async () => {
 	);
 	expect(await started).toBe("session-2");
 	expect(calls).toBe(3);
-	forgetChatStart("terminal-2");
+	releaseChatStart("terminal-2");
 });
 
 test("a box that never answers is given up after the limit", async () => {
@@ -66,5 +66,22 @@ test("a box that never answers is given up after the limit", async () => {
 	expect(clock).toBeGreaterThanOrEqual(CHAT_START_LIMIT_MS);
 	expect(clock).toBeLessThan(CHAT_START_LIMIT_MS + 10_000);
 	expect(calls).toBeGreaterThan(1);
-	forgetChatStart("terminal-3");
+	releaseChatStart("terminal-3");
+});
+
+test("a start its screen leaves keeps running, and is forgotten once it settles", async () => {
+	let answer = (_sessionId: string) => {};
+	const started = startChat(
+		"terminal-4",
+		() =>
+			new Promise<string>((resolve) => {
+				answer = resolve;
+			}),
+	);
+	releaseChatStart("terminal-4");
+	expect(chatStart("terminal-4")).toBe(started);
+	answer("session-4");
+	expect(await started).toBe("session-4");
+	releaseChatStart("terminal-4");
+	expect(chatStart("terminal-4")).toBeNull();
 });

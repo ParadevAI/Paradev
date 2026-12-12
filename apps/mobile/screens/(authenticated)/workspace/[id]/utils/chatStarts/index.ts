@@ -1,1 +1,1 @@
-export { chatStart, forgetChatStart, startChat } from "./chatStarts";
+export { chatStart, releaseChatStart, startChat } from "./chatStarts";
