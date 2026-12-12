@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
 import type { RouterAccount } from "./types";
 
-const ROUTED_AGENTS = ["claude", "codex"] as const;
+const ROUTED_AGENTS = ["claude", "codex", "agy"] as const;
 type RoutedAgent = (typeof ROUTED_AGENTS)[number];
 
 /** Accounts belong to an organization, and each organization has its own host on this machine. */
@@ -26,8 +26,7 @@ function routedAgents(accounts: RouterAccount[]): Set<RoutedAgent> {
 	const routed = new Set<RoutedAgent>();
 	for (const account of accounts) {
 		if (account.status === "expired" || account.status === "revoked") continue;
-		if (account.agent === "claude" || account.agent === "codex")
-			routed.add(account.agent);
+		if (account.agent !== "pdev") routed.add(account.agent);
 	}
 	return routed;
 }

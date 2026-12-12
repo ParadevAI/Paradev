@@ -1,17 +1,22 @@
+import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { env } from "../../../env";
-import { rearmTasks } from "../tasks/chat-tasks";
+import { devBoxSandboxApi } from "../../../lib/sandbox/dev-box-api";
+import { armMissedTasks, rearmTasks } from "../tasks/chat-tasks";
 import { CHATS_BOX_API_PATH } from "./box-path";
 import { type BoxKeys, generateBoxKeys, loadBoxKeys } from "./box-tokens";
 import { recoverAfterRestart } from "./cleanup";
 import { dockerBoxes } from "./docker-boxes";
 import { postDevMessage, settleTurn, type TurnDeps } from "./engine";
+import { gatewayKey } from "./gateway-key";
 import { httpRunner } from "./http-runner";
 import { inlineTurnRuns } from "./inline-runs";
 import { memoryBoxes, scriptedRunner } from "./scripted";
 import { gatewaySpeakUp } from "./speak-up";
+import { vercelBoxes } from "./vercel-boxes";
+import { workflowTaskRuns, workflowTurnRuns } from "./workflow-runs";
 
 const IDLE_TIMEOUT_MS = 10 * 60_000;
 const SCRIPTED_THINK_MS = 1_500;
@@ -88,7 +93,8 @@ const BOX_IMAGE = "paradev-dev-box:dev";
 /**
  * Development with `CHATS_BOX_DRIVER=docker`: each Dev runs in a local
  * container from the box image (`bun run image:build` in
- * packages/chats-runner), with the real runner inside.
+ * packages/chats-runner), with the real runner inside. With
+ * `CHATS_TURN_RUNS=workflow` its turns are workflow runs, as in a deployment.
  */
 function dockerRuntime(): TurnDeps {
 	const api = new URL(env.NEXT_PUBLIC_API_URL);
@@ -98,10 +104,14 @@ function dockerRuntime(): TurnDeps {
 		image: BOX_IMAGE,
 		upstreamUrl: api.toString(),
 	});
+	const durable = process.env.CHATS_TURN_RUNS === "workflow";
 	const deps: TurnDeps = {
 		boxes,
 		runner: httpRunner(processBoxKeys),
-		turnRuns: inlineTurnRuns(() => deps),
+		turnRuns: durable
+			? workflowTurnRuns(IDLE_TIMEOUT_MS)
+			: inlineTurnRuns(() => deps),
+		...(durable ? { taskRuns: workflowTaskRuns() } : {}),
 		boxKeys: processBoxKeys,
 		boxApiUrl: boxes.boxApiUrl,
 		fauxModel: !env.VERCEL_AI_GATEWAY_KEY,
@@ -114,20 +124,82 @@ function dockerRuntime(): TurnDeps {
 	return deps;
 }
 
+/** Sandboxes and their Drives share a region. It is also where the API runs. */
+const BOX_REGION = "iad1";
+/** A box's session ceiling. The idle stop ends a box long before; this bounds one that was never stopped. */
+const BOX_TIMEOUT_MS = 5 * 60 * 60_000;
+const BOX_VCPUS = 1;
+
+/** A key as the environment holds it: the PEM, or the PEM in base64 so it fits on one line. */
+const pem = (value: string) =>
+	value.includes("BEGIN")
+		? value
+		: Buffer.from(value, "base64").toString("utf8");
+
+/** One per preview or machine: they share a project, and their databases can hold the same Dev. */
+const namespaceOf = (api: URL) =>
+	`${env.VERCEL_ENV ?? "local"}${createHash("sha256").update(api.host).digest("hex").slice(0, 8)}`;
+
 /**
- * What runs Devs' turns here, or null where nothing does yet. Only local
- * development has one: the durable runs and sandboxes a deployment needs are
- * not built, so there a message starts no turn.
+ * A deployment's runtime: each Dev in a Vercel Sandbox with its Drive, turns
+ * and tasks' times as workflow runs. Null until the deployment has the box
+ * image and the boxes' key pair.
+ */
+function vercelRuntime(): TurnDeps | null {
+	const image = env.CHATS_BOX_IMAGE;
+	const privateKey = env.CHATS_BOX_PRIVATE_KEY;
+	const publicKey = env.CHATS_BOX_PUBLIC_KEY;
+	if (!image || !privateKey || !publicKey) return null;
+	const api = new URL(env.SANDBOX_API_URL ?? env.NEXT_PUBLIC_API_URL);
+	api.pathname = CHATS_BOX_API_PATH;
+	const boxes = vercelBoxes({
+		image,
+		region: BOX_REGION,
+		timeoutMs: BOX_TIMEOUT_MS,
+		vcpus: BOX_VCPUS,
+		boxApiUrl: api.toString(),
+		namespace: env.VERCEL_ENV === "production" ? undefined : namespaceOf(api),
+		api: devBoxSandboxApi(),
+	});
+	let keys: Promise<BoxKeys> | undefined;
+	const boxKeys = () => {
+		keys ??= loadBoxKeys(pem(privateKey), pem(publicKey));
+		return keys;
+	};
+	return {
+		boxes,
+		runner: httpRunner(boxKeys),
+		turnRuns: workflowTurnRuns(IDLE_TIMEOUT_MS),
+		// The job that sweeps tasks runs in production only.
+		taskRuns: workflowTaskRuns(env.VERCEL_ENV === "production"),
+		boxKeys,
+		boxApiUrl: boxes.boxApiUrl,
+		fauxModel: false,
+		speakUp: gatewaySpeakUp(gatewayKey),
+		greets: true,
+		idleTimeoutMs: IDLE_TIMEOUT_MS,
+	};
+}
+
+/**
+ * What runs Devs' turns here, or null where nothing does. Local development
+ * runs them in this process, scripted or in Docker. `CHATS_BOX_DRIVER=vercel`
+ * there, and every deployment, use sandboxes and workflow runs.
  */
 export function chatsTurnRuntime(): TurnDeps | null {
 	if (state.runtime === undefined) {
-		state.runtime =
-			env.NODE_ENV !== "development"
-				? null
-				: process.env.CHATS_BOX_DRIVER === "docker"
-					? dockerRuntime()
-					: scriptedRuntime();
-		if (state.runtime) {
+		const driver = process.env.CHATS_BOX_DRIVER;
+		const inProcess = env.NODE_ENV === "development" && driver !== "vercel";
+		const deployed = Boolean(env.VERCEL_ENV) || driver === "vercel";
+		state.runtime = !inProcess
+			? deployed
+				? vercelRuntime()
+				: null
+			: driver === "docker"
+				? dockerRuntime()
+				: scriptedRuntime();
+		// Only runs held in this process are lost with it. Workflow runs go on.
+		if (state.runtime && !state.runtime.taskRuns) {
 			void recoverAfterRestart(state.runtime).catch((error: unknown) =>
 				console.error("[chats] turns were not recovered:", error),
 			);
@@ -139,11 +211,25 @@ export function chatsTurnRuntime(): TurnDeps | null {
 /** Tasks with a time still to come get their runs again, once per process. */
 export function rearmChatTasks() {
 	const runtime = chatsTurnRuntime();
-	if (!runtime || state.rearmed) return;
+	// Workflow runs keep their own time: only timers in this process need arming again.
+	if (!runtime || runtime.taskRuns || state.rearmed) return;
 	state.rearmed = true;
 	rearmTasks(runtime).catch((error: unknown) =>
 		console.error("[chats] tasks were not re-armed:", error),
 	);
+}
+
+/** For a schedule: tasks whose durable run is missing get one. Nothing to do where timers are in-process. */
+export async function armMissedChatTasks() {
+	const runtime = chatsTurnRuntime();
+	if (!runtime) return { handled: 0, failed: 0 };
+	const result = await armMissedTasks(runtime);
+	if (result.failed > 0) {
+		throw new Error(
+			`${result.failed} tasks were not handled, ${result.handled} were`,
+		);
+	}
+	return result;
 }
 
 /** Replaces the runtime, for tests. */

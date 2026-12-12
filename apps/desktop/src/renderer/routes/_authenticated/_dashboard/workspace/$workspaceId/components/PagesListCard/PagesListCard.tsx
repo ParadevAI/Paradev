@@ -35,7 +35,7 @@ export function PagesListCard({ page, isActive, onOpen }: PagesListCardProps) {
 			title={page.title}
 			className={cn(
 				"group flex flex-col overflow-hidden rounded-md border border-border/60 text-left outline-none transition-colors hover:border-border focus-visible:ring-1 focus-visible:ring-ring",
-				isActive && "border-primary/60",
+				isActive && "bg-accent/50",
 			)}
 		>
 			<PageThumbnail src={page.thumbnailUrl} />

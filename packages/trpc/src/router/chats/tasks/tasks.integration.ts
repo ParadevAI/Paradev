@@ -11,9 +11,8 @@ mock.module("../publish", () => ({
 const { db, dbWs } = await import("@superset/db/client");
 const { posthog } = await import("../../../lib/analytics");
 stub(posthog, { isFeatureEnabled: () => Promise.resolve(true) });
-const { chatsMessages, members, organizations, users } = await import(
-	"@superset/db/schema"
-);
+const { chatsMessages, chatsTasks, members, organizations, users } =
+	await import("@superset/db/schema");
 const { asc, eq, inArray } = await import("drizzle-orm");
 const { chatsRouter } = await import("../chats");
 const { createCallerFactory, createTRPCContext, createTRPCRouter } =
@@ -23,7 +22,7 @@ const { inlineTurnRuns } = await import("../turns/inline-runs");
 const { setChatsTurnRuntime } = await import("../turns/runtime");
 const { memoryBoxes } = await import("../turns/scripted");
 const { generateBoxKeys } = await import("../turns/box-tokens");
-const { fireTask } = await import("./chat-tasks");
+const { armMissedTasks, fireTask } = await import("./chat-tasks");
 const keys = generateBoxKeys();
 
 type TurnDeps = import("../turns/engine").TurnDeps;
@@ -197,6 +196,63 @@ test("a person's task with a time posts a reminder card when the time comes, onc
 	]);
 	await owner.chats.deleteTask({ taskId });
 	expect(await thread(group.id)).toEqual([]);
+});
+
+test("where times are durable runs, a near time gets a short run, and a time that passed is handled once: not while another handles it, and not again after an edit", async () => {
+	const scheduled: string[] = [];
+	let fails = true;
+	deps.taskRuns = {
+		swept: true,
+		schedule: async (taskId) => {
+			if (fails) throw new Error("no run");
+			scheduled.push(taskId);
+		},
+	};
+	const { group } = await owner.chats.createDev({
+		organizationId: ORG,
+		name: "Late",
+		color: "#F2B23E",
+		description: "Keeps time",
+	});
+	const at = new Date(Date.now() + 5 * 60_000);
+	const { task } = await owner.chats.createTask({
+		groupId: group.id,
+		task: {
+			title: "water the plants",
+			assignee: "me",
+			scheduledAt: at.toISOString(),
+			remind: true,
+		},
+	});
+	const taskId = task?.id ?? "";
+	expect(scheduled).toEqual([]);
+	fails = false;
+	await armMissedTasks(deps, new Date(), group.id);
+	expect(scheduled).toEqual([taskId]);
+
+	const later = new Date(at.getTime() + 1_000);
+	const claimedAt = (armingAt: Date) =>
+		db
+			.update(chatsTasks)
+			.set({ armingAt })
+			.where(eq(chatsTasks.taskId, taskId));
+	await claimedAt(new Date());
+	await armMissedTasks(deps, later, group.id);
+	expect(await thread(group.id)).toHaveLength(1);
+	await claimedAt(new Date(Date.now() - 3 * 60_000));
+	await armMissedTasks(deps, later, group.id);
+	await armMissedTasks(deps, later, group.id);
+	await db
+		.update(chatsTasks)
+		.set({ scheduledAt: new Date(Date.now() - 1_000) })
+		.where(eq(chatsTasks.taskId, taskId));
+	await owner.chats.updateTask({ taskId, patch: { remind: false } });
+	await armMissedTasks(deps, later, group.id);
+	expect(scheduled).toEqual([taskId]);
+	expect(await thread(group.id)).toEqual([
+		"person (card): Added a task: water the plants",
+		`note (card): Reminder: water the plants <@user:${OWNER}>`,
+	]);
 });
 
 test("a task made outside the chats is added to one chat, once, with its card", async () => {

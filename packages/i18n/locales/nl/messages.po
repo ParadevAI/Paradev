@@ -196,10 +196,6 @@ msgstr "{0, plural, one {# label} other {# labels}}"
 msgid "{0, plural, one {# login} other {# logins}}"
 msgstr "{0, plural, one {# login} other {# logins}}"
 
-#. placeholder {0}: counts.input
-msgid "{0, plural, one {# needs input} other {# need input}}"
-msgstr "{0, plural, one {# heeft invoer nodig} other {# hebben invoer nodig}}"
-
 #. placeholder {0}: summary.passed
 msgid "{0, plural, one {# passed} other {# passed}}"
 msgstr "{0, plural, one {# geslaagd} other {# geslaagd}}"
@@ -225,10 +221,6 @@ msgstr "{0, plural, one {# project} other {# projecten}}"
 #. placeholder {0}: stack.layers.length
 msgid "{0, plural, one {# pull request} other {# pull requests}}"
 msgstr "{0, plural, one {# pull request} other {# pull requests}}"
-
-#. placeholder {0}: counts.review
-msgid "{0, plural, one {# ready} other {# ready}}"
-msgstr "{0, plural, one {# klaar} other {# klaar}}"
 
 #. placeholder {0}: repositories.length
 #. placeholder {0}: selectedProjects.length
@@ -291,18 +283,10 @@ msgstr "{0, plural, one {# terminal actief} other {# terminals actief}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# ongewijzigde regel} other {# ongewijzigde regels}}"
 
-#. placeholder {0}: counts.working
-msgid "{0, plural, one {# working} other {# working}}"
-msgstr "{0, plural, one {# bezig} other {# bezig}}"
-
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# werkruimte} other {# werkruimtes}}"
-
-#. placeholder {0}: shown?.count ?? 0
-msgid "{0, plural, one {A running agent still uses the previous account. The switch only reaches new launches.} other {# running agents still use the previous account. The switch only reaches new launches.}}"
-msgstr "{0, plural, one {Eén draaiende agent gebruikt nog het vorige account. De wissel geldt alleen voor nieuwe starts.} other {# draaiende agents gebruiken nog het vorige account. De wissel geldt alleen voor nieuwe starts.}}"
 
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Archived # automation} other {Archived # automations}}"
@@ -699,6 +683,9 @@ msgstr "{0}% van alle tokens · {1} tokens"
 msgid "{0}% of total cost · {1} tokens · * at API list rates"
 msgstr "{0}% van de totale kosten · {1} tokens · * tegen API-lijstprijzen"
 
+msgid "{account} no longer accepts the saved sign-in. Reconnect it so the agent can keep going."
+msgstr "{account} accepteert de opgeslagen aanmelding niet meer. Verbind opnieuw zodat de agent verder kan."
+
 msgid "{actor} added the label {label}"
 msgstr "{actor} heeft het label {label} toegevoegd"
 
@@ -819,6 +806,9 @@ msgstr "{agentId} kijkt mee"
 
 msgid "{agentLabel} doesn't let you message its subagents."
 msgstr "Met {agentLabel} kun je geen berichten naar subagents sturen."
+
+msgid "{agentLabel} needs an account before it can run in the cloud."
+msgstr "{agentLabel} heeft een account nodig om in de cloud te kunnen draaien."
 
 msgid "{agents} sessions resume when you open their workspace."
 msgstr "{agents}-sessies worden hervat wanneer je hun workspace opent."
@@ -1063,6 +1053,15 @@ msgstr "{devName} begint nu en herinnert je er dan aan"
 
 msgid "{devName} starts then"
 msgstr "{devName} begint dan"
+
+msgid "{displayName} is connected"
+msgstr "{displayName} is verbonden"
+
+msgid "{displayName} is ready"
+msgstr "{displayName} is klaar"
+
+msgid "{displayName} is turned off. Turn it on so the agent can use it."
+msgstr "{displayName} staat uit. Zet het aan zodat de agent het kan gebruiken."
 
 msgid "{distance} ago"
 msgstr "{distance} geleden"
@@ -1475,6 +1474,9 @@ msgstr "Nog {remaining} tokens over"
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Wijzigingen in # bestand ongedaan gemaakt.} other {Wijzigingen in # bestanden ongedaan gemaakt.}}"
 
+msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
+msgstr "{runningCount, plural, one {Start de actieve agent nu opnieuw op dit account. De sessie gaat verder met het gesprek.} other {Start de # actieve agents nu opnieuw op dit account. Elke sessie gaat verder met het gesprek.}}"
+
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} van # lid} other {{seatsUsed} van # leden}}"
 
@@ -1735,9 +1737,6 @@ msgstr "<0>Nerd Fonts</0> worden aanbevolen."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
-
-msgid "~{secondsLeft}s"
-msgstr "~{secondsLeft} s"
 
 msgid "~{stars} projected this week"
 msgstr "~{stars} verwacht deze week"
@@ -2155,11 +2154,14 @@ msgstr "{0}-account toevoegen"
 msgid "Add {0} to workspace"
 msgstr "{0} toevoegen aan werkruimte"
 
+msgid "Add {displayName}"
+msgstr "{displayName} toevoegen"
+
 msgid "Add {localizedName}?"
 msgstr "{localizedName} toevoegen?"
 
-msgid "Add {missingLabel} to continue, or pick another agent."
-msgstr "Voeg {missingLabel} toe om door te gaan, of kies een andere agent."
+msgid "Add {missingLabel} to continue."
+msgstr "Voeg {missingLabel} toe om door te gaan."
 
 msgid "Add {repositoryName} as a project on {computer} first"
 msgstr "Voeg {repositoryName} eerst toe als project op {computer}"
@@ -2169,9 +2171,6 @@ msgstr "Voeg {repositoryName} eerst toe als project op dit apparaat"
 
 msgid "Add #{prNumber} to the merge queue?"
 msgstr "#{prNumber} toevoegen aan de mergewachtrij?"
-
-msgid "Add a {agentLabel} account"
-msgstr "Een {agentLabel}-account toevoegen"
 
 msgid "Add a {providerLabel} API key"
 msgstr "Een {providerLabel}-API-sleutel toevoegen"
@@ -2220,6 +2219,9 @@ msgstr "Voeg hier later agentconfiguraties toe als je ze wilt publiceren."
 
 msgid "Add agents…"
 msgstr "Agents toevoegen…"
+
+msgid "Add an account for {agentLabel}"
+msgstr "Een {agentLabel}-account toevoegen"
 
 msgid "Add an account in Usage settings"
 msgstr "Een account toevoegen in de gebruiksinstellingen"
@@ -2745,6 +2747,9 @@ msgstr "Alle open terminalsessies worden beëindigd en draaiende hostservices wo
 
 msgid "All pages"
 msgstr "Alle pagina's"
+
+msgid "All plans"
+msgstr "Alle abonnementen"
 
 msgid "All plugins"
 msgstr "Alle plugins"
@@ -3381,6 +3386,9 @@ msgstr "Vraag wat je agents aan het doen zijn, of zeg er een wat hij hierna moet
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> gevraagd"
 
+msgid "Asked for a code?"
+msgstr "Om een code gevraagd?"
+
 #. placeholder {0}: state.members[question.forUserId]?.name ?? "someone"
 msgid "Asking {0}"
 msgstr "Vraagt {0}"
@@ -3484,6 +3492,9 @@ msgstr "Uploaden van bijlage mislukt: {0}"
 
 msgid "Attachment was not uploaded — send the bytes first"
 msgstr "Bijlage is niet geüpload — verstuur eerst de gegevens"
+
+msgid "Attachments can't be sent until the chat is ready. Your message and attachments are still in the composer."
+msgstr "Bijlagen kunnen pas worden verzonden als de chat klaar is. Je bericht en bijlagen staan nog in het invoerveld."
 
 msgid "Attachments need an online host"
 msgstr "Bijlagen vereisen een online host"
@@ -3765,6 +3776,12 @@ msgstr "Op basis van {0} tokens in de laatste 30 dagen, gerekend over {1}."
 msgid "Before"
 msgstr "Voor"
 
+msgid "Before the first cloud run, install the Paradev GitHub App and add an account for {agentLabel}."
+msgstr "Installeer vóór de eerste cloudrun de Paradev GitHub App en voeg een {agentLabel}-account toe."
+
+msgid "Before the first cloud run, install the Paradev GitHub App."
+msgstr "Installeer vóór de eerste cloudrun de Paradev GitHub App."
+
 msgid "Behind base"
 msgstr "Achter op de basis"
 
@@ -3797,6 +3814,9 @@ msgstr "Facturering"
 
 msgid "Billing details"
 msgstr "Factuurgegevens"
+
+msgid "Billing questions?"
+msgstr "Vragen over facturering?"
 
 msgid "Billing refused to start a cloud workspace: the plan does not include cloud workspaces, or the organization has used all its cloud usage for this period. See Settings, Billing, or run the automation on a device."
 msgstr "Facturering weigerde een cloudwerkruimte te starten: het abonnement bevat geen cloudwerkruimtes, of de organisatie heeft al haar cloudgebruik voor deze periode verbruikt. Bekijk Instellingen, Facturering, of voer de automatisering uit op een apparaat."
@@ -4288,9 +4308,9 @@ msgstr "Geannuleerd"
 msgid "Cancelled the invite for {name}"
 msgstr "Uitnodiging voor {name} geannuleerd"
 
-#. placeholder {0}: formatDate(cancelAt)
-msgid "Cancels {0}."
-msgstr "Stopt {0}."
+#. placeholder {0}: unbrokenDate(cancelAt)
+msgid "Cancels on {0}"
+msgstr "Stopt op {0}"
 
 msgid "Cannot {action}: no active organization is selected. Select an organization or sign in again."
 msgstr "Kan {action} niet: er is geen actieve organisatie geselecteerd. Kies een organisatie of log opnieuw in."
@@ -4567,6 +4587,10 @@ msgstr "Check je inbox"
 msgid "Checkbox · Radio · Switch"
 msgstr "Checkbox · Radio · Switch"
 
+msgctxt "Paradev tool"
+msgid "Checked plugin"
+msgstr "Plug-in gecontroleerd"
+
 msgctxt "pull request status"
 msgid "Checking"
 msgstr "Controleren"
@@ -4589,6 +4613,10 @@ msgstr "MCP-servers controleren…"
 msgid "Checking out a PR requires a project"
 msgstr "Een PR uitchecken vereist een project"
 
+msgctxt "Paradev tool"
+msgid "Checking plugin"
+msgstr "Plug-in controleren"
+
 msgid "Checking pull requests"
 msgstr "Pull requests controleren"
 
@@ -4604,8 +4632,8 @@ msgstr "Controleren bij de provider."
 msgid "Checking workspaces"
 msgstr "Werkruimtes controleren"
 
-msgid "Checking your cloud setup…"
-msgstr "Je cloudinstelling wordt gecontroleerd…"
+msgid "Checking your cloud setup… Your prompt is sent when it is done."
+msgstr "Je cloudconfiguratie wordt gecontroleerd… Je prompt wordt verstuurd zodra dit klaar is."
 
 msgid "Checking..."
 msgstr "Controleren..."
@@ -5114,6 +5142,9 @@ msgstr "Cloud-GB-uren per gebruiker per maand"
 msgid "Cloud sandboxes"
 msgstr "Cloudsandboxen"
 
+msgid "Cloud setup is not finished, so your prompt was not sent. It is still in the composer."
+msgstr "De cloudconfiguratie is niet voltooid, dus je prompt is niet verstuurd. Hij staat nog in het invoerveld."
+
 msgid "Cloud usage"
 msgstr "Cloudgebruik"
 
@@ -5128,12 +5159,6 @@ msgstr "Het cloudgebruik voor deze periode is op. Een eigenaar kan meer kopen in
 
 msgid "Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing."
 msgstr "Het cloudgebruik voor deze periode is op. Een eigenaar kan overstappen op Team of Ultra in Instellingen, Facturering."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can buy more to keep it running."
-msgstr "Het cloudgebruik voor deze periode is op. Deze workspace stopt over 10 minuten. Een eigenaar kan meer kopen om hem te laten doordraaien."
-
-msgid "Cloud usage is used up for this period. This workspace stops in 10 minutes. An owner can upgrade to Team or Ultra to keep it running."
-msgstr "Het cloudgebruik voor deze periode is op. Deze workspace stopt over 10 minuten. Een eigenaar kan upgraden naar Team of Ultra om hem te laten doordraaien."
 
 msgid "Cloud usage is used up for this period. Workspaces cannot start."
 msgstr "Het cloudgebruik voor deze periode is op. Workspaces kunnen niet starten."
@@ -5152,6 +5177,9 @@ msgstr "Cloudwerkruimte: geheugen vol"
 
 msgid "Cloud workspace: under heavy load"
 msgstr "Cloudwerkruimte: zware belasting"
+
+msgid "Cloud workspace: waking"
+msgstr "Cloudwerkruimte: ontwaken"
 
 msgid "Cloud workspaces"
 msgstr "Cloudwerkruimtes"
@@ -5217,6 +5245,9 @@ msgstr "Cloudwerkruimtes openen erop, en de Paradev-configuratie ervan voert de 
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudwerkruimtes draaien elke agent op een eigen account. Voeg de agents toe die je gebruikt. Je kunt er later meer toevoegen in Instellingen → Agents."
+
+msgid "Cloud workspaces use the default key."
+msgstr "Cloudwerkruimtes gebruiken de standaardsleutel."
 
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloudwerkruimtes gebruiken dit account wanneer ze {agentLabel} draaien."
@@ -5530,6 +5561,12 @@ msgstr "Conflicten met {0}"
 msgid "Connect"
 msgstr "Verbinden"
 
+msgid "Connect {account}"
+msgstr "{account} verbinden"
+
+msgid "Connect {displayName}"
+msgstr "{displayName} verbinden"
+
 msgid "Connect {name}"
 msgstr "{name} verbinden"
 
@@ -5623,6 +5660,9 @@ msgstr "Verbind je {pluginLabel}-account en laad deze pagina daarna opnieuw."
 msgid "Connect your AWS Marketplace subscription"
 msgstr "Je AWS Marketplace-abonnement koppelen"
 
+msgid "Connect your GitHub account"
+msgstr "Koppel je GitHub-account"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.pluginSourceNeedsGithub"
 msgstr "Koppel je GitHub-account om een repository toe te voegen; synchronisaties lezen hem met jouw account"
@@ -5705,9 +5745,6 @@ msgstr "Verbinden met {deviceName}…"
 msgid "Connecting to the desktop…"
 msgstr "Verbinden met het bureaublad…"
 
-msgid "Connecting to the workspace"
-msgstr "Verbinden met de werkruimte"
-
 msgid "Connecting…"
 msgstr "Verbinden…"
 
@@ -5775,6 +5812,9 @@ msgstr "Contact met support"
 msgid "Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas."
 msgstr "Neem contact op met het team van {companyName} voor vragen, feedback of supportverzoeken. Stuur een bericht via deze pagina, of open een GitHub-issue voor bugs en ideeën."
 
+msgid "Contact us"
+msgstr "Neem contact op"
+
 msgid "Contact Us"
 msgstr "Contact opnemen"
 
@@ -5834,6 +5874,9 @@ msgstr "Doorgaan met GitHub"
 
 msgid "Continue with Google"
 msgstr "Doorgaan met Google"
+
+msgid "Continued"
+msgstr "Hervat"
 
 msgid "Continuing an agent session requires a pinned workspace"
 msgstr "Een agentsessie voortzetten vereist een vastgezette workspace"
@@ -5931,6 +5974,9 @@ msgstr "Code kopiëren"
 
 msgid "Copy code and open"
 msgstr "Code kopiëren en openen"
+
+msgid "Copy code and open sign-in page"
+msgstr "Code kopiëren en inlogpagina openen"
 
 msgid "Copy command"
 msgstr "Commando kopiëren"
@@ -6183,6 +6229,9 @@ msgstr "Kan map niet uitlezen"
 msgid "Could not load agents from {0}"
 msgstr "Kan agents van {0} niet laden"
 
+msgid "Could not load billing."
+msgstr "Facturering kon niet worden geladen."
+
 msgid "Could not load environments"
 msgstr "Kan omgevingen niet laden"
 
@@ -6212,6 +6261,9 @@ msgstr "Kan dit bestand niet laden."
 
 msgid "Could not load this pull request."
 msgstr "Kan deze pull request niet laden."
+
+msgid "Could not load your agent accounts."
+msgstr "Je agentaccounts konden niet worden geladen."
 
 msgid "Could not load your machines"
 msgstr "Kan je machines niet laden"
@@ -6733,6 +6785,9 @@ msgstr "Kan designfeedback niet klaarzetten"
 msgid "Couldn't stage file"
 msgstr "Kan bestand niet stagen"
 
+msgid "Couldn't start {agentLabel}"
+msgstr "Kan {agentLabel} niet starten"
+
 msgid "Couldn't start a new agent session"
 msgstr "Kan geen nieuwe agentsessie starten"
 
@@ -6940,6 +6995,9 @@ msgstr "Project maken…"
 msgid "Create pull request"
 msgstr "Pull request aanmaken"
 
+msgid "Create section"
+msgstr "Sectie maken"
+
 msgid "Create stack"
 msgstr "Stack maken"
 
@@ -7088,9 +7146,6 @@ msgctxt "Paradev tool"
 msgid "Creating project"
 msgstr "Project aanmaken"
 
-msgid "Creating sandbox"
-msgstr "Sandbox aanmaken"
-
 msgid "Creating session"
 msgstr "Sessie aanmaken"
 
@@ -7141,6 +7196,9 @@ msgstr "Inloggegevens blijven op de server"
 
 msgid "Credit balance"
 msgstr "Tegoedsaldo"
+
+msgid "Credit purchase"
+msgstr "Tegoedaankoop"
 
 msgid "Credits"
 msgstr "Tegoed"
@@ -7286,9 +7344,6 @@ msgstr "Dag"
 
 msgid "Day One"
 msgstr "Dag één"
-
-msgid "Days are in Pacific time."
-msgstr "Dagen zijn in Pacific-tijd."
 
 msgid "days running three agents at once"
 msgstr "dagen met drie agents tegelijk"
@@ -7913,6 +7968,9 @@ msgstr "GitHub loskoppelen?"
 msgid "Disconnect Google?"
 msgstr "Google loskoppelen?"
 
+msgid "Disconnect it any time in Plugins."
+msgstr "Je kunt de verbinding altijd verbreken in Plug-ins."
+
 msgid "Disconnect Linear?"
 msgstr "Linear loskoppelen?"
 
@@ -8154,6 +8212,9 @@ msgstr "Downloaden van Apple vereist een Apple ID. De installatie kan ongeveer 2
 msgctxt "Paradev tool"
 msgid "Downloading page"
 msgstr "Pagina downloaden"
+
+msgid "Downloading update"
+msgstr "Update wordt gedownload"
 
 msgid "Downloading..."
 msgstr "Downloaden..."
@@ -8539,11 +8600,11 @@ msgstr "Voer een bedrag in van {minimum} tot {maximum}."
 msgid "Enter new value"
 msgstr "Nieuwe waarde invoeren"
 
+msgid "Enter this code on the ChatGPT sign-in page:"
+msgstr "Voer deze code in op de inlogpagina van ChatGPT:"
+
 msgid "Enter this code on the page we opened:"
 msgstr "Voer deze code in op de pagina die we hebben geopend:"
-
-msgid "Enter this code when it asks for one:"
-msgstr "Voer deze code in wanneer erom wordt gevraagd:"
 
 msgid "Enter URL or search..."
 msgstr "Voer URL of zoekterm in..."
@@ -9539,6 +9600,9 @@ msgstr "Finder"
 msgid "Finish review"
 msgstr "Review afronden"
 
+msgid "Finish signing in to {account} in your browser. The agent picks up by itself once you're done."
+msgstr "Rond het aanmelden bij {account} af in je browser. Daarna gaat de agent vanzelf verder."
+
 msgid "Finish signing in to {agentLabel} in your browser"
 msgstr "Rond het inloggen bij {agentLabel} af in je browser"
 
@@ -9807,6 +9871,9 @@ msgctxt "port forwarding"
 msgid "Forward"
 msgstr "Doorsturen"
 
+msgid "Forward ports to this computer"
+msgstr "Poorten doorsturen naar deze computer"
+
 msgid "Found 12 tooltip call sites"
 msgstr "12 tooltip-aanroepplekken gevonden"
 
@@ -9961,6 +10028,9 @@ msgstr "{0} ophalen"
 
 msgid "Get {plan}"
 msgstr "{plan} nemen"
+
+msgid "Get a key"
+msgstr "Sleutel ophalen"
 
 msgid "Get extensions"
 msgstr "Extensies toevoegen"
@@ -10234,6 +10304,9 @@ msgstr "Groepsnaam"
 msgid "Group new branches under a folder."
 msgstr "Groepeer nieuwe branches onder een map."
 
+msgid "Group projects however you like"
+msgstr "Groepeer projecten zoals je wilt"
+
 msgid "Grouping"
 msgstr "Groepering"
 
@@ -10393,6 +10466,9 @@ msgstr "Opgeloste verbergen ({resolvedCount})"
 
 msgid "Hide resolved comments"
 msgstr "Opgeloste reacties verbergen"
+
+msgid "Hide terminal"
+msgstr "Terminal verbergen"
 
 msgid "Hide text"
 msgstr "Tekst verbergen"
@@ -10686,8 +10762,8 @@ msgstr "Inactief · branch gepusht"
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Als `paradev` niet wordt gevonden, voer dan hetzelfde commando uit met `superset`: dat is dezelfde CLI onder zijn vroegere naam."
 
-msgid "If the browser does not open, use the link in the terminal below."
-msgstr "Als de browser niet opent, gebruik dan de link in de terminal hieronder."
+msgid "If ChatGPT says device code sign-in is off, turn it on in ChatGPT settings and start again."
+msgstr "Als ChatGPT meldt dat inloggen met apparaatcode uit staat, zet het aan in de ChatGPT-instellingen en begin opnieuw."
 
 msgid "If you choose to move, save your branches and export the data you want to keep. Exports do not import Conductor chats into {companyName}."
 msgstr "Als je overstapt, sla je branches op en exporteer de gegevens die je wilt bewaren. Exports importeren geen Conductor-chats in {companyName}."
@@ -11007,6 +11083,9 @@ msgstr "{0} inspecteren"
 msgid "Install"
 msgstr "Installeren"
 
+msgid "Install {displayName}"
+msgstr "{displayName} installeren"
+
 msgid "Install {pluginLabel}?"
 msgstr "{pluginLabel} installeren?"
 
@@ -11018,6 +11097,9 @@ msgstr "Installeren en herstarten"
 
 msgid "Install a plugin in the Paradev app and every agent can use it."
 msgstr "Installeer een plugin in de Paradev-app en elke agent kan hem gebruiken."
+
+msgid "Install and connect"
+msgstr "Installeren en verbinden"
 
 msgid "Install Command Line Tools"
 msgstr "Command Line Tools installeren"
@@ -11064,6 +11146,9 @@ msgstr "Installeer de desktop-app"
 msgid "Install the Paradev GitHub App on each GitHub organization or account whose repositories you want to connect."
 msgstr "Installeer de Paradev GitHub-app op elke GitHub-organisatie of elk account waarvan je de repositories wilt koppelen."
 
+msgid "Install the update. Sessions keep running"
+msgstr "Installeer de update. Sessies blijven actief"
+
 msgid "Install them in any coding agent:"
 msgstr "Installeer ze in elke codeeragent:"
 
@@ -11107,6 +11192,12 @@ msgstr "Geïnstalleerde plugins komen uit {name}: {plugins}. Verwijder ze eerst.
 
 msgid "Installed via"
 msgstr "Geïnstalleerd via"
+
+msgid "Installing"
+msgstr "Installeren"
+
+msgid "Installing {displayName}"
+msgstr "{displayName} installeren…"
 
 msgid "Installing..."
 msgstr "Installeren..."
@@ -12415,6 +12506,9 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
+msgid "Make {accountLabel} the default?"
+msgstr "{accountLabel} als standaard instellen?"
+
 msgid "Make all panes equal size"
 msgstr "Alle panelen even groot maken"
 
@@ -13225,6 +13319,9 @@ msgstr "Nieuw"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Nieuwe {providerLabel}-agents gebruiken {accountLabel}."
 
+msgid "New {providerLabel} agents will use this account."
+msgstr "Nieuwe {providerLabel}-agents gebruiken dit account."
+
 msgid "New agent"
 msgstr "Nieuwe agent"
 
@@ -13311,6 +13408,12 @@ msgstr "Nieuw project"
 
 msgid "New push to branch"
 msgstr "Nieuwe push naar branch"
+
+msgid "New section"
+msgstr "Nieuwe sectie"
+
+msgid "New section…"
+msgstr "Nieuwe sectie…"
 
 msgid "New session"
 msgstr "Nieuwe sessie"
@@ -13903,6 +14006,9 @@ msgstr "Geen plugins gevonden voor \"{0}\""
 msgid "No plugins yet. Add a repository to sync them."
 msgstr "Nog geen plugins. Voeg een repository toe om ze te synchroniseren."
 
+msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
+msgstr "Nog geen poorten. Start een server in een terminal in deze werkruimte en klik daarna bij de poort op Doorsturen om hem op deze computer te openen."
+
 msgid "No posts yet."
 msgstr "Nog geen berichten."
 
@@ -14340,9 +14446,6 @@ msgstr "Er staat niets op {pathname}."
 msgid "Nothing needs a retry"
 msgstr "Niets hoeft opnieuw te worden geprobeerd"
 
-msgid "Nothing needs you right now"
-msgstr "Er wacht nu niets op je"
-
 msgid "Nothing published in the last 30 days yet. Your rank appears once usage from this machine syncs, publishing as <0>{handle}</0>."
 msgstr "Nog niets gepubliceerd in de laatste 30 dagen. Je positie verschijnt zodra het gebruik van deze machine is gesynchroniseerd, gepubliceerd als <0>{handle}</0>."
 
@@ -14423,11 +14526,11 @@ msgstr "van {total}"
 msgid "of {total} F3 and F4 gates"
 msgstr "van {total} F3- en F4-drempels"
 
-msgid "of all tokens"
-msgstr "van alle tokens"
-
 msgid "of calls on people's own accounts"
 msgstr "van de aanroepen op eigen accounts van mensen"
+
+msgid "of input tokens"
+msgstr "van de invoertokens"
 
 msgid "Off"
 msgstr "Uit"
@@ -14783,6 +14886,9 @@ msgstr "Open een pull request om reviewstatus, checks en opmerkingen te zien."
 
 msgid "Open actions menu"
 msgstr "Actiemenu openen"
+
+msgid "Open again"
+msgstr "Opnieuw openen"
 
 msgid "Open agents in chat"
 msgstr "Agents openen in chat"
@@ -15142,9 +15248,6 @@ msgstr "Terminals openen en agents prompts geven"
 msgid "Open the Changes pane in a new tab, or focus the existing one"
 msgstr "Opent het wijzigingenpaneel in een nieuw tabblad, of focust het bestaande"
 
-msgid "Open the ChatGPT sign-in page."
-msgstr "Open de inlogpagina van ChatGPT."
-
 msgid "Open the Dev's chat"
 msgstr "Chat van de Dev openen"
 
@@ -15269,6 +15372,9 @@ msgstr "Optioneel. Helpt ons te zien wat werkt."
 
 msgid "Options"
 msgstr "Opties"
+
+msgid "Options for {groupName}"
+msgstr "Opties voor {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "of plak de inhoud van een .env in het veld Sleutel"
@@ -17230,6 +17336,12 @@ msgstr "Aanbevolen formaat 256×256."
 msgid "Reconnect"
 msgstr "Opnieuw verbinden"
 
+msgid "Reconnect {account}"
+msgstr "{account} opnieuw verbinden"
+
+msgid "Reconnect {displayName}"
+msgstr "{displayName} opnieuw verbinden"
+
 msgid "Reconnect {name}"
 msgstr "{name} opnieuw verbinden"
 
@@ -17461,6 +17573,9 @@ msgstr "Bijlage verwijderen"
 msgid "Remove filter"
 msgstr "Filter verwijderen"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Verwijderen uit {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Verwijderen uit favorieten"
 
@@ -17484,6 +17599,9 @@ msgstr "Icoon verwijderen"
 
 msgid "Remove image"
 msgstr "Afbeelding verwijderen"
+
+msgid "Remove it any time in Plugins."
+msgstr "Je kunt het altijd verwijderen in Plug-ins."
 
 msgid "Remove link"
 msgstr "Link verwijderen"
@@ -17520,6 +17638,9 @@ msgstr "Repository verwijderen"
 
 msgid "Remove script"
 msgstr "Script verwijderen"
+
+msgid "Remove section"
+msgstr "Sectie verwijderen"
 
 msgid "Remove team member?"
 msgstr "Teamlid verwijderen?"
@@ -17627,6 +17748,9 @@ msgstr "Host hernoemen"
 msgid "Rename page"
 msgstr "Pagina hernoemen"
 
+msgid "Rename section"
+msgstr "Sectie hernoemen"
+
 msgid "Rename session"
 msgstr "Sessienaam wijzigen"
 
@@ -17657,9 +17781,9 @@ msgstr "Weergavestijl voor markdown-bestanden. Tufte gebruikt elegante schreefty
 msgid "Renders a registered hotkey inside dropdown/menubar items"
 msgstr "Toont een geregistreerde sneltoets in dropdown-/menubalkitems"
 
-#. placeholder {0}: formatDate(periodEnd)
-msgid "Renews {0}."
-msgstr "Verlengt {0}."
+#. placeholder {0}: unbrokenDate(periodEnd)
+msgid "Renews on {0}"
+msgstr "Verlengt op {0}"
 
 msgid "Reopen"
 msgstr "Heropenen"
@@ -17930,26 +18054,17 @@ msgstr "Alle terminals herstarten?"
 msgid "Restart and close sessions"
 msgstr "Herstarten en sessies sluiten"
 
-msgid "Restart and resume"
-msgstr "Herstarten en hervatten"
-
 msgid "Restart Browser"
 msgstr "Browser herstarten"
 
 msgid "Restart host service"
 msgstr "Hostservice herstarten"
 
-msgid "Restart now to move them to {accountLabel}; each session picks its conversation back up where it left off."
-msgstr "Herstart ze nu om ze naar {accountLabel} te verplaatsen; elke sessie pakt het gesprek op waar het gebleven was."
-
 msgid "Restart onboarding"
 msgstr "Onboarding opnieuw starten"
 
 msgid "Restart Paradev to apply"
 msgstr "Start Paradev opnieuw om toe te passen"
-
-msgid "Restart running {providerLabel} agents?"
-msgstr "Draaiende {providerLabel}-agents herstarten?"
 
 msgid "Restart terminal daemon?"
 msgstr "Terminal-daemon herstarten?"
@@ -18439,6 +18554,9 @@ msgstr "Draai volgens schema of bij gebeurtenissen, op aanvraag, pauzeer, hervat
 msgid "Run on any machine"
 msgstr "Op elke machine"
 
+msgid "Run on this computer"
+msgstr "Op deze computer uitvoeren"
+
 msgid "Run parallel coding agents with Paradev"
 msgstr "Voer parallelle coding agents uit met Paradev"
 
@@ -18585,6 +18703,9 @@ msgstr "Alles opslaan"
 
 msgid "Save and continue"
 msgstr "Opslaan en doorgaan"
+
+msgid "Save and send"
+msgstr "Opslaan en versturen"
 
 msgid "Save as environment"
 msgstr "Opslaan als omgeving"
@@ -18982,6 +19103,10 @@ msgstr "Chatsessies doorzocht"
 msgid "Searched for tooltip overrides"
 msgstr "Gezocht naar tooltip-overrides"
 
+msgctxt "Paradev tool"
+msgid "Searched plugins"
+msgstr "Plug-ins doorzocht"
+
 msgctxt "shell intent"
 msgid "Searching"
 msgstr "Zoeken"
@@ -18993,11 +19118,18 @@ msgstr "Chatsessies doorzoeken"
 msgid "Searching for Kbd usages"
 msgstr "Zoeken naar Kbd-gebruik"
 
+msgctxt "Paradev tool"
+msgid "Searching plugins"
+msgstr "Plug-ins doorzoeken"
+
 msgid "Secondary"
 msgstr "Secundair"
 
 msgid "Secret Shift Lead"
 msgstr "Geheime Ploegleider"
+
+msgid "Section"
+msgstr "Sectie"
 
 msgid "Section name"
 msgstr "Sectienaam"
@@ -19240,9 +19372,6 @@ msgstr "Zelf gehost"
 msgid "Send"
 msgstr "Versturen"
 
-msgid "Send a message to start this chat."
-msgstr "Stuur een bericht om deze chat te starten."
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Stuur een uitnodiging om lid te worden van {organizationName}. Verloopt na 48 uur."
 
@@ -19407,6 +19536,10 @@ msgstr "Sessie beëindigd"
 
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Sessie beëindigd. Druk op Enter om een nieuwe shell te starten."
+
+msgctxt "cloud workspace boot"
+msgid "Session limit"
+msgstr "Sessielimiet"
 
 msgid "Session name"
 msgstr "Sessienaam"
@@ -20014,6 +20147,9 @@ msgstr "Inloggen mislukt"
 msgid "Sign-in failed ({reason}). Please try again."
 msgstr "Inloggen mislukt ({reason}). Probeer het opnieuw."
 
+msgid "Sign-in rejected"
+msgstr "Aanmelding geweigerd"
+
 msgid "Sign-up completion"
 msgstr "Voltooiingsgraad aanmeldingen"
 
@@ -20040,6 +20176,12 @@ msgstr "Ingelogd als <0>{userName}</0>"
 
 msgid "Signed in on this machine only. Add the account to use it in cloud workspaces."
 msgstr "Alleen op deze computer aangemeld. Voeg het account toe om het in cloudwerkruimtes te gebruiken."
+
+msgid "signed in through Paradev as {account}"
+msgstr "ingelogd via Paradev als {account}"
+
+msgid "Signed in through Paradev as {account}"
+msgstr "Ingelogd via Paradev als {account}"
 
 msgid "Signed in, but {label} did not restart."
 msgstr "Ingelogd, maar {label} is niet opnieuw gestart."
@@ -20546,8 +20688,14 @@ msgstr "Start een nieuwe agentsessie met de recente context van deze terminal. D
 msgid "Start a new chat"
 msgstr "Nieuwe chat starten"
 
+msgid "Start a new workspace from {branch}"
+msgstr "Nieuwe werkruimte starten vanaf {branch}"
+
 msgid "Start a session"
 msgstr "Sessie starten"
+
+msgid "Start again"
+msgstr "Opnieuw beginnen"
 
 msgid "Start agent"
 msgstr "Agent starten"
@@ -20668,9 +20816,6 @@ msgstr "Werkruimte starten"
 msgid "Starting up. This should only take a moment."
 msgstr "Bezig met starten. Dit duurt maar even."
 
-msgid "Starting workspace"
-msgstr "Werkruimte starten"
-
 msgid "Starting…"
 msgstr "Starten…"
 
@@ -20735,9 +20880,6 @@ msgstr "De host is nog steeds onbereikbaar."
 
 msgid "Still trying. If it keeps failing, archive it and create a new one."
 msgstr "We blijven het proberen. Als het blijft mislukken, archiveer deze en maak een nieuwe aan."
-
-msgid "Still waking up…"
-msgstr "Wordt nog gewekt…"
 
 msgid "Still working — large repos can take a few minutes. You can leave; the workspace will appear on Home when it's ready."
 msgstr "Nog bezig — grote repo's kunnen een paar minuten duren. Je kunt weggaan; de werkruimte verschijnt op Home zodra die klaar is."
@@ -21057,9 +21199,12 @@ msgstr "Van werkruimte wisselen"
 msgid "Switch Workspace"
 msgstr "Van werkruimte wisselen"
 
-#. placeholder {0}: formatDate(switchAt)
-msgid "Switches to {nextPlanName} on {0}."
-msgstr "Gaat op {0} over naar {nextPlanName}."
+msgid "Switched to this computer. Press send to run your prompt here."
+msgstr "Overgeschakeld naar deze computer. Druk op Versturen om je prompt hier uit te voeren."
+
+#. placeholder {0}: unbrokenDate(switchAt)
+msgid "Switches to {nextPlanName} on {0}"
+msgstr "Gaat op {0} over naar {nextPlanName}"
 
 msgid "Switching…"
 msgstr "Overschakelen…"
@@ -21430,6 +21575,9 @@ msgstr "Dat endpoint is niet toegestaan."
 msgid "That handle is taken."
 msgstr "Die handle is al bezet."
 
+msgid "That host id is reserved for cloud workspaces."
+msgstr "Deze host-ID is gereserveerd voor cloudwerkruimtes."
+
 msgid "That invitation is no longer pending"
 msgstr "Die uitnodiging staat niet meer open"
 
@@ -21461,6 +21609,15 @@ msgstr "de actieve organisatie"
 msgid "The address is unreachable"
 msgstr "Het adres is onbereikbaar"
 
+msgid "The agent can do this with {displayName}. Install it and connect your {account} account."
+msgstr "De agent kan dit doen met {displayName}. Installeer het en verbind je {account}-account."
+
+msgid "The agent can do this with {displayName}. Install it to continue."
+msgstr "De agent kan dit doen met {displayName}. Installeer het om door te gaan."
+
+msgid "The agent can use {displayName} now."
+msgstr "De agent kan {displayName} nu gebruiken."
+
 msgid "The agent clicks and types in the same pane to test the change. You watch it happen."
 msgstr "De agent klikt en typt in hetzelfde paneel om de wijziging te testen. Jij kijkt mee."
 
@@ -21476,8 +21633,17 @@ msgstr "De agent is uitgelogd"
 msgid "The agent lost this conversation"
 msgstr "De agent is dit gesprek kwijt"
 
+msgid "The agent needs your {account} account for this request."
+msgstr "De agent heeft je {account}-account nodig voor dit verzoek."
+
+msgid "The agent needs your {account} account to use {displayName} for this request."
+msgstr "De agent heeft je {account}-account nodig om {displayName} voor dit verzoek te gebruiken."
+
 msgid "The agent owns a task from ticket to diff. The human reviews the result, not the keystrokes. Attention shifts from writing code to specifying work and judging it. One engineer runs several agents at once in isolated workspaces."
 msgstr "De agent bezit een taak van ticket tot diff. De mens reviewt het resultaat, niet de toetsaanslagen. De aandacht verschuift van code schrijven naar werk specificeren en beoordelen. Eén engineer laat meerdere agents tegelijk draaien in geïsoleerde werkruimtes."
+
+msgid "The agent picked up where it stopped."
+msgstr "De agent ging verder waar hij stopte."
 
 msgid "The agent picks up where the last run left off"
 msgstr "De agent gaat verder waar de laatste run stopte"
@@ -21689,6 +21855,9 @@ msgstr "De host is online. Kies hem wanneer je een werkruimte aanmaakt."
 
 msgid "The host reported a failed update."
 msgstr "De host meldde een mislukte update."
+
+msgid "The host service on this computer is not running."
+msgstr "De hostservice op deze computer draait niet."
 
 msgid "The host service restarts once the download is verified. Terminals reconnect on their own; the previous build is kept until the new one answers."
 msgstr "De hostservice start opnieuw zodra de download is geverifieerd. Terminals verbinden vanzelf opnieuw; de vorige build blijft bewaard tot de nieuwe antwoordt."
@@ -22110,12 +22279,6 @@ msgstr "Hiermee sluit je de geselecteerde werkruimtes en hun terminals. De besta
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Hiermee sluit je de werkruimte en de bijbehorende terminals. De bestanden, branches en andere werkruimtes van het project blijven ongewijzigd."
 
-msgid "This cloud workspace can't start"
-msgstr "Deze cloudwerkruimte kan niet starten"
-
-msgid "This cloud workspace is waking up, which can take up to 30 seconds after it has been idle."
-msgstr "Deze cloudwerkruimte wordt gewekt. Na inactiviteit kan dat tot 30 seconden duren."
-
 msgid "This config has settings this version of Paradev can't show, so it can't be edited here. Update Paradev, or change it with superset environments update."
 msgstr "Deze configuratie bevat instellingen die deze versie van Paradev niet kan tonen, dus je kunt hem hier niet bewerken. Werk Paradev bij of wijzig hem met superset environments update."
 
@@ -22476,6 +22639,9 @@ msgstr "Hiermee worden alle niet-gestagede wijzigingen teruggedraaid en niet-get
 msgid "This will unstage and revert all staged changes. Staged new files will be deleted. This cannot be undone."
 msgstr "Hiermee worden alle gestagede wijzigingen ge-unstaged en teruggedraaid. Gestagede nieuwe bestanden worden verwijderd. Dit kan niet ongedaan worden gemaakt."
 
+msgid "This window updates when you approve."
+msgstr "Dit venster wordt bijgewerkt zodra je goedkeurt."
+
 msgid "This workspace"
 msgstr "Deze werkruimte"
 
@@ -22499,6 +22665,9 @@ msgstr "Deze werkruimte is verplaatst"
 
 msgid "This workspace record still exists, but its worktree folder is no longer on this host. Terminals and file actions are unavailable."
 msgstr "Dit werkruimterecord bestaat nog, maar de worktree-map staat niet meer op deze host. Terminals en bestandsacties zijn niet beschikbaar."
+
+msgid "This workspace's files could not be kept, so it can't start again."
+msgstr "De bestanden van deze werkruimte konden niet worden bewaard, dus hij kan niet opnieuw starten."
 
 msgid "This workspace's host can't undo file changes yet."
 msgstr "De host van deze werkruimte kan bestandswijzigingen nog niet ongedaan maken."
@@ -22885,11 +23054,11 @@ msgstr "Uitzetten"
 msgid "Turn on “Allow remote access to this device via relay”"
 msgstr "Zet “Externe toegang tot dit apparaat via de relay toestaan” aan"
 
+msgid "Turn on {displayName}"
+msgstr "{displayName} aanzetten"
+
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Zet Design aan en klik op het deel van de pagina dat je wilt wijzigen."
-
-msgid "Turn on device code sign-in for Codex."
-msgstr "Zet aanmelden met apparaatcode aan voor Codex."
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Zet Slack-gesprekken om in taken, laat agents draaien vanuit je werkruimte en houd teamgenoten op de hoogte waar het werk begint."
@@ -22899,6 +23068,12 @@ msgstr "maak van de onboarding-bevindingen een pagina"
 
 msgid "Turned off because its files changed"
 msgstr "Uitgeschakeld omdat de bestanden zijn gewijzigd"
+
+msgid "Turning on"
+msgstr "Aanzetten"
+
+msgid "Turning on {displayName}"
+msgstr "{displayName} aanzetten…"
 
 msgctxt "compare page type"
 msgid "Tutorial"
@@ -23251,6 +23426,9 @@ msgstr "Daemon bijwerken"
 msgid "Update Error"
 msgstr "Updatefout"
 
+msgid "Update failed"
+msgstr "Update mislukt"
+
 msgid "Update host service"
 msgstr "Hostservice bijwerken"
 
@@ -23461,6 +23639,9 @@ msgstr "Gebruik: /{name} {hint}"
 #. placeholder {0}: search.trim()
 msgid "Use “{0}”"
 msgstr "“{0}” gebruiken"
+
+msgid "Use {builtInAgentLabel} instead"
+msgstr "In plaats daarvan {builtInAgentLabel} gebruiken"
 
 msgid "Use a workspace-relative path or an absolute folder."
 msgstr "Gebruik een pad relatief aan de werkruimte of een absolute map."
@@ -23806,6 +23987,9 @@ msgstr "{0}% van de laatste minuut gewacht op de CPU"
 msgid "waiting for {0} and {1}…"
 msgstr "wachten op {0} en {1}…"
 
+msgid "Waiting for {account}"
+msgstr "Wachten op {account}"
+
 msgid "Waiting for {name}…"
 msgstr "Wachten op {name}…"
 
@@ -23844,8 +24028,8 @@ msgstr "Wachten op terminaluitvoer"
 msgid "Waiting for the subagent's first message…"
 msgstr "Wachten op het eerste bericht van de subagent…"
 
-msgid "Waiting for you to approve. Keep this window open."
-msgstr "Wachten op je goedkeuring. Houd dit venster open."
+msgid "Waiting for you to approve in the browser."
+msgstr "Wachten tot je goedkeurt in de browser."
 
 msgid "Waiting for you to finish in the browser…"
 msgstr "Wachten tot je klaar bent in de browser…"
@@ -23858,9 +24042,6 @@ msgstr "Wacht op je invoer"
 
 msgid "Waiting on background work"
 msgstr "Wacht op achtergrondwerk"
-
-msgid "Waking up workspace"
-msgstr "Werkruimte wordt gewekt"
 
 msgid "Waking up…"
 msgstr "Wordt wakker…"
@@ -24349,6 +24530,9 @@ msgstr "Werkruimtedetails"
 msgid "Workspace details in Orca, like pins, comments and linked issues"
 msgstr "Werkruimtegegevens in Orca, zoals pins, opmerkingen en gekoppelde issues"
 
+msgid "Workspace files are gone"
+msgstr "De bestanden van de werkruimte zijn weg"
+
 msgid "Workspace ID copied"
 msgstr "Werkruimte-ID gekopieerd"
 
@@ -24632,6 +24816,9 @@ msgstr "Je kunt geen project toevoegen totdat Git is geïnstalleerd. De volgende
 msgid "You cannot leave the organization as the only owner"
 msgstr "Je kunt de organisatie niet verlaten als enige eigenaar"
 
+msgid "You changed the prompt, so it was not sent. Press send again."
+msgstr "Je hebt de prompt gewijzigd, dus hij is niet verzonden. Druk nogmaals op verzenden."
+
 msgid "You control the access"
 msgstr "Jij bepaalt de toegang"
 
@@ -24728,6 +24915,9 @@ msgstr "Je bent uitgenodigd voor {organization}"
 
 msgid "you@example.com"
 msgstr "you@example.com"
+
+msgid "Your {account} connection expired. Reconnect it so the agent can keep going."
+msgstr "Je {account}-verbinding is verlopen. Verbind opnieuw zodat de agent verder kan."
 
 msgid "Your account can be connected later in Settings → Connections"
 msgstr "Je kunt je account later verbinden in Instellingen → Verbindingen"
@@ -24860,6 +25050,9 @@ msgstr "Je abonnement gaat op {startDate} over naar {planName}. Vandaag wordt ni
 
 msgid "Your prompt"
 msgstr "Je prompt"
+
+msgid "Your prompt is sent when you finish."
+msgstr "Je prompt wordt verstuurd zodra je klaar bent."
 
 msgid "Your rank"
 msgstr "Je positie"

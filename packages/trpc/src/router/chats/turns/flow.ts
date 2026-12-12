@@ -39,22 +39,22 @@ export async function runTurnFlow(
 	turnId: string,
 	flow: TurnFlow,
 ): Promise<TurnOutcome> {
+	// Called unbound: a workflow step called as a method has its `this` serialized as an argument.
+	const { claim, wake, start, isSettled, finish, untilFree, untilSettled } =
+		flow;
 	for (;;) {
-		const claimed = await flow.claim(turnId);
+		const claimed = await claim(turnId);
 		if (claimed.kind === "done") return claimed.outcome;
 		if (claimed.kind === "run") break;
-		await flow.untilFree(FREE_RECHECK_MS);
+		await untilFree(FREE_RECHECK_MS);
 	}
-	if (!(await flow.wake(turnId)) || !(await flow.start(turnId))) {
-		return flow.finish(turnId, { timedOut: false });
+	if (!(await wake(turnId)) || !(await start(turnId))) {
+		return finish(turnId, { timedOut: false });
 	}
 	for (let waited = 0; waited < TURN_MAX_MS; waited += SETTLED_RECHECK_MS) {
-		if (
-			(await flow.untilSettled(SETTLED_RECHECK_MS)) ||
-			(await flow.isSettled(turnId))
-		) {
-			return flow.finish(turnId, { timedOut: false });
+		if ((await untilSettled(SETTLED_RECHECK_MS)) || (await isSettled(turnId))) {
+			return finish(turnId, { timedOut: false });
 		}
 	}
-	return flow.finish(turnId, { timedOut: true });
+	return finish(turnId, { timedOut: true });
 }

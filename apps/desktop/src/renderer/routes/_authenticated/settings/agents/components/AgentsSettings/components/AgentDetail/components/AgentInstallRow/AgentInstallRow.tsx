@@ -29,7 +29,10 @@ export function AgentInstallRow({ agent }: AgentInstallRowProps) {
 	);
 	const data = status.data;
 	const installed = data?.installed === true;
-	const { signedIn, account } = useAgentSignInState(agent, installed);
+	const { signedIn, account, viaRouter } = useAgentSignInState(
+		agent,
+		installed,
+	);
 	const ownedByApp = data?.source === "paradev";
 
 	const version = data?.version;
@@ -42,9 +45,11 @@ export function AgentInstallRow({ agent }: AgentInstallRowProps) {
 		if (signedIn !== null) {
 			parts.push(
 				signedIn
-					? account
-						? t`signed in as ${account}`
-						: t`signed in`
+					? viaRouter
+						? t`signed in through Paradev as ${account}`
+						: account
+							? t`signed in as ${account}`
+							: t`signed in`
 					: t`not signed in`,
 			);
 		}

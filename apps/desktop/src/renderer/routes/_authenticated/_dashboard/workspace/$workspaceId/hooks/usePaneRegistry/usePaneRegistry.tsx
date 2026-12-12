@@ -862,7 +862,9 @@ export function usePaneRegistry({
 									t({
 										message: "Desktop",
 									}),
-								renderPane: () => <DesktopPane desktopUrl={desktopUrl} />,
+								renderPane: () => (
+									<DesktopPane key={desktopUrl} desktopUrl={desktopUrl} />
+								),
 							},
 						}
 					: {}),

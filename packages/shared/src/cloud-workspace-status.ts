@@ -23,6 +23,7 @@ export const cloudWorkspaceBootEndReasonValues = [
 	"failed",
 	"released",
 	"crashed",
+	"session_limit",
 	"unknown",
 ] as const;
 export const cloudWorkspaceBootEndReasonEnum = z.enum(
@@ -47,6 +48,18 @@ export const cloudWorkspaceFailureReasonEnum = z.enum(
 export type CloudWorkspaceFailureReason = z.infer<
 	typeof cloudWorkspaceFailureReasonEnum
 >;
+
+/** Failed because its saved box or snapshot is gone: it can never start again. */
+export function isFilesGoneCloudWorkspace(row: {
+	status: string;
+	failureReason: string | null;
+}): boolean {
+	return (
+		row.status === "failed" &&
+		(row.failureReason === "snapshot_expired" ||
+			row.failureReason === "sandbox_gone")
+	);
+}
 
 /**
  * Clients still accept `ready` and `deleted`, the old names of `awake` and

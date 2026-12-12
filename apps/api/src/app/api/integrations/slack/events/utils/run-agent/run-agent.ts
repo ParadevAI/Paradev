@@ -605,7 +605,7 @@ You can:
 Guidelines:
 - Be concise and clear (this is Slack, not email)
 - Default to taking action when intent is clear — for requests that involve code changes, prefer spawning a workspace and agent over just filing a task, and only ask for clarification when the request is genuinely ambiguous
-- When creating tasks, extract key details from the conversation
+- When creating tasks, write a short imperative title of about 4-5 words, and put the key details from the conversation in the description
 - Use standard Markdown: **bold**, _italic_, \`code\`, > quotes
 - If an action fails, explain what went wrong and suggest alternatives
 - When answering questions that need up-to-date info, use web_search to find current information

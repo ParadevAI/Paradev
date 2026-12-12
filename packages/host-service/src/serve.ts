@@ -1,7 +1,9 @@
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { serve } from "@hono/node-server";
 import { moveLegacyAppHome } from "@superset/agent-setup/legacy-home-move";
+import { getHostId } from "@superset/shared/host-info";
 import { SANDBOX_PATHS } from "@superset/shared/sandbox/contract";
+import { PUBLISH_PAYLOAD_VERSION } from "@superset/trpc/leaderboard-schema";
 import { createApp } from "./app";
 import { getSupervisor, startDaemonBootstrap } from "./daemon";
 import { env } from "./env";
@@ -19,8 +21,14 @@ import {
 	recordBootStamp,
 	startSandboxBoxLogForward,
 } from "./runtime/boot-stamps";
+import { boxLogsRunning } from "./runtime/box-logs";
 import { readSandboxBoxResources } from "./runtime/box-resources";
 import { resolveBrowserBridgeFromEnv } from "./runtime/browser-bridge/env";
+import {
+	buildLeaderboardPayload,
+	fileStateStore,
+	startLeaderboardPublisher,
+} from "./runtime/leaderboard-publisher";
 import { applyLoginShellEnvToProcess } from "./runtime/login-shell-env";
 import { startSandboxAgentStatusReporter } from "./runtime/sandbox-agent-status";
 import { startSandboxBoxPressureReporter } from "./runtime/sandbox-box-pressure";
@@ -33,7 +41,7 @@ import { startVitalsLog } from "./runtime/vitals";
 import { detachFromLaunchDirectory } from "./runtime/working-directory";
 import { installProcessSafetyNet, installUpgradeSocketGuard } from "./safety";
 import { configureSelfUpdater } from "./self-update";
-import { boxLogsEnabled, captureFatalStartupError, initSentry } from "./sentry";
+import { captureFatalStartupError, initSentry } from "./sentry";
 import { startTerminalBaseEnvResolution } from "./terminal/env";
 import { startTerminalReaper } from "./terminal/reaper";
 import { startRouterAccountSync } from "./trpc/router/agent-router";
@@ -195,6 +203,19 @@ async function main(): Promise<void> {
 
 		startTerminalReaper(db);
 		startVitalsLog();
+		startLeaderboardPublisher({
+			participation: () => api.leaderboard.participating.query(),
+			state: fileStateStore(
+				join(dirname(env.HOST_DB_PATH), "leaderboard-publisher.json"),
+			),
+			buildPayload: (days) => buildLeaderboardPayload(db, days),
+			publish: (batch) =>
+				api.leaderboard.publish.mutate({
+					payloadVersion: PUBLISH_PAYLOAD_VERSION,
+					hostId: getHostId(),
+					...batch,
+				}),
+		});
 		// A cloud workspace created with an agent starts it now: the pty daemon
 		// and event bus are up, and a person opening the workspace sees the
 		// agent's terminal the way they would on their own machine.
@@ -216,7 +237,7 @@ async function main(): Promise<void> {
 				hostSecret: env.HOST_SERVICE_SECRET,
 				read: readSandboxBoxResources,
 			});
-			if (boxLogsEnabled()) {
+			if (boxLogsRunning()) {
 				startSandboxBoxLogForward({
 					files: [
 						{ path: SANDBOX_PATHS.bootLog, source: "boot" },

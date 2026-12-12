@@ -7,12 +7,13 @@ import {
 	statSync,
 	writeFileSync,
 } from "node:fs";
-import * as Sentry from "@sentry/node";
 import {
+	BOOT_PHASE_FAMILIES,
 	type BootPhase,
 	type BootStamp,
 	parseBootStamps,
 } from "@superset/shared/sandbox/boot-stamps";
+import { type BoxLogEmit, boxLog } from "../box-logs";
 
 export interface SandboxBootReport {
 	/** The current boot's stamps in order, starting at its `boot.start`. */
@@ -64,7 +65,15 @@ const BOX_LOG_CHECK_MS = 5_000;
 
 export type BoxLogSource = "boot" | "memguard" | "desktop";
 
-const MEMGUARD_RANK_LINE = /^\d+ memguard rank /;
+const OWN_LINE: Record<Exclude<BoxLogSource, "boot">, RegExp> = {
+	memguard: /^\d+ memguard (?!rank )/,
+	desktop: /^\d+ desktop /,
+};
+
+/** Phases whose detail names a repository, a branch or a path of the customer. */
+const PRIVATE_DETAIL_PHASE = /^checkout\./;
+
+const OWN_PHASE_FAMILIES = new Set<string>(BOOT_PHASE_FAMILIES);
 
 function readOffsets(path: string | undefined): Record<string, number> {
 	if (!path) return {};
@@ -76,31 +85,40 @@ function readOffsets(path: string | undefined): Record<string, number> {
 }
 
 /**
- * Sends each new line of the box's own logs once. Each boot starts these
- * files empty. A stamp in boot.log goes as `boot.phase`; every other line goes
- * as it is, except memguard's routine `rank` lines, which stay in its file.
- * The offsets live in the run dir, which a boot clears, so a restarted
- * host-service resumes where the last one stopped.
+ * Sends each new line our own scripts wrote to the box's logs, once. Each
+ * boot starts these files empty. A stamp in boot.log goes as `boot.phase`;
+ * the output of the steps and of every other program in these files stays on
+ * the box, as do memguard's routine `rank` lines. The offsets live in the run
+ * dir, which a boot clears, so a restarted host-service resumes where the
+ * last one stopped.
  */
 export function startSandboxBoxLogForward(args: {
 	files: ReadonlyArray<{ path: string; source: BoxLogSource }>;
 	offsetsPath?: string;
 	every?: (tick: () => void, ms: number) => () => void;
+	send?: BoxLogEmit;
 }): () => void {
+	const emit = args.send ?? boxLog;
 	const offsets = readOffsets(args.offsetsPath);
 	let bootStartedAt: number | undefined;
 	let offsetsWriteFailed = false;
 	const readFailed = new Set<string>();
 	const send = (path: string, source: BoxLogSource, line: string) => {
-		if (source === "memguard" && MEMGUARD_RANK_LINE.test(line)) return;
-		const [stamp] = source === "boot" ? parseBootStamps(line) : [];
-		if (!stamp) {
-			Sentry.logger.info(line, { "log.source": source });
+		if (source !== "boot") {
+			if (OWN_LINE[source].test(line)) {
+				emit("info", line, { "log.source": source });
+			}
+			return;
+		}
+		const [stamp] = parseBootStamps(line);
+		if (!stamp || !OWN_PHASE_FAMILIES.has(stamp.phase.split(".")[0] ?? "")) {
 			return;
 		}
 		bootStartedAt ??= readStamps(path)[0]?.at ?? stamp.at;
-		const detail = line.slice(`${stamp.at} ${stamp.phase}`.length).trim();
-		Sentry.logger.info("boot.phase", {
+		const detail = PRIVATE_DETAIL_PHASE.test(stamp.phase)
+			? ""
+			: line.slice(`${stamp.at} ${stamp.phase}`.length).trim();
+		emit("info", "boot.phase", {
 			"log.source": "boot",
 			"boot.phase": stamp.phase,
 			"boot.at": stamp.at,

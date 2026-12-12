@@ -13,10 +13,12 @@ const COPIED_MS = 1500;
 
 export function AgentMessage({
 	text,
+	streaming,
 	showActions,
 	onBranch,
 }: {
 	text: string;
+	streaming: boolean;
 	showActions: boolean;
 	onBranch?: () => void;
 }) {
@@ -36,7 +38,7 @@ export function AgentMessage({
 	};
 
 	const response = (
-		<MessageResponse markdownStyle={AGENT_MARKDOWN_STYLE}>
+		<MessageResponse markdownStyle={AGENT_MARKDOWN_STYLE} streaming={streaming}>
 			{text}
 		</MessageResponse>
 	);

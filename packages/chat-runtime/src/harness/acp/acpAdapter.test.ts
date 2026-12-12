@@ -2481,6 +2481,47 @@ describe("AcpAdapter on protocol v2", () => {
 		await adapter.dispose();
 	});
 
+	it("names the MCP server and tool of a pdev MCP call from its tool name", async () => {
+		const agent = new FakeAcpAgent();
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-mcp",
+			name: "mcp__linear__list_issues",
+			title: "mcp__linear__list_issues",
+			kind: "other",
+			status: "pending",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-mcp",
+			status: "completed",
+		});
+		agent.notify("sess-1", {
+			sessionUpdate: "tool_call_update",
+			toolCallId: "tc-bash",
+			name: "bash",
+			title: "ls",
+			kind: "execute",
+		});
+		await flush();
+
+		const toolCalls = itemsOf(events).filter((i) => i.kind === "tool_call");
+		const mcpCalls = toolCalls.filter((i) => i.id === "tc-mcp");
+		const last = mcpCalls[mcpCalls.length - 1];
+		expect(last && "mcpServer" in last ? last.mcpServer : null).toEqual({
+			name: "linear",
+			tool: "list_issues",
+		});
+		const bash = toolCalls.find((i) => i.id === "tc-bash");
+		expect(bash).toBeDefined();
+		expect(bash && "mcpServer" in bash).toBe(false);
+
+		await adapter.dispose();
+	});
+
 	it("appends tool_call_content_chunk output and keeps it across updates", async () => {
 		const agent = new FakeAcpAgent();
 		const { adapter, events } = startAdapter(agent);

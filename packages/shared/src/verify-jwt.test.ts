@@ -44,6 +44,32 @@ describe("verifyUserBearer", () => {
 		expect(await verifyUserBearer(token, authUrl, [authUrl])).toBeNull();
 	});
 
+	test("logs a failure with the key id and issuer, never the token", async () => {
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			const token = await new SignJWT({ sub: "user-1", name: "Private Name" })
+				.setProtectedHeader({ alg: "RS256", kid: "rotated" })
+				.setIssuer(authUrl)
+				.setAudience(authUrl)
+				.setExpirationTime("1h")
+				.sign(privateKey);
+			expect(await verifyUserBearer(token, authUrl, [authUrl])).toBeNull();
+			expect(await verifyUserBearer("garbage", authUrl, [authUrl])).toBeNull();
+			const [keyMiss, garbage] = warn.mock.calls.map((call) => call[0]);
+			expect(keyMiss).toMatchObject({
+				event: "jwt.verification_failed",
+				kid: "rotated",
+				iss: authUrl,
+			});
+			expect(garbage).toMatchObject({ kid: null, iss: null });
+			const text = JSON.stringify(warn.mock.calls);
+			expect(text).not.toContain(token);
+			expect(text).not.toContain("Private Name");
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
 	test("rejects a token without a subject", async () => {
 		expect(
 			await verifyUserBearer(await sign({}), authUrl, [authUrl]),

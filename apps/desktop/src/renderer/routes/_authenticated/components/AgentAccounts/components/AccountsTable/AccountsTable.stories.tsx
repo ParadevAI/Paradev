@@ -46,6 +46,25 @@ const workAccount: UsageAccount = {
 	isDefault: true,
 };
 
+const weeklyOnlyAccount: UsageAccount = {
+	...workAccount,
+	windows: [
+		{
+			id: "seven_day",
+			label: "Weekly",
+			usedPercent: 14,
+			resetsAt: new Date("2026-11-05T15:00:00Z"),
+		},
+	],
+};
+
+const staleAccount: UsageAccount = {
+	...personalAccount,
+	status: "token_stale",
+	statusDetail: "Refreshes when Claude Code next runs.",
+	windows: [],
+};
+
 const meta = {
 	component: AccountsTable,
 	args: {
@@ -65,17 +84,58 @@ export const LastAccountFocused: Story = {
 			expanded: true,
 		});
 		const row = toggle.closest("[tabindex]");
-		const table = row?.parentElement;
-		if (!row || !table) throw new Error("Expected the expanded account row");
+		if (!row) throw new Error("Expected the expanded account row");
 
-		const rowStyle = getComputedStyle(row);
-		const tableStyle = getComputedStyle(table);
-		await expect(parseFloat(rowStyle.borderBottomLeftRadius)).toBe(
-			parseFloat(tableStyle.borderBottomLeftRadius) -
-				parseFloat(tableStyle.borderBottomWidth),
-		);
-		await expect(rowStyle.borderBottomRightRadius).toBe(
-			rowStyle.borderBottomLeftRadius,
-		);
+		await expect(document.activeElement).toBe(row);
+		await expect(getComputedStyle(row).boxShadow).toBe("none");
+	},
+};
+
+export const StaleLogin: Story = {
+	args: { accounts: [weeklyOnlyAccount, staleAccount] },
+	play: async ({ canvasElement }) => {
+		const status = within(canvasElement).getByText("Refreshes on next run");
+		await expect(status.scrollWidth).toBeLessThanOrEqual(status.clientWidth);
+	},
+};
+
+const signedOutAccount: UsageAccount = {
+	...personalAccount,
+	accountKey: "signed-out",
+	email: "alex@old.example",
+	status: "signed_out",
+	windows: [],
+};
+
+const rowActions = {
+	onMakeDefault: () => {},
+	onReconnect: () => {},
+	onSwitchSignIn: null,
+	onRemove: () => {},
+	onRefresh: () => {},
+	isSwitching: false,
+	isRefreshing: false,
+};
+
+export const SwitchAndReconnect: Story = {
+	args: {
+		accounts: [workAccount, personalAccount, signedOutAccount],
+		actionsFor: () => rowActions,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			canvas.getAllByRole("button", { name: "Make default" }),
+		).toHaveLength(1);
+		await expect(
+			canvas.getAllByRole("button", { name: "Reconnect" }),
+		).toHaveLength(1);
+		const defaultRow = canvas.getByText("Default").closest("[tabindex]");
+		if (!defaultRow) throw new Error("Expected the default account row");
+		await expect(
+			within(defaultRow as HTMLElement).queryByRole("button", {
+				name: "Make default",
+			}),
+		).toBeNull();
 	},
 };

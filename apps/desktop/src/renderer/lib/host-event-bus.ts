@@ -1,4 +1,5 @@
 import { type EventBusHandle, getEventBus } from "@superset/workspace-client";
+import { sandboxAccess } from "renderer/routes/_authenticated/utils/sandboxAccess";
 import { resolveHostServiceWsToken } from "./host-service-auth";
 
 /**
@@ -8,5 +9,10 @@ import { resolveHostServiceWsToken } from "./host-service-auth";
  * resolved in one place.
  */
 export function getHostEventBus(hostUrl: string): EventBusHandle {
-	return getEventBus(hostUrl, () => resolveHostServiceWsToken(hostUrl));
+	return getEventBus(
+		hostUrl,
+		() => resolveHostServiceWsToken(hostUrl),
+		undefined,
+		() => sandboxAccess.tokenFor(hostUrl),
+	);
 }

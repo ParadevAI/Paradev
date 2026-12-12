@@ -153,6 +153,7 @@ describe("resolveTarget", () => {
 		expect(target).toMatchObject({
 			kind: "needs-auth",
 			connector: "acme-crm",
+			cause: "not_connected",
 		});
 		expect(target).toHaveProperty(
 			"connectUrl",
@@ -172,6 +173,7 @@ describe("resolveTarget", () => {
 			"reason",
 			expect.stringContaining("carries no refresh token"),
 		);
+		expect(target).toHaveProperty("cause", "expired");
 	});
 
 	test("rethrows a refresh failure that is not an expired credential", async () => {

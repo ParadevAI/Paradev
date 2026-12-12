@@ -1,6 +1,16 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import {
+	openSandboxTarget,
+	sandboxHostUrl,
+} from "@superset/shared/sandbox/open";
+import {
+	accessRefetchInterval,
+	createFailureStreak,
+	shownWakeError,
+	wakeRefetchInterval,
+} from "@superset/shared/sandbox/wake";
+import {
 	type QueryClient,
 	type UseQueryResult,
 	useQueries,
@@ -25,20 +35,11 @@ import {
 	hasOrAwaitsHostServiceSecret,
 } from "renderer/lib/host-service-auth";
 import {
-	cloudHostUrl,
 	type SandboxAccess,
 	sandboxAccess,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
+import { useReconnectWhenWoken } from "./hooks/useReconnectWhenWoken";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
-import {
-	accessRefetchInterval,
-	createFailureStreak,
-	wakeRefetchInterval,
-} from "./utils/accessRefetchInterval";
-import {
-	openSandboxTarget,
-	type SandboxTarget,
-} from "./utils/openSandboxTarget";
 
 /**
  * The open workspace's wake is also what extends its sandbox session, which
@@ -48,6 +49,16 @@ import {
 const OPEN_WORKSPACE_KEEPALIVE_MS = 10 * 60 * 1000;
 const GATE_ORIGIN_STALE_MS = 10 * 60 * 1000;
 
+interface SandboxTarget {
+	/** The cloud workspace's id, which is also its host address key. */
+	workspaceId: string;
+	organizationId: string;
+	url: string;
+	/** The gate address of the workspace's desktop stream, ticketed separately. */
+	desktopUrl: string | null;
+	provisioning?: boolean;
+}
+
 interface SandboxAccessValue {
 	targets: SandboxTarget[];
 	/** False until the cloud list is known and every ready workspace in it has been addressed once. */
@@ -56,7 +67,11 @@ interface SandboxAccessValue {
 	agentsToRestart: { workspaceId: string; agents: string[] } | null;
 	usageRefusal: { workspaceId: string; error: unknown } | null;
 	/** The open workspace's wake failed for a reason other than usage: it will not start until a retry succeeds. */
-	notStarted?: { workspaceId: string; error: unknown } | null;
+	notStarted?: {
+		workspaceId: string;
+		error: unknown;
+		retrying: boolean;
+	} | null;
 	wakeOpenWorkspace: () => Promise<void>;
 }
 
@@ -176,7 +191,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		{ enabled: organizationId !== null, staleTime: GATE_ORIGIN_STALE_MS },
 	);
 	const openUrl =
-		gate && openRow ? cloudHostUrl(gate.origin, openRow.id) : null;
+		gate && openRow ? sandboxHostUrl(gate.origin, openRow.id) : null;
 
 	const queryClient = useQueryClient();
 	const openWorkspace =
@@ -242,11 +257,26 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 							heldOpenUrl === openUrl || hasOrAwaitsHostServiceSecret(openUrl),
 					})
 				: null;
-		if (open) next.push(open);
+		if (open) next.push({ ...open, desktopUrl: open.url });
 		return next;
 	}, [workspaces, access, organizationId, openUrl, openRow, heldOpenUrl]);
 
-	const wakeRefused = isCloudUsageRefusal(wake.error);
+	useReconnectWhenWoken(workspaces, targets);
+
+	const [kept, setKept] = useState<{ id?: string; error: unknown }>({
+		error: null,
+	});
+	const openId = openWorkspace?.id;
+	const wakeError = shownWakeError(
+		kept.id === openId ? kept.error : null,
+		wake.error,
+		wake.isFetching,
+	);
+	if (kept.id !== openId || kept.error !== wakeError) {
+		setKept({ id: openId, error: wakeError });
+	}
+	const wakeRefused = isCloudUsageRefusal(wakeError);
+	const retrying = Boolean(wakeError) && wake.isFetching;
 	useWakeWhenStopped(
 		wakeRefused
 			? null
@@ -264,12 +294,16 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					? { workspaceId: openWorkspace.id, agents: wake.data.agentsToRestart }
 					: null,
 			usageRefusal:
-				openWorkspace && isCloudUsageRefusal(wake.error)
-					? { workspaceId: openWorkspace.id, error: wake.error }
+				openWorkspace && wakeRefused
+					? { workspaceId: openWorkspace.id, error: wakeError }
 					: null,
 			notStarted:
-				openWorkspace && wake.error && !wakeRefused
-					? { workspaceId: openWorkspace.id, error: wake.error }
+				openWorkspace && wakeError && !wakeRefused
+					? {
+							workspaceId: openWorkspace.id,
+							error: wakeError,
+							retrying,
+						}
 					: null,
 			wakeOpenWorkspace,
 		}),
@@ -279,8 +313,9 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			access,
 			openWorkspace,
 			wake.data,
-			wake.error,
+			wakeError,
 			wakeRefused,
+			retrying,
 			wakeOpenWorkspace,
 		],
 	);

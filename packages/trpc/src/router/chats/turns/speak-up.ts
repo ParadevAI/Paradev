@@ -73,15 +73,17 @@ export function speakUpDecision(
 
 /** The speak-up check on the gateway's classifier. A failed call keeps the group quiet. */
 export function gatewaySpeakUp(
-	key: string,
+	key: string | (() => Promise<string | undefined>),
 	doFetch: typeof fetch = fetch,
 ): SpeakUp {
 	return async (input) => {
 		if (input.devs.length === 0 || !input.text.trim()) return null;
+		const token = typeof key === "string" ? key : await key();
+		if (!token) return null;
 		const response = await doFetch(CLASSIFIER_URL, {
 			method: "POST",
 			headers: {
-				authorization: `Bearer ${key}`,
+				authorization: `Bearer ${token}`,
 				"content-type": "application/json",
 			},
 			body: JSON.stringify(speakUpRequest(input)),

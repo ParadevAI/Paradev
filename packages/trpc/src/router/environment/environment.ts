@@ -2,6 +2,7 @@ import * as Sentry from "@sentry/core";
 import { db, dbWs } from "@superset/db/client";
 import {
 	cloudWorkspaces,
+	DRIVE_VERSION,
 	environmentBuilds,
 	environmentProjects,
 	environmentRepositories,
@@ -18,7 +19,7 @@ import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import { sandboxTemplateDrive } from "@superset/shared/sandbox/contract";
 import { SANDBOX_REGION_IDS } from "@superset/shared/sandbox/regions";
 import type { TRPCRouterRecord } from "@trpc/server";
-import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
 	assertCloudAccess,
@@ -51,12 +52,14 @@ import {
 	keptGoldenRefs,
 	markGoldenDeleted,
 	pruneGoldens,
-	recordReplacedGolden,
+	recordTemplateSave,
 	restoreGolden,
+	shownInHistory,
 	startEnvironmentBuild,
 	templateBoxName,
 	undeletedGoldens,
 } from "../../lib/sandbox/environment-build";
+import { newEnvironmentVersion } from "../../lib/sandbox/overlay-root";
 import { personProcedure, userError } from "../../trpc";
 import { loadVisibleWorkspace } from "../cloud-workspace/access";
 import { isLiveStatus } from "../cloud-workspace/live";
@@ -474,6 +477,8 @@ export const environmentRouter = {
 			if (!input.repositoryIds.includes(input.primaryRepositoryId)) {
 				throw primaryNotIncluded();
 			}
+			const region = input.region ?? regionForRequest(ctx.headers);
+			const version = await newEnvironmentVersion(region);
 			const [row] = await dbWs.transaction(async (tx) => {
 				await assertEnvironmentCapacityLocked(tx, input.organizationId, limit);
 				const bundleSha = await currentBundleSha();
@@ -485,7 +490,8 @@ export const environmentRouter = {
 						provider: "vercel",
 						sourceKind: "image",
 						sourceRef: SANDBOX_IMAGE_NAME,
-						region: input.region ?? regionForRequest(ctx.headers),
+						region,
+						version,
 						bundleSha,
 						scope: input.scope,
 						machineSize: input.machineSize ?? null,
@@ -653,7 +659,7 @@ export const environmentRouter = {
 						.where(eq(cloudWorkspaces.id, workspace.id));
 					if (current?.providerSandboxId !== workspace.providerSandboxId)
 						return;
-					await wakeAfterStop(workspace, stopped);
+					await wakeAfterStop(workspace, stopped, "environment.promote");
 				};
 				await wakeUnlessMoved().catch((error) => {
 					console.error(
@@ -729,6 +735,9 @@ export const environmentRouter = {
 				region: copy.region,
 				bundleSha: await currentBundleSha(),
 				primaryRepositoryId,
+				version: copy.templateDrive
+					? DRIVE_VERSION
+					: await newEnvironmentVersion(copy.region),
 			};
 			const row = await dbWs
 				.transaction(async (tx) => {
@@ -745,6 +754,7 @@ export const environmentRouter = {
 								.update(environments)
 								.set({
 									...fromGolden,
+									version: sql`greatest(${environments.version}, ${fromGolden.version})`,
 									...(input.scope ? { scope: input.scope } : {}),
 									...(targetOwner ? { createdByUserId: targetOwner } : {}),
 								})
@@ -814,26 +824,15 @@ export const environmentRouter = {
 							i18nKey: "serverError.environment.changedDuringPromote",
 						});
 					}
-					const savedAt = new Date();
-					await recordReplacedGolden(tx, {
+					await recordTemplateSave(tx, {
+						buildId,
 						environmentId,
 						organizationId: workspace.organizationId,
 						replaced,
-						replacedAt: new Date(savedAt.getTime() - 1),
-					});
-					await tx.insert(environmentBuilds).values({
-						id: buildId,
-						environmentId,
-						organizationId: workspace.organizationId,
-						status: "succeeded",
-						trigger: "promote",
-						kind: "incremental",
 						repositoryIds: checkouts.map((entry) => entry.repository.id),
 						primaryRepositoryId,
 						goldenRef: copy.goldenRef,
 						templateDrive: copy.templateDrive,
-						startedAt: savedAt,
-						finishedAt: savedAt,
 					});
 					return saved;
 				})
@@ -915,7 +914,12 @@ export const environmentRouter = {
 			const rows = await db
 				.select()
 				.from(environmentBuilds)
-				.where(eq(environmentBuilds.environmentId, environment.id))
+				.where(
+					and(
+						eq(environmentBuilds.environmentId, environment.id),
+						shownInHistory,
+					),
+				)
 				.orderBy(desc(environmentBuilds.startedAt), desc(environmentBuilds.id))
 				.limit(input.limit ?? 20);
 			const kept = keptGoldenRefs(

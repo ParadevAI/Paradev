@@ -46,6 +46,13 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+export const Loading: Story = {
+	parameters: webParameters({ trpc: { "billing.activePlan": PENDING } }),
+	play: async ({ canvasElement }) => {
+		await expect(canvasElement.textContent).toBe("");
+	},
+};
+
 export const FreePlan: Story = {
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);

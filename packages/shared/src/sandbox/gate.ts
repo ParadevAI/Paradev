@@ -9,6 +9,8 @@
  */
 import { errors, jwtVerify, SignJWT } from "jose";
 
+export { sandboxGateHostLabel, sandboxGateUrl } from "./open";
+
 /** The query param a WebSocket upgrade carries its ticket in; browsers cannot set headers on one. */
 export const SANDBOX_GATE_TICKET_PARAM = "token";
 
@@ -107,6 +109,14 @@ export function sandboxGateApiKey(secret: string): Promise<string> {
 	return derive(secret, "gate-api");
 }
 
+/** What the API presents to the log-intake worker with its own log lines. */
+export function logIntakeApiKey(secret: string): Promise<string> {
+	return derive(secret, "log-intake-api");
+}
+
+/** Where cloud boxes and the API send log lines: `<origin>/v1/logs`. */
+export const LOG_INTAKE_URL = "https://logs.paradev.com";
+
 /** Carries `<workspaceId>.<credential>` from a box to the API. */
 export const SANDBOX_API_CREDENTIAL_HEADER = "x-superset-sandbox-credential";
 
@@ -121,26 +131,6 @@ export function sandboxApiCredential(
 	workspaceId: string,
 ): Promise<string> {
 	return derive(secret, `api:${workspaceId}`);
-}
-
-export function sandboxGateHostLabel(
-	workspaceId: string,
-	port: number,
-): string {
-	return `${workspaceId}-${port}`;
-}
-
-/**
- * The client-facing URL for a workspace's port. `origin` is the gate with a
- * `*` where the per-workspace label goes (`https://*.sandbox.example.com`);
- * an origin without one — a local `wrangler dev` — serves every workspace.
- */
-export function sandboxGateUrl(
-	origin: string,
-	workspaceId: string,
-	port: number,
-): string {
-	return origin.replace("*", sandboxGateHostLabel(workspaceId, port));
 }
 
 export function parseSandboxGateHost(

@@ -9,7 +9,7 @@ import {
 	useDashboardSidebarDnd,
 } from "../../hooks/useSidebarDnd";
 import type { DashboardSidebarWorkspace } from "../../types";
-import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
+import { DashboardSidebarLaneBody } from "../DashboardSidebarLaneBody";
 import { DashboardSidebarExpandedProjectContent } from "../DashboardSidebarProjectSection/components/DashboardSidebarExpandedProjectContent";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
@@ -27,15 +27,14 @@ interface DashboardSidebarSessionsSectionProps {
 }
 
 /**
- * Top-level "Sessions" section, rendered above the Projects header. The
+ * Top-level "Sessions" lane. The
  * header (and its "+", which opens the create surface with "No project"
  * preselected) always renders in expanded mode — like the Projects header —
  * so sessions stay discoverable at zero, and toggles a persisted section
  * collapse that hides the rows. The rows are the Sessions DnD lane, rendered
  * by the same list as a project: sessions reorder, file into and out of tag
  * folders, folders drag as units, and rows cross into the Pinned section
- * (pin) and back (unpin). Collapsed rail renders a plain icon stack with a
- * trailing divider, matching the Pinned section.
+ * (pin) and back (unpin). Collapsed rail renders a plain icon stack.
  */
 export function DashboardSidebarSessionsSection({
 	sessionWorkspaces,
@@ -61,9 +60,8 @@ export function DashboardSidebarSessionsSection({
 		activeWorkspaceHome === SESSIONS_CONTAINER;
 
 	if (isCollapsed) {
-		if (sessionWorkspaces.length === 0) return null;
 		return (
-			<div className="flex flex-col gap-0.5 py-1">
+			<div className="flex flex-col gap-0.5">
 				{sessionWorkspaces.map((workspace) => (
 					<DashboardSidebarWorkspaceItem
 						key={workspace.id}
@@ -73,13 +71,12 @@ export function DashboardSidebarSessionsSection({
 						onHoverCardOpen={onWorkspaceHover}
 					/>
 				))}
-				<div className="mx-3 mt-1 border-b border-border" />
 			</div>
 		);
 	}
 
 	return (
-		<div className="mt-3 pb-1 first:mt-0">
+		<>
 			<DashboardSidebarSectionHeader
 				label={t({
 					message: "Sessions",
@@ -108,7 +105,7 @@ export function DashboardSidebarSessionsSection({
 					</TooltipContent>
 				</Tooltip>
 			</DashboardSidebarSectionHeader>
-			<DashboardSidebarCollapsible isCollapsed={isSectionCollapsed}>
+			<DashboardSidebarLaneBody isCollapsed={isSectionCollapsed}>
 				<DashboardSidebarExpandedProjectContent
 					containerId={SESSIONS_CONTAINER}
 					projectId={null}
@@ -120,7 +117,7 @@ export function DashboardSidebarSessionsSection({
 					onRenameSection={onRenameSection}
 					onToggleSectionCollapse={onToggleSectionCollapse}
 				/>
-			</DashboardSidebarCollapsible>
+			</DashboardSidebarLaneBody>
 			{collapsedDropZoneEligible && (
 				<SidebarDropZone
 					dropZoneId={dropZoneId(SESSIONS_CONTAINER)}
@@ -129,6 +126,6 @@ export function DashboardSidebarSessionsSection({
 					})}
 				/>
 			)}
-		</div>
+		</>
 	);
 }

@@ -7,7 +7,6 @@ import {
 	type PlanFamily,
 } from "@superset/shared/billing";
 import { comparisonAdditions } from "@superset/shared/plan-comparison";
-import type { ReactNode } from "react";
 import { HiCheck } from "react-icons/hi2";
 import { Section } from "../Section";
 import { Button } from "../ui/button";
@@ -20,7 +19,6 @@ interface UpgradeCardProps {
 	currentFamily: PlanFamily | null;
 	isUpgrading: boolean;
 	onUpgrade: () => void;
-	plansLink: ReactNode;
 }
 
 export function UpgradeCard({
@@ -28,7 +26,6 @@ export function UpgradeCard({
 	currentFamily,
 	isUpgrading,
 	onUpgrade,
-	plansLink,
 }: UpgradeCardProps) {
 	const { i18n } = useLingui();
 	const { formatCurrency } = useFormat();
@@ -39,7 +36,7 @@ export function UpgradeCard({
 	const additions = comparisonAdditions(offer.family, currentFamily, i18n);
 
 	return (
-		<Section title={<Trans>Upgrade to {planName}</Trans>} action={plansLink}>
+		<Section title={<Trans>Upgrade to {planName}</Trans>}>
 			<Card className="border-0 bg-muted shadow-none">
 				<CardContent className="space-y-4">
 					<div className="flex items-center justify-between gap-8">

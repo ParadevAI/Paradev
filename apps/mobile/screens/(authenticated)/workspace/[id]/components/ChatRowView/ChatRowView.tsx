@@ -16,11 +16,11 @@ import {
 } from "@/components/ai-elements/reasoning";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import type { ChatRow } from "../../utils/chatRows";
+import { SystemLine } from "../SystemLine";
 import { ActivityRow } from "./components/ActivityRow";
 import { AgentMessage } from "./components/AgentMessage";
 import { ApprovalCard } from "./components/ApprovalCard";
 import { PlanCard } from "./components/PlanCard";
-import { SystemLine } from "./components/SystemLine";
 import { ToolCallItem } from "./components/ToolCallItem";
 import { ToolRunItem } from "./components/ToolRunItem";
 import { UserMessageBubble } from "./components/UserMessageBubble";
@@ -146,6 +146,7 @@ export const ChatRowView = memo(
 							onLongPressMessage ? () => onLongPressMessage(item.id) : undefined
 						}
 						showActions={isLastReply && item.completedAtMs !== undefined}
+						streaming={item.completedAtMs === undefined}
 						text={text}
 					/>
 				);

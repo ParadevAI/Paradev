@@ -1,6 +1,6 @@
 "use client";
 
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
 import type { ReactNode } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
@@ -105,9 +105,6 @@ export function UsageByDay({ usage, title, today }: UsageByDayProps) {
 					/>
 				</BarChart>
 			</ChartContainer>
-			<p className="text-muted-foreground text-xs">
-				<Trans>Days are in Pacific time.</Trans>
-			</p>
 		</Section>
 	);
 }

@@ -64,6 +64,7 @@ function makeEnvironment(sourceKind: "fork" | "image"): Environment {
 		sourceKind,
 		sourceRef: sourceKind === "fork" ? "env-old" : "superset-image",
 		region: "iad1",
+		version: 1,
 	} as unknown as Environment;
 }
 
@@ -112,7 +113,6 @@ let goldens: Array<{
 let deleteFails: Set<string>;
 let deleteRefused: boolean;
 let goldensDeleted: string[];
-let overlayRoot: boolean;
 let drivesDeleted: string[];
 let driveStaysAttached: boolean;
 
@@ -249,7 +249,7 @@ stub(vercel, {
 });
 
 stub(store, {
-	currentTemplate: async () => currentTpl,
+	newWorkspaceTemplate: async () => currentTpl,
 	loadBuild: async () => ({ build, environment }),
 	recordBuildSandbox: async (_id: string, providerSandboxId: string) => {
 		build = { ...build, providerSandboxId };
@@ -318,7 +318,7 @@ stub(repositories, {
 stub(repoHooks, {
 	environmentHooks: async () => ({ install: { commands: ["bun install"] } }),
 });
-stub(featureFlags, { organizationFlagEnabled: async () => overlayRoot });
+stub(featureFlags, { organizationFlagEnabled: async () => false });
 stub(resolveEnvironmentModule, { resolveEnvironment: async () => null });
 stub(credentials, {
 	deriveSandboxCredentials: async () => ({
@@ -401,7 +401,6 @@ beforeEach(() => {
 	deleteFails = new Set();
 	deleteRefused = false;
 	goldensDeleted = [];
-	overlayRoot = false;
 	currentTpl = null;
 	drives.length = 0;
 	drivesDeleted = [];
@@ -553,11 +552,11 @@ describe("environmentBuildWorkflow", () => {
 		expect(build.kind).toBe("incremental");
 	});
 
-	describe("under the overlay flag", () => {
+	describe("a version-2 environment", () => {
 		const TEMPLATE = "tpl-00000000-00000000-sfo1";
 		beforeEach(() => {
-			overlayRoot = true;
-			environment = { ...environment, region: "sfo1" };
+			environment = { ...environment, region: "sfo1", version: 2 };
+			currentTpl = "tpl-saved000-00000000-sfo1";
 		});
 
 		test("writes a template drive from the image beside the golden, and activates only once the template's builder let go of the drive", async () => {
@@ -586,8 +585,7 @@ describe("environmentBuildWorkflow", () => {
 			});
 		});
 
-		test("an incremental build's template forks the current one, so what was saved stays; a fresh build starts it empty", async () => {
-			currentTpl = "tpl-saved000-00000000-sfo1";
+		test("an incremental build's template forks the current golden's, so what was saved stays; a fresh build starts it empty", async () => {
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(drives).toEqual([`fork:${currentTpl}->${TEMPLATE}`]);
 			drives.length = 0;
@@ -609,6 +607,16 @@ describe("environmentBuildWorkflow", () => {
 				`sess-${BOX}-fresh`,
 				`sess-${BOX}-tpl`,
 			]);
+		});
+
+		test("an incremental build on a golden with no template writes none, rather than an empty or older one", async () => {
+			currentTpl = null;
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(drives).toEqual([]);
+			expect(build).toMatchObject({ templateDrive: null, goldenRef: BOX });
+			expect(logged.map(([event]) => event)).toContain(
+				"build.template_skipped",
+			);
 		});
 
 		test("a template and a golden that each take most of the build limit both finish", async () => {
@@ -660,11 +668,18 @@ describe("environmentBuildWorkflow", () => {
 			expect(activatedAt).toBeLessThanOrEqual(1_000_000 + BUILD_LIMIT_MS);
 		});
 
-		test("outside the overlay region no template is made", async () => {
-			environment = { ...environment, region: "iad1" };
+		test("a version-1 environment makes no template", async () => {
+			environment = { ...environment, version: 1 };
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			expect(calls).not.toContain("layout");
 			expect(build.templateDrive).toBeNull();
+		});
+
+		test("outside sfo1 the template is made in the environment's own region", async () => {
+			environment = { ...environment, region: "iad1" };
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
+			expect(calls).toContain("layout");
+			expect(build.templateDrive).toMatch(/^tpl-[0-9a-f]{8}-[0-9a-f]{8}-iad1$/);
 		});
 	});
 

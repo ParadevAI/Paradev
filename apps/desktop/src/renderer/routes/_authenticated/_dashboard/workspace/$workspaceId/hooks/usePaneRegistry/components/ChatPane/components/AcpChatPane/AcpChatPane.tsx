@@ -1,6 +1,8 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { createWhenReachable } from "@superset/chat/client";
 import { acpHarnessForPreset } from "@superset/chat/core";
 import { AGENT_DEFAULT_MODE, type UserContent } from "@superset/chat/protocol";
+import { useSessionGoneHandoff } from "@superset/chat/react";
 import { errorMessage } from "@superset/i18n/errors";
 import { getAgentModelSupport } from "@superset/shared/agent-models";
 import { hostRemembersChatSelections } from "@superset/shared/host-version";
@@ -63,11 +65,10 @@ import { MoveProgress } from "./components/MoveProgress";
 import { useChatSessionLiveness } from "./hooks/useChatSessionLiveness";
 import { useCloudLaunchHold } from "./hooks/useCloudLaunchHold";
 import { useReplacementSession } from "./hooks/useReplacementSession";
-import { useSessionGoneHandoff } from "./hooks/useSessionGoneHandoff";
+import { useSandboxHostReady } from "./hooks/useSandboxHostReady";
 import { useStoredChatSnapshot } from "./hooks/useStoredChatSnapshot";
 import { chatStartFailure } from "./utils/chatStartFailure";
 import { closeChatForAccountSwitch } from "./utils/closeChatForAccountSwitch";
-import { createWhenReachable } from "./utils/createWhenReachable";
 import { loadUnsentPrompts } from "./utils/loadUnsentPrompts";
 import { missingCodingAgent } from "./utils/missingCodingAgent";
 import {
@@ -177,6 +178,7 @@ export function AcpChatPane({
 	const snapshotWorktree = useChatTurnSnapshotsEnabled();
 	const { client, wiring } = useSessionClient(sessionId);
 	const forkChatSession = useForkChatSession(workspaceId);
+	const hostReady = useSandboxHostReady(workspaceId);
 	const storedSnapshot = useStoredChatSnapshot(sessionId);
 	const { forkToWorktree, canForkToWorktree } = useForkChat(workspaceId);
 	const { hostUrl } = useWorkspaceClient();
@@ -678,6 +680,7 @@ export function AcpChatPane({
 	const restartAndContinue = useCallback(
 		async (prompt: string) => {
 			if (!sessionId) return false;
+			if (continueAfterRestart.current !== null) return true;
 			continueAfterRestart.current = prompt;
 			try {
 				await wiring.transport.closeSession({ sessionId });
@@ -1123,6 +1126,7 @@ export function AcpChatPane({
 		<>
 			<SessionView
 				chatKey={terminalId}
+				hostReady={hostReady}
 				presetId={agent?.id}
 				client={client}
 				draftKey={draftKey}

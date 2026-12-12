@@ -25,13 +25,13 @@ export function SettingsRow({
 					<HighlightText text={label} query={searchQuery} />
 				</Label>
 				{hint && (
-					<p className="mt-0.5 text-xs text-muted-foreground">
+					<div className="mt-0.5 text-xs text-muted-foreground">
 						{typeof hint === "string" ? (
 							<HighlightText text={hint} query={searchQuery} />
 						) : (
 							hint
 						)}
-					</p>
+					</div>
 				)}
 			</div>
 			<div className="shrink-0">{children}</div>

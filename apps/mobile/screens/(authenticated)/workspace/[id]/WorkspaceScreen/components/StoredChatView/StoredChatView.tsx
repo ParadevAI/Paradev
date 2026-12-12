@@ -6,20 +6,18 @@ import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
+import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
+import { useTranscriptCommitLog } from "../../../hooks/useChatTimingLog";
 import {
 	type TextRow,
 	useChatTranscript,
 } from "../../../hooks/useChatTranscript";
 import { useTapHandlers } from "../../../hooks/useTapHandlers";
 import { pendingOutbox } from "../../../utils/pendingOutbox";
-import { ConnectionPill } from "./components/ConnectionPill";
-import { HistoryFailedRow } from "./components/HistoryFailedRow";
-import { useCountdown } from "./hooks/useCountdown";
+import { ChatNotice } from "./components/ChatNotice";
 
-const PILL_SPACE = 46;
-const WAKE_UP_ESTIMATE_SECONDS = 30;
 const ignore = () => {};
 
 export function StoredChatView({
@@ -27,21 +25,33 @@ export function StoredChatView({
 	hostUrl,
 	snapshot,
 	pendingPrompts,
-	status,
 	history,
-	onRetry,
+	truncated = false,
+	notice,
 	onRetryHistory,
 	onTap,
+	onRefresh,
+	refreshing,
 }: {
 	workspaceId: string;
 	hostUrl?: string;
 	snapshot: SessionSnapshot;
 	pendingPrompts: UserContent[][];
-	status: "starting" | "waking" | "connecting" | "reconnecting";
 	history: "loaded" | "failed" | "retrying";
-	onRetry?: () => void;
+	truncated?: boolean;
+	notice?: {
+		message: string;
+		action?: string;
+		retrying?: boolean;
+		onRetry?: () => void;
+		secondaryAction?: string;
+		onSecondary?: () => void;
+		detail?: string;
+	};
 	onRetryHistory: () => void;
 	onTap?: () => void;
+	onRefresh?: () => void;
+	refreshing?: boolean;
 }) {
 	const { t } = useLingui();
 	const headerHeight = useHeaderHeight();
@@ -53,31 +63,9 @@ export function StoredChatView({
 		outbox,
 		workspaceId,
 	);
+	useTranscriptCommitLog("stored", textRows.length);
 	const harness = snapshot.session?.harness;
-	const secondsLeft = useCountdown(WAKE_UP_ESTIMATE_SECONDS);
-	const pill =
-		status === "waking"
-			? {
-					label:
-						secondsLeft > 0
-							? t({ message: "Waking up workspace" })
-							: t({ message: "Still waking up…" }),
-					detail: t({
-						message:
-							"This cloud workspace is waking up, which can take up to 30 seconds after it has been idle.",
-					}),
-					trailing: secondsLeft > 0 ? t({ message: `~${secondsLeft}s` }) : null,
-				}
-			: {
-					label:
-						status === "starting"
-							? t({ message: "Starting cloud workspace" })
-							: status === "connecting"
-								? t({ message: "Connecting…" })
-								: t({ message: "Reconnecting…" }),
-					detail: undefined,
-					trailing: null,
-				};
+	const listKey = textRows.length === 0 ? "empty" : "rows";
 
 	const renderRow = useCallback(
 		({ item: { row, text }, index }: { item: TextRow; index: number }) => (
@@ -99,25 +87,31 @@ export function StoredChatView({
 
 	return (
 		<View className="flex-1">
-			<ConnectionPill
-				detail={pill.detail}
-				label={pill.label}
-				onRetry={onRetry}
-				top={headerHeight + 8}
-				trailing={pill.trailing}
-			/>
 			<ItemBodiesProvider requestItemBodies={ignore}>
 				<View className="flex-1" {...tapHandlers}>
 					<Conversation
 						contentContainerStyle={{
-							paddingTop: headerHeight + 16 + PILL_SPACE,
+							paddingTop: headerHeight + 16,
 							paddingHorizontal: columnInset,
 						}}
 						data={textRows}
+						key={listKey}
 						keyExtractor={({ row }) => row.key}
 						ListHeaderComponent={
-							history === "loaded" ? null : (
-								<HistoryFailedRow
+							history === "loaded" ? (
+								truncated ? (
+									<Text className="text-muted-foreground px-4 pb-3 text-center text-xs">
+										{t({
+											message:
+												"This chat is long, so only its latest part is shown. All of it opens once the workspace starts.",
+										})}
+									</Text>
+								) : null
+							) : (
+								<ChatNotice
+									action={t({
+										message: "Couldn't load earlier messages. Retry",
+									})}
 									onRetry={onRetryHistory}
 									retrying={history === "retrying"}
 								/>
@@ -125,10 +119,14 @@ export function StoredChatView({
 						}
 						ListFooterComponent={<View className="h-4" />}
 						keyboardDismissMode="interactive"
+						onRefresh={onRefresh}
+						progressViewOffset={headerHeight}
+						refreshing={refreshing}
 						renderItem={renderRow}
 					/>
 				</View>
 			</ItemBodiesProvider>
+			{notice ? <ChatNotice {...notice} /> : null}
 		</View>
 	);
 }

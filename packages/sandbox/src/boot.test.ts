@@ -4,6 +4,7 @@ import {
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	readlinkSync,
 	symlinkSync,
@@ -12,7 +13,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CLOUD_AGENT_LAUNCH_ENV_NAMES } from "@superset/shared/cloud-agent-launch";
-import { BOOT_PHASE_FAMILIES } from "@superset/shared/sandbox/boot-stamps";
+import {
+	BOOT_PHASE_FAMILIES,
+	parseBootStamps,
+} from "@superset/shared/sandbox/boot-stamps";
 import { renderContractShell } from "@superset/shared/sandbox/contract";
 import { parseMemguardAction } from "@superset/shared/sandbox/memguard-log";
 
@@ -23,6 +27,11 @@ const boot = readFileSync(
 
 const overlayRoot = readFileSync(
 	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-overlay-root"),
+	"utf8",
+);
+
+const quiesce = readFileSync(
+	join(import.meta.dir, "../bundle/rootfs/usr/local/bin/superset-quiesce"),
 	"utf8",
 );
 
@@ -204,6 +213,195 @@ mount_upper_fs`,
 mount -o noatime,nodelalloc /dev/loop7 /upper
 `,
 		});
+	});
+
+	const retireTmp = (shims: string) => {
+		const start = overlayRoot.indexOf("retire_tmp() {");
+		const end = overlayRoot.indexOf("\ninner() {", start);
+		const fs = mkdtempSync(join(tmpdir(), "ovl-retire-tmp-"));
+		mkdirSync(join(fs, "upper/tmp/old"), { recursive: true });
+		writeFileSync(join(fs, "upper/tmp/old/file"), "x");
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\n${shims}\n${overlayRoot.slice(start, end)}\nretire_tmp "$UPPER_FS/upper"\nstat -c %a "$UPPER_FS/upper/tmp"; ls -A "$UPPER_FS/upper/tmp"\nls -A "$TRASH" 2>/dev/null | wc -l; empty_trash; ls -A "$TRASH" 2>/dev/null | wc -l`,
+			],
+			{
+				env: { PATH: process.env.PATH, UPPER_FS: fs, TRASH: join(fs, "trash") },
+				encoding: "utf8",
+			},
+		);
+		return { status: result.status, lines: result.stdout.trim().split("\n") };
+	};
+
+	test("/tmp starts empty, and the old one waits in the trash beside the upper", () => {
+		expect(retireTmp("")).toEqual({ status: 0, lines: ["1777", "1", "0"] });
+	});
+
+	test("on a full disk /tmp still starts empty", () => {
+		expect(
+			retireTmp(`mkdir() { [ "$1" != -p ] && [ ! -e "$UPPER_FS/refused" ] && : > "$UPPER_FS/refused" && return 1; command mkdir "$@"; }
+mv() { return 1; }`),
+		).toEqual({ status: 0, lines: ["1777", "0", "0"] });
+	});
+
+	const emptyTrash = (trash: boolean) => {
+		const fs = mkdtempSync(join(tmpdir(), "ovl-empty-trash-"));
+		if (trash) mkdirSync(join(fs, "trash/tmp.1/old"), { recursive: true });
+		writeFileSync(join(fs, "host-service.ready"), "");
+		const emptyTrash = /^empty_trash\(\) .*$/m.exec(overlayRoot)?.[0];
+		const start = overlayRoot.indexOf("\t__empty_trash)\n");
+		const body = overlayRoot.slice(
+			overlayRoot.indexOf("\n", start) + 1,
+			overlayRoot.indexOf(";;", start),
+		);
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\nionice() { return 1; }\nrenice() { return 1; }\n${emptyTrash}\n${body}`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					TRASH: join(fs, "trash"),
+					SUPERSET_RUN_DIR: fs,
+					SUPERSET_BOOT_LOG: join(fs, "boot.log"),
+				},
+				encoding: "utf8",
+			},
+		);
+		return {
+			status: result.status,
+			left: trash ? readdirSync(join(fs, "trash")) : [],
+			log: readFileSync(join(fs, "boot.log"), "utf8"),
+		};
+	};
+
+	test("the trash is emptied when the box refuses idle priority, and the boot log says so once", () => {
+		const { status, left, log } = emptyTrash(true);
+		expect({ status, left }).toEqual({ status: 0, left: [] });
+		expect(log).toMatch(/^\d+ overlay\.trash\.emptied entries=1 ms=\d+\n$/);
+	});
+
+	test("a drive's first boot, with no trash yet, still logs its line", () => {
+		expect(emptyTrash(false).log).toMatch(
+			/^\d+ overlay\.trash\.emptied entries=0 ms=\d+\n$/,
+		);
+	});
+
+	test("a wake drops the upper's copy of the trust store, so the firewall's new CA comes from the lower", () => {
+		const start = overlayRoot.indexOf("TRUST_STORE=");
+		const end = overlayRoot.indexOf("\n# A large /tmp", start);
+		const prepareUpper = overlayRoot
+			.slice(start, end)
+			.replace("os.setxattr(", "(lambda *_: None)(");
+		const fs = mkdtempSync(join(tmpdir(), "ovl-trust-store-"));
+		const upper = join(fs, "upper");
+		for (const file of [
+			"etc/ssl/certs/ca-certificates.crt",
+			"etc/ssl/certs/java/cacerts",
+			"etc/pki/ca-trust/source/blocklist/vercel-untrusted-roots.pem",
+			"etc/ssl/certs/my-company-ca.pem",
+		]) {
+			mkdirSync(join(upper, file, ".."), { recursive: true });
+			writeFileSync(join(upper, file), "x");
+		}
+		mkdirSync(join(fs, "bundle/current"), { recursive: true });
+		writeFileSync(join(fs, "bundle/current/tools.tsv"), "");
+		const result = spawnSync(
+			"bash",
+			[
+				"-c",
+				`set -euo pipefail\nretire_tmp() { :; }\n${prepareUpper}\nprepare_upper "$UPPER"`,
+			],
+			{
+				env: {
+					PATH: process.env.PATH,
+					UPPER: upper,
+					SUPERSET_BUNDLE_ROOT: join(fs, "bundle"),
+					SUPERSET_USER_HOME: "/home/ubuntu",
+					SUPERSET_WORKSPACE_DIR: "/workspace",
+					SUPERSET_OVERLAY_SHARED_DIRS: "/etc/superset /etc/codex",
+				},
+				encoding: "utf8",
+			},
+		);
+		expect(result.status).toBe(0);
+		expect(readdirSync(join(upper, "etc/ssl/certs")).sort()).toEqual([
+			"java",
+			"my-company-ca.pem",
+		]);
+		expect(readdirSync(join(upper, "etc/ssl/certs/java"))).toEqual([]);
+		expect(existsSync(join(upper, "etc/pki/ca-trust"))).toBe(false);
+	});
+
+	test("prepare_upper removes stale agent links and clears their opaque parents, leaving the lower links intact", () => {
+		const start = overlayRoot.indexOf("TRUST_STORE=");
+		const prepareUpper = overlayRoot
+			.slice(start, overlayRoot.indexOf("\n# A large /tmp", start))
+			.replace("os.setxattr(", "(lambda *_: None)(")
+			.replace("os.removexattr(", "(lambda path, _: print(path))(");
+		const fs = mkdtempSync(join(tmpdir(), "ovl-agents-"));
+		const upper = join(fs, "upper");
+		const lower = join(fs, "lower");
+		const agents = join(fs, "agents");
+		for (const dir of [upper, lower]) {
+			mkdirSync(join(dir, "usr/local/bin"), { recursive: true });
+		}
+		mkdirSync(agents);
+		mkdirSync(join(fs, "bundle/current"), { recursive: true });
+		writeFileSync(join(fs, "bundle/current/tools.tsv"), "");
+		const target = `${agents}/agy/${"a".repeat(64)}/antigravity`;
+		symlinkSync(target, join(lower, "usr/local/bin/agy"));
+		symlinkSync("/missing/old-agent", join(upper, "usr/local/bin/agy"));
+		writeFileSync(join(upper, "usr/local/keep"), "keep");
+		const run = () =>
+			spawnSync(
+				"bash",
+				[
+					"-c",
+					`set -euo pipefail\nretire_tmp() { :; }\n${prepareUpper}\nprepare_upper "$UPPER"`,
+				],
+				{
+					env: {
+						PATH: process.env.PATH,
+						UPPER: upper,
+						SUPERSET_BUNDLE_ROOT: join(fs, "bundle"),
+						SUPERSET_AGENTS_DIR: agents,
+						SUPERSET_USER_HOME: "/home/ubuntu",
+						SUPERSET_WORKSPACE_DIR: "/workspace",
+						SUPERSET_OVERLAY_SHARED_DIRS: "",
+					},
+					encoding: "utf8",
+				},
+			);
+		expect(run().status).toBe(0);
+		for (const invalid of ["{", "null", "{}"]) {
+			writeFileSync(join(agents, "manifest.json"), invalid);
+			expect(run().status).toBe(0);
+		}
+		expect(readlinkSync(join(upper, "usr/local/bin/agy"))).toBe(
+			"/missing/old-agent",
+		);
+		writeFileSync(
+			join(agents, "manifest.json"),
+			JSON.stringify([
+				{ name: "agy", sha: "a".repeat(64), bin: "antigravity" },
+				{ name: "../keep" },
+				{ name: "" },
+				null,
+			]),
+		);
+		const result = run();
+		expect(result).toMatchObject({ status: 0, stderr: "" });
+		for (const parent of ["usr/local/bin", "usr/local", "usr"]) {
+			expect(result.stdout.split("\n")).toContain(join(upper, parent));
+		}
+		expect(readdirSync(join(upper, "usr/local/bin"))).toEqual([]);
+		expect(readlinkSync(join(lower, "usr/local/bin/agy"))).toBe(target);
+		expect(readFileSync(join(upper, "usr/local/keep"), "utf8")).toBe("keep");
 	});
 
 	const rootfsPass = () => {
@@ -559,4 +757,158 @@ describe("the log lines host-service reads", () => {
 			},
 		]);
 	});
+});
+
+describe("superset-quiesce", () => {
+	const UPPER = "/var/lib/superset-overlay/upper";
+	const DRIVE = "/mnt/drive";
+	const box = () => mkdtempSync(join(tmpdir(), "quiesce-"));
+	/** Runs it on a fake box in `dir` and returns what it called: `frozen` is already frozen by someone else, `broken` refuses. */
+	const run = (
+		dir: string,
+		mode: string,
+		{ frozen = [] as string[], broken = "" } = {},
+	) => {
+		const calls = join(dir, "calls");
+		writeFileSync(calls, "");
+		const { status } = spawnSync(
+			"bash",
+			[
+				"-c",
+				`mountpoint() { return 0; }
+timeout() { shift; "$@"; }
+sync() { echo sync >> ${calls}; }
+sleep() { echo "sleep $*" >> ${calls}; }
+setsid() { echo "setsid $*" >> ${calls}; }
+fsfreeze() {
+	echo "fsfreeze $*" >> ${calls}
+	case " ${frozen.join(" ")} " in *" $2 "*) [ "$1" = -f ] && { echo "fsfreeze: $2: freeze failed: Device or resource busy" >&2; return 1; } ;; esac
+	[ "$2" != "${broken}" ] || { echo "fsfreeze: $2: freeze failed: Invalid argument" >&2; return 1; }
+}
+${quiesce.replace(". /etc/superset/contract.sh", "").replaceAll("/run/", `${dir}/`)}`,
+				"superset-quiesce",
+				mode,
+			],
+			{ env: { SUPERSET_WORKSPACE_DRIVE_DIR: DRIVE }, encoding: "utf8" },
+		);
+		return { status, calls: readFileSync(calls, "utf8").trim().split("\n") };
+	};
+
+	test("starts its own thaw before it syncs, then freezes the upper image's fs before the drive it lives on", () => {
+		expect(run(box(), "freeze")).toEqual({
+			status: 0,
+			calls: [
+				"setsid -f superset-quiesce __watchdog",
+				"sync",
+				`fsfreeze -f ${UPPER}`,
+				`fsfreeze -f ${DRIVE}`,
+			],
+		});
+	});
+
+	test("thaws in reverse only what it froze: a fs already frozen counts as frozen and stays so", () => {
+		const one = box();
+		expect(run(one, "freeze", { frozen: [DRIVE] }).status).toBe(0);
+		expect(run(one, "thaw").calls).toEqual([`fsfreeze -u ${UPPER}`]);
+		const both = box();
+		run(both, "freeze");
+		expect(run(both, "thaw").calls).toEqual([
+			`fsfreeze -u ${DRIVE}`,
+			`fsfreeze -u ${UPPER}`,
+		]);
+		expect(run(box(), "thaw").calls).toEqual([""]);
+	});
+
+	test("a second freeze keeps what the first froze in its own thaw", () => {
+		const dir = box();
+		run(dir, "freeze");
+		expect(run(dir, "freeze", { frozen: [UPPER, DRIVE] }).status).toBe(0);
+		expect(run(dir, "thaw").calls).toEqual([
+			`fsfreeze -u ${DRIVE}`,
+			`fsfreeze -u ${UPPER}`,
+		]);
+		expect(run(dir, "thaw").calls).toEqual([""]);
+	});
+
+	test("a new freeze stops the old watchdog by what it runs, never a process at a stale pid", async () => {
+		const dir = box();
+		const quiet = {
+			stdin: "ignore",
+			stdout: "ignore",
+			stderr: "ignore",
+		} as const;
+		const running = (pid: number) =>
+			spawnSync("ps", ["-o", "stat=", "-p", `${pid}`], { encoding: "utf8" })
+				.stdout.trim()
+				.replace(/^Z.*/, "");
+		const stranger = Bun.spawn(["sleep", "30"], quiet);
+		writeFileSync(join(dir, "superset-quiesce.watchdog"), `${stranger.pid}\n`);
+		const old = join(dir, "superset-quiesce");
+		writeFileSync(old, "sleep 30\n");
+		const watchdog = Bun.spawn(["bash", old, "__watchdog"], quiet);
+		try {
+			await Bun.sleep(100);
+			expect(running(stranger.pid)).not.toBe("");
+			expect(running(watchdog.pid)).not.toBe("");
+			run(dir, "freeze");
+			await Bun.sleep(300);
+			expect(running(stranger.pid)).not.toBe("");
+			expect(stranger.signalCode).toBeNull();
+			await watchdog.exited;
+			expect(watchdog.signalCode).toBe("SIGTERM");
+		} finally {
+			stranger.kill();
+			watchdog.kill();
+		}
+	});
+
+	test("a freeze that fails halfway thaws what it froze and fails", () => {
+		expect(run(box(), "freeze", { broken: DRIVE })).toEqual({
+			status: 1,
+			calls: [
+				"setsid -f superset-quiesce __watchdog",
+				"sync",
+				`fsfreeze -f ${UPPER}`,
+				`fsfreeze -f ${DRIVE}`,
+				`fsfreeze -u ${DRIVE}`,
+				`fsfreeze -u ${UPPER}`,
+			],
+		});
+	});
+
+	test("the watchdog thaws a freeze nobody undid, after longer than a frozen stop takes", () => {
+		const dir = box();
+		run(dir, "freeze", { frozen: [UPPER] });
+		expect(run(dir, "__watchdog").calls).toEqual([
+			"sleep 90",
+			`fsfreeze -u ${DRIVE}`,
+		]);
+		expect(existsSync(join(dir, "superset-quiesce.frozen"))).toBe(false);
+		expect(run(dir, "__watchdog").calls).toEqual(["sleep 90"]);
+	});
+});
+
+test("the drive's and the upper's mount options reach the boot row as phases", () => {
+	for (const script of [boot, overlayRoot]) {
+		const fn = /^mount_opts\(\) \{.*\}$/m.exec(script)?.[0];
+		const opts = (findmnt: string) =>
+			spawnSync(
+				"bash",
+				["-c", `findmnt() { ${findmnt}; }\n${fn}\nmount_opts /mnt/drive`],
+				{ encoding: "utf8" },
+			).stdout;
+		expect(opts("echo rw,relatime,data=ordered,Errors=remount-ro")).toBe(
+			"rw.relatime.data-ordered.errors-remount-ro",
+		);
+		expect(opts("return 1")).toBe("unknown");
+		expect(
+			parseBootStamps(
+				`1700000000000 boot.start\n1700000000001 drive.mounted.${opts("echo rw,data=ordered")}`,
+			).map((stamp) => stamp.phase),
+		).toEqual(["boot.start", "drive.mounted.rw.data-ordered"]);
+	}
+	expect(boot.indexOf('stamp "drive.mounted.')).toBeGreaterThan(
+		boot.indexOf('stamp "boot.start'),
+	);
+	expect(overlayRoot).toMatch(/overlay\.upper\.%s.*mount_opts "\$UPPER_FS"/);
 });

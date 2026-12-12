@@ -1,4 +1,6 @@
 import * as Sentry from "@sentry/nextjs";
+import { armMissedChatTasks } from "@superset/trpc/chats-box";
+import { checkDrivesExist } from "@superset/trpc/cloud-workspace-drive-check";
 import { reconcileCloudWorkspaces } from "@superset/trpc/cloud-workspace-sandbox-expiry";
 import {
 	isProductionDeployment,
@@ -44,6 +46,12 @@ const scheduledJobs: Record<
 		run: () => queueDailyBuilds(),
 		productionOnly: true,
 	},
+	// Previews use production's Vercel project and a copy of its rows: one alert is enough.
+	"cloud-drive-check": {
+		cron: "15 7 * * *",
+		run: () => checkDrivesExist(),
+		productionOnly: true,
+	},
 	"purge-expired-deletions": {
 		cron: "0 6 * * *",
 		run: () => purgeExpiredDeletions(),
@@ -55,6 +63,12 @@ const scheduledJobs: Record<
 		productionOnly: true,
 		// Every minute, not retried, up to a minute of jitter: one late or failed tick is not an outage.
 		monitor: { checkinMargin: 3, failureIssueThreshold: 3 },
+	},
+	// A preview holds a copy of production's tasks: it would start their Devs' work again.
+	"chats-arm-tasks": {
+		cron: "*/5 * * * *",
+		run: () => armMissedChatTasks(),
+		productionOnly: true,
 	},
 	"ingest-enforce-retention": {
 		cron: "*/5 * * * *",

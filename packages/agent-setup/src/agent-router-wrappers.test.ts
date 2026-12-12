@@ -1,8 +1,15 @@
 import { describe, expect, it } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { buildAgyRouterBlock } from "./agent-wrappers-agy";
 import { buildCodexWrapperExecLine } from "./agent-wrappers-claude-codex-opencode";
 import { buildClaudeRouterBlock } from "./agent-wrappers-common";
 
@@ -208,5 +215,73 @@ describe("Codex wrapper router provider", () => {
 				arg.includes("paradev-router"),
 			),
 		).toBe(false);
+	});
+});
+
+describe("buildAgyRouterBlock", () => {
+	function launchAgy(
+		env: Record<string, string>,
+		args: string[] = [],
+	): { lines: string[]; userHome: string } {
+		const userHome = mkdtempSync(join(tmpdir(), "superset-agy-home-"));
+		const supersetHome = mkdtempSync(join(tmpdir(), "superset-router-"));
+		mkdirSync(join(supersetHome, "state"));
+		writeFileSync(
+			join(supersetHome, "state", "agent-router-agy-org-1"),
+			"https://router.test",
+		);
+		const out = execFileSync(
+			"bash",
+			[
+				"-c",
+				`${buildAgyRouterBlock(PLACEHOLDER)}printf '%s\\n' "BASE=\${GOOGLE_GEMINI_BASE_URL:-}" "KEY=\${GEMINI_API_KEY:-}" "$@"`,
+				"agy",
+				...args,
+			],
+			{
+				env: {
+					PATH: process.env.PATH ?? "",
+					HOME: userHome,
+					SUPERSET_HOME_DIR: supersetHome,
+					SUPERSET_ORGANIZATION_ID: "org-1",
+					...env,
+				},
+				encoding: "utf-8",
+			},
+		);
+		return { lines: out.trim().split("\n"), userHome };
+	}
+	const authState = (userHome: string) =>
+		join(userHome, ".gemini/antigravity-cli/cache/acp-auth-state.json");
+
+	it("sends agy in a box through the router with the stored key selected", () => {
+		const { lines, userHome } = launchAgy(
+			{ SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1" },
+			["acp"],
+		);
+		expect(lines).toEqual([
+			"BASE=https://router.test/agy",
+			`KEY=${PLACEHOLDER}`,
+			"--settings",
+			'{"modelProvider":"gemini"}',
+			"acp",
+		]);
+		expect(readFileSync(authState(userHome), "utf8")).toBe(
+			'{"methodId":"gemini-api-key"}',
+		);
+	});
+
+	it("keeps a key the person exported in the box", () => {
+		const { lines, userHome } = launchAgy(
+			{ SUPERSET_SANDBOX_WORKSPACE_ID: "ws-1", GEMINI_API_KEY: "their-key" },
+			["-p", "hi"],
+		);
+		expect(lines).toEqual(["BASE=", "KEY=their-key", "-p", "hi"]);
+		expect(existsSync(authState(userHome))).toBe(false);
+	});
+
+	it("leaves agy on a person's machine on its Google sign-in", () => {
+		const { lines } = launchAgy({}, ["-p", "hi"]);
+		expect(lines).toEqual(["BASE=", "KEY=", "-p", "hi"]);
 	});
 });

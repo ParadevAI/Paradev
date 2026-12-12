@@ -142,7 +142,7 @@ export function PlanList({
 								"flex items-center justify-between gap-4 p-4",
 								family.family === highlightedFamily &&
 									!isCurrent &&
-									"bg-accent/60 ring-2 ring-inset ring-primary",
+									"bg-accent/60",
 							)}
 						>
 							<div className="min-w-0">

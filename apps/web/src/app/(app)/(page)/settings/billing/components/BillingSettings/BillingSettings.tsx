@@ -2,9 +2,12 @@
 
 import { Trans } from "@lingui/react/macro";
 import { isPaymentFailingStatus, upgradeOffer } from "@superset/shared/billing";
+import { COMPANY } from "@superset/shared/constants";
+import { BillingHeader } from "@superset/ui/billing-header";
 import { Button } from "@superset/ui/button";
 import type { LimitAction } from "@superset/ui/cloud-usage-page";
 import { CurrentPlan } from "@superset/ui/current-plan";
+import { LimitReachedBanner } from "@superset/ui/limit-reached-banner";
 import { PageLink } from "@superset/ui/page-link";
 import { PaymentFailedBanner } from "@superset/ui/payment-failed-banner";
 import { UpgradeCard } from "@superset/ui/upgrade-card";
@@ -18,7 +21,6 @@ import { PlanChangeDialog } from "../PlanChangeDialog";
 import { RestorePlanButton } from "../RestorePlanButton";
 import { BillingDetails } from "./components/BillingDetails";
 import { CloudUsageCard } from "./components/CloudUsageCard";
-import { LimitReachedBanner } from "./components/LimitReachedBanner";
 import { RecentInvoices } from "./components/RecentInvoices";
 
 interface BillingSettingsProps {
@@ -37,6 +39,8 @@ export function BillingSettings({
 }: BillingSettingsProps) {
 	const {
 		isLoading,
+		loadFailed,
+		retry,
 		activeOrganizationId,
 		isOwner,
 		role,
@@ -97,19 +101,37 @@ export function BillingSettings({
 		await startUpgrade();
 	};
 
-	if (isLoading) {
+	if (loadFailed) {
 		return (
-			<p className="py-16 text-center text-sm text-muted-foreground">
-				<Trans>Loading...</Trans>
-			</p>
+			<div className="mx-auto flex max-w-4xl items-center gap-3 text-sm text-muted-foreground">
+				<Trans>Could not load billing.</Trans>
+				<Button size="sm" variant="outline" onClick={retry}>
+					<Trans>Retry</Trans>
+				</Button>
+			</div>
 		);
+	}
+
+	if (isLoading) {
+		return null;
 	}
 
 	return (
 		<div className="mx-auto max-w-4xl space-y-10">
-			<h2 className="text-xl font-semibold">
-				<Trans>Billing</Trans>
-			</h2>
+			<BillingHeader
+				contactLink={
+					<a href={COMPANY.MAIL_TO}>
+						<Trans>Contact us</Trans>
+					</a>
+				}
+				plansLink={
+					<PageLink>
+						<Link href="/settings/billing/plans">
+							<Trans>All plans</Trans>
+						</Link>
+					</PageLink>
+				}
+			/>
 
 			{isPaymentFailing && (
 				<PaymentFailedBanner
@@ -143,26 +165,33 @@ export function BillingSettings({
 				seats={usage?.seats ?? null}
 				members={membersQuery.data?.length ?? null}
 			>
-				{isSetToCancel
-					? isOwner && (
-							<RestorePlanButton
-								planLabel={isSwitching ? (currentFamily?.name ?? null) : null}
-								isRestoring={isRestoring}
-								onRestore={handleRestore}
-							/>
-						)
-					: plan !== "enterprise" &&
-						!(plan === "free" && showUpgradeCard) && (
-							<Button variant="outline" size="sm" asChild>
-								<Link href="/settings/billing/plans">
-									{plan === "free" ? (
-										<Trans>Upgrade</Trans>
-									) : (
-										<Trans>Change plan</Trans>
-									)}
-								</Link>
-							</Button>
-						)}
+				{isSetToCancel ? (
+					isOwner && (
+						<RestorePlanButton
+							planLabel={isSwitching ? (currentFamily?.name ?? null) : null}
+							isRestoring={isRestoring}
+							onRestore={handleRestore}
+						/>
+					)
+				) : plan === "enterprise" ? (
+					<Button variant="outline" size="sm" asChild>
+						<a href={COMPANY.MAIL_TO}>
+							<Trans>Contact us</Trans>
+						</a>
+					</Button>
+				) : (
+					!(plan === "free" && showUpgradeCard) && (
+						<Button variant="outline" size="sm" asChild>
+							<Link href="/settings/billing/plans">
+								{plan === "free" ? (
+									<Trans>Upgrade</Trans>
+								) : (
+									<Trans>Change plan</Trans>
+								)}
+							</Link>
+						</Button>
+					)
+				)}
 			</CurrentPlan>
 
 			{showUpgradeCard && offer && (
@@ -171,13 +200,6 @@ export function BillingSettings({
 					currentFamily={currentFamily}
 					isUpgrading={isUpgrading || membersQuery.isPending}
 					onUpgrade={startUpgrade}
-					plansLink={
-						<PageLink>
-							<Link href="/settings/billing/plans">
-								<Trans>Compare plans</Trans>
-							</Link>
-						</PageLink>
-					}
 				/>
 			)}
 

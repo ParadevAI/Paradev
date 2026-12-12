@@ -32,6 +32,13 @@ export function repoShortName(fullName: string): string {
 	return fullName.slice(fullName.indexOf("/") + 1);
 }
 
+export function cloudRepoIconUrl(fullName: string): string | null {
+	const separator = fullName.indexOf("/");
+	if (separator <= 0) return null;
+	const owner = encodeURIComponent(fullName.slice(0, separator));
+	return `https://github.com/${owner}.png?size=64`;
+}
+
 export function cloudRepoName(
 	repos: CloudRepos,
 	workspaceId: string,
@@ -84,7 +91,7 @@ export function buildCloudSection(
 
 	const sections = new Map<
 		string,
-		{ name: string; rows: CloudWorkspaceRow[] }
+		{ name: string; iconUrl: string | null; rows: CloudWorkspaceRow[] }
 	>();
 	for (const row of sorted) {
 		const repo = repos.byWorkspace.get(row.id);
@@ -94,6 +101,7 @@ export function buildCloudSection(
 		else {
 			sections.set(id, {
 				name: repo ? repoShortName(repo.fullName) : noProjectName,
+				iconUrl: repo ? cloudRepoIconUrl(repo.fullName) : null,
 				rows: [row],
 			});
 		}
@@ -113,7 +121,7 @@ export function buildCloudSection(
 			machineId: CLOUD_PLACE_ID,
 			projectId: id,
 			name: section.name,
-			iconUrl: null,
+			iconUrl: section.iconUrl,
 			count: section.rows.length,
 			collapsed,
 			attention: collapsed

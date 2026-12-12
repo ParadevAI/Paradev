@@ -28,6 +28,8 @@ import { BrailleSpinner } from "./braille-spinner";
 export type ToolCallRowProps = {
 	/** Icon shown in the header. */
 	icon: LucideIcon;
+	/** Replaces the icon, e.g. with a brand mark. */
+	leading?: ReactNode;
 	/**
 	 * Header title. A plain string is rendered as mono text. Any other ReactNode
 	 * is rendered as-is (useful when the title contains interactive elements
@@ -66,6 +68,7 @@ export type ToolCallRowProps = {
  */
 export function ToolCallRow({
 	icon: IconComponent,
+	leading,
 	title,
 	description,
 	isPending = false,
@@ -125,10 +128,12 @@ export function ToolCallRow({
 								<BrailleSpinner className="text-xs" />
 							</View>
 						) : (
-							<Icon
-								as={IconComponent}
-								className="size-3 shrink-0 text-muted-foreground"
-							/>
+							(leading ?? (
+								<Icon
+									as={IconComponent}
+									className="size-3 shrink-0 text-muted-foreground"
+								/>
+							))
 						)}
 						{titleContent}
 						{(resolvedDescription != null || isNotConfigured) && !isOpen ? (

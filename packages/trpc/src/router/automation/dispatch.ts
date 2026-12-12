@@ -22,7 +22,7 @@ import {
 	sanitizeBranchNameWithMaxLength,
 	slugifyForBranch,
 } from "@superset/shared/workspace-launch";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, like, sql } from "drizzle-orm";
 import { nudge } from "../../lib/realtime";
 import { fetchRelayPresence } from "../../lib/relay-presence";
 import { acpChatEnabled } from "../../lib/user-settings";
@@ -41,6 +41,7 @@ import {
 	nonForkPullRequest,
 	pinCreatedWorkspace,
 	previousRunSession,
+	RunFailure,
 	type RunWorkspace,
 	replacePin,
 } from "./run";
@@ -60,6 +61,8 @@ export type DispatchOutcome =
 			runId: string | null;
 			error: string;
 			errorCode: AutomationRunErrorCode | null;
+			/** No agent was sent, so running the cause again cannot start a second one. */
+			retryable?: boolean;
 	  }
 	| { status: "conflict" };
 
@@ -101,6 +104,7 @@ export type DispatchCause =
 export type DispatchOptions = {
 	automation: DispatchableAutomation;
 	relayUrl: string;
+	retry?: boolean;
 } & DispatchCause;
 
 /**
@@ -138,6 +142,7 @@ export async function dispatchAutomation(
 ): Promise<DispatchOutcome> {
 	const { automation, relayUrl } = opts;
 	const cause = runCause(opts);
+	const retry = opts.retry ?? false;
 
 	// An automation created from the detail page starts without instructions; a
 	// trigger can be armed before they're written, so refuse to run instead of
@@ -151,6 +156,7 @@ export async function dispatchAutomation(
 			"dispatch_failed",
 			error,
 			"no_instructions",
+			retry,
 		);
 		return {
 			status: "dispatch_failed",
@@ -164,7 +170,7 @@ export async function dispatchAutomation(
 		return dispatchRun(
 			automation,
 			cause,
-			CLOUD_HOST_ID,
+			{ hostId: CLOUD_HOST_ID, retry },
 			async (run, placed) => {
 				const event = await causeEvent(cause);
 				return runInCloud({
@@ -193,6 +199,7 @@ export async function dispatchAutomation(
 			"skipped_offline",
 			error,
 			"host_offline",
+			retry,
 		);
 		return {
 			status: "skipped_offline",
@@ -212,6 +219,7 @@ export async function dispatchAutomation(
 			"skipped_offline",
 			error,
 			"host_offline",
+			retry,
 		);
 		return {
 			status: "skipped_offline",
@@ -221,7 +229,8 @@ export async function dispatchAutomation(
 		};
 	}
 
-	return dispatchRun(automation, cause, host.machineId, async (run, placed) => {
+	const on = { hostId: host.machineId, retry };
+	return dispatchRun(automation, cause, on, async (run, placed) => {
 		const jwt = await mintUserJwt({
 			userId: automation.ownerUserId,
 			organizationIds: [automation.organizationId],
@@ -317,24 +326,30 @@ export async function dispatchAutomation(
 async function dispatchRun(
 	automation: DispatchableAutomation,
 	cause: RunCause,
-	hostId: string,
+	{ hostId, retry }: { hostId: string; retry: boolean },
 	start: (
 		run: { id: string },
 		placed: (workspace: RunWorkspace | null) => void,
 	) => Promise<AgentRunResult | null>,
 ): Promise<DispatchOutcome> {
-	const [run] = await db
-		.insert(automationRuns)
-		.values({
-			automationId: automation.id,
-			organizationId: automation.organizationId,
-			title: automation.name,
-			...cause,
-			hostId,
-			status: "dispatching",
-		})
-		.onConflictDoNothing(runDedupTarget(cause))
-		.returning();
+	const [run] = retry
+		? await db
+				.update(automationRuns)
+				.set({ status: "dispatching", hostId, error: null, errorCode: null })
+				.where(retryableRunOf(automation, cause))
+				.returning()
+		: await db
+				.insert(automationRuns)
+				.values({
+					automationId: automation.id,
+					organizationId: automation.organizationId,
+					title: automation.name,
+					...cause,
+					hostId,
+					status: "dispatching",
+				})
+				.onConflictDoNothing(runDedupTarget(cause))
+				.returning();
 
 	if (!run) return { status: "conflict" };
 
@@ -351,14 +366,24 @@ async function dispatchRun(
 			session,
 		});
 	} catch (err) {
-		const error = describeError(err, "dispatch");
+		const retryable = err instanceof RunFailure && err.retryable;
+		const error = describeError(
+			err,
+			retryable ? RETRYABLE_ERROR_CONTEXT : "dispatch",
+		);
 		const errorCode = classifyDispatchError(err);
 		await db
 			.update(automationRuns)
 			.set({ status: "dispatch_failed", ...workspace, error, errorCode })
 			.where(eq(automationRuns.id, run.id));
 		nudge(automation.organizationId, "automation_runs");
-		return { status: "dispatch_failed", runId: run.id, error, errorCode };
+		return {
+			status: "dispatch_failed",
+			runId: run.id,
+			error,
+			errorCode,
+			retryable,
+		};
 	}
 
 	nudge(automation.organizationId, "automation_runs");
@@ -512,6 +537,33 @@ function runDedupTarget(cause: RunCause) {
 			};
 }
 
+// The stored error is the only record that a failure was retryable, so the prefix is matched.
+const RETRYABLE_ERROR_CONTEXT = "dispatch, no agent sent";
+
+/** This cause's run, while it is failed with cloud_not_ready before any agent was sent. */
+function retryableRunOf(automation: DispatchableAutomation, cause: RunCause) {
+	return and(
+		eq(automationRuns.automationId, automation.id),
+		runOfCause(cause),
+		eq(automationRuns.status, "dispatch_failed"),
+		eq(automationRuns.errorCode, "cloud_not_ready"),
+		like(automationRuns.error, `${RETRYABLE_ERROR_CONTEXT}:%`),
+	);
+}
+
+/** The run of this cause, by the columns of its dedup index. */
+function runOfCause(cause: RunCause) {
+	if (cause.eventId !== null && cause.triggerId !== null) {
+		return and(
+			eq(automationRuns.triggerId, cause.triggerId),
+			eq(automationRuns.eventId, cause.eventId),
+		);
+	}
+	return cause.scheduledFor
+		? eq(automationRuns.scheduledFor, cause.scheduledFor)
+		: sql`false`;
+}
+
 /** Records a run that never reached a host, so the failure is visible. */
 async function recordUndispatched(
 	automation: DispatchableAutomation,
@@ -520,21 +572,28 @@ async function recordUndispatched(
 	status: "skipped_offline" | "dispatch_failed",
 	error: string,
 	errorCode: AutomationRunErrorCode,
+	retry: boolean,
 ): Promise<{ id: string } | undefined> {
-	const [row] = await db
-		.insert(automationRuns)
-		.values({
-			automationId: automation.id,
-			organizationId: automation.organizationId,
-			title: automation.name,
-			...cause,
-			hostId,
-			status,
-			error,
-			errorCode,
-		})
-		.onConflictDoNothing(runDedupTarget(cause))
-		.returning({ id: automationRuns.id });
+	const [row] = retry
+		? await db
+				.update(automationRuns)
+				.set({ hostId, status, error, errorCode })
+				.where(retryableRunOf(automation, cause))
+				.returning({ id: automationRuns.id })
+		: await db
+				.insert(automationRuns)
+				.values({
+					automationId: automation.id,
+					organizationId: automation.organizationId,
+					title: automation.name,
+					...cause,
+					hostId,
+					status,
+					error,
+					errorCode,
+				})
+				.onConflictDoNothing(runDedupTarget(cause))
+				.returning({ id: automationRuns.id });
 	if (row) nudge(automation.organizationId, "automation_runs");
 	return row;
 }

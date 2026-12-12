@@ -46,6 +46,7 @@ import {
 	ADMIN_EXPAND,
 	autoTopupThresholdGbMinutes,
 	type BillingRole,
+	carryOverCloudUsage,
 	checkoutSessionParams,
 	OWNER_EXPAND,
 	ROUTE_ROLES,
@@ -312,6 +313,7 @@ export const autumnBillingRoutes = {
 								: "This organization's plan changed. Reload billing and try again.",
 					});
 				}
+				const carryOver = carryOverCloudUsage(autumnPlanId, planId, plans);
 				const result = await withOrganizationMembersLock(
 					caller.organizationId,
 					async () => {
@@ -329,12 +331,14 @@ export const autumnBillingRoutes = {
 									customerId: caller.organizationId,
 									planId,
 									...purchase.quantities,
+									...carryOver,
 								}),
 						);
 						return autumnClient.billing.attach({
 							customerId: caller.organizationId,
 							planId,
 							...purchase.quantities,
+							...carryOver,
 							...(startsAt && { startsAt }),
 							successUrl: ctx.body.successUrl,
 							redirectMode: ctx.body.confirmed ? "if_required" : "always",
@@ -517,11 +521,16 @@ export const autumnBillingRoutes = {
 					await countBillableSeats(caller.organizationId),
 				);
 				await refuseOversizedPlan(caller.organizationId, ctx.body.planId);
-				const { quantities } = await seatPurchase(ctx.body.planId, seats);
+				const [{ quantities }, leavingPlanId, plans] = await Promise.all([
+					seatPurchase(ctx.body.planId, seats),
+					heldAutumnPlanId(caller.organizationId),
+					catalogAutumnPlans(),
+				]);
 				const params = {
 					customerId: caller.organizationId,
 					planId: ctx.body.planId,
 					...quantities,
+					...carryOverCloudUsage(leavingPlanId, ctx.body.planId, plans),
 				};
 				const preview = await autumnClient.billing.previewAttach(params);
 				const startsAt = await yearlyRenewalStart(

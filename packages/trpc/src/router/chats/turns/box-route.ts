@@ -1,9 +1,11 @@
-import { env } from "../../../env";
 import { type AppCaller, appCaller, recordAppCall } from "./app-access";
 import { handleBoxRequest } from "./box-api";
 import { BoxRequestError } from "./box-auth";
 import { CHATS_BOX_API_PATH } from "./box-path";
+import { gatewayKey } from "./gateway-key";
 import { chatsTurnRuntime } from "./runtime";
+
+export { armMissedChatTasks } from "./runtime";
 
 /** A box's request to the API, or a 404 where no Devs run. */
 export async function chatsBoxRoute(request: Request): Promise<Response> {
@@ -15,7 +17,7 @@ export async function chatsBoxRoute(request: Request): Promise<Response> {
 		{
 			keys: await runtime.boxKeys(),
 			turns: runtime,
-			gatewayKey: env.VERCEL_AI_GATEWAY_KEY,
+			gatewayKey: await gatewayKey(),
 		},
 		request,
 		pathname.slice(at + CHATS_BOX_API_PATH.length),

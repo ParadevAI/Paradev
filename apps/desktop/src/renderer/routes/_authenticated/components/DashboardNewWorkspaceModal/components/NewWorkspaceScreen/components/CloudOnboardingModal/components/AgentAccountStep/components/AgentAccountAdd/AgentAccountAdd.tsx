@@ -24,6 +24,7 @@ interface AgentAccountAddProps {
 	panel?: ReactNode;
 	isSaving?: boolean;
 	error?: string | null;
+	sendsOnSave?: boolean;
 	onSubmit: (method: AgentAccountMethod, value: string) => void;
 	onBack: () => void;
 }
@@ -33,6 +34,7 @@ export function AgentAccountAdd({
 	panel = null,
 	isSaving = false,
 	error = null,
+	sendsOnSave = false,
 	onSubmit,
 	onBack,
 }: AgentAccountAddProps) {
@@ -50,6 +52,7 @@ export function AgentAccountAdd({
 	const valueInput = (placeholder: string) => (
 		<Input
 			autoComplete="off"
+			autoFocus
 			className="h-8 font-mono text-xs"
 			onChange={(event) => setValue(event.target.value)}
 			placeholder={placeholder}
@@ -88,10 +91,27 @@ export function AgentAccountAdd({
 			case "api-key":
 				return {
 					title: <Trans>Use an API key</Trans>,
-					detail: providerName ? (
-						<Trans>Pay per token with your {providerName} API key.</Trans>
-					) : (
-						<Trans>Pay per token with your API key.</Trans>
+					detail: (
+						<>
+							{providerName ? (
+								<Trans>Pay per token with your {providerName} API key.</Trans>
+							) : (
+								<Trans>Pay per token with your API key.</Trans>
+							)}
+							{apiKeyProvider && (
+								<>
+									{" "}
+									<a
+										className="text-foreground underline underline-offset-2"
+										href={apiKeyProvider.keysUrl}
+										rel="noreferrer"
+										target="_blank"
+									>
+										<Trans>Get a key</Trans>
+									</a>
+								</>
+							)}
+						</>
 					),
 					input: valueInput(apiKeyProvider?.placeholder ?? "API key"),
 				};
@@ -113,7 +133,7 @@ export function AgentAccountAdd({
 						<LuArrowLeft className="size-4" />
 					</Button>
 					<DialogTitle className="text-base leading-tight">
-						<Trans>Add a {agentLabel} account</Trans>
+						<Trans>Add an account for {agentLabel}</Trans>
 					</DialogTitle>
 				</div>
 				<DialogDescription className="text-sm leading-snug">
@@ -164,9 +184,11 @@ export function AgentAccountAdd({
 						>
 							{isSaving
 								? t({ message: "Saving…" })
-								: needsValue
-									? t({ message: "Save" })
-									: t({ message: "Sign in" })}
+								: !needsValue
+									? t({ message: "Sign in" })
+									: sendsOnSave
+										? t({ message: "Save and send" })
+										: t({ message: "Save" })}
 						</Button>
 					</DialogFooter>
 				</>

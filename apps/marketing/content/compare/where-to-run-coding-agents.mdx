@@ -21,7 +21,7 @@ keywords:
 
 A small team that adopts coding agents soon asks where they should run. There are three answers: each developer's laptop, a shared machine the team owns, or a vendor's cloud. Most teams use more than one.
 
-Paradev covers all three. Laptops and shared hosts appear in the same app through Remote Access, and each task gets its own worktree on whichever machine you pick. A shared host can also be a Linux server in your own cloud account, through [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud). Paradev [cloud workspaces](/cloud) each get their own cloud sandbox and work from desktop, iPhone, iPad, and Android without keeping your own computer connected. Other vendors' clouds still work from inside Paradev: it runs the real `claude` and `codex` CLIs, so `claude --cloud` starts a Claude Code cloud session and `codex cloud exec` submits a Codex cloud task from a Paradev terminal. Use your own machines for work that needs your environment, a cloud workspace for tasks that need only the repository, and Paradev to keep all three in one place.
+Paradev covers all three. Laptops and shared hosts appear in the same app through Remote Access, and each task gets its own worktree on whichever machine you pick. A shared host can also be a Linux server in your own cloud account, through [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud). Paradev [cloud workspaces](/cloud) each get their own cloud sandbox and work from desktop, iPhone, iPad, and Android without keeping your own computer connected. Other vendors' clouds still work from inside Paradev: it runs the real `claude` and `codex` CLIs, so `claude --cloud` starts a Claude Code cloud session and `codex exec --cloud` submits a Codex cloud task from a Paradev terminal. Use your own machines for work that needs your environment, a cloud workspace for tasks that need only the repository, and Paradev to keep all three in one place.
 
 This guide compares the three on what matters day to day: whether agents keep working when you walk away, whether they can reach your real environment, what it costs, and what it exposes.
 
@@ -75,13 +75,13 @@ The tradeoffs:
 
 **Best for:** fire-and-forget tasks that need nothing beyond the repository.
 
-**From a Paradev workspace.** You don't have to leave Paradev to use a vendor cloud. Per [Anthropic's docs](https://code.claude.com/docs/en/claude-code-on-the-web) (accessed October 14, 2026), `claude --cloud "task"` clones your current directory's GitHub remote at your current branch, not your local checkout, so push first. Codex CLI has `codex cloud exec` to submit a task and `codex cloud apply` to bring its diff back into the workspace, where the Changes pane shows it. In a Paradev terminal on October 14, 2026, Claude Code 2.1.300 offered `--cloud` and `codex cloud list` reached Codex cloud. We did not start a cloud task as part of that check.
+**From a Paradev workspace.** You don't have to leave Paradev to use a vendor cloud. Per [Anthropic's docs](https://code.claude.com/docs/en/claude-code-on-the-web) (accessed October 14, 2026), `claude --cloud "task"` clones your current directory's GitHub remote at your current branch, not your local checkout, so push first. Codex CLI has `codex exec --cloud "task"` to submit a task and `codex --cloud` to open an interactive Cloud chat. [Codex CLI 0.175.0](https://github.com/openai/codex/releases/tag/rust-v0.175.0), released on December 9, 2026, removed the older `codex cloud` and `codex apply` commands. In a Paradev terminal on October 14, 2026, Claude Code 2.1.300 offered `--cloud`, and `codex cloud list` in Codex CLI 0.162.1 reached Codex cloud. We did not start a cloud task as part of that check.
 
 ## A Setup That Works for Most Small Teams
 
 1. **Laptops for interactive work.** Short tasks, debugging, and anything you want to watch.
 2. **One shared host for long-running and scheduled work.** Overnight tasks, scheduled agents, and work that should continue when everyone logs off, with each task in its own worktree. In Paradev, add the machine as a Remote Access host and pick it as the device for scheduled automations.
-3. **A cloud workspace where it fits.** A Paradev cloud workspace, or a specific agent's cloud started from the same terminal with `claude --cloud` or `codex cloud exec`, for tasks that need nothing private.
+3. **A cloud workspace where it fits.** A Paradev cloud workspace, or a specific agent's cloud started from the same terminal with `claude --cloud` or `codex exec --cloud`, for tasks that need nothing private.
 
 In Paradev, all three appear in the same desktop app: each workspace lives on the device or cloud workspace that holds its files and terminals, laptop, shared-host, and cloud workspaces sit side by side, and scheduled automations run on whichever device you choose. See [Run Coding Agents on a Remote Machine](/compare/run-coding-agents-on-remote-machine) and [Scheduled Coding Agents](/compare/scheduled-coding-agents).
 
@@ -101,7 +101,7 @@ Yes. A workspace like Paradev runs Claude Code, Codex, and any other CLI agent o
 
 ### Can I start Claude Code or Codex cloud tasks from Paradev?
 
-Yes. Paradev runs the real agent CLIs with your own logins, so `claude --cloud` and `codex cloud exec` work from a Paradev terminal. The task then runs in Anthropic's or OpenAI's cloud on a clone of your GitHub repository, not on your machine. With Codex, `codex cloud apply` brings the result back into the workspace for review.
+Yes. Paradev runs the real agent CLIs with your own logins, so `claude --cloud` and `codex exec --cloud` work from a Paradev terminal. The task then runs in Anthropic's or OpenAI's cloud on a clone of your GitHub repository, not on your machine. With Codex, `codex resume --cloud` reopens the Cloud chat so you can read the result.
 
 ### Do agents on a shared host keep running when I close my laptop?
 

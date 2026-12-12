@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { BOX_CREDENTIAL_HEADER } from "./box-auth";
+import { READ_FILES_SCRIPT, REMOVE_FILES_SCRIPT } from "./box-scripts";
 import type { Box, BoxProvider } from "./boxes";
 
 /** The runner's port inside the image. */
@@ -50,58 +51,6 @@ process.stdin.on("data", (d) => (input += d)).on("end", () => {
     fs.writeFileSync(temp, content);
     fs.renameSync(temp, file);
   }
-});`;
-
-/**
- * Removes paths under `/agent` from a throwaway container. `*` matches within
- * one name, and a path that leaves the folder is refused.
- */
-const REMOVE_FILES_SCRIPT = `
-const fs = require("node:fs"), path = require("node:path");
-let input = "";
-process.stdin.on("data", (d) => (input += d)).on("end", () => {
-  for (const rel of JSON.parse(input)) {
-    const full = path.join("/agent", rel);
-    if (!full.startsWith("/agent/")) throw new Error("path escapes /agent: " + rel);
-    const dir = path.dirname(full), name = path.basename(full);
-    if (!name.includes("*")) { fs.rmSync(full, { force: true }); continue; }
-    if (!fs.existsSync(dir)) continue;
-    const parts = name.split("*");
-    const fits = (entry) => {
-      let at = 0;
-      for (const [i, part] of parts.entries()) {
-        const found = i === 0 ? (entry.startsWith(part) ? 0 : -1) : entry.indexOf(part, at);
-        if (found < 0) return false;
-        at = found + part.length;
-      }
-      return entry.endsWith(parts[parts.length - 1]);
-    };
-    for (const entry of fs.readdirSync(dir)) if (fits(entry)) fs.rmSync(path.join(dir, entry), { force: true });
-  }
-});`;
-
-/**
- * Prints the text of files under `/agent` as JSON, each cut at a size, null
- * for one that is missing. A link is never followed: the Dev has a shell and
- * could point one out of its folder.
- */
-const READ_FILES_SCRIPT = `
-const fs = require("node:fs"), path = require("node:path");
-let input = "";
-process.stdin.on("data", (d) => (input += d)).on("end", () => {
-  const { paths, maxBytes } = JSON.parse(input), out = {};
-  for (const rel of paths) {
-    const full = path.join("/agent", rel);
-    out[rel] = null;
-    if (!full.startsWith("/agent/")) continue;
-    try {
-      if (!fs.lstatSync(full).isFile()) continue;
-      const fd = fs.openSync(full, "r"), buffer = Buffer.alloc(maxBytes);
-      out[rel] = buffer.subarray(0, fs.readSync(fd, buffer, 0, maxBytes, 0)).toString("utf8");
-      fs.closeSync(fd);
-    } catch {}
-  }
-  process.stdout.write(JSON.stringify(out));
 });`;
 
 /** One docker CLI call. Tests stand in for it. */

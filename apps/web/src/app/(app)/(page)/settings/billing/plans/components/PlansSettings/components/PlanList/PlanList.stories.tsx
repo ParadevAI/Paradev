@@ -116,7 +116,9 @@ export const CurrentPlanAction: Story = {
 export const HighlightedPlan: Story = {
 	args: { highlightedFamily: "ultra" },
 	play: async ({ canvasElement }) => {
-		const row = within(canvasElement).getByText("Ultra").closest(".ring-2");
+		const row = within(canvasElement)
+			.getByText("Ultra")
+			.closest(".bg-accent\\/60");
 		await expect(row).toBeVisible();
 	},
 };

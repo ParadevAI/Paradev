@@ -16,3 +16,11 @@ test("a pending create shows until the list has the row", () => {
 	expect(statuses([row("old", "asleep")])).toEqual(["provisioning", "asleep"]);
 	expect(statuses([row("new", "awake")])).toEqual(["awake"]);
 });
+
+test("a returned draft keeps the entry until the screen takes it", () => {
+	const { put } = usePendingCloudCreatesStore.getState();
+	put("again", { draft: "hi" });
+	expect(usePendingCloudCreatesStore.getState().byId.again?.draft).toBe("hi");
+	put("again", { draft: null });
+	expect(usePendingCloudCreatesStore.getState().byId.again).toBeUndefined();
+});

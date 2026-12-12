@@ -98,9 +98,12 @@ export async function environmentBuildWorkflow(
 		}
 	}
 
-	async function buildTemplate(templateDrive: string): Promise<boolean> {
+	async function buildTemplate(
+		templateDrive: string,
+		templateFrom: string | null,
+	): Promise<boolean> {
 		try {
-			const box = await createTemplateBox(buildId, templateDrive);
+			const box = await createTemplateBox(buildId, templateDrive, templateFrom);
 			await enterLayout(box);
 			await checkoutAndInstall(box);
 			await sealBuildTemplate(box);
@@ -125,7 +128,7 @@ export async function environmentBuildWorkflow(
 		templateDrive = begun.templateDrive;
 		if (templateDrive) {
 			template = Promise.race([
-				buildTemplate(templateDrive),
+				buildTemplate(templateDrive, begun.templateFrom),
 				sleep(Math.max(1, deadline - Date.now())).then(() => null),
 			]);
 		}

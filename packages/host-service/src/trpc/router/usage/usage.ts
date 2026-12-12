@@ -28,6 +28,7 @@ import { fetchAgyAccounts } from "./agy-quota";
 import {
 	fetchClaudeAccounts,
 	readClaudeLoginFingerprint,
+	readClaudeLoginState,
 	readDefaultLoginEmail,
 } from "./claude";
 import { fetchCodexAccounts } from "./codex";
@@ -36,7 +37,10 @@ import {
 	setDefaultAccountSelection,
 } from "./default-account";
 import { fetchGrokAccounts } from "./grok-quota";
-import { countAgentPrsByDay } from "./history/agent-prs";
+import {
+	leaderboardPayloadRunOptions,
+	leaderboardPayloadTaskInput,
+} from "./leaderboard-payload";
 import { fetchOpencodeAccounts } from "./opencode-quota";
 import { removeClaudeProfile, removeCodexHome } from "./profile-remove";
 import {
@@ -179,12 +183,12 @@ export const usageRouter = router({
 	 * to the same account.
 	 */
 	logins: queryProcedure.query(async () => {
-		const [profiles, codexHomes, claudeDefaultEmail, claudeDefaultFingerprint] =
+		const [profiles, codexHomes, claudeDefaultEmail, claudeDefaultLogin] =
 			await Promise.all([
 				discoverClaudeProfiles(),
 				discoverCodexHomes(),
 				readDefaultLoginEmail(),
-				readClaudeLoginFingerprint(null),
+				readClaudeLoginState(null),
 			]);
 		// auth.json fingerprints let the UI notice a re-login on any Codex home
 		// (its email is only knowable via the network). The first home is the
@@ -211,7 +215,8 @@ export const usageRouter = router({
 		);
 		return {
 			homeDir: homedir(),
-			claudeDefaultFingerprint,
+			claudeDefaultFingerprint: claudeDefaultLogin.fingerprint,
+			claudeDefaultSignedIn: claudeDefaultLogin.signedIn,
 			claude: await Promise.all(
 				profiles.map(async (profile) => ({
 					configDir: profile.configDir,
@@ -433,23 +438,9 @@ export const usageRouter = router({
 		.query(
 			usageOffLoop({
 				task: leaderboardPayloadTask,
-				prepare: ({ ctx, input }) => {
-					const nowMs = Date.now();
-					return {
-						days: input.days,
-						nowMs,
-						agentPrsByDay: countAgentPrsByDay(
-							ctx.db,
-							input.days,
-							new Date(nowMs),
-						),
-					};
-				},
-				options: ({ input }) => ({
-					dedupeKey: `usage-leaderboard-payload:${input.days}`,
-					strategy: "coalesce",
-					timeoutMs: 110_000,
-				}),
+				prepare: ({ ctx, input }) =>
+					leaderboardPayloadTaskInput(ctx.db, input.days),
+				options: ({ input }) => leaderboardPayloadRunOptions(input.days),
 			}),
 		),
 });

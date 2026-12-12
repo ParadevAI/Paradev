@@ -1,6 +1,6 @@
 import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
-import type { ManagedAgent } from "../visibleQuotaAgents";
+import type { AccountAgent } from "../visibleQuotaAgents";
 
 const ROUTER_ACCOUNT_KEY_PREFIX = "router:";
 
@@ -15,15 +15,31 @@ export function isUsableRouterAccount({ status }: RouterAccount): boolean {
 	return status !== "expired" && status !== "revoked";
 }
 
-/** One list with one default: a router account, unless none works or the person made a local login the default. */
+/** The account new launches use: the router tries accounts in order, the default first. */
+export function routedRouterAccount(
+	agent: AccountAgent,
+	routerAccounts: RouterAccount[],
+	localDefault: boolean,
+): RouterAccount | null {
+	if (localDefault) return null;
+	const usable = routerAccounts
+		.filter(
+			(account) => account.agent === agent && isUsableRouterAccount(account),
+		)
+		.sort((a, b) => a.priority - b.priority);
+	return usable.find((account) => account.isDefault) ?? usable[0] ?? null;
+}
+
+/** One list with one default: the account launches actually use, a local login when none works or the person chose it. */
 export function mergeRouterAccounts(
-	agent: ManagedAgent,
+	agent: AccountAgent,
 	routerAccounts: RouterAccount[],
 	localAccounts: UsageAccount[],
 	localDefault: boolean,
 ): UsageAccount[] {
 	const own = routerAccounts.filter((account) => account.agent === agent);
-	const isRouted = !localDefault && own.some(isUsableRouterAccount);
+	const routedId =
+		routedRouterAccount(agent, routerAccounts, localDefault)?.id ?? null;
 	const routed = own
 		.sort((a, b) => a.priority - b.priority)
 		.map((account): UsageAccount => {
@@ -49,14 +65,14 @@ export function mergeRouterAccounts(
 				creditsBalance: null,
 				extraUsage: null,
 				selection: null,
-				isDefault: isRouted && account.isDefault,
+				isDefault: account.id === routedId,
 				fetchedAt,
 			};
 		});
 	return [
 		...routed,
 		...localAccounts.map((account) =>
-			isRouted ? { ...account, isDefault: false } : account,
+			routedId ? { ...account, isDefault: false } : account,
 		),
 	];
 }

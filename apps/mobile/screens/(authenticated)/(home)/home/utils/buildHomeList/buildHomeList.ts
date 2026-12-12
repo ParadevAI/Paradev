@@ -5,7 +5,6 @@ import type {
 	HostWorkspaceItem,
 	HostWorkspacesState,
 } from "@/hooks/useHostWorkspaces";
-import { placeDetail } from "@/screens/(authenticated)/(home)/utils/placeDetail";
 import {
 	isPlaceUnreachable,
 	type PlaceEmptyState,
@@ -20,19 +19,9 @@ import {
 } from "../../stores/collapsedProjectsStore/collapseKeys";
 import type { WorkspaceSort } from "../../stores/workspacesFilterStore/workspacesFilterStore";
 import type { HomeListItem } from "../../types";
-import {
-	buildCloudSection,
-	type CloudRepos,
-	cloudRepoName,
-} from "../buildCloudSection";
+import { buildCloudSection, type CloudRepos } from "../buildCloudSection";
 import { buildHostSection } from "../buildHostSection";
 import { buildPlacesList, CLOUD_PLACE_ID } from "../buildPlacesList";
-import {
-	buildNeedsMeList,
-	countAttention,
-	type NeedsMeCandidate,
-	needsMeCount,
-} from "../needsMe";
 import {
 	PINNED_PLACE_ID,
 	type PinnedEntry,
@@ -58,9 +47,6 @@ export interface HomeListLabels {
 	noProject: string;
 	cloud: string;
 	pinned: string;
-	needsInput: string;
-	readyForReview: string;
-	working: string;
 	hostFailed: string;
 	hostEmpty: string;
 	nothingSaved: string;
@@ -79,7 +65,6 @@ export interface HomeListInput {
 	cloudHasRows: boolean;
 	cloudInPlaces: boolean;
 	archived: boolean;
-	needsMeActive: boolean;
 	sort: WorkspaceSort;
 	pinnedAt: Readonly<Record<string, number>>;
 	/** Null until the collapse store has loaded: everything reads expanded. */
@@ -92,9 +77,6 @@ export interface HomeListInput {
 
 export interface HomeList {
 	items: HomeListItem[];
-	needsMeTotal: number;
-	/** Needs me cannot apply to what is shown, so its chip hides. */
-	needsMeHidden: boolean;
 	/** One offline host with nothing cached: the placeholder takes the screen. */
 	showOfflinePlaceholder: boolean;
 	/** Cloud's rows wait on the repositories before they can be grouped. */
@@ -106,19 +88,6 @@ const isListedOn = (host: HomeListHost) => (workspace: HostWorkspaceItem) =>
 
 const rowsOf = (host: HomeListHost) =>
 	(host.state?.workspaces ?? []).filter(isListedOn(host));
-
-function projectNameOf(
-	host: HomeListHost,
-	workspace: HostWorkspaceItem,
-	noProject: string,
-): string {
-	return (
-		(workspace.projectId &&
-			host.projects.find((project) => project.id === workspace.projectId)
-				?.name) ||
-		noProject
-	);
-}
 
 export function buildHomeList(input: HomeListInput): HomeList {
 	const {
@@ -147,8 +116,6 @@ export function buildHomeList(input: HomeListInput): HomeList {
 						id: workspace.id,
 						kind: "host",
 						workspace,
-						projectName: projectNameOf(host, workspace, labels.noProject),
-						hostName: host.name,
 						offline: isPlaceUnreachable(host.status),
 					}),
 				),
@@ -160,7 +127,6 @@ export function buildHomeList(input: HomeListInput): HomeList {
 							id: row.id,
 							kind: "cloud",
 							row,
-							repoName: cloudRepoName(cloudRepos, row.id),
 						}),
 					)),
 		],
@@ -198,8 +164,6 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		selectedOffline &&
 		(hostSections.get(selectedHost.machineId)?.length ?? 0) === 0 &&
 		pinned.length === 0;
-	const needsMeHidden = archived || showOfflinePlaceholder;
-	const needsMeOn = input.needsMeActive && !needsMeHidden;
 
 	const cloudItems = buildCloudSection(cloudRows, cloudRepos, {
 		sort,
@@ -210,55 +174,7 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		noProjectName: labels.noProject,
 	});
 
-	// An offline machine's attention is not known here, so its rows stay out.
-	const needsMeCandidates: NeedsMeCandidate[] = [
-		...hosts
-			.filter((host) => host.isOnline)
-			.flatMap((host) =>
-				rowsOf(host).map(
-					(workspace): NeedsMeCandidate => ({
-						item: {
-							kind: "workspace",
-							workspace,
-							detail: placeDetail({
-								projectName: projectNameOf(host, workspace, labels.noProject),
-								placeName: host.name,
-							}),
-						},
-						attention: hostAttention(workspace),
-						ts: activityTs(workspace),
-					}),
-				),
-			),
-		...(archived
-			? []
-			: cloudRows.map(
-					(row): NeedsMeCandidate => ({
-						item: {
-							kind: "cloudRow",
-							row,
-							detail: placeDetail({
-								projectName: cloudRepoName(cloudRepos, row.id),
-								placeName: labels.cloud,
-							}),
-						},
-						attention: cloudAttention(row),
-						ts: (row.agentStatusAt ?? row.createdAt).getTime(),
-					}),
-				)),
-	];
-	const needsMeTotal = needsMeCount(
-		countAttention(needsMeCandidates.map((candidate) => candidate.attention)),
-	);
-
 	const placeItems = (): HomeListItem[] => {
-		if (needsMeOn) {
-			return buildNeedsMeList(needsMeCandidates, {
-				input: labels.needsInput,
-				review: labels.readyForReview,
-				working: labels.working,
-			});
-		}
 		if (scope === "cloud") return cloudItems ?? [];
 		if (scope === "multi") {
 			const emptyLabels: Record<PlaceEmptyState, string | null> = {
@@ -351,10 +267,7 @@ export function buildHomeList(input: HomeListInput): HomeList {
 	const items = withNeighbourFlags(
 		withPinnedSection(headed, {
 			label: labels.pinned,
-			rows:
-				needsMeOn || archived || showOfflinePlaceholder
-					? []
-					: pinnedRows(pinned, labels.cloud),
+			rows: archived || showOfflinePlaceholder ? [] : pinnedRows(pinned),
 			attentions: pinned.map((entry) =>
 				entry.kind === "host"
 					? hostAttention(entry.workspace)
@@ -366,8 +279,6 @@ export function buildHomeList(input: HomeListInput): HomeList {
 
 	return {
 		items,
-		needsMeTotal,
-		needsMeHidden,
 		showOfflinePlaceholder,
 		cloudPending: cloudItems === null,
 	};

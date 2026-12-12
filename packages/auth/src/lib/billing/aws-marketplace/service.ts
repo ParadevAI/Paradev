@@ -8,8 +8,10 @@ import {
 } from "@superset/db/schema";
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { autumnClient } from "../../../autumn";
+import { catalogAutumnPlans } from "../autumn/catalog";
 import { ensureAutumnCustomer, heldAutumnPlanId } from "../autumn/customer";
 import { invalidateOrganizationBilling } from "../autumn/plan-state";
+import { carryOverCloudUsage } from "../autumn/routes-policy";
 import { seatPurchase } from "../autumn/seats";
 import {
 	type AwsMarketplaceApi,
@@ -46,11 +48,10 @@ function hashClaim(claimToken: string): string {
 	return createHash("sha256").update(claimToken).digest("hex");
 }
 
-const autumnWriter: AutumnPlanWriter = {
+const autumnWriter: Omit<AutumnPlanWriter, "attach"> = {
 	ensureCustomer: ensureAutumnCustomer,
 	seatQuantities: async (planId, seats) =>
 		(await seatPurchase(planId, seats)).quantities,
-	attach: (params) => autumnClient.billing.attach(params),
 	update: (params) => autumnClient.billing.update(params),
 };
 
@@ -259,8 +260,16 @@ export async function syncAwsMarketplaceLicense(
 					dimensionPlanIds(config.enterprisePlanId),
 					new Date(),
 				);
+		const plans = await catalogAutumnPlans();
 		await applyPlanChange(
-			autumnWriter,
+			{
+				...autumnWriter,
+				attach: (params) =>
+					autumnClient.billing.attach({
+						...params,
+						...carryOverCloudUsage(current.planId, params.planId, plans),
+					}),
+			},
 			current.organizationId,
 			planChange(current, target),
 		);

@@ -44,8 +44,8 @@ export function TaskAssigneeMenu({
 						</>
 					) : (
 						<>
-							<LuUser className="size-3.5 text-muted-foreground" />
-							<span className="text-muted-foreground">
+							<LuUser className="size-3.5 shrink-0 text-muted-foreground" />
+							<span className="truncate text-muted-foreground">
 								<Trans>Assign</Trans>
 							</span>
 						</>

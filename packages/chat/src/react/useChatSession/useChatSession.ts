@@ -200,6 +200,8 @@ export type UseChatSessionOptions = {
 	pageSize?: number;
 	scheduler?: FrameScheduler;
 	wait?: Wait;
+	/** Turning true cuts a waiting first-load retry short. */
+	hostReady?: boolean;
 };
 
 export type ChatSessionStatus = "loading" | "ready";
@@ -221,7 +223,11 @@ export type ChatSession = {
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
 	requestItemBodies(itemIds: readonly string[]): void;
-	sendPrompt(content: UserContent[], steer?: PromptSteer): OutboxEntry;
+	sendPrompt(
+		content: UserContent[],
+		steer?: PromptSteer,
+		clientId?: string,
+	): OutboxEntry;
 	retryPrompt(clientId: string): void;
 	discardPrompt(clientId: string): void;
 	loadOlder(): Promise<boolean>;
@@ -279,6 +285,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	schedulerRef.current = options.scheduler ?? defaultScheduler;
 	const waitRef = useRef(options.wait ?? defaultWait);
 	waitRef.current = options.wait ?? defaultWait;
+	const retryNowRef = useRef<(() => void) | null>(null);
+	useEffect(() => {
+		if (options.hostReady) retryNowRef.current?.();
+	}, [options.hostReady]);
 	const connectedRef = useRef<SessionClient | null>(null);
 
 	const pendingRef = useRef<Envelope[]>([]);
@@ -514,12 +524,30 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				DEFAULT_BACKOFF_INITIAL_MS * 2 ** attempt,
 				DEFAULT_BACKOFF_MAX_MS,
 			);
+		let retryAttempt: number | null = null;
+		let readyWhileLoading = false;
 		const retry = (attempt: number) => {
-			cancelRetry = waitRef.current(() => {
-				cancelRetry = null;
+			if (readyWhileLoading) {
+				readyWhileLoading = false;
 				void seed(attempt + 1);
-			}, backoffMs(attempt));
+				return;
+			}
+			retryAttempt = attempt;
+			cancelRetry = waitRef.current(retryNow, backoffMs(attempt));
 		};
+		const retryNow = () => {
+			if (cancelled) return;
+			if (retryAttempt === null) {
+				readyWhileLoading = true;
+				return;
+			}
+			const attempt = retryAttempt;
+			retryAttempt = null;
+			cancelRetry?.();
+			cancelRetry = null;
+			void seed(attempt + 1);
+		};
+		retryNowRef.current = retryNow;
 		let historyAttempts = 0;
 		let historyScheduled = false;
 		const scheduleHistory = () => {
@@ -567,6 +595,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				[session, seed] = await fetchInitialLoad(client, pageSize, timed);
 			} catch {
 				if (cancelled) return;
+				setConnection("closed");
 				retry(attempt);
 				return;
 			}
@@ -629,6 +658,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 				cacheSnapshot(client.sessionId, snapshotRef.current);
 			}
 			cancelled = true;
+			if (retryNowRef.current === retryNow) retryNowRef.current = null;
 			if (connectedRef.current === client) connectedRef.current = null;
 			seedGenerationRef.current += 1;
 			cancelRetry?.();
@@ -640,8 +670,8 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 	}, [client, deltasKey, pageSize, enqueue, resync, applySeed]);
 
 	const sendPrompt = useCallback(
-		(content: UserContent[], steer?: PromptSteer) => {
-			const entry = outbox.enqueue(content, steer);
+		(content: UserContent[], steer?: PromptSteer, clientId?: string) => {
+			const entry = outbox.enqueue(content, steer, clientId);
 			void outbox.flush();
 			return entry;
 		},

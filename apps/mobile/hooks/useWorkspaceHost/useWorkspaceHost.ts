@@ -50,12 +50,14 @@ export interface WorkspaceHostResult {
 	 * moment it is created, long before a sandbox serves it. Null otherwise.
 	 */
 	cloud: CloudWorkspaceRow | null;
-	/** Cloud only: the API could not address or wake the sandbox. Attempts continue. */
+	/** Cloud only: the API could not address the sandbox and there is no host to try. Attempts continue. */
 	sandboxUnreachable: boolean;
-	/** Cloud only: addressed, but not yet woken since it was opened. */
+	/** Cloud only, on the screen that wakes it: not yet woken since it was opened. */
 	sandboxWaking: boolean;
 	sandboxRefusal: string | null;
+	sandboxNotStarted: { message: string; retrying: boolean } | null;
 	retrySandbox: () => void;
+	sandboxRetrying: boolean;
 	/** True while no host has answered yet. */
 	isResolving: boolean;
 }
@@ -71,7 +73,14 @@ export interface WorkspaceHostResult {
  */
 export function useWorkspaceHost(
 	workspaceId: string | null,
-	{ refresh = false }: { refresh?: boolean } = {},
+	{
+		refresh = false,
+		wake = false,
+	}: {
+		refresh?: boolean;
+		/** Wakes the sandbox: only the workspace screen, so one query owns the wake. */
+		wake?: boolean;
+	} = {},
 ): WorkspaceHostResult {
 	const { hosts, query: hostsQuery } = useOrgHosts();
 	const polling = useIsScreenVisible() && refresh;
@@ -86,8 +95,10 @@ export function useWorkspaceHost(
 		isError: sandboxUnreachable,
 		isWaking: sandboxWaking,
 		refusalMessage: sandboxRefusal,
+		notStarted: sandboxNotStarted,
 		retry: retrySandbox,
-	} = useSandboxAccess(cloud);
+		retrying: sandboxRetrying,
+	} = useSandboxAccess(cloud, { owner: wake });
 
 	const targets = useMemo(
 		() =>
@@ -174,13 +185,15 @@ export function useWorkspaceHost(
 				workspace,
 				host,
 				cloud,
-				sandboxUnreachable: !host && sandboxUnreachable,
+				sandboxUnreachable: host === null && sandboxUnreachable,
 				sandboxWaking,
 				sandboxRefusal,
+				sandboxNotStarted,
 				retrySandbox: () => {
 					retrySandbox();
 					void served?.refetch();
 				},
+				sandboxRetrying,
 				isResolving: !host && isLiveCloudWorkspaceStatus(cloud.status),
 			};
 		}
@@ -206,7 +219,9 @@ export function useWorkspaceHost(
 			sandboxUnreachable: false,
 			sandboxWaking: false,
 			sandboxRefusal: null,
+			sandboxNotStarted: null,
 			retrySandbox,
+			sandboxRetrying: false,
 			isResolving,
 		};
 	}, [
@@ -215,7 +230,9 @@ export function useWorkspaceHost(
 		sandboxUnreachable,
 		sandboxWaking,
 		sandboxRefusal,
+		sandboxNotStarted,
 		retrySandbox,
+		sandboxRetrying,
 		targets,
 		queries,
 		workspaceId,

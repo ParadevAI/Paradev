@@ -125,6 +125,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	useEffect(() => () => live?.typing.reporter.stopped(chatId), [live, chatId]);
 
 	const stateRef = useRef(state);
+	const rowRef = useRef<HTMLDivElement>(null);
 	stateRef.current = state;
 
 	const jumpTo = useCallback((messageId: string) => {
@@ -295,7 +296,10 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 	).length;
 
 	return (
-		<div className="flex h-full w-full min-w-0 flex-1 overflow-hidden">
+		<div
+			ref={rowRef}
+			className="flex h-full w-full min-w-0 flex-1 overflow-hidden"
+		>
 			<div className="flex min-w-0 flex-1 flex-col overflow-hidden">
 				<PageHeader>
 					<div className="drag h-full flex-1 basis-0" />
@@ -477,6 +481,7 @@ export function ChatScreen({ chatId, initialTaskId }: ChatScreenProps) {
 							: undefined
 					}
 					onClose={close}
+					containerRef={rowRef}
 				/>
 			)}
 			{panel?.kind === "details" && (

@@ -28,14 +28,10 @@ const grouped = {
 	ungrouped: [row("new", 30), row("old", 10)],
 	folders: [folder("bugs", [row("fix", 5)]), folder("feat", [row("busy", 40)])],
 };
-const order = (sort: "manual" | "active" | "created") =>
+const order = (sort: "active" | "created") =>
 	names(orderProjectChildren(grouped, sort, (workspace) => workspace.t));
 
 describe("orderProjectChildren", () => {
-	it("manual keeps ungrouped rows, then folders in their order", () => {
-		expect(order("manual")).toEqual(["new", "old", "[bugs]", "[feat]"]);
-	});
-
 	it("active mixes folders in by their newest row", () => {
 		expect(order("active")).toEqual(["[feat]", "new", "old", "[bugs]"]);
 	});

@@ -18,11 +18,11 @@ import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/compone
 import { PersonFace } from "renderer/routes/_authenticated/_dashboard/chats/components/PersonFace";
 import { useOrganizationPeople } from "renderer/routes/_authenticated/_dashboard/hooks/useOrganizationPeople";
 import { ChatFace } from "../../../components/ChatFace";
-import { DevPluginIcons } from "../../../components/DevPluginIcons";
 import { DevPluginsDialog } from "../../../components/DevPluginsDialog";
 import { TaskStatusRing } from "../../../components/TaskStatusRing";
 import { useChats } from "../../../hooks/useChats";
 import { DevMemoryDialog } from "./components/DevMemoryDialog";
+import { DevPluginsSection } from "./components/DevPluginsSection";
 import { EditDevDialog } from "./components/EditDevDialog";
 import { GroupSettings } from "./components/GroupSettings";
 
@@ -247,47 +247,14 @@ export function ChatDetailsPanel({
 				</section>
 				{agents
 					.filter((agent) => agent.plugins !== undefined)
-					.map((agent) => {
-						const used = [
-							...(agent.paradevAccess ? ["paradev"] : []),
-							...(agent.plugins ?? []),
-						];
-						return (
-							<section key={agent.id} className="flex flex-col gap-1">
-								<h3 className="px-1 pb-1 font-medium text-muted-foreground text-xs">
-									{isGroup ? (
-										<Trans>{agent.name}'s plugins</Trans>
-									) : (
-										<Trans>Plugins</Trans>
-									)}
-								</h3>
-								<p className="px-1 pb-1 text-muted-foreground text-xs">
-									{used.length === 0 ? (
-										<Trans>
-											None yet. Give it GitHub, Linear, Gmail or others to work
-											with your accounts.
-										</Trans>
-									) : (
-										<Trans>What it can use as you.</Trans>
-									)}
-								</p>
-								<div className="flex items-center gap-2 px-1">
-									<DevPluginIcons plugins={used} />
-									<Button
-										size="xs"
-										variant="outline"
-										onClick={() => setPluginsOfId(agent.id)}
-									>
-										{used.length === 0 ? (
-											<Trans>Add plugins</Trans>
-										) : (
-											<Trans>Manage</Trans>
-										)}
-									</Button>
-								</div>
-							</section>
-						);
-					})}
+					.map((agent) => (
+						<DevPluginsSection
+							key={agent.id}
+							agent={agent}
+							isGroup={isGroup}
+							onManage={() => setPluginsOfId(agent.id)}
+						/>
+					))}
 				{agents
 					.filter((agent) => canOpenFolder(agent, state.meId))
 					.map((agent) => (

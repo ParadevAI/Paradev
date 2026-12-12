@@ -23,6 +23,12 @@ export interface RelaySocketOptions {
 	 */
 	hostOfflineRetryMs?: number;
 	/**
+	 * Asked before every retry. True closes the socket for good, without a
+	 * close event, and calls `onStopped`; only `reconnect()` dials again.
+	 */
+	isStopped?: () => Promise<boolean>;
+	onStopped?: () => void;
+	/**
 	 * Called with the `_whoowns` probe result before every WS retry (null
 	 * when the URL isn't relay-routed or the relay is unreachable). Lets callers
 	 * surface *why* a stream is down — host offline (503), unauthorized (401),
@@ -126,6 +132,13 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 			await waitBeforeRetry(opts.hostOfflineRetryMs);
 			throw new Error("relay host offline");
 		}
+		if (opts.isStopped) {
+			if ((await opts.isStopped()) && epoch === probeEpoch) {
+				socket?.close(1000, "host stopped");
+				opts.onStopped?.();
+				throw new Error("host stopped");
+			}
+		}
 		return url;
 	};
 
@@ -149,6 +162,7 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 
 	const reconnect = socket.reconnect.bind(socket);
 	socket.reconnect = (code, reason) => {
+		probeEpoch++;
 		cancelRetryWait?.();
 		reconnect(code, reason);
 	};

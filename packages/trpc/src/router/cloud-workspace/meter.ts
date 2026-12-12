@@ -44,7 +44,6 @@ import {
 } from "drizzle-orm";
 import { userError } from "../../i18n-error";
 import { controlTags, logControl } from "../../lib/control-log";
-import { nudge } from "../../lib/realtime";
 import {
 	type ActiveWorkspaceSandbox,
 	findSandboxSession,
@@ -57,9 +56,10 @@ import { recordBoxStopped } from "./sandbox-sleep";
 
 const LOCK_WINDOW_MS = 30 * 60 * 1000;
 const LOCK_TTL_MS = 70 * 60 * 1000;
-const CAP_GRACE_MS = 10 * 60 * 1000;
+const MIN_SETTLE_DELAY_MS = 1000;
 const SETTLE_LEASE_MS = 2 * 60 * 1000;
 const UNATTACHED_BOOT_GRACE_MS = 60 * 60 * 1000;
+const UNATTACHED_RETRY_S = 60;
 const ADOPT_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 const RECONCILE_CONCURRENCY = 25;
 
@@ -125,22 +125,46 @@ function reservation(memoryMb: number): number {
 	return gbMinutes({ ms: LOCK_WINDOW_MS, memoryMb });
 }
 
-function reserveLock(
+function remainingOf(result: { balance?: { remaining: number } | null }) {
+	return result.balance?.remaining ?? 0;
+}
+
+/** When 30 minutes are refused, holds the rest instead; `stopAt` is when it runs out. */
+async function reserveLock(
 	boot: Pick<Boot, "id" | "lockSeq" | "organizationId" | "cloudWorkspaceId">,
 	memoryMb: number,
 	user: UsageUser | null,
 ) {
-	return autumnClient.check({
-		customerId: boot.organizationId,
-		featureId: BOX_GB_MINUTES_FEATURE_ID,
-		requiredBalance: reservation(memoryMb),
-		properties: usageProperties(boot, user),
-		lock: {
-			enabled: true,
-			lockId: lockIdFor(boot.id, boot.lockSeq),
-			expiresAt: Date.now() + LOCK_TTL_MS,
-		},
+	const lock = (requiredBalance: number) =>
+		autumnClient.check({
+			customerId: boot.organizationId,
+			featureId: BOX_GB_MINUTES_FEATURE_ID,
+			requiredBalance,
+			properties: usageProperties(boot, user),
+			lock: {
+				enabled: true,
+				lockId: lockIdFor(boot.id, boot.lockSeq),
+				expiresAt: Date.now() + LOCK_TTL_MS,
+			},
+		});
+	const full = await lock(reservation(memoryMb));
+	const rest = full.allowed ? 0 : remainingOf(full);
+	if (rest < gbMinutes({ ms: MIN_SETTLE_DELAY_MS, memoryMb })) {
+		return { ...full, stopAt: null };
+	}
+	const partial = await lock(rest).catch((error) => {
+		Sentry.captureException(error, {
+			tags: { "organization.id": boot.organizationId },
+		});
+		return null;
 	});
+	if (!partial) return { ...full, stopAt: null };
+	return {
+		...partial,
+		stopAt: partial.allowed
+			? new Date(Date.now() + (rest / reservation(memoryMb)) * LOCK_WINDOW_MS)
+			: null,
+	};
 }
 
 function usageProperties(
@@ -202,7 +226,7 @@ export async function assertMayBoot(
 			requiredBalance: reservation(box.memoryMb),
 		}),
 	);
-	if (!result) return;
+	if (!result || remainingOf(result) > 0) return;
 	const refusal = refusalFor(result);
 	if (refusal) throw await refusalError(refusal, organizationId);
 }
@@ -216,6 +240,7 @@ export async function authorizeBoot(
 		vcpus: number;
 		origin: CloudWorkspaceBootOrigin;
 		traceId: string;
+		caller?: string;
 	},
 	{ billingEnabled = billingUsesAutumn }: { billingEnabled?: boolean } = {},
 ): Promise<{ bootId: string | null }> {
@@ -237,6 +262,7 @@ export async function authorizeBoot(
 	const scope = {
 		cloudWorkspaceId: args.cloudWorkspaceId,
 		organizationId: args.organizationId,
+		caller: args.caller,
 	};
 	const refusal = result && refusalFor(result);
 	if (refusal) {
@@ -264,6 +290,11 @@ export async function authorizeBoot(
 			"lock.open": result !== null,
 		},
 	);
+	if (result?.stopAt) {
+		await scheduleUsageStop({ ...scope, bootId }, result.stopAt).catch(
+			(error) => Sentry.captureException(error, { tags: controlTags(scope) }),
+		);
+	}
 	return { bootId };
 }
 
@@ -274,31 +305,47 @@ type BootReleaseCause =
 	| "never_attached"
 	| "sandbox_lost";
 
+/** `onlyUnattached` leaves a boot a session attached to open. */
 export async function releaseBoot(
 	bootId: string,
 	cause: BootReleaseCause,
+	{ onlyUnattached = false }: { onlyUnattached?: boolean } = {},
 ): Promise<void> {
 	const [boot] = await db
 		.select()
 		.from(cloudWorkspaceBoots)
 		.where(eq(cloudWorkspaceBoots.id, bootId));
-	if (!boot || boot.stoppedAt) return;
-	const lockReleased = await releaseLock(boot);
+	if (!boot || boot.stoppedAt || (onlyUnattached && boot.vercelSessionId)) {
+		return;
+	}
 	const now = new Date();
 	const [released] = await db
 		.update(cloudWorkspaceBoots)
 		.set({
 			stoppedAt: now,
 			finalizedThrough: now,
-			lockOpen: !lockReleased,
 			settleLeaseUntil: null,
 			endReason: sql`coalesce(${cloudWorkspaceBoots.endReason}, ${cause === "provision_failed" ? "failed" : "released"})`,
 		})
-		.where(eq(cloudWorkspaceBoots.id, bootId))
+		.where(
+			and(
+				eq(cloudWorkspaceBoots.id, bootId),
+				onlyUnattached
+					? isNull(cloudWorkspaceBoots.vercelSessionId)
+					: undefined,
+			),
+		)
 		.returning({
 			endReason: sql<CloudWorkspaceBootEndReason>`${cloudWorkspaceBoots.endReason}`,
 		});
-	if (boot.cloudWorkspaceId && released) {
+	if (!released) return;
+	if (boot.lockOpen && (await releaseLock(boot))) {
+		await db
+			.update(cloudWorkspaceBoots)
+			.set({ lockOpen: false })
+			.where(eq(cloudWorkspaceBoots.id, bootId));
+	}
+	if (boot.cloudWorkspaceId) {
 		logControl(
 			"boot.released",
 			{
@@ -515,10 +562,22 @@ async function recordUsage(
 				return recordSentUsage(boot, BOX_GB_MINUTES_FEATURE_ID, window);
 			}
 			if (error.statusCode >= 500) throw error;
-			Sentry.captureException(error, {
-				tags: bootTags(boot),
-				extra: { lockId },
-			});
+			if (error.body.includes("insufficient_balance")) {
+				if (!(await releaseLock(boot))) {
+					throw new Error(
+						`[cloud-workspace/meter] lock ${lockId} not released`,
+					);
+				}
+				await db
+					.update(cloudWorkspaceBoots)
+					.set({ lockOpen: false })
+					.where(eq(cloudWorkspaceBoots.id, boot.id));
+			} else {
+				Sentry.captureException(error, {
+					tags: bootTags(boot),
+					extra: { lockId },
+				});
+			}
 		}
 	}
 	if (amount <= 0) return null;
@@ -592,8 +651,8 @@ async function recordActiveCpu(boot: Boot, window: UsageWindow) {
  */
 export async function settleBoot(
 	bootId: string,
-): Promise<"renewed" | "warned" | "stopped" | "closed" | "skipped"> {
-	const boot = await claimSettle(bootId);
+): Promise<"renewed" | "stopped" | "closed" | "skipped"> {
+	let boot = await claimSettle(bootId);
 	if (!boot) return "skipped";
 	if (
 		boot.stoppedAt &&
@@ -613,7 +672,6 @@ export async function settleBoot(
 					.select({
 						providerSandboxId: cloudWorkspaces.providerSandboxId,
 						createdByUserId: cloudWorkspaces.createdByUserId,
-						usageStopAt: cloudWorkspaces.usageStopAt,
 						userName: users.name,
 						userEmail: users.email,
 					})
@@ -630,11 +688,22 @@ export async function settleBoot(
 					bootId,
 					providerSandboxId: workspace.providerSandboxId,
 				});
-				await clearLease(bootId);
-				return "skipped";
+				const [attached] = await db
+					.select()
+					.from(cloudWorkspaceBoots)
+					.where(eq(cloudWorkspaceBoots.id, bootId));
+				if (!attached?.vercelSessionId || attached.stoppedAt) {
+					await clearLease(bootId);
+					if (!attached?.stoppedAt) {
+						await queueSettle(bootId, UNATTACHED_RETRY_S);
+					}
+					return "skipped";
+				}
+				boot = attached;
+			} else {
+				await releaseBoot(bootId, "never_attached");
+				return "closed";
 			}
-			await releaseBoot(bootId, "never_attached");
-			return "closed";
 		}
 		const found = workspace
 			? await findSandboxSession(
@@ -695,12 +764,11 @@ export async function settleBoot(
 					egressBytes: session.egressBytes,
 					endReason: session.crashed
 						? "crashed"
-						: sql`coalesce(${cloudWorkspaceBoots.endReason}, ${session.timedOut ? "idle" : "unknown"})`,
+						: session.hitSessionCap
+							? sql`case when ${cloudWorkspaceBoots.endReason} is null or ${cloudWorkspaceBoots.endReason} = 'idle' then 'session_limit' else ${cloudWorkspaceBoots.endReason} end`
+							: sql`coalesce(${cloudWorkspaceBoots.endReason}, ${session.timedOut ? "idle" : "unknown"})`,
 				})
 				.where(eq(cloudWorkspaceBoots.id, bootId));
-			if (workspace?.usageStopAt && !(await otherOpenBoot(boot))) {
-				await setUsageStopAt(boot, null);
-			}
 			return "closed";
 		}
 
@@ -721,34 +789,18 @@ export async function settleBoot(
 		if (!workspace || !boot.cloudWorkspaceId) {
 			return renewal.allowed ? "renewed" : "stopped";
 		}
-		const stopAt = workspace.usageStopAt;
 		const scope = {
 			cloudWorkspaceId: boot.cloudWorkspaceId,
 			organizationId: boot.organizationId,
 			bootId,
 		};
-		if (renewal.allowed) {
-			if (stopAt) await setUsageStopAt(boot, null);
-			return "renewed";
-		}
-		if (!stopAt) {
-			await setUsageStopAt(boot, new Date(Date.now() + CAP_GRACE_MS));
-			logControl(
-				"meter.cap_reached",
-				scope,
-				{ stop_in_ms: CAP_GRACE_MS },
-				"warn",
-			);
-			await queueSettle(bootId, CAP_GRACE_MS / 1000);
-			return "warned";
-		}
-		if (stopAt.getTime() > Date.now()) return "warned";
+		if (renewal.stopAt) await scheduleUsageStop(scope, renewal.stopAt);
+		if (renewal.allowed) return "renewed";
 		const stopped = await stopSandbox(workspace.providerSandboxId);
 		await recordBoxStopped(scope, {
 			sessionId: stopped.sessionId ?? boot.vercelSessionId,
 			reason: "usage_limit",
 		});
-		await setUsageStopAt(boot, null);
 		logControl("meter.cap_stopped", scope, { source: "settle" }, "warn");
 		return "stopped";
 	} catch (error) {
@@ -772,29 +824,13 @@ async function openBootIds(cloudWorkspaceId?: string): Promise<string[]> {
 	return rows.map((row) => row.id);
 }
 
-async function otherOpenBoot(boot: Boot): Promise<boolean> {
-	if (!boot.cloudWorkspaceId) return false;
-	const [other] = await db
-		.select({ id: cloudWorkspaceBoots.id })
-		.from(cloudWorkspaceBoots)
-		.where(
-			and(
-				eq(cloudWorkspaceBoots.cloudWorkspaceId, boot.cloudWorkspaceId),
-				ne(cloudWorkspaceBoots.id, boot.id),
-				isNull(cloudWorkspaceBoots.stoppedAt),
-			),
-		)
-		.limit(1);
-	return Boolean(other);
-}
-
-async function setUsageStopAt(boot: Boot, at: Date | null): Promise<void> {
-	if (!boot.cloudWorkspaceId) return;
-	await db
-		.update(cloudWorkspaces)
-		.set({ usageStopAt: at })
-		.where(eq(cloudWorkspaces.id, boot.cloudWorkspaceId));
-	nudge(boot.organizationId, "cloud_workspaces");
+async function scheduleUsageStop(
+	scope: { cloudWorkspaceId: string; organizationId: string; bootId: string },
+	stopAt: Date,
+): Promise<void> {
+	const stopInMs = stopAt.getTime() - Date.now();
+	logControl("meter.cap_reached", scope, { stop_in_ms: stopInMs }, "warn");
+	await queueSettle(scope.bootId, Math.max(1, Math.ceil(stopInMs / 1000)));
 }
 
 function queueSettle(bootId: string, delaySeconds?: number): Promise<void> {
@@ -818,9 +854,10 @@ export async function queueSettleWorkspace(
 	});
 	await Promise.all(
 		ids.map((id) =>
-			queueSettle(id).catch((error) =>
-				console.error(`[cloud-workspace/meter] could not queue ${id}`, error),
-			),
+			queueSettle(id).catch((error) => {
+				console.error(`[cloud-workspace/meter] could not queue ${id}`, error);
+				Sentry.captureException(error, { tags: { job: "settle-workspace" } });
+			}),
 		),
 	);
 }
@@ -1062,6 +1099,9 @@ export async function reconcileCloudWorkspaceUsage({
 			if (result.status === "rejected") {
 				failed += 1;
 				console.error("[cloud-workspace/meter] queue failed", result.reason);
+				Sentry.captureException(result.reason, {
+					tags: { job: "reconcile-usage" },
+				});
 			}
 		}
 	}

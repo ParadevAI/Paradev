@@ -602,6 +602,10 @@ export const chatsTasks = chatsSchema.table(
 		remind: boolean("remind").notNull().default(false),
 		/** Raised by every change to when or who, so a run armed for an older one does nothing. */
 		scheduleVersion: integer("schedule_version").notNull().default(0),
+		/** The schedule version whose time was handled, so one time is handled once. */
+		armedVersion: integer("armed_version"),
+		/** Set while something handles the time, so a second does not, and one that died is taken over. */
+		armingAt: timestamp("arming_at", { withTimezone: true }),
 		seriesId: uuid("series_id").references(() => chatsTaskSeries.id, {
 			onDelete: "set null",
 		}),

@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useHostPdevUsage } from "renderer/hooks/host-service/useHostAgentRouter";
-import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";
+import { useAgentAccountRows } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useAgentAccountRows";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider/LocalHostServiceProvider";
 import { useSettings } from "renderer/stores/settings";
 import { pdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
@@ -12,12 +12,12 @@ export function RailUsage() {
 	const navigate = useNavigate();
 	const { activeHostUrl } = useLocalHostService();
 	const isShown = useSettings((s) => s.showRailUsage);
-	const quota = useHostUsageQuota(isShown ? activeHostUrl : null);
+	const { accounts } = useAgentAccountRows(isShown ? activeHostUrl : null);
 	const showsPdev = useIsAgentPresetEnabled()("pdev");
 	const pdev = useHostPdevUsage(isShown && showsPdev ? activeHostUrl : null);
 	if (!isShown) return null;
 	const entries = selectRailUsage(
-		quota.data ?? [],
+		accounts,
 		showsPdev && pdev.data ? pdevUsageAccount(pdev.data) : null,
 	);
 

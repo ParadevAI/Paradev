@@ -9,6 +9,7 @@ const empty: UsageLogins = {
 	codex: [],
 	claudeDefaultEmail: null,
 	claudeDefaultFingerprint: null,
+	claudeDefaultSignedIn: false,
 };
 const profile = {
 	configDir: selection,

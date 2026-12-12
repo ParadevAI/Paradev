@@ -242,6 +242,13 @@ export const TEAM_PLAN = {
 	billingInterval: "month",
 } as ActivePlan;
 
+export const TEAM_YEARLY_PLAN = {
+	...TEAM_PLAN,
+	autumnPlanId: "team_yearly",
+	periodEnd: new Date("2027-11-18T08:00:00.000Z"),
+	billingInterval: "year",
+} as ActivePlan;
+
 export const PRO_PLAN = {
 	...TEAM_PLAN,
 	autumnPlanId: "pro_monthly",
@@ -341,11 +348,14 @@ export const INVOICES = [
 		isUnpaid: true,
 		amountPaid: 0,
 		amountDue: 12_000,
+		total: 12_000,
 		currency: "usd",
 		hostedInvoiceUrl: "https://example.com/invoice",
 		dueDate: null,
+		isCreditPurchase: false,
+		planName: "Team",
 	},
-] as Invoices;
+] satisfies Invoices;
 
 /** Answers `billing.creditQuote` as the server does for the $0.06 pack of 60 GB-minutes. */
 export function answerCreditQuote(input: unknown) {

@@ -28,7 +28,7 @@ const router = (over: Partial<RouterAccount>): RouterAccount =>
 const local = { accountKey: "/home/.claude", isDefault: true } as UsageAccount;
 
 describe("mergeRouterAccounts", () => {
-	test("puts router accounts first in try order and clears the local default", () => {
+	test("puts router accounts first in try order and marks the account launches use", () => {
 		const rows = mergeRouterAccounts(
 			"claude",
 			[
@@ -41,8 +41,7 @@ describe("mergeRouterAccounts", () => {
 		);
 		expect(rows.map((row) => routerAccountId(row))).toEqual(["a", "b", null]);
 		expect(rows[0]?.status).toBe("signed_out");
-		expect(rows[0]?.isDefault).toBe(true);
-		expect(rows[2]?.isDefault).toBe(false);
+		expect(rows.map((row) => row.isDefault)).toEqual([false, true, false]);
 	});
 
 	test("keeps local accounts as they are without router accounts", () => {

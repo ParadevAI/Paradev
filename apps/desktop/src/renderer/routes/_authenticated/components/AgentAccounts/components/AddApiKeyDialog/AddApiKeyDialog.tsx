@@ -13,7 +13,7 @@ import { Input } from "@superset/ui/input";
 import { Label } from "@superset/ui/label";
 import { useState } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
-import type { ManagedAgent } from "../../utils/visibleQuotaAgents";
+import type { AccountAgent } from "../../utils/visibleQuotaAgents";
 
 export function AddApiKeyDialog({
 	hostUrl,
@@ -24,7 +24,7 @@ export function AddApiKeyDialog({
 	onAdded,
 }: {
 	hostUrl: string;
-	agent: ManagedAgent;
+	agent: AccountAgent;
 	providerLabel: string;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;

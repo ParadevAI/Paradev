@@ -42,6 +42,8 @@ export function useCloudAccountAgents({
 			? agents.some((agent) => agent.cloudAccountLabel !== null)
 			: undefined,
 		isError: query.isError || (enabled && !activeHostUrl),
+		/** Null when the host service is not running. */
+		error: query.error,
 		invalidate: query.invalidate,
 	};
 }

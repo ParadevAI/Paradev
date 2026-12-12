@@ -7,6 +7,8 @@
 	"scripts": {
 		"build": "bun build.ts",
 		"image:build": "bun build.ts && docker build -t paradev-dev-box:dev .",
+		"image:push": "bun push-image.ts",
+		"box-keys": "bun box-keys.ts",
 		"typecheck": "tsc --noEmit --emitDeclarationOnly false",
 		"test": "bun test"
 	},

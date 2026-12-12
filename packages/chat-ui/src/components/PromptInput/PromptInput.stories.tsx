@@ -26,7 +26,7 @@ import {
 	ZapIcon,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { expect, spyOn, userEvent, waitFor, within } from "storybook/test";
+import { expect, fn, spyOn, userEvent, waitFor, within } from "storybook/test";
 import { ComposerDropZone } from "../ComposerDropZone";
 import { ScrollToBottomButton } from "../ScrollToBottomButton";
 import { PromptInput } from "./PromptInput";
@@ -784,6 +784,38 @@ export const DictationError: Story = {
 			await canvas.findByRole("button", { name: "Retry dictation" }),
 		).toBeVisible();
 		failTranscribe = false;
+	},
+};
+
+export const Field: Story = {
+	args: { mentionProviders: [], commands: [], onSubmit: fn() },
+	render: (args) => (
+		<div className="w-96 bg-background px-6 py-16 text-foreground">
+			<PromptInput
+				{...args}
+				layout="field"
+				placeholder="Details, or @ an issue or pull request"
+				dictation={{ transcribe: async () => "" }}
+			/>
+		</div>
+	),
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByRole("button", { name: "Dictate" })).toBeVisible();
+		await expect(
+			canvas.queryByRole("button", { name: "Send message" }),
+		).toBeNull();
+		await userEvent.click(canvas.getByRole("textbox"));
+		await userEvent.keyboard("First line{Enter}Second line");
+		await expect(args.onSubmit).not.toHaveBeenCalled();
+		await userEvent.keyboard("{Meta>}{Enter}{/Meta}");
+		await waitFor(() =>
+			expect(args.onSubmit).toHaveBeenCalledWith(
+				expect.objectContaining({
+					text: expect.stringMatching(/^First line\n+Second line$/),
+				}),
+			),
+		);
 	},
 };
 

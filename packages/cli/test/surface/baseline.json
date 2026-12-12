@@ -2996,6 +2996,42 @@
 				}
 			]
 		},
+		"plugins request-connection": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "marketplace",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "plugin",
+					"required": true
+				}
+			]
+		},
+		"plugins search": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "limit",
+					"aliases": [],
+					"type": "number",
+					"required": false,
+					"default": 8,
+					"int": true
+				}
+			],
+			"args": [
+				{
+					"name": "query",
+					"required": true
+				}
+			]
+		},
 		"plugins sync": {
 			"runnable": true,
 			"options": [

@@ -1,8 +1,6 @@
 name: Import Subscriptions into Autumn
 
 on:
-  schedule:
-    - cron: "0 6 * * *"
   workflow_dispatch:
     inputs:
       apply:
