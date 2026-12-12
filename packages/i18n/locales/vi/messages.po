@@ -6989,6 +6989,9 @@ msgstr "Tạo dự án…"
 msgid "Create pull request"
 msgstr "Tạo pull request"
 
+msgid "Create section"
+msgstr "Tạo mục"
+
 msgid "Create stack"
 msgstr "Tạo stack"
 
@@ -10292,6 +10295,9 @@ msgstr "Tên nhóm"
 msgid "Group new branches under a folder."
 msgstr "Gom các nhánh mới vào một thư mục."
 
+msgid "Group projects however you like"
+msgstr "Nhóm các dự án theo ý bạn"
+
 msgid "Grouping"
 msgstr "Nhóm theo"
 
@@ -13379,6 +13385,12 @@ msgstr "Dự án mới"
 msgid "New push to branch"
 msgstr "Push mới lên nhánh"
 
+msgid "New section"
+msgstr "Mục mới"
+
+msgid "New section…"
+msgstr "Mục mới…"
+
 msgid "New session"
 msgstr "Phiên mới"
 
@@ -15336,6 +15348,9 @@ msgstr "Không bắt buộc. Giúp chúng tôi biết kênh nào hiệu quả."
 
 msgid "Options"
 msgstr "Tùy chọn"
+
+msgid "Options for {groupName}"
+msgstr "Tùy chọn cho {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "hoặc dán nội dung .env vào ô Khóa"
@@ -17534,6 +17549,9 @@ msgstr "Xóa tệp đính kèm"
 msgid "Remove filter"
 msgstr "Bỏ bộ lọc"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Gỡ khỏi {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Xóa khỏi mục yêu thích"
 
@@ -17596,6 +17614,9 @@ msgstr "Gỡ repository"
 
 msgid "Remove script"
 msgstr "Gỡ script"
+
+msgid "Remove section"
+msgstr "Xóa mục"
 
 msgid "Remove team member?"
 msgstr "Gỡ thành viên khỏi nhóm?"
@@ -17702,6 +17723,9 @@ msgstr "Đổi tên host"
 
 msgid "Rename page"
 msgstr "Đổi tên trang"
+
+msgid "Rename section"
+msgstr "Đổi tên mục"
 
 msgid "Rename session"
 msgstr "Đổi tên phiên"
@@ -19079,6 +19103,9 @@ msgstr "Secondary"
 
 msgid "Secret Shift Lead"
 msgstr "Trưởng ca bí mật"
+
+msgid "Section"
+msgstr "Mục"
 
 msgid "Section name"
 msgstr "Tên mục"

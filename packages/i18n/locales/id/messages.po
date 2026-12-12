@@ -6989,6 +6989,9 @@ msgstr "Buat proyek…"
 msgid "Create pull request"
 msgstr "Buat pull request"
 
+msgid "Create section"
+msgstr "Buat bagian"
+
 msgid "Create stack"
 msgstr "Buat stack"
 
@@ -10292,6 +10295,9 @@ msgstr "Nama grup"
 msgid "Group new branches under a folder."
 msgstr "Kelompokkan branch baru di bawah satu folder."
 
+msgid "Group projects however you like"
+msgstr "Kelompokkan proyek sesuka Anda"
+
 msgid "Grouping"
 msgstr "Pengelompokan"
 
@@ -13379,6 +13385,12 @@ msgstr "Proyek baru"
 msgid "New push to branch"
 msgstr "Push baru ke branch"
 
+msgid "New section"
+msgstr "Bagian baru"
+
+msgid "New section…"
+msgstr "Bagian baru…"
+
 msgid "New session"
 msgstr "Sesi baru"
 
@@ -15336,6 +15348,9 @@ msgstr "Opsional. Membantu kami mengetahui apa yang berhasil."
 
 msgid "Options"
 msgstr "Opsi"
+
+msgid "Options for {groupName}"
+msgstr "Opsi untuk {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "atau tempel isi .env di kolom Kunci"
@@ -17534,6 +17549,9 @@ msgstr "Hapus lampiran"
 msgid "Remove filter"
 msgstr "Hapus filter"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Hapus dari {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Hapus dari favorit"
 
@@ -17596,6 +17614,9 @@ msgstr "Hapus repositori"
 
 msgid "Remove script"
 msgstr "Hapus skrip"
+
+msgid "Remove section"
+msgstr "Hapus bagian"
 
 msgid "Remove team member?"
 msgstr "Hapus anggota tim?"
@@ -17702,6 +17723,9 @@ msgstr "Ganti nama host"
 
 msgid "Rename page"
 msgstr "Ganti nama halaman"
+
+msgid "Rename section"
+msgstr "Ganti nama bagian"
 
 msgid "Rename session"
 msgstr "Ganti nama sesi"
@@ -19079,6 +19103,9 @@ msgstr "Secondary"
 
 msgid "Secret Shift Lead"
 msgstr "Ketua Shift Rahasia"
+
+msgid "Section"
+msgstr "Bagian"
 
 msgid "Section name"
 msgstr "Nama bagian"

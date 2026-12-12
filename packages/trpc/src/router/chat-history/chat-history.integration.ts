@@ -414,6 +414,22 @@ describe("stored chats of a sleeping cloud workspace", () => {
 		});
 	});
 
+	test("the newest chat comes with its newest page in one request", async () => {
+		const chat = newSession();
+		await push(chat, [{ seq: 1, event: agentMessage("n1", "newest") }], {
+			workspaceId: MY_CLOUD,
+		});
+
+		const newest = await owner.newestOfWorkspace({ workspaceId: MY_CLOUD });
+		expect(newest?.chatSessionId).toBe(chat);
+		expect(newest?.epoch).toBe("epoch-1");
+		expect(newest?.events.map(({ seq }) => seq)).toEqual([1]);
+		expect(newest?.nextBeforeSeq).toBeNull();
+		expect(
+			await owner.newestOfWorkspace({ workspaceId: WORKSPACE }),
+		).toBeNull();
+	});
+
 	test("a long stored chat pages from its newest events, each with its turn", async () => {
 		const chat = newSession();
 		await push(
