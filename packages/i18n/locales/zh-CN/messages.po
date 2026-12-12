@@ -19330,9 +19330,6 @@ msgstr "自托管"
 msgid "Send"
 msgstr "发送"
 
-msgid "Send a message to start this chat."
-msgstr "发送消息以开始此聊天。"
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "发送加入{organizationName}的邀请。48小时后过期。"
 

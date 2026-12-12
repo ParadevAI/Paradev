@@ -659,7 +659,7 @@ export const environmentRouter = {
 						.where(eq(cloudWorkspaces.id, workspace.id));
 					if (current?.providerSandboxId !== workspace.providerSandboxId)
 						return;
-					await wakeAfterStop(workspace, stopped);
+					await wakeAfterStop(workspace, stopped, "environment.promote");
 				};
 				await wakeUnlessMoved().catch((error) => {
 					console.error(

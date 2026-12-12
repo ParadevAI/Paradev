@@ -57,14 +57,12 @@ import {
 	PULL_REQUEST_STATUS,
 	type PullRequestStatus,
 } from "../../utils/pullRequest";
-import { ChatEmptyState } from "../ChatEmptyState";
 import { ChatTranscriptRow } from "../ChatTranscriptRow";
 import { Diffstat } from "../Diffstat";
 import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
-import { isChatEmpty } from "./utils/isChatEmpty";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
@@ -242,7 +240,6 @@ export const ChatSessionView = forwardRef<
 		(state) => sessionId in state.bySessionId,
 	);
 	const launchStarted = useRef(false);
-	const [launching, setLaunching] = useState(false);
 	const configOptions = session?.configOptions;
 	const agentStatus = session?.status;
 	useEffect(() => {
@@ -252,14 +249,12 @@ export const ChatSessionView = forwardRef<
 			launchStarted.current = true;
 			const launch = usePendingChatLaunchStore.getState().take(sessionId);
 			if (!launch) return;
-			setLaunching(true);
 			for (const selection of launchConfigSelections(options, launch)) {
 				await chat
 					.setConfigOption(selection.configId, selection.value)
 					.catch(() => {});
 			}
 			if (launch.content.length > 0) chat.sendPrompt(launch.content);
-			setLaunching(false);
 		};
 		if (configOptions) {
 			void run(configOptions);
@@ -554,17 +549,6 @@ export const ChatSessionView = forwardRef<
 					</Conversation>
 				</View>
 			</ItemBodiesProvider>
-			{isChatEmpty({
-				loaded,
-				history: chat.history,
-				rowCount: textRows.length,
-				launching: hasPendingLaunch || launching || starting,
-				queuedCount: queued.length,
-				sessionStatus: session?.status,
-				fresh,
-			}) ? (
-				<ChatEmptyState />
-			) : null}
 			<View
 				className="absolute inset-x-0 bottom-0 gap-2 pb-2"
 				style={{ paddingHorizontal: columnInset - 4 }}

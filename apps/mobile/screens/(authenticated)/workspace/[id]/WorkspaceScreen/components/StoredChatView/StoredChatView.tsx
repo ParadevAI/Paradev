@@ -8,7 +8,6 @@ import { View } from "react-native";
 import { Conversation } from "@/components/ai-elements/conversation";
 import { Text } from "@/components/ui/text";
 import { useColumnInset } from "@/lib/layout";
-import { ChatEmptyState } from "../../../components/ChatEmptyState";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
 import { useTranscriptCommitLog } from "../../../hooks/useChatTimingLog";
 import {
@@ -33,7 +32,6 @@ export function StoredChatView({
 	onTap,
 	onRefresh,
 	refreshing,
-	empty = false,
 }: {
 	workspaceId: string;
 	hostUrl?: string;
@@ -54,7 +52,6 @@ export function StoredChatView({
 	onTap?: () => void;
 	onRefresh?: () => void;
 	refreshing?: boolean;
-	empty?: boolean;
 }) {
 	const { t } = useLingui();
 	const headerHeight = useHeaderHeight();
@@ -130,7 +127,6 @@ export function StoredChatView({
 				</View>
 			</ItemBodiesProvider>
 			{notice ? <ChatNotice {...notice} /> : null}
-			{empty && textRows.length === 0 ? <ChatEmptyState /> : null}
 		</View>
 	);
 }

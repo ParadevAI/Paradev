@@ -19330,9 +19330,6 @@ msgstr "Self-hosted"
 msgid "Send"
 msgstr "Send"
 
-msgid "Send a message to start this chat."
-msgstr "Send a message to start this chat."
-
 msgid "Send an invitation to join {organizationName}. Expires in 48 hours."
 msgstr "Send an invitation to join {organizationName}. Expires in 48 hours."
 
