@@ -63,6 +63,7 @@ export function startStoredLaunch(
 					agentConfigId: launch.agentConfigId,
 					modelId: launch.modelId,
 					terminalId: launchId,
+					reuseLaunchChat: true,
 				})
 				.then((created) => created.sessionId);
 		},

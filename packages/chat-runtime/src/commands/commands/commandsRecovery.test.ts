@@ -720,3 +720,60 @@ describe("replacing a chat keeps its mode", () => {
 		await runtime.dispose();
 	});
 });
+
+test("a launch started again after the host restarted gets the chat it already made, running", async () => {
+	const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
+	const { harnesses } = fakeHarnessRegistry({
+		start: [
+			{
+				kind: "session",
+				session: { status: "idle", harnessSessionId: "agent-1" },
+			},
+		],
+		turns: [
+			[
+				{ kind: "turn", turn: turn("t1") },
+				{ kind: "turn", turn: turn("t1", { status: "completed" }) },
+			],
+		],
+	});
+	const launch = {
+		commandId: randomUUID(),
+		scopeId: "workspace-1",
+		harness: FAKE_HARNESS,
+		cwd: "/tmp/workspace",
+		terminalId: "launch-1",
+		reuseLaunchChat: true,
+	};
+	const before = createChatRuntime({
+		dataDir,
+		openDatabase: createBunChatDb,
+		harnesses,
+	});
+	const made = before.commands.createSession(launch);
+	await waitFor(
+		() => before.sessions.get(made.sessionId)?.harnessSessionId === "agent-1",
+	);
+	const after = createChatRuntime({
+		dataDir,
+		openDatabase: createBunChatDb,
+		harnesses,
+	});
+
+	const again = after.commands.createSession(launch);
+	expect(again.sessionId).toBe(made.sessionId);
+	expect(after.sessions.list()).toHaveLength(1);
+	await waitFor(() => after.live.get(again.sessionId)?.state.status === "idle");
+	after.commands.prompt({
+		commandId: randomUUID(),
+		sessionId: again.sessionId,
+		clientId: "client-1",
+		content: [{ type: "text", text: "build it" }],
+	});
+	await waitFor(
+		() => after.live.get(again.sessionId)?.turn?.status === "completed",
+	);
+
+	await after.dispose();
+	await before.dispose();
+});

@@ -624,10 +624,27 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			? (replacedRow.launchTerminalId ?? null)
 			: null;
 
-	return {
+	const commands: ChatCommands = {
 		createSession(input) {
 			const parsed = createSessionCommandSchema.parse(input);
 			return options.dedupe.run(`createSession:${parsed.commandId}`, () => {
+				const launched =
+					parsed.reuseLaunchChat && parsed.terminalId && !parsed.resume
+						? options.sessions.findByLaunchTerminal(
+								parsed.scopeId,
+								parsed.terminalId,
+							)
+						: null;
+				if (launched && running(launched.sessionId))
+					return { sessionId: launched.sessionId, epoch: launched.epoch };
+				if (launched?.harnessSessionId)
+					return commands.continueSession({
+						sessionId: launched.sessionId,
+						cwd: parsed.cwd,
+						harnessSessionId: launched.harnessSessionId,
+						agentConfigId: launched.agentConfigId ?? undefined,
+						terminalId: parsed.terminalId,
+					});
 				const pending = resumedFor(parsed);
 				// Recovery prompts stay with the account they were queued under.
 				const resumed =
@@ -1223,6 +1240,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			};
 		},
 	};
+	return commands;
 }
 
 async function equivalentPaths(path: string): Promise<Set<string>> {
