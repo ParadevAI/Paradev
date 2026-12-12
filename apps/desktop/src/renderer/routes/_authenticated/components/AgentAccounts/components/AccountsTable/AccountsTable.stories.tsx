@@ -182,3 +182,26 @@ export const UnusedAndNearlySpent: Story = {
 		await expect(canvas.getAllByText("94%")).toHaveLength(2);
 	},
 };
+
+const unavailableAccount: UsageAccount = {
+	...personalAccount,
+	accountKey: "unavailable",
+	email: "alex@offline.example",
+	status: "unavailable",
+	windows: [],
+};
+
+export const MissingQuota: Story = {
+	args: {
+		accounts: [
+			workAccount,
+			{ ...weeklyOnlyAccount, accountKey: "weekly-only", isDefault: false },
+			unavailableAccount,
+		],
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("—")).toBeVisible();
+		await expect(canvas.getByText("Usage unavailable")).toBeVisible();
+	},
+};
