@@ -36,6 +36,11 @@ import {
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { laneProjectIdForScope } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
 import {
+	SIDEBAR_LANES,
+	type SidebarLaneKey,
+	useSidebarLaneOrderStore,
+} from "renderer/stores/sidebar-lane-order";
+import {
 	useWorkspaceTransactionsStore,
 	type WorkspaceTransactionSnapshot,
 } from "renderer/stores/workspace-creates";
@@ -61,6 +66,7 @@ import {
 const WS = "ws::";
 const SEC = "sec::";
 const DROP_ZONE = "dropzone::";
+const LANE = "lane::";
 
 const wsId = (id: string) => `${WS}${id}`;
 const secId = (id: string) => `${SEC}${id}`;
@@ -73,6 +79,13 @@ export const parseId = (id: UniqueIdentifier) => {
 	if (s.startsWith(SEC))
 		return { type: "section" as const, realId: s.slice(SEC.length) };
 	return null;
+};
+
+export const laneId = (lane: SidebarLaneKey) => `${LANE}${lane}`;
+const parseLaneId = (id: UniqueIdentifier): SidebarLaneKey | null => {
+	const s = String(id);
+	if (!s.startsWith(LANE)) return null;
+	return SIDEBAR_LANES.find((lane) => lane === s.slice(LANE.length)) ?? null;
 };
 
 const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
@@ -323,7 +336,10 @@ function parseFlatItems(
 
 // ── Context ──────────────────────────────────────────────────────────
 
+type SidebarDndItemType = "lane" | "project" | "workspace" | "section";
+
 type SidebarDndActiveItem =
+	| { type: "lane"; lane: SidebarLaneKey }
 	| { type: "project"; project: DashboardSidebarProject }
 	| {
 			type: "workspace";
@@ -348,7 +364,7 @@ interface DashboardSidebarDndValue {
 	/** Sorting strategy for a container's SortableContext (see the hook). */
 	getContainerSortingStrategy: (containerId: string) => SortingStrategy;
 	activeId: UniqueIdentifier | null;
-	activeType: "project" | "workspace" | "section" | null;
+	activeType: SidebarDndItemType | null;
 	/** Container currently holding the active workspace/section, if any. */
 	activeContainer: string | null;
 	/** Real id of the section being dragged, if the active item is a section. */
@@ -543,8 +559,9 @@ export function useSidebarDnd({
 	);
 
 	const typeOf = useCallback(
-		(id: UniqueIdentifier): "project" | "workspace" | "section" | null => {
+		(id: UniqueIdentifier): SidebarDndItemType | null => {
 			const s = String(id);
+			if (s.startsWith(LANE)) return "lane";
 			if (s.startsWith(WS)) return "workspace";
 			if (s.startsWith(SEC)) return "section";
 			if (projectIds.has(s)) return "project";
@@ -701,6 +718,10 @@ export function useSidebarDnd({
 
 	const activeItem = useMemo<SidebarDndActiveItem | null>(() => {
 		if (!activeId) return null;
+		if (activeType === "lane") {
+			const lane = parseLaneId(activeId);
+			return lane ? { type: "lane", lane } : null;
+		}
 		if (activeType === "project") {
 			const project = projectsById.get(String(activeId));
 			return project ? { type: "project", project } : null;
@@ -833,6 +854,15 @@ export function useSidebarDnd({
 	const collisionDetection = useCallback<CollisionDetection>(
 		(args) => {
 			const type = typeOf(args.active.id);
+
+			if (type === "lane") {
+				return closestCenter({
+					...args,
+					droppableContainers: args.droppableContainers.filter(
+						(container) => parseLaneId(container.id) !== null,
+					),
+				});
+			}
 
 			if (type === "project") {
 				return closestCenter({
@@ -1070,6 +1100,15 @@ export function useSidebarDnd({
 
 			if (!over) {
 				revert();
+				return;
+			}
+
+			if (type === "lane") {
+				const lane = parseLaneId(active.id);
+				const target = parseLaneId(over.id);
+				if (lane && target && lane !== target) {
+					useSidebarLaneOrderStore.getState().moveLane(lane, target);
+				}
 				return;
 			}
 
