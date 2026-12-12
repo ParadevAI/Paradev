@@ -42,7 +42,12 @@ stub(recordEvent, {
 
 stub(db, {
 	select: () => ({
-		from: () => ({ innerJoin: () => ({ where: async () => candidates }) }),
+		from: () => ({
+			innerJoin: () => ({
+				where: () =>
+					Object.assign(Promise.resolve(candidates), { limit: async () => [] }),
+			}),
+		}),
 	}),
 	update: () => ({ set: () => ({ where: async () => undefined }) }),
 });

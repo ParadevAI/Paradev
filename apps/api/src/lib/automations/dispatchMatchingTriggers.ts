@@ -18,7 +18,8 @@ import {
 } from "@superset/shared/billing";
 import { organizationPlan } from "@superset/trpc/billing";
 import { Client } from "@upstash/qstash";
-import { and, eq, isNull, or } from "drizzle-orm";
+import { and, eq, isNull, ne, or, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { env } from "@/env";
 
 const qstash = new Client({
@@ -76,7 +77,7 @@ export async function dispatchMatchingTriggers(params: {
 		}
 	}
 
-	const candidates = await db
+	const found = await db
 		.select({
 			triggerId: automationTriggers.id,
 			config: automationTriggers.config,
@@ -114,6 +115,13 @@ export async function dispatchMatchingTriggers(params: {
 					: isNull(automationTriggers.connectionId),
 			),
 		);
+
+	const candidates =
+		params.integrationConnectionId &&
+		found.some((candidate) => !candidate.connectionId) &&
+		(await earlierCopyRecorded(params.eventId))
+			? found.filter((candidate) => candidate.connectionId)
+			: found;
 
 	if (candidates.length === 0) {
 		// Done, not stuck: without the mark the sweep would retry it forever.
@@ -177,6 +185,35 @@ export async function dispatchMatchingTriggers(params: {
 
 	await markDispatched(params.eventId);
 	return { matched: matched.length, considered: candidates.length };
+}
+
+/**
+ * Whether another connection of this org recorded the same provider event first. A trigger with
+ * no connection matches every connection's copy, so only the first copy runs it.
+ */
+async function earlierCopyRecorded(eventId: string): Promise<boolean> {
+	const self = alias(automationEvents, "self");
+	const [earlier] = await db
+		.select({ id: automationEvents.id })
+		.from(automationEvents)
+		.innerJoin(
+			self,
+			and(
+				eq(self.organizationId, automationEvents.organizationId),
+				eq(self.provider, automationEvents.provider),
+				eq(self.externalEventId, automationEvents.externalEventId),
+			),
+		)
+		.where(
+			and(
+				eq(self.id, eventId),
+				ne(automationEvents.id, eventId),
+				sql`${automationEvents.receivedAt} >= ${self.receivedAt} - interval '10 minutes'`,
+				sql`(${automationEvents.receivedAt}, ${automationEvents.id}) < (${self.receivedAt}, ${self.id})`,
+			),
+		)
+		.limit(1);
+	return Boolean(earlier);
 }
 
 /**
