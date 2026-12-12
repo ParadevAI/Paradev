@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import { useContext, useLayoutEffect, useRef } from "react";
+import { useCallback, useContext, useLayoutEffect, useRef } from "react";
 import { LoadClockContext } from "../useLoadClock";
 import { chatTimingUrl } from "./utils/chatTimingUrl";
 
@@ -27,6 +27,17 @@ export function useScreenCommitLog(openedAt: number) {
 		logged.current = true;
 		logChatTiming(`screen opened=${openedAt} committed`, openedAt);
 	}, [openedAt]);
+}
+
+/** The handler for a list's first load: its rows are drawn. */
+export function useRowsDrawnLog(view: string, rows: number) {
+	const openedAt = useContext(LoadClockContext);
+	const logged = useRef(false);
+	return useCallback(() => {
+		if (!__DEV__ || logged.current) return;
+		logged.current = true;
+		logChatTiming(`rows ${view} rows=${rows} drawn`, openedAt);
+	}, [view, rows, openedAt]);
 }
 
 export function useTranscriptCommitLog(view: string, rows: number) {

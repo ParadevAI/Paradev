@@ -24,11 +24,13 @@ type NewestPage = StoredEventsPage & { chatSessionId: string };
 function newestPageQuery(workspaceId: string | null) {
 	return {
 		queryKey: ["cloud", "chatHistory", "newestPage", workspaceId],
-		queryFn: () =>
-			apiClient.chatHistory.newestOfWorkspace.query(
+		queryFn: () => {
+			if (__DEV__) logChatTiming("request newestOfWorkspace sent", null);
+			return apiClient.chatHistory.newestOfWorkspace.query(
 				{ workspaceId: workspaceId as string, limit: PAGE_SIZE },
 				{ context: { skipBatch: true } },
-			),
+			);
+		},
 		staleTime: STALE_MS,
 		retry: false,
 	};
@@ -43,14 +45,15 @@ function storedSnapshotQuery(
 		queryFn: async () => {
 			const id = storedId as string;
 			const newest = newestPageFor(await newestPage(), id);
-			return loadStoredChat(id, (beforeSeq) =>
-				beforeSeq === undefined && newest
-					? Promise.resolve(newest)
-					: apiClient.chatHistory.events.query(
-							{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
-							{ context: { skipBatch: true } },
-						),
-			)
+			return loadStoredChat(id, (beforeSeq) => {
+				if (beforeSeq === undefined && newest) return Promise.resolve(newest);
+				if (__DEV__)
+					logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
+				return apiClient.chatHistory.events.query(
+					{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
+					{ context: { skipBatch: true } },
+				);
+			})
 				.then((stored) => {
 					if (__DEV__)
 						logChatTiming(
