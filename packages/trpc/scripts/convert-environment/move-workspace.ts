@@ -2,7 +2,7 @@
  * Moves an asleep saved-box workspace onto a workspace drive, from a fork of the box's last
  * snapshot: the box is never resumed and is kept, tagged, as the rollback. Run by hand only:
  * --project <Vercel project id> --database <Neon endpoint id> --workspace ID [--plan | --apply]
- * [--results FILE] [--min-asleep 10m], or --workspace ID --revert [--apply] [--discard-drive-writes]
+ * [--results FILE] [--min-asleep 10m] [--move-limit 3h], or --workspace ID --revert [--apply] [--discard-drive-writes]
  */
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -39,6 +39,7 @@ import {
 import {
 	checkOnFork,
 	goldenFacts,
+	MOVE_LIMIT_MS,
 	manifestOf,
 	manifestScriptSha,
 	moveOnto,
@@ -53,6 +54,7 @@ import {
 	asleepMs,
 	changedSince,
 	decideWorkspaceAction,
+	parseDuration,
 	parseMinAsleep,
 	savedBoxProblem,
 } from "./workspace-action";
@@ -68,10 +70,14 @@ const { values: flags } = parseArgs({
 		database: { type: "string" },
 		results: { type: "string" },
 		"min-asleep": { type: "string" },
+		"move-limit": { type: "string" },
 	},
 	strict: true,
 });
 const minAsleepMs = parseMinAsleep(flags["min-asleep"]);
+const moveLimitMs = flags["move-limit"]
+	? parseDuration("--move-limit", flags["move-limit"])
+	: MOVE_LIMIT_MS;
 const log = (line: string) => console.log(line);
 const cache = flags.results
 	? new ManifestCache(join(dirname(flags.results), "base-manifests"), log)
@@ -290,7 +296,14 @@ async function move(id: string): Promise<number> {
 			tag ? cached("new", tag) : bootBase("new"),
 			cached("base", digest),
 		]);
-		const moveResult = await moveOnto(src, old, today, facts, false);
+		const moveResult = await moveOnto(
+			src,
+			old,
+			today,
+			facts,
+			false,
+			moveLimitMs,
+		);
 		const { moved, packages, dropped, accounts } = moveResult;
 		Object.assign(line, {
 			upperPaths: moved.diff.upperPaths,

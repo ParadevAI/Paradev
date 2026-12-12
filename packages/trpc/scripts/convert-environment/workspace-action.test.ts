@@ -3,6 +3,7 @@ import {
 	asleepMs,
 	changedSince,
 	decideWorkspaceAction,
+	parseDuration,
 	parseMinAsleep,
 	savedBoxProblem,
 	type WorkspaceActionInput,
@@ -100,4 +101,5 @@ test("--min-asleep lets a box asleep 15 min move, which the default hour skips, 
 	).toEqual({ kind: "SKIP", reason: "asleep for less than 20 min" });
 	expect(() => parseMinAsleep("10")).toThrow("minutes or hours");
 	expect(() => parseMinAsleep("0m")).toThrow("minutes or hours");
+	expect(parseDuration("--move-limit", "3h")).toBe(3 * 3_600_000);
 });
