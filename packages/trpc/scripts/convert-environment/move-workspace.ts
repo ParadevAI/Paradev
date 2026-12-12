@@ -34,6 +34,7 @@ import {
 	findBox,
 	identity,
 	imageDigest,
+	KEEP_ALIVE_WINDOW_MS,
 	unlessMissing,
 } from "./box";
 import {
@@ -46,7 +47,7 @@ import {
 	tagDigest,
 } from "./convert";
 import { ManifestCache } from "./manifest-cache";
-import { newRunId, runPrefix } from "./names";
+import { LONGEST_RUN_MS, newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
 import { switchBack, switchToDrive } from "./switch-row";
@@ -78,6 +79,13 @@ const minAsleepMs = parseMinAsleep(flags["min-asleep"]);
 const moveLimitMs = flags["move-limit"]
 	? parseDuration("--move-limit", flags["move-limit"])
 	: MOVE_LIMIT_MS;
+if (
+	LONGEST_RUN_MS - MOVE_LIMIT_MS + moveLimitMs + KEEP_ALIVE_WINDOW_MS >=
+	SWEEP_AGE_MS
+)
+	throw new Error(
+		`--move-limit ${flags["move-limit"]}: the run would outlive the scratch sweep age`,
+	);
 const log = (line: string) => console.log(line);
 const cache = flags.results
 	? new ManifestCache(join(dirname(flags.results), "base-manifests"), log)
