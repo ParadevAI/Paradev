@@ -187,18 +187,22 @@ export function sandboxAnswer<T>(call: Promise<T>): Promise<T> {
 	});
 }
 
-function withDeadline<T>(work: Promise<T>): Promise<T> {
+export function withDeadline<T>(
+	work: Promise<T>,
+	deadlineMs = CLOUD_DISPATCH_DEADLINE_MS,
+): Promise<T> {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const deadline = new Promise<never>((_, reject) => {
 		timer = setTimeout(
 			() =>
 				reject(
 					new RunFailure(
-						`the cloud workspace should have started but did not answer within ${CLOUD_DISPATCH_DEADLINE_MS / 1000} seconds`,
+						`the cloud workspace should have started but did not answer within ${deadlineMs / 1000} seconds`,
 						"cloud_not_ready",
+						true,
 					),
 				),
-			CLOUD_DISPATCH_DEADLINE_MS,
+			deadlineMs,
 		);
 	});
 	return Promise.race([work, deadline]).finally(() => clearTimeout(timer));
@@ -317,6 +321,7 @@ export async function reachablePin(
 		throw new RunFailure(
 			"the pinned cloud workspace is still provisioning",
 			"cloud_not_ready",
+			true,
 		);
 	}
 	if (row.status === "asleep") {
