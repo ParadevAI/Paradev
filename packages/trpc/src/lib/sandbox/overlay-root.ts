@@ -1,21 +1,17 @@
 import * as Sentry from "@sentry/core";
 import { DRIVE_VERSION, FIRST_VERSION } from "@superset/db/schema";
 import { sandboxAgentToolsDrive } from "@superset/shared/sandbox/contract";
-import {
-	currentBundleSha,
-	recentBundleShas,
-} from "../../router/environment/current-bundle";
+import { currentBundleSha } from "../../router/environment/current-bundle";
 import { findDrive } from "./vercel";
 
 const DRIVE_LOOKUP_TIMEOUT_MS = 3_000;
-const RECENT_BUNDLES = 10;
 
-/** Null when `lookup` fails or outlasts `timeoutMs`; the failure is reported. */
-async function lookUpWithin<T>(
+type AgentsDriveLookup = "found" | "missing" | "unknown";
+
+async function lookUpTodaysAgentsDrive(
 	region: string,
 	timeoutMs: number,
-	lookup: (signal: AbortSignal) => Promise<T>,
-): Promise<T | null> {
+): Promise<AgentsDriveLookup> {
 	const signal = AbortSignal.timeout(timeoutMs);
 	const timedOut = new Promise<never>((_, reject) =>
 		signal.addEventListener("abort", () => reject(signal.reason), {
@@ -23,10 +19,16 @@ async function lookUpWithin<T>(
 		}),
 	);
 	try {
-		return await Promise.race([lookup(signal), timedOut]);
+		const drive = await Promise.race([
+			currentBundleSha().then((sha) =>
+				findDrive(sandboxAgentToolsDrive(region, sha), signal),
+			),
+			timedOut,
+		]);
+		return drive ? "found" : "missing";
 	} catch (error) {
 		Sentry.captureException(error, { tags: { region } });
-		return null;
+		return "unknown";
 	}
 }
 
@@ -38,40 +40,26 @@ export async function regionHasDrives(
 	region: string,
 	timeoutMs = DRIVE_LOOKUP_TIMEOUT_MS,
 ): Promise<boolean> {
-	const drive = await lookUpWithin(region, timeoutMs, async (signal) =>
-		findDrive(sandboxAgentToolsDrive(region, await currentBundleSha()), signal),
-	);
-	return drive !== null;
+	return (await lookUpTodaysAgentsDrive(region, timeoutMs)) === "found";
 }
 
 /**
- * The version a new environment records: drives wherever the region has an
- * agents drive of a recent bundle. Today's can still be publishing there, and
- * an environment recorded at version 1 stays there.
+ * The version a new environment records. Every boot of a drive workspace
+ * mounts today's agents drive, so 2 needs that drive now, not an older one.
  */
 export async function newEnvironmentVersion(
 	region: string,
-	timeoutMs = DRIVE_LOOKUP_TIMEOUT_MS,
+	{
+		timeoutMs = DRIVE_LOOKUP_TIMEOUT_MS,
+		warn = console.warn,
+	}: { timeoutMs?: number; warn?: (line: string) => void } = {},
 ): Promise<number> {
-	const newestWithDrive = await lookUpWithin(
-		region,
-		timeoutMs,
-		async (signal) => {
-			const shas = await recentBundleShas(RECENT_BUNDLES);
-			const drives = await Promise.all(
-				shas.map((sha) =>
-					findDrive(sandboxAgentToolsDrive(region, sha), signal),
-				),
-			);
-			const age = drives.findIndex((drive) => drive !== null);
-			return age === -1 ? null : { age, sha: shas[age] ?? "" };
-		},
+	const lookup = await lookUpTodaysAgentsDrive(region, timeoutMs);
+	if (lookup === "found") return DRIVE_VERSION;
+	warn(
+		lookup === "missing"
+			? `[environment] ${region} has no agents drive for today's bundle yet; the environment records version ${FIRST_VERSION}`
+			: `[environment] the agents drive lookup in ${region} failed; the environment records version ${FIRST_VERSION}`,
 	);
-	if (newestWithDrive?.age === 0) return DRIVE_VERSION;
-	console.warn(
-		newestWithDrive
-			? `[environment] ${region} has no agents drive for today's bundle; ${newestWithDrive.sha.slice(0, 12)} has one, so the environment records version ${DRIVE_VERSION}`
-			: `[environment] found no agents drive in ${region} for the last ${RECENT_BUNDLES} bundles; the environment records version ${FIRST_VERSION}`,
-	);
-	return newestWithDrive ? DRIVE_VERSION : FIRST_VERSION;
+	return FIRST_VERSION;
 }

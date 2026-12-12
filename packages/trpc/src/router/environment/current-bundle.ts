@@ -21,13 +21,3 @@ export async function currentBundleSha(): Promise<string> {
 		.limit(1);
 	return newestBundleSha(rows);
 }
-
-/** Newest first. */
-export async function recentBundleShas(limit: number): Promise<string[]> {
-	const rows = await db
-		.select({ sha: sandboxBundles.sha })
-		.from(sandboxBundles)
-		.orderBy(desc(sandboxBundles.releasedAt))
-		.limit(limit);
-	return rows.map((row) => row.sha);
-}
