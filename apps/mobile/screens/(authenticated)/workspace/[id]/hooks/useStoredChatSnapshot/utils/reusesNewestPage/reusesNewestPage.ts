@@ -6,3 +6,11 @@ export function reusesNewestPage(
 	if (!state) return false;
 	return state.fetchStatus === "fetching" || state.dataUpdatedAt >= openedAt;
 }
+
+/** The newest page, only when it is this chat's: the API may name another chat than the list's first. */
+export function newestPageFor<Page extends { chatSessionId: string }>(
+	newest: Page | null,
+	chatSessionId: string,
+): Page | null {
+	return newest?.chatSessionId === chatSessionId ? newest : null;
+}

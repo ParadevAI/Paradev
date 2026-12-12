@@ -1,1 +1,1 @@
-export { reusesNewestPage } from "./reusesNewestPage";
+export { newestPageFor, reusesNewestPage } from "./reusesNewestPage";

@@ -13,7 +13,7 @@ import { logChatTiming } from "../useChatTimingLog";
 import { LoadClockContext } from "../useLoadClock";
 import { storedChatsQuery } from "../useStoredChats";
 import { refetchStoredOnMount } from "./utils/refetchStoredOnMount";
-import { reusesNewestPage } from "./utils/reusesNewestPage";
+import { newestPageFor, reusesNewestPage } from "./utils/reusesNewestPage";
 import { storedChatTarget } from "./utils/storedChatTarget";
 
 const PAGE_SIZE = 1000;
@@ -42,9 +42,9 @@ function storedSnapshotQuery(
 		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
 		queryFn: async () => {
 			const id = storedId as string;
-			const newest = await newestPage();
+			const newest = newestPageFor(await newestPage(), id);
 			return loadStoredChat(id, (beforeSeq) =>
-				beforeSeq === undefined && newest?.chatSessionId === id
+				beforeSeq === undefined && newest
 					? Promise.resolve(newest)
 					: apiClient.chatHistory.events.query(
 							{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },

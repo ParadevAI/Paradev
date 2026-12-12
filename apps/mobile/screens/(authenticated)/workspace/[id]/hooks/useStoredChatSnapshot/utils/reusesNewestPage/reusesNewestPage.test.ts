@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { reusesNewestPage } from "./reusesNewestPage";
+import { newestPageFor, reusesNewestPage } from "./reusesNewestPage";
 
 test("a newest page still being read is waited for", () => {
 	expect(
@@ -21,4 +21,8 @@ test("a newest page read before the screen opened is not used", () => {
 
 test("with no newest read, the chat reads its own events", () => {
 	expect(reusesNewestPage(undefined, 100)).toBe(false);
+});
+
+test("a newest page for another chat is not used", () => {
+	expect(newestPageFor({ chatSessionId: "c2" }, "c1")).toBeNull();
 });
