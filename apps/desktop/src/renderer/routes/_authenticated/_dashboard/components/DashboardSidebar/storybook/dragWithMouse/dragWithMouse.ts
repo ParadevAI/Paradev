@@ -24,13 +24,11 @@ async function untilStable(read: () => number): Promise<number> {
 /** The lane headers from top to bottom. */
 export function laneOrder(root: HTMLElement, labels: string[]): string[] {
 	return labels
-		.map((label) => ({
-			label,
-			top:
-				root
-					.querySelector<HTMLElement>(`[aria-label="${label}"]`)
-					?.getBoundingClientRect().top ?? Number.NaN,
-		}))
+		.map((label) => {
+			const header = root.querySelector<HTMLElement>(`[aria-label="${label}"]`);
+			if (!header) throw new Error(`The ${label} lane has no header.`);
+			return { label, top: header.getBoundingClientRect().top };
+		})
 		.sort((a, b) => a.top - b.top)
 		.map((lane) => lane.label);
 }
