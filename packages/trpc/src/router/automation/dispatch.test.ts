@@ -53,7 +53,7 @@ describe("a retry of a run whose cloud workspace was not ready", () => {
 			errorCode: null,
 		});
 		expect(reclaimed.where.sql).toBe(
-			'("automation_runs"."automation_id" = $1 and ("automation_runs"."trigger_id" = $2 and "automation_runs"."event_id" = $3) and "automation_runs"."status" = $4 and "automation_runs"."error_code" = $5)',
+			'("automation_runs"."automation_id" = $1 and ("automation_runs"."trigger_id" = $2 and "automation_runs"."event_id" = $3) and "automation_runs"."status" = $4 and "automation_runs"."error_code" = $5 and "automation_runs"."error" like $6)',
 		);
 		expect(reclaimed.where.params).toEqual([
 			AUTOMATION.id,
@@ -61,6 +61,36 @@ describe("a retry of a run whose cloud workspace was not ready", () => {
 			"event_1",
 			"dispatch_failed",
 			"cloud_not_ready",
+			"dispatch, no agent sent:%",
+		]);
+	});
+
+	test("that now fails before it starts writes the new reason on that run instead of inserting one", async () => {
+		const outcome = await dispatchAutomation({
+			automation: { ...AUTOMATION, prompt: " " },
+			relayUrl: "https://relay.test",
+			retry: true,
+			trigger: { triggerId: "trigger_1", eventId: "event_1" },
+		});
+
+		expect(outcome).toMatchObject({
+			status: "dispatch_failed",
+			errorCode: "no_instructions",
+		});
+		expect(inserts).toBe(0);
+		expect(reclaimed.set).toEqual({
+			hostId: CLOUD_HOST_ID,
+			status: "dispatch_failed",
+			error: "automation has no instructions",
+			errorCode: "no_instructions",
+		});
+		expect(reclaimed.where.params).toEqual([
+			AUTOMATION.id,
+			"trigger_1",
+			"event_1",
+			"dispatch_failed",
+			"cloud_not_ready",
+			"dispatch, no agent sent:%",
 		]);
 	});
 });

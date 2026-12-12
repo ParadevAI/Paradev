@@ -197,7 +197,7 @@ export function withDeadline<T>(
 			() =>
 				reject(
 					new RunFailure(
-						`the cloud workspace should have started but did not answer within ${CLOUD_DISPATCH_DEADLINE_MS / 1000} seconds`,
+						`the cloud workspace should have started but did not answer within ${deadlineMs / 1000} seconds`,
 						"cloud_not_ready",
 						true,
 					),

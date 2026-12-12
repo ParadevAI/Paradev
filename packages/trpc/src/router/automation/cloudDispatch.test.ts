@@ -83,14 +83,13 @@ describe("a sandbox that does not answer", () => {
 
 		expect(classifyDispatchError(failure)).toBe("cloud_not_ready");
 		expect(failure.message).toBe("agents.run: no response within 25s");
-		// The agent may have started, so this run is not run again.
 		expect(failure.retryable).toBe(false);
 	});
 });
 
 describe("a cloud workspace that is not ready before the agent is sent", () => {
 	test("past the deadline, fails retryably", async () => {
-		const failure = await withDeadline(new Promise(() => {}), 1).catch(
+		const failure = await withDeadline(new Promise<never>(() => {}), 1).catch(
 			(err) => err,
 		);
 

@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { db } from "@superset/db/client";
 import { automations } from "@superset/db/schema";
 import { dispatchAutomation } from "@superset/trpc/automation-dispatch";
@@ -73,12 +74,19 @@ export async function POST(
 		payload: parsed.data,
 		outcome,
 		publish: (message) => qstash.publishJSON(message),
-	}).catch((error) =>
+	}).catch((error) => {
 		console.error(
 			`[automations/dispatch] could not queue a retry for ${id}`,
 			error,
-		),
-	);
+		);
+		Sentry.captureException(error, {
+			tags: { feature: "automations" },
+			extra: {
+				...parsed.data,
+				runId: "runId" in outcome ? outcome.runId : null,
+			},
+		});
+	});
 
 	return Response.json({ ok: true, outcome });
 }

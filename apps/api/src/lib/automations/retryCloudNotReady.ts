@@ -2,7 +2,6 @@ import type { DispatchOutcome } from "@superset/trpc/automation-dispatch";
 import type { RunPayload } from "@/app/api/automations/runPayloadSchema";
 import { env } from "@/env";
 
-/** Long enough for a box that missed the 30 s deadline to finish waking. */
 export const CLOUD_NOT_READY_RETRY_DELAY_S = 60;
 
 export type RetryMessage = {
