@@ -242,7 +242,6 @@ export const ChatSessionView = forwardRef<
 		(state) => sessionId in state.bySessionId,
 	);
 	const launchStarted = useRef(false);
-	const [launching, setLaunching] = useState(false);
 	const configOptions = session?.configOptions;
 	const agentStatus = session?.status;
 	useEffect(() => {
@@ -252,14 +251,12 @@ export const ChatSessionView = forwardRef<
 			launchStarted.current = true;
 			const launch = usePendingChatLaunchStore.getState().take(sessionId);
 			if (!launch) return;
-			setLaunching(true);
 			for (const selection of launchConfigSelections(options, launch)) {
 				await chat
 					.setConfigOption(selection.configId, selection.value)
 					.catch(() => {});
 			}
 			if (launch.content.length > 0) chat.sendPrompt(launch.content);
-			setLaunching(false);
 		};
 		if (configOptions) {
 			void run(configOptions);
@@ -555,12 +552,9 @@ export const ChatSessionView = forwardRef<
 				</View>
 			</ItemBodiesProvider>
 			{isChatEmpty({
-				loaded,
 				history: chat.history,
 				rowCount: textRows.length,
-				launching: hasPendingLaunch || launching || starting,
 				queuedCount: queued.length,
-				sessionStatus: session?.status,
 				fresh,
 			}) ? (
 				<ChatEmptyState />
