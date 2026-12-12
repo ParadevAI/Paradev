@@ -1,21 +1,27 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expectInsideBox } from "renderer/lib/storybook/layoutChecks";
 import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronTrpcProvider";
-import { expect, userEvent, within } from "storybook/test";
+import { useRingtoneStore } from "renderer/stores/ringtone/store";
+import { CUSTOM_RINGTONE_ID } from "shared/ringtones";
+import { expect, userEvent, waitFor, within } from "storybook/test";
 import { RingtonesSettings } from "./RingtonesSettings";
 
 const meta = {
 	component: RingtonesSettings,
+	parameters: {
+		electron: {
+			"ringtone.getCustom": () => null,
+			"settings.getNotificationSoundsMuted": () => false,
+			"settings.getNotificationVolume": () => 60,
+		},
+	},
 	decorators: [
-		(Story) => (
-			<StoryElectronTrpcProvider
-				answers={{
-					"ringtone.getCustom": () => null,
-					"settings.getNotificationSoundsMuted": () => false,
-					"settings.getNotificationVolume": () => 60,
-				}}
-			>
-				<Story />
-			</StoryElectronTrpcProvider>
+		(Story, { parameters }) => (
+			<div style={{ width: parameters.paneWidth }}>
+				<StoryElectronTrpcProvider answers={parameters.electron}>
+					<Story />
+				</StoryElectronTrpcProvider>
+			</div>
 		),
 	],
 } satisfies Meta<typeof RingtonesSettings>;
@@ -49,5 +55,108 @@ export const KeyboardFocus: Story = {
 			parseFloat(listStyle.borderBottomRightRadius) -
 				parseFloat(listStyle.borderBottomWidth),
 		);
+	},
+};
+
+export const Loading: Story = {
+	decorators: [
+		(Story) => (
+			<StoryElectronTrpcProvider answers={{}}>
+				<Story />
+			</StoryElectronTrpcProvider>
+		),
+	],
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByRole("switch", {
+				name: "Notification sounds",
+			}),
+		).toBeDisabled();
+	},
+};
+
+export const Muted: Story = {
+	parameters: {
+		electron: {
+			"ringtone.getCustom": () => null,
+			"settings.getNotificationSoundsMuted": () => true,
+			"settings.getNotificationVolume": () => 60,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByRole("switch", { name: "Notification sounds" }),
+		).not.toBeChecked();
+		await expect(canvas.queryByText("Volume")).toBeNull();
+	},
+};
+
+export const VolumeMaximum: Story = {
+	parameters: {
+		electron: {
+			"ringtone.getCustom": () => null,
+			"settings.getNotificationSoundsMuted": () => false,
+			"settings.getNotificationVolume": () => 100,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const volume = within(canvasElement).getByRole("combobox", {
+			name: "Volume",
+		});
+		await waitFor(() => expect(volume).toBeEnabled());
+		await expect(volume).toHaveTextContent(/^Maximum\s*\(100%\)$/);
+	},
+};
+
+export const VolumeZeroFromCli: Story = {
+	parameters: {
+		electron: {
+			"ringtone.getCustom": () => null,
+			"settings.getNotificationSoundsMuted": () => false,
+			"settings.getNotificationVolume": () => 0,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const volume = within(canvasElement).getByRole("combobox", {
+			name: "Volume",
+		});
+		await waitFor(() => expect(volume).toBeEnabled());
+		await expect(volume).toHaveTextContent(/^Custom\s*\(0%\)$/);
+	},
+};
+
+export const CustomAudioLongNameNarrow: Story = {
+	beforeEach: () => {
+		const previous = useRingtoneStore.getState().selectedRingtoneId;
+		useRingtoneStore.setState({ selectedRingtoneId: CUSTOM_RINGTONE_ID });
+		return () => useRingtoneStore.setState({ selectedRingtoneId: previous });
+	},
+	parameters: {
+		paneWidth: 316,
+		electron: {
+			"ringtone.getCustom": () => ({
+				id: CUSTOM_RINGTONE_ID,
+				name: "Studio take 14 - final final mastered version for the release build",
+				description: "Imported from your local machine",
+				emoji: "🎧",
+			}),
+			"settings.getNotificationSoundsMuted": () => false,
+			"settings.getNotificationVolume": () => 60,
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const row = await canvas.findByRole("button", {
+			name: /^(?!Play ).*Studio take 14/,
+		});
+		await expect(row).toHaveAttribute("aria-pressed", "true");
+		expectInsideBox(row);
+		const pane = canvasElement.firstElementChild;
+		if (!pane) throw new Error("Expected the story pane");
+		expectInsideBox(pane);
+		await expect(
+			canvas.getByRole("button", { name: "Replace custom audio" }),
+		).toBeVisible();
 	},
 };
