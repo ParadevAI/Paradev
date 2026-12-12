@@ -5261,6 +5261,12 @@ msgstr "Блок кода"
 msgid "Code Block"
 msgstr "Блок кода"
 
+msgid "Codex button"
+msgstr "Кнопка Codex"
+
+msgid "Codex usage indicator"
+msgstr "Индикатор использования Codex"
+
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
 msgstr "Агентов-программистов"
@@ -14727,6 +14733,9 @@ msgstr "Здесь показаны только те, кто согласилс
 msgid "Only remind me then"
 msgstr "Только напомнить мне в это время"
 
+msgid "Only show at or above a threshold"
+msgstr "Показывать только при достижении порога"
+
 msgid "Only the author can change a comment"
 msgstr "Изменить комментарий может только автор"
 
@@ -19495,6 +19504,9 @@ msgstr "Сеанс завершён"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Сеанс завершён. Нажмите Enter, чтобы запустить новую оболочку."
 
+msgid "Session header"
+msgstr "Заголовок сессии"
+
 msgctxt "cloud workspace boot"
 msgid "Session limit"
 msgstr "Лимит сеанса"
@@ -22653,6 +22665,12 @@ msgstr "Ветка обсуждения не найдена"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Три шага · затрагивает packages/ui и apps/desktop"
+
+msgid "Threshold"
+msgstr "Порог"
+
+msgid "Threshold (%)"
+msgstr "Порог (%)"
 
 msgid "Ticket to production under one day, median"
 msgstr "От тикета до продакшена меньше суток, медиана"

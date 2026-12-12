@@ -5261,6 +5261,12 @@ msgstr "Blok kodu"
 msgid "Code Block"
 msgstr "Blok kodu"
 
+msgid "Codex button"
+msgstr "Przycisk Codex"
+
+msgid "Codex usage indicator"
+msgstr "Wskaźnik użycia Codex"
+
 #. Homepage headline, line 2 of 2, after “Run an Army of”.
 msgid "Coding Agents"
 msgstr "Agentów kodujących"
@@ -14727,6 +14733,9 @@ msgstr "Pojawiają się tu tylko osoby, które zgłosiły się same."
 msgid "Only remind me then"
 msgstr "Tylko przypomnij mi wtedy"
 
+msgid "Only show at or above a threshold"
+msgstr "Pokazuj dopiero od wartości progowej"
+
 msgid "Only the author can change a comment"
 msgstr "Tylko autor może zmienić komentarz"
 
@@ -19495,6 +19504,9 @@ msgstr "Sesja zakończona"
 msgid "Session ended. Press Enter to start a new shell."
 msgstr "Sesja zakończona. Naciśnij Enter, aby uruchomić nową powłokę."
 
+msgid "Session header"
+msgstr "Nagłówek sesji"
+
 msgctxt "cloud workspace boot"
 msgid "Session limit"
 msgstr "Limit sesji"
@@ -22653,6 +22665,12 @@ msgstr "Nie znaleziono wątku"
 
 msgid "Three steps · touches packages/ui and apps/desktop"
 msgstr "Trzy kroki · dotyka packages/ui i apps/desktop"
+
+msgid "Threshold"
+msgstr "Próg"
+
+msgid "Threshold (%)"
+msgstr "Próg (%)"
 
 msgid "Ticket to production under one day, median"
 msgstr "Od zgłoszenia do produkcji poniżej jednego dnia, mediana"
