@@ -52,6 +52,7 @@ export function useRowsDrawnLog(view: string, rows: number) {
 	}, [view, rows, openedAt]);
 }
 
+/** The commit of a chat's first rows, then when the JS thread is next free and the next frame starts. */
 export function useTranscriptCommitLog(view: string, rows: number) {
 	const openedAt = useContext(LoadClockContext);
 	const logged = useRef(false);
@@ -59,5 +60,9 @@ export function useTranscriptCommitLog(view: string, rows: number) {
 		if (!__DEV__ || logged.current || rows === 0) return;
 		logged.current = true;
 		logChatTiming(`transcript ${view} rows=${rows} committed`, openedAt);
+		setTimeout(() => logChatTiming(`transcript ${view} js free`, openedAt), 0);
+		requestAnimationFrame(() =>
+			logChatTiming(`transcript ${view} next frame`, openedAt),
+		);
 	}, [view, rows, openedAt]);
 }
