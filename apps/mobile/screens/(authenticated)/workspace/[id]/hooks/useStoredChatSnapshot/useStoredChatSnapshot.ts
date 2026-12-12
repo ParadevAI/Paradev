@@ -1,14 +1,39 @@
 import { loadStoredChat, type SessionSnapshot } from "@superset/chat/core";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
 import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { storedChatsQuery } from "../useStoredChats";
-import { storedChatTarget } from "./utils/storedChatTarget";
+import { newestStoredChat, storedChatTarget } from "./utils/storedChatTarget";
 
 const PAGE_SIZE = 1000;
 const STALE_MS = 60_000;
+
+function storedSnapshotQuery(storedId: string | null) {
+	return {
+		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
+		queryFn: () => {
+			const id = storedId as string;
+			return loadStoredChat(id, (beforeSeq) =>
+				apiClient.chatHistory.events.query(
+					{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
+					{ context: { skipBatch: true } },
+				),
+			).catch((error: unknown) => {
+				// A chat the database never got a copy of.
+				if (
+					error instanceof TRPCClientError &&
+					error.data?.code === "NOT_FOUND"
+				)
+					return null;
+				throw error;
+			});
+		},
+		staleTime: STALE_MS,
+		retry: false,
+	};
+}
 
 export interface StoredChat {
 	sessionId: string | null;
@@ -44,6 +69,21 @@ export function useStoredChatSnapshot({
 		...storedChatsQuery(workspaceId),
 		enabled: asked && !knownChat,
 	});
+	const queryClient = useQueryClient();
+	useQuery({
+		queryKey: ["cloud", "chatHistory", "newest", workspaceId],
+		queryFn: async () => {
+			const listed = await queryClient.fetchQuery(
+				storedChatsQuery(workspaceId),
+			);
+			const newest = newestStoredChat(listed);
+			if (newest) void queryClient.prefetchQuery(storedSnapshotQuery(newest));
+			return newest;
+		},
+		enabled: asked && sessionId === null,
+		staleTime: STALE_MS,
+		retry: false,
+	});
 	const { storedId, isChat } = storedChatTarget({
 		sessionId,
 		knownChat,
@@ -51,29 +91,10 @@ export function useStoredChatSnapshot({
 		listedChats: chats.data,
 	});
 	const snapshot = useQuery({
-		queryKey: ["cloud", "chatHistory", "snapshot", storedId],
-		queryFn: () => {
-			const id = storedId as string;
-			return loadStoredChat(id, (beforeSeq) =>
-				apiClient.chatHistory.events.query(
-					{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
-					{ context: { skipBatch: true } },
-				),
-			).catch((error: unknown) => {
-				// A chat the database never got a copy of.
-				if (
-					error instanceof TRPCClientError &&
-					error.data?.code === "NOT_FOUND"
-				)
-					return null;
-				throw error;
-			});
-		},
+		...storedSnapshotQuery(storedId),
 		enabled: storedId !== null,
-		staleTime: STALE_MS,
 		// A box that syncs pushes a running chat as it goes, so its copy can be behind within the minute.
 		refetchOnMount: (query) => (query.state.data ? "always" : true),
-		retry: false,
 	});
 	const failing = !asked
 		? null

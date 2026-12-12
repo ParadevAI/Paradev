@@ -12,6 +12,7 @@ import { ChatEmptyState } from "../../../components/ChatEmptyState";
 import { ChatLoadState } from "../../../components/ChatLoadState";
 import { ChatTranscriptRow } from "../../../components/ChatTranscriptRow";
 import { RowsBeforeLayout } from "../../../components/RowsBeforeLayout";
+import { useTranscriptCommitLog } from "../../../hooks/useChatTimingLog";
 import {
 	type TextRow,
 	useChatTranscript,
@@ -69,6 +70,7 @@ export function StoredChatView({
 		outbox,
 		workspaceId,
 	);
+	useTranscriptCommitLog("stored", textRows.length);
 	const harness = snapshot.session?.harness;
 	const listKey = textRows.length === 0 ? "empty" : "rows";
 	const [drawnKey, setDrawnKey] = useState<string | null>(null);

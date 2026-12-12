@@ -14,7 +14,14 @@ export function storedChatTarget({
 		? listedChats?.some((chat) => chat.id === sessionId)
 			? sessionId
 			: null
-		: (listedChats?.find((chat) => chat.harness)?.id ?? null);
+		: newestStoredChat(listedChats);
 	const storedId = !asked ? null : knownChat ? sessionId : listed;
 	return { storedId, isChat: asked && (knownChat || storedId !== null) };
+}
+
+/** The chat that opens when no session is open: the newest the API lists with an agent. */
+export function newestStoredChat(
+	listedChats: readonly { id: string; harness: string | null }[] | undefined,
+): string | null {
+	return listedChats?.find((chat) => chat.harness)?.id ?? null;
 }

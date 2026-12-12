@@ -138,6 +138,7 @@ import {
 	type TerminalWebViewHandle,
 } from "../components/TerminalWebView";
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
+import { useScreenCommitLog } from "../hooks/useChatTimingLog";
 import { useHostCompatibility } from "../hooks/useHostCompatibility";
 import { LoadClockContext, useLoadClock } from "../hooks/useLoadClock";
 import { usePullRequestDiffstat } from "../hooks/usePullRequestDiffstat";
@@ -1037,6 +1038,7 @@ export function WorkspaceScreen() {
 		? (storedChatOf[activeTerminalId] ?? activeTerminalId)
 		: null;
 	const loadClock = useLoadClock(chatKey);
+	useScreenCommitLog(loadClock);
 	const activeChatId = activeIsChat ? activeTerminalId : null;
 	const chatRunning = useActiveChatRunning(activeChatId);
 	const stopChat = useCallback(() => {
