@@ -412,40 +412,9 @@ jobs:
       # drizzle-kit only has the Neon WebSocket driver here, which cannot reach a plain Postgres.
       - name: Migrate
         run: |
+          # The local proxy checks the password on every HTTP query: 4096 SCRAM iterations cost ~170 ms each.
           psql "$DATABASE_URL_UNPOOLED" -q -c "SET scram_iterations = 1" -c "ALTER ROLE postgres PASSWORD 'postgres'"
           cat packages/db/drizzle/*.sql | psql "$DATABASE_URL_UNPOOLED" --single-transaction -v ON_ERROR_STOP=1 -q
-
-      - name: Resolve the local Neon proxy without DNS
-        run: echo "127.0.0.1 db.localtest.me" | sudo tee -a /etc/hosts
-
-      - name: Probe query latency (temporary)
-        working-directory: packages/trpc
-        run: |
-          cat > probe.ts <<'PROBE'
-          import { sql } from "drizzle-orm";
-          const { db, dbWs } = await import("@superset/db/client");
-          for (const [label, client] of [["http", db], ["ws", dbWs]] as const) {
-            await client.execute(sql`select 1`);
-            const started = performance.now();
-            for (let i = 0; i < 50; i++) await client.execute(sql`select 1`);
-            console.log(label, ((performance.now() - started) / 50).toFixed(1), "ms per query");
-          }
-          await dbWs.$client.end();
-          PROBE
-          bun probe.ts
-          for i in 1 2 3 4 5; do curl -s -o /dev/null -w "curl %{time_total}s\n" -H "Neon-Connection-String: $DATABASE_URL" -H "Content-Type: application/json" -d '{"query":"select 1","params":[]}' http://db.localtest.me:4444/sql; done
-          cat > fetchprobe.ts <<'PROBE'
-          const body = JSON.stringify({ query: "select 1", params: [] });
-          for (const close of [false, true]) {
-            const headers: Record<string, string> = { "Neon-Connection-String": process.env.DATABASE_URL ?? "", "Content-Type": "application/json" };
-            if (close) headers.Connection = "close";
-            await fetch("http://db.localtest.me:4444/sql", { method: "POST", headers, body }).then((r) => r.text());
-            const started = performance.now();
-            for (let i = 0; i < 20; i++) await fetch("http://db.localtest.me:4444/sql", { method: "POST", headers, body }).then((r) => r.text());
-            console.log(close ? "fetch close" : "fetch keepalive", ((performance.now() - started) / 20).toFixed(1), "ms per request");
-          }
-          PROBE
-          bun fetchprobe.ts
 
       - name: Database integration
         working-directory: packages/trpc
