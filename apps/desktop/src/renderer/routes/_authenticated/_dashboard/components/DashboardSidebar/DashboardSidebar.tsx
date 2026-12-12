@@ -495,22 +495,25 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 
 	const projectsLane = (
 		<>
-			{!isCollapsed &&
-				projectGroups.map((group) => {
-					const projects = displayedGroups.filter(
-						(project) => project.groupId === group.id,
-					);
-					if (isFilterActive && projects.length === 0) return null;
-					return (
-						<div key={group.id} className="mb-3">
-							<DashboardSidebarProjectGroupHeader group={group} />
-							<DashboardSidebarLaneBody isCollapsed={group.isCollapsed}>
-								{renderProjectList(projects)}
-								{projects.length === 0 && emptyProjectList}
-							</DashboardSidebarLaneBody>
-						</div>
-					);
-				})}
+			{!isCollapsed && (
+				<DashboardSidebarLaneBody isCollapsed={false}>
+					{projectGroups.map((group) => {
+						const projects = displayedGroups.filter(
+							(project) => project.groupId === group.id,
+						);
+						if (isFilterActive && projects.length === 0) return null;
+						return (
+							<div key={group.id} className="mb-3">
+								<DashboardSidebarProjectGroupHeader group={group} />
+								<DashboardSidebarLaneBody isCollapsed={group.isCollapsed}>
+									{renderProjectList(projects)}
+									{projects.length === 0 && emptyProjectList}
+								</DashboardSidebarLaneBody>
+							</div>
+						);
+					})}
+				</DashboardSidebarLaneBody>
+			)}
 			{!isCollapsed && (
 				<DashboardSidebarBulkActions
 					projects={orderedGroups}
