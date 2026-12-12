@@ -1,5 +1,6 @@
 import {
 	type Activators,
+	type ClientRect,
 	type CollisionDetection,
 	closestCenter,
 	type DragEndEvent,
@@ -87,6 +88,17 @@ const parseLaneId = (id: UniqueIdentifier): SidebarLaneKey | null => {
 	if (!s.startsWith(LANE)) return null;
 	return SIDEBAR_LANES.find((lane) => lane === s.slice(LANE.length)) ?? null;
 };
+
+export function laneRectAfterTravel(
+	laneRect: ClientRect,
+	travel: number,
+): ClientRect {
+	return {
+		...laneRect,
+		top: laneRect.top + travel,
+		bottom: laneRect.bottom + travel,
+	};
+}
 
 const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
 	new Set(
@@ -856,10 +868,24 @@ export function useSidebarDnd({
 			const type = typeOf(args.active.id);
 
 			if (type === "lane") {
-				return closestCenter({
+				// The lanes fold at pickup, which moves every header away from
+				// the pointer (more so when the scroller clamps). Measure from
+				// where the dragged lane now sits plus the distance dragged, so
+				// a drop without travel is always a drop in place.
+				const laneArgs = {
 					...args,
 					droppableContainers: args.droppableContainers.filter(
 						(container) => parseLaneId(container.id) !== null,
+					),
+				};
+				const laneRect = args.droppableRects.get(args.active.id);
+				const pickupRect = args.active.rect.current.initial;
+				if (!laneRect || !pickupRect) return closestCenter(laneArgs);
+				return closestCenter({
+					...laneArgs,
+					collisionRect: laneRectAfterTravel(
+						laneRect,
+						args.collisionRect.top - pickupRect.top,
 					),
 				});
 			}
@@ -1018,7 +1044,9 @@ export function useSidebarDnd({
 			setDragBlockSync([]);
 			// Dragging a row outside the selection moves that row only, so the
 			// checkmarks must not stay on rows this drag leaves behind.
-			if (selected.length > 0) clearSelection();
+			if (selected.length > 0 && parseLaneId(active.id) === null) {
+				clearSelection();
+			}
 		},
 		[setDragBlockSync, clearSelection],
 	);

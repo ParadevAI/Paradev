@@ -7,7 +7,7 @@ interface DashboardSidebarLaneBodyProps {
 	children: ReactNode;
 }
 
-/** Every lane folds to its header while one is dragged, so the drop targets stay close. */
+/** Every lane folds to its header while one is dragged, so one header's height of travel moves it one place. */
 export function DashboardSidebarLaneBody({
 	isCollapsed,
 	children,

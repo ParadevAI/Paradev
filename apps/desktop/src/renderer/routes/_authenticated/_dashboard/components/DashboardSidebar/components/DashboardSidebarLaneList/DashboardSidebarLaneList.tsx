@@ -27,9 +27,8 @@ interface DashboardSidebarLaneListProps {
 }
 
 /**
- * The Pinned, Projects and Sessions lanes in the user's order. Expanded,
- * each lane is a sortable dragged by its header. The collapsed rail has no
- * lane chrome, so it stacks the lanes that have rows with a divider between.
+ * The collapsed rail has no lane chrome, so it stacks the lanes that have
+ * rows with a divider between.
  */
 export function DashboardSidebarLaneList({
 	isCollapsed,
@@ -81,6 +80,8 @@ export function DashboardSidebarLaneList({
 	);
 	return (
 		<>
+			{/* Pinned pages keep the lane mounted with no pinned workspace, so
+			    the first workspace pin still needs the floating target. */}
 			{pinnedLayout.isFloatingDropZone && <PinnedFloatingDropZone />}
 			<SortableContext
 				items={mountedLanes.map(laneId)}

@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { hasInFlightRowWrite, planExternalSync } from "./useSidebarDnd";
+import {
+	hasInFlightRowWrite,
+	laneRectAfterTravel,
+	planExternalSync,
+} from "./useSidebarDnd";
 
 const dropped = new Set(["a", "b"]);
 
@@ -78,5 +82,28 @@ describe("planExternalSync", () => {
 				prevFingerprint: "pre-drop",
 			}),
 		).toBe("sync");
+	});
+});
+
+describe("laneRectAfterTravel", () => {
+	const folded = {
+		top: 132,
+		bottom: 160,
+		left: 0,
+		right: 280,
+		width: 280,
+		height: 28,
+	};
+
+	test("a drop without travel stays on the lane, wherever the pointer is", () => {
+		expect(laneRectAfterTravel(folded, 0)).toEqual(folded);
+	});
+
+	test("moves the lane's own rect by the distance dragged", () => {
+		expect(laneRectAfterTravel(folded, -44)).toMatchObject({
+			top: 88,
+			bottom: 116,
+			height: 28,
+		});
 	});
 });

@@ -1,5 +1,5 @@
 import { cn } from "@superset/ui/utils";
-import type { ReactNode } from "react";
+import type { ReactNode, SyntheticEvent } from "react";
 import { HiChevronRight } from "react-icons/hi2";
 import type { SidebarSectionKey } from "renderer/stores/sidebar-sections-collapse";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
@@ -37,6 +37,14 @@ export function DashboardSidebarSectionHeader({
 	);
 	const toggle = useSidebarSectionsCollapseStore((s) => s.toggle);
 	const dragHandle = useSidebarLaneDragHandle();
+	const laneDragListeners = Object.fromEntries(
+		Object.entries(dragHandle?.listeners ?? {}).map(([name, start]) => [
+			name,
+			(event: SyntheticEvent) => {
+				if (!(event.target as Element).closest("button, input")) start(event);
+			},
+		]),
+	);
 	const blockedDragProps = getBlockedDragProps(dragHandle?.isBlocked ?? false);
 
 	return (
@@ -47,7 +55,7 @@ export function DashboardSidebarSectionHeader({
 			// The visible label is the accessible name; keep it when the label is
 			// hidden so the toggle is never an unnamed button.
 			aria-label={label}
-			{...dragHandle?.listeners}
+			{...laneDragListeners}
 			onClick={() => toggle(section)}
 			onKeyDown={(event) => {
 				if (event.key === "Enter" || event.key === " ") {

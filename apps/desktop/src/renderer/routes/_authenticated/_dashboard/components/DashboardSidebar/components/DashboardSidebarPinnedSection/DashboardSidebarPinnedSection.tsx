@@ -77,7 +77,7 @@ export function DashboardSidebarPinnedSection({
 
 	if (isCollapsed) {
 		return (
-			<div className="flex flex-col gap-0.5 pt-1">
+			<div className="flex flex-col gap-0.5">
 				{pinnedWorkspaces.map((workspace) => (
 					<DashboardSidebarWorkspaceItem
 						key={workspace.id}

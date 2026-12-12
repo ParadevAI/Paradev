@@ -61,7 +61,7 @@ export function DashboardSidebarSessionsSection({
 
 	if (isCollapsed) {
 		return (
-			<div className="flex flex-col gap-0.5 pb-1">
+			<div className="flex flex-col gap-0.5">
 				{sessionWorkspaces.map((workspace) => (
 					<DashboardSidebarWorkspaceItem
 						key={workspace.id}
