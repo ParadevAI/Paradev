@@ -282,15 +282,22 @@ class SeqRenderer {
 	 */
 	connect(
 		terminalId: string,
-		options: { seqOverride?: string; autoResize?: boolean } = {},
+		options: {
+			seqOverride?: string;
+			autoResize?: boolean;
+			parentTerminalId?: string;
+		} = {},
 	): Promise<void> {
 		const seqValue =
 			options.seqOverride ??
 			(this.anchor ? `${this.anchor.epoch}:${this.anchor.seq}` : "new");
 		return new Promise((resolve, reject) => {
-			const ws = new WebSocket(
-				`ws://127.0.0.1:${httpPort}/terminal/${terminalId}?seq=${encodeURIComponent(seqValue)}`,
-			);
+			const url = new URL(`ws://127.0.0.1:${httpPort}/terminal/${terminalId}`);
+			url.searchParams.set("seq", seqValue);
+			if (options.parentTerminalId) {
+				url.searchParams.set("parentTerminalId", options.parentTerminalId);
+			}
+			const ws = new WebSocket(url);
 			ws.binaryType = "arraybuffer";
 			this.ws = ws;
 			this.counting = false;
@@ -1241,6 +1248,49 @@ test(
 		}
 	},
 );
+
+test("a CLI attachment only constrains the worker while its parent pane is visible", async () => {
+	const parentId = randomUUID();
+	const workerId = randomUUID();
+	const pane = new SeqRenderer({ cols: 60, rows: ROWS });
+	const attachment = new SeqRenderer({ cols: 60, rows: ROWS });
+	const worker = new SeqRenderer({ cols: 120, rows: ROWS });
+
+	try {
+		for (const terminalId of [parentId, workerId]) {
+			const session = await createTerminalSessionInternal({
+				terminalId,
+				workspaceId,
+				db,
+				listed: true,
+				cols: COLS,
+				rows: ROWS,
+			});
+			if ("error" in session) assert.fail(session.error);
+		}
+		await worker.connect(workerId);
+		await pane.connect(parentId);
+		await attachment.connect(workerId, { parentTerminalId: parentId });
+		await waitFor(() => worker.lastSize?.cols === 60, 1000, "split width");
+
+		pane.sendVisible(false);
+		await waitFor(() => worker.lastSize?.cols === 120, 1000, "full width");
+
+		pane.sendVisible(true);
+		await waitFor(
+			() => worker.lastSize?.cols === 60,
+			1000,
+			"split width restored",
+		);
+	} finally {
+		for (const client of [attachment, pane, worker]) {
+			await client.disconnect();
+			client.dispose();
+		}
+		await disposeSessionAndWait(parentId, db);
+		await disposeSessionAndWait(workerId, db);
+	}
+});
 
 test(
 	"a client that stops answering pings is dropped and its size constraint released",
