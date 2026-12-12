@@ -21,7 +21,7 @@ export function AgentUsageSettings() {
 		<div className="space-y-6 p-6">
 			<div className="flex flex-wrap items-end justify-between gap-4">
 				<div>
-					<h2 className="text-lg font-semibold">
+					<h2 className="text-xl font-semibold">
 						<Trans>Agent usage</Trans>
 					</h2>
 					<p className="text-sm text-muted-foreground">
