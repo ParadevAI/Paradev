@@ -10,7 +10,11 @@ import { pruneSandboxAccess } from "@/lib/sandbox-access";
 import { apiClient } from "@/lib/trpc/client";
 import { withPendingCloudMoves } from "../useCloudWorkspaceActions/pendingCloudMoves";
 import { reviveCloudWorkspaceRows } from "./reviveCloudWorkspaceRow";
-import { withPendingCloudCreates } from "./stores/pendingCloudCreatesStore";
+import {
+	pendingRowDone,
+	usePendingCloudCreatesStore,
+	withPendingCloudCreates,
+} from "./stores/pendingCloudCreatesStore";
 
 export type CloudWorkspaceRow = RouterOutputs["cloudWorkspace"]["list"][number];
 
@@ -102,6 +106,18 @@ export function useCloudWorkspaces(): CloudWorkspacesValue {
 		if (!rows) return;
 		pruneSandboxAccess(new Set(rows.map((row) => row.id)));
 	}, [hasScope, rows]);
+
+	const created = usePendingCloudCreatesStore((state) =>
+		Object.keys(state.byId)
+			.filter((id) => state.byId[id]?.created && state.byId[id]?.row)
+			.join(),
+	);
+	useEffect(() => {
+		if (!rows || !created) return;
+		const { byId, put } = usePendingCloudCreatesStore.getState();
+		for (const row of rows)
+			if (pendingRowDone(byId[row.id], true)) put(row.id, { row: null });
+	}, [rows, created]);
 
 	return {
 		workspaces: query.data ?? NO_ROWS,

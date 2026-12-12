@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useMemo } from "react";
 import {
 	type CloudWorkspaceRow,
 	useCloudWorkspaces,
+	usePendingCloudCreatesStore,
 } from "@/hooks/useCloudWorkspaces";
 import {
 	getHostWorkspacesQueryKey,
@@ -18,6 +19,8 @@ import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
+
+import { cloudRowOf } from "./utils/cloudRowOf";
 
 const SANDBOX_REFETCH_INTERVAL_MS = 30_000;
 
@@ -86,9 +89,12 @@ export function useWorkspaceHost(
 	const polling = useIsScreenVisible() && refresh;
 
 	const { workspaces: cloudRows, isReady: cloudReady } = useCloudWorkspaces();
+	const pending = usePendingCloudCreatesStore((state) =>
+		workspaceId ? state.byId[workspaceId] : undefined,
+	);
 	const cloud = useMemo(
-		() => cloudRows.find((row) => row.id === workspaceId) ?? null,
-		[cloudRows, workspaceId],
+		() => cloudRowOf(cloudRows, workspaceId, pending),
+		[cloudRows, workspaceId, pending],
 	);
 	const {
 		target: sandbox,

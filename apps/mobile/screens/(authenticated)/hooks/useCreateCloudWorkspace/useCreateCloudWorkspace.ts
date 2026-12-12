@@ -117,15 +117,6 @@ export function useCreateCloudWorkspace() {
 					usePendingCloudCreatesStore
 						.getState()
 						.put(id, { row, launch, failure: null });
-					// Seed the list before navigating, or the workspace screen flashes
-					// "not found" for one refetch round trip.
-					queryClient.setQueryData<CloudWorkspaceRow[] | undefined>(
-						key,
-						(rows) => [
-							row,
-							...(rows ?? []).filter((listed) => listed.id !== id),
-						],
-					);
 					if (!reuse) {
 						router.push(
 							`/(authenticated)/workspace/${id}${launch ? `?tab=${sessionId}` : ""}`,
@@ -231,7 +222,7 @@ export function useCreateCloudWorkspace() {
 				effort,
 			});
 			useAppReviewStore.getState().recordWorkspaceCreated();
-			usePendingCloudCreatesStore.getState().put(id, { row: null });
+			usePendingCloudCreatesStore.getState().put(id, { created: true });
 			void queryClient.invalidateQueries({
 				queryKey: getCloudWorkspacesQueryKey(organizationId),
 			});

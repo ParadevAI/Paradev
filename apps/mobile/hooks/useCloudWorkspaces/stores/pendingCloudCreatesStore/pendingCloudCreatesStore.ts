@@ -27,6 +27,8 @@ interface FailedCloudCreate {
 
 interface PendingCloudCreate {
 	row: CloudWorkspaceRow | null;
+	/** The API answered the create, so every list it sends from now on names the workspace. */
+	created: boolean;
 	launch: PendingCloudLaunch | null;
 	failure: FailedCloudCreate | null;
 	draft: string | null;
@@ -45,6 +47,7 @@ export const usePendingCloudCreatesStore = create<PendingCloudCreatesStore>()(
 				const next = {
 					...(current ?? {
 						row: null,
+						created: false,
 						launch: null,
 						failure: null,
 						draft: null,
@@ -74,4 +77,12 @@ export function withPendingCloudCreates(
 			: [],
 	);
 	return unlisted.length === 0 ? rows : [...unlisted, ...rows];
+}
+
+/** The pending row may go once the create succeeded and a list the screen already has names the workspace. */
+export function pendingRowDone(
+	pending: Pick<PendingCloudCreate, "row" | "created"> | undefined,
+	listed: boolean,
+): boolean {
+	return !!pending?.row && pending.created && listed;
 }
