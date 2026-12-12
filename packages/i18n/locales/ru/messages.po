@@ -1163,14 +1163,11 @@ msgstr "{kindLabel} тема"
 msgid "{label} access to {pluginName}"
 msgstr "Доступ роли {label} к {pluginName}"
 
-msgid "{label} left"
-msgstr "Осталось {label}"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Использовано лимита {label}: {summary}. Открыть настройки использования"
 
-msgid "{left}% left"
-msgstr "Осталось {left}%"
+msgid "{label} used"
+msgstr "{label}: расход"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "Не удалось прочитать содержимое папки"
 msgid "Could not load agents from {0}"
 msgstr "Не удалось загрузить агентов с {0}"
 
+msgid "Could not load API keys."
+msgstr "Не удалось загрузить ключи API."
+
 msgid "Could not load billing."
 msgstr "Не удалось загрузить данные об оплате."
 
@@ -6237,6 +6237,9 @@ msgstr "Не удалось загрузить окружения."
 
 msgid "Could not load image"
 msgstr "Не удалось загрузить изображение"
+
+msgid "Could not load invitations."
+msgstr "Не удалось загрузить приглашения."
 
 msgid "Could not load members."
 msgstr "Не удалось загрузить участников."
@@ -6255,6 +6258,9 @@ msgstr "Не удалось загрузить пресеты с хоста"
 
 msgid "Could not load repositories."
 msgstr "Не удалось загрузить репозитории."
+
+msgid "Could not load teams."
+msgstr "Не удалось загрузить команды."
 
 msgid "Could not load this diff"
 msgstr "Не удалось загрузить этот diff"
@@ -7000,6 +7006,9 @@ msgstr "Создать проект…"
 
 msgid "Create pull request"
 msgstr "Создать пул-реквест"
+
+msgid "Create section"
+msgstr "Создать раздел"
 
 msgid "Create stack"
 msgstr "Создать стек"
@@ -10304,6 +10313,9 @@ msgstr "Название группы"
 msgid "Group new branches under a folder."
 msgstr "Группировать новые ветки в папке."
 
+msgid "Group projects however you like"
+msgstr "Группируйте проекты как вам удобно"
+
 msgid "Grouping"
 msgstr "Группировка"
 
@@ -13391,6 +13403,12 @@ msgstr "Новый проект"
 msgid "New push to branch"
 msgstr "Новый push в ветку"
 
+msgid "New section"
+msgstr "Новый раздел"
+
+msgid "New section…"
+msgstr "Новый раздел…"
+
 msgid "New session"
 msgstr "Новая сессия"
 
@@ -15348,6 +15366,9 @@ msgstr "Необязательно. Помогает понять, что раб
 
 msgid "Options"
 msgstr "Параметры"
+
+msgid "Options for {groupName}"
+msgstr "Параметры «{groupName}»"
 
 msgid "or paste .env contents in Key input"
 msgstr "или вставьте содержимое .env в поле «Ключ»"
@@ -17546,6 +17567,9 @@ msgstr "Удалить вложение"
 msgid "Remove filter"
 msgstr "Убрать фильтр"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Убрать из «{currentGroupName}»"
+
 msgid "Remove from favorites"
 msgstr "Удалить из избранного"
 
@@ -17608,6 +17632,9 @@ msgstr "Удалить репозиторий"
 
 msgid "Remove script"
 msgstr "Удалить скрипт"
+
+msgid "Remove section"
+msgstr "Удалить раздел"
 
 msgid "Remove team member?"
 msgstr "Удалить участника команды?"
@@ -17714,6 +17741,9 @@ msgstr "Переименовать хост"
 
 msgid "Rename page"
 msgstr "Переименовать страницу"
+
+msgid "Rename section"
+msgstr "Переименовать раздел"
 
 msgid "Rename session"
 msgstr "Переименовать сессию"
@@ -19091,6 +19121,9 @@ msgstr "Вторичная"
 
 msgid "Secret Shift Lead"
 msgstr "Тайный начальник смены"
+
+msgid "Section"
+msgstr "Раздел"
 
 msgid "Section name"
 msgstr "Название раздела"

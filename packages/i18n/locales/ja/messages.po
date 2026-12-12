@@ -1163,14 +1163,11 @@ msgstr "{kindLabel}テーマ"
 msgid "{label} access to {pluginName}"
 msgstr "{label} の {pluginName} へのアクセス"
 
-msgid "{label} left"
-msgstr "{label} 残り"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "{label} の使用済みクォータ: {summary}。使用量の設定を開く"
 
-msgid "{left}% left"
-msgstr "残り {left}%"
+msgid "{label} used"
+msgstr "{label} 使用済み"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "ディレクトリを一覧表示できませんでした"
 msgid "Could not load agents from {0}"
 msgstr "{0}からエージェントを読み込めませんでした"
 
+msgid "Could not load API keys."
+msgstr "API キーを読み込めませんでした。"
+
 msgid "Could not load billing."
 msgstr "請求情報を読み込めませんでした。"
 
@@ -6237,6 +6237,9 @@ msgstr "環境を読み込めませんでした。"
 
 msgid "Could not load image"
 msgstr "画像を読み込めませんでした"
+
+msgid "Could not load invitations."
+msgstr "招待を読み込めませんでした。"
 
 msgid "Could not load members."
 msgstr "メンバーを読み込めませんでした。"
@@ -6255,6 +6258,9 @@ msgstr "ホストからプリセットを読み込めませんでした"
 
 msgid "Could not load repositories."
 msgstr "リポジトリを読み込めませんでした。"
+
+msgid "Could not load teams."
+msgstr "チームを読み込めませんでした。"
 
 msgid "Could not load this diff"
 msgstr "この差分を読み込めませんでした"
@@ -7000,6 +7006,9 @@ msgstr "プロジェクトを作成…"
 
 msgid "Create pull request"
 msgstr "プルリクエストを作成"
+
+msgid "Create section"
+msgstr "セクションを作成"
 
 msgid "Create stack"
 msgstr "スタックを作成"
@@ -10304,6 +10313,9 @@ msgstr "グループ名"
 msgid "Group new branches under a folder."
 msgstr "新しいブランチをフォルダにまとめます。"
 
+msgid "Group projects however you like"
+msgstr "プロジェクトを自由にグループ化できます"
+
 msgid "Grouping"
 msgstr "グループ化"
 
@@ -13391,6 +13403,12 @@ msgstr "新規プロジェクト"
 msgid "New push to branch"
 msgstr "ブランチへの新規プッシュ"
 
+msgid "New section"
+msgstr "新しいセクション"
+
+msgid "New section…"
+msgstr "新しいセクション…"
+
 msgid "New session"
 msgstr "新規セッション"
 
@@ -15348,6 +15366,9 @@ msgstr "任意。効果的な施策を知るのに役立ちます。"
 
 msgid "Options"
 msgstr "オプション"
+
+msgid "Options for {groupName}"
+msgstr "{groupName} のオプション"
 
 msgid "or paste .env contents in Key input"
 msgstr "または .env の内容をキー欄に貼り付け"
@@ -17546,6 +17567,9 @@ msgstr "添付ファイルを削除"
 msgid "Remove filter"
 msgstr "フィルターを削除"
 
+msgid "Remove from {currentGroupName}"
+msgstr "{currentGroupName} から外す"
+
 msgid "Remove from favorites"
 msgstr "お気に入りから削除"
 
@@ -17608,6 +17632,9 @@ msgstr "リポジトリを削除"
 
 msgid "Remove script"
 msgstr "スクリプトを削除"
+
+msgid "Remove section"
+msgstr "セクションを削除"
 
 msgid "Remove team member?"
 msgstr "チームメンバーを削除しますか?"
@@ -17714,6 +17741,9 @@ msgstr "ホストの名前を変更"
 
 msgid "Rename page"
 msgstr "ページの名前を変更"
+
+msgid "Rename section"
+msgstr "セクション名を変更"
 
 msgid "Rename session"
 msgstr "セッションの名前を変更"
@@ -19091,6 +19121,9 @@ msgstr "Secondary"
 
 msgid "Secret Shift Lead"
 msgstr "秘密のシフトリーダー"
+
+msgid "Section"
+msgstr "セクション"
 
 msgid "Section name"
 msgstr "セクション名"

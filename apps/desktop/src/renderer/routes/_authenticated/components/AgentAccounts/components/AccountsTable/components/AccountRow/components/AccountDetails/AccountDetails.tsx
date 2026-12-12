@@ -77,7 +77,7 @@ export function AccountDetails({ account }: { account: UsageAccount }) {
 			) : account.status === "ok" ? (
 				<div className="flex flex-col gap-1.5">
 					{account.windows.map((window) => (
-						<QuotaWindowRow key={window.id} window={window} showLeft />
+						<QuotaWindowRow key={window.id} window={window} />
 					))}
 				</div>
 			) : account.status === "token_stale" ? (

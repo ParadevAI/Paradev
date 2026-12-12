@@ -1163,14 +1163,11 @@ msgstr "Tema {kindLabel}"
 msgid "{label} access to {pluginName}"
 msgstr "Accesso {label} a {pluginName}"
 
-msgid "{label} left"
-msgstr "{label} rimanente"
-
 msgid "{label} quota used: {summary}. Open usage settings"
 msgstr "Quota usata di {label}: {summary}. Apri le impostazioni di utilizzo"
 
-msgid "{left}% left"
-msgstr "{left}% rimanente"
+msgid "{label} used"
+msgstr "{label} utilizzato"
 
 msgid "{level} · {gate} · {statusLabel}"
 msgstr "{level} · {gate} · {statusLabel}"
@@ -6226,6 +6223,9 @@ msgstr "Impossibile elencare la directory"
 msgid "Could not load agents from {0}"
 msgstr "Impossibile caricare gli agenti da {0}"
 
+msgid "Could not load API keys."
+msgstr "Impossibile caricare le chiavi API."
+
 msgid "Could not load billing."
 msgstr "Impossibile caricare la fatturazione."
 
@@ -6237,6 +6237,9 @@ msgstr "Impossibile caricare gli ambienti."
 
 msgid "Could not load image"
 msgstr "Impossibile caricare l'immagine"
+
+msgid "Could not load invitations."
+msgstr "Impossibile caricare gli inviti."
 
 msgid "Could not load members."
 msgstr "Impossibile caricare i membri."
@@ -6255,6 +6258,9 @@ msgstr "Impossibile caricare i preset dall'host"
 
 msgid "Could not load repositories."
 msgstr "Impossibile caricare i repository."
+
+msgid "Could not load teams."
+msgstr "Impossibile caricare i team."
 
 msgid "Could not load this diff"
 msgstr "Impossibile caricare questo diff"
@@ -7000,6 +7006,9 @@ msgstr "Crea progetto…"
 
 msgid "Create pull request"
 msgstr "Crea la pull request"
+
+msgid "Create section"
+msgstr "Crea sezione"
 
 msgid "Create stack"
 msgstr "Crea stack"
@@ -10304,6 +10313,9 @@ msgstr "Nome del gruppo"
 msgid "Group new branches under a folder."
 msgstr "Raggruppa i nuovi branch sotto una cartella."
 
+msgid "Group projects however you like"
+msgstr "Raggruppa i progetti come preferisci"
+
 msgid "Grouping"
 msgstr "Raggruppamento"
 
@@ -13391,6 +13403,12 @@ msgstr "Nuovo progetto"
 msgid "New push to branch"
 msgstr "Nuovo push sul branch"
 
+msgid "New section"
+msgstr "Nuova sezione"
+
+msgid "New section…"
+msgstr "Nuova sezione…"
+
 msgid "New session"
 msgstr "Nuova sessione"
 
@@ -15348,6 +15366,9 @@ msgstr "Facoltativo. Ci aiuta a capire cosa funziona."
 
 msgid "Options"
 msgstr "Opzioni"
+
+msgid "Options for {groupName}"
+msgstr "Opzioni per {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "oppure incolla il contenuto di un .env nel campo Chiave"
@@ -17546,6 +17567,9 @@ msgstr "Rimuovi allegato"
 msgid "Remove filter"
 msgstr "Rimuovi filtro"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Rimuovi da {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Rimuovi dai preferiti"
 
@@ -17608,6 +17632,9 @@ msgstr "Rimuovi repository"
 
 msgid "Remove script"
 msgstr "Rimuovi lo script"
+
+msgid "Remove section"
+msgstr "Rimuovi sezione"
 
 msgid "Remove team member?"
 msgstr "Rimuovere il membro del team?"
@@ -17714,6 +17741,9 @@ msgstr "Rinomina l'host"
 
 msgid "Rename page"
 msgstr "Rinomina pagina"
+
+msgid "Rename section"
+msgstr "Rinomina sezione"
 
 msgid "Rename session"
 msgstr "Rinomina la sessione"
@@ -19091,6 +19121,9 @@ msgstr "Secondario"
 
 msgid "Secret Shift Lead"
 msgstr "Caposquadra Segreto"
+
+msgid "Section"
+msgstr "Sezione"
 
 msgid "Section name"
 msgstr "Nome della sezione"

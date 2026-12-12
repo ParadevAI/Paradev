@@ -50,8 +50,12 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 	const [showNewKeyDialog, setShowNewKeyDialog] = useState(false);
 	const [newKeyName, setNewKeyName] = useState("");
 	const [newKeyValue, setNewKeyValue] = useState("");
-	const { data: apiKeysData, isPending } =
-		cloudTrpc.apiKey.list.useQuery(undefined);
+	const {
+		data: apiKeysData,
+		isPending,
+		isError,
+		refetch,
+	} = cloudTrpc.apiKey.list.useQuery(undefined);
 	const apiKeys = apiKeysData ?? [];
 
 	const showApiKeysList = isItemVisible(
@@ -209,6 +213,13 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 							</div>
 						))}
 					</div>
+				) : isError && !apiKeysData ? (
+					<div className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground">
+						<Trans>Could not load API keys.</Trans>
+						<Button size="sm" variant="outline" onClick={() => refetch()}>
+							<Trans>Retry</Trans>
+						</Button>
+					</div>
 				) : apiKeys.length === 0 ? (
 					<div className="text-center py-12 text-sm text-muted-foreground">
 						<HiOutlineKey className="h-8 w-8 mx-auto mb-3 opacity-50" />
@@ -220,7 +231,7 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 						</p>
 					</div>
 				) : (
-					<div className="divide-y divide-border">
+					<div className="@container divide-y divide-border">
 						{apiKeys.map((key) => (
 							<div
 								key={key.id}
@@ -229,7 +240,7 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 								<div className="flex items-center gap-3 min-w-0">
 									<HiOutlineKey className="h-4 w-4 shrink-0 text-muted-foreground" />
 									<div className="min-w-0">
-										<div className="text-sm font-medium truncate">
+										<div className="text-sm font-medium wrap-anywhere">
 											{key.name ??
 												t({
 													message: "Unnamed key",
@@ -241,7 +252,7 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 									</div>
 								</div>
 								<div className="flex items-center gap-4 shrink-0">
-									<div className="text-xs text-muted-foreground tabular-nums hidden sm:block">
+									<div className="text-xs text-muted-foreground tabular-nums hidden @xl:block">
 										<Trans>
 											Created {formatDate(key.createdAt)} · Last used{" "}
 											{formatDate(key.lastRequest)}
@@ -250,7 +261,7 @@ export function ApiKeysSettings({ visibleItems }: ApiKeysSettingsProps) {
 									<Button
 										variant="ghost"
 										size="icon"
-										className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+										className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity"
 										onClick={() => handleRevokeKey(key.id, key.name)}
 										aria-label={t({
 											message: "Revoke key",
