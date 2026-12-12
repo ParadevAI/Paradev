@@ -16,8 +16,10 @@ import { getSandbox } from "../../src/lib/sandbox/vercel";
 import { createOwnScratch } from "./names";
 
 const BOOT_LIMIT_MS = 3 * 60 * 1000;
-/** A call on a session that ran out resumes a new one, which re-attaches the drive while the old one still holds it. */
 export const SCRATCH_TIMEOUT_MS = 2 * 60 * 60 * 1000;
+/** Longer than any one command: a command started with less than this left could outlive its session. */
+export const KEEP_ALIVE_WINDOW_MS = 45 * 60 * 1000;
+const MIN_TOP_UP_MS = 5 * 60 * 1000;
 
 export const credentials = () => ({
 	token: env.VERCEL_SANDBOX_TOKEN,
@@ -25,8 +27,33 @@ export const credentials = () => ({
 	projectId: env.VERCEL_SANDBOX_PROJECT_ID,
 });
 
+/**
+ * A scratch box is not persistent, so a resumed session starts from the image
+ * with the run's files gone, and re-attaches the run's drive while the ended
+ * session may still hold it.
+ */
 const box = (name: string) =>
-	Sandbox.get({ ...credentials(), name, resume: false });
+	Sandbox.get({
+		...credentials(),
+		name,
+		resume: false,
+		onResume: async () => {
+			throw new Error(
+				`${name} resumed a new session: its session ended and the run's state on it is gone`,
+			);
+		},
+	});
+
+/** How much to extend a session that ends at `expiresAt` so it runs `windowMs` past `now`; 0 when it already does. */
+export function topUpFor(
+	expiresAt: Date | undefined,
+	now: number,
+	windowMs = KEEP_ALIVE_WINDOW_MS,
+): number {
+	if (!expiresAt) return 0;
+	const short = now + windowMs - expiresAt.getTime();
+	return short >= MIN_TOP_UP_MS ? short : 0;
+}
 
 export async function assertProject(expected: string): Promise<string> {
 	const { token, teamId, projectId } = credentials();
@@ -118,7 +145,10 @@ export function createScratch(args: {
 }
 
 export async function mustRun(name: string, script: string): Promise<string> {
-	const done = await (await box(name)).runCommand({
+	const sandbox = await box(name);
+	const extension = topUpFor(sandbox.expiresAt, Date.now());
+	if (extension) await sandbox.extendTimeout(extension);
+	const done = await sandbox.runCommand({
 		cmd: "bash",
 		args: ["-c", script],
 		sudo: true,

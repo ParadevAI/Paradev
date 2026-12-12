@@ -1,7 +1,6 @@
 import { expect, test } from "bun:test";
-import { SCRATCH_TIMEOUT_MS } from "./box";
-import { MOVE_LIMIT_MS } from "./convert";
-import { SWEEP_AGE_MS } from "./names";
+import { KEEP_ALIVE_WINDOW_MS, SCRATCH_TIMEOUT_MS, topUpFor } from "./box";
+import { LONGEST_RUN_MS, SWEEP_AGE_MS } from "./names";
 import {
 	cleanedLine,
 	deleteScratch,
@@ -128,9 +127,17 @@ test("the sweep deletes scratch older than three hours and keeps newer scratch",
 	expect([...project.boxes]).toEqual([`${PREFIX}new`]);
 });
 
-test("a scratch session outlives a full-length move by an hour, and ends before the sweep could take a live box", () => {
-	expect(SCRATCH_TIMEOUT_MS - MOVE_LIMIT_MS).toBeGreaterThanOrEqual(
-		60 * 60 * 1000,
-	);
-	expect(SCRATCH_TIMEOUT_MS).toBeLessThan(SWEEP_AGE_MS);
+test("the sweep never takes a box of the longest run, kept alive through its last command", () => {
+	expect(LONGEST_RUN_MS + KEEP_ALIVE_WINDOW_MS).toBeLessThan(SWEEP_AGE_MS);
+	expect(SCRATCH_TIMEOUT_MS).toBeGreaterThanOrEqual(KEEP_ALIVE_WINDOW_MS);
+});
+
+test("a command tops up a session with less than the window left, and leaves one with enough alone", () => {
+	const now = Date.parse("2026-12-12T21:00:00Z");
+	const at = (minutes: number) => new Date(now + minutes * 60_000);
+	expect(topUpFor(at(10), now, 45 * 60_000)).toBe(35 * 60_000);
+	expect(topUpFor(at(-1), now, 45 * 60_000)).toBe(46 * 60_000);
+	expect(topUpFor(at(42), now, 45 * 60_000)).toBe(0);
+	expect(topUpFor(at(60), now, 45 * 60_000)).toBe(0);
+	expect(topUpFor(undefined, now, 45 * 60_000)).toBe(0);
 });
