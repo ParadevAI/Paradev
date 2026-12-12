@@ -197,8 +197,60 @@ describe("TerminalAgentStore", () => {
 			});
 			expect(store.get("t1")).toMatchObject({
 				lastEventType: "Stop",
-				lastEventAt: NOW + 250,
+				lastEventAt: NOW + 300,
 			});
+		});
+
+		it("reports the answer to a child's permission prompt as the terminal's latest event", () => {
+			attach();
+			const child = (eventType: string, at: number) =>
+				store.recordSubagentEvent({
+					terminalId: "t1",
+					workspaceId: WORKSPACE,
+					eventType,
+					subagentId: "a1",
+					occurredAt: NOW + at,
+				});
+			child("SubagentStart", 105);
+			child("PermissionRequest", 110);
+			expect(store.get("t1")?.lastEventAt).toBe(NOW + 110);
+
+			child("PostToolUse", 120);
+			child("PostToolUse", 130);
+
+			expect(store.get("t1")).toMatchObject({
+				lastEventType: "Start",
+				lastEventAt: NOW + 120,
+			});
+		});
+
+		it("reports a child's stop right after its permission answer when the parent already stopped", () => {
+			attach();
+			store.recordEvent({
+				terminalId: "t1",
+				workspaceId: WORKSPACE,
+				eventType: "Stop",
+				occurredAt: NOW + 150,
+			});
+			for (const [eventType, at] of [
+				["SubagentStart", 160],
+				["PermissionRequest", 200],
+				["SubagentStop", 300],
+			] as const) {
+				store.recordSubagentEvent({
+					terminalId: "t1",
+					workspaceId: WORKSPACE,
+					eventType,
+					subagentId: "a1",
+					occurredAt: NOW + at,
+				});
+			}
+
+			expect(store.get("t1")).toMatchObject({
+				lastEventType: "Stop",
+				lastEventAt: NOW + 300,
+			});
+			expect(store.get("t1")?.subagents).toBeUndefined();
 		});
 
 		it("clears a child's permission prompt when the child stops", () => {
