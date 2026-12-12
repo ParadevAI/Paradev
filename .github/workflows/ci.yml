@@ -413,6 +413,9 @@ jobs:
       - name: Migrate
         run: cat packages/db/drizzle/*.sql | psql "$DATABASE_URL_UNPOOLED" --single-transaction -v ON_ERROR_STOP=1 -q
 
+      - name: Resolve the local Neon proxy without DNS
+        run: echo "127.0.0.1 db.localtest.me" | sudo tee -a /etc/hosts
+
       - name: Probe query latency (temporary)
         working-directory: packages/trpc
         run: |
