@@ -19,8 +19,8 @@ export function SettingsRow({
 	const searchQuery = useSettingsSearchQuery();
 
 	return (
-		<div className="flex items-center justify-between gap-8 py-2.5">
-			<div className="min-w-0 flex-1">
+		<div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-2.5">
+			<div className="min-w-0 flex-1 basis-64">
 				<Label htmlFor={htmlFor} className="text-sm font-medium">
 					<HighlightText text={label} query={searchQuery} />
 				</Label>
@@ -34,7 +34,7 @@ export function SettingsRow({
 					</div>
 				)}
 			</div>
-			<div className="shrink-0">{children}</div>
+			<div className="max-w-full shrink-0">{children}</div>
 		</div>
 	);
 }
