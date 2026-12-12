@@ -362,6 +362,52 @@ describe("syncManagedMcpServers — Codex", () => {
 		expect(content).toContain("[mcp_servers.playwright]");
 	});
 
+	it("writes a dotted server name as one quoted key", () => {
+		run({ "acme.tools": LINEAR });
+
+		expect(Bun.TOML.parse(readFileSync(codexToml, "utf-8"))).toEqual({
+			mcp_servers: { "acme.tools": { url: "https://mcp.linear.app/mcp" } },
+		});
+	});
+
+	it("skips a dotted server the user already defines as a quoted key", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(
+			codexToml,
+			'[mcp_servers."acme.tools"]\ncommand = "user-acme"\n',
+		);
+
+		run({ "acme.tools": LINEAR });
+
+		expect(readFileSync(codexToml, "utf-8")).toBe(
+			'[mcp_servers."acme.tools"]\ncommand = "user-acme"\n',
+		);
+	});
+
+	it("skips a dotted server the user defines with spaces in the header", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		const user = '[ "mcp_servers" . "acme.tools" ]\ncommand = "user-acme"\n';
+		writeFileSync(codexToml, user);
+
+		run({ "acme.tools": LINEAR });
+
+		expect(readFileSync(codexToml, "utf-8")).toBe(user);
+	});
+
+	it("does not read a header quoted in a multi-line string as the user's", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(
+			codexToml,
+			'developer_instructions = """\n["mcp_servers"."acme"]\n"""\n',
+		);
+
+		run({ acme: LINEAR });
+
+		expect(readFileSync(codexToml, "utf-8")).toContain(
+			'[mcp_servers.acme]\nurl = "https://mcp.linear.app/mcp"',
+		);
+	});
+
 	it("removes the block on empty desired set, preserving user config", () => {
 		mkdirSync(path.dirname(codexToml), { recursive: true });
 		writeFileSync(codexToml, 'model = "gpt-5"\n');
@@ -572,6 +618,28 @@ describe("readExternallyConfiguredMcpServers", () => {
 				source: "Codex",
 			},
 		]);
+	});
+
+	it("reports a Codex table with a quoted dotted name", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(
+			codexToml,
+			'[mcp_servers."acme.tools"]\nurl = "https://acme.example/mcp"\n',
+		);
+
+		expect(readExternal()).toEqual([
+			{ name: "acme.tools", url: "https://acme.example/mcp", source: "Codex" },
+		]);
+	});
+
+	it("reports a quoted Codex name that holds a bracket", () => {
+		mkdirSync(path.dirname(codexToml), { recursive: true });
+		writeFileSync(
+			codexToml,
+			'[mcp_servers."acme]tools"]\nurl = "https://acme.example/mcp"\n',
+		);
+
+		expect(readExternal().map((server) => server.name)).toEqual(["acme]tools"]);
 	});
 
 	it("returns empty when no configs exist", () => {

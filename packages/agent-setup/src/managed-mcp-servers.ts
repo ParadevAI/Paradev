@@ -303,8 +303,82 @@ function tomlString(value: string): string {
 	return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
+function codexServerKey(name: string): string {
+	return /^[A-Za-z0-9_-]+$/.test(name) ? name : tomlString(name);
+}
+
+/**
+ * The server a `[mcp_servers.<key>]` or `[mcp_servers.<key>.<sub>]` header
+ * names. TOML allows spaces around the dots and brackets.
+ */
+export function codexServerHeader(
+	line: string,
+): { name: string; subTable: boolean } | undefined {
+	const match = line.match(
+		/^\s*\[\s*(?:mcp_servers|"mcp_servers"|'mcp_servers')\s*\.\s*(?:"([^"\\]*)"|'([^']*)'|([A-Za-z0-9_-]+))\s*([\].])/,
+	);
+	const name = match?.[1] ?? match?.[2] ?? match?.[3];
+	return name === undefined
+		? undefined
+		: { name, subTable: match?.[4] === "." };
+}
+
+function isTomlHeader(line: string): boolean {
+	return /^\s*\[/.test(line);
+}
+
+/** The multi-line string open after a TOML line, given the one open before it. */
+function openQuoteAfter(line: string, open: string | null): string | null {
+	let quote = open;
+	for (let index = 0; index < line.length; index++) {
+		if (quote !== null) {
+			if (quote === '"""' && line[index] === "\\") index++;
+			else if (line.startsWith(quote, index)) {
+				// Up to two more quotes before the closing three belong to the string.
+				let end = index + 3;
+				while (end < index + 5 && line[end] === quote[0]) end++;
+				quote = null;
+				index = end - 1;
+			}
+			continue;
+		}
+		const char = line[index];
+		if (char === "#") break;
+		const triple = line.slice(index, index + 3);
+		if (triple === '"""' || triple === "'''") {
+			quote = triple;
+			index += 2;
+		} else if (char === '"' || char === "'") {
+			for (index++; index < line.length && line[index] !== char; index++) {
+				if (char === '"' && line[index] === "\\") index++;
+			}
+		}
+	}
+	return quote;
+}
+
+/** The tables of a TOML file; a header-like line inside a multi-line string is not one. */
+export function tomlTables(
+	content: string,
+): { header: string; body: string }[] {
+	const tables: { header: string; lines: string[] }[] = [];
+	let openQuote: string | null = null;
+	for (const line of content.split("\n")) {
+		if (openQuote === null && isTomlHeader(line)) {
+			tables.push({ header: line, lines: [] });
+		} else {
+			tables.at(-1)?.lines.push(line);
+		}
+		openQuote = openQuoteAfter(line, openQuote);
+	}
+	return tables.map(({ header, lines }) => ({
+		header,
+		body: lines.join("\n"),
+	}));
+}
+
 function codexServerTable(name: string, config: PluginMcpServerConfig): string {
-	const lines = [`[mcp_servers.${name}]`];
+	const lines = [`[mcp_servers.${codexServerKey(name)}]`];
 	if ("url" in config) {
 		lines.push(`url = ${tomlString(config.url)}`);
 		if (config.headers && Object.keys(config.headers).length > 0) {
@@ -352,12 +426,14 @@ function codexMcpSpec(
 		buildBlock: (base) => {
 			// A user-defined [mcp_servers.<name>] outside our block wins: a
 			// duplicate TOML table would break Codex's config parse entirely.
-			const entries = Object.entries(desired).filter(([name]) => {
-				const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-				return !new RegExp(`^\\s*\\[mcp_servers\\.${escaped}[\\].]`, "m").test(
-					base,
-				);
-			});
+			const userServers = new Set(
+				tomlTables(base).flatMap(
+					({ header }) => codexServerHeader(header)?.name ?? [],
+				),
+			);
+			const entries = Object.entries(desired).filter(
+				([name]) => !userServers.has(name),
+			);
 			if (entries.length === 0) return "";
 			return [
 				CODEX_MARKER_START,
@@ -485,7 +561,7 @@ export function readExternallyConfiguredMcpServers(
 				: content;
 		// Line-level parse of each [mcp_servers.<name>] table: enough for
 		// matching (url/command), no TOML parser needed.
-		const tables = outsideBlock.split(/^\s*\[/m);
+
 		// Values may be TOML basic ("...") or literal ('...') strings; both
 		// are read so a single-quoted url still matches for dedup.
 		const stringValue = (source: string, key: string) => {
@@ -494,13 +570,13 @@ export function readExternallyConfiguredMcpServers(
 			);
 			return match?.[1] ?? match?.[2];
 		};
-		for (const table of tables) {
-			const header = table.match(/^mcp_servers\.([A-Za-z0-9_-]+)\]/);
-			const name = header?.[1];
-			if (name === undefined) continue;
-			const url = stringValue(table, "url");
-			const command = stringValue(table, "command");
-			const argsRaw = table.match(/^\s*args\s*=\s*\[([^\]]*)\]/m)?.[1];
+		for (const { header, body } of tomlTables(outsideBlock)) {
+			const server = codexServerHeader(header);
+			if (!server || server.subTable) continue;
+			const { name } = server;
+			const url = stringValue(body, "url");
+			const command = stringValue(body, "command");
+			const argsRaw = body.match(/^\s*args\s*=\s*\[([^\]]*)\]/m)?.[1];
 			const args = argsRaw
 				? [...argsRaw.matchAll(/"([^"]*)"|'([^']*)'/g)].map(
 						(m) => m[1] ?? m[2] ?? "",
