@@ -4722,6 +4722,9 @@ msgstr "Kies app"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Kies hoe de weergave Wijzigingen vanuit de bovenbalk wordt geopend"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Kies hoe deze host in de zijbalk verschijnt."
+
 msgid "Choose MCP servers for this message"
 msgstr "Kies MCP-servers voor dit bericht"
 
@@ -10502,6 +10505,9 @@ msgstr "Host"
 msgid "Host"
 msgstr "Host"
 
+msgid "Host appearance"
+msgstr "Weergave van host"
+
 msgid "Host ID"
 msgstr "Host-ID"
 
@@ -11020,6 +11026,9 @@ msgstr "Informatie"
 
 msgid "Initial prompt"
 msgstr "Oorspronkelijke prompt"
+
+msgid "Initials"
+msgstr "Initialen"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Terugval op initialen via getInitials, formaten xs → xl"
@@ -11643,6 +11652,9 @@ msgstr "Taal"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Taal opgeslagen op dit apparaat, maar synchroniseren naar je account is mislukt."
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Laptop closed"
 msgstr "Laptop dicht"
@@ -12961,6 +12973,9 @@ msgstr "Gebruikte modellen"
 
 msgid "Moderate reasoning effort"
 msgstr "Gemiddelde redeneerinspanning"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Volg agents vanaf je telefoon."
@@ -14741,6 +14756,9 @@ msgstr "Alleen de auteur kan een opmerking bewerken"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Alleen de eerste {MAX_ATTACHMENTS} bestanden zijn verzonden"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Alleen de eigenaar van de host kan het uiterlijk wijzigen"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Alleen de eigenaar van de host kan cloudwerkruimtes er toegang toe geven"
@@ -19487,6 +19505,9 @@ msgstr "Sentry-triggers stoppen tot je opnieuw verbindt. De integratie blijft in
 
 msgid "Separator"
 msgstr "Separator"
+
+msgid "Server"
+msgstr "Server"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "De beschikbaarheid van de dienst staat op <0>{statusHost}</0> en documentatie over security en compliance op <1>{trustHost}</1>."

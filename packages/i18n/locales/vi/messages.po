@@ -4722,6 +4722,9 @@ msgstr "Chọn ứng dụng"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Chọn cách chế độ xem thay đổi mở từ thanh trên cùng"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Chọn cách máy chủ này xuất hiện trong thanh bên."
+
 msgid "Choose MCP servers for this message"
 msgstr "Chọn server MCP cho tin nhắn này"
 
@@ -10502,6 +10505,9 @@ msgstr "Host"
 msgid "Host"
 msgstr "Host"
 
+msgid "Host appearance"
+msgstr "Giao diện máy chủ"
+
 msgid "Host ID"
 msgstr "ID host"
 
@@ -11020,6 +11026,9 @@ msgstr "Thông tin"
 
 msgid "Initial prompt"
 msgstr "Lời nhắc ban đầu"
+
+msgid "Initials"
+msgstr "Chữ cái đầu"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Dự phòng bằng chữ cái đầu qua getInitials, cỡ xs → xl"
@@ -11643,6 +11652,9 @@ msgstr "Ngôn ngữ"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Đã lưu ngôn ngữ trên thiết bị này, nhưng không đồng bộ được lên tài khoản của bạn."
+
+msgid "Laptop"
+msgstr "Máy tính xách tay"
 
 msgid "Laptop closed"
 msgstr "Laptop đã gập"
@@ -12961,6 +12973,9 @@ msgstr "Mô hình đã dùng"
 
 msgid "Moderate reasoning effort"
 msgstr "Mức suy luận vừa phải"
+
+msgid "Monitor"
+msgstr "Màn hình"
 
 msgid "Monitor agents from your phone."
 msgstr "Theo dõi agent ngay trên điện thoại."
@@ -14741,6 +14756,9 @@ msgstr "Chỉ tác giả mới sửa được bình luận"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Chỉ {MAX_ATTACHMENTS} tệp đầu tiên được gửi"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Chỉ chủ sở hữu host mới có thể thay đổi giao diện của host"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Chỉ chủ sở hữu host mới có thể cho phép workspace cloud truy cập"
@@ -19487,6 +19505,9 @@ msgstr "Các trigger Sentry sẽ ngừng chạy cho đến khi bạn kết nối
 
 msgid "Separator"
 msgstr "Separator"
+
+msgid "Server"
+msgstr "Máy chủ"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Tình trạng dịch vụ được công bố tại <0>{statusHost}</0>, còn tài liệu bảo mật và tuân thủ tại <1>{trustHost}</1>."

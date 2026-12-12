@@ -4722,6 +4722,9 @@ msgstr "Elegir app"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Elige cómo se abre la vista de cambios desde la barra superior"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Elige cómo aparece este host en la barra lateral."
+
 msgid "Choose MCP servers for this message"
 msgstr "Elige servidores MCP para este mensaje"
 
@@ -10502,6 +10505,9 @@ msgstr "Host"
 msgid "Host"
 msgstr "Host"
 
+msgid "Host appearance"
+msgstr "Apariencia del host"
+
 msgid "Host ID"
 msgstr "ID del host"
 
@@ -11020,6 +11026,9 @@ msgstr "Información"
 
 msgid "Initial prompt"
 msgstr "Prompt inicial"
+
+msgid "Initials"
+msgstr "Iniciales"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Iniciales de reserva mediante getInitials, tamaños xs → xl"
@@ -11643,6 +11652,9 @@ msgstr "Idioma"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "El idioma se guardó en este dispositivo, pero no se pudo sincronizar con tu cuenta."
+
+msgid "Laptop"
+msgstr "Portátil"
 
 msgid "Laptop closed"
 msgstr "Portátil cerrado"
@@ -12961,6 +12973,9 @@ msgstr "Modelos usados"
 
 msgid "Moderate reasoning effort"
 msgstr "Esfuerzo de razonamiento moderado"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Supervisa los agentes desde el móvil."
@@ -14741,6 +14756,9 @@ msgstr "Solo el autor puede editar un comentario"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Solo se enviaron los primeros {MAX_ATTACHMENTS} archivos"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Solo el propietario del host puede cambiar su apariencia"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Solo el propietario del host puede permitir que los espacios de trabajo en la nube accedan a él"
@@ -19487,6 +19505,9 @@ msgstr "Los disparadores de Sentry dejarán de dispararse hasta que vuelvas a co
 
 msgid "Separator"
 msgstr "Separador"
+
+msgid "Server"
+msgstr "Servidor"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "La disponibilidad del servicio se publica en <0>{statusHost}</0>, y la documentación de seguridad y cumplimiento en <1>{trustHost}</1>."

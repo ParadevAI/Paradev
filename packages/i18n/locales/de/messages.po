@@ -4722,6 +4722,9 @@ msgstr "App wählen"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Wähle, wie sich die Änderungsansicht aus der Titelleiste öffnet"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Wähle, wie dieser Host in der Seitenleiste angezeigt wird."
+
 msgid "Choose MCP servers for this message"
 msgstr "MCP-Server für diese Nachricht wählen"
 
@@ -10502,6 +10505,9 @@ msgstr "Host"
 msgid "Host"
 msgstr "Host"
 
+msgid "Host appearance"
+msgstr "Host-Darstellung"
+
 msgid "Host ID"
 msgstr "Host-ID"
 
@@ -11020,6 +11026,9 @@ msgstr "Informationen"
 
 msgid "Initial prompt"
 msgstr "Anfänglicher Prompt"
+
+msgid "Initials"
+msgstr "Initialen"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Initialen-Fallback über getInitials, Größen xs → xl"
@@ -11643,6 +11652,9 @@ msgstr "Sprache"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Sprache auf diesem Gerät gespeichert, aber die Synchronisierung mit deinem Konto ist fehlgeschlagen."
+
+msgid "Laptop"
+msgstr "Laptop"
 
 msgid "Laptop closed"
 msgstr "Laptop zugeklappt"
@@ -12961,6 +12973,9 @@ msgstr "Genutzte Modelle"
 
 msgid "Moderate reasoning effort"
 msgstr "Moderates Reasoning"
+
+msgid "Monitor"
+msgstr "Monitor"
 
 msgid "Monitor agents from your phone."
 msgstr "Behalte deine Agenten vom Handy aus im Blick."
@@ -14741,6 +14756,9 @@ msgstr "Nur der Autor kann einen Kommentar bearbeiten"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Nur die ersten {MAX_ATTACHMENTS} Dateien wurden gesendet"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Nur der Host-Besitzer kann dessen Darstellung ändern"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Nur der Host-Inhaber kann Cloud-Arbeitsbereichen den Zugriff erlauben"
@@ -19487,6 +19505,9 @@ msgstr "Sentry-Trigger lösen nicht mehr aus, bis du neu verbindest. Die Integra
 
 msgid "Separator"
 msgstr "Separator"
+
+msgid "Server"
+msgstr "Server"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Die Verfügbarkeit der Dienste wird unter <0>{statusHost}</0> veröffentlicht, Sicherheits- und Compliance-Dokumente unter <1>{trustHost}</1>."

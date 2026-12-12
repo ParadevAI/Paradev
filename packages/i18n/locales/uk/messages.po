@@ -4716,6 +4716,9 @@ msgstr "Вибрати застосунок"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Виберіть, як відкривати «Зміни» з верхньої панелі"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Виберіть, як цей хост відображатиметься на бічній панелі."
+
 msgid "Choose MCP servers for this message"
 msgstr "Виберіть MCP-сервери для цього повідомлення"
 
@@ -10496,6 +10499,9 @@ msgstr "Хост"
 msgid "Host"
 msgstr "Хост"
 
+msgid "Host appearance"
+msgstr "Вигляд хоста"
+
 msgid "Host ID"
 msgstr "ID хоста"
 
@@ -11014,6 +11020,9 @@ msgstr "Інформація"
 
 msgid "Initial prompt"
 msgstr "Початковий промпт"
+
+msgid "Initials"
+msgstr "Ініціали"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Ініціали як запасний варіант через getInitials, розміри xs → xl"
@@ -11637,6 +11646,9 @@ msgstr "Мова"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Мову збережено на цьому пристрої, але не вдалося синхронізувати її з вашим обліковим записом."
+
+msgid "Laptop"
+msgstr "Ноутбук"
 
 msgid "Laptop closed"
 msgstr "Ноутбук закрито"
@@ -12955,6 +12967,9 @@ msgstr "Використані моделі"
 
 msgid "Moderate reasoning effort"
 msgstr "Помірний рівень міркувань"
+
+msgid "Monitor"
+msgstr "Монітор"
 
 msgid "Monitor agents from your phone."
 msgstr "Стежте за агентами з телефона."
@@ -14735,6 +14750,9 @@ msgstr "Лише автор може редагувати коментар"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Надіслано лише перші {MAX_ATTACHMENTS} файлів"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Лише власник хоста може змінити його вигляд"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Дозволити хмарним робочим просторам доступ до хоста може лише його власник"
@@ -19481,6 +19499,9 @@ msgstr "Тригери Sentry перестануть спрацьовувати,
 
 msgid "Separator"
 msgstr "Роздільник"
+
+msgid "Server"
+msgstr "Сервер"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Доступність сервісу публікується на <0>{statusHost}</0>, а документація з безпеки та відповідності — на <1>{trustHost}</1>."

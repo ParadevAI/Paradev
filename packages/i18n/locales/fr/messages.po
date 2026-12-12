@@ -4722,6 +4722,9 @@ msgstr "Choisir une application"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Choisissez comment la vue des changements s'ouvre depuis la barre supérieure"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Choisissez comment cet hôte apparaît dans la barre latérale."
+
 msgid "Choose MCP servers for this message"
 msgstr "Choisir des serveurs MCP pour ce message"
 
@@ -10502,6 +10505,9 @@ msgstr "Hôte"
 msgid "Host"
 msgstr "Hôte"
 
+msgid "Host appearance"
+msgstr "Apparence de l’hôte"
+
 msgid "Host ID"
 msgstr "ID de l'hôte"
 
@@ -11020,6 +11026,9 @@ msgstr "Informations"
 
 msgid "Initial prompt"
 msgstr "Prompt initial"
+
+msgid "Initials"
+msgstr "Initiales"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Repli sur les initiales via getInitials, tailles xs → xl"
@@ -11643,6 +11652,9 @@ msgstr "Langue"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Langue enregistrée sur cet appareil, mais sa synchronisation avec votre compte a échoué."
+
+msgid "Laptop"
+msgstr "Ordinateur portable"
 
 msgid "Laptop closed"
 msgstr "Portable fermé"
@@ -12961,6 +12973,9 @@ msgstr "Modèles utilisés"
 
 msgid "Moderate reasoning effort"
 msgstr "Effort de raisonnement modéré"
+
+msgid "Monitor"
+msgstr "Moniteur"
 
 msgid "Monitor agents from your phone."
 msgstr "Suivez vos agents depuis votre téléphone."
@@ -14741,6 +14756,9 @@ msgstr "Seul l'auteur peut modifier un commentaire"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Seuls les {MAX_ATTACHMENTS} premiers fichiers ont été envoyés"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Seul le propriétaire de l’hôte peut modifier son apparence"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Seul le propriétaire de l'hôte peut autoriser les espaces de travail cloud à y accéder"
@@ -19487,6 +19505,9 @@ msgstr "Les déclencheurs Sentry cesseront de se déclencher jusqu'à ce que vou
 
 msgid "Separator"
 msgstr "Séparateur"
+
+msgid "Server"
+msgstr "Serveur"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "La disponibilité du service est publiée sur <0>{statusHost}</0>, et la documentation sécurité et conformité sur <1>{trustHost}</1>."

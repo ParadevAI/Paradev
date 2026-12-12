@@ -4722,6 +4722,9 @@ msgstr "选择应用"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "选择从顶栏打开更改视图的方式"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "选择此主机在侧边栏中的显示方式。"
+
 msgid "Choose MCP servers for this message"
 msgstr "为这条消息选择MCP服务器"
 
@@ -10502,6 +10505,9 @@ msgstr "主机"
 msgid "Host"
 msgstr "主机"
 
+msgid "Host appearance"
+msgstr "主机外观"
+
 msgid "Host ID"
 msgstr "主机ID"
 
@@ -11020,6 +11026,9 @@ msgstr "信息"
 
 msgid "Initial prompt"
 msgstr "初始提示"
+
+msgid "Initials"
+msgstr "首字母"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "通过getInitials生成首字母兜底，尺寸xs→xl"
@@ -11643,6 +11652,9 @@ msgstr "语言"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "语言已在此设备上保存，但同步到你的账户失败。"
+
+msgid "Laptop"
+msgstr "笔记本电脑"
 
 msgid "Laptop closed"
 msgstr "笔记本已合上"
@@ -12961,6 +12973,9 @@ msgstr "使用的模型"
 
 msgid "Moderate reasoning effort"
 msgstr "适中的推理投入"
+
+msgid "Monitor"
+msgstr "显示器"
 
 msgid "Monitor agents from your phone."
 msgstr "在手机上监控智能体。"
@@ -14741,6 +14756,9 @@ msgstr "只有作者才能编辑评论"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "仅发送了前 {MAX_ATTACHMENTS} 个文件"
+
+msgid "Only the host owner can change its appearance"
+msgstr "只有主机所有者可以更改其外观"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "只有主机所有者可以允许云端工作区访问它"
@@ -19487,6 +19505,9 @@ msgstr "在你重新连接之前，Sentry触发器会停止触发。该集成仍
 
 msgid "Separator"
 msgstr "分隔线"
+
+msgid "Server"
+msgstr "服务器"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "服务可用性发布在<0>{statusHost}</0>，安全与合规文档在<1>{trustHost}</1>。"

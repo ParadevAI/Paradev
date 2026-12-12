@@ -4722,6 +4722,9 @@ msgstr "Uygulama seç"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "Değişiklikler görünümünün üst çubuktan nasıl açılacağını seçin"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "Bu ana makinenin kenar çubuğunda nasıl görüneceğini seçin."
+
 msgid "Choose MCP servers for this message"
 msgstr "Bu ileti için MCP sunucularını seçin"
 
@@ -10502,6 +10505,9 @@ msgstr "Host"
 msgid "Host"
 msgstr "Host"
 
+msgid "Host appearance"
+msgstr "Ana makine görünümü"
+
 msgid "Host ID"
 msgstr "Host kimliği"
 
@@ -11020,6 +11026,9 @@ msgstr "Bilgi"
 
 msgid "Initial prompt"
 msgstr "İlk istem"
+
+msgid "Initials"
+msgstr "Baş harfler"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "getInitials ile baş harf yedeği, xs → xl boyutları"
@@ -11643,6 +11652,9 @@ msgstr "Dil"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "Dil bu cihaza kaydedildi, ancak hesabınıza eşitlenemedi."
+
+msgid "Laptop"
+msgstr "Dizüstü bilgisayar"
 
 msgid "Laptop closed"
 msgstr "Dizüstü kapalı"
@@ -12961,6 +12973,9 @@ msgstr "Kullanılan modeller"
 
 msgid "Moderate reasoning effort"
 msgstr "Orta düzey akıl yürütme çabası"
+
+msgid "Monitor"
+msgstr "Monitör"
 
 msgid "Monitor agents from your phone."
 msgstr "Ajanları telefonunuzdan izleyin."
@@ -14741,6 +14756,9 @@ msgstr "Bir yorumu yalnızca yazarı düzenleyebilir"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Yalnızca ilk {MAX_ATTACHMENTS} dosya gönderildi"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Yalnızca host sahibi görünümünü değiştirebilir"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Bulut çalışma alanlarının erişimine yalnızca host'un sahibi izin verebilir"
@@ -19487,6 +19505,9 @@ msgstr "Siz yeniden bağlanana kadar Sentry tetikleyicileri çalışmaz. Entegra
 
 msgid "Separator"
 msgstr "Ayırıcı"
+
+msgid "Server"
+msgstr "Sunucu"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "Hizmet durumu <0>{statusHost}</0> adresinde, güvenlik ve uyumluluk belgeleri ise <1>{trustHost}</1> adresinde yayımlanır."

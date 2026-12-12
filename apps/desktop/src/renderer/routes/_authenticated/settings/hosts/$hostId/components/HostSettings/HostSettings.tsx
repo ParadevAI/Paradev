@@ -18,6 +18,7 @@ import type { CandidateRow } from "./components/AddMemberDropdown";
 import { AddMemberDropdown } from "./components/AddMemberDropdown";
 import { CloudWorkspaceAccessSection } from "./components/CloudWorkspaceAccessSection";
 import { DeleteHostSection } from "./components/DeleteHostSection";
+import { HostAppearance } from "./components/HostAppearance";
 import { HostHeader } from "./components/HostHeader";
 import { HostServiceSection } from "./components/HostServiceSection";
 import type { MemberRowData } from "./components/MembersTable";
@@ -196,6 +197,17 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 					isOnline={hostIsOnline || !isRemoteTarget}
 					canEdit={isOwner}
 				/>
+
+				{host.organizationId && (
+					<HostAppearance
+						organizationId={host.organizationId}
+						machineId={host.machineId}
+						hostName={host.name}
+						icon={host.icon ?? null}
+						color={host.color ?? null}
+						canEdit={isOwner}
+					/>
+				)}
 
 				{hostId === machineId && (
 					<section className="space-y-3">

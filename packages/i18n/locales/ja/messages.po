@@ -4722,6 +4722,9 @@ msgstr "アプリを選択"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "トップバーから変更ビューをどのように開くかを選択します"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "このホストのサイドバーでの表示方法を選択します。"
+
 msgid "Choose MCP servers for this message"
 msgstr "このメッセージで使うMCPサーバーを選択"
 
@@ -10502,6 +10505,9 @@ msgstr "ホスト"
 msgid "Host"
 msgstr "ホスト"
 
+msgid "Host appearance"
+msgstr "ホストの表示"
+
 msgid "Host ID"
 msgstr "ホストID"
 
@@ -11020,6 +11026,9 @@ msgstr "情報"
 
 msgid "Initial prompt"
 msgstr "最初のプロンプト"
+
+msgid "Initials"
+msgstr "イニシャル"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "getInitialsによるイニシャルのフォールバック、サイズはxs → xl"
@@ -11643,6 +11652,9 @@ msgstr "言語"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "言語はこのデバイスに保存しましたが、アカウントへの同期に失敗しました。"
+
+msgid "Laptop"
+msgstr "ノートパソコン"
 
 msgid "Laptop closed"
 msgstr "ノートパソコンは閉じた状態"
@@ -12961,6 +12973,9 @@ msgstr "使用モデル"
 
 msgid "Moderate reasoning effort"
 msgstr "中程度の推論"
+
+msgid "Monitor"
+msgstr "モニター"
 
 msgid "Monitor agents from your phone."
 msgstr "スマートフォンからエージェントを確認できます。"
@@ -14741,6 +14756,9 @@ msgstr "コメントを編集できるのは投稿者のみです"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "最初の {MAX_ATTACHMENTS} 件のファイルのみ送信されました"
+
+msgid "Only the host owner can change its appearance"
+msgstr "ホストの外観を変更できるのはホストのオーナーのみです"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "クラウドワークスペースからのアクセスを許可できるのはホストのオーナーだけです"
@@ -19487,6 +19505,9 @@ msgstr "再接続するまでSentryのトリガーは動作しなくなります
 
 msgid "Separator"
 msgstr "Separator"
+
+msgid "Server"
+msgstr "サーバー"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "サービスの稼働状況は<0>{statusHost}</0>で、セキュリティとコンプライアンスに関するドキュメントは<1>{trustHost}</1>で公開しています。"

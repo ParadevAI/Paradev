@@ -1,14 +1,15 @@
 import { Trans } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { LuMonitor, LuMonitorOff } from "react-icons/lu";
 import {
 	CloudGlyph,
 	type CloudGlyphState,
 } from "renderer/routes/_authenticated/components/CloudGlyph";
 import type { DashboardSidebarWorkspaceHostType } from "../../../../../../types";
+import { DashboardSidebarRemoteHostGlyph } from "./components/DashboardSidebarRemoteHostGlyph";
 
 interface DashboardSidebarWorkspaceHostGlyphProps {
+	hostId: string;
 	hostType: DashboardSidebarWorkspaceHostType;
 	hostIsOnline: boolean | null;
 	cloudState?: CloudGlyphState;
@@ -17,6 +18,7 @@ interface DashboardSidebarWorkspaceHostGlyphProps {
 
 /** Marks where a workspace runs; this device is the default and gets nothing. */
 export function DashboardSidebarWorkspaceHostGlyph({
+	hostId,
 	hostType,
 	hostIsOnline,
 	cloudState = "on",
@@ -46,10 +48,11 @@ export function DashboardSidebarWorkspaceHostGlyph({
 								/>
 							) : null}
 						</>
-					) : isOffline ? (
-						<LuMonitorOff className="size-3" strokeWidth={2} />
 					) : (
-						<LuMonitor className="size-3" strokeWidth={2} />
+						<DashboardSidebarRemoteHostGlyph
+							hostId={hostId}
+							isOffline={isOffline}
+						/>
 					)}
 				</span>
 			</TooltipTrigger>

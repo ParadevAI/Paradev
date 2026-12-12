@@ -128,6 +128,7 @@ export const SETTING_ITEM_ID = {
 	HOST_INVITE_MEMBER: "host-invite-member",
 	HOST_MEMBER_ROLE: "host-member-role",
 	HOST_WORKTREE_LOCATION: "host-worktree-location",
+	HOST_APPEARANCE: "host-appearance",
 	HOST_SERVICE_VERSION: "host-service-version",
 	HOST_DELETE: "host-delete",
 } as const;
@@ -1926,6 +1927,23 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"share",
 			"machine",
 			"device",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.HOST_APPEARANCE,
+		section: "hosts",
+		title: "Host appearance",
+		description: "Icon and color this host shows in the sidebar",
+		keywords: [
+			"host",
+			"hosts",
+			"icon",
+			"color",
+			"colour",
+			"appearance",
+			"sidebar",
+			"initials",
+			"glyph",
 		],
 	},
 	{

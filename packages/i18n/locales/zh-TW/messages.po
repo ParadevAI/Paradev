@@ -4722,6 +4722,9 @@ msgstr "選擇應用"
 msgid "Choose how the Changes view opens from the top bar"
 msgstr "選擇從頂欄開啟變更檢視的方式"
 
+msgid "Choose how this host appears in the sidebar."
+msgstr "選擇此主機在側邊欄中的顯示方式。"
+
 msgid "Choose MCP servers for this message"
 msgstr "為這則訊息選擇MCP伺服器"
 
@@ -10502,6 +10505,9 @@ msgstr "主機"
 msgid "Host"
 msgstr "主機"
 
+msgid "Host appearance"
+msgstr "主機外觀"
+
 msgid "Host ID"
 msgstr "主機ID"
 
@@ -11020,6 +11026,9 @@ msgstr "資訊"
 
 msgid "Initial prompt"
 msgstr "初始提示"
+
+msgid "Initials"
+msgstr "首字母"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "通過getInitials生成首字母備用值，尺寸xs→xl"
@@ -11643,6 +11652,9 @@ msgstr "語言"
 
 msgid "Language saved on this device, but syncing it to your account failed."
 msgstr "語言已在此裝置上儲存，但同步到你的帳戶失敗。"
+
+msgid "Laptop"
+msgstr "筆記型電腦"
 
 msgid "Laptop closed"
 msgstr "筆電已闔上"
@@ -12961,6 +12973,9 @@ msgstr "使用的模型"
 
 msgid "Moderate reasoning effort"
 msgstr "適中的推理投入"
+
+msgid "Monitor"
+msgstr "螢幕"
 
 msgid "Monitor agents from your phone."
 msgstr "在手機上監控代理程式。"
@@ -14741,6 +14756,9 @@ msgstr "只有作者才能編輯評論"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "僅傳送了前 {MAX_ATTACHMENTS} 個檔案"
+
+msgid "Only the host owner can change its appearance"
+msgstr "只有主機擁有者可以變更其外觀"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "只有主機擁有者可以允許雲端工作區存取它"
@@ -19487,6 +19505,9 @@ msgstr "在你重新連線之前，Sentry觸發器會停止觸發。該整合仍
 
 msgid "Separator"
 msgstr "分隔線"
+
+msgid "Server"
+msgstr "伺服器"
 
 msgid "Service availability is published at <0>{statusHost}</0>, and security and compliance documentation at <1>{trustHost}</1>."
 msgstr "服務可用性發布在<0>{statusHost}</0>，安全與合規文件在<1>{trustHost}</1>。"
