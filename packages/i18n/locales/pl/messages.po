@@ -6995,6 +6995,9 @@ msgstr "Utwórz projekt…"
 msgid "Create pull request"
 msgstr "Utwórz pull request"
 
+msgid "Create section"
+msgstr "Utwórz sekcję"
+
 msgid "Create stack"
 msgstr "Utwórz stos"
 
@@ -10301,6 +10304,9 @@ msgstr "Nazwa grupy"
 msgid "Group new branches under a folder."
 msgstr "Grupuj nowe gałęzie w folderze."
 
+msgid "Group projects however you like"
+msgstr "Grupuj projekty tak, jak chcesz"
+
 msgid "Grouping"
 msgstr "Grupowanie"
 
@@ -13388,6 +13394,12 @@ msgstr "Nowy projekt"
 msgid "New push to branch"
 msgstr "Nowy push do gałęzi"
 
+msgid "New section"
+msgstr "Nowa sekcja"
+
+msgid "New section…"
+msgstr "Nowa sekcja…"
+
 msgid "New session"
 msgstr "Nowa sesja"
 
@@ -15345,6 +15357,9 @@ msgstr "Opcjonalne. Pomaga nam ustalić, co działa."
 
 msgid "Options"
 msgstr "Opcje"
+
+msgid "Options for {groupName}"
+msgstr "Opcje dla {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "lub wklej zawartość pliku .env w polu Klucz"
@@ -17543,6 +17558,9 @@ msgstr "Usuń załącznik"
 msgid "Remove filter"
 msgstr "Usuń filtr"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Usuń z {currentGroupName}"
+
 msgid "Remove from favorites"
 msgstr "Usuń z ulubionych"
 
@@ -17605,6 +17623,9 @@ msgstr "Usuń repozytorium"
 
 msgid "Remove script"
 msgstr "Usuń skrypt"
+
+msgid "Remove section"
+msgstr "Usuń sekcję"
 
 msgid "Remove team member?"
 msgstr "Usunąć członka zespołu?"
@@ -17711,6 +17732,9 @@ msgstr "Zmień nazwę hosta"
 
 msgid "Rename page"
 msgstr "Zmień nazwę strony"
+
+msgid "Rename section"
+msgstr "Zmień nazwę sekcji"
 
 msgid "Rename session"
 msgstr "Zmień nazwę sesji"
@@ -19088,6 +19112,9 @@ msgstr "Secondary"
 
 msgid "Secret Shift Lead"
 msgstr "Tajny Kierownik Zmiany"
+
+msgid "Section"
+msgstr "Sekcja"
 
 msgid "Section name"
 msgstr "Nazwa sekcji"
@@ -23020,6 +23047,9 @@ msgstr "Włącz {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Włącz Design i kliknij fragment strony, który chcesz zmienić."
+
+msgid "Turn on Sentry"
+msgstr "Włącz Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Zamieniaj rozmowy na Slacku w zadania, uruchamiaj agentów ze swojego obszaru roboczego i informuj zespół tam, gdzie zaczyna się praca."

@@ -6995,6 +6995,9 @@ msgstr "Projekt erstellen…"
 msgid "Create pull request"
 msgstr "Pull Request erstellen"
 
+msgid "Create section"
+msgstr "Abschnitt erstellen"
+
 msgid "Create stack"
 msgstr "Stack erstellen"
 
@@ -10301,6 +10304,9 @@ msgstr "Gruppenname"
 msgid "Group new branches under a folder."
 msgstr "Neue Branches unter einem Ordner gruppieren."
 
+msgid "Group projects however you like"
+msgstr "Gruppiere Projekte, wie du möchtest"
+
 msgid "Grouping"
 msgstr "Gruppierung"
 
@@ -13388,6 +13394,12 @@ msgstr "Neues Projekt"
 msgid "New push to branch"
 msgstr "Neuer Push auf Branch"
 
+msgid "New section"
+msgstr "Neuer Abschnitt"
+
+msgid "New section…"
+msgstr "Neuer Abschnitt…"
+
 msgid "New session"
 msgstr "Neue Sitzung"
 
@@ -15345,6 +15357,9 @@ msgstr "Optional. Hilft uns zu verstehen, was funktioniert."
 
 msgid "Options"
 msgstr "Optionen"
+
+msgid "Options for {groupName}"
+msgstr "Optionen für {groupName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "oder .env-Inhalt in das Schlüsselfeld einfügen"
@@ -17543,6 +17558,9 @@ msgstr "Anhang entfernen"
 msgid "Remove filter"
 msgstr "Filter entfernen"
 
+msgid "Remove from {currentGroupName}"
+msgstr "Aus {currentGroupName} entfernen"
+
 msgid "Remove from favorites"
 msgstr "Aus Favoriten entfernen"
 
@@ -17605,6 +17623,9 @@ msgstr "Repository entfernen"
 
 msgid "Remove script"
 msgstr "Skript entfernen"
+
+msgid "Remove section"
+msgstr "Abschnitt entfernen"
 
 msgid "Remove team member?"
 msgstr "Teammitglied entfernen?"
@@ -17711,6 +17732,9 @@ msgstr "Host umbenennen"
 
 msgid "Rename page"
 msgstr "Seite umbenennen"
+
+msgid "Rename section"
+msgstr "Abschnitt umbenennen"
 
 msgid "Rename session"
 msgstr "Sitzung umbenennen"
@@ -19088,6 +19112,9 @@ msgstr "Sekundär"
 
 msgid "Secret Shift Lead"
 msgstr "Geheimer Schichtleiter"
+
+msgid "Section"
+msgstr "Abschnitt"
 
 msgid "Section name"
 msgstr "Abschnittsname"
@@ -23020,6 +23047,9 @@ msgstr "{displayName} einschalten"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Schalte Design ein und klicke auf den Teil der Seite, den du ändern willst."
+
+msgid "Turn on Sentry"
+msgstr "Sentry aktivieren"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Mach aus Slack-Unterhaltungen Aufgaben, starte Agenten aus deinem Arbeitsbereich und halte dein Team dort auf dem Laufenden, wo die Arbeit beginnt."

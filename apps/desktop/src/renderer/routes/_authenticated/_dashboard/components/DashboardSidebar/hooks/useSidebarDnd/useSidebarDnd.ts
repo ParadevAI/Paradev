@@ -55,6 +55,7 @@ import type {
 } from "../../types";
 import { DRAG_ACTIVATION_DISTANCE_PX } from "./constants";
 import { gatherBlockAtDrop, withoutFollowers } from "./multiDrag";
+import { crossGroupDropIndex } from "./projectDrop";
 import {
 	buildTopLevelUnits,
 	closestUnitCenter,
@@ -117,6 +118,20 @@ const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
 
 export const PINNED_CONTAINER = "pinned";
 export const SESSIONS_CONTAINER = "sessions";
+
+const PROJECT_GROUP = "pgroup::";
+const UNGROUPED = "default";
+/** Drop target of a project section header; null is the default Projects list. */
+export const projectGroupDropId = (groupId: string | null) =>
+	`${PROJECT_GROUP}${groupId ?? UNGROUPED}`;
+const parseProjectGroupDropId = (
+	id: UniqueIdentifier,
+): { groupId: string | null } | null => {
+	const s = String(id);
+	if (!s.startsWith(PROJECT_GROUP)) return null;
+	const groupId = s.slice(PROJECT_GROUP.length);
+	return { groupId: groupId === UNGROUPED ? null : groupId };
+};
 
 export const dropZoneId = (container: string) => `${DROP_ZONE}${container}`;
 const parseDropZoneId = (id: UniqueIdentifier): string | null => {
@@ -450,7 +465,14 @@ interface UseSidebarDndOptions {
 	pinnedWorkspaces: DashboardSidebarPinnedWorkspace[];
 	/** The Sessions lane, shaped like a project's children (rows + folders). */
 	sessionChildren: DashboardSidebarProjectChild[];
-	onReorderProjects: (projectIds: string[]) => void;
+	/**
+	 * `moved` names the dragged project and the section it landed in, when the
+	 * drop resolved one: a project it was dropped over, or a section header.
+	 */
+	onReorderProjects: (
+		projectIds: string[],
+		moved: { projectId: string; groupId: string | null },
+	) => void;
 	/**
 	 * True while a filter hides projects: the rendered project list is a
 	 * subset of the manual order, so committing a drop would rewrite tabOrder
@@ -893,8 +915,10 @@ export function useSidebarDnd({
 			if (type === "project") {
 				return closestCenter({
 					...args,
-					droppableContainers: args.droppableContainers.filter((container) =>
-						projectIds.has(String(container.id)),
+					droppableContainers: args.droppableContainers.filter(
+						(container) =>
+							projectIds.has(String(container.id)) ||
+							parseProjectGroupDropId(container.id) !== null,
 					),
 				});
 			}
@@ -1141,12 +1165,50 @@ export function useSidebarDnd({
 			}
 
 			if (type === "project") {
+				const projectId = String(active.id);
+				const order = projects.map((project) => project.id);
+				const oldIndex = order.indexOf(projectId);
+				if (oldIndex === -1) return;
+				const header = parseProjectGroupDropId(over.id);
+				if (header) {
+					// A header drop puts the project first in that section.
+					const firstInGroup = projects.findIndex(
+						(project) =>
+							project.id !== projectId && project.groupId === header.groupId,
+					);
+					onReorderProjects(
+						firstInGroup === -1
+							? order
+							: arrayMove(
+									order,
+									oldIndex,
+									firstInGroup > oldIndex ? firstInGroup - 1 : firstInGroup,
+								),
+						{ projectId, groupId: header.groupId },
+					);
+					return;
+				}
 				if (active.id !== over.id && projectIds.has(String(over.id))) {
-					const order = projects.map((project) => project.id);
-					const oldIndex = order.indexOf(String(active.id));
 					const newIndex = order.indexOf(String(over.id));
-					if (oldIndex !== -1 && newIndex !== -1) {
-						onReorderProjects(arrayMove(order, oldIndex, newIndex));
+					if (newIndex !== -1) {
+						const groupId = projects[newIndex]?.groupId ?? null;
+						const isSameGroup =
+							(projects[oldIndex]?.groupId ?? null) === groupId;
+						const dragged = active.rect.current.translated;
+						const isBelowTarget =
+							dragged !== null &&
+							dragged.top + dragged.height / 2 >
+								over.rect.top + over.rect.height / 2;
+						onReorderProjects(
+							arrayMove(
+								order,
+								oldIndex,
+								isSameGroup
+									? newIndex
+									: crossGroupDropIndex({ oldIndex, newIndex, isBelowTarget }),
+							),
+							{ projectId, groupId },
+						);
 					}
 				}
 				return;
