@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · Anda di sini"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> disarankan."
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>Ubah isu menjadi pull request dengan Claude Code dan Codex.</0> Jalankan agen secara paralel, tinjau perubahannya, dan tentukan apa yang akan dirilis."
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Jalankan Claude Code dan Codex secara paralel.</0> Tinjau perubahan dan pantau biaya per pull request yang digabungkan."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "Minta perubahan, @mention file, jalankan /command"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Tanyakan apa yang sedang dikerjakan agenmu, atau beri tahu salah satunya apa yang harus dilakukan berikutnya."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Minta agen menerbitkan temuannya. Tim dapat mengomentari halaman itu dan agen dapat merevisinya tanpa mengubah tautan."
+
 msgid "Asked <0>{name}</0>"
 msgstr "Bertanya kepada <0>{name}</0>"
 
@@ -4050,6 +4053,9 @@ msgstr "Buat milik Anda sendiri"
 
 msgid "Build your software factory"
 msgstr "Bangun pabrik perangkat lunak Anda"
+
+msgid "Building blocks for your factory"
+msgstr "Blok penyusun pabrik perangkat lunak Anda"
 
 msgid "Building the last piece of software"
 msgstr "Membangun perangkat lunak yang terakhir"
@@ -8330,6 +8336,9 @@ msgstr "mis. Review cloud saya"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Setiap lampiran maksimal {0} MB."
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Setiap blok mewakili satu PR yang digabungkan. Estimasi menggunakan tarif API untuk semua sesi, termasuk pekerjaan yang tidak pernah digabungkan."
 
 msgid "Each in its own new tab"
 msgstr "Masing-masing di tab barunya sendiri"
@@ -12797,6 +12806,9 @@ msgstr "Di-merge"
 msgid "Merged by {0}"
 msgstr "Di-merge oleh {0}"
 
+msgid "Merged PRs"
+msgstr "PR yang digabungkan"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Sudah di-merge, tapi status PR tidak bisa disegarkan. Coba lagi sebentar lagi"
 
@@ -15824,9 +15836,6 @@ msgstr "Paradev mencadangkan nama ini, jadi workspace tidak menerimanya. Hapus l
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev berjalan lokal di mesin developer Anda. Kami tidak menyimpan kode atau percakapan AI Anda, dan Paradev telah menyelesaikan audit SOC 2 Type II dengan auditor independen. Minta laporannya dan tinjau dokumentasi keamanan kami di {trustHost}."
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev menilai aktivitas agen, PR yang digabungkan, dan perkiraan biaya model. Ubah nilai pada contoh ini untuk melihat pengaruhnya pada skor."
 
 msgid "Paradev Skills"
 msgstr "Skill Paradev"
@@ -20644,6 +20653,9 @@ msgstr "Mulai workspace baru dari {branch}"
 msgid "Start a session"
 msgstr "Mulai sesi"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Jalankan pengujian di ruang kerja cloud. Tutup laptop dan tinjau perbedaannya saat Anda kembali."
+
 msgid "Start again"
 msgstr "Mulai lagi"
 
@@ -22911,6 +22923,9 @@ msgstr "Tren"
 msgid "Triage issues and failing CI"
 msgstr "Triase issue dan CI yang gagal"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Pilah isu setiap pagi, susun draf catatan perubahan mingguan, atau minta agen meninjau PR saat seseorang meminta tinjauan Anda."
+
 msgid "Triage mail and draft replies"
 msgstr "Triase email dan buat draf balasan"
 
@@ -22967,6 +22982,9 @@ msgstr "Coba lagi, atau mulai ulang layanan host dari menu Paradev di baki siste
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Coba lagi. Kalau masih bermasalah, muat ulang Paradev."
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "Coba gandakan jumlah PR yang digabungkan pada minggu contoh ini. Dengan pengeluaran model yang sama, biaya per penggabungan turun separuh."
 
 msgid "Try early access features and previews."
 msgstr "Coba fitur akses awal dan pratinjau."
@@ -24115,6 +24133,9 @@ msgstr "Mingguan pukul {time}"
 
 msgid "Weekly limit reached"
 msgstr "Batas mingguan tercapai"
+
+msgid "Weekly model cost"
+msgstr "Biaya model mingguan"
 
 msgid "Weekly Opus limit reached"
 msgstr "Batas mingguan Opus tercapai"

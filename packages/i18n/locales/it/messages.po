@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · sei qui"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "Sono consigliati i <0>Nerd Font</0>."
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>Trasforma le segnalazioni in pull request con Claude Code e Codex.</0> Esegui gli agenti in parallelo, esamina le modifiche e decidi cosa rilasciare."
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Esegui Claude Code e Codex in parallelo.</0> Rivedi le modifiche e monitora la spesa per ogni pull request integrata."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "Chiedi modifiche, @menziona file, esegui /comandi"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Chiedi cosa stanno facendo i tuoi agenti o di' a uno cosa fare dopo."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Chiedi al tuo agente di pubblicare i risultati. Il team può commentare la pagina e l’agente può aggiornarla mantenendo lo stesso link."
+
 msgid "Asked <0>{name}</0>"
 msgstr "Chiesto a <0>{name}</0>"
 
@@ -4050,6 +4053,9 @@ msgstr "Crea il tuo"
 
 msgid "Build your software factory"
 msgstr "Crea la tua fabbrica del software"
+
+msgid "Building blocks for your factory"
+msgstr "I mattoni della tua fabbrica di software"
 
 msgid "Building the last piece of software"
 msgstr "Costruiamo l'ultimo pezzo di software"
@@ -8330,6 +8336,9 @@ msgstr "es. Le mie review cloud"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Ogni allegato può essere al massimo {0} MB."
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Ogni blocco rappresenta una PR integrata. La stima applica le tariffe API a tutte le sessioni, anche al lavoro mai integrato."
 
 msgid "Each in its own new tab"
 msgstr "Ognuno in una nuova scheda"
@@ -12797,6 +12806,9 @@ msgstr "Unita"
 msgid "Merged by {0}"
 msgstr "Unita da {0}"
 
+msgid "Merged PRs"
+msgstr "PR integrate"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Unita, ma non è stato possibile aggiornare lo stato della PR. Riprova tra poco"
 
@@ -15824,9 +15836,6 @@ msgstr "Paradev riserva questo nome, quindi i workspace non la ricevono. Elimina
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev gira localmente sulle macchine dei tuoi sviluppatori. Non conserviamo il tuo codice né le conversazioni con l'AI, e Paradev ha completato un audit SOC 2 Type II con un revisore indipendente. Richiedi il report e consulta la nostra documentazione sulla sicurezza su {trustHost}."
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev valuta l’attività degli agenti, le PR unite e il costo stimato dei modelli. Modifica i valori di esempio per vedere come cambia il punteggio."
 
 msgid "Paradev Skills"
 msgstr "Skill di Paradev"
@@ -20644,6 +20653,9 @@ msgstr "Avvia un nuovo workspace da {branch}"
 msgid "Start a session"
 msgstr "Avvia una sessione"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Avvia i test in uno spazio di lavoro cloud. Chiudi il portatile e controlla le differenze al tuo ritorno."
+
 msgid "Start again"
 msgstr "Ricomincia"
 
@@ -22911,6 +22923,9 @@ msgstr "Andamento"
 msgid "Triage issues and failing CI"
 msgstr "Smista issue e CI in errore"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Classifica le segnalazioni ogni mattina, prepara una bozza del changelog settimanale o affida a un agente la revisione di una PR quando ti viene richiesta."
+
 msgid "Triage mail and draft replies"
 msgstr "Smista la posta e scrivi bozze di risposta"
 
@@ -22967,6 +22982,9 @@ msgstr "Riprova o riavvia il servizio host dal menu di Paradev nell’area di no
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Riprova. Se il problema persiste, ricarica Paradev."
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "Prova a raddoppiare il numero di PR integrate in questa settimana di esempio. A parità di spesa per i modelli, il costo per merge si dimezza."
 
 msgid "Try early access features and previews."
 msgstr "Prova le funzioni in accesso anticipato e le anteprime."
@@ -24115,6 +24133,9 @@ msgstr "Ogni settimana alle {time}"
 
 msgid "Weekly limit reached"
 msgstr "Limite settimanale raggiunto"
+
+msgid "Weekly model cost"
+msgstr "Costo settimanale dei modelli"
 
 msgid "Weekly Opus limit reached"
 msgstr "Limite settimanale Opus raggiunto"

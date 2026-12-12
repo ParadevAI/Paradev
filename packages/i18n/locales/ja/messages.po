@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · 現在地"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0>を推奨します。"
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>Claude Code と Codex で課題をプルリクエストに。</0>エージェントを並列で実行し、変更内容を確認して、何をリリースするかを決められます。"
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Claude Code と Codex を並列で実行。</0>変更内容をレビューし、マージしたプルリクエスト 1 件あたりの費用を把握できます。"
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "変更を依頼、@でファイルをメンション、/でコマンド�
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "エージェントの様子を聞いたり、次にやることを指示したりできます。"
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "調査結果を公開するようエージェントに依頼します。チームがページにコメントすると、エージェントはリンクを変えずに内容を更新できます。"
+
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> に質問しました"
 
@@ -4050,6 +4053,9 @@ msgstr "自分で作る"
 
 msgid "Build your software factory"
 msgstr "ソフトウェア工場をつくろう"
+
+msgid "Building blocks for your factory"
+msgstr "ソフトウェア工場の構成要素"
 
 msgid "Building the last piece of software"
 msgstr "最後のソフトウェアを作る"
@@ -8330,6 +8336,9 @@ msgstr "例: クラウドのレビュー"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "添付ファイルは1件あたり最大{0} MBです。"
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "各ブロックはマージ済みの PR 1 件を表します。マージされなかった作業も含め、すべてのセッションに API 料金を適用して費用を見積もります。"
 
 msgid "Each in its own new tab"
 msgstr "それぞれ新しいタブで"
@@ -12797,6 +12806,9 @@ msgstr "マージ済み"
 msgid "Merged by {0}"
 msgstr "{0}がマージ"
 
+msgid "Merged PRs"
+msgstr "マージ済み PR"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "マージしましたが、PRの状態を更新できませんでした。少し待って再試行してください"
 
@@ -15824,9 +15836,6 @@ msgstr "この名前は Paradev が予約しているため、ワークスペー
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradevは開発者のマシン上でローカルに動作します。コードやAIとの会話を当社が保存することはありません。また、Paradevは独立監査人によるSOC 2 Type II監査を完了しています。レポートのご請求やセキュリティ関連ドキュメントの確認は{trustHost}から行えます。"
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev はエージェントの活動、マージされた PR、モデルの推定コストをもとにスコアを算出します。例の数値を変えて、スコアの変化を確認しましょう。"
 
 msgid "Paradev Skills"
 msgstr "Paradev スキル"
@@ -20644,6 +20653,9 @@ msgstr "{branch} から新しいワークスペースを開始"
 msgid "Start a session"
 msgstr "セッションを開始"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "クラウドワークスペースでテストを開始。ノート PC を閉じても、戻ってきたときに差分を確認できます。"
+
 msgid "Start again"
 msgstr "やり直す"
 
@@ -22911,6 +22923,9 @@ msgstr "推移"
 msgid "Triage issues and failing CI"
 msgstr "Issueと失敗したCIの仕分け"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "毎朝の課題の振り分けや週次の変更履歴の下書き、レビュー依頼を受けた PR の確認をエージェントに任せられます。"
+
 msgid "Triage mail and draft replies"
 msgstr "メールの仕分けと返信の下書き"
 
@@ -22967,6 +22982,9 @@ msgstr "もう一度試すか、Paradev のトレイメニューからホスト�
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "もう一度お試しください。問題が続く場合はParadevを再読み込みしてください。"
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "この週の例でマージした PR 数を 2 倍にしてみましょう。モデルの利用総額が同じなら、マージ 1 件あたりの費用は半分になります。"
 
 msgid "Try early access features and previews."
 msgstr "早期アクセス機能とプレビューを試します。"
@@ -24115,6 +24133,9 @@ msgstr "毎週 {time}"
 
 msgid "Weekly limit reached"
 msgstr "週間の上限に達しました"
+
+msgid "Weekly model cost"
+msgstr "週あたりのモデル利用料"
 
 msgid "Weekly Opus limit reached"
 msgstr "Opus の週間上限に達しました"

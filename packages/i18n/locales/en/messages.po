@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · you are here"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> are recommended."
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "Ask to make changes, @mention files, run /commands"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Ask what your agents are up to, or tell one what to do next."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+
 msgid "Asked <0>{name}</0>"
 msgstr "Asked <0>{name}</0>"
 
@@ -4050,6 +4053,9 @@ msgstr "Build your own"
 
 msgid "Build your software factory"
 msgstr "Build your software factory"
+
+msgid "Building blocks for your factory"
+msgstr "Building blocks for your factory"
 
 msgid "Building the last piece of software"
 msgstr "Building the last piece of software"
@@ -8330,6 +8336,9 @@ msgstr "e.g. My cloud reviews"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Each attachment is at most {0} MB."
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
 
 msgid "Each in its own new tab"
 msgstr "Each in its own new tab"
@@ -12797,6 +12806,9 @@ msgstr "Merged"
 msgid "Merged by {0}"
 msgstr "Merged by {0}"
 
+msgid "Merged PRs"
+msgstr "Merged PRs"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Merged, but couldn't refresh PR state. Try again in a moment"
 
@@ -15824,9 +15836,6 @@ msgstr "Paradev reserves this name, so workspaces do not receive it. Delete it a
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
 
 msgid "Paradev Skills"
 msgstr "Paradev Skills"
@@ -20644,6 +20653,9 @@ msgstr "Start a new workspace from {branch}"
 msgid "Start a session"
 msgstr "Start a session"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+
 msgid "Start again"
 msgstr "Start again"
 
@@ -22911,6 +22923,9 @@ msgstr "Trend"
 msgid "Triage issues and failing CI"
 msgstr "Triage issues and failing CI"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+
 msgid "Triage mail and draft replies"
 msgstr "Triage mail and draft replies"
 
@@ -22967,6 +22982,9 @@ msgstr "Try again, or restart the host service from the Paradev tray menu."
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Try again. If the problem continues, reload Paradev."
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
 
 msgid "Try early access features and previews."
 msgstr "Try early access features and previews."
@@ -24115,6 +24133,9 @@ msgstr "Weekly at {time}"
 
 msgid "Weekly limit reached"
 msgstr "Weekly limit reached"
+
+msgid "Weekly model cost"
+msgstr "Weekly model cost"
 
 msgid "Weekly Opus limit reached"
 msgstr "Weekly Opus limit reached"

@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · bạn đang ở đây"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "Khuyến nghị dùng <0>Nerd Fonts</0>."
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>Biến các vấn đề thành pull request với Claude Code và Codex.</0> Chạy song song các tác nhân, xem xét thay đổi và quyết định nội dung phát hành."
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Chạy Claude Code và Codex song song.</0> Xem lại thay đổi và theo dõi chi phí cho mỗi pull request đã hợp nhất."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "Yêu cầu thay đổi, @nhắc đến tệp, chạy /commands"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Hỏi xem các agent đang làm gì, hoặc bảo một agent làm gì tiếp theo."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Yêu cầu tác nhân công bố kết quả. Đồng đội có thể bình luận trên trang và tác nhân có thể chỉnh sửa nội dung mà vẫn giữ nguyên liên kết."
+
 msgid "Asked <0>{name}</0>"
 msgstr "Đã hỏi <0>{name}</0>"
 
@@ -4050,6 +4053,9 @@ msgstr "Tự tạo plugin"
 
 msgid "Build your software factory"
 msgstr "Xây dựng nhà máy phần mềm của bạn"
+
+msgid "Building blocks for your factory"
+msgstr "Các khối cấu thành nhà máy phần mềm của bạn"
 
 msgid "Building the last piece of software"
 msgstr "Xây phần mềm cuối cùng"
@@ -8330,6 +8336,9 @@ msgstr "vd: Đánh giá cloud của tôi"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Mỗi tệp đính kèm tối đa {0} MB."
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Mỗi khối đại diện cho một PR đã hợp nhất. Chi phí ước tính áp dụng giá API cho tất cả các phiên, kể cả công việc chưa bao giờ được hợp nhất."
 
 msgid "Each in its own new tab"
 msgstr "Mỗi lệnh một tab mới"
@@ -12797,6 +12806,9 @@ msgstr "Đã merge"
 msgid "Merged by {0}"
 msgstr "Được merge bởi {0}"
 
+msgid "Merged PRs"
+msgstr "PR đã hợp nhất"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Đã merge, nhưng không làm mới được trạng thái PR. Hãy thử lại sau giây lát"
 
@@ -15824,9 +15836,6 @@ msgstr "Paradev dành riêng tên này nên các workspace không nhận đượ
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev chạy cục bộ trên máy của lập trình viên. Chúng tôi không lưu code hay hội thoại AI của bạn, và Paradev đã hoàn tất kiểm toán SOC 2 Type II với một đơn vị kiểm toán độc lập. Hãy yêu cầu báo cáo và xem tài liệu bảo mật tại {trustHost}."
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev chấm điểm dựa trên hoạt động của tác nhân, các PR đã hợp nhất và chi phí mô hình ước tính. Hãy điều chỉnh các giá trị mẫu để xem điểm thay đổi ra sao."
 
 msgid "Paradev Skills"
 msgstr "Skill Paradev"
@@ -20644,6 +20653,9 @@ msgstr "Bắt đầu workspace mới từ {branch}"
 msgid "Start a session"
 msgstr "Bắt đầu một phiên"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Chạy kiểm thử trong không gian làm việc trên đám mây. Gập máy tính lại rồi xem các thay đổi khi bạn quay lại."
+
 msgid "Start again"
 msgstr "Bắt đầu lại"
 
@@ -22911,6 +22923,9 @@ msgstr "Xu hướng"
 msgid "Triage issues and failing CI"
 msgstr "Phân loại issue và CI bị lỗi"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Phân loại vấn đề mỗi sáng, soạn nhật ký thay đổi hằng tuần hoặc để tác nhân đánh giá PR khi có người yêu cầu bạn xem xét."
+
 msgid "Triage mail and draft replies"
 msgstr "Phân loại thư và soạn nháp trả lời"
 
@@ -22967,6 +22982,9 @@ msgstr "Thử lại hoặc khởi động lại dịch vụ máy chủ từ menu
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Hãy thử lại. Nếu vẫn lỗi, tải lại Paradev."
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "Thử tăng gấp đôi số PR đã hợp nhất trong tuần mẫu này. Nếu mức chi cho mô hình không đổi, chi phí cho mỗi lần hợp nhất sẽ giảm một nửa."
 
 msgid "Try early access features and previews."
 msgstr "Dùng thử các tính năng và bản xem trước sớm."
@@ -24115,6 +24133,9 @@ msgstr "Hằng tuần lúc {time}"
 
 msgid "Weekly limit reached"
 msgstr "Đã đạt giới hạn hằng tuần"
+
+msgid "Weekly model cost"
+msgstr "Chi phí mô hình hằng tuần"
 
 msgid "Weekly Opus limit reached"
 msgstr "Đã đạt giới hạn hằng tuần của Opus"

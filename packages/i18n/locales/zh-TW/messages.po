@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · 你在這裡"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "推薦使用<0>Nerd Fonts</0>。"
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>用 Claude Code 和 Codex 將問題轉為提取要求。</0>平行執行多個代理程式、檢閱變更，再決定要發布哪些內容。"
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>並行執行 Claude Code 和 Codex。</0>審查變更，追蹤每個已合併 PR 的平均成本。"
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>對比</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "說明要做的修改，用@提及檔案，用/執行命令"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "問問代理程式在做什麼，或告訴它下一步該做什麼。"
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "請代理程式發布調查結果。團隊成員可以在頁面上留言，代理程式能直接修訂內容，連結保持不變。"
+
 msgid "Asked <0>{name}</0>"
 msgstr "已詢問 <0>{name}</0>"
 
@@ -4050,6 +4053,9 @@ msgstr "自己動手打造"
 
 msgid "Build your software factory"
 msgstr "打造你的軟體工廠"
+
+msgid "Building blocks for your factory"
+msgstr "打造軟體工廠的基礎模組"
 
 msgid "Building the last piece of software"
 msgstr "打造最後一款軟體"
@@ -8330,6 +8336,9 @@ msgstr "例如：我的雲端審閱"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "每個附件最大為{0} MB。"
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "每個色塊代表一個已合併的 PR。估算依 API 價格計算所有工作階段的費用，包括最後未合併的工作。"
 
 msgid "Each in its own new tab"
 msgstr "每條各佔一個新分頁"
@@ -12797,6 +12806,9 @@ msgstr "已合併"
 msgid "Merged by {0}"
 msgstr "由{0}合併"
 
+msgid "Merged PRs"
+msgstr "已合併的 PR"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "已合併，但無法重新整理PR狀態。請稍後重試"
 
@@ -15824,9 +15836,6 @@ msgstr "此名稱由 Paradev 保留，工作區不會收到它。請刪除它，
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev在你的開發者機器上本地執行。我們不儲存你的程式碼或AI對話，並且Paradev已通過獨立審計機構的SOC 2 Type II審計。可在{trustHost}索取報告並查閱我們的安全文件。"
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev 根據代理程式活動、已合併的 PR 和預估模型費用綜合評分。調整範例中的數值，看看哪些因素會影響評分。"
 
 msgid "Paradev Skills"
 msgstr "Paradev 技能"
@@ -20644,6 +20653,9 @@ msgstr "從 {branch} 建立新工作區"
 msgid "Start a session"
 msgstr "開始一個會話"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "在雲端工作區啟動測試。闔上筆電，回來後就能檢視程式碼差異。"
+
 msgid "Start again"
 msgstr "重新開始"
 
@@ -22911,6 +22923,9 @@ msgstr "趨勢"
 msgid "Triage issues and failing CI"
 msgstr "分類 issue 和失敗的 CI"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "每天早上分類問題、每週草擬更新日誌，或在收到審查要求時請代理程式審查 PR。"
+
 msgid "Triage mail and draft replies"
 msgstr "分類郵件並草擬回覆"
 
@@ -22967,6 +22982,9 @@ msgstr "請重試，或從 Paradev 系統匣選單重新啟動主機服務。"
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "請重試。如果問題持續，請重新載入Paradev。"
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "試著把範例中這週合併的 PR 數量加倍。模型總支出不變時，每次合併的平均成本就會減半。"
 
 msgid "Try early access features and previews."
 msgstr "試用搶先體驗功能和預覽版。"
@@ -24115,6 +24133,9 @@ msgstr "每週{time}"
 
 msgid "Weekly limit reached"
 msgstr "已達到每週上限"
+
+msgid "Weekly model cost"
+msgstr "每週模型費用"
 
 msgid "Weekly Opus limit reached"
 msgstr "已達到 Opus 每週上限"

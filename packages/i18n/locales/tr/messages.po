@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · buradasınız"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0> önerilir."
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>Claude Code ve Codex ile iş kayıtlarını pull request’lere dönüştürün.</0> Ajanları paralel çalıştırın, değişikliklerini inceleyin ve nelerin yayınlanacağına karar verin."
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Claude Code ve Codex’i paralel çalıştırın.</0> Değişiklikleri inceleyin ve birleştirilen pull request başına harcamanızı izleyin."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "Değişiklik isteyin, dosyaları @ ile anın, /komut çalıştırın"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Ajanlarının ne yaptığını sor ya da birine sırada ne yapacağını söyle."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Bulgularını yayımlamasını ajandan isteyin. Ekip arkadaşlarınız sayfaya yorum yapabilir ve ajan bağlantıyı değiştirmeden sayfayı güncelleyebilir."
+
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0> adlı Dev'e soruldu"
 
@@ -4050,6 +4053,9 @@ msgstr "Kendinizinkini oluşturun"
 
 msgid "Build your software factory"
 msgstr "Yazılım fabrikanızı kurun"
+
+msgid "Building blocks for your factory"
+msgstr "Yazılım fabrikanızın yapı taşları"
 
 msgid "Building the last piece of software"
 msgstr "Son yazılım parçasını inşa etmek"
@@ -8330,6 +8336,9 @@ msgstr "ör. Bulut incelemelerim"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Her ek en fazla {0} MB olabilir."
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Her blok birleştirilmiş bir PR’ı temsil eder. Tahmin, birleştirilmeyen çalışmalar dahil tüm oturumların API fiyatlarına dayanır."
 
 msgid "Each in its own new tab"
 msgstr "Her biri kendi yeni sekmesinde"
@@ -12797,6 +12806,9 @@ msgstr "Birleştirildi"
 msgid "Merged by {0}"
 msgstr "{0} birleştirdi"
 
+msgid "Merged PRs"
+msgstr "Birleştirilen PR’lar"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Birleştirildi, ancak PR durumu yenilenemedi. Birazdan yeniden deneyin"
 
@@ -15824,9 +15836,6 @@ msgstr "Paradev bu adı ayırır, bu yüzden çalışma alanları onu almaz. Sil
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev, geliştiricilerinizin makinelerinde yerel olarak çalışır. Kodunuzu veya AI konuşmalarınızı saklamayız ve Paradev, bağımsız bir denetçiyle SOC 2 Type II denetimini tamamlamıştır. Raporu talep edin ve güvenlik belgelerimizi {trustHost} adresinde inceleyin."
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev, ajan etkinliğini, birleştirilen PR’ları ve tahmini model maliyetini birlikte puanlar. Puanı nelerin etkilediğini görmek için örnekteki değerleri değiştirin."
 
 msgid "Paradev Skills"
 msgstr "Paradev Becerileri"
@@ -20644,6 +20653,9 @@ msgstr "{branch} dalından yeni bir çalışma alanı başlat"
 msgid "Start a session"
 msgstr "Bir oturum başlat"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Bulut çalışma alanında testleri başlatın. Dizüstü bilgisayarınızı kapatın ve döndüğünüzde değişiklikleri inceleyin."
+
 msgid "Start again"
 msgstr "Yeniden başla"
 
@@ -22911,6 +22923,9 @@ msgstr "Eğilim"
 msgid "Triage issues and failing CI"
 msgstr "Issue'ları ve başarısız CI'ı ayıklayın"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Her sabah sorunları sınıflandırın, haftalık değişiklik günlüğü taslağı hazırlayın veya sizden inceleme istendiğinde PR’ı bir ajana inceletin."
+
 msgid "Triage mail and draft replies"
 msgstr "E-postaları ayıklayın, yanıt taslağı hazırlayın"
 
@@ -22967,6 +22982,9 @@ msgstr "Tekrar deneyin veya sistem tepsisindeki Paradev menüsünden ana makine 
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Yeniden deneyin. Sorun sürerse Paradev'i yeniden yükleyin."
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "Bu örnek haftada birleştirilen PR sayısını iki katına çıkarın. Model harcaması aynı kalırsa birleştirme başına maliyet yarıya iner."
 
 msgid "Try early access features and previews."
 msgstr "Erken erişim özelliklerini ve önizlemeleri deneyin."
@@ -24115,6 +24133,9 @@ msgstr "Her hafta saat {time}"
 
 msgid "Weekly limit reached"
 msgstr "Haftalık sınıra ulaşıldı"
+
+msgid "Weekly model cost"
+msgstr "Haftalık model maliyeti"
 
 msgid "Weekly Opus limit reached"
 msgstr "Haftalık Opus sınırına ulaşıldı"

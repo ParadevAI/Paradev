@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · jste tady"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "Doporučujeme <0>Nerd Fonts</0>."
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>S Claude Code a Codexem proměníte úkoly v pull requesty.</0> Spouštějte agenty souběžně, kontrolujte jejich změny a rozhodujte, co vydáte."
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Spusťte Claude Code a Codex souběžně.</0> Zkontrolujte jejich změny a sledujte náklady na jeden sloučený pull request."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "Požádejte o změny, zmiňte soubory přes @, spouštějte /commands"
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Zeptej se, co dělají tvoji agenti, nebo jednomu řekni, co má dělat dál."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Požádejte agenta, aby zveřejnil svá zjištění. Kolegové mohou stránku komentovat a agent ji může upravit na stejném odkazu."
+
 msgid "Asked <0>{name}</0>"
 msgstr "Dotaz na <0>{name}</0> odeslán"
 
@@ -4050,6 +4053,9 @@ msgstr "Vytvořte vlastní"
 
 msgid "Build your software factory"
 msgstr "Vybudujte si vlastní továrnu na software"
+
+msgid "Building blocks for your factory"
+msgstr "Stavební bloky vaší továrny"
 
 msgid "Building the last piece of software"
 msgstr "Stavíme poslední kus softwaru"
@@ -8330,6 +8336,9 @@ msgstr "např. Moje cloudové kontroly"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Každá příloha může mít nejvýše {0} MB."
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Každý blok představuje jeden sloučený PR. Odhad vychází z cen API za všechny relace včetně práce, která se nikdy nesloučila."
 
 msgid "Each in its own new tab"
 msgstr "Každý ve vlastní nové kartě"
@@ -12797,6 +12806,9 @@ msgstr "Sloučeno"
 msgid "Merged by {0}"
 msgstr "Sloučil {0}"
 
+msgid "Merged PRs"
+msgstr "Sloučené PR"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Sloučeno, ale nepodařilo se obnovit stav PR. Zkuste to za chvíli znovu"
 
@@ -15824,9 +15836,6 @@ msgstr "Paradev si tento název vyhrazuje, takže ho workspacy nedostanou. Smaž
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev běží lokálně na počítačích vašich vývojářů. Neukládáme váš kód ani konverzace s AI a Paradev prošel auditem SOC 2 Type II u nezávislého auditora. Vyžádejte si zprávu a projděte si dokumentaci k bezpečnosti na {trustHost}."
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev hodnotí aktivitu agentů, sloučené PR a odhadované náklady na modely. Upravte hodnoty v příkladu a sledujte, jak se skóre mění."
 
 msgid "Paradev Skills"
 msgstr "Paradev Skills"
@@ -20644,6 +20653,9 @@ msgstr "Založit nový pracovní prostor z {branch}"
 msgid "Start a session"
 msgstr "Spustit relaci"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Spusťte testy v cloudovém pracovním prostoru. Zavřete notebook a po návratu si projděte změny."
+
 msgid "Start again"
 msgstr "Začít znovu"
 
@@ -22911,6 +22923,9 @@ msgstr "Trend"
 msgid "Triage issues and failing CI"
 msgstr "Třídění issues a padající CI"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Každé ráno roztřiďte úkoly, připravte týdenní přehled změn nebo nechte agenta zkontrolovat PR, když vás někdo požádá o revizi."
+
 msgid "Triage mail and draft replies"
 msgstr "Třídění pošty a návrhy odpovědí"
 
@@ -22967,6 +22982,9 @@ msgstr "Zkuste to znovu nebo restartujte službu hostitele z nabídky Paradev v 
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Zkuste to znovu. Pokud potíže přetrvávají, načtěte Paradev znovu."
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "V ukázkovém týdnu zdvojnásobte počet sloučených PR. Při stejných výdajích na modely klesnou náklady na jedno sloučení na polovinu."
 
 msgid "Try early access features and previews."
 msgstr "Vyzkoušejte funkce a náhledy v předstihu."
@@ -24115,6 +24133,9 @@ msgstr "Týdně v {time}"
 
 msgid "Weekly limit reached"
 msgstr "Dosažen týdenní limit"
+
+msgid "Weekly model cost"
+msgstr "Týdenní náklady na modely"
 
 msgid "Weekly Opus limit reached"
 msgstr "Dosažen týdenní limit Opus"

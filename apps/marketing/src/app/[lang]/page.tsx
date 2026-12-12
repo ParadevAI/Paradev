@@ -7,6 +7,7 @@ import {
 	HomeWebPageJsonLd,
 	ServiceJsonLd,
 } from "@/components/JsonLd";
+import { BuildingBlocks } from "./components/BuildingBlocks";
 import { FAQ_ITEMS, FAQSection } from "./components/FAQSection";
 import { FactoryScore } from "./components/FactoryScore";
 import { FeaturesSection } from "./components/FeaturesSection";
@@ -45,6 +46,7 @@ export default async function Home() {
 			<HowItWorksSection />
 			<FactoryScore />
 			<FeaturesSection />
+			<BuildingBlocks />
 			<MobileSection />
 			<WallOfLoveSection />
 			<SecuritySection />

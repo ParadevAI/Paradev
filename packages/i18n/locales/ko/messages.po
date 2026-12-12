@@ -1735,8 +1735,8 @@ msgstr "<0>F3</0> · 현재 위치"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "<0>Nerd Fonts</0>를 권장합니다."
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>Claude Code와 Codex로 이슈를 풀 리퀘스트로 전환하세요.</0> 에이전트를 병렬로 실행하고 변경 사항을 검토한 후 무엇을 출시할지 결정하세요."
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Claude Code와 Codex를 병렬로 실행하세요.</0> 변경 사항을 검토하고 병합한 풀 리퀘스트당 비용을 추적하세요."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3386,6 +3386,9 @@ msgstr "변경을 요청하고, @로 파일을 멘션하고, /명령을 실행�
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "에이전트가 무엇을 하고 있는지 물어보거나, 다음에 할 일을 지시하세요."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "에이전트에게 조사 결과를 게시해 달라고 요청하세요. 팀원이 페이지에 댓글을 달면 에이전트가 링크를 유지한 채 내용을 수정할 수 있습니다."
+
 msgid "Asked <0>{name}</0>"
 msgstr "<0>{name}</0>에게 질문함"
 
@@ -4050,6 +4053,9 @@ msgstr "직접 만들기"
 
 msgid "Build your software factory"
 msgstr "나만의 소프트웨어 공장 만들기"
+
+msgid "Building blocks for your factory"
+msgstr "소프트웨어 팩토리의 구성 요소"
 
 msgid "Building the last piece of software"
 msgstr "마지막 소프트웨어를 만듭니다"
@@ -8330,6 +8336,9 @@ msgstr "예: 내 클라우드 리뷰"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "첨부 파일은 각각 최대 {0} MB입니다."
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "각 블록은 병합된 PR 하나를 나타냅니다. 병합되지 않은 작업을 포함한 모든 세션에 API 요금을 적용해 비용을 추산합니다."
 
 msgid "Each in its own new tab"
 msgstr "각각 새 탭에서"
@@ -12797,6 +12806,9 @@ msgstr "머지됨"
 msgid "Merged by {0}"
 msgstr "{0}이(가) 머지함"
 
+msgid "Merged PRs"
+msgstr "병합된 PR"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "머지했지만 PR 상태를 새로 고치지 못했습니다. 잠시 후 다시 시도하세요"
 
@@ -15824,9 +15836,6 @@ msgstr "Paradev가 예약한 이름이라 워크스페이스에 전달되지 않
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev는 개발자의 로컬 머신에서 실행됩니다. 코드나 AI 대화를 저장하지 않으며, 독립 감사인과 함께 SOC 2 Type II 감사를 완료했습니다. {trustHost}에서 보고서를 요청하고 보안 문서를 확인하세요."
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev는 에이전트 활동, 병합된 PR, 예상 모델 비용을 종합해 점수를 계산합니다. 예시의 값을 조정해 점수가 어떻게 달라지는지 확인하세요."
 
 msgid "Paradev Skills"
 msgstr "Paradev 스킬"
@@ -20644,6 +20653,9 @@ msgstr "{branch}에서 새 워크스페이스 시작"
 msgid "Start a session"
 msgstr "세션 시작"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "클라우드 워크스페이스에서 테스트를 시작하세요. 노트북을 닫았다가 돌아와서 변경 사항을 검토할 수 있습니다."
+
 msgid "Start again"
 msgstr "다시 시작"
 
@@ -22911,6 +22923,9 @@ msgstr "추이"
 msgid "Triage issues and failing CI"
 msgstr "이슈와 실패한 CI 분류"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "매일 아침 이슈를 분류하고, 주간 변경 기록 초안을 작성하거나, 리뷰 요청을 받은 PR을 에이전트에게 검토시켜 보세요."
+
 msgid "Triage mail and draft replies"
 msgstr "메일 분류 및 답장 초안 작성"
 
@@ -22967,6 +22982,9 @@ msgstr "다시 시도하거나 Paradev 트레이 메뉴에서 호스트 서비�
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "다시 시도하세요. 문제가 계속되면 Paradev를 다시 불러오세요."
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "이 예시 주간에 병합된 PR 수를 두 배로 늘려 보세요. 모델 사용 비용이 같다면 병합당 비용은 절반이 됩니다."
 
 msgid "Try early access features and previews."
 msgstr "얼리 액세스 기능과 미리보기를 사용해 보세요."
@@ -24115,6 +24133,9 @@ msgstr "매주 {time}"
 
 msgid "Weekly limit reached"
 msgstr "주간 한도에 도달했습니다"
+
+msgid "Weekly model cost"
+msgstr "주간 모델 비용"
 
 msgid "Weekly Opus limit reached"
 msgstr "Opus 주간 한도에 도달했습니다"

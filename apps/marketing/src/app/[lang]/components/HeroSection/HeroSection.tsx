@@ -29,9 +29,18 @@ export function HeroSection() {
 
 	return (
 		<>
-			<section className="pt-16 md:pt-[5.5rem]">
+			<section className="pt-14 md:pt-[4.75rem]">
 				<div className="mx-auto grid max-w-7xl items-start gap-x-14 gap-y-5 px-5 sm:px-8 lg:grid-cols-[1fr_32%] lg:gap-y-6">
-					<p className="col-span-full text-sm text-muted-foreground tracking-[-0.01em]">
+					<p className="col-span-full flex items-center gap-2.5 text-sm text-muted-foreground tracking-[-0.01em]">
+						<span
+							aria-hidden
+							className="grid size-[17px] shrink-0 grid-cols-2 gap-px"
+						>
+							<span className="rounded-[2px] bg-sun" />
+							<span className="rounded-[1px] bg-cobalt [mask:conic-gradient(black_0_0)_0_0/43%_43%_space]" />
+							<span className="rounded-[2px] bg-[#fd8831]" />
+							<span className="rounded-[2px] bg-[#6ac956]" />
+						</span>
 						<Trans>Open-source agent orchestration</Trans>
 					</p>
 					<h1 className="text-balance text-[clamp(min(10.5vw,3rem),4.8vw,4rem)] max-w-[15ch] leading-[1.015] font-normal tracking-[-0.05em] [overflow-wrap:anywhere]">
@@ -43,10 +52,10 @@ export function HeroSection() {
 					>
 						<Trans>
 							<span className="text-foreground">
-								Turn issues into pull requests with Claude Code and Codex.
+								Run Claude Code and Codex in parallel.
 							</span>{" "}
-							Run agents in parallel, review their changes, and decide what
-							ships.
+							Review their changes and track how much you spend per merged pull
+							request.
 						</Trans>
 					</p>
 					<div className="col-span-full flex flex-wrap items-center gap-2 sm:mt-2">

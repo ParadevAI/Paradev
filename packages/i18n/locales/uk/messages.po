@@ -1729,8 +1729,8 @@ msgstr "<0>F3</0> · ви тут"
 msgid "<0>Nerd Fonts</0> are recommended."
 msgstr "Рекомендовано <0>Nerd Fonts</0>."
 
-msgid "<0>Turn issues into pull requests with Claude Code and Codex.</0> Run agents in parallel, review their changes, and decide what ships."
-msgstr "<0>Перетворюйте тікети на пул-реквести за допомогою Claude Code і Codex.</0> Запускайте агентів паралельно, перевіряйте зміни й вирішуйте, що ввійде до релізу."
+msgid "<0>Run Claude Code and Codex in parallel.</0> Review their changes and track how much you spend per merged pull request."
+msgstr "<0>Запускайте Claude Code і Codex паралельно.</0> Переглядайте зміни й відстежуйте витрати на кожен злитий пул-реквест."
 
 msgid "<0>vs</0> <1/>"
 msgstr "<0>vs</0> <1/>"
@@ -3380,6 +3380,9 @@ msgstr "Попросіть внести зміни, @згадайте файли
 msgid "Ask what your agents are up to, or tell one what to do next."
 msgstr "Запитайте, чим зайняті ваші агенти, або скажіть одному з них, що робити далі."
 
+msgid "Ask your agent to publish its findings. Teammates can comment on the page and the agent can revise it at the same link."
+msgstr "Попросіть агента опублікувати висновки. Колеги можуть коментувати сторінку, а агент — оновлювати її за тим самим посиланням."
+
 msgid "Asked <0>{name}</0>"
 msgstr "Запитав у <0>{name}</0>"
 
@@ -4044,6 +4047,9 @@ msgstr "Створіть свій"
 
 msgid "Build your software factory"
 msgstr "Створіть власну фабрику ПЗ"
+
+msgid "Building blocks for your factory"
+msgstr "Складові вашої фабрики ПЗ"
 
 msgid "Building the last piece of software"
 msgstr "Створюємо останню програму"
@@ -8324,6 +8330,9 @@ msgstr "наприклад, Мої хмарні рев'ю"
 #. placeholder {0}: formatNumber(MAX_ATTACHMENT_BYTES / 1024 / 1024)
 msgid "Each attachment is at most {0} MB."
 msgstr "Розмір кожного вкладення не перевищує {0} МБ."
+
+msgid "Each block represents one merged PR. The estimate uses API prices for all sessions, including work that never merged."
+msgstr "Кожен блок позначає один злитий PR. Оцінка враховує тарифи API для всіх сеансів, навіть якщо їхні зміни не було злито."
 
 msgid "Each in its own new tab"
 msgstr "Кожне у власній новій вкладці"
@@ -12791,6 +12800,9 @@ msgstr "Злито"
 msgid "Merged by {0}"
 msgstr "Злито користувачем {0}"
 
+msgid "Merged PRs"
+msgstr "Злиті PR"
+
 msgid "Merged, but couldn't refresh PR state. Try again in a moment"
 msgstr "Злито, але не вдалося оновити стан PR. Спробуйте ще раз за мить"
 
@@ -15818,9 +15830,6 @@ msgstr "Paradev резервує цю назву, тому робочі прос
 
 msgid "Paradev runs locally on your developers' machines. We don't store your code or AI conversations, and Paradev has completed a SOC 2 Type II audit with an independent auditor. Request the report and review our security documentation at {trustHost}."
 msgstr "Paradev працює локально на комп'ютерах ваших розробників. Ми не зберігаємо ваш код або розмови з ШІ, а Paradev пройшов аудит SOC 2 Type II у незалежного аудитора. Запросіть звіт і перегляньте нашу документацію з безпеки на {trustHost}."
-
-msgid "Paradev scores agent activity alongside merged PRs and estimated model cost. Adjust the example to see what moves the score."
-msgstr "Paradev враховує активність агентів, злиті PR і орієнтовну вартість роботи моделей. Змініть значення в прикладі й подивіться, як це впливає на оцінку."
 
 msgid "Paradev Skills"
 msgstr "Навички Paradev"
@@ -20638,6 +20647,9 @@ msgstr "Створити новий робочий простір з {branch}"
 msgid "Start a session"
 msgstr "Почати сеанс"
 
+msgid "Start a test run in a cloud workspace. Close your laptop and come back to a diff you can review."
+msgstr "Запустіть тести в хмарному робочому просторі. Закрийте ноутбук і перегляньте зміни, коли повернетеся."
+
 msgid "Start again"
 msgstr "Почати знову"
 
@@ -22905,6 +22917,9 @@ msgstr "Динаміка"
 msgid "Triage issues and failing CI"
 msgstr "Розбір issues і збоїв CI"
 
+msgid "Triage issues every morning, draft a weekly changelog, or have an agent review a PR when someone requests your review."
+msgstr "Щоранку сортуйте завдання, готуйте щотижневу чернетку журналу змін або доручайте агенту перевірку PR, коли вас просять про рев’ю."
+
 msgid "Triage mail and draft replies"
 msgstr "Розбір пошти й чернетки відповідей"
 
@@ -22961,6 +22976,9 @@ msgstr "Спробуйте ще раз або перезапустіть слу�
 
 msgid "Try again. If the problem continues, reload Paradev."
 msgstr "Спробуйте ще раз. Якщо проблема не зникає, перезавантажте Paradev."
+
+msgid "Try doubling the number of merged PRs in this example week. With the same model spend, the cost per merge drops by half."
+msgstr "Подвойте кількість злитих PR у цьому прикладі за тиждень. За однакових витрат на моделі вартість одного злиття зменшиться вдвічі."
 
 msgid "Try early access features and previews."
 msgstr "Спробуйте функції раннього доступу та попередні версії."
@@ -24109,6 +24127,9 @@ msgstr "Щотижня о {time}"
 
 msgid "Weekly limit reached"
 msgstr "Досягнуто тижневого ліміту"
+
+msgid "Weekly model cost"
+msgstr "Витрати на моделі за тиждень"
 
 msgid "Weekly Opus limit reached"
 msgstr "Досягнуто тижневого ліміту Opus"
