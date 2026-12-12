@@ -155,10 +155,10 @@ async function addressSandbox(
 	try {
 		if (mode === "address") {
 			const described = await describeSandbox(row.providerSandboxId);
-			const { expiresAt, sessionId } = described;
+			const { expiresAt, sessionId, starting } = described;
 			if (expiresAt) {
 				await recordSandboxAwake(row.id, { expiresAt, sessionId });
-			} else {
+			} else if (!starting) {
 				await recordStopSeen(row, {
 					sessionId: sessionId ?? row.sandboxSessionId,
 				});

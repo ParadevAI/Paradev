@@ -699,6 +699,7 @@ export async function applyClaimInPlace(args: {
 export async function describeSandbox(providerSandboxId: string): Promise<{
 	hostTarget: string;
 	running: boolean;
+	starting: boolean;
 	vcpus: number | undefined;
 	/** When the running session ends unless extended; null when stopped. */
 	expiresAt: Date | null;
@@ -711,6 +712,7 @@ export async function describeSandbox(providerSandboxId: string): Promise<{
 		return {
 			hostTarget: sandbox.domain(HOST_SERVICE_PORT),
 			running,
+			starting: sandbox.status === "pending",
 			// `sandbox.vcpus` is the configured size, which a running session does not pick up.
 			vcpus: running ? sandbox.currentSession().vcpus : sandbox.vcpus,
 			expiresAt: running ? (sandbox.expiresAt ?? null) : null,
@@ -1707,6 +1709,7 @@ export interface ActiveWorkspaceSandbox {
 	/** When the running session ends unless extended; null when it is not running. */
 	expiresAt: Date | null;
 	sessionId: string | null;
+	starting: boolean;
 }
 
 export async function listActiveWorkspaceSandboxes(
@@ -1733,6 +1736,7 @@ export async function listActiveWorkspaceSandboxes(
 						? new Date(sandbox.expiresAt)
 						: null,
 				sessionId: sandbox.currentSessionId ?? null,
+				starting: sandbox.status === "pending",
 			});
 		}
 	}

@@ -23,6 +23,8 @@ import {
 } from "./sandbox-sleep";
 
 const WATCH_AFTER_IDLE_STOP_MS = 5_000;
+// Past this a session still starting is left to the reconcile.
+const MAX_STARTING_WAIT_MS = 2 * 60 * 1000;
 // The meter adopts only boxes this listing returns: keep it at least its ADOPT_LOOKBACK_MS.
 const LISTING_LOOKBACK_MS = 2 * 60 * 60 * 1000;
 
@@ -124,7 +126,8 @@ function queueWatch(cloudWorkspaceId: string, expiresAt: Date): Promise<void> {
 
 /**
  * The asleep record of an idle stop loses to a wake that resumed the box, and
- * that wake can fail before it records: one more watch then finds the box.
+ * that wake can fail before it records: one more watch then finds the box,
+ * and watches again while its session is still starting.
  */
 function queueConfirmWatch(cloudWorkspaceId: string): Promise<void> {
 	return publishWatch(
@@ -199,6 +202,12 @@ export async function watchSandboxExpiry({
 		await queueWatch(cloudWorkspaceId, live.expiresAt);
 		return "rewatched";
 	}
+	if (live?.starting) {
+		const waited = Date.now() - row.sandboxExpiresAt.getTime();
+		if (waited > MAX_STARTING_WAIT_MS) return "skipped";
+		await queueConfirmWatch(cloudWorkspaceId);
+		return "rewatched";
+	}
 	if (live?.running) {
 		throw new Error(
 			`${row.providerSandboxId} is still running past its idle stop`,
@@ -242,11 +251,11 @@ export async function syncSandboxExpiries(
 	for (const row of rows) {
 		const listed = liveByName.get(row.providerSandboxId);
 		if (!listed) continue;
-		const { expiresAt, sessionId } = listed;
+		const { expiresAt, sessionId, starting } = listed;
 		if (expiresAt && expiresAt.getTime() > now) {
 			await recordSandboxAwake(row.id, { expiresAt, sessionId });
 			await queueWatch(row.id, expiresAt);
-		} else if (sessionId) {
+		} else if (sessionId && !starting) {
 			await recordStopSeen(row, { sessionId });
 		}
 	}

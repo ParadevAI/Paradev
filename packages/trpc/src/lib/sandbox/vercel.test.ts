@@ -1300,11 +1300,17 @@ describe("a running drive-layout box whose host does not answer", () => {
 describe("listActiveWorkspaceSandboxes", () => {
 	test("finds older resumed workspaces when tag-filtered lists use creation order", async () => {
 		expect(await listActiveWorkspaceSandboxes(NOW - 4 * HOUR)).toEqual([
-			{ name: "recently-stopped", expiresAt: null, sessionId: null },
+			{
+				name: "recently-stopped",
+				expiresAt: null,
+				sessionId: null,
+				starting: false,
+			},
 			{
 				name: "resumed-workspace",
 				expiresAt: new Date(NOW + HOUR),
 				sessionId: "session_resumed",
+				starting: false,
 			},
 		]);
 		expect(listOptions).toMatchObject({
