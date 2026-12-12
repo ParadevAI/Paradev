@@ -1,5 +1,5 @@
 import type { UserContent } from "@superset/chat/protocol";
-import { joinDrafts } from "../../../utils/joinDrafts";
+import { joinDrafts } from "../../../../utils/joinDrafts";
 
 /** The text typed into a chat whose start failed, added after any draft already waiting. */
 export function draftAfterFailedStart(
