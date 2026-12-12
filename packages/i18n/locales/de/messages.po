@@ -6226,6 +6226,9 @@ msgstr "Verzeichnis konnte nicht gelistet werden"
 msgid "Could not load agents from {0}"
 msgstr "Agenten von {0} konnten nicht geladen werden"
 
+msgid "Could not load API keys."
+msgstr "API-Schlüssel konnten nicht geladen werden."
+
 msgid "Could not load billing."
 msgstr "Abrechnung konnte nicht geladen werden."
 
@@ -6238,6 +6241,9 @@ msgstr "Umgebungen konnten nicht geladen werden."
 msgid "Could not load image"
 msgstr "Bild konnte nicht geladen werden"
 
+msgid "Could not load invitations."
+msgstr "Einladungen konnten nicht geladen werden."
+
 msgid "Could not load members."
 msgstr "Mitglieder konnten nicht geladen werden."
 
@@ -6249,6 +6255,9 @@ msgstr "Plugins konnten nicht geladen werden. Prüfe deine Verbindung und versuc
 
 msgid "Could not load presets from the host"
 msgstr "Presets konnten nicht vom Host geladen werden"
+
+msgid "Could not load teams."
+msgstr "Teams konnten nicht geladen werden."
 
 msgid "Could not load this diff"
 msgstr "Dieser Diff konnte nicht geladen werden"
