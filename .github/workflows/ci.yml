@@ -427,7 +427,7 @@ jobs:
           }
           await dbWs.$client.end();
           PROBE
-          bun --preload ./test/setup-env.ts probe.ts
+          bun probe.ts
 
       - name: Database integration
         working-directory: packages/trpc
