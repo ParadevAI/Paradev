@@ -169,6 +169,7 @@ import { takeChatOpen } from "../utils/chatOpenStart";
 import {
 	chatStart,
 	releaseChatStart,
+	runningLaunch,
 	startOutlived,
 } from "../utils/chatStarts";
 import { joinDrafts } from "../utils/joinDrafts";
@@ -1193,6 +1194,9 @@ export function WorkspaceScreen() {
 		const terminalId = params.fresh;
 		const started = terminalId ? chatStart(terminalId) : null;
 		if (!terminalId || !started) return;
+		const launch = runningLaunch(terminalId);
+		if (id && launch)
+			useLastSessionTabStore.getState().setLaunchTab(id, launch);
 		let live = true;
 		started.then(
 			(sessionId) => live && freshStarted(terminalId, sessionId),
@@ -1202,7 +1206,7 @@ export function WorkspaceScreen() {
 			live = false;
 			releaseChatStart(terminalId);
 		};
-	}, [params.fresh]);
+	}, [params.fresh, id]);
 	const storedLaunch = useLastSessionTabStore((state) =>
 		id ? state.launchByWorkspace[id] : undefined,
 	);
