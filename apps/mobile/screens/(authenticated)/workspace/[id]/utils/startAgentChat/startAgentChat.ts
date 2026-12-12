@@ -43,14 +43,13 @@ export function startAgentChat({
 	return launch.launchId;
 }
 
-/** Starts a saved launch's chat; a launch left mid-start runs again under the same ids, as desktop's pane creates its chat again. */
+/** Starts a saved launch's chat; the screen that opens it saves it as the tab. A launch left mid-start runs again under the same ids, as desktop's pane creates its chat again. */
 export function startStoredLaunch(
 	launch: StoredLaunch,
 	{ workspaceId, boxUrl, unreachable, onFailed }: LaunchTarget,
 ): void {
 	const { launchId } = launch;
 	const tabs = useLastSessionTabStore.getState();
-	tabs.setLaunchTab(workspaceId, launch);
 	void startChat(
 		launchId,
 		() => {
@@ -67,7 +66,7 @@ export function startStoredLaunch(
 				})
 				.then((created) => created.sessionId);
 		},
-		{ startedAt: launch.startedAt },
+		{ startedAt: launch.startedAt, launch },
 	).then(
 		(sessionId) => {
 			tabs.launchSettled(workspaceId, launchId, sessionId);

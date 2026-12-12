@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
+import type { StoredLaunch } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import {
 	CHAT_START_LIMIT_MS,
 	chatStart,
 	releaseChatStart,
+	runningLaunch,
 	startChat,
 	startOutlived,
 } from "./chatStarts";
@@ -90,4 +92,22 @@ test("a start its screen leaves keeps running, and is forgotten once it settles"
 test("a launch left mid-start fails on reopen once its limit has passed since the first tap", () => {
 	expect(startOutlived(1_000, 1_000 + CHAT_START_LIMIT_MS - 1)).toBe(false);
 	expect(startOutlived(1_000, 1_000 + CHAT_START_LIMIT_MS)).toBe(true);
+});
+
+test("a launch that answers before its screen saves the tab is no longer running", async () => {
+	const launch = { launchId: "terminal-5" } as StoredLaunch;
+	let answer = (_sessionId: string) => {};
+	const started = startChat(
+		"terminal-5",
+		() =>
+			new Promise<string>((resolve) => {
+				answer = resolve;
+			}),
+		{ launch },
+	);
+	expect(runningLaunch("terminal-5")).toBe(launch);
+	answer("session-5");
+	await started;
+	expect(runningLaunch("terminal-5")).toBeNull();
+	releaseChatStart("terminal-5");
 });
