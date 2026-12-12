@@ -382,14 +382,13 @@ async function releaseLock(
 	}
 }
 
-/** The session another boot holds, when that is why this boot was released. */
 export async function attachBootSession(args: {
 	bootId: string;
 	providerSandboxId: string;
-}): Promise<string | null> {
+}): Promise<void> {
 	const found = await findSandboxSession(args.providerSandboxId, null);
 	const session = found?.session;
-	if (!session) return null;
+	if (!session) return;
 	const attached = await db
 		.update(cloudWorkspaceBoots)
 		.set({
@@ -412,14 +411,13 @@ export async function attachBootSession(args: {
 			if (isUniqueViolation(error)) return [];
 			throw error;
 		});
-	if (attached.length > 0) return null;
+	if (attached.length > 0) return;
 	const [current] = await db
 		.select({ vercelSessionId: cloudWorkspaceBoots.vercelSessionId })
 		.from(cloudWorkspaceBoots)
 		.where(eq(cloudWorkspaceBoots.id, args.bootId));
-	if (current?.vercelSessionId === session.id) return null;
+	if (current?.vercelSessionId === session.id) return;
 	await releaseBoot(args.bootId, "session_taken");
-	return session.id;
 }
 
 function bootTags(
