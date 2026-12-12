@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { StoryCloudTrpcProvider } from "renderer/lib/storybook/StoryCloudTrpcProvider";
 import { expect, within } from "storybook/test";
+import { SETTING_ITEM_ID } from "../../../utils/settings-search";
 import { PendingInvitations } from "./PendingInvitations";
 
 const INVITER = {
@@ -47,6 +48,9 @@ async function expectNotCut(element: HTMLElement) {
 
 const meta = {
 	component: PendingInvitations,
+	args: {
+		visibleItems: [SETTING_ITEM_ID.ORGANIZATION_MEMBERS_PENDING_INVITATIONS],
+	},
 	decorators: [(Story) => <div className="max-w-4xl">{Story()}</div>],
 } satisfies Meta<typeof PendingInvitations>;
 
