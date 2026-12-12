@@ -3707,6 +3707,13 @@
 					"required": false
 				},
 				{
+					"name": "mode",
+					"aliases": [],
+					"type": "string",
+					"required": false,
+					"enum": ["queue", "steer"]
+				},
+				{
 					"name": "prompt",
 					"aliases": [],
 					"type": "string",
