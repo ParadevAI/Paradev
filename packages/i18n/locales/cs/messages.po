@@ -1895,9 +1895,6 @@ msgstr "Cloudová automatizace potřebuje prostředí nebo cloudový pracovní p
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Pokyny cloudové automatizace mohou mít nejvýše {max} znaků"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "Oblak z kostek zalévá rašící agenty mezi dvěma vodopády, které tečou v kruhu."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Cloudový workspace nemůže volat {path}. Spusť to z klienta, kde jsi přihlášený."
@@ -1925,9 +1922,6 @@ msgstr "Soustředěné likvidování pádů, zaseknutí a selhání při opětov
 
 msgid "A friend or colleague"
 msgstr "Přítel nebo kolega"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "Zahradník zalévá klíčící agenty mezi dvěma vodopády, které se stáčejí zpět ke svému prameni."
 
 msgid "A gateway is signed in with an API key."
 msgstr "Brána se přihlašuje pomocí API klíče."
@@ -8934,9 +8928,6 @@ msgstr "Brána F4 · {F4_GATE_SHARE} %"
 msgid "F4 gate crossed"
 msgstr "Brána F4 překročena"
 
-msgid "Factory"
-msgstr "Továrna"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "Financování"
 
 msgid "Future home for reusable agent configs."
 msgstr "Budoucí domov pro znovupoužitelné konfigurace agentů."
-
-msgid "Garden"
-msgstr "Zahrada"
 
 msgid "Gates"
 msgstr "Brány"

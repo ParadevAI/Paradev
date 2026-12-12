@@ -1895,9 +1895,6 @@ msgstr "雲端自動化需要一個環境或一個雲端工作區"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "雲端自動化的指示最多 {max} 個字元"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "一朵積木雲在兩道循環流動的瀑布之間，為剛發芽的代理程式澆水。"
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "雲端工作區無法呼叫 {path}。請在你已登入的用戶端中執行。"
@@ -1925,9 +1922,6 @@ msgstr "集中清理全應用的崩潰、卡死和重連失敗。"
 
 msgid "A friend or colleague"
 msgstr "朋友或同事"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "園丁在兩道循環流動的瀑布之間，為剛發芽的代理程式澆水。"
 
 msgid "A gateway is signed in with an API key."
 msgstr "閘道使用 API 金鑰登入。"
@@ -8934,9 +8928,6 @@ msgstr "F4關卡 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "已越過F4關卡"
 
-msgid "Factory"
-msgstr "工廠"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "融資"
 
 msgid "Future home for reusable agent configs."
 msgstr "可複用代理程式配置的未來歸處。"
-
-msgid "Garden"
-msgstr "花園"
 
 msgid "Gates"
 msgstr "關卡"

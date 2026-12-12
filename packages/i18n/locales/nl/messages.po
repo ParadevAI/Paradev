@@ -1895,9 +1895,6 @@ msgstr "Een cloudautomatisering heeft een omgeving of een cloudwerkruimte nodig"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "De instructies van een cloudautomatisering mogen maximaal {max} tekens bevatten"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "Een wolk van blokken geeft ontkiemende agents water tussen twee watervallen die in een lus stromen."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Een cloud-workspace kan {path} niet aanroepen. Doe dit vanuit een client waarop je bent ingelogd."
@@ -1925,9 +1922,6 @@ msgstr "Een gerichte opruiming van crashes, vastlopers en mislukte herverbinding
 
 msgid "A friend or colleague"
 msgstr "Een vriend of collega"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "Een tuinier geeft ontkiemende agents water tussen twee watervallen die in een kringloop stromen."
 
 msgid "A gateway is signed in with an API key."
 msgstr "Een gateway meldt zich aan met een API-sleutel."
@@ -8934,9 +8928,6 @@ msgstr "F4-drempel · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "F4-drempel gepasseerd"
 
-msgid "Factory"
-msgstr "Fabriek"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "Financiering"
 
 msgid "Future home for reusable agent configs."
 msgstr "Toekomstige plek voor herbruikbare agentconfiguraties."
-
-msgid "Garden"
-msgstr "Tuin"
 
 msgid "Gates"
 msgstr "Drempels"

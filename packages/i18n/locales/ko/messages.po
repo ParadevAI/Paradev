@@ -1895,9 +1895,6 @@ msgstr "클라우드 자동화에는 환경 또는 클라우드 워크스페이�
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "클라우드 자동화의 지침은 최대 {max}자까지 입력할 수 있습니다"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "블록으로 만든 구름이 물이 순환하는 두 폭포 사이에서 새싹을 틔운 에이전트에게 물을 줍니다."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "클라우드 워크스페이스에서는 {path}를 호출할 수 없습니다. 로그인한 클라이언트에서 실행하세요."
@@ -1925,9 +1922,6 @@ msgstr "앱 전반의 크래시, 멈춤, 재연결 실패를 집중적으로 줄
 
 msgid "A friend or colleague"
 msgstr "친구 또는 동료"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "물이 순환하는 두 폭포 사이에서 정원사가 새싹이 돋은 에이전트에게 물을 줍니다."
 
 msgid "A gateway is signed in with an API key."
 msgstr "게이트웨이는 API 키로 로그인합니다."
@@ -8934,9 +8928,6 @@ msgstr "F4 관문 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "통과한 F4 관문"
 
-msgid "Factory"
-msgstr "공장"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "투자 유치"
 
 msgid "Future home for reusable agent configs."
 msgstr "재사용 가능한 에이전트 설정이 앞으로 들어올 자리입니다."
-
-msgid "Garden"
-msgstr "정원"
 
 msgid "Gates"
 msgstr "관문"

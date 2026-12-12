@@ -1895,9 +1895,6 @@ msgstr "云端自动化需要一个环境或一个云端工作区"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "云端自动化的指令最多 {max} 个字符"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "一朵积木云在两道循环流淌的瀑布之间，给刚发芽的智能体浇水。"
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "云端工作区无法调用 {path}。请在你已登录的客户端中执行。"
@@ -1925,9 +1922,6 @@ msgstr "集中清理全应用的崩溃、卡死和重连失败。"
 
 msgid "A friend or colleague"
 msgstr "朋友或同事"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "园丁在两道循环流淌的瀑布之间，给刚发芽的智能体浇水。"
 
 msgid "A gateway is signed in with an API key."
 msgstr "网关使用 API 密钥登录。"
@@ -8934,9 +8928,6 @@ msgstr "F4关卡 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "已越过F4关卡"
 
-msgid "Factory"
-msgstr "工厂"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "融资"
 
 msgid "Future home for reusable agent configs."
 msgstr "可复用智能体配置的未来归处。"
-
-msgid "Garden"
-msgstr "花园"
 
 msgid "Gates"
 msgstr "关卡"

@@ -1,21 +1,14 @@
 .clamp {
+	position: absolute;
 	top: calc(136 / 460 * 100%);
 	left: calc(780 / 1600 * 100%);
 	width: calc(128 / 1600 * 100%);
-}
-
-.rain {
-	top: calc(132 / 460 * 100%);
-	left: calc(764 / 1600 * 100%);
-	width: calc(152 / 1600 * 100%);
+	height: auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {
 	.clamp {
 		animation: assemble 4.8s cubic-bezier(0.45, 0, 0.26, 1);
-	}
-	.rain {
-		animation: water 1.15s linear 4;
 	}
 }
 
@@ -29,20 +22,5 @@
 	47%,
 	66% {
 		transform: translateY(32%);
-	}
-}
-
-@keyframes water {
-	0% {
-		transform: translateY(-12%);
-		opacity: 0.3;
-	}
-	24%,
-	69% {
-		opacity: 1;
-	}
-	100% {
-		transform: translateY(12%);
-		opacity: 0.3;
 	}
 }

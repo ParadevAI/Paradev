@@ -1895,9 +1895,6 @@ msgstr "A cloud automation needs an environment or a cloud workspace"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "A cloud automation's instructions can be at most {max} characters"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "A cloud of blocks waters sprouting agents between two looping waterfalls."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "A cloud workspace cannot call {path}. Run this from a client you are signed into."
@@ -1925,9 +1922,6 @@ msgstr "A focused burn-down of crashes, hangs, and reconnect failures across the
 
 msgid "A friend or colleague"
 msgstr "A friend or colleague"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "A gardener waters sprouting agents between two looping waterfalls."
 
 msgid "A gateway is signed in with an API key."
 msgstr "A gateway is signed in with an API key."
@@ -8934,9 +8928,6 @@ msgstr "F4 gate · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "F4 gate crossed"
 
-msgid "Factory"
-msgstr "Factory"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "Funding"
 
 msgid "Future home for reusable agent configs."
 msgstr "Future home for reusable agent configs."
-
-msgid "Garden"
-msgstr "Garden"
 
 msgid "Gates"
 msgstr "Gates"

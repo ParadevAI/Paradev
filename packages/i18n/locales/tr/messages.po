@@ -1895,9 +1895,6 @@ msgstr "Bulut otomasyonu için bir ortam veya bulut çalışma alanı gerekir"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Bulut otomasyonunun talimatları en fazla {max} karakter olabilir"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "Bloklardan oluşan bir bulut, suyun döngü hâlinde aktığı iki şelalenin arasında filizlenen ajanları suluyor."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Bulut çalışma alanı {path} çağıramaz. Bunu oturum açtığın bir istemciden yap."
@@ -1925,9 +1922,6 @@ msgstr "Uygulama genelinde çökmelerin, donmaların ve yeniden bağlanma hatala
 
 msgid "A friend or colleague"
 msgstr "Bir arkadaş veya iş arkadaşı"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "Bir bahçıvan, suyun döngü halinde aktığı iki şelalenin arasında filizlenen ajanları suluyor."
 
 msgid "A gateway is signed in with an API key."
 msgstr "Ağ geçidi API anahtarıyla oturum açmış durumda."
@@ -8934,9 +8928,6 @@ msgstr "F4 eşiği · %{F4_GATE_SHARE}"
 msgid "F4 gate crossed"
 msgstr "F4 eşiği aşıldı"
 
-msgid "Factory"
-msgstr "Fabrika"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "Yatırım"
 
 msgid "Future home for reusable agent configs."
 msgstr "Yeniden kullanılabilir ajan yapılandırmalarının gelecekteki evi."
-
-msgid "Garden"
-msgstr "Bahçe"
 
 msgid "Gates"
 msgstr "Eşikler"

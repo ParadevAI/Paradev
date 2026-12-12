@@ -1895,9 +1895,6 @@ msgstr "Otomatisasi cloud memerlukan environment atau workspace cloud"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Instruksi automasi cloud maksimal {max} karakter"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "Awan dari balok menyirami agen yang bertunas di antara dua air terjun yang mengalir dalam putaran."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Workspace cloud tidak bisa memanggil {path}. Lakukan dari klien tempat kamu masuk."
@@ -1925,9 +1922,6 @@ msgstr "Pembersihan terfokus atas crash, hang, dan kegagalan sambung ulang di se
 
 msgid "A friend or colleague"
 msgstr "Teman atau rekan kerja"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "Seorang tukang kebun menyirami agen yang bertunas di antara dua air terjun yang mengalir melingkar."
 
 msgid "A gateway is signed in with an API key."
 msgstr "Gateway masuk menggunakan kunci API."
@@ -8934,9 +8928,6 @@ msgstr "Gerbang F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Gerbang F4 dilewati"
 
-msgid "Factory"
-msgstr "Pabrik"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "Pendanaan"
 
 msgid "Future home for reusable agent configs."
 msgstr "Rumah masa depan untuk konfigurasi agen yang bisa dipakai ulang."
-
-msgid "Garden"
-msgstr "Kebun"
 
 msgid "Gates"
 msgstr "Gerbang"

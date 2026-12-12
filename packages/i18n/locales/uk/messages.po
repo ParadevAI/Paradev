@@ -1889,9 +1889,6 @@ msgstr "Хмарній автоматизації потрібне середо�
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Інструкції хмарної автоматизації можуть містити не більше ніж {max} символів"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "Хмаринка з кубиків поливає паростки агентів між двома водоспадами, у яких вода тече по колу."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Хмарний робочий простір не може викликати {path}. Зробіть це в клієнті, де ви ввійшли."
@@ -1919,9 +1916,6 @@ msgstr "Цільове усунення збоїв, зависань і поми
 
 msgid "A friend or colleague"
 msgstr "Друг або колега"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "Садівник поливає паростки агентів між двома водоспадами, у яких вода тече по колу."
 
 msgid "A gateway is signed in with an API key."
 msgstr "Вхід у шлюз виконано за допомогою ключа API."
@@ -8928,9 +8922,6 @@ msgstr "Поріг F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Поріг F4 пройдено"
 
-msgid "Factory"
-msgstr "Фабрика"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -9998,9 +9989,6 @@ msgstr "Фінансування"
 
 msgid "Future home for reusable agent configs."
 msgstr "Майбутнє місце для багаторазових конфігурацій агентів."
-
-msgid "Garden"
-msgstr "Сад"
 
 msgid "Gates"
 msgstr "Пороги"

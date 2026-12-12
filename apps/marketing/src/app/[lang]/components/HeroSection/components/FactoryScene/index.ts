@@ -1,0 +1,1 @@
+export { FactoryScene } from "./FactoryScene";

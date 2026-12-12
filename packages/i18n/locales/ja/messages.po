@@ -1895,9 +1895,6 @@ msgstr "クラウドオートメーションには環境またはクラウドワ
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "クラウドオートメーションの指示は最大 {max} 文字までです"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "ブロックでできた雲が、循環する2つの滝の間で芽を出したエージェントに水をやっています。"
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "クラウドワークスペースからは {path} を呼び出せません。サインイン済みのクライアントから実行してください。"
@@ -1925,9 +1922,6 @@ msgstr "アプリ全体のクラッシュ、ハング、再接続の失敗を集
 
 msgid "A friend or colleague"
 msgstr "友人・同僚"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "水が循環する2つの滝の間で、庭師が芽を出したエージェントに水をやっています。"
 
 msgid "A gateway is signed in with an API key."
 msgstr "ゲートウェイは API キーでサインインします。"
@@ -8934,9 +8928,6 @@ msgstr "F4ゲート · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "F4ゲート通過"
 
-msgid "Factory"
-msgstr "工場"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "資金調達"
 
 msgid "Future home for reusable agent configs."
 msgstr "再利用可能なエージェント設定を、いずれここに置きます。"
-
-msgid "Garden"
-msgstr "庭園"
 
 msgid "Gates"
 msgstr "ゲート"

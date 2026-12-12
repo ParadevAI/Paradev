@@ -1895,9 +1895,6 @@ msgstr "Облачной автоматизации нужно окружени�
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Инструкции облачной автоматизации могут содержать не более {max} символов"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "Облако из кубиков поливает ростки агентов между двумя водопадами, в которых вода течёт по кругу."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Облачное рабочее пространство не может вызвать {path}. Сделайте это в клиенте, где вы вошли в систему."
@@ -1925,9 +1922,6 @@ msgstr "Прицельная зачистка падений, зависаний
 
 msgid "A friend or colleague"
 msgstr "Друг или коллега"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "Садовник поливает ростки агентов между двумя водопадами, вода в которых течёт по кругу."
 
 msgid "A gateway is signed in with an API key."
 msgstr "Шлюз авторизован с помощью ключа API."
@@ -8934,9 +8928,6 @@ msgstr "Шлюз F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Шлюз F4 пройден"
 
-msgid "Factory"
-msgstr "Фабрика"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "Финансирование"
 
 msgid "Future home for reusable agent configs."
 msgstr "Будущее место для переиспользуемых конфигураций агентов."
-
-msgid "Garden"
-msgstr "Сад"
 
 msgid "Gates"
 msgstr "Шлюзы"

@@ -1895,9 +1895,6 @@ msgstr "Tự động hóa trên cloud cần một environment hoặc một works
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Hướng dẫn của một automation trên cloud tối đa {max} ký tự"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "Một đám mây ghép từ các khối lập phương tưới nước cho những tác tử đang nảy mầm giữa hai thác nước tuần hoàn."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Workspace trên cloud không thể gọi {path}. Hãy làm việc này từ một client bạn đã đăng nhập."
@@ -1925,9 +1922,6 @@ msgstr "Đợt tập trung xử lý crash, treo và lỗi kết nối lại trê
 
 msgid "A friend or colleague"
 msgstr "Bạn bè hoặc đồng nghiệp"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "Người làm vườn tưới nước cho các tác nhân đang nảy mầm giữa hai thác nước tuần hoàn."
 
 msgid "A gateway is signed in with an API key."
 msgstr "Gateway đăng nhập bằng khóa API."
@@ -8934,9 +8928,6 @@ msgstr "Cổng F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Cổng F4 đã vượt"
 
-msgid "Factory"
-msgstr "Nhà máy"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "Gọi vốn"
 
 msgid "Future home for reusable agent configs."
 msgstr "Nơi sẽ chứa các cấu hình agent dùng lại được."
-
-msgid "Garden"
-msgstr "Khu vườn"
 
 msgid "Gates"
 msgstr "Cổng"

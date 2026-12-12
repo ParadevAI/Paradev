@@ -1895,9 +1895,6 @@ msgstr "Un'automazione cloud richiede un ambiente o un workspace cloud"
 msgid "A cloud automation's instructions can be at most {max} characters"
 msgstr "Le istruzioni di un'automazione cloud possono contenere al massimo {max} caratteri"
 
-msgid "A cloud of blocks waters sprouting agents between two looping waterfalls."
-msgstr "Una nuvola di blocchi innaffia gli agenti che germogliano tra due cascate a ciclo continuo."
-
 #. js-lingui-explicit-id
 msgid "serverError.common.cloudWorkspaceCannotCallThis"
 msgstr "Un workspace cloud non può chiamare {path}. Fallo da un client in cui hai effettuato l'accesso."
@@ -1925,9 +1922,6 @@ msgstr "Un lavoro mirato per azzerare crash, blocchi e riconnessioni fallite in 
 
 msgid "A friend or colleague"
 msgstr "Un amico o un collega"
-
-msgid "A gardener waters sprouting agents between two looping waterfalls."
-msgstr "Un giardiniere innaffia gli agenti che germogliano tra due cascate a circuito chiuso."
 
 msgid "A gateway is signed in with an API key."
 msgstr "Un gateway accede con una chiave API."
@@ -8934,9 +8928,6 @@ msgstr "gate F4 · {F4_GATE_SHARE}%"
 msgid "F4 gate crossed"
 msgstr "Gate F4 superato"
 
-msgid "Factory"
-msgstr "Fabbrica"
-
 msgid "Factory 2026"
 msgstr "Factory 2026"
 
@@ -10004,9 +9995,6 @@ msgstr "Finanziamenti"
 
 msgid "Future home for reusable agent configs."
 msgstr "Futura casa per configurazioni di agenti riutilizzabili."
-
-msgid "Garden"
-msgstr "Giardino"
 
 msgid "Gates"
 msgstr "Gate"
