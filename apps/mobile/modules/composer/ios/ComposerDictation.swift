@@ -124,6 +124,30 @@ final class ComposerDictation {
     case unavailable
   }
 
+  /// `setActive` waits on the media server, and the watchdog kills an app whose
+  /// main thread waits too long (MOBILE-3D). One serial queue keeps a quick
+  /// stop-then-start in order.
+  private static let sessionQueue = DispatchQueue(label: "ComposerDictation.audioSession")
+
+  private static func activateSession() async throws {
+    try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+      sessionQueue.async {
+        do {
+          let session = AVAudioSession.sharedInstance()
+          try session.setCategory(
+            .playAndRecord,
+            mode: .measurement,
+            options: [.defaultToSpeaker, .allowBluetooth]
+          )
+          try session.setActive(true, options: .notifyOthersOnDeactivation)
+          continuation.resume()
+        } catch {
+          continuation.resume(throwing: error)
+        }
+      }
+    }
+  }
+
   /// The language the user speaks is closer to their first preferred language
   /// than to the app's own localization, which may be English by default.
   private static var dictationLocale: Locale {
@@ -139,13 +163,9 @@ final class ComposerDictation {
     }
     self.transcriber = transcriber
 
+    try await Self.activateSession()
+    guard case .preparing = state else { return }
     let session = AVAudioSession.sharedInstance()
-    try session.setCategory(
-      .playAndRecord,
-      mode: .measurement,
-      options: [.defaultToSpeaker, .allowBluetooth]
-    )
-    try session.setActive(true, options: .notifyOthersOnDeactivation)
 
     let input = engine.inputNode
     let format = input.outputFormat(forBus: 0)
@@ -352,10 +372,12 @@ final class ComposerDictation {
     for observer in audioObservers { NotificationCenter.default.removeObserver(observer) }
     audioObservers = []
     stopEngine()
-    try? AVAudioSession.sharedInstance().setActive(
-      false,
-      options: .notifyOthersOnDeactivation
-    )
+    Self.sessionQueue.async {
+      try? AVAudioSession.sharedInstance().setActive(
+        false,
+        options: .notifyOthersOnDeactivation
+      )
+    }
     setState(.idle)
     volatileText = ""
     levels = [Double](repeating: 0, count: Self.meterSamples)
