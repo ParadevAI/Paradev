@@ -53,6 +53,7 @@ import {
 	asleepMs,
 	changedSince,
 	decideWorkspaceAction,
+	parseMinAsleep,
 	savedBoxProblem,
 } from "./workspace-action";
 
@@ -66,9 +67,11 @@ const { values: flags } = parseArgs({
 		project: { type: "string" },
 		database: { type: "string" },
 		results: { type: "string" },
+		"min-asleep": { type: "string" },
 	},
 	strict: true,
 });
+const minAsleepMs = parseMinAsleep(flags["min-asleep"]);
 const log = (line: string) => console.log(line);
 const cache = flags.results
 	? new ManifestCache(join(dirname(flags.results), "base-manifests"), log)
@@ -147,6 +150,7 @@ async function describe(id: string) {
 			snapshot: box.currentSnapshotId,
 			snapshotExpired: expired,
 		},
+		minAsleepMs,
 	});
 	const digest = imageDigest(box?.image);
 	const archivedAt = environment.archivedAt?.toISOString();

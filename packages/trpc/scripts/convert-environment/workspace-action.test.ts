@@ -3,6 +3,7 @@ import {
 	asleepMs,
 	changedSince,
 	decideWorkspaceAction,
+	parseMinAsleep,
 	savedBoxProblem,
 	type WorkspaceActionInput,
 } from "./workspace-action";
@@ -82,4 +83,20 @@ test("a box stopped two hours ago is asleep two hours, though a settings write m
 		decideWorkspaceAction({ ...MOVABLE, box: { ...BOX, asleepMs: slept } })
 			.kind,
 	).toBe("MOVE");
+});
+
+test("--min-asleep lets a box asleep 15 min move, which the default hour skips, and refuses a value without a unit", () => {
+	const napping = { ...MOVABLE, box: { ...BOX, asleepMs: 900_000 } };
+	expect(decideWorkspaceAction(napping)).toEqual({
+		kind: "SKIP",
+		reason: "asleep for less than an hour",
+	});
+	expect(
+		decideWorkspaceAction({ ...napping, minAsleepMs: parseMinAsleep("10m") })
+			.kind,
+	).toBe("MOVE");
+	expect(
+		decideWorkspaceAction({ ...napping, minAsleepMs: parseMinAsleep("20m") }),
+	).toEqual({ kind: "SKIP", reason: "asleep for less than 20 min" });
+	expect(() => parseMinAsleep("10")).toThrow("minutes or hours");
 });

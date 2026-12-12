@@ -5,6 +5,17 @@ export interface WorkspaceActionInput {
 	region: string;
 	regionHasDrives: boolean;
 	box: (SavedBox & { asleepMs: number }) | null;
+	minAsleepMs?: number;
+}
+
+/** `--min-asleep` as minutes or hours, such as 10m or 1h; one hour when not given. */
+export function parseMinAsleep(value = "1h"): number {
+	const match = /^(\d+)(m|h)$/.exec(value);
+	if (!match)
+		throw new Error(
+			`--min-asleep ${value}: give minutes or hours, such as 10m or 1h`,
+		);
+	return Number(match[1]) * (match[2] === "h" ? 3_600_000 : 60_000);
 }
 
 export interface SavedBox {
@@ -29,7 +40,7 @@ export function savedBoxProblem(box: SavedBox | null): string | null {
 
 /** The first rule that holds decides; a workspace no rule stops is moved. */
 export function decideWorkspaceAction(input: WorkspaceActionInput) {
-	const { box } = input;
+	const { box, minAsleepMs = parseMinAsleep() } = input;
 	const problem = savedBoxProblem(box);
 	const wakeableFailed =
 		input.status === "failed" &&
@@ -48,7 +59,11 @@ export function decideWorkspaceAction(input: WorkspaceActionInput) {
 			`${input.region} has no agents drive for today's bundle`,
 		],
 		[problem !== null, "REFUSE", problem ?? ""],
-		[(box?.asleepMs ?? 0) < 3_600_000, "SKIP", "asleep for less than an hour"],
+		[
+			(box?.asleepMs ?? 0) < minAsleepMs,
+			"SKIP",
+			`asleep for less than ${minAsleepMs === parseMinAsleep() ? "an hour" : `${minAsleepMs / 60_000} min`}`,
+		],
 	];
 	const [, kind, reason] = rules.find(([holds]) => holds) ?? [
 		true,
