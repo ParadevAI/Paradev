@@ -110,6 +110,7 @@ import {
 } from "@/screens/(authenticated)/stores/composerDraftsStore";
 import {
 	type SessionTabKind,
+	savedTab,
 	useLastSessionTabStore,
 } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useLastWorkspaceStore } from "@/screens/(authenticated)/stores/lastWorkspaceStore";
@@ -351,10 +352,10 @@ export function WorkspaceScreen() {
 		[],
 	);
 	const rememberedTerminalId = useLastSessionTabStore((state) =>
-		id ? state.tabByWorkspace[id] : undefined,
+		id ? savedTab(state, id)?.terminalId : undefined,
 	);
 	const rememberedKind = useLastSessionTabStore((state) =>
-		id ? state.kindByWorkspace[id] : undefined,
+		id ? savedTab(state, id)?.kind : undefined,
 	);
 	const tabsHydrated = useLastSessionTabStore((state) => state.hasHydrated);
 	const launch = usePendingCloudCreatesStore(

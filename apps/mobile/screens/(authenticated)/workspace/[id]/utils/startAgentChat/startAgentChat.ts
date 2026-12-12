@@ -2,6 +2,7 @@ import { randomUUID } from "expo-crypto";
 import { getChatTransport } from "@/lib/chat";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import type { AgentLaunchPreferences } from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
+import { useLastSessionTabStore } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pendingChatLaunchStore";
 import { usePendingPromptsStore } from "../../stores/pendingPromptsStore";
 import { startChat } from "../chatStarts";
@@ -27,6 +28,8 @@ export function startAgentChat({
 }): string {
 	const commandId = randomUUID();
 	const launchId = randomUUID();
+	const tabs = useLastSessionTabStore.getState();
+	tabs.setLaunchTab(workspaceId, launchId);
 	void startChat(launchId, () => {
 		const url = boxUrl();
 		if (!url) return Promise.reject(new Error(unreachable));
@@ -42,6 +45,7 @@ export function startAgentChat({
 			.then((created) => created.sessionId);
 	}).then(
 		(sessionId) => {
+			tabs.launchSettled(workspaceId, launchId, sessionId);
 			usePendingPromptsStore.getState().move(launchId, sessionId);
 			usePendingChatLaunchStore.getState().queue(sessionId, {
 				content: [],
@@ -56,7 +60,10 @@ export function startAgentChat({
 					sessionId,
 				);
 		},
-		() => onFailed?.(launchId),
+		() => {
+			tabs.launchSettled(workspaceId, launchId, null);
+			onFailed?.(launchId);
+		},
 	);
 	return launchId;
 }
