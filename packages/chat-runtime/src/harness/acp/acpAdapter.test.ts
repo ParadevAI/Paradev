@@ -2516,9 +2516,8 @@ describe("AcpAdapter on protocol v2", () => {
 			tool: "list_issues",
 		});
 		const bash = toolCalls.find((i) => i.id === "tc-bash");
-		expect(bash && "mcpServer" in bash ? bash.mcpServer : undefined).toBe(
-			undefined,
-		);
+		expect(bash).toBeDefined();
+		expect(bash && "mcpServer" in bash).toBe(false);
 
 		await adapter.dispose();
 	});

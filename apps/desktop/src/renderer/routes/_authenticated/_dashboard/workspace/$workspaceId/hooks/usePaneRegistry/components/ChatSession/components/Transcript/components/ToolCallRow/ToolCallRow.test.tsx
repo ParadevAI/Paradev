@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import type { ToolCall } from "@superset/chat/protocol";
 import { cleanup, fireEvent, render } from "@testing-library/react";
+import { TranscriptHarnessProvider } from "../../providers/TranscriptHarnessProvider";
 import { TranscriptPluginsProvider } from "../../providers/TranscriptPluginsProvider";
 import { ToolCallRow } from "./ToolCallRow";
 
@@ -89,13 +90,15 @@ function mcpCall(server: string, tool: string): ToolCall {
 	};
 }
 
-function renderWithPlugin(item: ToolCall, plugin: string) {
+function renderWithPlugin(item: ToolCall, plugin: string, harness?: string) {
 	return render(
-		<TranscriptPluginsProvider
-			value={[{ name: plugin, displayName: plugin, description: "" }]}
-		>
-			<ToolCallRow item={item} />
-		</TranscriptPluginsProvider>,
+		<TranscriptHarnessProvider value={harness}>
+			<TranscriptPluginsProvider
+				value={[{ name: plugin, displayName: plugin, description: "" }]}
+			>
+				<ToolCallRow item={item} />
+			</TranscriptPluginsProvider>
+		</TranscriptHarnessProvider>,
 	);
 }
 
@@ -115,7 +118,18 @@ test("a pdev MCP call to a hyphenated plugin matches it by its underscored name"
 	const view = renderWithPlugin(
 		mcpCall("google_calendar", "list_events"),
 		"google-calendar",
+		"pdev-acp",
 	);
 	expect(view.container.textContent).toBe("list_events");
 	expect(view.container.querySelector("svg, img")).not.toBeNull();
+});
+
+test("a Claude server named like a hyphenated plugin with `_` is not that plugin", () => {
+	const view = renderWithPlugin(
+		mcpCall("google_calendar", "list_events"),
+		"google-calendar",
+		"claude-acp",
+	);
+	expect(view.container.textContent).toBe("mcp__google_calendar__list_events");
+	expect(view.container.querySelector("svg, img")).toBeNull();
 });

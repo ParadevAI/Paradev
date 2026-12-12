@@ -1,0 +1,1 @@
+export { pluginForMcpServer } from "./pluginForMcpServer";
