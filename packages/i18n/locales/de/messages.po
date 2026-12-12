@@ -6247,11 +6247,17 @@ msgstr "Mitglieder konnten nicht geladen werden."
 msgid "Could not load plans."
 msgstr "Pläne konnten nicht geladen werden."
 
+msgid "Could not load plugins."
+msgstr "Plugins konnten nicht geladen werden."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Plugins konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
 
 msgid "Could not load presets from the host"
 msgstr "Presets konnten nicht vom Host geladen werden"
+
+msgid "Could not load repositories."
+msgstr "Repositorys konnten nicht geladen werden."
 
 msgid "Could not load teams."
 msgstr "Teams konnten nicht geladen werden."
@@ -6267,6 +6273,9 @@ msgstr "Dieser Pull Request konnte nicht geladen werden."
 
 msgid "Could not load your agent accounts."
 msgstr "Deine Agentenkonten konnten nicht geladen werden."
+
+msgid "Could not load your GitHub connection"
+msgstr "Deine GitHub-Verbindung konnte nicht geladen werden"
 
 msgid "Could not load your machines"
 msgstr "Deine Rechner konnten nicht geladen werden"

@@ -6247,11 +6247,17 @@ msgstr "Nie udało się wczytać członków."
 msgid "Could not load plans."
 msgstr "Nie udało się wczytać planów."
 
+msgid "Could not load plugins."
+msgstr "Nie udało się wczytać wtyczek."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Nie udało się wczytać wtyczek. Sprawdź połączenie i spróbuj ponownie."
 
 msgid "Could not load presets from the host"
 msgstr "Nie udało się wczytać presetów z hosta"
+
+msgid "Could not load repositories."
+msgstr "Nie udało się wczytać repozytoriów."
 
 msgid "Could not load teams."
 msgstr "Nie udało się wczytać zespołów."
@@ -6267,6 +6273,9 @@ msgstr "Nie udało się wczytać tego pull requesta."
 
 msgid "Could not load your agent accounts."
 msgstr "Nie udało się wczytać kont agentów."
+
+msgid "Could not load your GitHub connection"
+msgstr "Nie udało się wczytać połączenia z GitHubem"
 
 msgid "Could not load your machines"
 msgstr "Nie udało się wczytać Twoich maszyn"

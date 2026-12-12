@@ -6241,11 +6241,17 @@ msgstr "Не вдалося завантажити учасників."
 msgid "Could not load plans."
 msgstr "Не вдалося завантажити тарифи."
 
+msgid "Could not load plugins."
+msgstr "Не вдалося завантажити плагіни."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Не вдалося завантажити плагіни. Перевірте з'єднання та спробуйте ще раз."
 
 msgid "Could not load presets from the host"
 msgstr "Не вдалося завантажити пресети з хоста"
+
+msgid "Could not load repositories."
+msgstr "Не вдалося завантажити репозиторії."
 
 msgid "Could not load teams."
 msgstr "Не вдалося завантажити команди."
@@ -6261,6 +6267,9 @@ msgstr "Не вдалося завантажити цей пул-реквест.
 
 msgid "Could not load your agent accounts."
 msgstr "Не вдалося завантажити облікові записи агентів."
+
+msgid "Could not load your GitHub connection"
+msgstr "Не вдалося завантажити підключення до GitHub"
 
 msgid "Could not load your machines"
 msgstr "Не вдалося завантажити ваші комп'ютери"

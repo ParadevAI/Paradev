@@ -6247,11 +6247,17 @@ msgstr "Üyeler yüklenemedi."
 msgid "Could not load plans."
 msgstr "Planlar yüklenemedi."
 
+msgid "Could not load plugins."
+msgstr "Eklentiler yüklenemedi."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Eklentiler yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin."
 
 msgid "Could not load presets from the host"
 msgstr "Host'tan hazır ayarlar yüklenemedi"
+
+msgid "Could not load repositories."
+msgstr "Depolar yüklenemedi."
 
 msgid "Could not load teams."
 msgstr "Takımlar yüklenemedi."
@@ -6267,6 +6273,9 @@ msgstr "Bu pull request yüklenemedi."
 
 msgid "Could not load your agent accounts."
 msgstr "Ajan hesaplarınız yüklenemedi."
+
+msgid "Could not load your GitHub connection"
+msgstr "GitHub bağlantınız yüklenemedi"
 
 msgid "Could not load your machines"
 msgstr "Makineleriniz yüklenemedi"

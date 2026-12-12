@@ -6247,11 +6247,17 @@ msgstr "Impossible de charger les membres."
 msgid "Could not load plans."
 msgstr "Impossible de charger les forfaits."
 
+msgid "Could not load plugins."
+msgstr "Impossible de charger les plugins."
+
 msgid "Could not load plugins. Check your connection and try again."
 msgstr "Impossible de charger les plugins. Vérifiez votre connexion et réessayez."
 
 msgid "Could not load presets from the host"
 msgstr "Impossible de charger les préréglages depuis l'hôte"
+
+msgid "Could not load repositories."
+msgstr "Impossible de charger les dépôts."
 
 msgid "Could not load teams."
 msgstr "Impossible de charger les équipes."
@@ -6267,6 +6273,9 @@ msgstr "Impossible de charger cette pull request."
 
 msgid "Could not load your agent accounts."
 msgstr "Impossible de charger les comptes de vos agents."
+
+msgid "Could not load your GitHub connection"
+msgstr "Impossible de charger votre connexion GitHub"
 
 msgid "Could not load your machines"
 msgstr "Impossible de charger vos machines"
