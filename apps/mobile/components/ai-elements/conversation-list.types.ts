@@ -14,6 +14,8 @@ export type ConversationListProps<ItemT> = Omit<
 	onScroll?: LegendListProps<ItemT>["onScroll"];
 	/** Reports whether the list is pinned to its newest item. */
 	onAtBottomChange: (atBottom: boolean) => void;
+	/** Development builds: the list's first size, own scrolls, ready and native scroll, for `[chat-timing]`. */
+	onTiming?: (event: string) => void;
 	ref?: Ref<ConversationListHandle>;
 };
 
