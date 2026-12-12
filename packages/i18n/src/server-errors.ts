@@ -691,6 +691,12 @@ export const serverErrorMessages: Record<
 				message: "Only the host owner can let cloud workspaces reach it",
 			}),
 		),
+	"serverError.host.onlyTheHostOwnerCanChangeItsAppearance": () =>
+		i18n._(
+			msg({
+				message: "Only the host owner can change its appearance",
+			}),
+		),
 	"serverError.host.onlyTheHostOwnerCanSet": () =>
 		i18n._(
 			msg({

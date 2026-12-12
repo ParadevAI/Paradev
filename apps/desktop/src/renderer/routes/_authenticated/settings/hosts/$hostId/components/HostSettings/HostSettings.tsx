@@ -190,21 +190,24 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 					lastSeenAt={lastSeenAt}
 				/>
 
-				<div className="grid gap-8 md:grid-cols-2">
-					<WorktreeLocationSection
-						hostUrl={hostUrl}
-						hostName={host.name}
-						isRemoteTarget={isRemoteTarget}
-						isOnline={hostIsOnline || !isRemoteTarget}
-						canEdit={isOwner}
-					/>
+				<WorktreeLocationSection
+					hostUrl={hostUrl}
+					hostName={host.name}
+					isRemoteTarget={isRemoteTarget}
+					isOnline={hostIsOnline || !isRemoteTarget}
+					canEdit={isOwner}
+				/>
+
+				{host.organizationId && (
 					<HostAppearance
-						hostId={hostId}
+						organizationId={host.organizationId}
+						machineId={host.machineId}
 						hostName={host.name}
-						isOnline={hostIsOnline || !isRemoteTarget}
+						icon={host.icon ?? null}
+						color={host.color ?? null}
 						canEdit={isOwner}
 					/>
-				</div>
+				)}
 
 				{hostId === machineId && (
 					<section className="space-y-3">

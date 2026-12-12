@@ -10286,9 +10286,6 @@ msgstr "緑/赤（2型2色覚）"
 msgid "Grepped"
 msgstr "検索"
 
-msgid "Grey"
-msgstr "グレー"
-
 msgid "Group"
 msgstr "グループ"
 
@@ -10510,12 +10507,6 @@ msgstr "ホスト"
 
 msgid "Host appearance"
 msgstr "ホストの表示"
-
-msgid "Host icon"
-msgstr "ホストのアイコン"
-
-msgid "Host icon colour"
-msgstr "ホストアイコンの色"
 
 msgid "Host ID"
 msgstr "ホストID"
@@ -11035,6 +11026,9 @@ msgstr "情報"
 
 msgid "Initial prompt"
 msgstr "最初のプロンプト"
+
+msgid "Initials"
+msgstr "イニシャル"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "getInitialsによるイニシャルのフォールバック、サイズはxs → xl"
@@ -14762,6 +14756,9 @@ msgstr "コメントを編集できるのは投稿者のみです"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "最初の {MAX_ATTACHMENTS} 件のファイルのみ送信されました"
+
+msgid "Only the host owner can change its appearance"
+msgstr "ホストの外観を変更できるのはホストのオーナーのみです"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "クラウドワークスペースからのアクセスを許可できるのはホストのオーナーだけです"
@@ -23471,9 +23468,6 @@ msgstr "両方のコンピューターでホストサービスを更新してか
 
 msgid "Update the host service on this device and try again."
 msgstr "このデバイスのホストサービスを更新してから、もう一度お試しください。"
-
-msgid "Update the host service to change its appearance."
-msgstr "表示を変更するにはホストサービスを更新してください。"
 
 msgid "Update the setup guide"
 msgstr "セットアップガイドを更新"

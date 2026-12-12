@@ -10286,9 +10286,6 @@ msgstr "Зелёный/красный (дейтеранопия)"
 msgid "Grepped"
 msgstr "Выполнен grep"
 
-msgid "Grey"
-msgstr "Серый"
-
 msgid "Group"
 msgstr "Группа"
 
@@ -10510,12 +10507,6 @@ msgstr "Хост"
 
 msgid "Host appearance"
 msgstr "Внешний вид хоста"
-
-msgid "Host icon"
-msgstr "Значок хоста"
-
-msgid "Host icon colour"
-msgstr "Цвет значка хоста"
 
 msgid "Host ID"
 msgstr "ID хоста"
@@ -11035,6 +11026,9 @@ msgstr "Информация"
 
 msgid "Initial prompt"
 msgstr "Исходный запрос"
+
+msgid "Initials"
+msgstr "Инициалы"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Запасной вариант с инициалами через getInitials, размеры xs → xl"
@@ -14762,6 +14756,9 @@ msgstr "Изменить комментарий может только авто
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Отправлены только первые {MAX_ATTACHMENTS} файлов"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Только владелец хоста может изменить его внешний вид"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Разрешить облачным рабочим областям доступ к хосту может только его владелец"
@@ -23471,9 +23468,6 @@ msgstr "Обновите службу хоста на обоих компьют�
 
 msgid "Update the host service on this device and try again."
 msgstr "Обновите службу хоста на этом устройстве и повторите попытку."
-
-msgid "Update the host service to change its appearance."
-msgstr "Обновите службу хоста, чтобы изменить его внешний вид."
 
 msgid "Update the setup guide"
 msgstr "Обнови руководство по настройке"

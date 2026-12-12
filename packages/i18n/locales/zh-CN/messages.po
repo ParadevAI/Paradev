@@ -10286,9 +10286,6 @@ msgstr "绿/红（绿色盲）"
 msgid "Grepped"
 msgstr "已搜索"
 
-msgid "Grey"
-msgstr "灰色"
-
 msgid "Group"
 msgstr "群组"
 
@@ -10510,12 +10507,6 @@ msgstr "主机"
 
 msgid "Host appearance"
 msgstr "主机外观"
-
-msgid "Host icon"
-msgstr "主机图标"
-
-msgid "Host icon colour"
-msgstr "主机图标颜色"
 
 msgid "Host ID"
 msgstr "主机ID"
@@ -11035,6 +11026,9 @@ msgstr "信息"
 
 msgid "Initial prompt"
 msgstr "初始提示"
+
+msgid "Initials"
+msgstr "首字母"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "通过getInitials生成首字母兜底，尺寸xs→xl"
@@ -14762,6 +14756,9 @@ msgstr "只有作者才能编辑评论"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "仅发送了前 {MAX_ATTACHMENTS} 个文件"
+
+msgid "Only the host owner can change its appearance"
+msgstr "只有主机所有者可以更改其外观"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "只有主机所有者可以允许云端工作区访问它"
@@ -23471,9 +23468,6 @@ msgstr "请更新两台电脑上的主机服务，然后重试。"
 
 msgid "Update the host service on this device and try again."
 msgstr "请更新此设备上的主机服务，然后重试。"
-
-msgid "Update the host service to change its appearance."
-msgstr "更新主机服务以更改其外观。"
 
 msgid "Update the setup guide"
 msgstr "更新设置指南"

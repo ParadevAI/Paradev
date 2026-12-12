@@ -1,19 +1,15 @@
 import { Trans } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { LuMonitor, LuMonitorOff } from "react-icons/lu";
-import { getHostPrefix, HostIcon } from "renderer/components/HostIcon";
-import { useHostAppearance } from "renderer/hooks/host-service/useHostAppearance";
-import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
-import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import {
 	CloudGlyph,
 	type CloudGlyphState,
 } from "renderer/routes/_authenticated/components/CloudGlyph";
 import type { DashboardSidebarWorkspaceHostType } from "../../../../../../types";
+import { DashboardSidebarRemoteHostGlyph } from "./components/DashboardSidebarRemoteHostGlyph";
 
 interface DashboardSidebarWorkspaceHostGlyphProps {
-	hostId?: string;
+	hostId: string;
 	hostType: DashboardSidebarWorkspaceHostType;
 	hostIsOnline: boolean | null;
 	cloudState?: CloudGlyphState;
@@ -28,16 +24,6 @@ export function DashboardSidebarWorkspaceHostGlyph({
 	cloudState = "on",
 	pressure = null,
 }: DashboardSidebarWorkspaceHostGlyphProps) {
-	const { data: appearance } = useHostAppearance(
-		hostId,
-		hostType === "remote-device" && hostIsOnline !== false,
-	);
-	const organizationId = useActiveOrganizationId();
-	const { data: hosts } = cloudTrpc.host.roster.useQuery(
-		{ organizationId: organizationId ?? "" },
-		{ enabled: Boolean(organizationId) && appearance?.icon === "prefix" },
-	);
-	const hostName = hosts?.find((host) => host.machineId === hostId)?.name ?? "";
 	if (hostType === "local-device") return null;
 	const isOffline = hostType === "remote-device" && hostIsOnline === false;
 
@@ -62,20 +48,11 @@ export function DashboardSidebarWorkspaceHostGlyph({
 								/>
 							) : null}
 						</>
-					) : appearance &&
-						(appearance.icon !== "prefix" ||
-							Boolean(getHostPrefix(hostName))) ? (
-						<HostIcon
-							hostName={hostName}
-							icon={appearance.icon}
-							color={appearance.color}
-							offline={isOffline}
-							className="size-3"
-						/>
-					) : isOffline ? (
-						<LuMonitorOff className="size-3" strokeWidth={2} />
 					) : (
-						<LuMonitor className="size-3" strokeWidth={2} />
+						<DashboardSidebarRemoteHostGlyph
+							hostId={hostId}
+							isOffline={isOffline}
+						/>
 					)}
 				</span>
 			</TooltipTrigger>

@@ -10286,9 +10286,6 @@ msgstr "녹색/적색(제2색맹)"
 msgid "Grepped"
 msgstr "Grep 실행함"
 
-msgid "Grey"
-msgstr "회색"
-
 msgid "Group"
 msgstr "그룹"
 
@@ -10510,12 +10507,6 @@ msgstr "호스트"
 
 msgid "Host appearance"
 msgstr "호스트 모양"
-
-msgid "Host icon"
-msgstr "호스트 아이콘"
-
-msgid "Host icon colour"
-msgstr "호스트 아이콘 색상"
 
 msgid "Host ID"
 msgstr "호스트 ID"
@@ -11035,6 +11026,9 @@ msgstr "정보"
 
 msgid "Initial prompt"
 msgstr "초기 프롬프트"
+
+msgid "Initials"
+msgstr "이니셜"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "getInitials로 이니셜 대체, 크기 xs → xl"
@@ -14762,6 +14756,9 @@ msgstr "작성자만 코멘트를 수정할 수 있습니다"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "처음 {MAX_ATTACHMENTS}개 파일만 전송되었습니다"
+
+msgid "Only the host owner can change its appearance"
+msgstr "호스트 소유자만 호스트 모양을 변경할 수 있습니다"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "호스트 소유자만 클라우드 워크스페이스의 접근을 허용할 수 있습니다"
@@ -23471,9 +23468,6 @@ msgstr "두 컴퓨터의 호스트 서비스를 업데이트한 후 다시 시�
 
 msgid "Update the host service on this device and try again."
 msgstr "이 기기의 호스트 서비스를 업데이트한 후 다시 시도하세요."
-
-msgid "Update the host service to change its appearance."
-msgstr "모양을 변경하려면 호스트 서비스를 업데이트하세요."
 
 msgid "Update the setup guide"
 msgstr "설정 가이드 업데이트"

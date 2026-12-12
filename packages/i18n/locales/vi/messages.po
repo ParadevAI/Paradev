@@ -10286,9 +10286,6 @@ msgstr "Xanh lục/Đỏ (Deuteranopia)"
 msgid "Grepped"
 msgstr "Đã grep"
 
-msgid "Grey"
-msgstr "Xám"
-
 msgid "Group"
 msgstr "Nhóm"
 
@@ -10510,12 +10507,6 @@ msgstr "Host"
 
 msgid "Host appearance"
 msgstr "Giao diện máy chủ"
-
-msgid "Host icon"
-msgstr "Biểu tượng máy chủ"
-
-msgid "Host icon colour"
-msgstr "Màu biểu tượng máy chủ"
 
 msgid "Host ID"
 msgstr "ID host"
@@ -11035,6 +11026,9 @@ msgstr "Thông tin"
 
 msgid "Initial prompt"
 msgstr "Lời nhắc ban đầu"
+
+msgid "Initials"
+msgstr "Chữ cái đầu"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Dự phòng bằng chữ cái đầu qua getInitials, cỡ xs → xl"
@@ -14762,6 +14756,9 @@ msgstr "Chỉ tác giả mới sửa được bình luận"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Chỉ {MAX_ATTACHMENTS} tệp đầu tiên được gửi"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Chỉ chủ sở hữu host mới có thể thay đổi giao diện của host"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Chỉ chủ sở hữu host mới có thể cho phép workspace cloud truy cập"
@@ -23471,9 +23468,6 @@ msgstr "Hãy cập nhật dịch vụ host trên cả hai máy tính rồi thử
 
 msgid "Update the host service on this device and try again."
 msgstr "Hãy cập nhật dịch vụ host trên thiết bị này rồi thử lại."
-
-msgid "Update the host service to change its appearance."
-msgstr "Cập nhật dịch vụ máy chủ để thay đổi giao diện."
 
 msgid "Update the setup guide"
 msgstr "Cập nhật hướng dẫn thiết lập"

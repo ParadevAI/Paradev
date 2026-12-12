@@ -1,6 +1,7 @@
 import { mintUserJwt } from "@superset/auth/server";
 import { db, dbWs } from "@superset/db/client";
 import { members, users, v2Hosts, v2UsersHosts } from "@superset/db/schema";
+import { HOST_ICON_NAMES } from "@superset/shared/host-appearance";
 import {
 	buildHostRoutingKey,
 	parseHostRoutingKey,
@@ -378,5 +379,53 @@ export const hostRouter = {
 				);
 			nudge(input.organizationId, "hosts");
 			return { allowed: input.allowed };
+		}),
+
+	setAppearance: personProcedure
+		.input(
+			z.object({
+				organizationId: z.string().uuid(),
+				machineId: z.string().min(1),
+				icon: z.enum(HOST_ICON_NAMES).nullable(),
+				color: z
+					.string()
+					.regex(/^#[0-9a-f]{6}$/i)
+					.transform((value) => value.toLowerCase())
+					.nullable(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			if (!(await isMember(ctx, input.organizationId))) {
+				throw userError({
+					code: "FORBIDDEN",
+					message: "No access to this host",
+					i18nKey: "serverError.host.noAccessToThisHost",
+				});
+			}
+			if (
+				!(await isHostOwner(
+					input.organizationId,
+					input.machineId,
+					ctx.principal.userId,
+				))
+			) {
+				throw userError({
+					code: "FORBIDDEN",
+					message: "Only the host owner can change its appearance",
+					i18nKey: "serverError.host.onlyTheHostOwnerCanChangeItsAppearance",
+				});
+			}
+
+			await db
+				.update(v2Hosts)
+				.set({ icon: input.icon, color: input.color })
+				.where(
+					and(
+						eq(v2Hosts.organizationId, input.organizationId),
+						eq(v2Hosts.machineId, input.machineId),
+					),
+				);
+			nudge(input.organizationId, "hosts");
+			return { icon: input.icon, color: input.color };
 		}),
 } satisfies TRPCRouterRecord;

@@ -10286,9 +10286,6 @@ msgstr "綠/紅（綠色盲）"
 msgid "Grepped"
 msgstr "已搜尋"
 
-msgid "Grey"
-msgstr "灰色"
-
 msgid "Group"
 msgstr "群組"
 
@@ -10510,12 +10507,6 @@ msgstr "主機"
 
 msgid "Host appearance"
 msgstr "主機外觀"
-
-msgid "Host icon"
-msgstr "主機圖示"
-
-msgid "Host icon colour"
-msgstr "主機圖示顏色"
 
 msgid "Host ID"
 msgstr "主機ID"
@@ -11035,6 +11026,9 @@ msgstr "資訊"
 
 msgid "Initial prompt"
 msgstr "初始提示"
+
+msgid "Initials"
+msgstr "首字母"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "通過getInitials生成首字母備用值，尺寸xs→xl"
@@ -14762,6 +14756,9 @@ msgstr "只有作者才能編輯評論"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "僅傳送了前 {MAX_ATTACHMENTS} 個檔案"
+
+msgid "Only the host owner can change its appearance"
+msgstr "只有主機擁有者可以變更其外觀"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "只有主機擁有者可以允許雲端工作區存取它"
@@ -23471,9 +23468,6 @@ msgstr "請更新兩台電腦上的主機服務，然後再試一次。"
 
 msgid "Update the host service on this device and try again."
 msgstr "請更新此裝置上的主機服務，然後再試一次。"
-
-msgid "Update the host service to change its appearance."
-msgstr "更新主機服務以變更其外觀。"
 
 msgid "Update the setup guide"
 msgstr "更新設定指南"

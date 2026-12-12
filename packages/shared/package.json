@@ -532,6 +532,10 @@
 			"types": "./src/rotating-log.ts",
 			"default": "./src/rotating-log.ts"
 		},
+		"./host-appearance": {
+			"types": "./src/host-appearance.ts",
+			"default": "./src/host-appearance.ts"
+		},
 		"./host-routing": {
 			"types": "./src/host-routing.ts",
 			"default": "./src/host-routing.ts"

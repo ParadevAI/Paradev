@@ -10286,9 +10286,6 @@ msgstr "Yeşil/Kırmızı (Döteranopi)"
 msgid "Grepped"
 msgstr "Grep'lendi"
 
-msgid "Grey"
-msgstr "Gri"
-
 msgid "Group"
 msgstr "Grup"
 
@@ -10510,12 +10507,6 @@ msgstr "Host"
 
 msgid "Host appearance"
 msgstr "Ana makine görünümü"
-
-msgid "Host icon"
-msgstr "Ana makine simgesi"
-
-msgid "Host icon colour"
-msgstr "Ana makine simge rengi"
 
 msgid "Host ID"
 msgstr "Host kimliği"
@@ -11035,6 +11026,9 @@ msgstr "Bilgi"
 
 msgid "Initial prompt"
 msgstr "İlk istem"
+
+msgid "Initials"
+msgstr "Baş harfler"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "getInitials ile baş harf yedeği, xs → xl boyutları"
@@ -14762,6 +14756,9 @@ msgstr "Bir yorumu yalnızca yazarı düzenleyebilir"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Yalnızca ilk {MAX_ATTACHMENTS} dosya gönderildi"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Yalnızca host sahibi görünümünü değiştirebilir"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Bulut çalışma alanlarının erişimine yalnızca host'un sahibi izin verebilir"
@@ -23471,9 +23468,6 @@ msgstr "Her iki bilgisayardaki host hizmetini güncelleyip yeniden deneyin."
 
 msgid "Update the host service on this device and try again."
 msgstr "Bu cihazdaki host hizmetini güncelleyip yeniden deneyin."
-
-msgid "Update the host service to change its appearance."
-msgstr "Görünümü değiştirmek için ana makine hizmetini güncelleyin."
 
 msgid "Update the setup guide"
 msgstr "Kurulum kılavuzunu güncelle"

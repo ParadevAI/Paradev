@@ -10286,9 +10286,6 @@ msgstr "Zelená/červená (deuteranopie)"
 msgid "Grepped"
 msgstr "Prohledáno"
 
-msgid "Grey"
-msgstr "Šedá"
-
 msgid "Group"
 msgstr "Skupina"
 
@@ -10510,12 +10507,6 @@ msgstr "Host"
 
 msgid "Host appearance"
 msgstr "Vzhled hostitele"
-
-msgid "Host icon"
-msgstr "Ikona hostitele"
-
-msgid "Host icon colour"
-msgstr "Barva ikony hostitele"
 
 msgid "Host ID"
 msgstr "ID hosta"
@@ -11035,6 +11026,9 @@ msgstr "Informace"
 
 msgid "Initial prompt"
 msgstr "Úvodní zadání"
+
+msgid "Initials"
+msgstr "Iniciály"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Záložní iniciály přes getInitials, velikosti xs → xl"
@@ -14762,6 +14756,9 @@ msgstr "Komentář může upravit jen jeho autor"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Odesláno bylo jen prvních {MAX_ATTACHMENTS} souborů"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Vzhled hostitele může změnit pouze jeho vlastník"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Cloudovým pracovním prostorům může přístup povolit jen vlastník hosta"
@@ -23471,9 +23468,6 @@ msgstr "Aktualizujte službu hostitele na obou počítačích a zkuste to znovu.
 
 msgid "Update the host service on this device and try again."
 msgstr "Aktualizujte službu hostitele na tomto zařízení a zkuste to znovu."
-
-msgid "Update the host service to change its appearance."
-msgstr "Chcete-li změnit vzhled hostitele, aktualizujte jeho službu."
 
 msgid "Update the setup guide"
 msgstr "Aktualizuj průvodce nastavením"

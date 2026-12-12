@@ -10286,9 +10286,6 @@ msgstr "Grün/Rot (Deuteranopie)"
 msgid "Grepped"
 msgstr "Gegreppt"
 
-msgid "Grey"
-msgstr "Grau"
-
 msgid "Group"
 msgstr "Gruppe"
 
@@ -10510,12 +10507,6 @@ msgstr "Host"
 
 msgid "Host appearance"
 msgstr "Host-Darstellung"
-
-msgid "Host icon"
-msgstr "Host-Symbol"
-
-msgid "Host icon colour"
-msgstr "Farbe des Host-Symbols"
 
 msgid "Host ID"
 msgstr "Host-ID"
@@ -11035,6 +11026,9 @@ msgstr "Informationen"
 
 msgid "Initial prompt"
 msgstr "Anfänglicher Prompt"
+
+msgid "Initials"
+msgstr "Initialen"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Initialen-Fallback über getInitials, Größen xs → xl"
@@ -14762,6 +14756,9 @@ msgstr "Nur der Autor kann einen Kommentar bearbeiten"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Nur die ersten {MAX_ATTACHMENTS} Dateien wurden gesendet"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Nur der Host-Besitzer kann dessen Darstellung ändern"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Nur der Host-Inhaber kann Cloud-Arbeitsbereichen den Zugriff erlauben"
@@ -23471,9 +23468,6 @@ msgstr "Aktualisiere den Host-Dienst auf beiden Computern und versuche es erneut
 
 msgid "Update the host service on this device and try again."
 msgstr "Aktualisiere den Host-Dienst auf diesem Gerät und versuche es erneut."
-
-msgid "Update the host service to change its appearance."
-msgstr "Aktualisiere den Host-Dienst, um seine Darstellung zu ändern."
 
 msgid "Update the setup guide"
 msgstr "Aktualisiere die Einrichtungsanleitung"

@@ -1,4 +1,6 @@
+import type { HostIconName } from "@superset/shared/host-appearance";
 import { cn } from "@superset/ui/utils";
+import type { IconType } from "react-icons";
 import {
 	LuBox,
 	LuCloud,
@@ -8,19 +10,19 @@ import {
 	LuServer,
 } from "react-icons/lu";
 
-export const HOST_ICONS = {
-	cloud: LuCloud,
+const HOST_GLYPHS: Record<Exclude<HostIconName, "prefix">, IconType> = {
 	monitor: LuMonitor,
 	laptop: LuLaptop,
 	server: LuServer,
+	cloud: LuCloud,
 	cpu: LuCpu,
 	box: LuBox,
-} as const;
-
-export type HostIconName = keyof typeof HOST_ICONS | "prefix";
+};
 
 interface HostIconProps {
-	icon: HostIconName;
+	/** Null draws the default monitor. */
+	icon: HostIconName | null;
+	/** A `#rrggbb` hex. Null inherits the text color. */
 	color?: string | null;
 	hostName?: string;
 	offline?: boolean;
@@ -44,16 +46,14 @@ export function HostIcon({
 	offline = false,
 	className,
 }: HostIconProps) {
-	const Icon = icon === "prefix" ? null : HOST_ICONS[icon];
-	const prefix = getHostPrefix(hostName);
+	const prefix = icon === "prefix" ? getHostPrefix(hostName) : "";
+	const Glyph = HOST_GLYPHS[icon === "prefix" || !icon ? "monitor" : icon];
 	return (
 		<span
 			className={cn("relative inline-flex shrink-0", className)}
 			style={{ color: color ?? undefined }}
 		>
-			{Icon ? (
-				<Icon className="size-full" aria-hidden="true" />
-			) : (
+			{prefix ? (
 				<svg viewBox="0 0 24 24" className="size-full" aria-hidden="true">
 					<rect
 						x="2"
@@ -77,6 +77,8 @@ export function HostIcon({
 						{prefix}
 					</text>
 				</svg>
+			) : (
+				<Glyph className="size-full" aria-hidden="true" />
 			)}
 			{offline && (
 				<svg

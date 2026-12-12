@@ -10286,9 +10286,6 @@ msgstr "Hijau/Merah (Deuteranopia)"
 msgid "Grepped"
 msgstr "Di-grep"
 
-msgid "Grey"
-msgstr "Abu-abu"
-
 msgid "Group"
 msgstr "Grup"
 
@@ -10510,12 +10507,6 @@ msgstr "Host"
 
 msgid "Host appearance"
 msgstr "Tampilan host"
-
-msgid "Host icon"
-msgstr "Ikon host"
-
-msgid "Host icon colour"
-msgstr "Warna ikon host"
 
 msgid "Host ID"
 msgstr "ID Host"
@@ -11035,6 +11026,9 @@ msgstr "Informasi"
 
 msgid "Initial prompt"
 msgstr "Prompt awal"
+
+msgid "Initials"
+msgstr "Inisial"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Fallback inisial lewat getInitials, ukuran xs → xl"
@@ -14762,6 +14756,9 @@ msgstr "Hanya penulis yang bisa mengedit komentar"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Hanya {MAX_ATTACHMENTS} file pertama yang dikirim"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Hanya pemilik host yang dapat mengubah tampilannya"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Hanya pemilik host yang bisa mengizinkan workspace cloud menjangkaunya"
@@ -23471,9 +23468,6 @@ msgstr "Perbarui layanan host di kedua komputer, lalu coba lagi."
 
 msgid "Update the host service on this device and try again."
 msgstr "Perbarui layanan host di perangkat ini, lalu coba lagi."
-
-msgid "Update the host service to change its appearance."
-msgstr "Perbarui layanan host untuk mengubah tampilannya."
 
 msgid "Update the setup guide"
 msgstr "Perbarui panduan penyiapan"

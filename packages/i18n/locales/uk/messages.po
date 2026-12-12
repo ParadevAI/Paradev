@@ -10280,9 +10280,6 @@ msgstr "Зелений/червоний (дейтеранопія)"
 msgid "Grepped"
 msgstr "Виконано grep"
 
-msgid "Grey"
-msgstr "Сірий"
-
 msgid "Group"
 msgstr "Група"
 
@@ -10504,12 +10501,6 @@ msgstr "Хост"
 
 msgid "Host appearance"
 msgstr "Вигляд хоста"
-
-msgid "Host icon"
-msgstr "Значок хоста"
-
-msgid "Host icon colour"
-msgstr "Колір значка хоста"
 
 msgid "Host ID"
 msgstr "ID хоста"
@@ -11029,6 +11020,9 @@ msgstr "Інформація"
 
 msgid "Initial prompt"
 msgstr "Початковий промпт"
+
+msgid "Initials"
+msgstr "Ініціали"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Ініціали як запасний варіант через getInitials, розміри xs → xl"
@@ -14756,6 +14750,9 @@ msgstr "Лише автор може редагувати коментар"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Надіслано лише перші {MAX_ATTACHMENTS} файлів"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Лише власник хоста може змінити його вигляд"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Дозволити хмарним робочим просторам доступ до хоста може лише його власник"
@@ -23465,9 +23462,6 @@ msgstr "Оновіть хост-службу на обох комп’ютера
 
 msgid "Update the host service on this device and try again."
 msgstr "Оновіть хост-службу на цьому пристрої та спробуйте ще раз."
-
-msgid "Update the host service to change its appearance."
-msgstr "Оновіть службу хоста, щоб змінити його вигляд."
 
 msgid "Update the setup guide"
 msgstr "Онови посібник із налаштування"

@@ -10286,9 +10286,6 @@ msgstr "Groen/rood (deuteranopie)"
 msgid "Grepped"
 msgstr "Gegrepped"
 
-msgid "Grey"
-msgstr "Grijs"
-
 msgid "Group"
 msgstr "Groep"
 
@@ -10510,12 +10507,6 @@ msgstr "Host"
 
 msgid "Host appearance"
 msgstr "Weergave van host"
-
-msgid "Host icon"
-msgstr "Hostpictogram"
-
-msgid "Host icon colour"
-msgstr "Kleur van hostpictogram"
 
 msgid "Host ID"
 msgstr "Host-ID"
@@ -11035,6 +11026,9 @@ msgstr "Informatie"
 
 msgid "Initial prompt"
 msgstr "Oorspronkelijke prompt"
+
+msgid "Initials"
+msgstr "Initialen"
 
 msgid "Initials fallback via getInitials, sizes xs → xl"
 msgstr "Terugval op initialen via getInitials, formaten xs → xl"
@@ -14762,6 +14756,9 @@ msgstr "Alleen de auteur kan een opmerking bewerken"
 
 msgid "Only the first {MAX_ATTACHMENTS} files were sent"
 msgstr "Alleen de eerste {MAX_ATTACHMENTS} bestanden zijn verzonden"
+
+msgid "Only the host owner can change its appearance"
+msgstr "Alleen de eigenaar van de host kan het uiterlijk wijzigen"
 
 msgid "Only the host owner can let cloud workspaces reach it"
 msgstr "Alleen de eigenaar van de host kan cloudwerkruimtes er toegang toe geven"
@@ -23471,9 +23468,6 @@ msgstr "Werk de hostservice op beide computers bij en probeer het opnieuw."
 
 msgid "Update the host service on this device and try again."
 msgstr "Werk de hostservice op dit apparaat bij en probeer het opnieuw."
-
-msgid "Update the host service to change its appearance."
-msgstr "Werk de hostservice bij om de weergave te wijzigen."
 
 msgid "Update the setup guide"
 msgstr "Werk de installatiehandleiding bij"
