@@ -59,6 +59,11 @@ const RUNTIME_PACKAGES = [
 	"@parcel/watcher",
 	"@xterm/headless",
 	"@agentclientprotocol/claude-agent-acp",
+	// Keep after the Claude adapter. copyPackageWithDeps copies each dependency
+	// name once, so the first package that needs it sets the version. The
+	// Claude adapter loads its dependencies at runtime. The Codex adapter's
+	// entry is one bundled file and loads none of them.
+	"@agentclientprotocol/codex-acp",
 ] as const;
 
 /**
