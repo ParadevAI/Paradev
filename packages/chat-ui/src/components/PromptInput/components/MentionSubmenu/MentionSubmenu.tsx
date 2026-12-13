@@ -2,13 +2,7 @@
 
 import { useLingui } from "@lingui/react/macro";
 import { ChevronLeftIcon } from "lucide-react";
-import {
-	type KeyboardEvent,
-	useEffect,
-	useMemo,
-	useRef,
-	useState,
-} from "react";
+import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { useProviderSearch } from "../../hooks/useProviderSearch";
 import type {
 	ComposerMentionBrowse,
@@ -36,13 +30,13 @@ export function MentionSubmenu({
 	const { browse, source } = provider;
 	const [query, setQuery] = useState("");
 	const [selectedIndex, setSelectedIndex] = useState(0);
-	const { entries, isLoading } = useProviderSearch(provider, query);
-	const inputRef = useRef<HTMLInputElement>(null);
+	const { entries, isLoading, failed } = useProviderSearch(provider, query);
+	const [input, setInput] = useState<HTMLInputElement | null>(null);
 
 	useEffect(() => {
-		const frame = requestAnimationFrame(() => inputRef.current?.focus());
+		const frame = requestAnimationFrame(() => input?.focus());
 		return () => cancelAnimationFrame(frame);
-	}, []);
+	}, [input]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: a new result set starts at its first row
 	useEffect(() => setSelectedIndex(0), [entries]);
@@ -54,6 +48,7 @@ export function MentionSubmenu({
 				title: "",
 				entries,
 				isLoading,
+				error: failed ? t({ message: "Search failed" }) : undefined,
 				emptyState:
 					source.kind === "search"
 						? source.emptyState
@@ -63,7 +58,7 @@ export function MentionSubmenu({
 					: {}),
 			},
 		],
-		[entries, isLoading, provider.id, source, t],
+		[entries, isLoading, failed, provider.id, source, t],
 	);
 
 	const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -94,6 +89,7 @@ export function MentionSubmenu({
 		<MentionMenu
 			className={className}
 			label={browse.label}
+			activeDescendantOwner={input}
 			header={
 				<>
 					<div className="flex items-center gap-1 px-1 pt-1 pb-1.5">
@@ -111,6 +107,9 @@ export function MentionSubmenu({
 						</span>
 					</div>
 					<input
+						role="combobox"
+						aria-expanded
+						aria-autocomplete="list"
 						aria-label={browse.placeholder}
 						// biome-ignore lint/a11y/noAutofocus: the person just opened this submenu to search it
 						autoFocus
@@ -118,7 +117,7 @@ export function MentionSubmenu({
 						onChange={(event) => setQuery(event.target.value)}
 						onKeyDown={onKeyDown}
 						placeholder={browse.placeholder}
-						ref={inputRef}
+						ref={setInput}
 						value={query}
 					/>
 				</>

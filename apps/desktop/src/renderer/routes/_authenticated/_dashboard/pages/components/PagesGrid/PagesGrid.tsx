@@ -34,7 +34,7 @@ interface PagesGridProps {
 	onOpen: (page: PageCardItem, event: React.MouseEvent) => void;
 	onTogglePin: (pageId: string) => void;
 	onSetArchived: (pageId: string, archived: boolean) => Promise<void>;
-	onDelete: (pageId: string) => Promise<void>;
+	onRequestDelete: (page: PageCardItem) => void;
 	onDuplicate: (pageId: string, title: string) => Promise<void>;
 }
 
@@ -51,7 +51,7 @@ export function PagesGrid({
 	onOpen,
 	onTogglePin,
 	onSetArchived,
-	onDelete,
+	onRequestDelete,
 	onDuplicate,
 }: PagesGridProps) {
 	if (isPending) {
@@ -152,7 +152,7 @@ export function PagesGrid({
 					onOpen={onOpen}
 					onTogglePin={onTogglePin}
 					onSetArchived={onSetArchived}
-					onDelete={onDelete}
+					onRequestDelete={onRequestDelete}
 					onDuplicate={onDuplicate}
 				/>
 			))}

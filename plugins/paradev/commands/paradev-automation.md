@@ -13,7 +13,7 @@ Take `$ARGUMENTS` as `<id-or-slug> [action]`.
 - If `<id-or-slug>` is missing, ask the user via `AskUserQuestion`. Optionally call `paradev automations list --json | jq -r '.[] | "\(.slug)\t\(.name)"'` and present recent automations as choices.
 - If `[action]` is missing, default to `edit`.
 
-The CLI is required for all actions below; there's no MCP equivalent for the editor round-trip, and the run/logs flows benefit from CLI's argument parsing. If `paradev` is not found, run the same command as `superset`, or update the CLI. If neither is on PATH, tell the user to install it: `curl -fsSL https://paradev.com/cli/install.sh | sh`.
+The CLI is required for all actions below; there's no MCP equivalent for the editor round-trip, and the run/logs flows benefit from CLI's argument parsing. If `paradev` is not found, run the same command as `superset`, or update the CLI. If neither is on PATH, tell the user to install it from https://docs.paradev.com/cli/getting-started.
 
 ## Dispatch
 

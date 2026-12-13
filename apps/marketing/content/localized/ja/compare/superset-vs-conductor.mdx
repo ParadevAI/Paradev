@@ -2,7 +2,7 @@
 title: "ParadevとConductorの比較：ローカルエージェント、クラウドワークスペース、レビュー"
 description: "並列コーディングエージェント、ローカルおよびクラウドのワークスペース、レビュー、チームでの共同作業、モバイルアクセスについてParadevとConductorを比較します。"
 date: 2026-02-02
-lastUpdated: 2026-11-14
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - conductor
@@ -14,35 +14,35 @@ keywords:
   - conductor vs superset
   - conductor shutting down
   - migrate from conductor
+  - conductor meta
+  - conductor for teams
 ---
 
-移行する場合は、選択肢を説明した[ConductorからParadevへの移行](/conductor)、ローカルアプリ向けの[Conductorからの移行](https://docs.paradev.com/migrate-from-conductor)、またはクラウドワークスペース向けの[Conductor Cloudからの移行](https://docs.paradev.com/migrate-from-conductor-cloud)をご覧ください。
-
-ParadevとConductorはどちらも、並列で実行するコーディングタスクを個別のワークスペースに整理します。Conductorは、クラウドワークスペース、チームで共有する会話、APIとMCPサーバー、スケジュール実行のRoutine、クラウドアクセスと実験的なローカルMacワークスペースのリモート操作に対応したiOSアプリを提供します。ParadevのiPhoneおよびiPadアプリは、クラウドワークスペースと自分が所有するホストに接続するため、エージェントがどこで実行されていても、ワークスペースのターミナルを使い、差分をレビューできます。
+ParadevとConductorはどちらも、並列で実行するコーディングタスクを個別のワークスペースに整理します。ConductorはMetaへの移籍後も活発に開発が続いています。[変更履歴](https://www.conductor.build/changelog)では2026年11月4日に「Conductor is joining Meta」と発表され、11月13日には[「Conductor isn't shutting down」](https://www.conductor.build/changelog/0.94.2-conductor-is-back)と告知されました。2026年12月4日にはバージョン0.104.0が掲載されています。Conductorは、ローカルMacワークスペース、マルチプレイヤー対応のクラウドワークスペース、APIとMCPサーバー、スケジュール実行のRoutine、クラウドアクセスと実験的なローカルMacワークスペースのリモート操作に対応したiOSアプリを提供します。ParadevのiPhone、iPad、Androidアプリは、クラウドワークスペースと自分が所有するホストに接続するため、エージェントがどこで実行されていても、ワークスペースのターミナルを使い、差分をレビューできます。
 
 ## 概要
 
 | 要件 | Paradev | Conductor |
 |---|---|---|
-| エージェント | Claude Code、Codex、OpenCode、Gemini CLI、Cursor Agent、Copilot、Amp、追加した任意のカスタムCLIエージェント | Claude Code、Codex、Cursor、OpenCode |
+| エージェント | Claude Code、Codex、OpenCode、Gemini CLI、Cursor Agent、Copilot、Amp、追加した任意のカスタムCLIエージェント | Claude Code、Codex、Cursor、OpenCode、Muse Code、Antigravity |
 | 実行場所 | ローカルワークスペース、接続済みホスト、自分のLinuxサーバー（[Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)）、[クラウドワークスペース](https://docs.paradev.com/cloud-workspaces) | ローカルMacワークスペース、クラウドサンドボックス |
 | レビュー | 変更ペインからコミット、プッシュ、PRの作成が可能。PRペインにはチェック、レビューのスレッド、マージが表示される | 差分、チェック、プルリクエスト、マージ、アーカイブ |
-| チームアクセス | 追加したホストへのメンバーごとのアクセス権、および組織アクセス | 共有クラウドワークスペースと会話 |
+| チームアクセス | 追加したホストへのメンバーごとのアクセス権、および組織アクセス | 共有クラウドワークスペース。チームメンバーと一緒にエージェントに指示できるマルチプレイヤーのワークスペースリンク。Teamプランは招待制 |
 | ブラウザー | デザインモード付きのアプリ内ブラウザーペイン。要素を選択してエージェントに渡せる | ブラウザープレビュー |
 | 自動化 | 選択したホストで実行するProのスケジュール実行エージェント。実行履歴と失敗時の再試行に対応 | スケジュールまたはGitHubアクションで起動し、クラウドで実行するRoutine |
 | プログラムによる制御 | CLI、TypeScript SDK、MCPサーバー | APIとConductor MCP |
 | スマートフォン | App StoreのiPhoneおよびiPadアプリ。iOSまたはiPadOS 26以降、Proが必要。クラウドワークスペースと自分のホストで利用可能 | iOSアプリ。クラウドワークスペース、および[ローカルMacワークスペースの実験的なリモート操作](https://www.conductor.build/docs/reference/remote-control)に対応。リモート操作にはMacを起動したまま、スリープさせず、オンラインにしておく必要がある。 |
 | 料金 | 無料。Proは{{price:pro}}/ユーザー/月、または年払いで{{price:pro:yearly}}。Teamは{{price:team}}、または年払いで{{price:team:yearly}}。Ultraは{{price:ultra}}。Enterpriseは個別見積もり。有料プランはクラウドを利用可能。利用枠と従量課金の追加利用分については[料金](/pricing)を参照。 | [現在のプランとアカウントアクセス](https://www.conductor.build/docs/cloud/faq)はConductorの情報を参照 |
 
-Conductorの[紹介ページ](https://www.conductor.build/docs)では、4つのエージェントハーネスとレビューの流れが紹介されています。[Cloudのドキュメント](https://www.conductor.build/docs/cloud)では、共有環境と分離されたサンドボックスについて説明されています。現在のドキュメントには、[iPhoneからローカルMacワークスペースを実験的にリモート操作する機能](https://www.conductor.build/docs/reference/remote-control)についても記載されています。
+Conductorの[ホームページ](https://www.conductor.build/)には6つのエージェントとマルチプレイヤーワークスペースが掲載されており、[紹介ページ](https://www.conductor.build/docs)ではレビューの流れが説明されています。[Cloudのドキュメント](https://www.conductor.build/docs/cloud)では、共有環境と分離されたサンドボックスについて説明されています。現在のドキュメントには、[iPhoneからローカルMacワークスペースを実験的にリモート操作する機能](https://www.conductor.build/docs/reference/remote-control)についても記載されています。Conductorに関する情報は、2026年12月7日時点の同社のサイト、ドキュメント、変更履歴で確認しました。
 
 ## Paradevの利用要件
 
-ParadevはCLIコーディングエージェントを個別のワークスペースで実行し、ターミナルと差分レビューを1つのアプリで扱います。デスクトップ版はmacOSと、実験的なLinux AppImageに対応しています。Windowsにはまだ対応していません。ParadevはMITライセンスのオープンソースです。Conductorのチャットが便利だったユーザーは、Claude Code、Codex、OpenCode、Piに対応した[チャットインターフェース](https://docs.paradev.com/chat)を利用できます。
+ParadevはCLIコーディングエージェントを個別のワークスペースで実行し、ターミナルと差分レビューを1つのアプリで扱います。デスクトップ版はmacOSと、実験的なLinux AppImageに対応しています。ParadevはMITライセンスのオープンソースです。Conductorのチャットが便利だったユーザーは、Claude Code、Codex、OpenCode、Piに対応した[チャットインターフェース](https://docs.paradev.com/chat)を利用できます。
 
-多くのセッションを同時に扱う場合、ワークスペースページではすべてのホストにわたるワークスペースが状態別（対応が必要、作業中、レビュー待ち、アイドル、マージ済み）に整理されます。中断したエージェントのセッションは同じペインで再開でき、Claude CodeまたはCodexが起動したサブエージェントは親エージェントの下に表示されます。
+多くのセッションを同時に扱う場合、ワークスペースボードでは、すべてのホストにわたるワークスペースが状態別の列（アイドル、作業中、要対応、完了 · 未読、レビュー中、マージ済み、削除済み）に整理されます。中断したエージェントのセッションは同じペインで再開でき、Claude CodeまたはCodexが起動したサブエージェントは親エージェントの下に表示されます。
 
-[iPhoneおよびiPadでParadev](/mobile)を使うには、iOS 26またはiPadOS 26以降とProが必要です。クラウドワークスペースは、自分のコンピューターを接続したままにしなくても利用できます。自分のマシン上のワークスペースを使う場合は、そのホストをオンラインにしておく必要があります。リモートアクセスと自動化にも有料プランが必要です。[料金](/pricing)と[リモートアクセスの設定](https://docs.paradev.com/remote-access)をご覧ください。
+[iPhone、iPad、AndroidでParadev](/mobile)を使うには、Proが必要です。iPhoneとiPadでは、iOS 26またはiPadOS 26以降が必要です。クラウドワークスペースは、自分のコンピューターを接続したままにしなくても利用できます。自分のマシン上のワークスペースを使う場合は、そのホストをオンラインにしておく必要があります。リモートアクセスと自動化にも有料プランが必要です。[料金](/pricing)と[リモートアクセスの設定](https://docs.paradev.com/remote-access)をご覧ください。
 
 ## 自分のリポジトリで試す
 
@@ -62,11 +62,24 @@ ParadevはCLIコーディングエージェントを個別のワークスペー�
 
 ![Paradevで変更をレビューしている画面。](/images/readme/diff-viewer.png)
 
-## Conductorユーザーが今できること
+## Macを使うチームにはどちらが向いているか
 
-移行を選ぶ場合は、ブランチを保存し、残しておきたい記録をエクスポートしてください。
+どちらもMacで動作するため、選択の決め手はチームで作業をどう共有するかです。
 
-自分のiPhoneからエージェントに返信し、タスクを自分のコンピューター、ホスト、またはクラウドワークスペースで実行している間に変更をレビューしたい場合、あらゆるCLIエージェントに対応するParadevをお選びください。[スマートフォンのチュートリアル](/blog/claude-code-codex-iphone)でセットアップを確認できます。作業を移す場合は、[ローカルアプリのガイド](https://docs.paradev.com/migrate-from-conductor)または[Conductor Cloudのガイド](https://docs.paradev.com/migrate-from-conductor-cloud)に沿って進めてください。
+チームで同じクラウドワークスペースを同時に使いたい場合は、Conductorをお選びください。ホームページではマルチプレイヤーワークスペースが紹介されており、ワークスペースのリンクを共有し、誰が作業中かを確認しながら、リアルタイムで一緒にエージェントに指示できます。[Cloudのドキュメント](https://www.conductor.build/docs/cloud)によると、各組織には共有のCloud Computerが1台あり、新しいワークスペースはそこから起動します。まずアクセス条件を確認してください。[Cloud FAQ](https://www.conductor.build/docs/cloud/faq)によると、クラウドワークスペースにはPro、Teams、またはEnterpriseプランが必要で、Teamプランは現在招待制です。
+
+チームで管理する共有マシンと、レビューできるスケジュール実行を求める場合は、Paradevをお選びください。
+
+- **共有のMacまたはLinuxホスト。** Mac miniやLinuxサーバーでリモートアクセスをオンにし、**設定 → ホスト**で各メンバーにアクセス権を付与します。ノートパソコンを閉じても、エージェントはそこで作業を続けます。
+- **TeamまたはUltraのクラウドワークスペース。** クラウドワークスペースは、デフォルトでは組織全体に表示されます。自分と、共有したメンバーまたはチームだけに表示することもできます。
+- **チームメンバーが引き継げるスケジュール実行。** Proの自動化はホストまたはクラウドワークスペースで実行され、実行ごとにワークスペースが作成されます。アクセス権を持つ人は誰でも、そのワークスペースを開いてレビューし、作業を続けられます。
+- **あらゆるCLIエージェント。** 各メンバーは、すでに契約しているエージェントを使えます。個人が起動したクラウドワークスペースはその人のエージェントのサインインを使い、共有クラウドワークスペースは作成者のサインインを使い続けます。
+
+1つのチームリポジトリで、同じ2つのタスクを両方のアプリで実行し、2人目のメンバーが作業を見つけ、レビューし、完了させるまでの流れを比較してください。
+
+移行する場合は、選択肢を説明した[ConductorからParadevへの移行](/conductor)をご覧ください。まずブランチと残しておきたい記録を保存してください。その後、[ローカルアプリのガイド](https://docs.paradev.com/migrate-from-conductor)または[Conductor Cloudのガイド](https://docs.paradev.com/migrate-from-conductor-cloud)に沿って進めてください。
+
+Paradevでは、タスクがコンピューター、ホスト、またはクラウドワークスペースで実行されている間に、各メンバーがスマートフォンからエージェントに返信し、変更をレビューすることもできます。[スマートフォンのチュートリアル](/blog/claude-code-codex-iphone)でセットアップを確認できます。
 
 コンピューティングとエージェントプロバイダーの費用を含めて、現在の[Paradevプラン](/pricing)を比較してください。エージェントプロバイダーの利用料金は別途請求されます。
 
@@ -78,7 +91,7 @@ ParadevはCLIコーディングエージェントを個別のワークスペー�
 
 ### ConductorでOpenCodeを実行できますか？
 
-はい。紹介ページには、Claude Code、Codex、CursorとともにOpenCodeが記載されています。
+はい。ホームページには、Claude Code、Codex、Cursor、Muse Code、AntigravityとともにOpenCodeが記載されています。
 
 ### Paradevを使うにはエディターを切り替える必要がありますか？
 

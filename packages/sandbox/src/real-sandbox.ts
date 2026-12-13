@@ -15,7 +15,10 @@ import { randomUUID } from "node:crypto";
 import { GOLDEN_BOX_VCPUS } from "@superset/shared/billing";
 import { SANDBOX_IMAGE_NAME } from "@superset/shared/constants";
 import {
+	LEGACY_SAZABI_SENTRY_DSN,
 	SANDBOX_CONTRACT_VERSION,
+	SANDBOX_KINDS,
+	SANDBOX_PATHS,
 	type SandboxIdentity,
 } from "@superset/shared/sandbox/contract";
 import { DEFAULT_SANDBOX_REGION } from "@superset/shared/sandbox/regions";
@@ -88,6 +91,8 @@ const identity: SandboxIdentity = {
 	SUPERSET_SANDBOX_CONTRACT: String(SANDBOX_CONTRACT_VERSION) as "1",
 	SUPERSET_BUNDLE_SHA: bundle.sha256,
 	SUPERSET_API_URL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001",
+	HOST_SERVICE_SAZABI_SENTRY_DSN: LEGACY_SAZABI_SENTRY_DSN,
+	HOST_SERVICE_SAZABI_OTLP_URL: "https://otlp.intake.sazabi.invalid",
 	SUPERSET_SANDBOX_WORKSPACE_ID: workspaceId,
 	SUPERSET_SANDBOX_ORGANIZATION_ID: randomUUID(),
 	SUPERSET_SANDBOX_REPOSITORIES: JSON.stringify([
@@ -108,7 +113,6 @@ const claim = {
 	managedEnv: { SUPERSET_REAL_CHECK: "1" },
 	networkPolicy: "allow-all" as const,
 	vcpus: GOLDEN_BOX_VCPUS,
-	agentTools: true,
 };
 
 log(
@@ -121,6 +125,7 @@ for (;;) {
 	try {
 		await provisionSandbox({
 			name,
+			kind: SANDBOX_KINDS.internal,
 			environment: {
 				sourceKind: "image",
 				sourceRef: SANDBOX_IMAGE_NAME,
@@ -163,10 +168,37 @@ let failed = await probeBox({
 	log(`woken again in ${Date.now() - wakeStarted} ms`);
 	failed += await checkWakeLog({ name, credentials, log });
 }
+{
+	// A fork inherits the golden's checkout with no marker, its origin the
+	// same repository in another case: the wake fetches into it and keeps
+	// what the golden installed.
+	const box = await Sandbox.get({ ...credentials, name });
+	await box.runCommand({
+		cmd: "bash",
+		args: [
+			"-c",
+			`rm -f ${SANDBOX_PATHS.checkouts}/@root && sudo -u ubuntu bash -c 'git -C ${SANDBOX_PATHS.workspace} remote set-url origin https://GitHub.com/ParadevAI/Paradev.git && mkdir -p ${SANDBOX_PATHS.workspace}/node_modules/.golden && touch ${SANDBOX_PATHS.workspace}/node_modules/.golden/kept'`,
+		],
+		sudo: true,
+	});
+	await box.stop();
+	await wakeSandbox({ providerSandboxId: name, claim });
+	const woken = await Sandbox.get({ ...credentials, name, resume: false });
+	const result = await woken.runCommand("bash", [
+		"-lc",
+		`for i in $(seq 1 300); do [ -f ${SANDBOX_PATHS.run}/checkout.ready ] && break; sleep 1; done; grep -oE 'checkout\\.(fetched|cloned|skipped|[a-z.]+failed) .*' ${SANDBOX_PATHS.bootLog} | tail -1; ls ${SANDBOX_PATHS.workspace}/node_modules/.golden`,
+	]);
+	const text = await result.stdout();
+	const ok = /^checkout\.fetched /m.test(text) && /^kept$/m.test(text);
+	log(
+		`${ok ? "ok  " : "FAIL"} inherited checkout of the same repository in another case: fetched, node_modules kept: ${text.trim().replace(/\n/g, " | ")}`,
+	);
+	if (!ok) failed++;
+}
 if (failed) {
 	console.error(`${failed} check(s) failed; ${name} left for inspection`);
 	process.exit(1);
 }
-await deleteSandbox(name);
+await deleteSandbox(name, { madeByCaller: true });
 log(`${name} deleted; all checks passed`);
 process.exit(0);

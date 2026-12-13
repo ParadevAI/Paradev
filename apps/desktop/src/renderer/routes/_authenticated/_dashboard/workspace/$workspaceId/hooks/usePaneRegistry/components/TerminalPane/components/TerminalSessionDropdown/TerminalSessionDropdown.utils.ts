@@ -1,5 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
+import { getTerminalName } from "../../../../utils/terminalName";
 
 export const TERMINAL_SESSION_LIST_REFETCH_INTERVAL_MS = 2_000;
 export const TERMINAL_SESSION_LIST_STALE_MS = 5_000;
@@ -41,7 +42,9 @@ export function getTerminalDisplayTitle({
 	// Explicit pane titles come from user/preset labels, so they should not be
 	// hidden by transient shell-reported titles such as "zsh" or "Terminal".
 	const liveTitle =
-		agentLabel && !customTitle ? agentLabel : (runtimeTitle ?? customTitle);
+		agentLabel && !customTitle
+			? agentLabel
+			: getTerminalName({ runtimeTitle, customTitle });
 	return (
 		titleOverride ??
 		liveTitle ??

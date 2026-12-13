@@ -1,9 +1,13 @@
 import { CLIError } from "@superset/cli-framework";
 import type { MachineSize } from "@superset/shared/billing";
-import { TRPCClientError } from "@trpc/client";
+import {
+	type CloudCreateResult,
+	selectEnvironment,
+	workspacesCreate,
+} from "@superset/tools/operations/workspaces/create";
 import type { ApiClient } from "../../../lib/api-client";
-import { resolveCloudEnvironment } from "../../../lib/cloud-workspaces";
 import { workspaceLinks } from "../../../lib/open-url";
+import { type CliToolContext, runOperation } from "../../../lib/tool-context";
 import { uploadToCloudStorage } from "../../../lib/upload-attachments";
 
 /** What `ws create` parsed; the host-only flags are here only to be refused. */
@@ -34,11 +38,11 @@ export interface CloudCreateOptions {
  */
 export async function createCloudWorkspace(args: {
 	api: ApiClient;
-	organizationId: string;
+	tools: CliToolContext;
 	options: CloudCreateOptions;
 	fetchImpl?: typeof fetch;
 }): Promise<{ data: unknown; message: string }> {
-	const { api, organizationId, options, fetchImpl } = args;
+	const { api, tools, options, fetchImpl } = args;
 
 	// A cloud workspace's checkout is its environment's: no project, worktree
 	// or host. Those flags mean the caller wanted a host, so say how.
@@ -90,48 +94,48 @@ export async function createCloudWorkspace(args: {
 		);
 	}
 
-	const environments = await api.environment.list
-		.query({ organizationId })
-		.catch(rethrowWithLocationHint);
-	const environment = resolveCloudEnvironment(
-		environments,
-		options.environment,
-	);
-
+	if (options.attachment?.length) {
+		selectEnvironment(
+			await api.environment.list.query({
+				organizationId: tools.organizationId,
+			}),
+			options.environment,
+		);
+	}
 	const attachmentFileIds = options.attachment?.length
 		? await uploadToCloudStorage({ api, paths: options.attachment, fetchImpl })
 		: [];
 
-	const row = await api.cloudWorkspace.create
-		.mutate({
-			organizationId,
-			environmentId: environment.id,
-			...(options.name ? { name: options.name } : {}),
-			...(options.baseBranch ? { branch: options.baseBranch } : {}),
-			...(options.agent ? { agent: options.agent } : {}),
-			...(options.prompt ? { prompt: options.prompt } : {}),
-			...(options.model ? { model: options.model } : {}),
-			...(options.effort ? { effort: options.effort } : {}),
-			...(options.machineSize ? { machineSize: options.machineSize } : {}),
-			...(attachmentFileIds.length > 0 ? { attachmentFileIds } : {}),
-			...(options.tag?.length ? { tags: options.tag } : {}),
-		})
-		.catch(rethrowWithLocationHint);
+	const { data } = await runOperation(
+		workspacesCreate,
+		{
+			name: options.name,
+			environment: options.environment,
+			machineSize: options.machineSize,
+			baseBranch: options.baseBranch,
+			tags: options.tag?.length ? options.tag : undefined,
+			agents:
+				options.agent && options.prompt
+					? [
+							{
+								agent: options.agent,
+								prompt: options.prompt,
+								model: options.model,
+								effort: options.effort,
+							},
+						]
+					: undefined,
+			attachmentFileIds: attachmentFileIds.length
+				? attachmentFileIds
+				: undefined,
+		},
+		tools,
+	);
 
+	const row = data as CloudCreateResult;
 	const links = workspaceLinks(row.id);
 	return {
 		data: { ...row, ...links },
-		message: `Provisioning cloud workspace ${row.id} on branch ${row.branch} (environment: ${environment.name})\n${links.webUrl}`,
+		message: `Provisioning cloud workspace ${row.id} on branch ${row.branch}\n${links.webUrl}`,
 	};
-}
-
-/** Without cloud access the default location is refused; point at the others. */
-function rethrowWithLocationHint(error: unknown): never {
-	if (error instanceof TRPCClientError && error.data?.code === "FORBIDDEN") {
-		throw new CLIError(
-			error.message,
-			"Pass --local to create on this machine, or --host <id> for another host",
-		);
-	}
-	throw error;
 }

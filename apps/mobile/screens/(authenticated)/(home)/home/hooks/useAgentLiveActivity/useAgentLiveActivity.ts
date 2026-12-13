@@ -6,6 +6,7 @@ import LiveActivity, {
 } from "@superset/live-activity";
 import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
+import { minuteClock } from "@/screens/(authenticated)/(home)/hooks/useMinuteClock";
 import type { TerminalAttention, TerminalRowData } from "../useHostTerminals";
 import { requestCardPermission } from "./utils/requestCardPermission";
 
@@ -80,152 +81,155 @@ export function useAgentLiveActivity({
 			}
 			return;
 		}
-		// A Live Activity can only be started from the foreground —
-		// `ActivityAuthorizationError.visibility` otherwise.
-		if (AppState.currentState !== "active") return;
+		const run = () => {
+			// A Live Activity can only be started from the foreground —
+			// `ActivityAuthorizationError.visibility` otherwise.
+			if (AppState.currentState !== "active") return;
 
-		const projectById = new Map(projects.map((p) => [p.id, p]));
-		const workspaceById = new Map(workspaces.map((w) => [w.id, w]));
-		const now = Date.now();
+			const projectById = new Map(projects.map((p) => [p.id, p]));
+			const workspaceById = new Map(workspaces.map((w) => [w.id, w]));
+			const now = Date.now();
 
-		const statusWord: Record<TerminalAttention, string> = {
-			permission: t({ message: "Needs you", context: "agent status" }),
-			failed: t({ message: "Failed", context: "agent status" }),
-			review: t({ message: "Review", context: "agent status" }),
-			working: t({ message: "Working", context: "agent status" }),
-		};
-
-		const all: AgentRow[] = [];
-		for (const [workspaceId, terminals] of terminalsByWorkspace) {
-			const workspace = workspaceById.get(workspaceId);
-			if (!workspace) continue;
-			const project = workspace.projectId
-				? projectById.get(workspace.projectId)
-				: undefined;
-			for (const terminal of terminals) {
-				if (!terminal.attention) continue;
-				all.push({
-					id: terminal.terminalId,
-					workspaceId,
-					name: workspace.name,
-					project: project?.name ?? "",
-					status: statusWord[terminal.attention],
-					state: terminal.attention,
-					elapsed: elapsedLabel(terminal.lastEventAt ?? terminal.ts, now),
-				});
-			}
-		}
-
-		if (all.length === 0) {
-			runId.current += 1;
-			if (activityId.current || LiveActivity.activeIds().length > 0) {
-				void LiveActivity.endAll();
-				activityId.current = null;
-				lastPayload.current = null;
-			}
-			return;
-		}
-
-		const total = all.length;
-		const ranked = orderRows(all);
-		const shown = ranked.slice(0, MAX_ROWS);
-		const hidden = ranked.length - shown.length;
-
-		const snapshot: AgentSnapshot = {
-			rows: shown,
-			totalCount: total,
-			topState: shown[0]?.state ?? "working",
-			machineName: "",
-			staleDetail: t({ message: "Not updating", context: "agent status" }),
-			// Updates only arrive while the app is in the foreground, so the card
-			// has to admit when it has stopped hearing anything rather than leave
-			// a stale "Working" on the Lock Screen. Two minutes is well past the
-			// 5s poll that feeds it.
-			staleAfterSeconds: 120,
-			...(hidden > 0 ? { more: t`+${hidden} more` } : {}),
-		};
-
-		// The card is only worth waking for when something it shows changed.
-		const payload = JSON.stringify(snapshot);
-		if (payload === lastPayload.current) return;
-
-		runId.current += 1;
-		const generation = runId.current;
-		const deliver = async () => {
-			// Asked here, not at launch: the first moment there is a card to show.
-			if (!(await requestCardPermission())) return;
-			if (generation !== runId.current) return;
-			for (const row of shown) {
-				const project = workspaceById.get(row.workspaceId)?.projectId;
-				const icon = project ? projectById.get(project) : undefined;
-				if (!icon?.iconUrl || cachedIcons.current.has(icon.id)) continue;
-				try {
-					// The extension has no network of its own, so the app writes
-					// icons into the shared App Group container for it to read.
-					cachedIcons.current.set(
-						icon.id,
-						await LiveActivity.cacheIcon(icon.id, icon.iconUrl),
-					);
-				} catch {
-					// A missing icon falls back to the project's initial, which is
-					// what ProjectAvatar draws everywhere else.
-				}
-			}
-			const withIcons: AgentSnapshot = {
-				...snapshot,
-				rows: shown.map((row) => {
-					const projectId = workspaceById.get(row.workspaceId)?.projectId;
-					const file = projectId
-						? cachedIcons.current.get(projectId)
-						: undefined;
-					return file ? { ...row, iconFile: file } : row;
-				}),
+			const statusWord: Record<TerminalAttention, string> = {
+				permission: t({ message: "Needs you", context: "agent status" }),
+				failed: t({ message: "Failed", context: "agent status" }),
+				review: t({ message: "Review", context: "agent status" }),
+				working: t({ message: "Working", context: "agent status" }),
 			};
-			if (generation !== runId.current) return;
-			try {
-				// ActivityKit is the source of truth, not our ref: an activity can
-				// outlive the JS context (relaunch) or be dismissed by the user,
-				// and either way a stale ref would silently no-op every update or
-				// start a second card.
-				const live = LiveActivity.activeIds();
-				const existing =
-					activityId.current && live.includes(activityId.current)
-						? activityId.current
-						: (live[0] ?? null);
-				if (existing) {
-					activityId.current = existing;
-					await LiveActivity.update(existing, withIcons);
-				} else {
-					activityId.current = await LiveActivity.start(withIcons);
-				}
-				// Only now is the payload really delivered: marking it earlier
-				// would swallow the retry after a failure.
-				lastPayload.current = payload;
-			} catch {
-				// Denied, or the device is at its concurrent-activity limit.
-				activityId.current = null;
-				lastPayload.current = null;
-			}
-		};
 
-		if (inFlight.current) {
-			// Keep only the newest — intermediate states are not worth showing.
-			queued.current = deliver;
-			return;
-		}
-		void (async () => {
-			inFlight.current = true;
-			try {
-				let next: (() => Promise<void>) | null = deliver;
-				while (next) {
-					await next();
-					next = queued.current;
-					queued.current = null;
+			const all: AgentRow[] = [];
+			for (const [workspaceId, terminals] of terminalsByWorkspace) {
+				const workspace = workspaceById.get(workspaceId);
+				if (!workspace) continue;
+				const project = workspace.projectId
+					? projectById.get(workspace.projectId)
+					: undefined;
+				for (const terminal of terminals) {
+					if (!terminal.attention) continue;
+					all.push({
+						id: terminal.terminalId,
+						workspaceId,
+						name: workspace.name,
+						project: project?.name ?? "",
+						status: statusWord[terminal.attention],
+						state: terminal.attention,
+						elapsed: elapsedLabel(terminal.lastEventAt ?? terminal.ts, now),
+					});
 				}
-			} finally {
-				inFlight.current = false;
 			}
-		})();
+
+			if (all.length === 0) {
+				runId.current += 1;
+				if (activityId.current || LiveActivity.activeIds().length > 0) {
+					void LiveActivity.endAll();
+					activityId.current = null;
+					lastPayload.current = null;
+				}
+				return;
+			}
+
+			const total = all.length;
+			const ranked = orderRows(all);
+			const shown = ranked.slice(0, MAX_ROWS);
+			const hidden = ranked.length - shown.length;
+
+			const snapshot: AgentSnapshot = {
+				rows: shown,
+				totalCount: total,
+				topState: shown[0]?.state ?? "working",
+				machineName: "",
+				staleDetail: t({ message: "Not updating", context: "agent status" }),
+				// Updates only arrive while the app is in the foreground, so the card
+				// has to admit when it has stopped hearing anything rather than leave
+				// a stale "Working" on the Lock Screen. Two minutes is well past the
+				// 5s poll that feeds it.
+				staleAfterSeconds: 120,
+				...(hidden > 0 ? { more: t`+${hidden} more` } : {}),
+			};
+
+			// The card is only worth waking for when something it shows changed.
+			const payload = JSON.stringify(snapshot);
+			if (payload === lastPayload.current) return;
+
+			runId.current += 1;
+			const generation = runId.current;
+			const deliver = async () => {
+				// Asked here, not at launch: the first moment there is a card to show.
+				if (!(await requestCardPermission())) return;
+				if (generation !== runId.current) return;
+				for (const row of shown) {
+					const project = workspaceById.get(row.workspaceId)?.projectId;
+					const icon = project ? projectById.get(project) : undefined;
+					if (!icon?.iconUrl || cachedIcons.current.has(icon.id)) continue;
+					try {
+						// The extension has no network of its own, so the app writes
+						// icons into the shared App Group container for it to read.
+						cachedIcons.current.set(
+							icon.id,
+							await LiveActivity.cacheIcon(icon.id, icon.iconUrl),
+						);
+					} catch {
+						// A missing icon falls back to the project's initial, which is
+						// what ProjectAvatar draws everywhere else.
+					}
+				}
+				const withIcons: AgentSnapshot = {
+					...snapshot,
+					rows: shown.map((row) => {
+						const projectId = workspaceById.get(row.workspaceId)?.projectId;
+						const file = projectId
+							? cachedIcons.current.get(projectId)
+							: undefined;
+						return file ? { ...row, iconFile: file } : row;
+					}),
+				};
+				if (generation !== runId.current) return;
+				try {
+					// ActivityKit is the source of truth, not our ref: an activity can
+					// outlive the JS context (relaunch) or be dismissed by the user,
+					// and either way a stale ref would silently no-op every update or
+					// start a second card.
+					const live = LiveActivity.activeIds();
+					const existing =
+						activityId.current && live.includes(activityId.current)
+							? activityId.current
+							: (live[0] ?? null);
+					if (existing) {
+						activityId.current = existing;
+						await LiveActivity.update(existing, withIcons);
+					} else {
+						activityId.current = await LiveActivity.start(withIcons);
+					}
+					// Only now is the payload really delivered: marking it earlier
+					// would swallow the retry after a failure.
+					lastPayload.current = payload;
+				} catch {
+					// Denied, or the device is at its concurrent-activity limit.
+					activityId.current = null;
+					lastPayload.current = null;
+				}
+			};
+
+			if (inFlight.current) {
+				// Keep only the newest — intermediate states are not worth showing.
+				queued.current = deliver;
+				return;
+			}
+			void (async () => {
+				inFlight.current = true;
+				try {
+					let next: (() => Promise<void>) | null = deliver;
+					while (next) {
+						await next();
+						next = queued.current;
+						queued.current = null;
+					}
+				} finally {
+					inFlight.current = false;
+				}
+			})();
+		};
+		return minuteClock.subscribe(run);
 	}, [terminalsByWorkspace, workspaces, projects, enabled, t]);
 
 	useEffect(() => {

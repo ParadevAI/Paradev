@@ -21,6 +21,7 @@ export function WorkingFor({
 	background = false,
 	completedAtMs,
 	expanded,
+	label: labelOverride,
 	onToggle,
 	startedAtMs,
 	stopped = false,
@@ -29,6 +30,7 @@ export function WorkingFor({
 	startedAtMs: number;
 	completedAtMs?: number | undefined;
 	expanded?: boolean | undefined;
+	label?: string;
 	onToggle?: (() => void) | undefined;
 	waiting?: boolean | undefined;
 	stopped?: boolean | undefined;
@@ -53,7 +55,7 @@ export function WorkingFor({
 
 	if (!running && seconds === 0 && !onToggle) return null;
 
-	const label = waiting
+	const turnLabel = waiting
 		? t({ message: "Needs input" })
 		: background
 			? t({ message: "Waiting on background work" })
@@ -68,6 +70,8 @@ export function WorkingFor({
 					: running
 						? t`Working for ${Math.floor(seconds / 60)}m ${seconds % 60}s`
 						: t`Worked for ${Math.floor(seconds / 60)}m ${seconds % 60}s`;
+
+	const label = labelOverride ?? turnLabel;
 
 	const content = (
 		<>

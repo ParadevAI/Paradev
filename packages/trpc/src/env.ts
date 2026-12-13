@@ -80,7 +80,16 @@ export const env = createEnv({
 			.string()
 			.url()
 			.or(z.string().regex(/^https?:\/\/\*\./)),
+		// Devs run in a deployment once all three are set: the box image in the
+		// sandbox project's registry, and the key pair boxes and the API trust.
+		CHATS_BOX_IMAGE: z.string().min(1).optional(),
+		CHATS_BOX_PRIVATE_KEY: z.string().min(1).optional(),
+		CHATS_BOX_PUBLIC_KEY: z.string().min(1).optional(),
+		// Where a sandbox calls this API; unset keeps NEXT_PUBLIC_API_URL. A
+		// local API sets a public tunnel here, since a box cannot reach localhost.
+		SANDBOX_API_URL: z.string().url().optional(),
 		SENTRY_DSN_SANDBOX: z.string().optional(),
+		SAZABI_OTLP_URL_SANDBOX: z.string().url(),
 		NEXT_PUBLIC_SENTRY_ENVIRONMENT: z
 			.enum(["development", "preview", "production"])
 			.optional(),
@@ -99,7 +108,7 @@ export const env = createEnv({
 		// Anthropic key: a plain OPENAI_API_KEY never reaches a cloud box.
 		SERVER_OPENAI_API_KEY: z.string().min(1).optional(),
 		RELAY_URL: z.string().url().default("https://relay.superset.sh"),
-		REALTIME_URL: z.string().url().default("https://realtime.superset.sh"),
+		REALTIME_URL: z.string().url(),
 		REALTIME_NUDGE_SECRET: z.string().min(1),
 		LINEAR_CLIENT_ID: z.string().min(1),
 		LINEAR_CLIENT_SECRET: z.string().min(1),

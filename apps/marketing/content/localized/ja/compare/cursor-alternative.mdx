@@ -1,0 +1,138 @@
+---
+title: "Cursorの代替ツールおすすめ（2026年）"
+description: "Claude CodeとOpenAI Codexを動かすための2026年のCursorの代替ツールを紹介します。Paradev、Zed、VS CodeとCopilot、Windsurf（Devin Desktop）、JetBrains Air、Warpを、CursorのSpaceX合流と新プランを踏まえて比較します。"
+date: 2026-07-13
+lastUpdated: 2026-11-10
+type: "roundup"
+competitors:
+  - zed
+  - github-copilot
+  - windsurf
+  - jetbrains-air
+  - warp
+keywords:
+  - cursor alternative
+  - cursor alternatives
+  - cursor competitors
+  - cursor alternative for claude code
+  - cursor alternative for codex
+  - cursor background agents alternative
+  - open source cursor alternative
+  - ai code editor alternative
+  - agentic ide
+---
+
+Cursorのような並列エージェントは使い続けつつ、Cursor独自のエージェントではなくClaude Code、OpenAI Codex、その他のCLIエージェントを動かしたいなら、Paradev（旧Superset）に乗り換えましょう。Cursorは今も強力なAIエディタとエージェントプラットフォームです。ローカル、クラウド、SSHのエージェントを扱うAgents Window、専用のVMで動くクラウドエージェント、CLI、自分のコンピューター上のエージェントに返信できるiOSアプリを備え、2026年11月10日からは[マルチプレイヤー向けに作り直されたProjects](https://cursor.com/blog/projects-multiplayer)で、チームメイトがタスクボードとコンテキストストアを共有し、各メンバーのコーディネーターエージェントがチームメイトのものにメッセージを送れます。2026年には、代替ツールを探すきっかけとなる変化が2つありました。Cursorは[2026年8月14日](https://cursor.com/blog/joining-spacex)にSpaceXに加わり、その[料金](https://cursor.com/pricing)は現在Grokが中心です。$8のPlusプランにはGrokモデルのみが含まれ、サードパーティのモデルは$30のPremiumプランから利用でき、APIの定価で請求されます。また、Cursorが動かすのは独自のエージェントで、Claude CodeやCodexではありません。
+
+**おすすめ：Claude CodeやCodexなど、すでに料金を払っているCLIエージェントを、レビュー、ブラウザ、オートメーション、リモートとクラウドのワークスペースを備えた並列のワークツリーで動かしたいならParadevを選んでください。** それらのエージェントを動かせるオープンソースのエディタならZed、今のIDEにとどまるならCopilotやJetBrains Airを選んでください。
+
+[Paradevをダウンロード](/download)して小さなタスクを試すか、直接の比較については[ParadevとCursorの比較](/compare/superset-vs-cursor)をご覧ください。Cursorに関する情報は、2026年11月10日に同社のサイト、ドキュメント、ブログ、料金ページで確認しました。このガイドはParadevが公開しています。おすすめはワークフローへの適合度を示すもので、ベンチマーク結果ではありません。
+
+---
+
+## 要点
+
+| 代替ツール | 向いている用途 | 種類 | 料金 |
+|---|---|---|---|
+| **Paradev** | 任意のCLIエージェントを、自分のマシンまたはクラウドワークスペースで並列に実行 | エージェントワークスペース | 無料。Pro {{price:pro}}、Team {{price:team}}、Ultra {{price:ultra}}（ユーザーあたり月額） |
+| **Zed** | エージェントを動かせる高速なオープンソースエディタ | AIエディタ | 無料枠あり。有料プランあり |
+| **VS Code + Copilot** | VS Codeにとどまる | AIエディタ | 無料。Pro $10/月 |
+| **Windsurf (Devin Desktop)** | ローカルとクラウドのエージェントを管理するコマンドセンター | AI IDE | 無料枠あり。有料プランあり |
+| **JetBrains Air** | 複数のベンダーのエージェントを使いたいJetBrainsユーザー | エージェントプラットフォーム | Basicは無料。Businessはシートあたり$20 |
+| **Warp** | エージェントを活用するターミナル中心のワークフロー | ターミナル | 無料枠あり。有料プランあり |
+
+## Cursorの代替ツールを探す理由
+
+- **Cursorのエージェントではなく、Claude CodeやCodexを使いたい。** CursorのAgents Window、クラウドエージェント、CLI、Projectsで動くのはCursor独自のエージェントです。ドキュメントにはClaude CodeやCodexを動かす方法は記載されていません。
+- **チーム全員がCursorを使っているわけではない。** マルチプレイヤーのProjectsにはチームアカウントとCursor 3.26.13以降が必要で、Projects自体にもCloud Agentsを含むプラン（Premium以上、Teams、Enterprise、または従来の有料プラン）が必要なため、参加者全員が有料のCursorシートを持つことになります。Paradevでは代わりに[クラウドワークスペース](/cloud)を共有し、その中ではどのCLIエージェントでも動かせます。
+- **すでにモデルのサブスクリプションに料金を払っている。** CursorではPlusにGrokモデルのみが含まれ、Premium以上ではサードパーティのモデルがAPIの定価で別途請求されます。ベンダー本来のCLIを動かすツールなら、既存のClaudeやChatGPTのプランを使えます。
+- **オープンソースのエディタを使いたい、** またはVS CodeやJetBrains IDEから離れたくない。
+- **本当に必要なのは多数のエージェントの並列実行で、** 1か所での編集よりも、レビューとプルリクエストまでの流れを重視している。
+
+## Claude CodeとOpenAI Codexに適したCursorの代替ツール
+
+### Paradev
+
+Paradevは文字を入力するエディタではありません。任意のCLIエージェントを、それぞれ専用のGitワークツリーとブランチで、自分のサブスクリプションとキーを使って動かすデスクトップワークスペースで、どのワークスペースもCursorを含む好きなエディタで開けます。Claude Code、Codex、Cursor Agent、Antigravity、Copilot、Amp、OpenCodeなどを並べて動かし、PRを作成できる変更ペイン、チェックとレビューのスレッドを備えたプルリクエストビュー、デザインモード付きのアプリ内ブラウザ、MCPサーバー、Claude Code、Codex、OpenCode、Pi向けのチャットインターフェース、リモートアクセスのホスト、自分のLinuxサーバーで使う[Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)、[クラウドワークスペース](/cloud)、iPhone、iPad、Androidアプリ（Pro）を備えています。MITライセンスのオープンソースです。編集の画面よりも、エージェントの選択肢と並列作業を重視する場合に選んでください。
+
+[ParadevとCursorの比較](/compare/superset-vs-cursor)をご覧ください。
+
+### Zed
+
+Zedは、GPUで高速化された高速なオープンソースエディタで、外部のエージェントを動かせることが最大の強みです。Agent Client Protocolを通じて、Claude Code、Codex、Gemini、OpenCodeをエージェントパネル内で動かします。個人向けの無料枠と有料プランがあります。CLIエージェントも動かせる、高性能なオープンソースエディタを求めるなら最適な選択です。
+
+### VS Code + GitHub Copilot
+
+VS Codeから離れたくないなら、Copilotがエージェントモード、クラウドのコーディングエージェント、MCPのサポートを今使っているエディタにもたらします。上位プランではClaudeとCodexへの委任もできます。プランは無料から月額$10のProまであります。既存のVS Codeユーザーにとって最もなじみやすい選択肢です。
+
+[ParadevとGitHub Copilotの比較](/compare/superset-vs-github-copilot)をご覧ください。
+
+### Windsurf (Devin Desktop)
+
+WindsurfはCognitionによる買収後にDevin Desktopとなった、ローカルとクラウドのエージェントを管理するエージェントコマンドセンターを中心に作られたAI IDEで、外部のエージェント向けにACPにも対応しています。料金は無料から始まります。単一のエージェントのエディタではなく、多数のエージェントを扱うことを前提にしたIDEを求めるなら有力な代替ツールです。
+
+[ParadevとWindsurfの比較](/compare/superset-vs-windsurf)をご覧ください。
+
+### JetBrains Air
+
+IntelliJ、PyCharm、WebStormを使っているなら、JetBrains Airが複数のベンダーのエージェントを使い慣れたIDEにもたらします。2026年9月に再始動し、Airデスクトップアプリ（プレビュー版）、IDE内のAir（早期アクセス）、クラウドのタスクとオートメーション向けのAir Teams、ポリシーとコスト管理向けのAir Governanceからなる製品群になりました。Codex、Gemini、Copilot、Claude Agent、JetBrains独自のJunieに加え、ACP Registryのエージェントも、それぞれワークツリーまたはコンテナで動かします。JetBrainsのBasicプランは無料、Businessはシートあたり月額$20で、クラウドのタスクにはAIクレジットが別途請求されます。JetBrainsを愛用する人にとって自然な選択です。
+
+[ParadevとJetBrains Airの比較](/compare/superset-vs-jetbrains-air)をご覧ください。
+
+### Warp
+
+Warpは、現在はオープンソースになった高速なターミナルで、エージェント型の開発環境として位置付けを変えています。Claude Code、Codex、Gemini、OpenCodeをペインで動かし、バックグラウンドのエージェント向けにクラウドのオーケストレーターを追加しています。料金は無料から始まります。ターミナル中心のワークフローに向いています。
+
+[ParadevとWarpの比較](/compare/superset-vs-warp)をご覧ください。
+
+## 選び方
+
+- Claude Code、Codex、その他のCLIエージェントを並列で動かすなら、**Paradev**を選んでください。
+- CLIエージェントを動かせるオープンソースのエディタなら、**Zed**を選んでください。
+- VS Codeにとどまるなら、**Copilot**を選んでください。
+- 多数のエージェントを扱うAI IDEなら、**Windsurf (Devin Desktop)** を選んでください。
+- JetBrains IDEなら、**JetBrains Air**を選んでください。
+- ターミナル中心のワークフローなら、**Warp**を選んでください。
+
+## 結論
+
+Cursorは優れたAIファーストのエディタですが、最適な代替ツールは目的によって異なります。オープンソースのエディタならZedが先頭に立ちます。今のIDEにとどまるならCopilotやJetBrains Airが合います。本当の目的が、すでに持っているサブスクリプションで、Claude Code、Codex、その他のエージェントをワークツリーとレビュー付きで並列に動かすことなら、そのために作られた代替ツールがParadevです。全体の比較は[エージェント型IDEのおすすめ（2026年）](/compare/best-agentic-ide)をご覧ください。
+
+## まず試すこと
+
+- **自分のエージェントを使う：** 既存のサブスクリプションでClaude CodeまたはCodexをParadevのワークスペースで起動します。
+- **2つ同時に動かす：** 別のワークスペースで同じタスクを2つ目のエージェントに任せ、差分を比較します。
+- **エディタはそのまま：** 手で編集したいときは、どちらのワークスペースもCursor、VS Code、Zedで開きます。
+- **出荷する：** 変更ペインからコミット、プッシュし、PRを作成します。
+
+[Paradevをダウンロード](/download)して、[並列タスクのチュートリアル](/blog/parallel-coding-agents-guide)に沿って進めてください。
+
+## よくある質問
+
+### Cursorの代替ツールで一番良いものは何ですか？
+
+目的によって異なります。Claude Code、Codex、その他のCLIエージェントを並列のワークツリーで動かしたいならParadev、オープンソースのエディタならZed、今のIDEにとどまるならCopilotかJetBrains Airです。
+
+### Claude CodeとCodexに最適なCursorの代替ツールは何ですか？
+
+ParadevはClaude CodeとCodexを、それぞれ専用のワークツリーで、自分のClaudeとChatGPTのプランを使って直接動かします。ZedとJetBrains AirはAgent Client Protocolを通じてそれらを動かし、Warpはターミナルのペインで動かします。
+
+### CursorでClaude CodeとCodexを並べて動かせますか？
+
+独立したエージェントとしては動かせません。Cursorのドキュメントでは、有料プランでモデルを選べるCursorのエージェントを動かす方法が説明されています。Claude CodeとCodexを並べて動かし、差分をレビューするなら、Paradevのようなワークスペースを使い、気に入っていればCursorはエディタとして使い続けてください。
+
+### CursorのBackground Agentsはまだありますか？
+
+はい、名前が変わりました。Cursorのドキュメントによると、クラウドエージェントは以前Background Agentsと呼ばれていました。分離されたクラウドVMで実行され、Premiumプラン以上が必要です。
+
+### オープンソースのCursorの代替ツールはありますか？
+
+あります。ParadevはMITライセンスのオープンソースで、Zedはエージェントへの対応が充実したオープンソースのエディタです。VS Code自体もオープンソースで、Copilotは有料のアドオンです。
+
+### 多数のエージェントを動かすチームに適したCursorの代替ツールは何ですか？
+
+Paradevは、あらゆるベンダーの多数のエージェントを並列で動かすために設計されています。タスクごとに1つのワークスペース、ワークツリー、ブランチを用意し、プルリクエストまでのレビューとリモートホストに対応しています。Cursorの並列機能で動くのはCursor独自のエージェントです。
+
+### Claude CodeとCodexを動かせる代替ツールはどれですか？
+
+Zed、JetBrains Air、Windsurf (Devin Desktop)はACPを通じて外部のエージェントを動かし、CopilotはClaudeとCodexに委任し、ParadevとWarpはそれらを直接動かします。

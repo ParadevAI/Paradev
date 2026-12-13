@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { CloudPullRequest } from "renderer/routes/_authenticated/_dashboard/hooks/useCloudPullRequests";
-import { fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { CloudPullRequestRow } from "./CloudPullRequestRow";
 
 const pullRequest: CloudPullRequest = {
@@ -17,7 +17,7 @@ const meta = {
 	component: CloudPullRequestRow,
 	decorators: [
 		(Story) => (
-			<div className="w-80 bg-background p-6">
+			<div className="w-[480px] bg-background p-6">
 				<Story />
 			</div>
 		),
@@ -31,7 +31,12 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Open: Story = {};
+export const Open: Story = {
+	play: async ({ canvasElement }) => {
+		const title = within(canvasElement).getByText(pullRequest.title);
+		await expect(title.scrollWidth).toBe(title.clientWidth);
+	},
+};
 
 export const Draft: Story = {
 	args: { pullRequest: { ...pullRequest, isDraft: true } },

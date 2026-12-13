@@ -6,7 +6,7 @@ import { COMPANY } from "@superset/shared/constants";
 export interface PricingFeature {
 	id: string;
 	label: MessageDescriptor;
-	needs?: "gbHours";
+	needs?: "gbHours" | "members";
 	detail?: MessageDescriptor;
 	info?: { body: MessageDescriptor; faqId: string };
 }
@@ -188,6 +188,12 @@ const CLOUD_WORKSPACES_FEATURE: PricingFeature = {
 	},
 };
 
+const MEMBERS_FEATURE: PricingFeature = {
+	id: "members",
+	label: msg({ message: "{members}", comment: "e.g. Up to 5 members" }),
+	needs: "members",
+};
+
 const BASE_FEATURES: PricingFeature[] = [
 	{
 		id: "everythingInFree",
@@ -195,6 +201,7 @@ const BASE_FEATURES: PricingFeature[] = [
 			message: "Everything in Free",
 		}),
 	},
+	MEMBERS_FEATURE,
 	CLOUD_WORKSPACES_FEATURE,
 	{
 		id: "remoteAccess",
@@ -233,6 +240,7 @@ const STEP_UP_FEATURES: PricingFeature[] = [
 		id: "everythingInPrevious",
 		label: msg({ message: "Everything in {previousPlan}" }),
 	},
+	MEMBERS_FEATURE,
 	CLOUD_WORKSPACES_FEATURE,
 ];
 
@@ -266,227 +274,6 @@ export function pricingTiers(catalog: PlanFamily[]): PricingTier[] {
 }
 
 // Plain strings stay raw numerals ("1"); anything with words is a descriptor.
-export type ComparisonValue = string | boolean | MessageDescriptor;
-
-export interface ComparisonRow {
-	id: string;
-	label: MessageDescriptor;
-	values: [
-		free: ComparisonValue | null,
-		paid: ComparisonValue | null,
-		enterprise: ComparisonValue | null,
-	];
-	cloud?: "gbHours" | "environments" | "pack";
-}
-
-export interface ComparisonSection {
-	id: string;
-	title: MessageDescriptor;
-	rows: ComparisonRow[];
-}
-
-const UNLIMITED = msg({
-	message: "Unlimited",
-});
-
-const CUSTOM = msg({ message: "Custom" });
-
-export const COMPARISON_SECTIONS: ComparisonSection[] = [
-	{
-		id: "usage",
-		title: msg({
-			message: "Usage",
-		}),
-		rows: [
-			{
-				id: "teamMembers",
-				label: msg({
-					message: "Team members",
-				}),
-				values: ["1", UNLIMITED, UNLIMITED],
-			},
-			{
-				id: "workspaces",
-				label: msg({
-					message: "Workspaces",
-				}),
-				values: [UNLIMITED, UNLIMITED, UNLIMITED],
-			},
-			{
-				id: "projects",
-				label: msg({
-					message: "Projects",
-				}),
-				values: [UNLIMITED, UNLIMITED, UNLIMITED],
-			},
-		],
-	},
-	{
-		id: "cloud",
-		title: CLOUD_WORKSPACES,
-		rows: [
-			{
-				id: "cloudGbHours",
-				label: msg({
-					message: "Cloud GB-hours per seat each month",
-				}),
-				values: [null, null, CUSTOM],
-				cloud: "gbHours",
-			},
-			{
-				id: "cloudEnvironments",
-				label: msg({ message: "Cloud environments" }),
-				values: [null, null, CUSTOM],
-				cloud: "environments",
-			},
-			{
-				id: "gbHourPacks",
-				label: msg({
-					message: "Extra GB-hours, bought as needed",
-				}),
-				values: [null, null, CUSTOM],
-				cloud: "pack",
-			},
-		],
-	},
-	{
-		id: "features",
-		title: msg({
-			message: "Features",
-		}),
-		rows: [
-			{
-				id: "desktopApp",
-				label: msg({
-					message: "Desktop app",
-				}),
-				values: [true, true, true],
-			},
-			{
-				id: "localWorkspaces",
-				label: msg({
-					message: "Local workspaces",
-				}),
-				values: [true, true, true],
-			},
-			{
-				id: "remoteAccess",
-				label: msg({
-					message: "Remote access",
-				}),
-				values: [null, true, true],
-			},
-			{
-				id: "automations",
-				label: msg({
-					message: "Automations",
-				}),
-				values: [null, true, true],
-			},
-			{
-				id: "mobileApp",
-				label: msg({
-					message: "Mobile app",
-				}),
-				values: [null, true, true],
-			},
-			{
-				id: "linearIntegration",
-				label: msg({
-					message: "Linear integration",
-				}),
-				values: [null, true, true],
-			},
-			{
-				id: "slackIntegration",
-				label: msg({
-					message: "Slack integration",
-				}),
-				values: [null, true, true],
-			},
-			{
-				id: "teamCollaboration",
-				label: msg({
-					message: "Team collaboration",
-				}),
-				values: [null, true, true],
-			},
-		],
-	},
-	{
-		id: "support",
-		title: msg({
-			message: "Support",
-		}),
-		rows: [
-			{
-				id: "prioritySupport",
-				label: msg({
-					message: "Priority support",
-				}),
-				values: [null, null, true],
-			},
-			{
-				id: "uptimeSla",
-				label: msg({
-					message: "Uptime SLA",
-				}),
-				values: [null, null, true],
-			},
-			{
-				id: "customContracts",
-				label: msg({
-					message: "Custom contracts",
-				}),
-				values: [null, null, true],
-			},
-		],
-	},
-	{
-		id: "security",
-		title: msg({
-			message: "Security",
-		}),
-		rows: [
-			{
-				id: "sso",
-				label: msg({
-					message: "SSO/SAML",
-				}),
-				values: [null, null, true],
-			},
-			{
-				id: "ipRestrictions",
-				label: msg({
-					message: "IP restrictions",
-				}),
-				values: [null, null, true],
-			},
-			{
-				id: "scim",
-				label: msg({
-					message: "SCIM provisioning",
-				}),
-				values: [null, null, true],
-			},
-			{
-				id: "auditLog",
-				label: msg({
-					message: "Audit log",
-				}),
-				values: [null, null, true],
-			},
-			{
-				id: "soc2",
-				label: msg({
-					message: "SOC 2 Type II report",
-				}),
-				values: [null, null, true],
-			},
-		],
-	},
-];
-
 export interface PricingFAQItem {
 	id: string;
 	question: MessageDescriptor;

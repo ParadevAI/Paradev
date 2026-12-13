@@ -4,7 +4,7 @@ import {
 } from "@superset/shared/workspace-launch";
 import { z } from "zod";
 import { hostSettings } from "../../../db/schema";
-import { getStrictShellEnvironment } from "../../../terminal/clean-shell-env";
+import { getToolEnvironment } from "../../../terminal/clean-shell-env";
 import { gitIdentityTask } from "../../../workers/tasks/git";
 import { protectedProcedure, router } from "../../index";
 import { offLoop } from "../../off-loop";
@@ -58,9 +58,7 @@ export const branchPrefixRouter = router({
 		offLoop({
 			task: gitIdentityTask,
 			prepare: async () => ({
-				shellEnv: await getStrictShellEnvironment().catch(
-					() => process.env as Record<string, string>,
-				),
+				shellEnv: await getToolEnvironment(),
 			}),
 		}),
 	),

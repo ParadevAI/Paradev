@@ -42,13 +42,10 @@ import {
 	type TerminalAgentBinding,
 } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { getBaseName } from "renderer/lib/pathBasename";
-import {
-	confirmCloseTerminals,
-	probeTerminalRunning,
-} from "renderer/lib/terminal/confirm-close-terminals";
 import { consumeTerminalBackgroundIntent } from "renderer/lib/terminal/terminal-background-intents";
 import { writeTerminalClipboard } from "renderer/lib/terminal/terminal-clipboard";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
@@ -56,7 +53,6 @@ import type { OpenFile } from "renderer/routes/_authenticated/_dashboard/workspa
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { getNotificationSourcesForPane } from "renderer/stores/notifications";
-import { pendingLaunchSurface } from "renderer/stores/workspace-creates/pendingCloudLaunch";
 import type { StoreApi } from "zustand/vanilla";
 import { NotificationStatusIndicator } from "../../components/NotificationStatusIndicator";
 import { RightPaneNewTab } from "../../components/RightPaneNewTab";
@@ -82,6 +78,7 @@ import {
 	type TerminalPaneData,
 } from "../../types";
 import { ignoreChatTerminal } from "../../utils/closedChatSessions";
+import { isTerminalClosingInThisWindow } from "../../utils/closingTerminals";
 import {
 	findTerminalPaneLocation,
 	focusOrAddTerminalPane,
@@ -129,10 +126,13 @@ import { TerminalSessionDropdown } from "./components/TerminalPane/components/Te
 import { terminalContextMenuLinkStore } from "./components/TerminalPane/contextMenuLinkStore";
 import { useSurfaceFork } from "./hooks/useSurfaceFork";
 import { useUndoableChatClose } from "./hooks/useUndoableChatClose";
+import { useUndoableTerminalClose } from "./hooks/useUndoableTerminalClose";
+import { closeHeldCloudLaunch } from "./utils/closeHeldCloudLaunch";
 import { openInActions } from "./utils/openInActions";
 import { pagePaneLabel } from "./utils/pagePaneLabel";
 import { pagesListPageUiId } from "./utils/pagesListPageUiId";
 import { replaceEndedTerminal } from "./utils/replaceEndedTerminal";
+import { createTerminalTitleSource } from "./utils/terminalTitleSource";
 import { waitForWorkspace } from "./utils/waitForWorkspace";
 
 function getFileName(filePath: string): string {
@@ -187,6 +187,7 @@ interface UsePaneRegistryOptions {
 	launcher: TerminalLauncher;
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	linkedStores?: StoreApi<WorkspaceStore<PaneViewerData>>[];
+	revealLinkedStores?: () => void;
 	onOpenSubagent: (data: SubagentPaneData) => void;
 	onSearch?: () => void;
 	/** File views in this store show the file tree and breadcrumb. */
@@ -200,6 +201,7 @@ export function usePaneRegistry({
 	launcher,
 	store,
 	linkedStores,
+	revealLinkedStores,
 	onOpenSubagent,
 	onSearch,
 	rightStore,
@@ -220,6 +222,7 @@ export function usePaneRegistry({
 	const scrollToBottomShortcut = useHotkeyDisplay("SCROLL_TO_BOTTOM").text;
 	const workspaceTrpcUtils = workspaceTrpc.useUtils();
 	const queryClient = useQueryClient();
+	useWorkspaceTerminalSessions(workspaceId, { notifyOnChangeProps: [] });
 	const { mutate: killTerminalSession, isPending: isKillingTerminalSession } =
 		workspaceTrpc.terminal.killSession.useMutation({
 			onSuccess: () => {
@@ -243,22 +246,6 @@ export function usePaneRegistry({
 				);
 			},
 		});
-	// onAfterClose-driven kill: silent on both success and failure, since
-	// the user's intent was already expressed by closing the pane.
-	const { mutate: killTerminalSessionSilently } =
-		workspaceTrpc.terminal.killSession.useMutation({
-			onSuccess: () => {
-				void workspaceTrpcUtils.terminal.list.invalidate({
-					workspaceId,
-				});
-			},
-			onError: (error) => {
-				console.warn("Failed to kill removed terminal session", {
-					workspaceId,
-					error,
-				});
-			},
-		});
 	const clearWorkspaceRunTerminal = useMemo(
 		() => (terminalId: string) => {
 			if (!collections.workspaceLocalState.get(workspaceId)) return;
@@ -269,6 +256,13 @@ export function usePaneRegistry({
 		},
 		[collections.workspaceLocalState, workspaceId],
 	);
+	const closeTerminalWithUndo = useUndoableTerminalClose({
+		workspaceId,
+		store,
+		linkedStores,
+		revealLinkedStores,
+		onKilled: clearWorkspaceRunTerminal,
+	});
 
 	const { createNewAgentSession, focusAgentTerminal } = useAgentSessionLauncher(
 		{ workspaceId, store },
@@ -492,41 +486,13 @@ export function usePaneRegistry({
 						t({
 							message: "Terminal",
 						}),
-					titleSource: (pane) => {
-						const { terminalId } = pane.data as TerminalPaneData;
-						const instanceId = pane.id;
-						return {
-							subscribe: (callback) =>
-								terminalRuntimeRegistry.onTitleChange(
-									terminalId,
-									callback,
-									instanceId,
-								),
-							getSnapshot: () =>
-								terminalRuntimeRegistry
-									.getTitle(terminalId, instanceId)
-									?.trim() || undefined,
-						};
-					},
-					onBeforeClose: (pane) => {
-						const { terminalId } = pane.data as TerminalPaneData;
-						return confirmCloseTerminals(
-							[terminalId],
-							(id) => probeTerminalRunning(workspaceTrpcUtils, workspaceId, id),
-							{
-								title: t({
-									message: "A process is still running in this terminal",
-								}),
-								description: t({
-									message:
-										"Closing this terminal will end the running process.",
-								}),
-								confirmLabel: t({
-									message: "Close terminal",
-								}),
-							},
-						);
-					},
+					titleSource: (pane) =>
+						createTerminalTitleSource({
+							queryClient,
+							workspaceId,
+							terminalId: (pane.data as TerminalPaneData).terminalId,
+							instanceId: pane.id,
+						}),
 					onAfterClose: (pane, closedPanes) => {
 						const { terminalId } = pane.data as TerminalPaneData;
 						if (
@@ -552,15 +518,20 @@ export function usePaneRegistry({
 							terminalRuntimeRegistry.release(terminalId);
 							return;
 						}
-						clearWorkspaceRunTerminal(terminalId);
-						terminalRuntimeRegistry.dispose(terminalId);
-						killTerminalSessionSilently({ terminalId, workspaceId });
+						closeTerminalWithUndo(
+							pane,
+							createTerminalTitleSource({
+								queryClient,
+								workspaceId,
+								terminalId,
+								instanceId: pane.id,
+							}).getSnapshot(),
+						);
 					},
 					onAfterRemove: (pane) => {
-						terminalRuntimeRegistry.release(
-							(pane.data as TerminalPaneData).terminalId,
-							pane.id,
-						);
+						const { terminalId } = pane.data as TerminalPaneData;
+						if (isTerminalClosingInThisWindow(terminalId)) return;
+						terminalRuntimeRegistry.release(terminalId, pane.id);
 					},
 					renderTitle: (ctx: RendererContext<PaneViewerData>) => (
 						<div className="flex min-w-0 flex-1 items-center gap-1.5">
@@ -868,7 +839,9 @@ export function usePaneRegistry({
 									t({
 										message: "Desktop",
 									}),
-								renderPane: () => <DesktopPane desktopUrl={desktopUrl} />,
+								renderPane: () => (
+									<DesktopPane key={desktopUrl} desktopUrl={desktopUrl} />
+								),
 							},
 						}
 					: {}),
@@ -966,24 +939,12 @@ export function usePaneRegistry({
 					getIcon: (ctx) => {
 						const data = ctx.pane.data as PendingCloudLaunchPaneData;
 						return chatPaneIcon({
-							terminalId: data.draftId,
+							terminalId: data.terminalId ?? "",
 							sessionId: null,
 							agent: { id: data.agentId },
 						});
 					},
-					getTitle: (pane) => {
-						const surface = pendingLaunchSurface(
-							pane.data as PendingCloudLaunchPaneData,
-						);
-						switch (surface) {
-							case "chat":
-								return t({ message: "Chat" });
-							case "terminal":
-								return t({ message: "Terminal" });
-							default:
-								return surface satisfies never;
-						}
-					},
+					getTitle: () => t({ message: "Terminal" }),
 					onAfterClose: (pane) => {
 						const { terminalId } = pane.data as PendingCloudLaunchPaneData;
 						if (terminalId) ignoreChatTerminal(terminalId);
@@ -994,6 +955,7 @@ export function usePaneRegistry({
 					),
 				},
 				"chat-v3": {
+					keepAlive: true,
 					getIcon: (ctx) => chatPaneIcon(ctx.pane.data as ChatPaneData),
 					getTitle: () =>
 						t({
@@ -1006,7 +968,9 @@ export function usePaneRegistry({
 							getSnapshot: () => chatTitle,
 						};
 					},
-					onAfterClose: closeChatWithUndo,
+					onAfterClose: (pane) => {
+						if (!closeHeldCloudLaunch(pane)) closeChatWithUndo(pane);
+					},
 					insetsAside: true,
 					renderTitle: (ctx: RendererContext<PaneViewerData>) => (
 						<ChatPaneTitle
@@ -1205,7 +1169,7 @@ export function usePaneRegistry({
 			clearShortcut,
 			scrollToBottomShortcut,
 			killTerminalSession,
-			killTerminalSessionSilently,
+			closeTerminalWithUndo,
 			isKillingTerminalSession,
 			launcher,
 			onOpenDiff,
@@ -1214,7 +1178,6 @@ export function usePaneRegistry({
 			onSearch,
 			createNewAgentSession,
 			focusAgentTerminal,
-			workspaceTrpcUtils,
 			queryClient,
 			t,
 			desktopUrl,

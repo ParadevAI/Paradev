@@ -26,7 +26,6 @@ beforeEach(() => {
 	cwd = mkdtempSync(join(tmpdir(), "agent-jobs-router-cwd-"));
 	runner = new AgentJobRunner({
 		rootDir: join(root, "jobs"),
-		onActivity: () => {},
 	});
 });
 

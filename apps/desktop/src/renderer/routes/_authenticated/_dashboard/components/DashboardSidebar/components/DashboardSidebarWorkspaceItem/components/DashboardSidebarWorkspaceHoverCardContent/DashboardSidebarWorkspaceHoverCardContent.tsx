@@ -2,6 +2,7 @@ import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
 import { Kbd, KbdGroup } from "@superset/ui/kbd";
 import { formatDistanceToNow } from "date-fns";
+import type { ReactNode } from "react";
 import { FaGithub } from "react-icons/fa";
 import {
 	LuExternalLink,
@@ -23,12 +24,14 @@ interface DashboardSidebarWorkspaceHoverCardContentProps {
 	workspace: DashboardSidebarWorkspace;
 	diffStats: DiffStats | null;
 	onEditBranchClick?: (branchName: string) => void;
+	devChatLink?: ReactNode;
 }
 
 export function DashboardSidebarWorkspaceHoverCardContent({
 	workspace,
 	diffStats,
 	onEditBranchClick,
+	devChatLink,
 }: DashboardSidebarWorkspaceHoverCardContentProps) {
 	const { t } = useLingui();
 	const {
@@ -118,6 +121,8 @@ export function DashboardSidebarWorkspaceHoverCardContent({
 					{formatDistanceToNow(createdAt, { addSuffix: true })}
 				</span>
 			</div>
+
+			{devChatLink}
 
 			{taskId && <LinkedTaskSection taskId={taskId} />}
 

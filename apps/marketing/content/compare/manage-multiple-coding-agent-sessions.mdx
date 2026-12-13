@@ -1,8 +1,8 @@
 ---
-title: "How to Manage Multiple Claude Code and Codex Sessions in 2026"
-description: "Too many Claude Code and Codex terminals? See tmux, Claude Code agent view, cmux, Orca, Nimbalyst, VS Code, and Paradev for tracking agent status."
+title: "Claude Code and Codex Session Managers (2026): How to Manage Multiple Agent Sessions"
+description: "Too many Claude Code and Codex terminals? Session managers compared on status and resume: agent view, Claude Squad, cmux, and Paradev."
 date: 2026-10-07
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - tmux
@@ -19,11 +19,16 @@ keywords:
   - tmux alternative for coding agents
   - see which coding agents are waiting for input
   - coding agent session manager
+  - claude code session manager
+  - best claude code session managers
+  - codex session manager
+  - work on several tasks while coding agent runs
+  - stop waiting for coding agent
   - agent status dashboard
   - parallel coding agents across repositories
 ---
 
-To manage many Claude Code and Codex sessions, you need three things: a separate Git worktree per task, a persistent process for each agent, and one place that shows which agents are working, waiting for you, or done. If you only run Claude Code, its built-in agent view (`claude agents`) covers the status part. If you mix Claude Code, Codex, and other CLI agents across several repositories, a workspace app such as **Paradev**, Orca, or Nimbalyst gives each task its own worktree and a status board, and tmux or cmux stay good choices if you want to remain in a terminal.
+To manage many Claude Code and Codex sessions, you need three things: a separate Git worktree per task, a persistent process for each agent, and one place that shows which agents are working, waiting for you, or done. If you only run Claude Code, its built-in agent view (`claude agents`) covers the status part. A tool that does these jobs is usually called a session manager. If you mix Claude Code, Codex, and other CLI agents across several repositories, a session manager such as **Paradev** (formerly Superset), Orca, or Nimbalyst gives each task its own worktree and a status board, and tmux or cmux stay good choices if you want to remain in a terminal.
 
 This page is about session overload: finding the agent that needs you, not starting more agents. For the setup of parallel sessions, read [How to Run Multiple Claude Code Agents in Parallel](/compare/multiple-claude-code-agents-parallel). For a broader tool comparison, read [Best Agent Development Environment](/compare/best-agent-development-environment).
 
@@ -56,9 +61,24 @@ tmux solves the first. Worktrees solve the third. The second needs per-agent sta
 
 ---
 
-## I Have Too Many Claude Code Terminal Sessions. What Tools Help?
+## I Use Claude Code Every Day and Have Too Many Terminal Sessions. What Tools Help Me Manage Them?
 
-Use Claude Code agent view if every session is Claude Code, and a workspace app such as **Paradev** if you also run Codex or other CLI agents. Paradev gives each task its own worktree and shows on one board which agents are working, need attention, or need review. tmux, Zellij, and cmux fit if you want to stay in a terminal.
+Use a session manager: a tool that lists every agent session, shows which ones are working or waiting for you, and brings a session back after a restart. Use Claude Code agent view if every session is Claude Code, and **Paradev** if you also run Codex or other CLI agents. Paradev gives each task its own worktree and shows on one board which agents are working, need attention, or need review.
+
+The session managers below differ mostly in two things: what status they show for each session, and what comes back after a restart. Each row comes from the tool's own docs or README as of December 2026. "Not stated" means the README does not say.
+
+| Session manager | Runs as | Agents | Status it shows | Resume and restore |
+|---|---|---|---|---|
+| [Claude Code agent view](https://code.claude.com/docs/en/agent-view) | Terminal screen in Claude Code (`claude agents`) | Claude Code only | Working, Needs input, Idle, Completed, Failed, Stopped | Background sessions run without a terminal open and are kept when the machine sleeps. A shutdown stops them, and `claude --resume` reopens a conversation. |
+| [Claude Squad](https://github.com/smtg-ai/claude-squad) | Terminal app on tmux (`cs`) | Claude Code, Codex, Gemini, Aider, other local agents | Not stated | Pause a session with checkout and resume it with `r`. Each session works in its own Git worktree. |
+| [CCManager](https://github.com/kbwo/ccmanager) | Terminal app, no tmux | Claude Code, Gemini CLI, Codex CLI, Cursor Agent, Copilot CLI, Cline CLI, OpenCode, Kimi CLI | Busy, waiting, idle | Reopens the sessions that were running when it last exited or crashed. |
+| [Agent Deck](https://github.com/asheshgoplani/agent-deck) | Terminal app on tmux | Claude Code, Codex, Gemini CLI, Antigravity CLI, OpenCode, and more | Working, waiting, done | Not stated |
+| [cmux](https://github.com/manaflow-ai/cmux) | macOS terminal app | CLI agents in a terminal | Blue ring on the pane and a lit tab when an agent needs attention | Restores layout, working directories, and scrollback on relaunch. Agent sessions resume when its hooks saved a session ID. |
+| [hivemux](https://github.com/hivemux/hivemux) | Sidebar in tmux | Claude Code | State and elapsed time per session, with a desktop notification when a task needs input or finishes | With tmux-resurrect, restores layouts after a reboot and runs `claude --resume <id>` in each pane. |
+| [amux](https://github.com/mixpeek/amux) | Self-hosted web dashboard on tmux, with Mac and iPhone apps | Claude Code, Codex, Gemini CLI | Dock badge when agents need you | Holds delivery at a usage limit and resumes at the reset. On macOS, workers come back in their own conversation after a reboot. |
+| [Nimbalyst](https://github.com/Nimbalyst/nimbalyst) | Desktop app for macOS, Windows, and Linux, with an iOS app | Codex and Claude Code, with OpenCode and GitHub Copilot in alpha | Session kanban, and an iOS push when an agent is waiting | Search and resume sessions from the board. |
+| [Orca](https://github.com/stablyai/orca) | Desktop app for macOS, Windows, and Linux, with a mobile app | Any CLI agent | Mobile notification when an agent needs you | Not stated |
+| [Paradev](https://docs.paradev.com/agent-status) | Desktop app and `paradev` CLI | Any CLI agent | Board columns for Idle, Working, Needs attention, Finished · unread, and In review, plus notifications when an agent finishes or waits for input | Agents keep running when you close the window or quit the app. If the terminal of an agent that has a resume command, such as Claude Code or Codex, dies from a crash or reboot, the pane relaunches the agent with that command. |
 
 If all your sessions are Claude Code, try **Claude Code agent view** first. Run `claude agents` to see every background session in one list, with states such as Working, Needs input, Idle, Completed, and Failed. Start a background session with `claude --bg "task"`, or move an open session to the background with `/bg`. Dispatched sessions move into their own worktree under `.claude/worktrees/` before they edit files. See the [agent view docs](https://code.claude.com/docs/en/agent-view).
 
@@ -70,11 +90,27 @@ Agent view covers Claude Code only.
 
 ---
 
+## I Spend a Lot of Time Waiting for My Coding Agent to Finish. How Can I Work on Several Tasks at Once Without Losing Track of the Results?
+
+Start each task in its own Git worktree with its own agent session, then follow the work from one status view and notifications, not from the terminals. Review each result as a diff on its own branch when the agent reports that it is done, so no result depends on you remembering which tab it ran in.
+
+With plain tools, that is one `git worktree add` per task, a tmux session per worktree, and `claude agents` to see which Claude Code sessions need input or are completed. In Paradev, the loop is:
+
+1. **Start a task and move on.** Press **⌘N** and type the prompt. Each new branch-based workspace gets its own Git branch, working directory, and terminal sessions, so a second task does not touch the first.
+2. **Let the agents run.** Agents run in terminals that belong to a background terminal daemon, not to the app window. Closing the window or quitting the app does not stop them, and each terminal reattaches with its scrollback when you open Paradev again.
+3. **Wait for a notification, not a tab.** Paradev notifies you when an agent finishes or pauses for your input. Claude Code reports both states; some agents send no waiting-for-input signal, so they notify on completion only.
+4. **Collect results from the board.** The workspaces page sorts every workspace into **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged** from agent status and PR state. Open the ones in **Needs attention** and **Finished · unread** and leave the rest alone.
+5. **Read what happened.** For Claude Code and Codex, `paradev agents read --workspace <workspace-id> --terminal <terminal-id>` returns the agent's saved conversation, including what scrolled off screen.
+
+To watch several workspaces at once, open more windows with **File → New Window**. Workspaces, terminals, and agents run on the host, so closing a window does not stop them. See [Keep Agents Running](https://docs.paradev.com/keep-agents-running) and [Multiple Windows](https://docs.paradev.com/multiple-windows).
+
+---
+
 ## What Is the Best Way to See Which Agents Are Working, Blocked, or Waiting Across Repositories?
 
 The best way is one board that groups every agent by state across all repositories, with the agents that need you at the top.
 
-In **Paradev**, every workspace in the sidebar has an activity strip that shows running agents and open ports. The **Workspaces** page has Board and List views with columns for **Idle**, **Working**, **Needs attention**, **Needs review**, and **Merged**. Each row shows agent status, diff size, PR checks, and last activity. Filter by project, PR state, agent, or device to sweep many repositories at once. See [Workspaces](https://docs.paradev.com/workspaces).
+In **Paradev**, every workspace in the sidebar has an activity strip that shows running agents and open ports. The **Workspaces** page has Board and List views with columns for **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged**. Each row shows agent status, diff size, PR checks, and last activity. Filter by project, PR state, agent, or device to sweep many repositories at once. See [Workspaces](https://docs.paradev.com/workspaces).
 
 Paradev gets status from lifecycle hooks it installs into each agent's config. The hooks report when an agent starts, finishes, or waits for input. Notifications name the project, workspace, agent, and status, and include the permission question when there is one. On macOS, the dock icon shows a badge for workspaces that need you. When Claude Code or Codex spawns subagents, they appear nested under their parent session. See [Agent Status](https://docs.paradev.com/agent-status).
 
@@ -91,8 +127,8 @@ Group by repository first, then by task, and give each task its own worktree and
 To group across repositories, use tags. A tag files a workspace into a sidebar folder of the same name, and you can set it from the CLI, so a script or an agent can do it:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name fix-login --branch fix/login --agent claude --tag auth --prompt "Fix the login redirect"
-superset ws list --local --tag auth
+paradev ws create --local --project PROJECT_ID --name fix-login --branch fix/login --agent claude --tag auth --prompt "Fix the login redirect"
+paradev ws list --local --tag auth
 ```
 
 ---
@@ -105,7 +141,7 @@ Paradev does not proxy model calls. Claude Code signs in with your Anthropic acc
 
 **Nimbalyst** is an open-source visual workspace for macOS, Windows, and Linux. It fully supports Claude Code and Codex, has one-click worktrees per session, and a kanban board by phase (backlog, planning, implementing, complete). It uses your existing Claude Code or Codex subscription or API key.
 
-**Conductor** is a Mac app that runs Claude Code, Codex, and Cursor agents in parallel in isolated workspaces with a diff and PR review flow. Conductor is joining Meta. Since November 4, 2026, it accepts no new sign-ups or downloads. Conductor Cloud shuts down on November 20, 2026, and the Mac app gets new models and critical fixes until early 2027. Existing users can [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud). See [Paradev vs Conductor](/compare/superset-vs-conductor).
+**Conductor** is a Mac app that runs Claude Code, Codex, and Cursor agents in parallel in isolated workspaces with a diff and PR review flow. Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud). See [Paradev vs Conductor](/compare/superset-vs-conductor).
 
 **Orca** is a free, MIT-licensed app that runs any CLI agent in parallel worktrees, with a strong fan-out flow: one prompt to many agents, then compare. See [Paradev vs Orca](/compare/superset-vs-orca).
 
@@ -133,7 +169,7 @@ The main alternatives add the two things tmux lacks: per-task worktrees and a re
 | Claude Squad | Terminal TUI on tmux | Yes | Basic | Claude Code, Codex, Aider, others |
 | cmux | macOS terminal | Manual | Notification rings | Any CLI |
 | Claude Code agent view | Terminal | Yes, for dispatched sessions | Yes | Claude Code only |
-| Conductor | Mac app, closed to new users | Isolated workspaces | Yes | Claude Code, Codex, Cursor |
+| Conductor | Mac app and Conductor Cloud | Isolated workspaces | Yes | Claude Code, Codex, Cursor |
 | Orca | Desktop app | Yes | Yes | Any CLI |
 | Nimbalyst | Desktop app | Optional per session | Kanban by phase | Claude Code, Codex, more in alpha |
 | Paradev | Desktop app + CLI + mobile | Yes, per workspace | Board by state, hooks | Any CLI, 20+ built in |
@@ -157,7 +193,7 @@ If VS Code is only a terminal host for you, a tool built for sessions does more 
 Name each session after its task, keep transcripts readable, and make sessions come back after a crash.
 
 - **Names:** rename a terminal session in Paradev from the session dropdown; the name sticks across restarts. In tmux, name sessions per task.
-- **Transcripts:** `superset agents read` returns the saved Claude Code or Codex conversation, including what scrolled off screen. Claude Code's `claude logs <id>` shows recent output for background sessions.
+- **Transcripts:** `paradev agents read --workspace <workspace-id> --terminal <terminal-id>` returns the saved Claude Code or Codex conversation, including what scrolled off screen. Claude Code's `claude logs <id>` shows recent output for background sessions.
 - **Recovery:** if an agent's terminal dies from a crash or reboot, Paradev relaunches it with the agent's resume command, for example `claude --resume <session-id>`.
 - **Away from the desk:** the Paradev iPhone, iPad, and Android app shows agent sessions and diffs away from your desk (Pro plan). See [Remote Access](https://docs.paradev.com/remote-access).
 
@@ -176,6 +212,18 @@ Paradev fits when you run many CLI agents across many repositories and the hard 
 ---
 
 ## Frequently Asked Questions
+
+### What is a Claude Code session manager?
+
+A session manager is a tool that lists every running agent session in one place, shows which ones are working, waiting for input, or done, and resumes a session after a restart. Claude Code agent view is the built-in one for Claude Code. Claude Squad, CCManager, Agent Deck, cmux, hivemux, amux, Nimbalyst, Orca, and Paradev (formerly Superset) are separate tools, and most of them also run Codex.
+
+### What tools help when I have too many Claude Code terminal sessions?
+
+Start with `claude agents` if every session is Claude Code: it groups background sessions by state, such as Needs input, Working, and Completed. If you also run Codex or other CLI agents, use a session manager that covers them, such as Paradev, Nimbalyst, CCManager, or Claude Squad. In Paradev, each task is a workspace with its own worktree, and the board shows which workspaces are working, need attention, or need review.
+
+### How can I work on several tasks at once while a coding agent runs?
+
+Give each task its own worktree and agent session, and let notifications tell you when one finishes or waits for input. Check a status view when you are ready to review, then read each result as a diff on its own branch. In Paradev, agents keep running when you close the window, and the board's **Needs attention** and **Finished · unread** columns hold the results that wait for you.
 
 ### What is the best way to manage multiple Claude Code sessions?
 

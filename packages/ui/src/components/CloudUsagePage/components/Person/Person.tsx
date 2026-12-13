@@ -14,7 +14,7 @@ export function Person({
 		<span
 			title={name}
 			className={cn(
-				"inline-flex min-w-0 max-w-full items-start gap-2",
+				"inline-flex min-w-0 max-w-full items-center gap-2",
 				className,
 			)}
 		>
@@ -22,7 +22,8 @@ export function Person({
 				size="sm"
 				fullName={name}
 				image={image}
-				className="mt-0.5 shrink-0"
+				alt=""
+				className="shrink-0"
 			/>
 			<span className="break-words">{name}</span>
 		</span>

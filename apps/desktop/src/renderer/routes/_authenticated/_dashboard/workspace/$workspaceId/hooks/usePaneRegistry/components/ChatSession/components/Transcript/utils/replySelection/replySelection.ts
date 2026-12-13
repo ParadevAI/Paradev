@@ -1,6 +1,5 @@
 import { normalizeQuote } from "@superset/chat/core";
 import { sourceTextOfRange } from "../copySourceText";
-import type { Box } from "../selectionToolbarLayout";
 
 const REPLY_ID_ATTRIBUTE = "data-reply-id";
 
@@ -8,7 +7,7 @@ export type ReplySelection = {
 	replyId: string;
 	text: string;
 	/** The selection's last line, where the pointer usually let go. */
-	anchor: Box;
+	anchor: { getBoundingClientRect: () => DOMRect; contextElement: Element };
 };
 
 function replyOf(node: Node | null): Element | null {
@@ -17,13 +16,11 @@ function replyOf(node: Node | null): Element | null {
 	return element?.closest(`[${REPLY_ID_ATTRIBUTE}]`) ?? null;
 }
 
-function lastLine(range: Range): Box {
+function lastLine(range: Range): DOMRect {
 	const rects = Array.from(range.getClientRects?.() ?? []).filter(
 		(rect) => rect.width > 0 || rect.height > 0,
 	);
-	const { left, top, right, bottom } =
-		rects.at(-1) ?? range.getBoundingClientRect();
-	return { left, top, right, bottom };
+	return rects.at(-1) ?? range.getBoundingClientRect();
 }
 
 /**
@@ -61,5 +58,14 @@ export function readReplySelection(
 	const range = selectedRange(selection);
 	if (!replyId || !range) return null;
 	const text = normalizeQuote(sourceTextOfRange(range) ?? selection.toString());
-	return text ? { replyId, text, anchor: lastLine(range) } : null;
+	return text
+		? {
+				replyId,
+				text,
+				anchor: {
+					getBoundingClientRect: () => lastLine(range),
+					contextElement: reply,
+				},
+			}
+		: null;
 }

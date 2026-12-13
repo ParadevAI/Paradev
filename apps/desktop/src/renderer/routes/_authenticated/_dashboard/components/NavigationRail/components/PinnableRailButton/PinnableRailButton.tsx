@@ -5,6 +5,7 @@ import {
 	ContextMenuItem,
 	ContextMenuTrigger,
 } from "@superset/ui/context-menu";
+import { cn } from "@superset/ui/utils";
 import { LuPin, LuPinOff } from "react-icons/lu";
 import { RailButton } from "renderer/routes/_authenticated/_dashboard/components/RailButton";
 import type { RailDestination } from "../../hooks/useRailDestinations";
@@ -30,7 +31,12 @@ export function PinnableRailButton({ destination }: PinnableRailButtonProps) {
 						onClick={destination.onClick}
 						badge={
 							destination.alertLabel ? (
-								<RailAlertDot className="absolute top-2 right-2" />
+								<RailAlertDot
+									className={cn(
+										"absolute top-2 right-2",
+										destination.alertClassName,
+									)}
+								/>
 							) : undefined
 						}
 					/>

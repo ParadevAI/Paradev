@@ -9,10 +9,15 @@ import {
 	createSandboxAccess,
 	type SandboxGrant,
 } from "@superset/shared/sandbox/access";
-import { callWithWake } from "@superset/shared/sandbox/reach";
+import { SANDBOX_GATE_READDRESSED_HEADER } from "@superset/shared/sandbox/gate";
+import {
+	callWithWake,
+	SANDBOX_PROVISIONING_STATUS,
+} from "@superset/shared/sandbox/reach";
 import { createTRPCClient, httpBatchLink, TRPCClientError } from "@trpc/client";
 import SuperJSON from "superjson";
 import type { ApiClient } from "../api-client";
+import { readJwtClaim } from "./readJwtClaim";
 import {
 	HOST_MAX_URL_LENGTH,
 	type HostServiceClient,
@@ -25,14 +30,15 @@ type HostWorkspaceRows = Awaited<
 
 type Ticket = SandboxGrant;
 
-/** A stopped sandbox behind a cached ticket should fail over to a wake, not hang. */
 const REACH_TIMEOUT_MS = 8_000;
+/** A ticket without an address waits while the gate holds a box being made. */
+const UNADDRESSED_REACH_TIMEOUT_MS = 75_000;
 
-class NoAnswerError extends Error {
+class NoAnswerError extends CLIError {
 	constructor(workspaceId: string, cause: unknown) {
 		super(
 			`Cloud workspace ${workspaceId} did not answer: ${cause instanceof Error ? cause.message : String(cause)}`,
-			{ cause },
+			"Check it with: paradev workspaces list",
 		);
 	}
 }
@@ -42,11 +48,9 @@ function ticketsPath(): string {
 }
 
 /**
- * host-service inside a cloud workspace's sandbox, reached through the gate
- * with a ticket. The box answers in tens of milliseconds; asking the API to
- * wake it costs seconds, so the ticket from the last call is tried first,
- * then a ticket for the sandbox's last known address (no provider call), and
- * only then a wake — for a stopped sandbox, or one whose address moved.
+ * host-service inside a cloud workspace's sandbox, reached through the gate:
+ * the cached ticket, then a fresh one, then one explicit wake. A box still
+ * being set up is never woken.
  */
 export async function resolveCloudWorkspaceTarget(options: {
 	api: ApiClient;
@@ -58,7 +62,7 @@ export async function resolveCloudWorkspaceTarget(options: {
 		askApi(options, () =>
 			wake
 				? options.api.cloudWorkspace.access.mutate({ id, wake: true })
-				: options.api.cloudWorkspace.hostTicket.mutate({ id }),
+				: mintTicket(options.api, id),
 		),
 	);
 	return callWithWake({
@@ -66,17 +70,41 @@ export async function resolveCloudWorkspaceTarget(options: {
 		workspaceId: options.workspaceId,
 		cached: readTickets()[key] ?? null,
 		call: async (ticket) => {
-			const reached = await reach(options.workspaceId, ticket);
-			saveTicket(key, ticket);
+			const addressed = readJwtClaim(ticket.token, "target") !== null;
+			const reached = await reach(
+				options.workspaceId,
+				ticket,
+				addressed ? REACH_TIMEOUT_MS : UNADDRESSED_REACH_TIMEOUT_MS,
+			).catch((error) => {
+				saveTicket(key, null);
+				throw error;
+			});
+			if (addressed) saveTicket(key, ticket);
 			return reached;
 		},
 		isUnanswered: (error) => error instanceof NoAnswerError,
 	});
 }
 
+async function mintTicket(api: ApiClient, id: string) {
+	const minted = await api.cloudWorkspace.tickets.mutate({ ids: [id] }).then(
+		({ tickets }) => tickets.find((ticket) => ticket.id === id),
+		(error: Error) =>
+			/No procedure found on path "?cloudWorkspace\.tickets/.test(error.message)
+				? api.cloudWorkspace.hostTicket.mutate({ id })
+				: Promise.reject(error),
+	);
+	if (minted) return minted;
+	throw new CLIError(
+		`No cloud workspace ${id} you can open`,
+		"Pass --local for a workspace on this machine, or --host <id> for another host",
+	);
+}
+
 async function reach(
 	workspaceId: string,
 	ticket: Ticket,
+	timeoutMs: number,
 ): Promise<{
 	target: ResolvedHostTarget;
 	workspaces: HostWorkspaceRows;
@@ -88,17 +116,38 @@ async function reach(
 			target.client.workspace.list.query(),
 			new Promise<never>((_, reject) => {
 				timer = setTimeout(
-					() => reject(new Error("no answer")),
-					REACH_TIMEOUT_MS,
+					() => reject(new Error(`no answer within ${timeoutMs / 1000} s`)),
+					timeoutMs,
 				);
 			}),
 		]);
 		return { target, workspaces };
 	} catch (error) {
-		throw new NoAnswerError(workspaceId, error);
+		const cause =
+			error instanceof TRPCClientError && error.cause ? error.cause : error;
+		throw cause instanceof CLIError
+			? cause
+			: new NoAnswerError(workspaceId, cause);
 	} finally {
 		clearTimeout(timer);
 	}
+}
+
+async function gateFetch(...args: Parameters<typeof fetch>): Promise<Response> {
+	const response = await fetch(...args);
+	if (response.status === SANDBOX_PROVISIONING_STATUS) {
+		throw new CLIError(
+			"The cloud workspace is still being set up",
+			"Try again in a minute; check it with: paradev workspaces list",
+		);
+	}
+	if (response.headers.has(SANDBOX_GATE_READDRESSED_HEADER)) {
+		throw new Error("its address moved");
+	}
+	if (!response.ok && !response.headers.get("content-type")?.includes("json")) {
+		throw new Error(`the gate answered ${response.status}`);
+	}
+	return response;
 }
 
 async function askApi(
@@ -125,7 +174,9 @@ async function askApi(
 			`Cloud workspace ${options.workspaceId}: ${error.message}`,
 			code === "TIMEOUT"
 				? "The sandbox is still starting; try again in a few seconds"
-				: "Check it with: paradev workspaces list",
+				: code === "UNAUTHORIZED"
+					? "Run: paradev auth login"
+					: "Check it with: paradev workspaces list",
 		);
 	}
 }
@@ -140,6 +191,7 @@ function targetFor(workspaceId: string, ticket: Ticket): ResolvedHostTarget {
 					url: `${ticket.url}/trpc`,
 					maxURLLength: HOST_MAX_URL_LENGTH,
 					transformer: SuperJSON,
+					fetch: gateFetch as Parameters<typeof httpBatchLink>[0]["fetch"],
 					headers: {
 						Authorization: `Bearer ${ticket.token}`,
 						"x-superset-client-machine-id": getHostId(),
@@ -165,16 +217,20 @@ function readTickets(): Record<string, Ticket> {
 	}
 }
 
-function saveTicket(key: string, ticket: Ticket): void {
+function saveTicket(key: string, ticket: Ticket | null): void {
 	const now = Date.now();
 	const kept = Object.fromEntries(
-		Object.entries(readTickets()).filter(([, entry]) => entry.expiresAt > now),
+		Object.entries(readTickets()).filter(
+			([entryKey, entry]) => entryKey !== key && entry.expiresAt > now,
+		),
 	);
-	kept[key] = {
-		url: ticket.url,
-		token: ticket.token,
-		expiresAt: ticket.expiresAt,
-	};
+	if (ticket) {
+		kept[key] = {
+			url: ticket.url,
+			token: ticket.token,
+			expiresAt: ticket.expiresAt,
+		};
+	}
 	const path = ticketsPath();
 	try {
 		writeFileSync(path, JSON.stringify(kept), { mode: 0o600 });

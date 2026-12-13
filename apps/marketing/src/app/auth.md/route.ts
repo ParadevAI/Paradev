@@ -1,8 +1,9 @@
 import { COMPANY } from "@superset/shared/constants";
 import {
-	API_URL,
 	buildFrontmatter,
 	MARKDOWN_HEADERS,
+	MCP_AUTH_URL,
+	MCP_RESOURCE_METADATA_URL,
 	MCP_SERVER_URL,
 } from "@/lib/llms";
 
@@ -15,7 +16,7 @@ export async function GET() {
 	});
 	const content = `# Paradev agent authentication
 
-How an AI agent obtains and uses credentials for the Paradev API (${API_URL}). The flow is standard OAuth 2.1 with PKCE plus RFC 7591 dynamic client registration; no manual app setup is required. This document follows the auth.md convention (https://workos.com/auth-md).
+How an AI agent obtains and uses credentials for the Paradev API (${MCP_AUTH_URL}). The flow is standard OAuth 2.1 with PKCE plus RFC 7591 dynamic client registration; no manual app setup is required. This document follows the auth.md convention (https://workos.com/auth-md).
 
 ## 1. Discover
 
@@ -28,10 +29,10 @@ POST ${MCP_SERVER_URL}
 The response is \`401\` with a spec-shaped header:
 
 \`\`\`
-WWW-Authenticate: Bearer realm="superset", resource_metadata="${API_URL}/.well-known/oauth-protected-resource"
+WWW-Authenticate: Bearer realm="superset", resource_metadata="${MCP_RESOURCE_METADATA_URL}"
 \`\`\`
 
-Fetch the protected resource metadata (RFC 9728), read \`authorization_servers\`, then fetch the authorization server metadata (RFC 8414) at \`${API_URL}/.well-known/oauth-authorization-server\`. Read the \`agent_auth\` block there for the registration and revocation URIs.
+Fetch the protected resource metadata (RFC 9728), read \`authorization_servers\`, then fetch the authorization server metadata (RFC 8414) at \`${MCP_AUTH_URL}/.well-known/oauth-authorization-server\`. Read the \`agent_auth\` block there for the registration and revocation URIs.
 
 ## 2. Pick a method
 
@@ -45,7 +46,7 @@ Identity assertions (\`identity_assertion\`, \`urn:ietf:params:oauth:token-type:
 Register a client (RFC 7591) at the \`register_uri\` from the \`agent_auth\` block:
 
 \`\`\`
-POST ${API_URL}/api/auth/oauth2/register
+POST ${MCP_AUTH_URL}/api/auth/oauth2/register
 Content-Type: application/json
 
 {
@@ -63,13 +64,13 @@ The response contains your \`client_id\`. Public clients (no secret) with PKCE a
 Send the user to the authorization endpoint to claim the registration. This is the human-approval step:
 
 \`\`\`
-GET ${API_URL}/api/auth/oauth2/authorize?client_id=...&response_type=code&redirect_uri=...&scope=openid+profile+email+offline_access&code_challenge=...&code_challenge_method=S256
+GET ${MCP_AUTH_URL}/api/auth/oauth2/authorize?client_id=...&response_type=code&redirect_uri=...&scope=openid+profile+email+offline_access&code_challenge=...&code_challenge_method=S256
 \`\`\`
 
 After consent, exchange the returned code at the token endpoint:
 
 \`\`\`
-POST ${API_URL}/api/auth/oauth2/token
+POST ${MCP_AUTH_URL}/api/auth/oauth2/token
 Content-Type: application/x-www-form-urlencoded
 
 grant_type=authorization_code&code=...&redirect_uri=...&client_id=...&code_verifier=...
@@ -101,7 +102,7 @@ All errors are JSON. The ones you will see:
 Revoke a credential at the revocation endpoint (RFC 7009):
 
 \`\`\`
-POST ${API_URL}/api/auth/oauth2/revoke
+POST ${MCP_AUTH_URL}/api/auth/oauth2/revoke
 Content-Type: application/x-www-form-urlencoded
 
 token=<access_or_refresh_token>&client_id=...

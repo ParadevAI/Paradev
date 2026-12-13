@@ -1,5 +1,4 @@
 import { acpHarnessForPreset } from "@superset/chat/core";
-import { resolveAgentLaunchPresetId } from "@superset/shared/agent-models";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
@@ -20,11 +19,9 @@ export { resolveAgentLaunchPreferences };
  */
 export function agentLaunchPresetId(config: {
 	presetId: string;
-	command?: string;
+	launchPresetId?: string;
 }): string {
-	return config.command
-		? resolveAgentLaunchPresetId(config.presetId, config.command)
-		: config.presetId;
+	return config.launchPresetId ?? config.presetId;
 }
 
 /** "Opus · High" — what a launch adds to the agent's default; null for nothing. */

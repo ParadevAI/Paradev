@@ -1,3 +1,4 @@
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
@@ -33,7 +34,7 @@ export function FilesTabHeaderButton({
 					aria-label={label}
 				>
 					{loading ? (
-						<Loader2 className="size-3.5 animate-spin" />
+						<SpinningIcon icon={Loader2} className="size-3.5 animate-spin" />
 					) : (
 						<Icon className="size-3.5" />
 					)}

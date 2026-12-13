@@ -93,6 +93,8 @@ export interface CreateSessionParams {
 	command?: string;
 	/** Skip cold restore detection (used when auto-resuming after cold restore) */
 	skipColdRestore?: boolean;
+	/** False keeps the output off disk, for a command that prints a secret. */
+	persistHistory?: boolean;
 	/** Allow restarting a session that was explicitly killed */
 	allowKilled?: boolean;
 	themeType?: "dark" | "light";

@@ -1,4 +1,5 @@
 import { Trans } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { LuRefreshCw } from "react-icons/lu";
@@ -30,7 +31,10 @@ export function WorkItemDetailState({
 			aria-live="polite"
 		>
 			{isLoading && (
-				<LuRefreshCw className="size-4 animate-spin motion-reduce:animate-none" />
+				<SpinningIcon
+					icon={LuRefreshCw}
+					className="size-4 animate-spin motion-reduce:animate-none"
+				/>
 			)}
 			<span className="max-w-prose text-wrap-pretty">{message}</span>
 			{(action || onRetry) && (

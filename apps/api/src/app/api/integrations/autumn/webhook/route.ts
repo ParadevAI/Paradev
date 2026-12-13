@@ -1,4 +1,8 @@
-import { syncOrganizationSubscription } from "@superset/auth/billing";
+import {
+	type AutumnBillingEvent,
+	handleAutumnBillingEvent,
+	syncOrganizationSubscription,
+} from "@superset/auth/billing";
 import { Webhook } from "svix";
 import { env } from "@/env";
 
@@ -17,14 +21,12 @@ export async function POST(request: Request): Promise<Response> {
 	} catch {
 		return Response.json({ error: "Invalid signature" }, { status: 401 });
 	}
-	const event = JSON.parse(body) as {
-		type?: string;
-		data?: { customer_id?: string };
-	};
+	const event = JSON.parse(body) as AutumnBillingEvent;
 	const customerId = event.data?.customer_id;
-	if (!event.type || !PLAN_CHANGE_EVENTS.has(event.type) || !customerId) {
-		return Response.json({ ok: true });
+	if (event.type && customerId && PLAN_CHANGE_EVENTS.has(event.type)) {
+		await syncOrganizationSubscription(customerId);
+		return Response.json({ ok: true, synced: customerId });
 	}
-	await syncOrganizationSubscription(customerId);
-	return Response.json({ ok: true, synced: customerId });
+	await handleAutumnBillingEvent(event);
+	return Response.json({ ok: true });
 }

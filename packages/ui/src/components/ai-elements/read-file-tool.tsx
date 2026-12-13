@@ -50,15 +50,21 @@ export function ReadFileTool({
 			title={translate(msg({ message: "Read" }))}
 		>
 			<div className="py-1.5 pl-2">
-				<ShowCode
-					code={content}
-					colorize={false}
-					filename={filename}
-					language={language}
-					lineRange={lineRange}
-					onOpen={onOpenInPane}
-					showLineNumbers
-				/>
+				{isError ? (
+					<pre className="whitespace-pre-wrap break-all rounded-sm bg-destructive/10 px-2 py-1.5 font-mono text-xs text-destructive">
+						{content}
+					</pre>
+				) : (
+					<ShowCode
+						code={content}
+						colorize={false}
+						filename={filename}
+						language={language}
+						lineRange={lineRange}
+						onOpen={onOpenInPane}
+						showLineNumbers
+					/>
+				)}
 			</div>
 		</ToolCallRow>
 	);

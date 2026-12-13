@@ -81,7 +81,7 @@ export const env = createEnv({
 		// The published app's slug, used to build the install URL.
 		SENTRY_APP_SLUG: z.string().optional(),
 		RELAY_URL: z.string().url().default("https://relay.superset.sh"),
-		REALTIME_URL: z.string().url().default("https://realtime.superset.sh"),
+		REALTIME_URL: z.string().url(),
 		// Where the mobile app is served on the web. Unset allows none.
 		MOBILE_WEB_ORIGINS: z
 			.string()

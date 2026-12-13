@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
-import { createWorkspaceStore, type WorkspaceState } from "@superset/panes";
 import {
-	CLOUD_AGENT_LAUNCH_SURFACES,
-	type CloudAgentLaunchDescriptor,
-} from "@superset/shared/cloud-agent-launch";
+	createWorkspaceStore,
+	type Pane,
+	type WorkspaceState,
+} from "@superset/panes";
 import {
 	type ChatPaneData,
 	type PaneViewerData,
@@ -11,11 +11,10 @@ import {
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import type { AppCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider/collections";
 import {
-	attachCloudChatSession,
-	attachCloudTerminal,
-	pendingCloudLaunchPane,
-	pendingLaunchSurface,
-	releasePendingCloudChat,
+	attachCloudLaunch,
+	type CloudLaunch,
+	isCloudLaunchHeld,
+	releaseCloudLaunch,
 	seedPendingCloudLaunch,
 	withPendingCloudLaunch,
 } from "./pendingCloudLaunch";
@@ -25,12 +24,13 @@ type Row = {
 	paneLayout: WorkspaceState<PaneViewerData>;
 	rightPaneLayout?: WorkspaceState<PaneViewerData>;
 };
-const launch: CloudAgentLaunchDescriptor = {
+const chat: CloudLaunch = {
 	agent: "claude",
 	surface: "chat",
-	promptHash: "initial-prompt-hash",
 	terminalId: "promised-terminal",
+	sessionId: "promised-session",
 };
+const terminal: CloudLaunch = { ...chat, surface: "terminal" };
 
 function collections() {
 	const rows = new Map<string, Row>();
@@ -38,6 +38,7 @@ function collections() {
 		workspaceLocalState: {
 			state: rows,
 			get: (id: string) => rows.get(id),
+			has: (id: string) => rows.has(id),
 			insert: (row: Row) => rows.set(row.workspaceId, structuredClone(row)),
 			update: (id: string, update: (row: Row) => void) => {
 				const row = rows.get(id);
@@ -52,59 +53,57 @@ function collections() {
 	return { collections: result, rows };
 }
 
-test("a confirmed cloud chat has a waiting pane before any host session exists", () => {
+function onlyPane(
+	layout: WorkspaceState<PaneViewerData> | null | undefined,
+): Pane<PaneViewerData> | undefined {
+	return Object.values(layout?.tabs[0]?.panes ?? {})[0];
+}
+
+test("a chat create opens the real chat pane on its own session id, once", () => {
 	const state = collections();
 	const seed = () =>
 		seedPendingCloudLaunch({
 			collections: state.collections,
 			workspaceId: "new-cloud",
-			launch,
+			launch: chat,
+			prompt: "fix the login bug",
+			modelId: "chosen-model",
+			effortId: "high",
+			modeId: "plan",
 		});
 	seed();
 	seed();
 	const layout = state.rows.get("new-cloud")?.paneLayout;
-	const pending = pendingCloudLaunchPane(layout);
 	expect(layout?.tabs).toHaveLength(1);
-	expect(pending?.kind).toBe(PENDING_CLOUD_LAUNCH_PANE_KIND);
-	expect(pending?.data).toMatchObject({
+	const pane = onlyPane(layout);
+	expect(pane?.kind).toBe("chat-v3");
+	expect(pane?.data).toEqual({
+		terminalId: "promised-terminal",
+		sessionId: "promised-session",
+		launchSessionId: "promised-session",
+		agent: { id: "claude" },
+		launchPrompt: "fix the login bug",
+		chatModelId: "chosen-model",
+		chatEffortId: "high",
+		chatModeId: "plan",
+	} satisfies ChatPaneData);
+});
+
+test("a terminal launch opens a waiting pane named for its agent", () => {
+	const pane = onlyPane(withPendingCloudLaunch(layoutWith([]), terminal));
+	expect(pane?.kind).toBe(PENDING_CLOUD_LAUNCH_PANE_KIND);
+	expect(pane?.titleOverride).toBe("Claude");
+	expect(pane?.data).toMatchObject({
 		agentId: "claude",
 		terminalId: "promised-terminal",
 	});
-	expect(pending?.data).not.toHaveProperty("sessionId");
-	expect(pending?.data).not.toHaveProperty("pendingPrompt");
 });
 
-test("every launch surface gets a waiting pane that records its surface", () => {
-	for (const surface of CLOUD_AGENT_LAUNCH_SURFACES) {
-		const state = collections();
-		seedPendingCloudLaunch({
-			collections: state.collections,
-			workspaceId: surface,
-			launch: { ...launch, surface },
-		});
-		const pending = pendingCloudLaunchPane(state.rows.get(surface)?.paneLayout);
-		expect(pending?.data).toMatchObject({
-			surface,
-			terminalId: "promised-terminal",
-		});
-		expect(
-			pendingLaunchSurface(pending?.data ?? { draftId: "", agentId: "" }),
-		).toBe(surface);
-	}
-});
-
-test("a waiting pane saved before panes had a surface reads as chat", () => {
-	expect(pendingLaunchSurface({ draftId: "d", agentId: "claude" })).toBe(
-		"chat",
-	);
-});
-
-test("older APIs and unpromised ids do not seed a waiting pane", () => {
+test("a launch without the ids its pane needs opens nothing", () => {
 	const state = collections();
 	for (const [id, descriptor] of [
-		["old-api", undefined],
-		["no-agent", null],
-		["no-terminal-id", { ...launch, terminalId: null }],
+		["no-terminal-id", { ...chat, terminalId: null }],
+		["host-reported-chat", { ...chat, sessionId: undefined }],
 	] as const) {
 		seedPendingCloudLaunch({
 			collections: state.collections,
@@ -124,185 +123,102 @@ function layoutWith(panes: SeedPane[]): WorkspaceState<PaneViewerData> {
 	return { version, tabs, activeTabId };
 }
 
-test("an existing layout keeps its tabs and gets the waiting pane beside them", () => {
+test("an existing layout keeps its tabs and gets the launch's pane beside them", () => {
 	const existing = layoutWith([
 		{ kind: "terminal", data: { terminalId: "start-hook" } },
 	]);
-	const next = withPendingCloudLaunch(existing, launch);
+	const next = withPendingCloudLaunch(existing, chat);
 	expect(next?.tabs).toHaveLength(2);
 	expect(next?.tabs[0]).toEqual(existing.tabs[0]);
-	expect(pendingCloudLaunchPane(next ?? undefined)?.data.terminalId).toBe(
-		"promised-terminal",
-	);
 });
 
-test("a layout with any pane claiming the launch's terminal is left alone", () => {
+test("a pane in either pane area claiming the launch's terminal or session leaves the layout alone", () => {
 	for (const pane of [
 		{ kind: "terminal", data: { terminalId: "promised-terminal" } },
 		{
 			kind: "chat-v3",
-			data: {
-				terminalId: "promised-terminal",
-				sessionId: "s",
-				draftId: "d",
-			},
+			data: { terminalId: "elsewhere", sessionId: "promised-session" },
 		},
 	] as SeedPane[]) {
-		const existing = layoutWith([pane]);
-		expect(withPendingCloudLaunch(existing, launch)).toBeNull();
+		const claimed = layoutWith([pane]);
+		expect(withPendingCloudLaunch(claimed, chat)).toBeNull();
+		expect(
+			withPendingCloudLaunch(layoutWith([]), chat, {}, [claimed]),
+		).toBeNull();
 		const state = collections();
-		state.rows.set("claimed", { workspaceId: "claimed", paneLayout: existing });
+		const center = layoutWith([]);
+		state.rows.set("moved", {
+			workspaceId: "moved",
+			paneLayout: center,
+			rightPaneLayout: claimed,
+		});
 		seedPendingCloudLaunch({
 			collections: state.collections,
-			workspaceId: "claimed",
-			launch,
+			workspaceId: "moved",
+			launch: chat,
 		});
-		expect(state.rows.get("claimed")?.paneLayout).toEqual(existing);
+		expect(state.rows.get("moved")?.paneLayout).toEqual(center);
 	}
 });
 
-test("a pane in the workspace's other pane area claims the launch for both sources", () => {
-	const right = layoutWith([
-		{ kind: "terminal", data: { terminalId: "promised-terminal" } },
-	]);
+test("a pane holds only while it shows the chat its create launched, so a pane that starts another chat never holds", () => {
+	const data = { terminalId: "t", launchSessionId: "launched" };
+	expect(isCloudLaunchHeld({ ...data, sessionId: "launched" })).toBe(true);
+	expect(isCloudLaunchHeld({ ...data, sessionId: "started-by-pane" })).toBe(
+		false,
+	);
 	expect(
-		withPendingCloudLaunch(layoutWith([]), launch, {}, [right]),
-	).toBeNull();
-	const state = collections();
-	const center = layoutWith([]);
-	state.rows.set("moved", {
-		workspaceId: "moved",
-		paneLayout: center,
-		rightPaneLayout: right,
-	});
-	seedPendingCloudLaunch({
-		collections: state.collections,
-		workspaceId: "moved",
-		launch,
-	});
-	expect(state.rows.get("moved")?.paneLayout).toEqual(center);
+		isCloudLaunchHeld({ terminalId: "t", sessionId: "s", launchPrompt: "old" }),
+	).toBe(false);
 });
 
-test("seeding twice from either source opens one waiting pane", () => {
-	const once = withPendingCloudLaunch(layoutWith([]), launch);
-	if (!once) throw new Error("expected a waiting pane");
-	expect(withPendingCloudLaunch(once, launch)).toBeNull();
-	expect(withPendingCloudLaunch(layoutWith([]), null)).toBeNull();
+test("a launch that fell back to a terminal turns its pane, waiting or chat, into that terminal", () => {
+	for (const launch of [terminal, chat]) {
+		const layout = withPendingCloudLaunch(layoutWith([]), launch);
+		const seeded = onlyPane(layout);
+		if (!layout || !seeded) throw new Error("missing launch pane");
+		const pane = onlyPane(
+			attachCloudLaunch(layout, seeded.id, "promised-terminal"),
+		);
+		expect(pane?.kind).toBe("terminal");
+		expect(pane?.titleOverride).toBeUndefined();
+		expect(pane?.data).toEqual({ terminalId: "promised-terminal" });
+	}
 });
 
-test("attaching preserves the pane, tab, draft, queued messages and model without replaying the initial prompt", () => {
-	const state = collections();
-	seedPendingCloudLaunch({
-		collections: state.collections,
-		workspaceId: "handoff",
-		launch,
-		modelId: "chosen-model",
-		modeId: "plan",
+test("a held chat released from a terminal launch keeps its queue and draft on a new chat", () => {
+	const released = releaseCloudLaunch({
+		terminalId: "promised-terminal",
+		sessionId: "launched",
+		launchSessionId: "launched",
+		launchPrompt: "ran in the terminal",
+		queuedPrompts: [[{ type: "text", text: "typed under the cover" }]],
 	});
-	const layout = state.rows.get("handoff")?.paneLayout;
-	if (!layout) throw new Error("missing seeded layout");
-	const pending = pendingCloudLaunchPane(layout);
-	if (!pending) throw new Error("missing pending pane");
-	pending.data.queuedPrompts = [
-		[{ type: "text", text: "typed while starting" }],
-	];
-	const session = {
-		sessionId: "host-chat",
-		terminalId: "host-terminal",
-		harnessSessionId: "agent-native-id",
-		title: "Live conversation",
-	};
-	const next = attachCloudChatSession(layout, pending.id, session);
-	const pane = next.tabs[0]?.panes[pending.id];
-	const data = pane?.data as ChatPaneData;
-	expect(next.tabs).toHaveLength(1);
-	expect(next.tabs[0]?.id).toBe(layout.tabs[0]?.id);
-	expect(next.activeTabId).toBe(layout.activeTabId);
-	expect(pane?.id).toBe(pending.id);
-	expect(pane?.kind).toBe("chat-v3");
-	expect(data).toMatchObject({
-		sessionId: "host-chat",
-		terminalId: "host-terminal",
-		draftId: pending.data.draftId,
-		queuedPrompts: pending.data.queuedPrompts,
-		chatModelId: "chosen-model",
-		chatModeId: "plan",
+	expect(released).toEqual({
+		terminalId: expect.not.stringMatching(/^promised-terminal$/),
+		draftId: "promised-terminal",
+		sessionId: null,
+		queuedPrompts: [[{ type: "text", text: "typed under the cover" }]],
 	});
-	expect(data).not.toHaveProperty("pendingPrompt");
-	expect(pendingCloudLaunchPane(next)).toBeNull();
-	expect(attachCloudChatSession(next, pending.id, session)).toEqual(next);
 });
 
-test("releasing a waiting chat keeps the pane and what was typed but starts its own session", () => {
-	const state = collections();
-	seedPendingCloudLaunch({
-		collections: state.collections,
-		workspaceId: "release",
-		launch,
-		modelId: "chosen-model",
-	});
-	const layout = state.rows.get("release")?.paneLayout;
-	const pending = layout && pendingCloudLaunchPane(layout);
-	if (!layout || !pending) throw new Error("missing pending pane");
-	pending.data.queuedPrompts = [[{ type: "text", text: "typed" }]];
-	const next = releasePendingCloudChat(layout, pending.id);
-	const pane = next.tabs[0]?.panes[pending.id];
+test("a waiting pane whose launch became a chat turns into that chat, with no waiting title", () => {
+	const layout = withPendingCloudLaunch(layoutWith([]), terminal);
+	const seeded = onlyPane(layout);
+	if (!layout || !seeded) throw new Error("missing launch pane");
+	const pane = onlyPane(
+		attachCloudLaunch(layout, seeded.id, "promised-terminal", {
+			sessionId: "box-chat",
+			agentId: "claude",
+		}),
+	);
 	expect(pane?.kind).toBe("chat-v3");
 	expect(pane?.titleOverride).toBeUndefined();
-	expect(pane?.data).toMatchObject({
-		draftId: pending.data.draftId,
-		sessionId: null,
+	expect(pane?.data).toEqual({
+		terminalId: "promised-terminal",
+		sessionId: "box-chat",
 		agent: { id: "claude" },
-		queuedPrompts: [[{ type: "text", text: "typed" }]],
-		chatModelId: "chosen-model",
 	});
-	expect((pane?.data as ChatPaneData).terminalId).not.toBe(
-		pending.data.draftId,
-	);
-});
-
-test("the typed prompt goes to the chat that got it, not to a fresh one", () => {
-	const state = collections();
-	seedPendingCloudLaunch({
-		collections: state.collections,
-		workspaceId: "typed",
-		launch,
-		prompt: "fix the login bug",
-	});
-	const layout = state.rows.get("typed")?.paneLayout;
-	const pending = layout && pendingCloudLaunchPane(layout);
-	if (!layout || !pending) throw new Error("missing pending pane");
-	expect(pending.data.launchPrompt).toBe("fix the login bug");
-	const attached = attachCloudChatSession(layout, pending.id, {
-		sessionId: "host-chat",
-		terminalId: null,
-		harnessSessionId: null,
-		title: null,
-	});
-	expect(
-		(attached.tabs[0]?.panes[pending.id]?.data as ChatPaneData).launchPrompt,
-	).toBe("fix the login bug");
-	const released = releasePendingCloudChat(layout, pending.id);
-	expect(released.tabs[0]?.panes[pending.id]?.data).not.toHaveProperty(
-		"launchPrompt",
-	);
-});
-
-test("a launch that fell back to a terminal turns the waiting pane into that terminal", () => {
-	const state = collections();
-	seedPendingCloudLaunch({
-		collections: state.collections,
-		workspaceId: "terminal-fallback",
-		launch,
-	});
-	const layout = state.rows.get("terminal-fallback")?.paneLayout;
-	const pending = layout && pendingCloudLaunchPane(layout);
-	if (!layout || !pending) throw new Error("missing pending pane");
-	const next = attachCloudTerminal(layout, pending.id, "promised-terminal");
-	const pane = next.tabs[0]?.panes[pending.id];
-	expect(pane?.kind).toBe("terminal");
-	expect(pane?.data).toEqual({ terminalId: "promised-terminal" });
-	expect(pendingCloudLaunchPane(next)).toBeNull();
 });
 
 const RENDERER_ROOT = `${import.meta.dir}/../../..`;

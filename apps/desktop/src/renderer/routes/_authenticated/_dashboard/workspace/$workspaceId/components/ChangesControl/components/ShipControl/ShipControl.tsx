@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -95,7 +96,10 @@ export function ShipControl({
 			})}
 		>
 			{isShipping || actions.isCommitting ? (
-				<VscLoading className="size-3 animate-spin text-muted-foreground" />
+				<SpinningIcon
+					icon={VscLoading}
+					className="size-3 animate-spin text-muted-foreground"
+				/>
 			) : (
 				<VscChevronDown className="size-3 text-muted-foreground" />
 			)}
@@ -186,7 +190,10 @@ export function ShipControl({
 									onClick={() => setView("commit")}
 								>
 									{actions.isCommitting ? (
-										<VscLoading className="size-3.5 animate-spin" />
+										<SpinningIcon
+											icon={VscLoading}
+											className="size-3.5 animate-spin"
+										/>
 									) : (
 										<VscGitCommit className="size-3.5" />
 									)}
@@ -201,7 +208,10 @@ export function ShipControl({
 									onClick={openPrView}
 								>
 									{isShipping ? (
-										<VscLoading className="size-3.5 animate-spin" />
+										<SpinningIcon
+											icon={VscLoading}
+											className="size-3.5 animate-spin"
+										/>
 									) : (
 										<VscGitPullRequestCreate className="size-3.5" />
 									)}
@@ -215,7 +225,10 @@ export function ShipControl({
 									onClick={actions.push}
 								>
 									{actions.isPushing ? (
-										<VscLoading className="size-3.5 animate-spin" />
+										<SpinningIcon
+											icon={VscLoading}
+											className="size-3.5 animate-spin"
+										/>
 									) : (
 										<VscRepoPush className="size-3.5" />
 									)}

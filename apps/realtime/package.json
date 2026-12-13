@@ -15,7 +15,7 @@
 		"@superset/agent-harness": "workspace:*",
 		"@superset/chat": "workspace:*",
 		"@superset/shared": "workspace:*",
-		"hono": "4.13.11",
+		"hono": "4.13.24",
 		"partyserver": "0.5.9"
 	},
 	"devDependencies": {
@@ -23,6 +23,6 @@
 		"@superset/typescript": "workspace:*",
 		"jose": "6.2.13",
 		"typescript": "7.0.2",
-		"wrangler": "4.129.1"
+		"wrangler": "4.172.1"
 	}
 }

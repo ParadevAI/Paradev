@@ -2411,8 +2411,10 @@ test("revalidates unchanged PRs after the polling cache expires without falling 
 	}
 });
 
-// gh answers for one open PR: the head lookup / open sweep return the node,
-// and the four detail calls return empty but well-formed payloads.
+// gh answers for one open PR over REST: the head lookup / open sweep return
+// the node, and the four detail calls return empty but well-formed payloads.
+// The batched GraphQL lookup gets an answer it cannot use, so these tests
+// cover the per-head fallback.
 function ghAnsweringPr(
 	node: ReturnType<typeof makePrNode>,
 	counts: Record<string, number>,
@@ -2421,7 +2423,9 @@ function ghAnsweringPr(
 		const path = args.find((arg) => arg.startsWith("repos/")) ?? "";
 		const kind =
 			args[1] === "graphql"
-				? "merge-queue"
+				? args.some((arg) => arg.includes("BatchedPullRequest"))
+					? "batched"
+					: "merge-queue"
 				: path.endsWith("/reviews")
 					? "reviews"
 					: path.endsWith("/check-runs")
@@ -2431,6 +2435,8 @@ function ghAnsweringPr(
 							: "head-lookup";
 		counts[kind] = (counts[kind] ?? 0) + 1;
 		switch (kind) {
+			case "batched":
+				return { data: {} };
 			case "head-lookup":
 				return [node];
 			case "reviews":
@@ -2470,6 +2476,7 @@ describe("PullRequestRuntimeManager GitHub traffic", () => {
 		await refreshProject(PROJECT_ID);
 		expect(getWorkspace(db, "ws")?.pullRequestId).toBeTruthy();
 		expect(counts).toEqual({
+			batched: 1,
 			"head-lookup": 1,
 			reviews: 1,
 			"check-runs": 1,
@@ -2480,6 +2487,7 @@ describe("PullRequestRuntimeManager GitHub traffic", () => {
 		// A second timer sweep inside the TTL costs nothing.
 		await refreshProject(PROJECT_ID);
 		expect(counts).toEqual({
+			batched: 1,
 			"head-lookup": 1,
 			reviews: 1,
 			"check-runs": 1,
@@ -2490,6 +2498,7 @@ describe("PullRequestRuntimeManager GitHub traffic", () => {
 		// The user's explicit refresh bypasses the cache and pays once more.
 		await manager.refreshPullRequestsByWorkspaces(["ws"]);
 		expect(counts).toEqual({
+			batched: 2,
 			"head-lookup": 2,
 			reviews: 2,
 			"check-runs": 2,

@@ -85,6 +85,12 @@ const config = {
 				destination: "/supported-agents",
 				permanent: true,
 			},
+			// Slash commands in the MCP setup steps that crawlers took as URLs.
+			{
+				source: "/:path(mcps|mcp-config)",
+				destination: "/mcp-server",
+				permanent: true,
+			},
 			{
 				source: "/chat-interface",
 				destination: "/chat",

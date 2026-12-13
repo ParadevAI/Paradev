@@ -8,126 +8,14 @@ import {
 import {
 	MAX_PAGE_STORAGE_KEY_LENGTH,
 	type PageStorageReadback,
-	type PageStorageScope,
-	type PageStorageWriteRequest,
-	parsePageStorageScope,
 } from "@superset/shared/page-storage";
-import { pageStorageRecordsPath } from "@superset/shared/page-storage-hub";
-import { jwtForApiKey } from "../../../lib/api-key-jwt";
+import { pagesStorage } from "@superset/tools/operations/pages/storage";
+import { pagesStorageRemove } from "@superset/tools/operations/pages/storage-remove";
+import { pagesStorageSet } from "@superset/tools/operations/pages/storage-set";
 import { command } from "../../../lib/command";
-import { env } from "../../../lib/env";
-import { resolvePageId } from "../pageId";
-
-export async function userJwt(
-	bearer: string,
-	fetchImpl: typeof fetch = fetch,
-): Promise<string> {
-	if (bearer.split(".").length === 3) return bearer;
-	if (!bearer.startsWith("sk_live_")) {
-		throw new CLIError(
-			"Reading page storage needs a signed-in user",
-			"Run: paradev auth login, or pass --api-key",
-		);
-	}
-	return jwtForApiKey(bearer, fetchImpl);
-}
-
-export async function readStorage({
-	realtimeUrl,
-	jwt,
-	pageId,
-	key,
-	scope,
-	fetchImpl = fetch,
-}: {
-	realtimeUrl: string;
-	jwt: string;
-	pageId: string;
-	key?: string;
-	scope?: PageStorageScope;
-	fetchImpl?: typeof fetch;
-}): Promise<PageStorageReadback> {
-	const path = pageStorageRecordsPath(pageId, key);
-	const url =
-		scope && scope !== "slot" && key !== undefined
-			? `${realtimeUrl}${path}&scope=${scope}`
-			: `${realtimeUrl}${path}`;
-	const response = await fetchImpl(url, {
-		headers: { authorization: `Bearer ${jwt}` },
-	});
-	if (response.ok) return (await response.json()) as PageStorageReadback;
-	const error = (
-		(await response.json().catch(() => null)) as { error?: string } | null
-	)?.error;
-	switch (response.status) {
-		case 401:
-			throw new CLIError(
-				"Page storage did not accept your credentials",
-				"Run: paradev auth login",
-			);
-		case 403:
-			throw new CLIError(
-				error ?? "You cannot read this page's storage",
-				"Only the creator can read a just_me page's storage; for other pages, members of the page's organization can",
-			);
-		case 404:
-			throw new CLIError(
-				"This page has no published version",
-				"Publish it first: paradev pages publish",
-			);
-		default:
-			throw new CLIError(
-				error ?? `Page storage refused the request (${response.status})`,
-			);
-	}
-}
-
-export async function writeStorage({
-	realtimeUrl,
-	jwt,
-	pageId,
-	request,
-	fetchImpl = fetch,
-	timeoutMs = 10_000,
-}: {
-	realtimeUrl: string;
-	jwt: string;
-	pageId: string;
-	request: PageStorageWriteRequest;
-	fetchImpl?: typeof fetch;
-	timeoutMs?: number;
-}): Promise<{ ok: true }> {
-	const response = await fetchImpl(
-		`${realtimeUrl}${pageStorageRecordsPath(pageId)}`,
-		{
-			method: "POST",
-			headers: {
-				authorization: `Bearer ${jwt}`,
-				"content-type": "application/json",
-			},
-			body: JSON.stringify(request),
-			signal: AbortSignal.timeout(timeoutMs),
-		},
-	).catch((error: unknown) => {
-		if (error instanceof Error && error.name === "TimeoutError") {
-			throw new CLIError(
-				`Page storage did not answer within ${timeoutMs / 1000} seconds`,
-				"Try again. If it keeps happening, check your network",
-			);
-		}
-		throw error;
-	});
-	if (response.ok) return { ok: true };
-	const error = (
-		(await response.json().catch(() => null)) as { error?: string } | null
-	)?.error;
-	throw new CLIError(
-		error ?? `Page storage refused the write (${response.status})`,
-		response.status === 403
-			? "Only signed-in members of the page's organization can write its storage (on a just_me page, only its creator)"
-			: undefined,
-	);
-}
+import { runOperation } from "../../../lib/tool-context";
+import { pageRefFromArg } from "../pageRef";
+import { parseStorageValue, storageScope, storageTools } from "../storageTools";
 
 function printable(text: string): string {
 	return text.replace(
@@ -175,55 +63,38 @@ export default command({
 		remove: boolean().desc("Remove your value under --key"),
 	},
 	run: async ({ ctx, args, options }) => {
-		const scope = parsePageStorageScope(options.scope);
-		if (!scope) {
-			throw new CLIError(
-				`Unknown scope "${options.scope}"`,
-				"Use slot, private, or shared",
+		const scope = storageScope(options.scope);
+		const ref = pageRefFromArg(args.page as string);
+		if (options.set === undefined && !options.remove) {
+			return runOperation(
+				pagesStorage,
+				{ ...ref, key: options.key, scope },
+				storageTools(ctx),
 			);
 		}
-		const pageId = await resolvePageId(ctx, args.page as string);
-		const jwt = await userJwt(ctx.bearer);
-		if (options.set !== undefined || options.remove) {
-			if (!options.key) {
-				throw new CLIError("--set and --remove need --key");
-			}
-			if (options.set !== undefined && options.remove) {
-				throw new CLIError("Pass --set or --remove, not both");
-			}
-			let request: PageStorageWriteRequest;
-			if (options.remove) {
-				request = { op: "remove", key: options.key, scope };
-			} else {
-				let value: unknown;
-				try {
-					value = JSON.parse(options.set as string);
-				} catch {
-					throw new CLIError(
-						"--set takes JSON",
-						`For a string, quote it: --set '"text"'`,
-					);
-				}
-				request = { op: "set", key: options.key, value, scope };
-			}
-			return {
-				data: await writeStorage({
-					realtimeUrl: env.REALTIME_URL,
-					jwt,
-					pageId,
-					request,
-				}),
-			};
+		if (!options.key) {
+			throw new CLIError("--set and --remove need --key");
 		}
-		return {
-			data: await readStorage({
-				realtimeUrl: env.REALTIME_URL,
-				jwt,
-				pageId,
+		if (options.set !== undefined && options.remove) {
+			throw new CLIError("Pass --set or --remove, not both");
+		}
+		if (options.remove) {
+			return runOperation(
+				pagesStorageRemove,
+				{ ...ref, key: options.key, scope },
+				storageTools(ctx),
+			);
+		}
+		return runOperation(
+			pagesStorageSet,
+			{
+				...ref,
 				key: options.key,
+				value: parseStorageValue(options.set as string, "--set"),
 				scope,
-			}),
-		};
+			},
+			storageTools(ctx),
+		);
 	},
 	display: (data) =>
 		"ok" in (data as object)

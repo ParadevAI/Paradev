@@ -8,10 +8,21 @@ export function isToggleOption(option: SessionConfigOption): boolean {
 	);
 }
 
+function toggleOptionWithId(
+	options: readonly SessionConfigOption[],
+	id: string,
+): SessionConfigOption | undefined {
+	return options.find((option) => option.id === id && isToggleOption(option));
+}
+
 export function fastOption(
 	options: readonly SessionConfigOption[],
 ): SessionConfigOption | undefined {
-	return options.find(
-		(option) => option.id === "fast" && isToggleOption(option),
-	);
+	return toggleOptionWithId(options, "fast");
+}
+
+export function thinkingOption(
+	options: readonly SessionConfigOption[],
+): SessionConfigOption | undefined {
+	return toggleOptionWithId(options, "thinking");
 }

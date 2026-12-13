@@ -43,14 +43,26 @@ function dateOf(ms: number | undefined): Date | null {
 	return Number.isNaN(date.getTime()) ? null : date;
 }
 
+const UNPAIRED_SURROGATE =
+	/[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/g;
+
+/** Postgres refuses U+0000 and unpaired surrogates in jsonb; tool output cut mid-emoji carries one. */
+function storableText(value: string): string {
+	return value.replaceAll("\u0000", "").replace(UNPAIRED_SURROGATE, "\ufffd");
+}
+
 /** Keeps the newest version of each item and turn, and where each first appeared. */
 export function foldEvents(events: readonly PushedEvent[]): FoldedBatch {
 	const items = new Map<string, FoldedItem>();
 	const turns = new Map<string, FoldedTurn>();
 	let session: FoldedBatch["session"] = null;
 	let lastSeq = 0;
+	const storable: PushedEvent[] = JSON.parse(
+		JSON.stringify(events),
+		(_key, value) => (typeof value === "string" ? storableText(value) : value),
+	);
 
-	for (const { seq, event } of [...events].sort((a, b) => a.seq - b.seq)) {
+	for (const { seq, event } of storable.sort((a, b) => a.seq - b.seq)) {
 		lastSeq = Math.max(lastSeq, seq);
 		if (event.type === "item") {
 			const prior = items.get(event.item.id);

@@ -1,5 +1,4 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { COMPANY } from "@superset/shared/constants";
 import { ArrowUpRight } from "lucide-react";
 import { USE_CASES } from "./constants";
 
@@ -9,9 +8,9 @@ export function UseCases() {
 	return (
 		<ul className="mt-12 grid gap-px overflow-hidden border border-border bg-border sm:grid-cols-2">
 			{USE_CASES.map((useCase) => (
-				<li key={useCase.path} className="bg-background">
+				<li key={useCase.href} className="bg-background">
 					<a
-						href={`${COMPANY.DOCS_URL}${useCase.path}`}
+						href={useCase.href}
 						className="group flex h-full flex-col p-6 transition-colors hover:bg-muted/30 sm:p-8"
 					>
 						<span className="font-medium text-foreground text-lg tracking-tight">

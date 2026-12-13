@@ -12,6 +12,7 @@ const MAC_UA =
 
 interface StubOptions {
 	userAgent?: string;
+	maxTouchPoints?: number;
 	/** Omit to stub a browser with no userAgentData (Safari, Firefox). */
 	architecture?: string;
 	hasUserAgentData?: boolean;
@@ -20,11 +21,12 @@ interface StubOptions {
 
 function stubNavigator({
 	userAgent = MAC_UA,
+	maxTouchPoints = 0,
 	architecture,
 	hasUserAgentData = true,
 	rejects = false,
 }: StubOptions) {
-	const nav: Record<string, unknown> = { userAgent };
+	const nav: Record<string, unknown> = { userAgent, maxTouchPoints };
 	if (hasUserAgentData) {
 		nav.userAgentData = {
 			getHighEntropyValues: async () => {
@@ -139,6 +141,15 @@ describe("operating system detection", () => {
 				"Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) AppleWebKit/605.1.15",
 		});
 		expect(result.platform).toBe(Platform.Mobile);
+	});
+
+	test("an iPad in desktop mode is mobile, a Mac without touch stays a Mac", async () => {
+		expect((await resolve({ maxTouchPoints: 5 })).platform).toBe(
+			Platform.Mobile,
+		);
+		expect((await resolve({ maxTouchPoints: 0 })).platform).toBe(
+			Platform.MacAppleSilicon,
+		);
 	});
 });
 

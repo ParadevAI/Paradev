@@ -9,13 +9,15 @@ import type {
 	TerminalRowData,
 } from "../../hooks/useHostTerminals";
 import type { TagFolderActions } from "../../hooks/useTagFolderActions";
-import type { DiffStats } from "../../hooks/useVisibleDiffStats";
 
 export interface HomeListContext {
 	cache: HostWorkspacesCacheOps;
 	cloudCache: HostWorkspacesCacheOps;
 	viewerId: string | null;
-	diffStats: ReadonlyMap<string, DiffStats>;
+	projectAvatar: (
+		workspace: HostWorkspaceItem,
+	) => { name: string; iconUrl: string | null } | null;
+	cloudRepoFullName: (workspaceId: string) => string | null;
 	attentionByWorkspace: ReadonlyMap<string, TerminalAttention>;
 	terminalsByWorkspace: ReadonlyMap<string, TerminalRowData[]>;
 	hostPullRequest: (workspace: HostWorkspaceItem) => OrgPullRequest | undefined;

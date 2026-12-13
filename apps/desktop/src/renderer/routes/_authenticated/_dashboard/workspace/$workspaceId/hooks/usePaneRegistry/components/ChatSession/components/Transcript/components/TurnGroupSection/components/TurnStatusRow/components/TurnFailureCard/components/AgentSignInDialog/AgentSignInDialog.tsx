@@ -12,13 +12,14 @@ import { Input } from "@superset/ui/input";
 import { Spinner } from "@superset/ui/spinner";
 import { ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CHATGPT_SECURITY_SETTINGS } from "renderer/routes/_authenticated/hooks/useChatgptDeviceSignIn";
+import { SETUP_TOKEN_COMMAND } from "renderer/routes/_authenticated/utils/extractSetupToken";
 import { CopyButton } from "../../../../../../../../../../components/CopyButton";
 import type {
 	AgentSignIn,
 	DeviceCode,
 } from "../../../../../../../../../../providers/TurnFailureActionsProvider";
 import { SignInProgress } from "./components/SignInProgress";
-import { CHATGPT_SECURITY_SETTINGS, SETUP_TOKEN_COMMAND } from "./constants";
 
 type Step =
 	| { name: "start" }

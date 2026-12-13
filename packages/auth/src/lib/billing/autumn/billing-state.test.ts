@@ -86,6 +86,8 @@ describe("activePlan read from Autumn keeps the shape released clients read", ()
 			planTier: "pro",
 			gatedMachineSizes: [],
 			environmentLimit: null,
+			seatLimit: null,
+			scheduledSeatLimit: null,
 		});
 	});
 
@@ -336,4 +338,70 @@ test.each([
 		box_gb_minutes: { granted: 0, remaining: 0, usage: 0, unlimited: false },
 	} as never;
 	expect(billingFromCustomer(source, NOW).cloudUsage?.seats).toBe(expected);
+});
+
+describe("seat limit", () => {
+	const capped = {
+		...seatPricedPlan("month"),
+		metadata: { family: "pro", max_seats: 5 },
+	};
+
+	test("a paid plan reads its cap from plan metadata", () => {
+		expect(
+			billingFromCustomer(
+				customer({ flags: pro, subscription: { plan: capped } as never }),
+				NOW,
+			).seatLimit,
+		).toBe(5);
+	});
+
+	test("a customer override raises the plan's cap", () => {
+		expect(
+			billingFromCustomer(
+				{
+					...customer({ flags: pro, subscription: { plan: capped } as never }),
+					metadata: { max_seats: 20 },
+				},
+				NOW,
+			).seatLimit,
+		).toBe(20);
+	});
+
+	test("a paid plan without a declared cap has no cap", () => {
+		expect(
+			billingFromCustomer(customer({ flags: pro, subscription: {} }), NOW)
+				.seatLimit,
+		).toBeNull();
+	});
+
+	test("a free organization has no paid cap", () => {
+		expect(
+			billingFromCustomer({ ...customer({}), metadata: { max_seats: 20 } }, NOW)
+				.seatLimit,
+		).toBeNull();
+	});
+
+	test("a scheduled switch reads the next plan's cap", () => {
+		const source = customer({
+			flags: { pro_access: { planId: "team" } } as never,
+			subscription: {
+				planId: "team",
+				plan: {
+					...seatPricedPlan("month"),
+					metadata: { family: "team", max_seats: 2147483647 },
+				},
+			} as never,
+		});
+		source.subscriptions.push({
+			...source.subscriptions[0],
+			id: "sub_b",
+			planId: "pro",
+			status: "scheduled",
+			startedAt: NOW + 20 * DAY,
+			plan: capped,
+		} as never);
+		const billing = billingFromCustomer(source, NOW);
+		expect(billing.seatLimit).toBeNull();
+		expect(billing.scheduledSeatLimit).toBe(5);
+	});
 });

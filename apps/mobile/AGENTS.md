@@ -124,7 +124,7 @@ export default function AuthenticatedLayout() {
   - **An egress client serves only the session it started with.** It reads `.env.eas-simulator` once,
     so after a new session a running client still tunnels to the old one and the app shows "Could
     not connect to the server". `--new` replaces the client; never start a session by hand.
-  - **Reload with `eas-dev.sh --reload`, not `agent-device open Superset`.** A plain launch has no
+  - **Reload with `eas-dev.sh --reload`, not `agent-device open Paradev`.** A plain launch has no
     Metro URL and fails; only
     `superset://expo-development-client/?url=...&disableAutoLaunch=1&disableFab=1` loads the app
     without the dev menu and its gear button.

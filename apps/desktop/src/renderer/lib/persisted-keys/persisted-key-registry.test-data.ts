@@ -63,6 +63,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["pending-chat-stops-v1"],
 	],
 	[
+		"src/renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/closingTerminals/closingTerminals.ts",
+		["closing-terminals-v1"],
+	],
+	[
 		"src/renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore/workspacesFilterStore.ts",
 		["v2-workspaces-view"],
 	],
@@ -91,10 +95,6 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["cloud-sidebar"],
 	],
 	[
-		"src/renderer/routes/_authenticated/_dashboard/stores/chatTabsStore/chatTabsStore.ts",
-		["chat-tabs"],
-	],
-	[
 		"src/renderer/routes/_authenticated/_dashboard/stores/listDisplayStore/listDisplayStore.ts",
 		["list-display"],
 	],
@@ -103,12 +103,8 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["rail-pins"],
 	],
 	[
-		"src/renderer/routes/_authenticated/_dashboard/channels/$channelId/stores/channelPanelStore/channelPanelStore.ts",
-		["channel-panels-v1"],
-	],
-	[
-		"src/renderer/routes/_authenticated/_dashboard/channels/$channelId/components/ChannelMessageRow/components/EmojiPicker/hooks/useSkinTone/useSkinTone.ts",
-		["channels-emoji-skin-tone"],
+		"src/renderer/stores/sidebar-lane-order/sidebar-lane-order.ts",
+		["sidebar-lane-order"],
 	],
 	[
 		"src/renderer/stores/sidebar-sections-collapse.ts",
@@ -180,6 +176,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 	[
 		"src/renderer/routes/_authenticated/_dashboard/pull-requests/stores/pullRequestsSplitViewStore/pullRequestsSplitViewStore.ts",
 		["pull-requests-split-view-state"],
+	],
+	[
+		"src/renderer/routes/_authenticated/_dashboard/chats/$chatId/components/TaskPanel/stores/taskPanelWidthStore/taskPanelWidthStore.ts",
+		["chat-task-panel-width"],
 	],
 	[
 		"src/renderer/components/PostHogUserIdentifier/PostHogUserIdentifier.tsx",

@@ -36,7 +36,7 @@ const TITLE = msg({
 });
 const DESCRIPTION = msg({
 	message:
-		"Move your Orca worktrees and agents to {companyName} in a few minutes. Free and open source.",
+		"Move your Orca worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license.",
 });
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -12,6 +12,7 @@ import { tokenOrganizationIds } from "../token-organizations";
 interface CloudAccessContext {
 	principal: { userId: string };
 	session: { user: { id: string; email: string } } | null;
+	headers?: Headers;
 }
 
 /**
@@ -40,11 +41,41 @@ export async function assertCloudAccess(
 	});
 }
 
-/** `enabled` is undefined when PostHog could not answer. */
-export async function cloudAccess(
+type CloudAccessResult = { enabled: boolean | undefined; account: string };
+
+const cloudAccessByRequest = new WeakMap<
+	Headers,
+	Map<string, Promise<CloudAccessResult>>
+>();
+
+/**
+ * `enabled` is undefined when PostHog could not answer. Remembered for the
+ * request: the calls of one batch share its headers, and the desktop batches
+ * one `cloudWorkspace.access` per listed workspace.
+ */
+export function cloudAccess(
 	ctx: CloudAccessContext,
 	organizationId: string | null,
-): Promise<{ enabled: boolean | undefined; account: string }> {
+): Promise<CloudAccessResult> {
+	if (!ctx.headers) return evaluateCloudAccess(ctx, organizationId);
+	let byKey = cloudAccessByRequest.get(ctx.headers);
+	if (!byKey) {
+		byKey = new Map();
+		cloudAccessByRequest.set(ctx.headers, byKey);
+	}
+	const key = `${ctx.principal.userId}:${organizationId ?? ""}`;
+	const known = byKey.get(key);
+	if (known) return known;
+	const evaluated = evaluateCloudAccess(ctx, organizationId);
+	byKey.set(key, evaluated);
+	evaluated.catch(() => byKey.delete(key));
+	return evaluated;
+}
+
+async function evaluateCloudAccess(
+	ctx: CloudAccessContext,
+	organizationId: string | null,
+): Promise<CloudAccessResult> {
 	const [email, planTier] = await Promise.all([
 		currentEmail(ctx),
 		organizationId

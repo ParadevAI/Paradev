@@ -16,6 +16,7 @@ import {
 	type SendAttachmentsDeps,
 	sendAttachments,
 	sendAttachmentsToWorkspace,
+	uploadAttachmentPart,
 } from "./sendAttachmentsToWorkspace";
 
 interface Recorded {
@@ -234,6 +235,62 @@ describe("sendAttachments", () => {
 				files: [png("a.png")],
 			}),
 		).rejects.toThrow("Upload failed for a.png (403)");
+		expect(recorded.attached).toEqual([]);
+	});
+
+	it("reuses a part uploaded when its file was attached, and anchors it with the rest", async () => {
+		const { deps, recorded } = makeDeps();
+		const early = png("early.png");
+		const parts = await sendAttachments({
+			deps,
+			route: "cloud",
+			workspaceId: "cloud-ws",
+			files: [early, png("late.png")],
+			uploaded: (file) =>
+				file === early
+					? Promise.resolve({
+							type: "attachment",
+							fileId: "file-early",
+							name: "early.png",
+							mimeType: "image/png",
+							sizeBytes: 4,
+						})
+					: undefined,
+		});
+		expect(parts.map((part) => part.fileId)).toEqual(["file-early", "file-1"]);
+		expect(recorded.uploads.map((upload) => upload.name)).toEqual(["late.png"]);
+		expect(recorded.attached).toEqual([
+			{ id: "cloud-ws", fileIds: ["file-early", "file-1"] },
+		]);
+	});
+});
+
+describe("uploadAttachmentPart", () => {
+	it("uploads a file again when its early upload fails during the send", async () => {
+		const { deps, recorded } = makeDeps();
+		const parts = await sendAttachments({
+			deps,
+			route: "cloud",
+			workspaceId: "cloud-ws",
+			files: [png("a.png")],
+			uploaded: () => Promise.reject(new Error("network")),
+		});
+		expect(parts.map((part) => part.fileId)).toEqual(["file-1"]);
+		expect(recorded.attached).toEqual([
+			{ id: "cloud-ws", fileIds: ["file-1"] },
+		]);
+	});
+
+	it("puts a cloud file in storage without anchoring it to the box", async () => {
+		const { deps, recorded } = makeDeps();
+		const part = await uploadAttachmentPart({
+			deps,
+			route: "cloud",
+			file: png("a.png"),
+			index: 0,
+		});
+		expect(part.fileId).toBe("file-1");
+		expect(recorded.puts).toHaveLength(1);
 		expect(recorded.attached).toEqual([]);
 	});
 });

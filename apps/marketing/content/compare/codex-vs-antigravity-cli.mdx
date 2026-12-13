@@ -1,6 +1,6 @@
 ---
 title: "Codex vs Antigravity CLI (2026): OpenAI's Agent vs Google's"
-description: "Compare OpenAI's Codex CLI and Google's Antigravity CLI (agy): models, pricing, open source, parallel work, and cloud features, and how to run both side by side."
+description: "Codex CLI vs Google's Antigravity CLI (agy): open source, price, cloud work, and models compared, and how to run both in Paradev."
 date: 2026-10-13
 lastUpdated: 2026-11-05
 type: "1v1"
@@ -32,7 +32,7 @@ Facts were checked against OpenAI's and Google's own docs on October 13, 2026.
 | **License** | Open source (Apache-2.0) | Proprietary |
 | **Subagents** | Yes | Async subagents; agent teams on paid plans |
 | **Worktrees** | Yes | Per subagent, in branch mode |
-| **Cloud** | `codex cloud` tasks on the same plan | Remote Control; export to the Antigravity desktop app |
+| **Cloud** | `codex --cloud` tasks on the same plan | Remote Control; export to the Antigravity desktop app |
 | **Headless and SDK** | `codex exec`, Codex SDK, GitHub Action | `agy -p`, Python SDK |
 | **Platforms** | macOS, Linux, Windows | macOS, Linux, Windows |
 
@@ -58,7 +58,7 @@ Both are free to start: Antigravity CLI with weekly limits, and Codex with limit
 
 ### Cloud Work
 
-Codex has a cloud agent on the same subscription: `codex cloud` runs tasks in OpenAI-managed environments while you keep working locally. Antigravity CLI's remote story is Remote Control, which drives sessions on your own machines from a browser.
+Codex has a cloud agent on the same subscription: `codex --cloud` runs tasks in OpenAI-managed environments while you keep working locally. Antigravity CLI's remote story is Remote Control, which drives sessions on your own machines from a browser.
 
 ### Models
 
@@ -68,7 +68,7 @@ Codex runs OpenAI's models. Antigravity CLI runs Gemini by default and also offe
 
 ## Run Both Side by Side
 
-The quickest way to choose is to give both the same task on your own code. [Paradev](/) runs Codex and Antigravity CLI as built-in agents, each in its own Git worktree and terminal, on your own ChatGPT plan and Google account. Create two workspaces from the same branch, run Codex in one and `agy` in the other with the same prompt, compare the diffs in the Changes pane, and open a pull request from the better one. Paradev is open source under the MIT License, and it never proxies model calls. See [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side).
+The quickest way to choose is to give both the same task on your own code. [Paradev](/) runs Codex and Antigravity CLI as [built-in agents](https://docs.paradev.com/supported-agents), each in its own Git worktree and terminal, on your own ChatGPT plan and Google account. [Create two workspaces from the same branch](https://docs.paradev.com/recipes/race-agents), run Codex in one and `agy` in the other with the same prompt, compare the diffs in the Changes pane, and open a pull request from the better one. Paradev is open source under the MIT License, and it never proxies model calls. See [How to Compare Coding Agents Side by Side](/compare/compare-coding-agents-side-by-side).
 
 ## Which Should You Choose?
 

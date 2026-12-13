@@ -1,9 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn, userEvent, within } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	type AgentSignIn,
+	type TurnFailureActions,
 	TurnFailureActionsProvider,
 } from "../../../../../../../../providers/TurnFailureActionsProvider";
+import { LONG_SENTENCE, LONG_WORD } from "../../../../../ToolCallRow/fixtures";
+import {
+	expectLaidOut,
+	NARROW_PANE,
+	paneDecorator,
+} from "../../../../../ToolCallRow/storyChecks";
 import { TurnFailureCard } from "./TurnFailureCard";
 
 const meta = {
@@ -100,14 +107,18 @@ const cloudCodex: AgentSignIn = {
 	saveApiKey: check,
 };
 
-function withSignIn(agentSignIn: AgentSignIn, restarts = true) {
+function withSignIn(
+	agentSignIn: AgentSignIn,
+	restarts = true,
+	restartMs = 1500,
+) {
 	return (Story: () => React.JSX.Element) => (
 		<TurnFailureActionsProvider
 			value={{
 				blocked: false,
 				continueTask: fn(),
 				restartAndContinue: async () => {
-					await wait(1500);
+					await wait(restartMs);
 					return restarts;
 				},
 				agentSignIn,
@@ -127,20 +138,50 @@ const claudeAuthError = {
 	message: "Invalid API key · Please run /login",
 };
 
+async function openSignIn(canvasElement: HTMLElement) {
+	await userEvent.click(
+		within(canvasElement).getByRole("button", { name: "Sign in to Claude" }),
+	);
+	const dialog = await within(document.body).findByRole("dialog");
+	await waitFor(() => expect(dialog).toBeVisible());
+	return within(dialog);
+}
+
 export const LocalSignIn: Story = {
 	args: { error: { ...claudeAuthError, loginCommand: "claude auth login" } },
 	decorators: [withSignIn(localClaude)],
+	play: async ({ canvasElement }) => {
+		const dialog = await openSignIn(canvasElement);
+		await expect(dialog.getByText("claude auth login")).toBeVisible();
+	},
 };
 
 /** Paste any token to sign in; one starting with "bad" shows the error. */
 export const CloudClaudeSignIn: Story = {
 	args: { error: claudeAuthError },
 	decorators: [withSignIn(cloudClaude)],
+	play: async ({ canvasElement }) => {
+		const dialog = await openSignIn(canvasElement);
+		await expect(dialog.getByLabelText("Token")).toBeVisible();
+	},
 };
 
 export const CloudClaudeRestartFails: Story = {
 	args: { error: claudeAuthError },
-	decorators: [withSignIn(cloudClaude, false)],
+	decorators: [
+		withSignIn({ ...cloudClaude, saveToken: async () => {} }, false, 0),
+	],
+	play: async ({ canvasElement }) => {
+		const dialog = await openSignIn(canvasElement);
+		await userEvent.type(
+			dialog.getByLabelText("Token"),
+			"sk-ant-oat01-story-token",
+		);
+		await userEvent.click(dialog.getByRole("button", { name: "Sign in" }));
+		await expect(
+			await dialog.findByText("Signed in, but Claude did not restart."),
+		).toBeVisible();
+	},
 };
 
 /** The code is approved by itself after four seconds. */
@@ -176,4 +217,173 @@ export const ManualSignInIsUnchanged: Story = {
 			</TurnFailureActionsProvider>
 		),
 	],
+};
+
+function withActions(actions: Partial<TurnFailureActions>) {
+	return (Story: () => React.JSX.Element) => (
+		<TurnFailureActionsProvider
+			value={{
+				blocked: false,
+				continueTask: fn(),
+				changeModel: fn(),
+				dismissed: new Set(),
+				setDismissed: fn(),
+				...actions,
+			}}
+		>
+			<Story />
+		</TurnFailureActionsProvider>
+	);
+}
+
+export const Timeout: Story = {
+	args: {
+		error: {
+			kind: "timeout",
+			message: "No answer from the agent for 5 minutes.",
+		},
+	},
+};
+
+export const Network: Story = {
+	args: { error: { kind: "network", message: "fetch failed: ECONNRESET" } },
+};
+
+export const ModelUnavailable: Story = {
+	args: {
+		error: {
+			kind: "model_unavailable",
+			message: "The model claude-legacy-1 is not available for this account.",
+		},
+	},
+};
+
+export const Refused: Story = {
+	args: { error: { kind: "refused", message: "The model stopped the reply." } },
+};
+
+export const Unknown: Story = {
+	args: { error: { message: "Something unexpected happened in the agent." } },
+};
+
+/** No error text at all: only the title and actions. */
+export const NoMessage: Story = { args: { error: undefined } };
+
+export const ContextTooLong: Story = {
+	args: {
+		error: {
+			kind: "context_too_long",
+			message: "prompt is too long: 214332 tokens > 200000 maximum",
+		},
+	},
+	decorators: [withActions({ startNewChat: async () => true })],
+};
+
+export const NewChatFails: Story = {
+	args: { error: { kind: "session_lost", message: "Session not found." } },
+	decorators: [withActions({ startNewChat: async () => false })],
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await userEvent.click(
+			canvas.getByRole("button", { name: "Start a new chat" }),
+		);
+		await expect(
+			await canvas.findByText("Couldn't start a new chat."),
+		).toBeVisible();
+	},
+};
+
+/** Auth failure with no in-app sign-in: Sign in shows the terminal command. */
+export const SignInCommandShown: Story = {
+	args: { error: { ...claudeAuthError, loginCommand: "claude auth login" } },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const toggle = canvas.getByRole("button", { name: "Sign in" });
+		await userEvent.click(toggle);
+		await expect(toggle).toHaveAttribute("aria-expanded", "true");
+		await expect(canvas.getByText("claude auth login")).toBeVisible();
+	},
+};
+
+/** A turn is running: the actions wait. */
+export const Blocked: Story = {
+	args: Timeout.args,
+	decorators: [withActions({ blocked: true })],
+};
+
+/** An older failure keeps its text but offers no recovery. */
+export const NotLatest: Story = { args: { ...Timeout.args, latest: false } };
+
+export const Dismissed: Story = {
+	args: Timeout.args,
+	decorators: [withActions({ dismissed: new Set(["t1"]) })],
+};
+
+export const LimitDismissed: Story = {
+	args: SpendLimit.args,
+	decorators: [withActions({ dismissed: new Set(["t1"]) })],
+};
+
+/** A read-only transcript: no actions and no dismiss button. */
+export const ReadOnly: Story = {
+	args: Timeout.args,
+	decorators: [
+		(Story) => (
+			<TurnFailureActionsProvider value={null}>
+				<Story />
+			</TurnFailureActionsProvider>
+		),
+	],
+};
+
+export const LongDetailsExpanded: Story = {
+	args: {
+		error: {
+			kind: "crashed",
+			message: LONG_SENTENCE,
+			detail: Array.from(
+				{ length: 40 },
+				(_, index) => `    at frame${index} (agent.js:${index + 10}:4)`,
+			).join("\n"),
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const toggle = within(canvasElement).getByRole("button", {
+			name: "Show details",
+		});
+		await userEvent.click(toggle);
+		await expect(toggle).toHaveAttribute("aria-expanded", "true");
+	},
+};
+
+export const UnbrokenTextNarrow: Story = {
+	args: {
+		error: {
+			kind: "crashed",
+			message: LONG_WORD,
+			detail: `${LONG_WORD}${LONG_WORD}`,
+		},
+	},
+	decorators: [paneDecorator],
+	parameters: { paneWidth: NARROW_PANE },
+	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
+};
+
+export const DismissedLongNarrow: Story = {
+	args: {
+		error: { kind: "crashed", message: `${LONG_SENTENCE} ${LONG_WORD}` },
+	},
+	decorators: [paneDecorator, withActions({ dismissed: new Set(["t1"]) })],
+	parameters: { paneWidth: NARROW_PANE },
+	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
+};
+
+export const SpendLimitNarrow: Story = {
+	args: SpendLimit.args,
+	decorators: [paneDecorator],
+	parameters: { paneWidth: NARROW_PANE },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(within(canvasElement).getByText("Show details"));
+		await expectLaidOut(canvasElement);
+	},
 };

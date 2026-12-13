@@ -1,6 +1,6 @@
 ---
 title: "Paradev vs Worktrunk (2026): Worktree CLI or Desktop Agent Workspace?"
-description: "Compare Worktrunk, a Git worktree CLI for parallel AI agents, with Paradev, a desktop app that adds terminals, diff review, PRs, and remote hosts."
+description: "Paradev vs Worktrunk: a free Git worktree CLI vs a desktop app that adds terminals, diff review, PRs, and remote hosts. How to use both."
 date: 2026-10-07
 lastUpdated: 2026-11-05
 type: "1v1"
@@ -24,7 +24,7 @@ Worktrunk and Paradev both put each coding agent in its own Git worktree. Worktr
 | Form | Desktop app with a full GUI | Command-line tool (`wt`) with a status table and an interactive picker |
 | Parallel work | One workspace per task, each with its own Git worktree and branch | One worktree per branch, created with `wt switch -c` |
 | Agents | Any CLI agent, such as Claude Code, Codex, and OpenCode | Any agent you start with `-x`; plugins for Claude Code, Codex, OpenCode, Pi, oh-my-pi, and Gemini CLI |
-| Agent status | Workspaces page grouped by state (Needs attention, Working, Needs review, Idle, Merged) | Activity markers in `wt list` for working and waiting agents |
+| Agent status | Workspaces page grouped by state (Needs attention, Working, Finished · unread, In review, Idle, Merged) | Activity markers in `wt list` for working and waiting agents |
 | Review | Changes pane to commit, push, and open PRs; PR pane with checks, review threads, and merge | `wt merge` squashes, rebases, merges, and cleans up; picker previews diff, log, PR, and comments |
 | Dev-server ports | Setup scripts per workspace; detected ports and a browser pane | `hash_port` template filter gives each worktree its own port |
 | Setup and teardown | Project setup and teardown commands | Hooks on create, pre-merge, post-merge, and more |

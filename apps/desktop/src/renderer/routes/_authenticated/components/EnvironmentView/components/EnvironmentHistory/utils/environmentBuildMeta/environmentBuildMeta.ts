@@ -17,6 +17,7 @@ export const BUILD_TRIGGER_LABELS: Record<
 	manual: msg({ message: "Manual" }),
 	daily: msg({ message: "Daily" }),
 	promote: msg({ message: "Manual" }),
+	release: msg({ message: "Release" }),
 };
 
 export const BUILD_STATUS_LABELS: Record<
@@ -42,5 +43,13 @@ export const BUILD_ERROR_LABELS: Record<string, MessageDescriptor> = {
 	}),
 	[BUILD_ERRORS.notRunning]: msg({
 		message: "The build is no longer running",
+	}),
+	[BUILD_ERRORS.templateFailed]: msg({
+		message:
+			"The template for new workspaces could not be made; the current build was kept",
+	}),
+	[BUILD_ERRORS.noTemplateToBuildOn]: msg({
+		message:
+			"The current build has no template to build on; restore an earlier build, then build again",
 	}),
 };

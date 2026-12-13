@@ -4,11 +4,13 @@ import { getI18nInstance, preloadServerLocale } from "@superset/i18n/server";
 import type { PlanFamily } from "@superset/shared/billing";
 import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
-import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
-import { hasLocalizedContent, localeUrl } from "@/app/[lang]/metadata";
 import {
 	COMPARISON_SECTIONS,
 	type ComparisonValue,
+} from "@superset/shared/plan-comparison";
+import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
+import { hasLocalizedContent, localeUrl } from "@/app/[lang]/metadata";
+import {
 	ENTERPRISE_TIER,
 	PRICING_FAQ_ITEMS,
 	pricingTiers,
@@ -286,7 +288,7 @@ async function loadPage(
 		};
 	}
 	if (section === "compare") {
-		const contentLocale = hasLocalizedContent(`/compare/${slug}`)
+		const contentLocale = hasLocalizedContent(`/compare/${slug}`, locale)
 			? locale
 			: "en";
 		const page = await getPricedComparisonPage(slug, contentLocale);
@@ -387,7 +389,7 @@ export async function GET(
 
 	const pagePath = page.url.slice(COMPANY.MARKETING_URL.length);
 	const canonical = localeUrl(
-		hasLocalizedContent(pagePath) ? locale : "en",
+		hasLocalizedContent(pagePath, locale) ? locale : "en",
 		pagePath,
 	);
 

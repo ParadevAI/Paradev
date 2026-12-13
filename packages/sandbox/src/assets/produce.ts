@@ -10,6 +10,7 @@
  *   bun run assets codex [version]   Codex's standalone package (default: latest)
  *   bun run assets opencode [version]  OpenCode's linux-x64 release, drive only (default: newest stable)
  *   bun run assets pi [version]      Pi's linux-x64 release, drive only (default: newest stable)
+ *   bun run assets agy               Antigravity CLI's current linux-x64 release, drive only
  *   bun run assets all
  *
  * Each producer writes its files to .cache/assets/<sha256><suffix>, then
@@ -18,6 +19,7 @@
  * Anything that must run on Linux (theme builds, image crops, the runtime's
  * native modules) runs in a throwaway container.
  */
+import { createHash } from "node:crypto";
 import {
 	existsSync,
 	mkdirSync,
@@ -466,7 +468,6 @@ async function claude(version?: string): Promise<void> {
 		claude: {
 			sha256: hash,
 			suffix: "",
-			dest: `${SANDBOX_PATHS.media}/claude-${pinned}`,
 			mode: "0755",
 			source,
 			version: pinned,
@@ -500,7 +501,6 @@ async function codex(version?: string): Promise<void> {
 		codex: {
 			sha256: hash,
 			suffix: ".tar.gz",
-			dest: `${SANDBOX_PATHS.media}/codex-${pinned}.tar.gz`,
 			mode: "0644",
 			source: asset.browser_download_url,
 			version: pinned,
@@ -534,7 +534,6 @@ async function pdev(version?: string): Promise<void> {
 		pdev: {
 			sha256: hash,
 			suffix: ".tar.gz",
-			dest: `${SANDBOX_PATHS.media}/pdev-${pinned}.tar.gz`,
 			mode: "0644",
 			source: asset.browser_download_url,
 			version: pinned,
@@ -641,6 +640,37 @@ const pi = (version?: string) =>
 		version,
 	});
 
+const AGY_MANIFEST =
+	"https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json";
+
+/**
+ * Google's updater names one current build and its sha512; there is no
+ * manifest per version, so this takes no version.
+ */
+async function agy(): Promise<void> {
+	const manifest = JSON.parse(await fetchText(AGY_MANIFEST)) as {
+		version: string;
+		url: string;
+		sha512: string;
+	};
+	const bytes = await fetchBytes(manifest.url);
+	const sha512 = createHash("sha512").update(bytes).digest("hex");
+	if (sha512 !== manifest.sha512)
+		throw new Error(
+			`agy ${manifest.version}: sha512 ${sha512}, manifest ${manifest.sha512}`,
+		);
+	const { sha256: hash } = cache(bytes, ".tar.gz");
+	rewriteRows({
+		agy: {
+			sha256: hash,
+			suffix: ".tar.gz",
+			mode: "0644",
+			source: manifest.url,
+			version: manifest.version,
+		},
+	});
+}
+
 export const producers: Record<
 	string,
 	(version?: string) => Promise<void> | void
@@ -657,6 +687,7 @@ export const producers: Record<
 	pdev,
 	opencode,
 	pi,
+	agy,
 };
 
 if (import.meta.main) {

@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { toast } from "@superset/ui/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -200,7 +201,8 @@ export function PullRequestCommentCard({
 								}}
 							>
 								{resolve.isPending ? (
-									<LuLoaderCircle
+									<SpinningIcon
+										icon={LuLoaderCircle}
 										aria-hidden
 										className="size-3.5 animate-spin"
 									/>

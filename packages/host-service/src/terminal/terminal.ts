@@ -36,7 +36,7 @@ import {
 	scanForTerminalTitle,
 	type TerminalTitleScanState,
 } from "@superset/shared/terminal-title-scanner";
-import { and, eq, inArray, isNull, ne } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull, ne } from "drizzle-orm";
 import type { Hono } from "hono";
 import { getSupervisor } from "../daemon/index.ts";
 import { isProcessAlive, readPtyDaemonManifest } from "../daemon/manifest.ts";
@@ -45,10 +45,12 @@ import { terminalSessions, workspaces } from "../db/schema.ts";
 import type { EventBus } from "../events/index.ts";
 import { chatPortTerminalIds, portManager } from "../ports/port-manager.ts";
 import { getProjectIncludingDeleted } from "../projects/local-project-store.ts";
+import { waitForAgentIntegrations } from "../runtime/agent-integrations-ready.ts";
 import {
 	getPathState,
 	inaccessiblePathMessage,
 } from "../runtime/path-state/index.ts";
+import { awaitSandboxCheckout } from "../runtime/sandbox-checkout";
 import { issueAttributionToken } from "../terminal-agents/attribution-token.ts";
 import { sweepAgentBindingsAfterDaemonLoss } from "../terminal-agents/daemon-loss-sweep.ts";
 import { terminalHarnessSession } from "../terminal-agents/harness-session-ref.ts";
@@ -1036,6 +1038,39 @@ export async function listLiveTerminalSessions(
 		});
 	}
 	return merged;
+}
+
+/**
+ * Names users gave to sessions that are still open, whether or not their
+ * shell is alive. A daemon loss (reboot, crash) drops dead shells from the
+ * live list, but their tabs remain and reattach under the same id.
+ */
+export function listSavedTerminalNames(
+	db: HostDb,
+	options: { workspaceId?: string } = {},
+): { terminalId: string; customTitle: string }[] {
+	const rows = db
+		.select({
+			id: terminalSessions.id,
+			status: terminalSessions.status,
+			disposeRequestedAt: terminalSessions.disposeRequestedAt,
+			customTitle: terminalSessions.customTitle,
+		})
+		.from(terminalSessions)
+		.where(
+			and(
+				isNotNull(terminalSessions.customTitle),
+				options.workspaceId === undefined
+					? undefined
+					: eq(terminalSessions.originWorkspaceId, options.workspaceId),
+			),
+		)
+		.all();
+	return rows.flatMap((row) =>
+		row.customTitle && terminalLifecycleState(row) === "active"
+			? [{ terminalId: row.id, customTitle: row.customTitle }]
+			: [],
+	);
 }
 
 export function writeInputToSession({
@@ -3124,6 +3159,8 @@ async function createTerminalSessionUnlocked({
 	if (!workspace) {
 		return { kind: "WORKSPACE_NOT_FOUND", error: "Workspace not found" };
 	}
+	if (!adoptOnly && !(cwdOverride && isAbsolute(cwdOverride)))
+		await awaitSandboxCheckout();
 	const worktreeState = getPathState(workspace.worktreePath);
 	if (worktreeState === "inaccessible") {
 		return {
@@ -3166,7 +3203,7 @@ async function createTerminalSessionUnlocked({
 	// Use the preserved shell snapshot — never live process.env. Resolution
 	// runs in the background at startup so the server can listen immediately;
 	// wait for it here before the first PTY needs the snapshot.
-	await waitForTerminalBaseEnv();
+	await Promise.all([waitForTerminalBaseEnv(), waitForAgentIntegrations()]);
 	const baseEnv = getTerminalBaseEnv();
 	// Fallback matters for hosts not spawned by the desktop (CLI/systemd):
 	// without it the wrapper paths, hook guard env, and shell bootstrap all

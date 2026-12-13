@@ -34,7 +34,7 @@ const { loadChatHistory } = await import("./utils/loadChatHistory");
 const { chatMoveRouter } = await import("../chat-move");
 const { abandonWorkspaceMove, attachWorkspaceMove, beginWorkspaceMove } =
 	await import("../chat-move/utils/createWorkspaceMove");
-const { failChatMovesTo } = await import("../chat-move/utils/queueChatMove");
+const { failChatMovesTo } = await import("../chat-move/utils/failChatMovesTo");
 const { workspaceMoveRouter } = await import("../workspace-move");
 const { buildChatImport, completeChatMove, runChatMove } = await import(
 	"../chat-move/utils/runChatMove"
@@ -282,6 +282,19 @@ describe("chatHistory.push", () => {
 		expect(stored.session.epoch).toBe("epoch-1");
 	});
 
+	test("stores an item with a NUL character, without it", async () => {
+		const sessionId = newSession();
+		await push(sessionId, [
+			{ seq: 1, event: sessionEvent("idle", "Title\u0000") },
+			{ seq: 2, event: agentMessage("nul", "before\u0000after") },
+		]);
+
+		const stored = await history(sessionId);
+		const item = stored.events[0]?.event;
+		expect(item?.type === "item" && item.item.text).toBe("beforeafter");
+		expect(stored.session.title).toBe("Title");
+	});
+
 	test("a new epoch starts the chat again", async () => {
 		const sessionId = newSession();
 		await push(sessionId, [
@@ -399,6 +412,38 @@ describe("stored chats of a sleeping cloud workspace", () => {
 			nextAfterSeq: null,
 			nextBeforeSeq: null,
 		});
+	});
+
+	test("the newest chat comes with its newest page in one request", async () => {
+		const chat = newSession();
+		await push(chat, [{ seq: 1, event: agentMessage("n1", "newest") }], {
+			workspaceId: MY_CLOUD,
+		});
+
+		const newest = await owner.newestOfWorkspace({ workspaceId: MY_CLOUD });
+		expect(newest?.chatSessionId).toBe(chat);
+		expect(newest?.epoch).toBe("epoch-1");
+		expect(newest?.events.map(({ seq }) => seq)).toEqual([1]);
+		expect(newest?.nextBeforeSeq).toBeNull();
+		expect(
+			await owner.newestOfWorkspace({ workspaceId: WORKSPACE }),
+		).toBeNull();
+	});
+
+	test("another person's newer chat in the same workspace is not the newest", async () => {
+		const mine = newSession();
+		await push(mine, [{ seq: 1, event: agentMessage("m1", "mine") }], {
+			workspaceId: MY_CLOUD,
+		});
+		const theirs = newSession();
+		await push(theirs, [{ seq: 1, event: agentMessage("t1", "theirs") }], {
+			workspaceId: MY_CLOUD,
+			as: callerFor(OTHER_USER),
+			harnessSessionId: "harness-theirs",
+		});
+
+		const newest = await owner.newestOfWorkspace({ workspaceId: MY_CLOUD });
+		expect(newest?.chatSessionId).toBe(mine);
 	});
 
 	test("a long stored chat pages from its newest events, each with its turn", async () => {
@@ -788,7 +833,10 @@ describe("workspace moves", () => {
 			organizationId: ORG,
 			userId: USER,
 		});
-		await failChatMovesTo(MY_CLOUD, "The cloud workspace could not start");
+		await failChatMovesTo(
+			{ id: MY_CLOUD, organizationId: ORG },
+			"The cloud workspace could not start",
+		);
 		expect(await loadWorkspaceMove(workspaceMoveId)).toMatchObject({
 			status: "failed",
 			error: "The cloud workspace could not start",
@@ -917,7 +965,9 @@ describe("workspace move safety", () => {
 
 describe("chat moves", () => {
 	// A move still arriving would stop later tests moving chats out of this workspace.
-	afterEach(() => failChatMovesTo(MY_CLOUD, "test over"));
+	afterEach(() =>
+		failChatMovesTo({ id: MY_CLOUD, organizationId: ORG }, "test over"),
+	);
 
 	beforeEach(() => {
 		WORKSPACE = crypto.randomUUID();
@@ -1432,7 +1482,7 @@ describe("chat moves", () => {
 			),
 		).rejects.toThrow();
 		expect((await moveOf(move.id)).status).toBe("copying");
-		await failChatMovesTo(MY_CLOUD, "test over");
+		await failChatMovesTo({ id: MY_CLOUD, organizationId: ORG }, "test over");
 
 		const second = await createChatMove({
 			chatSessionId: await chatOnLaptop(),

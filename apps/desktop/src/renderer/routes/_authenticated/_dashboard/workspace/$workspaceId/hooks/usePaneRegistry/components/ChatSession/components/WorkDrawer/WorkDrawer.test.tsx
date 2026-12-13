@@ -1,7 +1,7 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import type { UserContent, UserMessage } from "@superset/chat/protocol";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
-import { type ComponentProps, useRef } from "react";
+import { type ComponentProps, createRef, useRef } from "react";
 import { useDrawerEntry } from "../Composer/hooks/useDrawerEntry";
 import type { DrawerQueue, WorkDrawerHandle } from "./types";
 import { WorkDrawer } from "./WorkDrawer";
@@ -250,6 +250,22 @@ test("enter steers a queued prompt and backspace removes one", () => {
 	expect(onExit).toHaveBeenCalledWith("composer");
 	fireEvent.keyDown(row, { key: "Backspace" });
 	expect(queue.remove).toHaveBeenCalledWith("q1");
+});
+
+test("the handle steers the first queued prompt, and nothing while it is still sending", () => {
+	const ref = createRef<WorkDrawerHandle>();
+	const queue = queueOf([prompt("q1", "first"), prompt("q2", "second")]);
+	renderDrawer({ queue, ref });
+	ref.current?.steerFirst();
+	expect(queue.steer).toHaveBeenCalledTimes(1);
+	expect(queue.steer).toHaveBeenCalledWith("q1");
+
+	cleanup();
+	const sendingRef = createRef<WorkDrawerHandle>();
+	const sending = { ...queueOf([]), sending: [prompt("s1", "on its way")] };
+	renderDrawer({ queue: sending, ref: sendingRef });
+	sendingRef.current?.steerFirst();
+	expect(sending.steer).not.toHaveBeenCalled();
 });
 
 test("a prompt still on its way to the queue shows without actions", () => {

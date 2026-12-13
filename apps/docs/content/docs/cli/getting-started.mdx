@@ -1,7 +1,7 @@
 ---
 title: Getting Started
 seoTitle: "Paradev CLI (formerly Superset CLI): Getting Started"
-description: Install the Paradev CLI, sign in, and run your first commands.
+description: Install the Paradev CLI, sign in, and run your first commands. Dispatch agent tasks from a script, trigger an automation, and pick an output mode.
 ---
 
 The Paradev CLI (`paradev`) is a single static binary that uses the same
@@ -41,7 +41,16 @@ x64 or arm64), installs Paradev under `~/superset` by default, and adds
 ### Homebrew
 
 ```bash
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
+```
+
+If you installed the CLI earlier with `brew install paradevai/tap/superset`,
+`brew upgrade` keeps it up to date and nothing needs to change. Both formulae
+install the same `paradev` and `superset` commands, so to switch to the new
+name, uninstall the old one first:
+
+```bash
+brew uninstall superset && brew install paradevai/tap/paradev
 ```
 
 ## Sign in
@@ -265,4 +274,4 @@ listing; the desktop app is the cross-host view.
 
 `SUPERSET_HOME_DIR` relocates the whole tree, matching the desktop app.
 
-See the [CLI reference](/cli/cli-reference) for every command, flag, and output shape.
+See the [CLI reference](/cli/cli-reference) for every command, flag, and output shape, and [Environment variables](/cli/env-vars) for the variables the CLI reads. To call the same API from TypeScript, see the [SDK reference](/sdk/reference).

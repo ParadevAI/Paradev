@@ -139,6 +139,7 @@ describe("resolveTarget", () => {
 		expect(target).toMatchObject({
 			kind: "remote",
 			plugin: "acme",
+			marketplace: "superset",
 			version: "1.2.3",
 			url: "https://mcp.acme.test/mcp",
 			connectionId: "install-1",
@@ -153,6 +154,7 @@ describe("resolveTarget", () => {
 		expect(target).toMatchObject({
 			kind: "needs-auth",
 			connector: "acme-crm",
+			cause: "not_connected",
 		});
 		expect(target).toHaveProperty(
 			"connectUrl",
@@ -172,6 +174,7 @@ describe("resolveTarget", () => {
 			"reason",
 			expect.stringContaining("carries no refresh token"),
 		);
+		expect(target).toHaveProperty("cause", "expired");
 	});
 
 	test("rethrows a refresh failure that is not an expired credential", async () => {
@@ -519,6 +522,7 @@ describe("targetKey", () => {
 			targetKey({
 				kind: "remote",
 				plugin: "acme",
+				marketplace: "superset",
 				version: "1.0.0",
 				url: "https://mcp.acme.test/mcp",
 				headers: {},
@@ -531,6 +535,7 @@ describe("targetKey", () => {
 		const base = {
 			kind: "multi" as const,
 			plugin: "acme",
+			marketplace: "superset",
 			version: "1.0.0",
 			connector: "acme-crm",
 			connectorLabel: "acme-crm",

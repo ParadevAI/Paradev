@@ -545,3 +545,257 @@ export async function fetchPullRequestChecks(
 		(node): node is NonNullable<GitHubCheckContextNode> => node !== null,
 	);
 }
+
+export interface BatchedPullRequest {
+	node: GitHubPullRequestNode;
+	reviewDecision: GitHubPullRequestReviewDecision;
+	checks: GitHubCheckContextNode[];
+	/** Null when the PR cannot be queued (closed, draft). */
+	isInMergeQueue: boolean | null;
+	/** The head has more checks than one page holds; `checks` is partial. */
+	checksTruncated: boolean;
+}
+
+// Heads per query. Each one asks for up to 10 PRs with their head commit's
+// checks, so the query stays a few points and far from GitHub's node limit.
+export const BATCHED_PULL_REQUEST_HEADS_PER_QUERY = 10;
+
+const BATCHED_PULL_REQUEST_FIELDS = `fragment BatchedPullRequest on PullRequest {
+number title url state isDraft headRefName headRefOid isCrossRepository updatedAt mergedAt
+headRepositoryOwner { login } headRepository { name }
+mergeQueueEntry { id }
+reviews(last: 100) { nodes { state submittedAt author { login } } }
+commits(last: 1) { nodes { commit { statusCheckRollup { contexts(first: 100) { pageInfo { hasNextPage } nodes {
+__typename
+... on CheckRun { name conclusion detailsUrl status startedAt completedAt }
+... on StatusContext { context state targetUrl createdAt }
+} } } } } }
+}`;
+
+function batchedPullRequestsQuery(headCount: number): string {
+	const variables = Array.from(
+		{ length: headCount },
+		(_, index) => `$h${index}:String!`,
+	).join(",");
+	const aliases = Array.from(
+		{ length: headCount },
+		(_, index) =>
+			`h${index}: pullRequests(headRefName: $h${index}, first: 10, orderBy: {field: UPDATED_AT, direction: DESC}) { pageInfo { hasNextPage } nodes { ...BatchedPullRequest } }`,
+	).join("\n");
+	return `query($owner:String!,$name:String!,${variables}){repository(owner:$owner,name:$name){\n${aliases}\n}}\n${BATCHED_PULL_REQUEST_FIELDS}`;
+}
+
+function stringOrNull(value: unknown): string | null {
+	return typeof value === "string" ? value : null;
+}
+
+function normalizeGraphqlCheckContext(raw: unknown): GitHubCheckContextNode {
+	if (!isRecord(raw)) return null;
+	if (raw.__typename === "CheckRun" && typeof raw.name === "string") {
+		return {
+			__typename: "CheckRun",
+			name: raw.name,
+			conclusion: stringOrNull(raw.conclusion),
+			detailsUrl: stringOrNull(raw.detailsUrl),
+			status: stringOrNull(raw.status) ?? "UNKNOWN",
+			startedAt: stringOrNull(raw.startedAt),
+			completedAt: stringOrNull(raw.completedAt),
+			checkSuite: null,
+		};
+	}
+	if (
+		raw.__typename === "StatusContext" &&
+		typeof raw.context === "string" &&
+		typeof raw.state === "string"
+	) {
+		return {
+			__typename: "StatusContext",
+			context: raw.context,
+			state: raw.state,
+			targetUrl: stringOrNull(raw.targetUrl),
+			createdAt: stringOrNull(raw.createdAt),
+		};
+	}
+	return null;
+}
+
+function hasNextPage(connection: Record<string, unknown>): boolean {
+	return (
+		isRecord(connection.pageInfo) && connection.pageInfo.hasNextPage === true
+	);
+}
+
+function normalizeBatchedPullRequest(raw: unknown): BatchedPullRequest | null {
+	if (!isRecord(raw)) return null;
+	const owner = isRecord(raw.headRepositoryOwner)
+		? stringOrNull(raw.headRepositoryOwner.login)
+		: null;
+	const repoName = isRecord(raw.headRepository)
+		? stringOrNull(raw.headRepository.name)
+		: null;
+	if (
+		typeof raw.number !== "number" ||
+		typeof raw.title !== "string" ||
+		typeof raw.url !== "string" ||
+		(raw.state !== "OPEN" &&
+			raw.state !== "CLOSED" &&
+			raw.state !== "MERGED") ||
+		typeof raw.headRefName !== "string" ||
+		typeof raw.headRefOid !== "string" ||
+		!owner
+	) {
+		return null;
+	}
+	const node: GitHubPullRequestNode = {
+		number: raw.number,
+		title: raw.title,
+		url: raw.url,
+		state: raw.state,
+		isDraft: raw.isDraft === true,
+		headRefName: raw.headRefName,
+		headRefOid: raw.headRefOid,
+		isCrossRepository: raw.isCrossRepository === true,
+		headRepositoryOwner: { login: owner },
+		headRepository: repoName ? { name: repoName } : null,
+		updatedAt: stringOrNull(raw.updatedAt) ?? new Date(0).toISOString(),
+		mergedAt: parseMergedAt(stringOrNull(raw.mergedAt)),
+	};
+
+	const reviews = isRecord(raw.reviews) ? asArray(raw.reviews.nodes) : [];
+	const restReviews: RestReview[] = reviews.filter(isRecord).map((review) => ({
+		user: isRecord(review.author)
+			? { login: stringOrNull(review.author.login) }
+			: null,
+		state: stringOrNull(review.state),
+		submitted_at: stringOrNull(review.submittedAt),
+	}));
+	const commit = isRecord(raw.commits)
+		? asArray(raw.commits.nodes).find(isRecord)?.commit
+		: null;
+	const rollup =
+		isRecord(commit) && isRecord(commit.statusCheckRollup)
+			? commit.statusCheckRollup
+			: null;
+	const contexts =
+		rollup && isRecord(rollup.contexts) ? asArray(rollup.contexts.nodes) : [];
+
+	return {
+		node,
+		reviewDecision: mapReviewDecision(restReviews, node.state),
+		checks: contexts
+			.map(normalizeGraphqlCheckContext)
+			.filter((check) => check !== null),
+		isInMergeQueue:
+			node.state === "OPEN" && !node.isDraft
+				? isRecord(raw.mergeQueueEntry)
+				: null,
+		checksTruncated:
+			rollup !== null &&
+			isRecord(rollup.contexts) &&
+			hasNextPage(rollup.contexts),
+	};
+}
+
+/**
+ * Maps one batched response back to the requested heads, in order. A head the
+ * response cannot answer is an `Error`, never "no pull request on this
+ * branch": the branch name is shared with every fork, so a full page without
+ * the requested head, or a node that cannot be read, proves nothing. Throws
+ * when the response is not for these heads at all.
+ */
+export function parseBatchedPullRequests(
+	data: unknown,
+	heads: GitHubPullRequestHeadRef[],
+): (BatchedPullRequest | null | Error)[] {
+	const repository =
+		isRecord(data) && isRecord(data.repository) ? data.repository : null;
+	if (!repository) {
+		throw new Error("Batched pull request lookup returned no repository");
+	}
+	return heads.map((head, index) => {
+		const connection = repository[`h${index}`];
+		if (!isRecord(connection) || !Array.isArray(connection.nodes)) {
+			throw new Error(
+				`Batched pull request lookup returned no result for ${head.branch}`,
+			);
+		}
+		const nodes: unknown[] = connection.nodes;
+		const requestedKey = headKey(head.owner, head.repo, head.branch);
+		const normalized = nodes.map(normalizeBatchedPullRequest);
+		const candidates = normalized.filter(
+			(candidate): candidate is BatchedPullRequest =>
+				candidate !== null &&
+				headKey(
+					candidate.node.headRepositoryOwner?.login,
+					candidate.node.headRepository?.name,
+					candidate.node.headRefName,
+				) === requestedKey,
+		);
+		const open = candidates.find(
+			(candidate) => candidate.node.state === "OPEN",
+		);
+		if (open) return open;
+		// A PR from a deleted fork has no head owner and cannot be the request.
+		const unreadable = normalized.some((candidate, nodeIndex) => {
+			const raw = nodes[nodeIndex];
+			return (
+				candidate === null &&
+				!(isRecord(raw) && raw.headRepositoryOwner === null)
+			);
+		});
+		if (unreadable || hasNextPage(connection)) {
+			return new Error(
+				`Batched pull request lookup is incomplete for ${head.branch}`,
+			);
+		}
+		return candidates[0] ?? null;
+	});
+}
+
+function batchedPullRequestsVariables(
+	repository: { owner: string; name: string },
+	heads: GitHubPullRequestHeadRef[],
+): Record<string, string> {
+	const variables: Record<string, string> = {
+		owner: repository.owner,
+		name: repository.name,
+	};
+	heads.forEach((head, index) => {
+		variables[`h${index}`] = head.branch;
+	});
+	return variables;
+}
+
+/** Raw `data` for `parseBatchedPullRequests`. */
+export async function fetchPullRequestsByHeadsFromGh(
+	execGh: ExecGh,
+	repository: { owner: string; name: string },
+	heads: GitHubPullRequestHeadRef[],
+): Promise<unknown> {
+	const args = [
+		"api",
+		"graphql",
+		"-f",
+		`query=${batchedPullRequestsQuery(heads.length)}`,
+	];
+	for (const [key, value] of Object.entries(
+		batchedPullRequestsVariables(repository, heads),
+	)) {
+		args.push("-f", `${key}=${value}`);
+	}
+	const raw = await execGh(args);
+	// `gh api graphql` wraps the payload in `{ data: ... }`; Octokit unwraps it.
+	return isRecord(raw) ? raw.data : null;
+}
+
+/** Raw `data` for `parseBatchedPullRequests`. */
+export async function fetchPullRequestsByHeads(
+	octokit: Octokit,
+	repository: { owner: string; name: string },
+	heads: GitHubPullRequestHeadRef[],
+): Promise<unknown> {
+	return octokit.graphql(
+		batchedPullRequestsQuery(heads.length),
+		batchedPullRequestsVariables(repository, heads),
+	);
+}

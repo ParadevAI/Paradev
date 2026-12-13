@@ -1,12 +1,10 @@
-import type { StoredItem } from "@superset/chat/core";
-import { useEffect, useMemo } from "react";
-import { hasUserMessage } from "../../../../utils/hasUserMessage";
+import { useEffect } from "react";
 
 export function useLaunchPromptDelivered(
-	items: ReadonlyMap<string, StoredItem>,
+	turns: ReadonlyMap<string, unknown>,
 	onDelivered: (() => void) | undefined,
 ) {
-	const delivered = useMemo(() => hasUserMessage(items), [items]);
+	const delivered = turns.size > 0;
 	useEffect(() => {
 		if (delivered) onDelivered?.();
 	}, [delivered, onDelivered]);

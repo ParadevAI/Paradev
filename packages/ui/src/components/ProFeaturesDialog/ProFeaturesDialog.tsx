@@ -25,9 +25,11 @@ export function ProFeaturesDialog({
 	const selectedFeature =
 		PRO_FEATURES.find((f) => f.id === selectedFeatureId) ?? PRO_FEATURES[0];
 	if (!selectedFeature) return null;
+	const needsTeamPlan =
+		PRO_FEATURES.find((f) => f.id === highlightedFeatureId)?.plan === "team";
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
+		<Dialog modal open={open} onOpenChange={onOpenChange}>
 			<DialogContent
 				className="flex max-h-[calc(100dvh-2rem)] !w-[744px] !max-w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden !rounded-none p-0"
 				showCloseButton={false}
@@ -47,7 +49,11 @@ export function ProFeaturesDialog({
 						<Trans>Cancel</Trans>
 					</Button>
 					<Button onClick={onUpgrade}>
-						<Trans>Get Paradev Pro</Trans>
+						{needsTeamPlan ? (
+							<Trans>Get the Team plan</Trans>
+						) : (
+							<Trans>Get Paradev Pro</Trans>
+						)}
 					</Button>
 				</div>
 			</DialogContent>

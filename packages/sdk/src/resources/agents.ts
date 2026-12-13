@@ -6,7 +6,7 @@ import type { RequestOptions } from "../internal/request-options";
  * Agents run in terminal sessions inside a cloud workspace's sandbox. The
  * workspace must be `awake` or `asleep` (see `workspaces.retrieve`).
  *
- * Mirrors the CLI's `superset agents create`.
+ * Mirrors the CLI's `paradev agents create`.
  */
 export class Agents extends APIResource {
 	/**

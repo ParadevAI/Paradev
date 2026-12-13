@@ -1,7 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { useLingui } from "@lingui/react/macro";
 import { BrailleSpinner } from "@superset/ui/ai-elements/braille-spinner";
 import { Loader } from "@superset/ui/ai-elements/loader";
 import { Shimmer } from "@superset/ui/ai-elements/shimmer";
@@ -10,6 +10,7 @@ import { ComponentCard } from "../../../components/ComponentCard";
 import { ShowcaseSection } from "../../../components/ShowcaseSection";
 
 export function AiStatusSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="ai-status"

@@ -1,4 +1,4 @@
-import { afterAll, afterEach, expect, test } from "bun:test";
+import { afterAll, afterEach, expect, mock, test } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import type { TextFormatType } from "lexical";
 
@@ -8,7 +8,9 @@ if (!alreadyRegistered) GlobalRegistrator.register();
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
-const { act, cleanup, render } = await import("@testing-library/react");
+const { act, cleanup, fireEvent, render } = await import(
+	"@testing-library/react"
+);
 const { IS_APPLE } = await import("@lexical/utils");
 const {
 	$getRoot,
@@ -195,4 +197,63 @@ test.each([
 		handled = editor.dispatchCommand(KEY_ARROW_UP_COMMAND, event);
 	});
 	expect(handled).toBe(taken);
+});
+
+test("send waits while an attached file is still uploading", () => {
+	const file = new File(["x"], "shot.png", { type: "image/png" });
+	const onSubmit = mock(() => {});
+	const props = {
+		commands: [],
+		mentionProviders: [],
+		draft: { segments: [], attachments: [{ id: "a", file }] },
+		onSubmit,
+	};
+	const view = render(<PromptInput {...props} uploading={new Set([file])} />);
+	const send = () => view.getByRole("button", { name: "Send message" });
+	expect(send()).toHaveProperty("disabled", true);
+	expect(send().querySelector('[data-slot="spinning-icon"]')).toBeNull();
+	expect(view.getByRole("status").textContent).toBe("Uploading…");
+	fireEvent.click(send());
+	expect(onSubmit).not.toHaveBeenCalled();
+
+	view.rerender(<PromptInput {...props} uploading={new Set()} />);
+	expect(send()).toHaveProperty("disabled", false);
+	expect(view.getByRole("status").textContent).toBe("");
+	fireEvent.click(send());
+	expect(onSubmit).toHaveBeenCalledTimes(1);
+});
+
+test("⌘↩ on an empty composer asks to steer the queue, and plain Enter does not", async () => {
+	const { KEY_ENTER_COMMAND } = await import("lexical");
+	const onSubmit = mock(() => {});
+	const onEmptyModifierSubmit = mock(() => {});
+	const view = render(
+		<PromptInput
+			commands={[]}
+			mentionProviders={[]}
+			onSubmit={onSubmit}
+			onEmptyModifierSubmit={onEmptyModifierSubmit}
+		/>,
+	);
+	const editable = view.container.querySelector(
+		"[contenteditable]",
+	) as HTMLElement;
+	const editor = getNearestEditorFromDOMNode(editable);
+	if (!editor) throw new Error("composer has no Lexical editor");
+	const press = (init: KeyboardEventInit) =>
+		act(async () => {
+			editor.dispatchCommand(
+				KEY_ENTER_COMMAND,
+				new KeyboardEvent("keydown", {
+					key: "Enter",
+					cancelable: true,
+					...init,
+				}),
+			);
+		});
+	await press({});
+	expect(onEmptyModifierSubmit).not.toHaveBeenCalled();
+	await press({ metaKey: true });
+	expect(onEmptyModifierSubmit).toHaveBeenCalledTimes(1);
+	expect(onSubmit).not.toHaveBeenCalled();
 });

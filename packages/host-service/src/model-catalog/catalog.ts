@@ -121,7 +121,7 @@ export function withoutDefaultAlias(models: CatalogModel[]): CatalogModel[] {
 
 type Discovered = Pick<
 	AgentModelCatalog,
-	"models" | "defaultModel" | "defaultEffort"
+	"models" | "defaultModel" | "defaultEffort" | "defaultEfforts"
 >;
 type Context = Awaited<ReturnType<typeof context>>;
 
@@ -142,6 +142,14 @@ function fromConfigOptions(options: SessionConfigOption[]): Discovered {
 		defaultEffort: effort
 			? runtimeDefaultOption(effort.options, effort.currentValue)
 			: undefined,
+		...(effort?.options.length
+			? {
+					defaultEfforts: effort.options.map(({ id, label }) => ({
+						id,
+						label,
+					})),
+				}
+			: {}),
 	};
 }
 

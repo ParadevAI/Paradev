@@ -186,6 +186,7 @@ export const environmentBuildTriggerValues = [
 	"manual",
 	"daily",
 	"promote",
+	"release",
 ] as const;
 export type EnvironmentBuildTrigger =
 	(typeof environmentBuildTriggerValues)[number];
@@ -193,6 +194,9 @@ export type EnvironmentBuildTrigger =
 /** `incremental` forks the current golden; `fresh` starts from the base image. */
 export const environmentBuildKindValues = ["incremental", "fresh"] as const;
 export type EnvironmentBuildKind = (typeof environmentBuildKindValues)[number];
+
+export const FIRST_VERSION = 1;
+export const DRIVE_VERSION = 2;
 
 export const environmentSourceKindValues = ["image", "fork"] as const;
 export const environmentSourceKindEnum = z.enum(environmentSourceKindValues);
@@ -233,6 +237,7 @@ export const automationRunErrorCodeValues = [
 	"cloud_access_denied",
 	"cloud_environment_unusable",
 	"cloud_usage_limit_reached",
+	"host_timeout",
 ] as const;
 export const automationRunErrorCodeEnum = z.enum(automationRunErrorCodeValues);
 export type AutomationRunErrorCode = z.infer<typeof automationRunErrorCodeEnum>;

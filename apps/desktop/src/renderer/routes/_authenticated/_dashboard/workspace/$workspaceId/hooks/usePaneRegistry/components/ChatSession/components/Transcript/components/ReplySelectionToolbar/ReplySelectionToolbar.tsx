@@ -1,27 +1,25 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
-import { type RefObject, useEffect, useLayoutEffect, useState } from "react";
-import { createPortal } from "react-dom";
+import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
+import { type RefObject, useEffect, useMemo } from "react";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
-import {
-	type Box,
-	selectionToolbarLayout,
-} from "../../utils/selectionToolbarLayout";
+import type { ReplySelection } from "../../utils/replySelection";
 
-const ACTION_CLASSNAME = "rounded-none px-2.5 font-normal";
+const ACTION_CLASSNAME = "rounded-none px-2.5 font-normal transition-colors";
 const COPIED_MS = 900;
+const EDGE_PX = 8;
 
 export function ReplySelectionToolbar({
 	ref,
 	anchor,
-	bounds,
+	boundary,
 	text,
 	onAddToChat,
 	onCopied,
 }: {
 	ref: RefObject<HTMLDivElement | null>;
-	anchor: Box;
-	bounds: Box;
+	anchor: ReplySelection["anchor"];
+	boundary: HTMLElement;
 	text: string;
 	onAddToChat: () => void;
 	onCopied: () => void;
@@ -33,56 +31,45 @@ export function ReplySelectionToolbar({
 		const timer = setTimeout(onCopied, COPIED_MS);
 		return () => clearTimeout(timer);
 	}, [copied, onCopied]);
-	const [position, setPosition] = useState<{
-		left: number;
-		top: number;
-	} | null>(null);
-	useLayoutEffect(() => {
-		const element = ref.current;
-		if (!element) return;
-		const { width, height } = element.getBoundingClientRect();
-		const { left, top } = selectionToolbarLayout({
-			anchor,
-			size: { width, height },
-			bounds,
-		});
-		setPosition({ left, top });
-	}, [ref, anchor, bounds]);
+	const anchorRef = useMemo(() => ({ current: anchor }), [anchor]);
 
-	return createPortal(
-		<div
-			aria-label={t({ message: "Selection actions" })}
-			className="fade-in-0 fixed z-50 flex animate-in items-stretch divide-x divide-border overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-md duration-150"
-			onMouseDown={(event) => event.preventDefault()}
-			ref={ref}
-			role="toolbar"
-			style={{
-				left: position?.left ?? 0,
-				top: position?.top ?? 0,
-				visibility: position ? "visible" : "hidden",
-			}}
-		>
-			<Button
-				className={ACTION_CLASSNAME}
-				onClick={onAddToChat}
-				size="xs"
-				variant="ghost"
+	return (
+		<Popover open>
+			<PopoverAnchor virtualRef={anchorRef} />
+			<PopoverContent
+				aria-label={t({ message: "Selection actions" })}
+				className="flex w-auto items-stretch divide-x divide-border overflow-hidden rounded-lg p-0"
+				collisionBoundary={boundary}
+				collisionPadding={EDGE_PX}
+				onCloseAutoFocus={(event) => event.preventDefault()}
+				onMouseDown={(event) => event.preventDefault()}
+				onOpenAutoFocus={(event) => event.preventDefault()}
+				ref={ref}
+				role="toolbar"
+				side="top"
+				sideOffset={EDGE_PX}
 			>
-				<Trans>Add to chat</Trans>
-			</Button>
-			<Button
-				className={ACTION_CLASSNAME}
-				onClick={() => {
-					copyToClipboard(text).catch((error: unknown) => {
-						console.error("[chat] copy failed", error);
-					});
-				}}
-				size="xs"
-				variant="ghost"
-			>
-				{copied ? <Trans>Copied</Trans> : <Trans>Copy</Trans>}
-			</Button>
-		</div>,
-		document.body,
+				<Button
+					className={ACTION_CLASSNAME}
+					onClick={onAddToChat}
+					size="xs"
+					variant="ghost"
+				>
+					<Trans>Add to chat</Trans>
+				</Button>
+				<Button
+					className={ACTION_CLASSNAME}
+					onClick={() => {
+						copyToClipboard(text).catch((error: unknown) => {
+							console.error("[chat] copy failed", error);
+						});
+					}}
+					size="xs"
+					variant="ghost"
+				>
+					{copied ? <Trans>Copied</Trans> : <Trans>Copy</Trans>}
+				</Button>
+			</PopoverContent>
+		</Popover>
 	);
 }

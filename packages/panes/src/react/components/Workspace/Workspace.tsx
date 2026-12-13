@@ -1,3 +1,4 @@
+import { Trans } from "@lingui/react/macro";
 import { cn } from "@superset/ui/utils";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDragLayer } from "react-dnd";
@@ -17,6 +18,7 @@ import { Tab } from "./components/Tab";
 import { TabBar } from "./components/TabBar";
 import { TAB_DRAG_TYPE } from "./components/TabBar/components/TabItem";
 import { useWorkspaceInteractionState } from "./hooks/useWorkspaceInteractionState";
+import { keepFocusAfterClose } from "./utils/keepFocusAfterClose";
 import { type KeptTabEntry, nextKeptTabs } from "./utils/nextKeptTabs";
 import { notifyClosedPanes } from "./utils/notifyClosedPanes";
 
@@ -33,6 +35,7 @@ export function Workspace<TData>({
 	renderTabIcon,
 	isPreviewTab,
 	renameTabs = true,
+	onTabRenamed,
 	onTabClick,
 	renderEmptyState,
 	renderAddTabMenu,
@@ -41,6 +44,7 @@ export function Workspace<TData>({
 	renderTabBarTrailing,
 	renderBelowTabBar,
 	tabBarClassName,
+	tabBarDragGutter,
 	renderTabBar,
 	renderPaneAside,
 	onBeforeCloseTab,
@@ -119,6 +123,7 @@ export function Workspace<TData>({
 	useEffect(
 		() =>
 			store.getState().subscribePaneClose((panes) => {
+				keepFocusAfterClose(store);
 				notifyClosedPanes(panes, registry);
 			}),
 		[store, registry],
@@ -160,6 +165,7 @@ export function Workspace<TData>({
 	const tabBar = (
 		<TabBar
 			className={tabBarClassName}
+			dragGutter={tabBarDragGutter}
 			store={store}
 			tabs={tabs}
 			registry={registry}
@@ -178,10 +184,12 @@ export function Workspace<TData>({
 			}}
 			onRenameTab={
 				renameTabs
-					? (tabId, title) =>
-							store
-								.getState()
-								.setTabTitleOverride({ tabId, titleOverride: title })
+					? (tabId, title) => {
+							const state = store.getState();
+							const tab = state.tabs.find((t) => t.id === tabId);
+							state.setTabTitleOverride({ tabId, titleOverride: title });
+							if (tab) onTabRenamed?.(tab, title);
+						}
 					: undefined
 			}
 			onTabClick={onTabClick}
@@ -235,7 +243,7 @@ export function Workspace<TData>({
 											store={store}
 											className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground"
 										>
-											{renderEmptyState?.() ?? "No tabs open"}
+											{renderEmptyState?.() ?? <Trans>No tabs open</Trans>}
 										</EmptyAreaDropZone>
 									)}
 								</div>
@@ -254,7 +262,7 @@ export function Workspace<TData>({
 									store={store}
 									className="flex min-h-0 min-w-0 flex-1 items-center justify-center text-sm text-muted-foreground"
 								>
-									{renderEmptyState?.() ?? "No tabs open"}
+									{renderEmptyState?.() ?? <Trans>No tabs open</Trans>}
 								</EmptyAreaDropZone>
 							)}
 						</div>

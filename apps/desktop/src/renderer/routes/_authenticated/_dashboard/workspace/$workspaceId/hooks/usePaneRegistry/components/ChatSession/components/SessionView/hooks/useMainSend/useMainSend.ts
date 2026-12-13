@@ -1,4 +1,8 @@
-import { composerAnswer } from "@superset/chat/core";
+import {
+	composerAnswer,
+	type PromptSteer,
+	promptSteer,
+} from "@superset/chat/core";
 import type {
 	ApprovalRequest,
 	Decision,
@@ -16,6 +20,7 @@ export function useMainSend({
 	respondToApproval,
 	runningTurnId,
 	sendPrompt,
+	softSteer,
 }: {
 	approvals: readonly ApprovalRequest[];
 	holdPrompt: ((content: UserContent[]) => void) | undefined;
@@ -29,9 +34,11 @@ export function useMainSend({
 	runningTurnId: string | null;
 	sendPrompt: (
 		content: UserContent[],
-		options: { expectedTurnId: string } | undefined,
+		options: PromptSteer | undefined,
 		draft: ComposerDraft,
 	) => unknown;
+	/** A steer the user did not ask for by hand never cancels the turn. */
+	softSteer: boolean;
 }) {
 	return useCallback(
 		(
@@ -56,12 +63,14 @@ export function useMainSend({
 			for (const approval of pending) {
 				void respondToApproval(approval.id, { type: "cancel" });
 			}
-			const steerTurn = steer || pending.length > 0;
 			return sendPrompt(
 				content,
-				steerTurn && runningTurnId
-					? { expectedTurnId: runningTurnId }
-					: undefined,
+				promptSteer({
+					runningTurnId,
+					hasPendingApproval: pending.length > 0,
+					steer,
+					softDefault: softSteer,
+				}),
 				draft,
 			);
 		},
@@ -74,6 +83,7 @@ export function useMainSend({
 			respondToApproval,
 			sendPrompt,
 			runningTurnId,
+			softSteer,
 		],
 	);
 }

@@ -9,6 +9,7 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join, sep } from "node:path";
 import { claudeSessionPath } from "../../../terminal-agents/harness-sessions/claude";
+import { recordMovedClaudeUsage } from "../../../trpc/router/usage/history/moved-claude-usage";
 import { isPlainSessionId, type TeleportProvider } from "../types";
 import { rehomeClaudeLines } from "./rehomeClaudeLines/rehomeClaudeLines";
 
@@ -52,13 +53,23 @@ export const claudeTeleportProvider: TeleportProvider = {
 		const from = { cwd: manifest.sourceCwd, dir: manifest.sourceDir };
 		const to = { cwd, dir: destination };
 		const source = join(stageDir, SESSION_DIR);
+		const files: Array<{ relative: string; content: Buffer }> = [];
 		for (const relative of await listFiles(source)) {
 			if (relative !== `${id}.jsonl` && !relative.startsWith(`${id}${sep}`)) {
 				continue;
 			}
+			files.push({ relative, content: await readFile(join(source, relative)) });
+		}
+		await recordMovedClaudeUsage(
+			dirname(destination),
+			id,
+			files
+				.filter(({ relative }) => relative.endsWith(".jsonl"))
+				.map(({ content }) => content.toString("utf8")),
+		);
+		for (const { relative, content } of files) {
 			const target = join(destination, relative);
 			await mkdir(dirname(target), { recursive: true });
-			const content = await readFile(join(source, relative));
 			await writeFile(
 				target,
 				relative.endsWith(".jsonl")

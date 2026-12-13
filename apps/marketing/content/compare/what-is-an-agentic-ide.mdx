@@ -1,8 +1,8 @@
 ---
 title: "What Is an Agentic IDE? A 2026 Guide"
-description: "An agentic IDE lets AI agents plan and execute coding tasks, not just autocomplete. Learn what defines the category, how it differs from AI editors, and where to run agents."
+description: "An agentic IDE lets AI agents plan and run coding tasks. The two kinds, AI editors and agent workspaces like Paradev, and how to choose."
 date: 2026-07-13
-lastUpdated: 2026-11-04
+lastUpdated: 2026-12-08
 type: "tutorial"
 competitors:
   - cursor
@@ -17,7 +17,7 @@ keywords:
   - agentic coding
 ---
 
-An agentic IDE is a development environment where AI agents can autonomously plan and carry out multi-step coding tasks -- reading the codebase, editing multiple files, running commands and tests, and iterating on the results -- rather than only suggesting the next line of code. The shift is from autocomplete to delegation: you describe an outcome, and the agent does the work while you review.
+An agentic IDE is a development environment where AI agents can autonomously plan and carry out multi-step coding tasks -- reading the codebase, editing multiple files, running commands and tests, and iterating on the results -- rather than only suggesting the next line of code. The shift is from autocomplete to delegation: you describe an outcome, and the agent does the work while you review. Agentic IDEs come in two shapes: AI editors with an agent mode, such as Grok Build (formerly Cursor), Zed, and VS Code with GitHub Copilot, and agent workspaces such as Paradev, Conductor, and Orca that run many agents at once.
 
 The term is new and a little overloaded, so this guide defines it clearly, separates the two things people mean by it, and explains how to choose.
 
@@ -49,7 +49,7 @@ In practice, "agentic IDE" refers to two different product shapes.
 
 ### 1. AI editors with an agent mode
 
-These start as editors and add an autonomous agent. You still open files and type, but an agent mode can take over a task end to end. [Cursor](/compare/superset-vs-cursor), Zed, VS Code with GitHub Copilot, and JetBrains with Junie fit here. They are excellent for hands-on work with agent assistance, and several now run multiple agents at once.
+These start as editors and add an autonomous agent. You still open files and type, but an agent mode can take over a task end to end. [Grok Build (formerly Cursor)](/compare/superset-vs-cursor), Zed, VS Code with GitHub Copilot, and JetBrains with Junie fit here. They are excellent for hands-on work with agent assistance, and several now run multiple agents at once.
 
 ### 2. Agent workspaces
 
@@ -65,7 +65,7 @@ The clean solution is a **Git worktree per task**. A worktree gives each agent i
 
 ![The worktree-per-task pattern: one repository, a separate worktree and branch per agent, independent diffs converging into review and merge](/images/guides/worktree-isolation.svg)
 
-This is why the strongest multi-agent IDEs are built around worktrees. It is also the dividing line in the category: some tools separate parallel work into local worktrees ([Paradev](/compare/superset-vs-orca), Orca, Conductor, and Cursor 2.0), some push isolation to the cloud as a branch and a pull request (Copilot, Devin, JetBrains), and some edit the working copy with review gating (Zed and most in-editor agent modes).
+This is why the strongest multi-agent IDEs are built around worktrees. It is also the dividing line in the category: some tools separate parallel work into local worktrees ([Paradev](/compare/superset-vs-orca), Orca, Conductor, and Grok Build's Agents Window), some push isolation to the cloud as a branch and a pull request (Copilot, Devin, JetBrains), and some edit the working copy with review gating (most in-editor agent modes). Zed sits between the last two: a thread edits your working copy unless you [start it in a new Git worktree](https://zed.dev/docs/ai/parallel-agents).
 
 ## Where the Agents Actually Run
 
@@ -85,7 +85,7 @@ Start from your bottleneck:
 - If you want to host external CLI agents inside an editor, look at Zed, JetBrains, and Devin Desktop, which support the Agent Client Protocol.
 - If your bottleneck is running many agents on one repository in separate working directories, use an agent workspace built around worktrees, like Paradev or Orca.
 
-For a full head-to-head, see [Best Agentic IDE in 2026](/compare/best-agentic-ide). For agent-specific guides, see [Best IDE for Claude Code](/compare/best-ide-for-claude-code) and [Best IDE for OpenAI Codex](/compare/best-ide-for-codex).
+For a full head-to-head, see [Best Agentic IDE in 2026](/compare/best-agentic-ide). For tools built around agent tasks rather than an editor, see [the best agent development environments (ADEs)](/compare/best-agent-development-environment). For agent-specific guides, see [Best IDE for Claude Code](/compare/best-ide-for-claude-code) and [Best IDE for OpenAI Codex](/compare/best-ide-for-codex).
 
 ## Verdict
 
@@ -96,6 +96,10 @@ An agentic IDE is not just an editor with a smarter autocomplete. It is an envir
 ### What is an agentic IDE in simple terms?
 
 It is a coding environment where you give an AI agent a task and it plans and executes the steps -- editing files, running commands, and iterating -- instead of only autocompleting code. You direct and review rather than type every line.
+
+### What are examples of agentic IDEs?
+
+AI editors with an agent mode: Grok Build (formerly Cursor), Zed, VS Code with GitHub Copilot, JetBrains with Junie, and Devin Desktop (formerly Windsurf). Agent workspaces built around many agents in separate worktrees: Paradev, Conductor, and Orca. For a side-by-side table, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
 
 ### What is the difference between an agentic IDE and an AI editor?
 

@@ -87,6 +87,10 @@ describe("refreshChatgptTokens", () => {
 		await expect(refreshChatgptTokens(tokens)).rejects.toMatchObject({
 			reason: "rejected",
 		});
+		answer([[401, { error: { code: "invalid_refresh_token" } }]]);
+		await expect(refreshChatgptTokens(tokens)).rejects.toMatchObject({
+			reason: "rejected",
+		});
 	});
 
 	test("a 400 or 401 that does not prove the session dead keeps it", async () => {

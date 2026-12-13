@@ -1,5 +1,6 @@
 import type { EnvironmentBuildStatus } from "@superset/db/schema";
 import { sandboxCheckoutDir } from "@superset/shared/sandbox/contract";
+import { quote } from "../build-command";
 import {
 	KEPT_GOLDENS,
 	MANUAL_BUILD_WINDOW_MS,
@@ -72,10 +73,6 @@ export function dailyBuildsPaused(
 		recent.length === DAILY_PAUSE_AFTER_FAILURES &&
 		recent.every((build) => build.status === "failed")
 	);
-}
-
-function quote(value: string): string {
-	return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
 export interface BuildCheckout {

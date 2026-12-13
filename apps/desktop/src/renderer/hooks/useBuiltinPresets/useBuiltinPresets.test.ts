@@ -30,7 +30,7 @@ describe("BUILTIN_CLI_PRESET", () => {
 		// No agentId: resolvePresetLaunchCommands must fall back to `commands`,
 		// and preset-icon resolution must not bind it to a host agent config.
 		expect(BUILTIN_CLI_PRESET.agentId).toBeUndefined();
-		expect(BUILTIN_CLI_PRESET.commands).toEqual(["superset --help"]);
+		expect(BUILTIN_CLI_PRESET.commands).toEqual(["paradev --help"]);
 		expect(BUILTIN_CLI_PRESET.executionMode).toBe("new-tab");
 	});
 

@@ -19,7 +19,6 @@ import {
 	unpackPluginBundle,
 } from "@superset/shared/plugins/bundle";
 import { sandboxPluginsSchema } from "@superset/shared/sandbox/contract";
-import { caught } from "../box-log-filter";
 
 function readManifest(file: string): unknown {
 	try {
@@ -55,11 +54,7 @@ async function cacheShippedTree(
 	try {
 		target = pluginCachePath(marketplace, name, version);
 	} catch (error) {
-		console.warn(
-			"[sandbox] plugin has no cache path (plugin):",
-			name,
-			caught(error),
-		);
+		console.warn("[sandbox] plugin has no cache path (plugin):", name, error);
 		return undefined;
 	}
 	if (existsSync(join(target, "plugin.json"))) return target;
@@ -82,7 +77,7 @@ async function cacheShippedTree(
 		console.warn(
 			"[sandbox] could not cache a plugin tree (plugin):",
 			name,
-			caught(error),
+			error,
 		);
 		return undefined;
 	}
@@ -121,30 +116,37 @@ async function cacheOrganizationTree(
 		console.warn(
 			"[sandbox] could not fetch a plugin tree (plugin):",
 			name,
-			caught(error),
+			error,
 		);
 		return undefined;
 	}
 }
 
+/**
+ * With `preferCache`, an organization plugin whose tree the drive already
+ * holds is not downloaded. `incomplete` is true when an organization plugin
+ * got no fresh download, so the caller can seed again later.
+ */
 export async function seedSandboxPlugins(
 	env: NodeJS.ProcessEnv = process.env,
 	fetchOrganizationBundle?: (name: string) => Promise<OrganizationPluginBundle>,
-): Promise<void> {
+	{ preferCache = false }: { preferCache?: boolean } = {},
+): Promise<{ incomplete: boolean }> {
+	let incomplete = false;
 	const raw = env.SUPERSET_SANDBOX_PLUGINS;
-	if (!raw) return;
+	if (!raw) return { incomplete };
 
 	let json: unknown;
 	try {
 		json = JSON.parse(raw);
 	} catch {
 		console.warn("[sandbox] SUPERSET_SANDBOX_PLUGINS is not JSON");
-		return;
+		return { incomplete };
 	}
 	const parsed = sandboxPluginsSchema.safeParse(json);
 	if (!parsed.success) {
 		console.warn("[sandbox] SUPERSET_SANDBOX_PLUGINS is not a plugin list");
-		return;
+		return { incomplete };
 	}
 
 	const root = getBundledMarketplaceDir();
@@ -157,20 +159,23 @@ export async function seedSandboxPlugins(
 		const shipped =
 			plugin.marketplace === DEFAULT_MARKETPLACE &&
 			existsSync(join(dir, "plugin.json"));
-		const fetched =
-			!shipped &&
-			fetchOrganizationBundle &&
-			isOrganizationMarketplace(plugin.marketplace)
-				? await cacheOrganizationTree(plugin.name, fetchOrganizationBundle)
-				: undefined;
 		const cached =
-			!shipped && !fetched && isOrganizationMarketplace(plugin.marketplace)
+			!shipped && isOrganizationMarketplace(plugin.marketplace)
 				? findInstalledTree(plugin.marketplace, plugin.name)
 				: null;
 		const usableCache =
 			cached && existsSync(join(cached.installPath, "plugin.json"))
 				? cached
 				: null;
+		const downloadable =
+			!shipped &&
+			fetchOrganizationBundle !== undefined &&
+			isOrganizationMarketplace(plugin.marketplace);
+		const fetched =
+			downloadable && !(preferCache && usableCache)
+				? await cacheOrganizationTree(plugin.name, fetchOrganizationBundle)
+				: undefined;
+		if (downloadable && !fetched) incomplete = true;
 		const version = shipped
 			? treeVersion(dir, plugin.version)
 			: (fetched?.version ?? usableCache?.version ?? plugin.version);
@@ -199,4 +204,5 @@ export async function seedSandboxPlugins(
 		entries.length,
 		toolsOnly,
 	);
+	return { incomplete };
 }

@@ -1,6 +1,6 @@
 ---
 title: "How to Run Claude Fable 5.2 in Parallel with Claude Code"
-description: "Claude Fable 5.2 shipped on November 9, 2026. How to pick it in Claude Code, run several Fable 5.2 sessions at once in separate Git worktrees, and do the same in Paradev."
+description: "How to run Claude Fable 5.2 in parallel: pick it in Claude Code, start one session per Git worktree, and do the same in Paradev."
 date: 2026-11-10
 lastUpdated: 2026-11-10
 type: "tutorial"
@@ -16,7 +16,7 @@ keywords:
   - claude code worktrees
 ---
 
-To run Claude Fable 5.2 in parallel, start one Claude Code session per task, each in its own Git worktree and branch, and launch each with `claude --model fable` (or the pinned id `claude-fable-5-2`). In Paradev, create one workspace per task, choose Claude Code as the agent and Fable 5.2 in the model picker, or pass `--agent claude --model claude-fable-5-2` to `superset ws create`. Review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
+To run Claude Fable 5.2 in parallel, start one Claude Code session per task, each in its own Git worktree and branch, and launch each with `claude --model fable` (or the pinned id `claude-fable-5-2`). In Paradev, create one workspace per task, choose Claude Code as the agent and Fable 5.2 in the model picker, or pass `--agent claude --model claude-fable-5-2` to `paradev ws create`. Review each diff before you merge. Worktrees separate working files; they do not sandbox processes or prevent merge conflicts.
 
 ## What shipped
 
@@ -95,20 +95,20 @@ From the app:
 3. Write the task prompt and start it. Repeat for the next task.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of Fable 5.2 workspaces and group them with a tag:
+From the `paradev` CLI, start a batch of Fable 5.2 workspaces and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name fable-migration \
+paradev ws create --local --project PROJECT_ID --name fable-migration \
   --branch ai/fable-migration --tag fable \
   --agent claude --model claude-fable-5-2 \
   --prompt "Move the billing module from callbacks to async/await"
 
-superset ws create --local --project PROJECT_ID --name fable-audit \
+paradev ws create --local --project PROJECT_ID --name fable-audit \
   --branch ai/fable-audit --tag fable \
   --agent claude --model claude-fable-5-2 \
   --prompt "Review the auth package for missing input validation"
 
-superset ws list --local --tag fable
+paradev ws list --local --tag fable
 ```
 
 Tagged workspaces collect in a sidebar folder with the tag's name. `--effort` sets reasoning effort for the launch; omit it to use the Claude Code default. If you leave out `--model`, Claude Code starts on its own default model.

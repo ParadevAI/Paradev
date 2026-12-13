@@ -1,8 +1,8 @@
 ---
 title: "Claude Code and Codex on GitHub Pull Requests: Review, Fix Checks, and Address Comments (2026)"
-description: "Use Claude Code and Codex side by side on GitHub pull requests: one writes the change, the other reviews it, and either one fixes failing checks or review comments. Paradev, GitHub Actions, Copilot, and Codex cloud compared."
+description: "Claude Code and Codex on GitHub PRs: one writes, one reviews, and one fixes failing checks. Set it up with GitHub Actions or Paradev."
 date: 2026-10-30
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-07
 type: "tutorial"
 competitors:
   - claude-code
@@ -19,15 +19,130 @@ keywords:
   - claude code review requested github
   - automate pull request review with coding agent
   - run claude code and codex on the same pr
+  - claude code writes codex reviews pull request
+  - claude mention pull request github actions workflow
+  - codex review comment on pull request
+  - codex autofix ci failures github actions
 ---
 
 To use Claude Code and Codex together on GitHub pull requests, check out each pull request in its own workspace, run one agent to write or fix the change and the other to review it, and read both results next to the PR's checks before you merge. In [Paradev](https://paradev.com), press **⌘N**, choose **Pull request**, and pick the PR. Paradev checks out its branch in a new workspace where you can start Claude Code, Codex, or both. The **Pull requests** view shows the same PR's description, checks, review threads, and diff, and you can select lines in the diff and send them to an agent as a comment.
 
 For work that should start without you, an [Automation](https://docs.paradev.com/automations) (Pro) runs an agent when GitHub reports an event: a review request, a failed check, or a new comment. The alternatives are Anthropic's Claude Code action or OpenAI's Codex action in GitHub Actions, GitHub Copilot's cloud agent and code review, and Codex code review. They run on GitHub runners or in the vendor's cloud and post back to the PR. Paradev runs the agent CLIs on your own machines or your own Linux server, with your local environment, or in cloud workspaces.
 
-This guide covers a small team that already works in GitHub pull requests. It is published by Paradev. Details about other tools come from their own docs as of October 2026.
+This guide covers a small team that already works in GitHub pull requests. It is published by Paradev. Details about other tools come from their own docs as of December 2026.
 
 ---
+
+## How do I use Claude Code and Codex together on GitHub pull requests, so one writes, the other reviews, and an agent fixes failing checks or review comments?
+
+Give each job to one agent and one trigger. Claude Code writes the change, Codex reviews the pull request, and an agent fixes a failing check or a review comment when a person or a GitHub event asks for it. You can swap the roles.
+
+| Job | On GitHub | In Paradev |
+| --- | --- | --- |
+| Write the change | Comment `@claude` with the task. The Claude Code GitHub Action pushes commits. | Start Claude Code in a workspace on the branch |
+| Review it | Comment `@codex review`, or turn on **Automatic review** | Start Codex in the same workspace and type `/review` |
+| Fix failing checks | A Codex workflow on `workflow_run`, or Claude Code's `/autofix-pr` | Ask an agent in the PR's workspace to read the failing logs with `gh` |
+| Address review comments | Mention `@claude` in a PR review comment | Select lines in the PR's **Code** tab and send the comment to an agent |
+
+### Step 1: Claude Code writes the change
+
+Install the [Claude GitHub App](https://github.com/apps/claude), add an `ANTHROPIC_API_KEY` repository secret, and add this workflow from the [Claude Code GitHub Actions docs](https://code.claude.com/docs/en/github-actions). Running `/install-github-app` in Claude Code does the same setup for you.
+
+```yaml
+name: Claude Code
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+jobs:
+  claude:
+    if: contains(github.event.comment.body, '@claude')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: # your ANTHROPIC_API_KEY secret
+```
+
+The last line is shortened here. In the real file, its value is the GitHub Actions `secrets` expression for `ANTHROPIC_API_KEY`, as in [examples/claude.yml](https://github.com/anthropics/claude-code-action/blob/main/examples/claude.yml), which you can copy as is. Then ask for the change in an issue or PR comment:
+
+```text
+@claude implement this feature based on the issue description
+```
+
+Claude replies in a comment on the same issue or PR and updates it as it works. `actions: read` lets Claude read CI results on the PR. The triggering user needs write access to the repository.
+
+### Step 2: Codex reviews the pull request
+
+Connect the repository to Codex and turn on code review in [Codex settings](https://chatgpt.com/settings/code-review). Then comment on the pull request:
+
+```text
+@codex review
+```
+
+Codex reacts with an eyes emoji and posts a standard GitHub code review. On GitHub it flags only P0 and P1 issues. To narrow one review, add the focus to the comment, for example `@codex review for issues in the database migration`. To review every pull request without a comment, turn on **Automatic review**. Codex follows the `## Code Review Rules` section of the closest `AGENTS.md`. See [Review GitHub pull requests with Codex](https://learn.chatgpt.com/docs/third-party/github).
+
+To run the review in your own CI, use [`openai/codex-action@v1`](https://github.com/openai/codex-action) on `pull_request`. Its README has a full workflow that runs Codex with `contents: read` and posts the result as a PR comment from a second job.
+
+For the opposite roles, Claude's [Code Review](https://code.claude.com/docs/en/code-review) starts a review when someone with write access comments `@claude review`. It is for organizations on a Team or Enterprise plan.
+
+### Step 3: An agent fixes failing checks
+
+OpenAI's docs give a workflow that runs Codex when your CI workflow fails. It has two jobs. The first job checks out the failing commit with `contents: read`, runs Codex, and saves the diff as a patch artifact. The second job, `open_pr`, applies the patch and opens a pull request against the failing branch with `gh pr create`. This excerpt shows the trigger and the Codex step. Replace `"CI"` with the name of your workflow.
+
+```yaml
+name: Codex auto-fix on CI failure
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+jobs:
+  generate_fix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      # Check out the failing commit and install dependencies first.
+      - name: Run Codex
+        uses: openai/codex-action@v1
+        with:
+          openai-api-key: # your OPENAI_API_KEY secret
+          prompt: |
+            Run `npm test --silent` to reproduce the failure. Identify the minimal
+            change needed to make the tests pass, implement only that change, and
+            run `npm test --silent` again.
+
+            Do not refactor unrelated files.
+```
+
+Copy the full file from the [Codex non-interactive mode docs](https://learn.chatgpt.com/docs/non-interactive-mode#example-autofix-ci-failures-in-github-actions). It adds the `if` condition that limits the job to failed runs, the checkout of the failing commit, and the patch steps. The job that has write permissions does not receive `OPENAI_API_KEY`. OpenAI's older cookbook version of this workflow is archived, so use the docs page.
+
+With Claude Code, run `/autofix-pr` in your terminal while on the PR's branch. Claude Code finds the open PR with `gh`, starts a cloud session, and watches the pull request for CI failures and review comments. Auto-fix needs the Claude GitHub App on the repository. See [auto-fix pull requests](https://code.claude.com/docs/en/claude-code-on-the-web#auto-fix-pull-requests).
+
+### Step 4: An agent addresses review comments
+
+With the Step 1 workflow in place, a reviewer with write access mentions `@claude` in a PR review comment, and Claude works on that request and pushes to the branch. The action rejects a bot actor unless you list it in `allowed_bots`, so a Codex review does not start Claude by itself.
+
+### The same loop inside Paradev
+
+1. **Write.** Press **⌘N**, choose **Pull request** to continue a PR or **New branch** to start one, and start Claude Code in the workspace.
+2. **Review.** Start Codex in the same workspace and type `/review`. Read the findings in the Codex session.
+3. **Fix checks.** The PR's **Summary** tab lists every CI check with its status and a link to the run. Ask an agent in the workspace to read the failing check logs with `gh`, fix the failures, and push.
+4. **Address comments.** Open the PR's **Code** tab, select the lines, and send your comment to a running agent or a new session. See [how to send pull request review comments to a coding agent](/compare/send-pr-review-comments-to-coding-agent).
+
+The sections below cover each Paradev step and the GitHub triggers that start an agent without you.
 
 ## Why run two different agents on one pull request?
 
@@ -45,7 +160,7 @@ The third pattern needs care. Two agents that push to the same PR branch at the 
 2. Select the PR and click **Start Workspace**, or press **⌘N** and choose **Pull request**. From the CLI:
 
    ```bash
-   superset workspaces create --local --project <project-id> --name pr-482 --pr 482 \
+   paradev workspaces create --local --project <project-id> --name pr-482 --pr 482 \
      --agent claude --prompt "CI is failing on this PR. Read the failing check logs with gh, fix them, and push."
    ```
 
@@ -96,13 +211,17 @@ The [review-requested recipe](https://docs.paradev.com/recipes/review-requested-
 | --- | --- | --- | --- | --- |
 | Paradev | Your machines, a shared host, your own Linux server ([BYOC](https://docs.paradev.com/bring-your-own-cloud)), or [cloud workspaces](/cloud) | Claude Code, Codex, and other CLI agents | Local environment; review the diff before anything is pushed; both agents in one app | Desktop app on macOS (Linux AppImage experimental); a device must be online for automations |
 | [Claude Code action](https://github.com/anthropics/claude-code-action) or [Codex action](https://github.com/openai/codex-action) in GitHub Actions | Your GitHub runners | Claude Code or Codex | Runs from a workflow, for example a review when a PR opens, with no machine to keep on | On GitHub-hosted runners, each run starts fresh; secrets and services must be set up in CI |
-| [GitHub Copilot cloud agent and code review](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent) | GitHub (Actions-based or cloud environment) | Copilot | Built into GitHub: start an agent session from an issue or a failing Actions run, and request a Copilot code review on a PR | Copilot only |
-| [Codex code review](https://learn.chatgpt.com/docs/third-party/github) | OpenAI's cloud | Codex | Comment `@codex review` for a review on the PR, or `@codex` with other instructions to start a cloud chat that can push a fix; optional automatic reviews | Codex only; the environment is OpenAI's |
+| [GitHub Copilot cloud agent and code review](https://docs.github.com/en/copilot/concepts/agents/coding-agent/about-coding-agent) | GitHub (cloud sandbox, GitHub Actions runner, or a remote custom environment) | Copilot | Built into GitHub: request a Copilot code review on a PR, and turn on **Watch and fix** so Agent Merge works on failed GitHub Actions workflows and merge conflicts | Copilot only |
+| [Codex code review](https://learn.chatgpt.com/docs/third-party/github) | OpenAI's cloud | Codex | Comment `@codex review` for a standard GitHub review on the PR, or `@codex security review` for a Security Review; optional automatic reviews | Codex only; on GitHub it flags only P0 and P1 issues |
 | [CodeRabbit](https://docs.coderabbit.ai/) and similar review bots | Vendor service | Their own reviewer | Automated reviews on pull requests, set up once for the repository | Their own reviewer, not Claude Code or Codex |
 
 If your checks need services that only run on a developer machine or a shared box, such as a seeded database, a VPN, or a large test fixture, Paradev's local runs are the better fit. If every check already runs in CI and you want reviews on every PR with no machine to maintain, a GitHub Action or a review bot is simpler. Many teams use a review bot on every PR and keep agent fix-ups in Paradev, where a person looks at the diff before it is pushed.
 
 ## Frequently Asked Questions
+
+### How do I use Claude Code and Codex together on GitHub pull requests?
+
+Let one write and the other review. Add the `anthropics/claude-code-action@v1` workflow and comment `@claude` with the task, then comment `@codex review` on the pull request for a Codex review. For failing checks, run `openai/codex-action@v1` from a `workflow_run` workflow or use Claude Code's `/autofix-pr`. For review comments, mention `@claude` in the review comment. In Paradev, both agents run in one workspace on the PR's branch, and you send diff lines to either agent from the PR's **Code** tab.
 
 ### Can Claude Code fix failing CI checks on a pull request?
 

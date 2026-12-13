@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, spyOn } from "bun:test";
-import * as Sentry from "@sentry/node";
 import {
 	type TerminalAgentBindingPersistence,
 	TerminalAgentStore,
@@ -13,32 +12,6 @@ describe("TerminalAgentStore", () => {
 
 	beforeEach(() => {
 		store = new TerminalAgentStore();
-	});
-
-	it("reports every hook event as activity, a subagent's included, even when the status does not change", () => {
-		let activity = 0;
-		store.on("activity", () => {
-			activity += 1;
-		});
-		for (const occurredAt of [1, 2, 3]) {
-			store.recordEvent({
-				terminalId: "t1",
-				workspaceId: WORKSPACE,
-				eventType: "Start",
-				agentId: "claude",
-				occurredAt,
-			});
-		}
-		expect(activity).toBe(3);
-
-		store.recordSubagentEvent({
-			terminalId: "t1",
-			workspaceId: WORKSPACE,
-			eventType: "SubagentStart",
-			subagentId: "a1",
-			occurredAt: 4,
-		});
-		expect(activity).toBe(4);
 	});
 
 	describe("subagent roster", () => {
@@ -996,7 +969,7 @@ describe("session account attribution", () => {
 });
 
 it("logs an agent id a hook made up as custom", () => {
-	const info = spyOn(Sentry.logger, "info").mockImplementation(() => {});
+	const log = spyOn(console, "log").mockImplementation(() => {});
 	const store = new TerminalAgentStore();
 	store.recordEvent({
 		terminalId: "t1",
@@ -1006,14 +979,13 @@ it("logs an agent id a hook made up as custom", () => {
 		occurredAt: Date.now(),
 	});
 	store.markTerminalExited("t1");
-	expect(info.mock.calls).toEqual([
+	expect(log.mock.calls).toEqual([
 		[
-			"agent.ended",
-			expect.objectContaining({
-				"agent.id": "custom",
-				"agent.end_reason": "terminal-exited",
-			}),
+			"[terminal-agents] agent ended (agent, reason, ms):",
+			"custom",
+			"terminal-exited",
+			expect.any(Number),
 		],
 	]);
-	info.mockRestore();
+	log.mockRestore();
 });

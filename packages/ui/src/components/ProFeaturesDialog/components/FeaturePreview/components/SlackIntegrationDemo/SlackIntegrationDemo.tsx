@@ -49,7 +49,7 @@ export function SlackIntegrationDemo() {
 					))}
 
 					<div className="rounded-md border border-emerald-500/20 bg-emerald-500/10 px-3 py-2">
-						<div className="flex items-center gap-2 text-emerald-300 text-xs">
+						<div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-300 text-xs">
 							<HiCheck className="size-3.5" />
 							<span className="font-medium">
 								<Trans>Task synced to Linear</Trans>

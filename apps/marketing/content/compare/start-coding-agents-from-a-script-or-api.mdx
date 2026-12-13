@@ -1,0 +1,166 @@
+---
+title: "Start a Coding Agent From a Script, an API Call, or MCP"
+description: "Start Claude Code or Codex from a script, API call, or MCP client and get a PR back, with the Paradev CLI, webhooks, and MCP server."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - github-copilot
+  - cursor
+keywords:
+  - start coding agent from script
+  - coding agent api pull request
+  - mcp server create coding agent workspaces
+  - claude -p headless pull request
+  - codex exec script
+  - copilot cloud agent api
+  - cursor cloud agents api
+  - paradev mcp server
+  - run claude code from ci script
+---
+
+To start a coding agent from your own script and get a pull request back, call something that takes a prompt, runs the agent against a checkout of your repository, and lets you wait for it to finish. With [Paradev](https://paradev.com), one CLI command creates a workspace on its own branch and starts Claude Code, Codex, or another agent in it with your prompt. `paradev agents wait` blocks until the agent settles, and the prompt tells the agent to open a draft pull request. Paradev also has an MCP server, so an assistant such as Claude can create workspaces, launch agents, and read their terminals.
+
+The vendor routes run one vendor's agent. `claude -p` and `codex exec` run Claude Code and Codex without a terminal UI. GitHub Copilot cloud agent and Cursor each have an HTTP API that starts a cloud agent and can open a pull request.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## How can I start a coding agent from my own script or an API call and get a pull request back?
+
+Use a command or endpoint that accepts a prompt, then tell the agent to open the pull request or let the API do it. The routes differ in where the agent runs.
+
+| Route | You call | Agent runs | Pull request | Check on it |
+| --- | --- | --- | --- | --- |
+| Paradev CLI | `paradev workspaces create` with `--agent` and `--prompt` | A workspace on the host you name, or the cloud | The prompt asks for `gh pr create --draft` | `paradev agents wait`, `paradev terminals read`, the desktop and mobile apps |
+| Paradev webhook trigger (Pro) | A POST to the automation's URL | A workspace on the automation's device | The automation's prompt asks for it | **Run History**, then the workspace |
+| Paradev MCP server | `workspaces_create` or `agents_create` from an MCP client | A workspace on a host from `hosts_list` | The prompt asks for it | `terminals_read`, `workspaces_list` |
+| `claude -p` | The Claude Code CLI, or the Agent SDK in Python or TypeScript | The directory you run it in | Your script or prompt runs `gh` | Exit code and `--output-format json` |
+| `codex exec` | The Codex CLI | The directory you run it in, in a read-only sandbox by default | A later step in your script | `--json` events on stdout |
+| Copilot cloud agent API | `POST /agents/repos/{owner}/{repo}/tasks` | GitHub's cloud | The `create_pull_request` field | `GET` on the task returns its `state` |
+| Cursor's Cloud Agents API | `POST https://api.cursor.com/v1/agents` | Cursor's cloud | The `autoCreatePR` field | `GET /v1/agents/{id}` |
+
+## How do I do it with the Paradev CLI?
+
+Run `paradev workspaces create` with `--agent` and `--prompt`, check that the agent started, then wait for it.
+
+1. Sign in without a browser. API keys come from **Settings → API Keys** in the desktop app and start with `sk_live_`:
+
+   ```bash
+   paradev auth login --api-key sk_live_… --organization ORG_SLUG
+   paradev auth whoami
+   ```
+
+   Without a terminal, `--organization` is required when you belong to more than one organization.
+
+2. Find a host that stays on and the project on it. A CI runner usually exits when the job ends, so target another host with `--host`:
+
+   ```bash
+   paradev hosts list
+   paradev projects list --host HOST_ID
+   ```
+
+3. Create the workspace, start the agent, and keep the IDs. The command can exit 0 when an agent fails to start, so check `ok`:
+
+   ```bash
+   OUT=$(paradev workspaces create --project PROJECT_ID \
+     --name "fix-export-500" --branch fix/export-500 --host HOST_ID \
+     --agent claude \
+     --prompt "Fix the 500 on report export. Run the tests. Open a draft pull request with gh pr create --draft. Do not merge." \
+     --json)
+   echo "$OUT" | jq -e '.agents[0].ok' > /dev/null || exit 1
+   WS=$(echo "$OUT" | jq -r '.workspace.id')
+   T=$(echo "$OUT" | jq -r '.agents[0].sessionId')
+   ```
+
+4. Wait, then read what the agent printed. `agents wait` returns when the agent finished its turn or needs input. It exits 1 on timeout, and the default timeout is 600 seconds:
+
+   ```bash
+   paradev agents wait --workspace "$WS" --terminal "$T" --host HOST_ID --timeout 1800
+   paradev terminals read --workspace "$WS" --terminal "$T" --host HOST_ID
+   ```
+
+Give each task its own branch. If the branch already has a workspace on the host, the command reuses that workspace and starts the agent in it. Each task opens in the desktop and mobile apps like any other workspace, with its diff ready to review. Use `--local` in place of `--host HOST_ID` to run on the machine that runs the script, and `--agent codex` to start Codex.
+
+## Can I start a run with a plain HTTP call?
+
+Yes. Add a **Webhook triggered** trigger to a Paradev [automation](https://docs.paradev.com/automations), and every POST to its URL starts a run with your JSON body in the agent's prompt. Automations need a Pro or Enterprise subscription on the organization.
+
+```bash
+curl --fail --max-time 30 -X POST \
+  "https://api.paradev.com/api/automations/webhook/<automationId>" \
+  -H "Authorization: Bearer $SUPERSET_WEBHOOK_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"service": "checkout", "commit": "4f2a9c1", "logs": "https://ci.example.com/runs/812"}'
+```
+
+A `200` means the delivery was accepted, and the reply's `runs` field says how many runs it started. The body is a JSON object or array of at most 1 MiB. A successful run means its workspace was created; open the workspace to see what the agent did.
+
+There is also a TypeScript SDK, `@superset_sh/sdk`, with `client.workspaces.create` and `client.automations.run`. Its docs carry this warning: "The SDK is in early alpha. It is not meant for production use and may be removed in the future." For a script you depend on, use the CLI or the webhook.
+
+## Is there an MCP server that lets Claude or ChatGPT create coding-agent workspaces and check on their progress?
+
+Yes. The Paradev MCP server at `https://api.paradev.com/mcp` gives an MCP client tools for workspaces, agents, terminals, tasks, pages, automations, and hosts. Paradev's docs give setup for Claude Code, Claude Desktop, Cursor, Codex, Gemini CLI, and five more clients. For ChatGPT, OpenAI's [developer mode guide](https://developers.openai.com/api/docs/guides/developer-mode) adds a custom MCP server in ChatGPT on the web, and workspace permissions decide who can add one.
+
+Connect Claude Code or Codex with one command each:
+
+```bash
+claude mcp add superset --transport http https://api.paradev.com/mcp
+```
+
+```bash
+codex mcp add superset --url https://api.paradev.com/mcp
+```
+
+The server uses OAuth 2.1, and your browser asks you to authorize on first connect. For scripts and CI, pass an API key as `Authorization: Bearer sk_live_…` in a client that supports custom headers. API keys grant full access to your organization, so never commit them.
+
+The tools that matter here:
+
+| Tool | What it does |
+| --- | --- |
+| `hosts_list` | List the hosts (registered machines) you have access to |
+| `projects_list` | List projects (checked-out repos) on a host |
+| `workspaces_create` | Create a workspace on a host, optionally launching agents with per-launch model and effort overrides |
+| `agents_create` | Create (launch) an agent session |
+| `terminals_read` | Read the terminal screen as plain text (current screen plus recent scrollback) |
+| `workspaces_list` | List workspaces on a host |
+
+Once connected, a request like "Create a workspace for the auth feature on my MacBook" becomes tool calls, and the assistant reads progress with `terminals_read`. People see the same workspaces on the Workspaces board, in the columns Idle, Working, Needs attention, Finished · unread, In review, and Merged.
+
+One other MCP route comes from GitHub. The [GitHub MCP server](https://github.com/github/github-mcp-server) has an `assign_copilot_to_issue` tool in its `copilot` toolset, which is not one of the default toolsets. It hands an issue to Copilot; it does not create a workspace you can open.
+
+For one agent that starts others and collects their results, see [a coding agent that starts other agents](/compare/coding-agent-that-starts-other-agents).
+
+## What do the vendor routes look like?
+
+- **Claude Code.** Per [Anthropic's docs](https://code.claude.com/docs/en/headless), `claude -p "Find and fix the bug in auth.py" --allowedTools "Read,Edit,Bash"` runs Claude Code non-interactively. `--output-format json` returns the result, a session ID, and metadata, and the exit code is 0 on success. The [Agent SDK](https://code.claude.com/docs/en/agent-sdk/overview) gives the same agent loop as Python and TypeScript packages.
+- **Codex.** Per [OpenAI's docs](https://learn.chatgpt.com/docs/non-interactive-mode), `codex exec` runs in a read-only sandbox by default, and `codex exec --sandbox workspace-write "<task>"` lets it edit. The page's CI example opens the pull request in a separate job with `gh pr create`.
+- **GitHub Copilot cloud agent.** Per [GitHub's docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-via-the-api), a `POST` to `/agents/repos/{owner}/{repo}/tasks` with a `prompt` starts a task, and `create_pull_request` controls whether it opens a pull request. The agent tasks API is in public preview and only supports user-to-server tokens.
+- **Cursor.** Per [Cursor's API docs](https://cursor.com/docs/cloud-agent/api/endpoints), `POST https://api.cursor.com/v1/agents` creates a cloud agent and enqueues its first run. The body takes `prompt.text`, `repos`, and `autoCreatePR`. The API is in public beta.
+
+With `claude -p` and `codex exec`, your script owns the checkout and the branch. Paradev's CLI creates both and leaves a workspace a person can open. For events in place of scripts, see [starting agents from GitHub events](/compare/start-coding-agents-from-github-events) and [scheduled coding agents](/compare/scheduled-coding-agents).
+
+## Frequently Asked Questions
+
+### How do I know when the agent is done?
+
+`paradev agents wait --workspace WORKSPACE_ID --terminal TERMINAL_ID` blocks until the agent finished its turn or needs input. It exits 1 on timeout, and at once if the agent exits. Pass `--until idle`, `blocked`, or `working` to wait for another state.
+
+### How does the pull request get opened?
+
+The agent opens it. Put `gh pr create --draft` in the prompt, as Paradev's recipes do. The pull request then shows in Paradev's **Pull requests** view with its checks and diff.
+
+### Does the MCP server work without a browser?
+
+Yes. Create an API key under **Settings → API Keys** and send it as a Bearer token in the `Authorization` header. OAuth 2.1 is for interactive clients such as Claude Desktop, Claude Code, and Cursor.
+
+### Is the Paradev SDK ready for production?
+
+No. Its docs say it is in early alpha, is not meant for production use, and may be removed in the future.
+
+### Which plan do I need?
+
+The CLI is part of the Free plan. Webhook triggers are part of Automations, which need a Pro or Enterprise subscription on the organization. Cloud workspaces come with the Team and Ultra plans. See [pricing](/pricing).

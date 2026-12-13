@@ -11,8 +11,10 @@ import {
 	sheetDetents,
 	sheetHeaderOptions,
 	sheetScreenOptions,
+	VisibleScreens,
 } from "@/lib/navigation";
 import { VoiceLayer } from "@/screens/(authenticated)/voice/VoiceLayer";
+import "@/screens/(authenticated)/stores/lastSessionTabStore";
 
 export const unstable_settings = { anchor: "(home)" };
 
@@ -58,14 +60,16 @@ export default function AuthenticatedLayout() {
 			<Stack
 				screenOptions={{ headerShown: false }}
 				screenLayout={screenLayout}
-				layout={({ state, navigation, children }) => (
-					<ParentScreens
-						state={state}
-						navigation={navigation}
-						parents={PARENT_SCREENS}
-					>
-						{children}
-					</ParentScreens>
+				layout={({ state, descriptors, navigation, children }) => (
+					<VisibleScreens state={state} descriptors={descriptors}>
+						<ParentScreens
+							state={state}
+							navigation={navigation}
+							parents={PARENT_SCREENS}
+						>
+							{children}
+						</ParentScreens>
+					</VisibleScreens>
 				)}
 			>
 				{/* Root headers are hidden — `title` here only names routes in
@@ -253,7 +257,7 @@ export default function AuthenticatedLayout() {
 				<Stack.Screen
 					name="workspace/[id]/new-session"
 					options={sheetScreenOptions({
-						sheetAllowedDetents: sheetDetents([0.5]),
+						sheetAllowedDetents: sheetDetents([0.75]),
 						sheetGrabberVisible: true,
 						...sheetHeaderOptions,
 						title: t({

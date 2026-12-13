@@ -1,6 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { formatCompactRelativeTime } from "@superset/i18n/format";
 import type { WorkspaceStore } from "@superset/panes";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Input } from "@superset/ui/input";
 import { Popover, PopoverAnchor, PopoverContent } from "@superset/ui/popover";
@@ -82,7 +83,8 @@ export function ChatHistoryPicker({
 					<div className="mt-2 max-h-72 overflow-y-auto">
 						{saved.isPending || native.isFetching ? (
 							<div className="flex justify-center p-2">
-								<LoaderCircle
+								<SpinningIcon
+									icon={LoaderCircle}
 									className="size-4 animate-spin"
 									aria-label={t({ message: "Loading" })}
 								/>

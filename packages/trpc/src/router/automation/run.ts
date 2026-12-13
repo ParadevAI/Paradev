@@ -5,15 +5,13 @@ import { TRPCError } from "@trpc/server";
 import { and, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { isI18nErrorCause } from "../../i18n-error";
 import { SandboxNotReadyError } from "../../lib/sandbox";
-import { RelayDispatchError } from "./relay-client";
+import { HostTimeoutError, RelayDispatchError } from "./relay-client";
 
 /**
  * What a run started. A chat's `sessionId` is the host's chat session id;
  * `terminalId` is the pane binding older clients still open it by.
  */
-export type AgentRunResult =
-	| { kind: "terminal"; sessionId: string; label: string }
-	| { kind: "chat"; sessionId: string; terminalId: string; label: string };
+export type { AgentRunResult } from "@superset/shared/agent-run-result";
 
 /** The session this automation's own last run left behind, of either kind. */
 export type PreviousRunSession = {
@@ -26,11 +24,15 @@ export type RunWorkspace =
 	| { v2WorkspaceId: string }
 	| { cloudWorkspaceId: string };
 
-/** A dispatch failure that already knows which guidance a client should show. */
+/**
+ * A dispatch failure that already knows which guidance a client should show.
+ * `retryable` only when no agent was sent, so running again cannot start a second one.
+ */
 export class RunFailure extends Error {
 	constructor(
 		message: string,
 		readonly code: AutomationRunErrorCode | null,
+		readonly retryable = false,
 	) {
 		super(message);
 		this.name = "RunFailure";
@@ -166,6 +168,8 @@ const CLOUD_ERROR_CODES: Record<string, AutomationRunErrorCode> = {
 		"cloud_environment_unusable",
 	"serverError.cloudWorkspace.environmentHasNoRepositories":
 		"cloud_environment_unusable",
+	"serverError.cloudWorkspace.environmentHasNoTemplate":
+		"cloud_environment_unusable",
 	"serverError.cloudWorkspace.cloudNeedsPaidPlan": "cloud_usage_limit_reached",
 	"serverError.cloudWorkspace.usageLimitReached": "cloud_usage_limit_reached",
 };
@@ -188,6 +192,7 @@ export function classifyDispatchError(
 	if (err instanceof TRPCError && isI18nErrorCause(err.cause)) {
 		return CLOUD_ERROR_CODES[err.cause.i18nKey] ?? null;
 	}
+	if (err instanceof HostTimeoutError) return "host_timeout";
 	if (!(err instanceof RelayDispatchError)) return null;
 	if (err.message.includes("No host agent config matching")) {
 		return "agent_not_found";
@@ -195,9 +200,21 @@ export function classifyDispatchError(
 	if (err.status === 404 && err.message.includes("not found on this host")) {
 		return "workspace_not_found";
 	}
+	// The relay's own answers for a host that went silent or dropped off.
+	if (err.status === 502 && err.message.endsWith("Request timed out")) {
+		return "host_timeout";
+	}
+	if (err.status === 503 && err.message.endsWith("Host is not online")) {
+		return "host_offline";
+	}
 	return null;
 }
 
+/**
+ * The technical detail of a failure, stored as the run's `error` for bug
+ * reports. What a person reads comes from the code {@link classifyDispatchError}
+ * returns, which clients translate.
+ */
 export function describeError(err: unknown, context: string): string {
 	if (err instanceof Error) return `${context}: ${err.message}`;
 	return `${context}: unknown error`;

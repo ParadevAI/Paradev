@@ -515,6 +515,8 @@ step_write_env() {
     echo ""
     echo "# Cross-app URLs (overrides from root .env)"
     write_env_var "NEXT_PUBLIC_API_URL" "http://localhost:$API_PORT"
+    # The local workflow queue calls the API back here; it would use PORT otherwise.
+    write_env_var "WORKFLOW_LOCAL_BASE_URL" "http://localhost:$API_PORT"
     write_env_var "NEXT_PUBLIC_WEB_URL" "http://localhost:$WEB_PORT"
     write_env_var "NEXT_PUBLIC_MARKETING_URL" "http://localhost:$MARKETING_PORT"
     write_env_var "NEXT_PUBLIC_ADMIN_URL" "http://localhost:$ADMIN_PORT"

@@ -44,6 +44,7 @@ const ROUTES = [
 ] as const;
 
 const LEGAL = [
+	"dpa",
 	"legal",
 	"privacy",
 	"security",

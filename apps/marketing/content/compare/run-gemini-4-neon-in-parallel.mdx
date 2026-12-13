@@ -1,6 +1,6 @@
 ---
 title: "How to Run Gemini 4 Neon in Parallel"
-description: "Google released Gemini 4 Neon on November 18, 2026 and made it the default model in Antigravity. How to pick it in the Antigravity CLI, run several sessions at once in separate Git worktrees, and do the same in Paradev."
+description: "How to run Gemini 4 Neon in parallel: pick it in the Antigravity CLI, start one session per Git worktree, and do the same in Paradev."
 date: 2026-11-24
 lastUpdated: 2026-11-24
 type: "tutorial"
@@ -106,21 +106,21 @@ From the app:
 3. Repeat for the next task. Each workspace keeps its own branch and terminal.
 4. Review each diff in the **Changes** pane, then commit, push, and open a pull request from there.
 
-From the `superset` CLI, start a batch of workspaces with `--command`, which runs a shell command in the new workspace, and group them with a tag:
+From the `paradev` CLI, start a batch of workspaces with `--command`, which runs a shell command in the new workspace, and group them with a tag:
 
 ```bash
-superset ws create --local --project PROJECT_ID --name neon-billing \
+paradev ws create --local --project PROJECT_ID --name neon-billing \
   --branch ai/neon-billing --tag gemini-4-neon \
   --command "agy --mode accept-edits --model gemini-4-neon-xhigh -i 'Move the billing module from callbacks to async/await'"
 
-superset ws create --local --project PROJECT_ID --name neon-parser-tests \
+paradev ws create --local --project PROJECT_ID --name neon-parser-tests \
   --branch ai/neon-parser-tests --tag gemini-4-neon \
   --command "agy --mode accept-edits -i 'Add regression tests for the date parser'"
 
-superset ws list --local --tag gemini-4-neon
+paradev ws list --local --tag gemini-4-neon
 ```
 
-`-i` starts `agy` with an initial prompt and keeps the session open. The second command sets no model, so it runs on your saved model, or on Neon if you never chose one. Add `--model` with an identifier from `agy models` to fix it. `superset projects list` gives the `PROJECT_ID`. Tagged workspaces collect in a sidebar folder with the tag's name.
+`-i` starts `agy` with an initial prompt and keeps the session open. The second command sets no model, so it runs on your saved model, or on Neon if you never chose one. Add `--model` with an identifier from `agy models` to fix it. `paradev projects list` gives the `PROJECT_ID`. Tagged workspaces collect in a sidebar folder with the tag's name.
 
 To see whether Neon is enough for your code, create two workspaces with the same prompt, one on Neon and one on Carbon, and compare the diffs. You can also run the same prompt with Claude Code or Codex in a third workspace. Long runs do not need your laptop open: run them on a host you added through Remote Access, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), or a [cloud workspace](/cloud), and check on them from the [iPhone, iPad, and Android app](/mobile).
 

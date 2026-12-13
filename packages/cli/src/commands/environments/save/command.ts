@@ -1,9 +1,9 @@
-import { CLIError, string } from "@superset/cli-framework";
+import { string } from "@superset/cli-framework";
+import { environmentsSave } from "@superset/tools/operations/environments/save";
 import { command } from "../../../lib/command";
-import { promoteWorkspace } from "../../../lib/environments";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
-	sandbox: false,
 	description:
 		"Save a ready cloud workspace as a new environment that new workspaces fork from; restarts the workspace",
 	options: {
@@ -13,21 +13,14 @@ export default command({
 			.enum("organization", "personal")
 			.desc("Who can use it (default: same as the workspace's environment)"),
 	},
-	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const saved = await promoteWorkspace({
-			api: ctx.api,
-			organizationId,
-			workspaceId: options.workspace,
-			into: { name: options.name },
-			scope: options.scope,
-		});
-		return {
-			data: saved,
-			message: `Saved ${saved.name} (${saved.id}, ${saved.scope}); new workspaces on it fork from ${saved.sourceRef}`,
-		};
-	},
+	run: async ({ ctx, options }) =>
+		runOperation(
+			environmentsSave,
+			{
+				workspaceId: options.workspace,
+				name: options.name,
+				scope: options.scope ?? undefined,
+			},
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		),
 });

@@ -1,9 +1,14 @@
 import { execFile } from "node:child_process";
-import { accessSync, constants, statSync } from "node:fs";
 import { delimiter, join } from "node:path";
 import { promisify } from "node:util";
-import { getBinDir } from "@superset/agent-setup";
-import { coerce, gte } from "semver";
+import {
+	isExecutableFile,
+	meetsMinVersion,
+	parseAgentVersion,
+	resolveAgentBinary,
+} from "@superset/agent-setup/agent-binary";
+import { getBinDir } from "@superset/agent-setup/paths";
+import { awaitSandboxCheckout } from "../runtime/sandbox-checkout";
 import { UNGATED_VERSION } from "./acpCatalogue";
 
 const execFileAsync = promisify(execFile);
@@ -16,16 +21,6 @@ export type AgentCli = {
 	version: string;
 	env: NodeJS.ProcessEnv;
 };
-
-export function isExecutableFile(path: string): boolean {
-	try {
-		if (!statSync(path).isFile()) return false;
-		accessSync(path, constants.X_OK);
-		return true;
-	} catch {
-		return false;
-	}
-}
 
 const WIN32_DIRECT_EXEC_EXTENSIONS = [".exe", ".com"];
 
@@ -53,18 +48,19 @@ function supersetWrapper(binary: string): string | null {
 	return isExecutableFile(wrapper) ? wrapper : null;
 }
 
+/** The wrapper when there is one: it finds the agent the same way, then adds hooks. */
 export function agentCliCommand(
 	binary: string,
 	env: NodeJS.ProcessEnv,
 ): string {
-	return supersetWrapper(binary) ?? findOnPath(binary, env) ?? binary;
+	return (
+		supersetWrapper(binary) ??
+		resolveAgentBinary(binary, env.PATH ?? "")?.path ??
+		binary
+	);
 }
 
 const cache = new Map<string, { at: number; version: string | null }>();
-
-function parseVersion(output: string): string | null {
-	return output.match(/\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/)?.[0] ?? null;
-}
 
 async function probeVersion(
 	command: string,
@@ -80,11 +76,10 @@ async function probeVersion(
 			timeout: VERSION_TIMEOUT_MS,
 			signal,
 		});
-		version = parseVersion(stdout) ?? parseVersion(stderr);
+		version = parseAgentVersion(stdout) ?? parseAgentVersion(stderr);
 	} catch {
 		version = null;
 	}
-	if (!signal?.aborted) cache.set(command, { at: Date.now(), version });
 	return version;
 }
 
@@ -96,41 +91,47 @@ export function agentCliUnsupported(options: {
 	binary: string;
 	minVersion: string;
 	found: string | null;
+	install?: string;
 	upgrade?: string;
 }): string {
-	const upgrade = options.upgrade ? ` Upgrade with: ${options.upgrade}` : "";
 	const wanted =
 		UNGATED_VERSION === options.minVersion
 			? ""
 			: ` ${options.minVersion} or newer`;
 	if (!options.found) {
+		const command = options.install ?? options.upgrade;
+		const install = command ? ` Install with: ${command}` : "";
 		return (
 			`${options.binary} was not found, so this chat cannot start. Install` +
-			` ${options.binary}${wanted} and make sure it is on your PATH.${upgrade}`
+			` ${options.binary}${wanted} and make sure it is on your PATH.${install}`
 		);
 	}
+	const upgrade = options.upgrade ? ` Upgrade with: ${options.upgrade}` : "";
 	return `${options.binary} ${options.minVersion} or newer is needed for chat, and ${options.found} is installed.${upgrade}`;
-}
-
-function meetsFloor(found: string, minVersion: string): boolean {
-	if (minVersion === UNGATED_VERSION) return true;
-	const coerced = coerce(found);
-	return !coerced || gte(coerced, minVersion);
 }
 
 export async function resolveAgentCli(options: {
 	binary: string;
 	minVersion: string;
+	install?: string;
 	upgrade?: string;
 	env: () => Promise<NodeJS.ProcessEnv>;
 	signal?: AbortSignal;
 }): Promise<AgentCli> {
+	await awaitSandboxCheckout();
 	const env = await options.env();
 	options.signal?.throwIfAborted();
 	const command = agentCliCommand(options.binary, env);
 	const found = await probeVersion(command, env, options.signal);
-	if (!found || !meetsFloor(found, options.minVersion)) {
+	if (
+		!found ||
+		(options.minVersion !== UNGATED_VERSION &&
+			!meetsMinVersion(found, options.minVersion))
+	) {
 		throw new Error(agentCliUnsupported({ ...options, found }));
 	}
+	// Only a usable version is kept: the app can install or update the agent
+	// a moment later, and Try again must see it.
+	cache.set(command, { at: Date.now(), version: found });
 	return { command, env, version: found };
 }

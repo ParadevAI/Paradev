@@ -1,1 +1,0 @@
-export { CopyStateIcon } from "./CopyStateIcon";

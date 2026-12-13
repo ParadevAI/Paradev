@@ -18,6 +18,8 @@ interface PageHeaderProps {
 	children?: ReactNode;
 	/** False for a header with another header to its right, which keeps the Windows/Linux window controls clear instead. */
 	reservesWindowControls?: boolean;
+	/** "div" for a second header row, so the page keeps one banner landmark. */
+	as?: "header" | "div";
 }
 
 /** Every screen's header row. The space between `start` and `end` drags the window. */
@@ -28,10 +30,11 @@ export function PageHeader({
 	contentClassName,
 	children,
 	reservesWindowControls = true,
+	as: Element = "header",
 }: PageHeaderProps) {
 	const isBanded = useCollapsedSidebarBand();
 	return (
-		<header
+		<Element
 			className={cn(
 				"flex h-12 shrink-0 items-center",
 				className,
@@ -54,6 +57,6 @@ export function PageHeader({
 				)}
 				{reservesWindowControls && <WindowControlsInset />}
 			</div>
-		</header>
+		</Element>
 	);
 }

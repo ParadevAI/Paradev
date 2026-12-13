@@ -4,6 +4,13 @@ import { WaveSpinner } from "./WaveSpinner";
 const meta = {
 	title: "Atoms/WaveSpinner",
 	component: WaveSpinner,
+	decorators: [
+		(Story) => (
+			<div className="bg-background p-8 text-foreground">
+				<Story />
+			</div>
+		),
+	],
 } satisfies Meta<typeof WaveSpinner>;
 
 export default meta;

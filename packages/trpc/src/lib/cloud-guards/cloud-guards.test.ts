@@ -4,6 +4,7 @@ import { stub } from "../../../test/stub";
 import { posthog } from "../analytics";
 
 let flagResult: boolean | undefined;
+let flagError: Error | null = null;
 let storedEmail: string | null;
 let lookups = 0;
 let calls: Array<{
@@ -27,7 +28,7 @@ stub(posthog, {
 		options?: { personProperties?: Record<string, string> },
 	) => {
 		calls.push({ key, distinctId, options });
-		return Promise.resolve(flagResult);
+		return flagError ? Promise.reject(flagError) : Promise.resolve(flagResult);
 	},
 });
 
@@ -110,6 +111,49 @@ describe("assertCloudAccess", () => {
 				null,
 			),
 		).rejects.toThrow(/this account/);
+	});
+});
+
+describe("cloudAccess within one request", () => {
+	beforeEach(() => {
+		calls = [];
+		flagResult = true;
+		flagError = null;
+	});
+
+	const inRequest = (headers: Headers) => ({
+		...signedIn("someone@superset.sh"),
+		headers,
+	});
+
+	test("a batch asks PostHog once per organization", async () => {
+		const headers = new Headers();
+		await Promise.all([
+			assertCloudAccess(inRequest(headers), null),
+			assertCloudAccess(inRequest(headers), null),
+			assertCloudAccess(inRequest(headers), null),
+		]);
+		expect(calls).toHaveLength(1);
+	});
+
+	test("a rejected evaluation is not remembered", async () => {
+		const headers = new Headers();
+		flagError = new Error("flags unavailable");
+		await expect(assertCloudAccess(inRequest(headers), null)).rejects.toThrow(
+			"flags unavailable",
+		);
+		flagError = null;
+		await assertCloudAccess(inRequest(headers), null);
+		expect(calls).toHaveLength(2);
+	});
+
+	test("the next request asks again", async () => {
+		await assertCloudAccess(inRequest(new Headers()), null);
+		flagResult = false;
+		await expect(
+			assertCloudAccess(inRequest(new Headers()), null),
+		).rejects.toThrow(/not enabled for/);
+		expect(calls).toHaveLength(2);
 	});
 });
 

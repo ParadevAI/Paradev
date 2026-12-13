@@ -219,3 +219,10 @@ test("editing a quoted message keeps its quote", () => {
 		withQuotedReplies([QUOTE], "And on reset?"),
 	);
 });
+
+test("a message on its way says it is sending", () => {
+	const sending = render(
+		<UserMessageRow harness={undefined} item={message(TYPED)} pending />,
+	);
+	expect(sending.getByText("Sending")).toBeTruthy();
+});

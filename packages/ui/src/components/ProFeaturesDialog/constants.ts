@@ -6,6 +6,7 @@ import {
 	HiDevicePhoneMobile,
 	HiOutlineClipboardDocumentList,
 	HiOutlineClock,
+	HiOutlineCloud,
 	HiOutlineSignal,
 	HiUsers,
 } from "react-icons/hi2";
@@ -18,6 +19,8 @@ export interface ProFeature {
 	iconColor: string;
 	gradientColors: readonly [string, string, string, string];
 	comingSoon?: boolean;
+	/** The plan that includes it, when Pro alone does not. */
+	plan?: "team";
 }
 
 export const PRO_FEATURES: ProFeature[] = [
@@ -98,5 +101,19 @@ export const PRO_FEATURES: ProFeature[] = [
 		icon: HiDevicePhoneMobile,
 		iconColor: "text-red-500",
 		gradientColors: ["#7f1d1d", "#991b1b", "#450a0a", "#1a1a2e"],
+	},
+	{
+		id: "cloud-workspaces",
+		title: msg({
+			message: "Cloud Workspaces",
+		}),
+		description: msg({
+			message:
+				"Start agents in cloud workspaces that keep running when your laptop is closed. Included in the Team and Ultra plans.",
+		}),
+		icon: HiOutlineCloud,
+		iconColor: "text-sky-500",
+		gradientColors: ["#0369a1", "#075985", "#0c4a6e", "#1a1a2e"],
+		plan: "team",
 	},
 ];

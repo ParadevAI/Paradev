@@ -1,3 +1,4 @@
+import PostHog
 import SwiftUI
 
 /// Metrics read off the design reference frames, converted from the 921-wide
@@ -425,6 +426,7 @@ struct ComposerRootView: View {
         grabber
         if !model.headerChips.isEmpty {
           headerRow
+            .postHogMask()
             .transition(.composerContent)
         }
         if !model.attachments.isEmpty {
@@ -433,12 +435,14 @@ struct ComposerRootView: View {
             onRemove: { model.onRemoveAttachment?($0) },
             onOpen: open
           )
+          .postHogMask()
           // Frame 6 leaves air between the strip and the first line of text;
           // without this the thumbnail sits right on the placeholder.
           .padding(.bottom, ComposerMetrics.textInset)
           .transition(.composerContent)
         }
         editor
+          .postHogMask()
           .transition(.composerContent)
       }
       controlRow
@@ -726,6 +730,7 @@ struct ComposerRootView: View {
     // a smaller version of the translation this rewrite exists to remove.
     ZStack(alignment: .leading) {
       draftPreview
+        .postHogMask(model.hasDraft || model.isDictating)
         .blur(radius: isExpanded ? ComposerMetrics.swapBlur : 0)
         .opacity(isExpanded ? 0 : 1)
         .accessibilityHidden(isExpanded)

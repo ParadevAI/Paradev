@@ -8,6 +8,7 @@ import { initServerI18n } from "@/lib/i18n-server";
 import { api } from "@/trpc/server";
 import { ConsentForm } from "./components/ConsentForm";
 import { getRedirectTarget } from "./utils/getRedirectTarget";
+import { loadConsent } from "./utils/loadConsent";
 
 interface ConsentPageProps {
 	searchParams: Promise<Record<string, string>>;
@@ -16,20 +17,13 @@ interface ConsentPageProps {
 export default async function ConsentPage({ searchParams }: ConsentPageProps) {
 	const i18n = await initServerI18n();
 
-	const session = await auth.api.getSession({
-		headers: await headers(),
-	});
-
-	if (!session) {
-		// Defensive — middleware should have caught this.
-		return null;
-	}
-
-	const params = await searchParams;
+	const [requestHeaders, params] = await Promise.all([headers(), searchParams]);
 	const client_id = params.client_id;
 	const scope = params.scope;
+	const getSession = () => auth.api.getSession({ headers: requestHeaders });
 
 	if (!client_id) {
+		if (!(await getSession())) return null;
 		return (
 			<div className="relative flex min-h-screen flex-col">
 				<header className="container mx-auto px-6 py-6">
@@ -70,12 +64,22 @@ export default async function ConsentPage({ searchParams }: ConsentPageProps) {
 	const scopes = scope?.split(" ").filter(Boolean) ?? ["openid"];
 
 	const trpc = await api();
-	const userOrganizations = await trpc.user.myOrganizations.query();
-
-	const oauthApp = await db.query.oauthClients.findFirst({
-		where: (table, { eq }) => eq(table.clientId, client_id),
-		columns: { name: true, redirectUris: true },
+	const loaded = await loadConsent({
+		getSession,
+		listOrganizations: () => trpc.user.myOrganizations.query(),
+		findClient: () =>
+			db.query.oauthClients.findFirst({
+				where: (table, { eq }) => eq(table.clientId, client_id),
+				columns: { name: true, redirectUris: true },
+			}),
 	});
+	// Defensive — middleware should have caught this.
+	if (!loaded) return null;
+	const {
+		session,
+		organizations: userOrganizations,
+		client: oauthApp,
+	} = loaded;
 	const redirect = getRedirectTarget(
 		params.redirect_uri,
 		oauthApp?.redirectUris ?? [],

@@ -1,0 +1,137 @@
+---
+title: "合上笔记本后让编码智能体继续运行的云端工作区（2026）"
+description: "哪些工具能在云端工作区中运行编码智能体，让它们在你合上笔记本后继续工作，又有哪些工具允许你使用自己的 Claude Code 和 Codex 订阅。对比 Paradev 云端工作区、Claude Code 云端会话、Codex Cloud 和 Cursor Cloud Agents。"
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "roundup"
+competitors:
+  - claude-code
+  - codex
+  - cursor
+keywords:
+  - keep coding agents running after closing laptop
+  - cloud workspaces for coding agents
+  - run claude code in the cloud
+  - run codex in the cloud
+  - claude code and codex cloud workspace
+  - coding agents laptop closed
+  - cloud coding agents own subscription
+  - cloud dev environment for coding agents
+---
+
+要让编码智能体在你合上笔记本后继续工作，就把它们放在云端工作区中运行：云端工作区是一台位于云端的机器，存放仓库并运行智能体进程。[Paradev](https://paradev.com) 云端工作区在同一个应用中为 Claude Code 和 Codex 提供这种能力。每个工作区都运行在各自的云端沙箱中，智能体使用你自己的登录凭据，你可以在桌面端、iPhone、iPad 或 Android 上打开工作区。主要的替代方案有 Claude Code 云端会话、Codex Cloud 和 Cursor Cloud Agents。它们各自只运行一家厂商的智能体。
+
+本指南围绕这个问题的两个关键点比较这四种方案：合上笔记本后智能体是否还在工作，以及你能否继续使用 Claude Code 和 Codex。本文由 Paradev 发布。其他工具的信息来自其官方文档，查阅日期为 2026 年 12 月 7 日。
+
+---
+
+## 哪些工具能在云端工作区中运行编码智能体，让它们在我合上笔记本后继续工作？
+
+Paradev 云端工作区、Claude Code 云端会话、Codex Cloud 和 Cursor Cloud Agents 都在云端机器上运行智能体，所以合上笔记本不会中断工作。它们的区别在于运行的是哪个智能体，以及运行用量计入哪里。
+
+| | **Paradev 云端工作区** | **Claude Code 云端会话** | **Codex Cloud** | **Cursor Cloud Agents** |
+| --- | --- | --- | --- | --- |
+| **合上笔记本后继续工作** | 是 | 是 | 是 | 是 |
+| **智能体** | 你已登录的智能体，例如 Claude Code 和 Codex | Claude Code | Codex | Cursor 的智能体，使用 Cursor 选定的一组模型 |
+| **使用你的订阅** | 你自己的智能体登录凭据，在 **设置 → 智能体** 中配置 | 计入你 Claude 计划的用量限制 | 计入你常规的 Codex 用量限制 | 按所选模型的费率计费 |
+| **运行位置** | 每个工作区一个云端沙箱 | 默认在 Anthropic 管理的虚拟机上 | OpenAI 管理的计算机 | 云端的隔离虚拟机 |
+| **计划** | Paradev Team 或 Ultra | Pro、Max、Ultra 和 Team，以及部分 Enterprise 席位 | 符合条件的 Plus、Pro、Business、Enterprise、Healthcare 和 Education 账户 | Premium 及更高计划、Teams、Enterprise 或旧版付费计划 |
+| **打开方式** | 桌面端、iPhone、iPad、Android | 浏览器、Claude 移动端和桌面端应用、终端 | 网页、桌面应用、移动端、Codex CLI、Slack | 网页、桌面端、iOS 应用、Slack、GitHub、Linear、API |
+
+来源：Paradev 的[云端工作区文档](https://docs.paradev.com/cloud-workspaces)、Anthropic 的 [Claude Code 云端文档](https://code.claude.com/docs/en/claude-code-on-the-web)、OpenAI 的 [Codex Cloud 文档](https://learn.chatgpt.com/docs/cloud)和[计划说明文章](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)，以及 Cursor 的 [Cloud Agents 文档](https://docs.grok.com/build/agents-window/cloud-agent)。
+
+## 为什么合上笔记本后智能体会停下来？
+
+编码智能体是机器上的一个进程。机器休眠时，进程会暂停，机器唤醒后再继续。Paradev 自己的文档对在你电脑上运行的智能体也是这样描述的：和其他进程一样，电脑休眠时它们会暂停。
+
+因此，无论用哪个工具，解决办法都一样：把智能体、仓库和终端放在一台始终保持唤醒的机器上，笔记本只用来发送提示和审查结果。云端工作区就是这样一台替你运行的机器。如果你更想自己掌控机器，请参阅[如何在远程机器上运行编码智能体](/compare/run-coding-agents-on-remote-machine)或[如何在你自己云账户的服务器上运行](/compare/run-coding-agents-in-your-own-cloud-account)。
+
+## 能在云端工作区中使用我自己的 Claude Code 和 Codex 订阅吗？
+
+在 Paradev 中可以。你只需在 **设置 → 智能体** 中登录一次智能体，云端工作区就会使用这些登录凭据。Paradev 中的每个智能体都使用你自己的订阅或 API 密钥运行。
+
+凭据如何进入沙箱很重要：
+
+- **不会将任何 API 密钥或令牌复制到沙箱中。** 智能体和 `gh` 看到的是占位符，Paradev 会在出站请求中添加真实凭据。
+- **云端工作区会忽略密钥变量。** 即使你在环境中设置了 `ANTHROPIC_API_KEY`、`ANTHROPIC_AUTH_TOKEN`、`CLAUDE_CODE_OAUTH_TOKEN`、`OPENAI_API_KEY`、`GH_TOKEN` 和 `GITHUB_TOKEN`，云端工作区也会忽略它们。智能体使用你的登录凭据，GitHub 访问权限来自你已连接的 GitHub 账户。
+
+厂商自己的云端也使用你的订阅，但各自只用于自家的智能体。Claude Code 云端会话计入你 Claude 计划的用量限制，云端虚拟机不另外收费。Codex Cloud 的用量计入你常规的 Codex 用量限制，标准云端环境在发布时不另收虚拟机费用。如果你只用这两个智能体中的一个，那么它的厂商云端可能就够用了。如果两个都用，你要么维护两套云端和两套环境配置，要么使用一个由两个智能体共享的 Paradev 环境。
+
+## 如何启动 Paradev 云端工作区？
+
+首先需要准备三样东西：Team 或 Ultra 计划；在 **集成** 中连接 GitHub，并授予 Paradev GitHub App 访问每个仓库的权限；在 **设置 → 智能体** 中登录你的智能体。
+
+1. **创建环境。** 打开 **设置 → 环境**，然后点击 **新建环境**。一个环境包含 1 到 20 个 GitHub 仓库、要设置的变量以及区域。只需配置一次，之后就能从它启动任意数量的工作区。
+2. **启动工作区。** 按 **⌘N**，在设备选择器中选择 **云端**，然后选择项目、基础分支、环境和机器规格。Paradev 会从基础分支创建一个新的工作分支。
+3. **写好提示并开始。** 现在你可以合上笔记本了。
+
+在 CLI 中，只需一条命令即可完成同样的操作：
+
+```bash
+paradev workspaces create --machine-size large \
+  --agent claude --prompt "Fix the login redirect"
+```
+
+机器规格有“小”（2 vCPU，4 GB）、“中”（4 vCPU，8 GB，默认）和“大”（8 vCPU，16 GB），每种都带 64 GB 磁盘。另有两种更大的规格可按需申请。文档给出了一个经验法则：如果项目在 8 GB 内存的笔记本上运行良好，就选“中”。
+
+要让后续工作区跳过设置步骤，可以先完整配置好一个工作区，然后在侧边栏中右键点击它，选择 **保存为环境**。从该环境创建的新工作区会从这个快照启动。
+
+## 没人查看时，云端工作区会怎样？
+
+如果大约一小时内既没有人查看，也没有智能体在工作，Paradev 云端工作区就会停止。两个条件必须同时满足，因此仍有智能体在工作的工作区不会因空闲而停止。Paradev 会将其文件保留 30 天，再次打开即可恢复。
+
+- **主动休眠。** `paradev workspaces sleep <id>` 会立即停止一个工作区。智能体可以把它作为最后一步来运行。
+- **用量。** Paradev 以 GB 小时计量云端用量：即机器内存乘以运行时长。已停止或休眠的工作区不消耗 GB 小时。
+- **限额。** 正在运行的工作区达到组织的云端用量限额后，约 10 分钟后会停止。**设置 → 账单** 会显示本周期已使用的 GB 小时。
+
+其他云端各有规则。Anthropic 的文档说明，Claude Code 云端会话会在一段时间无活动后停止，其虚拟机会被回收。在环境过期之前，你仍可回答该会话提出的问题。请查阅各厂商的文档了解当前限制。
+
+## 什么情况下厂商自己的云端更合适？
+
+每家厂商的云端都内置在其自家应用中，如果只用一个智能体，就不需要额外的产品。
+
+- **Claude Code 云端会话。** 可以从 claude.ai/code、Claude 移动应用、桌面应用启动，也可以在终端中用 `claude --cloud` 启动。`claude --teleport` 可以把云端会话拉到你的终端中。在 Anthropic 托管环境中克隆仓库和创建拉取请求都需要 GitHub，`claude --cloud` 还需要登录 claude.ai 账户。
+- **Codex Cloud。** 你的电脑休眠时，任务也能继续运行。任务可以使用你已连接的 GitHub 或 GitLab 账户中可访问的任意仓库。Free 和 Go 计划不包含该功能。
+- **Cursor Cloud Agents。** 不需要你的本地机器保持在线，队友可以通过 Slack、Linear 或 GitHub 引导同一个智能体。Free 和 Plus 计划不包含该功能。
+
+Paradev 的取舍也很明确。云端工作区需要 Team 或 Ultra 计划，并通过 GitHub 克隆仓库。作为回报，一个环境可以服务多个智能体，而且云端工作区与你笔记本上和自有主机上的工作区位于同一个应用中。
+
+## 我应该选哪个？
+
+- **你同时使用 Claude Code 和 Codex，并希望在一个地方管理它们：** Paradev 云端工作区。
+- **你只使用 Claude Code：** Claude Code 云端会话。Pro、Max、Ultra 和 Team 计划包含该功能。
+- **你只在符合条件的 ChatGPT 计划上使用 Codex：** Codex Cloud。
+- **你的团队已经在用 Cursor：** Cursor Cloud Agents。
+- **你的仓库必须保留在自己的云账户中：** 不要选厂商云端。使用[自带云端](https://docs.paradev.com/bring-your-own-cloud)或其他自托管方案。请参阅[在你自己的云账户中运行编码智能体](/compare/run-coding-agents-in-your-own-cloud-account)。
+
+关于在笔记本、共享主机和云端之间如何选择，请参阅[在哪里运行编码智能体](/compare/where-to-run-coding-agents)。
+
+## 常见问题
+
+### 合上笔记本后，编码智能体还会继续运行吗？
+
+如果它们在笔记本上运行，就不会。笔记本休眠时它们会暂停，唤醒后再继续。云端工作区中的智能体会继续工作，因为进程运行在云端机器上，而不是你的笔记本上。
+
+### 有没有一个云端工作区工具能同时运行 Claude Code 和 Codex？
+
+有。Paradev 云端工作区使用你在 **设置 → 智能体** 中配置的智能体登录凭据，所以 Claude Code 和 Codex 都能在其中运行。Claude Code 云端会话运行 Claude Code，Codex Cloud 运行 Codex。
+
+### 在 Paradev 云端工作区中运行 Claude Code 或 Codex 需要 API 密钥吗？
+
+不需要。云端工作区使用你的智能体登录凭据，并会忽略环境中设置的 `ANTHROPIC_API_KEY` 和 `OPENAI_API_KEY`。不会将任何密钥或令牌复制到沙箱中。
+
+### 哪个 Paradev 计划包含云端工作区？
+
+Team 和 Ultra。用量计入组织的云端用量限额，以 GB 小时计量。请参阅[定价](/pricing)。
+
+### 能用手机查看云端智能体吗？
+
+可以。你可以在 iPhone、iPad 或 Android 上打开 Paradev 云端工作区，无需连接自己的电脑。iPhone 和 iPad 应用需要 iOS 26 或 iPadOS 26 及更高版本。请参阅[移动端 Paradev](/mobile)。
+
+### 云端工作区停止后，我的文件会怎样？
+
+因空闲而停止后，Paradev 会将文件保留 30 天，再次打开工作区即可恢复。已归档的工作区可在 7 天内连同磁盘一起取消归档。之后沙箱会被删除。
+
+### 能在自己的服务器上运行智能体，而不是用厂商的云端吗？
+
+可以。Paradev 的自带云端会在你自己云账户中的 Linux 服务器上运行主机，需要付费计划。请参阅[在你自己的云账户中运行编码智能体](/compare/run-coding-agents-in-your-own-cloud-account)。

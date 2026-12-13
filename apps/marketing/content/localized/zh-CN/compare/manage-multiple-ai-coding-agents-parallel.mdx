@@ -1,0 +1,164 @@
+---
+title: "如何并行运行和管理多个 AI 编码智能体"
+description: "借助 Git 工作树和持久终端同时运行多个 AI 编码智能体：为每个任务建立独立工作区，编排多个会话，并在切换任务时不丢失上下文。"
+date: 2026-10-14
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - conductor
+  - orca
+  - herdr
+keywords:
+  - manage multiple ai coding agents
+  - run multiple coding agents in parallel
+  - parallel ai coding agents
+  - multiple claude code and codex sessions
+  - coding agent orchestration
+  - git worktrees coding agents
+  - run coding agents remotely
+  - scheduled coding agents
+---
+
+运行一个编码智能体很简单。但在同一个仓库里同时运行四个，大多数配置就会出问题：智能体互相覆盖对方的文件，终端越开越多，也很难分清哪个智能体正在等你回复。本指南介绍一套让并行智能体保持可控的工作流，分为三部分：
+
+1. 为每个任务建立独立的工作区
+2. 编排智能体会话
+3. 管理上下文并在任务之间切换
+
+它适用于任意 CLI 智能体：Claude Code、Codex、Cursor 的智能体、Antigravity CLI、OpenCode 等。每一步都会给出手动做法，以及在 [Paradev](/) 中的做法。Paradev 是一款开源（MIT）桌面工作区，用于并行运行 CLI 编码智能体。
+
+---
+
+## 1. 用 Git 工作树建立独立工作区
+
+每个任务都需要自己的工作目录。否则两个智能体会编辑同一批文件，它们的差异混在一起，一个智能体构建失败也会干扰另一个。
+
+**Git 工作树**为每个任务提供同一仓库的独立检出，各有自己的分支，并共享同一份 Git 历史。它比完整克隆更轻量，也能让每个任务的差异保持独立。
+
+**手动操作**：
+
+```bash
+git worktree add ../app-auth -b feat/auth
+git worktree add ../app-search -b feat/search
+```
+
+新的工作树不包含被忽略的文件，例如 `node_modules` 或 `.env`，因此每个工作树都需要一个设置步骤，例如安装依赖，并从主检出中复制环境文件。
+
+**在 Paradev 中**：按 **⌘N** 创建工作区。每个新的基于本地分支的工作区都有自己的工作树、分支和持久终端。`.paradev/config.json` 中的 `setup` 命令会在每个新工作区中自动运行；使用 `$SUPERSET_ROOT_PATH` 从主检出中复制文件：
+
+```json
+{ "setup": ["bun install", "cp \"$SUPERSET_ROOT_PATH/.env\" .env"] }
+```
+
+工作树能隔离文件，但不能对进程进行沙箱隔离，也不能防止合并冲突。两个智能体仍可能争用同一个端口或数据库，两个分支在合并时也可能冲突。如果任务需要运行开发服务器，请为它分配单独的端口，并让各任务彼此独立。
+
+请参阅[用于 AI 编码智能体的 Git 工作树](/compare/git-worktrees-for-ai-agents)和[如何隔离并行编码智能体](/compare/isolate-parallel-coding-agents)。
+
+## 2. 编排多个智能体会话
+
+准备好独立的工作树后，在每个工作区中启动一个智能体。划定每个任务的范围，使其可以单独审查：一个功能、一个缺陷或一次重构，并有明确的方法检查是否完成。
+
+**手动操作**：在每个工作树中打开一个终端并在其中启动智能体。用 tmux 或终端标签页让它们保持运行，并逐个检查。
+
+**在 Paradev 中**：
+
+- **在每个工作区启动任意智能体**。Claude Code、Codex、Cursor 的智能体、Antigravity CLI、Copilot CLI、Amp、OpenCode 等都是内置智能体；其他任何 CLI 智能体都可以作为自定义命令添加。每个智能体都使用你自己的订阅或 API 密钥，Paradev 不代理模型调用。Paradev 在真实终端中启动智能体的真实 CLI，因此智能体自己的命令依然可用，例如 Claude Code 的 `/remote-control` 和 `/schedule`，或 Codex 的 `/review`。
+- **在同一仓库中混用智能体**。把一个任务交给 Claude Code，另一个交给 Codex；或者把同一个任务同时交给两者，保留更好的结果。请参阅[如何并排比较编码智能体](/compare/compare-coding-agents-side-by-side)。
+- **从应用外部启动工作**。CLI 用一条命令即可创建工作区并带提示启动智能体（`paradev ws create --agent claude --prompt "..."`），MCP 服务器则让其他智能体也能这样做。定时[自动化](https://docs.paradev.com/automations)会在你选择的主机上运行智能体。
+- **在多台机器上运行**。远程访问可以将一台 macOS 或 Linux 机器添加为主机，因此在笔记本电脑休眠时，长时间运行的智能体仍会继续工作。请参阅[在哪里运行编码智能体](/compare/where-to-run-coding-agents)。
+
+## 3. 管理上下文与任务切换
+
+并行智能体的代价是注意力：你需要知道哪个智能体在等你，并在重新接手任务时不必重新梳理它之前在做什么。
+
+**手动操作**：用分支名命名终端标签页，做好笔记，并逐个检查终端里的提示。终端关闭时，智能体会话也随之结束。
+
+**在 Paradev 中**：
+
+- **一眼看清状态**。侧边栏会显示哪些智能体正在工作、需要输入或已完成；当某个智能体需要你时，你会收到通知。工作区看板按状态将每个工作区分到不同列中：空闲、工作中、需要处理、已完成 · 未读、审查中、已合并和已删除。
+- **切换任务，而不是切换标签页**。每个工作区都有自己的终端、差异和浏览器预览，因此在任务之间切换就是在工作区之间切换。
+- **让会话持续运行**。终端运行在后台守护进程中，因此关闭或更新应用时智能体仍会继续运行，重新连接后还能看到之前的滚动记录。请参阅[让智能体保持运行](https://docs.paradev.com/keep-agents-running)。
+- **恢复与交接**。受支持的智能体在重启后可以恢复会话；某个智能体卡住时，你也可以换另一个智能体继续这个会话。
+- **单独审查每个任务**。更改窗格显示工作区的差异，并可提交、推送和创建拉取请求。拉取请求视图显示 CI 检查，并将行内评论发回给智能体。
+- **离开工位也能查看进度**。[iPhone、iPad 和 Android 应用](/mobile)会显示在你的主机上运行的智能体，因此你可以在手机上回复智能体或审查差异。
+
+## 如何在远程机器或云端工作区中运行智能体？
+
+当任务运行时间超过你待在电脑前的时间时，就把智能体从笔记本电脑上移走。笔记本电脑休眠时，上面的智能体会暂停；而运行在常开机器上的智能体会继续工作。
+
+- **你自己的机器**。在 Mac mini 或 Linux 服务器上开启远程访问，将其添加为主机，然后在创建工作区时在设备选择器中选中它。远程访问需要 Pro。请参阅[如何在远程机器上运行编码智能体](/compare/run-coding-agents-on-remote-machine)。
+- **云端工作区**。Paradev 在其自有的云端沙箱中运行工作区，并使用你自己的智能体登录。它需要 Team 或 Ultra 计划，并连接 GitHub。请参阅[让编码智能体持续运行的云端工作区](/compare/keep-coding-agents-running-in-cloud-workspaces)。
+
+## 如何在手机上查看智能体并回复？
+
+使用适用于 iPhone、iPad 或 Android 的 Paradev 应用。它打开的工作区与电脑上的相同：每个工作区上的圆点会标出需要权限、运行失败或已完成的智能体，你可以回复它、启动新的智能体，或审查它的差异。你需要 Pro，Apple 设备需要 iOS 26 或 iPadOS 26 或更高版本，还需要一台保持在线的主机或一个云端工作区。请参阅[如何通过 iPhone 监控编码智能体](/compare/monitor-coding-agents-from-iphone)和[编码智能体移动应用对比](/compare/coding-agent-mobile-apps)。
+
+## 如何按计划运行智能体？
+
+创建一个自动化。它会按计划运行智能体会话，例如工作日上午 9:00，或在收到来自 GitHub、Slack、Linear 或 Sentry 的事件时运行。你可以选择智能体和设备：一台主机或一个云端工作区。每次运行都会生成一个工作区，你或队友可以打开、审查并继续处理；运行历史标签页会记录每一次运行。自动化需要 Pro 或 Enterprise 订阅；Team 和 Ultra 包含 Pro 的全部功能。以主机为目标时，该主机在运行触发时必须在线；以云端为目标时，会在新的云端工作区或你选择的现有云端工作区中运行。请参阅[定时编码智能体](/compare/scheduled-coding-agents)。
+
+## 一套经得起考验的工作流
+
+1. 挑选两到四个涉及代码不同部分的任务。
+2. 每个任务创建一个工作区，并自动运行设置步骤。
+3. 在每个工作区中启动一个智能体，使用范围明确的提示和验收检查。
+4. 去做别的事；智能体提问时再回复。
+5. 单独审查每份差异，然后在合并前测试合并后的整体结果。
+6. 每个分支合并后，删除对应的工作区。
+
+只有在审查跟得上时才增加智能体。瓶颈通常是审查所需的时间，而不是你能启动多少个智能体。
+
+## 我主要把 VS Code 当作 Claude Code 的终端来用。有没有更适合管理多个编码智能体会话的工作区？
+
+有，前提是你的大部分时间都花在智能体终端上，而不是编辑器里。专为智能体打造的工作区会为每个会话提供独立的工作树，显示哪个智能体需要你，并把差异放在终端旁边。需要完整编辑器时，你仍然可以使用 VS Code。
+
+在 Paradev 中，每个任务都是一个工作区，拥有自己的终端、更改窗格和浏览器预览，侧边栏会显示哪些智能体正在工作或等待输入。按 **⌘O** 可在默认编辑器中打开当前工作区，例如 VS Code、Cursor、Zed 或 JetBrains IDE。请参阅 [IDE 集成](https://docs.paradev.com/use-with-ide)。
+
+## 其他用于并行智能体的工具
+
+- **Conductor**：一款 Mac 应用，提供云端工作区，支持 Claude Code、Codex、Cursor、OpenCode 和其他智能体。它于 2026 年 11 月加入 Meta，其[更新日志](https://www.conductor.build/changelog)表示不会停止服务。要迁移到 Paradev，请参阅 [Mac 应用](https://docs.paradev.com/migrate-from-conductor)和 [Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) 的迁移指南。
+- **Orca**：一个免费、开源的环境，支持 macOS、Windows 和 Linux
+- **Herdr**：一个终端运行时，客户端断开连接后智能体仍会继续运行
+- **自己动手**：Git 工作树加 tmux，可在任何地方使用，但设置、状态跟踪和审查都要你自己处理
+
+请参阅 [Paradev、Orca 与 Conductor 对比](/compare/superset-vs-orca-vs-conductor)和[最佳智能体开发环境](/compare/best-agent-development-environment)。
+
+## 常见问题
+
+### 我可以并行运行多少个 AI 编码智能体？
+
+取决于你的机器、计划的限额和你的审查时间。每个智能体都会消耗 token，因此并行运行会成倍增加用量。大多数开发者发现两到五个相互独立的任务比较容易管理；超过这个数量，审查就会成为瓶颈。
+
+### 并行运行智能体一定要用 Git 工作树吗？
+
+你需要某种形式的隔离。在单台机器上，工作树是最轻量的选择：文件和分支相互独立，同时共享一份历史。克隆、容器或云端沙箱也可以，只是设置成本更高。
+
+### 能否在同一个仓库中同时运行 Claude Code 和 Codex？
+
+可以。为它们各自分配一个工作树。在 Paradev 中，它们分别运行在各自的工作区中，你可以分别审查和合并它们的更改。
+
+### 我怎么知道哪个智能体需要我输入？
+
+使用能跟踪智能体状态的工作区。Paradev 的侧边栏和工作区页面会显示哪些智能体正在工作、等待输入或已完成，并在某个智能体需要你时发送通知。
+
+### 我可以继续使用现有的 Claude Code 和 Codex 订阅吗？
+
+可以。Paradev 使用你自己的登录或 API 密钥启动每个智能体自己的 CLI，并且不代理模型调用。智能体用量由其提供商计费，而不是由 Paradev 计费。
+
+### 有没有桌面应用可以并排运行 Claude Code 和 Codex，并提供可视化差异审查？
+
+有。Paradev 是一款 macOS 桌面应用，另有实验性的 Linux 版本。智能体也可以运行在远程访问主机上、通过[自带云端](https://docs.paradev.com/bring-your-own-cloud)运行在你自己的 Linux 服务器上，或运行在[云端工作区](https://docs.paradev.com/cloud-workspaces)中。每个智能体都运行在自己的工作区中，更改窗格会显示该工作区的差异，因此你可以单独审查每个智能体的工作。Conductor 和 Orca 是其他桌面选项。
+
+### 如何在多个仓库中查看哪些智能体需要输入？
+
+将每个仓库添加为一个项目。Paradev 侧边栏按项目对工作区分组，并标出正在工作、等待输入或已完成的智能体。工作区看板按状态显示所有项目中的每个工作区，并可按项目、智能体和设备筛选。
+
+### 五人团队在评估并行智能体时应关注什么？
+
+检查智能体在哪里运行（笔记本电脑、共享主机还是云端），每个任务如何获得自己的分支，以及每项更改在合并前如何由人来审查。请参阅[如何以团队方式审查编码智能体的工作](/compare/review-coding-agent-work-team)和 [Paradev、Orca 与 Conductor 对比](/compare/superset-vs-orca-vs-conductor)。
+
+### 有什么可以替代用于并行智能体的 tmux 方案？
+
+工作区工具保留了 tmux 提供的持久终端，并增加了每个任务一个工作树、智能体状态和差异审查。在 Paradev 中，终端运行在后台服务中，因此关闭应用后智能体仍会继续运行。Herdr 则保留以终端为主的工作流，客户端断开连接后智能体仍会继续运行。

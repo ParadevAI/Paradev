@@ -17,7 +17,7 @@ const PortForwardsContext = createContext<Map<string, PortForward> | null>(
 
 /** Mirrors the main process's port-forward list; one subscription per window. */
 export function PortForwardsProvider({ children }: { children: ReactNode }) {
-	const [forwards, setForwards] = useState<PortForward[]>([]);
+	const [forwards, setForwards] = useState<PortForward[] | null>(null);
 	// clientId ties this window's subscription lifetime to its wanted
 	// forwards in main: window closes -> subscription tears down -> released.
 	electronTrpc.portForwards.subscribe.useSubscription(
@@ -25,7 +25,7 @@ export function PortForwardsProvider({ children }: { children: ReactNode }) {
 		{ onData: setForwards },
 	);
 	const byId = useMemo(
-		() => new Map(forwards.map((f) => [f.id, f])),
+		() => new Map((forwards ?? []).map((f) => [f.id, f])),
 		[forwards],
 	);
 	return (
@@ -35,31 +35,19 @@ export function PortForwardsProvider({ children }: { children: ReactNode }) {
 	);
 }
 
-/** Finds the forward for any sidebar port, or null when none runs for it. */
-export function usePortForwardLookup(): (
-	port: Pick<
-		DashboardSidebarPort,
-		"hostType" | "hostUrl" | "workspaceId" | "port"
-	>,
-) => PortForward | null {
-	const byId = useContext(PortForwardsContext);
-	return (port) => {
-		if (!byId || port.hostType === "local-device") return null;
-		return (
-			byId.get(
-				portForwardId({
-					hostUrl: port.hostUrl,
-					workspaceId: port.workspaceId,
-					remotePort: port.port,
-				}),
-			) ?? null
-		);
-	};
-}
-
 /** The forward for a sidebar port row, or null when none runs for it. */
 export function usePortForward(port: DashboardSidebarPort): PortForward | null {
-	return usePortForwardLookup()(port);
+	const byId = useContext(PortForwardsContext);
+	if (!byId || port.hostType === "local-device") return null;
+	return (
+		byId.get(
+			portForwardId({
+				hostUrl: port.hostUrl,
+				workspaceId: port.workspaceId,
+				remotePort: port.port,
+			}),
+		) ?? null
+	);
 }
 
 export function useExplicitForwards(workspaceId: string): PortForward[] {

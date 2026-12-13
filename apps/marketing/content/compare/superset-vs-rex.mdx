@@ -1,6 +1,6 @@
 ---
 title: "Paradev vs Rex (2026): Agent Workspace vs Terminal Multiplexer"
-description: "Compare Paradev and Rex from Superlogical for running coding agents: persistent sessions, remote access, agents that drive the app, cloud workspaces, team sharing, platforms, and price."
+description: "Paradev vs Rex: a terminal multiplexer that keeps agent sessions alive vs a workspace with diffs, PRs, and cloud workspaces."
 date: 2026-11-10
 lastUpdated: 2026-11-10
 type: "1v1"
@@ -83,7 +83,7 @@ Rex has no cloud offering. Its remote story is your own server on your own tailn
 
 Rex has an answer already, at the level of the server rather than the session. Its [server modes](https://www.superlogical.com/rex/docs/linux/server-modes) are personal (just you, your account), shared ("a few people you trust with one account", running as `rex`), and login (several people, each as themselves, each on their own account). On a shared server, in Superlogical's words, "Anyone in the group can see and type into every session on it," and "access to the shared server is access to the `rex` account", so the docs tell you to add only people you would trust with that account. A login server keeps people on separate accounts, and therefore separate sessions. Picking one teammate to let into one session is the part Rex's homepage still describes in the future tense.
 
-In Paradev, a cloud workspace can be shared with anyone in your organization or only with the people you invite, and full access lets a teammate open the terminals and prompt the agents that are running there. From a shell, `superset workspaces share add ws_a --user ann@example.com` or `--team` does the same, and `superset workspaces share list` shows the owner, the visibility, and who it reached. [Automations](https://docs.paradev.com/automations) start agents on a schedule or an event, and the run becomes a live workspace you or a teammate can open and continue. For discussion rather than code, an agent publishes a [Page](https://docs.paradev.com/pages), teammates pin comments to it, and a watching agent publishes an updated version. More on the approaches in [multiplayer coding agents](/multiplayer-coding-agents).
+In Paradev, a cloud workspace can be shared with anyone in your organization or only with the people you invite, and full access lets a teammate open the terminals and prompt the agents that are running there. From a shell, `paradev workspaces share add ws_a --user ann@example.com` or `--team` does the same, and `paradev workspaces share list` shows the owner, the visibility, and who it reached. [Automations](https://docs.paradev.com/automations) start agents on a schedule or an event, and the run becomes a live workspace you or a teammate can open and continue. For discussion rather than code, an agent publishes a [Page](https://docs.paradev.com/pages), teammates pin comments to it, and a watching agent publishes an updated version. More on the approaches in [multiplayer coding agents](/multiplayer-coding-agents).
 
 ### Agents that drive the tool
 

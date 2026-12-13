@@ -4,6 +4,7 @@ import {
 	type McpContext,
 	resolveMcpContext,
 } from "@superset/mcp";
+import { pluginToolCallObserver } from "@superset/trpc/plugin-activation";
 import {
 	AmbiguousConnectionError,
 	AmbiguousPluginError,
@@ -159,7 +160,16 @@ async function handle(
 		if (req.method === "DELETE" && sessions) {
 			await endUpstreamSessions(target, sessions);
 		}
-		server = await buildPluginServer(target, { sessions });
+		server = await buildPluginServer(target, {
+			sessions,
+			observe: pluginToolCallObserver({
+				userId: ctx.userId,
+				organizationId: ctx.organizationId,
+				plugin: target.plugin,
+				marketplace,
+				caller: ctx.source,
+			}),
+		});
 	} catch (error) {
 		if (error instanceof PluginTargetError) {
 			return withRateLimitHeaders(

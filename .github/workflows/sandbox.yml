@@ -177,7 +177,7 @@ jobs:
     name: Production release
     # A merge that touches the image or the bundle releases it, and the nightly
     # run carries everything else: host-service and the CLI from main, the
-    # latest claude, codex and Chrome, and the image's apt packages.
+    # latest claude, codex and Chrome. The OS packages move only with a base bump (image.ts).
     if: |
       github.ref == 'refs/heads/main' && (
         github.event_name == 'push' ||

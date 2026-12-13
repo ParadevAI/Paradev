@@ -4,7 +4,7 @@ export const TIMED_OUT_EXIT_CODE = 124;
 const TAIL_LINES = 40;
 const RUNNING = "running";
 
-function quote(value: string): string {
+export function quote(value: string): string {
 	return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
@@ -23,13 +23,14 @@ export function detachedCommandScript(args: {
 	dir: string;
 	script: string;
 	timeoutSeconds: number;
+	runAs?: string;
 }): string {
 	const dir = quote(args.dir);
 	const seconds = Math.max(1, Math.floor(args.timeoutSeconds));
 	return [
 		`mkdir -p "$(dirname ${dir})"`,
 		`mkdir ${dir} 2>/dev/null || exit 0`,
-		`timeout -k 10 ${seconds} bash -lc ${quote(args.script)} > ${dir}/output 2>&1`,
+		`timeout -k 10 ${seconds} ${args.runAs ?? ""}bash -lc ${quote(args.script)} > ${dir}/output 2>&1`,
 		`echo $? > ${dir}/exit.tmp`,
 		`mv ${dir}/exit.tmp ${dir}/exit`,
 	].join("\n");

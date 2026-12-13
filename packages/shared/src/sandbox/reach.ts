@@ -2,6 +2,9 @@ import { isGrantFresh, type SandboxAccess, type SandboxGrant } from "./access";
 
 export const SANDBOX_STOPPED_STATUS = 410;
 
+/** The gate's answer for a box still being made past its hold. Only a ticket without a target gets it. */
+export const SANDBOX_PROVISIONING_STATUS = 425;
+
 const PROBE_TIMEOUT_MS = 5_000;
 
 export type SandboxHostState = "serving" | "stopped" | "unreachable";

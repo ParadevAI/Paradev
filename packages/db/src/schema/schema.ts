@@ -15,6 +15,7 @@ import {
 	pgTable,
 	primaryKey,
 	real,
+	smallint,
 	text,
 	timestamp,
 	unique,
@@ -914,6 +915,7 @@ export const environments = pgTable(
 		region: text().notNull().default("sfo1"),
 		/** The sandbox bundle every workspace of this environment boots on: the newest `sandbox_bundles` row at create, moved by every release. */
 		bundleSha: text("bundle_sha").notNull(),
+		version: smallint().notNull().default(1),
 		/**
 		 * The repository a workspace opens on. Its Paradev config is the one
 		 * the box runs. Null only after the repository is removed from GitHub.
@@ -1066,7 +1068,17 @@ export const environmentBuilds = pgTable(
 		primaryRepositoryId: uuid("primary_repository_id"),
 		commitSha: text("commit_sha"),
 		goldenRef: text("golden_ref"),
+		/** Vercel's name for the box that becomes the golden, set before it is created; a restarted build names its last box. */
+		providerSandboxId: text("provider_sandbox_id"),
+		/** Vercel session of each box the build made; the provider serves a deleted box's session only by this id. */
+		providerSessionIds: text("provider_session_ids")
+			.array()
+			.notNull()
+			.default([]),
+		workflowRunId: text("workflow_run_id"),
 		goldenDeletedAt: timestamp("golden_deleted_at", { withTimezone: true }),
+		templateDrive: text("template_drive"),
+		templateDeletedAt: timestamp("template_deleted_at", { withTimezone: true }),
 		error: text(),
 		startedAt: timestamp("started_at", { withTimezone: true })
 			.notNull()
@@ -1137,6 +1149,9 @@ export const cloudWorkspaces = pgTable(
 		}),
 		failureReason: cloudWorkspaceFailureReason("failure_reason"),
 		failedAt: timestamp("failed_at", { withTimezone: true }),
+		/** The workspace's own read-write drive; null on a workspace without one. */
+		workspaceDrive: text("drive_name"),
+		version: smallint().notNull().default(1),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
@@ -1910,6 +1925,11 @@ export const chatSessions = pgTable(
 		index("chat_sessions_org_idx").on(table.organizationId),
 		index("chat_sessions_created_by_idx").on(table.createdBy),
 		index("chat_sessions_last_active_idx").on(table.lastActiveAt),
+		index("chat_sessions_creator_workspace_active_idx").on(
+			table.createdBy,
+			table.v2WorkspaceId,
+			table.lastActiveAt.desc(),
+		),
 	],
 );
 
@@ -2581,6 +2601,8 @@ export const attachmentParentKind = pgEnum("attachment_parent_kind", [
 	"project_description",
 	// A file sent in a channel; the parent id is the channel_messages row's.
 	"channel_message",
+	// A file sent in a chat; the parent id is the chats.messages row's.
+	"chats_message",
 ]);
 
 /**

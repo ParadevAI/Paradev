@@ -7,7 +7,13 @@ const CATEGORY_SLUGS = new Set([
 	"multiplayer-coding-agents",
 	"parallel-coding-agents",
 ]);
-const LEGAL_SLUGS = new Set(["privacy", "security", "subprocessors", "terms"]);
+const LEGAL_SLUGS = new Set([
+	"dpa",
+	"privacy",
+	"security",
+	"subprocessors",
+	"terms",
+]);
 const STATIC_PAGE_SLUGS = new Set([
 	"enterprise",
 	"mcp-install",

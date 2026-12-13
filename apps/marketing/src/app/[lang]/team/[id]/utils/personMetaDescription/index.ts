@@ -1,0 +1,1 @@
+export { personMetaDescription } from "./personMetaDescription";

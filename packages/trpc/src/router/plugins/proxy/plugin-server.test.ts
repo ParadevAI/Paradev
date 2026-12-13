@@ -8,9 +8,14 @@ import {
 	CallToolRequestSchema,
 	type Tool,
 } from "@modelcontextprotocol/sdk/types.js";
+import { readPluginConnectRequest } from "@superset/shared/plugins/connect-request";
 import { at } from "../../../../test/at";
 import { memoryRedis, unreachableRedis } from "../../../../test/session-redis";
-import { buildPluginServer, endUpstreamSessions } from "./plugin-server";
+import {
+	buildPluginServer,
+	endUpstreamSessions,
+	type ObserveToolCall,
+} from "./plugin-server";
 import { type PluginTarget, PluginTargetError } from "./resolve-target";
 import {
 	type ResumableSession,
@@ -43,6 +48,7 @@ function hostedTarget(connectionId: string, calls: Call[]): PluginTarget {
 	return {
 		kind: "first-party",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: "1.0.0",
 		connectionId,
 		secrets: {
@@ -65,9 +71,13 @@ function expiredTarget(): PluginTarget {
 	return {
 		kind: "needs-auth",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: "1.0.0",
 		connector: "google",
+		connectorLabel: "Google",
 		connectUrl: "https://api.superset.test/api/connectors/google/connect",
+		cause: "expired",
+		account: { connectionId: "conn-maya", accountLabel: "maya@acme.dev" },
 		reason: "the token expired",
 	};
 }
@@ -76,9 +86,11 @@ async function connect(
 	target: PluginTarget,
 	rejected: string[] = [],
 	sessions?: UpstreamSessions,
+	observe?: ObserveToolCall,
 ) {
 	const server = await buildPluginServer(target, {
 		sessions,
+		observe,
 		recordRejection: async (connectionId) => {
 			rejected.push(connectionId);
 		},
@@ -110,6 +122,7 @@ function multiTarget(
 	return {
 		kind: "multi",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: `1.0.${++layoutsBuilt}`,
 		connector: "google",
 		connectorLabel: "Google",
@@ -394,6 +407,7 @@ describe("a vendor rejecting the credential mid-session", () => {
 		return {
 			kind: "first-party",
 			plugin: "gmail",
+			marketplace: "superset",
 			version: "1.0.0",
 			connectionId,
 			secrets: {
@@ -475,6 +489,106 @@ describe("a vendor rejecting the credential mid-session", () => {
 	});
 });
 
+describe("a plugin with no usable connection", () => {
+	test("authenticate returns a connect request the chat can render", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const { client, close } = await connect(
+			expiredTarget(),
+			[],
+			undefined,
+			(call) => observed.push(call),
+		);
+
+		try {
+			const result = await client.callTool({
+				name: "authenticate",
+				arguments: {},
+			});
+			expect(result.isError).toBe(true);
+			expect(JSON.stringify(result.content)).toContain(
+				"https://api.superset.test/api/connectors/google/connect",
+			);
+			expect(readPluginConnectRequest(result.structuredContent)).toEqual({
+				plugin: "gmail",
+				connector: "google",
+				connectorLabel: "Google",
+				connectUrl: "https://api.superset.test/api/connectors/google/connect",
+				reason: "expired",
+				accounts: [
+					{
+						connectionId: "conn-maya",
+						label: "maya@acme.dev",
+						connectUrl:
+							"https://api.superset.test/api/connectors/google/connect",
+					},
+				],
+			});
+			expect(observed).toEqual([
+				{
+					tool: "authenticate",
+					outcome: "needs_auth",
+					durationMs: expect.any(Number),
+				},
+			]);
+		} finally {
+			await close();
+		}
+	});
+});
+
+describe("a vendor tool with an output schema", () => {
+	test("an account to reconnect returns text the client accepts", async () => {
+		const observed: Parameters<ObserveToolCall>[0][] = [];
+		const typed: Tool = {
+			...TOOL,
+			outputSchema: {
+				type: "object",
+				properties: { id: { type: "string" } },
+				required: ["id"],
+			},
+		};
+		const { client, close } = await connect(
+			multiTarget(
+				async (id) =>
+					id === "id-personal" ? expiredTarget() : hostedTarget(id, []),
+				{
+					getTools: () => [typed],
+					credential: () => "",
+					callTool: async () => ({
+						content: [],
+						structuredContent: { id: "1" },
+					}),
+				} as never,
+			),
+			[],
+			undefined,
+			(call) => observed.push(call),
+		);
+
+		try {
+			await client.listTools();
+			const result = await client.callTool({
+				name: "send_email",
+				arguments: { superset_account: "id-personal", body: "hi" },
+			});
+			expect(result.isError).toBe(true);
+			expect(result.structuredContent).toBeUndefined();
+			expect(JSON.stringify(result.content)).toContain(
+				"https://api.superset.test/api/connectors/google/connect",
+			);
+			expect(observed).toEqual([
+				{
+					tool: "send_email",
+					outcome: "needs_auth",
+					durationMs: expect.any(Number),
+				},
+			]);
+		} finally {
+			await close();
+		}
+	});
+});
+
 describe("review regressions", () => {
 	test("every account expired lists the authenticate tool with each reconnect link", async () => {
 		const { client, close } = await connect(
@@ -493,6 +607,9 @@ describe("review regressions", () => {
 			expect(JSON.stringify(result.content)).toContain(
 				"https://api.superset.test/api/connectors/google/connect",
 			);
+			expect(
+				readPluginConnectRequest(result.structuredContent)?.accounts,
+			).toHaveLength(ACCOUNTS.length);
 		} finally {
 			await close();
 		}
@@ -703,6 +820,7 @@ describe("a vendor that keeps state per MCP session", () => {
 	const remote: PluginTarget = {
 		kind: "remote",
 		plugin: "posthog",
+		marketplace: "superset",
 		version: "1.0.0",
 		url: VENDOR_URL,
 		headers: {},

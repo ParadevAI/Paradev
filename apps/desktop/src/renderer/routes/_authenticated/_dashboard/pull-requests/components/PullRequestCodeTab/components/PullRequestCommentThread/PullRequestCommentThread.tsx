@@ -1,5 +1,6 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
 import { Button } from "@superset/ui/button";
 import {
@@ -225,7 +226,10 @@ export function PullRequestCommentThread({
 							onClick={() => onResolveChange(!isResolved)}
 						>
 							{isResolvePending && (
-								<LuLoaderCircle className="size-3 animate-spin" />
+								<SpinningIcon
+									icon={LuLoaderCircle}
+									className="size-3 animate-spin"
+								/>
 							)}
 							{isResolved ? (
 								<Trans>Unresolve</Trans>

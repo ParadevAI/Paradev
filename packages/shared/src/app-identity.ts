@@ -34,4 +34,5 @@ export const CANONICAL_URLS = {
 	API: "https://api.superset.sh",
 	APP: `https://app.${ROOT_DOMAIN}`,
 	DOCS: `https://docs.${ROOT_DOMAIN}`,
+	MCP: "https://api.paradev.com/mcp",
 } as const;

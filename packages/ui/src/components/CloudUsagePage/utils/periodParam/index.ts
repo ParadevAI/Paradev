@@ -1,1 +1,1 @@
-export { periodParam } from "./periodParam";
+export { parseRangeParam, periodParam, rangeParam } from "./periodParam";

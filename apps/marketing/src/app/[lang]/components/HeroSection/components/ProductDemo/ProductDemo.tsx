@@ -118,7 +118,7 @@ export function ProductDemo() {
 							className="pointer-events-none absolute -inset-x-[25%] -top-[30%] bottom-0"
 							style={{
 								background:
-									"radial-gradient(ellipse 42% 38% at 50% 22%, rgba(232,128,74,0.06), rgba(232,128,74,0.02) 55%, transparent 78%)",
+									"radial-gradient(ellipse 36% 30% at 50% 22%, rgba(232,128,74,0.025), rgba(232,128,74,0.008) 55%, transparent 75%)",
 							}}
 						/>
 						<div className="relative overflow-x-auto scrollbar-hide max-md:[mask-image:linear-gradient(to_right,black_88%,transparent)]">

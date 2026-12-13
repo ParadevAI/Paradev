@@ -57,7 +57,9 @@ export function SortableDestinationRow({
 					{...(isIconFilled ? {} : { strokeWidth: RAIL_ICON_STROKE_WIDTH })}
 				/>
 				{destination.label}
-				{destination.alertLabel && <RailAlertDot />}
+				{destination.alertLabel && (
+					<RailAlertDot className={destination.alertClassName} />
+				)}
 			</DropdownMenuItem>
 			<DropdownMenuItem
 				aria-label={pinLabel}

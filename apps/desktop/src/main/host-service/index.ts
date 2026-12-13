@@ -17,6 +17,7 @@ import {
 	LocalGitCredentialProvider,
 	PskHostAuthProvider,
 	resolveBrowserBridgeFromEnv,
+	startRouterAccountSync,
 	startTerminalReaper,
 	startVitalsLog,
 } from "@superset/host-service";
@@ -128,6 +129,10 @@ async function main(): Promise<void> {
 			},
 		});
 	disposeRef.current = dispose;
+	startRouterAccountSync({
+		apiAuth: authProvider,
+		organizationId: env.ORGANIZATION_ID,
+	});
 	recordUnfinishedChatsRef.current = recordUnfinishedChats;
 
 	const startedAt = Date.now();

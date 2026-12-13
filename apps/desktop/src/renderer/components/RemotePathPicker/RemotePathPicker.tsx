@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Breadcrumb,
 	BreadcrumbEllipsis,
@@ -246,7 +247,8 @@ export function RemotePathPicker({
 						})}
 						className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
 					>
-						<LuRefreshCw
+						<SpinningIcon
+							icon={LuRefreshCw}
 							className={cn("size-3.5", query.isFetching && "animate-spin")}
 						/>
 					</button>

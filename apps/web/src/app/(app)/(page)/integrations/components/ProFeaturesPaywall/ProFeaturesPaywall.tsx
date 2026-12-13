@@ -68,7 +68,7 @@ export function ProFeaturesPaywall({
 			onUpgrade={() => {
 				posthog.capture("paywall_upgrade_clicked", summary());
 				onClose();
-				router.push("/settings/billing");
+				router.push("/settings/billing/plans");
 			}}
 		/>
 	);

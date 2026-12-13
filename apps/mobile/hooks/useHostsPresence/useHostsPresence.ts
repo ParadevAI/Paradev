@@ -3,7 +3,7 @@ import {
 	parseHostRoutingKey,
 } from "@superset/shared/host-routing";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
 	getHostAuthToken,
 	getRelayUrl,
@@ -13,6 +13,10 @@ import {
 	getPresenceStatus,
 	type HostPresenceStatus,
 } from "./utils/getPresenceStatus";
+import {
+	hasFailedSinceSuccess,
+	presenceQueryOptions,
+} from "./utils/presenceQuery";
 import { withDeadline } from "./utils/withDeadline";
 
 export interface HostPresenceTarget {
@@ -82,29 +86,20 @@ export function useHostsPresence(targets: HostPresenceTarget[]): {
 
 	const enabled = routingKeys.length > 0 && relayUrl !== undefined;
 
-	const presenceKey = `${relayUrl}|${routingKeys.join(",")}`;
-	const { data, failureCount, dataUpdatedAt } = useQuery({
-		queryKey: ["hosts-presence", relayUrl, routingKeys.join(",")],
-		enabled,
-		refetchInterval: 30_000,
-		refetchOnWindowFocus: true,
-		queryFn: ({ signal }): Promise<Map<string, HostPresence>> =>
-			withDeadline(
-				(requestSignal) => loadPresence(relayUrl, routingKeys, requestSignal),
-				PRESENCE_DEADLINE_MS,
-				signal,
-			),
-	});
-
-	// react-query zeroes failureCount as each fetch starts, so reading it alone
-	// flips "unavailable" back to "pending" on every refetch and Try again.
-	const [failedKey, setFailedKey] = useState<string | null>(null);
-	useEffect(() => {
-		if (failureCount > 0) setFailedKey(presenceKey);
-	}, [failureCount, presenceKey]);
-	useEffect(() => {
-		if (dataUpdatedAt > 0) setFailedKey(null);
-	}, [dataUpdatedAt]);
+	const result = useQuery(
+		presenceQueryOptions({
+			relayUrl,
+			routingKeys,
+			enabled,
+			queryFn: ({ signal }) =>
+				withDeadline(
+					(requestSignal) => loadPresence(relayUrl, routingKeys, requestSignal),
+					PRESENCE_DEADLINE_MS,
+					signal,
+				),
+		}),
+	);
+	const data = result.data;
 
 	return {
 		presence: routingKeys.length > 0 ? (data ?? null) : null,
@@ -112,7 +107,7 @@ export function useHostsPresence(targets: HostPresenceTarget[]): {
 			hasTargets: routingKeys.length > 0,
 			hasData: data !== undefined,
 			canFetch: relayUrl !== undefined,
-			hasFailedSinceSuccess: failureCount > 0 || failedKey === presenceKey,
+			hasFailedSinceSuccess: hasFailedSinceSuccess(result),
 		}),
 	};
 }

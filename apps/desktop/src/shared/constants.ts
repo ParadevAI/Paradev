@@ -29,6 +29,9 @@ export const TITLE_BAR_OVERLAY_HEIGHT = 40;
 export const APP_PARTITION = "persist:superset";
 export const BROWSER_PARTITION = "persist:browser";
 
+/** Page-zoom bounds and step for a browser pane (1 = 100%). */
+export const BROWSER_ZOOM = Object.freeze({ min: 0.25, max: 5, step: 0.1 });
+
 export const NOTIFICATION_EVENTS = {
 	FOCUS_NOTIFICATION_SOURCE: "focus-v2-notification-source",
 	SETTINGS_EXTERNAL_CHANGE: "settings-external-change",

@@ -6,6 +6,7 @@ import { stub } from "../../../test/stub";
 import * as crypto from "../../router/plugins/crypto";
 import { redirectUriFor } from "./client-identity";
 import * as discovery from "./discovery";
+import { type ReleaseRefreshLock, refreshLock } from "./refresh-lock";
 
 // A refresh is a token-endpoint call plus what gets written back. A real
 // registry connector with a static client is used, so `resolveEndpoints` runs
@@ -22,6 +23,8 @@ let response: { status: number; ok: boolean; body: unknown } | null = null;
 let fetchError: Error | null = null;
 let tokenRequests: URLSearchParams[] = [];
 let oauthClients: Array<Record<string, unknown>> = [];
+let lockAnswers: Array<ReleaseRefreshLock | null> = [];
+let lockAttempts: string[] = [];
 
 let limits: number[] = [];
 let clientQueryParams: unknown[] = [];
@@ -110,6 +113,14 @@ stub(crypto, {
 	encryptOptional: (value: string | null) => Promise.resolve(value),
 });
 
+stub(refreshLock, {
+	acquire: (connectionId: string) => {
+		lockAttempts.push(connectionId);
+		const answer = lockAnswers.shift();
+		return Promise.resolve(answer === undefined ? () => {} : answer);
+	},
+});
+
 const {
 	ConnectorUnavailableError,
 	ensureFreshConnection,
@@ -165,6 +176,8 @@ beforeEach(() => {
 	fetchError = null;
 	tokenRequests = [];
 	oauthClients = [];
+	lockAnswers = [];
+	lockAttempts = [];
 	stored = connection();
 	globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
 		if (fetchError) throw fetchError;
@@ -221,6 +234,39 @@ describe("a fixed client's refresh", () => {
 
 		await ensureFreshConnection(connection());
 		expect(tokenRequests[0]?.has("resource")).toBe(false);
+	});
+});
+
+describe("a refresh another process already holds", () => {
+	test("waits for the holder and adopts its tokens without redeeming", async () => {
+		stored = connection({
+			accessToken: "new-access",
+			tokenExpiresAt: new Date(Date.now() + 3600_000),
+		});
+		let releases = 0;
+		lockAnswers = [
+			null,
+			() => {
+				releases++;
+			},
+		];
+
+		await expect(
+			ensureFreshConnection(connection(), { lockRetryMs: 1 }),
+		).resolves.toBe(stored);
+		expect(lockAttempts).toEqual(["conn-1", "conn-1"]);
+		expect(tokenRequests).toHaveLength(0);
+		expect(releases).toBe(1);
+	});
+
+	test("is unavailable, not redeemed twice, when the holder never finishes", async () => {
+		lockAnswers = Array.from({ length: 100 }, () => null);
+
+		await expect(
+			ensureFreshConnection(connection(), { lockRetryMs: 0 }),
+		).rejects.toBeInstanceOf(ConnectorUnavailableError);
+		expect(tokenRequests).toHaveLength(0);
+		expect(updates).toHaveLength(0);
 	});
 });
 

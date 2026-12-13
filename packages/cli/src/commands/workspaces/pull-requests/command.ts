@@ -1,6 +1,8 @@
-import { boolean, CLIError, positional, table } from "@superset/cli-framework";
+import { boolean, positional, table } from "@superset/cli-framework";
 import { readPublicEnv } from "@superset/shared/public-env";
+import { workspacesPullRequests } from "@superset/tools/operations/workspaces/pull-requests";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description:
@@ -29,14 +31,11 @@ export default command({
 			(options.all || options.archived
 				? undefined
 				: readPublicEnv("SANDBOX_WORKSPACE_ID"));
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-		const rows = await ctx.api.cloudWorkspace.pullRequests.query({
-			organizationId,
-			archived: options.archived ?? false,
-		});
-		return id ? rows.filter((row) => row.cloudWorkspaceId === id) : rows;
+		const { data } = await runOperation(
+			workspacesPullRequests,
+			{ id, archived: options.archived ?? undefined },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
+		return data;
 	},
 });

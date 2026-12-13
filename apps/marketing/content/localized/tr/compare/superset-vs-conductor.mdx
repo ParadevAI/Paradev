@@ -2,7 +2,7 @@
 title: "Paradev ve Conductor: yerel ajanlar, bulut çalışma alanları ve inceleme"
 description: "Paralel kodlama ajanları, yerel ve bulut çalışma alanları, inceleme, ekip iş birliği ve mobil erişim açısından Paradev ile Conductor'ı karşılaştırın."
 date: 2026-02-02
-lastUpdated: 2026-11-14
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - conductor
@@ -14,35 +14,35 @@ keywords:
   - conductor ve superset karşılaştırması
   - conductor kapanıyor
   - conductor'dan geçiş
+  - conductor meta
+  - ekipler için conductor
 ---
 
-Taşınmaya karar verirseniz geçiş seçenekleri için [Conductor'dan Paradev'e geçiş](/conductor) yazısına veya yerel uygulama için [Conductor'dan geçiş](https://docs.paradev.com/migrate-from-conductor), bulut çalışma alanları için [Conductor Cloud'dan geçiş](https://docs.paradev.com/migrate-from-conductor-cloud) rehberlerine bakın.
-
-Paradev ve Conductor, paralel kodlama görevlerini ayrı çalışma alanlarında düzenler. Conductor; bulut çalışma alanları, paylaşılan ekip sohbetleri, API ve MCP sunucusu, zamanlanmış Routines ve bulut erişimiyle yerel Mac çalışma alanlarını deneysel olarak uzaktan kontrol etmeyi sağlayan bir iOS uygulaması sunar. Paradev'in iPhone ve iPad uygulaması bulut çalışma alanlarına ve sahip olduğunuz ana makinelere bağlanır; böylece ajanlar nerede çalışırsa çalışsın çalışma alanı terminallerine ve fark incelemesine devam edebilirsiniz.
+Paradev ve Conductor, paralel kodlama görevlerini ayrı çalışma alanlarında düzenler. Conductor, Meta'ya katıldıktan sonra da aktif olarak geliştirilmeye devam ediyor: [değişiklik günlüğü](https://www.conductor.build/changelog) 4 Kasım 2026'da "Conductor is joining Meta" duyurusunu yaptı, ardından 13 Kasım'da ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back) dedi ve 4 Aralık 2026 tarihli 0.104.0 sürümünü listeliyor. Conductor; yerel Mac çalışma alanları, multiplayer destekli bulut çalışma alanları, API ve MCP sunucusu, zamanlanmış Routines ve bulut erişimiyle yerel Mac çalışma alanlarını deneysel olarak uzaktan kontrol etmeyi sağlayan bir iOS uygulaması sunar. Paradev'in iPhone, iPad ve Android uygulaması bulut çalışma alanlarına ve sahip olduğunuz ana makinelere bağlanır; böylece ajanlar nerede çalışırsa çalışsın çalışma alanı terminallerine ve fark incelemesine devam edebilirsiniz.
 
 ## Genel Bakış
 
 | Gereksinim | Paradev | Conductor |
 |---|---|---|
-| Ajanlar | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp ve eklediğiniz özel CLI ajanları | Claude Code, Codex, Cursor, OpenCode |
+| Ajanlar | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp ve eklediğiniz özel CLI ajanları | Claude Code, Codex, Cursor, OpenCode, Muse Code ve Antigravity |
 | Çalışma konumu | Yerel çalışma alanları, bağlı ana makineler, kendi Linux sunucunuz ([Kendi Bulutunuzu Getirin](https://docs.paradev.com/bring-your-own-cloud)) ve [bulut çalışma alanları](https://docs.paradev.com/cloud-workspaces) | Yerel Mac çalışma alanları ve bulut korumalı alanları |
 | İnceleme | Değişiklikler bölmesi değişiklikleri kaydeder, gönderir ve PR açar; PR bölmesi kontrolleri, inceleme dizilerini ve birleştirmeyi gösterir | Farklar, kontroller, çekme istekleri, birleştirme ve arşivleme |
-| Ekip erişimi | Eklediğiniz, üye başına erişim izni verdiğiniz ana makineler ve kuruluş erişimi | Paylaşılan bulut çalışma alanları ve sohbetler |
+| Ekip erişimi | Eklediğiniz, üye başına erişim izni verdiğiniz ana makineler ve kuruluş erişimi | Paylaşılan bulut çalışma alanları; ekip arkadaşlarının ajanlara birlikte istem verdiği multiplayer çalışma alanı bağlantıları; Team planları yalnızca davetle |
 | Tarayıcı | Tasarım Modu'na sahip uygulama içi tarayıcı bölmesi: bir öğe seçip ajana gönderin | Tarayıcı önizlemesi |
 | Otomasyonlar | Pro'da seçili ana makinede zamanlanmış ajan çalıştırmaları; çalıştırma geçmişi ve başarısız çalıştırmalar için yeniden deneme | Zamanlanmış veya GitHub eylemiyle başlatılan, bulutta çalışan Routines |
 | Programatik kontrol | CLI, TypeScript SDK ve MCP sunucusu | API ve Conductor MCP |
 | Telefon | App Store'daki iPhone ve iPad uygulaması, iOS veya iPadOS 26+ sürümünde, Pro; bulut çalışma alanları ve kendi ana makinelerinizle çalışır | iOS uygulaması; bulut çalışma alanları ve [yerel Mac çalışma alanları için deneysel uzaktan kontrol](https://www.conductor.build/docs/reference/remote-control). Uzaktan kontrol için Mac açık, uyanık ve çevrimiçi kalmalıdır. |
 | Fiyatlandırma | Ücretsiz; Pro {{price:pro}}/kullanıcı/ay veya yıllık faturalandırmayla {{price:pro:yearly}}; Team {{price:team}} veya yıllık faturalandırmayla {{price:team:yearly}}; Ultra {{price:ultra}}; Enterprise özel fiyatlandırma. Ücretli planlar bulut erişimi sağlar; dahilî kullanım ve ölçümlü ek kullanım için [fiyatlandırmaya](/pricing) bakın. | [Güncel planlar ve hesap erişimi](https://www.conductor.build/docs/cloud/faq) için Conductor'a bakın |
 
-Conductor'ın [tanıtımı](https://www.conductor.build/docs) dört ajan altyapısını ve inceleme akışını listeliyor. [Bulut belgeleri](https://www.conductor.build/docs/cloud), paylaşılan ortamları ve yalıtılmış korumalı alanları açıklıyor. Güncel belgeleri ayrıca iPhone'dan [yerel Mac çalışma alanlarını deneysel olarak uzaktan kontrol etmeyi](https://www.conductor.build/docs/reference/remote-control) anlatıyor.
+Conductor'ın [ana sayfası](https://www.conductor.build/) altı ajanı ve multiplayer çalışma alanlarını listeliyor; [tanıtımı](https://www.conductor.build/docs) ise inceleme akışını anlatıyor. [Bulut belgeleri](https://www.conductor.build/docs/cloud), paylaşılan ortamları ve yalıtılmış korumalı alanları açıklıyor. Güncel belgeleri ayrıca iPhone'dan [yerel Mac çalışma alanlarını deneysel olarak uzaktan kontrol etmeyi](https://www.conductor.build/docs/reference/remote-control) anlatıyor. Conductor ile ilgili bilgiler 7 Aralık 2026'da sitesi, belgeleri ve değişiklik günlüğü üzerinden kontrol edildi.
 
 ## Paradev gereksinimleri
 
-Paradev, CLI kodlama ajanlarını ayrı çalışma alanlarında, terminaller ve fark incelemesiyle tek bir uygulamada çalıştırır. Masaüstü sürümü macOS'u ve deneysel Linux AppImage'ı destekler. Windows henüz kullanılamıyor. Paradev, MIT Lisansı altında açık kaynaklıdır. Sohbetini beğenen Conductor kullanıcıları, Claude Code, Codex, OpenCode ve Pi için [sohbet arayüzünü](https://docs.paradev.com/chat) kullanabilir.
+Paradev, CLI kodlama ajanlarını ayrı çalışma alanlarında, terminaller ve fark incelemesiyle tek bir uygulamada çalıştırır. Masaüstü sürümü macOS'u ve deneysel Linux AppImage'ı destekler. Paradev, MIT Lisansı altında açık kaynaklıdır. Sohbetini beğenen Conductor kullanıcıları, Claude Code, Codex, OpenCode ve Pi için [sohbet arayüzünü](https://docs.paradev.com/chat) kullanabilir.
 
-Aynı anda çok sayıda oturum çalıştırdığınızda Çalışma Alanları sayfası, tüm ana makinelerinizdeki çalışma alanlarını durumlarına göre gruplar (İlgilenmeniz gerekiyor, Çalışıyor, İnceleme gerekiyor, Boşta, Birleştirildi). Kesintiye uğrayan ajan oturumları aynı bölmede devam eder; Claude Code veya Codex'in başlattığı alt ajanlar da üst ajanlarının altında görünür.
+Aynı anda çok sayıda oturum çalıştırdığınızda Çalışma alanları panosu, tüm ana makinelerinizdeki çalışma alanlarını durumlarına göre sütunlara ayırır (Boşta, Çalışıyor, İlgi bekliyor, Tamamlandı · okunmadı, İncelemede, Birleştirildi, Silindi). Kesintiye uğrayan ajan oturumları aynı bölmede devam eder; Claude Code veya Codex'in başlattığı alt ajanlar da üst ajanlarının altında görünür.
 
-[iPhone ve iPad'de Paradev](/mobile) kullanmak için iOS 26 veya iPadOS 26 ya da üzeri ve Pro gerekir. Bulut çalışma alanları, kendi bilgisayarınızı bağlı tutmadan çalışır; kendi makinenizdeki çalışma alanları için ana makinenin çevrimiçi kalması gerekir. Uzak erişim ve otomasyonlar da ücretli plan gerektirir. [Fiyatlandırmaya](/pricing) ve [uzak erişim kurulumuna](https://docs.paradev.com/remote-access) bakın.
+[iPhone, iPad veya Android'de Paradev](/mobile) kullanmak için Pro gerekir. iPhone ve iPad'de iOS 26 veya iPadOS 26 ya da üzeri gerekir. Bulut çalışma alanları, kendi bilgisayarınızı bağlı tutmadan çalışır; kendi makinenizdeki çalışma alanları için ana makinenin çevrimiçi kalması gerekir. Uzak erişim ve otomasyonlar da ücretli plan gerektirir. [Fiyatlandırmaya](/pricing) ve [uzak erişim kurulumuna](https://docs.paradev.com/remote-access) bakın.
 
 ## Deponuzda deneyin
 
@@ -62,11 +62,24 @@ Kurulum ve inceleme süresini ajan çalıştırma süresinden ayrı ölçün. H�
 
 ![Paradev'de bir değişikliği inceleme.](/images/readme/diff-viewer.png)
 
-## Conductor kullanıcıları şimdi ne yapabilir?
+## Mac kullanan bir ekip için hangisi daha iyi?
 
-Taşınmaya karar verirseniz dallarınızı kaydedin ve saklamak istediğiniz kayıtları dışa aktarın.
+İkisi de Mac'te çalışır; bu yüzden seçim, ekibinizin işi nasıl paylaştığına bağlıdır.
 
-Görev kendi bilgisayarınızda, bir ana makinede veya bulut çalışma alanında sürerken iPhone'unuzdan ajana yanıt vermek ve değişikliklerini incelemek, üstelik her türlü CLI ajanını kullanmak istiyorsanız Paradev'i seçin. Kurulumu [telefon rehberiyle](/blog/claude-code-codex-iphone) doğrulayın. Çalışmanızı taşımak için [yerel uygulama rehberini](https://docs.paradev.com/migrate-from-conductor) veya [Conductor Cloud rehberini](https://docs.paradev.com/migrate-from-conductor-cloud) izleyin.
+Ekibiniz aynı bulut çalışma alanında aynı anda çalışmak istiyorsa Conductor'ı seçin. Ana sayfası multiplayer çalışma alanlarını anlatıyor: bir çalışma alanı bağlantısı paylaşın, kimin aktif olduğunu görün ve ajanlara gerçek zamanlı olarak birlikte istem verin. [Bulut belgeleri](https://www.conductor.build/docs/cloud), her kuruluşa yeni çalışma alanlarının başlatıldığı tek bir paylaşılan Cloud Computer veriyor. Önce erişimi kontrol edin: [Bulut SSS](https://www.conductor.build/docs/cloud/faq) sayfası, bulut çalışma alanları için Pro, Teams veya Enterprise planı gerektiğini ve Team planlarının şu anda yalnızca davetle sunulduğunu belirtiyor.
+
+Ekibiniz kontrolü kendisinde olan paylaşılan makineler ve inceleyebileceği zamanlanmış çalıştırmalar istiyorsa Paradev'i seçin:
+
+- **Paylaşılan bir Mac veya Linux ana makinesi.** Bir Mac mini'de veya Linux sunucusunda Uzaktan erişim ayarını açın, ardından **Ayarlar → Host'lar** bölümünden her ekip arkadaşına erişim verin. Dizüstü bilgisayarlar kapandığında ajanlar orada çalışmaya devam eder.
+- **Team veya Ultra'da bulut çalışma alanları.** Bir bulut çalışma alanı varsayılan olarak kuruluşunuza görünür ya da yalnızca size ve onu paylaştığınız üyelere veya ekiplere görünür.
+- **Bir ekip arkadaşının devralabileceği zamanlanmış çalıştırmalar.** Pro otomasyonları bir ana makinede veya bulut çalışma alanında çalışır ve her çalıştırma, erişimi olan herkesin açabileceği, inceleyebileceği ve sürdürebileceği bir çalışma alanı oluşturur.
+- **Her türlü CLI ajanı.** Her ekip arkadaşı zaten ücretini ödediği ajanı kullanabilir. Bir kişinin başlattığı bulut çalışma alanı o kişinin ajan oturumunu kullanır; paylaşılan bir bulut çalışma alanı ise onu oluşturan kişininkini kullanmaya devam eder.
+
+Aynı iki görevi bir ekip deposunda her iki uygulamada çalıştırın ve ikinci bir kişinin işi nasıl bulduğunu, incelediğini ve bitirdiğini karşılaştırın.
+
+Taşınmaya karar verirseniz seçenekler için [Conductor'dan Paradev'e geçiş](/conductor) yazısına bakın; önce dallarınızı ve saklamak istediğiniz kayıtları kaydedin. Ardından [yerel uygulama rehberini](https://docs.paradev.com/migrate-from-conductor) veya [Conductor Cloud rehberini](https://docs.paradev.com/migrate-from-conductor-cloud) izleyin.
+
+Paradev ile her ekip arkadaşı, görev bir bilgisayarda, ana makinede veya bulut çalışma alanında sürerken telefondan ajana yanıt verebilir ve değişikliklerini inceleyebilir. Kurulumu [telefon rehberiyle](/blog/claude-code-codex-iphone) doğrulayın.
 
 İşlem ve ajan sağlayıcı maliyetleri dahil güncel [Paradev planlarını](/pricing) karşılaştırın. Ajan sağlayıcılarının kullanımı ayrıca faturalandırılır.
 
@@ -78,7 +91,7 @@ Hayır. Conductor, yerel Mac çalışma alanlarını ve paylaşılan bulut çal�
 
 ### Conductor OpenCode çalıştırabilir mi?
 
-Evet. Tanıtımında OpenCode, Claude Code, Codex ve Cursor ile birlikte listeleniyor.
+Evet. Ana sayfasında OpenCode; Claude Code, Codex, Cursor, Muse Code ve Antigravity ile birlikte listeleniyor.
 
 ### Paradev için düzenleyicimi değiştirmem gerekir mi?
 

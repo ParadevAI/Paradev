@@ -7,6 +7,7 @@ import {
 } from "@superset/i18n/format";
 import {
 	DEFAULT_MACHINE_SIZE,
+	finiteSeatLimit,
 	gbHourPackPricePerGbHour,
 	machineSpec,
 	maxYearlyDiscount,
@@ -16,18 +17,20 @@ import {
 	seatPricePerMonth,
 } from "@superset/shared/billing";
 import { COMPANY } from "@superset/shared/constants";
+import {
+	type FamilyComparisonValues,
+	familyComparisonValues,
+} from "@superset/shared/plan-comparison";
 
-export interface FamilyPriceSet {
+export interface FamilyPriceSet extends FamilyComparisonValues {
 	family: string;
 	name: string;
 	monthly: string;
 	yearly: string;
 	yearlyTotal: string | null;
 	hasYearlyDiscount: boolean;
-	gbHours: string | null;
 	hours: string | null;
-	environments: string | null;
-	pack: string | null;
+	membersFeature: string | null;
 	previousName: string | null;
 }
 
@@ -50,7 +53,10 @@ const MONTHLY_PRICE_ITEM = msg({
 const ALLOWANCE_ITEM = msg({
 	message: "{name}: {hours} hours ({gbHours} GB-hours) per seat",
 });
-const PACK_ITEM = msg({ message: "{price} per GB-hour" });
+const MEMBERS_FEATURE_UP_TO = msg({
+	message: "{count, plural, one {Up to # member} other {Up to # members}}",
+});
+const MEMBERS_FEATURE_UNLIMITED = msg({ message: "Unlimited members" });
 
 export function planPriceValues(
 	catalog: PlanFamily[],
@@ -68,11 +74,11 @@ export function planPriceValues(
 		formatNumber(value, { maximumFractionDigits: digits }, locale);
 	const standardBox = machineSpec(DEFAULT_MACHINE_SIZE);
 	const firstPack = catalog.find((family) => family.pack)?.pack;
-	const perGbHour = (value: number) =>
-		i18n._({ ...PACK_ITEM, values: { price: currency(value) } });
 	const families = catalog.map((family, index): FamilyPriceSet => {
 		const hasYearlyDiscount = offersYearlyDiscount(family);
 		const gbHoursPerSeat = family.advertisedGbHoursPerSeat;
+		const memberCap = finiteSeatLimit(family.maxSeats);
+		const declared = family.maxSeats !== null;
 		return {
 			family: family.family,
 			name: family.name,
@@ -83,15 +89,15 @@ export function planPriceValues(
 					? currency(family.yearly.seatPrice)
 					: null,
 			hasYearlyDiscount,
-			gbHours: gbHoursPerSeat ? number(gbHoursPerSeat, 0) : null,
+			...familyComparisonValues(family, i18n),
 			hours: gbHoursPerSeat
 				? number(gbHoursPerSeat / standardBox.memoryGb, 0)
 				: null,
-			environments: family.environments ? number(family.environments, 0) : null,
-			pack:
-				gbHoursPerSeat && family.pack
-					? perGbHour(gbHourPackPricePerGbHour(family.pack))
-					: null,
+			membersFeature: !declared
+				? null
+				: memberCap === null
+					? i18n._(MEMBERS_FEATURE_UNLIMITED)
+					: i18n._({ ...MEMBERS_FEATURE_UP_TO, values: { count: memberCap } }),
 			previousName: catalog[index - 1]?.name ?? null,
 		};
 	});
@@ -139,6 +145,7 @@ export function featureValues(set: FamilyPriceSet | undefined) {
 		gbHours: set?.gbHours ?? "",
 		hours: set?.hours ?? "",
 		previousPlan: set?.previousName ?? "",
+		members: set?.membersFeature ?? "",
 		vcpus: standardBox.vcpus,
 		memoryGb: standardBox.memoryGb,
 	};
@@ -146,7 +153,7 @@ export function featureValues(set: FamilyPriceSet | undefined) {
 
 /** A feature that depends on cloud values shows only when the plan has them. */
 export function featureShown(
-	feature: { needs?: "gbHours" },
+	feature: { needs?: "gbHours" | "members" },
 	set: FamilyPriceSet | undefined,
 ): boolean {
 	return !feature.needs || Boolean(featureValues(set)[feature.needs]);

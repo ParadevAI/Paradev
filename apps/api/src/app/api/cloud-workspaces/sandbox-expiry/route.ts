@@ -3,6 +3,8 @@ import { z } from "zod";
 import { verifyQstashRequest } from "@/lib/verifyQstash";
 
 export const dynamic = "force-dynamic";
+// An idle stop quiesces the box (up to 15 s), then a frozen stop takes about 45 s.
+export const maxDuration = 300;
 
 const payloadSchema = z
 	.object({ cloudWorkspaceId: z.string().uuid() })

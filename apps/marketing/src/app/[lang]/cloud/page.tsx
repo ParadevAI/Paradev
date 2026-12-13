@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"Run coding agents in cloud workspaces that keep working when your laptop is closed. Included with Team and Ultra.",
+					"Run coding agents in Paradev cloud workspaces that keep working when your laptop is closed, with one machine per workspace. Included with Team and Ultra.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/cloud"),

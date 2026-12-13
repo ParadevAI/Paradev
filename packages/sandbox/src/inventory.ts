@@ -7,6 +7,10 @@
  *
  * Needs VERCEL_SANDBOX_TOKEN, VERCEL_SANDBOX_TEAM_ID and VERCEL_SANDBOX_PROJECT_ID.
  */
+import {
+	SANDBOX_TAG_KEYS,
+	type SandboxKind,
+} from "@superset/shared/sandbox/contract";
 import { Sandbox, Snapshot } from "@vercel/sandbox";
 
 export type SnapshotInput = {
@@ -16,12 +20,17 @@ export type SnapshotInput = {
 	sizeBytes: number;
 	lastUsedAt?: number;
 };
-export type SandboxInput = { name: string; currentSnapshotId?: string };
+export type SandboxInput = {
+	name: string;
+	currentSnapshotId?: string;
+	tags?: Record<string, string>;
+};
 
 export type InventoryRow = {
 	snapshotId: string;
 	name: string | null;
-	kind: "golden" | "workspace";
+	/** The box's `kind` tag; "untagged" when no box holds the snapshot or the box has no tag. */
+	kind: SandboxKind | "untagged";
 	region: string;
 	sizeBytes: number;
 	lastUsedAt: number | null;
@@ -36,8 +45,7 @@ export type SizeStats = {
 
 export type Inventory = {
 	rows: InventoryRow[];
-	goldens: SizeStats;
-	workspaces: SizeStats;
+	byKind: Record<string, SizeStats>;
 	largest: InventoryRow[];
 	totalBytes: number;
 };
@@ -61,29 +69,36 @@ export function summarizeInventory(
 	snapshots: SnapshotInput[],
 	sandboxes: SandboxInput[],
 ): Inventory {
-	const nameBySnapshot = new Map(
+	const sandboxBySnapshot = new Map(
 		sandboxes
 			.filter((sandbox) => sandbox.currentSnapshotId)
-			.map((sandbox) => [sandbox.currentSnapshotId, sandbox.name]),
+			.map((sandbox) => [sandbox.currentSnapshotId, sandbox]),
 	);
 	const rows = snapshots
 		.filter((snapshot) => snapshot.status === "created")
 		.map((snapshot): InventoryRow => {
-			const name = nameBySnapshot.get(snapshot.id) ?? null;
+			const sandbox = sandboxBySnapshot.get(snapshot.id);
 			return {
 				snapshotId: snapshot.id,
-				name,
-				kind: name?.startsWith("env-") ? "golden" : "workspace",
+				name: sandbox?.name ?? null,
+				kind:
+					(sandbox?.tags?.[SANDBOX_TAG_KEYS.kind] as InventoryRow["kind"]) ??
+					"untagged",
 				region: snapshot.region,
 				sizeBytes: snapshot.sizeBytes,
 				lastUsedAt: snapshot.lastUsedAt ?? null,
 			};
 		})
 		.sort((a, b) => b.sizeBytes - a.sizeBytes);
+	const kinds = [...new Set(rows.map((row) => row.kind))].sort();
 	return {
 		rows,
-		goldens: sizeStats(rows.filter((row) => row.kind === "golden")),
-		workspaces: sizeStats(rows.filter((row) => row.kind === "workspace")),
+		byKind: Object.fromEntries(
+			kinds.map((kind) => [
+				kind,
+				sizeStats(rows.filter((row) => row.kind === kind)),
+			]),
+		),
 		largest: rows.slice(0, 20),
 		totalBytes: rows.reduce((sum, row) => sum + row.sizeBytes, 0),
 	};
@@ -93,14 +108,13 @@ const gb = (bytes: number) => `${(bytes / 1e9).toFixed(2)} GB`;
 
 export function formatInventory(inventory: Inventory): string {
 	const stats = (label: string, s: SizeStats) =>
-		`${label.padEnd(10)} ${String(s.count).padStart(6)}  median ${gb(s.medianBytes)}  p90 ${gb(s.p90Bytes)}  max ${gb(s.maxBytes)}`;
+		`${label.padEnd(18)} ${String(s.count).padStart(6)}  median ${gb(s.medianBytes)}  p90 ${gb(s.p90Bytes)}  max ${gb(s.maxBytes)}`;
 	const largest = inventory.largest.map(
 		(row) =>
 			`${gb(row.sizeBytes).padStart(10)}  ${(row.name ?? `(${row.snapshotId})`).padEnd(40)} ${row.region.padEnd(6)} ${row.lastUsedAt ? new Date(row.lastUsedAt).toISOString() : "never"}`,
 	);
 	return [
-		stats("goldens", inventory.goldens),
-		stats("workspaces", inventory.workspaces),
+		...Object.entries(inventory.byKind).map(([kind, s]) => stats(kind, s)),
 		"",
 		`largest ${inventory.largest.length}:`,
 		...largest,

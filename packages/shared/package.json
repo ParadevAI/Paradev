@@ -9,6 +9,10 @@
 		"./oauth-resource": "./src/oauth-resource/index.ts",
 		"./browser-api-url": "./src/browser-api-url.ts",
 		"./mdx-to-markdown": "./src/mdx-to-markdown/index.ts",
+		"./detect-git": {
+			"types": "./src/detect-git/index.ts",
+			"default": "./src/detect-git/index.ts"
+		},
 		"./agent-routines": {
 			"types": "./src/agent-routines.ts",
 			"default": "./src/agent-routines.ts"
@@ -27,6 +31,7 @@
 		},
 		"./terminal-colors": "./src/terminal-colors.ts",
 		"./cloud-usage-display": "./src/cloud-usage-display.ts",
+		"./plan-comparison": "./src/plan-comparison.ts",
 		"./slack-links": {
 			"types": "./src/slack-links.ts",
 			"default": "./src/slack-links.ts"
@@ -146,6 +151,14 @@
 		"./cloud-agent-launch": {
 			"types": "./src/cloud-agent-launch.ts",
 			"default": "./src/cloud-agent-launch.ts"
+		},
+		"./agent-run-result": {
+			"types": "./src/agent-run-result.ts",
+			"default": "./src/agent-run-result.ts"
+		},
+		"./chat-session-text": {
+			"types": "./src/chat-session-text.ts",
+			"default": "./src/chat-session-text.ts"
 		},
 		"./cloud-environments": {
 			"types": "./src/cloud-environments.ts",
@@ -270,6 +283,18 @@
 		"./sandbox/gate": {
 			"types": "./src/sandbox/gate.ts",
 			"default": "./src/sandbox/gate.ts"
+		},
+		"./sandbox/open": {
+			"types": "./src/sandbox/open.ts",
+			"default": "./src/sandbox/open.ts"
+		},
+		"./sandbox/wake": {
+			"types": "./src/sandbox/wake.ts",
+			"default": "./src/sandbox/wake.ts"
+		},
+		"./sandbox/host-tickets": {
+			"types": "./src/sandbox/host-tickets.ts",
+			"default": "./src/sandbox/host-tickets.ts"
 		},
 		"./sandbox/access": {
 			"types": "./src/sandbox/access.ts",
@@ -515,6 +540,10 @@
 			"types": "./src/channels.ts",
 			"default": "./src/channels.ts"
 		},
+		"./chats-realtime": {
+			"types": "./src/chats-realtime/index.ts",
+			"default": "./src/chats-realtime/index.ts"
+		},
 		"./dev-avatar": {
 			"types": "./src/dev-avatar.ts",
 			"default": "./src/dev-avatar.ts"
@@ -582,6 +611,10 @@
 		"./plugins/bundled-skills": {
 			"types": "./src/plugins/bundled-skills.generated.ts",
 			"default": "./src/plugins/bundled-skills.generated.ts"
+		},
+		"./plugins/connect-request": {
+			"types": "./src/plugins/connect-request.ts",
+			"default": "./src/plugins/connect-request.ts"
 		},
 		"./plugins/bundle": {
 			"types": "./src/plugins/bundle.ts",
