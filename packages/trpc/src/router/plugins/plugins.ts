@@ -810,6 +810,13 @@ export const pluginsRouter = createTRPCRouter({
 					marketplace: install.marketplace,
 					enabled: input.enabled,
 				});
+			} else {
+				const [unchanged] = await db
+					.select({ id: pluginInstalls.id })
+					.from(pluginInstalls)
+					.where(eq(pluginInstalls.id, install.id))
+					.limit(1);
+				if (!unchanged) throw notInstalled(input.name);
 			}
 
 			return {
