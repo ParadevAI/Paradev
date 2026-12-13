@@ -95,3 +95,33 @@ export const ClearingTheSelectionBringsTheHeaderBack: Story = {
 		);
 	},
 };
+
+export const UnderTheShellHeaderTheToolbarCoversSearchNotTheLaneHeader: Story =
+	{
+		args: { hasShellHeader: true },
+		play: async ({ canvasElement }) => {
+			const canvas = within(canvasElement);
+			const rowTop = () =>
+				canvas.getByText("Fix tax rounding on refunds").getBoundingClientRect()
+					.top;
+			const rowTopBefore = rowTop();
+			const toolbar = await selectRows(canvasElement, [
+				"Retry failed invoice webhooks",
+				"Fix tax rounding on refunds",
+			]);
+			const toolbarRect = canvas.getByRole("toolbar").getBoundingClientRect();
+			const searchRect = canvas
+				.getByRole("button", { name: /Search/ })
+				.getBoundingClientRect();
+			const laneHeader = canvas.getByRole("button", { name: "Projects" });
+			await expect(toolbar.getByText("2 workspaces")).toBeVisible();
+			await expect(laneHeader).toBeVisible();
+			await expect(Math.round(toolbarRect.top)).toBe(
+				Math.round(searchRect.top),
+			);
+			await expect(toolbarRect.bottom).toBeLessThanOrEqual(
+				laneHeader.getBoundingClientRect().top,
+			);
+			await expect(rowTop()).toBe(rowTopBefore);
+		},
+	};

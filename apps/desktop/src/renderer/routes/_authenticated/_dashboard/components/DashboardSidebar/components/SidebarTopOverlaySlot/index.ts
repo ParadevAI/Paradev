@@ -1,0 +1,1 @@
+export { SidebarTopOverlaySlot } from "./SidebarTopOverlaySlot";
