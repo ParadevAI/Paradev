@@ -2,6 +2,7 @@ import { acpHarnessForPreset } from "@superset/chat/core";
 import {
 	getAgentModelSupport,
 	isRouterModelPreset,
+	resolveRouterModel,
 } from "@superset/shared/agent-models";
 import { useEffect, useMemo, useRef } from "react";
 import type { AgentSelectAgent } from "renderer/components/AgentSelect";
@@ -99,10 +100,15 @@ export function useLaunchModels({
 					models: discovered.models,
 				}
 			: bundledSupport;
-	const { selectedModel, setSelectedModel } = useAgentModelPreference(
-		storageKey,
-		knownSupport ? selectedPresetId : null,
-	);
+	const { selectedModel: rememberedModel, setSelectedModel } =
+		useAgentModelPreference(storageKey, knownSupport ? selectedPresetId : null);
+	const selectedModel =
+		rememberedModel &&
+		routedPresetId &&
+		routedModels?.length &&
+		selectedPresetId === routedPresetId
+			? resolveRouterModel(routedPresetId, rememberedModel, routedModels)
+			: rememberedModel;
 	// A remembered model stays offered while its list is still on the way.
 	const pickUnverified =
 		selectedModel !== null &&

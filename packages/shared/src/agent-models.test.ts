@@ -15,8 +15,8 @@ import {
 	isCuratedAgentModel,
 	isLaunchableAgentModel,
 	resolveAgentLaunchPresetId,
+	resolveRouterModel,
 	SUPERSET_CHAT_MODELS,
-	withRouterModels,
 } from "./agent-models";
 import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
 
@@ -819,18 +819,26 @@ describe("models the router lists", () => {
 		expect(isLaunchableAgentModel("claude", "claude opus 6")).toBe(false);
 	});
 
-	it("keeps the aliases and takes the pinned releases from the router", () => {
-		expect(
-			withRouterModels("claude", [
-				{ id: "claude-opus-6", label: "Opus 6" },
-				{ id: "opus", label: "Opus" },
-			]),
-		).toEqual([
-			{ id: "fable", label: "Fable", group: "Latest" },
-			{ id: "opus", label: "Opus", group: "Latest" },
-			{ id: "sonnet", label: "Sonnet", group: "Latest" },
-			{ id: "haiku", label: "Haiku", group: "Latest" },
-			{ id: "claude-opus-6", label: "Opus 6", group: "Pinned releases" },
-		]);
+	it("resolves a short or undated name to the newest release that starts with it", () => {
+		const routed = [
+			{ id: "claude-fable-5-2", label: "Fable 5.2" },
+			{ id: "claude-opus-5-5", label: "Opus 5.5" },
+			{ id: "claude-fable-5-1", label: "Fable 5.1" },
+			{ id: "claude-fable-5", label: "Fable 5" },
+			{ id: "claude-opus-4-5-20251101", label: "Opus 4.5" },
+		];
+
+		expect(resolveRouterModel("claude", "fable", routed)).toBe(
+			"claude-fable-5-2",
+		);
+		expect(resolveRouterModel("claude", "claude-opus-4-5", routed)).toBe(
+			"claude-opus-4-5-20251101",
+		);
+		expect(resolveRouterModel("claude", "claude-fable-5", routed)).toBe(
+			"claude-fable-5",
+		);
+		expect(resolveRouterModel("claude", "claude-opus-9", routed)).toBe(
+			"claude-opus-9",
+		);
 	});
 });

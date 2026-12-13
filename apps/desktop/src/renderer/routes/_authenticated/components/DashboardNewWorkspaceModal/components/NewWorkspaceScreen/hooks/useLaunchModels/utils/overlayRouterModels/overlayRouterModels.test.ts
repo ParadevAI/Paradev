@@ -13,20 +13,17 @@ const machine: AgentModelCatalog = {
 
 test("the router's releases replace the machine's list and keep its effort levels", () => {
 	const catalog = overlayRouterModels("claude", machine, [
-		{ id: "claude-opus-6", label: "Opus 6" },
+		{ id: "claude-opus-5-5", label: "Opus 5.5" },
+		{ id: "claude-fable-5-1", label: "Fable 5.1" },
 	]);
 
 	expect(catalog.models).toEqual([
-		{ id: "fable", label: "Fable", group: "Latest" },
 		{
-			id: "opus",
-			label: "Opus",
-			group: "Latest",
+			id: "claude-opus-5-5",
+			label: "Opus 5.5",
 			efforts: [{ id: "high", label: "High" }],
 		},
-		{ id: "sonnet", label: "Sonnet", group: "Latest" },
-		{ id: "haiku", label: "Haiku", group: "Latest" },
-		{ id: "claude-opus-6", label: "Opus 6", group: "Pinned releases" },
+		{ id: "claude-fable-5-1", label: "Fable 5.1" },
 	]);
 	expect(catalog.defaultModel).toEqual(machine.defaultModel);
 });

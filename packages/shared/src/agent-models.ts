@@ -938,21 +938,21 @@ export function isRouterModelPreset(
 	return (ROUTER_MODEL_PRESETS as readonly string[]).includes(presetId);
 }
 
-/** The aliases of a preset, then the releases the router lists for it. */
-export function withRouterModels<T extends AgentModelOption>(
+/**
+ * The release that a short or undated name stands for: the newest one whose id
+ * starts with it. Providers list the newest release first.
+ */
+export function resolveRouterModel(
 	presetId: string,
-	routed: readonly T[],
-): (AgentModelOption | T)[] {
-	const aliases = (getAgentModelSupport(presetId)?.models ?? []).filter(
-		(model) => model.group === LATEST_GROUP,
+	model: string,
+	routed: readonly AgentModelOption[],
+): string {
+	if (routed.some((option) => option.id === model)) return model;
+	const stems = [`${model}-`, `${presetId}-${model}-`];
+	return (
+		routed.find((option) => stems.some((stem) => option.id.startsWith(stem)))
+			?.id ?? model
 	);
-	const taken = new Set(aliases.map((model) => model.id));
-	return [
-		...aliases,
-		...routed
-			.filter((model) => !taken.has(model.id))
-			.map((model) => ({ ...model, group: PINNED_GROUP })),
-	];
 }
 
 /**
