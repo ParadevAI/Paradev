@@ -1,0 +1,92 @@
+import type { SessionConfigOption } from "@superset/chat/protocol";
+import {
+	AGENT_DEFAULT_OPTION_ID,
+	collapseModelVariants,
+	DEFAULT_ALIAS_MODEL_ID,
+	type ModelMetadata,
+} from "@superset/shared/agent-models";
+import type { AgentChoice } from "../../../../types";
+
+export type ModelRow = {
+	presetId: string;
+	/** Stable row identity, and the key a favorite stores. */
+	id: string;
+	/** The value the agent accepts; absent means "no model override". */
+	value?: string;
+	label: string;
+	description?: string;
+	agentLabel?: string;
+	hint?: string;
+	metadata?: ModelMetadata;
+};
+
+/** The picker's "Default" choice, whichever id the runtime reported it under. */
+export function isDefaultModelId(id: string): boolean {
+	return id === AGENT_DEFAULT_OPTION_ID || id === DEFAULT_ALIAS_MODEL_ID;
+}
+
+/**
+ * The rows an agent tab shows. The selected agent lists the options its runtime
+ * reported; every other agent lists its catalog behind one Default row, so a
+ * Default favorite matches the same row whether that agent is selected or not.
+ */
+export function modelRows(input: {
+	presetId: string;
+	currentPresetId: string;
+	model: SessionConfigOption | undefined;
+	agent: AgentChoice | undefined;
+	defaultOptionId: string | undefined;
+	defaultLabel: string;
+}): ModelRow[] {
+	const {
+		agent,
+		currentPresetId,
+		defaultLabel,
+		defaultOptionId,
+		model,
+		presetId,
+	} = input;
+	if (presetId === currentPresetId && model) {
+		const rows = model.options.map((option) => {
+			const isDefault =
+				isDefaultModelId(option.id) || option.id === defaultOptionId;
+			return {
+				...agent?.models.find((entry) => entry.id === option.id),
+				...option,
+				id: isDefault ? AGENT_DEFAULT_OPTION_ID : option.id,
+				value: option.id,
+				...(isDefault ? { label: defaultLabel } : {}),
+				...(option.id === DEFAULT_ALIAS_MODEL_ID
+					? { hint: option.description }
+					: {}),
+				...(option.id === defaultOptionId
+					? { hint: agent?.defaultModelLabel }
+					: {}),
+				presetId,
+			};
+		});
+		const seen = new Set<string>();
+		return rows.filter((row) => {
+			if (seen.has(row.id)) return false;
+			seen.add(row.id);
+			return true;
+		});
+	}
+	const models =
+		presetId === currentPresetId
+			? []
+			: collapseModelVariants(agent?.models ?? []);
+	return [
+		{
+			presetId,
+			id: AGENT_DEFAULT_OPTION_ID,
+			label: defaultLabel,
+			hint: agent?.defaultModelLabel,
+		},
+		...models.map((entry) => ({ ...entry, presetId })),
+	];
+}
+
+export function rowKey(row: Pick<ModelRow, "presetId" | "id">): string {
+	return `${row.presetId}:${row.id}`;
+}

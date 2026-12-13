@@ -4,6 +4,7 @@ import { ComposerDropZone } from "@superset/chat-ui/ComposerDropZone";
 import { draftText } from "@superset/chat-ui/PromptInput";
 import { errorMessage } from "@superset/i18n/errors";
 import {
+	AGENT_DEFAULT_OPTION_ID,
 	findModelLevel,
 	getAgentEffortSupport,
 	getAgentEfforts,
@@ -110,7 +111,6 @@ import { useLinkedIssueNaming } from "./hooks/useLinkedIssueNaming";
 import { useSamplePromptSelection } from "./hooks/useSamplePromptSelection";
 import { useWorkspaceSettingMentionProviders } from "./hooks/useWorkspaceSettingMentionProviders";
 import {
-	AGENT_DEFAULT_OPTION_ID,
 	isLaunchTraitOption,
 	LAUNCH_EFFORT_OPTION_ID,
 	LAUNCH_MODEL_OPTION_ID,

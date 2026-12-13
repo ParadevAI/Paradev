@@ -1,11 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import {
+	AGENT_DEFAULT_OPTION_ID,
 	collapsedModelId,
-	collapseModelVariants,
-	DEFAULT_ALIAS_MODEL_ID,
 	filterModelCatalog,
-	type ModelMetadata,
 } from "@superset/shared/agent-models";
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
@@ -29,16 +27,12 @@ import {
 	useFavoriteModels,
 } from "../../hooks/useFavoriteModels";
 import type { AgentSwitcher } from "../../types";
-
-type Row = {
-	presetId: string;
-	id: string | null;
-	label: string;
-	description?: string;
-	agentLabel?: string;
-	hint?: string;
-	metadata?: ModelMetadata;
-};
+import {
+	isDefaultModelId,
+	modelRows,
+	type ModelRow as Row,
+	rowKey,
+} from "./utils/modelRows";
 
 const FAVORITES_TAB = "favorites";
 const SHORTCUT_ROW_LIMIT = 9;
@@ -85,14 +79,15 @@ export function ModelPanel({
 		return () => cancelAnimationFrame(frame);
 	}, [searchRef]);
 
-	const rowKey = (row: Row) => `${row.presetId}:${row.id ?? ""}`;
 	const favoriteRowId = (favorite: FavoriteModel) =>
-		collapsedModelId(
-			agentSwitcher?.agents.find(
-				(agent) => agent.presetId === favorite.presetId,
-			)?.models ?? [],
-			favorite.id,
-		);
+		isDefaultModelId(favorite.id)
+			? AGENT_DEFAULT_OPTION_ID
+			: collapsedModelId(
+					agentSwitcher?.agents.find(
+						(agent) => agent.presetId === favorite.presetId,
+					)?.models ?? [],
+					favorite.id,
+				);
 	const favoritesOf = (row: Row) =>
 		favorites.filter(
 			(favorite) =>
@@ -100,37 +95,15 @@ export function ModelPanel({
 				favoriteRowId(favorite) === row.id,
 		);
 	const isFavorite = (row: Row) => favoritesOf(row).length > 0;
-	const rowsFor = (presetId: string): Row[] => {
-		const agent = agentSwitcher?.agents.find(
-			(entry) => entry.presetId === presetId,
-		);
-		if (presetId === currentPresetId && model) {
-			return model.options.map((option) => ({
-				...agent?.models.find((entry) => entry.id === option.id),
-				...option,
-				...(option.id === DEFAULT_ALIAS_MODEL_ID
-					? { label: t({ message: "Default" }), hint: option.description }
-					: {}),
-				...(option.id === agentSwitcher?.defaultOptionId
-					? { hint: agent?.defaultModelLabel }
-					: {}),
-				presetId,
-			}));
-		}
-		const models =
-			presetId === currentPresetId
-				? []
-				: collapseModelVariants(agent?.models ?? []);
-		return [
-			{
-				presetId,
-				id: null,
-				label: t({ message: "Default" }),
-				hint: agent?.defaultModelLabel,
-			},
-			...models.map((entry) => ({ ...entry, presetId })),
-		];
-	};
+	const rowsFor = (presetId: string): Row[] =>
+		modelRows({
+			presetId,
+			currentPresetId,
+			model,
+			agent: agentSwitcher?.agents.find((entry) => entry.presetId === presetId),
+			defaultOptionId: agentSwitcher?.defaultOptionId,
+			defaultLabel: t({ message: "Default" }),
+		});
 	const onFavoritesTab = tab === FAVORITES_TAB;
 	const tabAgent = agentSwitcher?.agents.find(
 		(agent) => agent.presetId === tab,
@@ -173,13 +146,14 @@ export function ModelPanel({
 			})
 		: rowsFor(tab);
 	const pickRow = (row: Row) => {
+		const value = row.value ?? (isDefaultModelId(row.id) ? null : row.id);
 		if (row.presetId === currentPresetId) {
-			if (row.id) onPick(row.id);
+			if (value) onPick(value);
 			return;
 		}
 		agentSwitcher?.onSwitch(
 			row.presetId,
-			row.id ? { id: row.id, label: row.label } : null,
+			value ? { id: value, label: row.label } : null,
 		);
 	};
 
@@ -197,7 +171,6 @@ export function ModelPanel({
 					[
 						{
 							...row,
-							id: row.id ?? "default",
 							label: `${row.label} ${row.agentLabel ?? ""}`,
 						},
 					],
@@ -208,8 +181,9 @@ export function ModelPanel({
 						requireTextOutput: !includeAll,
 						includeDeprecated: includeAll,
 						selectedId:
-							row.presetId === currentPresetId
-								? model?.currentValue
+							row.presetId === currentPresetId &&
+							(row.value ?? row.id) === model?.currentValue
+								? row.id
 								: undefined,
 					},
 				).length > 0,
@@ -293,7 +267,7 @@ export function ModelPanel({
 		const favorited = isFavorite(row);
 		const selected =
 			row.presetId === currentPresetId &&
-			row.id === (model?.currentValue ?? null);
+			(row.value ?? row.id) === model?.currentValue;
 		return (
 			<DropdownMenuItem
 				aria-current={selected ? "true" : undefined}
@@ -336,13 +310,11 @@ export function ModelPanel({
 					onClick={(event) => {
 						event.preventDefault();
 						event.stopPropagation();
-						if (row.id) {
-							const stored = favoritesOf(row);
-							for (const favorite of stored.length > 0
-								? stored
-								: [{ presetId: row.presetId, id: row.id, label: row.label }]) {
-								toggle(favorite);
-							}
+						const stored = favoritesOf(row);
+						for (const favorite of stored.length > 0
+							? stored
+							: [{ presetId: row.presetId, id: row.id, label: row.label }]) {
+							toggle(favorite);
 						}
 						searchRef.current?.focus();
 					}}
