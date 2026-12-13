@@ -22,3 +22,8 @@ export const NoName: Story = { args: { name: null, size: 48 } };
 export const WithIcon: Story = {
 	args: { iconUrl: LOGO_IMAGE, size: 48 },
 };
+
+/** The icon cannot load: the initial stays. */
+export const BrokenIcon: Story = {
+	args: { iconUrl: "https://invalid.example/icon.png", size: 48 },
+};

@@ -12569,9 +12569,6 @@ msgstr "Tarif verwalten"
 msgid "Manage plugins…"
 msgstr "Plugins verwalten…"
 
-msgid "Manage sessions"
-msgstr "Sitzungen verwalten"
-
 msgid "Manage tasks from Slack conversations."
 msgstr "Aufgaben aus Slack-Unterhaltungen verwalten."
 
@@ -14107,9 +14104,6 @@ msgstr "Keine Stelle passt zu mir. Soll ich mich trotzdem melden?"
 
 msgid "No runs yet"
 msgstr "Noch keine Läufe"
-
-msgid "No saved workspaces"
-msgstr "Keine gespeicherten Arbeitsbereiche"
 
 msgid "No screenshots yet"
 msgstr "Noch keine Screenshots"

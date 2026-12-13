@@ -438,6 +438,25 @@ finger does not press on release. A second reset from `arm` throws
 `ios/RNSScreenStackAnimator.mm`. Verify in the simulator: open a workspace, go
 back, swipe in from Home's right edge, let go past half way and short of it.
 
+### Menu images load before the menu is built
+
+**Why:** the workspace Sessions menu shows each agent's logo, a bundled PNG.
+`RNSBarButtonItem` builds a `UIAction` with no image and sets `image` when the
+loader calls back. `UIMenu` copies its children, so in a release build, where
+the load is async, the image goes to an action the menu no longer holds and
+every logo is missing. Debug builds load packager assets synchronously, so the
+bug shows only in release.
+
+**What it changes** (`ios/helpers/image/RNSImageLoadingHelper.mm`): a
+`file://` source (a bundled asset in a release build) also loads synchronously
+through `+[RCTConvert UIImage:]`, like a packager asset in debug.
+
+**Guard test:** `apps/mobile/react-native-screens-menu-image-patch.test.ts`.
+
+**Regenerating:** re-apply the hunk. Verify in a release build: open a
+workspace with a Claude chat and open the Sessions menu. The row shows the
+Claude logo.
+
 ## @pierre/trees (`@pierre%2Ftrees@<version>.patch`)
 
 **Why:** DESKTOP-19G, DESKTOP-KR, DESKTOP-P5, DESKTOP-P4 (and DESKTOP-11E's
