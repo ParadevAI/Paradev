@@ -2261,6 +2261,8 @@ export function WorkspaceScreen() {
 									pendingPrompts={pendingPrompts}
 									snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 									truncated={storedChat.truncated}
+									hasOlder={storedChat.hasOlder}
+									onLoadOlder={storedChat.loadOlder}
 									workspaceId={id}
 								/>
 							</View>
