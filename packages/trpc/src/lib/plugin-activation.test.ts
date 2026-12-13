@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, test } from "bun:test";
 import { stub } from "../../test/stub";
 import { userError } from "../i18n-error";
 import * as analytics from "./analytics";
-import { pluginActivationTracking } from "./plugin-activation";
+import {
+	pluginActivationTracking,
+	pluginToolCallObserver,
+} from "./plugin-activation";
 
 const captured: { event: string; properties: Record<string, unknown> }[] = [];
 stub(analytics.posthog, {
@@ -77,5 +80,55 @@ describe("pluginActivationTracking", () => {
 		});
 
 		expect(captured).toEqual([]);
+	});
+
+	test("names a disable and an enable apart", () => {
+		const tracking = pluginActivationTracking(PERSON, IDS);
+		tracking.enabledSet({
+			plugin: "linear",
+			marketplace: "superset",
+			enabled: false,
+		});
+		tracking.enabledSet({
+			plugin: "linear",
+			marketplace: "superset",
+			enabled: true,
+		});
+
+		expect(captured).toMatchObject([
+			{
+				event: "plugin_disabled",
+				properties: { plugin: "linear", marketplace: "superset" },
+			},
+			{
+				event: "plugin_enabled",
+				properties: { plugin: "linear", marketplace: "superset" },
+			},
+		]);
+	});
+});
+
+describe("pluginToolCallObserver", () => {
+	test("sends a tool call with how long it took and where it came from", () => {
+		pluginToolCallObserver({
+			...IDS,
+			plugin: "linear",
+			marketplace: "superset",
+			caller: "slack",
+		})({ tool: "list_issues", outcome: "error", durationMs: 412 });
+
+		expect(captured).toMatchObject([
+			{
+				event: "plugin_tool_called",
+				properties: {
+					plugin: "linear",
+					marketplace: "superset",
+					tool: "list_issues",
+					outcome: "error",
+					duration_ms: 412,
+					caller: "slack",
+				},
+			},
+		]);
 	});
 });
