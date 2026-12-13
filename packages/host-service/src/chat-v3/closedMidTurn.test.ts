@@ -201,4 +201,40 @@ describe("chats a quit cut off", () => {
 		expect(await chats.resume()).toBe(0);
 		expect(resumed).toEqual([]);
 	});
+
+	test("a dead replacement session on the terminal is not reused as a live target", async () => {
+		const { runtime, resumed, prompted } = fakeRuntime(
+			{
+				"chat-1": { closedAt: 5, title: "Fix the flaky test" },
+				"chat-2": { closedAt: 0, title: "Fix the flaky test" },
+			},
+			{
+				live: {
+					sessionId: "chat-2",
+					promptsSent: 0,
+					state: { status: "dead" },
+				} as never,
+			},
+		);
+		const chats = createClosedMidTurn({
+			runtime: () => runtime,
+			resolveCwd: () => "/work",
+		});
+		// Closed original row with dead terminal session is not treated as replaceable.
+		chats.add(CHAT);
+		expect(chats.list()).toEqual([]);
+
+		// Recoverable replacement row restarts via resumeSession rather than promptOnceStarted.
+		const chatsFromReplacement = createClosedMidTurn({
+			runtime: () => runtime,
+			resolveCwd: () => "/work",
+		});
+		chatsFromReplacement.add({ ...CHAT, sessionId: "chat-2" });
+		expect(chatsFromReplacement.list().map((chat) => chat.sessionId)).toEqual([
+			"chat-2",
+		]);
+		expect(await chatsFromReplacement.resume()).toBe(1);
+		expect(prompted).toEqual([]);
+		expect(resumed).toHaveLength(1);
+	});
 });

@@ -3,7 +3,7 @@ import type { Envelope, SessionStatus } from "@superset/chat/protocol";
 import type { LiveSession } from "@superset/chat-runtime";
 import type { HostDb } from "../db";
 import type { ApiClient } from "../types";
-import { createChatV3Observer } from "./mount";
+import { createChatV3Observer, recoverableFailedResume } from "./mount";
 import type { ClosedChat } from "./resumeAfterUpdate";
 
 const ORIGINAL_CHAT: ClosedChat = {
@@ -20,7 +20,7 @@ const ORIGINAL_CHAT: ClosedChat = {
 function setupObserver() {
 	const pendingResumes = new Map<string, ClosedChat>();
 	let resuming: ClosedChat | null = null;
-	const failed: ClosedChat[] = [];
+	const failed: { chat: ClosedChat; newSessionId: string }[] = [];
 	const recordClosed = mock(() => 0);
 	const recordSoon = mock(() => {});
 	const observer = createChatV3Observer({
@@ -28,7 +28,7 @@ function setupObserver() {
 		api: undefined as unknown as ApiClient,
 		pendingResumes,
 		currentResuming: () => resuming,
-		onPendingFailed: (chat) => failed.push(chat),
+		onPendingFailed: (chat, newSessionId) => failed.push({ chat, newSessionId }),
 		recordClosed,
 		recordSoon,
 	});
@@ -106,12 +106,14 @@ describe("createChatV3Observer pending resume tracking", () => {
 		ctx.emitSession("chat-resumed", "dead");
 
 		expect(ctx.pendingResumes.has("chat-resumed")).toBe(false);
-		expect(ctx.failed).toEqual([ORIGINAL_CHAT]);
+		expect(ctx.failed).toEqual([
+			{ chat: ORIGINAL_CHAT, newSessionId: "chat-resumed" },
+		]);
 		expect(ctx.recordClosed).toHaveBeenCalledTimes(1);
 
 		// Disposing the dead session later must not duplicate onPendingFailed.
 		ctx.observer.stopped("chat-resumed");
-		expect(ctx.failed).toEqual([ORIGINAL_CHAT]);
+		expect(ctx.failed).toHaveLength(1);
 	});
 
 	test("moves original chat to failed when session stops before becoming ready", () => {
@@ -123,7 +125,28 @@ describe("createChatV3Observer pending resume tracking", () => {
 		ctx.observer.stopped("chat-resumed");
 
 		expect(ctx.pendingResumes.has("chat-resumed")).toBe(false);
-		expect(ctx.failed).toEqual([ORIGINAL_CHAT]);
+		expect(ctx.failed).toEqual([
+			{ chat: ORIGINAL_CHAT, newSessionId: "chat-resumed" },
+		]);
 		expect(ctx.recordClosed).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("recoverableFailedResume", () => {
+	test("points recovery at the new open session row once the original is retired", () => {
+		const rows = new Map([
+			["chat-orig", { closedAt: 10 }],
+			["chat-resumed", { closedAt: null }],
+		]);
+		expect(
+			recoverableFailedResume(rows, ORIGINAL_CHAT, "chat-resumed"),
+		).toEqual({ ...ORIGINAL_CHAT, sessionId: "chat-resumed" });
+	});
+
+	test("keeps original chat id when replacement did not retire it", () => {
+		const rows = new Map([["chat-orig", { closedAt: null }]]);
+		expect(
+			recoverableFailedResume(rows, ORIGINAL_CHAT, "chat-resumed"),
+		).toEqual(ORIGINAL_CHAT);
 	});
 });

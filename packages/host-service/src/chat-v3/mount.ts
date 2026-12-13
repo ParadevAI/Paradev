@@ -145,13 +145,29 @@ export type ChatV3Mount = {
 	dispose(): Promise<void>;
 };
 
+export function recoverableFailedResume(
+	sessions:
+		| { get(sessionId: string): { closedAt: number | null } | null | undefined }
+		| undefined,
+	failedResume: ClosedChat,
+	newSessionId: string,
+): ClosedChat {
+	// `resumeSession` retires the original session row on creation; point
+	// recovery at the new unclosed row so `closedMidTurn` can restart it.
+	const origClosed = Boolean(sessions?.get(failedResume.sessionId)?.closedAt);
+	const replacementRow = sessions?.get(newSessionId);
+	return origClosed && replacementRow && !replacementRow.closedAt
+		? { ...failedResume, sessionId: newSessionId }
+		: failedResume;
+}
+
 export function createChatV3Observer(options: {
 	db: HostDb;
 	api: ApiClient;
 	agents?: ChatAgentBridge;
 	pendingResumes: Map<string, ClosedChat>;
 	currentResuming: () => ClosedChat | null;
-	onPendingFailed: (chat: ClosedChat) => void;
+	onPendingFailed: (chat: ClosedChat, newSessionId: string) => void;
 	recordClosed: () => void;
 	recordSoon: () => void;
 }): LiveSessionObserver {
@@ -159,7 +175,7 @@ export function createChatV3Observer(options: {
 		const failedResume = options.pendingResumes.get(sessionId);
 		if (!failedResume) return false;
 		options.pendingResumes.delete(sessionId);
-		options.onPendingFailed(failedResume);
+		options.onPendingFailed(failedResume, sessionId);
 		options.recordClosed();
 		return true;
 	};
@@ -257,9 +273,14 @@ export function createChatV3Mount(options: {
 		agents: options.agents,
 		pendingResumes,
 		currentResuming: () => resumingChat,
-		onPendingFailed: (failedResume) => {
-			closedChats.add(failedResume);
-			options.agents?.closedMidTurn(failedResume);
+		onPendingFailed: (failedResume, newSessionId) => {
+			const recoverable = recoverableFailedResume(
+				built?.sessions,
+				failedResume,
+				newSessionId,
+			);
+			closedChats.add(recoverable);
+			options.agents?.closedMidTurn(recoverable);
 		},
 		recordClosed,
 		recordSoon,
@@ -303,6 +324,18 @@ export function createChatV3Mount(options: {
 			await built?.commands.closeScope(scopeId);
 		},
 		resumeAfterUpdate: () => {
+			// Restore previously saved closed chats before resuming update markers so
+			// synchronous startup failures cannot overwrite unread disk entries.
+			const saved = restoreClosedChats(closedChatsPath);
+			const seenOfferIds = new Set(
+				closedChats.pending().map((chat) => chat.sessionId),
+			);
+			for (const chat of saved) {
+				if (seenOfferIds.has(chat.sessionId)) continue;
+				seenOfferIds.add(chat.sessionId);
+				closedChats.add(chat);
+				options.agents?.closedMidTurn(chat);
+			}
 			const update = resumeUnfinishedChats({
 				markerPath,
 				runtime,
@@ -325,19 +358,19 @@ export function createChatV3Mount(options: {
 					`[chat-v3] resumed ${update.resumed} chat(s) after the update`,
 				);
 			}
-			const seenOfferIds = new Set(
-				closedChats.pending().map((chat) => chat.sessionId),
-			);
-			const waiting = [...restoreClosedChats(closedChatsPath), ...update.offer];
-			for (const chat of waiting) {
+			for (const chat of closedChats.pending()) {
+				seenOfferIds.add(chat.sessionId);
+			}
+			for (const chat of update.offer) {
 				if (seenOfferIds.has(chat.sessionId)) continue;
 				seenOfferIds.add(chat.sessionId);
 				closedChats.add(chat);
 				options.agents?.closedMidTurn(chat);
 			}
-			if (waiting.length > 0) {
+			const waitingCount = saved.length + update.offer.length;
+			if (waitingCount > 0) {
 				console.log(
-					`[chat-v3] ${waiting.length} chat(s) the last shutdown cut off wait for the launch prompt`,
+					`[chat-v3] ${waitingCount} chat(s) the last shutdown cut off wait for the launch prompt`,
 				);
 			}
 			recordClosed();
