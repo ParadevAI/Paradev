@@ -13,7 +13,6 @@ import type { DashboardSidebarPinnedWorkspace } from "../../types";
 import { DashboardSidebarPinnedSection } from "../DashboardSidebarPinnedSection";
 import { SortableSidebarLane } from "../SortableSidebarLane";
 import { PinnedFloatingDropZone } from "./components/PinnedFloatingDropZone";
-import { useLaneDragAlignment } from "./hooks/useLaneDragAlignment";
 import { usePinnedLaneLayout } from "./hooks/usePinnedLaneLayout";
 
 interface DashboardSidebarLaneListProps {
@@ -44,7 +43,6 @@ export function DashboardSidebarLaneList({
 	const order = useSidebarLaneOrderStore((state) => state.order);
 	const { pinnedPages, setFavorite } = usePinnedPages();
 	const pinnedLayout = usePinnedLaneLayout(pinnedPages.length > 0);
-	const listRef = useLaneDragAlignment();
 	const lanes: Record<SidebarLaneKey, ReactNode> = {
 		pinned: (
 			<DashboardSidebarPinnedSection
@@ -89,7 +87,7 @@ export function DashboardSidebarLaneList({
 				items={mountedLanes.map(laneId)}
 				strategy={verticalListSortingStrategy}
 			>
-				<div ref={listRef} className="mt-3 first:mt-0">
+				<div className="mt-3 first:mt-0">
 					{mountedLanes.map((lane, index) => (
 						<SortableSidebarLane
 							key={lane}
