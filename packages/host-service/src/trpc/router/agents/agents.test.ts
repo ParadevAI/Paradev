@@ -349,7 +349,6 @@ describe("buildTerminalAgentLaunch", () => {
 			"--model private/new",
 		);
 		expect(() => launch("opencode", "bad id")).toThrow(/Unsupported model/);
-		expect(() => launch("claude", "private/new")).toThrow(/Unsupported model/);
 	});
 
 	it("resolves the agent config to a runnable command without a terminal", () => {
@@ -559,7 +558,7 @@ describe("buildTerminalAgentLaunch", () => {
 		);
 	});
 
-	it("rejects a stale model instead of launching on the agent default", () => {
+	it("passes a Claude release that the built-in list does not have", () => {
 		const db = createTestDb();
 		db.insert(schema.hostAgentConfigs)
 			.values({
@@ -576,14 +575,14 @@ describe("buildTerminalAgentLaunch", () => {
 			})
 			.run();
 
-		expect(() =>
+		expect(
 			buildTerminalAgentLaunch(db, {
 				workspaceId: "11111111-1111-1111-1111-111111111111",
 				agent: "claude",
 				prompt: "do the thing",
 				model: "claude-opus-9",
-			}),
-		).toThrow(/Unsupported model "claude-opus-9" for Claude/);
+			}).fullCommand,
+		).toContain("--model claude-opus-9");
 	});
 
 	it("accepts and launches the effort levels the agent reported for a model", () => {
@@ -778,15 +777,15 @@ describe("validateAgentModelSelection", () => {
 
 	it("rejects an unknown model instead of silently dropping the flag", () => {
 		try {
-			validateAgentModelSelection("claude", "Claude", "claude-opus-9");
+			validateAgentModelSelection("gemini", "Gemini", "gemini-9");
 			throw new Error("Expected validation to fail");
 		} catch (error) {
 			expect(error).toBeInstanceOf(TRPCError);
 			expect((error as TRPCError).code).toBe("BAD_REQUEST");
 			expect((error as Error).message).toContain(
-				'Unsupported model "claude-opus-9" for Claude. Choose one of: ',
+				'Unsupported model "gemini-9" for Gemini. Choose one of: ',
 			);
-			expect((error as Error).message).toContain("claude-opus-4-8");
+			expect((error as Error).message).toContain("gemini-2.5-pro");
 		}
 	});
 
@@ -1011,18 +1010,21 @@ describe("validateChatLaunchOptions", () => {
 	function check(
 		launch: { model?: string; effort?: string; surface?: "chat" | "terminal" },
 		reported: AgentModelCatalog = catalog,
+		routed: AgentModelCatalog = { availability: "reported", models: [] },
 	) {
 		const db = createTestDb();
 		seedClaude(db);
 		const ctx = {
 			db,
 			runtime: { chat: () => ({ live: { supports: () => true } }) },
-		} as unknown as Pick<HostServiceContext, "db" | "runtime">;
+			organizationId: "33333333-2222-4333-8444-555555555555",
+		} as unknown as Parameters<typeof validateChatLaunchOptions>[0];
 		return validateChatLaunchOptions(
 			ctx,
 			{ agent: "claude", surface: "chat", ...launch },
 			{},
 			async () => reported,
+			async () => routed,
 		);
 	}
 
@@ -1030,6 +1032,15 @@ describe("validateChatLaunchOptions", () => {
 		await expect(check({ model: "sonet" })).rejects.toThrow(
 			'Unsupported model "sonet" for Claude. Choose one of: opus, sonnet.',
 		);
+	});
+
+	it("accepts a release the router lists and the chat does not", async () => {
+		await expect(
+			check({ model: "claude-opus-4-5-20251101" }, catalog, {
+				availability: "reported",
+				models: [{ id: "claude-opus-4-5-20251101", label: "Opus 4.5" }],
+			}),
+		).resolves.toBeUndefined();
 	});
 
 	it("rejects an effort the chat's default model does not offer", async () => {

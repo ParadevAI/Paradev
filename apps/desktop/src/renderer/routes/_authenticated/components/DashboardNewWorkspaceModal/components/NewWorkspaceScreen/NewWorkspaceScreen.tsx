@@ -639,6 +639,7 @@ export function NewWorkspaceScreen({
 		selectedAgent,
 		selectedPresetId,
 		hostUrl: launchHostUrl,
+		routerHostUrl: activeHostUrl,
 		projectId: isCloudHost ? undefined : (projectId ?? undefined),
 		storageKey: MODEL_STORAGE_KEY,
 	});

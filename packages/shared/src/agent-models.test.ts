@@ -13,8 +13,10 @@ import {
 	getAgentModelSupport,
 	getAgentModeSupport,
 	isCuratedAgentModel,
+	isLaunchableAgentModel,
 	resolveAgentLaunchPresetId,
 	SUPERSET_CHAT_MODELS,
+	withRouterModels,
 } from "./agent-models";
 import { BUILTIN_TERMINAL_AGENT_TYPES } from "./builtin-terminal-agents";
 
@@ -108,7 +110,7 @@ describe("buildAgentModelArgs", () => {
 	});
 
 	it("returns [] for model ids outside the preset's curated list", () => {
-		expect(buildAgentModelArgs("claude", "bad-model")).toEqual([]);
+		expect(buildAgentModelArgs("gemini", "bad-model")).toEqual([]);
 		expect(buildAgentModelArgs("gemini", "sonnet")).toEqual([]);
 	});
 
@@ -761,7 +763,6 @@ describe("September 2026 model launches", () => {
 
 	it("keeps Copilot's dotted ids separate from Anthropic's ids", () => {
 		expect(buildAgentModelArgs("copilot", "claude-opus-5-5")).toEqual([]);
-		expect(buildAgentModelArgs("claude", "claude-opus-5.5")).toEqual([]);
 	});
 
 	it.each([
@@ -805,5 +806,31 @@ describe("September 2026 model launches", () => {
 		for (const { models } of AGENT_MODEL_SUPPORT) {
 			expect(new Set(models.map(({ id }) => id)).size).toBe(models.length);
 		}
+	});
+});
+
+describe("models the router lists", () => {
+	it("launches a Claude release that the built-in list does not have", () => {
+		expect(isLaunchableAgentModel("claude", "claude-opus-6")).toBe(true);
+		expect(buildAgentModelArgs("claude", "claude-opus-6")).toEqual([
+			"--model",
+			"claude-opus-6",
+		]);
+		expect(isLaunchableAgentModel("claude", "claude opus 6")).toBe(false);
+	});
+
+	it("keeps the aliases and takes the pinned releases from the router", () => {
+		expect(
+			withRouterModels("claude", [
+				{ id: "claude-opus-6", label: "Opus 6" },
+				{ id: "opus", label: "Opus" },
+			]),
+		).toEqual([
+			{ id: "fable", label: "Fable", group: "Latest" },
+			{ id: "opus", label: "Opus", group: "Latest" },
+			{ id: "sonnet", label: "Sonnet", group: "Latest" },
+			{ id: "haiku", label: "Haiku", group: "Latest" },
+			{ id: "claude-opus-6", label: "Opus 6", group: "Pinned releases" },
+		]);
 	});
 });

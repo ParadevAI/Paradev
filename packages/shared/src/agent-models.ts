@@ -913,7 +913,8 @@ export function getAgentModelListing(
 
 /**
  * True for a bundled model, and for any well-formed id on an agent that lists
- * its own models: the CLI decides whether that id exists.
+ * its own models or has them listed by the router: the CLI decides whether
+ * that id exists.
  */
 export function isLaunchableAgentModel(
 	presetId: string,
@@ -921,9 +922,37 @@ export function isLaunchableAgentModel(
 ): boolean {
 	return (
 		isCuratedAgentModel(presetId, model) ||
-		(getAgentModelListing(presetId) !== undefined &&
+		((getAgentModelListing(presetId) !== undefined ||
+			isRouterModelPreset(presetId)) &&
 			/^[^\s\p{Cc}]{1,200}$/u.test(model))
 	);
+}
+
+const ROUTER_MODEL_PRESETS = ["claude"] as const;
+export type RouterModelPresetId = (typeof ROUTER_MODEL_PRESETS)[number];
+
+/** True for a preset whose releases the Paradev router lists. */
+export function isRouterModelPreset(
+	presetId: string,
+): presetId is RouterModelPresetId {
+	return (ROUTER_MODEL_PRESETS as readonly string[]).includes(presetId);
+}
+
+/** The aliases of a preset, then the releases the router lists for it. */
+export function withRouterModels<T extends AgentModelOption>(
+	presetId: string,
+	routed: readonly T[],
+): (AgentModelOption | T)[] {
+	const aliases = (getAgentModelSupport(presetId)?.models ?? []).filter(
+		(model) => model.group === LATEST_GROUP,
+	);
+	const taken = new Set(aliases.map((model) => model.id));
+	return [
+		...aliases,
+		...routed
+			.filter((model) => !taken.has(model.id))
+			.map((model) => ({ ...model, group: PINNED_GROUP })),
+	];
 }
 
 /**

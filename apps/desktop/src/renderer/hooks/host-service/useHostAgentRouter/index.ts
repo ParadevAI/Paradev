@@ -6,5 +6,6 @@ export type {
 export {
 	useHostPdevUsage,
 	useHostRouterAccounts,
+	useHostRouterModels,
 	useHostRouterOrganizationMembers,
 } from "./useHostAgentRouter";

@@ -1,8 +1,13 @@
 import { AGENT_ROUTER_URL } from "@superset/shared/constants";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import {
+	enrichModels,
+	refreshModelMetadata,
+} from "../../../model-catalog/metadata";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import { callRouter, type RouterCaller } from "./client";
+import { listRouterModels } from "./models";
 import {
 	clearLocalDefault,
 	localDefaultAgents,
@@ -227,6 +232,18 @@ export const agentRouterRouter = router({
 					: "/v1/me/pdev/usage",
 			),
 		),
+
+	models: queryProcedure
+		.meta({ timeoutMs: READ_TIMEOUT_MS })
+		.input(z.object({ agent: z.enum(["claude"]) }))
+		.query(async ({ ctx, input }) => {
+			refreshModelMetadata();
+			const catalog = await listRouterModels(caller(ctx), input.agent);
+			return {
+				...catalog,
+				models: enrichModels(catalog.models, input.agent),
+			};
+		}),
 
 	/** Owners and admins only; the router checks the role with Superset. */
 	organizationMembers: queryProcedure
