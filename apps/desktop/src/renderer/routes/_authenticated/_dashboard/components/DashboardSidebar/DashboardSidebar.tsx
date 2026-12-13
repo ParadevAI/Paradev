@@ -37,6 +37,7 @@ import { DashboardSidebarSectionRenameProvider } from "./components/DashboardSid
 import { DashboardSidebarShellHeader } from "./components/DashboardSidebarShellHeader";
 import { useGettingStartedCard } from "./components/GettingStartedCard";
 import { useSetupScriptCard } from "./components/SetupScriptCard";
+import { SidebarTopOverlaySlot } from "./components/SidebarTopOverlaySlot";
 import { useBlockedDragNotice } from "./hooks/useBlockedDragNotice";
 import { useDashboardSidebarData } from "./hooks/useDashboardSidebarData";
 import { useDashboardSidebarShortcuts } from "./hooks/useDashboardSidebarShortcuts";
@@ -54,6 +55,7 @@ import {
 	DashboardSidebarWorkspaceStatusProvider,
 	type SidebarStatusWorkspaceRef,
 } from "./providers/DashboardSidebarWorkspaceStatusProvider";
+import { SidebarTopOverlayProvider } from "./providers/SidebarTopOverlayProvider";
 import type { DashboardSidebarProject } from "./types";
 import { collectSelectableWorkspaceIds } from "./utils/collectSelectableWorkspaceIds";
 import { projectItemKey } from "./utils/customLanes";
@@ -442,28 +444,33 @@ const DashboardSidebarContent = memo(function DashboardSidebarContent({
 							>
 								{isParadevShell ? (
 									!isCollapsed && (
-										<div
-											className="flex h-full flex-col"
-											data-workspace-selection-surface
-										>
-											{!isChatSection && <DashboardSidebarShellHeader />}
-											<OverflowFadeContainer
-												fadeEdges={["top", "bottom"]}
-												className="flex-1 overflow-y-auto hide-scrollbar"
+										<SidebarTopOverlayProvider>
+											<div
+												className="flex h-full flex-col"
+												data-workspace-selection-surface
 											>
-												{isChannelsEnabled && isChatSection && <ChatsSidebar />}
-												{!isChatSection && (
-													<>
-														<DashboardSidebarGithubNotice
-															status={githubStatus}
-															isCollapsed={isCollapsed}
-														/>
-														{workspaceList}
-													</>
-												)}
-											</OverflowFadeContainer>
-											{cardSlot}
-										</div>
+												{!isChatSection && <DashboardSidebarShellHeader />}
+												{!isChatSection && <SidebarTopOverlaySlot />}
+												<OverflowFadeContainer
+													fadeEdges={["top", "bottom"]}
+													className="flex-1 overflow-y-auto hide-scrollbar"
+												>
+													{isChannelsEnabled && isChatSection && (
+														<ChatsSidebar />
+													)}
+													{!isChatSection && (
+														<>
+															<DashboardSidebarGithubNotice
+																status={githubStatus}
+																isCollapsed={isCollapsed}
+															/>
+															{workspaceList}
+														</>
+													)}
+												</OverflowFadeContainer>
+												{cardSlot}
+											</div>
+										</SidebarTopOverlayProvider>
 									)
 								) : (
 									<div

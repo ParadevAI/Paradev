@@ -30,6 +30,7 @@ import type {
 	DashboardSidebarProjectChild,
 	DashboardSidebarWorkspace,
 } from "../../types";
+import { SidebarTopOverlay } from "../SidebarTopOverlay";
 
 interface DashboardSidebarBulkActionsProps {
 	projects: DashboardSidebarProject[];
@@ -37,9 +38,8 @@ interface DashboardSidebarBulkActionsProps {
 }
 
 /**
- * The toolbar of a multi-row selection. It lies over the top of the sidebar
- * scroller and takes no height, so the rows under the pointer hold still
- * when a selection starts in any lane.
+ * The toolbar of a multi-row selection. It takes no height, so the rows
+ * under the pointer hold still when a selection starts in any lane.
  */
 
 export function DashboardSidebarBulkActions({
@@ -128,15 +128,13 @@ export function DashboardSidebarBulkActions({
 	if (!hasSelection) return null;
 
 	return (
-		// -mb-3 cancels the `mt-3 first:mt-0` the lane list gains once it is
-		// no longer the scroller's first child.
-		<div className="-mb-3 sticky top-0 z-10 h-0 w-full">
+		<SidebarTopOverlay className="z-10">
 			<div
 				role="toolbar"
 				aria-label={t({
 					message: "Selected workspace actions",
 				})}
-				className="absolute inset-x-0 top-0 flex h-7 items-center gap-0.5 bg-background/85 pl-2 pr-2 backdrop-blur-sm"
+				className="flex h-7 items-center gap-0.5 bg-background/85 pl-2 pr-2 backdrop-blur-sm"
 			>
 				<Tooltip delayDuration={300}>
 					<TooltipTrigger asChild>
@@ -298,6 +296,6 @@ export function DashboardSidebarBulkActions({
 					</Tooltip>
 				)}
 			</div>
-		</div>
+		</SidebarTopOverlay>
 	);
 }
