@@ -1,6 +1,7 @@
 const STORAGE_KEY = "closing-terminals-v1";
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const ABANDONED_AFTER_MS = 60_000;
+const KEEP_FRESH_EVERY_MS = 20_000;
 
 interface ClosingTerminal {
 	workspaceId: string;
@@ -36,6 +37,30 @@ const closing = new Map<string, ClosingTerminal>(
 );
 const closedInThisWindow = new Set<string>();
 const listeners = new Set<() => void>();
+let keepFreshTimer: ReturnType<typeof setInterval> | undefined;
+
+/** Another window must not take a close that this window still owns. */
+export function keepOwnTerminalClosesFresh(now = Date.now()): void {
+	const stored = readStored();
+	for (const entry of stored) {
+		if (!closedInThisWindow.has(entry.terminalId)) continue;
+		entry.closedAt = now;
+		closing.set(entry.terminalId, entry);
+	}
+	writeStored(stored);
+}
+
+function syncKeepFreshTimer(): void {
+	if (closedInThisWindow.size === 0) {
+		clearInterval(keepFreshTimer);
+		keepFreshTimer = undefined;
+	} else if (keepFreshTimer === undefined) {
+		keepFreshTimer = setInterval(
+			() => keepOwnTerminalClosesFresh(),
+			KEEP_FRESH_EVERY_MS,
+		);
+	}
+}
 let idsKey = serializeIds();
 
 function serializeIds(): string {
@@ -70,11 +95,13 @@ export function markTerminalClosing(
 		...readStored().filter((stored) => stored.terminalId !== terminalId),
 		entry,
 	]);
+	syncKeepFreshTimer();
 	notify();
 }
 
 export function unmarkTerminalClosing(terminalId: string): void {
 	closedInThisWindow.delete(terminalId);
+	syncKeepFreshTimer();
 	if (!closing.delete(terminalId)) return;
 	writeStored(
 		readStored().filter((stored) => stored.terminalId !== terminalId),
@@ -102,6 +129,7 @@ export function takeAbandonedTerminalCloses(
 		closedInThisWindow.add(entry.terminalId);
 		taken.push(entry.terminalId);
 	}
+	syncKeepFreshTimer();
 	return taken;
 }
 

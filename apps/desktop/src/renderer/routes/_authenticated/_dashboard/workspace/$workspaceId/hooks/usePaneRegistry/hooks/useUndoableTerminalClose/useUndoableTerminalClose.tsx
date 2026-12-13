@@ -126,6 +126,7 @@ export function useUndoableTerminalClose({
 
 	const [batches] = useState(() => {
 		const lifecycle = { unmounted: false };
+		const pending = new Set<string>();
 		const finishClose = (terminalId: string) => {
 			if (!isTerminalClosing(terminalId)) return;
 			if (!lifecycle.unmounted && latest.current.isShown(terminalId)) {
@@ -141,6 +142,7 @@ export function useUndoableTerminalClose({
 				.finally(() => unmarkTerminalClosing(terminalId));
 		};
 		const restore = ({ terminalId, store, slot, pane }: ClosedTerminal) => {
+			pending.delete(terminalId);
 			if (!isTerminalClosing(terminalId)) return;
 			unmarkTerminalClosing(terminalId);
 			if (lifecycle.unmounted || latest.current.isShown(terminalId)) return;
@@ -193,26 +195,32 @@ export function useUndoableTerminalClose({
 				toast.dismiss(id);
 			},
 			restore,
-			stop: ({ terminalId }) => finishClose(terminalId),
+			stop: ({ terminalId }) => {
+				pending.delete(terminalId);
+				finishClose(terminalId);
+			},
 		});
 		let confirmations: Promise<unknown> = Promise.resolve();
 		const afterConfirm = (
 			terminal: ClosedTerminal,
 			confirm: () => Promise<boolean>,
 		) => {
+			pending.add(terminal.terminalId);
 			confirmations = confirmations
 				.then(confirm)
 				.then((confirmed) => {
 					if (!confirmed) restore(terminal);
-					else if (lifecycle.unmounted) finishClose(terminal.terminalId);
-					else closed.add(terminal);
+					else if (lifecycle.unmounted) {
+						pending.delete(terminal.terminalId);
+						finishClose(terminal.terminalId);
+					} else closed.add(terminal);
 				})
 				.catch((error: unknown) => {
 					console.warn("[terminal] could not confirm the close", error);
 					restore(terminal);
 				});
 		};
-		return { closed, finishClose, afterConfirm, lifecycle };
+		return { closed, finishClose, afterConfirm, lifecycle, pending };
 	});
 
 	useEffect(() => {
@@ -239,6 +247,10 @@ export function useUndoableTerminalClose({
 	return useCallback(
 		(pane, title) => {
 			const { terminalId } = pane.data as TerminalPaneData;
+			if (batches.pending.has(terminalId)) {
+				terminalRuntimeRegistry.release(terminalId);
+				return;
+			}
 			const alreadyKilled =
 				isTerminalClosing(terminalId) ||
 				terminalRuntimeRegistry.isSessionEnded(terminalId, pane.id);

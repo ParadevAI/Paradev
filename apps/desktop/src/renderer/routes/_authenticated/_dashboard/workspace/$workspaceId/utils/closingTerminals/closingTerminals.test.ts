@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	getClosingTerminalIdsKey,
 	isTerminalClosing,
+	keepOwnTerminalClosesFresh,
 	markTerminalClosing,
 	msUntilNextAbandonedTerminalClose,
 	subscribeClosingTerminals,
@@ -56,5 +57,17 @@ describe("closingTerminals", () => {
 		).toEqual(["terminal-3"]);
 		expect(msUntilNextAbandonedTerminalClose("workspace-1")).toBeNull();
 		unmarkTerminalClosing("terminal-3");
+	});
+
+	it("keeps a close this window owns too fresh for another window to take", () => {
+		markTerminalClosing("workspace-1", "terminal-4");
+		const later = Date.now() + 10 * 60_000;
+		keepOwnTerminalClosesFresh(later);
+
+		const [stored] = JSON.parse(
+			localStorage.getItem("closing-terminals-v1") ?? "[]",
+		);
+		expect(stored.closedAt).toBe(later);
+		unmarkTerminalClosing("terminal-4");
 	});
 });
