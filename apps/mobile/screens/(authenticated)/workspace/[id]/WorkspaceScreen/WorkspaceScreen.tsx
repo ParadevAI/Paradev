@@ -139,7 +139,10 @@ import {
 	type TerminalWebViewHandle,
 } from "../components/TerminalWebView";
 import { WorkspaceWaitState } from "../components/WorkspaceWaitState";
-import { useScreenCommitLog } from "../hooks/useChatTimingLog";
+import {
+	useScreenCommitLog,
+	useStateChangeLog,
+} from "../hooks/useChatTimingLog";
 import { useHostCompatibility } from "../hooks/useHostCompatibility";
 import {
 	returnFailedLaunch,
@@ -1927,6 +1930,37 @@ export function WorkspaceScreen() {
 		});
 	}, [id, pullRequests, router]);
 
+	const short = (terminalId: string | null | undefined) =>
+		terminalId ? terminalId.slice(0, 8) : "-";
+	useStateChangeLog(
+		"tab set",
+		__DEV__ ? `tab=${short(params.tab)} fresh=${short(params.fresh)}` : "",
+	);
+	useStateChangeLog(
+		"active",
+		__DEV__ ? `id=${short(activeTerminalId)} mode=${mode}` : "",
+	);
+	useStateChangeLog(
+		"body",
+		__DEV__
+			? `${
+					hostCompatibility.incompatible
+						? "incompatible"
+						: showsLaunchView(mode) && id
+							? "launch"
+							: liveChat && activeTerminalId && host && hostUrl && id
+								? "live"
+								: showStoredChat && activeTerminalId && id
+									? "stored"
+									: storedChatView === "pending" && !sandboxUnreachable
+										? "wait"
+										: activeTerminalId && host && id
+											? "terminal"
+											: "none"
+				}${storedLayer ? "+stored-layer" : ""} id=${short(activeTerminalId)}`
+			: "",
+		true,
+	);
 	// Full-body takeover while the enqueued create is unresolved — the
 	// mobile equivalent of desktop's layout gate: same route, no navigation,
 	// and none of the chrome that assumes a workspace exists (sessions menu,

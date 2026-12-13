@@ -3,5 +3,6 @@ export {
 	useListTimingLog,
 	useRowsDrawnLog,
 	useScreenCommitLog,
+	useStateChangeLog,
 	useTranscriptCommitLog,
 } from "./useChatTimingLog";
