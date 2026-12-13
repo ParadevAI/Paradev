@@ -1,5 +1,5 @@
 export {
-	fetchOlderStoredChat,
+	loadOlderStoredChat,
 	loadStoredChatSnapshot,
 	storedChatSnapshotKey,
 } from "./loadStoredChatSnapshot";
