@@ -287,13 +287,12 @@ function withExternalRowList(
 	const merged = list.filter((id) => dragged.has(id) || externalIds.has(id));
 	let anchor = -1;
 	for (const id of external) {
-		if (dragged.has(id)) continue;
 		const index = merged.indexOf(id);
-		if (index === -1) {
+		if (index !== -1) {
+			anchor = index;
+		} else if (!dragged.has(id)) {
 			anchor += 1;
 			merged.splice(anchor, 0, id);
-		} else {
-			anchor = index;
 		}
 	}
 	return merged;
@@ -695,10 +694,18 @@ export function useSidebarDnd({
 		if (draggedId) {
 			if (fingerprint === rowsFingerprintRef.current) return;
 			rowsFingerprintRef.current = fingerprint;
+			const external = buildItems(projects, pinnedWorkspaces, sessionChildren);
+			if (clonedRef.current) {
+				clonedRef.current = withExternalRows(
+					clonedRef.current,
+					external,
+					new Set(),
+				);
+			}
 			commitDragItems(
 				withExternalRows(
 					itemsRef.current,
-					buildItems(projects, pinnedWorkspaces, sessionChildren),
+					external,
 					new Set([draggedId, ...dragBlockRef.current]),
 				),
 			);

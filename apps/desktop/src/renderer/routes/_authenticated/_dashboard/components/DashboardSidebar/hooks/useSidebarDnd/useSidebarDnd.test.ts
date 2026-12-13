@@ -102,19 +102,41 @@ describe("withExternalRows", () => {
 	});
 	const dragging = (...ids: string[]) => new Set(ids);
 
-	test("adds rows created during a drag where the props put them", () => {
+	test("adds new rows after their neighbour from the props", () => {
 		const merged = withExternalRows(
 			model(["ws::b", "ws::a"]),
 			model(["ws::new-top", "ws::a", "ws::new-mid", "ws::b", "ws::new-end"]),
-			dragging("ws::b"),
+			dragging(),
 		);
 		expect(merged.byProject.p1).toEqual([
 			"ws::new-top",
 			"ws::b",
+			"ws::new-end",
 			"ws::a",
 			"ws::new-mid",
-			"ws::new-end",
 		]);
+	});
+
+	test("puts a new first member below its dragged folder header", () => {
+		const merged = withExternalRows(
+			model(["sec::s", "ws::a", "sec::t"]),
+			model(["sec::s", "ws::new", "ws::a", "sec::t"]),
+			dragging("sec::s"),
+		);
+		expect(merged.byProject.p1).toEqual([
+			"sec::s",
+			"ws::new",
+			"ws::a",
+			"sec::t",
+		]);
+	});
+
+	test("gives a row that was picked up but not moved the list of no drag", () => {
+		const current = model(["sec::s", "ws::a", "ws::b"]);
+		const external = model(["sec::s", "ws::a", "ws::b", "ws::c"]);
+		expect(withExternalRows(current, external, dragging("ws::b"))).toEqual(
+			withExternalRows(current, external, dragging()),
+		);
 	});
 
 	test("removes a row the props no longer have", () => {
