@@ -132,7 +132,7 @@ msgstr "{0, plural, one {자동화 #개를 재개했습니다} other {자동화 
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {변경된 파일 #개} other {변경된 파일 #개}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {채팅 #개를 닫았습니다}}"
 
@@ -274,6 +274,10 @@ msgstr "{0, plural, one {#개 성공} other {#개 성공}}"
 #. placeholder {0}: TASKS.length
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {작업 #개} other {작업 #개}}"
+
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, other {터미널 #개를 닫았습니다}}"
 
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
@@ -1958,9 +1962,6 @@ msgstr "페이지가 독자별 답변을 저장하므로 백엔드 없이 투표
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "우리가 매일 해결하는 것과 비슷한 실전 TypeScript 문제입니다. 알고리즘 퍼즐은 없습니다."
-
-msgid "A process is still running in this tab"
-msgstr "이 탭에서 프로세스가 아직 실행 중입니다"
 
 msgid "A process is still running in this terminal"
 msgstr "이 터미널에서 프로세스가 아직 실행 중입니다"
@@ -5040,9 +5041,6 @@ msgstr "리뷰 필터 닫기"
 msgid "Close session"
 msgstr "세션 닫기"
 
-msgid "Close tab"
-msgstr "탭 닫기"
-
 msgid "Close Tab"
 msgstr "탭 닫기"
 
@@ -5095,9 +5093,6 @@ msgstr "이 포트들을 닫으면 해당 포트를 사용하는 프로세스가
 
 msgid "Closing this port will end the process using it."
 msgstr "이 포트를 닫으면 해당 포트를 사용하는 프로세스가 종료됩니다."
-
-msgid "Closing this tab will end the running process."
-msgstr "이 탭을 닫으면 실행 중인 프로세스가 종료됩니다."
 
 msgid "Closing this terminal will end the running process."
 msgstr "이 터미널을 닫으면 실행 중인 프로세스가 종료됩니다."
@@ -6512,6 +6507,9 @@ msgstr "옮기기를 확인하지 못했습니다"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "이 멤버 제거의 영향을 확인할 수 없습니다"
+
+msgid "Couldn't close the terminal"
+msgstr "터미널을 닫을 수 없습니다"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "스타 상태를 확인하지 못했습니다. GitHub CLI(`gh`)가 설치되어 로그인되어 있는지, 네트워크에 연결되어 있는지 확인하세요"
@@ -21448,6 +21446,9 @@ msgstr "터미널"
 
 msgid "Terminal agent launch configuration"
 msgstr "터미널 에이전트 실행 구성"
+
+msgid "Terminal closed"
+msgstr "터미널을 닫았습니다"
 
 msgid "Terminal command"
 msgstr "터미널 명령"

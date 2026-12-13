@@ -132,7 +132,7 @@ msgstr "{0, plural, one {# automatisation reprise} other {# automatisations repr
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# fichier modifié} other {# fichiers modifiés}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# chat fermé} other {# chats fermés}}"
 
@@ -274,6 +274,10 @@ msgstr "{0, plural, one {# réussie} other {# réussies}}"
 #. placeholder {0}: TASKS.length
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# tâche} other {# tâches}}"
+
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, one {# terminal fermé} other {# terminaux fermés}}"
 
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
@@ -1958,9 +1962,6 @@ msgstr "Une page peut enregistrer la réponse de chaque lecteur, donc un sondage
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Un problème TypeScript concret, comme ceux que nous résolvons chaque jour. Pas de casse-têtes algorithmiques."
-
-msgid "A process is still running in this tab"
-msgstr "Un processus est toujours en cours dans cet onglet"
 
 msgid "A process is still running in this terminal"
 msgstr "Un processus est toujours en cours dans ce terminal"
@@ -5040,9 +5041,6 @@ msgstr "Fermer le filtre de revues"
 msgid "Close session"
 msgstr "Fermer la session"
 
-msgid "Close tab"
-msgstr "Fermer l'onglet"
-
 msgid "Close Tab"
 msgstr "Fermer l'onglet"
 
@@ -5095,9 +5093,6 @@ msgstr "Fermer ces ports mettra fin aux processus qui les utilisent."
 
 msgid "Closing this port will end the process using it."
 msgstr "Fermer ce port mettra fin au processus qui l'utilise."
-
-msgid "Closing this tab will end the running process."
-msgstr "Fermer cet onglet mettra fin au processus en cours."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Fermer ce terminal mettra fin au processus en cours."
@@ -6512,6 +6507,9 @@ msgstr "Impossible de vérifier le déplacement"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "Impossible de vérifier ce que le retrait de ce membre affecte"
+
+msgid "Couldn't close the terminal"
+msgstr "Impossible de fermer le terminal"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Impossible de confirmer l'état de l'étoile. Vérifiez que la CLI GitHub (`gh`) est installée, que vous y êtes connecté et que vous disposez d'une connexion réseau"
@@ -21448,6 +21446,9 @@ msgstr "Terminal"
 
 msgid "Terminal agent launch configuration"
 msgstr "Configuration de lancement de l'agent de terminal"
+
+msgid "Terminal closed"
+msgstr "Terminal fermé"
 
 msgid "Terminal command"
 msgstr "Commande du terminal"

@@ -1,20 +1,20 @@
-interface ClosedChatBatch<TChat> {
+interface ClosedPaneBatch<TPane> {
 	id: string;
-	chats: TChat[];
+	panes: TPane[];
 }
 
-export interface ClosedChatBatchActions<TChat> {
-	show: (batch: ClosedChatBatch<TChat>) => void;
+export interface ClosedPaneBatchActions<TPane> {
+	show: (batch: ClosedPaneBatch<TPane>) => void;
 	hide: (id: string) => void;
-	restore: (chat: TChat) => void;
-	stop: (chat: TChat) => void;
+	restore: (pane: TPane) => void;
+	stop: (pane: TPane) => void;
 }
 
-export function createClosedChatBatches<TChat>(
-	actions: ClosedChatBatchActions<TChat>,
+export function createClosedPaneBatches<TPane>(
+	actions: ClosedPaneBatchActions<TPane>,
 	createId: () => string = () => crypto.randomUUID(),
 ) {
-	let pending: ClosedChatBatch<TChat> | null = null;
+	let pending: ClosedPaneBatch<TPane> | null = null;
 
 	const take = (id?: string) => {
 		if (!pending || (id !== undefined && pending.id !== id)) return null;
@@ -24,28 +24,28 @@ export function createClosedChatBatches<TChat>(
 	};
 
 	return {
-		add(chat: TChat) {
+		add(pane: TPane) {
 			const previous = take();
 			if (previous) actions.hide(previous.id);
-			pending = { id: createId(), chats: [...(previous?.chats ?? []), chat] };
+			pending = { id: createId(), panes: [...(previous?.panes ?? []), pane] };
 			actions.show(pending);
 		},
 		undo(id: string) {
 			const batch = take(id);
 			if (!batch) return;
 			actions.hide(batch.id);
-			for (const chat of [...batch.chats].reverse()) actions.restore(chat);
+			for (const pane of [...batch.panes].reverse()) actions.restore(pane);
 		},
 		expire(id: string) {
 			const batch = take(id);
 			if (!batch) return;
-			for (const chat of batch.chats) actions.stop(chat);
+			for (const pane of batch.panes) actions.stop(pane);
 		},
 		flush() {
 			const batch = take();
 			if (!batch) return;
 			actions.hide(batch.id);
-			for (const chat of batch.chats) actions.stop(chat);
+			for (const pane of batch.panes) actions.stop(pane);
 		},
 	};
 }

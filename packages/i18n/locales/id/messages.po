@@ -132,7 +132,7 @@ msgstr "{0, plural, one {# otomatisasi dilanjutkan} other {# otomatisasi dilanju
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# file berubah} other {# file berubah}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {# chat ditutup}}"
 
@@ -274,6 +274,10 @@ msgstr "{0, plural, one {# berhasil} other {# berhasil}}"
 #. placeholder {0}: TASKS.length
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# tugas} other {# tugas}}"
+
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, other {# terminal ditutup}}"
 
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
@@ -1958,9 +1962,6 @@ msgstr "Halaman bisa menyimpan jawaban setiap pembaca, jadi polling berjalan tan
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Soal TypeScript yang praktis, seperti yang kami selesaikan setiap hari. Tanpa teka-teki algoritma."
-
-msgid "A process is still running in this tab"
-msgstr "Masih ada proses yang berjalan di tab ini"
 
 msgid "A process is still running in this terminal"
 msgstr "Masih ada proses yang berjalan di terminal ini"
@@ -5040,9 +5041,6 @@ msgstr "Tutup filter review"
 msgid "Close session"
 msgstr "Tutup sesi"
 
-msgid "Close tab"
-msgstr "Tutup tab"
-
 msgid "Close Tab"
 msgstr "Tutup Tab"
 
@@ -5095,9 +5093,6 @@ msgstr "Menutup port ini akan menghentikan proses yang memakainya."
 
 msgid "Closing this port will end the process using it."
 msgstr "Menutup port ini akan menghentikan proses yang memakainya."
-
-msgid "Closing this tab will end the running process."
-msgstr "Menutup tab ini akan menghentikan proses yang berjalan."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Menutup terminal ini akan menghentikan proses yang berjalan."
@@ -6512,6 +6507,9 @@ msgstr "Tidak dapat memeriksa pemindahan"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "Tidak dapat memeriksa apa yang terdampak jika anggota ini dihapus"
+
+msgid "Couldn't close the terminal"
+msgstr "Tidak dapat menutup terminal"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Tidak bisa memastikan status star. Pastikan GitHub CLI (`gh`) terpasang, sudah masuk, dan Anda punya koneksi jaringan"
@@ -21448,6 +21446,9 @@ msgstr "Terminal"
 
 msgid "Terminal agent launch configuration"
 msgstr "Konfigurasi peluncuran agen terminal"
+
+msgid "Terminal closed"
+msgstr "Terminal ditutup"
 
 msgid "Terminal command"
 msgstr "Perintah terminal"

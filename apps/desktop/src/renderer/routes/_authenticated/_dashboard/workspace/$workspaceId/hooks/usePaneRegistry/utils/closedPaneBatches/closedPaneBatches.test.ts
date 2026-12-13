@@ -1,24 +1,24 @@
 import { describe, expect, it } from "bun:test";
-import { createClosedChatBatches } from "./closedChatBatches";
+import { createClosedPaneBatches } from "./closedPaneBatches";
 
 function setup() {
 	const log: string[] = [];
-	const shown: { id: string; chats: string[] }[] = [];
+	const shown: { id: string; panes: string[] }[] = [];
 	let next = 0;
-	const batches = createClosedChatBatches<string>(
+	const batches = createClosedPaneBatches<string>(
 		{
-			show: (batch) => shown.push({ id: batch.id, chats: [...batch.chats] }),
+			show: (batch) => shown.push({ id: batch.id, panes: [...batch.panes] }),
 			hide: (id) => log.push(`hide ${id}`),
-			restore: (chat) => log.push(`restore ${chat}`),
-			stop: (chat) => log.push(`stop ${chat}`),
+			restore: (pane) => log.push(`restore ${pane}`),
+			stop: (pane) => log.push(`stop ${pane}`),
 		},
 		() => `t${++next}`,
 	);
 	return { batches, log, shown };
 }
 
-describe("createClosedChatBatches", () => {
-	it("stops every chat in the batch when its toast expires", () => {
+describe("createClosedPaneBatches", () => {
+	it("stops every pane in the batch when its toast expires", () => {
 		const { batches, log } = setup();
 		batches.add("a");
 		batches.expire("t1");
@@ -39,8 +39,8 @@ describe("createClosedChatBatches", () => {
 		batches.add("b");
 		batches.expire("t1");
 		expect(shown).toEqual([
-			{ id: "t1", chats: ["a"] },
-			{ id: "t2", chats: ["a", "b"] },
+			{ id: "t1", panes: ["a"] },
+			{ id: "t2", panes: ["a", "b"] },
 		]);
 		expect(log).toEqual(["hide t1"]);
 		batches.undo("t2");
