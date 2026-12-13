@@ -21711,6 +21711,9 @@ msgstr "Koneksinya ditutup"
 msgid "The connection was lost."
 msgstr "Koneksi terputus."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "Build saat ini tidak memiliki templat sebagai dasar build; pulihkan build sebelumnya, lalu build lagi"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "Prompt saat ini akan diganti dengan versi yang dipilih. Entri \"Dipulihkan\" yang baru akan ditambahkan ke riwayat sehingga Anda bisa membatalkannya."
 
@@ -22062,6 +22065,9 @@ msgstr "Tim"
 
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "Undangan tim ini sudah kedaluwarsa atau tidak ada. Minta tautan baru dari pemilik tim atau periksa URL-nya sudah benar."
+
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Templat untuk ruang kerja baru tidak dapat dibuat; build saat ini dipertahankan"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Judul muncul di semua tempat halaman ini terdaftar dan di pratinjau tautannya."
@@ -22644,6 +22650,9 @@ msgstr "Workspace ini tidak memiliki penggunaan pada periode ini."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Workspace ini tidak berada di host yang dapat dijangkau aplikasi ini."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Ruang kerja ini menyimpan filenya dengan tata letak penyimpanan lama, sehingga tidak dapat disimpan sebagai lingkungan. Mulai ruang kerja baru dan simpan ruang kerja itu sebagai gantinya"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Workspace ini mungkin sudah dihapus, atau Anda sudah tidak punya akses ke sana."

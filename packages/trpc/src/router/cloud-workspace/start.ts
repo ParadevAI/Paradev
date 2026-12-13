@@ -196,7 +196,12 @@ async function start(args: StartCloudWorkspaceInput) {
 	const openAsChat =
 		args.chat === true && supportsCloudAgentChat(args.launch?.agent);
 	const environment = await loadUsableEnvironment(args);
-	if (await workspaceTemplateMissing(environment)) {
+	const [machineSize, repositories, templateMissing] = await Promise.all([
+		bootableMachineSize(args, environment.machineSize),
+		reachableRepositories(args),
+		workspaceTemplateMissing(environment),
+	]);
+	if (templateMissing) {
 		throw userError({
 			code: "PRECONDITION_FAILED",
 			message:
@@ -204,10 +209,6 @@ async function start(args: StartCloudWorkspaceInput) {
 			i18nKey: "serverError.cloudWorkspace.environmentHasNoTemplate",
 		});
 	}
-	const [machineSize, repositories] = await Promise.all([
-		bootableMachineSize(args, environment.machineSize),
-		reachableRepositories(args),
-	]);
 	const primary = primaryRepository(
 		repositories,
 		environment.primaryRepositoryId,

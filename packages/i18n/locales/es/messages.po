@@ -21711,6 +21711,9 @@ msgstr "Se cerró la conexión"
 msgid "The connection was lost."
 msgstr "Se perdió la conexión."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "La compilación actual no tiene una plantilla sobre la que compilar; restaura una compilación anterior y vuelve a compilar"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "El prompt actual se reemplazará por la versión seleccionada. Se añadirá una nueva entrada \"Restaurada\" al historial para que puedas deshacerlo."
 
@@ -22062,6 +22065,9 @@ msgstr "El equipo"
 
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "La invitación al equipo ha caducado o no existe. Pide un enlace nuevo al propietario del equipo o comprueba que la URL esté bien escrita."
+
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "No se pudo crear la plantilla para nuevos espacios de trabajo; se mantuvo la compilación actual"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "El título aparece en todos los sitios donde se lista esta página y en la vista previa de su enlace."
@@ -22644,6 +22650,9 @@ msgstr "Este espacio de trabajo no tiene uso en este periodo."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Este espacio de trabajo no está en un host al que esta app pueda acceder."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Este espacio de trabajo guarda sus archivos con la disposición de almacenamiento antigua, por lo que no se puede guardar como entorno. Inicia un nuevo espacio de trabajo y guarda ese en su lugar"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Puede que este espacio de trabajo se haya eliminado o que ya no tengas acceso a él."

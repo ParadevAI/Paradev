@@ -21711,6 +21711,9 @@ msgstr "The connection was closed"
 msgid "The connection was lost."
 msgstr "The connection was lost."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "The current build has no template to build on; restore an earlier build, then build again"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 
@@ -22062,6 +22065,9 @@ msgstr "The team"
 
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
+
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "The template for new workspaces could not be made; the current build was kept"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "The title shows everywhere this page is listed and in its link preview."
@@ -22644,6 +22650,9 @@ msgstr "This workspace has no usage in this period."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "This workspace isn't on a host this app can reach."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "This workspace may have been removed, or you no longer have access to it."

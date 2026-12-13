@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
 import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
+import * as plan from "../../lib/billing/plan";
 import * as githubUser from "../../lib/github-user";
 import * as sandbox from "../../lib/sandbox";
 import * as environmentBuild from "../../lib/sandbox/environment-build";
 import * as jobs from "./jobs";
+import * as meter from "./meter";
 import * as provision from "./provision";
 import { queueProvision, startCloudWorkspace } from "./start";
 
@@ -58,22 +60,31 @@ describe("a create whose environment the caller may not use", () => {
 });
 
 describe("a create from a drive environment whose golden has no template", () => {
-	const reached: string[] = [];
+	const inserted: unknown[] = [];
 	stub(db.query.environments, {
 		findFirst: async () => ({
 			id: "env_1",
 			scope: "organization",
 			sourceKind: "fork",
 			version: 2,
+			machineSize: null,
 		}),
 	});
-	stub(environmentBuild, { newWorkspaceTemplate: async () => null });
-	stub(sandbox, {
-		environmentRepositoryRows: async () => {
-			reached.push("repositories");
-			return [];
+	stub(db, {
+		insert: () => {
+			inserted.push("row");
+			throw new Error("no row may be written");
 		},
 	});
+	stub(environmentBuild, { newWorkspaceTemplate: async () => null });
+	stub(plan, {
+		resolveMachineSize: async () => ({ name: "medium", vcpus: 4 }),
+	});
+	stub(meter, { assertMayBoot: async () => {} });
+	stub(sandbox, {
+		environmentRepositoryRows: async () => [{ fullName: "acme/app" }],
+	});
+	stub(githubUser, { githubUserTokenFor: async () => null });
 
 	test("is refused before a row is written, so no workspace is made without a drive", async () => {
 		await expect(
@@ -88,6 +99,6 @@ describe("a create from a drive environment whose golden has no template", () =>
 				i18nKey: "serverError.cloudWorkspace.environmentHasNoTemplate",
 			},
 		});
-		expect(reached).toEqual([]);
+		expect(inserted).toEqual([]);
 	});
 });

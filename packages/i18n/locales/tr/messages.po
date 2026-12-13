@@ -21711,6 +21711,9 @@ msgstr "Bağlantı kapatıldı"
 msgid "The connection was lost."
 msgstr "Bağlantı koptu."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "Geçerli derlemede üzerine derleme yapılacak bir şablon yok; önceki bir derlemeyi geri yükleyin, ardından yeniden derleyin"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "Geçerli istem, seçilen sürümle değiştirilecek. Bunu geri alabilmeniz için geçmişe yeni bir \"Geri yüklendi\" kaydı eklenecek."
 
@@ -22062,6 +22065,9 @@ msgstr "Ekip"
 
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "Takım daveti ya süresi dolmuş ya da mevcut değil. Takım sahibinden yeni bir bağlantı isteyin veya URL'nin doğru girildiğini kontrol edin."
+
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Yeni çalışma alanları için şablon oluşturulamadı; geçerli derleme korundu"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Başlık, bu sayfanın listelendiği her yerde ve bağlantı önizlemesinde görünür."
@@ -22644,6 +22650,9 @@ msgstr "Bu çalışma alanının bu dönemde kullanımı yok."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Bu çalışma alanı, uygulamanın ulaşabildiği bir ana makinede değil."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Bu çalışma alanı dosyalarını eski depolama düzeninde tutuyor, bu yüzden ortam olarak kaydedilemez. Yeni bir çalışma alanı başlatın ve onun yerine onu kaydedin"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Bu çalışma alanı kaldırılmış olabilir ya da artık erişiminiz olmayabilir."

@@ -21711,6 +21711,9 @@ msgstr "Kết nối đã bị đóng"
 msgid "The connection was lost."
 msgstr "Mất kết nối."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "Bản build hiện tại không có mẫu để build tiếp; hãy khôi phục một bản build trước đó, rồi build lại"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "Prompt hiện tại sẽ được thay bằng phiên bản đã chọn. Một mục \"Đã khôi phục\" sẽ được thêm vào lịch sử để bạn có thể hoàn tác."
 
@@ -22062,6 +22065,9 @@ msgstr "Đội ngũ"
 
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "Lời mời vào nhóm đã hết hạn hoặc không tồn tại. Hãy xin liên kết mới từ chủ sở hữu nhóm hoặc kiểm tra lại URL xem đã nhập đúng chưa."
+
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Không thể tạo mẫu cho không gian làm việc mới; bản build hiện tại được giữ nguyên"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Tiêu đề hiển thị ở mọi nơi trang này được liệt kê và trong bản xem trước liên kết."
@@ -22644,6 +22650,9 @@ msgstr "Workspace này không có mức sử dụng trong kỳ này."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Workspace này không nằm trên máy chủ mà ứng dụng có thể truy cập."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Không gian làm việc này lưu tệp theo bố cục lưu trữ cũ nên không thể lưu thành môi trường. Hãy khởi động một không gian làm việc mới và lưu không gian đó"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Workspace này có thể đã bị gỡ, hoặc bạn không còn quyền truy cập."

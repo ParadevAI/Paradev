@@ -21711,6 +21711,9 @@ msgstr "A conexão foi fechada"
 msgid "The connection was lost."
 msgstr "A conexão caiu."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "O build atual não tem um modelo sobre o qual compilar; restaure um build anterior e compile novamente"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "O prompt atual será substituído pela versão selecionada. Uma nova entrada \"Restaurado\" será adicionada ao histórico para você poder desfazer."
 
@@ -22062,6 +22065,9 @@ msgstr "A equipe"
 
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "O convite da equipe expirou ou não existe. Peça um novo link a quem é dono da equipe ou confira se a URL está correta."
+
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Não foi possível criar o modelo para novos espaços de trabalho; o build atual foi mantido"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "O título aparece em todos os lugares onde esta página é listada e na prévia do link."
@@ -22644,6 +22650,9 @@ msgstr "Esta área de trabalho não teve uso neste período."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Este workspace não está em um host que este app consiga acessar."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Este espaço de trabalho guarda os arquivos no layout de armazenamento antigo, então não pode ser salvo como ambiente. Inicie um novo espaço de trabalho e salve esse no lugar"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Esta área de trabalho pode ter sido removida ou você não tem mais acesso a ela."

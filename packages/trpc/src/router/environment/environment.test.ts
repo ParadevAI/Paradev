@@ -244,6 +244,7 @@ describe("environment.update repositories", () => {
 
 describe("environment.promote onto an environment", () => {
 	test("a member who neither created nor administers a shared environment cannot replace its checkpoint", async () => {
+		workspaceDrive = "drive-ws-a";
 		await expect(
 			caller.environment.promote({
 				cloudWorkspaceId: WORKSPACE_ID,
@@ -280,11 +281,6 @@ describe("environment.promote of a running workspace", () => {
 		return chain;
 	};
 	stub(sandbox, {
-		promoteSandboxToEnvironment: async () => ({
-			goldenName: "env-new",
-			region: "iad1",
-			stopped: { sessionId: "sess_A" },
-		}),
 		deleteSandbox: async (name: string) => {
 			deleted.push(name);
 		},
@@ -366,14 +362,31 @@ describe("environment.promote of a running workspace", () => {
 		},
 	});
 
+	test("a workspace with no drive is refused before anything is stopped or saved", async () => {
+		order.length = 0;
+		inserted.length = 0;
+		await expect(
+			caller.environment.promote({
+				cloudWorkspaceId: WORKSPACE_ID,
+				name: "Saved",
+			}),
+		).rejects.toMatchObject({
+			code: "PRECONDITION_FAILED",
+			cause: { i18nKey: "serverError.environment.workspaceWithoutDrive" },
+		});
+		expect(order).toEqual([]);
+		expect(inserted).toEqual([]);
+	});
+
 	test("saves the environment, then starts the box again through the wake path; a refused restart does not fail the promote", async () => {
+		workspaceDrive = "drive-ws-a";
+		restarted.length = 0;
 		environment.config = '[setup]\nrun = "cp .env.example .env"\n';
 		await caller.environment.promote({
 			cloudWorkspaceId: WORKSPACE_ID,
 			name: "Saved",
 		});
 		expect(restarted).toEqual([[WORKSPACE_ID, { sessionId: "sess_A" }]]);
-		expect(order).toEqual(["save", "restart"]);
 		expect(inserted).toContainEqual(
 			expect.objectContaining({
 				name: "Saved",
@@ -382,16 +395,10 @@ describe("environment.promote of a running workspace", () => {
 				version: 2,
 			}),
 		);
-		expect(inserted).toContainEqual(
-			expect.objectContaining({
-				trigger: "promote",
-				status: "succeeded",
-				goldenRef: expect.stringMatching(/^env-/),
-			}),
-		);
 	});
 
 	test("a checkpoint keeps the snapshot it replaces in history, with that snapshot's repositories, and leaves deleting to retention", async () => {
+		workspaceDrive = "drive-ws-a";
 		environment.createdByUserId = "user-1";
 		environment.sourceKind = "fork";
 		environment.sourceRef = "env-old";

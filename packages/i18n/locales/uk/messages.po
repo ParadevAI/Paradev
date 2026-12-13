@@ -21705,6 +21705,9 @@ msgstr "З'єднання закрито"
 msgid "The connection was lost."
 msgstr "З’єднання втрачено."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "Поточна збірка не має шаблону, на основі якого можна збирати; відновіть попередню збірку, а потім зберіть знову"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "Поточний промпт буде замінено вибраною версією. До історії буде додано новий запис «Відновлено», тож ви зможете це скасувати."
 
@@ -22056,6 +22059,9 @@ msgstr "Команда"
 
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "Термін дії запрошення до команди минув, або його не існує. Попросіть нове посилання у власника команди або перевірте, чи правильно введено URL."
+
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Не вдалося створити шаблон для нових робочих просторів; поточну збірку збережено"
 
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Назва показується скрізь, де є ця сторінка, і в попередньому перегляді її посилання."
@@ -22638,6 +22644,9 @@ msgstr "Цей робочий простір не використовувавс
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Цей робочий простір розташований на хості, недоступному для застосунку."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Цей робочий простір зберігає файли в старій структурі сховища, тому його не можна зберегти як середовище. Запустіть новий робочий простір і збережіть його"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Можливо, цей робочий простір видалено або ви більше не маєте до нього доступу."
