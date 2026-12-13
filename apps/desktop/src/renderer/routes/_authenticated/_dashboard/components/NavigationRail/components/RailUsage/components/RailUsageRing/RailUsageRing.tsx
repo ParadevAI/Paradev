@@ -93,7 +93,6 @@ export function RailUsageRing({
 											cy={center}
 											r={radius}
 											strokeWidth={geometry.stroke}
-											strokeLinecap="round"
 											pathLength={100}
 											strokeDasharray={`${used} 100`}
 											className={
