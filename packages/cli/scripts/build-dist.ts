@@ -37,6 +37,7 @@ import {
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { linkBinAliases } from "./link-bin-aliases";
+import { RUNTIME_PACKAGES } from "./runtime-packages";
 
 type Target = "darwin-arm64" | "darwin-x64" | "linux-x64" | "linux-arm64";
 
@@ -47,19 +48,6 @@ const VALID_TARGETS: Target[] = [
 	"linux-arm64",
 ];
 const NODE_VERSION = "22.23.4";
-
-/**
- * Runtime packages that must be shipped alongside the bundled host-service
- * because they contain native bindings or are loaded through filesystem-based
- * dynamic resolution that Bun cannot inline.
- */
-const RUNTIME_PACKAGES = [
-	"better-sqlite3",
-	"node-pty",
-	"@parcel/watcher",
-	"@xterm/headless",
-	"@agentclientprotocol/claude-agent-acp",
-] as const;
 
 /**
  * Platform-specific native bindings that live in optional dependencies
@@ -226,16 +214,42 @@ function findPackagePath(
 	return null;
 }
 
+function installedVersion(packageDir: string): string | null {
+	const packageJsonPath = join(packageDir, "package.json");
+	if (!existsSync(packageJsonPath)) return null;
+	return JSON.parse(readFileSync(packageJsonPath, "utf-8")).version ?? null;
+}
+
+/** The copy of `packageName` that Node resolves from `fromDir`, inside `destModules`. */
+function visibleVersion(
+	packageName: string,
+	fromDir: string,
+	destModules: string,
+): string | null {
+	let current = fromDir;
+	while (current.startsWith(destModules)) {
+		const version = installedVersion(
+			join(current, "node_modules", packageName),
+		);
+		if (version) return version;
+		current = dirname(current);
+	}
+	return installedVersion(join(destModules, packageName));
+}
+
+/**
+ * Copies a package and its dependencies. A dependency goes to the top of
+ * `destModules`, or below its dependent when another version is already
+ * visible from there.
+ */
 function copyPackageWithDeps(
 	packageName: string,
 	startDir: string,
 	repoRoot: string,
 	destModules: string,
-	copied: Set<string>,
+	dependentDir = destModules,
 	optional = false,
 ): void {
-	if (copied.has(packageName)) return;
-
 	const sourcePath = findPackagePath(packageName, startDir, repoRoot);
 	if (!sourcePath) {
 		if (optional) {
@@ -248,9 +262,17 @@ function copyPackageWithDeps(
 			`Package not found: ${packageName}. Run 'bun install' first.`,
 		);
 	}
-	copied.add(packageName);
 
-	const destPath = join(destModules, packageName);
+	const visible = visibleVersion(packageName, dependentDir, destModules);
+	if (visible === installedVersion(sourcePath)) return;
+	if (visible && dependentDir === destModules) {
+		throw new Error(
+			`${packageName} is already copied at ${visible}, as a dependency of another runtime package. List it earlier in RUNTIME_PACKAGES.`,
+		);
+	}
+	const destPath = visible
+		? join(dependentDir, "node_modules", packageName)
+		: join(destModules, packageName);
 	mkdirSync(dirname(destPath), { recursive: true });
 	cpSync(sourcePath, destPath, { recursive: true, dereference: true });
 
@@ -258,7 +280,7 @@ function copyPackageWithDeps(
 	if (existsSync(packageJsonPath)) {
 		const pkg = JSON.parse(readFileSync(packageJsonPath, "utf-8"));
 		for (const dep of Object.keys(pkg.dependencies ?? {})) {
-			copyPackageWithDeps(dep, sourcePath, repoRoot, destModules, copied);
+			copyPackageWithDeps(dep, sourcePath, repoRoot, destModules, destPath);
 		}
 		// Packages we ship unbundled load their peer
 		// deps from disk at module init — a bundled consumer's inlined copy
@@ -267,7 +289,14 @@ function copyPackageWithDeps(
 		const peerMeta = pkg.peerDependenciesMeta ?? {};
 		for (const dep of Object.keys(pkg.peerDependencies ?? {})) {
 			if (peerMeta[dep]?.optional) continue;
-			copyPackageWithDeps(dep, sourcePath, repoRoot, destModules, copied, true);
+			copyPackageWithDeps(
+				dep,
+				sourcePath,
+				repoRoot,
+				destModules,
+				destPath,
+				true,
+			);
 		}
 	}
 }
@@ -276,13 +305,11 @@ function copyRuntimePackages(libDir: string, target: Target): void {
 	const repoRoot = resolve(import.meta.dir, "../../..");
 	const destModules = join(libDir, "node_modules");
 	mkdirSync(destModules, { recursive: true });
-	const copied = new Set<string>();
-
 	const hostServiceDir = join(repoRoot, "packages", "host-service");
 	const packages = [...RUNTIME_PACKAGES, ...TARGET_NATIVE_PACKAGES[target]];
 	for (const pkg of packages) {
 		console.log(`[build-dist]   copying ${pkg} (+ deps)`);
-		copyPackageWithDeps(pkg, hostServiceDir, repoRoot, destModules, copied);
+		copyPackageWithDeps(pkg, hostServiceDir, repoRoot, destModules);
 	}
 }
 
