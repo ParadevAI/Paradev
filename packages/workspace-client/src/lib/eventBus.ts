@@ -199,8 +199,7 @@ const ACCESS_DENIED_RETRY_MS = 5 * 60_000;
 // open for every host so its state is presence, which makes this the cadence
 // at which an offline host is re-probed: one cheap relay request per window.
 const HOST_OFFLINE_RETRY_MS = 30_000;
-// A host notices a silently dead tunnel within 45 s (30 s ping + 10 s pong
-// deadline + 5 s watchdog), then reconnects on a 1-5 s backoff.
+// Longer than a host's worst-case time to notice a silently dead tunnel.
 const RECENTLY_OPEN_GRACE_MS = 60_000;
 
 // A relay can lose the host side of a stream and keep our side OPEN with

@@ -186,7 +186,6 @@ export class TunnelClient {
 						noPongForMs: now - this.unansweredPingAt,
 						inboundSilenceMs: now - this.lastInboundAt,
 						connectedForMs: this.connectedAt ? now - this.connectedAt : -1,
-						utcMinute: new Date(now).getUTCMinutes(),
 					};
 					console.warn(
 						`[host-service:tunnel] no pong for ${detail.noPongForMs}ms (no inbound traffic for ${detail.inboundSilenceMs}ms), forcing reconnect`,

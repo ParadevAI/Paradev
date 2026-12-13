@@ -239,6 +239,9 @@ export class HostTunnel extends Server<RelayEnv> {
 			const replaced = [...this.getConnections(HOST_TAG)].filter(
 				(other) => other.id !== conn.id,
 			);
+			const previous = replaced
+				.map((other) => other.state as ConnState | undefined)
+				.find((state) => state?.kind === "host" && !state.retired);
 			let failedDials = 0;
 			for (const other of replaced) {
 				failedDials += this.retire(
@@ -247,20 +250,18 @@ export class HostTunnel extends Server<RelayEnv> {
 					"Replaced by new tunnel",
 				);
 			}
-			if (replaced.length > 0) {
-				const previous = replaced[0]?.state as ConnState | undefined;
+			if (previous?.kind === "host") {
 				const lastHostSeenAt =
 					await this.ctx.storage.get<number>("lastHostSeenAt");
 				console.log({
 					message: "[relay] host replaced",
 					hostId,
 					colo,
-					previousColo:
-						previous?.kind === "host" ? (previous.colo ?? null) : null,
+					previousColo: previous.colo ?? null,
 					previousConnectedMs:
-						previous?.kind === "host" && previous.connectedAt !== undefined
-							? connectedAt - previous.connectedAt
-							: null,
+						previous.connectedAt === undefined
+							? null
+							: connectedAt - previous.connectedAt,
 					sinceLastPingMs:
 						lastHostSeenAt === undefined ? null : connectedAt - lastHostSeenAt,
 					failedDials,
