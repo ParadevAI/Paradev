@@ -126,6 +126,20 @@ export const RenameRequested: Story = {
 	},
 };
 
+export const RenameRequestedWithNoFocus: Story = {
+	args: RenameRequested.args,
+	play: async ({ args, canvasElement }) => {
+		const { store } = args;
+		store.getState().requestTabRename("tab-store");
+		await within(canvasElement).findByRole("textbox");
+		await userEvent.keyboard("{Escape}");
+		await waitFor(() =>
+			expect(store.getState().focusRequest?.paneId).toBe(PANES.store.id),
+		);
+		await expect(args.onRenameTab).not.toHaveBeenCalled();
+	},
+};
+
 export const LongTitles: Story = {
 	args: { tabs: longTitleTabs, activeTabId: "tab-review" },
 };

@@ -48,6 +48,7 @@ interface TabItemProps<TData> {
 	onRename?: (title: string | undefined) => void;
 	isRenameRequested?: boolean;
 	onRenameRequestHandled?: () => void;
+	onFocusActivePane?: () => void;
 	onClick?: () => void;
 	isPreview?: boolean;
 	icon?: ReactNode;
@@ -68,6 +69,7 @@ export function TabItem<TData>({
 	onRename,
 	isRenameRequested = false,
 	onRenameRequestHandled,
+	onFocusActivePane,
 	onClick,
 	isPreview = false,
 	icon,
@@ -81,13 +83,16 @@ export function TabItem<TData>({
 	const title = useTabTitle(tab, tabs, registry);
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 
-	const focusAfterEditRef = useRef<HTMLElement | null>(null);
+	const restoreFocusRef = useRef<(() => void) | undefined>(undefined);
 
 	const startEditing = () => {
-		focusAfterEditRef.current =
-			document.activeElement instanceof HTMLElement
-				? document.activeElement
-				: null;
+		const focused = document.activeElement;
+		restoreFocusRef.current =
+			focused instanceof HTMLElement && focused !== document.body
+				? () => focused.focus()
+				: isActive
+					? onFocusActivePane
+					: undefined;
 		setEditValue(title);
 		setIsEditing(true);
 	};
@@ -100,9 +105,9 @@ export function TabItem<TData>({
 
 	useEffect(() => {
 		if (isEditing) return;
-		const target = focusAfterEditRef.current;
-		focusAfterEditRef.current = null;
-		if (document.activeElement === document.body) target?.focus();
+		const restoreFocus = restoreFocusRef.current;
+		restoreFocusRef.current = undefined;
+		if (document.activeElement === document.body) restoreFocus?.();
 	}, [isEditing]);
 
 	const stopEditing = () => {

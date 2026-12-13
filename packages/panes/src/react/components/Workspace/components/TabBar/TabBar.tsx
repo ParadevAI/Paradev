@@ -446,6 +446,10 @@ export function TabBar<TData>({
 								onRenameRequestHandled={() =>
 									store.getState().clearTabRenameRequest(tab.id)
 								}
+								onFocusActivePane={() => {
+									if (tab.activePaneId)
+										store.getState().focusPane(tab.activePaneId);
+								}}
 								onClick={onTabClick ? () => onTabClick(tab) : undefined}
 								isPreview={isPreviewTab?.(tab) ?? false}
 								icon={renderTabIcon?.(tab)}
