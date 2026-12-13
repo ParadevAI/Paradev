@@ -66,3 +66,19 @@ export function useTranscriptCommitLog(view: string, rows: number) {
 		);
 	}, [view, rows, openedAt]);
 }
+
+/** A screen state each time it changes: the commit, then for `frames` the next frame. */
+export function useStateChangeLog(
+	label: string,
+	value: string,
+	frames = false,
+) {
+	useLayoutEffect(() => {
+		if (!__DEV__) return;
+		logChatTiming(`${label} ${value} committed`, null);
+		if (frames)
+			requestAnimationFrame(() =>
+				logChatTiming(`${label} ${value} next frame`, null),
+			);
+	}, [label, value, frames]);
+}
