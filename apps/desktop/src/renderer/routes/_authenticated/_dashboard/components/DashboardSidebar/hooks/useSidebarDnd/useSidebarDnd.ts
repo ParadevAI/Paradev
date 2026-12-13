@@ -1,6 +1,6 @@
 import {
 	type Activators,
-	type ClientRect,
+	type Collision,
 	type CollisionDetection,
 	closestCenter,
 	type DragEndEvent,
@@ -54,6 +54,7 @@ import type {
 	DashboardSidebarWorkspace,
 } from "../../types";
 import { DRAG_ACTIVATION_DISTANCE_PX } from "./constants";
+import { type LaneDropPosition, laneDropPosition } from "./laneDropPosition";
 import { gatherBlockAtDrop, withoutFollowers } from "./multiDrag";
 import { crossGroupDropIndex } from "./projectDrop";
 import {
@@ -90,15 +91,13 @@ const parseLaneId = (id: UniqueIdentifier): SidebarLaneKey | null => {
 	return SIDEBAR_LANES.find((lane) => lane === s.slice(LANE.length)) ?? null;
 };
 
-export function laneRectAfterTravel(
-	laneRect: ClientRect,
-	travel: number,
-): ClientRect {
-	return {
-		...laneRect,
-		top: laneRect.top + travel,
-		bottom: laneRect.bottom + travel,
-	};
+const LANE_DROP = "laneDrop";
+
+/** The lane drop that the collision detection resolved, if any. */
+export function laneDropOf(
+	collisions: Collision[] | null,
+): LaneDropPosition | null {
+	return collisions?.[0]?.data?.[LANE_DROP] ?? null;
 }
 
 const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
@@ -890,26 +889,22 @@ export function useSidebarDnd({
 			const type = typeOf(args.active.id);
 
 			if (type === "lane") {
-				// The lanes fold at pickup, which moves every header away from
-				// the pointer (more so when the scroller clamps). Measure from
-				// where the dragged lane now sits plus the distance dragged, so
-				// a drop without travel is always a drop in place.
-				const laneArgs = {
-					...args,
-					droppableContainers: args.droppableContainers.filter(
-						(container) => parseLaneId(container.id) !== null,
-					),
-				};
-				const laneRect = args.droppableRects.get(args.active.id);
-				const pickupRect = args.active.rect.current.initial;
-				if (!laneRect || !pickupRect) return closestCenter(laneArgs);
-				return closestCenter({
-					...laneArgs,
-					collisionRect: laneRectAfterTravel(
-						laneRect,
-						args.collisionRect.top - pickupRect.top,
-					),
+				const dragged = parseLaneId(args.active.id);
+				if (!dragged || !args.pointerCoordinates) return [];
+				const drop = laneDropPosition({
+					pointerY: args.pointerCoordinates.y,
+					dragged,
+					lanes: args.droppableContainers.flatMap((container) => {
+						const lane = parseLaneId(container.id);
+						const rect = args.droppableRects.get(container.id);
+						return lane && rect
+							? [{ lane, top: rect.top, bottom: rect.bottom }]
+							: [];
+					}),
 				});
+				return drop
+					? [{ id: laneId(drop.lane), data: { [LANE_DROP]: drop } }]
+					: [];
 			}
 
 			if (type === "project") {
@@ -1136,7 +1131,7 @@ export function useSidebarDnd({
 	);
 
 	const onDragEnd = useCallback(
-		({ active, over }: DragEndEvent) => {
+		({ active, over, collisions }: DragEndEvent) => {
 			const type = typeOf(active.id);
 			const snapshot = clonedRef.current;
 			const block = dragBlockRef.current;
@@ -1157,9 +1152,11 @@ export function useSidebarDnd({
 
 			if (type === "lane") {
 				const lane = parseLaneId(active.id);
-				const target = parseLaneId(over.id);
-				if (lane && target && lane !== target) {
-					useSidebarLaneOrderStore.getState().moveLane(lane, target);
+				const drop = laneDropOf(collisions);
+				if (lane && drop) {
+					useSidebarLaneOrderStore
+						.getState()
+						.moveLane(lane, drop.lane, drop.side);
 				}
 				return;
 			}

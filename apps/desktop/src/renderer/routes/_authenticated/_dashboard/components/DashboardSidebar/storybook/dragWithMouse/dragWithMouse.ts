@@ -39,9 +39,10 @@ interface DragOptions {
 	/**
 	 * The pointer travel that is left, in pixels. It is read when the layout
 	 * has settled after the pickup. `ghostTop` is the top of the drag overlay:
-	 * the handle's place at pickup plus the pointer travel so far.
+	 * the handle's place at pickup plus the pointer travel so far. `pointerY`
+	 * is where the pointer is.
 	 */
-	travel: (ghostTop: number) => number;
+	travel: (ghostTop: number, pointerY: number) => number;
 	/** Runs with the pointer still down at the end of the travel. */
 	beforeDrop?: () => Promise<void>;
 }
@@ -73,7 +74,9 @@ export async function dragWithMouse(
 		).toBeGreaterThan(1),
 	);
 
-	const left = await untilStable(() => travel(rect.top + clientY - startY));
+	const left = await untilStable(() =>
+		travel(rect.top + clientY - startY, clientY),
+	);
 	const end = clientY + left;
 	while (Math.abs(end - clientY) > STEP_PX) {
 		await moveTo(clientY + Math.sign(end - clientY) * STEP_PX);

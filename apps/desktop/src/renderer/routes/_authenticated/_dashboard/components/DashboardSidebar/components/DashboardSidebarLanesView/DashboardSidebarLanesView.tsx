@@ -16,8 +16,8 @@ import type {
 	DashboardSidebarWorkspace,
 } from "../../types";
 import { DashboardSidebarBulkActions } from "../DashboardSidebarBulkActions";
+import { DashboardSidebarCollapsible } from "../DashboardSidebarCollapsible";
 import { DashboardSidebarHiddenProjects } from "../DashboardSidebarHiddenProjects";
-import { DashboardSidebarLaneBody } from "../DashboardSidebarLaneBody";
 import { DashboardSidebarLaneList } from "../DashboardSidebarLaneList";
 import { DashboardSidebarProjectGroupHeader } from "../DashboardSidebarProjectGroupHeader";
 import { DashboardSidebarSessionsSection } from "../DashboardSidebarSessionsSection";
@@ -116,7 +116,7 @@ export function DashboardSidebarLanesView({
 	const projectsLane = (
 		<>
 			{!isCollapsed && (
-				<DashboardSidebarLaneBody isCollapsed={false}>
+				<DashboardSidebarCollapsible isCollapsed={false}>
 					{projectGroups.map((group) => {
 						const projects = displayedGroups.filter(
 							(project) => project.groupId === group.id,
@@ -125,14 +125,14 @@ export function DashboardSidebarLanesView({
 						return (
 							<div key={group.id} className="mb-3">
 								<DashboardSidebarProjectGroupHeader group={group} />
-								<DashboardSidebarLaneBody isCollapsed={group.isCollapsed}>
+								<DashboardSidebarCollapsible isCollapsed={group.isCollapsed}>
 									{renderProjectList(projects)}
 									{projects.length === 0 && emptyProjectList}
-								</DashboardSidebarLaneBody>
+								</DashboardSidebarCollapsible>
 							</div>
 						);
 					})}
-				</DashboardSidebarLaneBody>
+				</DashboardSidebarCollapsible>
 			)}
 			{!isCollapsed && (
 				<DashboardSidebarBulkActions
@@ -153,7 +153,7 @@ export function DashboardSidebarLanesView({
 					</DashboardSidebarUngroupedDropTarget>
 				</DashboardSidebarBulkActions>
 			)}
-			<DashboardSidebarLaneBody
+			<DashboardSidebarCollapsible
 				isCollapsed={!isCollapsed && workspacesListCollapsed}
 			>
 				{renderProjectList(isCollapsed ? displayedGroups : ungroupedProjects)}
@@ -168,7 +168,7 @@ export function DashboardSidebarLanesView({
 						onShow={onShowHiddenProject}
 					/>
 				)}
-			</DashboardSidebarLaneBody>
+			</DashboardSidebarCollapsible>
 			{!isCollapsed && isFilterActive && hasNoMatches && (
 				<div className="select-text cursor-text px-4 py-2 text-xs text-muted-foreground">
 					{trimmedFilterQuery !== ""
