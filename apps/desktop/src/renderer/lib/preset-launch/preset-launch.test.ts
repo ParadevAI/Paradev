@@ -175,4 +175,49 @@ describe("getPresetLaunchPlan", () => {
 			}),
 		).toBe("new-tab-single");
 	});
+
+	it("splits the active tab for a split-pane target with a new-tab preset", () => {
+		expect(
+			getPresetLaunchPlan({
+				mode: "new-tab",
+				target: "split-pane",
+				commandCount: 1,
+				hasActiveTab: true,
+			}),
+		).toBe("active-tab-single");
+	});
+
+	it("adds every command to the active tab for a split-pane target", () => {
+		expect(
+			getPresetLaunchPlan({
+				mode: "new-tab",
+				target: "split-pane",
+				commandCount: 3,
+				hasActiveTab: true,
+			}),
+		).toBe("active-tab-multi-pane");
+	});
+
+	it("splits instead of typing into the active terminal for a sequential preset", () => {
+		expect(
+			getPresetLaunchPlan({
+				mode: "sequential",
+				target: "split-pane",
+				commandCount: 1,
+				hasActiveTab: true,
+				hasActiveTerminal: true,
+			}),
+		).toBe("active-tab-single");
+	});
+
+	it("opens a new tab for a split-pane target without an active tab", () => {
+		expect(
+			getPresetLaunchPlan({
+				mode: "new-tab",
+				target: "split-pane",
+				commandCount: 3,
+				hasActiveTab: false,
+			}),
+		).toBe("new-tab-per-command");
+	});
 });

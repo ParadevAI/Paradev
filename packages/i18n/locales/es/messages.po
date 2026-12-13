@@ -15204,29 +15204,56 @@ msgstr "Abrir la terminal"
 msgid "Open Terminal Script 1"
 msgstr "Abrir el script de terminal 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Abrir el script de terminal 1 en un panel dividido"
+
 msgid "Open Terminal Script 2"
 msgstr "Abrir el script de terminal 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Abrir el script de terminal 2 en un panel dividido"
 
 msgid "Open Terminal Script 3"
 msgstr "Abrir el script de terminal 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Abrir el script de terminal 3 en un panel dividido"
+
 msgid "Open Terminal Script 4"
 msgstr "Abrir el script de terminal 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Abrir el script de terminal 4 en un panel dividido"
 
 msgid "Open Terminal Script 5"
 msgstr "Abrir el script de terminal 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Abrir el script de terminal 5 en un panel dividido"
+
 msgid "Open Terminal Script 6"
 msgstr "Abrir el script de terminal 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Abrir el script de terminal 6 en un panel dividido"
 
 msgid "Open Terminal Script 7"
 msgstr "Abrir el script de terminal 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Abrir el script de terminal 7 en un panel dividido"
+
 msgid "Open Terminal Script 8"
 msgstr "Abrir el script de terminal 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Abrir el script de terminal 8 en un panel dividido"
+
 msgid "Open Terminal Script 9"
 msgstr "Abrir el script de terminal 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Abrir el script de terminal 9 en un panel dividido"
 
 msgid "Open terminals and prompt agents"
 msgstr "Abrir terminales y dar instrucciones a los agentes"
@@ -18524,6 +18551,9 @@ msgstr "Ejecutar comandos y navegar por la aplicación."
 
 msgid "Run History"
 msgstr "Historial de ejecuciones"
+
+msgid "Run in split pane"
+msgstr "Ejecutar en un panel dividido"
 
 msgid "Run in Workspace"
 msgstr "Ejecutar en un espacio de trabajo"

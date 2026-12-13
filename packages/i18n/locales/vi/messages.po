@@ -15204,29 +15204,56 @@ msgstr "Mở terminal"
 msgid "Open Terminal Script 1"
 msgstr "Mở script terminal 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Mở script terminal 1 ở khung chia đôi"
+
 msgid "Open Terminal Script 2"
 msgstr "Mở script terminal 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Mở script terminal 2 ở khung chia đôi"
 
 msgid "Open Terminal Script 3"
 msgstr "Mở script terminal 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Mở script terminal 3 ở khung chia đôi"
+
 msgid "Open Terminal Script 4"
 msgstr "Mở script terminal 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Mở script terminal 4 ở khung chia đôi"
 
 msgid "Open Terminal Script 5"
 msgstr "Mở script terminal 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Mở script terminal 5 ở khung chia đôi"
+
 msgid "Open Terminal Script 6"
 msgstr "Mở script terminal 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Mở script terminal 6 ở khung chia đôi"
 
 msgid "Open Terminal Script 7"
 msgstr "Mở script terminal 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Mở script terminal 7 ở khung chia đôi"
+
 msgid "Open Terminal Script 8"
 msgstr "Mở script terminal 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Mở script terminal 8 ở khung chia đôi"
+
 msgid "Open Terminal Script 9"
 msgstr "Mở script terminal 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Mở script terminal 9 ở khung chia đôi"
 
 msgid "Open terminals and prompt agents"
 msgstr "Mở terminal và giao việc cho tác nhân"
@@ -18524,6 +18551,9 @@ msgstr "Chạy lệnh và điều hướng trong ứng dụng."
 
 msgid "Run History"
 msgstr "Lịch sử chạy"
+
+msgid "Run in split pane"
+msgstr "Chạy ở khung chia đôi"
 
 msgid "Run in Workspace"
 msgstr "Chạy trong workspace"

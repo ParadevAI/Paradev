@@ -15,7 +15,10 @@ import {
 	findLinkedAgent,
 	resolvePresetLaunchCommands,
 } from "renderer/lib/agent-launch-command";
-import { getPresetLaunchPlan } from "renderer/lib/preset-launch/preset-launch";
+import {
+	getPresetLaunchPlan,
+	type PresetOpenTarget,
+} from "renderer/lib/preset-launch/preset-launch";
 import { buildTerminalCommand } from "renderer/lib/terminal/launch-command";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -42,7 +45,9 @@ function makeTerminalPane(
 	};
 }
 
-function resolveTarget(executionMode: TerminalPresetRow["executionMode"]) {
+function resolveTarget(
+	executionMode: TerminalPresetRow["executionMode"],
+): PresetOpenTarget {
 	return executionMode === "split-pane" || executionMode === "sequential"
 		? "active-tab"
 		: "new-tab";
@@ -166,7 +171,7 @@ export function usePresetExecution({
 	const executePreset = useCallback(
 		async (
 			preset: TerminalPresetRow,
-			options?: { target?: "new-tab" | "active-tab" },
+			options?: { target?: PresetOpenTarget },
 		) => {
 			if (
 				!isLinkedPresetLaunchable(

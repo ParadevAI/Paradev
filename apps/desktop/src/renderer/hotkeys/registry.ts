@@ -913,6 +913,69 @@ export const HOTKEYS_REGISTRY = {
 		}),
 		category: "Terminal",
 	},
+	SPLIT_PRESET_1: {
+		key: { mac: L("ctrl+shift+1"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 1 in Split Pane",
+		}),
+		category: "Terminal",
+	},
+	SPLIT_PRESET_2: {
+		key: { mac: L("ctrl+shift+2"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 2 in Split Pane",
+		}),
+		category: "Terminal",
+	},
+	SPLIT_PRESET_3: {
+		key: { mac: L("ctrl+shift+3"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 3 in Split Pane",
+		}),
+		category: "Terminal",
+	},
+	SPLIT_PRESET_4: {
+		key: { mac: L("ctrl+shift+4"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 4 in Split Pane",
+		}),
+		category: "Terminal",
+	},
+	SPLIT_PRESET_5: {
+		key: { mac: L("ctrl+shift+5"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 5 in Split Pane",
+		}),
+		category: "Terminal",
+	},
+	SPLIT_PRESET_6: {
+		key: { mac: L("ctrl+shift+6"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 6 in Split Pane",
+		}),
+		category: "Terminal",
+	},
+	SPLIT_PRESET_7: {
+		key: { mac: L("ctrl+shift+7"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 7 in Split Pane",
+		}),
+		category: "Terminal",
+	},
+	SPLIT_PRESET_8: {
+		key: { mac: L("ctrl+shift+8"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 8 in Split Pane",
+		}),
+		category: "Terminal",
+	},
+	SPLIT_PRESET_9: {
+		key: { mac: L("ctrl+shift+9"), windows: null, linux: null },
+		label: msg({
+			message: "Open Terminal Script 9 in Split Pane",
+		}),
+		category: "Terminal",
+	},
 
 	// Chat
 	FOCUS_CHAT_INPUT: {

@@ -15204,29 +15204,56 @@ msgstr "Terminal öffnen"
 msgid "Open Terminal Script 1"
 msgstr "Terminal-Skript 1 öffnen"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Terminal-Skript 1 in geteiltem Bereich öffnen"
+
 msgid "Open Terminal Script 2"
 msgstr "Terminal-Skript 2 öffnen"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Terminal-Skript 2 in geteiltem Bereich öffnen"
 
 msgid "Open Terminal Script 3"
 msgstr "Terminal-Skript 3 öffnen"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Terminal-Skript 3 in geteiltem Bereich öffnen"
+
 msgid "Open Terminal Script 4"
 msgstr "Terminal-Skript 4 öffnen"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Terminal-Skript 4 in geteiltem Bereich öffnen"
 
 msgid "Open Terminal Script 5"
 msgstr "Terminal-Skript 5 öffnen"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Terminal-Skript 5 in geteiltem Bereich öffnen"
+
 msgid "Open Terminal Script 6"
 msgstr "Terminal-Skript 6 öffnen"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Terminal-Skript 6 in geteiltem Bereich öffnen"
 
 msgid "Open Terminal Script 7"
 msgstr "Terminal-Skript 7 öffnen"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Terminal-Skript 7 in geteiltem Bereich öffnen"
+
 msgid "Open Terminal Script 8"
 msgstr "Terminal-Skript 8 öffnen"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Terminal-Skript 8 in geteiltem Bereich öffnen"
+
 msgid "Open Terminal Script 9"
 msgstr "Terminal-Skript 9 öffnen"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Terminal-Skript 9 in geteiltem Bereich öffnen"
 
 msgid "Open terminals and prompt agents"
 msgstr "Terminals öffnen und Agenten Prompts geben"
@@ -18524,6 +18551,9 @@ msgstr "Befehle ausführen und durch die Anwendung navigieren."
 
 msgid "Run History"
 msgstr "Ausführungsverlauf"
+
+msgid "Run in split pane"
+msgstr "In geteiltem Bereich ausführen"
 
 msgid "Run in Workspace"
 msgstr "Im Arbeitsbereich ausführen"

@@ -9,6 +9,7 @@ import {
 } from "@superset/panes";
 import { useCallback, useMemo, useRef } from "react";
 import { useHotkey } from "renderer/hotkeys";
+import type { PresetOpenTarget } from "renderer/lib/preset-launch/preset-launch";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import type { StoreApi } from "zustand";
 import {
@@ -45,7 +46,10 @@ export function useWorkspaceHotkeys({
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	viewer: PaneTarget;
 	matchedPresets: TerminalPresetRow[];
-	executePreset: (preset: TerminalPresetRow) => void | Promise<void>;
+	executePreset: (
+		preset: TerminalPresetRow,
+		options?: { target?: PresetOpenTarget },
+	) => void | Promise<void>;
 	addTerminalTab: () => Promise<void>;
 	openChangesPane: () => void;
 	paneRegistry: PaneRegistry<PaneViewerData>;
@@ -314,6 +318,14 @@ export function useWorkspaceHotkeys({
 		[visiblePresets, executePreset],
 	);
 
+	const splitPresetByIndex = useCallback(
+		(index: number) => {
+			const preset = visiblePresets[index];
+			if (preset) executePreset(preset, { target: "split-pane" });
+		},
+		[visiblePresets, executePreset],
+	);
+
 	useHotkey("OPEN_PRESET_1", () => openPresetByIndex(0));
 	useHotkey("OPEN_PRESET_2", () => openPresetByIndex(1));
 	useHotkey("OPEN_PRESET_3", () => openPresetByIndex(2));
@@ -323,4 +335,13 @@ export function useWorkspaceHotkeys({
 	useHotkey("OPEN_PRESET_7", () => openPresetByIndex(6));
 	useHotkey("OPEN_PRESET_8", () => openPresetByIndex(7));
 	useHotkey("OPEN_PRESET_9", () => openPresetByIndex(8));
+	useHotkey("SPLIT_PRESET_1", () => splitPresetByIndex(0));
+	useHotkey("SPLIT_PRESET_2", () => splitPresetByIndex(1));
+	useHotkey("SPLIT_PRESET_3", () => splitPresetByIndex(2));
+	useHotkey("SPLIT_PRESET_4", () => splitPresetByIndex(3));
+	useHotkey("SPLIT_PRESET_5", () => splitPresetByIndex(4));
+	useHotkey("SPLIT_PRESET_6", () => splitPresetByIndex(5));
+	useHotkey("SPLIT_PRESET_7", () => splitPresetByIndex(6));
+	useHotkey("SPLIT_PRESET_8", () => splitPresetByIndex(7));
+	useHotkey("SPLIT_PRESET_9", () => splitPresetByIndex(8));
 }

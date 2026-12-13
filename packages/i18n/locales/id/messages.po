@@ -15204,29 +15204,56 @@ msgstr "Buka Terminal"
 msgid "Open Terminal Script 1"
 msgstr "Buka Skrip Terminal 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Buka Skrip Terminal 1 di Panel Terbagi"
+
 msgid "Open Terminal Script 2"
 msgstr "Buka Skrip Terminal 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Buka Skrip Terminal 2 di Panel Terbagi"
 
 msgid "Open Terminal Script 3"
 msgstr "Buka Skrip Terminal 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Buka Skrip Terminal 3 di Panel Terbagi"
+
 msgid "Open Terminal Script 4"
 msgstr "Buka Skrip Terminal 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Buka Skrip Terminal 4 di Panel Terbagi"
 
 msgid "Open Terminal Script 5"
 msgstr "Buka Skrip Terminal 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Buka Skrip Terminal 5 di Panel Terbagi"
+
 msgid "Open Terminal Script 6"
 msgstr "Buka Skrip Terminal 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Buka Skrip Terminal 6 di Panel Terbagi"
 
 msgid "Open Terminal Script 7"
 msgstr "Buka Skrip Terminal 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Buka Skrip Terminal 7 di Panel Terbagi"
+
 msgid "Open Terminal Script 8"
 msgstr "Buka Skrip Terminal 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Buka Skrip Terminal 8 di Panel Terbagi"
+
 msgid "Open Terminal Script 9"
 msgstr "Buka Skrip Terminal 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Buka Skrip Terminal 9 di Panel Terbagi"
 
 msgid "Open terminals and prompt agents"
 msgstr "Membuka terminal dan memberi prompt ke agen"
@@ -18524,6 +18551,9 @@ msgstr "Jalankan perintah dan navigasi aplikasi."
 
 msgid "Run History"
 msgstr "Riwayat Run"
+
+msgid "Run in split pane"
+msgstr "Jalankan di panel terbagi"
 
 msgid "Run in Workspace"
 msgstr "Jalankan di Workspace"

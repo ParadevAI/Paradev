@@ -10,12 +10,17 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { HiMiniCommandLine } from "react-icons/hi2";
 import { getPresetIcon } from "renderer/assets/app-icons/preset-icons";
+import { tierFor } from "renderer/lib/clickPolicy";
+import type { PresetOpenTarget } from "renderer/lib/preset-launch/preset-launch";
 import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 
 interface BuiltinPresetBarItemProps {
 	preset: TerminalPresetRow;
 	isDark: boolean;
-	onExecutePreset: (preset: TerminalPresetRow) => void;
+	onExecutePreset: (
+		preset: TerminalPresetRow,
+		options?: { target?: PresetOpenTarget },
+	) => void;
 	onHide: (presetId: string) => void;
 }
 
@@ -40,7 +45,14 @@ export function BuiltinPresetBarItem({
 								variant="ghost"
 								size="sm"
 								className="h-6 max-w-32 min-w-0 shrink-0 gap-2 rounded-md px-2 text-xs font-normal text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-								onClick={() => onExecutePreset(preset)}
+								onClick={(event) =>
+									onExecutePreset(
+										preset,
+										tierFor(event, "2-tier") === "meta"
+											? { target: "split-pane" }
+											: undefined,
+									)
+								}
 							>
 								{icon ? (
 									<img
@@ -65,6 +77,11 @@ export function BuiltinPresetBarItem({
 			<ContextMenuContent>
 				<ContextMenuItem onSelect={() => onExecutePreset(preset)}>
 					<Trans>Run script</Trans>
+				</ContextMenuItem>
+				<ContextMenuItem
+					onSelect={() => onExecutePreset(preset, { target: "split-pane" })}
+				>
+					<Trans>Run in split pane</Trans>
 				</ContextMenuItem>
 				<ContextMenuSeparator />
 				<ContextMenuItem onSelect={() => onHide(preset.id)}>

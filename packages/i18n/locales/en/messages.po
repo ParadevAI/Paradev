@@ -15204,29 +15204,56 @@ msgstr "Open Terminal"
 msgid "Open Terminal Script 1"
 msgstr "Open Terminal Script 1"
 
+msgid "Open Terminal Script 1 in Split Pane"
+msgstr "Open Terminal Script 1 in Split Pane"
+
 msgid "Open Terminal Script 2"
 msgstr "Open Terminal Script 2"
+
+msgid "Open Terminal Script 2 in Split Pane"
+msgstr "Open Terminal Script 2 in Split Pane"
 
 msgid "Open Terminal Script 3"
 msgstr "Open Terminal Script 3"
 
+msgid "Open Terminal Script 3 in Split Pane"
+msgstr "Open Terminal Script 3 in Split Pane"
+
 msgid "Open Terminal Script 4"
 msgstr "Open Terminal Script 4"
+
+msgid "Open Terminal Script 4 in Split Pane"
+msgstr "Open Terminal Script 4 in Split Pane"
 
 msgid "Open Terminal Script 5"
 msgstr "Open Terminal Script 5"
 
+msgid "Open Terminal Script 5 in Split Pane"
+msgstr "Open Terminal Script 5 in Split Pane"
+
 msgid "Open Terminal Script 6"
 msgstr "Open Terminal Script 6"
+
+msgid "Open Terminal Script 6 in Split Pane"
+msgstr "Open Terminal Script 6 in Split Pane"
 
 msgid "Open Terminal Script 7"
 msgstr "Open Terminal Script 7"
 
+msgid "Open Terminal Script 7 in Split Pane"
+msgstr "Open Terminal Script 7 in Split Pane"
+
 msgid "Open Terminal Script 8"
 msgstr "Open Terminal Script 8"
 
+msgid "Open Terminal Script 8 in Split Pane"
+msgstr "Open Terminal Script 8 in Split Pane"
+
 msgid "Open Terminal Script 9"
 msgstr "Open Terminal Script 9"
+
+msgid "Open Terminal Script 9 in Split Pane"
+msgstr "Open Terminal Script 9 in Split Pane"
 
 msgid "Open terminals and prompt agents"
 msgstr "Open terminals and prompt agents"
@@ -18524,6 +18551,9 @@ msgstr "Run commands and navigate the application."
 
 msgid "Run History"
 msgstr "Run History"
+
+msgid "Run in split pane"
+msgstr "Run in split pane"
 
 msgid "Run in Workspace"
 msgstr "Run in Workspace"
