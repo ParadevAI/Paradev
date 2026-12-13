@@ -742,7 +742,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						.carryFrom(carriedFrom(replay.snapshot, parsed.harness));
 				}
 				if (resumed) sendPending(resumed, sessionId);
-				retireStopped(sharing, sessionId);
+				retireStopped(launched ? [...sharing, launched] : sharing, sessionId);
 				return { sessionId, epoch: opened.epoch };
 			});
 		},
