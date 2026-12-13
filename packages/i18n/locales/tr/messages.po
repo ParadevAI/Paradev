@@ -8293,9 +8293,6 @@ msgstr "Eklemek için bırakın"
 msgid "Drop to import"
 msgstr "İçe aktarmak için bırakın"
 
-msgid "Drop to pin"
-msgstr "Sabitlemek için bırakın"
-
 msgid "Drop to unpin"
 msgstr "Sabitlemeyi kaldırmak için bırakın"
 

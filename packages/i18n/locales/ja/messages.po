@@ -8293,9 +8293,6 @@ msgstr "ドロップして添付"
 msgid "Drop to import"
 msgstr "ドロップしてインポート"
 
-msgid "Drop to pin"
-msgstr "ドロップしてピン留め"
-
 msgid "Drop to unpin"
 msgstr "ドロップしてピン留めを解除"
 

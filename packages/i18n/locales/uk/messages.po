@@ -8287,9 +8287,6 @@ msgstr "Відпустіть, щоб прикріпити"
 msgid "Drop to import"
 msgstr "Відпустіть, щоб імпортувати"
 
-msgid "Drop to pin"
-msgstr "Відпустіть, щоб закріпити"
-
 msgid "Drop to unpin"
 msgstr "Відпустіть, щоб відкріпити"
 

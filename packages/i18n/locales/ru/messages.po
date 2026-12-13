@@ -8293,9 +8293,6 @@ msgstr "Перетащите, чтобы прикрепить"
 msgid "Drop to import"
 msgstr "Перетащите, чтобы импортировать"
 
-msgid "Drop to pin"
-msgstr "Перетащите, чтобы закрепить"
-
 msgid "Drop to unpin"
 msgstr "Перетащите, чтобы открепить"
 

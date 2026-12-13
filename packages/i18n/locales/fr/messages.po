@@ -8293,9 +8293,6 @@ msgstr "Déposer pour joindre"
 msgid "Drop to import"
 msgstr "Déposer pour importer"
 
-msgid "Drop to pin"
-msgstr "Déposer pour épingler"
-
 msgid "Drop to unpin"
 msgstr "Déposer pour désépingler"
 

@@ -1,5 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+	expect,
+	fireEvent,
+	fn,
+	userEvent,
+	waitFor,
+	within,
+} from "storybook/test";
 import {
 	CUSTOM_LANES,
 	PINNED_WORKSPACE,
@@ -317,5 +324,33 @@ export const DraggingASectionBelowSessionsPutsItLast: Story = {
 				"Client work",
 			]),
 		);
+	},
+};
+
+export const DraggingTheFirstPinShowsTheTargetOnlyUnderThePointer: Story = {
+	args: { pinnedWorkspaces: [] },
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		const row = "Summarize the Tuesday incident";
+		const pinTarget = () =>
+			canvasElement.querySelector<HTMLElement>("[data-pin-drop-target]");
+		await dragWithMouse(canvas.getByText(row), {
+			ghostText: row,
+			travel: (ghostTop) => {
+				const target = pinTarget();
+				if (!target) return 0;
+				const rect = target.getBoundingClientRect();
+				return rect.top + rect.height / 2 - 14 - ghostTop;
+			},
+			beforeDrop: async () => {
+				await expect(pinTarget()).toHaveAttribute(
+					"data-pin-drop-target",
+					"over",
+				);
+				await expect(canvas.queryByText("Drop to pin")).not.toBeInTheDocument();
+				// The story frame cannot write a pin, so the drag is cancelled.
+				fireEvent.keyDown(document, { key: "Escape", code: "Escape" });
+			},
+		});
 	},
 };

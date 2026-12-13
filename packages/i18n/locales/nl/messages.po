@@ -8293,9 +8293,6 @@ msgstr "Sleep hier om bij te voegen"
 msgid "Drop to import"
 msgstr "Sleep hierheen om te importeren"
 
-msgid "Drop to pin"
-msgstr "Sleep hierheen om vast te zetten"
-
 msgid "Drop to unpin"
 msgstr "Sleep hierheen om los te maken"
 

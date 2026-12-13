@@ -1,6 +1,4 @@
-import { useLingui } from "@lingui/react/macro";
-import { dropZoneId, PINNED_CONTAINER } from "../../../../hooks/useSidebarDnd";
-import { SidebarDropZone } from "../../../SidebarDropZone";
+import { PinDropTarget } from "../../../PinDropTarget";
 import { SidebarTopOverlay } from "../../../SidebarTopOverlay";
 
 /**
@@ -9,16 +7,10 @@ import { SidebarTopOverlay } from "../../../SidebarTopOverlay";
  * sits in the lane order.
  */
 export function PinnedFloatingDropZone() {
-	const { t } = useLingui();
 	return (
 		<SidebarTopOverlay className="z-20">
-			<div className="bg-sidebar/90 py-1 backdrop-blur-sm dark:bg-muted/90">
-				<SidebarDropZone
-					dropZoneId={dropZoneId(PINNED_CONTAINER)}
-					label={t({
-						message: "Drop to pin",
-					})}
-				/>
+			<div className="py-1">
+				<PinDropTarget overClassName="bg-sidebar dark:bg-muted" />
 			</div>
 		</SidebarTopOverlay>
 	);
