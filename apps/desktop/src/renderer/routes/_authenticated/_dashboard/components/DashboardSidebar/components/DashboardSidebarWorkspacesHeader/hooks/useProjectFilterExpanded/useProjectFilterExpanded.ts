@@ -3,8 +3,8 @@ import { useState } from "react";
 /**
  * Whether the Projects filter input is open.
  *
- * The header owning this state unmounts whenever the bulk-selection toolbar
- * takes over its row, while the query itself lives on in DashboardSidebar.
+ * The header owning this state can unmount while the query itself lives on
+ * in DashboardSidebar.
  * A plain flag would therefore come back `false` with the list still
  * filtered — an invisible filter. Two rules keep the input visible whenever
  * it matters: the flag initializes from the query on mount, and a non-empty

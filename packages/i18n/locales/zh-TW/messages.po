@@ -284,7 +284,6 @@ msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {# 行未修改}}"
 
 #. placeholder {0}: group.workspaceCount
-#. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {#個工作區} other {#個工作區}}"
 
@@ -349,10 +348,6 @@ msgstr "{0, plural, one {其中 # 個自動化將移到「無群組」。自動�
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {Linear issue} other {Linear issues}}"
 msgstr "{0, plural, one {Linear議題} other {Linear議題}}"
-
-#. placeholder {0}: selectedWorkspaces.length
-msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
-msgstr "{0, plural, one {把選中的#個工作區移動到群組} other {把選中的#個工作區移動到群組}}"
 
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
@@ -3242,9 +3237,6 @@ msgstr "封存環境"
 msgid "Archive failed"
 msgstr "封存失敗"
 
-msgid "Archive selected cloud workspaces"
-msgstr "歸檔選中的雲端工作區"
-
 msgid "Archive this automation before you delete it."
 msgstr "請先歸檔此自動化，再刪除它。"
 
@@ -4831,9 +4823,6 @@ msgstr "清除選擇"
 msgid "Clear Selection"
 msgstr "清除選擇"
 
-msgid "Clear selection (Esc)"
-msgstr "清除選擇（Esc）"
-
 msgid "Clear Status"
 msgstr "清除狀態"
 
@@ -4842,9 +4831,6 @@ msgstr "清空終端"
 
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "清除篩選即可重新排列側邊欄"
-
-msgid "Clear workspace selection"
-msgstr "清除工作區選擇"
 
 msgid "Cleared {succeededLabels}. Could not clear {failedLabels}"
 msgstr "已清除{succeededLabels}。無法清除{failedLabels}"
@@ -7527,9 +7513,6 @@ msgstr "刪除專案…"
 
 msgid "Delete script"
 msgstr "刪除指令碼"
-
-msgid "Delete selected workspaces"
-msgstr "刪除選中的工作區"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "刪除會話「{workspaceName}」？"
@@ -16172,9 +16155,6 @@ msgstr "固定 {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "在頁面上留下回饋，讓代理程式完成修改。"
 
-msgid "Pin selected workspaces"
-msgstr "固定選中的工作區"
-
 msgid "Pink"
 msgstr "粉色"
 
@@ -19341,9 +19321,6 @@ msgstr "已選取的自動化"
 
 msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
 msgstr "所選議題跨越多個儲存庫。請選擇同一儲存庫中的議題後再執行。"
-
-msgid "Selected workspace actions"
-msgstr "選中工作區的操作"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "在終端中選取文字後立即複製到剪貼簿，並移除結尾空白"
@@ -23215,9 +23192,6 @@ msgstr "復原上次歸檔的工作區或關閉的聊天"
 
 msgid "Ungroup"
 msgstr "取消群組"
-
-msgid "Ungroup selected workspaces"
-msgstr "取消選中工作區的群組"
 
 msgid "Unified view"
 msgstr "統一檢視"

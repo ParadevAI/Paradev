@@ -59,8 +59,7 @@ export function DashboardSidebarWorkspacesHeader({
 	);
 	// The query lives in DashboardSidebar (it clears it when the sidebar
 	// collapses to the icon rail); only the open/closed flag is local, and
-	// the hook keeps the input open whenever a query is active because this
-	// header unmounts under the bulk-selection toolbar.
+	// the hook keeps the input open whenever a query is active.
 	const [isFilterExpanded, setIsFilterExpanded] =
 		useProjectFilterExpanded(filterQuery);
 	const handleFilterExpandedChange = (expanded: boolean) => {

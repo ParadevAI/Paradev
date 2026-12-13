@@ -8,6 +8,7 @@ import type {
 	SidebarProjectHostFilter,
 	SidebarProjectSortMode,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
+import { useSelectAllWorkspacesShortcut } from "../../hooks/useSelectAllWorkspacesShortcut";
 import type {
 	DashboardSidebarHiddenProject,
 	DashboardSidebarPinnedWorkspace,
@@ -15,7 +16,6 @@ import type {
 	DashboardSidebarProjectChild,
 	DashboardSidebarWorkspace,
 } from "../../types";
-import { DashboardSidebarBulkActions } from "../DashboardSidebarBulkActions";
 import { DashboardSidebarHiddenProjects } from "../DashboardSidebarHiddenProjects";
 import { DashboardSidebarLaneBody } from "../DashboardSidebarLaneBody";
 import { DashboardSidebarLaneList } from "../DashboardSidebarLaneList";
@@ -83,6 +83,7 @@ export function DashboardSidebarLanesView({
 	onToggleSectionCollapsed,
 }: DashboardSidebarLanesViewProps) {
 	const { t } = useLingui();
+	useSelectAllWorkspacesShortcut({ projects: orderedGroups, sessionChildren });
 	const trimmedFilterQuery = projectFilterQuery.trim();
 	const ungroupedProjects = displayedGroups.filter(
 		(project) => project.groupId === null,
@@ -135,23 +136,18 @@ export function DashboardSidebarLanesView({
 				</DashboardSidebarLaneBody>
 			)}
 			{!isCollapsed && (
-				<DashboardSidebarBulkActions
-					projects={orderedGroups}
-					sessionChildren={sessionChildren}
+				<DashboardSidebarUngroupedDropTarget
+					disabled={projectGroups.length === 0}
 				>
-					<DashboardSidebarUngroupedDropTarget
-						disabled={projectGroups.length === 0}
-					>
-						<DashboardSidebarWorkspacesHeader
-							sortMode={sortMode}
-							onSortModeChange={onSortModeChange}
-							hostFilter={isHostFilterShown ? hostFilter : null}
-							onHostFilterChange={onHostFilterChange}
-							filterQuery={projectFilterQuery}
-							onFilterQueryChange={onProjectFilterQueryChange}
-						/>
-					</DashboardSidebarUngroupedDropTarget>
-				</DashboardSidebarBulkActions>
+					<DashboardSidebarWorkspacesHeader
+						sortMode={sortMode}
+						onSortModeChange={onSortModeChange}
+						hostFilter={isHostFilterShown ? hostFilter : null}
+						onHostFilterChange={onHostFilterChange}
+						filterQuery={projectFilterQuery}
+						onFilterQueryChange={onProjectFilterQueryChange}
+					/>
+				</DashboardSidebarUngroupedDropTarget>
 			)}
 			<DashboardSidebarLaneBody
 				isCollapsed={!isCollapsed && workspacesListCollapsed}

@@ -284,7 +284,6 @@ msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {# baris tidak diubah}}"
 
 #. placeholder {0}: group.workspaceCount
-#. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# workspace} other {# workspace}}"
 
@@ -349,10 +348,6 @@ msgstr "{0, plural, one {# otomatisasinya pindah ke Tanpa grup. Otomatisasinya t
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {Linear issue} other {Linear issues}}"
 msgstr "{0, plural, one {issue Linear} other {issue Linear}}"
-
-#. placeholder {0}: selectedWorkspaces.length
-msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
-msgstr "{0, plural, one {Pindahkan # workspace terpilih ke grup} other {Pindahkan # workspace terpilih ke grup}}"
 
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
@@ -3242,9 +3237,6 @@ msgstr "Arsipkan environment"
 msgid "Archive failed"
 msgstr "Pengarsipan gagal"
 
-msgid "Archive selected cloud workspaces"
-msgstr "Arsipkan workspace cloud yang dipilih"
-
 msgid "Archive this automation before you delete it."
 msgstr "Arsipkan otomatisasi ini sebelum menghapusnya."
 
@@ -4831,9 +4823,6 @@ msgstr "Bersihkan pilihan"
 msgid "Clear Selection"
 msgstr "Bersihkan Pilihan"
 
-msgid "Clear selection (Esc)"
-msgstr "Bersihkan pilihan (Esc)"
-
 msgid "Clear Status"
 msgstr "Bersihkan Status"
 
@@ -4842,9 +4831,6 @@ msgstr "Bersihkan Terminal"
 
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "Hapus filter untuk menyusun ulang sidebar"
-
-msgid "Clear workspace selection"
-msgstr "Bersihkan pilihan workspace"
 
 msgid "Cleared {succeededLabels}. Could not clear {failedLabels}"
 msgstr "Membersihkan {succeededLabels}. Tidak bisa membersihkan {failedLabels}"
@@ -7527,9 +7513,6 @@ msgstr "Hapus proyek…"
 
 msgid "Delete script"
 msgstr "Hapus skrip"
-
-msgid "Delete selected workspaces"
-msgstr "Hapus workspace yang dipilih"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "Hapus sesi \"{workspaceName}\"?"
@@ -16172,9 +16155,6 @@ msgstr "Sematkan {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Sematkan masukan di halaman dan biarkan agen membuat perubahannya."
 
-msgid "Pin selected workspaces"
-msgstr "Sematkan workspace yang dipilih"
-
 msgid "Pink"
 msgstr "Merah muda"
 
@@ -19341,9 +19321,6 @@ msgstr "Otomatisasi terpilih"
 
 msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
 msgstr "Issue yang dipilih tersebar di beberapa repositori. Pilih issue dari satu repositori untuk menjalankannya."
-
-msgid "Selected workspace actions"
-msgstr "Aksi workspace terpilih"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Memilih teks di terminal langsung menyalinnya ke clipboard, tanpa spasi di akhir"
@@ -23215,9 +23192,6 @@ msgstr "Batalkan workspace terakhir yang diarsipkan atau chat yang ditutup"
 
 msgid "Ungroup"
 msgstr "Keluarkan dari grup"
-
-msgid "Ungroup selected workspaces"
-msgstr "Keluarkan workspace terpilih dari grup"
 
 msgid "Unified view"
 msgstr "Tampilan menyatu"

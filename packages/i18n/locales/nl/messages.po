@@ -284,7 +284,6 @@ msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# ongewijzigde regel} other {# ongewijzigde regels}}"
 
 #. placeholder {0}: group.workspaceCount
-#. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# werkruimte} other {# werkruimtes}}"
 
@@ -349,10 +348,6 @@ msgstr "{0, plural, one {De # automatisering gaat naar \"Geen groep\". De automa
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {Linear issue} other {Linear issues}}"
 msgstr "{0, plural, one {Linear-issue} other {Linear-issues}}"
-
-#. placeholder {0}: selectedWorkspaces.length
-msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
-msgstr "{0, plural, one {# geselecteerde werkruimte naar een groep verplaatsen} other {# geselecteerde werkruimtes naar een groep verplaatsen}}"
 
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
@@ -3242,9 +3237,6 @@ msgstr "Omgeving archiveren"
 msgid "Archive failed"
 msgstr "Archiveren mislukt"
 
-msgid "Archive selected cloud workspaces"
-msgstr "Geselecteerde cloudwerkruimtes archiveren"
-
 msgid "Archive this automation before you delete it."
 msgstr "Archiveer deze automatisering voordat je haar verwijdert."
 
@@ -4831,9 +4823,6 @@ msgstr "Selectie wissen"
 msgid "Clear Selection"
 msgstr "Selectie wissen"
 
-msgid "Clear selection (Esc)"
-msgstr "Selectie wissen (Esc)"
-
 msgid "Clear Status"
 msgstr "Status wissen"
 
@@ -4842,9 +4831,6 @@ msgstr "Terminal wissen"
 
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "Wis het filter om de zijbalk te herschikken"
-
-msgid "Clear workspace selection"
-msgstr "Werkruimteselectie wissen"
 
 msgid "Cleared {succeededLabels}. Could not clear {failedLabels}"
 msgstr "{succeededLabels} gewist. {failedLabels} kon niet worden gewist"
@@ -7527,9 +7513,6 @@ msgstr "Project verwijderen…"
 
 msgid "Delete script"
 msgstr "Script verwijderen"
-
-msgid "Delete selected workspaces"
-msgstr "Geselecteerde werkruimtes verwijderen"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "Sessie \"{workspaceName}\" verwijderen?"
@@ -16172,9 +16155,6 @@ msgstr "{name} vastzetten"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Pin feedback op een pagina en laat de agent de wijziging maken."
 
-msgid "Pin selected workspaces"
-msgstr "Geselecteerde werkruimtes vastzetten"
-
 msgid "Pink"
 msgstr "Roze"
 
@@ -19341,9 +19321,6 @@ msgstr "Geselecteerde automatiseringen"
 
 msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
 msgstr "De geselecteerde issues komen uit meerdere repository's. Kies issues uit één repository om ze uit te voeren."
-
-msgid "Selected workspace actions"
-msgstr "Acties voor geselecteerde werkruimtes"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Tekst selecteren in een terminal kopieert die meteen naar het klembord, zonder witruimte aan het einde"
@@ -23215,9 +23192,6 @@ msgstr "Laatst gearchiveerde werkruimte of gesloten chats ongedaan maken"
 
 msgid "Ungroup"
 msgstr "Groepering opheffen"
-
-msgid "Ungroup selected workspaces"
-msgstr "Groepering van geselecteerde werkruimtes opheffen"
 
 msgid "Unified view"
 msgstr "Gecombineerde weergave"

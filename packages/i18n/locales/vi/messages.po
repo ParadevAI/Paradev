@@ -284,7 +284,6 @@ msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {# dòng không thay đổi}}"
 
 #. placeholder {0}: group.workspaceCount
-#. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# workspace} other {# workspace}}"
 
@@ -349,10 +348,6 @@ msgstr "{0, plural, one {# tự động hóa trong nhóm sẽ chuyển sang Khô
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {Linear issue} other {Linear issues}}"
 msgstr "{0, plural, one {issue Linear} other {issue Linear}}"
-
-#. placeholder {0}: selectedWorkspaces.length
-msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
-msgstr "{0, plural, one {Chuyển # workspace đã chọn vào một nhóm} other {Chuyển # workspace đã chọn vào một nhóm}}"
 
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
@@ -3242,9 +3237,6 @@ msgstr "Lưu trữ environment"
 msgid "Archive failed"
 msgstr "Lưu trữ thất bại"
 
-msgid "Archive selected cloud workspaces"
-msgstr "Lưu trữ các workspace đám mây đã chọn"
-
 msgid "Archive this automation before you delete it."
 msgstr "Hãy lưu trữ tự động hóa này trước khi xóa."
 
@@ -4831,9 +4823,6 @@ msgstr "Bỏ chọn"
 msgid "Clear Selection"
 msgstr "Bỏ chọn"
 
-msgid "Clear selection (Esc)"
-msgstr "Bỏ chọn (Esc)"
-
 msgid "Clear Status"
 msgstr "Xóa trạng thái"
 
@@ -4842,9 +4831,6 @@ msgstr "Xóa terminal"
 
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "Xóa bộ lọc để sắp xếp lại thanh bên"
-
-msgid "Clear workspace selection"
-msgstr "Bỏ chọn workspace"
 
 msgid "Cleared {succeededLabels}. Could not clear {failedLabels}"
 msgstr "Đã xóa {succeededLabels}. Không xóa được {failedLabels}"
@@ -7527,9 +7513,6 @@ msgstr "Xóa dự án…"
 
 msgid "Delete script"
 msgstr "Xóa script"
-
-msgid "Delete selected workspaces"
-msgstr "Xóa các workspace đã chọn"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "Xóa phiên \"{workspaceName}\"?"
@@ -16172,9 +16155,6 @@ msgstr "Ghim {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Ghim phản hồi lên trang và để agent thực hiện thay đổi."
 
-msgid "Pin selected workspaces"
-msgstr "Ghim các workspace đã chọn"
-
 msgid "Pink"
 msgstr "Hồng"
 
@@ -19341,9 +19321,6 @@ msgstr "Tự động hóa đã chọn"
 
 msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
 msgstr "Các issue đã chọn thuộc nhiều repository. Hãy chọn issue trong cùng một repository để chạy."
-
-msgid "Selected workspace actions"
-msgstr "Hành động cho workspace đã chọn"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Chọn văn bản trong terminal sẽ sao chép ngay vào clipboard, đã cắt khoảng trắng ở cuối"
@@ -23215,9 +23192,6 @@ msgstr "Hoàn tác lần lưu trữ workspace hoặc đóng cuộc trò chuyện
 
 msgid "Ungroup"
 msgstr "Bỏ nhóm"
-
-msgid "Ungroup selected workspaces"
-msgstr "Bỏ nhóm các workspace đã chọn"
 
 msgid "Unified view"
 msgstr "Xem hợp nhất"

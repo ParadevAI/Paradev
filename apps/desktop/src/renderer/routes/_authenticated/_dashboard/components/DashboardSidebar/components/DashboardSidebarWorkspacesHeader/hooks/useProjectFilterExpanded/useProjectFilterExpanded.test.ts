@@ -40,8 +40,7 @@ describe("useProjectFilterExpanded", () => {
 		expect(result.current[0]).toBe(false);
 	});
 
-	// The bulk-selection toolbar replaces the header, so the header remounts
-	// with a query that is still filtering the list.
+	// The header can remount with a query that is still filtering the list.
 	it("mounts open when a query is already active", () => {
 		const { result, rerender } = render("sort");
 		expect(result.current[0]).toBe(true);

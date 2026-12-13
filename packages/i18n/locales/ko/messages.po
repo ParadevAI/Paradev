@@ -284,7 +284,6 @@ msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {변경 없는 줄 #개}}"
 
 #. placeholder {0}: group.workspaceCount
-#. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {워크스페이스 #개} other {워크스페이스 #개}}"
 
@@ -349,10 +348,6 @@ msgstr "{0, plural, one {자동화 #개가 \"그룹 없음\"으로 이동합니�
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {Linear issue} other {Linear issues}}"
 msgstr "{0, plural, one {Linear 이슈} other {Linear 이슈}}"
-
-#. placeholder {0}: selectedWorkspaces.length
-msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
-msgstr "{0, plural, one {선택한 워크스페이스 #개를 그룹으로 이동} other {선택한 워크스페이스 #개를 그룹으로 이동}}"
 
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
@@ -3242,9 +3237,6 @@ msgstr "환경 보관"
 msgid "Archive failed"
 msgstr "보관 실패"
 
-msgid "Archive selected cloud workspaces"
-msgstr "선택한 클라우드 워크스페이스 보관"
-
 msgid "Archive this automation before you delete it."
 msgstr "삭제하기 전에 이 자동화를 보관하세요."
 
@@ -4831,9 +4823,6 @@ msgstr "선택 해제"
 msgid "Clear Selection"
 msgstr "선택 해제"
 
-msgid "Clear selection (Esc)"
-msgstr "선택 해제 (Esc)"
-
 msgid "Clear Status"
 msgstr "상태 지우기"
 
@@ -4842,9 +4831,6 @@ msgstr "터미널 지우기"
 
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "사이드바를 다시 정렬하려면 필터를 지우세요"
-
-msgid "Clear workspace selection"
-msgstr "워크스페이스 선택 해제"
 
 msgid "Cleared {succeededLabels}. Could not clear {failedLabels}"
 msgstr "{succeededLabels}은(는) 삭제했지만 {failedLabels}은(는) 삭제하지 못했습니다"
@@ -7527,9 +7513,6 @@ msgstr "프로젝트 삭제…"
 
 msgid "Delete script"
 msgstr "스크립트 삭제"
-
-msgid "Delete selected workspaces"
-msgstr "선택한 워크스페이스 삭제"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "세션 \"{workspaceName}\"을(를) 삭제할까요?"
@@ -16172,9 +16155,6 @@ msgstr "{name} 고정"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "페이지에 피드백을 남기면 에이전트가 변경합니다."
 
-msgid "Pin selected workspaces"
-msgstr "선택한 워크스페이스 고정"
-
 msgid "Pink"
 msgstr "분홍"
 
@@ -19341,9 +19321,6 @@ msgstr "선택한 자동화"
 
 msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
 msgstr "선택한 이슈가 여러 리포지토리에 걸쳐 있습니다. 실행하려면 단일 리포지토리의 이슈만 선택하세요."
-
-msgid "Selected workspace actions"
-msgstr "선택한 워크스페이스 작업"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "터미널에서 텍스트를 선택하면 끝의 공백이 제거된 상태로 즉시 클립보드에 복사됩니다"
@@ -23215,9 +23192,6 @@ msgstr "마지막 워크스페이스 보관 또는 채팅 닫기를 실행 취�
 
 msgid "Ungroup"
 msgstr "그룹 해제"
-
-msgid "Ungroup selected workspaces"
-msgstr "선택한 워크스페이스 그룹 해제"
 
 msgid "Unified view"
 msgstr "통합 보기"

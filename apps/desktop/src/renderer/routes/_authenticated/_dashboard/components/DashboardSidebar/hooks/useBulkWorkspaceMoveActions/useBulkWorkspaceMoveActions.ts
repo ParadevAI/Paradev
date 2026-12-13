@@ -18,7 +18,7 @@ interface UseBulkWorkspaceMoveActionsOptions {
 
 /**
  * Provides one cache-first section source and one set of bulk move actions for
- * both the sidebar toolbar and workspace-row context menu.
+ * the workspace-row context menu.
  */
 export function useBulkWorkspaceMoveActions({
 	projectId,
