@@ -8287,9 +8287,6 @@ msgstr "Solte para anexar"
 msgid "Drop to import"
 msgstr "Solte para importar"
 
-msgid "Drop to pin"
-msgstr "Solte para fixar"
-
 msgid "Drop to unpin"
 msgstr "Solte para desafixar"
 

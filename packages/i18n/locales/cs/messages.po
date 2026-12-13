@@ -8287,9 +8287,6 @@ msgstr "Přetažením přiložíte"
 msgid "Drop to import"
 msgstr "Přetažením naimportujete"
 
-msgid "Drop to pin"
-msgstr "Přetažením připnete"
-
 msgid "Drop to unpin"
 msgstr "Přetažením odepnete"
 

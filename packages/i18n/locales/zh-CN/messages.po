@@ -8287,9 +8287,6 @@ msgstr "拖放以添加附件"
 msgid "Drop to import"
 msgstr "拖放以导入"
 
-msgid "Drop to pin"
-msgstr "拖放以固定"
-
 msgid "Drop to unpin"
 msgstr "拖放以取消固定"
 

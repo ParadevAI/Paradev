@@ -8287,9 +8287,6 @@ msgstr "Drop to attach"
 msgid "Drop to import"
 msgstr "Drop to import"
 
-msgid "Drop to pin"
-msgstr "Drop to pin"
-
 msgid "Drop to unpin"
 msgstr "Drop to unpin"
 
