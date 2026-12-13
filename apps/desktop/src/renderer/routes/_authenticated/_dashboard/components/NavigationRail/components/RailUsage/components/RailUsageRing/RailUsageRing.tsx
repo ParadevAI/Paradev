@@ -78,6 +78,7 @@ export function RailUsageRing({
 						{rings.map((ring, index) => {
 							const radius = outerRadius - index * RING_SPACING;
 							const used = Math.min(100, Math.max(0, ring.usedPercent));
+							const arc = used > 0 ? Math.max(used, 2) : 0;
 							return (
 								<g key={ring.id}>
 									<circle
@@ -87,14 +88,14 @@ export function RailUsageRing({
 										strokeWidth={geometry.stroke}
 										className="stroke-current opacity-15"
 									/>
-									{used > 0 && (
+									{arc > 0 && (
 										<circle
 											cx={center}
 											cy={center}
 											r={radius}
 											strokeWidth={geometry.stroke}
 											pathLength={100}
-											strokeDasharray={`${used} 100`}
+											strokeDasharray={`${arc} 100`}
 											className={
 												RING_STROKE_CLASS[quotaMeterTone(ring.usedPercent)]
 											}

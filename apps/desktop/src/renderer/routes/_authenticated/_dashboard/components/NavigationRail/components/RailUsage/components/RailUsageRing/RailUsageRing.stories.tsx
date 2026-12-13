@@ -106,3 +106,20 @@ export const TwoRingsWithAccount: Story = {
 		await waitFor(() => expect(email).toBeVisible());
 	},
 };
+
+const nearlySpent = { ...window, usedPercent: 93, spentUsd: 18.6 };
+
+/** A nearly spent window leaves a gap the size of the share that is left. */
+export const NearlySpent: Story = {
+	args: {
+		entry: {
+			account: { ...meta.args.entry.account, windows: [nearlySpent] },
+			rings: [nearlySpent],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const arc = canvasElement.querySelector("circle[stroke-dasharray]");
+		await expect(arc?.getAttribute("stroke-dasharray")).toBe("93 100");
+		await expect(arc?.getAttribute("stroke-linecap")).toBeNull();
+	},
+};
