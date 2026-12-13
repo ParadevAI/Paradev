@@ -13247,6 +13247,9 @@ msgstr "Cần đấu nối ở tầng ứng dụng (trạng thái form, dữ li�
 msgid "need attention"
 msgstr "cần chú ý"
 
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Cần trợ giúp? Hãy liên hệ <0>{supportEmail}</0>."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Cần trạng thái chat/tool-call trực tiếp (ToolUIPart, stream) hoặc một app shell"
 

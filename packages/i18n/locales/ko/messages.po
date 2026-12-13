@@ -13247,6 +13247,9 @@ msgstr "앱 수준 연결이 필요합니다(폼 상태, 차트 데이터, 앱 �
 msgid "need attention"
 msgstr "확인 필요"
 
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "도움이 필요하신가요? <0>{supportEmail}</0>로 문의하세요."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "실시간 채팅/툴 호출 상태(ToolUIPart, 스트림)나 앱 셸이 필요합니다"
 

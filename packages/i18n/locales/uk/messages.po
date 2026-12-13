@@ -13241,6 +13241,9 @@ msgstr "Потрібна інтеграція на рівні застосунк
 msgid "need attention"
 msgstr "потребують уваги"
 
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Потрібна допомога? Зверніться на <0>{supportEmail}</0>."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Потрібен поточний стан чату чи викликів інструментів (ToolUIPart, потоки) або оболонка застосунку"
 

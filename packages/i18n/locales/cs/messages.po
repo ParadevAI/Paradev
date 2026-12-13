@@ -13247,6 +13247,9 @@ msgstr "Vyžadují zapojení na úrovni aplikace (stav formuláře, data grafu, 
 msgid "need attention"
 msgstr "vyžaduje pozornost"
 
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Potřebujete pomoc? Napište na <0>{supportEmail}</0>."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Potřebuje živý stav chatu/volání nástrojů (ToolUIPart, streamy) nebo app shell"
 

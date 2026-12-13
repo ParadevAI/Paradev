@@ -13247,6 +13247,9 @@ msgstr "Brauchen Verdrahtung auf App-Ebene (Formularzustand, Diagrammdaten, App-
 msgid "need attention"
 msgstr "brauchen Aufmerksamkeit"
 
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Brauchst du Hilfe? Wende dich an <0>{supportEmail}</0>."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Braucht Live-Chat-/Tool-Call-Zustand (ToolUIPart, Streams) oder eine App-Shell"
 
