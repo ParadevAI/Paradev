@@ -34,7 +34,7 @@ function launch(
 		"bash",
 		[
 			"-c",
-			`${buildClaudeRouterBlock(BIN, PLACEHOLDER)}printf '%s\\n' "BASE=\${ANTHROPIC_BASE_URL:-}" "AUTH=\${ANTHROPIC_AUTH_TOKEN:-}" "OAUTH=\${CLAUDE_CODE_OAUTH_TOKEN:-}" "HEADERS=\${ANTHROPIC_CUSTOM_HEADERS:-}" "ARGS=\${_superset_claude_args[*]}"`,
+			`${buildClaudeRouterBlock(BIN, PLACEHOLDER)}printf '%s\\n' "BASE=\${ANTHROPIC_BASE_URL:-}" "AUTH=\${ANTHROPIC_AUTH_TOKEN:-}" "OAUTH=\${CLAUDE_CODE_OAUTH_TOKEN:-}" "HEADERS=\${ANTHROPIC_CUSTOM_HEADERS:-}" "DISCOVERY=\${CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY:-}" "ARGS=\${_superset_claude_args[*]}"`,
 			"claude",
 			...args,
 		],
@@ -73,6 +73,13 @@ describe("buildClaudeRouterBlock", () => {
 		expect(JSON.parse(result.ARGS?.replace(/^--settings /, "") ?? "")).toEqual({
 			apiKeyHelper: `'${BIN}' auth token`,
 		});
+	});
+
+	it("has Claude Code read its model list from the router", () => {
+		expect(
+			launch({ SUPERSET_HOME_DIR: home("https://router.test") }).DISCOVERY,
+		).toBe("1");
+		expect(launch({ SUPERSET_HOME_DIR: home("") }).DISCOVERY).toBe("");
 	});
 
 	it("uses the placeholder in a box, where the firewall adds the credential", () => {
@@ -132,8 +139,10 @@ describe("buildClaudeRouterBlock", () => {
 			SUPERSET_HOME_DIR: dir,
 			ANTHROPIC_BASE_URL: "https://router.test/claude",
 			SUPERSET_ROUTED_ANTHROPIC_BASE_URL: "https://router.test/claude",
+			CLAUDE_CODE_ENABLE_GATEWAY_MODEL_DISCOVERY: "1",
 		});
 		expect(result.BASE).toBe("");
+		expect(result.DISCOVERY).toBe("");
 	});
 });
 
