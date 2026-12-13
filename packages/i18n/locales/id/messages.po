@@ -22105,6 +22105,9 @@ msgstr "Workspace tidak menjadi siap."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Workspace belum siap. Coba lagi."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "Workspace masih dibuat. Coba lagi saat sudah siap."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Workspace mungkin tetap dibuat. Layar ini akan membukanya jika muncul."
 

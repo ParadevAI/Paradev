@@ -22105,6 +22105,9 @@ msgstr "Workspace không sẵn sàng."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Workspace chưa sẵn sàng. Hãy thử lại."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "Workspace vẫn đang được tạo. Hãy thử lại khi đã sẵn sàng."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Workspace vẫn có thể đã được tạo. Màn hình này sẽ mở nó nếu xuất hiện."
 

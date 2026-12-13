@@ -22105,6 +22105,9 @@ msgstr "ワークスペースの準備が完了しませんでした。"
 msgid "The workspace is not ready yet. Try again."
 msgstr "ワークスペースの準備がまだできていません。もう一度お試しください。"
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "ワークスペースはまだ作成中です。準備ができてからもう一度お試しください。"
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "ワークスペースは作成されている可能性があります。表示された場合、この画面で開きます。"
 

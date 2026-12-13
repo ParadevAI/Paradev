@@ -22099,6 +22099,9 @@ msgstr "Робочий простір не став готовим."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Робочий простір ще не готовий. Спробуйте ще раз."
 
+msgid "The workspace is still being created. Try again when it's ready."
+msgstr "Робочий простір ще створюється. Спробуйте ще раз, коли він буде готовий."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Можливо, робочий простір усе ж створено. Цей екран відкриє його, щойно він з'явиться."
 
