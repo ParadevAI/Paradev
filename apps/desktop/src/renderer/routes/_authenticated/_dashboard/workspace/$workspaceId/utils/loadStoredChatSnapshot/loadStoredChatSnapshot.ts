@@ -1,8 +1,10 @@
 import {
 	type FetchStoredPage,
-	loadOlderStoredPage,
+	fetchOlderStoredPage,
 	loadStoredFirstPage,
+	type OlderStoredPage,
 	type StoredChat,
+	withLoadedOlder,
 } from "@superset/chat/core";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
 
@@ -21,12 +23,20 @@ function storedPages(chatSessionId: string): FetchStoredPage {
 		});
 }
 
-export function loadStoredChatSnapshot(
+/** The newest page, with the older pages `kept` already loaded when they still join it. */
+export async function loadStoredChatSnapshot(
 	chatSessionId: string,
+	kept: StoredChat | null | undefined,
 ): Promise<StoredChat | null> {
-	return loadStoredFirstPage(chatSessionId, storedPages(chatSessionId));
+	const fresh = await loadStoredFirstPage(
+		chatSessionId,
+		storedPages(chatSessionId),
+	);
+	return fresh && withLoadedOlder(fresh, kept);
 }
 
-export function loadOlderStoredChat(stored: StoredChat): Promise<StoredChat> {
-	return loadOlderStoredPage(stored, storedPages(stored.chatSessionId));
+export function fetchOlderStoredChat(
+	stored: StoredChat,
+): Promise<OlderStoredPage | null> {
+	return fetchOlderStoredPage(stored, storedPages(stored.chatSessionId));
 }

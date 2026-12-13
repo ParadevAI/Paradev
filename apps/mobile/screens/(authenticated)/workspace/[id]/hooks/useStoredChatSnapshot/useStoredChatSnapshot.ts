@@ -1,11 +1,13 @@
 import {
 	type FetchStoredPage,
-	loadOlderStoredPage,
+	fetchOlderStoredPage,
 	loadStoredFirstPage,
 	type SessionSnapshot,
 	STORED_FIRST_PAGE,
 	type StoredChat as StoredChatPages,
 	type StoredEventsPage,
+	withLoadedOlder,
+	withOlderPage,
 } from "@superset/chat/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TRPCClientError } from "@trpc/client";
@@ -81,6 +83,7 @@ function storedSnapshotKey(storedId: string | null) {
 function storedSnapshotQuery(
 	storedId: string | null,
 	newestPage: () => Promise<NewestPage | null>,
+	kept: () => StoredChatPages | null | undefined,
 ) {
 	return {
 		queryKey: storedSnapshotKey(storedId),
@@ -88,6 +91,7 @@ function storedSnapshotQuery(
 			const id = storedId as string;
 			const newest = newestPageFor(await newestPage(), id);
 			return loadStoredFirstPage(id, storedPages(id, newest))
+				.then((fresh) => fresh && withLoadedOlder(fresh, kept()))
 				.then((stored) => {
 					if (__DEV__)
 						logChatTiming(
@@ -171,7 +175,11 @@ export function useStoredChatSnapshot({
 			: Promise.resolve(null);
 	};
 	const snapshot = useQuery({
-		...storedSnapshotQuery(storedId, newestPage),
+		...storedSnapshotQuery(storedId, newestPage, () =>
+			queryClient.getQueryData<StoredChatPages | null>(
+				storedSnapshotKey(storedId),
+			),
+		),
 		enabled: storedId !== null,
 		refetchOnMount: (query) =>
 			refetchStoredOnMount(query.state.dataUpdatedAt, openedAt),
@@ -180,9 +188,12 @@ export function useStoredChatSnapshot({
 		const key = storedSnapshotKey(storedId);
 		const current = queryClient.getQueryData<StoredChatPages | null>(key);
 		if (!current) return false;
-		queryClient.setQueryData(
-			key,
-			await loadOlderStoredPage(current, storedPages(current.chatSessionId)),
+		const older = await fetchOlderStoredPage(
+			current,
+			storedPages(current.chatSessionId),
+		);
+		queryClient.setQueryData<StoredChatPages | null>(key, (latest) =>
+			latest ? withOlderPage(latest, older) : latest,
 		);
 		return true;
 	}, [queryClient, storedId]);
