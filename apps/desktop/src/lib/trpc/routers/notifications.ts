@@ -5,6 +5,7 @@ import type {
 } from "electron";
 import { app, Notification } from "electron";
 import { setBadgeCount } from "main/lib/dock-icon";
+import { getSystemNotificationSound } from "main/lib/notification-sound";
 import { notificationsEmitter } from "main/lib/notifications/server";
 import { NOTIFICATION_EVENTS } from "shared/constants";
 import type { NotificationSourceFocusTarget } from "shared/notification-types";
@@ -37,7 +38,8 @@ const showNativeInputSchema = z.object({
 	title: z.string().min(1),
 	subtitle: z.string().optional(),
 	body: z.string(),
-	silent: z.boolean().default(true),
+	/** Asks the system to play the ringtone; the result says if it will. */
+	chime: z.boolean().default(false),
 	clickTarget: z
 		.object({
 			workspaceId: z.string().min(1),
@@ -99,8 +101,14 @@ export const createNotificationsRouter = (
 			.input(showNativeInputSchema)
 			.mutation(({ input }) => {
 				if (!Notification.isSupported()) {
-					return { success: false as const, reason: "unsupported" as const };
+					return {
+						success: false as const,
+						reason: "unsupported" as const,
+						chimed: false,
+					};
 				}
+
+				const sound = input.chime ? getSystemNotificationSound() : null;
 
 				const notification = new Notification({
 					title: input.title,
@@ -109,7 +117,8 @@ export const createNotificationsRouter = (
 						process.platform !== "darwin" && input.subtitle
 							? `${input.subtitle}\n${input.body}`
 							: input.body,
-					silent: input.silent,
+					silent: sound === null,
+					sound: sound ?? undefined,
 					id: input.id,
 					groupId: input.groupId,
 					hasReply: input.replyTarget !== undefined,
@@ -144,7 +153,7 @@ export const createNotificationsRouter = (
 				});
 
 				notification.show();
-				return { success: true as const };
+				return { success: true as const, chimed: sound !== null };
 			}),
 
 		closeGroup: publicProcedure

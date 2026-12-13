@@ -49,9 +49,10 @@ function getLocalPaneLayouts({
 /**
  * Marks visible targets as seen (terminal statuses are derived from host
  * agent bindings, so an event landing while the user watches must not turn
- * into `review`) and plays the completion chime client-side, so the playback
- * path works when host-service runs off-machine. The chime is suppressed
- * when the target pane is visible and the window is focused.
+ * into `review`) and shows the notification with its chime. macOS plays the
+ * chime as the notification's sound, so Focus silences it; other platforms
+ * play it here. Both are suppressed when the target pane is visible and the
+ * window is focused.
  */
 export function handleAgentLifecycleEvent({
 	workspaceId,
@@ -101,17 +102,18 @@ export function handleAgentLifecycleEvent({
 		layouts.paneLayout,
 		layouts.rightPaneLayout,
 	]);
-	if (lifecycleChimes(payload, isChat)) {
-		const ringtoneId = useRingtoneStore.getState().selectedRingtoneId;
-		void playRingtone({ ringtoneId, volume, muted });
-	}
-
-	showNativeNotification({
+	const chime = lifecycleChimes(payload, isChat);
+	void showNativeNotification({
 		payload,
 		workspaceId,
 		workspaceName,
 		projectName,
 		target,
+		chime,
+	}).then((systemChimed) => {
+		if (!chime || systemChimed) return;
+		const ringtoneId = useRingtoneStore.getState().selectedRingtoneId;
+		void playRingtone({ ringtoneId, volume, muted });
 	});
 }
 
@@ -196,40 +198,42 @@ function shouldSuppress(
 	});
 }
 
-function showNativeNotification({
+/** Resolves to whether the system plays the chime with the notification. */
+async function showNativeNotification({
 	payload,
 	workspaceId,
 	workspaceName,
 	projectName,
 	target,
+	chime,
 }: {
 	payload: AgentLifecyclePayload;
 	workspaceId: string;
 	workspaceName: string;
 	projectName?: string;
 	target: NotificationTarget;
-}): void {
+	chime: boolean;
+}): Promise<boolean> {
 	const { title, subtitle, body } = getNativeNotificationContent({
 		workspaceName,
 		projectName,
 		payload,
 	});
 
-	void electronTrpcClient.notifications.showNative
-		.mutate({
+	try {
+		const result = await electronTrpcClient.notifications.showNative.mutate({
 			title,
 			subtitle,
 			body,
-			silent: true,
+			chime,
 			clickTarget: {
 				workspaceId,
 				source: { type: "terminal", id: target.terminalId },
 			},
-		})
-		.catch((error) => {
-			console.warn(
-				"[notifications] failed to show native notification:",
-				error,
-			);
 		});
+		return result.chimed;
+	} catch (error) {
+		console.warn("[notifications] failed to show native notification:", error);
+		return false;
+	}
 }

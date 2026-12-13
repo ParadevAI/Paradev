@@ -137,8 +137,11 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 		electronTrpc.settings.getNotificationSoundsMuted.useQuery();
 	const { data: volumeData } =
 		electronTrpc.settings.getNotificationVolume.useQuery();
+	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
+	// macOS plays the ringtone as the notification's sound, at the alert volume.
+	const hasVolumeControl = platform !== undefined && platform !== "darwin";
 	const isMuted = isMutedData ?? false;
-	const volume = volumeData ?? 100;
+	const volume = hasVolumeControl ? (volumeData ?? 100) : 100;
 	const customRingtone: Ringtone | null = customRingtoneData
 		? {
 				...customRingtoneData,
@@ -294,7 +297,7 @@ export function RingtonesSettings({ visibleItems }: RingtonesSettingsProps) {
 				)}
 
 				{/* Volume Dropdown */}
-				{showNotification && !isMuted && <VolumeDropdown />}
+				{showNotification && !isMuted && hasVolumeControl && <VolumeDropdown />}
 
 				{/* Ringtone Section */}
 				{showNotification && !isMuted && (

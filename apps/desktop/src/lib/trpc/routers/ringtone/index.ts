@@ -11,6 +11,7 @@ import {
 } from "main/lib/custom-ringtones";
 import { playSoundFile } from "main/lib/play-sound";
 import { getSoundPath } from "main/lib/sound-paths";
+import { syncCustomSystemSound } from "main/lib/system-notification-sounds";
 import {
 	CUSTOM_RINGTONE_ID,
 	DEFAULT_RINGTONE_ID,
@@ -200,6 +201,7 @@ export const createRingtoneRouter = (getWindow: () => BrowserWindow | null) => {
 				const ringtone = await importCustomRingtoneFromPath(
 					result.filePaths[0],
 				);
+				await syncCustomSystemSound();
 				return { canceled: false as const, ringtone };
 			} catch (error) {
 				throw new TRPCError({
