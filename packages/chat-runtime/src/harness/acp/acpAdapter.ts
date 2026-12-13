@@ -888,6 +888,52 @@ export class AcpAdapter implements HarnessAdapter {
 		}
 	}
 
+	private sendConfigOption(
+		client: AcpRpcClient,
+		sessionId: string,
+		configId: string,
+		value: string,
+	): Promise<unknown> {
+		return client.request(
+			"session/set_config_option",
+			{
+				sessionId,
+				configId,
+				...(this.booleanConfigIds.has(configId)
+					? { type: "boolean", value: value === TOGGLE_ON }
+					: {
+							value,
+							...(this.negotiatedVersion >= 2 ? { type: "id" } : {}),
+						}),
+			},
+			this.requestTimeoutMs(),
+		);
+	}
+
+	/** An agent can take a model id that its list spells another way. */
+	private async askAgentForModel(
+		configId: string,
+		wanted: string,
+	): Promise<string | undefined> {
+		const client = this.client;
+		const sessionId = this.sessionId;
+		if (!client || !sessionId) return undefined;
+		let response: unknown;
+		try {
+			response = await this.sendConfigOption(
+				client,
+				sessionId,
+				configId,
+				wanted,
+			);
+		} catch {
+			return undefined;
+		}
+		if (!this.handleConfigOptions(response)) return undefined;
+		return this.configOptions.find((option) => option.id === configId)
+			?.currentValue;
+	}
+
 	setConfigOption(configId: string, value: string): Promise<boolean> {
 		const client = this.client;
 		const sessionId = this.sessionId;
@@ -917,21 +963,7 @@ export class AcpAdapter implements HarnessAdapter {
 			configOptions: this.configOptions,
 			...(configId === this.modeConfigId ? { modeId: value } : {}),
 		});
-		const isBoolean = this.booleanConfigIds.has(configId);
-		const request = client.request(
-			"session/set_config_option",
-			{
-				sessionId,
-				configId,
-				...(isBoolean
-					? { type: "boolean", value: value === TOGGLE_ON }
-					: {
-							value,
-							...(this.negotiatedVersion >= 2 ? { type: "id" } : {}),
-						}),
-			},
-			this.requestTimeoutMs(),
-		);
+		const request = this.sendConfigOption(client, sessionId, configId, value);
 		this.trackSelection(request);
 		request
 			.then((response) => this.handleConfigOptions(response))
@@ -2337,9 +2369,9 @@ export class AcpAdapter implements HarnessAdapter {
 		this.sendCustomAnswer();
 	}
 
-	private handleConfigOptions(raw: unknown): void {
+	private handleConfigOptions(raw: unknown): boolean {
 		const parsed = acpConfigOptionUpdateSchema.safeParse(raw);
-		if (!parsed.success) return;
+		if (!parsed.success) return false;
 		this.booleanConfigIds = new Set();
 		this.configOptions = parsed.data.configOptions.flatMap((option) => {
 			const id = option.configId ?? option.id;
@@ -2396,6 +2428,7 @@ export class AcpAdapter implements HarnessAdapter {
 		if (this.pendingStart && this.configOptions.length > 0) {
 			this.pendingStart.apply(true);
 		}
+		return true;
 	}
 
 	private modelAndEffort(): ChatSelections {
@@ -2461,7 +2494,10 @@ export class AcpAdapter implements HarnessAdapter {
 					? wanted
 					: undefined
 				: startOptionId(option.options, wanted);
-		if (!value) return Promise.resolve(undefined);
+		if (!value)
+			return category === "model"
+				? this.askAgentForModel(option.id, wanted)
+				: Promise.resolve(undefined);
 		if (option.currentValue === value) return Promise.resolve(value);
 		return this.setConfigOption(option.id, value).then((taken) =>
 			taken ? value : undefined,
