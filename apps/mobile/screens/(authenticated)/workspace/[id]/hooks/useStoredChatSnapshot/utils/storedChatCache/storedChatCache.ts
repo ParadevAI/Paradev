@@ -19,20 +19,31 @@ export function withCachedOlder(
 	);
 }
 
-/** Puts the page before the cached chat in front of whatever the cache holds when it arrives. */
+/**
+ * Puts the page before the cached chat in front of whatever the cache holds when it arrives.
+ * False when no page landed, also after one more try on a refetch that moved the chat.
+ */
 export async function loadOlderIntoCache(
 	queryClient: QueryClient,
 	key: QueryKey,
 	pagesOf: (chatSessionId: string) => FetchStoredPage,
 ): Promise<boolean> {
-	const current = queryClient.getQueryData<StoredChat | null>(key);
-	if (!current) return false;
-	const older = await fetchOlderStoredPage(
-		current,
-		pagesOf(current.chatSessionId),
-	);
-	queryClient.setQueryData<StoredChat | null>(key, (latest) =>
-		latest ? withOlderPage(latest, older) : latest,
-	);
-	return true;
+	for (let attempt = 0; attempt < 2; attempt += 1) {
+		const current = queryClient.getQueryData<StoredChat | null>(key);
+		if (!current) return false;
+		const older = await fetchOlderStoredPage(
+			current,
+			pagesOf(current.chatSessionId),
+		);
+		if (!older) return true;
+		let landed = false;
+		queryClient.setQueryData<StoredChat | null>(key, (latest) => {
+			if (!latest) return latest;
+			const next = withOlderPage(latest, older);
+			landed = next !== latest;
+			return next;
+		});
+		if (landed) return true;
+	}
+	return false;
 }

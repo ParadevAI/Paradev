@@ -53,19 +53,53 @@ test("a refetch keeps the older messages the reader loaded", async () => {
 	expect(ids(refetched)).toEqual(["m5", "m6", "m7", "m8", "m9", "m10", "m11"]);
 });
 
-test("an older page read before a refetch moved the chat is dropped", async () => {
+/** Pages of a 6-event chat, each read held until the test moves the cache to `moveTo` events. */
+function readsDuringRefetch(queryClient: QueryClient, moveTo: number[]) {
+	let reads = 0;
+	return async (beforeSeq: number | undefined): Promise<StoredEventsPage> => {
+		const count = moveTo[reads];
+		reads += 1;
+		const page = await pages(6)(beforeSeq);
+		if (count !== undefined)
+			queryClient.setQueryData(KEY, await newestPage(count));
+		return page;
+	};
+}
+
+test("an older page read before a refetch moved the chat is read again from the new start", async () => {
 	const queryClient = new QueryClient();
 	queryClient.setQueryData(KEY, await newestPage(6));
-	let release = () => {};
-	const held = new Promise<void>((resolve) => {
-		release = resolve;
-	});
-	const loading = loadOlderIntoCache(queryClient, KEY, () => async (before) => {
-		await held;
-		return pages(6)(before);
-	});
-	queryClient.setQueryData(KEY, await newestPage(8));
-	release();
-	await loading;
-	expect(ids(queryClient.getQueryData<StoredChat>(KEY))).toEqual(["m7", "m8"]);
+	const fetchPage = readsDuringRefetch(queryClient, [8]);
+
+	const loaded = await loadOlderIntoCache(
+		queryClient,
+		KEY,
+		() => async (b) => (b === 7 ? pages(8)(b) : fetchPage(b)),
+	);
+
+	expect(loaded).toBe(true);
+	expect(ids(queryClient.getQueryData<StoredChat>(KEY))).toEqual([
+		"m5",
+		"m6",
+		"m7",
+		"m8",
+	]);
+});
+
+test("loading older reports false when refetches keep moving the chat", async () => {
+	const queryClient = new QueryClient();
+	queryClient.setQueryData(KEY, await newestPage(6));
+	const fetchPage = readsDuringRefetch(queryClient, [8, 10]);
+
+	const loaded = await loadOlderIntoCache(queryClient, KEY, () => fetchPage);
+
+	expect(loaded).toBe(false);
+	expect(ids(queryClient.getQueryData<StoredChat>(KEY))).toEqual(["m9", "m10"]);
+});
+
+test("loading older reports true when there is nothing older", async () => {
+	const queryClient = new QueryClient();
+	queryClient.setQueryData(KEY, await newestPage(2));
+
+	expect(await loadOlderIntoCache(queryClient, KEY, () => pages(2))).toBe(true);
 });
