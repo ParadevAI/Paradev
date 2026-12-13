@@ -19,7 +19,7 @@ import { BUILD_ERRORS } from "@superset/shared/sandbox/build-errors";
 import { sandboxTemplateDrive } from "@superset/shared/sandbox/contract";
 import { SANDBOX_REGION_IDS } from "@superset/shared/sandbox/regions";
 import type { TRPCRouterRecord } from "@trpc/server";
-import { and, asc, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 import {
 	assertCloudAccess,
@@ -59,7 +59,6 @@ import {
 	templateBoxName,
 	undeletedGoldens,
 } from "../../lib/sandbox/environment-build";
-import { newEnvironmentVersion } from "../../lib/sandbox/overlay-root";
 import { personProcedure, userError } from "../../trpc";
 import { loadVisibleWorkspace } from "../cloud-workspace/access";
 import { isLiveStatus } from "../cloud-workspace/live";
@@ -478,7 +477,6 @@ export const environmentRouter = {
 				throw primaryNotIncluded();
 			}
 			const region = input.region ?? regionForRequest(ctx.headers);
-			const version = await newEnvironmentVersion(region);
 			const [row] = await dbWs.transaction(async (tx) => {
 				await assertEnvironmentCapacityLocked(tx, input.organizationId, limit);
 				const bundleSha = await currentBundleSha();
@@ -491,7 +489,7 @@ export const environmentRouter = {
 						sourceKind: "image",
 						sourceRef: SANDBOX_IMAGE_NAME,
 						region,
-						version,
+						version: DRIVE_VERSION,
 						bundleSha,
 						scope: input.scope,
 						machineSize: input.machineSize ?? null,
@@ -735,9 +733,7 @@ export const environmentRouter = {
 				region: copy.region,
 				bundleSha: await currentBundleSha(),
 				primaryRepositoryId,
-				version: copy.templateDrive
-					? DRIVE_VERSION
-					: await newEnvironmentVersion(copy.region),
+				version: DRIVE_VERSION,
 			};
 			const row = await dbWs
 				.transaction(async (tx) => {
@@ -754,7 +750,6 @@ export const environmentRouter = {
 								.update(environments)
 								.set({
 									...fromGolden,
-									version: sql`greatest(${environments.version}, ${fromGolden.version})`,
 									...(input.scope ? { scope: input.scope } : {}),
 									...(targetOwner ? { createdByUserId: targetOwner } : {}),
 								})
