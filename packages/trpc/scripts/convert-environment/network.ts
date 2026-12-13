@@ -1,5 +1,13 @@
+import { createRequire } from "node:module";
 import { neonConfig } from "@neondatabase/serverless";
-import { fetch as undiciFetch } from "undici";
+
+type Init = RequestInit & { retry?: { retries?: number } };
+type Base = (url: string, init?: Init) => Promise<Response>;
+
+/** Bun answers `import "undici"` with its own fetch, which ignores the SDK's `dispatcher` and ends a response quiet for 5 min. */
+const sdkUndici: { fetch: Base } = createRequire(
+	createRequire(import.meta.url).resolve("@vercel/sandbox"),
+)("undici/index.js");
 
 /** The request never left this machine, so sending it again is always safe. */
 const UNSENT = new Set([
@@ -32,8 +40,6 @@ function networkCode(error: unknown): string | null {
 	return null;
 }
 
-type Init = RequestInit & { retry?: { retries?: number } };
-
 /**
  * A fetch for the SDK and the Neon driver that outlasts a short network drop.
  * A request cut off midway is sent again only when that is safe: a read, or one the
@@ -42,16 +48,14 @@ type Init = RequestInit & { retry?: { retries?: number } };
  */
 export function patientFetch(
 	options: {
-		base?: (url: string, init?: Init) => Promise<Response>;
+		base?: Base;
 		resendCutOff?: boolean;
 		patienceMs?: number;
 		sleep?: (ms: number) => Promise<unknown>;
 		now?: () => number;
 	} = {},
 ): typeof fetch {
-	const base =
-		options.base ??
-		(undiciFetch as unknown as (url: string, init?: Init) => Promise<Response>);
+	const base = options.base ?? sdkUndici.fetch;
 	const resendCutOff = options.resendCutOff ?? true;
 	const patienceMs = options.patienceMs ?? NETWORK_PATIENCE_MS;
 	const sleep = options.sleep ?? Bun.sleep;

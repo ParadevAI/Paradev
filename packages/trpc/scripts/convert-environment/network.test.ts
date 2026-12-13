@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { createRequire } from "node:module";
 import { patientFetch } from "./network";
 
 const dropped = (code: string) =>
@@ -44,4 +45,20 @@ test("a dropped network is retried until it returns, and only where resending is
 	outcomes.push(...Array.from({ length: 10 }, () => dropped("ENETUNREACH")));
 	await expect(fetch(url)).rejects.toThrow("fetch failed");
 	expect(waits).toEqual([1000, 2000, 4000, 8000, 16_000]);
+});
+
+test("requests go through the SDK's undici, so the SDK's dispatcher is used", async () => {
+	const undici = createRequire(
+		createRequire(import.meta.url).resolve("@vercel/sandbox"),
+	)("undici/index.js");
+	const agent = new undici.MockAgent();
+	agent.disableNetConnect();
+	agent
+		.get("https://sandbox.test")
+		.intercept({ path: "/v1/cmd" })
+		.reply(200, "from the dispatcher");
+	const response = await patientFetch()("https://sandbox.test/v1/cmd", {
+		dispatcher: new undici.Dispatcher1Wrapper(agent),
+	} as RequestInit);
+	expect(await response.text()).toBe("from the dispatcher");
 });
