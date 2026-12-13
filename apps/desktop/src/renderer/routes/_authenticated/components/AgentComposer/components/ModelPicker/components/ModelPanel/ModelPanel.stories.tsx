@@ -90,3 +90,11 @@ export const EmptyFavorites: Story = {
 		await expect(canvas.queryAllByRole("menuitem")).toHaveLength(0);
 	},
 };
+
+export const AgentTabTooltips: Story = {
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement.ownerDocument.body);
+		await userEvent.hover(canvas.getByRole("tab", { name: "Codex" }));
+		await expect(await canvas.findByRole("tooltip")).toHaveTextContent("Codex");
+	},
+};

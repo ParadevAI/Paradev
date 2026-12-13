@@ -8,6 +8,7 @@ import {
 import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { DropdownMenuItem } from "@superset/ui/dropdown-menu";
 import { OverflowFadeContainer } from "@superset/ui/overflow-fade-container";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import {
 	type KeyboardEvent,
@@ -346,39 +347,42 @@ export function ModelPanel({
 									? null
 									: getPresetIcon(entry.iconId ?? entry.presetId, isDark);
 							return (
-								<button
-									aria-label={entry.label}
-									aria-selected={selected}
-									className={cn(
-										"relative flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-md px-1.5 text-[11px] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.07] hover:text-foreground",
-										selected &&
-											"text-foreground after:absolute after:inset-x-1.5 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-foreground",
-									)}
-									key={entry.presetId}
-									onClick={() => selectTab(entry.presetId)}
-									ref={selected ? scrollSelectedTabIntoView : undefined}
-									role="tab"
-									tabIndex={-1}
-									title={entry.label}
-									type="button"
-								>
-									{entry.presetId === FAVORITES_TAB ? (
-										<LuStar
-											className={cn("size-3.5", selected && "fill-current")}
-										/>
-									) : icon ? (
-										<img
-											alt=""
+								<Tooltip delayDuration={500} key={entry.presetId}>
+									<TooltipTrigger asChild>
+										<button
+											aria-label={entry.label}
+											aria-selected={selected}
 											className={cn(
-												"size-4 object-contain",
-												!selected && "opacity-70",
+												"relative flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center rounded-md px-1.5 text-[11px] text-muted-foreground/70 transition-colors hover:bg-foreground/[0.07] hover:text-foreground",
+												selected &&
+													"text-foreground after:absolute after:inset-x-1.5 after:-bottom-1.5 after:h-0.5 after:rounded-full after:bg-foreground",
 											)}
-											src={icon}
-										/>
-									) : (
-										entry.label.slice(0, 2)
-									)}
-								</button>
+											onClick={() => selectTab(entry.presetId)}
+											ref={selected ? scrollSelectedTabIntoView : undefined}
+											role="tab"
+											tabIndex={-1}
+											type="button"
+										>
+											{entry.presetId === FAVORITES_TAB ? (
+												<LuStar
+													className={cn("size-3.5", selected && "fill-current")}
+												/>
+											) : icon ? (
+												<img
+													alt=""
+													className={cn(
+														"size-4 object-contain",
+														!selected && "opacity-70",
+													)}
+													src={icon}
+												/>
+											) : (
+												entry.label.slice(0, 2)
+											)}
+										</button>
+									</TooltipTrigger>
+									<TooltipContent side="top">{entry.label}</TooltipContent>
+								</Tooltip>
 							);
 						})}
 					</OverflowFadeContainer>
