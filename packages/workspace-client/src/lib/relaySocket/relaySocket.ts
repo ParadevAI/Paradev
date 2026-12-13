@@ -20,10 +20,15 @@ export interface RelaySocketOptions {
 	 * Re-probe at this cadence after a 503 (host not connected to the relay)
 	 * instead of partysocket's seconds-scale backoff: an offline host stays
 	 * offline for minutes or days, and the probe is what says when it is back.
-	 * For this long after the socket was last open, a 503 keeps the normal
-	 * backoff instead: a host whose tunnel just dropped is back in seconds.
 	 */
 	hostOfflineRetryMs?: number;
+	/**
+	 * For this long after the socket was last open, a 503 keeps the normal
+	 * backoff instead of `hostOfflineRetryMs`: a host whose tunnel just dropped
+	 * is back within its own drop-detection time. Defaults to
+	 * `hostOfflineRetryMs`.
+	 */
+	recentlyOpenGraceMs?: number;
 	/**
 	 * Asked before every retry. True closes the socket for good, without a
 	 * close event, and calls `onStopped`; only `reconnect()` dials again.
@@ -134,7 +139,7 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 			throw new Error("relay access denied");
 		}
 		if (probe?.status === 503 && opts.hostOfflineRetryMs != null) {
-			if (!wasOpenWithin(opts.hostOfflineRetryMs)) {
+			if (!wasOpenWithin(opts.recentlyOpenGraceMs ?? opts.hostOfflineRetryMs)) {
 				await waitBeforeRetry(opts.hostOfflineRetryMs);
 			}
 			throw new Error("relay host offline");

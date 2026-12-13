@@ -199,6 +199,9 @@ const ACCESS_DENIED_RETRY_MS = 5 * 60_000;
 // open for every host so its state is presence, which makes this the cadence
 // at which an offline host is re-probed: one cheap relay request per window.
 const HOST_OFFLINE_RETRY_MS = 30_000;
+// A host notices a silently dead tunnel within 45 s (30 s ping + 10 s pong
+// deadline + 5 s watchdog), then reconnects on a 1-5 s backoff.
+const RECENTLY_OPEN_GRACE_MS = 60_000;
 
 // A relay can lose the host side of a stream and keep our side OPEN with
 // nothing flowing: no close, no events, and so no reconnect refetch. We ping
@@ -485,6 +488,7 @@ function getOrCreateConnection(
 		getToken: getWsToken,
 		accessDeniedRetryMs: ACCESS_DENIED_RETRY_MS,
 		hostOfflineRetryMs: HOST_OFFLINE_RETRY_MS,
+		recentlyOpenGraceMs: RECENTLY_OPEN_GRACE_MS,
 		minReconnectionDelay: RECONNECT_BASE_MS,
 		maxReconnectionDelay: RECONNECT_MAX_MS,
 		// Relay upgrades wait for the host's dial-back (DIAL_TIMEOUT_MS);

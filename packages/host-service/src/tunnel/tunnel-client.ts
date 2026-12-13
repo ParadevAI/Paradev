@@ -163,8 +163,8 @@ export class TunnelClient {
 
 		this.pingTimer = setInterval(() => {
 			if (control.readyState !== WebSocket.OPEN) return;
-			control.send('{"type":"ping"}');
 			this.unansweredPingAt ??= Date.now();
+			control.send('{"type":"ping"}');
 		}, this.timing.pingIntervalMs);
 
 		let lastWatchdogTickAt = Date.now();
@@ -180,11 +180,18 @@ export class TunnelClient {
 				if (
 					!tickWasLate &&
 					this.unansweredPingAt !== null &&
-					Date.now() - this.unansweredPingAt > this.timing.pongTimeoutMs
+					now - this.unansweredPingAt > this.timing.pongTimeoutMs
 				) {
+					const detail = {
+						noPongForMs: now - this.unansweredPingAt,
+						inboundSilenceMs: now - this.lastInboundAt,
+						connectedForMs: this.connectedAt ? now - this.connectedAt : -1,
+						utcMinute: new Date(now).getUTCMinutes(),
+					};
 					console.warn(
-						`[host-service:tunnel] no pong for ${Date.now() - this.unansweredPingAt}ms (no inbound traffic for ${Date.now() - this.lastInboundAt}ms), forcing reconnect`,
+						`[host-service:tunnel] no pong for ${detail.noPongForMs}ms (no inbound traffic for ${detail.inboundSilenceMs}ms), forcing reconnect`,
 					);
+					reportTunnelRescue("pong_timeout", detail);
 					this.unansweredPingAt = null;
 					control.reconnect();
 				}
