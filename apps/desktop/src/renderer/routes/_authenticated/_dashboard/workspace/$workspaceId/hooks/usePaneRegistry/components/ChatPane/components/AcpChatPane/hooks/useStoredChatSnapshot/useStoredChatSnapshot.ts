@@ -1,11 +1,11 @@
-import { type StoredChat, withOlderPage } from "@superset/chat/core";
+import type { StoredChat } from "@superset/chat/core";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { electronQueryClient } from "renderer/providers/ElectronTRPCProvider";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import {
-	fetchOlderStoredChat,
+	loadOlderStoredChat,
 	loadStoredChatSnapshot,
 	storedChatSnapshotKey,
 } from "../../../../../../../../utils/loadStoredChatSnapshot";
@@ -27,12 +27,7 @@ export function useStoredChatSnapshot(sessionId: string | null): {
 		{
 			queryKey: storedChatSnapshotKey(sessionId),
 			queryFn: () =>
-				loadStoredChatSnapshot(
-					sessionId as string,
-					electronQueryClient.getQueryData<StoredChat | null>(
-						storedChatSnapshotKey(sessionId),
-					),
-				),
+				loadStoredChatSnapshot(electronQueryClient, sessionId as string),
 			enabled: isCloud && sessionId !== null,
 			staleTime: 60_000,
 			// A box that syncs pushes a running chat as it goes, so its copy can be behind within the minute.
@@ -41,16 +36,12 @@ export function useStoredChatSnapshot(sessionId: string | null): {
 		},
 		electronQueryClient,
 	);
-	const loadOlder = useCallback(async () => {
-		const key = storedChatSnapshotKey(sessionId);
-		const current = electronQueryClient.getQueryData<StoredChat | null>(key);
-		if (!current) return false;
-		const older = await fetchOlderStoredChat(current);
-		electronQueryClient.setQueryData<StoredChat | null>(key, (latest) =>
-			latest ? withOlderPage(latest, older) : latest,
-		);
-		return true;
-	}, [sessionId]);
+	const loadOlder = useCallback(
+		async () =>
+			sessionId !== null &&
+			loadOlderStoredChat(electronQueryClient, sessionId),
+		[sessionId],
+	);
 	if (query.isPending && query.fetchStatus === "fetching")
 		return { stored: undefined, loadOlder };
 	return { stored: query.data ?? null, loadOlder };

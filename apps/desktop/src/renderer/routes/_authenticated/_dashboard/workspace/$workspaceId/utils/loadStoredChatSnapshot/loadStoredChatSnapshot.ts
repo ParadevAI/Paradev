@@ -1,12 +1,11 @@
 import {
 	type FetchStoredPage,
-	fetchOlderStoredPage,
 	loadStoredFirstPage,
-	type OlderStoredPage,
 	type StoredChat,
-	withLoadedOlder,
 } from "@superset/chat/core";
+import type { QueryClient } from "@tanstack/react-query";
 import { cloudTrpcClient } from "renderer/lib/cloud-trpc";
+import { loadOlderIntoCache, withCachedOlder } from "./utils/storedChatCache";
 
 /** Shared by every view of one stored chat, so the next one shows it from cache. */
 export function storedChatSnapshotKey(chatSessionId: string | null) {
@@ -23,20 +22,29 @@ function storedPages(chatSessionId: string): FetchStoredPage {
 		});
 }
 
-/** The newest page, with the older pages `kept` already loaded when they still join it. */
+/** The newest page, with the older pages the cache holds once it arrives when they still join it. */
 export async function loadStoredChatSnapshot(
+	queryClient: QueryClient,
 	chatSessionId: string,
-	kept: StoredChat | null | undefined,
 ): Promise<StoredChat | null> {
 	const fresh = await loadStoredFirstPage(
 		chatSessionId,
 		storedPages(chatSessionId),
 	);
-	return fresh && withLoadedOlder(fresh, kept);
+	return withCachedOlder(
+		queryClient,
+		storedChatSnapshotKey(chatSessionId),
+		fresh,
+	);
 }
 
-export function fetchOlderStoredChat(
-	stored: StoredChat,
-): Promise<OlderStoredPage | null> {
-	return fetchOlderStoredPage(stored, storedPages(stored.chatSessionId));
+export function loadOlderStoredChat(
+	queryClient: QueryClient,
+	chatSessionId: string,
+): Promise<boolean> {
+	return loadOlderIntoCache(
+		queryClient,
+		storedChatSnapshotKey(chatSessionId),
+		storedPages,
+	);
 }
