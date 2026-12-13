@@ -36,6 +36,7 @@ import {
 	validateAgentModeSelection,
 	validateAgentResumeSelection,
 	validateChatLaunchOptions,
+	withoutChatOnlyEffort,
 } from "./agents";
 
 const argvConfig = {
@@ -760,6 +761,66 @@ describe("buildTerminalAgentLaunch default account env", () => {
 			prompt: "hi",
 		});
 		expect(launch.fullCommand).toBe("claude hi");
+	});
+});
+
+describe("withoutChatOnlyEffort", () => {
+	it("drops a chat effort the terminal command of the agent cannot take", () => {
+		const db = createTestDb();
+		db.insert(schema.hostAgentConfigs)
+			.values([
+				{
+					id: "00000000-0000-0000-0000-00000000000b",
+					presetId: "opencode",
+					label: "OpenCode",
+					command: "opencode",
+					argsJson: "[]",
+					promptTransport: "argv",
+					promptArgsJson: "[]",
+					resumeArgsJson: "[]",
+					forkArgsJson: "[]",
+					envJson: "{}",
+					displayOrder: 0,
+				},
+				{
+					id: "00000000-0000-0000-0000-00000000000c",
+					presetId: "claude",
+					label: "Claude",
+					command: "claude",
+					argsJson: "[]",
+					promptTransport: "argv",
+					promptArgsJson: "[]",
+					resumeArgsJson: "[]",
+					forkArgsJson: "[]",
+					envJson: "{}",
+					displayOrder: 1,
+				},
+			])
+			.run();
+		const launch = (agent: string, surface?: "chat") => ({
+			workspaceId: "workspace",
+			agent,
+			prompt: "p",
+			effort: "high",
+			surface,
+		});
+
+		expect(
+			withoutChatOnlyEffort(
+				db,
+				launch("00000000-0000-0000-0000-00000000000b", "chat"),
+			).effort,
+		).toBeUndefined();
+		expect(
+			withoutChatOnlyEffort(
+				db,
+				launch("00000000-0000-0000-0000-00000000000c", "chat"),
+			).effort,
+		).toBe("high");
+		expect(
+			withoutChatOnlyEffort(db, launch("00000000-0000-0000-0000-00000000000b"))
+				.effort,
+		).toBe("high");
 	});
 });
 

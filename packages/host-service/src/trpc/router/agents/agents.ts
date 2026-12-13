@@ -957,8 +957,26 @@ export async function runAgentInWorkspace(
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	return (
 		launchChatAgent(ctx, input, workspace.worktreePath, launch.terminalId) ??
-		runTerminalAgent(ctx, input, launch.terminalId)
+		runTerminalAgent(
+			ctx,
+			withoutChatOnlyEffort(ctx.db, input),
+			launch.terminalId,
+		)
 	);
+}
+
+/** A chat launch that falls back to a terminal drops an effort only its chat runtime offered. */
+export function withoutChatOnlyEffort(
+	db: HostDb,
+	input: AgentRunInput,
+): AgentRunInput {
+	if (input.surface !== "chat" || !input.effort) return input;
+	const config = resolveHostAgentConfig(db, input.agent);
+	if (!config) return input;
+	const presetId = resolveAgentLaunchPresetId(config.presetId, config.command);
+	return getAgentEffortSupport(presetId)
+		? input
+		: { ...input, effort: undefined };
 }
 
 export const agentsRouter = router({

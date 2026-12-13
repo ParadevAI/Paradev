@@ -9,6 +9,7 @@ import {
 import { useAgentModelCatalog } from "renderer/hooks/useAgentModelCatalog";
 import { useAgentModelPreference } from "renderer/hooks/useAgentModelPreference";
 import { launchPresetIdOf } from "../../utils/launchPresetIdOf";
+import { defaultModelEfforts } from "./utils/defaultModelEfforts";
 
 /**
  * The models the launch picker offers and the one a launch sends. An agent
@@ -103,11 +104,21 @@ export function useLaunchModels({
 		if (catalogKey) load.current?.();
 	}, [catalogKey]);
 
+	const modelEfforts = discovered?.models.find(
+		(entry) => entry.id === selectedModel,
+	)?.efforts;
+
 	return {
 		catalogs,
-		catalogEfforts: discovered?.models.find(
-			(entry) => entry.id === selectedModel,
-		)?.efforts,
+		catalogEfforts: modelEfforts?.length
+			? modelEfforts
+			: defaultModelEfforts({
+					presetId: selectedPresetId,
+					surface: modelAgents.find((agent) => agent.id === selectedAgent)
+						?.surface,
+					catalog: discovered,
+					launchModel: modelForLaunch,
+				}),
 		defaultEffortLabel: discovered?.defaultEffort?.label,
 		modelSupport,
 		selectedModel,
