@@ -1,6 +1,13 @@
 import { expect, test } from "bun:test";
 import type { DurableEvent } from "../../protocol";
-import { loadStoredChat, type StoredEventsPage } from "./loadStoredChat";
+import {
+	loadOlderStoredPage,
+	loadStoredChat,
+	loadStoredFirstPage,
+	STORED_FIRST_PAGE,
+	STORED_MAX_EVENTS,
+	type StoredEventsPage,
+} from "./loadStoredChat";
 
 function message(seq: number) {
 	return {
@@ -18,39 +25,78 @@ function message(seq: number) {
 	};
 }
 
-/** Pages of two events back from seq 12; the oldest page is the one starting after `first`. */
-function storedPages(first: number, asked: (number | undefined)[] = []) {
-	return async (beforeSeq: number | undefined): Promise<StoredEventsPage> => {
-		asked.push(beforeSeq);
-		const top = beforeSeq ?? 13;
-		const from = Math.max(1, top - 2);
+/** A chat of events 1..`count`, paged back from the newest. */
+function storedPages(
+	count: number,
+	asked: [number | undefined, number][] = [],
+) {
+	return async (
+		beforeSeq: number | undefined,
+		limit: number,
+	): Promise<StoredEventsPage> => {
+		asked.push([beforeSeq, limit]);
+		const top = beforeSeq ?? count + 1;
+		const from = Math.max(1, top - limit);
 		const events = [];
 		for (let seq = from; seq < top; seq += 1) events.push(message(seq));
-		return { epoch: "e1", events, nextBeforeSeq: from > first ? from : null };
+		return { epoch: "e1", events, nextBeforeSeq: from > 1 ? from : null };
 	};
 }
 
-test("pages back from the newest events and shows them oldest first", async () => {
-	const asked: (number | undefined)[] = [];
-	const stored = await loadStoredChat("s1", storedPages(5, asked));
-	expect(asked).toEqual([undefined, 11, 9, 7]);
-	expect([...(stored?.snapshot.items.keys() ?? [])]).toEqual([
-		"m5",
-		"m6",
-		"m7",
-		"m8",
-		"m9",
-		"m10",
-		"m11",
-		"m12",
-	]);
+const ids = (chat: { snapshot: { items: Map<string, unknown> } } | null) => [
+	...(chat?.snapshot.items.keys() ?? []),
+];
+
+test("opens on the newest page only, with older events left to load", async () => {
+	const asked: [number | undefined, number][] = [];
+	const stored = await loadStoredFirstPage("s1", storedPages(500, asked));
+	expect(asked).toEqual([[undefined, STORED_FIRST_PAGE]]);
+	expect(stored?.snapshot.items.size).toBe(STORED_FIRST_PAGE);
+	expect(stored?.hasOlder).toBe(true);
 	expect(stored?.truncated).toBe(false);
 });
 
-test("a chat longer than five pages keeps its newest part and is marked truncated", async () => {
-	const stored = await loadStoredChat("s1", storedPages(0));
+test("an older page goes in front of the loaded one", async () => {
+	const fetchPage = storedPages(6);
+	const first = await loadStoredFirstPage("s1", (before) =>
+		fetchPage(before, 2),
+	);
+	const asked: [number | undefined, number][] = [];
+	const older = await loadOlderStoredPage(
+		first as NonNullable<typeof first>,
+		storedPages(6, asked),
+		2,
+	);
+	expect(asked).toEqual([[5, 2]]);
+	expect(ids(older)).toEqual(["m3", "m4", "m5", "m6"]);
+	expect(older.hasOlder).toBe(true);
+});
+
+test("loads the whole chat for a view that cannot load older pages", async () => {
+	const stored = await loadStoredChat("s1", storedPages(1500));
+	expect(stored?.snapshot.items.size).toBe(1500);
+	expect(stored?.hasOlder).toBe(false);
+	expect(stored?.truncated).toBe(false);
+});
+
+test("a chat longer than the cap keeps its newest events and is marked truncated", async () => {
+	const stored = await loadStoredChat(
+		"s1",
+		storedPages(STORED_MAX_EVENTS + 50),
+	);
+	expect(stored?.snapshot.items.size).toBe(STORED_MAX_EVENTS);
+	expect(ids(stored)[0]).toBe("m51");
 	expect(stored?.truncated).toBe(true);
-	expect(stored?.snapshot.items.size).toBe(10);
+	expect(stored?.hasOlder).toBe(false);
+});
+
+test("an empty older page ends the paging", async () => {
+	const first = await loadStoredFirstPage("s1", storedPages(500));
+	const older = await loadOlderStoredPage(
+		first as NonNullable<typeof first>,
+		async () => ({ epoch: "e1", events: [], nextBeforeSeq: 7 }),
+	);
+	expect(older.hasOlder).toBe(false);
 });
 
 test("is null when the database holds no copy of the chat", async () => {
