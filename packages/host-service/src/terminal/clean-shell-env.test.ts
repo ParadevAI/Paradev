@@ -203,3 +203,36 @@ describe.skipIf(!canRunRealShell)(
 		}, 15_000);
 	},
 );
+
+describe.skipIf(process.platform === "win32")(
+	"getStrictShellEnvironment with concurrent callers",
+	() => {
+		let home: string;
+		let originalHome: string | undefined;
+
+		beforeEach(() => {
+			home = mkdtempSync(join(tmpdir(), "clean-shell-env-"));
+			writeFileSync(join(home, ".profile"), `echo start >> "${home}/starts"\n`);
+			originalHome = process.env.HOME;
+			process.env.HOME = home;
+			__setAccountShellForTesting("/bin/sh");
+			clearStrictShellEnvCache();
+		});
+
+		afterEach(() => {
+			__setAccountShellForTesting(undefined);
+			if (originalHome === undefined) delete process.env.HOME;
+			else process.env.HOME = originalHome;
+			rmSync(home, { recursive: true, force: true });
+			clearStrictShellEnvCache();
+		});
+
+		test("starts one login shell for callers that arrive together", async () => {
+			const envs = await Promise.all(
+				Array.from({ length: 8 }, () => getStrictShellEnvironment()),
+			);
+			for (const env of envs) expect(env.HOME).toBe(home);
+			expect(readFileSync(join(home, "starts"), "utf8")).toBe("start\n");
+		});
+	},
+);
