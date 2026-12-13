@@ -4,6 +4,7 @@ import {
 	createWorkspaceStore,
 	type WorkspaceState,
 } from "@superset/panes";
+import { WORKSPACE_SETUP_TERMINAL_TITLE } from "@superset/shared/project-config";
 import {
 	type ChatPaneData,
 	type PaneViewerData,
@@ -92,6 +93,11 @@ const shown = (state: Layout) =>
 				: `${pane.kind}:${data.terminalId ?? ""}`;
 		}),
 	);
+
+const selectedTab = (state: Layout): Layout => ({
+	...state,
+	tabs: state.tabs.filter((tab) => tab.id === state.activeTabId),
+});
 
 describe("reconcileAgentTabs", () => {
 	it("gives every open chat and terminal a tab, oldest first", () => {
@@ -305,6 +311,56 @@ describe("reconcileAgentTabs", () => {
 		expect(active && shown({ ...result.main, tabs: [active] })).toEqual([
 			"terminal:agent",
 		]);
+	});
+
+	it("opens a new workspace on the agent started after its setup script", () => {
+		const result = reconcile({
+			openedEmpty: true,
+			terminals: [
+				{
+					terminalId: "setup",
+					createdAt: 1,
+					customTitle: WORKSPACE_SETUP_TERMINAL_TITLE,
+				},
+				{ terminalId: "agent", createdAt: 2 },
+			],
+		});
+		expect(shown(result.main)).toEqual(["terminal:setup", "terminal:agent"]);
+		expect(shown(selectedTab(result.main))).toEqual(["terminal:agent"]);
+	});
+
+	it("moves off the setup tab it chose when the agent starts later", () => {
+		const setupTerminal = {
+			terminalId: "setup",
+			createdAt: 1,
+			customTitle: WORKSPACE_SETUP_TERMINAL_TITLE,
+		};
+		const first = reconcile({ openedEmpty: true, terminals: [setupTerminal] });
+		expect(shown(selectedTab(first.main))).toEqual(["terminal:setup"]);
+		const second = reconcile({
+			main: first.main,
+			openedEmpty: true,
+			terminals: [setupTerminal, { terminalId: "agent", createdAt: 2 }],
+		});
+		expect(shown(selectedTab(second.main))).toEqual(["terminal:agent"]);
+	});
+
+	it("keeps a selected setup tab once the workspace shows anything else", () => {
+		const main = layout([filePane], [terminalPane("setup")]);
+		const setupTab = main.tabs[1]?.id ?? null;
+		const result = reconcile({
+			main: { ...main, activeTabId: setupTab },
+			openedEmpty: true,
+			terminals: [
+				{
+					terminalId: "setup",
+					createdAt: 1,
+					customTitle: WORKSPACE_SETUP_TERMINAL_TITLE,
+				},
+				{ terminalId: "agent", createdAt: 2 },
+			],
+		});
+		expect(result.main.activeTabId).toBe(setupTab);
 	});
 
 	it("never opens tabs in a linked area", () => {

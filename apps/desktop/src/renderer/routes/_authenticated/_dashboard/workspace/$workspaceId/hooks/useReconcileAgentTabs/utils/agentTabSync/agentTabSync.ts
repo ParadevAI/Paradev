@@ -21,6 +21,7 @@ import {
 	type ListedTerminalSession,
 	type ReconcileAgentTabsInput,
 	reconcileAgentTabs,
+	setupTerminalIds,
 } from "../reconcileAgentTabs";
 
 export type PaneStore = StoreApi<WorkspaceStore<PaneViewerData>>;
@@ -38,6 +39,7 @@ type HostAnswer =
 export interface AgentTabSync {
 	openedEmpty: boolean | null;
 	host: HostAnswer;
+	seenSetupTerminalIds: Set<string>;
 }
 
 export interface HostLists {
@@ -53,7 +55,11 @@ interface ReadArgs<T> {
 }
 
 export function createAgentTabSync(): AgentTabSync {
-	return { openedEmpty: null, host: { kind: "awaited" } };
+	return {
+		openedEmpty: null,
+		host: { kind: "awaited" },
+		seenSetupTerminalIds: new Set(),
+	};
 }
 
 export async function showStoredChats(
@@ -89,10 +95,14 @@ export async function syncWithHost<Lists extends HostLists>(
 	}
 	const stored =
 		sync.host.kind === "showedStored" ? sync.host.sessionIds : null;
+	for (const terminalId of setupTerminalIds(terminals)) {
+		sync.seenSetupTerminalIds.add(terminalId);
+	}
 	const result = reconcileAgentTabs({
 		...baseInput(stores, workspaceId, sync.openedEmpty === true),
 		chats,
 		terminals,
+		seenSetupTerminalIds: sync.seenSetupTerminalIds,
 		...(chats && stored?.size ? { shownFromStoredChats: stored } : {}),
 	});
 	if (chats) {
