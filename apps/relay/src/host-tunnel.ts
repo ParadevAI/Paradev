@@ -248,6 +248,7 @@ export class HostTunnel extends Server<RelayEnv> {
 					other,
 					RELAY_CLOSE.replaced,
 					"Replaced by new tunnel",
+					"dial-failed",
 				);
 			}
 			if (previous?.kind === "host") {
@@ -262,7 +263,7 @@ export class HostTunnel extends Server<RelayEnv> {
 						previous.connectedAt === undefined
 							? null
 							: connectedAt - previous.connectedAt,
-					sinceLastPingMs:
+					sinceLastSeenMs:
 						lastHostSeenAt === undefined ? null : connectedAt - lastHostSeenAt,
 					failedDials,
 				});
@@ -480,7 +481,12 @@ export class HostTunnel extends Server<RelayEnv> {
 			console.log(
 				`[relay] host stale, closing: ${state?.kind === "host" ? state.hostId : this.name}`,
 			);
-			this.retire(host, RELAY_CLOSE.staleHost, "No keepalive from host");
+			this.retire(
+				host,
+				RELAY_CLOSE.staleHost,
+				"No keepalive from host",
+				"no-host",
+			);
 			return;
 		}
 
@@ -507,12 +513,17 @@ export class HostTunnel extends Server<RelayEnv> {
 
 	// A retired socket's close never arrives on a silent path, so the dials
 	// sent to it are failed here instead of at DIAL_TIMEOUT_MS.
-	private retire(conn: Connection, code: number, reason: string): number {
+	private retire(
+		conn: Connection,
+		code: number,
+		reason: string,
+		answer: PrepareStreamResult,
+	): number {
 		retireHost(conn, code, reason);
 		let failed = 0;
 		for (const [ticket, dial] of this.pendingDials) {
 			if (dial.sentTo !== conn.id) continue;
-			this.answerDial(ticket, "dial-failed");
+			this.answerDial(ticket, answer);
 			failed++;
 		}
 		this.httpExchanges.failUndialed(conn.id);

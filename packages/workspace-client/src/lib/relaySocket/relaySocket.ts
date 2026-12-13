@@ -29,6 +29,8 @@ export interface RelaySocketOptions {
 	 * `hostOfflineRetryMs`.
 	 */
 	recentlyOpenGraceMs?: number;
+	/** Monotonic clock for `recentlyOpenGraceMs`. Defaults to `performance.now`. */
+	now?: () => number;
 	/**
 	 * Asked before every retry. True closes the socket for good, without a
 	 * close event, and calls `onStopped`; only `reconnect()` dials again.
@@ -110,7 +112,8 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 	let unprobedDialPending = false;
 	let isOpen = false;
 	let lastOpenAt = Number.NEGATIVE_INFINITY;
-	const wasOpenWithin = (ms: number) => performance.now() - lastOpenAt < ms;
+	const now = opts.now ?? (() => performance.now());
+	const wasOpenWithin = (ms: number) => now() - lastOpenAt < ms;
 
 	const provider = async (): Promise<string> => {
 		const retryCount = socket?.retryCount ?? 0;
@@ -171,10 +174,10 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 	socket.addEventListener("open", () => {
 		unprobedDialPending = false;
 		isOpen = true;
-		lastOpenAt = performance.now();
+		lastOpenAt = now();
 	});
 	socket.addEventListener("close", () => {
-		if (isOpen) lastOpenAt = performance.now();
+		if (isOpen) lastOpenAt = now();
 		isOpen = false;
 	});
 

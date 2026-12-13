@@ -112,7 +112,10 @@ test("real sockets recover from a rejected upgrade and a slow retry", async () =
 	expect(result.requests).toBe(1);
 }, 45_000);
 
-async function countControlConnects(answerPings: boolean): Promise<number> {
+async function withControlSocket(
+	answerPings: boolean,
+	run: (connects: () => number) => Promise<void>,
+): Promise<void> {
 	let connects = 0;
 	const relay = Bun.serve({
 		port: 0,
@@ -136,12 +139,11 @@ async function countControlConnects(answerPings: boolean): Promise<number> {
 		getAuthToken: async () => "test-token",
 		localPort: 0,
 		hostServiceSecret: "test-secret",
-		timing: { pingIntervalMs: 50, pongTimeoutMs: 300, watchdogIntervalMs: 20 },
+		timing: { pingIntervalMs: 20, pongTimeoutMs: 200, watchdogIntervalMs: 20 },
 	});
 	try {
 		await client.connect();
-		await Bun.sleep(900);
-		return connects;
+		await run(() => connects);
 	} finally {
 		client.close();
 		relay.stop(true);
@@ -149,9 +151,16 @@ async function countControlConnects(answerPings: boolean): Promise<number> {
 }
 
 test("a control socket whose pings go unanswered is replaced", async () => {
-	expect(await countControlConnects(false)).toBeGreaterThanOrEqual(2);
+	await withControlSocket(false, async (connects) => {
+		const deadline = Date.now() + 3_000;
+		while (connects() < 2 && Date.now() < deadline) await Bun.sleep(10);
+		expect(connects()).toBeGreaterThanOrEqual(2);
+	});
 });
 
 test("a control socket whose pings are answered stays up", async () => {
-	expect(await countControlConnects(true)).toBe(1);
+	await withControlSocket(true, async (connects) => {
+		await Bun.sleep(500);
+		expect(connects()).toBe(1);
+	});
 });

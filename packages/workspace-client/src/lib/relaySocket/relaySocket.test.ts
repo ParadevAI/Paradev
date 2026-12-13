@@ -223,20 +223,23 @@ describe("createRelaySocket host offline cadence", () => {
 
 	it("falls back to hostOfflineRetryMs once a dropped host stays away past the grace", async () => {
 		let status = 200;
+		let clock = 0;
 		const { server, opened, probes, sockets, port } = makeServer(() => status);
 		socket = createRelaySocket({
 			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
 			getToken: () => "tok",
 			hostOfflineRetryMs: 60_000,
-			recentlyOpenGraceMs: 100,
+			recentlyOpenGraceMs: 1_000,
+			now: () => clock,
 			minReconnectionDelay: 10,
 			maxReconnectionDelay: 20,
 		});
 		await waitFor(() => opened.count === 1);
 		status = 503;
 		for (const ws of sockets) ws.close();
-		await waitFor(() => probes.count >= 2);
-		await Bun.sleep(150);
+		await waitFor(() => probes.count >= 3);
+		clock = 1_000;
+		await Bun.sleep(100);
 		const settled = probes.count;
 		await Bun.sleep(200);
 		expect(probes.count).toBe(settled);

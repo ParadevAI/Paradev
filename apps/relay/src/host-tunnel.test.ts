@@ -179,6 +179,18 @@ test("replacing a control socket answers the stream dials sent through it before
 	await tunnel.onClose(replacement);
 });
 
+test("the stale sweep answers the stream dials sent to the stale socket with no-host", async () => {
+	const staleHost = socket("stale", "host");
+	const tunnel = tunnelWith([staleHost]);
+
+	const pending = tunnel.prepareStream(caller, "ticket", "/terminal", "");
+	await Bun.sleep(0);
+	await tunnel.onAlarm();
+
+	expect(staleHost.close).toHaveBeenCalledTimes(1);
+	expect(await answerWithin(pending, 20)).toBe("no-host");
+});
+
 test("a replaced control socket's close fails the HTTP exchanges not yet dialed back", async () => {
 	const oldHost = socket("old", "host");
 	const replacement = socket("replacement", "host");
