@@ -2,6 +2,7 @@ const STORAGE_KEY = "closing-terminals-v1";
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const ABANDONED_AFTER_MS = 60_000;
 const KEEP_FRESH_EVERY_MS = 20_000;
+const MAX_ENTRIES = 100;
 
 interface ClosingTerminal {
 	workspaceId: string;
@@ -26,7 +27,12 @@ function readStored(): ClosingTerminal[] {
 function writeStored(entries: ClosingTerminal[]): void {
 	try {
 		if (entries.length === 0) localStorage.removeItem(STORAGE_KEY);
-		else localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+		else {
+			localStorage.setItem(
+				STORAGE_KEY,
+				JSON.stringify(entries.slice(-MAX_ENTRIES)),
+			);
+		}
 	} catch (error) {
 		console.warn("[terminal] could not save closing terminals", error);
 	}
@@ -111,6 +117,10 @@ export function unmarkTerminalClosing(terminalId: string): void {
 
 export function isTerminalClosing(terminalId: string): boolean {
 	return closing.has(terminalId);
+}
+
+export function isTerminalClosingInThisWindow(terminalId: string): boolean {
+	return closedInThisWindow.has(terminalId);
 }
 
 /**

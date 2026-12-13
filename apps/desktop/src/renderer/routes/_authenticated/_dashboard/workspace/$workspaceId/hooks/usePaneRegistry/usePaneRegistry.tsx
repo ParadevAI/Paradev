@@ -78,6 +78,7 @@ import {
 	type TerminalPaneData,
 } from "../../types";
 import { ignoreChatTerminal } from "../../utils/closedChatSessions";
+import { isTerminalClosingInThisWindow } from "../../utils/closingTerminals";
 import {
 	findTerminalPaneLocation,
 	focusOrAddTerminalPane,
@@ -528,10 +529,9 @@ export function usePaneRegistry({
 						);
 					},
 					onAfterRemove: (pane) => {
-						terminalRuntimeRegistry.release(
-							(pane.data as TerminalPaneData).terminalId,
-							pane.id,
-						);
+						const { terminalId } = pane.data as TerminalPaneData;
+						if (isTerminalClosingInThisWindow(terminalId)) return;
+						terminalRuntimeRegistry.release(terminalId, pane.id);
 					},
 					renderTitle: (ctx: RendererContext<PaneViewerData>) => (
 						<div className="flex min-w-0 flex-1 items-center gap-1.5">

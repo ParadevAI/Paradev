@@ -1,5 +1,10 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
-import type { Pane, Tab, WorkspaceStore } from "@superset/panes";
+import type {
+	Pane,
+	Tab,
+	WorkspaceState,
+	WorkspaceStore,
+} from "@superset/panes";
 import { toast } from "@superset/ui/sonner";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { TerminalIcon } from "lucide-react";
@@ -9,6 +14,7 @@ import {
 	probeTerminalRunning,
 } from "renderer/lib/terminal/confirm-close-terminals";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
+import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useUndoStack } from "renderer/stores/undo-stack";
 import type { StoreApi } from "zustand/vanilla";
 import type { PaneViewerData, TerminalPaneData } from "../../../../types";
@@ -22,6 +28,7 @@ import {
 import { findTerminalPaneLocation } from "../../../../utils/focusTerminalPane";
 import { PaneClosedToast } from "../../components/PaneClosedToast";
 import { createClosedPaneBatches } from "../../utils/closedPaneBatches";
+import { restoreInSavedLayout } from "./utils/restoreInSavedLayout";
 
 const UNDO_WINDOW_MS = 10_000;
 
@@ -49,6 +56,7 @@ export function useUndoableTerminalClose({
 	onKilled: (terminalId: string) => void;
 }): (pane: Pane<PaneViewerData>, title?: string) => void {
 	const { t } = useLingui();
+	const collections = useCollections();
 	const utils = workspaceTrpc.useUtils();
 	const killTerminal = useCallback(
 		async (terminalId: string) => {
@@ -75,6 +83,23 @@ export function useUndoableTerminalClose({
 			),
 		[store, linkedStores],
 	);
+	const restoreAfterLeaving = useCallback(
+		(terminal: ClosedTerminal) => {
+			const layoutSlot =
+				terminal.store === store ? "paneLayout" : "rightPaneLayout";
+			const row = collections.workspaceLocalState.get(workspaceId);
+			if (!row) return;
+			const restored = restoreInSavedLayout(
+				row[layoutSlot] as WorkspaceState<PaneViewerData> | undefined,
+				terminal,
+			);
+			if (!restored) return;
+			collections.workspaceLocalState.update(workspaceId, (draft) => {
+				draft[layoutSlot] = restored;
+			});
+		},
+		[collections.workspaceLocalState, workspaceId, store],
+	);
 	const confirmLabels = {
 		title: t({ message: "A process is still running in this terminal" }),
 		description: t({
@@ -90,6 +115,7 @@ export function useUndoableTerminalClose({
 		confirmLabels,
 		mainStore: store,
 		revealLinkedStores,
+		restoreAfterLeaving,
 	});
 	latest.current = {
 		killTerminal,
@@ -98,6 +124,7 @@ export function useUndoableTerminalClose({
 		confirmLabels,
 		mainStore: store,
 		revealLinkedStores,
+		restoreAfterLeaving,
 	};
 	const confirmClose = useCallback(
 		(terminalId: string) =>
@@ -127,7 +154,7 @@ export function useUndoableTerminalClose({
 	const [batches] = useState(() => {
 		const lifecycle = { unmounted: false };
 		const pending = new Set<string>();
-		const finishClose = (terminalId: string) => {
+		const finishClose = (terminalId: string, terminal?: ClosedTerminal) => {
 			if (!isTerminalClosing(terminalId)) return;
 			if (!lifecycle.unmounted && latest.current.isShown(terminalId)) {
 				unmarkTerminalClosing(terminalId);
@@ -136,16 +163,24 @@ export function useUndoableTerminalClose({
 			void latest.current
 				.killTerminal(terminalId)
 				.then((killed) => {
-					if (killed || lifecycle.unmounted) return;
-					toast.error(latest.current.killFailedMessage);
+					if (killed) return;
+					if (terminal) restore(terminal);
+					if (!lifecycle.unmounted) {
+						toast.error(latest.current.killFailedMessage);
+					}
 				})
 				.finally(() => unmarkTerminalClosing(terminalId));
 		};
-		const restore = ({ terminalId, store, slot, pane }: ClosedTerminal) => {
+		const restore = (terminal: ClosedTerminal) => {
+			const { terminalId, store, slot, pane } = terminal;
 			pending.delete(terminalId);
 			if (!isTerminalClosing(terminalId)) return;
 			unmarkTerminalClosing(terminalId);
-			if (lifecycle.unmounted || latest.current.isShown(terminalId)) return;
+			if (lifecycle.unmounted) {
+				latest.current.restoreAfterLeaving(terminal);
+				return;
+			}
+			if (latest.current.isShown(terminalId)) return;
 			const state = store.getState();
 			if (slot) state.insertTab(slot);
 			else state.addTab({ panes: [pane] });
@@ -195,9 +230,9 @@ export function useUndoableTerminalClose({
 				toast.dismiss(id);
 			},
 			restore,
-			stop: ({ terminalId }) => {
-				pending.delete(terminalId);
-				finishClose(terminalId);
+			stop: (terminal) => {
+				pending.delete(terminal.terminalId);
+				finishClose(terminal.terminalId, terminal);
 			},
 		});
 		let confirmations: Promise<unknown> = Promise.resolve();
@@ -212,7 +247,7 @@ export function useUndoableTerminalClose({
 					if (!confirmed) restore(terminal);
 					else if (lifecycle.unmounted) {
 						pending.delete(terminal.terminalId);
-						finishClose(terminal.terminalId);
+						finishClose(terminal.terminalId, terminal);
 					} else closed.add(terminal);
 				})
 				.catch((error: unknown) => {
@@ -247,10 +282,7 @@ export function useUndoableTerminalClose({
 	return useCallback(
 		(pane, title) => {
 			const { terminalId } = pane.data as TerminalPaneData;
-			if (batches.pending.has(terminalId)) {
-				terminalRuntimeRegistry.release(terminalId);
-				return;
-			}
+			if (batches.pending.has(terminalId)) return;
 			const alreadyKilled =
 				isTerminalClosing(terminalId) ||
 				terminalRuntimeRegistry.isSessionEnded(terminalId, pane.id);
@@ -259,7 +291,6 @@ export function useUndoableTerminalClose({
 				batches.finishClose(terminalId);
 				return;
 			}
-			terminalRuntimeRegistry.release(terminalId);
 			let owner = store;
 			let index = -1;
 			for (const [paneStore, tabs] of previousTabs.current) {

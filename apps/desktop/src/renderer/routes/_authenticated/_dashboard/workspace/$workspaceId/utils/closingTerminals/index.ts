@@ -1,6 +1,7 @@
 export {
 	getClosingTerminalIdsKey,
 	isTerminalClosing,
+	isTerminalClosingInThisWindow,
 	markTerminalClosing,
 	msUntilNextAbandonedTerminalClose,
 	subscribeClosingTerminals,
