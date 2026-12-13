@@ -141,13 +141,15 @@ export const pageToolRouter = {
 					callTool: (target, tool, args) =>
 						callPluginTool(target, tool, args, (resolved) =>
 							buildPluginServer(resolved, {
-								observe: pluginToolCallObserver({
-									userId,
-									organizationId,
-									plugin: resolved.plugin,
-									marketplace: resolved.marketplace,
-									caller: "page",
-								}),
+								observe: ctx.client?.telemetryOff
+									? undefined
+									: pluginToolCallObserver({
+											userId,
+											organizationId,
+											plugin: resolved.plugin,
+											marketplace: resolved.marketplace,
+											caller: "page",
+										}),
 							}),
 						),
 					pluginInfo: installedPluginInfo,
