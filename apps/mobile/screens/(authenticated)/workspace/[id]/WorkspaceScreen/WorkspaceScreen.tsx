@@ -1961,6 +1961,35 @@ export function WorkspaceScreen() {
 			: "",
 		true,
 	);
+	const title =
+		workspace?.name ??
+		cloud?.name ??
+		archivedCloud?.name ??
+		(failedCreate ? CLOUD_WORKSPACE_FALLBACK_NAME : "");
+	const titlePressable = !!(workspace || cloud);
+	const headerTransparent = chatShown && contentScrollsUnderHeader;
+	// A new options object makes the native header rebuild every bar item,
+	// menu and menu image on the main thread.
+	const screenOptions = useMemo(
+		() => ({
+			...headerOptions,
+			headerTransparent,
+			title,
+			headerTitle: notice
+				? () => (
+						<HeaderNotice
+							key={notice.seq}
+							onHidden={hideNotice}
+							text={notice.text}
+							visibleFor={NOTICE_MS}
+						/>
+					)
+				: titlePressable
+					? pressableTitle(openActions)
+					: undefined,
+		}),
+		[headerTransparent, title, notice, hideNotice, titlePressable, openActions],
+	);
 	// Full-body takeover while the enqueued create is unresolved — the
 	// mobile equivalent of desktop's layout gate: same route, no navigation,
 	// and none of the chrome that assumes a workspace exists (sessions menu,
@@ -2005,29 +2034,7 @@ export function WorkspaceScreen() {
 
 	return (
 		<View className="bg-background flex-1">
-			<Stack.Screen
-				options={{
-					...headerOptions,
-					headerTransparent: chatShown && contentScrollsUnderHeader,
-					title:
-						workspace?.name ??
-						cloud?.name ??
-						archivedCloud?.name ??
-						(failedCreate ? CLOUD_WORKSPACE_FALLBACK_NAME : ""),
-					headerTitle: notice
-						? () => (
-								<HeaderNotice
-									key={notice.seq}
-									onHidden={hideNotice}
-									text={notice.text}
-									visibleFor={NOTICE_MS}
-								/>
-							)
-						: workspace || cloud
-							? pressableTitle(openActions)
-							: undefined,
-				}}
-			/>
+			<Stack.Screen options={screenOptions} />
 
 			{workspace || cloud ? <TitlePress onPress={openActions} /> : null}
 			{workspace || cloud ? (
