@@ -122,7 +122,7 @@ import {
 	type PendingEnvironmentSetup,
 	planEnvironmentSetup,
 } from "./utils/planEnvironmentSetup";
-import { resolveLaunchFolderTag } from "./utils/resolveLaunchFolderTag";
+import { resolveLaunchFolderId } from "./utils/resolveLaunchFolderId";
 import { resolveLaunchHost } from "./utils/resolveLaunchHost";
 import {
 	type LaunchProjectPick,
@@ -879,10 +879,13 @@ export function NewWorkspaceScreen({
 		hostId,
 		isSession,
 		hostLaunchesChatWithEffort(launchHostInfo.data?.version),
-		resolveLaunchFolderTag({
+		resolveLaunchFolderId({
 			folderId: preSelectedFolderId,
 			projectId,
 			isSession,
+			cloud: isCloudHost
+				? { repository: cloudRepository, projects: cloudProjects }
+				: null,
 		}),
 	);
 

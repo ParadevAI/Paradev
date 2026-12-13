@@ -1,1 +1,0 @@
-export { resolveLaunchFolderTag } from "./resolveLaunchFolderTag";
