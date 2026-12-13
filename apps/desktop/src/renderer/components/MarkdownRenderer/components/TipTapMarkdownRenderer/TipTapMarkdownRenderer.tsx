@@ -5,7 +5,7 @@ import type { Fragment } from "@tiptap/pm/model";
 import { EditorState } from "@tiptap/pm/state";
 import { type Editor, EditorContent, useEditor } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
-import { type MutableRefObject, useEffect, useRef } from "react";
+import { type MutableRefObject, useEffect, useRef, useState } from "react";
 import { type LinkAction, useUrlLinkAction } from "renderer/lib/clickPolicy";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import { useMarkdownStyle } from "renderer/stores";
@@ -153,10 +153,10 @@ export function TipTapMarkdownRenderer({
 	const globalStyle = useMarkdownStyle();
 	const style = styleProp ?? globalStyle;
 	const config = styleConfigs[style];
-	const scrollRef = useRef<HTMLDivElement | null>(null);
+	const [scroller, setScroller] = useState<HTMLDivElement | null>(null);
 	const articleRef = useRef<HTMLElement | null>(null);
 	useScrollRestore({
-		scrollRef,
+		scroller,
 		contentRef: articleRef,
 		initialScrollPosition,
 		onScrollPositionChange,
@@ -288,7 +288,7 @@ export function TipTapMarkdownRenderer({
 
 	const content = (
 		<div
-			ref={scrollRef}
+			ref={setScroller}
 			className={cn(
 				"markdown-renderer h-full overflow-y-auto select-text",
 				config.wrapperClass,

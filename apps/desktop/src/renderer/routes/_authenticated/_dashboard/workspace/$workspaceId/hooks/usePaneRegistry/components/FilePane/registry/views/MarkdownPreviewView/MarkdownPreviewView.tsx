@@ -88,6 +88,7 @@ export function MarkdownPreviewView({
 					</div>
 				)}
 				<TipTapMarkdownRenderer
+					key={document.id}
 					value={body}
 					editable={editable}
 					preserveSourceFormatting

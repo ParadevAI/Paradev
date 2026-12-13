@@ -6,7 +6,7 @@ interface ScrollPosition {
 }
 
 interface UseScrollRestoreOptions {
-	scrollRef: RefObject<HTMLElement | null>;
+	scroller: HTMLElement | null;
 	contentRef: RefObject<HTMLElement | null>;
 	initialScrollPosition?: ScrollPosition;
 	onScrollPositionChange?: (position: ScrollPosition) => void;
@@ -15,25 +15,24 @@ interface UseScrollRestoreOptions {
 const USER_INPUT_EVENTS = ["wheel", "pointerdown", "keydown"] as const;
 
 export function useScrollRestore({
-	scrollRef,
+	scroller,
 	contentRef,
 	initialScrollPosition,
 	onScrollPositionChange,
 }: UseScrollRestoreOptions): void {
-	const initialScrollPositionRef = useRef(initialScrollPosition);
+	const positionRef = useRef(initialScrollPosition);
 	const onScrollPositionChangeRef = useRef(onScrollPositionChange);
 	onScrollPositionChangeRef.current = onScrollPositionChange;
 
 	useEffect(() => {
-		const scroller = scrollRef.current;
 		const content = contentRef.current;
 		if (!scroller || !content) return;
 
-		let pending = initialScrollPositionRef.current;
+		let pending = positionRef.current;
 		let restoredTop: number | undefined;
 
 		// The content renders after mount, and the browser clamps an offset
-		// past the end, so apply the offset again each time the content grows.
+		// past the end, so apply the offset again each time the layout changes.
 		const observer = new ResizeObserver(() => {
 			if (!pending) return;
 			scroller.scrollTop = pending.scrollTop;
@@ -50,13 +49,17 @@ export function useScrollRestore({
 				if (scroller.scrollTop === restoredTop) return;
 				stopRestoring();
 			}
-			onScrollPositionChangeRef.current?.({
+			positionRef.current = {
 				scrollTop: scroller.scrollTop,
 				scrollLeft: scroller.scrollLeft,
-			});
+			};
+			onScrollPositionChangeRef.current?.(positionRef.current);
 		};
 
-		if (pending) observer.observe(content);
+		if (pending) {
+			observer.observe(content);
+			observer.observe(scroller);
+		}
 		scroller.addEventListener("scroll", handleScroll, { passive: true });
 		for (const type of USER_INPUT_EVENTS) {
 			scroller.addEventListener(type, stopRestoring, { passive: true });
@@ -69,5 +72,5 @@ export function useScrollRestore({
 				scroller.removeEventListener(type, stopRestoring);
 			}
 		};
-	}, [scrollRef, contentRef]);
+	}, [scroller, contentRef]);
 }

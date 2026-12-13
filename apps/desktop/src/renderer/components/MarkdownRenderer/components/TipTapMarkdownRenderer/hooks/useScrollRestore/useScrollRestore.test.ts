@@ -5,22 +5,24 @@ import { useScrollRestore } from "./useScrollRestore";
 const SAVED = { scrollTop: 600, scrollLeft: 0 };
 
 const RealResizeObserver = globalThis.ResizeObserver;
-let contentResized: () => void = () => {};
+let resized: (element: Element) => void = () => {};
 
 beforeEach(() => {
 	globalThis.ResizeObserver = class implements ResizeObserver {
-		private observing = false;
+		private readonly observed = new Set<Element>();
 		constructor(callback: ResizeObserverCallback) {
-			contentResized = () => {
-				if (this.observing) callback([], this);
+			resized = (element) => {
+				if (this.observed.has(element)) callback([], this);
 			};
 		}
-		observe() {
-			this.observing = true;
+		observe(element: Element) {
+			this.observed.add(element);
 		}
-		unobserve() {}
+		unobserve(element: Element) {
+			this.observed.delete(element);
+		}
 		disconnect() {
-			this.observing = false;
+			this.observed.clear();
 		}
 	};
 });
@@ -31,10 +33,9 @@ afterEach(() => {
 });
 
 // happy-dom has no layout: clamp `scrollTop` to the content height as a browser does.
-function renderScroller(initialScrollPosition?: typeof SAVED) {
+function createScroller(maxScrollTop: number) {
 	const scroller = document.createElement("div");
-	const content = document.createElement("article");
-	const layout = { maxScrollTop: 0 };
+	const layout = { maxScrollTop };
 	let scrollTop = 0;
 	Object.defineProperty(scroller, "scrollTop", {
 		get: () => scrollTop,
@@ -42,76 +43,139 @@ function renderScroller(initialScrollPosition?: typeof SAVED) {
 			scrollTop = Math.min(value, layout.maxScrollTop);
 		},
 	});
+	return { scroller, layout };
+}
+
+function renderScroller({
+	initialScrollPosition,
+	maxScrollTop = 0,
+}: {
+	initialScrollPosition?: typeof SAVED;
+	maxScrollTop?: number;
+}) {
+	const { scroller, layout } = createScroller(maxScrollTop);
+	const content = document.createElement("article");
+	const contentRef = { current: content };
 	const onScrollPositionChange = mock(
 		(_position: { scrollTop: number; scrollLeft: number }) => {},
 	);
-	renderHook(() =>
-		useScrollRestore({
-			scrollRef: { current: scroller },
-			contentRef: { current: content },
-			initialScrollPosition,
-			onScrollPositionChange,
-		}),
+	const { rerender } = renderHook(
+		(props: { scroller: HTMLElement }) =>
+			useScrollRestore({
+				scroller: props.scroller,
+				contentRef,
+				initialScrollPosition,
+				onScrollPositionChange,
+			}),
+		{ initialProps: { scroller } },
 	);
-	return { scroller, layout, onScrollPositionChange };
+	return {
+		scroller,
+		content,
+		contentRef,
+		layout,
+		onScrollPositionChange,
+		rerender,
+	};
 }
 
 describe("useScrollRestore", () => {
 	test("applies the saved offset when the content is tall enough to hold it", () => {
-		const { scroller, layout } = renderScroller(SAVED);
+		const { scroller, content, layout } = renderScroller({
+			initialScrollPosition: SAVED,
+		});
 
-		contentResized();
+		resized(content);
 		expect(scroller.scrollTop).toBe(0);
 
 		layout.maxScrollTop = 2000;
-		contentResized();
+		resized(content);
+		expect(scroller.scrollTop).toBe(600);
+	});
+
+	test("applies the saved offset when a smaller scroller makes it reachable", () => {
+		const { scroller, content, layout } = renderScroller({
+			initialScrollPosition: SAVED,
+			maxScrollTop: 200,
+		});
+		resized(content);
+		expect(scroller.scrollTop).toBe(200);
+
+		layout.maxScrollTop = 700;
+		resized(scroller);
+
 		expect(scroller.scrollTop).toBe(600);
 	});
 
 	test("does not report the clamped offset while the content loads", () => {
-		const { scroller, onScrollPositionChange } = renderScroller(SAVED);
+		const { scroller, content, onScrollPositionChange } = renderScroller({
+			initialScrollPosition: SAVED,
+		});
 
-		contentResized();
+		resized(content);
 		scroller.dispatchEvent(new Event("scroll"));
 
 		expect(onScrollPositionChange).not.toHaveBeenCalled();
 	});
 
 	test("stops restoring after the offset is applied", () => {
-		const { scroller, layout } = renderScroller(SAVED);
-		layout.maxScrollTop = 2000;
-		contentResized();
+		const { scroller, content } = renderScroller({
+			initialScrollPosition: SAVED,
+			maxScrollTop: 2000,
+		});
+		resized(content);
 
 		scroller.scrollTop = 900;
-		contentResized();
+		resized(content);
 
 		expect(scroller.scrollTop).toBe(900);
 	});
 
 	test("user input before the content loads cancels the restore", () => {
-		const { scroller, layout } = renderScroller(SAVED);
-		contentResized();
+		const { scroller, content, layout } = renderScroller({
+			initialScrollPosition: SAVED,
+		});
+		resized(content);
 
 		scroller.dispatchEvent(new Event("wheel"));
 		layout.maxScrollTop = 2000;
-		contentResized();
+		resized(content);
 
 		expect(scroller.scrollTop).toBe(0);
 	});
 
 	test("a scroll from another source cancels the restore and is reported", () => {
-		const { scroller, layout, onScrollPositionChange } = renderScroller(SAVED);
-		layout.maxScrollTop = 300;
-		contentResized();
+		const { scroller, content, layout, onScrollPositionChange } =
+			renderScroller({ initialScrollPosition: SAVED, maxScrollTop: 300 });
+		resized(content);
 
 		scroller.scrollTop = 120;
 		scroller.dispatchEvent(new Event("scroll"));
 		layout.maxScrollTop = 2000;
-		contentResized();
+		resized(content);
 
 		expect(scroller.scrollTop).toBe(120);
 		expect(onScrollPositionChange.mock.calls).toEqual([
 			[{ scrollTop: 120, scrollLeft: 0 }],
+		]);
+	});
+
+	test("a replaced scroller starts at the last position and reports its scrolls", () => {
+		const { scroller, contentRef, onScrollPositionChange, rerender } =
+			renderScroller({ maxScrollTop: 2000 });
+		scroller.scrollTop = 120;
+		scroller.dispatchEvent(new Event("scroll"));
+
+		const replacement = createScroller(2000).scroller;
+		contentRef.current = document.createElement("article");
+		rerender({ scroller: replacement });
+		resized(contentRef.current);
+		expect(replacement.scrollTop).toBe(120);
+
+		replacement.scrollTop = 300;
+		replacement.dispatchEvent(new Event("scroll"));
+		expect(onScrollPositionChange.mock.lastCall).toEqual([
+			{ scrollTop: 300, scrollLeft: 0 },
 		]);
 	});
 });
