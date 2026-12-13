@@ -107,6 +107,17 @@ export function pluginActivationTracking(
 			capture("plugin_uninstalled", uninstall);
 		},
 
+		enabledSet(change: {
+			plugin: string;
+			marketplace: string;
+			enabled: boolean;
+		}) {
+			capture(change.enabled ? "plugin_enabled" : "plugin_disabled", {
+				plugin: change.plugin,
+				marketplace: change.marketplace,
+			});
+		},
+
 		failed(
 			event: "plugin_install_failed" | "plugin_uninstall_failed",
 			plugin: { plugin: string; marketplace: string | undefined },
@@ -170,13 +181,36 @@ export function sendPluginConnectFailed({
 	});
 }
 
-export function sendPluginToolCalled({
+export type PluginToolCaller =
+	| "api-key"
+	| "oauth"
+	| "sandbox"
+	| "dev"
+	| "slack"
+	| "page";
+
+export function pluginToolCallObserver(call: {
+	userId: string;
+	organizationId: string | null;
+	plugin: string;
+	marketplace: string;
+	caller: PluginToolCaller;
+}) {
+	return (result: {
+		tool: string;
+		outcome: PluginToolOutcome;
+		durationMs: number;
+	}): void => sendPluginToolCalled({ ...call, ...result });
+}
+
+function sendPluginToolCalled({
 	userId,
 	organizationId,
 	plugin,
 	marketplace,
 	tool,
 	outcome,
+	durationMs,
 	caller,
 }: {
 	userId: string;
@@ -185,7 +219,8 @@ export function sendPluginToolCalled({
 	marketplace: string;
 	tool: string;
 	outcome: PluginToolOutcome;
-	caller: string;
+	durationMs: number;
+	caller: PluginToolCaller;
 }): void {
 	sendPluginEvent({
 		userId,
@@ -196,6 +231,7 @@ export function sendPluginToolCalled({
 			marketplace,
 			tool,
 			outcome,
+			duration_ms: durationMs,
 			caller,
 			...(outcome === "ok"
 				? { $set_once: { first_plugin_tool_call_at: new Date().toISOString() } }

@@ -1,6 +1,7 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { McpOwnerError, mcpContextForUser } from "@superset/mcp";
 import { chatsBoxAppCaller, recordAppCall } from "@superset/trpc/chats-box";
+import { pluginToolCallObserver } from "@superset/trpc/plugin-activation";
 import {
 	AmbiguousConnectionError,
 	AmbiguousPluginError,
@@ -77,13 +78,20 @@ async function handle(
 
 	let server: Awaited<ReturnType<typeof buildPluginServer>>;
 	try {
-		server = await buildPluginServer(
-			await resolveTarget({
+		const target = await resolveTarget({
+			userId: caller.ownerUserId,
+			organizationId: caller.organizationId,
+			plugin,
+		});
+		server = await buildPluginServer(target, {
+			observe: pluginToolCallObserver({
 				userId: caller.ownerUserId,
 				organizationId: caller.organizationId,
-				plugin,
+				plugin: target.plugin,
+				marketplace: target.marketplace,
+				caller: "dev",
 			}),
-		);
+		});
 	} catch (error) {
 		if (error instanceof PluginTargetError) {
 			return refused("plugin_unavailable", error.message, error.status);

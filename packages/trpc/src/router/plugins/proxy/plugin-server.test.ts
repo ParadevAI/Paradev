@@ -48,6 +48,7 @@ function hostedTarget(connectionId: string, calls: Call[]): PluginTarget {
 	return {
 		kind: "first-party",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: "1.0.0",
 		connectionId,
 		secrets: {
@@ -70,6 +71,7 @@ function expiredTarget(): PluginTarget {
 	return {
 		kind: "needs-auth",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: "1.0.0",
 		connector: "google",
 		connectorLabel: "Google",
@@ -120,6 +122,7 @@ function multiTarget(
 	return {
 		kind: "multi",
 		plugin: "gmail",
+		marketplace: "superset",
 		version: `1.0.${++layoutsBuilt}`,
 		connector: "google",
 		connectorLabel: "Google",
@@ -404,6 +407,7 @@ describe("a vendor rejecting the credential mid-session", () => {
 		return {
 			kind: "first-party",
 			plugin: "gmail",
+			marketplace: "superset",
 			version: "1.0.0",
 			connectionId,
 			secrets: {
@@ -520,7 +524,11 @@ describe("a plugin with no usable connection", () => {
 				],
 			});
 			expect(observed).toEqual([
-				{ tool: "authenticate", outcome: "needs_auth" },
+				{
+					tool: "authenticate",
+					outcome: "needs_auth",
+					durationMs: expect.any(Number),
+				},
 			]);
 		} finally {
 			await close();
@@ -568,7 +576,13 @@ describe("a vendor tool with an output schema", () => {
 			expect(JSON.stringify(result.content)).toContain(
 				"https://api.superset.test/api/connectors/google/connect",
 			);
-			expect(observed).toEqual([{ tool: "send_email", outcome: "needs_auth" }]);
+			expect(observed).toEqual([
+				{
+					tool: "send_email",
+					outcome: "needs_auth",
+					durationMs: expect.any(Number),
+				},
+			]);
 		} finally {
 			await close();
 		}
@@ -806,6 +820,7 @@ describe("a vendor that keeps state per MCP session", () => {
 	const remote: PluginTarget = {
 		kind: "remote",
 		plugin: "posthog",
+		marketplace: "superset",
 		version: "1.0.0",
 		url: VENDOR_URL,
 		headers: {},

@@ -797,6 +797,15 @@ export const pluginsRouter = createTRPCRouter({
 				.returning();
 			if (!row) throw notInstalled(input.name);
 
+			pluginActivationTracking(ctx, {
+				userId: ctx.session.user.id,
+				organizationId: ctx.activeOrganizationId,
+			}).enabledSet({
+				plugin: input.name,
+				marketplace: row.marketplace,
+				enabled: row.enabled,
+			});
+
 			return {
 				plugin: input.name,
 				marketplace: row.marketplace,

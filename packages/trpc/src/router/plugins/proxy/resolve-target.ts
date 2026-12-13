@@ -51,6 +51,7 @@ export class PluginNotInstalledError extends PluginTargetError {
 
 export interface TargetIdentity {
 	plugin: string;
+	marketplace: string;
 	version: string;
 }
 
@@ -242,6 +243,7 @@ export async function resolveTarget(
 
 	const identity: TargetIdentity = {
 		plugin: install.manifest.name,
+		marketplace: install.marketplace,
 		version: install.manifest.version,
 	};
 	const slug = install.connector;
