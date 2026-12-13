@@ -122,7 +122,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v24");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v25");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -819,6 +819,41 @@ describe("process count", () => {
 			}
 		},
 	);
+});
+
+describe("large payloads", () => {
+	it("reads a large Claude payload that has no tool_input in linear time", async () => {
+		const host = fakeHostService(false);
+		try {
+			const startedAt = performance.now();
+			const result = await runNotifyHookAsync(
+				{
+					session_id: "s1",
+					hook_event_name: "UserPromptSubmit",
+					prompt: "pasted text ".repeat(50_000),
+				},
+				{
+					LC_ALL: "C",
+					SUPERSET_AGENT_ID: "claude",
+					SUPERSET_DEBUG_HOOKS: "0",
+					SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+				},
+			);
+			const elapsedMs = performance.now() - startedAt;
+
+			expect(result.exitCode).toBe(0);
+			expect(host.requests.map(({ json }) => json)).toEqual([
+				{
+					terminalId: "terminal-test",
+					eventType: "Start",
+					agent: { agentId: "claude", sessionId: "s1" },
+				},
+			]);
+			expect(elapsedMs).toBeLessThan(1500);
+		} finally {
+			host.stop();
+		}
+	});
 });
 
 describe("agent identity precedence", () => {

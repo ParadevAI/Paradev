@@ -71,7 +71,7 @@ json_field() {
   shift
   JSON_VALUE=""
   for KEY in "$@"; do
-    JSON_FIELD_RE="\"$KEY\"[[:space:]]*:[[:space:]]*\"([^\"]*)\""
+    JSON_FIELD_RE="$JSON_FIELD_STOP\"$KEY\"[[:space:]]*:[[:space:]]*\"([^\"]*)\""
     if [[ "$JSON_SOURCE" =~ $JSON_FIELD_RE ]]; then
       JSON_VALUE="${BASH_REMATCH[1]}"
       [ -n "$JSON_VALUE" ] && return
@@ -81,12 +81,16 @@ json_field() {
 # A tool's own input or result can name an agent too: Claude's Agent tool
 # result carries the child's agentId. Claude writes the hook's own fields
 # before tool_input, so its markers are read from there.
-HOOK_FIELDS="$INPUT"
-[ "$AGENT_ID" = "claude" ] && HOOK_FIELDS=${INPUT%%'"tool_input"'*}
-json_field "$HOOK_FIELDS" agent_id agentId
+# The regex takes the leftmost match, so a tool_input that comes first wins
+# and the value is empty. Do not cut the text with ${INPUT%%...}: bash takes
+# seconds to do that on a large payload.
+JSON_FIELD_STOP=""
+[ "$AGENT_ID" = "claude" ] && JSON_FIELD_STOP='"tool_input"|'
+json_field "$INPUT" agent_id agentId
 SUBAGENT_ID="$JSON_VALUE"
-json_field "$HOOK_FIELDS" agent_type agentType
+json_field "$INPUT" agent_type agentType
 SUBAGENT_TYPE="$JSON_VALUE"
+JSON_FIELD_STOP=""
 # transcript_path is the file the hook ran against (Claude: the parent
 # session; Codex: the child's own rollout); agent_transcript_path is the
 # child's transcript on SubagentStop. The host derives the child's file from
