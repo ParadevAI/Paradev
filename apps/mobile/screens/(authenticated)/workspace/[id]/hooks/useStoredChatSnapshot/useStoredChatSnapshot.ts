@@ -1,7 +1,6 @@
 import {
 	loadStoredChat,
 	type SessionSnapshot,
-	STORED_FIRST_PAGE,
 	type StoredEventsPage,
 } from "@superset/chat/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -18,6 +17,7 @@ import { refetchStoredOnMount } from "./utils/refetchStoredOnMount";
 import { newestPageFor, reusesNewestPage } from "./utils/reusesNewestPage";
 import { storedChatTarget } from "./utils/storedChatTarget";
 
+const PAGE_SIZE = 1000;
 const STALE_MS = 60_000;
 
 type NewestPage = StoredEventsPage & { chatSessionId: string };
@@ -43,7 +43,7 @@ export function newestPageQuery(workspaceId: string | null) {
 			return timedDecode(
 				"chatHistory.newestOfWorkspace",
 				apiClient.chatHistory.newestOfWorkspace.query(
-					{ workspaceId: workspaceId as string, limit: STORED_FIRST_PAGE },
+					{ workspaceId: workspaceId as string, limit: PAGE_SIZE },
 					{ context: { skipBatch: true } },
 				),
 			);
@@ -62,18 +62,22 @@ function storedSnapshotQuery(
 		queryFn: async () => {
 			const id = storedId as string;
 			const newest = newestPageFor(await newestPage(), id);
-			return loadStoredChat(id, (beforeSeq, limit) => {
-				if (beforeSeq === undefined && newest) return Promise.resolve(newest);
-				if (__DEV__)
-					logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
-				return timedDecode(
-					"chatHistory.events",
-					apiClient.chatHistory.events.query(
-						{ chatSessionId: id, latest: true, beforeSeq, limit },
-						{ context: { skipBatch: true } },
-					),
-				);
-			})
+			return loadStoredChat(
+				id,
+				(beforeSeq, limit) => {
+					if (beforeSeq === undefined && newest) return Promise.resolve(newest);
+					if (__DEV__)
+						logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
+					return timedDecode(
+						"chatHistory.events",
+						apiClient.chatHistory.events.query(
+							{ chatSessionId: id, latest: true, beforeSeq, limit },
+							{ context: { skipBatch: true } },
+						),
+					);
+				},
+				PAGE_SIZE,
+			)
 				.then((stored) => {
 					if (__DEV__)
 						logChatTiming(

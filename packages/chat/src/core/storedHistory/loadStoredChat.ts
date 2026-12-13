@@ -56,8 +56,9 @@ function storedChat(
 export async function loadStoredFirstPage(
 	chatSessionId: string,
 	fetchPage: FetchStoredPage,
+	limit = STORED_FIRST_PAGE,
 ): Promise<StoredChat | null> {
-	const page = await fetchPage(undefined, STORED_FIRST_PAGE);
+	const page = await fetchPage(undefined, limit);
 	if (!page.epoch || page.events.length === 0) return null;
 	return storedChat(
 		chatSessionId,
@@ -67,25 +68,74 @@ export async function loadStoredFirstPage(
 	);
 }
 
-/** `stored` with the page before it in front. */
-export async function loadOlderStoredPage(
+/**
+ * A reread newest page with the older pages `kept` already had. They stay
+ * only when they reach the new page, so no events are missing between them.
+ */
+export function withLoadedOlder(
+	fresh: StoredChat,
+	kept: StoredChat | null | undefined,
+): StoredChat {
+	const cut = fresh.nextBeforeSeq;
+	if (
+		cut === null ||
+		!kept ||
+		kept.chatSessionId !== fresh.chatSessionId ||
+		kept.epoch !== fresh.epoch ||
+		!kept.envelopes.some((envelope) => envelope.cursor.seq >= cut)
+	) {
+		return fresh;
+	}
+	const older = kept.envelopes.filter((envelope) => envelope.cursor.seq < cut);
+	if (older.length === 0) return fresh;
+	return storedChat(
+		fresh.chatSessionId,
+		fresh.epoch,
+		[...older, ...fresh.envelopes],
+		kept.nextBeforeSeq,
+	);
+}
+
+export interface OlderStoredPage {
+	epoch: string;
+	beforeSeq: number;
+	page: StoredEventsPage;
+}
+
+/** The page before `stored`, to put in front of whatever the chat holds once it arrives. */
+export async function fetchOlderStoredPage(
 	stored: StoredChat,
 	fetchPage: FetchStoredPage,
 	limit = STORED_OLDER_PAGE,
-): Promise<StoredChat> {
-	if (!stored.hasOlder || stored.nextBeforeSeq === null) return stored;
+): Promise<OlderStoredPage | null> {
+	if (!stored.hasOlder || stored.nextBeforeSeq === null) return null;
 	const page = await fetchPage(
 		stored.nextBeforeSeq,
 		Math.min(limit, STORED_MAX_EVENTS - stored.envelopes.length),
 	);
+	return { epoch: stored.epoch, beforeSeq: stored.nextBeforeSeq, page };
+}
+
+/** `latest` with `older` in front, or `latest` unchanged when it no longer starts where `older` ends. */
+export function withOlderPage(
+	latest: StoredChat,
+	older: OlderStoredPage | null,
+): StoredChat {
+	if (
+		!older ||
+		latest.epoch !== older.epoch ||
+		latest.nextBeforeSeq !== older.beforeSeq
+	) {
+		return latest;
+	}
 	return storedChat(
-		stored.chatSessionId,
-		stored.epoch,
+		latest.chatSessionId,
+		latest.epoch,
 		[
-			...storedEnvelopes(stored.chatSessionId, stored.epoch, page.events),
-			...stored.envelopes,
+			...storedEnvelopes(latest.chatSessionId, latest.epoch, older.page.events),
+			...latest.envelopes,
 		],
-		page.events.length === 0 ? null : page.nextBeforeSeq,
+		older.page.events.length === 0 ? null : older.page.nextBeforeSeq,
 	);
 }
 
@@ -93,10 +143,14 @@ export async function loadOlderStoredPage(
 export async function loadStoredChat(
 	chatSessionId: string,
 	fetchPage: FetchStoredPage,
+	firstPage = STORED_FIRST_PAGE,
 ): Promise<StoredChat | null> {
-	let stored = await loadStoredFirstPage(chatSessionId, fetchPage);
+	let stored = await loadStoredFirstPage(chatSessionId, fetchPage, firstPage);
 	while (stored?.hasOlder) {
-		stored = await loadOlderStoredPage(stored, fetchPage, STORED_EAGER_PAGE);
+		stored = withOlderPage(
+			stored,
+			await fetchOlderStoredPage(stored, fetchPage, STORED_EAGER_PAGE),
+		);
 	}
 	return stored;
 }
