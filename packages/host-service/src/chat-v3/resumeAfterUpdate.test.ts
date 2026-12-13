@@ -270,4 +270,38 @@ describe("chats a quit cut off", () => {
 			},
 		]);
 	});
+
+	test("wraps resumeSession with aroundResume before lifecycle hooks run", () => {
+		const markerPath = markerIn({ requestedAt: 1_000 });
+		const events: string[] = [];
+		const { runtime } = fakeRuntime([UNFINISHED]);
+		const origResume = runtime.commands.resumeSession;
+		runtime.commands.resumeSession = (input) => {
+			events.push(`resumeSession:${input.sourceSessionId}`);
+			return origResume(input);
+		};
+
+		recordUnfinishedChats(runtime, markerPath);
+		const result = resumeUnfinishedChats({
+			markerPath,
+			runtime: () => runtime,
+			resolveCwd: (scopeId) => `/worktrees/${scopeId}`,
+			now: 2_000,
+			aroundResume: (chat, run) => {
+				events.push(`enter:${chat.sessionId}`);
+				try {
+					return run();
+				} finally {
+					events.push(`exit:${chat.sessionId}`);
+				}
+			},
+		});
+
+		expect(result.resumed).toBe(1);
+		expect(events).toEqual([
+			"enter:chat-1",
+			"resumeSession:chat-1",
+			"exit:chat-1",
+		]);
+	});
 });

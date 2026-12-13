@@ -145,6 +145,60 @@ export type ChatV3Mount = {
 	dispose(): Promise<void>;
 };
 
+export function createChatV3Observer(options: {
+	db: HostDb;
+	api: ApiClient;
+	agents?: ChatAgentBridge;
+	pendingResumes: Map<string, ClosedChat>;
+	currentResuming: () => ClosedChat | null;
+	onPendingFailed: (chat: ClosedChat) => void;
+	recordClosed: () => void;
+	recordSoon: () => void;
+}): LiveSessionObserver {
+	const movePendingToClosed = (sessionId: string): boolean => {
+		const failedResume = options.pendingResumes.get(sessionId);
+		if (!failedResume) return false;
+		options.pendingResumes.delete(sessionId);
+		options.onPendingFailed(failedResume);
+		options.recordClosed();
+		return true;
+	};
+
+	return {
+		started: (session) => {
+			const resuming = options.currentResuming();
+			if (resuming) {
+				options.pendingResumes.set(session.sessionId, resuming);
+			}
+			options.agents?.started(session);
+			trackChatAgentLaunched(options.api, options.db, session);
+		},
+		published: (envelope, session) => {
+			options.agents?.published(envelope, session);
+			if (!isDurableEnvelope(envelope)) return;
+			const { event } = envelope;
+			if (event.type === "session" && event.session.status) {
+				if (event.session.status === "dead") {
+					if (movePendingToClosed(envelope.sessionId)) return;
+				} else if (event.session.status !== "starting") {
+					if (options.pendingResumes.delete(envelope.sessionId)) {
+						options.recordClosed();
+						return;
+					}
+				}
+			}
+			if (event.type !== "item" || event.item.kind === "user_message") {
+				options.recordSoon();
+			}
+		},
+		stopped: (sessionId) => {
+			movePendingToClosed(sessionId);
+			options.agents?.stopped(sessionId);
+			options.recordSoon();
+		},
+	};
+}
+
 /**
  * Lazily built: opening chat.db and running its migrations is work no host
  * should pay for until something actually asks for a chat session.
@@ -171,6 +225,7 @@ export function createChatV3Mount(options: {
 	 * moves to `closedChats` so the next launch offers it instead of losing it.
 	 */
 	const pendingResumes = new Map<string, ClosedChat>();
+	let resumingChat: ClosedChat | null = null;
 	/**
 	 * The chats the next launch offers to resume: the ones still waiting from
 	 * the last launch, and every live one with work left. Kept current as turns
@@ -196,34 +251,19 @@ export function createChatV3Mount(options: {
 		recordTimer = setTimeout(recordClosed, RECORD_DEBOUNCE_MS);
 		recordTimer.unref?.();
 	};
-	const observer: LiveSessionObserver = {
-		started: (session) => {
-			if (session.status !== "dead") {
-				pendingResumes.delete(session.sessionId);
-			}
-			options.agents?.started(session);
-			trackChatAgentLaunched(options.api, options.db, session);
+	const observer = createChatV3Observer({
+		db: options.db,
+		api: options.api,
+		agents: options.agents,
+		pendingResumes,
+		currentResuming: () => resumingChat,
+		onPendingFailed: (failedResume) => {
+			closedChats.add(failedResume);
+			options.agents?.closedMidTurn(failedResume);
 		},
-		published: (envelope, session) => {
-			options.agents?.published(envelope, session);
-			if (!isDurableEnvelope(envelope)) return;
-			const { event } = envelope;
-			if (event.type !== "item" || event.item.kind === "user_message") {
-				recordSoon();
-			}
-		},
-		stopped: (sessionId) => {
-			const failedResume = pendingResumes.get(sessionId);
-			if (failedResume) {
-				pendingResumes.delete(sessionId);
-				closedChats.add(failedResume);
-				options.agents?.closedMidTurn(failedResume);
-				recordClosed();
-			}
-			options.agents?.stopped(sessionId);
-			recordSoon();
-		},
-	};
+		recordClosed,
+		recordSoon,
+	});
 
 	const runtime = (): ChatRuntime => {
 		if (built) return built;
@@ -271,17 +311,27 @@ export function createChatV3Mount(options: {
 					const row = runtime().sessions.get(sessionId);
 					return !row?.agentConfigId || storedChatConfig(options.db, row).keeps;
 				},
+				aroundResume: (chat, resume) => {
+					resumingChat = chat;
+					try {
+						return resume();
+					} finally {
+						resumingChat = null;
+					}
+				},
 			});
 			if (update.resumed > 0) {
 				console.log(
 					`[chat-v3] resumed ${update.resumed} chat(s) after the update`,
 				);
 			}
-			for (const pending of update.pendingResumes) {
-				pendingResumes.set(pending.newSessionId, pending.chat);
-			}
+			const seenOfferIds = new Set(
+				closedChats.pending().map((chat) => chat.sessionId),
+			);
 			const waiting = [...restoreClosedChats(closedChatsPath), ...update.offer];
 			for (const chat of waiting) {
+				if (seenOfferIds.has(chat.sessionId)) continue;
+				seenOfferIds.add(chat.sessionId);
 				closedChats.add(chat);
 				options.agents?.closedMidTurn(chat);
 			}

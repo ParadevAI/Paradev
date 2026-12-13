@@ -67,6 +67,8 @@ export function resumeUnfinishedChats(options: {
 	resolveCwd: (scopeId: string) => string;
 	/** False for a chat whose agent config can no longer carry it: it is offered, not continued on another account. */
 	keepsAccount?: (sessionId: string) => boolean;
+	/** Wraps each `resumeSession` call so the caller can register pending state before observer hooks run. */
+	aroundResume?: <T>(chat: ClosedChat, resume: () => T) => T;
 	now?: number;
 }): { resumed: number; offer: ClosedChat[]; pendingResumes: PendingResume[] } {
 	const none = { resumed: 0, offer: [], pendingResumes: [] };
@@ -102,17 +104,21 @@ export function resumeUnfinishedChats(options: {
 			continue;
 		}
 		try {
-			const started = runtime.commands.resumeSession({
-				...session,
-				sourceSessionId: chat.sessionId,
-				cwd: options.resolveCwd(session.scopeId),
-				prompts: [
-					...(interrupted
-						? [[{ type: "text" as const, text: CONTINUE_AFTER_UPDATE_PROMPT }]]
-						: []),
-					...prompts,
-				],
-			});
+			const startResume = () =>
+				runtime.commands.resumeSession({
+					...session,
+					sourceSessionId: chat.sessionId,
+					cwd: options.resolveCwd(session.scopeId),
+					prompts: [
+						...(interrupted
+							? [[{ type: "text" as const, text: CONTINUE_AFTER_UPDATE_PROMPT }]]
+							: []),
+						...prompts,
+					],
+				});
+			const started = options.aroundResume
+				? options.aroundResume(chat, startResume)
+				: startResume();
 			pendingResumes.push({ newSessionId: started.sessionId, chat });
 			resumed++;
 		} catch (error) {
