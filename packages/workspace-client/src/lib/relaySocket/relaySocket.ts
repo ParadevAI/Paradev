@@ -23,6 +23,15 @@ export interface RelaySocketOptions {
 	 */
 	hostOfflineRetryMs?: number;
 	/**
+	 * For this long after the socket was last open, a 503 keeps the normal
+	 * backoff instead of `hostOfflineRetryMs`: a host whose tunnel just dropped
+	 * is back within its own drop-detection time. Defaults to
+	 * `hostOfflineRetryMs`.
+	 */
+	recentlyOpenGraceMs?: number;
+	/** Monotonic clock for `recentlyOpenGraceMs`. Defaults to `performance.now`. */
+	now?: () => number;
+	/**
 	 * Asked before every retry. True closes the socket for good, without a
 	 * close event, and calls `onStopped`; only `reconnect()` dials again.
 	 */
@@ -101,6 +110,10 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 			: 0;
 
 	let unprobedDialPending = false;
+	let isOpen = false;
+	let lastOpenAt = Number.NEGATIVE_INFINITY;
+	const now = opts.now ?? (() => performance.now());
+	const wasOpenWithin = (ms: number) => now() - lastOpenAt < ms;
 
 	const provider = async (): Promise<string> => {
 		const retryCount = socket?.retryCount ?? 0;
@@ -129,7 +142,9 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 			throw new Error("relay access denied");
 		}
 		if (probe?.status === 503 && opts.hostOfflineRetryMs != null) {
-			await waitBeforeRetry(opts.hostOfflineRetryMs);
+			if (!wasOpenWithin(opts.recentlyOpenGraceMs ?? opts.hostOfflineRetryMs)) {
+				await waitBeforeRetry(opts.hostOfflineRetryMs);
+			}
 			throw new Error("relay host offline");
 		}
 		if (opts.isStopped) {
@@ -158,6 +173,12 @@ export function createRelaySocket(opts: RelaySocketOptions): RelaySocket {
 	// promptly and the native retry loop can honor the user's action.
 	socket.addEventListener("open", () => {
 		unprobedDialPending = false;
+		isOpen = true;
+		lastOpenAt = now();
+	});
+	socket.addEventListener("close", () => {
+		if (isOpen) lastOpenAt = now();
+		isOpen = false;
 	});
 
 	const reconnect = socket.reconnect.bind(socket);
