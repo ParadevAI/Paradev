@@ -13247,8 +13247,8 @@ msgstr "Vereist bedrading op app-niveau (formulierstate, grafiekdata, app-shell)
 msgid "need attention"
 msgstr "vragen aandacht"
 
-msgid "Need help? Email <0>support@paradev.com</0>."
-msgstr "Hulp nodig? Neem contact op via <0>support@paradev.com</0>."
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Hulp nodig? Neem contact op via <0>{supportEmail}</0>."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Vereist live chat/tool-call-state (ToolUIPart, streams) of een app-shell"
