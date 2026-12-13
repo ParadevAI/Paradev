@@ -215,6 +215,7 @@
 		"@linear/sdk": "68.1.1",
 		"@microsoft/microsoft-graph-client": "3.0.7",
 		"@modelcontextprotocol/sdk": "1.32.0",
+		"@neondatabase/serverless": "1.0.2",
 		"@notionhq/client": "5.25.2",
 		"@octokit/app": "16.1.2",
 		"@octokit/core": "7.0.8",
