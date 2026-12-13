@@ -361,25 +361,28 @@ export const chatHistoryRouter = {
 		.input(chatsOfWorkspaceInputSchema)
 		.query(async ({ ctx, input }) => {
 			const caller = await callerOf(ctx);
-			if (!(await isCloudWorkspace(input.workspaceId))) return [];
-			return db
-				.select({
-					id: chatSessions.id,
-					title: chatSessions.title,
-					harness: chatSessions.harness,
-					lastActiveAt: chatSessions.lastActiveAt,
-				})
-				.from(chatSessions)
-				.where(
-					and(
-						eq(chatSessions.v2WorkspaceId, input.workspaceId),
-						eq(chatSessions.organizationId, caller.organizationId),
-						eq(chatSessions.createdBy, caller.userId),
-						isNotNull(chatSessions.epoch),
-					),
-				)
-				.orderBy(desc(chatSessions.lastActiveAt))
-				.limit(MAX_WORKSPACE_CHATS);
+			const [cloud, chats] = await Promise.all([
+				isCloudWorkspace(input.workspaceId),
+				db
+					.select({
+						id: chatSessions.id,
+						title: chatSessions.title,
+						harness: chatSessions.harness,
+						lastActiveAt: chatSessions.lastActiveAt,
+					})
+					.from(chatSessions)
+					.where(
+						and(
+							eq(chatSessions.v2WorkspaceId, input.workspaceId),
+							eq(chatSessions.organizationId, caller.organizationId),
+							eq(chatSessions.createdBy, caller.userId),
+							isNotNull(chatSessions.epoch),
+						),
+					)
+					.orderBy(desc(chatSessions.lastActiveAt))
+					.limit(MAX_WORKSPACE_CHATS),
+			]);
+			return cloud ? chats : [];
 		}),
 
 	/**
