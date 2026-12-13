@@ -46,10 +46,6 @@ import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWor
 import { useHotkeyDisplay } from "renderer/hotkeys";
 import { FileIcon } from "renderer/lib/fileIcons";
 import { getBaseName } from "renderer/lib/pathBasename";
-import {
-	confirmCloseTerminals,
-	probeTerminalRunning,
-} from "renderer/lib/terminal/confirm-close-terminals";
 import { consumeTerminalBackgroundIntent } from "renderer/lib/terminal/terminal-background-intents";
 import { writeTerminalClipboard } from "renderer/lib/terminal/terminal-clipboard";
 import { terminalRuntimeRegistry } from "renderer/lib/terminal/terminal-runtime-registry";
@@ -129,6 +125,7 @@ import { TerminalSessionDropdown } from "./components/TerminalPane/components/Te
 import { terminalContextMenuLinkStore } from "./components/TerminalPane/contextMenuLinkStore";
 import { useSurfaceFork } from "./hooks/useSurfaceFork";
 import { useUndoableChatClose } from "./hooks/useUndoableChatClose";
+import { useUndoableTerminalClose } from "./hooks/useUndoableTerminalClose";
 import { closeHeldCloudLaunch } from "./utils/closeHeldCloudLaunch";
 import { openInActions } from "./utils/openInActions";
 import { pagePaneLabel } from "./utils/pagePaneLabel";
@@ -246,22 +243,6 @@ export function usePaneRegistry({
 				);
 			},
 		});
-	// onAfterClose-driven kill: silent on both success and failure, since
-	// the user's intent was already expressed by closing the pane.
-	const { mutate: killTerminalSessionSilently } =
-		workspaceTrpc.terminal.killSession.useMutation({
-			onSuccess: () => {
-				void workspaceTrpcUtils.terminal.list.invalidate({
-					workspaceId,
-				});
-			},
-			onError: (error) => {
-				console.warn("Failed to kill removed terminal session", {
-					workspaceId,
-					error,
-				});
-			},
-		});
 	const clearWorkspaceRunTerminal = useMemo(
 		() => (terminalId: string) => {
 			if (!collections.workspaceLocalState.get(workspaceId)) return;
@@ -272,6 +253,12 @@ export function usePaneRegistry({
 		},
 		[collections.workspaceLocalState, workspaceId],
 	);
+	const closeTerminalWithUndo = useUndoableTerminalClose({
+		workspaceId,
+		store,
+		linkedStores,
+		onKilled: clearWorkspaceRunTerminal,
+	});
 
 	const { createNewAgentSession, focusAgentTerminal } = useAgentSessionLauncher(
 		{ workspaceId, store },
@@ -502,25 +489,6 @@ export function usePaneRegistry({
 							terminalId: (pane.data as TerminalPaneData).terminalId,
 							instanceId: pane.id,
 						}),
-					onBeforeClose: (pane) => {
-						const { terminalId } = pane.data as TerminalPaneData;
-						return confirmCloseTerminals(
-							[terminalId],
-							(id) => probeTerminalRunning(workspaceTrpcUtils, workspaceId, id),
-							{
-								title: t({
-									message: "A process is still running in this terminal",
-								}),
-								description: t({
-									message:
-										"Closing this terminal will end the running process.",
-								}),
-								confirmLabel: t({
-									message: "Close terminal",
-								}),
-							},
-						);
-					},
 					onAfterClose: (pane, closedPanes) => {
 						const { terminalId } = pane.data as TerminalPaneData;
 						if (
@@ -546,9 +514,15 @@ export function usePaneRegistry({
 							terminalRuntimeRegistry.release(terminalId);
 							return;
 						}
-						clearWorkspaceRunTerminal(terminalId);
-						terminalRuntimeRegistry.dispose(terminalId);
-						killTerminalSessionSilently({ terminalId, workspaceId });
+						closeTerminalWithUndo(
+							pane,
+							createTerminalTitleSource({
+								queryClient,
+								workspaceId,
+								terminalId,
+								instanceId: pane.id,
+							}).getSnapshot(),
+						);
 					},
 					onAfterRemove: (pane) => {
 						terminalRuntimeRegistry.release(
@@ -1192,7 +1166,7 @@ export function usePaneRegistry({
 			clearShortcut,
 			scrollToBottomShortcut,
 			killTerminalSession,
-			killTerminalSessionSilently,
+			closeTerminalWithUndo,
 			isKillingTerminalSession,
 			launcher,
 			onOpenDiff,
@@ -1201,7 +1175,6 @@ export function usePaneRegistry({
 			onSearch,
 			createNewAgentSession,
 			focusAgentTerminal,
-			workspaceTrpcUtils,
 			queryClient,
 			t,
 			desktopUrl,

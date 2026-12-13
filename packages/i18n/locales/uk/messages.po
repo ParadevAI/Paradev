@@ -126,7 +126,7 @@ msgstr "{0, plural, one {# автоматизацію відновлено} few 
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# змінений файл} few {# змінені файли} many {# змінених файлів} other {# зміненого файлу}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {Закрито # чат} few {Закрито # чати} many {Закрито # чатів} other {Закрито # чату}}"
 
@@ -268,6 +268,10 @@ msgstr "{0, plural, one {# успішно} few {# успішно} many {# усп
 #. placeholder {0}: TASKS.length
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# завдання} few {# завдання} many {# завдань} other {# завдання}}"
+
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, one {Закрито # термінал} few {Закрито # термінали} many {Закрито # терміналів} other {Закрито # термінала}}"
 
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
@@ -1955,9 +1959,6 @@ msgstr "Сторінка може зберігати відповідь кожн
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Практичне завдання з TypeScript, як ті, що ми розв'язуємо щодня. Жодних алгоритмічних головоломок."
-
-msgid "A process is still running in this tab"
-msgstr "У цій вкладці ще працює процес"
 
 msgid "A process is still running in this terminal"
 msgstr "У цьому терміналі ще працює процес"
@@ -5037,9 +5038,6 @@ msgstr "Закрити фільтр рев'ю"
 msgid "Close session"
 msgstr "Закрити сеанс"
 
-msgid "Close tab"
-msgstr "Закрити вкладку"
-
 msgid "Close Tab"
 msgstr "Закрити вкладку"
 
@@ -5092,9 +5090,6 @@ msgstr "Закриття цих портів завершить процеси, 
 
 msgid "Closing this port will end the process using it."
 msgstr "Закриття цього порту завершить процес, що його використовує."
-
-msgid "Closing this tab will end the running process."
-msgstr "Закриття цієї вкладки завершить запущений процес."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Закриття цього термінала завершить запущений процес."
@@ -6494,6 +6489,9 @@ msgstr "Не вдалося перевірити перенесення"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "Не вдалося перевірити, на що вплине видалення цього учасника"
+
+msgid "Couldn't close the terminal"
+msgstr "Не вдалося закрити термінал"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Не вдалося підтвердити статус зірки. Перевірте, що GitHub CLI (`gh`) встановлено, вхід у нього виконано і є з'єднання з мережею"
@@ -21418,6 +21416,9 @@ msgstr "Термінал"
 
 msgid "Terminal agent launch configuration"
 msgstr "Конфігурація запуску термінального агента"
+
+msgid "Terminal closed"
+msgstr "Термінал закрито"
 
 msgid "Terminal command"
 msgstr "Команда термінала"

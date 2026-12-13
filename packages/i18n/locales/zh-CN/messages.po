@@ -132,7 +132,7 @@ msgstr "{0, plural, one {已恢复 # 个自动化} other {已恢复 # 个自动�
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {#个已更改文件} other {#个已更改文件}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {已关闭 # 个聊天}}"
 
@@ -274,6 +274,10 @@ msgstr "{0, plural, one {#项成功} other {#项成功}}"
 #. placeholder {0}: TASKS.length
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {#个任务} other {#个任务}}"
+
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, other {已关闭 # 个终端}}"
 
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
@@ -1961,9 +1965,6 @@ msgstr "页面可以保存每位读者的答案，所以无需后端就能做投
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "一道实用的 TypeScript 题目，和我们每天解决的问题类似。不考算法谜题。"
-
-msgid "A process is still running in this tab"
-msgstr "此标签页中仍有进程在运行"
 
 msgid "A process is still running in this terminal"
 msgstr "此终端中仍有进程在运行"
@@ -5043,9 +5044,6 @@ msgstr "关闭审查筛选"
 msgid "Close session"
 msgstr "关闭会话"
 
-msgid "Close tab"
-msgstr "关闭标签页"
-
 msgid "Close Tab"
 msgstr "关闭标签页"
 
@@ -5098,9 +5096,6 @@ msgstr "关闭这些端口会结束正在使用它们的进程。"
 
 msgid "Closing this port will end the process using it."
 msgstr "关闭此端口会结束正在使用它的进程。"
-
-msgid "Closing this tab will end the running process."
-msgstr "关闭此标签页将结束正在运行的进程。"
 
 msgid "Closing this terminal will end the running process."
 msgstr "关闭此终端将结束正在运行的进程。"
@@ -6500,6 +6495,9 @@ msgstr "无法检查移动状态"
 
 msgid "Couldn't check what removing this member affects"
 msgstr "无法检查移除此成员会影响哪些内容"
+
+msgid "Couldn't close the terminal"
+msgstr "无法关闭终端"
 
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "无法确认加星状态，请检查是否已安装并登录GitHub CLI（`gh`），以及网络是否连通"
@@ -21424,6 +21422,9 @@ msgstr "终端"
 
 msgid "Terminal agent launch configuration"
 msgstr "终端智能体启动配置"
+
+msgid "Terminal closed"
+msgstr "终端已关闭"
 
 msgid "Terminal command"
 msgstr "终端命令"

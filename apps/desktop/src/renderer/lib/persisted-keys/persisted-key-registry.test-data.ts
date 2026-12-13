@@ -63,6 +63,10 @@ export const PERSISTED_KEY_REGISTRY: ReadonlyArray<
 		["pending-chat-stops-v1"],
 	],
 	[
+		"src/renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/utils/closingTerminals/closingTerminals.ts",
+		["closing-terminals-v1"],
+	],
+	[
 		"src/renderer/routes/_authenticated/_dashboard/workspaces/stores/workspacesFilterStore/workspacesFilterStore.ts",
 		["v2-workspaces-view"],
 	],
