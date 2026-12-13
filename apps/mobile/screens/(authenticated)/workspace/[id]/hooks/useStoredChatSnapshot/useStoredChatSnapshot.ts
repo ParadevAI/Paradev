@@ -21,7 +21,7 @@ const STALE_MS = 60_000;
 
 type NewestPage = StoredEventsPage & { chatSessionId: string };
 
-function newestPageQuery(workspaceId: string | null) {
+export function newestPageQuery(workspaceId: string | null) {
 	return {
 		queryKey: ["cloud", "chatHistory", "newestPage", workspaceId],
 		queryFn: () => {
@@ -100,10 +100,13 @@ export function useStoredChatSnapshot({
 	workspaceId,
 	sessionId,
 	kind,
+	openedAt: openedAtProp,
 }: {
 	workspaceId: string | null;
 	sessionId: string | null;
 	kind: SessionTabKind | null;
+	/** When the open started, if before this mount: reads made since then count as this open's. */
+	openedAt?: number;
 }): StoredChat {
 	const asked = workspaceId !== null && kind !== "terminal";
 	const knownChat = kind === "chat" && sessionId !== null;
@@ -123,7 +126,7 @@ export function useStoredChatSnapshot({
 		listedChats: chats.data,
 	});
 	const [mountedAt] = useState(Date.now);
-	const openedAt = useContext(LoadClockContext) ?? mountedAt;
+	const openedAt = useContext(LoadClockContext) ?? openedAtProp ?? mountedAt;
 	const newestPage = () => {
 		const query = newestPageQuery(workspaceId);
 		return reusesNewestPage(queryClient.getQueryState(query.queryKey), openedAt)

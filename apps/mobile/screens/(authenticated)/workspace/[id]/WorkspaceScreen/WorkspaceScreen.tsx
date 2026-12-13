@@ -165,6 +165,7 @@ import {
 	pickedTerminal,
 	type TerminalPick,
 } from "../utils/activeTerminal";
+import { takeChatOpen } from "../utils/chatOpenStart";
 import {
 	chatStart,
 	releaseChatStart,
@@ -362,6 +363,7 @@ export function WorkspaceScreen() {
 			),
 		[],
 	);
+	const [openStart] = useState(() => (id ? takeChatOpen(id) : null));
 	const rememberedTerminalId = useLastSessionTabStore((state) =>
 		id ? savedTab(state, id)?.terminalId : undefined,
 	);
@@ -852,6 +854,7 @@ export function WorkspaceScreen() {
 		workspaceId: cloud ? (id ?? null) : null,
 		sessionId: activeTerminalId,
 		kind: knownKind,
+		openedAt: openStart ?? undefined,
 	});
 	const tabKind = knownKind ?? (storedChat.isChat ? "chat" : null);
 	const chatPath =
@@ -1102,7 +1105,7 @@ export function WorkspaceScreen() {
 	const chatKey = activeTerminalId
 		? (storedChatOf[activeTerminalId] ?? activeTerminalId)
 		: null;
-	const loadClock = useLoadClock(chatKey);
+	const loadClock = useLoadClock(chatKey, openStart);
 	useScreenCommitLog(loadClock);
 	const activeChatId = activeIsChat ? activeTerminalId : null;
 	const chatRunning = useActiveChatRunning(activeChatId);
