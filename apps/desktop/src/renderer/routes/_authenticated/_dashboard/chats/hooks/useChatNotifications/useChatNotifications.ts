@@ -91,14 +91,14 @@ export function useChatNotifications(store: ChatsStore) {
 			void electronTrpcClient.notifications.showNative
 				.mutate({ ...content, chime })
 				.then(
-					(result) => result.chimed,
+					(result) => result.appChimes,
 					(error) => {
 						warn("notification")(error);
-						return false;
+						return chime;
 					},
 				)
-				.then((systemChimed) => {
-					if (chime && !systemChimed) return playSound();
+				.then((appChimes) => {
+					if (appChimes) return playSound();
 				})
 				.catch(warn("notification sound"));
 		});

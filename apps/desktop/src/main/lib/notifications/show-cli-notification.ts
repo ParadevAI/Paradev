@@ -2,6 +2,7 @@ import type { DesktopNotification } from "@superset/shared/desktop-notification"
 import { Notification } from "electron";
 import { NOTIFICATION_EVENTS } from "shared/constants";
 import {
+	appMayChime,
 	getSystemNotificationSound,
 	playNotificationSound,
 } from "../notification-sound";
@@ -30,6 +31,8 @@ export function showCliNotification(input: DesktopNotification): boolean {
 		});
 	});
 	notification.show();
-	if (input.sound && systemSound === null) playNotificationSound();
+	if (input.sound && systemSound === null) {
+		void appMayChime().then((may) => may && playNotificationSound());
+	}
 	return true;
 }

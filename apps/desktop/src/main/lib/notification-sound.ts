@@ -5,6 +5,7 @@ import {
 	getRingtoneFilename,
 } from "../../shared/ringtones";
 import { getCustomRingtonePath } from "./custom-ringtones";
+import { isLinuxDoNotDisturbOn } from "./linux-do-not-disturb";
 import { localDb } from "./local-db";
 import { playSoundFile } from "./play-sound";
 import { getSoundPath } from "./sound-paths";
@@ -63,6 +64,12 @@ export function systemSoundFor(
 	if (muted || ringtoneId === null) return null;
 	if (ringtoneId === CUSTOM_RINGTONE_ID) return installedCustomSound;
 	return builtInRingtoneFilename(ringtoneId);
+}
+
+/** False when sounds are muted or the desktop's Do Not Disturb is on. */
+export async function appMayChime(): Promise<boolean> {
+	if (readSoundSettings().muted) return false;
+	return process.platform !== "linux" || !(await isLinuxDoNotDisturbOn());
 }
 
 /** Plays the selected ringtone with the platform's audio player. */

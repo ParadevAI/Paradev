@@ -50,9 +50,9 @@ function getLocalPaneLayouts({
  * Marks visible targets as seen (terminal statuses are derived from host
  * agent bindings, so an event landing while the user watches must not turn
  * into `review`) and shows the notification with its chime. macOS plays the
- * chime as the notification's sound, so Focus silences it; other platforms
- * play it here. Both are suppressed when the target pane is visible and the
- * window is focused.
+ * chime as the notification's sound, so Focus silences it. Other platforms
+ * play it here, unless main reports Do Not Disturb. Both are suppressed when
+ * the target pane is visible and the window is focused.
  */
 export function handleAgentLifecycleEvent({
 	workspaceId,
@@ -110,8 +110,8 @@ export function handleAgentLifecycleEvent({
 		projectName,
 		target,
 		chime,
-	}).then((systemChimed) => {
-		if (!chime || systemChimed) return;
+	}).then((appChimes) => {
+		if (!appChimes) return;
 		const ringtoneId = useRingtoneStore.getState().selectedRingtoneId;
 		void playRingtone({ ringtoneId, volume, muted });
 	});
@@ -198,7 +198,7 @@ function shouldSuppress(
 	});
 }
 
-/** Resolves to whether the system plays the chime with the notification. */
+/** Resolves to whether the app must play the chime itself. */
 async function showNativeNotification({
 	payload,
 	workspaceId,
@@ -231,9 +231,9 @@ async function showNativeNotification({
 				source: { type: "terminal", id: target.terminalId },
 			},
 		});
-		return result.chimed;
+		return result.appChimes;
 	} catch (error) {
 		console.warn("[notifications] failed to show native notification:", error);
-		return false;
+		return chime;
 	}
 }

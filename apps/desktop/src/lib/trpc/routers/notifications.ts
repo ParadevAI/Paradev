@@ -5,7 +5,10 @@ import type {
 } from "electron";
 import { app, Notification } from "electron";
 import { setBadgeCount } from "main/lib/dock-icon";
-import { getSystemNotificationSound } from "main/lib/notification-sound";
+import {
+	appMayChime,
+	getSystemNotificationSound,
+} from "main/lib/notification-sound";
 import { notificationsEmitter } from "main/lib/notifications/server";
 import { NOTIFICATION_EVENTS } from "shared/constants";
 import type { NotificationSourceFocusTarget } from "shared/notification-types";
@@ -38,7 +41,7 @@ const showNativeInputSchema = z.object({
 	title: z.string().min(1),
 	subtitle: z.string().optional(),
 	body: z.string(),
-	/** Asks the system to play the ringtone; the result says if it will. */
+	/** Asks for the ringtone; `appChimes` in the result says who plays it. */
 	chime: z.boolean().default(false),
 	clickTarget: z
 		.object({
@@ -99,16 +102,18 @@ export const createNotificationsRouter = (
 	return router({
 		showNative: publicProcedure
 			.input(showNativeInputSchema)
-			.mutation(({ input }) => {
+			.mutation(async ({ input }) => {
+				const sound = input.chime ? getSystemNotificationSound() : null;
+				const appChimes =
+					input.chime && sound === null && (await appMayChime());
+
 				if (!Notification.isSupported()) {
 					return {
 						success: false as const,
 						reason: "unsupported" as const,
-						chimed: false,
+						appChimes,
 					};
 				}
-
-				const sound = input.chime ? getSystemNotificationSound() : null;
 
 				const notification = new Notification({
 					title: input.title,
@@ -153,7 +158,7 @@ export const createNotificationsRouter = (
 				});
 
 				notification.show();
-				return { success: true as const, chimed: sound !== null };
+				return { success: true as const, appChimes };
 			}),
 
 		closeGroup: publicProcedure
