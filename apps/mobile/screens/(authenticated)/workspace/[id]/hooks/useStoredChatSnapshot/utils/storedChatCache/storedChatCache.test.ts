@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
 import {
-	type DurableEvent,
 	loadStoredFirstPage,
 	type StoredChat,
 	type StoredEventsPage,
 } from "@superset/chat/core";
+import type { DurableEvent } from "@superset/chat/protocol";
 import { QueryClient } from "@tanstack/react-query";
 import { loadOlderIntoCache, withCachedOlder } from "./storedChatCache";
 
