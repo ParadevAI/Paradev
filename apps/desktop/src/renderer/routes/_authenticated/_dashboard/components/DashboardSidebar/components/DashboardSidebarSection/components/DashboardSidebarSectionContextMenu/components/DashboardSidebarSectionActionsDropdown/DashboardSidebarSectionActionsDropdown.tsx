@@ -10,6 +10,8 @@ import { SectionActionsMenuItems } from "../SectionActionsMenuItems";
 
 export function DashboardSidebarSectionActionsDropdown({
 	color,
+	onNewWorkspace,
+	createsSession,
 	onRename,
 	onSetColor,
 	onDelete,
@@ -42,6 +44,8 @@ export function DashboardSidebarSectionActionsDropdown({
 				<SectionActionsMenuItems
 					color={color}
 					kind="dropdown"
+					onNewWorkspace={onNewWorkspace}
+					createsSession={createsSession}
 					onRename={onRename}
 					onSetColor={onSetColor}
 					onHide={onHide}

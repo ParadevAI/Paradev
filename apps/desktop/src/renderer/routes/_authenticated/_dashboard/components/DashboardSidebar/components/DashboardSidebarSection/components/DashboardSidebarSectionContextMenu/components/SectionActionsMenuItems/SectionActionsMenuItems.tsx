@@ -14,7 +14,13 @@ import {
 	DropdownMenuSubTrigger,
 } from "@superset/ui/dropdown-menu";
 import { HiCheck } from "react-icons/hi2";
-import { LuEyeOff, LuPalette, LuPencil, LuTrash2 } from "react-icons/lu";
+import {
+	LuEyeOff,
+	LuPalette,
+	LuPencil,
+	LuPlus,
+	LuTrash2,
+} from "react-icons/lu";
 import {
 	PROJECT_COLOR_DEFAULT,
 	PROJECT_COLORS,
@@ -32,6 +38,8 @@ interface SectionActionsMenuItemsProps
 export function SectionActionsMenuItems({
 	color,
 	kind,
+	onNewWorkspace,
+	createsSession = false,
 	onRename,
 	onSetColor,
 	onDelete,
@@ -131,6 +139,21 @@ export function SectionActionsMenuItems({
 
 	return (
 		<>
+			{onNewWorkspace
+				? renderItem({
+						onSelect: onNewWorkspace,
+						children: (
+							<>
+								<LuPlus className={iconClassName} />
+								{createsSession ? (
+									<Trans>New session</Trans>
+								) : (
+									<Trans>New workspace</Trans>
+								)}
+							</>
+						),
+					})
+				: null}
 			{renderItem({
 				onSelect: onRename,
 				children: (

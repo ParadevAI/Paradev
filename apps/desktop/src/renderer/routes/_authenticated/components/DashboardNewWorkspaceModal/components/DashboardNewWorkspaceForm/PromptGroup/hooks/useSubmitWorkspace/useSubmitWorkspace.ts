@@ -50,6 +50,7 @@ export function useSubmitWorkspace(
 	hostId: string | null = null,
 	isSession = false,
 	hostLaunchesChatWithEffort = false,
+	folderTag: string | null = null,
 ) {
 	const { t } = useLingui();
 	const navigate = useNavigate();
@@ -208,6 +209,7 @@ export function useSubmitWorkspace(
 								.slice(0, 10),
 							branch: draft.baseBranch ?? branchName ?? undefined,
 							...(overrides?.fromOnboarding ? { fromOnboarding: true } : {}),
+							tags: folderTag ? [folderTag] : undefined,
 							...(projectId && !isSession
 								? { analyticsProjectId: projectId }
 								: {}),
@@ -349,6 +351,7 @@ export function useSubmitWorkspace(
 					: undefined;
 			const namingAgent = openAsChat ? selectedAgent : undefined;
 			const workspaceId = crypto.randomUUID();
+			const tags = folderTag ? [folderTag] : undefined;
 			const snapshot = isSession
 				? {
 						id: workspaceId,
@@ -357,6 +360,7 @@ export function useSubmitWorkspace(
 						agents,
 						namingPrompt,
 						namingAgent,
+						tags,
 					}
 				: isLocalCheckout
 					? {
@@ -368,6 +372,7 @@ export function useSubmitWorkspace(
 							agents,
 							namingPrompt,
 							namingAgent,
+							tags,
 						}
 					: {
 							id: workspaceId,
@@ -386,6 +391,7 @@ export function useSubmitWorkspace(
 							agents,
 							namingPrompt: isPrCheckout ? undefined : namingPrompt,
 							namingAgent: isPrCheckout ? undefined : namingAgent,
+							tags,
 						};
 
 			if (trimmedPrompt) {
@@ -457,6 +463,7 @@ export function useSubmitWorkspace(
 			uploadAttachments,
 			cloudEnvironmentId,
 			hostLaunchesChatWithEffort,
+			folderTag,
 		],
 	);
 
