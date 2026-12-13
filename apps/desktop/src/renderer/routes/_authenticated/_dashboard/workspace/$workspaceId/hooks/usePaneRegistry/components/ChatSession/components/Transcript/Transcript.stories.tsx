@@ -10,6 +10,7 @@ import {
 	emptyChat,
 	everyKindChat,
 	longChat,
+	longReplyChat,
 	outboxEntry,
 	shortChat,
 	streamingChat,
@@ -167,6 +168,29 @@ export const LongChat: Story = {
 			':scope > div[aria-hidden="true"]',
 		);
 		expect(spacer?.offsetHeight).toBeGreaterThan(0);
+	},
+};
+
+/** At the end of a long reply, the button brings back the prompt it answers. */
+export const JumpToLastPrompt: Story = {
+	args: { snapshot: longReplyChat().snapshot() },
+	play: async ({ canvasElement }) => {
+		const viewport = await waitFor(() => messages(canvasElement));
+		await within(viewport).findByText(/Card 60 keeps/);
+		expect(within(viewport).queryByText(/Audit the spacing/)).toBeNull();
+		const jump = { name: "Jump to your last message" };
+		await userEvent.click(
+			await within(canvasElement).findByRole("button", jump),
+		);
+		const prompt = await within(viewport).findByText(/Audit the spacing/);
+		await waitFor(() => {
+			const fromTop =
+				prompt.getBoundingClientRect().top -
+				viewport.getBoundingClientRect().top;
+			expect(fromTop).toBeGreaterThanOrEqual(0);
+			expect(fromTop).toBeLessThan(80);
+			expect(within(canvasElement).queryByRole("button", jump)).toBeNull();
+		});
 	},
 };
 

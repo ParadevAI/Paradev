@@ -11557,6 +11557,9 @@ msgstr "Přejít na soubor"
 msgid "Jump to user message {position}"
 msgstr "Přejít na zprávu uživatele {position}"
 
+msgid "Jump to your last message"
+msgstr "Přejít na vaši poslední zprávu"
+
 msgid "Just ask"
 msgstr "Stačí říct"
 

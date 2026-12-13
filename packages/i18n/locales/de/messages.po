@@ -11557,6 +11557,9 @@ msgstr "Zu Datei springen"
 msgid "Jump to user message {position}"
 msgstr "Zu Nutzernachricht {position} springen"
 
+msgid "Jump to your last message"
+msgstr "Zu deiner letzten Nachricht springen"
+
 msgid "Just ask"
 msgstr "Frag einfach"
 

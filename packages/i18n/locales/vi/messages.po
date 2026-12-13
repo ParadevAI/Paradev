@@ -11557,6 +11557,9 @@ msgstr "Nhảy tới tệp"
 msgid "Jump to user message {position}"
 msgstr "Nhảy tới tin nhắn người dùng {position}"
 
+msgid "Jump to your last message"
+msgstr "Chuyển đến tin nhắn gần nhất của bạn"
+
 msgid "Just ask"
 msgstr "Chỉ cần hỏi"
 
