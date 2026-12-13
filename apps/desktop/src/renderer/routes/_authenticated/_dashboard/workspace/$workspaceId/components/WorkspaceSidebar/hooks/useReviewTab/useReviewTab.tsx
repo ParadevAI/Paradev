@@ -45,7 +45,7 @@ export function useReviewTab({
 			number: raw.number,
 			url: raw.url,
 			title: raw.title,
-			state: raw.isDraft ? "draft" : raw.state,
+			state: raw.isDraft && raw.state === "open" ? "draft" : raw.state,
 			reviewDecision: normalizeReviewDecision(raw.reviewDecision),
 			checksStatus: computeChecksRollup(raw.checks).overall,
 			checks: raw.checks.map((c) => ({
