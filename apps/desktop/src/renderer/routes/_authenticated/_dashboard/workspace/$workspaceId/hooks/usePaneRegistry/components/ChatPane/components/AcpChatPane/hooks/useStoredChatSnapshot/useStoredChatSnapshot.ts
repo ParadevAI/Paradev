@@ -38,8 +38,7 @@ export function useStoredChatSnapshot(sessionId: string | null): {
 	);
 	const loadOlder = useCallback(
 		async () =>
-			sessionId !== null &&
-			loadOlderStoredChat(electronQueryClient, sessionId),
+			sessionId !== null && loadOlderStoredChat(electronQueryClient, sessionId),
 		[sessionId],
 	);
 	if (query.isPending && query.fetchStatus === "fetching")
