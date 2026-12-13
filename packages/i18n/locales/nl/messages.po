@@ -21711,6 +21711,9 @@ msgstr "De verbinding is gesloten"
 msgid "The connection was lost."
 msgstr "De verbinding is verbroken."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "De huidige build heeft geen sjabloon om op voort te bouwen; herstel een eerdere build en build daarna opnieuw"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "De huidige prompt wordt vervangen door de geselecteerde versie. Er wordt een nieuw item \"Hersteld\" aan de geschiedenis toegevoegd, zodat je dit ongedaan kunt maken."
 
@@ -22063,6 +22066,9 @@ msgstr "Het team"
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "De teamuitnodiging is verlopen of bestaat niet. Vraag een nieuwe link aan bij de eigenaar van het team of controleer of de URL klopt."
 
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Het sjabloon voor nieuwe werkruimtes kon niet worden gemaakt; de huidige build is behouden"
+
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "De titel verschijnt overal waar deze pagina wordt vermeld en in het linkvoorbeeld."
 
@@ -22316,6 +22322,9 @@ msgstr "Deze omgeving heeft geen repository's. Maak in Instellingen een omgeving
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Deze omgeving opent {environmentRepository}, niet {repository}"
+
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "De huidige build van deze omgeving heeft geen sjabloon voor nieuwe werkruimtes. Herstel een eerdere build in de geschiedenis van de omgeving en start de werkruimte daarna opnieuw"
 
 msgid "this file"
 msgstr "dit bestand"
@@ -22641,6 +22650,9 @@ msgstr "Deze werkruimte heeft in deze periode geen gebruik."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Deze workspace staat niet op een host die deze app kan bereiken."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Deze werkruimte bewaart haar bestanden in de oude opslagindeling en kan daarom niet als omgeving worden opgeslagen. Start een nieuwe werkruimte en sla die op"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Deze werkruimte is mogelijk verwijderd, of je hebt er geen toegang meer toe."

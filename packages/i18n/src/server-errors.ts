@@ -470,6 +470,20 @@ export const serverErrorMessages: Record<
 					"This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it",
 			}),
 		),
+	"serverError.cloudWorkspace.environmentHasNoTemplate": () =>
+		i18n._(
+			msg({
+				message:
+					"This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again",
+			}),
+		),
+	"serverError.environment.workspaceWithoutDrive": () =>
+		i18n._(
+			msg({
+				message:
+					"This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead",
+			}),
+		),
 	"serverError.environment.repositoryNotConnected": () =>
 		i18n._(
 			msg({

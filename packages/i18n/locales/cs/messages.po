@@ -21711,6 +21711,9 @@ msgstr "Spojení bylo uzavřeno"
 msgid "The connection was lost."
 msgstr "Spojení bylo přerušeno."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "Aktuální sestavení nemá šablonu, na které by šlo stavět; obnovte dřívější sestavení a pak sestavte znovu"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "Současný prompt bude nahrazen vybranou verzí. Do historie přibude nový záznam „Obnoveno“, takže půjde vrátit zpět."
 
@@ -22063,6 +22066,9 @@ msgstr "Tým"
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "Pozvánka do týmu buď vypršela, nebo neexistuje. Vyžádejte si od vlastníka týmu nový odkaz nebo zkontrolujte, že je URL zadaná správně."
 
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Šablonu pro nové pracovní prostory se nepodařilo vytvořit; aktuální sestavení bylo zachováno"
+
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Název se zobrazuje všude, kde je tato stránka uvedena, a v náhledu odkazu."
 
@@ -22316,6 +22322,9 @@ msgstr "Toto prostředí nemá žádné repozitáře. V Nastavení vytvořte pro
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Toto prostředí otevírá {environmentRepository}, ne {repository}"
+
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "Aktuální sestavení tohoto prostředí nemá šablonu pro nové pracovní prostory. Obnovte dřívější sestavení v historii prostředí a pak pracovní prostor spusťte znovu"
 
 msgid "this file"
 msgstr "tento soubor"
@@ -22641,6 +22650,9 @@ msgstr "Tento pracovní prostor nemá v tomto období žádné využití."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Tento pracovní prostor není na hostiteli, ke kterému se aplikace dostane."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Tento pracovní prostor uchovává soubory ve starém rozložení úložiště, takže jej nelze uložit jako prostředí. Spusťte nový pracovní prostor a uložte místo toho ten"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Tento pracovní prostor mohl být odstraněn, nebo k němu už nemáte přístup."

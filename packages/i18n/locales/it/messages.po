@@ -21711,6 +21711,9 @@ msgstr "La connessione è stata chiusa"
 msgid "The connection was lost."
 msgstr "La connessione si è interrotta."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "La build attuale non ha un modello su cui costruire; ripristina una build precedente, poi esegui di nuovo la build"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "Il prompt attuale verrà sostituito con la versione selezionata. Verrà aggiunta alla cronologia una nuova voce \"Ripristinato\", così puoi annullare l'operazione."
 
@@ -22063,6 +22066,9 @@ msgstr "Il team"
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "L'invito al team è scaduto oppure non esiste. Chiedi un nuovo link al proprietario del team o controlla che l'URL sia corretto."
 
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Non è stato possibile creare il modello per i nuovi spazi di lavoro; la build attuale è stata mantenuta"
+
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Il titolo compare ovunque questa pagina sia elencata e nell'anteprima del suo link."
 
@@ -22316,6 +22322,9 @@ msgstr "Questo ambiente non ha repository. Crea un ambiente con repository nelle
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Questo ambiente apre {environmentRepository}, non {repository}"
+
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "La build attuale di questo ambiente non ha un modello per i nuovi spazi di lavoro. Ripristina una build precedente nella cronologia dell'ambiente, poi avvia di nuovo lo spazio di lavoro"
 
 msgid "this file"
 msgstr "questo file"
@@ -22641,6 +22650,9 @@ msgstr "Questo workspace non ha utilizzo in questo periodo."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Questo workspace non si trova su un host raggiungibile da questa app."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Questo spazio di lavoro conserva i file con il vecchio layout di archiviazione, quindi non può essere salvato come ambiente. Avvia un nuovo spazio di lavoro e salva quello"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Questo workspace potrebbe essere stato rimosso oppure non hai più accesso."

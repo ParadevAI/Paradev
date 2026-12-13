@@ -122,7 +122,7 @@ describe("a provision by the environment's version", () => {
 		template = null;
 	});
 
-	test("with no template, a version-2 image environment in any region gets an empty drive; a fork environment keeps the old layout", async () => {
+	test("with no template, a version-2 image environment in any region gets an empty drive", async () => {
 		claimError = new Error("stop after the claim");
 		environment = { ...imageEnvironment, version: 2 };
 		forks.length = 0;
@@ -132,10 +132,29 @@ describe("a provision by the environment's version", () => {
 		environment = { region: "iad1", sourceKind: "image", version: 2 };
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		environment = { region: "sfo1", sourceKind: "fork", version: 2 };
-		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		expect(forks).toHaveLength(2);
+		environment = imageEnvironment;
+	});
+
+	test("a version-2 fork environment with no template fails the workspace instead of making one without a drive", async () => {
+		environment = { region: "sfo1", sourceKind: "fork", version: 2 };
+		forks.length = 0;
+		sets.length = 0;
+		const claims = claimedRows.length;
+		expect(await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" })).toBe(
+			"failed",
+		);
+		expect(claimedRows).toHaveLength(claims);
+		expect(forks).toEqual([]);
+		expect(sets).not.toContainEqual(
+			expect.objectContaining({ workspaceDrive: expect.anything() }),
+		);
+		expect(sets).toContainEqual(
+			expect.objectContaining({
+				status: "failed",
+				failureReason: "create_failed",
+			}),
+		);
 		environment = imageEnvironment;
 	});
 

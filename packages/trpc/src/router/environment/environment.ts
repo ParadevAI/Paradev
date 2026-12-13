@@ -30,12 +30,10 @@ import {
 import { controlTags } from "../../lib/control-log";
 import {
 	deleteOwnDrive,
-	deleteSandbox,
 	environmentRepositoryRows,
 	forkDetachedDrive,
 	loadRepositories,
 	primaryRepository,
-	promoteSandboxToEnvironment,
 	queueRulesReapply,
 	RepositoryError,
 	sandboxExists,
@@ -607,6 +605,15 @@ export const environmentRouter = {
 				ctx,
 				input.cloudWorkspaceId,
 			);
+			const { workspaceDrive } = workspace;
+			if (!workspaceDrive) {
+				throw userError({
+					code: "PRECONDITION_FAILED",
+					message:
+						"This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead",
+					i18nKey: "serverError.environment.workspaceWithoutDrive",
+				});
+			}
 			const target = input.environmentId
 				? await loadEnvironment(input.environmentId, ctx)
 				: null;
@@ -627,8 +634,6 @@ export const environmentRouter = {
 					: null;
 
 			const environmentId = target?.id ?? crypto.randomUUID();
-			// The row keeps forking from the old golden until the update lands, so the new one needs its own name.
-			const goldenName = `env-${(target ? crypto.randomUUID() : environmentId).replaceAll("-", "").slice(0, 24)}`;
 			const inheritedSecrets =
 				target || !source
 					? []
@@ -674,63 +679,33 @@ export const environmentRouter = {
 				});
 			};
 			const buildId = crypto.randomUUID();
-			const { workspaceDrive } = workspace;
-			let copy: {
-				region: string;
-				sourceRef: string;
-				goldenRef: string | null;
-				templateDrive: string | null;
-				stopped: { sessionId: string | null } | null;
-			};
-			if (workspaceDrive) {
-				const stopped = await stopForDriveFork(workspace.providerSandboxId);
-				const fork = await forkDetachedDrive(workspaceDrive, (region) =>
-					sandboxTemplateDrive(environmentId, buildId, region),
-				).finally(() => restart(stopped));
-				if (!fork) {
-					throw userError({
-						code: "CONFLICT",
-						message:
-							"The workspace started while it was being saved. Try again.",
-						i18nKey: "serverError.environment.workspaceStartedDuringPromote",
-					});
-				}
-				await scrubTemplateDrive({
-					box: templateBoxName(buildId),
-					...fork,
-					organizationId: workspace.organizationId,
-					environmentId,
-					buildId,
-				}).catch(async (error: unknown) => {
-					await deleteOwnDrive(fork.templateDrive);
-					throw error;
+			const stopped = await stopForDriveFork(workspace.providerSandboxId);
+			const fork = await forkDetachedDrive(workspaceDrive, (region) =>
+				sandboxTemplateDrive(environmentId, buildId, region),
+			).finally(() => restart(stopped));
+			if (!fork) {
+				throw userError({
+					code: "CONFLICT",
+					message: "The workspace started while it was being saved. Try again.",
+					i18nKey: "serverError.environment.workspaceStartedDuringPromote",
 				});
-				copy = {
-					...fork,
-					sourceRef: fork.templateDrive,
-					goldenRef: null,
-					stopped: null,
-				};
-			} else {
-				const golden = await promoteSandboxToEnvironment({
-					sourceSandbox: workspace.providerSandboxId,
-					goldenName,
-					organizationId: workspace.organizationId,
-					environmentId,
-				});
-				copy = {
-					...golden,
-					sourceRef: goldenName,
-					goldenRef: goldenName,
-					templateDrive: null,
-				};
 			}
+			await scrubTemplateDrive({
+				box: templateBoxName(buildId),
+				...fork,
+				organizationId: workspace.organizationId,
+				environmentId,
+				buildId,
+			}).catch(async (error: unknown) => {
+				await deleteOwnDrive(fork.templateDrive);
+				throw error;
+			});
 			const primaryRepositoryId = checkouts[0]?.repository.id ?? null;
 			const fromGolden = {
 				provider: workspace.provider,
 				sourceKind: "fork" as const,
-				sourceRef: copy.sourceRef,
-				region: copy.region,
+				sourceRef: fork.templateDrive,
+				region: fork.region,
 				bundleSha: await currentBundleSha(),
 				primaryRepositoryId,
 				version: DRIVE_VERSION,
@@ -826,23 +801,18 @@ export const environmentRouter = {
 						replaced,
 						repositoryIds: checkouts.map((entry) => entry.repository.id),
 						primaryRepositoryId,
-						goldenRef: copy.goldenRef,
-						templateDrive: copy.templateDrive,
+						goldenRef: null,
+						templateDrive: fork.templateDrive,
 					});
 					return saved;
 				})
 				.catch(async (error: unknown) => {
-					const unused = copy.templateDrive ?? goldenName;
-					await (copy.templateDrive
-						? deleteOwnDrive(copy.templateDrive)
-						: deleteSandbox(goldenName, { madeByCaller: true })
-					).catch((cleanup: unknown) =>
+					await deleteOwnDrive(fork.templateDrive).catch((cleanup: unknown) =>
 						console.error(
-							`[environment/promote] could not delete unused ${unused}`,
+							`[environment/promote] could not delete unused ${fork.templateDrive}`,
 							cleanup,
 						),
 					);
-					await restart(copy.stopped);
 					throw error;
 				});
 			if (target) {
@@ -853,7 +823,6 @@ export const environmentRouter = {
 					),
 				);
 			}
-			await restart(copy.stopped);
 			return row;
 		}),
 

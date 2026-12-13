@@ -21711,6 +21711,9 @@ msgstr "連線已被關閉"
 msgid "The connection was lost."
 msgstr "連線已中斷。"
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "目前的建置沒有可作為基礎的範本；請還原較早的建置，然後重新建置"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "目前提示詞會被所選版本替換。歷史中會新增一條「已恢復」記錄，方便你復原。"
 
@@ -22063,6 +22066,9 @@ msgstr "團隊"
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "該團隊邀請已過期或不存在。請向團隊擁有者索取新連結，或檢查URL是否輸入正確。"
 
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "無法建立供新工作區使用的範本；已保留目前的建置"
+
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "標題會顯示在此頁面列出的所有位置以及連結預覽中。"
 
@@ -22316,6 +22322,9 @@ msgstr "此環境沒有儲存庫。請先在設定中建立包含儲存庫的環
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "此環境開啟的是 {environmentRepository}，而不是 {repository}"
+
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "此環境目前的建置沒有供新工作區使用的範本。請在環境歷程中還原較早的建置，然後重新啟動工作區"
 
 msgid "this file"
 msgstr "該檔案"
@@ -22641,6 +22650,9 @@ msgstr "此工作區在本期沒有用量。"
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "此工作區不在本應用程式可存取的主機上。"
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "此工作區使用舊的儲存配置保存檔案，因此無法儲存為環境。請啟動新的工作區，改為儲存該工作區"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "此工作區可能已被移除，或者你不再擁有它的存取權限。"

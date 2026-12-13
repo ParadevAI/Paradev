@@ -21711,6 +21711,9 @@ msgstr "연결이 닫혔습니다"
 msgid "The connection was lost."
 msgstr "연결이 끊어졌습니다."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "현재 빌드에는 빌드의 기반이 될 템플릿이 없습니다. 이전 빌드를 복원한 다음 다시 빌드하세요"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "현재 프롬프트가 선택한 버전으로 교체됩니다. 기록에 \"복원됨\" 항목이 새로 추가되므로 되돌릴 수 있습니다."
 
@@ -22063,6 +22066,9 @@ msgstr "팀"
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "팀 초대가 만료되었거나 존재하지 않습니다. 팀 소유자에게 새 링크를 요청하거나 URL이 올바르게 입력되었는지 확인하세요."
 
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "새 워크스페이스용 템플릿을 만들 수 없었습니다. 현재 빌드는 그대로 유지되었습니다"
+
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "제목은 이 페이지가 표시되는 모든 곳과 링크 미리보기에 나타납니다."
 
@@ -22316,6 +22322,9 @@ msgstr "이 환경에는 저장소가 없습니다. 설정에서 저장소가 �
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "이 환경은 {repository}이(가) 아니라 {environmentRepository}을(를) 엽니다"
+
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "이 환경의 현재 빌드에는 새 워크스페이스용 템플릿이 없습니다. 환경 기록에서 이전 빌드를 복원한 다음 워크스페이스를 다시 시작하세요"
 
 msgid "this file"
 msgstr "이 파일"
@@ -22641,6 +22650,9 @@ msgstr "이 워크스페이스는 이번 기간에 사용량이 없습니다."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "이 워크스페이스는 이 앱이 연결할 수 있는 호스트에 없습니다."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "이 워크스페이스는 파일을 이전 저장소 구조로 보관하므로 환경으로 저장할 수 없습니다. 새 워크스페이스를 시작하고 그 워크스페이스를 저장하세요"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "이 워크스페이스가 제거되었거나 더 이상 접근 권한이 없을 수 있습니다."

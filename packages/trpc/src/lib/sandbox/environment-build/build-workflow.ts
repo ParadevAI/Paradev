@@ -126,6 +126,9 @@ export async function environmentBuildWorkflow(
 		if (begun === null) return "skipped";
 		const { sourceRef } = begun;
 		templateDrive = begun.templateDrive;
+		if (begun.templateRequired && !templateDrive) {
+			throw new BuildStop(BUILD_ERRORS.noTemplateToBuildOn);
+		}
 		if (templateDrive) {
 			template = Promise.race([
 				buildTemplate(templateDrive, begun.templateFrom),
@@ -147,8 +150,12 @@ export async function environmentBuildWorkflow(
 				() => {},
 			);
 		}
-		const kept = sealed === true ? templateDrive : null;
-		if (!(await activateBuild(buildId, sourceRef, kept))) {
+		if (templateDrive && sealed !== true) {
+			throw new BuildStop(
+				sealed === null ? BUILD_LIMIT_MESSAGE : BUILD_ERRORS.templateFailed,
+			);
+		}
+		if (!(await activateBuild(buildId, sourceRef, templateDrive))) {
 			throw new BuildStop(BUILD_ERRORS.environmentChanged);
 		}
 	} catch (error) {

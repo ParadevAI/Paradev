@@ -21711,6 +21711,9 @@ msgstr "Die Verbindung wurde geschlossen"
 msgid "The connection was lost."
 msgstr "Die Verbindung wurde unterbrochen."
 
+msgid "The current build has no template to build on; restore an earlier build, then build again"
+msgstr "Der aktuelle Build hat keine Vorlage, auf der aufgebaut werden kann; stelle einen früheren Build wieder her und baue dann erneut"
+
 msgid "The current prompt will be replaced with the selected version. A new \"Restored\" entry will be added to history so you can undo this."
 msgstr "Der aktuelle Prompt wird durch die ausgewählte Version ersetzt. Im Verlauf wird ein neuer Eintrag \"Wiederhergestellt\" angelegt, damit du das rückgängig machen kannst."
 
@@ -22063,6 +22066,9 @@ msgstr "Das Team"
 msgid "The team invitation has either expired or doesn't exist. Request a new link from the team owner or check the URL to make sure it is entered correctly."
 msgstr "Die Team-Einladung ist abgelaufen oder existiert nicht. Bitte den Team-Eigentümer um einen neuen Link oder prüfe, ob die URL korrekt eingegeben ist."
 
+msgid "The template for new workspaces could not be made; the current build was kept"
+msgstr "Die Vorlage für neue Arbeitsbereiche konnte nicht erstellt werden; der aktuelle Build wurde beibehalten"
+
 msgid "The title shows everywhere this page is listed and in its link preview."
 msgstr "Der Titel erscheint überall dort, wo diese Seite aufgeführt ist, und in ihrer Linkvorschau."
 
@@ -22316,6 +22322,9 @@ msgstr "Diese Umgebung hat keine Repositories. Erstelle in den Einstellungen ein
 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Diese Umgebung öffnet {environmentRepository}, nicht {repository}"
+
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "Der aktuelle Build dieser Umgebung hat keine Vorlage für neue Arbeitsbereiche. Stelle einen früheren Build im Verlauf der Umgebung wieder her und starte den Arbeitsbereich dann erneut"
 
 msgid "this file"
 msgstr "diese Datei"
@@ -22641,6 +22650,9 @@ msgstr "Dieser Arbeitsbereich hat in diesem Zeitraum keine Nutzung."
 
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Dieser Workspace liegt auf keinem Host, den diese App erreichen kann."
+
+msgid "This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead"
+msgstr "Dieser Arbeitsbereich speichert seine Dateien im alten Speicherlayout und kann daher nicht als Umgebung gespeichert werden. Starte einen neuen Arbeitsbereich und speichere stattdessen diesen"
 
 msgid "This workspace may have been removed, or you no longer have access to it."
 msgstr "Dieser Arbeitsbereich wurde möglicherweise entfernt, oder du hast keinen Zugriff mehr darauf."
