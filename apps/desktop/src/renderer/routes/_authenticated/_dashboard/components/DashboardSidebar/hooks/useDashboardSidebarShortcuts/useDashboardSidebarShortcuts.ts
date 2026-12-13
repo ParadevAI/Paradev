@@ -63,6 +63,8 @@ interface UseDashboardSidebarShortcutsOptions {
 	 * only rewrite the persisted collapse state behind the user's back.
 	 */
 	revealCollapsed?: boolean;
+	/** The count order, when it is not the projects then the sessions. */
+	orderedWorkspaces?: DashboardSidebarWorkspace[];
 }
 
 export function useDashboardSidebarShortcuts(
@@ -72,6 +74,7 @@ export function useDashboardSidebarShortcuts(
 	{
 		revealCollapsed = true,
 		pinnedWorkspaces = [],
+		orderedWorkspaces,
 	}: UseDashboardSidebarShortcutsOptions = {},
 ) {
 	const router = useRouter();
@@ -79,15 +82,18 @@ export function useDashboardSidebarShortcuts(
 	const deletingIds = useDeletingWorkspacesStore((state) => state.deletingIds);
 	const flattenedWorkspaces = useMemo(
 		() =>
-			[
-				...groups.flatMap((project) =>
-					getProjectChildrenWorkspaces(project.children),
-				),
-				...sessionWorkspaces,
+			(
+				orderedWorkspaces ?? [
+					...groups.flatMap((project) =>
+						getProjectChildrenWorkspaces(project.children),
+					),
+					...sessionWorkspaces,
+				]
+			)
 				// A destroy in flight keeps its row until the archive commit —
 				// don't hand shortcuts a workspace that is about to vanish.
-			].filter((workspace) => !deletingIds.has(workspace.id)),
-		[groups, sessionWorkspaces, deletingIds],
+				.filter((workspace) => !deletingIds.has(workspace.id)),
+		[orderedWorkspaces, groups, sessionWorkspaces, deletingIds],
 	);
 	const workspaceShortcutLabels =
 		useStableWorkspaceShortcutLabels(flattenedWorkspaces);

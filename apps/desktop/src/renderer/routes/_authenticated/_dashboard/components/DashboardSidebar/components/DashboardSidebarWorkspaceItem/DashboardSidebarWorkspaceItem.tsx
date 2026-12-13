@@ -23,6 +23,8 @@ import type {
 	DashboardSidebarWorkspace,
 	DashboardSidebarWorkspaceIndentation,
 } from "../../types";
+import { workspaceItemKey } from "../../utils/customLanes";
+import { CustomLaneMenuSub } from "../CustomLaneMenuSub";
 import { DashboardSidebarCollapsedWorkspaceButton } from "./components/DashboardSidebarCollapsedWorkspaceButton";
 import { DashboardSidebarExpandedWorkspaceRow } from "./components/DashboardSidebarExpandedWorkspaceRow";
 import {
@@ -92,6 +94,18 @@ export function DashboardSidebarWorkspaceItem({
 			onOpenChange={setCheckpointOpen}
 		/>
 	) : null;
+	const customLaneItems = (
+		<CustomLaneMenuSub
+			itemKeys={[workspaceItemKey(id)]}
+			homeLane={
+				workspace.isPinned
+					? "pinned"
+					: projectId === null
+						? "sessions"
+						: "workspaces"
+			}
+		/>
+	);
 	const moveDirections = useWorkspaceMoveDirections(workspace.hostId);
 	const move =
 		moveDirections.length > 0
@@ -315,6 +329,7 @@ export function DashboardSidebarWorkspaceItem({
 							onRename={startRename}
 							onDelete={requestDelete}
 							renderEnvironmentItems={renderEnvironmentItems}
+							customLaneItems={customLaneItems}
 							onToggleUnread={handleToggleUnread}
 							onClearStatus={handleClearStatus}
 						>
@@ -408,6 +423,7 @@ export function DashboardSidebarWorkspaceItem({
 						onRename={startRename}
 						onDelete={requestDelete}
 						renderEnvironmentItems={renderEnvironmentItems}
+						customLaneItems={customLaneItems}
 						onToggleUnread={handleToggleUnread}
 						onClearStatus={handleClearStatus}
 					>

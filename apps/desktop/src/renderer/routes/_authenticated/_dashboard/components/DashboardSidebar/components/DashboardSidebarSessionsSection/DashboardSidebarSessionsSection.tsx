@@ -14,6 +14,7 @@ import { DashboardSidebarExpandedProjectContent } from "../DashboardSidebarProje
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
 import { SidebarDropZone } from "../SidebarDropZone";
+import { SessionsHeaderMenu } from "./components/SessionsHeaderMenu";
 
 interface DashboardSidebarSessionsSectionProps {
 	/** Every session in render order; only the collapsed rail reads it. */
@@ -83,6 +84,7 @@ export function DashboardSidebarSessionsSection({
 				})}
 				section="sessions"
 			>
+				<SessionsHeaderMenu />
 				<Tooltip delayDuration={700}>
 					<TooltipTrigger asChild>
 						<button

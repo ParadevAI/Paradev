@@ -8278,17 +8278,20 @@ msgstr "Pilotez vos espaces de travail, vos agents et vos sessions par programma
 msgid "Drop files to attach"
 msgstr "Déposez des fichiers pour les joindre"
 
+msgid "Drop here"
+msgstr "Déposer ici"
+
 msgid "Drop into {label}"
 msgstr "Déposer dans {label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Déposer ici des projets, des espaces de travail ou des sessions"
 
 msgid "Drop to attach"
 msgstr "Déposer pour joindre"
 
 msgid "Drop to import"
 msgstr "Déposer pour importer"
-
-msgid "Drop to pin"
-msgstr "Déposer pour épingler"
 
 msgid "Drop to unpin"
 msgstr "Déposer pour désépingler"
@@ -10313,9 +10316,6 @@ msgstr "Nom du groupe"
 msgid "Group new branches under a folder."
 msgstr "Regroupez les nouvelles branches dans un dossier."
 
-msgid "Group projects however you like"
-msgstr "Regroupez les projets comme vous le souhaitez"
-
 msgid "Grouping"
 msgstr "Regroupement"
 
@@ -10499,6 +10499,9 @@ msgstr "historique"
 
 msgid "History"
 msgstr "Historique"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Contient des projets, des espaces de travail et des sessions"
 
 msgid "Home"
 msgstr "Accueil"
@@ -12598,6 +12601,9 @@ msgstr "Manuel"
 
 msgid "Manual order"
 msgstr "Ordre manuel"
+
+msgid "Mark all as read"
+msgstr "Tout marquer comme lu"
 
 msgid "Mark as not viewed"
 msgstr "Marquer comme non consulté"
@@ -15361,8 +15367,8 @@ msgstr "Facultatif. Nous aide à savoir ce qui fonctionne."
 msgid "Options"
 msgstr "Options"
 
-msgid "Options for {groupName}"
-msgstr "Options de {groupName}"
+msgid "Options for {laneName}"
+msgstr "Options de {laneName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "ou collez le contenu d’un .env dans le champ Clé"
@@ -17561,8 +17567,8 @@ msgstr "Retirer la pièce jointe"
 msgid "Remove filter"
 msgstr "Retirer le filtre"
 
-msgid "Remove from {currentGroupName}"
-msgstr "Retirer de {currentGroupName}"
+msgid "Remove from {currentLaneName}"
+msgstr "Retirer de {currentLaneName}"
 
 msgid "Remove from favorites"
 msgstr "Retirer des favoris"
@@ -19550,6 +19556,9 @@ msgstr "Sessions"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Sessions · top {0} par coût"
+
+msgid "Sessions options"
+msgstr "Options des sessions"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

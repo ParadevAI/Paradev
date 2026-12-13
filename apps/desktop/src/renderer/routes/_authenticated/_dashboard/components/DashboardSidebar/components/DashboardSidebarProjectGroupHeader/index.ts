@@ -1,1 +1,0 @@
-export { DashboardSidebarProjectGroupHeader } from "./DashboardSidebarProjectGroupHeader";

@@ -1,6 +1,9 @@
 import { useLingui } from "@lingui/react/macro";
 import { LuGripVertical } from "react-icons/lu";
-import type { SidebarLaneKey } from "renderer/stores/sidebar-lane-order";
+import type {
+	SidebarBuiltinLaneKey,
+	SidebarLaneKey,
+} from "renderer/stores/sidebar-lane-order";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
 import type {
 	DashboardSidebarSection,
@@ -9,7 +12,7 @@ import type {
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
 
 type ActiveItem =
-	| { type: "lane"; lane: SidebarLaneKey }
+	| { type: "lane"; lane: SidebarLaneKey; customName: string | null }
 	| { type: "workspace"; workspace: DashboardSidebarWorkspace; count: number }
 	| { type: "section"; section: DashboardSidebarSection };
 
@@ -27,14 +30,17 @@ export function SidebarDragOverlay({
 	if (!activeItem) return null;
 
 	if (activeItem.type === "lane") {
-		const labels: Record<SidebarLaneKey, string> = {
+		const labels: Record<SidebarBuiltinLaneKey, string> = {
 			pinned: t({ message: "Pinned" }),
 			workspaces: t({ message: "Projects" }),
 			sessions: t({ message: "Sessions" }),
 		};
 		return (
 			<div className="flex h-7 w-full items-center pl-4 pr-2 text-[10px] font-semibold uppercase tracking-[0.075em] text-muted-foreground">
-				<span className="min-w-0 truncate">{labels[activeItem.lane]}</span>
+				<span className="min-w-0 truncate">
+					{activeItem.customName ??
+						labels[activeItem.lane as SidebarBuiltinLaneKey]}
+				</span>
 			</div>
 		);
 	}

@@ -8278,17 +8278,20 @@ msgstr "スクリプト、CI、自作ツールから、ワークスペース、�
 msgid "Drop files to attach"
 msgstr "ファイルをドロップして添付"
 
+msgid "Drop here"
+msgstr "ここにドロップ"
+
 msgid "Drop into {label}"
 msgstr "{label}にドロップ"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "プロジェクト、ワークスペース、セッションをここにドロップ"
 
 msgid "Drop to attach"
 msgstr "ドロップして添付"
 
 msgid "Drop to import"
 msgstr "ドロップしてインポート"
-
-msgid "Drop to pin"
-msgstr "ドロップしてピン留め"
 
 msgid "Drop to unpin"
 msgstr "ドロップしてピン留めを解除"
@@ -10313,9 +10316,6 @@ msgstr "グループ名"
 msgid "Group new branches under a folder."
 msgstr "新しいブランチをフォルダにまとめます。"
 
-msgid "Group projects however you like"
-msgstr "プロジェクトを自由にグループ化できます"
-
 msgid "Grouping"
 msgstr "グループ化"
 
@@ -10499,6 +10499,9 @@ msgstr "履歴"
 
 msgid "History"
 msgstr "履歴"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "プロジェクト、ワークスペース、セッションをまとめます"
 
 msgid "Home"
 msgstr "ホーム"
@@ -12598,6 +12601,9 @@ msgstr "手作業"
 
 msgid "Manual order"
 msgstr "手動順"
+
+msgid "Mark all as read"
+msgstr "すべて既読にする"
 
 msgid "Mark as not viewed"
 msgstr "未確認にする"
@@ -15361,8 +15367,8 @@ msgstr "任意。効果的な施策を知るのに役立ちます。"
 msgid "Options"
 msgstr "オプション"
 
-msgid "Options for {groupName}"
-msgstr "{groupName} のオプション"
+msgid "Options for {laneName}"
+msgstr "{laneName} のオプション"
 
 msgid "or paste .env contents in Key input"
 msgstr "または .env の内容をキー欄に貼り付け"
@@ -17561,8 +17567,8 @@ msgstr "添付ファイルを削除"
 msgid "Remove filter"
 msgstr "フィルターを削除"
 
-msgid "Remove from {currentGroupName}"
-msgstr "{currentGroupName} から外す"
+msgid "Remove from {currentLaneName}"
+msgstr "{currentLaneName} から外す"
 
 msgid "Remove from favorites"
 msgstr "お気に入りから削除"
@@ -19550,6 +19556,9 @@ msgstr "セッション"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "セッション · コスト上位{0}件"
+
+msgid "Sessions options"
+msgstr "セッションのオプション"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

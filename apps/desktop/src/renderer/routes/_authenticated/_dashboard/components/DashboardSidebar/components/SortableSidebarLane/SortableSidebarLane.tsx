@@ -10,6 +10,7 @@ interface SortableSidebarLaneProps {
 	lane: SidebarLaneKey;
 	isLast: boolean;
 	isDragDisabled: boolean;
+	onMove: (lane: SidebarLaneKey, direction: -1 | 1) => void;
 	children: ReactNode;
 }
 
@@ -17,6 +18,7 @@ export function SortableSidebarLane({
 	lane,
 	isLast,
 	isDragDisabled,
+	onMove,
 	children,
 }: SortableSidebarLaneProps) {
 	const { listeners, setNodeRef, transform, transition, isDragging } =
@@ -24,8 +26,12 @@ export function SortableSidebarLane({
 	const dragHandle = useMemo(() => {
 		// Enter and Space on the header already toggle the lane.
 		const { onKeyDown: _onKeyDown, ...pointerListeners } = listeners ?? {};
-		return { listeners: pointerListeners, isBlocked: isDragDisabled };
-	}, [listeners, isDragDisabled]);
+		return {
+			listeners: pointerListeners,
+			isBlocked: isDragDisabled,
+			move: (direction: -1 | 1) => onMove(lane, direction),
+		};
+	}, [listeners, isDragDisabled, onMove, lane]);
 
 	return (
 		<div

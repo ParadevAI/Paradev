@@ -2,7 +2,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import {
 	DEFAULT_V2_USER_PREFERENCES,
-	type SidebarProjectGroup,
+	type StoredSidebarCustomLane,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import { HostWorkspacesContext } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -10,9 +10,8 @@ import { TagFolderWorkspacesContext } from "renderer/routes/_authenticated/provi
 import { DashboardSidebarHoverCardOverlay } from "../../components/DashboardSidebarHoverCardOverlay";
 import { DashboardSidebarSectionRenameProvider } from "../../components/DashboardSidebarSectionRenameContext";
 import { DashboardSidebarActionsProvider } from "../../providers/DashboardSidebarActionsProvider";
-import { DashboardSidebarDndProvider } from "../../providers/DashboardSidebarDndProvider";
+import { DashboardSidebarCustomLanesProvider } from "../../providers/DashboardSidebarCustomLanesProvider";
 import { DashboardSidebarHoverProvider } from "../../providers/DashboardSidebarHoverProvider";
-import { DashboardSidebarProjectGroupsProvider } from "../../providers/DashboardSidebarProjectGroupsProvider";
 import { DashboardSidebarSelectionProvider } from "../../providers/DashboardSidebarSelectionProvider";
 import {
 	DashboardSidebarWorkspaceStatusProvider,
@@ -26,6 +25,10 @@ import type {
 import { collectSelectableWorkspaceIds } from "../../utils/collectSelectableWorkspaceIds";
 import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
 import { SidebarStoryRouter } from "../fixtures/SidebarStoryRouter";
+import {
+	type SidebarStoryLaneContents,
+	SidebarStoryLanes,
+} from "./components/SidebarStoryLanes";
 
 type AgentStatus = SidebarStatusWorkspaceRef["reportedStatus"];
 
@@ -63,17 +66,16 @@ interface SidebarStoryFrameProps {
 	projects?: DashboardSidebarProject[];
 	pinnedWorkspaces?: DashboardSidebarPinnedWorkspace[];
 	sessionChildren?: DashboardSidebarProjectChild[];
-	projectGroups?: SidebarProjectGroup[];
+	customLanes?: StoredSidebarCustomLane[];
+	filterQuery?: string;
 	activeWorkspaceId?: string | null;
 	/** What the agent of a workspace reports, by workspace id. */
 	agentStatuses?: Record<string, AgentStatus>;
 	isSidebarCollapsed?: boolean;
 	isDragDisabled?: boolean;
-	onReorderProjects?: (
-		projectIds: string[],
-		moved: { projectId: string; groupId: string | null },
-	) => void;
-	children: ReactNode;
+	onReorderProjects?: (projectIds: string[]) => void;
+	/** A function gets the rows of each lane, split as the app splits them. */
+	children: ReactNode | ((contents: SidebarStoryLaneContents) => ReactNode);
 }
 
 /** The contexts the sidebar reads in the app, filled from fixture data. */
@@ -81,7 +83,8 @@ export function SidebarStoryFrame({
 	projects = [],
 	pinnedWorkspaces = [],
 	sessionChildren = [],
-	projectGroups = [],
+	customLanes = [],
+	filterQuery = "",
 	activeWorkspaceId = null,
 	agentStatuses = {},
 	isSidebarCollapsed = false,
@@ -91,11 +94,11 @@ export function SidebarStoryFrame({
 }: SidebarStoryFrameProps) {
 	const collections = useCollections();
 	useState(() => {
-		if (projectGroups.length === 0) return;
+		if (customLanes.length === 0) return;
 		if (collections.userPreferences.has(DEFAULT_V2_USER_PREFERENCES.id)) return;
 		collections.userPreferences.insert({
 			...DEFAULT_V2_USER_PREFERENCES,
-			sidebarProjectGroups: projectGroups,
+			sidebarProjectGroups: customLanes,
 		});
 	});
 	const statusWorkspaces = useMemo<SidebarStatusWorkspaceRef[]>(() => {
@@ -136,7 +139,7 @@ export function SidebarStoryFrame({
 				<HostWorkspacesContext.Provider value={HOST_WORKSPACES}>
 					<TagFolderWorkspacesContext.Provider value={TAG_FOLDER_WORKSPACES}>
 						<DashboardSidebarActionsProvider>
-							<DashboardSidebarProjectGroupsProvider>
+							<DashboardSidebarCustomLanesProvider>
 								<DashboardSidebarSelectionProvider
 									availableWorkspaceIds={selectableWorkspaceIds}
 									activeWorkspaceId={activeWorkspaceId}
@@ -148,24 +151,23 @@ export function SidebarStoryFrame({
 												activeWorkspaceId={activeWorkspaceId}
 											>
 												<DashboardSidebarHoverCardOverlay>
-													<DashboardSidebarDndProvider
+													<SidebarStoryLanes
 														projects={projects}
 														pinnedWorkspaces={pinnedWorkspaces}
 														sessionChildren={sessionChildren}
+														filterQuery={filterQuery}
 														isSidebarCollapsed={isSidebarCollapsed}
-														workspaceShortcutLabels={new Map()}
+														isDragDisabled={isDragDisabled}
 														onReorderProjects={onReorderProjects}
-														isProjectDragDisabled={isDragDisabled}
-														isChildDragDisabled={isDragDisabled}
 													>
 														{children}
-													</DashboardSidebarDndProvider>
+													</SidebarStoryLanes>
 												</DashboardSidebarHoverCardOverlay>
 											</DashboardSidebarWorkspaceStatusProvider>
 										</DashboardSidebarHoverProvider>
 									</DashboardSidebarSectionRenameProvider>
 								</DashboardSidebarSelectionProvider>
-							</DashboardSidebarProjectGroupsProvider>
+							</DashboardSidebarCustomLanesProvider>
 						</DashboardSidebarActionsProvider>
 					</TagFolderWorkspacesContext.Provider>
 				</HostWorkspacesContext.Provider>

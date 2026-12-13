@@ -8278,17 +8278,20 @@ msgstr "Stuur werkruimtes, agents en sessies programmatisch aan vanuit scripts, 
 msgid "Drop files to attach"
 msgstr "Sleep bestanden hierheen om bij te voegen"
 
+msgid "Drop here"
+msgstr "Hier neerzetten"
+
 msgid "Drop into {label}"
 msgstr "Neerzetten in {label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Zet projecten, werkruimtes of sessies hier neer"
 
 msgid "Drop to attach"
 msgstr "Sleep hier om bij te voegen"
 
 msgid "Drop to import"
 msgstr "Sleep hierheen om te importeren"
-
-msgid "Drop to pin"
-msgstr "Sleep hierheen om vast te zetten"
 
 msgid "Drop to unpin"
 msgstr "Sleep hierheen om los te maken"
@@ -10313,9 +10316,6 @@ msgstr "Groepsnaam"
 msgid "Group new branches under a folder."
 msgstr "Groepeer nieuwe branches onder een map."
 
-msgid "Group projects however you like"
-msgstr "Groepeer projecten zoals je wilt"
-
 msgid "Grouping"
 msgstr "Groepering"
 
@@ -10499,6 +10499,9 @@ msgstr "geschiedenis"
 
 msgid "History"
 msgstr "Geschiedenis"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Bevat projecten, werkruimtes en sessies"
 
 msgid "Home"
 msgstr "Home"
@@ -12598,6 +12601,9 @@ msgstr "Handmatig"
 
 msgid "Manual order"
 msgstr "Handmatige volgorde"
+
+msgid "Mark all as read"
+msgstr "Alles markeren als gelezen"
 
 msgid "Mark as not viewed"
 msgstr "Markeren als niet bekeken"
@@ -15361,8 +15367,8 @@ msgstr "Optioneel. Helpt ons te zien wat werkt."
 msgid "Options"
 msgstr "Opties"
 
-msgid "Options for {groupName}"
-msgstr "Opties voor {groupName}"
+msgid "Options for {laneName}"
+msgstr "Opties voor {laneName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "of plak de inhoud van een .env in het veld Sleutel"
@@ -17561,8 +17567,8 @@ msgstr "Bijlage verwijderen"
 msgid "Remove filter"
 msgstr "Filter verwijderen"
 
-msgid "Remove from {currentGroupName}"
-msgstr "Verwijderen uit {currentGroupName}"
+msgid "Remove from {currentLaneName}"
+msgstr "Verwijderen uit {currentLaneName}"
 
 msgid "Remove from favorites"
 msgstr "Verwijderen uit favorieten"
@@ -19550,6 +19556,9 @@ msgstr "Sessies"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Sessies · top {0} op kosten"
+
+msgid "Sessions options"
+msgstr "Opties voor sessies"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

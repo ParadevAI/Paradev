@@ -8278,17 +8278,20 @@ msgstr "스크립트, CI, 자체 도구에서 워크스페이스, 에이전트, 
 msgid "Drop files to attach"
 msgstr "파일을 놓으면 첨부됩니다"
 
+msgid "Drop here"
+msgstr "여기에 놓기"
+
 msgid "Drop into {label}"
 msgstr "{label}에 놓기"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "프로젝트, 워크스페이스 또는 세션을 여기에 놓기"
 
 msgid "Drop to attach"
 msgstr "여기에 놓으면 첨부됩니다"
 
 msgid "Drop to import"
 msgstr "놓아서 가져오기"
-
-msgid "Drop to pin"
-msgstr "놓아서 고정"
 
 msgid "Drop to unpin"
 msgstr "놓아서 고정 해제"
@@ -10313,9 +10316,6 @@ msgstr "그룹 이름"
 msgid "Group new branches under a folder."
 msgstr "새 브랜치를 폴더 아래로 묶습니다."
 
-msgid "Group projects however you like"
-msgstr "프로젝트를 원하는 대로 묶으세요"
-
 msgid "Grouping"
 msgstr "그룹화"
 
@@ -10499,6 +10499,9 @@ msgstr "기록"
 
 msgid "History"
 msgstr "기록"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "프로젝트, 워크스페이스, 세션을 담습니다"
 
 msgid "Home"
 msgstr "홈"
@@ -12598,6 +12601,9 @@ msgstr "수동"
 
 msgid "Manual order"
 msgstr "수동 정렬"
+
+msgid "Mark all as read"
+msgstr "모두 읽음으로 표시"
 
 msgid "Mark as not viewed"
 msgstr "확인 안 함으로 표시"
@@ -15361,8 +15367,8 @@ msgstr "선택 사항입니다. 무엇이 효과적인지 파악하는 데 도�
 msgid "Options"
 msgstr "옵션"
 
-msgid "Options for {groupName}"
-msgstr "{groupName} 옵션"
+msgid "Options for {laneName}"
+msgstr "{laneName} 옵션"
 
 msgid "or paste .env contents in Key input"
 msgstr "또는 .env 내용을 키 입력란에 붙여 넣기"
@@ -17561,8 +17567,8 @@ msgstr "첨부 파일 제거"
 msgid "Remove filter"
 msgstr "필터 제거"
 
-msgid "Remove from {currentGroupName}"
-msgstr "{currentGroupName}에서 제거"
+msgid "Remove from {currentLaneName}"
+msgstr "{currentLaneName}에서 제거"
 
 msgid "Remove from favorites"
 msgstr "즐겨찾기에서 제거"
@@ -19550,6 +19556,9 @@ msgstr "세션"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "세션 · 비용 상위 {0}개"
+
+msgid "Sessions options"
+msgstr "세션 옵션"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

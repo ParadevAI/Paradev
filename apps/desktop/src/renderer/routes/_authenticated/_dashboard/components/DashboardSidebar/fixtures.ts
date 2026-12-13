@@ -1,4 +1,4 @@
-import type { SidebarProjectGroup } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
+import type { StoredSidebarCustomLane } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import type {
 	DashboardSidebarHiddenProject,
 	DashboardSidebarPinnedWorkspace,
@@ -91,7 +91,6 @@ function storyProject(
 		createdAt: CREATED_AT,
 		updatedAt: UPDATED_AT,
 		isCollapsed: false,
-		groupId: null,
 		...overrides,
 	};
 }
@@ -300,16 +299,24 @@ export const SESSION_CHILDREN_WITH_FOLDER: DashboardSidebarProjectChild[] = [
 	},
 ];
 
-export const PROJECT_GROUPS: SidebarProjectGroup[] = [
-	{ id: "group-client-work", name: "Client work", isCollapsed: false },
-	{ id: "group-internal-tools", name: "Internal tools", isCollapsed: true },
-	{ id: "group-archive", name: "Archive", isCollapsed: false },
-];
-
-export const GROUPED_PROJECTS: DashboardSidebarProject[] = [
-	{ ...DOCS_PROJECT, groupId: "group-client-work" },
-	{ ...MOBILE_PROJECT, groupId: "group-internal-tools" },
-	BILLING_PROJECT,
+export const CUSTOM_LANES: StoredSidebarCustomLane[] = [
+	{
+		id: "lane-client-work",
+		name: "Client work",
+		isCollapsed: false,
+		itemKeys: [
+			`project:${DOCS_PROJECT.id}`,
+			`workspace:${TAX_ROUNDING.id}`,
+			`workspace:${SESSIONS[1].id}`,
+		],
+	},
+	{
+		id: "lane-internal-tools",
+		name: "Internal tools",
+		isCollapsed: true,
+		itemKeys: [`project:${MOBILE_PROJECT.id}`],
+	},
+	{ id: "lane-archive", name: "Archive", isCollapsed: false, itemKeys: [] },
 ];
 
 export const HIDDEN_PROJECTS: DashboardSidebarHiddenProject[] = [

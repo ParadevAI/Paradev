@@ -8,9 +8,9 @@ import {
 	type FolderTierMap,
 	type LinkAction,
 	type LinkTierMap,
-	type SidebarProjectGroup,
 	type SidebarProjectHostFilter,
 	type SidebarProjectSortMode,
+	type StoredSidebarCustomLane,
 	type UserPreferencesRow,
 	V2_USER_PREFERENCES_ID,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
@@ -37,7 +37,7 @@ export interface UserPreferencesApi {
 	setBuiltinPresetHidden: (presetId: string, hidden: boolean) => void;
 	/** Hide/show a tag folder in one project without touching anyone's tags. */
 	setTagFolderHidden: (projectId: string, tag: string, hidden: boolean) => void;
-	setSidebarProjectGroups: (next: SidebarProjectGroup[]) => void;
+	setSidebarCustomLanes: (next: StoredSidebarCustomLane[]) => void;
 }
 
 export function useUserPreferences(): UserPreferencesApi {
@@ -370,8 +370,8 @@ export function useUserPreferences(): UserPreferencesApi {
 		[collections],
 	);
 
-	const setSidebarProjectGroups = useCallback(
-		(next: SidebarProjectGroup[]) => {
+	const setSidebarCustomLanes = useCallback(
+		(next: StoredSidebarCustomLane[]) => {
 			const existing = collections.userPreferences.get(V2_USER_PREFERENCES_ID);
 			if (!existing) {
 				collections.userPreferences.insert({
@@ -408,6 +408,6 @@ export function useUserPreferences(): UserPreferencesApi {
 		setSidebarProjectHostFilter,
 		setBuiltinPresetHidden,
 		setTagFolderHidden,
-		setSidebarProjectGroups,
+		setSidebarCustomLanes,
 	};
 }

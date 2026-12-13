@@ -4,11 +4,11 @@ import {
 } from "@dnd-kit/sortable";
 import { Trans, useLingui } from "@lingui/react/macro";
 import type {
-	SidebarProjectGroup,
 	SidebarProjectHostFilter,
 	SidebarProjectSortMode,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import type {
+	DashboardSidebarCustomLane as CustomLane,
 	DashboardSidebarHiddenProject,
 	DashboardSidebarPinnedWorkspace,
 	DashboardSidebarProject,
@@ -16,20 +16,21 @@ import type {
 	DashboardSidebarWorkspace,
 } from "../../types";
 import { DashboardSidebarBulkActions } from "../DashboardSidebarBulkActions";
+import { DashboardSidebarCustomLane } from "../DashboardSidebarCustomLane";
 import { DashboardSidebarHiddenProjects } from "../DashboardSidebarHiddenProjects";
 import { DashboardSidebarLaneBody } from "../DashboardSidebarLaneBody";
 import { DashboardSidebarLaneList } from "../DashboardSidebarLaneList";
-import { DashboardSidebarProjectGroupHeader } from "../DashboardSidebarProjectGroupHeader";
 import { DashboardSidebarSessionsSection } from "../DashboardSidebarSessionsSection";
-import { DashboardSidebarUngroupedDropTarget } from "../DashboardSidebarUngroupedDropTarget";
 import { DashboardSidebarWorkspacesHeader } from "../DashboardSidebarWorkspacesHeader";
 import { SortableProjectWrapper } from "../SortableProjectWrapper";
 
 interface DashboardSidebarLanesViewProps {
 	isCollapsed: boolean;
-	orderedGroups: DashboardSidebarProject[];
-	displayedGroups: DashboardSidebarProject[];
-	projectGroups: SidebarProjectGroup[];
+	/** Every project, for the actions of a multi-row selection. */
+	projects: DashboardSidebarProject[];
+	/** The projects of the Projects lane: those in no custom lane. */
+	unfiledProjects: DashboardSidebarProject[];
+	customLanes: CustomLane[];
 	displayedHiddenProjects: DashboardSidebarHiddenProject[];
 	displayedPinnedWorkspaces: DashboardSidebarPinnedWorkspace[];
 	displayedSessionWorkspaces: DashboardSidebarWorkspace[];
@@ -56,9 +57,9 @@ interface DashboardSidebarLanesViewProps {
 
 export function DashboardSidebarLanesView({
 	isCollapsed,
-	orderedGroups,
-	displayedGroups,
-	projectGroups,
+	projects,
+	unfiledProjects,
+	customLanes,
 	displayedHiddenProjects,
 	displayedPinnedWorkspaces,
 	displayedSessionWorkspaces,
@@ -84,84 +85,56 @@ export function DashboardSidebarLanesView({
 }: DashboardSidebarLanesViewProps) {
 	const { t } = useLingui();
 	const trimmedFilterQuery = projectFilterQuery.trim();
-	const ungroupedProjects = displayedGroups.filter(
-		(project) => project.groupId === null,
-	);
-	// One sortable list per section: rows of one list never shift across the
-	// header of another, and a drop still resolves against every project.
-	const renderProjectList = (projects: DashboardSidebarProject[]) => (
-		<SortableContext
-			items={projects.map((project) => project.id)}
-			strategy={verticalListSortingStrategy}
-		>
-			{projects.map((project) => (
-				<SortableProjectWrapper
-					key={project.id}
-					project={project}
-					isCollapsed={isCollapsed}
-					isDragDisabled={isProjectDragDisabled}
-					workspaceShortcutLabels={workspaceShortcutLabels}
-					onWorkspaceHover={onWorkspaceHover}
-					onToggleCollapse={onToggleProjectCollapsed}
-				/>
-			))}
-		</SortableContext>
-	);
-	const emptyProjectList = (
-		<div className="px-4 py-1 text-xs text-muted-foreground/70">
-			<Trans>No projects</Trans>
-		</div>
+	const renderCustomLane = (lane: CustomLane) => (
+		<DashboardSidebarCustomLane
+			lane={lane}
+			isSidebarCollapsed={isCollapsed}
+			isProjectDragDisabled={isProjectDragDisabled}
+			workspaceShortcutLabels={workspaceShortcutLabels}
+			onWorkspaceHover={onWorkspaceHover}
+			onToggleProjectCollapse={onToggleProjectCollapsed}
+		/>
 	);
 
 	const projectsLane = (
 		<>
 			{!isCollapsed && (
-				<DashboardSidebarLaneBody isCollapsed={false}>
-					{projectGroups.map((group) => {
-						const projects = displayedGroups.filter(
-							(project) => project.groupId === group.id,
-						);
-						if (isFilterActive && projects.length === 0) return null;
-						return (
-							<div key={group.id} className="mb-3">
-								<DashboardSidebarProjectGroupHeader group={group} />
-								<DashboardSidebarLaneBody isCollapsed={group.isCollapsed}>
-									{renderProjectList(projects)}
-									{projects.length === 0 && emptyProjectList}
-								</DashboardSidebarLaneBody>
-							</div>
-						);
-					})}
-				</DashboardSidebarLaneBody>
-			)}
-			{!isCollapsed && (
-				<DashboardSidebarBulkActions
-					projects={orderedGroups}
-					sessionChildren={sessionChildren}
-				>
-					<DashboardSidebarUngroupedDropTarget
-						disabled={projectGroups.length === 0}
-					>
-						<DashboardSidebarWorkspacesHeader
-							sortMode={sortMode}
-							onSortModeChange={onSortModeChange}
-							hostFilter={isHostFilterShown ? hostFilter : null}
-							onHostFilterChange={onHostFilterChange}
-							filterQuery={projectFilterQuery}
-							onFilterQueryChange={onProjectFilterQueryChange}
-						/>
-					</DashboardSidebarUngroupedDropTarget>
-				</DashboardSidebarBulkActions>
+				<DashboardSidebarWorkspacesHeader
+					sortMode={sortMode}
+					onSortModeChange={onSortModeChange}
+					hostFilter={isHostFilterShown ? hostFilter : null}
+					onHostFilterChange={onHostFilterChange}
+					filterQuery={projectFilterQuery}
+					onFilterQueryChange={onProjectFilterQueryChange}
+				/>
 			)}
 			<DashboardSidebarLaneBody
 				isCollapsed={!isCollapsed && workspacesListCollapsed}
 			>
-				{renderProjectList(isCollapsed ? displayedGroups : ungroupedProjects)}
+				<SortableContext
+					items={unfiledProjects.map((project) => project.id)}
+					strategy={verticalListSortingStrategy}
+				>
+					{unfiledProjects.map((project) => (
+						<SortableProjectWrapper
+							key={project.id}
+							project={project}
+							isCollapsed={isCollapsed}
+							isDragDisabled={isProjectDragDisabled}
+							workspaceShortcutLabels={workspaceShortcutLabels}
+							onWorkspaceHover={onWorkspaceHover}
+							onToggleCollapse={onToggleProjectCollapsed}
+						/>
+					))}
+				</SortableContext>
 				{!isCollapsed &&
 					!isFilterActive &&
-					projectGroups.length > 0 &&
-					ungroupedProjects.length === 0 &&
-					emptyProjectList}
+					customLanes.length > 0 &&
+					unfiledProjects.length === 0 && (
+						<div className="px-4 py-1 text-xs text-muted-foreground/70">
+							<Trans>No projects</Trans>
+						</div>
+					)}
 				{!isCollapsed && (
 					<DashboardSidebarHiddenProjects
 						projects={displayedHiddenProjects}
@@ -184,25 +157,35 @@ export function DashboardSidebarLanesView({
 	);
 
 	return (
-		<DashboardSidebarLaneList
-			isCollapsed={isCollapsed}
-			isDragDisabled={isFilterActive}
-			pinnedWorkspaces={displayedPinnedWorkspaces}
-			hasProjects={displayedGroups.length > 0}
-			hasSessions={displayedSessionWorkspaces.length > 0}
-			projectsLane={projectsLane}
-			sessionsLane={
-				<DashboardSidebarSessionsSection
-					sessionWorkspaces={displayedSessionWorkspaces}
-					isCollapsed={isCollapsed}
-					workspaceShortcutLabels={workspaceShortcutLabels}
-					onWorkspaceHover={onWorkspaceHover}
-					onDeleteSection={onDeleteSection}
-					onRenameSection={onRenameSection}
-					onToggleSectionCollapse={onToggleSectionCollapsed}
+		<>
+			{!isCollapsed && (
+				<DashboardSidebarBulkActions
+					projects={projects}
+					sessionChildren={sessionChildren}
 				/>
-			}
-			onWorkspaceHover={onWorkspaceHover}
-		/>
+			)}
+			<DashboardSidebarLaneList
+				isCollapsed={isCollapsed}
+				isDragDisabled={isFilterActive}
+				pinnedWorkspaces={displayedPinnedWorkspaces}
+				hasProjects={unfiledProjects.length > 0}
+				hasSessions={displayedSessionWorkspaces.length > 0}
+				customLanes={customLanes}
+				renderCustomLane={renderCustomLane}
+				projectsLane={projectsLane}
+				sessionsLane={
+					<DashboardSidebarSessionsSection
+						sessionWorkspaces={displayedSessionWorkspaces}
+						isCollapsed={isCollapsed}
+						workspaceShortcutLabels={workspaceShortcutLabels}
+						onWorkspaceHover={onWorkspaceHover}
+						onDeleteSection={onDeleteSection}
+						onRenameSection={onRenameSection}
+						onToggleSectionCollapse={onToggleSectionCollapsed}
+					/>
+				}
+				onWorkspaceHover={onWorkspaceHover}
+			/>
+		</>
 	);
 }

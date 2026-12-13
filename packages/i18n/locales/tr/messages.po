@@ -8278,17 +8278,20 @@ msgstr "Çalışma alanlarını, ajanları ve oturumları betiklerden, CI'den ve
 msgid "Drop files to attach"
 msgstr "Eklemek için dosyaları bırakın"
 
+msgid "Drop here"
+msgstr "Buraya bırakın"
+
 msgid "Drop into {label}"
 msgstr "{label} içine bırakın"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Projeleri, çalışma alanlarını veya oturumları buraya bırakın"
 
 msgid "Drop to attach"
 msgstr "Eklemek için bırakın"
 
 msgid "Drop to import"
 msgstr "İçe aktarmak için bırakın"
-
-msgid "Drop to pin"
-msgstr "Sabitlemek için bırakın"
 
 msgid "Drop to unpin"
 msgstr "Sabitlemeyi kaldırmak için bırakın"
@@ -10313,9 +10316,6 @@ msgstr "Grup adı"
 msgid "Group new branches under a folder."
 msgstr "Yeni dalları bir klasör altında toplayın."
 
-msgid "Group projects however you like"
-msgstr "Projeleri dilediğiniz gibi gruplayın"
-
 msgid "Grouping"
 msgstr "Gruplama"
 
@@ -10499,6 +10499,9 @@ msgstr "geçmiş"
 
 msgid "History"
 msgstr "Geçmiş"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Projeleri, çalışma alanlarını ve oturumları içerir"
 
 msgid "Home"
 msgstr "Ana sayfa"
@@ -12598,6 +12601,9 @@ msgstr "Elle"
 
 msgid "Manual order"
 msgstr "Manuel sıralama"
+
+msgid "Mark all as read"
+msgstr "Tümünü okundu olarak işaretle"
 
 msgid "Mark as not viewed"
 msgstr "Görülmedi olarak işaretle"
@@ -15361,8 +15367,8 @@ msgstr "İsteğe bağlı. Neyin işe yaradığını anlamamıza yardımcı olur.
 msgid "Options"
 msgstr "Seçenekler"
 
-msgid "Options for {groupName}"
-msgstr "{groupName} seçenekleri"
+msgid "Options for {laneName}"
+msgstr "{laneName} seçenekleri"
 
 msgid "or paste .env contents in Key input"
 msgstr "veya .env içeriğini Anahtar alanına yapıştırın"
@@ -17561,8 +17567,8 @@ msgstr "Eki kaldır"
 msgid "Remove filter"
 msgstr "Filtreyi kaldır"
 
-msgid "Remove from {currentGroupName}"
-msgstr "{currentGroupName} bölümünden çıkar"
+msgid "Remove from {currentLaneName}"
+msgstr "{currentLaneName} bölümünden çıkar"
 
 msgid "Remove from favorites"
 msgstr "Favorilerden kaldır"
@@ -19550,6 +19556,9 @@ msgstr "Oturumlar"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Oturumlar · maliyete göre ilk {0}"
+
+msgid "Sessions options"
+msgstr "Oturum seçenekleri"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

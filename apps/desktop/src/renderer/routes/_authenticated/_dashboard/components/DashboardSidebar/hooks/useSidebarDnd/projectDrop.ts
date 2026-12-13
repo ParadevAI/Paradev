@@ -1,9 +1,9 @@
 /**
- * Index for a project dropped on a project of another section. Rows of the
- * target section do not shift during the drag, so the side of the target
- * the dragged row is on decides before or after.
+ * Index for a project dropped on a project of another list. Rows of the
+ * target list do not shift during the drag, so the side of the target the
+ * dragged row is on decides before or after.
  */
-export function crossGroupDropIndex({
+export function crossListDropIndex({
 	oldIndex,
 	newIndex,
 	isBelowTarget,

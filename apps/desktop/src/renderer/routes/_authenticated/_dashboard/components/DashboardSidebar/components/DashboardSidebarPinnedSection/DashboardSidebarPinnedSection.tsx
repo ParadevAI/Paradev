@@ -3,12 +3,12 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useLingui } from "@lingui/react/macro";
+import { cn } from "@superset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
 import type { PinnedPage } from "../../hooks/usePinnedPages";
 import {
-	dropZoneId,
 	PINNED_CONTAINER,
 	parseId,
 	useDashboardSidebarDnd,
@@ -17,7 +17,7 @@ import type { DashboardSidebarPinnedWorkspace } from "../../types";
 import { DashboardSidebarLaneBody } from "../DashboardSidebarLaneBody";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarWorkspaceItem } from "../DashboardSidebarWorkspaceItem";
-import { SidebarDropZone } from "../SidebarDropZone";
+import { PinDropTarget } from "../PinDropTarget";
 import { SortableWorkspaceItem } from "../SortableWorkspaceItem";
 import { PinnedPageRow } from "./components/PinnedPageRow";
 
@@ -52,8 +52,19 @@ export function DashboardSidebarPinnedSection({
 	onWorkspaceHover,
 }: DashboardSidebarPinnedSectionProps) {
 	const { t } = useLingui();
-	const { pinnedItems, workspacesById, projectsById } =
-		useDashboardSidebarDnd();
+	const {
+		pinnedItems,
+		workspacesById,
+		projectsById,
+		activeId,
+		activeType,
+		activeContainer,
+	} = useDashboardSidebarDnd();
+	const activeWorkspaceId = activeId ? parseId(activeId)?.realId : undefined;
+	const isPinningOver =
+		activeType === "workspace" &&
+		activeContainer === PINNED_CONTAINER &&
+		!pinnedWorkspaces.some((workspace) => workspace.id === activeWorkspaceId);
 	const isSectionCollapsed = useSidebarSectionsCollapseStore(
 		(s) => s.collapsed.pinned,
 	);
@@ -92,20 +103,19 @@ export function DashboardSidebarPinnedSection({
 	}
 
 	return (
-		<>
+		<div
+			data-pinned-lane={isPinningOver ? "over" : "idle"}
+			className={cn(
+				"rounded-[10px]",
+				isPinningOver && "bg-fill-hover ring-1 ring-border ring-inset",
+			)}
+		>
 			<DashboardSidebarSectionHeader
 				label={t({ message: "Pinned" })}
 				section="pinned"
 			/>
 			{/* Renders regardless of collapse so the first pin can always land. */}
-			{showsDropZone && (
-				<SidebarDropZone
-					dropZoneId={dropZoneId(PINNED_CONTAINER)}
-					label={t({
-						message: "Drop to pin",
-					})}
-				/>
-			)}
+			{showsDropZone && <PinDropTarget />}
 			<DashboardSidebarLaneBody isCollapsed={isSectionCollapsed}>
 				<SortableContext
 					items={pinnedItems}
@@ -140,6 +150,6 @@ export function DashboardSidebarPinnedSection({
 					</div>
 				)}
 			</DashboardSidebarLaneBody>
-		</>
+		</div>
 	);
 }

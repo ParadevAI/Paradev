@@ -109,7 +109,6 @@ export function DashboardSidebarProjectSection({
 			<DashboardSidebarProjectContextMenu
 				projectId={project.id}
 				kind={project.kind}
-				groupId={project.groupId}
 				onCreateSection={handleNewSection}
 				onImportWorktrees={handleImportWorktrees}
 				onOpenInFinder={handleOpenInFinder}
@@ -143,7 +142,6 @@ export function DashboardSidebarProjectSection({
 			<DashboardSidebarProjectContextMenu
 				projectId={project.id}
 				kind={project.kind}
-				groupId={project.groupId}
 				onCreateSection={handleNewSection}
 				onImportWorktrees={handleImportWorktrees}
 				onOpenInFinder={handleOpenInFinder}

@@ -8278,17 +8278,20 @@ msgstr "Controle áreas de trabalho, agentes e sessões programaticamente por sc
 msgid "Drop files to attach"
 msgstr "Solte arquivos para anexar"
 
+msgid "Drop here"
+msgstr "Solte aqui"
+
 msgid "Drop into {label}"
 msgstr "Solte em {label}"
+
+msgid "Drop projects, workspaces, or sessions here"
+msgstr "Solte projetos, áreas de trabalho ou sessões aqui"
 
 msgid "Drop to attach"
 msgstr "Solte para anexar"
 
 msgid "Drop to import"
 msgstr "Solte para importar"
-
-msgid "Drop to pin"
-msgstr "Solte para fixar"
 
 msgid "Drop to unpin"
 msgstr "Solte para desafixar"
@@ -10313,9 +10316,6 @@ msgstr "Nome do grupo"
 msgid "Group new branches under a folder."
 msgstr "Agrupa as novas branches em uma pasta."
 
-msgid "Group projects however you like"
-msgstr "Agrupe os projetos como quiser"
-
 msgid "Grouping"
 msgstr "Agrupamento"
 
@@ -10499,6 +10499,9 @@ msgstr "histórico"
 
 msgid "History"
 msgstr "Histórico"
+
+msgid "Holds projects, workspaces, and sessions"
+msgstr "Contém projetos, áreas de trabalho e sessões"
 
 msgid "Home"
 msgstr "Início"
@@ -12598,6 +12601,9 @@ msgstr "Manual"
 
 msgid "Manual order"
 msgstr "Ordem manual"
+
+msgid "Mark all as read"
+msgstr "Marcar tudo como lido"
 
 msgid "Mark as not viewed"
 msgstr "Marcar como não visto"
@@ -15361,8 +15367,8 @@ msgstr "Opcional. Nos ajuda a entender o que funciona."
 msgid "Options"
 msgstr "Opções"
 
-msgid "Options for {groupName}"
-msgstr "Opções de {groupName}"
+msgid "Options for {laneName}"
+msgstr "Opções de {laneName}"
 
 msgid "or paste .env contents in Key input"
 msgstr "ou cole o conteúdo de um .env no campo Chave"
@@ -17561,8 +17567,8 @@ msgstr "Remover anexo"
 msgid "Remove filter"
 msgstr "Remover filtro"
 
-msgid "Remove from {currentGroupName}"
-msgstr "Remover de {currentGroupName}"
+msgid "Remove from {currentLaneName}"
+msgstr "Remover de {currentLaneName}"
 
 msgid "Remove from favorites"
 msgstr "Remover dos favoritos"
@@ -19550,6 +19556,9 @@ msgstr "Sessões"
 #. placeholder {0}: detail.sessions.length
 msgid "Sessions · top {0} by cost"
 msgstr "Sessões · top {0} por custo"
+
+msgid "Sessions options"
+msgstr "Opções de sessões"
 
 msgctxt "Paradev tool"
 msgid "Set automation prompt"

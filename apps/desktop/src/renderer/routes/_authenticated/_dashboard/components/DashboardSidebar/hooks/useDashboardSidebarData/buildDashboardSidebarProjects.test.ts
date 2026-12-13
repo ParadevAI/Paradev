@@ -31,7 +31,6 @@ function makeProject(
 		createdAt: DATE,
 		updatedAt: DATE,
 		isCollapsed: false,
-		groupId: null,
 		...overrides,
 	};
 }

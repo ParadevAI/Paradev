@@ -80,7 +80,7 @@ export const WorkspaceInAFolderSelected: Story = {
 	},
 };
 
-export const ClearingTheSelectionBringsTheHeaderBack: Story = {
+export const ClearingTheSelectionRemovesTheToolbar: Story = {
 	play: async ({ canvasElement }) => {
 		const toolbar = await selectRows(canvasElement, [
 			"Fix tax rounding on refunds",
@@ -90,8 +90,27 @@ export const ClearingTheSelectionBringsTheHeaderBack: Story = {
 		);
 		await waitFor(() =>
 			expect(
-				within(canvasElement).getByRole("button", { name: "Projects" }),
-			).toBeVisible(),
+				within(canvasElement).queryByRole("toolbar"),
+			).not.toBeInTheDocument(),
 		);
 	},
 };
+
+export const UnderTheShellHeaderTheToolbarCoversSearchNotTheLaneHeader: Story =
+	{
+		args: { hasShellHeader: true },
+		play: async ({ canvasElement }) => {
+			const canvas = within(canvasElement);
+			await selectRows(canvasElement, [
+				"Retry failed invoice webhooks",
+				"Fix tax rounding on refunds",
+			]);
+			const toolbar = canvas.getByRole("toolbar").getBoundingClientRect();
+			const search = canvas
+				.getByRole("button", { name: /Search/ })
+				.getBoundingClientRect();
+			const laneHeader = canvas.getByText("Projects").getBoundingClientRect();
+			await expect(Math.round(toolbar.top)).toBe(Math.round(search.top));
+			await expect(toolbar.bottom).toBeLessThanOrEqual(laneHeader.top);
+		},
+	};

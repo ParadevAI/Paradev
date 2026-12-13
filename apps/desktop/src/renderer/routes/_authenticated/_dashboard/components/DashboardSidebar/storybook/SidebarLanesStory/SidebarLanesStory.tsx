@@ -1,9 +1,9 @@
 import { cn } from "@superset/ui/utils";
 import { type ComponentProps, useState } from "react";
 import type {
-	SidebarProjectGroup,
 	SidebarProjectHostFilter,
 	SidebarProjectSortMode,
+	StoredSidebarCustomLane,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal/schema";
 import type {
 	DashboardSidebarHiddenProject,
@@ -11,12 +11,7 @@ import type {
 	DashboardSidebarProject,
 	DashboardSidebarProjectChild,
 } from "../../types";
-import {
-	filterDashboardSidebarHiddenProjects,
-	filterDashboardSidebarProjects,
-} from "../../utils/filterDashboardSidebarProjects";
-import { planProjectDrop } from "../../utils/planProjectDrop";
-import { getProjectChildrenWorkspaces } from "../../utils/projectChildren";
+import { filterDashboardSidebarHiddenProjects } from "../../utils/filterDashboardSidebarProjects";
 import { SidebarStoryFrame } from "../SidebarStoryFrame";
 import { SidebarLanesStoryContent } from "./components/SidebarLanesStoryContent";
 
@@ -24,7 +19,7 @@ type FrameProps = ComponentProps<typeof SidebarStoryFrame>;
 
 interface SidebarLanesStoryProps {
 	projects: DashboardSidebarProject[];
-	projectGroups?: SidebarProjectGroup[];
+	customLanes?: StoredSidebarCustomLane[];
 	hiddenProjects?: DashboardSidebarHiddenProject[];
 	pinnedWorkspaces?: DashboardSidebarPinnedWorkspace[];
 	sessionChildren?: DashboardSidebarProjectChild[];
@@ -37,10 +32,10 @@ interface SidebarLanesStoryProps {
 	onShowHiddenProject: (projectId: string) => void;
 }
 
-/** Holds what the real container holds in state: the project order, sections and collapse, and the filter query. */
+/** Holds what the real container holds in state: the project order and collapse, and the filter query. */
 export function SidebarLanesStory({
 	projects: initialProjects,
-	projectGroups = [],
+	customLanes = [],
 	hiddenProjects = [],
 	pinnedWorkspaces = [],
 	sessionChildren = [],
@@ -55,10 +50,6 @@ export function SidebarLanesStory({
 	const [projects, setProjects] = useState(initialProjects);
 	const [filterQuery, setFilterQuery] = useState(initialFilterQuery);
 	const isFilterActive = filterQuery.trim() !== "";
-	const displayedProjects = filterDashboardSidebarProjects(
-		projects,
-		filterQuery,
-	);
 	const displayedHiddenProjects = filterDashboardSidebarHiddenProjects(
 		hiddenProjects,
 		filterQuery,
@@ -73,72 +64,64 @@ export function SidebarLanesStory({
 			data-workspace-selection-surface
 		>
 			<SidebarStoryFrame
-				projects={displayedProjects}
+				projects={projects}
 				pinnedWorkspaces={pinnedWorkspaces}
 				sessionChildren={sessionChildren}
-				projectGroups={projectGroups}
+				customLanes={customLanes}
+				filterQuery={filterQuery}
 				activeWorkspaceId={activeWorkspaceId}
 				agentStatuses={agentStatuses}
 				isSidebarCollapsed={isCollapsed}
 				isDragDisabled={isFilterActive}
-				onReorderProjects={(reordered, moved) =>
-					setProjects((current) => {
-						const drop = planProjectDrop(
-							current,
-							reordered,
-							moved,
-							isCollapsed,
-						);
-						if (!drop) return current;
-						return drop.order.flatMap((id) => {
-							const project = current.find((item) => item.id === id);
-							if (!project) return [];
-							return project.id === drop.projectId
-								? { ...project, groupId: drop.groupId }
-								: project;
-						});
-					})
+				onReorderProjects={(reordered) =>
+					setProjects((current) =>
+						reordered.flatMap(
+							(id) => current.find((project) => project.id === id) ?? [],
+						),
+					)
 				}
 			>
-				<SidebarLanesStoryContent
-					isCollapsed={isCollapsed}
-					orderedGroups={projects}
-					displayedGroups={displayedProjects}
-					displayedHiddenProjects={displayedHiddenProjects}
-					displayedPinnedWorkspaces={pinnedWorkspaces}
-					displayedSessionWorkspaces={getProjectChildrenWorkspaces(
-						sessionChildren,
-					)}
-					sessionChildren={sessionChildren}
-					workspaceShortcutLabels={new Map()}
-					sortMode="manual"
-					hostFilter="all"
-					isHostFilterShown
-					projectFilterQuery={filterQuery}
-					isFilterActive={isFilterActive}
-					hasNoMatches={
-						displayedProjects.length === 0 &&
-						displayedHiddenProjects.length === 0
-					}
-					isProjectDragDisabled={isFilterActive}
-					onSortModeChange={onSortModeChange}
-					onHostFilterChange={onHostFilterChange}
-					onProjectFilterQueryChange={setFilterQuery}
-					onShowHiddenProject={onShowHiddenProject}
-					onWorkspaceHover={() => {}}
-					onToggleProjectCollapsed={(projectId) =>
-						setProjects((current) =>
-							current.map((project) =>
-								project.id === projectId
-									? { ...project, isCollapsed: !project.isCollapsed }
-									: project,
-							),
-						)
-					}
-					onDeleteSection={() => {}}
-					onRenameSection={() => {}}
-					onToggleSectionCollapsed={() => {}}
-				/>
+				{(contents) => (
+					<SidebarLanesStoryContent
+						isCollapsed={isCollapsed}
+						projects={projects}
+						unfiledProjects={contents.unfiledProjects}
+						customLanes={contents.customLanes}
+						displayedHiddenProjects={displayedHiddenProjects}
+						displayedPinnedWorkspaces={pinnedWorkspaces}
+						displayedSessionWorkspaces={contents.displayedSessionWorkspaces}
+						sessionChildren={sessionChildren}
+						workspaceShortcutLabels={new Map()}
+						sortMode="manual"
+						hostFilter="all"
+						isHostFilterShown
+						projectFilterQuery={filterQuery}
+						isFilterActive={isFilterActive}
+						hasNoMatches={
+							contents.displayedProjects.length === 0 &&
+							contents.customLanes.length === 0 &&
+							displayedHiddenProjects.length === 0
+						}
+						isProjectDragDisabled={isFilterActive}
+						onSortModeChange={onSortModeChange}
+						onHostFilterChange={onHostFilterChange}
+						onProjectFilterQueryChange={setFilterQuery}
+						onShowHiddenProject={onShowHiddenProject}
+						onWorkspaceHover={() => {}}
+						onToggleProjectCollapsed={(projectId) =>
+							setProjects((current) =>
+								current.map((project) =>
+									project.id === projectId
+										? { ...project, isCollapsed: !project.isCollapsed }
+										: project,
+								),
+							)
+						}
+						onDeleteSection={() => {}}
+						onRenameSection={() => {}}
+						onToggleSectionCollapsed={() => {}}
+					/>
+				)}
 			</SidebarStoryFrame>
 		</div>
 	);

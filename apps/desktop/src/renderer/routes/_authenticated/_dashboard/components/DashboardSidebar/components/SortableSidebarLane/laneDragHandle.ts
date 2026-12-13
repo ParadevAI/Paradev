@@ -4,6 +4,8 @@ import { createContext, useContext } from "react";
 interface SidebarLaneDragHandle {
 	listeners: DraggableSyntheticListeners;
 	isBlocked: boolean;
+	/** Moves the lane one place up (-1) or down (1). */
+	move: (direction: -1 | 1) => void;
 }
 
 const SidebarLaneDragHandleContext =

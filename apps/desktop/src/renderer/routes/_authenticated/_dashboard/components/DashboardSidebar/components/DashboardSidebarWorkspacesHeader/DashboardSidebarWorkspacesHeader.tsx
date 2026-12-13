@@ -1,14 +1,17 @@
+import { useDroppable } from "@dnd-kit/core";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { toast } from "@superset/ui/sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
+import { LuListPlus } from "react-icons/lu";
 import {
 	VscFolderOpened,
 	VscGithubAlt,
@@ -27,6 +30,11 @@ import {
 	useOpenTemplateGalleryModal,
 } from "renderer/stores/add-repository-modal";
 import { useSidebarSectionsCollapseStore } from "renderer/stores/sidebar-sections-collapse";
+import {
+	PROJECTS_HEADER_DROP_ID,
+	useDashboardSidebarDnd,
+} from "../../hooks/useSidebarDnd";
+import { useDashboardSidebarCustomLanes } from "../../providers/DashboardSidebarCustomLanesProvider";
 import { DashboardSidebarSectionHeader } from "../DashboardSidebarSectionHeader";
 import { DashboardSidebarProjectsFilterInput } from "./components/DashboardSidebarProjectsFilterInput";
 import { DashboardSidebarProjectsSortMenu } from "./components/DashboardSidebarProjectsSortMenu";
@@ -79,6 +87,13 @@ export function DashboardSidebarWorkspacesHeader({
 		}
 		wasSectionCollapsedRef.current = isSectionCollapsed;
 	}, [isSectionCollapsed, onFilterQueryChange, setIsFilterExpanded]);
+	const { canCreateLane, requestCreateLane } = useDashboardSidebarCustomLanes();
+	const { activeType } = useDashboardSidebarDnd();
+	// A project dragged out of a section lands here, first in the lane.
+	const { setNodeRef, isOver } = useDroppable({
+		id: PROJECTS_HEADER_DROP_ID,
+		disabled: activeType !== "project",
+	});
 	const openEmptyProject = useOpenEmptyProjectModal();
 	const openNewWorkspace = useOpenNewWorkspaceForLocalProject();
 	const openNewProject = useOpenNewProjectModal();
@@ -131,6 +146,8 @@ export function DashboardSidebarWorkspacesHeader({
 			})}
 			section="workspaces"
 			labelHidden={isFilterExpanded}
+			headerRef={setNodeRef}
+			className={isOver ? "rounded-md bg-fill-hover" : undefined}
 		>
 			<DashboardSidebarProjectsFilterInput
 				query={filterQuery}
@@ -190,6 +207,14 @@ export function DashboardSidebarWorkspacesHeader({
 					<DropdownMenuItem onSelect={() => openTemplateGallery()}>
 						<VscLayout className="size-4" />
 						<Trans>Start from a template</Trans>
+					</DropdownMenuItem>
+					<DropdownMenuSeparator />
+					<DropdownMenuItem
+						disabled={!canCreateLane}
+						onSelect={() => requestCreateLane({ above: "workspaces" })}
+					>
+						<LuListPlus className="size-4" />
+						<Trans>New section</Trans>
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>
