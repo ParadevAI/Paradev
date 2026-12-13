@@ -8287,9 +8287,6 @@ msgstr "Upuść, aby załączyć"
 msgid "Drop to import"
 msgstr "Upuść, aby zaimportować"
 
-msgid "Drop to pin"
-msgstr "Upuść, aby przypiąć"
-
 msgid "Drop to unpin"
 msgstr "Upuść, aby odpiąć"
 

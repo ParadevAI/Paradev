@@ -9,10 +9,12 @@ import {
 	ContextMenuSubTrigger,
 	ContextMenuTrigger,
 } from "@superset/ui/context-menu";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
 	LuArchive,
 	LuArrowUp,
+	LuEye,
+	LuEyeOff,
 	LuFolderPlus,
 	LuFolderSymlink,
 	LuPin,
@@ -23,6 +25,7 @@ import { useBulkWorkspaceMoveActions } from "../../../../hooks/useBulkWorkspaceM
 import { useBulkWorkspaceRemoveActions } from "../../../../hooks/useBulkWorkspaceRemoveActions";
 import { useDashboardSidebarHoverActions } from "../../../../providers/DashboardSidebarHoverProvider";
 import { useDashboardSidebarSelection } from "../../../../providers/DashboardSidebarSelectionProvider";
+import { useSidebarWorkspacesReadActions } from "../../../../providers/DashboardSidebarWorkspaceStatusProvider";
 import { useWorkspaceBulkMenuScope } from "../WorkspaceBulkMenuScope";
 
 interface DashboardSidebarWorkspaceBulkContextMenuProps {
@@ -51,19 +54,38 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 	});
 	const { archivableCount, archiveSelection, deletableCount, requestDelete } =
 		useBulkWorkspaceRemoveActions(selectedWorkspaces);
+	const { hasUnread, markRead, markUnread } = useSidebarWorkspacesReadActions();
+	const [isAnyUnread, setIsAnyUnread] = useState(false);
 
 	if (!scope) return children;
 
 	const count = selectedWorkspaces.length;
+	const selectedIds = selectedWorkspaces.map((workspace) => workspace.id);
 
 	return (
-		<ContextMenu onOpenChange={setContextMenuOpen}>
+		<ContextMenu
+			onOpenChange={(open) => {
+				setContextMenuOpen(open);
+				if (open) setIsAnyUnread(hasUnread(selectedIds));
+			}}
+		>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
 			<ContextMenuContent onCloseAutoFocus={(event) => event.preventDefault()}>
 				<ContextMenuItem onSelect={pinSelection}>
 					<LuPin className="size-4 mr-2" />
 					<Trans>Pin {count}</Trans>
 				</ContextMenuItem>
+				{isAnyUnread ? (
+					<ContextMenuItem onSelect={() => markRead(selectedIds)}>
+						<LuEye className="size-4 mr-2" />
+						<Trans>Mark as Read</Trans>
+					</ContextMenuItem>
+				) : (
+					<ContextMenuItem onSelect={() => markUnread(selectedIds)}>
+						<LuEyeOff className="size-4 mr-2" />
+						<Trans>Mark as Unread</Trans>
+					</ContextMenuItem>
+				)}
 				<ContextMenuSub>
 					<ContextMenuSubTrigger>
 						<LuFolderSymlink className="size-4 mr-2" />

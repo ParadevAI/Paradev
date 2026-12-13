@@ -8287,9 +8287,6 @@ msgstr "Thả để đính kèm"
 msgid "Drop to import"
 msgstr "Thả để nhập"
 
-msgid "Drop to pin"
-msgstr "Thả để ghim"
-
 msgid "Drop to unpin"
 msgstr "Thả để bỏ ghim"
 

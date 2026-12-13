@@ -100,7 +100,7 @@ let boxesCreated: number;
 let boxes: Set<string>;
 let commands: Map<string, Command>;
 let stoppedAt: Map<string, number>;
-let templateInstallMs: number | null;
+let templateInstall: Partial<typeof install> | null;
 let activatedAt: number | null;
 let install: { durationMs: number; exitCode: number; output: string };
 let failNext: Partial<Record<string, number>>;
@@ -185,8 +185,8 @@ stub(vercel, {
 		const spec =
 			key === "checkout"
 				? { durationMs: CHECKOUT_MS, exitCode: 0, output: COMMIT }
-				: inOverlay && templateInstallMs !== null
-					? { ...install, durationMs: templateInstallMs }
+				: inOverlay && templateInstall
+					? { ...install, ...templateInstall }
 					: install;
 		const timedOut = spec.durationMs > timeoutSeconds * 1000;
 		commands.set(`${name}:${key}`, {
@@ -392,7 +392,7 @@ beforeEach(() => {
 	boxes = new Set();
 	commands = new Map();
 	stoppedAt = new Map();
-	templateInstallMs = null;
+	templateInstall = null;
 	activatedAt = null;
 	install = { durationMs: 60_000, exitCode: 0, output: "installed" };
 	failNext = {};
@@ -561,7 +561,7 @@ describe("environmentBuildWorkflow", () => {
 		});
 
 		test("writes a template drive from the image beside the golden, and activates only once the template's builder let go of the drive", async () => {
-			templateInstallMs = install.durationMs + 120_000;
+			templateInstall = { durationMs: install.durationMs + 120_000 };
 			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("succeeded");
 			const template = [
 				`create:image:${BOX}-tpl`,
@@ -662,6 +662,32 @@ describe("environmentBuildWorkflow", () => {
 					templateDrive: null,
 				});
 			}
+		});
+
+		test("a template whose [install] fails keeps its output on the failed build, and out of the log", async () => {
+			templateInstall = { exitCode: 1, output: "tpl-boom" };
+			expect(await environmentBuildWorkflow(BUILD_ID)).toBe("failed");
+			expect(calls).not.toContain("activate");
+			expect(build.error).toBe(
+				`${BUILD_ERRORS.templateFailed}:\n[install] exited with 1:\ntpl-boom`,
+			);
+			expect(
+				logged.filter(([event]) => event === "build.template_dropped"),
+			).toEqual([
+				[
+					"build.template_dropped",
+					expect.objectContaining({ "build.reason": "[install] failed" }),
+				],
+			]);
+			expect(logged.filter(([event]) => event === "build.failed")).toEqual([
+				[
+					"build.failed",
+					expect.objectContaining({
+						"build.reason": BUILD_ERRORS.templateFailed,
+					}),
+				],
+			]);
+			expect(JSON.stringify(logged)).not.toContain("tpl-boom");
 		});
 
 		test("a template whose drive is still attached after its builder stopped fails the build", async () => {

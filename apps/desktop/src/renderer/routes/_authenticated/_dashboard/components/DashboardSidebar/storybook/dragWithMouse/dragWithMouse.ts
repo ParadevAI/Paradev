@@ -42,6 +42,8 @@ interface DragOptions {
 	 * the handle's place at pickup plus the pointer travel so far.
 	 */
 	travel: (ghostTop: number) => number;
+	/** Runs with the pointer still down at the end of the travel. */
+	beforeDrop?: () => Promise<void>;
 }
 
 /**
@@ -51,7 +53,7 @@ interface DragOptions {
  */
 export async function dragWithMouse(
 	handle: HTMLElement,
-	{ ghostText, travel }: DragOptions,
+	{ ghostText, travel, beforeDrop }: DragOptions,
 ): Promise<void> {
 	const rect = handle.getBoundingClientRect();
 	const clientX = rect.left + Math.min(rect.width / 2, 40);
@@ -79,6 +81,7 @@ export async function dragWithMouse(
 	await moveTo(end);
 	await moveTo(end + 1);
 	await nextFrame();
+	await beforeDrop?.();
 
 	fireEvent.mouseUp(document, { clientX, clientY, button: 0 });
 }

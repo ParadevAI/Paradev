@@ -1,6 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useNotificationStore } from "renderer/stores/notifications";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { BILLING_PROJECT, BILLING_PROJECT_WITH_FOLDERS } from "../../fixtures";
+import {
+	BILLING_PROJECT,
+	BILLING_PROJECT_WITH_FOLDERS,
+	TAX_ROUNDING,
+	WEBHOOK_RETRIES,
+} from "../../fixtures";
 import { BulkActionsStory } from "../../storybook/BulkActionsStory";
 import { prepareSidebarStory } from "../../storybook/prepareSidebarStory";
 
@@ -93,5 +99,41 @@ export const ClearingTheSelectionBringsTheHeaderBack: Story = {
 				within(canvasElement).getByRole("button", { name: "Projects" }),
 			).toBeVisible(),
 		);
+	},
+};
+
+async function openRowMenu(canvasElement: HTMLElement, name: string) {
+	await userEvent.pointer({
+		keys: "[MouseRight]",
+		target: within(canvasElement).getByText(name),
+	});
+	return within(await within(document.body).findByRole("menu"));
+}
+
+export const MarkingTheSelectionUnreadThenRead: Story = {
+	play: async ({ canvasElement }) => {
+		const names = [WEBHOOK_RETRIES.name, TAX_ROUNDING.name];
+		const toolbar = await selectRows(canvasElement, names);
+		const unreadIds = () =>
+			Object.keys(useNotificationStore.getState().manualUnread).sort();
+
+		let menu = await openRowMenu(canvasElement, TAX_ROUNDING.name);
+		await userEvent.click(
+			menu.getByRole("menuitem", { name: "Mark as Unread" }),
+		);
+		await waitFor(() =>
+			expect(unreadIds()).toEqual([WEBHOOK_RETRIES.id, TAX_ROUNDING.id].sort()),
+		);
+
+		await waitFor(() =>
+			expect(document.querySelector('[role="menu"]')).toBeNull(),
+		);
+		menu = await openRowMenu(canvasElement, TAX_ROUNDING.name);
+		await expect(
+			menu.queryByRole("menuitem", { name: "Mark as Unread" }),
+		).not.toBeInTheDocument();
+		await userEvent.click(menu.getByRole("menuitem", { name: "Mark as Read" }));
+		await waitFor(() => expect(unreadIds()).toEqual([]));
+		await expect(toolbar.getByText("2 workspaces")).toBeVisible();
 	},
 };
