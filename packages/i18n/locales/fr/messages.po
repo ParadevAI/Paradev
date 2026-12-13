@@ -22317,6 +22317,9 @@ msgstr "Cet environnement n'a aucun dépôt. Créez un environnement avec des d�
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Cet environnement ouvre {environmentRepository}, et non {repository}"
 
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "La compilation actuelle de cet environnement n'a pas de modèle pour les nouveaux espaces de travail. Restaurez une compilation antérieure dans l'historique de l'environnement, puis relancez l'espace de travail"
+
 msgid "this file"
 msgstr "ce fichier"
 

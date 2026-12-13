@@ -22317,6 +22317,9 @@ msgstr "To środowisko nie ma repozytoriów. Utwórz w Ustawieniach środowisko 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "To środowisko otwiera {environmentRepository}, a nie {repository}"
 
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "Bieżąca kompilacja tego środowiska nie ma szablonu dla nowych obszarów roboczych. Przywróć wcześniejszą kompilację z historii środowiska, a następnie uruchom obszar roboczy ponownie"
+
 msgid "this file"
 msgstr "ten plik"
 

@@ -22317,6 +22317,9 @@ msgstr "Deze omgeving heeft geen repository's. Maak in Instellingen een omgeving
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Deze omgeving opent {environmentRepository}, niet {repository}"
 
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "De huidige build van deze omgeving heeft geen sjabloon voor nieuwe werkruimtes. Herstel een eerdere build in de geschiedenis van de omgeving en start de werkruimte daarna opnieuw"
+
 msgid "this file"
 msgstr "dit bestand"
 

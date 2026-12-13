@@ -22317,6 +22317,9 @@ msgstr "この環境にはリポジトリがありません。設定でリポジ
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "この環境は {repository} ではなく {environmentRepository} を開きます"
 
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "この環境の現在のビルドには、新しいワークスペース用のテンプレートがありません。環境の履歴から以前のビルドを復元してから、もう一度ワークスペースを開始してください"
+
 msgid "this file"
 msgstr "このファイル"
 

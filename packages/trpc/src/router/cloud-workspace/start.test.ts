@@ -3,6 +3,7 @@ import { db } from "@superset/db/client";
 import { stub } from "../../../test/stub";
 import * as githubUser from "../../lib/github-user";
 import * as sandbox from "../../lib/sandbox";
+import * as environmentBuild from "../../lib/sandbox/environment-build";
 import * as jobs from "./jobs";
 import * as provision from "./provision";
 import { queueProvision, startCloudWorkspace } from "./start";
@@ -52,6 +53,41 @@ describe("a create whose environment the caller may not use", () => {
 				environmentId: "env_1",
 			}),
 		).rejects.toMatchObject({ code: "NOT_FOUND" });
+		expect(reached).toEqual([]);
+	});
+});
+
+describe("a create from a drive environment whose golden has no template", () => {
+	const reached: string[] = [];
+	stub(db.query.environments, {
+		findFirst: async () => ({
+			id: "env_1",
+			scope: "organization",
+			sourceKind: "fork",
+			version: 2,
+		}),
+	});
+	stub(environmentBuild, { newWorkspaceTemplate: async () => null });
+	stub(sandbox, {
+		environmentRepositoryRows: async () => {
+			reached.push("repositories");
+			return [];
+		},
+	});
+
+	test("is refused before a row is written, so no workspace is made without a drive", async () => {
+		await expect(
+			startCloudWorkspace({
+				organizationId: "org_1",
+				userId: "user_1",
+				environmentId: "env_1",
+			}),
+		).rejects.toMatchObject({
+			code: "PRECONDITION_FAILED",
+			cause: {
+				i18nKey: "serverError.cloudWorkspace.environmentHasNoTemplate",
+			},
+		});
 		expect(reached).toEqual([]);
 	});
 });

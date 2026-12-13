@@ -22317,6 +22317,9 @@ msgstr "Environment ini tidak memiliki repositori. Buat environment dengan repos
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Lingkungan ini membuka {environmentRepository}, bukan {repository}"
 
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "Build saat ini dari lingkungan ini tidak memiliki templat untuk ruang kerja baru. Pulihkan build sebelumnya di riwayat lingkungan, lalu mulai ruang kerja lagi"
+
 msgid "this file"
 msgstr "file ini"
 

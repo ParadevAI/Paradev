@@ -110,6 +110,26 @@ export async function provisionCloudWorkspace(
 	return outcome;
 }
 
+class WorkspaceTemplateMissingError extends Error {
+	constructor(environmentId: string) {
+		super(`environment ${environmentId} has no template for new workspaces`);
+		this.name = "WorkspaceTemplateMissingError";
+	}
+}
+
+/** A drive environment that forks a golden with no template: a workspace from it would have no drive. */
+export async function workspaceTemplateMissing(environment: {
+	id: string;
+	sourceKind: string;
+	version: number;
+}): Promise<boolean> {
+	return (
+		environment.version >= DRIVE_VERSION &&
+		environment.sourceKind === "fork" &&
+		!(await newWorkspaceTemplate(environment.id))
+	);
+}
+
 /** The fork runs while the claim is built; the box must not be made before it ends. */
 async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 	row: T,
@@ -135,7 +155,9 @@ async function withDrive<T extends typeof cloudWorkspaces.$inferSelect>(
 		};
 	}
 	// An empty drive would drop what a fork environment's golden installed.
-	if (!template && environment.sourceKind === "fork") return unchanged;
+	if (!template && environment.sourceKind === "fork") {
+		throw new WorkspaceTemplateMissingError(row.environmentId);
+	}
 	const workspaceDrive = sandboxWorkspaceDrive(row.providerSandboxId);
 	const { version } = environment;
 	await db

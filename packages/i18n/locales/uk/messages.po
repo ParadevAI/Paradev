@@ -22311,6 +22311,9 @@ msgstr "У цьому середовищі немає репозиторіїв. 
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "Це середовище відкриває {environmentRepository}, а не {repository}"
 
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "Поточна збірка цього середовища не має шаблону для нових робочих просторів. Відновіть попередню збірку в історії середовища, а потім знову запустіть робочий простір"
+
 msgid "this file"
 msgstr "цей файл"
 

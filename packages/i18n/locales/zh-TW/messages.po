@@ -22317,6 +22317,9 @@ msgstr "此環境沒有儲存庫。請先在設定中建立包含儲存庫的環
 msgid "This environment opens {environmentRepository}, not {repository}"
 msgstr "此環境開啟的是 {environmentRepository}，而不是 {repository}"
 
+msgid "This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again"
+msgstr "此環境目前的建置沒有供新工作區使用的範本。請在環境歷程中還原較早的建置，然後重新啟動工作區"
+
 msgid "this file"
 msgstr "該檔案"
 
