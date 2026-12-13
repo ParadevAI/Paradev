@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
+	chmodSync,
 	existsSync,
 	mkdtempSync,
 	readdirSync,
@@ -207,23 +208,32 @@ describe.skipIf(!canRunRealShell)(
 describe.skipIf(process.platform === "win32")(
 	"getStrictShellEnvironment with concurrent callers",
 	() => {
-		let home: string;
-		let originalHome: string | undefined;
+		let dir: string;
 
 		beforeEach(() => {
-			home = mkdtempSync(join(tmpdir(), "clean-shell-env-"));
-			writeFileSync(join(home, ".profile"), `echo start >> "${home}/starts"\n`);
-			originalHome = process.env.HOME;
-			process.env.HOME = home;
-			__setAccountShellForTesting("/bin/sh");
+			dir = mkdtempSync(join(tmpdir(), "clean-shell-env-"));
+			// A stand-in shell: a login shell also runs the machine's own
+			// profile, which can change the variables this test reads.
+			const shell = join(dir, "shell");
+			writeFileSync(
+				shell,
+				[
+					"#!/bin/sh",
+					`echo start >> "${dir}/starts"`,
+					'printf "__SUPERSET_SHELL_ENV__"',
+					`echo "PROBE_DIR=${dir}"`,
+					'printf "__SUPERSET_SHELL_ENV__"',
+					"",
+				].join("\n"),
+			);
+			chmodSync(shell, 0o755);
+			__setAccountShellForTesting(shell);
 			clearStrictShellEnvCache();
 		});
 
 		afterEach(() => {
 			__setAccountShellForTesting(undefined);
-			if (originalHome === undefined) delete process.env.HOME;
-			else process.env.HOME = originalHome;
-			rmSync(home, { recursive: true, force: true });
+			rmSync(dir, { recursive: true, force: true });
 			clearStrictShellEnvCache();
 		});
 
@@ -231,8 +241,8 @@ describe.skipIf(process.platform === "win32")(
 			const envs = await Promise.all(
 				Array.from({ length: 8 }, () => getStrictShellEnvironment()),
 			);
-			for (const env of envs) expect(env.HOME).toBe(home);
-			expect(readFileSync(join(home, "starts"), "utf8")).toBe("start\n");
+			for (const env of envs) expect(env.PROBE_DIR).toBe(dir);
+			expect(readFileSync(join(dir, "starts"), "utf8")).toBe("start\n");
 		});
 	},
 );
