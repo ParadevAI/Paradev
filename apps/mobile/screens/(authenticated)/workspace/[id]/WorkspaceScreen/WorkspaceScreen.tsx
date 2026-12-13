@@ -1422,12 +1422,6 @@ export function WorkspaceScreen() {
 		router.push(`/(authenticated)/workspace/${id}/actions`);
 	}, [router, id]);
 
-	const openSessions = useCallback(() => {
-		router.push(
-			`/(authenticated)/workspace/${id}/sessions?active=${activeTerminalId ?? ""}`,
-		);
-	}, [router, id, activeTerminalId]);
-
 	const killTerminal = useCallback(
 		(terminalId: string) => {
 			if (!hostUrl || !id) return;
@@ -1583,7 +1577,6 @@ export function WorkspaceScreen() {
 					fresh: fresh ? terminalId : undefined,
 				});
 			}),
-		manageSessions: openSessions,
 		renameSession: promptRenameTerminal,
 		copySessionId: copyTerminalId,
 		closeSession: confirmCloseTerminal,

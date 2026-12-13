@@ -2,16 +2,15 @@ import { useLingui } from "@lingui/react/macro";
 import { memo, type RefObject } from "react";
 import { agentIconSource } from "@/lib/agent-icons";
 import { HeaderToolbar } from "@/lib/navigation";
-import { useAttentionLabel } from "@/screens/(authenticated)/(home)/home/hooks/useAttentionLabel";
 import type { TerminalRowData } from "@/screens/(authenticated)/(home)/home/hooks/useHostTerminals";
 import type { AgentConfigSummary } from "@/screens/(authenticated)/hooks/useHostAgentConfigs/utils/agentConfigSummary";
 import type { NewSessionMenuItem } from "../../utils/newSessionMenuItems";
+import { menuTitle } from "./utils/menuTitle";
 
 export interface WorkspaceHeaderActions {
 	pickTerminal: (terminalId: string) => void;
 	newSession: () => void;
 	launchSession: (config: AgentConfigSummary | null) => void;
-	manageSessions: () => void;
 	renameSession: (terminalId: string) => void;
 	copySessionId: (terminalId: string) => void;
 	closeSession: (terminalId: string) => void;
@@ -49,49 +48,9 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 	actions,
 }: WorkspaceHeaderToolbarProps) {
 	const { t } = useLingui();
-	const attentionLabel = useAttentionLabel();
 	const activeRow = rows.find((row) => row.terminalId === activeTerminalId);
 	return (
 		<HeaderToolbar placement="right">
-			{newSessionItems ? (
-				<HeaderToolbar.Menu
-					icon="add"
-					accessibilityLabel={t({ message: "New session" })}
-				>
-					<HeaderToolbar.MenuSection>
-						{newSessionItems.map((item) => (
-							<HeaderToolbar.MenuAction
-								key={item.config.id}
-								image={agentIconSource(item.iconAgentId)}
-								subtitle={item.subtitle}
-								onPress={() => actions.current?.launchSession(item.config)}
-							>
-								{item.config.label}
-							</HeaderToolbar.MenuAction>
-						))}
-						<HeaderToolbar.MenuAction
-							icon="terminal"
-							onPress={() => actions.current?.launchSession(null)}
-						>
-							{t({ message: "Shell" })}
-						</HeaderToolbar.MenuAction>
-					</HeaderToolbar.MenuSection>
-					<HeaderToolbar.MenuSection>
-						<HeaderToolbar.MenuAction
-							icon="sessions"
-							onPress={() => actions.current?.newSession()}
-						>
-							{t({ message: "Resume a chat" })}
-						</HeaderToolbar.MenuAction>
-					</HeaderToolbar.MenuSection>
-				</HeaderToolbar.Menu>
-			) : (
-				<HeaderToolbar.Button
-					icon="add"
-					accessibilityLabel={t({ message: "New session" })}
-					onPress={() => actions.current?.newSession()}
-				/>
-			)}
 			<HeaderToolbar.Menu
 				accessibilityLabel={t({ message: "Sessions" })}
 				icon="sessions"
@@ -103,19 +62,52 @@ export const WorkspaceHeaderToolbar = memo(function WorkspaceHeaderToolbar({
 						image={row.agentId ? agentIconSource(row.agentId) : undefined}
 						icon={row.kind === "chat" ? undefined : "terminal"}
 						isOn={row.terminalId === activeTerminalId}
-						subtitle={row.attention ? attentionLabel(row.attention) : undefined}
 						onPress={() => actions.current?.pickTerminal(row.terminalId)}
 					>
-						{row.title}
+						{menuTitle(row.title)}
 					</HeaderToolbar.MenuAction>
 				))}
 				<HeaderToolbar.MenuSection>
-					<HeaderToolbar.MenuAction
-						icon="sessions"
-						onPress={() => actions.current?.manageSessions()}
-					>
-						{t({ message: "Manage sessions" })}
-					</HeaderToolbar.MenuAction>
+					{newSessionItems ? (
+						<HeaderToolbar.Submenu
+							icon="add"
+							title={t({ message: "New session" })}
+						>
+							<HeaderToolbar.MenuSection>
+								{newSessionItems.map((item) => (
+									<HeaderToolbar.MenuAction
+										key={item.config.id}
+										image={agentIconSource(item.iconAgentId)}
+										subtitle={item.subtitle}
+										onPress={() => actions.current?.launchSession(item.config)}
+									>
+										{item.config.label}
+									</HeaderToolbar.MenuAction>
+								))}
+								<HeaderToolbar.MenuAction
+									icon="terminal"
+									onPress={() => actions.current?.launchSession(null)}
+								>
+									{t({ message: "Shell" })}
+								</HeaderToolbar.MenuAction>
+							</HeaderToolbar.MenuSection>
+							<HeaderToolbar.MenuSection>
+								<HeaderToolbar.MenuAction
+									icon="sessions"
+									onPress={() => actions.current?.newSession()}
+								>
+									{t({ message: "Resume a chat" })}
+								</HeaderToolbar.MenuAction>
+							</HeaderToolbar.MenuSection>
+						</HeaderToolbar.Submenu>
+					) : (
+						<HeaderToolbar.MenuAction
+							icon="add"
+							onPress={() => actions.current?.newSession()}
+						>
+							{t({ message: "New session" })}
+						</HeaderToolbar.MenuAction>
+					)}
 				</HeaderToolbar.MenuSection>
 				{activeRow ? (
 					<HeaderToolbar.MenuSection>

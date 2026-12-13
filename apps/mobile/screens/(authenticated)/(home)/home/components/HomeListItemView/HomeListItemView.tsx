@@ -146,10 +146,11 @@ export function HomeListItemView({
 								? undefined
 								: () => {
 										tap();
-										context.onNewWorkspace(
-											isNoProject ? null : item.projectId,
-											item.machineId,
-										);
+										const target = item.target ?? {
+											machineId: item.machineId,
+											projectId: isNoProject ? null : item.projectId,
+										};
+										context.onNewWorkspace(target.projectId, target.machineId);
 									}
 						}
 					/>

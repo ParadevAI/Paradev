@@ -56,6 +56,10 @@ export type HomeListItem =
 			offline: boolean;
 			/** A Cloud repository: no "+", the composer has one Cloud target. */
 			cloud?: boolean;
+			/** Lowercased GitHub owner/name, to merge a project's sections across places. */
+			repo?: string | null;
+			/** Where "+" creates, for a header that merges several places. */
+			target?: { machineId: string; projectId: string | null } | null;
 			afterLabel?: boolean;
 	  }
 	| ({

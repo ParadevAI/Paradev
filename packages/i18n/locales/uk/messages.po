@@ -12563,9 +12563,6 @@ msgstr "Керувати тарифом"
 msgid "Manage plugins…"
 msgstr "Керувати плагінами…"
 
-msgid "Manage sessions"
-msgstr "Керувати сеансами"
-
 msgid "Manage tasks from Slack conversations."
 msgstr "Керуйте завданнями з розмов у Slack."
 
@@ -14101,9 +14098,6 @@ msgstr "Мені не підходить жодна роль. Чи варто в
 
 msgid "No runs yet"
 msgstr "Запусків ще немає"
-
-msgid "No saved workspaces"
-msgstr "Немає збережених робочих просторів"
 
 msgid "No screenshots yet"
 msgstr "Знімків екрана ще немає"

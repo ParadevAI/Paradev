@@ -12569,9 +12569,6 @@ msgstr "Gestionar el plan"
 msgid "Manage plugins…"
 msgstr "Gestionar plugins…"
 
-msgid "Manage sessions"
-msgstr "Gestionar sesiones"
-
 msgid "Manage tasks from Slack conversations."
 msgstr "Gestiona tareas desde las conversaciones de Slack."
 
@@ -14107,9 +14104,6 @@ msgstr "Ningún puesto encaja conmigo. ¿Debería escribirles igualmente?"
 
 msgid "No runs yet"
 msgstr "Aún no hay ejecuciones"
-
-msgid "No saved workspaces"
-msgstr "No hay espacios de trabajo guardados"
 
 msgid "No screenshots yet"
 msgstr "Aún no hay capturas"

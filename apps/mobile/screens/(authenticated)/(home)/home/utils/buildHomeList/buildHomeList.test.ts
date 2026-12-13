@@ -41,7 +41,6 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	hosts: [],
 	cloudRows: [],
 	cloudRepos: { status: "pending" },
-	cloudHasRows: false,
 	cloudInPlaces: false,
 	archived: false,
 	sort: "active",
@@ -50,16 +49,7 @@ const input = (overrides: Partial<HomeListInput>): HomeListInput => ({
 	activityTs: () => 0,
 	hostAttention: () => "review",
 	cloudAttention: () => null,
-	labels: {
-		noProject: "No project",
-		cloud: "Cloud",
-		pinned: "Pinned",
-		hostFailed: "failed",
-		hostEmpty: "empty",
-		nothingSaved: "nothing saved",
-		cloudNoMatch: "no match",
-		cloudEmpty: "cloud empty",
-	},
+	labels: { noProject: "No project", pinned: "Pinned", empty: "empty" },
 	...overrides,
 });
 
@@ -75,6 +65,24 @@ describe("buildHomeList", () => {
 		);
 		expect(list.items[0]).toMatchObject({ kind: "placeLabel", name: "Pinned" });
 		expect(workspaceIds(list.items)).toEqual(["b", "a"]);
+	});
+
+	test("lists every host's workspaces with no host headers", () => {
+		const list = buildHomeList(
+			input({ hosts: [host("m1", ["a"]), host("m2", ["b"])] }),
+		);
+		expect(list.items.some((item) => item.kind === "placeLabel")).toBe(false);
+		expect(
+			list.items.filter((item) => item.kind === "projectHeader"),
+		).toHaveLength(1);
+		expect(workspaceIds(list.items).sort()).toEqual(["a", "b"]);
+	});
+
+	test("says the list is empty once every host has answered", () => {
+		const list = buildHomeList(input({ hosts: [host("m1", [])] }));
+		expect(list.items).toEqual([
+			{ kind: "placeEmpty", placeId: "all", label: "empty" },
+		]);
 	});
 
 	test("shows the placeholder for one offline host with nothing cached", () => {
