@@ -90,10 +90,17 @@ export function useChatNotifications(store: ChatsStore) {
 			if (chime) lastSoundAt.set(content.groupId, now);
 			void electronTrpcClient.notifications.showNative
 				.mutate({ ...content, chime })
-				.then((result) => {
-					if (chime && !result.chimed) return playSound();
+				.then(
+					(result) => result.chimed,
+					(error) => {
+						warn("notification")(error);
+						return false;
+					},
+				)
+				.then((systemChimed) => {
+					if (chime && !systemChimed) return playSound();
 				})
-				.catch(warn("notification"));
+				.catch(warn("notification sound"));
 		});
 	}, [subscribe]);
 }

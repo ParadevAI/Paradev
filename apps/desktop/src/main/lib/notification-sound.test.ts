@@ -15,10 +15,10 @@ test("a muted or legacy 'none' ringtone leaves the notification silent", () => {
 	expect(systemSoundFor({ muted: false, ringtoneId: null }, null)).toBeNull();
 });
 
-test("a custom ringtone plays once installed, the default one until then", () => {
+test("a custom ringtone is a system sound only once it is installed", () => {
 	const custom = { muted: false, ringtoneId: "custom" };
 	expect(systemSoundFor(custom, "paradev-ringtone-a.mp3")).toBe(
 		"paradev-ringtone-a.mp3",
 	);
-	expect(systemSoundFor(custom, null)).toBe("arcade.mp3");
+	expect(systemSoundFor(custom, null)).toBeNull();
 });

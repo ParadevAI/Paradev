@@ -201,7 +201,12 @@ export const createRingtoneRouter = (getWindow: () => BrowserWindow | null) => {
 				const ringtone = await importCustomRingtoneFromPath(
 					result.filePaths[0],
 				);
-				await syncCustomSystemSound();
+				await syncCustomSystemSound().catch((error) =>
+					console.error(
+						"[ringtone] Failed to install the system sound:",
+						error,
+					),
+				);
 				return { canceled: false as const, ringtone };
 			} catch (error) {
 				throw new TRPCError({

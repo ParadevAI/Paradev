@@ -47,8 +47,9 @@ function builtInRingtoneFilename(ringtoneId: string): string {
 /**
  * The `sound` a macOS notification carries so that the system plays the
  * ringtone: Focus, the app's notification settings and the alert volume then
- * apply to it. `null` when the notification must stay silent, and on other
- * platforms, where the app plays the ringtone itself.
+ * apply to it. `null` when the notification must stay silent: sounds are
+ * muted, or the app plays the ringtone itself (other platforms, and a custom
+ * ringtone that macOS cannot play by name).
  */
 export function getSystemNotificationSound(): string | null {
 	if (process.platform !== "darwin") return null;
@@ -60,9 +61,7 @@ export function systemSoundFor(
 	installedCustomSound: string | null,
 ): string | null {
 	if (muted || ringtoneId === null) return null;
-	if (ringtoneId === CUSTOM_RINGTONE_ID && installedCustomSound) {
-		return installedCustomSound;
-	}
+	if (ringtoneId === CUSTOM_RINGTONE_ID) return installedCustomSound;
 	return builtInRingtoneFilename(ringtoneId);
 }
 
