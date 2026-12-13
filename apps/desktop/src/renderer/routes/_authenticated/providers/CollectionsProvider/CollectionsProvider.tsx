@@ -10,7 +10,7 @@ import {
 } from "react";
 import { env } from "renderer/env.renderer";
 import { authClient } from "renderer/lib/auth-client";
-import { cloudTrpc, setCloudOrganizationId } from "renderer/lib/cloud-trpc";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { dropCloudQueries } from "renderer/lib/dropCloudQueries";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
@@ -21,6 +21,7 @@ import {
 	getCollections,
 	preloadCollections,
 } from "./collections";
+import { useCloudOrganizationHeader } from "./hooks/useCloudOrganizationHeader";
 
 export type CollectionsContextType = ReturnType<typeof getCollections> & {
 	activeOrganizationId: string;
@@ -104,11 +105,7 @@ export function CollectionsProvider({ children }: { children: ReactNode }) {
 		setActiveOrganizationId(resolved);
 	}, [windowOrgPending, windowOrgId, sessionOrgId, organizations]);
 
-	// Scope this window's cloud reads to its own org, during render rather than
-	// in an effect: children below issue their first queries while this render
-	// commits, and an effect would let those go out on the session's org — the
-	// other window's data — before correcting itself.
-	setCloudOrganizationId(activeOrganizationId);
+	useCloudOrganizationHeader(activeOrganizationId);
 
 	// Keep the main-process window registry in sync with this window's active
 	// org. Declarative and idempotent: re-asserted whenever the org changes, so
