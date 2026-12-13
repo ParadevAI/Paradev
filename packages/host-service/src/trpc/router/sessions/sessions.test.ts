@@ -520,6 +520,7 @@ describe("sessions router", () => {
 			harness: "claude-acp",
 			agentConfigId: "claude-config",
 			terminalId: crypto.randomUUID(),
+			modelId: "claude-other-model",
 			resume: {
 				harnessSessionId: `native-${created.sessionId}`,
 				replacesSessionId: created.sessionId,

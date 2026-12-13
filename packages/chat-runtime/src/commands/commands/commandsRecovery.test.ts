@@ -721,6 +721,56 @@ describe("replacing a chat keeps its mode", () => {
 	});
 });
 
+test("a chat a host restart stopped is reopened under its own id and title, not replaced", async () => {
+	const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
+	const { harnesses } = fakeHarnessRegistry({
+		start: [
+			{
+				kind: "session",
+				session: {
+					status: "idle",
+					harnessSessionId: "agent-1",
+					title: "Fix the login",
+				},
+			},
+		],
+		turns: [],
+	});
+	const open = () =>
+		createChatRuntime({ dataDir, openDatabase: createBunChatDb, harnesses });
+	const before = open();
+	const chat = before.commands.createSession({
+		commandId: randomUUID(),
+		scopeId: "workspace-1",
+		harness: FAKE_HARNESS,
+		cwd: "/tmp/workspace",
+		terminalId: "launch-1",
+	});
+	await waitFor(
+		() => before.sessions.get(chat.sessionId)?.title === "Fix the login",
+	);
+	const after = open();
+
+	await after.commands.closeSession({ sessionId: chat.sessionId });
+	const reopened = after.commands.createSession({
+		commandId: randomUUID(),
+		scopeId: "workspace-1",
+		harness: FAKE_HARNESS,
+		cwd: "/tmp/workspace",
+		resume: { harnessSessionId: "agent-1", replacesSessionId: chat.sessionId },
+	});
+
+	expect(reopened.sessionId).toBe(chat.sessionId);
+	expect(after.sessions.list()).toHaveLength(1);
+	expect(after.sessions.get(chat.sessionId)).toMatchObject({
+		closedAt: null,
+		title: "Fix the login",
+		launchTerminalId: "launch-1",
+	});
+	await after.dispose();
+	await before.dispose();
+});
+
 test("a launch started again after the host restarted gets the chat it already made, running", async () => {
 	const dataDir = mkdtempSync(join(tmpdir(), "chat-runtime-"));
 	const { harnesses } = fakeHarnessRegistry({

@@ -1275,6 +1275,12 @@ export function WorkspaceScreen() {
 		[hostUrl, id, holdReplacement, openSession],
 	);
 	const resumingChatRef = useRef<string | null>(null);
+	const resumedLive =
+		liveness.check?.live === true &&
+		resumingChatRef.current === activeTerminalId;
+	useEffect(() => {
+		if (resumedLive) resumingChatRef.current = null;
+	}, [resumedLive]);
 	useEffect(() => {
 		if (resume !== "resuming" || !activeTerminalId || !hostUrl || !id) return;
 		if (!resumeHarness || !resumeHarnessSessionId) return;

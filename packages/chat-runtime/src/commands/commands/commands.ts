@@ -624,6 +624,36 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			? (replacedRow.launchTerminalId ?? null)
 			: null;
 
+	/**
+	 * A chat whose agent only stopped, with nothing a replacement would carry
+	 * over, continues under its own id and title instead of being replaced.
+	 */
+	const stoppedAsItWas = (
+		input: z.output<typeof createSessionCommandSchema>,
+		row: ChatSessionRow,
+		selections: ChatSelections,
+	): boolean => {
+		if (
+			row.closedByUser ||
+			row.harness !== input.harness ||
+			row.harnessSessionId !== input.resume?.harnessSessionId ||
+			running(row.sessionId) ||
+			launchedAgentConfigId(input, row) !== (row.agentConfigId ?? null)
+		)
+			return false;
+		const asked = explicitSelections(input);
+		if (
+			(Object.keys(asked) as (keyof ChatSelections)[]).some(
+				(key) => asked[key] !== selections[key],
+			)
+		)
+			return false;
+		const replay = replaySession(row.sessionId);
+		if (!replay.ok) return false;
+		const carried = carriedFrom(replay.snapshot, input.harness);
+		return carried.turn === null && carried.queued.length === 0;
+	};
+
 	const commands: ChatCommands = {
 		createSession(input) {
 			const parsed = createSessionCommandSchema.parse(input);
@@ -680,6 +710,28 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					replay?.ok && replacedRow?.harness === parsed.harness
 						? sessionSelections(replay.snapshot.session)
 						: null;
+				const harnessSessionId = parsed.resume?.harnessSessionId;
+				if (
+					replaced &&
+					replacedRow &&
+					harnessSessionId &&
+					continued &&
+					!resumed &&
+					stoppedAsItWas(parsed, replacedRow, continued)
+				) {
+					const kept = commands.continueSession({
+						sessionId: replaced,
+						cwd: parsed.cwd,
+						harnessSessionId,
+						agentConfigId: replacedRow.agentConfigId ?? undefined,
+						terminalId:
+							parsed.terminalId ??
+							inheritedTerminalId(parsed, replacedRow) ??
+							undefined,
+					});
+					retireStopped(sharing, replaced);
+					return kept;
+				}
 				const { modeId: rememberedModeId, ...remembered } =
 					options.selections?.get(parsed.harness) ?? {};
 				const selections: ChatSelections = {
