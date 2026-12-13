@@ -13247,6 +13247,9 @@ msgstr "Wymaga podpięcia na poziomie aplikacji (stan formularza, dane wykresu, 
 msgid "need attention"
 msgstr "wymaga uwagi"
 
+msgid "Need help? Email <0>support@paradev.com</0>."
+msgstr "Potrzebujesz pomocy? Napisz na <0>support@paradev.com</0>."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Wymaga stanu czatu/wywołania narzędzia na żywo (ToolUIPart, strumienie) albo powłoki aplikacji"
 

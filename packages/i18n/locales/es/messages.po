@@ -13247,6 +13247,9 @@ msgstr "Requieren conexiones a nivel de app (estado de formulario, datos de grá
 msgid "need attention"
 msgstr "requieren atención"
 
+msgid "Need help? Email <0>support@paradev.com</0>."
+msgstr "¿Necesitas ayuda? Escribe a <0>support@paradev.com</0>."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Requiere estado real de chat o de llamadas a herramientas (ToolUIPart, streams) o un shell de aplicación"
 

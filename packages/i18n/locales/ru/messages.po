@@ -13247,6 +13247,9 @@ msgstr "Нужна обвязка на уровне приложения (сос
 msgid "need attention"
 msgstr "требуют внимания"
 
+msgid "Need help? Email <0>support@paradev.com</0>."
+msgstr "Нужна помощь? Напишите на <0>support@paradev.com</0>."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Нужно живое состояние чата или вызова инструмента (ToolUIPart, стримы) либо оболочка приложения"
 

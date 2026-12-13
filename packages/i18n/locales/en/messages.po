@@ -13247,6 +13247,9 @@ msgstr "Need app-level wiring (form state, chart data, app shell)"
 msgid "need attention"
 msgstr "need attention"
 
+msgid "Need help? Email <0>support@paradev.com</0>."
+msgstr "Need help? Email <0>support@paradev.com</0>."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 

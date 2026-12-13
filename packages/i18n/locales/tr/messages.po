@@ -13247,6 +13247,9 @@ msgstr "Uygulama düzeyinde bağlantı gerekir (form durumu, grafik verisi, uygu
 msgid "need attention"
 msgstr "ilgi bekliyor"
 
+msgid "Need help? Email <0>support@paradev.com</0>."
+msgstr "Yardıma mı ihtiyacınız var? <0>support@paradev.com</0> adresine yazın."
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Canlı sohbet/araç çağrısı durumu (ToolUIPart, akışlar) veya bir uygulama kabuğu gerekir"
 

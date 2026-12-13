@@ -1,3 +1,6 @@
+"use client";
+
+import { Trans } from "@lingui/react/macro";
 import type { ReactNode } from "react";
 
 interface MarketplaceNoticeProps {
@@ -19,6 +22,18 @@ export function MarketplaceNotice({
 					<p className="text-muted-foreground">{description}</p>
 				</div>
 				{children}
+				<p className="text-sm text-muted-foreground">
+					<Trans>
+						Need help? Email{" "}
+						<a
+							className="underline underline-offset-4 hover:text-foreground"
+							href="mailto:support@paradev.com"
+						>
+							support@paradev.com
+						</a>
+						.
+					</Trans>
+				</p>
 			</div>
 		</div>
 	);

@@ -13247,6 +13247,9 @@ msgstr "需要应用层的接线（表单状态、图表数据、应用外壳）
 msgid "need attention"
 msgstr "需要处理"
 
+msgid "Need help? Email <0>support@paradev.com</0>."
+msgstr "需要帮助？请联系<0>support@paradev.com</0>。"
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "需要实时的聊天或工具调用状态（ToolUIPart、流），或者应用外壳"
 

@@ -13247,6 +13247,9 @@ msgstr "アプリ側の配線が必要です(フォームの状態、チャー�
 msgid "need attention"
 msgstr "件が要対応"
 
+msgid "Need help? Email <0>support@paradev.com</0>."
+msgstr "お困りですか?<0>support@paradev.com</0>までご連絡ください。"
+
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "ライブのチャット/ツール呼び出し状態(ToolUIPart、ストリーム)またはアプリシェルが必要です"
 
