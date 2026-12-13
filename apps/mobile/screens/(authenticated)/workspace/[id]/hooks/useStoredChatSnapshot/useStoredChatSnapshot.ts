@@ -8,6 +8,7 @@ import { TRPCClientError } from "@trpc/client";
 import { useContext, useState } from "react";
 import { neverLoaded } from "@/lib/query";
 import { apiClient } from "@/lib/trpc/client";
+import { historyReadTiming } from "@/lib/trpc/utils/timedFetch";
 import type { SessionTabKind } from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { logChatTiming } from "../useChatTimingLog";
 import { LoadClockContext } from "../useLoadClock";
@@ -21,14 +22,30 @@ const STALE_MS = 60_000;
 
 type NewestPage = StoredEventsPage & { chatSessionId: string };
 
+if (__DEV__) historyReadTiming.log = (label) => logChatTiming(label, null);
+
+function timedDecode<T extends { events: readonly unknown[] } | null>(
+	name: string,
+	read: Promise<T>,
+): Promise<T> {
+	if (!__DEV__) return read;
+	return read.then((page) => {
+		logChatTiming(`${name} decoded events=${page?.events.length ?? 0}`, null);
+		return page;
+	});
+}
+
 export function newestPageQuery(workspaceId: string | null) {
 	return {
 		queryKey: ["cloud", "chatHistory", "newestPage", workspaceId],
 		queryFn: () => {
 			if (__DEV__) logChatTiming("request newestOfWorkspace sent", null);
-			return apiClient.chatHistory.newestOfWorkspace.query(
-				{ workspaceId: workspaceId as string, limit: PAGE_SIZE },
-				{ context: { skipBatch: true } },
+			return timedDecode(
+				"chatHistory.newestOfWorkspace",
+				apiClient.chatHistory.newestOfWorkspace.query(
+					{ workspaceId: workspaceId as string, limit: PAGE_SIZE },
+					{ context: { skipBatch: true } },
+				),
 			);
 		},
 		staleTime: STALE_MS,
@@ -49,9 +66,12 @@ function storedSnapshotQuery(
 				if (beforeSeq === undefined && newest) return Promise.resolve(newest);
 				if (__DEV__)
 					logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
-				return apiClient.chatHistory.events.query(
-					{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
-					{ context: { skipBatch: true } },
+				return timedDecode(
+					"chatHistory.events",
+					apiClient.chatHistory.events.query(
+						{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
+						{ context: { skipBatch: true } },
+					),
 				);
 			})
 				.then((stored) => {
