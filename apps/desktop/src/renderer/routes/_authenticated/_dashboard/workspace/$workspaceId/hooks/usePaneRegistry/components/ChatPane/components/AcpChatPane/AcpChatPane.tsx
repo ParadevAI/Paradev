@@ -179,7 +179,10 @@ export function AcpChatPane({
 	const { client, wiring } = useSessionClient(sessionId);
 	const forkChatSession = useForkChatSession(workspaceId);
 	const hostReady = useSandboxHostReady(workspaceId);
-	const storedSnapshot = useStoredChatSnapshot(sessionId);
+	const { stored: storedChat, loadOlder: loadOlderStored } =
+		useStoredChatSnapshot(sessionId);
+	const storedSnapshot =
+		storedChat === undefined ? undefined : (storedChat?.snapshot ?? null);
 	const { forkToWorktree, canForkToWorktree } = useForkChat(workspaceId);
 	const { hostUrl } = useWorkspaceClient();
 	const { activeHostUrl: localHostUrl } = useLocalHostService();
@@ -1099,7 +1102,7 @@ export function AcpChatPane({
 			);
 		}
 		if (storedSnapshot === undefined) return null;
-		if (storedSnapshot && sessionId) {
+		if (storedChat && sessionId) {
 			return (
 				<DraftChat
 					draftKey={draftKey}
@@ -1111,8 +1114,9 @@ export function AcpChatPane({
 					transcript={
 						<StoredChatTranscript
 							chatId={sessionId}
+							onLoadOlder={loadOlderStored}
 							pending={pendingPrompts}
-							snapshot={storedSnapshot}
+							stored={storedChat}
 						/>
 					}
 					workspaceId={workspaceId}

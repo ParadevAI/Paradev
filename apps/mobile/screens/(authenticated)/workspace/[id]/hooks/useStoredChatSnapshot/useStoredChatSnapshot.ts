@@ -62,18 +62,22 @@ function storedSnapshotQuery(
 		queryFn: async () => {
 			const id = storedId as string;
 			const newest = newestPageFor(await newestPage(), id);
-			return loadStoredChat(id, (beforeSeq) => {
-				if (beforeSeq === undefined && newest) return Promise.resolve(newest);
-				if (__DEV__)
-					logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
-				return timedDecode(
-					"chatHistory.events",
-					apiClient.chatHistory.events.query(
-						{ chatSessionId: id, latest: true, beforeSeq, limit: PAGE_SIZE },
-						{ context: { skipBatch: true } },
-					),
-				);
-			})
+			return loadStoredChat(
+				id,
+				(beforeSeq, limit) => {
+					if (beforeSeq === undefined && newest) return Promise.resolve(newest);
+					if (__DEV__)
+						logChatTiming(`request events sent beforeSeq=${beforeSeq}`, null);
+					return timedDecode(
+						"chatHistory.events",
+						apiClient.chatHistory.events.query(
+							{ chatSessionId: id, latest: true, beforeSeq, limit },
+							{ context: { skipBatch: true } },
+						),
+					);
+				},
+				PAGE_SIZE,
+			)
 				.then((stored) => {
 					if (__DEV__)
 						logChatTiming(

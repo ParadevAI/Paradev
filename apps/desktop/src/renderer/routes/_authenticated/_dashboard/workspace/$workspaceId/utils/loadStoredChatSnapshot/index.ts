@@ -1,5 +1,5 @@
 export {
-	isTruncatedStoredChat,
+	fetchOlderStoredChat,
 	loadStoredChatSnapshot,
 	storedChatSnapshotKey,
 } from "./loadStoredChatSnapshot";
