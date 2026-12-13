@@ -12608,6 +12608,9 @@ msgstr "Elle"
 msgid "Manual order"
 msgstr "Manuel sıralama"
 
+msgid "Mark all as read"
+msgstr "Tümünü okundu olarak işaretle"
+
 msgid "Mark as not viewed"
 msgstr "Görülmedi olarak işaretle"
 

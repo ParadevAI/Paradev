@@ -12608,6 +12608,9 @@ msgstr "Manual"
 msgid "Manual order"
 msgstr "Manual order"
 
+msgid "Mark all as read"
+msgstr "Mark all as read"
+
 msgid "Mark as not viewed"
 msgstr "Mark as not viewed"
 

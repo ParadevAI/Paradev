@@ -7,7 +7,7 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { type ReactNode, type Ref, useRef } from "react";
-import { LuEllipsis, LuListPlus, LuPencil, LuX } from "react-icons/lu";
+import { LuEllipsis, LuEye, LuListPlus, LuPencil, LuX } from "react-icons/lu";
 import { DashboardSidebarSectionHeader } from "../../../../../DashboardSidebarSectionHeader";
 
 interface CustomLaneHeaderViewProps {
@@ -22,6 +22,7 @@ interface CustomLaneHeaderViewProps {
 	onToggleCollapse: () => void;
 	onRename: () => void;
 	onCreateLane: () => void;
+	onMarkAllRead: () => void;
 	onRemove: () => void;
 }
 
@@ -35,6 +36,7 @@ export function CustomLaneHeaderView({
 	onToggleCollapse,
 	onRename,
 	onCreateLane,
+	onMarkAllRead,
 	onRemove,
 }: CustomLaneHeaderViewProps) {
 	const { t } = useLingui();
@@ -80,6 +82,11 @@ export function CustomLaneHeaderView({
 					onClick={(event) => event.stopPropagation()}
 					onKeyDown={(event) => event.stopPropagation()}
 				>
+					<DropdownMenuItem onSelect={onMarkAllRead}>
+						<LuEye className="size-4" />
+						<Trans>Mark all as read</Trans>
+					</DropdownMenuItem>
+					<DropdownMenuSeparator />
 					<DropdownMenuItem onSelect={() => openDialog(onRename)}>
 						<LuPencil className="size-4" />
 						<Trans>Rename</Trans>

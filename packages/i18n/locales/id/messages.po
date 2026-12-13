@@ -12608,6 +12608,9 @@ msgstr "Manual"
 msgid "Manual order"
 msgstr "Urutan manual"
 
+msgid "Mark all as read"
+msgstr "Tandai Semua Sudah Dibaca"
+
 msgid "Mark as not viewed"
 msgstr "Tandai belum dilihat"
 

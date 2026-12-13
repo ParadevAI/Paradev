@@ -12608,6 +12608,9 @@ msgstr "Manuální"
 msgid "Manual order"
 msgstr "Ruční řazení"
 
+msgid "Mark all as read"
+msgstr "Označit vše jako přečtené"
+
 msgid "Mark as not viewed"
 msgstr "Označit jako nezobrazené"
 

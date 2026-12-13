@@ -20,6 +20,7 @@ const meta = {
 		onToggleCollapse: fn(),
 		onRename: fn(),
 		onCreateLane: fn(),
+		onMarkAllRead: fn(),
 		onRemove: fn(),
 	},
 } satisfies Meta<typeof CustomLaneHeaderView>;
@@ -59,6 +60,22 @@ export const MenuOpen: Story = {
 			expect(within(document.body).getByRole("menu")).toBeVisible(),
 		);
 		await expect(args.onToggleCollapse).not.toHaveBeenCalled();
+	},
+};
+
+export const MarkAllAsReadFromTheMenu: Story = {
+	play: async ({ canvasElement, args }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: "Options for Client work",
+			}),
+		);
+		await userEvent.click(
+			await within(document.body).findByRole("menuitem", {
+				name: "Mark all as read",
+			}),
+		);
+		await expect(args.onMarkAllRead).toHaveBeenCalledTimes(1);
 	},
 };
 

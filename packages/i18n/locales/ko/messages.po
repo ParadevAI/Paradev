@@ -12608,6 +12608,9 @@ msgstr "수동"
 msgid "Manual order"
 msgstr "수동 정렬"
 
+msgid "Mark all as read"
+msgstr "모두 읽음으로 표시"
+
 msgid "Mark as not viewed"
 msgstr "확인 안 함으로 표시"
 

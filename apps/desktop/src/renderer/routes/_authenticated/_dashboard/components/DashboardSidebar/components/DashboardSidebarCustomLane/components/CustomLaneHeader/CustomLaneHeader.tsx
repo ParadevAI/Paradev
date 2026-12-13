@@ -4,7 +4,9 @@ import {
 	useDashboardSidebarDnd,
 } from "../../../../hooks/useSidebarDnd";
 import { useDashboardSidebarCustomLanes } from "../../../../providers/DashboardSidebarCustomLanesProvider";
+import { useSidebarWorkspacesReadActions } from "../../../../providers/DashboardSidebarWorkspaceStatusProvider";
 import type { DashboardSidebarCustomLane } from "../../../../types";
+import { getProjectChildrenWorkspaces } from "../../../../utils/projectChildren";
 import { CustomLaneAttentionStatus } from "./components/CustomLaneAttentionStatus";
 import { CustomLaneHeaderView } from "./components/CustomLaneHeaderView";
 
@@ -20,6 +22,7 @@ export function CustomLaneHeader({ lane }: CustomLaneHeaderProps) {
 		removeLane,
 		toggleLaneCollapsed,
 	} = useDashboardSidebarCustomLanes();
+	const { markRead } = useSidebarWorkspacesReadActions();
 	const { activeType } = useDashboardSidebarDnd();
 	const { setNodeRef, isOver } = useDroppable({
 		id: customLaneHeaderDropId(lane.id),
@@ -41,6 +44,17 @@ export function CustomLaneHeader({ lane }: CustomLaneHeaderProps) {
 			onToggleCollapse={() => toggleLaneCollapsed(lane.id)}
 			onRename={() => requestRenameLane(lane.id)}
 			onCreateLane={() => requestCreateLane()}
+			onMarkAllRead={() =>
+				markRead(
+					lane.items.flatMap((item) =>
+						item.type === "workspace"
+							? [item.workspace.id]
+							: getProjectChildrenWorkspaces(item.project.children).map(
+									(workspace) => workspace.id,
+								),
+					),
+				)
+			}
 			onRemove={() => removeLane(lane.id)}
 		/>
 	);

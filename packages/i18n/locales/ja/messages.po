@@ -12608,6 +12608,9 @@ msgstr "手作業"
 msgid "Manual order"
 msgstr "手動順"
 
+msgid "Mark all as read"
+msgstr "すべて既読にする"
+
 msgid "Mark as not viewed"
 msgstr "未確認にする"
 

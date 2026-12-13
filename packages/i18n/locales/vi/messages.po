@@ -12608,6 +12608,9 @@ msgstr "Thủ công"
 msgid "Manual order"
 msgstr "Thứ tự thủ công"
 
+msgid "Mark all as read"
+msgstr "Đánh dấu tất cả đã đọc"
+
 msgid "Mark as not viewed"
 msgstr "Đánh dấu chưa xem"
 

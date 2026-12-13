@@ -12608,6 +12608,9 @@ msgstr "Вручную"
 msgid "Manual order"
 msgstr "Ручной порядок"
 
+msgid "Mark all as read"
+msgstr "Отметить все как прочитанное"
+
 msgid "Mark as not viewed"
 msgstr "Отметить как непросмотренный"
 

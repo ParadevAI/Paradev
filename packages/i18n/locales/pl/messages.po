@@ -12608,6 +12608,9 @@ msgstr "Ręczny"
 msgid "Manual order"
 msgstr "Kolejność ręczna"
 
+msgid "Mark all as read"
+msgstr "Oznacz wszystko jako przeczytane"
+
 msgid "Mark as not viewed"
 msgstr "Oznacz jako nieprzejrzany"
 
