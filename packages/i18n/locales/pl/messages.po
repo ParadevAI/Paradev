@@ -8434,6 +8434,9 @@ msgstr "Edytuj skrypt uruchamiania"
 msgid "Edit script"
 msgstr "Edytuj skrypt"
 
+msgid "Edit the title of the current tab"
+msgstr "Edytuj tytuł bieżącej karty"
+
 msgid "Edit your comment…"
 msgstr "Edytuj komentarz…"
 
@@ -17739,6 +17742,9 @@ msgstr "Zmień nazwę sekcji"
 
 msgid "Rename session"
 msgstr "Zmień nazwę sesji"
+
+msgid "Rename Tab"
+msgstr "Zmień nazwę karty"
 
 msgid "rename the branch"
 msgstr "zmienić nazwy gałęzi"

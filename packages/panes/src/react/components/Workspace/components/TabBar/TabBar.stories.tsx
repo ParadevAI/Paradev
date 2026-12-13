@@ -107,6 +107,25 @@ export const Overflowing: Story = {
 	},
 };
 
+export const RenameRequested: Story = {
+	args: {
+		store: createWorkspaceStore<StoryPaneData>({
+			initialState: { version: 1, tabs: severalTabs, activeTabId: "tab-store" },
+		}),
+	},
+	play: async ({ args, canvasElement }) => {
+		const focusedBefore = addTabButton(canvasElement);
+		focusedBefore.focus();
+		args.store.getState().requestTabRename("tab-store");
+		const input = await within(canvasElement).findByRole("textbox");
+		await expect(input).toHaveValue(PANES.store.data.title);
+		await expect(input).toHaveFocus();
+		await userEvent.keyboard("api{Enter}");
+		await expect(args.onRenameTab).toHaveBeenCalledWith("tab-store", "api");
+		await waitFor(() => expect(focusedBefore).toHaveFocus());
+	},
+};
+
 export const LongTitles: Story = {
 	args: { tabs: longTitleTabs, activeTabId: "tab-review" },
 };

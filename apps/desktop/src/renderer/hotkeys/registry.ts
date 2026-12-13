@@ -630,6 +630,18 @@ export const HOTKEYS_REGISTRY = {
 			message: "Close the current tab",
 		}),
 	},
+	RENAME_TAB: {
+		key: {
+			mac: L("meta+shift+e"),
+			windows: L("ctrl+shift+alt+t"),
+			linux: L("ctrl+shift+alt+t"),
+		},
+		label: msg({ message: "Rename Tab" }),
+		category: "Layout",
+		description: msg({
+			message: "Edit the title of the current tab",
+		}),
+	},
 	CLEAR_TERMINAL: {
 		key: {
 			mac: L("meta+k"),

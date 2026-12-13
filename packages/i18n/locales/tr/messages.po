@@ -8434,6 +8434,9 @@ msgstr "Çalıştırma betiğini düzenle"
 msgid "Edit script"
 msgstr "Betiği düzenle"
 
+msgid "Edit the title of the current tab"
+msgstr "Geçerli sekmenin başlığını düzenle"
+
 msgid "Edit your comment…"
 msgstr "Yorumunu düzenle…"
 
@@ -17739,6 +17742,9 @@ msgstr "Bölümü yeniden adlandır"
 
 msgid "Rename session"
 msgstr "Oturumu yeniden adlandır"
+
+msgid "Rename Tab"
+msgstr "Sekmeyi yeniden adlandır"
 
 msgid "rename the branch"
 msgstr "dalı yeniden adlandırma"

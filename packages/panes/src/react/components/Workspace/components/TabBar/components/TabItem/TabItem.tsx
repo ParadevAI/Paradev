@@ -16,7 +16,13 @@ import { OverflowFadeText } from "@superset/ui/overflow-fade-text";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { PencilIcon, XIcon } from "lucide-react";
-import { type ReactNode, useCallback, useRef, useState } from "react";
+import {
+	type ReactNode,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import { useDrag, useDrop } from "react-dnd";
 import type { Tab } from "../../../../../../../types";
 import { usePaneAppearance } from "../../../../../../hooks/usePaneAppearance";
@@ -40,6 +46,8 @@ interface TabItemProps<TData> {
 	onCloseOthers: () => void;
 	onCloseAll: () => void;
 	onRename?: (title: string | undefined) => void;
+	isRenameRequested?: boolean;
+	onRenameRequestHandled?: () => void;
 	onClick?: () => void;
 	isPreview?: boolean;
 	icon?: ReactNode;
@@ -58,6 +66,8 @@ export function TabItem<TData>({
 	onCloseOthers,
 	onCloseAll,
 	onRename,
+	isRenameRequested = false,
+	onRenameRequestHandled,
 	onClick,
 	isPreview = false,
 	icon,
@@ -71,10 +81,29 @@ export function TabItem<TData>({
 	const title = useTabTitle(tab, tabs, registry);
 	const { runAfterClose, onCloseAutoFocus } = useRunAfterMenuClose();
 
+	const focusAfterEditRef = useRef<HTMLElement | null>(null);
+
 	const startEditing = () => {
+		focusAfterEditRef.current =
+			document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null;
 		setEditValue(title);
 		setIsEditing(true);
 	};
+
+	useEffect(() => {
+		if (!isRenameRequested) return;
+		onRenameRequestHandled?.();
+		if (onRename) startEditing();
+	});
+
+	useEffect(() => {
+		if (isEditing) return;
+		const target = focusAfterEditRef.current;
+		focusAfterEditRef.current = null;
+		if (document.activeElement === document.body) target?.focus();
+	}, [isEditing]);
 
 	const stopEditing = () => {
 		setIsEditing(false);

@@ -50,6 +50,7 @@ const key = (overrides: Partial<Parameters<typeof replayForwardedKey>[0]>) => ({
 describe("forwardedHotkeys", () => {
 	test.each([
 		"CLOSE_TAB",
+		"RENAME_TAB",
 		"REOPEN_TAB",
 		"SPLIT_RIGHT",
 		"SPLIT_DOWN",

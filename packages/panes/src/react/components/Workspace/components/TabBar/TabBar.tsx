@@ -21,6 +21,7 @@ import {
 	useState,
 } from "react";
 import { useDrop } from "react-dnd";
+import { useStore } from "zustand";
 import type { StoreApi } from "zustand/vanilla";
 import type { WorkspaceStore } from "../../../../../core/store";
 import {
@@ -169,6 +170,7 @@ export function TabBar<TData>({
 	renderTabAccessory,
 }: TabBarProps<TData>) {
 	const isCards = usePaneAppearance() === "cards";
+	const renameRequestTabId = useStore(store, (s) => s.renameRequestTabId);
 	const tabsTrackRef = useRef<HTMLDivElement>(null);
 	const [hasHorizontalOverflow, setHasHorizontalOverflow] = useState(false);
 	const activeTabIndex = tabs.findIndex((tab) => tab.id === activeTabId);
@@ -439,6 +441,10 @@ export function TabBar<TData>({
 									onRenameTab
 										? (title) => onRenameTab(tab.id, title)
 										: undefined
+								}
+								isRenameRequested={tab.id === renameRequestTabId}
+								onRenameRequestHandled={() =>
+									store.getState().clearTabRenameRequest(tab.id)
 								}
 								onClick={onTabClick ? () => onTabClick(tab) : undefined}
 								isPreview={isPreviewTab?.(tab) ?? false}
