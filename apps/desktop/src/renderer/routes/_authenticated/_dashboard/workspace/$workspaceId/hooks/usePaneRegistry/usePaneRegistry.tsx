@@ -186,6 +186,7 @@ interface UsePaneRegistryOptions {
 	launcher: TerminalLauncher;
 	store: StoreApi<WorkspaceStore<PaneViewerData>>;
 	linkedStores?: StoreApi<WorkspaceStore<PaneViewerData>>[];
+	revealLinkedStores?: () => void;
 	onOpenSubagent: (data: SubagentPaneData) => void;
 	onSearch?: () => void;
 	/** File views in this store show the file tree and breadcrumb. */
@@ -199,6 +200,7 @@ export function usePaneRegistry({
 	launcher,
 	store,
 	linkedStores,
+	revealLinkedStores,
 	onOpenSubagent,
 	onSearch,
 	rightStore,
@@ -257,6 +259,7 @@ export function usePaneRegistry({
 		workspaceId,
 		store,
 		linkedStores,
+		revealLinkedStores,
 		onKilled: clearWorkspaceRunTerminal,
 	});
 

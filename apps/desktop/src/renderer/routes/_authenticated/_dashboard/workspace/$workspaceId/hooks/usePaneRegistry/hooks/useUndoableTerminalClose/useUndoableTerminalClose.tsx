@@ -15,6 +15,7 @@ import type { PaneViewerData, TerminalPaneData } from "../../../../types";
 import {
 	isTerminalClosing,
 	markTerminalClosing,
+	msUntilNextAbandonedTerminalClose,
 	takeAbandonedTerminalCloses,
 	unmarkTerminalClosing,
 } from "../../../../utils/closingTerminals";
@@ -38,11 +39,13 @@ export function useUndoableTerminalClose({
 	workspaceId,
 	store,
 	linkedStores,
+	revealLinkedStores,
 	onKilled,
 }: {
 	workspaceId: string;
 	store: PaneStore;
 	linkedStores?: readonly PaneStore[];
+	revealLinkedStores?: () => void;
 	onKilled: (terminalId: string) => void;
 }): (pane: Pane<PaneViewerData>, title?: string) => void {
 	const { t } = useLingui();
@@ -85,8 +88,17 @@ export function useUndoableTerminalClose({
 		isShown,
 		killFailedMessage,
 		confirmLabels,
+		mainStore: store,
+		revealLinkedStores,
 	});
-	latest.current = { killTerminal, isShown, killFailedMessage, confirmLabels };
+	latest.current = {
+		killTerminal,
+		isShown,
+		killFailedMessage,
+		confirmLabels,
+		mainStore: store,
+		revealLinkedStores,
+	};
 	const confirmClose = useCallback(
 		(terminalId: string) =>
 			confirmCloseTerminals(
@@ -135,6 +147,8 @@ export function useUndoableTerminalClose({
 			const state = store.getState();
 			if (slot) state.insertTab(slot);
 			else state.addTab({ panes: [pane] });
+			if (store !== latest.current.mainStore)
+				latest.current.revealLinkedStores?.();
 		};
 		const { push, remove } = useUndoStack.getState();
 		const closed = createClosedPaneBatches<ClosedTerminal>({
@@ -202,9 +216,16 @@ export function useUndoableTerminalClose({
 	});
 
 	useEffect(() => {
-		for (const terminalId of takeAbandonedTerminalCloses(workspaceId)) {
-			batches.finishClose(terminalId);
-		}
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const finishAbandonedCloses = () => {
+			for (const terminalId of takeAbandonedTerminalCloses(workspaceId)) {
+				batches.finishClose(terminalId);
+			}
+			const wait = msUntilNextAbandonedTerminalClose(workspaceId);
+			if (wait !== null) timer = setTimeout(finishAbandonedCloses, wait);
+		};
+		finishAbandonedCloses();
+		return () => clearTimeout(timer);
 	}, [workspaceId, batches]);
 
 	useEffect(() => {

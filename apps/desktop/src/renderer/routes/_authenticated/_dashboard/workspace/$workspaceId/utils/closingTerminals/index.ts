@@ -2,6 +2,7 @@ export {
 	getClosingTerminalIdsKey,
 	isTerminalClosing,
 	markTerminalClosing,
+	msUntilNextAbandonedTerminalClose,
 	subscribeClosingTerminals,
 	takeAbandonedTerminalCloses,
 	unmarkTerminalClosing,

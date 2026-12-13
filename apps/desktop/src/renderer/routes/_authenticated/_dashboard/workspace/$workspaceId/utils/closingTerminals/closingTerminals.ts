@@ -105,6 +105,20 @@ export function takeAbandonedTerminalCloses(
 	return taken;
 }
 
+export function msUntilNextAbandonedTerminalClose(
+	workspaceId: string,
+	now = Date.now(),
+): number | null {
+	let soonest: number | null = null;
+	for (const entry of closing.values()) {
+		if (entry.workspaceId !== workspaceId) continue;
+		if (closedInThisWindow.has(entry.terminalId)) continue;
+		const wait = Math.max(0, entry.closedAt + ABANDONED_AFTER_MS - now);
+		soonest = soonest === null ? wait : Math.min(soonest, wait);
+	}
+	return soonest;
+}
+
 export function getClosingTerminalIdsKey(): string {
 	return idsKey;
 }

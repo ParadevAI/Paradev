@@ -3,6 +3,7 @@ import {
 	getClosingTerminalIdsKey,
 	isTerminalClosing,
 	markTerminalClosing,
+	msUntilNextAbandonedTerminalClose,
 	subscribeClosingTerminals,
 	takeAbandonedTerminalCloses,
 	unmarkTerminalClosing,
@@ -30,5 +31,30 @@ describe("closingTerminals", () => {
 
 		expect(takeAbandonedTerminalCloses("workspace-1", muchLater)).toEqual([]);
 		unmarkTerminalClosing("terminal-2");
+	});
+
+	it("takes a close left by a window that is gone once it is old enough", () => {
+		const closedAt = Date.now();
+		localStorage.setItem(
+			"closing-terminals-v1",
+			JSON.stringify([
+				{ workspaceId: "workspace-1", terminalId: "terminal-3", closedAt },
+			]),
+		);
+		window.dispatchEvent(
+			new StorageEvent("storage", { key: "closing-terminals-v1" }),
+		);
+
+		expect(takeAbandonedTerminalCloses("workspace-1", closedAt + 1000)).toEqual(
+			[],
+		);
+		expect(
+			msUntilNextAbandonedTerminalClose("workspace-1", closedAt + 1000),
+		).toBe(59_000);
+		expect(
+			takeAbandonedTerminalCloses("workspace-1", closedAt + 60_000),
+		).toEqual(["terminal-3"]);
+		expect(msUntilNextAbandonedTerminalClose("workspace-1")).toBeNull();
+		unmarkTerminalClosing("terminal-3");
 	});
 });
