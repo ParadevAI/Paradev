@@ -93,10 +93,9 @@ export async function wakeCloudWorkspace(
 				attributes: { "cloud_workspace.id": row.id },
 			},
 			async (span) => {
-				const current =
-					row.workspaceDrive && !options.adoptSignIns
-						? await joinBootUnderWay(row)
-						: row;
+				const current = options.adoptSignIns
+					? row
+					: await joinBootUnderWay(row);
 				const result = await wake(current, options, span);
 				if (!result) return null;
 				const { booted, rebooted, ...woken } = result;
@@ -238,6 +237,8 @@ async function wake(
 	const wakeStartedAt = systemClock.now();
 	const sessionAtStart = row.sandboxSessionId;
 	const { workspaceDrive } = claim;
+	if (!workspaceDrive)
+		throw new Error(`cloud workspace ${row.id} has no drive`);
 	let providerSandboxId = row.providerSandboxId;
 	let goneName: string | undefined;
 	const authorize = async (box: { memoryMb: number; vcpus: number }) => {
@@ -263,14 +264,13 @@ async function wake(
 		const running = await wakeSandbox({
 			providerSandboxId: row.providerSandboxId,
 			claim,
-			onlyIfRunning: adoptSignIns || Boolean(workspaceDrive),
+			onlyIfRunning: true,
 			beforeResume: async ({ resumedSession, ...box }) => {
 				resumed = resumedSession;
 				await authorize(box);
 			},
 			bootId: () => bootId,
 		}).catch(async (error) => {
-			if (!workspaceDrive) throw error;
 			if (error instanceof SandboxUnavailableError) {
 				goneName = error.snapshotExpired ? undefined : row.providerSandboxId;
 				return null;
@@ -280,7 +280,7 @@ async function wake(
 			if (!adoptSignIns) await stopSandbox(row.providerSandboxId);
 			return null;
 		});
-		if (running || adoptSignIns || !workspaceDrive) return running;
+		if (running || adoptSignIns) return running;
 		const name = goneName ?? nextSandboxNameFor(row.id);
 		await settleWorkspaceNow(row.id);
 		await authorize(boxFor(claim.vcpus));
@@ -458,9 +458,7 @@ export async function restartCloudWorkspace(
 	if (!box?.running) return wakeCloudWorkspace(row, { caller });
 	return wakeAfterStop(
 		row,
-		await stopAndSnapshot(row.providerSandboxId, {
-			waitForSnapshot: !row.workspaceDrive,
-		}),
+		await stopAndSnapshot(row.providerSandboxId, { waitForSnapshot: false }),
 		caller,
 	);
 }

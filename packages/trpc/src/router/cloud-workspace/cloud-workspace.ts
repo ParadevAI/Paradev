@@ -87,7 +87,6 @@ import {
 } from "./start";
 import { transitionCloudWorkspace } from "./transition";
 import {
-	markSandboxUnavailable,
 	restartCloudWorkspace,
 	type WakeCaller,
 	wakeCloudWorkspace,
@@ -140,8 +139,7 @@ async function loadReadyWorkspace(
 /**
  * Where this workspace's host-service answers. A wake resumes a stopped
  * session and records a moved address, and a restart stops a running one
- * first; a sandbox that can never resume turns the row failed, the state
- * clients already offer a way out of.
+ * first. A box that is gone is reported as not started.
  */
 async function addressSandbox(
 	row: typeof cloudWorkspaces.$inferSelect,
@@ -181,7 +179,7 @@ async function addressSandbox(
 	} catch (error) {
 		if (
 			error instanceof CloudWorkspaceNotStartedError ||
-			(row.workspaceDrive && error instanceof SandboxUnavailableError)
+			error instanceof SandboxUnavailableError
 		) {
 			throw userError({
 				code: "TIMEOUT",
@@ -196,13 +194,7 @@ async function addressSandbox(
 				cause: error,
 			});
 		}
-		if (!(error instanceof SandboxUnavailableError)) throw error;
-		await markSandboxUnavailable(row, error);
-		throw new TRPCError({
-			code: "PRECONDITION_FAILED",
-			message: "Cloud workspace is failed",
-			cause: { kind: "CLOUD_WORKSPACE_NOT_READY", status: "failed" },
-		});
+		throw error;
 	}
 }
 
@@ -825,7 +817,7 @@ export const cloudWorkspaceRouter = {
 			);
 			if (running) {
 				const stopped = await stopAndSnapshot(row.providerSandboxId, {
-					waitForSnapshot: !row.workspaceDrive,
+					waitForSnapshot: false,
 				});
 				await recordBoxStopped(
 					{ cloudWorkspaceId: row.id, organizationId: row.organizationId },

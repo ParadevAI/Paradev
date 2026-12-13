@@ -21,11 +21,7 @@ let claimError: unknown;
 let template: string | null = null;
 const forks: string[] = [];
 let forkError: Error | null = null;
-const imageEnvironment = {
-	region: "sfo1",
-	sourceKind: "image",
-	version: 1,
-};
+const imageEnvironment = { region: "sfo1", sourceKind: "image" };
 let environment = imageEnvironment;
 stub(environmentBuild, { newWorkspaceTemplate: async () => template });
 stub(db.query.environments, { findFirst: async () => environment });
@@ -99,13 +95,12 @@ function rowUpdate(
 	};
 }
 
-describe("a provision by the environment's version", () => {
+describe("a provision's drive", () => {
 	const sets: unknown[] = [];
 	stub(db, rowUpdate(true, sets));
 
-	test("a version-2 environment with a template gets a drive and records version 2; a version-1 environment gets none", async () => {
+	test("an environment with a template gets a drive forked from it and records version 2", async () => {
 		claimError = new Error("stop after the claim");
-		environment = { ...imageEnvironment, version: 2 };
 		template = "tpl-1";
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(sets[0]).toEqual({
@@ -114,30 +109,24 @@ describe("a provision by the environment's version", () => {
 		});
 		expect(forks).toEqual(["tpl-1->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		sets.length = 0;
-		environment = imageEnvironment;
-		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(sets).not.toContainEqual({ workspaceDrive: "drive-ws-box" });
-		expect(claimedRows.at(-1)?.workspaceDrive).toBeUndefined();
 		template = null;
 	});
 
-	test("with no template, a version-2 image environment in any region gets an empty drive", async () => {
+	test("with no template, an image environment in any region gets an empty drive", async () => {
 		claimError = new Error("stop after the claim");
-		environment = { ...imageEnvironment, version: 2 };
 		forks.length = 0;
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(forks).toEqual(["null->drive-ws-box"]);
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
-		environment = { region: "iad1", sourceKind: "image", version: 2 };
+		environment = { region: "iad1", sourceKind: "image" };
 		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		expect(claimedRows.at(-1)?.workspaceDrive).toBe("drive-ws-box");
 		expect(forks).toHaveLength(2);
 		environment = imageEnvironment;
 	});
 
-	test("a version-2 fork environment with no template fails the workspace instead of making one without a drive", async () => {
-		environment = { region: "sfo1", sourceKind: "fork", version: 2 };
+	test("a fork environment with no template fails the workspace instead of making one without a drive", async () => {
+		environment = { region: "sfo1", sourceKind: "fork" };
 		forks.length = 0;
 		sets.length = 0;
 		const claims = claimedRows.length;
@@ -158,9 +147,8 @@ describe("a provision by the environment's version", () => {
 		environment = imageEnvironment;
 	});
 
-	test("a rerun of a version-1 row that old code gave a drive forks into that drive and writes nothing", async () => {
+	test("a rerun of a row that already has a drive forks into that drive and writes nothing", async () => {
 		claimError = new Error("stop after the claim");
-		environment = { ...imageEnvironment, version: 2 };
 		template = "tpl-1";
 		workspaceDrive = "drive-old";
 		forks.length = 0;
@@ -171,10 +159,6 @@ describe("a provision by the environment's version", () => {
 		expect(sets).not.toContainEqual(
 			expect.objectContaining({ workspaceDrive: expect.anything() }),
 		);
-		environment = imageEnvironment;
-		forks.length = 0;
-		await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
-		expect(forks).toEqual(["tpl-1->drive-old"]);
 		workspaceDrive = null;
 		template = null;
 	});
@@ -241,7 +225,9 @@ describe("a failed provision records why", () => {
 			await provisionCloudWorkspace({ cloudWorkspaceId: "ws_1" });
 		}
 		expect(
-			sets.map((set) => [set.failureReason, set.failedAt instanceof Date]),
+			sets
+				.filter((set) => "failureReason" in set)
+				.map((set) => [set.failureReason, set.failedAt instanceof Date]),
 		).toEqual([
 			["usage_limit", true],
 			["needs_paid_plan", true],
@@ -364,7 +350,6 @@ describe("a provision whose host answered", () => {
 	});
 
 	test("a fork that fails fails the row and makes no box, and the boot authorized beside it is released", async () => {
-		environment = { ...imageEnvironment, version: 2 };
 		template = "tpl-1";
 		forkError = new Error("no template to fork drive-ws-box from");
 		created.length = 0;
