@@ -8287,9 +8287,6 @@ msgstr "여기에 놓으면 첨부됩니다"
 msgid "Drop to import"
 msgstr "놓아서 가져오기"
 
-msgid "Drop to pin"
-msgstr "놓아서 고정"
-
 msgid "Drop to unpin"
 msgstr "놓아서 고정 해제"
 
