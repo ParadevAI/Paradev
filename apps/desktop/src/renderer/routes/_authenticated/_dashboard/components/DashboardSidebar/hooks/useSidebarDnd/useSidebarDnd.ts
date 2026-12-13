@@ -263,6 +263,74 @@ function buildMembership(
 	return membership;
 }
 
+function buildItems(
+	projects: DashboardSidebarProject[],
+	pinnedWorkspaces: DashboardSidebarPinnedWorkspace[],
+	sessionChildren: DashboardSidebarProjectChild[],
+): SidebarDndItems {
+	return {
+		pinned: pinnedWorkspaces.map((ws) => wsId(ws.id)),
+		sessions: buildFlatItems(sessionChildren),
+		byProject: Object.fromEntries(
+			projects.map((project) => [project.id, buildFlatItems(project.children)]),
+		),
+		membership: buildMembership(projects, sessionChildren),
+	};
+}
+
+function withExternalRowList(
+	list: UniqueIdentifier[],
+	external: UniqueIdentifier[],
+	dragged: ReadonlySet<UniqueIdentifier>,
+): UniqueIdentifier[] {
+	const externalIds = new Set(external);
+	const merged = list.filter((id) => dragged.has(id) || externalIds.has(id));
+	let anchor = -1;
+	for (const id of external) {
+		if (dragged.has(id)) continue;
+		const index = merged.indexOf(id);
+		if (index === -1) {
+			anchor += 1;
+			merged.splice(anchor, 0, id);
+		} else {
+			anchor = index;
+		}
+	}
+	return merged;
+}
+
+/**
+ * The drag model with the rows of `external` (the props) added and the rows
+ * it no longer has removed. Rows that stay keep their order, and the
+ * `dragged` rows keep their place, container and section.
+ */
+export function withExternalRows(
+	items: SidebarDndItems,
+	external: SidebarDndItems,
+	dragged: ReadonlySet<UniqueIdentifier>,
+): SidebarDndItems {
+	const membership = { ...external.membership };
+	for (const id of dragged) {
+		const sectionFlatId = items.membership[String(id)];
+		if (sectionFlatId) {
+			membership[String(id)] = sectionFlatId;
+		} else {
+			delete membership[String(id)];
+		}
+	}
+	return {
+		pinned: withExternalRowList(items.pinned, external.pinned, dragged),
+		sessions: withExternalRowList(items.sessions, external.sessions, dragged),
+		byProject: Object.fromEntries(
+			Object.entries(external.byProject).map(([projectId, list]) => [
+				projectId,
+				withExternalRowList(items.byProject[projectId] ?? [], list, dragged),
+			]),
+		),
+		membership,
+	};
+}
+
 function fingerprintChildren(children: DashboardSidebarProjectChild[]): string {
 	return children
 		.map((c) =>
@@ -556,14 +624,9 @@ export function useSidebarDnd({
 		useSensor(GatedKeyboardSensor, sensorOptions.keyboard),
 	);
 
-	const [items, setItems] = useState<SidebarDndItems>(() => ({
-		pinned: pinnedWorkspaces.map((ws) => wsId(ws.id)),
-		sessions: buildFlatItems(sessionChildren),
-		byProject: Object.fromEntries(
-			projects.map((project) => [project.id, buildFlatItems(project.children)]),
-		),
-		membership: buildMembership(projects, sessionChildren),
-	}));
+	const [items, setItems] = useState<SidebarDndItems>(() =>
+		buildItems(projects, pinnedWorkspaces, sessionChildren),
+	);
 	// Drag handlers read AND write these refs synchronously: pointer events can
 	// batch faster than React re-renders (especially under main-thread stalls),
 	// so deriving containers from the last *rendered* state mid-drag would work
@@ -608,6 +671,9 @@ export function useSidebarDnd({
 
 	// Sync from external data when items or their order/membership changes
 	const prevFingerprintRef = useRef("");
+	// Fingerprint of the props whose rows the model holds: a drag takes the
+	// rows of newer props but keeps its own order until the next full sync.
+	const rowsFingerprintRef = useRef("");
 	// Workspace ids whose host rows the last drop may have written, set by the
 	// drop handler before it persists; cleared once their writes settle.
 	const dropWriteIdsRef = useRef<ReadonlySet<string>>(new Set());
@@ -616,15 +682,6 @@ export function useSidebarDnd({
 		(state) => state.byWorkspaceId,
 	);
 	useEffect(() => {
-		if (activeId || activeIdRef.current) return; // Don't reset during active drag
-		// A drop across a folder boundary strips or adds a host tag. The host
-		// cache is patched before the request goes out, but its observers
-		// re-render on a later task, so on the drop commit the props still
-		// carry the old tag and would re-file the row into the folder it just
-		// left (visible as the row snapping back, then jumping once the write
-		// lands). Hold the drag model while that drop's host writes are in
-		// flight; the store clears on success or failure and this effect
-		// re-runs against converged data.
 		const fingerprint = [
 			pinnedWorkspaces.map((ws) => ws.id).join("|"),
 			fingerprintChildren(sessionChildren),
@@ -634,6 +691,27 @@ export function useSidebarDnd({
 				)
 				.join(";"),
 		].join("\n");
+		const draggedId = activeIdRef.current ?? activeId;
+		if (draggedId) {
+			if (fingerprint === rowsFingerprintRef.current) return;
+			rowsFingerprintRef.current = fingerprint;
+			commitDragItems(
+				withExternalRows(
+					itemsRef.current,
+					buildItems(projects, pinnedWorkspaces, sessionChildren),
+					new Set([draggedId, ...dragBlockRef.current]),
+				),
+			);
+			return;
+		}
+		// A drop across a folder boundary strips or adds a host tag. The host
+		// cache is patched before the request goes out, but its observers
+		// re-render on a later task, so on the drop commit the props still
+		// carry the old tag and would re-file the row into the folder it just
+		// left (visible as the row snapping back, then jumping once the write
+		// lands). Hold the drag model while that drop's host writes are in
+		// flight; the store clears on success or failure and this effect
+		// re-runs against converged data.
 		const plan = planExternalSync({
 			inFlight: hasInFlightRowWrite(
 				workspaceTransactionsById,
@@ -651,17 +729,8 @@ export function useSidebarDnd({
 		heldRef.current = false;
 		if (plan === "sync") {
 			prevFingerprintRef.current = fingerprint;
-			commitDragItems({
-				pinned: pinnedWorkspaces.map((ws) => wsId(ws.id)),
-				sessions: buildFlatItems(sessionChildren),
-				byProject: Object.fromEntries(
-					projects.map((project) => [
-						project.id,
-						buildFlatItems(project.children),
-					]),
-				),
-				membership: buildMembership(projects, sessionChildren),
-			});
+			rowsFingerprintRef.current = fingerprint;
+			commitDragItems(buildItems(projects, pinnedWorkspaces, sessionChildren));
 		}
 	}, [
 		projects,

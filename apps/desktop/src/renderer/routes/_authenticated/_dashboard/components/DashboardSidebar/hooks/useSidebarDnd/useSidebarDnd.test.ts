@@ -3,6 +3,7 @@ import {
 	hasInFlightRowWrite,
 	laneRectAfterTravel,
 	planExternalSync,
+	withExternalRows,
 } from "./useSidebarDnd";
 
 const dropped = new Set(["a", "b"]);
@@ -82,6 +83,72 @@ describe("planExternalSync", () => {
 				prevFingerprint: "pre-drop",
 			}),
 		).toBe("sync");
+	});
+});
+
+describe("withExternalRows", () => {
+	const model = (
+		p1: string[],
+		overrides: {
+			pinned?: string[];
+			p2?: string[];
+			membership?: Record<string, string>;
+		} = {},
+	) => ({
+		pinned: overrides.pinned ?? [],
+		sessions: [],
+		byProject: { p1, p2: overrides.p2 ?? [] },
+		membership: overrides.membership ?? {},
+	});
+	const dragging = (...ids: string[]) => new Set(ids);
+
+	test("adds rows created during a drag where the props put them", () => {
+		const merged = withExternalRows(
+			model(["ws::b", "ws::a"]),
+			model(["ws::new-top", "ws::a", "ws::new-mid", "ws::b", "ws::new-end"]),
+			dragging("ws::b"),
+		);
+		expect(merged.byProject.p1).toEqual([
+			"ws::new-top",
+			"ws::b",
+			"ws::a",
+			"ws::new-mid",
+			"ws::new-end",
+		]);
+	});
+
+	test("removes a row the props no longer have", () => {
+		const merged = withExternalRows(
+			model(["ws::a", "ws::gone", "ws::b"]),
+			model(["ws::a", "ws::b"]),
+			dragging("ws::a"),
+		);
+		expect(merged.byProject.p1).toEqual(["ws::a", "ws::b"]);
+	});
+
+	test("leaves a row dragged into another container where the drag put it", () => {
+		const merged = withExternalRows(
+			model(["ws::b"], {
+				pinned: ["ws::a"],
+				membership: { "ws::b": "sec::s1" },
+			}),
+			model(["ws::a", "ws::b", "ws::c"], {
+				membership: { "ws::a": "sec::s1", "ws::b": "sec::s1" },
+			}),
+			dragging("ws::a"),
+		);
+		expect(merged.pinned).toEqual(["ws::a"]);
+		expect(merged.byProject.p1).toEqual(["ws::b", "ws::c"]);
+		expect(merged.membership).toEqual({ "ws::b": "sec::s1" });
+	});
+
+	test("moves a row the props re-file to another container", () => {
+		const merged = withExternalRows(
+			model(["ws::a", "ws::b"]),
+			model(["ws::a"], { p2: ["ws::b"] }),
+			dragging("ws::a"),
+		);
+		expect(merged.byProject).toEqual({ p1: ["ws::a"], p2: ["ws::b"] });
 	});
 });
 
