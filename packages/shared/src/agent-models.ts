@@ -939,16 +939,19 @@ export function isRouterModelPreset(
 }
 
 /**
- * The release that a short or undated name stands for: the newest one whose id
- * starts with it. Providers list the newest release first.
+ * The release that a short, undated or context-variant name stands for: the
+ * newest one whose id starts with it. Providers list the newest release first.
  */
 export function resolveRouterModel(
 	presetId: string,
 	model: string,
 	routed: readonly AgentModelOption[],
 ): string {
-	if (routed.some((option) => option.id === model)) return model;
-	const stems = [`${model}-`, `${presetId}-${model}-`];
+	const listed = (id: string) => routed.some((option) => option.id === id);
+	if (listed(model)) return model;
+	const name = model.replace(/\[[^\]]*\]$/, "");
+	if (listed(name)) return name;
+	const stems = [`${name}-`, `${presetId}-${name}-`];
 	return (
 		routed.find((option) => stems.some((stem) => option.id.startsWith(stem)))
 			?.id ?? model

@@ -841,4 +841,12 @@ describe("models the router lists", () => {
 			"claude-opus-9",
 		);
 	});
+
+	it("resolves a context variant to the release that the router lists", () => {
+		expect(
+			resolveRouterModel("claude", "claude-fable-5-2[1m]", [
+				{ id: "claude-fable-5-2", label: "Fable 5.2" },
+			]),
+		).toBe("claude-fable-5-2");
+	});
 });
