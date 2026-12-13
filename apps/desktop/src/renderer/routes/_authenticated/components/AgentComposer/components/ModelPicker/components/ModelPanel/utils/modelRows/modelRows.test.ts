@@ -105,3 +105,9 @@ test("a list that offers both default ids shows one Default row", () => {
 	});
 	expect(rows.map((row) => row.id)).toEqual([AGENT_DEFAULT_OPTION_ID, "opus"]);
 });
+
+test("the current agent's Default row stays selected without a model control", () => {
+	const rows = modelRows({ ...selected, agent, model: undefined });
+	expect(rows.map((row) => row.id)).toEqual([AGENT_DEFAULT_OPTION_ID]);
+	expect(rows[0]?.selected).toBe(true);
+});

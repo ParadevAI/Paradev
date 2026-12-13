@@ -95,6 +95,10 @@ export function ModelPanel({
 				favoriteRowId(favorite) === row.id,
 		);
 	const isFavorite = (row: Row) => favoritesOf(row).length > 0;
+	const isSelected = (row: Row) =>
+		row.selected ??
+		(row.presetId === currentPresetId &&
+			(row.value ?? row.id) === model?.currentValue);
 	const rowsFor = (presetId: string): Row[] =>
 		modelRows({
 			presetId,
@@ -180,11 +184,7 @@ export function ModelPanel({
 						requireTools: !includeAll,
 						requireTextOutput: !includeAll,
 						includeDeprecated: includeAll,
-						selectedId:
-							row.presetId === currentPresetId &&
-							(row.value ?? row.id) === model?.currentValue
-								? row.id
-								: undefined,
+						selectedId: isSelected(row) ? row.id : undefined,
 					},
 				).length > 0,
 		);
@@ -265,9 +265,7 @@ export function ModelPanel({
 
 	const renderRow = (row: Row, index: number) => {
 		const favorited = isFavorite(row);
-		const selected =
-			row.presetId === currentPresetId &&
-			(row.value ?? row.id) === model?.currentValue;
+		const selected = isSelected(row);
 		return (
 			<DropdownMenuItem
 				aria-current={selected ? "true" : undefined}

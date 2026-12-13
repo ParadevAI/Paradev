@@ -88,3 +88,11 @@ test("picking a Default favorite switches agent with no model id", () => {
 
 	expect(switches).toEqual([{ presetId: "codex-free", model: null }]);
 });
+
+test("the current agent's Default row is selected without a model control", () => {
+	renderPanel();
+
+	const rows = screen.getAllByRole("menuitem");
+	expect(rows).toHaveLength(1);
+	expect(rows[0]?.getAttribute("aria-current")).toBe("true");
+});

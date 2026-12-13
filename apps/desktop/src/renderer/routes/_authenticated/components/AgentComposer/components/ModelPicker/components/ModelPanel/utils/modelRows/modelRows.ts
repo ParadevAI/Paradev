@@ -18,6 +18,7 @@ export type ModelRow = {
 	agentLabel?: string;
 	hint?: string;
 	metadata?: ModelMetadata;
+	selected?: boolean;
 };
 
 /** The picker's "Default" choice, whichever id the runtime reported it under. */
@@ -55,6 +56,7 @@ export function modelRows(input: {
 				...option,
 				id: isDefault ? AGENT_DEFAULT_OPTION_ID : option.id,
 				value: option.id,
+				selected: undefined,
 				...(isDefault ? { label: defaultLabel } : {}),
 				...(option.id === DEFAULT_ALIAS_MODEL_ID
 					? { hint: option.description }
@@ -82,6 +84,7 @@ export function modelRows(input: {
 			id: AGENT_DEFAULT_OPTION_ID,
 			label: defaultLabel,
 			hint: agent?.defaultModelLabel,
+			...(presetId === currentPresetId ? { selected: true } : {}),
 		},
 		...models.map((entry) => ({ ...entry, presetId })),
 	];
