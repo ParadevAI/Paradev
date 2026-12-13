@@ -125,6 +125,9 @@ export const MarkingTheSelectionUnreadThenRead: Story = {
 			expect(unreadIds()).toEqual([WEBHOOK_RETRIES.id, TAX_ROUNDING.id].sort()),
 		);
 
+		await waitFor(() =>
+			expect(document.querySelector('[role="menu"]')).toBeNull(),
+		);
 		menu = await openRowMenu(canvasElement, TAX_ROUNDING.name);
 		await expect(
 			menu.queryByRole("menuitem", { name: "Mark as Unread" }),
