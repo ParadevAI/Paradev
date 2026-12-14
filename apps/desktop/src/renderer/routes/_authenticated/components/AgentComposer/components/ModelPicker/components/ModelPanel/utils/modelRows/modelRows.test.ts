@@ -111,3 +111,29 @@ test("the current agent's Default row stays selected without a model control", (
 	expect(rows.map((row) => row.id)).toEqual([AGENT_DEFAULT_OPTION_ID]);
 	expect(rows[0]?.selected).toBe(true);
 });
+
+test("a runtime with no default option keeps a Default row for favorites only", () => {
+	const concreteOnly = {
+		...selected,
+		agent,
+		model: {
+			...selected.model,
+			currentValue: "opus",
+			options: [
+				{ id: "opus", label: "Opus" },
+				{ id: "sonnet", label: "Sonnet" },
+			],
+		},
+	};
+	expect(modelRows(concreteOnly).map((row) => row.id)).toEqual([
+		"opus",
+		"sonnet",
+	]);
+	const rows = modelRows({ ...concreteOnly, keepDefault: true });
+	expect(rows.map((row) => row.id)).toEqual([
+		AGENT_DEFAULT_OPTION_ID,
+		"opus",
+		"sonnet",
+	]);
+	expect(rows[0]?.value).toBeUndefined();
+});

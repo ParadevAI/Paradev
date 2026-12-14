@@ -99,7 +99,7 @@ export function ModelPanel({
 		row.selected ??
 		(row.presetId === currentPresetId &&
 			(row.value ?? row.id) === model?.currentValue);
-	const rowsFor = (presetId: string): Row[] =>
+	const rowsFor = (presetId: string, keepDefault = false): Row[] =>
 		modelRows({
 			presetId,
 			currentPresetId,
@@ -107,6 +107,7 @@ export function ModelPanel({
 			agent: agentSwitcher?.agents.find((entry) => entry.presetId === presetId),
 			defaultOptionId: agentSwitcher?.defaultOptionId,
 			defaultLabel: t({ message: "Default" }),
+			keepDefault,
 		});
 	const onFavoritesTab = tab === FAVORITES_TAB;
 	const tabAgent = agentSwitcher?.agents.find(
@@ -134,7 +135,7 @@ export function ModelPanel({
 					(entry) => entry.presetId === favorite.presetId,
 				);
 				const rowId = favoriteRowId(favorite);
-				const available = rowsFor(favorite.presetId).find(
+				const available = rowsFor(favorite.presetId, true).find(
 					(row) => row.id === rowId,
 				);
 				const shownEarlier = favorites

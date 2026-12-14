@@ -30,6 +30,8 @@ export function isDefaultModelId(id: string): boolean {
  * The rows an agent tab shows. The selected agent lists the options its runtime
  * reported; every other agent lists its catalog behind one Default row, so a
  * Default favorite matches the same row whether that agent is selected or not.
+ * `keepDefault` adds a Default row with no value when the runtime reports none,
+ * so a stored Default favorite stays visible but sends nothing to that runtime.
  */
 export function modelRows(input: {
 	presetId: string;
@@ -38,12 +40,14 @@ export function modelRows(input: {
 	agent: AgentChoice | undefined;
 	defaultOptionId: string | undefined;
 	defaultLabel: string;
+	keepDefault?: boolean;
 }): ModelRow[] {
 	const {
 		agent,
 		currentPresetId,
 		defaultLabel,
 		defaultOptionId,
+		keepDefault,
 		model,
 		presetId,
 	} = input;
@@ -68,11 +72,17 @@ export function modelRows(input: {
 			};
 		});
 		const seen = new Set<string>();
-		return rows.filter((row) => {
+		const unique = rows.filter((row) => {
 			if (seen.has(row.id)) return false;
 			seen.add(row.id);
 			return true;
 		});
+		return keepDefault && !seen.has(AGENT_DEFAULT_OPTION_ID)
+			? [
+					{ presetId, id: AGENT_DEFAULT_OPTION_ID, label: defaultLabel },
+					...unique,
+				]
+			: unique;
 	}
 	const models =
 		presetId === currentPresetId

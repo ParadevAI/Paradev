@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
+import type { SessionConfigOption } from "@superset/chat/protocol";
 import { AGENT_DEFAULT_OPTION_ID } from "@superset/shared/agent-models";
 import { DropdownMenu, DropdownMenuContent } from "@superset/ui/dropdown-menu";
 
@@ -29,6 +30,8 @@ afterEach(cleanup);
 
 const renderPanel = (
 	onSwitch: (presetId: string, model: unknown) => void = () => {},
+	model?: SessionConfigOption,
+	onPick: (value: string) => void = () => {},
 ) => {
 	const searchRef = createRef<HTMLInputElement>();
 	render(
@@ -36,8 +39,8 @@ const renderPanel = (
 			<DropdownMenuContent>
 				<ModelPanel
 					agentSwitcher={{ ...agentSwitcher, onSwitch }}
-					model={undefined}
-					onPick={() => {}}
+					model={model}
+					onPick={onPick}
 					searchRef={searchRef}
 				/>
 			</DropdownMenuContent>
@@ -95,4 +98,38 @@ test("the current agent's Default row is selected without a model control", () =
 	const rows = screen.getAllByRole("menuitem");
 	expect(rows).toHaveLength(1);
 	expect(rows[0]?.getAttribute("aria-current")).toBe("true");
+});
+
+test("a Default favorite stays visible when the runtime offers no default", () => {
+	const picks: string[] = [];
+	const switches: unknown[] = [];
+	window.localStorage.setItem(
+		STORAGE_KEY,
+		JSON.stringify([
+			{
+				presetId: "claude-work",
+				id: AGENT_DEFAULT_OPTION_ID,
+				label: "Default",
+			},
+		]),
+	);
+	renderPanel(
+		(presetId) => switches.push(presetId),
+		{
+			id: "model",
+			label: "Model",
+			category: "model",
+			currentValue: "opus",
+			options: [{ id: "opus", label: "Opus" }],
+		},
+		(value) => picks.push(value),
+	);
+
+	fireEvent.click(screen.getByRole("tab", { name: "Favorites" }));
+	const row = screen.getByRole("menuitem");
+	expect(row.textContent).toMatch(/^DefaultClaude \(work\)/);
+	fireEvent.click(row);
+
+	expect(picks).toEqual([]);
+	expect(switches).toEqual([]);
 });
