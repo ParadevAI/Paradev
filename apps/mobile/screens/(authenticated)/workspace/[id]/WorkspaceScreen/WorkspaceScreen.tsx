@@ -195,6 +195,7 @@ import {
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { useWaitingChat } from "./hooks/useWaitingChat";
 import { boxAnswers } from "./utils/boxAnswers";
 import {
 	chatResume,
@@ -233,7 +234,6 @@ import { storedChatShown } from "./utils/storedChatShown";
 import { strandedPrompts } from "./utils/strandedPrompts";
 import { tabToRemember } from "./utils/tabToRemember";
 import { unlistedChat } from "./utils/unlistedChat";
-import { waitingChat } from "./utils/waitingChat";
 import { wakeLanded } from "./utils/wakeLanded";
 import { wakeStarts } from "./utils/wakeStarts";
 
@@ -971,8 +971,7 @@ export function WorkspaceScreen() {
 			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
 			: NO_PENDING_PROMPTS,
 	);
-	const [sentFrom, setSentFrom] = useState<string | null>(null);
-	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
+	const { waiting: chatWaiting, holdsPrompts } = useWaitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
 		sessionsUnknown: listUnknown,
@@ -980,13 +979,11 @@ export function WorkspaceScreen() {
 		launching,
 		tabKind,
 		pending: pendingPrompts.length > 0,
-		sentFrom: sentFrom !== null && sentFrom === activeTerminalId,
 		chatClosed:
 			resume === "checking" || resume === "resuming" || sessionGone.holding,
 		ended: ended || resumeStopped,
+		sessionId: activeTerminalId,
 	});
-	if (chatWaiting && pendingPrompts.length > 0 && sentFrom !== activeTerminalId)
-		setSentFrom(activeTerminalId);
 	const liveChat =
 		(activeIsChat || chatWaiting || unlisted === "open") && !resumeStopped;
 	// Remembered here rather than in the menu handler: every route into a
