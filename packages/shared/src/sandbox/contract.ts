@@ -29,8 +29,7 @@ export const SANDBOX_PATHS = {
 	state: "/var/lib/superset",
 	docker: "/var/lib/docker",
 	hostDb: "/var/lib/superset/host.db",
-	/** The default terminal's id, so a wake runs it in the tab that already shows it. */
-	runTerminal: "/var/lib/superset/start-hook-run-terminal",
+	lastRunTerminal: "/var/lib/superset/last-run-terminal",
 	/** One marker per repository path once its checkout is in place. */
 	checkouts: "/var/lib/superset/checkouts",
 	logs: "/var/log/superset",

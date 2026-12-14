@@ -215,9 +215,7 @@ export function startHookPlan(identity: SandboxIdentity): StartHookPlan {
 export interface StartHookFiles {
 	marker: string;
 	log: string;
-	/** This boot's run terminal. */
 	runTerminal: string;
-	/** The run terminal of any boot. The pane that shows it outlives the box. */
 	lastRunTerminal: string;
 }
 
@@ -225,7 +223,7 @@ const START_HOOK_FILES: StartHookFiles = {
 	marker: START_HOOK_MARKER,
 	log: START_HOOK_LOG,
 	runTerminal: join(SANDBOX_PATHS.run, "start-hook-run-terminal"),
-	lastRunTerminal: SANDBOX_PATHS.runTerminal,
+	lastRunTerminal: SANDBOX_PATHS.lastRunTerminal,
 };
 
 type StartedRun = { terminalId: string; pid: number | null };
@@ -276,7 +274,7 @@ function sessionRunTerminalStarter(
 				workspaceId: identity.workspaceId,
 				db: ctx.db,
 				eventBus: ctx.eventBus,
-				initialCommand: run.command,
+				initialCommand: closeOnSuccess(run.command),
 				...(run.cwd && { cwd: run.cwd }),
 			});
 			if ("error" in result)
@@ -289,9 +287,21 @@ function sessionRunTerminalStarter(
 	};
 }
 
+/**
+ * A start script that succeeds ends its shell, which closes its terminal and
+ * tab; one that fails stays open on its error. No parentheses: fish reads
+ * them as command substitution.
+ */
+export function closeOnSuccess(command: string): string {
+	return `${command} && exit`;
+}
+
+/** Until the boot runner calls the start hook, which a failed checkout skips. */
+const BOOT_RUN_WAIT_FOR_HOOK_MS = 2 * 60_000;
 /** Long enough for a slow setup; past it, a waiting pane gets a plain shell. */
-const BOOT_RUN_RESERVATION_MS = 30 * 60_000;
-let releaseBootRunReservation: (() => void) | null = null;
+const BOOT_RUN_WAIT_FOR_SETUP_MS = 30 * 60_000;
+let bootRunReservation: { terminalId: string; release: () => void } | null =
+	null;
 
 /**
  * Called before host-service listens. A pane that reattaches to the previous
@@ -300,16 +310,29 @@ let releaseBootRunReservation: (() => void) | null = null;
  */
 export function reserveBootRunTerminal(
 	files: StartHookFiles = START_HOOK_FILES,
-	ttlMs = BOOT_RUN_RESERVATION_MS,
+	ttlMs = BOOT_RUN_WAIT_FOR_HOOK_MS,
 ): void {
 	if (readRunTerminalId(files)) return;
 	const previous = readTerminalId(files.lastRunTerminal);
-	if (previous) releaseBootRunReservation = reserveTerminal(previous, ttlMs);
+	if (previous)
+		bootRunReservation = {
+			terminalId: previous,
+			release: reserveTerminal(previous, ttlMs),
+		};
+}
+
+function extendBootRunReservation(ttlMs = BOOT_RUN_WAIT_FOR_SETUP_MS): void {
+	if (!bootRunReservation) return;
+	const { terminalId } = bootRunReservation;
+	bootRunReservation = {
+		terminalId,
+		release: reserveTerminal(terminalId, ttlMs),
+	};
 }
 
 function endBootRunReservation(): void {
-	releaseBootRunReservation?.();
-	releaseBootRunReservation = null;
+	bootRunReservation?.release();
+	bootRunReservation = null;
 }
 
 let runTerminalInFlight: Promise<StartedRun | { error: string }> | null = null;
@@ -419,6 +442,7 @@ export async function runSandboxStartHook(
 		};
 	}
 
+	if (plan.run) extendBootRunReservation();
 	const command = plan.setup;
 	const log = openSync(files.log, "a");
 	const child = spawn("bash", ["-lc", command], {
@@ -497,6 +521,7 @@ export async function resumeSandboxStartHookRun(
 		return;
 	}
 	const setupPid = Number.parseInt(readFileSync(files.marker, "utf8"), 10);
+	extendBootRunReservation();
 	while (setupPid > 0 && isProcessAlive(setupPid)) {
 		await new Promise((resolve) => setTimeout(resolve, SETUP_EXIT_POLL_MS));
 	}

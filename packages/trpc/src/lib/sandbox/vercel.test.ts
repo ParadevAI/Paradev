@@ -848,7 +848,7 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 		"/mnt/superset-drive/state/host.db-shm",
 		"/mnt/superset-drive/state/checkouts",
 		"/mnt/superset-drive/state/agent-launched",
-		"/mnt/superset-drive/state/start-hook-run-terminal",
+		"/mnt/superset-drive/state/last-run-terminal",
 		"/mnt/superset-drive/state/db-branch",
 		"/mnt/superset-drive/home/.paradev/host",
 		"/mnt/superset-drive/home/.superset/host",

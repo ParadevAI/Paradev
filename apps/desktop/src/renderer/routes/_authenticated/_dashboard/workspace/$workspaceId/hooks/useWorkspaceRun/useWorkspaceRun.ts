@@ -10,6 +10,7 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
+import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { buildTerminalCommand } from "renderer/lib/terminal/launch-command";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -129,10 +130,9 @@ export function useWorkspaceRun({
 			{ terminalId: bootRunTerminalId ?? "", workspaceId },
 			{ enabled: bootRunTerminalId !== null },
 		);
-	const { data: terminalList } = workspaceTrpc.terminal.list.useQuery(
-		{ workspaceId },
-		{ enabled: bootRunTerminalId !== null },
-	);
+	const { data: terminalList } = useWorkspaceTerminalSessions(workspaceId, {
+		enabled: bootRunTerminalId !== null,
+	});
 	const bootRunCreatedAt = terminalList?.sessions.find(
 		(session) => session.terminalId === bootRunTerminalId,
 	)?.createdAt;

@@ -16,6 +16,7 @@ import {
 	withPendingLaunchReport,
 } from "./launchMarker";
 import {
+	closeOnSuccess,
 	type RunTerminalStarter,
 	reserveBootRunTerminal,
 	resumeSandboxStartHookRun,
@@ -364,6 +365,30 @@ describe("start hook run terminal", () => {
 		expect(isTerminalReserved("term-no-run")).toBe(false);
 	});
 
+	test("a pane stops waiting soon when the start hook never comes", async () => {
+		writeFileSync(files.lastRunTerminal, "term-no-hook\n");
+		reserveBootRunTerminal(files, 1);
+		await until(() => !isTerminalReserved("term-no-hook"));
+		expect(isTerminalReserved("term-no-hook")).toBe(false);
+	});
+
+	test("a pane keeps waiting while setup runs", async () => {
+		const identity = identityWith(
+			'[setup.cloud]\nrun = "sleep 0.2"\n[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-setup\n");
+		reserveBootRunTerminal(files, 1);
+		const hook = runSandboxStartHook(ctx, identity, {
+			files,
+			starter: fakeStarter().starter,
+		});
+		await Bun.sleep(5);
+		expect(isTerminalReserved("term-setup")).toBe(true);
+		await hook;
+		await until(() => !isTerminalReserved("term-setup"));
+		expect(isTerminalReserved("term-setup")).toBe(false);
+	});
+
 	test("a restart on the same boot reserves nothing", () => {
 		writeFileSync(files.lastRunTerminal, "term-this-boot\n");
 		writeFileSync(files.runTerminal, "term-this-boot\n");
@@ -381,5 +406,22 @@ describe("start hook run terminal", () => {
 			runSandboxStartHook(ctx, identity, { force: true, files, starter }),
 		]);
 		expect(started).toEqual(["bun dev"]);
+	});
+});
+
+describe("closeOnSuccess", () => {
+	function shellAfter(command: string): string {
+		return spawnSync("bash", ["--norc", "--noprofile", "-s"], {
+			input: `${closeOnSuccess(command)}\necho still-open\n`,
+			encoding: "utf8",
+		}).stdout;
+	}
+
+	test("ends the shell when the start script succeeds", () => {
+		expect(shellAfter("true")).not.toContain("still-open");
+	});
+
+	test("keeps the shell open on a failed start script", () => {
+		expect(shellAfter("false")).toContain("still-open");
 	});
 });
