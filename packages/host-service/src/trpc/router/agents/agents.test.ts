@@ -352,6 +352,40 @@ describe("buildTerminalAgentLaunch", () => {
 		expect(() => launch("claude", "private/new")).toThrow(/Unsupported model/);
 	});
 
+	it("drops a chat effort when a chat launch falls back to a terminal that takes none", () => {
+		const db = createTestDb();
+		seedConfig(db);
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "00000000-0000-0000-0000-00000000000b",
+				presetId: "opencode",
+				label: "OpenCode",
+				command: "opencode",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				resumeArgsJson: "[]",
+				forkArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 1,
+			})
+			.run();
+		const launch = (agent: string, surface?: "chat") =>
+			buildTerminalAgentLaunch(db, {
+				workspaceId: "workspace",
+				agent,
+				prompt: "p",
+				effort: "high",
+				surface,
+			});
+
+		expect(launch("opencode", "chat").fullCommand).toBe("opencode p");
+		expect(() => launch("opencode")).toThrow(
+			/does not support a reasoning effort override/,
+		);
+		expect(launch("claude", "chat").fullCommand).toContain("high");
+	});
+
 	it("resolves the agent config to a runnable command without a terminal", () => {
 		const db = createTestDb();
 		seedConfig(db);
