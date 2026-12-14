@@ -148,6 +148,27 @@ test.each<{
 	}
 });
 
+test("a prompt that waits in the pane is sent in place of a continue", async () => {
+	expect(
+		await closeChatForAccountSwitch({
+			transport: {
+				closeSession: async () => undefined,
+				respondToUsageLimit: async () => undefined,
+				getQueue: async () => ({
+					live: true,
+					paused: true,
+					limited: true,
+					prompts: [],
+				}),
+			},
+			sessionId: "old",
+			setAccount: async () => undefined,
+			stoppedByLimit: true,
+			hasPanePrompts: () => true,
+		}),
+	).toEqual([]);
+});
+
 test.each([
 	"queue",
 	"account",

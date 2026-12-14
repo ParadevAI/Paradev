@@ -656,6 +656,7 @@ export function AcpChatPane({
 					transport: wiring.transport,
 					sessionId,
 					stoppedByLimit: options?.stoppedByLimit === true,
+					hasPanePrompts: () => waiting.current.length > 0,
 					setAccount: async () => {
 						await setAccount();
 						accountChanged = true;

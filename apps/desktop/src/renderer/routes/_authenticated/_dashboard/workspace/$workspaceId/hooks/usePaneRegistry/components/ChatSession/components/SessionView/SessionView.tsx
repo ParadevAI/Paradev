@@ -688,6 +688,7 @@ export function SessionView({
 	const limit = sessionState?.usageLimit;
 	const respondToUsageLimit = session.respondToUsageLimit;
 	const hostUrl = useWorkspaceHostUrl(workspaceId);
+	const sending = outbox.some((entry) => entry.state === "inflight");
 	const accountSwitch = useMemo<AccountSwitch | undefined>(() => {
 		const preset = harness ? presetForAnyHarness(harness) : undefined;
 		if (preset !== "claude" && preset !== "codex") return undefined;
@@ -696,9 +697,9 @@ export function SessionView({
 			hostUrl,
 			workspaceId,
 			sessionAccount,
-			onSwitch: onSwitchAccount,
+			onSwitch: sending ? undefined : onSwitchAccount,
 		};
-	}, [harness, hostUrl, workspaceId, sessionAccount, onSwitchAccount]);
+	}, [harness, hostUrl, workspaceId, sessionAccount, onSwitchAccount, sending]);
 	const usageLimit = useMemo(() => {
 		if (!limit) return undefined;
 		return {
