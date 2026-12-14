@@ -456,11 +456,14 @@ export function useHostWorkspacesSource(
 				await Promise.all(
 					targets
 						.filter((target) => target.hostUrl !== null)
-						.map((target) =>
-							queryClient.refetchQueries({
-								queryKey: getHostWorkspacesQueryKey(target),
-							}),
-						),
+						.map(async (target) => {
+							const queryKey = getHostWorkspacesQueryKey(target);
+							// Without data, a refetch joins a hung fetch instead of replacing it.
+							if (queryClient.getQueryData(queryKey) === undefined) {
+								await queryClient.cancelQueries({ queryKey });
+							}
+							await queryClient.refetchQueries({ queryKey });
+						}),
 				);
 			},
 		};
