@@ -6,7 +6,11 @@ import { z } from "zod";
 import { projects, workspaces } from "../../../db/schema";
 import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
 import { isMissingPath } from "../../../runtime/path-state";
-import { isTombstoned, notTombstoned } from "../../../workspaces/archive-state";
+import {
+	isTombstoned,
+	isUserArchived,
+	notTombstoned,
+} from "../../../workspaces/archive-state";
 import {
 	getWorkspaceTags,
 	getWorkspaceTagsByWorkspaceId,
@@ -73,10 +77,8 @@ export const workspaceRouter = router({
 	 * Authoritative list of this host's workspaces, served entirely from
 	 * host.db — works with zero cloud availability. Rows are shaped like
 	 * cloud rows (plus local extras) so consumers of either read path agree.
-	 * Tombstoned (destroyed) rows are excluded unless the caller opts in —
-	 * only the workspaces board does, for its Merged/Deleted columns. Rows
-	 * the user archived (reason "user") are live rows that were put away and
-	 * are always served, with the stamp, so clients can list them apart.
+	 * Tombstones come with `includeArchived`, user-archived rows with
+	 * `includeUserArchived`: released clients read any stamp as deleted.
 	 */
 	list: protectedProcedure
 		.input(
@@ -102,7 +104,9 @@ export const workspaceRouter = router({
 						.from(workspaces)
 						.all()
 						.filter(
-							(row) => !row.projectId || !deletedProjectIds.has(row.projectId),
+							(row) =>
+								(!row.projectId || !deletedProjectIds.has(row.projectId)) &&
+								(input.includeUserArchived || !isUserArchived(row)),
 						)
 				: ctx.db
 						.select()
@@ -148,8 +152,6 @@ export const workspaceRouter = router({
 					: null,
 				// Host-only: the frozen cloud shape never had an activity signal.
 				lastActivityAt: row.lastActivityAt,
-				// Released clients treat any stamp as deleted, so user-archived
-				// rows are served only on request.
 				archivedAt: row.archivedAt,
 				archiveReason: row.archiveReason,
 			}));

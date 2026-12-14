@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
+	archiveLocalWorkspace,
 	restoreLocalWorkspaceTombstone,
 	tombstoneLocalWorkspace,
 } from "../../src/workspaces/local-workspace-store";
@@ -126,6 +127,27 @@ describe("workspace list tombstone semantics", () => {
 		const live = fullList.find((w) => w.id === scenario.workspaceId);
 		expect(live?.archivedAt).toBeNull();
 		expect(live?.archiveReason).toBeNull();
+	});
+
+	test("user-archived rows are served only with includeUserArchived", async () => {
+		const { id } = seedWorkspace(scenario.host, {
+			projectId: scenario.projectId,
+			worktreePath: join(scenario.repo.repoPath, "..", "wt-user"),
+			branch: "feature/put-away",
+		});
+		archiveLocalWorkspace(storeCtx(), id, "sidebar");
+		const ids = async (input?: {
+			includeArchived?: boolean;
+			includeUserArchived?: boolean;
+		}) =>
+			(await scenario.host.trpc.workspace.list.query(input)).map((w) => w.id);
+
+		expect(await ids()).not.toContain(id);
+		expect(await ids({ includeArchived: true })).not.toContain(id);
+		expect(await ids({ includeUserArchived: true })).toContain(id);
+		expect(
+			await ids({ includeArchived: true, includeUserArchived: true }),
+		).toContain(id);
 	});
 
 	test("tombstoning is idempotent and restoring revives the row", async () => {

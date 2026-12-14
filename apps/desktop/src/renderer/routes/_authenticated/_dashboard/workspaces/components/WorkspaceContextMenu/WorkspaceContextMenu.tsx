@@ -27,6 +27,7 @@ import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId"
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { reportRendererError } from "renderer/lib/report-renderer-error";
+import { useUnarchiveWorkspace } from "renderer/lib/workspaces/useUnarchiveWorkspace";
 import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
 import { useCloudSidebarStore } from "renderer/routes/_authenticated/_dashboard/stores/cloudSidebarStore";
 import {
@@ -99,6 +100,7 @@ export function WorkspaceContextMenu({
 		isArchived && (isCloud || isUserArchived || workspace.type !== "session");
 	const canDelete = isUserArchived;
 	const isRestoreBlocked = canRestore && !isCloud && !canReachHost;
+	const unarchiveWorkspace = useUnarchiveWorkspace();
 	const canRemoveFromSidebar = !(isCloud && workspace.isCreatedByCurrentUser);
 
 	// Opening the row is looking at it: the finished-unread mark clears the
@@ -240,6 +242,13 @@ export function WorkspaceContextMenu({
 			});
 			return;
 		}
+		if (isUserArchived) {
+			await unarchiveWorkspace({
+				workspaceId: workspace.id,
+				source: "workspaces-page",
+			});
+			return;
+		}
 		if (!hostUrl) return;
 		const toastId = toast.loading(
 			t({ message: `Restoring "${workspaceName}"…` }),
@@ -269,6 +278,8 @@ export function WorkspaceContextMenu({
 		hostUrl,
 		isCloud,
 		isRestoreBlocked,
+		isUserArchived,
+		unarchiveWorkspace,
 		navigate,
 		t,
 		workspace.id,
