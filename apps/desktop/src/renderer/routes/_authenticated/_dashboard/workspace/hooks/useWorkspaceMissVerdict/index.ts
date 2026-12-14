@@ -1,1 +1,4 @@
-export { useWorkspaceMissVerdict } from "./useWorkspaceMissVerdict";
+export {
+	runVerdictWindow,
+	useWorkspaceMissVerdict,
+} from "./useWorkspaceMissVerdict";

@@ -31,10 +31,14 @@ import { WorkspaceHostIncompatibleState } from "../components/WorkspaceHostIncom
 import { WorkspaceLoadStalledState } from "../components/WorkspaceLoadStalledState";
 import { useArchivedCloudWorkspace } from "../hooks/useArchivedCloudWorkspace";
 import { useRemoteHostStatus } from "../hooks/useRemoteHostStatus";
-import { useWorkspaceMissVerdict } from "../hooks/useWorkspaceMissVerdict";
+import {
+	runVerdictWindow,
+	useWorkspaceMissVerdict,
+} from "../hooks/useWorkspaceMissVerdict";
 import { WorkspaceProvider } from "../providers/WorkspaceProvider";
 
-const LOAD_STALLED_AFTER_MS = 10_000;
+const LOAD_STALLED_AFTER_MS = 15_000;
+const RETRY_CAP_MS = 10_000;
 
 export const Route = createFileRoute(
 	"/_authenticated/_dashboard/workspace/$workspaceId",
@@ -182,13 +186,16 @@ function WorkspaceLayout() {
 		!cloudWorkspace &&
 		!archivedCloudWorkspace?.deletedAt &&
 		!failedEntry &&
+		!pendingTransaction &&
 		!missConfirmed;
 	const loadStalled = useDelayElapsed(isResolving, LOAD_STALLED_AFTER_MS);
 	const [isRetryingLoad, setIsRetryingLoad] = useState(false);
 	const retryLoad = useCallback(async () => {
 		setIsRetryingLoad(true);
 		try {
-			await Promise.all([utils.host.roster.invalidate(), refetchAll()]);
+			await runVerdictWindow(async () => {
+				await Promise.all([utils.host.roster.invalidate(), refetchAll()]);
+			}, RETRY_CAP_MS);
 		} finally {
 			setIsRetryingLoad(false);
 		}
