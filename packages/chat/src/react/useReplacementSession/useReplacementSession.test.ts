@@ -1,7 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
+import { registerDom } from "../../testing/registerDom";
+import { useReplacementSession } from "./useReplacementSession";
 
+registerDom();
 const { act, cleanup, renderHook } = await import("@testing-library/react");
-const { useReplacementSession } = await import("./useReplacementSession");
 
 afterEach(cleanup);
 
