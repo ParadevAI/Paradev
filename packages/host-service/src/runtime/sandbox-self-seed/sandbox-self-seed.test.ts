@@ -410,18 +410,36 @@ describe("start hook run terminal", () => {
 });
 
 describe("closeOnSuccess", () => {
-	function shellAfter(command: string): string {
-		return spawnSync("bash", ["--norc", "--noprofile", "-s"], {
-			input: `${closeOnSuccess(command)}\necho still-open\n`,
+	function shellAfter(shell: string, command: string): string {
+		return spawnSync(shell, ["-f", "-s"], {
+			input: `${closeOnSuccess(command, `/usr/bin/${shell}`)}\necho still-open\n`,
 			encoding: "utf8",
+			env: { PATH: process.env.PATH ?? "" },
 		}).stdout;
 	}
 
-	test("ends the shell when the start script succeeds", () => {
-		expect(shellAfter("true")).not.toContain("still-open");
-	});
+	for (const shell of ["bash", "zsh"].filter(
+		(name) => spawnSync("which", [name]).status === 0,
+	)) {
+		test(`${shell}: ends the shell when the start script succeeds`, () => {
+			expect(shellAfter(shell, "true")).not.toContain("still-open");
+		});
 
-	test("keeps the shell open on a failed start script", () => {
-		expect(shellAfter("false")).toContain("still-open");
+		test(`${shell}: keeps the shell open on a failed start script`, () => {
+			expect(shellAfter(shell, "false")).toContain("still-open");
+		});
+
+		test(`${shell}: a multi-line script or a trailing comment still closes`, () => {
+			expect(shellAfter(shell, "true\ntrue\n")).not.toContain("still-open");
+			expect(shellAfter(shell, "true # dev server")).not.toContain(
+				"still-open",
+			);
+		});
+	}
+
+	test("fish gets its own grouping", () => {
+		expect(closeOnSuccess("bun dev", "/usr/bin/fish")).toBe(
+			"begin\nbun dev\nend; and exit",
+		);
 	});
 });

@@ -47,4 +47,5 @@ test("a wake's run in a stopped run's terminal is a new run; a later command is 
 	expect(isNewBootRun(stopped, "boot-1")).toBe(false);
 	expect(isNewBootRun(stopped, null)).toBe(false);
 	expect(isNewBootRun({ ...stopped, state: "running" }, "boot-2")).toBe(false);
+	expect(isNewBootRun({ ...stopped, bootId: undefined }, "boot-2")).toBe(false);
 });

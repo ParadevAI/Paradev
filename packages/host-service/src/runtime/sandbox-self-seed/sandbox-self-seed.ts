@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import {
 	type CloudAgentLaunch,
 	describeCloudAgentLaunch,
@@ -21,7 +21,9 @@ import {
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import { projects, workspaces } from "../../db/schema";
+import { getTerminalBaseEnv, waitForTerminalBaseEnv } from "../../terminal/env";
 import { reserveTerminal } from "../../terminal/reserved-terminals";
+import { resolveLaunchShell } from "../../terminal/shell-launch";
 import {
 	createTerminalSessionInternal,
 	isAgentTerminalAlive,
@@ -256,6 +258,11 @@ export function getStartHookRunTerminalId(
 	return terminalId && isLiveTerminalSession(terminalId) ? terminalId : null;
 }
 
+async function launchShell(): Promise<string> {
+	await waitForTerminalBaseEnv();
+	return resolveLaunchShell(getTerminalBaseEnv());
+}
+
 function sessionRunTerminalStarter(
 	ctx: Pick<HostServiceContext, "db" | "eventBus">,
 	identity: SandboxIdentity,
@@ -274,7 +281,7 @@ function sessionRunTerminalStarter(
 				workspaceId: identity.workspaceId,
 				db: ctx.db,
 				eventBus: ctx.eventBus,
-				initialCommand: closeOnSuccess(run.command),
+				initialCommand: closeOnSuccess(run.command, await launchShell()),
 				...(run.cwd && { cwd: run.cwd }),
 			});
 			if ("error" in result)
@@ -289,11 +296,14 @@ function sessionRunTerminalStarter(
 
 /**
  * A start script that succeeds ends its shell, which closes its terminal and
- * tab; one that fails stays open on its error. No parentheses: fish reads
- * them as command substitution.
+ * tab; one that fails stays open on its error. The group is parsed whole
+ * before it runs, so the script cannot read the `exit` from stdin, and a
+ * trailing comment or newline in it ends on its own line.
  */
-export function closeOnSuccess(command: string): string {
-	return `${command} && exit`;
+export function closeOnSuccess(command: string, shellPath: string): string {
+	return basename(shellPath) === "fish"
+		? `begin\n${command}\nend; and exit`
+		: `{ ${command}\n} && exit`;
 }
 
 /** Until the boot runner calls the start hook, which a failed checkout skips. */

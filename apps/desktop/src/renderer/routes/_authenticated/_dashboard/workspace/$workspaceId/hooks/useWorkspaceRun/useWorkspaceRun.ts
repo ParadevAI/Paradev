@@ -198,13 +198,22 @@ export function useWorkspaceRun({
 	const isBootRunLive = bootRunProcess?.running === true;
 	useEffect(() => {
 		if (!isBootRunLive || !bootRunTerminalId) return;
-		if (!isNewBootRun(workspaceRunTerminals[bootRunTerminalId], bootId)) return;
+		const recorded = workspaceRunTerminals[bootRunTerminalId];
+		if (recorded?.state === "running" && bootId && recorded.bootId !== bootId) {
+			updateWorkspaceRunTerminals((states) => {
+				const state = states[bootRunTerminalId];
+				if (state?.state === "running") state.bootId = bootId;
+			});
+			return;
+		}
+		if (!isNewBootRun(recorded, bootId)) return;
 		adoptBootRun(bootRunTerminalId, bootId);
 	}, [
 		adoptBootRun,
 		bootId,
 		bootRunTerminalId,
 		isBootRunLive,
+		updateWorkspaceRunTerminals,
 		workspaceRunTerminals,
 	]);
 
