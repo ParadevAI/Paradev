@@ -198,7 +198,9 @@ const runtimeJs = /* js */ `
 			replaying: false,
 		};
 		buffer.parser.registerOscHandler(52, function (data) {
-			if (!session.replaying && session === active) copyOsc52(data);
+			if (!session.replaying && session === active && isVisible) {
+				copyOsc52(data);
+			}
 			return true;
 		});
 		return session;
