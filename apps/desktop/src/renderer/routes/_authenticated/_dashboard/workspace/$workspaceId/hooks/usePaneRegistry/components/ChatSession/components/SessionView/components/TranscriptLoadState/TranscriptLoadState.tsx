@@ -31,7 +31,7 @@ export function TranscriptLoadState({
 		return (
 			<div className="absolute inset-0 flex items-center justify-center p-4">
 				<div
-					role="alert"
+					role="status"
 					className="flex max-w-xs flex-col items-center gap-3 text-center"
 				>
 					<div className="flex flex-col gap-1">

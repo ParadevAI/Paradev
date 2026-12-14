@@ -31,6 +31,8 @@ export type { HostWorkspaceItem } from "./useHostWorkspaces.utils";
 
 const WORKSPACES_FALLBACK_REFETCH_INTERVAL_MS = 30_000;
 
+const MAX_REFETCH_JOINS = 3;
+
 export interface HostWorkspacesCacheOps {
 	/** Resolve the URL to reach the host owning `hostId` (null = unreachable). */
 	resolveHostUrl: (hostId: string) => string | null;
@@ -467,6 +469,18 @@ export function useHostWorkspacesSource(
 								await queryClient.cancelQueries({ queryKey });
 							}
 							await queryClient.refetchQueries({ queryKey });
+							// Another caller may have cancelled this fetch for its own; wait for that one.
+							for (
+								let joins = 0;
+								joins < MAX_REFETCH_JOINS &&
+								queryClient.getQueryState(queryKey)?.fetchStatus === "fetching";
+								joins++
+							) {
+								await queryClient.refetchQueries(
+									{ queryKey },
+									{ cancelRefetch: false },
+								);
+							}
 						}),
 				);
 			},
