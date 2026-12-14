@@ -15,7 +15,7 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { SettingsRow } from "../../../../../components/SettingsRow";
 
 const NEVER = "never";
-const RETENTION_DAYS = [7, 14, 30, 90] as const;
+const RETENTION_DAYS = [15, 30, 60, 90] as const;
 
 const retentionQueryKey = (hostUrl: string | null) =>
 	["host-archived-workspace-cleanup", hostUrl] as const;
