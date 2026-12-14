@@ -186,7 +186,7 @@ index 90792c3..26e0117 100644
 diff --git a/ios/helpers/image/RNSImageLoadingHelper.mm b/ios/helpers/image/RNSImageLoadingHelper.mm
 --- a/ios/helpers/image/RNSImageLoadingHelper.mm
 +++ b/ios/helpers/image/RNSImageLoadingHelper.mm
-@@ -13,16 +13,15 @@
+@@ -13,16 +13,28 @@
    RCTImageSource *imageSource = [RCTConvert RCTImageSource:jsonImageSource];
    RCTAssert(imageSource != nil, @"[RNScreens] Expected nonnil image source");
  
@@ -197,14 +197,28 @@ diff --git a/ios/helpers/image/RNSImageLoadingHelper.mm b/ios/helpers/image/RNSI
 -    // We use `+ [RCTConvert UIImage:]` only in debug mode, because it is deprecated, however
 -    // we haven't found different way to load image synchronously in debug other than
 -    // writing the code manually.
-+  loadsSynchronously = loadsSynchronously || imageSource.packagerAsset;
-+#endif // !defined(NDEBUG)
-+  if (loadsSynchronously) {
-     UIImage *image = [RCTConvert UIImage:jsonImageSource];
-     imageLoadingCompletionBlock([RNSImageLoadingHelper handleRenderingModeForImage:image isTemplate:isTemplate]);
+-    UIImage *image = [RCTConvert UIImage:jsonImageSource];
+-    imageLoadingCompletionBlock([RNSImageLoadingHelper handleRenderingModeForImage:image isTemplate:isTemplate]);
 -  } else
--#endif // !defined(NDEBUG)
++  loadsSynchronously = loadsSynchronously || imageSource.packagerAsset;
+ #endif // !defined(NDEBUG)
 -  {
++  if (loadsSynchronously) {
++    // Every header update rebuilds every menu, so read each image once.
++    static NSCache<NSString *, UIImage *> *images;
++    static dispatch_once_t once;
++    dispatch_once(&once, ^{
++      images = [NSCache new];
++    });
++    NSString *key = [NSString stringWithFormat:@"%d %g %@", isTemplate, imageSource.scale, imageSource.request.URL.absoluteString];
++    UIImage *image = [images objectForKey:key];
++    if (image == nil) {
++      image = [RNSImageLoadingHelper handleRenderingModeForImage:[RCTConvert UIImage:jsonImageSource] isTemplate:isTemplate];
++      if (image != nil) {
++        [images setObject:image forKey:key];
++      }
++    }
++    imageLoadingCompletionBlock(image);
 +  } else {
      [self loadImageFromSource:imageSource
                withImageLoader:imageLoader
