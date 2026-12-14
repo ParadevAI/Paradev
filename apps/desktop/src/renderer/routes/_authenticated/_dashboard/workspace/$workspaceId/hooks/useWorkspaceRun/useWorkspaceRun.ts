@@ -178,7 +178,8 @@ export function useWorkspaceRun({
 		(terminalId: string) => {
 			if (!projectId) return;
 			updateWorkspaceRunTerminals((states) => {
-				states[terminalId] ??= {
+				if (states[terminalId]?.state === "running") return;
+				states[terminalId] = {
 					terminalId,
 					workspaceId,
 					state: "running",
@@ -195,7 +196,7 @@ export function useWorkspaceRun({
 	const isBootRunLive = bootRunProcess?.running === true;
 	useEffect(() => {
 		if (!isBootRunLive || !bootRunTerminalId) return;
-		if (workspaceRunTerminals[bootRunTerminalId]) return;
+		if (workspaceRunTerminals[bootRunTerminalId]?.state === "running") return;
 		adoptBootRun(bootRunTerminalId);
 	}, [adoptBootRun, bootRunTerminalId, isBootRunLive, workspaceRunTerminals]);
 
@@ -206,7 +207,8 @@ export function useWorkspaceRun({
 				staleTime: 0,
 			});
 			const terminalId = status.runTerminalId;
-			if (!terminalId || workspaceRunTerminals[terminalId]) return null;
+			if (!terminalId || workspaceRunTerminals[terminalId]?.state === "running")
+				return null;
 			const { running } = await utils.terminal.hasRunningProcess.fetch(
 				{ terminalId, workspaceId },
 				{ staleTime: 0 },

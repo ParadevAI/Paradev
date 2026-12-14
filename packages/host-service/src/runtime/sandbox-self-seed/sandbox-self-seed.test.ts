@@ -120,6 +120,7 @@ describe("start hook run terminal", () => {
 			marker: join(root, "start-hook.pid"),
 			log: join(root, "start-hook.log"),
 			runTerminal: join(root, "start-hook-run-terminal"),
+			lastRunTerminal: join(root, "last-run-terminal"),
 		};
 		previousRunMode = process.env.SUPERSET_HOST_RUN_MODE;
 		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
@@ -142,16 +143,20 @@ describe("start hook run terminal", () => {
 		return { worktreePath: root, workspaceId: "ws-1" } as SandboxIdentity;
 	}
 
-	function fakeStarter(live: string[] = []) {
+	function fakeStarter(live: string[] = [], gone: string[] = []) {
 		const started: string[] = [];
+		const ids: string[] = [];
 		const starter: RunTerminalStarter = {
 			isLive: async (terminalId) => live.includes(terminalId),
-			start: async (run) => {
+			start: async (run, terminalId) => {
+				if (gone.includes(terminalId))
+					return { error: `Terminal session "${terminalId}" has ended` };
 				started.push(run.command);
-				return { terminalId: `term-${started.length}`, pid: 4242 };
+				ids.push(terminalId);
+				return { terminalId, pid: 4242 };
 			},
 		};
-		return { starter, started };
+		return { starter, started, ids };
 	}
 
 	async function until(check: () => boolean) {
@@ -162,11 +167,37 @@ describe("start hook run terminal", () => {
 		const identity = identityWith(
 			'[setup.cloud]\nrun = "true"\n[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
 		);
-		const { starter, started } = fakeStarter();
+		const { starter, started, ids } = fakeStarter();
 		await runSandboxStartHook(ctx, identity, { files, starter });
 		await until(() => started.length > 0);
 		expect(started).toEqual(["bun dev"]);
-		expect(readFileSync(files.runTerminal, "utf8").trim()).toBe("term-1");
+		expect(readFileSync(files.runTerminal, "utf8").trim()).toBe(ids[0]);
+		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(ids[0]);
+	});
+
+	test("after a wake, runs in the terminal the previous boot used", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-before-sleep\n");
+		const { starter, ids } = fakeStarter();
+		await runSandboxStartHook(ctx, identity, { files, starter });
+		expect(ids).toEqual(["term-before-sleep"]);
+		expect(readFileSync(files.runTerminal, "utf8").trim()).toBe(
+			"term-before-sleep",
+		);
+	});
+
+	test("after a wake, a closed run terminal is replaced by a new one", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-closed\n");
+		const { starter, ids } = fakeStarter([], ["term-closed"]);
+		await runSandboxStartHook(ctx, identity, { files, starter });
+		expect(ids).toHaveLength(1);
+		expect(ids[0]).not.toBe("term-closed");
+		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(ids[0]);
 	});
 
 	test("a multi-line setup command never reaches the log; its exit is stamped in the boot log", async () => {

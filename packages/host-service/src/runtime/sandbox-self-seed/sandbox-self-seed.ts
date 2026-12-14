@@ -211,36 +211,42 @@ export function startHookPlan(identity: SandboxIdentity): StartHookPlan {
 	};
 }
 
-const START_HOOK_RUN_TERMINAL = join(
-	SANDBOX_PATHS.run,
-	"start-hook-run-terminal",
-);
-
 export interface StartHookFiles {
 	marker: string;
 	log: string;
+	/** This boot's run terminal. */
 	runTerminal: string;
+	/** The run terminal of any boot. The pane that shows it outlives the box. */
+	lastRunTerminal: string;
 }
 
 const START_HOOK_FILES: StartHookFiles = {
 	marker: START_HOOK_MARKER,
 	log: START_HOOK_LOG,
-	runTerminal: START_HOOK_RUN_TERMINAL,
+	runTerminal: join(SANDBOX_PATHS.run, "start-hook-run-terminal"),
+	lastRunTerminal: join(SANDBOX_PATHS.state, "start-hook-run-terminal"),
 };
 
 type StartedRun = { terminalId: string; pid: number | null };
 
 export interface RunTerminalStarter {
-	start(run: PhaseCommand): Promise<StartedRun | { error: string }>;
+	start(
+		run: PhaseCommand,
+		terminalId: string,
+	): Promise<StartedRun | { error: string }>;
 	isLive(terminalId: string): Promise<boolean>;
 }
 
-function readRunTerminalId(files: StartHookFiles): string | null {
+function readTerminalId(path: string): string | null {
 	try {
-		return readFileSync(files.runTerminal, "utf8").trim() || null;
+		return readFileSync(path, "utf8").trim() || null;
 	} catch {
 		return null;
 	}
+}
+
+function readRunTerminalId(files: StartHookFiles): string | null {
+	return readTerminalId(files.runTerminal);
 }
 
 export function getStartHookRunTerminalId(
@@ -262,14 +268,19 @@ function sessionRunTerminalStarter(
 				db: ctx.db,
 				eventBus: ctx.eventBus,
 			}),
-		start: async (run) => {
-			const terminalId = crypto.randomUUID();
+		start: async (run, terminalId) => {
+			// A pane that reattached first has respawned this id as a shell in
+			// the worktree root, which the cwd option no longer reaches.
+			const initialCommand =
+				run.cwd && isLiveTerminalSession(terminalId)
+					? `cd ${shellSingleQuote(resolve(identity.worktreePath, run.cwd))} && ${run.command}`
+					: run.command;
 			const result = await createTerminalSessionInternal({
 				terminalId,
 				workspaceId: identity.workspaceId,
 				db: ctx.db,
 				eventBus: ctx.eventBus,
-				initialCommand: run.command,
+				initialCommand,
 				...(run.cwd && { cwd: run.cwd }),
 			});
 			if ("error" in result) return { error: result.error };
@@ -301,7 +312,10 @@ async function startRunTerminalOnce(
 	const existing = readRunTerminalId(files);
 	if (existing && (await starter.isLive(existing)))
 		return { terminalId: existing, pid: null };
-	const started = await starter.start(run);
+	const previous = readTerminalId(files.lastRunTerminal);
+	let started = previous ? await starter.start(run, previous) : null;
+	if (!started || "error" in started)
+		started = await starter.start(run, crypto.randomUUID());
 	if ("error" in started) {
 		console.warn("[sandbox] run terminal not started", {
 			error: started.error,
@@ -309,6 +323,7 @@ async function startRunTerminalOnce(
 		return started;
 	}
 	writeFileSync(files.runTerminal, `${started.terminalId}\n`);
+	writeFileSync(files.lastRunTerminal, `${started.terminalId}\n`);
 	return started;
 }
 
