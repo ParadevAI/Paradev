@@ -30,10 +30,7 @@ export function TranscriptLoadState({
 	if (stalled && failing && onRetry) {
 		return (
 			<div className="absolute inset-0 flex items-center justify-center p-4">
-				<div
-					role="status"
-					className="flex max-w-xs flex-col items-center gap-3 text-center"
-				>
+				<output className="flex max-w-xs flex-col items-center gap-3 text-center">
 					<div className="flex flex-col gap-1">
 						<p className="text-sm font-medium text-foreground">
 							<Trans>This chat isn't answering</Trans>
@@ -54,7 +51,7 @@ export function TranscriptLoadState({
 						<RefreshCw className="size-3.5" strokeWidth={2} aria-hidden />
 						<Trans>Retry</Trans>
 					</Button>
-				</div>
+				</output>
 			</div>
 		);
 	}
