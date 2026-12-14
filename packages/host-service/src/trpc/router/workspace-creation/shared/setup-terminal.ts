@@ -86,6 +86,7 @@ export async function startSetupTerminalIfPresent(
 		workspaceId: args.workspaceId,
 		db: args.ctx.db,
 		eventBus: args.ctx.eventBus,
+		callerIsRelayed: args.ctx.isLocalCaller === false,
 		initialCommand,
 		...(resolved.cwd && { cwd: resolved.cwd }),
 	});

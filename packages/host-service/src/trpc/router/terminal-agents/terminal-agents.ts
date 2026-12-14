@@ -663,6 +663,7 @@ export const terminalAgentsRouter = router({
 						? { initialCommand: input.initialCommand }
 						: {}),
 					...(input.cwd ? { cwd: input.cwd } : {}),
+					callerIsRelayed: ctx.isLocalCaller === false,
 				});
 
 				if ("error" in created) {

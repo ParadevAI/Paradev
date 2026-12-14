@@ -1,4 +1,7 @@
-import { SUPERSET_RELAYED_HEADER } from "@superset/shared/host-routing";
+import {
+	SUPERSET_RELAYED_HEADER,
+	SUPERSET_RELAYED_QUERY_PARAM,
+} from "@superset/shared/host-routing";
 import {
 	describeRelayClose,
 	type HttpDialFrame,
@@ -288,6 +291,7 @@ export class TunnelClient {
 				if (key !== "token") localUrl.searchParams.set(key, value);
 			}
 		}
+		localUrl.searchParams.set(SUPERSET_RELAYED_QUERY_PARAM, "1");
 		this.dialRelay(dial.ticket, (relayWs) => {
 			const localWs = new WebSocket(localUrl.toString());
 			localWs.binaryType = "arraybuffer";

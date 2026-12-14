@@ -27,6 +27,7 @@ export async function startCommandTerminal(
 		workspaceId: args.workspaceId,
 		db: args.ctx.db,
 		eventBus: args.ctx.eventBus,
+		callerIsRelayed: args.ctx.isLocalCaller === false,
 		initialCommand: args.command,
 	});
 	if ("error" in result) {

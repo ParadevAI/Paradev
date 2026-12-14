@@ -615,7 +615,7 @@ export function trackTerminalAgentLaunched(
 async function runTerminalAgent(
 	ctx: Pick<
 		HostServiceContext,
-		"api" | "db" | "eventBus" | "terminalAgentStore"
+		"api" | "db" | "eventBus" | "terminalAgentStore" | "isLocalCaller"
 	>,
 	input: AgentRunInput,
 	terminalId: string = crypto.randomUUID(),
@@ -632,6 +632,7 @@ async function runTerminalAgent(
 		eventBus: ctx.eventBus,
 		initialCommand: fullCommand,
 		colors: input.colors,
+		callerIsRelayed: ctx.isLocalCaller === false,
 	});
 
 	if ("error" in result) {

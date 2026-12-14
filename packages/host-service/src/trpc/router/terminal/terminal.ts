@@ -68,6 +68,7 @@ async function createTerminalSessionFromInput({
 		cols: input.cols,
 		rows: input.rows,
 		trackCommandCompletion: input.trackCommandCompletion,
+		callerIsRelayed: ctx.isLocalCaller === false,
 	});
 
 	if ("error" in result) {

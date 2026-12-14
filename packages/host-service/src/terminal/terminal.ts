@@ -14,6 +14,10 @@ import {
 	sanitizePromptForPty,
 } from "@superset/shared/agent-prompt-launch";
 import {
+	SUPERSET_RELAYED_HEADER,
+	SUPERSET_RELAYED_QUERY_PARAM,
+} from "@superset/shared/host-routing";
+import {
 	boundTranscriptText,
 	buildBoundedTerminalSessionTranscript,
 	TERMINAL_HANDOFF_MAX_CHARS,
@@ -3022,6 +3026,7 @@ interface CreateTerminalSessionOptions {
 	 * above a brand-new shell.
 	 */
 	restoredNotice?: boolean;
+	callerIsRelayed?: boolean;
 }
 
 function resolveTerminalCwd(
@@ -3113,6 +3118,7 @@ async function createTerminalSessionUnlocked({
 	rows: requestedRows,
 	adoptOnly = false,
 	restoredNotice = false,
+	callerIsRelayed = false,
 }: CreateTerminalSessionOptions): Promise<
 	TerminalSession | CreateSessionError
 > {
@@ -3220,6 +3226,7 @@ async function createTerminalSessionUnlocked({
 			workspacePath: workspace.worktreePath,
 			rootPath,
 			hostAgentHookUrl: getHostAgentHookUrl(),
+			callerIsRelayed,
 		}),
 		// Usage-tab default account: provider CLIs typed or preset-launched in
 		// this terminal run on the selected login. Baked at spawn as the fast
@@ -3656,6 +3663,7 @@ export function registerWorkspaceTerminalRoute({
 			cwd: body.cwd,
 			cols: body.cols,
 			rows: body.rows,
+			callerIsRelayed: c.req.header(SUPERSET_RELAYED_HEADER) !== undefined,
 		});
 
 		if ("error" in result) {
@@ -3723,6 +3731,7 @@ export function registerWorkspaceTerminalRoute({
 			// never queues behind Chromium's 6-per-origin HTTP socket pool.
 			const createRequested = c.req.query("create") === "1";
 			const requestedThemeType = parseThemeType(c.req.query("themeType"));
+			const callerIsRelayed = c.req.query(SUPERSET_RELAYED_QUERY_PARAM) === "1";
 			let requestedColors: TerminalColors | undefined;
 			try {
 				requestedColors = terminalColorsSchema.parse(
@@ -3811,6 +3820,7 @@ export function registerWorkspaceTerminalRoute({
 							colors: requestedColors,
 							db,
 							eventBus,
+							callerIsRelayed,
 						});
 					}
 					return {
@@ -3883,6 +3893,7 @@ export function registerWorkspaceTerminalRoute({
 					db,
 					eventBus,
 					restoredNotice: true,
+					callerIsRelayed,
 				});
 			};
 

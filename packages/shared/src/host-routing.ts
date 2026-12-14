@@ -42,6 +42,9 @@ export const SUPERSET_USER_ID_HEADER = "x-superset-user-id";
  */
 export const SUPERSET_RELAYED_HEADER = "x-superset-relayed";
 
+/** The same mark on a WebSocket the tunnel opens, which cannot carry headers. */
+export const SUPERSET_RELAYED_QUERY_PARAM = "relayed";
+
 /** Names the caller that asked a host to start an agent, for analytics only. */
 export const SUPERSET_LAUNCH_SOURCE_HEADER = "x-superset-launch-source";
 export const LAUNCH_SOURCES = ["cli", "automation"] as const;
