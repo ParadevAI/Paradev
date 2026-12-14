@@ -694,10 +694,11 @@ export function SessionView({
 		return {
 			agent: preset,
 			hostUrl,
+			workspaceId,
 			sessionAccount,
 			onSwitch: onSwitchAccount,
 		};
-	}, [harness, hostUrl, sessionAccount, onSwitchAccount]);
+	}, [harness, hostUrl, workspaceId, sessionAccount, onSwitchAccount]);
 	const usageLimit = useMemo(() => {
 		if (!limit) return undefined;
 		return {

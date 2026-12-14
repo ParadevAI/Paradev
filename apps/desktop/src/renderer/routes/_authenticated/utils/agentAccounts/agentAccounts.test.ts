@@ -264,4 +264,24 @@ describe("sessionAgentAccount", () => {
 	test("a session whose login is part of a router row is on that row", () => {
 		expect(sessionAgentAccount([routerRow], session)).toBe(routerRow);
 	});
+
+	test("a session is on the router row its login merged into, not an earlier one with the same email", () => {
+		const rows = listAgentAccounts({
+			agent: "claude",
+			routerAccounts: [
+				router({
+					id: "old",
+					email: "kiet@work.example",
+					status: "expired",
+					priority: 1,
+				}),
+				router({ id: "cloud", email: "kiet@work.example", priority: 2 }),
+			],
+			localAccounts: [local],
+			localDefault: false,
+		});
+		expect(
+			routerAccountId(sessionAgentAccount(rows, session) as UsageAccount),
+		).toBe("cloud");
+	});
 });

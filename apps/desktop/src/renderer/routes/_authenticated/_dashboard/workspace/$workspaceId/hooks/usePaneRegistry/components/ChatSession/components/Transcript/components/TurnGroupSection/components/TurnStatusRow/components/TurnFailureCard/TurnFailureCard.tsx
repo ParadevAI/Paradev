@@ -12,6 +12,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useChatPaneActions } from "../../../../../../../../providers/ChatPaneActionsProvider";
 import { useTurnFailureActions } from "../../../../../../../../providers/TurnFailureActionsProvider";
 import {
 	type AccountSwitch,
@@ -49,6 +50,7 @@ export function TurnFailureCard({
 }) {
 	const { i18n, t } = useLingui();
 	const actions = useTurnFailureActions();
+	const { workspaceId } = useChatPaneActions();
 	const router = useRouter({ warn: false });
 	const hostKind = error?.kind ?? "unknown";
 	const kind =
@@ -174,7 +176,11 @@ export function TurnFailureCard({
 				switch_account: {
 					label: <Trans>Switch account</Trans>,
 					disabled: false,
-					onClick: () => void router?.navigate({ to: "/settings/usage" }),
+					onClick: () =>
+						void router?.navigate({
+							to: "/settings/usage",
+							search: workspaceId ? { workspaceId } : {},
+						}),
 				},
 				agent_settings: recovery.openAgentSettings
 					? {

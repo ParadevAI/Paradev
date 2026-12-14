@@ -1,4 +1,5 @@
 export {
+	type AgentAccount,
 	agentAccountName,
 	cloudRouterAccount,
 	dedupeLocalAccounts,

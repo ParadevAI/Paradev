@@ -234,6 +234,32 @@ export const AccountMenuWithRouterAccounts: Story = {
 				lastUsedAt: null,
 				createdAt: "2026-11-01T00:00:00.000Z",
 			},
+			{
+				id: "cloud",
+				agent: "claude",
+				kind: "subscription",
+				provider: "anthropic",
+				label: "cloud",
+				email: null,
+				plan: null,
+				hint: "…BAAA",
+				isDefault: false,
+				priority: 2,
+				status: "limit_reached",
+				statusDetail: null,
+				quota: [
+					{
+						id: "seven_day",
+						label: "Weekly",
+						usedPercent: 101,
+						resetsAt: null,
+					},
+				],
+				quotaAt: null,
+				expiresAt: null,
+				lastUsedAt: null,
+				createdAt: "2026-11-02T00:00:00.000Z",
+			},
 		],
 	},
 	play: async ({ canvasElement }) => {
@@ -248,6 +274,10 @@ export const AccountMenuWithRouterAccounts: Story = {
 		});
 		await waitFor(() => expect(routerRow).toBeVisible());
 		await expect(routerRow).not.toHaveAttribute("aria-disabled");
+		await expect(routerRow).not.toHaveTextContent("…QAAA");
+		const fullRow = menu.getByRole("menuitem", { name: /^cloud/ });
+		await expect(fullRow).toHaveTextContent("100%");
+		await expect(fullRow).not.toHaveTextContent("101%");
 		await expect(
 			menu.getByRole("menuitem", { name: /work@example.com/ }),
 		).toHaveAttribute("aria-disabled", "true");

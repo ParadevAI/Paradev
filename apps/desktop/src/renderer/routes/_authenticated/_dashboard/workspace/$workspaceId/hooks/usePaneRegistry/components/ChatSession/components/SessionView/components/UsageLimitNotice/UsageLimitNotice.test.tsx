@@ -278,6 +278,21 @@ test("the session's login stays current when the host lists it under another pro
 	expect(row.getAttribute("aria-disabled")).toBe("true");
 });
 
+test("a router row shows its name without the credential hint, and a reading over the limit as 100%", async () => {
+	const overLimit = {
+		...routerAccount,
+		status: "limit_reached",
+		quota: [
+			{ id: "seven_day", label: "Weekly", usedPercent: 101, resetsAt: null },
+		],
+	} satisfies RouterAccount;
+	const view = openMenu([account(null, true)], [overLimit], ["claude"]);
+	const routerRow = await view.findByRole("menuitem", { name: /^personal/ });
+	expect(routerRow.textContent).toContain("100%");
+	expect(routerRow.textContent).not.toContain("101%");
+	expect(routerRow.textContent).not.toContain("…QAAA");
+});
+
 test("a signed-out account is listed but cannot be picked", async () => {
 	const view = openMenu(
 		[account(null, true)],

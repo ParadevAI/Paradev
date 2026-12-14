@@ -4,6 +4,9 @@ import type { AccountAgent } from "renderer/routes/_authenticated/components/Age
 
 const ROUTER_ACCOUNT_KEY_PREFIX = "router:";
 
+/** A row of an agent's account list. A router account that is also a local login carries that login. */
+export type AgentAccount = UsageAccount & { login?: UsageAccount };
+
 export function routerAccountId(account: UsageAccount): string | null {
 	return account.accountKey.startsWith(ROUTER_ACCOUNT_KEY_PREFIX)
 		? account.accountKey.slice(ROUTER_ACCOUNT_KEY_PREFIX.length)
@@ -103,14 +106,14 @@ export function listAgentAccounts({
 	/** Local accounts of this agent, deduped. */
 	localAccounts: UsageAccount[];
 	localDefault: boolean;
-}): UsageAccount[] {
+}): AgentAccount[] {
 	const routedId =
 		routedRouterAccount(agent, routerAccounts, localDefault)?.id ?? null;
 	const merged = new Set<UsageAccount>();
 	const routed = routerAccounts
 		.filter((account) => account.agent === agent)
 		.sort((a, b) => a.priority - b.priority)
-		.map((account): UsageAccount => {
+		.map((account): AgentAccount => {
 			const row: UsageAccount = {
 				agent,
 				credentialKind: account.kind,
@@ -147,6 +150,7 @@ export function listAgentAccounts({
 				extraUsage: login.extraUsage,
 				isDefault: row.isDefault || (!routedId && login.isDefault),
 				fetchedAt: login.fetchedAt,
+				login,
 			};
 		});
 	return [
@@ -166,11 +170,15 @@ export interface SessionLogin {
 	email?: string;
 }
 
-/** The row for the login the host recorded for a session. Its local login, or the router row that login is part of. */
+/**
+ * The row for the login the host recorded for a session: the row of that login, the row of the login dedupe kept for the
+ * same account, or a router row with its email. `logins` are the local logins before dedupe.
+ */
 export function sessionAgentAccount(
-	accounts: readonly UsageAccount[],
+	accounts: readonly AgentAccount[],
 	login: SessionLogin | null | undefined,
-): UsageAccount | undefined {
+	logins: readonly UsageAccount[] = [],
+): AgentAccount | undefined {
 	if (!login) return undefined;
 	const email = login.email?.toLowerCase();
 	const candidates = accounts.filter(
@@ -181,12 +189,23 @@ export function sessionAgentAccount(
 				!email ||
 				account.email?.toLowerCase() === email),
 	);
+	const loginOf = (account: AgentAccount) =>
+		routerAccountId(account) === null ? account : account.login;
+	const quotaIdentity = logins.find(
+		(account) =>
+			account.agent === login.agent &&
+			account.credentialKind === login.credentialKind &&
+			account.selection === login.selection,
+	)?.quotaIdentity;
 	return (
 		candidates.find(
-			(account) =>
-				routerAccountId(account) === null &&
-				account.selection === login.selection,
+			(account) => loginOf(account)?.selection === login.selection,
 		) ??
+		(quotaIdentity
+			? candidates.find(
+					(account) => loginOf(account)?.quotaIdentity === quotaIdentity,
+				)
+			: undefined) ??
 		(email && login.credentialKind === "subscription"
 			? candidates.find((account) => routerAccountId(account) !== null)
 			: undefined)

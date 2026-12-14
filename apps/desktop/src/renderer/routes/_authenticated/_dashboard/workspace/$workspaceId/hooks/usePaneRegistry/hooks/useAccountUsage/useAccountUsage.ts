@@ -51,6 +51,7 @@ export function useAccountUsage(workspaceId: string, terminalId: string) {
 		supported,
 		identity: identity.isError ? null : identity.data,
 		accounts,
+		logins: quota.data ?? [],
 		loading: supported && (identity.isPending || quota.isPending),
 		failed: quota.isError,
 		now: now.getTime(),

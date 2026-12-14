@@ -22,7 +22,13 @@ import {
 	PILL_TRIGGER_CLASS,
 } from "renderer/routes/_authenticated/components/AgentComposer/constants";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
-import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
+import {
+	agentAccountName,
+	routedRouterAccount,
+	routerAccountId,
+	sessionAgentAccount,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
+import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 
 export type SwitchableAgent = "claude" | "codex";
 export type SwitchAccount = (
@@ -34,6 +40,8 @@ export type AccountSwitch = {
 	/** Which agent's logins the host can switch between. */
 	agent: SwitchableAgent;
 	hostUrl?: string | null | undefined;
+	/** The chat's workspace, so Usage settings opens on the chat's host. */
+	workspaceId?: string | undefined;
 	sessionAccount?: TerminalAgentBinding["account"];
 	onSwitch?: SwitchAccount | undefined;
 };
@@ -50,10 +58,6 @@ function tightest(account: UsageAccount) {
 	);
 }
 
-function accountName(account: UsageAccount): string {
-	return account.email ?? account.label ?? account.sourceLabel;
-}
-
 function isSignedOut(account: UsageAccount): boolean {
 	return account.status === "signed_out" || account.status === "token_expired";
 }
@@ -62,6 +66,7 @@ function isSignedOut(account: UsageAccount): boolean {
 export function UsageAccountMenu({
 	agent,
 	hostUrl,
+	workspaceId,
 	sessionAccount,
 	onSwitch,
 	align = "end",
@@ -73,29 +78,27 @@ export function UsageAccountMenu({
 	);
 	const setDefault = useSetDefaultUsageAccount(hostUrl ?? null);
 	const accounts = accountsFor(agent);
-	const isSessionLogin = (account: UsageAccount) =>
-		routerAccountId(account) === null &&
-		account.agent === sessionAccount?.agent &&
-		account.selection === sessionAccount.selection &&
-		account.credentialKind === sessionAccount.credentialKind;
-	const sessionQuotaIdentity =
-		quotaQuery.data?.find(isSessionLogin)?.quotaIdentity;
+	const routedId = routedRouterAccount(
+		agent,
+		routerQuery.data?.accounts ?? [],
+		routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
+	)?.id;
 	const routed = accounts.find(
-		(account) => account.isDefault && routerAccountId(account) !== null,
+		(account) =>
+			routedId !== undefined && routerAccountId(account) === routedId,
 	);
 	const current =
-		routed ??
-		accounts.find(isSessionLogin) ??
-		accounts.find(
-			(account) =>
-				routerAccountId(account) === null &&
-				sessionQuotaIdentity != null &&
-				account.quotaIdentity === sessionQuotaIdentity,
-		);
+		routed ?? sessionAgentAccount(accounts, sessionAccount, quotaQuery.data);
+	const rowName = (account: UsageAccount) =>
+		agentAccountName(account) ?? QUOTA_AGENT_LABELS[agent];
 	const name = routed
-		? accountName(routed)
-		: (sessionAccount?.email ?? current?.email);
-	const openUsage = () => void router?.navigate({ to: "/settings/usage" });
+		? rowName(routed)
+		: (sessionAccount?.email ?? (current ? agentAccountName(current) : null));
+	const openUsage = () =>
+		void router?.navigate({
+			to: "/settings/usage",
+			search: workspaceId ? { workspaceId } : {},
+		});
 	const makeDefault = async (account: UsageAccount) => {
 		const id = routerAccountId(account);
 		if (id === null) {
@@ -118,9 +121,7 @@ export function UsageAccountMenu({
 					type="button"
 				>
 					<UserRound className="size-3.5 shrink-0" />
-					<span className="truncate">
-						{name ?? current?.sourceLabel ?? <Trans>Account</Trans>}
-					</span>
+					<span className="truncate">{name ?? <Trans>Account</Trans>}</span>
 					<ChevronDown className={PILL_CHEVRON_CLASS} />
 				</button>
 			</DropdownMenuTrigger>
@@ -153,12 +154,15 @@ export function UsageAccountMenu({
 								{isCurrent && <Check className="size-3.5" />}
 							</span>
 							<span className="min-w-0 flex-1">
-								<span className="block truncate">{accountName(account)}</span>
+								<span className="block truncate">{rowName(account)}</span>
 								<span className="block truncate text-[11px] text-muted-foreground">
 									{signedOut
 										? t({ message: "Signed out" })
 										: [
 												account.plan,
+												routerAccountId(account) !== null || account.email
+													? undefined
+													: account.sourceLabel,
 												window
 													? t({
 															message: `${window.label} · ${formatPercent(Math.min(window.usedPercent, 100) / 100)} used`,

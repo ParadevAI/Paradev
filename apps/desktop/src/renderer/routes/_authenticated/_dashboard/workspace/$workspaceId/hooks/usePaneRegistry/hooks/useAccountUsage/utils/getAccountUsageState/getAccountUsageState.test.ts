@@ -41,6 +41,7 @@ const input = {
 		email: "alice@example.com",
 	},
 	accounts: [account],
+	logins: [account],
 	loading: false,
 	failed: false,
 	now,
@@ -55,6 +56,22 @@ describe("pane quota selection", () => {
 			],
 		});
 		expect(result.account?.accountKey).toBe("alice");
+		expect(result.state).toBe("ready");
+	});
+	test("a session on a profile that dedupe folded into another profile of its account reads that account", () => {
+		const kept = {
+			...account,
+			selection: "/work",
+			accountKey: "work",
+			quotaIdentity: "alice-org",
+		};
+		const folded = { ...account, quotaIdentity: "alice-org", isDefault: false };
+		const result = getAccountUsageState({
+			...input,
+			accounts: [kept],
+			logins: [kept, folded],
+		});
+		expect(result.account?.accountKey).toBe("work");
 		expect(result.state).toBe("ready");
 	});
 	test("does not substitute the default for unknown or changed logins", () => {
