@@ -66,6 +66,12 @@ describe("the runtime fingerprint covers mobile's bun patches", () => {
 		);
 	});
 
+	test("a patch that changes only JS of a mobile dependency is not", () => {
+		expect(patched).not.toContain(
+			"../../patches/@xterm%2Fxterm@6.1.0-beta.315.patch",
+		);
+	});
+
 	test("a patch of a package mobile does not use is not", () => {
 		expect(patched).not.toContain("../../patches/node-pty@1.2.0-beta.14.patch");
 	});
