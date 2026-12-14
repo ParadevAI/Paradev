@@ -85,7 +85,7 @@ describe("pane quota selection", () => {
 			selection: "/work",
 			accountKey: "work",
 			quotaIdentity: "alice-org",
-			status: "expired" as const,
+			status: "token_expired" as const,
 		};
 		const own = { ...account, quotaIdentity: "alice-org", isDefault: false };
 		const result = getAccountUsageState({
