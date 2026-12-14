@@ -54,6 +54,24 @@ export const SpendLimit: Story = {
 	},
 };
 
+/** Claude on a model that the account has no usage credits for. */
+export const UsageCreditsRequired: Story = {
+	args: {
+		error: {
+			kind: "unknown",
+			message:
+				"Internal error: API Error: Request rejected (429) · Usage credits are required for this model.",
+		},
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("Usage limit reached")).toBeVisible();
+		await expect(
+			canvas.getByRole("button", { name: "Change model" }),
+		).toBeVisible();
+	},
+};
+
 export const SpendLimitDetails: Story = {
 	args: SpendLimit.args,
 	play: async ({ canvasElement }) => {

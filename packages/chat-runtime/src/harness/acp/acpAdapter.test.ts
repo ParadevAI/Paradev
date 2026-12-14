@@ -788,6 +788,33 @@ describe("AcpAdapter", () => {
 		expect(passing.kind).not.toBe("usage_limit");
 	});
 
+	it("a Codex usage refusal is a limit, and keeps Codex's words in place of the bare Internal error", async () => {
+		const agent = new FakeAcpAgent();
+		const words =
+			"You've hit your usage limit. Visit https://chatgpt.com/settings/usage to purchase more credits or try again later.";
+		agent.promptFailure = {
+			updates: [],
+			error: {
+				code: -32603,
+				message: "Internal error",
+				data: { message: words, codexErrorInfo: "usageLimitExceeded" },
+			},
+		};
+		const { adapter, events } = startAdapter(agent);
+		await flush();
+		adapter.prompt([{ type: "text", text: "go" }]);
+		await flush(20);
+		const turn = events
+			.flatMap((e) => (e.kind === "turn" ? [e.turn] : []))
+			.at(-1);
+		expect(turn?.error?.kind).toBe("usage_limit");
+		expect(turn?.error?.message).toBe(words);
+		expect(
+			sessionsOf(events).some((session) => session.usageLimit !== undefined),
+		).toBe(true);
+		await adapter.dispose();
+	});
+
 	it("a usage update with a null _meta still parses", () => {
 		expect(
 			acpUsageUpdateSchema.safeParse({ used: 1, size: 2, _meta: null }).success,
