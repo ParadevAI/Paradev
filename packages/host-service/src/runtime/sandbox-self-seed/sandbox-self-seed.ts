@@ -410,6 +410,7 @@ export async function runSandboxStartHook(
 	if (!options.force && existsSync(files.marker))
 		return { started: false, reason: "already-started" };
 	const plan = startHookPlan(identity);
+	if (!plan.run) endBootRunReservation();
 	const startRun = async () => {
 		if (plan.run) return startRunTerminal(starter, files, plan.run);
 		endBootRunReservation();

@@ -184,6 +184,7 @@ export const workspaceRunTerminalStateSchema = z.object({
 	exitCode: z.number().optional(),
 	signal: z.number().optional(),
 	stopRequestedAt: z.number().optional(),
+	bootId: z.string().optional(),
 });
 
 // "pages" is a retired tab; persisted rows on it heal to "changes" below.

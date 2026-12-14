@@ -354,15 +354,15 @@ describe("start hook run terminal", () => {
 	});
 
 	test("a pane stops waiting when this boot has no run", async () => {
-		const identity = identityWith('[setup.cloud]\nrun = "true"\n');
+		const identity = identityWith('[setup.cloud]\nrun = "sleep 0.2"\n');
 		writeFileSync(files.lastRunTerminal, "term-no-run\n");
 		reserveBootRunTerminal(files, 60_000);
-		await runSandboxStartHook(ctx, identity, {
+		const hook = runSandboxStartHook(ctx, identity, {
 			files,
 			starter: fakeStarter().starter,
 		});
-		await until(() => !isTerminalReserved("term-no-run"));
 		expect(isTerminalReserved("term-no-run")).toBe(false);
+		await hook;
 	});
 
 	test("a pane stops waiting soon when the start hook never comes", async () => {

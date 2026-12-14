@@ -10,7 +10,6 @@ import { useLiveQuery } from "@tanstack/react-db";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWorkspaceEvent } from "renderer/hooks/host-service/useWorkspaceEvent";
 import { useWorkspaceHostTarget } from "renderer/hooks/host-service/useWorkspaceHostUrl";
-import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWorkspaceTerminalSessions";
 import { buildTerminalCommand } from "renderer/lib/terminal/launch-command";
 import { useWorkspace } from "renderer/routes/_authenticated/_dashboard/workspace/providers/WorkspaceProvider";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
@@ -130,12 +129,7 @@ export function useWorkspaceRun({
 			{ terminalId: bootRunTerminalId ?? "", workspaceId },
 			{ enabled: bootRunTerminalId !== null },
 		);
-	const { data: terminalList } = useWorkspaceTerminalSessions(workspaceId, {
-		enabled: bootRunTerminalId !== null,
-	});
-	const bootRunCreatedAt = terminalList?.sessions.find(
-		(session) => session.terminalId === bootRunTerminalId,
-	)?.createdAt;
+	const bootId = sandboxStatus?.bootId;
 
 	const resolvedMatchedPresets = useMemo(
 		() =>
@@ -183,10 +177,11 @@ export function useWorkspaceRun({
 
 	const bootRunCommand = buildTerminalCommand(configRunDefinition?.commands);
 	const adoptBootRun = useCallback(
-		(terminalId: string) => {
+		(terminalId: string, runBootId: string | null | undefined) => {
 			if (!projectId) return;
 			updateWorkspaceRunTerminals((states) => {
 				states[terminalId] = {
+					...(runBootId && { bootId: runBootId }),
 					terminalId,
 					workspaceId,
 					state: "running",
@@ -203,20 +198,20 @@ export function useWorkspaceRun({
 	const isBootRunLive = bootRunProcess?.running === true;
 	useEffect(() => {
 		if (!isBootRunLive || !bootRunTerminalId) return;
-		if (
-			!isNewBootRun(workspaceRunTerminals[bootRunTerminalId], bootRunCreatedAt)
-		)
-			return;
-		adoptBootRun(bootRunTerminalId);
+		if (!isNewBootRun(workspaceRunTerminals[bootRunTerminalId], bootId)) return;
+		adoptBootRun(bootRunTerminalId, bootId);
 	}, [
 		adoptBootRun,
-		bootRunCreatedAt,
+		bootId,
 		bootRunTerminalId,
 		isBootRunLive,
 		workspaceRunTerminals,
 	]);
 
-	const findLiveBootRun = useCallback(async (): Promise<string | null> => {
+	const findLiveBootRun = useCallback(async (): Promise<{
+		terminalId: string;
+		bootId: string | null;
+	} | null> => {
 		if (!isBootRunHost) return null;
 		try {
 			const status = await utils.sandbox.status.fetch(undefined, {
@@ -224,20 +219,13 @@ export function useWorkspaceRun({
 			});
 			const terminalId = status.runTerminalId;
 			if (!terminalId) return null;
-			const { sessions } = await utils.terminal.list.fetch(
-				{ workspaceId },
-				{ staleTime: 0 },
-			);
-			const createdAt = sessions.find(
-				(session) => session.terminalId === terminalId,
-			)?.createdAt;
-			if (!isNewBootRun(workspaceRunTerminals[terminalId], createdAt))
+			if (!isNewBootRun(workspaceRunTerminals[terminalId], status.bootId))
 				return null;
 			const { running } = await utils.terminal.hasRunningProcess.fetch(
 				{ terminalId, workspaceId },
 				{ staleTime: 0 },
 			);
-			return running ? terminalId : null;
+			return running ? { terminalId, bootId: status.bootId } : null;
 		} catch (error) {
 			console.warn("[workspace-run] could not read the boot run", error);
 			return null;
@@ -287,10 +275,10 @@ export function useWorkspaceRun({
 		setIsPending(true);
 		try {
 			if (definition.source === "project-config") {
-				const bootRunId = await findLiveBootRun();
-				if (bootRunId) {
-					adoptBootRun(bootRunId);
-					focusTerminalPane(bootRunId);
+				const bootRun = await findLiveBootRun();
+				if (bootRun) {
+					adoptBootRun(bootRun.terminalId, bootRun.bootId);
+					focusTerminalPane(bootRun.terminalId);
 					return;
 				}
 			}
