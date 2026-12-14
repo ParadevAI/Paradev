@@ -51,6 +51,7 @@ import { waitForSandboxManagedEnv } from "./runtime/sandbox-managed-env";
 import {
 	launchSandboxAgentOnce,
 	readSandboxIdentity,
+	reserveBootRunTerminal,
 	resumeSandboxStartHookRun,
 	runSandboxSelfSeed,
 } from "./runtime/sandbox-self-seed";
@@ -163,7 +164,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 	// which. Seeding it here rather than from the API keeps the schema in one
 	// place and leaves provisioning with nothing to orchestrate.
 	const sandboxIdentity = readSandboxIdentity();
-	if (sandboxIdentity) runSandboxSelfSeed(db, sandboxIdentity);
+	if (sandboxIdentity) {
+		runSandboxSelfSeed(db, sandboxIdentity);
+		reserveBootRunTerminal();
+	}
 	const git = createGitFactory(providers.credentials);
 	const github =
 		options.github ??

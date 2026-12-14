@@ -36,3 +36,17 @@ export function applyWorkspaceRunLifecycleEvent(
 			: undefined,
 	);
 }
+
+/**
+ * A live boot run is this workspace's run unless the recorded one is still
+ * running or stopped after that PTY started: a wake reuses the terminal id,
+ * but a command typed after a stop is not the run.
+ */
+export function isNewBootRun(
+	state: WorkspaceRunTerminalState | undefined,
+	sessionCreatedAt: number | undefined,
+): boolean {
+	if (!state) return true;
+	if (state.state === "running" || sessionCreatedAt === undefined) return false;
+	return sessionCreatedAt > (state.stoppedAt ?? state.startedAt);
+}

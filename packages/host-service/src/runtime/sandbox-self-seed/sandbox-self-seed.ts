@@ -21,6 +21,7 @@ import {
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import { projects, workspaces } from "../../db/schema";
+import { reserveTerminal } from "../../terminal/reserved-terminals";
 import {
 	createTerminalSessionInternal,
 	isAgentTerminalAlive,
@@ -270,18 +271,12 @@ function sessionRunTerminalStarter(
 				eventBus: ctx.eventBus,
 			}),
 		start: async (run, terminalId) => {
-			// A pane that reattached first has respawned this id as a shell in
-			// the worktree root, which the cwd option no longer reaches.
-			const initialCommand =
-				run.cwd && isLiveTerminalSession(terminalId)
-					? `cd ${shellSingleQuote(resolve(identity.worktreePath, run.cwd))} && ${run.command}`
-					: run.command;
 			const result = await createTerminalSessionInternal({
 				terminalId,
 				workspaceId: identity.workspaceId,
 				db: ctx.db,
 				eventBus: ctx.eventBus,
-				initialCommand,
+				initialCommand: run.command,
 				...(run.cwd && { cwd: run.cwd }),
 			});
 			if ("error" in result)
@@ -294,6 +289,29 @@ function sessionRunTerminalStarter(
 	};
 }
 
+/** Long enough for a slow setup; past it, a waiting pane gets a plain shell. */
+const BOOT_RUN_RESERVATION_MS = 30 * 60_000;
+let releaseBootRunReservation: (() => void) | null = null;
+
+/**
+ * Called before host-service listens. A pane that reattaches to the previous
+ * boot's run terminal then waits for this boot's run, instead of respawning
+ * the id as a shell the run command would have to be typed into.
+ */
+export function reserveBootRunTerminal(
+	files: StartHookFiles = START_HOOK_FILES,
+	ttlMs = BOOT_RUN_RESERVATION_MS,
+): void {
+	if (readRunTerminalId(files)) return;
+	const previous = readTerminalId(files.lastRunTerminal);
+	if (previous) releaseBootRunReservation = reserveTerminal(previous, ttlMs);
+}
+
+function endBootRunReservation(): void {
+	releaseBootRunReservation?.();
+	releaseBootRunReservation = null;
+}
+
 let runTerminalInFlight: Promise<StartedRun | { error: string }> | null = null;
 
 function startRunTerminal(
@@ -304,6 +322,7 @@ function startRunTerminal(
 	runTerminalInFlight ??= startRunTerminalOnce(starter, files, run).finally(
 		() => {
 			runTerminalInFlight = null;
+			endBootRunReservation();
 		},
 	);
 	return runTerminalInFlight;
@@ -318,7 +337,9 @@ async function startRunTerminalOnce(
 	if (existing && (await starter.isLive(existing)))
 		return { terminalId: existing, pid: null };
 	const previous = readTerminalId(files.lastRunTerminal);
-	let started = previous ? await starter.start(run, previous) : null;
+	const reusable =
+		previous && !(await starter.isLive(previous)) ? previous : null;
+	let started = reusable ? await starter.start(run, reusable) : null;
 	if (!started || ("error" in started && started.ended))
 		started = await starter.start(run, crypto.randomUUID());
 	if ("error" in started) {
@@ -366,8 +387,11 @@ export async function runSandboxStartHook(
 	if (!options.force && existsSync(files.marker))
 		return { started: false, reason: "already-started" };
 	const plan = startHookPlan(identity);
-	const startRun = async () =>
-		plan.run ? startRunTerminal(starter, files, plan.run) : null;
+	const startRun = async () => {
+		if (plan.run) return startRunTerminal(starter, files, plan.run);
+		endBootRunReservation();
+		return null;
+	};
 
 	if (!plan.setup) {
 		const started = await startRun();
@@ -468,7 +492,10 @@ export async function resumeSandboxStartHookRun(
 	}
 	if (!existsSync(files.marker)) return;
 	const plan = startHookPlan(identity);
-	if (!plan.run) return;
+	if (!plan.run) {
+		endBootRunReservation();
+		return;
+	}
 	const setupPid = Number.parseInt(readFileSync(files.marker, "utf8"), 10);
 	while (setupPid > 0 && isProcessAlive(setupPid)) {
 		await new Promise((resolve) => setTimeout(resolve, SETUP_EXIT_POLL_MS));

@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isTerminalReserved } from "../../terminal/reserved-terminals";
 import {
 	readPendingLaunchReport,
 	withoutPendingLaunchReport,
@@ -16,6 +17,7 @@ import {
 } from "./launchMarker";
 import {
 	type RunTerminalStarter,
+	reserveBootRunTerminal,
 	resumeSandboxStartHookRun,
 	runSandboxStartHook,
 	type SandboxIdentity,
@@ -323,6 +325,50 @@ describe("start hook run terminal", () => {
 		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(
 			"term-before-sleep",
 		);
+	});
+
+	test("never types the run into a shell that already holds the previous id", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-shell\n");
+		const { starter, ids } = fakeStarter(["term-shell"]);
+		await runSandboxStartHook(ctx, identity, { files, starter });
+		expect(ids).toHaveLength(1);
+		expect(ids[0]).not.toBe("term-shell");
+	});
+
+	test("a pane waits for the previous boot's run terminal until this boot's run starts", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-reserved\n");
+		reserveBootRunTerminal(files, 60_000);
+		expect(isTerminalReserved("term-reserved")).toBe(true);
+		await runSandboxStartHook(ctx, identity, {
+			files,
+			starter: fakeStarter().starter,
+		});
+		expect(isTerminalReserved("term-reserved")).toBe(false);
+	});
+
+	test("a pane stops waiting when this boot has no run", async () => {
+		const identity = identityWith('[setup.cloud]\nrun = "true"\n');
+		writeFileSync(files.lastRunTerminal, "term-no-run\n");
+		reserveBootRunTerminal(files, 60_000);
+		await runSandboxStartHook(ctx, identity, {
+			files,
+			starter: fakeStarter().starter,
+		});
+		await until(() => !isTerminalReserved("term-no-run"));
+		expect(isTerminalReserved("term-no-run")).toBe(false);
+	});
+
+	test("a restart on the same boot reserves nothing", () => {
+		writeFileSync(files.lastRunTerminal, "term-this-boot\n");
+		writeFileSync(files.runTerminal, "term-this-boot\n");
+		reserveBootRunTerminal(files, 60_000);
+		expect(isTerminalReserved("term-this-boot")).toBe(false);
 	});
 
 	test("two callers at once start one run terminal", async () => {

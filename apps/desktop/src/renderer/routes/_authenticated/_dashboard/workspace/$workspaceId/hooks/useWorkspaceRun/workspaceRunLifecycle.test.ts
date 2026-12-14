@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
 import type { WorkspaceRunTerminalState } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
-import { applyWorkspaceRunLifecycleEvent } from "./workspaceRunLifecycle";
+import {
+	applyWorkspaceRunLifecycleEvent,
+	isNewBootRun,
+} from "./workspaceRunLifecycle";
 
 test("applies completion events to a run registered before session creation", () => {
 	const terminalId = "terminal-id";
@@ -26,4 +29,21 @@ test("applies completion events to a run registered before session creation", ()
 		state: "stopped-by-user",
 		stoppedAt: 3,
 	});
+});
+
+test("a wake's run in a stopped run's terminal is a new run; a later command is not", () => {
+	const stopped: WorkspaceRunTerminalState = {
+		terminalId: "terminal-id",
+		workspaceId: "workspace-id",
+		state: "stopped-by-user",
+		command: "bun dev",
+		definitionSource: "project-config",
+		startedAt: 1,
+		stoppedAt: 10,
+	};
+	expect(isNewBootRun(undefined, 5)).toBe(true);
+	expect(isNewBootRun(stopped, 20)).toBe(true);
+	expect(isNewBootRun(stopped, 5)).toBe(false);
+	expect(isNewBootRun(stopped, undefined)).toBe(false);
+	expect(isNewBootRun({ ...stopped, state: "running" }, 20)).toBe(false);
 });

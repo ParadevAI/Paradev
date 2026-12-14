@@ -24,6 +24,7 @@ import type { TerminalLauncher } from "../useTerminalLauncher";
 import { waitForWorkspaceRunStop } from "./waitForWorkspaceRunStop";
 import {
 	applyWorkspaceRunLifecycleEvent,
+	isNewBootRun,
 	markStopped,
 } from "./workspaceRunLifecycle";
 
@@ -128,6 +129,13 @@ export function useWorkspaceRun({
 			{ terminalId: bootRunTerminalId ?? "", workspaceId },
 			{ enabled: bootRunTerminalId !== null },
 		);
+	const { data: terminalList } = workspaceTrpc.terminal.list.useQuery(
+		{ workspaceId },
+		{ enabled: bootRunTerminalId !== null },
+	);
+	const bootRunCreatedAt = terminalList?.sessions.find(
+		(session) => session.terminalId === bootRunTerminalId,
+	)?.createdAt;
 
 	const resolvedMatchedPresets = useMemo(
 		() =>
@@ -178,7 +186,6 @@ export function useWorkspaceRun({
 		(terminalId: string) => {
 			if (!projectId) return;
 			updateWorkspaceRunTerminals((states) => {
-				if (states[terminalId]?.state === "running") return;
 				states[terminalId] = {
 					terminalId,
 					workspaceId,
@@ -196,9 +203,18 @@ export function useWorkspaceRun({
 	const isBootRunLive = bootRunProcess?.running === true;
 	useEffect(() => {
 		if (!isBootRunLive || !bootRunTerminalId) return;
-		if (workspaceRunTerminals[bootRunTerminalId]?.state === "running") return;
+		if (
+			!isNewBootRun(workspaceRunTerminals[bootRunTerminalId], bootRunCreatedAt)
+		)
+			return;
 		adoptBootRun(bootRunTerminalId);
-	}, [adoptBootRun, bootRunTerminalId, isBootRunLive, workspaceRunTerminals]);
+	}, [
+		adoptBootRun,
+		bootRunCreatedAt,
+		bootRunTerminalId,
+		isBootRunLive,
+		workspaceRunTerminals,
+	]);
 
 	const findLiveBootRun = useCallback(async (): Promise<string | null> => {
 		if (!isBootRunHost) return null;
@@ -207,7 +223,15 @@ export function useWorkspaceRun({
 				staleTime: 0,
 			});
 			const terminalId = status.runTerminalId;
-			if (!terminalId || workspaceRunTerminals[terminalId]?.state === "running")
+			if (!terminalId) return null;
+			const { sessions } = await utils.terminal.list.fetch(
+				{ workspaceId },
+				{ staleTime: 0 },
+			);
+			const createdAt = sessions.find(
+				(session) => session.terminalId === terminalId,
+			)?.createdAt;
+			if (!isNewBootRun(workspaceRunTerminals[terminalId], createdAt))
 				return null;
 			const { running } = await utils.terminal.hasRunningProcess.fetch(
 				{ terminalId, workspaceId },
