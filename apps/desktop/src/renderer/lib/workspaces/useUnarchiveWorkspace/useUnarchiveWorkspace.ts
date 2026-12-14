@@ -11,7 +11,7 @@ import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/u
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 
 export type UnarchiveWorkspaceSource =
-	inferRouterInputs<AppRouter>["workspaceCleanup"]["unarchive"]["source"];
+	inferRouterInputs<AppRouter>["workspace"]["unarchive"]["source"];
 
 export interface UnarchiveWorkspaceInput {
 	workspaceId: string;
@@ -53,9 +53,10 @@ export function useUnarchiveWorkspace(): (
 				archiveReason: null,
 			});
 			try {
-				await getHostServiceClientByUrl(
-					hostUrl,
-				).workspaceCleanup.unarchive.mutate({ workspaceId, source });
+				await getHostServiceClientByUrl(hostUrl).workspace.unarchive.mutate({
+					workspaceId,
+					source,
+				});
 			} catch (error) {
 				cache.upsertWorkspace(captured);
 				cache.invalidateHost(row.hostId);

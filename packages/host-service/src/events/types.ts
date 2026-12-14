@@ -116,7 +116,7 @@ export interface WorkspaceSnapshot {
 	lastActivityAt: number | null;
 	/**
 	 * Null while the workspace is live in the sidebar. Set with reason
-	 * "user" by the reversible Archive (workspaceCleanup.archive) and cleared
+	 * "user" by the reversible Archive (workspace.archive) and cleared
 	 * by Unarchive; both ride `updated`. Destroy's tombstone ("merged" |
 	 * "deleted") rides a `deleted` event with no snapshot, so a snapshot only
 	 * ever carries a tombstone when a failed delete restores the row.

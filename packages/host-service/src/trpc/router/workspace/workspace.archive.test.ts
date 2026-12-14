@@ -14,7 +14,7 @@ import {
 	tombstoneLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
 import { createCallerFactory } from "../../index";
-import { workspaceCleanupRouter } from "./workspace-cleanup";
+import { workspaceRouter } from "./workspace";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../../../drizzle");
 const PROJECT_ID = "1f0e8c7e-1234-4abc-8def-0123456789ab";
@@ -77,7 +77,7 @@ function createHarness() {
 	} as unknown as HostServiceContext;
 
 	return {
-		caller: createCallerFactory(workspaceCleanupRouter)(ctx),
+		caller: createCallerFactory(workspaceRouter)(ctx),
 		db,
 		eventBus,
 		broadcasts,
@@ -91,7 +91,7 @@ function readWorkspace(db: HostDb, id: string) {
 		.sync();
 }
 
-describe("workspaceCleanup.archive", () => {
+describe("workspace.archive", () => {
 	it('stamps archivedAt with reason "user" and broadcasts one `updated` event carrying it', async () => {
 		const { caller, db, broadcasts } = createHarness();
 
@@ -203,7 +203,7 @@ describe("workspaceCleanup.archive", () => {
 	});
 });
 
-describe("workspaceCleanup.unarchive", () => {
+describe("workspace.unarchive", () => {
 	it("clears the stamp and broadcasts `updated` with null", async () => {
 		const { caller, db, broadcasts, tracked } = createHarness();
 		await caller.archive({ workspaceId: WORKSPACE_ID, source: "sidebar" });

@@ -7,14 +7,22 @@ import { projects, workspaces } from "../../../db/schema";
 import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
 import { isMissingPath } from "../../../runtime/path-state";
 import {
+	ARCHIVE_WORKSPACE_SOURCES,
+	UNARCHIVE_WORKSPACE_SOURCES,
+} from "../../../workspaces/archive-sources";
+import {
+	type ArchiveState,
 	isTombstoned,
 	isUserArchived,
 	notTombstoned,
 } from "../../../workspaces/archive-state";
 import {
+	archiveLocalWorkspace,
+	getLocalWorkspace,
 	getWorkspaceTags,
 	getWorkspaceTagsByWorkspaceId,
 	toCloudShape,
+	unarchiveLocalWorkspace,
 	updateLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
 import { cancelAndWaitWorkspaceTitleCommit } from "../../../workspaces/workspace-title-jobs";
@@ -265,4 +273,65 @@ export const workspaceRouter = router({
 				teardownMode: "best-effort",
 			});
 		}),
+
+	/**
+	 * Reversible "Archive": stamps `archivedAt` with reason "user" so the
+	 * workspace leaves the sidebar, and nothing else — no worktree, branch,
+	 * or terminal work; the terminal reaper suspends its ptys once the undo
+	 * window has passed. Same columns as `destroy`'s tombstone, told apart
+	 * by the reason (see workspaces/archive-state.ts).
+	 *
+	 * Refuses tombstoned rows (already deleted; nothing to put away).
+	 * Idempotent.
+	 */
+	archive: protectedProcedure
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				source: z.enum(ARCHIVE_WORKSPACE_SOURCES),
+			}),
+		)
+		.mutation(({ ctx, input }) => {
+			assertArchivable(
+				getLocalWorkspace(ctx.db, input.workspaceId),
+				input.workspaceId,
+			);
+			const row = archiveLocalWorkspace(ctx, input.workspaceId, input.source);
+			return { success: true as const, archivedAt: row?.archivedAt ?? null };
+		}),
+
+	/** Clears a user archive, returning the workspace to the sidebar. Idempotent. */
+	unarchive: protectedProcedure
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				source: z.enum(UNARCHIVE_WORKSPACE_SOURCES),
+			}),
+		)
+		.mutation(({ ctx, input }) => {
+			const local = getLocalWorkspace(ctx.db, input.workspaceId);
+			assertArchivable(local, input.workspaceId);
+			const row = unarchiveLocalWorkspace(ctx, input.workspaceId, input.source);
+			return { success: true as const, archivedAt: row?.archivedAt ?? null };
+		}),
 });
+
+/** A row can move between live and archived only while it exists and has
+ * not been destroyed: a tombstone is gone from every list already. */
+function assertArchivable(
+	local: ArchiveState | undefined,
+	workspaceId: string,
+): asserts local is ArchiveState {
+	if (!local) {
+		throw new TRPCError({
+			code: "NOT_FOUND",
+			message: `Workspace not found: ${workspaceId}`,
+		});
+	}
+	if (isTombstoned(local)) {
+		throw new TRPCError({
+			code: "NOT_FOUND",
+			message: "This workspace has already been deleted.",
+		});
+	}
+}

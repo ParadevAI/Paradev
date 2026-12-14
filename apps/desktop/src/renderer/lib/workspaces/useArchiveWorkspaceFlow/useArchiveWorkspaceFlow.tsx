@@ -21,10 +21,9 @@ import {
 	useUnarchiveWorkspace,
 } from "../useUnarchiveWorkspace";
 
-type WorkspaceCleanupInputs = inferRouterInputs<AppRouter>["workspaceCleanup"];
+type WorkspaceInputs = inferRouterInputs<AppRouter>["workspace"];
 
-export type ArchiveWorkspaceSource =
-	WorkspaceCleanupInputs["archive"]["source"];
+export type ArchiveWorkspaceSource = WorkspaceInputs["archive"]["source"];
 
 /** Shorter than the host's 60 s terminal suspend grace. */
 const ARCHIVE_TOAST_DURATION_MS = 8_000;
@@ -138,7 +137,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 
 			const settled = await Promise.allSettled(
 				targets.map(({ row, hostUrl }) =>
-					getHostServiceClientByUrl(hostUrl).workspaceCleanup.archive.mutate({
+					getHostServiceClientByUrl(hostUrl).workspace.archive.mutate({
 						workspaceId: row.id,
 						source,
 					}),
