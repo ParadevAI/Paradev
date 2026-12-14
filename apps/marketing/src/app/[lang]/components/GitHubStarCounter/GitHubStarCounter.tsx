@@ -1,46 +1,12 @@
 import { msg } from "@lingui/core/macro";
-import { i18n } from "@superset/i18n";
+import { useLingui } from "@lingui/react/macro";
 import { COMPANY } from "@superset/shared/constants";
-import { formatStarCount, getGitHubRepoSlug } from "@/lib/github";
-
-interface GitHubRepoResponse {
-	stargazers_count: number;
-}
-
-async function getGitHubStars(): Promise<number | null> {
-	try {
-		const response = await fetch(
-			`https://api.github.com/repos/${getGitHubRepoSlug()}`,
-			{
-				headers: {
-					Accept: "application/vnd.github.v3+json",
-				},
-				next: {
-					revalidate: 3600, // Revalidate every hour
-				},
-			},
-		);
-
-		if (!response.ok) {
-			console.error(
-				"[marketing/GitHubStarCounter] Failed to fetch GitHub stars:",
-				response.status,
-			);
-			return null;
-		}
-
-		const data: GitHubRepoResponse = await response.json();
-		return data.stargazers_count;
-	} catch (error) {
-		console.error(
-			"[marketing/GitHubStarCounter] Error fetching GitHub stars:",
-			error,
-		);
-		return null;
-	}
-}
+import { formatStarCount } from "@superset/shared/github-stars";
+import { getGitHubStars } from "../../utils/getGitHubStars";
+import { TrackedLink } from "../TrackedLink";
 
 export async function GitHubStarCounter() {
+	const { i18n } = useLingui();
 	const stars = await getGitHubStars();
 
 	if (stars === null) {
@@ -48,8 +14,10 @@ export async function GitHubStarCounter() {
 	}
 
 	return (
-		<a
+		<TrackedLink
 			href={COMPANY.GITHUB_URL}
+			event="github_clicked"
+			properties={{ source: "header" }}
 			target="_blank"
 			rel="noopener noreferrer"
 			className="flex items-center gap-1.5 text-muted-foreground hover:text-foreground transition-colors p-1"
@@ -73,6 +41,6 @@ export async function GitHubStarCounter() {
 			<span className="font-mono text-xs tabular-nums">
 				{formatStarCount(stars)}
 			</span>
-		</a>
+		</TrackedLink>
 	);
 }

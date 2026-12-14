@@ -1,0 +1,23 @@
+name: Mobile build
+
+on:
+  pull_request:
+    types: [labeled]
+    if: ${{ github.event.label.name == 'mobile-build' }}
+
+defaults:
+  tools:
+    bun: 1.4.3
+
+jobs:
+  build:
+    name: Build development client
+    type: build
+    params:
+      platform: ios
+      profile: development
+
+  comment:
+    name: Comment with install link
+    needs: [build]
+    type: github-comment

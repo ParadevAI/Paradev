@@ -1,12 +1,9 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import {
-	formatCompactNumber,
-	formatCurrency,
-	formatPercent,
-} from "@superset/i18n/format";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { formatCompactNumber } from "@superset/i18n/format";
+import { useFormat } from "@superset/i18n/use-format";
 import type { LanguageModelUsage } from "ai";
 import { type ComponentProps, createContext, useContext } from "react";
 import { getUsage } from "tokenlens";
@@ -116,6 +113,8 @@ const ContextIcon = () => {
 export type ContextTriggerProps = ComponentProps<typeof Button>;
 
 export const ContextTrigger = ({ children, ...props }: ContextTriggerProps) => {
+	const { formatPercent } = useFormat();
+
 	const { usedTokens, maxTokens } = useContextValue();
 	const usedPercent = maxTokens > 0 ? usedTokens / maxTokens : 0;
 	const renderedPercent = formatPercent(usedPercent);
@@ -153,6 +152,9 @@ export const ContextContentHeader = ({
 	className,
 	...props
 }: ContextContentHeaderProps) => {
+	const { t } = useLingui();
+	const { formatCompactNumber, formatPercent } = useFormat();
+
 	const { usedTokens, maxTokens } = useContextValue();
 	const usedPercent = maxTokens > 0 ? usedTokens / maxTokens : 0;
 	const displayPct = formatPercent(usedPercent);
@@ -170,7 +172,11 @@ export const ContextContentHeader = ({
 						</p>
 					</div>
 					<div className="space-y-2">
-						<Progress className="bg-muted" value={usedPercent * PERCENT_MAX} />
+						<Progress
+							className="bg-muted"
+							value={usedPercent * PERCENT_MAX}
+							aria-label={t({ message: "Context window" })}
+						/>
 					</div>
 				</>
 			)}
@@ -185,7 +191,7 @@ export const ContextContentBody = ({
 	className,
 	...props
 }: ContextContentBodyProps) => (
-	<div className={cn("w-full p-3", className)} {...props}>
+	<div className={cn("w-full p-3 empty:hidden", className)} {...props}>
 		{children}
 	</div>
 );
@@ -197,6 +203,8 @@ export const ContextContentFooter = ({
 	className,
 	...props
 }: ContextContentFooterProps) => {
+	const { formatCurrency } = useFormat();
+
 	const { modelId, usage } = useContextValue();
 	const costUSD = modelId
 		? getUsage({
@@ -207,7 +215,7 @@ export const ContextContentFooter = ({
 				},
 			}).costUSD?.totalUSD
 		: undefined;
-	const totalCost = formatCurrency(costUSD ?? 0);
+	const totalCost = costUSD === undefined ? "—" : formatCurrency(costUSD);
 
 	return (
 		<div
@@ -236,6 +244,8 @@ export const ContextInputUsage = ({
 	children,
 	...props
 }: ContextInputUsageProps) => {
+	const { formatCurrency } = useFormat();
+
 	const { usage, modelId } = useContextValue();
 	const inputTokens = usage?.inputTokens ?? 0;
 
@@ -253,7 +263,8 @@ export const ContextInputUsage = ({
 				usage: { input: inputTokens, output: 0 },
 			}).costUSD?.totalUSD
 		: undefined;
-	const inputCostText = formatCurrency(inputCost ?? 0);
+	const inputCostText =
+		inputCost === undefined ? undefined : formatCurrency(inputCost);
 
 	return (
 		<div
@@ -275,6 +286,8 @@ export const ContextOutputUsage = ({
 	children,
 	...props
 }: ContextOutputUsageProps) => {
+	const { formatCurrency } = useFormat();
+
 	const { usage, modelId } = useContextValue();
 	const outputTokens = usage?.outputTokens ?? 0;
 
@@ -292,7 +305,8 @@ export const ContextOutputUsage = ({
 				usage: { input: 0, output: outputTokens },
 			}).costUSD?.totalUSD
 		: undefined;
-	const outputCostText = formatCurrency(outputCost ?? 0);
+	const outputCostText =
+		outputCost === undefined ? undefined : formatCurrency(outputCost);
 
 	return (
 		<div
@@ -314,6 +328,8 @@ export const ContextReasoningUsage = ({
 	children,
 	...props
 }: ContextReasoningUsageProps) => {
+	const { formatCurrency } = useFormat();
+
 	const { usage, modelId } = useContextValue();
 	const reasoningTokens = usage?.reasoningTokens ?? 0;
 
@@ -331,7 +347,8 @@ export const ContextReasoningUsage = ({
 				usage: { reasoningTokens },
 			}).costUSD?.totalUSD
 		: undefined;
-	const reasoningCostText = formatCurrency(reasoningCost ?? 0);
+	const reasoningCostText =
+		reasoningCost === undefined ? undefined : formatCurrency(reasoningCost);
 
 	return (
 		<div
@@ -353,6 +370,8 @@ export const ContextCacheUsage = ({
 	children,
 	...props
 }: ContextCacheUsageProps) => {
+	const { formatCurrency } = useFormat();
+
 	const { usage, modelId } = useContextValue();
 	const cacheTokens = usage?.cachedInputTokens ?? 0;
 
@@ -370,7 +389,8 @@ export const ContextCacheUsage = ({
 				usage: { cacheReads: cacheTokens, input: 0, output: 0 },
 			}).costUSD?.totalUSD
 		: undefined;
-	const cacheCostText = formatCurrency(cacheCost ?? 0);
+	const cacheCostText =
+		cacheCost === undefined ? undefined : formatCurrency(cacheCost);
 
 	return (
 		<div

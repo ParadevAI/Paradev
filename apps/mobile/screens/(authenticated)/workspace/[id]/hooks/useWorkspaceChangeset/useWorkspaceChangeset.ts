@@ -36,8 +36,7 @@ export function getWorkspaceChangesetQueryKey(workspaceId: string | null) {
 
 /**
  * The workspace's working-tree changeset: one row per path (last write wins
- * across against-base → staged → unstaged, matching useVisibleDiffStats so
- * totals agree with the home diff chip), tagged with the source category
+ * across against-base → staged → unstaged), tagged with the source category
  * that `git.getDiff` expects.
  */
 export function useWorkspaceChangeset(
@@ -86,8 +85,8 @@ export function useWorkspaceChangeset(
 		let added = 0;
 		let deleted = 0;
 		for (const file of rows) {
-			added += file.additions;
-			deleted += file.deletions;
+			added += file.additions ?? 0;
+			deleted += file.deletions ?? 0;
 		}
 		return { files: rows, additions: added, deletions: deleted };
 	}, [query.data]);

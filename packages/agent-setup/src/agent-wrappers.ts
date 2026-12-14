@@ -1,4 +1,12 @@
 export {
+	AGY_HOOKS_NAME,
+	createAgyHooksJson,
+	createAgyWrapper,
+	getAgyHooksJsonContent,
+	getAgyHooksJsonPath,
+	removeAgyManagedHooks,
+} from "./agent-wrappers-agy";
+export {
 	AMP_PLUGIN_FILE,
 	AMP_PLUGIN_MARKER,
 	createAmpPlugin,
@@ -9,12 +17,15 @@ export {
 } from "./agent-wrappers-amp";
 export {
 	buildCodexWrapperExecLine,
+	CLAUDE_ARTIFACT_GUARD_EVENT,
+	CLAUDE_ARTIFACT_GUARD_MATCHER,
 	cleanupGlobalOpenCodePlugin,
 	createClaudeSettingsJson,
 	createClaudeWrapper,
 	createCodexHooksJson,
 	createCodexWrapper,
 	createOpenCodePlugin,
+	createOpenCodeTuiPlugin,
 	createOpenCodeWrapper,
 	getClaudeGlobalSettingsJsonContent,
 	getClaudeGlobalSettingsJsonPath,
@@ -24,10 +35,14 @@ export {
 	getOpenCodeGlobalPluginPath,
 	getOpenCodePluginContent,
 	getOpenCodePluginPath,
+	getOpenCodeTuiPluginContent,
+	getOpenCodeTuiPluginPath,
 	OPENCODE_PLUGIN_FILE,
 	OPENCODE_PLUGIN_MARKER,
+	OPENCODE_TUI_PLUGIN_MARKER,
 	removeClaudeManagedHooks,
 	removeCodexManagedHooks,
+	removeOpenCodeTuiPlugin,
 } from "./agent-wrappers-claude-codex-opencode";
 export {
 	buildWrapperScript,
@@ -56,6 +71,13 @@ export {
 	getCursorHooksJsonContent,
 	removeCursorManagedHooks,
 } from "./agent-wrappers-cursor";
+export {
+	createDevinConfigJson,
+	createDevinWrapper,
+	getDevinConfigJsonContent,
+	getDevinConfigJsonPath,
+	removeDevinManagedHooks,
+} from "./agent-wrappers-devin";
 export {
 	createDroidSettingsJson,
 	createDroidWrapper,
@@ -107,6 +129,18 @@ export {
 	removeMastraManagedHooks,
 } from "./agent-wrappers-mastra";
 export {
+	createMuseManagedHooksFile,
+	createMuseSettingsJson,
+	createMuseWrapper,
+	getMuseManagedHooksContent,
+	getMuseManagedHooksPath,
+	getMuseSettingsJsonContent,
+	getMuseSettingsJsonPath,
+	getMuseSettingsJsonWithoutManagedHooks,
+	MUSE_HOOK_ENV_VARS,
+	removeMuseManagedHooks,
+} from "./agent-wrappers-muse";
+export {
 	createOmpExtension,
 	getOmpExtensionContent,
 	getOmpExtensionPath,
@@ -122,6 +156,7 @@ export {
 	PI_EXTENSION_MARKER,
 	removePiExtension,
 } from "./agent-wrappers-pi";
+export { createUfoWrapper } from "./agent-wrappers-ufo";
 export {
 	createVibeHooksToml,
 	createVibeWrapper,

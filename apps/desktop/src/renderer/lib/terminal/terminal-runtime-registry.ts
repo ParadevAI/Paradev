@@ -3,12 +3,14 @@ import type { SearchAddon } from "@xterm/addon-search";
 import { DEFAULT_TERMINAL_PARKED_RUNTIME_CAP } from "shared/constants";
 import type { TerminalAppearance } from "./appearance";
 import { runWhenParserIdle } from "./parser-idle-gate";
+import { getTerminalSelectionForCopy } from "./terminal-copy";
 import type { ImagePasteOverride } from "./terminal-image-paste-fallback";
 import {
 	type LinkHoverInfo,
 	type TerminalLinkHandlers,
 	TerminalLinkManager,
 } from "./terminal-link-manager";
+import { pasteUserText } from "./terminal-replay-write";
 import {
 	attachToContainer,
 	clearPersistedRuntimeState,
@@ -28,16 +30,16 @@ import {
 	persistSeqAnchor,
 } from "./terminal-seq-anchor";
 import {
+	background,
 	type ConnectionState,
 	clearLogs,
 	connect,
 	createTransport,
 	disposeTransport,
 	getPersistableSeqAnchor,
-	park,
 	reconnect,
+	sendColors,
 	sendDispose,
-	sendInput,
 	sendResize,
 	setVisible,
 	type TerminalLogEntry,
@@ -49,14 +51,13 @@ interface RegistryEntry {
 	terminalId: string;
 	instanceId: string;
 	runtime: TerminalRuntime | null;
+	initialBuffer?: string;
 	transport: TerminalTransport;
 	linkManager: TerminalLinkManager | null;
 	/** Stored until linkManager is created (mount called after setLinkHandlers). */
 	pendingLinkHandlers: TerminalLinkHandlers | null;
 	/** Survives runtime eviction/rebuild (the override outlives any one xterm). */
 	imagePasteOverride: ImagePasteOverride | null;
-	/** Stops the alternate/normal buffer observer installed with the runtime. */
-	disposeBufferChangeListener: (() => void) | null;
 	/** Monotonic use counter; bumped on mount/detach, drives parked-LRU eviction. */
 	lastUsedAt: number;
 }
@@ -99,15 +100,10 @@ class TerminalRuntimeRegistryImpl {
 			terminalId,
 			instanceId,
 			runtime: null,
-			// A destroyed PTY (exit / session-gone) has nothing left to restore —
-			// drop the persisted scrollback the moment the server says so.
-			transport: createTransport({
-				onSessionEnded: () => clearPersistedRuntimeState(terminalId),
-			}),
+			transport: createTransport(),
 			linkManager: null,
 			pendingLinkHandlers: null,
 			imagePasteOverride: null,
-			disposeBufferChangeListener: null,
 			lastUsedAt: 0,
 		};
 
@@ -197,8 +193,11 @@ class TerminalRuntimeRegistryImpl {
 
 		if (!entry.runtime) {
 			entry.runtime = createRuntime(terminalId, appearance, {
-				initialBuffer: this.serializeExistingRuntime(terminalId, instanceId),
+				initialBuffer:
+					entry.initialBuffer ??
+					this.serializeExistingRuntime(terminalId, instanceId),
 			});
+			entry.initialBuffer = undefined;
 			// Pair the transport's stream position with what the fresh xterm
 			// actually contains: the persisted anchor belongs to the persisted
 			// snapshot only; sibling-seeded content has no known position.
@@ -212,8 +211,19 @@ class TerminalRuntimeRegistryImpl {
 					entry.transport.seqAnchor = loadPersistedSeqAnchor(terminalId);
 				}
 			}
+			if (entry.runtime.initialContent !== "none") {
+				entry.transport._repaintRequest = "needed";
+			}
+			// Rows only: a workspace switch changes the columns for a moment, and
+			// only a row change drops rows from the screen.
+			let lastRows = entry.runtime.terminal.rows;
+			entry.runtime.terminal.onResize(({ rows }) => {
+				if (rows !== lastRows && entry.transport.connectionState !== "open") {
+					entry.transport._repaintRequest = "needed";
+				}
+				lastRows = rows;
+			});
 			entry.runtime.imagePasteOverride = entry.imagePasteOverride;
-			this.observeBufferChanges(entry);
 			entry.linkManager = new TerminalLinkManager(entry.runtime.terminal);
 			if (entry.pendingLinkHandlers) {
 				entry.linkManager.setHandlers(entry.pendingLinkHandlers);
@@ -233,22 +243,6 @@ class TerminalRuntimeRegistryImpl {
 			},
 			{ focus: false },
 		);
-	}
-
-	private observeBufferChanges(entry: RegistryEntry) {
-		entry.disposeBufferChangeListener?.();
-		entry.disposeBufferChangeListener = null;
-		const runtime = entry.runtime;
-		if (!runtime) return;
-
-		const subscription = runtime.terminal.buffer.onBufferChange(() => {
-			// Exempt alternate-screen TUIs may put the registry over cap. As soon as
-			// a parked TUI returns to its normal buffer, reconsider it for eviction.
-			if (entry.runtime?.container === null) {
-				this.scheduleParkedEviction();
-			}
-		});
-		entry.disposeBufferChangeListener = () => subscription.dispose();
 	}
 
 	/**
@@ -356,15 +350,7 @@ class TerminalRuntimeRegistryImpl {
 				? getPersistableSeqAnchor(entry.transport)
 				: null,
 		);
-		// detachFromContainer persists unconditionally; a dead session's snapshot
-		// must not outlive the PTY.
-		if (entry.transport.sessionEnded) {
-			clearPersistedRuntimeState(terminalId);
-		}
-		// Snapshot and anchor are on disk — close the socket. A parked pane no
-		// longer parses hidden output or joins reconnect storms; remount's
-		// connect() re-dials and the host replays from the anchor.
-		park(entry.transport);
+		background(entry.transport);
 		this.scheduleParkedEviction();
 	}
 
@@ -386,8 +372,8 @@ class TerminalRuntimeRegistryImpl {
 		);
 
 		// A pane can detach before the animation-frame output batch has reached
-		// xterm. Flush it, then wait for xterm's parser callback before checking
-		// alternate-screen mode or serializing the buffer.
+		// xterm. Flush it, then wait for xterm's parser callback before
+		// serializing the buffer.
 		for (const entry of parkedEntries) {
 			entry.transport._writeCoalescer?.flushSync();
 		}
@@ -407,14 +393,8 @@ class TerminalRuntimeRegistryImpl {
 		const victims = selectRuntimesToEvict(
 			this.entries.values(),
 			this.parkedRuntimeCap,
-			// Alternate-screen TUIs restore as a garbled static snapshot — never evict them.
-			(entry) => entry.runtime?.terminal.buffer.active.type === "alternate",
 		);
 		for (const entry of victims) {
-			if (entry.transport.sessionEnded) {
-				this.disposeEntry(entry, { persistedState: "clear" });
-				continue;
-			}
 			if (!entry.runtime || !tryPersistRuntimeState(entry.runtime)) {
 				this.warnPersistFailureOnce(entry.terminalId);
 				continue;
@@ -440,6 +420,11 @@ class TerminalRuntimeRegistryImpl {
 
 		// The refit may defer until the parser drains; the callback reports it.
 		const transport = entry.transport;
+		sendColors(
+			entry.transport,
+			appearance.theme,
+			entry.runtime.terminal.options.theme !== appearance.theme,
+		);
 		updateRuntimeAppearance(entry.runtime, appearance, () => {
 			const runtime = entry.runtime;
 			if (!runtime) return;
@@ -451,6 +436,11 @@ class TerminalRuntimeRegistryImpl {
 	updateAllAppearances(appearance: TerminalAppearance) {
 		for (const entry of this.entries.values()) {
 			if (!entry.runtime) continue;
+			sendColors(
+				entry.transport,
+				appearance.theme,
+				entry.runtime.terminal.options.theme !== appearance.theme,
+			);
 			updateRuntimeAppearance(entry.runtime, appearance, () => {
 				const runtime = entry.runtime;
 				if (!runtime) return;
@@ -467,8 +457,6 @@ class TerminalRuntimeRegistryImpl {
 		entry: RegistryEntry,
 		options: { persistedState?: "clear" | "preserve" } = {},
 	) {
-		entry.disposeBufferChangeListener?.();
-		entry.disposeBufferChangeListener = null;
 		entry.linkManager?.dispose();
 		disposeTransport(entry.transport);
 		if (entry.runtime) {
@@ -489,10 +477,6 @@ class TerminalRuntimeRegistryImpl {
 				)
 			: this.getEntries(terminalId);
 		for (const entry of entries) {
-			if (entry.transport.sessionEnded) {
-				this.disposeEntry(entry, { persistedState: "clear" });
-				continue;
-			}
 			// Land frame-pending output first so snapshot and anchor agree.
 			entry.transport._writeCoalescer?.flushSync();
 			if (entry.runtime && !tryPersistRuntimeState(entry.runtime)) {
@@ -543,7 +527,9 @@ class TerminalRuntimeRegistryImpl {
 
 	getSelection(terminalId: string, instanceId?: string): string {
 		const entry = this.getEntry(terminalId, instanceId);
-		return entry?.runtime?.terminal.getSelection() ?? "";
+		return entry?.runtime
+			? getTerminalSelectionForCopy(entry.runtime.terminal)
+			: "";
 	}
 
 	clear(terminalId: string, instanceId?: string): void {
@@ -558,14 +544,8 @@ class TerminalRuntimeRegistryImpl {
 
 	paste(terminalId: string, text: string, instanceId?: string): void {
 		const entry = this.getEntry(terminalId, instanceId);
-		entry?.runtime?.terminal.paste(text);
-	}
-
-	/** Send raw input to the terminal via the WebSocket transport (bypasses xterm). */
-	writeInput(terminalId: string, data: string, instanceId?: string): void {
-		const entry = this.getEntry(terminalId, instanceId);
-		if (!entry) return;
-		sendInput(entry.transport, data);
+		const terminal = entry?.runtime?.terminal;
+		if (terminal) pasteUserText(terminal, text);
 	}
 
 	findNext(terminalId: string, query: string, instanceId?: string): boolean {
@@ -664,6 +644,96 @@ class TerminalRuntimeRegistryImpl {
 		);
 	}
 
+	isNarrowedByOtherClient(terminalId: string, instanceId?: string): boolean {
+		return (
+			this.getEntry(terminalId, instanceId)?.transport.narrowedByOtherClient ??
+			false
+		);
+	}
+
+	onNarrowedChange(
+		terminalId: string,
+		listener: () => void,
+		instanceId = terminalId,
+	): () => void {
+		const entry = this.getOrCreateEntry(terminalId, instanceId);
+		entry.transport.narrowedListeners.add(listener);
+		return () => {
+			entry.transport.narrowedListeners.delete(listener);
+		};
+	}
+
+	isSessionEnded(terminalId: string, instanceId?: string): boolean {
+		return (
+			this.getEntry(terminalId, instanceId)?.transport.sessionEnded ?? false
+		);
+	}
+
+	/**
+	 * Save an ended session's scrollback now: a host-service restart forgets
+	 * the session, and a pane that was never parked has no other snapshot.
+	 */
+	persistEndedSession(terminalId: string, instanceId?: string): void {
+		const entry = this.getEntry(terminalId, instanceId);
+		const runtime = entry?.runtime;
+		if (!entry?.transport.sessionEnded || !runtime) return;
+		entry.transport._writeCoalescer?.flushSync();
+		const key = this.getEntryKey(entry.terminalId, entry.instanceId);
+		const save = () => {
+			if (this.entries.get(key) !== entry || entry.runtime !== runtime) return;
+			if (!tryPersistRuntimeState(runtime)) {
+				this.warnPersistFailureOnce(terminalId);
+				return;
+			}
+			persistSeqAnchor(
+				terminalId,
+				runtime.gate.pending === 0
+					? getPersistableSeqAnchor(entry.transport)
+					: null,
+			);
+		};
+		// The gate releases this write right after its callback returns.
+		runtime.terminal.write("", () => queueMicrotask(save));
+	}
+
+	endedCleanly(terminalId: string, instanceId?: string): boolean {
+		const exitStatus = this.getEntry(terminalId, instanceId)?.transport
+			.exitStatus;
+		if (!exitStatus || exitStatus.signal !== 0) return false;
+		return exitStatus.exitCode === 0 || exitStatus.shellExited === true;
+	}
+
+	prepareReplacement(
+		terminalId: string,
+		instanceId: string,
+		notice: string,
+	): (replacementId: string) => void {
+		const previous = this.getEntry(terminalId, instanceId);
+		let initialBuffer: string | undefined;
+		if (previous?.transport.sessionEnded && previous.runtime) {
+			try {
+				const history = previous.runtime.serializeAddon.serialize({
+					scrollback: 1000,
+					excludeAltBuffer: true,
+					excludeModes: true,
+				});
+				// DECSC: a prompt that restores the cursor (DECRC) and erases below
+				// would otherwise land at home and wipe the history.
+				initialBuffer = `${history}\r\n\x1b[0m${notice}\r\n\x1b7`;
+			} catch (error) {
+				console.warn(
+					"Failed to retain terminal history for replacement",
+					error,
+				);
+			}
+		}
+		return (replacementId) => {
+			if (initialBuffer !== undefined)
+				this.getOrCreateEntry(replacementId, instanceId).initialBuffer =
+					initialBuffer;
+		};
+	}
+
 	clearLogs(terminalId: string, instanceId?: string): void {
 		const entry = this.getEntry(terminalId, instanceId);
 		if (!entry) return;
@@ -725,10 +795,4 @@ if (import.meta.hot) {
 	import.meta.hot.data.registry = terminalRuntimeRegistry;
 }
 
-export type {
-	ConnectionState,
-	LinkHoverInfo,
-	TerminalFailureClassification,
-	TerminalLinkHandlers,
-	TerminalLogEntry,
-};
+export type { ConnectionState, LinkHoverInfo, TerminalLogEntry };

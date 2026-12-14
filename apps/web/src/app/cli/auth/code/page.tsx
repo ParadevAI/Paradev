@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import Image from "next/image";
 import { env } from "@/env";
-import { i18n } from "@/lib/i18n-server";
+import { initServerI18n } from "@/lib/i18n-server";
 import { CliAuthCodeDisplay } from "./components/CliAuthCodeDisplay";
 
 interface CliAuthCodePageProps {
@@ -11,6 +11,8 @@ interface CliAuthCodePageProps {
 export default async function CliAuthCodePage({
 	searchParams,
 }: CliAuthCodePageProps) {
+	const i18n = await initServerI18n();
+
 	const params = await searchParams;
 	const code = params.code;
 	const state = params.state;
@@ -22,7 +24,7 @@ export default async function CliAuthCodePage({
 				<a href={env.NEXT_PUBLIC_MARKETING_URL}>
 					<Image
 						src="/title.svg"
-						alt="Superset"
+						alt="Paradev"
 						width={140}
 						height={24}
 						priority
@@ -46,14 +48,24 @@ export default async function CliAuthCodePage({
 				) : code && state ? (
 					<CliAuthCodeDisplay code={code} state={state} />
 				) : (
-					<p className="text-muted-foreground">
-						{i18n._(
-							msg({
-								message: "Missing authorization code. Re-run",
-							}),
-						)}{" "}
-						<code>superset auth login</code>.
-					</p>
+					<div className="space-y-1 text-muted-foreground">
+						<p>
+							{i18n._(
+								msg({
+									message: "Missing authorization code. Re-run",
+								}),
+							)}{" "}
+							<code>paradev auth login</code>.
+						</p>
+						<p className="text-sm">
+							{i18n._(
+								msg({
+									message: "On an older install, run",
+								}),
+							)}{" "}
+							<code>superset auth login</code>.
+						</p>
+					</div>
 				)}
 			</main>
 		</div>

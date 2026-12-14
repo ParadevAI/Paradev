@@ -1,12 +1,13 @@
 import { type ChildProcess, spawn } from "node:child_process";
 import * as os from "node:os";
+import { withAppToolsOnPath } from "@superset/agent-setup/paths";
 import { signalProcessTreeAndGroups } from "@superset/pty-daemon/process-tree";
+import { getManagedEnv } from "../runtime/sandbox-managed-env/sandbox-managed-env.ts";
 import { resolveConfiguredShell } from "./user-shell.ts";
 
 const SHELL_ENV_TIMEOUT_MS = 8_000;
 const CACHE_TTL_MS = 60_000;
 const DELIMITER = "__SUPERSET_SHELL_ENV__";
-const DIAGNOSTIC_OUTPUT_LIMIT = 200;
 
 const SHELL_BOOTSTRAP_KEYS = [
 	"HOME",
@@ -46,6 +47,15 @@ const SHELL_BOOTSTRAP_KEYS = [
 	"REQUESTS_CA_BUNDLE",
 	// System-level timezone override.
 	"TZ",
+	// Linux display server connection. Set by the display manager or session
+	// script, not by rc files. The bootstrap shell only sees what we pass here,
+	// so omitting these strips them from the snapshot that becomes the PTY env.
+	// Terminal agents shell out to xclip/xsel/wl-paste to read images from the
+	// clipboard; without a reachable display server those reads fail and image
+	// paste reports "no image in the clipboard". (#5003)
+	"DISPLAY",
+	"XAUTHORITY",
+	"WAYLAND_DISPLAY",
 ];
 
 const COMMON_MACOS_PATHS = [
@@ -114,12 +124,6 @@ export function parseEnvOutput(stdout: string): Record<string, string> {
 	return result;
 }
 
-function truncateForDiagnostics(value: string): string {
-	const trimmed = value.trim();
-	if (trimmed.length <= DIAGNOSTIC_OUTPUT_LIMIT) return trimmed;
-	return `${trimmed.slice(0, DIAGNOSTIC_OUTPUT_LIMIT)}…`;
-}
-
 function spawnCleanShellEnv(): Promise<Record<string, string>> {
 	return new Promise((resolve, reject) => {
 		const shell = resolveShellForEnv();
@@ -142,7 +146,7 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 		try {
 			child = spawn(shell, ["-i", "-l", "-c", command], {
 				detached: true,
-				stdio: ["ignore", "pipe", "pipe"],
+				stdio: ["ignore", "pipe", "ignore"],
 				env,
 				cwd,
 			});
@@ -155,10 +159,43 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 		}
 
 		const stdoutBuffers: Buffer[] = [];
-		const stderrBuffers: Buffer[] = [];
 
-		child.stdout?.on("data", (data: Buffer) => stdoutBuffers.push(data));
-		child.stderr?.on("data", (data: Buffer) => stderrBuffers.push(data));
+		// Settling releases this process's read end of the stdout pipe. The
+		// shell's rc files run whatever the user put there, and a daemon they
+		// start inherits the shell's stdout: it keeps the write end open
+		// after the shell exits, so `close` never fires on its own and, without
+		// this, the descriptor stays in this process's table until that
+		// daemon dies. Every timed-out resolution then leaked one more (nothing
+		// is cached on failure, and the credential path resolves the env on
+		// every status poll), until the table filled and git could not be
+		// spawned at all — see HOST-SERVICE-4E.
+		let settled = false;
+		const settle = (outcome: () => void) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timeout);
+			child.stdout?.destroy();
+			outcome();
+		};
+
+		// Completion is the shell exiting with its output fully read: the shell
+		// prints the closing delimiter itself, immediately before `exit`, so
+		// once both have happened nothing that arrives later can matter. `exit`
+		// can fire before the pipe has been drained, so both orderings are
+		// handled; `close` still covers a shell that exited without ever
+		// printing the delimiter.
+		let exit: { code: number | null; signal: NodeJS.Signals | null } | null =
+			null;
+		const finishIfOutputComplete = () => {
+			if (!exit) return;
+			const stdout = Buffer.concat(stdoutBuffers).toString("utf8");
+			if (stdout.split(DELIMITER).length > 2) finish(exit.code, exit.signal);
+		};
+
+		child.stdout?.on("data", (data: Buffer) => {
+			stdoutBuffers.push(data);
+			finishIfOutputComplete();
+		});
 
 		const timeout = setTimeout(() => {
 			if (child.pid) {
@@ -171,51 +208,48 @@ function spawnCleanShellEnv(): Promise<Record<string, string>> {
 				}
 			}
 
-			reject(
-				new Error(
-					`Shell env resolution timed out after ${SHELL_ENV_TIMEOUT_MS}ms`,
+			settle(() =>
+				reject(
+					new Error(
+						`Shell env resolution timed out after ${SHELL_ENV_TIMEOUT_MS}ms`,
+					),
 				),
 			);
 		}, SHELL_ENV_TIMEOUT_MS);
 
 		child.on("error", (error) => {
-			clearTimeout(timeout);
-			reject(new Error(`Shell process error for ${shell}: ${error.message}`));
+			settle(() =>
+				reject(new Error(`Shell process error for ${shell}: ${error.message}`)),
+			);
 		});
 
-		child.on("close", (code, signal) => {
-			clearTimeout(timeout);
-
-			const stdout = Buffer.concat(stdoutBuffers).toString("utf8");
-			const stderr = Buffer.concat(stderrBuffers).toString("utf8").trim();
-			if (stderr) {
-				console.debug("[terminal-clean-shell-env] stderr:", stderr);
-			}
-
-			if (code !== 0 && code !== null) {
-				return reject(
-					new Error(
-						`Shell ${shell} exited with code ${code}${signal ? `, signal ${signal}` : ""}` +
-							(stderr ? ` stderr=${truncateForDiagnostics(stderr)}` : "") +
-							(stdout ? ` stdout=${truncateForDiagnostics(stdout)}` : ""),
-					),
-				);
-			}
-
-			try {
-				resolve(parseEnvOutput(stdout));
-			} catch (error) {
-				const detail = error instanceof Error ? error.message : String(error);
-				reject(
-					new Error(
-						`${detail} (shell=${shell}` +
-							` stdout=${truncateForDiagnostics(stdout)}` +
-							(stderr ? ` stderr=${truncateForDiagnostics(stderr)}` : "") +
-							")",
-					),
-				);
-			}
+		child.on("exit", (code, signal) => {
+			exit = { code, signal };
+			finishIfOutputComplete();
 		});
+
+		child.on("close", finish);
+
+		function finish(code: number | null, signal: NodeJS.Signals | null) {
+			settle(() => {
+				const stdout = Buffer.concat(stdoutBuffers).toString("utf8");
+
+				if (code !== 0 && code !== null) {
+					return reject(
+						new Error(
+							`Shell ${shell} exited with code ${code}${signal ? `, signal ${signal}` : ""}`,
+						),
+					);
+				}
+
+				try {
+					resolve(parseEnvOutput(stdout));
+				} catch (error) {
+					const detail = error instanceof Error ? error.message : String(error);
+					reject(new Error(`${detail} (shell=${shell})`));
+				}
+			});
+		}
 
 		child.unref();
 	});
@@ -244,11 +278,14 @@ export async function getStrictShellEnvironment(): Promise<
  * app inherits launchd's bare PATH, which has no Homebrew.
  */
 export async function getToolEnvironment(): Promise<Record<string, string>> {
-	return getStrictShellEnvironment().catch(() => {
+	const env = await getStrictShellEnvironment().catch(() => {
 		const env = { ...process.env } as Record<string, string>;
 		augmentPathForMacOS(env);
 		return env;
 	});
+	// The login-shell snapshot is cached and predates the control plane's
+	// push on a sandbox; the managed set wins over it, as it does in terminals.
+	return withAppToolsOnPath({ ...env, ...getManagedEnv() });
 }
 
 export function clearStrictShellEnvCache(): void {

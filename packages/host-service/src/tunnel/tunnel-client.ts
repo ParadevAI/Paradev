@@ -1,6 +1,11 @@
 import {
+	SUPERSET_RELAYED_HEADER,
+	SUPERSET_RELAYED_QUERY_PARAM,
+} from "@superset/shared/host-routing";
+import {
 	describeRelayClose,
 	type HttpDialFrame,
+	RELAY_CONNECT_TIMEOUT_MS,
 	type StreamDial,
 	type StreamDialFailed,
 } from "@superset/shared/tunnel-protocol";
@@ -9,10 +14,13 @@ import ReconnectingWebSocket from "partysocket/ws";
 import { reportTunnelRescue } from "../sentry";
 
 const PING_INTERVAL_MS = 30_000;
-const INBOUND_SILENCE_TIMEOUT_MS = 75_000;
-const WATCHDOG_INTERVAL_MS = 10_000;
+// The relay answers every ping. A path that stops carrying bytes (relay
+// side gone, NAT or edge dropping the flow) never delivers a close, so a
+// missing pong is the only way to see it.
+const PONG_TIMEOUT_MS = 10_000;
+const WATCHDOG_INTERVAL_MS = 5_000;
 // How long the control socket may sit outside OPEN before the watchdog kicks
-// partysocket. Generous: covers its 5s max backoff plus 20s connect timeout.
+// partysocket. Generous: covers its 5s max backoff plus 30s connect timeout.
 // Partysocket owns retries, but a rejected url provider or a close handshake
 // that never lands can kill its cycle with nothing left to revive it.
 const STUCK_CONTROL_GRACE_MS = 60_000;
@@ -21,6 +29,9 @@ const STUCK_CONTROL_GRACE_MS = 60_000;
 // here — an auth or resolve call that never settles stalls the reconnect
 // cycle forever with no timer left running.
 const URL_PROVIDER_STEP_TIMEOUT_MS = 15_000;
+// Partysocket retries every few seconds while the relay is unreachable, and
+// each lookup is an API call; one per window is enough to follow a relay move.
+const RELAY_RESOLVE_INTERVAL_MS = 5 * 60_000;
 
 function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
 	return Promise.race([
@@ -33,11 +44,6 @@ function withTimeout<T>(promise: Promise<T>, fallback: T): Promise<T> {
 		}),
 	]);
 }
-// Each dial-back gets its own connect budget, kept inside the relay's
-// DIAL_TIMEOUT_MS: two 3s attempts leave the relay time to hear the failure
-// report and answer the client at once instead of after the 10s stream or 30s
-// exchange window. A lost SYN or a slow resolver used to cost the whole window.
-const DIAL_CONNECT_TIMEOUT_MS = 3_000;
 const DIAL_ATTEMPTS = 2;
 const MAX_BUFFERED_FRAMES = 256;
 // Bodies are chunked below the Durable Object's per-message ceiling; large
@@ -57,10 +63,18 @@ export interface TunnelClientOptions {
 	getAuthToken: () => Promise<string | null>;
 	localPort: number;
 	hostServiceSecret: string;
-	/** Re-asked on every reconnect attempt so a server-side relay move is
-	 * picked up without a process restart. On failure the last known URL is
-	 * reused. */
+	/** Re-asked only after a connect attempt with the current URL fails, so a
+	 * server-side relay move is still picked up without a process restart
+	 * while an ordinary reconnect costs no API call. On failure the last known
+	 * URL is reused. */
 	resolveRelayUrl?: () => Promise<string>;
+	timing?: Partial<TunnelTiming>;
+}
+
+export interface TunnelTiming {
+	pingIntervalMs: number;
+	pongTimeoutMs: number;
+	watchdogIntervalMs: number;
 }
 
 function toWs(url: string): string {
@@ -72,64 +86,50 @@ function toWs(url: string): string {
 // byte-for-byte to the local host-service — no multiplexing, no envelopes.
 export class TunnelClient {
 	private readonly options: TunnelClientOptions;
+	private readonly timing: TunnelTiming;
 	private control: ReconnectingWebSocket | null = null;
 	private pingTimer: ReturnType<typeof setInterval> | null = null;
 	private watchdogTimer: ReturnType<typeof setInterval> | null = null;
 	private lastInboundAt = 0;
+	private unansweredPingAt: number | null = null;
+	private connectedAt = 0;
 	private notOpenSince: number | null = null;
 	private relayUrl: string;
+	private lastAttemptOpened = true;
+	private lastRelayResolveAt = Number.NEGATIVE_INFINITY;
 	private closed = false;
 
 	constructor(options: TunnelClientOptions) {
 		this.options = options;
+		this.timing = {
+			pingIntervalMs: PING_INTERVAL_MS,
+			pongTimeoutMs: PONG_TIMEOUT_MS,
+			watchdogIntervalMs: WATCHDOG_INTERVAL_MS,
+			...options.timing,
+		};
 		this.relayUrl = options.relayUrl;
 	}
 
 	async connect(): Promise<void> {
 		if (this.closed || this.control) return;
 
-		// Re-invoked on every reconnect, picking up rotated tokens and relay
-		// moves. It must never reject: a rejection kills partysocket's retry
-		// cycle permanently, wedging the host until a process restart.
-		const urlProvider = async (): Promise<string> => {
-			if (this.options.resolveRelayUrl) {
-				try {
-					this.relayUrl = await withTimeout(
-						this.options.resolveRelayUrl(),
-						this.relayUrl,
-					);
-				} catch {
-					// keep the last known URL
-				}
-			}
-			let token: string | null = null;
-			try {
-				token = await withTimeout(this.options.getAuthToken(), null);
-			} catch (error) {
-				console.warn(
-					"[host-service:tunnel] token fetch failed; connecting unauthenticated so the retry cycle survives:",
-					error instanceof Error ? error.message : error,
-				);
-				reportTunnelRescue("token_fetch_failed", {
-					message: error instanceof Error ? error.message.slice(0, 200) : "",
-				});
-			}
-			const url = new URL("/v2/control", toWs(this.relayUrl));
-			url.searchParams.set("hostId", this.options.hostId);
-			url.searchParams.set("token", token ?? "");
-			return url.toString();
-		};
-
-		const control = new ReconnectingWebSocket(urlProvider, [], {
-			WebSocket: globalThis.WebSocket,
-			maxReconnectionDelay: 5_000,
-			minReconnectionDelay: 1_000,
-			connectionTimeout: 20_000,
-		});
+		const control = new ReconnectingWebSocket(
+			() => this.buildControlUrl(),
+			[],
+			{
+				WebSocket: globalThis.WebSocket,
+				maxReconnectionDelay: 5_000,
+				minReconnectionDelay: 1_000,
+				connectionTimeout: RELAY_CONNECT_TIMEOUT_MS,
+			},
+		);
 		this.control = control;
 
 		control.addEventListener("open", () => {
 			this.lastInboundAt = Date.now();
+			this.unansweredPingAt = null;
+			this.connectedAt = this.lastInboundAt;
+			this.markOpened();
 			console.log(
 				`[host-service:tunnel] control connected for ${this.options.hostId}`,
 			);
@@ -137,6 +137,7 @@ export class TunnelClient {
 
 		control.addEventListener("message", (event) => {
 			this.lastInboundAt = Date.now();
+			this.unansweredPingAt = null;
 			let message: StreamDial | { type: "pong" };
 			try {
 				message = JSON.parse(String(event.data));
@@ -149,27 +150,51 @@ export class TunnelClient {
 		});
 
 		control.addEventListener("close", (event) => {
-			const described = describeRelayClose(event.code) ?? "";
-			if (event.code === 1008 || described) {
-				console.warn(
-					`[host-service:tunnel] relay closed control (${event.code} ${described}): ${event.reason ?? ""}; partysocket will retry`,
-				);
-			}
+			const now = Date.now();
+			console.warn("[host-service:tunnel] control closed", {
+				timestamp: new Date(now).toISOString(),
+				hostId: this.options.hostId,
+				code: event.code,
+				description: describeRelayClose(event.code),
+				reason: event.reason,
+				connectedForMs: this.connectedAt ? now - this.connectedAt : null,
+				inboundSilenceMs: this.lastInboundAt ? now - this.lastInboundAt : null,
+				retrying: !this.closed,
+			});
+			this.connectedAt = 0;
 		});
 
 		this.pingTimer = setInterval(() => {
 			if (control.readyState !== WebSocket.OPEN) return;
+			this.unansweredPingAt ??= Date.now();
 			control.send('{"type":"ping"}');
-		}, PING_INTERVAL_MS);
+		}, this.timing.pingIntervalMs);
 
+		let lastWatchdogTickAt = Date.now();
 		this.watchdogTimer = setInterval(() => {
+			const now = Date.now();
+			// After a blocked event loop or a suspend, timers run before the
+			// socket's queued frames are read, so a pong may already be waiting.
+			const tickWasLate =
+				now - lastWatchdogTickAt > 2 * this.timing.watchdogIntervalMs;
+			lastWatchdogTickAt = now;
 			if (control.readyState === WebSocket.OPEN) {
 				this.notOpenSince = null;
-				const silentFor = Date.now() - this.lastInboundAt;
-				if (silentFor > INBOUND_SILENCE_TIMEOUT_MS) {
+				if (
+					!tickWasLate &&
+					this.unansweredPingAt !== null &&
+					now - this.unansweredPingAt > this.timing.pongTimeoutMs
+				) {
+					const detail = {
+						noPongForMs: now - this.unansweredPingAt,
+						inboundSilenceMs: now - this.lastInboundAt,
+						connectedForMs: this.connectedAt ? now - this.connectedAt : -1,
+					};
 					console.warn(
-						`[host-service:tunnel] no inbound traffic for ${silentFor}ms, forcing reconnect`,
+						`[host-service:tunnel] no pong for ${detail.noPongForMs}ms (no inbound traffic for ${detail.inboundSilenceMs}ms), forcing reconnect`,
 					);
+					reportTunnelRescue("pong_timeout", detail);
+					this.unansweredPingAt = null;
 					control.reconnect();
 				}
 				return;
@@ -186,7 +211,53 @@ export class TunnelClient {
 				reportTunnelRescue("control_stuck", { stuckForMs: stuckFor });
 				control.reconnect();
 			}
-		}, WATCHDOG_INTERVAL_MS);
+		}, this.timing.watchdogIntervalMs);
+	}
+
+	// Re-invoked on every reconnect, picking up rotated tokens and relay
+	// moves. It must never reject: a rejection kills partysocket's retry
+	// cycle permanently, wedging the host until a process restart.
+	// The next failure after a working connection looks the relay up again;
+	// only a run of failures is throttled.
+	private markOpened(): void {
+		this.lastAttemptOpened = true;
+		this.lastRelayResolveAt = Number.NEGATIVE_INFINITY;
+	}
+
+	private async buildControlUrl(): Promise<string> {
+		const now = performance.now();
+		if (
+			this.options.resolveRelayUrl &&
+			!this.lastAttemptOpened &&
+			now - this.lastRelayResolveAt >= RELAY_RESOLVE_INTERVAL_MS
+		) {
+			this.lastRelayResolveAt = now;
+			try {
+				this.relayUrl = await withTimeout(
+					this.options.resolveRelayUrl(),
+					this.relayUrl,
+				);
+			} catch {
+				// keep the last known URL
+			}
+		}
+		let token: string | null = null;
+		try {
+			token = await withTimeout(this.options.getAuthToken(), null);
+		} catch (error) {
+			console.warn(
+				"[host-service:tunnel] token fetch failed; connecting unauthenticated so the retry cycle survives:",
+				error instanceof Error ? error.message : error,
+			);
+			reportTunnelRescue("token_fetch_failed", {
+				message: error instanceof Error ? error.message.slice(0, 200) : "",
+			});
+		}
+		this.lastAttemptOpened = false;
+		const url = new URL("/v2/control", toWs(this.relayUrl));
+		url.searchParams.set("hostId", this.options.hostId);
+		url.searchParams.set("token", token ?? "");
+		return url.toString();
 	}
 
 	close(): void {
@@ -220,6 +291,7 @@ export class TunnelClient {
 				if (key !== "token") localUrl.searchParams.set(key, value);
 			}
 		}
+		localUrl.searchParams.set(SUPERSET_RELAYED_QUERY_PARAM, "1");
 		this.dialRelay(dial.ticket, (relayWs) => {
 			const localWs = new WebSocket(localUrl.toString());
 			localWs.binaryType = "arraybuffer";
@@ -237,7 +309,13 @@ export class TunnelClient {
 		ticket: string,
 		attach: (relayWs: WebSocket) => void,
 	): void {
+		const deadline = performance.now() + RELAY_CONNECT_TIMEOUT_MS;
 		const attempt = (n: number) => {
+			const remaining = deadline - performance.now();
+			if (remaining <= 0) {
+				this.reportDialFailed(ticket);
+				return;
+			}
 			const ws = new WebSocket(this.dialUrl(ticket));
 			ws.binaryType = "arraybuffer";
 			const listeners = new AbortController();
@@ -245,37 +323,43 @@ export class TunnelClient {
 				if (n < DIAL_ATTEMPTS) attempt(n + 1);
 				else this.reportDialFailed(ticket);
 			};
-			const timer = setTimeout(() => {
+			// Node can keep a listener after its signal aborts, and Node 22's
+			// close() on a connecting socket fires error again, so settle once.
+			let settled = false;
+			const settle = () => {
+				if (settled) return false;
+				settled = true;
+				clearTimeout(timer);
 				listeners.abort();
+				return true;
+			};
+			const timer = setTimeout(() => {
+				if (!settle()) return;
 				closeQuietly(ws, 1000, "Dial connect timed out");
-				retry();
-			}, DIAL_CONNECT_TIMEOUT_MS);
+				this.reportDialFailed(ticket);
+			}, remaining);
 			ws.addEventListener(
 				"open",
 				() => {
-					clearTimeout(timer);
-					listeners.abort();
-					attach(ws);
+					if (settle()) attach(ws);
 				},
 				{ signal: listeners.signal },
 			);
-			// close always follows error
-			ws.addEventListener(
-				"close",
-				() => {
-					clearTimeout(timer);
-					listeners.abort();
-					retry();
-				},
-				{ signal: listeners.signal },
-			);
+			// Node 22's WebSocket fires only error when the handshake fails.
+			const fail = () => {
+				if (!settle()) return;
+				closeQuietly(ws, 1000, "Dial connect failed");
+				retry();
+			};
+			ws.addEventListener("error", fail, { signal: listeners.signal });
+			ws.addEventListener("close", fail, { signal: listeners.signal });
 		};
 		attempt(1);
 	}
 
 	private reportDialFailed(ticket: string): void {
 		console.warn(
-			`[host-service:tunnel] dial-back failed after ${DIAL_ATTEMPTS} attempts; reporting to relay`,
+			"[host-service:tunnel] dial-back failed or timed out; reporting to relay",
 		);
 		if (this.control?.readyState !== WebSocket.OPEN) return;
 		this.control.send(
@@ -346,6 +430,7 @@ export class TunnelClient {
 					method: header.method,
 					headers: {
 						...header.headers,
+						[SUPERSET_RELAYED_HEADER]: "1",
 						Authorization: `Bearer ${this.options.hostServiceSecret}`,
 					},
 					body: size > 0 ? body : undefined,
@@ -424,7 +509,7 @@ function pipe(from: WebSocket, to: WebSocket): void {
 		closeQuietly(to, code, "Peer closed");
 	});
 	from.addEventListener("error", () => {
-		// close always follows error
+		closeQuietly(to, 1011, "Peer failed");
 	});
 }
 

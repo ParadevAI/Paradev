@@ -1,12 +1,14 @@
-import { boolean, CLIError, string, table } from "@superset/cli-framework";
+import { boolean, string, table } from "@superset/cli-framework";
+import { agentsList } from "@superset/tools/operations/agents/list";
 import { command } from "../../../lib/command";
-import { requireHostTarget, resolveHostTarget } from "../../../lib/host-target";
+import { requireHostTarget } from "../../../lib/host-target";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "List agents configured on a host",
 	options: {
-		host: string().desc("Target host machineId"),
-		local: boolean().desc("Target this machine"),
+		host: string().desc("Target host machineId (required unless --local)"),
+		local: boolean().desc("Target this machine (required unless --host)"),
 	},
 	display: (data) =>
 		table(
@@ -15,23 +17,15 @@ export default command({
 			["LABEL", "PRESET", "COMMAND", "ID"],
 		),
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
-		}
-
-		const hostId = requireHostTarget({
+		const flags = {
 			host: options.host ?? undefined,
 			local: options.local ?? undefined,
-		});
-
-		const target = await resolveHostTarget({
-			requestedHostId: hostId,
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-		});
-
-		return await target.client.settings.agentConfigs.list.query();
+		};
+		const hostId = requireHostTarget(flags);
+		return runOperation(
+			agentsList,
+			{ hostId },
+			createCliToolContext(ctx, flags),
+		);
 	},
 });

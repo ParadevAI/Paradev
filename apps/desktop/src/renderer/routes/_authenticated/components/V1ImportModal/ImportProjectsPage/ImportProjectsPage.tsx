@@ -1,3 +1,5 @@
+import { msg } from "@lingui/core/macro";
+import { useLingui as useTranslation } from "@lingui/react";
 import { Button } from "@superset/ui/button";
 import { Spinner } from "@superset/ui/spinner";
 import type { QueryClient } from "@tanstack/react-query";
@@ -17,9 +19,11 @@ import {
 	type ProjectImportOutcome,
 	recordV1MigrationOutcome,
 } from "renderer/lib/v1-migration";
+import { withV1MigrationRunLock } from "renderer/lib/v1-migration/run-lock";
 import { useFinalizeProjectSetup } from "renderer/react-query/projects";
 import { ImportPageShell } from "../components/ImportPageShell";
 import { ImportRow, type RowAction } from "../components/ImportRow";
+import { useForeignV1Claims } from "../hooks/useForeignV1Claims";
 import {
 	IDLE_IMPORT_STATUS as IDLE,
 	type ProjectImportStatus,
@@ -50,6 +54,8 @@ export function ImportProjectsPage({
 	organizationId,
 	activeHostUrl,
 }: ImportProjectsPageProps) {
+	const { _: translate } = useTranslation();
+
 	const queryClient = useQueryClient();
 	const finalizeSetup = useFinalizeProjectSetup();
 	const projectsQuery = electronTrpc.migration.readV1Projects.useQuery();
@@ -59,10 +65,24 @@ export function ImportProjectsPage({
 		total: number;
 	} | null>(null);
 
-	const isLoading = projectsQuery.isPending;
+	const foreignClaims = useForeignV1Claims(organizationId);
+	const isLoading = projectsQuery.isPending || foreignClaims === null;
 	const isImportingAll = importAllProgress !== null;
 
-	const projects = projectsQuery.data ?? [];
+	const projects = useMemo(
+		() =>
+			(projectsQuery.data ?? []).filter(
+				(p) => !foreignClaims?.projectIds.has(p.id),
+			),
+		[projectsQuery.data, foreignClaims],
+	);
+	const projectsOwnedElsewhere = useMemo(
+		() =>
+			(projectsQuery.data ?? []).filter((p) =>
+				foreignClaims?.projectIds.has(p.id),
+			),
+		[projectsQuery.data, foreignClaims],
+	);
 
 	const [importStates, setImportStates] = useState<
 		Map<string, ProjectImportStatus>
@@ -237,11 +257,18 @@ export function ImportProjectsPage({
 
 	return (
 		<ImportPageShell
-			title="Bring over your projects"
-			description="Import each v1 project into v2. Already-imported projects show as Imported."
+			title={translate(msg({ message: "Bring over your projects" }))}
+			description={translate(
+				msg({
+					message:
+						"Import each v1 project into v2. Already-imported projects show as Imported.",
+				}),
+			)}
 			isLoading={isLoading}
-			itemCount={projects.length}
-			emptyMessage="No v1 projects found on this device."
+			itemCount={projects.length + projectsOwnedElsewhere.length}
+			emptyMessage={translate(
+				msg({ message: "No v1 projects found on this device." }),
+			)}
 			onRefresh={refresh}
 			isRefreshing={isRefreshing}
 			headerAction={headerAction}
@@ -255,6 +282,23 @@ export function ImportProjectsPage({
 					status={importStates.get(project.id) ?? IDLE}
 					onStatusChange={(status) => updateImportStatus(project.id, status)}
 					disabled={isImportingAll}
+				/>
+			))}
+			{projectsOwnedElsewhere.map((project) => (
+				<ImportRow
+					key={project.id}
+					icon={<LuFolder className="size-3.5" strokeWidth={2} />}
+					primary={project.name}
+					secondary={project.mainRepoPath}
+					action={{
+						kind: "blocked",
+						reason: translate(
+							msg({
+								message:
+									"Already brought over to another organization. Switch to it to see this project.",
+							}),
+						),
+					}}
 				/>
 			))}
 		</ImportPageShell>
@@ -323,24 +367,28 @@ async function importProject({
 	linkToProjectId?: string;
 	allowRelocate?: boolean;
 }): Promise<ProjectImportOutcome> {
-	const result = await importV1Project({
-		hostClient: getHostServiceClientByUrl(activeHostUrl),
-		project,
-		findByPathResult,
-		linkToProjectId,
-		allowRelocate,
+	const result = await withV1MigrationRunLock(async () => {
+		const outcome = await importV1Project({
+			hostClient: getHostServiceClientByUrl(activeHostUrl),
+			project,
+			findByPathResult,
+			linkToProjectId,
+			allowRelocate,
+		});
+		if (outcome.kind === "imported") {
+			await recordV1MigrationOutcome(organizationId, {
+				v1Id: project.id,
+				kind: "project",
+				status: "success",
+				v2Id: outcome.v2ProjectId,
+			});
+		}
+		return outcome;
 	});
 	if (result.kind === "imported") {
 		finalizeSetup(activeHostUrl, {
 			projectId: result.v2ProjectId,
 			repoPath: result.repoPath,
-			mainWorkspaceId: result.mainWorkspaceId,
-		});
-		recordV1MigrationOutcome(organizationId, {
-			v1Id: project.id,
-			kind: "project",
-			status: "success",
-			v2Id: result.v2ProjectId,
 		});
 	}
 	return result;

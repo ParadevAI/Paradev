@@ -29,7 +29,7 @@ const CLIENT_COMPONENT = /^\s*["']use client["']/m;
 // Every Next.js app in the repo. Apps with no server-rendered translation are
 // still listed: the check arms itself the moment one is added, which is the
 // point — marketing had no guard until it had already broken in production.
-const NEXT_APPS = ["marketing", "web", "admin", "docs"] as const;
+const NEXT_APPS = ["marketing", "web", "docs"] as const;
 
 async function scan(app: string) {
 	const srcDir = join(REPO_ROOT, "apps", app, "src");
@@ -67,4 +67,30 @@ describe("RSC route entries seed i18n", () => {
 			expect(offenders).toEqual([]);
 		});
 	}
+});
+
+// A request-local cache cannot isolate a mutable singleton stored inside it.
+// Imperative translations must use the same fixed instance as Trans/useLingui.
+test("marketing does not import the global translation instance", async () => {
+	const srcDir = join(REPO_ROOT, "apps/marketing/src");
+	const offenders: string[] = [];
+	for await (const file of new Bun.Glob("**/*.{ts,tsx}").scan({
+		cwd: srcDir,
+	})) {
+		if (
+			file.includes(".test.") ||
+			file.includes("/test-utils/") ||
+			file.includes("/_test-utils/")
+		)
+			continue;
+		const source = await Bun.file(join(srcDir, file)).text();
+		if (
+			/import\s*\{[^}]*\bi18n\b[^}]*\}\s*from\s*["'](?:@superset\/i18n|@lingui\/core)["']/.test(
+				source,
+			)
+		) {
+			offenders.push(file);
+		}
+	}
+	expect(offenders).toEqual([]);
 });

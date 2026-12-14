@@ -1,10 +1,11 @@
-import { existsSync } from "node:fs";
 import { basename } from "node:path";
 import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
 import { TRPCError } from "@trpc/server";
-import { eq } from "drizzle-orm";
+import { eq, isNotNull, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { projects, workspaces } from "../../../db/schema";
+import { getProjectIncludingDeleted } from "../../../projects/local-project-store";
+import { isMissingPath } from "../../../runtime/path-state";
 import { isTombstoned, notTombstoned } from "../../../workspaces/archive-state";
 import {
 	getWorkspaceTags,
@@ -12,6 +13,7 @@ import {
 	toCloudShape,
 	updateLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
+import { cancelAndWaitWorkspaceTitleCommit } from "../../../workspaces/workspace-title-jobs";
 import { protectedProcedure, router } from "../../index";
 import { resolveWorktreePath } from "../git/utils/resolve-worktree";
 import { destroyWorkspace } from "../workspace-cleanup";
@@ -33,8 +35,38 @@ export const workspaceRouter = router({
 
 			return {
 				...localWorkspace,
-				worktreeExists: existsSync(localWorkspace.worktreePath),
+				worktreeExists: !isMissingPath(localWorkspace.worktreePath),
 			};
+		}),
+
+	/**
+	 * The repositories a workspace holds, primary first. A workspace holds one
+	 * repository, at its root, until multi-repo workspaces land; the shape is
+	 * the one they will return.
+	 */
+	repositories: protectedProcedure
+		.input(z.object({ workspaceId: z.string() }))
+		.query(({ ctx, input }) => {
+			const workspace = ctx.db.query.workspaces
+				.findFirst({ where: eq(workspaces.id, input.workspaceId) })
+				.sync();
+			if (!workspace) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Workspace not found",
+				});
+			}
+			const project = workspace.projectId
+				? getProjectIncludingDeleted(ctx.db, workspace.projectId)
+				: undefined;
+			return [
+				{
+					id: workspace.id,
+					path: ".",
+					name: basename(project?.repoPath ?? workspace.worktreePath),
+					primary: true,
+				},
+			];
 		}),
 
 	/**
@@ -47,11 +79,40 @@ export const workspaceRouter = router({
 	 * are always served, with the stamp, so clients can list them apart.
 	 */
 	list: protectedProcedure
-		.input(z.object({ includeArchived: z.boolean().default(false) }).optional())
+		.input(
+			z
+				.object({
+					includeArchived: z.boolean().default(false),
+					includeUserArchived: z.boolean().default(false),
+				})
+				.optional(),
+		)
 		.query(({ ctx, input }) => {
+			const deletedProjectIds = new Set(
+				ctx.db
+					.select({ id: projects.id })
+					.from(projects)
+					.where(isNotNull(projects.deletedAt))
+					.all()
+					.map((project) => project.id),
+			);
 			const rows = input?.includeArchived
-				? ctx.db.select().from(workspaces).all()
-				: ctx.db.select().from(workspaces).where(notTombstoned).all();
+				? ctx.db
+						.select()
+						.from(workspaces)
+						.all()
+						.filter(
+							(row) => !row.projectId || !deletedProjectIds.has(row.projectId),
+						)
+				: ctx.db
+						.select()
+						.from(workspaces)
+						.where(
+							input?.includeUserArchived
+								? notTombstoned
+								: isNull(workspaces.archivedAt),
+						)
+						.all();
 			const projectNameById = new Map(
 				ctx.db
 					.select({
@@ -66,9 +127,12 @@ export const workspaceRouter = router({
 						project.name || basename(project.repoPath),
 					]),
 			);
+			// Tags are the caller's own: on a shared host each user files the
+			// same workspaces into their own folders.
 			const tagsByWorkspaceId = getWorkspaceTagsByWorkspaceId(
 				ctx.db,
 				rows.map((row) => row.id),
+				ctx.userId,
 			);
 			return rows.map((row) => ({
 				...toCloudShape(row, ctx.organizationId),
@@ -78,15 +142,14 @@ export const workspaceRouter = router({
 				// unbounded, forever-growing archive on every poll adds up.
 				worktreeExists: isTombstoned(row)
 					? false
-					: existsSync(row.worktreePath),
+					: !isMissingPath(row.worktreePath),
 				projectName: row.projectId
 					? (projectNameById.get(row.projectId) ?? null)
 					: null,
 				// Host-only: the frozen cloud shape never had an activity signal.
 				lastActivityAt: row.lastActivityAt,
-				// Tombstone or user archive, per the reason. CLI/MCP callers see
-				// user-archived rows with the stamp; default filtering hides
-				// only tombstones in this release.
+				// Released clients treat any stamp as deleted, so user-archived
+				// rows are served only on request.
 				archivedAt: row.archivedAt,
 				archiveReason: row.archiveReason,
 			}));
@@ -118,13 +181,6 @@ export const workspaceRouter = router({
 					message: "Workspace not found",
 				});
 			}
-			if (input.name !== undefined && current.type === "main") {
-				throw new TRPCError({
-					code: "BAD_REQUEST",
-					message:
-						'The local workspace cannot be renamed — it always displays as "local".',
-				});
-			}
 			const patch: {
 				name?: string;
 				branch?: string;
@@ -138,11 +194,13 @@ export const workspaceRouter = router({
 			if (Object.keys(patch).length === 0) {
 				return {
 					...toCloudShape(current, ctx.organizationId),
-					tags: getWorkspaceTags(ctx.db, current.id),
+					tags: getWorkspaceTags(ctx.db, current.id, ctx.userId),
 				};
 			}
+			if (patch.name !== undefined || patch.branch !== undefined)
+				await cancelAndWaitWorkspaceTitleCommit(ctx.db, input.id);
 			const updated = updateLocalWorkspace(
-				{ db: ctx.db, eventBus: ctx.eventBus },
+				{ db: ctx.db, eventBus: ctx.eventBus, userId: ctx.userId },
 				input.id,
 				patch,
 			);
@@ -165,7 +223,7 @@ export const workspaceRouter = router({
 			}
 			return {
 				...toCloudShape(updated, ctx.organizationId),
-				tags: getWorkspaceTags(ctx.db, updated.id),
+				tags: getWorkspaceTags(ctx.db, updated.id, ctx.userId),
 			};
 		}),
 

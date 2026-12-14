@@ -1,34 +1,57 @@
-import type { MessageDescriptor } from "@lingui/core";
-import { i18n, isSupportedLocale } from "@superset/i18n";
-import {
-	initServerI18n as activateServerI18n,
-	preloadServerLocale,
-} from "@superset/i18n/server";
+import type { I18n, MessageDescriptor } from "@lingui/core";
+import { isSupportedLocale, type SupportedLocale } from "@superset/i18n";
+import { getI18nInstance, preloadServerLocale } from "@superset/i18n/server";
+import type { PlanFamily } from "@superset/shared/billing";
+import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
-import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
 import {
 	COMPARISON_SECTIONS,
 	type ComparisonValue,
+} from "@superset/shared/plan-comparison";
+import { MCP_CAPABILITIES } from "@/app/[lang]/mcp-install/components/McpCapabilities/constants";
+import { hasLocalizedContent, localeUrl } from "@/app/[lang]/metadata";
+import {
+	ENTERPRISE_TIER,
 	PRICING_FAQ_ITEMS,
-	PRICING_TIERS,
+	pricingTiers,
 } from "@/app/[lang]/pricing/constants";
+import { checkoutHref } from "@/app/[lang]/pricing/utils/checkoutHref";
+import { faqAnswer } from "@/app/[lang]/pricing/utils/faqAnswer";
+import { fetchPlanCatalog } from "@/app/[lang]/pricing/utils/fetchPlanCatalog";
+import {
+	comparisonValue,
+	seatPrice,
+} from "@/app/[lang]/pricing/utils/planDisplay";
+import {
+	faqShown,
+	featureShown,
+	featureValues,
+	planPriceValues,
+} from "@/app/[lang]/pricing/utils/planPriceValues";
+import { fetchParticipant } from "@/app/[lang]/utils/fetchLeaderboard";
+import { env } from "@/env";
 import { getBlogPost } from "@/lib/blog";
 import { getCategoryPage } from "@/lib/category";
 import { getChangelogEntry } from "@/lib/changelog";
-import { getComparisonPage } from "@/lib/compare";
+import { getPricedComparisonPage } from "@/lib/compare-prices";
+import { contentMarkdown } from "@/lib/content-markdown";
+import { normalizeContentDate } from "@/lib/content-utils";
+import { getLegalPage } from "@/lib/legal";
 import {
 	buildFrontmatter,
-	MARKDOWN_HEADERS,
+	MARKDOWN_TWIN_HEADERS,
 	MCP_SERVER_URL,
-	stripMdxSyntax,
 } from "@/lib/llms";
+import { localizeMarkdownLinks } from "@/lib/localized-mdx";
 import { markdownNotFound } from "@/lib/markdown-not-found";
 import { getAllPeople } from "@/lib/people";
+import { renderProfileMarkdown } from "@/lib/profile-markdown";
 
 interface MarkdownPage {
 	title: string;
 	url: string;
 	date?: string;
+	lastUpdated?: string;
 	author?: string;
 	description?: string;
 	content: string;
@@ -36,57 +59,90 @@ interface MarkdownPage {
 
 // Pricing copy lives as Lingui message descriptors; this feed is plain text
 // for LLM clients, so every descriptor is rendered before it is joined.
-function text(value: string | MessageDescriptor): string {
+function text(i18n: I18n, value: string | MessageDescriptor): string {
 	return typeof value === "string" ? value : i18n._(value);
 }
 
-function cell(value: ComparisonValue | null): string {
+function cell(i18n: I18n, value: ComparisonValue | null): string {
 	if (value === true) return "Yes";
 	if (value === false || value === null) return "No";
-	return text(value);
+	return text(i18n, value);
 }
 
-function pricingPage(): MarkdownPage {
+function pricingPage(i18n: I18n, catalog: PlanFamily[]): MarkdownPage {
 	const baseUrl = COMPANY.MARKETING_URL;
-	const tiers = PRICING_TIERS.map((tier) => {
+	const prices = planPriceValues(catalog, i18n);
+	const allTiers = pricingTiers(catalog);
+	const tierName = (tier: (typeof allTiers)[number]) =>
+		typeof tier.name === "string" ? tier.name : text(i18n, tier.name);
+	const tiers = allTiers.map((tier) => {
+		const { price: tierPrice } = tier;
+		const set = prices.byFamily[tier.id];
 		const price =
-			tier.price.kind === "variable"
-				? `${tier.price.monthly.display} ${text(tier.price.monthly.note)} (${text(tier.price.monthly.cadence)}) or ${tier.price.yearly.display} ${text(tier.price.yearly.note)} (${text(tier.price.yearly.cadence)})`
-				: `${text(tier.price.display)} (${text(tier.price.note)})`;
+			tierPrice.kind === "seat" && set
+				? [
+						`${seatPrice(set, false).display} ${text(i18n, tierPrice.note)} (${text(i18n, tierPrice.monthlyCadence)})`,
+						...(set.hasYearlyDiscount
+							? [
+									`or ${seatPrice(set, true).display} ${text(i18n, tierPrice.note)} (${i18n._({ ...tierPrice.yearlyCadence, values: { yearlyTotal: set.yearlyTotal } })})`,
+								]
+							: []),
+					].join("; ")
+				: tierPrice.kind === "seat"
+					? ""
+					: `${text(i18n, tierPrice.display)} (${text(i18n, tierPrice.note)})`;
 		return [
-			`### ${text(tier.name)}`,
+			`### ${tierName(tier)}`,
 			"",
-			text(tier.description),
+			text(i18n, tier.description),
 			"",
 			`- **Price**: ${price}`,
-			...tier.features.map((feature) => `- ${text(feature.label)}`),
-			`- [${text(tier.cta.label)}](${tier.cta.href.startsWith("/") ? baseUrl + tier.cta.href : tier.cta.href})`,
+			...tier.features
+				.filter((feature) => featureShown(feature, set))
+				.flatMap((feature) => [
+					`- ${i18n._({ ...feature.label, values: featureValues(set) })}`,
+					...[feature.detail, feature.info?.body]
+						.filter((line) => line !== undefined)
+						.map(
+							(line) =>
+								`  - ${i18n._({ ...line, values: featureValues(set) })}`,
+						),
+				]),
+			`- [${i18n._({ ...tier.cta.label, values: { plan: tierName(tier) } })}](${tier.price.kind === "seat" ? checkoutHref(env.NEXT_PUBLIC_WEB_URL, tier.id, Boolean(set?.hasYearlyDiscount)) : tier.cta.href.startsWith("/") ? baseUrl + tier.cta.href : tier.cta.href})`,
 			"",
 		];
 	});
-	const tierNames = PRICING_TIERS.map((tier) => text(tier.name));
+	const tierNames = allTiers.map(tierName);
 	const comparison = COMPARISON_SECTIONS.flatMap((section) => [
-		`### ${text(section.title)}`,
+		`### ${text(i18n, section.title)}`,
 		"",
 		`| | ${tierNames.join(" | ")} |`,
 		`|---|${tierNames.map(() => "---").join("|")}|`,
 		...section.rows.map(
 			(row) =>
-				`| ${text(row.label)}${row.badge ? ` (${text(row.badge.label)})` : ""} | ${row.values.map(cell).join(" | ")} |`,
+				`| ${text(i18n, row.label)} | ${allTiers.map((tier) => cell(i18n, comparisonValue(row, tier, prices))).join(" | ")} |`,
 		),
 		"",
 	]);
-	const faq = PRICING_FAQ_ITEMS.flatMap((item) => [
-		`### ${text(item.question)}`,
-		"",
-		text(item.answer),
-		"",
-	]);
+	const faq = PRICING_FAQ_ITEMS.filter((item) =>
+		faqShown(item, prices),
+	).flatMap((item) => {
+		const answer = faqAnswer(item, prices, i18n);
+		return [
+			`### ${text(i18n, item.question)}`,
+			"",
+			answer.lead,
+			"",
+			...(answer.list.length
+				? [...answer.list.map((line) => `- ${line}`), ""]
+				: []),
+			...answer.more.flatMap((paragraph) => [paragraph, ""]),
+		];
+	});
 	return {
-		title: `${COMPANY.NAME} pricing`,
+		title: `${BRAND.NAME} pricing`,
 		url: `${baseUrl}/pricing`,
-		description:
-			"Free for individuals. Pro is $20 per user/month (or $15 billed yearly). Enterprise adds SSO, SCIM, audit logs, and an SLA.",
+		description: `Free for individuals. ${prices.planPrices ? `${prices.planPrices}. ` : ""}Enterprise adds SSO, SCIM, audit logs, and an SLA.`,
 		content: [
 			"## Plans",
 			"",
@@ -101,15 +157,15 @@ function pricingPage(): MarkdownPage {
 	};
 }
 
-function mcpInstallPage(): MarkdownPage {
+function mcpInstallPage(i18n: I18n): MarkdownPage {
 	const baseUrl = COMPANY.MARKETING_URL;
 	const docsUrl = COMPANY.DOCS_URL;
 	return {
-		title: `Install the ${COMPANY.NAME} MCP server in your client`,
+		title: `Install the ${BRAND.NAME} MCP server in your client`,
 		url: `${baseUrl}/mcp-install`,
-		description: `Connect Claude, Codex, Cursor, or any MCP client to ${COMPANY.NAME}. Create tasks, spin up workspaces, launch agents, and run automations straight from your AI agent.`,
+		description: `Connect Claude, Codex, Cursor, or any MCP client to ${BRAND.NAME}. Create tasks, spin up workspaces, launch agents, and run automations straight from your AI agent.`,
 		content: [
-			`Server URL: ${MCP_SERVER_URL} (Streamable HTTP). Authentication: OAuth 2.1 + PKCE with dynamic client registration, or a Superset API key as a Bearer token. Walkthrough: ${baseUrl}/auth.md`,
+			`Server URL: ${MCP_SERVER_URL} (Streamable HTTP). Authentication: OAuth 2.1 + PKCE with dynamic client registration, or a ${BRAND.NAME} API key as a Bearer token. Walkthrough: ${baseUrl}/auth.md`,
 			"",
 			"## Generic MCP client config",
 			"",
@@ -131,7 +187,7 @@ function mcpInstallPage(): MarkdownPage {
 			"",
 			...MCP_CAPABILITIES.map(
 				(capability) =>
-					`- **${text(capability.category)}**: ${text(capability.description)}`,
+					`- **${text(i18n, capability.category)}**: ${text(i18n, capability.description)}`,
 			),
 			"",
 			"## Resources",
@@ -147,10 +203,9 @@ function teamPage(): MarkdownPage {
 	const baseUrl = COMPANY.MARKETING_URL;
 	const people = getAllPeople();
 	return {
-		title: `About ${COMPANY.NAME}`,
+		title: `About ${BRAND.NAME}`,
 		url: `${baseUrl}/team`,
-		description:
-			"What Superset is, who builds it, and who it's for. A San Francisco team of three ex-YC CTOs building the workspace for parallel coding agents.",
+		description: `What ${BRAND.NAME} is, who builds it, and who it's for. A San Francisco team of three ex-YC CTOs building the workspace for parallel coding agents.`,
 		content: [
 			"## Team",
 			"",
@@ -166,50 +221,58 @@ function teamPage(): MarkdownPage {
 			]),
 			"## Contact",
 			"",
-			`- Founders: ${COMPANY.FOUNDERS_EMAIL}`,
+			`- Team: ${COMPANY.TEAM_EMAIL}`,
 			`- [Join us](${COMPANY.JOIN_US_URL})`,
 		].join("\n"),
 	};
 }
 
-function enterprisePage(): MarkdownPage {
+function enterprisePage(i18n: I18n): MarkdownPage {
 	const baseUrl = COMPANY.MARKETING_URL;
-	const enterprise = PRICING_TIERS.find((tier) => tier.id === "enterprise");
+
 	return {
-		title: `${COMPANY.NAME} for enterprise`,
+		title: `${BRAND.NAME} for enterprise`,
 		url: `${baseUrl}/enterprise`,
-		description: `Bring ${COMPANY.NAME} to your team. Enterprise plans add SSO, SCIM, audit logs, an uptime SLA, and custom contracts.`,
+		description: `Bring ${BRAND.NAME} to your team. Enterprise plans add SSO, SCIM, audit logs, an uptime SLA, and custom contracts.`,
 		content: [
 			"## What Enterprise includes",
 			"",
-			...(enterprise?.features ?? []).map(
-				(feature) => `- ${text(feature.label)}`,
+			...ENTERPRISE_TIER.features.map(
+				(feature) => `- ${text(i18n, feature.label)}`,
 			),
 			"",
 			"## Where your code runs",
 			"",
-			"On your machines. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. Superset never proxies model API calls.",
+			`On your machines. Repos, worktrees, terminal output, and agent sessions stay local by default; cloud sync covers account and organization metadata only. ${BRAND.NAME} never proxies model API calls.`,
 			"",
 			"## Get in touch",
 			"",
 			`- Contact sales: ${baseUrl}/enterprise`,
 			`- Security and compliance: ${COMPANY.TRUST_URL}`,
-			`- Email: ${COMPANY.FOUNDERS_EMAIL}`,
+			`- Email: ${COMPANY.SALES_EMAIL}`,
 		].join("\n"),
 	};
 }
 
-const STATIC_PAGES: Record<string, () => MarkdownPage> = {
-	pricing: pricingPage,
+const STATIC_PAGES: Record<
+	string,
+	(i18n: I18n) => MarkdownPage | Promise<MarkdownPage>
+> = {
+	pricing: async (i18n) => pricingPage(i18n, await fetchPlanCatalog()),
 	"mcp-install": mcpInstallPage,
 	team: teamPage,
 	enterprise: enterprisePage,
 };
 
-function loadPage(section: string, slug: string): MarkdownPage | undefined {
+async function loadPage(
+	i18n: I18n,
+	section: string,
+	slug: string,
+	locale: SupportedLocale,
+): Promise<MarkdownPage | undefined> {
 	const baseUrl = COMPANY.MARKETING_URL;
 	if (section === "page") {
-		return STATIC_PAGES[slug]?.();
+		return STATIC_PAGES[slug]?.(i18n);
 	}
 	if (section === "blog") {
 		const post = getBlogPost(slug);
@@ -218,20 +281,26 @@ function loadPage(section: string, slug: string): MarkdownPage | undefined {
 			title: post.title,
 			url: `${baseUrl}/blog/${post.slug}`,
 			date: post.date,
+			lastUpdated: post.lastUpdated,
 			author: post.author.name,
 			description: post.description,
-			content: stripMdxSyntax(post.content),
+			content: contentMarkdown(post.content),
 		};
 	}
 	if (section === "compare") {
-		const page = getComparisonPage(slug);
+		const contentLocale = hasLocalizedContent(`/compare/${slug}`, locale)
+			? locale
+			: "en";
+		const page = await getPricedComparisonPage(slug, contentLocale);
 		if (!page) return undefined;
 		return {
 			title: page.title,
 			url: `${baseUrl}/compare/${page.slug}`,
 			date: page.lastUpdated ?? page.date,
 			description: page.description,
-			content: stripMdxSyntax(page.content),
+			content: contentMarkdown(
+				localizeMarkdownLinks(page.content, contentLocale),
+			),
 		};
 	}
 	if (section === "category") {
@@ -242,7 +311,33 @@ function loadPage(section: string, slug: string): MarkdownPage | undefined {
 			url: `${baseUrl}${page.url}`,
 			date: page.lastUpdated ?? page.date,
 			description: page.description,
-			content: stripMdxSyntax(page.content),
+			content: contentMarkdown(page.content),
+		};
+	}
+	if (section === "legal") {
+		const page = getLegalPage(slug);
+		if (!page) return undefined;
+		return {
+			title: page.title,
+			url: `${baseUrl}/${page.slug}`,
+			lastUpdated: normalizeContentDate(page.lastUpdated, {
+				fallbackToNow: false,
+			}),
+			description: page.description,
+			content: contentMarkdown(page.content),
+		};
+	}
+	if (section === "user") {
+		const profile = await fetchParticipant(slug.toLowerCase(), {
+			period: "all",
+		});
+		if (!profile) return undefined;
+		const tier = profile.factory?.tier ?? 0;
+		return {
+			title: `${profile.name ?? profile.handle} (@${profile.handle})`,
+			url: `${baseUrl}/${profile.handle}`,
+			description: `Rank #${profile.rank} of ${profile.total} on the ${BRAND.NAME} leaderboard, tier ${tier}.`,
+			content: renderProfileMarkdown(profile),
 		};
 	}
 	if (section === "changelog") {
@@ -253,7 +348,7 @@ function loadPage(section: string, slug: string): MarkdownPage | undefined {
 			url: `${baseUrl}/changelog/${entry.slug}`,
 			date: entry.date,
 			description: entry.description,
-			content: stripMdxSyntax(entry.content),
+			content: contentMarkdown(entry.content),
 		};
 	}
 	return undefined;
@@ -263,54 +358,59 @@ export async function GET(
 	_request: Request,
 	{ params }: { params: Promise<{ lang: string; path: string[] }> },
 ) {
-	// Route handlers render outside the root layout, so the shared i18n
-	// instance is not seeded for them. Activate the language the URL names —
-	// /md/... is English, /ja/md/... is Japanese.
-	//
-	// The locale comes from the route's own params rather than
-	// next/root-params: [lang] is a parent segment, so it is already in
-	// params here, and that works the same in a route handler as in a server
-	// component. app/i18n-server.ts reads root-params instead, which is a
-	// server-component API — using it here would risk 404ing every twin.
+	// Route handlers run outside RSC. Resolve their explicit URL params and
+	// pass the locale instance to utilities instead of using React's cache.
 	const { lang, path } = await params;
 	if (!isSupportedLocale(lang)) return markdownNotFound();
 	await preloadServerLocale(lang);
-	activateServerI18n(lang);
+	const i18n = getI18nInstance(lang);
 	const locale = lang;
 	const [section, slug] = path;
-	const page =
-		path.length === 2 && section && slug ? loadPage(section, slug) : undefined;
+	let page: MarkdownPage | undefined;
+	try {
+		page =
+			path.length === 2 && section && slug
+				? await loadPage(i18n, section, slug, locale)
+				: undefined;
+	} catch (error) {
+		console.error("[marketing/md] page load failed:", error);
+		return new Response("Temporarily unavailable\n", {
+			status: 503,
+			headers: {
+				"content-type": "text/markdown; charset=utf-8",
+				"cache-control": "no-store",
+				"retry-after": "30",
+			},
+		});
+	}
 	if (!page) {
 		return markdownNotFound();
 	}
 
-	// The document a localized twin is the markdown of is the localized page,
-	// not the English one.
-	const canonical =
-		locale === "en"
-			? page.url
-			: page.url.replace(
-					COMPANY.MARKETING_URL,
-					`${COMPANY.MARKETING_URL}/${locale}`,
-				);
+	const pagePath = page.url.slice(COMPANY.MARKETING_URL.length);
+	const canonical = localeUrl(
+		hasLocalizedContent(pagePath, locale) ? locale : "en",
+		pagePath,
+	);
 
 	const lines = [
 		...buildFrontmatter({
 			title: page.title,
 			description: page.description ?? page.title,
 			canonical,
-			lastUpdated: page.date,
+			lastUpdated: page.lastUpdated ?? page.date,
 		}),
 		`# ${page.title}`,
 		"",
 		...(page.description ? [page.description, ""] : []),
 		`URL: ${canonical}`,
 		...(page.date ? [`Date: ${page.date}`] : []),
+		...(page.lastUpdated ? [`Last updated: ${page.lastUpdated}`] : []),
 		...(page.author ? [`Author: ${page.author}`] : []),
 		"",
 		page.content,
 		"",
 	];
 
-	return new Response(lines.join("\n"), { headers: MARKDOWN_HEADERS });
+	return new Response(lines.join("\n"), { headers: MARKDOWN_TWIN_HEADERS });
 }

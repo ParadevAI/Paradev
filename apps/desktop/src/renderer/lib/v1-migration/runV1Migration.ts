@@ -1,5 +1,7 @@
 import type { HostServiceClient } from "renderer/lib/host-service-client";
-import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
+import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
+import { WORKTREE_NEEDS_ATTENTION } from "./attention";
+import { migrateV1Groups, type V1GroupTarget } from "./groups";
 import type { V1MigrationIpc } from "./ipc";
 import {
 	isTerminalStatus,
@@ -16,6 +18,7 @@ import {
 	type V2PresetLike,
 } from "./presets";
 import {
+	classifyUnmigratableRepoError,
 	decideProjectImport,
 	findProjectByPath,
 	importV1Project,
@@ -28,6 +31,8 @@ import {
 } from "./terminals";
 import {
 	adoptV1Workspace,
+	hostWorkspaceKey,
+	type OnDiskWorktree,
 	planWorkspaceAdoptions,
 	type V1WorktreeLike,
 } from "./workspaces";
@@ -45,8 +50,15 @@ export interface V1MigrationSummary {
 }
 
 export interface RunV1MigrationDeps {
+	groupTarget?: V1GroupTarget;
 	organizationId: string;
 	hostClient: HostServiceClient;
+	/**
+	 * Redo done ledger rows whose v2 project/workspace no longer exists on
+	 * this host (host.db wiped or rebuilt). Only safe before the flip: on v2
+	 * a missing row is the user's own deletion and must stay deleted.
+	 */
+	reconcileWithHost?: boolean;
 	/** Electron-main reads/writes; inject fakes in tests. */
 	ipc: V1MigrationIpc;
 	/**
@@ -57,11 +69,10 @@ export interface RunV1MigrationDeps {
 	presetTarget?: {
 		agents: AgentConfigLike[];
 		existing: V2PresetLike[];
-		insert: (row: V2TerminalPresetRow) => void;
+		insert: (row: TerminalPresetRow) => void;
 	};
 	onProjectImported?: (result: {
 		v2ProjectId: string;
-		mainWorkspaceId: string | null;
 		repoPath: string;
 	}) => void;
 	onWorkspaceAdopted?: (v2WorkspaceId: string, v2ProjectId: string) => void;
@@ -117,8 +128,12 @@ export async function runV1Migration(
 		await flush();
 		workspaces = await migrateWorkspaces(deps, ledger, outcomes);
 		await flush();
+		const groups = await migrateV1Groups(deps);
 		settings = await migrateSettings(deps, ledger, outcomes);
 		await flush();
+		for (const key of Object.keys(settings) as (keyof KindSummary)[]) {
+			settings[key] += groups[key];
+		}
 		terminals = await migrateTerminals(deps, ledger, outcomes);
 		await flush();
 		presets = await migratePresets(deps, ledger, outcomes);
@@ -144,11 +159,20 @@ async function migrateProjects(
 	outcomes: V1LedgerOutcome[],
 ): Promise<KindSummary> {
 	const summary = emptySummary();
-	const v1Projects = await deps.ipc.readV1Projects();
+	const [v1Projects, hostProjects] = await Promise.all([
+		deps.ipc.readV1Projects(),
+		deps.reconcileWithHost ? deps.hostClient.project.list.query() : [],
+	]);
+	const hostProjectIds = new Set(hostProjects.map((p) => p.id));
 
 	for (const project of v1Projects) {
 		const existing = ledger.get(ledgerKey("project", project.id));
-		if (existing && isTerminalStatus(existing.status)) continue;
+		const done = !!existing && isTerminalStatus(existing.status);
+		const goneFromHost =
+			deps.reconcileWithHost &&
+			existing?.v2Id != null &&
+			!hostProjectIds.has(existing.v2Id);
+		if (done && !goneFromHost) continue;
 
 		try {
 			const findByPathResult = await findProjectByPath(deps.hostClient, {
@@ -217,6 +241,17 @@ async function migrateProjects(
 				});
 			}
 		} catch (err) {
+			const unmigratable = classifyUnmigratableRepoError(err);
+			if (unmigratable) {
+				summary.skipped++;
+				pushOutcome(ledger, outcomes, {
+					v1Id: project.id,
+					kind: "project",
+					status: "skipped",
+					reason: unmigratable,
+				});
+				continue;
+			}
 			summary.failed++;
 			pushOutcome(ledger, outcomes, {
 				v1Id: project.id,
@@ -261,19 +296,41 @@ async function migrateWorkspaces(
 		if (v2Id) v2ProjectIdByV1ProjectId.set(v1.id, v2Id);
 	}
 
-	const pendingWorkspaces = v1Workspaces.filter((w) => {
-		const existing = ledger.get(ledgerKey("workspace", w.id));
-		return !existing || !isTerminalStatus(existing.status);
-	});
+	const hostWorkspaceIds = new Set(hostWorkspaces.map((w) => w.id));
+	const hostProjectIds = new Set(hostProjects.map((p) => p.id));
+	const pendingWorkspaces = v1Workspaces
+		.filter((w) => {
+			const existing = ledger.get(ledgerKey("workspace", w.id));
+			if (!existing || !isTerminalStatus(existing.status)) return true;
+			return (
+				!!deps.reconcileWithHost &&
+				existing.v2Id !== null &&
+				!hostWorkspaceIds.has(existing.v2Id)
+			);
+		})
+		.filter((w) => {
+			const v2ProjectId = v2ProjectIdByV1ProjectId.get(w.projectId);
+			if (!v2ProjectId || hostProjectIds.has(v2ProjectId)) return true;
+			summary.skipped++;
+			pushOutcome(ledger, outcomes, {
+				v1Id: w.id,
+				kind: "workspace",
+				status: "skipped",
+				reason: "v2-project-removed",
+			});
+			return false;
+		});
 
-	const mappedV2ProjectIds = new Set(
+	const mappedProjectIds = new Set(
 		pendingWorkspaces
 			.map((w) => v2ProjectIdByV1ProjectId.get(w.projectId))
 			.filter((id): id is string => !!id),
 	);
 	const onDiskBranchesByV2ProjectId = new Map<string, Set<string>>();
+	const mainBranchByV2ProjectId = new Map<string, string>();
+	const onDiskWorktrees: OnDiskWorktree[] = [];
 	await Promise.all(
-		Array.from(mappedV2ProjectIds, async (v2ProjectId) => {
+		Array.from(mappedProjectIds, async (v2ProjectId) => {
 			try {
 				const result =
 					await deps.hostClient.workspaceCreation.listProjectWorktrees.query({
@@ -281,8 +338,24 @@ async function migrateWorkspaces(
 					});
 				onDiskBranchesByV2ProjectId.set(
 					v2ProjectId,
-					new Set(result.worktrees.map((w) => w.branch)),
+					new Set(
+						result.worktrees
+							.filter((w) => !w.isMainWorktree)
+							.map((w) => w.branch),
+					),
 				);
+				for (const w of result.worktrees) {
+					// Older hosts list no path; those match by branch.
+					if (typeof w.path !== "string") continue;
+					onDiskWorktrees.push({
+						v2ProjectId,
+						branch: w.branch,
+						path: w.path,
+						isMainWorktree: !!w.isMainWorktree,
+					});
+				}
+				const main = result.worktrees.find((w) => w.isMainWorktree);
+				if (main) mainBranchByV2ProjectId.set(v2ProjectId, main.branch);
 			} catch {
 				// Leave unset: planWorkspaceAdoptions treats unknown as adoptable
 				// and lets adopt() decide.
@@ -293,12 +366,33 @@ async function migrateWorkspaces(
 	const v1WorktreesById = new Map<string, V1WorktreeLike>(
 		v1Worktrees.map((w) => [w.id, w]),
 	);
+	const pendingWorktrees = pendingWorkspaces.flatMap((w) => {
+		const worktree = w.worktreeId ? v1WorktreesById.get(w.worktreeId) : null;
+		return worktree ? [worktree] : [];
+	});
+	const [onDiskRealPaths, v1RealPaths] = await Promise.all([
+		deps.ipc.resolvePaths(onDiskWorktrees.map((w) => w.path)),
+		deps.ipc.resolvePaths(
+			pendingWorktrees.map((w) => w.path),
+			{ requireCheckout: true },
+		),
+	]);
+	const onDiskWorktreeByRealPath = new Map<string, OnDiskWorktree>();
+	onDiskWorktrees.forEach((w, i) => {
+		onDiskWorktreeByRealPath.set(onDiskRealPaths[i] ?? w.path, w);
+	});
+	const v1WorktreeRealPathById = new Map<string, string | null>(
+		pendingWorktrees.map((w, i) => [w.id, v1RealPaths[i] ?? null]),
+	);
 	const plan = planWorkspaceAdoptions({
 		v1Workspaces: pendingWorkspaces,
 		v1WorktreesById,
 		v2ProjectIdByV1ProjectId,
 		hostWorkspaces,
 		onDiskBranchesByV2ProjectId,
+		mainBranchByV2ProjectId,
+		onDiskWorktreeByRealPath,
+		v1WorktreeRealPathById,
 	});
 
 	// A workspace is unmapped exactly when its project's import failed or was
@@ -327,9 +421,39 @@ async function migrateWorkspaces(
 		});
 	}
 
-	for (const entry of plan.toAdopt) {
+	for (const attention of plan.needsAttention) {
+		summary.skipped++;
+		pushOutcome(ledger, outcomes, {
+			v1Id: attention.v1WorkspaceId,
+			kind: "workspace",
+			status: "skipped",
+			reason: WORKTREE_NEEDS_ATTENTION,
+		});
+	}
+
+	// A second adopt of the same folder would delete the row the first made.
+	const linkToEarlier = (v1WorkspaceId: string, v2WorkspaceId?: string) => {
+		if (!v2WorkspaceId) return false;
+		summary.linked++;
+		pushOutcome(ledger, outcomes, {
+			v1Id: v1WorkspaceId,
+			kind: "workspace",
+			status: "linked",
+			v2Id: v2WorkspaceId,
+		});
+		return true;
+	};
+	const createdLocalByProject = new Map<string, string>();
+	for (const entry of plan.toCreateLocal) {
+		const earlier = createdLocalByProject.get(entry.v2ProjectId);
+		if (linkToEarlier(entry.v1WorkspaceId, earlier)) continue;
 		try {
-			const result = await adoptV1Workspace(deps.hostClient, entry);
+			const result = await deps.hostClient.workspaces.createLocal.mutate({
+				projectId: entry.v2ProjectId,
+				checkout: "local",
+				name: entry.name,
+			});
+			createdLocalByProject.set(entry.v2ProjectId, result.workspace.id);
 			summary.migrated++;
 			pushOutcome(ledger, outcomes, {
 				v1Id: entry.v1WorkspaceId,
@@ -346,6 +470,54 @@ async function migrateWorkspaces(
 				});
 			}
 		} catch (err) {
+			summary.failed++;
+			pushOutcome(ledger, outcomes, {
+				v1Id: entry.v1WorkspaceId,
+				kind: "workspace",
+				status: "error",
+				reason: errorMessage(err),
+			});
+		}
+	}
+
+	const adoptedByKey = new Map<string, string>();
+	for (const entry of plan.toAdopt) {
+		const key = hostWorkspaceKey(entry.v2ProjectId, entry.branch);
+		if (linkToEarlier(entry.v1WorkspaceId, adoptedByKey.get(key))) continue;
+		try {
+			const result = await adoptV1Workspace(deps.hostClient, entry);
+			adoptedByKey.set(key, result.workspace.id);
+			adoptedByKey.set(
+				hostWorkspaceKey(entry.v2ProjectId, result.workspace.branch),
+				result.workspace.id,
+			);
+			summary.migrated++;
+			pushOutcome(ledger, outcomes, {
+				v1Id: entry.v1WorkspaceId,
+				kind: "workspace",
+				status: "success",
+				v2Id: result.workspace.id,
+			});
+			try {
+				deps.onWorkspaceAdopted?.(result.workspace.id, entry.v2ProjectId);
+			} catch (err) {
+				console.error("[v1-migration] onWorkspaceAdopted callback failed", {
+					v1WorkspaceId: entry.v1WorkspaceId,
+					err,
+				});
+			}
+		} catch (err) {
+			const unmigratable = classifyUnmigratableRepoError(err);
+			if (unmigratable) {
+				summary.skipped++;
+				pushOutcome(ledger, outcomes, {
+					v1Id: entry.v1WorkspaceId,
+					kind: "workspace",
+					status: "skipped",
+					reason: unmigratable,
+				});
+				continue;
+			}
 			summary.failed++;
 			pushOutcome(ledger, outcomes, {
 				v1Id: entry.v1WorkspaceId,
@@ -422,13 +594,17 @@ async function migrateSettings(
 	const v1Projects = await deps.ipc.readV1Projects();
 	for (const v1 of v1Projects) {
 		const ledgerId = `project-prefs:${v1.id}`;
-		const done = ledger.get(ledgerKey("settings", ledgerId));
-		if (done && isTerminalStatus(done.status)) continue;
-
 		const mapped = ledger.get(ledgerKey("project", v1.id));
 		const v2ProjectId =
 			mapped && isTerminalStatus(mapped.status) ? mapped.v2Id : null;
 		if (!v2ProjectId) continue; // retried after the project migrates
+
+		// A done row that points at a previous v2 project (the project was
+		// re-imported after the host lost it) is redone for the replacement.
+		const done = ledger.get(ledgerKey("settings", ledgerId));
+		if (done && isTerminalStatus(done.status) && done.v2Id === v2ProjectId) {
+			continue;
+		}
 
 		try {
 			const v2Project = await deps.hostClient.project.get.query({
@@ -488,7 +664,7 @@ async function migrateSettings(
 /**
  * Queue each v1 terminal pane for lazy recreation (fresh shell at the v1
  * cwd) under its migrated workspace. Sessions are created on first
- * workspace open; useAutoAdoptBackgroundSessions builds the panes.
+ * workspace open.
  */
 async function migrateTerminals(
 	deps: RunV1MigrationDeps,
@@ -543,6 +719,8 @@ async function migrateTerminals(
 			if (!projectId) {
 				throw new Error("workspace missing from host list");
 			}
+			// A v1 session left running would race its v2 resume.
+			await deps.ipc.stopV1Panes(paneIds);
 			target.appendPending({ id: v2WorkspaceId, projectId }, terminals);
 			for (const paneId of paneIds) {
 				summary.migrated++;

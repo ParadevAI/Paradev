@@ -60,6 +60,7 @@ export type GithubPayload = {
 	ref?: string;
 	workflow_run?: { conclusion?: string; html_url?: string; name?: string };
 	check_suite?: { conclusion?: string };
+	check_run?: { pull_requests?: Array<{ number?: number }> };
 	label?: { name?: string };
 };
 

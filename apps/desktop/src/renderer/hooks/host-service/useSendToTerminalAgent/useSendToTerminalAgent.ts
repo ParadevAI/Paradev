@@ -5,12 +5,11 @@ import { toast } from "@superset/ui/sonner";
 import { workspaceTrpc } from "@superset/workspace-client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
-import { normalizeTerminalCommand } from "renderer/lib/terminal/launch-command";
 import { getTerminalAgentBindingsQueryKey } from "../useTerminalAgentBindings/useTerminalAgentBindings";
 
 export type AgentPromptFileSide = "additions" | "deletions" | "mixed";
 
-export interface AgentPromptFileContext {
+interface AgentPromptFileContext {
 	path: string;
 	startLine: number;
 	endLine: number;
@@ -49,11 +48,13 @@ export function formatAgentPromptWithFileContext({
 	return `In ${file.path}:${range}${sideSuffix}: ${comment}`;
 }
 
-export interface SendToTerminalAgentInput {
+interface SendToTerminalAgentInput {
 	workspaceId: string;
 	terminalId: string;
-	/** Already-formatted prompt body. Trailing newline is added by the hook. */
+	/** Already-formatted prompt body. */
 	text: string;
+	/** Press Enter after the paste. False leaves the text in the agent's input. */
+	submit: boolean;
 }
 
 interface UseSendToTerminalAgentResult {
@@ -63,24 +64,30 @@ interface UseSendToTerminalAgentResult {
 
 /**
  * Shared writer for pushing a comment/prompt into an existing terminal
- * agent's pty via the host-service `terminal.writeInput` mutation.
+ * agent via the host-service `terminal.send` mutation, which paste-frames the
+ * text. `terminal.writeInput` delivers raw keystrokes: a TUI reads a prompt's
+ * embedded newlines as Enter presses and drops or splits the text.
  * Surfaces (DiffPane composer, file-viewer comments, etc.) should funnel
  * through this so the payload normalization + error toast stay consistent.
  */
 export function useSendToTerminalAgent(): UseSendToTerminalAgentResult {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
-	const writeInput = workspaceTrpc.terminal.writeInput.useMutation();
+	const sendToTerminal = workspaceTrpc.terminal.send.useMutation();
 
 	const send = useCallback(
-		async ({ workspaceId, terminalId, text }: SendToTerminalAgentInput) => {
+		async ({
+			workspaceId,
+			terminalId,
+			text,
+			submit,
+		}: SendToTerminalAgentInput) => {
 			try {
-				// Sanitize here, not in terminal.writeInput — that channel also
-				// carries real keystrokes, which legitimately contain ESC sequences.
-				await writeInput.mutateAsync({
+				await sendToTerminal.mutateAsync({
 					workspaceId,
 					terminalId,
-					data: normalizeTerminalCommand(sanitizePromptForPty(text)),
+					text: sanitizePromptForPty(text).trimEnd(),
+					submit,
 				});
 			} catch (error) {
 				// The likeliest failure is a target whose pty died (daemon crash,
@@ -104,8 +111,8 @@ export function useSendToTerminalAgent(): UseSendToTerminalAgentResult {
 				throw error;
 			}
 		},
-		[writeInput, t, queryClient],
+		[sendToTerminal, t, queryClient],
 	);
 
-	return { send, isPending: writeInput.isPending };
+	return { send, isPending: sendToTerminal.isPending };
 }

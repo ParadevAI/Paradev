@@ -11,6 +11,7 @@ interface DashboardSidebarGroupHeaderProps
 	extends ComponentPropsWithoutRef<"div"> {
 	label: ReactNode;
 	isCollapsed: boolean;
+	isActive?: boolean;
 	onToggleCollapse: () => void;
 	actions?: ReactNode;
 	isEditing?: boolean;
@@ -31,6 +32,7 @@ export const DashboardSidebarGroupHeader = forwardRef<
 		{
 			label,
 			isCollapsed,
+			isActive = false,
 			onToggleCollapse,
 			actions,
 			isEditing = false,
@@ -60,7 +62,10 @@ export const DashboardSidebarGroupHeader = forwardRef<
 			className={cn(
 				// Group containers have a 2px left accent border. Use a 6px left
 				// margin so their content aligns with borderless top-level rows.
-				"group ml-1.5 mr-2 flex min-h-7 items-center rounded-md py-1 pr-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-fill-hover",
+				"group ml-1.5 mr-2 flex min-h-7 items-center rounded-md py-1 pr-2 text-[13px] font-medium transition-colors",
+				isActive
+					? "bg-fill-selected text-foreground hover:bg-fill-selected"
+					: "text-muted-foreground hover:bg-fill-hover",
 				// Mirrors DashboardSidebarExpandedWorkspaceRow's per-lane padding.
 				indentation === "top-level" ? "pl-2" : "pl-6",
 				className,

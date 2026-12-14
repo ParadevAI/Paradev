@@ -13,7 +13,7 @@ import { useStarNagStore } from "renderer/stores/star-nag";
 function StarNagToastContent({ toastId }: { toastId: string | number }) {
 	const { t } = useLingui();
 	const { state, activate, isBusy } = useGithubStarAction();
-	const dismiss = useStarNagStore((s) => s.dismiss);
+	const snooze = useStarNagStore((s) => s.snooze);
 
 	useEffect(() => {
 		if (state !== "starred") return;
@@ -33,12 +33,12 @@ function StarNagToastContent({ toastId }: { toastId: string | number }) {
 
 	function handleClose() {
 		track("star_nag_dismissed", { surface: "toast" });
-		dismiss();
+		snooze();
 		toast.dismiss(toastId);
 	}
 
 	return (
-		<div className="w-[356px] rounded-lg border border-border bg-popover p-4 shadow-lg select-text">
+		<div className="group/star-toast w-[356px] rounded-lg border border-border bg-popover p-4 shadow-lg select-text">
 			<div className="flex items-start justify-between gap-2">
 				<p className="text-sm font-semibold text-popover-foreground">
 					<Trans>You're all set!</Trans>
@@ -49,21 +49,21 @@ function StarNagToastContent({ toastId }: { toastId: string | number }) {
 					aria-label={t({
 						message: "Dismiss",
 					})}
-					className="text-muted-foreground transition-colors hover:text-foreground"
+					className="text-muted-foreground transition-[color,opacity] hover:text-foreground [@media(hover:hover)]:opacity-0 group-hover/star-toast:opacity-100 group-focus-within/star-toast:opacity-100 group-focus-within/toast:opacity-100"
 				>
 					<X className="size-3.5" />
 				</button>
 			</div>
 			<p className="mt-1 text-xs text-muted-foreground">
 				<Trans>
-					If you're enjoying Superset so far, a GitHub star helps other
+					If you're enjoying Paradev so far, a GitHub star helps other
 					developers discover it.
 				</Trans>
 			</p>
 			{/* A "loading" or "unknown" read isn't trustworthy enough to act on —
 			same rule as every other star-nag surface — so the button just doesn't
 			render for those; the toast itself still auto-dismisses/closes normally.
-			Unlike GitHubStarPill/StarNagCard, "starred" isn't time-boxed via
+			Unlike GitHubStarPill, "starred" isn't time-boxed via
 			useJustStarredWindow here — the effect above already dismisses the
 			whole toast 2s after a real star, so there's no separate window to
 			bound. */}
@@ -103,14 +103,10 @@ export function showStarNagOnboardingToast() {
 		duration: TOAST_DURATION_MS,
 		// Only fires when the toast's own duration elapses naturally — a
 		// manual toast.dismiss() from starring or clicking the X does not
-		// trigger this, so it can't double-count a dismissal. Ignoring the
-		// toast isn't an explicit "no thanks", so it starts the same cooldown
-		// as a real dismiss() without also doubling the sidebar card's
-		// threshold — the default new-user path (see the toast, keep working)
-		// would otherwise make the card nearly impossible to trigger.
+		// trigger this, so it can't double-count a dismissal.
 		onAutoClose: () => {
 			track("star_nag_dismissed", { surface: "toast" });
-			useStarNagStore.getState().snoozeThresholdCard();
+			useStarNagStore.getState().snooze();
 		},
 	});
 }

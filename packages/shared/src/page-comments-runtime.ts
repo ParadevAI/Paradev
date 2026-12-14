@@ -1,3 +1,12 @@
+import {
+	PAGE_FIND_RUNTIME_SOURCE,
+	type PageFindResult,
+} from "./page-find-runtime";
+import {
+	PAGE_PINCH_ZOOM_RUNTIME_SOURCE,
+	type PageViewportZoom,
+} from "./page-zoom";
+
 export interface CommentAnchor {
 	path: string;
 	tag: string;
@@ -19,18 +28,49 @@ export interface FrameRect {
 	height: number;
 }
 
+export type { PageFindResult };
+
 export const HOST_CHANNEL = "superset-comments/host";
 export const FRAME_CHANNEL = "superset-comments/frame";
 
+/** Announced in the frame's `ready`; a runtime served before find omits it. */
+export const PAGE_FIND_FEATURE = "find";
+
+export const PAGE_FIND_REFRESH_MS = 200;
+
+export const PENDING_ANCHOR_ID = "superset-pending-anchor";
+
+export interface PageLinkClick {
+	url: string;
+	metaKey: boolean;
+	ctrlKey: boolean;
+	shiftKey: boolean;
+}
+
 export type HostMessageBody =
-	| { type: "set-mode"; enabled: boolean }
+	| { type: "ready" }
+	| { type: "set-link-handling"; enabled: boolean }
+	| { type: "enable-pinch-zoom" }
+	| { type: "set-mode"; enabled: boolean; locked: boolean }
 	| { type: "track"; anchors: { id: string; anchor: CommentAnchor }[] }
-	| { type: "restore-scroll"; y: number };
+	| { type: "restore-scroll"; y: number }
+	| { type: "set-find-chords"; chords: string[] }
+	| { type: "find"; query: string }
+	| { type: "find-step"; delta: 1 | -1 }
+	| { type: "find-clear" };
 
 export type HostMessage = HostMessageBody & { channel: typeof HOST_CHANNEL };
 
 export type FrameMessage =
-	| { channel: typeof FRAME_CHANNEL; type: "ready" }
+	| ({ channel: typeof FRAME_CHANNEL; type: "link-click" } & PageLinkClick)
+	| { channel: typeof FRAME_CHANNEL; type: "ready"; features?: string[] }
+	| ({ channel: typeof FRAME_CHANNEL; type: "find-result" } & PageFindResult)
+	| { channel: typeof FRAME_CHANNEL; type: "find-shortcut" }
+	| {
+			channel: typeof FRAME_CHANNEL;
+			type: "viewport-zoom";
+			viewport: PageViewportZoom;
+	  }
 	| { channel: typeof FRAME_CHANNEL; type: "hover"; rect: FrameRect | null }
 	| { channel: typeof FRAME_CHANNEL; type: "pointer-down" }
 	| { channel: typeof FRAME_CHANNEL; type: "escape" }
@@ -48,22 +88,33 @@ export type FrameMessage =
 	  };
 
 /**
- * Runs inside the served page. It is generic — it never reads page content,
- * it only measures and reports DOM elements the host asks about — and it is
- * inert until the host sends `set-mode`. The usercontent origin serves it
- * same-origin at `RUNTIME_SCRIPT_PATH` and injects one script tag per page.
+ * Runs inside the served page. It is generic — it reads page text only to
+ * find what the host asks for, and otherwise only measures and reports DOM
+ * elements the host asks about — and it is inert until the host sends
+ * `set-mode`. The usercontent origin serves it same-origin at
+ * `RUNTIME_SCRIPT_PATH` and injects one script tag per page.
  */
 export const PAGE_COMMENTS_RUNTIME_SOURCE = `(() => {
 	const HOST = ${JSON.stringify(HOST_CHANNEL)};
 	const FRAME = ${JSON.stringify(FRAME_CHANNEL)};
 
 	let enabled = false;
+	let handleLinks = false;
+	let locked = false;
+	let lockedAtPointerDown = false;
 	let tracked = [];
 	let lastHoverPath = null;
 	let frame = 0;
 	let lastScrollY = 0;
 	let restoreY = null;
 	let restoreDeadline = 0;
+	let lastScrollPost = 0;
+	let settleTimer = 0;
+	let findChords = new Set();
+	let findTimer = 0;
+	const SCROLL_POST_IDLE_MS = 150;
+	const FIND_REFRESH_MS = ${PAGE_FIND_REFRESH_MS};
+	const FEATURES = [${JSON.stringify(PAGE_FIND_FEATURE)}];
 
 	const post = (message) => {
 		parent.postMessage({ channel: FRAME, ...message }, "*");
@@ -137,15 +188,31 @@ export const PAGE_COMMENTS_RUNTIME_SOURCE = `(() => {
 		});
 	};
 
+	const postScroll = () => {
+		if (settleTimer) {
+			clearTimeout(settleTimer);
+			settleTimer = 0;
+		}
+		if (restoreY !== null || scrollY === lastScrollY) return;
+		lastScrollY = scrollY;
+		lastScrollPost = Date.now();
+		post({ type: "scroll", y: scrollY });
+	};
+
 	const schedule = () => {
 		if (frame) return;
 		frame = requestAnimationFrame(() => {
 			frame = 0;
-			syncRects();
+			const pinned = tracked.length > 0;
+			if (pinned) syncRects();
 			if (restoreY !== null && Date.now() > restoreDeadline) restoreY = null;
-			if (restoreY === null && scrollY !== lastScrollY) {
-				lastScrollY = scrollY;
-				post({ type: "scroll", y: scrollY });
+			if (restoreY !== null || scrollY === lastScrollY) return;
+			if (pinned || Date.now() - lastScrollPost >= SCROLL_POST_IDLE_MS) {
+				postScroll();
+				return;
+			}
+			if (!settleTimer) {
+				settleTimer = setTimeout(postScroll, SCROLL_POST_IDLE_MS);
 			}
 		});
 	};
@@ -153,7 +220,7 @@ export const PAGE_COMMENTS_RUNTIME_SOURCE = `(() => {
 	document.addEventListener(
 		"mousemove",
 		(event) => {
-			if (!enabled) return;
+			if (!enabled || locked) return;
 			const el = targetAt(event.clientX, event.clientY);
 			const path = el ? pathOf(el) : null;
 			if (path === lastHoverPath) return;
@@ -169,31 +236,85 @@ export const PAGE_COMMENTS_RUNTIME_SOURCE = `(() => {
 		post({ type: "hover", rect: null });
 	});
 
-	// Escape pressed while the frame has focus never reaches the host window,
-	// so the frame forwards it out.
+	// Same form as the host's canonical chords: sorted modifiers, then the
+	// physical key.
+	const chordOf = (event) => {
+		if (!event.code || event.isComposing) return null;
+		const altGraph = event.getModifierState?.("AltGraph") === true;
+		const mods = [];
+		if (event.altKey && !altGraph) mods.push("alt");
+		if (event.ctrlKey && !altGraph) mods.push("ctrl");
+		if (event.metaKey) mods.push("meta");
+		if (event.shiftKey) mods.push("shift");
+		return [...mods, event.code.toLowerCase().replace(/key|digit|numpad/, "")].join("+");
+	};
+
+	// Keys pressed while the frame has focus never reach the host window, so
+	// the frame forwards Escape and the host's find shortcut out.
 	document.addEventListener(
 		"keydown",
 		(event) => {
-			if (event.key !== "Escape") return;
-			post({ type: "escape" });
+			if (event.key === "Escape") {
+				post({ type: "escape" });
+				return;
+			}
+			if (findChords.size === 0 || !findChords.has(chordOf(event))) return;
+			event.preventDefault();
+			event.stopPropagation();
+			post({ type: "find-shortcut" });
 		},
 		true,
 	);
 
+	// The host dismisses whatever is open on pointer-down and unlocks the frame
+	// before this same gesture's click arrives, so the click has to remember
+	// that it began as a dismiss or it starts a new pick.
 	document.addEventListener(
 		"mousedown",
 		() => {
+			lockedAtPointerDown = locked;
 			post({ type: "pointer-down" });
 		},
 		true,
 	);
 
+	const forwardLink = (event) => {
+		if (!handleLinks || event.defaultPrevented || event.button > 1) return;
+		const anchor = event.target?.closest?.("a[href]");
+		if (!anchor || anchor.hasAttribute("download")) return;
+		const href = anchor.getAttribute("href")?.trim();
+		if (!href) return;
+		let url;
+		try { url = new URL(href, document.baseURI); } catch { return; }
+		if (!["http:", "https:", "mailto:", "tel:"].includes(url.protocol)) return;
+		const current = new URL(location.href);
+		if (url.href.includes("#") && url.origin === current.origin && url.pathname === current.pathname && url.search === current.search) return;
+		event.preventDefault();
+		event.stopPropagation();
+		post({
+			type: "link-click",
+			url: url.href,
+			metaKey: Boolean(event.metaKey),
+			ctrlKey: Boolean(event.ctrlKey),
+			shiftKey: Boolean(event.shiftKey),
+		});
+	};
+
+	document.addEventListener("auxclick", (event) => {
+		if (event.button !== 1) return;
+		if (enabled) { event.preventDefault(); return; }
+		forwardLink(event);
+	}, true);
+
 	document.addEventListener(
 		"click",
 		(event) => {
-			if (!enabled) return;
+			const dismissing = lockedAtPointerDown;
+			lockedAtPointerDown = false;
+			if (!enabled) { forwardLink(event); return; }
 			event.preventDefault();
 			event.stopPropagation();
+			if (locked || dismissing) return;
 			const el = targetAt(event.clientX, event.clientY);
 			if (!el) return;
 			const rect = rectOf(el);
@@ -213,7 +334,36 @@ export const PAGE_COMMENTS_RUNTIME_SOURCE = `(() => {
 		true,
 	);
 
-	addEventListener("scroll", schedule, true);
+	const find = (${PAGE_FIND_RUNTIME_SOURCE})((result) => {
+		post({ type: "find-result", ...result });
+	});
+
+	const scheduleFindRefresh = () => {
+		if (findTimer || !find.active()) return;
+		findTimer = setTimeout(() => {
+			findTimer = 0;
+			find.refresh();
+		}, FIND_REFRESH_MS);
+	};
+
+	const pinchZoom = (${PAGE_PINCH_ZOOM_RUNTIME_SOURCE})((viewport) => {
+		post({ type: "viewport-zoom", viewport });
+		lastHoverPath = null;
+		post({ type: "hover", rect: null });
+		schedule();
+	}, () => locked);
+
+	addEventListener(
+		"scroll",
+		() => {
+			if (enabled && lastHoverPath !== null) {
+				lastHoverPath = null;
+				post({ type: "hover", rect: null });
+			}
+			schedule();
+		},
+		true,
+	);
 	addEventListener("resize", schedule);
 	for (const type of ["wheel", "touchstart", "keydown"]) {
 		addEventListener(type, () => {
@@ -232,6 +382,7 @@ export const PAGE_COMMENTS_RUNTIME_SOURCE = `(() => {
 			}
 		}
 		schedule();
+		scheduleFindRefresh();
 	}).observe(document.documentElement, {
 		subtree: true,
 		childList: true,
@@ -242,10 +393,29 @@ export const PAGE_COMMENTS_RUNTIME_SOURCE = `(() => {
 	addEventListener("message", (event) => {
 		const data = event.data;
 		if (!data || data.channel !== HOST) return;
+		if (data.type === "enable-pinch-zoom" && event.source === parent) pinchZoom.enable();
+		if (data.type === "set-link-handling" && event.source === parent) handleLinks = Boolean(data.enabled);
+		if (data.type === "ready") post({ type: "ready", features: FEATURES });
+		if (event.source === parent) {
+			if (data.type === "set-find-chords") {
+				findChords = new Set(Array.isArray(data.chords) ? data.chords.filter((chord) => typeof chord === "string") : []);
+			}
+			if (data.type === "find") {
+				restoreY = null;
+				find.search(data.query);
+			}
+			if (data.type === "find-step") {
+				restoreY = null;
+				find.step(Number(data.delta));
+			}
+			if (data.type === "find-clear") find.clear();
+		}
 		if (data.type === "set-mode") {
 			enabled = Boolean(data.enabled);
-			document.documentElement.style.cursor = enabled ? "crosshair" : "";
-			if (!enabled) {
+			locked = Boolean(data.locked);
+			document.documentElement.style.cursor =
+				enabled && !locked ? "crosshair" : "";
+			if (!enabled || locked) {
 				lastHoverPath = null;
 				post({ type: "hover", rect: null });
 			}
@@ -261,5 +431,5 @@ export const PAGE_COMMENTS_RUNTIME_SOURCE = `(() => {
 		}
 	});
 
-	post({ type: "ready" });
+	post({ type: "ready", features: FEATURES });
 })();`;

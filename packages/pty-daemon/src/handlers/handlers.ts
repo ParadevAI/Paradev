@@ -122,6 +122,8 @@ export function handleResize(
 ): ServerMessage | undefined {
 	const session = ctx.store.get(msg.id);
 	if (!session) return errorFor(msg.id, `unknown session: ${msg.id}`, "ENOENT");
+	if (session.exited)
+		return errorFor(msg.id, `session exited: ${msg.id}`, "EEXITED");
 	try {
 		session.pty.resize(msg.cols, msg.rows);
 	} catch (err) {
@@ -187,6 +189,13 @@ export function handleSubscribe(
 			const out: OutputMessage = { type: "output", id: msg.id };
 			conn.send(out, snap);
 		}
+	}
+	if (msg.modeSnapshot) {
+		conn.send({
+			type: "replay-complete",
+			id: msg.id,
+			modes: session.modes.snapshot(),
+		});
 	}
 }
 

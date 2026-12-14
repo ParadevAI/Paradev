@@ -1,27 +1,44 @@
 import { msg } from "@lingui/core/macro";
-import { CommentsSidebar, PageCommentsView } from "@superset/ui/page-comments";
+import { COMPANY } from "@superset/shared/constants";
+import { pageCommentUser } from "@superset/shared/page-comments";
+import {
+	PAGE_THUMBNAIL_HEIGHT,
+	PAGE_THUMBNAIL_WIDTH,
+} from "@superset/shared/usercontent";
 import { TRPCClientError } from "@trpc/client";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { i18n } from "@/lib/i18n-server";
+import { initServerI18n } from "@/lib/i18n-server";
 import { api } from "../../../trpc/server";
+import { PageCommentsFrame } from "./components/PageCommentsFrame";
 import { PageCommentsShell } from "./components/PageCommentsShell";
 import { PageHeaderBar } from "./components/PageHeaderBar";
+import { PageUnavailable } from "./components/PageUnavailable";
+import { PublicPageView } from "./components/PublicPageView";
 import { WrongOrganization } from "./components/WrongOrganization";
-import { getPagesAccess } from "./utils/getPagesAccess";
+import { getSession } from "./utils/getSession";
+import { allowPublicRead } from "./utils/publicReadLimit";
 import { isForbidden, isNotFound } from "./utils/trpcErrors";
 
 interface PageProps {
 	params: Promise<{ slug: string }>;
+	searchParams: Promise<{ v?: string }>;
 }
 
 // `api()` caches the client, not the result — this cache is what keeps
 // generateMetadata and the component to a single pull.
-const pullPage = cache(async (slug: string) => {
+const pullPage = cache(async (slug: string, version: number | undefined) => {
 	const trpc = await api();
-	return trpc.page.pull.query({ slug });
+	return trpc.page.pull.query({ slug, version });
 });
+
+function previewVersionOf(raw: string | undefined): number | undefined {
+	const parsed = Number(raw);
+	return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+}
+
+const ROBOTS = { index: false, follow: false } as const;
 
 const pullVersions = cache(async (slug: string) => {
 	const trpc = await api();
@@ -33,29 +50,105 @@ const pullAccess = cache(async (slug: string) => {
 	return trpc.page.access.query({ slug });
 });
 
+const pullPublicPage = cache(async (slug: string) => {
+	if (!(await allowPublicRead())) return null;
+	const trpc = await api();
+	return trpc.page.publicView.query({ slug });
+});
+
 export async function generateMetadata({
 	params,
+	searchParams,
 }: PageProps): Promise<Metadata> {
 	const { slug } = await params;
-	const { hasPagesAccess } = await getPagesAccess();
-	if (!hasPagesAccess) return { title: "Page" };
-	try {
-		const page = await pullPage(slug);
-		return { title: page.title, description: page.description ?? undefined };
-	} catch {
-		return { title: "Page" };
+	const requestedVersion = previewVersionOf((await searchParams).v);
+	const i18n = await initServerI18n();
+
+	const shared = await pullPublicPage(slug).catch(() => null);
+	if (shared) {
+		const description = shared.description ?? undefined;
+		const images = shared.thumbnailUrl
+			? [
+					{
+						url: shared.thumbnailUrl,
+						width: PAGE_THUMBNAIL_WIDTH,
+						height: PAGE_THUMBNAIL_HEIGHT,
+						alt: shared.title,
+					},
+				]
+			: undefined;
+		return {
+			title: shared.title,
+			description,
+			robots: ROBOTS,
+			itunes: { appId: COMPANY.APP_STORE_ID, appArgument: shared.url },
+			openGraph: {
+				type: "website",
+				siteName: "Paradev",
+				url: shared.url,
+				title: shared.title,
+				description,
+				images,
+			},
+			twitter: {
+				card: images ? "summary_large_image" : "summary",
+				title: shared.title,
+				description,
+				images,
+			},
+		};
 	}
+
+	if (await getSession()) {
+		const page = await pullPage(slug, requestedVersion).catch(() => null);
+		if (page) {
+			return {
+				title: page.title,
+				description: page.description ?? undefined,
+				robots: ROBOTS,
+				itunes: { appId: COMPANY.APP_STORE_ID, appArgument: page.url },
+			};
+		}
+	}
+
+	return {
+		title: "Paradev",
+		description: i18n._(msg({ message: "Sign in to view this page" })),
+		robots: ROBOTS,
+		itunes: { appId: COMPANY.APP_STORE_ID },
+	};
 }
 
-export default async function PublishedPage({ params }: PageProps) {
-	const { slug } = await params;
+export default async function PublishedPage({
+	params,
+	searchParams,
+}: PageProps) {
+	const i18n = await initServerI18n();
 
-	const { hasPagesAccess, session } = await getPagesAccess();
-	if (!hasPagesAccess) notFound();
+	const { slug } = await params;
+	const requestedVersion = previewVersionOf((await searchParams).v);
+
+	const session = await getSession();
+
+	if (!session) {
+		const shared = await pullPublicPage(slug);
+		return shared ? (
+			<PublicPageView
+				pageId={shared.id}
+				title={shared.title}
+				viewUrl={shared.viewUrl}
+				version={shared.version}
+				slug={slug}
+				signedIn={false}
+			/>
+		) : (
+			<PageUnavailable slug={slug} />
+		);
+	}
 
 	let page: Awaited<ReturnType<typeof pullPage>>;
 	try {
-		page = await pullPage(slug);
+		page = await pullPage(slug, requestedVersion);
 	} catch (error) {
 		if (isNotFound(error)) notFound();
 		if (isForbidden(error) && error instanceof TRPCClientError) {
@@ -64,20 +157,33 @@ export default async function PublishedPage({ params }: PageProps) {
 		throw error;
 	}
 
+	if (page.member === false) {
+		return (
+			<PublicPageView
+				pageId={page.id}
+				title={page.title}
+				viewUrl={page.viewUrl}
+				version={page.version}
+				slug={slug}
+				signedIn
+			/>
+		);
+	}
+
 	const [versions, access] = await Promise.all([
 		pullVersions(slug),
 		pullAccess(slug),
 	]);
 
+	const previewing = page.version !== page.servedVersion;
+
 	return (
 		<PageCommentsShell
 			pageId={page.id}
 			version={page.version}
-			user={{
-				id: session?.user.id ?? "",
-				name: session?.user.name ?? i18n._(msg({ message: "You" })),
-				image: session?.user.image ?? null,
-			}}
+			pageOwnerId={page.createdByUserId}
+			readOnly={previewing || !access.canComment}
+			user={pageCommentUser(session, i18n._(msg({ message: "You" })))}
 		>
 			<div className="flex h-dvh flex-col bg-background">
 				<PageHeaderBar
@@ -85,27 +191,36 @@ export default async function PublishedPage({ params }: PageProps) {
 						id: page.id,
 						title: page.title,
 						url: page.url,
-						visibility: page.visibility === "just_me" ? "just_me" : "org",
+						visibility: page.visibility,
 						createdByUserId: page.createdByUserId,
 						owner: access.owner,
 						updatedAt: page.updatedAt,
 						sharedVersion: page.sharedVersion,
 						latestVersion: page.latestVersion,
 						servedVersion: page.servedVersion,
+						canEdit: access.canEdit,
 					}}
 					versions={versions}
-					currentUserId={session?.user.id}
+					currentUserId={session.user.id}
+					canComment={access.canComment}
 					slug={slug}
 					watching={page.watch.watching}
 					watchAgentId={page.watch.agentId}
+					previewVersion={
+						page.version === page.servedVersion ? null : page.version
+					}
 				/>
 
-				<div className="flex min-h-0 flex-1">
-					<main className="min-h-0 flex-1">
-						<PageCommentsView src={page.viewUrl} title={page.title} />
-					</main>
-					<CommentsSidebar servedVersion={page.version} />
-				</div>
+				<PageCommentsFrame
+					pageId={page.id}
+					src={page.viewUrl}
+					title={page.title}
+					version={page.version}
+					viewerId={session.user.id}
+					previewing={
+						page.servedVersion !== null && page.version !== page.servedVersion
+					}
+				/>
 			</div>
 		</PageCommentsShell>
 	);

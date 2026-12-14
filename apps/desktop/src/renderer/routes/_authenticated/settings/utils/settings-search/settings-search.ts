@@ -3,8 +3,14 @@ import {
 	type IntegrationProvider,
 } from "@superset/shared/integrations";
 import type { SettingsSection } from "renderer/stores/settings-state";
+import {
+	isSettingsSectionVisible,
+	SETTINGS_SECTION_GROUPS,
+	type SettingsSectionVisibility,
+} from "../settingsSections";
 
 export const SETTING_ITEM_ID = {
+	MOBILE_APP: "mobile-app",
 	ACCOUNT_PROFILE: "account-profile",
 	ACCOUNT_SIGNOUT: "account-signout",
 	ACCOUNT_DELETE: "account-delete",
@@ -14,6 +20,7 @@ export const SETTING_ITEM_ID = {
 	ORGANIZATION_NAME: "organization-name",
 	ORGANIZATION_SLUG: "organization-slug",
 	ORGANIZATION_ID: "organization-id",
+	ORGANIZATION_TASK_TRACKER: "organization-task-tracker",
 	ORGANIZATION_MEMBERS_LIST: "organization-members-list",
 	ORGANIZATION_MEMBERS_INVITE: "organization-members-invite",
 	ORGANIZATION_MEMBERS_PENDING_INVITATIONS:
@@ -36,19 +43,26 @@ export const SETTING_ITEM_ID = {
 
 	KEYBOARD_SHORTCUTS: "keyboard-shortcuts",
 	BEHAVIOR_CONFIRM_QUIT: "behavior-confirm-quit",
-	BEHAVIOR_FILE_OPEN_MODE: "behavior-file-open-mode",
+	BEHAVIOR_FILE_AUTO_SAVE: "behavior-file-auto-save",
+	BEHAVIOR_AGENT_SESSION_PLACEMENT: "behavior-agent-session-placement",
+	BEHAVIOR_ACP_CHAT: "behavior-acp-chat",
 	BEHAVIOR_CHANGES_OPEN_TARGET: "behavior-changes-open-target",
+	BEHAVIOR_CHAT_SEND_MODE: "behavior-chat-send-mode",
 	BEHAVIOR_RESOURCE_MONITOR: "behavior-resource-monitor",
-	BEHAVIOR_OPEN_LINKS_IN_APP: "behavior-open-links-in-app",
+	BEHAVIOR_DICTATION: "behavior-dictation",
+	BEHAVIOR_PARADEV_ANYWHERE: "behavior-paradev-anywhere",
+	USAGE_RAIL_RINGS: "usage-rail-rings",
 	BEHAVIOR_STAR_GITHUB: "behavior-star-github",
+	BEHAVIOR_TELEMETRY: "behavior-telemetry",
 
 	BROWSER_HOMEPAGE: "browser-homepage",
 	BROWSER_IMPORT_HISTORY: "browser-import-history",
 
+	GIT_GITHUB_CLI: "git-github-cli",
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
-	GIT_DELETE_LOCAL_BRANCH: "git-delete-local-branch",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
 
+	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
 	AGENTS_COMMANDS: "agents-commands",
 	AGENTS_TASK_PROMPTS: "agents-task-prompts",
@@ -56,34 +70,42 @@ export const SETTING_ITEM_ID = {
 	TERMINAL_PRESETS: "terminal-presets",
 	TERMINAL_QUICK_ADD: "terminal-quick-add",
 	TERMINAL_SESSIONS: "terminal-sessions",
-	TERMINAL_LINK_BEHAVIOR: "terminal-link-behavior",
 	TERMINAL_BACKGROUND_LIMIT: "terminal-background-limit",
 	TERMINAL_COPY_ON_SELECT: "terminal-copy-on-select",
+	TERMINAL_CLOSE_CONFIRM: "terminal-close-confirm",
 
 	LINKS_FILE: "links-file",
 	LINKS_FOLDER: "links-folder",
 	LINKS_URL: "links-url",
 	LINKS_SIDEBAR_FILE: "links-sidebar-file",
 	LINKS_PORT: "links-port",
+	LINKS_PAGE: "links-page",
 
-	EXPERIMENTAL_SUPERSET_V2: "experimental-superset-v2",
 	EXPERIMENTAL_V1_MIGRATION: "experimental-v1-migration",
 	EXPERIMENTAL_INLINE_WORKSPACE_PORTS: "experimental-inline-workspace-ports",
 	EXPERIMENTAL_WORKSPACE_AGENTS: "experimental-workspace-agents",
+	EXPERIMENTAL_CHAT_TURN_SNAPSHOTS: "experimental-chat-turn-snapshots",
 	EXPERIMENTAL_WAIT_FOR_SETUP_BEFORE_AGENT:
 		"experimental-wait-for-setup-before-agent",
+	EXPERIMENTAL_RESTART_ONBOARDING: "experimental-restart-onboarding",
+	EXPERIMENTAL_NEW_LAYOUT: "experimental-new-layout",
+	EXPERIMENTAL_NEW_WORKSPACE_PAGE: "experimental-new-workspace-page",
 
 	BILLING_OVERVIEW: "billing-overview",
 	BILLING_PLANS: "billing-plans",
 	BILLING_USAGE: "billing-usage",
 
+	CLOUD_USAGE: "cloud-usage",
+	AGENT_USAGE: "agent-usage",
+
 	PROJECT_NAME: "project-name",
 	PROJECT_PATH: "project-path",
 	PROJECT_SCRIPTS: "project-scripts",
-	PROJECT_BRANCH_PREFIX: "project-branch-prefix",
 	PROJECT_WORKTREE_LOCATION: "project-worktree-location",
 	PROJECT_SPARSE_CHECKOUT: "project-sparse-checkout",
-	PROJECT_IMPORT_WORKTREES: "project-import-worktrees",
+
+	ORGANIZATION_PLUGIN_SOURCES: "organization-plugin-sources",
+	ORGANIZATION_PLUGIN_ACCESS: "organization-plugin-access",
 
 	API_KEYS_LIST: "api-keys-list",
 	API_KEYS_GENERATE: "api-keys-generate",
@@ -98,11 +120,15 @@ export const SETTING_ITEM_ID = {
 		"security-expose-host-service-via-relay",
 
 	HOST_MEMBERS: "host-members",
+	HOST_ALLOW_CLOUD_WORKSPACES: "host-allow-cloud-workspaces",
 	ENVIRONMENTS_LIST: "environments-list",
+	AGENT_ACCOUNTS: "agent-accounts",
+	CONNECTIONS: "connections",
 	ENVIRONMENTS_SECRETS: "environments-secrets",
 	HOST_INVITE_MEMBER: "host-invite-member",
 	HOST_MEMBER_ROLE: "host-member-role",
 	HOST_WORKTREE_LOCATION: "host-worktree-location",
+	HOST_SERVICE_VERSION: "host-service-version",
 	HOST_DELETE: "host-delete",
 } as const;
 
@@ -125,139 +151,6 @@ export interface SettingsItem {
 	title: string;
 	description: string;
 	keywords: string[];
-}
-
-/**
- * Which v1/v2 variant of the desktop UI a setting applies to.
- * - "v1": only used by the legacy desktop UI; hide when the user is on v2.
- * - "v2": only meaningful in the v2 desktop UI; hide when the user is on v1.
- * - "shared": applies to both (or is provided by a global/cloud surface).
- *
- * Source of truth for the v1/v2 settings audit. When adding a new setting,
- * pick a variant or it will fail typecheck on the registry below.
- */
-export type SettingVariant = "v1" | "v2" | "shared";
-
-const INTEGRATION_ITEM_VARIANTS = Object.fromEntries(
-	INTEGRATIONS.map((integration) => [
-		integrationSettingItemId(integration.provider),
-		"shared",
-	]),
-) as Record<IntegrationSettingItemId, SettingVariant>;
-
-export const SETTING_ITEM_VARIANT: Record<SettingItemId, SettingVariant> = {
-	...INTEGRATION_ITEM_VARIANTS,
-
-	[SETTING_ITEM_ID.ACCOUNT_PROFILE]: "shared",
-	[SETTING_ITEM_ID.ACCOUNT_SIGNOUT]: "shared",
-	[SETTING_ITEM_ID.ACCOUNT_DELETE]: "shared",
-	[SETTING_ITEM_ID.ACCOUNT_LEADERBOARD]: "shared",
-
-	[SETTING_ITEM_ID.ORGANIZATION_LOGO]: "shared",
-	[SETTING_ITEM_ID.ORGANIZATION_NAME]: "shared",
-	[SETTING_ITEM_ID.ORGANIZATION_SLUG]: "shared",
-	[SETTING_ITEM_ID.ORGANIZATION_ID]: "shared",
-	[SETTING_ITEM_ID.ORGANIZATION_MEMBERS_LIST]: "shared",
-	[SETTING_ITEM_ID.ORGANIZATION_MEMBERS_INVITE]: "shared",
-	[SETTING_ITEM_ID.ORGANIZATION_MEMBERS_PENDING_INVITATIONS]: "shared",
-	[SETTING_ITEM_ID.ORGANIZATION_DELETE]: "shared",
-
-	[SETTING_ITEM_ID.TEAMS_LIST]: "shared",
-
-	[SETTING_ITEM_ID.APPEARANCE_THEME]: "shared",
-	[SETTING_ITEM_ID.APPEARANCE_LANGUAGE]: "shared",
-	[SETTING_ITEM_ID.APPEARANCE_MARKDOWN]: "shared",
-	[SETTING_ITEM_ID.APPEARANCE_CUSTOM_THEMES]: "shared",
-	[SETTING_ITEM_ID.APPEARANCE_EDITOR_FONT]: "v2",
-	[SETTING_ITEM_ID.APPEARANCE_TERMINAL_FONT]: "v2",
-
-	[SETTING_ITEM_ID.RINGTONES_NOTIFICATION]: "shared",
-
-	[SETTING_ITEM_ID.USAGE_TOKENS]: "shared",
-	[SETTING_ITEM_ID.USAGE_RESOURCES]: "shared",
-
-	[SETTING_ITEM_ID.KEYBOARD_SHORTCUTS]: "shared",
-
-	[SETTING_ITEM_ID.BEHAVIOR_CONFIRM_QUIT]: "shared",
-	[SETTING_ITEM_ID.BEHAVIOR_FILE_OPEN_MODE]: "v1",
-	// The top-bar Changes control is a v2-only surface.
-	[SETTING_ITEM_ID.BEHAVIOR_CHANGES_OPEN_TARGET]: "v2",
-	[SETTING_ITEM_ID.BEHAVIOR_RESOURCE_MONITOR]: "shared",
-	[SETTING_ITEM_ID.BEHAVIOR_OPEN_LINKS_IN_APP]: "v1",
-	[SETTING_ITEM_ID.BEHAVIOR_STAR_GITHUB]: "shared",
-
-	// The in-app browser pane is a v2-only surface.
-	[SETTING_ITEM_ID.BROWSER_HOMEPAGE]: "v2",
-	[SETTING_ITEM_ID.BROWSER_IMPORT_HISTORY]: "v2",
-
-	// Branch prefix exists in both UIs — v1 `GitSettings`, v2 `V2GitSettings`.
-	[SETTING_ITEM_ID.GIT_BRANCH_PREFIX]: "shared",
-	[SETTING_ITEM_ID.GIT_DELETE_LOCAL_BRANCH]: "v1",
-	[SETTING_ITEM_ID.GIT_WORKTREE_LOCATION]: "shared",
-
-	[SETTING_ITEM_ID.AGENTS_ENABLED]: "shared",
-	[SETTING_ITEM_ID.AGENTS_COMMANDS]: "shared",
-	[SETTING_ITEM_ID.AGENTS_TASK_PROMPTS]: "shared",
-
-	[SETTING_ITEM_ID.TERMINAL_PRESETS]: "shared",
-	[SETTING_ITEM_ID.TERMINAL_QUICK_ADD]: "shared",
-	[SETTING_ITEM_ID.TERMINAL_SESSIONS]: "shared",
-	[SETTING_ITEM_ID.TERMINAL_LINK_BEHAVIOR]: "v1",
-	[SETTING_ITEM_ID.TERMINAL_BACKGROUND_LIMIT]: "v2",
-	[SETTING_ITEM_ID.TERMINAL_COPY_ON_SELECT]: "v2",
-
-	[SETTING_ITEM_ID.LINKS_FILE]: "v2",
-	[SETTING_ITEM_ID.LINKS_FOLDER]: "v2",
-	[SETTING_ITEM_ID.LINKS_URL]: "v2",
-	[SETTING_ITEM_ID.LINKS_SIDEBAR_FILE]: "v2",
-	[SETTING_ITEM_ID.LINKS_PORT]: "v2",
-
-	[SETTING_ITEM_ID.EXPERIMENTAL_SUPERSET_V2]: "shared",
-	[SETTING_ITEM_ID.EXPERIMENTAL_V1_MIGRATION]: "v2",
-	[SETTING_ITEM_ID.EXPERIMENTAL_INLINE_WORKSPACE_PORTS]: "v2",
-	[SETTING_ITEM_ID.EXPERIMENTAL_WORKSPACE_AGENTS]: "v2",
-	// Gates both the v1 renderer launch and the v2 host-side launch.
-	[SETTING_ITEM_ID.EXPERIMENTAL_WAIT_FOR_SETUP_BEFORE_AGENT]: "shared",
-
-	[SETTING_ITEM_ID.BILLING_OVERVIEW]: "shared",
-	[SETTING_ITEM_ID.BILLING_PLANS]: "shared",
-	[SETTING_ITEM_ID.BILLING_USAGE]: "shared",
-
-	[SETTING_ITEM_ID.PROJECT_NAME]: "shared",
-	[SETTING_ITEM_ID.PROJECT_PATH]: "shared",
-	[SETTING_ITEM_ID.PROJECT_SCRIPTS]: "shared",
-	[SETTING_ITEM_ID.PROJECT_BRANCH_PREFIX]: "v1",
-	[SETTING_ITEM_ID.PROJECT_WORKTREE_LOCATION]: "shared",
-	[SETTING_ITEM_ID.PROJECT_SPARSE_CHECKOUT]: "v2",
-	[SETTING_ITEM_ID.PROJECT_IMPORT_WORKTREES]: "v1",
-
-	[SETTING_ITEM_ID.API_KEYS_LIST]: "shared",
-	[SETTING_ITEM_ID.API_KEYS_GENERATE]: "shared",
-
-	[SETTING_ITEM_ID.PERMISSIONS_FULL_DISK_ACCESS]: "shared",
-	[SETTING_ITEM_ID.PERMISSIONS_ACCESSIBILITY]: "shared",
-	[SETTING_ITEM_ID.PERMISSIONS_MICROPHONE]: "shared",
-	[SETTING_ITEM_ID.PERMISSIONS_APPLE_EVENTS]: "shared",
-	[SETTING_ITEM_ID.PERMISSIONS_LOCAL_NETWORK]: "shared",
-
-	[SETTING_ITEM_ID.SECURITY_EXPOSE_HOST_SERVICE_VIA_RELAY]: "shared",
-
-	[SETTING_ITEM_ID.HOST_MEMBERS]: "shared",
-	[SETTING_ITEM_ID.ENVIRONMENTS_LIST]: "v2",
-	[SETTING_ITEM_ID.ENVIRONMENTS_SECRETS]: "v2",
-	[SETTING_ITEM_ID.HOST_INVITE_MEMBER]: "shared",
-	[SETTING_ITEM_ID.HOST_MEMBER_ROLE]: "shared",
-	[SETTING_ITEM_ID.HOST_WORKTREE_LOCATION]: "v2",
-	[SETTING_ITEM_ID.HOST_DELETE]: "shared",
-};
-
-export function isItemAllowedForVariant(
-	itemId: SettingItemId,
-	isV2: boolean,
-): boolean {
-	const variant = SETTING_ITEM_VARIANT[itemId];
-	if (variant === "shared") return true;
-	return isV2 ? variant === "v2" : variant === "v1";
 }
 
 /**
@@ -301,15 +194,7 @@ const INTEGRATION_KEYWORDS: Record<IntegrationProvider, string[]> = {
 		"communication",
 	],
 	sentry: ["errors", "issues", "monitoring", "alerts", "triage"],
-	google: [
-		"calendar",
-		"gmail",
-		"email",
-		"mail",
-		"events",
-		"triggers",
-		"automations",
-	],
+	google: ["gmail", "email", "mail", "triggers", "automations"],
 };
 
 const INTEGRATION_SEARCH_ITEMS: SettingsItem[] = INTEGRATIONS.map(
@@ -328,7 +213,24 @@ const INTEGRATION_SEARCH_ITEMS: SettingsItem[] = INTEGRATIONS.map(
 	}),
 );
 
-export const SETTINGS_ITEMS: SettingsItem[] = [
+const SETTINGS_ITEMS: SettingsItem[] = [
+	{
+		id: SETTING_ITEM_ID.MOBILE_APP,
+		section: "mobile",
+		title: "Mobile",
+		description: "Use Paradev on your phone",
+		keywords: [
+			"phone",
+			"mobile",
+			"qr",
+			"scan",
+			"ios",
+			"iphone",
+			"app store",
+			"android",
+			"google play",
+		],
+	},
 	{
 		id: SETTING_ITEM_ID.ACCOUNT_PROFILE,
 		section: "account",
@@ -436,6 +338,20 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"subdomain",
 			"link",
 			"unique",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.ORGANIZATION_TASK_TRACKER,
+		section: "organization",
+		title: "Track tasks in",
+		description: "Use Paradev tasks or your Linear issues",
+		keywords: [
+			"organization",
+			"tasks",
+			"linear",
+			"tracker",
+			"issues",
+			"integration",
 		],
 	},
 	{
@@ -754,20 +670,18 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.GIT_DELETE_LOCAL_BRANCH,
+		id: SETTING_ITEM_ID.GIT_GITHUB_CLI,
 		section: "git",
-		title: "Delete local branch on workspace removal",
-		description:
-			"Also delete the local git branch when deleting a worktree workspace",
+		title: "GitHub CLI",
+		description: "Install and sign in to the GitHub CLI",
 		keywords: [
-			"git",
-			"delete",
-			"branch",
-			"local",
-			"worktree",
-			"workspace",
-			"remove",
-			"cleanup",
+			"github",
+			"gh",
+			"github cli",
+			"sign in",
+			"connect",
+			"private repo",
+			"pull request",
 		],
 	},
 	{
@@ -789,22 +703,82 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.BEHAVIOR_FILE_OPEN_MODE,
-		section: "behavior",
-		title: "File open mode",
-		description:
-			"Choose how files open when clicked in the file tree or changes view",
+		id: SETTING_ITEM_ID.BEHAVIOR_FILE_AUTO_SAVE,
+		section: "files",
+		title: "Auto Save",
+		description: "Controls when manually edited files are saved",
 		keywords: [
 			"file",
-			"open",
-			"mode",
+			"save",
+			"autosave",
+			"auto save",
+			"afterdelay",
+			"after delay",
+			"onfocuschange",
+			"on focus change",
+			"onwindowchange",
+			"on window change",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_AGENT_SESSION_PLACEMENT,
+		section: "behavior",
+		title: "New agent sessions",
+		description:
+			"Choose where agents started from comments, design mode, and Pages open.",
+		keywords: [
+			"agent",
+			"placement",
 			"split",
 			"pane",
 			"tab",
-			"new tab",
-			"split pane",
-			"viewer",
-			"behavior",
+			"design",
+			"comments",
+			"pages",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_ACP_CHAT,
+		section: "behavior",
+		title: "Open agents in chat",
+		description:
+			"New agent sessions start in chat instead of the terminal. You can switch any session from its menu.",
+		keywords: [
+			"chat",
+			"interface",
+			"default",
+			"terminal",
+			"open",
+			"acp",
+			"agent",
+			"claude",
+			"codex",
+			"opencode",
+			"pi",
+			"session",
+			"pane",
+			"toggle",
+			"switch",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_CHAT_SEND_MODE,
+		section: "behavior",
+		title: "Follow-up messages",
+		description:
+			"Steer sends a follow-up into the turn in progress. Queue holds it until the turn ends. Cmd+Enter or Ctrl+Enter does the opposite.",
+		keywords: [
+			"chat",
+			"steer",
+			"queue",
+			"message",
+			"send",
+			"enter",
+			"interrupt",
+			"follow up",
+			"running",
+			"turn",
+			"agent",
 		],
 	},
 	{
@@ -845,6 +819,62 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.BEHAVIOR_DICTATION,
+		section: "behavior",
+		title: "Dictation",
+		description:
+			"Show a microphone in the chat composer. Speech is transcribed by ChatGPT when Codex is signed in to it, otherwise on your Mac when possible, and otherwise by Paradev's servers.",
+		keywords: [
+			"dictation",
+			"dictate",
+			"voice",
+			"speech",
+			"microphone",
+			"mic",
+			"transcribe",
+			"chat",
+			"composer",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.BEHAVIOR_PARADEV_ANYWHERE,
+		section: "behavior",
+		title: "Use Paradev anywhere button",
+		description:
+			"Show the sidebar button that links to Mobile, Cloud, the CLI and Self-hosted",
+		keywords: [
+			"use paradev anywhere",
+			"sidebar",
+			"button",
+			"hide",
+			"show",
+			"mobile",
+			"cloud",
+			"cli",
+			"self-hosted",
+			"devices",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.USAGE_RAIL_RINGS,
+		section: "usage",
+		title: "Show quota rings on sidebar",
+		description:
+			"Show how much quota each model provider has used, at the bottom of the sidebar",
+		keywords: [
+			"sidebar",
+			"rail",
+			"quota",
+			"rate limit",
+			"usage",
+			"ring",
+			"claude",
+			"codex",
+			"hide",
+			"show",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.GIT_WORKTREE_LOCATION,
 		section: "git",
 		title: "Worktree location",
@@ -862,26 +892,27 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.BEHAVIOR_OPEN_LINKS_IN_APP,
+		id: SETTING_ITEM_ID.BEHAVIOR_TELEMETRY,
 		section: "behavior",
-		title: "Open links in the in-app browser",
-		description:
-			"Open links from chat and terminal in the in-app browser instead of your default browser",
+		title: "Share usage data",
+		description: "Help improve Paradev by sending usage data and crash reports",
 		keywords: [
-			"browser",
-			"links",
-			"in-app",
-			"external",
-			"open",
-			"chat",
-			"terminal",
-			"url",
+			"telemetry",
+			"analytics",
+			"usage data",
+			"privacy",
+			"tracking",
+			"do not track",
+			"crash reports",
+			"error reports",
+			"session recording",
+			"opt out",
 		],
 	},
 	{
 		id: SETTING_ITEM_ID.BEHAVIOR_STAR_GITHUB,
 		section: "behavior",
-		title: "Star Superset on GitHub",
+		title: "Star Paradev on GitHub",
 		description: "Support the project with a GitHub star",
 		keywords: [
 			"star",
@@ -928,6 +959,24 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.AGENTS_INSTALL,
+		section: "agents",
+		title: "Install Claude Code and Codex",
+		description: "Install, update, and sign in to Claude Code and Codex",
+		keywords: [
+			"claude",
+			"claude code",
+			"codex",
+			"chatgpt",
+			"install",
+			"update",
+			"sign in",
+			"login",
+			"version",
+			"agent",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.AGENTS_ENABLED,
 		section: "agents",
 		title: "Enabled agents",
@@ -944,6 +993,7 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"claude",
 			"codex",
 			"pi",
+			"ufo",
 		],
 	},
 	{
@@ -971,6 +1021,11 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"xai",
 			"hermes",
 			"nous",
+			"muse",
+			"meta",
+			"devin",
+			"ufo",
+			"cognition",
 			"fx",
 			"vercel",
 			"antigravity",
@@ -1043,6 +1098,11 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"xai",
 			"hermes",
 			"nous",
+			"muse",
+			"meta",
+			"devin",
+			"ufo",
+			"cognition",
 			"fx",
 			"vercel",
 			"antigravity",
@@ -1110,28 +1170,29 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.TERMINAL_LINK_BEHAVIOR,
+		id: SETTING_ITEM_ID.TERMINAL_CLOSE_CONFIRM,
 		section: "terminal",
-		title: "Link Behavior",
-		description: "How to open links from terminal",
+		title: "Warn before closing a running terminal",
+		description: "Ask before closing a terminal or port with a running process",
 		keywords: [
 			"terminal",
-			"link",
-			"click",
-			"open",
-			"external",
-			"editor",
-			"file",
-			"url",
-			"path",
-			"cmd",
-			"ctrl",
-			"browser",
+			"close",
+			"delete",
+			"tab",
+			"pane",
+			"port",
+			"warn",
+			"warning",
+			"confirm",
+			"prompt",
+			"running",
+			"process",
+			"ask",
 		],
 	},
 	{
 		id: SETTING_ITEM_ID.LINKS_FILE,
-		section: "links",
+		section: "files",
 		title: "File links",
 		description:
 			"How file paths open when clicked in terminals, chat, and tasks",
@@ -1155,7 +1216,7 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.LINKS_FOLDER,
-		section: "links",
+		section: "files",
 		title: "Folder links",
 		description:
 			"How folder paths open when clicked in terminals: reveal in sidebar, editor, or Finder",
@@ -1180,7 +1241,7 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.LINKS_URL,
-		section: "links",
+		section: "browser",
 		title: "URL links",
 		description: "How URLs open when clicked in terminals, chat, and tasks",
 		keywords: [
@@ -1205,7 +1266,7 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.LINKS_SIDEBAR_FILE,
-		section: "links",
+		section: "files",
 		title: "Sidebar file rows",
 		description:
 			"How file rows in the file tree, changes list, and diff header open when clicked",
@@ -1231,7 +1292,7 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 	},
 	{
 		id: SETTING_ITEM_ID.LINKS_PORT,
-		section: "links",
+		section: "browser",
 		title: "Ports",
 		description:
 			"How detected-port badges in the sidebar open when clicked (in-app or system browser)",
@@ -1257,23 +1318,28 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.EXPERIMENTAL_SUPERSET_V2,
-		section: "experimental",
-		title: "Try Superset Version 2 (Early Access)",
-		description: "Switch between Superset V1 and the new V2 experience",
+		id: SETTING_ITEM_ID.LINKS_PAGE,
+		section: "files",
+		title: "Page links",
+		description:
+			"How pages open when clicked in the Pages menu, terminals, chat, and other pages",
 		keywords: [
-			"experimental",
-			"experiments",
-			"v2",
-			"v1",
-			"version",
-			"early access",
-			"beta",
-			"preview",
-			"workspace",
-			"workspaces",
-			"toggle",
-			"switch",
+			"links",
+			"page",
+			"pages",
+			"click",
+			"cmd",
+			"ctrl",
+			"shift",
+			"meta",
+			"pane",
+			"new tab",
+			"browser",
+			"external",
+			"open",
+			"terminal",
+			"chat",
+			"behavior",
 		],
 	},
 	{
@@ -1337,6 +1403,27 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.EXPERIMENTAL_CHAT_TURN_SNAPSHOTS,
+		section: "experimental",
+		title: "Track file changes per turn",
+		description:
+			"Snapshot the worktree before and after each chat turn, so its card lists every changed file, shell edits included, and can undo them",
+		keywords: [
+			"experimental",
+			"chat",
+			"turn",
+			"snapshot",
+			"checkpoint",
+			"changes",
+			"files",
+			"edited",
+			"undo",
+			"diff",
+			"toggle",
+			"switch",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.EXPERIMENTAL_WAIT_FOR_SETUP_BEFORE_AGENT,
 		section: "experimental",
 		title: "Wait for workspace setup before starting agents",
@@ -1356,6 +1443,63 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"reuse",
 			"sequential",
 			"install",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.EXPERIMENTAL_NEW_LAYOUT,
+		section: "experimental",
+		title: "New layout",
+		description:
+			"Use the redesigned window layout: an icon rail, tabs in the title bar, and panes as cards",
+		keywords: [
+			"experimental",
+			"layout",
+			"shell",
+			"redesign",
+			"design",
+			"sidebar",
+			"rail",
+			"tabs",
+			"title bar",
+			"cards",
+			"toggle",
+			"switch",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.EXPERIMENTAL_NEW_WORKSPACE_PAGE,
+		section: "experimental",
+		title: "New workspace page",
+		description:
+			"Use the redesigned New Workspace page: the prompt box in the middle, with project and branch pickers above it",
+		keywords: [
+			"experimental",
+			"new workspace",
+			"home",
+			"composer",
+			"prompt",
+			"redesign",
+			"layout",
+			"pickers",
+			"toggle",
+			"switch",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.EXPERIMENTAL_RESTART_ONBOARDING,
+		section: "experimental",
+		title: "Restart onboarding",
+		description:
+			"Go through the first-run steps again. Your projects and settings stay as they are.",
+		keywords: [
+			"experimental",
+			"onboarding",
+			"restart",
+			"first run",
+			"setup",
+			"welcome",
+			"terminal",
+			"chat",
 		],
 	},
 	...INTEGRATION_SEARCH_ITEMS,
@@ -1407,6 +1551,21 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.CLOUD_USAGE,
+		section: "cloudUsage",
+		title: "Cloud usage",
+		description: "Cloud usage by day, person and workspace",
+		keywords: ["cloud", "usage", "gb-hours", "workspaces", "boots", "billing"],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENT_USAGE,
+		section: "agentUsage",
+		title: "Agent usage",
+		description:
+			"Who uses Claude Code and Codex, on whose account, and who is blocked",
+		keywords: ["claude", "codex", "router", "accounts", "members", "quota"],
+	},
+	{
 		id: SETTING_ITEM_ID.PROJECT_NAME,
 		section: "project",
 		title: "Project Name",
@@ -1453,26 +1612,6 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.PROJECT_BRANCH_PREFIX,
-		section: "project",
-		title: "Branch Prefix",
-		description: "Override the default branch prefix for this project",
-		keywords: [
-			"project",
-			"branch",
-			"prefix",
-			"naming",
-			"git",
-			"worktree",
-			"author",
-			"github",
-			"username",
-			"feat",
-			"custom",
-			"override",
-		],
-	},
-	{
 		id: SETTING_ITEM_ID.PROJECT_WORKTREE_LOCATION,
 		section: "project",
 		title: "Worktree Location",
@@ -1508,21 +1647,33 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
-		id: SETTING_ITEM_ID.PROJECT_IMPORT_WORKTREES,
-		section: "project",
-		title: "Import Worktrees",
-		description: "Import existing worktrees from disk into Superset",
+		id: SETTING_ITEM_ID.ORGANIZATION_PLUGIN_SOURCES,
+		section: "plugins",
+		title: "Plugin Sources",
+		description: "GitHub repositories your organization's plugins sync from",
 		keywords: [
-			"project",
-			"import",
-			"worktree",
-			"worktrees",
-			"workspace",
-			"workspaces",
-			"external",
-			"existing",
-			"disk",
-			"add",
+			"plugins",
+			"marketplace",
+			"repository",
+			"github",
+			"source",
+			"sync",
+			"organization",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.ORGANIZATION_PLUGIN_ACCESS,
+		section: "plugins",
+		title: "Organization Plugins",
+		description: "Choose which roles can install each organization plugin",
+		keywords: [
+			"plugins",
+			"roles",
+			"access",
+			"policy",
+			"install",
+			"members",
+			"admins",
 		],
 	},
 	{
@@ -1652,7 +1803,7 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		section: "security",
 		title: "Allow remote access to this device via relay",
 		description:
-			"Controls whether other devices can reach your local host service through the Superset relay",
+			"Controls whether other devices can reach your local host service through the Paradev relay",
 		keywords: [
 			"security",
 			"relay",
@@ -1672,6 +1823,59 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 		],
 	},
 	{
+		id: SETTING_ITEM_ID.HOST_ALLOW_CLOUD_WORKSPACES,
+		section: "hosts",
+		title: "Allow my cloud workspaces to reach this host",
+		description:
+			"Lets agents in your cloud workspaces call a host you own through the relay",
+		keywords: [
+			"security",
+			"cloud",
+			"cloud workspace",
+			"sandbox",
+			"relay",
+			"remote",
+			"--host",
+			"agent",
+			"host",
+			"hosts",
+			"access",
+			"owner",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.AGENT_ACCOUNTS,
+		section: "agents",
+		title: "Agent accounts",
+		description: "Accounts agents sign in with, on this machine and in cloud",
+		keywords: [
+			"claude",
+			"codex",
+			"subscription",
+			"api key",
+			"oauth",
+			"sign in",
+			"token",
+			"account",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.CONNECTIONS,
+		section: "connections",
+		title: "Connections",
+		description: "Your own GitHub account for cloud workspaces",
+		keywords: [
+			"github",
+			"connect",
+			"account",
+			"commit",
+			"author",
+			"push",
+			"pull request",
+			"personal",
+		],
+	},
+	{
 		id: SETTING_ITEM_ID.ENVIRONMENTS_LIST,
 		section: "environments",
 		title: "Environments",
@@ -1685,6 +1889,9 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"fork",
 			"base",
 			"template",
+			"config",
+			"config.toml",
+			"build",
 		],
 	},
 	{
@@ -1737,6 +1944,26 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 			"folder",
 			"storage",
 			"default",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.HOST_SERVICE_VERSION,
+		section: "hosts",
+		title: "Host service",
+		description:
+			"The host service version running on a host, and update it when it is behind this app",
+		keywords: [
+			"host",
+			"hosts",
+			"version",
+			"update",
+			"upgrade",
+			"outdated",
+			"behind",
+			"restart",
+			"host service",
+			"machine",
+			"device",
 		],
 	},
 	{
@@ -1807,19 +2034,6 @@ export function searchSettings(query: string): SettingsItem[] {
 	});
 }
 
-export function getMatchCountBySection(
-	query: string,
-): Partial<Record<SettingsSection, number>> {
-	const matches = searchSettings(query);
-	const counts: Partial<Record<SettingsSection, number>> = {};
-
-	for (const item of matches) {
-		counts[item.section] = (counts[item.section] || 0) + 1;
-	}
-
-	return counts;
-}
-
 export function getMatchingItemsForSection(
 	query: string,
 	section: SettingsSection,
@@ -1835,37 +2049,51 @@ export function isItemVisible(
 }
 
 /**
- * Items in `section` that are allowed for the active v1/v2 variant and
- * (if a search query is provided) also match the query. Returns an array
- * suitable for passing to `isItemVisible` at the leaf — never `null`, so
- * variant-hidden items are always excluded.
+ * Items in `section` that (if a search query is provided) match the query.
+ * Returns an array suitable for passing to `isItemVisible` at the leaf.
  */
 export function getVisibleItemsForSection(params: {
 	section: SettingsSection;
 	searchQuery: string;
-	isV2: boolean;
 }): SettingItemId[] {
-	const { section, searchQuery, isV2 } = params;
+	const { section, searchQuery } = params;
 	const matched = searchQuery.trim()
 		? getMatchingItemsForSection(searchQuery, section)
 		: SETTINGS_ITEMS.filter((item) => item.section === section);
-	return matched
-		.filter((item) => isItemAllowedForVariant(item.id, isV2))
-		.map((item) => item.id);
+	return matched.map((item) => item.id);
 }
 
-/**
- * Like `getMatchCountBySection`, but excludes items that are hidden by the
- * active v1/v2 variant. Used by the sidebar so search counts and section
- * visibility agree.
- */
+/** Sections offered only with the cloud workspaces flag. */
+const CLOUD_WORKSPACE_SECTIONS: ReadonlySet<SettingsSection> = new Set([
+	"environments",
+	"connections",
+]);
+
+function isItemOffered(
+	item: { section: SettingsSection },
+	cloudWorkspaces: boolean,
+): boolean {
+	return cloudWorkspaces || !CLOUD_WORKSPACE_SECTIONS.has(item.section);
+}
+
+const NAV_ITEMS = new Map(
+	SETTINGS_SECTION_GROUPS.flatMap((group) => group.items).map((item) => [
+		item.section,
+		item,
+	]),
+);
+
+/** Like `getMatchCountBySection`, but only for sections the settings nav shows. */
 export function getVisibleMatchCountBySection(
 	query: string,
-	isV2: boolean,
+	visibility: SettingsSectionVisibility,
 ): Partial<Record<SettingsSection, number>> {
-	const matches = searchSettings(query).filter((item) =>
-		isItemAllowedForVariant(item.id, isV2),
-	);
+	const matches = searchSettings(query).filter((item) => {
+		const navItem = NAV_ITEMS.get(item.section);
+		return navItem
+			? isSettingsSectionVisible(navItem, visibility)
+			: visibility.allowedSections.has(item.section);
+	});
 	const counts: Partial<Record<SettingsSection, number>> = {};
 	for (const item of matches) {
 		counts[item.section] = (counts[item.section] || 0) + 1;
@@ -1873,17 +2101,13 @@ export function getVisibleMatchCountBySection(
 	return counts;
 }
 
-/**
- * Sections that contain at least one item allowed for the active variant.
- * Sections with no allowed items (e.g. `git` in v2, `links` in v1) should
- * be hidden from the sidebar entirely.
- */
-export function getAllowedSectionsForVariant(
-	isV2: boolean,
+/** Sections that contain at least one offered item. */
+export function getOfferedSections(
+	cloudWorkspaces: boolean,
 ): Set<SettingsSection> {
 	const sections = new Set<SettingsSection>();
 	for (const item of SETTINGS_ITEMS) {
-		if (isItemAllowedForVariant(item.id, isV2)) sections.add(item.section);
+		if (isItemOffered(item, cloudWorkspaces)) sections.add(item.section);
 	}
 	return sections;
 }

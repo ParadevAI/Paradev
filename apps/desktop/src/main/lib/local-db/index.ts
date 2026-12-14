@@ -2,10 +2,10 @@ import { randomUUID } from "node:crypto";
 import { chmodSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import * as schema from "@superset/local-db";
+import { runMigrations } from "@superset/shared/sqlite-migrations";
 
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
-import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { app } from "electron";
 import { validate as uuidValidate, version as uuidVersion } from "uuid";
 import { env } from "../../env.main";
@@ -14,6 +14,7 @@ import {
 	SUPERSET_HOME_DIR,
 	SUPERSET_SENSITIVE_FILE_MODE,
 } from "../app-environment";
+import { applyLegacyHomeMove } from "./legacy-home-paths";
 
 const DB_PATH = join(SUPERSET_HOME_DIR, "local.db");
 
@@ -96,11 +97,13 @@ console.log(`[local-db] Running migrations from: ${migrationsFolder}`);
 export const localDb = drizzle(sqlite, { schema });
 
 try {
-	migrate(localDb, { migrationsFolder });
+	runMigrations(localDb, migrationsFolder);
 } catch (error) {
 	console.error("[local-db] Migration failed:", error);
 }
 
 console.log("[local-db] Migrations complete");
+
+void applyLegacyHomeMove(sqlite, localDb, SUPERSET_HOME_DIR);
 
 export type LocalDb = typeof localDb;

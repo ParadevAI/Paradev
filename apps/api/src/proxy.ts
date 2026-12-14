@@ -1,4 +1,9 @@
-import { ORGANIZATION_HEADER } from "@superset/shared/constants";
+import {
+	ORGANIZATION_HEADER,
+	TELEMETRY_HEADER,
+} from "@superset/shared/constants";
+import { parseOriginList } from "@superset/shared/origin-list";
+import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { getTrustedVercelPreviewOrigins } from "@superset/shared/vercel-preview-origins";
 import { type NextRequest, NextResponse } from "next/server";
 
@@ -15,13 +20,16 @@ const desktopDevOrigins =
 
 function getAllowedOrigins(deploymentOrigin: string) {
 	return [
-		env.NEXT_PUBLIC_WEB_URL,
-		env.NEXT_PUBLIC_ADMIN_URL,
-		env.NEXT_PUBLIC_MARKETING_URL,
-		env.NEXT_PUBLIC_DESKTOP_URL,
+		...withOwnDomainTwins([
+			env.NEXT_PUBLIC_WEB_URL,
+			env.NEXT_PUBLIC_ADMIN_URL,
+			env.NEXT_PUBLIC_MARKETING_URL,
+			env.NEXT_PUBLIC_DESKTOP_URL,
+		]),
+		...parseOriginList(env.MOBILE_WEB_ORIGINS),
 		...getTrustedVercelPreviewOrigins(deploymentOrigin),
 		...desktopDevOrigins,
-	].filter(Boolean);
+	];
 }
 
 function getCorsHeaders(origin: string | null, deploymentOrigin: string) {
@@ -32,7 +40,7 @@ function getCorsHeaders(origin: string | null, deploymentOrigin: string) {
 		"Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
 		// The desktop sends ORGANIZATION_HEADER per window; without it in the
 		// preflight allow list every scoped request dies before reaching tRPC.
-		"Access-Control-Allow-Headers": `Content-Type, Authorization, x-trpc-source, trpc-accept, x-superset-client, ${ORGANIZATION_HEADER}`,
+		"Access-Control-Allow-Headers": `Content-Type, Authorization, x-trpc-source, trpc-accept, x-superset-client, ${ORGANIZATION_HEADER}, ${TELEMETRY_HEADER}`,
 		"Access-Control-Expose-Headers": "ETag",
 		"Access-Control-Allow-Credentials": "true",
 	};
@@ -57,7 +65,10 @@ export default function proxy(req: NextRequest) {
 
 export const config = {
 	matcher: [
-		"/((?!_next|ingest|monitoring|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-		"/(api|trpc)(.*)",
+		"/api/trpc/(.*)",
+		"/api/auth/((?!jwks$|oauth2/token$).*)",
+		"/api/desktop/version",
+		"/api/mobile/version",
+		"/api/proxy/linear-image",
 	],
 };

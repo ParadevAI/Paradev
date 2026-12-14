@@ -1,22 +1,40 @@
 import * as Sentry from "@sentry/cloudflare";
-import { buildUpstreamHeaders } from "@superset/shared/host-routing";
+import {
+	buildUpstreamHeaders,
+	parseHostRoutingKey,
+} from "@superset/shared/host-routing";
+import { SANDBOX_API_CREDENTIAL_HEADER } from "@superset/shared/sandbox/gate";
 import { RELAY_CLOSE } from "@superset/shared/tunnel-protocol";
+import { type AuthContext, verifyJWT } from "@superset/shared/verify-jwt";
 import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { getServerByName } from "partyserver";
-import { accessDenialMessage, checkHostAccess } from "./access";
-import { type AuthContext, verifyJWT } from "./auth";
+import {
+	type AccessDenial,
+	accessDenialMessage,
+	type Caller,
+	callerOf,
+	checkCloudWorkspaceAccess,
+	checkHostAccessForRegister,
+	checkOrgAccess,
+	isServerPresenceScope,
+} from "./access";
 import { HostTunnel } from "./host-tunnel";
 import { placeHost, readPlacement } from "./placement";
-import { isTrpcPath, trpcErrorResponse } from "./trpc-error";
+import {
+	HOST_TRPC_ROUTERS,
+	type HostTrpcRouter,
+	hostTrpcRouter,
+	trpcErrorResponse,
+} from "./trpc-error";
 import type { RelayEnv } from "./types";
 
 type AppContext = {
 	Bindings: RelayEnv;
 	Variables: {
 		auth: AuthContext;
-		token: string;
+		caller: Caller;
 		hostId: string;
 	};
 };
@@ -60,29 +78,89 @@ function acceptAndClose(code: number, reason: string): Response {
 
 type Denial = { status: 401 | 403 | 500; message: string };
 
+// What the Worker decides on its own: a valid token and a host in one of the
+// caller's organizations. Whether this user may reach this host is the
+// host's object's decision, made inside each call it serves; a host's own
+// control connect is the exception, checked against the API here because its
+// object may not exist yet.
+type Authenticated = {
+	auth: AuthContext;
+	token: string;
+	cloudWorkspaceId?: string;
+};
+
 async function authenticate(
 	c: Context<AppContext>,
 	hostId: string,
-): Promise<{ auth: AuthContext; token: string } | Denial> {
+	purpose: "register" | "reach",
+): Promise<Authenticated | Denial> {
 	const token = extractToken(c);
+	const boxCredential = c.req.header(SANDBOX_API_CREDENTIAL_HEADER);
+	if (!token && boxCredential && purpose === "reach") {
+		// A stream would outlive the per-call access check.
+		if (isWsUpgrade(c)) {
+			return {
+				status: 403,
+				message: "Forbidden: a cloud workspace can only make HTTP calls",
+			};
+		}
+		return authenticateCloudWorkspace(c, hostId, boxCredential);
+	}
 	if (!token) return { status: 401, message: "Unauthorized" };
 	const auth = await verifyJWT(token, c.env.NEXT_PUBLIC_API_URL);
 	if (!auth) return { status: 401, message: "Unauthorized" };
-	const access = await checkHostAccess(
-		auth,
-		token,
+	const access =
+		purpose === "register"
+			? await checkHostAccessForRegister(
+					auth,
+					token,
+					hostId,
+					c.env.NEXT_PUBLIC_API_URL,
+				)
+			: checkOrgAccess(auth, hostId);
+	if (!access.ok) return denial(access.reason);
+	return { auth, token };
+}
+
+// A box holds no token; its firewall adds the workspace credential.
+async function authenticateCloudWorkspace(
+	c: Context<AppContext>,
+	hostId: string,
+	credential: string,
+): Promise<Authenticated | Denial> {
+	const access = await checkCloudWorkspaceAccess(
+		credential,
 		hostId,
 		c.env.NEXT_PUBLIC_API_URL,
 	);
 	if (!access.ok) {
-		const message = `Forbidden: ${accessDenialMessage(access.reason)}`;
-		// "error" means the access check itself failed (API unreachable), not
-		// a denial — 500 so clients keep retrying instead of giving up.
-		return access.reason === "error"
-			? { status: 500, message }
-			: { status: 403, message };
+		return access.reason === "unauthorized"
+			? { status: 401, message: "Unauthorized" }
+			: denial(access.reason);
 	}
-	return { auth, token };
+	const organizationId = parseHostRoutingKey(hostId)?.organizationId ?? "";
+	return {
+		auth: {
+			sub: access.userId,
+			organizationIds: [organizationId],
+			teamIds: [],
+		},
+		token: "",
+		cloudWorkspaceId: access.workspaceId,
+	};
+}
+
+function denial(reason: AccessDenial): Denial {
+	const message = `Forbidden: ${accessDenialMessage(reason)}`;
+	// "error" means the access check itself failed (API unreachable), not a
+	// denial — 500 so clients keep retrying instead of giving up.
+	return reason === "error"
+		? { status: 500, message }
+		: { status: 403, message };
+}
+
+function accessDenial(access: "denied" | "error"): Denial {
+	return denial(access === "denied" ? "not_registered" : "error");
 }
 
 function isDenial(value: unknown): value is Denial {
@@ -97,7 +175,7 @@ app.get("/v2/control", async (c) => {
 	}
 	const hostId = c.req.query("hostId");
 	if (!hostId) return acceptAndClose(RELAY_CLOSE.badRequest, "Missing hostId");
-	const result = await authenticate(c, hostId);
+	const result = await authenticate(c, hostId, "register");
 	if (isDenial(result)) {
 		return acceptAndClose(
 			result.status === 401 ? RELAY_CLOSE.authExpired : RELAY_CLOSE.forbidden,
@@ -105,16 +183,19 @@ app.get("/v2/control", async (c) => {
 		);
 	}
 
-	const placement = await placeHost(
-		c.env,
-		hostId,
-		c.req.raw.cf as IncomingRequestCfProperties | undefined,
-	);
+	const cf = c.req.raw.cf as IncomingRequestCfProperties | undefined;
+	const placement = await placeHost(c.env, hostId, cf);
 	const stub = await getServerByName(c.env.HostTunnel, placement.name);
-	return stub.fetch(
-		`https://relay/register?hostId=${encodeURIComponent(hostId)}`,
-		{ headers: { Upgrade: "websocket", "x-relay-token": result.token } },
-	);
+	const params = new URLSearchParams({
+		hostId,
+		generation: String(placement.generation),
+	});
+	if (cf?.colo) params.set("colo", cf.colo);
+	if (cf?.country) params.set("country", cf.country);
+	if (cf?.asn) params.set("asn", String(cf.asn));
+	return stub.fetch(`https://relay/register?${params}`, {
+		headers: { Upgrade: "websocket", "x-relay-token": result.token },
+	});
 });
 
 // ── Host dial-back (stream attach) ──────────────────────────────────
@@ -155,20 +236,26 @@ app.get("/presence", async (c) => {
 	const auth = await verifyJWT(token, c.env.NEXT_PUBLIC_API_URL);
 	if (!auth) return c.json({ error: "Unauthorized" }, 401);
 
-	// Denied and unknown hosts are omitted rather than erroring the batch: a
-	// partial answer still renders every dot the caller may see.
+	// Denied hosts are omitted rather than erroring the batch: a partial answer
+	// still renders every dot the caller may see. A host that has never
+	// connected has no object and is offline without any access check.
+	const serverRead = isServerPresenceScope(auth.scope);
 	const entries = await Promise.all(
 		hostIds.map(async (hostId) => {
-			const access = await checkHostAccess(
-				auth,
-				token,
-				hostId,
-				c.env.NEXT_PUBLIC_API_URL,
-			);
-			if (!access.ok) return null;
+			const parsed = parseHostRoutingKey(hostId);
+			if (!parsed || !auth.organizationIds.includes(parsed.organizationId)) {
+				return null;
+			}
 			const stub = await tunnelStub(c, hostId);
 			if (!stub) return [hostId, { online: false, lastSeenAt: null }] as const;
-			return [hostId, await stub.presenceInfo()] as const;
+			const presence = await stub.presenceInfo(
+				serverRead ? null : callerOf(auth, token),
+			);
+			if (presence.access !== "allowed") return null;
+			return [
+				hostId,
+				{ online: presence.online, lastSeenAt: presence.lastSeenAt },
+			] as const;
 		}),
 	);
 	const hosts: Record<string, { online: boolean; lastSeenAt: number | null }> =
@@ -188,12 +275,18 @@ function pathAfterHost(c: Context<AppContext>): string {
 
 app.get("/hosts/:hostId/_whoowns", async (c) => {
 	const hostId = c.req.param("hostId");
-	const result = await authenticate(c, hostId);
+	const result = await authenticate(c, hostId, "reach");
 	if (isDenial(result)) {
 		return c.json({ error: result.message }, result.status);
 	}
 	const stub = await tunnelStub(c, hostId);
-	if (!stub || !(await stub.isConnected())) {
+	if (!stub) return c.json({ error: "Host not connected" }, 503);
+	const connected = await stub.isConnected(callerFor(result));
+	if (connected.access !== "allowed") {
+		const refused = accessDenial(connected.access);
+		return c.json({ error: refused.message }, refused.status);
+	}
+	if (!connected.connected) {
 		return c.json({ error: "Host not connected" }, 503);
 	}
 	return c.json({ ok: true });
@@ -202,60 +295,107 @@ app.get("/hosts/:hostId/_whoowns", async (c) => {
 const authMiddleware: MiddlewareHandler<AppContext> = async (c, next) => {
 	const hostId = c.req.param("hostId");
 	if (!hostId) return c.json({ error: "Missing hostId" }, 400);
-	const result = await authenticate(c, hostId);
+	const path = pathAfterHost(c);
+	if (path !== "" && (!path.startsWith("/") || path.startsWith("//"))) {
+		return c.json({ error: "Invalid path" }, 400);
+	}
+	const result = await authenticate(c, hostId, "reach");
 	if (isDenial(result)) {
-		if (isTrpcPath(pathAfterHost(c))) {
+		const router = hostTrpcRouter(path);
+		if (router) {
 			return trpcErrorResponse(
 				c,
-				result.status === 403 ? "FORBIDDEN" : "UNAUTHORIZED",
+				router,
+				result.status === 403
+					? "FORBIDDEN"
+					: result.status === 500
+						? "INTERNAL_SERVER_ERROR"
+						: "UNAUTHORIZED",
 				result.message,
 			);
 		}
 		return c.json({ error: result.message }, result.status);
 	}
 	c.set("auth", result.auth);
-	c.set("token", result.token);
+	c.set("caller", callerFor(result));
 	c.set("hostId", hostId);
 	return next();
 };
 
+function callerFor(result: Authenticated): Caller {
+	return result.cloudWorkspaceId
+		? { userId: result.auth.sub, token: "", preAuthorized: true }
+		: callerOf(result.auth, result.token);
+}
+
 app.use("/hosts/:hostId/*", authMiddleware);
 
-app.all("/hosts/:hostId/trpc/*", async (c) => {
+const proxyHostHttp = async (
+	c: Context<AppContext>,
+	router: HostTrpcRouter,
+) => {
 	const hostId = c.get("hostId");
 	const url = new URL(c.req.url);
-	const path = pathAfterHost(c) || "/";
+	const path = pathAfterHost(c);
 	const query = url.search.slice(1);
 
 	const headers = buildUpstreamHeaders(c.req.raw.headers, c.get("auth").sub);
 
 	const stub = await tunnelStub(c, hostId);
 	if (!stub) {
-		return trpcErrorResponse(c, "SERVICE_UNAVAILABLE", "Host is not online");
+		return trpcErrorResponse(
+			c,
+			router,
+			"SERVICE_UNAVAILABLE",
+			"Host is not online",
+		);
 	}
-	const result = await stub.proxyHttp({
+	const caller = c.get("caller");
+	const result = await stub.proxyHttp(caller, {
 		method: c.req.method,
 		pathWithQuery: query ? `${path}?${query}` : path,
 		headers,
 		body: new Uint8Array(await c.req.raw.arrayBuffer()),
 	});
 	if (!result.ok) {
+		if (result.reason === "denied" || result.reason === "access-error") {
+			const refused = accessDenial(
+				result.reason === "denied" ? "denied" : "error",
+			);
+			return trpcErrorResponse(
+				c,
+				router,
+				refused.status === 403 ? "FORBIDDEN" : "INTERNAL_SERVER_ERROR",
+				refused.message,
+			);
+		}
 		if (result.reason === "dial-failed") {
 			return trpcErrorResponse(
 				c,
+				router,
 				"BAD_GATEWAY",
 				"Host could not reach the relay",
 			);
 		}
-		return (await stub.isConnected())
-			? trpcErrorResponse(c, "BAD_GATEWAY", "Request timed out")
-			: trpcErrorResponse(c, "SERVICE_UNAVAILABLE", "Host is not online");
+		const connected = await stub.isConnected(caller);
+		return connected.access === "allowed" && connected.connected
+			? trpcErrorResponse(c, router, "BAD_GATEWAY", "Request timed out")
+			: trpcErrorResponse(
+					c,
+					router,
+					"SERVICE_UNAVAILABLE",
+					"Host is not online",
+				);
 	}
 	return new Response(result.body.byteLength > 0 ? result.body : null, {
 		status: result.status,
 		headers: result.headers,
 	});
-});
+};
+
+for (const router of HOST_TRPC_ROUTERS) {
+	app.all(`/hosts/:hostId${router.prefix}/*`, (c) => proxyHostHttp(c, router));
+}
 
 app.get("/hosts/:hostId/*", async (c) => {
 	if (!isWsUpgrade(c)) {
@@ -264,7 +404,6 @@ app.get("/hosts/:hostId/*", async (c) => {
 	const hostId = c.get("hostId");
 	const url = new URL(c.req.url);
 	const path = pathAfterHost(c) || "/";
-	if (path.startsWith("//")) return c.json({ error: "Invalid path" }, 400);
 	const query = url.search.slice(1);
 	const ticket = crypto.randomUUID();
 
@@ -272,7 +411,16 @@ app.get("/hosts/:hostId/*", async (c) => {
 	// before the handshake instead of open-then-close.
 	const stub = await tunnelStub(c, hostId);
 	if (!stub) return c.json({ error: "Host not connected" }, 503);
-	const prepared = await stub.prepareStream(ticket, path, query || undefined);
+	const prepared = await stub.prepareStream(
+		c.get("caller"),
+		ticket,
+		path,
+		query || undefined,
+	);
+	if (prepared === "denied" || prepared === "access-error") {
+		const refused = accessDenial(prepared === "denied" ? "denied" : "error");
+		return c.json({ error: refused.message }, refused.status);
+	}
 	if (prepared === "no-host") {
 		return c.json({ error: "Host not connected" }, 503);
 	}
@@ -307,9 +455,10 @@ function isPeerGone(message: string): boolean {
 
 // Exceptions only — console/breadcrumb capture stays off: retaining every log
 // line is a memory leak at relay volume. No-op until SENTRY_DSN is set.
+// No tracesSampleRate either: 0 keeps tracing enabled and inherits the caller's
+// sampling decision, which stored 165k /presence spans a day from api traces.
 const sentryOptions = (env: RelayEnv): Sentry.CloudflareOptions => ({
 	dsn: env.SENTRY_DSN,
-	tracesSampleRate: 0,
 	sendDefaultPii: false,
 	integrations: (defaults) =>
 		defaults.filter((integration) => integration.name !== "Console"),

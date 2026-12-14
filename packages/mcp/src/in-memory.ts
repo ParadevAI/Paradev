@@ -13,7 +13,65 @@ export interface InMemoryClientOptions {
 	organizationId: string;
 	clientLabel: string;
 	relayUrl: string;
+	realtimeUrl: string;
 	onToolCall?: McpToolCallEmitter;
+}
+
+/** The person can't act in the organization: no such person, or not a member of it. */
+export class McpOwnerError extends Error {}
+
+/**
+ * The context a server-side caller acts with: one person in one of their
+ * organizations, with a short-lived token for host calls.
+ */
+export async function mcpContextForUser({
+	userId,
+	organizationId,
+	clientLabel,
+	relayUrl,
+	realtimeUrl,
+}: Omit<InMemoryClientOptions, "onToolCall">): Promise<McpContext> {
+	const [user] = await db
+		.select({ email: users.email })
+		.from(users)
+		.where(eq(users.id, userId))
+		.limit(1);
+	if (!user) {
+		throw new McpOwnerError(`User ${userId} not found`);
+	}
+	const memberships = await db
+		.select({ organizationId: members.organizationId })
+		.from(members)
+		.where(eq(members.userId, userId));
+	const organizationIds = [
+		...new Set(memberships.map((m) => m.organizationId)),
+	];
+	if (!organizationIds.includes(organizationId)) {
+		throw new McpOwnerError(
+			`User ${userId} is not a member of organization ${organizationId}`,
+		);
+	}
+
+	// Same scoping as resolveMcpContext: the relay trusts this claim, so the
+	// host-call token must carry only the org this client is bound to.
+	const bearerToken = await mintUserJwt({
+		userId,
+		organizationIds: [organizationId],
+		ttlSeconds: 300,
+	});
+
+	return {
+		userId,
+		email: user.email,
+		organizationId,
+		organizationIds,
+		source: "api-key",
+		clientLabel,
+		requestId: crypto.randomUUID(),
+		bearerToken,
+		relayUrl,
+		realtimeUrl,
+	};
 }
 
 /**
@@ -26,56 +84,13 @@ export interface InMemoryClientOptions {
  * Use it inside a `try/finally` or with `await using` if your runtime supports it.
  */
 export async function createInMemoryMcpClient({
-	userId,
-	organizationId,
-	clientLabel,
-	relayUrl,
 	onToolCall,
+	...caller
 }: InMemoryClientOptions): Promise<{
 	client: Client;
 	cleanup: () => Promise<void>;
 }> {
-	const [user] = await db
-		.select({ email: users.email })
-		.from(users)
-		.where(eq(users.id, userId))
-		.limit(1);
-	if (!user) {
-		throw new Error(`User ${userId} not found`);
-	}
-	const memberships = await db
-		.select({ organizationId: members.organizationId })
-		.from(members)
-		.where(eq(members.userId, userId));
-	const organizationIds = [
-		...new Set(memberships.map((m) => m.organizationId)),
-	];
-	if (!organizationIds.includes(organizationId)) {
-		throw new Error(
-			`User ${userId} is not a member of organization ${organizationId}`,
-		);
-	}
-
-	// Same scoping as resolveMcpContext: the relay trusts this claim, so the
-	// host-call token must carry only the org this client is bound to.
-	const bearerToken = await mintUserJwt({
-		userId,
-		email: user.email,
-		organizationIds: [organizationId],
-		ttlSeconds: 300,
-	});
-
-	const mcpContext: McpContext = {
-		userId,
-		email: user.email,
-		organizationId,
-		organizationIds,
-		source: "api-key",
-		clientLabel,
-		requestId: crypto.randomUUID(),
-		bearerToken,
-		relayUrl,
-	};
+	const mcpContext = await mcpContextForUser(caller);
 
 	const server = createMcpServer({ onToolCall });
 	const [serverTransport, clientTransport] =

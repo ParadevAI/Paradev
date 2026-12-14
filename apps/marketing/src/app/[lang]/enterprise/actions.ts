@@ -2,7 +2,10 @@
 
 import { msg } from "@lingui/core/macro";
 import { EnterpriseInquiryEmail } from "@superset/email/emails/internal/enterprise-inquiry";
-import { i18n } from "@superset/i18n";
+import { NOREPLY_FROM } from "@superset/email/sender";
+import { isSupportedLocale } from "@superset/i18n/locales";
+import { getI18nInstance, preloadServerLocale } from "@superset/i18n/server";
+import { COMPANY } from "@superset/shared/constants";
 import { Resend } from "resend";
 import { z } from "zod";
 import { env } from "@/env";
@@ -21,7 +24,13 @@ const enterpriseFormDataSchema = z.object({
 	honeypot: z.string().optional(),
 });
 
-export async function submitEnterpriseInquiry(data: unknown) {
+export async function submitEnterpriseInquiry(
+	data: unknown,
+	requestedLocale = "en",
+) {
+	const locale = isSupportedLocale(requestedLocale) ? requestedLocale : "en";
+	await preloadServerLocale(locale);
+	const i18n = getI18nInstance(locale);
 	const parsedData = enterpriseFormDataSchema.safeParse(data);
 	if (!parsedData.success) {
 		return {
@@ -111,8 +120,8 @@ export async function submitEnterpriseInquiry(data: unknown) {
 		}
 
 		const { error } = await resend.emails.send({
-			from: "Superset <noreply@superset.sh>",
-			to: "support@superset.sh",
+			from: NOREPLY_FROM,
+			to: COMPANY.SUPPORT_EMAIL,
 			// CC the submitter so they keep a copy and stay on the reply thread.
 			cc: sanitizedEmail,
 			replyTo: sanitizedEmail,

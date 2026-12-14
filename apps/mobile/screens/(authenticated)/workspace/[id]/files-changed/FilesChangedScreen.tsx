@@ -1,13 +1,13 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
-import { formatNumber } from "@superset/i18n/format";
+import { useFormat } from "@superset/i18n/react";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { FileDiff } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ViewInstance } from "react-native";
 import {
-	ActionSheetIOS,
 	ActivityIndicator,
 	Alert,
 	Linking,
@@ -18,12 +18,24 @@ import {
 	View,
 } from "react-native";
 import { useSharedValue, withDecay } from "react-native-reanimated";
+import {
+	SafeAreaView,
+	useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { tokenizeCode } from "@/components/ai-elements/code-block";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
+import { showActionSheet } from "@/lib/action-sheet";
+import { env } from "@/lib/env";
+import { errorCopy } from "@/lib/errors";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
+import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
+import {
+	anchorOf,
+	ToolbarAnchor,
+} from "@/screens/(authenticated)/components/ToolbarAnchor";
 import {
 	type ChangesetFile,
 	useWorkspaceChangeset,
@@ -47,6 +59,7 @@ import { FileHeaderRow } from "./components/FileHeaderRow";
 import { HunkSegmentCell } from "./components/HunkSegmentCell";
 import { ReviewOverlay } from "./components/ReviewOverlay";
 import { useChangesetListItems } from "./hooks/useChangesetListItems";
+import { useHorizontalWheel } from "./hooks/useHorizontalWheel";
 import { useViewedFilesStore } from "./stores/viewedFilesStore";
 import type { LineRow, ListItem } from "./utils/buildListItems";
 import {
@@ -61,7 +74,6 @@ import {
 	DIFF_LINE_HEIGHT,
 	ESTIMATED_CHAR_WIDTH,
 	GUTTER_WIDTH,
-	HUNK_ROW_HEIGHT,
 } from "./utils/diffMetrics";
 
 const MAX_HIGHLIGHT_BYTES = 200_000;
@@ -75,11 +87,14 @@ const FETCH_PIPELINE_LOOKAHEAD = 3;
 const ANIMATED_TOGGLE_MAX_PX = 1_400;
 
 export function FilesChangedScreen() {
+	const { formatNumber } = useFormat();
+
 	const { t } = useLingui();
 	const { id } = useLocalSearchParams<{ id: string }>();
 	const router = useRouter();
 	const workspaceId = id ?? null;
 	const { width: windowWidth } = useWindowDimensions();
+	const safeArea = useSafeAreaInsets();
 	const queryClient = useQueryClient();
 
 	const changeset = useWorkspaceChangeset(workspaceId);
@@ -159,6 +174,7 @@ export function FilesChangedScreen() {
 		(path: string) => {
 			const file = changeset.files.find((entry) => entry.path === path);
 			if (!file) return;
+			if (file.additions === null || file.deletions === null) return;
 			const estimate = (file.additions + file.deletions + 8) * DIFF_LINE_HEIGHT;
 			if (estimate <= ANIMATED_TOGGLE_MAX_PX) animateNextListUpdate();
 		},
@@ -286,7 +302,8 @@ export function FilesChangedScreen() {
 	// Horizontal pan: one shared value, per-segment clamping in HunkSegmentCell.
 	const scrollX = useSharedValue(0);
 	const maxScrollX = useSharedValue(0);
-	const codeViewportWidth = windowWidth - GUTTER_WIDTH;
+	const codeViewportWidth =
+		windowWidth - safeArea.left - safeArea.right - GUTTER_WIDTH;
 
 	const contentWidths = useMemo(() => {
 		const byPath = new Map<string, number>();
@@ -310,7 +327,9 @@ export function FilesChangedScreen() {
 		}
 	}, [contentWidths.maxOffset, maxScrollX, scrollX]);
 
+	const wheelRef = useHorizontalWheel({ scrollX, maxScrollX });
 	const panStartX = useRef(0);
+	const shareAnchorRef = useRef<ViewInstance>(null);
 	const panResponder = useMemo(
 		() =>
 			PanResponder.create({
@@ -357,9 +376,10 @@ export function FilesChangedScreen() {
 	);
 
 	const onCommentMenu = useCallback(
-		(comment: DraftComment) => {
-			ActionSheetIOS.showActionSheetWithOptions(
+		(comment: DraftComment, anchor: number | null) => {
+			showActionSheet(
 				{
+					anchor: anchor ?? undefined,
 					options: [
 						t({ message: "Edit" }),
 						t({ message: "Delete" }),
@@ -424,7 +444,7 @@ export function FilesChangedScreen() {
 									t({
 										message: "Could not delete file",
 									}),
-									cause instanceof Error ? cause.message : String(cause),
+									errorCopy(cause),
 								);
 							});
 					},
@@ -529,17 +549,6 @@ export function FilesChangedScreen() {
 							onToggleViewed={onToggleViewed}
 						/>
 					);
-				case "hunk":
-					return (
-						<View
-							className="bg-sky-500/10 justify-center px-3"
-							style={{ height: HUNK_ROW_HEIGHT }}
-						>
-							<Text className="text-sky-300/80 font-mono text-[12px]">
-								{item.header}
-							</Text>
-						</View>
-					);
 				case "segment":
 					return (
 						<HunkSegmentCell
@@ -625,7 +634,9 @@ export function FilesChangedScreen() {
 
 	const shareUrl =
 		pullRequest?.url ??
-		(workspaceId ? `https://app.superset.sh/workspaces/${workspaceId}` : null);
+		(workspaceId
+			? `${env.EXPO_PUBLIC_WEB_URL}/workspaces/${workspaceId}`
+			: null);
 
 	return (
 		<View className="bg-background flex-1">
@@ -641,46 +652,61 @@ export function FilesChangedScreen() {
 						<Text className="font-semibold text-[16px]">
 							<Trans>Files changed</Trans>
 						</Text>
-						<View className="flex-row gap-1.5">
-							<Text className="text-green-500 font-semibold text-[11.5px]">
-								+{formatNumber(changeset.additions)}
-							</Text>
-							<Text className="text-red-500 font-semibold text-[11.5px]">
-								−{formatNumber(changeset.deletions)}
-							</Text>
-						</View>
+						{(changeset.additions > 0 || changeset.deletions > 0) && (
+							<View className="flex-row gap-1.5">
+								{changeset.additions > 0 && (
+									<Text className="text-green-500 font-semibold text-[11.5px]">
+										+{formatNumber(changeset.additions)}
+									</Text>
+								)}
+								{changeset.deletions > 0 && (
+									<Text className="text-red-500 font-semibold text-[11.5px]">
+										−{formatNumber(changeset.deletions)}
+									</Text>
+								)}
+							</View>
+						)}
 					</View>
 				</Stack.Title>
-				<Stack.Toolbar placement="right">
-					<Stack.Toolbar.Menu
-						icon="ellipsis"
+				<HeaderToolbar placement="right">
+					<HeaderToolbar.Menu
+						icon="more"
 						accessibilityLabel={t({
 							message: "More actions",
 						})}
 					>
-						<Stack.Toolbar.MenuAction
-							icon="square.and.arrow.up"
+						<HeaderToolbar.MenuAction
+							icon="share"
 							onPress={() => {
-								if (shareUrl) void Share.share({ url: shareUrl });
+								if (shareUrl)
+									void Share.share(
+										{ url: shareUrl },
+										{ anchor: anchorOf(shareAnchorRef) },
+									);
 							}}
 						>
 							{t({ message: "Share" })}
-						</Stack.Toolbar.MenuAction>
+						</HeaderToolbar.MenuAction>
 						{pullRequest ? (
-							<Stack.Toolbar.MenuAction
-								icon="arrow.up.right.square"
+							<HeaderToolbar.MenuAction
+								icon="openExternal"
 								onPress={() => void Linking.openURL(pullRequest.url)}
 							>
 								{t({
 									message: "Open on GitHub",
 								})}
-							</Stack.Toolbar.MenuAction>
+							</HeaderToolbar.MenuAction>
 						) : null}
-					</Stack.Toolbar.Menu>
-				</Stack.Toolbar>
+					</HeaderToolbar.Menu>
+				</HeaderToolbar>
 			</Stack.Screen>
 			<CharWidthProbe onMeasure={setCharWidth} />
-			<View className="flex-1" {...panResponder.panHandlers}>
+			<SafeAreaView
+				ref={wheelRef}
+				edges={["left", "right"]}
+				style={{ flex: 1 }}
+				{...panResponder.panHandlers}
+			>
 				<CellTransitionsContext.Provider value={cellTransitions}>
 					<FlashList
 						ref={listRef}
@@ -711,7 +737,7 @@ export function FilesChangedScreen() {
 						}
 					/>
 				</CellTransitionsContext.Provider>
-			</View>
+			</SafeAreaView>
 			<ReviewOverlay
 				draftCount={comments.length}
 				onFinishReview={() =>
@@ -721,6 +747,7 @@ export function FilesChangedScreen() {
 					router.push(`/(authenticated)/workspace/${workspaceId}/jump-to-file`)
 				}
 			/>
+			<ToolbarAnchor ref={shareAnchorRef} />
 		</View>
 	);
 }

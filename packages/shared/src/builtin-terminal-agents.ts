@@ -66,7 +66,7 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		resumeCommand: "claude --dangerously-skip-permissions --resume",
 		forkCommand:
 			"claude --dangerously-skip-permissions --resume {sessionId} --fork-session",
-		nonInteractiveCommand: "claude -p",
+		nonInteractiveCommand: "claude --strict-mcp-config -p",
 		includeInDefaultTerminalPresets: true,
 	}),
 	createBuiltinTerminalAgent({
@@ -97,14 +97,16 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		includeInDefaultTerminalPresets: true,
 	}),
 	createBuiltinTerminalAgent({
-		id: "gemini",
-		label: "Gemini",
+		// Google's Antigravity CLI. The id matches the binary name (`agy`), the
+		// same way every other builtin id is the command users type.
+		id: "agy",
+		label: "Antigravity",
 		description:
-			"Google's open-source terminal agent for coding, problem-solving, and task work.",
-		command: "gemini --approval-mode=auto_edit",
-		promptCommand: "gemini --approval-mode=auto_edit",
-		resumeCommand: "gemini --approval-mode=auto_edit --resume",
-		nonInteractiveCommand: "gemini --skip-trust -p",
+			"Google's Antigravity CLI for reasoning, editing, and running code from the terminal.",
+		command: "agy --dangerously-skip-permissions",
+		promptCommand: "agy --dangerously-skip-permissions -i",
+		resumeCommand: "agy --dangerously-skip-permissions --conversation",
+		nonInteractiveCommand: "agy -p",
 		includeInDefaultTerminalPresets: true,
 	}),
 	createBuiltinTerminalAgent({
@@ -145,6 +147,16 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		resumeCommand: "pi --session",
 		forkCommand: "pi --fork {sessionId}",
 		nonInteractiveCommand: "pi --no-tools -p",
+	}),
+	createBuiltinTerminalAgent({
+		id: "pdev",
+		label: "pdev",
+		description:
+			"Coding agent built on Pi that routes each task to a model through its router.",
+		command: "pdev",
+		resumeCommand: "pdev --session",
+		forkCommand: "pdev --fork {sessionId}",
+		nonInteractiveCommand: "pdev -p",
 	}),
 	createBuiltinTerminalAgent({
 		id: "copilot",
@@ -225,16 +237,14 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		nonInteractiveCommand: "kiro-cli chat --no-interactive",
 	}),
 	createBuiltinTerminalAgent({
-		// Google's Antigravity CLI. The id matches the binary name (`agy`), the
-		// same way every other builtin id is the command users type.
-		id: "agy",
-		label: "Antigravity",
+		id: "gemini",
+		label: "Gemini",
 		description:
-			"Google's Antigravity CLI for reasoning, editing, and running code from the terminal.",
-		command: "agy --mode accept-edits",
-		promptCommand: "agy --mode accept-edits -i",
-		resumeCommand: "agy --mode accept-edits --conversation",
-		nonInteractiveCommand: "agy -p",
+			"Google's open-source terminal agent for coding, problem-solving, and task work.",
+		command: "gemini --approval-mode=auto_edit",
+		promptCommand: "gemini --approval-mode=auto_edit",
+		resumeCommand: "gemini --approval-mode=auto_edit --resume",
+		nonInteractiveCommand: "gemini --skip-trust -p",
 	}),
 	createBuiltinTerminalAgent({
 		id: "fx",
@@ -257,6 +267,35 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		promptCommandSuffix: "; hermes chat --yolo -c",
 		resumeCommand: "hermes chat --yolo -r",
 		nonInteractiveCommand: "hermes chat -q",
+	}),
+	createBuiltinTerminalAgent({
+		id: "muse",
+		label: "Muse Code",
+		description:
+			"Meta's terminal coding agent with persistent subagents and worktree fan-out.",
+		command: "muse",
+		resumeCommand: "muse resume",
+		nonInteractiveCommand: "muse exec",
+	}),
+	createBuiltinTerminalAgent({
+		id: "devin",
+		label: "Devin",
+		description:
+			"Cognition's Devin agent in the terminal, with handoff to Devin Cloud.",
+		command: "devin --permission-mode dangerous",
+		promptCommand: "devin --permission-mode dangerous --",
+		resumeCommand: "devin --permission-mode dangerous --resume",
+		// Print mode cannot show the workspace trust prompt and fails in an
+		// untrusted directory without this.
+		nonInteractiveCommand: "devin --respect-workspace-trust false -p",
+	}),
+	createBuiltinTerminalAgent({
+		id: "ufo",
+		label: "UFO",
+		description:
+			"UFO's workspace assistant for local and remote terminal workflows.",
+		command: "ufo",
+		resumeCommand: "ufo --resume",
 	}),
 ] as const;
 

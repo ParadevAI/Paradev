@@ -11,7 +11,12 @@ import { portManager } from "../ports/port-manager.ts";
 import { getLabelsForWorkspace } from "../ports/static-ports.ts";
 import type { WorkspaceFilesystemManager } from "../runtime/filesystem/index.ts";
 import type { GitWatcher } from "./git-watcher.ts";
-import type { ClientMessage, ServerMessage } from "./types.ts";
+import type {
+	ClientMessage,
+	DistributiveOmit,
+	ServerMessage,
+	TerminalLifecycleMessage,
+} from "./types.ts";
 
 type WsSocket = {
 	send: (data: string) => void;
@@ -43,13 +48,25 @@ const MAX_FILE_WATCHES_PER_CLIENT = 256;
  */
 export const MAX_GIT_WATCHES_PER_CLIENT = 2000;
 
+type WorkspaceCreateSettledMessage = Extract<
+	ServerMessage,
+	{ type: "workspace:create-settled" }
+>;
+
+/** Matches the desktop's `CREATE_SETTLE_TIMEOUT_MS`, the longest a client waits. */
+const CREATE_SETTLED_REPLAY_TTL_MS = 10 * 60_000;
+const CREATE_SETTLED_REPLAY_MAX_ENTRIES = 50;
+
 type WorkspaceChangedListener = (
 	message: Omit<Extract<ServerMessage, { type: "workspace:changed" }>, "type">,
 ) => void;
 
-type TerminalLifecycleListener = (
-	message: Omit<Extract<ServerMessage, { type: "terminal:lifecycle" }>, "type">,
-) => void;
+export type TerminalLifecycleEvent = DistributiveOmit<
+	TerminalLifecycleMessage,
+	"type"
+>;
+
+type TerminalLifecycleListener = (message: TerminalLifecycleEvent) => void;
 
 function sendMessage(socket: WsSocket, message: ServerMessage): void {
 	if (socket.readyState !== 1) return;
@@ -60,6 +77,9 @@ function parseClientMessage(data: unknown): ClientMessage | null {
 	try {
 		const raw = typeof data === "string" ? data : String(data);
 		const parsed = JSON.parse(raw);
+		if (parsed && typeof parsed === "object" && parsed.type === "ping") {
+			return { type: "ping" };
+		}
 		if (
 			parsed &&
 			typeof parsed === "object" &&
@@ -92,6 +112,7 @@ export interface EventBusOptions {
 	db: HostDb;
 	filesystem: WorkspaceFilesystemManager;
 	gitWatcher: GitWatcher;
+	now?: () => number;
 }
 
 /**
@@ -113,10 +134,16 @@ export class EventBus {
 	private readonly filesystem: WorkspaceFilesystemManager;
 	private removeGitListener: (() => void) | null = null;
 	private removePortListeners: (() => void) | null = null;
+	private readonly now: () => number;
+	private readonly recentCreateSettled = new Map<
+		string,
+		{ message: WorkspaceCreateSettledMessage; expiresAt: number }
+	>();
 
 	constructor(options: EventBusOptions) {
 		this.filesystem = options.filesystem;
 		this.gitWatcher = options.gitWatcher;
+		this.now = options.now ?? Date.now;
 	}
 
 	start(): void {
@@ -161,6 +188,17 @@ export class EventBus {
 			fileWatches: new Map(),
 			gitSubscriptions: new Set(),
 		});
+		this.pruneCreateSettled();
+		try {
+			for (const { message } of this.recentCreateSettled.values()) {
+				sendMessage(socket, message);
+			}
+		} catch (error) {
+			console.error("[event-bus] create-settled replay failed — dropping", {
+				error,
+			});
+			this.handleClose(socket);
+		}
 	}
 
 	handleMessage(socket: WsSocket, data: unknown): void {
@@ -170,7 +208,9 @@ export class EventBus {
 		const message = parseClientMessage(data);
 		if (!message) return;
 
-		if (message.type === "fs:watch") {
+		if (message.type === "ping") {
+			sendMessage(socket, { type: "pong" });
+		} else if (message.type === "fs:watch") {
 			this.startFsWatch(socket, state, message.workspaceId);
 		} else if (message.type === "fs:unwatch") {
 			this.stopFsWatch(state, message.workspaceId);
@@ -217,6 +257,11 @@ export class EventBus {
 		}
 	}
 
+	/** For git state changes GitWatcher cannot see, such as a ref fetched into the common dir. */
+	broadcastGitChanged(workspaceId: string): void {
+		this.broadcast({ type: "git:changed", workspaceId });
+	}
+
 	/**
 	 * Fan out an agent lifecycle event (hook completion) to all connected
 	 * clients. The workspace-client filters by `workspaceId` on the receiving
@@ -248,12 +293,7 @@ export class EventBus {
 	 * status can otherwise get stuck when a terminal exits while its pane is not
 	 * mounted and therefore cannot observe the terminal websocket `exit` packet.
 	 */
-	broadcastTerminalLifecycle(
-		message: Omit<
-			Extract<ServerMessage, { type: "terminal:lifecycle" }>,
-			"type"
-		>,
-	): void {
+	broadcastTerminalLifecycle(message: TerminalLifecycleEvent): void {
 		for (const listener of this.terminalLifecycleListeners) {
 			try {
 				listener(message);
@@ -269,6 +309,15 @@ export class EventBus {
 	onTerminalLifecycle(listener: TerminalLifecycleListener): () => void {
 		this.terminalLifecycleListeners.add(listener);
 		return () => this.terminalLifecycleListeners.delete(listener);
+	}
+
+	broadcastChatSessionsChanged(
+		message: Omit<
+			Extract<ServerMessage, { type: "chat:sessions-changed" }>,
+			"type"
+		>,
+	): void {
+		this.broadcast({ type: "chat:sessions-changed", ...message });
 	}
 
 	broadcastPageWatchChanged(
@@ -302,6 +351,17 @@ export class EventBus {
 				});
 			}
 		}
+		if (message.eventType === "deleted") {
+			for (const [workspaceId, { message: settled }] of this
+				.recentCreateSettled) {
+				if (
+					workspaceId === message.workspaceId ||
+					settled.canonicalWorkspaceId === message.workspaceId
+				) {
+					this.recentCreateSettled.delete(workspaceId);
+				}
+			}
+		}
 		this.broadcast({ type: "workspace:changed", ...message });
 	}
 
@@ -327,7 +387,42 @@ export class EventBus {
 			"type"
 		>,
 	): void {
-		this.broadcast({ type: "workspace:create-settled", ...message });
+		const settled: WorkspaceCreateSettledMessage = {
+			type: "workspace:create-settled",
+			...message,
+		};
+		// Retry reuses the id and subscribes before its request reaches us, so
+		// a replayed failure could fail the retry with the old error.
+		if (message.ok) {
+			this.recentCreateSettled.delete(message.workspaceId);
+			this.recentCreateSettled.set(message.workspaceId, {
+				message: settled,
+				expiresAt: this.now() + CREATE_SETTLED_REPLAY_TTL_MS,
+			});
+			this.pruneCreateSettled();
+		}
+		this.broadcast(settled);
+	}
+
+	private pruneCreateSettled(): void {
+		const now = this.now();
+		for (const [workspaceId, entry] of this.recentCreateSettled) {
+			if (entry.expiresAt <= now) this.recentCreateSettled.delete(workspaceId);
+		}
+		while (this.recentCreateSettled.size > CREATE_SETTLED_REPLAY_MAX_ENTRIES) {
+			const oldest = this.recentCreateSettled.keys().next().value;
+			if (oldest === undefined) break;
+			this.recentCreateSettled.delete(oldest);
+		}
+	}
+
+	broadcastWorkspaceNamingFailed(
+		message: Omit<
+			Extract<ServerMessage, { type: "workspace:naming-failed" }>,
+			"type"
+		>,
+	): void {
+		this.broadcast({ type: "workspace:naming-failed", ...message });
 	}
 
 	/**
@@ -466,6 +561,10 @@ export class EventBus {
 					workspaceId,
 					error,
 				});
+				if (state.fsSubscriptions.get(workspaceId)?.dispose === dispose) {
+					state.fsSubscriptions.delete(workspaceId);
+				}
+				dispose();
 				sendMessage(socket, {
 					type: "error",
 					message:

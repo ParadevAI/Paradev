@@ -1,81 +1,54 @@
-import { Trans, useLingui } from "@lingui/react/macro";
-import {
-	getInvitableRoles,
-	type OrganizationRole,
-} from "@superset/shared/auth";
-import { alert } from "@superset/ui/atoms/Alert";
+import { Plural, Trans } from "@lingui/react/macro";
 import { Button } from "@superset/ui/button";
-import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { HiOutlinePlus } from "react-icons/hi2";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
-import { InviteMemberDialog } from "./components/InviteMemberDialog";
+import { useInviteMember } from "renderer/routes/_authenticated/hooks/useInviteMember";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
+import { useSeatCap } from "../../../../../hooks/useSeatCap";
 
-interface InviteMemberButtonProps {
-	currentUserRole: OrganizationRole;
-	organizationId: string;
-	organizationName: string;
-}
+export function InviteMemberButton() {
+	const invite = useInviteMember();
+	const { limit, scheduled, atLimit } = useSeatCap();
+	const setSearchQuery = useSetSettingsSearchQuery();
 
-export function InviteMemberButton({
-	currentUserRole,
-	organizationId,
-	organizationName,
-}: InviteMemberButtonProps) {
-	const { t } = useLingui();
-	const [open, setOpen] = useState(false);
-	const { gateFeature } = usePaywall();
-
-	const invitableRoles = getInvitableRoles(currentUserRole);
-
-	// Hide button if user can't invite anyone
-	if (invitableRoles.length === 0) {
+	if (!invite) {
 		return null;
 	}
 
-	const handleClick = () => {
-		gateFeature(GATED_FEATURES.INVITE_MEMBERS, () => {
-			alert({
-				title: t({
-					message: "This will affect your billing",
-				}),
-				description: t({
-					message:
-						"Adding members will increase your subscription cost, prorated to your billing cycle.",
-				}),
-				actions: [
-					{
-						label: t({
-							message: "Cancel",
-						}),
-						variant: "outline",
-						onClick: () => {},
-					},
-					{
-						label: t({
-							message: "Continue",
-						}),
-						onClick: () => setOpen(true),
-					},
-				],
-			});
-		});
-	};
-
 	return (
-		<>
-			<Button size="sm" onClick={handleClick} className="gap-1.5">
+		<div className="flex items-center gap-3">
+			{atLimit && limit !== null && (
+				<span className="text-xs text-muted-foreground">
+					{scheduled ? (
+						<Plural
+							value={limit}
+							one="Your next plan allows # member."
+							other="Your next plan allows # members."
+						/>
+					) : (
+						<Plural
+							value={limit}
+							one="Your plan allows # member."
+							other="Your plan allows # members."
+						/>
+					)}{" "}
+					<Link
+						to="/settings/billing"
+						onClick={() => setSearchQuery("")}
+						className="font-medium text-foreground underline underline-offset-4"
+					>
+						{scheduled ? (
+							<Trans>Manage plan</Trans>
+						) : (
+							<Trans>Upgrade to Team</Trans>
+						)}
+					</Link>
+				</span>
+			)}
+			<Button size="sm" onClick={invite} disabled={atLimit} className="gap-1.5">
 				<HiOutlinePlus className="h-3.5 w-3.5" />
 				<Trans>Invite member</Trans>
 			</Button>
-
-			<InviteMemberDialog
-				open={open}
-				onOpenChange={setOpen}
-				organizationId={organizationId}
-				organizationName={organizationName}
-				invitableRoles={invitableRoles}
-				currentUserRole={currentUserRole}
-			/>
-		</>
+		</div>
 	);
 }

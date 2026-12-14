@@ -1,21 +1,28 @@
 import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
 import {
+	chmodSync,
 	existsSync,
 	lstatSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	rmSync,
+	statSync,
 	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { workspaceRouter } from "../src/trpc/router/workspace";
 import { cleanupGitOps } from "../src/trpc/router/workspace-cleanup/git-ops";
-import { isMainWorkspace } from "../src/trpc/router/workspace-cleanup/is-main-workspace";
+import { isLocalCheckoutWorkspace } from "../src/trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import {
 	__testDestroysInFlight,
+	cleanupQueueLimits,
+	cleanupTeardownOps,
 	workspaceCleanupRouter,
 } from "../src/trpc/router/workspace-cleanup/workspace-cleanup";
+import { isWorktreeBeingDeleted } from "../src/trpc/router/workspace-cleanup/worktrees-being-deleted";
 import type { HostServiceContext } from "../src/types";
 import { WorkerTaskError } from "../src/workers/WorkerTaskRunner";
 
@@ -24,11 +31,16 @@ type WorkspaceRow = {
 	projectId: string | null;
 	worktreePath: string;
 	branch: string;
-	type?: "main" | "worktree" | "session";
+	type?: "local" | "worktree" | "session";
 	pullRequestId?: string | null;
 	archivedAt?: number | null;
 };
-type ProjectRow = { id: string; repoPath: string; worktreeBaseDir?: string };
+type ProjectRow = {
+	id: string;
+	repoPath: string;
+	worktreeBaseDir?: string;
+	name?: string;
+};
 
 type WorktreeState = { hasChanges: boolean; hasUnpushedCommits: boolean };
 
@@ -49,6 +61,8 @@ interface ContextSpec {
 	deleteBranch?: () => Promise<{ deleted: boolean }>;
 	// Simulates sqlite failure at the archive UPDATE — the commit point.
 	dbUpdateThrows?: boolean | "once";
+	// A live workspace that adopted the worktree while the delete was queued.
+	liveWorktreeOwner?: { id: string };
 }
 
 // Mutable per-test behavior read by the patched ops; makeCtx resets it.
@@ -58,7 +72,11 @@ interface ContextSpec {
 let gitOpsSpec: ContextSpec = {};
 
 const realGitOps = { ...cleanupGitOps };
-afterAll(() => Object.assign(cleanupGitOps, realGitOps));
+const realTeardownOps = { ...cleanupTeardownOps };
+afterAll(() => {
+	Object.assign(cleanupGitOps, realGitOps);
+	Object.assign(cleanupTeardownOps, realTeardownOps);
+});
 
 Object.assign(cleanupGitOps, {
 	resolveGitEnv: async () => {
@@ -78,6 +96,16 @@ Object.assign(cleanupGitOps, {
 		gitOpsSpec.deleteBranch ? gitOpsSpec.deleteBranch() : { deleted: true },
 } satisfies typeof realGitOps);
 
+/** Test teardown only: a directory whose write bit is cleared defeats
+ * `rmSync` exactly as it defeats the code under test, so the fixtures below
+ * hand their permissions back before deleting themselves. */
+function restoreOwnerAccess(root: string): void {
+	chmodSync(root, 0o700);
+	for (const entry of readdirSync(root, { withFileTypes: true })) {
+		if (entry.isDirectory()) restoreOwnerAccess(join(root, entry.name));
+	}
+}
+
 function makeCtx(spec: ContextSpec): HostServiceContext & {
 	__mocks: {
 		broadcastWorkspaceChanged: ReturnType<typeof mock>;
@@ -91,7 +119,8 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 		sync: () => workspaceRow,
 	}));
 	const projectFindFirst = mock(() => ({
-		sync: () => spec.project,
+		// `projects.name` is NOT NULL DEFAULT '' in the real table.
+		sync: () => (spec.project ? { name: "", ...spec.project } : undefined),
 	}));
 
 	const dbDeleteRun = mock(() => {});
@@ -126,7 +155,10 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 					// `.all` serves the terminal-session sweep; `.get` serves
 					// getHostWorktreeBaseDir when a spec sets no per-project
 					// worktreeBaseDir ("no host settings row" shape).
-					where: () => ({ all: terminalSelectAll, get: () => undefined }),
+					where: () => ({
+						all: terminalSelectAll,
+						get: () => spec.liveWorktreeOwner,
+					}),
 				}),
 			}),
 			update: () => ({
@@ -148,16 +180,16 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 	});
 }
 
-describe("isMainWorkspace", () => {
-	test("returns isMain: false when no local workspace row", async () => {
+describe("isLocalCheckoutWorkspace", () => {
+	test("does not share the checkout when no local workspace row", async () => {
 		const ctx = makeCtx({});
-		const result = await isMainWorkspace(ctx, "ws-1");
-		expect(result.isMain).toBe(false);
-		expect(result.reason).toBe(null);
+		const result = await isLocalCheckoutWorkspace(ctx, "ws-1");
+		expect(result.sharesProjectCheckout).toBe(false);
+		expect(result.local).toBeUndefined();
 	});
 
-	test("returns isMain: true when worktreePath equals project repoPath", async () => {
-		const tmp = mkdtempSync(join(tmpdir(), "is-main-"));
+	test("shares the checkout when worktreePath equals project repoPath", async () => {
+		const tmp = mkdtempSync(join(tmpdir(), "is-local-"));
 		try {
 			const ctx = makeCtx({
 				workspace: {
@@ -168,16 +200,15 @@ describe("isMainWorkspace", () => {
 				},
 				project: { id: "p-1", repoPath: tmp },
 			});
-			const result = await isMainWorkspace(ctx, "ws-1");
-			expect(result.isMain).toBe(true);
-			expect(result.reason).toContain("Main workspaces cannot be deleted");
+			const result = await isLocalCheckoutWorkspace(ctx, "ws-1");
+			expect(result.sharesProjectCheckout).toBe(true);
 		} finally {
 			rmSync(tmp, { recursive: true, force: true });
 		}
 	});
 
 	test("normalizes paths via realpath (symlinked worktree path equals repoPath)", async () => {
-		const tmp = mkdtempSync(join(tmpdir(), "is-main-"));
+		const tmp = mkdtempSync(join(tmpdir(), "is-local-"));
 		const realRepo = join(tmp, "real-repo");
 		const symRepo = join(tmp, "sym-repo");
 		mkdirSync(realRepo);
@@ -193,29 +224,29 @@ describe("isMainWorkspace", () => {
 				},
 				project: { id: "p-1", repoPath: realRepo },
 			});
-			const result = await isMainWorkspace(ctx, "ws-1");
-			expect(result.isMain).toBe(true);
+			const result = await isLocalCheckoutWorkspace(ctx, "ws-1");
+			expect(result.sharesProjectCheckout).toBe(true);
 		} finally {
 			rmSync(tmp, { recursive: true, force: true });
 		}
 	});
 
-	test("returns isMain: true via local type even when paths differ", async () => {
+	test("shares the checkout via local type even when paths differ", async () => {
 		const ctx = makeCtx({
 			workspace: {
 				id: "ws-1",
 				projectId: "p-1",
 				worktreePath: "/some/branch/wt",
 				branch: "feature",
-				type: "main",
+				type: "local",
 			},
 			project: { id: "p-1", repoPath: "/some/repo" },
 		});
-		const result = await isMainWorkspace(ctx, "ws-1");
-		expect(result.isMain).toBe(true);
+		const result = await isLocalCheckoutWorkspace(ctx, "ws-1");
+		expect(result.sharesProjectCheckout).toBe(true);
 	});
 
-	test("returns isMain: false when neither path equality nor local type fires", async () => {
+	test("does not share the checkout when neither path equality nor local type fires", async () => {
 		const ctx = makeCtx({
 			workspace: {
 				id: "ws-1",
@@ -226,8 +257,8 @@ describe("isMainWorkspace", () => {
 			},
 			project: { id: "p-1", repoPath: "/repo" },
 		});
-		const result = await isMainWorkspace(ctx, "ws-1");
-		expect(result.isMain).toBe(false);
+		const result = await isLocalCheckoutWorkspace(ctx, "ws-1");
+		expect(result.sharesProjectCheckout).toBe(false);
 	});
 });
 
@@ -242,17 +273,23 @@ describe("workspaceCleanup.inspect", () => {
 		project: { id: "p-1", repoPath: "/repo" },
 	};
 
-	test("blocks main workspaces with a destructive reason", async () => {
+	test("a local workspace is deletable without reading the shared checkout's state", async () => {
 		const ctx = makeCtx({
 			...wsAndProject,
-			workspace: { ...wsAndProject.workspace, type: "main" },
+			workspace: { ...wsAndProject.workspace, type: "local" },
+			worktreeState: async () => {
+				throw new Error("must not read the checkout");
+			},
 		});
 		const caller = workspaceCleanupRouter.createCaller(ctx);
 		const result = await caller.inspect({ workspaceId: "ws-1" });
-		expect(result.canDelete).toBe(false);
-		expect(result.reason).toContain("Main workspaces cannot be deleted");
-		expect(result.hasChanges).toBe(false);
-		expect(result.hasUnpushedCommits).toBe(false);
+		expect(result).toEqual({
+			canDelete: true,
+			reason: null,
+			hasChanges: false,
+			hasUnpushedCommits: false,
+			sharesProjectCheckout: true,
+		});
 	});
 
 	test("returns canDelete: true with no warnings when no local row", async () => {
@@ -264,6 +301,7 @@ describe("workspaceCleanup.inspect", () => {
 			reason: null,
 			hasChanges: false,
 			hasUnpushedCommits: false,
+			sharesProjectCheckout: false,
 		});
 	});
 
@@ -301,6 +339,7 @@ describe("workspaceCleanup.inspect", () => {
 			reason: null,
 			hasChanges: false,
 			hasUnpushedCommits: false,
+			sharesProjectCheckout: false,
 		});
 	});
 
@@ -316,6 +355,7 @@ describe("workspaceCleanup.inspect", () => {
 			reason: null,
 			hasChanges: false,
 			hasUnpushedCommits: false,
+			sharesProjectCheckout: false,
 		});
 	});
 });
@@ -384,6 +424,55 @@ describe("workspaceCleanup.destroy in-flight guard", () => {
 
 describe("workspaceCleanup.destroy cleanup ordering", () => {
 	beforeEach(() => __testDestroysInFlight.clear());
+
+	test("a local workspace retires its record without touching git or disk", async () => {
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		writeFileSync(join(repo, "dirty.txt"), "uncommitted");
+		let gitTouched = false;
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: repo,
+					branch: "main",
+					type: "local",
+				},
+				project: { id: "p-1", repoPath: repo },
+				worktreeState: async () => {
+					gitTouched = true;
+					return { hasChanges: true, hasUnpushedCommits: true };
+				},
+				removeWorktree: async () => {
+					gitTouched = true;
+					return { stillRegistered: false };
+				},
+				deleteBranch: async () => {
+					gitTouched = true;
+					return { deleted: true };
+				},
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
+
+			const result = await caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: true,
+				force: false,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.worktreeRemoved).toBe(false);
+			expect(result.branchDeleted).toBe(false);
+			expect(gitTouched).toBe(false);
+			expect(existsSync(join(repo, "dirty.txt"))).toBe(true);
+			const events = ctx.__mocks.broadcastWorkspaceChanged.mock.calls.map(
+				(call) => (call[0] as { eventType: string }).eventType,
+			);
+			expect(events).toEqual(["deleted"]);
+		} finally {
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
 
 	test("worktree removal failure blocks local delete while the path still exists", async () => {
 		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
@@ -460,6 +549,100 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 			expect(result.worktreeRemoved).toBe(true);
 			expect(existsSync(worktree)).toBe(false);
 		} finally {
+			rmSync(base, { recursive: true, force: true });
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+
+	test("git unregisters the worktree and a read-only directory blocks the delete: destroy restores write permission and removes it", async () => {
+		// Removing an entry is a write to the directory that holds it, so a
+		// single directory inside the worktree with its owner write bit
+		// cleared makes its whole subtree undeletable — by git's recursive
+		// delete and by the fallback rm alike, on every retry
+		// (HOST-SERVICE-5J). Both shapes below were seen in the wild: a
+		// tool's own output folder, and a Go module cache, which `go mod
+		// download` leaves read-only by design.
+		const base = mkdtempSync(join(tmpdir(), "worktrees-base-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		const worktree = join(base, "p-1", "wt-readonly");
+		const results = join(worktree, "evals", "results");
+		const goModule = join(worktree, "pkg", "mod", "gopkg.in", "yaml.v3");
+		mkdirSync(results, { recursive: true });
+		mkdirSync(goModule, { recursive: true });
+		writeFileSync(join(results, "run.json"), "{}");
+		writeFileSync(join(goModule, "README.md"), "read-only");
+		chmodSync(join(goModule, "README.md"), 0o444);
+		chmodSync(goModule, 0o555);
+		chmodSync(join(worktree, "evals"), 0o555);
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: worktree,
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo, worktreeBaseDir: base },
+				removeWorktree: async () => ({
+					stillRegistered: false,
+					removeError:
+						"error: failed to delete 'wt-readonly': Permission denied",
+				}),
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
+
+			const result = await caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: false,
+				force: true,
+			});
+			expect(result.success).toBe(true);
+			expect(result.worktreeRemoved).toBe(true);
+			expect(existsSync(worktree)).toBe(false);
+		} finally {
+			restoreOwnerAccess(base);
+			rmSync(base, { recursive: true, force: true });
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+
+	test("a permission denial above the worktree is not repaired: destroy reports it and leaves the folder", async () => {
+		// The recovery pass descends the worktree it was handed and stops
+		// there. A managed-root directory *containing* the worktree that
+		// denies writes is not ours to widen, so this stays exactly the
+		// failure it is today — reported, folder on disk, row retryable.
+		const base = mkdtempSync(join(tmpdir(), "worktrees-base-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		const projectRoot = join(base, "p-1");
+		const worktree = join(projectRoot, "wt-parent-readonly");
+		mkdirSync(worktree, { recursive: true });
+		writeFileSync(join(worktree, "tracked.txt"), "x");
+		chmodSync(projectRoot, 0o555);
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: worktree,
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo, worktreeBaseDir: base },
+				removeWorktree: async () => ({ stillRegistered: false }),
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
+
+			await expect(
+				caller.destroy({
+					workspaceId: "ws-1",
+					deleteBranch: false,
+					force: true,
+				}),
+			).rejects.toThrow(/could not be removed/i);
+			expect(existsSync(worktree)).toBe(true);
+			// The pass never climbed out of the worktree to get its way.
+			expect(statSync(projectRoot).mode & 0o777).toBe(0o555);
+		} finally {
+			restoreOwnerAccess(base);
 			rmSync(base, { recursive: true, force: true });
 			rmSync(repo, { recursive: true, force: true });
 		}
@@ -737,17 +920,231 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 		}
 	});
 
-	test("branch delete failure is reported as a warning after the local commit point", async () => {
+	test("a worktree adopted by a live workspace while queued is left alone", async () => {
+		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		const teardown = mock(async () => ({ status: "ok" as const }));
+		const removeWorktree = mock(async () => ({ stillRegistered: false }));
+		const deleteBranch = mock(async () => ({ deleted: true }));
+		cleanupTeardownOps.runTeardown = teardown;
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: tmp,
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree,
+				deleteBranch,
+				liveWorktreeOwner: { id: "ws-2" },
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
+
+			const result = await caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: true,
+				force: true,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.worktreeRemoved).toBe(false);
+			expect(teardown).not.toHaveBeenCalled();
+			expect(removeWorktree).not.toHaveBeenCalled();
+			expect(deleteBranch).not.toHaveBeenCalled();
+			expect(existsSync(tmp)).toBe(true);
+		} finally {
+			Object.assign(cleanupTeardownOps, realTeardownOps);
+			rmSync(tmp, { recursive: true, force: true });
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+
+	test("a delete that runs out of time before files go is cancelled and the workspace comes back", async () => {
+		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		let teardownSignal: AbortSignal | undefined;
+		cleanupTeardownOps.runTeardown = mock(
+			async ({ abortSignal }: { abortSignal?: AbortSignal }) => {
+				teardownSignal = abortSignal;
+				return new Promise<never>(() => {});
+			},
+		) as never;
+		const removeWorktree = mock(async () => ({ stillRegistered: false }));
+		const realLimit = cleanupQueueLimits.slotTimeoutMs;
+		cleanupQueueLimits.slotTimeoutMs = 20;
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: tmp,
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree,
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
+
+			const destroying = caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: false,
+				force: true,
+			});
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			expect(isWorktreeBeingDeleted(tmp)).toBe(true);
+			await expect(destroying).rejects.toThrow("took too long");
+			expect(isWorktreeBeingDeleted(tmp)).toBe(false);
+
+			expect(teardownSignal?.aborted).toBe(true);
+			expect(removeWorktree).not.toHaveBeenCalled();
+			expect(existsSync(tmp)).toBe(true);
+			const eventTypes = ctx.__mocks.broadcastWorkspaceChanged.mock.calls.map(
+				(call) => (call as unknown as [{ eventType: string }])[0].eventType,
+			);
+			expect(eventTypes.at(-1)).toBe("created");
+		} finally {
+			cleanupQueueLimits.slotTimeoutMs = realLimit;
+			Object.assign(cleanupTeardownOps, realTeardownOps);
+			rmSync(tmp, { recursive: true, force: true });
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+
+	function setUpRemovalTimeout(removalMs: number | "never") {
+		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		cleanupTeardownOps.runTeardown = mock(async () => ({
+			status: "ok" as const,
+		}));
+		let finishRemoval = () => {};
+		const removal = new Promise<{ stillRegistered: boolean }>((resolve) => {
+			finishRemoval = () => resolve({ stillRegistered: false });
+			if (removalMs !== "never") setTimeout(finishRemoval, removalMs);
+		});
+		const deleteBranch = mock(async () => ({ deleted: true }));
+		const realLimits = { ...cleanupQueueLimits };
+		cleanupQueueLimits.slotTimeoutMs = 20;
+		cleanupQueueLimits.reclaimGraceMs = 100;
 		const ctx = makeCtx({
 			workspace: {
 				id: "ws-1",
 				projectId: "p-1",
-				worktreePath: "/missing/wt",
+				worktreePath: tmp,
 				branch: "feature",
 			},
-			project: { id: "p-1", repoPath: "/repo" },
+			project: { id: "p-1", repoPath: repo },
+			removeWorktree: () => removal,
+			deleteBranch,
+		});
+		return {
+			caller: workspaceCleanupRouter.createCaller(ctx),
+			ctx,
+			deleteBranch,
+			finishRemoval,
+			cleanUp: () => {
+				Object.assign(cleanupQueueLimits, realLimits);
+				Object.assign(cleanupTeardownOps, realTeardownOps);
+				rmSync(tmp, { recursive: true, force: true });
+				rmSync(repo, { recursive: true, force: true });
+			},
+		};
+	}
+
+	test("a delete that runs out of time while removing files lets the removal finish", async () => {
+		const setup = setUpRemovalTimeout(50);
+		try {
+			const result = await setup.caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: true,
+				force: true,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.warnings.join(" ")).not.toContain("taking too long");
+			expect(setup.deleteBranch).toHaveBeenCalledTimes(1);
+			expect(setup.ctx.__mocks.broadcastWorkspaceChanged).toHaveBeenCalledTimes(
+				1,
+			);
+		} finally {
+			setup.cleanUp();
+		}
+	});
+
+	test("a removal that outlasts the grace stays deleted and keeps the workspace claimed until it ends", async () => {
+		const setup = setUpRemovalTimeout("never");
+		try {
+			const result = await setup.caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: true,
+				force: true,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.warnings.join(" ")).toContain("taking too long");
+			expect(setup.ctx.__mocks.broadcastWorkspaceChanged).toHaveBeenCalledTimes(
+				1,
+			);
+			expect(__testDestroysInFlight.has("ws-1")).toBe(true);
+
+			setup.finishRemoval();
+			while (__testDestroysInFlight.has("ws-1")) {
+				await new Promise((resolve) => setImmediate(resolve));
+			}
+		} finally {
+			setup.cleanUp();
+		}
+	});
+
+	test("branch delete failure is reported as a warning after the local commit point", async () => {
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: "/missing/wt",
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo },
+				deleteBranch: async () => {
+					throw new Error("branch delete boom");
+				},
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
+
+			const result = await caller.destroy({
+				workspaceId: "ws-1",
+				deleteBranch: true,
+				force: true,
+			});
+			expect(result.success).toBe(true);
+			expect(result.worktreeRemoved).toBe(true);
+			expect(result.branchDeleted).toBe(false);
+			expect(result.warnings).toContain(
+				"Failed to delete branch feature: branch delete boom",
+			);
+		} finally {
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+
+	test("worktree and project repo both gone: destroy succeeds without running git", async () => {
+		const ctx = makeCtx({
+			workspace: {
+				id: "ws-1",
+				projectId: "p-1",
+				worktreePath: "/gone/wt",
+				branch: "feature",
+			},
+			project: { id: "p-1", repoPath: "/gone/repo" },
+			removeWorktree: () =>
+				Promise.reject(
+					new Error("Cannot use simple-git on a directory that does not exist"),
+				),
 			deleteBranch: async () => {
-				throw new Error("branch delete boom");
+				throw new Error("branch delete must not run");
 			},
 		});
 		const caller = workspaceCleanupRouter.createCaller(ctx);
@@ -760,9 +1157,7 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 		expect(result.success).toBe(true);
 		expect(result.worktreeRemoved).toBe(true);
 		expect(result.branchDeleted).toBe(false);
-		expect(result.warnings).toContain(
-			"Failed to delete branch feature: branch delete boom",
-		);
+		expect(result.warnings).toEqual([]);
 	});
 
 	test("worktree-removal timeout carries its phase into the reported error", async () => {
@@ -773,30 +1168,35 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 		const poolTimeout = new WorkerTaskError(
 			'[host-worker] Task "git/removeWorktree" timed out after 120000ms in phase "worktree-remove"',
 		);
-		const ctx = makeCtx({
-			workspace: {
-				id: "ws-1",
-				projectId: "p-1",
-				worktreePath: "/branch/wt",
-				branch: "feature",
-			},
-			project: { id: "p-1", repoPath: "/repo" },
-			removeWorktree: () => Promise.reject(poolTimeout),
-		});
-		const caller = workspaceCleanupRouter.createCaller(ctx);
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: "/branch/wt",
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree: () => Promise.reject(poolTimeout),
+			});
+			const caller = workspaceCleanupRouter.createCaller(ctx);
 
-		const error = await caller
-			.destroy({ workspaceId: "ws-1", deleteBranch: false, force: true })
-			.then(() => null)
-			.catch((err: Error) => err);
+			const error = await caller
+				.destroy({ workspaceId: "ws-1", deleteBranch: false, force: true })
+				.then(() => null)
+				.catch((err: Error) => err);
 
-		// Built from the pool error rather than restated, so the two halves
-		// cannot drift; the pool's exact wording is pinned by the phase tests
-		// in src/workers/host-worker-pool.test.ts.
-		expect(error?.message).toBe(
-			`Failed to verify worktree removal at /branch/wt: ${poolTimeout.message}`,
-		);
-		expect(error?.message).toContain('in phase "worktree-remove"');
+			// Built from the pool error rather than restated, so the two halves
+			// cannot drift; the pool's exact wording is pinned by the phase tests
+			// in src/workers/host-worker-pool.test.ts.
+			expect(error?.message).toBe(
+				`Failed to verify worktree removal at /branch/wt: ${poolTimeout.message}`,
+			);
+			expect(error?.message).toContain('in phase "worktree-remove"');
+		} finally {
+			rmSync(repo, { recursive: true, force: true });
+		}
 	});
 
 	test("preflight pool timeout fails closed instead of skipping the dirty check", async () => {
@@ -911,5 +1311,67 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 				force: true,
 			}),
 		).rejects.toThrow(/sqlite update boom/);
+	});
+});
+
+describe("workspace.delete (CLI/SDK/MCP surface)", () => {
+	beforeEach(() => __testDestroysInFlight.clear());
+
+	test("an id this host does not have succeeds but reports found: false", async () => {
+		const caller = workspaceRouter.createCaller(makeCtx({}));
+
+		const result = await caller.delete({ id: "5a17058b" });
+
+		expect(result).toMatchObject({ success: true, found: false });
+	});
+
+	test("teardown runs while the worktree exists, and its failure is reported", async () => {
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-teardown-"));
+		const worktreePath = join(repo, "worktree");
+		mkdirSync(worktreePath);
+		const steps: string[] = [];
+		cleanupTeardownOps.runTeardown = async (options) => {
+			steps.push(
+				existsSync(options.worktreePath)
+					? "teardown with worktree"
+					: "teardown without worktree",
+			);
+			return {
+				status: "failed",
+				exitCode: 3,
+				signal: null,
+				timedOut: false,
+				outputTail: "neon branch delete failed",
+			};
+		};
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath,
+					branch: "feature",
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree: async () => {
+					steps.push("remove worktree");
+					rmSync(worktreePath, { recursive: true, force: true });
+					return { stillRegistered: false };
+				},
+			});
+
+			const result = await workspaceRouter
+				.createCaller(ctx)
+				.delete({ id: "ws-1" });
+
+			expect(steps).toEqual(["teardown with worktree", "remove worktree"]);
+			expect(result.found).toBe(true);
+			expect(result.warnings).toContain(
+				"Teardown script failed (exit code 3): neon branch delete failed",
+			);
+		} finally {
+			Object.assign(cleanupTeardownOps, realTeardownOps);
+			rmSync(repo, { recursive: true, force: true });
+		}
 	});
 });

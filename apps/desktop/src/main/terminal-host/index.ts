@@ -1,3 +1,4 @@
+import { terminalHostSocketPath } from "../lib/terminal-host/socket-path";
 /**
  * Terminal Host Daemon
  *
@@ -8,8 +9,8 @@
  *
  * IPC Protocol:
  * - Uses NDJSON (newline-delimited JSON) over Unix domain socket
- * - Socket: ~/.superset/terminal-host.sock
- * - Auth token: ~/.superset/terminal-host.token
+ * - Socket: ~/.paradev/terminal-host.sock
+ * - Auth token: ~/.paradev/terminal-host.token
  */
 
 import { randomBytes } from "node:crypto";
@@ -22,9 +23,9 @@ import {
 	writeFileSync,
 } from "node:fs";
 import { createServer, type Server, Socket } from "node:net";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { SUPERSET_DIR_NAME } from "shared/constants";
+import { SUPERSET_HOME_DIR } from "../lib/app-environment";
+import { isTerminalSpawnFailedError } from "../lib/terminal/errors";
 import {
 	type CancelCreateOrAttachRequest,
 	type ClearScrollbackRequest,
@@ -44,6 +45,7 @@ import {
 	type SignalRequest,
 	type TerminalErrorEvent,
 	type TerminalExitEvent,
+	type TerminalSpawnFailureCause,
 	type WriteRequest,
 } from "../lib/terminal-host/types";
 import { setupTerminalHostSignalHandlers } from "./signal-handlers";
@@ -55,12 +57,8 @@ import { TerminalHost } from "./terminal-host";
 
 const DAEMON_VERSION = "1.0.0";
 
-// SUPERSET_DIR_NAME is imported from shared/constants for multi-worktree support
-// This allows workspace-specific home directories (e.g., ~/.superset-my-feature)
-const SUPERSET_HOME_DIR = join(homedir(), SUPERSET_DIR_NAME);
-
 // Socket and token paths
-const SOCKET_PATH = join(SUPERSET_HOME_DIR, "terminal-host.sock");
+const SOCKET_PATH = terminalHostSocketPath(SUPERSET_HOME_DIR);
 const TOKEN_PATH = join(SUPERSET_HOME_DIR, "terminal-host.token");
 const PID_PATH = join(SUPERSET_HOME_DIR, "terminal-host.pid");
 
@@ -161,8 +159,14 @@ function sendSuccess(socket: Socket, id: string, payload: unknown) {
 	sendResponse(socket, { id, ok: true, payload });
 }
 
-function sendError(socket: Socket, id: string, code: string, message: string) {
-	sendResponse(socket, { id, ok: false, error: { code, message } });
+function sendError(
+	socket: Socket,
+	id: string,
+	code: string,
+	message: string,
+	cause?: TerminalSpawnFailureCause,
+) {
+	sendResponse(socket, { id, ok: false, error: { code, message, cause } });
 }
 
 // =============================================================================
@@ -334,7 +338,13 @@ const handlers: Record<string, RequestHandler> = {
 			);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : "Unknown error";
-			sendError(socket, id, "CREATE_ATTACH_FAILED", message);
+			sendError(
+				socket,
+				id,
+				"CREATE_ATTACH_FAILED",
+				message,
+				isTerminalSpawnFailedError(error) ? error.cause : undefined,
+			);
 			log("error", `Failed to create/attach session: ${message}`);
 		}
 	},

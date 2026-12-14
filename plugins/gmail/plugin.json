@@ -1,0 +1,26 @@
+{
+	"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+	"name": "gmail",
+	"version": "1.1.7",
+	"description": "Read, search, send, and organize mail in your Gmail account.",
+	"author": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"homepage": "https://docs.paradev.com",
+	"repository": "https://github.com/paradevai/paradev",
+	"license": "MIT",
+	"keywords": ["gmail", "email", "mail", "google", "inbox"],
+	"extensions": {
+		"superset": {
+			"interface": {
+				"displayName": "Gmail",
+				"category": "Communication",
+				"icon": "gmail"
+			},
+			"connector": {
+				"slug": "google"
+			}
+		}
+	}
+}

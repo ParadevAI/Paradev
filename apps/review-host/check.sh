@@ -25,6 +25,16 @@ fail() { echo "FAIL: $1"; FAIL=1; }
 
 ssh_box() { gcloud compute ssh "$INSTANCE" --zone="$ZONE" --project="$PROJECT" --quiet --command="$1" 2>/dev/null; }
 
+# Distinguish "the box is broken" from "this machine cannot ask". Without this,
+# an expired gcloud refresh token reports the instance as missing and pages
+# someone about a host that is perfectly healthy — every probe below runs
+# through gcloud, so they all fail the same way.
+if ! gcloud auth print-access-token >/dev/null 2>&1; then
+  echo "INCONCLUSIVE: gcloud cannot authenticate on this machine; the review host was not checked"
+  echo "  run: gcloud auth login"
+  exit 2
+fi
+
 STATUS=$(gcloud compute instances describe "$INSTANCE" --zone="$ZONE" --project="$PROJECT" --format="value(status)" 2>/dev/null)
 [ "$STATUS" = "RUNNING" ] && note "instance: RUNNING" || fail "instance is '${STATUS:-missing}', not RUNNING"
 
@@ -33,8 +43,8 @@ RUNNING_VERSION=$(printf '%s' "$INFO" | python3 -c 'import json,sys;print(json.l
 HOST_ID=$(printf '%s' "$INFO" | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"]["data"]["json"]["hostId"])' 2>/dev/null)
 if [ -n "$RUNNING_VERSION" ]; then note "host-service: $RUNNING_VERSION (host $HOST_ID)"; else fail "host-service is not answering"; fi
 
-TAG=$(curl -sf -m 20 -H "Accept: application/vnd.github+json" \
-  https://api.github.com/repos/superset-sh/superset/releases/latest 2>/dev/null \
+TAG=$(curl -sfL -m 20 -H "Accept: application/vnd.github+json" \
+  https://api.github.com/repos/paradevai/paradev/releases/latest 2>/dev/null \
   | python3 -c 'import json,sys;print(json.load(sys.stdin).get("tag_name",""))' 2>/dev/null)
 LATEST="${TAG#desktop-v}"
 # Every branch below fails closed. A probe that cannot run tells us nothing
@@ -123,6 +133,109 @@ Update icon size'
     LOST=$(comm -23 <(printf '%s\n' "$EXPECTED") <(printf '%s\n' "$ACTUAL") | paste -sd', ' -)
     [ -n "$EXTRA" ] && fail "extra workspaces the reviewer would see: $EXTRA"
     [ -n "$LOST" ] && fail "demo workspaces missing from the reviewer's list: $LOST"
+  fi
+fi
+
+# The store listing promises "review the diff from your phone", so an empty diff
+# is a listing mismatch, not a cosmetic gap. It has been empty twice: once when
+# the worktrees were rebuilt as bare branches, and once when the demo repos lost
+# refs/remotes/origin/HEAD and the base could not resolve at all.
+if [ -n "$WS_JSON" ]; then
+  # These ids are interpolated into commands a remote shell parses, so anything
+  # that is not a plain uuid is dropped rather than escaped. workspace.adopt
+  # takes an unrestricted existingWorkspaceId, so the host database is not a
+  # trusted source of shell-safe strings.
+  WS_IDS=$(printf '%s' "$WS_JSON" | python3 -c 'import json,re,sys
+d = json.load(sys.stdin)["result"]["data"]["json"]
+ok = re.compile(r"\A[0-9a-fA-F-]{36}\Z")
+print(" ".join(w["id"] for w in d if w.get("type") != "main" and ok.match(w.get("id", ""))))' 2>/dev/null)
+  # Dropping one silently would hide a workspace from every probe below, which is
+  # the fail-open shape this script keeps getting wrong.
+  WS_NONMAIN=$(printf '%s' "$WS_JSON" | python3 -c 'import json,sys
+d = json.load(sys.stdin)["result"]["data"]["json"]
+print(sum(1 for w in d if w.get("type") != "main"))' 2>/dev/null)
+  WS_COUNT=$(printf '%s' "$WS_IDS" | wc -w | tr -d " ")
+  [ "$WS_COUNT" = "$WS_NONMAIN" ] || fail "$((WS_NONMAIN - WS_COUNT)) workspace(s) have an id that is not a uuid and were not checked"
+
+  if [ -n "$WS_IDS" ]; then
+    NODIFF=$(ssh_box "sudo sh -c 'for W in $WS_IDS; do n=\$(curl -s -m 15 -X POST -H \"Authorization: Bearer $SECRET\" -H \"content-type: application/json\" --data \"{\\\"json\\\":{\\\"workspaceId\\\":\\\"\$W\\\"}}\" http://127.0.0.1:48800/trpc/git.listCommits | grep -c hash); [ \"\$n\" = \"0\" ] && echo \$W; done'")
+    [ -z "$NODIFF" ] && note "diffs: every demo workspace has one" \
+      || fail "demo workspaces with an empty diff (the listing promises diff review): $(printf '%s' "$NODIFF" | tr '\n' ' ')"
+  fi
+fi
+
+# The pull-request chip is the reviewer's only route to the diff, and it needs a
+# GitHub token on the box: ctx.github() throws NO_GITHUB_TOKEN rather than
+# falling back to unauthenticated, even for a public repo. The token is a
+# fine-grained PAT and PATs expire — this one on 2026-10-05 — so check it
+# directly rather than waiting for a reviewer to find an empty chip.
+for REPO in acme-demo acme-ios-demo; do
+  TOKEN_STATUS=$(ssh_box "sudo bash -c 'set -a; . /etc/superset-review-host.env 2>/dev/null; set +a; curl -sL -o /dev/null -w \"%{http_code}\" -m 15 -H \"Authorization: Bearer \$GH_TOKEN\" https://api.github.com/repos/paradevai/$REPO/pulls/1'")
+  case "$TOKEN_STATUS" in
+    200) note "github token: can read $REPO#1" ;;
+    401|403) fail "the GitHub token is rejected ($TOKEN_STATUS) — expired or revoked; the PR chip and the diff behind it are gone. Regenerate a fine-grained PAT (public repositories, read-only) and rewrite /etc/superset-review-host.env" ;;
+    "") fail "could not test the GitHub token against $REPO" ;;
+    *) fail "GitHub returned $TOKEN_STATUS for $REPO#1" ;;
+  esac
+done
+
+# Both demo projects carry a linked pull request — acme through acme-demo#1 and
+# acme-ios through acme-ios-demo#1. The chip is the only navigation to
+# files-changed, so losing a link removes the diff from that whole project even
+# though every other check still passes.
+if [ -n "$WS_IDS" ]; then
+  IDS_JSON=$(printf '%s\n' $WS_IDS | python3 -c 'import json,sys; print(json.dumps([l.strip() for l in sys.stdin if l.strip()]))')
+  LINKED=$(ssh_box "sudo curl -s -m 20 -X POST -H 'Authorization: Bearer $SECRET' -H 'content-type: application/json' --data '{\"json\":{\"workspaceIds\":$IDS_JSON}}' http://127.0.0.1:48800/trpc/pullRequests.historyByWorkspaces" \
+    | python3 -c 'import json,sys
+try:
+    d = json.load(sys.stdin)["result"]["data"]["json"]["workspaces"]
+    print(sum(1 for w in d if w.get("pullRequests")))
+except Exception:
+    print("")' 2>/dev/null)
+  case "$LINKED" in
+    "")  fail "could not read pull-request links" ;;
+    0)   fail "no workspace has a linked pull request — the chip is the only route to the diff the listing promises" ;;
+    1)   fail "only one workspace has a linked pull request; one of the two demo projects has no route to a diff" ;;
+    *)   note "pull requests: $LINKED workspace(s) linked, so the diff is reachable in both projects" ;;
+  esac
+fi
+
+# One Claude session is deliberate, on the workspace that carries acme-demo#1.
+# The pull-request chip renders only when a terminal is open
+# (`showComposer = activeTerminalId !== null`), so with an empty box a reviewer
+# opens the app and there is no pull request anywhere on screen — the diff the
+# listing sells is reachable only by guessing. The resident session puts the chip
+# on the reviewer's first tap. A reboot takes it with it, so check for it.
+PR_WS=$(printf '%s' "$WS_JSON" | python3 -c 'import json,sys
+d = json.load(sys.stdin)["result"]["data"]["json"]
+print(next((w["id"] for w in d if w.get("name") == "Fix input overflow handling"), ""))' 2>/dev/null)
+SESSIONS=$(ssh_box "sudo curl -s -m 20 -G -H 'Authorization: Bearer $SECRET' --data-urlencode 'input={\"json\":{}}' http://127.0.0.1:48800/trpc/terminal.list")
+AGENTS=$(ssh_box "sudo curl -s -m 20 -G -H 'Authorization: Bearer $SECRET' --data-urlencode 'input={\"json\":{}}' http://127.0.0.1:48800/trpc/terminalAgents.list")
+if [ -z "$SESSIONS" ] || [ -z "$AGENTS" ] || [ -z "$PR_WS" ]; then
+  fail "could not read the session list; cannot tell whether the reviewer would see a pull request"
+else
+  RESIDENT=$(printf '%s' "$SESSIONS
+---
+$AGENTS
+---
+$PR_WS" | python3 -c 'import json,sys
+raw = sys.stdin.read().split("\n---\n")
+live = [t for t in json.loads(raw[0])["result"]["data"]["json"]["sessions"] if not t.get("exited")]
+agents = {a["terminalId"]: a.get("agentId") for a in json.loads(raw[1])["result"]["data"]["json"]}
+ws = raw[2].strip()
+here = [t for t in live if t["workspaceId"] == ws and agents.get(t["terminalId"]) == "claude"]
+print(len(here), len(live))' 2>/dev/null)
+  set -- $RESIDENT
+  HERE="${1:-}"
+  LIVE="${2:-}"
+  if [ -z "$HERE" ]; then
+    fail "the session probe did not parse; the resident Claude session is unverified"
+  elif [ "$HERE" = "0" ]; then
+    fail "no Claude session on 'Fix input overflow handling' — without it the pull-request chip never renders and a reviewer sees no pull request anywhere. Restore with agents.run {workspaceId, agent: \"claude\", prompt: \"\"}"
+  elif [ "$LIVE" != "1" ]; then
+    fail "$LIVE live sessions; steady state is exactly one, the Claude session on 'Fix input overflow handling'"
+  else
+    note "sessions: the resident Claude session is up, so the pull-request chip renders"
   fi
 fi
 

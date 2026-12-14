@@ -18,7 +18,6 @@ import { workspaceCleanupRouter } from "./workspace-cleanup";
 
 const MIGRATIONS_FOLDER = resolve(import.meta.dir, "../../../../drizzle");
 const PROJECT_ID = "1f0e8c7e-1234-4abc-8def-0123456789ab";
-const MAIN_WORKSPACE_ID = "2f0e8c7e-1234-4abc-8def-0123456789ab";
 const WORKSPACE_ID = "3f0e8c7e-1234-4abc-8def-0123456789ab";
 const TERMINAL_ID = "term-1";
 
@@ -34,16 +33,6 @@ function createHarness() {
 	const db = createTestDb();
 	db.insert(schema.projects)
 		.values({ id: PROJECT_ID, repoPath: "/tmp/repo", updatedAt: 1 })
-		.run();
-	db.insert(schema.workspaces)
-		.values({
-			id: MAIN_WORKSPACE_ID,
-			projectId: PROJECT_ID,
-			worktreePath: "/tmp/repo",
-			branch: "main",
-			name: "main",
-			type: "main",
-		})
 		.run();
 	db.insert(schema.workspaces)
 		.values({
@@ -139,14 +128,6 @@ describe("workspaceCleanup.archive", () => {
 		expect(
 			tracked.filter((t) => t.event === "workspace_archived"),
 		).toHaveLength(1);
-	});
-
-	it("refuses a main workspace", async () => {
-		const { caller, db } = createHarness();
-		await expect(
-			caller.archive({ workspaceId: MAIN_WORKSPACE_ID, source: "sidebar" }),
-		).rejects.toMatchObject({ code: "BAD_REQUEST" });
-		expect(readWorkspace(db, MAIN_WORKSPACE_ID)?.archivedAt).toBeNull();
 	});
 
 	it("refuses a tombstoned (already destroyed) row", async () => {

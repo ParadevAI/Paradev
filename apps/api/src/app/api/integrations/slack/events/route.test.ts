@@ -1,42 +1,55 @@
-import { describe, expect, mock, test } from "bun:test";
+import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { Client } from "@upstash/qstash";
+import { stub } from "../../../../../../test/stub";
+import * as verifySignature from "../verify-signature";
+import * as appHomeOpened from "./process-app-home-opened";
+import * as automationEvent from "./process-automation-event";
+import * as slackDelivery from "./process-automation-event/normalizeSlackDelivery";
+import * as entityDetails from "./process-entity-details";
+import * as linkShared from "./process-link-shared";
+import * as threadSessions from "./utils/thread-sessions";
 
-mock.module("@/env", () => ({
-	env: {
-		QSTASH_TOKEN: "test-token",
-		NEXT_PUBLIC_API_URL: "http://localhost",
-		SLACK_SIGNING_SECRET: "test-secret",
-	},
-}));
+const publishJSON = mock(async (_options: unknown) => ({}));
 
-mock.module("@upstash/qstash", () => ({
-	Client: class {
-		publishJSON = mock(async () => ({}));
-	},
-}));
+stub(Client.prototype, { publishJSON });
 
-mock.module("../verify-signature", () => ({
+stub(verifySignature, {
 	verifySlackSignature: () => true,
-}));
+});
 
-mock.module("./process-app-home-opened", () => ({
+stub(appHomeOpened, {
 	processAppHomeOpened: mock(async () => ({})),
-}));
+});
 
-mock.module("./process-automation-event", () => ({
+stub(automationEvent, {
 	isAutomationEvent: () => false,
-	processAutomationEvent: mock(async () => ({
-		status: "skipped",
-		reason: "unknown workspace",
-	})),
-}));
+	processAutomationEvent: mock(async () => [
+		{ status: "skipped", reason: "unknown workspace" },
+	]),
+});
 
-mock.module("./process-entity-details", () => ({
+stub(entityDetails, {
 	processEntityDetails: mock(async () => ({})),
-}));
+});
 
-mock.module("./process-link-shared", () => ({
+stub(linkShared, {
 	processLinkShared: mock(async () => ({})),
-}));
+});
+
+const followUpTarget = mock(
+	async (_key: unknown): Promise<{ id: string } | null> => null,
+);
+stub(threadSessions, { threadFollowUpTarget: followUpTarget });
+beforeEach(() => {
+	publishJSON.mockReset();
+	publishJSON.mockImplementation(async () => ({}));
+	followUpTarget.mockReset();
+	followUpTarget.mockImplementation(async () => null);
+});
+stub(slackDelivery, {
+	ownBotUserIds: (envelope: { authorizations?: { user_id?: string }[] }) =>
+		(envelope.authorizations ?? []).map((a) => a.user_id),
+});
 
 const { POST } = await import("./route");
 
@@ -153,5 +166,151 @@ describe("slack events route", () => {
 		expect(response.status).toBe(200);
 		const json = (await response.json()) as { challenge: string };
 		expect(json.challenge).toBe("abc");
+	});
+});
+
+function eventRequest(event: Record<string, unknown>, retry = false) {
+	return new Request("http://localhost/api/integrations/slack/events", {
+		method: "POST",
+		headers: {
+			...VALID_HEADERS,
+			...(retry ? { "x-slack-retry-num": "1" } : {}),
+		},
+		body: JSON.stringify({
+			type: "event_callback",
+			team_id: "T1",
+			event_id: "Ev1",
+			event,
+		}),
+	});
+}
+
+describe("Slack agent delivery", () => {
+	test("uses the same deduplication key for Slack retries", async () => {
+		const event = { type: "app_mention", user: "U1", channel: "C1", ts: "1.0" };
+		expect((await POST(eventRequest(event))).status).toBe(200);
+		expect((await POST(eventRequest(event, true))).status).toBe(200);
+		for (const [options] of publishJSON.mock.calls) {
+			expect(options).toMatchObject({ deduplicationId: "Ev1", retries: 3 });
+		}
+		expect(publishJSON).toHaveBeenCalledTimes(2);
+	});
+	test("does not acknowledge a mention that could not be queued", async () => {
+		publishJSON.mockImplementationOnce(async () => {
+			throw new Error("offline");
+		});
+		expect((await POST(eventRequest({ type: "app_mention" }))).status).toBe(
+			503,
+		);
+	});
+	test("does not acknowledge a DM that could not be queued", async () => {
+		publishJSON.mockImplementationOnce(async () => {
+			throw new Error("offline");
+		});
+		expect(
+			(
+				await POST(
+					eventRequest({ type: "message", channel_type: "im", user: "U1" }),
+				)
+			).status,
+		).toBe(503);
+	});
+	test("ignores bot, edited, and deleted messages", async () => {
+		for (const extra of [
+			{ bot_id: "B1" },
+			{ subtype: "bot_message" },
+			{ subtype: "message_changed" },
+			{ subtype: "message_deleted" },
+		]) {
+			expect(
+				(
+					await POST(
+						eventRequest({
+							type: "message",
+							channel_type: "im",
+							user: "U1",
+							...extra,
+						}),
+					)
+				).status,
+			).toBe(200);
+		}
+		expect(publishJSON).not.toHaveBeenCalled();
+	});
+	test("accepts human file shares in DMs", async () => {
+		expect(
+			(
+				await POST(
+					eventRequest({
+						type: "message",
+						channel_type: "im",
+						user: "U1",
+						subtype: "file_share",
+					}),
+				)
+			).status,
+		).toBe(200);
+		expect(publishJSON).toHaveBeenCalledTimes(1);
+	});
+
+	function channelReply(text: string, extra: Record<string, unknown> = {}) {
+		return new Request("http://localhost/api/integrations/slack/events", {
+			method: "POST",
+			headers: VALID_HEADERS,
+			body: JSON.stringify({
+				type: "event_callback",
+				team_id: "T1",
+				event_id: "Ev-thread",
+				authorizations: [{ user_id: "UBOT", is_bot: true }],
+				event: {
+					type: "message",
+					channel_type: "channel",
+					channel: "C1",
+					user: "U1",
+					text,
+					ts: "20.0",
+					thread_ts: "1.0",
+					...extra,
+				},
+			}),
+		});
+	}
+
+	test("a reply in a thread the agent has joined is queued as a mention job", async () => {
+		followUpTarget.mockImplementationOnce(async () => ({ id: "session" }));
+		const response = await POST(channelReply("also add a test"));
+		expect(response.status).toBe(200);
+		expect(followUpTarget).toHaveBeenCalledWith({
+			teamId: "T1",
+			channelId: "C1",
+			threadTs: "1.0",
+		});
+		expect(publishJSON).toHaveBeenCalledTimes(1);
+		expect(publishJSON.mock.calls[0]?.[0]).toMatchObject({
+			url: expect.stringContaining("/jobs/process-mention"),
+			deduplicationId: "Ev-thread",
+		});
+	});
+
+	test("a reply in a thread without a session, or a top-level channel post, is ignored", async () => {
+		await POST(channelReply("random chatter"));
+		await POST(channelReply("top level", { thread_ts: undefined }));
+		expect(publishJSON).not.toHaveBeenCalled();
+		expect(followUpTarget).toHaveBeenCalledTimes(1);
+	});
+
+	test("a reply also sent to the channel still counts as a thread reply", async () => {
+		followUpTarget.mockImplementationOnce(async () => ({ id: "session" }));
+		await POST(
+			channelReply("broadcast reply", { subtype: "thread_broadcast" }),
+		);
+		expect(publishJSON).toHaveBeenCalledTimes(1);
+	});
+
+	test("a thread reply that mentions the bot is left to the app_mention path", async () => {
+		followUpTarget.mockImplementationOnce(async () => ({ id: "session" }));
+		await POST(channelReply("<@UBOT> and this"));
+		expect(followUpTarget).not.toHaveBeenCalled();
+		expect(publishJSON).not.toHaveBeenCalled();
 	});
 });

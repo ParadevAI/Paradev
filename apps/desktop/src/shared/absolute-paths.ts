@@ -1,6 +1,6 @@
 const WINDOWS_DRIVE_PREFIX = /^([A-Z]):/;
 
-export function isRemotePath(path: string): boolean {
+function isRemotePath(path: string): boolean {
 	return path.startsWith("https://") || path.startsWith("http://");
 }
 
@@ -88,14 +88,16 @@ export function isWithinWorkspacePath(
 	);
 }
 
-export function getPathBaseName(path: string): string {
+export function getPathDirectory(path: string): string {
 	const normalizedPath = path.replace(/[\\/]+$/, "");
-	if (!normalizedPath) {
-		return path;
-	}
-
-	const segments = normalizedPath.split(/[\\/]/);
-	return segments[segments.length - 1] || path;
+	const index = Math.max(
+		normalizedPath.lastIndexOf("/"),
+		normalizedPath.lastIndexOf("\\"),
+	);
+	if (index === -1) return "";
+	return index === 0
+		? normalizedPath.slice(0, 1)
+		: normalizedPath.slice(0, index);
 }
 
 export function normalizeComparablePath(path: string): string {
@@ -106,35 +108,4 @@ export function normalizeComparablePath(path: string): string {
 			WINDOWS_DRIVE_PREFIX,
 			(_, driveLetter: string) => `${driveLetter.toLowerCase()}:`,
 		);
-}
-
-export function pathsMatch(left: string, right: string): boolean {
-	return normalizeComparablePath(left) === normalizeComparablePath(right);
-}
-
-export function retargetAbsolutePath(
-	currentPath: string,
-	oldAbsolutePath: string,
-	newAbsolutePath: string,
-	isDirectory: boolean,
-): string | null {
-	const normalizedCurrentPath = normalizeComparablePath(currentPath);
-	const normalizedOldPath = normalizeComparablePath(oldAbsolutePath);
-
-	if (normalizedCurrentPath === normalizedOldPath) {
-		return newAbsolutePath;
-	}
-
-	if (!isDirectory) {
-		return null;
-	}
-
-	if (!normalizedCurrentPath.startsWith(`${normalizedOldPath}/`)) {
-		return null;
-	}
-
-	const suffix = normalizedCurrentPath.slice(normalizedOldPath.length);
-	const separator = newAbsolutePath.includes("\\") ? "\\" : "/";
-	const normalizedNewAbsolutePath = newAbsolutePath.replace(/[\\/]+/g, "/");
-	return `${normalizedNewAbsolutePath}${suffix}`.replace(/\//g, separator);
 }

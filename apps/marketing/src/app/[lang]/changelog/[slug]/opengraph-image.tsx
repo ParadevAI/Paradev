@@ -3,8 +3,9 @@ import path from "node:path";
 import { ImageResponse } from "next/og";
 import { getChangelogEntry } from "@/lib/changelog";
 import { formatChangelogDate } from "@/lib/changelog-utils";
+import { getInterBold } from "../../utils/getInterBold";
 
-export const alt = "Superset Changelog";
+export const alt = "Paradev Changelog";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -22,29 +23,6 @@ function readFileAsDataUri({
 	} catch {
 		return null;
 	}
-}
-
-const INTER_BOLD_URL =
-	"https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuFuYMZhrib2Bg-4.ttf";
-
-let interBoldPromise: Promise<ArrayBuffer> | null = null;
-
-// Lazy so a transient fetch failure surfaces as a handled route error for
-// that one OG-image request instead of a module-scope unhandled rejection,
-// and retries on the next request rather than poisoning the warm instance.
-function getInterBold(): Promise<ArrayBuffer> {
-	if (!interBoldPromise) {
-		interBoldPromise = fetch(INTER_BOLD_URL).then((res) => {
-			if (!res.ok) {
-				throw new Error(`Font fetch failed: ${res.status}`);
-			}
-			return res.arrayBuffer();
-		});
-		interBoldPromise.catch(() => {
-			interBoldPromise = null;
-		});
-	}
-	return interBoldPromise;
 }
 
 export default async function Image({
@@ -75,7 +53,7 @@ export default async function Image({
 					fontFamily: "Inter",
 				}}
 			>
-				Superset Changelog
+				Paradev Changelog
 			</div>,
 			{
 				...size,
@@ -185,7 +163,7 @@ export default async function Image({
 								color: "#ffffff",
 							}}
 						>
-							Superset
+							Paradev
 						</div>
 					)}
 				</div>

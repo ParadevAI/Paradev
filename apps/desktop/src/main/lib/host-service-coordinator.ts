@@ -8,11 +8,16 @@ import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
 import { organizations, settings } from "@superset/local-db";
 import { getHostId, getHostName } from "@superset/shared/host-info";
+import {
+	HOST_CHAT_RESUME_MARKER_FILE,
+	HOST_INSTALL_SOURCE_ENV,
+} from "@superset/shared/host-version";
+import { publicEnvPair } from "@superset/shared/public-env";
 import { eq } from "drizzle-orm";
 import { app, dialog } from "electron";
 import log from "electron-log/main";
 import { env as sharedEnv } from "shared/env.shared";
-import { getProcessEnvWithShellPath } from "../../lib/trpc/routers/workspaces/utils/shell-env";
+import { getProcessEnvWithShellPath } from "../../lib/trpc/routers/utils/shell-env";
 import { env as mainEnv } from "../env.main";
 import { SUPERSET_HOME_DIR } from "./app-environment";
 import { getBrowserBridgeInfo } from "./browser/browser-bridge-info";
@@ -34,13 +39,13 @@ import {
 	MAX_HOST_LOG_BYTES,
 	openRotatingLogFd,
 	pollHealthCheck,
+	redactCrashTail,
 } from "./host-service-utils";
 import { localDb } from "./local-db";
-import { HOOK_PROTOCOL_VERSION } from "./terminal/env";
 
 export type HostServiceStatus = "starting" | "running" | "stopped";
 
-export interface Connection {
+interface Connection {
 	port: number;
 	secret: string;
 	machineId: string;
@@ -52,7 +57,7 @@ export interface HostServiceStatusEvent {
 	previousStatus: HostServiceStatus | null;
 }
 
-export interface SpawnConfig {
+interface SpawnConfig {
 	authToken: string;
 	cloudApiUrl: string;
 }
@@ -221,6 +226,48 @@ export function parseEtime(etime: string): number | null {
 	);
 }
 
+/**
+ * macOS inherits the task's Mach exception ports across fork and exec, so a
+ * plain spawn hands host-service, and every git, hook, login shell and agent
+ * CLI it launches, the port Crashpad registered in this process: their crashes
+ * upload as Superset minidumps carrying an unrelated program's memory. node-pty's
+ * spawn-helper (patched, see patches/README.md) clears those ports before exec,
+ * and launching host-service through it detaches the whole subtree. host-service's
+ * own crashes are reported by handleChildExit with the exit signal and output
+ * tail; pty-daemon's are not reported at all after this. The helper is built
+ * by the native rebuild alongside pty.node, so it is resolved the way node-pty
+ * resolves it and the plain spawn is kept for a tree without the build.
+ *
+ * Two properties of the helper this relies on, both checked on macOS:
+ * - Before exec it runs `close(open(ttyname(STDIN_FILENO), O_RDWR))` to attach
+ *   a pty's controlling terminal. The spawn below gives it /dev/null as stdin,
+ *   for which ttyname() returns NULL (ENOTTY), and open(NULL) fails with
+ *   EFAULT instead of faulting, so the step is inert. It could only act if
+ *   stdin were a terminal, and even then this spawn creates no new session,
+ *   so the terminal would not be acquired.
+ * - A failed execvp exits 1, so a helper that cannot run electron surfaces
+ *   through handleChildExit as a nonzero exit rather than silently; the plain
+ *   spawn fallback only needs to cover the helper not being built.
+ */
+function crashPortClearingLauncher(): string | null {
+	if (process.platform !== "darwin") return null;
+	let helper: string;
+	try {
+		helper = path
+			.join(
+				path.dirname(require.resolve("node-pty")),
+				"..",
+				"build",
+				"Release",
+				"spawn-helper",
+			)
+			.replace(`app.asar${path.sep}`, `app.asar.unpacked${path.sep}`);
+	} catch {
+		return null;
+	}
+	return fs.existsSync(helper) ? helper : null;
+}
+
 function isValidPort(port: number | null | undefined): port is number {
 	return (
 		typeof port === "number" &&
@@ -229,6 +276,34 @@ function isValidPort(port: number | null | undefined): port is number {
 		port <= 65_535
 	);
 }
+
+export interface HostServiceCoordinatorDeps {
+	isProcessAlive: typeof isProcessAlive;
+	killProcess: typeof killProcess;
+	manifestDir: typeof manifestDir;
+	readManifest: typeof readManifest;
+	removeManifest: typeof removeManifest;
+	findFreePort: typeof findFreePort;
+	openRotatingLogFd: typeof openRotatingLogFd;
+	pollHealthCheck: typeof pollHealthCheck;
+	getHostId: typeof getHostId;
+	showMessageBox: (
+		options: Electron.MessageBoxOptions,
+	) => Promise<Electron.MessageBoxReturnValue>;
+}
+
+const defaultDeps: HostServiceCoordinatorDeps = {
+	isProcessAlive,
+	killProcess,
+	manifestDir,
+	readManifest,
+	removeManifest,
+	findFreePort,
+	openRotatingLogFd,
+	pollHealthCheck,
+	getHostId,
+	showMessageBox: (options) => dialog.showMessageBox(options),
+};
 
 /**
  * Coupled to Electron: each child is spawned attached and SIGTERMed on
@@ -242,7 +317,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	private lastKnownPorts = new Map<string, number>();
 	private stableSecrets = new Map<string, string>();
 	private scriptPath = path.join(__dirname, "host-service.js");
-	private machineId = getHostId();
+	private machineId: string;
 	private devReloadWatcher: fs.FSWatcher | null = null;
 	private respawns = new Map<string, RespawnState>();
 	private desiredOrganizationIds = new Set<string>();
@@ -270,6 +345,13 @@ export class HostServiceCoordinator extends EventEmitter {
 	 */
 	private inspectProcess: (pid: number) => Promise<ProcessIdentity | null> =
 		inspectProcessWithPs;
+	private readonly deps: HostServiceCoordinatorDeps;
+
+	constructor(deps: Partial<HostServiceCoordinatorDeps> = {}) {
+		super();
+		this.deps = { ...defaultDeps, ...deps };
+		this.machineId = this.deps.getHostId();
+	}
 
 	/**
 	 * Supplies fresh spawn config for automatic respawns. A respawn must not
@@ -300,7 +382,7 @@ export class HostServiceCoordinator extends EventEmitter {
 			// An adopted entry points at a foreign instance's child we don't
 			// supervise (no exit handler). Re-validate it's still alive before
 			// handing it back; if the owner died, drop it and start fresh.
-			if (existing.owned || isProcessAlive(existing.pid)) {
+			if (existing.owned || this.deps.isProcessAlive(existing.pid)) {
 				return {
 					port: existing.port,
 					secret: existing.secret,
@@ -389,24 +471,29 @@ export class HostServiceCoordinator extends EventEmitter {
 	private getOrCreateSecret(organizationId: string): string {
 		const existing =
 			this.stableSecrets.get(organizationId) ??
-			readManifest(organizationId)?.authToken;
+			this.deps.readManifest(organizationId)?.authToken;
 		const secret = existing ?? randomBytes(32).toString("hex");
 		this.stableSecrets.set(organizationId, secret);
 		return secret;
 	}
 
-	stop(organizationId: string): void {
+	/** Returns the pid it sent SIGTERM to, or null when it signalled nothing. */
+	stop(
+		organizationId: string,
+		options: { resumeChats?: boolean } = {},
+	): number | null {
 		// Cancel first, and unconditionally: a respawn may be pending with no
 		// instance tracked (the crashed one was already deleted), and quitting or
 		// restarting must not let that timer resurrect a child.
 		this.clearRespawnState(organizationId);
 
 		const instance = this.instances.get(organizationId);
-		if (!instance) return;
+		if (!instance) return null;
 
 		const previousStatus = instance.status;
 		instance.status = "stopped";
 		this.rememberPort(organizationId, instance.port);
+		let signalledPid: number | null = null;
 
 		// Only owned children are ours to kill + de-manifest. Adopted entries
 		// (owned=false) belong to another live instance — fall through and just
@@ -414,7 +501,9 @@ export class HostServiceCoordinator extends EventEmitter {
 		if (instance.owned) {
 			try {
 				if (instance.pid > 0) {
-					killProcess(instance.pid, "SIGTERM");
+					if (options.resumeChats) this.markChatResume(organizationId);
+					this.deps.killProcess(instance.pid, "SIGTERM");
+					signalledPid = instance.pid;
 					this.scheduleKillEscalation(organizationId, instance.pid);
 				}
 			} catch {}
@@ -423,6 +512,7 @@ export class HostServiceCoordinator extends EventEmitter {
 
 		this.instances.delete(organizationId);
 		this.emitStatus(organizationId, "stopped", previousStatus);
+		return signalledPid;
 	}
 
 	/**
@@ -433,21 +523,42 @@ export class HostServiceCoordinator extends EventEmitter {
 	 * writer's claim must not read as license to delete.
 	 */
 	private removeManifestIfHeldBy(organizationId: string, pid: number): void {
-		if (readManifest(organizationId)?.pid !== pid) return;
-		removeManifest(organizationId);
+		if (this.deps.readManifest(organizationId)?.pid !== pid) return;
+		this.deps.removeManifest(organizationId);
 	}
 
-	stopAll(): void {
+	private markChatResume(organizationId: string): void {
+		const marker = path.join(
+			this.deps.manifestDir(organizationId),
+			HOST_CHAT_RESUME_MARKER_FILE,
+		);
+		const pending = `${marker}.${process.pid}.tmp`;
+		try {
+			fs.writeFileSync(pending, JSON.stringify({ requestedAt: Date.now() }));
+			fs.renameSync(pending, marker);
+		} catch (error) {
+			log.warn(
+				`[host-service:${organizationId}] could not mark chats to resume`,
+				error,
+			);
+		}
+	}
+
+	/** Returns the pids of the children it sent SIGTERM to. */
+	stopAll(options: { resumeChats?: boolean } = {}): number[] {
 		this.startGeneration++;
 		this.desiredOrganizationIds.clear();
+		const signalledPids: number[] = [];
 		for (const [id] of this.instances) {
-			this.stop(id);
+			const pid = this.stop(id, options);
+			if (pid !== null) signalledPids.push(pid);
 		}
 		// A crashed instance is deleted before its respawn fires, so an org with a
 		// pending respawn has no entry in `instances` for the loop above to reach.
 		for (const id of Array.from(this.respawns.keys())) {
 			this.clearRespawnState(id);
 		}
+		return signalledPids;
 	}
 
 	async restart(
@@ -478,13 +589,13 @@ export class HostServiceCoordinator extends EventEmitter {
 		// for tracked instances and only sends SIGTERM, which a wedged process
 		// can ignore. We escalate to SIGKILL on whatever pid the manifest named.
 		const preferredPorts = this.getPreferredPorts(organizationId);
-		const manifestPid = readManifest(organizationId)?.pid;
+		const manifestPid = this.deps.readManifest(organizationId)?.pid;
 
 		this.stop(organizationId);
 
-		if (manifestPid != null && isProcessAlive(manifestPid)) {
+		if (manifestPid != null && this.deps.isProcessAlive(manifestPid)) {
 			try {
-				killProcess(manifestPid, "SIGKILL");
+				this.deps.killProcess(manifestPid, "SIGKILL");
 			} catch (error) {
 				log.warn(
 					`[host-service:${organizationId}] reset: SIGKILL of pid=${manifestPid} failed`,
@@ -493,7 +604,7 @@ export class HostServiceCoordinator extends EventEmitter {
 			}
 		}
 
-		removeManifest(organizationId);
+		this.deps.removeManifest(organizationId);
 
 		return this.startWithPreferredPorts(organizationId, config, preferredPorts);
 	}
@@ -530,12 +641,23 @@ export class HostServiceCoordinator extends EventEmitter {
 			.map(([id]) => id);
 	}
 
-	async restartAll(config: SpawnConfig): Promise<void> {
-		await Promise.all(
-			this.getActiveOrganizationIds().map((orgId) =>
-				this.restart(orgId, config),
-			),
+	async restartAll(config: SpawnConfig): Promise<number> {
+		// Failed starts and crashed children may have no active instance. Keep
+		// them in a manual retry using the authenticated membership set, never
+		// host directories left on disk by a previous session.
+		const organizationIds = new Set([
+			...this.desiredOrganizationIds,
+			...this.getActiveOrganizationIds(),
+		]);
+		const results = await Promise.allSettled(
+			[...organizationIds].map((orgId) => this.restart(orgId, config)),
 		);
+		// Don't release the settings mutation while another org is still
+		// restarting: a second toggle could otherwise race that pending start.
+		for (const result of results) {
+			if (result.status === "rejected") throw result.reason;
+		}
+		return organizationIds.size;
 	}
 
 	/**
@@ -702,9 +824,11 @@ export class HostServiceCoordinator extends EventEmitter {
 		const deadline = Date.now() + START_OR_ADOPT_DEADLINE_MS;
 		for (;;) {
 			if (!isStartAllowed()) throw new Error("Host service start cancelled");
-			const lock = acquireSpawnLock(organizationId, {
-				staleMs: SPAWN_LOCK_STALE_MS,
-			});
+			const lock = acquireSpawnLock(
+				organizationId,
+				{ staleMs: SPAWN_LOCK_STALE_MS },
+				this.deps,
+			);
 			if (lock) {
 				try {
 					// A peer may have finished spawning between our first adopt
@@ -747,8 +871,8 @@ export class HostServiceCoordinator extends EventEmitter {
 		isStartAllowed: () => boolean,
 	): Promise<Connection | null> {
 		if (!isStartAllowed()) throw new Error("Host service start cancelled");
-		const manifest = readManifest(organizationId);
-		if (!manifest) return null;
+		const manifest = this.deps.readManifest(organizationId);
+		if (!manifest || !this.deps.isProcessAlive(manifest.pid)) return null;
 
 		let port: number;
 		try {
@@ -758,10 +882,12 @@ export class HostServiceCoordinator extends EventEmitter {
 		}
 		if (!isValidPort(port)) return null;
 
-		const healthy = await pollHealthCheck(
+		const healthy = await this.deps.pollHealthCheck(
 			manifest.endpoint,
 			manifest.authToken,
 			ADOPT_HEALTH_TIMEOUT_MS,
+			() => !isStartAllowed() || !this.deps.isProcessAlive(manifest.pid),
+			manifest.pid,
 		);
 		if (!healthy) return null;
 		if (!isStartAllowed()) throw new Error("Host service start cancelled");
@@ -800,7 +926,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		isStartAllowed: () => boolean = () => true,
 	): Promise<Connection> {
 		if (!isStartAllowed()) throw new Error("Host service start cancelled");
-		const port = await findFreePort(preferredPorts);
+		const port = await this.deps.findFreePort(preferredPorts);
 		if (!isStartAllowed()) throw new Error("Host service start cancelled");
 		this.rememberPort(organizationId, port);
 		const secret = this.getOrCreateSecret(organizationId);
@@ -831,8 +957,8 @@ export class HostServiceCoordinator extends EventEmitter {
 			}
 			throw new Error("Host service start cancelled");
 		}
-		const logFd = openRotatingLogFd(
-			path.join(manifestDir(organizationId), "host-service.log"),
+		const logFd = this.deps.openRotatingLogFd(
+			path.join(this.deps.manifestDir(organizationId), "host-service.log"),
 			MAX_HOST_LOG_BYTES,
 		);
 		// Output is piped rather than handing the log fd straight to the child so
@@ -846,14 +972,33 @@ export class HostServiceCoordinator extends EventEmitter {
 		// lines must not.
 		logStream?.on("error", () => {});
 
+		const launcher = crashPortClearingLauncher();
+		if (process.platform === "darwin" && !launcher) {
+			log.warn(
+				`[host-service:${organizationId}] node-pty spawn-helper not built; the child will inherit this process's crash handler`,
+			);
+		}
+		// spawn-helper's first argument is a cwd to chdir into; empty keeps ours.
+		const [command, args] = launcher
+			? [launcher, ["", process.execPath, this.scriptPath]]
+			: [process.execPath, [this.scriptPath]];
 		let child: ReturnType<typeof childProcess.spawn>;
 		try {
-			child = childProcess.spawn(process.execPath, [this.scriptPath], {
+			child = childProcess.spawn(command, args, {
 				detached: false,
 				stdio: ["ignore", "pipe", "pipe"],
 				env: childEnv,
 				// Avoid a flashing CMD window on Windows.
 				windowsHide: true,
+			});
+			// ENOENT/EACCES arrive on the child asynchronously, even when the
+			// missing-pid check below has already rejected and cleaned up startup.
+			// Keep a listener attached so a failed launcher cannot crash Electron.
+			child.on("error", (error) => {
+				log.error(
+					`[host-service:${organizationId}] failed to launch host service`,
+					error,
+				);
 			});
 		} catch (error) {
 			logStream?.end();
@@ -896,7 +1041,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		child.unref();
 
 		const endpoint = `http://127.0.0.1:${port}`;
-		const healthy = await pollHealthCheck(
+		const healthy = await this.deps.pollHealthCheck(
 			endpoint,
 			secret,
 			HEALTH_POLL_TIMEOUT_MS,
@@ -935,7 +1080,7 @@ export class HostServiceCoordinator extends EventEmitter {
 		secret: string,
 		config: SpawnConfig,
 	): Promise<Record<string, string>> {
-		const organizationDir = manifestDir(organizationId);
+		const organizationDir = this.deps.manifestDir(organizationId);
 		const row = localDb.select().from(settings).get();
 		const exposeViaRelay = row?.exposeHostServiceViaRelay ?? false;
 		const browserBridge = getBrowserBridgeInfo();
@@ -947,11 +1092,15 @@ export class HostServiceCoordinator extends EventEmitter {
 				? "production"
 				: (process.env.NODE_ENV ?? "development"),
 			ORGANIZATION_ID: organizationId,
-			HOST_CLIENT_ID: getHostId(),
+			HOST_CLIENT_ID: this.deps.getHostId(),
 			HOST_NAME: getHostName(),
 			HOST_SERVICE_SECRET: secret,
 			HOST_SERVICE_PORT: String(port),
 			HOST_MANIFEST_DIR: organizationDir,
+			// This host-service lives inside the app bundle and only the app's
+			// auto-updater can replace it; the host-service reports that so a
+			// remote client never offers an in-place update for it.
+			[HOST_INSTALL_SOURCE_ENV]: "desktop",
 			HOST_DB_PATH: path.join(organizationDir, "host.db"),
 			HOST_MIGRATIONS_FOLDER: app.isPackaged
 				? path.join(process.resourcesPath, "resources/host-migrations")
@@ -972,10 +1121,8 @@ export class HostServiceCoordinator extends EventEmitter {
 				? { SUPERSET_CHAT_V3_CLAUDE_BIN: chatV3ClaudeBin() as string }
 				: {}),
 			DESKTOP_VITE_PORT: String(sharedEnv.DESKTOP_VITE_PORT),
-			SUPERSET_HOME_DIR: SUPERSET_HOME_DIR,
+			...publicEnvPair("HOME_DIR", SUPERSET_HOME_DIR),
 			SUPERSET_LEGACY_WORKTREE_BASE_DIR: row?.worktreeBaseDir ?? "",
-			SUPERSET_AGENT_HOOK_PORT: String(sharedEnv.DESKTOP_NOTIFICATIONS_PORT),
-			SUPERSET_AGENT_HOOK_VERSION: HOOK_PROTOCOL_VERSION,
 			// BROWSER_BRIDGE_URL/SECRET are set (or stripped) after the shell-env
 			// merge below, alongside RELAY_URL, so an inherited value can't leak
 			// into a standalone host.
@@ -988,6 +1135,7 @@ export class HostServiceCoordinator extends EventEmitter {
 			...(app.isPackaged && mainEnv.SENTRY_DSN_HOST_SERVICE
 				? {
 						HOST_SERVICE_SENTRY_DSN: mainEnv.SENTRY_DSN_HOST_SERVICE,
+						HOST_SERVICE_SAZABI_OTLP_URL: mainEnv.SAZABI_OTLP_URL_HOST_SERVICE,
 						HOST_SERVICE_SENTRY_RELEASE: app.getVersion(),
 						HOST_SERVICE_SENTRY_ENVIRONMENT: "production",
 					}
@@ -1092,10 +1240,10 @@ export class HostServiceCoordinator extends EventEmitter {
 							pid: childPid,
 							version: app.getVersion(),
 							uptimeMs: Date.now() - current.spawnedAt,
-							outputTail: current.redactions.reduce(
-								(tail, secret) => tail.split(secret).join("[redacted]"),
-								current.outputTail,
-							),
+							outputTail: redactCrashTail(current.outputTail, {
+								secrets: current.redactions,
+								homeDir: os.homedir(),
+							}),
 						},
 					}),
 				)
@@ -1264,12 +1412,12 @@ export class HostServiceCoordinator extends EventEmitter {
 			// no longer the registered one; never signal a pid we know is gone.
 			if (this.killEscalations.get(pid) !== timer) return;
 			this.killEscalations.delete(pid);
-			if (!isProcessAlive(pid)) return;
+			if (!this.deps.isProcessAlive(pid)) return;
 			log.warn(
 				`[host-service:${organizationId}] pid=${pid} still alive ${STOP_KILL_ESCALATION_MS}ms after SIGTERM; escalating to SIGKILL`,
 			);
 			try {
-				killProcess(pid, "SIGKILL");
+				this.deps.killProcess(pid, "SIGKILL");
 			} catch (error) {
 				log.warn(
 					`[host-service:${organizationId}] SIGKILL of pid=${pid} failed`,
@@ -1308,8 +1456,8 @@ export class HostServiceCoordinator extends EventEmitter {
 	private async reapWedgedManifestHolder(
 		organizationId: string,
 	): Promise<void> {
-		const manifest = readManifest(organizationId);
-		if (!manifest || !isProcessAlive(manifest.pid)) return;
+		const manifest = this.deps.readManifest(organizationId);
+		if (!manifest || !this.deps.isProcessAlive(manifest.pid)) return;
 		// tryAdopt() returns null without probing when the endpoint is
 		// unparsable; only a probed miss is evidence of a wedge.
 		let port: number | null = null;
@@ -1340,7 +1488,7 @@ export class HostServiceCoordinator extends EventEmitter {
 			`[host-service:${organizationId}] manifest pid=${manifest.pid} at ${manifest.endpoint} is alive but unhealthy; SIGKILLing it before spawning`,
 		);
 		try {
-			killProcess(manifest.pid, "SIGKILL");
+			this.deps.killProcess(manifest.pid, "SIGKILL");
 		} catch (error) {
 			log.warn(
 				`[host-service:${organizationId}] reap: SIGKILL of pid=${manifest.pid} failed`,
@@ -1361,7 +1509,7 @@ export class HostServiceCoordinator extends EventEmitter {
 
 	private async waitForExit(pid: number, timeoutMs: number): Promise<boolean> {
 		const deadline = Date.now() + timeoutMs;
-		while (isProcessAlive(pid)) {
+		while (this.deps.isProcessAlive(pid)) {
 			if (Date.now() >= deadline) return false;
 			await new Promise((r) => setTimeout(r, REAP_EXIT_POLL_MS));
 		}
@@ -1375,7 +1523,7 @@ export class HostServiceCoordinator extends EventEmitter {
 	 */
 	private alertChildCrashed(organizationId: string, cause: string): void {
 		const orgName = this.getOrganizationName(organizationId);
-		void dialog.showMessageBox({
+		void this.deps.showMessageBox({
 			type: "error",
 			title: i18n._(
 				msg({
@@ -1386,21 +1534,21 @@ export class HostServiceCoordinator extends EventEmitter {
 				? i18n._({
 						...msg({
 							message:
-								"The Superset host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically.",
+								"The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically.",
 						}),
 						values: { organization: orgName, cause },
 					})
 				: i18n._({
 						...msg({
 							message:
-								"The Superset host service stopped unexpectedly ({cause}) and could not be restarted automatically.",
+								"The Paradev host service stopped unexpectedly ({cause}) and could not be restarted automatically.",
 						}),
 						values: { cause },
 					}),
 			detail: i18n._(
 				msg({
 					message:
-						"Its workspaces and terminals are unavailable until it restarts — use the Superset tray menu > Host Service > Restart.",
+						"Its workspaces and terminals are unavailable until it restarts. Use the Paradev tray menu > Host Service > Restart.",
 				}),
 			),
 		});

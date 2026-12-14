@@ -1,3 +1,4 @@
+import { constants as bufferConstants } from "node:buffer";
 import { createHash, randomUUID } from "node:crypto";
 import type { Dirent, Stats } from "node:fs";
 import fs from "node:fs/promises";
@@ -23,6 +24,11 @@ export class WorkspaceFsPathError extends Error {
 		this.name = "WorkspaceFsPathError";
 	}
 }
+
+// Text past V8's string ceiling can never be returned, and a single
+// FileHandle.read of 2 GiB or more fails a Node CHECK that aborts the whole
+// process instead of throwing.
+const MAX_READ_BYTES = bufferConstants.MAX_STRING_LENGTH;
 
 const PATH_LOCK_STALE_MS = 30_000;
 const PATH_LOCK_RETRY_MS = 50;
@@ -86,6 +92,14 @@ function ensureWithinRoot({
 	return normalizedAbsolutePath;
 }
 
+async function resolveRealRootPath(rootPath: string): Promise<string> {
+	try {
+		return normalizeAbsolutePath(await fs.realpath(rootPath));
+	} catch {
+		return normalizeAbsolutePath(rootPath);
+	}
+}
+
 async function assertParentWithinRoot(
 	rootPath: string,
 	absolutePath: string,
@@ -94,6 +108,7 @@ async function assertParentWithinRoot(
 		rootPath,
 		absolutePath: rootPath,
 	});
+	const realRootPath = await resolveRealRootPath(rootPath);
 	let currentPath = path.dirname(absolutePath);
 
 	while (currentPath !== path.dirname(currentPath)) {
@@ -110,7 +125,7 @@ async function assertParentWithinRoot(
 					const targetRealPath = normalizeAbsolutePath(
 						await fs.realpath(resolvedTarget),
 					);
-					if (!isPathWithinRoot(normalizedRootPath, targetRealPath)) {
+					if (!isPathWithinRoot(realRootPath, targetRealPath)) {
 						throw new WorkspaceFsPathError(
 							"Symlink in path resolves outside workspace root",
 							"SYMLINK_ESCAPE",
@@ -150,7 +165,7 @@ async function assertParentWithinRoot(
 			const parentRealPath = normalizeAbsolutePath(
 				await fs.realpath(currentPath),
 			);
-			if (!isPathWithinRoot(normalizedRootPath, parentRealPath)) {
+			if (!isPathWithinRoot(realRootPath, parentRealPath)) {
 				throw new WorkspaceFsPathError(
 					"Parent directory resolves outside workspace root",
 					"SYMLINK_ESCAPE",
@@ -232,14 +247,15 @@ async function assertRealpathWithinRoot(
 	rootPath: string,
 	absolutePath: string,
 ): Promise<void> {
-	const normalizedRootPath = ensureWithinRoot({
+	ensureWithinRoot({
 		rootPath,
 		absolutePath: rootPath,
 	});
+	const realRootPath = await resolveRealRootPath(rootPath);
 
 	try {
 		const realPath = normalizeAbsolutePath(await fs.realpath(absolutePath));
-		if (!isPathWithinRoot(normalizedRootPath, realPath)) {
+		if (!isPathWithinRoot(realRootPath, realPath)) {
 			throw new WorkspaceFsPathError(
 				"Path resolves outside workspace root",
 				"SYMLINK_ESCAPE",
@@ -329,23 +345,31 @@ async function withPathLock<T>(
 	}
 }
 
+async function resolveWriteTarget(absolutePath: string): Promise<string> {
+	try {
+		return await fs.realpath(absolutePath);
+	} catch (error) {
+		const code = (error as NodeJS.ErrnoException).code;
+		if (code !== "ENOENT" && code !== "ELOOP") throw error;
+		return absolutePath;
+	}
+}
+
 async function writeAtomically({
-	rootPath,
 	absolutePath,
 	content,
 	encoding,
 }: {
-	rootPath: string;
 	absolutePath: string;
 	content: string | Uint8Array;
 	encoding?: string;
 }): Promise<void> {
-	const tempPath = `${absolutePath}.superset-tmp-${randomUUID()}`;
-	await assertParentWithinRoot(rootPath, tempPath);
+	const targetPath = await resolveWriteTarget(absolutePath);
+	const tempPath = `${targetPath}.superset-tmp-${randomUUID()}`;
 
 	let sourceMode: number | undefined;
 	try {
-		const currentStats = await fs.stat(absolutePath);
+		const currentStats = await fs.stat(targetPath);
 		sourceMode = currentStats.mode;
 	} catch (error) {
 		if (!isEnoent(error)) {
@@ -360,7 +384,7 @@ async function writeAtomically({
 		if (sourceMode !== undefined) {
 			await fs.chmod(tempPath, sourceMode);
 		}
-		await fs.rename(tempPath, absolutePath);
+		await fs.rename(tempPath, targetPath);
 	} finally {
 		await fs.rm(tempPath, { force: true });
 	}
@@ -371,11 +395,11 @@ async function writeAtomically({
 // per-entry stat calls bounds how much zombie work continues after an abort.
 const LIST_DIRECTORY_STAT_BATCH_SIZE = 16;
 
-// Read-only operations (listDirectory, readFile, getMetadata) are not
-// confined to the workspace root: terminals and agents routinely reference
-// files anywhere on the host, and viewing them is within the caller's trust
-// model (statPath/browseHost already expose arbitrary host paths). Mutations
-// remain strictly confined to the root.
+// listDirectory, readFile, getMetadata and writeFile are not confined to the
+// workspace root: terminals and agents routinely reference files anywhere on
+// the host, and viewing or editing them is within the caller's trust model
+// (the same caller can run any command in a terminal). Structural mutations
+// (create, delete, move, copy) remain confined to the root.
 export async function listDirectory({
 	absolutePath,
 	signal,
@@ -426,7 +450,6 @@ export async function listDirectory({
 }
 
 export async function readFile({
-	rootPath,
 	absolutePath,
 	offset,
 	maxBytes,
@@ -439,13 +462,6 @@ export async function readFile({
 	encoding?: string;
 }): Promise<FsReadResult> {
 	const targetPath = normalizeAbsolutePath(absolutePath);
-	// Explicit outside-root paths are readable, but a path that lexically sits
-	// inside the workspace must also physically resolve there — otherwise a
-	// malicious repo symlink (docs/config.yml -> ~/.ssh/id_rsa) could disguise
-	// a sensitive host file as a workspace file.
-	if (isPathWithinRoot(rootPath, targetPath)) {
-		await assertRealpathWithinRoot(rootPath, targetPath);
-	}
 
 	const fileHandle = await fs.open(targetPath, "r");
 	try {
@@ -454,59 +470,34 @@ export async function readFile({
 		const fileSize = stats.size;
 		const startOffset = offset ?? 0;
 		const remaining = Math.max(0, fileSize - startOffset);
+		const limit = Math.min(maxBytes ?? MAX_READ_BYTES, MAX_READ_BYTES);
 
-		if (maxBytes !== undefined) {
-			const bytesToAttempt = Math.min(maxBytes + 1, remaining);
-			const buffer = Buffer.allocUnsafe(Math.max(bytesToAttempt, 0));
-			const { bytesRead } = await fileHandle.read(
-				buffer,
-				0,
-				bytesToAttempt,
-				startOffset,
-			);
-			const exceededLimit = bytesRead > maxBytes;
-			const actualBytes = Math.min(bytesRead, maxBytes);
-			const resultBuffer = buffer.subarray(0, actualBytes);
-
-			if (encoding) {
-				return {
-					kind: "text",
-					content: resultBuffer.toString(encoding as BufferEncoding),
-					byteLength: actualBytes,
-					exceededLimit,
-					revision,
-				};
-			}
-			return {
-				kind: "bytes",
-				content: new Uint8Array(resultBuffer),
-				byteLength: actualBytes,
-				exceededLimit,
-				revision,
-			};
-		}
-
-		const buffer = Buffer.allocUnsafe(remaining);
-		const { bytesRead } =
-			remaining > 0
-				? await fileHandle.read(buffer, 0, remaining, startOffset)
-				: { bytesRead: 0 };
-		const resultBuffer = buffer.subarray(0, bytesRead);
+		const bytesToAttempt = Math.min(limit + 1, remaining);
+		const buffer = Buffer.allocUnsafe(bytesToAttempt);
+		const { bytesRead } = await fileHandle.read(
+			buffer,
+			0,
+			bytesToAttempt,
+			startOffset,
+		);
+		const exceededLimit = bytesRead > limit;
+		const actualBytes = Math.min(bytesRead, limit);
+		const resultBuffer = buffer.subarray(0, actualBytes);
 
 		if (encoding) {
 			return {
 				kind: "text",
 				content: resultBuffer.toString(encoding as BufferEncoding),
-				byteLength: bytesRead,
-				exceededLimit: false,
+				byteLength: actualBytes,
+				exceededLimit,
 				revision,
 			};
 		}
 		return {
 			kind: "bytes",
 			content: new Uint8Array(resultBuffer),
-			byteLength: bytesRead,
-			exceededLimit: false,
+			byteLength: actualBytes,
+			exceededLimit,
 			revision,
 		};
 	} finally {
@@ -552,22 +543,19 @@ export async function getMetadata({
 }
 
 export async function writeFile({
-	rootPath,
 	absolutePath,
 	content,
 	encoding,
 	options,
 	precondition,
 }: {
-	rootPath: string;
 	absolutePath: string;
 	content: string | Uint8Array;
 	encoding?: string;
 	options?: { create: boolean; overwrite: boolean };
 	precondition?: { ifMatch: string };
 }): Promise<FsWriteResult> {
-	const targetPath = ensureWithinRoot({ rootPath, absolutePath });
-	await assertRealpathWithinRoot(rootPath, targetPath);
+	const targetPath = normalizeAbsolutePath(absolutePath);
 
 	const create = options?.create ?? true;
 	const overwrite = options?.overwrite ?? true;
@@ -581,7 +569,7 @@ export async function writeFile({
 	const execute = async (): Promise<FsWriteResult> => {
 		if (precondition?.ifMatch !== undefined) {
 			try {
-				const stats = await fs.lstat(targetPath);
+				const stats = await fs.stat(targetPath);
 				const currentRevision = toRevision(stats);
 				if (currentRevision !== precondition.ifMatch) {
 					return { ok: false, reason: "conflict", currentRevision };
@@ -620,7 +608,6 @@ export async function writeFile({
 		}
 
 		await writeAtomically({
-			rootPath,
 			absolutePath: targetPath,
 			content,
 			encoding,
@@ -932,8 +919,14 @@ export async function movePath({
 	});
 
 	await fs.access(destinationPath).then(
-		() => {
-			throw new Error(`Destination already exists: ${destinationPath}`);
+		async () => {
+			if (await isCaseOnlyRenameOfSameEntry(sourcePath, destinationPath)) {
+				return;
+			}
+			throw Object.assign(
+				new Error(`Destination already exists: ${destinationPath}`),
+				{ code: "EEXIST" },
+			);
 		},
 		(error: NodeJS.ErrnoException) => {
 			if (error.code !== "ENOENT") {
@@ -944,6 +937,23 @@ export async function movePath({
 
 	await fs.rename(sourcePath, destinationPath);
 	return { fromAbsolutePath: sourcePath, toAbsolutePath: destinationPath };
+}
+
+// On a case-insensitive volume, `Foo.ts` -> `foo.ts` finds the source itself
+// at the destination. The directory then lists a single entry under the
+// source's name; two hard links on a case-sensitive volume list both names,
+// and renaming one onto the other is a silent no-op in POSIX.
+async function isCaseOnlyRenameOfSameEntry(
+	sourcePath: string,
+	destinationPath: string,
+): Promise<boolean> {
+	if (sourcePath === destinationPath) return false;
+	if (sourcePath.toLowerCase() !== destinationPath.toLowerCase()) return false;
+	const names = await fs.readdir(path.dirname(destinationPath));
+	return (
+		names.includes(path.basename(sourcePath)) &&
+		!names.includes(path.basename(destinationPath))
+	);
 }
 
 export async function copyPath({

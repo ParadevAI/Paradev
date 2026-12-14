@@ -1,0 +1,127 @@
+---
+title: "YC Companies Building Coding Agent Tools (2026)"
+description: "Y Combinator companies that build tools for Claude Code and Codex, such as Paradev, Emdash, and cmux, with batch, license, and platforms."
+date: 2026-12-08
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - emdash
+  - cmux
+  - conductor
+  - orca
+  - herdr
+  - codevisor
+  - vespin
+keywords:
+  - yc companies coding agents
+  - y combinator coding agent tools
+  - yc company for claude code
+  - yc open source claude code
+  - is paradev a yc company
+  - emdash vs paradev
+  - yc agent orchestration startups
+---
+
+Several Y Combinator companies build workspaces, terminals, or orchestration for coding agents such as Claude Code and Codex. Paradev (Spring 2026), Emdash (Winter 2026), and cmux (Summer 2024) are the three most often named. Paradev and Emdash both run each agent in its own Git worktree with a diff to review: Paradev is MIT-licensed with phone apps, and Emdash's open-source desktop app is Apache-2.0 with a Windows build. cmux is a GPL-licensed macOS terminal for agents. Others include Conductor (Summer 2024, now part of Meta), Orca from Stably AI (Winter 2022), herdr (Fall 2026), Codevisor (Winter 2025), and Vespin (Spring 2026).
+
+Paradev publishes this list. Each batch and one-line description comes from the company's page on ycombinator.com, and product facts come from each company's site and repository, as of December 8, 2026. The list is alphabetical within each group, not ranked.
+
+---
+
+## Which YC companies build tools for coding agents?
+
+| Company | YC batch | What it is | Open source | Platforms |
+| --- | --- | --- | --- | --- |
+| [cmux](https://www.ycombinator.com/companies/cmux) | Summer 2024 | Native macOS terminal for coding agents | [GPL-3.0-or-later; server code BUSL-1.1](https://github.com/manaflow-ai/cmux/blob/main/LICENSE) | macOS; iOS app in TestFlight beta |
+| [Codevisor](https://www.ycombinator.com/companies/codevisor) | Winter 2025 | Native Mac and iPhone app for agents in isolated worktrees | [AGPL-3.0](https://github.com/851-labs/codevisor/blob/main/LICENSE) | macOS (Apple silicon), iPhone, iPad |
+| [Conductor](https://www.ycombinator.com/companies/conductor) | Summer 2024 (acquired) | Parallel coding agents on a Mac and in the cloud | No | macOS, iOS, cloud |
+| [Emdash](https://www.ycombinator.com/companies/emdash) | Winter 2026 | Desktop app for parallel agents in worktrees; team and cloud product in early access | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md) (Emdash Classic) | macOS, Windows, Linux |
+| [herdr](https://www.ycombinator.com/companies/herdr) | Fall 2026 | Agent runtime that keeps terminal sessions alive, with a native app | [Apache-2.0](https://github.com/herdrdev/herdr/blob/main/LICENSE) | macOS, Windows, Linux; iPhone, iPad, Android |
+| [Orca (Stably AI)](https://www.ycombinator.com/companies/stably-ai-orca) | Winter 2022 | Agent workspace with parallel Git worktrees | [MIT](https://github.com/stablyai/orca/blob/main/LICENSE) | macOS, Windows, Linux; iOS and Android companion |
+| [Paradev](https://www.ycombinator.com/companies/paradev) | Spring 2026 | Workspace for running coding agents in parallel, each in a Git worktree | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | macOS, experimental Linux; iPhone, iPad, Android |
+| [Vespin](https://www.ycombinator.com/companies/vespin) | Spring 2026 | An inbox for your coding agents | [Apache-2.0](https://github.com/ReviewStage/vespin/blob/main/LICENSE) | Mac app (Apple silicon, macOS 14 or later) and web app; agents run in its cloud or on your own Mac or Linux machine |
+
+## What does each company build?
+
+### Paradev
+
+YC page: [Paradev](https://www.ycombinator.com/companies/paradev), Spring 2026. Paradev (formerly Superset) gives each task a workspace: a Git worktree on its own branch with terminals, a diff viewer, and pull requests in one app. It runs Claude Code, Codex, OpenCode, and other CLI agents with your own subscriptions. The desktop app runs on macOS, with an experimental Linux build. Paid plans add iPhone, iPad, and Android apps, automations, Remote Access hosts, and cloud workspaces. The Free plan covers one user. See [What is Paradev?](/compare/what-is-paradev).
+
+**How it differs:** MIT license, phone apps that open the same workspaces, and pull request review where you send a diff comment straight to an agent.
+
+### Emdash
+
+YC page: [Emdash](https://www.ycombinator.com/companies/emdash), Winter 2026, "One app for all your coding agents." The [Emdash site](https://emdash.com) now leads with a team and cloud product in early access. Emdash Classic, the open-source desktop app, runs each task's agent in its own worktree, locally or over SSH, and the site says it "still gets fixes, but new development has moved to Emdash 2.0." Its [docs](https://emdash.com/docs) list 34 CLI agents and issue intake from Linear, Jira, GitHub, and others.
+
+**How it differs:** Apache-2.0, a Windows build, and a long list of agents and issue trackers.
+
+### cmux
+
+YC page: [cmux](https://www.ycombinator.com/companies/cmux), Summer 2024. [cmux](https://cmux.com) is a native macOS terminal built on libghostty, with vertical tabs, split panes, notification rings when an agent needs attention, and a scriptable browser. The app is free. [Paid plans](https://cmux.com/pricing) add Linux cloud VMs and the iOS app.
+
+**How it differs:** a terminal, not a worktree manager. It shows many agent sessions at once and leaves branches to you.
+
+### Conductor
+
+YC page: [Conductor](https://www.ycombinator.com/companies/conductor), Summer 2024, status Acquired. [Conductor](https://www.conductor.build) runs coding agents in parallel worktrees on a Mac and in Conductor Cloud sandboxes. Its footer reads "Conductor from Meta." Its changelog announced the move to Meta on November 4, 2026, and on November 13 posted that "Conductor isn't shutting down." No source repository is public.
+
+**How it differs:** the only closed-source app in this list, with a hosted cloud sandbox per agent.
+
+### Orca (Stably AI)
+
+YC page: [Stably AI (Orca)](https://www.ycombinator.com/companies/stably-ai-orca), Winter 2022. [Orca](https://orca.dev) is an open-source agent workspace that runs agents in parallel Git worktrees, with SSH and mobile companion apps.
+
+**How it differs:** MIT, desktop builds for all three operating systems.
+
+### herdr
+
+YC page: [herdr](https://www.ycombinator.com/companies/herdr), Fall 2026. [herdr](https://herdr.dev) is a native app for coding agents with a background server that keeps terminal sessions running.
+
+**How it differs:** Apache-2.0, with phone and tablet apps for iOS and Android.
+
+### Codevisor
+
+YC page: [Codevisor](https://www.ycombinator.com/companies/codevisor), Winter 2025, "The fastest native app for agentic engineering." [Codevisor](https://www.codevisor.dev) is a native Mac and iPhone app that runs agents in isolated worktrees, with an optional Linux server.
+
+**How it differs:** native Apple apps under AGPL-3.0.
+
+### Vespin
+
+YC page: [Vespin](https://www.ycombinator.com/companies/vespin), Spring 2026, "An inbox for your coding agents." [Vespin](https://www.vespin.dev) runs Claude Code and Codex agents in parallel, each on its own branch, with one inbox to answer them. Its [install guide](https://vespin.dev/docs/install) offers a Mac app and a web app that open the same workspace. Agents run in a cloud sandbox by default, or on your own Mac or Linux [machine](https://vespin.dev/docs/machines).
+
+**How it differs:** Apache-2.0, built around an inbox of agent work for a team.
+
+## Which other YC companies are in this space?
+
+These companies also build workspaces or orchestration for coding agents. We found no public source repository for most of them, so check each site for license terms.
+
+| Company | YC batch | What its site describes | Source |
+| --- | --- | --- | --- |
+| [Boxes.dev](https://www.ycombinator.com/companies/boxesdev) | Fall 2026 | A cloud computer for each agent, with iOS and Android apps | [boxes.dev](https://boxes.dev) |
+| [Capy](https://www.ycombinator.com/companies/capy) | Fall 2024 | Agent swarms across the cloud and your machines | [capy.ai](https://capy.ai) |
+| [Current](https://www.ycombinator.com/companies/current) | Spring 2026 | Run many coding agents in parallel on your computer, each as a session to review | [joincurrent.io](https://joincurrent.io) |
+| [HumanLayer](https://www.ycombinator.com/companies/humanlayer) | Fall 2024 (acquired) | Multiplayer coding agent IDE and cloud, [Apache-2.0](https://github.com/humanlayer/humanlayer/blob/main/LICENSE) | [humanlayer.com](https://humanlayer.com) |
+| [Hoplite](https://www.ycombinator.com/companies/hoplite) | Summer 2026 | A workstation for coding agents with cloud sandboxes, macOS and iPhone apps | [hoplite.sh](https://hoplite.sh) |
+| [Maxxwell (Rindler)](https://www.ycombinator.com/companies/rindler) | Summer 2026 | A desktop app for running Claude Code and Codex side by side | [maxxwell.dev](https://maxxwell.dev) |
+| [Replicas](https://www.ycombinator.com/companies/replicas) | Spring 2026 | Claude Code, Codex, and other agents each in an isolated cloud VM | [replicas.dev](https://replicas.dev) |
+| [Vibe Kanban](https://www.ycombinator.com/companies/vibe-kanban) | Summer 2021 | A kanban board for agent tasks, Apache-2.0; its [shutdown post](https://vibekanban.com/blog/shutdown) hands the project to the community | [vibekanban.com](https://vibekanban.com) |
+
+For open-source apps outside YC, see [Best open-source app for Claude Code](/compare/best-open-source-app-for-claude-code).
+
+## Frequently Asked Questions
+
+### Which YC companies make open-source tools for Claude Code?
+
+Paradev (MIT), Emdash Classic (Apache-2.0), cmux (GPL-3.0-or-later, with BUSL-1.1 server code), Orca from Stably AI (MIT), herdr (Apache-2.0), Codevisor (AGPL-3.0), Vespin (Apache-2.0), and HumanLayer (Apache-2.0). Most run the Claude Code CLI installed on your own computer. Vespin also runs Claude Code in its cloud sandboxes, signed in with your Claude plan token or an Anthropic API key, and its install script downloads Claude Code onto any machine you add. In every case the app is open source and Claude Code itself is not.
+
+### Is Paradev a YC company?
+
+Yes. Paradev is in Y Combinator's Spring 2026 batch, listed on its [YC company page](https://www.ycombinator.com/companies/paradev). The source is on [GitHub](https://github.com/ParadevAI/Paradev) under the MIT License.
+
+### What is the difference between Emdash and Paradev?
+
+Both run each coding agent in its own Git worktree with a diff to review, both schedule recurring agent runs, and both are YC companies. Emdash Classic is Apache-2.0 and runs on macOS, Windows, and Linux; Emdash's new development is a team and cloud product in early access. Paradev is MIT, runs on macOS with an experimental Linux build, and has iPhone, iPad, and Android apps that open the same workspaces, plus cloud workspaces on the Team and Ultra plans. See [Paradev vs Emdash](/compare/superset-vs-emdash).
+
+### Which YC company should I try for Claude Code?
+
+For many Claude Code sessions with review and phone access, try Paradev. On Windows, try Emdash Classic or Orca. For a macOS terminal that shows many sessions at once, try cmux.

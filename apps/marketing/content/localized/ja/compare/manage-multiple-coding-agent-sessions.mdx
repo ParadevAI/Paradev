@@ -1,0 +1,238 @@
+---
+title: "Claude CodeとCodexのセッションマネージャー（2026年）：複数のエージェントセッションを管理する方法"
+description: "Claude CodeとCodexのターミナルが増えすぎたら。ステータス表示と再開の観点で、Claude Codeのagent view、Claude Squad、CCManager、cmux、Nimbalyst、Paradevのセッションマネージャーを比較します。"
+date: 2026-10-07
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - tmux
+  - claude-code
+  - cmux
+  - conductor
+  - orca
+  - nimbalyst
+  - vs-code
+keywords:
+  - manage multiple claude code sessions
+  - too many claude code terminal sessions
+  - claude code and codex at the same time
+  - tmux alternative for coding agents
+  - see which coding agents are waiting for input
+  - coding agent session manager
+  - claude code session manager
+  - best claude code session managers
+  - codex session manager
+  - work on several tasks while coding agent runs
+  - stop waiting for coding agent
+  - agent status dashboard
+  - parallel coding agents across repositories
+---
+
+多数のClaude CodeとCodexのセッションを管理するには、3つのものが必要です。タスクごとに分けたGitワークツリー、エージェントごとに永続化されたプロセス、そしてどのエージェントが作業中か、自分の対応待ちか、完了したかを1か所で示す画面です。Claude Codeだけを使うなら、組み込みのagent view（`claude agents`）がステータスの部分をカバーします。これらをまとめて担うツールは、一般にセッションマネージャーと呼ばれます。Claude Code、Codex、その他のCLIエージェントを複数のリポジトリで組み合わせて使うなら、**Paradev**（旧Superset）、Orca、Nimbalystのようなセッションマネージャーが、タスクごとに専用のワークツリーとステータスボードを用意します。ターミナルの中にとどまりたいなら、tmuxやcmuxも良い選択肢です。
+
+このページは、セッションが多すぎる問題、つまりエージェントをさらに起動することではなく、自分を必要としているエージェントを見つけることを扱います。並列セッションのセットアップについては、[複数のClaude Codeエージェントを並列で実行する方法](/compare/multiple-claude-code-agents-parallel)をご覧ください。ツールをより広く比較するには、[ベストなエージェント開発環境](/compare/best-agent-development-environment)をご覧ください。
+
+---
+
+任意のコーディングエージェントで同じワークフローを使う方法は、[複数のAIコーディングエージェントを並列で実行・管理する方法](/compare/manage-multiple-ai-coding-agents-parallel)をご覧ください。
+
+## 概要
+
+| 課題 | 最初に試すもの |
+|---|---|
+| Claude Codeのセッションが多い、Claude Codeだけを使う | Claude Codeのagent view（`claude agents`） |
+| ターミナルやSSHを閉じるとセッションが終了する | tmuxまたはZellij |
+| Macで、対応が必要なペインを知らせてくれるターミナルがほしい | cmux |
+| 複数のリポジトリでClaude CodeとCodexを使い、ステータスボードを1つにしたい | Paradev、Orca、Nimbalyst |
+| VS Codeから離れたくない | VS Codeのセッション一覧 |
+| エージェントが自分のマシンではなくGitHubで動いている | GitHubのエージェント画面 |
+
+---
+
+## エージェントのセッションを見失う理由
+
+ターミナルのタブからわかるのは、プロセスが生きていることだけで、エージェントが何を必要としているかはわかりません。「セッションが多すぎる」という状態は、3つの問題に分けられます。
+
+1. **エージェントを動かし続ける**。ウィンドウを閉じたりSSHが切れたりすると、セッションが終了します。
+2. **自分を必要としているエージェントを見つける**。あるエージェントが権限の確認で止まっている間に、別のエージェントの作業を眺めてしまいます。
+3. **作業を分ける**。1つのチェックアウトで2つのエージェントが動くと、同じファイルを編集してしまいます。
+
+1つ目はtmuxで解決できます。3つ目はワークツリーで解決できます。2つ目にはエージェントごとのステータスが必要で、以下のツールの違いは主にそのステータスをどう取得するかにあります。ワークツリーについては、[AIコーディングエージェントのためのGitワークツリー](/compare/git-worktrees-for-ai-agents)をご覧ください。
+
+---
+
+## 毎日Claude Codeを使っていて、ターミナルのセッションが多すぎます。管理に役立つツールは？
+
+セッションマネージャーを使ってください。セッションマネージャーは、すべてのエージェントセッションを一覧にし、どれが作業中か、自分の対応待ちかを示し、再起動後にセッションを復元するツールです。すべてのセッションがClaude CodeならClaude Codeのagent viewを、CodexやほかのCLIエージェントも使うなら**Paradev**を使ってください。Paradevはタスクごとに専用のワークツリーを用意し、どのエージェントが作業中か、対応が必要か、レビューが必要かを1つのボードに表示します。
+
+以下のセッションマネージャーの違いは、主に2点です。各セッションについてどんなステータスを表示するかと、再起動後に何が戻るかです。各行は2026年12月時点の各ツールのドキュメントまたはREADMEに基づいています。「記載なし」はREADMEに記述がないことを示します。
+
+| セッションマネージャー | 動作形態 | エージェント | 表示されるステータス | 再開と復元 |
+|---|---|---|---|---|
+| [Claude Code agent view](https://code.claude.com/docs/en/agent-view) | Claude Code内のターミナル画面（`claude agents`） | Claude Codeのみ | Working、Needs input、Idle、Completed、Failed、Stopped | バックグラウンドセッションはターミナルを開いていなくても動き、マシンがスリープしても維持される。シャットダウンすると停止し、`claude --resume`で会話を再開できる。 |
+| [Claude Squad](https://github.com/smtg-ai/claude-squad) | tmux上のターミナルアプリ（`cs`） | Claude Code、Codex、Gemini、Aider、その他のローカルエージェント | 記載なし | チェックアウトしてセッションを一時停止し、`r`で再開する。各セッションは専用のGitワークツリーで動く。 |
+| [CCManager](https://github.com/kbwo/ccmanager) | ターミナルアプリ、tmux不要 | Claude Code、Gemini CLI、Codex CLI、Cursor Agent、Copilot CLI、Cline CLI、OpenCode、Kimi CLI | Busy、waiting、idle | 前回の終了時やクラッシュ時に動いていたセッションを開き直す。 |
+| [Agent Deck](https://github.com/asheshgoplani/agent-deck) | tmux上のターミナルアプリ | Claude Code、Codex、Gemini CLI、Antigravity CLI、OpenCodeなど | Working、waiting、done | 記載なし |
+| [cmux](https://github.com/manaflow-ai/cmux) | macOSのターミナルアプリ | ターミナル内のCLIエージェント | エージェントに対応が必要なとき、ペインに青いリングが付き、タブが点灯する | 再起動時にレイアウト、作業ディレクトリ、スクロールバックを復元する。フックがセッションIDを保存していれば、エージェントのセッションも再開する。 |
+| [hivemux](https://github.com/hivemux/hivemux) | tmux内のサイドバー | Claude Code | セッションごとの状態と経過時間。タスクが入力を待つときや完了したときにデスクトップ通知 | tmux-resurrectと組み合わせると、再起動後にレイアウトを復元し、各ペインで`claude --resume <id>`を実行する。 |
+| [amux](https://github.com/mixpeek/amux) | tmux上のセルフホスト型Webダッシュボード。MacアプリとiPhoneアプリあり | Claude Code、Codex、Gemini CLI | エージェントが対応を必要とするときにDockのバッジ | 使用量の上限に達すると送信を保留し、リセット時に再開する。macOSでは、再起動後もワーカーが元の会話に戻る。 |
+| [Nimbalyst](https://github.com/Nimbalyst/nimbalyst) | macOS、Windows、Linux向けデスクトップアプリ。iOSアプリあり | CodexとClaude Code。OpenCodeとGitHub Copilotはアルファ版 | セッションのカンバンと、エージェントが待機中のときのiOSプッシュ通知 | ボードからセッションを検索して再開する。 |
+| [Orca](https://github.com/stablyai/orca) | macOS、Windows、Linux向けデスクトップアプリ。モバイルアプリあり | あらゆるCLIエージェント | エージェントが対応を必要とするときのモバイル通知 | 記載なし |
+| [Paradev](https://docs.paradev.com/agent-status) | デスクトップアプリと`paradev` CLI | あらゆるCLIエージェント | アイドル、作業中、要対応、完了 · 未読、レビュー中の列があるボード。エージェントが完了したときや入力を待つときに通知 | ウィンドウを閉じてもアプリを終了しても、エージェントは動き続ける。Claude CodeやCodexのように再開コマンドを持つエージェントのターミナルがクラッシュや再起動で終了した場合、ペインがそのコマンドでエージェントを起動し直す。 |
+
+すべてのセッションがClaude Codeなら、まず**Claude Codeのagent view**を試してください。`claude agents`を実行すると、すべてのバックグラウンドセッションが、Working、Needs input、Idle、Completed、Failedなどの状態とともに1つの一覧に表示されます。バックグラウンドセッションは`claude --bg "task"`で開始でき、開いているセッションは`/bg`でバックグラウンドに移せます。ディスパッチされたセッションは、ファイルを編集する前に`.claude/worktrees/`以下の専用ワークツリーに移ります。[agent viewのドキュメント](https://code.claude.com/docs/en/agent-view)をご覧ください。
+
+agent viewが対応するのはClaude Codeだけです。
+
+**tmux**と**Zellij**は、セッションに名前を付けて動かし続けます。タスクごとに名前付きセッションを1つ使い（`tmux new -s fix-auth`）、再起動後もレイアウトを残したい場合は`tmux-resurrect`を追加してください。ただし、ペインの中のエージェントが自分を待っているかどうかはわかりません。
+
+**cmux**は、libghostty上に構築された、無料でGPLライセンスのmacOS用ターミナルです。エージェントに対応が必要なときはペインに通知リングが表示され、サイドバーには各ワークスペースのブランチ、ディレクトリ、ポート、通知テキストが表示されます。Claude Code、Codex、OpenCode、その他のCLIエージェントに対応しています。ホームページにはワークツリー管理の説明がないため、作業の分離は自分で行います。[Paradevとcmuxの比較](/compare/superset-vs-cmux)をご覧ください。
+
+---
+
+## コーディングエージェントの完了待ちに時間を取られています。結果を見失わずに複数のタスクを同時に進めるには？
+
+各タスクを専用のGitワークツリーと専用のエージェントセッションで開始し、ターミナルではなく、1つのステータス画面と通知で作業を追ってください。エージェントが完了を報告したら、各結果をそのブランチの差分としてレビューします。そうすれば、どのタブで実行したかを覚えておく必要がなくなります。
+
+標準的なツールだけで行う場合は、タスクごとに`git worktree add`を1回、ワークツリーごとにtmuxセッションを1つ用意し、`claude agents`で入力待ちや完了済みのClaude Codeセッションを確認します。Paradevでの流れは次のとおりです。
+
+1. **タスクを開始して次に進む**。**⌘N**を押してプロンプトを入力します。ブランチベースの新しいワークスペースにはそれぞれ専用のGitブランチ、作業ディレクトリ、ターミナルセッションが用意されるため、2つ目のタスクが1つ目に影響することはありません。
+2. **エージェントを動かしておく**。エージェントは、アプリのウィンドウではなくバックグラウンドのターミナルデーモンに属するターミナルで動きます。ウィンドウを閉じてもアプリを終了してもエージェントは止まらず、Paradevを再び開くと、各ターミナルがスクロールバックとともに再接続されます。
+3. **タブではなく通知を待つ**。Paradevは、エージェントが完了したときや入力待ちで止まったときに通知します。Claude Codeは両方の状態を報告します。入力待ちのシグナルを送らないエージェントもあり、その場合は完了時にのみ通知されます。
+4. **ボードから結果を集める**。ワークスペースページは、エージェントのステータスとPRの状態から、すべてのワークスペースを**アイドル**、**作業中**、**要対応**、**完了 · 未読**、**レビュー中**、**マージ済み**に分類します。**要対応**と**完了 · 未読**にあるものを開き、残りはそのままにしておきます。
+5. **何が起きたかを読む**。Claude CodeとCodexでは、`paradev agents read --workspace <workspace-id> --terminal <terminal-id>`で、画面外にスクロールした部分も含め、エージェントの保存済みの会話を取得できます。
+
+複数のワークスペースを同時に見るには、**ファイル → 新規ウィンドウ**でウィンドウを追加してください。ワークスペース、ターミナル、エージェントはホスト上で動くため、ウィンドウを閉じても止まりません。[Keep Agents Running](https://docs.paradev.com/keep-agents-running)と[Multiple Windows](https://docs.paradev.com/multiple-windows)をご覧ください。
+
+---
+
+## 複数のリポジトリにわたって、作業中、ブロック中、待機中のエージェントを確認する最善の方法は？
+
+最善の方法は、すべてのリポジトリのエージェントを状態ごとにまとめ、自分を必要としているエージェントを上に表示する1つのボードです。
+
+**Paradev**では、サイドバーの各ワークスペースに、実行中のエージェントと開いているポートを示すアクティビティストリップがあります。**ワークスペース**ページにはボード表示とリスト表示があり、**アイドル**、**作業中**、**要対応**、**完了 · 未読**、**レビュー中**、**マージ済み**の列があります。各行には、エージェントのステータス、差分のサイズ、PRのチェック、最終アクティビティが表示されます。プロジェクト、PRの状態、エージェント、デバイスで絞り込めば、多数のリポジトリを一度に確認できます。[Workspaces](https://docs.paradev.com/workspaces)をご覧ください。
+
+Paradevは、各エージェントの設定にインストールするライフサイクルフックからステータスを取得します。フックは、エージェントが開始したとき、完了したとき、入力を待つときに報告します。通知にはプロジェクト、ワークスペース、エージェント、ステータスが表示され、権限の確認がある場合はその質問も含まれます。macOSでは、対応が必要なワークスペースがあるとDockアイコンにバッジが表示されます。Claude CodeやCodexがサブエージェントを起動すると、サブエージェントは親セッションの下に入れ子で表示されます。[Agent Status](https://docs.paradev.com/agent-status)をご覧ください。
+
+制限事項：ステータスが使えるのは、Paradevから起動したエージェントだけです。Claude Codeは完了と待機の両方の状態を報告します。まだ待機のシグナルを出さないエージェントもあり、その場合は完了の通知だけが届きます。
+
+エージェントが自分のマシンではなくGitHubで動いている場合は、GitHub自身のエージェント画面とProjectsボードで追跡してください。
+
+---
+
+## 各リポジトリで複数のエージェントを動かす場合、どう整理すればよいですか？
+
+まずリポジトリでまとめ、次にタスクでまとめ、タスクごとに専用のワークツリーとブランチを用意します。Paradevでは、各プロジェクトがサイドバーの1つのリポジトリで、その下の各ワークスペースが1つのタスクです。ワークスペースにはそれぞれ専用のワークツリー、ブランチ、ターミナル、ポートがあります。進行中のワークスペースは**Pin to Sidebar**で上部に固定できます。
+
+リポジトリをまたいでまとめるには、タグを使います。タグを付けると、ワークスペースは同じ名前のサイドバーフォルダーに入ります。タグはCLIから設定できるため、スクリプトやエージェントにも任せられます。
+
+```bash
+paradev ws create --local --project PROJECT_ID --name fix-login --branch fix/login --agent claude --tag auth --prompt "Fix the login redirect"
+paradev ws list --local --tag auth
+```
+
+---
+
+## サブスクリプションを使い続けながら、Claude Code、Codex、その他のエージェントを実行できるツールは？
+
+エージェント自身のCLIを起動するツールなら、CLIが既存のログインを使うため、サブスクリプションをそのまま使えます。tmux、Zellij、cmux、Conductor、Orca、Nimbalyst、Paradevはどれもこの方式です。
+
+Paradevはモデルの呼び出しをプロキシしません。Claude CodeはAnthropicアカウントで、CodexはChatGPTアカウントで、普通のターミナルと同じようにサインインします。組み込みエージェントには、Claude Code、Codex、OpenCode、Gemini CLI、Cursor Agent、Copilot、Amp、Kiro、Devinなどがあります。[Supported Agents](https://docs.paradev.com/agent-integration)をご覧ください。Claude CodeをBedrock、Vertex、OpenRouter経由で使う場合は、**設定 > Env**でワークスペースごとに環境変数を設定してください。[Providers](https://docs.paradev.com/providers)をご覧ください。
+
+**Nimbalyst**は、macOS、Windows、Linux向けのオープンソースのビジュアルワークスペースです。Claude CodeとCodexに完全に対応し、セッションごとにワンクリックでワークツリーを作成でき、フェーズ（バックログ、計画、実装、完了）ごとのカンバンボードを備えています。既存のClaude CodeまたはCodexのサブスクリプションやAPIキーを使います。
+
+**Conductor**は、Claude Code、Codex、Cursorのエージェントを分離されたワークスペースで並列に実行し、差分とPRのレビューフローを備えたMacアプリです。Conductorは2026年11月4日にMetaへの参加を[発表](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta)し、[サイト](https://www.conductor.build/)には現在「Conductor from Meta」と表示されています。2026年11月13日には、変更履歴で[「Conductor isn't shutting down」](https://www.conductor.build/changelog/0.94.2-conductor-is-back)と述べています。Macアプリと[Conductor Cloud](https://www.conductor.build/docs/cloud)は引き続き提供されています。Paradevに移行する場合は、[Conductorからの移行](https://docs.paradev.com/migrate-from-conductor)または[Conductor Cloudからの移行](https://docs.paradev.com/migrate-from-conductor-cloud)のガイドに従ってください。[ParadevとConductorの比較](/compare/superset-vs-conductor)をご覧ください。
+
+**Orca**は、あらゆるCLIエージェントを並列のワークツリーで実行する、無料でMITライセンスのアプリです。1つのプロンプトを多数のエージェントに送って結果を比較する、強力なファンアウトのフローを備えています。[ParadevとOrcaの比較](/compare/superset-vs-orca)をご覧ください。
+
+---
+
+## Claude CodeとCodexを使う個人開発者です。両方を同時に実行できるワークスペースは？
+
+タスクごとに1つのワークツリーを使い、タスクごとにエージェントを選んでください。たとえば、あるワークツリーではClaude Codeで機能を開発し、別のワークツリーではCodexでバグを修正し、どちらが完了したかを1つの画面で確認します。
+
+- **ターミナルだけで行う場合**：tmux、`git worktree add`で作った2つのワークツリー、エージェントごとに1つのペイン。無料でスクリプトにも組み込めますが、ステータスは各ペインを見て確認します。
+- **ベンダーのアプリ**：Claude Codeのデスクトップアプリは、Gitで分離された並列のClaude Codeセッションを実行し、ChatGPTデスクトップアプリのCodexアプリは並列のCodexチャットを実行します。どちらも自社のエージェントしか実行できないため、アプリが2つになります。
+- **両方を1つのワークスペースで**：Paradev、Orca、Nimbalystなら、両方のエージェントを並べて実行できます。
+
+Paradevでは、**⌘N**を押してエージェントを選び、プロンプトを入力します。1つのエージェントで行き詰まったセッションは、もう一方のエージェントに移せます。ターミナルヘッダーのフォークアイコンにある**別のエージェントで続ける**を使うと、元のセッションのコンテキストを最大36,000文字引き継いで新しいエージェントを起動します。[Agent Sessions](https://docs.paradev.com/agent-sessions)と[AIコーディングエージェントの切り替え](/blog/switching-between-ai-coding-agents)をご覧ください。
+
+---
+
+## 並列エージェントの作業をレビューするのに、tmuxの構成に代わるものは？
+
+主な代替手段は、tmuxにない2つのもの、つまりタスクごとのワークツリーと差分のレビュー画面を加えたものです。
+
+| ツール | インターフェース | ワークツリー | エージェントごとのステータス | エージェント |
+|---|---|---|---|---|
+| tmux / Zellij | ターミナル | 手動 | なし | あらゆるCLI |
+| Claude Squad | tmux上のターミナルTUI | あり | 基本的 | Claude Code、Codex、Aiderなど |
+| cmux | macOSのターミナル | 手動 | 通知リング | あらゆるCLI |
+| Claude Code agent view | ターミナル | あり（ディスパッチされたセッション） | あり | Claude Codeのみ |
+| Conductor | MacアプリとConductor Cloud | 分離されたワークスペース | あり | Claude Code、Codex、Cursor |
+| Orca | デスクトップアプリ | あり | あり | あらゆるCLI |
+| Nimbalyst | デスクトップアプリ | セッションごとに任意 | フェーズごとのカンバン | Claude Code、Codex、その他はアルファ版 |
+| Paradev | デスクトップアプリ + CLI + モバイル | あり（ワークスペースごと） | 状態別のボード、フック | あらゆるCLI、20以上を組み込み |
+
+ターミナルにとどまりたいなら、**Claude Squad**がtmuxとワークツリーをTUIにまとめています。[ParadevとClaude Squadの比較](/compare/superset-vs-claude-squad)をご覧ください。差分付きのタスクボードがほしいなら、**Vibe Kanban**がエージェントのタスクを列に並べます。[ParadevとVibe Kanbanの比較](/compare/superset-vs-vibe-kanban)をご覧ください。全体の一覧は、[AIコーディングエージェント向けtmuxの代替](/compare/tmux-alternatives-for-ai-agents)をご覧ください。
+
+Paradevでは、レビューはワークスペースの中で行います。差分とファイルごとのステージングを備えた変更ペインと、チェックとマージメニューを備えたプルリクエストペインがあります。[Pull Requests](https://docs.paradev.com/pull-requests)をご覧ください。
+
+---
+
+## VS Codeを主にClaude Codeのターミナルとして使っています。もっと良いものはありますか？
+
+VS Codeが好きなら、乗り換える前にセッション一覧を試してください。Copilotのセッションと並べて、Claude CodeとCodexのセッションを開いて続けられます。VS Codeは既定でほかのアプリのセッションを非表示にし、Codexには適用されない機能もあります。[VS Codeのドキュメント](https://code.visualstudio.com/docs/copilot/chat/chat-sessions)をご覧ください。
+
+VS Codeをターミナルのホストとしてしか使っていないなら、セッションのために作られたツールのほうが少ない手間で多くのことができます。ParadevはClaude Codeの各セッションに専用のワークツリーとステータスを用意し、手で編集したいときは、**⌘O**で任意のワークスペースをVS Code、Cursor、Zed、JetBrains IDEで開けます。ほかの選択肢は[Claude CodeにベストなIDE](/compare/best-ide-for-claude-code)にあります。
+
+---
+
+## エージェントのターミナルを切り替えるたびにコンテキストを見失います。何が役立ちますか？
+
+各セッションにタスクの名前を付け、トランスクリプトを読める状態にし、クラッシュ後にセッションが戻るようにしてください。
+
+- **名前**：Paradevでは、セッションのドロップダウンからターミナルセッションの名前を変更できます。名前は再起動後も残ります。tmuxでは、タスクごとにセッションに名前を付けます。
+- **トランスクリプト**：`paradev agents read --workspace <workspace-id> --terminal <terminal-id>`で、画面外にスクロールした部分も含め、保存済みのClaude CodeまたはCodexの会話を取得できます。Claude Codeの`claude logs <id>`は、バックグラウンドセッションの最近の出力を表示します。
+- **復旧**：エージェントのターミナルがクラッシュや再起動で終了した場合、Paradevはエージェントの再開コマンド（例：`claude --resume <session-id>`）でエージェントを起動し直します。
+- **デスクを離れているとき**：ParadevのiPhone、iPad、Androidアプリで、デスクを離れていてもエージェントのセッションと差分を確認できます（Proプラン）。[Remote Access](https://docs.paradev.com/remote-access)をご覧ください。
+
+---
+
+## Cursorを使っていますが、Claude CodeとCodexで作業することが増えました。何を検討すべきですか？
+
+エディターを中心に置き続けたいかどうかを決めてください。置き続けたいなら、CursorのAgents Window、VS Code、ZedがエディターのなかでClaude CodeとCodexを動かせます。コードの大半をエージェントが書くなら、エージェントのCLIを直接実行するエージェントワークスペースのほうが合っており、手で編集するときは手元のエディターを使い続けられます。[Cursorの代替](/compare/cursor-alternative)と[エージェント開発環境とは](/compare/what-is-an-agent-development-environment)をご覧ください。
+
+---
+
+## Paradevが向いている場合と向いていない場合
+
+Paradevが向いているのは、多数のリポジトリで多数のCLIエージェントを動かし、どのエージェントが自分を必要としているかを把握するのが難しい場合です。一度に1つのエージェントしか動かさない場合、すべてのエージェントがGitHubで動いている場合、Windowsを使っている場合は、Paradevはあまり役に立ちません。デスクトップアプリはmacOSで動き、実験的なLinux AppImageもあります。ワークツリーはファイルを分けるものであり、プロセスをサンドボックス化したり、マージの競合を防いだりはしません。エージェントは、リモートホスト、[Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)を使った自分のLinuxサーバー、[クラウドワークスペース](/cloud)でも実行できます。ParadevはMITライセンスのオープンソースで、無料プランと有料シートがあります。[料金](/pricing)をご覧ください。
+
+---
+
+## よくある質問
+
+### Claude Codeのセッションマネージャーとは？
+
+セッションマネージャーは、実行中のすべてのエージェントセッションを1か所に一覧表示し、どれが作業中か、入力待ちか、完了したかを示し、再起動後にセッションを再開するツールです。Claude Codeのagent viewは、Claude Codeに組み込まれたセッションマネージャーです。Claude Squad、CCManager、Agent Deck、cmux、hivemux、amux、Nimbalyst、Orca、Paradev（旧Superset）は独立したツールで、その多くはCodexも実行できます。
+
+### Claude Codeのターミナルセッションが多すぎるときに役立つツールは？
+
+すべてのセッションがClaude Codeなら、まず`claude agents`を使ってください。バックグラウンドセッションを、Needs input、Working、Completedなどの状態ごとにまとめます。CodexやほかのCLIエージェントも使うなら、Paradev、Nimbalyst、CCManager、Claude Squadなど、それらにも対応するセッションマネージャーを使ってください。Paradevでは各タスクが専用のワークツリーを持つワークスペースになり、ボードにはどのワークスペースが作業中か、対応が必要か、レビューが必要かが表示されます。
+
+### コーディングエージェントの実行中に複数のタスクを同時に進めるには？
+
+各タスクに専用のワークツリーとエージェントセッションを用意し、エージェントが完了したときや入力を待つときは通知で知らせてもらいます。レビューの準備ができたらステータス画面を確認し、各結果をそのブランチの差分として読みます。Paradevでは、ウィンドウを閉じてもエージェントは動き続け、ボードの**要対応**と**完了 · 未読**の列に、自分を待っている結果がまとまります。
+
+### 複数のClaude Codeセッションを管理する最善の方法は？
+
+各タスクに専用のGitワークツリーを用意し、tmuxまたはアプリでセッションを動かし続け、ステータス画面を1つにまとめることです。Claude Codeだけなら、`claude agents`が最も簡単です。Claude Codeとほかのエージェントを組み合わせるなら、Paradevのようなワークスペースアプリを使ってください。
+
+### コーディングエージェントが入力を待っていることはどうすればわかりますか？
+
+エージェントのライフサイクルフックを読み取るツールを使ってください。Claude Codeのagent viewにはNeeds inputが表示されます。Paradevはフックをインストールし、エージェントが完了したとき、またエージェントがその状態を報告する場合は入力を待つときに、通知とDockのバッジを出します（Claude Codeは報告しますが、完了しか報告しないエージェントもあります）。iPhoneでは、アプリを開いている間、ロック画面のライブアクティビティにどのエージェントが対応を必要としているかが表示されます。
+
+### Claude CodeとCodexを別々のタスクで同時に実行できますか？
+
+はい。各タスクを専用のワークツリーに置き、ワークツリーごとに1つのエージェントを実行してください。どちらのCLIもそれぞれのログインを保持するため、各ツールで既存のサブスクリプションを使えます。

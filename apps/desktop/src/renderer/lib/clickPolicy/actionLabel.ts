@@ -7,16 +7,14 @@ const FILE_LABELS: Record<LinkAction, MessageDescriptor> = {
 	pane: msg({ message: "Open in tab" }),
 	newTab: msg({ message: "Open in new tab" }),
 	external: msg({ message: "Open in editor" }),
+	rightPane: msg({ message: "Open in right pane" }),
 };
 
 const URL_LABELS: Record<LinkAction, MessageDescriptor> = {
-	pane: msg({ message: "Open in in-app browser" }),
-	newTab: msg({
-		message: "Open in new browser tab",
-	}),
-	external: msg({
-		message: "Open in default browser",
-	}),
+	pane: msg({ message: "Open in split pane" }),
+	newTab: msg({ message: "Open in new tab" }),
+	external: msg({ message: "Open in external browser" }),
+	rightPane: msg({ message: "Open in right pane" }),
 };
 
 export function actionLabel(action: LinkAction, surface: Surface): string {
@@ -37,14 +35,14 @@ const SHORT_FILE_LABELS: Record<LinkAction, MessageDescriptor> = {
 	pane: msg({ message: "open" }),
 	newTab: msg({ message: "new tab" }),
 	external: msg({ message: "editor" }),
+	rightPane: msg({ message: "right pane" }),
 };
 
 const SHORT_URL_LABELS: Record<LinkAction, MessageDescriptor> = {
-	pane: msg({ message: "in-app browser" }),
+	pane: msg({ message: "split pane" }),
 	newTab: msg({ message: "new tab" }),
-	external: msg({
-		message: "default browser",
-	}),
+	external: msg({ message: "external browser" }),
+	rightPane: msg({ message: "right pane" }),
 };
 
 export function shortActionLabel(action: LinkAction, surface: Surface): string {

@@ -1,4 +1,5 @@
-import { Trans } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
+import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
@@ -19,11 +20,13 @@ interface CategoryArticleProps {
 }
 
 export function CategoryArticle({ page }: CategoryArticleProps) {
+	const { i18n } = useLingui();
 	const url = `${COMPANY.MARKETING_URL}${page.url}`;
 	const faqItems = extractComparisonFaqItems(page.content);
 	const formattedDate = formatContentDate(
 		page.lastUpdated ?? page.date,
 		"short",
+		i18n.locale,
 	);
 
 	return (
@@ -31,7 +34,7 @@ export function CategoryArticle({ page }: CategoryArticleProps) {
 			<ArticleJsonLd
 				title={page.title}
 				description={page.description}
-				author={{ name: COMPANY.NAME, url: COMPANY.MARKETING_URL }}
+				author={{ name: BRAND.NAME, url: COMPANY.MARKETING_URL }}
 				publishedTime={new Date(page.date).toISOString()}
 				modifiedTime={new Date(page.lastUpdated ?? page.date).toISOString()}
 				url={url}
@@ -92,14 +95,14 @@ export function CategoryArticle({ page }: CategoryArticleProps) {
 					</div>
 				</div>
 
-				<footer className="relative border-t border-border">
+				<aside className="relative border-t border-border">
 					<div className="max-w-3xl mx-auto px-6 relative">
 						<GridCross className="top-0 left-0" />
 						<GridCross className="top-0 right-0" />
 					</div>
 					<div className="max-w-3xl mx-auto px-6 py-10 text-center">
 						<p className="text-muted-foreground mb-4">
-							<Trans>Ready to try Superset?</Trans>
+							<Trans>Ready to try Paradev?</Trans>
 						</p>
 						<Link
 							href="/"
@@ -108,7 +111,7 @@ export function CategoryArticle({ page }: CategoryArticleProps) {
 							<Trans>Get started</Trans>
 						</Link>
 					</div>
-				</footer>
+				</aside>
 			</article>
 		</main>
 	);

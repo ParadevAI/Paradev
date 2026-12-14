@@ -1,0 +1,155 @@
+---
+title: "Conductorの代替ツールおすすめ（2026年）"
+description: "ConductorはMetaに加わり、サービスを終了しないとしています。AIコーディングエージェントを並列で実行するための代替ツールとして、Paradev、Orca、Emdash、Nimbalyst、Claude Squad、cmuxを、対応エージェント、プラットフォーム、モバイル、ライセンスで比較します。"
+date: 2026-07-13
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - conductor
+  - orca
+  - emdash
+  - nimbalyst
+  - claude-squad
+  - cmux
+keywords:
+  - conductor alternative
+  - conductor alternatives
+  - conductor competitors
+  - conductor vs superset
+  - conductor build alternative
+  - conductor shutting down
+  - conductor meta acquisition
+  - conductor cloud shutdown
+  - migrate from conductor
+  - parallel ai coding agents
+  - agentic ide
+---
+
+2026年11月4日、ConductorはMetaに加わることを[発表](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta)しました。2026年11月13日には、変更履歴で[「Conductor isn't shutting down」](https://www.conductor.build/changelog/0.94.2-conductor-is-back)（サービスは終了しない）と伝えています。[公式サイト](https://www.conductor.build/)には現在「Conductor from Meta」と表示され、Macアプリと[Conductor Cloud](https://www.conductor.build/docs/cloud)を提供しています。
+
+Conductorは、Claude Code、Codex、Cursor、OpenCodeをMac上の並列のワークスペースで動かします。そのワークフローを移したいなら、Paradevは並列のワークツリー、差分レビュー、アプリ内ブラウザ、スケジュール実行のオートメーションを1つのデスクトップワークスペースで提供し、任意のCLIエージェントを自分のマシンまたはクラウドワークスペースで動かせます。
+
+**おすすめ：Conductorの並列ワークスペースのモデルを、任意のCLIエージェントと自分のホストで使いたいならParadevを選んでください。** 以下の代替ツールは、Windowsへの対応を含む他のニーズに応えます。
+
+[Paradevをダウンロード](/download)して小さなタスクを試すか、直接の比較については[ParadevとConductorの比較](/compare/superset-vs-conductor)をご覧ください。このガイドはParadevが公開しています。おすすめはワークフローへの適合度を示すもので、ベンチマーク結果ではありません。
+
+---
+
+## 要点
+
+| 代替ツール | 向いている用途 | プラットフォーム | ライセンス |
+|---|---|---|---|
+| **Conductor** | Macでの並列エージェントとConductor Cloud | macOS | プロプライエタリ |
+| **Paradev** | 任意のCLIエージェント、自分のホストとクラウドワークスペース、レビュー、オートメーション | macOS、実験的なLinux AppImage、Windowsは未対応、iPhone、iPad、Android | オープンソース（MIT） |
+| **Orca** | モバイルアプリ付きの無料のクロスプラットフォームのデスクトップADE | macOS、Windows、Linux + iOS/Android | オープンソース（MIT） |
+| **Emdash** | Issueトラッカーからタスクを取り込めるオープンソースのADE | macOS、Windows、Linux | オープンソース（Apache-2.0） |
+| **Nimbalyst** | Claude Code、Codex、OpenCode向けのビジュアルワークスペース | macOS、Windows、Linux + iOS/Android | オープンソース（MIT） |
+| **Claude Squad** | tmux上で並列エージェントを動かすターミナルネイティブのツール | macOS、Linux | オープンソース（AGPL） |
+| **cmux** | エージェントのセッション向けのネイティブmacOSターミナル | macOS | オープンソース |
+
+## Conductorの代替ツールを探す理由
+
+11月4日の発表では、当初Conductor Cloudを段階的に終了する予定が示されていました。その後Conductorはこの計画を撤回し、変更履歴で[「Conductor isn't shutting down」](https://www.conductor.build/changelog/0.94.2-conductor-is-back)と伝えています。Conductor Cloudも引き続き提供されています。このニュースをきっかけに移行を考えるチームもあり、以前からの代替ツールを探す理由も引き続き当てはまります。
+
+- **他のエージェント。** Conductorの[ドキュメント](https://www.conductor.build/docs)に記載されているエージェントは、Claude Code、Codex、Cursor、OpenCodeの4つです。Copilot CLI、Gemini CLI、Amp、Droid、またはカスタムのCLIエージェントを使っている場合もあるでしょう。
+- **自分のマシン。** 自分が所有するデスクトップやサーバーでエージェントを動かし続け、スマートフォンからアクセスしたい。
+- **プラットフォーム。** Conductorのデスクトップアプリが動くのはMacです。WindowsやLinuxが必要な場合もあるでしょう。
+
+## Conductorからの移行
+
+現在Conductorを使っていて移行したい場合、Paradevには2つの移行ガイドがあります。
+
+- ローカルのMacアプリ向けの[Conductorからの移行](https://docs.paradev.com/migrate-from-conductor)。
+- クラウドワークスペース向けの[Conductor Cloudからの移行](https://docs.paradev.com/migrate-from-conductor-cloud)。
+
+## おすすめの代替ツール
+
+### Paradev
+
+Paradevは、Claude Code、Codex、OpenCode、Cursorのエージェント、Copilot CLI、Gemini CLI、Ampなど任意のCLIエージェントを、永続ターミナルセッション付きの専用のGitワークツリーで動かします。ターミナルの周りに、コミット、プッシュ、PRの作成ができる変更ペイン、チェックとレビューのスレッドを備えたプルリクエストビュー、デザインモード付きのアプリ内ブラウザ、ポート管理を備えています。Conductorのチャットが気に入っていたなら、[チャットインターフェース](https://docs.paradev.com/chat)を試してください。Claude Code、Codex、OpenCode、Piのセッションをチャットとして表示し、CLI / チャットの切り替えでも同じセッションが保たれます。ワークスペースは、自分のマシン、リモートアクセスで追加した任意のmacOSまたはLinuxのホスト、[Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)による自分のLinuxサーバー、[クラウドワークスペース](https://docs.paradev.com/cloud-workspaces)で動きます。[iPhone、iPad、Androidアプリ](/mobile)を使えば、どの場所で動くエージェントにも返信し、差分をレビューできます。Proはユーザーあたり月額{{price:pro}}で、スケジュール実行のオートメーション、リモートアクセス、モバイルが加わります。Team（{{price:team}}）とUltra（{{price:ultra}}）ではクラウドワークスペースが加わります。CLI、TypeScript SDK、MCPサーバーを使えば、エージェントやスクリプトからワークスペースを作成し、エージェントを起動できます。
+
+直接の比較については[ParadevとConductorの比較](/compare/superset-vs-conductor)をご覧ください。
+
+### Orca
+
+Orcaは、MITライセンスの無料のデスクトップ向けエージェント開発環境です。分割ターミナル、タスクごとのブラウザタブ、デザインモードを備えた並列のワークツリーでエージェントを動かし、SSHワークツリー、スケジュール実行のオートメーション、iOSとAndroidのコンパニオンアプリに対応しています。オープンソースでクロスプラットフォームのツールとしては、最もConductorに近い存在です。
+
+[ParadevとOrcaの比較](/compare/superset-vs-orca)をご覧ください。
+
+### Emdash
+
+Emdashは、macOS、Windows、Linuxに対応したApache-2.0ライセンスのデスクトップアプリです。[ドキュメント](https://emdash.com/docs)には、34の対応CLIエージェント、Linear、Jira、GitHub、Notion、Asanaからのタスクの取り込み、SSHマシン、履歴付きのスケジュール実行が記載されています。チーム向けのクラウド製品はウェイトリスト制です。
+
+[ParadevとEmdashの比較](/compare/superset-vs-emdash)をご覧ください。
+
+### Nimbalyst
+
+NimbalystはCrystalの後継で、macOS、Windows、Linuxで動くClaude Code、Codex、OpenCode向けのMITライセンスのビジュアルワークスペースです。iOSとAndroidのコンパニオンアプリもあります。エージェントの横で、Markdown、モックアップ、図をビジュアルに編集できます。ドキュメントを重視した、オープンソースでConductorに似たアプリを求めるなら選んでください。
+
+[ParadevとNimbalystの比較](/compare/superset-vs-nimbalyst)をご覧ください。
+
+### Claude Squad
+
+Claude Squadは、tmux内の個別のワークツリーで複数のエージェントを管理します。デスクトップのウィンドウ、クラウド、モバイルアプリはありません。ワークツリーでターミナルのエージェントを並列に動かせれば十分なら、ごくわずかな仕組みでそれを実現します。
+
+[ParadevとClaude Squadの比較](/compare/superset-vs-claude-squad)をご覧ください。
+
+### cmux
+
+cmuxは、Ghosttyベースのエージェントのセッション向けmacOSターミナルで、縦型のタブと通知を備えています。多数のエージェントをうまく整理できますが、ワークツリーをワークフローの中心にはしておらず、差分レビューの機能も組み込まれていません。
+
+[Paradevとcmuxの比較](/compare/superset-vs-cmux)をご覧ください。
+
+## 選び方
+
+- 任意のCLIエージェント、自分のホスト、クラウドワークスペース、レビュー、オートメーションを求めるなら、**Paradev**を選んでください。
+- モバイルアプリ付きの無料でオープンソースのクロスプラットフォームのデスクトップADEなら、**Orca**を選んでください。
+- Issueトラッカーからの取り込みと多数のエージェントCLIに対応したオープンソースなら、**Emdash**を選んでください。
+- Claude Code、Codex、OpenCodeを中心にしたオープンソースのビジュアルワークスペースなら、**Nimbalyst**を選んでください。
+- 最小限のツールでターミナルにとどまるなら、**Claude Squad**を選んでください。
+- エージェントのセッション向けに作られたネイティブのMacターミナルなら、**cmux**を選んでください。
+
+## 結論
+
+Conductorは完成度の高いMacアプリで、多くのチームがそのうえにワークフローを築いてきました。Metaに加わった後も、MacアプリとConductor Cloudを提供しています。同じ並列ワークスペースのモデルを、任意のCLIエージェントで、自分のマシンまたはクラウドで使い、レビュー、ブラウザ、オートメーションを1か所で扱いたいならParadevを選んでください。よく知っている小さなタスクを実行し、レビューの手順をConductorで使っていたものと比較してください。より広い選択肢については[エージェント型IDEのおすすめ（2026年）](/compare/best-agentic-ide)をご覧ください。
+
+## まず試すこと
+
+- **エージェントはそのまま：** 今使っているCLIをParadevのワークスペースで起動します。
+- **2つのタスクを動かす：** 専用のブランチで2つ目のワークスペースを始め、両方のエージェントに作業させます。
+- **その場でレビュー：** 各差分を確認し、チェックを実行し、変更ペインからPRを作成します。
+- **デスクを離れる：** [iPhoneアプリ](/blog/claude-code-codex-iphone)からタスクを続けます。
+
+[Paradevをダウンロード](/download)して、[並列タスクのチュートリアル](/blog/parallel-coding-agents-guide)に沿って進めてください。
+
+特定のワークフローについては、[多数のClaude CodeとCodexのセッションを管理する方法](/compare/manage-multiple-coding-agent-sessions)、[1つのリポジトリで並列エージェントを分離する方法](/compare/isolate-parallel-coding-agents)、[エージェントの作業をチームでレビューする方法](/compare/review-coding-agent-work-team)、[AIエージェントのためのGitワークツリー](/compare/git-worktrees-for-ai-agents)、[UI要素をクリックしてエージェントに変更させる方法](/compare/visual-ui-editing-coding-agents)のガイドをご覧ください。
+
+## よくある質問
+
+### Conductorはサービスを終了しますか？
+
+いいえ。Conductorは2026年11月4日にMetaに加わることを[発表](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta)し、2026年11月13日には変更履歴で[「Conductor isn't shutting down」](https://www.conductor.build/changelog/0.94.2-conductor-is-back)と伝えています。公式サイトではMacアプリと[Conductor Cloud](https://www.conductor.build/docs/cloud)を提供しています。
+
+### ConductorからParadevに移行するには？
+
+ローカルのMacアプリは[Conductorからの移行](https://docs.paradev.com/migrate-from-conductor)、クラウドワークスペースは[Conductor Cloudからの移行](https://docs.paradev.com/migrate-from-conductor-cloud)に沿って進めてください。
+
+### Conductorの代替ツールで一番良いものは何ですか？
+
+任意のCLIエージェントを、自分のマシンまたはクラウドの並列のワークツリーで動かしたい開発者には、Paradevをおすすめします。ワークツリー、差分レビュー、アプリ内ブラウザ、スケジュール実行のオートメーション、iPhone、iPad、Androidアプリを兼ね備えています。OrcaとEmdashも有力なオープンソースの代替ツールです。
+
+### オープンソースのConductorの代替ツールはありますか？
+
+あります。Orca（MIT）、Nimbalyst（MIT）、Emdash（Apache-2.0）、Claude Squad（AGPL）はオープンソースで、cmuxもソースを公開しています。ParadevはMITライセンスのオープンソースです。
+
+### WindowsやLinuxで使えるConductorの代替ツールはありますか？
+
+Orca、Emdash、NimbalystはmacOS、Windows、Linuxで動きます。ParadevはmacOSで動き、Linuxにも実験的に対応しています。Windowsにはまだ対応していません。Conductorのデスクトップアプリが動くのはMacのみです。
+
+### Claude CodeとCodex以外のエージェントを動かせるConductorの代替ツールはどれですか？
+
+Paradevはカスタムコマンドを含む任意のCLIエージェントを動かします。OrcaとEmdashも多数のエージェントCLIに対応しています。NimbalystはClaude Code、Codex、OpenCodeに焦点を当てています。
+
+### これらのツールでコーディングエージェントのサブスクリプションは不要になりますか？
+
+いいえ。Claude Code、Codex、その他のエージェントの利用料金は、引き続きエージェントプロバイダーに支払います。Paradevは自分のサブスクリプションとキーを使います。

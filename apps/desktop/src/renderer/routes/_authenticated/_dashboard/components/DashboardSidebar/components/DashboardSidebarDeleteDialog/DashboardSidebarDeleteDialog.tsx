@@ -35,8 +35,11 @@ export function DashboardSidebarDeleteDialog({
 		setDeleteBranch,
 		hasChanges,
 		hasUnpushedCommits,
+		sharesProjectCheckout,
 		canConfirm,
 		blockingReason,
+		isHostOffline,
+		openHostSettings,
 		error,
 		handleOpenChange,
 		run,
@@ -72,12 +75,15 @@ export function DashboardSidebarDeleteDialog({
 			onOpenChange={handleOpenChange}
 			workspaceName={workspaceName}
 			isSession={isSession}
+			sharesProjectCheckout={sharesProjectCheckout}
 			deleteBranch={deleteBranch}
 			onDeleteBranchChange={setDeleteBranch}
 			hasChanges={hasChanges}
 			hasUnpushedCommits={hasUnpushedCommits}
 			canConfirm={canConfirm}
 			blockingReason={blockingReason}
+			isHostOffline={isHostOffline}
+			onOpenHostSettings={openHostSettings}
 			onConfirm={() => run({ force: hasWarnings })}
 			confirmLabel={confirmLabel}
 		/>

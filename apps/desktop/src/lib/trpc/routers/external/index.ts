@@ -8,16 +8,16 @@ import {
 } from "@superset/local-db";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
-import { app, clipboard, shell } from "electron";
+import { app, clipboard, nativeImage, shell } from "electron";
+import { writeClipboardImage } from "main/lib/clipboard-image";
 import { localDb } from "main/lib/local-db";
 import { externalUrlLogLabel, isSafeExternalUrl } from "main/lib/safe-url";
 import { z } from "zod";
 import { publicProcedure, router } from "../..";
-import { getWorkspace } from "../workspaces/utils/db-helpers";
-import { getWorkspacePath } from "../workspaces/utils/worktree";
 import {
 	type ExternalApp,
 	getAppCommand,
+	pathIsMissing,
 	RelativePathWithoutCwdError,
 	resolvePath,
 	spawnAsync,
@@ -62,7 +62,7 @@ function ensureGlobalDefaultEditor(app: ExternalApp) {
 }
 
 /** Resolves the default editor from project setting, then global setting. */
-export function resolveDefaultEditor(projectId?: string): ExternalApp | null {
+function resolveDefaultEditor(projectId?: string): ExternalApp | null {
 	if (projectId) {
 		const project = localDb
 			.select()
@@ -79,6 +79,19 @@ async function openPathInApp(
 	filePath: string,
 	app: ExternalApp,
 ): Promise<void> {
+	// Paths reach here from terminal links, diff rows and workspace rows, any
+	// of which can name something an agent has since deleted or a worktree that
+	// has been removed. Whether it is still there is ours to answer, so answer
+	// it before handing the path to another program: otherwise the miss comes
+	// back as an opaque non-zero exit (macOS `open` writes "The file <path>
+	// does not exist"), which we can only report as a 500 (DESKTOP-15).
+	if (await pathIsMissing(filePath)) {
+		throw new TRPCError({
+			code: "NOT_FOUND",
+			message: "This file no longer exists.",
+		});
+	}
+
 	if (app === "finder") {
 		shell.showItemInFolder(filePath);
 		return;
@@ -230,12 +243,27 @@ export const createExternalRouter = () => {
 				}
 			}),
 
+		copyImage: publicProcedure
+			.input(z.object({ pngBase64: z.string().min(1).max(70_000_000) }))
+			.mutation(async ({ input }) => {
+				const image = nativeImage.createFromBuffer(
+					Buffer.from(input.pngBase64, "base64"),
+				);
+				if (image.isEmpty()) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: "Not a decodable image",
+					});
+				}
+				await writeClipboardImage(image);
+			}),
+
 		copyPath: publicProcedure.input(z.string()).mutation(async ({ input }) => {
-			clipboard.writeText(input);
+			await clipboard.writeText(input);
 		}),
 
 		copyText: publicProcedure.input(z.string()).mutation(async ({ input }) => {
-			clipboard.writeText(input);
+			await clipboard.writeText(input);
 		}),
 
 		resolvePath: publicProcedure
@@ -251,21 +279,10 @@ export const createExternalRouter = () => {
 			),
 
 		statPath: publicProcedure
-			.input(
-				z.object({
-					path: z.string(),
-					workspaceId: z.string().optional(),
-				}),
-			)
+			.input(z.object({ path: z.string() }))
 			.mutation(({ input }) =>
 				withResolveGuard(async () => {
-					const workspace = input.workspaceId
-						? getWorkspace(input.workspaceId)
-						: null;
-					const cwd = workspace
-						? (getWorkspacePath(workspace) ?? undefined)
-						: undefined;
-					const resolved = resolvePath(input.path, cwd);
+					const resolved = resolvePath(input.path);
 					try {
 						const stats = await fs.promises.stat(resolved);
 						return {
@@ -294,11 +311,10 @@ export const createExternalRouter = () => {
 					worktreePath: z.string().optional(),
 					projectId: z.string().optional(),
 					/**
-					 * Explicit app override from the caller (e.g. the v2 CMD+O
+					 * Explicit app override from the caller (e.g. the CMD+O
 					 * choice stored client-side in tanstack-db). When provided,
-					 * bypasses the server-side `resolveDefaultEditor` lookup —
-					 * which only knows about v1 localDb tables and would
-					 * otherwise return a stale global default for v2 projects.
+					 * bypasses the server-side `resolveDefaultEditor` lookup,
+					 * which only knows the global default.
 					 */
 					app: ExternalAppSchema.optional(),
 				}),
@@ -321,5 +337,3 @@ export const createExternalRouter = () => {
 			),
 	});
 };
-
-export type ExternalRouter = ReturnType<typeof createExternalRouter>;

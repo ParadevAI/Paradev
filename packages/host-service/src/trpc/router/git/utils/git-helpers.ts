@@ -162,6 +162,30 @@ export async function getDefaultBranchName(
 	}
 }
 
+// `origin/HEAD` is only set by `git clone`; a repo wired up with
+// `remote add` + `fetch` lacks it.
+const CONVENTIONAL_DEFAULT_BRANCHES = ["main", "master"];
+
+async function findConventionalOriginDefault(
+	git: SimpleGit,
+): Promise<string | null> {
+	for (const branch of CONVENTIONAL_DEFAULT_BRANCHES) {
+		const exists = await git
+			.raw([
+				"rev-parse",
+				"--verify",
+				"--quiet",
+				`refs/remotes/origin/${branch}`,
+			])
+			.then(
+				(output) => output.trim() !== "",
+				() => false,
+			);
+		if (exists) return branch;
+	}
+	return null;
+}
+
 /**
  * Resolve the base comparison for "this branch vs its upstream default"
  * views. Honors the local default branch's configured upstream
@@ -178,7 +202,10 @@ export async function resolveBaseComparison(
 	// tracks another local branch and there is nothing to fetch.
 	fetchTarget: { remote: string; branch: string } | null;
 } | null> {
-	const branchName = explicitBranch ?? (await getDefaultBranchName(git));
+	const branchName =
+		explicitBranch ??
+		(await getDefaultBranchName(git)) ??
+		(await findConventionalOriginDefault(git));
 	if (!branchName) return null;
 	const upstream = await resolveUpstream(git, branchName);
 	// Git encodes a branch tracking another local branch as
@@ -355,6 +382,7 @@ export async function countUntrackedFileLines(
 				// the \n, so counting \n bytes is equivalent.)
 				file.additions =
 					lastByte === -1 ? 0 : lastByte === 0x0a ? newlines : newlines + 1;
+				file.deletions = 0;
 			} finally {
 				await handle.close();
 			}
@@ -376,7 +404,9 @@ export interface DetectedRename {
  * index to a temp file, marking untracked files intent-to-add against that
  * copy, and diffing. Real index is never mutated. Falls back to an empty
  * result on any error — caller still has the unrelated deleted+untracked
- * entries to display.
+ * entries to display. Only renames onto `untrackedPaths` are returned: the
+ * diff also repeats renames git status already reported for files that are
+ * intent-to-add in the real index.
  */
 export async function detectUnstagedRenames(
 	git: SimpleGit,
@@ -407,12 +437,16 @@ export async function detectUnstagedRenames(
 		const tempIndex = join(tempDir, "index");
 		await copyFile(indexPath, tempIndex);
 
-		const tempGit = createUserSimpleGit(worktreePath).env({
-			...process.env,
-			GIT_INDEX_FILE: tempIndex,
+		const tempGit = createUserSimpleGit(worktreePath, {
+			env: { ...process.env, GIT_INDEX_FILE: tempIndex },
 		});
 
-		await tempGit.raw(["add", "--intent-to-add", "--", ...untrackedPaths]);
+		await tempGit.raw([
+			"add",
+			"--intent-to-add",
+			"--",
+			...untrackedPaths.map((path) => `:(literal)${path}`),
+		]);
 
 		const [nameStatusRaw, numstatRaw] = await Promise.all([
 			tempGit.raw(["diff", "--name-status", "-z", "-M"]),
@@ -422,9 +456,10 @@ export async function detectUnstagedRenames(
 		const nameStatus = parseNameStatus(nameStatusRaw);
 		const numstat = parseNumstat(numstatRaw);
 
+		const markedPaths = new Set(untrackedPaths);
 		const result: DetectedRename[] = [];
 		for (const entry of nameStatus) {
-			if (!entry.oldPath) continue;
+			if (!entry.oldPath || !markedPaths.has(entry.path)) continue;
 			const code = entry.status[0];
 			if (code !== "R") continue;
 			const stats = numstat.get(entry.path) ?? {
@@ -518,10 +553,31 @@ export interface DiffCategoryRefs {
 	toRef?: string;
 }
 
+const EMPTY_TREE_HASH = "4b825dc642cb6eb9a060e54bf8d69288fbee4904";
+
+async function resolveCommitBaseRef(
+	git: SimpleGit,
+	commitHash: string,
+	fromHash: string | undefined,
+	includeFrom: boolean | undefined,
+): Promise<string> {
+	if (!includeFrom || !fromHash) return fromHash ?? `${commitHash}^`;
+
+	const parents = await git.raw(["rev-list", "--parents", "-n", "1", fromHash]);
+	const refs = parents.trim().split(/\s+/);
+	if (!refs[0]) throw new Error(`Could not resolve commit ${fromHash}`);
+	return refs[1] ?? EMPTY_TREE_HASH;
+}
+
 export async function resolveDiffCategoryRefs(
 	git: SimpleGit,
 	category: DiffCategory,
-	opts: { baseBranch?: string; commitHash?: string; fromHash?: string },
+	opts: {
+		baseBranch?: string;
+		commitHash?: string;
+		fromHash?: string;
+		includeFrom?: boolean;
+	},
 ): Promise<DiffCategoryRefs> {
 	if (category === "against-base") {
 		const base = await resolveBaseComparison(git, opts.baseBranch);
@@ -543,7 +599,12 @@ export async function resolveDiffCategoryRefs(
 			});
 		}
 		return {
-			fromRef: opts.fromHash ?? `${opts.commitHash}^`,
+			fromRef: await resolveCommitBaseRef(
+				git,
+				opts.commitHash,
+				opts.fromHash,
+				opts.includeFrom,
+			),
 			toRef: opts.commitHash,
 		};
 	}
@@ -601,4 +662,42 @@ export async function loadFileDiffContent(
 		oldFile: { name: fileName, contents: originalContent },
 		newFile: { name: fileName, contents: modifiedContent },
 	};
+}
+
+/**
+ * Expand the `dir/` entries `--untracked-files=normal` collapses back into the
+ * individual files `-uall` would have listed, keyed by the collapsed entry.
+ * The walk is scoped to the untracked directories themselves rather than the
+ * whole worktree, so it costs a fraction of what `-uall` does — and nothing at
+ * all in the common case where there are no untracked directories.
+ */
+export async function expandUntrackedDirectories(
+	git: SimpleGit,
+	untrackedPaths: string[],
+): Promise<Map<string, string[]>> {
+	const dirs = untrackedPaths.filter((path) => path.endsWith("/"));
+	const expanded = new Map<string, string[]>();
+	if (dirs.length === 0) return expanded;
+
+	// `--exclude-standard` matches what status itself honours, including
+	// .gitignore files nested inside the untracked directory.
+	const raw = await git
+		.raw([
+			"ls-files",
+			"--others",
+			"--exclude-standard",
+			"-z",
+			"--",
+			...dirs.map((dir) => `:(literal)${dir}`),
+		])
+		.catch(() => "");
+
+	for (const path of raw.split("\0").filter(Boolean)) {
+		const dir = dirs.find((candidate) => path.startsWith(candidate));
+		if (!dir) continue;
+		const files = expanded.get(dir);
+		if (files) files.push(path);
+		else expanded.set(dir, [path]);
+	}
+	return expanded;
 }

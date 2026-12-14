@@ -1,0 +1,107 @@
+---
+title: "Best Grok Bot Alternatives in 2026"
+description: "Grok Bot alternatives for always-on agents, such as Paradev, Grok Build, and Paseo, from local workspaces to cloud sandboxes."
+date: 2026-09-11
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - grok-bot
+  - grok-build
+  - paseo
+  - herdr
+  - conductor
+keywords:
+  - grok bot alternative
+  - grok bot alternatives
+  - grok bot competitors
+  - xai grok bot
+  - grok build alternative
+  - always-on coding agents
+  - run coding agents on your own machine
+---
+
+Grok Bot is xAI's beta of "always-on" AI teammates: the bots in an account share one persistent cloud computer, work inside tools and apps like a person, and keep going around the clock. It runs only on Cursor-hosted cloud computers, Cursor picks the model, it is US-only during the beta, and access is bundled with eligible SuperGrok and Cursor plans rather than sold on its own. If you want agents that keep working when you close the laptop but on your own hardware, with your own choice of agent and model, or aimed squarely at code, here are the best Grok Bot alternatives in 2026.
+
+One note before the list: Grok Bot is not xAI's coding agent. That is Grok Build, a separate open-source CLI, and it appears below because many people searching for a Grok Bot alternative actually want Grok on their code.
+
+**Our recommendation: choose Paradev if you want to run the CLI agents you already use in parallel worktrees, with review, a browser, automations, and remote and cloud workspaces in one place.** The alternatives below cover other preferences.
+
+[Download Paradev](/download) to try a small task, or read [Paradev vs Grok Bot](/compare/superset-vs-grok-bot) for the direct comparison. This guide is published by Paradev; recommendations describe workflow fit rather than benchmark results.
+
+---
+
+## The Short Version
+
+| Alternative | Best for | Where agents run | License |
+|---|---|---|---|
+| **Paradev** | Any coding agent in parallel worktrees, with automations and Remote Access | Your machine, any host you add, your own Linux server (BYOC), or a cloud workspace | Open source (MIT) |
+| **Grok Build** | xAI's own coding agent, in your terminal | Your machine | Open source (Apache-2.0) |
+| **Paseo** | Self-hosted daemon you drive from a native mobile app | Your machine or server | Open source (Apache-2.0) |
+| **Herdr** | Terminal runtime that keeps agents alive through disconnects | Your machine, a rented box, or Vercel Sandbox | Open source (Apache-2.0) |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | Your Mac or Conductor Cloud | Proprietary |
+
+## Why Look for a Grok Bot Alternative?
+
+Grok Bot's design decisions are the reasons to look elsewhere. Agents run exclusively on Cursor-hosted cloud VMs, so they cannot touch your local services, dependencies, or private network. There is no model picker: Cursor chooses. The beta is US-only. It has no standalone price, so you need an eligible SuperGrok or Cursor plan. And it is a general-purpose computer-use teammate, with sales, recruiting, and operations as headline use cases, rather than a tool built around Git worktrees, diffs, and pull requests.
+
+## The Best Alternatives
+
+### Paradev
+
+Paradev is a local-first workspace that runs Claude Code, Codex, Grok Build, Cursor Agent, OpenCode, Gemini CLI, and any other CLI agent in parallel on machines you own or in cloud workspaces, using your own subscriptions. The always-on part comes from [cloud workspaces](https://docs.paradev.com/cloud-workspaces), which run without keeping your own computer connected, from [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), which runs the Paradev host on a Linux server in your own cloud account, from Remote Access, which adds any machine as a host so workspaces keep running when your laptop sleeps, and from scheduled automations that run agent sessions on a device you choose, with a CLI, a TypeScript SDK, an MCP server, and a Slack bot for dispatch. The engineering loop is built in: a Changes pane that commits, pushes, and opens PRs, a Pull Requests view with CI checks, and an in-app browser with Design Mode. Free tier, Pro at {{price:pro}} per user per month, Team ({{price:team}}) and Ultra ({{price:ultra}}) with cloud workspaces, and an enterprise tier with SAML SSO, SCIM, audit logs, and a SOC 2 Type II report.
+
+For the direct comparison, see [Paradev vs Grok Bot](/compare/superset-vs-grok-bot).
+
+### Grok Build
+
+Grok Build is xAI's coding agent: an Apache-2.0 Rust CLI for macOS, Linux, and Windows that runs as an interactive TUI, headlessly in scripts, or as an Agent Client Protocol server. It has Git worktree sessions that separate working files for parallel tasks, an agent dashboard showing which sessions need input, subagents, a `/loop` for recurring prompts, and MCP servers, hooks, skills, and AGENTS.md support. It is bundled with SuperGrok and X Premium+ subscriptions or runs on an xAI API key, and it also points at your own local inference. It is an agent, not a workspace, and Paradev runs it as a built-in preset.
+
+### Paseo
+
+Paseo is an Apache-2.0 self-hosted daemon for coding agents with native macOS, Windows, Linux, iOS, and Android clients and a web app. It runs Claude Code, Codex, OpenCode, and Pi through native harnesses and 30 or more agents via the Agent Client Protocol, in worktrees, with cron schedules, an MCP server, local-first voice, and an end-to-end encrypted relay for reaching your daemon from anywhere. If what you liked about Grok Bot was steering agents from your phone, Paseo does that on your own hardware.
+
+See [Paradev vs Paseo](/compare/superset-vs-paseo).
+
+### Herdr
+
+Herdr is a Rust, Apache-2.0 runtime whose server owns real terminals, so agents survive lid-closes, dropped SSH sessions, and every client quitting. It auto-detects 19 agent CLIs, has a tmux-style TUI, a JSON socket API, and a plugin marketplace, including a Vercel Sandbox plugin that runs each agent in an isolated cloud microVM and returns changes as Git patches. It is the closest thing to Grok Bot's "always-on" promise for terminal-native developers, on a box you choose.
+
+See [Paradev vs Herdr](/compare/superset-vs-herdr).
+
+### Conductor
+
+Conductor is a proprietary macOS app for Claude Code, Codex, Cursor, and OpenCode with named agent teams and four coordination patterns. Its Pro plan added Conductor Cloud, managed Linux sandboxes where sessions run off your machine.
+
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+
+See [Paradev vs Conductor](/compare/superset-vs-conductor).
+
+## How To Choose
+
+- For any coding agent in parallel workspaces on your own machines or in the cloud, with automations and Remote Access, choose **Paradev**.
+- For Grok itself on your code, open source and in your terminal, choose **Grok Build**, on its own or inside Paradev.
+- For a self-hosted daemon with native mobile apps, choose **Paseo**.
+- For a terminal runtime that keeps agents alive anywhere you can SSH, choose **Herdr**.
+- For a Mac app with managed cloud sandboxes, choose **Conductor**.
+
+## Verdict
+
+Grok Bot is a managed, general-purpose teammate on someone else's cloud. If you want the always-on part with your own agents, models, and machines, Paradev is the strongest alternative for engineering work, with Grok Build as the way to keep using Grok for code, and Paseo and Herdr as the open-source picks for phone-first and terminal-first developers. For the full landscape, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+
+## Frequently Asked Questions
+
+### What is the best Grok Bot alternative for coding?
+
+For most developers, Paradev: it runs any coding agent, including xAI's Grok Build, in parallel on your own hardware or in cloud workspaces, and covers always-on work through cloud workspaces, Remote Access, scheduled automations, and a Slack bot. Grok Build alone is the pick if you only want Grok in your terminal.
+
+### Is Grok Bot the same as Grok Build?
+
+No. Grok Bot is a beta of always-on computer-use teammates on Cursor-hosted cloud computers. Grok Build is xAI's open-source coding agent CLI with worktree isolation, an agent dashboard, and MCP support. Paradev runs Grok Build as a built-in agent.
+
+### Are there open-source Grok Bot alternatives?
+
+Grok Build, Paseo, and Herdr are Apache-2.0. Paradev is open source under the MIT License with a free tier. Conductor is proprietary.
+
+### Which alternatives keep agents running when my laptop is closed?
+
+Paradev through cloud workspaces, Remote Access hosts, and scheduled automations, Paseo through its self-hosted daemon, and Herdr through its server-owned terminals. [Conductor Cloud](https://www.conductor.build/docs/cloud) does this in managed sandboxes. Grok Bot does it through a persistent cloud VM per user that you do not control.

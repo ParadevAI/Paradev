@@ -8,43 +8,56 @@ import {
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo } from "react";
 import {
 	LuArchive,
 	LuFolderInput,
 	LuFolderPlus,
+	LuPin,
 	LuUngroup,
 	LuX,
 } from "react-icons/lu";
-import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
+import { useBulkWorkspaceArchiveActions } from "../../hooks/useBulkWorkspaceArchiveActions";
 import { useBulkWorkspaceMoveActions } from "../../hooks/useBulkWorkspaceMoveActions";
-import { useDashboardSidebarSelection } from "../../providers/DashboardSidebarSelectionProvider";
+import { SESSIONS_CONTAINER } from "../../hooks/useSidebarDnd";
+import {
+	shouldSelectAllWorkspaces,
+	useDashboardSidebarSelection,
+} from "../../providers/DashboardSidebarSelectionProvider";
 import type {
 	DashboardSidebarProject,
+	DashboardSidebarProjectChild,
 	DashboardSidebarWorkspace,
 } from "../../types";
-import { selectArchivableWorkspaceIds } from "../../utils/selectArchivableWorkspaceIds";
 
 interface DashboardSidebarBulkActionsProps {
 	projects: DashboardSidebarProject[];
+	sessionChildren: DashboardSidebarProjectChild[];
 	children: ReactNode;
 }
 
 export function DashboardSidebarBulkActions({
 	projects,
+	sessionChildren,
 	children,
 }: DashboardSidebarBulkActionsProps) {
 	const { t } = useLingui();
-	const { clearSelection, selectedProjectId } = useDashboardSidebarSelection();
-	const selectedProject = useMemo(
-		() => projects.find((project) => project.id === selectedProjectId) ?? null,
-		[projects, selectedProjectId],
+	const { clearSelection, selectedProjectId, selectWorkspaces } =
+		useDashboardSidebarSelection();
+	const isSessionsLane = selectedProjectId === SESSIONS_CONTAINER;
+	const selectedLaneChildren = useMemo(
+		() =>
+			isSessionsLane
+				? sessionChildren
+				: (projects.find((project) => project.id === selectedProjectId)
+						?.children ?? []),
+		[projects, sessionChildren, selectedProjectId, isSessionsLane],
 	);
 	const { workspacesById, sectionIdByWorkspaceId } = useMemo(() => {
 		const workspaceById = new Map<string, DashboardSidebarWorkspace>();
 		const sectionByWorkspaceId = new Map<string, string>();
 
-		for (const child of selectedProject?.children ?? []) {
+		for (const child of selectedLaneChildren) {
 			if (child.type === "workspace") {
 				workspaceById.set(child.workspace.id, child.workspace);
 				continue;
@@ -60,34 +73,52 @@ export function DashboardSidebarBulkActions({
 			workspacesById: workspaceById,
 			sectionIdByWorkspaceId: sectionByWorkspaceId,
 		};
-	}, [selectedProject]);
+	}, [selectedLaneChildren]);
 	const {
 		createGroupFromSelection,
 		groupedWorkspaceIds,
 		moveSelectionToSection,
+		pinSelection,
 		sectionMenuState,
 		sections,
 		selectedWorkspaces,
 		ungroupSelection,
 	} = useBulkWorkspaceMoveActions({
-		projectId: selectedProjectId,
+		projectId: isSessionsLane ? null : selectedProjectId,
 		workspacesById,
 		sectionIdByWorkspaceId,
 	});
 
-	const archivableIds = selectArchivableWorkspaceIds(selectedWorkspaces);
-	// Instant and undoable (one toast with "Undo all"), so the selection
-	// clears right away — the rows are leaving the sidebar. There is no bulk
-	// Delete here: a host workspace is deleted from the Archived view, and
-	// cloud sandboxes (the only rows Delete would apply to) can't be
-	// bulk-selected.
-	const archiveSelection = () => {
-		if (archivableIds.length === 0) return;
-		useArchiveWorkspaceIntent
-			.getState()
-			.request({ workspaceIds: archivableIds, source: "bulk" });
-		clearSelection();
-	};
+	const { archivableCount, archiveSelection } =
+		useBulkWorkspaceArchiveActions(selectedWorkspaces);
+
+	const hasSelection = selectedWorkspaces.length > 0;
+	useEffect(() => {
+		if (!hasSelection || selectedProjectId === null) return;
+		const handleKeyDown = (event: KeyboardEvent) => {
+			const hasOpenOverlay =
+				document.querySelector(
+					'[role="dialog"], [role="alertdialog"], [role="menu"]',
+				) !== null;
+			if (
+				!shouldSelectAllWorkspaces({
+					key: event.key,
+					ctrlKey: event.ctrlKey,
+					metaKey: event.metaKey,
+					shiftKey: event.shiftKey,
+					altKey: event.altKey,
+					target: event.target,
+					hasOpenOverlay,
+				})
+			) {
+				return;
+			}
+			event.preventDefault();
+			selectWorkspaces(selectedProjectId, [...workspacesById.keys()]);
+		};
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
+	}, [hasSelection, selectedProjectId, selectWorkspaces, workspacesById]);
 
 	return (
 		<>
@@ -132,6 +163,23 @@ export function DashboardSidebarBulkActions({
 					</span>
 
 					<div className="mx-1 h-4 w-px bg-border" />
+					<Tooltip delayDuration={300}>
+						<TooltipTrigger asChild>
+							<button
+								type="button"
+								onClick={pinSelection}
+								className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
+								aria-label={t({
+									message: "Pin selected workspaces",
+								})}
+							>
+								<LuPin className="size-3.5" />
+							</button>
+						</TooltipTrigger>
+						<TooltipContent side="bottom">
+							<Trans>Pin</Trans>
+						</TooltipContent>
+					</Tooltip>
 
 					<DropdownMenu>
 						<Tooltip delayDuration={300}>
@@ -156,11 +204,6 @@ export function DashboardSidebarBulkActions({
 							</TooltipContent>
 						</Tooltip>
 						<DropdownMenuContent align="end" side="bottom" className="w-48">
-							<DropdownMenuItem onSelect={createGroupFromSelection}>
-								<LuFolderPlus className="size-4" />
-								<Trans>New group</Trans>
-							</DropdownMenuItem>
-							{sectionMenuState === "populated" && <DropdownMenuSeparator />}
 							{sections?.map((section) => (
 								<DropdownMenuItem
 									key={section.id}
@@ -186,6 +229,11 @@ export function DashboardSidebarBulkActions({
 									)}
 								</DropdownMenuItem>
 							)}
+							<DropdownMenuSeparator />
+							<DropdownMenuItem onSelect={createGroupFromSelection}>
+								<LuFolderPlus className="size-4" />
+								<Trans>Create new group</Trans>
+							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
 
@@ -208,24 +256,25 @@ export function DashboardSidebarBulkActions({
 						</TooltipContent>
 					</Tooltip>
 
-					<Tooltip delayDuration={300}>
-						<TooltipTrigger asChild>
-							<button
-								type="button"
-								disabled={archivableIds.length === 0}
-								onClick={archiveSelection}
-								className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground disabled:pointer-events-none disabled:opacity-35"
-								aria-label={t({
-									message: "Archive selected workspaces",
-								})}
-							>
-								<LuArchive className="size-3.5" />
-							</button>
-						</TooltipTrigger>
-						<TooltipContent side="bottom">
-							<Trans>Archive</Trans>
-						</TooltipContent>
-					</Tooltip>
+					{archivableCount > 0 && (
+						<Tooltip delayDuration={300}>
+							<TooltipTrigger asChild>
+								<button
+									type="button"
+									onClick={archiveSelection}
+									className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-fill-hover hover:text-foreground"
+									aria-label={t({
+										message: "Archive selected workspaces",
+									})}
+								>
+									<LuArchive className="size-3.5" />
+								</button>
+							</TooltipTrigger>
+							<TooltipContent side="bottom">
+								<Trans>Archive</Trans>
+							</TooltipContent>
+						</Tooltip>
+					)}
 				</div>
 			)}
 		</>

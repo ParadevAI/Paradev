@@ -9,41 +9,44 @@ import {
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
+import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { resolveWriteTarget } from "@superset/agent-setup/write-file-if-changed";
+import type { StoredOAuth } from "@superset/shared/oauth-refresh";
+import { readPublicEnv } from "@superset/shared/public-env";
 import { env } from "./env";
 
+export { AUTH_REFRESH_LEEWAY_MS } from "@superset/shared/oauth-refresh";
+
 export type SupersetConfig = {
-	auth?: {
-		accessToken: string;
-		refreshToken?: string;
-		expiresAt: number;
-	};
+	auth?: StoredOAuth;
 	apiKey?: string;
 	organizationId?: string;
 };
 
-export const SUPERSET_HOME_DIR =
-	process.env.SUPERSET_HOME_DIR ?? join(homedir(), ".superset");
-export const SUPERSET_CONFIG_PATH = join(SUPERSET_HOME_DIR, "config.json");
+export function getSupersetConfigPath(): string {
+	return join(resolveAppHomeDir(), "config.json");
+}
 
 function ensureDir() {
-	if (!existsSync(SUPERSET_HOME_DIR)) {
-		mkdirSync(SUPERSET_HOME_DIR, { recursive: true, mode: 0o700 });
+	const homeDir = resolveAppHomeDir();
+	if (!existsSync(homeDir)) {
+		mkdirSync(homeDir, { recursive: true, mode: 0o700 });
 	}
 	try {
-		const stat = statSync(SUPERSET_HOME_DIR);
-		if ((stat.mode & 0o077) !== 0) chmodSync(SUPERSET_HOME_DIR, 0o700);
+		const stat = statSync(homeDir);
+		if ((stat.mode & 0o077) !== 0) chmodSync(homeDir, 0o700);
 	} catch {}
 }
 
 export function readConfig(): SupersetConfig {
-	if (!existsSync(SUPERSET_CONFIG_PATH)) return {};
+	const configPath = getSupersetConfigPath();
+	if (!existsSync(configPath)) return {};
 	try {
-		const stat = statSync(SUPERSET_CONFIG_PATH);
-		if ((stat.mode & 0o077) !== 0) chmodSync(SUPERSET_CONFIG_PATH, 0o600);
+		const stat = statSync(configPath);
+		if ((stat.mode & 0o077) !== 0) chmodSync(configPath, 0o600);
 	} catch {}
-	return JSON.parse(readFileSync(SUPERSET_CONFIG_PATH, "utf-8"));
+	return JSON.parse(readFileSync(configPath, "utf-8"));
 }
 
 /**
@@ -55,29 +58,46 @@ export function readConfig(): SupersetConfig {
 export function resolveOrganizationId(
 	config: SupersetConfig,
 ): string | undefined {
-	return process.env.SUPERSET_ORGANIZATION_ID?.trim() || config.organizationId;
+	return readPublicEnv("ORGANIZATION_ID")?.trim() || config.organizationId;
 }
 
-export function writeConfig(config: SupersetConfig): void {
+type ConfigWriteFs = Pick<
+	typeof import("node:fs"),
+	"writeFileSync" | "renameSync" | "unlinkSync"
+>;
+
+export function writeConfig(
+	config: SupersetConfig,
+	fs: ConfigWriteFs = { writeFileSync, renameSync, unlinkSync },
+): void {
+	writePrivateJson(getSupersetConfigPath(), config, fs);
+}
+
+export function writePrivateJson(
+	path: string,
+	value: unknown,
+	fs: ConfigWriteFs = { writeFileSync, renameSync, unlinkSync },
+): void {
 	ensureDir();
+	const target = resolveWriteTarget(path);
 	const tempPath = join(
-		SUPERSET_HOME_DIR,
-		`.${randomUUID()}.${process.pid}.config.tmp`,
+		dirname(target),
+		`.${randomUUID()}.${process.pid}.${basename(target, ".json")}.tmp`,
 	);
-	writeFileSync(tempPath, JSON.stringify(config, null, 2), { mode: 0o600 });
+	fs.writeFileSync(tempPath, JSON.stringify(value, null, 2), { mode: 0o600 });
 	try {
 		chmodSync(tempPath, 0o600);
 	} catch {}
 	try {
-		renameSync(tempPath, SUPERSET_CONFIG_PATH);
+		fs.renameSync(tempPath, target);
 	} catch (error) {
 		try {
-			unlinkSync(tempPath);
+			fs.unlinkSync(tempPath);
 		} catch {}
 		throw error;
 	}
 	try {
-		chmodSync(SUPERSET_CONFIG_PATH, 0o600);
+		chmodSync(target, 0o600);
 	} catch {}
 }
 

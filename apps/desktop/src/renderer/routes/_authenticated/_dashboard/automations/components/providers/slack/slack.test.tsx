@@ -1,10 +1,5 @@
-import { afterAll, afterEach, describe, expect, test } from "bun:test";
-import { GlobalRegistrator } from "@happy-dom/global-registrator";
+import { afterEach, describe, expect, test } from "bun:test";
 
-// happy-dom over the preloaded plain-object document. Process-wide, so this
-// unregisters in afterAll to leave the other renderer suites their document.
-const alreadyRegistered = GlobalRegistrator.isRegistered;
-if (!alreadyRegistered) GlobalRegistrator.register();
 (
 	globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
@@ -14,10 +9,6 @@ const { TriggerSentence } = await import("../../TriggerSentence");
 const { slackProvider } = await import("./slack");
 
 afterEach(cleanup);
-afterAll(async () => {
-	if (!alreadyRegistered) await GlobalRegistrator.unregister();
-});
-
 /**
  * What a Slack row looks like, and must keep looking like.
  *
@@ -249,6 +240,28 @@ describe("a Slack row's completion reaction", () => {
 });
 
 /**
+ * Whether replies inside a thread fire the trigger too:
+ *
+ *   … in [#general ▾] [top-level only ▾] ; react with …
+ */
+describe("a Slack message row's thread replies", () => {
+	test("are left out by default, also on a row saved before the option", async () => {
+		const { chip } = await row(message());
+		expect(chip("top-level only")).toBeDefined();
+	});
+
+	test("show when the trigger includes them", async () => {
+		const { chip } = await row(message({ includeThreadReplies: true }));
+		expect(chip("including thread replies")).toBeDefined();
+	});
+
+	test("are not offered on a reaction row", async () => {
+		const { queryChip } = await row(reaction());
+		expect(queryChip("top-level only")).toBeNull();
+	});
+});
+
+/**
  * A channel-created row — no channel to pick, because it is workspace-wide:
  *
  *   ⌗ Channel created matching [Any name ▾]                     [🗑]
@@ -291,7 +304,7 @@ describe("a Slack row watching a channel the bot is not in", () => {
 		expect(
 			warningsFor(message({ channels: { mode: "list", ids: ["C1", "C2"] } })),
 		).toEqual([
-			"This trigger will not run for messages in #secret until @Superset is invited.",
+			"This trigger will not run for messages in #secret until @Paradev is invited.",
 		]);
 	});
 
@@ -330,7 +343,8 @@ describe("a Slack row watching a channel the bot is not in", () => {
  *   ⌗ Message in channel  Requires connection      [🗑] [Connect ↗]
  */
 describe("a Slack row whose integration is not connected", () => {
-	const disconnected = () => row(message(), { requiresConnection: true });
+	const disconnected = () =>
+		row(message(), { requiresConnection: true, onConnect: () => {} });
 
 	test("collapses to the name of the trigger", async () => {
 		const { ui } = await disconnected();
@@ -361,7 +375,7 @@ describe("a Slack row whose integration is not connected", () => {
  *   ⌗ [Any message ▾] from Anyone in [Select channels ▾](!)
  */
 describe("a Slack row a save was refused on", () => {
-	const MARK = "ring-amber-500/50";
+	const MARK = "bg-amber-500/15";
 	const refused = () =>
 		row(message(), {
 			problems: [{ index: 0, field: "channels", message: "Choose a channel" }],
@@ -398,7 +412,7 @@ describe("the wording of a Slack row", () => {
 	test("a message trigger leads with the filter, then who, then where", async () => {
 		const { sentence } = await row(message());
 		expect(sentence).toBe(
-			"Any message from Anyone in Select channels ; react with ✅ upon completion",
+			"Any message from Anyone in Select channels top-level only ; react with ✅ upon completion",
 		);
 	});
 

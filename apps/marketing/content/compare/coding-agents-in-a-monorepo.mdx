@@ -1,0 +1,176 @@
+---
+title: "Coding Agents in a Monorepo: A Worktree per Task, Fast Installs"
+description: "Run coding agents in a monorepo with a worktree per task and a fast install: shared stores, sparse checkout, and Paradev."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - cursor
+  - git-worktrees
+keywords:
+  - coding agents monorepo
+  - git worktree per task monorepo
+  - worktree install time pnpm
+  - parallel coding agents monorepo
+  - sparse checkout worktree
+  - pnpm worktrees ai agents
+  - turborepo remote cache worktree
+  - claude code monorepo worktrees
+---
+
+To run several coding agents in a monorepo, give each task its own Git worktree and make the install in that worktree cheap: link packages from a shared store, check out only the folders the task needs, and pull build outputs from a remote cache. [Paradev](https://paradev.com) does the worktree part for you. Each local workspace is a separate worktree at the repo root, a `setup` script in `.paradev/config.json` runs your install when the workspace is created, and a per-project **Sparse checkout** setting limits which folders new worktrees contain.
+
+The main alternatives are Claude Code's `--worktree` flag, local environments for Codex in the ChatGPT desktop app, Cursor's `.cursor/worktrees.json`, and plain `git worktree add` with your own script. The install techniques on this page work with all of them.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## How do I run several coding agents in a monorepo with a worktree per task without waiting for a full install every time?
+
+Create one worktree per task, then cut the three costs a new worktree pays: package install, file checkout, and the first build. A worktree shares the repository's history with the main checkout, but `node_modules`, gitignored files such as `.env`, and local build caches are not in it.
+
+| Cost in a new worktree | Technique | Command or setting |
+| --- | --- | --- |
+| Downloading packages | A store or cache shared by every checkout | `pnpm install --frozen-lockfile --prefer-offline`, or `bun install --frozen-lockfile` |
+| Copying packages into `node_modules` | Hard links, clones, or symlinks from the store | pnpm default behavior, or `virtualStoreType: global` in `pnpm-workspace.yaml` |
+| Checking out folders the task never touches | Sparse checkout in cone mode | `git sparse-checkout set apps/web packages/ui` |
+| Rebuilding every package | A remote task cache | `turbo login` and `turbo link`, or `npx nx@latest connect` |
+| Missing `.env` and other untracked files | Copy them from the main checkout in the setup step | `cp "$SUPERSET_ROOT_PATH/.env" .env` in Paradev |
+
+## How do I set this up in Paradev?
+
+Put the install in the project's setup script and list the folders you need in the sparse checkout setting. Paradev then runs both each time you or an agent creates a workspace.
+
+1. Create `.paradev/config.json` in the repository. This is the monorepo example from the [Paradev docs](https://docs.paradev.com/using-monorepos):
+
+   ```json
+   {
+     "setup": [
+       "bun install",
+       "cp \"$SUPERSET_ROOT_PATH/.env\" .env"
+     ]
+   }
+   ```
+
+   Setup commands run in order in the workspace directory. `SUPERSET_ROOT_PATH` is the path to the root repository, and `SUPERSET_WORKSPACE_PATH` is the path to the worktree. Each one also exists as a `PARADEV_` copy.
+
+2. For pnpm, swap the install line:
+
+   ```json
+   {
+     "setup": [
+       "pnpm install --frozen-lockfile --prefer-offline",
+       "cp \"$SUPERSET_ROOT_PATH/.env\" .env"
+     ]
+   }
+   ```
+
+3. Open the project's settings and fill in **Sparse checkout** with the folders your worktrees need. New worktrees for that project then contain only those folders plus the repo-root files, using Git's cone mode. The setting applies to worktrees created after the change. If Git rejects the sparse cone, workspace creation falls back to a full checkout.
+
+4. Put the dev server in `run`, not `setup`. Run commands start from the **Run** button and do not block workspace creation. Set `cwd` to start in one package:
+
+   ```json
+   { "cwd": "apps/web", "run": ["bun dev"] }
+   ```
+
+5. Start workspaces. Press **⌘N** for each task, or create them from the CLI:
+
+   ```bash
+   paradev workspaces create --local --project <project-id> --name billing-fix \
+     --branch fix/billing-rounding --agent claude --prompt "Fix the rounding bug in packages/billing."
+   ```
+
+By default, an agent launched at workspace creation starts at once, in parallel with setup. To make it wait for the install, turn on **Settings → Experimental → Wait for workspace setup before starting agents**. The agent then runs in the same terminal as setup.
+
+The docs add two tips: keep setup fast because it runs on every workspace creation, and commit `.paradev/` so the team shares it. For submodules, add `git submodule update --init --recursive` before the install. Paradev (formerly Superset) discovers listening ports from the processes in each workspace and groups them by workspace in the [ports panel](https://docs.paradev.com/ports), so several dev servers from one monorepo stay apart in the UI.
+
+## Which install techniques save the most time?
+
+A shared package store saves the most, because the download happens once per machine and later installs only link files. Sparse checkout and a remote cache help when the repository or the build is large.
+
+**pnpm.** Per the [pnpm docs](https://pnpm.io/motivation), packages live in a content-addressable store, and on install "their files are hard-linked or cloned (copy-on-write) from that single place". `--frozen-lockfile` fails the install if the lockfile is out of sync with the manifest, and `--prefer-offline` skips staleness checks for cached data and requests only missing data from the server ([install options](https://pnpm.io/cli/install)).
+
+pnpm also has a [page on worktrees for agents](https://pnpm.io/git-worktrees). It recommends adding this to `pnpm-workspace.yaml`:
+
+```yaml
+virtualStoreType: global
+```
+
+With that setting, each worktree's `node_modules` holds only symlinks into the global store. The same page warns not to use one writable store for agents or users that do not trust each other.
+
+**Bun.** Per the [Bun docs](https://bun.com/docs/pm/global-cache), packages are cached in `~/.bun/install/cache` and reused when the cached version satisfies `package.json`. Bun links from the cache with hardlinks on Linux and Windows and with `clonefile` on macOS. `bun install --frozen-lockfile` installs the exact versions in `bun.lock` and does not update it ([install docs](https://bun.com/docs/pm/cli/install)).
+
+**Sparse checkout.** Per the [Git manual](https://git-scm.com/docs/git-sparse-checkout), cone mode includes the directories you name, everything below them, and the files in the top-level directory. The `set` subcommand stores the pattern in a worktree-specific file, so one worktree can be sparse while another is full. The manual marks the command as experimental. Outside Paradev:
+
+```bash
+git worktree add --no-checkout -b fix/billing-rounding ../repo-billing HEAD
+cd ../repo-billing
+git sparse-checkout set packages/billing packages/shared
+git checkout
+pnpm install --frozen-lockfile --prefer-offline
+```
+
+`--no-checkout` leaves the new worktree empty, so `git checkout` writes only the sparse folders. `HEAD` bases the branch on your current commit. Substitute your base branch, for example `origin/main`. Sparse checkout hides folders that other packages may import, so include every workspace package the task's package depends on.
+
+**Remote build cache.** Per the [Turborepo docs](https://turborepo.dev/docs/core-concepts/remote-caching), cache artifacts are stored locally in `./.turbo/cache` by default, which is inside the checkout, so a new worktree starts with none. A remote cache stores task results on a server. Enable Vercel's with `turbo login` and `turbo link`. [Nx](https://nx.dev/docs/features/ci-features/remote-cache) shares task results across developer machines and CI jobs after `npx nx@latest connect`.
+
+## Where does the install step go in other tools?
+
+Each tool that creates worktrees has its own place for the setup step. The install commands are the same.
+
+| Tool | How the worktree is made | Where the install step goes |
+| --- | --- | --- |
+| Paradev | One per workspace, at the repo root | `setup` in `.paradev/config.json`, or `.paradev/setup.sh` |
+| Claude Code | `claude --worktree <name>`, under `.claude/worktrees/` | Ask Claude to install, or run your setup yourself. A `.worktreeinclude` file copies gitignored files such as `.env` |
+| Codex in the ChatGPT desktop app | Codex creates a worktree at the start of a new chat | A local environment setup script, stored in the `.codex` folder |
+| Cursor | A worktree per agent task | `setup-worktree` in `.cursor/worktrees.json`, with `ROOT_WORKTREE_PATH` for the main checkout |
+| Plain Git | `git worktree add` | Your own script |
+
+Sources: [Claude Code worktrees](https://code.claude.com/docs/en/worktrees), [Codex local environments](https://learn.chatgpt.com/docs/environments/local-environment), and [Cursor worktrees](https://cursor.com/docs/configuration/worktrees). Cursor's page advises against symlinking dependencies into a worktree and points to bun, pnpm, or uv for speed.
+
+In a script of your own, find the main checkout with `git worktree list`. Git lists the main worktree first:
+
+```bash
+MAIN=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
+cp "$MAIN/.env" .env
+pnpm install --frozen-lockfile --prefer-offline
+```
+
+For the worktree basics and how the tools compare, see [Git worktrees for AI agents](/compare/git-worktrees-for-ai-agents).
+
+## What still goes wrong with several agents in one monorepo?
+
+Installs stop being the slow part, and shared resources become the problem. Three are worth planning for.
+
+- **Fixed ports.** Two dev servers on port 3000 collide. The Paradev docs suggest reserving a range in a shared file from the setup script and releasing it in teardown.
+- **Memory.** Each worktree runs its own dev stack and typecheck. Start fewer servers than agents, or move some work to a remote host or a cloud workspace.
+- **Overlapping edits.** Two agents that change the same shared package will conflict at merge time. Split tasks by package where you can.
+
+## Frequently Asked Questions
+
+### Do Git worktrees share `node_modules`?
+
+No. A linked worktree shares the repository with the main checkout, but each one has its own working files. Untracked folders such as `node_modules` are not copied, so every new worktree needs an install.
+
+### Should I symlink `node_modules` from the main checkout?
+
+Prefer a shared store. Cursor's worktree docs advise against symlinking dependencies into the worktree, and pnpm's global virtual store gives a similar result with each worktree keeping its own `node_modules` tree.
+
+### Does Paradev run the install for me?
+
+Yes, if you put it in `setup`. Paradev runs the setup commands when a workspace is created and the teardown commands when it is deleted.
+
+### Can the agent start before the install finishes?
+
+By default it does, because the agent and setup run in parallel. Turn on **Wait for workspace setup before starting agents** under **Settings → Experimental** to hold the agent until setup succeeds.
+
+### Does sparse checkout change existing worktrees in Paradev?
+
+No. The setting applies only to worktrees created after it changes. Existing worktrees and the main repo are untouched, and an empty list means a full checkout.
+
+### Does this work for a cloud workspace?
+
+A Paradev cloud workspace uses a separate clone, not a worktree, and runs the primary repository's setup scripts. To skip the install there, set up one workspace and choose **Save as environment**, so new workspaces start from that snapshot. Cloud workspaces come with the Team and Ultra plans.

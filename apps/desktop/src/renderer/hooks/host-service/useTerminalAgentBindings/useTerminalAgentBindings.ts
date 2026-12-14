@@ -1,6 +1,8 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import { useWorkspaceConnectionRefresh } from "../useWorkspaceConnectionRefresh";
 import { useWorkspaceEvent } from "../useWorkspaceEvent";
 import { useWorkspaceHostUrl } from "../useWorkspaceHostUrl";
 
@@ -17,8 +19,12 @@ export type TerminalAgentBinding = TerminalAgentBindings[number];
  * host-service port change cold-started every agent chip. The queryFn
  * resolves the current host URL at fetch time.
  */
+export const TERMINAL_AGENT_BINDINGS_QUERY_KEY_PREFIX = [
+	"terminal-agent-bindings",
+] as const;
+
 export function getTerminalAgentBindingsQueryKey(workspaceId: string) {
-	return ["terminal-agent-bindings", workspaceId] as const;
+	return [...TERMINAL_AGENT_BINDINGS_QUERY_KEY_PREFIX, workspaceId] as const;
 }
 
 /**
@@ -30,7 +36,6 @@ export function useTerminalAgentBindings(
 	options?: { enabled?: boolean },
 ): Map<string, TerminalAgentBinding> {
 	const hostUrl = useWorkspaceHostUrl(workspaceId);
-	const queryClient = useQueryClient();
 	const queryKey = useMemo(
 		() => getTerminalAgentBindingsQueryKey(workspaceId),
 		[workspaceId],
@@ -42,21 +47,20 @@ export function useTerminalAgentBindings(
 	const { data } = useQuery({
 		queryKey,
 		enabled,
-		queryFn: () => {
-			if (!hostUrl) return [] as TerminalAgentBindings;
-			return getHostServiceClientByUrl(
-				hostUrl,
-			).terminalAgents.listByWorkspace.query({ workspaceId });
-		},
-		// Lifecycle events invalidate for instant updates; the finite
-		// staleTime lets focus/remount refetches self-heal any staleness
-		// from events missed while the WS was down (host restart, sleep).
+		queryFn: hostQueryFn(hostUrl, (url, { signal }) =>
+			getHostServiceClientByUrl(url).terminalAgents.listByWorkspace.query(
+				{ workspaceId },
+				{ signal },
+			),
+		),
 		staleTime: 30_000,
 	});
 
-	const invalidate = useCallback(() => {
-		void queryClient.invalidateQueries({ queryKey });
-	}, [queryClient, queryKey]);
+	const invalidate = useWorkspaceConnectionRefresh(
+		workspaceId,
+		queryKey,
+		enabled,
+	);
 
 	useWorkspaceEvent("agent:lifecycle", workspaceId, invalidate, enabled);
 	useWorkspaceEvent("agent:bindings-changed", workspaceId, invalidate, enabled);

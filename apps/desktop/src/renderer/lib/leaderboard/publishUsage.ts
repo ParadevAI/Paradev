@@ -1,20 +1,28 @@
-import type { RouterInputs } from "@superset/trpc";
+import type { RouterInputs, RouterOutputs } from "@superset/trpc";
+import {
+	daysSinceLaunch,
+	MAX_BACKFILL_DAYS,
+} from "@superset/trpc/leaderboard-periods";
+import { publishBatches } from "@superset/trpc/leaderboard-publish-batches";
 import { PUBLISH_PAYLOAD_VERSION } from "@superset/trpc/leaderboard-schema";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 
-export const BACKFILL_DAYS = 30;
-
 export const PREVIEW_DAYS = 30;
 
+export function launchBackfillDays(now: Date = new Date()): number {
+	return Math.min(daysSinceLaunch(now), MAX_BACKFILL_DAYS);
+}
+
 type PublishInput = RouterInputs["leaderboard"]["publish"];
+type PublishResult = RouterOutputs["leaderboard"]["publish"];
 
-export type LeaderboardPayloadDay = PublishInput["days"][number];
-export type LeaderboardFactoryDay = NonNullable<
-	PublishInput["factoryDays"]
->[number];
+export type Awarded = PublishResult["awarded"];
 
-export interface LeaderboardPayload {
+type LeaderboardPayloadDay = PublishInput["days"][number];
+type LeaderboardFactoryDay = NonNullable<PublishInput["factoryDays"]>[number];
+
+interface LeaderboardPayload {
 	days: LeaderboardPayloadDay[];
 	factoryDays: LeaderboardFactoryDay[];
 }
@@ -31,23 +39,31 @@ export async function buildPayload(
 export async function publishPayload(
 	machineId: string,
 	payload: LeaderboardPayload,
-): Promise<{ written: number; days: number }> {
-	if (payload.days.length === 0 && payload.factoryDays.length === 0) {
-		return { written: 0, days: 0 };
+): Promise<PublishResult> {
+	let written = 0;
+	const awarded: Awarded = [];
+	for (const batch of publishBatches(payload)) {
+		const result = await apiTrpcClient.leaderboard.publish.mutate({
+			payloadVersion: PUBLISH_PAYLOAD_VERSION,
+			hostId: machineId,
+			...batch,
+		});
+		written += result.written;
+		awarded.push(...result.awarded);
 	}
 
-	return await apiTrpcClient.leaderboard.publish.mutate({
-		payloadVersion: PUBLISH_PAYLOAD_VERSION,
-		hostId: machineId,
-		days: payload.days,
-		factoryDays: payload.factoryDays,
-	});
+	const days = new Set([
+		...payload.days.map((day) => day.day),
+		...payload.factoryDays.map((day) => day.day),
+	]).size;
+
+	return { written, days, awarded };
 }
 
 export async function publishUsage(
 	hostUrl: string,
 	machineId: string,
-	days: number = BACKFILL_DAYS,
-): Promise<{ written: number; days: number }> {
+	days: number,
+): Promise<PublishResult> {
 	return await publishPayload(machineId, await buildPayload(hostUrl, days));
 }

@@ -1,36 +1,48 @@
 import { useLingui } from "@lingui/react/macro";
 import { Composer, type ComposerHandle } from "@superset/composer";
-import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
+import { errorMessage } from "@superset/i18n/errors";
 import { getPresetById } from "@superset/shared/host-agent-presets";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert } from "react-native";
 import type { PromptInputMessage } from "@/components/ai-elements/prompt-input";
-import { useCloudEnvironments } from "@/hooks/useCloudEnvironments";
+import { usePendingCloudCreatesStore } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspaceItem } from "@/hooks/useHostWorkspaces";
+import { awaitAttachmentUploads } from "@/lib/attachments/upload";
 import { useSession } from "@/lib/auth/client";
 import { getHostServiceClientByUrl } from "@/lib/host-service/client";
 import { posthog } from "@/lib/posthog";
 import { apiClient } from "@/lib/trpc/client";
+import { useCloudCreateSelection } from "@/screens/(authenticated)/(home)/hooks/useCloudCreateSelection";
+import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
 import { useWorkspaceScope } from "@/screens/(authenticated)/(home)/hooks/useWorkspaceScope";
+import {
+	agentLaunchPresetId,
+	useAgentLaunchPreferences,
+} from "@/screens/(authenticated)/hooks/useAgentLaunchPreferences";
 import { useAttachmentsSheet } from "@/screens/(authenticated)/hooks/useAttachmentsSheet";
+import { useAttachmentUploads } from "@/screens/(authenticated)/hooks/useAttachmentUploads";
 import { useComposerDraft } from "@/screens/(authenticated)/hooks/useComposerDraft";
+import { useCreateCloudWorkspace } from "@/screens/(authenticated)/hooks/useCreateCloudWorkspace";
 import { useCreateTerminalWorkspace } from "@/screens/(authenticated)/hooks/useCreateTerminalWorkspace";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 import { usePasteAttachments } from "@/screens/(authenticated)/hooks/usePasteAttachments";
 import { HOME_DRAFT_KEY } from "@/screens/(authenticated)/stores/composerDraftsStore";
+import { logChatTiming } from "@/screens/(authenticated)/workspace/[id]/hooks/useChatTimingLog";
 import { useComposerFocusStore } from "../../stores/composerFocusStore";
 import { useAgentIconUri } from "./hooks/useAgentIconUri";
-import { useCreateCloudWorkspace } from "./hooks/useCreateCloudWorkspace";
 import { useNewChatTargets } from "./hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "./stores/newSessionPreferencesStore";
 
 /** The built-in preset a cloud workspace launches, in the shape a host config has. */
-function cloudAgentConfig(agentId: string | null) {
+function cloudAgentConfig(
+	agentId: string | null,
+	isCloudAgentEnabled: (agentId: string) => boolean,
+) {
 	// A preset picked for a laptop may not exist in the sandbox image.
-	const wanted = agentId && isCloudAgentId(agentId) ? agentId : "claude";
+	const wanted = agentId && isCloudAgentEnabled(agentId) ? agentId : "claude";
 	const preset = getPresetById(wanted);
 	return preset
 		? {
@@ -56,10 +68,19 @@ export function NewChatWidget({
 	const draft = useComposerDraft(HOME_DRAFT_KEY);
 	const openAttachmentsSheet = useAttachmentsSheet(HOME_DRAFT_KEY);
 	const addPasted = usePasteAttachments(HOME_DRAFT_KEY);
+	const uploads = useAttachmentUploads(HOME_DRAFT_KEY);
 
 	// What was typed here last time, pinned at mount: a starting value handed to
 	// the composer as it is set up, never a binding.
 	const [initialDraft] = useState(() => draft.readText());
+	const refused = usePendingCloudCreatesStore(
+		(state) => state.byId[HOME_DRAFT_KEY]?.draft,
+	);
+	useEffect(() => {
+		if (!refused) return;
+		composerRef.current?.appendDraft(refused);
+		usePendingCloudCreatesStore.getState().put(HOME_DRAFT_KEY, { draft: null });
+	}, [refused]);
 
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
 	const targetKey = useNewSessionPreferencesStore((state) => state.targetKey);
@@ -68,18 +89,19 @@ export function NewChatWidget({
 		(state) => state.setBaseBranch,
 	);
 
-	const { targets, defaultTarget } = useNewChatTargets(workspaces);
+	const {
+		targets,
+		defaultTarget,
+		isResolving: targetsResolving,
+	} = useNewChatTargets(workspaces);
 	const selectedTarget =
 		targets.find((target) => target.key === targetKey) ?? defaultTarget;
+	const awaitingTarget = !selectedTarget && targetsResolving;
 	const isCloudTarget = selectedTarget?.kind === "cloud";
-	const cloudScope = useWorkspaceScope() === "cloud";
-	const environmentId = useNewSessionPreferencesStore(
-		(state) => state.environmentId,
-	);
-	const environmentsQuery = useCloudEnvironments();
-	const environments = environmentsQuery.data ?? [];
-	const selectedEnvironment =
-		environments.find((row) => row.id === environmentId) ?? environments[0];
+	const isSessionTarget = selectedTarget?.projectId === null;
+	const cloudOnlyScope = useWorkspaceScope() === "cloud";
+	const { environment: selectedEnvironment, repository: cloudRepository } =
+		useCloudCreateSelection();
 
 	const { data: session } = useSession();
 	const organizationId = session?.session?.activeOrganizationId ?? null;
@@ -89,16 +111,21 @@ export function NewChatWidget({
 			"branches",
 			selectedTarget?.hostUrl ?? null,
 			selectedTarget?.projectId ?? null,
+			cloudRepository?.id ?? null,
 			"",
 		],
-		enabled: selectedTarget !== null && (!isCloudTarget || !!organizationId),
+		enabled:
+			selectedTarget !== null &&
+			!isSessionTarget &&
+			(!isCloudTarget || !!organizationId),
 		networkMode: "always" as const,
 		queryFn: async () => {
-			if (!selectedTarget) return null;
+			if (!selectedTarget?.projectId) return null;
 			if (selectedTarget.kind === "cloud") {
-				if (!organizationId) return null;
+				if (!organizationId || !cloudRepository) return null;
 				return apiClient.cloudWorkspace.listBranches.query({
 					organizationId,
+					repositoryId: cloudRepository.id,
 				});
 			}
 			return getHostServiceClientByUrl(
@@ -112,6 +139,7 @@ export function NewChatWidget({
 	});
 
 	const createTerminalWorkspace = useCreateTerminalWorkspace();
+	const isCloudAgentEnabled = useIsCloudAgentEnabled();
 	const createCloudWorkspace = useCreateCloudWorkspace();
 	const { data: agentConfigs } = useHostAgentConfigs({
 		machineId: selectedTarget?.machineId ?? null,
@@ -121,7 +149,7 @@ export function NewChatWidget({
 		enabled: !isCloudTarget,
 	});
 	const selectedAgent = isCloudTarget
-		? cloudAgentConfig(agentId)
+		? cloudAgentConfig(agentId, isCloudAgentEnabled)
 		: agentConfigs?.find((config) => config.presetId === agentId);
 	// A preset picked for a laptop may not exist in the sandbox; under Cloud
 	// the effective agent is the one that will actually launch.
@@ -129,9 +157,42 @@ export function NewChatWidget({
 		? (selectedAgent?.presetId ?? "claude")
 		: agentId;
 	const agentIconUri = useAgentIconUri(selectedAgent?.iconId ?? agentId);
+	// Remembered per launch preset; null means the agent's own default and
+	// nothing rides the launch. Until the host's configs answer the preset id
+	// stands in for the launch preset, so a send made before they arrive
+	// still carries the pick — the two only differ for a config whose
+	// executable is not its preset's.
+	const launchPresetId = selectedAgent
+		? agentLaunchPresetId(selectedAgent)
+		: agentId;
+	const launch = useAgentLaunchPreferences(launchPresetId, {
+		hostUrl: selectedTarget?.hostUrl,
+		projectId: isCloudTarget
+			? undefined
+			: (selectedTarget?.projectId ?? undefined),
+		onlyForPick: true,
+		agent:
+			selectedAgent && "id" in selectedAgent ? selectedAgent.id : undefined,
+	});
+	const model = launch.model?.id ?? null;
+	const effort = launch.effort?.id ?? null;
+	// One dropdown after the agent, naming the model; the sheet it opens also
+	// holds the effort. An agent with only an effort flag names that instead,
+	// and one with neither shows nothing.
+	const launchOptionLabel =
+		launch.models !== undefined
+			? (launch.model?.label ?? t({ message: "Default" }))
+			: launch.efforts.length > 0
+				? (launch.effort?.label ?? t({ message: "Default effort" }))
+				: null;
+	const launchOptions = launchOptionLabel
+		? [{ id: "launch", label: launchOptionLabel }]
+		: [];
 	// Null until the branch list resolves. The previous fallback was the literal
 	// string "default", which reads as a branch name and is not one.
-	const branchLabel = baseBranch ?? branchData?.defaultBranch ?? null;
+	const branchLabel = isSessionTarget
+		? null
+		: (baseBranch ?? branchData?.defaultBranch ?? null);
 
 	// Only a request made after mount counts: the store keeps the last nonce,
 	// and a remount that read it as "positive" would focus without anyone
@@ -144,25 +205,69 @@ export function NewChatWidget({
 		composerRef.current?.focus();
 	}, [focusNonce]);
 
+	// A send now begins with an await — the attachment uploads — so the
+	// mutation's own `isPending` no longer covers the whole of it. Without a
+	// lock taken before that await, a second tap slips through the gap and
+	// creates a second workspace with its own id.
+	const sending = useRef(false);
+	const [isHoldingSend, setIsHoldingSend] = useState(false);
 	const isSending =
-		createTerminalWorkspace.isPending || createCloudWorkspace.isPending;
+		isHoldingSend ||
+		createTerminalWorkspace.isPending ||
+		createCloudWorkspace.isPending;
 
-	// The draft and the tray are cleared together, on success only. The native
-	// composer's `clear()` reaches its own text and nothing else — the tray is
-	// React Native's — and the old React Native form used to clear both, so
-	// splitting them silently left attachments behind after every send.
-	const clearComposer = () => {
+	// A create resets once its workspace is open, where a failure is retried;
+	// a cloud create that fails before it opens keeps the draft. The native `clear()` reaches only its own text — the tray is
+	// React Native's — so both are cleared here.
+	const resetComposer = () => {
+		setBaseBranch(null);
 		composerRef.current?.clear();
 		draft.clear();
 	};
 
-	const submit = (message: PromptInputMessage) => {
+	const heldMessage = useRef<PromptInputMessage | null>(null);
+
+	const submit = async (message: PromptInputMessage) => {
+		if (__DEV__) logChatTiming("send", null);
+		if (sending.current) return;
+		sending.current = true;
+		setIsHoldingSend(true);
+		if (awaitingTarget) {
+			heldMessage.current = message;
+			return;
+		}
+		try {
+			await send(message);
+		} finally {
+			sending.current = false;
+			setIsHoldingSend(false);
+		}
+	};
+
+	const sendHeldMessage = useEffectEvent(async () => {
+		const message = heldMessage.current;
+		if (!message) return;
+		heldMessage.current = null;
+		try {
+			await send(message);
+		} finally {
+			sending.current = false;
+			setIsHoldingSend(false);
+		}
+	});
+	useEffect(() => {
+		if (!awaitingTarget) void sendHeldMessage();
+	}, [awaitingTarget]);
+
+	const send = async (message: PromptInputMessage) => {
 		posthog.capture("chat_message_sent", {
 			has_attachments: message.attachments.length > 0,
 			attachment_count: message.attachments.length,
 			message_length: message.text.trim().length,
 			draft_restored: initialDraft.length > 0,
 			agent: effectiveAgentId,
+			model,
+			effort,
 			destination: isCloudTarget ? "new_cloud_workspace" : "new_workspace",
 		});
 		if (!selectedTarget) {
@@ -173,53 +278,76 @@ export function NewChatWidget({
 			);
 			return;
 		}
+		// Before the create is recorded, so the failed screen's retry replays
+		// ids rather than URIs the cleared draft no longer has. Usually
+		// instant: the upload started when the file was attached, and the ring
+		// on the thumbnail is what shows the rare case where it has not
+		// finished.
+		let attachmentFileIds: string[];
+		try {
+			attachmentFileIds = await awaitAttachmentUploads(
+				HOME_DRAFT_KEY,
+				message.attachments,
+			);
+		} catch (error) {
+			Alert.alert(
+				t({ message: "Could not attach files" }),
+				errorMessage(error),
+			);
+			return;
+		}
 		if (selectedTarget.kind === "cloud") {
-			createCloudWorkspace
+			await createCloudWorkspace
 				.mutateAsync({
 					branch: baseBranch ?? branchData?.defaultBranch ?? null,
 					environmentId: selectedEnvironment?.id ?? null,
 					agent: effectiveAgentId,
+					model,
+					effort,
 					message,
-				})
-				.then(() => {
-					setBaseBranch(null);
-					clearComposer();
+					attachmentFileIds,
+					onCreated: resetComposer,
 				})
 				.catch(() => {});
 			return;
 		}
-		createTerminalWorkspace
+		await createTerminalWorkspace
 			.mutateAsync({
 				target: selectedTarget,
 				baseBranch,
 				branchLabel,
 				agentId,
 				agentLabel: selectedAgent?.label ?? "Claude",
+				model,
+				effort,
 				message,
-			})
-			.then(() => {
-				setBaseBranch(null);
-				clearComposer();
+				attachmentFileIds,
+				onOpened: resetComposer,
 			})
 			.catch(() => {});
 	};
 
 	// Under Cloud there is no project to show: a sandbox has no real project
-	// structure yet, so the chip is the place itself and the repo it clones is
-	// resolved without asking.
+	// structure yet, so the chip is the place itself. The repo it clones comes
+	// from the environment.
 	const headerChips = [
-		cloudScope
-			? {
-					id: "project",
-					label: t({ message: "Cloud" }),
-				}
-			: {
-					id: "project",
-					label: selectedTarget?.projectName ?? t({ message: "No project" }),
-					avatar: true,
-					iconUri: selectedTarget?.projectIconUrl ?? undefined,
-				},
-		...(cloudScope
+		...(awaitingTarget
+			? []
+			: [
+					isCloudTarget
+						? {
+								id: "project",
+								label: t({ message: "Cloud" }),
+							}
+						: {
+								id: "project",
+								label:
+									selectedTarget?.projectName ?? t({ message: "No project" }),
+								avatar: !isSessionTarget,
+								iconUri: selectedTarget?.projectIconUrl ?? undefined,
+							},
+				]),
+		...(isCloudTarget
 			? [
 					{
 						id: "environment",
@@ -246,7 +374,7 @@ export function NewChatWidget({
 		<Composer
 			ref={composerRef}
 			placeholder={t({
-				message: "Plan, ask, build...",
+				message: "What do you want to do?",
 			})}
 			initialDraft={initialDraft}
 			isSending={isSending}
@@ -256,10 +384,34 @@ export function NewChatWidget({
 				uri: item.uri ?? "",
 				kind: item.type === "image" ? ("image" as const) : ("file" as const),
 				name: item.name,
+				// Dropped the moment the id lands, so a settled tray draws no
+				// rings — only what is still in flight is marked.
+				progress: uploads[item.id]?.fileId
+					? undefined
+					: uploads[item.id]?.progress,
+				failed: uploads[item.id]?.error !== undefined,
 			}))}
 			headerChips={headerChips}
 			selectedModel={selectedModel}
-			onSubmit={(text) => submit({ text, attachments: draft.attachments })}
+			launchOptions={launchOptions}
+			onLaunchOptionPress={() => {
+				if (!launchPresetId) return;
+				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+				router.push({
+					pathname: "/(authenticated)/(home)/new-session/model",
+					params: {
+						presetId: launchPresetId,
+						agentLabel: selectedAgent?.label ?? "",
+						hostUrl: selectedTarget?.hostUrl ?? "",
+						projectId: isCloudTarget ? "" : (selectedTarget?.projectId ?? ""),
+						agent:
+							(selectedAgent && "id" in selectedAgent
+								? selectedAgent.id
+								: undefined) ?? launchPresetId,
+					},
+				});
+			}}
+			onSubmit={(text) => void submit({ text, attachments: draft.attachments })}
 			onDraftChange={draft.setText}
 			onRemoveAttachment={(id) => draft.remove(id)}
 			onExpandedChange={(expanded) => {
@@ -289,7 +441,7 @@ export function NewChatWidget({
 				});
 			}}
 			onChipPress={(id) => {
-				if (id === "project" && cloudScope) return;
+				if (id === "project" && cloudOnlyScope) return;
 				void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
 				if (id === "environment") {
 					router.push("/(authenticated)/(home)/new-session/environment");
@@ -300,7 +452,7 @@ export function NewChatWidget({
 							params: { selectedKey: selectedTarget?.key ?? "" },
 						});
 					}
-				} else if (selectedTarget) {
+				} else if (selectedTarget?.projectId) {
 					router.push({
 						pathname: "/(authenticated)/(home)/new-session/branch",
 						params: {

@@ -1,11 +1,20 @@
 import { afterEach, describe, expect, it } from "bun:test";
-import { getEventBus, reconnectEventBusIfDown } from "./eventBus";
+import {
+	getEventBus,
+	type HostConnectionState,
+	peekEventBusConnectionStatus,
+	reconnectEventBusIfDown,
+	setEventBusLivenessTiming,
+} from "./eventBus";
 
 // Real WS server standing in for a host-service event bus. Records upgrades
 // and client commands; `push` broadcasts a server event to connected clients.
+// Pings are counted in `liveness.pings` and kept out of `commands`; they are
+// answered only while `answerPings` is set.
 function makeHostServer(port = 0) {
 	const upgrades: string[] = [];
 	const commands: Array<Record<string, unknown>> = [];
+	const liveness = { answerPings: false, pings: 0 };
 	const clients = new Set<Bun.ServerWebSocket<unknown>>();
 	const server = Bun.serve({
 		port,
@@ -21,8 +30,14 @@ function makeHostServer(port = 0) {
 			close(ws) {
 				clients.delete(ws);
 			},
-			message(_ws, data) {
-				commands.push(JSON.parse(String(data)));
+			message(ws, data) {
+				const command = JSON.parse(String(data));
+				if (command.type === "ping") {
+					liveness.pings += 1;
+					if (liveness.answerPings) ws.send(JSON.stringify({ type: "pong" }));
+					return;
+				}
+				commands.push(command);
 			},
 		},
 	});
@@ -30,6 +45,7 @@ function makeHostServer(port = 0) {
 		server,
 		upgrades,
 		commands,
+		liveness,
 		hostUrl: `http://localhost:${server.port}`,
 		push(payload: object) {
 			for (const ws of clients) ws.send(JSON.stringify(payload));
@@ -39,6 +55,28 @@ function makeHostServer(port = 0) {
 		},
 		clientCount: () => clients.size,
 	};
+}
+
+// A box behind the sandbox gate: while stopped, the gate answers both the
+// socket upgrade and the health check with 410.
+function makeGateServer() {
+	const box = { stopped: true, dials: 0, probes: 0 };
+	const server = Bun.serve({
+		port: 0,
+		fetch(req, srv) {
+			const { pathname } = new URL(req.url);
+			if (pathname === "/trpc/health.check") {
+				box.probes += 1;
+				return new Response(null, { status: box.stopped ? 410 : 200 });
+			}
+			box.dials += 1;
+			if (box.stopped) return new Response(null, { status: 410 });
+			if (srv.upgrade(req)) return;
+			return new Response("no", { status: 400 });
+		},
+		websocket: { message() {} },
+	});
+	return { server, box, hostUrl: `http://localhost:${server.port}` };
 }
 
 function waitFor(cond: () => boolean, timeoutMs = 4_000): Promise<void> {
@@ -77,6 +115,32 @@ describe("eventBus", () => {
 		host.push({ type: "git:changed", workspaceId: "ws-1", paths: ["a.ts"] });
 		await waitFor(() => exact.length === 1 && wildcard.length === 1);
 		expect(other.length).toBe(0);
+	});
+
+	it("delivers chat:sessions-changed to listeners for its workspace", async () => {
+		const host = makeHostServer();
+		const bus = getEventBus(host.hostUrl, () => "tok");
+		const received: Array<[string, unknown]> = [];
+		cleanups.push(
+			bus.on("chat:sessions-changed", "ws-1", (workspaceId, payload) =>
+				received.push([workspaceId, payload]),
+			),
+		);
+		cleanups.push(() => host.server.stop(true));
+
+		await waitFor(() => host.clientCount() === 1);
+		host.push({
+			type: "chat:sessions-changed",
+			workspaceId: "ws-2",
+			occurredAt: 1,
+		});
+		host.push({
+			type: "chat:sessions-changed",
+			workspaceId: "ws-1",
+			occurredAt: 2,
+		});
+		await waitFor(() => received.length === 1);
+		expect(received).toEqual([["ws-1", { occurredAt: 2 }]]);
 	});
 
 	it("shares one connection per hostUrl across handles", async () => {
@@ -155,8 +219,60 @@ describe("eventBus", () => {
 		cleanups.push(() => revived.server.stop(true));
 
 		reconnectEventBusIfDown(host.hostUrl);
-		await waitFor(() => revived.clientCount() === 1, 2_000);
-		expect(bus.getConnectionStatus().state).toBe("open");
+		// About 1.1s of the 1.3s backoff is still left here.
+		await waitFor(() => bus.getConnectionStatus().state === "open", 500);
+		expect(revived.clientCount()).toBe(1);
+	});
+
+	describe("a box behind the sandbox gate", () => {
+		function openStoppedBox(ticket: string | null) {
+			const gate = makeGateServer();
+			cleanups.push(() => gate.server.stop(true));
+			const bus = getEventBus(
+				gate.hostUrl,
+				() => "tok",
+				undefined,
+				() => ticket,
+			);
+			cleanups.push(bus.retain());
+			return { ...gate, bus };
+		}
+
+		it("stops dialing once the gate reports the box stopped", async () => {
+			const { box, bus } = openStoppedBox("ticket");
+			await waitFor(() => bus.getConnectionStatus().state === "closed");
+			expect(box.dials).toBe(1);
+			expect(box.probes).toBe(1);
+		});
+
+		it("dials again on reconnectEventBusIfDown", async () => {
+			const { box, bus, hostUrl } = openStoppedBox("ticket");
+			await waitFor(() => bus.getConnectionStatus().state === "closed");
+
+			box.stopped = false;
+			reconnectEventBusIfDown(hostUrl);
+			await waitFor(() => bus.getConnectionStatus().state === "open");
+		});
+
+		it("keeps retrying, unprobed, a host with no ticket", async () => {
+			const { box, bus } = openStoppedBox(null);
+			await waitFor(() => box.dials === 2);
+			expect(bus.getConnectionStatus().state).toBe("reconnecting");
+			expect(box.probes).toBe(0);
+		});
+	});
+
+	it("peekEventBusConnectionStatus reads a held connection and never dials one", async () => {
+		const host = makeHostServer();
+		cleanups.push(() => host.server.stop(true));
+		expect(peekEventBusConnectionStatus(host.hostUrl)).toBeUndefined();
+		await Bun.sleep(50);
+		expect(host.upgrades.length).toBe(0);
+
+		const bus = getEventBus(host.hostUrl, () => "tok");
+		cleanups.push(bus.retain());
+		await waitFor(() => bus.getConnectionStatus().state === "open");
+		expect(peekEventBusConnectionStatus(host.hostUrl)?.state).toBe("open");
 	});
 
 	it("reconnectEventBusIfDown leaves an open connection alone", async () => {
@@ -250,6 +366,32 @@ describe("eventBus", () => {
 		expect(host.clientCount()).toBe(0);
 	});
 
+	it("a handle minted before its connection was torn down binds to the live connection, not the dead one", async () => {
+		const host = makeHostServer();
+		// Minted with no hold yet — a WorkspaceHostGate's useMemo during the
+		// render that switches workspaces, while the outgoing tree still holds
+		// the connection.
+		const early = getEventBus(host.hostUrl, () => "tok");
+		const outgoing = getEventBus(host.hostUrl, () => "tok");
+		const release = outgoing.on("git:changed", "*", () => {});
+		cleanups.push(() => host.server.stop(true));
+		await waitFor(() => host.clientCount() === 1);
+
+		// The outgoing tree's cleanup runs before the incoming tree's effects
+		// and is the last hold: the connection closes and leaves the registry.
+		release();
+		await waitFor(() => host.clientCount() === 0);
+
+		// The incoming gate now takes its hold through the early handle. Bound
+		// to the dead entry, it would sit on a socket that never dials again
+		// and report "closed" for as long as it stayed mounted.
+		cleanups.push(early.retain());
+		cleanups.push(early.subscribeConnectionStatus(() => {}));
+		await waitFor(() => early.getConnectionStatus().state === "open");
+		expect(host.clientCount()).toBe(1);
+		expect(host.upgrades.length).toBe(2);
+	});
+
 	it("a git:watch the host rejects for its cap is re-sent by the next watchGit", async () => {
 		const host = makeHostServer();
 		const bus = getEventBus(host.hostUrl, () => "tok");
@@ -276,5 +418,85 @@ describe("eventBus", () => {
 
 		bus.watchGit("ws-1");
 		await waitFor(() => watchesFor("ws-1") === 2);
+	});
+
+	describe("heartbeat", () => {
+		function fastHeartbeat() {
+			cleanups.push(
+				setEventBusLivenessTiming({ pingIntervalMs: 40, pongTimeoutMs: 80 }),
+			);
+		}
+
+		it("redials a connection whose host stops answering, and reports it open again", async () => {
+			fastHeartbeat();
+			const host = makeHostServer();
+			host.liveness.answerPings = true;
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			const states: HostConnectionState[] = [];
+			cleanups.push(bus.subscribeConnectionStatus((s) => states.push(s.state)));
+			cleanups.push(() => host.server.stop(true));
+			await waitFor(() => host.clientCount() === 1 && host.liveness.pings > 1);
+
+			// The relay keeps the socket OPEN but nothing reaches the host.
+			host.liveness.answerPings = false;
+			await waitFor(() => host.upgrades.length === 2);
+			host.liveness.answerPings = true;
+			await waitFor(() => bus.getConnectionStatus().state === "open");
+
+			expect(states.filter((s) => s === "open").length).toBe(2);
+		});
+
+		it("redials a reconnect that goes silent before its first pong", async () => {
+			fastHeartbeat();
+			const host = makeHostServer();
+			host.liveness.answerPings = true;
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			cleanups.push(bus.retain());
+			cleanups.push(() => host.server.stop(true));
+			await waitFor(() => host.clientCount() === 1 && host.liveness.pings > 1);
+
+			host.liveness.answerPings = false;
+			host.dropClients();
+			await waitFor(() => host.upgrades.length === 3, 4_000);
+
+			// The timeout drops the latch, so a host that stopped answering
+			// is redialed once, not in a loop.
+			await new Promise((resolve) => setTimeout(resolve, 400));
+			expect(host.upgrades.length).toBe(3);
+		});
+
+		it("redials when the pong deadline passes, not at the next ping", async () => {
+			cleanups.push(
+				setEventBusLivenessTiming({ pingIntervalMs: 1_000, pongTimeoutMs: 50 }),
+			);
+			const host = makeHostServer();
+			host.liveness.answerPings = true;
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			cleanups.push(bus.retain());
+			cleanups.push(() => host.server.stop(true));
+			await waitFor(
+				() => host.clientCount() === 1 && host.liveness.pings === 1,
+			);
+
+			host.liveness.answerPings = false;
+			await waitFor(() => host.liveness.pings === 2, 2_000);
+			const pingedAt = Date.now();
+			await waitFor(() => host.upgrades.length === 2, 2_000);
+			expect(Date.now() - pingedAt).toBeLessThan(500);
+		});
+
+		it("never redials a host that does not answer pings", async () => {
+			fastHeartbeat();
+			const host = makeHostServer();
+			const bus = getEventBus(host.hostUrl, () => "tok");
+			cleanups.push(bus.on("git:changed", "*", () => {}));
+			cleanups.push(() => host.server.stop(true));
+			await waitFor(() => host.clientCount() === 1 && host.liveness.pings > 0);
+			// Several pong timeouts pass with the ping unanswered.
+			await new Promise((resolve) => setTimeout(resolve, 400));
+
+			expect(host.upgrades.length).toBe(1);
+			expect(bus.getConnectionStatus().state).toBe("open");
+		});
 	});
 });

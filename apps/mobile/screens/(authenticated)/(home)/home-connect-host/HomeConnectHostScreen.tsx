@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
@@ -8,7 +9,7 @@ import { ScrollView, View } from "react-native";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { Text } from "@/components/ui/text";
-import { useOrgHostsQuery } from "@/hooks/useOrgHosts";
+import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { openUrl } from "@/lib/open-url";
 import { posthog } from "@/lib/posthog";
 import { useOrganizations } from "@/screens/(authenticated)/hooks/useOrganizations";
@@ -33,9 +34,10 @@ const SETUP_DOCS_URL = `${COMPANY.DOCS_URL}/remote-access`;
  */
 export function HomeConnectHostScreen() {
 	const { t } = useLingui();
+	const appName = BRAND.NAME;
 	const router = useRouter();
 	const { isLoadingOrganizations, activeOrganization } = useOrganizations();
-	const hosts = useOrgHostsQuery();
+	const { query: hosts } = useOrgHosts();
 
 	// Only a tap of Check again shows as checking: the hosts query polls on its
 	// own, and borrowing its isFetching would blink the button every 30s.
@@ -53,7 +55,7 @@ export function HomeConnectHostScreen() {
 				logo={activeOrganization?.logo}
 				onPress={() => {
 					void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-					router.push("/(authenticated)/(home)/organizations");
+					router.push("/(authenticated)/settings");
 				}}
 			/>
 			<ScrollView
@@ -76,7 +78,7 @@ export function HomeConnectHostScreen() {
 						</Text>
 						<Text className="text-muted-foreground text-center text-base">
 							<Trans>
-								Superset Mobile runs agents on the computers you connect.
+								{appName} Mobile runs agents on the computers you connect.
 							</Trans>
 						</Text>
 					</View>
@@ -90,7 +92,7 @@ export function HomeConnectHostScreen() {
 						})}
 					>
 						<Trans>
-							Download Superset at{" "}
+							Download {appName} at{" "}
 							<Text className="text-foreground text-sm font-medium">
 								{COMPANY.DOMAIN}/download
 							</Text>

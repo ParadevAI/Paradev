@@ -1,0 +1,39 @@
+/* The highlight is sized to its bar. A viewport-fixed highlight gives every
+ * bar a compositor layer four viewports wide, and a list of them drops paint. */
+.pr-skeleton {
+	--pr-skeleton-highlight: rgb(255 255 255 / 0.64);
+	position: relative;
+	overflow: hidden;
+	background: var(--muted);
+	animation: none;
+}
+
+.pr-skeleton::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(
+		120deg,
+		transparent 20%,
+		var(--pr-skeleton-highlight),
+		transparent 80%
+	);
+	transform: translateX(-100%);
+	animation: pr-skeleton 2s infinite linear;
+}
+
+.dark .pr-skeleton {
+	--pr-skeleton-highlight: rgb(255 255 255 / 0.06);
+}
+
+@keyframes pr-skeleton {
+	to {
+		transform: translateX(100%);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.pr-skeleton::after {
+		display: none;
+	}
+}

@@ -1,15 +1,22 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
-import { COMPANY } from "@superset/shared/constants";
+import { getI18nInstance } from "@superset/i18n/server";
+import { BRAND } from "@superset/shared/brand";
+import { COMPANY, SOCIAL } from "@superset/shared/constants";
 import type { Metadata } from "next";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { localizedAlternates } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
-import { ContactForm } from "./components/ContactForm";
+import { ContactForm } from "../components/ContactForm";
+
+const statusHost = new URL(COMPANY.STATUS_URL).host;
+const trustHost = new URL(COMPANY.TRUST_URL).host;
+const githubHandle = SOCIAL.GITHUB.handle;
+const xHandle = SOCIAL.X.handle;
 
 export async function generateMetadata(): Promise<Metadata> {
 	const lang = await initServerI18n();
+	const i18n = getI18nInstance(lang);
 	return {
 		title: i18n._(
 			msg({
@@ -18,21 +25,23 @@ export async function generateMetadata(): Promise<Metadata> {
 		),
 		description: i18n._({
 			...msg({
-				message: "Get in touch with the {companyName} team.",
+				message:
+					"Contact the {companyName} team with questions, feedback, or support requests. Send a note from this page, or open a GitHub issue for bugs and ideas.",
 			}),
-			values: { companyName: COMPANY.NAME },
+			values: { companyName: BRAND.NAME },
 		}),
 		alternates: localizedAlternates(lang, "/contact"),
 	};
 }
 
 export default async function ContactPage() {
+	"use no memo";
 	await initServerI18n();
 
 	// Named locals so the paragraph extracts with `{supportEmail}` /
-	// `{foundersEmail}` instead of positional `{0}` / `{1}`.
-	const supportEmail = `support${COMPANY.EMAIL_DOMAIN}`;
-	const foundersEmail = COMPANY.FOUNDERS_EMAIL;
+	// `{teamEmail}` instead of positional `{0}` / `{1}`.
+	const supportEmail = COMPANY.SUPPORT_EMAIL;
+	const teamEmail = COMPANY.TEAM_EMAIL;
 
 	return (
 		<main className="relative min-h-screen">
@@ -54,7 +63,7 @@ export default async function ContactPage() {
 						<Trans>Contact</Trans>
 					</span>
 					<h1 className="text-3xl md:text-4xl font-medium tracking-tight text-foreground mt-4">
-						<Trans>Talk to Superset</Trans>
+						<Trans>Talk to Paradev</Trans>
 					</h1>
 					<p className="text-muted-foreground mt-3 max-w-lg">
 						<Trans>
@@ -77,19 +86,18 @@ export default async function ContactPage() {
 					</h2>
 					<p className="text-muted-foreground mt-3">
 						<Trans>
-							Superset is built by a team based in San Francisco, California.
-							For product support or account questions, email{" "}
+							Paradev is built by a team based in San Francisco, California. For
+							product support or account questions, email{" "}
 							<a className="text-foreground underline" href={COMPANY.MAIL_TO}>
 								{supportEmail}
 							</a>{" "}
 							and we&apos;ll get back to you within one business day. For
-							partnerships, press, enterprise, or anything for the founding
-							team, write to{" "}
+							partnerships, press, enterprise, or anything else, write to{" "}
 							<a
 								className="text-foreground underline"
-								href={COMPANY.FOUNDERS_MAIL_TO}
+								href={COMPANY.TEAM_MAIL_TO}
 							>
-								{foundersEmail}
+								{teamEmail}
 							</a>
 							.
 						</Trans>
@@ -102,7 +110,7 @@ export default async function ContactPage() {
 								className="text-foreground underline"
 								href={COMPANY.REPORT_ISSUE_URL}
 							>
-								github.com/superset-sh/superset
+								{githubHandle}
 							</a>
 							. Our community lives on{" "}
 							<a
@@ -113,7 +121,7 @@ export default async function ContactPage() {
 							</a>
 							, and we post updates on{" "}
 							<a className="text-foreground underline" href={COMPANY.X_URL}>
-								X (@superset_sh)
+								X ({xHandle})
 							</a>{" "}
 							and{" "}
 							<a
@@ -132,11 +140,11 @@ export default async function ContactPage() {
 								className="text-foreground underline"
 								href={COMPANY.STATUS_URL}
 							>
-								status.superset.sh
+								{statusHost}
 							</a>
 							, and security and compliance documentation at{" "}
 							<a className="text-foreground underline" href={COMPANY.TRUST_URL}>
-								trust.superset.sh
+								{trustHost}
 							</a>
 							.
 						</Trans>

@@ -1,10 +1,19 @@
 import * as Sentry from "@sentry/cloudflare";
+import { withOwnDomainTwins } from "@superset/shared/own-domains";
 import { PAGE_COMMENTS_RUNTIME_SOURCE } from "@superset/shared/page-comments-runtime";
+import { PAGE_STORAGE_RUNTIME_SOURCE } from "@superset/shared/page-storage-runtime";
+import { PAGE_TOOLS_RUNTIME_SOURCE } from "@superset/shared/page-tools-runtime";
 import {
+	contentRevision,
+	documentEtag,
 	FILE_CONTENT_SECURITY_POLICY,
 	fileOriginalKey,
 	fileResponsePolicy,
+	injectHeadScriptTag,
 	injectScriptTag,
+	injectStyleTag,
+	isRuntimeScriptPath,
+	PAGE_THEME_CSS,
 	type PageManifest,
 	type PageTicketClaims,
 	pageAssetResponsePolicy,
@@ -13,10 +22,13 @@ import {
 	pageManifestKey,
 	pageThumbnailKey,
 	parsePageManifest,
+	publiclyReadable,
 	RUNTIME_SCRIPT_PATH,
 	servedVersionOf,
+	storageScriptPath,
 	THUMBNAIL_FILENAME,
 	TICKET_QUERY_PARAM,
+	toolsScriptPath,
 	verifyFileTicket,
 	verifyPageTicket,
 } from "@superset/shared/usercontent";
@@ -27,7 +39,62 @@ type AppContext = { Bindings: UsercontentEnv };
 
 const app = new Hono<AppContext>();
 
-const IMMUTABLE = "public, max-age=31536000, immutable";
+const PUBLIC_REVOCABLE = "public, max-age=300";
+
+/**
+ * How long a reader may keep what a ticket fetched: never past the ticket
+ * itself, and never more than a day. The document, its thumbnail and its
+ * assets all answer this the same way, so revoking access is bounded by
+ * ticket life rather than by which of the three was asked for.
+ */
+function ticketSeconds(claims: PageTicketClaims): number {
+	return Math.max(
+		0,
+		Math.min(claims.exp - Math.floor(Date.now() / 1000), 86400),
+	);
+}
+
+/**
+ * The colo cache holding a version's rendered document. Keyed by storage key
+ * and render revision: the stored bytes never change, but what gets injected
+ * into them does. Internal: nothing routes to this host.
+ */
+function documentCacheKey(storageKey: string): Request {
+	return new Request(
+		`https://document.usercontent.internal/${RENDER_REVISION}/${storageKey}`,
+	);
+}
+
+const CACHED_DOCUMENT_TTL_SECONDS = 24 * 60 * 60;
+
+function weakTag(value: string): string {
+	return value.startsWith("W/") ? value.slice(2) : value;
+}
+
+/** RFC 9110: `*`, comma-separated lists, weak comparison. */
+function ifNoneMatchSatisfied(
+	header: string | undefined,
+	etag: string,
+): boolean {
+	if (!header) return false;
+	const value = header.trim();
+	if (value === "*") return true;
+	const target = weakTag(etag);
+	return value
+		.split(",")
+		.some((candidate) => weakTag(candidate.trim()) === target);
+}
+
+const STORAGE_SCRIPT_REVISION_PATH = storageScriptPath(
+	PAGE_STORAGE_RUNTIME_SOURCE,
+);
+
+const TOOLS_SCRIPT_REVISION_PATH = toolsScriptPath(PAGE_TOOLS_RUNTIME_SOURCE);
+
+/** A deploy that moves either has to miss the cache, not serve stale styling. */
+const RENDER_REVISION = contentRevision(
+	`${RUNTIME_SCRIPT_PATH}\u0000${STORAGE_SCRIPT_REVISION_PATH}\u0000${TOOLS_SCRIPT_REVISION_PATH}\u0000${PAGE_THEME_CSS}`,
+);
 
 function baseHost(c: Context<AppContext>): string {
 	return new URL(c.env.USERCONTENT_URL).host;
@@ -69,15 +136,17 @@ function requestedVersion(c: Context<AppContext>): number | null | undefined {
 }
 
 /**
- * A public page is open. Anything narrower needs the ticket the API minted
- * for it — for this page, and if the ticket names a version, for this one.
+ * A public page is open at the version its link resolves to. Anything
+ * narrower — including the other versions of that same public page — needs
+ * the ticket the API minted for it, for this page, and if the ticket names a
+ * version, for this one.
  */
 async function authorized(
 	c: Context<AppContext>,
 	manifest: PageManifest,
 	version: number,
 ): Promise<PageTicketClaims | "public" | null> {
-	if (manifest.visibility === "everyone") return "public";
+	if (publiclyReadable(manifest, version)) return "public";
 	const ticket = requestTicket(c);
 	if (!ticket) return null;
 	const claims = await verifyPageTicket(
@@ -114,41 +183,102 @@ async function servePage(c: Context<AppContext>): Promise<Response> {
 	const entry = manifest.versions[String(version)];
 	if (!entry) return notFound();
 
-	if (!(await authorized(c, manifest, version))) {
-		return signInRedirect(c, manifest.slug);
+	const auth = await authorized(c, manifest, version);
+	if (!auth) return signInRedirect(c, manifest.slug);
+
+	// A pinned ticketed version is an immutable snapshot, so it caches like the
+	// assets beside it. The served alias moves when a new version is published,
+	// so it has to revalidate — the ETag is what makes that cost a set of
+	// headers rather than the whole document again.
+	const pinned = requested !== null;
+	const cacheControl =
+		auth === "public"
+			? pinned
+				? PUBLIC_REVOCABLE
+				: "no-cache"
+			: pinned
+				? `private, max-age=${ticketSeconds(auth)}, immutable`
+				: "private, no-cache";
+	const policy = pageContentSecurityPolicy(
+		withOwnDomainTwins(c.env.FRAME_ANCESTORS.split(/\s+/)),
+		new URL(c.env.REALTIME_URL).origin,
+	);
+	// The policy and render revision are in the tag because a 304 has no
+	// other way to refresh them.
+	const etag = documentEtag(version, policy, RENDER_REVISION);
+	if (ifNoneMatchSatisfied(c.req.header("if-none-match"), etag)) {
+		return new Response(null, {
+			status: 304,
+			headers: { ETag: etag, "Cache-Control": cacheControl },
+		});
+	}
+
+	const headersFor = (contentType: string): Headers =>
+		new Headers({
+			"Content-Type": contentType.startsWith("text/html")
+				? "text/html; charset=utf-8"
+				: contentType,
+			// Each page is its own origin; ask for an origin-keyed agent cluster
+			// so sibling pages never share a renderer process while the PSL entry
+			// propagates.
+			"Origin-Agent-Cluster": "?1",
+			"Superset-Storage-Key": entry.key,
+			"Content-Security-Policy": policy,
+			"X-Content-Type-Options": "nosniff",
+			"Referrer-Policy": "no-referrer",
+			"X-Robots-Tag": "noindex, nofollow",
+			ETag: etag,
+			"Cache-Control": cacheControl,
+		});
+
+	// Read after authorization against a manifest loaded this request, so it
+	// widens nothing: a page that lost its manifest 404s before reaching here.
+	const cacheKey = documentCacheKey(entry.key);
+	const cached = entry.contentType.startsWith("text/html")
+		? // An optimization, never a dependency: fall through to R2 on failure.
+			await caches.default.match(cacheKey).catch((error: unknown) => {
+				Sentry.captureException(error);
+				return undefined;
+			})
+		: undefined;
+	if (cached) {
+		return new Response(cached.body, { headers: headersFor("text/html") });
 	}
 
 	const object = await c.env.PRIVATE.get(entry.key);
 	if (!object) return notFound();
 
 	const contentType = object.httpMetadata?.contentType ?? entry.contentType;
-	const isHtml = contentType.startsWith("text/html");
-	const ticketed = manifest.visibility !== "everyone";
-	const headers = new Headers({
-		"Content-Type": isHtml ? "text/html; charset=utf-8" : contentType,
-		// Each page is its own origin; ask for an origin-keyed agent cluster
-		// so sibling pages never share a renderer process while the PSL entry
-		// propagates.
-		"Origin-Agent-Cluster": "?1",
-		"Superset-Storage-Key": entry.key,
-		"Content-Security-Policy": pageContentSecurityPolicy(
-			c.env.FRAME_ANCESTORS.split(/\s+/).filter(Boolean),
-		),
-		"X-Content-Type-Options": "nosniff",
-		"Referrer-Policy": "no-referrer",
-		"X-Robots-Tag": "noindex, nofollow",
-		"Cache-Control": ticketed
-			? "private, no-store"
-			: requested === null
-				? "no-cache"
-				: IMMUTABLE,
-	});
+	if (!contentType.startsWith("text/html")) {
+		return new Response(object.body, { headers: headersFor(contentType) });
+	}
 
-	if (!isHtml) return new Response(object.body, { headers });
-	return new Response(
-		injectScriptTag(await object.text(), RUNTIME_SCRIPT_PATH),
-		{ headers },
+	const html = injectHeadScriptTag(
+		injectHeadScriptTag(
+			injectStyleTag(
+				injectScriptTag(await object.text(), RUNTIME_SCRIPT_PATH),
+				PAGE_THEME_CSS,
+			),
+			TOOLS_SCRIPT_REVISION_PATH,
+		),
+		STORAGE_SCRIPT_REVISION_PATH,
 	);
+	c.executionCtx.waitUntil(
+		caches.default
+			.put(
+				cacheKey,
+				new Response(html, {
+					headers: {
+						"Content-Type": "text/html; charset=utf-8",
+						"Cache-Control": `public, max-age=${CACHED_DOCUMENT_TTL_SECONDS}`,
+					},
+				}),
+			)
+			.catch((error: unknown) => {
+				Sentry.captureException(error);
+			}),
+	);
+	return new Response(html, { headers: headersFor(contentType) });
 }
 
 async function serveThumbnail(c: Context<AppContext>): Promise<Response> {
@@ -165,17 +295,14 @@ async function serveThumbnail(c: Context<AppContext>): Promise<Response> {
 	// A restricted thumbnail may live in the browser cache only as long as
 	// the ticket that fetched it: after a visibility flip, stale copies age
 	// out with the ticket instead of surviving another day.
-	const remaining =
-		auth === "public"
-			? null
-			: Math.max(0, Math.min(auth.exp - Math.floor(Date.now() / 1000), 86400));
+	const remaining = auth === "public" ? null : ticketSeconds(auth);
 	return new Response(object.body, {
 		headers: {
 			"Content-Type": "image/jpeg",
 			"Superset-Storage-Key": key,
 			"X-Content-Type-Options": "nosniff",
 			"Cache-Control":
-				remaining === null ? IMMUTABLE : `private, max-age=${remaining}`,
+				remaining === null ? PUBLIC_REVOCABLE : `private, max-age=${remaining}`,
 		},
 	});
 }
@@ -320,15 +447,12 @@ async function serveAsset(c: Context<AppContext>): Promise<Response> {
 	const auth = await authorized(c, manifest, version);
 	if (!auth) return signInRedirect(c, manifest.slug);
 
-	// Assets cache like the document's thumbnail: public versions immutably,
+	// Assets cache like the document's thumbnail: public versions briefly,
 	// ticketed ones only until the ticket that fetched them expires.
 	const cacheControl =
 		auth === "public"
-			? IMMUTABLE
-			: `private, max-age=${Math.max(
-					0,
-					Math.min(auth.exp - Math.floor(Date.now() / 1000), 86400),
-				)}, immutable`;
+			? PUBLIC_REVOCABLE
+			: `private, max-age=${ticketSeconds(auth)}, immutable`;
 	const isHtml = asset.contentType.startsWith("text/html");
 	// Everything that is not the page's own document gets a policy of its own:
 	// without one an SVG navigated to directly ran as a top-level document with
@@ -355,7 +479,8 @@ async function serveAsset(c: Context<AppContext>): Promise<Response> {
 		headers.set(
 			"Content-Security-Policy",
 			pageContentSecurityPolicy(
-				c.env.FRAME_ANCESTORS.split(/\s+/).filter(Boolean),
+				withOwnDomainTwins(c.env.FRAME_ANCESTORS.split(/\s+/)),
+				new URL(c.env.REALTIME_URL).origin,
 			),
 		);
 		headers.set("Origin-Agent-Cluster", "?1");
@@ -419,12 +544,24 @@ app.use("*", async (c, next) => {
 	return c.redirect(c.env.APP_URL, 302);
 });
 
+const SCRIPT_HEADERS = {
+	"Content-Type": "text/javascript; charset=utf-8",
+	"Cache-Control": "public, max-age=300",
+} as const;
+
 app.get(RUNTIME_SCRIPT_PATH, (c) =>
-	c.body(PAGE_COMMENTS_RUNTIME_SOURCE, 200, {
-		"Content-Type": "text/javascript; charset=utf-8",
-		"Cache-Control": "public, max-age=300",
-	}),
+	c.body(PAGE_COMMENTS_RUNTIME_SOURCE, 200, SCRIPT_HEADERS),
 );
+
+app.get("/_superset/:script", async (c, next) => {
+	if (isRuntimeScriptPath(c.req.path, "storage")) {
+		return c.body(PAGE_STORAGE_RUNTIME_SOURCE, 200, SCRIPT_HEADERS);
+	}
+	if (isRuntimeScriptPath(c.req.path, "tools")) {
+		return c.body(PAGE_TOOLS_RUNTIME_SOURCE, 200, SCRIPT_HEADERS);
+	}
+	await next();
+});
 
 // Relative references resolve against the directory the document was
 // served from, so slashless forms redirect — never a second address — and a
@@ -457,7 +594,6 @@ app.notFound(() => notFound());
 // Exceptions only; no-op until SENTRY_DSN is set.
 const sentryOptions = (env: UsercontentEnv): Sentry.CloudflareOptions => ({
 	dsn: env.SENTRY_DSN,
-	tracesSampleRate: 0,
 	sendDefaultPii: false,
 	integrations: (defaults) =>
 		defaults.filter((integration) => integration.name !== "Console"),

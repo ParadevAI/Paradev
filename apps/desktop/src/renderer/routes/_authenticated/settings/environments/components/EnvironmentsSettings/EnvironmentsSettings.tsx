@@ -1,17 +1,9 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { Button } from "@superset/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@superset/ui/dialog";
-import { Input } from "@superset/ui/input";
-import { Label } from "@superset/ui/label";
 import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import {
 	HiOutlineArchiveBox,
@@ -20,12 +12,14 @@ import {
 } from "react-icons/hi2";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { ArchiveEnvironmentDialog } from "renderer/routes/_authenticated/components/ArchiveEnvironmentDialog";
+import { CreateEnvironmentFlow } from "renderer/routes/_authenticated/components/CreateEnvironmentFlow";
+import { useSetSettingsSearchQuery } from "renderer/stores/settings-state";
 import {
 	isItemVisible,
 	SETTING_ITEM_ID,
 	type SettingItemId,
 } from "../../../utils/settings-search";
-import { EnvironmentSecrets } from "./components/EnvironmentSecrets";
 
 interface EnvironmentsSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -37,9 +31,13 @@ export function EnvironmentsSettings({
 	const { t } = useLingui();
 	const organizationId = useActiveOrganizationId();
 	const utils = cloudTrpc.useUtils();
-	const [showCreate, setShowCreate] = useState(false);
-	const [name, setName] = useState("");
-	const [selectedId, setSelectedId] = useState<string | null>(null);
+	const navigate = useNavigate();
+	const setSearchQuery = useSetSettingsSearchQuery();
+	const [isCreating, setIsCreating] = useState(false);
+	const [archiving, setArchiving] = useState<{
+		id: string;
+		name: string;
+	} | null>(null);
 	const showList = isItemVisible(
 		SETTING_ITEM_ID.ENVIRONMENTS_LIST,
 		visibleItems,
@@ -59,43 +57,27 @@ export function EnvironmentsSettings({
 		{ enabled: Boolean(organizationId) },
 	);
 
-	const create = cloudTrpc.environment.create.useMutation({
-		onSuccess: async () => {
-			await utils.environment.list.invalidate();
-			setShowCreate(false);
-			setName("");
-			toast.success(
-				t({
-					message: "Environment created",
-				}),
-			);
-		},
-		onError: (error) => toast.error(errorMessage(error)),
-	});
+	const { data: usage } = cloudTrpc.billing.environmentUsage.useQuery();
+	const atLimit = usage?.limit != null && usage.used >= usage.limit;
+	const used = usage?.used ?? 0;
+	const limit = usage?.limit ?? 0;
 
 	const archive = cloudTrpc.environment.archive.useMutation({
 		onSuccess: async () => {
-			await utils.environment.list.invalidate();
-			setSelectedId(null);
+			await Promise.all([
+				utils.environment.list.invalidate(),
+				utils.billing.environmentUsage.invalidate(),
+			]);
 		},
 		onError: (error) => toast.error(errorMessage(error)),
 	});
-
-	if (selectedId) {
-		return (
-			<EnvironmentSecrets
-				environmentId={selectedId}
-				onBack={() => setSelectedId(null)}
-			/>
-		);
-	}
 
 	if (!showList && !showSecrets) return null;
 
 	return (
 		<div className="p-6 max-w-4xl w-full">
-			<div className="mb-8 flex items-center justify-between gap-6">
-				<div>
+			<div className="mb-8 flex flex-wrap items-center justify-between gap-6">
+				<div className="min-w-0 flex-1 basis-64">
 					<h2 className="text-xl font-semibold">
 						<Trans>Environments</Trans>
 					</h2>
@@ -106,10 +88,36 @@ export function EnvironmentsSettings({
 						</Trans>
 					</p>
 				</div>
-				<Button onClick={() => setShowCreate(true)} size="sm">
-					<HiOutlinePlus className="h-4 w-4" />
-					<Trans>New environment</Trans>
-				</Button>
+				<div className="flex min-w-0 items-center gap-3">
+					{usage?.limit === 0 ? (
+						<span className="text-xs text-muted-foreground">
+							<Trans>Your plan does not include cloud environments.</Trans>{" "}
+							<Link
+								to="/settings/billing"
+								onClick={() => setSearchQuery("")}
+								className="font-medium text-foreground underline underline-offset-4"
+							>
+								<Trans>Upgrade</Trans>
+							</Link>
+						</span>
+					) : (
+						usage?.limit != null && (
+							<span className="text-xs text-muted-foreground">
+								<Trans>
+									{used} of {limit} environments
+								</Trans>
+							</span>
+						)
+					)}
+					<Button
+						onClick={() => setIsCreating(true)}
+						size="sm"
+						disabled={atLimit}
+					>
+						<HiOutlinePlus className="h-4 w-4" />
+						<Trans>New environment</Trans>
+					</Button>
+				</div>
 			</div>
 
 			{isError ? (
@@ -137,27 +145,46 @@ export function EnvironmentsSettings({
 						>
 							<button
 								className="flex items-center gap-3 min-w-0 flex-1 text-left"
-								onClick={() => setSelectedId(environment.id)}
+								onClick={() =>
+									navigate({
+										to: "/settings/environments/$environmentId",
+										params: { environmentId: environment.id },
+									})
+								}
 								type="button"
 							>
 								<HiOutlineCube className="h-4 w-4 shrink-0 text-muted-foreground" />
 								<div className="min-w-0">
-									<div className="text-sm font-medium truncate">
-										{environment.name}
+									<div className="flex min-w-0 items-baseline gap-2 text-sm font-medium">
+										<span className="truncate">{environment.name}</span>
+										{environment.scope === "personal" && (
+											<span className="shrink-0 text-xs font-normal text-muted-foreground">
+												<Trans>Personal</Trans>
+											</span>
+										)}
 									</div>
 									<div className="text-xs text-muted-foreground mt-0.5 font-mono truncate">
-										{environment.sourceRef}
+										{(environment.repositories ?? []).length > 0
+											? (environment.repositories ?? [])
+													.map((repo) => repo.fullName)
+													.join(", ")
+											: environment.sourceRef}
 									</div>
 								</div>
 							</button>
-							<Button
-								className="h-8 w-8 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
-								onClick={() => archive.mutate({ id: environment.id })}
-								size="icon"
-								variant="ghost"
-							>
-								<HiOutlineArchiveBox className="h-4 w-4" />
-							</Button>
+							<div className="flex items-center opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+								<Button
+									aria-label={t({ message: "Archive environment" })}
+									className="h-8 w-8 text-muted-foreground hover:text-destructive"
+									onClick={() =>
+										setArchiving({ id: environment.id, name: environment.name })
+									}
+									size="icon"
+									variant="ghost"
+								>
+									<HiOutlineArchiveBox className="h-4 w-4" />
+								</Button>
+							</div>
 						</div>
 					))}
 				</div>
@@ -170,44 +197,23 @@ export function EnvironmentsSettings({
 				</div>
 			)}
 
-			<Dialog onOpenChange={setShowCreate} open={showCreate}>
-				<DialogContent>
-					<DialogHeader>
-						<DialogTitle>
-							<Trans>New environment</Trans>
-						</DialogTitle>
-					</DialogHeader>
-					<div className="flex flex-col gap-4">
-						<div className="flex flex-col gap-2">
-							<Label htmlFor="environment-name">
-								<Trans>Name</Trans>
-							</Label>
-							<Input
-								id="environment-name"
-								onChange={(event) => setName(event.target.value)}
-								placeholder={t({
-									message: "monorepo-warm",
-								})}
-								value={name}
-							/>
-						</div>
-					</div>
-					<DialogFooter>
-						<Button onClick={() => setShowCreate(false)} variant="outline">
-							<Trans>Cancel</Trans>
-						</Button>
-						<Button
-							disabled={!name.trim() || !organizationId}
-							onClick={() => {
-								if (!organizationId) return;
-								create.mutate({ organizationId, name: name.trim() });
-							}}
-						>
-							<Trans>Create</Trans>
-						</Button>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
+			<ArchiveEnvironmentDialog
+				environmentName={archiving?.name ?? null}
+				onConfirm={() => {
+					if (archiving) archive.mutate({ id: archiving.id });
+				}}
+				onOpenChange={(open) => {
+					if (!open) setArchiving(null);
+				}}
+			/>
+
+			{organizationId && (
+				<CreateEnvironmentFlow
+					onOpenChange={setIsCreating}
+					open={isCreating}
+					organizationId={organizationId}
+				/>
+			)}
 		</div>
 	);
 }

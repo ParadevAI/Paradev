@@ -37,7 +37,7 @@ if [ ! -x /opt/superset/bin/superset-host ] || [ "$INSTALLED" != "$SUPERSET_VERS
   rm -rf /opt/superset.new
   mkdir -p /opt/superset.new
   curl -fsSL -o /tmp/superset.tar.gz \
-    "https://github.com/superset-sh/superset/releases/download/cli-v${SUPERSET_VERSION}/superset-linux-x64.tar.gz"
+    "https://github.com/paradevai/paradev/releases/download/cli-v${SUPERSET_VERSION}/superset-linux-x64.tar.gz"
   tar -xzf /tmp/superset.tar.gz -C /opt/superset.new
   rm -f /tmp/superset.tar.gz
   echo "$SUPERSET_VERSION" > /opt/superset.new/.superset-version
@@ -63,19 +63,43 @@ if [ ! -x /usr/local/bin/gh ]; then
   rm -rf /tmp/gh.tar.gz "/tmp/gh_${GH_VERSION}_linux_amd64"
 fi
 
-# Demo repositories the reviewer browses. Real git repos with no remote.
+# Demo repositories the reviewer browses.
+#
+# acme is a CLONE of the public paradevai/acme-demo, and that matters: its open
+# PR #1 is what puts the pull-request chip on a workspace, and the chip is the
+# only route to the diff the store listing promises. A `git init` here instead of
+# a clone leaves no origin, no refs/remotes/origin/HEAD, and therefore no diff
+# base and no PR — which is exactly what happened once.
+#
+# The guard is on the remote URL, not on .git: a host provisioned by the earlier
+# version already has /demo/acme-ios/.git from a `git init`, and a presence check
+# would leave that fabricated repo in place forever — no origin, no PR, exactly
+# the state this replaced.
 mkdir -p /demo
-if [ ! -d /demo/acme/.git ]; then
-  git config --global user.email "appreview@superset.sh"
-  git config --global user.name "Superset"
-  git config --global init.defaultBranch main
-  for repo in /demo/*; do
-    [ -d "$repo" ] || continue
-    git -C "$repo" init -q
-    git -C "$repo" add -A
-    git -C "$repo" commit -qm "Initial commit"
-  done
-fi
+clone_demo() {
+  DIR="$1"
+  URL="$2"
+  if [ "$(git -C "$DIR" remote get-url origin 2>/dev/null)" = "$URL" ]; then
+    git -C "$DIR" fetch -q origin
+    return
+  fi
+  rm -rf "$DIR"
+  git clone -q "$URL" "$DIR"
+}
+
+# The resident Claude session recreates .local/ in its worktree forever, and an
+# untracked directory counts toward the home row's diff stat — the row read
+# +27 −2 against a pull request that says +26 −2. Excluding it locally keeps the
+# demo repositories themselves untouched.
+exclude_agent_residue() {
+  grep -qx '.local/' "$1/.git/info/exclude" 2>/dev/null || printf '.local/\n' >> "$1/.git/info/exclude"
+}
+clone_demo /demo/acme https://github.com/paradevai/acme-demo.git
+clone_demo /demo/acme-ios https://github.com/paradevai/acme-ios-demo.git
+exclude_agent_residue /demo/acme
+exclude_agent_residue /demo/acme-ios
+git config --global user.email "appreview@superset.sh"
+git config --global user.name "Superset"
 
 install -m0755 /opt/review-host/run.sh /opt/review-host/run.sh 2>/dev/null || true
 
@@ -101,10 +125,16 @@ Wants=network-online.target
 [Service]
 Type=exec
 Environment=REVIEW_ORG_ID=${REVIEW_ORG_ID}
+# GH_TOKEN for the host's octokit — ctx.github() throws NO_GITHUB_TOKEN without
+# one, so the pull-request chip stays empty even on a public repo. Kept in a
+# 0600 file rather than inline: unit files are world-readable. Optional (-) so a
+# box without it still boots.
+EnvironmentFile=-/etc/superset-review-host.env
 ExecStart=/opt/review-host/run.sh
 BindReadOnlyPaths=/opt/review-host/machine-id:/etc/machine-id
 Restart=always
 RestartSec=5
+KillMode=process
 
 [Install]
 WantedBy=multi-user.target
@@ -129,7 +159,7 @@ UNIT
 
 cat > /etc/systemd/system/superset-review-update.service <<UNIT
 [Unit]
-Description=Bring the review host up to the latest release (backstop; the release trigger is primary)
+Description=Bring the review host up to the latest release
 After=network-online.target
 Wants=network-online.target
 
@@ -140,14 +170,17 @@ UNIT
 
 cat > /etc/systemd/system/superset-review-update.timer <<UNIT
 [Unit]
-Description=Backstop check that the review host is on the current release
+Description=Keep the review host on the current release
 
 [Timer]
-# Every 6h. The primary path is the release trigger, which fires the moment a
-# release is published; this is what catches a missed or failed webhook, and a
-# box that came back from a reboot behind.
-OnCalendar=*-*-* 00/6:00:00
-RandomizedDelaySec=15m
+# Every 30m. This is the only thing that updates the box: a release-published
+# automation cannot reach it (see README, "Staying current"). At 6h the window
+# where the box ran a release behind was wide enough to hit by accident — it did
+# on 2026-09-09, when the timer ran 40 minutes before 1.28.0 was published.
+# update.sh only acts on a version change, so the extra runs cost one GitHub API
+# call each.
+OnCalendar=*:0/30
+RandomizedDelaySec=5m
 Persistent=true
 
 [Install]

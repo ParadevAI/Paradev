@@ -5,11 +5,12 @@ import {
 import { useCallback, useEffect, useMemo } from "react";
 import { useWorkspaceEvent } from "../useWorkspaceEvent";
 import { createTrailingRefreshScheduler } from "./createTrailingRefreshScheduler";
+import { invalidateGitQueries } from "./invalidateGitQueries";
 
 const GIT_STATUS_STALE_TIME_MS = 5_000;
 // Status snapshots scale with changed-file count, so keep revisits warm without
 // retaining large inactive workspaces for the global 30-minute default.
-export const GIT_STATUS_GC_TIME_MS = 10 * 60_000;
+const GIT_STATUS_GC_TIME_MS = 10 * 60_000;
 
 /**
  * Fetches workspace git status and keeps it live against server events.
@@ -65,17 +66,7 @@ export function useGitStatus(workspaceId: string, enabled = true) {
 	const invalidate = useCallback(
 		(payload?: GitChangedPayload) => {
 			void refreshScheduler.request();
-			if (payload?.paths && payload.paths.length > 0) {
-				for (const path of payload.paths) {
-					void utils.git.getDiff.invalidate({ workspaceId, path });
-				}
-			} else {
-				void utils.git.getDiff.invalidate({ workspaceId });
-				// Current branch may have changed (external checkout), and
-				// branch.<name>.base is per-branch — drop the cache so the next read
-				// picks up the new branch's base.
-				void utils.git.getBaseBranch.invalidate({ workspaceId });
-			}
+			invalidateGitQueries(utils.git, workspaceId, payload);
 		},
 		[refreshScheduler, utils, workspaceId],
 	);

@@ -1,30 +1,54 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { basename, join } from "node:path";
+import { MAX_BACKFILL_DAYS } from "@superset/trpc/leaderboard-periods";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { projects, workspaces } from "../../../db/schema";
+import { WorkerPoolUnavailableError } from "../../../workers/host-worker-pool";
 import {
 	leaderboardPayloadTask,
 	usageHistoryTask,
 } from "../../../workers/tasks/usage";
+import { getUsageWorkerPool } from "../../../workers/usage-worker-pool";
+import { WORKER_CRASH_ERROR_NAME } from "../../../workers/WorkerTaskRunner";
 import { protectedProcedure, queryProcedure, router } from "../../index";
-import { offLoop } from "../../off-loop";
+import {
+	createOffLoop,
+	type OffLoopArgs,
+	type OffLoopSpec,
+} from "../../off-loop";
+import { makeLocalDefault } from "../agent-router/route-state";
 import {
 	provisionClaudeAccount,
 	provisionCodexAccount,
 } from "./account-provisioning";
 import { fetchAgyAccounts } from "./agy-quota";
-import { fetchClaudeAccounts, readDefaultLoginEmail } from "./claude";
+import {
+	fetchClaudeAccounts,
+	readClaudeLoginFingerprint,
+	readClaudeLoginState,
+	readDefaultLoginEmail,
+} from "./claude";
 import { fetchCodexAccounts } from "./codex";
 import {
 	getDefaultAccountSelections,
 	setDefaultAccountSelection,
 } from "./default-account";
 import { fetchGrokAccounts } from "./grok-quota";
-import { countAgentPrsByDay } from "./history/agent-prs";
+import {
+	leaderboardPayloadRunOptions,
+	leaderboardPayloadTaskInput,
+} from "./leaderboard-payload";
+import { fetchOpencodeAccounts } from "./opencode-quota";
 import { removeClaudeProfile, removeCodexHome } from "./profile-remove";
-import { discoverClaudeProfiles, discoverCodexHomes } from "./profiles";
+import {
+	discoverClaudeProfiles,
+	discoverCodexHomes,
+	readCodexProfileKind,
+} from "./profiles";
+import { validateSessionAccount } from "./session-account/session-account";
 import type { UsageAccount } from "./types";
 
 /**
@@ -46,6 +70,7 @@ function loadAccounts(): Promise<UsageAccount[]> {
 		fetchCodexAccounts(),
 		fetchGrokAccounts(),
 		fetchAgyAccounts(),
+		fetchOpencodeAccounts(),
 	]).then((groups) => groups.flat());
 }
 
@@ -67,7 +92,70 @@ function getQuota(forceRefresh: boolean): Promise<UsageAccount[]> {
 	return promise;
 }
 
+const offUsageWorker = createOffLoop(getUsageWorkerPool);
+
+/** offLoop on the usage worker. A crashed worker and a paused pool reach the
+ * client as a retryable TIMEOUT; the pool reports crashes to Sentry itself. */
+function usageOffLoop<TInput, TTaskInput, TResult>(
+	spec: OffLoopSpec<TInput, TTaskInput, TResult>,
+) {
+	const resolve = offUsageWorker(spec);
+	return async (args: OffLoopArgs<TInput>): Promise<TResult> => {
+		try {
+			return await resolve(args);
+		} catch (error) {
+			if (!(error instanceof Error)) throw error;
+			// A missing bundle stays an internal error, so Sentry reports it.
+			if (
+				(error instanceof WorkerPoolUnavailableError &&
+					error.reason === "paused") ||
+				error.name === WORKER_CRASH_ERROR_NAME
+			) {
+				throw new TRPCError({
+					code: "TIMEOUT",
+					message: "Usage history is paused after a failed scan.",
+					cause: error,
+				});
+			}
+			throw error;
+		}
+	};
+}
+
+export const leaderboardPayloadInput = z.object({
+	days: z.number().int().min(1).max(MAX_BACKFILL_DAYS),
+});
+
 export const usageRouter = router({
+	sessionAccount: queryProcedure
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				terminalId: z.string(),
+				startedAt: z.number(),
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			const binding = ctx.terminalAgentStore
+				.listByWorkspace(input.workspaceId)
+				.find(
+					(b) =>
+						b.terminalId === input.terminalId &&
+						b.startedAt === input.startedAt,
+				);
+			const snapshot = binding?.account;
+			if (!snapshot || !(await validateSessionAccount(snapshot))) return null;
+			return {
+				agent: snapshot.agent,
+				selection: snapshot.selection,
+				credentialKind: snapshot.credentialKind,
+				email: snapshot.email,
+				source:
+					snapshot.identity === "api-env"
+						? ("environment" as const)
+						: ("profile" as const),
+			};
+		}),
 	quota: queryProcedure
 		.meta({ timeoutMs: 15_000 })
 		.input(z.object({ forceRefresh: z.boolean().optional() }).optional())
@@ -91,15 +179,17 @@ export const usageRouter = router({
 	 * Local-only login discovery (no provider network calls), safe to poll
 	 * while an add-account or switch-sign-in flow is pending in a terminal.
 	 * The default-slot fields let the UI notice a `/login` that re-signed the
-	 * system-default login (Claude by state-file email; Codex by auth.json
-	 * fingerprint, since its email is only knowable via the network).
+	 * system-default login by its credential fingerprint, including re-login
+	 * to the same account.
 	 */
 	logins: queryProcedure.query(async () => {
-		const [profiles, codexHomes, claudeDefaultEmail] = await Promise.all([
-			discoverClaudeProfiles(),
-			discoverCodexHomes(),
-			readDefaultLoginEmail(),
-		]);
+		const [profiles, codexHomes, claudeDefaultEmail, claudeDefaultLogin] =
+			await Promise.all([
+				discoverClaudeProfiles(),
+				discoverCodexHomes(),
+				readDefaultLoginEmail(),
+				readClaudeLoginState(null),
+			]);
 		// auth.json fingerprints let the UI notice a re-login on any Codex home
 		// (its email is only knowable via the network). The first home is the
 		// system default.
@@ -108,7 +198,10 @@ export const usageRouter = router({
 				// An API-billed home's auth.json holds the raw key and is never
 				// opened; its marker mtime is the fingerprint instead.
 				let fingerprint = loginFingerprint;
-				if (credentialKind === "subscription") {
+				if (
+					credentialKind === "subscription" &&
+					(await readCodexProfileKind(home))?.credentialKind === "subscription"
+				) {
 					try {
 						fingerprint = createHash("sha256")
 							.update(await readFile(join(home, "auth.json")))
@@ -121,12 +214,20 @@ export const usageRouter = router({
 			}),
 		);
 		return {
-			claude: profiles.map((profile) => ({
-				configDir: profile.configDir,
-				email: profile.email,
-				credentialKind: profile.credentialKind,
-				fingerprint: profile.loginFingerprint,
-			})),
+			homeDir: homedir(),
+			claudeDefaultFingerprint: claudeDefaultLogin.fingerprint,
+			claudeDefaultSignedIn: claudeDefaultLogin.signedIn,
+			claude: await Promise.all(
+				profiles.map(async (profile) => ({
+					configDir: profile.configDir,
+					email: profile.email,
+					credentialKind: profile.credentialKind,
+					fingerprint:
+						profile.credentialKind === "api_key"
+							? profile.loginFingerprint
+							: await readClaudeLoginFingerprint(profile.configDir),
+				})),
+			),
 			codex,
 			claudeDefaultEmail,
 		};
@@ -161,6 +262,7 @@ export const usageRouter = router({
 				}
 			}
 			setDefaultAccountSelection(ctx.db, input.agent, input.selection);
+			await makeLocalDefault(input.agent, ctx.organizationId);
 			// A profile dir is a whole config root, not just a login: without
 			// provisioning, agents launched there lose the user's skills,
 			// plugins, MCP servers and settings along with Superset's lifecycle
@@ -174,7 +276,9 @@ export const usageRouter = router({
 						: provisionCodexAccount(input.selection));
 				} catch (error) {
 					console.warn(
-						`[host-service] provisioning ${input.agent} account ${input.selection} failed (continuing):`,
+						"[host-service] provisioning an account failed, continuing (agent, selection):",
+						input.agent,
+						input.selection,
 						error,
 					);
 				}
@@ -261,15 +365,15 @@ export const usageRouter = router({
 
 	/**
 	 * Token/cost history estimated from the agents' own transcript logs,
-	 * priced at API list rates. Runs in the worker pool — the transcript
+	 * priced at API list rates. Runs in the usage worker — the transcript
 	 * trees reach multiple GB. Coalesced per window so concurrent callers
-	 * (and the renderer's poll) share one scan.
+	 * share one scan.
 	 */
 	history: queryProcedure
 		.meta({ timeoutMs: 120_000 })
 		.input(z.object({ days: z.number().int().min(1).max(90) }))
 		.query(
-			offLoop({
+			usageOffLoop({
 				task: usageHistoryTask,
 				// Workspace/project rows from host.db let the worker attribute
 				// transcript cwds to real workspaces instead of guessing from
@@ -322,6 +426,7 @@ export const usageRouter = router({
 				},
 				options: ({ input }) => ({
 					dedupeKey: `usage-history:${input.days}`,
+					strategy: "coalesce",
 					timeoutMs: 110_000,
 				}),
 			}),
@@ -329,26 +434,13 @@ export const usageRouter = router({
 
 	leaderboardPayload: queryProcedure
 		.meta({ timeoutMs: 120_000 })
-		.input(z.object({ days: z.number().int().min(1).max(90) }))
+		.input(leaderboardPayloadInput)
 		.query(
-			offLoop({
+			usageOffLoop({
 				task: leaderboardPayloadTask,
-				prepare: ({ ctx, input }) => {
-					const nowMs = Date.now();
-					return {
-						days: input.days,
-						nowMs,
-						agentPrsByDay: countAgentPrsByDay(
-							ctx.db,
-							input.days,
-							new Date(nowMs),
-						),
-					};
-				},
-				options: ({ input }) => ({
-					dedupeKey: `usage-leaderboard-payload:${input.days}`,
-					timeoutMs: 110_000,
-				}),
+				prepare: ({ ctx, input }) =>
+					leaderboardPayloadTaskInput(ctx.db, input.days),
+				options: ({ input }) => leaderboardPayloadRunOptions(input.days),
 			}),
 		),
 });

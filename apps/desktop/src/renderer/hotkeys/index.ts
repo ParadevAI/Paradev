@@ -5,6 +5,7 @@ export {
 	getBinding,
 	getDispatchChord,
 	useBinding,
+	useDispatchChord,
 	useFormatBinding,
 	useHotkey,
 	useHotkeyDisplay,
@@ -33,3 +34,8 @@ export {
 	resolveHotkeyFromEvent,
 	serializeBinding,
 } from "./utils";
+export {
+	FORWARDED_HOTKEYS,
+	getForwardableChords,
+	replayForwardedKey,
+} from "./utils/forwardedHotkeys";

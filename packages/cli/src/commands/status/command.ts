@@ -3,49 +3,10 @@ import { getHostId } from "@superset/shared/host-info";
 import { formatDistanceToNowStrict } from "date-fns";
 import type { ApiClient } from "../../lib/api-client";
 import { command } from "../../lib/command";
+import { checkHostHealth } from "../../lib/host/health";
 import { isProcessAlive, readManifest } from "../../lib/host/manifest";
+import { verifyManifestOwner } from "../../lib/host/manifest-liveness";
 import { resolveOrganizationFromContext } from "../../lib/resolve-org";
-
-type HealthResult = {
-	healthy: boolean;
-	/** undefined = host-service predates the field (pre-#6415). */
-	cloudRegistered?: boolean;
-	registrationError?: string | null;
-};
-
-async function checkHealth(
-	endpoint: string,
-	authToken: string,
-): Promise<HealthResult> {
-	const controller = new AbortController();
-	const timeout = setTimeout(() => controller.abort(), 2_000);
-	try {
-		const res = await fetch(`${endpoint}/trpc/health.check`, {
-			signal: controller.signal,
-			headers: { Authorization: `Bearer ${authToken}` },
-		});
-		if (!res.ok) return { healthy: false };
-		const body = (await res.json()) as {
-			result?: { data?: { json?: Record<string, unknown> } };
-		};
-		const payload = body.result?.data?.json;
-		return {
-			healthy: true,
-			cloudRegistered:
-				typeof payload?.cloudRegistered === "boolean"
-					? payload.cloudRegistered
-					: undefined,
-			registrationError:
-				typeof payload?.registrationError === "string"
-					? payload.registrationError
-					: undefined,
-		};
-	} catch {
-		return { healthy: false };
-	} finally {
-		clearTimeout(timeout);
-	}
-}
 
 async function fetchHostName(
 	api: ApiClient,
@@ -102,8 +63,24 @@ export default command({
 			};
 		}
 
+		// A live pid alone doesn't prove it's ours — OSes recycle pids, and a
+		// leftover manifest can point at an unrelated process that happens to
+		// share the pid.
+		if (!(await verifyManifestOwner(manifest))) {
+			return {
+				data: {
+					running: false,
+					stale: true,
+					pid: manifest.pid,
+					organizationId: organization.id,
+					hostId: localHostId,
+				},
+				message: `Stale manifest for ${organization.name} (pid ${manifest.pid} belongs to a different process)`,
+			};
+		}
+
 		const [health, cloudHost] = await Promise.all([
-			checkHealth(manifest.endpoint, manifest.authToken),
+			checkHostHealth(manifest.endpoint, manifest.authToken),
 			fetchHostName(ctx.api, organization.id, localHostId),
 		]);
 		const uptime = formatDistanceToNowStrict(new Date(manifest.startedAt));
@@ -119,7 +96,7 @@ export default command({
 			health.healthy && cloudRegistered === false
 				? `\nWarning: not registered with the cloud for ${organization.name}${
 						health.registrationError ? ` (${health.registrationError})` : ""
-					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: superset stop && superset start`
+					} — hosts list and automations won't see this machine\nHint: check host-service.log; registration retries automatically, or run: paradev stop && paradev start`
 				: "";
 
 		return {
@@ -132,6 +109,7 @@ export default command({
 				organizationId: organization.id,
 				hostId: localHostId,
 				hostName: cloudHost.name,
+				...(health.version ? { hostServiceVersion: health.version } : {}),
 				...(cloudRegistered === undefined ? {} : { cloudRegistered }),
 				...(health.registrationError
 					? { registrationError: health.registrationError }

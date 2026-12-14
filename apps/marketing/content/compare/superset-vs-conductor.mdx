@@ -1,8 +1,8 @@
 ---
-title: "Superset vs Conductor (2026): Comparing AI Agent Orchestration Platforms"
-description: "Compare Superset and Conductor for managing AI coding agents. See how these orchestration tools differ in agent support, workflow, and developer experience."
+title: "Paradev vs Conductor: local agents, cloud workspaces, and review"
+description: "Compare Paradev and Conductor for parallel coding agents, local and cloud workspaces, review, team collaboration, and mobile access."
 date: 2026-02-02
-lastUpdated: 2026-07-13
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - conductor
@@ -12,92 +12,87 @@ keywords:
   - ai agent orchestration
   - coding agent management
   - conductor vs superset
+  - conductor shutting down
+  - migrate from conductor
+  - conductor meta
+  - conductor for teams
 ---
 
-Superset and Conductor both run multiple coding agents in parallel with Git worktrees. The difference is scope: Conductor is a focused macOS app for Claude Code, Codex, and Cursor, while Superset has grown into a broader local-first workspace for many agents, with chat, browser, and review surfaces around the orchestration core.
-
----
+Paradev and Conductor both organize parallel coding tasks into separate workspaces. Conductor is still in active development after its move to Meta: its [changelog](https://www.conductor.build/changelog) announced "Conductor is joining Meta" on November 4, 2026, then said on November 13 that ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back), and lists version 0.104.0 on December 4, 2026. Conductor offers local Mac workspaces, cloud workspaces with multiplayer, an API and MCP server, scheduled Routines, and an iOS app with cloud access and experimental remote control of local Mac workspaces. Paradev's iPhone, iPad, and Android app connects to its cloud workspaces and to the hosts you own, so you can continue workspace terminals and review diffs wherever the agents run.
 
 ## At a Glance
 
-| | **Superset** | **Conductor** |
+| Requirement | Paradev | Conductor |
 |---|---|---|
-| **What it does** | Runs 100+ AI agents in parallel with Git worktree isolation | Runs Claude Code / Codex / Cursor agents in parallel with Git worktree isolation |
-| **Agent support** | Any CLI agent (Claude Code, Codex, OpenCode, Cursor, Gemini, etc.) | Claude Code, Codex, and Cursor |
-| **Repo model** | Uses your existing local repo and creates isolated worktrees per task | Clones your repo and creates isolated workspaces on your Mac |
-| **Editor handoff** | VS Code, Cursor, JetBrains, Xcode | Cursor and VS Code handoff documented directly |
-| **Workflow style** | Agent-agnostic workspace orchestration | Mac app centered on Claude Code / Codex / Cursor task flow |
-| **Platform** | Local-first desktop app | macOS app |
+| Agents | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp, and any custom CLI agent you add | Claude Code, Codex, Cursor, OpenCode, Muse Code, and Antigravity |
+| Work location | Local workspaces, connected hosts, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), and [cloud workspaces](https://docs.paradev.com/cloud-workspaces) | Local Mac workspaces and cloud sandboxes |
+| Review | Changes pane commits, pushes, and opens PRs; PR pane shows checks, review threads, and merge | Diffs, checks, pull requests, merge and archive |
+| Team access | Hosts you add, with access granted per member, plus organization access | Shared cloud workspaces; multiplayer workspace links where teammates prompt agents together; Team plans are invite-only |
+| Browser | In-app browser pane with Design Mode: pick an element and send it to an agent | Browser preview |
+| Automations | Pro scheduled agent runs on a selected host, with run history and retry for failed runs | Routines on a schedule or from a GitHub action, run in the cloud |
+| Programmatic control | CLI, TypeScript SDK, and MCP server | API and Conductor MCP |
+| Phone | iPhone and iPad app on the App Store, iOS or iPadOS 26+, Pro; works with cloud workspaces and your own hosts | iOS app; cloud workspaces and [experimental remote control of local Mac workspaces](https://www.conductor.build/docs/reference/remote-control). The Mac must stay open, awake, and online for remote control. |
+| Pricing | Free; Pro {{price:pro}}/user/month or {{price:pro:yearly}} billed yearly; Team {{price:team}} or {{price:team:yearly}} billed yearly; Ultra {{price:ultra}}; Enterprise custom. Paid plans can access cloud; see [pricing](/pricing) for included usage and metered extras. | See Conductor for [current plans and account access](https://www.conductor.build/docs/cloud/faq) |
 
----
+Conductor's [home page](https://www.conductor.build/) lists six agents and its multiplayer workspaces, and its [introduction](https://www.conductor.build/docs) describes its review path. Its [Cloud documentation](https://www.conductor.build/docs/cloud) explains shared environments and isolated sandboxes. Its current docs also describe [experimental remote control of local Mac workspaces from iPhone](https://www.conductor.build/docs/reference/remote-control). Conductor facts were checked against its site, docs, and changelog on December 7, 2026.
 
-## What Is Superset?
+## Paradev requirements
 
-Superset is a local-first desktop workspace for AI coding agents. It launches Claude Code, Codex, OpenCode, Aider, Copilot, Cursor Agent, Gemini CLI, Superset Chat, and other agent workflows inside isolated Git worktrees with persistent terminal sessions. Around that core, it adds a built-in diff/file editor, chat panel, in-app browser for docs and dev servers, port management, and MCP tooling. You can review inside Superset or jump into VS Code, Cursor, Windsurf, JetBrains, or Xcode. Source-available under Elastic License 2.0 (ELv2).
+Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. Desktop runs on macOS, with an experimental Linux AppImage. Paradev is open source under the MIT License. Conductor users who liked its chat can use the [chat interface](https://docs.paradev.com/chat) for Claude Code, Codex, OpenCode, and Pi.
 
----
+For many sessions at once, the Workspaces board sorts workspaces into columns by state (Idle, Working, Needs attention, Finished · unread, In review, Merged, Deleted) across all your hosts. Interrupted agent sessions resume in the same pane, and subagents that Claude Code or Codex start show under their parent agent.
 
-## What Is Conductor?
+To use [Paradev on iPhone, iPad, or Android](/mobile), you need Pro. On iPhone and iPad it requires iOS 26 or iPadOS 26 or later. Cloud workspaces work without keeping your own computer connected; for workspaces on your own machine, that host must stay online. Remote access and automations also require a paid plan. See [pricing](/pricing) and [remote access setup](https://docs.paradev.com/remote-access).
 
-Conductor is a macOS app from Melty Labs for running Claude Code, Codex, and Cursor agents in parallel. Its homepage positions it as a Mac app that runs those agents in isolated workspaces, then lets you review and merge changes and open pull requests. The docs emphasize workflow guides like issue-to-PR setup, provider configuration, and opening workspaces in Cursor or VS Code.
+## Try it in your repository
 
----
+This comparison is published by Paradev. The linked Conductor documentation supports the feature descriptions; the trial below is an evaluation method, not a measured performance ranking.
 
-## Key Differences
+To compare the apps, use the same repository commit, agent, model, and two independent task prompts in each app. Record the app and agent versions, the date, and any setup differences. The [parallel-task guide](/blog/parallel-coding-agents-guide) includes scoped prompts.
 
-### Agent Flexibility
+| Trial step | Evidence to record |
+|---|---|
+| Create two independent tasks | Workspace paths and branch names; setup steps needed before tests run |
+| Let each agent finish a small change | Prompt, model, changed files, and check output |
+| Ask for one correction | Whether you can find and resume the correct session |
+| Review and integrate both changes | Review steps, conflicts, and combined test result |
+| Try remote access if you need it | Host availability, required plan, and what happens when disconnected |
 
-Superset is deliberately broad -- any process that runs in a shell can fit into its workflow, and the current product also layers chat, browser preview, and review tooling around those agents. Conductor supports Claude Code, Codex, and Cursor. If those are your primary agents, that focus can be a feature. If you want to mix in OpenCode, Gemini, custom scripts, or whatever launches next month, Superset gives you more room to adapt.
+Measure setup and review time separately from agent execution time. Repeat before drawing a speed conclusion: agent output varies, and a faster run can still produce a worse diff. Git worktrees separate working files; they do not guarantee conflict-free integration or sandbox agent permissions.
 
-### Mac App Workflow vs Agent-Agnostic Terminal
+![Reviewing a change in Paradev.](/images/readme/diff-viewer.png)
 
-Conductor is purpose-built around its Mac app workflow: clone the repo, deploy Claude Code or Codex agents, review the work, then merge. Superset is broader and less tied to one agent pair. It now has its own chat, diff/file review, and browser surfaces, but it still keeps the orchestration layer independent from the underlying agents. That makes Conductor easier to grasp if you want one polished app for a narrow agent set, while Superset is better if you want flexibility.
+## Which is better for a team on Macs?
 
-### Local Workspaces vs Existing Repo Worktrees
+Both run on a Mac, so the choice turns on how your team shares work.
 
-Conductor's current homepage says it clones your repo and works entirely on your Mac, then creates an isolated workspace for each agent. Superset typically starts from the repo you already have open and creates additional Git worktrees around that existing checkout. Both use worktrees; the difference is which local workflow they wrap around.
+Choose Conductor if your team wants to work in the same cloud workspace at the same time. Its home page describes multiplayer workspaces: share a workspace link, see who is active, and prompt agents together in real time. Its [Cloud docs](https://www.conductor.build/docs/cloud) give each organization one shared Cloud Computer that new workspaces start from. Check access first: its [Cloud FAQ](https://www.conductor.build/docs/cloud/faq) says cloud workspaces need a Pro, Teams, or Enterprise plan, and that Team plans are currently invite-only.
 
-### Workflow Integration
+Choose Paradev if your team wants shared machines it controls and scheduled runs it can review:
 
-Conductor's docs lean into workflow guides: issue-to-PR, provider setup, migrating from Cursor, and opening workspaces in Cursor or VS Code. Superset integrates with more editors and broader CLI agent combinations, and it now includes more first-party surface area inside the app itself, but it still leaves more of the surrounding process up to you than a narrowly scoped product does.
+- **A shared Mac or Linux host.** Turn on Remote Access on a Mac mini or a Linux server, then grant each teammate access in **Settings → Hosts**. Agents keep working there when laptops close.
+- **Cloud workspaces on Team or Ultra.** A cloud workspace is visible to your organization by default, or only to you and the members or teams you share it with.
+- **Scheduled runs a teammate can pick up.** Pro automations run on a host or in a cloud workspace, and each run makes a workspace that anyone with access can open, review, and continue.
+- **Any CLI agent.** Each teammate can use the agent they already pay for. A cloud workspace a person starts uses that person's agent sign-in, and a shared cloud workspace keeps using its creator's.
 
----
+Run the same two tasks in both apps on one team repository, and compare how a second person finds, reviews, and finishes the work.
 
-## Pricing
+If you choose to move, see [Move from Conductor to Paradev](/conductor) for the options, and save your branches and the records you want to keep first. Then follow the [local app guide](https://docs.paradev.com/migrate-from-conductor) or the [Conductor Cloud guide](https://docs.paradev.com/migrate-from-conductor-cloud).
 
-Superset offers a free tier and Pro at $20/seat/month. Conductor's current website is download-first and does not emphasize a separate public pricing page. In both cases, you still pay the underlying providers for Claude Code, Codex, or any compatible API usage.
+With Paradev, each teammate can also answer an agent from a phone and review its changes while the task runs on a computer, a host, or a cloud workspace. Validate the setup with the [phone walkthrough](/blog/claude-code-codex-iphone).
 
----
-
-## Which Should You Choose?
-
-**Choose Superset if you:**
-
-- Use multiple CLI agents or want the freedom to adopt new ones instantly
-- Want orchestration to stay separate from any one agent vendor or app
-- Prefer reviewing code in your own editor stack (JetBrains, Xcode, VS Code, Cursor)
-- Need a broader bring-your-own-agent model
-
-**Choose Conductor if you:**
-
-- Primarily use Claude Code, Codex, and Cursor and want a focused Mac app for them
-- Want a polished issue-to-PR style workflow around those agents
-- Prefer Conductor's workspace dashboard and documented Cursor/VS Code handoff
-
-**Verdict:** Conductor is strongest if your world already revolves around Claude Code, Codex, and Cursor on macOS. Superset is the better fit if you expect your agent mix to change, want the orchestration layer to stay editor-independent, or care more about breadth than a tightly scoped app workflow.
-
----
+Compare the current [Paradev plans](/pricing), including compute and agent-provider costs. Agent-provider usage is billed separately.
 
 ## Frequently Asked Questions
 
-### Is Conductor Mac-only?
+### Is Conductor only for local work?
 
-Conductor currently markets itself as a Mac app. Its homepage language and download flow are Mac-focused, while Superset's compare story is about orchestrating CLI agents more broadly.
+No. Conductor documents local Mac workspaces and [cloud sandboxes](https://www.conductor.build/docs/cloud), including shared cloud workspaces. Its iOS app also offers [experimental remote control of local Mac workspaces](https://www.conductor.build/docs/reference/remote-control).
 
-### Can Conductor run agents other than Claude Code?
+### Can Conductor run OpenCode?
 
-Conductor supports Claude Code, Codex, and Cursor. If you want OpenCode, Gemini, or custom CLI tools in the same orchestrator, Superset is the more flexible choice.
+Yes. Its home page lists OpenCode alongside Claude Code, Codex, Cursor, Muse Code, and Antigravity.
 
-### Do both tools use Git worktrees?
+### Does Paradev require switching editors?
 
-Yes. Both create isolated Git worktrees for each agent, giving every task its own branch and working directory. The underlying isolation mechanism is the same.
+No. You can open a workspace directory in your editor while Paradev manages its terminals and workspaces. Keep one owner for overlapping edits.

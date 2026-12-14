@@ -1,15 +1,18 @@
 "use client";
 
 import { Trans, useLingui } from "@lingui/react/macro";
+import { errorMessage } from "@superset/i18n/errors";
 import {
-	Check,
 	ChevronDown,
+	Copy,
 	FileText,
 	History,
+	Pencil,
 	Share2,
 	Trash2,
 } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
+import { useNow } from "../../../../../../hooks/use-now";
 import { cn } from "../../../../../../lib/utils";
 import { Button } from "../../../../../ui/button";
 import {
@@ -23,9 +26,11 @@ import {
 	DropdownMenuSubTrigger,
 	DropdownMenuTrigger,
 } from "../../../../../ui/dropdown-menu";
+import { toast } from "../../../../../ui/sonner";
 import { useFramePointerDown } from "../../../../hooks/useFramePointerDown";
 import { relativeTime } from "../../../../utils/relativeTime";
 import type { PageHeaderPage, PageHeaderVersion } from "../../types";
+import { VersionThumbnail } from "./components/VersionThumbnail";
 
 interface PageTitleMenuProps {
 	page: PageHeaderPage;
@@ -36,8 +41,11 @@ interface PageTitleMenuProps {
 	onOpenChange: (open: boolean) => void;
 	onShare: () => void;
 	onDelete: () => void;
-	onPickVersion: (version: number) => void;
+	onDuplicate: (title: string) => Promise<void>;
+	onRename: () => void;
+	onPreviewVersion: (version: number) => void;
 	compact?: boolean;
+	now?: Date;
 }
 
 export function PageTitleMenu({
@@ -49,16 +57,42 @@ export function PageTitleMenu({
 	onOpenChange,
 	onShare,
 	onDelete,
-	onPickVersion,
+	onDuplicate,
+	onRename,
+	onPreviewVersion,
 	compact = false,
+	now: fixedNow,
 }: PageTitleMenuProps) {
+	const now = useNow(60_000, fixedNow);
 	const { t } = useLingui();
 	useFramePointerDown(useCallback(() => onOpenChange(false), [onOpenChange]));
 
 	const served = page.servedVersion;
-	const updatedAgo = relativeTime(page.updatedAt);
+	const updatedAgo = relativeTime(page.updatedAt, now);
 	const itemClass = compact ? "text-xs" : undefined;
 	const iconClass = compact ? "size-3.5" : undefined;
+
+	const run = (action: () => void) => (event: Event) => {
+		event.preventDefault();
+		onOpenChange(false);
+		action();
+	};
+
+	const duplicating = useRef(false);
+	const duplicate = async () => {
+		if (duplicating.current) return;
+		duplicating.current = true;
+		const title = page.title;
+		try {
+			await onDuplicate(t({ message: `${title} (copy)` }).slice(0, 200));
+		} catch (error) {
+			toast.error(
+				errorMessage(error, t({ message: "Could not duplicate this page" })),
+			);
+		} finally {
+			duplicating.current = false;
+		}
+	};
 
 	return (
 		<DropdownMenu open={open} onOpenChange={onOpenChange}>
@@ -67,7 +101,7 @@ export function PageTitleMenu({
 					size="xs"
 					variant="ghost"
 					className={cn(
-						"min-w-0",
+						"min-w-0 shrink",
 						compact
 							? "-ml-1 h-5 gap-1 px-1 font-[inherit] text-xs"
 							: "gap-1.5 font-medium text-sm",
@@ -79,7 +113,7 @@ export function PageTitleMenu({
 							compact ? "size-3" : "size-3.5",
 						)}
 					/>
-					<span className="truncate">{page.title}</span>
+					<span className="min-w-0 truncate">{page.title}</span>
 					<ChevronDown
 						className={cn(
 							"shrink-0 text-muted-foreground",
@@ -101,26 +135,35 @@ export function PageTitleMenu({
 
 				<DropdownMenuSeparator />
 
-				<DropdownMenuItem
-					className={itemClass}
-					onSelect={(event) => {
-						event.preventDefault();
-						onShare();
-					}}
-				>
+				{editable ? (
+					<DropdownMenuItem className={itemClass} onSelect={run(onRename)}>
+						<Pencil className={iconClass} />
+						<Trans>Rename</Trans>
+					</DropdownMenuItem>
+				) : null}
+
+				<DropdownMenuItem className={itemClass} onSelect={run(onShare)}>
 					<Share2 className={iconClass} />
 					<Trans>Share</Trans>
+				</DropdownMenuItem>
+
+				<DropdownMenuItem
+					className={itemClass}
+					onSelect={run(() => void duplicate())}
+				>
+					<Copy className={iconClass} />
+					<Trans>Duplicate</Trans>
 				</DropdownMenuItem>
 
 				<DropdownMenuSub>
 					<DropdownMenuSubTrigger className={itemClass}>
 						<History className={iconClass} />
 						<Trans>Version history</Trans>
-						<span className="text-muted-foreground tabular-nums">
+						<span className="ml-auto text-muted-foreground tabular-nums">
 							{versions.length}
 						</span>
 					</DropdownMenuSubTrigger>
-					<DropdownMenuSubContent className="w-56">
+					<DropdownMenuSubContent className="w-72 p-1">
 						{versions.length === 0 ? (
 							<DropdownMenuItem disabled className={itemClass}>
 								<Trans>No versions yet</Trans>
@@ -129,22 +172,28 @@ export function PageTitleMenu({
 							versions.map((entry) => (
 								<DropdownMenuItem
 									key={entry.version}
-									disabled={!editable}
-									className={cn(itemClass, "justify-between")}
-									onSelect={() => onPickVersion(entry.version)}
+									className="gap-2.5 p-1.5"
+									onSelect={run(() => onPreviewVersion(entry.version))}
 								>
-									<span className="truncate">
-										{entry.label ??
-											t({
-												message: `Version ${entry.version}`,
-											})}
-										<span className="ml-1 text-muted-foreground">
-											{relativeTime(entry.createdAt)}
+									<VersionThumbnail src={entry.thumbnailUrl} />
+									<span className="flex min-w-0 flex-col">
+										<span className="truncate text-sm">
+											{entry.label ?? page.title}
+										</span>
+										<span className="truncate text-muted-foreground text-xs">
+											<Trans>Version {entry.version}</Trans>
+											{" · "}
+											{relativeTime(entry.createdAt, now)}
+											{entry.version === served ? (
+												<>
+													{" · "}
+													<span className="text-primary">
+														<Trans>Current</Trans>
+													</span>
+												</>
+											) : null}
 										</span>
 									</span>
-									{entry.version === served ? (
-										<Check className="size-3.5 shrink-0 text-primary" />
-									) : null}
 								</DropdownMenuItem>
 							))
 						)}
@@ -157,10 +206,7 @@ export function PageTitleMenu({
 						<DropdownMenuItem
 							variant="destructive"
 							className={itemClass}
-							onSelect={(event) => {
-								event.preventDefault();
-								onDelete();
-							}}
+							onSelect={run(onDelete)}
 						>
 							<Trash2 className={compact ? "size-3.5" : undefined} />
 							<Trans>Delete page</Trans>

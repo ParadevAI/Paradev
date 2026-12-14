@@ -1,18 +1,23 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { getI18nInstance } from "@superset/i18n/server";
 import { COMPANY } from "@superset/shared/constants";
 import { ExternalLink } from "lucide-react";
 import type { Metadata } from "next";
 import { FaGithub } from "react-icons/fa";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	canonicalUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { getChangelogEntries } from "@/lib/changelog";
 import { ChangelogEntry } from "./components/ChangelogEntry";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const lang = await initServerI18n();
+	const i18n = getI18nInstance(lang);
 	const title = i18n._(
 		msg({
 			message: "Changelog",
@@ -21,30 +26,29 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"The latest updates, improvements, and new features in Superset.",
+				"Paradev release notes, week by week: new features, fixes, and improvements across the desktop app, mobile apps, CLI, and cloud workspaces.",
 		}),
 	);
 	return {
 		title,
 		description,
 		alternates: {
-			canonical: localeUrl(lang, "/changelog"),
+			...localizedAlternates(lang, "/changelog"),
 			types: {
 				"application/rss+xml": "/changelog.xml",
 			},
-			languages: localizedAlternates(lang, "/changelog").languages,
 		},
-		openGraph: {
-			title: `${title} | Superset`,
+		openGraph: pageOpenGraph({
+			title: `${title} | Paradev`,
 			description: description,
-			url: localeUrl(lang, "/changelog"),
-			images: ["/opengraph-image"],
-		},
+			url: canonicalUrl(lang, "/changelog"),
+			images: ["/og-image.png"],
+		}),
 		twitter: {
 			card: "summary_large_image",
-			title: `${title} | Superset`,
+			title: `${title} | Paradev`,
 			description: description,
-			images: ["/opengraph-image"],
+			images: ["/og-image.png"],
 		},
 	};
 }
@@ -80,10 +84,10 @@ export default async function ChangelogPage() {
 					</h1>
 					<p className="text-muted-foreground mt-3 max-w-lg">
 						<Trans>
-							The latest updates, improvements, and new features in Superset.
+							The latest updates, improvements, and new features in Paradev.
 							Updated weekly. For detailed release notes, see{" "}
 							<a
-								href="https://github.com/superset-sh/superset/releases"
+								href="https://github.com/paradevai/paradev/releases"
 								target="_blank"
 								rel="noopener noreferrer"
 								className="inline-flex items-center gap-1 hover:text-foreground transition-colors"

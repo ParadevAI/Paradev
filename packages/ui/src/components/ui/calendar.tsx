@@ -1,4 +1,6 @@
 "use client";
+import { useLingui } from "@lingui/react";
+import { useFormat } from "@superset/i18n/use-format";
 
 import {
 	ChevronDownIcon,
@@ -12,6 +14,7 @@ import {
 	getDefaultClassNames,
 } from "react-day-picker";
 
+import { dayPickerLocale } from "../../lib/day-picker-locale";
 import { cn } from "../../lib/utils";
 import { Button, buttonVariants } from "./button";
 
@@ -27,10 +30,14 @@ function Calendar({
 }: React.ComponentProps<typeof DayPicker> & {
 	buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
+	const { formatDateTime } = useFormat();
+	const { i18n } = useLingui();
+
 	const defaultClassNames = getDefaultClassNames();
 
 	return (
 		<DayPicker
+			locale={dayPickerLocale(i18n.locale)}
 			showOutsideDays={showOutsideDays}
 			className={cn(
 				"bg-background group/calendar p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
@@ -40,8 +47,7 @@ function Calendar({
 			)}
 			captionLayout={captionLayout}
 			formatters={{
-				formatMonthDropdown: (date) =>
-					date.toLocaleString("default", { month: "short" }),
+				formatMonthDropdown: (date) => formatDateTime(date, { month: "short" }),
 				...formatters,
 			}}
 			classNames={{
@@ -197,7 +203,7 @@ function CalendarDayButton({
 			ref={ref}
 			variant="ghost"
 			size="icon"
-			data-day={day.date.toLocaleDateString()}
+			data-day={day.date.toISOString()}
 			data-selected-single={
 				modifiers.selected &&
 				!modifiers.range_start &&

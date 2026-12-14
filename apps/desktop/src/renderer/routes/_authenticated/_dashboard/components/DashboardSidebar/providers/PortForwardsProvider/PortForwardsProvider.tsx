@@ -17,7 +17,7 @@ const PortForwardsContext = createContext<Map<string, PortForward> | null>(
 
 /** Mirrors the main process's port-forward list; one subscription per window. */
 export function PortForwardsProvider({ children }: { children: ReactNode }) {
-	const [forwards, setForwards] = useState<PortForward[]>([]);
+	const [forwards, setForwards] = useState<PortForward[] | null>(null);
 	// clientId ties this window's subscription lifetime to its wanted
 	// forwards in main: window closes -> subscription tears down -> released.
 	electronTrpc.portForwards.subscribe.useSubscription(
@@ -25,7 +25,7 @@ export function PortForwardsProvider({ children }: { children: ReactNode }) {
 		{ onData: setForwards },
 	);
 	const byId = useMemo(
-		() => new Map(forwards.map((f) => [f.id, f])),
+		() => new Map((forwards ?? []).map((f) => [f.id, f])),
 		[forwards],
 	);
 	return (
@@ -38,7 +38,7 @@ export function PortForwardsProvider({ children }: { children: ReactNode }) {
 /** The forward for a sidebar port row, or null when none runs for it. */
 export function usePortForward(port: DashboardSidebarPort): PortForward | null {
 	const byId = useContext(PortForwardsContext);
-	if (!byId || port.hostType !== "remote-device") return null;
+	if (!byId || port.hostType === "local-device") return null;
 	return (
 		byId.get(
 			portForwardId({
@@ -47,5 +47,17 @@ export function usePortForward(port: DashboardSidebarPort): PortForward | null {
 				remotePort: port.port,
 			}),
 		) ?? null
+	);
+}
+
+export function useExplicitForwards(workspaceId: string): PortForward[] {
+	const byId = useContext(PortForwardsContext);
+	return useMemo(
+		() =>
+			Array.from(byId?.values() ?? []).filter(
+				(forward) =>
+					forward.explicit && forward.target.workspaceId === workspaceId,
+			),
+		[byId, workspaceId],
 	);
 }

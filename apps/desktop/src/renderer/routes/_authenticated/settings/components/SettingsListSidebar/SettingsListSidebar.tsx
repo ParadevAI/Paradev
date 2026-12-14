@@ -17,6 +17,8 @@ interface SettingsListSidebarProps<T> {
 	toolbar?: ReactNode;
 	/** Rendered between the filter and the grouped list — typically a list-row-style "Add" trigger. */
 	listHeader?: ReactNode;
+	/** Rendered after the grouped list. */
+	listFooter?: ReactNode;
 	groups: Array<SettingsListGroup<T>>;
 	filterRow: (row: T, query: string) => boolean;
 	getRowKey: (row: T) => string;
@@ -31,6 +33,7 @@ export function SettingsListSidebar<T>({
 	hideFilterWhenEmpty,
 	toolbar,
 	listHeader,
+	listFooter,
 	groups,
 	filterRow,
 	getRowKey,
@@ -66,7 +69,7 @@ export function SettingsListSidebar<T>({
 								placeholder={searchPlaceholder}
 								value={filter}
 								onChange={(e) => setFilter(e.target.value)}
-								className="w-full h-8 pl-8 pr-2 text-sm bg-accent/50 rounded-md border-0 outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground"
+								className="w-full h-8 pl-8 pr-2 text-sm bg-accent/50 rounded-md border-0 outline-none focus:bg-accent placeholder:text-muted-foreground"
 							/>
 						</div>
 						{toolbar}
@@ -98,6 +101,8 @@ export function SettingsListSidebar<T>({
 						</nav>
 					</div>
 				))}
+
+				{listFooter}
 			</div>
 		</div>
 	);

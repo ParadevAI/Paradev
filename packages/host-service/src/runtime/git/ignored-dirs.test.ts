@@ -43,16 +43,10 @@ describe("listGitIgnoredDirs", () => {
 		expect(ignored.some((entry) => entry.startsWith("mixed"))).toBe(false);
 	});
 
-	test("returns [] for a non-git directory", async () => {
+	test("rejects for a non-git directory, so the watcher keeps its prune", async () => {
 		const dir = await mkdtemp(path.join(tmpdir(), "ignored-dirs-plain-"));
 		tempRoots.push(dir);
-		expect(await listGitIgnoredDirs(dir)).toEqual([]);
-	});
-
-	test("returns [] for a missing path", async () => {
-		expect(
-			await listGitIgnoredDirs("/nonexistent/definitely-not-here"),
-		).toEqual([]);
+		await expect(listGitIgnoredDirs(dir)).rejects.toThrow();
 	});
 
 	test("reports the on-disk casing when the .gitignore rule differs in case", async () => {

@@ -1,93 +1,13 @@
-import { buildHostRoutingKey } from "@superset/shared/host-routing";
-import * as Clipboard from "expo-clipboard";
-import { useFocusEffect } from "expo-router";
-import {
-	forwardRef,
-	useCallback,
-	useEffect,
-	useImperativeHandle,
-	useMemo,
-	useRef,
-	useState,
-} from "react";
-import { AppState, Linking } from "react-native";
+import { forwardRef, useCallback, useRef } from "react";
 import { WebView, type WebViewMessageEvent } from "react-native-webview";
 import { withUniwind } from "uniwind";
-import { getHostAuthToken, getRelayUrl } from "@/lib/host/client";
-import { ensureSandboxAccess, isSandboxHost } from "@/lib/sandbox-access";
+import { useTerminalBridge } from "./hooks/useTerminalBridge";
+import type {
+	TerminalWebViewHandle,
+	TerminalWebViewProps,
+} from "./TerminalWebView.types";
 
 const StyledWebView = withUniwind(WebView);
-
-export type TerminalConnectionState =
-	| "connecting"
-	| "reconnecting"
-	| "open"
-	| "error"
-	| "denied"
-	| "ended";
-
-export interface TerminalControlMessage {
-	type: string;
-	title?: string | null;
-	message?: string;
-	exitCode?: number;
-	signal?: number;
-}
-
-export interface TerminalSelectState {
-	active: boolean;
-	hasSelection: boolean;
-}
-
-export interface TerminalWebViewHandle {
-	/** Write raw bytes into the PTY (quick keys, native composers). */
-	sendInput: (data: string) => void;
-	/** Focus xterm's hidden textarea so the soft keyboard comes up. */
-	focus: () => void;
-	/** Reset the reconnect budget and redial (also the resume path). */
-	retry: () => void;
-	/** Copy the select-mode selection to the clipboard and leave select mode. */
-	copySelection: () => void;
-	/** Return the viewport to the live edge of the scrollback. */
-	scrollToBottom: () => void;
-}
-
-export interface TerminalHost {
-	organizationId: string;
-	/** A machine id, or a cloud workspace's id when its sandbox is the host. */
-	machineId: string;
-}
-
-interface TerminalWebViewProps {
-	workspaceId: string;
-	terminalId: string;
-	host: TerminalHost;
-	onStateChange: (state: TerminalConnectionState) => void;
-	onControl: (message: TerminalControlMessage) => void;
-	/** Select mode entered/left, or the selection emptied — drives the
-	 *  native Copy Selection row, which lives outside the WebView. */
-	onSelectChange?: (select: TerminalSelectState) => void;
-	/** Select-mode text landed on the clipboard (either copy path). */
-	onCopied?: () => void;
-	/** A plain tap on the terminal — not a link, not a long-press. The screen
-	 *  uses it to dismiss the keyboard, since no overlay sits above the
-	 *  WebView any more (an overlay would eat scroll drags). */
-	onTap?: () => void;
-	/** The viewport reached or left the bottom of the scrollback — drives the
-	 *  scroll-to-bottom button, which lives outside the WebView. */
-	onScrollChange?: (atBottom: boolean) => void;
-}
-
-type PageMessage =
-	| { type: "ready" }
-	| { type: "dial"; id: number; replay: "0" | "1" }
-	| { type: "state"; state: TerminalConnectionState }
-	| { type: "control"; message: TerminalControlMessage }
-	| { type: "openUrl"; url: string }
-	| { type: "copy"; text: string }
-	| { type: "select"; active: boolean; hasSelection: boolean }
-	| { type: "tap" }
-	| { type: "scroll"; atBottom: boolean };
 
 /**
  * Hosts the xterm.js page (terminalHtml.generated.ts) and speaks its bridge
@@ -100,195 +20,15 @@ type PageMessage =
 export const TerminalWebView = forwardRef<
 	TerminalWebViewHandle,
 	TerminalWebViewProps
->(function TerminalWebView(
-	{
-		workspaceId,
-		terminalId,
-		host,
-		onStateChange,
-		onControl,
-		onSelectChange,
-		onCopied,
-		onTap,
-		onScrollChange,
-	},
-	ref,
-) {
+>(function TerminalWebView(props, ref) {
 	const webViewRef = useRef<WebView>(null);
-	// Callbacks go through refs so onMessage identity stays stable — remounting
-	// the WebView on a parent re-render would drop the live socket.
-	const onStateChangeRef = useRef(onStateChange);
-	onStateChangeRef.current = onStateChange;
-	const onControlRef = useRef(onControl);
-	onControlRef.current = onControl;
-	const onSelectChangeRef = useRef(onSelectChange);
-	onSelectChangeRef.current = onSelectChange;
-	const onCopiedRef = useRef(onCopied);
-	onCopiedRef.current = onCopied;
-	const onTapRef = useRef(onTap);
-	onTapRef.current = onTap;
-	const onScrollChangeRef = useRef(onScrollChange);
-	onScrollChangeRef.current = onScrollChange;
-
-	// Parsing the ~400KB generated module is deferred to first mount instead of
-	// app startup (expo-router requires route modules eagerly).
-	const html = useMemo(
-		() =>
-			(
-				require("./terminalHtml.generated") as {
-					TERMINAL_HTML: string;
-				}
-			).TERMINAL_HTML,
-		[],
-	);
-
 	const postToPage = useCallback((message: object) => {
 		webViewRef.current?.postMessage(JSON.stringify(message));
 	}, []);
-
-	// Signed per attempt, never cached: the relay wants a fresh JWT and a
-	// sandbox's edge token expires, so a redial after a long background must
-	// re-mint rather than reuse the URL that worked last time.
-	const buildDialUrl = useCallback(
-		async (replay: "0" | "1"): Promise<string> => {
-			const token = await getHostAuthToken();
-			const query = [
-				`workspaceId=${encodeURIComponent(workspaceId)}`,
-				"themeType=dark",
-				...(replay === "0" ? ["replay=0"] : []),
-				`token=${encodeURIComponent(token)}`,
-			];
-			const path = `/terminal/${encodeURIComponent(terminalId)}`;
-			if (isSandboxHost(host.machineId)) {
-				// A browser can't put a header on a WebSocket upgrade, so the
-				// provider's edge reads its token from the query string here.
-				const access = await ensureSandboxAccess(host.machineId);
-				query.push(`bl_preview_token=${encodeURIComponent(access.token)}`);
-				return `${access.url.replace(/^http/, "ws")}${path}?${query.join("&")}`;
-			}
-			const base = getRelayUrl().replace(/^http/, "ws");
-			const routingKey = buildHostRoutingKey(
-				host.organizationId,
-				host.machineId,
-			);
-			return `${base}/hosts/${routingKey}${path}?${query.join("&")}`;
-		},
-		[host.machineId, host.organizationId, terminalId, workspaceId],
-	);
-
-	// The host runs the PTY at the smallest box across the clients that are
-	// actually showing the terminal, so this screen has to say when it stops
-	// being one of them — a phone left attached in a pocket would otherwise hold
-	// every desktop pane at phone width. Neither unmount nor socket state can
-	// stand in for it: expo-router keeps a pushed-over screen mounted and its
-	// socket alive, so screen focus and app foreground are both required.
-	const [screenFocused, setScreenFocused] = useState(true);
-	useFocusEffect(
-		useCallback(() => {
-			setScreenFocused(true);
-			return () => setScreenFocused(false);
-		}, []),
-	);
-
-	const [appActive, setAppActive] = useState(
-		() => AppState.currentState === "active",
-	);
-	useEffect(() => {
-		const subscription = AppState.addEventListener("change", (state) => {
-			setAppActive(state === "active");
-			if (state === "active") postToPage({ type: "resume" });
-		});
-		return () => subscription.remove();
-	}, [postToPage]);
-
-	// Seeded from the values above rather than a bare `true`, so the `ready`
-	// handshake reports the truth even if it somehow beats the effect below.
-	// Held in a ref so the handshake doesn't re-run on every change.
-	const visibleRef = useRef(screenFocused && appActive);
-
-	const handleMessage = useCallback(
-		(event: WebViewMessageEvent) => {
-			let message: PageMessage;
-			try {
-				message = JSON.parse(event.nativeEvent.data) as PageMessage;
-			} catch {
-				return;
-			}
-			if (message.type === "ready") {
-				// The page boots believing it is visible, so a visibility change
-				// that landed before it booted was dropped on the floor — and a
-				// phone that was already backgrounded would then attach declaring
-				// itself visible, holding the PTY at phone width for everyone
-				// else. `ready` precedes the page's first connect, so re-asserting
-				// here lands before it attaches.
-				postToPage({ type: "visible", visible: visibleRef.current });
-				return;
-			}
-			if (message.type === "dial") {
-				const { id, replay } = message;
-				buildDialUrl(replay)
-					.then((url) => postToPage({ type: "dialUrl", id, url }))
-					.catch((error: unknown) =>
-						postToPage({
-							type: "dialUrl",
-							id,
-							error: error instanceof Error ? error.message : "dial failed",
-						}),
-					);
-			} else if (message.type === "state") {
-				onStateChangeRef.current(message.state);
-			} else if (message.type === "control") {
-				onControlRef.current(message.message);
-			} else if (message.type === "openUrl") {
-				void Linking.openURL(message.url).catch(() => {});
-			} else if (message.type === "copy") {
-				void Clipboard.setStringAsync(message.text).then(
-					() => onCopiedRef.current?.(),
-					// Failed write: stay quiet rather than toast a false "Copied".
-					() => {},
-				);
-			} else if (message.type === "select") {
-				onSelectChangeRef.current?.({
-					active: message.active,
-					hasSelection: message.hasSelection,
-				});
-			} else if (message.type === "tap") {
-				onTapRef.current?.();
-			} else if (message.type === "scroll") {
-				onScrollChangeRef.current?.(message.atBottom);
-			}
-		},
-		[buildDialUrl, postToPage],
-	);
-
-	useEffect(() => {
-		const visible = screenFocused && appActive;
-		visibleRef.current = visible;
-		postToPage({ type: "visible", visible });
-	}, [screenFocused, appActive, postToPage]);
-
-	// Tab switches swap sessions inside the live page instead of remounting
-	// the WebView — a remount pays the 400KB xterm parse and two cold TLS
-	// handshakes on every switch; a switch reuses the warm connection pool.
-	// If the page isn't booted yet the message is lost harmlessly: its first
-	// dial request signs whatever terminalId is current.
-	const mountedTerminalId = useRef(terminalId);
-	useEffect(() => {
-		if (mountedTerminalId.current === terminalId) return;
-		mountedTerminalId.current = terminalId;
-		postToPage({ type: "switch" });
-	}, [terminalId, postToPage]);
-
-	useImperativeHandle(
-		ref,
-		() => ({
-			sendInput: (data: string) => postToPage({ type: "input", data }),
-			focus: () => postToPage({ type: "focus" }),
-			retry: () => postToPage({ type: "resume" }),
-			copySelection: () => postToPage({ type: "copySelection" }),
-			scrollToBottom: () => postToPage({ type: "scrollToBottom" }),
-		}),
-		[postToPage],
+	const { html, handleMessage } = useTerminalBridge(props, ref, postToPage);
+	const onMessage = useCallback(
+		(event: WebViewMessageEvent) => handleMessage(event.nativeEvent.data),
+		[handleMessage],
 	);
 
 	return (
@@ -301,10 +41,13 @@ export const TerminalWebView = forwardRef<
 			// Background must match the page's #0a0a0a so resizes don't flash.
 			className="flex-1 bg-[#0a0a0a]"
 			source={{ html }}
-			onMessage={handleMessage}
+			onMessage={onMessage}
 			bounces={false}
 			scrollEnabled={false}
 			setSupportMultipleWindows={false}
+			// Android would scale page text after xterm measured its cells and
+			// clip the glyphs; the font scale reaches xterm's fontSize instead.
+			textZoom={100}
 			keyboardDisplayRequiresUserAction={false}
 			hideKeyboardAccessoryView
 			webviewDebuggingEnabled={__DEV__}

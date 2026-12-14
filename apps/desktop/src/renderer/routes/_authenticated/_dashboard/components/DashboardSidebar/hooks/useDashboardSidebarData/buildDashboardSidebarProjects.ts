@@ -5,7 +5,7 @@ import {
 	type TagFolderRef,
 } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
 import type { WorkspaceTransactionSnapshot } from "renderer/stores/workspace-creates";
-import { getV2WorkspaceDisplayName } from "renderer/utils/getV2WorkspaceDisplayName";
+import { getWorkspaceDisplayName } from "renderer/utils/getWorkspaceDisplayName";
 import type {
 	DashboardSidebarPinnedWorkspace,
 	DashboardSidebarProject,
@@ -29,6 +29,7 @@ export interface SidebarProjectInput {
 	createdAt: Date;
 	updatedAt: Date;
 	isCollapsed: boolean;
+	groupId: string | null;
 }
 
 export interface SidebarSectionInput {
@@ -54,7 +55,7 @@ export interface SidebarWorkspaceInput {
 	projectId: string | null;
 	hostId: string;
 	type: DashboardSidebarWorkspaceType;
-	hostIsOnline: boolean;
+	hostIsOnline: boolean | null;
 	name: string;
 	branch: string;
 	taskId: string | null;
@@ -106,7 +107,7 @@ function decorateSidebarWorkspace(
 		type: workspace.type,
 		hostIsOnline: hostType === "remote-device" ? workspace.hostIsOnline : null,
 		accentColor: null,
-		name: getV2WorkspaceDisplayName(workspace),
+		name: getWorkspaceDisplayName(workspace),
 		branch: workspace.branch,
 		pullRequest: pullRequestsByWorkspaceId.get(workspace.id) ?? null,
 		repoUrl:
@@ -124,6 +125,9 @@ function decorateSidebarWorkspace(
 		taskId: workspace.taskId,
 		isPinned: workspace.pinnedAt != null,
 		pendingTransaction: workspace.pendingTransaction,
+		isMine: null,
+		creator: null,
+		sandboxStatus: null,
 	};
 }
 
@@ -291,7 +295,7 @@ export function buildDashboardSidebarSessions({
 	return { children, workspaces };
 }
 
-export interface BuildDashboardSidebarProjectsParams {
+interface BuildDashboardSidebarProjectsParams {
 	sidebarProjects: SidebarProjectInput[];
 	sidebarSections: SidebarSectionInput[];
 	visibleSidebarWorkspaces: SidebarWorkspaceInput[];
@@ -424,34 +428,13 @@ export function buildDashboardSidebarProjects({
 			...sidebarProject
 		} = resolvedProject;
 
-		const isLocalMainWorkspace = (workspace: DashboardSidebarWorkspace) =>
-			workspace.type === "main" && workspace.hostType === "local-device";
-
-		const compareByLocalMainThenTabOrder = (
-			left: { tabOrder: number; workspace: DashboardSidebarWorkspace },
-			right: { tabOrder: number; workspace: DashboardSidebarWorkspace },
-		) => {
-			const leftLocalMain = isLocalMainWorkspace(left.workspace);
-			const rightLocalMain = isLocalMainWorkspace(right.workspace);
-			if (leftLocalMain !== rightLocalMain) {
-				return leftLocalMain ? -1 : 1;
-			}
-			return left.tabOrder - right.tabOrder;
-		};
+		const compareByTabOrder = (
+			left: { tabOrder: number },
+			right: { tabOrder: number },
+		) => left.tabOrder - right.tabOrder;
 
 		const sortedChildren = childEntries
-			.sort((left, right) => {
-				const leftLocalMain =
-					left.child.type === "workspace" &&
-					isLocalMainWorkspace(left.child.workspace);
-				const rightLocalMain =
-					right.child.type === "workspace" &&
-					isLocalMainWorkspace(right.child.workspace);
-				if (leftLocalMain !== rightLocalMain) {
-					return leftLocalMain ? -1 : 1;
-				}
-				return left.tabOrder - right.tabOrder;
-			})
+			.sort(compareByTabOrder)
 			.map(({ child }) => child);
 
 		// Section membership is explicit (sectionId): an ungrouped workspace
@@ -469,12 +452,10 @@ export function buildDashboardSidebarProjects({
 			children.splice(
 				insertIndex,
 				0,
-				...orphanedWorkspaces
-					.sort(compareByLocalMainThenTabOrder)
-					.map(({ workspace }) => ({
-						type: "workspace" as const,
-						workspace,
-					})),
+				...orphanedWorkspaces.sort(compareByTabOrder).map(({ workspace }) => ({
+					type: "workspace" as const,
+					workspace,
+				})),
 			);
 		}
 

@@ -1,5 +1,15 @@
+import { setOrganizationCloudTeardown } from "@superset/auth/organization-cloud-teardown";
 import { auth } from "@superset/auth/server";
 import { toNextJsHandler } from "better-auth/next-js";
+
+const ORGANIZATION_DELETE_BUDGET_MS = 30_000;
+
+setOrganizationCloudTeardown(async (organizationId) => {
+	const { deleteOrganizationCloud } = await import(
+		"@superset/trpc/organization-teardown"
+	);
+	return deleteOrganizationCloud(organizationId, ORGANIZATION_DELETE_BUDGET_MS);
+});
 
 const { GET: _GET, POST: _POST } = toNextJsHandler(auth);
 
@@ -24,6 +34,16 @@ const GET = async (req: Request) => {
 				return _GET(new Request(url.toString(), req));
 			}
 		}
+	}
+	if (url.pathname.endsWith("/jwks")) {
+		const response = await _GET(req);
+		if (!response.ok) return response;
+		const headers = new Headers(response.headers);
+		headers.set(
+			"Cache-Control",
+			"public, s-maxage=300, stale-while-revalidate=3600",
+		);
+		return new Response(response.body, { status: response.status, headers });
 	}
 	return _GET(req);
 };

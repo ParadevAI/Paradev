@@ -1,6 +1,11 @@
+import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
+import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
+import { LeaderboardBackLink } from "@/app/[lang]/components/LeaderboardBackLink";
+import { LeaderboardLayout } from "@/app/[lang]/components/LeaderboardLayout";
+import { pageOpenGraph } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { ProductionLineMark } from "./components/ProductionLineMark";
 import { RunningLine } from "./components/RunningLine";
@@ -21,7 +26,7 @@ import {
 } from "./constants";
 
 const DESCRIPTION =
-	"Our prediction for when the software factory actually arrives, the four tiers on the way there, and the first production run, starting in September.";
+	"Paradev's prediction for when the software factory actually arrives, the four tiers on the way there, and the first production run, starting in September.";
 
 export const metadata: Metadata = {
 	title: "The Production Run",
@@ -29,17 +34,17 @@ export const metadata: Metadata = {
 	alternates: {
 		canonical: "/the-production-run",
 	},
-	openGraph: {
-		title: "The Production Run | Superset",
+	openGraph: pageOpenGraph({
+		title: "The Production Run | Paradev",
 		description: DESCRIPTION,
 		url: "/the-production-run",
-		images: ["/opengraph-image"],
-	},
+		images: ["/og-image.png"],
+	}),
 	twitter: {
 		card: "summary_large_image",
-		title: "The Production Run | Superset",
+		title: "The Production Run | Paradev",
 		description: DESCRIPTION,
-		images: ["/opengraph-image"],
+		images: ["/og-image.png"],
 	},
 };
 
@@ -51,12 +56,15 @@ const H2 =
 	"text-2xl md:text-3xl font-medium tracking-tight text-foreground mt-4";
 const BODY = "text-muted-foreground mt-4 leading-relaxed";
 
+export const instant = false;
+
 export default async function ProductionRunPage({
 	searchParams,
 }: {
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-	await initServerI18n();
+	const locale = await initServerI18n();
+	const i18n = getI18nInstance(locale);
 
 	const requested = (await searchParams).run;
 	const wanted = Array.isArray(requested) ? requested[0] : requested;
@@ -68,25 +76,19 @@ export default async function ProductionRunPage({
 		RUNS.map((run) => [run.id, runStatus(run, now)]),
 	);
 	const statusLabels = Object.fromEntries(
-		RUNS.map((run) => [run.id, runStatusLabel(runStatus(run, now), run)]),
+		RUNS.map((run) => [run.id, runStatusLabel(runStatus(run, now), run, i18n)]),
 	);
 
 	return (
-		<main className="relative min-h-screen">
-			<div
-				className="absolute inset-0 pointer-events-none"
-				style={{
-					backgroundImage: `
-						linear-gradient(to right, transparent 0%, transparent calc(50% - 384px), rgba(255,255,255,0.06) calc(50% - 384px), rgba(255,255,255,0.06) calc(50% - 383px), transparent calc(50% - 383px), transparent calc(50% + 383px), rgba(255,255,255,0.06) calc(50% + 383px), rgba(255,255,255,0.06) calc(50% + 384px), transparent calc(50% + 384px))
-					`,
-				}}
-			/>
-
+		<LeaderboardLayout compact fullBleed>
 			<header className="relative border-b border-border">
-				<div className="max-w-3xl mx-auto px-6 pt-16 pb-10 md:pt-20 md:pb-12 relative">
+				<div className="max-w-3xl mx-auto px-4 sm:px-6 pt-8 pb-8 md:pt-12 relative">
 					<GridCross className="top-0 left-0" />
 					<GridCross className="top-0 right-0" />
 
+					<div className="mb-6">
+						<LeaderboardBackLink />
+					</div>
 					<div className="mb-8">
 						<ProductionLineMark />
 					</div>
@@ -95,7 +97,7 @@ export default async function ProductionRunPage({
 						<span className="text-brand shrink-0">●</span>
 						Prediction · First run September 2026
 					</span>
-					<h1 className="text-3xl md:text-4xl lg:text-5xl font-medium tracking-tight text-foreground mt-6">
+					<h1 className="text-3xl sm:text-4xl font-medium tracking-tight text-foreground mt-6">
 						The Production Run
 					</h1>
 					<p className={BODY}>
@@ -182,13 +184,15 @@ export default async function ProductionRunPage({
 								</dl>
 
 								<p className={BODY}>
-									Your tier is the{" "}
-									<strong className="text-foreground">minimum</strong> across
-									all five, never an average. Ten parallel sessions that never
-									merge anything leaves Output at the bottom, so you are at the
-									bottom. Every axis measures something you had to give up:
-									watching, reviewing, scheduling, holding state. You cannot
-									compensate for still doing one by doing more of another.
+									Your tier is a{" "}
+									<strong className="text-foreground">weighted score</strong>{" "}
+									across all five, so a strong axis genuinely offsets a weak
+									one. Cost is the exception: spend too much per merged PR and
+									it caps your tier outright, whatever the other four say. Every
+									axis measures something you had to give up: watching,
+									reviewing, scheduling, holding state. Axes we cannot measure
+									for you yet — Output and Cost before your first merged PR —
+									are left out of the score rather than counted as zero.
 								</p>
 								<p className={BODY}>
 									The gates are deliberately out of reach today, because a high
@@ -197,10 +201,11 @@ export default async function ProductionRunPage({
 									flaggable, and accounts that manufacture merges get hidden.
 								</p>
 								<p className={BODY}>
-									It runs over your trailing 30 days. You promote when 60% of
-									your active days clear the next tier, hold until you drop
-									under 40%, and sit unranked below 8 active days. One good
-									Tuesday moves nothing.
+									It runs over your trailing 30 days, on medians rather than
+									totals, and you sit unranked below 8 active days. Once you
+									reach a tier you hold it until the score drops more than three
+									points under the band that earned it. One good Tuesday moves
+									nothing.
 								</p>
 								<p className={BODY}>
 									None of your work leaves your machine: not prompts, file
@@ -213,7 +218,7 @@ export default async function ProductionRunPage({
 										<strong className="text-foreground">On being wrong.</strong>{" "}
 										These floors are calibration guesses and will move as real
 										data arrives. Output is the weakest today: PR sync is
-										GitHub-only, sees only work inside Superset workspaces, and
+										GitHub-only, sees only work inside Paradev workspaces, and
 										can miss a merge observed while the app is closed. We would
 										rather ship an instrument that undercounts and fix it in
 										public.
@@ -262,8 +267,9 @@ export default async function ProductionRunPage({
 								</div>
 
 								<p className={BODY}>
-									The badge waits, then jumps: it cannot move until the slowest
-									axis clears, and for a stretch in the middle every axis reads{" "}
+									The badge waits, then jumps: the weighted score has to clear a
+									band before anything moves, and for a stretch in the middle
+									every axis reads{" "}
 									<em className="not-italic text-foreground">holding</em> at
 									once. Meanwhile the cost of landing one change falls the whole
 									way. The slider runs a few months past August 2028 so the top
@@ -465,12 +471,12 @@ export default async function ProductionRunPage({
 						without a name attached.
 					</p>
 					<div className="mt-8 flex items-center justify-center gap-4">
-						<Link
-							href="/download"
+						<DownloadLink
+							source="production_run"
 							className="bg-foreground text-background px-6 py-3 text-sm font-normal transition-colors hover:bg-brand hover:text-white"
 						>
-							Download Superset
-						</Link>
+							Download Paradev
+						</DownloadLink>
 						<Link
 							href="/leaderboard"
 							className="group inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
@@ -483,6 +489,6 @@ export default async function ProductionRunPage({
 					</div>
 				</div>
 			</section>
-		</main>
+		</LeaderboardLayout>
 	);
 }

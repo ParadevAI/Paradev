@@ -50,6 +50,7 @@ export function mapEventType(
 		eventType === "PostToolUse" ||
 		eventType === "PostToolUseFailure" ||
 		eventType === "PermissionResult" ||
+		eventType === "ElicitationResult" ||
 		eventType === "BeforeAgent" ||
 		eventType === "AfterTool" ||
 		eventType === "userPromptSubmitted" ||
@@ -58,12 +59,14 @@ export function mapEventType(
 		eventType === "post_tool_use" ||
 		eventType === "post_tool_use_failure" ||
 		eventType === "task_started" ||
+		eventType === "pre_tool" ||
 		eventType === "before_tool"
 	) {
 		return "Start";
 	}
 	if (
 		eventType === "PermissionRequest" ||
+		eventType === "Elicitation" ||
 		eventType === "Notification" ||
 		eventType === "PreToolUse" ||
 		eventType === "preToolUse" ||
@@ -89,6 +92,7 @@ export function mapEventType(
 		eventType === "agent-turn-complete" ||
 		eventType === "AfterAgent" ||
 		eventType === "task_complete" ||
+		eventType === "post_agent" ||
 		eventType === "post_agent_turn"
 	) {
 		return "Stop";

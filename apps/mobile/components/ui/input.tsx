@@ -1,10 +1,17 @@
 import { Platform, TextInput } from "react-native";
+import { useTheme } from "@/hooks/useTheme";
 import { cn } from "@/lib/utils";
+
+// Android fills the selection with this colour, so it must stay see-through.
+const SELECTION_ANDROID = "rgba(250, 250, 250, 0.3)";
 
 function Input({
 	className,
 	...props
 }: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
+	// The caret and selection would otherwise take the app's accent, which is
+	// dark for the system surfaces we present and would vanish in here.
+	const theme = useTheme();
 	return (
 		<TextInput
 			className={cn(
@@ -26,6 +33,11 @@ function Input({
 				}),
 				className,
 			)}
+			selectionColor={Platform.select({
+				android: SELECTION_ANDROID,
+				default: theme.foreground,
+			})}
+			cursorColor={theme.foreground}
 			{...props}
 		/>
 	);

@@ -1,1 +1,5 @@
-export { PortForwardsProvider, usePortForward } from "./PortForwardsProvider";
+export {
+	PortForwardsProvider,
+	useExplicitForwards,
+	usePortForward,
+} from "./PortForwardsProvider";

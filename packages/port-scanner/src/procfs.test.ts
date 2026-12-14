@@ -1,5 +1,84 @@
-import { describe, expect, test } from "bun:test";
-import { parseIPv4Hex, parseIPv6Hex, parseProcNetLine } from "./procfs";
+import { describe, expect, spyOn, test } from "bun:test";
+import { promises as fs } from "node:fs";
+import {
+	createLimiter,
+	parseIPv4Hex,
+	parseIPv6Hex,
+	parseProcNetLine,
+	readEnvValuesLinuxProcfs,
+} from "./procfs";
+
+describe("createLimiter", () => {
+	test("does not exceed the limit when a caller concurrently arrives as a slot is handed over", async () => {
+		const limiter = createLimiter(1);
+		let count: number = 0;
+		let max: number = 0;
+
+		const task = async () => {
+			count++;
+			max = Math.max(max, count);
+			await Promise.resolve();
+			count--;
+		};
+
+		// A holds the only slot until the gate opens so B queues behind
+		const gate = Promise.withResolvers<void>();
+		const a = limiter(async () => {
+			count++;
+			max = Math.max(max, count);
+			await gate.promise;
+			count--;
+		});
+		const b = limiter(task);
+
+		// Let A finish releasing its slot, B not resuming yet. C enters in this window.
+		gate.resolve();
+		await gate.promise;
+		await Promise.resolve();
+		const c = limiter(task);
+		await Promise.all([a, b, c]);
+		expect(max).toBe(1); // Max should not cross concurrency limit
+	});
+});
+
+describe("readEnvValuesLinuxProcfs", () => {
+	test("forwards cancellation to active reads and does not swallow it", async () => {
+		const controller = new AbortController();
+		const reason = new Error("scan cancelled");
+		const read = spyOn(fs, "readFile").mockImplementation(async () => {
+			controller.abort(reason);
+			throw reason;
+		});
+		try {
+			await expect(
+				readEnvValuesLinuxProcfs(
+					[123],
+					["SUPERSET_TERMINAL_ID"],
+					controller.signal,
+				),
+			).rejects.toBe(reason);
+			expect(read).toHaveBeenCalledWith("/proc/123/environ", {
+				encoding: "utf-8",
+				signal: controller.signal,
+			});
+		} finally {
+			read.mockRestore();
+		}
+	});
+
+	test("continues to treat ordinary read failures as unreadable environments", async () => {
+		const read = spyOn(fs, "readFile").mockRejectedValue(
+			new Error("permission denied"),
+		);
+		try {
+			expect(
+				await readEnvValuesLinuxProcfs([123], ["SUPERSET_TERMINAL_ID"]),
+			).toEqual(new Map([[123, null]]));
+		} finally {
+			read.mockRestore();
+		}
+	});
+});
 
 describe("parseIPv4Hex", () => {
 	test("decodes little-endian hex to dotted quad", () => {

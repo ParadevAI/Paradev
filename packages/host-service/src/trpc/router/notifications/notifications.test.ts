@@ -1,5 +1,6 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, it, mock } from "bun:test";
+import { homedir } from "node:os";
 import { resolve } from "node:path";
 import type { AgentIdentity } from "@superset/shared/agent-identity";
 import { eq } from "drizzle-orm";
@@ -7,10 +8,16 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../../../db";
 import * as schema from "../../../db/schema";
-import { terminalSessions, workspaces } from "../../../db/schema";
+import {
+	terminalAgentBindings,
+	terminalSessions,
+	workspaces,
+} from "../../../db/schema";
 import type { AgentLifecycleEventType } from "../../../events";
 import type { WorkspaceChangedMessage } from "../../../events/types";
 import { TerminalAgentStore } from "../../../terminal-agents";
+import { issueAttributionToken } from "../../../terminal-agents/attribution-token";
+import { SqliteTerminalAgentBindingPersistence } from "../../../terminal-agents/persistence";
 import type { HostServiceContext } from "../../../types";
 import {
 	getLocalWorkspace,
@@ -23,6 +30,7 @@ interface BroadcastedAgentLifecycleEvent {
 	eventType: AgentLifecycleEventType;
 	terminalId: string;
 	agent?: AgentIdentity;
+	preview?: string;
 	occurredAt: number;
 }
 
@@ -34,6 +42,9 @@ function createContext(
 	broadcastAgentLifecycle: ReturnType<
 		typeof mock<(event: BroadcastedAgentLifecycleEvent) => void>
 	>;
+	broadcastAgentBindingsChanged: ReturnType<
+		typeof mock<(event: { workspaceId: string; occurredAt: number }) => void>
+	>;
 	findFirst: ReturnType<typeof mock>;
 	taskStart: ReturnType<
 		typeof mock<(input: { id: string }) => Promise<unknown>>
@@ -42,6 +53,9 @@ function createContext(
 } {
 	const broadcastAgentLifecycle = mock(
 		(_event: BroadcastedAgentLifecycleEvent) => {},
+	);
+	const broadcastAgentBindingsChanged = mock(
+		(_event: { workspaceId: string; occurredAt: number }) => {},
 	);
 	const findFirst = mock(() => ({
 		sync: () =>
@@ -82,6 +96,7 @@ function createContext(
 		},
 		eventBus: {
 			broadcastAgentLifecycle,
+			broadcastAgentBindingsChanged,
 			broadcastWorkspaceChanged: () => {},
 		},
 		terminalAgentStore,
@@ -90,6 +105,7 @@ function createContext(
 	return {
 		ctx,
 		broadcastAgentLifecycle,
+		broadcastAgentBindingsChanged,
 		findFirst,
 		taskStart,
 		terminalAgentStore,
@@ -161,6 +177,157 @@ function createDbContext({
 }
 
 describe("notificationsRouter.hook", () => {
+	it("notifies and reports needs-input when a subagent hits a permission prompt", async () => {
+		const { ctx, broadcastAgentLifecycle, terminalAgentStore } =
+			createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Stop",
+			agent: { agentId: "claude", sessionId: "root" },
+		});
+		broadcastAgentLifecycle.mockClear();
+
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "PermissionRequest",
+			subagent: { id: "a1" },
+		});
+
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+		expect(broadcastAgentLifecycle.mock.calls[0]?.[0]).toMatchObject({
+			terminalId: "terminal-1",
+			eventType: "PermissionRequest",
+		});
+		expect(terminalAgentStore.get("terminal-1")?.lastEventType).toBe(
+			"PermissionRequest",
+		);
+
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "PostToolUse",
+			subagent: { id: "a1" },
+		});
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+		expect(terminalAgentStore.get("terminal-1")?.lastEventType).toBe("Stop");
+	});
+
+	it("routes subagent events to the roster without a lifecycle broadcast or session capture", async () => {
+		const {
+			ctx,
+			broadcastAgentLifecycle,
+			broadcastAgentBindingsChanged,
+			terminalAgentStore,
+		} = createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Start",
+			agent: { agentId: "claude", sessionId: "root" },
+		});
+
+		const result = await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "SubagentStart",
+			subagent: { id: "a1", type: "Explore" },
+		});
+
+		expect(result).toEqual({ success: true, ignored: false });
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+		expect(broadcastAgentBindingsChanged).toHaveBeenCalledTimes(1);
+		const binding = terminalAgentStore.get("terminal-1");
+		expect(binding?.agentSessionId).toBe("root");
+		expect(binding?.lastEventType).toBe("Start");
+		expect(binding?.subagents?.map((s) => [s.id, s.agentType])).toEqual([
+			["a1", "Explore"],
+		]);
+
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "SubagentStop",
+			subagent: { id: "a1" },
+		});
+		expect(terminalAgentStore.get("terminal-1")?.subagents).toBeUndefined();
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+	});
+
+	it("resolves transcript paths with the parent binding's harness", async () => {
+		const { ctx, terminalAgentStore } = createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+
+		await caller.hook({
+			terminalId: "terminal-claude",
+			eventType: "Start",
+			agent: { agentId: "claude", sessionId: "parent" },
+		});
+		await caller.hook({
+			terminalId: "terminal-claude",
+			eventType: "SubagentStart",
+			subagent: {
+				id: "child",
+				sessionId: "parent",
+				transcriptPath: `${homedir()}/sessions/parent.jsonl`,
+			},
+		});
+
+		await caller.hook({
+			terminalId: "terminal-codex",
+			eventType: "Start",
+			agent: { agentId: "codex", sessionId: "parent" },
+		});
+		await caller.hook({
+			terminalId: "terminal-codex",
+			eventType: "SubagentStart",
+			subagent: {
+				id: "child",
+				sessionId: "parent",
+				transcriptPath: `${homedir()}/sessions/parent.jsonl`,
+			},
+		});
+
+		expect(
+			terminalAgentStore.get("terminal-claude")?.subagents?.[0]?.transcriptPath,
+		).toBe(`${homedir()}/sessions/parent/subagents/agent-child.jsonl`);
+		expect(
+			terminalAgentStore.get("terminal-codex")?.subagents?.[0]?.transcriptPath,
+		).toBe(`${homedir()}/sessions/parent.jsonl`);
+	});
+
+	it("drops a Claude child event that names the parent's previous session", async () => {
+		const { ctx, terminalAgentStore } = createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Start",
+			agent: { agentId: "claude", sessionId: "s2" },
+		});
+		const result = await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "SubagentStart",
+			subagent: { id: "old-child", sessionId: "s1" },
+		});
+		expect(result).toEqual({ success: true, ignored: true });
+		expect(terminalAgentStore.get("terminal-1")?.subagents).toBeUndefined();
+	});
+
+	it("keeps only transcript paths that look like harness files under home", async () => {
+		const { ctx, terminalAgentStore } = createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Start",
+			agent: { agentId: "codex", sessionId: "root" },
+		});
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "SubagentStart",
+			subagent: { id: "c1", transcriptPath: "/etc/passwd" },
+		});
+		expect(
+			terminalAgentStore.get("terminal-1")?.subagents?.[0]?.transcriptPath,
+		).toBeUndefined();
+	});
+
 	it("derives workspaceId from terminalId before broadcasting", async () => {
 		const { ctx, broadcastAgentLifecycle, findFirst } =
 			createContext("workspace-1");
@@ -182,6 +349,40 @@ describe("notificationsRouter.hook", () => {
 		expect(typeof broadcastAgentLifecycle.mock.calls[0]?.[0].occurredAt).toBe(
 			"number",
 		);
+	});
+
+	it("broadcasts an MCP dialog once when the late Notification follows the Elicitation hook", async () => {
+		const { ctx, broadcastAgentLifecycle } = createContext("workspace-1");
+		const caller = notificationsRouter.createCaller(ctx);
+
+		const agent = { agentId: "claude", sessionId: "session-abc" };
+
+		await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Elicitation",
+			agent,
+		});
+		const repeat = await caller.hook({
+			terminalId: "terminal-1",
+			eventType: "Notification",
+			agent,
+		});
+
+		expect(repeat).toEqual({ success: true, ignored: true });
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
+		expect(broadcastAgentLifecycle.mock.calls[0]?.[0]).toMatchObject({
+			eventType: "PermissionRequest",
+		});
+	});
+
+	it("broadcasts a Notification when no prompt is open yet", async () => {
+		const { ctx, broadcastAgentLifecycle } = createContext("workspace-1");
+
+		await notificationsRouter
+			.createCaller(ctx)
+			.hook({ terminalId: "terminal-1", eventType: "Notification" });
+
+		expect(broadcastAgentLifecycle).toHaveBeenCalledTimes(1);
 	});
 
 	it("ignores missing or unknown terminal ids", async () => {
@@ -414,5 +615,122 @@ describe("notificationsRouter.hook", () => {
 		} finally {
 			console.warn = warn;
 		}
+	});
+});
+
+it("broadcasts a bounded preview with the lifecycle event", async () => {
+	const { ctx, broadcastAgentLifecycle } = createContext("workspace-1");
+	await notificationsRouter.createCaller(ctx).hook({
+		terminalId: "terminal-1",
+		eventType: "Stop",
+		preview: "x".repeat(5000),
+	});
+	expect(broadcastAgentLifecycle.mock.calls[0]?.[0].preview).toBe(
+		"x".repeat(4000),
+	);
+});
+
+describe("reported transcript path", () => {
+	function createPersistedContext() {
+		const context = createDbContext({
+			terminalId: "terminal-1",
+			workspaceId: "workspace-1",
+		});
+		context.ctx.terminalAgentStore = new TerminalAgentStore(
+			new SqliteTerminalAgentBindingPersistence(context.db),
+		);
+		return context;
+	}
+
+	function storedPath(db: HostDb) {
+		return db
+			.select({ path: terminalAgentBindings.transcriptPath })
+			.from(terminalAgentBindings)
+			.where(eq(terminalAgentBindings.terminalId, "terminal-1"))
+			.get()?.path;
+	}
+
+	it("keeps the main session's transcript path on its binding", async () => {
+		const { ctx, db } = createPersistedContext();
+		const transcriptPath = resolve(
+			homedir(),
+			".claude/projects/-tmp-workspace-1/s-1.jsonl",
+		);
+		await notificationsRouter.createCaller(ctx).hook({
+			terminalId: "terminal-1",
+			eventType: "Stop",
+			agent: { agentId: "claude", sessionId: "s-1" },
+			transcriptPath,
+		});
+		expect(storedPath(db)).toBe(transcriptPath);
+	});
+
+	it("drops a path the unauthenticated hook could use to point outside home", async () => {
+		const { ctx, db } = createPersistedContext();
+		await notificationsRouter.createCaller(ctx).hook({
+			terminalId: "terminal-1",
+			eventType: "Stop",
+			agent: { agentId: "claude", sessionId: "s-1" },
+			transcriptPath: "/etc/s-1.jsonl",
+		});
+		expect(storedPath(db)).toBeNull();
+	});
+});
+
+describe("login attribution authentication", () => {
+	it("publishes launch events after the binding and account are readable", async () => {
+		const { ctx, terminalAgentStore, broadcastAgentLifecycle } =
+			createContext("workspace-1");
+		const observed: unknown[] = [];
+		broadcastAgentLifecycle.mockImplementation(() => {
+			observed.push(terminalAgentStore.get("terminal-1"));
+		});
+		await notificationsRouter.createCaller(ctx).hook({
+			terminalId: "terminal-1",
+			eventType: "SessionStart",
+			agent: { agentId: "codex" },
+			accountProfile: "",
+			apiKey: true,
+			attributionToken: issueAttributionToken("terminal-1"),
+		});
+		expect(observed).toEqual([
+			expect.objectContaining({
+				agentId: "codex",
+				workspaceId: "workspace-1",
+				account: expect.objectContaining({ identity: "api-env" }),
+			}),
+		]);
+	});
+
+	for (const authorized of [false, true]) {
+		it(`records lifecycle events with ${authorized ? "verified" : "unverified"} attribution`, async () => {
+			const { ctx, terminalAgentStore } = createContext("workspace-1");
+			const caller = notificationsRouter.createCaller(ctx);
+			await caller.hook({
+				terminalId: "terminal-1",
+				eventType: "SessionStart",
+				agent: { agentId: "claude" },
+				accountProfile: "",
+				apiKey: true,
+				attributionToken: issueAttributionToken(
+					authorized ? "terminal-1" : "other-terminal",
+				),
+			});
+			expect(terminalAgentStore.get("terminal-1")?.agentId).toBe("claude");
+			expect(terminalAgentStore.get("terminal-1")?.account?.identity).toBe(
+				authorized ? "api-env" : undefined,
+			);
+		});
+	}
+	it("does not attribute unauthenticated API billing claims", async () => {
+		const { ctx, terminalAgentStore } = createContext("workspace-1");
+		await notificationsRouter.createCaller(ctx).hook({
+			terminalId: "terminal-1",
+			eventType: "SessionStart",
+			agent: { agentId: "claude" },
+			accountProfile: "",
+			apiKey: true,
+		});
+		expect(terminalAgentStore.get("terminal-1")?.account).toBeUndefined();
 	});
 });

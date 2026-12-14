@@ -1,12 +1,23 @@
 import { db } from "@superset/db/client";
-import { integrationConnections } from "@superset/db/schema";
+import { connections } from "@superset/db/schema";
 import { withConnectionLock } from "@superset/db/utils";
 import { eq } from "drizzle-orm";
 import { GaxiosError, type GaxiosResponse } from "gaxios";
 import { type Credentials, OAuth2Client } from "google-auth-library";
 import { z } from "zod";
 import { env } from "../../../env";
-import { REFRESH_BUFFER_MS, REFRESH_TOKEN_TIMEOUT_MS } from "./constants";
+import {
+	decryptOptional,
+	decryptSecret,
+	encryptOptional,
+	encryptSecret,
+} from "../../../lib/connectors";
+import { markDisconnected } from "../token-refresh";
+import {
+	GOOGLE_SCOPES,
+	REFRESH_BUFFER_MS,
+	REFRESH_TOKEN_TIMEOUT_MS,
+} from "./constants";
 
 export const googleTokenResponseSchema = z.object({
 	access_token: z.string(),
@@ -27,6 +38,61 @@ export function googleErrorStatus(error: unknown): number | undefined {
 
 type GetTokenResponse = { tokens: Credentials; res: GaxiosResponse | null };
 
+export type GoogleOAuthClient = { clientId: string; clientSecret: string };
+
+const LEGACY_FLOW_SCOPES = new Set<string>([
+	...GOOGLE_SCOPES,
+	"https://www.googleapis.com/auth/userinfo.email",
+	"https://www.googleapis.com/auth/userinfo.profile",
+	"profile",
+]);
+
+/**
+ * A refresh token only works with the client that issued it, and no column
+ * records which. Connector-flow rows (GOOGLE_CONNECTIONS client) carry wider scopes.
+ */
+export function refreshClientsFor(
+	scopes: string[] | null,
+	primary: GoogleOAuthClient,
+	connector: GoogleOAuthClient | null,
+): GoogleOAuthClient[] {
+	if (!connector || connector.clientId === primary.clientId) return [primary];
+	const fromConnectorFlow = (scopes ?? []).some(
+		(scope) => !LEGACY_FLOW_SCOPES.has(scope),
+	);
+	return fromConnectorFlow ? [connector, primary] : [primary, connector];
+}
+
+function configuredRefreshClients(scopes: string[] | null) {
+	return refreshClientsFor(
+		scopes,
+		{ clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET },
+		env.GOOGLE_CONNECTIONS_CLIENT_ID && env.GOOGLE_CONNECTIONS_CLIENT_SECRET
+			? {
+					clientId: env.GOOGLE_CONNECTIONS_CLIENT_ID,
+					clientSecret: env.GOOGLE_CONNECTIONS_CLIENT_SECRET,
+				}
+			: null,
+	);
+}
+
+/** `invalid_grant` wins over `unauthorized_client`, so a revoked grant still disconnects. */
+export async function refreshWithIssuingClient<T>(
+	clients: GoogleOAuthClient[],
+	refresh: (client: GoogleOAuthClient) => Promise<T>,
+): Promise<{ client: GoogleOAuthClient; result: T }> {
+	let failure: unknown;
+	for (const client of clients) {
+		try {
+			return { client, result: await refresh(client) };
+		} catch (error) {
+			if (!isWrongClient(error) && !isInvalidGrant(error)) throw error;
+			if (!isInvalidGrant(failure)) failure = error;
+		}
+	}
+	throw failure;
+}
+
 /**
  * One connection's OAuth2 client. The SDK refreshes the access token when it
  * is within the buffer of expiring (and once more after a 401); the refresh
@@ -35,10 +101,13 @@ type GetTokenResponse = { tokens: Credentials; res: GaxiosResponse | null };
  * inside that lock.
  */
 class ConnectionOAuth2Client extends OAuth2Client {
-	constructor(private readonly connectionId: string) {
+	constructor(
+		private readonly connectionId: string,
+		private refreshClients: GoogleOAuthClient[],
+	) {
 		super({
-			clientId: env.GOOGLE_CLIENT_ID,
-			clientSecret: env.GOOGLE_CLIENT_SECRET,
+			clientId: refreshClients[0]?.clientId,
+			clientSecret: refreshClients[0]?.clientSecret,
 			eagerRefreshThresholdMillis: REFRESH_BUFFER_MS,
 			forceRefreshOnFailure: true,
 			// Applies to the token endpoint; API calls carry their own timeout.
@@ -48,32 +117,34 @@ class ConnectionOAuth2Client extends OAuth2Client {
 
 	protected override async refreshTokenNoCache(): Promise<GetTokenResponse> {
 		return withConnectionLock(this.connectionId, async (tx) => {
-			const [connection] = await tx
+			const [row] = await tx
 				.select({
-					accessToken: integrationConnections.accessToken,
-					refreshToken: integrationConnections.refreshToken,
-					tokenExpiresAt: integrationConnections.tokenExpiresAt,
-					disconnectedAt: integrationConnections.disconnectedAt,
+					accessToken: connections.accessToken,
+					refreshToken: connections.refreshToken,
+					tokenExpiresAt: connections.tokenExpiresAt,
+					disconnectedAt: connections.disconnectedAt,
 				})
-				.from(integrationConnections)
-				.where(eq(integrationConnections.id, this.connectionId))
+				.from(connections)
+				.where(eq(connections.id, this.connectionId))
 				.limit(1);
-			if (!connection?.refreshToken || connection.disconnectedAt) {
+			if (!row?.refreshToken || row.disconnectedAt) {
 				throw new Error(`Google connection ${this.connectionId} disconnected`);
 			}
+			const accessToken = await decryptSecret(row.accessToken);
+			const refreshToken = await decryptSecret(row.refreshToken);
 
 			// Another caller refreshed while this one waited on the lock: its
 			// token is stored and fresh, so use it instead of refreshing again.
 			if (
-				connection.accessToken !== this.credentials.access_token &&
-				connection.tokenExpiresAt &&
-				connection.tokenExpiresAt.getTime() > Date.now() + REFRESH_BUFFER_MS
+				accessToken !== this.credentials.access_token &&
+				row.tokenExpiresAt &&
+				row.tokenExpiresAt.getTime() > Date.now() + REFRESH_BUFFER_MS
 			) {
 				return {
 					tokens: {
-						access_token: connection.accessToken,
-						refresh_token: connection.refreshToken,
-						expiry_date: connection.tokenExpiresAt.getTime(),
+						access_token: accessToken,
+						refresh_token: refreshToken,
+						expiry_date: row.tokenExpiresAt.getTime(),
 					},
 					res: null,
 				};
@@ -81,18 +152,23 @@ class ConnectionOAuth2Client extends OAuth2Client {
 
 			let response: GetTokenResponse;
 			try {
-				response = await super.refreshTokenNoCache(connection.refreshToken);
+				const accepted = await refreshWithIssuingClient(
+					this.refreshClients,
+					(client) => {
+						this._clientId = client.clientId;
+						this._clientSecret = client.clientSecret;
+						return super.refreshTokenNoCache(refreshToken);
+					},
+				);
+				// Later refreshes on this instance skip the rejected client.
+				this.refreshClients = [accepted.client];
+				response = accepted.result;
 			} catch (error) {
 				// The grant was revoked (or the app's access removed in the account
 				// settings). Nothing here can recover it; the person has to reconnect.
+				// Not through `tx`: the rethrow rolls it back.
 				if (isInvalidGrant(error)) {
-					await tx
-						.update(integrationConnections)
-						.set({
-							disconnectedAt: new Date(),
-							disconnectReason: "invalid_grant",
-						})
-						.where(eq(integrationConnections.id, this.connectionId));
+					await markDisconnected(this.connectionId, "invalid_grant");
 				}
 				throw error;
 			}
@@ -100,68 +176,84 @@ class ConnectionOAuth2Client extends OAuth2Client {
 			const { tokens } = response;
 			if (tokens.access_token) {
 				await tx
-					.update(integrationConnections)
+					.update(connections)
 					.set({
-						accessToken: tokens.access_token,
-						refreshToken: tokens.refresh_token ?? connection.refreshToken,
+						accessToken: await encryptSecret(tokens.access_token),
+						refreshToken: await encryptOptional(
+							tokens.refresh_token ?? refreshToken,
+						),
 						tokenExpiresAt: tokens.expiry_date
 							? new Date(tokens.expiry_date)
 							: null,
 						disconnectedAt: null,
 						disconnectReason: null,
 					})
-					.where(eq(integrationConnections.id, this.connectionId));
+					.where(eq(connections.id, this.connectionId));
 			}
 			return response;
 		});
 	}
 }
 
-function isInvalidGrant(error: unknown): boolean {
-	if (!(error instanceof GaxiosError)) return false;
+function oauthErrorCode(error: unknown): string | undefined {
+	if (!(error instanceof GaxiosError)) return undefined;
 	const data = error.response?.data as { error?: string } | undefined;
-	return data?.error === "invalid_grant" || error.message === "invalid_grant";
+	return data?.error ?? error.message;
+}
+
+function isInvalidGrant(error: unknown): boolean {
+	return oauthErrorCode(error) === "invalid_grant";
+}
+
+function isWrongClient(error: unknown): boolean {
+	const code = oauthErrorCode(error);
+	return code === "unauthorized_client" || code === "invalid_client";
 }
 
 /**
  * An authenticated client for one connection, its tokens loaded from
- * `integration_connections`. Throws when the connection is disconnected or,
+ * `connections` and decrypted. Throws when the connection is disconnected or,
  * with no refresh token, its access token is about to expire.
  */
 export async function googleAuthFor(
 	connectionId: string,
 ): Promise<OAuth2Client> {
-	const connection = await db.query.integrationConnections.findFirst({
-		where: eq(integrationConnections.id, connectionId),
-		columns: {
-			accessToken: true,
-			refreshToken: true,
-			tokenExpiresAt: true,
-			disconnectedAt: true,
-		},
-	});
-	if (!connection || connection.disconnectedAt) {
+	const [row] = await db
+		.select({
+			accessToken: connections.accessToken,
+			refreshToken: connections.refreshToken,
+			tokenExpiresAt: connections.tokenExpiresAt,
+			disconnectedAt: connections.disconnectedAt,
+			scopes: connections.scopes,
+		})
+		.from(connections)
+		.where(eq(connections.id, connectionId))
+		.limit(1);
+	if (!row || row.disconnectedAt) {
 		throw new Error(`Google connection ${connectionId} disconnected`);
 	}
 
 	const expiresSoon =
-		!connection.tokenExpiresAt ||
-		connection.tokenExpiresAt.getTime() - Date.now() < REFRESH_BUFFER_MS;
-	if (!connection.refreshToken && expiresSoon) {
+		!row.tokenExpiresAt ||
+		row.tokenExpiresAt.getTime() - Date.now() < REFRESH_BUFFER_MS;
+	if (!row.refreshToken && expiresSoon) {
 		await db
-			.update(integrationConnections)
+			.update(connections)
 			.set({ disconnectedAt: new Date(), disconnectReason: "no_refresh_token" })
-			.where(eq(integrationConnections.id, connectionId));
+			.where(eq(connections.id, connectionId));
 		throw new Error(`Google connection ${connectionId} disconnected`);
 	}
 
-	const client = new ConnectionOAuth2Client(connectionId);
+	const client = new ConnectionOAuth2Client(
+		connectionId,
+		configuredRefreshClients(row.scopes),
+	);
 	client.setCredentials({
-		access_token: connection.accessToken,
-		refresh_token: connection.refreshToken,
+		access_token: await decryptSecret(row.accessToken),
+		refresh_token: await decryptOptional(row.refreshToken),
 		// A row without an expiry cannot be trusted; 1 rather than 0, which the
 		// SDK reads as "never expires", forces a refresh before first use.
-		expiry_date: connection.tokenExpiresAt?.getTime() ?? 1,
+		expiry_date: row.tokenExpiresAt?.getTime() ?? 1,
 	});
 	return client;
 }

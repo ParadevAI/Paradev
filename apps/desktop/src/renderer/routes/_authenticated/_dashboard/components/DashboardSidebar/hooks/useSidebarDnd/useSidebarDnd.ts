@@ -1,5 +1,6 @@
 import {
 	type Activators,
+	type ClientRect,
 	type CollisionDetection,
 	closestCenter,
 	type DragEndEvent,
@@ -35,6 +36,16 @@ import {
 } from "react";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { laneProjectIdForScope } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
+import {
+	SIDEBAR_LANES,
+	type SidebarLaneKey,
+	useSidebarLaneOrderStore,
+} from "renderer/stores/sidebar-lane-order";
+import {
+	useWorkspaceTransactionsStore,
+	type WorkspaceTransactionSnapshot,
+} from "renderer/stores/workspace-creates";
+import { useDashboardSidebarSelection } from "../../providers/DashboardSidebarSelectionProvider";
 import type {
 	DashboardSidebarPinnedWorkspace,
 	DashboardSidebarProject,
@@ -42,6 +53,9 @@ import type {
 	DashboardSidebarSection,
 	DashboardSidebarWorkspace,
 } from "../../types";
+import { DRAG_ACTIVATION_DISTANCE_PX } from "./constants";
+import { gatherBlockAtDrop, withoutFollowers } from "./multiDrag";
+import { crossGroupDropIndex } from "./projectDrop";
 import {
 	buildTopLevelUnits,
 	closestUnitCenter,
@@ -54,10 +68,11 @@ import {
 const WS = "ws::";
 const SEC = "sec::";
 const DROP_ZONE = "dropzone::";
+const LANE = "lane::";
 
-export const wsId = (id: string) => `${WS}${id}`;
-export const secId = (id: string) => `${SEC}${id}`;
-export const isSec = (id: UniqueIdentifier) => String(id).startsWith(SEC);
+const wsId = (id: string) => `${WS}${id}`;
+const secId = (id: string) => `${SEC}${id}`;
+const isSec = (id: UniqueIdentifier) => String(id).startsWith(SEC);
 
 export const parseId = (id: UniqueIdentifier) => {
 	const s = String(id);
@@ -68,6 +83,32 @@ export const parseId = (id: UniqueIdentifier) => {
 	return null;
 };
 
+export const laneId = (lane: SidebarLaneKey) => `${LANE}${lane}`;
+const parseLaneId = (id: UniqueIdentifier): SidebarLaneKey | null => {
+	const s = String(id);
+	if (!s.startsWith(LANE)) return null;
+	return SIDEBAR_LANES.find((lane) => lane === s.slice(LANE.length)) ?? null;
+};
+
+export function laneRectAfterTravel(
+	laneRect: ClientRect,
+	travel: number,
+): ClientRect {
+	return {
+		...laneRect,
+		top: laneRect.top + travel,
+		bottom: laneRect.bottom + travel,
+	};
+}
+
+const workspaceIdsOf = (ids: UniqueIdentifier[]): ReadonlySet<string> =>
+	new Set(
+		ids.flatMap((id) => {
+			const parsed = parseId(id);
+			return parsed?.type === "workspace" ? [parsed.realId] : [];
+		}),
+	);
+
 // ── Containers ───────────────────────────────────────────────────────
 //
 // Every workspace row lives in exactly one container: the top-level Pinned
@@ -77,6 +118,20 @@ export const parseId = (id: UniqueIdentifier) => {
 
 export const PINNED_CONTAINER = "pinned";
 export const SESSIONS_CONTAINER = "sessions";
+
+const PROJECT_GROUP = "pgroup::";
+const UNGROUPED = "default";
+/** Drop target of a project section header; null is the default Projects list. */
+export const projectGroupDropId = (groupId: string | null) =>
+	`${PROJECT_GROUP}${groupId ?? UNGROUPED}`;
+const parseProjectGroupDropId = (
+	id: UniqueIdentifier,
+): { groupId: string | null } | null => {
+	const s = String(id);
+	if (!s.startsWith(PROJECT_GROUP)) return null;
+	const groupId = s.slice(PROJECT_GROUP.length);
+	return { groupId: groupId === UNGROUPED ? null : groupId };
+};
 
 export const dropZoneId = (container: string) => `${DROP_ZONE}${container}`;
 const parseDropZoneId = (id: UniqueIdentifier): string | null => {
@@ -137,9 +192,30 @@ function withContainerList(
 	};
 }
 
+function withoutFollowersInEveryContainer(
+	items: SidebarDndItems,
+	activeId: UniqueIdentifier,
+	movedIds: readonly UniqueIdentifier[],
+): SidebarDndItems {
+	if (movedIds.length <= 1) return items;
+	const lift = (list: UniqueIdentifier[]) =>
+		withoutFollowers(list, activeId, movedIds);
+	return {
+		...items,
+		pinned: lift(items.pinned),
+		sessions: lift(items.sessions),
+		byProject: Object.fromEntries(
+			Object.entries(items.byProject).map(([projectId, list]) => [
+				projectId,
+				lift(list),
+			]),
+		),
+	};
+}
+
 // ── Measuring config ─────────────────────────────────────────────────
 
-export const measuring = {
+const measuring = {
 	droppable: { strategy: MeasuringStrategy.Always as const },
 };
 
@@ -198,6 +274,40 @@ function fingerprintChildren(children: DashboardSidebarProjectChild[]): string {
 }
 
 /**
+ * True while a host write started by the last drop (a tag strip/add) has not
+ * settled. Only `update` transactions for the rows that drop wrote count:
+ * a rename elsewhere, or a pending create/delete, must not hold the model.
+ */
+export function hasInFlightRowWrite(
+	transactions: Record<string, Pick<WorkspaceTransactionSnapshot, "type">>,
+	dropWriteIds: ReadonlySet<string>,
+): boolean {
+	for (const workspaceId of dropWriteIds) {
+		if (transactions[workspaceId]?.type === "update") return true;
+	}
+	return false;
+}
+
+/**
+ * What the external-data sync effect should do this run. After a hold ends
+ * the model is reconciled even when the fingerprint matches what was last
+ * synced: a rejected write can roll the props back to exactly the pre-drop
+ * shape, and nothing else would ever replace the optimistic order.
+ */
+export function planExternalSync(input: {
+	inFlight: boolean;
+	wasHeld: boolean;
+	fingerprint: string;
+	prevFingerprint: string;
+}): "hold" | "sync" | "skip" {
+	if (input.inFlight) return "hold";
+	if (input.wasHeld || input.fingerprint !== input.prevFingerprint) {
+		return "sync";
+	}
+	return "skip";
+}
+
+/**
  * Section the row at `id` belongs to after landing in `list`: the section of
  * the row directly above it (a header counts as its own section), or null when
  * it sits at the top / below an ungrouped row.
@@ -253,9 +363,17 @@ function parseFlatItems(
 
 // ── Context ──────────────────────────────────────────────────────────
 
-export type SidebarDndActiveItem =
+type SidebarDndItemType = "lane" | "project" | "workspace" | "section";
+
+type SidebarDndActiveItem =
+	| { type: "lane"; lane: SidebarLaneKey }
 	| { type: "project"; project: DashboardSidebarProject }
-	| { type: "workspace"; workspace: DashboardSidebarWorkspace }
+	| {
+			type: "workspace";
+			workspace: DashboardSidebarWorkspace;
+			/** Rows moving in this drag: 1, or the size of the dragged selection. */
+			count: number;
+	  }
 	| { type: "section"; section: DashboardSidebarSection };
 
 /**
@@ -266,14 +384,14 @@ export type SidebarDndActiveItem =
  * `useDroppable().isOver` locally; the predicted accent renders on the
  * DragOverlay ghost instead of the in-list row.
  */
-export interface DashboardSidebarDndValue {
+interface DashboardSidebarDndValue {
 	pinnedItems: UniqueIdentifier[];
 	sessionItems: UniqueIdentifier[];
 	projectItems: Record<string, UniqueIdentifier[]>;
 	/** Sorting strategy for a container's SortableContext (see the hook). */
 	getContainerSortingStrategy: (containerId: string) => SortingStrategy;
 	activeId: UniqueIdentifier | null;
-	activeType: "project" | "workspace" | "section" | null;
+	activeType: SidebarDndItemType | null;
 	/** Container currently holding the active workspace/section, if any. */
 	activeContainer: string | null;
 	/** Real id of the section being dragged, if the active item is a section. */
@@ -288,6 +406,10 @@ export interface DashboardSidebarDndValue {
 	projectsById: Map<string, DashboardSidebarProject>;
 	groupInfo: Map<string, { sectionId: string; color: string | null }>;
 	collapsedSectionIds: Set<string>;
+	/** Rows and folders are a sorted view: their sortables are inert. */
+	isChildDragDisabled: boolean;
+	/** Selected rows travelling with the dragged row (it is not among them). */
+	dragFollowerIds: ReadonlySet<string>;
 }
 
 const DashboardSidebarDndContext =
@@ -343,15 +465,30 @@ interface UseSidebarDndOptions {
 	pinnedWorkspaces: DashboardSidebarPinnedWorkspace[];
 	/** The Sessions lane, shaped like a project's children (rows + folders). */
 	sessionChildren: DashboardSidebarProjectChild[];
-	onReorderProjects: (projectIds: string[]) => void;
 	/**
-	 * True while a non-manual sort or an active filter means the rendered
-	 * lists are a transformed view of the manual order. Committing a drop in
-	 * that state would rewrite tabOrder against the view and corrupt the real
-	 * order of hidden/reordered siblings, so every drag (projects, workspaces,
-	 * folders, pinned, sessions) is inert.
+	 * `moved` names the dragged project and the section it landed in, when the
+	 * drop resolved one: a project it was dropped over, or a section header.
 	 */
-	disabled?: boolean;
+	onReorderProjects: (
+		projectIds: string[],
+		moved: { projectId: string; groupId: string | null },
+	) => void;
+	/**
+	 * True while a filter hides projects: the rendered project list is a
+	 * subset of the manual order, so committing a drop would rewrite tabOrder
+	 * against the view. The sort modes never reorder projects, so they do not
+	 * set this — a project stays draggable while its workspaces are sorted.
+	 */
+	projectDragDisabled?: boolean;
+	/**
+	 * True while a non-manual sort or an active filter means every project's
+	 * child list is a transformed view of the manual order. Committing a drop
+	 * there would corrupt the real order of reordered/hidden siblings, so
+	 * every row drag (workspaces, folders, pinned, sessions) is inert —
+	 * including in the unsorted Pinned and Sessions lanes, whose drags can
+	 * land in a project.
+	 */
+	childDragDisabled?: boolean;
 }
 
 export function useSidebarDnd({
@@ -359,7 +496,8 @@ export function useSidebarDnd({
 	pinnedWorkspaces,
 	sessionChildren,
 	onReorderProjects,
-	disabled = false,
+	projectDragDisabled = false,
+	childDragDisabled = false,
 }: UseSidebarDndOptions) {
 	const {
 		reorderPinnedWorkspaces,
@@ -368,24 +506,54 @@ export function useSidebarDnd({
 		setWorkspacePinned,
 	} = useDashboardSidebarState();
 
+	const { selectedWorkspaceIds, clearSelection, noteDragCancelled } =
+		useDashboardSidebarSelection();
+	const selectedWorkspaceIdsRef = useRef(selectedWorkspaceIds);
+	useEffect(() => {
+		selectedWorkspaceIdsRef.current = selectedWorkspaceIds;
+	}, [selectedWorkspaceIds]);
+	// The dragged selection in visual order, the dragged row included. Empty
+	// for a single-row drag.
+	const [dragBlock, setDragBlock] = useState<UniqueIdentifier[]>([]);
+	const dragBlockRef = useRef<UniqueIdentifier[]>([]);
+	const setDragBlockSync = useCallback((block: UniqueIdentifier[]) => {
+		dragBlockRef.current = block;
+		setDragBlock(block);
+	}, []);
+
+	const noDragsPossible = projectDragDisabled && childDragDisabled;
+	// useSensor memoizes on the options object's identity, and this hook
+	// re-renders on every hovered-row change mid-drag. Inline option literals
+	// therefore rebuilt the sensor list each time, which recomputed every
+	// sortable's `listeners` and busted the memo that keeps each project's
+	// section subtree (rows, menus, dialogs) out of the per-move render.
+	const sensorOptions = useMemo(
+		() => ({
+			// 5px absorbs the 1-3px of jitter a real click carries without
+			// turning it into a pickup; anything smaller starts reordering rows
+			// on sloppy clicks. The trailing click after an activated drag is
+			// already swallowed by dnd-kit (capture-phase document click
+			// listener installed at activation, detached one event loop after
+			// the drag ends).
+			mouse: {
+				activationConstraint: { distance: DRAG_ACTIVATION_DISTANCE_PX },
+				disabled: noDragsPossible,
+			},
+			touch: {
+				activationConstraint: { delay: 200, tolerance: 5 },
+				disabled: noDragsPossible,
+			},
+			keyboard: {
+				coordinateGetter: sortableKeyboardCoordinates,
+				disabled: noDragsPossible,
+			},
+		}),
+		[noDragsPossible],
+	);
 	const sensors = useSensors(
-		// 5px absorbs the 1-3px of jitter a real click carries without turning
-		// it into a pickup; anything smaller starts reordering rows on sloppy
-		// clicks. The trailing click after an activated drag is already
-		// swallowed by dnd-kit (capture-phase document click listener installed
-		// at activation, detached one event loop after the drag ends).
-		useSensor(GatedMouseSensor, {
-			activationConstraint: { distance: 5 },
-			disabled,
-		}),
-		useSensor(GatedTouchSensor, {
-			activationConstraint: { delay: 200, tolerance: 5 },
-			disabled,
-		}),
-		useSensor(GatedKeyboardSensor, {
-			coordinateGetter: sortableKeyboardCoordinates,
-			disabled,
-		}),
+		useSensor(GatedMouseSensor, sensorOptions.mouse),
+		useSensor(GatedTouchSensor, sensorOptions.touch),
+		useSensor(GatedKeyboardSensor, sensorOptions.keyboard),
 	);
 
 	const [items, setItems] = useState<SidebarDndItems>(() => ({
@@ -425,8 +593,9 @@ export function useSidebarDnd({
 	);
 
 	const typeOf = useCallback(
-		(id: UniqueIdentifier): "project" | "workspace" | "section" | null => {
+		(id: UniqueIdentifier): SidebarDndItemType | null => {
 			const s = String(id);
+			if (s.startsWith(LANE)) return "lane";
 			if (s.startsWith(WS)) return "workspace";
 			if (s.startsWith(SEC)) return "section";
 			if (projectIds.has(s)) return "project";
@@ -439,8 +608,23 @@ export function useSidebarDnd({
 
 	// Sync from external data when items or their order/membership changes
 	const prevFingerprintRef = useRef("");
+	// Workspace ids whose host rows the last drop may have written, set by the
+	// drop handler before it persists; cleared once their writes settle.
+	const dropWriteIdsRef = useRef<ReadonlySet<string>>(new Set());
+	const heldRef = useRef(false);
+	const workspaceTransactionsById = useWorkspaceTransactionsStore(
+		(state) => state.byWorkspaceId,
+	);
 	useEffect(() => {
 		if (activeId || activeIdRef.current) return; // Don't reset during active drag
+		// A drop across a folder boundary strips or adds a host tag. The host
+		// cache is patched before the request goes out, but its observers
+		// re-render on a later task, so on the drop commit the props still
+		// carry the old tag and would re-file the row into the folder it just
+		// left (visible as the row snapping back, then jumping once the write
+		// lands). Hold the drag model while that drop's host writes are in
+		// flight; the store clears on success or failure and this effect
+		// re-runs against converged data.
 		const fingerprint = [
 			pinnedWorkspaces.map((ws) => ws.id).join("|"),
 			fingerprintChildren(sessionChildren),
@@ -450,7 +634,22 @@ export function useSidebarDnd({
 				)
 				.join(";"),
 		].join("\n");
-		if (fingerprint !== prevFingerprintRef.current) {
+		const plan = planExternalSync({
+			inFlight: hasInFlightRowWrite(
+				workspaceTransactionsById,
+				dropWriteIdsRef.current,
+			),
+			wasHeld: heldRef.current,
+			fingerprint,
+			prevFingerprint: prevFingerprintRef.current,
+		});
+		if (plan === "hold") {
+			heldRef.current = true;
+			return;
+		}
+		dropWriteIdsRef.current = new Set();
+		heldRef.current = false;
+		if (plan === "sync") {
 			prevFingerprintRef.current = fingerprint;
 			commitDragItems({
 				pinned: pinnedWorkspaces.map((ws) => wsId(ws.id)),
@@ -464,7 +663,14 @@ export function useSidebarDnd({
 				membership: buildMembership(projects, sessionChildren),
 			});
 		}
-	}, [projects, pinnedWorkspaces, sessionChildren, activeId, commitDragItems]);
+	}, [
+		projects,
+		pinnedWorkspaces,
+		sessionChildren,
+		activeId,
+		commitDragItems,
+		workspaceTransactionsById,
+	]);
 
 	// ── Lookups ──────────────────────────────────────────────────────
 
@@ -546,6 +752,10 @@ export function useSidebarDnd({
 
 	const activeItem = useMemo<SidebarDndActiveItem | null>(() => {
 		if (!activeId) return null;
+		if (activeType === "lane") {
+			const lane = parseLaneId(activeId);
+			return lane ? { type: "lane", lane } : null;
+		}
 		if (activeType === "project") {
 			const project = projectsById.get(String(activeId));
 			return project ? { type: "project", project } : null;
@@ -554,11 +764,36 @@ export function useSidebarDnd({
 		if (!parsed) return null;
 		if (parsed.type === "workspace") {
 			const ws = workspacesById.get(parsed.realId);
-			return ws ? { type: "workspace", workspace: ws } : null;
+			return ws
+				? {
+						type: "workspace",
+						workspace: ws,
+						count: Math.max(1, dragBlock.length),
+					}
+				: null;
 		}
 		const sec = sectionsById.get(parsed.realId);
 		return sec ? { type: "section", section: sec } : null;
-	}, [activeId, activeType, projectsById, workspacesById, sectionsById]);
+	}, [
+		activeId,
+		activeType,
+		projectsById,
+		workspacesById,
+		sectionsById,
+		dragBlock,
+	]);
+
+	const dragFollowerIds = useMemo(
+		() =>
+			new Set(
+				dragBlock.flatMap((id) => {
+					if (id === activeId) return [];
+					const parsed = parseId(id);
+					return parsed ? [parsed.realId] : [];
+				}),
+			),
+		[dragBlock, activeId],
+	);
 
 	// Color the active workspace's ghost should show based on where it would
 	// land. Only meaningful while it hovers inside a project list. Mirrors the
@@ -566,7 +801,12 @@ export function useSidebarDnd({
 	const predictedColor = useMemo(() => {
 		if (!activeId || !overId || activeType !== "workspace") return null;
 		if (!activeContainer || activeContainer === PINNED_CONTAINER) return null;
-		const list = getContainerList(items, activeContainer);
+		// Read the landing spot the way the drop does: without the followers.
+		const list = withoutFollowers(
+			getContainerList(items, activeContainer),
+			activeId,
+			dragBlock,
+		);
 		const oldIndex = list.indexOf(activeId);
 		const overIndex = list.indexOf(overId);
 		if (oldIndex === -1 || overIndex === -1) return null;
@@ -581,7 +821,15 @@ export function useSidebarDnd({
 		const parsed = parseId(sectionFlatId);
 		const sec = parsed ? sectionsById.get(parsed.realId) : undefined;
 		return sec?.color ?? null;
-	}, [activeId, overId, activeType, activeContainer, items, sectionsById]);
+	}, [
+		activeId,
+		overId,
+		activeType,
+		activeContainer,
+		items,
+		sectionsById,
+		dragBlock,
+	]);
 
 	// A section drag sorts top-level units — section headers (carrying their
 	// member rows) and ungrouped rows. The flat item list and every row's
@@ -602,31 +850,6 @@ export function useSidebarDnd({
 			return verticalListSortingStrategy;
 		},
 		[items, activeType, activeContainer],
-	);
-
-	// The sidebar data builder always sorts local main workspaces first,
-	// so any drop that lands an item above one would silently revert on
-	// the next rebuild (e.g. when the sidebar collapses and remounts).
-	// Normalize drop results to match what actually persists.
-	const normalizeMainFirst = useCallback(
-		(list: UniqueIdentifier[]) => {
-			const mains: UniqueIdentifier[] = [];
-			const rest: UniqueIdentifier[] = [];
-			for (const id of list) {
-				const parsed = parseId(id);
-				const ws =
-					parsed?.type === "workspace"
-						? workspacesById.get(parsed.realId)
-						: null;
-				if (ws?.type === "main" && ws.hostType === "local-device") {
-					mains.push(id);
-				} else {
-					rest.push(id);
-				}
-			}
-			return mains.length > 0 ? [...mains, ...rest] : list;
-		},
-		[workspacesById],
 	);
 
 	// ── Collision detection ──────────────────────────────────────────
@@ -666,11 +889,36 @@ export function useSidebarDnd({
 		(args) => {
 			const type = typeOf(args.active.id);
 
+			if (type === "lane") {
+				// The lanes fold at pickup, which moves every header away from
+				// the pointer (more so when the scroller clamps). Measure from
+				// where the dragged lane now sits plus the distance dragged, so
+				// a drop without travel is always a drop in place.
+				const laneArgs = {
+					...args,
+					droppableContainers: args.droppableContainers.filter(
+						(container) => parseLaneId(container.id) !== null,
+					),
+				};
+				const laneRect = args.droppableRects.get(args.active.id);
+				const pickupRect = args.active.rect.current.initial;
+				if (!laneRect || !pickupRect) return closestCenter(laneArgs);
+				return closestCenter({
+					...laneArgs,
+					collisionRect: laneRectAfterTravel(
+						laneRect,
+						args.collisionRect.top - pickupRect.top,
+					),
+				});
+			}
+
 			if (type === "project") {
 				return closestCenter({
 					...args,
-					droppableContainers: args.droppableContainers.filter((container) =>
-						projectIds.has(String(container.id)),
+					droppableContainers: args.droppableContainers.filter(
+						(container) =>
+							projectIds.has(String(container.id)) ||
+							parseProjectGroupDropId(container.id) !== null,
 					),
 				});
 			}
@@ -759,12 +1007,11 @@ export function useSidebarDnd({
 
 	const persistWorkspaceDrop = useCallback(
 		(
-			workspaceId: string,
+			workspaceIds: string[],
 			container: string,
 			containerList: UniqueIdentifier[],
 			membership: Record<string, string>,
 		) => {
-			const ws = workspacesById.get(workspaceId);
 			if (container === PINNED_CONTAINER) {
 				reorderPinnedWorkspaces(
 					containerList.flatMap((id) => {
@@ -777,17 +1024,18 @@ export function useSidebarDnd({
 							},
 						];
 					}),
-					// One drag pins at most one new workspace; the mutation drops
+					// One drag pins only the rows it carries; the mutation drops
 					// any other not-yet-pinned id as a corrupted-state safety net.
-					{ allowNewWorkspaceId: workspaceId },
+					{ allowNewWorkspaceIds: workspaceIds },
 				);
 				return;
 			}
 
 			// Dropped outside the Pinned section: clear the pin so the row lands
 			// where the commit below places it instead of snapping back.
-			if (ws?.isPinned) {
-				setWorkspacePinned(workspaceId, ws.projectId, false);
+			for (const workspaceId of workspaceIds) {
+				const ws = workspacesById.get(workspaceId);
+				if (ws?.isPinned) setWorkspacePinned(workspaceId, ws.projectId, false);
 			}
 
 			commitContainerToDb(container, containerList, membership);
@@ -802,13 +1050,30 @@ export function useSidebarDnd({
 
 	// ── Handlers ─────────────────────────────────────────────────────
 
-	const onDragStart = useCallback(({ active }: DragStartEvent) => {
-		activeIdRef.current = active.id;
-		lastOverIdRef.current = null;
-		recentlyMovedToNewContainerRef.current = false;
-		setActiveId(active.id);
-		clonedRef.current = itemsRef.current;
-	}, []);
+	const onDragStart = useCallback(
+		({ active }: DragStartEvent) => {
+			activeIdRef.current = active.id;
+			lastOverIdRef.current = null;
+			recentlyMovedToNewContainerRef.current = false;
+			setActiveId(active.id);
+			clonedRef.current = itemsRef.current;
+
+			const parsed = parseId(active.id);
+			const selected = selectedWorkspaceIdsRef.current;
+			if (parsed?.type === "workspace" && selected.includes(parsed.realId)) {
+				// The provider keeps the selection in visual order.
+				setDragBlockSync(selected.length > 1 ? selected.map(wsId) : []);
+				return;
+			}
+			setDragBlockSync([]);
+			// Dragging a row outside the selection moves that row only, so the
+			// checkmarks must not stay on rows this drag leaves behind.
+			if (selected.length > 0 && parseLaneId(active.id) === null) {
+				clearSelection();
+			}
+		},
+		[setDragBlockSync, clearSelection],
+	);
 
 	const onDragOver = useCallback(
 		({ active, over }: DragOverEvent) => {
@@ -874,10 +1139,12 @@ export function useSidebarDnd({
 		({ active, over }: DragEndEvent) => {
 			const type = typeOf(active.id);
 			const snapshot = clonedRef.current;
+			const block = dragBlockRef.current;
 			clonedRef.current = null;
 			activeIdRef.current = null;
 			setActiveId(null);
 			setOverId(null);
+			setDragBlockSync([]);
 
 			const revert = () => {
 				if (snapshot) commitDragItems(snapshot);
@@ -888,13 +1155,60 @@ export function useSidebarDnd({
 				return;
 			}
 
+			if (type === "lane") {
+				const lane = parseLaneId(active.id);
+				const target = parseLaneId(over.id);
+				if (lane && target && lane !== target) {
+					useSidebarLaneOrderStore.getState().moveLane(lane, target);
+				}
+				return;
+			}
+
 			if (type === "project") {
+				const projectId = String(active.id);
+				const order = projects.map((project) => project.id);
+				const oldIndex = order.indexOf(projectId);
+				if (oldIndex === -1) return;
+				const header = parseProjectGroupDropId(over.id);
+				if (header) {
+					// A header drop puts the project first in that section.
+					const firstInGroup = projects.findIndex(
+						(project) =>
+							project.id !== projectId && project.groupId === header.groupId,
+					);
+					onReorderProjects(
+						firstInGroup === -1
+							? order
+							: arrayMove(
+									order,
+									oldIndex,
+									firstInGroup > oldIndex ? firstInGroup - 1 : firstInGroup,
+								),
+						{ projectId, groupId: header.groupId },
+					);
+					return;
+				}
 				if (active.id !== over.id && projectIds.has(String(over.id))) {
-					const order = projects.map((project) => project.id);
-					const oldIndex = order.indexOf(String(active.id));
 					const newIndex = order.indexOf(String(over.id));
-					if (oldIndex !== -1 && newIndex !== -1) {
-						onReorderProjects(arrayMove(order, oldIndex, newIndex));
+					if (newIndex !== -1) {
+						const groupId = projects[newIndex]?.groupId ?? null;
+						const isSameGroup =
+							(projects[oldIndex]?.groupId ?? null) === groupId;
+						const dragged = active.rect.current.translated;
+						const isBelowTarget =
+							dragged !== null &&
+							dragged.top + dragged.height / 2 >
+								over.rect.top + over.rect.height / 2;
+						onReorderProjects(
+							arrayMove(
+								order,
+								oldIndex,
+								isSameGroup
+									? newIndex
+									: crossGroupDropIndex({ oldIndex, newIndex, isBelowTarget }),
+							),
+							{ projectId, groupId },
+						);
 					}
 				}
 				return;
@@ -925,11 +1239,9 @@ export function useSidebarDnd({
 					(unit) => unit.ids,
 				);
 
-				const newList =
-					container === SESSIONS_CONTAINER
-						? rebuilt
-						: normalizeMainFirst(rebuilt);
+				const newList = rebuilt;
 				commitDragItems(withContainerList(current, container, newList));
+				dropWriteIdsRef.current = workspaceIdsOf(newList);
 				commitContainerToDb(container, newList, current.membership);
 				return;
 			}
@@ -946,15 +1258,25 @@ export function useSidebarDnd({
 					return;
 				}
 
+				const isBlockDrag = block.length > 0;
+				const movedIds = isBlockDrag ? block : [active.id];
 				let targetList: UniqueIdentifier[];
-				let next = current;
+				// Followers leave their slots first, so the landing spot and its
+				// group are read without them.
+				const liftedCurrent = withoutFollowersInEveryContainer(
+					current,
+					active.id,
+					movedIds,
+				);
+				let next = liftedCurrent;
 				if (sourceContainer !== targetContainer) {
 					// onDragOver normally transfers before the drop; cover the drop
 					// that lands before the transfer fires.
-					const source = getContainerList(current, sourceContainer).filter(
-						(id) => id !== active.id,
-					);
-					targetList = [...getContainerList(current, targetContainer)];
+					const source = getContainerList(
+						liftedCurrent,
+						sourceContainer,
+					).filter((id) => id !== active.id);
+					targetList = [...getContainerList(liftedCurrent, targetContainer)];
 					const overIndex = targetList.indexOf(over.id);
 					targetList.splice(
 						overIndex === -1 ? targetList.length : overIndex,
@@ -963,19 +1285,12 @@ export function useSidebarDnd({
 					);
 					next = withContainerList(next, sourceContainer, source);
 				} else {
-					targetList = getContainerList(current, targetContainer);
+					targetList = getContainerList(liftedCurrent, targetContainer);
 					const oldIndex = targetList.indexOf(active.id);
 					const overIndex = targetList.indexOf(over.id);
 					if (oldIndex !== -1 && overIndex !== -1 && oldIndex !== overIndex) {
 						targetList = arrayMove(targetList, oldIndex, overIndex);
 					}
-				}
-
-				if (
-					targetContainer !== PINNED_CONTAINER &&
-					targetContainer !== SESSIONS_CONTAINER
-				) {
-					targetList = normalizeMainFirst(targetList);
 				}
 
 				// Skip the writes when the drop lands exactly where the drag
@@ -984,10 +1299,16 @@ export function useSidebarDnd({
 				const startList = snapshot
 					? getContainerList(snapshot, targetContainer)
 					: null;
+				const comparableStart =
+					startList && withoutFollowers(startList, active.id, movedIds);
 				const unchanged =
-					startList != null &&
-					startList.length === targetList.length &&
-					startList.every((id, index) => id === targetList[index]);
+					comparableStart != null &&
+					comparableStart.length === targetList.length &&
+					comparableStart.every((id, index) => id === targetList[index]);
+				if (unchanged && isBlockDrag) {
+					revert();
+					return;
+				}
 
 				const membership = { ...next.membership };
 				if (unchanged) {
@@ -1005,12 +1326,15 @@ export function useSidebarDnd({
 						targetContainer !== PINNED_CONTAINER
 							? membershipFromNeighbors(targetList, membership, active.id)
 							: null;
-					if (sectionFlatId) {
-						membership[String(active.id)] = sectionFlatId;
-					} else {
-						delete membership[String(active.id)];
+					for (const id of movedIds) {
+						if (sectionFlatId) {
+							membership[String(id)] = sectionFlatId;
+						} else {
+							delete membership[String(id)];
+						}
 					}
 				}
+				targetList = gatherBlockAtDrop(targetList, active.id, movedIds);
 
 				commitDragItems({
 					...withContainerList(next, targetContainer, targetList),
@@ -1018,8 +1342,12 @@ export function useSidebarDnd({
 				});
 
 				if (!unchanged) {
+					dropWriteIdsRef.current = workspaceIdsOf([
+						...targetList,
+						...getContainerList(next, sourceContainer),
+					]);
 					persistWorkspaceDrop(
-						parsed.realId,
+						[...workspaceIdsOf(movedIds)],
 						targetContainer,
 						targetList,
 						membership,
@@ -1032,10 +1360,10 @@ export function useSidebarDnd({
 			projects,
 			projectIds,
 			onReorderProjects,
-			normalizeMainFirst,
 			commitContainerToDb,
 			persistWorkspaceDrop,
 			commitDragItems,
+			setDragBlockSync,
 		],
 	);
 
@@ -1064,11 +1392,13 @@ export function useSidebarDnd({
 		if (clonedRef.current) {
 			commitDragItems(clonedRef.current);
 		}
+		noteDragCancelled();
+		setDragBlockSync([]);
 		activeIdRef.current = null;
 		setActiveId(null);
 		setOverId(null);
 		clonedRef.current = null;
-	}, [commitDragItems]);
+	}, [commitDragItems, noteDragCancelled, setDragBlockSync]);
 
 	const contextValue = useMemo<DashboardSidebarDndValue>(
 		() => ({
@@ -1086,6 +1416,8 @@ export function useSidebarDnd({
 			projectsById,
 			groupInfo,
 			collapsedSectionIds,
+			isChildDragDisabled: childDragDisabled,
+			dragFollowerIds,
 		}),
 		[
 			items,
@@ -1100,6 +1432,8 @@ export function useSidebarDnd({
 			projectsById,
 			groupInfo,
 			collapsedSectionIds,
+			childDragDisabled,
+			dragFollowerIds,
 		],
 	);
 

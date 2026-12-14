@@ -1,6 +1,11 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-export { type ClientOptions, Superset as default, Superset } from "./client";
+export {
+	type ClientOptions,
+	Paradev as default,
+	Paradev,
+	Superset,
+} from "./client";
 export { APIPromise } from "./core/api-promise";
 export {
 	APIConnectionError,
@@ -12,6 +17,7 @@ export {
 	ConflictError,
 	InternalServerError,
 	NotFoundError,
+	ParadevError,
 	PermissionDeniedError,
 	RateLimitError,
 	SupersetError,
@@ -21,32 +27,13 @@ export { toFile, type Uploadable } from "./core/uploads";
 
 // Resource classes + their data shapes — bare top-level exports so consumers
 // can `import { type Task } from '@superset_sh/sdk'` without going through
-// the `Superset` namespace.
+// the `Paradev` namespace.
 export {
 	type AgentCreateParams,
 	type AgentCreateResult,
-	type AgentListParams,
-	type AgentListResponse,
 	Agents,
-	type Automation,
-	type AutomationCreateParams,
-	type AutomationListResponse,
-	type AutomationLogsParams,
-	type AutomationLogsResponse,
-	type AutomationRun,
-	type AutomationRunDispatched,
-	Automations,
-	type AutomationSummary,
-	type AutomationUpdateParams,
-	type Host,
-	type HostAgentConfig,
-	type HostListResponse,
-	Hosts,
-	type HostWorkspace,
-	type Project,
-	type ProjectListResponse,
-	Projects,
-	type PromptTransport,
+	type CloudWorkspace,
+	type CloudWorkspaceStatus,
 	type Task,
 	type TaskCreateParams,
 	type TaskListItem,
@@ -66,15 +53,10 @@ export {
 	type TerminalSendResult,
 	Terminals,
 	type TerminalSummary,
-	type Workspace,
-	type WorkspaceAgentLaunch,
-	type WorkspaceCreateAgentResult,
 	type WorkspaceCreateParams,
-	type WorkspaceCreateResult,
-	type WorkspaceCreateSessionParams,
-	type WorkspaceCreateSessionResult,
 	type WorkspaceDeleteResult,
 	type WorkspaceListParams,
 	type WorkspaceListResponse,
 	Workspaces,
+	type WorkspaceUpdateParams,
 } from "./resources/index";

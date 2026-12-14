@@ -3,8 +3,14 @@ import { useParams } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
+import { authClient } from "renderer/lib/auth-client";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { hostQueryFn } from "renderer/lib/hostQueryFn";
+import {
+	PICKED_QUERY_PROPS,
+	pickQueryState,
+} from "renderer/lib/pickQueryState";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import {
@@ -17,6 +23,7 @@ import {
 	isTombstonedWorkspace,
 	loadHostWorkspacesSnapshot,
 	mergeHostWorkspaces,
+	normalizeServedWorkspaceRow,
 	saveHostWorkspacesSnapshot,
 	splitArchivedWorkspaces,
 	toHostWorkspaceItem,
@@ -127,16 +134,16 @@ export function useHostWorkspacesSource(
 	} = useKnownHosts();
 	const { targets: sandboxes, isReady: sandboxesReady } = useSandboxAccess();
 
-	// Only the open workspace's sandbox is a host here. The provider suspends a
-	// sandbox after ~15s without an inbound request and this poll counts as
-	// one, so every sandbox in the fan-out is one kept awake (and billed) for
-	// as long as the app is open. The sidebar renders cloud rows from the cloud
-	// row, so nothing else needs a sandbox's served rows.
+	// Only the open workspace's sandbox is a host here: the sidebar renders
+	// cloud rows from the cloud row, so nothing else needs a sandbox's served
+	// rows, and asking would keep every sidebar sandbox awake.
 	const { workspaceId: openWorkspaceId } = useParams({ strict: false });
 	const openSandbox = useMemo(
 		() =>
-			sandboxes.find((sandbox) => sandbox.workspaceId === openWorkspaceId) ??
-			null,
+			sandboxes.find(
+				(sandbox) =>
+					sandbox.workspaceId === openWorkspaceId && !sandbox.provisioning,
+			) ?? null,
 		[sandboxes, openWorkspaceId],
 	);
 
@@ -205,11 +212,13 @@ export function useHostWorkspacesSource(
 			// Bounded retries so an online-per-cloud but tunnel-less relay
 			// target settles into isError quickly instead of holding isReady.
 			retry: 1,
-			queryFn: async (): Promise<HostWorkspaceRow[]> => {
-				if (!target.hostUrl) return [];
-				const client = getHostServiceClientByUrl(target.hostUrl);
-				const served =
-					(await client.workspace.list.query()) as HostWorkspaceRow[];
+			queryFn: hostQueryFn(target.hostUrl, async (hostUrl) => {
+				const client = getHostServiceClientByUrl(hostUrl);
+				const served = (
+					(await client.workspace.list.query({
+						includeUserArchived: true,
+					})) as HostWorkspaceRow[]
+				).map(normalizeServedWorkspaceRow);
 				// A sandbox reports the machine id of the container it happens to
 				// be running in, which addresses nothing from here. Restate it as
 				// the cloud workspace's id so every host-keyed lookup downstream
@@ -223,8 +232,10 @@ export function useHostWorkspacesSource(
 					rows,
 				);
 				return rows;
-			},
+			}),
+			notifyOnChangeProps: PICKED_QUERY_PROPS,
 		})),
+		combine: pickQueryState,
 	});
 
 	// Archived tombstones, opt-in, own query key: the shared live list (and
@@ -241,18 +252,37 @@ export function useHostWorkspacesSource(
 			enabled: includeArchived && target.hostUrl !== null,
 			refetchInterval: WORKSPACES_FALLBACK_REFETCH_INTERVAL_MS,
 			networkMode: "always" as const,
-			queryFn: async (): Promise<HostWorkspaceRow[]> => {
-				if (!target.hostUrl) return [];
-				const client = getHostServiceClientByUrl(target.hostUrl);
+			queryFn: hostQueryFn(target.hostUrl, async (hostUrl) => {
+				const client = getHostServiceClientByUrl(hostUrl);
 				const rows = (await client.workspace.list.query({
 					includeArchived: true,
 				})) as HostWorkspaceRow[];
-				return rows.filter(isTombstonedWorkspace);
-			},
+				return rows
+					.filter(isTombstonedWorkspace)
+					.map(normalizeServedWorkspaceRow);
+			}),
+			notifyOnChangeProps: PICKED_QUERY_PROPS,
 		})),
+		combine: pickQueryState,
 	});
 
 	const busEverOpenedRef = useRef<Set<string>>(new Set());
+	const { data: session } = authClient.useSession();
+	const currentUserId = session?.user?.id ?? null;
+
+	// Served rows are scoped to whoever asked (tags are personal), so rows
+	// fetched before the session resolved, or by the previous account, are
+	// not this user's view: refetch every host once the user is known.
+	const targetsRef = useRef(targets);
+	targetsRef.current = targets;
+	useEffect(() => {
+		if (currentUserId === null) return;
+		for (const target of targetsRef.current) {
+			void queryClient.invalidateQueries({
+				queryKey: getHostWorkspacesQueryKey(target),
+			});
+		}
+	}, [currentUserId, queryClient]);
 
 	// Live updates: each reachable host's workspace:changed patches its own
 	// cached list without a refetch.
@@ -280,6 +310,7 @@ export function useHostWorkspacesSource(
 									machineId: target.machineId,
 								},
 								workspaceId,
+								currentUserId,
 							);
 							if (next && next !== rows) {
 								saveHostWorkspacesSnapshot(
@@ -341,7 +372,7 @@ export function useHostWorkspacesSource(
 		return () => {
 			for (const cleanup of cleanups) cleanup();
 		};
-	}, [targets, queryClient, includeArchived]);
+	}, [targets, queryClient, includeArchived, currentUserId]);
 
 	const { workspaces, archivedWorkspaces } = useMemo(() => {
 		const merged = mergeHostWorkspaces({
@@ -359,8 +390,8 @@ export function useHostWorkspacesSource(
 		// `workspaces` here and nowhere else, so every consumer hides them.
 		const split = splitArchivedWorkspaces(merged);
 		if (!includeArchived) return split;
-		// Tombstones append after live rows; consumers dedupe by id, so a row
-		// mid-unarchive can't render twice.
+		// Opted-in views list user-archived rows and tombstones after the live
+		// ones; consumers dedupe by id, so a row mid-unarchive can't render twice.
 		const liveIds = new Set(merged.map((row) => row.id));
 		const archived: HostWorkspaceItem[] = targets.flatMap((_target, index) => {
 			const query = archivedQueries[index];
@@ -374,7 +405,11 @@ export function useHostWorkspacesSource(
 			);
 		});
 		return {
-			workspaces: [...split.workspaces, ...archived],
+			workspaces: [
+				...split.workspaces,
+				...split.archivedWorkspaces,
+				...archived,
+			],
 			archivedWorkspaces: split.archivedWorkspaces,
 		};
 	}, [targets, queries, includeArchived, archivedQueries, snapshots]);
@@ -471,12 +506,22 @@ export function useHostWorkspacesSource(
 		[byId],
 	);
 
-	return {
-		workspaces,
-		archivedWorkspaces,
-		findWorkspace,
-		isReady,
-		hostsSettled: knownHostsSettled,
-		cache,
-	};
+	return useMemo(
+		() => ({
+			workspaces,
+			archivedWorkspaces,
+			findWorkspace,
+			isReady,
+			hostsSettled: knownHostsSettled,
+			cache,
+		}),
+		[
+			workspaces,
+			archivedWorkspaces,
+			findWorkspace,
+			isReady,
+			knownHostsSettled,
+			cache,
+		],
+	);
 }

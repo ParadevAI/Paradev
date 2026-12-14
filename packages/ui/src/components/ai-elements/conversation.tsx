@@ -147,6 +147,7 @@ export const ConversationScrollButton = ({
 	className,
 	...props
 }: ConversationScrollButtonProps) => {
+	const { t } = useLingui();
 	const { isAtBottom, scrollToBottom } = useStickToBottomContext();
 
 	const handleScrollToBottom = useCallback(() => {
@@ -156,6 +157,7 @@ export const ConversationScrollButton = ({
 	return (
 		!isAtBottom && (
 			<Button
+				aria-label={t({ message: "Scroll to bottom" })}
 				className={cn(
 					"absolute bottom-4 left-[50%] translate-x-[-50%] rounded-full",
 					className,

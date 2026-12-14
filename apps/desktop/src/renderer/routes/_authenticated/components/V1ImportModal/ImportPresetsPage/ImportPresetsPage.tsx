@@ -1,8 +1,10 @@
+import { msg } from "@lingui/core/macro";
+import { useLingui as useTranslation } from "@lingui/react";
 import type { TerminalPreset } from "@superset/local-db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useState } from "react";
 import { LuTerminal } from "react-icons/lu";
-import { useV2AgentConfigs } from "renderer/hooks/useV2AgentConfigs";
+import { useAgentConfigs } from "renderer/hooks/useAgentConfigs";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import {
 	buildV2TerminalPresetRow,
@@ -10,7 +12,7 @@ import {
 	resolvePresetImport,
 } from "renderer/lib/v1-migration";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
-import type { V2TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
+import type { TerminalPresetRow } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { ImportPageShell } from "../components/ImportPageShell";
 import { ImportRow, type RowAction } from "../components/ImportRow";
@@ -20,14 +22,16 @@ interface ImportPresetsPageProps {
 }
 
 export function ImportPresetsPage({ organizationId }: ImportPresetsPageProps) {
+	const { _: translate } = useTranslation();
+
 	const collections = useCollections();
 	const presetsQuery = electronTrpc.settings.getTerminalPresets.useQuery();
 	const [isRefreshing, setIsRefreshing] = useState(false);
 	const { activeHostUrl } = useLocalHostService();
-	const { data: agents = [] } = useV2AgentConfigs(activeHostUrl);
+	const { data: agents = [] } = useAgentConfigs(activeHostUrl);
 
 	const { data: v2Presets = [] } = useLiveQuery(
-		(query) => query.from({ v2TerminalPresets: collections.v2TerminalPresets }),
+		(query) => query.from({ terminalPresets: collections.terminalPresets }),
 		[collections],
 	);
 
@@ -45,11 +49,15 @@ export function ImportPresetsPage({ organizationId }: ImportPresetsPageProps) {
 
 	return (
 		<ImportPageShell
-			title="Bring over your terminal scripts"
-			description="Import each v1 terminal script into v2."
+			title={translate(msg({ message: "Bring over your terminal scripts" }))}
+			description={translate(
+				msg({ message: "Import each v1 terminal script into v2." }),
+			)}
 			isLoading={isLoading}
 			itemCount={presets.length}
-			emptyMessage="No v1 terminal scripts found."
+			emptyMessage={translate(
+				msg({ message: "No v1 terminal scripts found." }),
+			)}
 			onRefresh={refresh}
 			isRefreshing={isRefreshing}
 		>
@@ -96,13 +104,13 @@ function PresetRow({
 		setRunning(true);
 		setErrorMessage(null);
 		try {
-			const row: V2TerminalPresetRow = buildV2TerminalPresetRow(
+			const row: TerminalPresetRow = buildV2TerminalPresetRow(
 				preset,
 				tabOrder,
 				{ v2Name, linkedAgentId },
 			);
-			collections.v2TerminalPresets.insert(row);
-			recordV1MigrationOutcome(organizationId, {
+			collections.terminalPresets.insert(row);
+			void recordV1MigrationOutcome(organizationId, {
 				v1Id: preset.id,
 				kind: "preset",
 				status: "success",

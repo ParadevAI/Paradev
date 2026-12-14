@@ -2,9 +2,10 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { toast } from "@superset/ui/sonner";
 import { useMemo } from "react";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
-import { useHostsPresence } from "renderer/hooks/useHostsPresence";
+import { useKnownHosts } from "renderer/hooks/known-hosts/useKnownHosts";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useIsOrganizationOwner } from "renderer/routes/_authenticated/hooks/useIsOrganizationOwner";
 import {
 	type PersistableTransaction,
 	useOptimisticActions,
@@ -15,11 +16,14 @@ import { HighlightText } from "renderer/routes/_authenticated/settings/component
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
 import type { CandidateRow } from "./components/AddMemberDropdown";
 import { AddMemberDropdown } from "./components/AddMemberDropdown";
+import { CloudWorkspaceAccessSection } from "./components/CloudWorkspaceAccessSection";
 import { DeleteHostSection } from "./components/DeleteHostSection";
 import { HostHeader } from "./components/HostHeader";
+import { HostServiceSection } from "./components/HostServiceSection";
 import type { MemberRowData } from "./components/MembersTable";
 import { MembersTable } from "./components/MembersTable";
 import { WorktreeLocationSection } from "./components/WorktreeLocationSection";
+import { useHostLastSeenAt } from "./hooks/useHostLastSeenAt";
 
 function notifyOnPersist(
 	tx: PersistableTransaction | null,
@@ -44,19 +48,20 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 	const { machineId } = useLocalHostService();
 	const hostUrl = useHostUrl(hostId);
 
-	const { data: hosts = [], isPending: hostsPending } =
-		cloudTrpc.v2Host.list.useQuery(undefined);
+	const { hosts, settled: hostsSettled } = useKnownHosts();
+	const hostsPending = !hostsSettled;
 	const host = useMemo(
 		() => hosts.find((row) => row.machineId === hostId),
 		[hosts, hostId],
 	);
-	const presence = useHostsPresence(hosts);
-	const hostIsOnline = host
-		? (presence?.get(host.machineId) ?? host.isOnline)
-		: false;
+	const hostIsOnline = host?.isOnline ?? false;
+	const lastSeenAt = useHostLastSeenAt(
+		host,
+		host !== undefined && !hostIsOnline,
+	);
 
 	const { data: allHostMembers = [] } =
-		cloudTrpc.v2Host.listMembers.useQuery(undefined);
+		cloudTrpc.host.listMembers.useQuery(undefined);
 	const hostUserRows = useMemo(
 		() => allHostMembers.filter((row) => row.hostId === hostId),
 		[allHostMembers, hostId],
@@ -117,6 +122,7 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 			.sort((a, b) => a.name.localeCompare(b.name));
 	}, [orgMembers, hostUserRows, userMap, t]);
 
+	const isOrgOwner = useIsOrganizationOwner();
 	const isOwner = useMemo(() => {
 		if (!currentUserId) return false;
 		return (
@@ -169,6 +175,20 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 			/>
 
 			<div className="space-y-10">
+				<HostServiceSection
+					key={hostId}
+					hostUrl={hostUrl}
+					isLocalHost={hostId === machineId}
+					isOnline={hostIsOnline}
+					canUpdate={isOwner}
+					registered={{
+						version: host.version,
+						platform: host.platform,
+						installSource: host.installSource,
+					}}
+					lastSeenAt={lastSeenAt}
+				/>
+
 				<WorktreeLocationSection
 					hostUrl={hostUrl}
 					hostName={host.name}
@@ -188,6 +208,25 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 							/>
 						</h3>
 						<ExposeViaRelaySection />
+					</section>
+				)}
+
+				{isOwner && host.organizationId && (
+					<section className="space-y-3">
+						<h3 className="text-sm font-medium">
+							<HighlightText
+								text={t({
+									message: "Cloud workspaces",
+								})}
+								query={searchQuery}
+							/>
+						</h3>
+						<CloudWorkspaceAccessSection
+							key={`${host.organizationId}:${host.machineId}`}
+							organizationId={host.organizationId}
+							machineId={host.machineId}
+							allowed={host.allowCloudWorkspaces ?? false}
+						/>
 					</section>
 				)}
 
@@ -221,7 +260,7 @@ export function HostSettings({ hostId }: HostSettingsProps) {
 					/>
 				</section>
 
-				{isOwner ? (
+				{isOwner || isOrgOwner ? (
 					<DeleteHostSection
 						hostId={hostId}
 						hostName={host.name}

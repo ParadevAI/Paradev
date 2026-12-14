@@ -1,10 +1,10 @@
 import fs from "node:fs";
-import os from "node:os";
 import path from "node:path";
 import {
 	buildWrapperScript,
 	createWrapper,
 	getManagedNotifyHookCommand,
+	MANAGED_NOTIFY_RELATIVE_PATH,
 	removeOwnedFileIfMarked,
 	writeFileIfChanged,
 } from "./agent-wrappers-common";
@@ -14,6 +14,7 @@ import {
 	type ManagedTomlBlockSpec,
 	removeManagedTomlBlock,
 } from "./managed-toml-block";
+import { resolveUserHomeDir } from "./paths";
 
 export const GROK_COMPAT_MARKER_START =
 	"# >>> superset-managed-grok-compat v1 (do not edit) >>>";
@@ -49,13 +50,14 @@ export const GROK_BLOCKING_NOTIFICATION_TYPES = [
 
 const GROK_MANAGED_HOOK_COMMAND = getManagedNotifyHookCommand("grok");
 
-// Vendor hook configs Superset also manages. Grok replays them in compat mode
-// with their inlined SUPERSET_AGENT_ID (claude/cursor-agent), which would
-// misattribute grok sessions; disable replay and register native hooks instead.
+// Vendor hook configs Superset also manages. Grok replays them in compat mode;
+// their events carry Claude's or Cursor's harness id, so the notify script
+// drops them as foreign (and, without the wrapper, would misattribute grok
+// sessions). Disable replay and register native hooks instead.
 const GROK_COMPAT_HOOK_VENDORS = ["claude", "cursor"] as const;
 
 function getGrokHomeDir(): string {
-	return path.join(os.homedir(), ".grok");
+	return path.join(resolveUserHomeDir(), ".grok");
 }
 
 export function getGrokHooksJsonPath(): string {
@@ -97,7 +99,7 @@ export function createGrokHooksJson(): void {
 		getGrokHooksJsonContent(),
 		0o644,
 	);
-	console.log(
+	(changed ? console.log : console.debug)(
 		`[agent-setup] ${changed ? "Updated" : "Verified"} Grok hooks json`,
 	);
 }
@@ -123,7 +125,7 @@ function buildGrokCompatBlock(base: string): string {
 
 	const body = [
 		GROK_COMPAT_MARKER_START,
-		"# Superset registers its own Grok hooks; replaying Superset-managed",
+		"# Paradev registers its own Grok hooks; replaying Paradev-managed",
 		"# Claude/Cursor hook configs here would mislabel grok sessions.",
 		...vendors.flatMap((vendor) => [`[compat.${vendor}]`, "hooks = false", ""]),
 	]
@@ -156,9 +158,10 @@ export function getGrokConfigTomlContent(existing: string): string {
  * marker-owned compat block in config.toml. No-op when neither exists.
  */
 export function removeGrokManagedHooks(): void {
+	// The notify path is in every version of the file Superset has written.
 	removeOwnedFileIfMarked(
 		getGrokHooksJsonPath(),
-		"SUPERSET_AGENT_ID=grok",
+		MANAGED_NOTIFY_RELATIVE_PATH,
 		"Grok hooks json",
 	);
 	removeManagedTomlBlock(GROK_TOML_SPEC);

@@ -1,65 +1,37 @@
-import { afterEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
+import { withLocalHostService } from "../../../lib/host/test-helpers";
+import createAgentCommand from "./command";
 
 let runInput: Record<string, unknown> | undefined;
 let transcriptInput: Record<string, unknown> | undefined;
 let transcriptText = "";
 let transcriptFails = false;
 let bindings: Array<Record<string, unknown>> = [];
+let experimentalChat = false;
+let runResult: Record<string, unknown> = {
+	kind: "terminal",
+	sessionId: "terminal-1",
+	label: "Codex",
+};
 
-mock.module("../../../lib/host-workspaces", () => ({
-	findWorkspaceOnHost: async () => ({
-		hostId: "host-1",
-		workspace: { id: "00000000-0000-4000-8000-000000000001" },
-	}),
-}));
+const WORKSPACE_ID = "00000000-0000-4000-8000-000000000001";
 
-mock.module("../../../lib/host-target", () => ({
-	requireHostTarget: () => "host-1",
-	resolveHostTarget: () => ({
-		hostId: "host-1",
-		client: {
-			terminal: {
-				transcript: {
-					query: async (input: Record<string, unknown>) => {
-						transcriptInput = input;
-						if (transcriptFails) throw new Error("host unreachable");
-						return { text: transcriptText, source: "stream", streamBytes: 42 };
-					},
-				},
-			},
-			terminalAgents: {
-				listByWorkspace: { query: async () => bindings },
-			},
-			settings: {
-				agentConfigs: {
-					list: {
-						query: async () => [
-							{ id: "config-1", presetId: "claude", label: "Claude" },
-						],
-					},
-				},
-			},
-			agents: {
-				run: {
-					mutate: async (input: Record<string, unknown>) => {
-						runInput = input;
-						return {
-							kind: "terminal",
-							sessionId: "terminal-1",
-							label: "Codex",
-						};
-					},
-				},
-			},
-		},
-	}),
-}));
-
-mock.module("../../../lib/upload-attachments", () => ({
-	uploadAttachments: async () => [],
-}));
-
-const { default: createAgentCommand } = await import("./command");
+withLocalHostService("org-1", {
+	"workspace.list": () => [{ id: WORKSPACE_ID }],
+	"terminal.transcript": (input) => {
+		transcriptInput = input;
+		if (transcriptFails) throw new Error("host unreachable");
+		return { text: transcriptText, source: "stream", streamBytes: 42 };
+	},
+	"terminalAgents.listByWorkspace": () => bindings,
+	"settings.agentConfigs.list": () => [
+		{ id: "config-1", presetId: "claude", label: "Claude" },
+	],
+	"agents.run": (input) => {
+		runInput = input;
+		return runResult;
+	},
+});
 
 function invoke(
 	effort?: string,
@@ -67,13 +39,18 @@ function invoke(
 ) {
 	return createAgentCommand.run({
 		ctx: {
+			api: {
+				userSettings: {
+					get: { query: async () => ({ experimentalChat }) },
+				},
+			},
 			config: { organizationId: "org-1" },
 			bearer: "bearer",
 		} as never,
 		args: {} as never,
 		options: {
-			workspace: "00000000-0000-4000-8000-000000000001",
-			host: "host-1",
+			workspace: WORKSPACE_ID,
+			local: true,
 			agent: "codex",
 			effort,
 			...overrides,
@@ -88,6 +65,8 @@ afterEach(() => {
 	transcriptText = "";
 	transcriptFails = false;
 	bindings = [];
+	experimentalChat = false;
+	runResult = { kind: "terminal", sessionId: "terminal-1", label: "Codex" };
 });
 
 describe("agents create", () => {
@@ -98,12 +77,13 @@ describe("agents create", () => {
 		});
 
 		expect(runInput).toEqual({
-			workspaceId: "00000000-0000-4000-8000-000000000001",
+			workspaceId: WORKSPACE_ID,
 			agent: "codex",
 			prompt: "Review this diff",
 			model: "gpt-5.6-sol",
 			effort: undefined,
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
 	});
 
@@ -111,12 +91,13 @@ describe("agents create", () => {
 		await invoke("xhigh");
 
 		expect(runInput).toEqual({
-			workspaceId: "00000000-0000-4000-8000-000000000001",
+			workspaceId: WORKSPACE_ID,
 			agent: "codex",
 			prompt: "Review this diff",
 			model: undefined,
 			effort: "xhigh",
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
 	});
 
@@ -124,12 +105,13 @@ describe("agents create", () => {
 		await invoke();
 
 		expect(runInput).toEqual({
-			workspaceId: "00000000-0000-4000-8000-000000000001",
+			workspaceId: WORKSPACE_ID,
 			agent: "codex",
 			prompt: "Review this diff",
 			model: undefined,
 			effort: undefined,
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
 	});
 
@@ -137,13 +119,14 @@ describe("agents create", () => {
 		await invoke(undefined, { resumeSession: "abc-123" });
 
 		expect(runInput).toEqual({
-			workspaceId: "00000000-0000-4000-8000-000000000001",
+			workspaceId: WORKSPACE_ID,
 			agent: "codex",
 			prompt: "",
 			resumeSessionId: "abc-123",
 			model: undefined,
 			effort: undefined,
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
 	});
 
@@ -151,13 +134,41 @@ describe("agents create", () => {
 		await invoke(undefined, { forkSession: "thread-source" });
 
 		expect(runInput).toEqual({
-			workspaceId: "00000000-0000-4000-8000-000000000001",
+			workspaceId: WORKSPACE_ID,
 			agent: "codex",
 			prompt: "",
 			forkSessionId: "thread-source",
 			effort: undefined,
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
+	});
+
+	test("opens a chat when the user's chat setting is on", async () => {
+		experimentalChat = true;
+		runResult = {
+			kind: "terminal",
+			sessionId: "terminal-1",
+			label: "Claude",
+			chatSessionId: "chat-1",
+		};
+
+		const result = (await invoke()) as { data: unknown };
+
+		expect(runInput?.surface).toBe("chat");
+		expect(result.data).toEqual({
+			kind: "chat",
+			sessionId: "chat-1",
+			label: "Claude",
+		});
+	});
+
+	test("opens a chat with a pinned model when the chat setting is on", async () => {
+		experimentalChat = true;
+
+		await invoke(undefined, { prompt: "Review this diff", model: "sonnet" });
+
+		expect(runInput?.surface).toBe("chat");
 	});
 
 	test("rejects combining resume and fork", async () => {
@@ -171,8 +182,14 @@ describe("agents create", () => {
 	});
 
 	test("rejects a launch with no prompt or session operation", async () => {
-		await expect(invoke(undefined, {})).rejects.toThrow(/Missing --prompt/);
+		await expect(invoke(undefined, {})).rejects.toThrow(/Missing prompt/);
 		expect(runInput).toBeUndefined();
+	});
+
+	test("rejects a launch with no prompt before uploading its attachments", async () => {
+		await expect(
+			invoke(undefined, { attachment: ["/missing/trace.log"] }),
+		).rejects.toThrow(/Missing prompt/);
 	});
 
 	test("seeds the launch with the source terminal's context", async () => {
@@ -189,7 +206,7 @@ describe("agents create", () => {
 		await invoke(undefined, { fromTerminal: "terminal-source" });
 
 		expect(transcriptInput).toEqual({
-			workspaceId: "00000000-0000-4000-8000-000000000001",
+			workspaceId: WORKSPACE_ID,
 			terminalId: "terminal-source",
 		});
 		const prompt = String(runInput?.prompt);

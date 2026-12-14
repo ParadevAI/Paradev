@@ -1,5 +1,6 @@
 "use client";
 
+import { Trans, useLingui } from "@lingui/react/macro";
 import { GlobeIcon } from "lucide-react";
 import { Loader } from "./loader";
 import { ToolCallRow } from "./tool-call-row";
@@ -21,7 +22,7 @@ type WebFetchToolProps = {
 
 function extractHostname(url: string): string {
 	try {
-		return new URL(url).hostname.replace("www.", "");
+		return new URL(url).hostname.replace(/^www\./, "");
 	} catch {
 		return url.slice(0, 30);
 	}
@@ -41,9 +42,12 @@ export const WebFetchTool = ({
 	state,
 	className,
 }: WebFetchToolProps) => {
+	const { t } = useLingui();
+
 	const isPending = state === "input-streaming" || state === "input-available";
-	const isError = state === "output-error";
-	const isSuccess = statusCode === 200;
+	const hasFailedStatus =
+		statusCode !== undefined && (statusCode < 200 || statusCode >= 300);
+	const isError = state === "output-error" || hasFailedStatus;
 	const hasContent = Boolean(content);
 	const hostname = url ? extractHostname(url) : "";
 
@@ -51,9 +55,13 @@ export const WebFetchTool = ({
 		<div className="flex h-6 w-6 items-center justify-center">
 			<Loader size={12} />
 		</div>
-	) : isError || !isSuccess ? (
+	) : isError ? (
 		<span className="text-xs text-destructive">
-			{statusCode ? `Error ${statusCode}` : "Failed"}
+			{hasFailedStatus ? (
+				<Trans>Error {statusCode}</Trans>
+			) : (
+				<Trans>Failed</Trans>
+			)}
 		</span>
 	) : bytes !== undefined ? (
 		<span className="text-xs text-muted-foreground">{formatBytes(bytes)}</span>
@@ -67,7 +75,7 @@ export const WebFetchTool = ({
 			isError={isError}
 			isPending={isPending}
 			statusNode={statusNode}
-			title="Web Fetch"
+			title={t({ message: "Web Fetch" })}
 		>
 			{hasContent ? (
 				<div className="max-h-[300px] overflow-y-auto">

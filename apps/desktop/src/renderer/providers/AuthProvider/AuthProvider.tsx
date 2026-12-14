@@ -1,17 +1,20 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useState } from "react";
+import { SupersetLogo } from "renderer/components/SupersetLogo";
 import {
 	authClient,
 	getAuthToken,
 	setAuthToken,
 	setJwt,
 } from "renderer/lib/auth-client";
-import { SupersetLogo } from "renderer/routes/sign-in/components/SupersetLogo/SupersetLogo";
 import { electronTrpc } from "../../lib/electron-trpc";
+import { forgetSignedOutAccount } from "./utils/forgetSignedOutAccount";
 
 const HYDRATION_TIMEOUT_MS = 15_000;
 
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [isHydrated, setIsHydrated] = useState(false);
+	const queryClient = useQueryClient();
 	const { refetch: refetchSession } = authClient.useSession();
 
 	const { data: storedToken, isSuccess } =
@@ -90,8 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 				}
 				setIsHydrated(true);
 			} else if (data === null) {
-				setAuthToken(null);
-				setJwt(null);
+				forgetSignedOutAccount(queryClient);
 				try {
 					await refetchSession();
 				} catch (err) {

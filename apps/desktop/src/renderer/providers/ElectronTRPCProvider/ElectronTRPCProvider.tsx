@@ -1,4 +1,7 @@
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import {
+	CLOUD_QUERY_KEY_ROOT,
+	CloudClientProvider,
+} from "@superset/cloud-client";
 import {
 	defaultShouldDehydrateQuery,
 	focusManager,
@@ -16,7 +19,10 @@ import {
 	hostServiceQueryRetry,
 	hostServiceQueryRetryDelay,
 } from "renderer/lib/host-service-client";
+import { reportRendererError } from "renderer/lib/report-renderer-error";
 import { electronReactClient } from "../../lib/trpc-client";
+import { createIdbQueryPersister } from "./utils/createIdbQueryPersister";
+import { isPersistedQuery } from "./utils/isPersistedQuery";
 
 // In Electron, blurring the BrowserWindow keeps document.visibilityState
 // "visible", so React Query's default visibilitychange listener never fires.
@@ -35,7 +41,9 @@ focusManager.setEventListener((handleFocus) => {
 });
 
 // Bump when query response shapes change — invalidates the persisted cache.
-const PERSIST_BUSTER = "v1";
+const PERSIST_BUSTER = "v3";
+
+const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 // Shared QueryClient for tRPC hooks and router loaders
 const queryClient = new QueryClient({
@@ -59,32 +67,24 @@ const queryClient = new QueryClient({
 // Scoped per router root so electron IPC queries keep staleTime 0.
 for (const root of CLOUD_TRPC_ROUTER_ROOTS) {
 	queryClient.setQueryDefaults([[root]], { staleTime: 30_000 });
+	queryClient.setQueryDefaults([CLOUD_QUERY_KEY_ROOT, root], {
+		staleTime: 30_000,
+	});
 }
 
-// IndexedDB-backed persister. localStorage is too small (~5MB) for the
-// volume of PR/issue rows we cache. idb-keyval uses a single object store
-// keyed by the persister's `key` below.
-const persister = createAsyncStoragePersister({
-	storage: {
-		getItem: async (key) => (await get<string>(key)) ?? null,
-		setItem: async (key, value) => {
-			await set(key, value);
-		},
-		removeItem: async (key) => {
-			await del(key);
-		},
-	},
-	key: "superset-rq-cache",
+const persister = createIdbQueryPersister({
+	key: "superset-rq-cache-v3",
+	legacyKeys: ["superset-rq-cache"],
+	storage: { get, set, del },
+	throttleMs: 10_000,
+	onError: reportRendererError,
 });
 
-// Whitelist of queryKey prefixes worth persisting — anything else (auth
-// tokens, ephemeral host state, transient mutations) is left in memory only.
-const PERSIST_KEY_PREFIXES = new Set([
-	"tasks", // PR/issue list infinite queries
-	"pull-request-detail",
-	"issue-detail",
-	"dashboard-sidebar", // sidebar per-workspace PR state (badges/checks)
-]);
+// A restored query with no observer is collected after the default five
+// minutes, which would drop the counts before Pages is first opened.
+queryClient.setQueryDefaults([["page", "counts"]], {
+	gcTime: PERSIST_MAX_AGE_MS,
+});
 
 export function ElectronTRPCProvider({
 	children,
@@ -101,20 +101,24 @@ export function ElectronTRPCProvider({
 					client={queryClient}
 					persistOptions={{
 						persister,
-						maxAge: 24 * 60 * 60 * 1000, // 24h
+						maxAge: PERSIST_MAX_AGE_MS,
 						buster: PERSIST_BUSTER,
 						dehydrateOptions: {
-							shouldDehydrateQuery: (query) => {
-								if (!defaultShouldDehydrateQuery(query)) return false;
-								const head = query.queryKey[0];
-								return (
-									typeof head === "string" && PERSIST_KEY_PREFIXES.has(head)
-								);
-							},
+							shouldDehydrateQuery: (query) =>
+								defaultShouldDehydrateQuery(query) &&
+								isPersistedQuery({
+									queryKey: query.queryKey,
+									meta: query.meta,
+									dataUpdatedAt: query.state.dataUpdatedAt,
+									now: Date.now(),
+									maxAgeMs: PERSIST_MAX_AGE_MS,
+								}),
 						},
 					}}
 				>
-					{children}
+					<CloudClientProvider client={cloudTrpcClient}>
+						{children}
+					</CloudClientProvider>
 				</PersistQueryClientProvider>
 			</cloudTrpc.Provider>
 		</electronTrpc.Provider>

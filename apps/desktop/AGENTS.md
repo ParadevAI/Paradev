@@ -1,7 +1,13 @@
 
 ## Server-driven announcements (desktop notices)
 
-To show an announcement/warning popup in the app without shipping a release, insert a row in the `desktop_notices` table (served by `GET /api/desktop/version`). Authoring guide — markdown-only body, severities, triggers, targeting, QA previews: `docs/DESKTOP_NOTICES.md`.
+To show an announcement/warning popup in the app without shipping a release, insert a row in the `desktop_notices` table (served by `GET /api/desktop/version`).
+
+- The body is one markdown string with the title inside it (`### Heads up: …`); there is no title field. Raw HTML is stripped. A leading image renders as a cover. `blocking` notices show the body as plain text, so keep it to a sentence or two.
+- `severity`: `info` | `warning` | `blocking` (replaces the app with the forced-update page). `trigger`: `immediate` | `pre-update` | `post-update` (shown only to installs that updated into `min_version`).
+- Targeting: `min_version`/`max_version`, `platforms` (`process.platform` values), `channels` (`stable`/`canary`), `starts_at`/`ends_at`; `NULL` means unbounded. Optional CTA: `cta_label` + `cta_action` (`install-update` | `open-url` with `cta_url`). Dismissals persist per row id.
+- Insert with `active = false`, verify, then set `active = true`; set it back to `false` to pull. Production writes follow the database rules in the root AGENTS.md.
+- QA: dev command palette → `Preview notice: …`, or `NODE_ENV=development bun run packages/db/src/seed-desktop-notices.ts` against the local stack.
 
 ## Persisted renderer state (localStorage) policy
 
@@ -16,3 +22,26 @@ Guardrail: localStorage is for small singleton UI state. Anything entity-scoped 
 ## Verifying renderer changes via CDP
 
 Read `.agents/skills/cdp-verification/SKILL.md`: attaching to the right renderer, repairing auth, and what counts as end-to-end evidence.
+
+## Renderer failure architecture
+
+Mount the router through `RendererRouter`: `RendererLayout` owns the outer
+`RendererErrorBoundary` and the baseline Lingui provider, above route layouts.
+Keep TanStack's `disableGlobalCatchBoundary` enabled so an error in a route's
+fallback reaches our desktop boundary instead of its unstyled built-in screen.
+App providers that need IPC, auth, or telemetry stay inside the root route layout;
+the emergency screen must render without them.
+
+All full-window failure screens use `FailureLayout`. Its provider-free, inline
+styles reserve the native title-bar region and scroll content independently;
+`boot-errors.ts` uses the same styles before React mounts. Do not duplicate title-bar
+spacers in individual error pages or add provider-dependent UI to the emergency
+boundary. `RendererLayout/renderer-safety.test.ts` audits its transitive imports
+and prevents additional production router roots. `RendererRouter`'s fault-injection
+fixture uses real compiled Lingui macros; mocked translation hooks cannot verify
+this provider contract.
+
+The same architecture test inventories fallback registrations; new boundaries
+must be added to the audit and covered for recovery. Dashboard and Settings content use
+`ContentBoundary`, which resets when navigation commits (`loadedAt`),
+so it does not retry the stale outlet during a pending URL change.

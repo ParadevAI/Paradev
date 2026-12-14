@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { cn } from "@superset/ui/utils";
 import { LuCircleMinus } from "react-icons/lu";
 import { CHECK_STATUS_ICONS } from "renderer/routes/_authenticated/_dashboard/utils/checkStatusIcons";
@@ -51,7 +52,8 @@ export function PullRequestChecksSummary({
 			title={label}
 			aria-label={label}
 		>
-			<Icon
+			<SpinningIcon
+				icon={Icon}
 				className={cn(
 					"size-3.5",
 					summary.status === "pending" &&

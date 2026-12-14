@@ -1,0 +1,1 @@
+export { CompetitorLanding } from "./CompetitorLanding";

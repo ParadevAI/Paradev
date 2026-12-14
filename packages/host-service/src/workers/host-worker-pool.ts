@@ -14,6 +14,7 @@ import { existsSync } from "node:fs";
 import { cpus } from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
+import type { ResourceLimits } from "node:worker_threads";
 import type { WorkerTaskDefinition } from "./define-worker-task.ts";
 import {
 	DEFAULT_TIMEOUT_MS,
@@ -32,6 +33,82 @@ const DEFAULT_CONCURRENCY = Math.max(1, Math.min(4, cpus().length - 1)) + 2;
 const IDLE_TIMEOUT_MS = 30_000;
 const CRASH_BUDGET = 3;
 const CRASH_WINDOW_MS = 60_000;
+
+/**
+ * A worker result at or above either of these is in the size range that can
+ * abort host-service outright while its tRPC response is serialized — the
+ * unattributed half of DESKTOP-H1, whose fatal runs no handler and leaves
+ * nothing behind but the log tail. Smaller results cannot be that crash, so
+ * they stay silent.
+ *
+ * Both numbers are reported because they behave differently: rows cost heap
+ * and serialize about 1:1, while off-heap bytes cost no heap at all and
+ * expand ~4x as JSON (a Buffer becomes `[104,101,…]`), so a result that looks
+ * small by every heap metric can still be the one that dies.
+ */
+const LARGE_RESULT_ROWS = 50_000;
+const LARGE_RESULT_BYTES = 4 * 1024 * 1024;
+
+/** Deepest a result keeps its bulk: `{ diffs: [ { oldFile: { contents } } ] }`
+ * puts a string four levels down, and the bytes have to be reachable there. */
+const MAX_PROBE_DEPTH = 4;
+
+/**
+ * Rows and bytes a result carries.
+ *
+ * The walk stops as soon as `bytes` passes the threshold, which is what makes
+ * descending into array elements affordable: a result past the threshold is
+ * one this is about to log anyway, so nothing further can change the decision,
+ * and a 200k-row result is never walked in full. Both counts are therefore
+ * floors rather than totals once the walk stops — enough to tell the shape
+ * apart, which is all they are for. Elements are walked at all because the
+ * shape this is hunting could well be an array whose *elements* carry the
+ * bytes — a length-only count reports that as `rows: 1, bytes: 0` and stays
+ * silent on exactly the candidate it exists to catch.
+ *
+ * String lengths are UTF-16 code units, deliberately — not UTF-8 bytes. The
+ * fatal being chased is bounded by V8's `String::kMaxLength` and by heap held
+ * as UTF-16, so this is the unit the thresholds were derived in; re-encoding
+ * would make the number less comparable and cost a full encode per string.
+ */
+function measureResultBulk(result: unknown): { rows: number; bytes: number } {
+	let rows = 0;
+	let bytes = 0;
+
+	const visit = (value: unknown, depth: number): void => {
+		if (bytes >= LARGE_RESULT_BYTES) return;
+		if (typeof value === "string") {
+			bytes += value.length;
+			return;
+		}
+		// `isView` covers typed arrays and DataView but not a raw ArrayBuffer.
+		if (ArrayBuffer.isView(value)) {
+			bytes += value.byteLength;
+			return;
+		}
+		if (value instanceof ArrayBuffer) {
+			bytes += value.byteLength;
+			return;
+		}
+		if (Array.isArray(value)) {
+			rows += value.length;
+			if (depth >= MAX_PROBE_DEPTH) return;
+			for (const element of value) visit(element, depth + 1);
+			return;
+		}
+		if (
+			depth >= MAX_PROBE_DEPTH ||
+			value === null ||
+			typeof value !== "object"
+		) {
+			return;
+		}
+		for (const child of Object.values(value)) visit(child, depth + 1);
+	};
+
+	visit(result, 0);
+	return { rows, bytes };
+}
 
 export function resolveHostWorkerScriptPath(): string | null {
 	const override = process.env.SUPERSET_HOST_WORKER_SCRIPT_PATH;
@@ -55,12 +132,44 @@ export function resolveHostWorkerScriptPath(): string | null {
 	);
 	if (existsSync(workspaceDist)) return workspaceDist;
 
+	const source = path.resolve(here, "host-worker.ts");
+	if (process.versions.bun && existsSync(source)) return source;
+
 	return null;
+}
+
+/** Thrown by a pool without inline fallback when it has no worker to run on:
+ * paused after a crash (clears on its own) or no worker bundle (it will not). */
+export class WorkerPoolUnavailableError extends Error {
+	constructor(
+		name: string,
+		taskType: string,
+		readonly reason: "paused" | "no-bundle",
+	) {
+		super(`[${name}] no worker available for task "${taskType}" (${reason})`);
+		this.name = "WorkerPoolUnavailableError";
+	}
+}
+
+export interface HostWorkerPoolOptions {
+	scriptPathResolver?: () => string | null;
+	concurrency?: number;
+	idleTimeoutMs?: number;
+	execArgv?: string[];
+	name?: string;
+	resourceLimits?: ResourceLimits;
+	/** Never run a task on the main thread: with no worker the task fails,
+	 * and a worker crash pauses the pool for `pauseAfterCrashMs`. */
+	noInlineFallback?: {
+		pauseAfterCrashMs: number;
+		onPause?: (error: WorkerTaskError) => void;
+	};
 }
 
 export class HostWorkerPool {
 	private runner: WorkerTaskRunner | null = null;
 	private inlineOnly = false;
+	private pausedUntil = 0;
 	private warnedInline = false;
 	private crashTimestamps: number[] = [];
 	private readonly seenCrashErrors = new WeakSet<WorkerTaskError>();
@@ -73,18 +182,22 @@ export class HostWorkerPool {
 	private readonly concurrency: number;
 	private readonly idleTimeoutMs: number;
 	private readonly execArgv?: string[];
+	private readonly name: string;
+	private readonly resourceLimits?: ResourceLimits;
+	private readonly pauseAfterCrashMs: number | null;
+	private readonly onPause?: (error: WorkerTaskError) => void;
 
-	constructor(options?: {
-		scriptPathResolver?: () => string | null;
-		concurrency?: number;
-		idleTimeoutMs?: number;
-		execArgv?: string[];
-	}) {
+	constructor(options?: HostWorkerPoolOptions) {
 		this.scriptPathResolver =
 			options?.scriptPathResolver ?? resolveHostWorkerScriptPath;
 		this.concurrency = options?.concurrency ?? DEFAULT_CONCURRENCY;
 		this.idleTimeoutMs = options?.idleTimeoutMs ?? IDLE_TIMEOUT_MS;
 		this.execArgv = options?.execArgv;
+		this.name = options?.name ?? "host-worker";
+		this.resourceLimits = options?.resourceLimits;
+		this.pauseAfterCrashMs =
+			options?.noInlineFallback?.pauseAfterCrashMs ?? null;
+		this.onPause = options?.noInlineFallback?.onPause;
 	}
 
 	/** Exposed for tests. */
@@ -94,9 +207,11 @@ export class HostWorkerPool {
 
 	getRunner(): WorkerTaskRunner | null {
 		if (this.inlineOnly) return null;
+		if (Date.now() < this.pausedUntil) return null;
 		if (this.runner) return this.runner;
 		const scriptPath = this.scriptPathResolver();
 		if (!scriptPath) {
+			if (this.pauseAfterCrashMs !== null) return null;
 			this.inlineOnly = true;
 			this.warnInlineOnce(
 				"host-worker bundle not found — running worker tasks inline on the main thread",
@@ -106,9 +221,16 @@ export class HostWorkerPool {
 		this.runner = new WorkerTaskRunner({
 			workerScriptPath: scriptPath,
 			concurrency: this.concurrency,
-			name: "host-worker",
+			name: this.name,
 			idleTimeoutMs: this.idleTimeoutMs,
 			execArgv: this.execArgv,
+			resourceLimits: this.resourceLimits,
+			// Work can outlive its task here (the usage index refreshes in the
+			// background), so a crash with no task running must pause too.
+			onWorkerCrash:
+				this.pauseAfterCrashMs === null
+					? undefined
+					: (error) => this.recordCrash(error),
 		});
 		return this.runner;
 	}
@@ -118,8 +240,34 @@ export class HostWorkerPool {
 		input: TInput,
 		options?: WorkerTaskOptions,
 	): Promise<TResult> {
+		const result = await this.runWithFallback(def, input, options);
+		const { rows, bytes } = measureResultBulk(result);
+		if (rows >= LARGE_RESULT_ROWS || bytes >= LARGE_RESULT_BYTES) {
+			console.warn("[host-service:worker] large task result", {
+				taskType: def.type,
+				rows,
+				bytes,
+			});
+		}
+		return result;
+	}
+
+	private async runWithFallback<TInput, TResult>(
+		def: WorkerTaskDefinition<TInput, TResult>,
+		input: TInput,
+		options?: WorkerTaskOptions,
+	): Promise<TResult> {
 		const runner = this.getRunner();
-		if (!runner) return this.runInline(def, input, options);
+		if (!runner) {
+			if (this.pauseAfterCrashMs !== null) {
+				throw new WorkerPoolUnavailableError(
+					this.name,
+					def.type,
+					Date.now() < this.pausedUntil ? "paused" : "no-bundle",
+				);
+			}
+			return this.runInline(def, input, options);
+		}
 
 		try {
 			return await runner.runTask<TResult>(def.type, input, options);
@@ -129,6 +277,7 @@ export class HostWorkerPool {
 				error.name === WORKER_CRASH_ERROR_NAME
 			) {
 				this.recordCrash(error);
+				if (this.pauseAfterCrashMs !== null) throw error;
 				// The task died with the worker, not on its own merits — run it
 				// inline so the caller sees a real result or a real error.
 				const key =
@@ -160,7 +309,7 @@ export class HostWorkerPool {
 		input: TInput,
 		options?: WorkerTaskOptions,
 	): Promise<TResult> {
-		if (options?.signal?.aborted) throw new WorkerTaskAbortedError();
+		if (options?.signal?.aborted) throw new WorkerTaskAbortedError("cancelled");
 
 		return new Promise<TResult>((resolve, reject) => {
 			let settled = false;
@@ -172,7 +321,8 @@ export class HostWorkerPool {
 				cleanup();
 				fn();
 			};
-			const onAbort = () => settle(() => reject(new WorkerTaskAbortedError()));
+			const onAbort = () =>
+				settle(() => reject(new WorkerTaskAbortedError("cancelled")));
 			// Same default and zero-means-instant semantics as the worker path.
 			const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 			const timeoutHandle = setTimeout(
@@ -224,11 +374,29 @@ export class HostWorkerPool {
 			(t) => now - t < CRASH_WINDOW_MS,
 		);
 		this.crashTimestamps.push(now);
-		if (this.crashTimestamps.length >= CRASH_BUDGET && !this.inlineOnly) {
-			this.inlineOnly = true;
-			this.warnInlineOnce(
-				`host-worker crashed ${CRASH_BUDGET}x within ${CRASH_WINDOW_MS / 1000}s — falling back to inline execution for the rest of this process`,
-			);
+		const budget = this.pauseAfterCrashMs === null ? CRASH_BUDGET : 1;
+		if (this.crashTimestamps.length >= budget && !this.inlineOnly) {
+			if (this.pauseAfterCrashMs === null) {
+				this.inlineOnly = true;
+				this.warnInlineOnce(
+					`host-worker crashed ${CRASH_BUDGET}x within ${CRASH_WINDOW_MS / 1000}s — falling back to inline execution for the rest of this process`,
+				);
+			} else {
+				this.pausedUntil = now + this.pauseAfterCrashMs;
+				this.crashTimestamps = [];
+				console.warn(
+					`[host-worker-pool] ${this.name} crashed — pausing for ${this.pauseAfterCrashMs / 1000}s`,
+				);
+				try {
+					this.onPause?.(error);
+				} catch (hookError) {
+					// Reporting must not stop the cleanup below.
+					console.warn(
+						`[host-worker-pool] ${this.name} onPause failed`,
+						hookError,
+					);
+				}
+			}
 			// Do NOT dispose the old runner: dispose() would reject its
 			// outstanding tasks with abort errors that bypass the inline
 			// retry. Detach it instead — in-flight tasks settle on their own

@@ -19,6 +19,8 @@ if (env.NEXT_PUBLIC_POSTHOG_KEY) {
 		capture_exceptions: true,
 		debug: false,
 		cross_subdomain_cookie: true,
+		person_profiles: "always",
+		custom_campaign_params: ["utm_id", "matchtype"],
 		persistence: "cookie",
 		persistence_name: POSTHOG_COOKIE_NAME,
 		loaded: (posthog) => {
@@ -37,7 +39,6 @@ Sentry.init({
 	dsn: env.NEXT_PUBLIC_SENTRY_DSN_DOCS,
 	environment: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
 	enabled: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT === "production",
-	tracesSampleRate: 0.01,
 	replaysSessionSampleRate: 0,
 	replaysOnErrorSampleRate: 0,
 	sendDefaultPii: true,

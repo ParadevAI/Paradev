@@ -8,6 +8,7 @@ import { Text } from "@/components/ui/text";
 import { useSignOut } from "@/hooks/useSignOut";
 import { useTheme } from "@/hooks/useTheme";
 import { useSession } from "@/lib/auth/client";
+import { errorCopy } from "@/lib/errors";
 import { apiClient } from "@/lib/trpc/client";
 import { useDaysUntilPurge } from "./hooks/useDaysUntilPurge";
 
@@ -33,11 +34,7 @@ export function AccountPendingDeletionScreen() {
 				t({
 					message: "Could not reactivate",
 				}),
-				error instanceof Error
-					? error.message
-					: t({
-							message: "Something went wrong.",
-						}),
+				errorCopy(error),
 			);
 		} finally {
 			setIsReactivating(false);
@@ -76,7 +73,7 @@ export function AccountPendingDeletionScreen() {
 			<View className="w-full items-center gap-3">
 				<Button
 					size="lg"
-					className="w-4/5"
+					className="w-4/5 max-w-sm"
 					onPress={isReactivating ? undefined : handleReactivate}
 				>
 					<Text>
@@ -92,7 +89,7 @@ export function AccountPendingDeletionScreen() {
 				<Button
 					variant="outline"
 					size="lg"
-					className="w-4/5"
+					className="w-4/5 max-w-sm"
 					onPress={() => Linking.openURL(COMPANY.MAIL_TO)}
 				>
 					<Text>
@@ -102,7 +99,7 @@ export function AccountPendingDeletionScreen() {
 				<Button
 					variant="ghost"
 					size="lg"
-					className="w-4/5"
+					className="w-4/5 max-w-sm"
 					onPress={isSigningOut ? undefined : () => void signOut()}
 				>
 					<Text>

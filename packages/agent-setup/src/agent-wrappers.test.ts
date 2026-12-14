@@ -1,4 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, mock } from "bun:test";
+import {
+	afterAll,
+	afterEach,
+	beforeAll,
+	beforeEach,
+	describe,
+	expect,
+	it,
+	mock,
+} from "bun:test";
 import { execFileSync, spawnSync } from "node:child_process";
 import {
 	chmodSync,
@@ -8,48 +17,50 @@ import {
 	rmSync,
 	writeFileSync,
 } from "node:fs";
-import * as realOs from "node:os";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TEST_ROOT = path.join(
-	realOs.tmpdir(),
+	tmpdir(),
 	`superset-agent-wrappers-${process.pid}-${Date.now()}`,
 );
-const TEST_BIN_DIR = path.join(TEST_ROOT, "superset", "bin");
-const TEST_HOOKS_DIR = path.join(TEST_ROOT, "superset", "hooks");
-const TEST_ZSH_DIR = path.join(TEST_ROOT, "superset", "zsh");
-const TEST_BASH_DIR = path.join(TEST_ROOT, "superset", "bash");
-const TEST_OPENCODE_CONFIG_DIR = path.join(TEST_HOOKS_DIR, "opencode");
-const TEST_OPENCODE_PLUGIN_DIR = path.join(TEST_OPENCODE_CONFIG_DIR, "plugin");
-let mockedHomeDir = path.join(TEST_ROOT, "home");
+const TEST_SUPERSET_HOME_DIR = path.join(TEST_ROOT, "superset");
+const TEST_BIN_DIR = path.join(TEST_SUPERSET_HOME_DIR, "bin");
+const TEST_HOOKS_DIR = path.join(TEST_SUPERSET_HOME_DIR, "hooks");
+const TEST_HOME_DIR = path.join(TEST_ROOT, "home");
 
-mock.module("./notify-hook", () => ({
-	NOTIFY_SCRIPT_NAME: "notify.sh",
-	NOTIFY_SCRIPT_MARKER: "# Superset agent notification hook v9",
-	getNotifyScriptPath: () => path.join(TEST_HOOKS_DIR, "notify.sh"),
-	getNotifyScriptContent: () => "#!/bin/bash\nexit 0\n",
-	createNotifyScript: () => {},
-}));
+const originalSupersetHomeDir = process.env.SUPERSET_HOME_DIR;
+const originalHome = process.env.HOME;
 
-mock.module("./paths", () => ({
-	resolveSupersetHomeDir: () => path.join(TEST_ROOT, "superset"),
-	getBinDir: () => TEST_BIN_DIR,
-	getHooksDir: () => TEST_HOOKS_DIR,
-	getZshDir: () => TEST_ZSH_DIR,
-	getBashDir: () => TEST_BASH_DIR,
-	getOpenCodeConfigDir: () => TEST_OPENCODE_CONFIG_DIR,
-	getOpenCodePluginDir: () => TEST_OPENCODE_PLUGIN_DIR,
-}));
+let managedClaudeHookCommand: string;
+let managedArtifactGuardCommand: string;
+let managedDroidHookCommand: string;
+let managedCodexHookCommand: string;
+let managedMastraHookCommand: string;
 
-mock.module("node:os", () => ({
-	...realOs,
-	homedir: () => mockedHomeDir,
-	default: {
-		...realOs,
-		homedir: () => mockedHomeDir,
-	},
-}));
+beforeAll(() => {
+	process.env.SUPERSET_HOME_DIR = TEST_SUPERSET_HOME_DIR;
+	process.env.HOME = TEST_HOME_DIR;
+	managedClaudeHookCommand = getClaudeManagedHookCommand();
+	managedArtifactGuardCommand = getManagedArtifactGuardHookCommand();
+	managedDroidHookCommand = getManagedNotifyHookCommand("droid");
+	managedCodexHookCommand = getManagedNotifyHookCommand("codex");
+	managedMastraHookCommand = getManagedNotifyHookCommand("mastracode");
+});
+
+afterAll(() => {
+	if (originalSupersetHomeDir === undefined) {
+		delete process.env.SUPERSET_HOME_DIR;
+	} else {
+		process.env.SUPERSET_HOME_DIR = originalSupersetHomeDir;
+	}
+	if (originalHome === undefined) {
+		delete process.env.HOME;
+	} else {
+		process.env.HOME = originalHome;
+	}
+});
 
 const {
 	AMP_PLUGIN_MARKER,
@@ -68,11 +79,17 @@ const {
 	createMastraWrapper,
 	createOmpExtension,
 	createPiExtension,
+	createUfoWrapper,
 	getClaudeGlobalSettingsJsonContent,
 	getClaudeManagedHookCommand,
 	getCodexGlobalHooksJsonContent,
 	getCursorHooksJsonContent,
 	getCopilotHookScriptPath,
+	getDevinConfigJsonContent,
+	getMuseManagedHooksContent,
+	getMuseSettingsJsonContent,
+	getMuseSettingsJsonWithoutManagedHooks,
+	MUSE_HOOK_ENV_VARS,
 	getDroidSettingsJsonContent,
 	GEMINI_HOOK_MARKER,
 	getAmpGlobalPluginPath,
@@ -80,6 +97,10 @@ const {
 	getGeminiSettingsJsonContent,
 	getMastraHooksJsonContent,
 	getOpenCodePluginContent,
+	getOpenCodeTuiPluginContent,
+	getOpenCodeTuiPluginPath,
+	createOpenCodeTuiPlugin,
+	removeOpenCodeTuiPlugin,
 	getOmpExtensionContent,
 	getOmpExtensionPath,
 	OMP_EXTENSION_MARKER,
@@ -87,18 +108,15 @@ const {
 	getPiExtensionContent,
 	getPiExtensionPath,
 	PI_EXTENSION_MARKER,
+	removeClaudeManagedHooks,
 } = await import("./agent-wrappers");
-const { getManagedNotifyHookCommand } = await import("./agent-wrappers-common");
+const { getManagedArtifactGuardHookCommand, getManagedNotifyHookCommand } =
+	await import("./agent-wrappers-common");
 
 function requireContent(content: string | null): string {
 	if (content === null) throw new Error("Expected merged hook content");
 	return content;
 }
-
-const managedClaudeHookCommand = getClaudeManagedHookCommand();
-const managedDroidHookCommand = getManagedNotifyHookCommand("droid");
-const managedCodexHookCommand = getManagedNotifyHookCommand("codex");
-const managedMastraHookCommand = getManagedNotifyHookCommand("mastracode");
 
 describe("agent-wrappers opencode", () => {
 	const originalTerminalId = process.env.SUPERSET_TERMINAL_ID;
@@ -130,9 +148,9 @@ describe("agent-wrappers opencode", () => {
 	beforeEach(() => {
 		delete (
 			globalThis as typeof globalThis & {
-				__supersetOpencodeNotifyPluginV9?: boolean;
+				__supersetOpencodeNotifyPluginV11?: boolean;
 			}
-		).__supersetOpencodeNotifyPluginV9;
+		).__supersetOpencodeNotifyPluginV11;
 	});
 
 	afterEach(() => {
@@ -141,6 +159,48 @@ describe("agent-wrappers opencode", () => {
 		} else {
 			process.env.SUPERSET_TERMINAL_ID = originalTerminalId;
 		}
+	});
+
+	it("reports a session error as Failed with its error message", async () => {
+		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
+		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		const notifications: unknown[] = [];
+		const hooks = await SupersetNotifyPlugin({
+			$: (
+				_parts: TemplateStringsArray,
+				_notifyPath: string,
+				payload: string,
+			) => {
+				notifications.push(JSON.parse(payload));
+			},
+			client: { session: { list: async () => ({ data: [{ id: "root" }] }) } },
+		});
+		await hooks.event({
+			event: {
+				type: "session.status",
+				properties: { sessionID: "root", status: { type: "busy" } },
+			},
+		});
+		await hooks.event({
+			event: {
+				type: "session.error",
+				properties: {
+					sessionID: "root",
+					error: { data: { message: "Provider unavailable" } },
+				},
+			},
+		});
+		await hooks.event({
+			event: { type: "session.idle", properties: { sessionID: "root" } },
+		});
+		expect(notifications).toEqual([
+			{ hook_event_name: "Start", session_id: "root" },
+			{
+				hook_event_name: "Failed",
+				session_id: "root",
+				message: "Provider unavailable",
+			},
+		]);
 	});
 
 	it.each([
@@ -177,29 +237,464 @@ describe("agent-wrappers opencode", () => {
 		expect(notifications).toEqual(["PermissionRequest"]);
 	});
 
-	it("retains the legacy permission.ask notification hook", async () => {
+	it("retains legacy permission.ask using the tracked root when the input omits its ID", async () => {
 		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
 		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
-		const notifications: string[] = [];
+		const notifications: unknown[] = [];
 		const hooks = await SupersetNotifyPlugin({
 			$: (
 				_parts: TemplateStringsArray,
 				_notifyPath: string,
 				payload: string,
 			) => {
-				notifications.push(JSON.parse(payload).hook_event_name);
+				notifications.push(JSON.parse(payload));
 			},
 		});
 
+		await hooks.event({
+			event: { type: "session.created", properties: { info: { id: "root" } } },
+		});
+		notifications.length = 0;
 		await hooks["permission.ask"]({}, { status: "ask" });
 
-		expect(notifications).toEqual(["PermissionRequest"]);
+		expect(notifications).toEqual([
+			{ hook_event_name: "PermissionRequest", session_id: "root" },
+		]);
+	});
+
+	it("carries the root session through lifecycle events without accepting child or competing sessions", async () => {
+		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
+		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		const notifications: unknown[] = [];
+		const commands: string[] = [];
+		const hooks = await SupersetNotifyPlugin({
+			$: (
+				parts: TemplateStringsArray,
+				_notifyPath: string,
+				payload: string,
+			) => {
+				commands.push(parts.join(""));
+				notifications.push(JSON.parse(payload));
+			},
+			client: {
+				session: {
+					list: async () => ({ data: [{ id: "root" }, { id: "other" }] }),
+				},
+			},
+		});
+		const event = (type: string, properties: Record<string, unknown>) =>
+			hooks.event({ event: { type, properties } });
+
+		await event("session.created", { info: { id: "root" } });
+		await event("session.created", { info: { id: "other-before-busy" } });
+		await event("session.status", {
+			sessionID: "root",
+			status: { type: "busy" },
+		});
+		await event("session.created", { info: { id: "child", parentID: "root" } });
+		await event("session.status", {
+			sessionID: "child",
+			status: { type: "busy" },
+		});
+		await event("permission.asked", { sessionID: "child" });
+		await event("session.created", { info: { id: "other" } });
+		await event("permission.asked", { sessionID: "other" });
+		await event("session.deleted", { info: { id: "other" } });
+		await event("permission.asked", { sessionID: "root" });
+		await event("session.idle", { sessionID: "root" });
+		await event("session.idle", { sessionID: "root" });
+		// Idle is still the same resumable conversation. Unrelated session
+		// creation/deletion must not replace or end its host binding.
+		await event("session.created", { info: { id: "other-after-stop" } });
+		await event("permission.asked", { sessionID: "other-after-stop" });
+		await event("session.deleted", { info: { id: "other-after-stop" } });
+		await event("session.deleted", { info: { id: "child", parentID: "root" } });
+		await event("session.deleted", { info: { id: "root" } });
+
+		expect(notifications).toEqual(
+			["SessionStart", "Start", "PermissionRequest", "Stop", "SessionEnd"].map(
+				(hook_event_name) => ({ hook_event_name, session_id: "root" }),
+			),
+		);
+		expect(
+			commands.every((command) =>
+				command.includes("SUPERSET_HOOK_HARNESS=opencode"),
+			),
+		).toBe(true);
+	});
+
+	it("orders root replacement and legacy permissions behind an in-flight deletion", async () => {
+		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
+		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		const notifications: unknown[] = [];
+		const deleting = Promise.withResolvers<void>();
+		const release = Promise.withResolvers<void>();
+		const hooks = await SupersetNotifyPlugin({
+			$: async (
+				_parts: TemplateStringsArray,
+				_notifyPath: string,
+				payload: string,
+			) => {
+				const notification = JSON.parse(payload);
+				if (notification.hook_event_name === "SessionEnd") {
+					deleting.resolve();
+					await release.promise;
+				}
+				notifications.push(notification);
+			},
+		});
+		const event = (type: string, id: string) =>
+			hooks.event({ event: { type, properties: { info: { id } } } });
+		await event("session.created", "old");
+		notifications.length = 0;
+		const deletion = event("session.deleted", "old");
+		await deleting.promise;
+		const creation = event("session.created", "new");
+		const permission = hooks["permission.ask"]({}, { status: "ask" });
+		release.resolve();
+		await Promise.all([deletion, creation, permission]);
+
+		expect(notifications).toEqual([
+			{ hook_event_name: "SessionEnd", session_id: "old" },
+			{ hook_event_name: "SessionStart", session_id: "new" },
+			{ hook_event_name: "PermissionRequest", session_id: "new" },
+		]);
+	});
+
+	it("captures resumed and subsequent root sessions without a session.created event", async () => {
+		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
+		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		const notifications: unknown[] = [];
+		const hooks = await SupersetNotifyPlugin({
+			$: (
+				_parts: TemplateStringsArray,
+				_notifyPath: string,
+				payload: string,
+			) => {
+				notifications.push(JSON.parse(payload));
+			},
+			client: {
+				session: {
+					list: async () => ({ data: [{ id: "resumed" }, { id: "next" }] }),
+				},
+			},
+		});
+		for (const sessionID of ["resumed", "next"]) {
+			await hooks.event({
+				event: {
+					type: "session.status",
+					properties: { sessionID, status: { type: "busy" } },
+				},
+			});
+			await hooks["permission.ask"]({ sessionID }, { status: "ask" });
+			await hooks.event({
+				event: { type: "session.idle", properties: { sessionID } },
+			});
+		}
+		expect(notifications).toEqual(
+			["resumed", "next"].flatMap((session_id) =>
+				["Start", "PermissionRequest", "Stop"].map((hook_event_name) => ({
+					hook_event_name,
+					session_id,
+				})),
+			),
+		);
+	});
+
+	it("does not bind missing or unverified sessions", async () => {
+		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
+		const { SupersetNotifyPlugin } = await loadOpenCodePlugin();
+		const notify = mock(() => {});
+		const hooks = await SupersetNotifyPlugin({
+			$: notify,
+			client: { session: { list: async () => ({ data: [] }) } },
+		});
+		await hooks.event({ event: { type: "session.created", properties: {} } });
+		await hooks["permission.ask"]({}, { status: "ask" });
+		await hooks.event({
+			event: {
+				type: "session.status",
+				properties: { sessionID: "unknown", status: { type: "busy" } },
+			},
+		});
+		await hooks.event({
+			event: {
+				type: "session.deleted",
+				properties: { info: { id: "unknown" } },
+			},
+		});
+		expect(notify).not.toHaveBeenCalled();
+	});
+});
+
+describe("agent-wrappers opencode tui plugin", () => {
+	const originalTerminalId = process.env.SUPERSET_TERMINAL_ID;
+	const tuiRoot = path.join(TEST_ROOT, "opencode-tui");
+	type Handler = (event: { data: Record<string, unknown> }) => void;
+	type Notification = {
+		harness: string;
+		hook_event_name: string;
+		session_id?: string;
+		message?: string;
+	};
+	let renders = 0;
+
+	const renderPlugin = async (notifyDir: string, delaySeconds = 0) => {
+		mkdirSync(notifyDir, { recursive: true });
+		const notifyPath = path.join(notifyDir, "notify.sh");
+		const log = path.join(notifyDir, "notify.log");
+		writeFileSync(
+			notifyPath,
+			`#!/bin/bash\nsleep ${delaySeconds}\necho "$SUPERSET_HOOK_HARNESS $1" >> "$(dirname "$0")/notify.log"\n`,
+		);
+		chmodSync(notifyPath, 0o755);
+		const pluginPath = path.join(tuiRoot, `tui-${++renders}.mjs`);
+		writeFileSync(pluginPath, getOpenCodeTuiPluginContent(notifyPath));
+		const plugin = (await import(pathToFileURL(pluginPath).href)).default as {
+			setup: (ctx: unknown) => unknown;
+		};
+		return { plugin, log };
+	};
+
+	const startPlugin = async (
+		options: {
+			sessions?: Record<
+				string,
+				{ parentID?: string; status?: "idle" | "running" }
+			>;
+			notifyDir?: string;
+			delaySeconds?: number;
+		} = {},
+	) => {
+		const notifyDir =
+			options.notifyDir ?? path.join(tuiRoot, `notify-${renders + 1}`);
+		const { plugin, log } = await renderPlugin(notifyDir, options.delaySeconds);
+		const sessions = options.sessions ?? {
+			shown: {},
+			"shown-child": { parentID: "shown" },
+			other: {},
+		};
+		const handlers = new Map<string, Handler>();
+		const route = {
+			current: { type: "session", sessionID: "shown" } as {
+				type: string;
+				sessionID?: string;
+			},
+		};
+		const cleanup = (await plugin.setup({
+			options: { routePollMs: 5 },
+			data: {
+				on: (type: string, handler: Handler) => {
+					handlers.set(type, handler);
+					return () => handlers.delete(type);
+				},
+				session: {
+					get: (id: string) => sessions[id],
+					root: (id: string) => sessions[id]?.parentID ?? id,
+					status: (id: string) => sessions[id]?.status ?? "idle",
+				},
+			},
+			ui: { router: { current: () => route.current } },
+		})) as (() => Promise<void>) | undefined;
+		const emit = (type: string, data: Record<string, unknown>) =>
+			handlers.get(type)?.({ data });
+		const show = (sessionID: string) => {
+			route.current = { type: "session", sessionID };
+		};
+		const read = (): Notification[] =>
+			existsSync(log)
+				? readFileSync(log, "utf-8")
+						.split("\n")
+						.slice(0, -1)
+						.map((line) => {
+							const separator = line.indexOf(" ");
+							return {
+								harness: line.slice(0, separator),
+								...JSON.parse(line.slice(separator + 1)),
+							};
+						})
+				: [];
+		const waitFor = async (count: number) => {
+			for (let attempt = 0; attempt < 200 && read().length < count; attempt++) {
+				await new Promise((resolve) => setTimeout(resolve, 10));
+			}
+			return read().map(({ hook_event_name, session_id, message }) =>
+				message
+					? `${hook_event_name}:${session_id}:${message}`
+					: `${hook_event_name}:${session_id}`,
+			);
+		};
+		return { handlers, emit, show, waitFor, read, cleanup, sessions };
+	};
+
+	beforeAll(() => mkdirSync(tuiRoot, { recursive: true }));
+
+	beforeEach(() => {
+		process.env.SUPERSET_TERMINAL_ID = "terminal-1";
+	});
+
+	afterEach(() => {
+		if (originalTerminalId === undefined) {
+			delete process.env.SUPERSET_TERMINAL_ID;
+		} else {
+			process.env.SUPERSET_TERMINAL_ID = originalTerminalId;
+		}
+	});
+
+	it("reports only the shown root session's turns", async () => {
+		const t = await startPlugin();
+		t.emit("session.execution.started", { sessionID: "other" });
+		t.emit("session.execution.succeeded", { sessionID: "other" });
+		t.emit("session.execution.started", { sessionID: "shown" });
+		t.emit("session.execution.started", { sessionID: "shown-child" });
+		t.emit("session.execution.succeeded", { sessionID: "shown-child" });
+		t.emit("session.execution.succeeded", { sessionID: "shown" });
+		t.emit("session.execution.started", { sessionID: "shown" });
+		t.emit("session.execution.interrupted", { sessionID: "shown" });
+
+		expect(await t.waitFor(4)).toEqual([
+			"Start:shown",
+			"Stop:shown",
+			"Start:shown",
+			"Stop:shown",
+		]);
+		expect(t.read()[0]?.harness).toBe("opencode");
+		await t.cleanup?.();
+	});
+
+	it("stays working while a second shown session runs after the first ends", async () => {
+		const t = await startPlugin({ sessions: { a: {}, b: {} } });
+		t.show("a");
+		t.emit("session.execution.started", { sessionID: "a" });
+		t.show("b");
+		t.emit("session.execution.started", { sessionID: "b" });
+		t.emit("session.execution.succeeded", { sessionID: "a" });
+		t.emit("session.execution.succeeded", { sessionID: "b" });
+
+		expect(await t.waitFor(3)).toEqual(["Start:a", "Start:b", "Stop:b"]);
+		await t.cleanup?.();
+	});
+
+	it("does not report a finished session that runs again elsewhere", async () => {
+		const t = await startPlugin({ sessions: { a: {}, b: {} } });
+		t.show("a");
+		t.emit("session.execution.started", { sessionID: "a" });
+		t.emit("session.execution.succeeded", { sessionID: "a" });
+		t.show("b");
+		t.emit("session.execution.started", { sessionID: "a" });
+		t.emit("session.execution.succeeded", { sessionID: "a" });
+		t.emit("permission.asked", { sessionID: "a", id: "perm-1" });
+		t.emit("session.execution.started", { sessionID: "b" });
+
+		expect(await t.waitFor(3)).toEqual(["Start:a", "Stop:a", "Start:b"]);
+		await t.cleanup?.();
+	});
+
+	it("takes over a running session when the terminal navigates to it", async () => {
+		const t = await startPlugin({
+			sessions: { idle: {}, busy: { status: "running" } },
+		});
+		t.show("idle");
+		t.emit("session.execution.started", { sessionID: "busy" });
+		t.show("busy");
+		await t.waitFor(1);
+		t.emit("session.execution.succeeded", { sessionID: "busy" });
+
+		expect(await t.waitFor(2)).toEqual(["Start:busy", "Stop:busy"]);
+		await new Promise((resolve) => setTimeout(resolve, 30));
+		await t.cleanup?.();
+		expect(t.read()).toHaveLength(2);
+	});
+
+	it("returns to working when a permission prompt or question is answered", async () => {
+		const t = await startPlugin();
+		t.emit("session.execution.started", { sessionID: "shown" });
+		t.emit("permission.asked", { sessionID: "shown-child", id: "perm-1" });
+		t.emit("permission.replied", {
+			sessionID: "shown-child",
+			requestID: "perm-1",
+			reply: "once",
+		});
+		t.emit("form.created", { form: { id: "form-1", sessionID: "shown" } });
+		t.emit("form.cancelled", { sessionID: "shown", id: "form-1" });
+		t.emit("permission.asked", { sessionID: "other", id: "perm-2" });
+		t.emit("session.execution.succeeded", { sessionID: "shown" });
+
+		expect(await t.waitFor(6)).toEqual([
+			"Start:shown",
+			"PermissionRequest:shown",
+			"Start:shown",
+			"PermissionRequest:shown",
+			"Start:shown",
+			"Stop:shown",
+		]);
+		await t.cleanup?.();
+	});
+
+	it("reports a failed turn with its error message", async () => {
+		const t = await startPlugin();
+		t.emit("session.execution.started", { sessionID: "shown" });
+		t.emit("session.execution.failed", {
+			sessionID: "shown",
+			error: { message: "Provider unavailable" },
+		});
+
+		expect(await t.waitFor(2)).toEqual([
+			"Start:shown",
+			"Failed:shown:Provider unavailable",
+		]);
+		await t.cleanup?.();
+	});
+
+	it("stops when the running session is deleted", async () => {
+		const t = await startPlugin();
+		t.emit("session.execution.started", { sessionID: "shown" });
+		t.emit("session.deleted", { sessionID: "shown" });
+
+		expect(await t.waitFor(2)).toEqual(["Start:shown", "Stop:shown"]);
+		await t.cleanup?.();
+	});
+
+	it("delivers queued notifications before cleanup resolves", async () => {
+		const t = await startPlugin({ delaySeconds: 0.05 });
+		t.emit("session.execution.started", { sessionID: "shown" });
+		t.emit("session.execution.succeeded", { sessionID: "shown" });
+		await t.cleanup?.();
+
+		expect(t.read().map((n) => n.hook_event_name)).toEqual(["Start", "Stop"]);
+	});
+
+	it("runs a notify script whose path needs escaping", async () => {
+		const t = await startPlugin({
+			notifyDir: path.join(tuiRoot, 'odd "dir" \\ name'),
+		});
+		t.emit("session.execution.started", { sessionID: "shown" });
+
+		expect(await t.waitFor(1)).toEqual(["Start:shown"]);
+		await t.cleanup?.();
+	});
+
+	it("does nothing outside a Superset terminal", async () => {
+		delete process.env.SUPERSET_TERMINAL_ID;
+		const t = await startPlugin();
+		expect(t.handlers.size).toBe(0);
+	});
+
+	it("removes only a Superset-written plugin on teardown", () => {
+		const pluginPath = getOpenCodeTuiPluginPath();
+		mkdirSync(path.dirname(pluginPath), { recursive: true });
+		writeFileSync(pluginPath, "export default {};\n");
+		removeOpenCodeTuiPlugin();
+		expect(existsSync(pluginPath)).toBe(true);
+
+		createOpenCodeTuiPlugin();
+		removeOpenCodeTuiPlugin();
+		expect(existsSync(pluginPath)).toBe(false);
 	});
 });
 
 describe("agent-wrappers copilot", () => {
 	beforeEach(() => {
-		mockedHomeDir = path.join(TEST_ROOT, "home");
 		mkdirSync(TEST_BIN_DIR, { recursive: true });
 		mkdirSync(TEST_HOOKS_DIR, { recursive: true });
 	});
@@ -264,7 +759,7 @@ describe("agent-wrappers copilot", () => {
 		expect(wrapper).not.toContain("-c 'notify=");
 		expect(wrapper).toContain('export SUPERSET_AGENT_ID="codex"');
 
-		expect(wrapper).toContain("# Superset agent-wrapper v4");
+		expect(wrapper).toContain("# Superset agent-wrapper v5");
 
 		// Native hooks remain enabled, but the process-scoped TUI session log is
 		// the reliable Start signal for installed Codex TUI builds.
@@ -284,7 +779,7 @@ describe("agent-wrappers copilot", () => {
 		expect(wrapper).not.toContain('export CODEX_HOME="$HOME');
 		expect(wrapper).not.toContain("rollout-*.jsonl");
 		expect(wrapper).not.toContain("_superset_sessions_dir");
-		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}");
+		expect(wrapper).not.toContain("$" + "{CODEX_HOME:-$HOME/.codex}/sessions");
 		expect(wrapper).toContain("SUPERSET_HOOK_DEBUG_LOG");
 		expect(wrapper).toContain("tail -n +1 -F");
 		expect(wrapper).toContain("_superset_cleanup_session_watcher");
@@ -305,7 +800,7 @@ describe("agent-wrappers copilot", () => {
 		expect(wrapper).toContain(execLine);
 	});
 
-	it("trusts the Superset workspace codex project config without replacing CODEX_HOME", () => {
+	it("trusts the Paradev workspace codex project config without replacing CODEX_HOME", () => {
 		const realBinDir = path.join(TEST_ROOT, "real-bin");
 		const realCodex = path.join(realBinDir, "codex");
 		const wrapperPath = path.join(TEST_BIN_DIR, "codex");
@@ -707,6 +1202,38 @@ exit 0
 		expect(wrapper).toContain('exec "$REAL_BIN" "$@"');
 	});
 
+	it("runs UFO with its identity, original arguments, and exit status", () => {
+		createUfoWrapper();
+		const realBinDir = path.join(TEST_ROOT, "real-bin");
+		mkdirSync(realBinDir, { recursive: true });
+		writeFileSync(
+			path.join(realBinDir, "ufo"),
+			'#!/bin/bash\nprintf "%s\\0" "$SUPERSET_AGENT_ID" "$@"\nexit 23\n',
+			{ mode: 0o755 },
+		);
+		const result = spawnSync(
+			path.join(TEST_BIN_DIR, "ufo"),
+			["--resume", "conversation-id", "Keep $variables\nand 'quotes'"],
+			{
+				encoding: "utf8",
+				env: {
+					...process.env,
+					PATH: `${TEST_BIN_DIR}:${realBinDir}:/usr/bin:/bin`,
+					SUPERSET_AGENT_ID: "",
+					SUPERSET_TERMINAL_ID: "",
+				},
+			},
+		);
+		expect(result.status).toBe(23);
+		expect(result.stdout.split("\0")).toEqual([
+			"ufo",
+			"--resume",
+			"conversation-id",
+			"Keep $variables\nand 'quotes'",
+			"",
+		]);
+	});
+
 	it("creates amp wrapper passthrough", () => {
 		createAmpWrapper();
 
@@ -727,7 +1254,7 @@ exit 0
 
 		expect(pluginPath).toBe(
 			path.join(
-				mockedHomeDir,
+				TEST_HOME_DIR,
 				".config",
 				"amp",
 				"plugins",
@@ -746,7 +1273,7 @@ exit 0
 		expect(plugin).toContain('amp.on("agent.end"');
 		expect(plugin).toContain('notify("Stop", event)');
 		expect(plugin).toContain('import { spawn } from "node:child_process"');
-		expect(plugin).toContain('SUPERSET_AGENT_ID: "amp"');
+		expect(plugin).toContain('SUPERSET_HOOK_HARNESS: "amp"');
 		expect(plugin).toContain("[superset-amp-plugin]");
 		expect(plugin).toContain("SUPERSET_HOME_DIR");
 	});
@@ -764,9 +1291,10 @@ exit 0
 	});
 
 	it("replaces stale Cursor hook commands from old superset paths", () => {
-		const cursorHooksPath = path.join(mockedHomeDir, ".cursor", "hooks.json");
+		const cursorHooksPath = path.join(TEST_HOME_DIR, ".cursor", "hooks.json");
 		const staleHookPath =
 			"/tmp/worktree/superset-dev-data/hooks/cursor-hook.sh";
+		const paradevHookPath = "/Users/u/.paradev/hooks/cursor-hook.sh";
 		const currentHookPath = "/tmp/.superset-new/hooks/cursor-hook.sh";
 
 		mkdirSync(path.dirname(cursorHooksPath), { recursive: true });
@@ -778,6 +1306,7 @@ exit 0
 					hooks: {
 						beforeSubmitPrompt: [
 							{ command: `${staleHookPath} Start` },
+							{ command: `${paradevHookPath} Start` },
 							{ command: "/usr/local/bin/custom-hook Start" },
 						],
 					},
@@ -792,7 +1321,7 @@ exit 0
 		const content2 = requireContent(getCursorHooksJsonContent(currentHookPath));
 
 		const parsed = JSON.parse(content) as {
-			hooks: Record<string, Array<{ command: string }>>;
+			hooks: Record<string, Array<{ command: string; matcher?: string }>>;
 		};
 		const beforeSubmitPrompt = parsed.hooks.beforeSubmitPrompt;
 
@@ -803,6 +1332,11 @@ exit 0
 		).toBe(true);
 		expect(
 			beforeSubmitPrompt.some((entry) => entry.command.includes(staleHookPath)),
+		).toBe(false);
+		expect(
+			beforeSubmitPrompt.some((entry) =>
+				entry.command.includes(paradevHookPath),
+			),
 		).toBe(false);
 		expect(
 			beforeSubmitPrompt.some(
@@ -822,12 +1356,26 @@ exit 0
 		).toBe(true);
 		expect(Array.isArray(parsed.hooks.beforeShellExecution)).toBe(true);
 		expect(Array.isArray(parsed.hooks.beforeMCPExecution)).toBe(true);
+		for (const event of ["postToolUse", "postToolUseFailure"]) {
+			expect(parsed.hooks[event]).toEqual([
+				{ command: `${currentHookPath} Start`, matcher: "^(Shell|MCP:.+)$" },
+			]);
+			const matcher = new RegExp(
+				requireContent(parsed.hooks[event][0]?.matcher ?? null),
+			);
+			for (const tool of ["Shell", "MCP:audit_echo"]) {
+				expect(matcher.test(tool)).toBe(true);
+			}
+			for (const tool of ["Read", "Edit", "Task", "ShellOther", "OtherMCP:x"]) {
+				expect(matcher.test(tool)).toBe(false);
+			}
+		}
 		expect(JSON.parse(content2)).toEqual(JSON.parse(content));
 	});
 
 	it("replaces stale Gemini hook commands from old superset paths", () => {
 		const geminiSettingsPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".gemini",
 			"settings.json",
 		);
@@ -951,14 +1499,14 @@ exit 0
 	});
 
 	it("bumps hook script markers when hook semantics change", () => {
-		expect(COPILOT_HOOK_MARKER).toBe("# Superset copilot hook v5");
-		expect(CURSOR_HOOK_MARKER).toBe("# Superset cursor hook v7");
-		expect(GEMINI_HOOK_MARKER).toBe("# Superset gemini hook v6");
+		expect(COPILOT_HOOK_MARKER).toBe("# Superset copilot hook v7");
+		expect(CURSOR_HOOK_MARKER).toBe("# Superset cursor hook v9");
+		expect(GEMINI_HOOK_MARKER).toBe("# Superset gemini hook v8");
 	});
 
 	it("replaces stale Mastra hook commands from old superset paths", () => {
 		const mastraHooksPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".mastracode",
 			"hooks.json",
 		);
@@ -1025,7 +1573,7 @@ exit 0
 
 	it("replaces stale Droid hook commands from old superset paths", () => {
 		const droidSettingsPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".factory",
 			"settings.json",
 		);
@@ -1127,7 +1675,7 @@ exit 0
 
 	it("skips Droid settings writes when the existing JSON is invalid", () => {
 		const droidSettingsPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".factory",
 			"settings.json",
 		);
@@ -1147,7 +1695,7 @@ exit 0
 
 	it("skips Droid settings writes when the existing JSON is not an object", () => {
 		const droidSettingsPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".factory",
 			"settings.json",
 		);
@@ -1163,13 +1711,147 @@ exit 0
 
 describe("agent-wrappers claude settings.json", () => {
 	beforeEach(() => {
-		mockedHomeDir = path.join(TEST_ROOT, "home");
 		mkdirSync(TEST_BIN_DIR, { recursive: true });
 		mkdirSync(TEST_HOOKS_DIR, { recursive: true });
 	});
 
 	afterEach(() => {
 		rmSync(TEST_ROOT, { recursive: true, force: true });
+	});
+
+	it("writes Muse hooks as a managed file with Claude-shaped events", () => {
+		const parsed = JSON.parse(getMuseManagedHooksContent()) as {
+			hooks: Record<string, Array<{ hooks: Array<{ command: string }> }>>;
+		};
+		expect(Object.keys(parsed.hooks).sort()).toEqual(
+			[
+				"PermissionRequest",
+				"PostToolUse",
+				"SessionEnd",
+				"SessionStart",
+				"Stop",
+				"StopFailure",
+				"UserPromptSubmit",
+			].sort(),
+		);
+		for (const entries of Object.values(parsed.hooks)) {
+			expect(entries).toHaveLength(1);
+			expect(entries[0]?.hooks[0]?.command).toBe(
+				getManagedNotifyHookCommand("muse"),
+			);
+		}
+	});
+
+	it("points Muse settings.json at the managed hooks file and allowlists Paradev's env", () => {
+		const managed = "/Users/me/.superset/hooks/muse/hooks.json";
+		const content = getMuseSettingsJsonContent(
+			JSON.stringify({
+				schema_version: 1,
+				tui: { theme: "dark" },
+				managed_hooks_env_vars: ["MY_VAR"],
+			}),
+			managed,
+		);
+		const parsed = JSON.parse(requireContent(content)) as Record<
+			string,
+			unknown
+		>;
+		expect(parsed.tui).toEqual({ theme: "dark" });
+		expect(parsed.managed_hooks_path).toBe(managed);
+		expect(parsed.managed_hooks_env_vars).toEqual([
+			"MY_VAR",
+			...MUSE_HOOK_ENV_VARS,
+		]);
+		// A missing file becomes a fresh document Muse will accept.
+		const fresh = JSON.parse(
+			requireContent(getMuseSettingsJsonContent(null, managed)),
+		) as Record<string, unknown>;
+		expect(fresh.schema_version).toBe(1);
+	});
+
+	it("never replaces a managed_hooks_path Paradev does not own", () => {
+		expect(
+			getMuseSettingsJsonContent(
+				JSON.stringify({
+					schema_version: 1,
+					managed_hooks_path: "/etc/muse/hooks.json",
+				}),
+				"/Users/me/.superset/hooks/muse/hooks.json",
+			),
+		).toBeNull();
+		// A previous app home (dev data, another install) is ours to replace.
+		for (const previous of [
+			"/tmp/w/superset-dev-data/hooks/muse/hooks.json",
+			"/tmp/w/paradev-dev-data/hooks/muse/hooks.json",
+			"/Users/me/.paradev/hooks/muse/hooks.json",
+		]) {
+			expect(
+				getMuseSettingsJsonContent(
+					JSON.stringify({ managed_hooks_path: previous }),
+					"/tmp/w2/paradev-dev-data/hooks/muse/hooks.json",
+				),
+			).not.toBeNull();
+		}
+	});
+
+	it("removes only Paradev's pointer and env names from Muse settings.json", () => {
+		const after = getMuseSettingsJsonWithoutManagedHooks(
+			JSON.stringify({
+				schema_version: 1,
+				tui: { theme: "dark" },
+				managed_hooks_path: "/Users/me/.superset/hooks/muse/hooks.json",
+				managed_hooks_env_vars: ["MY_VAR", ...MUSE_HOOK_ENV_VARS],
+			}),
+		);
+		expect(JSON.parse(requireContent(after))).toEqual({
+			schema_version: 1,
+			tui: { theme: "dark" },
+			managed_hooks_env_vars: ["MY_VAR"],
+		});
+		expect(
+			getMuseSettingsJsonWithoutManagedHooks(
+				JSON.stringify({
+					schema_version: 1,
+					managed_hooks_path: "/etc/muse/hooks.json",
+				}),
+			),
+		).toBeNull();
+	});
+
+	it("creates Devin config.json with its schema version and Claude-shaped hooks", () => {
+		const notifyPath = "/tmp/.superset/hooks/notify.sh";
+		const content = requireContent(getDevinConfigJsonContent(notifyPath));
+		const parsed = JSON.parse(content) as {
+			version?: number;
+			hooks: Record<string, Array<{ hooks: Array<{ command: string }> }>>;
+		};
+		expect(parsed.version).toBe(1);
+		for (const eventName of [
+			"SessionStart",
+			"SessionEnd",
+			"UserPromptSubmit",
+			"Stop",
+			"PostToolUse",
+			"PermissionRequest",
+		]) {
+			const entries = parsed.hooks[eventName];
+			expect(entries).toHaveLength(1);
+			expect(entries?.[0]?.hooks[0]?.command).toBe(
+				getManagedNotifyHookCommand("devin"),
+			);
+		}
+		// Devin drops the whole hooks block on an unknown event name, so only
+		// names it accepts may appear.
+		expect(Object.keys(parsed.hooks).sort()).toEqual(
+			[
+				"PermissionRequest",
+				"PostToolUse",
+				"SessionEnd",
+				"SessionStart",
+				"Stop",
+				"UserPromptSubmit",
+			].sort(),
+		);
 	});
 
 	it("creates Claude settings.json with hooks when no file exists", () => {
@@ -1211,9 +1893,135 @@ describe("agent-wrappers claude settings.json", () => {
 		);
 	});
 
+	it("registers Claude's MCP elicitation hooks", () => {
+		const content = requireContent(
+			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+		);
+		const parsed = JSON.parse(content) as {
+			hooks: Record<
+				string,
+				Array<{
+					matcher?: string;
+					hooks: Array<{ type: string; command: string }>;
+				}>
+			>;
+		};
+
+		expect(parsed.hooks.Notification).toEqual([
+			{
+				matcher: "elicitation_dialog|elicitation_url_dialog",
+				hooks: [{ type: "command", command: managedClaudeHookCommand }],
+			},
+		]);
+		for (const event of ["Elicitation", "ElicitationResult"]) {
+			expect(parsed.hooks[event]).toEqual([
+				{ hooks: [{ type: "command", command: managedClaudeHookCommand }] },
+			]);
+		}
+	});
+
+	it("registers the Artifact guard as a PreToolUse hook", () => {
+		const content = requireContent(
+			getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+		);
+		const parsed = JSON.parse(content) as {
+			hooks: Record<
+				string,
+				Array<{
+					matcher?: string;
+					hooks: Array<{ type: string; command: string }>;
+				}>
+			>;
+		};
+
+		const guards = parsed.hooks.PreToolUse.filter(
+			(def) => def.matcher === "Artifact",
+		);
+		expect(guards).toHaveLength(1);
+		expect(guards[0]?.hooks[0]?.command).toBe(managedArtifactGuardCommand);
+		expect(managedArtifactGuardCommand).toContain(
+			"$SUPERSET_HOME_DIR/hooks/artifact-guard.sh",
+		);
+		expect(managedArtifactGuardCommand).not.toContain("notify.sh");
+	});
+
+	it("does not duplicate the Artifact guard when merging over its own output", () => {
+		const claudeSettingsPath = path.join(
+			TEST_HOME_DIR,
+			".claude",
+			"settings.json",
+		);
+		mkdirSync(path.dirname(claudeSettingsPath), { recursive: true });
+
+		const notifyPath = "/tmp/.superset/hooks/notify.sh";
+		const first = requireContent(
+			getClaudeGlobalSettingsJsonContent(notifyPath),
+		);
+		writeFileSync(claudeSettingsPath, first);
+		const second = requireContent(
+			getClaudeGlobalSettingsJsonContent(notifyPath),
+		);
+
+		expect(JSON.parse(second)).toEqual(JSON.parse(first));
+		const parsed = JSON.parse(second) as {
+			hooks: Record<string, Array<{ matcher?: string }>>;
+		};
+		expect(
+			parsed.hooks.PreToolUse.filter((def) => def.matcher === "Artifact"),
+		).toHaveLength(1);
+	});
+
+	it("removes the Artifact guard on teardown and keeps user PreToolUse hooks", () => {
+		const claudeSettingsPath = path.join(
+			TEST_HOME_DIR,
+			".claude",
+			"settings.json",
+		);
+		mkdirSync(path.dirname(claudeSettingsPath), { recursive: true });
+		writeFileSync(
+			claudeSettingsPath,
+			requireContent(
+				getClaudeGlobalSettingsJsonContent("/tmp/.superset/hooks/notify.sh"),
+			),
+		);
+		const withUserHook = JSON.parse(
+			readFileSync(claudeSettingsPath, "utf-8"),
+		) as {
+			hooks: Record<
+				string,
+				Array<{
+					matcher?: string;
+					hooks: Array<{ type: string; command: string }>;
+				}>
+			>;
+		};
+		withUserHook.hooks.PreToolUse.push({
+			matcher: "Bash",
+			hooks: [{ type: "command", command: "/opt/my-pretooluse.sh" }],
+		});
+		writeFileSync(claudeSettingsPath, JSON.stringify(withUserHook, null, 2));
+
+		removeClaudeManagedHooks();
+
+		const parsed = JSON.parse(readFileSync(claudeSettingsPath, "utf-8")) as {
+			hooks?: Record<string, Array<{ hooks: Array<{ command: string }> }>>;
+		};
+		const remaining = parsed.hooks?.PreToolUse ?? [];
+		expect(
+			remaining.some((def) =>
+				def.hooks.some((hook) => hook.command.includes("artifact-guard.sh")),
+			),
+		).toBe(false);
+		expect(
+			remaining.some((def) =>
+				def.hooks.some((hook) => hook.command === "/opt/my-pretooluse.sh"),
+			),
+		).toBe(true);
+	});
+
 	it("preserves user hooks and non-hook settings when merging", () => {
 		const claudeSettingsPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".claude",
 			"settings.json",
 		);
@@ -1271,7 +2079,7 @@ describe("agent-wrappers claude settings.json", () => {
 
 	it("replaces stale Claude hook commands from old superset paths", () => {
 		const claudeSettingsPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".claude",
 			"settings.json",
 		);
@@ -1363,7 +2171,7 @@ describe("agent-wrappers claude settings.json", () => {
 
 	it("skips Claude settings writes when existing JSON is invalid", () => {
 		const claudeSettingsPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".claude",
 			"settings.json",
 		);
@@ -1384,7 +2192,7 @@ describe("agent-wrappers claude settings.json", () => {
 
 	it("skips Claude settings writes when existing JSON is not an object", () => {
 		const claudeSettingsPath = path.join(
-			mockedHomeDir,
+			TEST_HOME_DIR,
 			".claude",
 			"settings.json",
 		);
@@ -1400,7 +2208,6 @@ describe("agent-wrappers claude settings.json", () => {
 
 describe("agent-wrappers codex hooks.json", () => {
 	beforeEach(() => {
-		mockedHomeDir = path.join(TEST_ROOT, "home");
 		mkdirSync(TEST_BIN_DIR, { recursive: true });
 		mkdirSync(TEST_HOOKS_DIR, { recursive: true });
 	});
@@ -1432,6 +2239,8 @@ describe("agent-wrappers codex hooks.json", () => {
 			"UserPromptSubmit",
 			"Stop",
 			"Interrupt",
+			"SubagentStart",
+			"SubagentStop",
 		] as const) {
 			const hooks = parsed.hooks[eventName];
 			expect(Array.isArray(hooks)).toBe(true);
@@ -1442,12 +2251,28 @@ describe("agent-wrappers codex hooks.json", () => {
 			).toBe(true);
 		}
 
-		expect(parsed.hooks.PreToolUse).toBeUndefined();
-		expect(parsed.hooks.PostToolUse).toBeUndefined();
+		expect(parsed.hooks.PreToolUse).toEqual([
+			{
+				matcher: "^request_user_input$",
+				hooks: [{ type: "command", command: expectedCommand }],
+			},
+		]);
+		expect(parsed.hooks.PostToolUse).toEqual([
+			{
+				matcher: "*",
+				hooks: [{ type: "command", command: expectedCommand }],
+			},
+		]);
+		expect(parsed.hooks.PermissionRequest).toEqual([
+			{
+				matcher: "*",
+				hooks: [{ type: "command", command: expectedCommand }],
+			},
+		]);
 	});
 
 	it("preserves user hooks when merging", () => {
-		const codexHooksPath = path.join(mockedHomeDir, ".codex", "hooks.json");
+		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
 		mkdirSync(path.dirname(codexHooksPath), { recursive: true });
 		writeFileSync(
 			codexHooksPath,
@@ -1505,7 +2330,7 @@ describe("agent-wrappers codex hooks.json", () => {
 
 		const parsed = JSON.parse(content);
 
-		// Preserves user hooks (including PreToolUse/PostToolUse which we don't manage)
+		// Preserves user hooks, including tool hooks alongside our scoped entries.
 		expect(
 			parsed.hooks.Stop.some((def: { hooks: Array<{ command: string }> }) =>
 				def.hooks.some(
@@ -1562,29 +2387,20 @@ describe("agent-wrappers codex hooks.json", () => {
 			).toBe(true);
 		}
 
-		// Does NOT inject managed hooks for PreToolUse/PostToolUse
-		expect(
-			parsed.hooks.PreToolUse.some(
-				(def: { hooks: Array<{ command: string }> }) =>
-					def.hooks.some(
-						(hook: { command: string }) =>
-							hook.command === expectedManagedCommand,
-					),
-			),
-		).toBe(false);
-		expect(
-			parsed.hooks.PostToolUse.some(
-				(def: { hooks: Array<{ command: string }> }) =>
-					def.hooks.some(
-						(hook: { command: string }) =>
-							hook.command === expectedManagedCommand,
-					),
-			),
-		).toBe(false);
+		for (const [eventName, matcher] of [
+			["PreToolUse", "^request_user_input$"],
+			["PostToolUse", "*"],
+		] as const) {
+			expect(parsed.hooks[eventName]).toHaveLength(2);
+			expect(parsed.hooks[eventName]).toContainEqual({
+				matcher,
+				hooks: [{ type: "command", command: expectedManagedCommand }],
+			});
+		}
 	});
 
 	it("replaces stale Codex hook commands from old superset paths", () => {
-		const codexHooksPath = path.join(mockedHomeDir, ".codex", "hooks.json");
+		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
 		const staleHookPath = "/tmp/.superset-old/hooks/notify.sh";
 		const currentHookPath = "/tmp/.superset-new/hooks/notify.sh";
 
@@ -1639,6 +2455,8 @@ describe("agent-wrappers codex hooks.json", () => {
 			"UserPromptSubmit",
 			"Stop",
 			"Interrupt",
+			"SubagentStart",
+			"SubagentStop",
 		] as const) {
 			const hooks = parsed.hooks[eventName];
 			expect(Array.isArray(hooks)).toBe(true);
@@ -1666,8 +2484,8 @@ describe("agent-wrappers codex hooks.json", () => {
 		expect(JSON.parse(content2 as string)).toEqual(JSON.parse(content));
 	});
 
-	it("removes stale Superset-managed UserPromptSubmit hooks without touching user hooks", () => {
-		const codexHooksPath = path.join(mockedHomeDir, ".codex", "hooks.json");
+	it("removes stale Paradev-managed UserPromptSubmit hooks without touching user hooks", () => {
+		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
 		const staleHookPath =
 			"/Users/test/.superset/worktrees/repo/superset-dev-data/hooks/notify.sh";
 		const currentHookPath = "/tmp/.superset-new/hooks/notify.sh";
@@ -1732,7 +2550,7 @@ describe("agent-wrappers codex hooks.json", () => {
 	});
 
 	it("reaps stale notify.sh paths from in-repo dev worktrees", () => {
-		const codexHooksPath = path.join(mockedHomeDir, ".codex", "hooks.json");
+		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
 		// Real-world layout: a dev worktree lives under <repo>/.worktrees/<name>
 		// and its dev setup writes SUPERSET_HOME_DIR=<worktree>/superset-dev-data.
 		// There is no /.superset/ segment anywhere in the path.
@@ -1796,7 +2614,7 @@ describe("agent-wrappers codex hooks.json", () => {
 	});
 
 	it("skips Codex hooks writes when existing JSON is invalid", () => {
-		const codexHooksPath = path.join(mockedHomeDir, ".codex", "hooks.json");
+		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
 		const invalidJson = "{not-json";
 
 		mkdirSync(path.dirname(codexHooksPath), { recursive: true });
@@ -1812,7 +2630,7 @@ describe("agent-wrappers codex hooks.json", () => {
 	});
 
 	it("skips Codex hooks writes when existing JSON is not an object", () => {
-		const codexHooksPath = path.join(mockedHomeDir, ".codex", "hooks.json");
+		const codexHooksPath = path.join(TEST_HOME_DIR, ".codex", "hooks.json");
 
 		mkdirSync(path.dirname(codexHooksPath), { recursive: true });
 		writeFileSync(codexHooksPath, JSON.stringify("not-an-object"));
@@ -1844,9 +2662,9 @@ describe("vibe hooks.toml", () => {
 		const out = getVibeHooksTomlContent("");
 		expect(out).toContain(VIBE_HOOKS_MARKER_START);
 		expect(out).toContain(VIBE_HOOKS_MARKER_END);
-		expect(out).toContain('type = "before_tool"');
-		expect(out).toContain('type = "post_agent_turn"');
-		expect(out).toContain("SUPERSET_AGENT_ID=vibe");
+		expect(out).toContain('type = "pre_tool"');
+		expect(out).toContain('type = "post_agent"');
+		expect(out).toContain("SUPERSET_HOOK_HARNESS=vibe");
 	});
 	it("preserves user hooks and is idempotent", () => {
 		const user =
@@ -1881,8 +2699,8 @@ describe("vibe hooks.toml", () => {
 		expect(out).toContain('name = "mine"');
 		expect(out.split(VIBE_HOOKS_MARKER_START).length - 1).toBe(1);
 		expect(out.split(VIBE_HOOKS_MARKER_END).length - 1).toBe(1);
-		expect(out.split('type = "before_tool"').length - 1).toBe(1);
-		expect(out.split('type = "post_agent_turn"').length - 1).toBe(1);
+		expect(out.split('type = "pre_tool"').length - 1).toBe(1);
+		expect(out.split('type = "post_agent"').length - 1).toBe(1);
 	});
 	it("preserves user hooks that follow an orphaned start marker", () => {
 		// End marker lost to a hand-edit/crash, with a user hook AFTER our block.
@@ -1946,7 +2764,7 @@ describe("kimi config.toml", () => {
 		]) {
 			expect(out).toContain(`event = "${event}"`);
 		}
-		expect(out).toContain("SUPERSET_AGENT_ID=kimi");
+		expect(out).toContain("SUPERSET_HOOK_HARNESS=kimi");
 	});
 
 	it("preserves user config and replaces the managed block idempotently", () => {
@@ -2026,7 +2844,9 @@ describe("grok hooks json", () => {
 				hooks: Array<{ type: string; command: string }>;
 			}>;
 			expect(definition.hooks[0].type).toBe("command");
-			expect(definition.hooks[0].command).toContain("SUPERSET_AGENT_ID=grok");
+			expect(definition.hooks[0].command).toContain(
+				"SUPERSET_HOOK_HARNESS=grok",
+			);
 		}
 		expect(parsed.hooks.Notification[0].matcher).toBe(
 			`^(${GROK_BLOCKING_NOTIFICATION_TYPES.join("|")})$`,
@@ -2094,7 +2914,6 @@ describe("grok config.toml", () => {
 
 describe("agent-wrappers pi", () => {
 	beforeEach(() => {
-		mockedHomeDir = path.join(TEST_ROOT, "home");
 		mkdirSync(TEST_BIN_DIR, { recursive: true });
 		mkdirSync(TEST_HOOKS_DIR, { recursive: true });
 	});
@@ -2113,7 +2932,7 @@ describe("agent-wrappers pi", () => {
 		const extensionPath = getPiExtensionPath();
 		expect(extensionPath).toBe(
 			path.join(
-				mockedHomeDir,
+				TEST_HOME_DIR,
 				".pi",
 				"agent",
 				"extensions",
@@ -2139,7 +2958,6 @@ const {
 
 describe("managed hooks teardown", () => {
 	beforeEach(() => {
-		mockedHomeDir = path.join(TEST_ROOT, "home");
 		mkdirSync(TEST_BIN_DIR, { recursive: true });
 		mkdirSync(TEST_HOOKS_DIR, { recursive: true });
 	});
@@ -2149,7 +2967,7 @@ describe("managed hooks teardown", () => {
 	});
 
 	it("removes managed droid hooks, preserving user hooks and settings", () => {
-		const settingsPath = path.join(mockedHomeDir, ".factory", "settings.json");
+		const settingsPath = path.join(TEST_HOME_DIR, ".factory", "settings.json");
 		mkdirSync(path.dirname(settingsPath), { recursive: true });
 		writeFileSync(
 			settingsPath,
@@ -2201,7 +3019,7 @@ describe("managed hooks teardown", () => {
 	});
 
 	it("drops the droid hooks key when every event was managed and never creates a missing file", () => {
-		const settingsPath = path.join(mockedHomeDir, ".factory", "settings.json");
+		const settingsPath = path.join(TEST_HOME_DIR, ".factory", "settings.json");
 
 		removeDroidManagedHooks();
 		expect(existsSync(settingsPath)).toBe(false);
@@ -2224,7 +3042,7 @@ describe("managed hooks teardown", () => {
 	});
 
 	it("leaves a droid settings file untouched when its JSON is invalid", () => {
-		const settingsPath = path.join(mockedHomeDir, ".factory", "settings.json");
+		const settingsPath = path.join(TEST_HOME_DIR, ".factory", "settings.json");
 		mkdirSync(path.dirname(settingsPath), { recursive: true });
 		writeFileSync(settingsPath, "{not-json");
 
@@ -2234,7 +3052,7 @@ describe("managed hooks teardown", () => {
 	});
 
 	it("removes managed cursor hooks but keeps the hooks container and version", () => {
-		const hooksPath = path.join(mockedHomeDir, ".cursor", "hooks.json");
+		const hooksPath = path.join(TEST_HOME_DIR, ".cursor", "hooks.json");
 		mkdirSync(path.dirname(hooksPath), { recursive: true });
 		const scriptPath = path.join(TEST_HOOKS_DIR, "cursor-hook.sh");
 		writeFileSync(
@@ -2263,7 +3081,7 @@ describe("managed hooks teardown", () => {
 	});
 
 	it("removes managed mastra hooks from the root-level event map", () => {
-		const hooksPath = path.join(mockedHomeDir, ".mastracode", "hooks.json");
+		const hooksPath = path.join(TEST_HOME_DIR, ".mastracode", "hooks.json");
 		mkdirSync(path.dirname(hooksPath), { recursive: true });
 		writeFileSync(
 			hooksPath,
@@ -2286,7 +3104,7 @@ describe("managed hooks teardown", () => {
 	});
 
 	it("skips mastra merge instead of clobbering an unparseable file", () => {
-		const hooksPath = path.join(mockedHomeDir, ".mastracode", "hooks.json");
+		const hooksPath = path.join(TEST_HOME_DIR, ".mastracode", "hooks.json");
 		mkdirSync(path.dirname(hooksPath), { recursive: true });
 		writeFileSync(hooksPath, "{not-json");
 
@@ -2318,7 +3136,6 @@ describe("managed hooks teardown", () => {
 
 describe("managed hooks junk tolerance", () => {
 	beforeEach(() => {
-		mockedHomeDir = path.join(TEST_ROOT, "home");
 		mkdirSync(TEST_BIN_DIR, { recursive: true });
 		mkdirSync(TEST_HOOKS_DIR, { recursive: true });
 	});
@@ -2328,7 +3145,7 @@ describe("managed hooks junk tolerance", () => {
 	});
 
 	it("preserves null and primitive entries instead of aborting the merge", () => {
-		const settingsPath = path.join(mockedHomeDir, ".factory", "settings.json");
+		const settingsPath = path.join(TEST_HOME_DIR, ".factory", "settings.json");
 		mkdirSync(path.dirname(settingsPath), { recursive: true });
 		writeFileSync(
 			settingsPath,
@@ -2375,7 +3192,6 @@ describe("agent-wrappers omp", () => {
 	beforeEach(() => {
 		originalOmpCodingAgentDir = process.env.OMP_CODING_AGENT_DIR;
 		originalPiCodingAgentDir = process.env.PI_CODING_AGENT_DIR;
-		mockedHomeDir = path.join(TEST_ROOT, "home");
 		mkdirSync(TEST_BIN_DIR, { recursive: true });
 		mkdirSync(TEST_HOOKS_DIR, { recursive: true });
 		delete process.env.OMP_CODING_AGENT_DIR;
@@ -2407,7 +3223,7 @@ describe("agent-wrappers omp", () => {
 		expect(content).toContain("export default function");
 	});
 
-	it("maps OMP lifecycle events to Superset lifecycle hooks", () => {
+	it("maps OMP lifecycle events to Paradev lifecycle hooks", () => {
 		const content = getOmpExtensionContent();
 		expect(content).toContain('["session_start", "SessionStart"]');
 		expect(content).toContain('["agent_start", "UserPromptSubmit"]');
@@ -2421,14 +3237,14 @@ describe("agent-wrappers omp", () => {
 		);
 		expect(content).toContain("pi.on(eventName");
 		expect(content).toContain("fire(hookEventName)");
-		expect(content).toContain('SUPERSET_AGENT_ID: "omp"');
+		expect(content).toContain('SUPERSET_HOOK_HARNESS: "omp"');
 	});
 
 	it("installs the Oh My Pi extension into the global ~/.omp/agent/extensions directory", () => {
 		const extensionPath = getOmpExtensionPath();
 		expect(extensionPath).toBe(
 			path.join(
-				mockedHomeDir,
+				TEST_HOME_DIR,
 				".omp",
 				"agent",
 				"extensions",
@@ -2444,7 +3260,7 @@ describe("agent-wrappers omp", () => {
 	});
 
 	it("honors OMP_CODING_AGENT_DIR when locating the Oh My Pi extension", () => {
-		const customAgentDir = path.join(mockedHomeDir, "custom-omp-agent");
+		const customAgentDir = path.join(TEST_HOME_DIR, "custom-omp-agent");
 		process.env.OMP_CODING_AGENT_DIR = customAgentDir;
 
 		expect(getOmpExtensionPath()).toBe(
@@ -2456,7 +3272,7 @@ describe("agent-wrappers omp", () => {
 		process.env.OMP_CODING_AGENT_DIR = "~/custom-omp-agent";
 		expect(getOmpExtensionPath()).toBe(
 			path.join(
-				mockedHomeDir,
+				TEST_HOME_DIR,
 				"custom-omp-agent",
 				"extensions",
 				"superset-hooks.ts",
@@ -2466,7 +3282,7 @@ describe("agent-wrappers omp", () => {
 		process.env.OMP_CODING_AGENT_DIR = "~\\custom-omp-agent";
 		expect(getOmpExtensionPath()).toBe(
 			path.join(
-				`${mockedHomeDir}\\custom-omp-agent`,
+				`${TEST_HOME_DIR}\\custom-omp-agent`,
 				"extensions",
 				"superset-hooks.ts",
 			),
@@ -2474,11 +3290,11 @@ describe("agent-wrappers omp", () => {
 	});
 
 	it("ignores PI_CODING_AGENT_DIR so pi and omp resolve to distinct extension trees", () => {
-		process.env.PI_CODING_AGENT_DIR = path.join(mockedHomeDir, ".pi", "agent");
+		process.env.PI_CODING_AGENT_DIR = path.join(TEST_HOME_DIR, ".pi", "agent");
 
 		expect(getOmpExtensionPath()).toBe(
 			path.join(
-				mockedHomeDir,
+				TEST_HOME_DIR,
 				".omp",
 				"agent",
 				"extensions",
@@ -2488,7 +3304,7 @@ describe("agent-wrappers omp", () => {
 		expect(getOmpExtensionPath()).not.toBe(getPiExtensionPath());
 	});
 
-	it("removes the Superset-owned Oh My Pi extension on teardown", () => {
+	it("removes the Paradev-owned Oh My Pi extension on teardown", () => {
 		createOmpExtension();
 		const extensionPath = getOmpExtensionPath();
 		expect(existsSync(extensionPath)).toBe(true);
@@ -2511,5 +3327,47 @@ describe("agent-wrappers omp", () => {
 		expect(readFileSync(extensionPath, "utf-8")).toBe(
 			"export default function userExtension() {}",
 		);
+	});
+});
+
+describe("buildWrapperScript fallbackBinary", () => {
+	const root = path.join(TEST_ROOT, "fallback");
+	const pathBin = path.join(root, "path-bin");
+	const fallback = path.join(root, "managed", "claude");
+	const wrapperPath = path.join(root, "wrapper", "claude");
+
+	beforeEach(() => {
+		mkdirSync(pathBin, { recursive: true });
+		mkdirSync(path.dirname(fallback), { recursive: true });
+		mkdirSync(path.dirname(wrapperPath), { recursive: true });
+		writeFileSync(fallback, "#!/bin/sh\necho managed\n", { mode: 0o755 });
+		writeFileSync(
+			wrapperPath,
+			buildWrapperScript("claude", `exec "$REAL_BIN" "$@"`, {
+				fallbackBinary: fallback,
+			}),
+			{ mode: 0o755 },
+		);
+	});
+
+	afterEach(() => {
+		rmSync(root, { recursive: true, force: true });
+	});
+
+	const run = () =>
+		execFileSync(wrapperPath, [], {
+			env: { ...process.env, PATH: `${pathBin}:/usr/bin:/bin` },
+			encoding: "utf-8",
+		}).trim();
+
+	it("runs the fallback only when PATH has no such binary", () => {
+		expect(run()).toBe("managed");
+	});
+
+	it("lets the user's own install on PATH win", () => {
+		writeFileSync(path.join(pathBin, "claude"), "#!/bin/sh\necho user\n", {
+			mode: 0o755,
+		});
+		expect(run()).toBe("user");
 	});
 });

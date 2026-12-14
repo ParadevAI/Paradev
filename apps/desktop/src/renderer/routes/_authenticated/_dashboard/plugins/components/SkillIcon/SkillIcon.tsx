@@ -1,15 +1,20 @@
 import { cn } from "@superset/ui/utils";
 import type { IconType } from "react-icons";
 import {
+	LuBookOpen,
+	LuCloud,
+	LuColumns2,
+	LuFileText,
 	LuGitPullRequest,
 	LuGlobe,
 	LuListChecks,
 	LuMessageSquare,
 	LuMonitor,
 	LuNetwork,
+	LuPlug,
+	LuPuzzle,
 	LuRepeat,
 	LuRocket,
-	LuSparkles,
 	LuStethoscope,
 	LuWrench,
 } from "react-icons/lu";
@@ -27,8 +32,13 @@ const DEFAULT_SKILL_ICONS: Record<string, IconType> = {
 	computer: LuMonitor,
 	contribute: LuGitPullRequest,
 	doctor: LuStethoscope,
+	environment: LuCloud,
 	feedback: LuMessageSquare,
+	integrations: LuPlug,
 	orchestrate: LuNetwork,
+	page: LuFileText,
+	panes: LuColumns2,
+	plugins: LuPuzzle,
 	setup: LuWrench,
 	standup: LuListChecks,
 };
@@ -41,7 +51,7 @@ interface SkillIconProps {
 export function SkillIcon({ skillName, className }: SkillIconProps) {
 	const { data: icons } = electronTrpc.plugins.listSkillIcons.useQuery();
 	const iconUri = icons?.[skillName];
-	const Icon = DEFAULT_SKILL_ICONS[skillName] ?? LuSparkles;
+	const Icon = DEFAULT_SKILL_ICONS[skillName] ?? LuBookOpen;
 
 	if (iconUri !== undefined) {
 		return (

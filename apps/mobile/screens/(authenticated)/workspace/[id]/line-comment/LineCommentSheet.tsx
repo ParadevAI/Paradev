@@ -1,14 +1,22 @@
 import { useLingui } from "@lingui/react/macro";
 import * as Crypto from "expo-crypto";
 import { Stack, useRouter } from "expo-router";
-import { useState } from "react";
-import { ScrollView, TextInput, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+	ScrollView,
+	TextInput,
+	type TextInputInstance,
+	View,
+} from "react-native";
 import { Text } from "@/components/ui/text";
+import { useTheme } from "@/hooks/useTheme";
+import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { PressableScale } from "@/screens/(authenticated)/components/PressableScale";
 import { useCommentComposerStore } from "../stores/commentComposerStore";
 import { useDraftCommentsStore } from "../stores/draftCommentsStore";
 import { AnchorLineRow } from "./components/AnchorLineRow";
+import { useSheetAutoFocus } from "./hooks/useSheetAutoFocus";
 
 export function LineCommentSheet() {
 	const { t } = useLingui();
@@ -18,6 +26,9 @@ export function LineCommentSheet() {
 	const addComment = useDraftCommentsStore((state) => state.addComment);
 	const updateComment = useDraftCommentsStore((state) => state.updateComment);
 
+	const theme = useTheme();
+	const inputRef = useRef<TextInputInstance>(null);
+	const autoFocus = useSheetAutoFocus(inputRef);
 	const [body, setBody] = useState(anchor?.initialBody ?? "");
 	const trimmed = body.trim();
 
@@ -60,9 +71,9 @@ export function LineCommentSheet() {
 						: t({ message: "Add comment" }),
 				}}
 			/>
-			<Stack.Toolbar placement="left">
-				<Stack.Toolbar.Button
-					icon="xmark"
+			<HeaderToolbar placement="left">
+				<HeaderToolbar.Button
+					icon="close"
 					accessibilityLabel={t({
 						message: "Close",
 					})}
@@ -71,7 +82,7 @@ export function LineCommentSheet() {
 						router.back();
 					}}
 				/>
-			</Stack.Toolbar>
+			</HeaderToolbar>
 			<ScrollView
 				className="bg-background flex-1"
 				contentInsetAdjustmentBehavior="automatic"
@@ -93,14 +104,17 @@ export function LineCommentSheet() {
 					</Text>
 				) : null}
 				<TextInput
-					autoFocus
+					ref={inputRef}
+					autoFocus={autoFocus}
 					className="border-border text-foreground mx-3 min-h-32 rounded-xl border px-3.5 py-3 text-[15px]"
 					multiline
+					textAlignVertical="top"
 					onChangeText={setBody}
 					placeholder={t({
 						message: "Leave a comment…",
 					})}
 					placeholderTextColor="#6b7280"
+					selectionColor={theme.foreground}
 					value={body}
 				/>
 				<PressableScale

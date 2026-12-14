@@ -1,6 +1,12 @@
 import * as Sentry from "@sentry/nextjs";
 import { POSTHOG_COOKIE_NAME } from "@superset/shared/constants";
 import {
+	maskRecordingEvents,
+	POSTHOG_PRIVACY_CONFIG,
+	scrubExceptionPaths,
+	stripLinkTargets,
+} from "@superset/shared/posthog-privacy";
+import {
 	SENTRY_DENY_URLS,
 	SENTRY_IGNORE_ERRORS,
 } from "@superset/shared/sentry";
@@ -8,6 +14,7 @@ import posthog from "posthog-js";
 
 import { env } from "@/env";
 import { registerBaseProperties } from "@/lib/posthog-client";
+import { sanitizePosthogEvent } from "@/lib/sanitize-posthog-event";
 
 posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
 	api_host: "/ingest",
@@ -19,8 +26,16 @@ posthog.init(env.NEXT_PUBLIC_POSTHOG_KEY, {
 	debug: false,
 	cross_subdomain_cookie: true,
 	person_profiles: "always",
+	custom_campaign_params: ["utm_id", "matchtype"],
 	persistence: "cookie",
 	persistence_name: POSTHOG_COOKIE_NAME,
+	...POSTHOG_PRIVACY_CONFIG,
+	before_send: [
+		sanitizePosthogEvent,
+		maskRecordingEvents,
+		stripLinkTargets,
+		scrubExceptionPaths,
+	],
 });
 
 registerBaseProperties();
@@ -29,7 +44,6 @@ Sentry.init({
 	dsn: env.NEXT_PUBLIC_SENTRY_DSN_WEB,
 	environment: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT,
 	enabled: env.NEXT_PUBLIC_SENTRY_ENVIRONMENT === "production",
-	tracesSampleRate: 0.05,
 	replaysSessionSampleRate: 0,
 	replaysOnErrorSampleRate: 0,
 	sendDefaultPii: true,

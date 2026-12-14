@@ -7,19 +7,19 @@
  *   RESEND_API_KEY=... bun scripts/sync-automations.ts [--apply] [--force]
  *
  * Four hard-won rules this script encodes:
- * - ONLY `user.signed_up` is safe as a trigger: it fires once per user, from
- *   better-auth's `user.create.after` hook. `user.activated` fires on every
+ * - Triggers must be deduplicated: `user.signed_up` fires once per user, from
+ *   better-auth's `user.create.after` hook; `pro.cancellation_feedback_due`
+ *   claims a Redis key per subscription and recipient before emission.
+ *   `user.activated` fires on every
  *   workspace create and `app.first_opened` on every first-host/onboarding
  *   path, so triggering on either enrols a user once per occurrence. Pointing
  *   habit-drip's trigger at `user.activated` sent 1,487 copies of one email to
  *   230 people on 2026-08-21. Repeating events belong in `wait_for_event`,
  *   which absorbs duplicates. Events fan out to every matching consumer, so
  *   any number of automations can wait on the same one.
- * - GATING an emitter is the mirror of that rule: it hits every consumer. The
- *   signup hook withholds `user.signed_up` from the activation A/B's control
- *   arm, so a second automation triggering on it would silently lose that arm
- *   too. That is why only activation-drip is defined here. Before adding
- *   another `user.signed_up` trigger, split enrolment into its own event.
+ * - GATING an emitter is the mirror of that rule: it hits every consumer. To
+ *   withhold a campaign from some users, gate an event of its own rather than
+ *   one other automations trigger on.
  * - NEVER update an enabled automation's steps: despite the API's wording,
  *   doing so cancelled every in-flight run (2026-08-20, ~324 users dropped
  *   mid-drip). Migration is create-new-enabled, then stop (not edit) the old
@@ -68,6 +68,72 @@ function template(alias: string, variables?: Record<string, unknown>) {
 }
 
 const desired: DesiredAutomation[] = [
+	{
+		// Every signup's welcome email; stopping this stops them all.
+		name: "welcome",
+		steps: [
+			{
+				key: "start",
+				type: "trigger",
+				config: { eventName: "user.welcome" },
+			},
+			{
+				key: "send_welcome",
+				type: "send_email",
+				config: { template: template("activation-00-welcome") },
+			},
+		],
+		connections: [{ from: "start", to: "send_welcome", type: "default" }],
+	},
+	{
+		name: "pro-cancellation-feedback",
+		steps: [
+			{
+				key: "trigger",
+				type: "trigger",
+				config: { eventName: "pro.cancellation_feedback_due" },
+			},
+			{
+				key: "send_email-7961cf59-b3a1-4af6-b167-e675656fd80a",
+				type: "send_email",
+				config: {
+					template: { id: "23458b3f-39fb-4465-a3f8-431b73d51aa4" },
+					from: "Kiet <kiet@hey.paradev.com>",
+					replyTo: "kiet@paradev.com",
+				},
+			},
+		],
+		connections: [
+			{
+				from: "trigger",
+				to: "send_email-7961cf59-b3a1-4af6-b167-e675656fd80a",
+				type: "default",
+			},
+		],
+	},
+	{
+		// Mobile paywall hits. The API claims a 7-day KV key per user before it
+		// emits, so each trigger is already deduplicated.
+		name: "upgrade-nudge",
+		steps: [
+			{
+				key: "start",
+				type: "trigger",
+				config: { eventName: "billing.upgrade_nudge_due" },
+			},
+			{
+				key: "send_upgrade_nudge",
+				type: "send_email",
+				config: {
+					template: template("billing-upgrade-nudge", {
+						featureName: { var: "event.featureName" },
+						upgradeUrl: { var: "event.upgradeUrl" },
+					}),
+				},
+			},
+		],
+		connections: [{ from: "start", to: "send_upgrade_nudge", type: "default" }],
+	},
 	{
 		// Signup drip. Listens for first-open from minute zero; a user with no
 		// first-open event by day 1 cannot have activated (onboarding precedes
@@ -152,7 +218,8 @@ function canonDuration(v: string): string {
 function canonConfig(c: Record<string, unknown>): Record<string, unknown> {
 	const out: Record<string, unknown> = {};
 	for (const [k, v] of Object.entries(c)) {
-		const key = k === "event_name" ? "eventName" : k;
+		const key =
+			k === "event_name" ? "eventName" : k === "reply_to" ? "replyTo" : k;
 		out[key] =
 			(key === "timeout" || key === "duration") && typeof v === "string"
 				? canonDuration(v)
@@ -160,15 +227,30 @@ function canonConfig(c: Record<string, unknown>): Record<string, unknown> {
 	}
 	return out;
 }
+function sortKeys(v: unknown): unknown {
+	if (Array.isArray(v)) return v.map(sortKeys);
+	if (v === null || typeof v !== "object") return v;
+	return Object.fromEntries(
+		Object.entries(v)
+			.sort(([a], [b]) => a.localeCompare(b))
+			.map(([k, x]) => [k, sortKeys(x)]),
+	);
+}
 function canonGraph(steps: Step[], connections: Connection[]): string {
-	return JSON.stringify({
-		steps: steps
-			.map((s) => ({ key: s.key, type: s.type, config: canonConfig(s.config) }))
-			.sort((a, b) => a.key.localeCompare(b.key)),
-		connections: [...connections].sort((a, b) =>
-			`${a.from}>${a.to}`.localeCompare(`${b.from}>${b.to}`),
-		),
-	});
+	return JSON.stringify(
+		sortKeys({
+			steps: steps
+				.map((s) => ({
+					key: s.key,
+					type: s.type,
+					config: canonConfig(s.config),
+				}))
+				.sort((a, b) => a.key.localeCompare(b.key)),
+			connections: [...connections].sort((a, b) =>
+				`${a.from}>${a.to}`.localeCompare(`${b.from}>${b.to}`),
+			),
+		}),
+	);
 }
 
 const listed = await resend.automations.list({ limit: 100 });

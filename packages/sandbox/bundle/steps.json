@@ -1,0 +1,36 @@
+[
+	{ "name": "install-chrome", "assets": ["chrome"], "discards": ["chrome"] },
+	{
+		"name": "configure-chrome",
+		"after": ["install-chrome"],
+		"inputs": [
+			"/usr/local/bin/google-chrome",
+			"/etc/opt/chrome/policies/managed/superset.json"
+		]
+	},
+	{
+		"name": "install-themes",
+		"assets": ["whitesur-gtk", "whitesur-icons", "whitesur-cursors"],
+		"discards": ["whitesur-gtk", "whitesur-icons", "whitesur-cursors"]
+	},
+	{ "name": "install-locales" },
+	{
+		"name": "write-desktop-config",
+		"inputs": [
+			"/etc/superset/contract.sh",
+			"/usr/local/share/superset/desktop/xfce4-panel.xml",
+			"/usr/local/share/superset/desktop/xfwm4.xml",
+			"/usr/local/share/superset/desktop/xsettings.xml",
+			"/usr/local/share/superset/desktop/terminalrc",
+			"/usr/local/share/superset/desktop/autostart/plank.desktop",
+			"/usr/share/glib-2.0/schemas/90_superset-plank.gschema.override"
+		]
+	},
+	{
+		"name": "install-host",
+		"assets": ["host-service"],
+		"discards": ["host-service"],
+		"beforeHost": true
+	},
+	{ "name": "install-cli", "assets": ["cli"] }
+]

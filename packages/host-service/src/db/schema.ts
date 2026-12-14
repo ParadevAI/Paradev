@@ -3,7 +3,6 @@ import type {
 	AgentIdentityId,
 } from "@superset/shared/agent-catalog";
 import type { BranchPrefixMode } from "@superset/shared/workspace-launch";
-import { sql } from "drizzle-orm";
 import {
 	index,
 	integer,
@@ -23,6 +22,14 @@ export const terminalSessions = sqliteTable(
 			{ onDelete: "set null" },
 		),
 		status: text().notNull().default("active"),
+		/**
+		 * The name the user gave this session, or null for "no name" — which
+		 * is also what an empty or whitespace-only rename stores. Titles the
+		 * shell reports over OSC are not persisted at all; this column is the
+		 * only durable name a session has, and it outranks the OSC one
+		 * wherever a session is displayed.
+		 */
+		customTitle: text("custom_title"),
 		createdAt: integer("created_at")
 			.notNull()
 			.$defaultFn(() => Date.now()),
@@ -64,6 +71,13 @@ export const terminalAgentBindings = sqliteTable(
 		// = deliberately killed (pane close, CLI kill) — never resumable.
 		endedAt: integer("ended_at"),
 		endReason: text("end_reason"),
+		// The terminal a "resumed" binding's session was relaunched into, so a
+		// pane that missed the relaunch can follow it there.
+		resumedIntoTerminalId: text("resumed_into_terminal_id"),
+		// Where the harness itself reported writing the session's transcript
+		// (Claude's hook `transcript_path`). Cleared when the binding moves to
+		// another session.
+		transcriptPath: text("transcript_path"),
 	},
 	(table) => [
 		index("terminal_agent_bindings_workspace_id_idx").on(table.workspaceId),
@@ -101,6 +115,11 @@ export const projects = sqliteTable(
 		// Empty string means "not yet backfilled" — the startup sweep targets
 		// these rows (name from cloud legacy row if reachable, else basename).
 		name: text().notNull().default(""),
+		// Non-null = soft-deleted: hidden everywhere, restorable until the
+		// purge sweep removes it. Workspaces deleted with the project carry
+		// the same value as their archivedAt, which is how restore finds them.
+		deletedAt: integer("deleted_at"),
+		deletedByUserId: text("deleted_by_user_id"),
 		// 0 means "predates local ownership"; write paths always set it.
 		updatedAt: integer("updated_at").notNull().default(0),
 		createdAt: integer("created_at")
@@ -215,7 +234,7 @@ export const workspaces = sqliteTable(
 	{
 		id: text().primaryKey(),
 		// Null = a project-less "session" workspace (managed folder under
-		// ~/.superset/sessions, its own standalone git repo).
+		// ~/.paradev/sessions, its own standalone git repo).
 		projectId: text("project_id").references(() => projects.id, {
 			onDelete: "cascade",
 		}),
@@ -237,8 +256,12 @@ export const workspaces = sqliteTable(
 		// Empty string means "not yet backfilled from cloud" — the startup
 		// backfill sweep targets these rows.
 		name: text().notNull().default(""),
+		// "local" shares the project's primary checkout (files, index, and
+		// the checked-out branch) with every other local workspace of that
+		// project; "worktree" owns an isolated checkout; "session" is
+		// project-less.
 		type: text()
-			.$type<"main" | "worktree" | "session">()
+			.$type<"local" | "worktree" | "session">()
 			.notNull()
 			.default("worktree"),
 		taskId: text("task_id"),
@@ -273,9 +296,6 @@ export const workspaces = sqliteTable(
 			table.upstreamBranch,
 		),
 		index("workspaces_pull_request_id_idx").on(table.pullRequestId),
-		uniqueIndex("workspaces_one_main_per_project")
-			.on(table.projectId)
-			.where(sql`type = 'main'`),
 	],
 );
 
@@ -301,6 +321,11 @@ export const tagFolderSettings = sqliteTable(
 	{
 		scope: text().notNull(),
 		tag: text().notNull(),
+		// A folder is personal like the tags it derives from (see
+		// `workspaceTags`): keyed per user so renaming yours never renames a
+		// teammate's folder of the same tag. Same NOT NULL / empty-string
+		// convention: '' = customised before folders had an owner.
+		createdByUserId: text("created_by_user_id").notNull().default(""),
 		displayName: text("display_name"),
 		color: text(),
 		tabOrder: integer("tab_order"),
@@ -308,7 +333,11 @@ export const tagFolderSettings = sqliteTable(
 			.notNull()
 			.$defaultFn(() => Date.now()),
 	},
-	(table) => [primaryKey({ columns: [table.scope, table.tag] })],
+	(table) => [
+		primaryKey({
+			columns: [table.scope, table.tag, table.createdByUserId],
+		}),
+	],
 );
 
 /**
@@ -316,6 +345,14 @@ export const tagFolderSettings = sqliteTable(
  * stored already-normalized (trimmed + lowercased, see
  * `@superset/shared/workspace-tags`); sidebar folders derive from these
  * rows, so any actor that can tag a workspace can file it.
+ *
+ * A tag belongs to whoever applied it: on a shared host, every user files
+ * the same workspaces into their own folders, and one user's grouping must
+ * not appear in another's sidebar. `created_by_user_id` is part of the key
+ * so two users can each carry the same tag on one workspace. It is NOT NULL
+ * because SQLite treats NULLs inside a primary key as distinct, which would
+ * let duplicate rows through; the empty string is the "creator unknown"
+ * value for rows written by callers that carry no user (visible to all).
  */
 export const workspaceTags = sqliteTable(
 	"workspace_tags",
@@ -324,12 +361,15 @@ export const workspaceTags = sqliteTable(
 			.notNull()
 			.references(() => workspaces.id, { onDelete: "cascade" }),
 		tag: text().notNull(),
+		createdByUserId: text("created_by_user_id").notNull().default(""),
 		createdAt: integer("created_at")
 			.notNull()
 			.$defaultFn(() => Date.now()),
 	},
 	(table) => [
-		primaryKey({ columns: [table.workspaceId, table.tag] }),
+		primaryKey({
+			columns: [table.workspaceId, table.tag, table.createdByUserId],
+		}),
 		index("workspace_tags_tag_idx").on(table.tag),
 	],
 );
@@ -358,3 +398,29 @@ export const workspacePullRequests = sqliteTable(
 		index("workspace_pull_requests_workspace_idx").on(table.workspaceId),
 	],
 );
+
+export type MobileDevicePlatform = "ios" | "android";
+
+/**
+ * Simulators and emulators this host booted for a Mobile pane. It shuts them
+ * down once no pane shows them; the rows outlive a crash so the next start
+ * can do the same.
+ */
+export const mobileOwnedDevices = sqliteTable(
+	"mobile_owned_devices",
+	{
+		platform: text().$type<MobileDevicePlatform>().notNull(),
+		deviceKey: text("device_key").notNull(),
+		bootedAt: integer("booted_at").notNull(),
+	},
+	(table) => [primaryKey({ columns: [table.platform, table.deviceKey] })],
+);
+
+export const mobileLastDevices = sqliteTable("mobile_last_devices", {
+	workspaceId: text("workspace_id")
+		.primaryKey()
+		.references(() => workspaces.id, { onDelete: "cascade" }),
+	platform: text().$type<MobileDevicePlatform>().notNull(),
+	deviceKey: text("device_key").notNull(),
+	pickedAt: integer("picked_at").notNull(),
+});

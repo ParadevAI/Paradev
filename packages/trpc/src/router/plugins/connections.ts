@@ -1,227 +1,73 @@
 import { db } from "@superset/db/client";
-import {
-	pluginConnections,
-	pluginInstalls,
-	pluginMarketplaces,
-	type SelectPluginConnection,
-} from "@superset/db/schema";
-import {
-	DEFAULT_MARKETPLACE,
-	DEFAULT_MARKETPLACE_REF,
-	DEFAULT_MARKETPLACE_REPO,
-} from "@superset/shared/plugins";
-import { and, asc, countDistinct, desc, eq, isNull } from "drizzle-orm";
-import {
-	decryptOptional,
-	decryptSecret,
-	encryptOptional,
-	encryptSecret,
-} from "./crypto";
-import {
-	type PluginManifest,
-	supersetExtension,
-	type TemplateScope,
-} from "./manifest";
-
-export interface ConnectionSecrets {
-	accessToken: string;
-	refreshToken: string | null;
-	inputs: Record<string, unknown>;
-}
-
-export interface UpsertConnectionInput {
-	userId: string;
-	organizationId: string | null;
-	pluginName: string;
-	installId?: string | null;
-	authMethod: string;
-	accessToken: string;
-	refreshToken?: string | null;
-	tokenExpiresAt?: Date | null;
-	scopes?: string[] | null;
-	inputs?: Record<string, unknown>;
-	secretInputs?: string[];
-	externalAccountId: string;
-	externalAccountLabel?: string | null;
-}
-
-async function encryptInputs(
-	inputs: Record<string, unknown>,
-	secretNames: string[],
-): Promise<Record<string, unknown>> {
-	const secrets = new Set(secretNames);
-	const out: Record<string, unknown> = {};
-	for (const [name, value] of Object.entries(inputs)) {
-		out[name] =
-			secrets.has(name) && typeof value === "string"
-				? { __encrypted: await encryptSecret(value) }
-				: value;
-	}
-	return out;
-}
-
-async function decryptInputs(
-	config: unknown,
-): Promise<Record<string, unknown>> {
-	if (!config || typeof config !== "object") return {};
-	const out: Record<string, unknown> = {};
-	for (const [name, value] of Object.entries(
-		config as Record<string, unknown>,
-	)) {
-		if (value && typeof value === "object" && "__encrypted" in value) {
-			out[name] = await decryptSecret(
-				(value as { __encrypted: string }).__encrypted,
-			);
-		} else {
-			out[name] = value;
-		}
-	}
-	return out;
-}
-
-export async function upsertConnection(
-	input: UpsertConnectionInput,
-): Promise<SelectPluginConnection> {
-	const values = {
-		userId: input.userId,
-		organizationId: input.organizationId,
-		pluginName: input.pluginName,
-		installId: input.installId ?? null,
-		authMethod: input.authMethod,
-		accessToken: await encryptSecret(input.accessToken),
-		refreshToken: await encryptOptional(input.refreshToken),
-		tokenExpiresAt: input.tokenExpiresAt ?? null,
-		scopes: input.scopes ?? null,
-		config: await encryptInputs(input.inputs ?? {}, input.secretInputs ?? []),
-		externalAccountId: input.externalAccountId,
-		externalAccountLabel: input.externalAccountLabel ?? null,
-	};
-
-	await db
-		.update(pluginConnections)
-		.set({ disconnectedAt: new Date(), disconnectReason: "install_removed" })
-		.where(
-			and(
-				eq(pluginConnections.userId, values.userId),
-				eq(pluginConnections.pluginName, values.pluginName),
-				eq(pluginConnections.externalAccountId, values.externalAccountId),
-				isNull(pluginConnections.installId),
-				isNull(pluginConnections.disconnectedAt),
-			),
-		);
-
-	const [row] = await db
-		.insert(pluginConnections)
-		.values(values)
-		.onConflictDoUpdate({
-			target: [
-				pluginConnections.userId,
-				pluginConnections.installId,
-				pluginConnections.externalAccountId,
-			],
-			targetWhere: isNull(pluginConnections.disconnectedAt),
-			set: {
-				installId: values.installId,
-				authMethod: values.authMethod,
-				accessToken: values.accessToken,
-				...(values.refreshToken ? { refreshToken: values.refreshToken } : {}),
-				tokenExpiresAt: values.tokenExpiresAt,
-				scopes: values.scopes,
-				config: values.config,
-				externalAccountLabel: values.externalAccountLabel,
-				organizationId: values.organizationId,
-			},
-		})
-		.returning();
-
-	if (!row) throw new Error("Failed to persist connection");
-	return row;
-}
-
-export async function listConnections(
-	userId: string,
-	pluginName?: string,
-): Promise<SelectPluginConnection[]> {
-	return await db
-		.select()
-		.from(pluginConnections)
-		.where(
-			and(
-				eq(pluginConnections.userId, userId),
-				isNull(pluginConnections.disconnectedAt),
-				pluginName ? eq(pluginConnections.pluginName, pluginName) : undefined,
-			),
-		)
-		.orderBy(desc(pluginConnections.createdAt));
-}
-
-export async function getConnection(
-	userId: string,
-	connectionId: string,
-): Promise<SelectPluginConnection | null> {
-	const [row] = await db
-		.select()
-		.from(pluginConnections)
-		.where(
-			and(
-				eq(pluginConnections.id, connectionId),
-				eq(pluginConnections.userId, userId),
-				isNull(pluginConnections.disconnectedAt),
-			),
-		)
-		.limit(1);
-	return row ?? null;
-}
-
-export async function disconnect(
-	userId: string,
-	connectionId: string,
-	reason = "user_disconnected",
-): Promise<boolean> {
-	const result = await db
-		.update(pluginConnections)
-		.set({
-			disconnectedAt: new Date(),
-			disconnectReason: reason,
-			accessToken: "",
-			refreshToken: null,
-			config: null,
-		})
-		.where(
-			and(
-				eq(pluginConnections.id, connectionId),
-				eq(pluginConnections.userId, userId),
-				isNull(pluginConnections.disconnectedAt),
-			),
-		)
-		.returning({ id: pluginConnections.id });
-	return result.length > 0;
-}
-
-export async function connectionSecrets(
-	connection: SelectPluginConnection,
-): Promise<ConnectionSecrets> {
-	return {
-		accessToken: await decryptSecret(connection.accessToken),
-		refreshToken: await decryptOptional(connection.refreshToken),
-		inputs: await decryptInputs(connection.config),
-	};
-}
-
-export async function templateScope(
-	connection: SelectPluginConnection,
-): Promise<TemplateScope> {
-	const secrets = await connectionSecrets(connection);
-	return {
-		config: { access_token: secrets.accessToken },
-		inputs: secrets.inputs,
-	};
-}
+import { organizationPlugins, pluginInstalls } from "@superset/db/schema";
+import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { accessibleTo, memberRole } from "../../lib/organization-plugins";
+import { installConnector, type PluginManifest } from "./manifest";
 
 export interface InstalledPlugin {
 	id: string;
 	manifest: PluginManifest;
 	marketplace: string;
+	connector: string | undefined;
+	organizationId?: string;
+}
+
+interface InstallRow {
+	id: string;
+	manifest: unknown;
+	marketplace: string;
+	organizationPluginId: string | null;
+}
+
+/**
+ * The manifest an install runs with. An organization plugin is read from the
+ * organization's row every time: the copy on the install is whatever was
+ * current when the member installed it, and an admin may have changed the
+ * plugin or taken it away from the member's role since.
+ */
+async function resolveInstall(
+	userId: string,
+	row: InstallRow & { organizationId: string | null },
+	pluginName: string,
+): Promise<InstalledPlugin | null> {
+	if (!row.organizationPluginId) {
+		return {
+			id: row.id,
+			manifest: row.manifest as PluginManifest,
+			marketplace: row.marketplace,
+			connector: installConnector({ ...row, pluginName }),
+		};
+	}
+
+	const role = row.organizationId
+		? await memberRole(userId, row.organizationId)
+		: null;
+	const [published] = await db
+		.select({
+			manifest: organizationPlugins.manifest,
+			organizationId: organizationPlugins.organizationId,
+		})
+		.from(organizationPlugins)
+		.where(
+			and(
+				eq(organizationPlugins.id, row.organizationPluginId),
+				accessibleTo(role),
+			),
+		)
+		.limit(1);
+	if (!published) return null;
+
+	return {
+		id: row.id,
+		manifest: published.manifest as PluginManifest,
+		marketplace: row.marketplace,
+		connector: installConnector({
+			marketplace: row.marketplace,
+			pluginName,
+			manifest: published.manifest,
+		}),
+		organizationId: published.organizationId,
+	};
 }
 
 export class AmbiguousPluginError extends Error {
@@ -245,6 +91,8 @@ export async function installedPlugin(
 			id: pluginInstalls.id,
 			manifest: pluginInstalls.manifest,
 			marketplace: pluginInstalls.marketplace,
+			organizationPluginId: pluginInstalls.organizationPluginId,
+			organizationId: pluginInstalls.organizationId,
 		})
 		.from(pluginInstalls)
 		.where(
@@ -267,18 +115,24 @@ export async function installedPlugin(
 
 	const row = rows[0];
 	if (!row) return null;
-	return {
-		id: row.id,
-		manifest: row.manifest as PluginManifest,
-		marketplace: row.marketplace,
-	};
+	return resolveInstall(userId, row, pluginName);
 }
+
+/** The caller's account installs and those of the organization it acts in. */
+export const accountOrOrganizationInstalls = (organizationId: string | null) =>
+	or(
+		isNull(pluginInstalls.organizationId),
+		organizationId
+			? eq(pluginInstalls.organizationId, organizationId)
+			: undefined,
+	);
 
 export async function installRecord(
 	userId: string,
+	organizationId: string | null,
 	pluginName: string,
 	marketplace?: string,
-): Promise<{ id: string; marketplace: string; siblings: number } | null> {
+): Promise<{ id: string; marketplace: string } | null> {
 	const rows = await db
 		.select({
 			id: pluginInstalls.id,
@@ -290,6 +144,7 @@ export async function installRecord(
 				eq(pluginInstalls.userId, userId),
 				eq(pluginInstalls.pluginName, pluginName),
 				marketplace ? eq(pluginInstalls.marketplace, marketplace) : undefined,
+				accountOrOrganizationInstalls(organizationId),
 			),
 		)
 		.orderBy(asc(pluginInstalls.marketplace));
@@ -301,20 +156,7 @@ export async function installRecord(
 		);
 	}
 
-	const row = rows[0];
-	if (!row) return null;
-
-	const [{ count } = { count: 0 }] = await db
-		.select({ count: countDistinct(pluginInstalls.id) })
-		.from(pluginInstalls)
-		.where(
-			and(
-				eq(pluginInstalls.userId, userId),
-				eq(pluginInstalls.pluginName, pluginName),
-			),
-		);
-
-	return { id: row.id, marketplace: row.marketplace, siblings: count };
+	return rows[0] ?? null;
 }
 
 export async function installById(
@@ -326,6 +168,9 @@ export async function installById(
 			id: pluginInstalls.id,
 			manifest: pluginInstalls.manifest,
 			marketplace: pluginInstalls.marketplace,
+			pluginName: pluginInstalls.pluginName,
+			organizationPluginId: pluginInstalls.organizationPluginId,
+			organizationId: pluginInstalls.organizationId,
 		})
 		.from(pluginInstalls)
 		.where(
@@ -338,20 +183,7 @@ export async function installById(
 		.limit(1);
 
 	if (!row) return null;
-	return {
-		id: row.id,
-		manifest: row.manifest as PluginManifest,
-		marketplace: row.marketplace,
-	};
-}
-
-export async function installForConnection(
-	userId: string,
-	connection: Pick<SelectPluginConnection, "installId" | "pluginName">,
-): Promise<InstalledPlugin | null> {
-	return connection.installId
-		? await installById(userId, connection.installId)
-		: null;
+	return resolveInstall(userId, row, row.pluginName);
 }
 
 export async function installedManifest(
@@ -362,37 +194,4 @@ export async function installedManifest(
 	return (
 		(await installedPlugin(userId, pluginName, marketplace))?.manifest ?? null
 	);
-}
-
-export interface BundledSource {
-	repo: string;
-	ref: string;
-}
-
-export async function bundledSource(
-	userId: string,
-	marketplace: string,
-): Promise<BundledSource | null> {
-	const [row] = await db
-		.select()
-		.from(pluginMarketplaces)
-		.where(
-			and(
-				eq(pluginMarketplaces.userId, userId),
-				eq(pluginMarketplaces.name, marketplace),
-			),
-		)
-		.limit(1);
-
-	if (!row) {
-		return marketplace === DEFAULT_MARKETPLACE
-			? { repo: DEFAULT_MARKETPLACE_REPO, ref: DEFAULT_MARKETPLACE_REF }
-			: null;
-	}
-	if (row.sourceKind !== "github" || !row.repo) return null;
-	return { repo: row.repo, ref: row.ref ?? "HEAD" };
-}
-
-export function manifestAuth(manifest: PluginManifest) {
-	return supersetExtension(manifest)?.auth;
 }

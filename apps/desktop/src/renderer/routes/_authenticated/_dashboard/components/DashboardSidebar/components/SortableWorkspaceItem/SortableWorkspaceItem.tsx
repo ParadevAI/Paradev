@@ -2,6 +2,8 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { cn } from "@superset/ui/utils";
 import { useMemo } from "react";
+import { getBlockedDragProps } from "../../hooks/useBlockedDragNotice";
+import { useDashboardSidebarDnd } from "../../hooks/useSidebarDnd";
 import type { WorkspaceSelectionEvent } from "../../providers/DashboardSidebarSelectionProvider";
 import type {
 	DashboardSidebarWorkspace,
@@ -31,7 +33,10 @@ interface SortableWorkspaceItemProps {
 	 */
 	isDragPlaceholder?: boolean;
 	isSelected?: boolean;
-	onSelectionClick?: (event: WorkspaceSelectionEvent) => boolean;
+	onSelectionClick?: (
+		event: WorkspaceSelectionEvent,
+		workspaceId: string,
+	) => boolean;
 	/** Set for rows rendered inside the top-level Pinned section. */
 	pinnedContext?: { projectName: string | null; projectIconUrl: string | null };
 }
@@ -51,6 +56,7 @@ export function SortableWorkspaceItem({
 	onSelectionClick,
 	pinnedContext,
 }: SortableWorkspaceItemProps) {
+	const { isChildDragDisabled } = useDashboardSidebarDnd();
 	const {
 		setNodeRef,
 		attributes,
@@ -58,8 +64,20 @@ export function SortableWorkspaceItem({
 		isDragging,
 		transform,
 		transition,
-	} = useSortable({ id: sortableId, disabled });
+	} = useSortable({
+		id: sortableId,
+		disabled: disabled || isChildDragDisabled,
+	});
 
+	const workspaceId = workspace.id;
+	const handleSelectionClick = useMemo(
+		() =>
+			onSelectionClick
+				? (event: WorkspaceSelectionEvent) =>
+						onSelectionClick(event, workspaceId)
+				: undefined,
+		[onSelectionClick, workspaceId],
+	);
 	// useSortable re-renders this wrapper on every pointer move of any drag in
 	// the sidebar's DndContext; the row body (query hooks, menus) is expensive,
 	// so keep it referentially stable while only the wrapper transform changes.
@@ -72,7 +90,7 @@ export function SortableWorkspaceItem({
 				isInSection={isInSection}
 				indentation={indentation}
 				isSelected={isSelected}
-				onSelectionClick={onSelectionClick}
+				onSelectionClick={handleSelectionClick}
 				pinnedContext={pinnedContext}
 			/>
 		),
@@ -83,7 +101,7 @@ export function SortableWorkspaceItem({
 			isInSection,
 			indentation,
 			isSelected,
-			onSelectionClick,
+			handleSelectionClick,
 			pinnedContext,
 		],
 	);
@@ -95,8 +113,9 @@ export function SortableWorkspaceItem({
 				transform: CSS.Translate.toString(transform),
 				transition,
 				opacity: isDragging || isDragPlaceholder ? 0.5 : undefined,
-				borderLeft: accentColor ? `2px solid ${accentColor}` : undefined,
+				boxShadow: accentColor ? `inset 3px 0 ${accentColor}` : undefined,
 			}}
+			{...getBlockedDragProps(isChildDragDisabled)}
 			{...attributes}
 			{...listeners}
 		>
@@ -108,9 +127,6 @@ export function SortableWorkspaceItem({
 			<div
 				className={cn(
 					"grid transition-[grid-template-rows,opacity] duration-150 ease-out",
-					// Pull the row back over the accent border so grouped rows keep
-					// the same left edge whether or not their folder has a color.
-					accentColor && "-ml-0.5",
 					collapsed
 						? "grid-rows-[0fr] opacity-0"
 						: "grid-rows-[1fr] opacity-100",

@@ -1,17 +1,21 @@
 import { plural } from "@lingui/core/macro";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { useLingui } from "@lingui/react/macro";
 import type { AppRouter } from "@superset/host-service";
 import { errorMessage } from "@superset/i18n/errors";
+import { isMissingProcedureError } from "@superset/shared/missing-procedure-error";
 import { toast } from "@superset/ui/sonner";
 import { useMatchRoute, useNavigate } from "@tanstack/react-router";
 import type { inferRouterInputs } from "@trpc/server";
-import { useCallback, useRef } from "react";
+import { createElement, useCallback, useRef } from "react";
+import { LuArchive } from "react-icons/lu";
 import type { HostWorkspaceItem } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import { toHostWorkspaceRow } from "renderer/hooks/host-workspaces/useHostWorkspaces/useHostWorkspaces.utils";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useNavigateAwayFromWorkspace } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/hooks/useNavigateAwayFromWorkspace";
-import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
+import { useDeleteWorkspaceIntent } from "renderer/stores/delete-workspace-intent";
+import { useUndoStack } from "renderer/stores/undo-stack";
 
 type WorkspaceCleanupInputs = inferRouterInputs<AppRouter>["workspaceCleanup"];
 
@@ -30,11 +34,13 @@ const ARCHIVE_TOAST_DURATION_MS = 8_000;
 export interface UseArchiveWorkspaceFlow {
 	/**
 	 * Archive one or many workspaces: instant, optimistic, no confirmation,
-	 * one undo toast. Main and cloud workspaces are skipped. Resolves to the
-	 * ids that were actually archived.
+	 * one undo toast. Cloud workspaces are skipped (they have their own
+	 * archive). Resolves to the ids that were actually archived.
 	 */
 	archiveWorkspaces: (input: {
 		workspaceIds: string[];
+		/** The whole request, cloud ids included: never a navigation target. */
+		batchWorkspaceIds?: ReadonlySet<string>;
 		source: ArchiveWorkspaceSource;
 	}) => Promise<string[]>;
 	/**
@@ -48,8 +54,6 @@ export interface UseArchiveWorkspaceFlow {
 		open?: boolean;
 	}) => Promise<boolean>;
 }
-
-const ARCHIVED_VIEW_SEARCH = { view: "archived" } as const;
 
 function archiveToastId(workspaceIds: string[]): string {
 	// Keyed by workspace so rapid archive → undo → archive replaces one toast
@@ -93,7 +97,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 	);
 
 	const openArchivedView = useCallback(() => {
-		void navigate({ to: "/v2-workspaces", search: ARCHIVED_VIEW_SEARCH });
+		void navigate({ to: "/workspaces", search: { archived: true } });
 	}, [navigate]);
 
 	const unarchiveWorkspace = useCallback<
@@ -133,7 +137,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 				return false;
 			}
 			if (open) {
-				void navigateToV2Workspace(workspaceId, navigate);
+				void navigateToWorkspace(workspaceId, navigate);
 			} else if (source === "workspaces-page") {
 				// Undo just puts the row back where it was; the deep-link state
 				// re-renders as the workspace itself. Only the Archived view
@@ -142,7 +146,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 					id: `restore-${workspaceId}`,
 					action: {
 						label: t({ message: "Open" }),
-						onClick: () => void navigateToV2Workspace(workspaceId, navigate),
+						onClick: () => void navigateToWorkspace(workspaceId, navigate),
 					},
 				});
 			}
@@ -154,7 +158,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 	const archiveWorkspaces = useCallback<
 		UseArchiveWorkspaceFlow["archiveWorkspaces"]
 	>(
-		async ({ workspaceIds, source }) => {
+		async ({ workspaceIds, batchWorkspaceIds, source }) => {
 			const targets: { row: HostWorkspaceItem; hostUrl: string }[] = [];
 			let offline = 0;
 			let unarchivable = 0;
@@ -162,9 +166,8 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 				const row = findRow(workspaceId);
 				// Already archived, or a tombstone: nothing to put away.
 				if (!row || row.archivedAt != null) continue;
-				// Never archivable: the project's own checkout, and cloud
-				// sandboxes, which keep their delete path.
-				if (row.type === "main" || cache.isSandboxHost(row.hostId)) {
+				// Cloud sandboxes archive through the cloud API instead.
+				if (cache.isSandboxHost(row.hostId)) {
 					unarchivable += 1;
 					continue;
 				}
@@ -180,7 +183,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 			// silence.
 			if (unarchivable > 0 && targets.length === 0 && offline === 0) {
 				toast.error(
-					t({ message: "Main and cloud workspaces can't be archived." }),
+					t({ message: "Cloud workspaces archive from the cloud list." }),
 				);
 			}
 			if (offline > 0) {
@@ -199,16 +202,19 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 			// Leave a dead route before the row vanishes from the sidebar; the
 			// whole batch is excluded from the sibling search so a bulk archive
 			// can't land the user on another workspace it is about to archive.
-			const v2Match = matchRoute({
-				to: "/v2-workspace/$workspaceId",
+			const workspaceMatch = matchRoute({
+				to: "/workspace/$workspaceId",
 				fuzzy: true,
 			});
 			const activeWorkspaceId =
-				v2Match !== false && ids.includes(v2Match.workspaceId)
-					? v2Match.workspaceId
+				workspaceMatch !== false && ids.includes(workspaceMatch.workspaceId)
+					? workspaceMatch.workspaceId
 					: null;
 			if (activeWorkspaceId) {
-				navigateAwayFromWorkspace(activeWorkspaceId, new Set(ids));
+				navigateAwayFromWorkspace(
+					activeWorkspaceId,
+					new Set([...ids, ...(batchWorkspaceIds ?? [])]),
+				);
 			}
 
 			const archivedAt = Date.now();
@@ -230,6 +236,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 
 			const archived: HostWorkspaceItem[] = [];
 			const failedHosts = new Set<string>();
+			const needHostUpdate: HostWorkspaceItem[] = [];
 			settled.forEach((result, index) => {
 				const target = targets[index];
 				if (!target) return;
@@ -240,6 +247,10 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 				const previous = captured.get(target.row.id);
 				if (previous) cache.upsertWorkspace(previous);
 				failedHosts.add(target.row.hostId);
+				if (isMissingProcedureError(result.reason)) {
+					needHostUpdate.push(target.row);
+					return;
+				}
 				const name = target.row.name || target.row.branch;
 				toast.error(
 					t({
@@ -248,49 +259,69 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 				);
 			});
 			for (const hostId of failedHosts) cache.invalidateHost(hostId);
+			// Hosts older than archive can still delete.
+			const [onlyNeedsUpdate, ...moreNeedUpdate] = needHostUpdate;
+			if (onlyNeedsUpdate && moreNeedUpdate.length === 0) {
+				useDeleteWorkspaceIntent.getState().request({
+					workspaceId: onlyNeedsUpdate.id,
+					workspaceName: onlyNeedsUpdate.name || onlyNeedsUpdate.branch,
+				});
+			} else if (needHostUpdate.length > 0) {
+				toast.error(
+					t({ message: "Update the host to archive its workspaces." }),
+				);
+			}
 			if (archived.length === 0) return [];
 
 			const archivedIds = archived.map((row) => row.id);
 			const toastId = archiveToastId(archivedIds);
-			const single = archived.length === 1 ? archived[0] : null;
-			const title = single
-				? t({ message: `Archived "${single.name || single.branch}"` })
-				: t({
-						message: plural(archived.length, {
-							one: "Archived # workspace",
-							other: "Archived # workspaces",
-						}),
+			const undoEntryId = `archive-workspaces:${archivedIds.join(",")}`;
+			const undo = () => {
+				useUndoStack.getState().remove(undoEntryId);
+				toast.dismiss(toastId);
+				for (const workspaceId of archivedIds) {
+					void unarchiveWorkspace({
+						workspaceId,
+						source: "undo-toast",
+						// Undo puts the user back where they were.
+						open: workspaceId === activeWorkspaceId,
 					});
-			toast(title, {
-				id: toastId,
-				duration: ARCHIVE_TOAST_DURATION_MS,
-				description: (
-					<button
-						type="button"
-						className="underline underline-offset-2 hover:text-foreground"
-						onClick={() => {
-							toast.dismiss(toastId);
-							openArchivedView();
-						}}
-					>
-						<Trans>View archived workspaces</Trans>
-					</button>
-				),
-				action: {
-					label: single ? t({ message: "Undo" }) : t({ message: "Undo all" }),
-					onClick: () => {
-						toast.dismiss(toastId);
-						for (const workspaceId of archivedIds) {
-							void unarchiveWorkspace({
-								workspaceId,
-								source: "undo-toast",
-								// Undo puts the user back where they were.
-								open: workspaceId === activeWorkspaceId,
-							});
-						}
+				}
+			};
+			const clearUndoable = () => useUndoStack.getState().remove(undoEntryId);
+			// Same toast as a cloud archive: View opens the archived list, where
+			// a workspace can be unarchived or deleted for good.
+			toast(
+				archived.length === 1
+					? t({ message: "Workspace archived" })
+					: t({
+							message: plural(archived.length, {
+								one: "# workspace archived",
+								other: "# workspaces archived",
+							}),
+						}),
+				{
+					id: toastId,
+					duration: ARCHIVE_TOAST_DURATION_MS,
+					icon: createElement(LuArchive, { className: "size-4" }),
+					classNames: {
+						cancelButton:
+							"bg-secondary! text-secondary-foreground! hover:bg-secondary/80!",
+						actionButton: "ms-1.5!",
 					},
+					cancel: {
+						label: t({ message: "View" }),
+						onClick: () => {
+							clearUndoable();
+							openArchivedView();
+						},
+					},
+					action: { label: t({ message: "Undo" }), onClick: undo },
+					onDismiss: clearUndoable,
+					onAutoClose: clearUndoable,
 				},
-			});
+			);
+			useUndoStack.getState().push({ id: undoEntryId, undo });
 			return archivedIds;
 		},
 		[

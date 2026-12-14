@@ -1,0 +1,28 @@
+name: Mobile production update
+
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        type: string
+        required: true
+
+defaults:
+  tools:
+    bun: 1.4.3
+
+jobs:
+  approve:
+    name: Approve production update
+    type: require-approval
+
+  publish:
+    name: Publish to production
+    needs: [approve]
+    type: update
+    environment: production
+    params:
+      channel: production
+      message: ${{ inputs.message }}
+      private_key_path: $UPDATES_SIGNING_KEY
+      upload_sentry_sourcemaps: true

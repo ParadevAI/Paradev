@@ -1,1 +1,0 @@
-export { resolveViewModeFromSearch } from "./resolveViewModeFromSearch";

@@ -1,8 +1,86 @@
 export * from "./manifests.generated";
 
+import { CANONICAL_URLS } from "../app-identity";
+import type { OrganizationRole } from "../auth/roles/roles";
+import { withOwnDomainTwins } from "../own-domains";
+import { BUNDLED_SKILLS } from "./bundled-skills.generated";
+import { firstPartyManifest } from "./manifests.generated";
+
 export const DEFAULT_MARKETPLACE = "superset";
-export const DEFAULT_MARKETPLACE_REPO = "superset-sh/superset";
+export const DEFAULT_MARKETPLACE_REPO = "paradevai/paradev";
 export const DEFAULT_MARKETPLACE_REF = "main";
+
+const ORGANIZATION_MARKETPLACE_PREFIX = "organization-";
+
+/** Every organization has its own marketplace name, so two organizations' same-named plugins never share an install key. */
+export function organizationMarketplace(organizationId: string): string {
+	return `${ORGANIZATION_MARKETPLACE_PREFIX}${organizationId}`;
+}
+
+export function organizationIdOfMarketplace(
+	marketplace: string,
+): string | null {
+	return isOrganizationMarketplace(marketplace)
+		? marketplace.slice(ORGANIZATION_MARKETPLACE_PREFIX.length) || null
+		: null;
+}
+
+/** Whether a plugin manifest names a connector or its own MCP server. */
+export function manifestHasTools(manifest: unknown): boolean {
+	const superset = (
+		manifest as {
+			extensions?: {
+				superset?: { connector?: { slug?: unknown }; mcp?: { url?: unknown } };
+			};
+		}
+	)?.extensions?.superset;
+	return (
+		typeof superset?.connector?.slug === "string" ||
+		typeof superset?.mcp?.url === "string"
+	);
+}
+
+export function isOrganizationMarketplace(marketplace: string): boolean {
+	return marketplace.startsWith(ORGANIZATION_MARKETPLACE_PREFIX);
+}
+
+export const ORGANIZATION_PLUGIN_ACCESS = [
+	"unavailable",
+	"available",
+	"installed",
+] as const;
+
+export type OrganizationPluginAccess =
+	(typeof ORGANIZATION_PLUGIN_ACCESS)[number];
+
+export type OrganizationPluginPolicy = Partial<
+	Record<OrganizationRole, OrganizationPluginAccess>
+>;
+
+/** A plugin a repository sync adds stays with the admins until one of them opens it to members. */
+export const DEFAULT_ORGANIZATION_PLUGIN_POLICY: OrganizationPluginPolicy = {
+	owner: "available",
+	admin: "available",
+};
+
+export function organizationPluginAccess(
+	policy: OrganizationPluginPolicy,
+	role: string,
+): OrganizationPluginAccess {
+	return policy[role as OrganizationRole] ?? "unavailable";
+}
+
+export const SUPERSET_HOSTED_PLUGINS = [
+	"gmail",
+	"google-calendar",
+	"slack",
+	"ynab",
+] as const;
+export type SupersetHostedPlugin = (typeof SUPERSET_HOSTED_PLUGINS)[number];
+
+export function isSupersetHosted(name: string): boolean {
+	return (SUPERSET_HOSTED_PLUGINS as readonly string[]).includes(name);
+}
 /**
  * The curated plugin catalog the desktop Plugins page renders and installs
  * from. Static for the MVP — each entry is shaped as a pre-resolved plugin
@@ -28,6 +106,12 @@ export type PluginMcpServerConfig =
 			type: "http" | "sse";
 			url: string;
 			headers?: Record<string, string>;
+			/**
+			 * A command printing a JSON object of headers on stdout, run per
+			 * connection without persisting credentials. Claude and pdev call it
+			 * `headersHelper`; Codex calls it `http_headers_helper`.
+			 */
+			headersHelper?: string;
 	  }
 	| {
 			command: string;
@@ -59,6 +143,8 @@ export interface PluginCatalogEntry {
 	interface: {
 		displayName: string;
 		category: PluginCategory;
+		/** A built-in icon key, or an image path inside the plugin (`./assets/icon.png`). */
+		icon?: string;
 	};
 	/**
 	 * Server-name → config. Names land verbatim as config keys in agent CLIs
@@ -122,6 +208,20 @@ function packageFromArgs(args: readonly string[] | undefined): string | null {
 	return null;
 }
 
+function isPluginProxyUrl(value: string): boolean {
+	return value.startsWith(`${SUPERSET_API_URL}/mcp/plugins/`);
+}
+
+function sameEndpoint(a: string, b: string): boolean {
+	try {
+		const [x, y] = [new URL(a), new URL(b)];
+		const path = (url: URL) => url.pathname.replace(/\/+$/, "");
+		return x.host === y.host && path(x) === path(y) && x.search === y.search;
+	} catch {
+		return false;
+	}
+}
+
 function externalMatchesConfig(
 	server: ExternalMcpServer,
 	catalogName: string,
@@ -129,9 +229,17 @@ function externalMatchesConfig(
 ): boolean {
 	if (server.name === catalogName) return true;
 	if ("url" in config && server.url) {
-		const catalogHost = urlHost(config.url);
-		if (catalogHost !== null && catalogHost === urlHost(server.url)) {
-			return true;
+		if (isPluginProxyUrl(config.url)) {
+			if (sameEndpoint(config.url, server.url)) return true;
+		} else {
+			const catalogHost = urlHost(config.url);
+			const serverHost = urlHost(server.url);
+			if (
+				catalogHost !== null &&
+				serverHost !== null &&
+				withOwnDomainTwins([catalogHost]).includes(serverHost)
+			)
+				return true;
 		}
 	}
 	if ("command" in config) {
@@ -146,8 +254,10 @@ function externalMatchesConfig(
 
 /**
  * Whether one catalog server is already covered by an entry the user wrote
- * themselves — matched by name, remote URL hostname, or the npm package a
- * stdio server runs (people name servers freely, e.g. "linear-server").
+ * themselves — matched by name, remote URL hostname (our own root domains
+ * count as one host; the full endpoint for a plugin proxy URL, which all
+ * share one host), or the npm package a stdio server runs (people name
+ * servers freely, e.g. "linear-server").
  * The materializer skips satisfied servers so installing never duplicates.
  */
 export function isServerSatisfiedExternally(
@@ -158,27 +268,6 @@ export function isServerSatisfiedExternally(
 	return external.some((server) =>
 		externalMatchesConfig(server, catalogName, config),
 	);
-}
-
-/** The user's own config entries that correspond to this plugin. */
-export function getMatchingExternalServers(
-	plugin: PluginCatalogEntry,
-	external: readonly ExternalMcpServer[],
-): ExternalMcpServer[] {
-	const entries = Object.entries(plugin.mcpServers);
-	return external.filter((server) =>
-		entries.some(([name, config]) =>
-			externalMatchesConfig(server, name, config),
-		),
-	);
-}
-
-/** Whether the user already has any of this plugin's servers configured themselves. */
-export function isPluginExternallyConfigured(
-	plugin: PluginCatalogEntry,
-	external: readonly ExternalMcpServer[],
-): boolean {
-	return getMatchingExternalServers(plugin, external).length > 0;
 }
 
 /** What a plugin puts on your machine, for at-a-glance labeling in the UI. */
@@ -208,57 +297,23 @@ export function getPluginComponentKinds(
  * these read-only on its Skills tab; they are not installable units in the
  * MVP.
  */
-export const SUPERSET_MANAGED_SKILLS = [
-	{
-		name: "10x",
-		description: "Personalized audit of Superset features you're not using yet",
-	},
-	{
-		name: "automate",
-		description: "Turn a recurring chore into a Superset automation",
-	},
-	{
-		name: "browser",
-		description: "Drive web pages from the in-app browser panes",
-	},
-	{
-		name: "computer",
-		description: "Drive native desktop apps and system browsers",
-	},
-	{
-		name: "contribute",
-		description: "Set up an open-source contribution to Superset",
-	},
-	{ name: "doctor", description: "Diagnose and fix Superset problems" },
-	{ name: "feedback", description: "Report bugs and request features" },
-	{
-		name: "orchestrate",
-		description: "Coordinate multiple coding agents across workspaces",
-	},
-	{
-		name: "plugins",
-		description:
-			"Install plugins, connect their accounts, and call their MCP tools",
-	},
-	{ name: "setup", description: "Make a repository Superset-ready" },
-	{ name: "standup", description: "Digest of what your Superset agents did" },
-] as const;
+export const SUPERSET_MANAGED_SKILLS = BUNDLED_SKILLS;
 
 export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	{
 		name: "superset",
 		version: "1.0.0",
-		description: "Manage Superset workspaces, tasks, and automations",
-		interface: { displayName: "Superset", category: "Productivity" },
+		description: "Manage Paradev workspaces, tasks, and automations",
+		interface: { displayName: "Paradev", category: "Productivity" },
 		mcpServers: {
-			superset: { type: "http", url: "https://api.superset.sh/mcp" },
+			superset: { type: "http", url: CANONICAL_URLS.MCP },
 		},
 		skills: SUPERSET_MANAGED_SKILLS.map((skill) => skill.name),
 		featured: true,
 	},
 	{
 		name: "linear",
-		version: "1.0.0",
+		version: "1.5.2",
 		description: "Plan and build products",
 		interface: { displayName: "Linear", category: "Productivity" },
 		auth: [{ type: "oauth2" }],
@@ -269,7 +324,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	},
 	{
 		name: "github",
-		version: "1.0.0",
+		version: "1.0.1",
 		description: "Work with issues, pull requests, and repos",
 		interface: { displayName: "GitHub", category: "Developer tools" },
 		auth: [{ type: "oauth2" }],
@@ -280,7 +335,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	},
 	{
 		name: "notion",
-		version: "1.0.0",
+		version: "1.0.2",
 		description: "Notion workflows for specs, research, and docs",
 		interface: { displayName: "Notion", category: "Productivity" },
 		mcpServers: {
@@ -293,6 +348,7 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		version: "1.0.0",
 		description: "Debug with production error context",
 		interface: { displayName: "Sentry", category: "Developer tools" },
+		auth: [{ type: "oauth2" }],
 		mcpServers: {
 			sentry: { type: "http", url: "https://mcp.sentry.dev/mcp" },
 		},
@@ -305,6 +361,16 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		interface: { displayName: "Figma", category: "Design" },
 		mcpServers: {
 			figma: { type: "http", url: "https://mcp.figma.com/mcp" },
+		},
+	},
+	{
+		name: "autumn",
+		version: "1.0.0",
+		description: "Manage customers, plans, and billing in Autumn",
+		interface: { displayName: "Autumn", category: "Data & APIs" },
+		auth: [{ type: "oauth2" }],
+		mcpServers: {
+			autumn: { type: "http", url: "https://mcp.useautumn.com/mcp" },
 		},
 	},
 	{
@@ -323,6 +389,15 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		interface: { displayName: "Neon", category: "Data & APIs" },
 		mcpServers: {
 			neon: { type: "http", url: "https://mcp.neon.tech/mcp" },
+		},
+	},
+	{
+		name: "exa",
+		version: "1.0.1",
+		description: "Search the web, companies, and people",
+		interface: { displayName: "Exa", category: "Data & APIs" },
+		mcpServers: {
+			exa: { type: "http", url: "https://mcp.exa.ai/mcp" },
 		},
 	},
 	{
@@ -346,12 +421,27 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 	},
 	{
 		name: "slack",
-		version: "1.0.0",
+		version: "1.2.3",
 		description: "Read and send messages in your workspace",
 		interface: { displayName: "Slack", category: "Communication" },
-		mcpServers: {
-			slack: { type: "http", url: "https://mcp.slack.com/mcp" },
-		},
+		auth: [{ type: "oauth2" }],
+		mcpServers: {},
+	},
+	{
+		name: "gmail",
+		version: "1.1.5",
+		description: "Read, search, send, and organize mail in your Gmail account",
+		interface: { displayName: "Gmail", category: "Communication" },
+		auth: [{ type: "oauth2" }],
+		mcpServers: {},
+	},
+	{
+		name: "google-calendar",
+		version: "1.0.0",
+		description: "Read and manage your Google Calendar",
+		interface: { displayName: "Google Calendar", category: "Productivity" },
+		auth: [{ type: "oauth2" }],
+		mcpServers: {},
 	},
 	{
 		name: "vercel",
@@ -360,6 +450,16 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		interface: { displayName: "Vercel", category: "Developer tools" },
 		mcpServers: {
 			vercel: { type: "http", url: "https://mcp.vercel.com" },
+		},
+	},
+	{
+		name: "resend",
+		version: "1.0.0",
+		description: "Send and debug email",
+		interface: { displayName: "Resend", category: "Developer tools" },
+		auth: [{ type: "oauth2" }],
+		mcpServers: {
+			resend: { type: "http", url: "https://mcp.resend.com/mcp" },
 		},
 	},
 	{
@@ -378,6 +478,93 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 		interface: { displayName: "PostHog", category: "Data & APIs" },
 		mcpServers: {
 			posthog: { type: "http", url: "https://mcp.posthog.com/mcp" },
+		},
+	},
+	{
+		name: "peec",
+		version: "1.0.0",
+		description: "Track your brand in AI search",
+		interface: { displayName: "Peec AI", category: "Data & APIs" },
+		mcpServers: {
+			peec: { type: "http", url: "https://api.peec.ai/mcp" },
+		},
+	},
+	{
+		name: "sazabi",
+		version: "1.0.0",
+		description: "Investigate production logs and issues",
+		interface: { displayName: "Sazabi", category: "Developer tools" },
+		mcpServers: {
+			sazabi: { type: "http", url: "https://mcp.sazabi.com/mcp" },
+		},
+	},
+	{
+		name: "inngest",
+		version: "1.0.0",
+		description: "Debug runs and operate functions",
+		interface: { displayName: "Inngest", category: "Developer tools" },
+		mcpServers: {
+			inngest: { type: "http", url: "https://api.inngest.com/mcp" },
+		},
+	},
+	{
+		name: "firecrawl",
+		version: "1.0.0",
+		description: "Search, scrape, and crawl the web",
+		interface: { displayName: "Firecrawl", category: "Data & APIs" },
+		mcpServers: {
+			firecrawl: {
+				type: "http",
+				url: "https://mcp.firecrawl.dev/v2/mcp-oauth",
+			},
+		},
+	},
+	{
+		name: "ahrefs",
+		version: "1.0.0",
+		description: "Research backlinks, keywords, and rankings",
+		interface: { displayName: "Ahrefs", category: "Data & APIs" },
+		mcpServers: {
+			ahrefs: { type: "http", url: "https://api.ahrefs.com/mcp/mcp" },
+		},
+	},
+	{
+		name: "planetscale",
+		version: "1.0.0",
+		description: "Inspect databases and branches and run SQL",
+		interface: { displayName: "PlanetScale", category: "Data & APIs" },
+		mcpServers: {
+			planetscale: {
+				type: "http",
+				url: "https://mcp.pscale.dev/mcp/planetscale",
+			},
+		},
+	},
+	{
+		name: "axiom",
+		version: "1.0.0",
+		description: "Query production logs, traces and metrics",
+		interface: { displayName: "Axiom", category: "Developer tools" },
+		mcpServers: {
+			axiom: { type: "http", url: "https://mcp.axiom.co/mcp" },
+		},
+	},
+	{
+		name: "traceroot",
+		version: "1.0.0",
+		description: "Debug AI agents with production traces",
+		interface: { displayName: "TraceRoot", category: "Developer tools" },
+		mcpServers: {
+			traceroot: { type: "http", url: "https://mcp.traceroot.ai/mcp" },
+		},
+	},
+	{
+		name: "wispr",
+		version: "1.0.0",
+		description: "Search your meeting notes and transcripts",
+		interface: { displayName: "Wispr Flow", category: "Productivity" },
+		mcpServers: {
+			wispr: { type: "http", url: "https://api.wisprflow.ai/connect/mcp" },
 		},
 	},
 	{
@@ -434,16 +621,128 @@ export const PLUGIN_CATALOG: readonly PluginCatalogEntry[] = [
 			},
 		},
 	},
+	{
+		name: "ynab",
+		version: "1.0.0",
+		description:
+			"Track money in YNAB: accounts, categories, budgets, and transactions",
+		interface: { displayName: "YNAB", category: "Productivity" },
+		auth: [{ type: "api_key", label: "Personal Access Token" }],
+		mcpServers: {},
+	},
 ];
 
-export function getPluginByName(name: string): PluginCatalogEntry | undefined {
-	return PLUGIN_CATALOG.find((plugin) => plugin.name === name);
+export const SUPERSET_API_URL = "https://api.superset.sh";
+
+/**
+ * Where an agent reaches a plugin whose tools run on someone's credential.
+ * Superset fronts every one of them, so the agent holds a Superset token and
+ * never the vendor's — and the endpoint is `/mcp/plugins/<marketplace>/<name>`,
+ * which the manifest already determines. Writing it out per plugin would only
+ * add somewhere for it to be wrong.
+ */
+export function pluginProxyMcpServers(
+	name: string,
+	marketplace: string = DEFAULT_MARKETPLACE,
+	options: { headersHelper?: string } = {},
+): Record<string, PluginMcpServerConfig> | undefined {
+	if (!pluginConnectorSlug(name)) return undefined;
+	return proxyMcpServer(name, marketplace, options);
+}
+
+function proxyMcpServer(
+	name: string,
+	marketplace: string,
+	options: { headersHelper?: string },
+	key: string = name,
+): Record<string, PluginMcpServerConfig> {
+	return {
+		[key]: {
+			type: "http",
+			url: `${SUPERSET_API_URL}/mcp/plugins/${marketplace}/${name}`,
+			...(options.headersHelper
+				? { headersHelper: options.headersHelper }
+				: {}),
+		},
+	};
 }
 
 /**
- * One install record, persisted as a JSON array on the local-db settings
- * singleton (mirrors `disabledAgentHooks`). Read by the main process at boot
- * to converge agent configs on the installed set.
+ * The MCP entries an installed set should materialize, merged.
+ *
+ * Shared so the desktop and the host-service compute the same desired set from
+ * the same catalog: two copies of this is how one surface writes an entry the
+ * other reaps. A disabled install contributes nothing, which is what makes a
+ * disable reap its servers.
+ */
+export function desiredPluginMcpServers(
+	installed: readonly {
+		name: string;
+		marketplace?: string;
+		enabled?: boolean;
+		tools?: boolean;
+	}[],
+	options: {
+		/** Command printing the auth header, so no entry needs its own OAuth. */
+		headersHelper?: string;
+	} = {},
+): Record<string, PluginMcpServerConfig> {
+	const desired: Record<string, PluginMcpServerConfig> = {};
+	const organizationNames = new Map<string, number>();
+	for (const install of installed) {
+		if (install.marketplace && isOrganizationMarketplace(install.marketplace)) {
+			organizationNames.set(
+				install.name,
+				(organizationNames.get(install.name) ?? 0) + 1,
+			);
+		}
+	}
+	for (const install of installed) {
+		if (install.enabled === false) continue;
+		// This catalog is the first-party one, and the proxy URL names the
+		// marketplace it came from: another marketplace's same-named plugin
+		// would otherwise be served Superset's.
+		const marketplace = install.marketplace || DEFAULT_MARKETPLACE;
+		if (isOrganizationMarketplace(marketplace)) {
+			if (install.tools === false) continue;
+			const shared = (organizationNames.get(install.name) ?? 0) > 1;
+			const key = shared
+				? `${install.name}-${organizationIdOfMarketplace(marketplace)?.slice(0, 8)}`
+				: install.name;
+			Object.assign(
+				desired,
+				proxyMcpServer(install.name, marketplace, options, key),
+			);
+			continue;
+		}
+		if (marketplace !== DEFAULT_MARKETPLACE) continue;
+		const entry = PLUGIN_CATALOG.find((p) => p.name === install.name);
+		if (!entry) continue;
+		const proxied = pluginProxyMcpServers(install.name, marketplace, options);
+		Object.assign(desired, proxied ?? entry.mcpServers);
+	}
+	return desired;
+}
+
+export function pluginConnectorSlug(name: string): string | undefined {
+	const extension = firstPartyManifest(name)?.extensions?.superset as
+		| { connector?: { slug: string } }
+		| undefined;
+	return extension?.connector?.slug;
+}
+
+export function getPluginByName(name: string): PluginCatalogEntry | undefined {
+	const entry = PLUGIN_CATALOG.find((plugin) => plugin.name === name);
+	if (!entry) return undefined;
+	const proxied = pluginProxyMcpServers(name);
+	return proxied ? { ...entry, mcpServers: proxied } : entry;
+}
+
+/**
+ * The desktop's old install record in local-db settings. Nothing writes it
+ * now. The desktop reads it at each boot only to copy entries it has not seen
+ * into installed_plugins.json; the column stays so a build from before the
+ * move can still open the database.
  */
 export interface InstalledPlugin {
 	name: string;

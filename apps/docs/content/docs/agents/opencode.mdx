@@ -1,0 +1,45 @@
+---
+title: OpenCode in Paradev
+description: Run OpenCode in parallel workspaces, in a terminal or as a chat, with status, resume, fork, models, and usage. See the install and launch commands.
+---
+
+## Overview
+
+OpenCode runs in Paradev in a terminal or as a chat. Each workspace has its own Git worktree, and OpenCode runs on your own OpenCode login and model providers. Paradev never proxies model calls.
+
+## Install
+
+Install the OpenCode CLI:
+
+```bash
+npm i -g opencode-ai@latest
+```
+
+Then pick **OpenCode** as the agent when you create a workspace on your machine.
+
+## Launch
+
+Paradev starts OpenCode with:
+
+```bash
+opencode
+```
+
+When you give a prompt, Paradev passes it with `opencode --prompt`. To change the command, open **Settings → Agents → OpenCode**.
+
+Your OpenCode login, and the config and MCP servers in `~/.config/opencode` and your project's `opencode.json`, apply as usual. Paradev sets `OPENCODE_CONFIG_DIR` to its own config directory, which holds a plugin that reports the session status. To sign in to a provider, run `opencode auth login`.
+
+## Chat
+
+OpenCode can also run as a [chat](/chat), which needs OpenCode 1.15.5 or later. Paradev runs `opencode acp`, so the chat uses the same login, config, and MCP servers as the terminal. Use the **CLI** / **Chat** toggle in the agent pane's header to switch, and the session keeps its context. If a chat reports that you are not signed in, it shows `opencode auth login` to run.
+
+## What Paradev Adds
+
+- **Status and notifications** - The sidebar shows when OpenCode is working, needs input, or is done, and you get a notification. See [Agent Status](/agent-status).
+- **Resume and fork** - Paradev restores a session after a restart with `opencode --session <id>`, and can fork one with `opencode --session <id> --fork`. See [Agent Sessions](/agent-sessions).
+- **Model** - Pick a model when you launch. OpenCode model ids include the provider, such as `anthropic/claude-opus-5-5` or `openai/gpt-6-sol`. See [AI Agents](/agent-integration#models-and-reasoning-effort).
+- **Usage** - The [Usage](/usage) page shows token costs from OpenCode's local session history, and quota meters for the Anthropic and OpenAI accounts that OpenCode is signed in to.
+
+## Run Several Sessions
+
+Press **⌘N** for each task. Each workspace has its own worktree, so sessions don't edit the same files. To give the same task to OpenCode and another agent and keep the best result, see [Race Agents on One Task](/recipes/race-agents).

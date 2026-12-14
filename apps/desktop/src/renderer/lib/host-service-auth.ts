@@ -1,7 +1,20 @@
+import { TELEMETRY_HEADER } from "@superset/shared/constants";
 import { SUPERSET_USER_ID_HEADER } from "@superset/shared/host-routing";
-import { getJwt } from "./auth-client";
+import { createHostTickets } from "@superset/shared/sandbox/host-tickets";
+import { getJwt, hasExpiredJwt, waitForFreshJwt } from "./auth-client";
+import { isTelemetryEnabled } from "./telemetry";
 
-const secrets = new Map<string, string>();
+const RELAY_TOKEN_WAIT_MS = 5_000;
+
+/**
+ * The bearer a host accepts, by URL. A local host-service takes its
+ * pre-shared secret; a cloud workspace's takes the short-lived token
+ * `cloudWorkspace.access` signs for that one sandbox — brokered and expiring,
+ * so it is held per URL rather than baked into the client, and re-set on
+ * every re-mint. Anything else (a relay-reached host) authenticates with the
+ * user's JWT.
+ */
+const secrets = createHostTickets();
 
 let clientMachineId: string | null = null;
 let clientUserId: string | null = null;
@@ -24,23 +37,27 @@ export function setHostServiceSecret(hostUrl: string, secret: string): void {
 	secrets.set(hostUrl, secret);
 }
 
-export function removeHostServiceSecret(hostUrl: string): void {
-	secrets.delete(hostUrl);
+/** Requests to a workspace being created wait for its token: the gate refuses the user's JWT. */
+export function holdForHostServiceSecret(
+	hostUrl: string,
+	until: Promise<unknown>,
+): void {
+	secrets.hold(hostUrl, until);
 }
 
-/**
- * A sandbox has one gate, the provider's edge, and this is its key. Brokered
- * by `cloudWorkspace.access` and short-lived, so it is held per URL rather
- * than baked into the client. host-service inside a sandbox does not check a
- * secret of its own — see `EdgeGuardedHostAuthProvider`.
- */
-const previewTokens = new Map<string, string>();
-
-export function setSandboxCredentials(
+export function awaitHostServiceSecret(
 	hostUrl: string,
-	{ previewToken }: { previewToken: string },
+	until: () => Promise<unknown>,
 ): void {
-	previewTokens.set(hostUrl, previewToken);
+	secrets.holdUnlessKnown(hostUrl, until);
+}
+
+export function hasOrAwaitsHostServiceSecret(hostUrl: string): boolean {
+	return secrets.hasOrAwaits(hostUrl);
+}
+
+export function removeHostServiceSecret(hostUrl: string): void {
+	secrets.remove(hostUrl);
 }
 
 export function getHostServiceHeaders(hostUrl: string): Record<string, string> {
@@ -48,32 +65,50 @@ export function getHostServiceHeaders(hostUrl: string): Record<string, string> {
 		? { "x-superset-client-machine-id": clientMachineId }
 		: {};
 	if (clientUserId) headers[SUPERSET_USER_ID_HEADER] = clientUserId;
-	const previewToken = previewTokens.get(hostUrl);
-	if (previewToken) headers["X-Blaxel-Preview-Token"] = previewToken;
-	const secret = secrets.get(hostUrl);
-	if (secret) {
-		headers.Authorization = `Bearer ${secret}`;
+	if (!secrets.usesJwt(hostUrl)) {
+		const secret = secrets.get(hostUrl);
+		if (secret) headers.Authorization = `Bearer ${secret}`;
 		return headers;
 	}
 	// Relay: use JWT
 	const jwt = getJwt();
 	if (jwt) headers.Authorization = `Bearer ${jwt}`;
+	if (!isTelemetryEnabled()) headers[TELEMETRY_HEADER] = "off";
 	return headers;
 }
 
-export function getHostServiceWsToken(hostUrl: string): string | null {
-	// Local host-service: use PSK. Relay: fall back to user JWT.
-	return secrets.get(hostUrl) ?? getJwt();
+/** True when the host is reached through the relay, with the user's JWT. */
+export function usesRelayJwt(hostUrl: string): boolean {
+	return secrets.usesJwt(hostUrl);
 }
 
 /**
- * The provider's edge reads its token from a header on HTTP requests, which a
- * WebSocket upgrade can't carry from a browser — there it reads this query
- * param instead.
+ * For request paths that can wait: a relay call made with no JWT or an expired
+ * one is refused, so refresh the token before building the headers.
  */
-export function getHostServiceWsUrlParams(
+export async function resolveHostServiceHeaders(
 	hostUrl: string,
-): Record<string, string> | null {
-	const previewToken = previewTokens.get(hostUrl);
-	return previewToken ? { bl_preview_token: previewToken } : null;
+	refreshJwt: () => Promise<unknown> = () =>
+		waitForFreshJwt(RELAY_TOKEN_WAIT_MS),
+	jwtIsUnusable: () => boolean = () => getJwt() === null || hasExpiredJwt(),
+): Promise<Record<string, string>> {
+	await secrets.held(hostUrl);
+	if (usesRelayJwt(hostUrl) && jwtIsUnusable()) await refreshJwt();
+	return getHostServiceHeaders(hostUrl);
+}
+
+/**
+ * A browser can't set headers on a WebSocket upgrade, so the socket routes
+ * read the same bearer from the `token` query param instead.
+ */
+export function getHostServiceWsToken(hostUrl: string): string | null {
+	return secrets.usesJwt(hostUrl) ? getJwt() : secrets.get(hostUrl);
+}
+
+/** A socket that dials before its host's ticket is set is refused at the gate, so it waits. */
+export async function resolveHostServiceWsToken(
+	hostUrl: string,
+): Promise<string | null> {
+	await secrets.held(hostUrl)?.catch(() => {});
+	return getHostServiceWsToken(hostUrl);
 }

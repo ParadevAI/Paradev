@@ -1,5 +1,12 @@
 import type { AppRouter } from "@superset/host-service";
-import type { LayoutNode, Tab, WorkspaceState } from "@superset/panes";
+import {
+	findFirstPaneId,
+	type LayoutNode,
+	type Pane,
+	removePaneFromLayout,
+	type Tab,
+	type WorkspaceState,
+} from "@superset/panes";
 import { tagFolderScopeInputSchema } from "@superset/shared/workspace-tags";
 import type { inferRouterInputs } from "@trpc/server";
 import { z } from "zod";
@@ -7,6 +14,23 @@ import { z } from "zod";
 const persistedDateSchema = z
 	.union([z.string(), z.date()])
 	.transform((value) => (typeof value === "string" ? new Date(value) : value));
+
+export const pendingChatHandoffSchema = z.object({
+	agentId: z.string(),
+	prompt: z.string(),
+	attachments: z
+		.array(
+			z.object({
+				attachmentId: z.string(),
+				name: z.string(),
+				mimeType: z.string(),
+			}),
+		)
+		.optional(),
+	modelId: z.string().optional(),
+	modeId: z.string().optional(),
+});
+export type PendingChatHandoff = z.infer<typeof pendingChatHandoffSchema>;
 
 export const dashboardSidebarProjectSchema = z.object({
 	projectId: z.string().uuid(),
@@ -17,7 +41,16 @@ export const dashboardSidebarProjectSchema = z.object({
 	isHidden: z.boolean().default(false),
 	tabOrder: z.number().int().default(0),
 	defaultOpenInApp: z.string().nullable().default(null),
+	groupId: z.string().nullable().default(null),
 });
+
+const sidebarProjectGroupSchema = z.object({
+	id: z.string().min(1),
+	name: z.string().trim().min(1),
+	isCollapsed: z.boolean().default(false),
+});
+export type SidebarProjectGroup = z.infer<typeof sidebarProjectGroupSchema>;
+export const SIDEBAR_PROJECT_GROUP_LIMIT = 50;
 
 const paneWorkspaceStateSchema = z.custom<WorkspaceState<unknown>>();
 
@@ -62,6 +95,35 @@ const EMPTY_PANE_LAYOUT: WorkspaceState<unknown> = {
 	activeTabId: null,
 };
 
+// Before #7823 a pull-request pane stored `{ prNumber }` and borrowed its
+// repository from the workspace; that shape cannot be read by repository.
+function isPullRequestPaneWithoutRepository(pane: Pane<unknown>): boolean {
+	return (
+		pane.kind === "pull-request" &&
+		typeof (pane.data as { repoFullName?: unknown } | null)?.repoFullName !==
+			"string"
+	);
+}
+
+function withoutUnreadablePanes(tab: Tab<unknown>): Tab<unknown> | null {
+	const unreadable = Object.values(tab.panes).filter(
+		isPullRequestPaneWithoutRepository,
+	);
+	if (unreadable.length === 0) return tab;
+	let layout: LayoutNode | null = tab.layout;
+	const panes = { ...tab.panes };
+	for (const pane of unreadable) {
+		layout = layout && removePaneFromLayout(layout, pane.id);
+		delete panes[pane.id];
+	}
+	if (!layout) return null;
+	const activePaneId =
+		tab.activePaneId && panes[tab.activePaneId]
+			? tab.activePaneId
+			: findFirstPaneId(layout);
+	return { ...tab, layout, panes, activePaneId };
+}
+
 /**
  * Read-time heal for a persisted pane layout. An unparseable top-level shape
  * (missing `version`/`tabs`, or the legacy `{ panes, focusedPaneId }` layout)
@@ -78,7 +140,9 @@ export function sanitizePaneLayout(raw: unknown): WorkspaceState<unknown> {
 	}
 	const tabs = value.tabs.flatMap((tab): Tab<unknown>[] => {
 		const parsed = tabNodeSchema.safeParse(tab);
-		return parsed.success ? [parsed.data as Tab<unknown>] : [];
+		if (!parsed.success) return [];
+		const healed = withoutUnreadablePanes(parsed.data as Tab<unknown>);
+		return healed ? [healed] : [];
 	});
 	const activeTabId =
 		typeof value.activeTabId === "string" &&
@@ -96,12 +160,11 @@ const changesFilterSchema = z.discriminatedUnion("kind", [
 		kind: z.literal("range"),
 		fromHash: z.string(),
 		toHash: z.string(),
+		includeFrom: z.boolean().optional(),
 	}),
 ]);
 
 export type ChangesFilter = z.infer<typeof changesFilterSchema>;
-
-export type ChangesViewMode = "folders" | "tree";
 
 const workspaceRunStateSchema = z.enum([
 	"running",
@@ -145,7 +208,6 @@ export const workspaceLocalStateSchema = z.object({
 		// `${projectId}:${tag}` key (written by move-into-derived-folder).
 		sectionId: z.string().min(1).nullable().default(null),
 		changesFilter: changesFilterSchema.default({ kind: "all" }),
-		changesViewMode: z.enum(["folders", "tree"]).default("folders"),
 		activeTab: WORKSPACE_SIDEBAR_TAB_SCHEMA.default("changes"),
 		isHidden: z.boolean().default(false),
 		// Epoch ms when the user pinned this workspace to the sidebar's Pinned
@@ -156,6 +218,17 @@ export const workspaceLocalStateSchema = z.object({
 		suppressedPullRequestUrl: z.string().nullable().default(null),
 	}),
 	paneLayout: paneWorkspaceStateSchema,
+	rightPaneLayout: paneWorkspaceStateSchema.optional(),
+	rightSidebarOpen: z.boolean().optional(),
+	activityPanelHidden: z.boolean().optional(),
+	// TODO(2027-01-31): delete with useRestoreExpandedPaneArea / restoreExpandedPaneArea once builds that wrote it are gone.
+	rightPaneAreaExpansion: z
+		.object({
+			movedTabIds: z.array(z.string()),
+			centerActiveTabId: z.string().nullable(),
+			rightActiveTabId: z.string().nullable(),
+		})
+		.optional(),
 	viewedFiles: z.array(z.string()).default([]),
 	recentlyViewedFiles: z
 		.array(
@@ -169,9 +242,8 @@ export const workspaceLocalStateSchema = z.object({
 	workspaceRunTerminals: z
 		.record(z.string(), workspaceRunTerminalStateSchema)
 		.default({}),
-	// v1->v2 migration: terminals to recreate lazily on first workspace open
-	// (D2 in plans/20260716-v1-to-v2-auto-migration.md). Cleared after the
-	// sessions are created; panes come from useAutoAdoptBackgroundSessions.
+	// v1->v2 migration: terminals to recreate lazily on first workspace open.
+	// Cleared after the sessions are created.
 	pendingMigratedTerminals: z
 		.array(
 			z.object({
@@ -185,10 +257,16 @@ export const workspaceLocalStateSchema = z.object({
 		.default([]),
 	// Terminal presets tagged "auto-run on workspace creation" that matched
 	// this workspace's project when the create resolved. Presets live in
-	// renderer localStorage, so the host can't run them; the v2 workspace
+	// renderer localStorage, so the host can't run them; the workspace
 	// page drains this queue once on first open (see
 	// useRunWorkspaceCreationPresets) and clears it before running.
 	pendingCreationPresetIds: z.array(z.string()).default([]),
+	// A chat branched into this worktree from another one. An agent keys its
+	// sessions to a project directory, so the branch cannot be resumed here:
+	// the new chat is started with the conversation as its first message. The
+	// v2 workspace page drains this once on first open (see
+	// useRunPendingChatHandoff) and clears it before running.
+	pendingChatHandoff: pendingChatHandoffSchema.nullable().default(null),
 });
 
 // Defaults for fields heal can synthesize. Identity fields (workspaceId,
@@ -198,7 +276,6 @@ const SIDEBAR_STATE_DEFAULTS = {
 	tabOrder: 0,
 	sectionId: null,
 	changesFilter: { kind: "all" },
-	changesViewMode: "folders",
 	activeTab: "changes",
 	isHidden: false,
 	pinnedAt: null,
@@ -222,6 +299,7 @@ const WORKSPACE_LOCAL_STATE_OPTIONAL_DEFAULTS = {
 		v1PaneId: string | null;
 	}>,
 	pendingCreationPresetIds: [] as string[],
+	pendingChatHandoff: null as PendingChatHandoff | null,
 };
 
 /**
@@ -250,7 +328,7 @@ export const dashboardSidebarSectionSchema = z.object({
 	tag: z.string().nullable().default(null),
 });
 
-const v2ExecutionModeSchema = z.enum([
+const executionModeSchema = z.enum([
 	"split-pane",
 	"new-tab",
 	"new-tab-split-pane",
@@ -259,7 +337,7 @@ const v2ExecutionModeSchema = z.enum([
 
 // projectIds uses plain z.string() (not uuid) because v1 accepts arbitrary
 // string IDs and the migration copies them verbatim.
-export const v2TerminalPresetSchema = z.object({
+export const terminalPresetSchema = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
 	description: z.string().optional(),
@@ -270,7 +348,7 @@ export const v2TerminalPresetSchema = z.object({
 	useAsWorkspaceRun: z.boolean().optional(),
 	applyOnWorkspaceCreated: z.boolean().optional(),
 	applyOnNewTab: z.boolean().optional(),
-	executionMode: v2ExecutionModeSchema.default("new-tab"),
+	executionMode: executionModeSchema.default("new-tab"),
 	tabOrder: z.number().int().default(0),
 	createdAt: persistedDateSchema,
 	// When set, the preset is live-linked to a host-service agent config id.
@@ -284,17 +362,16 @@ export type DashboardSidebarProjectRow = z.infer<
 	typeof dashboardSidebarProjectSchema
 >;
 export type WorkspaceLocalStateRow = z.infer<typeof workspaceLocalStateSchema>;
-export type WorkspaceRunState = z.infer<typeof workspaceRunStateSchema>;
 export type WorkspaceRunTerminalState = z.infer<
 	typeof workspaceRunTerminalStateSchema
 >;
 export type DashboardSidebarSectionRow = z.infer<
 	typeof dashboardSidebarSectionSchema
 >;
-export type V2TerminalPresetRow = z.infer<typeof v2TerminalPresetSchema>;
+export type TerminalPresetRow = z.infer<typeof terminalPresetSchema>;
 
 /**
- * Singleton row of v2 user-scoped preferences.
+ * Singleton row of user-scoped preferences.
  *
  * fileLinks / urlLinks / sidebarFileLinks map click tiers
  * (plain, ⇧, ⌘, ⌘⇧) to an action:
@@ -302,6 +379,7 @@ export type V2TerminalPresetRow = z.infer<typeof v2TerminalPresetSchema>;
  *   - "pane"      → open in current tab/pane (file viewer, in-app browser)
  *   - "newTab"    → open in a new tab/pane
  *   - "external"  → open in the external app (editor / system browser)
+ *   - "rightPane" → open URLs in the right pane area (falls back to "pane")
  *
  * Surfaces:
  *   - fileLinks / urlLinks: links embedded in terminal output and markdown.
@@ -315,7 +393,7 @@ export type V2TerminalPresetRow = z.infer<typeof v2TerminalPresetSchema>;
  *
  * Resolution and labels live in src/renderer/lib/clickPolicy.
  */
-const linkActionSchema = z.enum(["pane", "newTab", "external"]);
+const linkActionSchema = z.enum(["pane", "newTab", "external", "rightPane"]);
 
 export type LinkAction = z.infer<typeof linkActionSchema>;
 
@@ -408,6 +486,10 @@ function isCompleteLinkTierMap(
 	);
 }
 
+const changesViewModeSchema = z.enum(["folders", "tree"]);
+
+export type ChangesViewMode = z.infer<typeof changesViewModeSchema>;
+
 const sidebarProjectSortModeSchema = z.enum(["manual", "active", "created"]);
 
 export type SidebarProjectSortMode = z.infer<
@@ -421,23 +503,40 @@ export type SidebarProjectSortMode = z.infer<
 const persistedSidebarProjectSortModeSchema =
 	sidebarProjectSortModeSchema.catch("manual");
 
-export const v2UserPreferencesSchema = z.object({
+const sidebarProjectHostFilterSchema = z.enum(["all", "local", "cloud"]);
+
+export type SidebarProjectHostFilter = z.infer<
+	typeof sidebarProjectHostFilterSchema
+>;
+
+const persistedSidebarProjectHostFilterSchema =
+	sidebarProjectHostFilterSchema.catch("all");
+
+export const userPreferencesSchema = z.object({
 	id: z.literal("preferences"),
 	fileLinks: linkTierMapSchema.default(DEFAULT_LINK_TIER_MAP),
 	urlLinks: linkTierMapSchema.default(DEFAULT_URL_LINKS),
 	sidebarFileLinks: linkTierMapSchema.default(DEFAULT_SIDEBAR_FILE_LINKS),
 	folderLinks: folderTierMapSchema.default(DEFAULT_FOLDER_LINKS),
 	portOpenAction: linkActionSchema.default(DEFAULT_PORT_OPEN_ACTION),
+	pageLinks: linkTierMapSchema.default(DEFAULT_URL_LINKS),
 	terminalPresetsInitialized: z.boolean().default(false),
 	rightSidebarOpen: z.boolean().default(true),
 	rightSidebarTab: z.enum(["changes", "files"]).default("changes"),
 	rightSidebarWidth: z.number().default(340),
+	rightPaneAreaWidth: z.number().optional(),
+	changesFileListWidth: z.number().optional(),
+	changesFileListOpen: z.boolean().default(true),
 	deleteLocalBranch: z.boolean().default(false),
-	showPresetsBar: z.boolean().default(true),
+	showPresetsBar: z.boolean().default(false),
+	changesViewMode: changesViewModeSchema.default("folders"),
 	// Ordering of the dashboard sidebar's Projects list; manual = drag order.
 	sidebarProjectSortMode: persistedSidebarProjectSortModeSchema,
+	// Which workspaces the Projects list shows: every row, only the ones on
+	// a device, or only cloud sandboxes.
+	sidebarProjectHostFilter: persistedSidebarProjectHostFilterSchema,
 	// Built-in (synthetic, app-shipped) presets the user hid from the preset
-	// bar. Synthetic presets have no v2TerminalPresets row, so visibility can't
+	// bar. Synthetic presets have no terminalPresets row, so visibility can't
 	// live on the row's pinnedToBar like user presets. Pruned against
 	// KNOWN_BUILTIN_PRESET_IDS at heal time so retired ids can't persist.
 	hiddenBuiltinPresetIds: z.array(z.string()).default([]),
@@ -446,6 +545,7 @@ export const v2UserPreferencesSchema = z.object({
 	// grouping without untagging anyone). Bounded by tags a user has ever
 	// hidden; entries for tags no longer in use are harmless and cheap.
 	hiddenTagFolders: z.record(z.string(), z.array(z.string())).default({}),
+	sidebarProjectGroups: z.array(sidebarProjectGroupSchema).default([]),
 });
 
 // The fixed set of built-in preset ids. Consumers derive their id constants
@@ -455,27 +555,32 @@ export const KNOWN_BUILTIN_PRESET_IDS = ["superset-cli"] as const;
 
 export const MAX_FAVORITE_PAGE_IDS = 200;
 
-export type V2UserPreferencesRow = z.infer<typeof v2UserPreferencesSchema>;
+export type UserPreferencesRow = z.infer<typeof userPreferencesSchema>;
 
 export const V2_USER_PREFERENCES_ID = "preferences" as const;
 
-export const DEFAULT_V2_USER_PREFERENCES: V2UserPreferencesRow = {
+export const DEFAULT_V2_USER_PREFERENCES: UserPreferencesRow = {
 	id: V2_USER_PREFERENCES_ID,
 	fileLinks: DEFAULT_LINK_TIER_MAP,
 	urlLinks: DEFAULT_URL_LINKS,
 	sidebarFileLinks: DEFAULT_SIDEBAR_FILE_LINKS,
 	folderLinks: DEFAULT_FOLDER_LINKS,
 	portOpenAction: DEFAULT_PORT_OPEN_ACTION,
+	pageLinks: DEFAULT_URL_LINKS,
 	terminalPresetsInitialized: false,
 	rightSidebarOpen: true,
 	rightSidebarTab: "changes",
 	rightSidebarWidth: 340,
+	changesFileListOpen: true,
 	deleteLocalBranch: false,
-	showPresetsBar: true,
+	showPresetsBar: false,
+	changesViewMode: "folders",
 	sidebarProjectSortMode: "manual",
+	sidebarProjectHostFilter: "all",
 	hiddenBuiltinPresetIds: [],
 	favoritePageIds: [],
 	hiddenTagFolders: {},
+	sidebarProjectGroups: [],
 };
 
 /**
@@ -497,6 +602,10 @@ export function healWorkspaceLocalState(raw: unknown): WorkspaceLocalStateRow {
 		// undefined node. Passed through untouched before, which white-screened
 		// the workspace view on a corrupt layout.
 		paneLayout: sanitizePaneLayout(r.paneLayout),
+		rightPaneLayout:
+			r.rightPaneLayout === undefined
+				? undefined
+				: sanitizePaneLayout(r.rightPaneLayout),
 		viewedFiles:
 			r.viewedFiles ?? WORKSPACE_LOCAL_STATE_OPTIONAL_DEFAULTS.viewedFiles,
 		recentlyViewedFiles:
@@ -511,6 +620,9 @@ export function healWorkspaceLocalState(raw: unknown): WorkspaceLocalStateRow {
 		pendingCreationPresetIds:
 			r.pendingCreationPresetIds ??
 			WORKSPACE_LOCAL_STATE_OPTIONAL_DEFAULTS.pendingCreationPresetIds,
+		pendingChatHandoff:
+			r.pendingChatHandoff ??
+			WORKSPACE_LOCAL_STATE_OPTIONAL_DEFAULTS.pendingChatHandoff,
 		sidebarState: {
 			...SIDEBAR_STATE_DEFAULTS,
 			...sidebar,
@@ -522,16 +634,16 @@ export function healWorkspaceLocalState(raw: unknown): WorkspaceLocalStateRow {
 }
 
 /**
- * Heal a stored v2 user-preferences row against current defaults. Used by the
+ * Heal a stored user-preferences row against current defaults. Used by the
  * localStorage collection's read-time parser so rows persisted before a field
  * was added (top-level or nested in a LinkTierMap) don't surface as undefined
  * to consumers. Per-tier defaults vary by map, so we deep-merge each tier map
  * against its own default rather than relying on a single Zod default.
  */
-export function healV2UserPreferences(raw: unknown): V2UserPreferencesRow {
+export function healUserPreferences(raw: unknown): UserPreferencesRow {
 	const r = (
 		raw && typeof raw === "object" ? raw : {}
-	) as Partial<V2UserPreferencesRow>;
+	) as Partial<UserPreferencesRow>;
 	const sidebarFileLinks = r.sidebarFileLinks
 		? {
 				...DEFAULT_V2_USER_PREFERENCES.sidebarFileLinks,
@@ -558,12 +670,16 @@ export function healV2UserPreferences(raw: unknown): V2UserPreferencesRow {
 		sidebarFileLinks: shouldMigrateLegacySidebarFileLinks
 			? DEFAULT_V2_USER_PREFERENCES.sidebarFileLinks
 			: sidebarFileLinks,
+		pageLinks: { ...DEFAULT_V2_USER_PREFERENCES.pageLinks, ...r.pageLinks },
 		folderLinks: {
 			...DEFAULT_V2_USER_PREFERENCES.folderLinks,
 			...r.folderLinks,
 		},
 		sidebarProjectSortMode: persistedSidebarProjectSortModeSchema.parse(
 			r.sidebarProjectSortMode,
+		),
+		sidebarProjectHostFilter: persistedSidebarProjectHostFilterSchema.parse(
+			r.sidebarProjectHostFilter,
 		),
 		// Prune retired/stray built-in ids so the array stays bounded.
 		hiddenBuiltinPresetIds: (Array.isArray(r.hiddenBuiltinPresetIds)

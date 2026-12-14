@@ -4,7 +4,7 @@ import type {
 	ContentState,
 	SaveResult,
 	SharedFileDocument,
-} from "renderer/routes/_authenticated/_dashboard/v2-workspace/$workspaceId/state/fileDocumentStore";
+} from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/state/fileDocumentStore";
 
 interface UseSkillDocumentParams {
 	name: string;
@@ -119,6 +119,7 @@ export function useSkillDocument({ name }: UseSkillDocumentParams) {
 			setLocal({ name, draft: null, saveError: null });
 			await utils.plugins.getSkillContent.invalidate({ name });
 		},
+		compareWithDisk: async () => {},
 		loadUnlimited: async () => {},
 		resolveConflict: async () => {},
 		clearSaveError,

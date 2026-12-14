@@ -2,7 +2,7 @@
  * Agents that can appear in usage history/analytics. Quota accounts exist
  * only for agents listed by QuotaCapableAgent; the rest surface transcript-derived token
  * history. Agents whose CLIs record no usable local usage data (gemini, amp,
- * kimi, vibe, kiro, droid, hermes, mastracode) are intentionally absent.
+ * kimi, vibe, kiro, droid, mastracode) are intentionally absent.
  */
 export type UsageAgent =
 	| "claude"
@@ -14,10 +14,20 @@ export type UsageAgent =
 	| "copilot"
 	| "pi"
 	| "omp"
-	| "fx";
+	| "fx"
+	| "muse"
+	| "devin"
+	| "hermes";
 
-/** The subset of agents with quota accounts and switchable logins. */
-export type QuotaCapableAgent = "claude" | "codex" | "grok" | "agy";
+/** The subset of agents with quota accounts. Claude and Codex logins are
+ * also switchable; OpenCode's are the Anthropic/OpenAI subscriptions it is
+ * signed into, read-only. */
+export type QuotaCapableAgent =
+	| "claude"
+	| "codex"
+	| "grok"
+	| "agy"
+	| "opencode";
 
 /** How the provider bills work launched from this login: a subscription
  * plan with quota windows, or pay-per-token API billing (Anthropic Console,
@@ -31,6 +41,8 @@ export type ModelProvider =
 	| "openai"
 	| "google"
 	| "xai"
+	| "meta"
+	| "cognition"
 	| "cursor"
 	| "github"
 	| "other";
@@ -69,8 +81,10 @@ export interface UsageAccount {
 	/** Stable key for the credential source (config path or keychain item),
 	 * used to dedupe and as a React key. */
 	accountKey: string;
+	quotaIdentity?: string | null;
 	/** Where the credential was found, for display ("~/.claude", "keychain"). */
 	sourceLabel: string;
+	label?: string | null;
 	email: string | null;
 	plan: string | null;
 	status: UsageAccountStatus;

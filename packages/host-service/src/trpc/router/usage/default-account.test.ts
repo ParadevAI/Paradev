@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import {
 	existsSync,
+	lstatSync,
 	mkdirSync,
 	mkdtempSync,
 	readFileSync,
 	rmSync,
+	symlinkSync,
+	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -72,6 +75,21 @@ describe("host-wide default account pointers", () => {
 		).toBe(selected);
 	});
 
+	it("writes through a symlinked pointer instead of replacing it", () => {
+		const dotfiles = mkdtempSync(join(tmpdir(), "superset-pointer-dotfiles-"));
+		const real = join(dotfiles, "default-claude-config-dir");
+		writeFileSync(real, "");
+		const stateDir = join(home, "state");
+		mkdirSync(stateDir, { recursive: true });
+		const pointerPath = join(stateDir, "default-claude-config-dir");
+		symlinkSync(real, pointerPath);
+
+		syncDefaultAccountPointer("claude", "/Users/kietho/.claude-work");
+
+		expect(lstatSync(pointerPath).isSymbolicLink()).toBe(true);
+		expect(readFileSync(real, "utf8")).toBe("/Users/kietho/.claude-work");
+	});
+
 	it("treats an existing empty pointer as an explicit system-default choice", () => {
 		const selected = "/Users/kietho/.claude-work";
 		const db = mockDb(selected);
@@ -131,6 +149,23 @@ describe("host-wide default account pointers", () => {
 			SUPERSET_AMBIENT_CODEX_HOME: customDefault,
 			CODEX_HOME: customDefault,
 			SUPERSET_DEFAULT_CODEX_HOME: customDefault,
+		});
+	});
+
+	it("preserves the user's exact Claude config dir beside an injected profile", () => {
+		const customDefault = `${join(home, "custom-claude")}/`;
+		const selected = join(home, ".claude-work");
+		mkdirSync(selected);
+		syncDefaultAccountPointer("claude", selected);
+
+		expect(
+			resolveDefaultAccountEnv(mockDb(undefined), "claude", {
+				CLAUDE_CONFIG_DIR: customDefault,
+			}),
+		).toEqual({
+			SUPERSET_AMBIENT_CLAUDE_CONFIG_DIR: customDefault,
+			CLAUDE_CONFIG_DIR: selected,
+			SUPERSET_DEFAULT_CLAUDE_CONFIG_DIR: selected,
 		});
 	});
 });

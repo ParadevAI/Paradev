@@ -1,24 +1,32 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { getI18nInstance } from "@superset/i18n/server";
+import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
+import { formatStarCount, githubRepoSlug } from "@superset/shared/github-stars";
 import { Button } from "@superset/ui/button";
-import type { Metadata } from "next";
-import { GridCross } from "@/app/[lang]/blog/components/GridCross";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
-import { initServerI18n } from "@/app/i18n-server";
-import { formatStarCount, getGitHubRepoSlug } from "@/lib/github";
-import { StarChartSection } from "./components/StarChartSection";
-import { getStarHistory } from "./utils/getStarHistory";
 import {
 	aggregateToWeekly,
 	computePaceStats,
 	computePeriodDeltas,
 	formatUTCDate,
-} from "./utils/starPace";
+	StarChart,
+} from "@superset/ui/star-chart";
+import type { Metadata } from "next";
+import { connection } from "next/server";
+import { GridCross } from "@/app/[lang]/blog/components/GridCross";
+import { TrackedLink } from "@/app/[lang]/components/TrackedLink";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
+import { initServerI18n } from "@/app/i18n-server";
+import { getStarHistory } from "./utils/getStarHistory";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const lang = await initServerI18n();
+	const i18n = getI18nInstance(lang);
 	const title = i18n._(
 		msg({
 			message: "Star History",
@@ -28,38 +36,45 @@ export async function generateMetadata(): Promise<Metadata> {
 		...msg({
 			message: "See how {companyName}'s GitHub stars have grown over time.",
 		}),
-		values: { companyName: COMPANY.NAME },
+		values: { companyName: BRAND.NAME },
 	});
 	return {
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/starchart"),
-		openGraph: {
-			title: `${title} | ${COMPANY.NAME}`,
+		openGraph: pageOpenGraph({
+			title: `${title} | ${BRAND.NAME}`,
 			description,
 			url: localeUrl(lang, "/starchart"),
-			images: ["/opengraph-image"],
-		},
+			images: ["/og-image.png"],
+		}),
 		twitter: {
 			card: "summary_large_image",
-			title: `${title} | ${COMPANY.NAME}`,
+			title: `${title} | ${BRAND.NAME}`,
 			description,
-			images: ["/opengraph-image"],
+			images: ["/og-image.png"],
 		},
 	};
 }
 
-function formatWeekDate(date: string): string {
-	return formatUTCDate(new Date(date).getTime(), {
-		month: "short",
-		day: "numeric",
-	});
+function formatWeekDate(date: string, locale: string): string {
+	return formatUTCDate(
+		new Date(date).getTime(),
+		{
+			month: "short",
+			day: "numeric",
+		},
+		locale,
+	);
 }
 
+export const instant = false;
+
 export default async function StarChartPage() {
+	await connection();
 	await initServerI18n();
 
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const history = await getStarHistory();
 	const points = history?.points ?? [];
 	const totalStars = history?.totalStars ?? null;
@@ -67,11 +82,11 @@ export default async function StarChartPage() {
 	// the chart below is currently showing.
 	const deltas = computePeriodDeltas(aggregateToWeekly(points));
 	const pace = computePaceStats(deltas);
-	const repoSlug = getGitHubRepoSlug();
+	const repoSlug = githubRepoSlug();
 	const starCount = totalStars !== null ? formatStarCount(totalStars) : "";
 
 	const weekOf = (date: string) => {
-		const week = formatWeekDate(date);
+		const week = formatWeekDate(date, i18n.locale);
 		return t({ message: `week of ${week}` });
 	};
 
@@ -157,13 +172,15 @@ export default async function StarChartPage() {
 					)}
 
 					<Button asChild size="sm" className="mt-6">
-						<a
+						<TrackedLink
 							href={COMPANY.GITHUB_URL}
+							event="github_clicked"
+							properties={{ source: "starchart" }}
 							target="_blank"
 							rel="noopener noreferrer"
 						>
 							<Trans>Star on GitHub</Trans>
-						</a>
+						</TrackedLink>
 					</Button>
 
 					<GridCross className="bottom-0 left-0" />
@@ -174,7 +191,7 @@ export default async function StarChartPage() {
 			{/* Content */}
 			<div className="relative max-w-5xl mx-auto px-6 py-12 md:py-16">
 				{points.length > 1 ? (
-					<StarChartSection points={points} />
+					<StarChart points={points} />
 				) : (
 					<div className="rounded-lg border border-dashed border-border p-12 text-center text-muted-foreground">
 						<Trans>

@@ -1,6 +1,11 @@
+import {
+	pageReportReasonValues,
+	pageReportStatusValues,
+	pageShareRoleEnum,
+} from "@superset/db/schema";
 import { z } from "zod";
 
-export const OFFERED_VISIBILITIES = ["just_me", "org"] as const;
+export const OFFERED_VISIBILITIES = ["just_me", "org", "everyone"] as const;
 
 /**
  * Field-level schemas shared by this router's inputs and by the MCP tool
@@ -58,22 +63,6 @@ export const WORKSPACE_LINK_MESSAGE = {
 };
 
 /**
- * A publish with no anchor mints a page no workspace lists and no later publish
- * can find — including the id needed to pass `pageId`.
- */
-export const isAnchoredPublish = (value: {
-	pageId?: string | undefined;
-	workspaceId?: string | undefined;
-	entryPath?: string | undefined;
-}) => Boolean(value.pageId) || Boolean(value.workspaceId && value.entryPath);
-
-export const ANCHOR_MESSAGE = {
-	message:
-		"A publish must name where it lives: pass workspaceId and entryPath, or pageId to add a version to an existing page",
-	path: ["workspaceId"],
-};
-
-/**
  * Strict on purpose. Zod strips unknown keys by default, so a newer client
  * against an older server has its extra fields silently discarded — a CLI
  * that uploaded assets and sent them here would get a successful publish
@@ -82,8 +71,7 @@ export const ANCHOR_MESSAGE = {
  */
 export const publishPageSchema = publishPageFieldsSchema
 	.strict()
-	.refine(hasCompleteWorkspaceLink, WORKSPACE_LINK_MESSAGE)
-	.refine(isAnchoredPublish, ANCHOR_MESSAGE);
+	.refine(hasCompleteWorkspaceLink, WORKSPACE_LINK_MESSAGE);
 
 export type PublishPageInput = z.infer<typeof publishPageSchema>;
 
@@ -105,9 +93,91 @@ export const createPageSchema = z
 
 export type CreatePageInput = z.infer<typeof createPageSchema>;
 
-export const listPagesSchema = z
+export const PAGE_LIST_DEFAULT_LIMIT = 50;
+export const PAGE_LIST_MAX_LIMIT = 200;
+
+/**
+ * `MAX_FAVORITE_PAGE_IDS` on the desktop, which is where the only unbounded
+ * caller comes from: pins live in renderer storage, so the pinned tab asks for
+ * them by id rather than by a column the server could filter on.
+ */
+export const PAGE_LIST_MAX_IDS = 200;
+
+/**
+ * A project is a set of workspaces only the client can name: workspace rows
+ * live on each host. The list is narrowed to the ones that have pages before
+ * it is sent, so this bounds a request and not a project's size.
+ */
+export const PAGE_LIST_MAX_WORKSPACE_IDS = 200;
+
+export const PAGE_LIST_SCOPES = ["all", "team", "mine", "shared"] as const;
+
+export type PageListScope = (typeof PAGE_LIST_SCOPES)[number];
+
+/**
+ * An empty search is the cleared search box, not a request for pages whose
+ * title contains "". Normalising here rather than at each caller keeps a
+ * client from having to strip the key to get the unfiltered list back.
+ */
+const searchField = z
+	.string()
+	.max(200)
+	.transform((value) => value.trim())
+	.transform((value) => (value.length === 0 ? undefined : value))
+	.optional();
+
+const pageListFilterFields = {
+	workspaceId: pageFields.workspaceId.optional(),
+	workspaceIds: z
+		.array(pageFields.workspaceId)
+		.max(PAGE_LIST_MAX_WORKSPACE_IDS)
+		.optional(),
+	search: searchField,
+	scope: z.enum(PAGE_LIST_SCOPES).default("all"),
+	authorId: z.string().uuid().optional(),
+	ids: z.array(pageFields.id).max(PAGE_LIST_MAX_IDS).optional(),
+	archived: z.boolean().optional(),
+} as const;
+
+/**
+ * `page.list`'s input before pagination. Released desktop, mobile and CLI
+ * builds still call it and expect every page back as a bare array.
+ */
+export const legacyListPagesSchema = z
 	.object({ workspaceId: pageFields.workspaceId.optional() })
 	.optional();
+
+export const listPagesSchema = z
+	.object({
+		...pageListFilterFields,
+		cursor: z.string().max(256).optional(),
+		limit: z
+			.number()
+			.int()
+			.min(1)
+			.max(PAGE_LIST_MAX_LIMIT)
+			.default(PAGE_LIST_DEFAULT_LIMIT),
+	})
+	.optional();
+
+/**
+ * The tab counts. They are a separate query because they are counts over the
+ * whole filtered set, which a paginated list can no longer derive from what it
+ * has loaded.
+ */
+export const pageCountsSchema = z
+	.object({
+		workspaceId: pageListFilterFields.workspaceId,
+		workspaceIds: pageListFilterFields.workspaceIds,
+		search: pageListFilterFields.search,
+		authorId: pageListFilterFields.authorId,
+		pinnedIds: pageListFilterFields.ids,
+		archived: pageListFilterFields.archived,
+	})
+	.optional();
+
+export type ListPagesInput = z.infer<typeof listPagesSchema>;
+export type PageCountsInput = z.infer<typeof pageCountsSchema>;
 
 const pageRefFieldsSchema = z.object({
 	id: pageFields.id.optional(),
@@ -135,12 +205,54 @@ export const setPageVisibilitySchema = z.object({
 	visibility: pageFields.visibility,
 });
 
+export const setPageOrganizationRoleSchema = z.object({
+	id: pageFields.id,
+	role: pageShareRoleEnum,
+});
+
 export const setSharedVersionSchema = z.object({
 	id: pageFields.id,
 	version: pageFields.version.nullable(),
 });
 
-export const deletePageSchema = z.object({ id: pageFields.id });
+export const setPageArchivedSchema = z.object({
+	id: pageFields.id,
+	archived: z.boolean(),
+});
+
+export const deletePageSchema = z.object({
+	id: pageFields.id,
+	onlyIfEmpty: z.boolean().optional(),
+});
+
+export const duplicatePageSchema = z.object({
+	id: pageFields.id,
+	title: pageFields.title.optional(),
+});
+
+export const reportPageSchema = z.object({
+	slug: pageFields.slug,
+	reason: z.enum(pageReportReasonValues),
+	details: z.string().max(4000).optional(),
+	reporterEmail: z.string().email().max(320).optional(),
+});
+
+export const listPageReportsSchema = z.object({
+	status: z.enum(pageReportStatusValues).optional(),
+	limit: z.number().int().positive().max(200).default(50),
+	cursor: z.string().datetime().optional(),
+});
+
+export const reviewPageReportSchema = z.object({
+	id: pageFields.id,
+	status: z.enum(["upheld", "dismissed"]),
+	note: z.string().max(2000).optional(),
+});
+
+export const takedownPageSchema = z.object({
+	id: pageFields.id,
+	note: z.string().max(2000).optional(),
+});
 
 export const pullPageSchema = pageRefFieldsSchema
 	.extend({ version: pageFields.version.optional() })
@@ -152,3 +264,21 @@ export const setPageWatchSchema = z.object({
 });
 
 export const clearPageWatchSchema = z.object({ id: pageFields.id });
+
+export const publicPageSchema = z.object({
+	slug: pageFields.slug,
+	download: z.boolean().optional(),
+});
+
+export const pagePreviewSchema = z.object({ slug: pageFields.slug });
+
+export const updatePageSchema = z
+	.object({
+		id: pageFields.id,
+		title: pageFields.title.optional(),
+		description: pageFields.description.nullable().optional(),
+	})
+	.refine(
+		(value) => value.title !== undefined || value.description !== undefined,
+		{ message: "Provide a title or a description to change" },
+	);

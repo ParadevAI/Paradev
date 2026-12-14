@@ -2,52 +2,15 @@ import { execFile } from "node:child_process";
 import os from "node:os";
 import { promisify } from "node:util";
 import pidtree from "pidtree";
+import {
+	EXEC_TIMEOUT_MS,
+	lsofCommand,
+	psCommand,
+	runTolerant,
+} from "./exec.ts";
 import { getListeningPortsLinuxProcfs } from "./procfs.ts";
 
 const execFileAsync = promisify(execFile);
-
-/**
- * Run execFile and tolerate a plain non-zero exit by returning its stdout.
- * lsof exits 1 when no PIDs match the filter — a legitimate "empty" result.
- * Aborts, timeouts, and signal-kills are NOT tolerated: partial stdout from a
- * killed child is not a trustworthy snapshot, so rethrow and let the caller's
- * outer catch turn it into `[]`.
- */
-async function runTolerant(
-	file: string,
-	args: string[],
-	options: { maxBuffer: number; timeout: number; signal?: AbortSignal },
-): Promise<string> {
-	try {
-		const { stdout } = await execFileAsync(file, args, options);
-		return stdout;
-	} catch (err) {
-		if (err && typeof err === "object") {
-			const execErr = err as {
-				stdout?: string | Buffer;
-				code?: unknown;
-				killed?: boolean;
-				signal?: unknown;
-				name?: string;
-			};
-			if (
-				execErr.name === "AbortError" ||
-				execErr.code === "ABORT_ERR" ||
-				execErr.killed ||
-				execErr.signal
-			) {
-				throw err;
-			}
-			if ("stdout" in execErr) {
-				return String(execErr.stdout ?? "");
-			}
-		}
-		throw err;
-	}
-}
-
-/** Timeout for shell commands to prevent hanging (ms) */
-const EXEC_TIMEOUT_MS = 5000;
 
 export interface PortInfo {
 	port: number;
@@ -56,23 +19,60 @@ export interface PortInfo {
 	processName: string;
 }
 
+export interface ProcessTableEntry {
+	pid: number;
+	ppid: number;
+}
+
+/**
+ * One system-wide process-table read. Each read spawns a full `ps` (or
+ * `wmic` through pidtree on Windows), so a scan reads the table once and
+ * derives everything (session trees, detached-process attribution) from that
+ * single snapshot.
+ *
+ * Throws when the table can't be read, so callers can keep previous state
+ * instead of treating every session as exited.
+ */
+export async function readProcessTable(): Promise<ProcessTableEntry[]> {
+	if (os.platform() !== "win32") return readProcessTablePs();
+	const table = await pidtree(-1, { advanced: true });
+	return table.map(({ pid, ppid }) => ({ pid, ppid }));
+}
+
+async function readProcessTablePs(): Promise<ProcessTableEntry[]> {
+	const { stdout } = await execFileAsync(
+		psCommand(),
+		["-A", "-o", "pid=,ppid="],
+		{
+			maxBuffer: 10 * 1024 * 1024,
+			timeout: EXEC_TIMEOUT_MS,
+		},
+	);
+	return parseProcessTable(stdout);
+}
+
+export function parseProcessTable(output: string): ProcessTableEntry[] {
+	const table: ProcessTableEntry[] = [];
+	for (const line of output.split("\n")) {
+		const match = line.match(/^\s*(\d+)\s+(\d+)\s*$/);
+		if (match?.[1] && match[2]) {
+			table.push({ pid: Number(match[1]), ppid: Number(match[2]) });
+		}
+	}
+	return table;
+}
+
 /**
  * Get the process tree (root + descendants) for each of the given root PIDs
- * using a single system-wide process-table read. pidtree spawns a full
- * `ps`/`wmic` per invocation, so calling it once per session made scan cost
- * scale linearly with session count.
- *
- * Roots that are no longer running are absent from the returned map. Throws
- * when the process table itself can't be read, so callers can keep previous
- * state instead of treating every session as exited.
+ * from a process-table snapshot. Roots that are not in the table are absent
+ * from the returned map.
  */
-export async function getProcessTreesForPids(
+export function buildProcessTrees(
+	table: ProcessTableEntry[],
 	rootPids: number[],
-): Promise<Map<number, number[]>> {
+): Map<number, number[]> {
 	const trees = new Map<number, number[]>();
 	if (rootPids.length === 0) return trees;
-
-	const table = await pidtree(-1, { advanced: true });
 
 	const childrenByPpid = new Map<number, number[]>();
 	const alivePids = new Set<number>();
@@ -103,6 +103,16 @@ export async function getProcessTreesForPids(
 }
 
 /**
+ * Convenience wrapper: one table read, then trees for the given roots.
+ */
+export async function getProcessTreesForPids(
+	rootPids: number[],
+): Promise<Map<number, number[]>> {
+	if (rootPids.length === 0) return new Map();
+	return buildProcessTrees(await readProcessTable(), rootPids);
+}
+
+/**
  * Get listening TCP ports for a set of PIDs
  * Cross-platform implementation using lsof (macOS/Linux) or netstat (Windows)
  */
@@ -127,16 +137,19 @@ export async function getListeningPortsForPids(
 	return [];
 }
 
-/**
- * macOS/Linux implementation using lsof
- */
+export function getSystemListeningPorts(
+	signal?: AbortSignal,
+): Promise<PortInfo[] | null> {
+	if (os.platform() !== "darwin") return Promise.resolve(null);
+	return getListeningPortsLsof(null, signal);
+}
+
 async function getListeningPortsLsof(
-	pids: number[],
+	pids: number[] | null,
 	signal?: AbortSignal,
 ): Promise<PortInfo[]> {
 	try {
-		const pidArg = pids.join(",");
-		const pidSet = new Set(pids);
+		const pidSet = pids ? new Set(pids) : null;
 		// -a: AND the selectors — without it lsof ORs -p with -iTCP and
 		//     walks every process on the machine, only to be filtered below
 		// -p: filter by PIDs
@@ -145,9 +158,20 @@ async function getListeningPortsLsof(
 		// -P: don't convert port numbers to names
 		// -n: don't resolve hostnames
 		const output = await runTolerant(
-			"lsof",
-			["-a", "-p", pidArg, "-iTCP", "-sTCP:LISTEN", "-P", "-n"],
-			{ maxBuffer: 10 * 1024 * 1024, timeout: EXEC_TIMEOUT_MS, signal },
+			lsofCommand(),
+			[
+				...(pids ? ["-a", "-p", pids.join(",")] : []),
+				"-iTCP",
+				"-sTCP:LISTEN",
+				"-P",
+				"-n",
+			],
+			{
+				maxBuffer: 10 * 1024 * 1024,
+				timeout: EXEC_TIMEOUT_MS,
+				signal,
+				allowPartialOutput: pids !== null,
+			},
 		);
 
 		if (!output.trim()) return [];
@@ -177,7 +201,7 @@ async function getListeningPortsLsof(
 
 			// Defense in depth: -a should guarantee only requested PIDs appear,
 			// but a stray line must never attribute another process's port to a session
-			if (!pidSet.has(pid)) continue;
+			if (pidSet && !pidSet.has(pid)) continue;
 
 			// Parse address:port from NAME column
 			// Formats: *:3000, 127.0.0.1:3000, [::1]:3000, [::]:3000
@@ -201,8 +225,20 @@ async function getListeningPortsLsof(
 		}
 
 		return ports;
-	} catch {
-		return [];
+	} catch (error) {
+		if (pids) return [];
+		signal?.throwIfAborted();
+		const failure = error as NodeJS.ErrnoException & {
+			signal?: string;
+			killed?: boolean;
+		};
+		throw new Error("Could not inspect listening TCP sockets", {
+			cause: {
+				code: failure?.code,
+				signal: failure?.signal,
+				killed: failure?.killed,
+			},
+		});
 	}
 }
 

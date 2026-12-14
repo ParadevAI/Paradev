@@ -3,13 +3,17 @@ import { statfsSync } from "node:fs";
 import { msg } from "@lingui/core/macro";
 import * as Sentry from "@sentry/electron/main";
 import { i18n } from "@superset/i18n";
-import { app, dialog } from "electron";
+import { app, dialog, autoUpdater as nativeUpdater } from "electron";
 import log from "electron-log/main";
 import { autoUpdater, type UpdateCheckResult } from "electron-updater";
 import { env } from "main/env.main";
 import { setSkipQuitConfirmation } from "main/index";
 import { appState } from "main/lib/app-state";
-import { isEnvironmentUpdateError } from "main/lib/update-error-classification";
+import { supersedeStagedUpdate } from "main/lib/supersede-staged-update";
+import {
+	isEnvironmentUpdateError,
+	isUpstreamServerError,
+} from "main/lib/update-error-classification";
 import { redactUpdateError } from "main/lib/update-error-redaction";
 import { gte, prerelease } from "semver";
 import {
@@ -25,7 +29,19 @@ import { PLATFORM } from "shared/constants";
 // failed Squirrel install) gets retried indefinitely until the user
 // manually reinstalls. Reach into the protected helper to clear it.
 interface AppUpdaterInternals {
-	downloadedUpdateHelper: { clear(): Promise<void> } | null;
+	downloadedUpdateHelper: {
+		clear(): Promise<void>;
+		file: string | null;
+	} | null;
+}
+
+// Squirrel.Mac keeps its own staged copy. Elsewhere the installer is the cached
+// file, which electron-updater deletes when a replacement download starts.
+function isStagedInstallerIntact(): boolean {
+	if (PLATFORM.IS_MAC) return true;
+	const helper = (autoUpdater as unknown as AppUpdaterInternals)
+		.downloadedUpdateHelper;
+	return Boolean(helper?.file);
 }
 
 async function clearCachedUpdate(reason: string): Promise<void> {
@@ -41,6 +57,9 @@ async function clearCachedUpdate(reason: string): Promise<void> {
 }
 
 const UPDATE_CHECK_INTERVAL_MS = 1000 * 60 * 60 * 4; // 4 hours
+const INSTALL_TIME_CHECK_TIMEOUT_MS = 2000;
+// The message electron-updater attaches to the `error` event of a failed check.
+const FEED_READ_ERROR_PREFIX = "Cannot check for updates";
 
 /**
  * Detect if this is a prerelease build from app version using semver.
@@ -61,31 +80,39 @@ const IS_AUTO_UPDATE_PLATFORM = PLATFORM.IS_MAC || PLATFORM.IS_LINUX;
 // - Stable: fetches from /releases/latest/download/ (latest non-prerelease)
 // - Canary: fetches from /releases/download/desktop-canary/ (rolling canary tag)
 const UPDATE_FEED_URL = IS_PRERELEASE
-	? "https://github.com/superset-sh/superset/releases/download/desktop-canary"
-	: "https://github.com/superset-sh/superset/releases/latest/download";
+	? "https://github.com/paradevai/paradev/releases/download/desktop-canary"
+	: "https://github.com/paradevai/paradev/releases/latest/download";
 
 export type { AutoUpdateStatusEvent } from "shared/auto-update";
 
 export const autoUpdateEmitter = new EventEmitter();
 
-// Network errors that don't need to be shown to the user
-// These are transient/expected and will resolve on retry
+// Network errors that don't need to be shown to the user or reported: they are
+// transient and the next check retries. Chromium names every transport failure
+// net::ERR_* (timeouts, HTTP/2 resets, a laptop suspending mid-download, a
+// proxy's certificate), and none of them is a defect in the feed or artifact —
+// an enumerated list was reporting ~800 of the unlisted ones a day.
 const SILENT_ERROR_PATTERNS = [
-	"net::ERR_INTERNET_DISCONNECTED",
-	"net::ERR_NETWORK_CHANGED",
-	"net::ERR_CONNECTION_REFUSED",
-	"net::ERR_NAME_NOT_RESOLVED",
-	"net::ERR_CONNECTION_TIMED_OUT",
-	"net::ERR_CONNECTION_RESET",
+	"net::ERR_",
 	"ENOTFOUND",
 	"ETIMEDOUT",
 	"ECONNREFUSED",
 	"ECONNRESET",
 ];
 
+// Certificate failures are the exception: a proxy that rewrites TLS is
+// permanent, so the user needs to see why updates never arrive.
 function isNetworkError(error: Error | string): boolean {
 	const message = typeof error === "string" ? error : error.message;
+	if (message.includes("net::ERR_CERT_")) return false;
 	return SILENT_ERROR_PATTERNS.some((pattern) => message.includes(pattern));
+}
+
+// What a scheduled check lets pass in silence: the transport failed, or the
+// feed host answered that it had. The interactive check keeps telling the user
+// about the second, since they asked.
+function isTransientError(error: Error): boolean {
+	return isNetworkError(error) || isUpstreamServerError(error);
 }
 
 // Free bytes on the volume backing the updater caches, which sit beside our app
@@ -107,12 +134,28 @@ function releaseDownloadPromise(result: UpdateCheckResult | null): void {
 	result?.downloadPromise?.catch(() => {});
 }
 
+// Squirrel.Mac builds its update command disabled whenever DISABLE_UPDATE_CHECK
+// is present in the process environment, and answers every check with "The
+// command is disabled and cannot be executed". electron-updater only hands the
+// archive to Squirrel after downloading it, so on such a machine each check
+// downloads the whole release, fails, discards the cache, and repeats four
+// hours later. The desktop copies the user's login-shell environment into
+// process.env, so a shell export reaches Squirrel too. Honour the variable the
+// way Squirrel does and skip the check.
+function isUpdateCheckDisabledByEnvironment(): boolean {
+	return PLATFORM.IS_MAC && process.env.DISABLE_UPDATE_CHECK !== undefined;
+}
+
 let currentStatus: AutoUpdateStatus = AUTO_UPDATE_STATUS.IDLE;
 let currentVersion: string | undefined;
 let currentError: string | undefined;
 let currentProgress: AutoUpdateProgress | undefined;
 let isDismissed = false;
 let isInstalling = false;
+let stagedVersion: string | undefined;
+let isCheckingForNewerThanStaged = false;
+let isSquirrelStaging = false;
+let isInstallPendingOnSquirrel = false;
 
 function emitStatus(
 	status: AutoUpdateStatus,
@@ -124,6 +167,14 @@ function emitStatus(
 	currentVersion = version;
 	currentError = error;
 	currentProgress = progress;
+	if (status === AUTO_UPDATE_STATUS.READY) {
+		stagedVersion = version;
+	} else if (
+		status !== AUTO_UPDATE_STATUS.DOWNLOADING &&
+		status !== AUTO_UPDATE_STATUS.CHECKING
+	) {
+		stagedVersion = undefined;
+	}
 
 	if (isDismissed && status === AUTO_UPDATE_STATUS.READY) {
 		return;
@@ -146,7 +197,11 @@ export function getUpdateStatus(): AutoUpdateStatusEvent {
 }
 
 export function isUpdateReadyToInstall(): boolean {
-	return isInstalling || currentStatus === AUTO_UPDATE_STATUS.READY;
+	return isInstalling || stagedVersion !== undefined;
+}
+
+export function isInstallingUpdate(): boolean {
+	return isInstalling;
 }
 
 export function installUpdate(): void {
@@ -180,7 +235,22 @@ export function installUpdate(): void {
 		return;
 	}
 	isInstalling = true;
+	void installUnlessSuperseded();
+}
+
+async function installUnlessSuperseded(): Promise<void> {
+	const isDownloadingNewer = await downloadNewerThanStaged({
+		timeoutMs: INSTALL_TIME_CHECK_TIMEOUT_MS,
+	});
+	if (isDownloadingNewer) {
+		isInstalling = false;
+		return;
+	}
 	setSkipQuitConfirmation();
+	if (isSquirrelStaging) {
+		isInstallPendingOnSquirrel = true;
+		return;
+	}
 	autoUpdater.quitAndInstall(false, true);
 }
 
@@ -189,8 +259,89 @@ export function dismissUpdate(): void {
 	autoUpdateEmitter.emit("status-changed", { status: AUTO_UPDATE_STATUS.IDLE });
 }
 
+// READY comes before Squirrel.Mac finishes staging, and Squirrel refuses a
+// second check until it has.
+async function downloadNewerThanStaged(
+	options: { isAbandoned?: () => boolean; timeoutMs?: number } = {},
+): Promise<boolean> {
+	if (currentStatus !== AUTO_UPDATE_STATUS.READY) return true;
+	if (!stagedVersion || isCheckingForNewerThanStaged || isSquirrelStaging) {
+		return false;
+	}
+	const replacedVersion = stagedVersion;
+	return supersedeStagedUpdate({
+		...options,
+		stagedVersion: replacedVersion,
+		fetchLatestVersion: fetchLatestVersionWithoutDownloading,
+		startDownload: (version) => {
+			log.info(`[auto-updater] ${version} replaces staged ${replacedVersion}`);
+			isDismissed = false;
+			emitStatus(AUTO_UPDATE_STATUS.DOWNLOADING, version);
+			// The quit-time install on Linux deletes the running AppImage before
+			// it moves the installer, and the staged installer is gone by now.
+			if (!PLATFORM.IS_MAC) autoUpdater.autoInstallOnAppQuit = false;
+			autoUpdater
+				.downloadUpdate()
+				.catch(() => {})
+				.finally(() => {
+					autoUpdater.autoInstallOnAppQuit = true;
+				});
+		},
+	});
+}
+
+async function fetchLatestVersionWithoutDownloading(): Promise<string | null> {
+	isCheckingForNewerThanStaged = true;
+	autoUpdater.autoDownload = false;
+	try {
+		const result = await autoUpdater.checkForUpdates();
+		return result?.isUpdateAvailable ? result.updateInfo.version : null;
+	} catch (error) {
+		log.info(
+			`[auto-updater] Could not look for a release newer than staged ${stagedVersion}:`,
+			error instanceof Error ? error.message : error,
+		);
+		return null;
+	} finally {
+		autoUpdater.autoDownload = true;
+		isCheckingForNewerThanStaged = false;
+	}
+}
+
+function showUpdateStagedDialog(): void {
+	dialog.showMessageBox({
+		type: "info",
+		title: i18n._(msg({ message: "Updates" })),
+		message: i18n._(
+			msg({
+				message: "An update is ready to install.",
+			}),
+		),
+		detail: i18n._({
+			...msg({
+				message: "Version {version} installs the next time you restart.",
+			}),
+			values: { version: stagedVersion },
+		}),
+	});
+}
+
 export function checkForUpdates(): void {
 	if (env.NODE_ENV === "development" || !IS_AUTO_UPDATE_PLATFORM) {
+		return;
+	}
+	if (isUpdateCheckDisabledByEnvironment()) {
+		log.info(
+			"[auto-updater] Check skipped: DISABLE_UPDATE_CHECK is set in the environment",
+		);
+		return;
+	}
+	if (isInstalling) {
+		log.info(`[auto-updater] Check skipped: ${stagedVersion} is installing`);
+		return;
+	}
+	if (stagedVersion) {
+		void downloadNewerThanStaged({ isAbandoned: () => isInstalling });
 		return;
 	}
 	isDismissed = false;
@@ -199,8 +350,11 @@ export function checkForUpdates(): void {
 		.checkForUpdates()
 		.then(releaseDownloadPromise)
 		.catch((error) => {
-			if (isNetworkError(error)) {
-				log.info("[auto-updater] Network unavailable, will retry later");
+			if (isTransientError(error)) {
+				log.info(
+					"[auto-updater] Update server unreachable, will retry later:",
+					error?.message,
+				);
 				emitStatus(AUTO_UPDATE_STATUS.IDLE);
 				return;
 			}
@@ -231,6 +385,33 @@ export function checkForUpdatesInteractive(): void {
 					message: "Auto-updates are only available on macOS and Linux.",
 				}),
 			),
+		});
+		return;
+	}
+
+	if (isUpdateCheckDisabledByEnvironment()) {
+		dialog.showMessageBox({
+			type: "info",
+			title: i18n._(msg({ message: "Updates" })),
+			message: i18n._(
+				msg({
+					message:
+						"Auto-updates are disabled by the DISABLE_UPDATE_CHECK environment variable.",
+				}),
+			),
+		});
+		return;
+	}
+
+	if (isInstalling) {
+		showUpdateStagedDialog();
+		return;
+	}
+	if (stagedVersion) {
+		void downloadNewerThanStaged({
+			isAbandoned: () => isInstalling,
+		}).then((isDownloading) => {
+			if (!isDownloading) showUpdateStagedDialog();
 		});
 		return;
 	}
@@ -366,7 +547,7 @@ export function setupAutoUpdater(): void {
 	// Squirrel.Mac install failures happen in ShipIt out-of-process and never
 	// reach the lib's `error` event, so route both the lib's internal logger
 	// and our own handler narration through electron-log. Both halves of the
-	// state machine end up interleaved in ~/Library/Logs/Superset/main.log —
+	// state machine end up interleaved in ~/Library/Logs/<app name>/main.log —
 	// always use `log.{info,warn,error}` here, not `console.*`.
 	log.transports.file.level = "info";
 	autoUpdater.logger = log;
@@ -389,27 +570,56 @@ export function setupAutoUpdater(): void {
 		`[auto-updater] Initialized: version=${app.getVersion()}, channel=${IS_PRERELEASE ? "canary" : "stable"}, feedURL=${UPDATE_FEED_URL}`,
 	);
 
-	autoUpdater.on("error", (error) => {
+	autoUpdater.on("error", (error, message?: string) => {
+		if (
+			isCheckingForNewerThanStaged &&
+			message?.startsWith(FEED_READ_ERROR_PREFIX)
+		) {
+			return;
+		}
 		// Allow retry if Squirrel surfaces an error instead of actually quitting.
 		isInstalling = false;
-		if (isNetworkError(error)) {
-			log.info("[auto-updater] Network unavailable, will retry later");
-			emitStatus(AUTO_UPDATE_STATUS.IDLE);
+		isInstallPendingOnSquirrel = false;
+		isSquirrelStaging = false;
+		const isReplacingStaged =
+			currentStatus === AUTO_UPDATE_STATUS.DOWNLOADING &&
+			stagedVersion !== undefined;
+		const survivingVersion =
+			isReplacingStaged && isStagedInstallerIntact()
+				? stagedVersion
+				: undefined;
+		if (isTransientError(error)) {
+			log.info(
+				"[auto-updater] Update server unreachable, will retry later:",
+				error?.message,
+			);
+			if (survivingVersion) {
+				emitStatus(AUTO_UPDATE_STATUS.READY, survivingVersion);
+			} else {
+				emitStatus(AUTO_UPDATE_STATUS.IDLE);
+			}
 			return;
 		}
 		log.error(
 			`[auto-updater] Error during update (currentVersion=${app.getVersion()}):`,
 			error?.message || error,
 		);
-		void clearCachedUpdate(`error: ${error?.message ?? "unknown"}`);
-		emitStatus(AUTO_UPDATE_STATUS.ERROR, undefined, error.message);
-		if (
-			!isEnvironmentUpdateError(
-				error?.message ?? String(error),
-				freeStagingBytes(),
-			)
-		) {
-			Sentry.captureException(redactUpdateError(error));
+		if (survivingVersion) {
+			emitStatus(AUTO_UPDATE_STATUS.READY, survivingVersion);
+		} else {
+			void clearCachedUpdate(`error: ${error?.message ?? "unknown"}`);
+			emitStatus(AUTO_UPDATE_STATUS.ERROR, undefined, error.message);
+		}
+		const freeBytes = freeStagingBytes();
+		if (!isEnvironmentUpdateError(error?.message ?? String(error), freeBytes)) {
+			// Squirrel unpacks the archive beside itself under the same volume, so
+			// how much room it had is the one fact that separates a release defect
+			// from a machine that could never have held the staged copy. The
+			// classifier reads it and then throws it away; report it too, or every
+			// staging failure arrives undecidable.
+			Sentry.captureException(redactUpdateError(error), {
+				contexts: { update_staging: { free_bytes: freeBytes } },
+			});
 		}
 	});
 
@@ -417,6 +627,7 @@ export function setupAutoUpdater(): void {
 		log.info(
 			`[auto-updater] Checking for updates... (currentVersion=${app.getVersion()}, feedURL=${UPDATE_FEED_URL})`,
 		);
+		if (isCheckingForNewerThanStaged) return;
 		emitStatus(AUTO_UPDATE_STATUS.CHECKING);
 	});
 
@@ -424,6 +635,7 @@ export function setupAutoUpdater(): void {
 		log.info(
 			`[auto-updater] Update available: ${app.getVersion()} → ${info.version} (files: ${info.files?.map((f: { url: string }) => f.url).join(", ")})`,
 		);
+		if (isCheckingForNewerThanStaged) return;
 		emitStatus(AUTO_UPDATE_STATUS.DOWNLOADING, info.version);
 	});
 
@@ -431,6 +643,7 @@ export function setupAutoUpdater(): void {
 		log.info(
 			`[auto-updater] No updates available (currentVersion=${app.getVersion()}, latestVersion=${info.version})`,
 		);
+		if (isCheckingForNewerThanStaged) return;
 		emitStatus(AUTO_UPDATE_STATUS.IDLE);
 	});
 
@@ -455,8 +668,18 @@ export function setupAutoUpdater(): void {
 		log.info(
 			`[auto-updater] Update downloaded: ${app.getVersion()} → ${info.version}. Ready to install.`,
 		);
+		isSquirrelStaging = PLATFORM.IS_MAC;
 		emitStatus(AUTO_UPDATE_STATUS.READY, info.version);
 	});
+
+	if (PLATFORM.IS_MAC) {
+		nativeUpdater.on("update-downloaded", () => {
+			isSquirrelStaging = false;
+			if (!isInstallPendingOnSquirrel) return;
+			isInstallPendingOnSquirrel = false;
+			autoUpdater.quitAndInstall(false, true);
+		});
+	}
 
 	// If the version changed since the last launch, an update was just
 	// installed — surface a transient confirmation before the first check.

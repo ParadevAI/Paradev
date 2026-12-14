@@ -53,7 +53,7 @@ const MODE_MAP: Record<number, keyof TerminalModes> = {
 // Headless Emulator Class
 // =============================================================================
 
-export interface HeadlessEmulatorOptions {
+interface HeadlessEmulatorOptions {
 	cols?: number;
 	rows?: number;
 	scrollback?: number;
@@ -66,12 +66,13 @@ export class HeadlessEmulator {
 	private cwd: string | null = null;
 	private disposed = false;
 
-	// Pending output buffer for query responses
-	private pendingOutput: string[] = [];
 	private onDataCallback?: (data: string) => void;
 
 	// Buffer for partial escape sequences that span chunk boundaries
 	private escapeSequenceBuffer = "";
+
+	// Callers waiting on flush(), so dispose() can release them
+	private pendingFlushes = new Set<() => void>();
 
 	// Maximum buffer size to prevent unbounded growth (safety cap)
 	private static readonly MAX_ESCAPE_BUFFER_SIZE = 1024;
@@ -98,7 +99,6 @@ export class HeadlessEmulator {
 
 		// Listen for terminal output (query responses)
 		this.terminal.onData((data) => {
-			this.pendingOutput.push(data);
 			this.onDataCallback?.(data);
 		});
 	}
@@ -108,15 +108,6 @@ export class HeadlessEmulator {
 	 */
 	onData(callback: (data: string) => void): void {
 		this.onDataCallback = callback;
-	}
-
-	/**
-	 * Get and clear pending output (query responses)
-	 */
-	flushPendingOutput(): string[] {
-		const output = this.pendingOutput;
-		this.pendingOutput = [];
-		return output;
 	}
 
 	/**
@@ -220,7 +211,11 @@ export class HeadlessEmulator {
 		if (this.disposed) return;
 		// Write an empty string with callback to ensure all pending writes are processed
 		return new Promise<void>((resolve) => {
-			this.terminal.write("", () => resolve());
+			this.pendingFlushes.add(resolve);
+			this.terminal.write("", () => {
+				this.pendingFlushes.delete(resolve);
+				resolve();
+			});
 		});
 	}
 
@@ -299,15 +294,6 @@ export class HeadlessEmulator {
 	}
 
 	/**
-	 * Generate a complete snapshot after flushing pending writes.
-	 * This is the preferred method for getting consistent snapshots.
-	 */
-	async getSnapshotAsync(): Promise<TerminalSnapshot> {
-		await this.flush();
-		return this.getSnapshot();
-	}
-
-	/**
 	 * Clear terminal buffer
 	 */
 	clear(): void {
@@ -331,6 +317,12 @@ export class HeadlessEmulator {
 		if (this.disposed) return;
 		this.disposed = true;
 		this.terminal.dispose();
+
+		// Disposing the terminal drops the write callbacks xterm still had
+		// queued, so a flush() already in flight would never be answered.
+		const waiting = this.pendingFlushes;
+		this.pendingFlushes = new Set();
+		for (const resolve of waiting) resolve();
 	}
 
 	// ===========================================================================
@@ -595,16 +587,6 @@ function escapeRegex(str: string): string {
 /**
  * Apply a snapshot to a headless emulator (for testing round-trip)
  */
-export function applySnapshot(
-	emulator: HeadlessEmulator,
-	snapshot: TerminalSnapshot,
-): void {
-	// First, write the rehydrate sequences to restore mode state
-	emulator.write(snapshot.rehydrateSequences);
-
-	// Then write the serialized screen content
-	emulator.write(snapshot.snapshotAnsi);
-}
 
 /**
  * Compare two mode states for equality

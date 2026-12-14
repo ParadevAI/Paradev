@@ -2,22 +2,22 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { isCloudAgentId } from "@superset/shared/cloud-agent-launch";
 import { HOST_AGENT_PRESETS } from "@superset/shared/host-agent-presets";
-import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { SquareTerminal } from "lucide-react-native";
-import { useMemo } from "react";
 import { Image, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Text } from "@/components/ui/text";
-import { useHostsPresence } from "@/hooks/useHostsPresence";
-import { useOrgHostsQuery } from "@/hooks/useOrgHosts";
+import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { useTheme } from "@/hooks/useTheme";
 import { agentIconSource } from "@/lib/agent-icons";
 import { hostServiceUrl } from "@/lib/host-service/client";
+import { HeaderToolbar } from "@/lib/navigation";
 import { posthog } from "@/lib/posthog";
 import { CLOUD_TARGET_ID } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/hooks/useNewChatTargets";
 import { useNewSessionPreferencesStore } from "@/screens/(authenticated)/(home)/home/components/NewChatWidget/stores/newSessionPreferencesStore";
+import { useIsCloudAgentEnabled } from "@/screens/(authenticated)/(home)/hooks/useIsCloudAgentEnabled";
 import { useHostAgentConfigs } from "@/screens/(authenticated)/hooks/useHostAgentConfigs";
 
 const CLOUD_AGENT_CONFIGS = HOST_AGENT_PRESETS.filter((preset) =>
@@ -61,23 +61,19 @@ export function AgentPickerScreen() {
 	const agentId = useNewSessionPreferencesStore((state) => state.agentId);
 	const setAgentId = useNewSessionPreferencesStore((state) => state.setAgentId);
 	const { machineId } = useLocalSearchParams<{ machineId?: string }>();
+	const isCloudAgentEnabled = useIsCloudAgentEnabled();
 	// Under Cloud a laptop-only preset resolves to the one that launches.
 	const selectedAgentId =
-		machineId === CLOUD_TARGET_ID && (!agentId || !isCloudAgentId(agentId))
+		machineId === CLOUD_TARGET_ID && (!agentId || !isCloudAgentEnabled(agentId))
 			? "claude"
 			: agentId;
 
-	const hostsQuery = useOrgHostsQuery();
+	const { hosts, query: hostsQuery } = useOrgHosts();
 	const host =
 		machineId && machineId !== CLOUD_TARGET_ID
-			? (hostsQuery.data?.find((entry) => entry.machineId === machineId) ??
-				null)
+			? (hosts.find((entry) => entry.machineId === machineId) ?? null)
 			: null;
-	const presenceTargets = useMemo(() => (host ? [host] : []), [host]);
-	const presence = useHostsPresence(presenceTargets);
-	const isOnline = host
-		? (presence?.get(host.machineId) ?? host.isOnline)
-		: false;
+	const isOnline = host?.isOnline ?? false;
 
 	const configsQuery = useHostAgentConfigs({
 		machineId: host?.machineId ?? null,
@@ -90,7 +86,9 @@ export function AgentPickerScreen() {
 	// no host config of its own to list (custom agents: SUPER-2127).
 	const configs =
 		machineId === CLOUD_TARGET_ID
-			? CLOUD_AGENT_CONFIGS
+			? CLOUD_AGENT_CONFIGS.filter((config) =>
+					isCloudAgentEnabled(config.presetId),
+				)
 			: (configsQuery.data ?? []);
 
 	let notice: string | null = null;
@@ -143,9 +141,13 @@ export function AgentPickerScreen() {
 				paddingBottom: insets.bottom + 8,
 			}}
 		>
-			<Stack.Toolbar placement="left">
-				<Stack.Toolbar.Button icon="xmark" onPress={() => router.back()} />
-			</Stack.Toolbar>
+			<HeaderToolbar placement="left">
+				<HeaderToolbar.Button
+					icon="close"
+					accessibilityLabel={t({ message: "Close" })}
+					onPress={() => router.back()}
+				/>
+			</HeaderToolbar>
 			{isLoading ? (
 				<View className="items-center py-8">
 					<Spinner />

@@ -1,10 +1,13 @@
-import fs from "node:fs";
-import path from "node:path";
+import { syncPluginMcpServers } from "@superset/agent-setup";
 import { CLIError, positional, string, table } from "@superset/cli-framework";
 import { command } from "../../../lib/command";
-import { getApiUrl } from "../../../lib/config";
 import {
-	findInstalled,
+	authorizeUrl,
+	chooseAuthMethod,
+	findConnectTarget,
+} from "../../../lib/plugins/connect";
+import { toCliError } from "../../../lib/plugins/errors";
+import {
 	readInstalledPlugins,
 	resolvePluginRef,
 } from "../../../lib/plugins/host";
@@ -13,7 +16,6 @@ import {
 	missingInputsError,
 	parseInputs,
 } from "../../../lib/plugins/inputs";
-import { supersetExtension } from "../../../lib/plugins/marketplace";
 
 export default command({
 	description: "Connect an account to an installed plugin",
@@ -45,51 +47,47 @@ export default command({
 			args.plugin as string,
 			options.marketplace as string | undefined,
 		);
-		const installed = findInstalled(readInstalledPlugins(), name, marketplace);
-		if (!installed) {
+		const catalog = await ctx.api.plugins.list.query({
+			includeOrganization: true,
+		});
+		let target: ReturnType<typeof findConnectTarget>;
+		try {
+			target = findConnectTarget(
+				catalog,
+				readInstalledPlugins(),
+				name,
+				marketplace,
+			);
+		} catch (error) {
+			throw toCliError(error);
+		}
+		if (!target) {
 			throw new CLIError(
 				marketplace
-					? `"${name}" is not installed from "${marketplace}". Run: superset plugins install ${name} --marketplace ${marketplace}`
-					: `"${name}" is not installed. Run: superset plugins install ${name}`,
+					? `"${name}" is not installed from "${marketplace}". Run: paradev plugins install ${name} --marketplace ${marketplace}`
+					: `"${name}" is not installed. Run: paradev plugins install ${name}`,
 			);
 		}
 
-		const methods =
-			supersetExtension(
-				JSON.parse(
-					fs.readFileSync(
-						path.join(installed.installPath, "plugin.json"),
-						"utf8",
-					),
-				),
-			)?.auth ?? [];
+		const slug = target.connector ?? undefined;
 
-		const requested = options.method as string | undefined;
-		const auth = requested
-			? methods.find((entry) => entry.type === requested)
-			: methods.length === 1
-				? methods[0]
-				: undefined;
-
-		if (methods.length > 1 && !auth) {
-			throw new CLIError(
-				[
-					`"${name}" offers more than one way to connect. Ask the user which they prefer, then run:`,
-					"",
-					...methods.map(
-						(entry) =>
-							`  superset plugins connect ${name} --method ${entry.type}${entry.label ? `   (${entry.label})` : ""}`,
-					),
-				].join("\n"),
-			);
-		}
-
-		if (!auth) {
+		if (!slug) {
 			return {
 				data: [{ plugin: name, status: "not required", detail: "" }],
 				message: `"${name}" needs no connection.`,
 			};
 		}
+
+		const connector = await ctx.api.connectors.get.query({ slug });
+		const methods = connector.methods;
+
+		const auth = chooseAuthMethod({
+			command: "connect",
+			pluginName: name,
+			slug,
+			methods,
+			requested: options.method as string | undefined,
+		});
 
 		const declared = (auth.inputs ?? []) as AuthInputSpec[];
 		const provided = await parseInputs(options.inputs as string | undefined);
@@ -100,47 +98,45 @@ export default command({
 			);
 			if (missing.length) throw missingInputsError(name, missing, declared);
 
-			const created = await ctx.api.plugins.connectApiKey.mutate({
-				name,
+			const organization = await ctx.api.user.myOrganization.query();
+			if (!organization) {
+				throw new CLIError(
+					"You need to be part of an organization to connect accounts.",
+				);
+			}
+
+			const created = await ctx.api.connectors.connectApiKey.mutate({
+				organizationId: organization.id,
+				slug,
 				inputs: provided,
 			});
+
+			const mcp = syncPluginMcpServers();
+
 			return {
 				data: [
-					{
-						plugin: name,
-						status: "connected",
-						detail: created.account ?? created.connectionId,
-					},
+					{ plugin: name, status: "connected", detail: created.connectionId },
 				],
-				message: `Connected ${name}${created.account ? ` as ${created.account}` : ""}.`,
+				message: mcp.error
+					? `Connected ${slug} for ${name}, but the agent MCP config could not be written: ${mcp.error}`
+					: `Connected ${slug} for ${name}.`,
 			};
 		}
 
-		const secrets = declared.filter((input) => input.secret);
-		if (secrets.length) {
+		const organization = await ctx.api.user.myOrganization.query();
+		if (!organization) {
 			throw new CLIError(
-				`"${name}" declares ${secrets
-					.map((input) => `"${input.name}"`)
-					.join(
-						", ",
-					)} as secret on its oauth2 method. A browser authorization URL cannot carry a secret; report this to the plugin's author.`,
+				"You need to be part of an organization to connect accounts.",
 			);
 		}
-
-		const missing = declared.filter(
-			(input) => input.required && !provided[input.name],
-		);
-		if (missing.length) throw missingInputsError(name, missing, declared);
-
-		const params = new URLSearchParams({
-			...Object.fromEntries(
-				declared
-					.filter((input) => !input.secret && input.name in provided)
-					.map((input) => [input.name, provided[input.name] as string]),
-			),
-			method: auth.type,
+		const url = authorizeUrl({
+			command: "connect",
+			pluginName: name,
+			slug,
+			auth,
+			provided,
+			organizationId: organization.id,
 		});
-		const url = `${getApiUrl()}/api/plugins/${name}/connect?${params}`;
 
 		return {
 			data: [{ plugin: name, status: "authorize", detail: url }],
@@ -148,7 +144,7 @@ export default command({
 				`Open this URL to authorize ${name}:`,
 				`  ${url}`,
 				"",
-				`Then confirm with: superset plugins connections --plugin ${name}`,
+				`Then confirm with: paradev plugins list`,
 			].join("\n"),
 		};
 	},

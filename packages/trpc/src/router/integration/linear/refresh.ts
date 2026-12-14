@@ -1,17 +1,16 @@
 import { LinearClient } from "@linear/sdk";
-import { db } from "@superset/db/client";
-import { integrationConnections } from "@superset/db/schema";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { env } from "../../../env";
+import { connectionById } from "../../../lib/connectors";
 import {
 	markDisconnected,
 	type RefreshedToken,
 	TokenRefreshError,
 	withRefreshedToken,
 } from "../token-refresh";
+import { resolveLinearConnection } from "./connection";
 import { REFRESH_TOKEN_TIMEOUT_MS } from "./constants";
-import { getLinearClient } from "./utils";
+import { getLinearClient, linearClientFor } from "./utils";
 
 export const linearTokenResponseSchema = z.object({
 	access_token: z.string(),
@@ -75,11 +74,30 @@ export async function refreshLinearToken(
 	});
 }
 
-export async function callLinear<T>(
-	organizationId: string,
+export async function callLinearForConnection<T>(
+	connectionId: string,
 	fn: (client: LinearClient) => Promise<T>,
 ): Promise<T | null> {
-	const client = await getLinearClient(organizationId);
+	const connection = await connectionById(connectionId, {
+		includeDisconnected: true,
+	});
+	if (!connection) return null;
+	const client = await linearClientFor(connection);
+	if (!client) return null;
+	try {
+		return await fn(client);
+	} catch (error) {
+		if (isLinearAuthError(error)) return null;
+		throw error;
+	}
+}
+
+export async function callLinear<T>(
+	organizationId: string,
+	userId: string,
+	fn: (client: LinearClient) => Promise<T>,
+): Promise<T | null> {
+	const client = await getLinearClient(organizationId, userId);
 	if (!client) return null;
 
 	try {
@@ -87,12 +105,7 @@ export async function callLinear<T>(
 	} catch (error) {
 		if (!isLinearAuthError(error)) throw error;
 
-		const connection = await db.query.integrationConnections.findFirst({
-			where: and(
-				eq(integrationConnections.organizationId, organizationId),
-				eq(integrationConnections.provider, "linear"),
-			),
-		});
+		const connection = await resolveLinearConnection(organizationId, userId);
 		if (!connection) return null;
 		if (!connection.refreshToken) {
 			await markDisconnected(connection.id, "no_refresh_token");

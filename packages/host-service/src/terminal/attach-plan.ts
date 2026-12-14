@@ -1,3 +1,8 @@
+import {
+	type TerminalLifecycleRecord,
+	terminalLifecycleState,
+} from "./lifecycle/lifecycle.ts";
+
 /**
  * What a WebSocket attach should do with a terminal's persisted row. Pure so
  * the policy is unit-testable without a pty-daemon; `resolveSessionForAttach`
@@ -24,8 +29,7 @@ export type TerminalAttachPlan =
 	| { kind: "adopt"; workspaceId: string }
 	| { kind: "respawn"; workspaceId: string };
 
-export interface TerminalAttachRecord {
-	status: string;
+export interface TerminalAttachRecord extends TerminalLifecycleRecord {
 	originWorkspaceId: string | null;
 }
 
@@ -54,13 +58,14 @@ export function planTerminalAttach({
 	record: TerminalAttachRecord;
 	requestedWorkspaceId: string | null;
 }): TerminalAttachPlan {
-	if (record.status === "disposed") {
+	const lifecycle = terminalLifecycleState(record);
+	if (lifecycle === "disposed") {
 		return {
 			kind: "session-gone",
 			error: `Terminal session "${terminalId}" is disposed.`,
 		};
 	}
-	if (record.status === "exited") {
+	if (lifecycle === "exited") {
 		return {
 			kind: "session-gone",
 			error: `Terminal session "${terminalId}" has exited.`,
@@ -80,7 +85,7 @@ export function planTerminalAttach({
 		});
 		if (mismatchError) return { kind: "error", error: mismatchError };
 	}
-	if (record.status === "suspended") {
+	if (lifecycle === "suspended") {
 		return { kind: "respawn", workspaceId: record.originWorkspaceId };
 	}
 	return { kind: "adopt", workspaceId: record.originWorkspaceId };

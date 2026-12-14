@@ -1,15 +1,21 @@
 import { msg } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { getI18nInstance } from "@superset/i18n/server";
+import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import type { Metadata } from "next";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { RoadmapBoard } from "./components/RoadmapBoard";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const lang = await initServerI18n();
+	const i18n = getI18nInstance(lang);
 	const title = i18n._(
 		msg({
 			message: "Roadmap",
@@ -18,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"See what we're building now, what's coming next, and where Superset is headed.",
+				"See what we're building now, what's coming next, and where Paradev is headed, from cloud workspaces and automations to the mobile apps.",
 		}),
 	);
 	return {
@@ -28,17 +34,17 @@ export async function generateMetadata(): Promise<Metadata> {
 			canonical: localeUrl(lang, "/roadmap"),
 			languages: localizedAlternates(lang, "/roadmap").languages,
 		},
-		openGraph: {
-			title: `${title} | Superset`,
+		openGraph: pageOpenGraph({
+			title: `${title} | ${BRAND.NAME}`,
 			description: description,
 			url: localeUrl(lang, "/roadmap"),
-			images: ["/opengraph-image"],
-		},
+			images: ["/og-image.png"],
+		}),
 		twitter: {
 			card: "summary_large_image",
-			title: `${title} | Superset`,
+			title: `${title} | ${BRAND.NAME}`,
 			description: description,
-			images: ["/opengraph-image"],
+			images: ["/og-image.png"],
 		},
 	};
 }
@@ -46,7 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RoadmapPage() {
 	await initServerI18n();
 
-	const company = COMPANY.NAME;
+	const company = BRAND.NAME;
 
 	return (
 		<main className="relative min-h-screen">

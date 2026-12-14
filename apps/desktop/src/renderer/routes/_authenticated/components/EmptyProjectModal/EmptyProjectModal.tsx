@@ -1,4 +1,7 @@
-import { errorMessage, rawErrorMessage } from "@superset/i18n/errors";
+import { msg } from "@lingui/core/macro";
+import { useLingui as useTranslation } from "@lingui/react";
+import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -13,21 +16,21 @@ import { Label } from "@superset/ui/label";
 import { toast } from "@superset/ui/sonner";
 import { useEffect, useState } from "react";
 import { LuFolderOpen, LuLoaderCircle } from "react-icons/lu";
-import { useIsV2CloudEnabled } from "renderer/hooks/useIsV2CloudEnabled";
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { showHostServiceUnavailableToast } from "renderer/lib/host-service-unavailable";
-import {
-	useCreateV1Project,
-	useFinalizeProjectSetup,
-} from "renderer/react-query/projects";
+import { useFinalizeProjectSetup } from "renderer/react-query/projects";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import {
+	type ProjectCreateError,
+	toProjectCreateError,
+} from "renderer/routes/_authenticated/utils/projectCreateError";
 
 interface EmptyProjectModalProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onSuccess?: (result: { projectId: string }) => void;
-	onError?: (message: string) => void;
+	onError?: (error: ProjectCreateError) => void;
 }
 
 export function EmptyProjectModal({
@@ -36,25 +39,27 @@ export function EmptyProjectModal({
 	onSuccess,
 	onError,
 }: EmptyProjectModalProps) {
-	const isV2CloudEnabled = useIsV2CloudEnabled();
+	const { _: translate } = useTranslation();
+
 	const hostService = useLocalHostService();
 	const finalizeSetup = useFinalizeProjectSetup();
-	const createV1Project = useCreateV1Project();
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
 	const { data: homeDir } = electronTrpc.window.getHomeDir.useQuery();
 
 	const [parentDir, setParentDir] = useState("");
 	const [name, setName] = useState("");
 	const [working, setWorking] = useState(false);
+	const [createError, setCreateError] = useState<string | null>(null);
 
 	useEffect(() => {
 		if (parentDir || !homeDir) return;
-		setParentDir(`${homeDir}/.superset/projects`);
+		setParentDir(`${homeDir}/.paradev/projects`);
 	}, [homeDir, parentDir]);
 
 	const reset = () => {
 		setName("");
 		setWorking(false);
+		setCreateError(null);
 	};
 
 	const handleOpenChange = (next: boolean) => {
@@ -71,6 +76,7 @@ export function EmptyProjectModal({
 			});
 			if (!result.canceled && result.path) {
 				setParentDir(result.path);
+				setCreateError(null);
 			}
 		} catch (err) {
 			toast.error(errorMessage(err));
@@ -89,21 +95,14 @@ export function EmptyProjectModal({
 			return;
 		}
 
-		setWorking(true);
-		try {
-			if (!isV2CloudEnabled) {
-				const projectId = await createV1Project.createEmpty({
-					name: trimmedName,
-					parentDir: trimmedParent,
-					onError,
-				});
-				if (!projectId) return;
-				onSuccess?.({ projectId });
-				reset();
-				onOpenChange(false);
-				return;
-			}
+		const reportError = (error: ProjectCreateError) => {
+			setCreateError(error.message);
+			onError?.(error);
+		};
 
+		setWorking(true);
+		setCreateError(null);
+		try {
 			const activeHostUrl = await hostService.waitForHostReady();
 			if (!activeHostUrl) {
 				showHostServiceUnavailableToast(hostService, {
@@ -122,17 +121,14 @@ export function EmptyProjectModal({
 			reset();
 			onOpenChange(false);
 		} catch (err) {
-			const raw = rawErrorMessage(err);
-			const isLeakedSql = raw.startsWith("Failed query:");
-			if (isLeakedSql) console.error("[EmptyProjectModal] create failed", err);
-			const message = isLeakedSql
-				? "Could not create project. Please try a different name or check the logs."
-				: errorMessage(err);
-			if (onError) {
-				onError(message);
-			} else {
-				toast.error("Could not create project", { description: message });
-			}
+			reportError(
+				toProjectCreateError(
+					err,
+					translate(
+						msg({ message: "Could not create the project. Please try again." }),
+					),
+				),
+			);
 		} finally {
 			setWorking(false);
 		}
@@ -156,7 +152,10 @@ export function EmptyProjectModal({
 						<Input
 							id="empty-project-name"
 							value={name}
-							onChange={(event) => setName(event.target.value)}
+							onChange={(event) => {
+								setName(event.target.value);
+								setCreateError(null);
+							}}
 							placeholder="my-project"
 							disabled={working}
 							onKeyDown={(event) => {
@@ -176,7 +175,10 @@ export function EmptyProjectModal({
 							<Input
 								id="empty-project-path"
 								value={parentDir}
-								onChange={(event) => setParentDir(event.target.value)}
+								onChange={(event) => {
+									setParentDir(event.target.value);
+									setCreateError(null);
+								}}
 								disabled={working}
 								className="flex-1 font-mono text-xs"
 							/>
@@ -187,12 +189,20 @@ export function EmptyProjectModal({
 								onClick={handleBrowse}
 								disabled={working || selectDirectory.isPending}
 								className="shrink-0"
-								aria-label="Browse for directory"
+								aria-label={translate(msg({ message: "Browse for directory" }))}
 							>
 								<LuFolderOpen className="size-4" />
 							</Button>
 						</div>
 					</div>
+					{createError && (
+						<p
+							role="alert"
+							className="select-text cursor-text break-words text-xs text-destructive"
+						>
+							{createError}
+						</p>
+					)}
 				</div>
 
 				<DialogFooter>
@@ -210,7 +220,10 @@ export function EmptyProjectModal({
 					>
 						{working ? (
 							<>
-								<LuLoaderCircle className="size-4 animate-spin" />
+								<SpinningIcon
+									icon={LuLoaderCircle}
+									className="size-4 animate-spin"
+								/>
 								Creating…
 							</>
 						) : (

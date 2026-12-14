@@ -1,0 +1,38 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "paradev",
+	"version": "0.3.19",
+	"description": "Run coding agents in parallel with Paradev (formerly Superset). Your agent can create workspaces, start and check on agents, manage tasks, schedule automations, and publish pages.",
+	"author": {
+		"name": "Paradev",
+		"url": "https://paradev.com"
+	},
+	"homepage": "https://docs.paradev.com",
+	"repository": "https://github.com/paradevai/paradev",
+	"license": "MIT",
+	"keywords": [
+		"superset",
+		"paradev",
+		"agents",
+		"workspaces",
+		"automations",
+		"orchestration"
+	],
+	"extensions": {
+		"com.openai": {
+			"interface": {
+				"displayName": "Paradev",
+				"shortDescription": "Run coding agents in parallel",
+				"longDescription": "Paradev runs coding agents in parallel, each in its own isolated workspace, on your own machines or in the cloud. This plugin teaches your agent to drive Paradev through the paradev CLI.\n\nWith it, your agent can:\n- Create workspaces on a new branch or a pull request, and start coding agents in them with a prompt.\n- Split a large task across several agents, monitor their progress, send follow-ups, and collect the results.\n- Create, search and update tasks.\n- Schedule recurring agents, or agents that start on events from GitHub, Linear, Slack, Sentry or email.\n- Publish reports and dashboards as shareable pages, and answer the comments on them.\n- Open and control browser panes, terminals and the layout of the Paradev desktop app.\n- Set up cloud environments, install integrations, and find and fix setup problems.\n\nThe skills need the paradev CLI and a Paradev account. Install the CLI from https://paradev.com and sign in with paradev auth login.",
+				"developerName": "Paradev",
+				"category": "Developer Tools",
+				"websiteURL": "https://paradev.com",
+				"supportURL": "https://paradev.com/contact",
+				"privacyPolicyURL": "https://paradev.com/privacy",
+				"termsOfServiceURL": "https://paradev.com/terms",
+				"composerIcon": "./assets/icon.png",
+				"logo": "./assets/icon.png"
+			}
+		}
+	}
+}

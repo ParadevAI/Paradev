@@ -1,0 +1,1 @@
+export { toolLabel } from "./toolLabel";

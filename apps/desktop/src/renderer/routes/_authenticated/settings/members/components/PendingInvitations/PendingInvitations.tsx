@@ -1,7 +1,7 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import { formatDate as formatLocaleDate } from "@superset/i18n/format";
-import type { OrganizationRole } from "@superset/shared/auth";
+import { useFormat } from "@superset/i18n/react";
 import { Badge } from "@superset/ui/badge";
+import { Button } from "@superset/ui/button";
 import { Skeleton } from "@superset/ui/skeleton";
 import {
 	Table,
@@ -24,17 +24,11 @@ import { InvitationActions } from "./components/InvitationActions";
 
 interface PendingInvitationsProps {
 	visibleItems?: SettingItemId[] | null;
-	currentUserRole: OrganizationRole;
-	organizationId: string;
-	organizationName: string;
 }
 
-export function PendingInvitations({
-	visibleItems,
-	currentUserRole,
-	organizationId,
-	organizationName,
-}: PendingInvitationsProps) {
+export function PendingInvitations({ visibleItems }: PendingInvitationsProps) {
+	const { formatDate: formatLocaleDate } = useFormat();
+
 	const { t } = useLingui();
 	const searchQuery = useSettingsSearchQuery();
 
@@ -43,8 +37,12 @@ export function PendingInvitations({
 		visibleItems,
 	);
 
-	const { data: invitationsData, isPending } =
-		cloudTrpc.organization.listInvitations.useQuery(undefined);
+	const {
+		data: invitationsData,
+		isPending,
+		isError,
+		refetch,
+	} = cloudTrpc.organization.listInvitations.useQuery(undefined);
 
 	const invitations = invitationsData ?? [];
 
@@ -78,13 +76,7 @@ export function PendingInvitations({
 							query={searchQuery}
 						/>
 					</h3>
-					{showInvite && (
-						<InviteMemberButton
-							currentUserRole={currentUserRole}
-							organizationId={organizationId}
-							organizationName={organizationName}
-						/>
-					)}
+					{showInvite && <InviteMemberButton />}
 				</div>
 				<div className="space-y-2 border rounded-lg">
 					{[1, 2, 3].map((i) => (
@@ -113,15 +105,16 @@ export function PendingInvitations({
 						query={searchQuery}
 					/>
 				</h3>
-				{showInvite && (
-					<InviteMemberButton
-						currentUserRole={currentUserRole}
-						organizationId={organizationId}
-						organizationName={organizationName}
-					/>
-				)}
+				{showInvite && <InviteMemberButton />}
 			</div>
-			{invitations.length === 0 ? (
+			{isError && !invitationsData ? (
+				<div className="flex items-center justify-center gap-3 py-12 text-sm text-muted-foreground border rounded-lg">
+					<Trans>Could not load invitations.</Trans>
+					<Button size="sm" variant="outline" onClick={() => refetch()}>
+						<Trans>Retry</Trans>
+					</Button>
+				</div>
+			) : invitations.length === 0 ? (
 				<div className="text-center py-12 text-muted-foreground border rounded-lg">
 					<Trans>No pending invitations</Trans>
 				</div>
@@ -148,7 +141,7 @@ export function PendingInvitations({
 						<TableBody>
 							{invitations.map((invitation) => (
 								<TableRow key={invitation.id}>
-									<TableCell className="font-medium">
+									<TableCell className="font-medium whitespace-normal wrap-anywhere">
 										{invitation.email}
 									</TableCell>
 									<TableCell className="text-muted-foreground">

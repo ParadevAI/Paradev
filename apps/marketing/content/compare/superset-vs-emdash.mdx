@@ -1,8 +1,8 @@
 ---
-title: "Superset vs Emdash (2026): Two Agentic Development Environments Compared"
-description: "Compare Superset and Emdash for running AI coding agents in parallel Git worktrees. See how these agentic development environments differ in surfaces, automation, and team features."
+title: "Paradev vs Emdash: parallel tasks, remote hosts, and automation"
+description: "Compare Paradev and Emdash for parallel coding agents, scheduled tasks, remote development, desktop platforms, and licensing."
 date: 2026-08-07
-lastUpdated: 2026-08-07
+lastUpdated: 2026-12-08
 type: "1v1"
 competitors:
   - emdash
@@ -15,98 +15,60 @@ keywords:
   - worktree agent workspace
 ---
 
-Superset and Emdash are two of the closest comparisons in the agent-orchestration space. Both are desktop apps that run many CLI coding agents in parallel, both isolate every task in its own Git worktree, and both wrap the core with diff review, an in-app browser, and scheduled automations. Emdash (YC W26) is open source under Apache-2.0 and leans into breadth -- 30+ agent providers and a dozen issue-tracker integrations. Superset leans into surfaces and teams: CLI, MCP server, TypeScript SDK, Slack bot, cloud workspaces, and an enterprise track.
+Paradev and Emdash both run each coding agent in its own Git worktree, show a diff to review, and schedule recurring runs. Both are open source and both are Y Combinator companies. Emdash Classic, the open-source desktop app, is Apache-2.0 and runs on macOS, Windows, and Linux; Emdash's new development is Emdash 2.0, a team and cloud product in early access. Paradev is MIT, runs on macOS with an experimental Linux build, and has iPhone, iPad, and Android apps for agents on a connected host or a cloud workspace.
 
----
+Paradev publishes this comparison. Emdash facts come from [emdash.com](https://emdash.com), its [docs](https://emdash.com/docs), and its [repository](https://github.com/generalaction/emdash) as of December 8, 2026.
+
+## Which should I try first?
+
+**Solo developer:** on a Mac, try Paradev first. The Free plan covers one user with local workspaces, and the paid plans add the phone apps so you can answer an agent away from your desk. On Windows, try Emdash Classic first, because it ships a Windows build.
+
+**Team:** try Paradev first if the team needs shared hosts, automations started by GitHub, Slack, Linear, or Sentry events, cloud workspaces, and mobile apps now, all of which are in Paradev's paid plans today. Emdash's team product, with shared environments and SSO, is in early access, so join its waitlist and compare once you can run it. A team with Windows machines can run Emdash Classic in the meantime.
 
 ## At a Glance
 
-| | **Superset** | **Emdash** |
+| Requirement | Paradev | Emdash |
 |---|---|---|
-| **What it does** | Runs 100+ AI agents in parallel with Git worktree isolation, chat, review, and browser | Runs multiple coding agents in parallel, each task in its own branch and worktree |
-| **Category** | Local-first agent workspace with remote/cloud hosts | Open-source agentic development environment (ADE) |
-| **Agent support** | Any CLI agent (Claude Code, Codex, OpenCode, Cursor, Copilot, Gemini, Mistral Vibe, and more) | 30+ providers (Claude Code, Codex, Cursor, Copilot, Amp, Droid, OpenCode, Goose, Kimi, and more) |
-| **Isolation** | Automatic Git worktree per task | Automatic Git worktree per task |
-| **Issue trackers** | GitHub and Linear integrations | 12 integrations (Linear, GitHub, Jira, GitLab, Asana, Notion, Trello, and more) |
-| **Remote** | Remote and cloud workspaces across your network devices | SSH remote projects and ephemeral remote tasks |
-| **Automation** | Automations: scheduled agent sessions, TypeScript SDK, Slack bot | Scheduled (cron) automations with run history |
-| **Surfaces** | Desktop app, CLI, MCP server | Desktop app (macOS, Windows, Linux) |
-| **License** | Source-available (ELv2) | Open source (Apache-2.0) |
+| Parallel tasks | Workspaces with separate branches and worktrees | Tasks with separate branches and worktrees |
+| Desktop | macOS; experimental Linux | Emdash Classic: macOS, Windows, Linux |
+| Scheduling | Automations on a schedule or from GitHub, Slack, Linear, Sentry, Notion, or webhook events, on Pro | Cron-scheduled automations with run history and Run now |
+| Remote work | Hosts set up over SSH with `paradev hosts add` or Settings, with membership controls; your own Linux server through Bring Your Own Cloud; cloud workspaces | Remote projects on your own machines over SSH; Emdash cloud in early access |
+| Phone | iPhone, iPad, and Android apps on paid plans | Emdash 2.0 describes handing off tasks from your phone (early access) |
+| Source license | [MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md) | [Apache-2.0](https://github.com/generalaction/emdash/blob/main/LICENSE.md) (Emdash Classic) |
+| YC batch | Spring 2026 | Winter 2026 |
 
----
+Emdash's [documentation](https://emdash.com/docs) covers Emdash Classic: 34 CLI agents, issue intake from Linear, Jira, GitHub, and others, an in-app browser, diff review, CI checks, and remote development over SSH. Its [automation reference](https://emdash.com/docs/automations) describes cron schedules, run history, and Run now, and remote schedules run without the desktop app connected. The [Emdash site](https://emdash.com) says Classic "still gets fixes, but new development has moved to Emdash 2.0," which runs agents on your own infrastructure or Emdash cloud, with shared environments, skills, and secrets for teams. Emdash 2.0 is in early access with no public pricing.
 
-## What Is Superset?
+## Paradev requirements
 
-Superset is a local-first desktop workspace for AI coding agents. It launches Claude Code, Codex, OpenCode, Cursor Agent, Copilot, Gemini CLI, Mistral Vibe, and other agent workflows inside isolated Git worktrees with persistent terminal sessions. Around that core, it adds a built-in diff/file editor, chat panel, in-app browser for docs and dev servers, port management, and MCP tooling. It also runs across your own network devices through remote and cloud workspaces, and it can schedule agent sessions as automations with a TypeScript SDK and a Slack bot. You can review inside Superset or jump into VS Code, Cursor, Windsurf, JetBrains, or Zed. Source-available under Elastic License 2.0 (ELv2).
+Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. A chat interface can show Claude Code, Codex, OpenCode, and Pi sessions as a chat. Workspaces run on your machine, on hosts you add, on a Linux server in your own cloud account with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in [cloud workspaces](/cloud). Desktop supports macOS and an experimental Linux AppImage. Paradev is open source under the MIT License.
 
-## What Is Emdash?
+To use [Paradev on iPhone, iPad, or Android](/mobile), you need Pro and either a host that stays online or a cloud workspace. On iPhone and iPad it requires iOS 26 or iPadOS 26 or later. Remote access and automations also require a paid plan. See [pricing](/pricing) and [remote access setup](https://docs.paradev.com/remote-access).
 
-Emdash is an open-source agentic development environment from General Action (YC W26). Each task gets its own Git branch and worktree, keeping the branch, terminal, conversation, and review state together, with tmux support for long-running sessions and terminal state that survives restarts. It auto-detects 30+ installed agent CLIs, pulls tasks in from a dozen issue trackers, and wraps the loop with a diff view (unified and split, staging, in-place edits, push-and-create-PR), CI-check monitoring, an in-app browser with isolated per-task profiles, a prompts/skills library, MCP-server management for agents, and cron-scheduled automations. It runs on macOS, Windows, and Linux, supports SSH remote projects and ephemeral per-task remote workspaces, and is free under Apache-2.0.
+## Try it in your repository
 
-## Key Differences
+Run one of your usual tasks in each app with the same agent and model. Open the diff, ask for a correction, and run your project's checks. Compare how much setup and review each app takes. The [parallel-task guide](/blog/parallel-coding-agents-guide) has prompts you can use.
 
-### Overlap First, Honestly
+![Reviewing a change in Paradev.](/images/readme/diff-viewer.png)
 
-The core loop is nearly identical: pick a task, get a worktree, run your agent of choice, watch the diff, review, push a PR. Both have in-app browsers, both schedule recurring agent runs, both handle multiple GitHub accounts, and both persist sessions across restarts. Choosing between them is about the edges, not the center.
+## Which should you choose?
 
-### Breadth of Integrations vs Breadth of Surfaces
+Choose Paradev if you want to continue Claude Code or Codex sessions from your phone and review changes before returning to your desk. Try the [mobile walkthrough](/blog/claude-code-codex-iphone), then the [maintenance automation](/blog/scheduled-agent-maintenance).
 
-Emdash's edge is intake: 30+ agent providers auto-detected, and issues flowing in from Linear, GitHub, Jira, GitLab, Asana, Monday, Notion, Trello, Plane, Featurebase, Plain, and Forgejo. If your work arrives from many trackers and your team runs exotic agents, Emdash probably supports it today. Superset's edge is output surfaces: beyond the desktop app there is a CLI, an MCP server, a TypeScript SDK, and a Slack bot, so the same orchestration can be scripted, embedded in other tools, and driven from chat. Emdash has no CLI, SDK, or public API; its automation is what the app's UI offers.
+Choose Emdash Classic if you need a Windows build, prefer the Apache-2.0 license, or depend on one of its issue integrations. Test the provider and tracker you need instead of selecting by the largest advertised integration count. For a team, Emdash 2.0 is the product to watch once it leaves early access.
 
-### Automation Depth
-
-Both schedule agent runs. Emdash's automations are cron-based with a clean run history and a convert-run-to-task flow. Superset's automations add programmatic control -- a TypeScript SDK for building agent pipelines, an MCP server so other agents can drive Superset, and Slack triggers -- which matters when scheduled runs need to compose into larger workflows rather than fire independently.
-
-### Remote and Team
-
-Emdash covers remote work with SSH: persistent remote projects and ephemeral per-task remote workspaces provisioned by your own scripts. Superset's remote access and cloud workspaces put whole workspaces on your own devices and network, with the same UI local or remote. On teams, Emdash is a free single-player tool; Superset has unlimited-user Pro plans, Slack-based team workflows, and an enterprise tier with SSO and audit logs.
-
-### Licensing
-
-Emdash is Apache-2.0, fully open source and free, with no paid tiers as of August 2026. Superset is source-available under ELv2 with free and paid plans. If a permissive OSS license is a hard requirement, Emdash has the cleaner answer; if you want a vendor with a support contract, that is Superset's model.
-
----
-
-## Pricing
-
-Superset offers a free tier and Pro at $20/seat/month. Emdash is free and open source with no paid tiers. Both are bring-your-own-agent: you pay Anthropic, OpenAI, or other providers for the underlying agents either way.
-
----
-
-## Which Should You Choose?
-
-**Choose Superset if you:**
-
-- Want CLI, MCP server, SDK, and Slack surfaces around the same orchestration core
-- Need automations that compose programmatically, not just fire on a schedule
-- Want cloud workspaces and team/enterprise features (SSO, audit logs)
-- Prefer a supported commercial product
-
-**Choose Emdash if you:**
-
-- Want a free, Apache-2.0 open-source ADE
-- Pull tasks from trackers like Jira, Asana, Notion, or Trello that Superset does not integrate
-- Run niche agent CLIs that Emdash already auto-detects
-- Only need the desktop app and are happy with cron automations
-
-**Verdict:** Emdash is one of the strongest open-source options in this category -- broad provider support, real diff review, an in-app browser, and scheduled automations, all free. Superset is the better fit when the desktop app is not enough: scriptable surfaces (CLI, MCP, SDK, Slack), cloud workspaces, and team features turn the same worktree-orchestration core into something a whole engineering org can standardize on.
-
----
+Both products offer ways to inspect agent output. Use the same task and acceptance checks to decide which makes that review easier for your team. Emdash Classic is open source; Emdash 2.0 lists no prices during early access. Paradev's paid feature requirements are listed on [pricing](/pricing). Agent-provider usage is separate.
 
 ## Frequently Asked Questions
 
-### Do Superset and Emdash both use Git worktrees?
+### Can Emdash schedule recurring work?
 
-Yes. Both create an isolated branch and worktree per task automatically. The isolation model is the same in practice; the differences are in surfaces, integrations, and team features.
+Yes. Emdash Classic documents cron-scheduled automations with run history and manual runs. Paradev automations run on a schedule or when an event arrives from GitHub, Slack, Linear, Sentry, Notion, or a webhook.
 
-### Is Emdash open source?
+### Does Emdash support remote development?
 
-Yes. Emdash is Apache-2.0 licensed and free, developed by General Action (YC W26). Superset is source-available under the Elastic License 2.0 with a free tier and paid plans.
+Yes. Emdash Classic connects to your own machines over SSH and runs projects and tasks there. Emdash cloud is part of Emdash 2.0, in early access.
 
-### Which supports more agents?
+### Is Paradev open source under the same license?
 
-Emdash's docs list 30+ auto-detected providers, from Claude Code and Codex to Goose, Droid, and Kimi. Superset runs Claude Code, Codex, OpenCode, Cursor, Copilot, Gemini, Mistral Vibe, and any custom terminal agent. In practice both run the mainstream agents; Emdash enumerates a longer tail.
-
-### Can both schedule recurring agent runs?
-
-Yes. Emdash has cron-scheduled automations with run history inside the app. Superset's automations add a TypeScript SDK, an MCP server, and a Slack bot, so scheduled sessions can be scripted and integrated into larger pipelines.
+No. Both are open source, under different licenses: Paradev uses the MIT License and Emdash uses Apache-2.0. Apache-2.0 adds an explicit patent grant; MIT does not. For other open-source options, see [Best Open-Source App for Claude Code](/compare/best-open-source-app-for-claude-code), and for other YC companies in this space, see [YC companies building coding agent tools](/compare/yc-companies-building-coding-agent-tools).

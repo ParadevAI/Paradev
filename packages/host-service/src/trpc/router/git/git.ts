@@ -9,16 +9,26 @@ import { createUserSimpleGit } from "../../../runtime/git/simple-git";
 import type { HostServiceContext } from "../../../types";
 import { getHostWorkerPool } from "../../../workers/host-worker-pool";
 import {
+	gitCheckoutBranchTask,
 	gitCommitFilesTask,
 	gitCommitTask,
 	gitDiffBulkTask,
 	gitDiffPatchTask,
 	gitDiffSideBlobTask,
 	gitFetchBaseRefTask,
+	gitFetchBranchesTask,
 	gitPushTask,
+	gitStagePathsTask,
+	gitStatusPartialTask,
 	gitStatusSnapshotTask,
 } from "../../../workers/tasks/git";
+import {
+	getLocalWorkspace,
+	updateLocalWorkspace,
+} from "../../../workspaces/local-workspace-store";
+import { cancelAndWaitWorkspaceTitleCommit } from "../../../workspaces/workspace-title-jobs";
 import { protectedProcedure, queryProcedure, router } from "../../index";
+import { rethrowWorkerTaskAbort } from "../../worker-abort";
 import { resolveGithubRepo } from "../workspace-creation/shared/project-helpers";
 import type {
 	ChangedFile,
@@ -43,6 +53,7 @@ import {
 	resolveDiffCategoryRefs,
 } from "./utils/git-helpers";
 import { gitStatusRefreshLimiter } from "./utils/git-status-refresh-limiter";
+import { gitStatusStore } from "./utils/git-status-store";
 import {
 	type GraphQLThreadsResult,
 	parseGraphQLThreads,
@@ -115,16 +126,52 @@ export const MAX_DIFF_STATS_BATCH = 500;
 
 /** Limiter-admitted status snapshot; shared by getStatus and the batched
  * diff-stats query so both see identical numbers for a workspace. */
+/**
+ * A mutation that rewrites the index or refs returns before the `.git/`
+ * watcher event flushes, and the client refetches status immediately. Mark
+ * the workspace for a full walk so that refetch cannot be served from cache.
+ */
+function invalidateStatus(workspaceId: string): void {
+	gitStatusStore.recordChange(workspaceId, undefined);
+}
+
+// A name git could read as an option (`--upload-pack=...`) never reaches it.
+const branchName = z
+	.string()
+	.min(1)
+	.refine((name) => !name.startsWith("-"), "Not a branch name");
+
+const CHECKOUT_REFUSALS = {
+	dirty: {
+		code: "PRECONDITION_FAILED",
+		message: () => "Commit or discard the changes in this workspace first.",
+	},
+	"held-elsewhere": {
+		code: "CONFLICT",
+		message: (branch: string) =>
+			`${branch} is checked out in another workspace.`,
+	},
+	"fetch-failed": {
+		code: "INTERNAL_SERVER_ERROR",
+		message: (branch: string) => `Could not fetch ${branch} from origin.`,
+	},
+	"not-found": {
+		code: "NOT_FOUND",
+		message: (branch: string) => `No branch ${branch} here or on origin.`,
+	},
+} as const;
+
 function runStatusSnapshot(
 	ctx: Parameters<typeof resolveWorktreePath>[0] &
-		Pick<HostServiceContext, "credentials">,
+		Pick<HostServiceContext, "credentials" | "eventBus">,
 	input: {
 		workspaceId: string;
 		baseBranch?: string;
 		priority?: "foreground" | "background";
 	},
 ) {
-	const requestKey = JSON.stringify({ baseBranch: input.baseBranch ?? null });
+	const baseBranch = input.baseBranch || undefined;
+	const requestKey = JSON.stringify({ baseBranch: baseBranch ?? null });
 	return gitStatusRefreshLimiter.run({
 		workspaceId: input.workspaceId,
 		requestKey,
@@ -133,30 +180,58 @@ function runStatusSnapshot(
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
 			const workerPool = getHostWorkerPool();
-			const result = await workerPool.run(
-				gitStatusSnapshotTask,
-				{ worktreePath, baseBranch: input.baseBranch, gitEnv },
-				{ timeoutMs: 15_000 },
-			);
-			if (result.baseRefFetchTarget) {
-				const target = result.baseRefFetchTarget;
-				const coordinatorGit = createUserSimpleGit(worktreePath).env(gitEnv);
-				// The coordinator maps live in this process, not in individual
-				// workers, so worktrees sharing one common Git dir share one TTL
-				// and in-flight fetch. The network fetch itself remains off-loop.
-				scheduleBaseRefFetch(coordinatorGit, worktreePath, target, () =>
-					workerPool.run(
-						gitFetchBaseRefTask,
-						{ worktreePath, target, gitEnv },
-						{
-							timeoutMs: 30_000,
-							strategy: "coalesce",
-							dedupeKey: `${worktreePath}:base-ref:${target.remote}/${target.branch}`,
-						},
-					),
+
+			const computeFull = async () => {
+				const snapshotStartedAt = Date.now();
+				const result = await workerPool.run(
+					gitStatusSnapshotTask,
+					{ worktreePath, baseBranch, gitEnv },
+					{ timeoutMs: 15_000 },
 				);
-			}
-			return result.snapshot;
+				if (result.baseRefFetchTarget) {
+					const target = result.baseRefFetchTarget;
+					const coordinatorGit = createUserSimpleGit(worktreePath, {
+						env: gitEnv,
+					});
+					// The coordinator maps live in this process, not in individual
+					// workers, so worktrees sharing one common Git dir share one TTL
+					// and in-flight fetch. The network fetch itself remains off-loop.
+					void scheduleBaseRefFetch(
+						coordinatorGit,
+						worktreePath,
+						target,
+						{ workspaceId: input.workspaceId, snapshotStartedAt },
+						() =>
+							workerPool.run(
+								gitFetchBaseRefTask,
+								{ worktreePath, target, gitEnv },
+								{
+									timeoutMs: 30_000,
+									strategy: "coalesce",
+									dedupeKey: `${worktreePath}:base-ref:${target.remote}/${target.branch}`,
+								},
+							),
+					).then((staleWorkspaceIds) => {
+						for (const workspaceId of staleWorkspaceIds) {
+							invalidateStatus(workspaceId);
+							ctx.eventBus.broadcastGitChanged(workspaceId);
+						}
+					});
+				}
+				return result.snapshot;
+			};
+
+			return gitStatusStore.read({
+				workspaceId: input.workspaceId,
+				baseBranch: baseBranch ?? null,
+				computeFull,
+				computePartial: (paths) =>
+					workerPool.run(
+						gitStatusPartialTask,
+						{ worktreePath, paths, gitEnv },
+						{ timeoutMs: 15_000 },
+					),
+			});
 		},
 	});
 }
@@ -175,8 +250,8 @@ function sumSnapshotDiffStats(snapshot: {
 	let additions = 0;
 	let deletions = 0;
 	for (const file of byPath.values()) {
-		additions += file.additions;
-		deletions += file.deletions;
+		additions += file.additions ?? 0;
+		deletions += file.deletions ?? 0;
 	}
 	return { additions, deletions, fileCount: byPath.size };
 }
@@ -188,6 +263,7 @@ const getDiffInputShape = z.object({
 	baseBranch: z.string().optional(),
 	commitHash: z.string().optional(),
 	fromHash: z.string().optional(),
+	includeFrom: z.boolean().optional(),
 });
 
 /** Upper bound on one getDiffBulk call — generous headroom over the largest
@@ -195,6 +271,25 @@ const getDiffInputShape = z.object({
  * runaway/malicious request. */
 const MAX_DIFF_BULK_PATHS = 2000;
 const DIFF_SIDE_FILE_MAX_BYTES = 10 * 1024 * 1024;
+
+// A rename is two index entries (delete of `oldPath`, add of `filePath`);
+// staging or unstaging only one end would split it into a delete plus an add.
+const stagingTargetInput = z.object({
+	workspaceId: z.string(),
+	filePath: z.string(),
+	oldPath: z.string().optional(),
+});
+
+function resolveStagingTargetPaths(
+	input: z.infer<typeof stagingTargetInput>,
+): string[] {
+	assertSafeRelativePath(input.filePath);
+	if (input.oldPath == null || input.oldPath === input.filePath) {
+		return [input.filePath];
+	}
+	assertSafeRelativePath(input.oldPath);
+	return [input.filePath, input.oldPath];
+}
 
 export const gitRouter = router({
 	listBranches: queryProcedure
@@ -245,6 +340,9 @@ export const gitRouter = router({
 			try {
 				return await runStatusSnapshot(ctx, input);
 			} catch (error) {
+				// A pane closing mid-request aborts the task; that is the client
+				// leaving, not a status failure.
+				rethrowWorkerTaskAbort(error);
 				// The worker boundary strips prototypes, so a simple-git failure
 				// arrives as a plain error — classify it by message here. The
 				// worktree can vanish between resolveWorktreePath's existsSync
@@ -353,12 +451,13 @@ export const gitRouter = router({
 				workspaceId: z.string(),
 				commitHash: z.string(),
 				fromHash: z.string().optional(),
+				includeFrom: z.boolean().optional(),
 			}),
 		)
 		.query(async ({ ctx, input }) => {
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
-			const dedupeKey = `${input.workspaceId}:commit-files:${input.fromHash ?? ""}:${input.commitHash}`;
+			const dedupeKey = `${input.workspaceId}:commit-files:${input.fromHash ?? ""}:${input.includeFrom ?? false}:${input.commitHash}`;
 			const files = await runCommitFilesDeduped(dedupeKey, () =>
 				getHostWorkerPool().run(
 					gitCommitFilesTask,
@@ -366,6 +465,7 @@ export const gitRouter = router({
 						worktreePath,
 						commitHash: input.commitHash,
 						fromHash: input.fromHash,
+						includeFrom: input.includeFrom,
 						gitEnv,
 					},
 					{
@@ -442,8 +542,19 @@ export const gitRouter = router({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
+			await cancelAndWaitWorkspaceTitleCommit(ctx.db, input.workspaceId);
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
+			// Background naming may have renamed the branch after the caller
+			// read it. Only then does the caller's name no longer exist, and
+			// the row holds the branch the workspace has now. The row can lag
+			// a checkout, so an existing name is always taken as given.
+			const callerBranchExists =
+				(await git.raw(["branch", "--list", input.oldName])).trim() !== "";
+			const oldName = callerBranchExists
+				? input.oldName
+				: (getLocalWorkspace(ctx.db, input.workspaceId)?.branch ??
+					input.oldName);
 
 			// Check if branch has been pushed to remote
 			try {
@@ -451,7 +562,7 @@ export const gitRouter = router({
 					"ls-remote",
 					"--heads",
 					"origin",
-					input.oldName,
+					oldName,
 				]);
 				if (remote.trim()) {
 					throw new TRPCError({
@@ -464,8 +575,78 @@ export const gitRouter = router({
 				// ls-remote failed — probably no remote, safe to rename
 			}
 
-			await git.raw(["branch", "-m", input.oldName, input.newName]);
+			await git.raw(["branch", "-m", oldName, input.newName]);
+			invalidateStatus(input.workspaceId);
 			return { name: input.newName };
+		}),
+
+	/**
+	 * Moves the workspace onto another branch of its repository. A branch that
+	 * only exists on the remote is fetched first; `git switch` then creates the
+	 * tracking branch. Refused while the tree is dirty, because the switch
+	 * would carry the changes along, and while another worktree holds the
+	 * branch, because git allows a branch in one worktree at a time.
+	 */
+	checkoutBranch: protectedProcedure
+		.input(z.object({ workspaceId: z.string(), branch: branchName }))
+		.mutation(async ({ ctx, input }) => {
+			await cancelAndWaitWorkspaceTitleCommit(ctx.db, input.workspaceId);
+			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
+			const result = await getHostWorkerPool()
+				.run(
+					gitCheckoutBranchTask,
+					{ worktreePath, branch: input.branch, gitEnv },
+					{ timeoutMs: 120_000 },
+				)
+				.catch((error: unknown) => {
+					rethrowEnvironmentalGitError(error);
+					throw error;
+				});
+			if (!result.ok) {
+				const refusal = CHECKOUT_REFUSALS[result.reason];
+				throw new TRPCError({
+					code: refusal.code,
+					message: refusal.message(input.branch),
+				});
+			}
+			updateLocalWorkspace(
+				{ db: ctx.db, eventBus: ctx.eventBus, userId: ctx.userId },
+				input.workspaceId,
+				{ branch: input.branch },
+			);
+			invalidateStatus(input.workspaceId);
+			return { branch: input.branch };
+		}),
+
+	fetchBranches: protectedProcedure
+		.input(
+			z.object({
+				workspaceId: z.string(),
+				branches: z.array(branchName).max(20),
+				missingOnly: z.boolean().default(false),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
+			const result = await getHostWorkerPool()
+				.run(
+					gitFetchBranchesTask,
+					{
+						worktreePath,
+						branches: input.branches,
+						missingOnly: input.missingOnly,
+						gitEnv,
+					},
+					{ timeoutMs: 120_000 },
+				)
+				.catch((error: unknown) => {
+					rethrowEnvironmentalGitError(error);
+					throw error;
+				});
+			if (result.fetched.length > 0) invalidateStatus(input.workspaceId);
+			return result;
 		}),
 
 	discardChanges: protectedProcedure
@@ -486,6 +667,7 @@ export const gitRouter = router({
 			} else {
 				await git.raw(["checkout", "HEAD", "--", input.filePath]);
 			}
+			invalidateStatus(input.workspaceId);
 			return { success: true };
 		}),
 
@@ -496,6 +678,7 @@ export const gitRouter = router({
 			const git = await ctx.git(worktreePath);
 			await git.raw(["checkout", "--", "."]);
 			await git.raw(["clean", "-fd"]);
+			invalidateStatus(input.workspaceId);
 			return { success: true };
 		}),
 
@@ -548,7 +731,40 @@ export const gitRouter = router({
 			for (const filePath of deletePaths) {
 				await removeFromWorktree(worktreePath, filePath);
 			}
+			invalidateStatus(input.workspaceId);
 			return { success: true };
+		}),
+
+	stageFile: protectedProcedure
+		.input(stagingTargetInput)
+		.mutation(async ({ ctx, input }) => {
+			const paths = resolveStagingTargetPaths(input);
+			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
+			const result = await getHostWorkerPool().run(gitStagePathsTask, {
+				worktreePath,
+				paths,
+				action: "stage",
+				gitEnv,
+			});
+			invalidateStatus(input.workspaceId);
+			return result;
+		}),
+
+	unstageFile: protectedProcedure
+		.input(stagingTargetInput)
+		.mutation(async ({ ctx, input }) => {
+			const paths = resolveStagingTargetPaths(input);
+			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
+			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
+			const result = await getHostWorkerPool().run(gitStagePathsTask, {
+				worktreePath,
+				paths,
+				action: "unstage",
+				gitEnv,
+			});
+			invalidateStatus(input.workspaceId);
+			return result;
 		}),
 
 	stageAll: protectedProcedure
@@ -557,6 +773,7 @@ export const gitRouter = router({
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			await git.raw(["add", "-A"]);
+			invalidateStatus(input.workspaceId);
 			return { success: true };
 		}),
 
@@ -566,6 +783,7 @@ export const gitRouter = router({
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const git = await ctx.git(worktreePath);
 			await git.raw(["reset", "HEAD"]);
+			invalidateStatus(input.workspaceId);
 			return { success: true };
 		}),
 
@@ -598,6 +816,7 @@ export const gitRouter = router({
 					message: "Nothing to commit",
 				});
 			}
+			invalidateStatus(input.workspaceId);
 			return { success: true, hash: result.hash };
 		}),
 
@@ -617,15 +836,24 @@ export const gitRouter = router({
 						.sync()
 				: null;
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
-			const result = await getHostWorkerPool().run(
-				gitPushTask,
-				{
-					worktreePath,
-					linkedPrHeadBranch: linkedPr?.headBranch ?? null,
-					gitEnv,
-				},
-				{ timeoutMs: 120_000 },
-			);
+			const result = await getHostWorkerPool()
+				.run(
+					gitPushTask,
+					{
+						worktreePath,
+						linkedPrHeadBranch: linkedPr?.headBranch ?? null,
+						gitEnv,
+					},
+					{ timeoutMs: 120_000 },
+				)
+				.catch((error: unknown) => {
+					// A push the user's hook or the remote refused arrives from the
+					// worker as a plain error carrying git's refusal text; the
+					// desktop shows that text as-is, so only the classification
+					// changes here.
+					rethrowEnvironmentalGitError(error);
+					throw error;
+				});
 			if (!result.ok) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
@@ -635,6 +863,7 @@ export const gitRouter = router({
 							: "No git remote to push to",
 				});
 			}
+			invalidateStatus(input.workspaceId);
 			return { success: true };
 		}),
 
@@ -695,6 +924,7 @@ export const gitRouter = router({
 					baseBranch: input.baseBranch,
 					commitHash: input.commitHash,
 					fromHash: input.fromHash,
+					includeFrom: input.includeFrom,
 					gitEnv,
 				},
 				{ timeoutMs: 30_000 },
@@ -717,6 +947,7 @@ export const gitRouter = router({
 				baseBranch: z.string().optional(),
 				commitHash: z.string().optional(),
 				fromHash: z.string().optional(),
+				includeFrom: z.boolean().optional(),
 			}),
 		)
 		.query(async ({ ctx, input }) => {
@@ -735,6 +966,7 @@ export const gitRouter = router({
 					baseBranch: input.baseBranch,
 					commitHash: input.commitHash,
 					fromHash: input.fromHash,
+					includeFrom: input.includeFrom,
 					gitEnv,
 				},
 				{ timeoutMs: 60_000 },
@@ -756,6 +988,7 @@ export const gitRouter = router({
 				baseBranch: z.string().optional(),
 				commitHash: z.string().optional(),
 				fromHash: z.string().optional(),
+				includeFrom: z.boolean().optional(),
 			}),
 		)
 		.query(async ({ ctx, input }) => {
@@ -764,20 +997,33 @@ export const gitRouter = router({
 				assertSafeRelativePath(path);
 			const worktreePath = resolveWorktreePath(ctx, input.workspaceId);
 			const gitEnv = await resolveGitTaskEnv(ctx, worktreePath);
-			return getHostWorkerPool().run(
-				gitDiffPatchTask,
-				{
-					worktreePath,
-					category: input.category,
-					paths: input.paths,
-					untrackedPaths: input.untrackedPaths,
-					baseBranch: input.baseBranch,
-					commitHash: input.commitHash,
-					fromHash: input.fromHash,
-					gitEnv,
-				},
-				{ timeoutMs: 60_000 },
-			);
+			return getHostWorkerPool()
+				.run(
+					gitDiffPatchTask,
+					{
+						worktreePath,
+						category: input.category,
+						paths: input.paths,
+						untrackedPaths: input.untrackedPaths,
+						baseBranch: input.baseBranch,
+						commitHash: input.commitHash,
+						fromHash: input.fromHash,
+						includeFrom: input.includeFrom,
+						gitEnv,
+					},
+					{ timeoutMs: 60_000 },
+				)
+				.catch((error: unknown) => {
+					rethrowEnvironmentalGitError(error);
+					if (error instanceof Error && error.name === "BaseRefMissingError") {
+						throw new TRPCError({
+							code: "NOT_FOUND",
+							message: error.message,
+							cause: { kind: "BASE_REF_MISSING" },
+						});
+					}
+					throw error;
+				});
 		}),
 
 	getBranchSyncStatus: queryProcedure
@@ -957,6 +1203,7 @@ export const gitRouter = router({
 			return { logs: typeof data === "string" ? data : String(data) };
 		}),
 
+	/** @deprecated Use the API's `integration.github.getPullRequestThreads`, which acts as the viewer. Kept for released clients. */
 	getPullRequestThreads: queryProcedure
 		.meta({ timeoutMs: 30_000 })
 		.input(z.object({ workspaceId: z.string() }))
@@ -1060,6 +1307,7 @@ export const gitRouter = router({
 			return { reviewThreads, conversationComments };
 		}),
 
+	/** @deprecated Use the API's `integration.github.setPullRequestThreadResolution`, which acts as the viewer. Kept for released clients. */
 	setReviewThreadResolution: protectedProcedure
 		.input(
 			z.object({
@@ -1107,6 +1355,8 @@ export const gitRouter = router({
 	 * Replies into a review thread on the workspace's linked PR. Threads onto
 	 * `commentId` — a REST databaseId from getPullRequestThreads — which
 	 * GitHub accepts for any comment already in the thread.
+	 *
+	 * @deprecated Use the API's `integration.github.replyToPullRequestThread`, which acts as the viewer. Kept for released clients.
 	 */
 	replyToReviewThread: protectedProcedure
 		.input(

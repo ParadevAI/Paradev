@@ -5,7 +5,19 @@ export {
 	fileResponsePolicy,
 	pageAssetResponsePolicy,
 } from "./file-policy";
-export { injectScriptTag, RUNTIME_SCRIPT_PATH } from "./inject";
+export {
+	contentRevision,
+	documentEtag,
+	injectHeadScriptTag,
+	injectScriptTag,
+	injectStyleTag,
+	isRuntimeScriptPath,
+	RUNTIME_SCRIPT_PATH,
+	STORAGE_SCRIPT_PATH,
+	storageScriptPath,
+	TOOLS_SCRIPT_PATH,
+	toolsScriptPath,
+} from "./inject";
 export {
 	fileOriginalKey,
 	pageManifestKey,
@@ -18,18 +30,32 @@ export {
 	type PageManifestVersion,
 	type PageVisibility,
 	parsePageManifest,
+	publiclyReadable,
 	servedVersionOf,
 } from "./manifest";
+export { PAGE_THEME_CSS } from "./theme";
 export {
+	type AgentSessionTicketClaims,
+	type AgentSessionTicketScope,
 	type FileTicketClaims,
+	type PageConnectTicketClaims,
 	type PageTicketClaims,
+	signAgentSessionTicket,
+	signClaims,
 	signFileTicket,
+	signPageConnectTicket,
 	signPageTicket,
+	verifyAgentSessionTicket,
+	verifyClaims,
 	verifyFileTicket,
+	verifyPageConnectTicket,
 	verifyPageTicket,
 } from "./ticket";
 export {
 	fileUrl,
+	PAGE_THUMBNAIL_HEIGHT,
+	PAGE_THUMBNAIL_WIDTH,
+	pageFrameOrigin,
 	pageIdFromHost,
 	pageOrigin,
 	pageThumbnailUrl,

@@ -1,6 +1,6 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { getI18nInstance } from "@superset/i18n/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { localizedAlternates } from "@/app/[lang]/metadata";
@@ -8,6 +8,7 @@ import { initServerI18n } from "@/app/i18n-server";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const lang = await initServerI18n();
+	const i18n = getI18nInstance(lang);
 	return {
 		title: i18n._(
 			msg({
@@ -16,7 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
 		),
 		description: i18n._(
 			msg({
-				message: "Browse shared themes and future agent configs for Superset.",
+				message:
+					"Browse the Paradev marketplace: skills and MCP tools for your agents, theme files you can import into the app, and a future home for agent configs.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/marketplace"),
@@ -25,10 +27,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const marketplaceLinks = [
 	{
+		href: "/marketplace/plugins",
+		label: msg({ message: "Plugins" }),
+		description: msg({
+			message: "Skills and MCP tools for your agents. Submit your own.",
+		}),
+	},
+	{
 		href: "/marketplace/themes",
 		label: msg({ message: "Themes" }),
 		description: msg({
-			message: "Shared theme JSON files you can import into Superset.",
+			message: "Shared theme JSON files you can import into Paradev.",
 		}),
 	},
 	{

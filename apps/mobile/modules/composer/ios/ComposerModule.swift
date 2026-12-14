@@ -6,16 +6,52 @@ public final class ComposerModule: Module {
   public func definition() -> ModuleDefinition {
     Name("Composer")
 
+    /// The composer's image viewer, for images shown outside the composer —
+    /// a sent message's attachments.
+    AsyncFunction("presentImage") { (uri: String) in
+      guard let presenter = self.appContext?.utilities?.currentViewController() else { return }
+      weak var host: UIViewController?
+      let viewer = UIHostingController(
+        rootView: ComposerImageViewer(uri: uri) { host?.dismiss(animated: true) }
+      )
+      host = viewer
+      viewer.modalPresentationStyle = .fullScreen
+      viewer.view.backgroundColor = .black
+      presenter.present(viewer, animated: true)
+    }.runOnQueue(.main)
+
+    /// The composer's file preview, rendered to a PNG beside the file so
+    /// React Native can show it. Nil when QuickLook has nothing to draw.
+    AsyncFunction("fileThumbnail") { (uri: String, side: Double) async -> String? in
+      guard let fileURL = URL(string: uri), fileURL.isFileURL else { return nil }
+      let scale = await MainActor.run { UIScreen.main.scale }
+      guard
+        let image = await ComposerThumbnailCache.shared.thumbnail(
+          for: uri,
+          fitting: CGSize(width: side, height: side),
+          scale: scale
+        ),
+        let png = image.pngData()
+      else { return nil }
+      let target = fileURL.appendingPathExtension("thumbnail.png")
+      guard (try? png.write(to: target, options: .atomic)) != nil else { return nil }
+      return target.absoluteString
+    }
+
     View(ComposerAnchorView.self) {
       Events(
         "onSubmit",
         "onAttachmentsPress",
         "onDictationError",
         "onModelPress",
+        "onLaunchOptionPress",
+        "onModeSelect",
+        "onStop",
         "onChipPress",
         "onQuickKeyPress",
         "onSessionTabPress",
         "onSessionTabClose",
+        "onSessionTabRename",
         "onSessionTabCopyId",
         "onQuickKeysActionPress",
         "onNewSessionPress",
@@ -48,21 +84,43 @@ public final class ComposerModule: Module {
       /// the card jumps to its new height and the rows slide into place inside
       /// it. See `ComposerMetrics.growth`.
       Prop("attachments") { (view: ComposerAnchorView, attachments: [ComposerAttachment]) in
-        withAnimation(ComposerMetrics.growth) {
+        placing(view.overlay.model, ComposerMetrics.growth) {
           view.overlay.model.attachments = attachments
         }
       }
 
       Prop("selectedModel") { (view: ComposerAnchorView, model: ComposerMenuOption?) in
-        withAnimation(ComposerMetrics.controlSwap) {
+        placing(view.overlay.model, ComposerMetrics.controlSwap) {
           view.overlay.model.selectedModel = model
+        }
+      }
+
+      Prop("launchOptions") { (view: ComposerAnchorView, options: [ComposerMenuOption]) in
+        placing(view.overlay.model, ComposerMetrics.controlSwap) {
+          view.overlay.model.launchOptions = options
+        }
+      }
+
+      Prop("modeOptions") { (view: ComposerAnchorView, options: [ComposerModeOption]) in
+        placing(view.overlay.model, ComposerMetrics.controlSwap) {
+          view.overlay.model.modeOptions = options
+        }
+      }
+
+      Prop("selectedModeId") { (view: ComposerAnchorView, id: String?) in
+        view.overlay.model.selectedModeId = id
+      }
+
+      Prop("canStop") { (view: ComposerAnchorView, canStop: Bool) in
+        placing(view.overlay.model, ComposerMetrics.controlSwap) {
+          view.overlay.model.canStop = canStop
         }
       }
 
       /// Send becomes a spinner and the mic steps aside, which relays out the
       /// control row — same transaction rule as everything else that moves it.
       Prop("isSending") { (view: ComposerAnchorView, isSending: Bool) in
-        withAnimation(ComposerMetrics.controlSwap) {
+        placing(view.overlay.model, ComposerMetrics.controlSwap) {
           view.overlay.model.isSending = isSending
         }
       }
@@ -70,7 +128,7 @@ public final class ComposerModule: Module {
       /// The terminal's keys above the card. Same transaction rule: the strip
       /// appearing or changing resizes the whole cluster.
       Prop("quickKeys") { (view: ComposerAnchorView, keys: [ComposerQuickKey]) in
-        withAnimation(ComposerMetrics.growth) {
+        placing(view.overlay.model, ComposerMetrics.growth) {
           view.overlay.model.quickKeys = keys
         }
       }
@@ -85,7 +143,7 @@ public final class ComposerModule: Module {
       /// on a strip that has not changed — every five seconds, forever.
       Prop("sessionTabs") { (view: ComposerAnchorView, tabs: [ComposerSessionTab]) in
         guard view.overlay.model.sessionTabs != tabs else { return }
-        withAnimation(ComposerMetrics.growth) {
+        placing(view.overlay.model, ComposerMetrics.growth) {
           view.overlay.model.sessionTabs = tabs
         }
       }
@@ -98,7 +156,7 @@ public final class ComposerModule: Module {
       /// a jump. See `ComposerQuickKeys`.
       Prop("quickKeysAction") { (view: ComposerAnchorView, action: ComposerQuickKeysAction?) in
         guard view.overlay.model.quickKeysAction != action else { return }
-        withAnimation(ComposerMetrics.growth) {
+        placing(view.overlay.model, ComposerMetrics.growth) {
           view.overlay.model.quickKeysAction = action
         }
       }
@@ -115,13 +173,13 @@ public final class ComposerModule: Module {
       /// open the panel mid-draft, which resizes the cluster — same
       /// transaction rule as the strip above.
       Prop("slashCommands") { (view: ComposerAnchorView, commands: [ComposerSlashCommand]) in
-        withAnimation(ComposerMetrics.growth) {
+        placing(view.overlay.model, ComposerMetrics.growth) {
           view.overlay.model.slashCommands = commands
         }
       }
 
       Prop("showAttachments") { (view: ComposerAnchorView, shows: Bool) in
-        withAnimation(ComposerMetrics.controlSwap) {
+        placing(view.overlay.model, ComposerMetrics.controlSwap) {
           view.overlay.model.showsAttachments = shows
         }
       }
@@ -131,10 +189,17 @@ public final class ComposerModule: Module {
         view.overlay.model.autocapitalization = mode == "never" ? .never : .sentences
       }
 
+      /// The terminal's shorter floor for the expanded editor. Set once at
+      /// mount like `autocapitalization` — no transaction, since it never
+      /// changes under a caller that isn't flipping surfaces mid-session.
+      Prop("compactEditor") { (view: ComposerAnchorView, compact: Bool) in
+        view.overlay.model.compactEditor = compact
+      }
+
       /// Same reasoning as `attachments`: the chip row is a whole row of card
       /// height appearing or leaving.
       Prop("headerChips") { (view: ComposerAnchorView, chips: [ComposerMenuOption]) in
-        withAnimation(ComposerMetrics.growth) {
+        placing(view.overlay.model, ComposerMetrics.growth) {
           view.overlay.model.headerChips = chips
         }
       }
@@ -170,6 +235,22 @@ public final class ComposerModule: Module {
 /// The composer deliberately occupies no layout space — it floats over a list
 /// that does not shift, so callers reserve room for it with a content inset
 /// instead.
+/// Runs a prop mutation on the composer's layout transaction — unless the
+/// composer is still being placed, in which case there is no previous frame to
+/// animate from and a transaction would travel the card in from the origin.
+/// See `ComposerModel.isAppearing`.
+private func placing(
+  _ model: ComposerModel,
+  _ animation: Animation,
+  _ mutate: () -> Void
+) {
+  if model.isAppearing {
+    mutate()
+  } else {
+    withAnimation(animation, mutate)
+  }
+}
+
 final class ComposerAnchorView: ExpoView {
   let overlay = ComposerOverlayController()
 
@@ -177,10 +258,14 @@ final class ComposerAnchorView: ExpoView {
   private let onAttachmentsPress = EventDispatcher()
   private let onDictationError = EventDispatcher()
   private let onModelPress = EventDispatcher()
+  private let onLaunchOptionPress = EventDispatcher()
+  private let onModeSelect = EventDispatcher()
+  private let onStop = EventDispatcher()
   private let onChipPress = EventDispatcher()
   private let onQuickKeyPress = EventDispatcher()
   private let onSessionTabPress = EventDispatcher()
   private let onSessionTabClose = EventDispatcher()
+  private let onSessionTabRename = EventDispatcher()
   private let onSessionTabCopyId = EventDispatcher()
   private let onQuickKeysActionPress = EventDispatcher()
   private let onNewSessionPress = EventDispatcher()
@@ -201,6 +286,13 @@ final class ComposerAnchorView: ExpoView {
       self?.onDictationError(["message": message])
     }
     overlay.model.onModelPress = { [weak self] in self?.onModelPress([:]) }
+    overlay.model.onLaunchOptionPress = { [weak self] id in
+      self?.onLaunchOptionPress(["id": id])
+    }
+    overlay.model.onModeSelect = { [weak self] id in
+      self?.onModeSelect(["id": id])
+    }
+    overlay.model.onStop = { [weak self] in self?.onStop([:]) }
     overlay.model.onQuickKeyPress = { [weak self] id in
       self?.onQuickKeyPress(["id": id])
     }
@@ -209,6 +301,9 @@ final class ComposerAnchorView: ExpoView {
     }
     overlay.model.onSessionTabClose = { [weak self] id in
       self?.onSessionTabClose(["id": id])
+    }
+    overlay.model.onSessionTabRename = { [weak self] id in
+      self?.onSessionTabRename(["id": id])
     }
     overlay.model.onSessionTabCopyId = { [weak self] id in
       self?.onSessionTabCopyId(["id": id])

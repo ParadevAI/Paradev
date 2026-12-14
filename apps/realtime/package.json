@@ -1,0 +1,28 @@
+{
+	"name": "@superset/realtime",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"deploy": "wrangler deploy",
+		"dev": "wrangler dev",
+		"test": "bun test",
+		"test:integration": "bun scripts/storage-integration.ts",
+		"typecheck": "tsc --noEmit --emitDeclarationOnly false"
+	},
+	"dependencies": {
+		"@sentry/cloudflare": "10.68.0",
+		"@superset/agent-harness": "workspace:*",
+		"@superset/chat": "workspace:*",
+		"@superset/shared": "workspace:*",
+		"hono": "4.13.24",
+		"partyserver": "0.5.9"
+	},
+	"devDependencies": {
+		"@cloudflare/workers-types": "5.20260801.1",
+		"@superset/typescript": "workspace:*",
+		"jose": "6.2.13",
+		"typescript": "7.0.2",
+		"wrangler": "4.172.1"
+	}
+}

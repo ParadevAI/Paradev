@@ -9,19 +9,22 @@ import {
 	ContextMenuSubTrigger,
 	ContextMenuTrigger,
 } from "@superset/ui/context-menu";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import {
 	LuArchive,
-	LuArrowRightLeft,
 	LuArrowUp,
+	LuEye,
+	LuEyeOff,
 	LuFolderPlus,
+	LuFolderSymlink,
+	LuPin,
 	LuX,
 } from "react-icons/lu";
-import { useArchiveWorkspaceIntent } from "renderer/stores/archive-workspace-intent";
+import { useBulkWorkspaceArchiveActions } from "../../../../hooks/useBulkWorkspaceArchiveActions";
 import { useBulkWorkspaceMoveActions } from "../../../../hooks/useBulkWorkspaceMoveActions";
 import { useDashboardSidebarHoverActions } from "../../../../providers/DashboardSidebarHoverProvider";
 import { useDashboardSidebarSelection } from "../../../../providers/DashboardSidebarSelectionProvider";
-import { selectArchivableWorkspaceIds } from "../../../../utils/selectArchivableWorkspaceIds";
+import { useSidebarWorkspacesReadActions } from "../../../../providers/DashboardSidebarWorkspaceStatusProvider";
 import { useWorkspaceBulkMenuScope } from "../WorkspaceBulkMenuScope";
 
 interface DashboardSidebarWorkspaceBulkContextMenuProps {
@@ -38,6 +41,7 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 		createGroupFromSelection,
 		groupedWorkspaceIds,
 		moveSelectionToSection,
+		pinSelection,
 		sectionMenuState,
 		sections,
 		selectedWorkspaces,
@@ -47,36 +51,46 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 		workspacesById: scope?.workspacesById ?? new Map(),
 		sectionIdByWorkspaceId: scope?.sectionIdByWorkspaceId ?? new Map(),
 	});
+	const { archivableCount, archiveSelection } =
+		useBulkWorkspaceArchiveActions(selectedWorkspaces);
+	const { hasUnread, markRead, markUnread } = useSidebarWorkspacesReadActions();
+	const [isAnyUnread, setIsAnyUnread] = useState(false);
+
 	if (!scope) return children;
 
-	// Below the early return: this menu wraps every sidebar row, and the
-	// selection only matters for the one whose menu is open.
-	const archivableIds = selectArchivableWorkspaceIds(selectedWorkspaces);
-	const archiveSelection = () => {
-		if (archivableIds.length === 0) return;
-		useArchiveWorkspaceIntent
-			.getState()
-			.request({ workspaceIds: archivableIds, source: "bulk" });
-		clearSelection();
-	};
-
 	const count = selectedWorkspaces.length;
+	const selectedIds = selectedWorkspaces.map((workspace) => workspace.id);
 
 	return (
-		<ContextMenu onOpenChange={setContextMenuOpen}>
+		<ContextMenu
+			onOpenChange={(open) => {
+				setContextMenuOpen(open);
+				if (open) setIsAnyUnread(hasUnread(selectedIds));
+			}}
+		>
 			<ContextMenuTrigger asChild>{children}</ContextMenuTrigger>
 			<ContextMenuContent onCloseAutoFocus={(event) => event.preventDefault()}>
+				<ContextMenuItem onSelect={pinSelection}>
+					<LuPin className="size-4 mr-2" />
+					<Trans>Pin {count}</Trans>
+				</ContextMenuItem>
+				{isAnyUnread ? (
+					<ContextMenuItem onSelect={() => markRead(selectedIds)}>
+						<LuEye className="size-4 mr-2" />
+						<Trans>Mark as Read</Trans>
+					</ContextMenuItem>
+				) : (
+					<ContextMenuItem onSelect={() => markUnread(selectedIds)}>
+						<LuEyeOff className="size-4 mr-2" />
+						<Trans>Mark as Unread</Trans>
+					</ContextMenuItem>
+				)}
 				<ContextMenuSub>
 					<ContextMenuSubTrigger>
-						<LuArrowRightLeft className="size-4 mr-2" />
+						<LuFolderSymlink className="size-4 mr-2" />
 						<Trans>Move {count} to Group</Trans>
 					</ContextMenuSubTrigger>
 					<ContextMenuSubContent>
-						<ContextMenuItem onSelect={createGroupFromSelection}>
-							<LuFolderPlus className="size-4 mr-2" />
-							<Trans>New group</Trans>
-						</ContextMenuItem>
-						{sectionMenuState === "populated" && <ContextMenuSeparator />}
 						{sections?.map((section) => (
 							<ContextMenuItem
 								key={section.id}
@@ -100,6 +114,11 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 								)}
 							</ContextMenuItem>
 						)}
+						<ContextMenuSeparator />
+						<ContextMenuItem onSelect={createGroupFromSelection}>
+							<LuFolderPlus className="size-4 mr-2" />
+							<Trans>Create new group</Trans>
+						</ContextMenuItem>
 					</ContextMenuSubContent>
 				</ContextMenuSub>
 				{groupedWorkspaceIds.length > 0 && (
@@ -109,11 +128,11 @@ export function DashboardSidebarWorkspaceBulkContextMenu({
 					</ContextMenuItem>
 				)}
 				<ContextMenuSeparator />
-				{archivableIds.length > 0 && (
+				{archivableCount > 0 && (
 					<ContextMenuItem onSelect={archiveSelection}>
 						<LuArchive className="size-4 mr-2" />
 						<Plural
-							value={archivableIds.length}
+							value={archivableCount}
 							one="Archive # Workspace"
 							other="Archive # Workspaces"
 						/>

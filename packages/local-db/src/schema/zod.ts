@@ -125,6 +125,12 @@ export const terminalPresetSchema = z.object({
 	cliImportPending: z.boolean().optional(),
 	/** Organization-scoped destination for the v2 one-shot import. */
 	cliTargetOrganizationId: z.string().optional(),
+	/**
+	 * Tombstone left by `superset scripts delete`. V2 removes its copy, then
+	 * drops the row from this store. Kept as a marker rather than an immediate
+	 * removal so a script the desktop already imported is deleted there too.
+	 */
+	cliDeletePending: z.boolean().optional(),
 });
 
 export type TerminalPreset = z.infer<typeof terminalPresetSchema>;
@@ -213,3 +219,12 @@ export {
 export const FILE_OPEN_MODES = ["split-pane", "new-tab"] as const;
 
 export type FileOpenMode = (typeof FILE_OPEN_MODES)[number];
+
+export const FILE_AUTO_SAVE_MODES = [
+	"off",
+	"afterDelay",
+	"onFocusChange",
+	"onWindowChange",
+] as const;
+
+export type FileAutoSaveMode = (typeof FILE_AUTO_SAVE_MODES)[number];

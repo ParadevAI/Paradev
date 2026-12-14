@@ -1,16 +1,29 @@
 import { db, dbWs } from "@superset/db/client";
 import {
+	attachments,
+	files,
+	pageCommentReads,
 	pageComments,
 	pageCommentThreads,
 	pages,
 	pageVersions,
 	type SelectPage,
 	users,
+	workspacePages,
 } from "@superset/db/schema";
+import { fileOriginalKey } from "@superset/shared/usercontent";
 import { TRPCError, type TRPCRouterRecord } from "@trpc/server";
-import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
-import { protectedProcedure, userError } from "../../trpc";
-import { assertPageReadable } from "../page/access";
+import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { reapOrphanFiles } from "../../lib/files";
+import { presignedPutUrl } from "../../lib/r2";
+import { personProcedure, userError } from "../../trpc";
+import {
+	assertPageCommentable,
+	assertPageReadable,
+	loadPageShareRole,
+	pageReadableBy,
+} from "../page/access";
+import { readAsMember } from "../page/read-loader";
 import { requireActiveOrgMembership } from "../utils/active-org";
 import {
 	agentSessionFor,
@@ -18,23 +31,48 @@ import {
 	shouldActivateOnWrite,
 } from "./agent-access";
 import {
+	attachImagesToComment,
+	loadCommentAttachments,
+	mintAttachmentEntries,
+	shapeAttachments,
+	verifyCommentImages,
+} from "./attachments";
+import {
+	createCommentImageUploadSchema,
 	createPageCommentThreadSchema,
 	deletePageCommentThreadSchema,
-	type ElementAnchor,
 	editPageCommentSchema,
+	listOrganizationPageCommentsSchema,
 	listPageCommentsSchema,
+	markReadPageCommentsSchema,
 	replyPageCommentSchema,
 	resolvePageCommentThreadSchema,
 } from "./schema";
+import { shapeComment, shapeThread } from "./shape";
+
+/** "comment" for anything that writes to the conversation; "read" otherwise. */
+type PageNeed = "read" | "comment";
+
+async function assertPageAllows(
+	page: SelectPage,
+	userId: string,
+	need: PageNeed,
+) {
+	const shareRole = await loadPageShareRole(page, userId);
+	if (need === "comment") assertPageCommentable(page, userId, shareRole);
+	else assertPageReadable(page, userId, shareRole);
+}
 
 async function loadReadablePage({
 	pageId,
 	organizationId,
 	userId,
+	need = "read",
 }: {
 	pageId: string;
 	organizationId: string;
 	userId: string;
+	need?: PageNeed;
 }): Promise<SelectPage> {
 	const [page] = await db
 		.select()
@@ -49,7 +87,7 @@ async function loadReadablePage({
 			i18nKey: "serverError.pageComment.pageNotFound",
 		});
 	}
-	assertPageReadable(page, userId);
+	await assertPageAllows(page, userId, need);
 	return page;
 }
 
@@ -57,10 +95,12 @@ async function loadThread({
 	threadId,
 	organizationId,
 	userId,
+	need = "read",
 }: {
 	threadId: string;
 	organizationId: string;
 	userId: string;
+	need?: PageNeed;
 }) {
 	const [row] = await db
 		.select({ thread: pageCommentThreads, page: pages })
@@ -81,17 +121,23 @@ async function loadThread({
 			i18nKey: "serverError.pageComment.threadNotFound",
 		});
 	}
-	assertPageReadable(row.page, userId);
+	await assertPageAllows(row.page, userId, need);
 	return row;
 }
 
 export const pageCommentRouter = {
-	list: protectedProcedure
+	list: personProcedure
 		.input(listPageCommentsSchema)
 		.query(async ({ ctx, input }) => {
-			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
-			await loadReadablePage({ pageId: input.pageId, organizationId, userId });
+			const page = await readAsMember(ctx, input.pageId, async () =>
+				loadReadablePage({
+					pageId: input.pageId,
+					organizationId: await requireActiveOrgMembership(ctx),
+					userId,
+				}),
+			);
+			if (!page) return [];
 
 			const activatedOnly = ctx.agentCaller
 				? true
@@ -136,6 +182,10 @@ export const pageCommentRouter = {
 				)
 				.orderBy(asc(pageComments.createdAt));
 
+			const attachmentsByComment = await loadCommentAttachments(
+				commentRows.map((row) => row.comment.id),
+			);
+
 			const byThread = new Map<string, typeof commentRows>();
 			for (const row of commentRows) {
 				const existing = byThread.get(row.comment.threadId);
@@ -143,31 +193,257 @@ export const pageCommentRouter = {
 				else byThread.set(row.comment.threadId, [row]);
 			}
 
-			return threadRows.map(({ thread, version }) => ({
-				id: thread.id,
-				anchorKind: thread.anchorKind,
-				anchor: thread.anchor as ElementAnchor | null,
-				anchorText: thread.anchorText,
-				resolved: thread.resolvedAt !== null,
-				createdAt: thread.createdAt,
-				version,
-				comments: (byThread.get(thread.id) ?? []).map((row) => ({
-					id: row.comment.id,
-					body: row.comment.body,
-					authorKind: row.comment.authorKind,
-					authorName: row.authorName ?? "Unknown",
-					authorImage: row.authorImage ?? null,
-					createdAt: row.comment.createdAt,
-				})),
-			}));
+			return threadRows.map(({ thread, version }) =>
+				shapeThread(
+					thread,
+					version,
+					(byThread.get(thread.id) ?? []).map((row) =>
+						shapeComment(
+							row.comment,
+							{
+								name: row.authorName,
+								image: row.authorImage,
+							},
+							attachmentsByComment.get(row.comment.id) ?? [],
+						),
+					),
+				),
+			);
 		}),
 
-	create: protectedProcedure
-		.input(createPageCommentThreadSchema)
+	markRead: personProcedure
+		.input(markReadPageCommentsSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
 			const userId = ctx.session.user.id;
 			await loadReadablePage({ pageId: input.pageId, organizationId, userId });
+
+			const now = new Date();
+			const seenThrough =
+				input.seenThrough && input.seenThrough < now ? input.seenThrough : now;
+			await db
+				.insert(pageCommentReads)
+				.values({ userId, pageId: input.pageId, lastSeenAt: seenThrough })
+				.onConflictDoUpdate({
+					target: [pageCommentReads.userId, pageCommentReads.pageId],
+					// Two calls can land out of order; the watermark only moves forward.
+					set: {
+						lastSeenAt: sql`greatest(${pageCommentReads.lastSeenAt}, excluded.last_seen_at)`,
+					},
+				});
+
+			return { pageId: input.pageId };
+		}),
+
+	/**
+	 * One query for the whole organization, so a sweep does not call `list`
+	 * once per page. Visibility is the same rule `page.list` applies, enforced
+	 * in the join rather than by loading each page.
+	 */
+	listForOrganization: personProcedure
+		.input(listOrganizationPageCommentsSchema)
+		.query(async ({ ctx, input }) => {
+			const organizationId = await requireActiveOrgMembership(ctx);
+			const userId = ctx.session.user.id;
+
+			const activatedOnly = ctx.agentCaller
+				? true
+				: (input?.activatedOnly ?? false);
+
+			const readable = and(
+				eq(pages.organizationId, organizationId),
+				pageReadableBy(userId),
+				activatedOnly
+					? isNotNull(pageCommentThreads.agentActivatedAt)
+					: undefined,
+				input?.unresolvedOnly
+					? isNull(pageCommentThreads.resolvedAt)
+					: undefined,
+			);
+
+			let scoped = db
+				.select({
+					thread: pageCommentThreads,
+					version: pageVersions.version,
+					pageTitle: pages.title,
+					pageSlug: pages.slug,
+				})
+				.from(pageCommentThreads)
+				.innerJoin(pages, eq(pages.id, pageCommentThreads.pageId))
+				.innerJoin(
+					pageVersions,
+					eq(pageVersions.id, pageCommentThreads.pageVersionId),
+				)
+				.$dynamic();
+
+			if (input?.workspaceId) {
+				scoped = scoped.innerJoin(
+					workspacePages,
+					and(
+						eq(workspacePages.pageId, pages.id),
+						eq(workspacePages.workspaceId, input.workspaceId),
+					),
+				);
+			}
+
+			const threadRows = await scoped
+				.where(readable)
+				.orderBy(asc(pageCommentThreads.createdAt));
+
+			if (threadRows.length === 0) return [];
+
+			// Selected through the same join as the threads rather than by an id
+			// list: one bind parameter per thread would fail outright past
+			// Postgres' 65535-parameter ceiling, and this query is org-wide.
+			let commentQuery = db
+				.select({
+					comment: pageComments,
+					authorName: users.name,
+					authorImage: users.image,
+				})
+				.from(pageComments)
+				.innerJoin(
+					pageCommentThreads,
+					eq(pageCommentThreads.id, pageComments.threadId),
+				)
+				.innerJoin(pages, eq(pages.id, pageCommentThreads.pageId))
+				.leftJoin(users, eq(users.id, pageComments.authorUserId))
+				.$dynamic();
+
+			if (input?.workspaceId) {
+				commentQuery = commentQuery.innerJoin(
+					workspacePages,
+					and(
+						eq(workspacePages.pageId, pages.id),
+						eq(workspacePages.workspaceId, input.workspaceId),
+					),
+				);
+			}
+
+			const commentRows = await commentQuery
+				.where(and(readable, isNull(pageComments.deletedAt)))
+				.orderBy(asc(pageComments.createdAt));
+
+			// Through the same join as the comments, for the same reason.
+			let attachmentQuery = db
+				.select({ parentId: attachments.parentId, file: files })
+				.from(attachments)
+				.innerJoin(files, eq(files.id, attachments.fileId))
+				.innerJoin(pageComments, eq(pageComments.id, attachments.parentId))
+				.innerJoin(
+					pageCommentThreads,
+					eq(pageCommentThreads.id, pageComments.threadId),
+				)
+				.innerJoin(pages, eq(pages.id, pageCommentThreads.pageId))
+				.$dynamic();
+
+			if (input?.workspaceId) {
+				attachmentQuery = attachmentQuery.innerJoin(
+					workspacePages,
+					and(
+						eq(workspacePages.pageId, pages.id),
+						eq(workspacePages.workspaceId, input.workspaceId),
+					),
+				);
+			}
+
+			const attachmentsByComment = await mintAttachmentEntries(
+				await attachmentQuery
+					.where(
+						and(
+							eq(attachments.parentKind, "comment"),
+							readable,
+							isNull(pageComments.deletedAt),
+						),
+					)
+					.orderBy(asc(attachments.createdAt)),
+			);
+
+			const byThread = new Map<string, typeof commentRows>();
+			for (const row of commentRows) {
+				const existing = byThread.get(row.comment.threadId);
+				if (existing) existing.push(row);
+				else byThread.set(row.comment.threadId, [row]);
+			}
+
+			return threadRows.map(({ thread, version, pageTitle, pageSlug }) => ({
+				...shapeThread(
+					thread,
+					version,
+					(byThread.get(thread.id) ?? []).map((row) =>
+						shapeComment(
+							row.comment,
+							{
+								name: row.authorName,
+								image: row.authorImage,
+							},
+							attachmentsByComment.get(row.comment.id) ?? [],
+						),
+					),
+				),
+				pageId: thread.pageId,
+				pageTitle,
+				pageSlug,
+			}));
+		}),
+
+	/**
+	 * Records an image on its way onto a comment and hands back a presigned
+	 * PUT. The comment doesn't exist yet, so nothing is attached here — the
+	 * row stays `pending` until a create or reply names the file, is checked
+	 * against its declaration there, and is swept in a day if that never
+	 * happens. Gated on commenting because attaching is: a viewer who could
+	 * never post the comment shouldn't get the upload either.
+	 */
+	createImageUpload: personProcedure
+		.input(createCommentImageUploadSchema)
+		.mutation(async ({ ctx, input }) => {
+			const organizationId = await requireActiveOrgMembership(ctx);
+			await loadReadablePage({
+				pageId: input.pageId,
+				organizationId,
+				userId: ctx.session.user.id,
+				need: "comment",
+			});
+
+			const [row] = await db
+				.insert(files)
+				.values({
+					organizationId,
+					name: input.name,
+					contentType: input.contentType,
+					sizeBytes: input.sizeBytes,
+					sha256: input.sha256,
+					createdByUserId: ctx.session.user.id,
+				})
+				.returning({ id: files.id });
+			if (!row) {
+				throw userError({
+					code: "INTERNAL_SERVER_ERROR",
+					message: "Failed to record the upload",
+					i18nKey: "serverError.page.failedToRecordTheUpload",
+				});
+			}
+
+			const upload = await presignedPutUrl({
+				key: fileOriginalKey(row.id),
+				contentType: input.contentType,
+				contentLength: input.sizeBytes,
+			});
+			return { fileId: row.id, upload };
+		}),
+
+	create: personProcedure
+		.input(createPageCommentThreadSchema)
+		.mutation(async ({ ctx, input }) => {
+			const organizationId = await requireActiveOrgMembership(ctx);
+			const userId = ctx.session.user.id;
+			await loadReadablePage({
+				pageId: input.pageId,
+				organizationId,
+				userId,
+				need: "comment",
+			});
 
 			const [version] = await db
 				.select({ id: pageVersions.id })
@@ -187,6 +463,14 @@ export const pageCommentRouter = {
 				});
 			}
 
+			// Before the transaction: verification reads R2, and a failed image
+			// should cost nothing but the message.
+			const images = await verifyCommentImages({
+				fileIds: input.attachments ?? [],
+				organizationId,
+				userId,
+			});
+
 			return await dbWs.transaction(async (tx) => {
 				const [thread] = await tx
 					.insert(pageCommentThreads)
@@ -194,6 +478,7 @@ export const pageCommentRouter = {
 						pageId: input.pageId,
 						pageVersionId: version.id,
 						anchorKind: input.anchorKind,
+						intent: input.intent ?? null,
 						anchor: input.anchor,
 						anchorText: input.anchorText,
 						createdByUserId: userId,
@@ -220,11 +505,30 @@ export const pageCommentRouter = {
 					})
 					.returning();
 
-				return { threadId: thread.id, commentId: comment?.id };
+				if (!comment) {
+					throw userError({
+						code: "INTERNAL_SERVER_ERROR",
+						message: "Failed to create thread",
+						i18nKey: "serverError.pageComment.failedToCreateThread",
+					});
+				}
+
+				await attachImagesToComment(tx, { commentId: comment.id, images });
+
+				return shapeThread(thread, input.version, [
+					shapeComment(
+						comment,
+						{
+							name: ctx.session.user.name,
+							image: ctx.session.user.image ?? null,
+						},
+						await shapeAttachments(images),
+					),
+				]);
 			});
 		}),
 
-	reply: protectedProcedure
+	reply: personProcedure
 		.input(replyPageCommentSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -233,21 +537,40 @@ export const pageCommentRouter = {
 				threadId: input.threadId,
 				organizationId,
 				userId,
+				need: "comment",
 			});
 
 			const agentSession = agentSessionFor(ctx, input.agentSessionId);
 			assertActivatedForAgent(thread, agentSession);
 
-			const [comment] = await db
-				.insert(pageComments)
-				.values({
-					threadId: input.threadId,
-					authorKind: agentSession ? "agent" : "human",
-					authorUserId: userId,
-					agentSessionId: agentSession,
-					body: input.body,
-				})
-				.returning();
+			const images = await verifyCommentImages({
+				fileIds: input.attachments ?? [],
+				organizationId,
+				userId,
+			});
+
+			const comment = await dbWs.transaction(async (tx) => {
+				const [row] = await tx
+					.insert(pageComments)
+					.values({
+						threadId: input.threadId,
+						authorKind: agentSession ? "agent" : "human",
+						authorUserId: userId,
+						agentSessionId: agentSession,
+						body: input.body,
+					})
+					.returning();
+
+				if (!row) {
+					throw userError({
+						code: "INTERNAL_SERVER_ERROR",
+						message: "Failed to post reply",
+						i18nKey: "serverError.pageComment.failedToPostReply",
+					});
+				}
+				await attachImagesToComment(tx, { commentId: row.id, images });
+				return row;
+			});
 
 			if (shouldActivateOnWrite(thread, agentSession)) {
 				await db
@@ -256,10 +579,17 @@ export const pageCommentRouter = {
 					.where(eq(pageCommentThreads.id, input.threadId));
 			}
 
-			return { id: comment?.id };
+			return shapeComment(
+				comment,
+				{
+					name: ctx.session.user.name,
+					image: ctx.session.user.image ?? null,
+				},
+				await shapeAttachments(images),
+			);
 		}),
 
-	edit: protectedProcedure
+	edit: personProcedure
 		.input(editPageCommentSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -289,7 +619,7 @@ export const pageCommentRouter = {
 					i18nKey: "serverError.pageComment.commentNotFound",
 				});
 			}
-			assertPageReadable(existing.page, userId);
+			await assertPageAllows(existing.page, userId, "comment");
 			if (existing.comment.authorUserId !== userId) {
 				throw userError({
 					code: "FORBIDDEN",
@@ -306,7 +636,7 @@ export const pageCommentRouter = {
 			return { id: input.commentId };
 		}),
 
-	resolve: protectedProcedure
+	resolve: personProcedure
 		.input(resolvePageCommentThreadSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -315,6 +645,7 @@ export const pageCommentRouter = {
 				threadId: input.threadId,
 				organizationId,
 				userId,
+				need: "comment",
 			});
 
 			assertActivatedForAgent(thread, agentSessionFor(ctx));
@@ -331,7 +662,7 @@ export const pageCommentRouter = {
 			return { id: input.threadId, resolved: input.resolved };
 		}),
 
-	delete: protectedProcedure
+	delete: personProcedure
 		.input(deletePageCommentThreadSchema)
 		.mutation(async ({ ctx, input }) => {
 			const organizationId = await requireActiveOrgMembership(ctx);
@@ -353,9 +684,49 @@ export const pageCommentRouter = {
 				});
 			}
 
-			await db
-				.delete(pageCommentThreads)
-				.where(eq(pageCommentThreads.id, input.threadId));
+			// Locking the thread row first makes the cleanup complete: a reply
+			// being inserted takes a KEY SHARE lock on it, so it either commits
+			// before this and is detached here, or waits and fails the FK.
+			const fileIds = await dbWs.transaction(async (tx) => {
+				await tx
+					.select({ id: pageCommentThreads.id })
+					.from(pageCommentThreads)
+					.where(eq(pageCommentThreads.id, input.threadId))
+					.for("update");
+				const commentIds = (
+					await tx
+						.select({ id: pageComments.id })
+						.from(pageComments)
+						.where(eq(pageComments.threadId, input.threadId))
+				).map((row) => row.id);
+				const detached =
+					commentIds.length === 0
+						? []
+						: await tx
+								.delete(attachments)
+								.where(
+									and(
+										eq(attachments.parentKind, "comment"),
+										inArray(attachments.parentId, commentIds),
+									),
+								)
+								.returning({ fileId: attachments.fileId });
+				await tx
+					.delete(pageCommentThreads)
+					.where(eq(pageCommentThreads.id, input.threadId));
+				return [...new Set(detached.map((row) => row.fileId))];
+			});
+
+			// The thread is gone either way; a storage failure here is logged,
+			// not surfaced as a failed delete.
+			try {
+				await reapOrphanFiles(fileIds);
+			} catch (error) {
+				console.error("[page-comments] storage cleanup failed after delete", {
+					threadId: input.threadId,
+					error,
+				});
+			}
 
 			return { id: input.threadId };
 		}),

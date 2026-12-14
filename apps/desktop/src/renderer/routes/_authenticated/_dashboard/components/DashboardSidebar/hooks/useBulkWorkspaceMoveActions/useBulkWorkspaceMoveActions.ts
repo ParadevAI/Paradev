@@ -1,15 +1,8 @@
-import {
-	normalizeWorkspaceTags,
-	SESSIONS_TAG_SCOPE,
-} from "@superset/shared/workspace-tags";
+import { normalizeWorkspaceTags } from "@superset/shared/workspace-tags";
 import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
-import {
-	applyFolderTagChange,
-	buildSidebarFolderKey,
-	mintFolderTag,
-} from "renderer/routes/_authenticated/utils/workspaceTagFolders";
+import { applyFolderTagChange } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
 import { useDashboardSidebarSectionRename } from "../../components/DashboardSidebarSectionRenameContext";
 import { useDashboardSidebarSelection } from "../../providers/DashboardSidebarSelectionProvider";
 import type { DashboardSidebarWorkspace } from "../../types";
@@ -32,7 +25,8 @@ export function useBulkWorkspaceMoveActions({
 	workspacesById,
 	sectionIdByWorkspaceId,
 }: UseBulkWorkspaceMoveActionsOptions) {
-	const { createSection, moveWorkspaceToSection } = useDashboardSidebarState();
+	const { createSection, moveWorkspaceToSection, setWorkspacePinned } =
+		useDashboardSidebarState();
 	const { v2Workspaces } = useOptimisticActions();
 	const { workspaces: hostWorkspaces } = useHostWorkspaces();
 	const { requestSectionRename } = useDashboardSidebarSectionRename();
@@ -76,7 +70,6 @@ export function useBulkWorkspaceMoveActions({
 				sectionId,
 			))
 				updateSessionWorkspaceGroup(workspaceId, sectionId);
-			clearSelection();
 			return;
 		}
 		for (const workspaceId of workspaceIdsForSectionMove(
@@ -86,19 +79,11 @@ export function useBulkWorkspaceMoveActions({
 		)) {
 			moveWorkspaceToSection(workspaceId, projectId, sectionId);
 		}
-		clearSelection();
 	};
 
 	const createGroupFromSelection = () => {
-		if (projectId === null) {
-			const tag = mintFolderTag("New group", sessionTags);
-			for (const workspaceId of selectedIds)
-				updateSessionWorkspaceGroup(workspaceId, tag);
-			clearSelection();
-			requestSectionRename(buildSidebarFolderKey(SESSIONS_TAG_SCOPE, tag));
-			return;
-		}
-		const sectionId = createSection(projectId);
+		if (selectedIds.length === 0) return;
+		const sectionId = createSection(projectId, { workspaceIds: selectedIds });
 		for (const workspaceId of selectedIds) {
 			moveWorkspaceToSection(workspaceId, projectId, sectionId);
 		}
@@ -110,7 +95,6 @@ export function useBulkWorkspaceMoveActions({
 		if (projectId === null) {
 			for (const workspaceId of [...groupedWorkspaceIds].reverse())
 				updateSessionWorkspaceGroup(workspaceId, null);
-			clearSelection();
 			return;
 		}
 		// Each move inserts directly below the row's former group, so processing
@@ -119,13 +103,19 @@ export function useBulkWorkspaceMoveActions({
 		for (const workspaceId of [...groupedWorkspaceIds].reverse()) {
 			moveWorkspaceToSection(workspaceId, projectId, null);
 		}
-		clearSelection();
+	};
+
+	const pinSelection = () => {
+		for (const workspace of selectedWorkspaces) {
+			setWorkspacePinned(workspace.id, workspace.projectId, true);
+		}
 	};
 
 	return {
 		createGroupFromSelection,
 		groupedWorkspaceIds,
 		moveSelectionToSection,
+		pinSelection,
 		sectionMenuState,
 		sections,
 		selectedWorkspaces,

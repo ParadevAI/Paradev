@@ -218,6 +218,69 @@
       "when": 1788418423316,
       "tag": "0030_workspace_last_activity_at",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1788577712009,
+      "tag": "0031_workspace_tag_creator",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1788629868602,
+      "tag": "0032_tag_folder_creator",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "6",
+      "when": 1788765042633,
+      "tag": "0033_binding_resumed_into",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1788979878905,
+      "tag": "0034_terminal_session_custom_title",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "6",
+      "when": 1789230415434,
+      "tag": "0035_local_workspaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1790376226579,
+      "tag": "0036_binding_transcript_path",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1790492072422,
+      "tag": "0037_project_soft_delete",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1792467855578,
+      "tag": "0038_mobile_devices",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1795979765080,
+      "tag": "0039_agy_superseded_launch_args",
+      "breakpoints": true
     }
   ]
 }

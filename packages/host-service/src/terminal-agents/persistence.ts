@@ -1,5 +1,16 @@
 import type { AgentDefinitionId } from "@superset/shared/agent-catalog";
-import { and, desc, eq, inArray, isNotNull, isNull, ne, or } from "drizzle-orm";
+import {
+	and,
+	desc,
+	eq,
+	gte,
+	inArray,
+	isNotNull,
+	isNull,
+	ne,
+	or,
+	sql,
+} from "drizzle-orm";
 import type { HostDb } from "../db";
 import { terminalAgentBindings, terminalSessions } from "../db/schema.ts";
 import type {
@@ -151,6 +162,45 @@ function resumeCandidatePredicate(workspaceId: string, terminalId: string) {
 	);
 }
 
+/** Terminal agents that died since `endedSince` before they reported a session id. */
+export function countEndedWithoutAgentSession(
+	db: HostDb,
+	endedSince: number,
+): number {
+	return db
+		.select({ terminalId: terminalAgentBindings.terminalId })
+		.from(terminalAgentBindings)
+		.where(
+			and(
+				gte(terminalAgentBindings.endedAt, endedSince),
+				eq(terminalAgentBindings.endReason, "terminal-exited"),
+				isNull(terminalAgentBindings.agentSessionId),
+			),
+		)
+		.all().length;
+}
+
+/**
+ * Every ended binding that can still be resumed, newest first.
+ */
+export function listResumeCandidateBindings(
+	db: HostDb,
+): TerminalAgentBinding[] {
+	return db
+		.select(bindingColumns)
+		.from(terminalAgentBindings)
+		.where(
+			and(
+				isNotNull(terminalAgentBindings.endedAt),
+				eq(terminalAgentBindings.endReason, "terminal-exited"),
+				isNotNull(terminalAgentBindings.agentSessionId),
+			),
+		)
+		.orderBy(desc(terminalAgentBindings.endedAt))
+		.all()
+		.map(rowToBinding);
+}
+
 /** The ended binding a dead terminal can be resumed from, if any. */
 export function findResumeCandidateBinding(
 	db: HostDb,
@@ -161,6 +211,145 @@ export function findResumeCandidateBinding(
 		.select(bindingColumns)
 		.from(terminalAgentBindings)
 		.where(resumeCandidatePredicate(workspaceId, terminalId))
+		.get();
+	return row ? rowToBinding(row) : undefined;
+}
+
+/**
+ * Remember the transcript file the harness reported for a session. Written
+ * only while the binding still names that session, so a late hook from a
+ * session the terminal has moved on from cannot attach its file to the next.
+ */
+export function recordTerminalAgentTranscriptPath(
+	db: HostDb,
+	input: { terminalId: string; agentSessionId: string; transcriptPath: string },
+): void {
+	db.update(terminalAgentBindings)
+		.set({ transcriptPath: input.transcriptPath })
+		.where(
+			and(
+				eq(terminalAgentBindings.terminalId, input.terminalId),
+				eq(terminalAgentBindings.agentSessionId, input.agentSessionId),
+				or(
+					isNull(terminalAgentBindings.transcriptPath),
+					ne(terminalAgentBindings.transcriptPath, input.transcriptPath),
+				),
+			),
+		)
+		.run();
+}
+
+/**
+ * Record where a consumed candidate's session was relaunched, so a pane
+ * that was not mounted for the "resumed" lifecycle event can still find
+ * it. Written by the resume path once the launch has a terminal id.
+ */
+export function markResumeCandidateResumedInto(
+	db: HostDb,
+	terminalId: string,
+	resumedIntoTerminalId: string,
+): void {
+	db.update(terminalAgentBindings)
+		.set({ resumedIntoTerminalId })
+		.where(eq(terminalAgentBindings.terminalId, terminalId))
+		.run();
+}
+
+/**
+ * The binding of a terminal stopped for a workspace move, read back from the
+ * database so a host restart does not lose it: an ended "disposed" binding
+ * with its session id, or one already resumed into a successor terminal.
+ */
+export function findMoveStoppedBinding(
+	db: HostDb,
+	workspaceId: string,
+	terminalId: string,
+	endedSince: number,
+):
+	| { kind: "stopped"; binding: TerminalAgentBinding }
+	| { kind: "resumed"; terminalId: string }
+	| undefined {
+	const row = db
+		.select({
+			...bindingColumns,
+			resumedInto: terminalAgentBindings.resumedIntoTerminalId,
+		})
+		.from(terminalAgentBindings)
+		.where(
+			and(
+				eq(terminalAgentBindings.terminalId, terminalId),
+				eq(terminalAgentBindings.workspaceId, workspaceId),
+				isNotNull(terminalAgentBindings.agentSessionId),
+				gte(terminalAgentBindings.endedAt, endedSince),
+				inArray(terminalAgentBindings.endReason, ["disposed", "resumed"]),
+			),
+		)
+		.get();
+	if (!row) return undefined;
+	if (row.endReason === "resumed") {
+		return row.resumedInto
+			? { kind: "resumed", terminalId: row.resumedInto }
+			: undefined;
+	}
+	return { kind: "stopped", binding: rowToBinding(row) };
+}
+
+/** Records that a move-stopped terminal now runs as `resumedIntoTerminalId`. */
+export function markMoveStoppedBindingResumedInto(
+	db: HostDb,
+	terminalId: string,
+	resumedIntoTerminalId: string,
+): void {
+	db.update(terminalAgentBindings)
+		.set({ endReason: "resumed", resumedIntoTerminalId })
+		.where(
+			and(
+				eq(terminalAgentBindings.terminalId, terminalId),
+				eq(terminalAgentBindings.endReason, "disposed"),
+			),
+		)
+		.run();
+}
+
+const MAX_RESUME_HOPS = 16;
+
+/**
+ * The terminal now hosting the session that was resumed out of
+ * `terminalId`, following a chain of resumes to its end. Undefined when the
+ * binding was never consumed by a resume.
+ */
+export function findResumedSuccessorTerminalId(
+	db: HostDb,
+	workspaceId: string,
+	terminalId: string,
+): string | undefined {
+	let current = terminalId;
+	for (let hop = 0; hop < MAX_RESUME_HOPS; hop++) {
+		const next = db
+			.select({ next: terminalAgentBindings.resumedIntoTerminalId })
+			.from(terminalAgentBindings)
+			.where(
+				and(
+					eq(terminalAgentBindings.terminalId, current),
+					eq(terminalAgentBindings.workspaceId, workspaceId),
+					eq(terminalAgentBindings.endReason, "resumed"),
+				),
+			)
+			.get()?.next;
+		if (!next) break;
+		current = next;
+	}
+	return current === terminalId ? undefined : current;
+}
+
+export function getTerminalAgentBinding(
+	db: HostDb,
+	terminalId: string,
+): TerminalAgentBinding | undefined {
+	const row = db
+		.select(bindingColumns)
+		.from(terminalAgentBindings)
+		.where(eq(terminalAgentBindings.terminalId, terminalId))
 		.get();
 	return row ? rowToBinding(row) : undefined;
 }
@@ -283,6 +472,7 @@ export class SqliteTerminalAgentBindingPersistence
 			.where(
 				and(
 					ne(terminalSessions.status, "disposed"),
+					isNull(terminalSessions.disposeRequestedAt),
 					isNull(terminalAgentBindings.endedAt),
 				),
 			)
@@ -291,13 +481,6 @@ export class SqliteTerminalAgentBindingPersistence
 		return rows.map(rowToBinding);
 	}
 
-	/**
-	 * Bindings whose terminal session is still `active` and workspace-owned.
-	 * Liveness comes from `terminal_sessions.status` — the source already
-	 * maintained by pty onExit, the dispose routes, and the reaper's orphan
-	 * healing — so a dead terminal's agent is unrepresentable in reads no
-	 * matter how the terminal died (kill -9, crash, host downtime).
-	 */
 	listLiveByWorkspace(
 		workspaceId: string,
 		filter?: TerminalAgentBindingListFilter,
@@ -313,6 +496,7 @@ export class SqliteTerminalAgentBindingPersistence
 				and(
 					eq(terminalAgentBindings.workspaceId, workspaceId),
 					eq(terminalSessions.status, "active"),
+					isNull(terminalSessions.disposeRequestedAt),
 					isNotNull(terminalSessions.originWorkspaceId),
 					isNull(terminalAgentBindings.endedAt),
 					...(filter?.agentId
@@ -339,6 +523,7 @@ export class SqliteTerminalAgentBindingPersistence
 			.where(
 				and(
 					eq(terminalSessions.status, "active"),
+					isNull(terminalSessions.disposeRequestedAt),
 					isNotNull(terminalSessions.originWorkspaceId),
 					isNull(terminalAgentBindings.endedAt),
 				),
@@ -365,6 +550,7 @@ export class SqliteTerminalAgentBindingPersistence
 					eq(terminalAgentBindings.workspaceId, workspaceId),
 					eq(terminalAgentBindings.agentId, agentId),
 					eq(terminalSessions.status, "active"),
+					isNull(terminalSessions.disposeRequestedAt),
 					isNotNull(terminalSessions.originWorkspaceId),
 					isNull(terminalAgentBindings.endedAt),
 					...(definitionId
@@ -499,6 +685,9 @@ export class SqliteTerminalAgentBindingPersistence
 					lastEventType: binding.lastEventType,
 					endedAt: null,
 					endReason: null,
+					// A reported transcript belongs to the session that reported
+					// it; the next session in this terminal reports its own.
+					transcriptPath: sql`CASE WHEN ${terminalAgentBindings.agentSessionId} IS excluded.agent_session_id THEN ${terminalAgentBindings.transcriptPath} ELSE NULL END`,
 				},
 			})
 			.run();

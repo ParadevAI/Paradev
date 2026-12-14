@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import simpleGit, { type SimpleGit } from "simple-git";
+import { type SimpleGit, simpleGit } from "simple-git";
 import { getGitStatusSnapshot } from "./git-status";
 
 /**
@@ -169,6 +169,70 @@ describe("getGitStatusSnapshot (integration)", () => {
 
 		expect(expected.length).toBeGreaterThan(0);
 		expect(actual).toEqual(expected);
+	});
+
+	test("counts untracked lines below the stat limit", async () => {
+		await mkdir(join(repo, "newdir"), { recursive: true });
+		await writeFile(join(repo, "newdir", "a.txt"), "one\ntwo\n");
+
+		const { snapshot } = await getGitStatusSnapshot({
+			git,
+			worktreePath: repo,
+		});
+
+		const counted = snapshot.unstaged.find(
+			(file) => file.path === "newdir/a.txt",
+		);
+		expect(counted?.additions).toBe(2);
+		expect(counted?.deletions).toBe(0);
+	});
+
+	test("reports null counts above the stat limit but keeps every path", async () => {
+		const count = 5_001;
+		await mkdir(join(repo, "bulk"), { recursive: true });
+		await Promise.all(
+			Array.from({ length: count }, (_, index) =>
+				writeFile(join(repo, "bulk", `f${index}.txt`), "line\n"),
+			),
+		);
+
+		const { snapshot } = await getGitStatusSnapshot({
+			git,
+			worktreePath: repo,
+		});
+
+		const untracked = snapshot.unstaged.filter(
+			(file) => file.status === "untracked",
+		);
+
+		expect(untracked).toHaveLength(count);
+		expect(untracked.every((file) => file.additions === null)).toBe(true);
+		expect(untracked.every((file) => file.deletions === null)).toBe(true);
+	});
+
+	test("lists an intent-to-add rename once when rename detection also runs", async () => {
+		const body = Array.from({ length: 40 }, (_, i) => `line ${i}\n`).join("");
+		await writeFile(join(repo, "old.txt"), body);
+		await writeFile(join(repo, "other.txt"), "other\n");
+		await git.raw(["add", "--", "old.txt", "other.txt"]);
+		await git.raw(["commit", "-m", "add files"]);
+
+		rmSync(join(repo, "old.txt"));
+		await writeFile(join(repo, "new.txt"), `${body}edited\n`);
+		await git.raw(["add", "--intent-to-add", "--", "new.txt"]);
+		rmSync(join(repo, "other.txt"));
+		await writeFile(join(repo, "scratch.txt"), "notes\n");
+
+		const { snapshot } = await getGitStatusSnapshot({
+			git,
+			worktreePath: repo,
+		});
+
+		const paths = snapshot.unstaged.map((file) => file.path).sort();
+		expect(paths).toEqual(["new.txt", "other.txt", "scratch.txt"]);
+		expect(
+			snapshot.unstaged.find((file) => file.path === "new.txt"),
+		).toMatchObject({ status: "renamed", oldPath: "old.txt" });
 	});
 
 	test("keeps tracked-file statuses alongside untracked expansion", async () => {

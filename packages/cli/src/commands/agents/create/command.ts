@@ -1,21 +1,25 @@
-import { CLIError, number, string } from "@superset/cli-framework";
-import { getHostId } from "@superset/shared/host-info";
-import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/terminal-session-handoff";
+import { boolean, number, string } from "@superset/cli-framework";
+import { TERMINAL_HANDOFF_MAX_CHARS } from "@superset/shared/session-handoff";
+import {
+	agentsCreate,
+	assertLaunchRequest,
+} from "@superset/tools/operations/agents/create";
 import { command } from "../../../lib/command";
-import { resolveHostTarget } from "../../../lib/host-target";
-import { findWorkspaceOnHost } from "../../../lib/host-workspaces";
-import { buildHandoffPromptFromTerminal } from "../../../lib/terminal-handoff";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { uploadAttachments } from "../../../lib/upload-attachments";
 
 export default command({
 	description: "Create an agent session in an existing workspace",
 	options: {
 		workspace: string().required().desc("Workspace ID"),
-		host: string().desc("Host the workspace lives on (default: this machine)"),
+		host: string().desc(
+			"Host the workspace lives on, or `cloud` (default: the cloud if your account has cloud workspaces, else this machine)",
+		),
+		local: boolean().desc("The workspace is on this machine"),
 		agent: string()
 			.required()
 			.desc(
-				"Agent preset id (e.g. `claude`), HostAgentConfig instance UUID, or `superset` for a Superset session",
+				"Agent preset id (e.g. `claude`), HostAgentConfig instance UUID, or `superset` for a Paradev session",
 			),
 		prompt: string().desc(
 			"Prompt sent to the agent (required unless resuming, forking, or handing off a session)",
@@ -52,90 +56,40 @@ export default command({
 			),
 	},
 	run: async ({ ctx, options }) => {
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
-		}
-
-		const sessionOperations = [
-			options.resumeSession && "--resume-session",
-			options.forkSession && "--fork-session",
-			options.fromTerminal && "--from-terminal",
-		].filter((flag): flag is string => Boolean(flag));
-		if (sessionOperations.length > 1) {
-			throw new CLIError(
-				"Choose one session operation",
-				`Pass one of ${sessionOperations.join(", ")}, not several`,
-			);
-		}
-
-		if (options.fromTerminal && options.prompt) {
-			throw new CLIError(
-				"--from-terminal builds its own prompt",
-				"Drop --prompt: the new session is seeded with the terminal's recent context",
-			);
-		}
-
-		if (
-			!options.prompt &&
-			!options.resumeSession &&
-			!options.forkSession &&
-			!options.fromTerminal
-		) {
-			throw new CLIError(
-				"Missing --prompt",
-				"Pass --prompt, --resume-session, --fork-session, or --from-terminal",
-			);
-		}
-
-		const hostId = options.host ?? getHostId();
-		const { workspace } = await findWorkspaceOnHost(
-			{ organizationId, userJwt: ctx.bearer, api: ctx.api, hostId },
-			options.workspace,
-		);
-		if (!workspace) {
-			throw new CLIError(
-				`Workspace not found on host ${hostId}: ${options.workspace}`,
-				"Pass --host <id> if it lives on another machine",
-			);
-		}
-
-		const target = await resolveHostTarget({
-			requestedHostId: hostId,
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-
-		const prompt = options.fromTerminal
-			? await buildHandoffPromptFromTerminal(target.client, {
-					workspaceId: options.workspace,
-					terminalId: options.fromTerminal,
-					...(options.contextChars ? { maxChars: options.contextChars } : {}),
-				})
-			: (options.prompt ?? "");
-
+		if (options.attachment) {
+			assertLaunchRequest({
+				prompt: options.prompt ?? undefined,
+				resumeSessionId: options.resumeSession ?? undefined,
+				forkSessionId: options.forkSession ?? undefined,
+				fromTerminal: options.fromTerminal ?? undefined,
+			});
+		}
 		const uploadedIds = options.attachment
-			? await uploadAttachments(target.client, options.attachment)
+			? await uploadAttachments({
+					target: (await tools.workspaceTarget(options.workspace)).target,
+					api: ctx.api,
+					paths: options.attachment,
+				})
 			: [];
-		const attachmentIds = [...(options.attachmentId ?? []), ...uploadedIds];
-
-		const result = await target.client.agents.run.mutate({
-			workspaceId: options.workspace,
-			agent: options.agent,
-			prompt,
-			resumeSessionId: options.resumeSession,
-			forkSessionId: options.forkSession,
-			model: options.model,
-			effort: options.effort,
-			attachmentIds: attachmentIds.length > 0 ? attachmentIds : undefined,
-		});
-
-		return {
-			data: result,
-			message: options.fromTerminal
-				? `Handed ${options.fromTerminal} off to ${result.label} with ${prompt.length} characters of context (terminal ${result.sessionId})`
-				: `Launched ${result.label} (terminal ${result.sessionId}) in workspace ${options.workspace}`,
-		};
+		return runOperation(
+			agentsCreate,
+			{
+				workspaceId: options.workspace,
+				agent: options.agent,
+				prompt: options.prompt ?? undefined,
+				resumeSessionId: options.resumeSession ?? undefined,
+				forkSessionId: options.forkSession ?? undefined,
+				fromTerminal: options.fromTerminal ?? undefined,
+				contextChars: options.contextChars ?? undefined,
+				model: options.model ?? undefined,
+				effort: options.effort ?? undefined,
+				attachmentIds: [...(options.attachmentId ?? []), ...uploadedIds],
+			},
+			tools,
+		);
 	},
 });

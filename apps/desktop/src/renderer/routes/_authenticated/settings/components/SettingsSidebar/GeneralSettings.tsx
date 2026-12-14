@@ -1,320 +1,32 @@
-import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { i18n } from "@superset/i18n";
+import { recordingUnmaskProps } from "@superset/shared/posthog-privacy";
 import { cn } from "@superset/ui/utils";
-import { Link, useMatchRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
-import {
-	HiOutlineBeaker,
-	HiOutlineBell,
-	HiOutlineBuildingOffice2,
-	HiOutlineChartBar,
-	HiOutlineCommandLine,
-	HiOutlineComputerDesktop,
-	HiOutlineCpuChip,
-	HiOutlineCreditCard,
-	HiOutlineCube,
-	HiOutlineFolder,
-	HiOutlineGlobeAlt,
-	HiOutlineKey,
-	HiOutlineLink,
-	HiOutlineLockClosed,
-	HiOutlinePaintBrush,
-	HiOutlinePuzzlePiece,
-	HiOutlineShieldCheck,
-	HiOutlineSparkles,
-	HiOutlineUser,
-	HiOutlineUserGroup,
-} from "react-icons/hi2";
-import { LuGitBranch, LuKeyboard } from "react-icons/lu";
-import { useIsV2CloudEnabled } from "renderer/hooks/useIsV2CloudEnabled";
-import { electronTrpc } from "renderer/lib/electron-trpc";
+import { Link } from "@tanstack/react-router";
+import { useHostsNeedingUpdateCount } from "renderer/hooks/host-version/useHostsNeedingUpdate";
+import { useMatchRoute } from "renderer/hooks/useMatchRoute";
 import type { SettingsSection } from "renderer/stores/settings-state";
-import { getAllowedSectionsForVariant } from "../../utils/settings-search";
+import { useSettingsSectionVisibility } from "../../hooks/useSettingsSectionVisibility";
+import {
+	isSettingsSectionVisible,
+	SETTINGS_SECTION_GROUPS,
+} from "../../utils/settingsSections";
 import { settingsListItemClass } from "../SettingsListSidebar";
 
 interface GeneralSettingsProps {
 	matchCounts: Partial<Record<SettingsSection, number>> | null;
 }
 
-type SettingsRoute =
-	| "/settings/account"
-	| "/settings/organization"
-	| "/settings/teams"
-	| "/settings/appearance"
-	| "/settings/ringtones"
-	| "/settings/usage"
-	| "/settings/keyboard"
-	| "/settings/behavior"
-	| "/settings/browser"
-	| "/settings/git"
-	| "/settings/agents"
-	| "/settings/terminal"
-	| "/settings/links"
-	| "/settings/experimental"
-	| "/settings/integrations"
-	| "/settings/billing"
-	| "/settings/api-keys"
-	| "/settings/security"
-	| "/settings/permissions"
-	| "/settings/projects"
-	| "/settings/hosts"
-	| "/settings/environments";
-
-interface SectionItem {
-	id: SettingsRoute;
-	section: SettingsSection;
-	label: MessageDescriptor;
-	icon: React.ReactNode;
-	macOnly?: boolean;
-	/** Content wants the full pane width instead of the default centered max-w-4xl column. */
-	fullWidth?: boolean;
-}
-
-interface SectionGroup {
-	label: MessageDescriptor;
-	items: SectionItem[];
-}
-
-const SECTION_GROUPS: SectionGroup[] = [
-	{
-		label: msg({
-			message: "Personal",
-		}),
-		items: [
-			{
-				id: "/settings/account",
-				section: "account",
-				label: msg({
-					message: "Account",
-				}),
-				icon: <HiOutlineUser className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/appearance",
-				section: "appearance",
-				label: msg({
-					message: "Appearance",
-				}),
-				icon: <HiOutlinePaintBrush className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/ringtones",
-				section: "ringtones",
-				label: msg({
-					message: "Notifications",
-				}),
-				icon: <HiOutlineBell className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/usage",
-				section: "usage",
-				label: msg({
-					message: "Usage",
-				}),
-				icon: <HiOutlineChartBar className="h-4 w-4" />,
-				fullWidth: true,
-			},
-		],
-	},
-	{
-		label: msg({
-			message: "Editor & Workflow",
-		}),
-		items: [
-			{
-				id: "/settings/behavior",
-				section: "behavior",
-				label: msg({
-					message: "General",
-				}),
-				icon: <HiOutlineSparkles className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/keyboard",
-				section: "keyboard",
-				label: msg({
-					message: "Keyboard",
-				}),
-				icon: <LuKeyboard className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/git",
-				section: "git",
-				label: msg({
-					message: "Git & Worktrees",
-				}),
-				icon: <LuGitBranch className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/agents",
-				section: "agents",
-				label: msg({
-					message: "Agents",
-				}),
-				icon: <HiOutlineCpuChip className="h-4 w-4" />,
-				fullWidth: true,
-			},
-			{
-				id: "/settings/terminal",
-				section: "terminal",
-				label: msg({
-					message: "Terminal",
-				}),
-				icon: <HiOutlineCommandLine className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/links",
-				section: "links",
-				label: msg({
-					message: "Links",
-				}),
-				icon: <HiOutlineLink className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/browser",
-				section: "browser",
-				label: msg({
-					message: "Browser",
-				}),
-				icon: <HiOutlineGlobeAlt className="h-4 w-4" />,
-			},
-		],
-	},
-	{
-		label: msg({
-			message: "Organization",
-		}),
-		items: [
-			{
-				id: "/settings/organization",
-				section: "organization",
-				label: msg({
-					message: "Organization",
-				}),
-				icon: <HiOutlineBuildingOffice2 className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/teams",
-				section: "teams",
-				label: msg({
-					message: "Teams",
-				}),
-				icon: <HiOutlineUserGroup className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/projects",
-				section: "project",
-				label: msg({
-					message: "Projects",
-				}),
-				icon: <HiOutlineFolder className="h-4 w-4" />,
-				fullWidth: true,
-			},
-			{
-				id: "/settings/hosts",
-				section: "hosts",
-				label: msg({
-					message: "Hosts",
-				}),
-				icon: <HiOutlineComputerDesktop className="h-4 w-4" />,
-				fullWidth: true,
-			},
-			{
-				id: "/settings/environments",
-				section: "environments",
-				label: msg({
-					message: "Environments",
-				}),
-				icon: <HiOutlineCube className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/integrations",
-				section: "integrations",
-				label: msg({
-					message: "Integrations",
-				}),
-				icon: <HiOutlinePuzzlePiece className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/billing",
-				section: "billing",
-				label: msg({
-					message: "Billing",
-				}),
-				icon: <HiOutlineCreditCard className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/api-keys",
-				section: "apikeys",
-				label: msg({
-					message: "API Keys",
-				}),
-				icon: <HiOutlineKey className="h-4 w-4" />,
-			},
-		],
-	},
-	{
-		label: msg({
-			message: "System",
-		}),
-		items: [
-			{
-				id: "/settings/security",
-				section: "security",
-				label: msg({
-					message: "Remote Access",
-				}),
-				icon: <HiOutlineLockClosed className="h-4 w-4" />,
-			},
-			{
-				id: "/settings/permissions",
-				section: "permissions",
-				label: msg({
-					message: "Permissions",
-				}),
-				icon: <HiOutlineShieldCheck className="h-4 w-4" />,
-				macOnly: true,
-			},
-			{
-				id: "/settings/experimental",
-				section: "experimental",
-				label: msg({
-					message: "Experimental",
-				}),
-				icon: <HiOutlineBeaker className="h-4 w-4" />,
-			},
-		],
-	},
-];
-
-/**
- * Settings sections whose content wants the full pane width instead of the
- * default centered max-w-4xl column — read by the Settings layout so a new
- * full-width section only needs to be marked here, not also in a second,
- * disconnected path list.
- */
-export const FULL_WIDTH_SECTION_PATHS: readonly string[] =
-	SECTION_GROUPS.flatMap((group) =>
-		group.items.filter((item) => item.fullWidth).map((item) => item.id),
-	);
-
 export function GeneralSettings({ matchCounts }: GeneralSettingsProps) {
+	const visibility = useSettingsSectionVisibility();
 	const matchRoute = useMatchRoute();
-	const { data: platform } = electronTrpc.window.getPlatform.useQuery();
-	const isMac = platform === "darwin";
-	const isV2CloudEnabled = useIsV2CloudEnabled();
-	const allowedSections = useMemo(
-		() => getAllowedSectionsForVariant(isV2CloudEnabled),
-		[isV2CloudEnabled],
-	);
+	const hostsNeedingUpdate = useHostsNeedingUpdateCount();
 
 	return (
 		<>
-			{SECTION_GROUPS.map((group, groupIndex) => {
-				const platformItems = group.items.filter(
-					(item) =>
-						(!item.macOnly || isMac) && allowedSections.has(item.section),
+			{SETTINGS_SECTION_GROUPS.map((group, groupIndex) => {
+				const platformItems = group.items.filter((item) =>
+					isSettingsSectionVisible(item, visibility),
 				);
 				const filteredItems = matchCounts
 					? platformItems.filter((item) => (matchCounts[item.section] ?? 0) > 0)
@@ -324,7 +36,10 @@ export function GeneralSettings({ matchCounts }: GeneralSettingsProps) {
 
 				return (
 					<div key={group.label.id} className={cn(groupIndex > 0 && "mt-4")}>
-						<h2 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.075em] px-3 mb-1">
+						<h2
+							{...recordingUnmaskProps}
+							className="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.075em] px-3 mb-1"
+						>
 							{i18n._(group.label)}
 						</h2>
 						<nav className="flex flex-col">
@@ -344,13 +59,35 @@ export function GeneralSettings({ matchCounts }: GeneralSettingsProps) {
 											"gap-2 px-3 text-left",
 										)}
 									>
-										{section.icon}
-										<span className="flex-1">{i18n._(section.label)}</span>
+										<section.icon className="h-4 w-4" />
+										<span {...recordingUnmaskProps} className="flex-1">
+											{i18n._(section.label)}
+										</span>
 										{count !== undefined && count > 0 && (
 											<span className="text-xs text-muted-foreground bg-accent/50 px-1.5 py-0.5 rounded">
 												{count}
 											</span>
 										)}
+										{!matchCounts &&
+											section.section === "hosts" &&
+											hostsNeedingUpdate > 0 && (
+												<span
+													className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-amber-700 ring-1 ring-inset ring-amber-500/35 dark:text-amber-300"
+													title={i18n._({
+														...msg({
+															message:
+																"{count} hosts run an older host service than this app",
+														}),
+														values: { count: hostsNeedingUpdate },
+													})}
+												>
+													<span
+														aria-hidden="true"
+														className="size-1.5 rounded-full bg-amber-500"
+													/>
+													{hostsNeedingUpdate}
+												</span>
+											)}
 									</Link>
 								);
 							})}

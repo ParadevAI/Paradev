@@ -408,8 +408,8 @@ describe("workspace.create + workspace.delete integration", () => {
 
 	test("create() does not classify a permission-walled project directory as NOT_FOUND", async () => {
 		// Only a genuine ENOENT means the project is gone. EACCES/EPERM (macOS
-		// privacy protection, a permissions accident) must keep surfacing as an
-		// unexpected error, not get silenced as a routine missing directory.
+		// privacy protection, a permissions accident) surface as a permission
+		// error, not as a routine missing directory.
 		// root ignores mode bits; Windows has neither getuid nor POSIX traversal denial
 		if (process.platform === "win32" || process.getuid?.() === 0) return;
 		const host = await createTestHost({
@@ -429,7 +429,10 @@ describe("workspace.create + workspace.delete integration", () => {
 					name: "locked repo ws",
 					branch: "feature/locked-repo",
 				}),
-			).rejects.toMatchObject({ data: { code: "INTERNAL_SERVER_ERROR" } });
+			).rejects.toMatchObject({
+				data: { code: "FORBIDDEN" },
+				message: expect.stringContaining("does not have permission to read"),
+			});
 		} finally {
 			chmodSync(lockedParent, 0o755);
 			await host.dispose();
@@ -438,13 +441,24 @@ describe("workspace.create + workspace.delete integration", () => {
 		}
 	});
 
-	test("delete() rejects deleting a main workspace by path equality", async () => {
+	test("delete() of a workspace on the project checkout retires the record and keeps the repo", async () => {
 		const scenario = await createBasicScenario();
 		dispose = scenario.dispose;
 
-		await expect(
-			scenario.host.trpc.workspace.delete.mutate({ id: scenario.workspaceId }),
-		).rejects.toThrow(/Main workspaces cannot be deleted/i);
+		const result = await scenario.host.trpc.workspace.delete.mutate({
+			id: scenario.workspaceId,
+		});
+		expect(result.success).toBe(true);
+		expect(result.worktreeRemoved).toBe(false);
+		expect(result.branchDeleted).toBe(false);
+		expect(existsSync(join(scenario.repo.repoPath, ".git"))).toBe(true);
+
+		const rows = scenario.host.db
+			.select()
+			.from(workspaces)
+			.where(eq(workspaces.id, scenario.workspaceId))
+			.all();
+		expect(rows[0]?.archivedAt).not.toBeNull();
 	});
 
 	test("delete() removes the worktree and archives the local row on success", async () => {

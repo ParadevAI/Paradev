@@ -1,21 +1,29 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { errorMessage } from "@superset/i18n/errors";
-import { alert } from "@superset/ui/atoms/Alert";
 import { toast } from "@superset/ui/sonner";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { TRPCClientError } from "@trpc/client";
 import { useMemo, useState } from "react";
+import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
 import { apiTrpcClient } from "renderer/lib/api-trpc-client";
 import { authClient } from "renderer/lib/auth-client";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import { useCopyShareLink } from "renderer/routes/_authenticated/_dashboard/hooks/useCopyShareLink";
+import { isTrueSearchParam } from "renderer/routes/_authenticated/_dashboard/utils/isTrueSearchParam";
+import { useIsOrganizationOwner } from "renderer/routes/_authenticated/hooks/useIsOrganizationOwner";
+import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { HostOfflineRunDialog } from "../components/HostOfflineRunDialog";
-import { isHostOfflineError } from "../utils/hostOfflineError";
-import { isStaleAgentError, STALE_AGENT_HELP } from "../utils/staleAgentError";
+import { useArchiveAutomations } from "../hooks/useArchiveAutomations";
+import { useSetAutomationGroup } from "../hooks/useSetAutomationGroup";
+import { listAutomationGroups } from "../utils/groupAutomations";
+import { dispatchErrorCode, runErrorHelp } from "../utils/runErrorHelp";
 import { AutomationBody } from "./components/AutomationBody";
+import { AutomationBreadcrumbBar } from "./components/AutomationBreadcrumbBar";
 import { AutomationDetailHeader } from "./components/AutomationDetailHeader";
 import { VersionHistorySheet } from "./components/VersionHistorySheet";
+import { WrongOrganizationNotice } from "./components/WrongOrganizationNotice";
 
 type AutomationDetailSearch = {
 	history?: boolean;
@@ -28,11 +36,24 @@ export const Route = createFileRoute(
 	validateSearch: (
 		search: Record<string, unknown>,
 	): AutomationDetailSearch => ({
-		history: search.history === true,
+		history: isTrueSearchParam(search.history),
 	}),
 });
 
-const RECENT_RUNS_LIMIT = 10;
+/** Reads the organization the server named on a wrong-active-org FORBIDDEN. */
+function organizationFromError(params: unknown): { id: string | null } | null {
+	if (typeof params !== "object" || params === null) return null;
+	const { organizationName, organizationId } = params as Record<
+		string,
+		unknown
+	>;
+	// organizationName is what identifies this particular FORBIDDEN; the id is
+	// only there to offer the switch.
+	if (typeof organizationName !== "string" || !organizationName) return null;
+	return { id: typeof organizationId === "string" ? organizationId : null };
+}
+
+const RUNS_PAGE_SIZE = 20;
 
 function AutomationDetailPage() {
 	const { t } = useLingui();
@@ -40,27 +61,48 @@ function AutomationDetailPage() {
 	const { history } = Route.useSearch();
 	const navigate = useNavigate();
 	const { data: session } = authClient.useSession();
+	const isOrgOwner = useIsOrganizationOwner();
 	const currentUserId = session?.user?.id;
 	const [historyOpen, setHistoryOpen] = useState(history ?? false);
 	const [hostOfflineOpen, setHostOfflineOpen] = useState(false);
+	const { setGroup } = useSetAutomationGroup();
+	const { data: allAutomations = [] } = cloudTrpc.automation.list.useQuery(
+		undefined,
+		{ staleTime: 30_000 },
+	);
+	const groups = useMemo(
+		() => listAutomationGroups(allAutomations),
+		[allAutomations],
+	);
+	const copyShareLink = useCopyShareLink();
+	const { switchOrganization } = useCollections();
 
 	// The prompt body rides its own procedure — `get` omits it.
 	const automationQuery = cloudTrpc.automation.get.useQuery(
 		{ id: automationId },
-		{ refetchInterval: 15_000, staleTime: 30_000 },
+		{ refetchInterval: 60_000, staleTime: 30_000 },
 	);
 	const promptQuery = cloudTrpc.automation.getPrompt.useQuery(
 		{ id: automationId },
-		{ refetchInterval: 15_000, staleTime: 30_000 },
+		{ refetchInterval: 60_000, staleTime: 30_000 },
 	);
 	const automation = useMemo(() => {
 		if (!automationQuery.data || !promptQuery.data) return undefined;
 		return { ...automationQuery.data, prompt: promptQuery.data.prompt };
 	}, [automationQuery.data, promptQuery.data]);
 
-	const { data: recentRuns = [] } = cloudTrpc.automation.listRuns.useQuery(
-		{ automationId, limit: RECENT_RUNS_LIMIT },
-		{ refetchInterval: 5_000, staleTime: 30_000 },
+	// The same list All runs renders, filtered to this automation, so a run
+	// reads identically on both screens and older history stays reachable.
+	const runsQuery = cloudTrpc.automation.listOrgRuns.useInfiniteQuery(
+		{ automationId, limit: RUNS_PAGE_SIZE, scope: "all", status: "all" },
+		{
+			getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
+			staleTime: 30_000,
+		},
+	);
+	const recentRuns = useMemo(
+		() => runsQuery.data?.pages.flatMap((page) => page.runs) ?? [],
+		[runsQuery.data],
 	);
 
 	const ownerUserId = automationQuery.data?.ownerUserId;
@@ -74,6 +116,9 @@ function AutomationDetailPage() {
 	const ownerName = owner?.name ?? owner?.email ?? null;
 
 	const utils = cloudTrpc.useUtils();
+	// Running and resuming are Pro (the server refuses them too); pausing,
+	// editing, and archiving stay open to a downgraded org.
+	const { gateFeature } = usePaywall();
 
 	const setEnabledMutation = useMutation({
 		mutationFn: (enabled: boolean) =>
@@ -103,17 +148,18 @@ function AutomationDetailPage() {
 				}),
 			),
 		onError: (error) => {
-			const message = error instanceof Error ? error.message : null;
-			if (isHostOfflineError(message)) {
+			const code = dispatchErrorCode(error);
+			if (code === "host_offline") {
 				setHostOfflineOpen(true);
 				return;
 			}
-			if (isStaleAgentError(message)) {
-				toast.error(i18n._(STALE_AGENT_HELP));
+			const help = runErrorHelp(code);
+			if (help) {
+				toast.error(i18n._(help));
 				return;
 			}
 			toast.error(
-				message ??
+				(error instanceof Error ? error.message : null) ??
 					t({
 						message: "Failed to trigger run",
 					}),
@@ -121,29 +167,49 @@ function AutomationDetailPage() {
 		},
 	});
 
-	const deleteMutation = useMutation({
-		mutationFn: () =>
-			apiTrpcClient.automation.delete.mutate({ id: automationId }),
-		onSuccess: () => {
-			void utils.automation.list.invalidate();
-			navigate({ to: "/automations" });
-		},
-	});
+	const {
+		archiveAsync,
+		restore,
+		confirmDelete,
+		isPending: archivePending,
+	} = useArchiveAutomations();
 
 	if (!automation) {
 		if (automationQuery.isPending || promptQuery.isPending) return null;
 		// A deleted automation is a NOT_FOUND from the server; anything else is a
 		// failed read and must not be reported as a missing automation.
 		const loadError = automationQuery.error ?? promptQuery.error;
+		// A member looking at the wrong active organization, not a missing row —
+		// the server resolves that case to FORBIDDEN and names the organization.
+		const elsewhere =
+			loadError instanceof TRPCClientError &&
+			loadError.data?.code === "FORBIDDEN"
+				? organizationFromError(loadError.data?.i18nParams)
+				: null;
 		const isMissing =
 			loadError instanceof TRPCClientError &&
 			loadError.data?.code === "NOT_FOUND";
+		const switchTo = elsewhere?.id;
+		// Keep the breadcrumb: a deep link is how people land here, so without it
+		// there is no way back to the list.
 		return (
-			<div className="flex h-full w-full items-center justify-center text-sm text-muted-foreground select-text cursor-text">
-				{loadError && !isMissing ? (
-					<Trans>Couldn't load automation: {loadError.message}</Trans>
+			<div className="flex h-full w-full flex-col overflow-hidden">
+				<AutomationBreadcrumbBar />
+				{elsewhere ? (
+					<WrongOrganizationNotice
+						description={errorMessage(loadError)}
+						onSwitch={
+							switchTo ? () => void switchOrganization(switchTo) : undefined
+						}
+					/>
 				) : (
-					<Trans>Automation not found.</Trans>
+					<div className="flex flex-1 items-center justify-center text-sm text-muted-foreground select-text cursor-text">
+						{loadError && !isMissing ? (
+							<Trans>Couldn't load automation: {loadError.message}</Trans>
+						) : (
+							<Trans>Automation not found.</Trans>
+						)}
+					</div>
 				)}
 			</div>
 		);
@@ -154,68 +220,75 @@ function AutomationDetailPage() {
 	// session (still loading) stays editable — the server is the enforcement.
 	const readOnly =
 		currentUserId !== undefined && automation.ownerUserId !== currentUserId;
+	const archived = automation.archivedAt !== null;
 
 	return (
 		<div className="flex h-full w-full flex-1 overflow-hidden">
 			<div className="flex flex-1 flex-col overflow-hidden">
 				<AutomationDetailHeader
 					name={automation.name}
-					onDelete={() => {
-						alert({
-							title: t({
-								message: "Delete automation?",
-							}),
-							description: t({
-								message: `"${automation.name}" will stop firing and its run history will be removed. This can't be undone.`,
-							}),
-							actions: [
-								{
-									label: t({
-										message: "Cancel",
-									}),
-									variant: "outline",
-									onClick: () => {},
-								},
-								{
-									label: t({
-										message: "Delete",
-									}),
-									variant: "destructive",
-									onClick: () => {
-										toast.promise(deleteMutation.mutateAsync(), {
-											loading: t({
-												message: "Deleting automation...",
-											}),
-											success: t({
-												message: `"${automation.name}" deleted`,
-											}),
-											error: (err) =>
-												err instanceof Error
-													? err.message
-													: t({
-															message: "Failed to delete automation",
-														}),
-										});
-									},
-								},
-							],
-						});
-					}}
-					onRunNow={() => runNowMutation.mutate()}
+					group={automation.group}
+					groups={groups}
+					onMoveToGroup={(group) =>
+						setGroup({ ids: [automation.id], name: automation.name, group })
+					}
+					onCopyLink={() => copyShareLink(`automations/${automation.id}`)}
+					onArchive={() =>
+						void archiveAsync([automation]).then(
+							() => navigate({ to: "/automations" }),
+							() => {},
+						)
+					}
+					onRestore={() => restore([automation])}
+					onDelete={() =>
+						confirmDelete([automation], {
+							onDeleted: () => navigate({ to: "/automations" }),
+						})
+					}
+					onRunNow={() =>
+						gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
+							runNowMutation.mutate(),
+						)
+					}
 					onOpenHistory={() => setHistoryOpen(true)}
-					deleteDisabled={deleteMutation.isPending}
+					archiveDisabled={archivePending}
 					runNowDisabled={runNowMutation.isPending}
 					readOnly={readOnly}
+					archived={archived}
+					canArchive={!readOnly || isOrgOwner}
 				/>
 
 				<AutomationBody
 					key={automation.id}
 					automation={automation}
 					recentRuns={recentRuns}
+					hasMoreRuns={runsQuery.hasNextPage ?? false}
+					isLoadingMoreRuns={runsQuery.isFetchingNextPage}
+					onLoadMoreRuns={() => void runsQuery.fetchNextPage()}
 					ownerName={ownerName}
-					onToggleEnabled={(enabled) => setEnabledMutation.mutate(enabled)}
+					onToggleEnabled={(enabled) => {
+						if (!enabled) {
+							setEnabledMutation.mutate(false);
+							return;
+						}
+						gateFeature(GATED_FEATURES.AUTOMATIONS, () =>
+							setEnabledMutation.mutate(true),
+						);
+					}}
 					toggleDisabled={setEnabledMutation.isPending}
 					readOnly={readOnly}
+					onRestore={
+						!readOnly || isOrgOwner ? () => restore([automation]) : undefined
+					}
+					onDelete={
+						!readOnly || isOrgOwner
+							? () =>
+									confirmDelete([automation], {
+										onDeleted: () => navigate({ to: "/automations" }),
+									})
+							: undefined
+					}
+					restoreDisabled={archivePending}
 				/>
 			</div>
 
@@ -232,7 +305,7 @@ function AutomationDetailPage() {
 				currentPrompt={automation.prompt}
 				// Versions are owner-gated server-side too; the header action is
 				// hidden, but the ?history=true search param could still open it.
-				open={!readOnly && historyOpen}
+				open={!readOnly && !archived && historyOpen}
 				onOpenChange={setHistoryOpen}
 			/>
 		</div>

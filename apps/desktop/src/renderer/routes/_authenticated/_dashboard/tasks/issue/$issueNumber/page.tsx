@@ -4,8 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { GoIssueClosed, GoIssueOpened } from "react-icons/go";
+import { useIsDarkTheme } from "renderer/assets/app-icons/preset-icons";
 import { MarkdownRenderer } from "renderer/components/MarkdownRenderer";
 import { useHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
+import { useOpenNewWorkspace } from "renderer/hooks/useOpenNewWorkspace";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { resolveProjectFilterParams } from "renderer/routes/_authenticated/_dashboard/components/ProjectFilter/project-filter-utils";
 import { WorkItemDetailHeader } from "renderer/routes/_authenticated/_dashboard/components/WorkItemDetailHeader";
@@ -13,10 +15,14 @@ import { WorkItemDetailState } from "renderer/routes/_authenticated/_dashboard/c
 import { useProjectHost } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectHost";
 import { parsePositiveIntegerParam } from "renderer/routes/_authenticated/_dashboard/utils/parsePositiveIntegerParam";
 import {
+	linkedContextSeed,
+	linkedIssueChip,
+} from "renderer/routes/_authenticated/components/AgentComposer/utils/linkedContextChips";
+import {
 	type LinkedIssue,
 	useNewWorkspaceDraftStore,
 } from "renderer/stores/new-workspace-draft";
-import { useOpenNewWorkspaceModal } from "renderer/stores/new-workspace-modal";
+import { GitHubAuthorAvatar } from "../../components/GitHubAuthorAvatar";
 import { Route as TasksLayoutRoute } from "../../layout";
 import { tasksSearchFromFilters } from "../../stores/tasks-filter-state";
 
@@ -27,6 +33,7 @@ export const Route = createFileRoute(
 });
 
 function IssueDetailPage() {
+	const isDark = useIsDarkTheme();
 	const { t } = useLingui();
 	const { issueNumber: issueNumberRaw } = Route.useParams();
 	const issueNumber = parsePositiveIntegerParam(issueNumberRaw);
@@ -44,7 +51,7 @@ function IssueDetailPage() {
 		(state) => state.selectProject,
 	);
 	const resetDraft = useNewWorkspaceDraftStore((state) => state.resetDraft);
-	const openModal = useOpenNewWorkspaceModal();
+	const openNewWorkspace = useOpenNewWorkspace();
 
 	// `project` identifies this issue's repo, not the list filter: falling back
 	// to it would rewrite an "all repositories" view to a single repo on back.
@@ -53,20 +60,13 @@ function IssueDetailPage() {
 			tasksSearchFromFilters({
 				tab: search.tab ?? "all",
 				assignee: search.assignee ?? null,
+				label: null,
 				search: search.search ?? "",
 				typeTab: "issues",
 				projectFilters: resolveProjectFilterParams(search.projects, null, []),
-				linearProjectFilter: search.linearProject ?? null,
 				includeClosedIssues: search.state === "all",
 			}),
-		[
-			search.assignee,
-			search.linearProject,
-			search.search,
-			search.projects,
-			search.state,
-			search.tab,
-		],
+		[search.assignee, search.search, search.projects, search.state, search.tab],
 	);
 
 	const { data, isLoading, error, refetch } = useQuery({
@@ -91,7 +91,7 @@ function IssueDetailPage() {
 	const handleAddToWorkspace = () => {
 		if (!projectId || !hostId || !data) return;
 		const linkedIssue: LinkedIssue = {
-			slug: `gh-${data.number}`,
+			slug: `#${data.number}`,
 			title: data.title,
 			source: "github",
 			url: data.url,
@@ -100,8 +100,10 @@ function IssueDetailPage() {
 		};
 		resetDraft();
 		selectProject(projectId);
-		updateDraft({ hostId, linkedIssues: [linkedIssue] });
-		openModal(projectId);
+		updateDraft({
+			promptDraft: linkedContextSeed([linkedIssueChip(linkedIssue, isDark)]),
+		});
+		openNewWorkspace(projectId, hostId);
 	};
 
 	const isClosed = data?.state.toLowerCase() === "closed";
@@ -109,7 +111,7 @@ function IssueDetailPage() {
 	const stateIconClass = isClosed ? "text-violet-500" : "text-emerald-500";
 	const header = (
 		<WorkItemDetailHeader
-			itemNumber={data?.number ?? issueNumber}
+			itemLabel={`#${data?.number ?? issueNumber ?? "—"}`}
 			icon={<StateIcon className={`size-4 shrink-0 ${stateIconClass}`} />}
 			backLabel={t({
 				message: "Back to GitHub issues",
@@ -237,7 +239,8 @@ function IssueDetailPage() {
 						{data.author && (
 							<>
 								<span aria-hidden>·</span>
-								<span className="min-w-0 break-words">
+								<span className="flex min-w-0 items-center gap-1.5 break-words">
+									<GitHubAuthorAvatar login={data.author} />
 									<Trans>by {data.author}</Trans>
 								</span>
 							</>

@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { formatDate } from "@superset/i18n/format";
 import { TIER_NAMES, TIER_RGB } from "@/app/[lang]/components/TierBadge";
 import { TierIcon } from "@/app/[lang]/components/TierIcon";
 
@@ -9,7 +10,11 @@ const railLeft = (position: number) =>
 
 const MONTHS_PER_TIER = 7;
 
-function forecastLabel(tier: number, position: number): string | null {
+function forecastLabel(
+	tier: number,
+	position: number,
+	locale: string,
+): string | null {
 	if (position <= 0) return null;
 	if (tier <= Math.floor(position)) return null;
 
@@ -17,11 +22,15 @@ function forecastLabel(tier: number, position: number): string | null {
 	const when = new Date();
 	when.setUTCDate(1);
 	when.setUTCMonth(when.getUTCMonth() + months);
-	return when.toLocaleDateString("en-US", {
-		month: "short",
-		year: "numeric",
-		timeZone: "UTC",
-	});
+	return formatDate(
+		when,
+		{
+			month: "short",
+			year: "numeric",
+			timeZone: "UTC",
+		},
+		locale,
+	);
 }
 
 function PaceTooltip({
@@ -59,6 +68,7 @@ interface TierTubeProps {
 	counts?: number[];
 	subject?: "fleet" | "you";
 	pixelClassName?: string;
+	footer?: React.ReactNode;
 }
 
 export function TierTube({
@@ -66,8 +76,9 @@ export function TierTube({
 	counts,
 	subject = "you",
 	pixelClassName = "",
+	footer,
 }: TierTubeProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const activeTier = Math.min(4, Math.max(0, Math.floor(position)));
 	const active = ZONES.find((zone) => zone.tier === activeTier);
 	const travelled = railLeft(position);
@@ -75,7 +86,7 @@ export function TierTube({
 	const showPace = isFleet && position > 0;
 
 	return (
-		<div className="border border-border">
+		<div className="@container border border-border">
 			<div className="relative h-12">
 				<div className="absolute inset-0 overflow-hidden">
 					<div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-foreground/[0.07]" />
@@ -108,7 +119,7 @@ export function TierTube({
 							{showPace && (
 								<PaceTooltip
 									reached={reached}
-									forecast={forecastLabel(tier, position)}
+									forecast={forecastLabel(tier, position, i18n.locale)}
 									rgb={rgb}
 									className="left-1/2 -translate-x-1/2 whitespace-nowrap"
 								/>
@@ -131,7 +142,7 @@ export function TierTube({
 				})}
 			</div>
 
-			<div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-border border-t border-border">
+			<div className="grid grid-cols-2 @min-[36rem]:grid-cols-4 gap-px bg-border border-t border-border">
 				{ZONES.map(({ tier, rgb }) => {
 					const reached = tier <= activeTier;
 					const isActive = tier === activeTier;
@@ -151,7 +162,7 @@ export function TierTube({
 							{showPace && (
 								<PaceTooltip
 									reached={reached}
-									forecast={forecastLabel(tier, position)}
+									forecast={forecastLabel(tier, position, i18n.locale)}
 									rgb={rgb}
 									className="inset-x-2"
 								/>
@@ -183,6 +194,8 @@ export function TierTube({
 					);
 				})}
 			</div>
+
+			{footer && <div className="border-t border-border">{footer}</div>}
 		</div>
 	);
 }

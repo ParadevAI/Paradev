@@ -63,10 +63,10 @@ interface OmpExtensionApi {
 
 export default function (pi: OmpExtensionApi) {
 	// Only activate inside a v2 Superset terminal.
-	if (!process.env.SUPERSET_TERMINAL_ID) return;
+	if (!(process.env.SUPERSET_TERMINAL_ID || process.env.PARADEV_TERMINAL_ID)) return;
 
 	const supersetHome =
-		process.env.SUPERSET_HOME_DIR || join(homedir(), ".superset");
+		process.env.SUPERSET_HOME_DIR || process.env.PARADEV_HOME_DIR || join(homedir(), "{{APP_HOME_DIR_NAME}}");
 	const notifyScript = join(supersetHome, "hooks", "notify.sh");
 	if (!existsSync(notifyScript)) return;
 
@@ -75,7 +75,7 @@ export default function (pi: OmpExtensionApi) {
 			const child = spawn(notifyScript, [], {
 				stdio: ["pipe", "ignore", "ignore"],
 				detached: true,
-				env: { ...process.env, SUPERSET_AGENT_ID: "omp" },
+				env: { ...process.env, SUPERSET_HOOK_HARNESS: "omp" },
 			});
 			child.on("error", () => {
 				/* swallow — never let hook failures affect OMP */

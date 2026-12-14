@@ -1,0 +1,106 @@
+---
+title: "Best Paseo Alternatives in 2026"
+description: "Paseo alternatives for running coding agents in parallel: Paradev, Orca, Herdr, and Emdash, from desktop workspaces to terminal runtimes."
+date: 2026-09-11
+lastUpdated: 2026-12-08
+type: "roundup"
+competitors:
+  - paseo
+  - orca
+  - conductor
+  - herdr
+  - emdash
+keywords:
+  - paseo alternative
+  - paseo alternatives
+  - paseo competitors
+  - paseo vs superset
+  - control plane for coding agents
+  - self-hosted coding agent orchestrator
+---
+
+Paseo is an Apache-2.0 "agentic development environment" built on a self-hosted daemon. It runs Claude Code, Codex, OpenCode, Pi, Antigravity, Muse Code, and more than 30 ACP agents in worktrees, with native macOS, Windows, Linux, iOS, Android, and web clients, on-device voice, schedules, an MCP server, plugins, and agents that delegate work to other connected hosts. It is free, needs no account, and is built by a solo developer. You might want an alternative if you want a deeper desktop review surface, any CLI agent without an adapter, a team and enterprise track, or a product with a company behind it. Here are the best Paseo alternatives in 2026.
+
+**Our recommendation: choose Paradev if you want to run the CLI agents you already use in parallel worktrees, with review, a browser, automations, and remote and cloud workspaces in one place.** The alternatives below cover other preferences.
+
+[Download Paradev](/download) to try a small task, or read [Paradev vs Paseo](/compare/superset-vs-paseo) for the direct comparison. This guide is published by Paradev; recommendations describe workflow fit rather than benchmark results.
+
+---
+
+## The Short Version
+
+| Alternative | Best for | Platform | License |
+|---|---|---|---|
+| **Paradev** | The full desktop loop plus automations, MCP, and teams | macOS; experimental Linux AppImage; Windows unavailable | Open source (MIT) |
+| **Orca** | Free cross-platform ADE with the widest prebuilt agent list | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | macOS | Proprietary |
+| **Herdr** | Terminal-native runtime that keeps agents alive anywhere | macOS, Linux, Windows (beta) | Open source (Apache-2.0) |
+| **Emdash** | Open-source ADE with issue-tracker intake | macOS, Windows, Linux | Open source (Apache-2.0) |
+
+## Why Look for a Paseo Alternative?
+
+Paseo's daemon-plus-clients design is its strength and its constraint. You run and maintain the daemon on your own machines, and team features are early: Hub is in beta, free to self-host or hosted with Pro seats at $15 per month, and by Paseo's own site team provisioning and shared settings are still planned. Agents outside its six native providers go through the Agent Client Protocol or a config-level custom provider rather than a plain terminal. There is no SSO, SCIM, audit log, or compliance report, and the project is maintained by one person. None of that matters for a solo developer who wants a phone-first control plane; all of it matters for a team.
+
+## The Best Alternatives
+
+### Paradev
+
+Paradev keeps what makes Paseo good, parallel agents in separate worktrees, schedules, an MCP server, and remote hosts, and adds a deeper desktop surface: any CLI agent in a persistent terminal with mid-session agent switching, a Changes pane that commits, pushes, and opens PRs, a Pull Requests view with CI checks and line comments sent to agents, an in-app browser with Design Mode, tasks synced with Linear and GitHub Issues, and a Slack bot. Remote Access adds any machine as a host so workspaces keep running when your laptop sleeps. [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) runs the host on a Linux server in your own cloud account, and [cloud workspaces](/cloud) run in a sandbox that Paradev manages. It has published pricing, a Pro team plan, and an enterprise tier with SAML SSO, SCIM, audit logs, and a SOC 2 Type II report. [Paradev for iPhone is available on the App Store](https://apps.apple.com/app/id6788926383); the Android app is on [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile).
+
+For the direct comparison, see [Paradev vs Paseo](/compare/superset-vs-paseo).
+
+### Orca
+
+Orca is the free, MIT-licensed desktop agent development environment: parallel agents in worktrees on macOS, Windows, and Linux, prebuilt configurations for 25+ agents plus custom CLI agents, split terminals, a Design Mode, SSH remote worktrees, GitHub and Linear intake, and iOS and Android companion apps. It is the closest open-source match for Paseo's cross-platform and mobile reach, in a desktop-first shape.
+
+See [Paradev vs Orca](/compare/superset-vs-orca).
+
+### Conductor
+
+Conductor is a proprietary macOS app for Claude Code, Codex, Cursor, and OpenCode with named agent teams, four coordination patterns, and managed context. Its paid plans added cloud workspaces and multiplayer.
+
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud).
+
+See [Paradev vs Conductor](/compare/superset-vs-conductor).
+
+### Herdr
+
+Herdr is a Rust, Apache-2.0 runtime that owns real terminals so agents survive disconnects, with a tmux-style TUI, a JSON socket API, 500+ plugins, and a Vercel Sandbox plugin for microVM isolation. It shares Paseo's server-first philosophy without a GUI or mobile app: if you live in the terminal and want persistence above all, Herdr is leaner.
+
+See [Paradev vs Herdr](/compare/superset-vs-herdr).
+
+### Emdash
+
+Emdash (YC W26, Apache-2.0) is an open-source ADE that gives each task a worktree, auto-detects 30+ agent CLIs, pulls work from a dozen issue trackers, and adds diff review, CI monitoring, a browser, and cron automations. It is the open-source option if tickets, not a phone, are how work reaches your agents.
+
+See [Paradev vs Emdash](/compare/superset-vs-emdash).
+
+## How To Choose
+
+- For the full desktop loop with automations, MCP, Slack, and a team and enterprise track, choose **Paradev**.
+- For free, cross-platform, and mobile companions in an open-source desktop app, choose **Orca**.
+- For a Mac app with managed cloud sandboxes, choose **Conductor**.
+- To stay server-first and terminal-native, choose **Herdr**.
+- For open source with issue-tracker intake, choose **Emdash**.
+
+## Verdict
+
+Paseo is the best self-hosted, mobile-first control plane in this category, and for a solo developer it may be all you need. When you want the deeper desktop review surface, any-agent flexibility, and a team behind the product, Paradev is the strongest alternative, with Orca as the open-source cross-platform pick and Herdr for the terminal purist. For the full landscape, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+
+## Frequently Asked Questions
+
+### What is the best Paseo alternative?
+
+For most developers, Paradev: the same worktree orchestration, schedules, MCP server, and remote hosts, plus a deeper desktop review surface, any CLI agent in a terminal, a Slack bot, and team and enterprise plans. Orca is the leading open-source alternative with mobile apps.
+
+### Is there an open-source Paseo alternative?
+
+Yes. Orca (MIT), Herdr (Apache-2.0), and Emdash (Apache-2.0) are open source. Paseo itself is Apache-2.0; Paradev is open source under the MIT License with a free tier.
+
+### Which alternatives have mobile apps like Paseo?
+
+Orca ships iOS and Android companion apps. Conductor has an iOS app for Conductor Cloud workspaces. Paradev has an [iPhone and iPad app](/mobile) requiring iOS 26 or iPadOS 26 or later and Pro. It reaches awake, online hosts, Bring Your Own Cloud servers, and cloud workspaces; the Android app is on [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile). Herdr's mobile story is an SSH client to its TUI.
+
+### Does Paseo support any coding agent?
+
+Paseo has native providers for Claude Code, Codex, OpenCode, Pi, Antigravity, and Muse Code and runs more than 30 other agents through the Agent Client Protocol, with custom providers by config. Paradev and Orca run any CLI agent directly in a terminal.

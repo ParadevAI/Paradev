@@ -7,7 +7,8 @@ import {
 	unlinkSync,
 	writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { resolveWriteTarget } from "@superset/agent-setup/write-file-if-changed";
 import { CLIError } from "@superset/cli-framework";
 import {
 	builtInThemes,
@@ -16,7 +17,7 @@ import {
 	type Theme,
 } from "@superset/shared/themes";
 import { notifyDesktopSettingsChanged } from "./notify";
-import { getAppStatePath, getSupersetHomeDir } from "./paths";
+import { getAppStatePath } from "./paths";
 
 export const SYSTEM_THEME_ID = "system";
 
@@ -43,8 +44,8 @@ function readAppState(): AppState {
 	const path = getAppStatePath();
 	if (!existsSync(path)) {
 		throw new CLIError(
-			`Superset app state not found at ${path}`,
-			"Launch the Superset desktop app once on this machine first.",
+			`Paradev app state not found at ${path}`,
+			"Launch the Paradev desktop app once on this machine first.",
 		);
 	}
 	let parsed: unknown;
@@ -52,12 +53,12 @@ function readAppState(): AppState {
 		parsed = JSON.parse(readFileSync(path, "utf-8"));
 	} catch {
 		throw new CLIError(
-			`Superset app state at ${path} is not valid JSON`,
+			`Paradev app state at ${path} is not valid JSON`,
 			"The desktop app rewrites it on next launch; retry after opening the app.",
 		);
 	}
 	if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-		throw new CLIError(`Superset app state at ${path} is not a JSON object`);
+		throw new CLIError(`Paradev app state at ${path} is not a JSON object`);
 	}
 	return parsed as AppState;
 }
@@ -95,9 +96,9 @@ export async function writeThemeState(
 	} as ThemeState;
 	const next = { ...appState, themeState };
 
-	const path = getAppStatePath();
+	const path = resolveWriteTarget(getAppStatePath());
 	const tempPath = join(
-		getSupersetHomeDir(),
+		dirname(path),
 		`.${randomUUID()}.${process.pid}.app-state.tmp`,
 	);
 	writeFileSync(tempPath, JSON.stringify(next, null, 2), { mode: 0o600 });
@@ -136,12 +137,14 @@ export function listThemeChoices(themeState: ThemeState): ThemeChoice[] {
 			type: theme.type,
 			source: "built-in" as const,
 		})),
-		...themeState.customThemes.map((theme) => ({
-			id: theme.id,
-			name: theme.name ?? theme.id,
-			type: theme.type ?? "unknown",
-			source: "custom" as const,
-		})),
+		...themeState.customThemes
+			.filter((theme) => !builtInThemes.some((b) => b.id === theme.id))
+			.map((theme) => ({
+				id: theme.id,
+				name: theme.name ?? theme.id,
+				type: theme.type ?? "unknown",
+				source: "custom" as const,
+			})),
 	];
 }
 
@@ -212,7 +215,7 @@ export function exportTheme(id: string): Theme {
 	if (!theme) {
 		throw new CLIError(
 			`Unknown theme: ${id}`,
-			"Run: superset settings theme list",
+			"Run: paradev settings theme list",
 		);
 	}
 	// exports are starters for custom themes — don't let them claim isBuiltIn

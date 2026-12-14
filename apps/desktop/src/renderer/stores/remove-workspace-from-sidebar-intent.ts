@@ -1,11 +1,10 @@
 import { create } from "zustand";
 
-export interface RemoveFromSidebarTarget {
+interface RemoveFromSidebarTarget {
 	workspaceId: string;
 	workspaceName: string;
 	/** Null for project-less "session" workspaces. */
 	projectId: string | null;
-	isMain: boolean;
 	tick: number;
 }
 

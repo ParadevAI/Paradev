@@ -1,10 +1,11 @@
 import { realpath, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
-	type AsyncSubscription,
-	type Event as ParcelWatcherEvent,
-	subscribe as subscribeToFilesystem,
-} from "@parcel/watcher";
+	clearInterval,
+	clearTimeout,
+	setInterval,
+	setTimeout,
+} from "node:timers";
 import { toErrorMessage } from "./error-message";
 import { findNestedRepoRoots } from "./find-nested-repos";
 import { normalizeAbsolutePath } from "./paths";
@@ -17,6 +18,12 @@ import {
 } from "./search";
 import { ThrottledWorker } from "./throttled-worker";
 import type { FsWatchEvent } from "./types";
+import {
+	defaultWatchBackend,
+	type NativeWatchBackend,
+	type NativeWatchEvent,
+	type NativeWatchSubscription,
+} from "./watch-backend";
 import {
 	coalesceWatchEvents,
 	type InternalWatchEvent,
@@ -50,6 +57,11 @@ const MAX_BUFFERED_EVENTS = 30_000;
 const OVERFLOW_RESCAN_INITIAL_MS = 5_000;
 const OVERFLOW_RESCAN_MAX_MS = 60_000;
 const OVERFLOW_BACKOFF_RESET_MS = 120_000;
+const IGNORE_GROWTH_REATTACH_MIN_MS = 30_000;
+// A per-entry backend watches a new dir's children within milliseconds, so
+// ask git about new dirs at once, batched, before the walk goes deep.
+const NEW_DIR_IGNORE_CHECK_DELAY_MS = 10;
+const NEW_DIR_IGNORE_CHECK_MAX_DIRS = 64;
 
 // Recovery liveness probe: a freshly attached FSEvents stream can be deaf for
 // a sub-second window after subscribe() resolves (observed on a busy Electron
@@ -72,6 +84,17 @@ function escapeGlobMagic(input: string): string {
 const NESTED_REPO_SCAN_DEADLINE_MS = 3_000;
 
 /**
+ * Nested-repo scans allowed to run at once. Watcher attaches arrive in bursts —
+ * every non-archived workspace registers git interest at the same time — and a
+ * scan holds its whole breadth-first frontier until it returns. Running them
+ * all together stacks those frontiers without finishing any of them sooner:
+ * `readdir` is served by libuv's threadpool and a scan awaits one at a time, so
+ * one scan can only ever keep one thread busy. Unbounded, that is how
+ * host-service reached V8's heap limit and aborted (DESKTOP-H1).
+ */
+const NESTED_REPO_SCAN_CONCURRENCY = 4;
+
+/**
  * Whether a root-relative path falls under any pruned directory: a static
  * default (any path segment in DEFAULT_IGNORE_DIR_NAMES, plus the multi-
  * segment `.claude/worktrees` convention), or one of the per-root dynamic
@@ -80,14 +103,50 @@ const NESTED_REPO_SCAN_DEADLINE_MS = 3_000;
  * over-reporting a file there as watched only costs a missed targeted watch
  * on a file type nobody opens.
  */
+const WORKTREE_CONTAINER_NAMES = new Set([".worktrees", ".conductor"]);
+
+function toPosixRelative(from: string, to: string): string {
+	const relative = path.relative(from, to);
+	return path.sep === "/" ? relative : relative.split(path.sep).join("/");
+}
+
+function isUnderOrAt(relative: string, dirs: Iterable<string>): boolean {
+	for (const dir of dirs) {
+		if (relative === dir || relative.startsWith(`${dir}/`)) return true;
+	}
+	return false;
+}
+
+function isUnderOrAtPath(
+	absolutePath: string,
+	dirs: readonly string[],
+): boolean {
+	return dirs.some(
+		(dir) =>
+			absolutePath === dir ||
+			(absolutePath.startsWith(dir) && absolutePath[dir.length] === path.sep),
+	);
+}
+
+function isSafeRelDir(dir: string): boolean {
+	return (
+		dir.length > 0 && !dir.startsWith("/") && !dir.split("/").includes("..")
+	);
+}
+
 export function isRelPathUnderPrunedDirs(
 	relative: string,
 	prunedRelPrefixes: readonly string[],
+	useDefaultIgnores = true,
 ): boolean {
 	const segments = relative.split("/");
 	for (let i = 0; i < segments.length - 1; i += 1) {
 		const segment = segments[i] as string;
-		if (DEFAULT_IGNORE_DIR_NAMES.has(segment)) {
+		if (
+			segment === ".git" ||
+			WORKTREE_CONTAINER_NAMES.has(segment) ||
+			(useDefaultIgnores && DEFAULT_IGNORE_DIR_NAMES.has(segment))
+		) {
 			return true;
 		}
 		// `**/.claude/worktrees/**` is the one multi-segment static glob.
@@ -106,11 +165,13 @@ export function isRelPathUnderPrunedDirs(
 // Watches are always recursive — @parcel/watcher offers no shallow mode.
 export interface WatchPathOptions {
 	absolutePath: string;
+	signal?: AbortSignal;
 }
 
 type WatchListener = (batch: { events: FsWatchEvent[] }) => void;
 
 interface WatcherState {
+	controller: AbortController;
 	/** Path as the caller asked us to watch, used in events emitted to listeners. */
 	absolutePath: string;
 	/**
@@ -127,7 +188,7 @@ interface WatcherState {
 	realPathNormalized: string;
 	realPathDiffers: boolean;
 	/** Null while suspended (root deleted, polling for recreation). */
-	subscription: AsyncSubscription | null;
+	subscription: NativeWatchSubscription | null;
 	recoveryTimer: ReturnType<typeof setInterval> | null;
 	recovering: boolean;
 	/**
@@ -141,6 +202,8 @@ interface WatcherState {
 	/** Bounded post-overflow probe for a root deletion whose event was dropped. */
 	overflowRootCheckTimer: ReturnType<typeof setInterval> | null;
 	overflowRootChecksLeft: number;
+	lastGrowthReattachAt: number;
+	growthReattachTimer: ReturnType<typeof setTimeout> | null;
 	/** Pending coalesced overflow rescan; trails the last overflow of a storm. */
 	overflowRescanTimer: ReturnType<typeof setTimeout> | null;
 	/** Hard fire-by time for the pending batch — rearms clamp to this so
@@ -159,9 +222,23 @@ interface WatcherState {
 	 * targeted watch if you need it".
 	 */
 	prunedRelPrefixes: string[];
+	/** The part of `prunedRelPrefixes` the native subscription was given. */
+	nativePrunedRelPrefixes: string[];
+	/** The rest: pruned here, by dropping their events, until a re-attach. */
+	filteredRelPrefixes: string[];
+	/** `filteredRelPrefixes` as absolute paths under `realPath`, for `isPruned`. */
+	filteredRealPaths: string[];
+	/** New root-relative dirs waiting for one batched git ignore check. */
+	newDirsToCheck: Set<string>;
+	newDirCheckTimer: ReturnType<typeof setTimeout> | null;
+	newDirCheckRunning: boolean;
+	ignoreRefresh: Promise<boolean> | null;
+	queuedIgnoreRefresh: Promise<boolean> | null;
+	/** Bumped when a full ignore listing is applied; older scoped answers are stale. */
+	ignoreListingEpoch: number;
 	filePaths: Map<string, true>;
 	directoryPaths: Set<string>;
-	pendingEvents: ParcelWatcherEvent[];
+	pendingEvents: NativeWatchEvent[];
 	flushTimer: ReturnType<typeof setTimeout> | null;
 	/**
 	 * Per-state throttler. VS Code (parcelWatcher.ts:181-188) uses a single
@@ -173,21 +250,31 @@ interface WatcherState {
 	throttler: ThrottledWorker<FsWatchEvent>;
 }
 
+const TEARDOWN_TIMEOUT_MS = 5_000;
+
+async function settleWithin(
+	work: Promise<unknown>,
+	timeoutMs: number,
+): Promise<void> {
+	await Promise.race([
+		work.catch(() => {}),
+		new Promise<void>((resolve) => {
+			const timer = setTimeout(resolve, timeoutMs);
+			timer.unref?.();
+		}),
+	]);
+}
+
 // A dead FSEvents stream's unsubscribe can hang forever (observed after the
 // watch root is deleted out from under it); never let it block teardown.
 async function unsubscribeQuietly(
-	subscription: AsyncSubscription | null,
+	subscription: NativeWatchSubscription | null,
+	timeoutMs = TEARDOWN_TIMEOUT_MS,
 ): Promise<void> {
 	if (!subscription) {
 		return;
 	}
-	await Promise.race([
-		subscription.unsubscribe().catch(() => {}),
-		new Promise<void>((resolve) => {
-			const timer = setTimeout(resolve, 5_000);
-			timer.unref?.();
-		}),
-	]);
+	await settleWithin(subscription.unsubscribe(), timeoutMs);
 }
 
 function internalToFsWatchEvent(event: InternalWatchEvent): FsWatchEvent {
@@ -220,14 +307,23 @@ function internalToSearchPatchEvent(
 export interface FsWatcherManagerOptions {
 	debounceMs?: number;
 	ignore?: string[];
+	/** Disable search exclusions; .git and sibling-worktree containers stay pruned. */
+	useDefaultIgnores?: boolean;
 	/**
 	 * Returns watch-root-relative directories that git ignores entirely
 	 * (fully-untracked subtrees like `.next` or `__pycache__`), so they can be
 	 * pruned from the native subscription alongside the static defaults.
 	 * Injected (rather than spawning git here) to mirror how search injects
-	 * `runRipgrep`. Best-effort: failures degrade to the static list.
+	 * `runRipgrep`. Best-effort: failures degrade to the static list. With
+	 * `under`, it lists only inside those root-relative dirs.
 	 */
-	listGitIgnoredDirs?: (rootPath: string) => Promise<string[]>;
+	listGitIgnoredDirs?: (
+		rootPath: string,
+		signal?: AbortSignal,
+		under?: readonly string[],
+	) => Promise<string[]>;
+	findNestedRepoRoots?: typeof findNestedRepoRoots;
+	backend?: NativeWatchBackend;
 	/** Per-watcher LRU cap on tracked file paths. Test-only override. */
 	filePathsMax?: number;
 	/** How often a suspended watcher polls for its deleted root to reappear. */
@@ -236,17 +332,37 @@ export interface FsWatcherManagerOptions {
 	overflowRescanInitialMs?: number;
 	overflowRescanMaxMs?: number;
 	overflowBackoffResetMs?: number;
+	growthReattachMinMs?: number;
+	/** Limit on native subscribe and unsubscribe during teardown. Test-only override. */
+	teardownTimeoutMs?: number;
+	now?: () => number;
 }
 
 export class FsWatcherManager {
 	private readonly debounceMs: number;
 	private readonly ignore: string[];
-	private readonly listGitIgnoredDirs?: (rootPath: string) => Promise<string[]>;
+	private readonly listGitIgnoredDirs?: FsWatcherManagerOptions["listGitIgnoredDirs"];
+	private readonly findNestedRoots: typeof findNestedRepoRoots;
+	// Last-listener cleanup leaves the path maps immediately so it can be rewatched.
+	private readonly releasing = new Set<Promise<unknown>>();
+	private readonly pending = new Map<
+		string,
+		{
+			controller: AbortController;
+			listeners: Set<WatchListener>;
+			promise: Promise<WatcherState>;
+		}
+	>();
+	private readonly useDefaultIgnores: boolean;
+	private readonly backend: NativeWatchBackend;
 	private readonly filePathsMax: number;
 	private readonly recoveryPollMs: number;
 	private readonly overflowRescanInitialMs: number;
 	private readonly overflowRescanMaxMs: number;
 	private readonly overflowBackoffResetMs: number;
+	private readonly growthReattachMinMs: number;
+	private readonly teardownTimeoutMs: number;
+	private readonly now: () => number;
 	private readonly watchers = new Map<string, WatcherState>();
 	/**
 	 * One-shot dedup so a single ENOSPC report doesn't spam logs across every
@@ -257,13 +373,30 @@ export class FsWatcherManager {
 	 */
 	private enospcErrorLogged = false;
 
+	/** Slots held/queued for `computeNestedRepoRelDirs`. A finishing scan hands
+	 * its slot straight to the next waiter, so the count only moves when a slot
+	 * is created or released. */
+	private runningNestedRepoScans = 0;
+	private readonly waitingNestedRepoScans: (() => void)[] = [];
+
 	constructor(options: FsWatcherManagerOptions = {}) {
 		this.debounceMs = options.debounceMs ?? 75;
-		// Merged so a custom pattern can't silently drop node_modules/.git.
-		this.ignore = options.ignore
-			? [...new Set([...DEFAULT_IGNORE_PATTERNS, ...options.ignore])]
-			: DEFAULT_IGNORE_PATTERNS;
+		this.useDefaultIgnores = options.useDefaultIgnores !== false;
+		// Git status must observe tracked build/vendor files too. Gitignored
+		// directories are still pruned by the dynamic listing below.
+		const defaults =
+			options.useDefaultIgnores === false
+				? [
+						"**/.git/**",
+						"**/.worktrees/**",
+						"**/.claude/worktrees/**",
+						"**/.conductor/**",
+					]
+				: DEFAULT_IGNORE_PATTERNS;
+		this.ignore = [...new Set([...defaults, ...(options.ignore ?? [])])];
 		this.listGitIgnoredDirs = options.listGitIgnoredDirs;
+		this.backend = options.backend ?? defaultWatchBackend();
+		this.findNestedRoots = options.findNestedRepoRoots ?? findNestedRepoRoots;
 		this.filePathsMax = options.filePathsMax ?? FILE_PATHS_MAX;
 		this.recoveryPollMs = options.recoveryPollMs ?? 2_000;
 		this.overflowRescanInitialMs =
@@ -272,6 +405,10 @@ export class FsWatcherManager {
 			options.overflowRescanMaxMs ?? OVERFLOW_RESCAN_MAX_MS;
 		this.overflowBackoffResetMs =
 			options.overflowBackoffResetMs ?? OVERFLOW_BACKOFF_RESET_MS;
+		this.growthReattachMinMs =
+			options.growthReattachMinMs ?? IGNORE_GROWTH_REATTACH_MIN_MS;
+		this.teardownTimeoutMs = options.teardownTimeoutMs ?? TEARDOWN_TIMEOUT_MS;
+		this.now = options.now ?? Date.now;
 	}
 
 	async subscribe(
@@ -279,40 +416,94 @@ export class FsWatcherManager {
 		listener: WatchListener,
 	): Promise<() => Promise<void>> {
 		const absolutePath = normalizeAbsolutePath(options.absolutePath);
+		options.signal?.throwIfAborted();
 		let state = this.watchers.get(absolutePath);
-
-		if (!state) {
-			state = await this.createWatcher(absolutePath);
-			this.watchers.set(absolutePath, state);
+		let pending = this.pending.get(absolutePath);
+		if (!state && !pending) {
+			const controller = new AbortController();
+			const listeners = new Set<WatchListener>();
+			const promise = this.createWatcher(absolutePath, controller)
+				.then(async (created) => {
+					if (controller.signal.aborted) {
+						await this.disposeWatcherState(created);
+						controller.signal.throwIfAborted();
+					}
+					created.listeners = listeners;
+					this.watchers.set(absolutePath, created);
+					invalidateSearchIndexesForRoot(absolutePath);
+					this.emitDirect(created, {
+						events: [{ kind: "overflow", absolutePath, isDirectory: true }],
+					});
+					return created;
+				})
+				.finally(() => {
+					if (this.pending.get(absolutePath)?.controller === controller)
+						this.pending.delete(absolutePath);
+				});
+			pending = { controller, listeners, promise };
+			this.pending.set(absolutePath, pending);
 		}
-
-		state.listeners.add(listener);
-
-		return async () => {
-			const currentState = this.watchers.get(absolutePath);
-			if (!currentState) {
-				return;
+		const listeners = state?.listeners ?? pending?.listeners;
+		if (!listeners) throw new Error("Missing watcher subscription state");
+		listeners.add(listener);
+		let released = false;
+		const release = async () => {
+			if (released) return;
+			released = true;
+			options.signal?.removeEventListener("abort", onAbort);
+			listeners.delete(listener);
+			if (listeners.size > 0) return;
+			if (pending && this.pending.get(absolutePath) === pending) {
+				this.pending.delete(absolutePath);
+				pending.controller.abort();
+				await this.trackRelease(
+					settleWithin(pending.promise, this.teardownTimeoutMs),
+				);
 			}
-
-			currentState.listeners.delete(listener);
-			if (currentState.listeners.size > 0) {
-				return;
+			const current = this.watchers.get(absolutePath);
+			if (current?.listeners === listeners) {
+				this.watchers.delete(absolutePath);
+				await this.trackRelease(this.disposeWatcherState(current));
 			}
-
-			// Remove from the map before touching the native layer so a fresh
-			// subscribe can never reuse a state whose teardown is in flight.
-			this.watchers.delete(absolutePath);
-			await this.disposeWatcherState(currentState);
 		};
+		const onAbort = () => {
+			void release();
+		};
+		options.signal?.addEventListener("abort", onAbort, { once: true });
+		try {
+			if (!state && pending) state = await pending.promise;
+			options.signal?.throwIfAborted();
+			return release;
+		} catch (error) {
+			await release();
+			throw error;
+		}
+	}
+
+	private async trackRelease(work: Promise<unknown>): Promise<void> {
+		this.releasing.add(work);
+		try {
+			await work;
+		} finally {
+			this.releasing.delete(work);
+		}
 	}
 
 	async close(): Promise<void> {
+		const pending = [...this.pending.values()];
+		this.pending.clear();
+		for (const entry of pending) entry.controller.abort();
+		await Promise.allSettled(pending.map((entry) => entry.promise));
 		const states = Array.from(this.watchers.values());
 		this.watchers.clear();
-		await Promise.all(states.map((state) => this.disposeWatcherState(state)));
+		await Promise.all([
+			...this.releasing,
+			...states.map((state) => this.disposeWatcherState(state)),
+		]);
 	}
 
 	private async disposeWatcherState(state: WatcherState): Promise<void> {
+		state.controller.abort();
 		if (state.flushTimer) {
 			clearTimeout(state.flushTimer);
 			state.flushTimer = null;
@@ -323,11 +514,19 @@ export class FsWatcherManager {
 		}
 		this.clearOverflowRootCheck(state);
 		this.clearOverflowRescan(state);
+		if (state.growthReattachTimer) {
+			clearTimeout(state.growthReattachTimer);
+			state.growthReattachTimer = null;
+		}
+		if (state.newDirCheckTimer) {
+			clearTimeout(state.newDirCheckTimer);
+			state.newDirCheckTimer = null;
+		}
 		state.generation += 1;
 		state.throttler.dispose();
 		const subscription = state.subscription;
 		state.subscription = null;
-		await unsubscribeQuietly(subscription);
+		await unsubscribeQuietly(subscription, this.teardownTimeoutMs);
 	}
 
 	/**
@@ -376,7 +575,7 @@ export class FsWatcherManager {
 	 * workaround is omitted — desktop doesn't ship on Windows yet.
 	 */
 	private normalizeEvents(
-		events: ParcelWatcherEvent[],
+		events: NativeWatchEvent[],
 		state: WatcherState,
 	): void {
 		// VS Code (parcelWatcher.ts:534-537) slices by `realPathLength`
@@ -420,7 +619,10 @@ export class FsWatcherManager {
 	private onUnexpectedError(error: unknown, state: WatcherState): void {
 		const msg = toErrorMessage(error);
 
-		if (msg.indexOf("No space left on device") !== -1) {
+		if (
+			msg.indexOf("No space left on device") !== -1 ||
+			(error as NodeJS.ErrnoException | null)?.code === "ENOSPC"
+		) {
 			if (!this.enospcErrorLogged) {
 				console.error(
 					"[workspace-fs/watch] inotify watch limit reached (ENOSPC). " +
@@ -445,7 +647,10 @@ export class FsWatcherManager {
 		});
 	}
 
-	private async createWatcher(absolutePath: string): Promise<WatcherState> {
+	private async createWatcher(
+		absolutePath: string,
+		controller: AbortController,
+	): Promise<WatcherState> {
 		const normalizedPath = normalizeAbsolutePath(absolutePath);
 
 		try {
@@ -469,7 +674,9 @@ export class FsWatcherManager {
 			throw error;
 		}
 
+		controller.signal.throwIfAborted();
 		const state: WatcherState = {
+			controller,
 			absolutePath: normalizedPath,
 			realPath: normalizedPath,
 			realPathNormalized: normalizedPath,
@@ -481,6 +688,8 @@ export class FsWatcherManager {
 			probeSeen: false,
 			overflowRootCheckTimer: null,
 			overflowRootChecksLeft: 0,
+			lastGrowthReattachAt: Number.NEGATIVE_INFINITY,
+			growthReattachTimer: null,
 			overflowRescanTimer: null,
 			overflowRescanDeadline: 0,
 			overflowRescanDelayMs: this.overflowRescanInitialMs,
@@ -488,6 +697,15 @@ export class FsWatcherManager {
 			lastOverflowAt: 0,
 			listeners: new Set<WatchListener>(),
 			prunedRelPrefixes: [],
+			nativePrunedRelPrefixes: [],
+			filteredRelPrefixes: [],
+			filteredRealPaths: [],
+			newDirsToCheck: new Set<string>(),
+			newDirCheckTimer: null,
+			newDirCheckRunning: false,
+			ignoreRefresh: null,
+			queuedIgnoreRefresh: null,
+			ignoreListingEpoch: 0,
 			filePaths: new Map<string, true>(),
 			directoryPaths: new Set<string>(),
 			pendingEvents: [],
@@ -506,9 +724,13 @@ export class FsWatcherManager {
 			),
 		};
 
-		await this.attachNativeSubscription(state);
-
-		return state;
+		try {
+			await this.attachNativeSubscription(state);
+			return state;
+		} catch (error) {
+			await this.disposeWatcherState(state);
+			throw error;
+		}
 	}
 
 	/**
@@ -533,10 +755,17 @@ export class FsWatcherManager {
 		// (`__pycache__`, `packages/*/lib`, …) that the static list can't know
 		// about is pruned via whatever git itself considers fully ignored.
 		const [nestedRepoRelDirs, gitIgnoredRelDirs] = await Promise.all([
-			this.computeNestedRepoRelDirs(realPath),
-			this.computeGitIgnoredRelDirs(realPath),
+			this.computeNestedRepoRelDirs(realPath, state.controller.signal),
+			this.computeGitIgnoredRelDirs(realPath, state.controller.signal),
 		]);
-		state.prunedRelPrefixes = [...nestedRepoRelDirs, ...gitIgnoredRelDirs];
+		state.controller.signal.throwIfAborted();
+		state.ignoreListingEpoch += 1;
+		state.prunedRelPrefixes = [
+			...nestedRepoRelDirs,
+			...(gitIgnoredRelDirs ?? []),
+		];
+		state.nativePrunedRelPrefixes = state.prunedRelPrefixes;
+		this.setFilteredRelPrefixes(state, []);
 		// Root-relative escaped globs: parcel matches ignores relative to the
 		// watch root (its defaults are all `**/…`), so an absolute path never
 		// matches. Bare paths aren't safe either — parcel's `is-glob` check
@@ -546,78 +775,88 @@ export class FsWatcherManager {
 			(relDir) => `${escapeGlobMagic(relDir)}/**`,
 		);
 
-		// parcel dedupes native backends by (dir, ignore-set); a wedged backend
-		// from the dead stream (its unsubscribe can hang) would be silently
-		// joined and never deliver. The pattern matches nothing real — it only
-		// forces a distinct backend identity.
-		const ignore = [
-			...this.ignore,
-			...(generation === 1
-				? []
-				: [`**/.superset-watch-generation-${generation}/**`]),
-			...prunedDirIgnores,
-		];
+		const ignore = [...this.ignore, ...prunedDirIgnores];
 
 		// Subscribe to the resolved real path so kernel paths come back in a
 		// consistent form; we map them back to `state.absolutePath` in
 		// `normalizeEvents`. Mirrors VS Code's parcelWatcher.ts:364.
-		state.subscription = await subscribeToFilesystem(
-			realPath,
-			(error, events) => {
-				if (state.generation !== generation) {
-					// Late callback from a superseded stream (suspended or
-					// replaced by recovery) — its events describe a dead tree.
-					return;
-				}
-				if (error) {
-					this.onUnexpectedError(error, state);
-					// Continue: process whatever events did arrive alongside
-					// the error. Mirrors VS Code's parcelWatcher.ts:373-378
-					// pattern (log error, then onParcelEvents anyway).
-				}
+		state.subscription = await this.backend.subscribe({
+			rootPath: realPath,
+			ignore,
+			generation,
+			isPruned: this.backend.watchesEachEntry
+				? (absolutePath) =>
+						isUnderOrAtPath(absolutePath, state.filteredRealPaths)
+				: undefined,
+			// A late callback from a superseded stream (suspended or replaced by
+			// recovery) describes a dead tree.
+			onError: (error) => {
+				if (state.generation !== generation) return;
+				this.onUnexpectedError(error, state);
+			},
+			onEvents: (events) => {
+				if (state.generation !== generation) return;
+				this.queueNativeEvents(state, events);
+			},
+		});
+	}
 
-				// Consume the liveness probe before it reaches listeners or the index.
-				const visibleEvents = events.filter((event) => {
-					if (path.basename(event.path).startsWith(PROBE_PREFIX)) {
-						state.probeSeen = true;
-						return false;
-					}
-					return true;
-				});
+	private queueNativeEvents(
+		state: WatcherState,
+		events: NativeWatchEvent[],
+	): void {
+		// Consume the liveness probe before it reaches listeners or the index.
+		const visibleEvents = events.filter((event) => {
+			if (path.basename(event.path).startsWith(PROBE_PREFIX)) {
+				state.probeSeen = true;
+				return false;
+			}
+			return true;
+		});
 
-				if (visibleEvents.length === 0) {
-					return;
-				}
+		if (visibleEvents.length === 0) {
+			return;
+		}
 
-				if (process.env.SUPERSET_FS_EVENTS_DEBUG === "1") {
-					console.log("[fs:debug] parcel callback", {
-						path: state.absolutePath,
-						count: visibleEvents.length,
-						kinds: visibleEvents.map((e) => e.type),
-					});
-				}
+		if (process.env.SUPERSET_FS_EVENTS_DEBUG === "1") {
+			console.log("[fs:debug] native watch events", {
+				backend: this.backend.name,
+				path: state.absolutePath,
+				count: visibleEvents.length,
+				kinds: visibleEvents.map((e) => e.type),
+			});
+		}
 
-				this.normalizeEvents(visibleEvents, state);
-				state.pendingEvents.push(...visibleEvents);
-				if (state.flushTimer) {
-					return;
-				}
-
-				const flushTimer = setTimeout(() => {
-					state.flushTimer = null;
-					const pendingEvents = state.pendingEvents.splice(
-						0,
-						state.pendingEvents.length,
+		this.normalizeEvents(visibleEvents, state);
+		const keptEvents =
+			state.filteredRelPrefixes.length === 0
+				? visibleEvents
+				: visibleEvents.filter(
+						(event) =>
+							!isUnderOrAt(
+								toPosixRelative(state.absolutePath, event.path),
+								state.filteredRelPrefixes,
+							),
 					);
-					void this.flushPendingEvents(state, pendingEvents);
-				}, this.debounceMs);
-				state.flushTimer = flushTimer;
-				flushTimer.unref?.();
-			},
-			{
-				ignore,
-			},
-		);
+		if (keptEvents.length === 0) {
+			return;
+		}
+		this.queueNewDirIgnoreChecks(state, keptEvents);
+		for (const event of keptEvents) state.pendingEvents.push(event);
+		if (state.flushTimer) {
+			return;
+		}
+
+		const flushTimer = setTimeout(() => {
+			state.flushTimer = null;
+			const pendingEvents = state.pendingEvents.splice(
+				0,
+				state.pendingEvents.length,
+			);
+			void this.flushPendingEvents(state, pendingEvents);
+		}, this.debounceMs);
+		state.flushTimer = flushTimer;
+		flushTimer.unref?.();
 	}
 
 	/**
@@ -626,9 +865,32 @@ export class FsWatcherManager {
 	 * scan we watch with whatever we found (an unpruned subtree degrades to the
 	 * pre-existing behavior, not a crash).
 	 */
-	private async computeNestedRepoRelDirs(realPath: string): Promise<string[]> {
+	private async computeNestedRepoRelDirs(
+		realPath: string,
+		signal: AbortSignal,
+	): Promise<string[]> {
+		if (this.runningNestedRepoScans >= NESTED_REPO_SCAN_CONCURRENCY) {
+			await new Promise<void>((resolve, reject) => {
+				const start = () => {
+					signal.removeEventListener("abort", cancel);
+					resolve();
+				};
+				const cancel = () => {
+					const index = this.waitingNestedRepoScans.indexOf(start);
+					if (index !== -1) this.waitingNestedRepoScans.splice(index, 1);
+					reject(signal.reason);
+				};
+				signal.throwIfAborted();
+				this.waitingNestedRepoScans.push(start);
+				signal.addEventListener("abort", cancel, { once: true });
+			});
+		} else {
+			this.runningNestedRepoScans += 1;
+		}
 		try {
-			const { roots, truncated } = await findNestedRepoRoots(realPath, {
+			signal.throwIfAborted();
+			const { roots, truncated } = await this.findNestedRoots(realPath, {
+				signal,
 				pruneDirNames: DEFAULT_IGNORE_DIR_NAMES,
 				deadlineMs: NESTED_REPO_SCAN_DEADLINE_MS,
 			});
@@ -640,11 +902,16 @@ export class FsWatcherManager {
 			}
 			return roots.map((root) => path.relative(realPath, root));
 		} catch (error) {
+			if (signal.aborted) throw error;
 			console.error("[workspace-fs/watch] nested-repo scan failed", {
 				absolutePath: realPath,
 				error: toErrorMessage(error),
 			});
 			return [];
+		} finally {
+			const next = this.waitingNestedRepoScans.shift();
+			if (next) next();
+			else this.runningNestedRepoScans -= 1;
 		}
 	}
 
@@ -655,24 +922,23 @@ export class FsWatcherManager {
 	 * (first `bun dev` making `.next`) stays watched until the next attach, but
 	 * the git-watcher's own ignored-path filter caps its downstream cost.
 	 */
-	private async computeGitIgnoredRelDirs(realPath: string): Promise<string[]> {
+	private async computeGitIgnoredRelDirs(
+		realPath: string,
+		signal: AbortSignal,
+	): Promise<string[] | null> {
 		if (!this.listGitIgnoredDirs) {
 			return [];
 		}
 		try {
-			const dirs = await this.listGitIgnoredDirs(realPath);
-			return dirs.filter(
-				(dir) =>
-					dir.length > 0 &&
-					!dir.startsWith("/") &&
-					!dir.split("/").includes(".."),
-			);
+			const dirs = await this.listGitIgnoredDirs(realPath, signal);
+			return dirs.filter(isSafeRelDir);
 		} catch (error) {
+			if (signal.aborted) throw error;
 			console.error("[workspace-fs/watch] gitignored-dir scan failed", {
 				absolutePath: realPath,
 				error: toErrorMessage(error),
 			});
-			return [];
+			return null;
 		}
 	}
 
@@ -681,8 +947,10 @@ export class FsWatcherManager {
 	 * swap the native subscription to it. Needed when a directory is
 	 * UN-ignored: the attach-time prune otherwise keeps suppressing its events
 	 * until process restart (VS Code re-subscribes on watcherExclude changes
-	 * for the same reason). Growth of the set never requires this — new
-	 * ignored dirs are filtered downstream.
+	 * for the same reason). Growth of the set needs it only on a backend that
+	 * holds a watch per entry: there a `node_modules` created after attach
+	 * costs memory per file until the next attach. Growth swaps are
+	 * rate-limited, with one trailing retry so the last growth is not lost.
 	 *
 	 * The old stream stays attached until the new one is live, but its events
 	 * are dropped by the generation guard once attach begins, so a short gap
@@ -690,26 +958,89 @@ export class FsWatcherManager {
 	 * they derive from events; the search index is invalidated here.
 	 *
 	 * Returns true when the subscription was actually swapped. No-swap cases:
-	 * the fresh ignore set still contains every currently-pruned dir (growth
-	 * is handled downstream without re-attach), or the root is absent,
+	 * the ignored-dir listing failed, nothing shrank and no growth swap is due, or the root is absent,
 	 * suspended, or recovering (the next attach re-runs the providers anyway).
+	 *
+	 * One refresh runs at a time per root. A call made during one waits for a
+	 * single follow-up run, so an un-ignore seen mid-swap is not lost.
 	 */
 	async refreshIgnores(rootAbsolutePath: string): Promise<boolean> {
 		const state = this.watchers.get(normalizeAbsolutePath(rootAbsolutePath));
-		if (!state || !state.subscription || state.recoveryTimer) {
+		if (!state) return false;
+		return this.refreshIgnoresSerialized(state);
+	}
+
+	private refreshIgnoresSerialized(state: WatcherState): Promise<boolean> {
+		const running = state.ignoreRefresh;
+		if (!running) return this.startIgnoreRefresh(state);
+		state.queuedIgnoreRefresh ??= running
+			.catch(() => false)
+			.then(() => {
+				state.queuedIgnoreRefresh = null;
+				return this.refreshIgnoresSerialized(state);
+			});
+		return state.queuedIgnoreRefresh;
+	}
+
+	private startIgnoreRefresh(state: WatcherState): Promise<boolean> {
+		const run = this.refreshIgnoresNow(state).finally(() => {
+			if (state.ignoreRefresh === run) state.ignoreRefresh = null;
+		});
+		state.ignoreRefresh = run;
+		return run;
+	}
+
+	private async refreshIgnoresNow(state: WatcherState): Promise<boolean> {
+		if (!state.subscription || state.recoveryTimer) {
 			return false;
 		}
 		const [nestedRepoRelDirs, gitIgnoredRelDirs] = await Promise.all([
-			this.computeNestedRepoRelDirs(state.realPath),
-			this.computeGitIgnoredRelDirs(state.realPath),
+			this.computeNestedRepoRelDirs(state.realPath, state.controller.signal),
+			this.computeGitIgnoredRelDirs(state.realPath, state.controller.signal),
 		]);
-		const fresh = new Set([...nestedRepoRelDirs, ...gitIgnoredRelDirs]);
-		const shrunk = state.prunedRelPrefixes.some((dir) => !fresh.has(dir));
-		if (!shrunk) {
+		if (
+			state.controller.signal.aborted ||
+			!state.subscription ||
+			state.recoveryTimer
+		) {
+			// State changed while the providers ran.
 			return false;
 		}
-		if (!state.subscription || state.recoveryTimer) {
-			// State changed while the providers ran.
+		// Without .git (mid-checkout) or after a timeout, the listing fails;
+		// taking that as "nothing ignored" would un-prune node_modules.
+		if (!gitIgnoredRelDirs) return false;
+		state.ignoreListingEpoch += 1;
+		const fresh = [...new Set([...nestedRepoRelDirs, ...gitIgnoredRelDirs])];
+		const freshSet = new Set(fresh);
+		const native = new Set(state.nativePrunedRelPrefixes);
+		const nativeShrunk = state.nativePrunedRelPrefixes.some(
+			(dir) => !freshSet.has(dir),
+		);
+		// A per-entry backend skipped new entries under a filtered dir, so an
+		// un-ignored one needs a re-crawl, like a native shrink.
+		const filteredShrunk =
+			this.backend.watchesEachEntry === true &&
+			state.filteredRelPrefixes.some((dir) => !freshSet.has(dir));
+		const added = fresh.filter((dir) => !native.has(dir));
+		let reattach = nativeShrunk || filteredShrunk;
+		if (!reattach && added.length > 0 && this.backend.watchesEachEntry) {
+			const waitMs =
+				state.lastGrowthReattachAt + this.growthReattachMinMs - this.now();
+			if (waitMs > 0) {
+				this.scheduleGrowthReattach(state, waitMs);
+			} else {
+				reattach = true;
+			}
+		}
+		if (!reattach) {
+			const changed =
+				fresh.length !== state.prunedRelPrefixes.length ||
+				state.prunedRelPrefixes.some((dir) => !freshSet.has(dir));
+			if (changed) {
+				state.prunedRelPrefixes = fresh;
+				this.setFilteredRelPrefixes(state, added);
+				this.emitRootOverflow(state);
+			}
 			return false;
 		}
 		// Detach the old stream BEFORE attaching the new one. Keeping both
@@ -721,6 +1052,7 @@ export class FsWatcherManager {
 		const oldSubscription = state.subscription;
 		state.subscription = null;
 		state.generation += 1;
+		state.lastGrowthReattachAt = this.now();
 		await unsubscribeQuietly(oldSubscription);
 		// Disposal or root-deletion recovery may have raced the detach.
 		if (
@@ -752,7 +1084,145 @@ export class FsWatcherManager {
 		}
 		// Events during the swap gap may have been missed.
 		invalidateSearchIndexesForRoot(state.absolutePath);
+		this.emitRootOverflow(state);
 		return true;
+	}
+
+	private emitRootOverflow(state: WatcherState): void {
+		this.emitDirect(state, {
+			events: [
+				{
+					kind: "overflow",
+					absolutePath: state.absolutePath,
+					isDirectory: true,
+				},
+			],
+		});
+	}
+
+	private scheduleGrowthReattach(state: WatcherState, delayMs: number): void {
+		if (state.growthReattachTimer) {
+			return;
+		}
+		const timer = setTimeout(() => {
+			state.growthReattachTimer = null;
+			if (this.watchers.get(state.absolutePath) !== state) return;
+			void this.refreshIgnores(state.absolutePath).catch((error) => {
+				if (state.controller.signal.aborted) return;
+				console.error("[workspace-fs/watch] ignore growth re-attach failed", {
+					absolutePath: state.absolutePath,
+					error: toErrorMessage(error),
+				});
+			});
+		}, delayMs);
+		timer.unref?.();
+		state.growthReattachTimer = timer;
+	}
+
+	private setFilteredRelPrefixes(state: WatcherState, dirs: string[]): void {
+		state.filteredRelPrefixes = dirs;
+		state.filteredRealPaths = dirs.map((dir) => path.join(state.realPath, dir));
+	}
+
+	/**
+	 * Without this, a per-entry backend watches a new `node_modules` file by
+	 * file until git-watcher's next refresh, which can come a minute later
+	 * under a large install. Children of a dir already queued are left to the
+	 * dir's answer; whatever this misses, `refreshIgnores` still finds.
+	 */
+	private queueNewDirIgnoreChecks(
+		state: WatcherState,
+		events: NativeWatchEvent[],
+	): void {
+		if (!this.backend.watchesEachEntry || !this.listGitIgnoredDirs) return;
+		for (const event of events) {
+			if (event.type !== "create" || event.isDirectory !== true) continue;
+			if (state.newDirsToCheck.size >= NEW_DIR_IGNORE_CHECK_MAX_DIRS) break;
+			const relative = toPosixRelative(state.absolutePath, event.path);
+			if (
+				!isSafeRelDir(relative) ||
+				isUnderOrAt(relative, state.prunedRelPrefixes) ||
+				isUnderOrAt(relative, state.newDirsToCheck)
+			) {
+				continue;
+			}
+			state.newDirsToCheck.add(relative);
+		}
+		this.scheduleNewDirIgnoreCheck(state);
+	}
+
+	private scheduleNewDirIgnoreCheck(state: WatcherState): void {
+		if (
+			state.newDirCheckTimer ||
+			state.newDirCheckRunning ||
+			state.newDirsToCheck.size === 0
+		) {
+			return;
+		}
+		const timer = setTimeout(() => {
+			state.newDirCheckTimer = null;
+			void this.checkNewDirsIgnored(state);
+		}, NEW_DIR_IGNORE_CHECK_DELAY_MS);
+		timer.unref?.();
+		state.newDirCheckTimer = timer;
+	}
+
+	private async checkNewDirsIgnored(state: WatcherState): Promise<void> {
+		const listGitIgnoredDirs = this.listGitIgnoredDirs;
+		const dirs = [...state.newDirsToCheck].filter(
+			(dir) => !isUnderOrAt(dir, state.prunedRelPrefixes),
+		);
+		state.newDirsToCheck.clear();
+		if (!listGitIgnoredDirs || dirs.length === 0) return;
+		state.newDirCheckRunning = true;
+		const epoch = state.ignoreListingEpoch;
+		let ignored: string[] = [];
+		try {
+			ignored = await listGitIgnoredDirs(
+				state.realPath,
+				state.controller.signal,
+				dirs,
+			);
+		} catch (error) {
+			if (!state.controller.signal.aborted) {
+				console.error("[workspace-fs/watch] new-dir ignore check failed", {
+					absolutePath: state.absolutePath,
+					error: toErrorMessage(error),
+				});
+			}
+		} finally {
+			state.newDirCheckRunning = false;
+		}
+		if (state.controller.signal.aborted || !state.subscription) return;
+		if (state.ignoreListingEpoch !== epoch) {
+			for (const dir of dirs) state.newDirsToCheck.add(dir);
+			this.scheduleNewDirIgnoreCheck(state);
+			return;
+		}
+		const added = [
+			...new Set(
+				ignored.filter(
+					(dir) =>
+						isSafeRelDir(dir) && !isUnderOrAt(dir, state.prunedRelPrefixes),
+				),
+			),
+		];
+		if (added.length > 0) {
+			state.prunedRelPrefixes = [...state.prunedRelPrefixes, ...added];
+			this.setFilteredRelPrefixes(state, [
+				...state.filteredRelPrefixes,
+				...added,
+			]);
+			this.emitRootOverflow(state);
+			this.scheduleGrowthReattach(
+				state,
+				Math.max(
+					0,
+					state.lastGrowthReattachAt + this.growthReattachMinMs - this.now(),
+				),
+			);
+		}
+		this.scheduleNewDirIgnoreCheck(state);
 	}
 
 	/**
@@ -768,14 +1238,18 @@ export class FsWatcherManager {
 		if (!state || !state.subscription) {
 			return true;
 		}
-		const relative = path.relative(
+		const relative = toPosixRelative(
 			state.absolutePath,
 			normalizeAbsolutePath(absolutePath),
 		);
 		if (relative === "" || relative.startsWith("..")) {
 			return true;
 		}
-		return isRelPathUnderPrunedDirs(relative, state.prunedRelPrefixes);
+		return isRelPathUnderPrunedDirs(
+			relative,
+			state.prunedRelPrefixes,
+			this.useDefaultIgnores,
+		);
 	}
 
 	/**
@@ -948,7 +1422,11 @@ export class FsWatcherManager {
 	 * reappear — VS Code's suspend/resume pattern (baseWatcher.ts).
 	 */
 	private async suspendForRecovery(state: WatcherState): Promise<void> {
-		if (!state.subscription || state.recoveryTimer) {
+		if (
+			state.controller.signal.aborted ||
+			!state.subscription ||
+			state.recoveryTimer
+		) {
 			return;
 		}
 		if (this.watchers.get(state.absolutePath) !== state) {
@@ -1077,7 +1555,7 @@ export class FsWatcherManager {
 
 	private async flushPendingEvents(
 		state: WatcherState,
-		events: ParcelWatcherEvent[],
+		events: NativeWatchEvent[],
 	): Promise<void> {
 		if (events.length === 0) {
 			return;
@@ -1123,7 +1601,7 @@ export class FsWatcherManager {
 
 	private async normalizeEvent(
 		state: WatcherState,
-		event: ParcelWatcherEvent,
+		event: NativeWatchEvent,
 	): Promise<InternalWatchEvent> {
 		const absolutePath = normalizeAbsolutePath(event.path);
 		let isDirectory: boolean | undefined =

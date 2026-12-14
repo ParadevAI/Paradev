@@ -17,8 +17,8 @@ function preambleString(tracker: ReturnType<typeof createModeTracker>): string {
  * (`?2026h` would suspend rendering), which are asymmetric by design.
  */
 const DEFAULT_SYNC =
-	"\x1b[?1l\x1b[?66l\x1b[?2004l\x1b[4l\x1b[?45l\x1b[?1004l" +
-	"\x1b[?25h\x1b[?7h\x1b[?2026l\x1b[?1003l\x1b[?1006l\x1b[=0;1u";
+	"\x1b[?1l\x1b[?7h\x1b[?25h\x1b[?45l\x1b[?66l\x1b[?1004l" +
+	"\x1b[?2004l\x1b[?2026l\x1b[?2031l\x1b[4l\x1b[?1003l\x1b[?1006l\x1b[=0;1u";
 
 describe("createModeTracker", () => {
 	test("default state emits the full both-directions sync", () => {
@@ -270,6 +270,28 @@ describe("host-side leaked-input-mode reclaim", () => {
 		await flush();
 		// Tracker still reports the armed state untouched.
 		expect(preambleString(t)).toContain("\x1b[?1003h");
+		t.dispose();
+	});
+});
+
+test("shell-ready callback accepts only Superset's private marker", () => {
+	let readyCount = 0;
+	const t = createModeTracker(120, 32, {
+		onShellReady: () => readyCount++,
+	});
+	t.feed(enc.encode("\x1b]133;A\x07\x1b]777;notify;title;body\x07"));
+	expect(readyCount).toBe(0);
+	t.feed(enc.encode("\x1b]777;superset-shell-ready\x07"));
+	expect(readyCount).toBe(1);
+	t.dispose();
+});
+
+describe("snapshot maxLines", () => {
+	test("counts from the last row with content, not the screen bottom", () => {
+		const t = createModeTracker(80, 56);
+		for (let i = 1; i <= 10; i += 1) t.feed(enc.encode(`line-${i}\r\n`));
+
+		expect(t.snapshot(3).text).toBe("line-8\nline-9\nline-10");
 		t.dispose();
 	});
 });

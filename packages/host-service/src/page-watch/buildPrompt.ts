@@ -12,7 +12,7 @@ function quote(text: string): string {
 
 function describeAnchor(thread: WatchedThread): string {
 	if (thread.anchor) {
-		return `${thread.anchor.tag} at: ${thread.anchor.path}`;
+		return `${quote(thread.anchor.tag)} at: ${quote(thread.anchor.path)}`;
 	}
 	return "the page as a whole";
 }
@@ -20,17 +20,19 @@ function describeAnchor(thread: WatchedThread): string {
 export function buildWatchPrompt({
 	title,
 	slug,
+	pageId,
 	threads,
 }: {
 	title: string;
 	slug: string;
+	pageId: string;
 	threads: WatchedThread[];
 }): string {
 	const lines: string[] = [];
 	const plural = threads.length === 1 ? "comment" : "comments";
 
 	lines.push(
-		`New ${plural} on your page "${title}" (${slug}). Read each one and decide whether it needs a change, a reply, or neither.`,
+		`New ${plural} on your page "${quote(title)}" (${slug}). Read each one and decide whether it needs a change, a reply, or neither.`,
 		"",
 	);
 
@@ -43,18 +45,20 @@ export function buildWatchPrompt({
 		for (const comment of thread.comments) {
 			const who =
 				comment.authorKind === "agent"
-					? `${comment.authorName} (agent)`
-					: comment.authorName;
+					? `${quote(comment.authorName)} (agent)`
+					: quote(comment.authorName);
 			lines.push(`   "${who}": "${quote(comment.body)}"`);
 		}
 		lines.push("");
 	});
 
 	lines.push(
-		`If you do not already have the source, run: superset pages pull ${slug} > page.html`,
-		"Fix the source, republish it, then reply on each thread you addressed:",
-		'  superset pages comments reply --threadId <id> "…"',
-		"  superset pages comments resolve --threadId <id>",
+		`If you do not already have the source, run: paradev pages pull ${slug} > page.html`,
+		"Fix the source, republish it onto this page, then reply on each thread you addressed:",
+		`  paradev pages publish <file> --page ${pageId}`,
+		'  paradev pages comments reply --thread <id> "…"',
+		"  paradev pages comments resolve --thread <id>",
+		`Republish with --page ${pageId}. Publishing without it creates a second page, and the link the reader already has keeps showing this one.`,
 		"Not every comment needs an answer. Leave anything that does not ask for one, and do not resolve what you did not fix.",
 	);
 

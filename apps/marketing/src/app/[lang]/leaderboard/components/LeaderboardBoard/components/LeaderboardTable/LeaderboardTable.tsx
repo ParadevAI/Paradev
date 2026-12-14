@@ -1,21 +1,18 @@
-import { Trans, useLingui } from "@lingui/react/macro";
-import Link from "next/link";
-import { TierBadge } from "@/app/[lang]/components/TierBadge";
+import { Trans } from "@lingui/react/macro";
 import type {
 	LeaderboardMetric,
 	StandingRow,
 } from "@/app/[lang]/utils/fetchLeaderboard";
-import {
-	formatCount,
-	formatTokens,
-	formatUsd,
-} from "@/app/[lang]/utils/formatUsage";
-import { DeveloperAvatar } from "./components/DeveloperAvatar";
+import { LeaderboardRow } from "./components/LeaderboardRow";
 
 interface LeaderboardTableProps {
 	rows: StandingRow[];
 	metric: LeaderboardMetric;
 	isLoading?: boolean;
+	onClearSearch?: () => void;
+	emptyReason?: "board" | "search";
+	viewerHandle?: string | null;
+	pinnedRow?: StandingRow | null;
 
 	pixelClassName?: string;
 }
@@ -24,13 +21,15 @@ export function LeaderboardTable({
 	rows,
 	metric,
 	isLoading,
+	onClearSearch,
+	emptyReason = "board",
+	viewerHandle = null,
+	pinnedRow = null,
 	pixelClassName = "",
 }: LeaderboardTableProps) {
-	const { t } = useLingui();
-
 	if (isLoading) {
 		return (
-			<div className="border border-border">
+			<div aria-busy="true" className="border border-border">
 				{["a", "b", "c", "d", "e", "f", "g", "h"].map((key) => (
 					<div
 						key={key}
@@ -41,100 +40,76 @@ export function LeaderboardTable({
 		);
 	}
 
-	if (rows.length === 0) {
+	if (rows.length === 0 && !pinnedRow) {
 		return (
 			<div className="border border-border p-12 text-center">
 				<p className="text-sm text-muted-foreground">
-					<Trans>Nobody has joined the board yet.</Trans>
+					{emptyReason === "search" ? (
+						<Trans>Nobody here by that name.</Trans>
+					) : (
+						<Trans>Nobody has joined the board yet.</Trans>
+					)}
 				</p>
 				<p className="text-xs text-muted-foreground mt-2">
-					<Trans>Opt in from Superset under Settings → Account.</Trans>
+					{emptyReason === "search" ? (
+						<Trans>Only people who opted in appear here.</Trans>
+					) : (
+						<Trans>Opt in from Paradev under Settings → Account.</Trans>
+					)}
 				</p>
+				{emptyReason === "search" ? (
+					<button
+						type="button"
+						onClick={onClearSearch}
+						className="min-h-11 mt-5 border border-border px-4 py-2 text-sm text-brand hover:border-brand/50"
+					>
+						<Trans>Clear search</Trans>
+					</button>
+				) : null}
 			</div>
 		);
 	}
 
 	return (
-		<div className="border border-border overflow-x-auto">
-			<table className="w-full min-w-[640px] border-collapse">
+		<div className="rounded-[2px] border border-border overflow-x-auto">
+			<table className="w-full table-fixed sm:table-auto border-collapse">
 				<thead>
 					<tr className="border-b border-border bg-foreground/[0.02]">
-						<th className="text-left font-normal font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted-foreground px-4 py-3 w-14">
+						<th className="text-left font-medium text-xs text-muted-foreground px-2 sm:px-4 py-3 w-10 sm:w-14">
 							#
 						</th>
-						<th className="text-left font-normal font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted-foreground px-4 py-3">
+						<th className="text-left font-medium text-xs text-muted-foreground px-2 sm:px-4 py-3">
 							<Trans>Developer</Trans>
 						</th>
-						<th className="text-left font-normal font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted-foreground px-4 py-3 hidden md:table-cell">
+						<th className="text-left font-medium text-xs text-muted-foreground px-2 sm:px-4 py-3 hidden md:table-cell">
 							<Trans>Tier</Trans>
 						</th>
-						<th className="text-right font-normal font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted-foreground px-4 py-3 hidden sm:table-cell">
+						<th className="text-right font-medium text-xs text-muted-foreground px-2 sm:px-4 py-3 hidden sm:table-cell">
 							<Trans>Sessions</Trans>
 						</th>
-						<th className="text-right font-normal font-mono text-[0.62rem] uppercase tracking-[0.12em] text-muted-foreground px-4 py-3">
+						<th className="w-24 sm:w-auto text-right font-medium text-xs text-muted-foreground px-2 sm:px-4 py-3">
 							{metric === "cost" ? <Trans>Cost</Trans> : <Trans>Tokens</Trans>}
 						</th>
 					</tr>
 				</thead>
 				<tbody>
+					{pinnedRow && (
+						<LeaderboardRow
+							row={pinnedRow}
+							metric={metric}
+							isViewer
+							pinned
+							pixelClassName={pixelClassName}
+						/>
+					)}
 					{rows.map((row) => (
-						<tr
+						<LeaderboardRow
 							key={row.handle}
-							className="border-b border-border/50 last:border-b-0 hover:bg-foreground/[0.02] transition-colors"
-						>
-							<td
-								className={`px-4 py-3 text-sm text-muted-foreground ${pixelClassName}`}
-							>
-								{row.rank}
-							</td>
-							<td className="px-4 py-3">
-								<Link
-									href={`/user/${row.handle}`}
-									className="flex items-center gap-3 min-w-0 group/row"
-								>
-									<DeveloperAvatar handle={row.handle} />
-									<div className="min-w-0">
-										{row.name ? (
-											<>
-												<div className="text-sm text-foreground truncate group-hover/row:text-brand transition-colors">
-													{row.name}
-												</div>
-												<div className="font-mono text-[0.7rem] text-muted-foreground truncate">
-													@{row.handle}
-												</div>
-											</>
-										) : (
-											<div className="font-mono text-sm text-foreground truncate group-hover/row:text-brand transition-colors">
-												@{row.handle}
-											</div>
-										)}
-									</div>
-								</Link>
-							</td>
-							<td className="px-4 py-3 hidden md:table-cell">
-								<TierBadge tier={row.tier ?? 0} />
-							</td>
-							<td className="px-4 py-3 text-right font-mono text-xs text-muted-foreground hidden sm:table-cell">
-								{formatCount(row.sessions)}
-							</td>
-							<td
-								className={`px-4 py-3 text-right text-sm text-foreground ${pixelClassName}`}
-							>
-								{metric === "cost"
-									? formatUsd(row.usd)
-									: formatTokens(row.tokens)}
-								{row.approximate && (
-									<span
-										className="text-muted-foreground ml-1"
-										title={t({
-											message: "Some models were priced with a fallback rate",
-										})}
-									>
-										*
-									</span>
-								)}
-							</td>
-						</tr>
+							row={row}
+							metric={metric}
+							isViewer={row.handle === viewerHandle}
+							pixelClassName={pixelClassName}
+						/>
 					))}
 				</tbody>
 			</table>

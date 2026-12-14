@@ -26,7 +26,7 @@ interface Scenario {
  * Builds an isolated scenario: a fake agent binary on PATH, a fake
  * notify.sh that records its payload, and a generated wrapper for it.
  */
-function setupScenario(binaryBody: string): Scenario {
+function setupScenario(binaryBody: string, reportExit = false): Scenario {
 	const root = mkdtempSync(path.join(tmpdir(), "wrapper-launch-report-"));
 	const binDir = path.join(root, "bin");
 	const supersetHome = path.join(root, "superset-home");
@@ -51,6 +51,7 @@ function setupScenario(binaryBody: string): Scenario {
 		wrapperPath,
 		buildWrapperScript("testagent", `exec "$REAL_BIN" "$@"`, {
 			agentId: "testagent",
+			reportExit,
 		}),
 		0o755,
 	);
@@ -62,7 +63,7 @@ async function runWrapper(
 	scenario: Scenario,
 	args: string[],
 	envOverrides: Record<string, string> = {},
-): Promise<void> {
+): Promise<number> {
 	const proc = Bun.spawn({
 		cmd: ["bash", scenario.wrapperPath, ...args],
 		env: {
@@ -70,12 +71,16 @@ async function runWrapper(
 			PATH: `${path.dirname(scenario.wrapperPath)}:${path.join(scenario.root, "bin")}:${process.env.PATH ?? ""}`,
 			SUPERSET_TERMINAL_ID: "terminal-test",
 			SUPERSET_HOME_DIR: scenario.supersetHome,
+			// This test process may itself run under an agent wrapper (a Claude
+			// session running `bun test`), whose identity would make every
+			// launch look nested.
+			SUPERSET_AGENT_ID: "",
 			...envOverrides,
 		},
 		stdout: "ignore",
 		stderr: "ignore",
 	});
-	await proc.exited;
+	return proc.exited;
 }
 
 function readNotifyLog(scenario: Scenario): string {
@@ -87,7 +92,7 @@ function readNotifyLog(scenario: Scenario): string {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe("wrapper launch report", () => {
-	it("emits SessionStart at launch and skips help/version/fast-exit/non-Superset runs", async () => {
+	it("emits SessionStart at launch and skips help/version/fast-exit/non-Paradev runs", async () => {
 		// The report is liveness-gated behind a real 2s delay, so run every
 		// scenario concurrently to keep the suite fast.
 		const longRun = `sleep ${(REPORT_DELAY_MS + 1200) / 1000}`;
@@ -123,6 +128,21 @@ describe("wrapper launch report", () => {
 		expect(readNotifyLog(outsideSuperset)).toBe("");
 	}, 15000);
 
+	it("keeps an outer agent's identity and stays silent when launched nested", async () => {
+		// Claude's Bash tool running `codex exec`: the terminal's agent is
+		// still Claude, so the inner wrapper must neither relabel the process
+		// tree nor report a second launch.
+		const nested = setupScenario(
+			`printf '%s' "$SUPERSET_AGENT_ID" > "$SUPERSET_HOME_DIR/identity"; sleep ${(REPORT_DELAY_MS + 1200) / 1000}`,
+		);
+		await runWrapper(nested, ["chat"], { SUPERSET_AGENT_ID: "claude" });
+
+		expect(
+			readFileSync(path.join(nested.supersetHome, "identity"), "utf-8"),
+		).toBe("claude");
+		expect(readNotifyLog(nested)).toBe("");
+	}, 15000);
+
 	it("only injects the launch report for wrappers with an agent identity", () => {
 		const withAgent = buildWrapperScript("claude", 'exec "$REAL_BIN" "$@"', {
 			agentId: "claude",
@@ -135,5 +155,31 @@ describe("wrapper launch report", () => {
 			withAgent.indexOf('{"hook_event_name":"SessionStart"}'),
 		).toBeLessThan(withAgent.indexOf('exec "$REAL_BIN"'));
 		expect(withoutAgent).not.toContain("SessionStart");
+	});
+
+	it("reports the exit of a harness that has no session-end hook", async () => {
+		const quit = setupScenario("exit 3", true);
+		const killed = setupScenario("kill -TERM $$", true);
+		const nested = setupScenario("exit 0", true);
+		const version = setupScenario("exit 0", true);
+		const outsideParadev = setupScenario("exit 0", true);
+
+		const [quitStatus, killedStatus] = await Promise.all([
+			runWrapper(quit, ["chat"]),
+			runWrapper(killed, ["chat"]),
+			runWrapper(nested, ["chat"], { SUPERSET_AGENT_ID: "claude" }),
+			runWrapper(version, ["--version"]),
+			runWrapper(outsideParadev, ["chat"], { SUPERSET_TERMINAL_ID: "" }),
+		]);
+
+		expect(quitStatus).toBe(3);
+		expect(readNotifyLog(quit)).toBe(
+			'testagent|{"hook_event_name":"SessionEnd"}\n',
+		);
+		expect(killedStatus).toBe(143);
+		expect(readNotifyLog(killed)).toBe("");
+		expect(readNotifyLog(nested)).toBe("");
+		expect(readNotifyLog(version)).toBe("");
+		expect(readNotifyLog(outsideParadev)).toBe("");
 	});
 });

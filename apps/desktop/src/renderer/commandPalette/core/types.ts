@@ -3,6 +3,7 @@ import type { ExternalApp } from "@superset/local-db";
 import type { ElementType } from "react";
 import type { HotkeyId } from "renderer/hotkeys/registry";
 import type { HostServiceAvailabilityStatus } from "renderer/lib/host-service-unavailable";
+import type { SettingsSectionVisibility } from "renderer/routes/_authenticated/settings/utils/settingsSections";
 
 export type SectionId =
 	| "workspace"
@@ -20,10 +21,8 @@ export interface CommandContext {
 		id: string;
 		name: string;
 		projectId?: string;
-		workspaceType?: "main" | "worktree" | "session";
+		workspaceType?: "local" | "worktree" | "session";
 		hostId?: string;
-		/** True for a cloud sandbox, which has no archive (delete only). */
-		isCloud?: boolean;
 		preferredOpenInApp?: ExternalApp;
 	} | null;
 	activeHostUrl: string | null;
@@ -32,11 +31,9 @@ export interface CommandContext {
 	hostServiceStatus: HostServiceAvailabilityStatus;
 	localMachineId: string | null;
 	notificationSoundsMuted: boolean;
-	isV2CloudEnabled: boolean;
-	navigate: (
-		path: string,
-		options?: { search?: Record<string, unknown> },
-	) => void;
+	settingsSectionVisibility: SettingsSectionVisibility;
+	navigate: (path: string) => void;
+	openNewWorkspace: (projectId?: string | null) => void;
 	focusedView?: "editor" | "terminal" | "git" | "issues" | "files" | "chat";
 }
 
@@ -52,6 +49,8 @@ export interface Command {
 	run?: (context: CommandContext) => void | Promise<void>;
 	children?: Command[] | ((context: CommandContext) => Command[]);
 	renderFrame?: () => React.ReactNode;
+	/** The input's placeholder while this frame is open; defaults to "Search in {title}…". */
+	framePlaceholder?: MessageDescriptor;
 }
 
 export interface CommandProvider {

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { LeaderboardPanel } from "@/app/[lang]/components/LeaderboardPanel";
 import {
 	buildModelColors,
 	ModelBars,
@@ -8,56 +9,56 @@ import {
 } from "@/app/[lang]/components/ModelBars";
 import { StatStrip } from "@/app/[lang]/components/StatStrip";
 import { TokenSplitBar } from "@/app/[lang]/components/TokenSplitBar";
-import type { LeaderboardStats } from "@/app/[lang]/utils/fetchLeaderboard";
+import { cacheReadShare } from "@/app/[lang]/utils/cacheReadShare";
+import type {
+	LeaderboardStats,
+	ModelTrends as ModelTrendsData,
+} from "@/app/[lang]/utils/fetchLeaderboard";
 import {
 	formatCount,
 	formatTokens,
 	formatUsd,
 } from "@/app/[lang]/utils/formatUsage";
-import { Panel } from "./components/Panel";
+import { ModelTrends } from "../ModelTrends";
 
 export function StatsBody({
 	stats,
-	pixelClassName,
+	trends,
 }: {
 	stats: LeaderboardStats;
-	pixelClassName: string;
+	trends: ModelTrendsData | null;
 }) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const { totals, tokenSplit, models } = stats;
 	const colors = buildModelColors([
 		models.byUsers,
 		models.bySpend,
 		models.byTokens,
 	]);
-	const cacheShare =
-		totals.tokens > 0
-			? Math.round((tokenSplit.cachedInput / totals.tokens) * 100)
-			: 0;
+	const cacheShare = Math.round(cacheReadShare(tokenSplit) * 100);
 
 	return (
 		<div className="space-y-6">
 			<StatStrip
-				pixelClassName={pixelClassName}
 				stats={[
 					{
 						label: t({
 							message: "Total spend",
 						}),
-						value: formatUsd(totals.usd),
+						value: formatUsd(totals.usd, i18n.locale),
 						hint: t({
 							message: "API-equivalent",
 						}),
 					},
 					{
 						label: t({ message: "Tokens" }),
-						value: formatTokens(totals.tokens),
+						value: formatTokens(totals.tokens, i18n.locale),
 					},
 					{
 						label: t({
 							message: "Developers",
 						}),
-						value: formatCount(totals.participants),
+						value: formatCount(totals.participants, i18n.locale),
 						hint: t({
 							message: "on the board",
 						}),
@@ -68,22 +69,32 @@ export function StatsBody({
 						}),
 						value: `${cacheShare}%`,
 						hint: t({
-							message: "of all tokens",
+							message: "of input tokens",
 						}),
 					},
 				]}
 			/>
 
-			<Panel
+			<LeaderboardPanel
 				title={t({
 					message: "Token breakdown",
 				})}
 			>
 				<TokenSplitBar split={tokenSplit} />
-			</Panel>
+			</LeaderboardPanel>
+
+			{trends && (
+				<LeaderboardPanel
+					title={t({
+						message: "Model trends",
+					})}
+				>
+					<ModelTrends trends={trends} />
+				</LeaderboardPanel>
+			)}
 
 			<div className="grid gap-6 md:grid-cols-2">
-				<Panel
+				<LeaderboardPanel
 					title={t({
 						message: "Popular models",
 					})}
@@ -91,15 +102,18 @@ export function StatsBody({
 						message: "by users",
 					})}
 				>
-					<ModelBars rows={toUserRows(models.byUsers)} colors={colors} />
-				</Panel>
-				<Panel
+					<ModelBars rows={toUserRows(models.byUsers, i18n)} colors={colors} />
+				</LeaderboardPanel>
+				<LeaderboardPanel
 					title={t({ message: "Top models" })}
 					meta={t({ message: "by spend" })}
 				>
-					<ModelBars rows={toSpendRows(models.bySpend)} colors={colors} />
-				</Panel>
-				<Panel
+					<ModelBars
+						rows={toSpendRows(models.bySpend, i18n.locale)}
+						colors={colors}
+					/>
+				</LeaderboardPanel>
+				<LeaderboardPanel
 					title={t({
 						message: "Model volume",
 					})}
@@ -108,8 +122,11 @@ export function StatsBody({
 					})}
 					className="md:col-span-2"
 				>
-					<ModelBars rows={toTokenRows(models.byTokens)} colors={colors} />
-				</Panel>
+					<ModelBars
+						rows={toTokenRows(models.byTokens, i18n.locale)}
+						colors={colors}
+					/>
+				</LeaderboardPanel>
 			</div>
 		</div>
 	);

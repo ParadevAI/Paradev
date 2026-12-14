@@ -1,13 +1,17 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { useLingui } from "@lingui/react/macro";
 import { SESSIONS_TAG_SCOPE } from "@superset/shared/workspace-tags";
 import { useCallback, useEffect, useState } from "react";
-import { useV2UserPreferences } from "renderer/hooks/useV2UserPreferences";
+import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { useDashboardSidebarSectionRename } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarSectionRenameContext";
-import { useDashboardSidebarState } from "renderer/routes/_authenticated/hooks/useDashboardSidebarState";
 import { parseSidebarFolderKey } from "renderer/routes/_authenticated/utils/workspaceTagFolders";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
 import { PROJECT_COLOR_DEFAULT } from "shared/constants/project-colors";
+import { getBlockedDragProps } from "../../hooks/useBlockedDragNotice";
+import { useHidesActiveWorkspace } from "../../hooks/useHidesActiveWorkspace";
+import { useDashboardSidebarDnd } from "../../hooks/useSidebarDnd";
+import { useDashboardSidebarActions } from "../../providers/DashboardSidebarActionsProvider";
 import type {
 	DashboardSidebarSection,
 	DashboardSidebarWorkspaceIndentation,
@@ -36,13 +40,15 @@ export function SortableSectionHeader({
 	onRename,
 	onToggleCollapse,
 }: SortableSectionHeaderProps) {
-	const { setSectionColor } = useDashboardSidebarState();
+	const { t } = useLingui();
+	const { isChildDragDisabled } = useDashboardSidebarDnd();
+	const { setSectionColor } = useDashboardSidebarActions();
 	const { clearPendingSectionRename, pendingRenameSectionId } =
 		useDashboardSidebarSectionRename();
 	const [isRenaming, setIsRenaming] = useState(false);
 	const [renameValue, setRenameValue] = useState(section.name);
 
-	const { setTagFolderHidden } = useV2UserPreferences();
+	const { setTagFolderHidden } = useUserPreferences();
 	const folderKey = parseSidebarFolderKey(section.id);
 	// Hiding is a per-project preference; the Sessions lane has no such
 	// setting, so its folders offer no hide action.
@@ -57,7 +63,12 @@ export function SortableSectionHeader({
 		transform,
 		transition,
 		isDragging,
-	} = useSortable({ id: sortableId });
+	} = useSortable({ id: sortableId, disabled: isChildDragDisabled });
+
+	const hidesActiveWorkspace = useHidesActiveWorkspace(
+		section.isCollapsed,
+		section.workspaces,
+	);
 
 	const hasColor =
 		section.color != null && section.color !== PROJECT_COLOR_DEFAULT;
@@ -90,10 +101,11 @@ export function SortableSectionHeader({
 				transform: CSS.Translate.toString(transform),
 				transition,
 				opacity: isDragging ? 0.5 : undefined,
-				borderLeft: hasColor
-					? `2px solid ${section.color}`
-					: "2px solid var(--color-border)",
+				boxShadow: hasColor
+					? `inset 3px 0 ${section.color}`
+					: "inset 2px 0 var(--color-border)",
 			}}
+			{...getBlockedDragProps(isChildDragDisabled)}
 		>
 			<DashboardSidebarSectionContextMenu
 				color={section.color}
@@ -113,6 +125,7 @@ export function SortableSectionHeader({
 									setRenameValue(section.name);
 									setIsRenaming(false);
 								}}
+								aria-label={t({ message: "Section name" })}
 								className="-ml-1 h-5 w-full min-w-0 border-none bg-transparent px-1 py-0 text-[13px] font-medium text-muted-foreground outline-none"
 							/>
 						) : (
@@ -120,8 +133,9 @@ export function SortableSectionHeader({
 						)
 					}
 					isCollapsed={section.isCollapsed}
+					isActive={hidesActiveWorkspace}
 					isEditing={isRenaming}
-					isDraggable
+					isDraggable={!isChildDragDisabled}
 					indentation={indentation}
 					onToggleCollapse={() => onToggleCollapse(section.id)}
 					actions={

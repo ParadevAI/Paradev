@@ -7,6 +7,7 @@
 export const ARCHIVE_WORKSPACE_SOURCES = [
 	"sidebar",
 	"sidebar-menu",
+	"workspace-menu",
 	"hotkey",
 	"command-palette",
 	"workspaces-page",

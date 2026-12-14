@@ -1,6 +1,10 @@
-import { CLIError, positional, string } from "@superset/cli-framework";
+import { boolean, CLIError, positional, string } from "@superset/cli-framework";
+import { readPublicEnv } from "@superset/shared/public-env";
+import { workspacesGet } from "@superset/tools/operations/workspaces/get";
+import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { findWorkspaceOnHost } from "../../../lib/host-workspaces";
+import { workspaceLinks } from "../../../lib/open-url";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "Show details for a single workspace by id",
@@ -8,7 +12,10 @@ export default command({
 		positional("id").desc("Workspace ID (defaults to $SUPERSET_WORKSPACE_ID)"),
 	],
 	options: {
-		host: string().desc("Host the workspace lives on (default: this machine)"),
+		host: string().desc(
+			"Host the workspace lives on, or `cloud` (default: the cloud if your account has cloud workspaces, else this machine)",
+		),
+		local: boolean().desc("The workspace is on this machine"),
 		field: string()
 			.alias("f")
 			.desc(
@@ -16,8 +23,7 @@ export default command({
 			),
 	},
 	run: async ({ ctx, args, options }) => {
-		const id =
-			(args.id as string | undefined) ?? process.env.SUPERSET_WORKSPACE_ID;
+		const id = (args.id as string | undefined) ?? readPublicEnv("WORKSPACE_ID");
 		if (!id) {
 			throw new CLIError(
 				"No workspace id",
@@ -25,53 +31,17 @@ export default command({
 			);
 		}
 
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: superset auth login");
-		}
-
-		// The row carries its host-served project name; the host id is
-		// enriched with its cloud name for display only.
-		const [{ hostId, workspace }, hosts] = await Promise.all([
-			findWorkspaceOnHost(
-				{
-					organizationId,
-					userJwt: ctx.bearer,
-					api: ctx.api,
-					hostId: options.host ?? undefined,
-				},
-				id,
-			),
-			ctx.api.host.list
-				.query({ organizationId })
-				.catch(() => [] as Array<{ id: string; name: string }>),
-		]);
-		if (!workspace) {
-			throw new CLIError(
-				`Workspace not found on host ${hostId}: ${id}`,
-				"Pass --host <id> if it lives on another machine. List with: superset workspaces list",
-			);
-		}
-
-		const projectName = workspace.projectName ?? workspace.projectId;
-		const hostName =
-			hosts.find((host) => host.id === workspace.hostId)?.name ??
-			workspace.hostId;
-
-		const detail = {
-			id: workspace.id,
-			name: workspace.name,
-			branch: workspace.branch,
-			type: workspace.type,
-			projectId: workspace.projectId,
-			projectName,
-			hostId: workspace.hostId,
-			hostName,
-			taskId: workspace.taskId,
-			worktreePath: workspace.worktreePath,
-			worktreeExists: workspace.worktreeExists,
-			createdAt: workspace.createdAt,
-		};
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
+		const hostId = await resolveWorkspaceHost(
+			{ host: options.host, local: options.local },
+			ctx.api,
+			tools.organizationId,
+		);
+		const { data } = await runOperation(workspacesGet, { hostId, id }, tools);
+		const detail = { ...data, ...workspaceLinks(data.id) };
 
 		if (options.field) {
 			if (!Object.hasOwn(detail, options.field)) {
@@ -80,7 +50,7 @@ export default command({
 					`Available fields: ${Object.keys(detail).join(", ")}`,
 				);
 			}
-			const value = detail[options.field as keyof typeof detail];
+			const value = (detail as Record<string, unknown>)[options.field];
 			return {
 				data: detail,
 				message: value === null || value === undefined ? "" : String(value),

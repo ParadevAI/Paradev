@@ -1,5 +1,6 @@
 import { useLingui } from "@lingui/react/macro";
 import { toast } from "@superset/ui/sonner";
+import { useOpenNewWorkspaceForLocalProject } from "renderer/hooks/useOpenNewWorkspace";
 import { EmptyProjectModal } from "renderer/routes/_authenticated/components/EmptyProjectModal";
 import { TemplateGalleryModal } from "renderer/routes/_authenticated/components/TemplateGalleryModal";
 import {
@@ -14,6 +15,13 @@ export function AddRepositoryModals() {
 	const active = useAddRepositoryModalActive();
 	const close = useCloseAddRepositoryModal();
 	const resolveNewProject = useResolveNewProjectModal();
+	const openNewWorkspace = useOpenNewWorkspaceForLocalProject();
+
+	const handleProjectCreated = (result: { projectId: string }) => {
+		toast.success(t({ message: "Project created." }));
+		resolveNewProject(result);
+		openNewWorkspace(result.projectId);
+	};
 
 	return (
 		<>
@@ -22,35 +30,14 @@ export function AddRepositoryModals() {
 				onOpenChange={(open) => {
 					if (!open) close();
 				}}
-				onSuccess={(result) => {
-					toast.success(
-						t({
-							message: "Project created.",
-						}),
-					);
-					resolveNewProject({ projectId: result.projectId });
-				}}
-				onError={(message) =>
-					toast.error(
-						t({
-							message: `Create failed: ${message}`,
-						}),
-					)
-				}
+				onSuccess={handleProjectCreated}
 			/>
 			<NewProjectModal
 				open={active.kind === "new-project"}
 				onOpenChange={(open) => {
 					if (!open) close();
 				}}
-				onSuccess={(result) => {
-					toast.success(
-						t({
-							message: "Project created.",
-						}),
-					);
-					resolveNewProject({ projectId: result.projectId });
-				}}
+				onSuccess={handleProjectCreated}
 				onError={(message) =>
 					toast.error(
 						t({
@@ -64,21 +51,7 @@ export function AddRepositoryModals() {
 				onOpenChange={(open) => {
 					if (!open) close();
 				}}
-				onCreated={(result) => {
-					toast.success(
-						t({
-							message: "Project created.",
-						}),
-					);
-					resolveNewProject({ projectId: result.projectId });
-				}}
-				onError={(message) =>
-					toast.error(
-						t({
-							message: `Create failed: ${message}`,
-						}),
-					)
-				}
+				onCreated={handleProjectCreated}
 			/>
 		</>
 	);

@@ -1,25 +1,39 @@
 ---
 title: "Best Conductor Alternatives in 2026"
-description: "The best alternatives to Conductor for running AI coding agents in parallel Git worktrees, including Superset, Orca, Crystal, Claude Squad, and Vibe Kanban."
+description: "Conductor alternatives for parallel AI coding agents: Paradev, Orca, and Emdash compared on agents, platforms, mobile, and license."
 date: 2026-07-13
-lastUpdated: 2026-07-13
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
+  - conductor
   - orca
-  - crystal
-  - cmux
+  - emdash
+  - nimbalyst
   - claude-squad
-  - vibe-kanban
+  - cmux
 keywords:
   - conductor alternative
   - conductor alternatives
   - conductor competitors
   - conductor vs superset
+  - conductor build alternative
+  - conductor shutting down
+  - conductor meta acquisition
+  - conductor cloud shutdown
+  - migrate from conductor
   - parallel ai coding agents
   - agentic ide
 ---
 
-Conductor is a popular macOS app for running Claude Code, Codex, and Cursor agents in parallel Git worktrees. It is polished and focused, but it is Mac only, proprietary, and limited to a few agents, so plenty of developers look for an alternative that is cross-platform, agent-agnostic, open source, or extends beyond a single machine. Here are the best Conductor alternatives in 2026.
+The best Conductor alternatives are Paradev, for any CLI agent on your own machines or in cloud workspaces, and Orca and Emdash, free open-source desktop apps for macOS, Windows, and Linux. Nimbalyst, Claude Squad, and cmux fit narrower setups: a visual workspace, tmux, or a native Mac terminal.
+
+On November 4, 2026, Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) that it is joining Meta. On November 13, 2026, its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). Its [site](https://www.conductor.build/) now reads "Conductor from Meta" and offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud).
+
+Conductor runs Claude Code, Codex, Cursor, OpenCode, Muse Code, and Antigravity in parallel workspaces on your Mac. If you want to move that workflow, Paradev gives you parallel worktrees, diff review, an in-app browser, and scheduled automations in one desktop workspace, with any CLI agent, on your own machines or in cloud workspaces.
+
+**Our recommendation: choose Paradev if you want Conductor's parallel-workspace model with any CLI agent and your own hosts.** The alternatives below cover other needs, including Windows support.
+
+[Download Paradev](/download) to try a small task, or read [Paradev vs Conductor](/compare/superset-vs-conductor) for the direct comparison. This guide is published by Paradev; recommendations describe workflow fit rather than benchmark results.
 
 ---
 
@@ -27,81 +41,117 @@ Conductor is a popular macOS app for running Claude Code, Codex, and Cursor agen
 
 | Alternative | Best for | Platform | License |
 |---|---|---|---|
-| **Superset** | Agent-agnostic orchestration with remote/cloud | macOS now; Windows and Linux coming | Source-available |
-| **Orca** | Free cross-platform desktop workspace | macOS, Windows, Linux | Open source (MIT) |
-| **Crystal (Nimbalyst)** | Open-source Claude Code + Codex app | macOS, Windows, Linux | Open source (MIT) |
-| **Claude Squad** | Terminal-native parallel agents | macOS, Linux | Open source (AGPL) |
-| **Vibe Kanban** | Kanban board over agents | Cross-platform | Open source (Apache) |
-| **cmux** | Native terminal for agent sessions | macOS | Open source (GPL) |
+| **Conductor** | Parallel agents on a Mac, plus Conductor Cloud | macOS | Proprietary |
+| **Paradev** | Any CLI agent, your own hosts and cloud workspaces, review, automations | macOS; experimental Linux AppImage; Windows unavailable; iPhone, iPad, and Android | Open source (MIT) |
+| **Orca** | Free cross-platform desktop ADE with mobile apps | macOS, Windows, Linux + iOS/Android | Open source (MIT) |
+| **Emdash** | Open-source ADE with issue-tracker intake | macOS, Windows, Linux | Open source (Apache-2.0) |
+| **Nimbalyst** | Visual workspace for Claude Code and Codex | macOS, Windows, Linux + iOS | Open source (MIT) |
+| **Claude Squad** | Terminal-native parallel agents over tmux | macOS, Linux, Windows (needs tmux) | Open source (AGPL) |
+| **cmux** | Native macOS terminal for agent sessions | macOS | Open source |
 
 ## Why Look for a Conductor Alternative?
 
-Conductor does one thing well: parallel agents in worktrees on a Mac. You might want an alternative if you need Windows or Linux, want an open-source tool, run agents beyond Claude Code, Codex, and Cursor, or want orchestration that extends to remote and cloud hosts. The tools below cover those gaps in different ways.
+Conductor's November 4 announcement first described a wind-down of Conductor Cloud. Conductor then reversed that plan: its changelog now says ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back), and Conductor Cloud is still offered. Some teams still want to move after the news, and the usual reasons to look elsewhere apply:
 
-## The Best Alternatives
+- **Other agents.** Conductor's [documentation](https://www.conductor.build/docs) lists six agents: Claude Code, Codex, Cursor, OpenCode, Muse Code, and Antigravity. You may use Copilot CLI, Gemini CLI, Amp, Droid, or a custom CLI agent.
+- **Your own machines.** You want agents to keep running on a desktop or server you own, not only on your Mac or in Conductor Cloud.
+- **Platform.** Conductor's desktop app runs on Mac. You may need Windows or Linux.
 
-### Superset
+## Moving off Conductor
 
-Superset is the closest alternative for anyone who likes Conductor's worktree model but wants more. It runs any CLI agent, such as Claude Code, Codex, OpenCode, Cursor, Copilot, Gemini, and Mistral Vibe, each in its own Git worktree, and adds a built-in diff editor, an in-app browser, MCP, and remote and cloud workspaces that run across your own network devices. It ships on macOS now, with Windows and Linux planned. Where Conductor is a focused Mac app for three agents, Superset is an agent-agnostic workspace built to scale.
+If you use Conductor today and want to move, Paradev has two migration guides:
 
-For the direct comparison, see [Superset vs Conductor](/compare/superset-vs-conductor).
+- [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app.
+- [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
+
+## The Best Conductor Alternatives
+
+### Paradev
+
+Paradev runs any CLI agent, such as Claude Code, Codex, OpenCode, Cursor's agent, Copilot CLI, Gemini CLI, and Amp, each in its own Git worktree with persistent terminal sessions. Around the terminals, it adds a Changes pane that commits, pushes, and opens PRs, a pull request view with checks and review threads, an in-app browser with Design Mode, and port management. If you liked Conductor's chat, try the [chat interface](https://docs.paradev.com/chat): it shows a Claude Code, Codex, OpenCode, or Pi session as a chat, and a CLI / Chat toggle keeps the same session. Workspaces run on your machine, on any macOS or Linux host you add through Remote Access, on your own Linux server with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in a [cloud workspace](https://docs.paradev.com/cloud-workspaces). The [iPhone, iPad, and Android app](/mobile) lets you answer an agent and review its diff on any of them. Pro is {{price:pro}} per user/month and adds scheduled automations, remote access, and mobile. Team ({{price:team}}) and Ultra ({{price:ultra}}) add cloud workspaces. A CLI, TypeScript SDK, and MCP server let agents and scripts create workspaces and launch agents.
+
+For the direct comparison, see [Paradev vs Conductor](/compare/superset-vs-conductor).
 
 ### Orca
 
-Orca is a free, open-source desktop "agent development environment" that runs many agents in parallel, each with its own worktree and browser tab. It is agent-agnostic with 25+ supported agents and runs on macOS, Windows, and Linux with mobile companions. It is the most direct cross-platform, open-source analog to Conductor's model.
+Orca is a free, MIT-licensed desktop agent development environment. It runs agents in parallel worktrees with split terminals, per-task browser tabs, and Design Mode, and it supports SSH worktrees, scheduled automations, and iOS and Android companions. It is the most direct open-source, cross-platform analog to Conductor.
 
-See [Superset vs Orca](/compare/superset-vs-orca).
+See [Paradev vs Orca](/compare/superset-vs-orca).
 
-### Crystal (now Nimbalyst)
+### Emdash
 
-Crystal is an open-source Electron app for running Claude Code and Codex in parallel worktrees, with strong in-app Git operations. It is cross-platform and MIT licensed, and its active development now continues under the name Nimbalyst. A good pick if you want an open-source, cross-platform Conductor-style app.
+Emdash is an Apache-2.0 desktop app for macOS, Windows, and Linux. Its [documentation](https://emdash.com/docs) lists 34 supported CLI agents, task intake from Linear, Jira, GitHub, Notion, and Asana, SSH machines, and scheduled runs with history. A team cloud product is on a waitlist.
 
-See [Superset vs Crystal](/compare/superset-vs-crystal).
+See [Paradev vs Emdash](/compare/superset-vs-emdash).
+
+### Nimbalyst
+
+Nimbalyst is the successor to Crystal: an MIT-licensed visual workspace for Claude Code and Codex on macOS, Windows, and Linux, with an iPhone and iPad app in beta. OpenCode, Copilot, and ACP agents are in alpha. It adds visual editing of markdown, mockups, and diagrams beside the agents. Choose it if you want an open-source, Conductor-style app with a document focus.
+
+See [Paradev vs Nimbalyst](/compare/superset-vs-nimbalyst).
 
 ### Claude Squad
 
-Claude Squad is an open-source terminal app that manages multiple agents in separate worktrees using tmux. It is lean, keyboard-driven, and agent-agnostic, ideal if you prefer the terminal over a desktop UI.
+Claude Squad manages multiple agents in separate worktrees inside tmux. It has no desktop window, no cloud, and no mobile app. If you only need parallel terminal agents in worktrees, it does that with very little machinery.
 
-See [Superset vs Claude Squad](/compare/superset-vs-claude-squad).
-
-### Vibe Kanban
-
-Vibe Kanban puts a Kanban board over coding agents, running them in parallel worktrees. It is open source and cross-platform. Note that it is sunsetting as a maintained product, continuing as community open source, so weigh long-term maintenance.
-
-See [Superset vs Vibe Kanban](/compare/superset-vs-vibe-kanban).
+See [Paradev vs Claude Squad](/compare/superset-vs-claude-squad).
 
 ### cmux
 
-cmux is a native macOS terminal built for agents, keeping many sessions organized in panes and tabs. It is not a worktree orchestrator, but if your goal is a great terminal for agents rather than automatic isolation, it is worth a look.
+cmux is a Ghostty-based macOS terminal with vertical tabs and notifications for agent sessions. It organizes many agents well, but it does not make worktrees the center of the workflow and has no built-in diff review.
 
-See [Superset vs cmux](/compare/superset-vs-cmux).
+See [Paradev vs cmux](/compare/superset-vs-cmux).
 
 ## How To Choose
 
-- For agent-agnostic orchestration with remote and cloud hosts, choose **Superset**.
-- For a free, cross-platform, open-source desktop workspace, choose **Orca**.
-- For an open-source Claude Code and Codex app, choose **Crystal (Nimbalyst)**.
-- For terminal-native parallel agents, choose **Claude Squad**.
-- For a Kanban metaphor, consider **Vibe Kanban** (note its sunset).
+- For any CLI agent, your own hosts, cloud workspaces, review, and automations, choose **Paradev**.
+- For a free, open-source, cross-platform desktop ADE with mobile apps, choose **Orca**.
+- For open source with issue-tracker intake and many agent CLIs, choose **Emdash**.
+- For an open-source visual workspace around Claude Code and Codex, choose **Nimbalyst**.
+- To stay in the terminal with minimal tooling, choose **Claude Squad**.
+- For a native Mac terminal built for agent sessions, choose **cmux**.
 
 ## Verdict
 
-Conductor is excellent if you are on macOS and use Claude Code, Codex, or Cursor. If you need cross-platform support, open source, more agents, or remote and cloud hosting, the strongest alternative is Superset, with Orca and Crystal (Nimbalyst) as leading open-source options. For the full landscape, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+Conductor is a polished Mac app, and many teams built their workflow on it. It is joining Meta, and it still offers the Mac app and Conductor Cloud. Choose Paradev when you want the same parallel-workspace model with any CLI agent, on your own machines or in the cloud, with review, a browser, and automations in one place. Run a small task you know well, then compare the review step with what you had in Conductor. For the wider landscape, see [Best Agentic IDE in 2026](/compare/best-agentic-ide).
+
+## What To Try First
+
+- **Keep your agent:** launch the CLI you already use in a Paradev workspace.
+- **Run two tasks:** start a second workspace on its own branch and let both agents work.
+- **Review in place:** inspect each diff, run your checks, and open a PR from the Changes pane.
+- **Leave your desk:** continue the task from the [iPhone app](/blog/claude-code-codex-iphone).
+
+[Download Paradev](/download), then follow the [parallel-task walkthrough](/blog/parallel-coding-agents-guide).
+
+For a specific workflow, see the guides on [managing many Claude Code and Codex sessions](/compare/manage-multiple-coding-agent-sessions), [isolating parallel agents in one repository](/compare/isolate-parallel-coding-agents), [reviewing agent work as a team](/compare/review-coding-agent-work-team), [Git worktrees for AI agents](/compare/git-worktrees-for-ai-agents), and [clicking a UI element for an agent to change](/compare/visual-ui-editing-coding-agents).
 
 ## Frequently Asked Questions
 
+### Is Conductor shutting down?
+
+No. Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and on November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). Its site offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud).
+
+### How do I move from Conductor to Paradev?
+
+Follow [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app, or [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
+
 ### What is the best Conductor alternative?
 
-For most people wanting more than Conductor's Mac-only, three-agent focus, Superset is the closest alternative: agent-agnostic worktree orchestration with remote and cloud workspaces. Orca and Crystal (Nimbalyst) are strong open-source options.
+For developers who want to run any CLI agent in parallel worktrees on their own machines or in the cloud, Paradev is our recommendation. It combines worktrees, diff review, an in-app browser, scheduled automations, and an iPhone, iPad, and Android app. Orca and Emdash are strong open-source alternatives.
 
 ### Is there an open-source Conductor alternative?
 
-Yes. Orca (MIT), Crystal/Nimbalyst (MIT), Claude Squad (AGPL), and Vibe Kanban (Apache) are all open source. Superset is source-available under ELv2.
+Yes. Orca (MIT), Nimbalyst (MIT), Emdash (Apache-2.0), and Claude Squad (AGPL) are open source, and cmux publishes its source. Paradev is open source under the MIT License.
 
-### What is a cross-platform alternative to Conductor?
+### Is there a Conductor alternative for Windows or Linux?
 
-Conductor is macOS only. Orca and Crystal (Nimbalyst) run on macOS, Windows, and Linux. Superset ships on macOS now with Windows and Linux planned.
+Orca, Emdash, and Nimbalyst run on macOS, Windows, and Linux. Paradev runs on macOS with experimental Linux support; Windows is not yet available. Conductor's desktop app runs on Mac only.
 
-### Do these alternatives use Git worktrees like Conductor?
+### Which Conductor alternatives run agents other than Claude Code and Codex?
 
-Most do. Superset, Orca, Crystal, Claude Squad, and Vibe Kanban all isolate agents in Git worktrees. cmux is the exception, being a terminal rather than a worktree orchestrator.
+Paradev runs any CLI agent, including custom commands. Orca and Emdash also support many agent CLIs. Nimbalyst focuses on Claude Code and Codex, with other agents in alpha.
+
+### Do these tools replace my coding-agent subscription?
+
+No. You still pay your agent provider for Claude Code, Codex, or other agent usage. Paradev uses your own subscriptions and keys.

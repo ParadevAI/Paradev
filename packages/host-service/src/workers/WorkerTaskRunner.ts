@@ -4,7 +4,7 @@
 // workers are terminated instead of held warm forever.
 
 import { randomUUID } from "node:crypto";
-import { Worker } from "node:worker_threads";
+import { type ResourceLimits, Worker } from "node:worker_threads";
 import {
 	isWorkerTaskPhaseMessage,
 	type SerializedWorkerError,
@@ -24,10 +24,18 @@ export class WorkerTaskError extends Error {
 	}
 }
 
+/** Why the runner gave up on a task on purpose; none of these is a worker
+ * failure. Kept as a field rather than read back out of the message so the
+ * tRPC boundary never has to match on our own wording. */
+export type WorkerTaskAbortKind = "disposed" | "superseded" | "cancelled";
+
 export class WorkerTaskAbortedError extends Error {
-	constructor(message = "Worker task aborted") {
+	public readonly kind: WorkerTaskAbortKind;
+
+	constructor(kind: WorkerTaskAbortKind, message = "Worker task aborted") {
 		super(message);
 		this.name = "WorkerTaskAbortedError";
+		this.kind = kind;
 	}
 }
 
@@ -54,6 +62,12 @@ interface WorkerTaskRunnerOptions {
 	idleTimeoutMs?: number;
 	/** Extra execArgv for spawned workers (tests pass strip-types flags). */
 	execArgv?: string[];
+	/** Heap caps per worker. A worker past them is terminated with
+	 * ERR_WORKER_OUT_OF_MEMORY instead of taking the process down. */
+	resourceLimits?: ResourceLimits;
+	/** Called when a worker dies unexpectedly, idle or not, before its queue
+	 * is handed to a replacement. */
+	onWorkerCrash?: (error: WorkerTaskError) => void;
 	/** How long a worker gets to honor a cooperative shutdown (kill + reap
 	 * its child processes) before it is hard-terminated. */
 	shutdownGraceMs?: number;
@@ -97,6 +111,8 @@ export class WorkerTaskRunner {
 	private readonly debug: boolean;
 	private readonly idleTimeoutMs?: number;
 	private readonly execArgv?: string[];
+	private readonly resourceLimits?: ResourceLimits;
+	private readonly onWorkerCrash?: (error: WorkerTaskError) => void;
 	private readonly shutdownGraceMs: number;
 	private readonly workerSlots = new Map<number, WorkerSlot>();
 	private readonly queue: string[] = [];
@@ -113,6 +129,8 @@ export class WorkerTaskRunner {
 		this.debug = options.debug ?? false;
 		this.idleTimeoutMs = options.idleTimeoutMs;
 		this.execArgv = options.execArgv;
+		this.resourceLimits = options.resourceLimits;
+		this.onWorkerCrash = options.onWorkerCrash;
 		this.shutdownGraceMs = options.shutdownGraceMs ?? DEFAULT_SHUTDOWN_GRACE_MS;
 	}
 
@@ -217,7 +235,7 @@ export class WorkerTaskRunner {
 		for (const taskId of [...this.queue]) {
 			this.rejectTask(
 				taskId,
-				new WorkerTaskAbortedError("Worker runner disposed"),
+				new WorkerTaskAbortedError("disposed", "Worker runner disposed"),
 			);
 		}
 		this.queue.length = 0;
@@ -227,7 +245,7 @@ export class WorkerTaskRunner {
 			if (slot.activeTaskId) {
 				this.rejectTask(
 					slot.activeTaskId,
-					new WorkerTaskAbortedError("Worker runner disposed"),
+					new WorkerTaskAbortedError("disposed", "Worker runner disposed"),
 				);
 			}
 			exits.push(
@@ -248,6 +266,7 @@ export class WorkerTaskRunner {
 		const slotId = ++this.workerCounter;
 		const worker = new Worker(this.workerScriptPath, {
 			execArgv: this.execArgv,
+			resourceLimits: this.resourceLimits,
 		});
 		const slot: WorkerSlot = {
 			id: slotId,
@@ -308,7 +327,10 @@ export class WorkerTaskRunner {
 					if (!task) continue;
 
 					if (task.abortSignal?.aborted) {
-						this.rejectTask(task.taskId, new WorkerTaskAbortedError());
+						this.rejectTask(
+							task.taskId,
+							new WorkerTaskAbortedError("cancelled"),
+						);
 						continue;
 					}
 
@@ -444,7 +466,10 @@ export class WorkerTaskRunner {
 			) {
 				this.rejectTask(
 					task.taskId,
-					new WorkerTaskAbortedError("Task superseded by a newer request"),
+					new WorkerTaskAbortedError(
+						"superseded",
+						"Task superseded by a newer request",
+					),
 				);
 			} else {
 				this.resolveTask(task.taskId, response.result);
@@ -513,7 +538,7 @@ export class WorkerTaskRunner {
 		const task = this.tasks.get(taskId);
 		if (!task) return;
 
-		this.rejectTask(taskId, new WorkerTaskAbortedError());
+		this.rejectTask(taskId, new WorkerTaskAbortedError("cancelled"));
 
 		if (task.slotId) {
 			const slot = this.workerSlots.get(task.slotId);
@@ -534,6 +559,7 @@ export class WorkerTaskRunner {
 		const activeTaskId = slot.activeTaskId;
 		this.clearIdleTimer(slot);
 		this.workerSlots.delete(slot.id);
+		if (!slot.terminating && !this.disposed) this.onWorkerCrash?.(error);
 
 		if (activeTaskId) {
 			this.rejectTask(activeTaskId, error);
@@ -557,7 +583,10 @@ export class WorkerTaskRunner {
 			this.queue.splice(i, 1);
 			this.rejectTask(
 				queuedTask.taskId,
-				new WorkerTaskAbortedError("Task superseded by a newer request"),
+				new WorkerTaskAbortedError(
+					"superseded",
+					"Task superseded by a newer request",
+				),
 			);
 		}
 	}

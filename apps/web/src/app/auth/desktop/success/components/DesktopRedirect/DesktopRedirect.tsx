@@ -1,9 +1,12 @@
 "use client";
 
 import { Trans } from "@lingui/react/macro";
-import Image from "next/image";
-import Link from "next/link";
-import { useEffect } from "react";
+import { BRAND } from "@superset/shared/brand";
+import { useEffect, useState } from "react";
+import { DesktopAuthCard } from "../DesktopAuthCard";
+import { DrawnCheck } from "./components/DrawnCheck";
+
+const HAND_OFF_DELAY_MS = 2500;
 
 export function DesktopRedirect({
 	url,
@@ -12,29 +15,58 @@ export function DesktopRedirect({
 	url: string;
 	localCallbackUrl?: string;
 }) {
+	const [status, setStatus] = useState<"opening" | "opened" | "not-opened">(
+		"opening",
+	);
+	const target = localCallbackUrl ?? url;
+	const appName = BRAND.NAME;
+
 	useEffect(() => {
-		if (localCallbackUrl) {
-			// Full-page redirect to localhost — not blocked by mixed content.
-			// Browsers only block mixed-content subresources (fetch, XHR), not navigations.
-			window.location.href = localCallbackUrl;
-		} else {
-			// Fallback to deep link (macOS, or when local server unavailable)
-			window.location.href = url;
-		}
-	}, [url, localCallbackUrl]);
+		// Full-page navigation, not fetch: browsers block mixed-content subresources, not navigations.
+		window.location.href = target;
+
+		const markOpened = () => setStatus("opened");
+		const timer = window.setTimeout(() => {
+			setStatus((current) =>
+				current === "opening" && document.hasFocus() ? "not-opened" : current,
+			);
+		}, HAND_OFF_DELAY_MS);
+		window.addEventListener("blur", markOpened);
+		return () => {
+			window.clearTimeout(timer);
+			window.removeEventListener("blur", markOpened);
+		};
+	}, [target]);
 
 	return (
-		<div className="flex flex-col items-center gap-6">
-			<Image src="/title.svg" alt="Superset" width={280} height={86} priority />
-			<p className="text-xl text-muted-foreground">
-				<Trans>Redirecting to desktop app...</Trans>
-			</p>
-			<Link
-				href={localCallbackUrl ?? url}
-				className="text-sm text-muted-foreground/70 underline decoration-muted-foreground/40 underline-offset-4 transition-colors hover:text-muted-foreground"
+		<DesktopAuthCard
+			title={
+				<span className="inline-flex items-center gap-2">
+					<DrawnCheck />
+					<Trans>You're signed in</Trans>
+				</span>
+			}
+			description={
+				<span
+					key={status}
+					className="animate-in fade-in-0 duration-200 motion-reduce:animate-none"
+				>
+					{status === "opened" ? (
+						<Trans>You can close this tab.</Trans>
+					) : status === "not-opened" ? (
+						<Trans>Didn't open? Use the link below.</Trans>
+					) : (
+						<Trans>Opening {appName}…</Trans>
+					)}
+				</span>
+			}
+		>
+			<a
+				href={target}
+				className="text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
 			>
-				<Trans>Click here if not redirected</Trans>
-			</Link>
-		</div>
+				<Trans>Open {appName}</Trans>
+			</a>
+		</DesktopAuthCard>
 	);
 }

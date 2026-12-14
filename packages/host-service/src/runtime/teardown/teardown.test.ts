@@ -11,10 +11,11 @@ import {
 } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { join } from "node:path";
+import { workspaceDevAppProfileDirName } from "@superset/shared/dev-app-profile";
+import { shellSingleQuote } from "../setup/config";
 import { removeDevAppProfile } from "./dev-app-profile";
 import {
 	buildTeardownCommandFromShell,
-	buildTeardownInitialCommand,
 	resolveTeardownCommand,
 } from "./teardown";
 
@@ -24,15 +25,6 @@ function isFishAvailable(): boolean {
 }
 
 describe("teardown initial command", () => {
-	test("uses exec instead of shell-specific exit status syntax", () => {
-		const command = buildTeardownInitialCommand(
-			"/tmp/worktree/.superset/teardown.sh",
-		);
-
-		expect(command).toBe("exec bash '/tmp/worktree/.superset/teardown.sh'");
-		expect(command).not.toContain("$?");
-	});
-
 	test("shell-command form runs via `bash -c` and avoids $?", () => {
 		const command = buildTeardownCommandFromShell(
 			"docker compose down && rm -rf .cache",
@@ -64,7 +56,7 @@ describe("teardown initial command", () => {
 
 			const result = spawnSync("fish", [
 				"-c",
-				buildTeardownInitialCommand(scriptPath),
+				buildTeardownCommandFromShell(`bash ${shellSingleQuote(scriptPath)}`),
 			]);
 
 			expect(result.status).toBe(7);
@@ -77,17 +69,17 @@ describe("teardown initial command", () => {
 describe("resolveTeardownCommand", () => {
 	function makeSandbox(): {
 		repoPath: string;
-		homeDir: string;
+		appHomeDir: string;
 		cleanup: () => void;
 	} {
 		const root = mkdtempSync(join(tmpdir(), "host-service-teardown-resolve-"));
 		const repoPath = join(root, "repo");
-		const homeDir = join(root, "home");
+		const appHomeDir = join(root, "home");
 		mkdirSync(join(repoPath, ".superset"), { recursive: true });
-		mkdirSync(homeDir, { recursive: true });
+		mkdirSync(appHomeDir, { recursive: true });
 		return {
 			repoPath,
-			homeDir,
+			appHomeDir,
 			cleanup: () => rmSync(root, { recursive: true, force: true }),
 		};
 	}
@@ -114,7 +106,7 @@ describe("resolveTeardownCommand", () => {
 				repoPath: sb.repoPath,
 				projectId: "proj-1",
 				worktreePath: join(sb.repoPath, ".worktrees", "feature"),
-				homeDir: sb.homeDir,
+				appHomeDir: sb.appHomeDir,
 			});
 
 			expect(resolved).toEqual({
@@ -139,7 +131,7 @@ describe("resolveTeardownCommand", () => {
 				repoPath: sb.repoPath,
 				projectId: "proj-1",
 				worktreePath: join(sb.repoPath, ".worktrees", "feature"),
-				homeDir: sb.homeDir,
+				appHomeDir: sb.appHomeDir,
 			});
 
 			expect(resolved).toEqual({
@@ -164,10 +156,14 @@ describe("resolveTeardownCommand", () => {
 				repoPath: sb.repoPath,
 				projectId: "proj-1",
 				worktreePath: join(sb.repoPath, ".worktrees", "feature"),
-				homeDir: sb.homeDir,
+				appHomeDir: sb.appHomeDir,
 			});
 
-			expect(resolved).toEqual({ initialCommand: `exec bash '${scriptPath}'` });
+			expect(resolved).toEqual({
+				initialCommand: buildTeardownCommandFromShell(
+					`bash ${shellSingleQuote(scriptPath)}`,
+				),
+			});
 		} finally {
 			sb.cleanup();
 		}
@@ -189,11 +185,13 @@ describe("resolveTeardownCommand", () => {
 				repoPath: sb.repoPath,
 				projectId: "proj-1",
 				worktreePath,
-				homeDir: sb.homeDir,
+				appHomeDir: sb.appHomeDir,
 			});
 
 			expect(resolved).toEqual({
-				initialCommand: `exec bash '${worktreeScript}'`,
+				initialCommand: buildTeardownCommandFromShell(
+					`bash ${shellSingleQuote(worktreeScript)}`,
+				),
 			});
 		} finally {
 			sb.cleanup();
@@ -212,7 +210,7 @@ describe("resolveTeardownCommand", () => {
 				repoPath: sb.repoPath,
 				projectId: "proj-1",
 				worktreePath: join(sb.repoPath, ".worktrees", "feature"),
-				homeDir: sb.homeDir,
+				appHomeDir: sb.appHomeDir,
 			});
 
 			expect(resolved).toEqual({
@@ -231,7 +229,7 @@ describe("resolveTeardownCommand", () => {
 				repoPath: sb.repoPath,
 				projectId: "proj-1",
 				worktreePath: join(sb.repoPath, ".worktrees", "feature"),
-				homeDir: sb.homeDir,
+				appHomeDir: sb.appHomeDir,
 			});
 
 			expect(resolved).toBeNull();
@@ -256,6 +254,52 @@ describe("removeDevAppProfile", () => {
 		writeFileSync(join(dir, "Cache", "data_0"), "x");
 		return dir;
 	}
+
+	test("deleting an ID profile preserves same-named legacy data and other IDs", async () => {
+		const sb = makeAppDataDir();
+		try {
+			const profile = seedProfile(
+				sb.appDataDir,
+				workspaceDevAppProfileDirName({ workspaceId: "ws-1", appPath: "" }),
+			);
+			const other = seedProfile(
+				sb.appDataDir,
+				workspaceDevAppProfileDirName({ workspaceId: "ws-2", appPath: "" }),
+			);
+			const legacy = seedProfile(sb.appDataDir, "Superset (same-name)");
+			await removeDevAppProfile({
+				workspaceId: "ws-1",
+				workspaceName: "same-name",
+				appDataDir: sb.appDataDir,
+			});
+			expect(existsSync(profile)).toBe(false);
+			expect(existsSync(other)).toBe(true);
+			expect(existsSync(legacy)).toBe(true);
+		} finally {
+			sb.cleanup();
+		}
+	});
+
+	test("preserves a live ID profile", async () => {
+		const sb = makeAppDataDir();
+		try {
+			const profile = seedProfile(
+				sb.appDataDir,
+				workspaceDevAppProfileDirName({ workspaceId: "ws-live", appPath: "" }),
+			);
+			symlinkSync(
+				`${hostname()}-${process.pid}`,
+				join(profile, "SingletonLock"),
+			);
+			await removeDevAppProfile({
+				workspaceId: "ws-live",
+				appDataDir: sb.appDataDir,
+			});
+			expect(existsSync(profile)).toBe(true);
+		} finally {
+			sb.cleanup();
+		}
+	});
 
 	test("removes the profile the dev app minted for this workspace", async () => {
 		const sb = makeAppDataDir();

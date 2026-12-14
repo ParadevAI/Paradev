@@ -2,7 +2,9 @@ import { describe, expect, it } from "bun:test";
 import {
 	applyWorkspaceSelection,
 	EMPTY_WORKSPACE_SELECTION,
+	shouldClearWorkspaceSelectionOnClick,
 	shouldClearWorkspaceSelectionOnEscape,
+	shouldSelectAllWorkspaces,
 	workspaceSelectionModeFromModifiers,
 } from "./workspaceSelection";
 
@@ -297,5 +299,86 @@ describe("shouldClearWorkspaceSelectionOnEscape", () => {
 				fromTransientSurface: false,
 			}),
 		).toBeFalse();
+	});
+});
+
+describe("shouldSelectAllWorkspaces", () => {
+	const keyEvent = (overrides = {}) => ({
+		key: "a",
+		ctrlKey: false,
+		metaKey: true,
+		shiftKey: false,
+		altKey: false,
+		target: null,
+		hasOpenOverlay: false,
+		...overrides,
+	});
+
+	it("accepts Cmd+A and Ctrl+A", () => {
+		expect(shouldSelectAllWorkspaces(keyEvent())).toBe(true);
+		expect(
+			shouldSelectAllWorkspaces(keyEvent({ metaKey: false, ctrlKey: true })),
+		).toBe(true);
+	});
+
+	it("ignores a plain A and other chords", () => {
+		expect(shouldSelectAllWorkspaces(keyEvent({ metaKey: false }))).toBe(false);
+		expect(shouldSelectAllWorkspaces(keyEvent({ shiftKey: true }))).toBe(false);
+	});
+
+	it("leaves select-all to a focused text field", () => {
+		const input = document.createElement("textarea");
+		expect(shouldSelectAllWorkspaces(keyEvent({ target: input }))).toBe(false);
+	});
+
+	it("does nothing while a dialog or menu is open", () => {
+		expect(shouldSelectAllWorkspaces(keyEvent({ hasOpenOverlay: true }))).toBe(
+			false,
+		);
+	});
+});
+
+describe("shouldClearWorkspaceSelectionOnClick", () => {
+	const sidebar = () => {
+		const surface = document.createElement("div");
+		surface.setAttribute("data-workspace-selection-surface", "");
+		const empty = document.createElement("div");
+		const row = document.createElement("div");
+		row.setAttribute("role", "button");
+		const label = document.createElement("span");
+		row.append(label);
+		surface.append(empty, row);
+		return { empty, label };
+	};
+
+	it("clears on a plain click on empty sidebar space", () => {
+		expect(
+			shouldClearWorkspaceSelectionOnClick({
+				hasModifier: false,
+				target: sidebar().empty,
+			}),
+		).toBe(true);
+	});
+
+	it("keeps the selection on rows, modifier clicks and clicks elsewhere", () => {
+		const { empty, label } = sidebar();
+		expect(
+			shouldClearWorkspaceSelectionOnClick({
+				hasModifier: false,
+				target: label,
+			}),
+		).toBe(false);
+		expect(
+			shouldClearWorkspaceSelectionOnClick({
+				hasModifier: true,
+				target: empty,
+			}),
+		).toBe(false);
+		expect(
+			shouldClearWorkspaceSelectionOnClick({
+				hasModifier: false,
+				target: document.createElement("div"),
+			}),
+		).toBe(false);
 	});
 });

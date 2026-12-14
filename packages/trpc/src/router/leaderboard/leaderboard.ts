@@ -1,8 +1,10 @@
 import { db, dbWs } from "@superset/db/client";
 import {
+	handles,
 	leaderboardDaily,
 	leaderboardDailyFactory,
-	leaderboardParticipants,
+	profileAwards,
+	publicProfiles,
 	userIdentities,
 	users,
 } from "@superset/db/schema";
@@ -13,22 +15,54 @@ import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { env } from "../../env";
 import {
 	createTRPCRouter,
-	protectedProcedure,
+	personProcedure,
 	publicProcedure,
 	userError,
 } from "../../trpc";
 import { requireActiveOrgMembership } from "../utils/active-org";
 import { isUniqueViolation } from "../utils/unique-violation";
-import { type LeaderboardPeriod, resolveDayRange } from "./periods";
-import { getParticipant, getStandings, getStats } from "./queries";
+import {
+	CATALOG_VERSION,
+	DAY_ONE_COHORT,
+	RUN_01,
+	totalAwardableRows,
+} from "./achievements";
+import {
+	type AwardInput,
+	type EarnedAward,
+	evaluateAwards,
+	longestStreak,
+} from "./awards";
+import { isInternalRead } from "./internal-read";
+import {
+	LEADERBOARD_LAUNCH_DAY,
+	type LeaderboardPeriod,
+	resolveDayRange,
+} from "./periods";
+import {
+	enforceHostBudget,
+	limitPublish,
+	resolvePublishHostId,
+} from "./publish-host";
+import {
+	getModelTrends,
+	getParticipant,
+	getStandingFor,
+	getStandings,
+	getStats,
+	getViewerProfile,
+	listPublicHandles,
+	searchParticipants,
+} from "./queries";
 import {
 	joinSchema,
-	MAX_HOSTS_PER_USER,
 	meSchema,
-	PUBLISH_WINDOW_DAYS,
 	participantSchema,
 	previewRankSchema,
+	profileSchema,
 	publishSchema,
+	searchSchema,
+	standingForSchema,
 	standingsSchema,
 	windowSchema,
 } from "./schema";
@@ -42,10 +76,20 @@ const redis =
 const publishRateLimit = redis
 	? new Ratelimit({
 			redis,
-			limiter: Ratelimit.slidingWindow(30, "1 h"),
+			limiter: Ratelimit.slidingWindow(60, "1 h"),
 			prefix: "ratelimit:leaderboard:publish",
 		})
 	: null;
+
+const publishHostRateLimit = redis
+	? new Ratelimit({
+			redis,
+			limiter: Ratelimit.slidingWindow(12, "1 h"),
+			prefix: "ratelimit:leaderboard:publish-host",
+		})
+	: null;
+
+const PUBLISH_LIMIT_MESSAGE = "Too many publishes. Try again later.";
 
 const publicReadRateLimit = redis
 	? new Ratelimit({
@@ -93,41 +137,6 @@ async function enforce(
 	}
 }
 
-type Tx = Parameters<Parameters<typeof dbWs.transaction>[0]>[0];
-
-/**
- * Both daily tables carry hostId, so counting one lets a factory-only payload
- * mint hosts freely. The participant row is locked first so concurrent
- * publishes cannot each observe a count below the cap and all write.
- */
-async function enforceHostBudget(
-	tx: Tx,
-	userId: string,
-	hostId: string,
-): Promise<void> {
-	await tx.execute(
-		sql`select 1 from leaderboard_participants where user_id = ${userId} for update`,
-	);
-
-	const seen = await tx.execute<{ hosts: number }>(sql`
-		select count(*)::int as hosts from (
-			select host_id from leaderboard_daily
-			where user_id = ${userId} and host_id <> ${hostId}
-			union
-			select host_id from leaderboard_daily_factory
-			where user_id = ${userId} and host_id <> ${hostId}
-		) hosts
-	`);
-
-	if (Number(seen.rows[0]?.hosts ?? 0) >= MAX_HOSTS_PER_USER) {
-		throw userError({
-			code: "BAD_REQUEST",
-			message: "Too many machines publishing for this account.",
-			i18nKey: "serverError.leaderboard.tooManyMachinesPublishing",
-		});
-	}
-}
-
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function utcDayKey(ms: number): string {
@@ -143,7 +152,7 @@ function utcDayKey(ms: number): string {
 function assertDaysInWindow(days: readonly { day: string }[]): void {
 	if (days.length === 0) return;
 	const now = Date.now();
-	const oldest = utcDayKey(now - PUBLISH_WINDOW_DAYS * DAY_MS);
+	const oldest = LEADERBOARD_LAUNCH_DAY;
 	const newest = utcDayKey(now + DAY_MS);
 
 	for (const { day } of days) {
@@ -158,6 +167,7 @@ function assertDaysInWindow(days: readonly { day: string }[]): void {
 
 async function enforcePublicRead(headers: Headers): Promise<void> {
 	if (!publicReadRateLimit) return;
+	if (isInternalRead(headers, env.LEADERBOARD_INTERNAL_TOKEN)) return;
 	const ip =
 		headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
 		headers.get("x-real-ip") ||
@@ -192,13 +202,16 @@ function slugHandle(raw: string): string | null {
 	return slug.length >= 2 ? slug : null;
 }
 
-const HANDLE_CONSTRAINT = "leaderboard_participants_handle_unique";
+const HANDLE_CONSTRAINT = "handles_pkey";
 
 async function requireParticipant(userId: string) {
 	const [row] = await db
-		.select()
-		.from(leaderboardParticipants)
-		.where(eq(leaderboardParticipants.userId, userId))
+		.select({
+			userId: publicProfiles.userId,
+			revokedAt: publicProfiles.revokedAt,
+		})
+		.from(publicProfiles)
+		.where(eq(publicProfiles.userId, userId))
 		.limit(1);
 
 	if (!row || row.revokedAt) {
@@ -216,9 +229,9 @@ async function requireParticipant(userId: string) {
  * through a JS number silently loses precision past 2^53, which would corrupt
  * all-time standings rather than fail loudly.
  */
-async function recomputeTotals(userId: string): Promise<void> {
+export async function recomputeTotals(userId: string): Promise<void> {
 	await db.execute(sql`
-		update leaderboard_participants p set
+		update public_profiles p set
 			tokens = t.tokens,
 			usd = t.usd,
 			sessions = t.sessions,
@@ -261,7 +274,7 @@ function tierWindowStart(now: Date = new Date()): string {
 	return start.toISOString().slice(0, 10);
 }
 
-async function recomputeTier(userId: string): Promise<void> {
+export async function recomputeTier(userId: string): Promise<void> {
 	const from = tierWindowStart();
 
 	const [factoryRows, tokenRows, current] = await Promise.all([
@@ -284,7 +297,7 @@ async function recomputeTier(userId: string): Promise<void> {
 		db
 			.select({
 				day: leaderboardDaily.day,
-				tokens: sql<number>`coalesce(sum(${leaderboardDaily.tokens}), 0)::bigint`,
+				tokens: sql<string>`coalesce(sum(${leaderboardDaily.tokens}), 0)::bigint`,
 				usd: sql<string>`coalesce(sum(${leaderboardDaily.usdEstimate}), 0)`,
 			})
 			.from(leaderboardDaily)
@@ -296,9 +309,9 @@ async function recomputeTier(userId: string): Promise<void> {
 			)
 			.groupBy(leaderboardDaily.day),
 		db
-			.select({ tier: leaderboardParticipants.tier })
-			.from(leaderboardParticipants)
-			.where(eq(leaderboardParticipants.userId, userId))
+			.select({ tier: publicProfiles.tier })
+			.from(publicProfiles)
+			.where(eq(publicProfiles.userId, userId))
 			.limit(1),
 	]);
 
@@ -320,7 +333,7 @@ async function recomputeTier(userId: string): Promise<void> {
 	const result = computeTier(rows, (current[0]?.tier ?? 0) as Tier);
 
 	await db
-		.update(leaderboardParticipants)
+		.update(publicProfiles)
 		.set({
 			tier: result.tier,
 			tierComputedAt: new Date(),
@@ -330,13 +343,179 @@ async function recomputeTier(userId: string): Promise<void> {
 			axisOutput: result.axisOutput.toFixed(2),
 			axisCost: result.axisCost.toFixed(2),
 		})
-		.where(eq(leaderboardParticipants.userId, userId));
+		.where(eq(publicProfiles.userId, userId));
+}
+
+async function collectAwardInput(userId: string): Promise<AwardInput | null> {
+	const [profile] = await db
+		.select({
+			axisDepth: publicProfiles.axisDepth,
+			axisCost: publicProfiles.axisCost,
+			optedInAt: publicProfiles.optedInAt,
+			tokens: publicProfiles.tokens,
+			usd: publicProfiles.usd,
+			sessions: publicProfiles.sessions,
+		})
+		.from(publicProfiles)
+		.where(eq(publicProfiles.userId, userId))
+		.limit(1);
+
+	if (!profile) return null;
+
+	const [factory, days, cohort] = await Promise.all([
+		db
+			.select({
+				day: leaderboardDailyFactory.day,
+				parallelSessions: sql<string>`max(${leaderboardDailyFactory.parallelSessions})`,
+				agentPrsMerged: sql<number>`sum(${leaderboardDailyFactory.agentPrsMerged})::int`,
+			})
+			.from(leaderboardDailyFactory)
+			.where(eq(leaderboardDailyFactory.userId, userId))
+			.groupBy(leaderboardDailyFactory.day),
+		db
+			.selectDistinct({ day: leaderboardDaily.day })
+			.from(leaderboardDaily)
+			.where(eq(leaderboardDaily.userId, userId)),
+		db
+			.select({ ahead: sql<number>`count(*)::int` })
+			.from(publicProfiles)
+			.where(lte(publicProfiles.optedInAt, profile.optedInAt)),
+	]);
+
+	const runTier = await runWindowTier(userId);
+
+	return {
+		lifetimeAgentPrs: factory.reduce((sum, row) => sum + row.agentPrsMerged, 0),
+		daysAtWidth2: factory.filter((row) => Number(row.parallelSessions) >= 2)
+			.length,
+		daysAtWidth3: factory.filter((row) => Number(row.parallelSessions) >= 3)
+			.length,
+		axisDepth: Number(profile.axisDepth),
+		axisCost: Number(profile.axisCost),
+		longestStreak: longestStreak(days.map((row) => row.day)),
+		clearedRun01: runTier >= RUN_01.tier ? 1 : 0,
+		isDayOne: Number(cohort[0]?.ahead ?? 0) <= DAY_ONE_COHORT ? 1 : 0,
+		tokens: Number(profile.tokens),
+		usd: Number(profile.usd),
+		sessions: Number(profile.sessions),
+		on: utcDayKey(Date.now()),
+	};
+}
+
+async function runWindowTier(userId: string): Promise<number> {
+	const today = utcDayKey(Date.now());
+	if (today < RUN_01.from) return 0;
+
+	const [factoryRows, tokenRows] = await Promise.all([
+		db
+			.select({
+				day: leaderboardDailyFactory.day,
+				sessions: sql<number>`coalesce(sum(${leaderboardDailyFactory.sessions}), 0)::int`,
+				parallelSessions: sql<string>`coalesce(max(${leaderboardDailyFactory.parallelSessions}), 0)`,
+				agentPrsMerged: sql<number>`coalesce(max(${leaderboardDailyFactory.agentPrsMerged}), 0)::int`,
+				agentPrsAllHosts: sql<number>`coalesce(sum(${leaderboardDailyFactory.agentPrsMerged}), 0)::int`,
+			})
+			.from(leaderboardDailyFactory)
+			.where(
+				and(
+					eq(leaderboardDailyFactory.userId, userId),
+					gte(leaderboardDailyFactory.day, RUN_01.from),
+					lte(leaderboardDailyFactory.day, RUN_01.to),
+				),
+			)
+			.groupBy(leaderboardDailyFactory.day),
+		db
+			.select({
+				day: leaderboardDaily.day,
+				tokens: sql<string>`coalesce(sum(${leaderboardDaily.tokens}), 0)::bigint`,
+				usd: sql<string>`coalesce(sum(${leaderboardDaily.usdEstimate}), 0)`,
+			})
+			.from(leaderboardDaily)
+			.where(
+				and(
+					eq(leaderboardDaily.userId, userId),
+					gte(leaderboardDaily.day, RUN_01.from),
+					lte(leaderboardDaily.day, RUN_01.to),
+				),
+			)
+			.groupBy(leaderboardDaily.day),
+	]);
+
+	const usdByDay = new Map(tokenRows.map((row) => [row.day, Number(row.usd)]));
+	const tokensByDay = new Map(
+		tokenRows.map((row) => [row.day, Number(row.tokens)]),
+	);
+
+	const rows: FactoryDayRow[] = factoryRows.map((row) => ({
+		day: row.day,
+		tokens: tokensByDay.get(row.day) ?? 0,
+		sessions: Number(row.sessions),
+		parallelSessions: Number(row.parallelSessions),
+		agentPrsMerged: Number(row.agentPrsMerged),
+		agentPrsAllHosts: Number(row.agentPrsAllHosts),
+		usd: usdByDay.get(row.day) ?? 0,
+	}));
+
+	return computeTier(rows).tier;
+}
+
+export async function recomputeAwards(userId: string): Promise<EarnedAward[]> {
+	const today = utcDayKey(Date.now());
+
+	const [state] = await db
+		.select({
+			version: publicProfiles.awardsCatalogVersion,
+			held: sql<number>`(
+				select count(*)::int from ${profileAwards}
+				where ${profileAwards.userId} = ${publicProfiles.userId}
+			)`,
+		})
+		.from(publicProfiles)
+		.where(eq(publicProfiles.userId, userId))
+		.limit(1);
+
+	if (!state) return [];
+
+	const current = state.version >= CATALOG_VERSION;
+	if (current && Number(state.held) >= totalAwardableRows(today)) return [];
+
+	const input = await collectAwardInput(userId);
+	if (!input) return [];
+
+	if (!current) {
+		await db
+			.update(publicProfiles)
+			.set({ awardsCatalogVersion: CATALOG_VERSION })
+			.where(eq(publicProfiles.userId, userId));
+	}
+
+	const earned = evaluateAwards(input);
+	if (earned.length === 0) return [];
+
+	const inserted = await db
+		.insert(profileAwards)
+		.values(
+			earned.map((award) => ({
+				userId,
+				slug: award.slug,
+				tier: award.tier,
+				value: award.value.toFixed(4),
+				awardedOn: input.on,
+			})),
+		)
+		.onConflictDoNothing({
+			target: [profileAwards.userId, profileAwards.slug, profileAwards.tier],
+		})
+		.returning({ slug: profileAwards.slug, tier: profileAwards.tier });
+
+	const fresh = new Set(inserted.map((row) => `${row.slug}:${row.tier}`));
+	return earned.filter((award) => fresh.has(`${award.slug}:${award.tier}`));
 }
 
 async function rankFor(
 	period: LeaderboardPeriod,
 	periodStart: string | undefined,
-	tokens: number,
+	tokens: number | string,
 	excludeUserId: string | null,
 ): Promise<{ rank: number; total: number }> {
 	const range = resolveDayRange(period, periodStart);
@@ -350,7 +529,7 @@ async function rankFor(
 			select
 				count(*) filter (where p.tokens > ${tokens})::int as ahead,
 				count(*)::int as total
-			from leaderboard_participants p
+			from public_profiles p
 			join auth.users u on u.id = p.user_id
 			where ${eligible} and p.tokens > 0
 		`);
@@ -365,7 +544,7 @@ async function rankFor(
 		with totals as (
 			select d.user_id, sum(d.tokens) as tokens
 			from leaderboard_daily d
-			join leaderboard_participants p on p.user_id = d.user_id
+			join public_profiles p on p.user_id = d.user_id
 			join auth.users u on u.id = p.user_id
 			where d.day between ${range.from} and ${range.to} and ${eligible}
 			group by d.user_id
@@ -380,67 +559,95 @@ async function rankFor(
 }
 
 export const leaderboardRouter = createTRPCRouter({
-	join: protectedProcedure
-		.input(joinSchema)
-		.mutation(async ({ ctx, input }) => {
-			const userId = ctx.session.user.id;
+	join: personProcedure.input(joinSchema).mutation(async ({ ctx, input }) => {
+		const userId = ctx.session.user.id;
 
-			await enforce(
-				joinRateLimit,
-				userId,
-				"Too many attempts. Try again later.",
-			);
+		await enforce(joinRateLimit, userId, "Too many attempts. Try again later.");
 
-			const [taken] = await db
-				.select({ userId: leaderboardParticipants.userId })
-				.from(leaderboardParticipants)
-				.where(eq(leaderboardParticipants.handle, input.handle))
-				.limit(1);
+		const [taken] = await db
+			.select({ userId: handles.userId })
+			.from(handles)
+			.where(eq(handles.handle, input.handle))
+			.limit(1);
 
-			if (taken && taken.userId !== userId) {
-				throw userError({
-					code: "CONFLICT",
-					message: "That handle is taken.",
-					i18nKey: "serverError.leaderboard.thatHandleIsTaken",
-				});
-			}
+		if (taken && taken.userId !== userId) {
+			throw userError({
+				code: "CONFLICT",
+				message: "That handle is taken.",
+				i18nKey: "serverError.leaderboard.thatHandleIsTaken",
+			});
+		}
 
-			const organizationId = await requireActiveOrgMembership(ctx);
+		const organizationId = await requireActiveOrgMembership(ctx);
 
-			try {
-				const [row] = await db
-					.insert(leaderboardParticipants)
+		const [github] = await db
+			.select({ handle: userIdentities.handle })
+			.from(userIdentities)
+			.where(
+				and(
+					eq(userIdentities.userId, userId),
+					eq(userIdentities.provider, "github"),
+				),
+			)
+			.limit(1);
+
+		try {
+			return await dbWs.transaction(async (tx) => {
+				const [owned] = await tx
+					.select({ handle: handles.handle })
+					.from(handles)
+					.where(eq(handles.userId, userId))
+					.limit(1);
+
+				if (!owned) {
+					await tx.insert(handles).values({
+						handle: input.handle,
+						ownerType: "user",
+						userId,
+					});
+				} else if (owned.handle !== input.handle) {
+					await tx
+						.update(handles)
+						.set({ handle: input.handle })
+						.where(eq(handles.userId, userId));
+				}
+
+				const [row] = await tx
+					.insert(publicProfiles)
 					.values({
 						userId,
 						handle: input.handle,
 						visibility: input.visibility,
 						organizationId,
+						githubHandle: github?.handle ?? null,
 					})
 					.onConflictDoUpdate({
-						target: leaderboardParticipants.userId,
+						target: publicProfiles.userId,
 						set: {
 							handle: input.handle,
 							visibility: input.visibility,
 							organizationId,
+							githubHandle: github?.handle ?? null,
 							optedInAt: new Date(),
 						},
 					})
 					.returning();
 
 				return row;
-			} catch (error) {
-				if (isUniqueViolation(error, HANDLE_CONSTRAINT)) {
-					throw userError({
-						code: "CONFLICT",
-						message: "That handle is taken.",
-						i18nKey: "serverError.leaderboard.thatHandleIsTaken",
-					});
-				}
-				throw error;
+			});
+		} catch (error) {
+			if (isUniqueViolation(error, HANDLE_CONSTRAINT)) {
+				throw userError({
+					code: "CONFLICT",
+					message: "That handle is taken.",
+					i18nKey: "serverError.leaderboard.thatHandleIsTaken",
+				});
 			}
-		}),
+			throw error;
+		}
+	}),
 
-	suggestedHandle: protectedProcedure.query(async ({ ctx }) => {
+	suggestedHandle: personProcedure.query(async ({ ctx }) => {
 		const userId = ctx.session.user.id;
 
 		const [identity] = await db
@@ -469,9 +676,9 @@ export const leaderboardRouter = createTRPCRouter({
 		if (!suggestion) return { handle: null, taken: false, source: null };
 
 		const [clash] = await db
-			.select({ userId: leaderboardParticipants.userId })
-			.from(leaderboardParticipants)
-			.where(eq(leaderboardParticipants.handle, suggestion))
+			.select({ userId: handles.userId })
+			.from(handles)
+			.where(eq(handles.handle, suggestion))
 			.limit(1);
 
 		return {
@@ -481,18 +688,41 @@ export const leaderboardRouter = createTRPCRouter({
 		};
 	}),
 
-	setVisibility: protectedProcedure
+	updateProfile: personProcedure
+		.input(profileSchema)
+		.mutation(async ({ ctx, input }) => {
+			const userId = ctx.session.user.id;
+			await requireParticipant(userId);
+
+			const [row] = await db
+				.update(publicProfiles)
+				.set({
+					bio: input.bio || null,
+					xHandle: input.xHandle || null,
+					websiteUrl: input.websiteUrl || null,
+				})
+				.where(eq(publicProfiles.userId, userId))
+				.returning({
+					bio: publicProfiles.bio,
+					xHandle: publicProfiles.xHandle,
+					websiteUrl: publicProfiles.websiteUrl,
+				});
+
+			return row ?? null;
+		}),
+
+	setVisibility: personProcedure
 		.input(joinSchema.pick({ visibility: true }))
 		.mutation(async ({ ctx, input }) => {
 			await requireParticipant(ctx.session.user.id);
 			await db
-				.update(leaderboardParticipants)
+				.update(publicProfiles)
 				.set({ visibility: input.visibility })
-				.where(eq(leaderboardParticipants.userId, ctx.session.user.id));
+				.where(eq(publicProfiles.userId, ctx.session.user.id));
 			return { success: true };
 		}),
 
-	leave: protectedProcedure.mutation(async ({ ctx }) => {
+	leave: personProcedure.mutation(async ({ ctx }) => {
 		const userId = ctx.session.user.id;
 		await dbWs.transaction(async (tx) => {
 			await tx
@@ -501,26 +731,30 @@ export const leaderboardRouter = createTRPCRouter({
 			await tx
 				.delete(leaderboardDailyFactory)
 				.where(eq(leaderboardDailyFactory.userId, userId));
-			await tx
-				.delete(leaderboardParticipants)
-				.where(eq(leaderboardParticipants.userId, userId));
+			await tx.delete(publicProfiles).where(eq(publicProfiles.userId, userId));
 		});
 		return { success: true };
 	}),
 
-	publish: protectedProcedure
+	publish: personProcedure
 		.input(publishSchema)
 		.mutation(async ({ ctx, input }) => {
 			const userId = ctx.session.user.id;
-			await enforce(
-				publishRateLimit,
+			const hostId = resolvePublishHostId(ctx.sandboxCaller, input.hostId);
+			await limitPublish(
+				{
+					perHost: (key) =>
+						enforce(publishHostRateLimit, key, PUBLISH_LIMIT_MESSAGE),
+					perUser: (key) =>
+						enforce(publishRateLimit, key, PUBLISH_LIMIT_MESSAGE),
+				},
 				userId,
-				"Too many publishes. Try again later.",
+				hostId,
 			);
 			await requireParticipant(userId);
 
 			if (input.days.length === 0 && input.factoryDays.length === 0) {
-				return { written: 0, days: 0 };
+				return { written: 0, days: 0, awarded: [] as EarnedAward[] };
 			}
 
 			assertDaysInWindow(input.days);
@@ -530,7 +764,7 @@ export const leaderboardRouter = createTRPCRouter({
 				day: day.day,
 				provider: day.provider,
 				model: day.model,
-				hostId: input.hostId,
+				hostId,
 				uncachedInput: day.uncachedInput,
 				cachedInput: day.cachedInput,
 				cacheWrite5m: day.cacheWrite5m,
@@ -550,7 +784,9 @@ export const leaderboardRouter = createTRPCRouter({
 			}));
 
 			await dbWs.transaction(async (tx) => {
-				await enforceHostBudget(tx, userId, input.hostId);
+				if (!ctx.sandboxCaller) {
+					await enforceHostBudget(tx, userId, hostId);
+				}
 
 				if (rows.length > 0) {
 					await tx
@@ -587,7 +823,7 @@ export const leaderboardRouter = createTRPCRouter({
 							input.factoryDays.map((day) => ({
 								userId,
 								day: day.day,
-								hostId: input.hostId,
+								hostId,
 								sessions: day.sessions,
 								parallelSessions: day.parallelSessions.toFixed(2),
 								agentPrsMerged: day.agentPrsMerged,
@@ -611,14 +847,18 @@ export const leaderboardRouter = createTRPCRouter({
 
 			await recomputeTotals(userId);
 			await recomputeTier(userId);
+			const awarded =
+				rows.length > 0 || input.factoryDays.length > 0
+					? await recomputeAwards(userId)
+					: [];
 			const distinctDays = new Set([
 				...input.days.map((day) => day.day),
 				...input.factoryDays.map((day) => day.day),
 			]).size;
-			return { written: rows.length, days: distinctDays };
+			return { written: rows.length, days: distinctDays, awarded };
 		}),
 
-	standings: protectedProcedure
+	standings: personProcedure
 		.input(standingsSchema)
 		.query(async ({ input }) => await getStandings(input)),
 
@@ -634,6 +874,32 @@ export const leaderboardRouter = createTRPCRouter({
 			await enforcePublicRead(ctx.headers);
 			return await getStats(input);
 		}),
+
+		modelTrends: publicProcedure.query(async ({ ctx }) => {
+			await enforcePublicRead(ctx.headers);
+			return await getModelTrends();
+		}),
+
+		handles: publicProcedure.query(async ({ ctx }) => {
+			await enforcePublicRead(ctx.headers);
+			return await listPublicHandles();
+		}),
+
+		standing: publicProcedure
+			.input(standingForSchema)
+			.query(async ({ ctx, input }) => {
+				await enforcePublicRead(ctx.headers);
+				const { handle, ...window } = input;
+				return getStandingFor(handle, window);
+			}),
+
+		search: publicProcedure
+			.input(searchSchema)
+			.query(async ({ ctx, input }) => {
+				await enforcePublicRead(ctx.headers);
+				const { query, ...window } = input;
+				return await searchParticipants(query, window);
+			}),
 
 		participant: publicProcedure
 			.input(participantSchema)
@@ -651,7 +917,7 @@ export const leaderboardRouter = createTRPCRouter({
 			}),
 	}),
 
-	previewRank: protectedProcedure
+	previewRank: personProcedure
 		.input(previewRankSchema)
 		.query(async ({ ctx, input }) => {
 			await enforce(
@@ -676,12 +942,39 @@ export const leaderboardRouter = createTRPCRouter({
 			};
 		}),
 
-	me: protectedProcedure.input(meSchema).query(async ({ ctx, input }) => {
+	participating: personProcedure.query(async ({ ctx }) => {
+		const [row] = await db
+			.select({
+				revokedAt: publicProfiles.revokedAt,
+				optedInAt: publicProfiles.optedInAt,
+			})
+			.from(publicProfiles)
+			.where(eq(publicProfiles.userId, ctx.session.user.id))
+			.limit(1);
+		return row && !row.revokedAt
+			? { participating: true, optedInAt: row.optedInAt }
+			: { participating: false, optedInAt: null };
+	}),
+
+	viewer: personProcedure.query(({ ctx }) =>
+		getViewerProfile(ctx.session.user.id),
+	),
+
+	me: personProcedure.input(meSchema).query(async ({ ctx, input }) => {
 		const userId = ctx.session.user.id;
 		const [row] = await db
-			.select()
-			.from(leaderboardParticipants)
-			.where(eq(leaderboardParticipants.userId, userId))
+			.select({
+				handle: publicProfiles.handle,
+				visibility: publicProfiles.visibility,
+				revokedAt: publicProfiles.revokedAt,
+				lastPublishedAt: publicProfiles.lastPublishedAt,
+				tokens: sql<string>`${publicProfiles.tokens}::text`,
+				usd: publicProfiles.usd,
+				sessions: publicProfiles.sessions,
+				approximate: publicProfiles.approximate,
+			})
+			.from(publicProfiles)
+			.where(eq(publicProfiles.userId, userId))
 			.limit(1);
 
 		if (!row || row.revokedAt) return null;
@@ -692,7 +985,7 @@ export const leaderboardRouter = createTRPCRouter({
 		if (range) {
 			const [agg] = await db
 				.select({
-					tokens: sql<number>`coalesce(sum(${leaderboardDaily.tokens}), 0)::bigint`,
+					tokens: sql<string>`coalesce(sum(${leaderboardDaily.tokens}), 0)::bigint`,
 				})
 				.from(leaderboardDaily)
 				.where(
@@ -702,7 +995,7 @@ export const leaderboardRouter = createTRPCRouter({
 						lte(leaderboardDaily.day, range.to),
 					),
 				);
-			tokens = Number(agg?.tokens ?? 0);
+			tokens = agg?.tokens ?? "0";
 		}
 
 		const { rank, total } = await rankFor(

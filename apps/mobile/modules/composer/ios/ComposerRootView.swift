@@ -1,20 +1,22 @@
+import PostHog
 import SwiftUI
 
-/// Metrics read off the reference frames in
-/// `apps/mobile/plans/20260821-native-composer.md`, converted from the 921-wide
+/// Metrics read off the design reference frames, converted from the 921-wide
 /// render to points on a 440pt-wide screen. Tuned on device from here.
 enum ComposerMetrics {
   /// Measured off frame 1: the pill's left edge sits ~12pt in, not 16.
   static let horizontalMargin: CGFloat = 12
+  /// Widest the cluster gets — tabs, keys, card — so an iPad or a wide
+  /// window centers it instead of stretching the card edge to edge. Matches
+  /// the app's `READABLE_WIDTH`; a phone never reaches it.
+  static let maxWidth: CGFloat = 720
   /// Gap between the composer and the bottom safe area, per frame 1.
   static let bottomGap: CGFloat = 8
-  static let pillRadius: CGFloat = 26
+  static let pillRadius: CGFloat = 28
   static let cardRadius: CGFloat = 28
-  /// Proportions taken from the reference crops rather than guessed: the
-  /// circle is ~0.6 of the row's height and sits ~15% of that height in from
-  /// the edge. Sizing the circle to the row with only 4pt of padding — the
-  /// first attempt — reads as the controls being jammed against the sides.
-  static let controlDiameter: CGFloat = 32
+  /// Sized to the Claude app's composer controls: 32pt read as too small to hit
+  /// on a phone. Keep `rowPadding` at 8 or the controls jam against the sides.
+  static let controlDiameter: CGFloat = 38
   static let rowSpacing: CGFloat = 8
   static let rowPadding: CGFloat = 8
   static let textInset: CGFloat = 8
@@ -28,12 +30,19 @@ enum ComposerMetrics {
   /// Frame 4: the expanded editor has a generous floor rather than growing up
   /// from one line — roughly four blank lines.
   static let editorMinHeight: CGFloat = 96
+  /// Two lines shorter than `editorMinHeight`, at the same ~24pt-per-line rate
+  /// the frame was measured at. The terminal screen opts into this floor to
+  /// leave more of the transcript visible when the composer is collapsed to
+  /// its minimum; it still grows to `maxLines` like the regular floor does.
+  static let editorMinHeightCompact: CGFloat = 48
   /// Frame 4: growth clamps rather than filling the screen. This is the whole
   /// bound — `lineLimit(1...n)` grows the field to n lines and scrolls after.
   /// A `.frame(maxHeight:)` is *not* the way to cap it: a max height makes the
   /// field expand to fill that height instead of hugging its content, which
   /// leaves an empty card the size of the cap.
   static let maxLines = 8
+  /// Trailing words of what is being heard drawn as still unsure.
+  static let unsureWords = 5
   static let grabberSize = CGSize(width: 36, height: 5)
   /// The chips and the model picker, measured off frames 4 and 10: the
   /// reference's chrome is ~14pt, not the 17pt body every `Text` inherits by
@@ -157,6 +166,11 @@ enum ComposerMetrics {
   static let fileGlyphRadius: CGFloat = 8
   static let fileChipInset: CGFloat = 7
   static let fileLabelSize: CGFloat = 12
+  /// The upload ring, sized against the 80pt thumbnail: large enough to read
+  /// an arc at a glance, small enough that the image behind it is still
+  /// recognizable as the thing being sent.
+  static let uploadRingSize: CGFloat = 28
+  static let uploadRingWidth: CGFloat = 3
   static let removeBadgeSize: CGFloat = 17
   static let removeBadgeInset: CGFloat = 6
   /// Transparent padding around the badge, because 17pt is less than half
@@ -288,6 +302,7 @@ struct ComposerRootView: View {
               model.commitSlashCommand(command)
             }
             .padding(.horizontal, ComposerMetrics.horizontalMargin)
+            .frame(maxWidth: ComposerMetrics.maxWidth)
             .transition(.composerContent)
           }
           VStack(spacing: ComposerMetrics.quickKeyGap) {
@@ -302,6 +317,7 @@ struct ComposerRootView: View {
                 labels: model.sessionTabLabels,
                 onSelect: { model.onSessionTabPress?($0) },
                 onClose: { model.onSessionTabClose?($0) },
+                onRename: { model.onSessionTabRename?($0) },
                 onCopyId: { model.onSessionTabCopyId?($0) },
                 onNewSession: { model.onNewSessionPress?() },
                 onAllSessions: { model.onAllSessionsPress?() }
@@ -321,6 +337,7 @@ struct ComposerRootView: View {
             surface
               .padding(.horizontal, ComposerMetrics.horizontalMargin)
           }
+          .frame(maxWidth: ComposerMetrics.maxWidth)
           .padding(.bottom, ComposerMetrics.bottomGap)
           // Its own size, not its position — the keyboard moves this cluster
           // but does not resize it, so the caller gets a value that only
@@ -336,6 +353,12 @@ struct ComposerRootView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+    // The caret and every glyph drawn without a colour of its own take the
+    // app's accent, which exists for the system surfaces we present (the photo
+    // picker's controls) and is dark so those read as controls rather than as
+    // a lit disc. The composer sits on near-black and wants the opposite, so
+    // it states its own tint instead of inheriting that one.
+    .tint(.white)
     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) }
       action: { rootFrame = $0 }
     // Catches the keyboard leaving by a route we did not initiate — the
@@ -361,7 +384,7 @@ struct ComposerRootView: View {
       if !holds && isExpanded { isFocused = true }
     }
     .fullScreenCover(item: $viewing) { attachment in
-      ComposerImageViewer(attachment: attachment) { viewing = nil }
+      ComposerImageViewer(uri: attachment.uri) { viewing = nil }
     }
     .onChange(of: isExpanded) { publishInteractiveFrame() }
     .onChange(of: model.backdrop) { publishInteractiveFrame() }
@@ -403,6 +426,7 @@ struct ComposerRootView: View {
         grabber
         if !model.headerChips.isEmpty {
           headerRow
+            .postHogMask()
             .transition(.composerContent)
         }
         if !model.attachments.isEmpty {
@@ -411,12 +435,14 @@ struct ComposerRootView: View {
             onRemove: { model.onRemoveAttachment?($0) },
             onOpen: open
           )
+          .postHogMask()
           // Frame 6 leaves air between the strip and the first line of text;
           // without this the thumbnail sits right on the placeholder.
           .padding(.bottom, ComposerMetrics.textInset)
           .transition(.composerContent)
         }
         editor
+          .postHogMask()
           .transition(.composerContent)
       }
       controlRow
@@ -470,7 +496,7 @@ struct ComposerRootView: View {
       // High priority so it beats the surface's tap gesture, which wraps this
       // view and would otherwise win arbitration and swallow the drag.
       .highPriorityGesture(dismissDrag)
-      .accessibilityLabel("Dismiss")
+      .accessibilityLabel(composerLocalized("Dismiss"))
   }
 
   /// Drag down to dismiss. The surface tracks the finger while the gesture is
@@ -491,21 +517,81 @@ struct ComposerRootView: View {
   }
 
   private var editor: some View {
-    TextField(model.placeholder, text: Binding(
-      get: { model.draft },
-      set: { text in
-        model.setDraft(text)
+    Group {
+      // Swapped for the whole session rather than per guess: the field takes
+      // focus on appear, and toggling it would raise the keyboard mid-dictation.
+      if model.isDictating {
+        dictationPreview
+      } else {
+        TextField(model.placeholder, text: Binding(
+          get: { model.draft },
+          set: { text in
+            model.setDraft(text)
+          }
+        ), axis: .vertical)
+          .lineLimit(1...ComposerMetrics.maxLines)
+          .textInputAutocapitalization(model.autocapitalization)
+          .focused($isFocused)
+          // The editor exists only while expanded, so this is the first moment
+          // it can take first responder.
+          .onAppear { isFocused = true }
       }
-    ), axis: .vertical)
-      .lineLimit(1...ComposerMetrics.maxLines)
-      .textInputAutocapitalization(model.autocapitalization)
-      .focused($isFocused)
-      // The editor exists only while expanded, so this is the first moment it
-      // can take first responder.
-      .onAppear { isFocused = true }
-      .frame(minHeight: ComposerMetrics.editorMinHeight, alignment: .top)
+    }
+      .frame(
+        minHeight: model.compactEditor
+          ? ComposerMetrics.editorMinHeightCompact
+          : ComposerMetrics.editorMinHeight,
+        alignment: .top
+      )
       .padding(.horizontal, ComposerMetrics.textInset + ComposerMetrics.rowPadding)
       .padding(.bottom, ComposerMetrics.textInset)
+  }
+
+  /// The draft, then what is being heard. Only the last few words of it are
+  /// dimmed italics: the engine settles a phrase only when it ends, and asking
+  /// it to settle sooner drops words, but words this far back rarely change.
+  /// Shown head-truncated, collapsed or expanded, so the words being spoken
+  /// stay in view.
+  private var dictatedText: AttributedString {
+    let volatile = model.dictation.volatileText
+    guard model.hasDraft || !volatile.isEmpty else {
+      var placeholder = AttributedString(model.placeholder)
+      placeholder.foregroundColor = .secondary
+      return placeholder
+    }
+    let base = model.draft.trimmingCharacters(in: .whitespaces)
+    let heard = String(ComposerDictatedText.join(base, volatile).dropFirst(base.count))
+    let unsure = Self.trailingWords(heard, count: ComposerMetrics.unsureWords)
+    var tail = AttributedString(String(heard.suffix(unsure)))
+    tail.font = .body.italic()
+    tail.foregroundColor = .secondary
+    return AttributedString(base + heard.dropLast(unsure)) + tail
+  }
+
+  private var dictationPreview: some View {
+    Text(dictatedText)
+      .lineLimit(ComposerMetrics.maxLines)
+      .truncationMode(.head)
+      // The default crossfade ghosts the words while they are still changing.
+      .contentTransition(.identity)
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  /// Characters taken by the last `count` words, with the space before them.
+  /// Unspaced scripts (Chinese, Japanese) have no words to count, so all of
+  /// it stays unsure.
+  private static func trailingWords(_ text: String, count: Int) -> Int {
+    var words = 0
+    var index = text.endIndex
+    while index > text.startIndex {
+      let previous = text.index(before: index)
+      if text[previous].isWhitespace, index < text.endIndex, !text[index].isWhitespace {
+        words += 1
+        if words == count { return text.distance(from: previous, to: text.endIndex) }
+      }
+      index = previous
+    }
+    return text.count
   }
 
   // MARK: - Control row
@@ -515,10 +601,18 @@ struct ComposerRootView: View {
       if model.showsAttachments {
         Button { model.onAttachmentsPress?() } label: {
           Image(systemName: "plus")
-            .font(.system(size: 17, weight: .regular))
+            .font(.system(size: 20, weight: .regular))
         }
         .buttonStyle(.composerControl)
-        .accessibilityLabel("Add attachment")
+        .accessibilityLabel(composerLocalized("Add attachment"))
+      }
+
+      if isExpanded && !model.modeOptions.isEmpty {
+        ComposerModeMenu(
+          options: model.modeOptions,
+          selectedId: model.selectedModeId,
+          onSelect: { model.onModeSelect?($0) }
+        )
       }
 
       if !isExpanded {
@@ -528,8 +622,8 @@ struct ComposerRootView: View {
       middleBand
 
       // The trigger slot: mic, or whatever dictation has turned it into.
-      // Hidden while sending — the spinner should be the only thing moving.
-      if !model.isSending {
+      // Hidden while busy — the spinner should be the only thing moving.
+      if !isBusy {
         voiceControl
       }
 
@@ -537,6 +631,8 @@ struct ComposerRootView: View {
       // rather than competing with the recording pill.
       if model.hasContent && !model.isDictating {
         sendButton
+      } else if model.canStop && !model.isDictating {
+        stopButton
       }
     }
     .padding(ComposerMetrics.rowPadding)
@@ -572,34 +668,55 @@ struct ComposerRootView: View {
       }
       .buttonStyle(.composerControl)
       .disabled(true)
-      .accessibilityLabel("Transcribing")
+      .accessibilityLabel(composerLocalized("Transcribing"))
       .transition(.opacity)
     case .idle:
       Button { model.dictation.start() } label: {
         Image(systemName: "mic")
-          .font(.system(size: 17, weight: .regular))
+          .font(.system(size: 20, weight: .regular))
       }
       .buttonStyle(.composerControl)
-      .accessibilityLabel("Dictate")
+      .accessibilityLabel(composerLocalized("Dictate"))
       .transition(.opacity)
     }
   }
 
+  /// Nothing can be sent yet: the last send is still going, or an attachment
+  /// is. Both read the same way in the row — spinner, no mic — because both
+  /// are the composer waiting on something it started.
+  private var isBusy: Bool { model.isSending || model.isUploading }
+
+  private var sendLabel: String {
+    if model.isSending { return composerLocalized("Sending") }
+    if model.isUploading { return composerLocalized("Uploading") }
+    return composerLocalized("Send")
+  }
+
   private var sendButton: some View {
     Button { model.submit() } label: {
-      if model.isSending {
+      if isBusy {
         ComposerSpinner()
       } else {
         Image(systemName: "arrow.up")
-          .font(.system(size: 16, weight: .semibold))
+          .font(.system(size: 19, weight: .semibold))
       }
     }
-    // In flight the button drops back to the ordinary control fill, so the
-    // spinner sits on the same grey as the mic and `+` beside it. Keeping the
-    // white fill would leave a bright disc that still reads as "ready".
-    .buttonStyle(model.isSending ? .composerControl : .composerSend)
-    .disabled(model.isSending)
-    .accessibilityLabel(model.isSending ? "Sending" : "Send")
+    // While busy the button drops back to the ordinary control fill, so the
+    // spinner sits on the same grey as the `+` beside it. Keeping the white
+    // fill would leave a bright disc that still reads as "ready".
+    .buttonStyle(isBusy ? .composerControl : .composerSend)
+    .disabled(isBusy)
+    .accessibilityLabel(sendLabel)
+    .transition(.opacity)
+  }
+
+  private var stopButton: some View {
+    Button { model.onStop?() } label: {
+      Image(systemName: "stop.fill")
+        .font(.system(size: 15, weight: .semibold))
+    }
+    .buttonStyle(.composerStop)
+    .accessibilityLabel(composerLocalized("Stop"))
     .transition(.opacity)
   }
 
@@ -613,6 +730,7 @@ struct ComposerRootView: View {
     // a smaller version of the translation this rewrite exists to remove.
     ZStack(alignment: .leading) {
       draftPreview
+        .postHogMask(model.hasDraft || model.isDictating)
         .blur(radius: isExpanded ? ComposerMetrics.swapBlur : 0)
         .opacity(isExpanded ? 0 : 1)
         .accessibilityHidden(isExpanded)
@@ -627,24 +745,42 @@ struct ComposerRootView: View {
 
   /// Frame 5: collapsing shows the head of the draft on one line,
   /// tail-truncated. It is a summary, not a viewport — no caret, no scroll
-  /// offset, and not editable. Tapping it expands the composer.
+  /// offset, and not editable. Tapping it expands the composer. While
+  /// dictating it follows the words being spoken instead.
   private var draftPreview: some View {
-    Text(model.hasDraft ? model.draft : model.placeholder)
-      .foregroundStyle(model.hasDraft ? .primary : .secondary)
-      .lineLimit(1)
-      .truncationMode(.tail)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(.leading, ComposerMetrics.previewGap - ComposerMetrics.rowSpacing)
-      .padding(.trailing, ComposerMetrics.textInset)
-      .contentShape(.rect)
-      .onTapGesture { expand() }
+    Group {
+      if model.isDictating {
+        Text(dictatedText)
+          .truncationMode(.head)
+          .contentTransition(.identity)
+      } else {
+        Text(model.hasDraft ? model.draft : model.placeholder)
+          .foregroundStyle(model.hasDraft ? .primary : .secondary)
+          .truncationMode(.tail)
+      }
+    }
+    .lineLimit(1)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .padding(.leading, ComposerMetrics.previewGap - ComposerMetrics.rowSpacing)
+    .padding(.trailing, ComposerMetrics.textInset)
+    .contentShape(.rect)
+    .onTapGesture { expand() }
   }
 
+  /// The agent, then its launch settings: `✱ Claude ⌄ · Opus ⌄ · High ⌄`.
   private var modelPicker: some View {
-    ComposerModelPicker(
-      selected: model.selectedModel,
-      onPress: { model.onModelPress?() }
-    )
+    HStack(spacing: ComposerMetrics.chipSpacing) {
+      ComposerModelPicker(
+        selected: model.selectedModel,
+        onPress: { model.onModelPress?() }
+      )
+      ForEach(model.launchOptions) { option in
+        ComposerLaunchOptionButton(
+          option: option,
+          onPress: { model.onLaunchOptionPress?(option.id) }
+        )
+      }
+    }
     .padding(.leading, ComposerMetrics.pickerGap - ComposerMetrics.rowSpacing)
     .padding(.trailing, ComposerMetrics.textInset)
   }

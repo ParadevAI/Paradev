@@ -1,6 +1,7 @@
+import { apiTrpcClient } from "renderer/lib/api-trpc-client";
+import { fileToBase64 } from "renderer/lib/file-to-base64";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { create } from "zustand";
-import { useShallow } from "zustand/react/shallow";
 
 export type UploadState =
 	| { kind: "pending" }
@@ -13,7 +14,7 @@ interface UploadStoreState {
 	entries: Record<string, Record<string, UploadState>>;
 }
 
-export const useAttachmentUploadsStore = create<UploadStoreState>(() => ({
+const useAttachmentUploadsStore = create<UploadStoreState>(() => ({
 	entries: {},
 }));
 
@@ -21,20 +22,31 @@ export const useAttachmentUploadsStore = create<UploadStoreState>(() => ({
 // observed by React. Keyed identically to entries: outer fileId, inner hostUrl.
 const promiseMap = new Map<string, Map<string, Promise<UploadState>>>();
 
-async function fetchBase64(url: string): Promise<string> {
-	if (url.startsWith("data:")) {
-		const commaIndex = url.indexOf(",");
-		if (commaIndex === -1) return "";
-		return url.slice(commaIndex + 1);
+/**
+ * The target of an upload when there is no host to send it to: a cloud
+ * workspace's sandbox does not exist until after the create. Bytes go to
+ * cloud storage instead, and the id a `ready` entry carries is a `files.id`
+ * the API resolves, not a host attachment id.
+ */
+export const CLOUD_UPLOAD_TARGET = "cloud";
+
+async function uploadToCloud(file: File): Promise<string> {
+	const { fileId, upload } = await apiTrpcClient.attachment.createUpload.mutate(
+		{
+			name: file.name || "attachment",
+			contentType: file.type,
+			sizeBytes: file.size,
+		},
+	);
+	const response = await fetch(upload.url, {
+		method: "PUT",
+		headers: upload.headers,
+		body: file,
+	});
+	if (!response.ok) {
+		throw new Error(`Upload failed (${response.status})`);
 	}
-	const response = await fetch(url);
-	const buffer = await response.arrayBuffer();
-	let binary = "";
-	const bytes = new Uint8Array(buffer);
-	for (let i = 0; i < bytes.length; i += 1) {
-		binary += String.fromCharCode(bytes[i]);
-	}
-	return btoa(binary);
+	return fileId;
 }
 
 function setEntry(fileId: string, hostUrl: string, state: UploadState): void {
@@ -46,18 +58,15 @@ function setEntry(fileId: string, hostUrl: string, state: UploadState): void {
 	}));
 }
 
-export interface StartUploadInput {
+interface StartUploadInput {
 	id: string;
-	url: string;
-	mediaType: string;
-	filename?: string;
+	file: File;
 }
 
 /**
  * Idempotent: if an upload for `(hostUrl, file.id)` is already in flight or
- * settled, this is a no-op. The store only persists the upload status —
- * filename/mediaType live in the prompt-input library and are joined at
- * read time by the hook.
+ * settled, this is a no-op. The store only persists the upload status; the
+ * composer keeps the file itself.
  */
 export function startUpload(hostUrl: string, file: StartUploadInput): void {
 	let byHost = promiseMap.get(file.id);
@@ -71,17 +80,21 @@ export function startUpload(hostUrl: string, file: StartUploadInput): void {
 
 	const promise = (async (): Promise<UploadState> => {
 		try {
-			const data = await fetchBase64(file.url);
-			const result = await getHostServiceClientByUrl(
-				hostUrl,
-			).attachments.upload.mutate({
-				data: { kind: "base64", data },
-				mediaType: file.mediaType,
-				originalFilename: file.filename,
-			});
+			const attachmentId =
+				hostUrl === CLOUD_UPLOAD_TARGET
+					? await uploadToCloud(file.file)
+					: (
+							await getHostServiceClientByUrl(
+								hostUrl,
+							).attachments.upload.mutate({
+								data: { kind: "base64", data: await fileToBase64(file.file) },
+								mediaType: file.file.type,
+								originalFilename: file.file.name || undefined,
+							})
+						).attachmentId;
 			const next: UploadState = {
 				kind: "ready",
-				attachmentId: result.attachmentId,
+				attachmentId,
 			};
 			setEntry(file.id, hostUrl, next);
 			return next;
@@ -126,38 +139,12 @@ export async function awaitUploads(
 	return { readyIds, failures };
 }
 
-/**
- * Subscribes to the upload status of a single `(fileId, hostUrl)` slice.
- * Each pill subscribes to its own slot, so unrelated upload state changes
- * don't trigger re-renders elsewhere in the modal.
- */
-export function useUploadStateFor(
+export function readyAttachmentId(
 	fileId: string,
-	hostUrl: string | null,
-): UploadState | null {
-	return useAttachmentUploadsStore((s) => {
-		if (!hostUrl) return null;
-		return s.entries[fileId]?.[hostUrl] ?? null;
-	});
-}
-
-/**
- * Returns the file ids that have an upload entry under `hostUrl` — i.e. the
- * files attached *while* on that host. Used to filter the prompt-input
- * library's flat file list down to a per-host view: switching hosts hides
- * other hosts' files without revoking their blob URLs or upload state.
- */
-export function useFileIdsForHost(hostUrl: string | null): string[] {
-	return useAttachmentUploadsStore(
-		useShallow((s) => {
-			if (!hostUrl) return [];
-			const ids: string[] = [];
-			for (const [fileId, byHost] of Object.entries(s.entries)) {
-				if (byHost[hostUrl]) ids.push(fileId);
-			}
-			return ids;
-		}),
-	);
+	hostUrl: string,
+): string | null {
+	const entry = useAttachmentUploadsStore.getState().entries[fileId]?.[hostUrl];
+	return entry?.kind === "ready" ? entry.attachmentId : null;
 }
 
 /**

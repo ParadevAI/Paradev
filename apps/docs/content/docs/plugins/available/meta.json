@@ -1,0 +1,28 @@
+{
+	"title": "Available Plugins",
+	"pages": [
+		"index",
+		"github",
+		"sentry",
+		"stripe",
+		"peec",
+		"supabase",
+		"firecrawl",
+		"ahrefs",
+		"planetscale",
+		"resend",
+		"sazabi",
+		"inngest",
+		"traceroot",
+		"axiom",
+		"linear",
+		"notion",
+		"granola",
+		"circleback",
+		"wispr",
+		"ynab",
+		"slack",
+		"gmail",
+		"superhuman"
+	]
+}

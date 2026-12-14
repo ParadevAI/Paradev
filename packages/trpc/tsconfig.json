@@ -1,8 +1,14 @@
 {
 	"extends": "@superset/typescript/base.json",
 	"compilerOptions": {
+		"types": ["bun-types"],
 		"jsx": "react-jsx"
 	},
-	"include": ["src"],
-	"exclude": ["node_modules", "src/**/*.test.ts", "src/**/*.integration.ts"]
+	"include": [
+		"src",
+		"test",
+		"scripts/convert-environment",
+		"scripts/archive-gone-workspaces"
+	],
+	"exclude": ["node_modules", "src/**/*.integration.ts"]
 }

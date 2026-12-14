@@ -1,40 +1,36 @@
 import { describe, expect, mock, test } from "bun:test";
+import { db } from "@superset/db/client";
+import * as connectors from "@superset/trpc/connectors";
+import { posthog } from "@/lib/analytics";
+import { stub } from "../../../../../../test/stub";
+import * as appHomeOpened from "../events/process-app-home-opened";
+import * as verifySignature from "../verify-signature";
 
 const findSlackUser = mock(async () => undefined);
 
-mock.module("@/env", () => ({
-	env: {
-		SLACK_SIGNING_SECRET: "test-secret",
-	},
-}));
+stub(posthog, { capture: () => undefined });
+stub(db.query.userIdentities, { findFirst: findSlackUser });
+stub(db, {
+	update: () => ({ set: () => ({ where: async () => undefined }) }),
+	delete: () => ({ where: async () => undefined }),
+});
 
-mock.module("@/lib/analytics", () => ({
-	posthog: { capture: () => undefined },
-}));
+// The route resolves the Slack workspace to an organization before it looks at
+// any action. Returning a connection is what lets the tests below reach the
+// action handling at all.
+stub(connectors, {
+	accountConnection: async () => ({ organizationId: "org-1" }),
+	accountConnections: async () => [{ organizationId: "org-1" }],
+	connectionBotToken: async () => "bot-token",
+});
 
-mock.module("@superset/db/client", () => ({
-	db: {
-		query: {
-			userIdentities: { findFirst: findSlackUser },
-			// The route resolves the Slack workspace to an organization before it
-			// looks at any action. Returning a connection is what lets the tests
-			// below reach the action handling at all.
-			integrationConnections: {
-				findFirst: async () => ({ organizationId: "org-1" }),
-			},
-		},
-		update: () => ({ set: () => ({ where: async () => undefined }) }),
-		delete: () => ({ where: async () => undefined }),
-	},
-}));
-
-mock.module("../verify-signature", () => ({
+stub(verifySignature, {
 	verifySlackSignature: () => true,
-}));
+});
 
-mock.module("../events/process-app-home-opened", () => ({
+stub(appHomeOpened, {
 	processAppHomeOpened: mock(async () => ({})),
-}));
+});
 
 const { POST } = await import("./route");
 

@@ -1,3 +1,3 @@
+export { MAX_INLINE_ATTACHMENT_BYTES } from "@superset/shared/attachment-limits";
 export type { AttachmentUploadResult } from "./attachments";
-export { attachmentsRouter } from "./attachments";
-export { MAX_ATTACHMENT_BYTES } from "./constants";
+export { attachmentsRouter, claimFileName } from "./attachments";

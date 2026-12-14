@@ -45,7 +45,7 @@ export const themeListings: ThemeListing[] = [
 		author: "GitHub (primer/github-vscode-theme)",
 		submittedBy: "tkcel",
 		description:
-			"A GitHub-inspired dark theme adapted for Superset with strong blue, amber, and green contrast.",
+			"A GitHub-inspired dark theme adapted for Paradev with strong blue, amber, and green contrast.",
 		addedOn: "March 26, 2026",
 		source: {
 			label: "Download",
@@ -81,7 +81,7 @@ export const themeListings: ThemeListing[] = [
 		type: "dark",
 		author: "Catppuccin",
 		submittedBy: "tamarazuk",
-		description: "The Mocha variant from the Catppuccin theme PR for Superset.",
+		description: "The Mocha variant from the Catppuccin theme PR for Paradev.",
 		addedOn: "March 21, 2026",
 		source: {
 			label: "Download",
@@ -118,7 +118,7 @@ export const themeListings: ThemeListing[] = [
 		author: "Catppuccin",
 		submittedBy: "tamarazuk",
 		description:
-			"The Macchiato variant from the Catppuccin theme PR for Superset.",
+			"The Macchiato variant from the Catppuccin theme PR for Paradev.",
 		addedOn: "March 21, 2026",
 		source: {
 			label: "Download",
@@ -154,8 +154,7 @@ export const themeListings: ThemeListing[] = [
 		type: "dark",
 		author: "Catppuccin",
 		submittedBy: "tamarazuk",
-		description:
-			"The Frappé variant from the Catppuccin theme PR for Superset.",
+		description: "The Frappé variant from the Catppuccin theme PR for Paradev.",
 		addedOn: "March 21, 2026",
 		source: {
 			label: "Download",
@@ -186,46 +185,10 @@ export const themeListings: ThemeListing[] = [
 		},
 	},
 	{
-		slug: "catppuccin-latte",
-		name: "Catppuccin Latte",
-		type: "light",
-		author: "Catppuccin",
-		submittedBy: "tamarazuk",
-		description: "The Latte variant from the Catppuccin theme PR for Superset.",
-		addedOn: "March 21, 2026",
-		source: {
-			label: "Download",
-			href: "/marketplace/themes/catppuccin-latte.json",
-		},
-		tags: ["Catppuccin", "Light"],
-		ui: {
-			background: "#eff1f5",
-			foreground: "#4c4f69",
-			card: "#e6e9ef",
-			cardForeground: "#4c4f69",
-			primary: "#8839ef",
-			accent: "#bcc0cc",
-			border: "#bcc0cc",
-			sidebar: "#e6e9ef",
-			sidebarForeground: "#4c4f69",
-		},
-		terminal: {
-			background: "#eff1f5",
-			foreground: "#4c4f69",
-			cursor: "#dc8a78",
-			red: "#d20f39",
-			green: "#40a02b",
-			yellow: "#df8e1d",
-			blue: "#1e66f5",
-			magenta: "#ea76cb",
-			cyan: "#04a5e5",
-		},
-	},
-	{
 		slug: "ember",
 		name: "Ember",
 		type: "dark",
-		author: "Superset",
+		author: "Paradev",
 		submittedBy: "AviPeltz",
 		description:
 			"The standalone Ember theme introduced before its palette became the default Dark theme.",
@@ -234,7 +197,7 @@ export const themeListings: ThemeListing[] = [
 			label: "Download",
 			href: "/marketplace/themes/ember.json",
 		},
-		tags: ["Superset", "Dark", "Warm"],
+		tags: ["Paradev", "Dark", "Warm"],
 		ui: {
 			background: "#151110",
 			foreground: "#eae8e6",
@@ -740,43 +703,6 @@ export const themeListings: ThemeListing[] = [
 		},
 	},
 	{
-		slug: "vellum",
-		name: "Vellum",
-		type: "light",
-		author: "Baris Can Sayin",
-		submittedBy: "itsbariscan",
-		description:
-			"Cream paper, deep ink, sepia accent. A typography-first light theme that prints as well as it screens.",
-		addedOn: "May 7, 2026",
-		source: {
-			label: "Download",
-			href: "/marketplace/themes/vellum.json",
-		},
-		tags: ["Light", "Paper"],
-		ui: {
-			background: "#f5efdc",
-			foreground: "#1a1814",
-			card: "#ede5cc",
-			cardForeground: "#1a1814",
-			primary: "#8b3a1a",
-			accent: "#dccea7",
-			border: "#c8b896",
-			sidebar: "#efe7d0",
-			sidebarForeground: "#1a1814",
-		},
-		terminal: {
-			background: "#f5efdc",
-			foreground: "#1a1814",
-			cursor: "#8b3a1a",
-			red: "#a82e2e",
-			green: "#5e6b3a",
-			yellow: "#a8862a",
-			blue: "#4d6b6b",
-			magenta: "#5b3e6b",
-			cyan: "#5d7a78",
-		},
-	},
-	{
 		slug: "dracula",
 		name: "Dracula",
 		type: "dark",
@@ -962,43 +888,6 @@ export const themeListings: ThemeListing[] = [
 		},
 	},
 	{
-		slug: "solarized-light",
-		name: "Solarized Light",
-		type: "light",
-		author: "Ethan Schoonover",
-		submittedBy: "itsbariscan",
-		description:
-			"Precision colors engineered for legibility, light variant. Cream paper base, ink foreground, same accent hues as Solarized Dark.",
-		addedOn: "May 7, 2026",
-		source: {
-			label: "Download",
-			href: "/marketplace/themes/solarized-light.json",
-		},
-		tags: ["Solarized", "Light"],
-		ui: {
-			background: "#fdf6e3",
-			foreground: "#586e75",
-			card: "#eee8d5",
-			cardForeground: "#073642",
-			primary: "#268bd2",
-			accent: "#eee8d5",
-			border: "#eee8d5",
-			sidebar: "#f5eecb",
-			sidebarForeground: "#657b83",
-		},
-		terminal: {
-			background: "#fdf6e3",
-			foreground: "#657b83",
-			cursor: "#586e75",
-			red: "#dc322f",
-			green: "#859900",
-			yellow: "#b58900",
-			blue: "#268bd2",
-			magenta: "#d33682",
-			cyan: "#2aa198",
-		},
-	},
-	{
 		slug: "tokyo-night",
 		name: "Tokyo Night",
 		type: "dark",
@@ -1115,13 +1004,13 @@ export const themeListings: ThemeListing[] = [
 		author: "0x962",
 		submittedBy: "0x962",
 		description:
-			"A near-black theme with cool greys and Superset's ember accent.",
+			"A near-black theme with cool greys and Paradev's ember accent.",
 		addedOn: "August 22, 2026",
 		source: {
 			label: "Download",
 			href: "/marketplace/themes/darker.json",
 		},
-		tags: ["Dark", "Near-black", "Cool", "Superset"],
+		tags: ["Dark", "Near-black", "Cool", "Paradev"],
 		ui: {
 			background: "#08090a",
 			foreground: "#f7f8f8",
@@ -1155,10 +1044,6 @@ export const marketplaceSubmissionLinks = {
 	theme: buildIssueUrl("[Marketplace] Theme submission"),
 	agent: buildIssueUrl("[Marketplace] Agent config submission"),
 };
-
-export function getAllThemeSlugs(): string[] {
-	return themeListings.map((theme) => theme.slug);
-}
 
 export function getThemeListing(slug: string): ThemeListing | undefined {
 	return themeListings.find((theme) => theme.slug === slug);

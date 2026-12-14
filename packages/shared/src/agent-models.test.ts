@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	AGENT_EFFORT_SUPPORT,
 	AGENT_MODE_SUPPORT,
+	AGENT_MODEL_LISTINGS,
 	AGENT_MODEL_SUPPORT,
 	buildAgentEffortArgs,
 	buildAgentModeArgs,
@@ -53,14 +54,28 @@ describe("AGENT_MODEL_SUPPORT", () => {
 });
 
 describe("SUPERSET_CHAT_MODELS", () => {
-	it("includes opus 5, fable 5.1, GPT-6 Astra and the GPT-5.6 Codex models", () => {
+	it("includes opus 5, fable 5.2, fable 5.1, and the current OpenAI models", () => {
 		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
+		expect(ids).toContain("anthropic/claude-opus-5-5");
 		expect(ids).toContain("anthropic/claude-opus-5");
+		expect(ids).toContain("anthropic/claude-fable-5-2");
 		expect(ids).toContain("anthropic/claude-fable-5-1");
+		expect(ids).toContain("openai/gpt-6.3-astra");
+		expect(ids).toContain("openai/gpt-6.2-astra");
+		expect(ids).toContain("openai/gpt-6.2-sol");
+		expect(ids).toContain("openai/gpt-6.1-sol");
 		expect(ids).toContain("openai/gpt-6-astra");
+		expect(ids).toContain("openai/gpt-6-sol");
+		expect(ids).toContain("openai/gpt-6-luna");
 		expect(ids).toContain("openai/gpt-5.6-sol");
 		expect(ids).toContain("openai/gpt-5.6-terra");
 		expect(ids).toContain("openai/gpt-5.6-luna");
+	});
+
+	it("no longer offers the models Codex retired 2026-08-31", () => {
+		const ids = SUPERSET_CHAT_MODELS.map((model) => model.id);
+		expect(ids).not.toContain("openai/gpt-5.4");
+		expect(ids).not.toContain("openai/gpt-5.3-codex");
 	});
 });
 
@@ -94,7 +109,7 @@ describe("buildAgentModelArgs", () => {
 
 	it("returns [] for model ids outside the preset's curated list", () => {
 		expect(buildAgentModelArgs("claude", "bad-model")).toEqual([]);
-		expect(buildAgentModelArgs("codex", "sonnet")).toEqual([]);
+		expect(buildAgentModelArgs("gemini", "sonnet")).toEqual([]);
 	});
 
 	it("returns [] for superset (model travels via chat metadata)", () => {
@@ -115,9 +130,11 @@ describe("buildAgentModelArgs", () => {
 		// Aliases follow the CLI's newest model; teams standardising on one
 		// release need an id that stays put.
 		expect(ids).toContain("opus");
+		expect(ids).toContain("claude-fable-5-2");
 		expect(ids).toContain("claude-fable-5-1");
 		expect(ids).toContain("claude-opus-4-8");
 		expect(ids).toContain("claude-opus-4-7");
+		expect(ids).toContain("claude-opus-5-5");
 		expect(ids).toContain("claude-sonnet-4-6");
 		expect(ids).toContain("claude-haiku-4-5");
 	});
@@ -128,18 +145,20 @@ describe("buildAgentModelArgs", () => {
 			models.find((model) => model.id === id)?.group;
 		expect(groupOf("opus")).toBe("Latest");
 		expect(groupOf("claude-opus-4-8")).toBe("Pinned releases");
+		expect(groupOf("claude-fable-5-2")).toBe("Pinned releases");
 		expect(groupOf("claude-fable-5-1")).toBe("Pinned releases");
 		// The header carries the distinction, so labels stay bare.
 		expect(models.find((model) => model.id === "opus")?.label).toBe("Opus");
 	});
 
-	it("dates codex's retiring models in the picker, not just in a comment", () => {
-		const models = getAgentModelSupport("codex")?.models ?? [];
-		const groupOf = (id: string) =>
-			models.find((model) => model.id === id)?.group;
-		expect(groupOf("gpt-5.6-sol")).toBe("Current");
-		expect(groupOf("gpt-5.4")).toBe("Retiring 2026-08-31");
-		expect(groupOf("gpt-5.3-codex")).toBe("Retiring 2026-08-31");
+	it("passes an unlisted id to an agent that lists its own models", () => {
+		for (const presetId of Object.keys(AGENT_MODEL_LISTINGS)) {
+			expect(buildAgentModelArgs(presetId, "vendor/new-model")).toEqual([
+				"--model",
+				"vendor/new-model",
+			]);
+			expect(buildAgentModelArgs(presetId, "bad id")).toEqual([]);
+		}
 	});
 
 	it("passes a pinned legacy claude model through to the CLI flag", () => {
@@ -153,6 +172,10 @@ describe("buildAgentModelArgs", () => {
 		expect(buildAgentModelArgs("claude", "claude-opus-5")).toEqual([
 			"--model",
 			"claude-opus-5",
+		]);
+		expect(buildAgentModelArgs("claude", "claude-opus-5-5")).toEqual([
+			"--model",
+			"claude-opus-5-5",
 		]);
 	});
 
@@ -191,24 +214,35 @@ describe("buildAgentModelArgs", () => {
 		}
 	});
 
+	it("offers fable 5.2 in omp, whose catalog already lists it", () => {
+		expect(buildAgentModelArgs("omp", "anthropic/claude-fable-5-2")).toEqual([
+			"--model",
+			"anthropic/claude-fable-5-2",
+		]);
+	});
+
 	it("includes every GPT-5.6 Codex model", () => {
 		for (const model of ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"]) {
 			expect(buildAgentModelArgs("codex", model)).toEqual(["--model", model]);
 		}
 	});
 
-	it("offers GPT-6 Astra in codex's current section", () => {
-		expect(buildAgentModelArgs("codex", "gpt-6-astra")).toEqual([
-			"--model",
+	it("offers every GPT-6 Codex model", () => {
+		for (const model of [
+			"gpt-6.3-astra",
+			"gpt-6.2-sol",
+			"gpt-6.2-astra",
+			"gpt-6.1-sol",
 			"gpt-6-astra",
-		]);
-		const models = getAgentModelSupport("codex")?.models ?? [];
-		expect(models.find((model) => model.id === "gpt-6-astra")?.group).toBe(
-			"Current",
-		);
+			"gpt-6.1-terra",
+			"gpt-6-sol",
+			"gpt-6-luna",
+		]) {
+			expect(buildAgentModelArgs("codex", model)).toEqual(["--model", model]);
+		}
 	});
 
-	it("includes opus 5 and the GPT-5.6 models for the other CLIs", () => {
+	it("includes opus 5 and the current GPT models for the other CLIs", () => {
 		for (const model of [
 			"claude-opus-5-high",
 			"gpt-5.6-terra-medium",
@@ -221,6 +255,9 @@ describe("buildAgentModelArgs", () => {
 		}
 		for (const model of [
 			"anthropic/claude-opus-5",
+			"openai/gpt-6-astra",
+			"openai/gpt-6-sol",
+			"openai/gpt-6-luna",
 			"openai/gpt-5.6-sol",
 			"openai/gpt-5.6-terra",
 			"openai/gpt-5.6-luna",
@@ -252,6 +289,10 @@ describe("buildAgentModelArgs", () => {
 		expect(buildAgentModelArgs("omp", "openai-codex/gpt-5.6-sol")).toEqual([
 			"--model",
 			"openai-codex/gpt-5.6-sol",
+		]);
+		expect(buildAgentModelArgs("omp", "openai-codex/gpt-6-astra")).toEqual([
+			"--model",
+			"openai-codex/gpt-6-astra",
 		]);
 	});
 });
@@ -381,16 +422,113 @@ describe("buildAgentEffortArgs", () => {
 		).toEqual([]);
 	});
 
+	it("offers ultra on GPT-6.3 Astra and GPT-6.2 Astra and Sol", () => {
+		for (const model of ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"]) {
+			expect(buildAgentEffortArgs("codex", "ultra", model)).toEqual([
+				"-c",
+				"model_reasoning_effort=ultra",
+			]);
+		}
+	});
+
+	it("offers fable 5.2 and gpt-6.2 in opencode, and fable 5.2 in copilot", () => {
+		for (const model of [
+			"anthropic/claude-fable-5-2",
+			"openai/gpt-6.2-astra",
+			"openai/gpt-6.2-sol",
+		]) {
+			expect(buildAgentModelArgs("opencode", model)).toEqual([
+				"--model",
+				model,
+			]);
+		}
+		expect(buildAgentModelArgs("copilot", "claude-fable-5.2")).toEqual([
+			"--model",
+			"claude-fable-5.2",
+		]);
+	});
+
+	it("builds every GPT-6.1 Sol reasoning effort", () => {
+		const efforts = ["low", "medium", "high", "xhigh", "max", "ultra"];
+		expect(getAgentEfforts("codex", "gpt-6.1-sol").map(({ id }) => id)).toEqual(
+			efforts,
+		);
+		for (const effort of efforts) {
+			expect(buildAgentEffortArgs("codex", effort, "gpt-6.1-sol")).toEqual([
+				"-c",
+				`model_reasoning_effort=${effort}`,
+			]);
+		}
+	});
+
 	it("drops an effort the selected model does not accept", () => {
 		expect(buildAgentEffortArgs("codex", "ultra", "gpt-5.6-sol")).toEqual([
 			"-c",
 			"model_reasoning_effort=ultra",
 		]);
-		expect(buildAgentEffortArgs("codex", "ultra", "gpt-5.5")).toEqual([]);
+		expect(buildAgentEffortArgs("codex", "ultra", "gpt-6-luna")).toEqual([]);
 	});
 });
 
 describe("getAgentEfforts", () => {
+	it("offers agy effort only on Gemini models, which alone accept --effort", () => {
+		expect(getAgentEfforts("agy", "gemini-4-argon").map((e) => e.id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(getAgentEfforts("agy", "claude-sonnet-4-6")).toEqual([]);
+		expect(getAgentEfforts("agy")).toEqual([]);
+		expect(buildAgentEffortArgs("agy", "high")).toEqual([]);
+		expect(buildAgentEffortArgs("agy", "high", "claude-sonnet-4-6")).toEqual(
+			[],
+		);
+	});
+
+	it("takes the levels an agent reported for a model over the bundled table", () => {
+		const agy = [{ id: "medium", label: "Medium" }];
+		expect(getAgentEfforts("agy", "gpt-oss-120b")).toEqual([]);
+		expect(buildAgentEffortArgs("agy", "medium", "gpt-oss-120b", agy)).toEqual([
+			"--effort",
+			"medium",
+		]);
+		expect(buildAgentEffortArgs("agy", "high", "gpt-oss-120b", agy)).toEqual(
+			[],
+		);
+		const cursor = [{ id: "high", label: "High", model: "gemini-4-neon-high" }];
+		expect(
+			buildAgentModelArgs("cursor-agent", "gemini-4-neon-low", "high", cursor),
+		).toEqual(["--model", "gemini-4-neon-high"]);
+	});
+
+	it("offers Gemini 4 Carbon and Hydrogen in agy, with xhigh only on Hydrogen", () => {
+		const agyModels = getAgentModelSupport("agy")?.models.map((m) => m.id);
+		expect(agyModels).toContain("gemini-4-carbon");
+		expect(agyModels).toContain("gemini-4-neon");
+		expect(buildAgentEffortArgs("agy", "xhigh", "gemini-4-neon")).toEqual([
+			"--effort",
+			"xhigh",
+		]);
+		expect(agyModels).toContain("gemini-4-hydrogen");
+		expect(getAgentEfforts("agy", "gemini-4-carbon").map((e) => e.id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		expect(
+			getAgentEfforts("agy", "gemini-4-hydrogen").map((e) => e.id),
+		).toEqual(["low", "medium", "high", "xhigh"]);
+		expect(buildAgentModelArgs("agy", "gemini-4-hydrogen")).toEqual([
+			"--model",
+			"gemini-4-hydrogen",
+		]);
+		expect(buildAgentEffortArgs("agy", "xhigh", "gemini-4-hydrogen")).toEqual([
+			"--effort",
+			"xhigh",
+		]);
+		expect(buildAgentEffortArgs("agy", "xhigh", "gemini-4-carbon")).toEqual([]);
+	});
+
 	it("offers codex's top efforts only alongside the models that take them", () => {
 		expect(getAgentEfforts("codex", "gpt-5.6-sol").map((e) => e.id)).toEqual([
 			"low",
@@ -406,6 +544,22 @@ describe("getAgentEfforts", () => {
 			"high",
 			"xhigh",
 			"max",
+			"ultra",
+		]);
+		expect(getAgentEfforts("codex", "gpt-6-sol").map((e) => e.id)).toEqual([
+			"low",
+			"medium",
+			"high",
+			"xhigh",
+			"max",
+			"ultra",
+		]);
+		expect(getAgentEfforts("codex", "gpt-6-luna").map((e) => e.id)).toEqual([
+			"low",
+			"medium",
+			"high",
+			"xhigh",
+			"max",
 		]);
 		expect(getAgentEfforts("codex", "gpt-5.6-luna").map((e) => e.id)).toEqual([
 			"low",
@@ -414,12 +568,9 @@ describe("getAgentEfforts", () => {
 			"xhigh",
 			"max",
 		]);
-		expect(getAgentEfforts("codex", "gpt-5.5").map((e) => e.id)).toEqual([
-			"low",
-			"medium",
-			"high",
-			"xhigh",
-		]);
+		expect(
+			getAgentEfforts("codex", "gpt-6.1-terra").map((e) => e.id),
+		).toContain("ultra");
 	});
 
 	it("keeps the full list when the model is unset or uncurated", () => {
@@ -455,6 +606,35 @@ describe("getAgentEfforts", () => {
 });
 
 describe("buildAgentModelArgs with effort", () => {
+	it("offers Gemini 4 Argon and launches each supported Cursor effort", () => {
+		const model = "gemini-4-argon-high";
+		expect(
+			getAgentModelSupport("cursor-agent")?.models.find(
+				({ id }) => id === model,
+			),
+		).toEqual({ id: model, label: "Gemini 4 Argon", group: "Other" });
+		expect(buildAgentModelArgs("cursor-agent", model)).toEqual([
+			"--model",
+			model,
+		]);
+		expect(getAgentEfforts("cursor-agent", model).map(({ id }) => id)).toEqual([
+			"low",
+			"medium",
+			"high",
+		]);
+		for (const effort of ["low", "medium", "high"]) {
+			const variant = `gemini-4-argon-${effort}`;
+			expect(buildAgentModelArgs("cursor-agent", model, effort)).toEqual([
+				"--model",
+				variant,
+			]);
+			expect(buildAgentModelArgs("cursor-agent", variant)).toEqual([
+				"--model",
+				variant,
+			]);
+		}
+	});
+
 	it("swaps in the cursor-agent sibling id for the effort", () => {
 		expect(
 			buildAgentModelArgs("cursor-agent", "claude-opus-4-8-high", "low"),
@@ -498,9 +678,6 @@ describe("buildAgentModelArgs with effort", () => {
 			"--model",
 			"claude-opus-4-8-low",
 		]);
-		expect(
-			buildAgentModelArgs("cursor-agent", "claude-opus-4-8-bogus"),
-		).toEqual([]);
 		expect(isCuratedAgentModel("cursor-agent", "gpt-5.5-extra-high")).toBe(
 			true,
 		);
@@ -552,5 +729,81 @@ describe("buildAgentModelEnv (vibe)", () => {
 			"mistral-medium-3.5",
 			"devstral-small",
 		]);
+	});
+});
+
+describe("September 2026 model launches", () => {
+	it.each([
+		["claude", "claude-opus-5-5"],
+		["claude", "claude-sonnet-5-5"],
+		["codex", "gpt-6-astra"],
+		["codex", "gpt-6-sol"],
+		["codex", "gpt-6-luna"],
+		["copilot", "claude-opus-5.5"],
+		["copilot", "claude-fable-5.1"],
+		["copilot", "claude-sonnet-5.5"],
+		["copilot", "gpt-6-astra"],
+		["copilot", "gpt-6-sol"],
+		["copilot", "gpt-6-luna"],
+		["gemini", "gemini-3.8-flash"],
+		["gemini", "gemini-3.1-pro-preview"],
+		["opencode", "anthropic/claude-opus-5-5"],
+		["opencode", "anthropic/claude-sonnet-5-5"],
+		["opencode", "anthropic/claude-sonnet-5"],
+		["opencode", "google/gemini-3.8-flash"],
+		["omp", "anthropic/claude-opus-5-5"],
+		["omp", "anthropic/claude-sonnet-5-5"],
+		["omp", "anthropic/claude-sonnet-5"],
+	])("launches %s with its exact model id %s", (preset, model) => {
+		expect(isCuratedAgentModel(preset, model)).toBe(true);
+		expect(buildAgentModelArgs(preset, model)).toEqual(["--model", model]);
+	});
+
+	it("keeps Copilot's dotted ids separate from Anthropic's ids", () => {
+		expect(buildAgentModelArgs("copilot", "claude-opus-5-5")).toEqual([]);
+		expect(buildAgentModelArgs("claude", "claude-opus-5.5")).toEqual([]);
+	});
+
+	it.each([
+		[
+			"claude-opus-5-5-medium",
+			"claude-opus-5-5",
+			["low", "medium", "high", "xhigh", "max"],
+		],
+		["grok-4.7-high", "grok-4.7", ["low", "medium", "high", "xhigh"]],
+		[
+			"muse-spark-1.3-high",
+			"muse-spark-1.3",
+			["minimal", "low", "medium", "high", "xhigh", "max"],
+		],
+	] as const)("launches every supported Cursor effort for %s", (model, family, levels) => {
+		expect(getAgentEfforts("cursor-agent", model).map(({ id }) => id)).toEqual([
+			...levels,
+		]);
+		for (const effort of levels) {
+			const variant = `${family}-${effort}`;
+			expect(buildAgentModelArgs("cursor-agent", model, effort)).toEqual([
+				"--model",
+				variant,
+			]);
+			expect(isCuratedAgentModel("cursor-agent", variant)).toBe(true);
+		}
+	});
+
+	it("offers Sonnet 5.5 and Sonnet 5 in the cloud chat catalog", () => {
+		for (const id of [
+			"anthropic/claude-sonnet-5-5",
+			"anthropic/claude-sonnet-5",
+		]) {
+			expect(
+				SUPERSET_CHAT_MODELS.find((model) => model.id === id)?.provider,
+			).toBe("Anthropic");
+		}
+	});
+
+	it("has unique ids within every agent catalog", () => {
+		for (const { models } of AGENT_MODEL_SUPPORT) {
+			expect(new Set(models.map(({ id }) => id)).size).toBe(models.length);
+		}
 	});
 });

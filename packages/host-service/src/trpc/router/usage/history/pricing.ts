@@ -8,7 +8,7 @@ import type { UsageAgent } from "../types";
  * Longest-prefix match on the lowercased model id; unknown models fall back
  * to the agent's cheapest rate and mark the result approximate.
  */
-export const PRICING_TABLE_UPDATED = "2026-09-03";
+export const PRICING_TABLE_UPDATED = "2026-12-12";
 
 export interface ModelRate {
 	inputPerM: number;
@@ -19,6 +19,7 @@ export interface ModelRate {
 	 */
 	cacheReadPerM?: number;
 	longContext?: ModelRate;
+	longContextThreshold?: number;
 }
 
 /** Cache multipliers applied against the model's input rate. */
@@ -27,12 +28,15 @@ export const CACHE_WRITE_5M_MULTIPLIER = 1.25;
 export const CACHE_WRITE_1H_MULTIPLIER = 2;
 
 const CLAUDE_RATES: Record<string, ModelRate> = {
+	"claude-fable-5-2": { inputPerM: 8, outputPerM: 40, cacheReadPerM: 0.2 },
+	"claude-mythos-5-2": { inputPerM: 8, outputPerM: 40, cacheReadPerM: 0.2 },
 	// Fable 5.1 and Mythos 5.1 keep Fable 5's token price but cut cache reads
 	// to $0.25/M (0.025x input) instead of the usual 0.1x.
 	"claude-fable-5-1": { inputPerM: 10, outputPerM: 50, cacheReadPerM: 0.25 },
 	"claude-mythos-5-1": { inputPerM: 10, outputPerM: 50, cacheReadPerM: 0.25 },
 	"claude-fable-5": { inputPerM: 10, outputPerM: 50 },
 	"claude-mythos": { inputPerM: 10, outputPerM: 50 },
+	"claude-opus-5-5": { inputPerM: 4, outputPerM: 20, cacheReadPerM: 0.2 },
 	"claude-opus-5": { inputPerM: 5, outputPerM: 25 },
 	"claude-opus-4-8": { inputPerM: 5, outputPerM: 25 },
 	"claude-opus-4-7": { inputPerM: 5, outputPerM: 25 },
@@ -49,8 +53,39 @@ const CLAUDE_RATES: Record<string, ModelRate> = {
 };
 
 const CODEX_RATES: Record<string, ModelRate> = {
+	"gpt-6.3-astra": {
+		inputPerM: 8,
+		outputPerM: 40,
+		cacheReadPerM: 0.4,
+		longContextThreshold: 272_000,
+		longContext: { inputPerM: 16, outputPerM: 60, cacheReadPerM: 0.8 },
+	},
+	"gpt-6.2-astra": {
+		inputPerM: 8,
+		outputPerM: 40,
+		cacheReadPerM: 0.4,
+		longContextThreshold: 272_000,
+		longContext: { inputPerM: 16, outputPerM: 60, cacheReadPerM: 0.8 },
+	},
+	"gpt-6.2-sol": {
+		inputPerM: 2,
+		outputPerM: 10,
+		cacheReadPerM: 0.1,
+		longContextThreshold: 272_000,
+		longContext: { inputPerM: 4, outputPerM: 15, cacheReadPerM: 0.2 },
+	},
+	"gpt-6.1-sol": {
+		inputPerM: 2,
+		outputPerM: 10,
+		cacheReadPerM: 0.1,
+		longContextThreshold: 272_000,
+		longContext: { inputPerM: 4, outputPerM: 15, cacheReadPerM: 0.2 },
+	},
+	"gpt-6.1-terra": { inputPerM: 1, outputPerM: 5, cacheReadPerM: 0.05 },
 	// GPT-6 Astra (2026-09-03): cached input is $1/M, the usual 0.1x.
 	"gpt-6-astra": { inputPerM: 10, outputPerM: 50 },
+	"gpt-6-sol": { inputPerM: 2, outputPerM: 10 },
+	"gpt-6-luna": { inputPerM: 0.1, outputPerM: 0.5 },
 	// Sol's promotional price, published as lasting at least through
 	// 2026-11-21; the bare `gpt-5.6` id follows Sol.
 	"gpt-5.6-sol": { inputPerM: 4, outputPerM: 20 },
@@ -98,9 +133,26 @@ const CURSOR_RATES: Record<string, ModelRate> = {
 	composer: { inputPerM: 1.25, outputPerM: 10 },
 };
 
-/** Multi-model harnesses (opencode, pi, omp, copilot, fx) route to many
- * upstream providers — match against every table we know. Harness-reported
- * costs, when present, take precedence over these rates anyway. */
+// Meta Model API list prices. The contributor tier is the same model sold
+// cheaper for training-permitted traffic; the bare `muse-spark` prefix covers
+// every standard-tier version.
+const MUSE_RATES: Record<string, ModelRate> = {
+	"muse-spark-1.3-contributor": {
+		inputPerM: 0.1,
+		outputPerM: 0.2,
+		cacheReadPerM: 0.002,
+	},
+	"muse-spark-1.2-contributor": {
+		inputPerM: 0.1,
+		outputPerM: 0.2,
+		cacheReadPerM: 0.002,
+	},
+	"muse-spark": { inputPerM: 1.25, outputPerM: 4.25, cacheReadPerM: 0.15 },
+};
+
+/** Multi-model harnesses (opencode, pi, omp, copilot, fx, devin, hermes) route
+ * to many upstream providers — match against every table we know.
+ * Harness-reported costs, when present, take precedence over these rates. */
 const MULTI_AGENT_RATES: Record<string, ModelRate> = {
 	...CLAUDE_RATES,
 	...CODEX_RATES,
@@ -118,6 +170,15 @@ const RATES_BY_AGENT: Record<UsageAgent, Record<string, ModelRate>> = {
 	pi: MULTI_AGENT_RATES,
 	omp: MULTI_AGENT_RATES,
 	fx: MULTI_AGENT_RATES,
+	muse: MUSE_RATES,
+	// Devin's own SWE models are billed in ACUs with no published token
+	// price; they take the cheapest fallback, marked approximate.
+	devin: MULTI_AGENT_RATES,
+	hermes: MULTI_AGENT_RATES,
+};
+
+const UNKNOWN_MODEL_RATES: Partial<Record<UsageAgent, ModelRate>> = {
+	agy: AGY_RATES["gemini-3.1-pro"],
 };
 
 const cheapestByAgent = new Map<UsageAgent, ModelRate>();
@@ -171,12 +232,16 @@ export function matchModelRate(
 	}
 	if (best) {
 		const rate =
-			promptTokens > 200_000 && best.rate.longContext
+			promptTokens > (best.rate.longContextThreshold ?? 200_000) &&
+			best.rate.longContext
 				? best.rate.longContext
 				: best.rate;
 		return { ...rate, approximate: false };
 	}
-	return { ...cheapestRate(agent), approximate: true };
+	return {
+		...(UNKNOWN_MODEL_RATES[agent] ?? cheapestRate(agent)),
+		approximate: true,
+	};
 }
 
 export interface TokenCounts {

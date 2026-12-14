@@ -46,7 +46,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function CreateOrganization() {
+function CreateOrganization() {
 	const { t } = useLingui();
 	const { data: session } = authClient.useSession();
 	const isSignedIn = !!session?.user;
@@ -181,7 +181,12 @@ export function CreateOrganization() {
 		<div className="relative flex min-h-screen items-center justify-center bg-background p-4">
 			{/* Stops short of the top-right Cancel/Sign Out button. */}
 			<div className="drag absolute left-0 right-32 top-0 h-12" />
-			<div className="absolute top-4 right-4">
+			<div
+				className="absolute top-4"
+				style={{
+					right: "calc(1rem + (100vw - env(titlebar-area-width, 100vw)))",
+				}}
+			>
 				{hasActiveOrganization ? (
 					<Button
 						variant="ghost"

@@ -1,8 +1,8 @@
 ---
-title: "Superset vs Orca (2026): Comparing Worktree-Based Agent Workspaces"
-description: "Compare Superset and Orca for running AI coding agents in parallel Git worktrees. See how these agent development environments differ in automation, remote workflows, and scope."
+title: "Paradev vs Orca: worktrees, mobile, and scheduled agents"
+description: "Paradev vs Orca for parallel coding agents: platforms, phone apps, scheduled runs, shared machines, and which fits a team."
 date: 2026-07-13
-lastUpdated: 2026-08-07
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - orca
@@ -13,96 +13,85 @@ keywords:
   - agentic ide
   - ai agent orchestration
   - worktree agent workspace
+  - orca for teams
 ---
 
-Superset and Orca are unusually close in design. Both are desktop workspaces that run many AI coding agents in parallel, give each task its own Git worktree, and add diff review and an in-app browser around the orchestration core. The differences are not about the core idea -- they are about automation, surfaces, mobile, and how each product is built and licensed.
-
----
+Paradev and Orca both run parallel coding agents in Git worktrees, with remote hosts, phone apps, and scheduled automations. Choose Orca if you need Windows or want a free open-source app on your own machines. Choose Paradev if your team wants shared hosts with access per member, scheduled runs that a teammate can open and continue, and review that ends in a pull request.
 
 ## At a Glance
 
-| | **Superset** | **Orca** |
+| Requirement | Paradev | Orca |
 |---|---|---|
-| **What it does** | Runs 100+ AI agents in parallel with Git worktree isolation, chat, review, and browser | Runs a fleet of parallel agents with worktree isolation, per-task browser tabs, and design mode |
-| **Category** | Local-first agent workspace with remote/cloud hosts | Open-source agent development environment (ADE) |
-| **Agent support** | Any CLI agent (Claude Code, Codex, OpenCode, Cursor, Copilot, Gemini, Mistral Vibe, and more) | 25+ named agents, plus any CLI agent |
-| **Isolation** | Automatic Git worktree per task | Automatic Git worktree per task |
-| **Remote** | Remote and cloud workspaces across your network devices | SSH/remote worktrees on your own machines or a VPS |
-| **Mobile** | Mobile app on the roadmap | iOS app (App Store) and Android APK companions |
-| **Automation** | Automations: scheduled agent sessions, TypeScript SDK, Slack bot | Orca CLI and experimental agent-to-agent orchestration; no scheduling |
-| **Platform** | Desktop (macOS now; Windows and Linux coming), CLI, MCP server | Desktop (macOS, Windows, Linux) + mobile companions + CLI |
-| **License** | Source-available (ELv2) | Open source (MIT) |
+| Parallel work | Separate workspaces and Git worktrees | Worktrees with terminals and browser tools |
+| Desktop | macOS; experimental Linux AppImage | macOS, Windows, Linux |
+| Phone | iPhone and iPad app on the App Store, iOS or iPadOS 26+, Pro; Android app on Google Play, Pro | iOS app on the App Store and Android app on Google Play, with an APK as a fallback; the mobile companion is documented as beta |
+| Scheduling | Pro automations on a selected host or a cloud workspace, with 7-day run health and Mine and Team tabs | Scheduled automations stored and scheduled on a host, with run history and Rerun |
+| Review | Changes pane that commits, pushes, and opens PRs; inline diff comments sent to a running agent or a new session; PR pane with checks, review threads, and merge; diff review with line comments on iPhone and iPad | Inline diff comments sent back to the agent, GitHub reviews and issues, Linear and Jira drawers; source-control review on mobile |
+| Chat | Chat interface for Claude Code, Codex, OpenCode, and Pi, with a CLI / Chat toggle on the same session | Chat UI for about 20 agents, terminal-backed chat for the rest; chat also works on the phone |
+| Browser | In-app browser pane with Design Mode: pick an element and send it to an agent | Per-worktree browser with Design Mode |
+| Shared hosts | macOS or Linux hosts you add, with access granted per member; [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) on your own Linux server; [cloud workspaces](https://docs.paradev.com/cloud-workspaces) shared with your organization | SSH worktrees; Remote Orca Servers (beta), shared by paired devices; experimental cloud VMs on your own provider |
+| Programmatic control | CLI, TypeScript SDK, and MCP server | Orca CLI that agents can use to drive Orca; orchestration is an experimental setting |
+| Pricing | Free; Pro {{price:pro}}/user/month or {{price:pro:yearly}} billed yearly; Team {{price:team}} or {{price:team:yearly}} billed yearly; Ultra {{price:ultra}}; Enterprise custom | Free and open source |
+| License | Open source, MIT | MIT |
 
----
+Orca's [home page](https://orca.dev/) describes its worktree, browser, bot, and CLI workflow and names 27 supported agents. Its [automation docs](https://orca.dev/docs/cli/automations) cover schedules, hosts, and run history. Its [mobile docs](https://orca.dev/docs/mobile) describe chat, terminal access, source-control review, and push notifications when an agent finishes, and label the companion as beta. [Ways to run Orca](https://orca.dev/docs/ways-to-run) and [Remote Orca Servers](https://orca.dev/docs/remote-servers) cover remote machines. Orca facts were checked against its site, docs, and [GitHub releases](https://github.com/stablyai/orca/releases) (v1.4.296) on December 7, 2026.
 
-## What Is Superset?
+## Paradev requirements
 
-Superset is a local-first desktop workspace for AI coding agents. It launches Claude Code, Codex, OpenCode, Cursor Agent, Copilot, Gemini CLI, Mistral Vibe, and other agent workflows inside isolated Git worktrees with persistent terminal sessions. Around that core, it adds a built-in diff/file editor, chat panel, in-app browser for docs and dev servers, port management, and MCP tooling. It also runs across your own network devices through remote and cloud workspaces, and it can schedule agent sessions as automations with a TypeScript SDK and a Slack bot. You can review inside Superset or jump into VS Code, Cursor, Windsurf, JetBrains, or Zed. Source-available under Elastic License 2.0 (ELv2).
+Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. Desktop runs on macOS, with an experimental Linux AppImage. Paradev is open source under the MIT License.
 
-## What Is Orca?
+Inside the app, the Workspaces board sorts every workspace into columns by state (Idle, Working, Needs attention, Finished · unread, In review, Merged, Deleted), so you can see which agents need you. The Changes pane commits, pushes, and opens a pull request, and the pull request pane shows checks and review threads beside the diff.
 
-Orca is a free, open-source "agent development environment" from Stably (YC-backed), and one of the most popular projects in the category at roughly 39,000 GitHub stars as of August 2026. It runs a fleet of coding agents in parallel, giving every task its own Git worktree, terminal, and browser tab, and its pitch is fan-out: one prompt across several agents, compare the results, merge the winner. Around that core it has grown quickly: Design Mode (click an element in the embedded browser and send its HTML/CSS and a screenshot into the agent prompt), diff annotation, GitHub, Linear, and Jira integration, WebGL-rendered split terminals, SSH/remote worktrees for running agents on a VPS, an Orca CLI, and experimental agent-to-agent orchestration with a coordinator inbox. It ships on macOS, Windows, and Linux with an iOS companion app and an Android APK, supports 25+ named agents plus any CLI agent, and is MIT licensed with near-daily releases.
+To use [Paradev on iPhone, iPad, or Android](/mobile), you need Pro and a host that stays online or a cloud workspace. On iPhone and iPad it requires iOS 26 or iPadOS 26 or later. From the apps you can check on agents, answer them, review diffs, and read Pages. Remote access and automations also require a paid plan. See [pricing](/pricing) and [remote access setup](https://docs.paradev.com/remote-access).
 
-## Key Differences
+## Try it in your repository
 
-### Same Worktree Model, Overlapping Reach
+Run one of your usual tasks in each app with the same agent and model. Open the diff, ask for a correction, and run your project's checks. Compare how much setup and review each app takes. The [parallel-task guide](/blog/parallel-coding-agents-guide) has prompts you can use.
 
-Both products make one Git worktree per task the default primitive, and as of mid-2026 both extend beyond a single desktop: Superset through remote access and cloud workspaces that put whole workspaces on any of your network devices, Orca through SSH/remote worktrees that run agents on another machine or a VPS with port forwarding and auto-reconnect. The practical difference is the workflow around it -- Superset treats a workspace on a remote host as the same first-class thing as a local one, while Orca's remote story centers on worktrees you reach over SSH, monitored from desktop or phone.
+![Reviewing a change in Paradev.](/images/readme/diff-viewer.png)
 
-### Automation and Scheduling
+## Which is better for a solo developer who runs many agents?
 
-Superset includes Automations: you can schedule agent sessions like cron jobs, drive them with a TypeScript SDK, and trigger or receive them through a Slack bot. That suits recurring or unattended work such as nightly dependency bumps, scheduled test runs, or triage. Orca has grown programmatic surfaces of its own -- a headless CLI and experimental agent-to-agent orchestration where a coordinator dispatches work to workers -- but it has no scheduler, so recurring runs still need external wiring. If you want agents on a schedule out of the box, Superset has more built in.
+Both run many agents at once, each in its own worktree and branch, on your own agent subscriptions. The difference is how you keep track of them and what you pay.
 
-### Where Each Is Ahead
+Choose Orca if you work on Windows, want everything free, or rely on an agent from Orca's list of 27. Orca's usage tracking covers 14 providers, including Gemini, Kimi Code, MiniMax, and GLM Coding Plans.
 
-Orca's standouts: Design Mode is the best click-the-UI-tell-the-agent flow in the category, mobile companions are real shipped apps with live agent status and chat, and usage/rate-limit tracking across Claude and Codex accounts is genuinely handy. Superset's standouts: scheduled automations with an SDK, an MCP server so other tools and agents can drive the workspace, a Slack bot for team workflows, cloud workspaces, and an enterprise track (SSO, audit logs). Day to day the core loop feels similar; the edges serve different users -- Orca leans solo-developer breadth, Superset leans workflow depth and teams.
+Choose Paradev if you work on a Mac and want one view of every agent. The Workspaces board shows which agents are working, which need you, and which finished with changes you have not read, across all your hosts. `paradev ws create --agent claude --prompt "..."` starts a workspace and an agent in one command, so you can start a batch from a script or from another agent. Each workspace has its own Changes pane, so you review and ship one task at a time.
 
-### Licensing
+## Which is better for a five-person team with scheduled agents and shared machines?
 
-Orca is MIT licensed, which is maximally permissive. Superset is source-available under the Elastic License 2.0. For most individual developers and teams the practical experience is the same, but if a fully permissive open-source license is a hard requirement, that is a real distinction worth noting.
+Paradev. It covers the three things that team asks for:
 
----
+- **Scheduled agents.** Automations run on a schedule or on a GitHub, Slack, Linear, or Sentry event, on a host you pick or in a new cloud workspace. Each run that reaches a device makes a live workspace that you or a teammate can open, review, and continue. The list has a **Team** tab and shows 7-day run health. Automations need a Pro or Enterprise subscription; Team and Ultra include everything in Pro.
+- **Shared remote machines.** Add a Mac mini or Linux server as a host, then grant each teammate access in **Settings → Hosts** with **Add member**. On Team or Ultra, [cloud workspaces](https://docs.paradev.com/cloud-workspaces) are visible to your organization by default.
+- **Reviewable changes.** Every run is a workspace on its own branch. The Changes pane opens the pull request, and the PR pane shows checks and review threads, with line comments sent back to the agent.
 
-## Pricing
+Orca can share a machine too: several paired devices can connect to one Remote Orca Server, which its docs label beta. Its docs grant access per paired device with a token you can revoke, and do not describe teammate accounts or roles. Its automations are stored and scheduled on a host, with run history, and its docs do not describe team sharing for them. See [how to review coding agent work as a team](/compare/review-coding-agent-work-team).
 
-Superset offers a free tier and Pro at $20/seat/month. Orca is free and open source, with a bring-your-own-subscription model. In both cases, you still pay the underlying providers for Claude Code, Codex, or any compatible API usage.
+## Which should you choose?
 
----
+Choose Paradev if you want to send instructions to your coding agents and review their diffs from your phone, then continue in the same workspace on desktop. Follow the [phone walkthrough](/blog/claude-code-codex-iphone) and [scheduled-maintenance guide](/blog/scheduled-agent-maintenance) to test those requirements.
 
-## Which Should You Choose?
+Orca is a strong candidate if Windows is a requirement. Both apps track agent usage and switch between accounts. Orca also adds Orca Bots that take jobs from Slack, Linear, GitHub, and other tools, a plugin catalog, a Jira drawer, and computer use for desktop apps. If both products meet your platform needs, try the same task in each and compare the review workflow.
 
-**Choose Superset if you:**
+If you choose to move, see [Move from Orca to Paradev](/orca), or follow [Migrate from Orca](https://docs.paradev.com/migrate-from-orca). Paradev imports your Orca worktrees in place, so you can keep both apps installed.
 
-- Need scheduled or unattended agent runs through automations and an SDK
-- Want CLI and MCP server surfaces around the same orchestration
-- Want cloud workspaces alongside remote ones
-- Care about enterprise features like SSO and audit logs
-
-**Choose Orca if you:**
-
-- Want a free, MIT-licensed desktop ADE with a huge community
-- Value the fan-out-and-compare workflow and Design Mode for UI work
-- Want shipped mobile apps to monitor and chat with your fleet
-- Prefer a fully permissive open-source license
-
-**Verdict:** Orca and Superset share the same foundation, and Orca has become the most popular open-source expression of it -- fast-moving, free, and excellent for solo developers, especially on UI-heavy work. Superset is the better fit if you want the orchestration to run on a schedule, expose CLI/MCP/SDK surfaces for larger workflows, and come with team and enterprise features behind it.
-
----
+Both require an agent provider account or API access. Paradev has free and paid plans; Orca describes itself as free and open source. Check current terms and any optional services before comparing total cost.
 
 ## Frequently Asked Questions
 
-### Do Superset and Orca both use Git worktrees?
+### Does Orca support scheduled agents?
 
-Yes. Both create an isolated Git worktree for each task, giving every agent its own branch and working directory. The isolation mechanism is the same; the products differ in automation, surfaces, and team features.
+Yes. Orca documents scheduled automations with run history. Paradev also supports scheduled agent sessions, and shows team automations in their own tab.
 
-### Is Orca open source?
+### Can a team share one remote machine in Orca?
 
-Yes. Orca is MIT licensed, free to use, and sits around 39,000 GitHub stars as of August 2026. Superset is source-available under the Elastic License 2.0 and offers a free tier plus paid Pro.
+Several paired devices can connect to one Remote Orca Server, which Orca labels beta. Its docs grant access per paired device. Paradev grants host access per organization member in **Settings → Hosts**.
 
-### Can both run agents other than Claude Code?
+### Does Paradev have a mobile app?
 
-Yes. Both are agent-agnostic. Orca lists 25+ named agents and runs any CLI agent, and Superset runs Claude Code, Codex, OpenCode, Cursor, Copilot, Gemini, Mistral Vibe, and custom terminal agents.
+Yes. Paradev's iPhone and iPad app is on the App Store. It requires iOS 26 or iPadOS 26 or later, Pro, and a connected host or a cloud workspace. The Android app is on [Google Play](https://play.google.com/store/apps/details?id=com.paradev.mobile) with the same plan and host requirements.
 
-### Which one works across multiple machines?
+### Do worktrees prevent all conflicts?
 
-Both, differently. Superset's remote and cloud workspaces move whole workspaces across your own network devices. Orca runs agents in SSH/remote worktrees on another machine or VPS, with iOS and Android companions for monitoring and chat.
+No. They keep working copies separate. Combined changes still need review, conflict resolution when necessary, and tests.

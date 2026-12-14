@@ -1,4 +1,5 @@
 import { msg } from "@lingui/core/macro";
+import { formatNumber } from "./format";
 import { i18n } from "./index";
 
 // Catalog entries for user-facing server errors. Each entry pairs a stable
@@ -13,10 +14,109 @@ export const serverErrorMessages: Record<
 	string,
 	(params?: Record<string, unknown>) => string
 > = {
+	"serverError.agentCredential.anthropicRejectedKey": () =>
+		i18n._(
+			msg({
+				message: "Anthropic rejected this API key.",
+			}),
+		),
+	"serverError.agentCredential.anthropicRejectedToken": () =>
+		i18n._(
+			msg({
+				message: "Anthropic rejected this token.",
+			}),
+		),
+	"serverError.agentCredential.chatgptSignInFailed": () =>
+		i18n._(
+			msg({
+				message: "OpenAI did not complete the sign-in. Start again.",
+			}),
+		),
+	"serverError.agentCredential.empty": () =>
+		i18n._(
+			msg({
+				message: "Enter a value.",
+			}),
+		),
+	"serverError.agentCredential.gatewayRejectedKey": () =>
+		i18n._(
+			msg({
+				message: "Vercel AI Gateway rejected this key.",
+			}),
+		),
+	"serverError.agentCredential.gatewayNeedsApiKey": () =>
+		i18n._(
+			msg({
+				message: "A gateway is signed in with an API key.",
+			}),
+		),
+	"serverError.agentCredential.insecureEndpoint": () =>
+		i18n._(
+			msg({
+				message: "The endpoint must use https.",
+			}),
+		),
+	"serverError.agentCredential.openaiRejectedKey": () =>
+		i18n._(
+			msg({
+				message: "OpenAI rejected this API key.",
+			}),
+		),
+	"serverError.agentCredential.providerAnswered": (params) =>
+		i18n._(
+			msg({
+				message: `The provider answered ${params?.status}.`,
+			}),
+		),
+	"serverError.agentCredential.providerUnreachable": () =>
+		i18n._(
+			msg({
+				message: "Could not reach the provider. Try again.",
+			}),
+		),
+	"serverError.agentCredential.restrictedEndpoint": () =>
+		i18n._(
+			msg({
+				message: "That endpoint is not allowed.",
+			}),
+		),
+	"serverError.agentCredential.unresolvableEndpoint": () =>
+		i18n._(
+			msg({
+				message: "That endpoint could not be resolved.",
+			}),
+		),
+	"serverError.agentCredential.unsupported": (params) =>
+		i18n._(
+			msg({
+				message: `${params?.agent} cannot be signed in this way yet.`,
+			}),
+		),
+	"serverError.agent.notFound": () =>
+		i18n._(msg({ message: "Agent not found" })),
+	"serverError.agent.adminRequired": () =>
+		i18n._(
+			msg({
+				message:
+					"Only its creator or an organization admin can change this agent",
+			}),
+		),
 	"serverError.apiKey.activeOrganizationRequiredToCreate": () =>
 		i18n._(
 			msg({
 				message: "Active organization required to create an API key",
+			}),
+		),
+	"serverError.attachment.notFound": () =>
+		i18n._(
+			msg({
+				message: "Attachment not found",
+			}),
+		),
+	"serverError.attachment.notUploaded": () =>
+		i18n._(
+			msg({
+				message: "Attachment was not uploaded — send the bytes first",
 			}),
 		),
 	"serverError.automation.aRunForThisAutomation": () =>
@@ -31,10 +131,80 @@ export const serverErrorMessages: Record<
 				message: "Automation has no instructions",
 			}),
 		),
+	"serverError.automation.automationInAnotherOrganization": (params) =>
+		i18n._(
+			msg({
+				message: `This automation belongs to ${params?.organizationName}. Switch to that organization to open it.`,
+			}),
+		),
+	"serverError.automation.archiveBeforeDelete": () =>
+		i18n._(
+			msg({
+				message: "Archive this automation before you delete it.",
+			}),
+		),
+	"serverError.automation.automationIsArchived": () =>
+		i18n._(
+			msg({
+				message: "This automation is archived. Restore it first.",
+			}),
+		),
+	"serverError.automation.onlyTheOwnerOrAnOrganizationOwnerCanArchive": () =>
+		i18n._(
+			msg({
+				message:
+					"Only the owner or an organization owner can archive this automation",
+			}),
+		),
+	"serverError.automation.automationsRequireThePro": () =>
+		i18n._(
+			msg({
+				message: "Automations require the Pro plan.",
+			}),
+		),
 	"serverError.automation.automationNotFound": () =>
 		i18n._(
 			msg({
 				message: "Automation not found",
+			}),
+		),
+	"serverError.automation.cloudAgentUnsupported": () =>
+		i18n._(
+			msg({
+				message: "This agent can't run in a cloud workspace",
+			}),
+		),
+	"serverError.automation.rruleBesideTriggers": () =>
+		i18n._(
+			msg({
+				message:
+					"Pass the schedule inside triggers as a schedule trigger, not as rrule beside them",
+			}),
+		),
+	"serverError.automation.cloudNeedsEnvironment": () =>
+		i18n._(
+			msg({
+				message: "A cloud automation needs an environment or a cloud workspace",
+			}),
+		),
+	"serverError.automation.cloudPromptTooLong": (params) => {
+		const max = formatNumber(Number(params?.max));
+		return i18n._(
+			msg({
+				message: `A cloud automation's instructions can be at most ${max} characters`,
+			}),
+		);
+	},
+	"serverError.automation.cloudWorkspaceNotYours": () =>
+		i18n._(
+			msg({
+				message: "An automation can only use a cloud workspace you created",
+			}),
+		),
+	"serverError.automation.continueNeedsPinnedWorkspace": () =>
+		i18n._(
+			msg({
+				message: "Continuing an agent session requires a pinned workspace",
 			}),
 		),
 	"serverError.automation.failedToCreateAutomation": () =>
@@ -103,18 +273,15 @@ export const serverErrorMessages: Record<
 				message: "Only owners can manage billing",
 			}),
 		),
-	"serverError.blaxel.couldNotMintSandboxAccessToken": () =>
-		i18n._(
+	"serverError.billing.planSeatLimitExceeded": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		const members = formatNumber(Number(params?.members));
+		return i18n._(
 			msg({
-				message: "Could not mint sandbox access token",
+				message: `This plan allows up to ${limit} members and your organization has ${members}. Remove members or choose Team.`,
 			}),
-		),
-	"serverError.blaxel.sandboxPreviewHasNoUrl": () =>
-		i18n._(
-			msg({
-				message: "Sandbox preview has no URL",
-			}),
-		),
+		);
+	},
 	"serverError.chat.chatSessionNotFound": () =>
 		i18n._(
 			msg({
@@ -127,10 +294,329 @@ export const serverErrorMessages: Record<
 				message: "No active organization selected",
 			}),
 		),
-	"serverError.cloudWorkspace.cloudWorkspacesAreNotAvailableYet": () =>
+	"serverError.chatMove.moveStopped": () =>
 		i18n._(
 			msg({
-				message: "Cloud workspaces are not available yet",
+				message: "This move stopped. The chat is still in its old workspace.",
+			}),
+		),
+	"serverError.channel.notFound": () =>
+		i18n._(
+			msg({
+				message: "Channel not found",
+			}),
+		),
+	"serverError.channel.nameTaken": () =>
+		i18n._(
+			msg({
+				message: "A channel with this name already exists",
+			}),
+		),
+	"serverError.channel.invalidName": () =>
+		i18n._(
+			msg({
+				message: "Use lowercase letters, numbers, dashes and underscores",
+			}),
+		),
+	"serverError.channel.joinFirst": () =>
+		i18n._(
+			msg({
+				message: "Join the channel first",
+			}),
+		),
+	"serverError.channel.adminRequired": () =>
+		i18n._(
+			msg({
+				message: "Only channel admins can do that",
+			}),
+		),
+	"serverError.channel.archived": () =>
+		i18n._(
+			msg({
+				message: "This channel is archived",
+			}),
+		),
+	"serverError.channel.lastAdmin": () =>
+		i18n._(
+			msg({
+				message: "A channel needs at least one admin",
+			}),
+		),
+	"serverError.channel.cannotJoinPrivate": () =>
+		i18n._(
+			msg({
+				message: "Ask a member to add you to this channel",
+			}),
+		),
+	"serverError.channel.projectNotFound": () =>
+		i18n._(
+			msg({
+				message: "Project not found",
+			}),
+		),
+	"serverError.channel.notInOrganization": () =>
+		i18n._(
+			msg({
+				message: "Only people in this organization can join",
+			}),
+		),
+	"serverError.channel.onlyPeopleManage": () =>
+		i18n._(
+			msg({
+				message: "Only people can manage a channel",
+			}),
+		),
+	"serverError.channelMessage.notFound": () =>
+		i18n._(
+			msg({
+				message: "Message not found",
+			}),
+		),
+	"serverError.channelMessage.notAuthor": () =>
+		i18n._(
+			msg({
+				message: "You can only edit your own messages",
+			}),
+		),
+	"serverError.channelMessage.cannotDelete": () =>
+		i18n._(
+			msg({
+				message: "You can only delete your own messages",
+			}),
+		),
+	"serverError.channelMessage.empty": () =>
+		i18n._(
+			msg({
+				message: "Write a message first",
+			}),
+		),
+	"serverError.channelMessage.tooLong": () =>
+		i18n._(
+			msg({
+				message: "This message is too long",
+			}),
+		),
+	"serverError.cloud.cloudUsageNotEnabled": () =>
+		i18n._(
+			msg({
+				message: "Cloud usage is not enabled for this organization.",
+			}),
+		),
+	"serverError.cloud.cursorNotValid": () =>
+		i18n._(
+			msg({
+				message:
+					"That cursor could not be read. Drop it to start from the first page.",
+			}),
+		),
+	"serverError.cloud.noBillingPeriods": () =>
+		i18n._(
+			msg({
+				message:
+					"This organization has no billing periods. Choose a time range instead.",
+			}),
+		),
+	"serverError.cloud.noBillingPeriodStartsOn": (params) =>
+		i18n._(
+			msg({
+				message: `No billing period starts on ${params?.period}.`,
+			}),
+		),
+	"serverError.cloud.onlyAdminsSeeUsageByPerson": () =>
+		i18n._(
+			msg({
+				message: "Only owners and admins can see usage by person.",
+			}),
+		),
+	"serverError.cloudWorkspace.cloudSandboxesAreInternalOnly": (params) =>
+		i18n._({
+			id: "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly",
+			message:
+				"Cloud workspaces are not enabled for {account}. They come with the Team and Ultra plans: upgrade in Settings, Billing.",
+			values: params,
+		}),
+	"serverError.cloudWorkspace.cloudNeedsPaidPlan": () =>
+		i18n._(
+			msg({
+				message:
+					"Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one.",
+			}),
+		),
+	"serverError.cloudWorkspace.usageLimitReached": (params) =>
+		params?.next === "upgrade"
+			? i18n._(
+					msg({
+						message:
+							"Cloud usage is used up for this period. An owner can upgrade to Team or Ultra in Settings, Billing.",
+					}),
+				)
+			: i18n._(
+					msg({
+						message:
+							"Cloud usage is used up for this period. An owner can buy more in Settings, Billing.",
+					}),
+				),
+	"serverError.cloudWorkspace.machineSizeNotAvailable": () =>
+		i18n._(
+			msg({
+				message:
+					"This machine size is not available for your organization. Pick another size",
+			}),
+		),
+	"serverError.cloudWorkspace.environmentHasNoRepositories": () =>
+		i18n._(
+			msg({
+				message:
+					"This environment has no repositories. Create an environment with repositories in Settings, then start the workspace from it",
+			}),
+		),
+	"serverError.cloudWorkspace.environmentHasNoTemplate": () =>
+		i18n._(
+			msg({
+				message:
+					"This environment's current build has no template for new workspaces. Restore an earlier build in the environment's history, then start the workspace again",
+			}),
+		),
+	"serverError.environment.workspaceWithoutDrive": () =>
+		i18n._(
+			msg({
+				message:
+					"This workspace keeps its files on the old storage layout, so it cannot be saved as an environment. Start a new workspace and save that one instead",
+			}),
+		),
+	"serverError.environment.repositoryNotConnected": () =>
+		i18n._(
+			msg({
+				message:
+					"A repository is not connected to this organization, or the repositories come from different GitHub installations",
+			}),
+		),
+	"serverError.environment.primaryRepositoryNotIncluded": () =>
+		i18n._(
+			msg({
+				message:
+					"The primary repository must be one of the environment's repositories",
+			}),
+		),
+	"serverError.environment.limitReached": (params) =>
+		i18n._(
+			msg({
+				message: `Your organization has reached its environment limit (${params?.limit}). Archive an environment, or upgrade in Settings, Billing to add more.`,
+			}),
+		),
+	"serverError.environment.workspaceStartedDuringPromote": () =>
+		i18n._(
+			msg({
+				message: "The workspace started while it was being saved. Try again.",
+			}),
+		),
+	"serverError.environment.notIncluded": () =>
+		i18n._(
+			msg({
+				message:
+					"Your plan does not include cloud environments. Upgrade in Settings, Billing to create one.",
+			}),
+		),
+	"serverError.githubUser.notConfigured": () =>
+		i18n._(
+			msg({
+				message: "Connecting GitHub is not configured on this server",
+			}),
+		),
+	"serverError.githubUser.notConnected": () =>
+		i18n._(
+			msg({
+				message:
+					"Connect GitHub in Settings to act on pull requests as yourself",
+			}),
+		),
+	"serverError.cloudWorkspace.githubRepositoryOutOfReach": () =>
+		i18n._(
+			msg({
+				message:
+					"Your GitHub account cannot reach a repository in this environment",
+			}),
+		),
+	"serverError.environment.invalidConfig": (params) =>
+		i18n._(
+			msg({
+				message: `This config is invalid: ${params?.details}`,
+			}),
+		),
+	"serverError.environment.repositoriesFixed": () =>
+		i18n._(
+			msg({
+				message:
+					"An environment's repositories can't change. Create a new environment for other repositories.",
+			}),
+		),
+	"serverError.environment.couldNotRecord": () =>
+		i18n._(
+			msg({
+				message: "Could not record environment",
+			}),
+		),
+	"serverError.environment.noInstall": () =>
+		i18n._(
+			msg({
+				message:
+					"This environment has no [install] to build. Add one to its config in Settings, Environments.",
+			}),
+		),
+	"serverError.environment.manualBuildsRateLimited": (params) =>
+		i18n._(
+			msg({
+				message: `This environment can start 3 manual builds an hour. Try again in ${params?.minutes} minutes.`,
+			}),
+		),
+	"serverError.environment.buildAlreadyRunning": () =>
+		i18n._(
+			msg({
+				message: "A build of this environment is already running",
+			}),
+		),
+	"serverError.environment.buildNotRestorable": () =>
+		i18n._(
+			msg({
+				message: "This build has no snapshot to restore",
+			}),
+		),
+	"serverError.environment.changedDuringRestore": () =>
+		i18n._(
+			msg({
+				message:
+					"The environment changed while it was being restored. Try again.",
+			}),
+		),
+	"serverError.environment.configChanged": () =>
+		i18n._(
+			msg({
+				message:
+					"Someone else saved this environment's config while you were editing it",
+			}),
+		),
+	"serverError.task.notFound": () =>
+		i18n._(
+			msg({
+				message: "Task not found",
+			}),
+		),
+	"serverError.task.invalidLabel": () =>
+		i18n._(
+			msg({
+				message: "Invalid label",
+			}),
+		),
+	"serverError.task.commentNotYours": () =>
+		i18n._(
+			msg({
+				message: "Only the author can change a comment",
+			}),
+		),
+	"serverError.cloudWorkspace.cloudWorkspaceCouldNotStart": () =>
+		i18n._(
+			msg({
+				message: "The cloud workspace could not start",
 			}),
 		),
 	"serverError.cloudWorkspace.couldNotRecordCloudWorkspace": () =>
@@ -175,6 +661,13 @@ export const serverErrorMessages: Record<
 				message: "Not authenticated. Please sign in.",
 			}),
 		),
+	"serverError.common.cloudWorkspaceCannotCallThis": (params) =>
+		i18n._({
+			id: "serverError.common.cloudWorkspaceCannotCallThis",
+			message:
+				"A cloud workspace cannot call {path}. Run this from a client you are signed into.",
+			values: params,
+		}),
 	"serverError.common.notAuthenticatedProvideABearerJwt": () =>
 		i18n._(
 			msg({
@@ -206,6 +699,12 @@ export const serverErrorMessages: Record<
 				message: "Not a member of this organization",
 			}),
 		),
+	"serverError.host.onlyTheHostOwnerCanAllowCloudWorkspaces": () =>
+		i18n._(
+			msg({
+				message: "Only the host owner can let cloud workspaces reach it",
+			}),
+		),
 	"serverError.host.onlyTheHostOwnerCanSet": () =>
 		i18n._(
 			msg({
@@ -224,16 +723,59 @@ export const serverErrorMessages: Record<
 				message: "GitHub installation not found",
 			}),
 		),
+	"serverError.integration.severalGithubAccountsConnected": () =>
+		i18n._(
+			msg({
+				message:
+					"Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI.",
+			}),
+		),
+	"serverError.integration.githubSyncRequiresThePro": () =>
+		i18n._(
+			msg({
+				message: "GitHub sync requires the Pro plan.",
+			}),
+		),
+	"serverError.integration.linearIssueNotFound": () =>
+		i18n._(
+			msg({
+				message: "That Linear issue doesn't exist or you can't see it.",
+			}),
+		),
+	"serverError.integration.linearNotConnected": () =>
+		i18n._(
+			msg({
+				message: "Connect your Linear account to use Linear here.",
+			}),
+		),
+	"serverError.integration.linearRateLimited": () =>
+		i18n._(
+			msg({
+				message: "Linear is limiting requests. Try again in a few minutes.",
+			}),
+		),
 	"serverError.integration.notAMemberOfThisOrganization": () =>
 		i18n._(
 			msg({
 				message: "Not a member of this organization",
 			}),
 		),
+	"serverError.integration.pullRequestNotFound": () =>
+		i18n._(
+			msg({
+				message: "Pull request not found",
+			}),
+		),
 	"serverError.integration.onlyOwnersCanDeleteProjects": () =>
 		i18n._(
 			msg({
 				message: "Only owners can delete projects",
+			}),
+		),
+	"serverError.integration.repositoryNotInstalled": (params) =>
+		i18n._(
+			msg({
+				message: `${params?.repoFullName} is not a repository the GitHub App is installed on`,
 			}),
 		),
 	"serverError.integration.sentryRejectedTheToken": () =>
@@ -258,6 +800,12 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "Rate limit exceeded.",
+			}),
+		),
+	"serverError.leaderboard.hostIdReservedForCloudWorkspaces": () =>
+		i18n._(
+			msg({
+				message: "That host id is reserved for cloud workspaces.",
 			}),
 		),
 	"serverError.leaderboard.thatHandleIsTaken": () =>
@@ -300,6 +848,12 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "Cannot remove yourself",
+			}),
+		),
+	"serverError.organization.alreadyExists": () =>
+		i18n._(
+			msg({
+				message: "Organization already exists",
 			}),
 		),
 	"serverError.organization.createFailed": () =>
@@ -345,10 +899,22 @@ export const serverErrorMessages: Record<
 				message: "Members cannot modify roles",
 			}),
 		),
+	"serverError.organization.connectLinearToTrackTasks": () =>
+		i18n._(
+			msg({
+				message: "Connect your Linear account before tracking tasks in Linear.",
+			}),
+		),
 	"serverError.organization.onlyOwnersCanUpdateOrganizationSettings": () =>
 		i18n._(
 			msg({
 				message: "Only owners can update organization settings",
+			}),
+		),
+	"serverError.organization.onlyOwnerCannotLeave": () =>
+		i18n._(
+			msg({
+				message: "You cannot leave the organization as the only owner",
 			}),
 		),
 	"serverError.organization.organizationNotFound": () =>
@@ -357,6 +923,22 @@ export const serverErrorMessages: Record<
 				message: "Organization not found",
 			}),
 		),
+	"serverError.organization.scheduledSeatLimitReached": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		return i18n._(
+			msg({
+				message: `Your organization is switching to a plan that allows up to ${limit} members. Keep your current plan to add more.`,
+			}),
+		);
+	},
+	"serverError.organization.seatLimitReached": (params) => {
+		const limit = formatNumber(Number(params?.limit));
+		return i18n._(
+			msg({
+				message: `Your plan allows up to ${limit} members. Upgrade to Team to add more.`,
+			}),
+		);
+	},
 	"serverError.organization.slugTaken": () =>
 		i18n._(
 			msg({
@@ -373,6 +955,18 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "You don't have permission to remove this member",
+			}),
+		),
+	"serverError.page.cannotEdit": () =>
+		i18n._(
+			msg({
+				message: "You can view this page but not change it",
+			}),
+		),
+	"serverError.page.cannotComment": () =>
+		i18n._(
+			msg({
+				message: "You can view this page but not comment on it",
 			}),
 		),
 	"serverError.page.failedToCreatePage": () =>
@@ -417,16 +1011,96 @@ export const serverErrorMessages: Record<
 				message: "Provide either id or slug",
 			}),
 		),
+	"serverError.page.reportNotFound": () =>
+		i18n._(
+			msg({
+				message: "Report not found",
+			}),
+		),
+	"serverError.page.reportRateLimitingIsNot": () =>
+		i18n._(
+			msg({
+				message: "Page report rate limiting is not configured",
+			}),
+		),
+	"serverError.page.reportingIsBrieflyUnavailable": () =>
+		i18n._(
+			msg({
+				message: "Reporting is briefly unavailable. Try again shortly.",
+			}),
+		),
+	"serverError.page.thisPageWasTakenDown": () =>
+		i18n._(
+			msg({
+				message: "This page was taken down and can no longer be changed",
+			}),
+		),
+	"serverError.page.tooManyReportsTryAgainLater": () =>
+		i18n._(
+			msg({
+				message: "Too many reports. Try again later.",
+			}),
+		),
 	"serverError.page.thisPageIsBeingPublishedFrom": () =>
 		i18n._(
 			msg({
 				message: "This page is being published from somewhere else — retry",
 			}),
 		),
+	"serverError.page.entryPathHeldByAnotherOrganization": (params) =>
+		i18n._({
+			id: "serverError.page.entryPathHeldByAnotherOrganization",
+			message:
+				"{entryPath} in this workspace is already published as a page in another organization. Move the file, or publish with that page's id.",
+			values: params,
+		}),
+	"serverError.page.entryPathHeldByColleague": (params) =>
+		i18n._({
+			id: "serverError.page.entryPathHeldByColleague",
+			message:
+				"Someone else has already published {entryPath} from this workspace. Publish with an explicit page id to add a version to their page, or move the file.",
+			values: params,
+		}),
 	"serverError.page.workspaceNotFound": () =>
 		i18n._(
 			msg({
 				message: "Workspace not found",
+			}),
+		),
+	"serverError.routine.roomNotAllowed": () =>
+		i18n._(
+			msg({
+				message: "The Dev can't post there.",
+			}),
+		),
+	"serverError.routine.notFound": () =>
+		i18n._(
+			msg({
+				message: "Routine not found",
+			}),
+		),
+	"serverError.routine.nothingToDo": () =>
+		i18n._(
+			msg({
+				message: "A routine needs a schedule or something to watch.",
+			}),
+		),
+	"serverError.routine.invalidSchedule": () =>
+		i18n._(
+			msg({
+				message: "This schedule isn't valid.",
+			}),
+		),
+	"serverError.routine.tooFrequent": () =>
+		i18n._(
+			msg({
+				message: "A routine can run at most once an hour.",
+			}),
+		),
+	"serverError.routine.inThePast": () =>
+		i18n._(
+			msg({
+				message: "This schedule has no runs left.",
 			}),
 		),
 	"serverError.pageComment.commentNotFound": () =>
@@ -439,6 +1113,30 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "Failed to create thread",
+			}),
+		),
+	"serverError.pageComment.failedToPostReply": () =>
+		i18n._(
+			msg({
+				message: "Failed to post reply",
+			}),
+		),
+	"serverError.pageComment.imageExpired": () =>
+		i18n._(
+			msg({
+				message: "The image upload expired — attach it again",
+			}),
+		),
+	"serverError.pageComment.imageNotFound": () =>
+		i18n._(
+			msg({
+				message: "Image not found — upload it first",
+			}),
+		),
+	"serverError.pageComment.onlyImages": () =>
+		i18n._(
+			msg({
+				message: "Only images can be attached to a comment",
 			}),
 		),
 	"serverError.pageComment.onlyTheAuthorCanEdit": () =>
@@ -472,6 +1170,13 @@ export const serverErrorMessages: Record<
 				message: "Thread not found",
 			}),
 		),
+	"serverError.plugins.ambiguousConnection": (params) =>
+		i18n._({
+			id: "serverError.plugins.ambiguousConnection",
+			message:
+				"More than one {connector} connection matches; disconnect the one you do not want.",
+			values: params,
+		}),
 	"serverError.plugins.ambiguousPlugin": (params) =>
 		i18n._({
 			id: "serverError.plugins.ambiguousPlugin",
@@ -545,12 +1250,60 @@ export const serverErrorMessages: Record<
 			message: "Plugin {plugin} is not installed",
 			values: params,
 		}),
+	"serverError.plugins.managedByOrganization": (params) =>
+		i18n._({
+			id: "serverError.plugins.managedByOrganization",
+			message:
+				"Your organization installs {plugin} for you, so it cannot be uninstalled. You can disable it.",
+			values: params,
+		}),
+	"serverError.plugins.pluginSourceNeedsGithub": () =>
+		i18n._({
+			id: "serverError.plugins.pluginSourceNeedsGithub",
+			message:
+				"Connect your GitHub account to add a repository; syncs read it with your account",
+		}),
+	"serverError.plugins.pluginSourceOutOfReach": (params) =>
+		i18n._({
+			id: "serverError.plugins.pluginSourceOutOfReach",
+			message: "Your GitHub account cannot read {repo}",
+			values: params,
+		}),
+	"serverError.plugins.pluginSourcePathOutside": () =>
+		i18n._({
+			id: "serverError.plugins.pluginSourcePathOutside",
+			message: "The path must stay inside the repository",
+		}),
+	"serverError.plugins.unknownPluginSource": () =>
+		i18n._({
+			id: "serverError.plugins.unknownPluginSource",
+			message: "That plugin source does not exist",
+		}),
 	"serverError.plugins.unknownPlugin": (params) =>
 		i18n._({
 			id: "serverError.plugins.unknownPlugin",
 			message: "Unknown plugin {plugin}",
 			values: params,
 		}),
+	"serverError.sharing.invitationNotPending": () =>
+		i18n._(
+			msg({
+				message: "That invitation is no longer pending",
+			}),
+		),
+	"serverError.sharing.notInOrganization": () =>
+		i18n._(
+			msg({
+				message:
+					"You can only share with people and teams in this organization",
+			}),
+		),
+	"serverError.sharing.onlyOwner": () =>
+		i18n._(
+			msg({
+				message: "Only the owner can change who this is shared with",
+			}),
+		),
 	"serverError.support.failedToSavePrompt": () =>
 		i18n._(
 			msg({
@@ -605,10 +1358,23 @@ export const serverErrorMessages: Record<
 				message: "Too many support reports. Try again later.",
 			}),
 		),
-	"serverError.task.failedToGenerateAUniqueTask": () =>
+	"serverError.team.mustBelongToATeam": () =>
 		i18n._(
 			msg({
-				message: "Failed to generate a unique task slug",
+				message: "You should be a member of at least one team",
+			}),
+		),
+	"serverError.team.taskKeyInvalid": () =>
+		i18n._(
+			msg({
+				message:
+					"A task key is 1 to 5 letters or numbers and starts with a letter.",
+			}),
+		),
+	"serverError.team.taskKeyTaken": (params) =>
+		i18n._(
+			msg({
+				message: `${params?.key} is already used for tasks in this organization.`,
 			}),
 		),
 	"serverError.team.teamNotFoundInThisOrganization": () =>
@@ -632,7 +1398,7 @@ export const serverErrorMessages: Record<
 	"serverError.user.theRecoveryPeriodHasEndedContact": () =>
 		i18n._(
 			msg({
-				message: "The recovery period has ended. Contact support@superset.sh.",
+				message: "The recovery period has ended. Contact support@paradev.com.",
 			}),
 		),
 	"serverError.user.userNotFound": () =>
@@ -648,63 +1414,57 @@ export const serverErrorMessages: Record<
 					"You are the only owner of an organization that has other members. Transfer ownership or delete the organization first.",
 			}),
 		),
-	"serverError.v2Host.aHostMustHaveAtLeast": () =>
+	"serverError.host.aHostMustHaveAtLeast": () =>
 		i18n._(
 			msg({
 				message: "A host must have at least one owner.",
 			}),
 		),
-	"serverError.v2Host.hostNotFoundInThisOrganization": () =>
+	"serverError.host.hostNotFoundInThisOrganization": () =>
 		i18n._(
 			msg({
 				message: "Host not found in this organization",
 			}),
 		),
-	"serverError.v2Host.notAMemberOfThisOrganization": () =>
-		i18n._(
-			msg({
-				message: "Not a member of this organization",
-			}),
-		),
-	"serverError.v2Host.onlyHostOwnersCanChangeMembership": () =>
+	"serverError.host.onlyHostOwnersCanChangeMembership": () =>
 		i18n._(
 			msg({
 				message: "Only host owners can change membership",
 			}),
 		),
-	"serverError.v2Host.onlyHostOwnersCanDelete": () =>
+	"serverError.host.onlyHostOwnersOrOrganizationOwnersCanDelete": () =>
 		i18n._(
 			msg({
-				message: "Only host owners can delete this host",
+				message: "Only host owners or organization owners can delete this host",
 			}),
 		),
-	"serverError.v2Host.thisUserRunsTheHostService": () =>
+	"serverError.host.thisUserRunsTheHostService": () =>
 		i18n._(
 			msg({
 				message:
 					"This user runs the host service for this device and can't be removed.",
 			}),
 		),
-	"serverError.v2Host.thisUserRunsTheHostService2": () =>
+	"serverError.host.thisUserRunsTheHostService2": () =>
 		i18n._(
 			msg({
 				message:
 					"This user runs the host service for this device and must remain an owner.",
 			}),
 		),
-	"serverError.v2Host.userAlreadyHasAccess": () =>
+	"serverError.host.userAlreadyHasAccess": () =>
 		i18n._(
 			msg({
 				message: "User already has access to this host",
 			}),
 		),
-	"serverError.v2Host.userIsNotAMember": () =>
+	"serverError.host.userIsNotAMember": () =>
 		i18n._(
 			msg({
 				message: "User is not a member of this organization",
 			}),
 		),
-	"serverError.v2Host.userIsNotAMemberOf2": () =>
+	"serverError.host.userIsNotAMemberOf2": () =>
 		i18n._(
 			msg({
 				message: "User is not a member of this host",
@@ -720,6 +1480,18 @@ export const serverErrorMessages: Record<
 		i18n._(
 			msg({
 				message: "Not a member of this organization",
+			}),
+		),
+	"serverError.workspaces.restoreBranchMissing": (params) =>
+		i18n._(
+			msg({
+				message: `Branch "${params?.branch}" is not on this device or on ${params?.remote}. Only pushed commits can be restored.`,
+			}),
+		),
+	"serverError.workspaces.restoreFetchFailed": (params) =>
+		i18n._(
+			msg({
+				message: `Could not reach ${params?.remote} to look for branch "${params?.branch}". Check your connection and access to ${params?.remote}, then try again.`,
 			}),
 		),
 };
