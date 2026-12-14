@@ -65,3 +65,12 @@ export function isClaudeUsageError(data: unknown, message: string): boolean {
 		isClaudeUsageRefusal(message)
 	);
 }
+
+/** codex-acp fails a refused turn with a bare "Internal error" and tags its data. */
+export function isCodexUsageError(data: unknown): boolean {
+	return (
+		typeof data === "object" &&
+		data !== null &&
+		(data as Record<string, unknown>).codexErrorInfo === "usageLimitExceeded"
+	);
+}

@@ -40,6 +40,7 @@ import type {
 } from "../types";
 import {
 	isClaudeUsageError,
+	isCodexUsageError,
 	type RefusedWindow,
 	refusedWindow,
 	refusedWindowOfError,
@@ -2978,7 +2979,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private turnError(error: unknown): TurnError {
 		const message =
 			error instanceof AcpRpcError
-				? error.detail
+				? (bareDetailMessage(error) ?? error.detail)
 				: error instanceof Error
 					? error.message
 					: String(error);
@@ -3255,6 +3256,7 @@ export class AcpAdapter implements HarnessAdapter {
 		if (
 			!refused &&
 			!isClaudeUsageError(errorData, message) &&
+			!isCodexUsageError(errorData) &&
 			!isUsageLimitMessage(message)
 		)
 			return null;
@@ -3402,4 +3404,13 @@ function flattenSelectOptions(
 			...(leaf.description ? { description: leaf.description } : {}),
 		}));
 	});
+}
+
+/** codex-acp sends "Internal error" and puts the agent's own words in `data.message`. */
+function bareDetailMessage(error: AcpRpcError): string | undefined {
+	if (error.detail !== "Internal error") return undefined;
+	const data = error.data;
+	if (typeof data !== "object" || data === null) return undefined;
+	const message = (data as Record<string, unknown>).message;
+	return typeof message === "string" && message.trim() ? message : undefined;
 }
