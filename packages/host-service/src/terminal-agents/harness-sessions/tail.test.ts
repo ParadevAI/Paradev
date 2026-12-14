@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import { mkdtempSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readTurnsFromTail } from "./tail";
+import { readTurnsForHandoff, readTurnsFromTail } from "./tail";
 
 const created: string[] = [];
 
@@ -96,5 +96,68 @@ describe("readTurnsFromTail", () => {
 		} finally {
 			read.mockRestore();
 		}
+	});
+});
+
+describe("readTurnsForHandoff", () => {
+	test("keeps short sessions whole without inserting an omission marker", () => {
+		const path = seedFile("User: initial goal\nAssistant: reply\n");
+		const result = readTurnsForHandoff(path, 1_000, lines);
+		expect(result).toBe("User: initial goal\n\nAssistant: reply");
+	});
+
+	test("preserves opening request and correction turns alongside newest tail when budget is exceeded", () => {
+		const middle = Array.from(
+			{ length: 40 },
+			(_, i) => `Assistant: intermediate analysis block ${i} ${"x".repeat(60)}`,
+		);
+		const path = seedFile(
+			[
+				"User: ORIGINAL-GOAL build oauth login flow",
+				"Assistant: initial plan",
+				"User: Actually use httpOnly cookies instead of localStorage",
+				...middle,
+				"User: final verification question",
+				"Assistant: all oauth tests pass",
+			].join("\n"),
+		);
+
+		const result = readTurnsForHandoff(path, 1_200, lines);
+		expect(result).toBeDefined();
+		if (!result) throw new Error("Expected handoff text");
+		expect(result.length).toBeLessThanOrEqual(1_200);
+		expect(result).toContain("User: ORIGINAL-GOAL build oauth login flow");
+		expect(result).toContain(
+			"User: Actually use httpOnly cookies instead of localStorage",
+		);
+		expect(result).toContain("[earlier middle turns omitted]");
+		expect(result).toContain("Assistant: all oauth tests pass");
+		expect(result).not.toContain("intermediate analysis block 10 ");
+	});
+
+	test("safely truncates an oversized opening prompt without splitting surrogate pairs", () => {
+		const emojiPrompt = `User: ${"\u{1F600}".repeat(500)}`;
+		const path = seedFile(
+			[
+				emojiPrompt,
+				...Array.from(
+					{ length: 20 },
+					(_, i) => `Assistant: step ${i} ${"y".repeat(60)}`,
+				),
+				"Assistant: latest state",
+			].join("\n"),
+		);
+
+		const result = readTurnsForHandoff(path, 800, lines);
+		expect(result).toBeDefined();
+		if (!result) throw new Error("Expected handoff text");
+		expect(result.length).toBeLessThanOrEqual(800);
+		expect(result).toContain("User: ");
+		expect(result).toContain("Assistant: latest state");
+		expect(
+			/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(
+				result,
+			),
+		).toBe(false);
 	});
 });
