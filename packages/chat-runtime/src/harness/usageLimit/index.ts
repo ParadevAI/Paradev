@@ -1,7 +1,7 @@
 export {
+	isAcpQuotaError,
 	isClaudeUsageError,
 	isClaudeUsageRefusal,
-	isCodexUsageError,
 	type RefusedWindow,
 	refusedWindow,
 	refusedWindowOfError,

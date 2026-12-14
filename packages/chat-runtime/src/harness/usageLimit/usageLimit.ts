@@ -66,11 +66,9 @@ export function isClaudeUsageError(data: unknown, message: string): boolean {
 	);
 }
 
-/** codex-acp fails a refused turn with a bare "Internal error" and tags its data. */
-export function isCodexUsageError(data: unknown): boolean {
-	return (
-		typeof data === "object" &&
-		data !== null &&
-		(data as Record<string, unknown>).codexErrorInfo === "usageLimitExceeded"
-	);
+/** ACP's "Quota exceeded", which codex-acp fails a refused turn with. */
+const ACP_QUOTA_EXCEEDED = -32003;
+
+export function isAcpQuotaError(code: number | undefined): boolean {
+	return code === ACP_QUOTA_EXCEEDED;
 }
