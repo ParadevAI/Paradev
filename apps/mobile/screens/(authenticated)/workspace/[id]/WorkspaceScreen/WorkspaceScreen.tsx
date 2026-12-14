@@ -194,6 +194,7 @@ import {
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { boxAnswers } from "./utils/boxAnswers";
 import {
 	chatResume,
 	resumeDelayMs,
@@ -387,6 +388,7 @@ export function WorkspaceScreen() {
 	});
 	const launching = stage === "starting" || stage === "unreachable";
 	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
+	const [wakesLanded, setWakesLanded] = useState(0);
 	const [wakeSettling, setWakeSettling] = useState(false);
 	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
 	if (wakeStarts({ wakingFromIdle, wakeSettling })) {
@@ -877,14 +879,19 @@ export function WorkspaceScreen() {
 	const liveness = useChatLiveness(
 		hostUrl,
 		chatToCheck({
-			reachable:
-				host !== null && terminalsReady && !terminalsFailed && !wakingFromIdle,
+			reachable: boxAnswers({
+				host: host !== null,
+				terminalsReady,
+				terminalsFailed,
+				waking: sandboxWaking,
+			}),
 			chat:
 				cloud !== null &&
 				(activeIsChat ||
 					unlistedChat({ ...unlistedChatCheck, check: undefined }) !== "none"),
 			sessionId: activeTerminalId,
 		}),
+		wakesLanded,
 	);
 	const unlisted = unlistedChat({
 		...unlistedChatCheck,
@@ -1829,6 +1836,7 @@ export function WorkspaceScreen() {
 	const lastWakeState = useRef(wakeState);
 	useEffect(() => {
 		if (wakeLanded(lastWakeState.current, wakeState)) {
+			setWakesLanded((count) => count + 1);
 			invalidateTerminals();
 			void queryClient.invalidateQueries({
 				queryKey: ["host-service", "workspaces", "list"],
@@ -2124,7 +2132,14 @@ export function WorkspaceScreen() {
 								onFreshEnd={endFresh}
 								onDrawn={markLiveDrawn}
 								hostReady={
-									cloud ? terminalsReady && !terminalsFailed : undefined
+									cloud
+										? boxAnswers({
+												host: true,
+												terminalsReady,
+												terminalsFailed,
+												waking: sandboxWaking,
+											})
+										: undefined
 								}
 								holdPendingPrompts={holdsPrompts}
 								onLaunchEnd={endLaunch}
