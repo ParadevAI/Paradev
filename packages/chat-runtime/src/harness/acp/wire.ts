@@ -261,6 +261,7 @@ export const acpStateUpdateSchema = z.looseObject({
 	stopReason: z.string().nullable().optional(),
 	error: z
 		.looseObject({
+			code: z.number().optional(),
 			message: z.string().optional(),
 			data: z.unknown().optional(),
 		})

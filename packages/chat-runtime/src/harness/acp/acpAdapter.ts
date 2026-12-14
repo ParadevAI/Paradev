@@ -39,8 +39,8 @@ import type {
 	ResolvedAttachment,
 } from "../types";
 import {
+	isAcpQuotaError,
 	isClaudeUsageError,
-	isCodexUsageError,
 	type RefusedWindow,
 	refusedWindow,
 	refusedWindowOfError,
@@ -210,6 +210,8 @@ function resolvedModelOf(raw: unknown): string | undefined {
 }
 
 type AcpStateUpdate = z.infer<typeof acpStateUpdateSchema>;
+
+type AgentError = { code?: number | undefined; data?: unknown };
 
 type V2Turn = {
 	id: string;
@@ -1257,7 +1259,7 @@ export class AcpAdapter implements HarnessAdapter {
 					// conversation, and a new session would hide it from the agent.
 					if (!sessionMissing(loadError)) {
 						throw new Error(
-							`Could not reopen this conversation. ${(loadError as Error).message}`,
+							`Could not reopen this conversation. ${failedRequestMessage(loadError)}`,
 						);
 					}
 					this.emitNotice(
@@ -1444,7 +1446,7 @@ export class AcpAdapter implements HarnessAdapter {
 			this.failRefusedTurn(
 				turnId,
 				this.turnError(error),
-				error instanceof AcpRpcError ? error.data : undefined,
+				error instanceof AcpRpcError ? error : undefined,
 			);
 		}
 	}
@@ -1499,7 +1501,7 @@ export class AcpAdapter implements HarnessAdapter {
 				this.turnError(
 					idle.error?.message ?? "The agent stopped with an error.",
 				),
-				idle.error?.data,
+				idle.error ?? undefined,
 			);
 		else this.finishTurn(turnId, idle.stopReason ?? undefined);
 	}
@@ -1531,9 +1533,9 @@ export class AcpAdapter implements HarnessAdapter {
 	private failRefusedTurn(
 		turnId: string,
 		failure: TurnError,
-		errorData?: unknown,
+		error?: AgentError,
 	): void {
-		const limit = this.usageLimitFrom(failure.message, errorData);
+		const limit = this.usageLimitFrom(failure.message, error);
 		if (limit) this.emitSession({ usageLimit: limit });
 		this.failTurn(
 			turnId,
@@ -2979,7 +2981,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private turnError(error: unknown): TurnError {
 		const message =
 			error instanceof AcpRpcError
-				? (bareDetailMessage(error) ?? error.detail)
+				? agentWords(error)
 				: error instanceof Error
 					? error.message
 					: String(error);
@@ -3097,7 +3099,7 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private authAwareMessage(error: unknown): string {
-		const message = error instanceof Error ? error.message : String(error);
+		const message = failedRequestMessage(error);
 		if (/auth/i.test(message)) {
 			return this.loginCommand
 				? `${message}. Run \`${this.loginCommand}\` in a terminal, then reopen this chat.`
@@ -3249,14 +3251,14 @@ export class AcpAdapter implements HarnessAdapter {
 	 */
 	private usageLimitFrom(
 		message: string,
-		errorData?: unknown,
+		error: AgentError = {},
 	): UsageLimit | null {
-		const refused = refusedWindowOfError(errorData) ?? this.refused;
+		const refused = refusedWindowOfError(error.data) ?? this.refused;
 		this.refused = null;
 		if (
 			!refused &&
-			!isClaudeUsageError(errorData, message) &&
-			!isCodexUsageError(errorData) &&
+			!isClaudeUsageError(error.data, message) &&
+			!isAcpQuotaError(error.code) &&
 			!isUsageLimitMessage(message)
 		)
 			return null;
@@ -3406,11 +3408,24 @@ function flattenSelectOptions(
 	});
 }
 
-/** codex-acp sends "Internal error" and puts the agent's own words in `data.message`. */
-function bareDetailMessage(error: AcpRpcError): string | undefined {
-	if (error.detail !== "Internal error") return undefined;
+/**
+ * The ACP SDK answers an agent's unexpected error with a bare "Internal error" and
+ * puts the error's words in `data.message`, or in `data.details` when they are not JSON.
+ */
+function agentWords(error: AcpRpcError): string {
+	if (error.detail !== "Internal error") return error.detail;
 	const data = error.data;
-	if (typeof data !== "object" || data === null) return undefined;
-	const message = (data as Record<string, unknown>).message;
-	return typeof message === "string" && message.trim() ? message : undefined;
+	if (typeof data !== "object" || data === null) return error.detail;
+	const { message, details } = data as Record<string, unknown>;
+	return (
+		[message, details].find(
+			(words): words is string => typeof words === "string" && !!words.trim(),
+		) ?? error.detail
+	);
+}
+
+function failedRequestMessage(error: unknown): string {
+	if (error instanceof AcpRpcError)
+		return `${error.method}: ${agentWords(error)}`;
+	return error instanceof Error ? error.message : String(error);
 }
