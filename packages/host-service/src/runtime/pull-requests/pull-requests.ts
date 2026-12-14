@@ -1131,14 +1131,20 @@ export class PullRequestRuntimeManager {
 					? undefined
 					: rawMatch;
 			if (match) {
-				this.db
+				const linked = this.db
 					.update(workspaces)
 					.set({ pullRequestId: match.id })
 					.where(and(eq(workspaces.id, workspace.id), notTombstoned))
 					.run();
 				// The sweep re-asserts the link every pass, so this also heals
 				// history rows for links that predate the table.
-				this.recordWorkspacePullRequestLink(workspace.id, match.id, Date.now());
+				if (linked.changes > 0) {
+					this.recordWorkspacePullRequestLink(
+						workspace.id,
+						match.id,
+						Date.now(),
+					);
+				}
 				continue;
 			}
 

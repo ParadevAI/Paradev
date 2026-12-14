@@ -23,6 +23,7 @@ import {
 import {
 	type ArchiveState,
 	isTombstoned,
+	isUserArchived,
 	notTombstoned,
 	type TombstoneReason,
 } from "../../../workspaces/archive-state";
@@ -129,6 +130,10 @@ export interface DestroyWorkspaceInput {
 	 *   - "skip":        don't run — the interactive force-retry contract.
 	 */
 	teardownMode: "blocking" | "best-effort" | "skip";
+	/** Delete only if the row is still the user archive stamped at this time. */
+	expectedArchivedAt?: number;
+	/** Remove files only when git confirms nothing unsaved is in them. */
+	keepUnsavedWork?: boolean;
 }
 
 /**
@@ -412,6 +417,19 @@ async function runDestroy(
 	// project, no PRs; reason is always "deleted"), and session folder
 	// names are claimed against ALL rows including tombstones, so a
 	// tombstone's path can't be reused.
+	if (input.expectedArchivedAt !== undefined) {
+		const current = getLocalWorkspace(ctx.db, input.workspaceId);
+		if (
+			!current ||
+			!isUserArchived(current) ||
+			current.archivedAt !== input.expectedArchivedAt
+		) {
+			throw new TRPCError({
+				code: "CONFLICT",
+				message: "Workspace changed after it was selected for deletion",
+			});
+		}
+	}
 	const previous = local
 		? tombstoneLocalWorkspace(
 				ctx,
@@ -697,6 +715,9 @@ async function runDestroyPhases(
 						`Skipped folder removal at ${local.worktreePath}: not inside the managed sessions root`,
 					);
 				} else {
+					if (input.keepUnsavedWork) {
+						await assertNothingUnsaved(ctx, local.worktreePath);
+					}
 					try {
 						await rm(local.worktreePath, { recursive: true, force: true });
 						worktreeRemoved = true;
@@ -736,6 +757,12 @@ async function runDestroyPhases(
 				// worktrees root is left on disk (warned) while the delete proceeds.
 				const worktreeBaseDir =
 					project.worktreeBaseDir ?? getHostWorktreeBaseDir(ctx);
+				if (input.keepUnsavedWork) {
+					throw new TRPCError({
+						code: "CONFLICT",
+						message: `Kept ${local.worktreePath}: project repo at ${project.repoPath} is missing`,
+					});
+				}
 				if (
 					!isInsideProjectWorktreesRoot(
 						local.worktreePath,
@@ -787,6 +814,7 @@ async function runDestroyPhases(
 							repoPath: project.repoPath,
 							worktreePath: local.worktreePath,
 							gitEnv: repoGitEnv,
+							force: !input.keepUnsavedWork,
 						}));
 				} catch (err) {
 					const message = err instanceof Error ? err.message : String(err);
@@ -983,4 +1011,22 @@ function formatTeardownWarning(
 	return tail
 		? `Teardown script failed (${detail}): ${tail}`
 		: `Teardown script failed (${detail})`;
+}
+
+async function assertNothingUnsaved(
+	ctx: HostServiceContext,
+	worktreePath: string,
+): Promise<void> {
+	const gitEnv = await cleanupGitOps.resolveGitEnv(ctx, worktreePath);
+	const state = await cleanupGitOps.readWorktreeState({
+		worktreePath,
+		gitEnv,
+		failOnUnknownCommits: true,
+	});
+	if (state.hasChanges || state.hasUnpushedCommits) {
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: `Kept ${worktreePath}: it has unsaved work`,
+		});
+	}
 }

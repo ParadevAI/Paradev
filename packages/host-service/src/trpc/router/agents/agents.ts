@@ -56,7 +56,11 @@ import {
 import { hasHarnessSession } from "../../../terminal-agents/harness-sessions";
 import { sendToAgent } from "../../../terminal-agents/send-to-agent";
 import type { HostServiceContext } from "../../../types";
-import { notTombstoned } from "../../../workspaces/archive-state";
+import {
+	isUserArchived,
+	notTombstoned,
+} from "../../../workspaces/archive-state";
+import { unarchiveLocalWorkspace } from "../../../workspaces/local-workspace-store";
 import { protectedProcedure, router } from "../../index";
 import {
 	handOutAttachment,
@@ -962,7 +966,12 @@ export async function runAgentInWorkspace(
 	await primeLaunchCatalog(ctx.db, input);
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);
-	if (continued) return continued;
+	if (continued) {
+		if (isUserArchived(workspace)) {
+			unarchiveLocalWorkspace(ctx, workspace.id, "terminal-create");
+		}
+		return continued;
+	}
 
 	await validateChatLaunchOptions(ctx, input, {
 		workspaceId: input.workspaceId,

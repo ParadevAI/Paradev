@@ -242,6 +242,7 @@ function findExistingWorkspaceByBranch(
 	ctx: HostServiceContext,
 	projectId: string,
 	branch: string,
+	{ unarchive }: { unarchive: boolean },
 ): CloudWorkspace | null {
 	const local = ctx.db.query.workspaces
 		.findFirst({
@@ -269,7 +270,7 @@ function findExistingWorkspaceByBranch(
 	// A user-archived row does satisfy idempotency — its worktree and branch
 	// are intact — but the caller asked to open this branch, so hand it back
 	// live rather than pointing them at an archived workspace.
-	if (isUserArchived(local)) {
+	if (unarchive && isUserArchived(local)) {
 		const restored = unarchiveLocalWorkspace(ctx, local.id, "workspace-create");
 		return toCloudShape(restored ?? local, ctx.organizationId);
 	}
@@ -620,6 +621,7 @@ async function recreateArchivedCheckout(
 		ctx,
 		row.projectId,
 		row.branch,
+		{ unarchive: false },
 	);
 	if (liveOnBranch) {
 		throw new TRPCError({
@@ -851,6 +853,7 @@ export const workspacesRouter = router({
 						ctx,
 						input.projectId,
 						resolvedBranch,
+						{ unarchive: true },
 					);
 					if (existing) {
 						workspaceRow = existing;
@@ -1169,6 +1172,7 @@ export const workspacesRouter = router({
 					ctx,
 					input.projectId,
 					resolvedBranch,
+					{ unarchive: true },
 				);
 				if (existing) {
 					workspaceRow = existing;

@@ -237,9 +237,14 @@ async function runWithConcurrency<T>(
 	await Promise.all(workers);
 }
 
-/** Re-read one workspace's state right before a kill: an unarchive that
- * lands mid-pass must win over the plan computed at the start of the pass. */
-function isWorkspaceStillArchived(db: HostDb, workspaceId: string): boolean {
+/** Re-read one workspace's state right before a kill: an unarchive, or an
+ * unarchive and a new archive, that lands mid-pass must win over the plan
+ * computed at the start of the pass. */
+function isWorkspaceStillArchived(
+	db: HostDb,
+	workspaceId: string,
+	plannedArchivedAt: number,
+): boolean {
 	const row = db
 		.select({
 			archivedAt: workspaces.archivedAt,
@@ -248,7 +253,11 @@ function isWorkspaceStillArchived(db: HostDb, workspaceId: string): boolean {
 		.from(workspaces)
 		.where(eq(workspaces.id, workspaceId))
 		.get();
-	return row !== undefined && isUserArchived(row);
+	return (
+		row !== undefined &&
+		isUserArchived(row) &&
+		row.archivedAt === plannedArchivedAt
+	);
 }
 
 /** User-archived workspaces whose sessions are this sweep's to suspend. A
@@ -505,10 +514,11 @@ async function reapOrphanedSessions(
 	// a failure here must not fail the reap.
 	let suspended = 0;
 	try {
+		const archivedWorkspaces = loadArchivedWorkspaces(db);
 		const plan = planArchivedSuspends({
 			liveSessions,
 			rowById,
-			archivedWorkspaces: loadArchivedWorkspaces(db),
+			archivedWorkspaces,
 			now: Date.now(),
 		});
 		// A bulk archive can hand one tick dozens of suspends, each a daemon
@@ -522,9 +532,11 @@ async function reapOrphanedSessions(
 				// unarchived and reopened the workspace. Skip anything that is no
 				// longer archived or that a renderer is attached to right now.
 				const workspaceId = rowById.get(terminalId)?.originWorkspaceId;
-				if (!workspaceId) return;
+				const plannedArchivedAt =
+					workspaceId && archivedWorkspaces.get(workspaceId);
+				if (!workspaceId || !plannedArchivedAt) return;
 				const stillWanted = () =>
-					isWorkspaceStillArchived(db, workspaceId) &&
+					isWorkspaceStillArchived(db, workspaceId, plannedArchivedAt) &&
 					!isTerminalSessionAttached(terminalId);
 				if (!stillWanted()) return;
 				try {

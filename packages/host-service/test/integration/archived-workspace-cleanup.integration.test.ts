@@ -24,10 +24,9 @@ describe("selectExpiredArchivedWorkspaces", () => {
 	});
 
 	test("picks rows archived at least the retention ago", () => {
-		expect(selectExpiredArchivedWorkspaces(rows, 30, NOW)).toEqual([
-			"old",
-			"edge",
-		]);
+		expect(
+			selectExpiredArchivedWorkspaces(rows, 30, NOW).map((row) => row.id),
+		).toEqual(["old", "edge"]);
 	});
 });
 
@@ -70,7 +69,11 @@ describe("runArchivedWorkspaceCleanup", () => {
 				isSafeToDelete: async (_ctx, id) => !unsaved.includes(id),
 				destroy: async (_ctx, input) => {
 					destroyed.push(input.workspaceId);
-					expect(input).toMatchObject({ force: false, deleteBranch: false });
+					expect(input).toMatchObject({
+						force: false,
+						deleteBranch: false,
+						keepUnsavedWork: true,
+					});
 					return undefined as never;
 				},
 			},

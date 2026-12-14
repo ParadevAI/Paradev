@@ -16,8 +16,8 @@ export type UnarchiveWorkspaceSource =
 export interface UnarchiveWorkspaceInput {
 	workspaceId: string;
 	source: UnarchiveWorkspaceSource;
-	/** Navigate to the workspace once restored. */
-	open?: boolean;
+	/** Asked once the host has restored the workspace: navigate to it? */
+	shouldOpen?: () => boolean;
 }
 
 /** Resolves true once the host has restored the workspace. */
@@ -33,7 +33,7 @@ export function useUnarchiveWorkspace(): (
 	findWorkspaceRef.current = findWorkspace;
 
 	return useCallback(
-		async ({ workspaceId, source, open = false }: UnarchiveWorkspaceInput) => {
+		async ({ workspaceId, source, shouldOpen }: UnarchiveWorkspaceInput) => {
 			const row = findWorkspaceRef.current(workspaceId);
 			if (!row) return false;
 			const name = row.name || row.branch;
@@ -66,7 +66,7 @@ export function useUnarchiveWorkspace(): (
 				);
 				return false;
 			}
-			if (open) {
+			if (shouldOpen?.()) {
 				void navigateToWorkspace(workspaceId, navigate);
 			} else if (source === "workspaces-page") {
 				// Undo just puts the row back where it was; the deep-link state

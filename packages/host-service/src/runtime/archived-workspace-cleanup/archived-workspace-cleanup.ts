@@ -4,22 +4,27 @@ import { destroyWorkspace } from "../../trpc/router/workspace-cleanup";
 import { cleanupGitOps } from "../../trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../../trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import type { HostServiceContext } from "../../types";
-import { isUserArchived, userArchived } from "../../workspaces/archive-state";
-import { getLocalWorkspace } from "../../workspaces/local-workspace-store";
+import { userArchived } from "../../workspaces/archive-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+
+interface ArchivedRow {
+	id: string;
+	archivedAt: number;
+}
 
 export function selectExpiredArchivedWorkspaces(
 	rows: { id: string; archivedAt: number | null }[],
 	retentionDays: number | null,
 	now: number,
-): string[] {
+): ArchivedRow[] {
 	if (retentionDays === null) return [];
 	const cutoff = now - retentionDays * DAY_MS;
-	return rows
-		.filter((row) => row.archivedAt !== null && row.archivedAt <= cutoff)
-		.map((row) => row.id);
+	return rows.filter(
+		(row): row is ArchivedRow =>
+			row.archivedAt !== null && row.archivedAt <= cutoff,
+	);
 }
 
 /** False when deleting could lose work, or when the git state is unknown. */
@@ -38,7 +43,7 @@ export async function hasNoUnsavedWork(
 		const state = await cleanupGitOps.readWorktreeState({
 			worktreePath: local.worktreePath,
 			gitEnv,
-			ignoreInitialCommit: local.type === "session",
+			failOnUnknownCommits: true,
 		});
 		return !state.hasChanges && !state.hasUnpushedCommits;
 	} catch {
@@ -81,20 +86,20 @@ export async function runArchivedWorkspaceCleanup(
 			.where(and(userArchived, isNull(projects.deletedAt)))
 			.all();
 		let deleted = 0;
-		for (const id of selectExpiredArchivedWorkspaces(
+		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
 			rows,
 			retentionDays,
 			now,
 		)) {
 			if (!(await isSafeToDelete(ctx, id))) continue;
-			const row = getLocalWorkspace(ctx.db, id);
-			if (!row || !isUserArchived(row)) continue;
 			try {
 				await destroy(ctx, {
 					workspaceId: id,
 					deleteBranch: false,
 					force: false,
 					teardownMode: "best-effort",
+					expectedArchivedAt: archivedAt,
+					keepUnsavedWork: true,
 				});
 				deleted++;
 			} catch (err) {

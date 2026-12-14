@@ -233,8 +233,8 @@ describe("workspaces.createSession + delete integration", () => {
 		expect(withWork?.hasUnpushedCommits).toBe(true);
 	});
 
-	test("archive auto-cleanup keeps a session with local commits", async () => {
-		const empty = await createSession({ name: "empty" });
+	test("archive auto-cleanup keeps sessions whose commits are on no remote", async () => {
+		await createSession({ name: "empty" });
 		const withWork = await createSession({ name: "with work" });
 		const workPath =
 			host?.db
@@ -244,7 +244,7 @@ describe("workspaces.createSession + delete integration", () => {
 				.get()?.worktreePath ?? "";
 		writeFileSync(join(workPath, "work.txt"), "real work");
 		execSync(
-			'git add . && git -c user.name="Test Runner" -c user.email="test@superset.sh" commit -m work',
+			'git add . && git -c user.name="Test Runner" -c user.email="test@superset.sh" commit --amend --no-edit',
 			{ cwd: workPath },
 		);
 		host?.db
@@ -268,7 +268,7 @@ describe("workspaces.createSession + delete integration", () => {
 				},
 			},
 		);
-		expect(destroyed).toEqual([empty.workspace.id]);
+		expect(destroyed).toEqual([]);
 	});
 
 	test("corrupt worktreePath outside the sessions root is never rm'd", async () => {

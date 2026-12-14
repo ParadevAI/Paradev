@@ -17,6 +17,9 @@ import { SettingsRow } from "../../../../../components/SettingsRow";
 const NEVER = "never";
 const RETENTION_DAYS = [7, 14, 30, 90] as const;
 
+const retentionQueryKey = (hostUrl: string | null) =>
+	["host-archived-workspace-cleanup", hostUrl] as const;
+
 interface ArchivedWorkspaceCleanupRowProps {
 	hostUrl: string | null;
 	isHostOnline: boolean;
@@ -30,10 +33,8 @@ export function ArchivedWorkspaceCleanupRow({
 }: ArchivedWorkspaceCleanupRowProps) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
-	const queryKey = ["host-archived-workspace-cleanup", hostUrl] as const;
-
 	const query = useQuery({
-		queryKey,
+		queryKey: retentionQueryKey(hostUrl),
 		enabled: !!hostUrl && isHostOnline,
 		retry: (count, error) => !isMissingProcedureError(error) && count < 2,
 		queryFn: () => {
@@ -44,14 +45,20 @@ export function ArchivedWorkspaceCleanupRow({
 		},
 	});
 	const mutation = useMutation({
-		mutationFn: (retentionDays: number | null) => {
-			if (!hostUrl) throw new Error("Host service unavailable");
-			return getHostServiceClientByUrl(
-				hostUrl,
-			).settings.archivedWorkspaceCleanup.set.mutate({ retentionDays });
-		},
-		onSuccess: (_data, retentionDays) => {
-			queryClient.setQueryData(queryKey, { retentionDays });
+		mutationFn: ({
+			targetHostUrl,
+			retentionDays,
+		}: {
+			targetHostUrl: string;
+			retentionDays: number | null;
+		}) =>
+			getHostServiceClientByUrl(
+				targetHostUrl,
+			).settings.archivedWorkspaceCleanup.set.mutate({ retentionDays }),
+		onSuccess: (_data, { targetHostUrl, retentionDays }) => {
+			queryClient.setQueryData(retentionQueryKey(targetHostUrl), {
+				retentionDays,
+			});
 		},
 		onError: (error) => toast.error(errorMessage(error)),
 	});
@@ -79,9 +86,13 @@ export function ArchivedWorkspaceCleanupRow({
 				disabled={
 					!hostUrl || !isHostOnline || !query.data || mutation.isPending
 				}
-				onValueChange={(value) =>
-					mutation.mutate(value === NEVER ? null : Number(value))
-				}
+				onValueChange={(value) => {
+					if (!hostUrl) return;
+					mutation.mutate({
+						targetHostUrl: hostUrl,
+						retentionDays: value === NEVER ? null : Number(value),
+					});
+				}}
 			>
 				<SelectTrigger className="w-[180px]">
 					<SelectValue />

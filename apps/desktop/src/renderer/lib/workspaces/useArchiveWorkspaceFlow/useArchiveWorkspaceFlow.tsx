@@ -180,8 +180,8 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 				});
 			}
 			// Hosts older than archive can still delete.
-			const [onlyNeedsUpdate, ...moreNeedUpdate] = needHostUpdate;
-			if (onlyNeedsUpdate && moreNeedUpdate.length === 0) {
+			const [onlyNeedsUpdate] = needHostUpdate;
+			if (onlyNeedsUpdate && targets.length === 1) {
 				useDeleteWorkspaceIntent.getState().request({
 					workspaceId: onlyNeedsUpdate.id,
 					workspaceName: onlyNeedsUpdate.name || onlyNeedsUpdate.branch,
@@ -203,7 +203,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 					void unarchiveWorkspace({
 						workspaceId,
 						source: "undo-toast",
-						open:
+						shouldOpen: () =>
 							workspaceId === activeWorkspaceId && isStillWhereArchiveLeftUs(),
 					});
 				}
