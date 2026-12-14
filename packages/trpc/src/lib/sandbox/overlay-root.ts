@@ -1,18 +1,20 @@
-import * as Sentry from "@sentry/core";
 import { sandboxAgentToolsDrive } from "@superset/shared/sandbox/contract";
 import { currentBundleSha } from "../../router/environment/current-bundle";
 import { findDrive } from "./vercel";
 
-const DRIVE_LOOKUP_TIMEOUT_MS = 3_000;
+const DRIVE_LOOKUP_TIMEOUT_MS = 30_000;
+
+export type RegionDrives = { found: boolean } | { lookupFailed: string };
 
 /**
  * A region has drives once the release published its agents drive for today's
  * bundle; template and workspace drives are made in the environment's region.
+ * A lookup that fails or times out is reported as such, never as no drive.
  */
-export async function regionHasDrives(
+export async function regionDrives(
 	region: string,
 	timeoutMs = DRIVE_LOOKUP_TIMEOUT_MS,
-): Promise<boolean> {
+): Promise<RegionDrives> {
 	const signal = AbortSignal.timeout(timeoutMs);
 	const timedOut = new Promise<never>((_, reject) =>
 		signal.addEventListener("abort", () => reject(signal.reason), {
@@ -26,9 +28,10 @@ export async function regionHasDrives(
 			),
 			timedOut,
 		]);
-		return Boolean(drive);
+		return { found: Boolean(drive) };
 	} catch (error) {
-		Sentry.captureException(error, { tags: { region } });
-		return false;
+		return {
+			lookupFailed: error instanceof Error ? error.message : String(error),
+		};
 	}
 }

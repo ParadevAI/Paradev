@@ -1,9 +1,12 @@
+import type { RegionDrives } from "../../src/lib/sandbox/overlay-root";
+import { regionDrivesRefusal } from "./action";
+
 export interface WorkspaceActionInput {
 	status: string;
 	failureReason: string | null;
 	version: number;
 	region: string;
-	regionHasDrives: boolean;
+	regionDrives: RegionDrives;
 	box: (SavedBox & { asleepMs: number }) | null;
 	minAsleepMs?: number;
 }
@@ -47,6 +50,7 @@ export function savedBoxProblem(box: SavedBox | null): string | null {
 export function decideWorkspaceAction(input: WorkspaceActionInput) {
 	const { box, minAsleepMs = parseMinAsleep() } = input;
 	const problem = savedBoxProblem(box);
+	const noDrives = regionDrivesRefusal(input.region, input.regionDrives);
 	const wakeableFailed =
 		input.status === "failed" &&
 		input.failureReason === "sandbox_gone" &&
@@ -58,11 +62,7 @@ export function decideWorkspaceAction(input: WorkspaceActionInput) {
 			"REFUSE",
 			`${input.status}, not asleep`,
 		],
-		[
-			!input.regionHasDrives,
-			"REFUSE",
-			`${input.region} has no agents drive for today's bundle`,
-		],
+		[noDrives !== null, "REFUSE", noDrives ?? ""],
 		[problem !== null, "REFUSE", problem ?? ""],
 		[
 			(box?.asleepMs ?? 0) < minAsleepMs,

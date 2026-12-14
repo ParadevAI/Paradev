@@ -1,12 +1,10 @@
 import { expect, test } from "bun:test";
-import * as Sentry from "@sentry/core";
 import { stub } from "../../../test/stub";
 import * as currentBundle from "../../router/environment/current-bundle";
-import { regionHasDrives } from "./overlay-root";
+import { regionDrives } from "./overlay-root";
 import * as vercel from "./vercel";
 
 let lookup: "answers" | "fails" | "hangs" = "answers";
-const captured: unknown[] = [];
 const agentsDrives = new Set(["agent-tools-iad1-cccccccccccc"]);
 stub(currentBundle, { currentBundleSha: async () => "c".repeat(64) });
 stub(vercel, {
@@ -16,35 +14,25 @@ stub(vercel, {
 		return agentsDrives.has(name) ? { name } : null;
 	},
 });
-stub(Sentry, {
-	captureException: (error: unknown) => {
-		captured.push(error);
-		return "";
-	},
-});
 
 test("a region has drives only when today's agents drive is there", async () => {
-	expect(await regionHasDrives("iad1")).toBe(true);
-	expect(await regionHasDrives("hnd1")).toBe(false);
+	expect(await regionDrives("iad1")).toEqual({ found: true });
+	expect(await regionDrives("hnd1")).toEqual({ found: false });
 });
 
-test("a failed agents drive lookup reports the error and answers no", async () => {
+test("a failed agents drive lookup says why, not that the drive is missing", async () => {
 	lookup = "fails";
-	captured.length = 0;
 	try {
-		expect(await regionHasDrives("iad1")).toBe(false);
-		expect(captured).toHaveLength(1);
+		expect(await regionDrives("iad1")).toEqual({ lookupFailed: "Vercel 503" });
 	} finally {
 		lookup = "answers";
 	}
 });
 
-test("an agents drive lookup that hangs past its timeout answers no", async () => {
+test("an agents drive lookup that hangs past its timeout fails", async () => {
 	lookup = "hangs";
-	captured.length = 0;
 	try {
-		expect(await regionHasDrives("iad1", 5)).toBe(false);
-		expect(captured).toHaveLength(1);
+		expect(await regionDrives("iad1", 5)).toHaveProperty("lookupFailed");
 	} finally {
 		lookup = "answers";
 	}
