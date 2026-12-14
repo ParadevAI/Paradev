@@ -26,3 +26,22 @@ test("a remembered level id opens on its level until an effort is picked", () =>
 	expect(resolve({}).effort?.id).toBe("xhigh");
 	expect(resolve({ "cursor-agent": "medium" }).effort?.id).toBe("medium");
 });
+
+test("a saved Persistent pick launches only on terminal hosts that report it", () => {
+	const astra = { id: "gpt-6.3-astra", label: "GPT-6.3 Astra" };
+	const resolve = (model: CatalogModel) =>
+		resolveAgentLaunchPreferences(
+			"codex",
+			{ codex: astra.id },
+			{ codex: "persistent" },
+			[model],
+			true,
+		);
+	const olderHost = resolve(astra);
+	expect(olderHost.efforts.at(-1)?.id).toBe("ultra");
+	expect(olderHost.effort).toBeNull();
+	const persistent = { id: "persistent", label: "Persistent" };
+	expect(resolve({ ...astra, efforts: [persistent] }).effort).toEqual(
+		persistent,
+	);
+});

@@ -43,7 +43,24 @@ describe("defaultModelEfforts", () => {
 		).toBeUndefined();
 	});
 
-	test("leaves agents with a bundled effort ladder alone", () => {
+	test("uses Codex's reported levels only for the model that reported them", () => {
+		const defaultModel = { id: "gpt-6.3-astra", label: "GPT-6.3 Astra" };
+		const defaultEfforts = [{ id: "persistent", label: "Persistent" }];
+		const codex = {
+			...opencode,
+			presetId: "codex",
+			catalog: { defaultModel, defaultEfforts },
+		};
+		expect(defaultModelEfforts(codex)).toEqual(defaultEfforts);
+		expect(
+			defaultModelEfforts({ ...codex, launchModel: defaultModel.id }),
+		).toEqual(defaultEfforts);
+		expect(
+			defaultModelEfforts({ ...codex, launchModel: "gpt-6.2-astra" }),
+		).toBeUndefined();
+	});
+
+	test("leaves Claude's bundled effort ladder alone", () => {
 		expect(
 			defaultModelEfforts({ ...opencode, presetId: "claude" }),
 		).toBeUndefined();

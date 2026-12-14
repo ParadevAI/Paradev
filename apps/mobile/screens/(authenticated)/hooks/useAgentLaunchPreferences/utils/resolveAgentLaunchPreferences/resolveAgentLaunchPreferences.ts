@@ -4,8 +4,8 @@ import {
 	type CatalogModel,
 	filterModelCatalog,
 	findModelLevel,
-	getAgentEfforts,
 	getAgentModelSupport,
+	getAgentPickerEfforts,
 } from "@superset/shared/agent-models";
 
 export interface AgentLaunchPreferences {
@@ -35,6 +35,7 @@ export function resolveAgentLaunchPreferences(
 	effortByAgent: Record<string, string>,
 	discoveredModels?: CatalogModel[],
 	settled = false,
+	surface: "chat" | "terminal" = "terminal",
 ): AgentLaunchPreferences {
 	if (!presetId) return NO_PREFERENCES;
 	const models = discoveredModels
@@ -56,14 +57,12 @@ export function resolveAgentLaunchPreferences(
 	const catalogEfforts = discoveredModels?.find(
 		(entry) => entry.id === model?.id,
 	)?.efforts;
-	const efforts = catalogEfforts?.length
-		? catalogEfforts
-		: model &&
-				!getAgentModelSupport(presetId)?.models.some(
-					(entry) => entry.id === model.id,
-				)
-			? []
-			: getAgentEfforts(presetId, model?.id);
+	const efforts = getAgentPickerEfforts({
+		presetId,
+		model: model?.id,
+		reported: catalogEfforts,
+		remoteTerminal: surface === "terminal",
+	});
 	const effort =
 		efforts.find((option) => option.id === effortByAgent[presetId]) ??
 		efforts.find((option) => option.id === level?.effort.id) ??
