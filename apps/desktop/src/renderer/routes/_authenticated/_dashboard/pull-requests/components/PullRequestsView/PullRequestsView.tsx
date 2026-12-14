@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useDebouncedSearchNavigation } from "renderer/routes/_authenticated/_dashboard/hooks/useDebouncedSearchNavigation";
-import { useProjectQueryTargets } from "renderer/routes/_authenticated/_dashboard/hooks/useProjectQueryTargets";
 import { normalizeGithubLogins } from "renderer/routes/_authenticated/_dashboard/pull-requests/utils/normalizeGithubLogins";
 import {
 	normalizePullRequestReviewFilter,
@@ -13,8 +12,8 @@ import {
 } from "../../stores/pullRequestsFilterStore";
 import { PullRequestsContent } from "./components/PullRequestsContent";
 import { PullRequestsTopBar } from "./components/PullRequestsTopBar";
+import { usePullRequestProjects } from "./hooks/usePullRequestProjects";
 import { usePullRequestsList } from "./hooks/usePullRequestsList";
-import { getRepositoryScope } from "./utils/getRepositoryScope";
 
 interface PullRequestsViewProps {
 	initialSearch?: string;
@@ -106,22 +105,16 @@ export function PullRequestsView({
 		[navigate, selectedPrNumber, selectedPrProjectId, selectedPrRepo],
 	);
 	const {
-		isReady: areProjectsReady,
+		areProjectsReady,
 		canPruneFilters,
-		projects: hostProjects,
-		targets: repositoryTargets,
-	} = useProjectQueryTargets(projectFilters);
-	const { organizations, projectIds, availableOrgs } = useMemo(
-		() => getRepositoryScope(hostProjects, orgFilter),
-		[hostProjects, orgFilter],
-	);
-	const projectTargets = useMemo(
-		() =>
-			orgFilter
-				? repositoryTargets.filter((target) => projectIds.has(target.projectId))
-				: repositoryTargets,
-		[repositoryTargets, projectIds, orgFilter],
-	);
+		hostProjects,
+		projectTargets,
+		projectIds,
+		availableOrgs,
+		organizations,
+		repoSlugByProjectId,
+		refreshRepositories,
+	} = usePullRequestProjects(projectFilters, orgFilter);
 
 	// Sync only from the URL: depending on storedSearch would snap the input
 	// back to the stale URL value on every keystroke until the debounced
@@ -210,19 +203,6 @@ export function PullRequestsView({
 	useEffect(() => {
 		storeSetMergedOnly(mergedOnly);
 	}, [mergedOnly, storeSetMergedOnly]);
-
-	const repoSlugByProjectId = useMemo(
-		() =>
-			new Map(
-				hostProjects.map((project) => [
-					project.projectKey,
-					project.repoOwner && project.repoName
-						? `${project.repoOwner}/${project.repoName}`
-						: project.name,
-				]),
-			),
-		[hostProjects],
-	);
 
 	useEffect(() => {
 		if (!canPruneFilters) return;
@@ -380,7 +360,14 @@ export function PullRequestsView({
 				onStateFilterChange={handleStateFilterChange}
 				resultCount={resultCount}
 				isRefreshing={list.isFetching}
-				onRefresh={canRefresh ? () => void list.refetch() : undefined}
+				onRefresh={
+					canRefresh
+						? () => {
+								void refreshRepositories();
+								void list.refetch();
+							}
+						: undefined
+				}
 			/>
 			<div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
 				<PullRequestsContent
