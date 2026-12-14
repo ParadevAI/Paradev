@@ -303,7 +303,7 @@ function sessionRunTerminalStarter(
 export function closeOnSuccess(command: string, shellPath: string): string {
 	return basename(shellPath) === "fish"
 		? `begin\n${command}\nend; and exit`
-		: `{ ${command}\n} && exit`;
+		: `( ${command}\n); [ $? -eq 0 ] && exit`;
 }
 
 /** Until the boot runner calls the start hook, which a failed checkout skips. */

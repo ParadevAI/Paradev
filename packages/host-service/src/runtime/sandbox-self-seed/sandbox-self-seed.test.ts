@@ -435,6 +435,12 @@ describe("closeOnSuccess", () => {
 				"still-open",
 			);
 		});
+
+		test(`${shell}: set -e in the start script still stops at a failure`, () => {
+			const output = shellAfter(shell, "set -e\nfalse\necho ran-on");
+			expect(output).not.toContain("ran-on");
+			expect(output).toContain("still-open");
+		});
 	}
 
 	test("fish gets its own grouping", () => {
