@@ -29,7 +29,7 @@ const apiOrigin = process.env.NEXT_PUBLIC_API_URL
 		: null;
 
 // Third parties this site actually loads (probed against production):
-// - Google Ads gtag + Reddit pixel, injected in [lang]/layout.tsx
+// - Google Ads and GA4 share the Google tag. AdTrackers also loads the Reddit pixel.
 // - Paradev external tracking script + LeadConnector event endpoint
 // - Cloudflare Web Analytics, injected at the edge by the Cloudflare proxy
 // - Work at a Startup job board (+ its hCaptcha) on /careers
@@ -55,6 +55,8 @@ const contentSecurityPolicy = [
 		"https://us.posthog.com",
 		"https://cloudflareinsights.com",
 		"https://www.google.com",
+		"https://www.googletagmanager.com",
+		"https://*.google-analytics.com",
 		"https://www.googleadservices.com",
 		"https://googleads.g.doubleclick.net",
 		"https://ad.doubleclick.net",

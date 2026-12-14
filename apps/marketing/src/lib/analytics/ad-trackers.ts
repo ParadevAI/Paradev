@@ -3,15 +3,18 @@ import { REDDIT_PIXEL_ID } from "@/lib/constants";
 import { canTrack, markTrackerLoaded } from "./consent";
 
 const GOOGLE_ADS_ID = "AW-18209336001";
+const GA4_MEASUREMENT_ID = "G-MTN3J5D3K6";
+const AD_TRACKERS_LOADED = Symbol.for("paradev.adTrackersLoaded");
 
 type RedditPixel = ((...args: unknown[]) => void) & {
 	callQueue: unknown[];
 	sendEvent?: (...args: unknown[]) => void;
 };
 
-type AdWindow = Window & { dataLayer?: unknown[] };
-
-let loaded = false;
+type AdWindow = Window & {
+	dataLayer?: unknown[];
+	[AD_TRACKERS_LOADED]?: true;
+};
 
 function appendScript(src: string): void {
 	const script = document.createElement("script");
@@ -21,10 +24,10 @@ function appendScript(src: string): void {
 }
 
 function loadAdTrackers(): void {
-	if (loaded || !canTrack()) return;
-	loaded = true;
-	markTrackerLoaded();
 	const adWindow = window as AdWindow;
+	if (adWindow[AD_TRACKERS_LOADED] || !canTrack()) return;
+	adWindow[AD_TRACKERS_LOADED] = true;
+	markTrackerLoaded();
 
 	adWindow.dataLayer = adWindow.dataLayer ?? [];
 	adWindow.gtag = function gtag() {
@@ -33,6 +36,13 @@ function loadAdTrackers(): void {
 	};
 	adWindow.gtag("js", new Date());
 	adWindow.gtag("config", GOOGLE_ADS_ID);
+	// This stream tracks history changes, so routes need no manual page_view.
+	if (window.location.origin === "https://paradev.com") {
+		adWindow.gtag("config", GA4_MEASUREMENT_ID, {
+			allow_google_signals: false,
+			allow_ad_personalization_signals: false,
+		});
+	}
 	appendScript(`https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ADS_ID}`);
 
 	if (!adWindow.rdt) {
@@ -52,7 +62,7 @@ function loadAdTrackers(): void {
 }
 
 /**
- * Loads Google Ads and the Reddit pixel once the page is idle after load,
+ * Loads the Google tag and the Reddit pixel once the page is idle after load,
  * like next/script lazyOnload. Consent is checked again when the load runs.
  * Returns a function that cancels a load that has not run yet.
  */
