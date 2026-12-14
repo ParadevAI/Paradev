@@ -175,6 +175,7 @@ import {
 	runningLaunch,
 	startOutlived,
 } from "../utils/chatStarts";
+import { hostJustStarted } from "../utils/hostJustStarted";
 import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
@@ -387,11 +388,24 @@ export function WorkspaceScreen() {
 		picked: pickedTerminalId ?? params.tab ?? null,
 	});
 	const launching = stage === "starting" || stage === "unreachable";
+	const hostUrl = host
+		? hostServiceUrl(host.organizationId, host.machineId)
+		: null;
+	const hostCompatibility = useHostCompatibility(hostUrl);
+	const hostVersion = hostCompatibility.hostVersion;
 	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
 	const [wakesLanded, setWakesLanded] = useState(0);
 	const [wakeSettling, setWakeSettling] = useState(false);
 	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
-	if (wakeStarts({ wakingFromIdle, wakeSettling })) {
+	// The workspace status can say awake while the box slept, or after another
+	// client woke it; a host that just started is the box that woke.
+	const [settledHostStart, setSettledHostStart] = useState<number | null>(null);
+	const hostRestarted =
+		cloud !== null &&
+		hostCompatibility.startedAt !== settledHostStart &&
+		hostJustStarted(hostCompatibility.startedAt, Date.now(), WAKE_SETTLE_MS);
+	if (hostRestarted) setSettledHostStart(hostCompatibility.startedAt);
+	if (wakeStarts({ wakingFromIdle, wakeSettling }) || hostRestarted) {
 		setWakeSettling(true);
 		dispatchRestart({ type: "wake" });
 	}
@@ -657,11 +671,6 @@ export function WorkspaceScreen() {
 		router.back();
 	}, [pendingCreate, clearPendingCreate, router]);
 
-	const hostUrl = host
-		? hostServiceUrl(host.organizationId, host.machineId)
-		: null;
-	const hostCompatibility = useHostCompatibility(hostUrl);
-	const hostVersion = hostCompatibility.hostVersion;
 	const agentConfigs = useHostAgentConfigs({
 		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
@@ -1839,13 +1848,14 @@ export function WorkspaceScreen() {
 		if (wakeLanded(lastWakeState.current, wakeState)) {
 			setWakesLanded((count) => count + 1);
 			invalidateTerminals();
+			void queryClient.invalidateQueries({ queryKey: ["host-info", hostUrl] });
 			void queryClient.invalidateQueries({
 				queryKey: ["host-service", "workspaces", "list"],
 			});
 			terminalRef.current?.retry();
 		}
 		lastWakeState.current = wakeState;
-	}, [wakeState, invalidateTerminals, queryClient]);
+	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		(failedCreate !== null ||
