@@ -476,14 +476,16 @@ export function WorkspaceScreen() {
 		dispatchRestart({ type: "listed", id: restartedShell });
 	const restartingShell =
 		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
+	const [storedChatOf, setStoredChatOf] = useState<Record<string, string>>({});
 	const storedChats = useMemo(
 		() =>
 			knownChats({
 				storedChats: apiChats,
 				rememberedTerminalId,
 				rememberedKind,
+				replacements: storedChatOf,
 			}),
-		[apiChats, rememberedTerminalId, rememberedKind],
+		[apiChats, rememberedTerminalId, rememberedKind, storedChatOf],
 	);
 	const activeTerminalId = useMemo(
 		() =>
@@ -1131,7 +1133,6 @@ export function WorkspaceScreen() {
 			usePendingPromptsStore.getState().clear(activeTerminalId);
 		}
 	}, [activeTerminalId]);
-	const [storedChatOf, setStoredChatOf] = useState<Record<string, string>>({});
 	const chatKey = activeTerminalId
 		? (storedChatOf[activeTerminalId] ?? activeTerminalId)
 		: null;
@@ -1309,9 +1310,12 @@ export function WorkspaceScreen() {
 	const replacement = activeTerminalId
 		? replacementOf(storedChatOf, activeTerminalId)
 		: null;
+	// Once per replacement: openSession changes with every host rebuild.
+	const openSessionRef = useRef(openSession);
+	openSessionRef.current = openSession;
 	useEffect(() => {
-		if (replacement) openSession(replacement);
-	}, [replacement, openSession]);
+		if (activeTerminalId && replacement) openSessionRef.current(replacement);
+	}, [activeTerminalId, replacement]);
 	const resumingChatRef = useRef<string | null>(null);
 	const resumedLive =
 		liveness.check?.live === true &&
