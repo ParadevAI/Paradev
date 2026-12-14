@@ -194,15 +194,11 @@ import {
 } from "./components/WorkspaceHeaderToolbar";
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useChatLiveness } from "./hooks/useChatLiveness";
+import { type ResumeChat, useChatResume } from "./hooks/useChatResume";
 import { useReplacementHold } from "./hooks/useReplacementHold";
 import { useWaitingChat } from "./hooks/useWaitingChat";
 import { boxAnswers } from "./utils/boxAnswers";
-import {
-	chatResume,
-	resumeDelayMs,
-	resumeWanted,
-	stoppedOnBox,
-} from "./utils/chatResume";
+import { chatResume, resumeWanted, stoppedOnBox } from "./utils/chatResume";
 import { chatToCheck } from "./utils/chatToCheck";
 import { connectionShown } from "./utils/connectionShown";
 import { freshChatStuck } from "./utils/freshChatStuck";
@@ -1318,52 +1314,27 @@ export function WorkspaceScreen() {
 	useEffect(() => {
 		if (activeTerminalId && replacement) openSessionRef.current(replacement);
 	}, [activeTerminalId, replacement]);
-	const resumingChatRef = useRef<string | null>(null);
-	// The resumed chat keeps its id, so its liveness key does not change.
-	const recheckLivenessRef = useRef(liveness.recheck);
-	recheckLivenessRef.current = liveness.recheck;
-	const resumedLive =
-		liveness.check?.live === true &&
-		resumingChatRef.current === activeTerminalId;
-	useEffect(() => {
-		if (resumedLive) resumingChatRef.current = null;
-	}, [resumedLive]);
-	useEffect(() => {
-		if (resume !== "resuming" || !activeTerminalId || !hostUrl || !id) return;
-		if (!resumeHarness || !resumeHarnessSessionId) return;
-		if (resumingChatRef.current === activeTerminalId) return;
-		const sessionId = activeTerminalId;
-		const timer = setTimeout(() => {
-			resumingChatRef.current = sessionId;
-			resumeReplaced(
-				{
-					sessionId,
-					harness: resumeHarness,
-					harnessSessionId: resumeHarnessSessionId,
-				},
-				randomUUID(),
-			)
-				.then(() => recheckLivenessRef.current())
-				.catch((error: unknown) => {
-					resumingChatRef.current = null;
-					setResumeFailures({
-						sessionId,
-						count: failedResumes + 1,
-						error: errorCopy(error),
-					});
-				});
-		}, resumeDelayMs(failedResumes));
-		return () => clearTimeout(timer);
-	}, [
+	const resumeChat = useCallback(
+		(chat: ResumeChat) => resumeReplaced(chat, randomUUID()),
+		[resumeReplaced],
+	);
+	const { retry: retryResumeChat } = useChatResume({
 		resume,
-		activeTerminalId,
-		resumeHarness,
-		resumeHarnessSessionId,
-		failedResumes,
-		hostUrl,
-		id,
-		resumeReplaced,
-	]);
+		sessionId: activeTerminalId,
+		harness: resumeHarness,
+		harnessSessionId: resumeHarnessSessionId,
+		ready: hostUrl !== null && !!id,
+		failures: failedResumes,
+		live: liveness.check?.live === true,
+		recheck: liveness.recheck,
+		resumeChat,
+		onFailed: (sessionId, error) =>
+			setResumeFailures((current) => ({
+				sessionId,
+				count: (current?.sessionId === sessionId ? current.count : 0) + 1,
+				error: errorCopy(error),
+			})),
+	});
 	const resumeAgentConfigId =
 		liveness.check?.session?.agentConfigId ?? undefined;
 	const startFresh = useCallback(() => {
@@ -1409,9 +1380,9 @@ export function WorkspaceScreen() {
 		unreachable: sandboxUnreachable,
 	});
 	const retryResume = useCallback(() => {
-		resumingChatRef.current = null;
+		retryResumeChat();
 		setResumeFailures(null);
-	}, []);
+	}, [retryResumeChat]);
 	useEffect(() => {
 		if (unlisted === "open" && liveness.check?.live) invalidateTerminals();
 	}, [unlisted, liveness.check?.live, invalidateTerminals]);
