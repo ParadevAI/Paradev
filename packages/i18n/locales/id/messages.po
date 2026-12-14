@@ -406,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · perkiraan tarif API dari log sesi lokal"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} terpakai"
 
@@ -21589,6 +21589,9 @@ msgstr "Run itu terlewat dan tidak diulang. Gunakan Jalankan sekarang untuk memu
 msgid "The 2026 bet"
 msgstr "Taruhan 2026"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Akun telah mencapai batas penggunaan atau pengeluaran, jadi permintaan ini dihentikan. Tunggu hingga batas direset, minta penyedia atau admin Anda untuk menaikkannya, atau beralih ke akun lain."
+
 msgid "the active organization"
 msgstr "organisasi aktif"
 
@@ -24983,9 +24986,6 @@ msgstr "Tautan GitHub Anda berasal dari akun yang Anda gunakan untuk masuk, jadi
 
 msgid "Your last payment failed."
 msgstr "Pembayaran terakhir Anda gagal."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Penyedia model menghentikan permintaan ini karena akun telah mencapai batas penggunaan atau pengeluaran. Tunggu hingga batas direset, naikkan batas di penyedia Anda, atau beralih ke akun lain di Pengaturan penggunaan."
 
 msgid "Your name"
 msgstr "Nama Anda"

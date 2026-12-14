@@ -8,7 +8,7 @@ export type FailureAction =
 	| "change_model"
 	| "sign_in"
 	| "agent_settings"
-	| "usage_settings"
+	| "switch_account"
 	| "new_chat";
 
 export const FAILURE_TITLES: Record<TurnFailureKind, MessageDescriptor> = {
@@ -39,7 +39,7 @@ export const FAILURE_ACTIONS: Record<
 	model_unavailable: ["change_model", "continue"],
 	context_too_long: ["new_chat", "continue"],
 	refused: ["continue", "change_model"],
-	usage_limit: ["usage_settings", "change_model", "continue"],
+	usage_limit: ["switch_account", "change_model", "continue"],
 	session_lost: ["new_chat"],
 	host_stopped: ["continue"],
 	unknown: ["continue", "change_model"],

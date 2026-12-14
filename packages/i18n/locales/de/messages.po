@@ -406,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · Schätzung zum API-Preis aus lokalen Sitzungs-Logs"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} genutzt"
 
@@ -21589,6 +21589,9 @@ msgstr "Diese Ausführung fällt aus und wird nicht wiederholt. Starte sie spät
 msgid "The 2026 bet"
 msgstr "Die Wette für 2026"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Das Konto hat sein Nutzungs- oder Ausgabenlimit erreicht, deshalb wurde diese Anfrage gestoppt. Warte, bis das Limit zurückgesetzt wird, bitte deinen Anbieter oder Admin, es zu erhöhen, oder wechsle zu einem anderen Konto."
+
 msgid "the active organization"
 msgstr "die aktive Organisation"
 
@@ -24983,9 +24986,6 @@ msgstr "Dein GitHub-Link stammt aus dem Konto, mit dem du dich angemeldet hast. 
 
 msgid "Your last payment failed."
 msgstr "Deine letzte Zahlung ist fehlgeschlagen."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Dein Modellanbieter hat diese Anfrage gestoppt, weil das Konto sein Nutzungs- oder Ausgabenlimit erreicht hat. Warte, bis das Limit zurückgesetzt wird, erhöhe es bei deinem Anbieter oder wechsle in den Nutzungseinstellungen zu einem anderen Konto."
 
 msgid "Your name"
 msgstr "Dein Name"

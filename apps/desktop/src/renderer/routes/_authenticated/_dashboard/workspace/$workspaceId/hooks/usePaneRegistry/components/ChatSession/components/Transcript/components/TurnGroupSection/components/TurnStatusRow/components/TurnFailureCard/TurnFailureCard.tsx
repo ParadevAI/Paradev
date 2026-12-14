@@ -168,8 +168,8 @@ export function TurnFailureCard({
 							expanded: signingIn,
 							onClick: () => setSigningIn((open) => !open),
 						},
-				usage_settings: {
-					label: <Trans>Usage settings</Trans>,
+				switch_account: {
+					label: <Trans>Switch account</Trans>,
 					disabled: false,
 					onClick: () => void router?.navigate({ to: "/settings/usage" }),
 				},
@@ -199,7 +199,7 @@ export function TurnFailureCard({
 		? (manualSignIn ? MANUAL_SIGN_IN_ACTIONS : FAILURE_ACTIONS[kind]).flatMap(
 				(action) => {
 					const button = buttons[action];
-					if (accountSwitch && action === "usage_settings") return [];
+					if (accountSwitch && action === "switch_account") return [];
 					return button ? [{ action, ...button }] : [];
 				},
 			)
@@ -253,10 +253,9 @@ export function TurnFailureCard({
 				{limit && (
 					<p className="text-muted-foreground leading-5">
 						<Trans>
-							Your model provider stopped this request because the account
-							reached its usage or spend limit. Wait for the limit to reset,
-							raise it with your provider, or switch to another account in Usage
-							settings.
+							The account reached its usage or spend limit, so this request
+							stopped. Wait for the limit to reset, ask your provider or admin
+							to raise it, or switch to another account.
 						</Trans>
 					</p>
 				)}

@@ -406,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · 로컬 세션 로그 기반 API 요금 추정치"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} 사용됨"
 
@@ -21589,6 +21589,9 @@ msgstr "해당 실행은 건너뛰며 재시도하지 않습니다. 나중에 �
 msgid "The 2026 bet"
 msgstr "2026년의 베팅"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "계정이 사용량 또는 지출 한도에 도달하여 이 요청이 중지되었습니다. 한도가 재설정될 때까지 기다리거나, 제공업체 또는 관리자에게 한도를 높여 달라고 요청하거나, 다른 계정으로 전환하세요."
+
 msgid "the active organization"
 msgstr "활성 조직"
 
@@ -24983,9 +24986,6 @@ msgstr "GitHub 링크는 로그인에 사용한 계정에서 가져오므로 확
 
 msgid "Your last payment failed."
 msgstr "최근 결제에 실패했습니다."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "계정이 사용량 또는 지출 한도에 도달하여 모델 제공업체가 이 요청을 중지했습니다. 한도가 재설정될 때까지 기다리거나, 제공업체에서 한도를 높이거나, 사용량 설정에서 다른 계정으로 전환하세요."
 
 msgid "Your name"
 msgstr "이름"

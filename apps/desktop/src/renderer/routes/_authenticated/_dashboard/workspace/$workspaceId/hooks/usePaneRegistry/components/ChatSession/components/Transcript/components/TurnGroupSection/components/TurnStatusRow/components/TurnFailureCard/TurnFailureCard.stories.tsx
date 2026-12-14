@@ -439,7 +439,7 @@ const PERSONAL_ROUTER_ACCOUNT: RouterAccount = {
 	createdAt: "2026-11-01T00:00:00.000Z",
 };
 
-function withAccounts(Story: () => React.JSX.Element) {
+function WithAccounts(Story: () => React.JSX.Element) {
 	const [client] = useState(() => {
 		const queryClient = new QueryClient();
 		queryClient.setQueryData(
@@ -485,7 +485,7 @@ export const UsageLimitAccountMenu: Story = {
 				onSwitch: fn(async () => {}),
 			},
 		}),
-		withAccounts,
+		WithAccounts,
 	],
 	play: async ({ canvasElement }) => {
 		await userEvent.click(

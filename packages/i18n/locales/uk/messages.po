@@ -400,7 +400,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · оцінка за тарифами API з локальних логів сеансів"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · використано {1}"
 
@@ -21583,6 +21583,9 @@ msgstr "Цей запуск пропущено, і його не буде пов
 msgid "The 2026 bet"
 msgstr "Ставка на 2026 рік"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Обліковий запис досяг ліміту використання або витрат, тому цей запит зупинено. Дочекайтеся скидання ліміту, попросіть постачальника або адміністратора збільшити його чи перейдіть на інший обліковий запис."
+
 msgid "the active organization"
 msgstr "активна організація"
 
@@ -24977,9 +24980,6 @@ msgstr "Ваше посилання на GitHub походить з обліко
 
 msgid "Your last payment failed."
 msgstr "Ваш останній платіж не вдався."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Постачальник моделі зупинив цей запит, бо обліковий запис досяг ліміту використання або витрат. Дочекайтеся скидання ліміту, збільште його в постачальника або перейдіть на інший обліковий запис у налаштуваннях використання."
 
 msgid "Your name"
 msgstr "Ваше ім'я"

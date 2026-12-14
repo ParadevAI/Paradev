@@ -168,7 +168,7 @@ test("a spend limit the host did not classify is a limit notice, not a red failu
 	expect(card?.getAttribute("role")).toBe("status");
 	expect(card?.textContent).toContain("Usage limit reached");
 	expect(card?.className).not.toContain("destructive");
-	for (const action of ["Usage settings", "Change model", "Continue"]) {
+	for (const action of ["Switch account", "Change model", "Continue"]) {
 		expect(view.getByText(action)).toBeTruthy();
 	}
 	expect(card?.textContent).not.toContain("workspace API usage limits");
@@ -176,7 +176,7 @@ test("a spend limit the host did not classify is a limit notice, not a red failu
 	expect(card?.textContent).toContain("workspace API usage limits");
 });
 
-test("an unclassified limit on an agent with switchable logins offers the account menu in place of Usage settings", () => {
+test("an unclassified limit on an agent with switchable logins offers the account menu in place of the Switch account button", () => {
 	const view = render(
 		<QueryClientProvider client={new QueryClient()}>
 			<TurnFailureActionsProvider
@@ -202,7 +202,7 @@ test("an unclassified limit on an agent with switchable logins offers the accoun
 		</QueryClientProvider>,
 	);
 	expect(view.getByLabelText("Switch account")).toBeTruthy();
-	expect(view.queryByText("Usage settings")).toBeNull();
+	expect(view.queryByText("Switch account")).toBeNull();
 	expect(view.getByText("Change model")).toBeTruthy();
 });
 
