@@ -4,12 +4,14 @@ import * as currentBundle from "../../router/environment/current-bundle";
 import { regionDrives } from "./overlay-root";
 import * as vercel from "./vercel";
 
-let lookup: "answers" | "fails" | "hangs" = "answers";
+let lookup: "answers" | "fails" | "fails-unnamed" | "hangs" = "answers";
 const agentsDrives = new Set(["agent-tools-iad1-cccccccccccc"]);
 stub(currentBundle, { currentBundleSha: async () => "c".repeat(64) });
 stub(vercel, {
 	findDrive: async (name: string) => {
 		if (lookup === "fails") throw new Error("Vercel 503");
+		if (lookup === "fails-unnamed")
+			throw Object.assign(new Error(""), { response: { status: 503 } });
 		if (lookup === "hangs") return new Promise<never>(() => {});
 		return agentsDrives.has(name) ? { name } : null;
 	},
@@ -24,6 +26,15 @@ test("a failed agents drive lookup says why, not that the drive is missing", asy
 	lookup = "fails";
 	try {
 		expect(await regionDrives("iad1")).toEqual({ lookupFailed: "Vercel 503" });
+	} finally {
+		lookup = "answers";
+	}
+});
+
+test("a failed lookup with an empty message names the HTTP status", async () => {
+	lookup = "fails-unnamed";
+	try {
+		expect(await regionDrives("iad1")).toEqual({ lookupFailed: "HTTP 503" });
 	} finally {
 		lookup = "answers";
 	}
