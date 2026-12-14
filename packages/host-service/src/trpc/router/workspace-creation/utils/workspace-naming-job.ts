@@ -185,10 +185,7 @@ export function scheduleWorkspaceNaming(
 				: undefined;
 		if (!isCurrent()) return;
 		const names = chatTitle
-			? {
-					title: chatTitle,
-					branchName: deriveWorkspaceBranchFromPrompt(chatTitle),
-				}
+			? { title: chatTitle, branchName: branchNameFromTitle(chatTitle) }
 			: await generateWorkspaceNamesFromPrompt(
 					prompt,
 					agent ? { db: ctx.db, agent } : undefined,
@@ -297,6 +294,20 @@ async function renameAutomaticBranch(
 			autoNaming: input.state,
 		});
 	});
+}
+
+const TITLE_BRANCH_MAX = 30;
+
+/** A branch slug of the title's leading whole words. */
+export function branchNameFromTitle(title: string): string {
+	const words = deriveWorkspaceBranchFromPrompt(title, 200).split("-");
+	let slug = "";
+	for (const word of words) {
+		const next = slug ? `${slug}-${word}` : word;
+		if (next.length > TITLE_BRANCH_MAX) break;
+		slug = next;
+	}
+	return slug || words[0]?.slice(0, TITLE_BRANCH_MAX) || "";
 }
 
 const PLACEHOLDER_TITLE =

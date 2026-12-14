@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { decideNaming, isUsableChatTitle } from "./workspace-naming-job";
+import {
+	branchNameFromTitle,
+	decideNaming,
+	isUsableChatTitle,
+} from "./workspace-naming-job";
 
 const names = { title: "Fix login", branchName: "fix-login" };
 const base = {
@@ -97,6 +101,17 @@ describe("isUsableChatTitle", () => {
 		expect(isUsableChatTitle("New chat sidebar design", prompt)).toBe(true);
 		expect(isUsableChatTitle("Please debug why workspace naming", prompt)).toBe(
 			true,
+		);
+	});
+});
+
+describe("branchNameFromTitle", () => {
+	test("keeps whole words within the branch budget", () => {
+		expect(branchNameFromTitle("Consistent hashing ring node departure")).toBe(
+			"consistent-hashing-ring-node",
+		);
+		expect(branchNameFromTitle("Login token expiry")).toBe(
+			"login-token-expiry",
 		);
 	});
 });
