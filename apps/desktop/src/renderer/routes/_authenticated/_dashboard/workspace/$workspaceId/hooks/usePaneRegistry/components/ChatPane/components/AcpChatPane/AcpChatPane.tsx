@@ -643,7 +643,10 @@ export function AcpChatPane({
 		[harness, sessionId, carryUnsentPrompts, start, wiring.transport],
 	);
 	const switchAccount = useCallback(
-		async (setAccount: () => Promise<unknown>) => {
+		async (
+			setAccount: () => Promise<unknown>,
+			options?: { stoppedByLimit?: boolean },
+		) => {
 			if (!harness || !sessionId || recoveryInFlight.current) return;
 			recoveryInFlight.current = true;
 			setSwitchingAccount(true);
@@ -652,6 +655,7 @@ export function AcpChatPane({
 				const queued = await closeChatForAccountSwitch({
 					transport: wiring.transport,
 					sessionId,
+					stoppedByLimit: options?.stoppedByLimit === true,
 					setAccount: async () => {
 						await setAccount();
 						accountChanged = true;

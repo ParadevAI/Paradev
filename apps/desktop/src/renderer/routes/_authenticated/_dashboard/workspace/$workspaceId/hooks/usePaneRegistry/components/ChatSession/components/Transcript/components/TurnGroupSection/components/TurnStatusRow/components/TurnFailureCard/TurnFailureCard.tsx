@@ -13,7 +13,10 @@ import {
 	useState,
 } from "react";
 import { useTurnFailureActions } from "../../../../../../../../providers/TurnFailureActionsProvider";
-import { UsageAccountMenu } from "../../../../../../../UsageAccountMenu";
+import {
+	type AccountSwitch,
+	UsageAccountMenu,
+} from "../../../../../../../UsageAccountMenu";
 import { AgentSignInDialog } from "./components/AgentSignInDialog";
 import { CopyErrorButton } from "./components/CopyErrorButton";
 import { SignInCommand } from "./components/SignInCommand";
@@ -194,7 +197,14 @@ export function TurnFailureCard({
 					: null,
 			}
 		: null;
-	const accountSwitch = limit ? recovery?.accountSwitch : undefined;
+	const offeredSwitch = limit ? recovery?.accountSwitch : undefined;
+	const onSwitch = offeredSwitch?.onSwitch;
+	const accountSwitch: AccountSwitch | undefined = offeredSwitch && {
+		...offeredSwitch,
+		onSwitch:
+			onSwitch &&
+			((setAccount) => onSwitch(setAccount, { stoppedByLimit: true })),
+	};
 	const offered = buttons
 		? (manualSignIn ? MANUAL_SIGN_IN_ACTIONS : FAILURE_ACTIONS[kind]).flatMap(
 				(action) => {

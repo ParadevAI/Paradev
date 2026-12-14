@@ -91,11 +91,25 @@ test("an account switch preserves the full queue before disposing the old sessio
 	}
 });
 
-test.each<{ limited: boolean; carried: UserContent[][] }>([
-	{ limited: true, carried: [[{ type: "text", text: CONTINUE_PROMPT }]] },
-	{ limited: false, carried: [] },
-])("an empty queue carries a continue only out of a usage limit: $limited", async ({
+test.each<{
+	limited: boolean;
+	stoppedByLimit: boolean;
+	carried: UserContent[][];
+}>([
+	{
+		limited: true,
+		stoppedByLimit: false,
+		carried: [[{ type: "text", text: CONTINUE_PROMPT }]],
+	},
+	{
+		limited: false,
+		stoppedByLimit: true,
+		carried: [[{ type: "text", text: CONTINUE_PROMPT }]],
+	},
+	{ limited: false, stoppedByLimit: false, carried: [] },
+])("an empty queue carries a continue only out of a usage limit: host $limited, caller $stoppedByLimit", async ({
 	limited,
+	stoppedByLimit,
 	carried,
 }) => {
 	const { harnesses } = fakeHarnessRegistry({
@@ -126,6 +140,7 @@ test.each<{ limited: boolean; carried: UserContent[][] }>([
 				transport,
 				sessionId,
 				setAccount: async () => undefined,
+				stoppedByLimit,
 			}),
 		).toEqual(carried);
 	} finally {

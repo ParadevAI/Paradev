@@ -462,6 +462,8 @@ function WithAccounts(Story: () => React.JSX.Element) {
 	);
 }
 
+const switchAccount = fn(async () => {});
+
 /** The chat's own login hit its limit; the card moves the chat to another login or a router account. */
 export const UsageLimitAccountMenu: Story = {
 	args: {
@@ -482,7 +484,7 @@ export const UsageLimitAccountMenu: Story = {
 					identity: "work",
 					email: "work@example.com",
 				},
-				onSwitch: fn(async () => {}),
+				onSwitch: switchAccount,
 			},
 		}),
 		WithAccounts,
@@ -500,6 +502,10 @@ export const UsageLimitAccountMenu: Story = {
 		await expect(
 			menu.getByRole("menuitem", { name: /work@example.com/ }),
 		).toHaveAttribute("aria-disabled", "true");
+		await userEvent.click(routerRow);
+		await expect(switchAccount).toHaveBeenCalledWith(expect.any(Function), {
+			stoppedByLimit: true,
+		});
 	},
 };
 

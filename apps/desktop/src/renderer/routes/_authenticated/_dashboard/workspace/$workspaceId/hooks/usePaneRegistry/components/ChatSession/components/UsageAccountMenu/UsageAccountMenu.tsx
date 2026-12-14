@@ -27,6 +27,7 @@ import {
 export type SwitchableAgent = "claude" | "codex";
 export type SwitchAccount = (
 	setAccount: () => Promise<unknown>,
+	options?: { stoppedByLimit?: boolean },
 ) => Promise<void>;
 
 export type AccountSwitch = {
