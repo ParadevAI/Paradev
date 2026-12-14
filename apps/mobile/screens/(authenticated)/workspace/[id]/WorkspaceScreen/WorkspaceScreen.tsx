@@ -1989,6 +1989,12 @@ export function WorkspaceScreen() {
 		__DEV__ ? `id=${short(activeTerminalId)} mode=${mode}` : "",
 	);
 	useStateChangeLog(
+		"wake",
+		__DEV__
+			? `waking=${sandboxWaking} unreachable=${sandboxUnreachable} status=${cloud?.status ?? "-"}`
+			: "",
+	);
+	useStateChangeLog(
 		"body",
 		__DEV__
 			? `${
