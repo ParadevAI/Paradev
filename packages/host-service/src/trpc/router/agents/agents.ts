@@ -41,6 +41,7 @@ import {
 import { refreshModelMetadata } from "../../../model-catalog/metadata";
 import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
+import { isRemoteUser } from "../../../terminal/remote-user";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
 import type {
 	TerminalAgentBinding,
@@ -629,7 +630,7 @@ export function trackTerminalAgentLaunched(
 async function runTerminalAgent(
 	ctx: Pick<
 		HostServiceContext,
-		"api" | "db" | "eventBus" | "terminalAgentStore"
+		"api" | "db" | "eventBus" | "terminalAgentStore" | "isLocalCaller"
 	>,
 	input: AgentRunInput,
 	terminalId: string = crypto.randomUUID(),
@@ -646,6 +647,7 @@ async function runTerminalAgent(
 		eventBus: ctx.eventBus,
 		initialCommand: fullCommand,
 		colors: input.colors,
+		createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
 	});
 
 	if ("error" in result) {
