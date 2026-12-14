@@ -194,6 +194,8 @@ function WorkspaceLayout() {
 		setIsRetryingLoad(true);
 		try {
 			await runVerdictWindow(async () => {
+				// Without data, invalidate joins a hung roster fetch instead of replacing it.
+				await utils.host.roster.cancel();
 				await Promise.all([utils.host.roster.invalidate(), refetchAll()]);
 			}, RETRY_CAP_MS);
 		} finally {
