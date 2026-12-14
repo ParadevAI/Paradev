@@ -397,13 +397,23 @@ export function WorkspaceScreen() {
 	const [wakesLanded, setWakesLanded] = useState(0);
 	const [wakeSettling, setWakeSettling] = useState(false);
 	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
+	const apiChats = useStoredChats(cloud ? (id ?? null) : null);
 	// The workspace status can say awake while the box slept, or after another
-	// client woke it; a host that just started is the box that woke.
+	// client woke it. A host that just started, after a wake or a restart of
+	// the host itself, lists its sessions again late.
 	const [settledHostStart, setSettledHostStart] = useState<number | null>(null);
 	const hostRestarted =
 		cloud !== null &&
-		hostCompatibility.startedAt !== settledHostStart &&
-		hostJustStarted(hostCompatibility.startedAt, Date.now(), WAKE_SETTLE_MS);
+		hostJustStarted({
+			startedAt: hostCompatibility.startedAt,
+			settledStart: settledHostStart,
+			expectsSessions:
+				rememberedTerminalId !== undefined ||
+				!!params.tab ||
+				(apiChats?.size ?? 0) > 0,
+			now: Date.now(),
+			windowMs: WAKE_SETTLE_MS,
+		});
 	if (hostRestarted) setSettledHostStart(hostCompatibility.startedAt);
 	if (wakeStarts({ wakingFromIdle, wakeSettling }) || hostRestarted) {
 		setWakeSettling(true);
@@ -466,7 +476,6 @@ export function WorkspaceScreen() {
 		dispatchRestart({ type: "listed", id: restartedShell });
 	const restartingShell =
 		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
-	const apiChats = useStoredChats(cloud ? (id ?? null) : null);
 	const storedChats = useMemo(
 		() =>
 			knownChats({
