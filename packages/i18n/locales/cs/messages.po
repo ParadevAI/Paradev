@@ -308,6 +308,11 @@ msgstr "{0, plural, one {Položena # otázka} few {Položeny # otázky} many {Po
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, one {Komentáře jdou tomuto agentovi} few {Komentáře jdou těmto agentům} many {Komentáře jdou těmto agentům} other {Komentáře jdou těmto agentům}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {Nepodařilo se smazat # pracovní prostor} few {Nepodařilo se smazat # pracovní prostory} many {Nepodařilo se smazat # pracovního prostoru} other {Nepodařilo se smazat # pracovních prostorů}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -317,6 +322,10 @@ msgstr "{0, plural, one {Vytvářím # pracovní prostor...} few {Vytvářím # 
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Trvale smazat # automatizaci?} few {Trvale smazat # automatizace?} many {Trvale smazat # automatizace?} other {Trvale smazat # automatizací?}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {Smazat # pracovní prostor?} few {Smazat # pracovní prostory?} many {Smazat # pracovního prostoru?} other {Smazat # pracovních prostorů?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {# automatizace smazána} few {# automatizace smazány} many {# automatizace smazáno} other {# automatizací smazáno}}"
@@ -324,6 +333,10 @@ msgstr "{0, plural, one {# automatizace smazána} few {# automatizace smazány} 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, one {Smazán # host bez dalšího vlastníka i s jeho pracovními prostory.} few {Smazány # hosty bez dalšího vlastníka i s jejich pracovními prostory.} many {Smazáno # hosta bez dalšího vlastníka i s jejich pracovními prostory.} other {Smazáno # hostů bez dalšího vlastníka i s jejich pracovními prostory.}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {Smazán # pracovní prostor} few {Smazány # pracovní prostory} many {Smazáno # pracovního prostoru} other {Smazáno # pracovních prostorů}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1022,6 +1035,9 @@ msgstr "{current} z {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} z {totalBranches}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {Po # dni} few {Po # dnech} many {Po # dne} other {Po # dnech}}"
+
 msgid "{days} at {time}"
 msgstr "{days} v {time}"
 
@@ -1522,6 +1538,12 @@ msgstr "{subagentCount, plural, one {# subagent běží} few {# subagenti běž�
 msgid "{tallyText} open"
 msgstr "{tallyText} otevřených"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, one {„Přesto smazat“ přeskočí teardown skript u dotčeného pracovního prostoru.} few {„Přesto smazat“ přeskočí teardown skript u dotčených pracovních prostorů.} many {„Přesto smazat“ přeskočí teardown skript u dotčených pracovních prostorů.} other {„Přesto smazat“ přeskočí teardown skript u dotčených pracovních prostorů.}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, one {Přesto smazat} few {Přesto smazat #} many {Přesto smazat #} other {Přesto smazat #}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, one {sloučen # PR agenta} few {sloučeny # PR agenta} many {sloučeno # PR agenta} other {sloučeno # PR agenta}}"
 
@@ -1597,6 +1619,12 @@ msgstr "Limit {windowLabel}: využito {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} z {0}"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}: host není dostupný"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}: teardown selhal"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "{yearlyTotal} na uživatele, účtováno ročně"
@@ -2848,6 +2876,9 @@ msgstr "Dostupné také jako CommandDialog pro palety ⌘K"
 msgid "Also delete local branch"
 msgstr "Smazat i lokální větev"
 
+msgid "Also delete local branches"
+msgstr "Smazat i lokální větve"
+
 msgid "Also viewing this page"
 msgstr "Tuto stránku si také prohlížejí"
 
@@ -3265,6 +3296,9 @@ msgstr "Stránka archivována"
 
 msgid "Archived shown"
 msgstr "Archivované zobrazeny"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "Archivované pracovní prostory na {hostName} se po této době smažou. Pracovní prostory s necommitnutými změnami nebo neodeslanými commity se ponechají a větve se nikdy nesmažou."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6547,6 +6581,9 @@ msgstr "Přesun se nepodařilo ukončit"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Není známo, jak probíhá přesun tohoto chatu. Pokud se nepřesunul, je stále v původním pracovním prostoru."
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "Mazání pracovních prostorů se nepodařilo dokončit"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "Port {portNumber} se nepodařilo přesměrovat"
 
@@ -6848,6 +6885,9 @@ msgstr "Nepodařilo se aktualizovat vlákno"
 
 msgid "Couldn't upload {name}"
 msgstr "{name} se nepodařilo nahrát"
+
+msgid "Couldn’t verify"
+msgstr "Nelze ověřit"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "Spočítáno z úprav souborů agentem. Změny provedené příkazy shellu, nástroji notebooku nebo MCP či subagenty nejsou zahrnuty a v souboru upraveném víckrát se řádek může započítat dvakrát."
@@ -7446,11 +7486,17 @@ msgstr "Smazat účet?"
 msgid "Delete agent"
 msgstr "Smazat agenta"
 
+msgid "Delete all…"
+msgstr "Smazat vše…"
+
 msgid "Delete anyway"
 msgstr "Přesto smazat"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "„Přesto smazat“ teardown skript úplně přeskočí."
+
+msgid "Delete archived workspaces"
+msgstr "Mazat archivované pracovní prostory"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7537,6 +7583,9 @@ msgstr "Smazat vlákno"
 msgid "Delete view {0}"
 msgstr "Smazat pohled {0}"
 
+msgid "Delete without checking"
+msgstr "Smazat bez kontroly"
+
 msgid "Delete workspace"
 msgstr "Smazat pracovní prostor"
 
@@ -7583,6 +7632,9 @@ msgstr "„{projectName}“ smazán na {0} z {1} zařízení. Ostatní si kopii 
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "„{projectName}“ smazán. Můžete ho obnovit v Nastavení → Projekty po dobu 30 dnů."
 
+msgid "Deleted {completed} of {total}…"
+msgstr "Smazáno {completed} z {total}…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "Smazáno {deletedWhen} · {deviceNames}"
 
@@ -7626,6 +7678,9 @@ msgstr "Smazaný pracovní prostor"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "Pracovní prostor smazán"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "Pracovní prostory byly smazány, ale postranní panel se nepodařilo dokončit aktualizovat"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17441,6 +17496,9 @@ msgstr "Načíst aplikaci znovu"
 msgid "Reload from disk"
 msgstr "Znovu načíst z disku"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "Načtěte Paradev znovu, aby se seznam pracovních prostorů obnovil."
+
 msgid "Reload to apply"
 msgstr "Znovu načíst pro použití"
 
@@ -18304,6 +18362,9 @@ msgstr "Úzkým hrdlem se stává revize"
 
 msgid "Review Dismissed"
 msgstr "Revize zamítnuta"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "Než se rozhodnete pokračovat, projděte si každé selhání."
 
 msgid "Review loads when the workspace wakes up"
 msgstr "Kontrola se načte, až se pracovní prostor probudí"
@@ -22237,6 +22298,9 @@ msgstr "Tímto se zavře každá relace terminálu vaší organizace{runningCoun
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "Tímto se zavřou všechny relace terminálu, v tomto pracovním prostoru i ve všech ostatních, a nelze to vrátit zpět. Pokud jsou zaseknuté jen na chvíli, obvykle se samy vzpamatují."
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "Tím se zavřou vybrané pracovní prostory a jejich terminály. Soubory a větve projektu zůstanou beze změny."
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Tím se zavře pracovní prostor a jeho terminály. Soubory, větve a ostatní pracovní prostory projektu zůstanou beze změny."
 
@@ -22469,6 +22533,9 @@ msgstr "Tento odkaz na pull request je neplatný."
 
 msgid "This recording is too long to transcribe"
 msgstr "Tato nahrávka je na přepis příliš dlouhá"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "Tímto se z disku odstraní každý vybraný worktree a smaže se záznam jeho pracovního prostoru."
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "Tímto se odstraní host, přístup k němu i jeho pracovní prostory. Soubory na počítači zůstanou. Běžící host se může znovu objevit. Nelze vrátit zpět."
@@ -22982,6 +23049,9 @@ msgstr "Zkuste to znovu, nebo okno zavřete a v chatu stiskněte Pokračovat."
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "Zkuste to znovu nebo restartujte službu hostitele z nabídky Paradev v systémové liště."
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "Zkuste to znovu. Pokud potíže přetrvávají, načtěte Paradev znovu."
+
 msgid "Try early access features and previews."
 msgstr "Vyzkoušejte funkce a náhledy v předstihu."
 
@@ -23156,6 +23226,9 @@ msgstr "Nedobytná"
 msgid "Uncommitted"
 msgstr "Necommitnuto"
 
+msgid "Uncommitted · Unpushed"
+msgstr "Necommitnuto · Neodesláno"
+
 msgid "Uncommitted changes"
 msgstr "Necommitnuté změny"
 
@@ -23288,6 +23361,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "Publikování zrušeno"
 
+msgid "Unpushed"
+msgstr "Neodesláno"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "Neodeslané změny v cloudu. Uložte a odešlete práci, kterou chcete přesunout."
 
@@ -23362,6 +23438,9 @@ msgstr "Aktualizovat"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Aktualizujte na tomto počítači {appName}, abyste mohli přikládat soubory"
+
+msgid "Update {hostName} to use this setting."
+msgstr "Aktualizujte {hostName}, abyste mohli použít toto nastavení."
 
 msgid "Update available"
 msgstr "Dostupná aktualizace"
@@ -24559,6 +24638,9 @@ msgstr "Worktree pro každý úkol"
 
 msgid "Worktrees"
 msgstr "Worktrees"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "Worktree se odstraní z disku; pracovní prostory na checkoutu projektu se pouze zavřou. Soubory v checkoutu zůstanou beze změny."
 
 msgid "Would you like to reassign it?"
 msgstr "Chcete zkratku přiřadit znovu?"

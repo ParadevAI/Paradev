@@ -308,6 +308,11 @@ msgstr "{0, plural, other {Đã hỏi # câu hỏi}}"
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, one {Bình luận sẽ được gửi tới agent này} other {Bình luận sẽ được gửi tới các agent này}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {Không thể xóa # workspace} other {Không thể xóa # workspace}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -317,6 +322,10 @@ msgstr "{0, plural, one {Đang tạo # workspace...} other {Đang tạo # worksp
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Xóa vĩnh viễn # tự động hóa?} other {Xóa vĩnh viễn # tự động hóa?}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {Xóa # workspace?} other {Xóa # workspace?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {Đã xóa # tự động hóa} other {Đã xóa # tự động hóa}}"
@@ -324,6 +333,10 @@ msgstr "{0, plural, one {Đã xóa # tự động hóa} other {Đã xóa # tự 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, other {Đã xóa # host không còn chủ sở hữu nào khác cùng với các workspace của nó.}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {Đã xóa # workspace} other {Đã xóa # workspace}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1022,6 +1035,9 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {Sau # ngày} other {Sau # ngày}}"
+
 msgid "{days} at {time}"
 msgstr "{days} lúc {time}"
 
@@ -1522,6 +1538,12 @@ msgstr "{subagentCount, plural, other {# agent con đang chạy}}"
 msgid "{tallyText} open"
 msgstr "{tallyText} còn mở"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, one {Vẫn xóa sẽ bỏ qua script teardown của workspace liên quan.} other {Vẫn xóa sẽ bỏ qua script teardown của các workspace liên quan.}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, one {Vẫn xóa} other {Vẫn xóa #}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, other {đã hợp nhất # PR của tác nhân}}"
 
@@ -1597,6 +1619,12 @@ msgstr "Giới hạn {windowLabel}: đã dùng {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} trên {0}"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}: host không khả dụng"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}: teardown thất bại"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "{yearlyTotal} mỗi người, thanh toán theo năm"
@@ -2848,6 +2876,9 @@ msgstr "Cũng có dưới dạng CommandDialog cho bảng lệnh ⌘K"
 msgid "Also delete local branch"
 msgstr "Xóa luôn nhánh cục bộ"
 
+msgid "Also delete local branches"
+msgstr "Xóa luôn nhánh cục bộ"
+
 msgid "Also viewing this page"
 msgstr "Cũng đang xem trang này"
 
@@ -3265,6 +3296,9 @@ msgstr "Đã lưu trữ trang"
 
 msgid "Archived shown"
 msgstr "Đang hiện mục đã lưu trữ"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "Các workspace đã lưu trữ trên {hostName} sẽ bị xóa sau khoảng thời gian này. Workspace có thay đổi chưa commit hoặc commit chưa push sẽ được giữ lại, và nhánh không bao giờ bị xóa."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6547,6 +6581,9 @@ msgstr "Không thể kết thúc việc chuyển"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Không rõ việc chuyển cuộc trò chuyện này đang thế nào. Nếu chưa được chuyển, nó vẫn ở không gian làm việc ban đầu."
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "Không xóa xong các workspace"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "Không chuyển tiếp được cổng {portNumber}"
 
@@ -6848,6 +6885,9 @@ msgstr "Không thể cập nhật luồng"
 
 msgid "Couldn't upload {name}"
 msgstr "Không tải lên được {name}"
+
+msgid "Couldn’t verify"
+msgstr "Không kiểm chứng được"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "Được đếm từ các lần sửa tệp của agent. Thay đổi qua lệnh shell, công cụ notebook hoặc MCP, hay agent con không được tính, và một dòng trong tệp được sửa nhiều lần có thể bị đếm hai lần."
@@ -7446,11 +7486,17 @@ msgstr "Xóa tài khoản?"
 msgid "Delete agent"
 msgstr "Xóa agent"
 
+msgid "Delete all…"
+msgstr "Xóa tất cả…"
+
 msgid "Delete anyway"
 msgstr "Vẫn xóa"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Vẫn xóa sẽ bỏ qua hoàn toàn script teardown."
+
+msgid "Delete archived workspaces"
+msgstr "Xóa workspace đã lưu trữ"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7537,6 +7583,9 @@ msgstr "Xóa luồng"
 msgid "Delete view {0}"
 msgstr "Xóa chế độ xem {0}"
 
+msgid "Delete without checking"
+msgstr "Xóa mà không kiểm tra"
+
 msgid "Delete workspace"
 msgstr "Xóa workspace"
 
@@ -7583,6 +7632,9 @@ msgstr "Đã xóa \"{projectName}\" khỏi {0}/{1} thiết bị. Các thiết b�
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "Đã xóa \"{projectName}\". Bạn có thể khôi phục trong Cài đặt → Dự án trong 30 ngày."
 
+msgid "Deleted {completed} of {total}…"
+msgstr "Đã xóa {completed} trong {total}…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "Đã xóa {deletedWhen} · {deviceNames}"
 
@@ -7626,6 +7678,9 @@ msgstr "Workspace đã xóa"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "Đã xóa workspace"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "Đã xóa workspace, nhưng không cập nhật xong thanh bên"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17441,6 +17496,9 @@ msgstr "Tải lại ứng dụng"
 msgid "Reload from disk"
 msgstr "Tải lại từ đĩa"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "Tải lại Paradev để làm mới danh sách workspace."
+
 msgid "Reload to apply"
 msgstr "Tải lại để áp dụng"
 
@@ -18304,6 +18362,9 @@ msgstr "Review trở thành nút thắt"
 
 msgid "Review Dismissed"
 msgstr "Review đã bị bỏ qua"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "Xem lại từng lỗi trước khi quyết định có tiếp tục hay không."
 
 msgid "Review loads when the workspace wakes up"
 msgstr "Bản xem lại sẽ tải khi workspace thức dậy"
@@ -22237,6 +22298,9 @@ msgstr "Thao tác này đóng mọi phiên terminal của tổ chức bạn{runn
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "Thao tác này đóng mọi phiên terminal, trong workspace này và mọi workspace khác, và không thể hoàn tác. Nếu chúng chỉ kẹt trong chốc lát, chờ thêm thường là đủ."
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "Thao tác này đóng các workspace đã chọn và terminal của chúng. Tệp và nhánh của dự án vẫn giữ nguyên."
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Thao tác này đóng workspace và các terminal của nó. Tệp, nhánh và các workspace khác của dự án vẫn giữ nguyên."
 
@@ -22469,6 +22533,9 @@ msgstr "Liên kết pull request này không hợp lệ."
 
 msgid "This recording is too long to transcribe"
 msgstr "Bản ghi âm này quá dài để chuyển thành văn bản"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "Thao tác này xóa mọi worktree đã chọn khỏi đĩa và xóa bản ghi workspace của chúng."
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "Thao tác này gỡ host, quyền truy cập và các workspace của nó. Tệp trên máy vẫn giữ nguyên. Host đang chạy có thể xuất hiện lại. Không thể hoàn tác."
@@ -22982,6 +23049,9 @@ msgstr "Thử lại, hoặc đóng cửa sổ này và nhấn Tiếp tục trong
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "Thử lại hoặc khởi động lại dịch vụ máy chủ từ menu Paradev ở khay hệ thống."
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "Hãy thử lại. Nếu vẫn lỗi, tải lại Paradev."
+
 msgid "Try early access features and previews."
 msgstr "Dùng thử các tính năng và bản xem trước sớm."
 
@@ -23156,6 +23226,9 @@ msgstr "Không thu được"
 msgid "Uncommitted"
 msgstr "Chưa commit"
 
+msgid "Uncommitted · Unpushed"
+msgstr "Chưa commit · Chưa push"
+
 msgid "Uncommitted changes"
 msgstr "Thay đổi chưa commit"
 
@@ -23288,6 +23361,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "Đã hủy xuất bản"
 
+msgid "Unpushed"
+msgstr "Chưa push"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "Các thay đổi trên đám mây chưa được đẩy lên. Lưu và đẩy phần việc bạn muốn chuyển."
 
@@ -23362,6 +23438,9 @@ msgstr "Cập nhật"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Hãy cập nhật {appName} trên máy này để đính kèm tệp"
+
+msgid "Update {hostName} to use this setting."
+msgstr "Hãy cập nhật {hostName} để dùng cài đặt này."
 
 msgid "Update available"
 msgstr "Có bản cập nhật"
@@ -24559,6 +24638,9 @@ msgstr "Mỗi tác vụ một worktree"
 
 msgid "Worktrees"
 msgstr "Worktree"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "Các worktree bị xóa khỏi ổ đĩa; các workspace trên checkout của dự án chỉ được đóng. Tệp trong checkout vẫn giữ nguyên."
 
 msgid "Would you like to reassign it?"
 msgstr "Bạn có muốn gán lại không?"

@@ -308,6 +308,11 @@ msgstr "{0, plural, other {# 件の質問をしました}}"
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, one {コメントはこのエージェントに送られます} other {コメントはこれらのエージェントに送られます}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {#件のワークスペースを削除できませんでした} other {#件のワークスペースを削除できませんでした}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -317,6 +322,10 @@ msgstr "{0, plural, one {#件のワークスペースを作成中...} other {#�
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {#件のオートメーションを完全に削除しますか？} other {#件のオートメーションを完全に削除しますか？}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {#件のワークスペースを削除しますか?} other {#件のワークスペースを削除しますか?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {#件のオートメーションを削除しました} other {#件のオートメーションを削除しました}}"
@@ -324,6 +333,10 @@ msgstr "{0, plural, one {#件のオートメーションを削除しました} o
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, other {他に所有者のいないホスト # 台を、そのワークスペースとともに削除しました。}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {#件のワークスペースを削除しました} other {#件のワークスペースを削除しました}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1022,6 +1035,9 @@ msgstr "{total}+ 件中 {current} 件目"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {#日後} other {#日後}}"
+
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -1522,6 +1538,12 @@ msgstr "{subagentCount, plural, other {# 件のサブエージェントが実行
 msgid "{tallyText} open"
 msgstr "{tallyText}が通過"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, one {「それでも削除」は該当ワークスペースのティアダウンスクリプトをスキップします。} other {「それでも削除」は該当ワークスペースのティアダウンスクリプトをスキップします。}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, one {それでも削除} other {それでも#件削除}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, other {#件のエージェントPRをマージ}}"
 
@@ -1597,6 +1619,12 @@ msgstr "{windowLabel} の上限: {percent} 使用済み"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{0} 人中 {withAccounts} 人"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}: ホストが利用できません"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}: ティアダウンに失敗しました"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "年払いで1ユーザーあたり{yearlyTotal}"
@@ -2848,6 +2876,9 @@ msgstr "⌘Kパレット向けにCommandDialogとしても利用できます"
 msgid "Also delete local branch"
 msgstr "ローカルブランチも削除"
 
+msgid "Also delete local branches"
+msgstr "ローカルブランチも削除"
+
 msgid "Also viewing this page"
 msgstr "このページを見ている他のユーザー"
 
@@ -3265,6 +3296,9 @@ msgstr "ページをアーカイブしました"
 
 msgid "Archived shown"
 msgstr "アーカイブ済みを表示中"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "{hostName} のアーカイブ済みワークスペースは、この期間が過ぎると削除されます。未コミットの変更や未プッシュのコミットがあるワークスペースは残り、ブランチは削除されません。"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6547,6 +6581,9 @@ msgstr "移動を終了できませんでした"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "このチャットの移動の状況がわかりません。移動していない場合は、元のワークスペースにあります。"
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "ワークスペースの削除を完了できませんでした"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "ポート {portNumber} を転送できませんでした"
 
@@ -6848,6 +6885,9 @@ msgstr "スレッドを更新できませんでした"
 
 msgid "Couldn't upload {name}"
 msgstr "{name} をアップロードできませんでした"
+
+msgid "Couldn’t verify"
+msgstr "確認できませんでした"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "エージェントのファイル編集から集計しています。シェルコマンド、ノートブックやMCPツール、サブエージェントによる変更は含まれず、複数回編集されたファイルでは同じ行が二重に数えられることがあります。"
@@ -7446,11 +7486,17 @@ msgstr "アカウントを削除しますか?"
 msgid "Delete agent"
 msgstr "エージェントを削除"
 
+msgid "Delete all…"
+msgstr "すべて削除…"
+
 msgid "Delete anyway"
 msgstr "それでも削除"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「それでも削除」はティアダウンスクリプトを完全にスキップします。"
+
+msgid "Delete archived workspaces"
+msgstr "アーカイブ済みワークスペースを削除"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7537,6 +7583,9 @@ msgstr "スレッドを削除"
 msgid "Delete view {0}"
 msgstr "ビュー {0} を削除"
 
+msgid "Delete without checking"
+msgstr "確認せずに削除"
+
 msgid "Delete workspace"
 msgstr "ワークスペースを削除"
 
@@ -7583,6 +7632,9 @@ msgstr "{1} 台中 {0} 台のデバイスから「{projectName}」を削除し�
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "「{projectName}」を削除しました。30 日間は「設定 → プロジェクト」から復元できます。"
 
+msgid "Deleted {completed} of {total}…"
+msgstr "{total}件中{completed}件を削除済み…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "{deletedWhen}に削除 · {deviceNames}"
 
@@ -7626,6 +7678,9 @@ msgstr "削除されたワークスペース"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "ワークスペースを削除しました"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "ワークスペースは削除しましたが、サイドバーの更新を完了できませんでした"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17441,6 +17496,9 @@ msgstr "アプリを再読み込み"
 msgid "Reload from disk"
 msgstr "ディスクから再読み込み"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "Paradevを再読み込みしてワークスペース一覧を更新してください。"
+
 msgid "Reload to apply"
 msgstr "再読み込みして適用"
 
@@ -18304,6 +18362,9 @@ msgstr "レビューがボトルネックになる"
 
 msgid "Review Dismissed"
 msgstr "レビューが却下されました"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "続行するか判断する前に、各失敗を確認してください。"
 
 msgid "Review loads when the workspace wakes up"
 msgstr "ワークスペースが起動するとレビューが読み込まれます"
@@ -22237,6 +22298,9 @@ msgstr "組織のすべてのターミナルセッション{runningCountSuffix}�
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "このワークスペースと他のワークスペースのすべてのターミナルセッションを閉じます。元に戻せません。一時的に固まっているだけなら、待つことで復帰することが多いです。"
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "選択したワークスペースとそのターミナルを閉じます。プロジェクトのファイルとブランチはそのまま残ります。"
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "ワークスペースとそのターミナルを閉じます。プロジェクトのファイル、ブランチ、他のワークスペースはそのまま残ります。"
 
@@ -22469,6 +22533,9 @@ msgstr "このプルリクエストのリンクは無効です。"
 
 msgid "This recording is too long to transcribe"
 msgstr "この録音は長すぎて文字起こしできません"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "選択したすべてのワークツリーをディスクから削除し、ワークスペースの記録も削除します。"
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "ホストとそのアクセス権、ワークスペースを削除します。マシン上のファイルは残ります。稼働中のホストは再表示されることがあります。この操作は元に戻せません。"
@@ -22982,6 +23049,9 @@ msgstr "もう一度お試しいただくか、これを閉じてチャットで
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "もう一度試すか、Paradev のトレイメニューからホストサービスを再起動してください。"
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "もう一度お試しください。問題が続く場合はParadevを再読み込みしてください。"
+
 msgid "Try early access features and previews."
 msgstr "早期アクセス機能とプレビューを試します。"
 
@@ -23156,6 +23226,9 @@ msgstr "回収不能"
 msgid "Uncommitted"
 msgstr "未コミット"
 
+msgid "Uncommitted · Unpushed"
+msgstr "未コミット · 未プッシュ"
+
 msgid "Uncommitted changes"
 msgstr "未コミットの変更"
 
@@ -23288,6 +23361,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "非公開化"
 
+msgid "Unpushed"
+msgstr "未プッシュ"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "プッシュしていないクラウド上の変更。移行したい作業を保存してプッシュしてください。"
 
@@ -23362,6 +23438,9 @@ msgstr "更新"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "ファイルを添付するには、このマシンで{appName}を更新してください"
+
+msgid "Update {hostName} to use this setting."
+msgstr "この設定を使うには {hostName} を更新してください。"
 
 msgid "Update available"
 msgstr "アップデートあり"
@@ -24559,6 +24638,9 @@ msgstr "タスクごとのワークツリー"
 
 msgid "Worktrees"
 msgstr "ワークツリー"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "ワークツリーはディスクから削除され、プロジェクトのチェックアウト上のワークスペースは閉じるだけです。チェックアウト内のファイルはそのまま残ります。"
 
 msgid "Would you like to reassign it?"
 msgstr "割り当て直しますか?"

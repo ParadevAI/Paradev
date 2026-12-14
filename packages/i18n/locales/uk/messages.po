@@ -302,6 +302,11 @@ msgstr "{0, plural, one {Поставлено # запитання} few {Пос�
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, =1 {Коментарі надходять цьому агентові} one {Коментарі надходять цим агентам} few {Коментарі надходять цим агентам} many {Коментарі надходять цим агентам} other {Коментарі надходять цим агентам}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {Не вдалося видалити # робочий простір} few {Не вдалося видалити # робочі простори} many {Не вдалося видалити # робочих просторів} other {Не вдалося видалити # робочого простору}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -311,6 +316,10 @@ msgstr "{0, plural, one {Створення # робочого простору.
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Видалити # автоматизацію назавжди?} few {Видалити # автоматизації назавжди?} many {Видалити # автоматизацій назавжди?} other {Видалити # автоматизації назавжди?}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {Видалити # робочий простір?} few {Видалити # робочі простори?} many {Видалити # робочих просторів?} other {Видалити # робочого простору?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {# автоматизацію видалено} few {# автоматизації видалено} many {# автоматизацій видалено} other {# автоматизації видалено}}"
@@ -318,6 +327,10 @@ msgstr "{0, plural, one {# автоматизацію видалено} few {# �
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, one {Видалено # хост без іншого власника разом із його робочими просторами.} few {Видалено # хости без іншого власника разом із їхніми робочими просторами.} many {Видалено # хостів без іншого власника разом із їхніми робочими просторами.} other {Видалено # хоста без іншого власника разом із їхніми робочими просторами.}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {Видалено # робочий простір} few {Видалено # робочі простори} many {Видалено # робочих просторів} other {Видалено # робочого простору}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1016,6 +1029,9 @@ msgstr "{current} з {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} з {totalBranches}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {Через # день} few {Через # дні} many {Через # днів} other {Через # дня}}"
+
 msgid "{days} at {time}"
 msgstr "{days} о {time}"
 
@@ -1516,6 +1532,12 @@ msgstr "{subagentCount, plural, one {Працює # субагент} few {Пр�
 msgid "{tallyText} open"
 msgstr "Відкрито: {tallyText}"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, =1 {«Усе одно видалити» пропустить скрипт очищення для цього робочого простору.} one {«Усе одно видалити» пропустить скрипт очищення для цих робочих просторів.} few {«Усе одно видалити» пропустить скрипт очищення для цих робочих просторів.} many {«Усе одно видалити» пропустить скрипт очищення для цих робочих просторів.} other {«Усе одно видалити» пропустить скрипт очищення для цих робочих просторів.}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, =1 {Усе одно видалити} one {Усе одно видалити #} few {Усе одно видалити #} many {Усе одно видалити #} other {Усе одно видалити #}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, one {Злито # агентський PR} few {Злито # агентські PR} many {Злито # агентських PR} other {Злито # агентського PR}}"
 
@@ -1591,6 +1613,12 @@ msgstr "Ліміт «{windowLabel}»: використано {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} з {0}"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}: хост недоступний"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}: не вдалося виконати очищення"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "{yearlyTotal} за користувача в разі річної оплати"
@@ -2842,6 +2870,9 @@ msgstr "Також доступний як CommandDialog для палітр ⌘
 msgid "Also delete local branch"
 msgstr "Також видалити локальну гілку"
 
+msgid "Also delete local branches"
+msgstr "Також видалити локальні гілки"
+
 msgid "Also viewing this page"
 msgstr "Також переглядають цю сторінку"
 
@@ -3259,6 +3290,9 @@ msgstr "Архівовано сторінку"
 
 msgid "Archived shown"
 msgstr "Показано архівовані"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "Архівовані робочі простори на {hostName} видаляються після цього терміну. Простори з незакоміченими змінами або невідправленими комітами зберігаються, а гілки ніколи не видаляються."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6541,6 +6575,9 @@ msgstr "Не вдалося завершити перенесення"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Невідомо, як іде перенесення цього чату. Якщо його не перенесено, він досі в робочому просторі, звідки прийшов."
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "Не вдалося завершити видалення робочих просторів"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "Не вдалося переадресувати порт {portNumber}"
 
@@ -6842,6 +6879,9 @@ msgstr "Не вдалося оновити тред"
 
 msgid "Couldn't upload {name}"
 msgstr "Не вдалося завантажити {name}"
+
+msgid "Couldn’t verify"
+msgstr "Не вдалося перевірити"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "Пораховано за змінами файлів, які вніс агент. Зміни, зроблені командами оболонки, інструментами notebook чи MCP або субагентами, не враховано, а у файлі, зміненому кілька разів, рядок може бути пораховано двічі."
@@ -7440,11 +7480,17 @@ msgstr "Видалити обліковий запис?"
 msgid "Delete agent"
 msgstr "Видалити агента"
 
+msgid "Delete all…"
+msgstr "Видалити все…"
+
 msgid "Delete anyway"
 msgstr "Усе одно видалити"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "«Усе одно видалити» повністю пропустить скрипт очищення."
+
+msgid "Delete archived workspaces"
+msgstr "Видаляти архівовані робочі простори"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7531,6 +7577,9 @@ msgstr "Видалити тред"
 msgid "Delete view {0}"
 msgstr "Видалити подання {0}"
 
+msgid "Delete without checking"
+msgstr "Видалити без перевірки"
+
 msgid "Delete workspace"
 msgstr "Видалити робочий простір"
 
@@ -7577,6 +7626,9 @@ msgstr "«{projectName}» видалено на {0} з {1} пристроїв. �
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "«{projectName}» видалено. Його можна відновити в розділі «Налаштування → Проєкти» протягом 30 днів."
 
+msgid "Deleted {completed} of {total}…"
+msgstr "Видалено {completed} з {total}…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "Видалено {deletedWhen} · {deviceNames}"
 
@@ -7620,6 +7672,9 @@ msgstr "Видалений робочий простір"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "Видалено робочий простір"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "Робочі простори видалено, але не вдалося до кінця оновити бічну панель"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17435,6 +17490,9 @@ msgstr "Перезавантажити застосунок"
 msgid "Reload from disk"
 msgstr "Перезавантажити з диска"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "Перезавантажте Paradev, щоб оновити список робочих просторів."
+
 msgid "Reload to apply"
 msgstr "Перезавантажити, щоб застосувати"
 
@@ -18298,6 +18356,9 @@ msgstr "Рев'ю стає вузьким місцем"
 
 msgid "Review Dismissed"
 msgstr "Рев'ю відхилено"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "Перегляньте кожну помилку, перш ніж вирішувати, чи продовжувати."
 
 msgid "Review loads when the workspace wakes up"
 msgstr "Перевірка завантажиться, коли робочий простір прокинеться"
@@ -22231,6 +22292,9 @@ msgstr "Це закриє всі сеанси термінала вашої ор
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "Це закриє всі сеанси термінала, у цьому робочому просторі й усіх інших, і цю дію неможливо скасувати. Якщо вони лише ненадовго зависли, зазвичай достатньо зачекати."
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "Це закриє вибрані робочі простори та їхні термінали. Файли й гілки проєкту залишаться без змін."
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Це закриє робочий простір і його термінали. Файли, гілки та інші робочі простори проєкту залишаться без змін."
 
@@ -22463,6 +22527,9 @@ msgstr "Це посилання на пул-реквест недійсне."
 
 msgid "This recording is too long to transcribe"
 msgstr "Цей запис задовгий для розшифрування"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "Це видалить з диска всі вибрані worktrees і їхні записи робочих просторів."
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "Це видалить хост, його доступ і його робочі простори. Файли на машині залишаться. Якщо хост працює, він може з'явитися знову. Цю дію неможливо скасувати."
@@ -22976,6 +23043,9 @@ msgstr "Спробуйте ще раз або закрийте вікно й н�
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "Спробуйте ще раз або перезапустіть службу хоста з меню Paradev у системному треї."
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "Спробуйте ще раз. Якщо проблема не зникає, перезавантажте Paradev."
+
 msgid "Try early access features and previews."
 msgstr "Спробуйте функції раннього доступу та попередні версії."
 
@@ -23150,6 +23220,9 @@ msgstr "Безнадійний"
 msgid "Uncommitted"
 msgstr "Незакомічено"
 
+msgid "Uncommitted · Unpushed"
+msgstr "Незакомічено · Незапушено"
+
 msgid "Uncommitted changes"
 msgstr "Незакомічені зміни"
 
@@ -23282,6 +23355,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "Знято з публікації"
 
+msgid "Unpushed"
+msgstr "Незапушено"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "Зміни в хмарі, які ще не запушено. Збережіть і запуште роботу, яку хочете перенести."
 
@@ -23356,6 +23432,9 @@ msgstr "Оновити"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Оновіть {appName} на цій машині, щоб прикріплювати файли"
+
+msgid "Update {hostName} to use this setting."
+msgstr "Оновіть {hostName}, щоб використовувати це налаштування."
 
 msgid "Update available"
 msgstr "Доступне оновлення"
@@ -24553,6 +24632,9 @@ msgstr "Worktree на задачу"
 
 msgid "Worktrees"
 msgstr "Worktrees"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "Worktrees видаляються з диска; робочі простори в робочій копії проєкту лише закриваються. Файли в робочій копії залишаються без змін."
 
 msgid "Would you like to reassign it?"
 msgstr "Бажаєте перепризначити його?"

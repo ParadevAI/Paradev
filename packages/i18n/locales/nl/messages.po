@@ -308,6 +308,11 @@ msgstr "{0, plural, one {# vraag gesteld} other {# vragen gesteld}}"
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, one {Reacties gaan naar deze agent} other {Reacties gaan naar deze agents}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {Kan # werkruimte niet verwijderen} other {Kan # werkruimtes niet verwijderen}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -317,6 +322,10 @@ msgstr "{0, plural, one {# werkruimte aanmaken...} other {# werkruimtes aanmaken
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# automatisering definitief verwijderen?} other {# automatiseringen definitief verwijderen?}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {# werkruimte verwijderen?} other {# werkruimtes verwijderen?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {# automatisering verwijderd} other {# automatiseringen verwijderd}}"
@@ -324,6 +333,10 @@ msgstr "{0, plural, one {# automatisering verwijderd} other {# automatiseringen 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, one {# host zonder andere eigenaar verwijderd, samen met zijn werkruimten.} other {# hosts zonder andere eigenaar verwijderd, samen met hun werkruimten.}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {# werkruimte verwijderd} other {# werkruimtes verwijderd}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1022,6 +1035,9 @@ msgstr "{current} van {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} van {totalBranches}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {Na # dag} other {Na # dagen}}"
+
 msgid "{days} at {time}"
 msgstr "{days} om {time}"
 
@@ -1522,6 +1538,12 @@ msgstr "{subagentCount, plural, one {# subagent actief} other {# subagents actie
 msgid "{tallyText} open"
 msgstr "{tallyText} open"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, one {Toch verwijderen slaat het teardown-script voor de betreffende werkruimte over.} other {Toch verwijderen slaat het teardown-script voor de betreffende werkruimtes over.}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, one {Toch verwijderen} other {Toch # verwijderen}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, one {# agent-PR gemerged} other {# agent-PR's gemerged}}"
 
@@ -1597,6 +1619,12 @@ msgstr "Limiet {windowLabel}: {percent} gebruikt"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} van {0}"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}: host is niet beschikbaar"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}: teardown mislukt"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "{yearlyTotal} per gebruiker, jaarlijks gefactureerd"
@@ -2848,6 +2876,9 @@ msgstr "Ook beschikbaar als CommandDialog voor ⌘K-paletten"
 msgid "Also delete local branch"
 msgstr "Ook lokale branch verwijderen"
 
+msgid "Also delete local branches"
+msgstr "Ook lokale branches verwijderen"
+
 msgid "Also viewing this page"
 msgstr "Ook op deze pagina"
 
@@ -3265,6 +3296,9 @@ msgstr "Pagina gearchiveerd"
 
 msgid "Archived shown"
 msgstr "Gearchiveerde werkruimtes worden getoond"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "Gearchiveerde werkruimtes op {hostName} worden na deze tijd verwijderd. Werkruimtes met niet-gecommitte wijzigingen of niet-gepushte commits blijven bewaard, en branches worden nooit verwijderd."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6547,6 +6581,9 @@ msgstr "Kan het verplaatsen niet beëindigen"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Onbekend hoe het verplaatsen van deze chat gaat. Als hij niet is verplaatst, staat hij nog in de werkruimte waar hij vandaan kwam."
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "Kon het verwijderen van werkruimtes niet afronden"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "Kan poort {portNumber} niet doorsturen"
 
@@ -6848,6 +6885,9 @@ msgstr "Kan thread niet bijwerken"
 
 msgid "Couldn't upload {name}"
 msgstr "{name} uploaden mislukt"
+
+msgid "Couldn’t verify"
+msgstr "Kon het niet verifiëren"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "Geteld uit de bestandsbewerkingen van de agent. Wijzigingen via shellopdrachten, notebook- of MCP-tools of subagents tellen niet mee, en in een bestand dat meer dan eens is bewerkt kan een regel dubbel tellen."
@@ -7446,11 +7486,17 @@ msgstr "Account verwijderen?"
 msgid "Delete agent"
 msgstr "Agent verwijderen"
 
+msgid "Delete all…"
+msgstr "Alles verwijderen…"
+
 msgid "Delete anyway"
 msgstr "Toch verwijderen"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Met Toch verwijderen wordt het teardown-script volledig overgeslagen."
+
+msgid "Delete archived workspaces"
+msgstr "Gearchiveerde werkruimtes verwijderen"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7537,6 +7583,9 @@ msgstr "Thread verwijderen"
 msgid "Delete view {0}"
 msgstr "Weergave {0} verwijderen"
 
+msgid "Delete without checking"
+msgstr "Verwijderen zonder controle"
+
 msgid "Delete workspace"
 msgstr "Werkruimte verwijderen"
 
@@ -7583,6 +7632,9 @@ msgstr "\"{projectName}\" verwijderd van {0} van {1} apparaten. De andere houden
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" verwijderd. Je kunt het 30 dagen lang herstellen via Instellingen → Projecten."
 
+msgid "Deleted {completed} of {total}…"
+msgstr "{completed} van {total} verwijderd…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "Verwijderd {deletedWhen} · {deviceNames}"
 
@@ -7626,6 +7678,9 @@ msgstr "Verwijderde werkruimte"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "Werkruimte verwijderd"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "Werkruimtes verwijderd, maar de zijbalk kon niet worden bijgewerkt"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17441,6 +17496,9 @@ msgstr "App herladen"
 msgid "Reload from disk"
 msgstr "Opnieuw laden vanaf schijf"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "Herlaad Paradev om de lijst met werkruimtes te verversen."
+
 msgid "Reload to apply"
 msgstr "Opnieuw laden om toe te passen"
 
@@ -18304,6 +18362,9 @@ msgstr "Review wordt het knelpunt"
 
 msgid "Review Dismissed"
 msgstr "Review afgewezen"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "Bekijk elke fout voordat je besluit door te gaan."
 
 msgid "Review loads when the workspace wakes up"
 msgstr "Beoordeling laadt zodra de werkruimte gewekt is"
@@ -22237,6 +22298,9 @@ msgstr "Hiermee wordt elke terminalsessie van je organisatie{runningCountSuffix}
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "Hiermee worden alle terminalsessies gesloten, in deze werkruimte en in alle andere, en dat kan niet ongedaan worden gemaakt. Zitten ze maar even vast, dan helpt wachten meestal."
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "Hiermee sluit je de geselecteerde werkruimtes en hun terminals. De bestanden en branches van het project blijven ongewijzigd."
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Hiermee sluit je de werkruimte en de bijbehorende terminals. De bestanden, branches en andere werkruimtes van het project blijven ongewijzigd."
 
@@ -22469,6 +22533,9 @@ msgstr "Deze link naar een pull request is ongeldig."
 
 msgid "This recording is too long to transcribe"
 msgstr "Deze opname is te lang om te transcriberen"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "Hiermee wordt elke geselecteerde worktree van schijf gehaald en het bijbehorende werkruimterecord verwijderd."
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "Hiermee worden de host, de toegang en de werkruimtes verwijderd. Bestanden op de machine blijven staan. Een draaiende host kan weer verschijnen. Dit kan niet ongedaan worden gemaakt."
@@ -22982,6 +23049,9 @@ msgstr "Probeer het opnieuw, of sluit dit en druk in de chat op Doorgaan."
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "Probeer het opnieuw of herstart de hostservice via het Paradev-menu in het systeemvak."
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "Probeer het opnieuw. Blijft het misgaan, herlaad dan Paradev."
+
 msgid "Try early access features and previews."
 msgstr "Probeer early-accessfuncties en previews."
 
@@ -23156,6 +23226,9 @@ msgstr "Oninbaar"
 msgid "Uncommitted"
 msgstr "Niet gecommit"
 
+msgid "Uncommitted · Unpushed"
+msgstr "Niet gecommit · Niet gepusht"
+
 msgid "Uncommitted changes"
 msgstr "Niet-gecommitte wijzigingen"
 
@@ -23288,6 +23361,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "Publicatie ingetrokken"
 
+msgid "Unpushed"
+msgstr "Niet gepusht"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "Niet-gepushte cloudwijzigingen. Sla het werk dat je wilt overzetten op en push het."
 
@@ -23362,6 +23438,9 @@ msgstr "Bijwerken"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Werk {appName} op deze machine bij om bestanden toe te voegen"
+
+msgid "Update {hostName} to use this setting."
+msgstr "Werk {hostName} bij om deze instelling te gebruiken."
 
 msgid "Update available"
 msgstr "Update beschikbaar"
@@ -24559,6 +24638,9 @@ msgstr "Worktree per taak"
 
 msgid "Worktrees"
 msgstr "Worktrees"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "Worktrees worden van de schijf verwijderd; werkruimtes op de checkout van het project worden alleen gesloten. Bestanden in de checkout blijven ongewijzigd."
 
 msgid "Would you like to reassign it?"
 msgstr "Wil je hem opnieuw toewijzen?"

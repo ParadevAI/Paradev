@@ -308,6 +308,11 @@ msgstr "{0, plural, one {# domanda posta} other {# domande poste}}"
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, one {I commenti vanno a questo agente} other {I commenti vanno a questi agenti}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {Impossibile eliminare # workspace} other {Impossibile eliminare # workspace}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -317,6 +322,10 @@ msgstr "{0, plural, one {Creazione di # workspace...} other {Creazione di # work
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Eliminare definitivamente # automazione?} other {Eliminare definitivamente # automazioni?}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {Eliminare # workspace?} other {Eliminare # workspace?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {# automazione eliminata} other {# automazioni eliminate}}"
@@ -324,6 +333,10 @@ msgstr "{0, plural, one {# automazione eliminata} other {# automazioni eliminate
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, one {# host senza altri proprietari eliminato insieme ai suoi workspace.} other {# host senza altri proprietari eliminati insieme ai loro workspace.}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {Eliminato # workspace} other {Eliminati # workspace}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1022,6 +1035,9 @@ msgstr "{current} di {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} di {totalBranches}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {Dopo # giorno} other {Dopo # giorni}}"
+
 msgid "{days} at {time}"
 msgstr "{days} alle {time}"
 
@@ -1522,6 +1538,12 @@ msgstr "{subagentCount, plural, one {# sottoagente in esecuzione} other {# sotto
 msgid "{tallyText} open"
 msgstr "{tallyText} aperti"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, one {\"Elimina comunque\" salta lo script di teardown per il workspace interessato.} other {\"Elimina comunque\" salta lo script di teardown per i workspace interessati.}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, one {Elimina comunque} other {Elimina comunque #}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, one {# PR dell'agente unita} other {# PR dell'agente unite}}"
 
@@ -1597,6 +1619,12 @@ msgstr "Limite {windowLabel}: {percent} utilizzato"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} di {0}"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}: host non disponibile"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}: teardown non riuscito"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "{yearlyTotal} per utente, fatturazione annuale"
@@ -2848,6 +2876,9 @@ msgstr "Disponibile anche come CommandDialog per le palette ⌘K"
 msgid "Also delete local branch"
 msgstr "Elimina anche il branch locale"
 
+msgid "Also delete local branches"
+msgstr "Elimina anche i branch locali"
+
 msgid "Also viewing this page"
 msgstr "Stanno guardando anche questa pagina"
 
@@ -3265,6 +3296,9 @@ msgstr "Pagina archiviata"
 
 msgid "Archived shown"
 msgstr "Archiviati visibili"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "I workspace archiviati su {hostName} vengono eliminati dopo questo tempo. Quelli con modifiche non committate o commit non inviati vengono mantenuti e i branch non vengono mai eliminati."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6547,6 +6581,9 @@ msgstr "Impossibile terminare lo spostamento"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Non si sa a che punto è lo spostamento di questa chat. Se non è stata spostata, è ancora nel workspace di origine."
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "Impossibile completare l'eliminazione dei workspace"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "Impossibile inoltrare la porta {portNumber}"
 
@@ -6848,6 +6885,9 @@ msgstr "Impossibile aggiornare il thread"
 
 msgid "Couldn't upload {name}"
 msgstr "Impossibile caricare {name}"
+
+msgid "Couldn’t verify"
+msgstr "Impossibile verificare"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "Conteggiato dalle modifiche ai file dell'agente. Le modifiche fatte con comandi shell, strumenti notebook o MCP, o dai sottoagenti non sono incluse, e in un file modificato più volte una riga può contare due volte."
@@ -7446,11 +7486,17 @@ msgstr "Eliminare l'account?"
 msgid "Delete agent"
 msgstr "Elimina l'agente"
 
+msgid "Delete all…"
+msgstr "Elimina tutto…"
+
 msgid "Delete anyway"
 msgstr "Elimina comunque"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "\"Elimina comunque\" salterà completamente lo script di teardown."
+
+msgid "Delete archived workspaces"
+msgstr "Elimina i workspace archiviati"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7537,6 +7583,9 @@ msgstr "Elimina il thread"
 msgid "Delete view {0}"
 msgstr "Elimina la vista {0}"
 
+msgid "Delete without checking"
+msgstr "Elimina senza verificare"
+
 msgid "Delete workspace"
 msgstr "Elimina il workspace"
 
@@ -7583,6 +7632,9 @@ msgstr "\"{projectName}\" eliminato da {0} dispositivi su {1}. Gli altri manteng
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" eliminato. Puoi ripristinarlo da Impostazioni → Progetti per 30 giorni."
 
+msgid "Deleted {completed} of {total}…"
+msgstr "Eliminati {completed} su {total}…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "Eliminato {deletedWhen} · {deviceNames}"
 
@@ -7626,6 +7678,9 @@ msgstr "Workspace eliminato"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "Workspace eliminato"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "Workspace eliminati, ma non è stato possibile aggiornare la barra laterale"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17441,6 +17496,9 @@ msgstr "Ricarica l'app"
 msgid "Reload from disk"
 msgstr "Ricarica dal disco"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "Ricarica Paradev per aggiornare l'elenco dei workspace."
+
 msgid "Reload to apply"
 msgstr "Ricarica per applicare"
 
@@ -18304,6 +18362,9 @@ msgstr "La revisione diventa il collo di bottiglia"
 
 msgid "Review Dismissed"
 msgstr "Revisione respinta"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "Esamina ogni errore prima di decidere se continuare."
 
 msgid "Review loads when the workspace wakes up"
 msgstr "La revisione si carica quando il workspace si riattiva"
@@ -22237,6 +22298,9 @@ msgstr "Questo chiude tutte le sessioni del terminale della tua organizzazione{r
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "Questo chiude tutte le sessioni del terminale, in questo workspace e in tutti gli altri, e non può essere annullato. Se sono bloccati solo per poco, di solito basta aspettare."
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "Questo chiude i workspace selezionati e i loro terminali. I file e i branch del progetto restano invariati."
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Questo chiude il workspace e i suoi terminali. I file, i branch e gli altri workspace del progetto restano invariati."
 
@@ -22469,6 +22533,9 @@ msgstr "Questo link alla pull request non è valido."
 
 msgid "This recording is too long to transcribe"
 msgstr "Questa registrazione è troppo lunga da trascrivere"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "Rimuove dal disco ogni worktree selezionato ed elimina il record del suo workspace."
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "Questo rimuove l'host, i suoi accessi e i suoi workspace. I file sulla macchina restano. Un host in esecuzione può ricomparire. L'operazione non può essere annullata."
@@ -22982,6 +23049,9 @@ msgstr "Riprova, oppure chiudi qui e premi Continua nella chat."
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "Riprova o riavvia il servizio host dal menu di Paradev nell’area di notifica."
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "Riprova. Se il problema persiste, ricarica Paradev."
+
 msgid "Try early access features and previews."
 msgstr "Prova le funzioni in accesso anticipato e le anteprime."
 
@@ -23156,6 +23226,9 @@ msgstr "Non esigibile"
 msgid "Uncommitted"
 msgstr "Non committato"
 
+msgid "Uncommitted · Unpushed"
+msgstr "Non committato · Non pushato"
+
 msgid "Uncommitted changes"
 msgstr "Modifiche non committate"
 
@@ -23288,6 +23361,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "Pubblicazione annullata"
 
+msgid "Unpushed"
+msgstr "Non pushato"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "Modifiche nel cloud non ancora inviate. Salva ed esegui il push del lavoro da trasferire."
 
@@ -23362,6 +23438,9 @@ msgstr "Aggiorna"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Aggiorna {appName} su questa macchina per allegare file"
+
+msgid "Update {hostName} to use this setting."
+msgstr "Aggiorna {hostName} per usare questa impostazione."
 
 msgid "Update available"
 msgstr "Aggiornamento disponibile"
@@ -24559,6 +24638,9 @@ msgstr "Un worktree per attività"
 
 msgid "Worktrees"
 msgstr "Worktree"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "I worktree vengono rimossi dal disco; i workspace sul checkout del progetto vengono solo chiusi. I file nel checkout restano invariati."
 
 msgid "Would you like to reassign it?"
 msgstr "Vuoi riassegnarla?"

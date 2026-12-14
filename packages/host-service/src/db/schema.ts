@@ -144,6 +144,8 @@ export const hostSettings = sqliteTable("host_settings", {
 	// inject (CLAUDE_CONFIG_DIR / CODEX_HOME). Null = the system default login.
 	defaultClaudeConfigDir: text("default_claude_config_dir"),
 	defaultCodexHome: text("default_codex_home"),
+	// Days a user-archived workspace is kept before it is deleted. Null = never.
+	archivedWorkspaceRetentionDays: integer("archived_workspace_retention_days"),
 });
 
 export const pullRequests = sqliteTable(

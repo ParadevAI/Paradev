@@ -308,6 +308,11 @@ msgstr "{0, plural, other {Mengajukan # pertanyaan}}"
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, one {Komentar masuk ke agen ini} other {Komentar masuk ke agen-agen ini}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {Tidak bisa menghapus # workspace} other {Tidak bisa menghapus # workspace}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -317,6 +322,10 @@ msgstr "{0, plural, one {Membuat # workspace...} other {Membuat # workspace...}}
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {Hapus # otomatisasi secara permanen?} other {Hapus # otomatisasi secara permanen?}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {Hapus # workspace?} other {Hapus # workspace?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {# otomatisasi dihapus} other {# otomatisasi dihapus}}"
@@ -324,6 +333,10 @@ msgstr "{0, plural, one {# otomatisasi dihapus} other {# otomatisasi dihapus}}"
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, other {# host tanpa pemilik lain dihapus beserta workspace-nya.}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {Menghapus # workspace} other {Menghapus # workspace}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1022,6 +1035,9 @@ msgstr "{current} dari {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} dari {totalBranches}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {Setelah # hari} other {Setelah # hari}}"
+
 msgid "{days} at {time}"
 msgstr "{days} pukul {time}"
 
@@ -1522,6 +1538,12 @@ msgstr "{subagentCount, plural, other {# subagen berjalan}}"
 msgid "{tallyText} open"
 msgstr "{tallyText} terbuka"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, one {Tetap hapus akan melewati skrip teardown untuk workspace yang terdampak.} other {Tetap hapus akan melewati skrip teardown untuk workspace yang terdampak.}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, one {Tetap hapus} other {Tetap hapus #}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, other {# PR agen digabungkan}}"
 
@@ -1597,6 +1619,12 @@ msgstr "Batas {windowLabel}: {percent} terpakai"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} dari {0}"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}: host tidak tersedia"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}: teardown gagal"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "{yearlyTotal} per pengguna, ditagih tahunan"
@@ -2848,6 +2876,9 @@ msgstr "Tersedia juga sebagai CommandDialog untuk palet ⌘K"
 msgid "Also delete local branch"
 msgstr "Hapus juga branch lokal"
 
+msgid "Also delete local branches"
+msgstr "Hapus juga branch lokal"
+
 msgid "Also viewing this page"
 msgstr "Juga melihat halaman ini"
 
@@ -3265,6 +3296,9 @@ msgstr "Halaman diarsipkan"
 
 msgid "Archived shown"
 msgstr "Arsip ditampilkan"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "Workspace yang diarsipkan di {hostName} dihapus setelah waktu ini. Workspace dengan perubahan yang belum di-commit atau commit yang belum di-push tetap disimpan, dan branch tidak pernah dihapus."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6547,6 +6581,9 @@ msgstr "Tidak dapat mengakhiri pemindahan"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Tidak diketahui bagaimana pemindahan chat ini berjalan. Jika tidak dipindahkan, chat masih ada di workspace asalnya."
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "Tidak bisa menyelesaikan penghapusan workspace"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "Tidak bisa meneruskan port {portNumber}"
 
@@ -6848,6 +6885,9 @@ msgstr "Tidak bisa memperbarui thread"
 
 msgid "Couldn't upload {name}"
 msgstr "Gagal mengunggah {name}"
+
+msgid "Couldn’t verify"
+msgstr "Tidak bisa memverifikasi"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "Dihitung dari edit file oleh agen. Perubahan lewat perintah shell, alat notebook atau MCP, atau subagen tidak termasuk, dan baris di file yang diedit lebih dari sekali bisa terhitung dua kali."
@@ -7446,11 +7486,17 @@ msgstr "Hapus akun?"
 msgid "Delete agent"
 msgstr "Hapus agen"
 
+msgid "Delete all…"
+msgstr "Hapus semua…"
+
 msgid "Delete anyway"
 msgstr "Tetap hapus"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Tetap hapus akan melewati skrip teardown sepenuhnya."
+
+msgid "Delete archived workspaces"
+msgstr "Hapus workspace yang diarsipkan"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7537,6 +7583,9 @@ msgstr "Hapus thread"
 msgid "Delete view {0}"
 msgstr "Hapus tampilan {0}"
 
+msgid "Delete without checking"
+msgstr "Hapus tanpa memeriksa"
+
 msgid "Delete workspace"
 msgstr "Hapus workspace"
 
@@ -7583,6 +7632,9 @@ msgstr "\"{projectName}\" dihapus dari {0} dari {1} perangkat. Perangkat lain te
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" dihapus. Anda dapat memulihkannya dari Pengaturan → Proyek selama 30 hari."
 
+msgid "Deleted {completed} of {total}…"
+msgstr "{completed} dari {total} dihapus…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "Dihapus {deletedWhen} · {deviceNames}"
 
@@ -7626,6 +7678,9 @@ msgstr "Workspace yang dihapus"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "Workspace dihapus"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "Workspace terhapus, tapi tidak bisa menyelesaikan pembaruan sidebar"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17441,6 +17496,9 @@ msgstr "Muat ulang aplikasi"
 msgid "Reload from disk"
 msgstr "Muat ulang dari disk"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "Muat ulang Paradev untuk menyegarkan daftar workspace."
+
 msgid "Reload to apply"
 msgstr "Muat ulang untuk menerapkan"
 
@@ -18304,6 +18362,9 @@ msgstr "Review menjadi hambatan utama"
 
 msgid "Review Dismissed"
 msgstr "Review Diabaikan"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "Tinjau tiap kegagalan sebelum memutuskan untuk melanjutkan."
 
 msgid "Review loads when the workspace wakes up"
 msgstr "Tinjauan dimuat saat workspace bangun"
@@ -22237,6 +22298,9 @@ msgstr "Ini menutup setiap sesi terminal untuk organisasi Anda{runningCountSuffi
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "Ini menutup setiap sesi terminal, di workspace ini maupun yang lain, dan tidak bisa dibatalkan. Kalau hanya macet sebentar, menunggu biasanya cukup."
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "Ini menutup workspace yang dipilih beserta terminalnya. File dan branch proyek tetap seperti semula."
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Ini menutup workspace beserta terminalnya. File, branch, dan workspace lain dari proyek tetap seperti semula."
 
@@ -22469,6 +22533,9 @@ msgstr "Tautan pull request ini tidak valid."
 
 msgid "This recording is too long to transcribe"
 msgstr "Rekaman ini terlalu panjang untuk ditranskripsi"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "Ini menghapus setiap worktree terpilih dari disk dan menghapus catatan workspace-nya."
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "Ini menghapus host, aksesnya, dan workspace-nya. File di mesin itu tetap ada. Host yang berjalan bisa muncul lagi. Ini tidak bisa dibatalkan."
@@ -22982,6 +23049,9 @@ msgstr "Coba lagi, atau tutup ini dan tekan Lanjutkan di obrolan."
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "Coba lagi, atau mulai ulang layanan host dari menu Paradev di baki sistem."
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "Coba lagi. Kalau masih bermasalah, muat ulang Paradev."
+
 msgid "Try early access features and previews."
 msgstr "Coba fitur akses awal dan pratinjau."
 
@@ -23156,6 +23226,9 @@ msgstr "Tak tertagih"
 msgid "Uncommitted"
 msgstr "Belum di-commit"
 
+msgid "Uncommitted · Unpushed"
+msgstr "Belum di-commit · Belum di-push"
+
 msgid "Uncommitted changes"
 msgstr "Perubahan yang belum di-commit"
 
@@ -23288,6 +23361,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "Publikasi dibatalkan"
 
+msgid "Unpushed"
+msgstr "Belum di-push"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "Perubahan cloud yang belum di-push. Simpan dan push pekerjaan yang ingin dipindahkan."
 
@@ -23362,6 +23438,9 @@ msgstr "Perbarui"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Perbarui {appName} di mesin ini untuk melampirkan file"
+
+msgid "Update {hostName} to use this setting."
+msgstr "Perbarui {hostName} untuk menggunakan pengaturan ini."
 
 msgid "Update available"
 msgstr "Pembaruan tersedia"
@@ -24559,6 +24638,9 @@ msgstr "Worktree per tugas"
 
 msgid "Worktrees"
 msgstr "Worktree"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "Worktree dihapus dari disk; workspace di checkout proyek hanya ditutup. File di checkout tetap seperti semula."
 
 msgid "Would you like to reassign it?"
 msgstr "Ingin menetapkannya ulang?"

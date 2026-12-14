@@ -308,6 +308,11 @@ msgstr "{0, plural, one {# soru soruldu} other {# soru soruldu}}"
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, one {Yorumlar bu ajana gider} other {Yorumlar bu ajanlara gider}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {# çalışma alanı silinemedi} other {# çalışma alanı silinemedi}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -317,6 +322,10 @@ msgstr "{0, plural, one {# çalışma alanı oluşturuluyor...} other {# çalı�
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {# otomasyon kalıcı olarak silinsin mi?} other {# otomasyon kalıcı olarak silinsin mi?}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {# çalışma alanı silinsin mi?} other {# çalışma alanı silinsin mi?}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {# otomasyon silindi} other {# otomasyon silindi}}"
@@ -324,6 +333,10 @@ msgstr "{0, plural, one {# otomasyon silindi} other {# otomasyon silindi}}"
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, one {Başka sahibi olmayan # host, çalışma alanlarıyla birlikte silindi.} other {Başka sahibi olmayan # host, çalışma alanlarıyla birlikte silindi.}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {# çalışma alanı silindi} other {# çalışma alanı silindi}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1022,6 +1035,9 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} içinden {currentPage}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {# gün sonra} other {# gün sonra}}"
+
 msgid "{days} at {time}"
 msgstr "{days}, saat {time}"
 
@@ -1522,6 +1538,12 @@ msgstr "{subagentCount, plural, one {# alt ajan çalışıyor} other {# alt ajan
 msgid "{tallyText} open"
 msgstr "{tallyText} açık"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, one {Yine de sil, etkilenen çalışma alanı için kapatma betiğini atlar.} other {Yine de sil, etkilenen çalışma alanları için kapatma betiğini atlar.}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, one {Yine de sil} other {Yine de # tanesini sil}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, one {# ajan PR'ı birleştirildi} other {# ajan PR'ı birleştirildi}}"
 
@@ -1597,6 +1619,12 @@ msgstr "{windowLabel} sınırı: {percent} kullanıldı"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} / {0}"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}: host kullanılamıyor"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}: kapatma başarısız"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "Kullanıcı başına {yearlyTotal}, yıllık faturalandırılır"
@@ -2848,6 +2876,9 @@ msgstr "⌘K paletleri için CommandDialog olarak da kullanılabilir"
 msgid "Also delete local branch"
 msgstr "Yerel dalı da sil"
 
+msgid "Also delete local branches"
+msgstr "Yerel dalları da sil"
+
 msgid "Also viewing this page"
 msgstr "Bu sayfayı görüntüleyen diğer kişiler"
 
@@ -3265,6 +3296,9 @@ msgstr "Sayfa arşivlendi"
 
 msgid "Archived shown"
 msgstr "Arşivlenenler gösteriliyor"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "{hostName} üzerindeki arşivlenmiş çalışma alanları bu süreden sonra silinir. Commit edilmemiş değişiklikleri veya push edilmemiş commit'leri olan çalışma alanları korunur ve dallar asla silinmez."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6547,6 +6581,9 @@ msgstr "Taşıma sonlandırılamadı"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "Bu sohbetin taşınmasının ne durumda olduğu bilinmiyor. Taşınmadıysa hâlâ geldiği çalışma alanındadır."
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "Çalışma alanlarını silme işlemi tamamlanamadı"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "{portNumber} portu yönlendirilemedi"
 
@@ -6848,6 +6885,9 @@ msgstr "Konu güncellenemedi"
 
 msgid "Couldn't upload {name}"
 msgstr "{name} yüklenemedi"
+
+msgid "Couldn’t verify"
+msgstr "Doğrulanamadı"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "Ajanın dosya düzenlemelerinden sayıldı. Kabuk komutları, notebook veya MCP araçları ya da alt ajanlarla yapılan değişiklikler dahil değildir ve birden fazla düzenlenen bir dosyada bir satır iki kez sayılabilir."
@@ -7446,11 +7486,17 @@ msgstr "Hesap silinsin mi?"
 msgid "Delete agent"
 msgstr "Ajanı sil"
 
+msgid "Delete all…"
+msgstr "Tümünü sil…"
+
 msgid "Delete anyway"
 msgstr "Yine de sil"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Yine de sil, kapatma betiğini tamamen atlar."
+
+msgid "Delete archived workspaces"
+msgstr "Arşivlenmiş çalışma alanlarını sil"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7537,6 +7583,9 @@ msgstr "Konuyu sil"
 msgid "Delete view {0}"
 msgstr "{0} görünümünü sil"
 
+msgid "Delete without checking"
+msgstr "Denetlemeden sil"
+
 msgid "Delete workspace"
 msgstr "Çalışma alanını sil"
 
@@ -7583,6 +7632,9 @@ msgstr "\"{projectName}\", {1} cihazın {0} tanesinden silindi. Diğerleri kopya
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "\"{projectName}\" silindi. 30 gün boyunca Ayarlar → Projeler bölümünden geri yükleyebilirsin."
 
+msgid "Deleted {completed} of {total}…"
+msgstr "{total} öğeden {completed} tanesi silindi…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "{deletedWhen} silindi · {deviceNames}"
 
@@ -7626,6 +7678,9 @@ msgstr "Silinmiş çalışma alanı"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "Çalışma alanı silindi"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "Çalışma alanları silindi, ancak kenar çubuğu güncellenemedi"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17441,6 +17496,9 @@ msgstr "Uygulamayı yeniden yükle"
 msgid "Reload from disk"
 msgstr "Diskten yeniden yükle"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "Çalışma alanı listesini yenilemek için Paradev'i yeniden yükleyin."
+
 msgid "Reload to apply"
 msgstr "Uygulamak için yeniden yükle"
 
@@ -18304,6 +18362,9 @@ msgstr "İnceleme darboğaz hâline gelir"
 
 msgid "Review Dismissed"
 msgstr "İnceleme yok sayıldı"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "Devam edip etmemeye karar vermeden önce her hatayı inceleyin."
 
 msgid "Review loads when the workspace wakes up"
 msgstr "İnceleme, çalışma alanı uyandığında yüklenir"
@@ -22237,6 +22298,9 @@ msgstr "Bu işlem kuruluşunuzdaki her terminal oturumunu kapatır{runningCountS
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "Bu işlem, bu çalışma alanındaki ve diğerlerindeki her terminal oturumunu kapatır ve geri alınamaz. Yalnızca kısa süre takıldılarsa beklemek genellikle onları geri getirir."
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "Bu, seçili çalışma alanlarını ve terminallerini kapatır. Projenin dosyaları ve dalları olduğu gibi kalır."
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "Bu, çalışma alanını ve terminallerini kapatır. Projenin dosyaları, dalları ve diğer çalışma alanları olduğu gibi kalır."
 
@@ -22469,6 +22533,9 @@ msgstr "Bu pull request bağlantısı geçersiz."
 
 msgid "This recording is too long to transcribe"
 msgstr "Bu kayıt yazıya dökmek için çok uzun"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "Bu işlem, seçili her worktree'yi diskten kaldırır ve çalışma alanı kaydını siler."
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "Bu işlem host'u, erişimini ve çalışma alanlarını kaldırır. Makinedeki dosyalar kalır. Çalışan bir host yeniden görünebilir. Bu geri alınamaz."
@@ -22982,6 +23049,9 @@ msgstr "Tekrar deneyin ya da bunu kapatıp sohbette Devam'a basın."
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "Tekrar deneyin veya sistem tepsisindeki Paradev menüsünden ana makine hizmetini yeniden başlatın."
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "Yeniden deneyin. Sorun sürerse Paradev'i yeniden yükleyin."
+
 msgid "Try early access features and previews."
 msgstr "Erken erişim özelliklerini ve önizlemeleri deneyin."
 
@@ -23156,6 +23226,9 @@ msgstr "Tahsil edilemez"
 msgid "Uncommitted"
 msgstr "Commit'lenmemiş"
 
+msgid "Uncommitted · Unpushed"
+msgstr "Commit'lenmemiş · Push edilmemiş"
+
 msgid "Uncommitted changes"
 msgstr "Commit'lenmemiş değişiklikler"
 
@@ -23288,6 +23361,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "Yayından kaldırıldı"
 
+msgid "Unpushed"
+msgstr "Push edilmemiş"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "Gönderilmemiş bulut değişiklikleri. Taşımak istediğiniz çalışmayı kaydedip gönderin."
 
@@ -23362,6 +23438,9 @@ msgstr "Güncelle"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Dosya eklemek için bu makinede {appName}'i güncelleyin"
+
+msgid "Update {hostName} to use this setting."
+msgstr "Bu ayarı kullanmak için {hostName} ana bilgisayarını güncelleyin."
 
 msgid "Update available"
 msgstr "Güncelleme mevcut"
@@ -24559,6 +24638,9 @@ msgstr "Görev başına worktree"
 
 msgid "Worktrees"
 msgstr "Worktree'ler"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "Worktree'ler diskten kaldırılır; projenin checkout'undaki çalışma alanları yalnızca kapanır. Checkout'taki dosyalar olduğu gibi kalır."
 
 msgid "Would you like to reassign it?"
 msgstr "Yeniden atamak ister misiniz?"

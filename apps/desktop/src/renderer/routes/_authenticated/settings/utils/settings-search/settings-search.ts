@@ -61,6 +61,7 @@ export const SETTING_ITEM_ID = {
 	GIT_GITHUB_CLI: "git-github-cli",
 	GIT_BRANCH_PREFIX: "git-branch-prefix",
 	GIT_WORKTREE_LOCATION: "git-worktree-location",
+	GIT_ARCHIVED_WORKSPACE_CLEANUP: "git-archived-workspace-cleanup",
 
 	AGENTS_INSTALL: "agents-install",
 	AGENTS_ENABLED: "agents-enabled",
@@ -889,6 +890,25 @@ const SETTINGS_ITEMS: SettingsItem[] = [
 			"storage",
 			"base",
 			"default",
+		],
+	},
+	{
+		id: SETTING_ITEM_ID.GIT_ARCHIVED_WORKSPACE_CLEANUP,
+		section: "git",
+		title: "Delete archived workspaces",
+		description:
+			"Delete archived workspaces automatically after a number of days",
+		keywords: [
+			"archive",
+			"archived",
+			"delete",
+			"cleanup",
+			"clean up",
+			"retention",
+			"auto",
+			"automatic",
+			"workspace",
+			"disk",
 		],
 	},
 	{

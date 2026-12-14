@@ -308,6 +308,11 @@ msgstr "{0, plural, other {提出了 # 个问题}}"
 msgid "{0, plural, one {Comments go to this agent} other {Comments go to these agents}}"
 msgstr "{0, plural, one {评论将发送给此智能体} other {评论将发送给这些智能体}}"
 
+#. placeholder {0}: failures.length
+#. placeholder {0}: nextFailures.length
+msgid "{0, plural, one {Couldn’t delete # workspace} other {Couldn’t delete # workspaces}}"
+msgstr "{0, plural, one {无法删除#个工作区} other {无法删除#个工作区}}"
+
 #. placeholder {0}: issues.length
 #. placeholder {0}: tasks.length
 msgid "{0, plural, one {Creating # workspace...} other {Creating # workspaces...}}"
@@ -317,6 +322,10 @@ msgstr "{0, plural, one {正在创建#个工作区...} other {正在创建#个�
 msgid "{0, plural, one {Delete # automation permanently?} other {Delete # automations permanently?}}"
 msgstr "{0, plural, one {永久删除 # 个自动化？} other {永久删除 # 个自动化？}}"
 
+#. placeholder {0}: workspaces.length
+msgid "{0, plural, one {Delete # workspace?} other {Delete # workspaces?}}"
+msgstr "{0, plural, one {删除#个工作区？} other {删除#个工作区？}}"
+
 #. placeholder {0}: targets.length
 msgid "{0, plural, one {Deleted # automation} other {Deleted # automations}}"
 msgstr "{0, plural, one {已删除 # 个自动化} other {已删除 # 个自动化}}"
@@ -324,6 +333,10 @@ msgstr "{0, plural, one {已删除 # 个自动化} other {已删除 # 个自动�
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deleted # host with no other owner, along with its workspaces.} other {Deleted # hosts with no other owner, along with their workspaces.}}"
 msgstr "{0, plural, other {已删除 # 台没有其他所有者的主机及其工作区。}}"
+
+#. placeholder {0}: deletedIds.length
+msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
+msgstr "{0, plural, one {已删除#个工作区} other {已删除#个工作区}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -1022,6 +1035,9 @@ msgstr "第 {current} 项，共 {total}+ 项"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
+msgid "{days, plural, one {After # day} other {After # days}}"
+msgstr "{days, plural, one {# 天后} other {# 天后}}"
+
 msgid "{days} at {time}"
 msgstr "{days}{time}"
 
@@ -1522,6 +1538,12 @@ msgstr "{subagentCount, plural, other {# 个子智能体运行中}}"
 msgid "{tallyText} open"
 msgstr "{tallyText}已开启"
 
+msgid "{teardownFailureCount, plural, one {Delete anyway skips the teardown script for the affected workspace.} other {Delete anyway skips the teardown script for the affected workspaces.}}"
+msgstr "{teardownFailureCount, plural, one {“仍然删除”会跳过受影响工作区的清理脚本。} other {“仍然删除”会跳过受影响工作区的清理脚本。}}"
+
+msgid "{teardownFailureCount, plural, one {Delete anyway} other {Delete # anyway}}"
+msgstr "{teardownFailureCount, plural, one {仍然删除} other {仍然删除#个}}"
+
 msgid "{threshold, plural, one {# agent PR merged} other {# agent PRs merged}}"
 msgstr "{threshold, plural, other {已合并 # 个智能体 PR}}"
 
@@ -1597,6 +1619,12 @@ msgstr "{windowLabel} 限额：已使用 {percent}"
 #. placeholder {0}: members.length
 msgid "{withAccounts} of {0}"
 msgstr "{withAccounts} / {0}"
+
+msgid "{workspaceName}: host is unavailable"
+msgstr "{workspaceName}：主机不可用"
+
+msgid "{workspaceName}: teardown failed"
+msgstr "{workspaceName}：清理失败"
 
 msgid "{yearlyTotal} per user, billed yearly"
 msgstr "每用户{yearlyTotal}，按年计费"
@@ -2848,6 +2876,9 @@ msgstr "也可用作CommandDialog，用于⌘K命令面板"
 msgid "Also delete local branch"
 msgstr "同时删除本地分支"
 
+msgid "Also delete local branches"
+msgstr "同时删除本地分支"
+
 msgid "Also viewing this page"
 msgstr "也在查看此页面的人"
 
@@ -3265,6 +3296,9 @@ msgstr "已归档页面"
 
 msgid "Archived shown"
 msgstr "已显示归档"
+
+msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "{hostName} 上已归档的工作区会在这段时间后删除。有未提交更改或未推送提交的工作区会保留，分支永远不会被删除。"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -6547,6 +6581,9 @@ msgstr "无法结束移动"
 msgid "Couldn't find how this chat's move is going. If it didn't move, it is still in the workspace it came from."
 msgstr "不清楚此聊天的移动进度。如果它没有被移动，仍在原来的工作区中。"
 
+msgid "Couldn’t finish deleting workspaces"
+msgstr "没能完成工作区的删除"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "无法转发端口 {portNumber}"
 
@@ -6848,6 +6885,9 @@ msgstr "无法更新讨论"
 
 msgid "Couldn't upload {name}"
 msgstr "无法上传 {name}"
+
+msgid "Couldn’t verify"
+msgstr "无法确认"
 
 msgid "Counted from the agent's file edits. Changes made by shell commands, notebook or MCP tools, or subagents are not included, and a file edited more than once can count a line twice."
 msgstr "根据智能体的文件编辑统计。不包括通过 shell 命令、notebook 或 MCP 工具以及子智能体所做的更改，多次编辑的文件中同一行可能被计算两次。"
@@ -7446,11 +7486,17 @@ msgstr "删除账户？"
 msgid "Delete agent"
 msgstr "删除智能体"
 
+msgid "Delete all…"
+msgstr "全部删除…"
+
 msgid "Delete anyway"
 msgstr "仍然删除"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「仍然删除」将完全跳过清理脚本。"
+
+msgid "Delete archived workspaces"
+msgstr "删除已归档的工作区"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -7537,6 +7583,9 @@ msgstr "删除讨论串"
 msgid "Delete view {0}"
 msgstr "删除视图 {0}"
 
+msgid "Delete without checking"
+msgstr "不检查直接删除"
+
 msgid "Delete workspace"
 msgstr "删除工作区"
 
@@ -7583,6 +7632,9 @@ msgstr "已从 {1} 台设备中的 {0} 台删除“{projectName}”。其他设�
 msgid "Deleted \"{projectName}\". You can restore it from Settings → Projects for 30 days."
 msgstr "已删除“{projectName}”。你可以在 30 天内从“设置 → 项目”恢复它。"
 
+msgid "Deleted {completed} of {total}…"
+msgstr "已删除 {completed} 个，共 {total} 个…"
+
 msgid "Deleted {deletedWhen} · {deviceNames}"
 msgstr "{deletedWhen}删除 · {deviceNames}"
 
@@ -7626,6 +7678,9 @@ msgstr "已删除的工作区"
 msgctxt "Paradev tool"
 msgid "Deleted workspace"
 msgstr "已删除工作区"
+
+msgid "Deleted workspaces, but couldn’t finish updating the sidebar"
+msgstr "工作区已删除，但侧边栏没能更新完"
 
 #. placeholder {0}: account?.sourceLabel
 msgid "Deletes the {0} profile and its saved sign-in on this machine. The account itself is unaffected."
@@ -17441,6 +17496,9 @@ msgstr "重新加载应用"
 msgid "Reload from disk"
 msgstr "从磁盘重新加载"
 
+msgid "Reload Paradev to refresh the workspace list."
+msgstr "重新加载Paradev以刷新工作区列表。"
+
 msgid "Reload to apply"
 msgstr "重新加载以应用"
 
@@ -18304,6 +18362,9 @@ msgstr "审查成为瓶颈"
 
 msgid "Review Dismissed"
 msgstr "审查已忽略"
+
+msgid "Review each failure before deciding whether to continue."
+msgstr "在决定是否继续之前，请逐个查看失败原因。"
 
 msgid "Review loads when the workspace wakes up"
 msgstr "工作区唤醒后将加载审查"
@@ -22237,6 +22298,9 @@ msgstr "这会关闭你组织的所有终端会话{runningCountSuffix}并启动�
 msgid "This closes every terminal session, in this workspace and any others, and can't be undone. If they're only briefly stuck, waiting usually brings them back."
 msgstr "这会关闭所有终端会话，包括此工作区和其他工作区中的，且无法撤销。如果它们只是短暂卡住，等待通常就能恢复。"
 
+msgid "This closes the selected workspaces and their terminals. The project's files and branches stay as they are."
+msgstr "这将关闭所选工作区及其终端。项目的文件和分支保持不变。"
+
 msgid "This closes the workspace and its terminals. The project's files, branches and other workspaces stay as they are."
 msgstr "这将关闭该工作区及其终端。项目的文件、分支和其他工作区保持不变。"
 
@@ -22469,6 +22533,9 @@ msgstr "这个拉取请求链接无效。"
 
 msgid "This recording is too long to transcribe"
 msgstr "这段录音太长，无法转写"
+
+msgid "This removes every selected worktree from disk and deletes its workspace record."
+msgstr "这会把每个选中的worktree从磁盘上移除，并删除它的工作区记录。"
 
 msgid "This removes the host, its access, and its workspaces. Files on the machine stay. A running host may reappear. This can’t be undone."
 msgstr "这将移除该主机、其访问权限及其工作区。机器上的文件会保留。运行中的主机可能会重新出现。此操作无法撤销。"
@@ -22982,6 +23049,9 @@ msgstr "请重试，或关闭此窗口并在聊天中点击“继续”。"
 msgid "Try again, or restart the host service from the Paradev tray menu."
 msgstr "请重试，或从 Paradev 托盘菜单重启主机服务。"
 
+msgid "Try again. If the problem continues, reload Paradev."
+msgstr "请重试。如果问题持续，请重新加载Paradev。"
+
 msgid "Try early access features and previews."
 msgstr "试用抢先体验功能和预览版。"
 
@@ -23156,6 +23226,9 @@ msgstr "无法收款"
 msgid "Uncommitted"
 msgstr "未提交"
 
+msgid "Uncommitted · Unpushed"
+msgstr "未提交 · 未推送"
+
 msgid "Uncommitted changes"
 msgstr "未提交的更改"
 
@@ -23288,6 +23361,9 @@ msgctxt "github release action"
 msgid "Unpublished"
 msgstr "已取消发布"
 
+msgid "Unpushed"
+msgstr "未推送"
+
 msgid "Unpushed cloud changes. Save and push the work you want to move."
 msgstr "尚未推送的云端更改。保存并推送你要迁移的工作。"
 
@@ -23362,6 +23438,9 @@ msgstr "更新"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "请在这台机器上更新{appName}以附加文件"
+
+msgid "Update {hostName} to use this setting."
+msgstr "请更新 {hostName} 以使用此设置。"
 
 msgid "Update available"
 msgstr "有可用更新"
@@ -24559,6 +24638,9 @@ msgstr "每个任务一个 worktree"
 
 msgid "Worktrees"
 msgstr "Worktree"
+
+msgid "Worktrees are removed from disk; workspaces on the project's checkout only close. Files in the checkout stay as they are."
+msgstr "worktree 会从磁盘中删除；位于项目检出上的工作区仅会关闭。检出中的文件保持不变。"
 
 msgid "Would you like to reassign it?"
 msgstr "要重新分配吗？"
