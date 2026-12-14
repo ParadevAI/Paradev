@@ -68,6 +68,10 @@ const meta = {
 					[...HOST_USAGE_QUOTA_QUERY_KEY, null],
 					parameters.accounts ?? [],
 				);
+				queryClient.setQueryData(["host-agent-router", "accounts", null], {
+					accounts: parameters.routerAccounts ?? [],
+					localDefaultAgents: [],
+				});
 				return queryClient;
 			});
 			return (
@@ -195,6 +199,53 @@ export const AccountMenu: Story = {
 				menu.getByRole("menuitem", { name: /personal@example.com/ }),
 			).toBeVisible(),
 		);
+		await expect(
+			menu.getByRole("menuitem", { name: /work@example.com/ }),
+		).toHaveAttribute("aria-disabled", "true");
+	},
+};
+
+/** Router accounts are offered next to the logins on this machine. */
+export const AccountMenuWithRouterAccounts: Story = {
+	...AccountMenu,
+	parameters: {
+		accounts: ACCOUNTS,
+		routerAccounts: [
+			{
+				id: "personal",
+				agent: "claude",
+				kind: "subscription",
+				provider: "anthropic",
+				label: "personal",
+				email: null,
+				plan: null,
+				hint: "…QAAA",
+				isDefault: true,
+				priority: 1,
+				status: "ok",
+				statusDetail: null,
+				quota: [
+					{ id: "seven_day", label: "Weekly", usedPercent: 49, resetsAt: null },
+				],
+				quotaAt: null,
+				expiresAt: null,
+				lastUsedAt: null,
+				createdAt: "2026-11-01T00:00:00.000Z",
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Switch account" })),
+			}),
+		);
+		const menu = within(document.body);
+		const routerRow = await menu.findByRole("menuitem", {
+			name: /^personal(?!@)/,
+		});
+		await waitFor(() => expect(routerRow).toBeVisible());
+		await expect(routerRow).not.toHaveAttribute("aria-disabled");
 		await expect(
 			menu.getByRole("menuitem", { name: /work@example.com/ }),
 		).toHaveAttribute("aria-disabled", "true");

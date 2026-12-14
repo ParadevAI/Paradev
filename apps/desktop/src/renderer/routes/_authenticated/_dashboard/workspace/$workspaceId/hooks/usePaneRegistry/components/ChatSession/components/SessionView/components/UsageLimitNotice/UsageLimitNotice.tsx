@@ -23,12 +23,12 @@ import {
 	X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-	type UsageAccount,
-	useHostUsageQuota,
-} from "renderer/hooks/host-service/useHostUsageQuota";
+import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
+import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useAgentAccountRows } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useAgentAccountRows";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useSetDefaultUsageAccount";
+import { routerAccountId } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
 import {
 	MENU_PANEL_CLASS,
 	MENU_ROW_CLASS,
@@ -105,12 +105,13 @@ export function UsageLimitNotice({
 			? Math.ceil((resumesAtMs - now) / 1000)
 			: 0;
 
-	const quota = useHostUsageQuota(agent && hostUrl ? hostUrl : null);
-	const accounts = (quota.data ?? []).filter(
-		(account) => account.agent === agent,
+	const { accountsFor, routerQuery } = useAgentAccountRows(
+		agent && hostUrl ? hostUrl : null,
 	);
+	const accounts = agent ? accountsFor(agent) : [];
 	const current = accounts.find(
 		(account) =>
+			routerAccountId(account) === null &&
 			account.agent === sessionAccount?.agent &&
 			account.selection === sessionAccount.selection &&
 			account.credentialKind === sessionAccount.credentialKind,
@@ -154,6 +155,7 @@ export function UsageLimitNotice({
 						current={current}
 						email={sessionAccount?.email}
 						hostUrl={hostUrl ?? null}
+						onAccountChanged={routerQuery.invalidate}
 						onSwitch={onSwitchAccount}
 					/>
 				)}
@@ -227,6 +229,7 @@ function AccountMenu({
 	current,
 	email,
 	hostUrl,
+	onAccountChanged,
 	onSwitch,
 }: {
 	accounts: UsageAccount[];
@@ -234,12 +237,25 @@ function AccountMenu({
 	current: UsageAccount | undefined;
 	email: string | undefined;
 	hostUrl: string | null;
+	onAccountChanged: () => Promise<unknown>;
 	onSwitch: SwitchAccount | undefined;
 }) {
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
 	const openUsage = () => void router?.navigate({ to: "/settings/usage" });
+	const makeDefault = async (account: UsageAccount) => {
+		const id = routerAccountId(account);
+		if (id === null) {
+			await setDefault.mutateAsync({ agent, selection: account.selection });
+		} else {
+			if (!hostUrl) throw new Error("No host connection.");
+			await getHostServiceClientByUrl(hostUrl).agentRouter.setDefault.mutate({
+				id,
+			});
+		}
+		await onAccountChanged();
+	};
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
@@ -277,12 +293,7 @@ function AccountMenu({
 							disabled={isCurrent || setDefault.isPending || !onSwitch}
 							key={account.accountKey}
 							onSelect={() => {
-								void onSwitch?.(() =>
-									setDefault.mutateAsync({
-										agent,
-										selection: account.selection,
-									}),
-								);
+								void onSwitch?.(() => makeDefault(account));
 							}}
 						>
 							<span className="flex size-3.5 shrink-0 items-center justify-center">
@@ -290,14 +301,14 @@ function AccountMenu({
 							</span>
 							<span className="min-w-0 flex-1">
 								<span className="block truncate">
-									{account.email ?? account.sourceLabel}
+									{account.email ?? account.label ?? account.sourceLabel}
 								</span>
 								<span className="block truncate text-[11px] text-muted-foreground">
 									{[
 										account.plan,
 										window
 											? t({
-													message: `${window.label} · ${formatPercent(window.usedPercent / 100)} used`,
+													message: `${window.label} · ${formatPercent(Math.min(window.usedPercent, 100) / 100)} used`,
 												})
 											: undefined,
 									]

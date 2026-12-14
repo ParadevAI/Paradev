@@ -3,6 +3,7 @@ import type { UsageLimitAction } from "@superset/chat/protocol";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
+import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
 import {
 	HOST_USAGE_QUOTA_QUERY_KEY,
 	type UsageAccount,
@@ -16,9 +17,17 @@ const HOUR_MS = 60 * 60 * 1000;
 function renderNotice(
 	props: ComponentProps<typeof UsageLimitNotice>,
 	accounts: UsageAccount[] = [],
+	routerAccounts: RouterAccount[] = [],
 ) {
-	const client = new QueryClient();
-	client.setQueryData([...HOST_USAGE_QUOTA_QUERY_KEY, null], accounts);
+	const hostUrl = props.hostUrl ?? null;
+	const client = new QueryClient({
+		defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
+	});
+	client.setQueryData([...HOST_USAGE_QUOTA_QUERY_KEY, hostUrl], accounts);
+	client.setQueryData(["host-agent-router", "accounts", hostUrl], {
+		accounts: routerAccounts,
+		localDefaultAgents: [],
+	});
 	return render(
 		<QueryClientProvider client={client}>
 			<UsageLimitNotice {...props} />
@@ -174,4 +183,109 @@ test("an unknown session account is not inferred from the host default", () => {
 		[account("/profiles/next", true)],
 	);
 	expect(view.getByLabelText("Switch account").textContent).toBe("Account");
+});
+
+const routerAccount = {
+	id: "personal",
+	agent: "claude",
+	kind: "subscription",
+	provider: "anthropic",
+	label: "personal",
+	email: null,
+	plan: null,
+	hint: "…QAAA",
+	isDefault: true,
+	priority: 1,
+	status: "ok",
+	statusDetail: null,
+	quota: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 49, resetsAt: null },
+	],
+	quotaAt: null,
+	expiresAt: null,
+	lastUsedAt: null,
+	createdAt: "2026-12-01T00:00:00.000Z",
+} satisfies RouterAccount;
+
+const onSystemLogin = {
+	agent: "claude" as const,
+	selection: null,
+	credentialKind: "subscription" as const,
+	identity: "running",
+	email: "running@example.com",
+};
+
+test("the account menu offers router accounts, and the session's login stays the current one", async () => {
+	const view = renderNotice(
+		{
+			limit: { hitAtMs: 1 },
+			onRespond: () => undefined,
+			agent: "claude",
+			hostUrl: null,
+			sessionAccount: onSystemLogin,
+			onSwitchAccount: async () => {},
+		},
+		[account(null, false)],
+		[routerAccount],
+	);
+	fireEvent.keyDown(view.getByLabelText("Switch account"), { key: "Enter" });
+	const routerRow = await view.findByRole("menuitem", { name: /personal/ });
+	expect(routerRow.getAttribute("aria-disabled")).toBeNull();
+	expect(routerRow.textContent).toContain("49%");
+	expect(
+		view
+			.getByRole("menuitem", { name: /running@example.com/ })
+			.getAttribute("aria-disabled"),
+	).toBe("true");
+});
+
+test("choosing a router account makes it the router default before the chat restarts", async () => {
+	const requests: string[] = [];
+	const server = Bun.serve({
+		port: 0,
+		hostname: "127.0.0.1",
+		fetch: async (request) => {
+			requests.push(`${new URL(request.url).pathname} ${await request.text()}`);
+			return new Response(
+				`${JSON.stringify({ json: { 0: [[0], [null, 0, 0]] } })}\n${JSON.stringify({ json: [0, 0, [[{ result: { data: { account: routerAccount } } }]]] })}\n`,
+				{
+					headers: {
+						"content-type": "application/json",
+						"access-control-allow-origin": "*",
+					},
+				},
+			);
+		},
+	});
+	const hostUrl = `http://127.0.0.1:${server.port}`;
+	let restarted: Promise<unknown> | undefined;
+	try {
+		const view = renderNotice(
+			{
+				limit: { hitAtMs: 1 },
+				onRespond: () => undefined,
+				agent: "claude",
+				hostUrl,
+				sessionAccount: onSystemLogin,
+				onSwitchAccount: async (setAccount) => {
+					restarted = setAccount();
+					await restarted;
+				},
+			},
+			[account(null, false)],
+			[routerAccount],
+		);
+		fireEvent.keyDown(view.getByLabelText("Switch account"), {
+			key: "Enter",
+		});
+		fireEvent.click(await view.findByRole("menuitem", { name: /personal/ }));
+		await restarted;
+		expect(requests.filter((r) => r.includes("setDefault"))).toEqual([
+			expect.stringMatching(
+				/^\/trpc\/agentRouter\.setDefault .*"id":"personal"/,
+			),
+		]);
+	} finally {
+		await server.stop(true);
+	}
 });
