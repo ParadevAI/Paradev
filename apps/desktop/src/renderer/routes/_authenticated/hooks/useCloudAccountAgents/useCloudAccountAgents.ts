@@ -1,6 +1,6 @@
 import { useMemo } from "react";
-import { useHostRouterAccounts } from "renderer/hooks/host-service/useHostAgentRouter";
 import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { cloudAccountLabel } from "./utils/cloudAccountLabel";
 import {
@@ -26,7 +26,9 @@ export function useCloudAccountAgents({
 } = {}) {
 	const isAgentPresetEnabled = useIsAgentPresetEnabled();
 	const { activeHostUrl } = useLocalHostService();
-	const query = useHostRouterAccounts(enabled ? activeHostUrl : null);
+	const { routerQuery: query } = useAgentAccounts(
+		enabled ? activeHostUrl : null,
+	);
 	const accounts = query.data?.accounts;
 	const agents = useMemo<CloudAccountAgent[]>(
 		() =>

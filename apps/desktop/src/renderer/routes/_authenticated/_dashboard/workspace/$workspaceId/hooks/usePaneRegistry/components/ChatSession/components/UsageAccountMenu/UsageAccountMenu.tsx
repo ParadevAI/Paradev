@@ -14,15 +14,15 @@ import { ArrowUpRight, Check, ChevronDown, UserRound } from "lucide-react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
-import { useAgentAccountRows } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useAgentAccountRows";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useSetDefaultUsageAccount";
-import { routerAccountId } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
 import {
 	MENU_PANEL_CLASS,
 	MENU_ROW_CLASS,
 	PILL_CHEVRON_CLASS,
 	PILL_TRIGGER_CLASS,
 } from "renderer/routes/_authenticated/components/AgentComposer/constants";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
+import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
 
 export type SwitchableAgent = "claude" | "codex";
 export type SwitchAccount = (
@@ -68,7 +68,7 @@ export function UsageAccountMenu({
 }: AccountSwitch & { align?: MenuAlign }) {
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
-	const { accountsFor, quotaQuery, routerQuery } = useAgentAccountRows(
+	const { accountsFor, quotaQuery, routerQuery } = useAgentAccounts(
 		hostUrl ?? null,
 	);
 	const setDefault = useSetDefaultUsageAccount(hostUrl ?? null);
