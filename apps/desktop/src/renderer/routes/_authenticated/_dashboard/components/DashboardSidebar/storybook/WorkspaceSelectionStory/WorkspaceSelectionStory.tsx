@@ -1,29 +1,25 @@
-import { DashboardSidebarBulkActions } from "../../components/DashboardSidebarBulkActions";
 import { DashboardSidebarProjectSection } from "../../components/DashboardSidebarProjectSection";
 import { DashboardSidebarSectionHeader } from "../../components/DashboardSidebarSectionHeader";
 import type { DashboardSidebarProject } from "../../types";
 import { SidebarStoryFrame } from "../SidebarStoryFrame";
 
-interface BulkActionsStoryProps {
+interface WorkspaceSelectionStoryProps {
 	project: DashboardSidebarProject;
 	headerLabel: string;
 }
 
-/** The toolbar with the rows that select into it; it has no props for the selection. */
-export function BulkActionsStory({
+export function WorkspaceSelectionStory({
 	project,
 	headerLabel,
-}: BulkActionsStoryProps) {
+}: WorkspaceSelectionStoryProps) {
 	return (
 		<div className="w-72 bg-background py-2" data-workspace-selection-surface>
 			<SidebarStoryFrame projects={[project]}>
-				<DashboardSidebarBulkActions projects={[project]} sessionChildren={[]}>
-					<DashboardSidebarSectionHeader
-						label={headerLabel}
-						isCollapsed={false}
-						onToggle={() => {}}
-					/>
-				</DashboardSidebarBulkActions>
+				<DashboardSidebarSectionHeader
+					label={headerLabel}
+					isCollapsed={false}
+					onToggle={() => {}}
+				/>
 				<DashboardSidebarProjectSection
 					project={project}
 					workspaceShortcutLabels={new Map()}

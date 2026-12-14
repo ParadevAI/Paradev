@@ -25,8 +25,7 @@ export function DashboardSidebarProjectsFilterInput({
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	// Focus when the user opens the input, not when the header remounts with
-	// it already open (the bulk-selection toolbar swaps the header out and
-	// back in); clearing a selection must not move focus into the filter.
+	// it already open.
 	const wasExpandedRef = useRef(isExpanded);
 	useEffect(() => {
 		if (isExpanded && !wasExpandedRef.current) inputRef.current?.focus();

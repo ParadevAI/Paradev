@@ -288,7 +288,6 @@ msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# línea sin cambios} other {# líneas sin cambios}}"
 
 #. placeholder {0}: group.workspaceCount
-#. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# espacio de trabajo} other {# espacios de trabajo}}"
 
@@ -353,10 +352,6 @@ msgstr "{0, plural, one {Su # automatización pasa a «Sin grupo». La automatiz
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {Linear issue} other {Linear issues}}"
 msgstr "{0, plural, one {issue de Linear} other {issues de Linear}}"
-
-#. placeholder {0}: selectedWorkspaces.length
-msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
-msgstr "{0, plural, one {Mover # espacio de trabajo seleccionado a un grupo} other {Mover # espacios de trabajo seleccionados a un grupo}}"
 
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
@@ -3243,9 +3238,6 @@ msgstr "Archivar entorno"
 msgid "Archive failed"
 msgstr "No se pudo archivar"
 
-msgid "Archive selected cloud workspaces"
-msgstr "Archivar los espacios de trabajo en la nube seleccionados"
-
 msgid "Archive this automation before you delete it."
 msgstr "Archiva esta automatización antes de eliminarla."
 
@@ -4832,9 +4824,6 @@ msgstr "Borrar la selección"
 msgid "Clear Selection"
 msgstr "Borrar la selección"
 
-msgid "Clear selection (Esc)"
-msgstr "Borrar la selección (Esc)"
-
 msgid "Clear Status"
 msgstr "Borrar el estado"
 
@@ -4843,9 +4832,6 @@ msgstr "Limpiar terminal"
 
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "Borra el filtro para reorganizar la barra lateral"
-
-msgid "Clear workspace selection"
-msgstr "Borrar la selección de espacios de trabajo"
 
 msgid "Cleared {succeededLabels}. Could not clear {failedLabels}"
 msgstr "Se borró {succeededLabels}; no se pudo borrar {failedLabels}"
@@ -7528,9 +7514,6 @@ msgstr "Eliminar el proyecto…"
 
 msgid "Delete script"
 msgstr "Eliminar el script"
-
-msgid "Delete selected workspaces"
-msgstr "Eliminar los espacios de trabajo seleccionados"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "¿Eliminar la sesión \"{workspaceName}\"?"
@@ -16179,9 +16162,6 @@ msgstr "Fijar {name}"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Fija comentarios en una página y deja que el agente haga el cambio."
 
-msgid "Pin selected workspaces"
-msgstr "Fijar los espacios de trabajo seleccionados"
-
 msgid "Pink"
 msgstr "Rosa"
 
@@ -19348,9 +19328,6 @@ msgstr "Automatizaciones seleccionadas"
 
 msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
 msgstr "Los issues seleccionados abarcan varios repositorios. Selecciona issues de un solo repositorio para ejecutarlos."
-
-msgid "Selected workspace actions"
-msgstr "Acciones de los espacios de trabajo seleccionados"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Seleccionar texto en un terminal lo copia de inmediato al portapapeles, sin los espacios finales"
@@ -23228,9 +23205,6 @@ msgstr "Deshacer el último espacio de trabajo archivado o los chats cerrados"
 
 msgid "Ungroup"
 msgstr "Desagrupar"
-
-msgid "Ungroup selected workspaces"
-msgstr "Desagrupar los espacios de trabajo seleccionados"
 
 msgid "Unified view"
 msgstr "Vista unificada"

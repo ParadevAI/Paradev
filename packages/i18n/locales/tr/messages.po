@@ -288,7 +288,6 @@ msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# değişmemiş satır} other {# değişmemiş satır}}"
 
 #. placeholder {0}: group.workspaceCount
-#. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {# çalışma alanı} other {# çalışma alanı}}"
 
@@ -353,10 +352,6 @@ msgstr "{0, plural, one {İçindeki # otomasyon \"Grup yok\" bölümüne taşın
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {Linear issue} other {Linear issues}}"
 msgstr "{0, plural, one {Linear issue'su} other {Linear issue'su}}"
-
-#. placeholder {0}: selectedWorkspaces.length
-msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
-msgstr "{0, plural, one {Seçili # çalışma alanını bir gruba taşı} other {Seçili # çalışma alanını bir gruba taşı}}"
 
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
@@ -3243,9 +3238,6 @@ msgstr "Ortamı arşivle"
 msgid "Archive failed"
 msgstr "Arşivlenemedi"
 
-msgid "Archive selected cloud workspaces"
-msgstr "Seçili bulut çalışma alanlarını arşivle"
-
 msgid "Archive this automation before you delete it."
 msgstr "Silmeden önce bu otomasyonu arşivleyin."
 
@@ -4832,9 +4824,6 @@ msgstr "Seçimi temizle"
 msgid "Clear Selection"
 msgstr "Seçimi temizle"
 
-msgid "Clear selection (Esc)"
-msgstr "Seçimi temizle (Esc)"
-
 msgid "Clear Status"
 msgstr "Durumu temizle"
 
@@ -4843,9 +4832,6 @@ msgstr "Terminali temizle"
 
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "Kenar çubuğunu yeniden düzenlemek için filtreyi temizleyin"
-
-msgid "Clear workspace selection"
-msgstr "Çalışma alanı seçimini temizle"
 
 msgid "Cleared {succeededLabels}. Could not clear {failedLabels}"
 msgstr "{succeededLabels} temizlendi. {failedLabels} temizlenemedi"
@@ -7528,9 +7514,6 @@ msgstr "Projeyi sil…"
 
 msgid "Delete script"
 msgstr "Betiği sil"
-
-msgid "Delete selected workspaces"
-msgstr "Seçili çalışma alanlarını sil"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "\"{workspaceName}\" oturumu silinsin mi?"
@@ -16179,9 +16162,6 @@ msgstr "{name} uzantısını sabitle"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "Bir sayfaya geri bildirim iğneleyin, değişikliği ajan yapsın."
 
-msgid "Pin selected workspaces"
-msgstr "Seçili çalışma alanlarını sabitle"
-
 msgid "Pink"
 msgstr "Pembe"
 
@@ -19348,9 +19328,6 @@ msgstr "Seçili otomasyonlar"
 
 msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
 msgstr "Seçili issue'lar birden fazla depoya yayılıyor. Çalıştırmak için tek bir depodan issue seçin."
-
-msgid "Selected workspace actions"
-msgstr "Seçili çalışma alanı eylemleri"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "Terminalde metin seçmek, sondaki boşluklar kırpılmış olarak panoya hemen kopyalar"
@@ -23228,9 +23205,6 @@ msgstr "Son arşivlenen çalışma alanını veya kapatılan sohbetleri geri al"
 
 msgid "Ungroup"
 msgstr "Gruptan çıkar"
-
-msgid "Ungroup selected workspaces"
-msgstr "Seçili çalışma alanlarını gruptan çıkar"
 
 msgid "Unified view"
 msgstr "Birleşik görünüm"

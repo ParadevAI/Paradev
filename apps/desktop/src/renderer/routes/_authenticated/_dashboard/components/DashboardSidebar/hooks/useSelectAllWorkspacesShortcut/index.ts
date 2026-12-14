@@ -1,0 +1,1 @@
+export { useSelectAllWorkspacesShortcut } from "./useSelectAllWorkspacesShortcut";

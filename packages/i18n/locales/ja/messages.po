@@ -288,7 +288,6 @@ msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {変更なし #行} other {変更なし #行}}"
 
 #. placeholder {0}: group.workspaceCount
-#. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
 msgstr "{0, plural, one {#件のワークスペース} other {#件のワークスペース}}"
 
@@ -353,10 +352,6 @@ msgstr "{0, plural, one {#件のオートメーションは「グループなし
 #. placeholder {0}: issues.length
 msgid "{0, plural, one {Linear issue} other {Linear issues}}"
 msgstr "{0, plural, one {Linear issue} other {Linear issue}}"
-
-#. placeholder {0}: selectedWorkspaces.length
-msgid "{0, plural, one {Move # selected workspace to a group} other {Move # selected workspaces to a group}}"
-msgstr "{0, plural, one {選択した#件のワークスペースをグループに移動} other {選択した#件のワークスペースをグループに移動}}"
 
 #. placeholder {0}: chats.total
 msgid "{0, plural, one {Moving its chat…} other {Moving its chats…}}"
@@ -3243,9 +3238,6 @@ msgstr "環境をアーカイブ"
 msgid "Archive failed"
 msgstr "アーカイブに失敗しました"
 
-msgid "Archive selected cloud workspaces"
-msgstr "選択したクラウドワークスペースをアーカイブ"
-
 msgid "Archive this automation before you delete it."
 msgstr "削除する前に、このオートメーションをアーカイブしてください。"
 
@@ -4832,9 +4824,6 @@ msgstr "選択を解除"
 msgid "Clear Selection"
 msgstr "選択を解除"
 
-msgid "Clear selection (Esc)"
-msgstr "選択を解除 (Esc)"
-
 msgid "Clear Status"
 msgstr "ステータスをクリア"
 
@@ -4843,9 +4832,6 @@ msgstr "ターミナルをクリア"
 
 msgid "Clear the filter to rearrange the sidebar"
 msgstr "サイドバーを並べ替えるにはフィルターをクリアしてください"
-
-msgid "Clear workspace selection"
-msgstr "ワークスペースの選択を解除"
 
 msgid "Cleared {succeededLabels}. Could not clear {failedLabels}"
 msgstr "{succeededLabels}を消去しました。{failedLabels}は消去できませんでした"
@@ -7528,9 +7514,6 @@ msgstr "プロジェクトを削除…"
 
 msgid "Delete script"
 msgstr "スクリプトを削除"
-
-msgid "Delete selected workspaces"
-msgstr "選択したワークスペースを削除"
 
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "セッション「{workspaceName}」を削除しますか?"
@@ -16179,9 +16162,6 @@ msgstr "{name} をピン留め"
 msgid "Pin feedback to a page and let the agent make the change."
 msgstr "ページにフィードバックを残し、変更はエージェントに任せましょう。"
 
-msgid "Pin selected workspaces"
-msgstr "選択したワークスペースをピン留め"
-
 msgid "Pink"
 msgstr "ピンク"
 
@@ -19348,9 +19328,6 @@ msgstr "選択したオートメーション"
 
 msgid "Selected issues span multiple repositories. Select issues from a single repository to run them."
 msgstr "選択したissueが複数のリポジトリにまたがっています。実行するには単一のリポジトリのissueを選択してください。"
-
-msgid "Selected workspace actions"
-msgstr "選択したワークスペースの操作"
 
 msgid "Selecting text in a terminal copies it to the clipboard right away, with trailing whitespace trimmed"
 msgstr "ターミナルでテキストを選択すると、行末の空白を取り除いてすぐにクリップボードへコピーします"
@@ -23228,9 +23205,6 @@ msgstr "直前のワークスペースのアーカイブまたはチャットの
 
 msgid "Ungroup"
 msgstr "グループ解除"
-
-msgid "Ungroup selected workspaces"
-msgstr "選択したワークスペースをグループ解除"
 
 msgid "Unified view"
 msgstr "統合表示"

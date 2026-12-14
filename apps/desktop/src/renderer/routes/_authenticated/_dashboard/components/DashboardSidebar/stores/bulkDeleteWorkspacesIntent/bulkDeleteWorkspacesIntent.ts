@@ -17,8 +17,7 @@ type BulkDeleteWorkspacesPhase = "confirm" | "running" | "failed";
  * Drives the single sidebar-level bulk delete dialog
  * (DashboardSidebarBulkDeleteMount). The destroy pipeline archives each row
  * as its delete starts, so a dialog mounted under a workspace row (the bulk
- * context menu) or under the selection toolbar (which unmounts when the
- * selection empties or the sidebar collapses) disappears mid-flight. Every
+ * context menu) disappears mid-flight. Every
  * entry point requests through this store instead. The request's phase and
  * failures live here rather than in the dialog because the sidebar itself
  * unmounts when toggled closed: a run that outlives its dialog still needs
