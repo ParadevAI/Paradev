@@ -77,7 +77,7 @@ export function ArchivedWorkspaceCleanupRow({
 				hostTooOld
 					? t({ message: `Update ${hostName} to use this setting.` })
 					: t({
-							message: `Archived workspaces on ${hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted.`,
+							message: `Archived workspaces on ${hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted.`,
 						})
 			}
 		>

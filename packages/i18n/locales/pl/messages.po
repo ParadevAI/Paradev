@@ -3297,8 +3297,8 @@ msgstr "Zarchiwizowano stronę"
 msgid "Archived shown"
 msgstr "Zarchiwizowane obszary robocze są widoczne"
 
-msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "Zarchiwizowane obszary robocze na {hostName} są usuwane po tym czasie. Obszary z niezatwierdzonymi zmianami lub niewypchniętymi commitami zostają, a gałęzie nigdy nie są usuwane."
+msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "Zarchiwizowane obszary robocze na {hostName} są usuwane po tym czasie, razem z plikami ignorowanymi przez Git, takimi jak .env. Obszary robocze z niezatwierdzonymi zmianami lub niewypchniętymi commitami są zachowywane, a gałęzie nigdy nie są usuwane."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"

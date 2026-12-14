@@ -3297,8 +3297,8 @@ msgstr "Pagina archiviata"
 msgid "Archived shown"
 msgstr "Archiviati visibili"
 
-msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "I workspace archiviati su {hostName} vengono eliminati dopo questo tempo. Quelli con modifiche non committate o commit non inviati vengono mantenuti e i branch non vengono mai eliminati."
+msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "Gli spazi di lavoro archiviati su {hostName} vengono eliminati dopo questo periodo, inclusi i file ignorati da Git come .env. Gli spazi di lavoro con modifiche non committate o commit non inviati vengono mantenuti, e i branch non vengono mai eliminati."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"

@@ -147,7 +147,6 @@ export const hostSettings = sqliteTable("host_settings", {
 	defaultClaudeConfigDir: text("default_claude_config_dir"),
 	defaultCodexHome: text("default_codex_home"),
 	// Days a user-archived workspace is kept before it is deleted. Null = never.
-	/** Null keeps archived workspaces until the user deletes them. */
 	archivedWorkspaceRetentionDays: integer(
 		"archived_workspace_retention_days",
 	).default(DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS),

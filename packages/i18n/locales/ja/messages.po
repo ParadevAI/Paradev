@@ -3297,8 +3297,8 @@ msgstr "ページをアーカイブしました"
 msgid "Archived shown"
 msgstr "アーカイブ済みを表示中"
 
-msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "{hostName} のアーカイブ済みワークスペースは、この期間が過ぎると削除されます。未コミットの変更や未プッシュのコミットがあるワークスペースは残り、ブランチは削除されません。"
+msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "{hostName} 上のアーカイブ済みワークスペースは、この期間の後に削除されます。.env など Git で無視されているファイルも削除されます。コミットされていない変更やプッシュされていないコミットがあるワークスペースは残り、ブランチは削除されません。"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"

@@ -3297,8 +3297,8 @@ msgstr "已归档页面"
 msgid "Archived shown"
 msgstr "已显示归档"
 
-msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "{hostName} 上已归档的工作区会在这段时间后删除。有未提交更改或未推送提交的工作区会保留，分支永远不会被删除。"
+msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "{hostName} 上已归档的工作区会在此时间后删除，包括 .env 等被 Git 忽略的文件。有未提交更改或未推送提交的工作区会保留，分支永远不会被删除。"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"

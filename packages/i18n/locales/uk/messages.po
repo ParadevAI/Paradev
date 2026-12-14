@@ -3291,8 +3291,8 @@ msgstr "Архівовано сторінку"
 msgid "Archived shown"
 msgstr "Показано архівовані"
 
-msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "Архівовані робочі простори на {hostName} видаляються після цього терміну. Простори з незакоміченими змінами або невідправленими комітами зберігаються, а гілки ніколи не видаляються."
+msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "Архівовані робочі простори на {hostName} видаляються після цього терміну разом із файлами, які Git ігнорує, наприклад .env. Робочі простори з незакоміченими змінами або невідправленими комітами зберігаються, а гілки ніколи не видаляються."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"

@@ -3297,8 +3297,8 @@ msgstr "Sayfa arşivlendi"
 msgid "Archived shown"
 msgstr "Arşivlenenler gösteriliyor"
 
-msgid "Archived workspaces on {hostName} are deleted after this time. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "{hostName} üzerindeki arşivlenmiş çalışma alanları bu süreden sonra silinir. Commit edilmemiş değişiklikleri veya push edilmemiş commit'leri olan çalışma alanları korunur ve dallar asla silinmez."
+msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
+msgstr "{hostName} üzerindeki arşivlenmiş çalışma alanları bu sürenin sonunda, .env gibi Git'in yok saydığı dosyalarla birlikte silinir. Commit edilmemiş değişiklikleri veya push edilmemiş commit'leri olan çalışma alanları korunur ve dallar asla silinmez."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
