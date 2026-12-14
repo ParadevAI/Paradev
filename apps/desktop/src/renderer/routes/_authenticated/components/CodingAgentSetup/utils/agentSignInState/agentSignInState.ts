@@ -1,6 +1,9 @@
 import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
 import type { UsageLogins } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useHostUsageLogins";
-import { routedRouterAccount } from "renderer/routes/_authenticated/components/AgentAccounts/utils/routerUsageAccounts";
+import {
+	agentAccountName,
+	routedRouterAccount,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
 import type { CodingAgentId } from "../../constants";
 
 export interface AgentSignInState {
@@ -59,7 +62,7 @@ export function agentSignInState(
 	if (routed) {
 		return {
 			signedIn: true,
-			account: routed.email ?? `${routed.label ?? ""} ${routed.hint}`.trim(),
+			account: agentAccountName(routed),
 			viaRouter: true,
 		};
 	}

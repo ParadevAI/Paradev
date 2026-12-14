@@ -1,4 +1,5 @@
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
+import { sessionAgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 
 interface Identity {
 	source?: "environment" | "profile";
@@ -24,14 +25,7 @@ export function getAccountUsageState({
 }) {
 	const account =
 		identity && identity.source !== "environment"
-			? accounts.find(
-					(a) =>
-						a.agent === identity.agent &&
-						a.selection === identity.selection &&
-						a.credentialKind === identity.credentialKind &&
-						(identity.credentialKind === "api_key" ||
-							a.email === identity.email),
-				)
+			? sessionAgentAccount(accounts, identity)
 			: undefined;
 	const windows =
 		account?.windows.filter(

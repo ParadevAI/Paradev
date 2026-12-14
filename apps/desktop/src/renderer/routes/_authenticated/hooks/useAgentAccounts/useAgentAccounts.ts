@@ -1,29 +1,34 @@
 import { useState } from "react";
 import { useHostRouterAccounts } from "renderer/hooks/host-service/useHostAgentRouter";
 import { useHostUsageQuota } from "renderer/hooks/host-service/useHostUsageQuota";
-import { dedupeUsageAccounts } from "../../utils/dedupeUsageAccounts";
-import { mergeRouterAccounts } from "../../utils/routerUsageAccounts";
 import {
 	type AccountAgent,
 	isManagedAgent,
 	visibleQuotaAgents,
-} from "../../utils/visibleQuotaAgents";
+} from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import {
+	dedupeLocalAccounts,
+	listAgentAccounts,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
 
-export function useAgentAccountRows(hostUrl: string | null) {
+/** The agent accounts of one host: every screen that shows or picks an account reads them here. */
+export function useAgentAccounts(hostUrl: string | null) {
 	const quotaQuery = useHostUsageQuota(hostUrl);
 	const routerQuery = useHostRouterAccounts(hostUrl);
 	const [isRefreshing, setIsRefreshing] = useState(false);
 
-	const localAccounts = dedupeUsageAccounts(quotaQuery.data ?? []);
+	const routerAccounts = routerQuery.data?.accounts ?? [];
+	const localAccounts = dedupeLocalAccounts(quotaQuery.data ?? []);
 	const accountsFor = (agent: AccountAgent) =>
-		mergeRouterAccounts(
+		listAgentAccounts({
 			agent,
-			routerQuery.data?.accounts ?? [],
-			isManagedAgent(agent)
+			routerAccounts,
+			localAccounts: isManagedAgent(agent)
 				? localAccounts.filter((account) => account.agent === agent)
 				: [],
-			routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
-		);
+			localDefault:
+				routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
+		});
 	const accounts = visibleQuotaAgents(localAccounts).flatMap((agent) =>
 		isManagedAgent(agent)
 			? accountsFor(agent)

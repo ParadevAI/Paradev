@@ -205,3 +205,50 @@ export const MissingQuota: Story = {
 		await expect(canvas.getByText("Usage unavailable")).toBeVisible();
 	},
 };
+
+const routerAccount: UsageAccount = {
+	...workAccount,
+	accountKey: "router:cloud",
+	sourceLabel: "…BAAA",
+	label: "cloud",
+	selection: null,
+	isDefault: false,
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 63, resetsAt: null },
+		{
+			id: "seven_day_fable",
+			label: "Weekly · Fable",
+			usedPercent: 101,
+			resetsAt: null,
+		},
+	],
+};
+
+const routerAccountWithoutEmail: UsageAccount = {
+	...routerAccount,
+	accountKey: "router:personal",
+	sourceLabel: "…QAAA",
+	label: "personal",
+	email: null,
+	plan: null,
+	isDefault: true,
+	windows: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 49, resetsAt: null },
+	],
+};
+
+/** Router accounts: an email with the typed name under it, or the typed name alone. Over the limit reads 100%. */
+export const RouterAccounts: Story = {
+	args: {
+		accounts: [routerAccount, routerAccountWithoutEmail, personalAccount],
+		focusedAccountKey: routerAccount.accountKey,
+		showLocalTag: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("max · cloud · …BAAA")).toBeVisible();
+		await expect(canvas.getByText("personal")).toBeVisible();
+		await expect(canvas.getAllByText("Local")).toHaveLength(1);
+		await expect(canvas.queryByText("101%")).toBeNull();
+	},
+};

@@ -101,4 +101,22 @@ describe("selectRailUsage", () => {
 		).toEqual(["claude", "codex", "pdev"]);
 		expect(selectRailUsage([], { ...pdev, windows: [] })).toEqual([]);
 	});
+
+	it("caps a ring at 100 percent", () => {
+		const [entry] = selectRailUsage([
+			account({ windows: [quotaWindow("seven_day", 101)] }),
+		]);
+		expect(entry?.rings.map((ring) => ring.usedPercent)).toEqual([100]);
+	});
+
+	it("names an account by its email, or by its label and credential hint", () => {
+		const name = (overrides: Partial<UsageAccount>) =>
+			selectRailUsage([account(overrides)])[0]?.name;
+		expect(name({ email: "kiet@work.example", label: "cloud" })).toBe(
+			"kiet@work.example",
+		);
+		expect(name({ label: "personal", sourceLabel: "…QAAA" })).toBe(
+			"personal · …QAAA",
+		);
+	});
 });

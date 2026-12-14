@@ -4,7 +4,12 @@ import { toast } from "@superset/ui/sonner";
 import { type ReactNode, useState } from "react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import {
+	agentAccountName,
+	routerAccountId,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { AccountsTable } from "./components/AccountsTable";
 import {
@@ -18,12 +23,10 @@ import {
 	type MakeDefaultPrompt,
 } from "./components/MakeDefaultDialog";
 import { RemoveAccountDialog } from "./components/RemoveAccountDialog";
-import { useAgentAccountRows } from "./hooks/useAgentAccountRows";
 import { useReconnectRouterAccount } from "./hooks/useReconnectRouterAccount";
 import { useRemoveUsageAccount } from "./hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "./hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "./hooks/useSetDefaultUsageAccount";
-import { routerAccountId } from "./utils/routerUsageAccounts";
 import { type AccountAgent, isManagedAgent } from "./utils/visibleQuotaAgents";
 
 export function AgentAccounts({
@@ -43,7 +46,7 @@ export function AgentAccounts({
 	const { t } = useLingui();
 	const { activeHostUrl: hostUrl } = useLocalHostService();
 	const { routerQuery, quotaQuery, accountsFor, refresh, isRefreshing } =
-		useAgentAccountRows(hostUrl);
+		useAgentAccounts(hostUrl);
 	const [chatgptOpen, setChatgptOpen] = useState(false);
 	const [apiKeyOpen, setApiKeyOpen] = useState(false);
 	const [routerBusy, setRouterBusy] = useState(false);
@@ -109,7 +112,7 @@ export function AgentAccounts({
 	};
 
 	const accountLabelOf = (account: UsageAccount) =>
-		account.email ?? account.label ?? account.sourceLabel;
+		agentAccountName(account) ?? providerLabel;
 
 	const askMakeDefault = async (account: UsageAccount) => {
 		setPreparingDefault(true);
@@ -217,7 +220,7 @@ export function AgentAccounts({
 	const onRouterAccountAdded = () => {
 		void reconnect
 			.finish((account) =>
-				showMadeDefaultToast(account.email ?? account.label ?? account.hint),
+				showMadeDefaultToast(agentAccountName(account) ?? providerLabel),
 			)
 			.catch((error) => toast.error(errorMessage(error)))
 			.finally(() => void routerQuery.invalidate());

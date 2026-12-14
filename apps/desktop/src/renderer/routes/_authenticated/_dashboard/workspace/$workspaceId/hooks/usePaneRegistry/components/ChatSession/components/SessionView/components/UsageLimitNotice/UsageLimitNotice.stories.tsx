@@ -4,6 +4,10 @@ import { i18n } from "@superset/i18n";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import {
+	HOST_ROUTER_ACCOUNTS_QUERY_KEY,
+	type RouterAccount,
+} from "renderer/hooks/host-service/useHostAgentRouter";
+import {
 	HOST_USAGE_QUOTA_QUERY_KEY,
 	type UsageAccount,
 } from "renderer/hooks/host-service/useHostUsageQuota";
@@ -68,6 +72,10 @@ const meta = {
 					[...HOST_USAGE_QUOTA_QUERY_KEY, null],
 					parameters.accounts ?? [],
 				);
+				queryClient.setQueryData([...HOST_ROUTER_ACCOUNTS_QUERY_KEY, null], {
+					accounts: parameters.routerAccounts ?? [],
+					localDefaultAgents: [],
+				});
 				return queryClient;
 			});
 			return (
@@ -195,6 +203,52 @@ export const AccountMenu: Story = {
 				menu.getByRole("menuitem", { name: /personal@example.com/ }),
 			).toBeVisible(),
 		);
+		await expect(
+			menu.getByRole("menuitem", { name: /work@example.com/ }),
+		).toHaveAttribute("aria-disabled", "true");
+	},
+};
+
+const ROUTER_ACCOUNTS: RouterAccount[] = [
+	{
+		id: "cloud",
+		agent: "claude",
+		kind: "subscription",
+		provider: "anthropic",
+		label: "cloud",
+		email: null,
+		plan: null,
+		hint: "…BAAA",
+		isDefault: true,
+		priority: 1,
+		status: "limit_reached",
+		statusDetail: null,
+		quota: [
+			{ id: "seven_day", label: "Weekly", usedPercent: 101, resetsAt: null },
+		],
+		quotaAt: null,
+		expiresAt: null,
+		lastUsedAt: null,
+		createdAt: "2026-11-01T00:00:00.000Z",
+	},
+];
+
+/** The menu lists the accounts of the Usage page. A router account opens Usage settings. */
+export const AccountMenuWithRouterAccounts: Story = {
+	...AccountMenu,
+	parameters: { accounts: ACCOUNTS, routerAccounts: ROUTER_ACCOUNTS },
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", {
+				name: i18n._(msg({ message: "Switch account" })),
+			}),
+		);
+		const menu = within(document.body);
+		const routerRow = await menu.findByRole("menuitem", {
+			name: /cloud · …BAAA/,
+		});
+		await waitFor(() => expect(routerRow).toBeVisible());
+		await expect(routerRow).toHaveTextContent("100%");
 		await expect(
 			menu.getByRole("menuitem", { name: /work@example.com/ }),
 		).toHaveAttribute("aria-disabled", "true");

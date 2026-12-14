@@ -23,10 +23,7 @@ import {
 	X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-	type UsageAccount,
-	useHostUsageQuota,
-} from "renderer/hooks/host-service/useHostUsageQuota";
+import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import type { TerminalAgentBinding } from "renderer/hooks/host-service/useTerminalAgentBindings";
 import { useSetDefaultUsageAccount } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useSetDefaultUsageAccount";
 import {
@@ -35,6 +32,12 @@ import {
 	PILL_CHEVRON_CLASS,
 	PILL_TRIGGER_CLASS,
 } from "renderer/routes/_authenticated/components/AgentComposer/constants";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
+import {
+	agentAccountName,
+	routerAccountId,
+	sessionAgentAccount,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
 import { formatResetLabel } from "renderer/utils/usage/formatResetIn";
 
 const TICK_MS = 30_000;
@@ -105,16 +108,9 @@ export function UsageLimitNotice({
 			? Math.ceil((resumesAtMs - now) / 1000)
 			: 0;
 
-	const quota = useHostUsageQuota(agent && hostUrl ? hostUrl : null);
-	const accounts = (quota.data ?? []).filter(
-		(account) => account.agent === agent,
-	);
-	const current = accounts.find(
-		(account) =>
-			account.agent === sessionAccount?.agent &&
-			account.selection === sessionAccount.selection &&
-			account.credentialKind === sessionAccount.credentialKind,
-	);
+	const { accountsFor } = useAgentAccounts(agent && hostUrl ? hostUrl : null);
+	const accounts = agent ? accountsFor(agent) : [];
+	const current = sessionAgentAccount(accounts, sessionAccount);
 	const title = limit.window ? TITLES[limit.window] : undefined;
 	const detail = [
 		modelLabel,
@@ -239,21 +235,24 @@ function AccountMenu({
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
 	const setDefault = useSetDefaultUsageAccount(hostUrl);
-	const openUsage = () => void router?.navigate({ to: "/settings/usage" });
+	const openUsage = (account?: UsageAccount) =>
+		void router?.navigate({
+			to: "/settings/usage",
+			search: account ? { agent, accountKey: account.accountKey } : {},
+		});
+	const currentName = email ?? (current ? agentAccountName(current) : null);
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<button
 					aria-label={t({ message: "Switch account" })}
 					className={cn(PILL_TRIGGER_CLASS, "group max-w-56")}
-					title={email ?? current?.email ?? undefined}
+					title={currentName ?? undefined}
 					type="button"
 				>
 					<UserRound className="size-3.5 shrink-0" />
 					<span className="truncate">
-						{email ?? current?.email ?? current?.sourceLabel ?? (
-							<Trans>Account</Trans>
-						)}
+						{currentName ?? <Trans>Account</Trans>}
 					</span>
 					<ChevronDown className={PILL_CHEVRON_CLASS} />
 				</button>
@@ -270,13 +269,22 @@ function AccountMenu({
 				)}
 				{accounts.map((account) => {
 					const isCurrent = account === current;
+					const viaSettings = routerAccountId(account) !== null;
 					const window = tightest(account);
 					return (
 						<DropdownMenuItem
 							className={cn(MENU_ROW_CLASS, "h-auto items-center py-1.5")}
-							disabled={isCurrent || setDefault.isPending || !onSwitch}
+							disabled={
+								isCurrent ||
+								(!viaSettings && (setDefault.isPending || !onSwitch))
+							}
 							key={account.accountKey}
 							onSelect={() => {
+								// A running chat can only move to a login on this machine.
+								if (viaSettings) {
+									openUsage(account);
+									return;
+								}
 								void onSwitch?.(() =>
 									setDefault.mutateAsync({
 										agent,
@@ -290,14 +298,14 @@ function AccountMenu({
 							</span>
 							<span className="min-w-0 flex-1">
 								<span className="block truncate">
-									{account.email ?? account.sourceLabel}
+									{agentAccountName(account)}
 								</span>
 								<span className="block truncate text-[11px] text-muted-foreground">
 									{[
 										account.plan,
 										window
 											? t({
-													message: `${window.label} · ${formatPercent(window.usedPercent / 100)} used`,
+													message: `${window.label} · ${formatPercent(Math.min(window.usedPercent, 100) / 100)} used`,
 												})
 											: undefined,
 									]
@@ -305,11 +313,17 @@ function AccountMenu({
 										.join(" · ")}
 								</span>
 							</span>
+							{viaSettings && !isCurrent && (
+								<ArrowUpRight className="size-3.5 shrink-0 text-muted-foreground" />
+							)}
 						</DropdownMenuItem>
 					);
 				})}
 				{accounts.length > 0 && <DropdownMenuSeparator />}
-				<DropdownMenuItem className={MENU_ROW_CLASS} onSelect={openUsage}>
+				<DropdownMenuItem
+					className={MENU_ROW_CLASS}
+					onSelect={() => openUsage()}
+				>
 					<ArrowUpRight className="size-3.5" />
 					{accounts.length > 1 ? (
 						<Trans>Usage settings</Trans>

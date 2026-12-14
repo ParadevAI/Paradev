@@ -46,6 +46,7 @@ const meta = {
 				plan: null,
 				windows: [window],
 			},
+			name: null,
 			rings: [window],
 		},
 	},
@@ -93,6 +94,7 @@ export const TwoRingsWithAccount: Story = {
 				isDefault: true,
 				fetchedAt: new Date(NOW),
 			},
+			name: "work@example.com",
 			rings: [fiveHour, weekly],
 		},
 	},
@@ -104,5 +106,48 @@ export const TwoRingsWithAccount: Story = {
 		const page = within(canvasElement.ownerDocument.body);
 		const email = await page.findByText("work@example.com");
 		await waitFor(() => expect(email).toBeVisible());
+	},
+};
+
+/** An account without an email shows the name the person typed and its credential hint. */
+export const AccountWithoutEmail: Story = {
+	args: {
+		entry: {
+			account: {
+				agent: "claude",
+				credentialKind: "subscription",
+				accountKey: "router:personal",
+				sourceLabel: "…QAAA",
+				label: "personal",
+				email: null,
+				plan: null,
+				status: "ok",
+				statusDetail: null,
+				windows: [
+					weekly,
+					{
+						...weekly,
+						id: "weekly_scoped:Fable",
+						label: "Weekly · Fable",
+						usedPercent: 101,
+					},
+				],
+				creditsBalance: null,
+				extraUsage: null,
+				selection: null,
+				isDefault: true,
+				fetchedAt: new Date(NOW),
+			},
+			name: "personal · …QAAA",
+			rings: [weekly],
+		},
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.hover(within(canvasElement).getByRole("button"));
+		const page = within(canvasElement.ownerDocument.body);
+		const name = await page.findByText("personal · …QAAA");
+		await waitFor(() => expect(name).toBeVisible());
+		await expect(page.getByText("100%")).toBeVisible();
+		await expect(page.queryByText("101%")).toBeNull();
 	},
 };

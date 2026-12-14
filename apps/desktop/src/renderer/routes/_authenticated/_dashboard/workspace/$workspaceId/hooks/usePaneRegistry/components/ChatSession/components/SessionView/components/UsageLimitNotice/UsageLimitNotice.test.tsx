@@ -4,6 +4,10 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import {
+	HOST_ROUTER_ACCOUNTS_QUERY_KEY,
+	type RouterAccount,
+} from "renderer/hooks/host-service/useHostAgentRouter";
+import {
 	HOST_USAGE_QUOTA_QUERY_KEY,
 	type UsageAccount,
 } from "renderer/hooks/host-service/useHostUsageQuota";
@@ -16,9 +20,14 @@ const HOUR_MS = 60 * 60 * 1000;
 function renderNotice(
 	props: ComponentProps<typeof UsageLimitNotice>,
 	accounts: UsageAccount[] = [],
+	routerAccounts: RouterAccount[] = [],
 ) {
 	const client = new QueryClient();
 	client.setQueryData([...HOST_USAGE_QUOTA_QUERY_KEY, null], accounts);
+	client.setQueryData([...HOST_ROUTER_ACCOUNTS_QUERY_KEY, null], {
+		accounts: routerAccounts,
+		localDefaultAgents: [],
+	});
 	return render(
 		<QueryClientProvider client={client}>
 			<UsageLimitNotice {...props} />
@@ -174,4 +183,65 @@ test("an unknown session account is not inferred from the host default", () => {
 		[account("/profiles/next", true)],
 	);
 	expect(view.getByLabelText("Switch account").textContent).toBe("Account");
+});
+
+test("the account menu lists the accounts of the Usage page, and only a local login moves the chat", async () => {
+	const onSwitchAccount = mock(async () => {});
+	const view = renderNotice(
+		{
+			limit: { hitAtMs: 1 },
+			onRespond: () => undefined,
+			agent: "claude",
+			hostUrl: null,
+			sessionAccount: {
+				agent: "claude",
+				selection: null,
+				credentialKind: "subscription",
+				identity: "running",
+				email: "running@example.com",
+			},
+			onSwitchAccount,
+		},
+		[account(null, true)],
+		[
+			{
+				id: "cloud",
+				agent: "claude",
+				kind: "subscription",
+				provider: "anthropic",
+				label: "cloud",
+				email: null,
+				plan: null,
+				hint: "…BAAA",
+				isDefault: true,
+				priority: 1,
+				status: "limit_reached",
+				statusDetail: null,
+				quota: [
+					{
+						id: "seven_day",
+						label: "Weekly",
+						usedPercent: 101,
+						resetsAt: null,
+					},
+				],
+				quotaAt: null,
+				expiresAt: null,
+				lastUsedAt: null,
+				createdAt: "2026-12-01T00:00:00.000Z",
+			},
+		],
+	);
+	fireEvent.keyDown(view.getByLabelText("Switch account"), { key: "Enter" });
+	const routerRow = await view.findByRole("menuitem", {
+		name: /cloud · …BAAA/,
+	});
+	expect(routerRow.textContent).toContain("100%");
+	expect(
+		view
+			.getByRole("menuitem", { name: /running@example.com/ })
+			.getAttribute("aria-disabled"),
+	).toBe("true");
+	fireEvent.click(routerRow);
+	expect(onSwitchAccount).not.toHaveBeenCalled();
 });
