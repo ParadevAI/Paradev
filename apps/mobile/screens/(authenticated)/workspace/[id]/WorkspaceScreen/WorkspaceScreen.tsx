@@ -966,6 +966,11 @@ export function WorkspaceScreen() {
 		recheck: liveness.recheck,
 		onQueuePrompt: queueGonePrompt,
 	});
+	const pendingPrompts = usePendingPromptsStore((state) =>
+		activeTerminalId
+			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
+			: NO_PENDING_PROMPTS,
+	);
 	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
@@ -973,6 +978,7 @@ export function WorkspaceScreen() {
 		activeIsChat,
 		launching,
 		tabKind,
+		pending: pendingPrompts.length > 0,
 		chatClosed:
 			resume === "checking" || resume === "resuming" || sessionGone.holding,
 		ended: ended || resumeStopped,
@@ -1061,11 +1067,6 @@ export function WorkspaceScreen() {
 		setAutoPicked(storedPick);
 		pickUnder(storedPick, params.tab ?? null);
 	}, [storedPick, params.tab, pickUnder]);
-	const pendingPrompts = usePendingPromptsStore((state) =>
-		activeTerminalId
-			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
-			: NO_PENDING_PROMPTS,
-	);
 	const shownSessionRef = useRef<string | null>(null);
 	const leftSessionsRef = useRef(new Set<string>());
 	useEffect(() => {
