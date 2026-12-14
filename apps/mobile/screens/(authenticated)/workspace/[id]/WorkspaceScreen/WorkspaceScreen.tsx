@@ -1319,6 +1319,9 @@ export function WorkspaceScreen() {
 		if (activeTerminalId && replacement) openSessionRef.current(replacement);
 	}, [activeTerminalId, replacement]);
 	const resumingChatRef = useRef<string | null>(null);
+	// The resumed chat keeps its id, so its liveness key does not change.
+	const recheckLivenessRef = useRef(liveness.recheck);
+	recheckLivenessRef.current = liveness.recheck;
 	const resumedLive =
 		liveness.check?.live === true &&
 		resumingChatRef.current === activeTerminalId;
@@ -1339,14 +1342,16 @@ export function WorkspaceScreen() {
 					harnessSessionId: resumeHarnessSessionId,
 				},
 				randomUUID(),
-			).catch((error: unknown) => {
-				resumingChatRef.current = null;
-				setResumeFailures({
-					sessionId,
-					count: failedResumes + 1,
-					error: errorCopy(error),
+			)
+				.then(() => recheckLivenessRef.current())
+				.catch((error: unknown) => {
+					resumingChatRef.current = null;
+					setResumeFailures({
+						sessionId,
+						count: failedResumes + 1,
+						error: errorCopy(error),
+					});
 				});
-			});
 		}, resumeDelayMs(failedResumes));
 		return () => clearTimeout(timer);
 	}, [
