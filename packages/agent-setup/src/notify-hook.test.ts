@@ -122,7 +122,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v23");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v25");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -450,10 +450,10 @@ describe("getNotifyScriptContent", () => {
 		const script = readNotifyHookTemplate();
 
 		expect(script).toContain(
-			"HOOK_SESSION_ID=$(json_field session_id sessionId conversationId)",
+			'json_field "$INPUT" session_id sessionId conversationId\nHOOK_SESSION_ID="$JSON_VALUE"',
 		);
 		expect(script).toContain(
-			'dispatch_to_host "{\\"json\\":{\\"terminalId\\":\\"$(json_escape "$SUPERSET_TERMINAL_ID")\\",\\"eventType\\":\\"$(json_escape "$EVENT_TYPE")\\",\\"agent\\":{\\"agentId\\":\\"$(json_escape "$AGENT_ID")\\",\\"sessionId\\":\\"$(json_escape "$SESSION_ID")\\"}$PREVIEW_FIELD$ACCOUNT_FIELD$TRANSCRIPT_FIELD$LAUNCH_FIELD$ATTRIBUTION_FIELD}}"',
+			'dispatch_to_host "{\\"json\\":{\\"terminalId\\":\\"$TERMINAL_ID_JSON\\",\\"eventType\\":\\"$EVENT_TYPE_JSON\\",\\"agent\\":{\\"agentId\\":\\"$AGENT_ID_JSON\\",\\"sessionId\\":\\"$JSON_ESCAPED\\"}$PREVIEW_FIELD$ACCOUNT_FIELD$TRANSCRIPT_FIELD$LAUNCH_FIELD$ATTRIBUTION_FIELD}}"',
 		);
 		// One dispatcher serves both the agent and subagent payloads.
 		expect(script.split('dispatch_to_host "').length - 1).toBe(2);
@@ -470,7 +470,7 @@ describe("getNotifyScriptContent", () => {
 		const script = readNotifyHookTemplate();
 
 		expect(script).toContain(
-			'"$CURL_BIN" -sX POST "$HOOK_URL" \\\n      --connect-timeout 2 --max-time 5',
+			'exec "$CURL_BIN" -sX POST "$HOOK_URL" \\\n      --connect-timeout 2 --max-time 5',
 		);
 	});
 
@@ -692,16 +692,17 @@ describe("call-time endpoint resolution (frozen-port healing)", () => {
 	});
 });
 
+const hasSystemCurl = (() => {
+	try {
+		accessSync("/usr/bin/curl", constants.X_OK);
+		return true;
+	} catch {
+		return false;
+	}
+})();
+
 describe("curl resolution", () => {
 	const stopEvent = { hook_event_name: "Stop", session_id: "s1" };
-	const hasSystemCurl = (() => {
-		try {
-			accessSync("/usr/bin/curl", constants.X_OK);
-			return true;
-		} catch {
-			return false;
-		}
-	})();
 
 	function pathWithCurlStub(mode: number) {
 		const dir = mkdtempSync(path.join(tmpdir(), "notify-hook-curl-"));
@@ -765,6 +766,94 @@ describe("curl resolution", () => {
 			}
 		},
 	);
+});
+
+describe("process count", () => {
+	it.skipIf(!hasSystemCurl)(
+		"runs no program other than curl for an event",
+		async () => {
+			const host = fakeHostService(false);
+			const home = mkdtempSync(path.join(tmpdir(), "notify-hook-home-"));
+			writeHookManifest(home, "org-a", host.url);
+			const proc = Bun.spawn({
+				cmd: [Bun.which("bash") ?? "bash", "-c", renderNotifyHookScript()],
+				env: hookEnv({
+					PATH: mkdtempSync(path.join(tmpdir(), "notify-hook-no-programs-")),
+					SUPERSET_AGENT_ID: "claude",
+					SUPERSET_AGENT_LAUNCH_ID: "launch-1",
+					SUPERSET_DEBUG_HOOKS: "0",
+					SUPERSET_HOME_DIR: home,
+				}),
+				stdin: Buffer.from(
+					JSON.stringify({
+						session_id: "s1",
+						transcript_path: "/tmp/sessions/s1.jsonl",
+						hook_event_name: "Stop",
+						last_assistant_message: 'Finished "B".\nPath: C:\\repo',
+					}),
+				),
+				stdout: "pipe",
+				stderr: "pipe",
+			});
+			try {
+				const [exitCode, stderr] = await Promise.all([
+					proc.exited,
+					new Response(proc.stderr).text(),
+				]);
+				expect(stderr).toBe("");
+				expect(exitCode).toBe(0);
+				expect(host.requests).toEqual([
+					{
+						json: {
+							terminalId: "terminal-test",
+							eventType: "Stop",
+							agent: { agentId: "claude", sessionId: "s1" },
+							preview: 'Finished "B".\nPath: C:\\repo',
+							transcriptPath: "/tmp/sessions/s1.jsonl",
+							launchId: "launch-1",
+						},
+					},
+				]);
+			} finally {
+				host.stop();
+			}
+		},
+	);
+});
+
+describe("large payloads", () => {
+	it("reads a large Claude payload that has no tool_input in linear time", async () => {
+		const host = fakeHostService(false);
+		try {
+			const startedAt = performance.now();
+			const result = await runNotifyHookAsync(
+				{
+					session_id: "s1",
+					hook_event_name: "UserPromptSubmit",
+					prompt: "pasted text ".repeat(50_000),
+				},
+				{
+					LC_ALL: "C",
+					SUPERSET_AGENT_ID: "claude",
+					SUPERSET_DEBUG_HOOKS: "0",
+					SUPERSET_HOST_AGENT_HOOK_URL: `${host.url}/trpc/notifications.hook`,
+				},
+			);
+			const elapsedMs = performance.now() - startedAt;
+
+			expect(result.exitCode).toBe(0);
+			expect(host.requests.map(({ json }) => json)).toEqual([
+				{
+					terminalId: "terminal-test",
+					eventType: "Start",
+					agent: { agentId: "claude", sessionId: "s1" },
+				},
+			]);
+			expect(elapsedMs).toBeLessThan(1500);
+		} finally {
+			host.stop();
+		}
+	});
 });
 
 describe("agent identity precedence", () => {
