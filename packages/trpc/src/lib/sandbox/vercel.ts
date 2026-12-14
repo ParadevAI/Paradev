@@ -908,11 +908,15 @@ export async function wakeSandbox(args: {
 				),
 			);
 		}
-		if (!wasRunning) {
-			const agentsDrive = sandboxAgentToolsDrive(
-				sandbox.region,
-				args.claim.identity.SUPERSET_BUNDLE_SHA,
-			);
+		const agentsDrive = sandboxAgentToolsDrive(
+			sandbox.region,
+			args.claim.identity.SUPERSET_BUNDLE_SHA,
+		);
+		// A box read running may have stopped already, and a call below then resumes it on these mounts.
+		if (
+			!wasRunning ||
+			sandbox.mounts?.[SANDBOX_PATHS.agents]?.drive !== agentsDrive
+		) {
 			await providerStep("update mounts", () =>
 				sandbox.update({
 					mounts: { ...sandbox.mounts, ...agentsMount(agentsDrive) },
