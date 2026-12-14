@@ -1,7 +1,7 @@
-import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
+import { afterAll, afterEach, expect, test } from "bun:test";
 import { registerDom, unregisterDom } from "@/lib/testing/registerDom";
 
-beforeAll(registerDom);
+registerDom();
 afterAll(unregisterDom);
 const { cleanup, renderHook } = await import("@testing-library/react");
 const { useWaitingChat } = await import("./useWaitingChat");
