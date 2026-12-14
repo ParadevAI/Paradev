@@ -4242,6 +4242,9 @@ msgstr "De sectie van de huidige werkruimte kan niet worden ingeklapt"
 msgid "Can't connect right now"
 msgstr "Verbinden lukt nu even niet"
 
+msgid "Can't load this workspace"
+msgstr "Deze werkruimte kan niet worden geladen"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "Je Paradev-accounts kunnen nu niet worden geladen."
 
@@ -15688,6 +15691,9 @@ msgstr "Paradev-automatiseringen draaien een agent vanuit een prompt op een sche
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev kan {name} alleen op een Mac installeren. Installeer het zelf en klik dan op Opnieuw controleren."
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev kan niet vinden op welk apparaat deze werkruimte staat. Controleer je internetverbinding en probeer het opnieuw."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"

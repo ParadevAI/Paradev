@@ -4242,6 +4242,9 @@ msgstr "No se puede contraer la sección del espacio de trabajo actual"
 msgid "Can't connect right now"
 msgstr "No podemos conectar ahora"
 
+msgid "Can't load this workspace"
+msgstr "No se puede cargar este espacio de trabajo"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "No se pueden cargar tus cuentas de Paradev en este momento."
 
@@ -15688,6 +15691,9 @@ msgstr "Las automatizaciones de Paradev lanzan un agente con un prompt por horar
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev solo puede instalar {name} en un Mac. Instálalo tú mismo y luego haz clic en Volver a comprobar."
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev no encuentra el dispositivo que tiene este espacio de trabajo. Comprueba tu conexión a internet y vuelve a intentarlo."
 
 msgid "Paradev CLI"
 msgstr "CLI de Paradev"

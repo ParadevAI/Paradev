@@ -3,12 +3,13 @@ import { eq } from "@tanstack/db";
 import { useLiveQuery } from "@tanstack/react-db";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { HostShapedWorkspace } from "renderer/hooks/host-workspaces/useHostWorkspaces";
 import {
 	type CloudWorkspaceRow,
 	useCloudWorkspaces,
 } from "renderer/hooks/useCloudWorkspaces";
+import { useDelayElapsed } from "renderer/hooks/useDelayElapsed";
 import { useUserPreferences } from "renderer/hooks/useUserPreferences";
 import { cloudTrpc } from "renderer/lib/cloud-trpc";
 import { electronTrpc } from "renderer/lib/electron-trpc";
@@ -27,10 +28,13 @@ import { CloudWorkspaceProvisioningState } from "../components/CloudWorkspacePro
 import { WorkspaceCreateErrorState } from "../components/WorkspaceCreateErrorState";
 import { WorkspaceCreatingState } from "../components/WorkspaceCreatingState";
 import { WorkspaceHostIncompatibleState } from "../components/WorkspaceHostIncompatibleState";
+import { WorkspaceLoadStalledState } from "../components/WorkspaceLoadStalledState";
 import { useArchivedCloudWorkspace } from "../hooks/useArchivedCloudWorkspace";
 import { useRemoteHostStatus } from "../hooks/useRemoteHostStatus";
 import { useWorkspaceMissVerdict } from "../hooks/useWorkspaceMissVerdict";
 import { WorkspaceProvider } from "../providers/WorkspaceProvider";
+
+const LOAD_STALLED_AFTER_MS = 10_000;
 
 export const Route = createFileRoute(
 	"/_authenticated/_dashboard/workspace/$workspaceId",
@@ -173,6 +177,23 @@ function WorkspaceLayout() {
 		refetchAll,
 	);
 
+	const isResolving =
+		!workspace &&
+		!cloudWorkspace &&
+		!archivedCloudWorkspace?.deletedAt &&
+		!failedEntry &&
+		!missConfirmed;
+	const loadStalled = useDelayElapsed(isResolving, LOAD_STALLED_AFTER_MS);
+	const [isRetryingLoad, setIsRetryingLoad] = useState(false);
+	const retryLoad = useCallback(async () => {
+		setIsRetryingLoad(true);
+		try {
+			await Promise.all([utils.host.roster.invalidate(), refetchAll()]);
+		} finally {
+			setIsRetryingLoad(false);
+		}
+	}, [utils, refetchAll]);
+
 	if (!workspace && cloudWorkspace) {
 		return (
 			<StateScreenShell>
@@ -206,7 +227,17 @@ function WorkspaceLayout() {
 			);
 		}
 		if (!missConfirmed) {
-			return <StateScreenShell>{null}</StateScreenShell>;
+			return (
+				<StateScreenShell>
+					{loadStalled ? (
+						<WorkspaceLoadStalledState
+							workspaceId={workspaceId}
+							isRetrying={isRetryingLoad}
+							onRetry={() => void retryLoad()}
+						/>
+					) : null}
+				</StateScreenShell>
+			);
 		}
 		return (
 			<StateScreenShell>

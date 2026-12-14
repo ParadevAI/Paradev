@@ -19,6 +19,7 @@ export type KnownHostRow = HostRow & {
 };
 
 const NO_ROWS: HostRow[] = [];
+const UNLOADED_ROSTER_RETRY_MS = 15_000;
 
 /**
  * The org's hosts: the roster from the cloud, presence from the relay.
@@ -26,7 +27,8 @@ const NO_ROWS: HostRow[] = [];
  * The roster is membership, which changes only on a handful of mutations, so
  * it is fetched on mount, focus and reconnect, invalidated after the user's
  * own host mutations, and served from the persisted query cache on a cold or
- * offline boot. It is never polled.
+ * offline boot. It is polled only while it has never loaded and the last
+ * fetch failed: until then every workspace on another host waits on it.
  *
  * Presence is the state of each host's relay-routed event socket, which this
  * hook holds open for every host in the roster: the relay knows the instant a
@@ -54,6 +56,11 @@ export function useKnownHosts(): {
 			enabled: organizationId !== null,
 			refetchOnWindowFocus: true,
 			refetchOnReconnect: true,
+			refetchInterval: (query) =>
+				query.state.data === undefined && query.state.status === "error"
+					? UNLOADED_ROSTER_RETRY_MS
+					: false,
+			refetchIntervalInBackground: true,
 		},
 	);
 	const rows = hostsQuery.data ?? NO_ROWS;

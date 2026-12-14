@@ -4242,6 +4242,9 @@ msgstr "Can't collapse the current workspace's section"
 msgid "Can't connect right now"
 msgstr "Can't connect right now"
 
+msgid "Can't load this workspace"
+msgstr "Can't load this workspace"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "Can't load your Paradev accounts right now."
 
@@ -15688,6 +15691,9 @@ msgstr "Paradev automations run an agent from a prompt on a schedule or an event
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev can't find which device has this workspace. Check your internet connection, then try again."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"

@@ -4242,6 +4242,9 @@ msgstr "Nie można zwinąć sekcji bieżącego obszaru roboczego"
 msgid "Can't connect right now"
 msgstr "Nie można teraz się połączyć"
 
+msgid "Can't load this workspace"
+msgstr "Nie można wczytać tego obszaru roboczego"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "Nie można teraz wczytać Twoich kont Paradev."
 
@@ -15688,6 +15691,9 @@ msgstr "Automatyzacje Paradev uruchamiają agenta z promptu wg harmonogramu lub 
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev może zainstalować {name} tylko na Macu. Zainstaluj go samodzielnie, a potem kliknij Sprawdź ponownie."
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev nie może znaleźć urządzenia z tym obszarem roboczym. Sprawdź połączenie z internetem i spróbuj ponownie."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"

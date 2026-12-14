@@ -4242,6 +4242,9 @@ msgstr "現在のワークスペースのセクションは折りたためませ
 msgid "Can't connect right now"
 msgstr "現在接続できません"
 
+msgid "Can't load this workspace"
+msgstr "このワークスペースを読み込めません"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "現在、Paradev アカウントを読み込めません。"
 
@@ -15688,6 +15691,9 @@ msgstr "Paradevのオートメーションは、スケジュールやイベン�
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev が {name} をインストールできるのは Mac だけです。自分でインストールしてから、再確認をクリックしてください。"
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev はこのワークスペースがどのデバイスにあるかを見つけられません。インターネット接続を確認してから、もう一度お試しください。"
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"

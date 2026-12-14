@@ -2849,7 +2849,7 @@ msgid "Already brought over to another organization. Switch to it to see this pr
 msgstr "Уже перенесено в другую организацию. Переключитесь на неё, чтобы увидеть этот проект."
 
 msgid "Already brought over to another organization. Switch to it to see this workspace."
-msgstr "Уже перенесено в другую организацию. Переключитесь на неё, чтобы увидеть это рабочее пространство."
+msgstr "Уже перенесено в другую организацию. Переключитесь на неё, чтобы увидеть эту рабочую область."
 
 msgid "Already has {MAX_ADDED} added Devs"
 msgstr "Уже добавлено {MAX_ADDED} Dev"
@@ -4241,6 +4241,9 @@ msgstr "Нельзя свернуть раздел текущей рабочей
 
 msgid "Can't connect right now"
 msgstr "Сейчас не удаётся подключиться"
+
+msgid "Can't load this workspace"
+msgstr "Не удаётся загрузить эту рабочую область"
 
 msgid "Can't load your Paradev accounts right now."
 msgstr "Сейчас не удаётся загрузить ваши аккаунты Paradev."
@@ -15689,6 +15692,9 @@ msgstr "Автоматизации Paradev запускают агента по 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev может установить {name} только на Mac. Установите его самостоятельно, затем нажмите «Проверить снова»."
 
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev не может найти устройство с этой рабочей областью. Проверьте подключение к интернету и повторите попытку."
+
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
 
@@ -18769,7 +18775,7 @@ msgid "Saved. New workspaces and the next build use it; running workspaces pick 
 msgstr "Сохранено. Новые рабочие области и следующая сборка будут её использовать; запущенные рабочие области применят её после перезапуска."
 
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
-msgstr "Сохраняет это рабочее пространство в текущем виде со всем, что в нём установлено. Новые рабочие пространства из {name} будут начинаться с этой контрольной точки. Во время сохранения рабочее пространство ненадолго остановится."
+msgstr "Сохраняет эту рабочую область в текущем виде со всем, что в нём установлено. Новые рабочие пространства из {name} будут начинаться с этой контрольной точки. Во время сохранения рабочее пространство ненадолго остановится."
 
 msgid "Saving a checkpoint to {name}..."
 msgstr "Сохранение контрольной точки в {name}..."
@@ -19863,7 +19869,7 @@ msgid "Show everyone who opened this page"
 msgstr "Показать всех, кто открывал эту страницу"
 
 msgid "Show everyone who opened this workspace"
-msgstr "Показать всех, кто открывал это рабочее пространство"
+msgstr "Показать всех, кто открывал эту рабочую область"
 
 msgid "Show fewer"
 msgstr "Показать меньше"

@@ -4236,6 +4236,9 @@ msgstr "Не можна згорнути розділ поточного роб�
 msgid "Can't connect right now"
 msgstr "Зараз не вдається підключитися"
 
+msgid "Can't load this workspace"
+msgstr "Не вдається завантажити цей робочий простір"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "Зараз не вдається завантажити ваші акаунти Paradev."
 
@@ -15682,6 +15685,9 @@ msgstr "Автоматизації Paradev запускають агента з 
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev може встановити {name} лише на Mac. Встановіть його самостійно, а тоді натисніть «Перевірити знову»."
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev не може знайти пристрій із цим робочим простором. Перевірте підключення до інтернету й спробуйте ще раз."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"

@@ -4242,6 +4242,9 @@ msgstr "Sekci aktuálního pracovního prostoru nelze sbalit"
 msgid "Can't connect right now"
 msgstr "Teď se nelze připojit"
 
+msgid "Can't load this workspace"
+msgstr "Tento pracovní prostor nelze načíst"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "Vaše účty Paradev teď nelze načíst."
 
@@ -15688,6 +15691,9 @@ msgstr "Automatizace v Paradevu spustí agenta z promptu podle plánu nebo při 
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev umí nainstalovat {name} jen na Macu. Nainstalujte ho ručně a pak klikněte na Zkontrolovat znovu."
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev nemůže najít zařízení s tímto pracovním prostorem. Zkontrolujte připojení k internetu a zkuste to znovu."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"

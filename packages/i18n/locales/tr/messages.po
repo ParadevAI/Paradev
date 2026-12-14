@@ -4242,6 +4242,9 @@ msgstr "Geçerli çalışma alanının bölümü daraltılamaz"
 msgid "Can't connect right now"
 msgstr "Şu anda bağlanamıyoruz"
 
+msgid "Can't load this workspace"
+msgstr "Bu çalışma alanı yüklenemiyor"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "Paradev hesaplarınız şu anda yüklenemiyor."
 
@@ -15688,6 +15691,9 @@ msgstr "Paradev otomasyonları, bir zamanlamaya ya da Slack, Linear veya webhook
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev {name} uygulamasını yalnızca Mac'te kurabilir. Kendiniz kurun, ardından Yeniden denetle'ye tıklayın."
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev bu çalışma alanının hangi cihazda olduğunu bulamıyor. İnternet bağlantınızı kontrol edip tekrar deneyin."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"

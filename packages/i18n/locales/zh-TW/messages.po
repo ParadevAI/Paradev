@@ -4242,6 +4242,9 @@ msgstr "無法收合目前工作區所在的分組"
 msgid "Can't connect right now"
 msgstr "目前無法連線"
 
+msgid "Can't load this workspace"
+msgstr "無法載入此工作區"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "目前無法載入你的 Paradev 帳號。"
 
@@ -15688,6 +15691,9 @@ msgstr "Paradev 自動化會依排程或在事件發生時，根據提示詞執�
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev 只能在 Mac 上安裝 {name}。請自行安裝，然後點選重新檢查。"
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev 找不到此工作區所在的裝置。請檢查您的網路連線，然後再試一次。"
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"

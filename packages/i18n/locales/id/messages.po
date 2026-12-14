@@ -4242,6 +4242,9 @@ msgstr "Bagian workspace saat ini tidak bisa diciutkan"
 msgid "Can't connect right now"
 msgstr "Belum bisa terhubung"
 
+msgid "Can't load this workspace"
+msgstr "Tidak dapat memuat workspace ini"
+
 msgid "Can't load your Paradev accounts right now."
 msgstr "Tidak dapat memuat akun Paradev Anda saat ini."
 
@@ -15688,6 +15691,9 @@ msgstr "Otomatisasi Paradev menjalankan agen dari prompt sesuai jadwal atau even
 
 msgid "Paradev can install {name} on a Mac only. Install it yourself, then click Check again."
 msgstr "Paradev hanya bisa memasang {name} di Mac. Pasang sendiri, lalu klik Periksa lagi."
+
+msgid "Paradev can't find which device has this workspace. Check your internet connection, then try again."
+msgstr "Paradev tidak dapat menemukan perangkat yang memiliki workspace ini. Periksa koneksi internet Anda, lalu coba lagi."
 
 msgid "Paradev CLI"
 msgstr "Paradev CLI"
