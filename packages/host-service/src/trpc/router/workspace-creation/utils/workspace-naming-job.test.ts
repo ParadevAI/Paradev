@@ -74,13 +74,15 @@ describe("decideNaming", () => {
 });
 
 describe("isUsableChatTitle", () => {
-	const prompt = "please debug why  workspace naming is now broken";
+	const prompt =
+		"please debug why  workspace naming is now broken, and check whether ACP has a native thread name";
 
-	test("a title that is the start of the prompt is not a title", () => {
+	test("the prompt echoed back, whole or cut short, is not a title", () => {
+		expect(isUsableChatTitle(prompt, prompt)).toBe(false);
 		expect(isUsableChatTitle("Please debug why workspace…", prompt)).toBe(
 			false,
 		);
-		expect(isUsableChatTitle(prompt, prompt)).toBe(false);
+		expect(isUsableChatTitle(prompt.slice(0, 70), prompt)).toBe(false);
 	});
 
 	test("an agent's placeholder is not a title", () => {
@@ -92,6 +94,9 @@ describe("isUsableChatTitle", () => {
 
 	test("a title the agent wrote is used", () => {
 		expect(isUsableChatTitle("Workspace naming with ACP", prompt)).toBe(true);
-		expect(isUsableChatTitle("New login flow for mobile", prompt)).toBe(true);
+		expect(isUsableChatTitle("New chat sidebar design", prompt)).toBe(true);
+		expect(isUsableChatTitle("Please debug why workspace naming", prompt)).toBe(
+			true,
+		);
 	});
 });

@@ -21,6 +21,7 @@ import {
 } from "../../../../workspaces/workspace-naming-state";
 import {
 	cancelAndWaitWorkspaceTitleCommit,
+	cancelWorkspaceTitleJob,
 	commitWorkspaceTitleJob,
 	deferWorkspaceTitleJob,
 	hasWorkspaceTitleJob,
@@ -41,9 +42,7 @@ import { deduplicateBranchName } from "./sanitize-branch";
 
 const MAX_NAMING_ATTEMPTS = 3;
 
-/** A mutable object so tests can shorten the wait. */
 export const namingTimings = {
-	/** How long a chat launch waits for its session title before the headless call. */
 	chatTitleWaitMs: 15_000,
 };
 const GIT_TASK_TIMEOUT_MS = 10_000;
@@ -300,24 +299,26 @@ async function renameAutomaticBranch(
 	});
 }
 
-function normalizeForEcho(text: string): string {
-	return text.replace(/\s+/g, " ").trim().replace(/…$/, "").toLowerCase();
+const PLACEHOLDER_TITLE =
+	/^(untitled|(new|child) (session|thread|chat|conversation))(\s*[-\u2013:]\s*.*)?$/i;
+const ECHO_MIN_LENGTH = 60;
+
+function normalizeTitleText(text: string): string {
+	return text.replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-const PLACEHOLDER_TITLE =
-	/^(untitled|(new|child) (session|thread|chat|conversation))\b|\d{4}-\d{2}-\d{2}T\d{2}:/i;
-
 /**
- * An agent with no title of its own reports the raw first prompt, or a
- * placeholder such as "New session - 2026-01-01T00:00:00Z", as one.
+ * An agent with no title of its own reports the raw first prompt, whole or
+ * cut short, or a placeholder such as "New session - 2026-01-01T00:00:00Z".
+ * A short title that happens to open the prompt is still a title.
  */
 export function isUsableChatTitle(title: string, prompt: string): boolean {
-	const echoed = normalizeForEcho(title);
-	return (
-		echoed !== "" &&
-		!normalizeForEcho(prompt).startsWith(echoed) &&
-		!PLACEHOLDER_TITLE.test(title.trim())
-	);
+	const text = normalizeTitleText(title);
+	const cut = text.replace(/(\u2026|\.\.\.)$/, "").trim();
+	const whole = normalizeTitleText(prompt);
+	if (cut === "" || PLACEHOLDER_TITLE.test(text)) return false;
+	if (!whole.startsWith(cut)) return true;
+	return cut !== whole && cut === text && cut.length < ECHO_MIN_LENGTH;
 }
 
 /**
@@ -332,8 +333,9 @@ export async function nameWorkspaceFromChatTitle(
 ): Promise<void> {
 	const naming = pendingNaming(ctx, workspaceId)?.naming;
 	if (!naming?.chat) return;
+	if (!isUsableChatTitle(rawTitle, naming.prompt)) return;
 	const chatTitle = trimTitle(rawTitle);
-	if (!isUsableChatTitle(chatTitle, naming.prompt)) return;
+	if (!chatTitle) return;
 	await cancelAndWaitWorkspaceTitleCommit(ctx.db, workspaceId);
 	scheduleWorkspaceNaming(ctx, workspaceId, { chatTitle });
 }
@@ -363,6 +365,18 @@ export function startWorkspaceNaming(
 				scheduleWorkspaceNaming(ctx, workspaceId);
 		},
 	);
+}
+
+/** The chat launch opened as a terminal or not at all: no session title will come. */
+export function nameWorkspaceWithoutChat(
+	ctx: HostServiceContext,
+	workspaceId: string,
+): void {
+	const naming = pendingNaming(ctx, workspaceId)?.naming;
+	if (!naming?.chat || naming.attempts > 0) return;
+	naming.chat = false;
+	cancelWorkspaceTitleJob(ctx.db, workspaceId);
+	scheduleWorkspaceNaming(ctx, workspaceId);
 }
 
 /**

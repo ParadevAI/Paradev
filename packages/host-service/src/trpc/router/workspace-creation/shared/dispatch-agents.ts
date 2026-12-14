@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { HostServiceContext } from "../../../../types";
 import { type AgentRunResult, runAgentInWorkspace } from "../../agents";
+import { nameWorkspaceWithoutChat } from "../utils/workspace-naming-job";
 
 export const agentLaunchSchema = z
 	.object({
@@ -28,7 +29,7 @@ export async function dispatchSugarAgents(
 	launches: z.infer<typeof agentLaunchSchema>[],
 ): Promise<AgentLaunchResult[]> {
 	if (launches.length === 0) return [];
-	return Promise.all(
+	const results = await Promise.all(
 		launches.map(async (entry) => {
 			try {
 				const result = await runAgentInWorkspace(ctx, {
@@ -50,4 +51,8 @@ export async function dispatchSugarAgents(
 			}
 		}),
 	);
+	const first = results[0];
+	if (first && !(first.ok && first.chatSessionId))
+		nameWorkspaceWithoutChat(ctx, workspaceId);
+	return results;
 }

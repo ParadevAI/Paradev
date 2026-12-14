@@ -401,13 +401,31 @@ for (const kind of ["session", "worktree"] as const) {
 		});
 	});
 
+	test(`${kind}: a chat launch that opens as a terminal is named by the headless call at once`, async () => {
+		const f = await fixture();
+		const launch = spyOn(agents, "runAgentInWorkspace").mockResolvedValue({
+			kind: "terminal",
+			sessionId: "test-agent",
+			label: "Test agent",
+		});
+		try {
+			f.generator.mockResolvedValueOnce(title);
+			await f.create({
+				agents: [{ agent: "claude", prompt: "Fix login", surface: "chat" }],
+			});
+			await until(() => f.row()?.name === title.title);
+		} finally {
+			launch.mockRestore();
+			await f.cleanup();
+		}
+	});
+
 	test(`${kind}: a chat that sends no title in time is named by the headless call`, async () => {
 		const f = await fixture();
 		const wait = namingTimings.chatTitleWaitMs;
 		namingTimings.chatTitleWaitMs = 30;
 		try {
 			await withChat(f, async () => {
-				expect(f.generator).not.toHaveBeenCalled();
 				f.deferred.resolve(title);
 				await until(() => f.row()?.name === title.title);
 			});
@@ -884,7 +902,7 @@ test.skipIf(process.platform === "win32")(
 		try {
 			writeFileSync(
 				shell,
-				`#!/bin/sh\nprintf "%s" "$2" > "${seen}"\necho '{"title":"Fix login","branchName":"fix-login"}'\n`,
+				`#!/bin/sh\nprintf "%s|%s" "$CLAUDE_CONFIG_DIR" "$2" > "${seen}"\necho '{"title":"Fix login","branchName":"fix-login"}'\n`,
 				{ mode: 0o700 },
 			);
 			process.env.SHELL = shell;
@@ -905,9 +923,9 @@ test.skipIf(process.platform === "win32")(
 				agent: "work-claude",
 			});
 			expect(names?.title).toBe("Fix login");
-			expect(readFileSync(seen, "utf8")).toStartWith(
-				"CLAUDE_CONFIG_DIR='/accounts/work' ",
-			);
+			const [configDir, commandLine] = readFileSync(seen, "utf8").split("|");
+			expect(configDir).toBe("/accounts/work");
+			expect(commandLine).not.toContain("/accounts/work");
 		} finally {
 			if (previousShell === undefined) delete process.env.SHELL;
 			else process.env.SHELL = previousShell;

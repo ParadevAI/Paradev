@@ -60,7 +60,7 @@ function sanitizeCustomBranchCandidate(raw: string): string {
 		.replace(/[-/]+$/g, "");
 }
 
-const TRAILING_PUNCTUATION = /[\s.,;:!?\-\u2013\u2014]+$/g;
+const TRAILING_PUNCTUATION = /[\s.,;:!?\-\u2013\u2014\u2026]+$/g;
 const WRAPPING_QUOTES = /^['"`]+|['"`]+$/g;
 
 /** First line only, unquoted, single-spaced, no trailing punctuation. */
@@ -209,10 +209,16 @@ export function canNameWithAgent(db: HostDb, agent: string): boolean {
 	return resolveNonInteractiveCommand(db, agent) !== null;
 }
 
+interface HeadlessCommand {
+	command: string;
+	/** The account the agent launches with; kept out of the command line. */
+	env: Record<string, string>;
+}
+
 function resolveNonInteractiveCommand(
 	db: HostDb,
 	agent: string,
-): string | null {
+): HeadlessCommand | null {
 	const config = resolveHostAgentConfig(db, agent);
 	const presetId = config?.presetId ?? agent;
 	if (!isBuiltinAgentId(presetId)) return null;
@@ -227,10 +233,12 @@ function resolveNonInteractiveCommand(
 	const modelArgs = buildAgentModelArgs(presetId, smallModel);
 	const [bin, ...flags] = base.split(" ");
 	const command = [bin, ...modelArgs.map(quoteSingleShell), ...flags].join(" ");
-	const accountEnv = config
-		? agentLaunchEnv(db, config)
-		: resolveDefaultAccountEnv(db, presetId);
-	return `${envOverlayPrefix({ ...accountEnv, ...buildAgentModelEnv(presetId, smallModel) })}${command}`;
+	return {
+		command: `${envOverlayPrefix(buildAgentModelEnv(presetId, smallModel))}${command}`,
+		env: config
+			? agentLaunchEnv(db, config)
+			: resolveDefaultAccountEnv(db, presetId),
+	};
 }
 
 function extractNamesJson(
@@ -267,7 +275,7 @@ function extractNamesJson(
 }
 
 async function generateNamesViaAgentCli(
-	command: string,
+	{ command, env: accountEnv }: HeadlessCommand,
 	prompt: string,
 	namingInstructions?: string | null,
 	signal?: AbortSignal,
@@ -299,6 +307,7 @@ async function generateNamesViaAgentCli(
 	const env = { ...process.env };
 	delete env.ANTHROPIC_API_KEY;
 	delete env.OPENAI_API_KEY;
+	Object.assign(env, accountEnv);
 
 	const output = await new Promise<string | null>((resolve) => {
 		const child = spawn(shell, ["-lc", shellCommand], {
