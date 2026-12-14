@@ -262,7 +262,7 @@ export function createChatAgentBridge(
 			if (event.type === "turn") {
 				const { status, error } = event.turn;
 				chat.endedTurn =
-					status === "failed" && error?.kind !== "usage_limit"
+					status === "failed"
 						? "failed"
 						: status === "interrupted" && error?.kind !== "host_stopped"
 							? "stopped"
