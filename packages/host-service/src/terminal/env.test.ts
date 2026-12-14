@@ -125,6 +125,7 @@ describe("stripTerminalRuntimeEnv", () => {
 		SHELL: "/bin/zsh",
 		EDITOR: "vim",
 		SUPERSET_HOME_DIR: "/Users/test/.superset",
+		SUPERSET_DISABLED_AGENT_HOOKS: "codex",
 	};
 
 	test("app/runtime secrets do not reach PTY env", () => {
@@ -225,6 +226,7 @@ describe("stripTerminalRuntimeEnv", () => {
 	test("explicit Paradev support keys are kept", () => {
 		const result = stripTerminalRuntimeEnv(secretsEnv);
 		expect(result.SUPERSET_HOME_DIR).toBe("/Users/test/.superset");
+		expect(result.SUPERSET_DISABLED_AGENT_HOOKS).toBe("codex");
 	});
 
 	test("shell-derived env preserves user tooling vars", () => {
