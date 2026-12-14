@@ -69,7 +69,7 @@ test("an ended chat shows its stored copy and notice, not a live view", () => {
 	expect(waitingChat({ ...opening, ended: true }).waiting).toBe(false);
 });
 
-test("a live view that mounted to send stays up once its prompts left the store", () => {
+test("a live view that mounted to send stays up until the chat ends", () => {
 	const sent = {
 		...opening,
 		sessionsUnknown: false,
@@ -77,6 +77,6 @@ test("a live view that mounted to send stays up once its prompts left the store"
 		sentFrom: true,
 	};
 	expect(waitingChat(sent).waiting).toBe(true);
-	expect(waitingChat({ ...sent, chatClosed: true }).waiting).toBe(false);
+	expect(waitingChat({ ...sent, chatClosed: true }).waiting).toBe(true);
 	expect(waitingChat({ ...sent, ended: true }).waiting).toBe(false);
 });
