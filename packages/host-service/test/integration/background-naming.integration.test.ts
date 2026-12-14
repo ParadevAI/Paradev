@@ -359,7 +359,9 @@ for (const kind of ["session", "worktree"] as const) {
 
 	async function withChat(
 		f: Awaited<ReturnType<typeof fixture>>,
-		run: (chatTitle: (title: string) => Promise<void>) => Promise<void>,
+		run: (
+			chatTitle: (title: string, chatSessionId?: string) => Promise<void>,
+		) => Promise<void>,
 	) {
 		const launch = spyOn(agents, "runAgentInWorkspace").mockResolvedValue({
 			kind: "terminal",
@@ -377,7 +379,10 @@ for (const kind of ["session", "worktree"] as const) {
 				.run();
 			const ctx = launch.mock.calls[0]?.[0];
 			if (!ctx) throw new Error("Chat was not launched");
-			await run((title) => nameWorkspaceFromChatTitle(ctx, f.id, title));
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			await run((title, chatSessionId = "chat-1") =>
+				nameWorkspaceFromChatTitle(ctx, f.id, chatSessionId, title),
+			);
 		} finally {
 			launch.mockRestore();
 			await f.cleanup();
@@ -398,6 +403,17 @@ for (const kind of ["session", "worktree"] as const) {
 			await f.hook("Stop", "done");
 			await settle();
 			expect(f.generator).not.toHaveBeenCalled();
+		});
+	});
+
+	test(`${kind}: another chat's title does not name the workspace`, async () => {
+		const f = await fixture();
+		await withChat(f, async (chatTitle) => {
+			await chatTitle("Refactor the billing page", "chat-2");
+			await settle();
+			expect(f.row()?.name).toBe(placeholder);
+			await chatTitle("Login token expiry");
+			await until(() => f.row()?.name === "Login token expiry");
 		});
 	});
 
@@ -902,7 +918,14 @@ test.skipIf(process.platform === "win32")(
 		try {
 			writeFileSync(
 				shell,
-				`#!/bin/sh\nprintf "%s|%s" "$CLAUDE_CONFIG_DIR" "$2" > "${seen}"\necho '{"title":"Fix login","branchName":"fix-login"}'\n`,
+				[
+					"#!/bin/sh",
+					"export CLAUDE_CONFIG_DIR=/accounts/startup-file",
+					`claude() { printf "%s|" "$CLAUDE_CONFIG_DIR" > "${seen}"; echo '{"title":"Fix login","branchName":"fix-login"}'; }`,
+					'eval "$2"',
+					`printf "%s" "$2" >> "${seen}"`,
+					"",
+				].join("\n"),
 				{ mode: 0o700 },
 			);
 			process.env.SHELL = shell;

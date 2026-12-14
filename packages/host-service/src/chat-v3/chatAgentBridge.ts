@@ -301,11 +301,14 @@ export function createChatAgentBridge(
 			const title = event.session.title;
 			if (title && title !== chat.title) {
 				chat.title = title;
-				nameWorkspaceFromChatTitle(ctx, chat.workspaceId, title).catch(
-					(error) => {
-						console.warn("[workspace-title] chat title naming failed", error);
-					},
-				);
+				nameWorkspaceFromChatTitle(
+					ctx,
+					chat.workspaceId,
+					envelope.sessionId,
+					title,
+				).catch((error) => {
+					console.warn("[workspace-title] chat title naming failed", error);
+				});
 			}
 			const harnessSessionId = event.session.harnessSessionId;
 			if (harnessSessionId && harnessSessionId !== chat.agentSessionId) {

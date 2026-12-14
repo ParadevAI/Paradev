@@ -298,8 +298,6 @@ async function generateNamesViaAgentCli(
 	// terminal (nvm/bun-global paths a GUI-launched host-service lacks).
 	// cwd is a scratch dir: naming runs before the worktree exists and the
 	// agent must not pick up repo context or act on files.
-	const shellCommand = `${command} ${quoteSingleShell(namingPrompt)}`;
-
 	// The CLIs prefer provider keys in the environment over their own stored
 	// auth (claude disables its claude.ai login when ANTHROPIC_API_KEY is
 	// set). Strip them so the agent names with the credentials the user
@@ -307,7 +305,17 @@ async function generateNamesViaAgentCli(
 	const env = { ...process.env };
 	delete env.ANTHROPIC_API_KEY;
 	delete env.OPENAI_API_KEY;
-	Object.assign(env, accountEnv);
+	// A shell startup file can export its own account. The command sets the
+	// launch account again after startup, by reference: no value on argv.
+	const account = Object.entries(accountEnv)
+		.map(([key, value], index) => {
+			const carrier = `PARADEV_NAMING_ENV_${index}`;
+			env[key] = value;
+			env[carrier] = value;
+			return `${key}="$${carrier}" `;
+		})
+		.join("");
+	const shellCommand = `${account}${command} ${quoteSingleShell(namingPrompt)}`;
 
 	const output = await new Promise<string | null>((resolve) => {
 		const child = spawn(shell, ["-lc", shellCommand], {

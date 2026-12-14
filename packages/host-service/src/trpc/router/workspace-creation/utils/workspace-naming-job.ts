@@ -340,10 +340,12 @@ export function isUsableChatTitle(title: string, prompt: string): boolean {
 export async function nameWorkspaceFromChatTitle(
 	ctx: HostServiceContext,
 	workspaceId: string,
+	chatSessionId: string,
 	rawTitle: string,
 ): Promise<void> {
 	const naming = pendingNaming(ctx, workspaceId)?.naming;
 	if (!naming?.chat) return;
+	if (naming.chatSessionId && naming.chatSessionId !== chatSessionId) return;
 	if (!isUsableChatTitle(rawTitle, naming.prompt)) return;
 	const chatTitle = trimTitle(rawTitle);
 	if (!chatTitle) return;
@@ -378,13 +380,22 @@ export function startWorkspaceNaming(
 	);
 }
 
-/** The chat launch opened as a terminal or not at all: no session title will come. */
-export function nameWorkspaceWithoutChat(
+/**
+ * The first launch returned. Its chat is the only one whose title names the
+ * workspace; with no chat (a terminal, or a failed launch) no title will come.
+ */
+export function firstLaunchSettled(
 	ctx: HostServiceContext,
 	workspaceId: string,
+	chatSessionId: string | undefined,
 ): void {
 	const naming = pendingNaming(ctx, workspaceId)?.naming;
-	if (!naming?.chat || naming.attempts > 0) return;
+	if (!naming?.chat) return;
+	if (chatSessionId) {
+		naming.chatSessionId = chatSessionId;
+		return;
+	}
+	if (naming.attempts > 0) return;
 	naming.chat = false;
 	cancelWorkspaceTitleJob(ctx.db, workspaceId);
 	scheduleWorkspaceNaming(ctx, workspaceId);
