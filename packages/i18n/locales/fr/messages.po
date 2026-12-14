@@ -6828,6 +6828,9 @@ msgstr "Impossible d'arrêter la tâche en arrière-plan"
 msgid "Couldn't stop the chat"
 msgstr "Impossible d'arrêter la discussion"
 
+msgid "Couldn't switch the account"
+msgstr "Impossible de changer de compte"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Impossible de passer à #{number}"
 

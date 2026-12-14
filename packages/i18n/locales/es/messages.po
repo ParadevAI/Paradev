@@ -6828,6 +6828,9 @@ msgstr "No se pudo detener la tarea en segundo plano"
 msgid "Couldn't stop the chat"
 msgstr "No se pudo detener el chat"
 
+msgid "Couldn't switch the account"
+msgstr "No se pudo cambiar de cuenta"
+
 msgid "Couldn't switch to #{number}"
 msgstr "No se pudo cambiar a #{number}"
 

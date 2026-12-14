@@ -70,7 +70,7 @@ const meta = {
 				);
 				queryClient.setQueryData(["host-agent-router", "accounts", null], {
 					accounts: parameters.routerAccounts ?? [],
-					localDefaultAgents: [],
+					localDefaultAgents: ["claude"],
 				});
 				return queryClient;
 			});

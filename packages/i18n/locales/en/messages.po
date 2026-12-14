@@ -6828,6 +6828,9 @@ msgstr "Couldn't stop the background task"
 msgid "Couldn't stop the chat"
 msgstr "Couldn't stop the chat"
 
+msgid "Couldn't switch the account"
+msgstr "Couldn't switch the account"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Couldn't switch to #{number}"
 

@@ -6828,6 +6828,9 @@ msgstr "백그라운드 작업을 중지할 수 없습니다"
 msgid "Couldn't stop the chat"
 msgstr "채팅을 중지할 수 없습니다"
 
+msgid "Couldn't switch the account"
+msgstr "계정을 전환할 수 없습니다"
+
 msgid "Couldn't switch to #{number}"
 msgstr "#{number}(으)로 전환하지 못했습니다"
 

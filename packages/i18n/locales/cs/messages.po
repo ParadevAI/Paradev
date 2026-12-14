@@ -6828,6 +6828,9 @@ msgstr "Úlohu na pozadí se nepodařilo zastavit"
 msgid "Couldn't stop the chat"
 msgstr "Chat se nepodařilo zastavit"
 
+msgid "Couldn't switch the account"
+msgstr "Účet se nepodařilo přepnout"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Nepodařilo se přepnout na #{number}"
 

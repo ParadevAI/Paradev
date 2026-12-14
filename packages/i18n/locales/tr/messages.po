@@ -6828,6 +6828,9 @@ msgstr "Arka plan görevi durdurulamadı"
 msgid "Couldn't stop the chat"
 msgstr "Sohbet durdurulamadı"
 
+msgid "Couldn't switch the account"
+msgstr "Hesap değiştirilemedi"
+
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} dalına geçilemedi"
 

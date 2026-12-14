@@ -6828,6 +6828,9 @@ msgstr "Tidak dapat menghentikan tugas latar belakang"
 msgid "Couldn't stop the chat"
 msgstr "Tidak dapat menghentikan obrolan"
 
+msgid "Couldn't switch the account"
+msgstr "Tidak dapat beralih akun"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Gagal beralih ke #{number}"
 

@@ -6828,6 +6828,9 @@ msgstr "無法停止背景工作"
 msgid "Couldn't stop the chat"
 msgstr "無法停止聊天"
 
+msgid "Couldn't switch the account"
+msgstr "無法切換帳戶"
+
 msgid "Couldn't switch to #{number}"
 msgstr "無法切換到 #{number}"
 

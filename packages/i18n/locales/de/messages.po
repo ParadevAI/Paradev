@@ -6828,6 +6828,9 @@ msgstr "Die Hintergrundaufgabe konnte nicht gestoppt werden"
 msgid "Couldn't stop the chat"
 msgstr "Chat konnte nicht gestoppt werden"
 
+msgid "Couldn't switch the account"
+msgstr "Konto konnte nicht gewechselt werden"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Konnte nicht zu #{number} wechseln"
 

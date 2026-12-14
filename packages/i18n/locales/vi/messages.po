@@ -6828,6 +6828,9 @@ msgstr "Không thể dừng tác vụ nền"
 msgid "Couldn't stop the chat"
 msgstr "Không thể dừng trò chuyện"
 
+msgid "Couldn't switch the account"
+msgstr "Không thể chuyển tài khoản"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Không thể chuyển sang #{number}"
 

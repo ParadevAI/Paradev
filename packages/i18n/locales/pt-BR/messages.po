@@ -6828,6 +6828,9 @@ msgstr "Não foi possível parar a tarefa em segundo plano"
 msgid "Couldn't stop the chat"
 msgstr "Não foi possível parar o chat"
 
+msgid "Couldn't switch the account"
+msgstr "Não foi possível trocar de conta"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Não foi possível mudar para #{number}"
 

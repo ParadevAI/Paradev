@@ -451,7 +451,7 @@ function WithAccounts(Story: () => React.JSX.Element) {
 		);
 		queryClient.setQueryData(["host-agent-router", "accounts", null], {
 			accounts: [PERSONAL_ROUTER_ACCOUNT],
-			localDefaultAgents: [],
+			localDefaultAgents: ["claude"],
 		});
 		return queryClient;
 	});

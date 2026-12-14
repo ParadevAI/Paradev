@@ -18,6 +18,7 @@ function renderNotice(
 	props: ComponentProps<typeof UsageLimitNotice>,
 	accounts: UsageAccount[] = [],
 	routerAccounts: RouterAccount[] = [],
+	localDefaultAgents: string[] = [],
 ) {
 	const hostUrl = props.accountSwitch?.hostUrl ?? null;
 	const client = new QueryClient({
@@ -26,7 +27,7 @@ function renderNotice(
 	client.setQueryData([...HOST_USAGE_QUOTA_QUERY_KEY, hostUrl], accounts);
 	client.setQueryData(["host-agent-router", "accounts", hostUrl], {
 		accounts: routerAccounts,
-		localDefaultAgents: [],
+		localDefaultAgents,
 	});
 	return render(
 		<QueryClientProvider client={client}>
@@ -215,7 +216,11 @@ const onSystemLogin = {
 	email: "running@example.com",
 };
 
-test("the account menu offers router accounts, and the session's login stays the current one", async () => {
+function openMenu(
+	accounts: UsageAccount[],
+	routerAccounts: RouterAccount[],
+	localDefaultAgents: string[] = [],
+) {
 	const view = renderNotice(
 		{
 			limit: { hitAtMs: 1 },
@@ -227,10 +232,16 @@ test("the account menu offers router accounts, and the session's login stays the
 				onSwitch: async () => {},
 			},
 		},
-		[account(null, false)],
-		[routerAccount],
+		accounts,
+		routerAccounts,
+		localDefaultAgents,
 	);
 	fireEvent.keyDown(view.getByLabelText("Switch account"), { key: "Enter" });
+	return view;
+}
+
+test("with the local login as default, the menu offers router accounts and the session's login stays current", async () => {
+	const view = openMenu([account(null, true)], [routerAccount], ["claude"]);
 	const routerRow = await view.findByRole("menuitem", { name: /personal/ });
 	expect(routerRow.getAttribute("aria-disabled")).toBeNull();
 	expect(routerRow.textContent).toContain("49%");
@@ -239,6 +250,43 @@ test("the account menu offers router accounts, and the session's login stays the
 			.getByRole("menuitem", { name: /running@example.com/ })
 			.getAttribute("aria-disabled"),
 	).toBe("true");
+});
+
+test("a chat routed through a router account shows that account as current, and the local login as a way out", async () => {
+	const view = openMenu([account(null, false)], [routerAccount]);
+	expect(view.getByLabelText("Switch account").textContent).toBe("personal");
+	const routerRow = await view.findByRole("menuitem", { name: /personal/ });
+	expect(routerRow.getAttribute("aria-disabled")).toBe("true");
+	expect(
+		view
+			.getByRole("menuitem", { name: /running@example.com/ })
+			.getAttribute("aria-disabled"),
+	).toBeNull();
+});
+
+test("the session's login stays current when the host lists it under another profile of the same account", async () => {
+	const session = { ...account(null, false), quotaIdentity: "same" };
+	const alias = {
+		...account("/profiles/alias", true),
+		email: "running@example.com",
+		quotaIdentity: "same",
+	};
+	const view = openMenu([session, alias], [], ["claude"]);
+	const row = await view.findByRole("menuitem", {
+		name: /running@example.com/,
+	});
+	expect(row.getAttribute("aria-disabled")).toBe("true");
+});
+
+test("a signed-out account is listed but cannot be picked", async () => {
+	const view = openMenu(
+		[account(null, true)],
+		[{ ...routerAccount, status: "expired" }],
+		["claude"],
+	);
+	const routerRow = await view.findByRole("menuitem", { name: /personal/ });
+	expect(routerRow.textContent).toContain("Signed out");
+	expect(routerRow.getAttribute("aria-disabled")).toBe("true");
 });
 
 test("choosing a router account makes it the router default before the chat restarts", async () => {
@@ -276,8 +324,9 @@ test("choosing a router account makes it the router default before the chat rest
 					},
 				},
 			},
-			[account(null, false)],
+			[account(null, true)],
 			[routerAccount],
+			["claude"],
 		);
 		fireEvent.keyDown(view.getByLabelText("Switch account"), {
 			key: "Enter",

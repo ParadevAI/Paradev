@@ -6828,6 +6828,9 @@ msgstr "バックグラウンドタスクを停止できませんでした"
 msgid "Couldn't stop the chat"
 msgstr "チャットを停止できませんでした"
 
+msgid "Couldn't switch the account"
+msgstr "アカウントを切り替えられませんでした"
+
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} に切り替えられませんでした"
 

@@ -6828,6 +6828,9 @@ msgstr "Kan de achtergrondtaak niet stoppen"
 msgid "Couldn't stop the chat"
 msgstr "Kon de chat niet stoppen"
 
+msgid "Couldn't switch the account"
+msgstr "Kon niet van account wisselen"
+
 msgid "Couldn't switch to #{number}"
 msgstr "Overschakelen naar #{number} mislukt"
 

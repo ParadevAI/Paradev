@@ -49,6 +49,14 @@ function tightest(account: UsageAccount) {
 	);
 }
 
+function accountName(account: UsageAccount): string {
+	return account.email ?? account.label ?? account.sourceLabel;
+}
+
+function isSignedOut(account: UsageAccount): boolean {
+	return account.status === "signed_out" || account.status === "token_expired";
+}
+
 /** Names the login the chat runs on and moves the chat to another one the host knows. */
 export function UsageAccountMenu({
 	agent,
@@ -59,28 +67,44 @@ export function UsageAccountMenu({
 }: AccountSwitch & { align?: MenuAlign }) {
 	const { t } = useLingui();
 	const router = useRouter({ warn: false });
-	const { accountsFor, routerQuery } = useAgentAccountRows(hostUrl ?? null);
+	const { accountsFor, quotaQuery, routerQuery } = useAgentAccountRows(
+		hostUrl ?? null,
+	);
 	const setDefault = useSetDefaultUsageAccount(hostUrl ?? null);
 	const accounts = accountsFor(agent);
-	const current = accounts.find(
-		(account) =>
-			routerAccountId(account) === null &&
-			account.agent === sessionAccount?.agent &&
-			account.selection === sessionAccount.selection &&
-			account.credentialKind === sessionAccount.credentialKind,
+	const isSessionLogin = (account: UsageAccount) =>
+		routerAccountId(account) === null &&
+		account.agent === sessionAccount?.agent &&
+		account.selection === sessionAccount.selection &&
+		account.credentialKind === sessionAccount.credentialKind;
+	const sessionQuotaIdentity =
+		quotaQuery.data?.find(isSessionLogin)?.quotaIdentity;
+	const routed = accounts.find(
+		(account) => account.isDefault && routerAccountId(account) !== null,
 	);
-	const email = sessionAccount?.email ?? current?.email;
+	const current =
+		routed ??
+		accounts.find(isSessionLogin) ??
+		accounts.find(
+			(account) =>
+				routerAccountId(account) === null &&
+				sessionQuotaIdentity != null &&
+				account.quotaIdentity === sessionQuotaIdentity,
+		);
+	const name = routed
+		? accountName(routed)
+		: (sessionAccount?.email ?? current?.email);
 	const openUsage = () => void router?.navigate({ to: "/settings/usage" });
 	const makeDefault = async (account: UsageAccount) => {
 		const id = routerAccountId(account);
 		if (id === null) {
 			await setDefault.mutateAsync({ agent, selection: account.selection });
-		} else {
-			if (!hostUrl) throw new Error("No host connection.");
-			await getHostServiceClientByUrl(hostUrl).agentRouter.setDefault.mutate({
-				id,
-			});
+			return;
 		}
+		if (!hostUrl) throw new Error("No host connection.");
+		await getHostServiceClientByUrl(hostUrl).agentRouter.setDefault.mutate({
+			id,
+		});
 		await routerQuery.invalidate();
 	};
 	return (
@@ -89,12 +113,12 @@ export function UsageAccountMenu({
 				<button
 					aria-label={t({ message: "Switch account" })}
 					className={cn(PILL_TRIGGER_CLASS, "group max-w-56")}
-					title={email ?? undefined}
+					title={name ?? undefined}
 					type="button"
 				>
 					<UserRound className="size-3.5 shrink-0" />
 					<span className="truncate">
-						{email ?? current?.sourceLabel ?? <Trans>Account</Trans>}
+						{name ?? current?.sourceLabel ?? <Trans>Account</Trans>}
 					</span>
 					<ChevronDown className={PILL_CHEVRON_CLASS} />
 				</button>
@@ -111,11 +135,14 @@ export function UsageAccountMenu({
 				)}
 				{accounts.map((account) => {
 					const isCurrent = account === current;
+					const signedOut = isSignedOut(account);
 					const window = tightest(account);
 					return (
 						<DropdownMenuItem
 							className={cn(MENU_ROW_CLASS, "h-auto items-center py-1.5")}
-							disabled={isCurrent || setDefault.isPending || !onSwitch}
+							disabled={
+								isCurrent || signedOut || setDefault.isPending || !onSwitch
+							}
 							key={account.accountKey}
 							onSelect={() => {
 								void onSwitch?.(() => makeDefault(account));
@@ -125,20 +152,20 @@ export function UsageAccountMenu({
 								{isCurrent && <Check className="size-3.5" />}
 							</span>
 							<span className="min-w-0 flex-1">
-								<span className="block truncate">
-									{account.email ?? account.label ?? account.sourceLabel}
-								</span>
+								<span className="block truncate">{accountName(account)}</span>
 								<span className="block truncate text-[11px] text-muted-foreground">
-									{[
-										account.plan,
-										window
-											? t({
-													message: `${window.label} · ${formatPercent(Math.min(window.usedPercent, 100) / 100)} used`,
-												})
-											: undefined,
-									]
-										.filter(Boolean)
-										.join(" · ")}
+									{signedOut
+										? t({ message: "Signed out" })
+										: [
+												account.plan,
+												window
+													? t({
+															message: `${window.label} · ${formatPercent(Math.min(window.usedPercent, 100) / 100)} used`,
+														})
+													: undefined,
+											]
+												.filter(Boolean)
+												.join(" · ")}
 								</span>
 							</span>
 						</DropdownMenuItem>
