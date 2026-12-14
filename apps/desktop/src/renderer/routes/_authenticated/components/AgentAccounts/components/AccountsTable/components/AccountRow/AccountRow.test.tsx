@@ -29,7 +29,7 @@ const routerAccount: UsageAccount = {
 	fetchedAt: new Date(0),
 };
 
-function rowText(account: UsageAccount, expanded = false) {
+function rowText(account: UsageAccount, expanded = false, hideEmails = false) {
 	return render(
 		React.createElement(AccountRow, {
 			account,
@@ -38,7 +38,7 @@ function rowText(account: UsageAccount, expanded = false) {
 			icon: undefined,
 			expanded,
 			onToggle: () => {},
-			hideEmails: false,
+			hideEmails,
 			showLocalTag: false,
 		}),
 	).container.textContent;
@@ -48,6 +48,15 @@ test("a router row keeps the typed name under its email and shows the hint only 
 	expect(rowText(routerAccount)).toContain("max · cloud");
 	expect(rowText(routerAccount)).not.toContain("…BAAA");
 	expect(rowText(routerAccount, true)).toContain("…BAAA");
+});
+
+test("Hide emails also hides a typed name that is an email", () => {
+	const typedEmail = { ...routerAccount, label: "kiet@home.example" };
+	expect(rowText(typedEmail, false, true)).not.toContain("@");
+	expect(rowText({ ...typedEmail, email: null }, false, true)).not.toContain(
+		"@",
+	);
+	expect(rowText(routerAccount, false, true)).toContain("max · cloud");
 });
 
 test("a local login keeps its profile under the name", () => {

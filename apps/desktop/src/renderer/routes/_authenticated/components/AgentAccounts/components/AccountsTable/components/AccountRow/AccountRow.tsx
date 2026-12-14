@@ -65,9 +65,12 @@ export function AccountRow({
 		account.credentialKind !== "api_key" && account.status === "ok";
 	const reset = showsQuota ? bindingWindow(account) : null;
 	const button = rowButton(account, actions);
+	const hidden = (text: string | null | undefined) =>
+		hideEmails && text?.includes("@") === true;
+	const name = agentAccountName(account) ?? QUOTA_AGENT_LABELS[account.agent];
 	const subtitle = [
 		account.plan,
-		account.email ? account.label : null,
+		account.email && !hidden(account.label) ? account.label : null,
 		routerAccountId(account) === null ? account.sourceLabel : null,
 	].filter(Boolean);
 	const statusLabel =
@@ -103,15 +106,10 @@ export function AccountRow({
 							<span
 								className={cn(
 									"truncate text-xs font-medium",
-									hideEmails && account.email && "select-none blur-[5px]",
+									hidden(name) && "select-none blur-[5px]",
 								)}
 							>
-								{hideEmails && account.email ? (
-									<Trans>Email hidden</Trans>
-								) : (
-									(agentAccountName(account) ??
-									QUOTA_AGENT_LABELS[account.agent])
-								)}
+								{hidden(name) ? <Trans>Email hidden</Trans> : name}
 							</span>
 							{account.isDefault && (
 								<span

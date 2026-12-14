@@ -298,17 +298,20 @@ export function AgentAccounts({
 				actionsFor={(account) => {
 					const id = routerAccountId(account);
 					if (id) {
+						const { login } = account;
 						return {
 							onMakeDefault: () => void askMakeDefault(account),
 							onReconnect: () => startReconnect(account),
-							onSwitchSignIn: null,
+							onSwitchSignIn: login ? () => openSwitchSignIn(login) : null,
 							onRemove: () => setRemoveTarget(account),
-							onRefresh: () =>
+							onRefresh: () => {
+								if (login) refresh();
 								void changeRouterAccount((client) =>
 									client.refreshQuota.mutate({ id }),
-								),
+								);
+							},
 							isSwitching: routerBusy || preparingDefault,
-							isRefreshing: routerBusy,
+							isRefreshing: routerBusy || (login !== undefined && isRefreshing),
 						};
 					}
 					return {
