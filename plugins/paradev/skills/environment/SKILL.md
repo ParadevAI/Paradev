@@ -43,15 +43,17 @@ The save keeps the checkout, the home directory and system packages. It drops `/
 The save stops this box for about a minute, then starts it again. Everything running in it stops, your turn too. So:
 
 1. Finish all other work. Write down the environment's `sourceRef` from `paradev environments list --json`: the save changes it.
-2. Start the save in the background with a delay:
+2. Start the save in the background with a delay. It checks the `sourceRef` again just before it saves, and stops if the snapshot changed since you looked:
 
    ```bash
-   mkdir -p ~/.cache && setsid nohup sh -c 'sleep 60; paradev environments replace <environment-id> --workspace "$PARADEV_SANDBOX_WORKSPACE_ID" --yes' >~/.cache/paradev-environment-save.log 2>&1 </dev/null &
+   mkdir -p ~/.cache && E=<environment-id> R=<sourceRef you wrote down> setsid nohup sh -c 'sleep 60; now=$(paradev environments list --json | jq -r --arg e "$E" ".[] | select(.id == \$e) | .sourceRef"); [ "$now" = "$R" ] || { echo "Not saved: the snapshot changed from $R to $now. Ask the user before you replace it."; exit 1; }; paradev environments replace "$E" --workspace "$PARADEV_SANDBOX_WORKSPACE_ID" --yes' >~/.cache/paradev-environment-save.log 2>&1 </dev/null &
    ```
 
-3. Send the final message at once. Keep it short, tell the user to wait for the restart before they reply, and run no more commands.
+3. Send the final message at once. Keep it short, tell the user to wait for the restart before they reply, and to reply anyway if this workspace has not restarted after 3 minutes. Run no more commands.
 
-If the user comes back after the restart, check that the save worked: in `paradev environments list --json` the environment's `sourceRef` differs from the one you wrote down, and its `sourceKind` is `fork`. If the `sourceRef` did not change, the save failed: read `~/.cache/paradev-environment-save.log`. The log is empty after a save that worked, and after one that failed on the server once it stopped the box. Save again, and tell the user if it fails again. Then delete the log.
+When the user comes back, check that the save worked: in `paradev environments list --json` the environment's `sourceRef` differs from the one you wrote down, and its `sourceKind` is `fork`. The server can still be saving for up to 5 minutes after the box restarts, so if the `sourceRef` did not change, check again every 30 seconds for 5 minutes. Only then is the save failed: read `~/.cache/paradev-environment-save.log`. It is empty after a save that worked, and after one that failed on the server once it stopped the box. Save again, and tell the user if it fails again. Then delete the log.
+
+If the box never restarted, the save can still have worked: the server saves even when it cannot start the box again. Do the same check.
 
 ## What a box already has
 
@@ -151,7 +153,7 @@ When the config's `[install]` works on the box, build the environment from it:
 paradev environments rebuild <environment-id> --wait
 ```
 
-A build checks out the repositories on a fresh box, runs `[install]`, and saves the result as the snapshot new workspaces start from. It exits 1 with the error when the build fails; read the full history with `paradev environments builds <environment-id>`, fix the config, store it again, and rebuild. Builds come with the Team and Ultra plans. If the server refuses for the plan, save the setup box instead, before step 6 archives it: `paradev environments replace <environment-id> --workspace <workspace-id> --yes`. A save is not limited by plan. If the environment's `sourceKind` is already `fork`, ask the user before you replace its snapshot. Rebuild after each change to `[install]` rather than once at the end, so a later failure loses little.
+A build checks out the repositories on a fresh box, runs `[install]`, and saves the result as the snapshot new workspaces start from. It exits 1 with the error when the build fails; read the full history with `paradev environments builds <environment-id>`, fix the config, store it again, and rebuild. Builds come with the Team and Ultra plans. If the server refuses for the plan, save the setup box instead, before step 6 archives it: `paradev environments replace <environment-id> --workspace <workspace-id> --yes`. A save is not limited by plan. If the environment's `sourceKind` is already `fork`, ask the user before you replace its snapshot, and replace it right after you check. Rebuild after each change to `[install]` rather than once at the end, so a later failure loses little.
 
 ## 6. Finish
 
@@ -186,7 +188,7 @@ More workspaces: new-workspace screen → Cloud → <project> → <environment n
 
    If the fresh workspace from step 5 failed, write **Try it:** as the failure and its cause, not a link.
 
-   Inside a cloud box, the heading is `## <environment name> is saving`. Write **Try it:** as: this workspace restarts in about a minute; wait for that before you reply here, then start a new workspace on the environment. Under **Still to do**, say that Set up Environment goes away when the save finishes.
+   Inside a cloud box, the heading is `## <environment name> is saving`. Write **Try it:** as: this workspace restarts in about a minute; wait for that before you reply here (if it has not restarted after 3 minutes, reply anyway), then start a new workspace on the environment. Under **Still to do**, say that Set up Environment goes away when the save finishes.
 
    If the environment has no snapshot (no build worked and you did not save), the heading is `## <environment name> is not finished`, and **Still to do** opens with what the user must do to get a snapshot.
 
