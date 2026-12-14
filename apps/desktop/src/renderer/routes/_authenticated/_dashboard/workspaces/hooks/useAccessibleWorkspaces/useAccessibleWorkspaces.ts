@@ -229,15 +229,24 @@ export function useAccessibleWorkspaces(
 	const { cache: hostWorkspacesCache } = hostSource;
 	// A cloud workspace's rows come from the cloud list, never from its
 	// sandbox's host rows: the open workspace's sandbox is a host too.
-	const hostWorkspaces = useMemo(
-		() =>
-			includesHosts
-				? hostSource.workspaces.filter(
-						(workspace) => !hostWorkspacesCache.isSandboxHost(workspace.hostId),
-					)
-				: [],
-		[includesHosts, hostSource.workspaces, hostWorkspacesCache],
-	);
+	const usesFanout = hostSource === fanoutSource;
+	const hostWorkspaces = useMemo(() => {
+		if (!includesHosts) return [];
+		const rows =
+			usesFanout && includeArchived
+				? [...hostSource.workspaces, ...hostSource.archivedWorkspaces]
+				: hostSource.workspaces;
+		return rows.filter(
+			(workspace) => !hostWorkspacesCache.isSandboxHost(workspace.hostId),
+		);
+	}, [
+		includesHosts,
+		usesFanout,
+		includeArchived,
+		hostSource.workspaces,
+		hostSource.archivedWorkspaces,
+		hostWorkspacesCache,
+	]);
 
 	const { hosts: hostRows } = useKnownHosts();
 

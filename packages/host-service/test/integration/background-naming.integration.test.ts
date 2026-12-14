@@ -19,10 +19,10 @@ import {
 } from "../../src/trpc/router/workspace-creation/utils/workspace-naming-job";
 import { LIVE_ARCHIVE_STATE } from "../../src/workspaces/archive-state";
 import {
-	tombstoneLocalWorkspace,
 	deleteLocalWorkspace,
 	getLocalWorkspace,
 	restoreLocalWorkspaceTombstone,
+	tombstoneLocalWorkspace,
 	updateLocalWorkspace,
 } from "../../src/workspaces/local-workspace-store";
 import {
@@ -738,7 +738,8 @@ for (const kind of ["session", "worktree"] as const) {
 					await expect(f.create()).rejects.toThrow(
 						"Workspace ID is already in use",
 					);
-					if (invalid === "archived") restoreLocalWorkspaceTombstone(f.host, f.id, LIVE_ARCHIVE_STATE);
+					if (invalid === "archived")
+						restoreLocalWorkspaceTombstone(f.host, f.id, LIVE_ARCHIVE_STATE);
 					else updateLocalWorkspace(f.host, f.id, { projectId: f.projectId });
 					expect((await f.create()).workspace.id).toBe(f.id);
 				} finally {
