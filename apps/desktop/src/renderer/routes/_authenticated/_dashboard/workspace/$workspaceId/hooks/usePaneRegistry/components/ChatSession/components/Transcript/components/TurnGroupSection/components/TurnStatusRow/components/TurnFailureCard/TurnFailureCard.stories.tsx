@@ -1,4 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
+import {
+	HOST_USAGE_QUOTA_QUERY_KEY,
+	type UsageAccount,
+} from "renderer/hooks/host-service/useHostUsageQuota";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import {
 	type AgentSignIn,
@@ -376,6 +383,130 @@ export const DismissedLongNarrow: Story = {
 	decorators: [paneDecorator, withActions({ dismissed: new Set(["t1"]) })],
 	parameters: { paneWidth: NARROW_PANE },
 	play: async ({ canvasElement }) => expectLaidOut(canvasElement),
+};
+
+const LIMIT_RESETS_AT = new Date("2026-12-04T22:00:00.000Z");
+
+function claudeLogin(
+	selection: string | null,
+	email: string,
+	usedPercent: number,
+): UsageAccount {
+	return {
+		agent: "claude",
+		credentialKind: "subscription",
+		accountKey: selection ?? "system",
+		sourceLabel: selection ?? "~/.claude",
+		email,
+		plan: "Max",
+		status: "ok",
+		statusDetail: null,
+		windows: [
+			{
+				id: "five_hour",
+				label: "5-hour",
+				usedPercent,
+				resetsAt: LIMIT_RESETS_AT,
+			},
+		],
+		creditsBalance: null,
+		extraUsage: null,
+		selection,
+		isDefault: selection === null,
+		fetchedAt: new Date("2026-12-04T20:00:00.000Z"),
+	};
+}
+
+const PERSONAL_ROUTER_ACCOUNT: RouterAccount = {
+	id: "personal",
+	agent: "claude",
+	kind: "subscription",
+	provider: "anthropic",
+	label: "personal",
+	email: null,
+	plan: null,
+	hint: "…QAAA",
+	isDefault: true,
+	priority: 1,
+	status: "ok",
+	statusDetail: null,
+	quota: [
+		{ id: "seven_day", label: "Weekly", usedPercent: 49, resetsAt: null },
+	],
+	quotaAt: null,
+	expiresAt: null,
+	lastUsedAt: null,
+	createdAt: "2026-11-01T00:00:00.000Z",
+};
+
+function WithAccounts(Story: () => React.JSX.Element) {
+	const [client] = useState(() => {
+		const queryClient = new QueryClient();
+		queryClient.setQueryData(
+			[...HOST_USAGE_QUOTA_QUERY_KEY, null],
+			[
+				claudeLogin(null, "work@example.com", 100),
+				claudeLogin("/profiles/personal", "personal@example.com", 32),
+			],
+		);
+		queryClient.setQueryData(["host-agent-router", "accounts", null], {
+			accounts: [PERSONAL_ROUTER_ACCOUNT],
+			localDefaultAgents: ["claude"],
+		});
+		return queryClient;
+	});
+	return (
+		<QueryClientProvider client={client}>
+			<Story />
+		</QueryClientProvider>
+	);
+}
+
+const switchAccount = fn(async () => {});
+
+/** The chat's own login hit its limit; the card moves the chat to another login or a router account. */
+export const UsageLimitAccountMenu: Story = {
+	args: {
+		error: {
+			kind: "usage_limit",
+			message: "You've hit your Fable limit · resets 10pm",
+		},
+	},
+	decorators: [
+		withActions({
+			accountSwitch: {
+				agent: "claude",
+				hostUrl: null,
+				sessionAccount: {
+					agent: "claude",
+					selection: null,
+					credentialKind: "subscription",
+					identity: "work",
+					email: "work@example.com",
+				},
+				onSwitch: switchAccount,
+			},
+		}),
+		WithAccounts,
+	],
+	play: async ({ canvasElement }) => {
+		await userEvent.click(
+			within(canvasElement).getByRole("button", { name: "Switch account" }),
+		);
+		const menu = within(document.body);
+		const routerRow = await menu.findByRole("menuitem", {
+			name: /^personal(?!@)/,
+		});
+		await waitFor(() => expect(routerRow).toBeVisible());
+		await expect(routerRow).not.toHaveAttribute("aria-disabled");
+		await expect(
+			menu.getByRole("menuitem", { name: /work@example.com/ }),
+		).toHaveAttribute("aria-disabled", "true");
+		await userEvent.click(routerRow);
+		await expect(switchAccount).toHaveBeenCalledWith(expect.any(Function), {
+			stoppedByLimit: true,
+		});
+	},
 };
 
 export const SpendLimitNarrow: Story = {

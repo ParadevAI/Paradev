@@ -41,9 +41,8 @@ export function RailUsageRing({
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
-	const { account, rings } = entry;
+	const { account, name: accountName, rings } = entry;
 	const label = QUOTA_AGENT_LABELS[account.agent];
-	const accountName = account.email ?? account.label;
 	const icon = getPresetIcon(account.agent, isDark);
 	const geometry = rings.length > 1 ? DOUBLE_RING : SINGLE_RING;
 	const center = geometry.size / 2;
@@ -77,7 +76,6 @@ export function RailUsageRing({
 					>
 						{rings.map((ring, index) => {
 							const radius = outerRadius - index * RING_SPACING;
-							const used = Math.min(100, Math.max(0, ring.usedPercent));
 							return (
 								<g key={ring.id}>
 									<circle
@@ -87,7 +85,7 @@ export function RailUsageRing({
 										strokeWidth={geometry.stroke}
 										className="stroke-current opacity-15"
 									/>
-									{used > 0 && (
+									{ring.usedPercent > 0 && (
 										<circle
 											cx={center}
 											cy={center}
@@ -95,7 +93,7 @@ export function RailUsageRing({
 											strokeWidth={geometry.stroke}
 											strokeLinecap="round"
 											pathLength={100}
-											strokeDasharray={`${used} 100`}
+											strokeDasharray={`${ring.usedPercent} 100`}
 											className={
 												RING_STROKE_CLASS[quotaMeterTone(ring.usedPercent)]
 											}

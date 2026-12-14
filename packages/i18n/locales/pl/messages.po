@@ -406,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · szacunek wg stawek API z lokalnych logów sesji"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · wykorzystano {1}"
 
@@ -6827,6 +6827,9 @@ msgstr "Nie udało się zatrzymać zadania w tle"
 
 msgid "Couldn't stop the chat"
 msgstr "Nie udało się zatrzymać czatu"
+
+msgid "Couldn't switch the account"
+msgstr "Nie udało się przełączyć konta"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Nie udało się przełączyć na #{number}"
@@ -21589,6 +21592,9 @@ msgstr "To uruchomienie przepada i nie jest ponawiane. Użyj Uruchom teraz, aby 
 msgid "The 2026 bet"
 msgstr "Zakład na 2026"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Konto osiągnęło limit użycia lub wydatków, więc to żądanie zostało zatrzymane. Poczekaj na zresetowanie limitu, poproś dostawcę lub administratora o jego zwiększenie albo przełącz się na inne konto."
+
 msgid "the active organization"
 msgstr "aktywnej organizacji"
 
@@ -24983,9 +24989,6 @@ msgstr "Twój link do GitHuba pochodzi z konta, przez które się zalogowałeś,
 
 msgid "Your last payment failed."
 msgstr "Ostatnia płatność się nie powiodła."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Dostawca modelu zatrzymał to żądanie, ponieważ konto osiągnęło limit użycia lub wydatków. Poczekaj na zresetowanie limitu, zwiększ go u dostawcy lub przełącz się na inne konto w Ustawieniach użycia."
 
 msgid "Your name"
 msgstr "Twoje imię"

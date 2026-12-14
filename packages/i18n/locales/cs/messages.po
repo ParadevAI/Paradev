@@ -406,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · odhad v sazbách API z lokálních logů relací"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · využito {1}"
 
@@ -6827,6 +6827,9 @@ msgstr "Úlohu na pozadí se nepodařilo zastavit"
 
 msgid "Couldn't stop the chat"
 msgstr "Chat se nepodařilo zastavit"
+
+msgid "Couldn't switch the account"
+msgstr "Účet se nepodařilo přepnout"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Nepodařilo se přepnout na #{number}"
@@ -21589,6 +21592,9 @@ msgstr "Tento běh se vynechá a neopakuje se. Později ho spustíte tlačítkem
 msgid "The 2026 bet"
 msgstr "Sázka na rok 2026"
 
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Účet dosáhl limitu využití nebo útraty, proto se tento požadavek zastavil. Počkejte na obnovení limitu, požádejte poskytovatele nebo správce o jeho navýšení, nebo přepněte na jiný účet."
+
 msgid "the active organization"
 msgstr "aktivní organizaci"
 
@@ -24983,9 +24989,6 @@ msgstr "Odkaz na GitHub pochází z účtu, kterým jste se přihlásili, proto 
 
 msgid "Your last payment failed."
 msgstr "Poslední platba se nezdařila."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Poskytovatel modelu zastavil tento požadavek, protože účet dosáhl limitu využití nebo útraty. Počkejte na obnovení limitu, navyšte ho u poskytovatele nebo v Nastavení využití přepněte na jiný účet."
 
 msgid "Your name"
 msgstr "Vaše jméno"

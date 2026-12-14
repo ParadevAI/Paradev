@@ -4,7 +4,14 @@ import { toast } from "@superset/ui/sonner";
 import { type ReactNode, useState } from "react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import {
+	type AgentAccount,
+	agentAccountName,
+	loginToSelect,
+	routerAccountId,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import { AccountsTable } from "./components/AccountsTable";
 import {
@@ -18,12 +25,10 @@ import {
 	type MakeDefaultPrompt,
 } from "./components/MakeDefaultDialog";
 import { RemoveAccountDialog } from "./components/RemoveAccountDialog";
-import { useAgentAccountRows } from "./hooks/useAgentAccountRows";
 import { useReconnectRouterAccount } from "./hooks/useReconnectRouterAccount";
 import { useRemoveUsageAccount } from "./hooks/useRemoveUsageAccount";
 import { useRestartAgentSessions } from "./hooks/useRestartAgentSessions";
 import { useSetDefaultUsageAccount } from "./hooks/useSetDefaultUsageAccount";
-import { routerAccountId } from "./utils/routerUsageAccounts";
 import { type AccountAgent, isManagedAgent } from "./utils/visibleQuotaAgents";
 
 export function AgentAccounts({
@@ -43,7 +48,7 @@ export function AgentAccounts({
 	const { t } = useLingui();
 	const { activeHostUrl: hostUrl } = useLocalHostService();
 	const { routerQuery, quotaQuery, accountsFor, refresh, isRefreshing } =
-		useAgentAccountRows(hostUrl);
+		useAgentAccounts(hostUrl);
 	const [chatgptOpen, setChatgptOpen] = useState(false);
 	const [apiKeyOpen, setApiKeyOpen] = useState(false);
 	const [routerBusy, setRouterBusy] = useState(false);
@@ -58,7 +63,7 @@ export function AgentAccounts({
 	);
 	const [removeTarget, setRemoveTarget] = useState<UsageAccount | null>(null);
 	const [makeDefault, setMakeDefault] = useState<{
-		account: UsageAccount;
+		account: AgentAccount;
 		prompt: MakeDefaultPrompt;
 	} | null>(null);
 	const reconnect = useReconnectRouterAccount(hostUrl);
@@ -109,9 +114,9 @@ export function AgentAccounts({
 	};
 
 	const accountLabelOf = (account: UsageAccount) =>
-		account.email ?? account.label ?? account.sourceLabel;
+		agentAccountName(account) ?? providerLabel;
 
-	const askMakeDefault = async (account: UsageAccount) => {
+	const askMakeDefault = async (account: AgentAccount) => {
 		setPreparingDefault(true);
 		let runningCount = 0;
 		try {
@@ -152,7 +157,7 @@ export function AgentAccounts({
 	};
 
 	const makeDefaultAccount = (
-		account: UsageAccount,
+		account: AgentAccount,
 		restartRunning: boolean,
 	) => {
 		const accountLabel = accountLabelOf(account);
@@ -160,8 +165,12 @@ export function AgentAccounts({
 			if (restartRunning) restartRunningAgents(accountLabel);
 			else showMadeDefaultToast(accountLabel);
 		};
+		const login = loginToSelect(
+			account,
+			routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
+		);
 		const id = routerAccountId(account);
-		if (id) {
+		if (!login && id) {
 			void changeRouterAccount((client) =>
 				client.setDefault.mutate({ id }),
 			).then((changed) => {
@@ -169,9 +178,9 @@ export function AgentAccounts({
 			});
 			return;
 		}
-		if (!managedAgent) return;
+		if (!managedAgent || !login) return;
 		setDefault.mutate(
-			{ agent: managedAgent, selection: account.selection },
+			{ agent: managedAgent, selection: login.selection },
 			{
 				onSuccess: () => {
 					void routerQuery.invalidate();
@@ -217,7 +226,7 @@ export function AgentAccounts({
 	const onRouterAccountAdded = () => {
 		void reconnect
 			.finish((account) =>
-				showMadeDefaultToast(account.email ?? account.label ?? account.hint),
+				showMadeDefaultToast(agentAccountName(account) ?? providerLabel),
 			)
 			.catch((error) => toast.error(errorMessage(error)))
 			.finally(() => void routerQuery.invalidate());
@@ -295,17 +304,20 @@ export function AgentAccounts({
 				actionsFor={(account) => {
 					const id = routerAccountId(account);
 					if (id) {
+						const { login } = account;
 						return {
 							onMakeDefault: () => void askMakeDefault(account),
 							onReconnect: () => startReconnect(account),
-							onSwitchSignIn: null,
+							onSwitchSignIn: login ? () => openSwitchSignIn(login) : null,
 							onRemove: () => setRemoveTarget(account),
-							onRefresh: () =>
+							onRefresh: () => {
+								if (login) refresh();
 								void changeRouterAccount((client) =>
 									client.refreshQuota.mutate({ id }),
-								),
+								);
+							},
 							isSwitching: routerBusy || preparingDefault,
-							isRefreshing: routerBusy,
+							isRefreshing: routerBusy || (login !== undefined && isRefreshing),
 						};
 					}
 					return {

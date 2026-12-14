@@ -41,6 +41,7 @@ const input = {
 		email: "alice@example.com",
 	},
 	accounts: [account],
+	logins: [account],
 	loading: false,
 	failed: false,
 	now,
@@ -53,6 +54,44 @@ describe("pane quota selection", () => {
 				{ ...account, selection: "/work", accountKey: "work" },
 				{ ...account, isDefault: false },
 			],
+		});
+		expect(result.account?.accountKey).toBe("alice");
+		expect(result.state).toBe("ready");
+	});
+	test("a session on a profile that dedupe folded into another profile of its account reads that account", () => {
+		const kept = {
+			...account,
+			selection: "/work",
+			accountKey: "work",
+			quotaIdentity: "alice-org",
+		};
+		const folded = {
+			...account,
+			quotaIdentity: "alice-org",
+			isDefault: false,
+			status: "unavailable" as const,
+		};
+		const result = getAccountUsageState({
+			...input,
+			accounts: [kept],
+			logins: [kept, folded],
+		});
+		expect(result.account?.accountKey).toBe("work");
+		expect(result.state).toBe("ready");
+	});
+	test("a session reads its own profile when dedupe kept an expired profile of the same account", () => {
+		const kept = {
+			...account,
+			selection: "/work",
+			accountKey: "work",
+			quotaIdentity: "alice-org",
+			status: "token_expired" as const,
+		};
+		const own = { ...account, quotaIdentity: "alice-org", isDefault: false };
+		const result = getAccountUsageState({
+			...input,
+			accounts: [kept],
+			logins: [kept, own],
 		});
 		expect(result.account?.accountKey).toBe("alice");
 		expect(result.state).toBe("ready");
@@ -94,8 +133,8 @@ describe("pane quota selection", () => {
 		expect(getAccountUsageState({ ...input, supported: false }).state).toBe(
 			"unavailable",
 		);
-		expect(getAccountUsageState({ ...input, accounts: [] }).state).toBe(
-			"unavailable",
-		);
+		expect(
+			getAccountUsageState({ ...input, accounts: [], logins: [] }).state,
+		).toBe("unavailable");
 	});
 });
