@@ -1,6 +1,6 @@
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
 import { useQueries, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useEffectEvent, useMemo } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo } from "react";
 import {
 	type CloudWorkspaceRow,
 	useCloudWorkspaces,
@@ -164,19 +164,28 @@ export function useWorkspaceHost(
 		],
 	});
 
-	return useMemo(() => {
-		if (cloud) {
-			const served = sandbox ? queries[0] : undefined;
-			const servedRow =
-				served?.data?.find((row) => row.id === workspaceId) ?? null;
-			// The cloud row owns the name — it is what created, named and lists
-			// the workspace; the sandbox's own row is scratch that a rename
-			// never reaches. Live git state still comes from the sandbox.
-			const workspace = servedRow ? { ...servedRow, name: cloud.name } : null;
-			const host: OrgHost | null = sandbox
+	const served = sandbox && cloud ? queries[0] : undefined;
+	const servedRow = served?.data?.find((row) => row.id === workspaceId) ?? null;
+	const cloudName = cloud?.name ?? null;
+	// The cloud row owns the name — it is what created, named and lists
+	// the workspace; the sandbox's own row is scratch that a rename
+	// never reaches. Live git state still comes from the sandbox.
+	const cloudWorkspace = useMemo(
+		() =>
+			servedRow && cloudName !== null
+				? { ...servedRow, name: cloudName }
+				: null,
+		[servedRow, cloudName],
+	);
+	const cloudOrganizationId = cloud?.organizationId ?? null;
+	const cloudId = cloud?.id ?? null;
+	const hasSandbox = sandbox !== null;
+	const cloudHost = useMemo<OrgHost | null>(
+		() =>
+			hasSandbox && cloudOrganizationId !== null && cloudId !== null
 				? {
-						organizationId: cloud.organizationId,
-						machineId: cloud.id,
+						organizationId: cloudOrganizationId,
+						machineId: cloudId,
 						name: "Cloud",
 						version: null,
 						platform: null,
@@ -186,63 +195,54 @@ export function useWorkspaceHost(
 						// device behind it to report on.
 						isOnline: true,
 					}
-				: null;
-			return {
-				workspace,
-				host,
-				cloud,
-				sandboxUnreachable: host === null && sandboxUnreachable,
-				sandboxWaking,
-				sandboxRefusal,
-				sandboxNotStarted,
-				retrySandbox: () => {
-					retrySandbox();
-					void served?.refetch();
-				},
-				sandboxRetrying,
-				isResolving: !host && isLiveCloudWorkspaceStatus(cloud.status),
-			};
-		}
-		let workspace: HostWorkspaceRow | null = null;
-		let host: OrgHost | null = null;
-		targets.forEach(({ host: target }, index) => {
-			if (workspace) return;
-			const match = queries[index]?.data?.find((row) => row.id === workspaceId);
-			if (match) {
-				workspace = match;
-				host = target;
-			}
-		});
-		const isResolving =
-			!workspace &&
-			(hostsQuery.isLoading ||
-				!cloudReady ||
-				queries.some((query) => query.isLoading));
+				: null,
+		[hasSandbox, cloudOrganizationId, cloudId],
+	);
+	const refetchServed = served?.refetch;
+	const retryCloud = useCallback(() => {
+		retrySandbox();
+		void refetchServed?.();
+	}, [retrySandbox, refetchServed]);
+
+	if (cloud) {
 		return {
-			workspace,
-			host,
-			cloud: null,
-			sandboxUnreachable: false,
-			sandboxWaking: false,
-			sandboxRefusal: null,
-			sandboxNotStarted: null,
-			retrySandbox,
-			sandboxRetrying: false,
-			isResolving,
+			workspace: cloudWorkspace,
+			host: cloudHost,
+			cloud,
+			sandboxUnreachable: cloudHost === null && sandboxUnreachable,
+			sandboxWaking,
+			sandboxRefusal,
+			sandboxNotStarted,
+			retrySandbox: retryCloud,
+			sandboxRetrying,
+			isResolving: !cloudHost && isLiveCloudWorkspaceStatus(cloud.status),
 		};
-	}, [
-		cloud,
-		sandbox,
-		sandboxUnreachable,
-		sandboxWaking,
-		sandboxRefusal,
-		sandboxNotStarted,
+	}
+	let workspace: HostWorkspaceRow | null = null;
+	let host: OrgHost | null = null;
+	targets.forEach(({ host: target }, index) => {
+		if (workspace) return;
+		const match = queries[index]?.data?.find((row) => row.id === workspaceId);
+		if (match) {
+			workspace = match;
+			host = target;
+		}
+	});
+	const isResolving =
+		!workspace &&
+		(hostsQuery.isLoading ||
+			!cloudReady ||
+			queries.some((query) => query.isLoading));
+	return {
+		workspace,
+		host,
+		cloud: null,
+		sandboxUnreachable: false,
+		sandboxWaking: false,
+		sandboxRefusal: null,
+		sandboxNotStarted: null,
 		retrySandbox,
-		sandboxRetrying,
-		targets,
-		queries,
-		workspaceId,
-		hostsQuery.isLoading,
-		cloudReady,
-	]);
+		sandboxRetrying: false,
+		isResolving,
+	};
 }
