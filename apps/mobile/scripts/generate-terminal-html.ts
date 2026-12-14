@@ -359,11 +359,15 @@ const runtimeJs = /* js */ `
 					scheduleSnapshot(session);
 				};
 				if (session.replayBytesLeft > 0) {
-					session.replayBytesLeft = Math.max(
-						0,
-						session.replayBytesLeft - length,
-					);
-					writeReplayed(session, bytes, parsed);
+					var replayed = bytes.subarray(0, session.replayBytesLeft);
+					var live = bytes.subarray(replayed.byteLength);
+					session.replayBytesLeft -= replayed.byteLength;
+					if (live.byteLength === 0) {
+						writeReplayed(session, replayed, parsed);
+					} else {
+						writeReplayed(session, replayed, function () {});
+						session.buffer.write(live, parsed);
+					}
 				} else {
 					session.buffer.write(bytes, parsed);
 				}

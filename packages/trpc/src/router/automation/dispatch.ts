@@ -659,6 +659,7 @@ async function createWorkspaceOnHost(args: {
 				relayUrl: args.relayUrl,
 				hostId: args.hostId,
 				jwt: args.jwt,
+				headers: AUTOMATION_LAUNCH_HEADERS,
 				timeoutMs: 90_000,
 			},
 			"workspaces.createSession",
@@ -707,6 +708,7 @@ async function createWorkspaceOnHost(args: {
 				relayUrl: args.relayUrl,
 				hostId: args.hostId,
 				jwt: args.jwt,
+				headers: AUTOMATION_LAUNCH_HEADERS,
 				// Workspace creation does git clone + worktree setup — bigger repos
 				// can comfortably take >25s. Give it real room.
 				timeoutMs: 90_000,
@@ -754,11 +756,12 @@ async function createWorkspaceOnHost(args: {
 	return { workspaceId: result.workspace.id };
 }
 
+const AUTOMATION_LAUNCH_HEADERS = {
+	[SUPERSET_LAUNCH_SOURCE_HEADER]: "automation",
+};
+
 function relayHostCaller(relay: RelayClientOptions): HostCaller {
-	const options = {
-		...relay,
-		headers: { [SUPERSET_LAUNCH_SOURCE_HEADER]: "automation" },
-	};
+	const options = { ...relay, headers: AUTOMATION_LAUNCH_HEADERS };
 	return {
 		mutation: <TOutput>(procedure: string, input: object) =>
 			relayMutation<object, TOutput>(options, procedure, input),
