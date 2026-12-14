@@ -50,7 +50,7 @@ The save stops this box for about a minute, then starts it again. Everything run
 
 2. Send the final message at once. Keep it short, and run no more commands.
 
-If the user comes back after the restart, check that the save worked: in `paradev environments list --json` the environment's `sourceKind` is `fork`. If not, the save failed and left no entry in the build history: read `~/.cache/paradev-environment-save.log`, fix the cause, and save again.
+If the user comes back after the restart, check that the save worked: in `paradev environments list --json` the environment's `sourceKind` is `fork`. If not, the save failed and left no entry in the build history: read `~/.cache/paradev-environment-save.log`, fix the cause, and save again. The log is empty after a save that worked, and also when the save failed after it stopped the box: then save again, and tell the user if it fails again.
 
 ## What a box already has
 
