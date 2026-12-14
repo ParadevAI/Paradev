@@ -215,6 +215,7 @@ import {
 } from "./utils/pendingLaunch";
 import { promptsText } from "./utils/promptsText";
 import { queuedTerminal } from "./utils/queuedTerminal";
+import { replacementOf } from "./utils/replacementOf";
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
@@ -1265,11 +1266,11 @@ export function WorkspaceScreen() {
 				chat,
 				commandId,
 			}).then(async (sessionId) => {
+				await holdReplacement(sessionId);
 				setStoredChatOf((current) => ({
 					...current,
 					[sessionId]: current[chat.sessionId] ?? chat.sessionId,
 				}));
-				await holdReplacement(sessionId);
 				usePendingPromptsStore.getState().move(chat.sessionId, sessionId);
 				const tab = activeTabRef.current;
 				if (tab === chat.sessionId || tab === sessionId) openSession(sessionId);
@@ -1277,6 +1278,14 @@ export function WorkspaceScreen() {
 		},
 		[hostUrl, id, holdReplacement, openSession],
 	);
+	// A resume that finishes while another tab is open still replaces the chat,
+	// as a desktop pane takes its replacement when it is not in focus.
+	const replacement = activeTerminalId
+		? replacementOf(storedChatOf, activeTerminalId)
+		: null;
+	useEffect(() => {
+		if (replacement) openSession(replacement);
+	}, [replacement, openSession]);
 	const resumingChatRef = useRef<string | null>(null);
 	const resumedLive =
 		liveness.check?.live === true &&
