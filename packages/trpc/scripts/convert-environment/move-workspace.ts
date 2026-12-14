@@ -48,6 +48,7 @@ import {
 } from "./convert";
 import { ManifestCache } from "./manifest-cache";
 import { LONGEST_RUN_MS, newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
+import { retryDatabaseConnects } from "./network";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
 import { switchBack, switchToDrive } from "./switch-row";
@@ -477,6 +478,7 @@ const failed = (id: string, error: unknown) => {
 	return 1;
 };
 
+retryDatabaseConnects();
 log(await assertTargets(flags.project, flags.database));
 const [id, ...more] = flags.workspace ?? [];
 if (flags.plan) {
