@@ -157,6 +157,7 @@ type NonResumingSandbox = Pick<
 	Sandbox,
 	| "name"
 	| "status"
+	| "statusUpdatedAt"
 	| "region"
 	| "image"
 	| "vcpus"
@@ -1831,25 +1832,36 @@ async function endedSandbox(
 }
 
 /**
- * A sandbox already gone is the state we wanted. False when refused. Stops
- * the box and deletes it once its session has ended; throws when it does not
- * end in time. `madeByCaller`: this process or workflow made the box.
+ * A sandbox already gone is the state we wanted. False when refused or kept.
+ * Stops the box and deletes it once its session has ended; throws when it does
+ * not end in time. `madeByCaller`: this process or workflow made the box.
  * `beforeDelete` gets the box's session; its failure does not stop the delete.
+ * `keepEndedWithinMs` leaves a box whose session ended less than that long ago
+ * to the cleanup job.
  */
 export async function deleteSandbox(
 	providerSandboxId: string,
 	{
 		madeByCaller = false,
 		beforeDelete,
+		keepEndedWithinMs,
 	}: {
 		madeByCaller?: boolean;
 		beforeDelete?: (sessionId: string) => Promise<unknown>;
+		keepEndedWithinMs?: number;
 	} = {},
 	clock: WakeClock = systemClock,
 ): Promise<boolean> {
 	if (!deleteAllowed(`box ${providerSandboxId}`, madeByCaller)) return false;
 	const sandbox = await endedSandbox(providerSandboxId, clock);
 	if (!sandbox) return true;
+	const endedAt = sandbox.statusUpdatedAt?.getTime();
+	if (
+		keepEndedWithinMs !== undefined &&
+		(endedAt === undefined || clock.now() - endedAt < keepEndedWithinMs)
+	) {
+		return false;
+	}
 	const sessionId = sessionIdOf(sandbox);
 	if (sessionId && beforeDelete) {
 		await beforeDelete(sessionId).catch((error: unknown) =>

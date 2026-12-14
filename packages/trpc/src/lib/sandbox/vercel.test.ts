@@ -433,6 +433,7 @@ describe("a delete of a running box", () => {
 	let status = "running";
 	let stopEnds = true;
 	let now = 0;
+	let statusUpdatedAt = 0;
 	const clock = {
 		now: () => now,
 		sleep: async (ms: number) => {
@@ -446,6 +447,7 @@ describe("a delete of a running box", () => {
 			calls.push(`read ${read}`);
 			return {
 				status: read,
+				statusUpdatedAt: new Date(statusUpdatedAt),
 				currentSession: () => ({ sessionId: "sess_A" }),
 				stop: async () => {
 					calls.push("stop");
@@ -461,6 +463,7 @@ describe("a delete of a running box", () => {
 		calls.length = 0;
 		status = "running";
 		now = 0;
+		statusUpdatedAt = 0;
 	});
 
 	test("stops it and deletes it only once its session has ended", async () => {
@@ -473,6 +476,17 @@ describe("a delete of a running box", () => {
 			"read stopped",
 			"delete",
 		]);
+	});
+
+	test("leaves a box whose session ended within keepEndedWithinMs, so its session stays readable", async () => {
+		status = "stopped";
+		now = 25 * 60_000;
+		statusUpdatedAt = 20 * 60_000;
+		const keep = { madeByCaller: true, keepEndedWithinMs: 20 * 60_000 };
+		expect(await deleteSandbox("ws-box", keep, clock)).toBe(false);
+		statusUpdatedAt = 0;
+		expect(await deleteSandbox("ws-box", keep, clock)).toBe(true);
+		expect(calls.filter((call) => call === "delete")).toHaveLength(1);
 	});
 
 	test("throws and leaves it when the session is still stopping at the deadline", async () => {
