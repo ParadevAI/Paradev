@@ -10757,6 +10757,9 @@ msgstr "アイドル"
 msgid "Idle · branch pushed"
 msgstr "アイドル · ブランチをプッシュ済み"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "[install] が /workspace にファイルをハードリンクする場合（例：ホームフォルダー内のキャッシュからの cp -al）、失敗します。クラウド環境では /workspace は別のマウントです。代わりに cp -a でコピーするか、リンクが失敗したときにコピーへ切り替えてください。"
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev` が見つからない場合は、同じコマンドを `superset` で実行してください。これは以前の名前の同じ CLI です。"
 
@@ -10929,9 +10932,6 @@ msgstr "このホストのターミナルで実行してください。"
 
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Apple のウインドウで「インストール」をクリックしてください。数分かかります。完了するとこのページが更新されます。"
-
-msgid "In cloud environments, /workspace and the home folder are separate mounts, so a hard link between them fails. Copy with cp -a instead, or fall back to it when the link fails."
-msgstr "クラウド環境では /workspace とホームフォルダーは別々のマウントのため、その間のハードリンクは失敗します。代わりに cp -a でコピーするか、リンクが失敗したときにコピーへ切り替えてください。"
 
 msgid "In just a few months, <0>tens of thousands of engineers</0> run Paradev as their primary IDE, at companies like Wix, DoorDash, and Netflix."
 msgstr "わずか数か月で、Wix、DoorDash、Netflixといった企業を含め<0>数万人のエンジニア</0>がParadevを主要なIDEとして使っています。"

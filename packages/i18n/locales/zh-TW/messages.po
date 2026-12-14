@@ -10757,6 +10757,9 @@ msgstr "閒置"
 msgid "Idle · branch pushed"
 msgstr "空閒 · 分支已推送"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "如果 [install] 將檔案硬連結到 /workspace（例如從主資料夾中的快取執行 cp -al），就會失敗：在雲端環境中，/workspace 是獨立的掛載點。請改用 cp -a 複製，或在連結失敗時改為複製。"
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "如果找不到 `paradev`，請改用 `superset` 執行同一指令：它是同一個 CLI 的舊名稱。"
 
@@ -10929,9 +10932,6 @@ msgstr "（在此主機的終端中）。"
 
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "在 Apple 的視窗中按一下「安裝」。需要幾分鐘，完成後此頁面會自動更新。"
-
-msgid "In cloud environments, /workspace and the home folder are separate mounts, so a hard link between them fails. Copy with cp -a instead, or fall back to it when the link fails."
-msgstr "在雲端環境中，/workspace 與主資料夾是不同的掛載點，因此兩者之間的硬連結會失敗。請改用 cp -a 複製，或在連結失敗時改為複製。"
 
 msgid "In just a few months, <0>tens of thousands of engineers</0> run Paradev as their primary IDE, at companies like Wix, DoorDash, and Netflix."
 msgstr "短短幾個月，<0>數萬名工程師</0>把Paradev當作主力IDE，他們來自Wix、DoorDash、Netflix這樣的公司。"

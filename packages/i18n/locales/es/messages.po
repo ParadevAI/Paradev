@@ -10757,6 +10757,9 @@ msgstr "Inactivo"
 msgid "Idle · branch pushed"
 msgstr "Inactivo · rama subida"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Si [install] crea enlaces duros de archivos en /workspace (por ejemplo, cp -al desde una caché en la carpeta de inicio), falla: en los entornos en la nube, /workspace es un montaje separado. Copia con cp -a en su lugar, o recurre a ello cuando el enlace falle."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Si no se encuentra `paradev`, ejecuta el mismo comando con `superset`: es la misma CLI con su nombre anterior."
 
@@ -10929,9 +10932,6 @@ msgstr "en una terminal de este host."
 
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "En la ventana de Apple, haz clic en Instalar. Tarda unos minutos y esta página se actualiza cuando termina."
-
-msgid "In cloud environments, /workspace and the home folder are separate mounts, so a hard link between them fails. Copy with cp -a instead, or fall back to it when the link fails."
-msgstr "En los entornos en la nube, /workspace y la carpeta de inicio son montajes separados, así que un enlace duro entre ellos falla. Copia con cp -a en su lugar, o recurre a ello cuando el enlace falle."
 
 msgid "In just a few months, <0>tens of thousands of engineers</0> run Paradev as their primary IDE, at companies like Wix, DoorDash, and Netflix."
 msgstr "En solo unos meses, <0>decenas de miles de ingenieros</0> usan Paradev como su IDE principal, en empresas como Wix, DoorDash y Netflix."

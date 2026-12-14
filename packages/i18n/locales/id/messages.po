@@ -10757,6 +10757,9 @@ msgstr "Menganggur"
 msgid "Idle · branch pushed"
 msgstr "Idle · branch sudah di-push"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Jika [install] membuat hard link file ke /workspace (misalnya cp -al dari cache di folder home), proses itu gagal: di lingkungan cloud, /workspace adalah mount terpisah. Salin dengan cp -a sebagai gantinya, atau gunakan cara itu saat link gagal."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Jika `paradev` tidak ditemukan, jalankan perintah yang sama dengan `superset`: itu CLI yang sama dengan nama lamanya."
 
@@ -10929,9 +10932,6 @@ msgstr "di terminal pada host ini."
 
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Di jendela Apple, klik Instal. Prosesnya beberapa menit, dan halaman ini diperbarui setelah selesai."
-
-msgid "In cloud environments, /workspace and the home folder are separate mounts, so a hard link between them fails. Copy with cp -a instead, or fall back to it when the link fails."
-msgstr "Di lingkungan cloud, /workspace dan folder home adalah mount terpisah, jadi hard link di antara keduanya gagal. Salin dengan cp -a sebagai gantinya, atau gunakan cara itu saat link gagal."
 
 msgid "In just a few months, <0>tens of thousands of engineers</0> run Paradev as their primary IDE, at companies like Wix, DoorDash, and Netflix."
 msgstr "Hanya dalam beberapa bulan, <0>puluhan ribu engineer</0> memakai Paradev sebagai IDE utama mereka, di perusahaan seperti Wix, DoorDash, dan Netflix."
