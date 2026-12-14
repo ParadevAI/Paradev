@@ -477,6 +477,19 @@ export async function validateChatLaunchOptions(
  * wait-for-setup gate, which chains this command behind the setup commands in
  * the setup terminal. Throws NOT_FOUND for unknown agents or attachments.
  */
+/** A chat launch that falls back to a terminal drops an effort only its chat runtime offered. */
+function terminalEffort(
+	presetId: string,
+	input: Pick<AgentRunInput, "agent" | "effort" | "surface">,
+): string | undefined {
+	if (input.surface !== "chat" || !input.effort) return input.effort;
+	if (getAgentEffortSupport(presetId)) return input.effort;
+	console.warn(
+		`[agent-launch] dropped effort "${input.effort}" for ${input.agent}: its terminal command takes no effort`,
+	);
+	return undefined;
+}
+
 export function buildTerminalAgentLaunch(
 	db: HostDb,
 	input: AgentRunInput,
@@ -496,11 +509,12 @@ export function buildTerminalAgentLaunch(
 		config.command,
 	);
 	const reported = reportedEfforts(db, config.id, input.model);
+	const effort = terminalEffort(launchPresetId, input);
 	validateAgentModelSelection(launchPresetId, config.label, input.model);
 	validateAgentEffortSelection(
 		launchPresetId,
 		config.label,
-		input.effort,
+		effort,
 		input.model,
 		reported,
 	);
@@ -536,12 +550,12 @@ export function buildTerminalAgentLaunch(
 	const modelArgs = buildAgentModelArgs(
 		launchPresetId,
 		input.model,
-		input.effort,
+		effort,
 		reported,
 	);
 	const effortArgs = buildAgentEffortArgs(
 		launchPresetId,
-		input.effort,
+		effort,
 		input.model,
 		reported,
 	);
@@ -957,26 +971,8 @@ export async function runAgentInWorkspace(
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
 	return (
 		launchChatAgent(ctx, input, workspace.worktreePath, launch.terminalId) ??
-		runTerminalAgent(
-			ctx,
-			withoutChatOnlyEffort(ctx.db, input),
-			launch.terminalId,
-		)
+		runTerminalAgent(ctx, input, launch.terminalId)
 	);
-}
-
-/** A chat launch that falls back to a terminal drops an effort only its chat runtime offered. */
-export function withoutChatOnlyEffort(
-	db: HostDb,
-	input: AgentRunInput,
-): AgentRunInput {
-	if (input.surface !== "chat" || !input.effort) return input;
-	const config = resolveHostAgentConfig(db, input.agent);
-	if (!config) return input;
-	const presetId = resolveAgentLaunchPresetId(config.presetId, config.command);
-	return getAgentEffortSupport(presetId)
-		? input
-		: { ...input, effort: undefined };
 }
 
 export const agentsRouter = router({
