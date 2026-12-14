@@ -109,6 +109,22 @@ describe("selectRailUsage", () => {
 		expect(entry?.rings.map((ring) => ring.usedPercent)).toEqual([100]);
 	});
 
+	it("picks the tightest rings before capping them", () => {
+		const [entry] = selectRailUsage([
+			account({
+				windows: [
+					quotaWindow("five_hour", 100),
+					quotaWindow("seven_day", 101),
+					quotaWindow("overage", 102),
+				],
+			}),
+		]);
+		expect(entry?.rings.map((ring) => ring.id)).toEqual([
+			"seven_day",
+			"overage",
+		]);
+	});
+
 	it("names an account by its email, else by its typed name", () => {
 		const name = (overrides: Partial<UsageAccount>) =>
 			selectRailUsage([account(overrides)])[0]?.name;

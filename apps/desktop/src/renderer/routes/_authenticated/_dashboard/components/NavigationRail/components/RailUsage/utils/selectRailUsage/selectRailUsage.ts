@@ -24,22 +24,21 @@ export interface RailUsageEntry {
 }
 
 function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
-	const accountWide = windows
-		.filter(
-			(window) =>
-				Number.isFinite(window.usedPercent) && !isModelScopedWindow(window),
-		)
-		.map((window) => ({
-			...window,
-			usedPercent: Math.min(100, Math.max(0, window.usedPercent)),
-		}));
-	if (accountWide.length <= MAX_RINGS_PER_ACCOUNT) return accountWide;
+	const accountWide = windows.filter(
+		(window) =>
+			Number.isFinite(window.usedPercent) && !isModelScopedWindow(window),
+	);
 	const tightest = new Set(
 		[...accountWide]
 			.sort((a, b) => b.usedPercent - a.usedPercent)
 			.slice(0, MAX_RINGS_PER_ACCOUNT),
 	);
-	return accountWide.filter((window) => tightest.has(window));
+	return accountWide
+		.filter((window) => tightest.has(window))
+		.map((window) => ({
+			...window,
+			usedPercent: Math.min(100, Math.max(0, window.usedPercent)),
+		}));
 }
 
 export function selectRailUsage(
