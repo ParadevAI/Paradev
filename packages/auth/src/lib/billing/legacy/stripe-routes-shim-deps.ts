@@ -6,6 +6,7 @@ import { autumnClient } from "../../../autumn";
 import { env } from "../../../env";
 import { stripeClient } from "../../../stripe";
 import { countBillableSeats } from "../../../utils/billing";
+import { withOrganizationMembersLock } from "../../organization-members-lock";
 import { catalogAutumnPlans } from "../autumn/catalog";
 import {
 	ensureAutumnCustomer,
@@ -18,7 +19,7 @@ import {
 	syncFromStripeEvent,
 	syncOrganizationSubscription,
 } from "../autumn/projection";
-import { yearlyRenewalStart } from "../autumn/routes";
+import { refuseOversizedPlan, yearlyRenewalStart } from "../autumn/routes";
 import { seatPurchase } from "../autumn/seats";
 import { handleStripeBillingEvent } from "../stripe-billing-events";
 import { currentPlanIdForLegacy, isProFamilyPlan } from "./plan-ids";
@@ -49,19 +50,25 @@ export function autumnBillingDeps(): AutumnBillingDeps {
 				params.planId,
 				await catalogAutumnPlans(),
 			);
-			const { quantities } = await seatPurchase(planId, quantity);
-			const startsAt = await yearlyRenewalStart(params.customerId, planId, () =>
-				autumn.billing.previewAttach({
-					customerId: params.customerId,
+			return withOrganizationMembersLock(params.customerId, async () => {
+				await refuseOversizedPlan(params.customerId, planId);
+				const { quantities } = await seatPurchase(planId, quantity);
+				const startsAt = await yearlyRenewalStart(
+					params.customerId,
+					planId,
+					() =>
+						autumn.billing.previewAttach({
+							customerId: params.customerId,
+							planId,
+							...quantities,
+						}),
+				);
+				return autumn.billing.attach({
+					...params,
 					planId,
 					...quantities,
-				}),
-			);
-			return autumn.billing.attach({
-				...params,
-				planId,
-				...quantities,
-				...(startsAt && { startsAt }),
+					...(startsAt && { startsAt }),
+				});
 			});
 		},
 		update: (params) => autumn.billing.update(params),

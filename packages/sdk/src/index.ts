@@ -1,6 +1,11 @@
 // File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
 
-export { type ClientOptions, Superset as default, Superset } from "./client";
+export {
+	type ClientOptions,
+	Paradev as default,
+	Paradev,
+	Superset,
+} from "./client";
 export { APIPromise } from "./core/api-promise";
 export {
 	APIConnectionError,
@@ -12,6 +17,7 @@ export {
 	ConflictError,
 	InternalServerError,
 	NotFoundError,
+	ParadevError,
 	PermissionDeniedError,
 	RateLimitError,
 	SupersetError,
@@ -21,7 +27,7 @@ export { toFile, type Uploadable } from "./core/uploads";
 
 // Resource classes + their data shapes — bare top-level exports so consumers
 // can `import { type Task } from '@superset_sh/sdk'` without going through
-// the `Superset` namespace.
+// the `Paradev` namespace.
 export {
 	type AgentCreateParams,
 	type AgentCreateResult,

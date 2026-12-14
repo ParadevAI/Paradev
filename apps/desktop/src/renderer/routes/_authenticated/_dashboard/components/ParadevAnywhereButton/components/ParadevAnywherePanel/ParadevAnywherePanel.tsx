@@ -5,7 +5,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import type { ReactNode } from "react";
-import { GATED_FEATURES, usePaywall } from "renderer/components/Paywall";
+import {
+	GATED_FEATURES,
+	paywall,
+	usePaywall,
+} from "renderer/components/Paywall";
 import { useOpenNewWorkspaceForHost } from "renderer/hooks/useOpenNewWorkspace";
 import { track } from "renderer/lib/analytics";
 import { CliScene } from "./components/CliScene";
@@ -58,7 +62,7 @@ export function ParadevAnywherePanel({
 			scene: <CloudScene />,
 			open:
 				hasCloud === false
-					? () => navigate({ to: "/settings/billing/plans" })
+					? () => paywall(GATED_FEATURES.CLOUD_WORKSPACES)
 					: () => openNewWorkspaceForHost(CLOUD_HOST_ID),
 		},
 		{
@@ -95,7 +99,7 @@ export function ParadevAnywherePanel({
 					<X className={ICON_CLASS} strokeWidth={ICON_STROKE_WIDTH} />
 				</button>
 			</div>
-			<div className="grid grid-cols-2 gap-2">
+			<div className="grid grid-cols-1 gap-2 @[280px]:grid-cols-2">
 				{surfaces.map((surface) => (
 					<SurfaceTile
 						key={surface.id}

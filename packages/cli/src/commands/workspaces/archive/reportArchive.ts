@@ -1,0 +1,65 @@
+import { CLIError } from "@superset/cli-framework";
+import type { ArchiveReport } from "@superset/tools/operations/workspaces/delete";
+
+/** Any id not archived fails the command, with the whole report as its data. */
+export function reportArchive(
+	report: ArchiveReport,
+	hostId: string | undefined,
+): { data: ArchiveReport; message: string } {
+	return hostId ? reportOnHost(report, hostId) : reportInCloud(report);
+}
+
+function reportInCloud(report: ArchiveReport) {
+	const { deleted, notFound, failed } = report;
+	if (notFound.length > 0 || failed.length > 0) {
+		const lines = [
+			...(notFound.length > 0
+				? [`No cloud workspace in this organization: ${notFound.join(", ")}`]
+				: []),
+			...failed.map(({ id, reason }) => `Failed: ${id}: ${reason}`),
+		];
+		const alsoArchived =
+			deleted.length > 0 ? ` (archived: ${deleted.join(", ")})` : "";
+		throw new CLIError(
+			`${lines.join("\n")}${alsoArchived}`,
+			notFound.length > 0
+				? "Pass --local or --host <id> if it lives on a machine"
+				: undefined,
+			report,
+		);
+	}
+	return {
+		data: report,
+		message:
+			deleted.length === 1
+				? `Archived cloud workspace ${deleted[0]}`
+				: `Archived ${deleted.length} cloud workspaces`,
+	};
+}
+
+function reportOnHost(report: ArchiveReport, hostId: string) {
+	const lines = [
+		...report.deleted.map((id) => `Archived workspace ${id}`),
+		...report.warnings.map((warning) => `Warning: ${warning}`),
+		...report.notFound.map(
+			(id) => `Not found: no workspace ${id} on host ${hostId}`,
+		),
+		...report.failed.map(({ id, reason }) => `Failed: ${id}: ${reason}`),
+	];
+	if (report.notFound.length > 0 || report.failed.length > 0) {
+		throw new CLIError(
+			lines.join("\n"),
+			report.notFound.length > 0
+				? "Pass full workspace IDs (paradev workspaces list), and --host <id> for a workspace on another machine"
+				: undefined,
+			report,
+		);
+	}
+	return {
+		data: report,
+		message:
+			report.deleted.length === 1 && report.warnings.length === 0
+				? `Archived workspace ${report.deleted[0]}`
+				: lines.join("\n"),
+	};
+}

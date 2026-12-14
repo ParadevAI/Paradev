@@ -4,6 +4,7 @@ import type {
 	ChatSessionResult,
 	CreateChatSessionInput,
 } from "./session-service";
+import { sessionsClientId } from "./utils/sessionsClientId";
 
 type ChatTarget = {
 	harness: string;
@@ -19,6 +20,7 @@ export function createChatSession(
 	input: CreateChatSessionInput,
 	cwd: string,
 	terminalId: string = crypto.randomUUID(),
+	sessionId?: string,
 ): ChatSessionResult {
 	const commandId = input.commandId ?? crypto.randomUUID();
 	const created = chat.commands.createSession({
@@ -30,6 +32,7 @@ export function createChatSession(
 			? { agentConfigId: target.agentConfigId }
 			: {}),
 		terminalId,
+		...(sessionId ? { sessionId } : {}),
 		...(input.model ? { modelId: input.model } : {}),
 		...(input.effort ? { effortId: input.effort } : {}),
 		...(input.mode ? { modeId: input.mode } : {}),
@@ -50,7 +53,7 @@ export function createChatSession(
 		chat.commands.prompt({
 			commandId,
 			sessionId: created.sessionId,
-			clientId: "superset-sessions",
+			clientId: sessionsClientId(commandId),
 			content,
 		});
 	return {

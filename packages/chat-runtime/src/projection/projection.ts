@@ -1,5 +1,5 @@
 import type { SessionStatus } from "@superset/chat/protocol";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, or } from "drizzle-orm";
 import type { ChatDb, ChatSessionRow } from "../db";
 import { chatSessionsLocal } from "../db";
 
@@ -96,6 +96,13 @@ export function markSessionClosed(
 		.run();
 }
 
+export function markSessionOpen(db: ChatDb, sessionId: string): void {
+	db.update(chatSessionsLocal)
+		.set({ closedAt: null, closedByUser: false })
+		.where(eq(chatSessionsLocal.sessionId, sessionId))
+		.run();
+}
+
 export function writeSessionProjection(
 	db: ChatDb,
 	sessionId: string,
@@ -121,6 +128,10 @@ export class ChatSessionStore {
 		markSessionClosed(this.db, sessionId, closedAt, byUser);
 	}
 
+	markOpen(sessionId: string): void {
+		markSessionOpen(this.db, sessionId);
+	}
+
 	list(): ChatSessionRow[] {
 		return this.db
 			.select()
@@ -144,6 +155,30 @@ export class ChatSessionStore {
 						eq(chatSessionsLocal.scopeId, scopeId),
 						eq(chatSessionsLocal.harness, harness),
 						eq(chatSessionsLocal.harnessSessionId, harnessSessionId),
+					),
+				)
+				.orderBy(desc(chatSessionsLocal.updatedAt))
+				.get() ?? null
+		);
+	}
+
+	/** The latest open chat in a scope launched for this terminal id. */
+	findByLaunchTerminal(
+		scopeId: string,
+		launchTerminalId: string,
+	): ChatSessionRow | null {
+		return (
+			this.db
+				.select()
+				.from(chatSessionsLocal)
+				.where(
+					and(
+						eq(chatSessionsLocal.scopeId, scopeId),
+						eq(chatSessionsLocal.launchTerminalId, launchTerminalId),
+						or(
+							isNull(chatSessionsLocal.closedAt),
+							eq(chatSessionsLocal.closedAt, 0),
+						),
 					),
 				)
 				.orderBy(desc(chatSessionsLocal.updatedAt))

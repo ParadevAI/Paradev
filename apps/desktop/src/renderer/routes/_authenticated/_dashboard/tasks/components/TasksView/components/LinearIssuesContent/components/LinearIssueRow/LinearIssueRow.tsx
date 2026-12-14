@@ -106,7 +106,7 @@ export function LinearIssueRow({
 				<button
 					type="button"
 					title={issue.assignee?.name ?? t({ message: "No assignee" })}
-					aria-label={t({ message: "Change assignee" })}
+					aria-label={issue.assignee?.name ?? t({ message: "No assignee" })}
 					className="flex shrink-0 items-center"
 					onClick={(event) => event.stopPropagation()}
 				>

@@ -1,3 +1,4 @@
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { LuCheck, LuLoaderCircle, LuMinus, LuX } from "react-icons/lu";
 import { STROKE_WIDTH } from "renderer/screens/main/components/WorkspaceSidebar/constants";
 import type { DashboardSidebarWorkspacePullRequestCheck } from "../../../../../../../../types";
@@ -19,7 +20,8 @@ export function CheckItemRow({ check }: CheckItemRowProps) {
 
 	const content = (
 		<span className="flex items-center gap-1.5 py-0.5">
-			<Icon
+			<SpinningIcon
+				icon={Icon}
 				className={`size-3 shrink-0 ${className} ${check.status === "pending" ? "animate-spin" : ""}`}
 				strokeWidth={STROKE_WIDTH}
 			/>

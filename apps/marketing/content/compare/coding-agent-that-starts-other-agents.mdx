@@ -1,0 +1,169 @@
+---
+title: "How One Coding Agent Can Start Other Agents in Separate Workspaces and Collect Their Results (2026)"
+description: "How a coordinator agent starts workers on their own branches and reads their results: Paradev's CLI and MCP server, Claude Code, Codex, and Git."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - warp
+  - git-worktrees
+keywords:
+  - coding agent start other agents
+  - agent that spawns other agents in worktrees
+  - coordinator agent worker agents
+  - claude code subagents separate worktrees
+  - collect results from parallel coding agents
+  - multi agent coding workspace
+  - codex subagents
+  - run coding agents in parallel and merge results
+---
+
+One coding agent can start other agents in separate workspaces when it has a command that creates a workspace on its own branch, a command that launches an agent there with a prompt, and a command that reads the result back. [Paradev](https://paradev.com) gives an agent all three. `paradev workspaces create --agent claude --prompt "..."` makes a workspace and starts a worker in it. `paradev agents wait` blocks until the worker finishes its turn, and `paradev terminals read` returns its screen. The coordinator can be Claude Code or Codex, and the workers can be any mix of agents Paradev runs.
+
+The alternatives live inside one vendor's agent. Claude Code has subagents and agent teams, Codex has subagents, and Warp has `/orchestrate`. A shell script with `git worktree` and a headless CLI also works.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## How can one coding agent start other agents in separate workspaces and collect their results?
+
+Give the coordinator three operations: create an isolated checkout, start an agent in it with a bounded prompt, and read a structured result when the agent stops. The options differ in whether workers get their own branch and whether a worker can be a different agent from the coordinator.
+
+| Option | Who starts the workers | Where each worker edits | How results come back | Mixed agents |
+| --- | --- | --- | --- | --- |
+| Paradev CLI or MCP server | Any agent that runs `paradev` commands or calls the MCP tools | Its own workspace, a separate worktree and branch by default | `agents wait`, then `terminals read`; one branch and PR per worker | Yes |
+| Claude Code subagents | Claude Code | The main session's directory, or a temporary worktree with `isolation: worktree` | A summary returned to the main conversation | Claude Code only |
+| Claude Code agent teams (experimental) | A Claude Code lead session | Not stated; the docs warn that two teammates editing the same file overwrite each other | Shared task list and direct messages | Claude Code only |
+| Codex subagents | Codex | Not stated on the subagents page | Collected into one response | Codex only |
+| Warp `/orchestrate` | A parent agent in Warp | Local worktrees or cloud environments | Child run summaries, session links, artifacts, PRs, or messages | See Warp's docs |
+| `git worktree` and a headless CLI | Your script, or an agent that runs it | The worktree the script creates | Whatever the script captures, such as `claude -p --output-format json` | Yes |
+
+## How does a coordinator agent start workers in Paradev?
+
+The coordinator runs Paradev CLI commands from its own terminal. The `paradev:orchestrate` skill, which the desktop app installs for your agents, teaches it the sequence, so you ask in plain words: "split this migration into independent slices and run a worker on each".
+
+The steps below are what the coordinator does. You can run the same commands yourself.
+
+1. **Plan.** The coordinator lists independent tasks, with the files each worker may change and the checks that prove it is done. Parallel editors get separate workspaces and branches.
+2. **Create a workspace and launch a worker in one step.** Inside a workspace, `--project` defaults to the current project:
+
+   ```bash
+   paradev ws create --local --name auth-tests --branch auth-tests \
+     --agent claude --prompt "..." --json
+   ```
+
+   The workspace ID is in `workspace.id` and the worker's terminal ID is in `agents[].sessionId`. To add a worker to a workspace that already exists:
+
+   ```bash
+   paradev agents create --local --workspace WORKSPACE_ID --agent codex --prompt "..."
+   ```
+
+3. **Wait.** This blocks until the worker finishes its turn or needs input, and exits 1 on timeout:
+
+   ```bash
+   paradev agents wait --local --workspace WORKSPACE_ID --terminal TERMINAL_ID --until settled --timeout 120
+   ```
+
+4. **Read the result.** `terminals read` returns the current screen as text. `agents read` returns the saved transcript beyond the screen:
+
+   ```bash
+   paradev terminals read --local --workspace WORKSPACE_ID --terminal TERMINAL_ID --max-lines 240
+   ```
+
+5. **Follow up or pass a dependency's result on:**
+
+   ```bash
+   paradev terminals send --local --workspace WORKSPACE_ID --terminal TERMINAL_ID --text "Now add a test" --wait
+   ```
+
+6. **Check and report.** The coordinator verifies each worker's claim before it marks the task complete, then reports each task's branch, files, checks, and merge order. Merging stays with you: you review one branch and one pull request per worker.
+
+`paradev snapshot` gives one read of a host: every workspace, its live terminals, and the state of the agent in each. `paradev ws create --tag SOME_TAG` groups a batch of workspaces into one sidebar folder.
+
+### How do workers report results?
+
+The skill gives each worker a required ending, and the coordinator reads it from the terminal:
+
+```text
+SUPERSET_WORKER_DONE
+task: <task-id>
+summary: <one-line outcome>
+files: <comma-separated paths or none>
+checks: <commands and outcomes>
+handoff: <next-step context or none>
+```
+
+A blocked worker ends with `SUPERSET_WORKER_BLOCKED`, a reason, and what it needs. The envelope is only text on the screen. When it is missing or malformed, the coordinator reads the full output. A worker's claim is not proof, so the coordinator checks the output behind it and runs risky checks itself.
+
+### What about chat sessions, other machines, and MCP?
+
+- **Chat sessions.** The commands above drive agents that run in terminals. An agent session in the chat interface has its own commands, and `terminals read` cannot read one:
+
+  ```bash
+  paradev sessions create --local --workspace WORKSPACE_ID --agent claude --prompt "..."
+  paradev sessions read --local --workspace WORKSPACE_ID --session SESSION_ID
+  paradev sessions send --local --workspace WORKSPACE_ID --session SESSION_ID --prompt "..."
+  ```
+
+- **Other machines.** Replace `--local` with `--host <id>` to start a worker on another host. Without either flag, `workspaces create` makes a [cloud workspace](https://docs.paradev.com/cloud-workspaces) when your account has them. Cloud workspaces come with the Team and Ultra plans.
+- **MCP.** An agent connected to the [Paradev MCP server](https://docs.paradev.com/mcp-server) uses `workspaces_create`, `agents_create`, `terminals_read`, and `terminals_send`. `agents wait` is CLI only, so an agent with MCP alone polls `terminals_read`.
+- **Code.** The [TypeScript SDK](https://docs.paradev.com/sdk/getting-started) has `workspaces.create` with an `agents` list. It is in early alpha and not meant for production use.
+
+The [orchestration docs](https://docs.paradev.com/orchestration) say when this fits: the fan-out is mechanical, with many similar slices, clear acceptance criteria, and results a coordinator can verify against tests. The [agent orchestration page](/agent-orchestration) shows the product, and [managing several coding agents at once](/blog/agent-orchestration-not-another-agent) covers the review side.
+
+## What do Claude Code, Codex, and Warp do on their own?
+
+Each one can delegate from inside a single session. They differ in whether a worker gets its own checkout.
+
+- **Claude Code subagents.** Per [Anthropic's docs](https://code.claude.com/docs/en/sub-agents), each subagent runs in its own context window and returns only a summary. A subagent starts in the main conversation's working directory. Set `isolation: worktree` in its definition to run it in a temporary Git worktree.
+- **Claude Code agent teams.** Per the [agent teams docs](https://code.claude.com/docs/en/agent-teams), teams coordinate several Claude Code instances with a shared task list and direct messages. They are experimental and off by default; set `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` to `1`. Teammates cannot spawn their own teammates, and Claude does not spawn teammates in `-p` mode. The docs say two teammates editing the same file leads to overwrites, and that teams use significantly more tokens than a single session.
+- **Codex subagents.** Per [OpenAI's docs](https://learn.chatgpt.com/docs/agent-configuration/subagents), Codex spawns specialized agents in parallel and collects their results in one response. Current releases enable this by default, and it uses more tokens than a single-agent run. The ChatGPT desktop app can also run separate chats in [Git worktrees](https://learn.chatgpt.com/docs/environments/git-worktrees).
+- **Warp.** Per [Warp's guide](https://docs.warp.dev/guides/agent-workflows/how-to-run-multiple-ai-coding-agents), you open a tab per agent and create one worktree per agent, or start with `/orchestrate` so a parent agent proposes the child-agent breakdown. Results return as child run summaries, session links, artifacts, PRs, or messages.
+
+These fit when one vendor's agent does all the work. Paradev fits when the workers should be different agents, when each result should be a branch a person reviews, or when workers run on another machine.
+
+## How do I do it with only Git and a headless CLI?
+
+Create one worktree per task, run a headless agent in each, and capture its final message. Per [Anthropic's docs](https://code.claude.com/docs/en/headless), `claude -p` runs Claude Code non-interactively, and `--output-format json` puts the text result in a `result` field. Per [OpenAI's docs](https://learn.chatgpt.com/docs/non-interactive-mode), `codex exec` runs Codex from scripts without the interactive TUI.
+
+```bash
+git worktree add ../auth-tests -b auth-tests
+cd ../auth-tests
+claude -p "Add tests for the auth module. Run them." \
+  --output-format json > result.json
+```
+
+An agent can run these commands as easily as you can, one background job per task. You own what the script leaves out: permission prompts in headless mode, port collisions between worktrees, cleanup, and a way to ask a worker a follow-up question. For the isolation side, see [how to isolate parallel coding agents](/compare/isolate-parallel-coding-agents).
+
+## When is one agent starting others worth it?
+
+It pays off when tasks are independent and a test can check each result. Anthropic's [article on multi-agent systems](https://claude.com/resources/articles/building-multi-agent-systems-when-and-how-to-use-them) says multi-agent setups typically use 3 to 10 times more tokens than a single agent for an equivalent task, and advises starting with the simplest approach that works. Keep dependency chains short, give each worker files it owns, and do not redispatch a failed task with the same prompt.
+
+## Frequently Asked Questions
+
+### Can Claude Code start other Claude Code agents in separate worktrees?
+
+Yes. A subagent with `isolation: worktree` runs in a temporary worktree and returns a summary. With Paradev, Claude Code runs `paradev ws create --agent claude --prompt "..."`, and each worker gets a workspace on its own branch that stays open for review.
+
+### Can a Claude Code coordinator start Codex workers?
+
+Yes, in Paradev. Per the docs, the coordinator can be Claude Code or Codex and the workers can be any mix of agents Paradev runs. Pass `--agent codex` to `paradev agents create` or `paradev ws create`.
+
+### How does the coordinator know a worker is done?
+
+In Paradev, `paradev agents wait --until settled` returns when the worker finishes its turn or needs input. The coordinator then reads the terminal and looks for the completion text. A terminal that still exists does not mean the work is done.
+
+### Do workers share files with the coordinator?
+
+Not by default in Paradev. Each worker's workspace is a separate worktree and branch. A Claude Code subagent starts in the main session's directory unless you set `isolation: worktree`.
+
+### Does Paradev merge the workers' branches?
+
+No. The coordinator reports a merge order, and you review one branch and one pull request per worker.
+
+### Which Paradev plan do I need?
+
+The orchestration and CLI docs name no plan for these commands on your own machine. Two related features have one: cloud workspaces come with the Team and Ultra plans, and Automations, which start agents on a schedule or an event, are a Pro feature. See [pricing](/pricing).

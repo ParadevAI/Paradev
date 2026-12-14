@@ -8,7 +8,6 @@ import { resolveHostUrl } from "renderer/hooks/host-service/useHostTargetUrl";
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useRelayUrl } from "renderer/hooks/useRelayUrl";
 import { authClient } from "renderer/lib/auth-client";
-import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
 import {
 	getHostServiceClientByUrl,
@@ -20,7 +19,6 @@ import { useCollections } from "renderer/routes/_authenticated/providers/Collect
 import type {
 	WorkspacesCreateAnyInput,
 	WorkspacesCreateInput,
-	WorkspacesCreateSessionInput,
 } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
 import { useHostWorkspaces } from "renderer/routes/_authenticated/providers/HostWorkspacesProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
@@ -30,24 +28,22 @@ import { resolveChatAgentIds } from "./resolveChatAgentIds";
 import { useWorkspaceTransactionsStore } from "./workspaceTransactions";
 import { writeWorkspacePaneLayout } from "./writeWorkspacePaneLayout";
 
-export type { WorkspacesCreateInput, WorkspacesCreateSessionInput };
-
-export interface SubmitArgs {
+interface SubmitArgs {
 	hostId: string;
 	/** `projectId: null` routes to `workspaces.createSession`. */
 	snapshot: WorkspacesCreateAnyInput;
 }
 
-export type SubmitOutcome =
+type SubmitOutcome =
 	| { ok: true; workspaceId: string }
 	| { ok: false; error: string };
 
-export interface SubmitHandle {
+interface SubmitHandle {
 	workspaceId: string;
 	completed: Promise<SubmitOutcome>;
 }
 
-export interface UseWorkspaceCreatesApi {
+interface UseWorkspaceCreatesApi {
 	submit: (args: SubmitArgs) => SubmitHandle;
 }
 
@@ -246,8 +242,6 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 	const trackWorkspaceTransaction = useWorkspaceTransactionsStore(
 		(state) => state.track,
 	);
-	const { data: waitForSetupBeforeAgent } =
-		electronTrpc.settings.getWaitForSetupBeforeAgent.useQuery();
 
 	const submit = useCallback(
 		(args: SubmitArgs): SubmitHandle => {
@@ -271,8 +265,8 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 			};
 
 			const deleteWorkspaceLocalState = (id: string) => {
-				if (collections.v2WorkspaceLocalState.get(id)) {
-					collections.v2WorkspaceLocalState.delete(id);
+				if (collections.workspaceLocalState.get(id)) {
+					collections.workspaceLocalState.delete(id);
 				}
 			};
 
@@ -378,13 +372,11 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 						throw error;
 					}
 				}
-				let waitForSetup = waitForSetupBeforeAgent;
-				if (waitForSetup === undefined && snapshot.agents?.length) {
-					waitForSetup =
-						await electronTrpcClient.settings.getWaitForSetupBeforeAgent
+				const waitForSetup = snapshot.agents?.length
+					? await electronTrpcClient.settings.getWaitForSetupBeforeAgent
 							.query()
-							.catch(() => false);
-				}
+							.catch(() => false)
+					: false;
 				const payload: WorkspacesCreateInput =
 					snapshot.agents?.length && waitForSetup
 						? { ...snapshot, waitForSetupBeforeAgents: true }
@@ -479,7 +471,6 @@ export function useWorkspaceCreates(): UseWorkspaceCreatesApi {
 			relayUrl,
 			hostService,
 			trackWorkspaceTransaction,
-			waitForSetupBeforeAgent,
 		],
 	);
 

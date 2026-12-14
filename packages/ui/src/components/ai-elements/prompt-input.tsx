@@ -37,6 +37,7 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
+import { SpinningIcon } from "../../atoms/SpinningIcon";
 import {
 	type AttachmentConstraintError,
 	type AttachmentConstraints,
@@ -525,7 +526,7 @@ export function PromptInputAttachment({
 					{...props}
 				>
 					<div className="relative size-5 shrink-0">
-						<div className="absolute inset-0 flex size-5 items-center justify-center overflow-hidden rounded bg-background transition-opacity group-hover:opacity-0">
+						<div className="absolute inset-0 flex size-5 items-center justify-center overflow-hidden rounded bg-background transition-opacity group-hover:opacity-0 group-has-focus-visible:opacity-0">
 							{isImage ? (
 								<img
 									alt={
@@ -549,7 +550,7 @@ export function PromptInputAttachment({
 							aria-label={t({
 								message: "Remove attachment",
 							})}
-							className="absolute inset-0 size-5 cursor-pointer rounded p-0 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 [&>svg]:size-2.5"
+							className="absolute inset-0 size-5 cursor-pointer rounded p-0 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 focus-visible:opacity-100 [&>svg]:size-2.5"
 							onClick={(e) => {
 								e.stopPropagation();
 								attachments.remove(data.id);
@@ -588,7 +589,10 @@ export function PromptInputAttachment({
 							/>
 							{loading && (
 								<div className="absolute inset-0 flex items-center justify-center">
-									<Loader2Icon className="size-6 animate-spin text-muted-foreground" />
+									<SpinningIcon
+										icon={Loader2Icon}
+										className="size-6 animate-spin text-muted-foreground"
+									/>
 								</div>
 							)}
 						</div>
@@ -1268,14 +1272,25 @@ export type PromptInputActionMenuTriggerProps = PromptInputButtonProps;
 export const PromptInputActionMenuTrigger = ({
 	className,
 	children,
+	"aria-label": ariaLabel,
 	...props
-}: PromptInputActionMenuTriggerProps) => (
-	<DropdownMenuTrigger asChild>
-		<PromptInputButton className={className} {...props}>
-			{children ?? <PlusIcon className="size-4" />}
-		</PromptInputButton>
-	</DropdownMenuTrigger>
-);
+}: PromptInputActionMenuTriggerProps) => {
+	const { t } = useLingui();
+	return (
+		<DropdownMenuTrigger asChild>
+			<PromptInputButton
+				className={className}
+				{...props}
+				aria-label={
+					ariaLabel ??
+					(children == null ? t({ message: "More actions" }) : undefined)
+				}
+			>
+				{children ?? <PlusIcon className="size-4" />}
+			</PromptInputButton>
+		</DropdownMenuTrigger>
+	);
+};
 
 export type PromptInputActionMenuContentProps = ComponentProps<
 	typeof DropdownMenuContent
@@ -1316,7 +1331,7 @@ export const PromptInputSubmit = ({
 	let Icon = <CornerDownLeftIcon className="size-4" />;
 
 	if (status === "submitted") {
-		Icon = <Loader2Icon className="size-4 animate-spin" />;
+		Icon = <SpinningIcon icon={Loader2Icon} className="size-4 animate-spin" />;
 	} else if (status === "streaming") {
 		Icon = <SquareIcon className="size-4" />;
 	} else if (status === "error") {

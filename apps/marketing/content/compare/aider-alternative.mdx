@@ -1,6 +1,6 @@
 ---
 title: "Best Aider Alternatives in 2026"
-description: "The best alternatives to Aider, the open-source terminal pair programmer, including OpenCode, Codex CLI, Claude Code, Pi, and Copilot CLI, compared by models, pricing, and license, plus how to run several side by side."
+description: "The best Aider alternatives, such as OpenCode, Codex CLI, and Claude Code, compared on models and license, and how to run them in Paradev."
 date: 2026-10-20
 lastUpdated: 2026-11-05
 type: "roundup"
@@ -20,7 +20,7 @@ keywords:
   - aider vs claude code
 ---
 
-Aider is an open-source AI pair programmer for the terminal. It maps your repository, edits files, and commits each change to Git, with models from Anthropic, OpenAI, Google, DeepSeek, or a local endpoint. It is Apache-2.0 and free. Its last tagged release, v0.86.0, shipped in August 2025, and agents have since added subagents, worktrees, and cloud runs. Paradev lets you run Aider and any newer agent side by side, each in its own Git worktree, so you can compare the diffs on your own code.
+Aider is an open-source AI pair programmer for the terminal. It maps your repository, edits files, and commits each change to Git, with models from Anthropic, OpenAI, Google, DeepSeek, or a local endpoint. It is Apache-2.0 and free. Its last tagged release, v0.86.0, shipped in August 2025, and agents have since added subagents, worktrees, and cloud runs. Paradev lets you [run Aider and any newer agent side by side](https://docs.paradev.com/recipes/race-agents), each in its own Git worktree, so you can compare the diffs on your own code.
 
 **Our recommendation: try a newer agent next to Aider in Paradev, and keep whichever does better on your tasks.** The list below covers open-source agents and the major labs' agents.
 
@@ -80,7 +80,7 @@ See [Paradev vs GitHub Copilot](/compare/superset-vs-github-copilot).
 
 ### Paradev (to run them all)
 
-Paradev is not an agent. It is a desktop workspace that runs any CLI agent, each in its own Git worktree and terminal, on your own keys; Paradev never proxies model calls. It is open source under the MIT License. Aider runs as a custom agent command, and OpenCode, Codex, Claude Code, Pi, and Copilot CLI are built-in presets. Give the same prompt to Aider and a newer agent in two workspaces, review both diffs in the Changes pane, and open a PR from the better one. Because each workspace has its own branch, Aider's auto-commits stay on that branch.
+Paradev is not an agent. It is a desktop workspace that runs any CLI agent, each in its own Git worktree and terminal, on your own keys; Paradev never proxies model calls. It is open source under the MIT License. Aider runs as a [custom agent command](https://docs.paradev.com/supported-agents), and OpenCode, Codex, Claude Code, Pi, and Copilot CLI are built-in presets. Give the same prompt to Aider and a newer agent in two workspaces, review both diffs in the Changes pane, and open a PR from the better one. Because each workspace has its own branch, Aider's auto-commits stay on that branch.
 
 See [Paradev vs Aider](/compare/superset-vs-aider).
 

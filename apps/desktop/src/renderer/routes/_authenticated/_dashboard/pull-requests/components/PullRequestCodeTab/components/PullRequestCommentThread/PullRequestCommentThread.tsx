@@ -1,5 +1,6 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { useFormat } from "@superset/i18n/react";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Avatar, AvatarFallback, AvatarImage } from "@superset/ui/avatar";
 import { Button } from "@superset/ui/button";
 import {
@@ -20,6 +21,7 @@ import {
 import { CommentMarkdown } from "renderer/components/CommentMarkdown";
 import { ReviewThreadReplyComposer } from "renderer/routes/_authenticated/_dashboard/components/ReviewThreadReplyComposer";
 import "./comment-thread.css";
+import { useNow } from "renderer/hooks/useNow";
 
 interface Comment {
 	id: string;
@@ -224,7 +226,10 @@ export function PullRequestCommentThread({
 							onClick={() => onResolveChange(!isResolved)}
 						>
 							{isResolvePending && (
-								<LuLoaderCircle className="size-3 animate-spin" />
+								<SpinningIcon
+									icon={LuLoaderCircle}
+									className="size-3 animate-spin"
+								/>
 							)}
 							{isResolved ? (
 								<Trans>Unresolve</Trans>
@@ -240,6 +245,7 @@ export function PullRequestCommentThread({
 }
 
 function CommentRow({ comment }: { comment: Comment }) {
+	const now = useNow(60_000);
 	const { formatCompactRelativeTime } = useFormat();
 	return (
 		<li className="flex gap-2 px-3 py-2.5">
@@ -261,7 +267,7 @@ function CommentRow({ comment }: { comment: Comment }) {
 							className="text-muted-foreground"
 							dateTime={new Date(comment.createdAt).toISOString()}
 						>
-							{formatCompactRelativeTime(comment.createdAt)}
+							{formatCompactRelativeTime(comment.createdAt, now)}
 						</time>
 					)}
 				</div>

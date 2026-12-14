@@ -42,6 +42,14 @@ describe("route collisions", () => {
 		expect(unreserved).toEqual([]);
 	});
 
+	test("every legal page slug is reserved", () => {
+		const unreserved = readdirSync(join(MARKETING_APP, "../../content/legal"))
+			.map((file) => file.replace(/\.mdx$/, ""))
+			.filter((slug) => !RESERVED_HANDLES.has(slug));
+
+		expect(unreserved).toEqual([]);
+	});
+
 	test("every supported locale is reserved", () => {
 		const unreserved = SUPPORTED_LOCALES.filter(
 			(locale) => !isReservedHandle(locale),

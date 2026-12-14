@@ -3,7 +3,7 @@ import { cloudWorkspaces, members } from "@superset/db/schema";
 import {
 	SANDBOX_API_CREDENTIAL_HEADER,
 	sandboxApiCredential,
-} from "@superset/shared/sandbox-gate";
+} from "@superset/shared/sandbox/gate";
 import { TRPCError } from "@trpc/server";
 import { and, eq, sql } from "drizzle-orm";
 import { env } from "../../env";
@@ -64,7 +64,7 @@ export async function resolveTurnHost(turn: {
 		throw noAccess();
 	}
 
-	if (row.status === "deleted" || row.status === "failed") {
+	if (row.status === "archived" || row.status === "failed") {
 		throw new TRPCError({ code: "NOT_FOUND", message: "Workspace is gone." });
 	}
 	if (row.status === "provisioning") {
@@ -76,7 +76,7 @@ export async function resolveTurnHost(turn: {
 
 	let hostTarget: string;
 	try {
-		({ hostTarget } = await wakeCloudWorkspace(row));
+		({ hostTarget } = await wakeCloudWorkspace(row, { caller: "agent.turn" }));
 	} catch (error) {
 		if (!(error instanceof SandboxUnavailableError)) throw error;
 		await markSandboxUnavailable(row, error);

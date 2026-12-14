@@ -50,36 +50,13 @@ async function sendBytes({
 	return true;
 }
 
-/**
- * The page's document, sent to storage on the URL the API presigns; publish
- * records the version from the id that comes back. The bytes never ride in an
- * API request: its body limit is a fraction of what a page may be.
- */
-export async function uploadDocument({
-	api,
-	bytes,
-	filename,
-}: {
-	api: ApiClient;
-	bytes: Buffer;
-	filename: string;
-}): Promise<{ fileId: string }> {
+export function assertDocumentFits(bytes: Buffer): void {
 	if (bytes.length > MAX_PAGE_BYTES) {
 		throw new CLIError(
 			`File too large (${(bytes.length / 1024 / 1024).toFixed(2)} MB). Maximum is ${MAX_PAGE_MB} MB`,
 			"Inlined data: URIs are usually why; put the images beside the page and publish the directory instead",
 		);
 	}
-
-	const staged = await api.page.assets.upload.mutate({
-		kind: "document",
-		name: filename,
-		contentType: "text/html",
-		sizeBytes: bytes.length,
-		sha256: createHash("sha256").update(bytes).digest("hex"),
-	});
-	await sendBytes({ staged, bytes, label: filename });
-	return { fileId: staged.fileId };
 }
 
 /**

@@ -18,8 +18,9 @@ import { useFocusVisible } from "renderer/hooks/useFocusVisible";
 import { HotkeyLabel } from "renderer/hotkeys";
 import { usePullRequestLinkPolicy } from "renderer/lib/clickPolicy";
 import { openPullRequestLink } from "renderer/lib/github/openPullRequestLink";
+import { DevFace } from "renderer/routes/_authenticated/_dashboard/chats/components/DevFace";
 import { useDashboardSidebarWorkspacePorts } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
-import { navigateToV2Workspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
+import { navigateToWorkspace } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import { getStatusTooltip } from "renderer/screens/main/components/StatusIndicator";
 import { RenameInput } from "renderer/screens/main/components/WorkspaceSidebar/RenameInput";
@@ -54,6 +55,8 @@ interface DashboardSidebarExpandedWorkspaceRowProps
 	/** Present when rendered in the Pinned section: shows the project avatar. */
 	/** projectName is null for pinned project-less "session" workspaces. */
 	pinnedContext?: { projectName: string | null; projectIconUrl: string | null };
+	/** The Dev that created the workspace, shown by its face. */
+	creatorDevId?: string | null;
 	onClick?: MouseEventHandler<HTMLDivElement>;
 	onKeyboardActivate?: KeyboardEventHandler<HTMLDivElement>;
 	onWorkspaceChipsClick?: MouseEventHandler<HTMLDivElement>;
@@ -82,6 +85,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 			isBulkSelectable = false,
 			isSelected = false,
 			pinnedContext,
+			creatorDevId,
 			onClick,
 			onKeyboardActivate,
 			onWorkspaceChipsClick,
@@ -122,12 +126,14 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 		} = useFocusVisible();
 
 		useEffect(() => {
-			if (isActive) {
+			if (!isActive) return;
+			const frame = requestAnimationFrame(() => {
 				localRef.current?.scrollIntoView({
 					block: "nearest",
 					behavior: "smooth",
 				});
-			}
+			});
+			return () => cancelAnimationFrame(frame);
 		}, [isActive]);
 
 		const creationStatusText = isPending ? t({ message: "Creating…" }) : null;
@@ -228,7 +234,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 											...ref,
 											placement,
 										});
-										void navigateToV2Workspace(workspace.id, navigate);
+										void navigateToWorkspace(workspace.id, navigate);
 									},
 								);
 							}}
@@ -266,6 +272,10 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 						</span>
 					)}
 
+					{creatorDevId && (
+						<DevFace devId={creatorDevId} size={16} className="mr-2" />
+					)}
+
 					{pinnedContext && (
 						<Tooltip delayDuration={500}>
 							<TooltipTrigger asChild>
@@ -298,6 +308,7 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 								onChange={onRenameValueChange}
 								onSubmit={onSubmitRename}
 								onCancel={onCancelRename}
+								aria-label={t({ message: "Workspace name" })}
 								className={cn(
 									"h-5 w-full -ml-1 border-none bg-transparent px-1 py-0 text-[13px] leading-tight outline-none",
 								)}
@@ -372,6 +383,9 @@ export const DashboardSidebarExpandedWorkspaceRow = forwardRef<
 											hostType={hostType}
 											hostIsOnline={hostIsOnline}
 											pressure={boxPressure?.level ?? null}
+											cloudState={
+												workspace.sandboxStatus === "asleep" ? "asleep" : "on"
+											}
 										/>
 									)}
 								</span>

@@ -5,6 +5,8 @@ import { getInitials } from "@superset/shared/names";
 import { commentAuthor, isOptimisticId } from "@superset/shared/page-comments";
 import { Bot, Check, Loader2, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
+import { SpinningIcon } from "../../../../atoms/SpinningIcon";
+import { useNow } from "../../../../hooks/use-now";
 import { cn } from "../../../../lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "../../../ui/avatar";
 import { Button } from "../../../ui/button";
@@ -38,7 +40,14 @@ export function CommentList({
 	className,
 }: CommentListProps) {
 	const { t } = useLingui();
-	const { submitting, busyThreadId, canEdit, canDeleteThread } = useComments();
+	const {
+		submitting,
+		busyThreadId,
+		canEdit,
+		canDeleteThread,
+		now: fixedNow,
+	} = useComments();
+	const now = useNow(60_000, fixedNow);
 	// Nothing here can address a row the server has not created yet: its id is
 	// synthetic, and every one of these controls sends an id.
 	const pending = isOptimisticId(thread.id);
@@ -86,10 +95,10 @@ export function CommentList({
 										{author.name}
 									</span>
 									<span className="truncate text-muted-foreground text-xs">
-										{relativeTime(comment.createdAt)}
+										{relativeTime(comment.createdAt, now)}
 									</span>
 								</div>
-								<div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/comment:opacity-100">
+								<div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity focus-within:opacity-100 group-hover/comment:opacity-100 pointer-coarse:opacity-100">
 									{onEdit &&
 									comment.body &&
 									!isOptimisticId(comment.id) &&
@@ -128,7 +137,10 @@ export function CommentList({
 											disabled={threadBusy}
 										>
 											{threadBusy ? (
-												<Loader2 className="size-3.5 animate-spin" />
+												<SpinningIcon
+													icon={Loader2}
+													className="size-3.5 animate-spin"
+												/>
 											) : (
 												<Trash2 className="size-3.5" />
 											)}
@@ -144,6 +156,7 @@ export function CommentList({
 									<Textarea
 										value={editValue}
 										onChange={(event) => setEditValue(event.target.value)}
+										aria-label={t({ message: "Edit comment" })}
 										className="min-h-16 resize-none rounded-[13px] border-[0.5px] bg-foreground/[0.02] p-2.5 text-sm shadow-none focus-visible:ring-0 dark:bg-foreground/[0.02]"
 									/>
 									<div className="flex gap-2">
@@ -154,7 +167,10 @@ export function CommentList({
 										>
 											{submitting ? (
 												<>
-													<Loader2 className="size-3.5 animate-spin" />
+													<SpinningIcon
+														icon={Loader2}
+														className="size-3.5 animate-spin"
+													/>
 													<Trans>Saving…</Trans>
 												</>
 											) : (

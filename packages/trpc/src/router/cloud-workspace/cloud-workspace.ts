@@ -14,15 +14,16 @@ import {
 	CLOUD_AGENT_PROMPT_MAX_LENGTH,
 	isCloudAgentId,
 } from "@superset/shared/cloud-agent-launch";
+import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
 import {
 	normalizeWorkspaceTags,
 	workspaceTagsInputSchema,
 } from "@superset/shared/workspace-tags";
 import type { TRPCRouterRecord } from "@trpc/server";
 import { TRPCError } from "@trpc/server";
-import { waitUntil } from "@vercel/functions";
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
+import { env } from "../../env";
 import {
 	organizationMachineSizes,
 	resolveMachineSize,
@@ -30,13 +31,15 @@ import {
 import {
 	assertCloudAccess,
 	assertMember,
+	cloudAccess,
+	isMember,
 	type MemberContext,
 	organizationOrFirst,
 } from "../../lib/cloud-guards";
 import { callMoves } from "../../lib/moves";
 import { nudge, readWorkspaceForwards } from "../../lib/realtime";
 import {
-	deleteSandbox,
+	CloudWorkspaceNotStartedError,
 	describeSandbox,
 	HOST_SERVICE_PORT,
 	listRemoteBranches,
@@ -57,7 +60,6 @@ import {
 	attachWorkspaceMove,
 	type SkippedChat,
 } from "../chat-move/utils/createWorkspaceMove";
-import { failChatMovesTo } from "../chat-move/utils/queueChatMove";
 import {
 	canOpenWorkspace,
 	isListed,
@@ -65,16 +67,18 @@ import {
 	notFound,
 	visibleTo,
 } from "./access";
+import { cloudActivationTracking } from "./activation";
 import { recordCloudWorkspaceActivity } from "./activity";
-import {
-	assertMayBoot,
-	queueSettleWorkspace,
-	settleWorkspaceNow,
-} from "./meter";
+import { archiveCloudWorkspace } from "./archive";
+import { withClientStatus } from "./client-status";
+import { createConcurrencyLimit } from "./concurrency-limit";
+import { isLiveStatus } from "./live";
+import { assertMayBoot, queueSettleWorkspace } from "./meter";
 import { nextSandboxNameFor } from "./provision";
 import { listPullRequests } from "./pull-requests";
-import { queueReap, reapWorkspaceFiles } from "./reap";
 import { cloudWorkspaceRecordRouter } from "./record";
+import { recordSandboxAwake } from "./sandbox-expiry";
+import { recordBoxStopped, recordStopSeen } from "./sandbox-sleep";
 import { cloudWorkspaceSharingRouter } from "./sharing";
 import {
 	machineSizeNotAvailable,
@@ -85,6 +89,7 @@ import { transitionCloudWorkspace } from "./transition";
 import {
 	markSandboxUnavailable,
 	restartCloudWorkspace,
+	type WakeCaller,
 	wakeCloudWorkspace,
 } from "./wake";
 
@@ -93,8 +98,16 @@ const DESCRIPTION_PROMPT = [
 	"what was asked, what is done, what is in progress or blocked, and any open pull requests.",
 	'Read the git log, the diff against the default branch, and `gh pr list --head "$(git branch --show-current)"` to find out; do not change any files.',
 	"Keep it to 2-4 sentences of markdown, and save it by piping it on stdin:",
-	"`superset workspaces description set <<'EOF'` followed by the description and `EOF`.",
+	"`paradev workspaces description set <<'EOF'` followed by the description and `EOF`.",
 ].join(" ");
+
+/**
+ * A client addresses every live workspace it lists in one batched request,
+ * and each address opens several sockets. Run unbounded, a large organization
+ * runs the instance out of file descriptors; a wake is one per client and is
+ * not held behind them.
+ */
+const limitAddress = createConcurrencyLimit(8);
 
 /** The caller's cloud workspace, refused unless it exists, they may use it, and it is ready. */
 async function loadReadyWorkspace(
@@ -114,7 +127,7 @@ async function loadReadyWorkspace(
 	await assertMember(ctx, row.organizationId);
 	await assertCloudAccess(ctx, row.organizationId);
 	if (!(await canOpenWorkspace(row, ctx.principal.userId))) throw notFound();
-	if (row.status !== "ready") {
+	if (!isLiveStatus(row.status)) {
 		throw new TRPCError({
 			code: "PRECONDITION_FAILED",
 			message: `Cloud workspace is ${row.status}`,
@@ -133,25 +146,49 @@ async function loadReadyWorkspace(
 async function addressSandbox(
 	row: typeof cloudWorkspaces.$inferSelect,
 	mode: "address" | "wake" | "restart",
+	caller: WakeCaller,
 ): Promise<{
 	hostTarget: string;
 	running: boolean;
+	agentsToRestart: string[];
 	agentCredentialsChanged: boolean;
 	vcpus?: number;
 }> {
 	try {
 		if (mode === "address") {
+			const described = await describeSandbox(row.providerSandboxId);
+			const { expiresAt, sessionId, starting } = described;
+			if (expiresAt) {
+				await recordSandboxAwake(row.id, { expiresAt, sessionId });
+			} else if (!starting) {
+				await recordStopSeen(row, {
+					sessionId: sessionId ?? row.sandboxSessionId,
+				});
+			}
 			return {
-				...(await describeSandbox(row.providerSandboxId)),
+				hostTarget: described.hostTarget,
+				running: described.running,
+				vcpus: described.vcpus,
+				agentsToRestart: [],
 				agentCredentialsChanged: false,
 			};
 		}
 		const woken =
 			mode === "restart"
-				? await restartCloudWorkspace(row)
-				: await wakeCloudWorkspace(row);
+				? await restartCloudWorkspace(row, caller)
+				: await wakeCloudWorkspace(row, { caller });
 		return { ...woken, running: true };
 	} catch (error) {
+		if (
+			error instanceof CloudWorkspaceNotStartedError ||
+			(row.workspaceDrive && error instanceof SandboxUnavailableError)
+		) {
+			throw userError({
+				code: "TIMEOUT",
+				message: error.message,
+				i18nKey: CLOUD_WORKSPACE_NOT_STARTED_KEY,
+			});
+		}
 		if (error instanceof SandboxNotReadyError) {
 			throw new TRPCError({
 				code: "TIMEOUT",
@@ -228,6 +265,11 @@ export const cloudWorkspaceRouter = {
 		}
 	}),
 
+	/** The gate a workspace's ticket URL is on, so a client can know that URL before the workspace exists. */
+	gateOrigin: personProcedure.query(() => ({
+		origin: env.SANDBOX_GATE_ORIGIN,
+	})),
+
 	list: personProcedure
 		.input(
 			z.object({
@@ -258,7 +300,7 @@ export const cloudWorkspaceRouter = {
 				ctx.principal.userId,
 			);
 			return rows.map(({ workspace, createdBy }) => ({
-				...workspace,
+				...withClientStatus(ctx.client, workspace),
 				createdBy,
 				presence: NO_PRESENCE,
 				tags: tagsByWorkspaceId.get(workspace.id) ?? [],
@@ -372,6 +414,8 @@ export const cloudWorkspaceRouter = {
 		.input(
 			z.object({
 				organizationId: z.string().uuid(),
+				/** The caller's own id, so it can open the workspace before this returns. */
+				id: z.string().uuid().optional(),
 				/** Omitted when the user didn't type one; then `prompt` names it. */
 				name: z.string().min(1).max(200).optional(),
 				prompt: z.string().max(CLOUD_AGENT_PROMPT_MAX_LENGTH).optional(),
@@ -389,6 +433,8 @@ export const cloudWorkspaceRouter = {
 				mode: z.string().min(1).optional(),
 				/** The terminal id the agent launches under, so the caller can open its pane by that id. */
 				agentTerminalId: z.string().uuid().optional(),
+				/** The chat session id a chat launch takes when it is free, so the caller can open the chat by that id. */
+				agentSessionId: z.string().uuid().optional(),
 				/**
 				 * Cloud uploads to hand the agent with `prompt`. The box pulls the
 				 * bytes once it is up; the same cap `attachments.importFromCloud`
@@ -422,11 +468,23 @@ export const cloudWorkspaceRouter = {
 							.default([]),
 					})
 					.optional(),
+				/** The onboarding modal sent this create when it finished. Analytics only. */
+				fromOnboarding: z.boolean().optional(),
+				/** The code project picked on the client, not the task project. Analytics only. */
+				analyticsProjectId: z.string().min(1).max(200).optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
 			await assertMember(ctx, input.organizationId);
-			await assertCloudAccess(ctx, input.organizationId);
+			const activation = cloudActivationTracking(ctx, {
+				userId: ctx.principal.userId,
+				organizationId: input.organizationId,
+				fromOnboarding: input.fromOnboarding === true,
+				move: !!input.move,
+			});
+			await assertCloudAccess(ctx, input.organizationId).catch(
+				activation.failed,
+			);
 			if (input.move && input.agent) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
@@ -456,6 +514,7 @@ export const cloudWorkspaceRouter = {
 
 			let skippedChats: SkippedChat[] = [];
 			const row = await startCloudWorkspace({
+				id: input.id,
 				organizationId: input.organizationId,
 				userId: ctx.principal.userId,
 				environmentId: input.environmentId,
@@ -478,6 +537,7 @@ export const cloudWorkspaceRouter = {
 								mode: input.mode,
 								attachmentFileIds: input.attachmentFileIds,
 								terminalId: input.agentTerminalId,
+								sessionId: input.agentSessionId,
 							},
 						}
 					: {}),
@@ -510,6 +570,10 @@ export const cloudWorkspaceRouter = {
 							},
 						}
 					: {}),
+			}).catch(activation.failed);
+			void activation.created(row, {
+				agent: input.agent ?? null,
+				projectId: input.analyticsProjectId ?? null,
 			});
 			// Shaped like a `list` row: clients seed the list with it.
 			const creator = await db.query.users.findFirst({
@@ -517,7 +581,7 @@ export const cloudWorkspaceRouter = {
 				columns: { id: true, name: true, image: true },
 			});
 			return {
-				...row,
+				...withClientStatus(ctx.client, row),
 				createdBy: creator
 					? { userId: creator.id, name: creator.name, image: creator.image }
 					: null,
@@ -525,6 +589,16 @@ export const cloudWorkspaceRouter = {
 				tags: input.tags ?? [],
 				/** Chats of a moving workspace that could not move, and stay where they were. */
 				skippedChats,
+				// Only for a caller that opens the workspace by its own id: anyone else would print a host bearer.
+				...(input.id
+					? {
+							ticket: await mintSandboxGateAccess({
+								workspaceId: row.id,
+								userId: ctx.principal.userId,
+								port: HOST_SERVICE_PORT,
+							}),
+						}
+					: {}),
 			};
 		}),
 
@@ -553,7 +627,7 @@ export const cloudWorkspaceRouter = {
 				);
 			}
 			nudge(row.organizationId, "cloud_workspaces");
-			return renamed ?? row;
+			return withClientStatus(ctx.client, renamed ?? row);
 		}),
 
 	/**
@@ -594,7 +668,7 @@ export const cloudWorkspaceRouter = {
 			// Tags are personal, but the caller's other windows learn of the
 			// change only through the organization channel.
 			nudge(row.organizationId, "cloud_workspaces");
-			return { ...row, tags: input.tags };
+			return { ...withClientStatus(ctx.client, row), tags: input.tags };
 		}),
 
 	/**
@@ -615,28 +689,33 @@ export const cloudWorkspaceRouter = {
 		.input(
 			z.object({ id: z.string().uuid(), wake: z.boolean().default(false) }),
 		)
-		.mutation(async ({ ctx, input }) => {
-			const row = await loadReadyWorkspace(ctx, input.id);
-			const address = await addressSandbox(
-				row,
-				input.wake ? "wake" : "address",
-			);
-			const host = await mintSandboxGateAccess({
-				workspaceId: row.id,
-				userId: ctx.principal.userId,
-				port: HOST_SERVICE_PORT,
-				target: address.hostTarget,
-			});
-			return {
-				url: host.url,
-				token: host.token,
-				expiresAt: host.expiresAt,
-				running: address.running,
-				agentCredentialsChanged: address.agentCredentialsChanged,
-				// The display is served by host-service too: same address, same
-				// ticket. The sandbox's own desktop port is not published.
-				desktop: { url: host.url, token: host.token },
+		.mutation(({ ctx, input }) => {
+			const grant = async () => {
+				const row = await loadReadyWorkspace(ctx, input.id);
+				const address = await addressSandbox(
+					row,
+					input.wake ? "wake" : "address",
+					"cloudWorkspace.access",
+				);
+				const host = await mintSandboxGateAccess({
+					workspaceId: row.id,
+					userId: ctx.principal.userId,
+					port: HOST_SERVICE_PORT,
+					target: address.hostTarget,
+				});
+				return {
+					url: host.url,
+					token: host.token,
+					expiresAt: host.expiresAt,
+					running: address.running,
+					agentsToRestart: address.agentsToRestart,
+					agentCredentialsChanged: address.agentCredentialsChanged,
+					// The display is served by host-service too: same address, same
+					// ticket. The sandbox's own desktop port is not published.
+					desktop: { url: host.url, token: host.token },
+				};
 			};
+			return input.wake ? grant() : limitAddress(grant);
 		}),
 
 	/**
@@ -648,8 +727,11 @@ export const cloudWorkspaceRouter = {
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadReadyWorkspace(ctx, input.id);
-			await wakeCloudWorkspace(row, { adoptSignIns: true });
-			return { applied: true };
+			const woken = await wakeCloudWorkspace(row, {
+				adoptSignIns: true,
+				caller: "cloudWorkspace.applySignIns",
+			});
+			return { applied: woken !== null };
 		}),
 
 	/** Who forwarded which of the workspace's ports to which local port, for `superset ports`. */
@@ -679,7 +761,7 @@ export const cloudWorkspaceRouter = {
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadReadyWorkspace(ctx, input.id);
-			await addressSandbox(row, "restart");
+			await addressSandbox(row, "restart", "cloudWorkspace.restart");
 			return { restarted: true };
 		}),
 
@@ -709,11 +791,16 @@ export const cloudWorkspaceRouter = {
 				.returning();
 			nudge(row.organizationId, "cloud_workspaces");
 			const resized = updated ?? { ...row, machineSize: size.name };
-			let box = await addressSandbox(resized, "address");
-			const restarted = box.running;
+			const caller = "cloudWorkspace.setMachineSize";
+			let box = await addressSandbox(resized, "address", caller);
+			const restarted = box.running && box.vcpus !== size.vcpus;
 			if (restarted) {
-				await addressSandbox(resized, "restart");
-				box = await addressSandbox(resized, "address");
+				await addressSandbox(resized, "restart", caller);
+				box = await addressSandbox(
+					await loadReadyWorkspace(ctx, input.id),
+					"address",
+					caller,
+				);
 			}
 			return {
 				id: row.id,
@@ -731,9 +818,22 @@ export const cloudWorkspaceRouter = {
 		.input(z.object({ id: z.string().uuid() }))
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadReadyWorkspace(ctx, input.id);
-			const { running } = await addressSandbox(row, "address");
+			const { running } = await addressSandbox(
+				row,
+				"address",
+				"cloudWorkspace.sleep",
+			);
 			if (running) {
-				await stopAndSnapshot(row.providerSandboxId);
+				const stopped = await stopAndSnapshot(row.providerSandboxId, {
+					waitForSnapshot: !row.workspaceDrive,
+				});
+				await recordBoxStopped(
+					{ cloudWorkspaceId: row.id, organizationId: row.organizationId },
+					{
+						sessionId: stopped.sessionId ?? row.sandboxSessionId,
+						reason: "user",
+					},
+				);
 				await queueSettleWorkspace(row.id);
 			}
 			return { stopped: running };
@@ -748,7 +848,7 @@ export const cloudWorkspaceRouter = {
 	 */
 	/**
 	 * Asks an agent in the box to write the workspace's description; it saves it
-	 * with `superset workspaces description set`, which lands as `setDescription`.
+	 * with `paradev workspaces description set`, which lands as `setDescription`.
 	 */
 	generateDescription: personProcedure
 		.input(
@@ -759,7 +859,11 @@ export const cloudWorkspaceRouter = {
 		)
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadReadyWorkspace(ctx, input.id);
-			const address = await addressSandbox(row, "wake");
+			const address = await addressSandbox(
+				row,
+				"wake",
+				"cloudWorkspace.generateDescription",
+			);
 			const host = await mintSandboxGateAccess({
 				workspaceId: row.id,
 				userId: ctx.principal.userId,
@@ -792,6 +896,50 @@ export const cloudWorkspaceRouter = {
 				target,
 			});
 			return { url: host.url, token: host.token, expiresAt: host.expiresAt };
+		}),
+
+	/**
+	 * A ticket per workspace the caller may open, from any state but archived,
+	 * deleted or failed. No provider call and no wake: a ticket without a
+	 * target makes the gate look the address up, and wait for a box being made.
+	 */
+	tickets: personProcedure
+		.input(z.object({ ids: z.array(z.string().uuid()).min(1).max(100) }))
+		.mutation(async ({ ctx, input }) => {
+			const rows = await db.query.cloudWorkspaces.findMany({
+				where: and(
+					inArray(cloudWorkspaces.id, input.ids),
+					notInArray(cloudWorkspaces.status, ["archived", "deleted", "failed"]),
+				),
+			});
+			const openable = new Set<string>();
+			for (const organizationId of new Set(
+				rows.map((row) => row.organizationId),
+			)) {
+				if (
+					(await isMember(ctx, organizationId)) &&
+					(await cloudAccess(ctx, organizationId)).enabled
+				) {
+					openable.add(organizationId);
+				}
+			}
+			const tickets = [];
+			for (const row of rows) {
+				if (
+					!openable.has(row.organizationId) ||
+					!(await canOpenWorkspace(row, ctx.principal.userId))
+				) {
+					continue;
+				}
+				const host = await mintSandboxGateAccess({
+					workspaceId: row.id,
+					userId: ctx.principal.userId,
+					port: HOST_SERVICE_PORT,
+					target: row.sandboxUrl ?? undefined,
+				});
+				tickets.push({ id: row.id, ...host });
+			}
+			return { tickets };
 		}),
 
 	setVisibility: personProcedure
@@ -841,58 +989,11 @@ export const cloudWorkspaceRouter = {
 				return { deleted: false };
 			}
 
-			const archivedAt = new Date();
-			// From any state, provisioning included: the job checks the row
-			// before it marks it ready and tears its box down when this won.
-			// The box keeps running until the reap stops it, so an undo is instant.
-			const archived = await transitionCloudWorkspace({
-				id: row.id,
-				from: ["provisioning", "ready", "failed"],
-				to: "deleted",
-				set: { sandboxUrl: null, deletedAt: archivedAt },
-			});
-			if (archived) {
-				waitUntil(
-					failChatMovesTo(row.id, "The cloud workspace was deleted").catch(
-						(error) =>
-							console.error(
-								`[cloud-workspace] could not fail the chat moves into ${row.id}`,
-								error,
-							),
-					),
-				);
-				// A row from a retired provider has no sandbox left to keep.
-				if (row.provider === "vercel") {
-					await queueReap(
-						{ cloudWorkspaceId: row.id, archivedAt: archivedAt.toISOString() },
-						row.providerSandboxId,
-					).catch(async (error) => {
-						console.error(
-							`[cloud-workspace] could not queue the reap for ${row.id}`,
-							error,
-						);
-						await settleWorkspaceNow(row.id).catch((meterError) =>
-							console.error(
-								`[cloud-workspace] ${row.id} final meter failed`,
-								meterError,
-							),
-						);
-						await deleteSandbox(row.providerSandboxId);
-						await reapWorkspaceFiles(row.id);
-					});
-				}
-				await recordCloudWorkspaceActivity(
-					db,
-					row.id,
-					{ kind: "user", userId: ctx.principal.userId },
-					{ event: "archived" },
-				).catch((error) => {
-					console.error(
-						`[cloud-workspace] ${row.id} archive activity write failed`,
-						error,
-					);
-				});
-			}
+			await archiveCloudWorkspace(
+				row,
+				{ kind: "user", userId: ctx.principal.userId },
+				"user",
+			);
 			nudge(row.organizationId, "cloud_workspaces");
 			return { deleted: true };
 		}),
@@ -902,23 +1003,24 @@ export const cloudWorkspaceRouter = {
 		.mutation(async ({ ctx, input }) => {
 			const row = await loadVisibleWorkspace(ctx, input.id);
 			const resumable =
-				row.status === "deleted" &&
+				row.status === "archived" &&
 				row.provider === "vercel" &&
 				(await sandboxExists(row.providerSandboxId));
-			// Inside the grace period the box is still there, running for the
-			// first minute and stopped after, and wakes with its disk; after it, the row gets a fresh box from its
-			// environment and nothing on the old disk comes back.
 			const revived = await transitionCloudWorkspace(
 				resumable
 					? {
 							id: row.id,
-							from: ["deleted"],
-							to: "ready",
+							from: ["archived"],
+							to:
+								row.sandboxExpiresAt &&
+								row.sandboxExpiresAt.getTime() <= Date.now()
+									? "asleep"
+									: "awake",
 							set: { deletedAt: null },
 						}
 					: {
 							id: row.id,
-							from: ["deleted"],
+							from: ["archived"],
 							to: "provisioning",
 							set: {
 								provider: "vercel",
@@ -936,7 +1038,9 @@ export const cloudWorkspaceRouter = {
 				{ event: "unarchived" },
 			);
 			nudge(row.organizationId, "cloud_workspaces");
-			if (!resumable) await queueProvision({ cloudWorkspaceId: row.id });
+			if (!resumable) {
+				queueProvision({ cloudWorkspaceId: row.id });
+			}
 			return { unarchived: true };
 		}),
 } satisfies TRPCRouterRecord;

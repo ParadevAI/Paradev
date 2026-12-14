@@ -54,6 +54,43 @@ function build(overrides: Partial<BuildCloudSidebarWorkspacesParams> = {}) {
 }
 
 describe("buildCloudSidebarWorkspaces", () => {
+	it("carries the server's sandbox status, so only an asleep row reads asleep", () => {
+		const layout = build({
+			cloudWorkspaces: [
+				makeCloudWorkspace({ id: "asleep", status: "asleep" }),
+				makeCloudWorkspace({ id: "awake", status: "awake" }),
+				makeCloudWorkspace({ id: "older-api" }),
+				makeCloudWorkspace({ id: "provisioning", status: "provisioning" }),
+			],
+		});
+		const statusById = Object.fromEntries(
+			layout.repoProjects
+				.flatMap((project) => project.cloudWorkspaces)
+				.map((row) => [row.id, row.sandboxStatus]),
+		);
+		expect(statusById).toEqual({
+			asleep: "asleep",
+			awake: null,
+			"older-api": null,
+			provisioning: "provisioning",
+		});
+	});
+
+	it("names a workspace from its prompt until the API names it", () => {
+		const layout = build({
+			cloudWorkspaces: [
+				makeCloudWorkspace({
+					id: "new",
+					name: "Cloud workspace",
+					prompt: "Add a dark mode toggle",
+				}),
+			],
+		});
+		expect(layout.repoProjects[0]?.cloudWorkspaces[0]?.name).toBe(
+			"Add a dark mode toggle",
+		);
+	});
+
 	it("files a workspace under the project with the same GitHub repo", () => {
 		const layout = build({
 			cloudWorkspaces: [makeCloudWorkspace({ id: "ws-1" })],

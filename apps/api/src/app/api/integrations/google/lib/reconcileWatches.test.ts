@@ -56,6 +56,18 @@ describe("reconcileGmailWatch", () => {
 		expect(calls.watched).toEqual([]);
 	});
 
+	test("skips an account with no Gmail service instead of failing", async () => {
+		const { calls, deps } = harness();
+		const outcome = await reconcileGmailWatch(connection(null), {
+			...deps,
+			watch: async () => {
+				throw new Error("Mail service not enabled");
+			},
+		});
+		expect(outcome).toEqual({ status: "no_gmail_service" });
+		expect(calls.patched).toEqual([]);
+	});
+
 	test("renews inside the window and keeps the history id", async () => {
 		const { calls, deps } = harness();
 		const outcome = await reconcileGmailWatch(

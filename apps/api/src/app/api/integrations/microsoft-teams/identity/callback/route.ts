@@ -65,7 +65,13 @@ export async function GET(request: Request) {
 			? (body as { id_token?: unknown }).id_token
 			: undefined;
 	if (!response.ok || typeof idToken !== "string") {
-		console.error("[microsoft-teams/identity] token exchange failed:", body);
+		console.error("[microsoft-teams/identity] token exchange failed:", {
+			status: response.status,
+			error:
+				typeof body === "object" && body !== null && "error" in body
+					? (body as { error?: unknown }).error
+					: null,
+		});
 		return fail("identity_failed");
 	}
 

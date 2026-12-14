@@ -1,0 +1,137 @@
+---
+title: "Cloud Workspaces That Keep Coding Agents Running After You Close Your Laptop (2026)"
+description: "Cloud workspaces that keep Claude Code and Codex working with your laptop closed: Paradev, Claude Code cloud, and Codex Cloud compared."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "roundup"
+competitors:
+  - claude-code
+  - codex
+  - cursor
+keywords:
+  - keep coding agents running after closing laptop
+  - cloud workspaces for coding agents
+  - run claude code in the cloud
+  - run codex in the cloud
+  - claude code and codex cloud workspace
+  - coding agents laptop closed
+  - cloud coding agents own subscription
+  - cloud dev environment for coding agents
+---
+
+To keep coding agents working after you close your laptop, run them in a cloud workspace: a machine in the cloud that holds the repository and the agent process. [Paradev](https://paradev.com) cloud workspaces do this for Claude Code and Codex in one app. Each workspace runs in its own cloud sandbox, the agents use your own sign-ins, and you open the workspace from desktop, iPhone, iPad, or Android. The main alternatives are Claude Code cloud sessions, Codex Cloud, and Cursor Cloud Agents. Each of those runs one vendor's agent.
+
+This guide compares the four on the two things the question asks: does the agent keep working when the laptop is closed, and can you still use Claude Code and Codex. It is published by Paradev. Details about other tools come from their own docs, read on December 7, 2026.
+
+---
+
+## Which tools run coding agents in cloud workspaces so they keep working after I close my laptop?
+
+Paradev cloud workspaces, Claude Code cloud sessions, Codex Cloud, and Cursor Cloud Agents all run the agent on a cloud machine, so closing your laptop does not stop the work. They differ in which agent runs there and what the run counts against.
+
+| | **Paradev cloud workspaces** | **Claude Code cloud sessions** | **Codex Cloud** | **Cursor Cloud Agents** |
+| --- | --- | --- | --- | --- |
+| **Keeps working with the laptop closed** | Yes | Yes | Yes | Yes |
+| **Agent** | The agents you sign in to, such as Claude Code and Codex | Claude Code | Codex | Cursor's agent, on a set of models Cursor picks |
+| **Uses your subscription** | Your own agent sign-ins, from **Settings → Agents** | Your Claude plan's usage limits | Your normal Codex usage limits | Billed at the selected model's rate |
+| **Runs on** | A cloud sandbox per workspace | An Anthropic-managed VM by default | OpenAI-managed computers | Isolated VMs in the cloud |
+| **Plan** | Paradev Team or Ultra | Pro, Max, Ultra, and Team, and some Enterprise seats | Eligible Plus, Pro, Business, Enterprise, Healthcare, and Education accounts | Premium and higher, Teams, Enterprise, or a legacy paid plan |
+| **Open it from** | Desktop, iPhone, iPad, Android | Browser, Claude mobile and desktop apps, terminal | Web, desktop app, mobile, Codex CLI, Slack | Web, desktop, iOS app, Slack, GitHub, Linear, API |
+
+Sources: Paradev's [cloud workspaces docs](https://docs.paradev.com/cloud-workspaces), Anthropic's [Claude Code cloud docs](https://code.claude.com/docs/en/claude-code-on-the-web), OpenAI's [Codex Cloud docs](https://learn.chatgpt.com/docs/cloud) and [plan article](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan), and Cursor's [Cloud Agents docs](https://docs.grok.com/build/agents-window/cloud-agent).
+
+## Why does an agent stop when I close my laptop?
+
+A coding agent is a process on a machine. When that machine sleeps, the process pauses, and it continues when the machine wakes. Paradev's own docs say the same about agents on your computer: they pause while the computer sleeps, like any other process.
+
+So the fix is the same in every tool. Put the agent, the repository, and the terminal on a machine that stays awake, and use the laptop only to prompt and review. A cloud workspace is that machine, run for you. If you would rather own the machine, see [how to run coding agents on a remote machine](/compare/run-coding-agents-on-remote-machine) or [on a server in your own cloud account](/compare/run-coding-agents-in-your-own-cloud-account).
+
+## Can I use my own Claude Code and Codex subscriptions in a cloud workspace?
+
+Yes, in Paradev. You sign in to your agents once under **Settings → Agents**, and cloud workspaces use that sign-in. Every agent in Paradev runs on your own subscription or API key.
+
+How the credential reaches the sandbox matters:
+
+- **No API key or token is copied into the sandbox.** Agents and `gh` see a placeholder, and Paradev adds the real credential to outgoing requests.
+- **Cloud workspaces ignore key variables.** A cloud workspace ignores `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY`, `GH_TOKEN`, and `GITHUB_TOKEN` if you set them on the environment. Agents use your sign-in, and GitHub access comes from your connected GitHub account.
+
+The vendor clouds also use your subscription, each for its own agent. A Claude Code cloud session counts toward your Claude plan's usage limits, with no separate charge for the cloud VM. Codex Cloud usage counts toward your normal Codex usage limits, and standard cloud environments carry no separate VM charge at launch. If you use only one of the two agents, its vendor's cloud may be all you need. If you use both, you run two clouds with two environment setups, or one Paradev environment that both agents share.
+
+## How do I start a Paradev cloud workspace?
+
+You need three things first: the Team or Ultra plan, GitHub connected in **Integrations** with the Paradev GitHub App given access to each repository, and your agents signed in under **Settings → Agents**.
+
+1. **Create an environment.** Open **Settings → Environments** and click **New environment**. An environment holds one to 20 GitHub repositories, the variables to set, and the region. You set it up once and start as many workspaces from it as you need.
+2. **Start a workspace.** Press **⌘N**, pick **Cloud** in the device picker, then pick the project, the base branch, the environment, and the machine size. Paradev creates a new working branch from the base branch.
+3. **Write your prompt and start.** You can close the laptop now.
+
+From the CLI, the same thing is one command:
+
+```bash
+paradev workspaces create --machine-size large \
+  --agent claude --prompt "Fix the login redirect"
+```
+
+Machine sizes are Small (2 vCPU, 4 GB), Medium (4 vCPU, 8 GB, the default), and Large (8 vCPU, 16 GB), each with a 64 GB disk. Two larger sizes are available on request. The docs give a rule of thumb: if the project runs well on an 8 GB laptop, use Medium.
+
+To skip setup on later workspaces, set one workspace up fully, then right-click it in the sidebar and choose **Save as environment**. New workspaces from that environment start from the snapshot.
+
+## What happens to a cloud workspace when nobody is watching?
+
+A Paradev cloud workspace stops after about an hour with no one viewing it and no agent working. Both conditions must hold, so a workspace where an agent is still working does not idle out. Paradev keeps its files for 30 days, and opening it again resumes it.
+
+- **Sleep on purpose.** `paradev workspaces sleep <id>` stops a workspace now. An agent can run it as its last step.
+- **Usage.** Paradev meters cloud usage in GB-hours: the machine's memory multiplied by the time it runs. A stopped or sleeping workspace uses no GB-hours.
+- **The limit.** A running workspace that reaches your organization's cloud usage limit stops about 10 minutes later. **Settings → Billing** shows the GB-hours used this period.
+
+Other clouds have their own rules. Anthropic's docs say a Claude Code cloud session stops after a period of inactivity and its VM is reclaimed. You can still answer a question the session asked, up to environment expiry. Check each vendor's docs for the current limits.
+
+## When is a vendor's own cloud the better fit?
+
+Each vendor's cloud ships inside that vendor's own apps, and for a single agent it needs no second product.
+
+- **Claude Code cloud sessions.** Start one from claude.ai/code, the Claude mobile app, the desktop app, or the terminal with `claude --cloud`. `claude --teleport` pulls a cloud session into your terminal. Cloning in Anthropic-hosted environments and pull request creation require GitHub, and `claude --cloud` needs a claude.ai account sign-in.
+- **Codex Cloud.** Tasks can keep working while your computer is asleep. A task can use any repository available through your connected GitHub or GitLab account. Free and Go plans do not include it.
+- **Cursor Cloud Agents.** They do not need your local machine to be online, and teammates can steer the same agent from Slack, Linear, or GitHub. Free and Plus plans do not include them.
+
+Paradev's side of the tradeoff is plain. Cloud workspaces need the Team or Ultra plan and clone through GitHub. In return, one environment serves more than one agent, and the workspace sits in the same app as the workspaces on your laptop and your own hosts.
+
+## Which option should I pick?
+
+- **You use both Claude Code and Codex and want one place for them:** Paradev cloud workspaces.
+- **You use only Claude Code:** Claude Code cloud sessions. The Pro, Max, Ultra, and Team plans include them.
+- **You use only Codex on an eligible ChatGPT plan:** Codex Cloud.
+- **Your team already works in Cursor:** Cursor Cloud Agents.
+- **Your repositories must stay in your own cloud account:** not a vendor cloud. Use [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) or another self-hosted option. See [run coding agents in your own cloud account](/compare/run-coding-agents-in-your-own-cloud-account).
+
+For the wider choice between laptops, a shared host, and a cloud, see [where to run coding agents](/compare/where-to-run-coding-agents).
+
+## Frequently Asked Questions
+
+### Do coding agents keep running when I close my laptop?
+
+Not if they run on the laptop. They pause while it sleeps and continue when it wakes. Agents in a cloud workspace keep working, because the process runs on a cloud machine and not on your laptop.
+
+### Can one cloud workspace tool run both Claude Code and Codex?
+
+Yes. Paradev cloud workspaces use the agent sign-ins you set up under **Settings → Agents**, so Claude Code and Codex both run there. Claude Code cloud sessions run Claude Code, and Codex Cloud runs Codex.
+
+### Do I need an API key to run Claude Code or Codex in a Paradev cloud workspace?
+
+No. Cloud workspaces use your agent sign-in and ignore `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` set on the environment. No key or token is copied into the sandbox.
+
+### Which Paradev plan includes cloud workspaces?
+
+Team and Ultra. Usage counts against your organization's cloud usage limit, metered in GB-hours. See [pricing](/pricing).
+
+### Can I check on a cloud agent from my phone?
+
+Yes. You can open a Paradev cloud workspace from iPhone, iPad, or Android without connecting your own computer. The iPhone and iPad app needs iOS 26 or iPadOS 26 or later. See [Paradev for mobile](/mobile).
+
+### What happens to my files when a cloud workspace stops?
+
+After an idle stop, Paradev keeps the files for 30 days, and opening the workspace resumes it. An archived workspace can be unarchived within 7 days with its disk. After that, the sandbox is deleted.
+
+### Can I run the agents on my own server instead of a vendor's cloud?
+
+Yes. Paradev's Bring Your Own Cloud runs the host on a Linux server in your own cloud account, and it needs a paid plan. See [run coding agents in your own cloud account](/compare/run-coding-agents-in-your-own-cloud-account).

@@ -160,4 +160,89 @@ describe("createRelaySocket", () => {
 		expect(tokensSeen[0]).toBe("psk-1");
 		server.stop(true);
 	});
+
+	it("dials a reconnect() that lands while the stopped check is in flight", async () => {
+		let status = 410;
+		const { server, opened, port } = makeServer(() => status);
+		const answer = Promise.withResolvers<boolean>();
+		let asked = 0;
+		let stopped = 0;
+		socket = createRelaySocket({
+			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
+			getToken: () => "tok",
+			isStopped: () => {
+				asked++;
+				return answer.promise;
+			},
+			onStopped: () => stopped++,
+		});
+		await waitFor(() => asked === 1);
+		status = 200;
+		socket.reconnect();
+		answer.resolve(true);
+		await waitFor(() => opened.count === 1);
+		expect(stopped).toBe(0);
+		server.stop(true);
+	});
+});
+
+describe("createRelaySocket host offline cadence", () => {
+	it("waits hostOfflineRetryMs before re-probing a host that was never reached", async () => {
+		const { server, probes, port } = makeServer(() => 503);
+		socket = createRelaySocket({
+			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
+			getToken: () => "tok",
+			hostOfflineRetryMs: 60_000,
+			minReconnectionDelay: 10,
+			maxReconnectionDelay: 20,
+		});
+		await waitFor(() => probes.count === 1);
+		await Bun.sleep(300);
+		expect(probes.count).toBe(1);
+		server.stop(true);
+	});
+
+	it("reconnects on the normal backoff when a host that was just open drops and returns", async () => {
+		let status = 200;
+		const { server, opened, probes, sockets, port } = makeServer(() => status);
+		socket = createRelaySocket({
+			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
+			getToken: () => "tok",
+			hostOfflineRetryMs: 60_000,
+			minReconnectionDelay: 10,
+			maxReconnectionDelay: 20,
+		});
+		await waitFor(() => opened.count === 1);
+		status = 503;
+		for (const ws of sockets) ws.close();
+		await waitFor(() => probes.count >= 1);
+		status = 200;
+		await waitFor(() => opened.count === 2, 1_000);
+		server.stop(true);
+	});
+
+	it("falls back to hostOfflineRetryMs once a dropped host stays away past the grace", async () => {
+		let status = 200;
+		let clock = 0;
+		const { server, opened, probes, sockets, port } = makeServer(() => status);
+		socket = createRelaySocket({
+			buildUrl: () => `ws://localhost:${port}${HOST_PATH}`,
+			getToken: () => "tok",
+			hostOfflineRetryMs: 60_000,
+			recentlyOpenGraceMs: 1_000,
+			now: () => clock,
+			minReconnectionDelay: 10,
+			maxReconnectionDelay: 20,
+		});
+		await waitFor(() => opened.count === 1);
+		status = 503;
+		for (const ws of sockets) ws.close();
+		await waitFor(() => probes.count >= 3);
+		clock = 1_000;
+		await Bun.sleep(100);
+		const settled = probes.count;
+		await Bun.sleep(200);
+		expect(probes.count).toBe(settled);
+		server.stop(true);
+	});
 });

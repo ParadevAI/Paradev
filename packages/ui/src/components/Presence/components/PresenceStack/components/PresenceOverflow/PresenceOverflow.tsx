@@ -28,13 +28,17 @@ export function PresenceOverflow({
 			<PopoverTrigger asChild>
 				<button
 					type="button"
-					aria-label={ariaLabel}
 					className="text-[10px] tabular-nums text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:text-foreground focus-visible:underline focus-visible:outline-none"
 				>
 					{label}
+					<span className="sr-only"> {ariaLabel}</span>
 				</button>
 			</PopoverTrigger>
-			<PopoverContent align="end" className="w-60 p-1">
+			<PopoverContent
+				align="end"
+				className="w-60 p-1"
+				aria-label={t({ message: "People" })}
+			>
 				{people.map((person) => {
 					const active = person.active;
 					const lastSeen = formatCompactRelativeTime(
@@ -58,6 +62,7 @@ export function PresenceOverflow({
 									},
 								]}
 								size={20}
+								decorative
 							/>
 							<span className="min-w-0 flex-1 truncate">{person.name}</span>
 							<span className="shrink-0 text-[11px] text-muted-foreground">

@@ -1,0 +1,143 @@
+---
+title: "Start Coding Agents From GitHub Labels and Failed Checks"
+description: "Start a coding agent when a GitHub issue gets a label or a check fails: Paradev automations, GitHub Actions, and Copilot compared."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - github-copilot
+  - github-actions
+keywords:
+  - start coding agent when github issue is labeled
+  - coding agent on failed pull request check
+  - github event trigger coding agent
+  - claude code github actions issue labeled
+  - codex github action workflow_run
+  - copilot cloud agent assign issue
+  - fix failing ci with coding agent
+  - github label starts claude code
+  - workflow_run completed coding agent
+---
+
+Several tools start a coding agent from a GitHub event with no person at a keyboard. [Paradev](https://paradev.com) does it with an [Automation](https://docs.paradev.com/automations) (Pro). Its GitHub triggers include **Label change**, **Checks completed**, and **Workflow run completed**, and a webhook trigger takes any other event. Each run starts Claude Code, Codex, or another agent you have set up, in a workspace on a machine you choose or in a cloud workspace.
+
+The other routes run inside GitHub. Claude Code GitHub Actions and the Codex GitHub Action run an agent on a GitHub Actions runner for any workflow event, such as `issues` with the `labeled` type or `workflow_run`. GitHub Copilot cloud agent starts when you assign an issue to Copilot, and its automations start it on repository events.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## Which tools start a coding agent automatically when a GitHub issue is labeled or a pull request check fails?
+
+Five routes do it: a Paradev automation, Claude Code GitHub Actions, the Codex GitHub Action, GitHub Copilot cloud agent, and a GitHub Actions workflow you write yourself. They differ in which agent runs and where.
+
+| Route | Starts on | Agent | Runs on | Where the result lands |
+| --- | --- | --- | --- | --- |
+| Paradev GitHub trigger (Pro) | Pull request events, label change, checks completed, workflow run completed, and more | Claude, Codex, Amp, or any agent set up under **Settings → Agents** | The device you pick, or a cloud workspace | A workspace you can open, plus a pull request if the prompt asks for one |
+| Paradev webhook trigger (Pro) | Any POST, for example from a workflow on `issues` with the `labeled` type | Same | Same | Same |
+| Claude Code GitHub Actions | Any GitHub event, when the workflow passes a `prompt` | Claude Code | GitHub-hosted runners | The workflow run log by default; a comment when the prompt directs it and Claude has a tool that can post |
+| Codex GitHub Action | Any workflow event; OpenAI's example uses `pull_request` | Codex, through `codex exec` | The runner your job names | The action's output, which a later job can post or apply |
+| GitHub Copilot cloud agent | Assigning an issue to Copilot, or an automation on issue and pull request events | Copilot | GitHub's cloud | A pull request with a review request to you |
+| Plain GitHub Actions workflow | `issues` with `types: [labeled]`, or `workflow_run` with `types: [completed]` | Whatever your step runs | Your runner | Whatever your step does |
+
+## How do I start an agent in Paradev when a pull request check fails?
+
+Create an automation with a GitHub **Checks completed** or **Workflow run completed** trigger on the repository, and write a prompt that checks out the pull request, fixes the failure, and pushes. A run checks out the pull request's branch for pull request events. A check or workflow run event starts on a fresh branch, so the prompt checks out the pull request with `gh pr checkout`.
+
+1. Connect GitHub under **Integrations**. Automations need a Pro or Enterprise subscription on the organization.
+2. Go to **Automations → New automation**. Pick the project linked to the repository, a device that stays online, and an agent.
+3. Under **Triggers**, click **Add Trigger**, choose GitHub, and pick **Workflow run completed… → Failure** so only failed runs start the agent. **Checks completed** fires on every result, so the prompt below stops when everything passed. Set the repository, which is required. Narrow it by branch if you want. Press **Save**.
+4. Write a prompt that stops when it should:
+
+```text
+A check or workflow run finished; the event above has the details.
+If everything passed, stop.
+Otherwise find the pull request for the run's branch and check it out
+with `gh pr checkout <number>`. Read the failing check logs with `gh`,
+fix the failures, and push to the pull request's branch. Do not
+force-push and do not merge. If no pull request matches, stop.
+If the failure is in infrastructure, not code, write what you found to
+CI-NOTES.md and stop.
+```
+
+The event's provider, type, title, URL, and actor come before your prompt, plus the event payload, capped at 24,000 characters. The run appears under **Run History**, and you open its workspace from the run row. The Workspaces board then shows it in one of its columns: Idle, Working, Needs attention, Finished · unread, In review, or Merged.
+
+For pull request labels, pick **Label change** in step 3 and set the label filter to a label such as `agent-fix`.
+
+Limits the docs state:
+
+- **Forks.** GitHub triggers skip pull request events from forks, and a run never checks out a fork's branch. Checks and workflow runs from fork pull requests still fire.
+- **Offline device.** If the target device is offline, the run is recorded as missed and is not retried.
+- **Loops.** An agent's own activity can match its trigger. Use the trigger's people filter.
+- **Outcome.** A successful run means its workspace was created. Open the workspace to see what the agent did.
+
+## How do I start a Paradev run when a GitHub issue gets a label?
+
+Send the event to a Paradev webhook trigger from a short GitHub Actions workflow. Paradev's webhook recipe describes this pattern for CI jobs.
+
+1. In the automation, add a **Webhook triggered** trigger and press **Save**. Click **Generate token**, then **Copy URL with token** or **Copy auth header**. The token starts with `sset_wh_` and is shown once.
+2. Store the token as a repository secret.
+3. Add a workflow. This excerpt leaves out the `env:` block that maps the secret to `SUPERSET_WEBHOOK_TOKEN`; see GitHub's guide to [using secrets in GitHub Actions](https://docs.github.com/en/actions/security-guides/using-secrets-in-github-actions) for that line.
+
+```yaml
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  start-agent:
+    if: github.event.label.name == 'agent-fix'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start a Paradev run
+        run: |
+          curl --fail --max-time 30 -X POST \
+            "https://api.paradev.com/api/automations/webhook/<automationId>" \
+            -H "Authorization: Bearer $SUPERSET_WEBHOOK_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d @"$GITHUB_EVENT_PATH"
+```
+
+`GITHUB_EVENT_PATH` is the file on the runner that holds the full event payload, so the agent receives the issue as the JSON body. The body must be a JSON object or array of at most 1 MiB. Webhook triggers have no filters and no de-duplication, so the `if:` line keeps other labels from starting runs. The [webhook recipe](https://docs.paradev.com/recipes/webhook-runs) has the response codes.
+
+For issues in Linear or Sentry, see [running Claude Code on Linear issues](/compare/run-claude-code-on-linear-issues) and [fixing Sentry issues with coding agents](/compare/fix-sentry-issues-with-coding-agents).
+
+## Which GitHub-side tools start an agent from an event?
+
+Claude Code GitHub Actions, the Codex GitHub Action, and GitHub Copilot cloud agent each start from a GitHub event, without a second service.
+
+- **Claude Code GitHub Actions.** Per [Anthropic's docs](https://code.claude.com/docs/en/github-actions), when a workflow gives `anthropics/claude-code-action@v1` a `prompt` input, Claude runs in automation mode without waiting for an `@claude` mention, on any GitHub event. For a plain-text prompt, Claude has no shell or GitHub API access until you grant tools with `--allowedTools` in `claude_args`. The action rejects a bot actor unless you list it in `allowed_bots`. Runs use GitHub Actions minutes plus API tokens or your Claude subscription. Setup is `/install-github-app` in Claude Code.
+- **Codex GitHub Action.** Per [OpenAI's docs](https://learn.chatgpt.com/docs/github-action), `openai/codex-action@v1` runs `codex exec` under the permissions you specify. It needs an OpenAI key stored as a GitHub secret and a `prompt` or `prompt-file`. The example triggers on `pull_request`; you choose the `on:` block. OpenAI's [GitHub integration page](https://learn.chatgpt.com/docs/third-party/github) covers `@codex review` and automatic reviews, and does not describe label or check triggers.
+- **GitHub Copilot cloud agent.** Per [GitHub's docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/use-cloud-agent-on-github), you open an issue, click **Assignees**, and select **Copilot**. Copilot works on the task, raises a pull request, and requests a review from you. Its [automations](https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-automations) run it on a schedule, through the API, or on events that include an issue being created and a pull request being opened or synchronized. Per the [setup page](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/cloud-agent/create-automations), automations are on the Copilot Pro, Pro+, Max, Business, and Enterprise plans and are not available in public repositories.
+
+## What does a plain GitHub Actions trigger look like?
+
+Use `issues` with the `labeled` type for labels, as in the excerpt above, and `workflow_run` with `types: [completed]` for a failed pipeline. Per GitHub's [events reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), a `workflow_run` workflow is triggered regardless of the conclusion of the previous workflow, so add a job-level `if:` on `github.event.workflow_run.conclusion` to run only on failure. The event only triggers a run if the workflow file exists on the default branch. The job's steps then run Claude Code, Codex, or the `curl` call above.
+
+Keep merge rights with people on every route. An issue body and a CI log are text other people can write, so treat them as untrusted input to the agent.
+
+Related guides: [Claude Code and Codex on GitHub pull requests](/compare/claude-code-codex-github-pull-requests), [sending review comments back to an agent](/compare/send-pr-review-comments-to-coding-agent), [scheduled coding agents](/compare/scheduled-coding-agents), and [starting agents from Slack](/compare/start-coding-agents-from-slack).
+
+## Frequently Asked Questions
+
+### Can a GitHub label start Claude Code?
+
+Yes. In Paradev, a GitHub **Label change** trigger or a webhook call from a workflow on `issues` with the `labeled` type starts Claude Code in a workspace. With Claude Code GitHub Actions, a workflow on the same event with a `prompt` input runs Claude on a GitHub runner.
+
+### Can a coding agent fix a failing check without anyone asking?
+
+Yes. A Paradev automation with a **Checks completed** or **Workflow run completed** trigger starts the agent when the event arrives. On GitHub, a `workflow_run` workflow can run Claude Code or Codex after another workflow finishes.
+
+### Does the Paradev run check out the pull request branch?
+
+Yes, for pull request events in a project linked to that repository. If the device cannot fetch the pull request, the run starts on a fresh branch. Check and workflow run events also start on a fresh branch, so put `gh pr checkout` in the prompt.
+
+### Which Paradev plan do I need?
+
+Automations are a Pro feature. Creating, running, and resuming one needs a Pro or Enterprise subscription on the organization. Cloud workspaces come with the Team and Ultra plans. See [pricing](/pricing).
+
+### Does GitHub Copilot cloud agent start on a label?
+
+GitHub's automation docs list issue created, pull request opened, pull request synchronized, issue status change, a schedule, and the API. They do not list a label event. Assigning the issue to Copilot starts it directly.

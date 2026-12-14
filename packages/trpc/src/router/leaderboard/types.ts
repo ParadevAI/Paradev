@@ -131,3 +131,21 @@ export interface ParticipantProfile {
 		awardedOn: string;
 	}>;
 }
+
+export interface ModelTrendSeries {
+	model: string;
+	/**
+	 * Share of the week, 0 to 1. Null when the week is too small to show. A model
+	 * below the developer floor that week is 0 in the token series (its tokens
+	 * count as other) and null in the developer series.
+	 */
+	values: Array<number | null>;
+}
+
+export interface ModelTrends {
+	/** Monday of each complete week, oldest first. */
+	weeks: string[];
+	minDevelopers: number;
+	tokens: { series: ModelTrendSeries[]; other: Array<number | null> };
+	developers: { series: ModelTrendSeries[] };
+}

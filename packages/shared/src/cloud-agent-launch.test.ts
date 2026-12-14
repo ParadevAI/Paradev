@@ -10,7 +10,7 @@ import {
 	supportsCloudAgentChat,
 } from "./cloud-agent-launch";
 import { HOST_AGENT_PRESETS } from "./host-agent-presets";
-import { sandboxIdentitySchema } from "./sandbox-contract";
+import { sandboxIdentitySchema } from "./sandbox/contract";
 
 const fileId = "0b8f3c1e-5a2d-4f6b-9c7e-1d2e3f4a5b6c";
 
@@ -19,6 +19,7 @@ describe("cloud agent launch", () => {
 		["claude", true],
 		["pdev", true],
 		["codex", true],
+		["agy", true],
 		["opencode", false],
 		[undefined, false],
 	] as const)("chat support for %s is %s", (agent, supported) => {
@@ -123,6 +124,16 @@ describe("cloud agent launch", () => {
 		expect((await describeCloudAgentLaunch(launch))?.terminalId).toBe(
 			terminalId,
 		);
+	});
+
+	it("reaches the box with the chosen chat session id", () => {
+		const sessionId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+		const env = cloudAgentLaunchToEnv({
+			agent: "claude",
+			prompt: "go",
+			sessionId,
+		});
+		expect(readCloudAgentLaunch(env)?.sessionId).toBe(sessionId);
 	});
 
 	it("carries an automation run id and drops one that is not a uuid", () => {

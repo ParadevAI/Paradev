@@ -3,11 +3,13 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { trpcServer } from "@hono/trpc-server";
 import { Octokit } from "@octokit/rest";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
+import { TELEMETRY_HEADER } from "@superset/shared/constants";
 import {
+	SUPERSET_LAUNCH_SOURCE_HEADER,
 	SUPERSET_RELAYED_HEADER,
 	SUPERSET_USER_ID_HEADER,
 } from "@superset/shared/host-routing";
-import { SANDBOX_PORTS } from "@superset/shared/sandbox-contract";
+import { SANDBOX_PORTS } from "@superset/shared/sandbox/contract";
 
 /** One frame of a 1920x1200 display is ~9 MB; this is a stalled reader, not a burst. */
 const MAX_DISPLAY_BUFFER_BYTES = 32 * 1024 * 1024;
@@ -17,12 +19,12 @@ import { TRPCError } from "@trpc/server";
 import type { MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
+import { parseLaunchSource, withLaunchSource } from "./agent-launch-analytics";
 import { createApiClient } from "./api";
 import { createChatSync, syncWhenEnabled } from "./chat-sync";
 import {
 	createChatAgentBridge,
 	createChatV3Mount,
-	promptChatSession,
 	registerChatV3Routes,
 } from "./chat-v3";
 import { createDb, type HostDb } from "./db";
@@ -55,13 +57,12 @@ import {
 import {
 	isAgentTerminalAlive,
 	registerWorkspaceTerminalRoute,
-	sendAgentMessage,
 } from "./terminal/terminal";
 import {
 	SqliteTerminalAgentBindingPersistence,
 	TerminalAgentStore,
 } from "./terminal-agents";
-import { matchesAgentBinding } from "./terminal-agents/matches-agent-binding";
+import { sendToAgent } from "./terminal-agents/send-to-agent";
 import { appRouter } from "./trpc/router";
 import {
 	ATTACHMENT_SWEEP_INTERVAL_MS,
@@ -112,6 +113,8 @@ export interface CreateAppOptions {
 		hostAuth: HostAuthProvider;
 		credentials: GitCredentialProvider;
 	};
+	/** The CLI or an automation called; the desktop sends no launch source. */
+	onClientRequest?: () => void;
 	/**
 	 * Test-harness override hooks. Production never sets these — `createApp`
 	 * builds each subsystem itself when omitted. `db` is overridden so tests
@@ -144,6 +147,7 @@ export interface CreateAppResult {
 	>;
 	onPullRequestLinked: (listener: () => void) => () => void;
 	terminalAgentStore: TerminalAgentStore;
+	agentJobs: AgentJobRunner;
 	dispose: () => Promise<void>;
 }
 
@@ -232,9 +236,17 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				"trpc-accept",
 				"x-superset-client-machine-id",
 				SUPERSET_USER_ID_HEADER,
+				TELEMETRY_HEADER,
 			],
 		}),
 	);
+	app.use("*", (c, next) => {
+		const source = parseLaunchSource(
+			c.req.header(SUPERSET_LAUNCH_SOURCE_HEADER),
+		);
+		if (source) options.onClientRequest?.();
+		return withLaunchSource(source, next);
+	});
 
 	const eventBus = new EventBus({ db, filesystem, gitWatcher });
 	eventBus.start();
@@ -277,22 +289,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 			text,
 			signal,
 		}) => {
-			const chat = terminalAgentStore.getChat(terminalId);
-			const chatSessionId = chat?.chatSessionId;
-			if (chatSessionId) {
-				if (!matchesAgentBinding(chat, expectedAgent)) {
-					throw new Error("The chat's agent changed before delivery");
-				}
-				await promptChatSession({
-					runtime: chatV3.runtime(),
-					chatSessionId,
-					text,
-					acquireDelivery,
-					signal,
-				});
-				return;
-			}
-			const result = await sendAgentMessage({
+			const result = await sendToAgent({
 				terminalId,
 				workspaceId,
 				text,
@@ -301,6 +298,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 				acquireDelivery,
 				signal,
 				terminalAgentStore,
+				chatRuntime: () => chatV3.runtime(),
 				db,
 				eventBus,
 			});
@@ -319,15 +317,10 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		},
 		isAgentBusy: (terminalId) =>
 			agentIsBusy(
-				(
-					terminalAgentStore.getChat(terminalId) ??
-					terminalAgentStore.get(terminalId)
-				)?.lastEventType,
+				terminalAgentStore.getChatOrTerminalAgent(terminalId)?.lastEventType,
 			),
 		getAgent: (terminalId) => {
-			const binding =
-				terminalAgentStore.getChat(terminalId) ??
-				terminalAgentStore.get(terminalId);
+			const binding = terminalAgentStore.getChatOrTerminalAgent(terminalId);
 			return binding?.endedAt === undefined ? binding : undefined;
 		},
 	});
@@ -335,7 +328,6 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 
 	const agentJobs = new AgentJobRunner({
 		rootDir: join(resolveAppHomeDir(), "agent-jobs"),
-		onActivity: (workspaceId) => terminalAgentStore.noteActivity(workspaceId),
 	});
 
 	const chatSync = createChatSync({
@@ -357,7 +349,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		},
 	};
 
-	// Chat v3 runtime (plans/chat-v3-pane-mount.md). Registered unconditionally:
+	// Chat v3 runtime. Registered unconditionally:
 	// the routes sit behind the same auth as every other host route, and the
 	// runtime is built on first request, so chat.db is never created on a host
 	// nobody chats with. Exposure is a client concern — the renderer gates the
@@ -601,6 +593,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 					clientMachineId:
 						c.req.header("x-superset-client-machine-id") ?? undefined,
 					userId: c.req.header(SUPERSET_USER_ID_HEADER)?.trim() || undefined,
+					telemetryOff: c.req.header(TELEMETRY_HEADER) === "off",
 					browserBridge: config.browserBridge,
 					apiAuth: providers.auth,
 					isLocalCaller: c.req.header(SUPERSET_RELAYED_HEADER) === undefined,
@@ -741,6 +734,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		onPullRequestLinked: (listener) =>
 			pullRequestRuntime.onPullRequestLinked(listener),
 		terminalAgentStore,
+		agentJobs,
 		dispose,
 	};
 }

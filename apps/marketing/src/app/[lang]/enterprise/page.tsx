@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._({
 			...msg({
 				message:
-					"Bring {companyName} to your team. Get in touch to learn more about enterprise plans and deployment options.",
+					"Bring {companyName} to your team, with a SOC 2 Type II report and a DPA. Get in touch to learn about enterprise plans, pricing, and deployment options.",
 			}),
 			values: { companyName: BRAND.NAME },
 		}),

@@ -24,8 +24,8 @@ Then call `mcp__superset__projects_list` with that `hostId` and select the proje
 ### 1. Create the task
 
 - Parse the arguments to extract the task description and optional priority
-- Generate a clear, concise task title from the description (imperative form, under 80 chars)
-- If the user provided more detail beyond a short title, include it as a markdown description on the task
+- Generate a short task title from the description (imperative form, about 4-5 words)
+- Put any detail beyond the short title in a markdown description on the task
 - Create the task using `mcp__superset__tasks_create` with:
   - `title`: The generated title
   - `description`: Expanded detail if provided, otherwise omit

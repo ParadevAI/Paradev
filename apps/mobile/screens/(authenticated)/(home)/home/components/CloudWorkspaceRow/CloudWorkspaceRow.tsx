@@ -1,48 +1,68 @@
 import { useLingui } from "@lingui/react/macro";
+import { isArchivedCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Pressable, View } from "react-native";
-import { Button } from "@/components/ui/button";
-import { Icon } from "@/components/ui/icon";
-import { Text } from "@/components/ui/text";
+import { RowLink } from "@/components/RowLink";
 import type { CloudWorkspaceRow as CloudWorkspaceRowData } from "@/hooks/useCloudWorkspaces";
 import type { HostWorkspacesCacheOps } from "@/hooks/useHostWorkspaces";
-import { cn } from "@/lib/utils";
-import { ProjectAvatar } from "@/screens/(authenticated)/(home)/filter/components/ProjectAvatar";
 import { UserAvatar } from "@/screens/(authenticated)/settings/components/UserAvatar";
+import {
+	savedTab,
+	useLastSessionTabStore,
+} from "@/screens/(authenticated)/stores/lastSessionTabStore";
 import { useUnreadWorkspacesStore } from "@/screens/(authenticated)/stores/unreadWorkspacesStore";
+import { newestPageQuery } from "@/screens/(authenticated)/workspace/[id]/hooks/useStoredChatSnapshot";
+import { storedChatsQuery } from "@/screens/(authenticated)/workspace/[id]/hooks/useStoredChats";
+import { noteChatOpen } from "@/screens/(authenticated)/workspace/[id]/utils/chatOpenStart";
 import {
 	PULL_REQUEST_STATUS,
 	pullRequestStatus,
 } from "@/screens/(authenticated)/workspace/[id]/utils/pullRequest";
+import { useAttentionLabel } from "../../hooks/useAttentionLabel";
 import type { CloudPullRequest } from "../../hooks/useCloudPullRequests";
+import { cloudRepoIconUrl, repoShortName } from "../../utils/buildCloudSection";
+import { cloudRowAttention, isCloudRowUnread } from "../../utils/rowAttention";
+import { WorkspaceRowFrame } from "../WorkspaceRowFrame";
+import { WorkspaceStatus } from "../WorkspaceStatus";
 import { ArchivedCloudRowMenu } from "./components/ArchivedCloudRowMenu";
+import {
+	CloudStateGlyph,
+	cloudGlyphState,
+	useCloudGlyphLabel,
+} from "./components/CloudStateGlyph";
 import { CloudWorkspaceRowMenu } from "./components/CloudWorkspaceRowMenu";
-import { CloudWorkspaceStatus } from "./components/CloudWorkspaceStatus";
+import { UnarchiveButton } from "./components/UnarchiveButton";
+import { useIsSandboxWaking } from "./hooks/useIsSandboxWaking";
 
 /** Desktop's DashboardSidebarCloudRow: repo, name, owner if not you, PR, status. */
 export function CloudWorkspaceRow({
 	row,
 	repoFullName,
+	showRepo = false,
 	pullRequest,
 	viewerId,
-	now,
 	cache,
 	onCopied,
 	card = false,
+	grouped = false,
 }: {
 	row: CloudWorkspaceRowData;
-	repoFullName?: string;
+	repoFullName: string | null;
+	/** Shows the repo's avatar, for a row with no repo header above it. */
+	showRepo?: boolean;
 	pullRequest?: CloudPullRequest;
 	viewerId: string | null;
-	now: Date;
 	cache: HostWorkspacesCacheOps;
 	onCopied: () => void;
 	/** A cell of Home's wide grid rather than a row of the Cloud list. */
 	card?: boolean;
+	grouped?: boolean;
 }) {
 	const { t } = useLingui();
+	const attentionLabel = useAttentionLabel();
 	const router = useRouter();
-	const archived = row.status === "deleted";
+	const queryClient = useQueryClient();
+	const archived = isArchivedCloudWorkspaceStatus(row.status);
 	const readAt = useUnreadWorkspacesStore((state) => state.cloudReadAt[row.id]);
 	const manuallyUnread = useUnreadWorkspacesStore(
 		(state) => row.id in state.manualUnread,
@@ -56,11 +76,7 @@ export function CloudWorkspaceRow({
 	const markCloudRead = useUnreadWorkspacesStore(
 		(state) => state.markCloudRead,
 	);
-	const isRead =
-		!manuallyUnread &&
-		(row.agentStatusAt === null ||
-			(readAt ?? 0) >= row.agentStatusAt.getTime());
-	const isUnread = manuallyUnread || (row.agentStatus === "review" && !isRead);
+	const isUnread = isCloudRowUnread(row, readAt, manuallyUnread);
 	const toggleUnread = () => {
 		if (!isUnread) {
 			setManualUnread(row.id);
@@ -71,89 +87,115 @@ export function CloudWorkspaceRow({
 	};
 	const owner = row.createdBy;
 	const isMine = owner !== null && owner.userId === viewerId;
-	const [repoOwner, repoName] = repoFullName?.split("/") ?? [];
 	const prStatus = pullRequest
 		? PULL_REQUEST_STATUS[pullRequestStatus(pullRequest)]
 		: null;
 	const [prOwner, prRepo] = pullRequest?.repoFullName.split("/") ?? [];
+	const provisioning = row.status === "provisioning";
+	const attention = archived
+		? null
+		: cloudRowAttention(row, readAt, manuallyUnread);
+	const failedLabel =
+		row.status === "failed"
+			? t({ message: "Sandbox stopped responding" })
+			: null;
+	const name = row.name || t({ message: "Untitled workspace" });
+	const glyphLabel = useCloudGlyphLabel();
+	const glyphState = cloudGlyphState(row.status, useIsSandboxWaking(row.id));
 
 	const body = (
-		<Pressable
-			className={cn(
-				"bg-background flex-row items-center gap-3 rounded-xl pr-3",
-				card ? "py-3 pl-3" : "py-2 pl-4",
-			)}
-			onPress={() => router.push(`/(authenticated)/workspace/${row.id}`)}
-			ph-label="cloud-workspace-row"
-		>
-			<ProjectAvatar
-				name={repoName ?? row.name}
-				iconUrl={
-					repoOwner ? `https://github.com/${repoOwner}.png?size=64` : null
+		<WorkspaceRowFrame
+			avatar={
+				showRepo
+					? {
+							name: repoFullName ? repoShortName(repoFullName) : name,
+							iconUrl: repoFullName ? cloudRepoIconUrl(repoFullName) : null,
+						}
+					: null
+			}
+			name={name}
+			nameMuted={archived}
+			badge={
+				<>
+					{owner && !isMine ? (
+						<UserAvatar
+							name={owner.name}
+							image={owner.image}
+							className="size-[18px]"
+							textClassName="text-[7px]"
+						/>
+					) : null}
+					{glyphState ? <CloudStateGlyph state={glyphState} /> : null}
+				</>
+			}
+			pullRequest={
+				prStatus && pullRequest && !archived
+					? {
+							icon: prStatus.icon,
+							ink: prStatus.ink,
+							label: t({ message: `Pull request #${pullRequest.number}` }),
+							onPress: () =>
+								router.push(
+									`/(authenticated)/workspace/${row.id}/pull-request/${pullRequest.number}?owner=${encodeURIComponent(prOwner ?? "")}&repo=${encodeURIComponent(prRepo ?? "")}`,
+								),
+						}
+					: null
+			}
+			status={
+				archived ? (
+					<UnarchiveButton workspaceId={row.id} />
+				) : (
+					<WorkspaceStatus
+						attention={attention}
+						creating={provisioning}
+						failedLabel={failedLabel}
+						lastActiveAt={row.agentStatusAt?.getTime() ?? null}
+					/>
+				)
+			}
+			card={card}
+			grouped={grouped}
+			onPress={() => {
+				noteChatOpen(row.id, Date.now());
+				if (!archived && !savedTab(useLastSessionTabStore.getState(), row.id)) {
+					void queryClient.prefetchQuery(storedChatsQuery(row.id));
+					void queryClient.prefetchQuery(newestPageQuery(row.id));
 				}
-				size={20}
-			/>
-			<View className="min-w-0 flex-1 flex-row items-center gap-1.5">
-				<Text
-					className={cn(
-						"shrink font-medium text-[15px]",
-						archived && "text-muted-foreground",
-					)}
-					numberOfLines={1}
-				>
-					{row.name || t({ message: "Untitled workspace" })}
-				</Text>
-				{owner && !isMine ? (
-					<UserAvatar
-						name={owner.name}
-						image={owner.image}
-						className="size-[18px]"
-						textClassName="text-[7px]"
-					/>
-				) : null}
-			</View>
-			{pullRequest && prStatus && !archived ? (
-				<Button
-					accessibilityLabel={t({
-						message: `Pull request #${pullRequest.number}`,
-					})}
-					ph-label="cloud-workspace-row-pull-request"
-					variant="ghost"
-					size="icon"
-					className="-my-1 size-7 rounded-md"
-					hitSlop={8}
-					onPress={() =>
-						router.push(
-							`/(authenticated)/workspace/${row.id}/pull-request/${pullRequest.number}?owner=${encodeURIComponent(prOwner ?? "")}&repo=${encodeURIComponent(prRepo ?? "")}`,
-						)
-					}
-				>
-					<Icon
-						as={prStatus.icon}
-						className={cn("size-4", prStatus.ink)}
-						strokeWidth={1.75}
-					/>
-				</Button>
-			) : null}
-			<View className="min-w-6 items-end">
-				<CloudWorkspaceStatus row={row} isUnread={isUnread} now={now} />
-			</View>
-		</Pressable>
+				router.navigate(`/(authenticated)/workspace/${row.id}`);
+			}}
+			accessibilityLabel={[
+				name,
+				provisioning
+					? t({ message: "Creating the sandbox" })
+					: (failedLabel ?? (attention ? attentionLabel(attention) : null)),
+				glyphState ? glyphLabel(glyphState) : null,
+				prStatus && pullRequest && !archived
+					? t({ message: `Pull request #${pullRequest.number}` })
+					: null,
+			]
+				.filter(Boolean)
+				.join(", ")}
+			phLabel="cloud-workspace-row"
+		/>
 	);
 
-	return archived ? (
-		<ArchivedCloudRowMenu row={row} cache={cache} onCopied={onCopied}>
-			{body}
-		</ArchivedCloudRowMenu>
-	) : (
-		<CloudWorkspaceRowMenu
-			row={row}
-			cache={cache}
-			isUnread={isUnread}
-			onToggleUnread={toggleUnread}
-			onCopied={onCopied}
-		>
-			{body}
-		</CloudWorkspaceRowMenu>
+	return (
+		<RowLink href={`/workspace/${row.id}`}>
+			{archived ? (
+				<ArchivedCloudRowMenu row={row} cache={cache} onCopied={onCopied}>
+					{body}
+				</ArchivedCloudRowMenu>
+			) : (
+				<CloudWorkspaceRowMenu
+					row={row}
+					cache={cache}
+					isUnread={isUnread}
+					onToggleUnread={toggleUnread}
+					onCopied={onCopied}
+				>
+					{body}
+				</CloudWorkspaceRowMenu>
+			)}
+		</RowLink>
 	);
 }

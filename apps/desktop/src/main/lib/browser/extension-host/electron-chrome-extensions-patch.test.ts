@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, mock, test } from "bun:test";
 import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -379,6 +379,47 @@ const visibleFields = (details: unknown) =>
 		? URL_FIELDS.filter((field) => field in details)
 		: [];
 
+type Popup = EventEmitter & {
+	webContents: unknown;
+	view?: { getBounds(): { width: number } };
+	destroy(): void;
+	whenReady(): Promise<void>;
+};
+type PopupClass = new (options: object) => Popup;
+
+function popupClasses(source: string, electron: object) {
+	const start = source.indexOf("var _PopupView = class");
+	const end = source.indexOf("// src/browser/api/browser-action.ts", start);
+	return new Function(
+		"EventEmitter",
+		"electron",
+		`const import_node_events = { EventEmitter }, import_electron2 = electron;
+		const { BrowserWindow: BrowserWindow2, WebContentsView } = electron;
+		const d = () => {}, supportsPreferredSize = () => true, getAllWindows = () => [];
+		${source.slice(start, end)}
+		return { PopupView, InWindowPopupView };`,
+	)(EventEmitter, electron) as Record<
+		"PopupView" | "InWindowPopupView",
+		PopupClass
+	>;
+}
+
+const fakePopupContents = () =>
+	Object.assign(new EventEmitter(), {
+		loadURL: async () => {},
+		isDestroyed: () => false,
+		isDevToolsOpened: () => false,
+		focus: () => {},
+		close: () => {},
+	});
+
+const fakePopupParent = () =>
+	Object.assign(new EventEmitter(), {
+		contentView: { addChildView: () => {}, removeChildView: () => {} },
+		getContentSize: () => [1200, 1000],
+		isDestroyed: () => false,
+	});
+
 describe.each(bundles)("$name bundle", ({ source }) => {
 	const api = load(source);
 
@@ -439,7 +480,6 @@ describe.each(bundles)("$name bundle", ({ source }) => {
 
 		for (const [handlerName, ...args] of [
 			["tabs.get", bank.id],
-			["tabs.getCurrent"],
 			["tabs.getAllInWindow"],
 			["tabs.create", {}],
 			["tabs.update", mail.id, {}],
@@ -457,6 +497,28 @@ describe.each(bundles)("$name bundle", ({ source }) => {
 				.length,
 		).toBe(1);
 		expect(store.tabDetailsCache.get(bank.id)?.url).toBe(bank.url);
+	});
+
+	test("tabs.getCurrent returns the caller's tab and is undefined in popups and workers", async () => {
+		const { bank, router, call } = extensionHost(api);
+		const fromTab = await router.onExtensionMessage(
+			{
+				type: "frame",
+				sender: Object.assign(bank, { session: router.session }),
+			},
+			"none",
+			"tabs.getCurrent",
+		);
+		expect(fromTab).toMatchObject({ id: bank.id });
+		expect(visibleFields(fromTab)).toEqual([]);
+		expect(await call("none", "tabs.getCurrent")).toBeUndefined();
+		expect(
+			await router.onExtensionMessage(
+				{ type: "service-worker", session: router.session, serviceWorker: {} },
+				"none",
+				"tabs.getCurrent",
+			),
+		).toBeUndefined();
 	});
 
 	test("activeTab starts only from a click on the extension's button or menu", () => {
@@ -1103,6 +1165,102 @@ describe.each(bundles)("$name bundle", ({ source }) => {
 			.map(([, name]) => name)
 			.filter((name) => !api.rules.has(name));
 		expect(unruled).toEqual([]);
+	});
+
+	test("both popup kinds hand the app their page and say when they close", () => {
+		const contents = fakePopupContents();
+		const { PopupView, InWindowPopupView } = popupClasses(source, {
+			BrowserWindow: class extends EventEmitter {
+				webContents = contents;
+				isDestroyed = () => false;
+				destroy() {}
+			},
+			WebContentsView: class {
+				webContents = contents;
+				setVisible() {}
+				setBackgroundColor() {}
+				setBorderRadius() {}
+			},
+		});
+		for (const Popup of [PopupView, InWindowPopupView]) {
+			const popup = new Popup({ parent: fakePopupParent(), anchorRect: {} });
+			const closed = mock(() => {});
+			popup.on("closed", closed);
+			expect(popup.webContents).toBe(contents);
+			popup.destroy();
+			expect(closed).toHaveBeenCalledTimes(1);
+		}
+	});
+
+	test("an in-window popup takes focus again when its window does, until it closes", async () => {
+		const contents = fakePopupContents();
+		const focus = mock(() => {});
+		contents.focus = focus;
+		const { InWindowPopupView } = popupClasses(source, {
+			WebContentsView: class {
+				webContents = contents;
+				getBounds = () => ({ x: 0, y: 0, width: 0, height: 0 });
+				setBounds() {}
+				setVisible() {}
+				setBackgroundColor() {}
+				setBorderRadius() {}
+			},
+		});
+		const parent = fakePopupParent();
+		const popup = new InWindowPopupView({ parent, anchorRect: {} });
+		await popup.whenReady();
+		contents.emit("preferred-size-changed", {}, { width: 300, height: 200 });
+		focus.mockClear();
+
+		parent.emit("focus");
+		expect(focus).toHaveBeenCalledTimes(1);
+
+		popup.destroy();
+		parent.emit("focus");
+		expect(focus).toHaveBeenCalledTimes(1);
+	});
+
+	test("an in-window popup settles when its page is a fraction of a pixel too wide, as uBlock Origin is at 125%", async () => {
+		const contentWidth = 272.8;
+		const scrollbars = 15;
+		const reported = (width: number) =>
+			width < contentWidth
+				? Math.ceil(contentWidth) + scrollbars
+				: Math.floor(contentWidth);
+		const contents = fakePopupContents();
+		const changes: number[] = [];
+		let last: number | undefined;
+		const { InWindowPopupView } = popupClasses(source, {
+			WebContentsView: class {
+				webContents = contents;
+				bounds = { x: 0, y: 0, width: 0, height: 0 };
+				getBounds() {
+					return this.bounds;
+				}
+				setBounds(bounds: typeof this.bounds) {
+					this.bounds = bounds;
+					if (reported(bounds.width) !== last) {
+						last = reported(bounds.width);
+						changes.push(last);
+					}
+				}
+				setVisible() {}
+				setBackgroundColor() {}
+				setBorderRadius() {}
+			},
+		});
+		const popup = new InWindowPopupView({
+			parent: fakePopupParent(),
+			anchorRect: { x: 900, y: 50, width: 22, height: 22 },
+		});
+		await popup.whenReady();
+
+		for (let i = 0; i < 10 && changes.length > 0; i++) {
+			const width = changes.shift();
+			contents.emit("preferred-size-changed", {}, { width, height: 374 });
+		}
+		expect(changes).toEqual([]);
+		expect(popup.view?.getBounds().width).toBe(Math.ceil(contentWidth));
 	});
 });
 

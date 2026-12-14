@@ -1,18 +1,24 @@
 "use client";
 
+import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
 import type { MouseEvent, ReactNode } from "react";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
+import { TrackedLink } from "@/app/[lang]/components/TrackedLink";
 import { usePlatform } from "@/app/[lang]/hooks/useOS";
 import { track } from "@/lib/analytics";
 import type { TocItem } from "@/lib/blog-utils";
 import {
+	COMPARISON_PAGE_TYPE_LABELS,
 	type ComparisonPage,
 	formatCompareDate,
-	getComparisonPageTypeLabel,
 } from "@/lib/compare-utils";
 import { CompareDownloadCTA } from "./components/CompareDownloadCTA";
+import {
+	type RelatedComparison,
+	RelatedComparisons,
+} from "./components/RelatedComparisons";
 import { TableOfContents } from "./components/TableOfContents";
 
 const productName = BRAND.NAME;
@@ -25,6 +31,8 @@ interface CompareLayoutProps {
 	toc: TocItem[];
 	children: ReactNode;
 	faq: ReactNode;
+	related: RelatedComparison[];
+	introHref: string | null;
 }
 
 export function CompareLayout({
@@ -32,11 +40,14 @@ export function CompareLayout({
 	toc,
 	children,
 	faq,
+	related,
+	introHref,
 }: CompareLayoutProps) {
 	const sections = toc.filter((item) => item.level === 2);
 	const { platform } = usePlatform();
 	const formattedDate = formatCompareDate(page.lastUpdated ?? page.date);
-	const pageTypeLabel = getComparisonPageTypeLabel(page.type);
+	const { i18n } = useLingui();
+	const pageTypeLabel = i18n._(COMPARISON_PAGE_TYPE_LABELS[page.type]);
 
 	const trackInlineDownloadClick = (event: MouseEvent<HTMLDivElement>) => {
 		const link = (event.target as HTMLElement).closest("a");
@@ -141,6 +152,16 @@ export function CompareLayout({
 						</Trans>
 					</p>
 					<CompareDownloadCTA slug={page.slug} placement="verdict" />
+					{introHref && (
+						<TrackedLink
+							href={introHref}
+							event="compare_intro_clicked"
+							properties={{ slug: page.slug, placement: "verdict" }}
+							className="mt-4 inline-block text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+						>
+							<Trans>What is Paradev?</Trans>
+						</TrackedLink>
+					)}
 				</aside>
 
 				{faq && (
@@ -151,6 +172,12 @@ export function CompareLayout({
 						{faq}
 					</div>
 				)}
+
+				<div className="mt-12 border-t border-border pt-10">
+					<CompareDownloadCTA slug={page.slug} placement="end" />
+				</div>
+
+				<RelatedComparisons pages={related} />
 			</div>
 		</article>
 	);

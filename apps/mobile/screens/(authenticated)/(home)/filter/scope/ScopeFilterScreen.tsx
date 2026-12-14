@@ -1,40 +1,36 @@
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { useRouter } from "expo-router";
 import { useMemo } from "react";
-import { ScrollView } from "react-native";
+import { ScrollView, View } from "react-native";
 import { Icon } from "@/components/ui/icon";
 import { useHostsPresence } from "@/hooks/useHostsPresence";
 import { useOrgHosts } from "@/hooks/useOrgHosts";
 import { posthog } from "@/lib/posthog";
+import { SheetRow } from "@/screens/(authenticated)/(home)/filter/components/SheetRow";
 import { useWorkspacesFilterStore } from "@/screens/(authenticated)/(home)/home/stores/workspacesFilterStore";
-import { useSelectedHost } from "@/screens/(authenticated)/(home)/hooks/useSelectedHost";
+import { useScopeSelection } from "@/screens/(authenticated)/(home)/hooks/useScopeSelection";
 import {
-	useCloudScopeEnabled,
-	useWorkspaceScope,
-} from "@/screens/(authenticated)/(home)/hooks/useWorkspaceScope";
+	canTickHost,
+	everythingSelection,
+	MAX_SELECTED_HOSTS,
+	type ScopeSelection,
+	toggleCloud,
+	toggleHost,
+} from "@/screens/(authenticated)/(home)/utils/scopeSelection";
 import { CloudIcon } from "@/screens/(authenticated)/components/CloudIcon";
 import { HostStatusDot } from "@/screens/(authenticated)/components/HostStatusDot";
-import { ListRow } from "@/screens/(authenticated)/components/ListRow";
-import { ListRowCheck } from "@/screens/(authenticated)/components/ListRowCheck";
 
 /**
- * Where the list looks: one of your machines, or Cloud where that is enabled.
- * Cloud leads, and carries the cloud glyph rather than a status dot — it is a
- * place, not a computer that sleeps.
+ * Which places the list shows: Cloud and up to three machines, each ticked
+ * on its own; at least one stays ticked. The sheet stays open while you
+ * tick.
  */
 export function ScopeFilterScreen() {
 	const { t } = useLingui();
-	const router = useRouter();
 	const { hosts } = useOrgHosts();
-	const selectedHost = useSelectedHost();
-	const scope = useWorkspaceScope();
-	const cloudEnabled = useCloudScopeEnabled();
-	const setHostFilter = useWorkspacesFilterStore(
-		(store) => store.setHostFilter,
-	);
-	const setScopeCloud = useWorkspacesFilterStore(
-		(store) => store.setScopeCloud,
-	);
+	const { selection, cloudEnabled, allOffered, everything } =
+		useScopeSelection();
+	const setSelection = useWorkspacesFilterStore((store) => store.setSelection);
 
 	const { presence } = useHostsPresence(hosts);
 
@@ -49,25 +45,29 @@ export function ScopeFilterScreen() {
 		[hosts, presence],
 	);
 
-	const selectHost = (machineId: string) => {
-		setHostFilter(machineId);
-		posthog.capture("filter_applied", { filter: "host", value: "machine" });
-		router.back();
-	};
-
-	const selectCloud = () => {
-		setScopeCloud();
-		posthog.capture("filter_applied", { filter: "host", value: "cloud" });
-		router.back();
+	const apply = (next: ScopeSelection, filter: "all" | "cloud" | "machine") => {
+		if (next === selection) return;
+		setSelection(next);
+		posthog.capture("filter_applied", { filter: "host", value: filter });
 	};
 
 	return (
 		<ScrollView
 			className="bg-background flex-1"
-			contentContainerClassName="px-6 pb-10"
+			contentContainerClassName="pb-10"
 		>
+			{allOffered ? (
+				<SheetRow
+					label={t({ message: "All hosts" })}
+					checked={everything}
+					onPress={() =>
+						apply(everythingSelection(sortedHosts, cloudEnabled), "all")
+					}
+					isLast={!cloudEnabled && sortedHosts.length === 0}
+				/>
+			) : null}
 			{cloudEnabled ? (
-				<ListRow
+				<SheetRow
 					icon={
 						<Icon
 							as={CloudIcon}
@@ -76,27 +76,44 @@ export function ScopeFilterScreen() {
 						/>
 					}
 					label={t({ message: "Cloud" })}
-					trailing={<ListRowCheck visible={scope === "cloud"} />}
-					onPress={selectCloud}
+					checked={selection.cloud}
+					onPress={() => apply(toggleCloud(selection), "cloud")}
 					isLast={sortedHosts.length === 0}
 				/>
 			) : null}
-			{sortedHosts.map((host, index) => (
-				<ListRow
-					key={host.machineId}
-					icon={<HostStatusDot isOnline={host.isOnline} />}
-					label={host.name}
-					trailing={
-						<ListRowCheck
-							visible={
-								scope === "host" && host.machineId === selectedHost?.machineId
+			{sortedHosts.map((host, index) => {
+				const ticked = selection.hosts.includes(host.machineId);
+				const tickable = canTickHost(selection, host.machineId);
+				return (
+					<View
+						key={host.machineId}
+						className={tickable ? undefined : "opacity-50"}
+					>
+						<SheetRow
+							icon={<HostStatusDot isOnline={host.isOnline} />}
+							label={host.name}
+							subtitle={
+								tickable
+									? undefined
+									: t({
+											message: plural(MAX_SELECTED_HOSTS, {
+												one: "Up to # host at a time",
+												other: "Up to # hosts at a time",
+											}),
+										})
 							}
+							checked={ticked}
+							onPress={
+								tickable
+									? () =>
+											apply(toggleHost(selection, host.machineId), "machine")
+									: undefined
+							}
+							isLast={index === sortedHosts.length - 1}
 						/>
-					}
-					onPress={() => selectHost(host.machineId)}
-					isLast={index === sortedHosts.length - 1}
-				/>
-			))}
+					</View>
+				);
+			})}
 		</ScrollView>
 	);
 }

@@ -1,10 +1,9 @@
 "use client";
 
-import type { MessageDescriptor } from "@lingui/core";
+import type { I18n, MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
-import { i18n } from "@superset/i18n";
 import { Button } from "@superset/ui/button";
 import {
 	Select,
@@ -13,6 +12,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@superset/ui/select";
+import { cn } from "@superset/ui/utils";
 import { useState } from "react";
 import {
 	LuBuilding2,
@@ -24,6 +24,7 @@ import {
 } from "react-icons/lu";
 
 import { env } from "@/env";
+import type { RedirectTarget } from "../../utils/getRedirectTarget";
 
 interface Organization {
 	id: string;
@@ -33,6 +34,7 @@ interface Organization {
 interface ConsentFormProps {
 	clientId: string;
 	clientName?: string;
+	redirect?: RedirectTarget;
 	scopes: string[];
 	userName: string;
 	organizations: Organization[];
@@ -72,12 +74,13 @@ const SCOPE_DESCRIPTIONS: Record<
 export function ConsentForm({
 	clientId,
 	clientName,
+	redirect,
 	scopes,
 	userName,
 	organizations,
 	defaultOrganizationId,
 }: ConsentFormProps) {
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const [isLoading, setIsLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [selectedOrgId, setSelectedOrgId] = useState<string>(
@@ -143,7 +146,7 @@ export function ConsentForm({
 		}
 	};
 
-	const displayName = clientName ?? getClientDisplayName(clientId);
+	const displayName = clientName ?? getClientDisplayName(clientId, i18n);
 
 	return (
 		<div className="mx-auto flex w-full flex-col justify-center space-y-6 sm:w-[400px]">
@@ -151,15 +154,44 @@ export function ConsentForm({
 				<h1 className="text-2xl font-semibold tracking-tight">
 					<Trans>Authorize {displayName}</Trans>
 				</h1>
-				<p className="text-muted-foreground text-sm">
-					<Trans>
-						<span className="font-medium text-foreground">{displayName}</span>{" "}
-						is requesting access to your Paradev account
-					</Trans>
-				</p>
+				<div className="grid text-sm">
+					<p
+						className={cn(
+							"text-muted-foreground [grid-area:1/1]",
+							error && "invisible",
+						)}
+					>
+						<Trans>
+							<span className="font-medium text-foreground">{displayName}</span>{" "}
+							is requesting access to your Paradev account
+						</Trans>
+					</p>
+					<p role="alert" className="text-destructive [grid-area:1/1]">
+						{error}
+					</p>
+				</div>
 			</div>
 
 			<div className="bg-muted/50 rounded-lg border p-4">
+				{redirect && (
+					<p className="text-muted-foreground mb-3 text-sm">
+						{redirect.isLocal ? (
+							<Trans>
+								Sends you back to{" "}
+								<span className="font-medium text-foreground">
+									an app on this computer
+								</span>
+							</Trans>
+						) : (
+							<Trans>
+								Sends you back to{" "}
+								<span className="inline-block max-w-full break-words font-mono font-medium text-foreground">
+									{redirect.host}
+								</span>
+							</Trans>
+						)}
+					</p>
+				)}
 				<p className="text-muted-foreground mb-3 text-sm">
 					<Trans>
 						Signed in as{" "}
@@ -238,8 +270,6 @@ export function ConsentForm({
 				</ul>
 			</div>
 
-			{error && <p className="text-destructive text-center text-sm">{error}</p>}
-
 			<div className="flex gap-3">
 				<Button
 					variant="outline"
@@ -268,7 +298,7 @@ export function ConsentForm({
 	);
 }
 
-function getClientDisplayName(clientId: string): string {
+function getClientDisplayName(clientId: string, i18n: I18n): string {
 	const knownClients: Record<string, string> = {
 		"claude-code": "Claude Code",
 		"superset-desktop": "Paradev Desktop",

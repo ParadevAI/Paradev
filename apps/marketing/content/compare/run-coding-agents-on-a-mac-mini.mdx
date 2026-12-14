@@ -1,0 +1,140 @@
+---
+title: "Run Coding Agents on a Mac Mini Without a VPN (2026)"
+description: "Run Claude Code and Codex on a Mac mini and reach them from your laptop and phone with no VPN. Paradev compared with SSH and Tailscale."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - tmux
+  - tailscale
+keywords:
+  - run coding agents on a mac mini
+  - claude code mac mini home server
+  - reach coding agents from phone without vpn
+  - mac mini coding agent host
+  - laptop slow running claude code agents
+  - move coding agents to remote machine
+  - claude code remote control mac mini
+  - tailscale ssh tmux claude code
+---
+
+To run coding agents on a Mac mini at home and reach them from your laptop and phone without a VPN, make the Mac mini a host that connects out to a relay. In [Paradev](https://paradev.com), you run `paradev start --daemon` on the Mac mini. It registers with the Paradev relay, and its workspaces open in the desktop app on your laptop and in the iPhone, iPad, or Android app. The setup has no VPN step. Claude Code, Codex, and other agents run on the Mac mini, each in its own workspace.
+
+The main alternatives are SSH with tmux, Tailscale, Claude Code Remote Control, and ChatGPT remote connections for Codex. Tailscale is a VPN. The two vendor features use a relay as well, each for its own agent.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## How can I run coding agents on a Mac mini at home and reach them from my laptop and phone without setting up a VPN?
+
+Use a tool that has the Mac mini connect out to a relay, so nothing on your home network has to accept incoming connections. Paradev Remote Access, Claude Code Remote Control, and ChatGPT remote connections work this way. SSH and Tailscale need a network path to the machine.
+
+| Route | VPN needed | Agents it covers | Reach it from | What must stay running on the Mac mini |
+| --- | --- | --- | --- | --- |
+| Paradev Remote Access (Pro) | No. The host registers with the Paradev relay | The agent CLIs you install: Claude Code, Codex, and others | Desktop app, `paradev` CLI, iPhone, iPad, Android | The Paradev host service |
+| SSH with tmux | A network path to the machine: your home network, a forwarded port, or a VPN | Any CLI agent | Any SSH client | The tmux server |
+| Tailscale with SSH and tmux | Tailscale is the VPN | Any CLI agent | Devices with the Tailscale client | Tailscale and the tmux server |
+| Claude Code Remote Control | No. You connect through claude.ai/code or the Claude app | Claude Code | Browser, Claude app for iOS and Android | The `claude` process |
+| ChatGPT remote connections | No, for a host running the ChatGPT desktop app. SSH hosts need SSH access | Codex | ChatGPT on your other devices | The ChatGPT desktop app, awake and signed in |
+
+Sources: Paradev's [Remote Access](https://docs.paradev.com/remote-access) and [Keep Agents Running](https://docs.paradev.com/keep-agents-running) docs, the [tmux wiki](https://github.com/tmux/tmux/wiki/Getting-Started), [Tailscale](https://tailscale.com/kb/1151/what-is-tailscale), [Claude Code Remote Control](https://code.claude.com/docs/en/remote-control), and [ChatGPT remote connections](https://learn.chatgpt.com/docs/remote-connections).
+
+## How do I set up a Mac mini as a Paradev host?
+
+Paradev's docs recommend the standalone CLI host on a dedicated machine such as a Mac mini. Remote Access is part of the Pro plan and the plans above it.
+
+1. On the Mac mini, install `git`, `gh`, and the agent CLIs you want. Run `gh auth login`, then start each agent once and sign in.
+
+   ```bash
+   npm install -g @anthropic-ai/claude-code
+   npm install -g @openai/codex
+   ```
+
+2. Install the standalone Paradev CLI. The CLI inside the desktop app depends on the app, so it cannot keep the host running after you quit.
+
+   ```bash
+   curl -fsSL https://paradev.com/cli/install.sh | sh
+   ```
+
+3. Sign in and start the host. If the Paradev desktop app is open on the Mac mini, quit it first. While the app runs, the host belongs to it.
+
+   ```bash
+   paradev auth login
+   paradev start --daemon
+   ```
+
+4. Check that the host is online with `paradev status`.
+5. Add a repository on the Mac mini:
+
+   ```bash
+   paradev projects create --name "my-app" --local \
+     --clone https://github.com/org/my-app.git \
+     --parent-dir ~/code
+   ```
+
+6. On your laptop, open the **Workspaces** list in the desktop app and pick the Mac mini in the **Device** filter. To start work there, press **⌘N** and pick the Mac mini in the device picker.
+
+The host server binds to `127.0.0.1` only. Your other devices reach it through the relay, so you do not forward a port on your router.
+
+Keep the Mac mini awake and online. A machine that sleeps or loses its network connection shows as offline until it comes back.
+
+## What can I do from my laptop and my phone?
+
+From the laptop, a workspace on the Mac mini behaves like a local one. Terminals, agent runs, and the diff viewer are proxied through the relay to the host. The desktop app forwards each port the workspace started to the same port number on your laptop, so `localhost:3000` reaches the dev server on the Mac mini.
+
+From the phone, sign in with the same Paradev account and select the same organization. Select the Mac mini, then open a workspace to continue its terminal sessions, send prompts, review diffs, or merge PRs. The [mobile app](/mobile) needs Paradev Pro, and the iPhone and iPad app needs iOS 26 or iPadOS 26 or later.
+
+## My laptop slows down when I run five Claude Code agents at once. What tools let me move some of them to a remote machine or the cloud and still see all of them in one place?
+
+Move the heavy runs to a second machine or a cloud workspace, and keep one app that lists every workspace whichever machine it runs on. Paradev does this with the device picker: each new workspace runs on this device, on a host such as the Mac mini, or in the cloud.
+
+- **Another machine.** Press **⌘N** and pick the host in the device picker. From the CLI, pass `--host` with the host's machine ID in place of `--local`. `paradev hosts list` prints the hosts.
+- **The cloud.** Press **⌘N** and pick **Cloud**. A cloud workspace runs in a cloud sandbox, so agents keep working when your laptop is closed. Cloud workspaces come with the Team and Ultra plans.
+- **One place to look.** The Workspaces page has a **Device** filter with **This device** and each remote host, listed by name with an online indicator. Its Board view sorts workspaces into Idle, Working, Needs attention, Finished · unread, In review, and Merged.
+
+The other routes move agents too, with one list per tool. A `claude remote-control` server on the Mac mini serves up to 32 concurrent sessions by default, and `--spawn worktree` gives each one its own git worktree. Those sessions appear at claude.ai/code. ChatGPT remote connections give you Codex work on a connected host from ChatGPT on your other devices. See also [where to run coding agents](/compare/where-to-run-coding-agents) and [cloud workspaces that keep agents running](/compare/keep-coding-agents-running-in-cloud-workspaces).
+
+## What do the other routes need?
+
+**SSH with tmux.** Start the agent inside tmux on the Mac mini. Per the tmux wiki, detaching with `C-b d` leaves the session and its programs running in the background, and `tmux attach` reattaches. SSH itself needs a network path. Inside your home network that works as is. Away from home you forward a port or use a VPN.
+
+**Tailscale.** Tailscale is a VPN. Its own [explainer](https://tailscale.com/blog/how-tailscale-works) calls the product a mesh overlay network, "a VPN that parallels a company's internal physical network", built on WireGuard. You install the client on each device, including iOS and Android. Tailscale SSH can then manage SSH authentication inside your tailnet, with the server side on macOS and Linux.
+
+**Claude Code Remote Control.** Run `claude remote-control` on the Mac mini, or type `/remote-control` in a running session. The session shows up at claude.ai/code and in the Claude app, and it keeps running on your machine. Anthropic's docs list the limits. It is available on Pro, Max, Ultra, Team, and Enterprise plans, API keys are not supported, and on Team and Enterprise an Owner must enable it first. The computer has to stay on and the `claude` process has to keep running.
+
+**ChatGPT remote connections.** OpenAI's docs say remote access supports hosts running the ChatGPT desktop app on macOS and Windows. A relay layer keeps the host reachable from your other ChatGPT devices without exposing it to the public internet. The host must be awake, online, and signed in to the same account and workspace.
+
+[Run coding agents on a remote machine](/compare/run-coding-agents-on-remote-machine) covers using these routes together with a Paradev host, plus Linux servers and shared hosts. For a server in your own cloud account, see [run coding agents in your own cloud account](/compare/run-coding-agents-in-your-own-cloud-account).
+
+## Which route should I pick?
+
+- **Several agents, more than one vendor, laptop and phone:** Paradev Remote Access on the Mac mini.
+- **Only Claude Code, and the Claude app is enough:** Remote Control.
+- **Only Codex, with the ChatGPT desktop app on the Mac mini:** ChatGPT remote connections.
+- **You already run Tailscale and want a plain shell:** Tailscale, SSH, and tmux.
+- **You do not want to own a machine:** a cloud workspace.
+
+## Frequently Asked Questions
+
+### Do I need a VPN or port forwarding to reach a Mac mini with Paradev?
+
+No. The Paradev host binds to `127.0.0.1` and registers with the Paradev relay. Your laptop and phone reach it through the relay after you sign in to the same organization.
+
+### Is Tailscale a VPN?
+
+Yes. Tailscale describes its network as a mesh overlay VPN built on WireGuard, and every device needs its client. It avoids port forwarding, but it does not avoid a VPN.
+
+### What happens if the Mac mini restarts?
+
+A restart ends terminal sessions and agents. Paradev can often resume an interrupted agent session after a restart. See [how to resume a coding agent session after a restart](/compare/resume-coding-agent-session-after-restart).
+
+### Which Paradev plan do I need?
+
+Remote Access and the mobile app are part of Pro. Cloud workspaces come with the Team and Ultra plans. Local workspaces, the desktop app, and the CLI are in the Free plan. See [pricing](/pricing).
+
+### Can I keep the Mac mini reachable without the Paradev desktop app open?
+
+Yes. Start the host service from the standalone CLI with `paradev start --daemon`. The CLI host stays registered with the relay while the desktop app is closed. `paradev stop` stops the host server and leaves terminals running.

@@ -15,6 +15,8 @@ function Slider({
 	value,
 	min = 0,
 	max = 100,
+	"aria-label": ariaLabel,
+	"aria-labelledby": ariaLabelledBy,
 	...props
 }: React.ComponentProps<typeof SliderPrimitive.Root> & {
 	trackClassName?: string;
@@ -32,6 +34,10 @@ function Slider({
 					: [min, max],
 		[value, defaultValue, min, max],
 	);
+	const labelThumb = _values.length === 1;
+	const thumbLabelProps = labelThumb
+		? { "aria-label": ariaLabel, "aria-labelledby": ariaLabelledBy }
+		: {};
 
 	return (
 		<SliderPrimitive.Root
@@ -40,6 +46,8 @@ function Slider({
 			value={value}
 			min={min}
 			max={max}
+			aria-label={labelThumb ? undefined : ariaLabel}
+			aria-labelledby={labelThumb ? undefined : ariaLabelledBy}
 			className={cn(
 				"relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50 data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col",
 				className,
@@ -67,6 +75,7 @@ function Slider({
 					data-slot="slider-thumb"
 					// biome-ignore lint/suspicious/noArrayIndexKey: slider thumbs don't reorder, index is stable
 					key={index}
+					{...thumbLabelProps}
 					className={cn(
 						"border-primary ring-ring/50 block size-4 shrink-0 rounded-full border bg-white shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50",
 						thumbClassName,

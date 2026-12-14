@@ -1,10 +1,15 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { fn } from "storybook/test";
+import { expect, fn, userEvent, waitFor, within } from "storybook/test";
 import { PresenceOverflow } from "./PresenceOverflow";
 
 const now = new Date("2026-09-25T12:00:00Z");
 
+const PHOTO = `data:image/svg+xml,${encodeURIComponent(
+	'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#2563eb"/></svg>',
+)}`;
+
 const meta = {
+	title: "Presence/Overflow",
 	component: PresenceOverflow,
 	decorators: [
 		(Story) => (
@@ -41,6 +46,32 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+
+export const RowsWithPhotos: Story = {
+	args: {
+		people: [
+			{
+				userId: "kiet",
+				name: "Kiet Ho",
+				image: PHOTO,
+				lastSeenAt: Date.parse("2026-09-25T11:55:00Z"),
+				active: true,
+			},
+		],
+	},
+	play: async ({ canvasElement }) => {
+		await userEvent.click(within(canvasElement).getByRole("button"));
+		const body = within(document.body);
+		await waitFor(() =>
+			expect(
+				document.body.querySelector("[data-slot=popover-content] img"),
+			).not.toBeNull(),
+		);
+		await expect(
+			body.getByRole("button", { name: /^Kiet Ho/ }),
+		).toHaveAccessibleName("Kiet Ho Active");
+	},
+};
 
 export const ManyPeople: Story = {
 	args: {

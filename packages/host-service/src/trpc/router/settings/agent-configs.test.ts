@@ -151,7 +151,7 @@ describe("agentConfigsRouter", () => {
 
 			// No fork in their CLIs, so the menu item stays disabled rather than
 			// launching something that quietly starts fresh.
-			for (const presetId of ["amp", "gemini", "copilot", "cursor-agent"]) {
+			for (const presetId of ["amp", "agy", "copilot", "cursor-agent"]) {
 				const row = result.find((item) => item.presetId === presetId);
 				expect(row?.forkArgs).toEqual([]);
 			}
@@ -189,6 +189,20 @@ describe("agentConfigsRouter", () => {
 			expect(
 				after.find((row) => row.presetId === "opencode")?.forkArgs,
 			).toEqual([]);
+		});
+
+		it("keeps Antigravity's earlier launch args once the user saves them", async () => {
+			const caller = createCaller();
+			const agy = async () =>
+				(await caller.list()).find((row) => row.presetId === "agy");
+			const seeded = await agy();
+
+			await caller.update({
+				id: seeded?.id ?? "",
+				patch: { args: ["--mode", "accept-edits"] },
+			});
+
+			expect((await agy())?.args).toEqual(["--mode", "accept-edits"]);
 		});
 
 		it("returns existing rows on subsequent calls without re-seeding", async () => {

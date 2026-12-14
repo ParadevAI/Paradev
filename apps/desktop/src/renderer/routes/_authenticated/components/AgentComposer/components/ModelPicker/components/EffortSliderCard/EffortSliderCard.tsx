@@ -3,21 +3,21 @@ import type { SessionConfigOption } from "@superset/chat/protocol";
 import { Slider } from "@superset/ui/slider";
 import { cn } from "@superset/ui/utils";
 import { useState } from "react";
-import { LuZap } from "react-icons/lu";
+import { LuBrain, LuZap } from "react-icons/lu";
+import { TraitToggle } from "./components/TraitToggle";
 
 const SNAP_MOTION_CLASS =
 	"transition-[left,right,width] duration-150 ease-[cubic-bezier(0.22,1.1,0.36,1)] motion-reduce:transition-none";
 
-const FAST_PILL_CLASS =
-	"flex h-6 shrink-0 items-center gap-1 rounded-md px-1.5 text-[11px] font-medium";
-
 export function EffortSliderCard({
 	effort,
 	fast,
+	thinking,
 	onSelect,
 }: {
 	effort: SessionConfigOption;
 	fast: SessionConfigOption | undefined;
+	thinking?: SessionConfigOption;
 	onSelect: (configId: string, value: string) => void;
 }) {
 	const { t } = useLingui();
@@ -30,45 +30,38 @@ export function EffortSliderCard({
 	// The thumb follows the pointer; the agent hears about it once, on release.
 	const [dragIndex, setDragIndex] = useState<number | null>(null);
 	const index = dragIndex ?? settledIndex;
-	const fastOn = fast?.currentValue === "on";
-	const fastLabel = t({ message: "Fast" });
 	const marks = levels.map((_, i) =>
 		lastIndex === 0 ? 0 : (i / lastIndex) * 100,
 	);
 
 	return (
 		<div className="px-1 pt-0.5 pb-1" data-slot="effort-slider-card">
-			<div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
-				{fast ? (
-					<button
-						aria-label={fast.label}
-						aria-pressed={fastOn}
-						className={cn(
-							FAST_PILL_CLASS,
-							"cursor-pointer transition-colors hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
-							fastOn ? "text-highlight" : "text-muted-foreground/70",
-						)}
-						onClick={() => onSelect(fast.id, fastOn ? "off" : "on")}
-						title={fast.label}
-						type="button"
-					>
-						<LuZap className={cn("size-3.5", fastOn && "fill-current")} />
-						<span>{fastLabel}</span>
-					</button>
-				) : (
-					<span aria-hidden="true" className="size-6" />
-				)}
+			<div className="grid grid-cols-[1fr_minmax(0,max-content)_1fr] items-center gap-1">
+				<div className="flex min-h-6 justify-start">
+					{fast ? (
+						<TraitToggle
+							icon={(on) => (
+								<LuZap className={cn("size-3.5", on && "fill-current")} />
+							)}
+							label={t({ message: "Fast" })}
+							onSelect={onSelect}
+							option={fast}
+						/>
+					) : null}
+				</div>
 				<span className="truncate text-center text-[13px] font-medium text-highlight">
 					{levels[index]?.label ?? effort.label}
 				</span>
-				{fast ? (
-					<span aria-hidden="true" className={cn(FAST_PILL_CLASS, "invisible")}>
-						<LuZap className="size-3.5" />
-						<span>{fastLabel}</span>
-					</span>
-				) : (
-					<span aria-hidden="true" className="size-6" />
-				)}
+				<div className="flex min-h-6 justify-end">
+					{thinking ? (
+						<TraitToggle
+							icon={() => <LuBrain className="size-3.5" />}
+							label={t({ message: "Thinking" })}
+							onSelect={onSelect}
+							option={thinking}
+						/>
+					) : null}
+				</div>
 			</div>
 			<div className="mt-1 px-0.5">
 				<Slider

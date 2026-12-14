@@ -58,6 +58,7 @@ function sendPrompt(
 	options: {
 		snapshotWorktree?: boolean;
 		steer?: { expectedTurnId: string };
+		softSteer?: { expectedTurnId: string };
 	} = {},
 ) {
 	return runtime.commands.prompt({
@@ -1193,6 +1194,28 @@ describe("LiveSession", () => {
 		expect(snapshot.turns.get("t1")?.status).toBe("interrupted");
 		expect(snapshot.items.get(third.itemId)?.turnId).toBe("t2");
 		expect(snapshot.items.get(second.itemId)?.turnId).toBe("t3");
+		await runtime.dispose();
+	});
+
+	test("a soft steer the agent cannot take is queued and leaves the turn running", async () => {
+		const { runtime, sessionId } = startSession(HELD_THEN_QUICK);
+		sendPrompt(runtime, sessionId, "first");
+		await waitForApproval(runtime, sessionId);
+
+		const second = sendPrompt(runtime, sessionId, "second", {
+			softSteer: { expectedTurnId: "t1" },
+		});
+
+		expect(second.queued).toBe(true);
+		answerApproval(runtime, sessionId);
+		await waitFor(
+			() =>
+				snapshotOf(runtime, sessionId).items.get(second.itemId)?.turnId ===
+				"t2",
+		);
+		expect(snapshotOf(runtime, sessionId).turns.get("t1")?.status).toBe(
+			"completed",
+		);
 		await runtime.dispose();
 	});
 

@@ -14,12 +14,16 @@ import {
 } from "react-icons/ri";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
 import { mdxComponents } from "@/app/[lang]/blog/components/mdx-components";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	canonicalUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { BreadcrumbJsonLd, JsonLdScript } from "@/components/JsonLd";
 import { getAllPeople, getPersonById } from "@/lib/people";
-import { getTeamBioText } from "../../utils/teamBio";
 import { TeamBio } from "../components/TeamBio";
+import { personMetaDescription } from "./utils/personMetaDescription";
 
 interface PageProps {
 	params: Promise<{ id: string }>;
@@ -306,16 +310,14 @@ export async function generateMetadata({
 		return {};
 	}
 
-	const url = localeUrl(lang, `/team/${id}`);
-	const description = person.bio
-		? getTeamBioText(person.bio)
-		: `${person.name}, ${person.role} at ${BRAND.NAME}`;
+	const url = canonicalUrl(lang, `/team/${id}`);
+	const description = personMetaDescription(person);
 
 	return {
 		title: `${person.name} - ${person.role}`,
 		description,
 		alternates: localizedAlternates(lang, `/team/${id}`),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${person.name} - ${person.role} at ${BRAND.NAME}`,
 			description,
 			type: "profile",
@@ -324,7 +326,7 @@ export async function generateMetadata({
 			...(person.avatar && {
 				images: [`${COMPANY.MARKETING_URL}${person.avatar}`],
 			}),
-		},
+		}),
 		twitter: {
 			card: "summary",
 			title: `${person.name} - ${person.role} at ${BRAND.NAME}`,

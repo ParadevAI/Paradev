@@ -117,25 +117,28 @@ describe("viewer GitHub on this machine", () => {
 	test("signs a private attachment with the local token, and gives null without one", async () => {
 		const attachment =
 			"https://github.com/user-attachments/assets/eba1526e-7388-4ed6-b058-c2ffcca091dd";
-		const signedWith: string[] = [];
+		const signedWith: unknown[] = [];
 		const routerFor = (token: string | null) =>
 			createViewerGithubRouter(
 				{ getToken: async () => token },
 				() => ({}) as Octokit,
 				() => 0,
-				async (_url, used) => {
-					signedWith.push(used);
+				async (_url, used, options) => {
+					signedWith.push([used, options.repoFullName]);
 					return "https://signed.example/shot.png";
 				},
 			).createCaller({} as never);
 
 		expect(
-			await routerFor("local-token").getAttachmentUrl({ url: attachment }),
+			await routerFor("local-token").getAttachmentUrl({
+				url: attachment,
+				repoFullName: "acme/widgets",
+			}),
 		).toEqual({ url: "https://signed.example/shot.png" });
 		expect(await routerFor(null).getAttachmentUrl({ url: attachment })).toEqual(
 			{ url: null },
 		);
-		expect(signedWith).toEqual(["local-token"]);
+		expect(signedWith).toEqual([["local-token", "acme/widgets"]]);
 		await expect(
 			routerFor("local-token").getAttachmentUrl({
 				url: "https://example.com/x.png",

@@ -1,0 +1,130 @@
+---
+title: "Paradev 是什么？支持平台、许可证、定价和限制"
+description: "Paradev 是一款开源（MIT）应用，用于并行运行 Claude Code、Codex 和其他编码智能体。本文介绍它适合谁、在哪些平台上运行、免费计划包含什么、哪些功能需要付费计划，以及哪些数据保留在你的机器上。"
+date: 2026-12-07
+lastUpdated: 2026-12-08
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+keywords:
+  - what is paradev
+  - paradev coding agents
+  - paradev pricing
+  - paradev free plan
+  - paradev license
+  - paradev open source
+  - paradev linux
+  - paradev vs apache superset
+---
+
+Paradev 是一个基于 MIT 许可证的开源平台，用于并行运行 AI 编码智能体。它运行你已经在用的智能体，例如 Claude Code 和 Codex，并为每项任务提供独立的工作区：一个位于独立分支上的 Git 工作树，终端、差异查看器和拉取请求都在同一个窗口中。桌面应用支持 macOS，另有实验性的 Linux 版本；此外还有 iPhone、iPad 和 Android 应用，以及 CLI、SDK 和 MCP 服务器。Free 计划面向单个用户，包含本地工作区、桌面应用和 CLI。远程访问、自动化、移动应用、集成和团队成员需要付费计划。智能体使用你自己的订阅和 API 密钥。
+
+本页面由 Paradev 发布。内容依据截至 2026 年 12 月 8 日的 [Paradev 文档](https://docs.paradev.com)和[定价页面](/pricing)。
+
+---
+
+## Paradev 是什么，又不是什么？
+
+Paradev 是面向编码智能体的工作区。它不自带模型，而是在终端或内置的聊天界面中启动你已安装的 CLI 智能体，例如 Claude Code、Codex、OpenCode、Amp、Gemini CLI 和 Cursor Agent。[受支持智能体表](https://docs.paradev.com/supported-agents)列出了每个智能体及其上报的状态信号。
+
+每项任务都有一个拥有独立工作树和分支的工作区，因此多个智能体可以同时工作，而不会互相覆盖文件。你可以在同一个应用中查看每份差异、发送后续指令、创建拉取请求并检查 CI。借助应用内浏览器的[设计模式](https://docs.paradev.com/browser#design-mode)，你可以点击页面上的元素，并把关于它的说明发送给智能体。如需修改代码，可以在拉取请求的差异中选择代码行，并[将评论发送给智能体](https://docs.paradev.com/pull-requests#comment-straight-to-an-agent)，是否同时发布到 GitHub 由你决定。
+
+Paradev（原名 Superset）不是商业智能工具 [Apache Superset](https://superset.apache.org/)，两者没有任何关系。它也不是按模型用量向你收费的托管编码智能体。
+
+## Paradev 适合谁？
+
+- **独立开发者**：使用 Claude Code、Codex 或其他 CLI 智能体，希望同时运行多项任务，而不必暂存改动、来回切换分支。Free 计划面向单个用户。
+- **小团队**：需要共享主机、由 GitHub、Slack、Linear 或 Sentry 事件触发智能体的自动化，以及离开工位时也能回复智能体的移动应用。这些功能包含在付费计划中。
+- **组织**：需要 SAML SSO、SCIM 用户配置、审计日志或正常运行时间 SLA。这些功能包含在 Enterprise 中。
+
+## Paradev 支持哪些平台？
+
+| 形态 | 运行环境 | 要求 |
+| --- | --- | --- |
+| 桌面应用 | macOS，Apple Silicon 或 Intel。每个版本都会附带一个 Linux x64 AppImage，作为实验性版本。 | Git。拉取请求工作流需要 GitHub CLI。至少一个编码智能体。 |
+| iPhone 和 iPad 应用 | iOS 26 或 iPadOS 26 及更高版本 | 付费计划。电脑上开启远程访问，或使用云端工作区。 |
+| Android 应用 | Google Play | 付费计划。电脑上开启远程访问，或使用云端工作区。 |
+| CLI（`paradev`） | Apple Silicon 或 Intel 的 macOS，x64 或 arm64 的 Linux | 随桌面应用附带，也可单独安装 |
+| SDK | Node、Bun 和 Deno | 早期 alpha，不适合用于生产环境 |
+| MCP 服务器 | 任何 MCP 客户端，例如 Claude Code 或 Codex | 一个 Paradev 账户 |
+| 远程主机 | 运行 `paradev start` 的机器，例如 Mac mini 或 Linux 服务器 | 付费计划。主机上需要 `git` 和 `gh`。 |
+| 云端工作区 | 每个工作区一个云端沙箱 | Team 或 Ultra 计划，并已连接 GitHub |
+
+Windows 版本已在计划中，暂无具体日期。详情请参阅[安装文档](https://docs.paradev.com/install)、[CLI 文档](https://docs.paradev.com/cli/getting-started)和[移动端文档](https://docs.paradev.com/mobile)。
+
+## Paradev 使用什么许可证？
+
+MIT 许可证。源代码托管在 [GitHub](https://github.com/ParadevAI/Paradev) 上，你可以将其用于任何用途，包括商业用途，也可以修改和发布。分享副本时请保留许可证声明。Paradev 于 2026 年 11 月 4 日从 Elastic License 2.0 改为 MIT，TypeScript SDK 也在同一时间从 Apache-2.0 改为 MIT。请参阅 [Paradev 现已基于 MIT 许可证开源](/blog/paradev-is-now-mit)。
+
+## Paradev 多少钱，哪些功能需要付费计划？
+
+Paradev 提供 Free 计划、按每用户每月计费的付费计划（Pro、Team 和 Ultra）以及 Enterprise。当前价格请见[定价页面](/pricing)。
+
+| 功能 | Free | 付费计划 | Enterprise |
+| --- | --- | --- | --- |
+| 桌面应用和 CLI | 是 | 是 | 是 |
+| 本地工作区和项目 | 无限制 | 无限制 | 无限制 |
+| 团队成员 | 1 | 由各计划决定 | 无限制 |
+| 远程访问其他主机 | | 是 | 是 |
+| 自动化 | | 是 | 是 |
+| iPhone、iPad 和 Android 应用 | | 是 | 是 |
+| Linear 和 Slack 集成 | | 是 | 是 |
+| 团队协作 | | 是 | 是 |
+| 云端工作区 | | Team 和 Ultra | 定制 |
+| SAML SSO、SCIM、审计日志、正常运行时间 SLA | | | 是 |
+
+云端工作区按 GB 小时计量：机器内存乘以运行小时数。Team 或 Ultra 的每个席位都会向团队共享的一个时长池增加小时数，该时长池每月重置。自带云端（Bring Your Own Cloud）会在你自己云账户中的 Linux 服务器上运行主机，由于该服务器是一台远程访问主机，因此需要付费计划。
+
+你可以在应用的 **设置 → 账单** 中升级、降级或取消订阅。
+
+## 哪些数据保留在我的机器上，模型调用如何计费？
+
+本地工作区保留在托管它们的机器上，包括仓库、工作树、终端输出和智能体会话。云同步涵盖账户和组织元数据。以下情况下数据会离开你的机器：
+
+- **远程访问**通过 Paradev 中继传输工作区流量，默认关闭。
+- **云端工作区**在云端沙箱中运行你的代码。
+- **页面**会上传你发布的内容。
+- 桌面应用的**使用数据**（产品分析、错误报告和会话录制）默认会共享。可在 **设置 → 通用 → 共享使用数据** 中关闭并重启 Paradev，或设置 `DO_NOT_TRACK` 环境变量。
+- **智能体**会将提示词和上下文发送给你配置的模型提供商。
+
+Paradev 不代理模型调用。智能体使用你自己的订阅（例如 Claude 或 ChatGPT 套餐）或你自己的 API 密钥，由你的提供商直接向你收费。Bedrock、Vertex、OpenRouter 和其他提供商的配置方法请参阅[提供商文档](https://docs.paradev.com/providers)。在云端工作区中，智能体使用 **设置 → 智能体** 中的登录信息，不会将任何 API 密钥或令牌复制到沙箱中。
+
+## Paradev 有哪些限制？
+
+- **工作树隔离的是文件，而不是进程。** 每个工作区都有自己的工作文件和分支。同一台机器上的智能体仍会共享进程、网络以及工作树之外的文件，两个分支在合并时仍可能发生冲突。
+- **笔记本电脑休眠时，上面的智能体会暂停。** 要让它们持续工作，请使用保持唤醒的主机、云端工作区或自带云端。请参阅[让智能体持续运行](https://docs.paradev.com/keep-agents-running)。
+- **手机应用只能通过远程访问连接电脑上的智能体。** 该电脑必须处于唤醒、联网状态并正在运行 Paradev。云端工作区无需你自己的电脑，可直接在手机上使用。
+- **项目就是 Git 仓库。** 每个项目都是一个仓库，其工作区都是工作树。一个分支只属于一个工作区。如果需要不依赖仓库的临时空间，请使用会话。
+- **GitHub 获得完整支持。** 使用其他远程仓库的仓库可以在本地使用，跨机器的项目识别以 GitHub 为准。
+- **部分智能体上报的状态较少。** Claude Code 和 Codex 会上报工作中、等待输入和已完成。部分智能体只上报已完成。
+
+## 常见问题
+
+### Paradev 和 Apache Superset 是同一个东西吗？
+
+不是。Apache Superset 是一款开源的商业智能和数据可视化工具，Paradev 是面向编码智能体的工作区。这两个项目没有任何关系。
+
+### Paradev 会取代 Claude Code 或 Codex 吗？
+
+不会。Paradev 负责运行它们。你保留自己的 Claude Code、Codex 或其他智能体订阅，Paradev 为每个智能体提供独立的工作区、差异视图和拉取请求流程。
+
+### Paradev 免费吗？
+
+单个用户可以免费使用。Free 计划包含本地工作区、桌面应用和 CLI，无需信用卡。付费计划请参阅[定价](/pricing)。
+
+### Paradev 能在 Linux 上运行吗？
+
+桌面应用的每个版本都会附带一个 Linux x64 AppImage，作为实验性版本。CLI 和主机服务器可在 x64 和 arm64 的 Linux 上运行，这也是 Linux 服务器或自带云端的常见配置。
+
+### Paradev 是开源的吗？
+
+是的。Paradev 基于 MIT 许可证，源代码位于 [github.com/ParadevAI/Paradev](https://github.com/ParadevAI/Paradev)。
+
+### Paradev 会对模型用量收费吗？
+
+不会。Paradev 不代理模型调用。你的智能体使用你自己的订阅和 API 密钥，由你的提供商向你收费。
+
+### 使用移动应用需要什么计划？
+
+需要付费计划。Pro 及更高等级的计划都包含 iPhone、iPad 和 Android 应用。

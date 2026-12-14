@@ -39,7 +39,9 @@ type ProjectDeletionContext = Pick<
 	HostServiceContext,
 	"db" | "eventBus" | "api" | "credentials" | "organizationId"
 > &
-	Partial<Pick<HostServiceContext, "clientMachineId" | "userId">>;
+	Partial<
+		Pick<HostServiceContext, "clientMachineId" | "userId" | "telemetryOff">
+	>;
 
 /**
  * Hide the project and every live workspace in it for everyone on this
@@ -107,7 +109,13 @@ async function stopWorkspace(ctx: ProjectDeletionContext, workspaceId: string) {
 		if (teardown.status === "failed") {
 			console.warn("[project-deletion] teardown failed", {
 				workspaceId,
-				teardown,
+				...("err" in teardown
+					? { error: teardown.err }
+					: {
+							exitCode: teardown.exitCode,
+							signal: teardown.signal,
+							timedOut: teardown.timedOut,
+						}),
 			});
 		}
 	}

@@ -1,6 +1,6 @@
 ---
 title: "Send a UI change to your coding agent"
-description: "Use Paradev Design Mode to select an element in your preview and send its element context to your coding agent."
+description: "Use Paradev Design Mode to select an element in your browser preview and send its DOM and computed styles to your coding agent with a change request."
 author: kiet
 date: 2026-09-24
 unlisted: true
@@ -26,19 +26,19 @@ Keep its label and click behavior unchanged.
 
 Paradev sends the selected element's DOM and computed styles. A cropped screenshot and React component metadata are included when available. You can keep using the CLI agent you already use for the project.
 
-See the [Design Mode demonstration](https://docs.superset.sh/browser#design-mode) for the element picker and prompt card.
+See the [Design Mode demonstration](https://docs.paradev.com/browser#design-mode) for the element picker and prompt card.
 
 ## Check the result in the preview
 
 Read the agent's diff, reload the preview, and check the button at the screen sizes your app supports. Try its click behavior too. The screenshot gives the agent context; the preview lets you check what it actually changed.
 
-For browser checks you want to delegate, agents can also [read and interact with the workspace's browser pane](https://docs.superset.sh/browser#drive-it-from-the-cli-and-agents).
+For browser checks you want to delegate, agents can also [read and interact with the workspace's browser pane](https://docs.paradev.com/browser#drive-it-from-the-cli-and-agents).
 
 ## Review, merge, and keep going
 
 - **Review before merging.** Each change runs in its own workspace, on its own branch and worktree, so several UI fixes can run at once without mixing. Read the diff in the Changes pane, send a follow-up if something is off, then commit, push, and open a pull request from the same place. The Pull Requests view shows CI checks and lets you send line comments back to the agent.
 - **Check from your phone.** The [iPhone and iPad app](/mobile) shows the agents running on your hosts, Claude Code and Codex included, so you can answer a question or review a diff away from your desk.
-- **Make it recurring.** A scheduled [automation](https://docs.superset.sh/automations) can run an agent every week, for example to look into flaky tests and leave a reviewable fix in its own workspace.
+- **Make it recurring.** A scheduled [automation](https://docs.paradev.com/automations) can run an agent every week, for example to look into flaky tests and leave a reviewable fix in its own workspace.
 
 ## Frequently asked questions
 
@@ -60,11 +60,11 @@ Paradev gives each task its own workspace on its own branch and worktree. A pers
 
 ### How can I schedule a coding agent to investigate flaky tests each week and leave a reviewable proposed fix?
 
-Create a Paradev [automation](https://docs.superset.sh/automations) with a weekly schedule and a prompt that asks the agent to find flaky tests and propose a fix. Each run opens a workspace on its own branch, where the agent leaves a fix or a report of what it found. If the host is offline, the run is recorded as missed and no workspace opens. Check the automation's run history and read the workspace's diff before you treat a run as a fix. Automations need a Pro plan.
+Create a Paradev [automation](https://docs.paradev.com/automations) with a weekly schedule and a prompt that asks the agent to find flaky tests and propose a fix. Each run opens a workspace on its own branch, where the agent leaves a fix or a report of what it found. If the host is offline, the run is recorded as missed and no workspace opens. Check the automation's run history and read the workspace's diff before you treat a run as a fix. Automations need a Pro plan.
 
 ### How do I find and continue an existing agent session?
 
-Open its workspace from the sidebar or the workspaces board. The board sorts workspaces into Idle, Working, Needs attention, Needs review, and Merged. The agent's terminal is still there with its scrollback, because terminals run in a background daemon and keep running when you close or update the app.
+Open its workspace from the sidebar or the workspaces board. The board sorts workspaces into Idle, Working, Needs attention, Finished · unread, In review, and Merged. The agent's terminal is still there with its scrollback, because terminals run in a background daemon and keep running when you close or update the app.
 
 ### Do agent sessions survive a crash or restart?
 

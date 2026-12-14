@@ -1,0 +1,1 @@
+export { isPaneCovered } from "./paneCover";

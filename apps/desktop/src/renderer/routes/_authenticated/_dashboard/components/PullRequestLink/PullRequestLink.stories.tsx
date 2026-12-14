@@ -1,6 +1,16 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { ComponentProps } from "react";
 import { fn } from "storybook/test";
 import { PullRequestLink } from "./PullRequestLink";
+
+function describeState(
+	pullRequest: ComponentProps<typeof PullRequestLink>["pullRequest"],
+) {
+	if (!pullRequest) return "has not synced from GitHub yet.";
+	if (pullRequest.state === "merged") return "was merged this morning.";
+	if (pullRequest.isDraft) return "is a draft, not ready for review.";
+	return "is open, checks passing.";
+}
 
 const meta = {
 	component: PullRequestLink,
@@ -13,7 +23,7 @@ const meta = {
 	],
 	render: (args) => (
 		<p className="text-[14px] leading-relaxed text-foreground">
-			<PullRequestLink {...args} /> is open, checks passing.
+			<PullRequestLink {...args} /> {describeState(args.pullRequest)}
 		</p>
 	),
 	args: {

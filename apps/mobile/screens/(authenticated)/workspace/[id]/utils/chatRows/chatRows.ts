@@ -48,8 +48,7 @@ function lastRowIsLive(group: TurnGroup): boolean {
 		return entry.items.some((item) => item.status === "running");
 	const item = entry.item;
 	if (item.kind === "tool_call") return (item as ToolCall).status === "running";
-	if (item.kind === "agent_message" || item.kind === "reasoning")
-		return item.completedAtMs === undefined;
+	if (item.kind === "reasoning") return item.completedAtMs === undefined;
 	if (item.kind === "approval_request")
 		return (item as { status: string }).status === "pending";
 	return false;
@@ -81,6 +80,7 @@ export function chatRows(
 ): ChatRow[] {
 	const rows: ChatRow[] = [];
 	const echoed = new Set<string>();
+	const itemKeys = new Set<string>();
 
 	for (const group of groups) {
 		let failureText: string | undefined;
@@ -95,11 +95,11 @@ export function chatRows(
 					const clientId = (entry.item as UserMessage).clientId;
 					if (clientId) echoed.add(clientId);
 				}
-				rows.push({
-					kind: "item",
-					key: transcriptItemKey(entry.item),
-					item: entry.item,
-				});
+				// Older hosts gave every CLI prompt one client id.
+				const itemKey = transcriptItemKey(entry.item);
+				const key = itemKeys.has(itemKey) ? entry.item.id : itemKey;
+				itemKeys.add(key);
+				rows.push({ kind: "item", key, item: entry.item });
 				return;
 			}
 			if (entry.kind === "user_stop") {

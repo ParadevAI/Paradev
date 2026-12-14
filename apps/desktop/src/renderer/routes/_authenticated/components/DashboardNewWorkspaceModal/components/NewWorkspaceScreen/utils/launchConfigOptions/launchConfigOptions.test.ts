@@ -7,9 +7,12 @@ import {
 
 const labels = {
 	model: "Model",
-	defaultModel: "Default model",
+	defaultModel: "Default",
 	effort: "Effort",
 	defaultEffort: "Default effort",
+	traits: { fast: "Fast", thinking: "Thinking" },
+	on: "On",
+	off: "Off",
 };
 
 describe("launchConfigOptions", () => {
@@ -51,6 +54,22 @@ describe("launchConfigOptions", () => {
 		expect(effort?.currentValue).toBe(AGENT_DEFAULT_OPTION_ID);
 	});
 
+	test("the default effort says what the runtime resolves it to", () => {
+		const [effort] = launchConfigOptions({
+			modelSupport: undefined,
+			selectedModel: null,
+			efforts: [{ id: "low", label: "Low" }],
+			selectedEffort: null,
+			defaultEffortLabel: "High",
+			labels,
+		});
+		expect(effort?.options[0]).toEqual({
+			id: AGENT_DEFAULT_OPTION_ID,
+			label: "Default effort",
+			description: "High",
+		});
+	});
+
 	test("omits what the agent has no catalog for", () => {
 		expect(
 			launchConfigOptions({
@@ -66,5 +85,42 @@ describe("launchConfigOptions", () => {
 	test("the default option reads back as null", () => {
 		expect(launchOptionValue(AGENT_DEFAULT_OPTION_ID)).toBeNull();
 		expect(launchOptionValue("opus")).toBe("opus");
+	});
+
+	test("variant siblings show as one model with a toggle per trait they differ in", () => {
+		const variant = (fast: boolean) => ({
+			base: "opus",
+			label: "Opus",
+			fast,
+			thinking: false,
+		});
+		const options = launchConfigOptions({
+			modelSupport: {
+				presetId: "cursor-agent",
+				modelFlag: "--model",
+				models: [
+					{ id: "opus", label: "Opus", variant: variant(false) },
+					{ id: "opus-fast", label: "Opus Fast", variant: variant(true) },
+				],
+			},
+			selectedModel: "opus-fast",
+			efforts: [],
+			selectedEffort: null,
+			labels,
+		});
+		expect(
+			options.map(({ id, currentValue, options }) => ({
+				id,
+				currentValue,
+				ids: options.map((entry) => entry.id),
+			})),
+		).toEqual([
+			{
+				id: "model",
+				currentValue: "opus",
+				ids: [AGENT_DEFAULT_OPTION_ID, "opus"],
+			},
+			{ id: "fast", currentValue: "on", ids: ["on", "off"] },
+		]);
 	});
 });

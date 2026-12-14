@@ -1,0 +1,95 @@
+import { db } from "@superset/db/client";
+import {
+	environments,
+	githubInstallations,
+	members,
+} from "@superset/db/schema";
+import { and, asc, eq, isNull, or } from "drizzle-orm";
+
+export const ONBOARDING_REQUIREMENT_MET = "onboarding_requirement_met";
+
+export type OnboardingHow = "self" | "teammate" | "existing";
+
+export function howMet({
+	userId,
+	doneBy,
+	doneAt,
+	joinedAt,
+}: {
+	userId: string;
+	doneBy: string | null;
+	doneAt: Date;
+	joinedAt: Date;
+}): OnboardingHow {
+	if (doneBy === userId) return "self";
+	return doneAt < joinedAt ? "existing" : "teammate";
+}
+
+async function firstDone(
+	userId: string,
+	organizationId: string,
+	step: string,
+): Promise<{ doneBy: string | null; doneAt: Date } | null> {
+	if (step === "github") {
+		const [row] = await db
+			.select({
+				doneBy: githubInstallations.connectedByUserId,
+				doneAt: githubInstallations.createdAt,
+			})
+			.from(githubInstallations)
+			.where(
+				and(
+					eq(githubInstallations.organizationId, organizationId),
+					eq(githubInstallations.suspended, false),
+				),
+			)
+			.orderBy(asc(githubInstallations.createdAt))
+			.limit(1);
+		return row ?? null;
+	}
+	if (step === "environment") {
+		const [row] = await db
+			.select({
+				doneBy: environments.createdByUserId,
+				doneAt: environments.createdAt,
+			})
+			.from(environments)
+			.where(
+				and(
+					eq(environments.organizationId, organizationId),
+					isNull(environments.archivedAt),
+					or(
+						eq(environments.scope, "organization"),
+						eq(environments.createdByUserId, userId),
+					),
+				),
+			)
+			.orderBy(asc(environments.createdAt))
+			.limit(1);
+		return row ?? null;
+	}
+	return null;
+}
+
+/** Null when the step is not met, or the person is not in the organization. */
+export async function onboardingHow(
+	userId: string,
+	organizationId: string,
+	step: unknown,
+): Promise<OnboardingHow | null> {
+	if (step === "agent") return "self";
+	if (typeof step !== "string") return null;
+	const [member] = await db
+		.select({ joinedAt: members.createdAt })
+		.from(members)
+		.where(
+			and(
+				eq(members.userId, userId),
+				eq(members.organizationId, organizationId),
+			),
+		)
+		.limit(1);
+	if (!member) return null;
+	const done = await firstDone(userId, organizationId, step);
+	return done ? howMet({ userId, ...done, joinedAt: member.joinedAt }) : null;
+}

@@ -2,7 +2,8 @@ import { BRAND } from "@superset/shared/brand";
 import { COMPANY } from "@superset/shared/constants";
 import { getBlogPosts } from "@/lib/blog";
 import { getPricedComparisonPages } from "@/lib/compare-prices";
-import { englishText, PRODUCT_SUMMARY, stripMdxSyntax } from "@/lib/llms";
+import { contentMarkdown } from "@/lib/content-markdown";
+import { englishText, PRODUCT_SUMMARY } from "@/lib/llms";
 import { FAQ_ITEMS } from "../[lang]/components/FAQSection/constants";
 
 export async function GET() {
@@ -43,7 +44,7 @@ export async function GET() {
 					"",
 					`URL: ${baseUrl}/compare/${page.slug}`,
 					"",
-					stripMdxSyntax(page.content),
+					contentMarkdown(page.content),
 					"",
 				]),
 			].join("\n"),
@@ -66,7 +67,7 @@ export async function GET() {
 					...(post.lastUpdated ? [`Last updated: ${post.lastUpdated}`] : []),
 					`Author: ${post.author.name}`,
 					"",
-					stripMdxSyntax(post.content),
+					contentMarkdown(post.content),
 					"",
 				]),
 			].join("\n"),
@@ -79,6 +80,8 @@ export async function GET() {
 			"---",
 			"",
 			"# FAQ",
+			"",
+			`URL: ${baseUrl}/`,
 			"",
 			...FAQ_ITEMS.flatMap((item) => [
 				`## ${englishText(item.question)}`,

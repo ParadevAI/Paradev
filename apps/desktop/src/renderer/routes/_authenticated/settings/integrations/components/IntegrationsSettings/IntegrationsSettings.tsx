@@ -4,14 +4,10 @@ import {
 	type IntegrationProvider,
 	offeredIntegrations,
 } from "@superset/shared/integrations";
-import { Badge } from "@superset/ui/badge";
-import { Button } from "@superset/ui/button";
-import { Skeleton } from "@superset/ui/skeleton";
 import { useFeatureFlagPayload } from "posthog-js/react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BsMicrosoftTeams } from "react-icons/bs";
 import { FaGithub, FaGoogle, FaSlack } from "react-icons/fa";
-import { HiOutlineArrowTopRightOnSquare } from "react-icons/hi2";
 import { SiLinear, SiNotion, SiSentry } from "react-icons/si";
 import {
 	GATED_FEATURES,
@@ -29,6 +25,7 @@ import {
 	isItemVisible,
 	type SettingItemId,
 } from "../../../utils/settings-search";
+import { IntegrationRow } from "./components/IntegrationRow";
 
 interface IntegrationsSettingsProps {
 	visibleItems?: SettingItemId[] | null;
@@ -265,88 +262,6 @@ export function IntegrationsSettings({
 					Manage integrations in the web app to connect and configure services.
 				</Trans>
 			</p>
-		</div>
-	);
-}
-
-interface IntegrationRowProps {
-	name: React.ReactNode;
-	description: string;
-	icon: React.ReactNode;
-	isConnected: boolean;
-	connectedOrgName?: string | null;
-	isLoading?: boolean;
-	showProBadge?: boolean;
-	onManage: () => void;
-}
-
-function IntegrationRow({
-	name,
-	description,
-	icon,
-	isConnected,
-	connectedOrgName,
-	isLoading,
-	showProBadge = false,
-	onManage,
-}: IntegrationRowProps) {
-	const status = isLoading ? (
-		<Skeleton className="h-4 w-24" />
-	) : (
-		<div className="flex items-center gap-1.5">
-			<span
-				className={
-					isConnected
-						? "size-2 rounded-full bg-green-500"
-						: "size-2 rounded-full bg-muted-foreground/30"
-				}
-			/>
-			<span className="text-xs text-muted-foreground">
-				{isConnected ? (
-					connectedOrgName ? (
-						<Trans>Connected to {connectedOrgName}</Trans>
-					) : (
-						<Trans>Connected</Trans>
-					)
-				) : (
-					<Trans>Not connected</Trans>
-				)}
-			</span>
-		</div>
-	);
-
-	return (
-		<div className="flex items-center justify-between gap-8 py-3">
-			<div className="flex items-center gap-3 min-w-0">
-				<div className="flex size-8 shrink-0 items-center justify-center text-foreground">
-					{icon}
-				</div>
-				<div className="min-w-0">
-					<div className="flex items-center gap-2 text-sm font-medium">
-						{name}
-						{showProBadge && (
-							<Badge variant="default">
-								<Trans>PRO</Trans>
-							</Badge>
-						)}
-					</div>
-					<div className="text-xs text-muted-foreground mt-0.5 truncate">
-						{description}
-					</div>
-				</div>
-			</div>
-			<div className="flex items-center gap-3 shrink-0">
-				{status}
-				<Button
-					variant="outline"
-					size="sm"
-					onClick={onManage}
-					className="gap-2"
-				>
-					<HiOutlineArrowTopRightOnSquare className="size-4" />
-					{isConnected ? <Trans>Manage</Trans> : <Trans>Connect</Trans>}
-				</Button>
-			</div>
 		</div>
 	);
 }

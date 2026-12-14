@@ -53,6 +53,7 @@ export function LinearBoardCard({
 						size="xs"
 						fullName={issue.assignee.name}
 						image={issue.assignee.avatarUrl ?? undefined}
+						alt={issue.assignee.name}
 						className="rounded-full"
 					/>
 				)}

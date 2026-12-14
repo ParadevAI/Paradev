@@ -1,4 +1,5 @@
 import { afterAll, afterEach, describe, expect, test } from "bun:test";
+import type { AppRouter as CloudRouter } from "@superset/trpc";
 import type { TRPCLink } from "@trpc/client";
 import type { AppRouter } from "lib/trpc/routers";
 
@@ -10,6 +11,10 @@ const { cleanup, fireEvent, render, waitFor } = await import(
 );
 const { QueryClient } = await import("@tanstack/react-query");
 const { observable } = await import("@trpc/server/observable");
+const { GithubAttachmentProvider } = await import(
+	"renderer/components/MarkdownRenderer/providers/GithubAttachmentProvider"
+);
+const { cloudTrpc } = await import("renderer/lib/cloud-trpc");
 const { electronTrpc } = await import("renderer/lib/electron-trpc");
 const { SafeImage } = await import("./SafeImage");
 
@@ -84,5 +89,56 @@ describe("SafeImage on the web", () => {
 		fireEvent.error(view.getByAltText("shot"));
 		await waitFor(() => view.getByText("Could not load image"));
 		expect(asked).toEqual([]);
+	});
+
+	test("in a pull request with no login on this machine, the person's Paradev connection signs it", async () => {
+		const queryClient = new QueryClient();
+		const asked: unknown[] = [];
+		const local: TRPCLink<AppRouter> = () => (call) =>
+			observable((observer) => {
+				asked.push(["local", call.op.input]);
+				observer.next({ result: { data: { url: null } } });
+				observer.complete();
+			});
+		const cloud: TRPCLink<CloudRouter> = () => (call) =>
+			observable((observer) => {
+				asked.push(["cloud", call.op.path, call.op.input]);
+				observer.next({ result: { data: { url: SIGNED } } });
+				observer.complete();
+			});
+		const view = render(
+			<electronTrpc.Provider
+				client={electronTrpc.createClient({ links: [local] })}
+				queryClient={queryClient}
+			>
+				<cloudTrpc.Provider
+					client={cloudTrpc.createClient({ links: [cloud] })}
+					queryClient={queryClient}
+				>
+					<GithubAttachmentProvider
+						repoFullName="acme/widgets"
+						organizationId="org-1"
+					>
+						<SafeImage src={ATTACHMENT} alt="shot" />
+					</GithubAttachmentProvider>
+				</cloudTrpc.Provider>
+			</electronTrpc.Provider>,
+		);
+		fireEvent.error(view.getByAltText("shot"));
+		await waitFor(() =>
+			expect(view.getByAltText("shot").getAttribute("src")).toBe(SIGNED),
+		);
+		expect(asked).toEqual([
+			["local", { url: ATTACHMENT, repoFullName: "acme/widgets" }],
+			[
+				"cloud",
+				"integration.github.getAttachmentUrl",
+				{
+					url: ATTACHMENT,
+					organizationId: "org-1",
+					repoFullName: "acme/widgets",
+				},
+			],
+		]);
 	});
 });

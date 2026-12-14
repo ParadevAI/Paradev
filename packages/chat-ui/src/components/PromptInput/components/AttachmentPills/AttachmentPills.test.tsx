@@ -38,3 +38,19 @@ test("a file from disk can be shown in its folder; one without a path cannot", (
 	expect(onReveal).toHaveBeenCalledTimes(1);
 	expect(onReveal.mock.calls[0]?.[0]).toMatchObject({ id: "a" });
 });
+
+test("an attachment still uploading shows a spinner, and one that is done does not", () => {
+	const uploading = new File(["x"], "shot.png", { type: "image/png" });
+	const view = render(
+		<AttachmentPills
+			attachments={[
+				{ id: "a", file: uploading, previewUrl: "blob:a" },
+				{ id: "b", file },
+			]}
+			uploading={new Set([uploading])}
+			onRemove={() => {}}
+		/>,
+	);
+	expect(view.container.querySelectorAll("[data-uploading]")).toHaveLength(1);
+	expect(view.container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1);
+});

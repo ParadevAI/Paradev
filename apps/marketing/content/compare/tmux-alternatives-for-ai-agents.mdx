@@ -2,7 +2,7 @@
 title: "tmux for AI Agents: 8 tmux Alternatives for Coding Agents Compared (2026)"
 description: "tmux alternatives for running coding agents in parallel: Zellij, Claude Squad, ClawTab, cmux, Worktrunk, Paradev, and Orca compared."
 date: 2026-10-07
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "roundup"
 competitors:
   - tmux
@@ -42,7 +42,7 @@ For the status and session-overload side of this question, read [How to Manage M
 | **cmux** | Native macOS agent terminal | Manual | Notification rings | No | macOS | GPL, free |
 | **Worktrunk** | Worktree CLI | Yes | `wt list` status | `wt merge` | macOS, Linux, Windows | MIT or Apache-2.0, free |
 | **Paradev** | Desktop app for parallel agents | Yes, per workspace | Board by state, hooks | Changes and PR panes | macOS, experimental Linux | MIT; Free plan; Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}}/user/mo |
-| **Conductor** | Mac app for parallel agents | Yes | Yes | Yes | macOS | Joining Meta; closed to new users |
+| **Conductor** | Mac app for parallel agents | Yes | Yes | Yes | macOS | Proprietary; [free to use](https://www.conductor.build/docs/reference/harnesses); Conductor Cloud needs a [paid plan](https://www.conductor.build/docs/cloud/faq) |
 | **Orca** | Desktop app for parallel agents | Yes | Yes | Diffs | macOS, Windows, Linux | MIT, free |
 
 ---
@@ -116,7 +116,7 @@ Paradev is a desktop app for running many coding agents in parallel. Each new lo
 
 What it adds over a terminal setup:
 
-- **Status:** lifecycle hooks report when each agent starts, finishes, or waits for input. The Workspaces board groups every workspace by **Idle**, **Working**, **Needs attention**, **Needs review**, and **Merged** across repositories.
+- **Status:** lifecycle hooks report when each agent starts, finishes, or waits for input. The Workspaces board groups every workspace by **Idle**, **Working**, **Needs attention**, **Finished · unread**, **In review**, and **Merged** across repositories.
 - **Review:** the Changes pane shows diffs with per-file staging and lets you commit, push, and open a pull request. The PR pane shows checks and review threads and merges.
 - **Reach:** run agents on your own remote machines over a relay, on a Linux server in your own cloud account with [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud), or in [cloud workspaces](/cloud), and check on them from the iPhone and iPad app (iOS or iPadOS 26+, Pro).
 - **Chat:** a chat interface shows a Claude Code, Codex, OpenCode, or Pi session as a chat, and a CLI/Chat toggle switches back to the terminal without losing context.
@@ -125,7 +125,7 @@ Limits: macOS, with an experimental Linux AppImage and no Windows build. Waiting
 
 ### Conductor
 
-Conductor is a Mac app that runs Claude Code, Codex, Cursor, and OpenCode in parallel, each task in its own workspace and branch, with a review-and-merge flow. It is polished and focused, and macOS only. Conductor is joining Meta. Since November 4, 2026, it accepts no new sign-ups or downloads. Conductor Cloud shuts down on November 20, 2026, and the Mac app gets new models and critical fixes until early 2027. Existing users can [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud). See [Paradev vs Conductor](/compare/superset-vs-conductor).
+Conductor is a Mac app that runs Claude Code, Codex, Cursor, and OpenCode in parallel, each task in its own workspace and branch, with a review-and-merge flow. It is polished and focused, and macOS only. Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and its [site](https://www.conductor.build/) now reads "Conductor from Meta". On November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). It still offers the Mac app and [Conductor Cloud](https://www.conductor.build/docs/cloud). If you want to move to Paradev, follow the guides to [migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) or [migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud). See [Paradev vs Conductor](/compare/superset-vs-conductor).
 
 ### Orca
 

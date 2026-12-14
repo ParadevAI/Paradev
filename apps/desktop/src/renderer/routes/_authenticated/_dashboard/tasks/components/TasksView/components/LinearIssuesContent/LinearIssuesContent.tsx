@@ -1,4 +1,5 @@
 import { Plural, Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { useEffect, useRef } from "react";
 import { LuRefreshCw } from "react-icons/lu";
@@ -95,7 +96,8 @@ export function LinearIssuesContent({
 					disabled={isFetching}
 					onClick={() => refetch()}
 				>
-					<LuRefreshCw
+					<SpinningIcon
+						icon={LuRefreshCw}
 						className={
 							isFetching
 								? "size-3.5 animate-spin motion-reduce:animate-none"
@@ -114,7 +116,10 @@ export function LinearIssuesContent({
 				</div>
 			) : isLoading ? (
 				<div className="flex flex-1 items-center justify-center gap-2 p-8 text-muted-foreground">
-					<LuRefreshCw className="size-4 animate-spin motion-reduce:animate-none" />
+					<SpinningIcon
+						icon={LuRefreshCw}
+						className="size-4 animate-spin motion-reduce:animate-none"
+					/>
 					<span className="text-sm">
 						<Trans>Loading issues…</Trans>
 					</span>
@@ -151,7 +156,10 @@ export function LinearIssuesContent({
 						className="flex items-center justify-center py-3 text-muted-foreground"
 					>
 						{isFetchingNextPage && (
-							<LuRefreshCw className="size-4 animate-spin motion-reduce:animate-none" />
+							<SpinningIcon
+								icon={LuRefreshCw}
+								className="size-4 animate-spin motion-reduce:animate-none"
+							/>
 						)}
 					</div>
 				</div>

@@ -438,6 +438,25 @@ finger does not press on release. A second reset from `arm` throws
 `ios/RNSScreenStackAnimator.mm`. Verify in the simulator: open a workspace, go
 back, swipe in from Home's right edge, let go past half way and short of it.
 
+### Menu images load before the menu is built
+
+**Why:** the workspace Sessions menu shows each agent's logo, a bundled PNG.
+`RNSBarButtonItem` builds a `UIAction` with no image and sets `image` when the
+loader calls back. `UIMenu` copies its children, so in a release build, where
+the load is async, the image goes to an action the menu no longer holds and
+every logo is missing. Debug builds load packager assets synchronously, so the
+bug shows only in release.
+
+**What it changes** (`ios/helpers/image/RNSImageLoadingHelper.mm`): a
+`file://` source (a bundled asset in a release build) also loads synchronously
+through `+[RCTConvert UIImage:]`, like a packager asset in debug.
+
+**Guard test:** `apps/mobile/react-native-screens-menu-image-patch.test.ts`.
+
+**Regenerating:** re-apply the hunk. Verify in a release build: open a
+workspace with a Claude chat and open the Sessions menu. The row shows the
+Claude logo.
+
 ## @pierre/trees (`@pierre%2Ftrees@<version>.patch`)
 
 **Why:** DESKTOP-19G, DESKTOP-KR, DESKTOP-P5, DESKTOP-P4 (and DESKTOP-11E's
@@ -527,31 +546,6 @@ diagnostic and changes no codegen: the package uses no Swift-6-only syntax.
 
 **Guard:** `apps/mobile/expo-observe-swift-version-patch.test.ts`. Check
 whether upstream relaxed the podspec before re-applying after an SDK bump.
-
-## react-native-enriched-markdown (`react-native-enriched-markdown@<version>.patch`)
-
-**Why:** an agent message with a code block inside a numbered list item drew
-the item's number ("3.") on every line of the code, laid the code box over the
-item's own text, and drew more empty "3." lines after it. `ListItemRenderer`
-styles the item in ranges and only skips a range that *starts* in a code
-block. A range that starts in the item's text and runs on into the code block
-gets the list paragraph style and marker attributes for the whole block. Then
-`ListMarkerDrawer` draws a marker at the start of every paragraph that has
-them, and each code line is a paragraph.
-
-**What it changes:** `ios/renderer/ListItemRenderer.m` enumerates code blocks
-inside each range and styles only the parts outside them. It also marks every
-paragraph after the item's first one with `ListContinuationAttribute`.
-`ios/utils/ListMarkerDrawer.m` draws no marker on a paragraph with that mark.
-
-**Guard test:** `apps/mobile/react-native-enriched-markdown-list-patch.test.ts`.
-
-**Regenerating after a version bump:** apply the same two changes to the new
-version's files, write the diff to
-`patches/react-native-enriched-markdown@<version>.patch` (paths relative to the
-package root), update the key in `patchedDependencies`, run `bun install`, then
-`bun test apps/mobile/react-native-enriched-markdown-list-patch.test.ts`. It is
-a native change: rebuild the app to see it.
 
 ## @better-auth/oauth-provider (`@better-auth%2Foauth-provider@<version>.patch`)
 
@@ -802,7 +796,7 @@ listener. Then `CI=1 bun patch --commit
 it adds, run `bun install`, and run the guard test. A new handler or event in
 a ruled namespace fails that test until it has a rule.
 
-## @vercel/sandbox (`@vercel%2Fsandbox@<version>.patch`)
+## @vercel/sandbox and @vercel/drives (`@vercel%2Fsandbox@<version>.patch`, `@vercel%2Fdrives@<version>.patch`)
 
 **Why:** from 4.0.0 the SDK imports `Dispatcher1Wrapper` and `fetch` from
 `undici` 8. Bun replaces the bare `undici` specifier with its own built-in
@@ -813,8 +807,12 @@ reaches `packages/trpc/src/lib/sandbox/vercel.ts` fails, and so do
 `bun run release` and the other `packages/sandbox` scripts. Node is not
 affected.
 
-**What it changes** (`dist/api-client/base-client.js` and `.cjs`): the import
-specifier `undici` becomes `undici/index.js`. Bun does not replace a path
+From 5.0.0 the SDK re-exports drives from `@vercel/drives`, which has the same
+import, so both packages are patched.
+
+**What it changes** (`dist/api-client/base-client.js` and `.cjs` in the SDK,
+`dist/api-client/base-client.js` in drives): the import specifier `undici`
+becomes `undici/index.js`. Bun does not replace a path
 import, so it loads the undici 8 the SDK depends on. Under Node both
 specifiers resolve to the same file.
 
@@ -823,5 +821,56 @@ specifiers resolve to the same file.
 **Regenerating after a version bump:** first check if the patch is still
 needed: `bun -e 'import("@vercel/sandbox")'` without it. If the import
 succeeds, delete the patch, this section and the guard test. If not,
-`bun patch @vercel/sandbox`, change the two specifiers,
-`bun patch --commit 'node_modules/@vercel/sandbox'`, then run the guard test.
+`bun patch @vercel/sandbox` (and `@vercel/drives`), change the specifiers,
+`bun patch --commit 'node_modules/@vercel/<name>'`, delete the copies `bun patch`
+leaves at `node_modules/@vercel/<name>`, run `bun install`, then run the guard test.
+
+## sonner (`sonner@<version>.patch`)
+
+**Why:** #9938. Sonner treats a `loading` toast as not dismissable: it hides the
+close button and ignores swipe for that type, even with `closeButton` set on the
+`Toaster`. A loading toast stays until code replaces it, so a slow merge queue
+left "Adding to queue…" toasts on screen with no way to close them. Any loading
+toast must be dismissable by the user.
+
+**What it changes** (`dist/index.js` and `dist/index.mjs`): two lines in
+`Toast`. `disabled` is no longer `true` for loading toasts (it gated swipe and
+the close click), and the close button renders for every type. Loading toasts
+still do not auto-close.
+
+**Guard test:** `apps/desktop/src/sonner-dismissable-loading-patch.test.ts`.
+
+**Regenerating after a version bump** (~2 min):
+
+```bash
+bun patch sonner@<new-version>
+# in node_modules/sonner/dist/index.{js,mjs}: set `const disabled = false;`
+# and drop `&& toastType !== 'loading'` from the close button condition
+bun patch --commit 'node_modules/sonner'
+bun test apps/desktop/src/sonner-dismissable-loading-patch.test.ts
+```
+
+**Removing:** delete the patch, the `patchedDependencies` entry and the guard
+test once sonner lets loading toasts be dismissed.
+
+## @vitest/browser (`@vitest%2Fbrowser@<version>.patch`)
+
+**Why:** the story tests (`bun run test:stories`) open one WebSocket per story file. On a small CI
+runner the first attempt sometimes drops before it opens. Vitest reconnects, but the code that
+waits for the connection still holds the promise of the first attempt, so the file never starts
+and the run fails after 60 s with `Cannot connect to the server in 60 seconds`. Every test
+passes; a different file is hit each time. It failed 2 of 8 Stories runs with 220 story files and
+did not reproduce on a laptop. Upstream:
+[vitest-dev/vitest#10166](https://github.com/vitest-dev/vitest/issues/10166), open, no released
+fix.
+
+**What it changes** (`dist/client.js`, `registerWS`): one pending promise is kept across
+reconnect attempts, so a waiter resolves when any attempt opens.
+
+**Guard test:** `apps/storybook/vitestBrowserReconnectPatch.test.ts`. It drops the first socket
+of the installed client and checks that an earlier waiter resolves on the reconnect.
+
+**Regenerating after a version bump:** check whether the upstream issue is fixed in the new
+version. If it is, delete the patch, this section and the test. If not, `bun patch
+@vitest/browser`, make the same edit, `bun patch --commit 'node_modules/@vitest/browser'`, then
+`bun test apps/storybook/vitestBrowserReconnectPatch.test.ts`.

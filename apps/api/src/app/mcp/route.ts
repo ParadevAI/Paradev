@@ -17,6 +17,7 @@ import {
 import {
 	getRequestOrigin,
 	mcpProtectedResourceMetadataUrl,
+	mcpResourceOrigin,
 	mcpUnauthorizedResponse,
 } from "@/lib/oauth-metadata";
 
@@ -86,6 +87,8 @@ async function handle(req: Request): Promise<Response> {
 	}
 
 	ctx.relayUrl = env.RELAY_URL;
+	const requestHost = new URL(mcpResourceOrigin(req, env.NEXT_PUBLIC_API_URL))
+		.host;
 
 	const server = createMcpServer({
 		onToolCall: (event) => {
@@ -102,6 +105,7 @@ async function handle(req: Request): Promise<Response> {
 					error_message: event.errorMessage,
 					mcp_server: "superset-v2",
 					mcp_server_version: MCP_SERVER_VERSION,
+					request_host: requestHost,
 				},
 				groups: { organization: event.organizationId },
 			});

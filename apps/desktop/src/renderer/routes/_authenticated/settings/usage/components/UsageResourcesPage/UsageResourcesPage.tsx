@@ -2,6 +2,7 @@ import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	DropdownMenu,
@@ -18,7 +19,6 @@ import {
 	HiOutlineChevronRight,
 } from "react-icons/hi2";
 import { LuRefreshCw } from "react-icons/lu";
-import { useIsV2CloudEnabled } from "renderer/hooks/useIsV2CloudEnabled";
 import { UsageSeverityBadge } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/ResourceConsumption/components/UsageSeverityBadge";
 import { useResourceNavigation } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/ResourceConsumption/hooks/useResourceNavigation";
 import { useResourceSnapshot } from "renderer/routes/_authenticated/_dashboard/components/TopBar/components/ResourceConsumption/hooks/useResourceSnapshot";
@@ -255,8 +255,6 @@ function toggleSetMember(previous: Set<string>, member: string): Set<string> {
 
 export function UsageResourcesPage() {
 	const { t } = useLingui();
-	const isV2 = useIsV2CloudEnabled();
-	const surface = isV2 ? "v2" : "v1";
 	const [sortOption, setSortOption] = useState<SortOption>("memory");
 	const [collapsedProjects, setCollapsedProjects] = useState<Set<string>>(
 		new Set(),
@@ -271,10 +269,10 @@ export function UsageResourcesPage() {
 		isFetching,
 		sidebarProjectOrder,
 		sidebarWorkspaceOrder,
-	} = useResourceSnapshot(surface);
+	} = useResourceSnapshot();
 
 	const { getPaneName, navigateToWorkspace, navigateToPane } =
-		useResourceNavigation({ surface, onNavigate: () => {} });
+		useResourceNavigation({ onNavigate: () => {} });
 
 	const samples = useResourceSampleBuffer(snapshot);
 
@@ -356,7 +354,10 @@ export function UsageResourcesPage() {
 						message: "Refresh metrics",
 					})}
 				>
-					<LuRefreshCw className={cn("size-3", isFetching && "animate-spin")} />
+					<SpinningIcon
+						icon={LuRefreshCw}
+						className={cn("size-3", isFetching && "animate-spin")}
+					/>
 				</Button>
 			</div>
 

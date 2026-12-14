@@ -21,12 +21,13 @@ export type WorkspaceHostTarget =
 			hostId: string;
 			url: string;
 			/** The desktop stream's gate address; the pane connects here, not to host-service. */
-			desktopUrl: string;
+			desktopUrl: string | null;
+			provisioning: boolean;
 	  };
 
 /**
  * Resolves a workspace ID to its owning host-service target: a cloud
- * workspace's sandbox gate address once its sandbox is awake, this machine's
+ * workspace's sandbox gate address once it has a ticket, this machine's
  * host-service, or another host through the relay.
  */
 export function useWorkspaceHostTarget(
@@ -50,6 +51,7 @@ export function useWorkspaceHostTarget(
 				hostId: workspaceId,
 				url: sandbox.url,
 				desktopUrl: sandbox.desktopUrl,
+				provisioning: sandbox.provisioning === true,
 			};
 		}
 		if (!match) {

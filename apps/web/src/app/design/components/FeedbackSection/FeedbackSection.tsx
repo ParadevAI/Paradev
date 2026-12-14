@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { Alert, AlertDescription, AlertTitle } from "@superset/ui/alert";
 import { Button } from "@superset/ui/button";
 import {
@@ -23,6 +22,7 @@ import { ComponentCard } from "../ComponentCard";
 import { ShowcaseSection } from "../ShowcaseSection";
 
 export function FeedbackSection() {
+	const { i18n } = useLingui();
 	const [progress, setProgress] = useState(20);
 
 	useEffect(() => {
@@ -168,7 +168,10 @@ export function FeedbackSection() {
 				)}
 			>
 				<div className="flex w-full max-w-64 flex-col items-center gap-5">
-					<Progress value={progress} />
+					<Progress
+						value={progress}
+						aria-label={i18n._(msg({ message: "Progress" }))}
+					/>
 					<div className="flex items-center gap-3 text-muted-foreground">
 						<Spinner className="size-4" />
 						<Spinner className="size-6" />

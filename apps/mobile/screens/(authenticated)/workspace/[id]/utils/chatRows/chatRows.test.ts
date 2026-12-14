@@ -52,6 +52,25 @@ describe("chatRows", () => {
 		]);
 	});
 
+	test("prompts that share a client id still get distinct keys", () => {
+		const groups: TurnGroup[] = [
+			{
+				turn: turn("t1", "completed"),
+				turnId: "t1",
+				entries: [{ kind: "item", item: user("u1", "shared") }],
+			},
+			{
+				turn: turn("t2", "completed"),
+				turnId: "t2",
+				entries: [{ kind: "item", item: user("u2", "shared") }],
+			},
+		];
+		expect(chatRows(groups, []).map((row) => row.key)).toEqual([
+			"shared",
+			"u2",
+		]);
+	});
+
 	test("a running turn with nothing live ends with a working line", () => {
 		const groups: TurnGroup[] = [
 			{
@@ -61,6 +80,26 @@ describe("chatRows", () => {
 			},
 		];
 		expect(chatRows(groups, []).at(-1)?.kind).toBe("working");
+	});
+
+	test("a streaming reply keeps the working line under it until the turn ends", () => {
+		const reply = {
+			id: "a1",
+			kind: "agent_message",
+			text: "Hi",
+			startedAtMs: 1,
+		};
+		const groups = [
+			{
+				turn: turn("t1", "running"),
+				turnId: "t1",
+				entries: [{ kind: "item", item: reply }],
+			},
+		] as unknown as TurnGroup[];
+		expect(chatRows(groups, []).map((row) => row.kind)).toEqual([
+			"item",
+			"working",
+		]);
 	});
 
 	test("a stop recorded in the agent's history is a stopped line where it happened", () => {

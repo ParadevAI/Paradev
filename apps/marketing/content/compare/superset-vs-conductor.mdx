@@ -1,8 +1,8 @@
 ---
 title: "Paradev vs Conductor: local agents, cloud workspaces, and review"
-description: "Conductor is joining Meta and winding down. How Paradev and Conductor compared for parallel coding agents, cloud workspaces, team collaboration, and iPhone access, and what Conductor users can do now."
+description: "Compare Paradev and Conductor for parallel coding agents, local and cloud workspaces, review, team collaboration, and mobile access."
 date: 2026-02-02
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - conductor
@@ -14,42 +14,41 @@ keywords:
   - conductor vs superset
   - conductor shutting down
   - migrate from conductor
+  - conductor meta
+  - conductor for teams
 ---
 
-On November 4, 2026, Conductor announced that it is joining Meta. It takes no new sign-ups, and the app can no longer be downloaded. Conductor Cloud becomes read-only on November 13, 2026, and shuts down on November 20, 2026. The local Mac app gets new models and critical bug fixes until early 2027, then winds down. See [Conductor's announcement](https://www.conductor.build/announcement). If you use Conductor today, follow [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local app or [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
-
-This page shows how the two products compared before the wind-down. Paradev and Conductor both organized parallel coding tasks into separate workspaces. Conductor added cloud workspaces, shared team conversations, an API and MCP server, scheduled Routines, and, on October 2, 2026, an iOS app that worked with its cloud workspaces. Paradev's iPhone and iPad app connects to its cloud workspaces and to the hosts you own, so you can continue workspace terminals and review diffs wherever the agents run.
+Paradev and Conductor both organize parallel coding tasks into separate workspaces. Conductor is still in active development after its move to Meta: its [changelog](https://www.conductor.build/changelog) announced "Conductor is joining Meta" on November 4, 2026, then said on November 13 that ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back), and lists version 0.104.0 on December 4, 2026. Conductor offers local Mac workspaces, cloud workspaces with multiplayer, an API and MCP server, scheduled Routines, and an iOS app with cloud access and experimental remote control of local Mac workspaces. Paradev's iPhone, iPad, and Android app connects to its cloud workspaces and to the hosts you own, so you can continue workspace terminals and review diffs wherever the agents run.
 
 ## At a Glance
 
 | Requirement | Paradev | Conductor |
 |---|---|---|
-| Agents | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp, and any custom CLI agent you add | Claude Code, Codex, Cursor, OpenCode |
-| Status | Available | Joining Meta; closed to new users; local Mac app winds down after early 2027 |
-| Work location | Local workspaces, connected hosts, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), and [cloud workspaces](https://docs.paradev.com/cloud-workspaces) | Local Mac workspaces; cloud sandboxes shut down November 20, 2026 |
+| Agents | Claude Code, Codex, OpenCode, Gemini CLI, Cursor Agent, Copilot, Amp, and any custom CLI agent you add | Claude Code, Codex, Cursor, OpenCode, Muse Code, and Antigravity |
+| Work location | Local workspaces, connected hosts, your own Linux server ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), and [cloud workspaces](https://docs.paradev.com/cloud-workspaces) | Local Mac workspaces and cloud sandboxes |
 | Review | Changes pane commits, pushes, and opens PRs; PR pane shows checks, review threads, and merge | Diffs, checks, pull requests, merge and archive |
-| Team access | Hosts you add, with access granted per member, plus organization access | Shared cloud workspaces and conversations (Conductor Cloud, shuts down November 20, 2026) |
+| Team access | Hosts you add, with access granted per member, plus organization access | Shared cloud workspaces; multiplayer workspace links where teammates prompt agents together; Team plans are invite-only |
 | Browser | In-app browser pane with Design Mode: pick an element and send it to an agent | Browser preview |
-| Automations | Pro scheduled agent runs on a selected host, with run history and retry for failed runs | Routines on a schedule or from a GitHub action, run in the cloud (ends with Conductor Cloud on November 20, 2026) |
+| Automations | Pro scheduled agent runs on a selected host, with run history and retry for failed runs | Routines on a schedule or from a GitHub action, run in the cloud |
 | Programmatic control | CLI, TypeScript SDK, and MCP server | API and Conductor MCP |
-| Phone | iPhone and iPad app on the App Store, iOS or iPadOS 26+, Pro; works with cloud workspaces and your own hosts | iOS app (October 2, 2026); worked with cloud workspaces, which shut down November 20, 2026 |
-| Pricing | Free; Pro {{price:pro}}/user/month or {{price:pro:yearly}} billed yearly; Team {{price:team}} or {{price:team:yearly}} billed yearly; Ultra {{price:ultra}}; Enterprise custom | No longer on sale; existing Pro users keep Pro features at no cost; active cloud subscribers get refunds |
+| Phone | iPhone and iPad app on the App Store, iOS or iPadOS 26+, Pro; works with cloud workspaces and your own hosts | iOS app; cloud workspaces and [experimental remote control of local Mac workspaces](https://www.conductor.build/docs/reference/remote-control). The Mac must stay open, awake, and online for remote control. |
+| Pricing | Free; Pro {{price:pro}}/user/month or {{price:pro:yearly}} billed yearly; Team {{price:team}} or {{price:team:yearly}} billed yearly; Ultra {{price:ultra}}; Enterprise custom. Paid plans can access cloud; see [pricing](/pricing) for included usage and metered extras. | See Conductor for [current plans and account access](https://www.conductor.build/docs/cloud/faq) |
 
-Conductor's [introduction](https://www.conductor.build/docs) lists four agent harnesses and its review path. Its [Cloud documentation](https://www.conductor.build/docs/cloud) explains shared environments and isolated sandboxes. Its [iOS app](https://www.conductor.build/changelog/0.90.0-conductor-for-ios) shipped on October 2, 2026 for Pro users and worked with cloud workspaces.
+Conductor's [home page](https://www.conductor.build/) lists six agents and its multiplayer workspaces, and its [introduction](https://www.conductor.build/docs) describes its review path. Its [Cloud documentation](https://www.conductor.build/docs/cloud) explains shared environments and isolated sandboxes. Its current docs also describe [experimental remote control of local Mac workspaces from iPhone](https://www.conductor.build/docs/reference/remote-control). Conductor facts were checked against its site, docs, and changelog on December 7, 2026.
 
 ## Paradev requirements
 
-Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. Desktop supports macOS and an experimental Linux AppImage. Windows is not yet available. Paradev is open source under the MIT License. Conductor users who liked its chat can use the [chat interface](https://docs.paradev.com/chat) for Claude Code, Codex, OpenCode, and Pi.
+Paradev runs CLI coding agents in separate workspaces, with terminals and diff review in one app. Desktop runs on macOS, with an experimental Linux AppImage. Paradev is open source under the MIT License. Conductor users who liked its chat can use the [chat interface](https://docs.paradev.com/chat) for Claude Code, Codex, OpenCode, and Pi.
 
-For many sessions at once, the Workspaces page groups workspaces by state (Needs attention, Working, Needs review, Idle, Merged) across all your hosts. Interrupted agent sessions resume in the same pane, and subagents that Claude Code or Codex start show under their parent agent.
+For many sessions at once, the Workspaces board sorts workspaces into columns by state (Idle, Working, Needs attention, Finished · unread, In review, Merged, Deleted) across all your hosts. Interrupted agent sessions resume in the same pane, and subagents that Claude Code or Codex start show under their parent agent.
 
-To use [Paradev on iPhone and iPad](/mobile), you need iOS 26 or iPadOS 26 or later, and Pro. Cloud workspaces work without keeping your own computer connected; for workspaces on your own machine, that host must stay online. Remote access and automations also require a paid plan. See [pricing](/pricing) and [remote access setup](https://docs.paradev.com/remote-access).
+To use [Paradev on iPhone, iPad, or Android](/mobile), you need Pro. On iPhone and iPad it requires iOS 26 or iPadOS 26 or later. Cloud workspaces work without keeping your own computer connected; for workspaces on your own machine, that host must stay online. Remote access and automations also require a paid plan. See [pricing](/pricing) and [remote access setup](https://docs.paradev.com/remote-access).
 
 ## Try it in your repository
 
 This comparison is published by Paradev. The linked Conductor documentation supports the feature descriptions; the trial below is an evaluation method, not a measured performance ranking.
 
-If you still have the Conductor Mac app, use the same repository commit, agent, model, and two independent task prompts in each app. Record the app and agent versions, the date, and any setup differences. The [parallel-task guide](/blog/parallel-coding-agents-guide) includes scoped prompts.
+To compare the apps, use the same repository commit, agent, model, and two independent task prompts in each app. Record the app and agent versions, the date, and any setup differences. The [parallel-task guide](/blog/parallel-coding-agents-guide) includes scoped prompts.
 
 | Trial step | Evidence to record |
 |---|---|
@@ -63,27 +62,36 @@ Measure setup and review time separately from agent execution time. Repeat befor
 
 ![Reviewing a change in Paradev.](/images/readme/diff-viewer.png)
 
-## What Conductor users can do now
+## Which is better for a team on Macs?
 
-Conductor is closed to new users, so it is no longer an option to pick. Existing users keep the local Mac app until early 2027. If you use Conductor Cloud, read and export your chats before November 20, 2026, when Conductor begins to delete cloud data. Conductor says its team will ship something new early next year.
+Both run on a Mac, so the choice turns on how your team shares work.
 
-Choose Paradev if you want to answer an agent from your iPhone and review its changes while the task runs on your own computer, a host, or a cloud workspace, with any CLI agent. Validate the setup with the [phone walkthrough](/blog/claude-code-codex-iphone). To move your work, follow the [local app guide](https://docs.paradev.com/migrate-from-conductor) or the [Conductor Cloud guide](https://docs.paradev.com/migrate-from-conductor-cloud).
+Choose Conductor if your team wants to work in the same cloud workspace at the same time. Its home page describes multiplayer workspaces: share a workspace link, see who is active, and prompt agents together in real time. Its [Cloud docs](https://www.conductor.build/docs/cloud) give each organization one shared Cloud Computer that new workspaces start from. Check access first: its [Cloud FAQ](https://www.conductor.build/docs/cloud/faq) says cloud workspaces need a Pro, Teams, or Enterprise plan, and that Team plans are currently invite-only.
+
+Choose Paradev if your team wants shared machines it controls and scheduled runs it can review:
+
+- **A shared Mac or Linux host.** Turn on Remote Access on a Mac mini or a Linux server, then grant each teammate access in **Settings → Hosts**. Agents keep working there when laptops close.
+- **Cloud workspaces on Team or Ultra.** A cloud workspace is visible to your organization by default, or only to you and the members or teams you share it with.
+- **Scheduled runs a teammate can pick up.** Pro automations run on a host or in a cloud workspace, and each run makes a workspace that anyone with access can open, review, and continue.
+- **Any CLI agent.** Each teammate can use the agent they already pay for. A cloud workspace a person starts uses that person's agent sign-in, and a shared cloud workspace keeps using its creator's.
+
+Run the same two tasks in both apps on one team repository, and compare how a second person finds, reviews, and finishes the work.
+
+If you choose to move, see [Move from Conductor to Paradev](/conductor) for the options, and save your branches and the records you want to keep first. Then follow the [local app guide](https://docs.paradev.com/migrate-from-conductor) or the [Conductor Cloud guide](https://docs.paradev.com/migrate-from-conductor-cloud).
+
+With Paradev, each teammate can also answer an agent from a phone and review its changes while the task runs on a computer, a host, or a cloud workspace. Validate the setup with the [phone walkthrough](/blog/claude-code-codex-iphone).
 
 Compare the current [Paradev plans](/pricing), including compute and agent-provider costs. Agent-provider usage is billed separately.
 
 ## Frequently Asked Questions
 
-### Is Conductor shutting down?
-
-Conductor is joining Meta. It takes no new sign-ups, and the app can no longer be downloaded. Conductor Cloud becomes read-only on November 13, 2026, and shuts down on November 20, 2026. The local Mac app gets new models and critical bug fixes until early 2027, then winds down.
-
 ### Is Conductor only for local work?
 
-Until November 20, 2026, Conductor had both local Mac workspaces and cloud sandboxes, including team collaboration. After that date, only the local Mac app remains, for existing users.
+No. Conductor documents local Mac workspaces and [cloud sandboxes](https://www.conductor.build/docs/cloud), including shared cloud workspaces. Its iOS app also offers [experimental remote control of local Mac workspaces](https://www.conductor.build/docs/reference/remote-control).
 
 ### Can Conductor run OpenCode?
 
-Yes. Its introduction lists OpenCode alongside Claude Code, Codex, and Cursor.
+Yes. Its home page lists OpenCode alongside Claude Code, Codex, Cursor, Muse Code, and Antigravity.
 
 ### Does Paradev require switching editors?
 
