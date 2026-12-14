@@ -2849,7 +2849,7 @@ msgid "Already brought over to another organization. Switch to it to see this pr
 msgstr "Đã được chuyển sang một tổ chức khác. Hãy chuyển sang tổ chức đó để xem dự án này."
 
 msgid "Already brought over to another organization. Switch to it to see this workspace."
-msgstr "Đã được chuyển sang một tổ chức khác. Hãy chuyển sang tổ chức đó để xem workspace này."
+msgstr "Đã được chuyển sang một tổ chức khác. Hãy chuyển sang tổ chức đó để xem không gian làm việc này."
 
 msgid "Already has {MAX_ADDED} added Devs"
 msgstr "Đã có {MAX_ADDED} Dev được thêm"
@@ -13093,10 +13093,10 @@ msgid "Move the scripts in orca.yaml to .paradev/config.json, or ask an agent to
 msgstr "Chuyển các script trong orca.yaml sang .paradev/config.json, hoặc nhờ một agent làm giúp bạn."
 
 msgid "Move this workspace to {computerName}?"
-msgstr "Chuyển workspace này sang {computerName}?"
+msgstr "Chuyển không gian làm việc này sang {computerName}?"
 
 msgid "Move this workspace to the cloud?"
-msgstr "Chuyển workspace này lên cloud?"
+msgstr "Chuyển không gian làm việc này lên cloud?"
 
 msgid "Move to"
 msgstr "Chuyển sang"
@@ -13150,7 +13150,7 @@ msgid "Moving this chat here"
 msgstr "Đang chuyển cuộc trò chuyện này đến đây"
 
 msgid "Moving this workspace…"
-msgstr "Đang chuyển workspace này…"
+msgstr "Đang chuyển không gian làm việc này…"
 
 msgid "Multi-select"
 msgstr "Chọn nhiều"
@@ -14002,7 +14002,7 @@ msgid "No plugins yet. Add a repository to sync them."
 msgstr "Chưa có plugin nào. Thêm một repository để đồng bộ."
 
 msgid "No ports yet. Start a server in a terminal in this workspace, then click Forward on its port to open it on this computer."
-msgstr "Chưa có cổng nào. Hãy khởi động một máy chủ trong terminal của workspace này, rồi nhấp Chuyển tiếp trên cổng đó để mở trên máy tính này."
+msgstr "Chưa có cổng nào. Hãy khởi động một máy chủ trong terminal của không gian làm việc này, rồi nhấp Chuyển tiếp trên cổng đó để mở trên máy tính này."
 
 msgid "No posts yet."
 msgstr "Chưa có bài viết nào."
@@ -14789,7 +14789,7 @@ msgid "Only the person who created this page can change these."
 msgstr "Chỉ người tạo trang này mới có thể thay đổi."
 
 msgid "Only the person who created this workspace can change these."
-msgstr "Chỉ người tạo workspace này mới có thể thay đổi các mục này."
+msgstr "Chỉ người tạo không gian làm việc này mới có thể thay đổi các mục này."
 
 msgid "Only the plugins below"
 msgstr "Chỉ các plugin bên dưới"
@@ -19869,7 +19869,7 @@ msgid "Show everyone who opened this page"
 msgstr "Hiển thị tất cả những người đã mở trang này"
 
 msgid "Show everyone who opened this workspace"
-msgstr "Hiển thị tất cả những người đã mở workspace này"
+msgstr "Hiển thị tất cả những người đã mở không gian làm việc này"
 
 msgid "Show fewer"
 msgstr "Hiện ít hơn"
@@ -20343,7 +20343,7 @@ msgid "Snapshot the worktree before and after each chat turn, so its card lists 
 msgstr "Chụp ảnh worktree trước và sau mỗi lượt chat, để thẻ của lượt liệt kê mọi tệp đã thay đổi, kể cả sửa đổi bằng shell, và có thể hoàn tác chúng. Mỗi prompt sẽ chờ ảnh chụp của nó xong trước."
 
 msgid "Snapshots this workspace as it is now, with everything installed in it. New workspaces from the environment start from that snapshot."
-msgstr "Chụp nhanh workspace này ở trạng thái hiện tại, cùng mọi thứ đã cài đặt. Các không gian làm việc mới từ môi trường này bắt đầu từ bản chụp đó."
+msgstr "Chụp nhanh không gian làm việc này ở trạng thái hiện tại, cùng mọi thứ đã cài đặt. Các không gian làm việc mới từ môi trường này bắt đầu từ bản chụp đó."
 
 msgid "Snooze"
 msgstr "Tạm hoãn"
@@ -20405,7 +20405,7 @@ msgid "Someone else saved this environment's config while you were editing it"
 msgstr "Người khác đã lưu cấu hình của environment này trong lúc bạn đang sửa"
 
 msgid "Someone is moving this workspace…"
-msgstr "Có người đang di chuyển workspace này…"
+msgstr "Có người đang di chuyển không gian làm việc này…"
 
 msgid "Someone on the Paradev team will review this page. We only follow up if we need more from you."
 msgstr "Một thành viên của nhóm Paradev sẽ xem xét trang này. Chúng tôi chỉ liên hệ lại nếu cần thêm thông tin từ bạn."
@@ -22689,7 +22689,7 @@ msgid "This workspace's host runs an older host service than this app supports. 
 msgstr "Máy chủ của workspace này chạy dịch vụ máy chủ cũ hơn mức ứng dụng hỗ trợ. Hãy cập nhật để kết nối lại; workspace và các tệp không bị ảnh hưởng."
 
 msgid "This workspace's project is not on GitHub."
-msgstr "Dự án của workspace này không có trên GitHub."
+msgstr "Dự án của không gian làm việc này không có trên GitHub."
 
 msgid "Thorough reasoning effort"
 msgstr "Mức suy luận kỹ lưỡng"
