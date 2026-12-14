@@ -19,9 +19,13 @@ import {
 } from "@superset/shared/workspace-launch";
 import { z } from "zod";
 import type { HostDb } from "../../../../db";
-import { resolveHostAgentConfig } from "../../../../terminal-agents/agent-config";
+import {
+	agentLaunchEnv,
+	resolveHostAgentConfig,
+} from "../../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../../types";
 import { updateLocalWorkspace } from "../../../../workspaces/local-workspace-store";
+import { resolveDefaultAccountEnv } from "../../usage/default-account";
 import { listBranchNames } from "./list-branch-names";
 import { deduplicateBranchName } from "./sanitize-branch";
 
@@ -56,7 +60,7 @@ function sanitizeCustomBranchCandidate(raw: string): string {
 		.replace(/[-/]+$/g, "");
 }
 
-const TRAILING_PUNCTUATION = /[\s.,;:!?\-\u2013\u2014]+$/g;
+const TRAILING_PUNCTUATION = /[\s.,;:!?\-\u2013\u2014\u2026]+$/g;
 const WRAPPING_QUOTES = /^['"`]+|['"`]+$/g;
 
 /** First line only, unquoted, single-spaced, no trailing punctuation. */
@@ -205,11 +209,18 @@ export function canNameWithAgent(db: HostDb, agent: string): boolean {
 	return resolveNonInteractiveCommand(db, agent) !== null;
 }
 
+interface HeadlessCommand {
+	command: string;
+	/** The account the agent launches with; kept out of the command line. */
+	env: Record<string, string>;
+}
+
 function resolveNonInteractiveCommand(
 	db: HostDb,
 	agent: string,
-): string | null {
-	const presetId = resolveHostAgentConfig(db, agent)?.presetId ?? agent;
+): HeadlessCommand | null {
+	const config = resolveHostAgentConfig(db, agent);
+	const presetId = config?.presetId ?? agent;
 	if (!isBuiltinAgentId(presetId)) return null;
 	const definition = getBuiltinAgentDefinition(presetId);
 	if (!isTerminalAgentDefinition(definition)) return null;
@@ -222,7 +233,12 @@ function resolveNonInteractiveCommand(
 	const modelArgs = buildAgentModelArgs(presetId, smallModel);
 	const [bin, ...flags] = base.split(" ");
 	const command = [bin, ...modelArgs.map(quoteSingleShell), ...flags].join(" ");
-	return `${envOverlayPrefix(buildAgentModelEnv(presetId, smallModel))}${command}`;
+	return {
+		command: `${envOverlayPrefix(buildAgentModelEnv(presetId, smallModel))}${command}`,
+		env: config
+			? agentLaunchEnv(db, config)
+			: resolveDefaultAccountEnv(db, presetId),
+	};
 }
 
 function extractNamesJson(
@@ -259,7 +275,7 @@ function extractNamesJson(
 }
 
 async function generateNamesViaAgentCli(
-	command: string,
+	{ command, env: accountEnv }: HeadlessCommand,
 	prompt: string,
 	namingInstructions?: string | null,
 	signal?: AbortSignal,
@@ -282,8 +298,6 @@ async function generateNamesViaAgentCli(
 	// terminal (nvm/bun-global paths a GUI-launched host-service lacks).
 	// cwd is a scratch dir: naming runs before the worktree exists and the
 	// agent must not pick up repo context or act on files.
-	const shellCommand = `${command} ${quoteSingleShell(namingPrompt)}`;
-
 	// The CLIs prefer provider keys in the environment over their own stored
 	// auth (claude disables its claude.ai login when ANTHROPIC_API_KEY is
 	// set). Strip them so the agent names with the credentials the user
@@ -291,6 +305,17 @@ async function generateNamesViaAgentCli(
 	const env = { ...process.env };
 	delete env.ANTHROPIC_API_KEY;
 	delete env.OPENAI_API_KEY;
+	// A shell startup file can export its own account. The command sets the
+	// launch account again after startup, by reference: no value on argv.
+	const account = Object.entries(accountEnv)
+		.map(([key, value], index) => {
+			const carrier = `PARADEV_NAMING_ENV_${index}`;
+			env[key] = value;
+			env[carrier] = value;
+			return `${key}="$${carrier}" `;
+		})
+		.join("");
+	const shellCommand = `${account}${command} ${quoteSingleShell(namingPrompt)}`;
 
 	const output = await new Promise<string | null>((resolve) => {
 		const child = spawn(shell, ["-lc", shellCommand], {
