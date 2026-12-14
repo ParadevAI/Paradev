@@ -1086,6 +1086,15 @@ export const INHERITED_IDENTITY = [
 	`${SANDBOX_PATHS.workspace}/.env`,
 	CODEX_AUTH_PATH,
 	CODEX_SYSTEM_CONFIG_PATH,
+	// The saver's chats, shell history and MCP sign-ins; an organization environment would hand them to every member.
+	`${SANDBOX_PATHS.home}/.claude/.credentials.json`,
+	`${SANDBOX_PATHS.home}/.claude/projects`,
+	`${SANDBOX_PATHS.home}/.claude/sessions`,
+	`${SANDBOX_PATHS.home}/.claude/session-env`,
+	`${SANDBOX_PATHS.home}/.claude/shell-snapshots`,
+	`${SANDBOX_PATHS.home}/.claude/history.jsonl`,
+	`${SANDBOX_PATHS.home}/.zsh_history`,
+	`${SANDBOX_PATHS.home}/.bash_history`,
 ];
 
 /** Removes what a box wrote for the workspace it was, so a fork starts clean. */

@@ -854,6 +854,14 @@ test("a drive fork loses the identity a golden loses, at its drive path, and its
 		"/mnt/superset-drive/home/.gitconfig",
 		"/mnt/superset-drive/workspace/.env",
 		"/mnt/superset-drive/home/.codex/auth.json",
+		"/mnt/superset-drive/home/.claude/.credentials.json",
+		"/mnt/superset-drive/home/.claude/projects",
+		"/mnt/superset-drive/home/.claude/sessions",
+		"/mnt/superset-drive/home/.claude/session-env",
+		"/mnt/superset-drive/home/.claude/shell-snapshots",
+		"/mnt/superset-drive/home/.claude/history.jsonl",
+		"/mnt/superset-drive/home/.zsh_history",
+		"/mnt/superset-drive/home/.bash_history",
 		"/mnt/superset-drive/owner",
 	]);
 });
