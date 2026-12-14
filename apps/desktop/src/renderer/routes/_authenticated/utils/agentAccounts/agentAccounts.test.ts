@@ -6,6 +6,7 @@ import {
 	cloudRouterAccount,
 	dedupeLocalAccounts,
 	listAgentAccounts,
+	loginToSelect,
 	routerAccountId,
 	sessionAgentAccount,
 } from "./agentAccounts";
@@ -144,6 +145,43 @@ describe("listAgentAccounts", () => {
 		expect(
 			count(cloud, [login({}), login({ accountKey: "/home/.claude-team" })]),
 		).toBe(3);
+		expect(count(router({ ...cloud, plan: "team" }), [login({})])).toBe(2);
+	});
+
+	test("one email with a personal plan and a workspace seat merges with the login on the router account's plan", () => {
+		const team = login({
+			accountKey: "/home/.claude-team",
+			selection: "/home/.claude-team",
+			plan: "team",
+			isDefault: false,
+		});
+		const rows = mergeRouterAccounts(
+			"claude",
+			[router({ id: "cloud", email: "kiet@work.example", plan: "team" })],
+			[login({}), team],
+			false,
+		);
+		expect(rows).toHaveLength(2);
+		expect(rows[0]?.login).toBe(team);
+	});
+
+	test("a merged row selects its login only while the agent runs on local logins", () => {
+		const [merged, routerOnly] = mergeRouterAccounts(
+			"claude",
+			[
+				router({ id: "cloud", email: "kiet@work.example" }),
+				router({ id: "spare", priority: 2 }),
+			],
+			[login({})],
+			false,
+		);
+		const own = login({ accountKey: "/home/.claude-own" });
+		expect(merged && loginToSelect(merged, true)?.selection).toBe(
+			"/home/.claude-work",
+		);
+		expect(merged && loginToSelect(merged, false)).toBeNull();
+		expect(routerOnly && loginToSelect(routerOnly, true)).toBeNull();
+		expect(loginToSelect(own, false)).toBe(own);
 	});
 });
 

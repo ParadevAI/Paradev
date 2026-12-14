@@ -7,7 +7,9 @@ import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import {
+	type AgentAccount,
 	agentAccountName,
+	loginToSelect,
 	routerAccountId,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
@@ -61,7 +63,7 @@ export function AgentAccounts({
 	);
 	const [removeTarget, setRemoveTarget] = useState<UsageAccount | null>(null);
 	const [makeDefault, setMakeDefault] = useState<{
-		account: UsageAccount;
+		account: AgentAccount;
 		prompt: MakeDefaultPrompt;
 	} | null>(null);
 	const reconnect = useReconnectRouterAccount(hostUrl);
@@ -114,7 +116,7 @@ export function AgentAccounts({
 	const accountLabelOf = (account: UsageAccount) =>
 		agentAccountName(account) ?? providerLabel;
 
-	const askMakeDefault = async (account: UsageAccount) => {
+	const askMakeDefault = async (account: AgentAccount) => {
 		setPreparingDefault(true);
 		let runningCount = 0;
 		try {
@@ -155,7 +157,7 @@ export function AgentAccounts({
 	};
 
 	const makeDefaultAccount = (
-		account: UsageAccount,
+		account: AgentAccount,
 		restartRunning: boolean,
 	) => {
 		const accountLabel = accountLabelOf(account);
@@ -163,8 +165,12 @@ export function AgentAccounts({
 			if (restartRunning) restartRunningAgents(accountLabel);
 			else showMadeDefaultToast(accountLabel);
 		};
+		const login = loginToSelect(
+			account,
+			routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
+		);
 		const id = routerAccountId(account);
-		if (id) {
+		if (!login && id) {
 			void changeRouterAccount((client) =>
 				client.setDefault.mutate({ id }),
 			).then((changed) => {
@@ -172,9 +178,9 @@ export function AgentAccounts({
 			});
 			return;
 		}
-		if (!managedAgent) return;
+		if (!managedAgent || !login) return;
 		setDefault.mutate(
-			{ agent: managedAgent, selection: account.selection },
+			{ agent: managedAgent, selection: login.selection },
 			{
 				onSuccess: () => {
 					void routerQuery.invalidate();

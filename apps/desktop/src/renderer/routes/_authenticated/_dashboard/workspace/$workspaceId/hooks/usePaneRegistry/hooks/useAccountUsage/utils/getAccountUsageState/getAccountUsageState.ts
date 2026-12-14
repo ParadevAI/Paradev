@@ -26,9 +26,11 @@ export function getAccountUsageState({
 	failed: boolean;
 	now: number;
 }) {
+	const readableLogins = logins.filter((login) => login.status === "ok");
 	const account =
 		identity && identity.source !== "environment"
-			? sessionAgentAccount(accounts, identity, logins)
+			? (sessionAgentAccount(readableLogins, identity) ??
+				sessionAgentAccount(accounts, identity, logins))
 			: undefined;
 	const windows =
 		account?.windows.filter(

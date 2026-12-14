@@ -5,6 +5,7 @@ export {
 	dedupeLocalAccounts,
 	isUsableRouterAccount,
 	listAgentAccounts,
+	loginToSelect,
 	routedRouterAccount,
 	routerAccountId,
 	type SessionLogin,

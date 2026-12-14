@@ -23,7 +23,9 @@ import {
 } from "renderer/routes/_authenticated/components/AgentComposer/constants";
 import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
 import {
+	type AgentAccount,
 	agentAccountName,
+	loginToSelect,
 	routedRouterAccount,
 	routerAccountId,
 	sessionAgentAccount,
@@ -78,10 +80,12 @@ export function UsageAccountMenu({
 	);
 	const setDefault = useSetDefaultUsageAccount(hostUrl ?? null);
 	const accounts = accountsFor(agent);
+	const localDefault =
+		routerQuery.data?.localDefaultAgents?.includes(agent) ?? false;
 	const routedId = routedRouterAccount(
 		agent,
 		routerQuery.data?.accounts ?? [],
-		routerQuery.data?.localDefaultAgents?.includes(agent) ?? false,
+		localDefault,
 	)?.id;
 	const routed = accounts.find(
 		(account) =>
@@ -99,10 +103,14 @@ export function UsageAccountMenu({
 			to: "/settings/usage",
 			search: workspaceId ? { workspaceId } : {},
 		});
-	const makeDefault = async (account: UsageAccount) => {
+	const makeDefault = async (account: AgentAccount) => {
+		const login = loginToSelect(account, localDefault);
 		const id = routerAccountId(account);
-		if (id === null) {
-			await setDefault.mutateAsync({ agent, selection: account.selection });
+		if (login || id === null) {
+			await setDefault.mutateAsync({
+				agent,
+				selection: (login ?? account).selection,
+			});
 			return;
 		}
 		if (!hostUrl) throw new Error("No host connection.");

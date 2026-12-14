@@ -74,7 +74,10 @@ export function dedupeLocalAccounts(accounts: UsageAccount[]): UsageAccount[] {
 	return [...unique.values()];
 }
 
-/** The readable local login of the same account. Null when the email is unknown or more than one login has it. */
+/**
+ * The readable local login of the same account. Null when the email is unknown, the plans differ, or more than one
+ * login matches: one email can hold a personal plan and a workspace seat.
+ */
 function sameAccountLogin(
 	account: RouterAccount,
 	localAccounts: UsageAccount[],
@@ -82,10 +85,12 @@ function sameAccountLogin(
 	const email = account.email?.toLowerCase();
 	if (!email || account.kind !== "subscription") return null;
 	if (!isUsableRouterAccount(account)) return null;
+	const plan = account.plan?.toLowerCase();
 	const logins = localAccounts.filter(
 		(local) =>
 			local.credentialKind === "subscription" &&
-			local.email?.toLowerCase() === email,
+			local.email?.toLowerCase() === email &&
+			(!plan || !local.plan || local.plan.toLowerCase() === plan),
 	);
 	const [login] = logins;
 	return logins.length === 1 && login?.status === "ok" ? login : null;
@@ -161,6 +166,15 @@ export function listAgentAccounts({
 				routedId ? { ...account, isDefault: false } : account,
 			),
 	];
+}
+
+/** The local login a pick of this row selects. A merged row keeps the launch path: its login while the agent runs on local logins. */
+export function loginToSelect(
+	account: AgentAccount,
+	localDefault: boolean,
+): UsageAccount | null {
+	if (routerAccountId(account) === null) return account;
+	return localDefault ? (account.login ?? null) : null;
 }
 
 export interface SessionLogin {
