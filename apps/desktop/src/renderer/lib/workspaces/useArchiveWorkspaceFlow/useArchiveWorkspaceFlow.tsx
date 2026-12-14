@@ -250,6 +250,7 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 			openArchivedView,
 			unarchiveWorkspace,
 			router,
+			navigate,
 			t,
 		],
 	);
