@@ -1,8 +1,8 @@
 ---
 title: "Paradev vs cmux (2026): Agent Terminal vs Agent Orchestrator"
-description: "Compare Paradev and cmux for running AI coding agents. See how a native terminal for agents differs from a Git worktree orchestration workspace."
+description: "Paradev vs cmux: a native macOS terminal for agents compared with a workspace that gives each agent a Git worktree, review, and automations."
 date: 2026-07-13
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "1v1"
 competitors:
   - cmux
@@ -17,6 +17,14 @@ keywords:
 
 Paradev and cmux both help you run many AI coding agents at once, but they sit in different categories. cmux is a native terminal built for agents: it makes concurrent sessions visible and controllable in one polished macOS app. Paradev is an orchestration workspace: it creates separate Git worktrees for new local branch-based workspaces and adds review, browser, and automation around the agents. One organizes your agent sessions; the other isolates and manages the work each agent does. Worktrees separate working files but do not sandbox processes or prevent merge conflicts; see [workspace types](https://docs.paradev.com/workspaces).
 
+Paradev publishes this comparison. cmux facts come from [cmux.com](https://cmux.com), its [pricing page](https://cmux.com/pricing), and its [repository](https://github.com/manaflow-ai/cmux) as of December 8, 2026.
+
+## Which should I try first?
+
+**Solo developer:** if you run one or two agents in your own terminal on a Mac and want them easier to watch, try cmux first: the app is free and keeps every session visible. If you run several agents on the same repository and want each on its own branch with a diff to review, try Paradev first; its Free plan covers one user with local workspaces.
+
+**Team:** try Paradev first. Shared Remote Access hosts, automations started by GitHub, Slack, Linear, or Sentry events, cloud workspaces, and iPhone, iPad, and Android apps are in Paradev's paid plans. cmux's Team plan centers on shared billing and cloud VMs, and each developer still manages branches in the terminal.
+
 ---
 
 ## At a Glance
@@ -25,12 +33,13 @@ Paradev and cmux both help you run many AI coding agents at once, but they sit i
 |---|---|---|
 | **Category** | Agent orchestration workspace | Native terminal for AI agents |
 | **What it does** | Runs multiple agents in parallel in separate Git worktrees, with review and browser | Runs agent sessions in vertical tabs and split panes with notifications and an embedded browser |
-| **Isolation** | Git worktrees for local branch-based workspaces | None built in -- isolation is left to the agent or to you |
+| **Isolation** | Git worktrees for local branch-based workspaces | None built in; isolation is left to the agent or to you |
 | **Agent support** | Any CLI agent (Claude Code, Codex, OpenCode, Cursor, Gemini, and more) | Any terminal agent (Claude Code, Codex, OpenCode, Gemini, Aider, Goose, and more) |
 | **Review tooling** | Built-in diff/file editor; commit, push, and open PRs; PR pane with checks and review threads | Terminal-native; review happens in the agent or your editor |
-| **Remote and cloud** | Remote Access hosts, Bring Your Own Cloud, cloud workspaces on Team and Ultra | SSH workspaces; cmux Cloud VMs (early access, paid plans) |
-| **Platform** | Desktop (macOS; experimental Linux AppImage; Windows unavailable), iPhone and iPad app, CLI, MCP server | macOS desktop; iOS app in TestFlight beta |
-| **License** | Open source (MIT) | Open source (GPL-3.0-or-later); its server software uses BUSL-1.1 |
+| **Remote and cloud** | Remote Access hosts, Bring Your Own Cloud, cloud workspaces on Team and Ultra | SSH workspaces; Linux cloud VMs on paid plans |
+| **Platform** | Desktop (macOS; experimental Linux AppImage), iPhone, iPad, and Android apps, CLI, MCP server | macOS desktop; iOS app in TestFlight beta, on Pro and above |
+| **License** | Open source ([MIT](https://github.com/ParadevAI/Paradev/blob/main/LICENSE.md)) | Open source ([GPL-3.0-or-later](https://github.com/manaflow-ai/cmux/blob/main/LICENSE)); its server directories use BUSL-1.1 |
+| **YC batch** | Spring 2026 | Summer 2024 |
 
 ---
 
@@ -40,7 +49,7 @@ Paradev is a local-first desktop workspace for AI coding agents. It launches Cla
 
 ## What Is cmux?
 
-cmux is a native macOS terminal built specifically for running AI coding agents. It uses libghostty for GPU-accelerated rendering and adds vertical tabs, split panes, notification "rings" around a pane when a process needs attention, an embedded scriptable browser, and a CLI and socket API. Its goal is to make many concurrent agent sessions visible and controllable in one native app, including surfacing an agent's subagents and Claude Code teammates as their own panes. It also opens workspaces over SSH, restores sessions and resumes supported agents after a relaunch, and has beta agent chat panes. Paid plans add cmux Cloud, persistent Linux VMs that open as cmux workspaces and keep running when your laptop is closed (early access), and an iOS app in TestFlight beta that attaches to terminals on your Mac. cmux runs any terminal-launchable agent. The macOS app is free and open source under GPL-3.0-or-later; its server software uses the Business Source License 1.1.
+cmux is a native macOS terminal built specifically for running AI coding agents. It uses libghostty for GPU-accelerated rendering and adds vertical tabs, split panes, notification "rings" around a pane when a process needs attention, an embedded scriptable browser, and a CLI and socket API. Its goal is to make many concurrent agent sessions visible and controllable in one native app, and `cmux claude-teams` opens Claude Code teammates as their own split panes. It also opens workspaces over SSH and restores sessions and resumes supported agents such as Claude Code and Codex after a relaunch. Paid plans add cloud VMs, persistent Linux machines that open as cmux workspaces, and Pro and above include an iOS app in TestFlight beta that pairs with your Mac. cmux runs any terminal-launchable agent. The macOS app is free and open source under GPL-3.0-or-later; its server software uses the Business Source License 1.1.
 
 > Note: two tools share the name "cmux." This page is about the native macOS agent terminal from manaflow. A separate, smaller project (craigsc/cmux) is a Claude-Code-only bash CLI that does use Git worktrees per agent; if that is the tool you mean, its model is closer to Paradev's but far narrower in scope.
 
@@ -56,17 +65,17 @@ Because cmux is terminal-native, reviewing and merging happens in the agent itse
 
 ### Beyond the Terminal
 
-Paradev extends past a single machine with Remote Access hosts, [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) on your own Linux server, [cloud workspaces](/cloud), scheduled automations with a TypeScript SDK, and CLI and MCP server surfaces. Both have an embedded browser you can drive from scripts: Paradev's in-app browser takes `superset browser` commands, and its CLI, SDK, and MCP server drive workspaces and terminals. cmux is focused on being an excellent native terminal on macOS, with a CLI and socket API for driving sessions, SSH workspaces, and cmux Cloud VMs (early access) on paid plans. cmux does not have scheduled automations. They can even be complementary: some developers will keep cmux as their daily agent terminal and reach for a worktree orchestrator when multiple agents need to touch the same repo.
+Paradev extends past a single machine with Remote Access hosts, [Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud) on your own Linux server, [cloud workspaces](/cloud), scheduled automations with a TypeScript SDK, and CLI and MCP server surfaces. Both have an embedded browser you can drive from scripts: Paradev's in-app browser takes `paradev browser` commands, and its CLI, SDK, and MCP server drive workspaces and terminals. cmux is focused on being an excellent native terminal on macOS, with a CLI and socket API for driving sessions, SSH workspaces, and cloud VMs on paid plans. Its README does not describe scheduled automations. They can even be complementary: some developers will keep cmux as their daily agent terminal and reach for a worktree orchestrator when multiple agents need to touch the same repo.
 
 ### Platform
 
-The cmux desktop app is macOS only today, and its iOS app is a TestFlight beta. Paradev supports macOS and an experimental Linux AppImage, plus an iPhone, iPad, and Android app and CLI and MCP surfaces. Windows is not available.
+The cmux desktop app is macOS only today, and its iOS app is a TestFlight beta. Paradev supports macOS and an experimental Linux AppImage, plus an iPhone, iPad, and Android app and CLI and MCP surfaces.
 
 ---
 
 ## Pricing
 
-Paradev offers a free tier, Pro at {{price:pro}}/seat/month, and Team ({{price:team}}) and Ultra ({{price:ultra}}) plans with cloud workspaces. cmux is free and open source. Its paid plans (Plus, Pro, Max, Team, and Enterprise) add cmux Cloud VMs, the iOS beta, and support. In both cases, you still pay the underlying providers for Claude Code, Codex, or any compatible API usage.
+Paradev offers a Free plan for one user, and Pro, Team, and Ultra plans priced per seat, with cloud workspaces on Team and Ultra. Current prices are on the [pricing page](/pricing). The cmux app is free and open source. Its [paid plans](https://cmux.com/pricing) (Plus at $15 a month, Pro at $50, Max at $200, Team at $60 per user, and Enterprise) add cloud VMs, the iOS beta from Pro up, and support. In both cases, you still pay the underlying providers for Claude Code, Codex, or any compatible API usage.
 
 ---
 
@@ -83,7 +92,7 @@ Paradev offers a free tier, Pro at {{price:pro}}/seat/month, and Team ({{price:t
 
 - Want a fast, native macOS terminal purpose-built for agent sessions
 - Mostly run one agent (or manage isolation yourself) and value terminal polish
-- Want a GPU-accelerated native terminal that shows subagents as their own panes and marks panes that need attention
+- Want a GPU-accelerated native terminal that shows Claude Code teammates as their own panes and marks panes that need attention
 - Prefer a GPL-licensed native macOS app
 
 **Verdict:** These tools are not really substitutes. cmux is the best fit if your goal is a beautiful native terminal that keeps many agent sessions organized. Paradev is the better fit if your goal is running multiple agents on the same repository in separate working directories, with review and orchestration built in. Many developers will end up using a terminal like cmux alongside an orchestrator like Paradev.
@@ -94,11 +103,11 @@ Paradev offers a free tier, Pro at {{price:pro}}/seat/month, and Team ({{price:t
 
 ### Does cmux use Git worktrees?
 
-The native macOS cmux terminal does not isolate tasks in Git worktrees itself -- that is left to the agent or to you. (A separate, smaller project that shares the name, craigsc/cmux, does use worktrees but only for Claude Code.) Paradev makes a worktree per task automatic.
+The native macOS cmux terminal does not isolate tasks in Git worktrees itself. That is left to the agent or to you. (A separate, smaller project that shares the name, craigsc/cmux, does use worktrees but only for Claude Code.) Paradev makes a worktree per task automatic.
 
 ### Is cmux only for macOS?
 
-The cmux desktop app is macOS only today. Its iOS app is in TestFlight beta and attaches to terminals that run on your Mac. Paradev supports macOS and experimental Linux; Windows is not available. Paradev also offers CLI and MCP surfaces.
+The cmux desktop app is macOS only today. Its iOS app is in TestFlight beta and pairs with your Mac. Paradev supports macOS and experimental Linux, with iPhone, iPad, and Android apps and CLI and MCP surfaces.
 
 ### Can I use cmux and Paradev together?
 
@@ -107,3 +116,7 @@ Yes. They solve different problems. You can keep cmux as your native agent termi
 ### What is the best terminal for AI coding agents?
 
 If you want a polished native terminal for agent sessions on macOS, cmux is a strong choice. If your bottleneck is coordinating several agents on one repository, the deciding factor becomes a worktree per task and review, which is what Paradev is built around. See our roundup of the [best terminal for AI coding agents](/compare/best-terminal-for-ai-coding).
+
+### Are cmux and Paradev both YC companies?
+
+Yes. cmux is in Y Combinator's Summer 2024 batch and Paradev is in Spring 2026. See [YC companies building coding agent tools](/compare/yc-companies-building-coding-agent-tools), and for every open-source option, [Best Open-Source App for Claude Code](/compare/best-open-source-app-for-claude-code).

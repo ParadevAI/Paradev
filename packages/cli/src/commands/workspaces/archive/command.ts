@@ -1,13 +1,13 @@
-import { boolean, CLIError, positional, string } from "@superset/cli-framework";
-import { rawErrorMessage } from "@superset/i18n/errors";
+import { boolean, positional, string } from "@superset/cli-framework";
+import { ToolError } from "@superset/tools";
+import {
+	isArchiveReport,
+	workspacesDelete,
+} from "@superset/tools/operations/workspaces/delete";
 import { resolveWorkspaceHost } from "../../../lib/cloud-workspaces";
 import { command } from "../../../lib/command";
-import { resolveHostTarget } from "../../../lib/host-target";
-import {
-	archiveOnHost,
-	type DeleteReport,
-	reportHostOutcomes,
-} from "./archiveOnHost";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
+import { reportArchive } from "./reportArchive";
 
 export default command({
 	description:
@@ -19,71 +19,27 @@ export default command({
 		local: boolean().desc("The workspaces are on this machine"),
 	},
 	run: async ({ ctx, args, options }) => {
-		const ids = args.ids as string[];
-		const organizationId = ctx.config.organizationId;
-		if (!organizationId) {
-			throw new CLIError("No active organization", "Run: paradev auth login");
-		}
-
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
+		});
 		const hostId = await resolveWorkspaceHost(
 			{ host: options.host, local: options.local },
 			ctx.api,
-			organizationId,
+			tools.organizationId,
 		);
-		if (!hostId) {
-			const archived: string[] = [];
-			const missing: string[] = [];
-			const failed: DeleteReport["failed"] = [];
-			for (const id of ids) {
-				try {
-					const result = await ctx.api.cloudWorkspace.delete.mutate({ id });
-					(result.deleted ? archived : missing).push(id);
-				} catch (error) {
-					failed.push({ id, reason: rawErrorMessage(error) });
-				}
+		try {
+			const { data } = await runOperation(
+				workspacesDelete,
+				{ hostId, ids: args.ids as string[] },
+				tools,
+			);
+			return reportArchive(data, hostId);
+		} catch (error) {
+			if (error instanceof ToolError && isArchiveReport(error.data)) {
+				return reportArchive(error.data, hostId);
 			}
-			const data: DeleteReport = {
-				deleted: archived,
-				notFound: missing,
-				failed,
-				warnings: [],
-			};
-			if (missing.length > 0 || failed.length > 0) {
-				const lines = [
-					...(missing.length > 0
-						? [`No cloud workspace in this organization: ${missing.join(", ")}`]
-						: []),
-					...failed.map(({ id, reason }) => `Failed: ${id}: ${reason}`),
-				];
-				const alsoArchived =
-					archived.length > 0 ? ` (archived: ${archived.join(", ")})` : "";
-				throw new CLIError(
-					`${lines.join("\n")}${alsoArchived}`,
-					missing.length > 0
-						? "Pass --local or --host <id> if it lives on a machine"
-						: undefined,
-					data,
-				);
-			}
-			return {
-				data,
-				message:
-					archived.length === 1
-						? `Archived cloud workspace ${archived[0]}`
-						: `Archived ${archived.length} cloud workspaces`,
-			};
+			throw error;
 		}
-
-		const target = await resolveHostTarget({
-			requestedHostId: hostId,
-			organizationId,
-			userJwt: ctx.bearer,
-			api: ctx.api,
-		});
-
-		return reportHostOutcomes(
-			await archiveOnHost(target.client, ids),
-			target.hostId,
-		);
 	},
 });

@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	Conversation,
 	ConversationContent,
@@ -18,13 +17,13 @@ import { Suggestion, Suggestions } from "@superset/ui/ai-elements/suggestion";
 import { ComponentCard } from "../../../components/ComponentCard";
 import { ShowcaseSection } from "../../../components/ShowcaseSection";
 
-const REASONING_TEXT = `The user wants the tooltip to show only the shortcut.
-
-1. Find the tooltip call sites.
-2. Drop the label, keep the \`HotkeyLabel\` keycaps.
-3. Verify the Kbd styling stays visible on the chip background.`;
+const REASONING_TEXT = msg({
+	message:
+		"The user wants the tooltip to show only the shortcut.\n\n1. Find the tooltip call sites.\n2. Drop the label, keep the `HotkeyLabel` keycaps.\n3. Verify the Kbd styling stays visible on the chip background.",
+});
 
 export function AiChatSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="ai-chat"
@@ -102,7 +101,7 @@ export function AiChatSection() {
 					isStreaming={false}
 				>
 					<ReasoningTrigger />
-					<ReasoningContent>{REASONING_TEXT}</ReasoningContent>
+					<ReasoningContent>{i18n._(REASONING_TEXT)}</ReasoningContent>
 				</Reasoning>
 			</ComponentCard>
 
@@ -115,10 +114,18 @@ export function AiChatSection() {
 				importPath="@superset/ui/ai-elements/suggestion"
 			>
 				<Suggestions className="w-full">
-					<Suggestion suggestion="Fix the failing tests" />
-					<Suggestion suggestion="Summarize this diff" />
-					<Suggestion suggestion="Write a PR description" />
-					<Suggestion suggestion="Refactor to shared helper" />
+					<Suggestion
+						suggestion={i18n._(msg({ message: "Fix the failing tests" }))}
+					/>
+					<Suggestion
+						suggestion={i18n._(msg({ message: "Summarize this diff" }))}
+					/>
+					<Suggestion
+						suggestion={i18n._(msg({ message: "Write a PR description" }))}
+					/>
+					<Suggestion
+						suggestion={i18n._(msg({ message: "Refactor to shared helper" }))}
+					/>
 				</Suggestions>
 			</ComponentCard>
 		</ShowcaseSection>

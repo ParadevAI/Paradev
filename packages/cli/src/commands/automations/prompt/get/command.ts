@@ -1,12 +1,23 @@
 import { isAgentMode, positional } from "@superset/cli-framework";
+import { automationsGetPrompt } from "@superset/tools/operations/automations/get-prompt";
 import { command } from "../../../../lib/command";
+import {
+	createCliToolContext,
+	runOperation,
+} from "../../../../lib/tool-context";
 
 export default command({
 	description: "Print an automation's prompt to stdout",
 	args: [positional("id").required().desc("Automation id")],
 	run: async ({ ctx, args, options }) => {
 		const id = args.id as string;
-		const { prompt } = await ctx.api.automation.getPrompt.query({ id });
+		const {
+			data: { prompt },
+		} = await runOperation(
+			automationsGetPrompt,
+			{ id },
+			createCliToolContext(ctx, { host: undefined, local: undefined }),
+		);
 		// `--quiet` is intentionally ignored here: it would route through
 		// `extractIds` and emit only the UUID (which the caller already has
 		// as input), discarding the prompt body. Plain stdout is the right

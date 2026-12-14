@@ -8,16 +8,18 @@ import { TableCell, TableRow } from "@superset/ui/table";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { LuChevronRight, LuExternalLink } from "react-icons/lu";
+import { MarqueeText } from "renderer/components/MarqueeText";
 import {
 	TRIGGER_PROVIDERS,
 	type TriggerProvider,
 } from "renderer/routes/_authenticated/_dashboard/automations/components/providers";
 import { providerLabelText } from "renderer/routes/_authenticated/_dashboard/automations/components/TriggersEditor/triggerMenu";
-import { describeRunError } from "renderer/routes/_authenticated/_dashboard/automations/utils/runErrorHelp";
 import { RUN_STATUS_META } from "renderer/routes/_authenticated/_dashboard/automations/utils/runStatus";
 import { runWorkspaceSearch } from "../../../utils/runWorkspaceSearch";
 import { RunPayloadPanel } from "../RunPayloadPanel";
+import { RunErrorPopover } from "./components/RunErrorPopover";
 
 export type OrgRun = RouterOutputs["automation"]["listOrgRuns"]["runs"][number];
 
@@ -46,6 +48,7 @@ export function RunRow({
 	const { t } = useLingui();
 	const { formatDateTime } = useFormat();
 	const navigate = useNavigate();
+	const [nameFocused, setNameFocused] = useState(false);
 
 	const meta = RUN_STATUS_META[run.status];
 	const provider = run.triggerKind
@@ -83,10 +86,17 @@ export function RunRow({
 								params: { automationId: run.automationId },
 							})
 						}
-						className="min-w-0 truncate text-left font-medium hover:underline"
-						title={run.automationName}
+						onFocus={(event) =>
+							setNameFocused(event.currentTarget.matches(":focus-visible"))
+						}
+						onBlur={() => setNameFocused(false)}
+						className="group/name block max-w-full text-left font-medium"
 					>
-						{run.automationName}
+						<MarqueeText title={run.automationName} forceActive={nameFocused}>
+							<span className="group-hover/name:underline group-focus-visible/name:underline">
+								{run.automationName}
+							</span>
+						</MarqueeText>
 					</button>
 				</TableCell>
 
@@ -94,7 +104,10 @@ export function RunRow({
 					{provider ? (
 						<span className="flex items-center gap-1.5">
 							<provider.icon className="size-3.5 shrink-0" />
-							<span className="truncate">
+							<span
+								className="min-w-0 truncate"
+								title={providerLabelText(provider.label)}
+							>
 								{providerLabelText(provider.label)}
 							</span>
 						</span>
@@ -113,16 +126,11 @@ export function RunRow({
 						<span>{i18n._(meta.label)}</span>
 					</span>
 					{run.error && (
-						<Tooltip>
-							<TooltipTrigger asChild>
-								<span className="line-clamp-1 text-[11px] text-muted-foreground">
-									{describeRunError(run)}
-								</span>
-							</TooltipTrigger>
-							<TooltipContent className="max-w-sm whitespace-pre-wrap">
-								{describeRunError(run)}
-							</TooltipContent>
-						</Tooltip>
+						<RunErrorPopover
+							automationId={run.automationId}
+							error={run.error}
+							errorCode={run.errorCode}
+						/>
 					)}
 				</TableCell>
 

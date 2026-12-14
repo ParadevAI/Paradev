@@ -1,5 +1,5 @@
 import { boolean, CLIError, string } from "@superset/cli-framework";
-import { clearAgentStatusAfterInterrupt } from "../../../lib/agent-binding";
+import { clearAgentStatusAfterInterrupt } from "@superset/tools";
 import { command } from "../../../lib/command";
 import { resolveWorkspaceTarget } from "../../../lib/host-workspaces";
 import { shellQuote } from "../../../lib/shell-quote";
@@ -9,6 +9,7 @@ import {
 	interruptIn,
 	terminalAttachUrl,
 } from "../../../lib/terminal-attach";
+import { asToolHostClient } from "../../../lib/tool-context";
 
 const SSH_CONNECTION_FAILED = 255;
 const COMMAND_NOT_FOUND = 127;
@@ -108,9 +109,9 @@ export default command({
 			onInput: (chunk) => {
 				const interrupt = interruptIn(chunk);
 				if (!interrupt) return;
-				clearAgentStatusAfterInterrupt(target.client, ref, [interrupt]).catch(
-					() => {},
-				);
+				clearAgentStatusAfterInterrupt(asToolHostClient(target.client), ref, [
+					interrupt,
+				]).catch(() => {});
 			},
 			signal,
 		});

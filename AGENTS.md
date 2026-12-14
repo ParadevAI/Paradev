@@ -133,6 +133,10 @@ paradev ws archive --local WORKSPACE_ID
 In order: an isolated workspace with an agent already working in it, another agent in an existing
 workspace, what's running, what an agent is doing right now, and cleanup when you're done.
 
+Prefer the same project as the current workspace unless stated otherwise: another project or a
+project-less `--session` only when the user says so. `paradev ws get --local --json | jq -r .projectId`
+gives the id, and `ws create --local` defaults to it when `--project` is omitted.
+
 Those agents run in terminals. A user who asks for a new *session* or a *chat* means a chat agent
 session, which is a different namespace: use `paradev sessions`, not `agents create` or
 `terminals`. `terminals read` cannot read a chat session; prompt one with `sessions send`.
@@ -205,6 +209,22 @@ Three traps worth knowing before you touch catalogs:
   Mock that module with a Proxy, never a spread — `i18n` is a class instance and a spread
   drops `load`/`activate`.
 
+## Animations
+
+A looping or scroll-driven animation may only change `transform`, `opacity`, `translate`, `rotate`, `scale` or `filter`. No unused keyframes, no stylesheet with keyframes that nothing imports, no indicator built from many separately animated elements, no looping animation on an `<svg>` or icon element (Chromium cannot composite its transform; wrap it, e.g. `SpinningIcon`), no `setInterval` under 1000 ms that sets React state.
+`apps/desktop/src/renderer/lib/animation-guard/` checks `apps/desktop/src/renderer`, `packages/ui/src`, `packages/panes/src`, `packages/chat-ui/src` and `apps/web/src` in the desktop `bun test` (CI job "Test").
+To accept a cost on purpose, put `animation-guard-allow <rule>: <reason>` in a comment on the line above the code. Rules: `looping-paint`, `scroll-driven-paint`, `unused-keyframes`, `dead-stylesheet`, `animated-list`, `looping-svg`, `fast-state-timer`. Do not weaken the guard to get green.
+
+## Storybook
+
+One Storybook, `apps/storybook`, shows the stories of `packages/ui`, `packages/chat-ui`,
+`packages/panes` and the desktop renderer. A story file lives next to its component.
+`bun run storybook` opens it on port 6006. `bun run test:stories` renders every story in Chromium
+and runs its `play` function; CI job "Stories" runs the same command. When you add or change a
+component in a shared package, or a desktop component with three or more visual states, add or
+update its story and run its story test. Read `docs/storybook.md` before you write a story: story
+rules, titles, themes, the desktop providers, and what to do when a story cannot render.
+
 ## Plans and design notes
 
 This repository is public. Plans, design notes, research, findings, specs and TODO lists are not
@@ -246,6 +266,7 @@ earns its place by catching a regression quickly.
   description.
 - `.agents/skills/autumn/SKILL.md`: read first for anything billing.
 - `docs/agent-tooling.md`: where commands, skills, and per-agent-CLI config live.
+- `docs/storybook.md`: read before writing or fixing a story, or upgrading Storybook.
 - `docs/plugins.md`: authoring, publishing, and installing marketplace plugins — the manifest
   contract, the credential proxy, and which files are generated.
 - `docs/environment-variables.md`: read before adding an environment variable. Five places,

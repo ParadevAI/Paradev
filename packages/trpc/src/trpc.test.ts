@@ -116,8 +116,10 @@ describe("what a cloud workspace may call", () => {
 	test.each([
 		["delete", () => box.cloudWorkspace.delete()],
 		["rename", () => box.cloudWorkspace.rename()],
+		["restart", () => box.cloudWorkspace.restart()],
 		["setDescription", () => box.cloudWorkspace.setDescription()],
 		["sleep", () => box.cloudWorkspace.sleep()],
+		["unarchive", () => box.cloudWorkspace.unarchive()],
 	])("a box reaches cloudWorkspace.%s", async (_name, call) => {
 		expect(await outcome(call)).toBe("reached");
 	});
@@ -136,9 +138,7 @@ describe("what a cloud workspace may call", () => {
 	});
 
 	test.each([
-		["cloudWorkspace.unarchive", () => box.cloudWorkspace.unarchive()],
 		["cloudWorkspace.setVisibility", () => box.cloudWorkspace.setVisibility()],
-		["cloudWorkspace.restart", () => box.cloudWorkspace.restart()],
 		["connectors.disconnect", () => box.connectors.disconnect()],
 	])("a box is refused %s", async (_name, call) => {
 		expect(await outcome(call)).toBe("FORBIDDEN");
@@ -235,7 +235,7 @@ describe("a caller outside the organization it asks for", () => {
 			expect(error.code).toBe("FORBIDDEN");
 			expect(error.message).toContain("foreign-org");
 			expect(error.message).toContain("creator@example.com");
-			expect(error.message).toContain("superset auth login");
+			expect(error.message).toContain("paradev auth login");
 		} finally {
 			membership = { id: "membership" };
 		}

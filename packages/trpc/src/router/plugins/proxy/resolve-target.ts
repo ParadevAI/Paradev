@@ -5,6 +5,7 @@ import {
 	getConnector,
 	secretInputNames,
 } from "@superset/shared/connectors";
+import type { PluginConnectReason } from "@superset/shared/plugins/connect-request";
 import { env } from "../../../env";
 import {
 	connectionById,
@@ -50,6 +51,7 @@ export class PluginNotInstalledError extends PluginTargetError {
 
 export interface TargetIdentity {
 	plugin: string;
+	marketplace: string;
 	version: string;
 }
 
@@ -83,7 +85,10 @@ export type PluginTarget = TargetIdentity &
 		| {
 				kind: "needs-auth";
 				connector: string;
+				connectorLabel: string;
 				connectUrl: string;
+				cause: PluginConnectReason;
+				account?: AccountRef;
 				reason?: string;
 		  }
 	);
@@ -238,6 +243,7 @@ export async function resolveTarget(
 
 	const identity: TargetIdentity = {
 		plugin: install.manifest.name,
+		marketplace: install.marketplace,
 		version: install.manifest.version,
 	};
 	const slug = install.connector;
@@ -296,7 +302,10 @@ export async function resolveTarget(
 			...identity,
 			kind: "needs-auth",
 			connector: slug,
+			connectorLabel: getConnector(slug)?.displayName ?? slug,
 			connectUrl: connectUrl(slug, request.organizationId),
+			cause: row ? "expired" : "not_connected",
+			...(row ? { account: accountRef(row) } : {}),
 		};
 	}
 
@@ -314,7 +323,10 @@ export async function resolveTarget(
 				...identity,
 				kind: "needs-auth",
 				connector: slug,
+				connectorLabel: getConnector(slug)?.displayName ?? slug,
 				connectUrl: connectUrl(slug, request.organizationId),
+				cause: "expired",
+				account: accountRef(row),
 				reason: error.message,
 			};
 		}

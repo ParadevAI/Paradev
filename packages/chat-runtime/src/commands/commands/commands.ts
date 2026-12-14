@@ -106,6 +106,8 @@ export const createSessionCommandSchema = createSessionInputSchema
 		interactive: z.boolean().optional(),
 		/** `null` launches on the default account and inherits no config from another chat. */
 		agentConfigId: z.string().min(1).nullable().optional(),
+		/** Taken when free; a taken id is never overwritten, the session gets a fresh one. */
+		sessionId: z.string().uuid().optional(),
 		resume: z
 			.object({
 				harnessSessionId: z.string().min(1),
@@ -613,10 +615,66 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 		);
 	};
 
-	return {
+	/** A chat resumed in place of another takes over the tab that showed it. */
+	const inheritedTerminalId = (
+		input: z.output<typeof createSessionCommandSchema>,
+		replacedRow: ChatSessionRow | null,
+	): string | null =>
+		replacedRow?.scopeId === input.scopeId && !replacedRow.closedByUser
+			? (replacedRow.launchTerminalId ?? null)
+			: null;
+
+	/**
+	 * A chat whose agent only stopped, with nothing a replacement would carry
+	 * over, continues under its own id and title instead of being replaced.
+	 */
+	const stoppedAsItWas = (
+		input: z.output<typeof createSessionCommandSchema>,
+		row: ChatSessionRow,
+		selections: ChatSelections,
+	): boolean => {
+		if (
+			row.closedByUser ||
+			row.harness !== input.harness ||
+			row.harnessSessionId !== input.resume?.harnessSessionId ||
+			running(row.sessionId) ||
+			launchedAgentConfigId(input, row) !== (row.agentConfigId ?? null)
+		)
+			return false;
+		const asked = explicitSelections(input);
+		if (
+			(Object.keys(asked) as (keyof ChatSelections)[]).some(
+				(key) => asked[key] !== selections[key],
+			)
+		)
+			return false;
+		const replay = replaySession(row.sessionId);
+		if (!replay.ok) return false;
+		const carried = carriedFrom(replay.snapshot, input.harness);
+		return carried.turn === null && carried.queued.length === 0;
+	};
+
+	const commands: ChatCommands = {
 		createSession(input) {
 			const parsed = createSessionCommandSchema.parse(input);
 			return options.dedupe.run(`createSession:${parsed.commandId}`, () => {
+				const launched =
+					parsed.reuseLaunchChat && parsed.terminalId && !parsed.resume
+						? options.sessions.findByLaunchTerminal(
+								parsed.scopeId,
+								parsed.terminalId,
+							)
+						: null;
+				if (launched && running(launched.sessionId))
+					return { sessionId: launched.sessionId, epoch: launched.epoch };
+				if (launched?.harnessSessionId)
+					return commands.continueSession({
+						sessionId: launched.sessionId,
+						cwd: parsed.cwd,
+						harnessSessionId: launched.harnessSessionId,
+						agentConfigId: launched.agentConfigId ?? undefined,
+						terminalId: parsed.terminalId,
+					});
 				const pending = resumedFor(parsed);
 				// Recovery prompts stay with the account they were queued under.
 				const resumed =
@@ -652,6 +710,28 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					replay?.ok && replacedRow?.harness === parsed.harness
 						? sessionSelections(replay.snapshot.session)
 						: null;
+				const harnessSessionId = parsed.resume?.harnessSessionId;
+				if (
+					replaced &&
+					replacedRow &&
+					harnessSessionId &&
+					continued &&
+					!resumed &&
+					stoppedAsItWas(parsed, replacedRow, continued)
+				) {
+					const kept = commands.continueSession({
+						sessionId: replaced,
+						cwd: parsed.cwd,
+						harnessSessionId,
+						agentConfigId: replacedRow.agentConfigId ?? undefined,
+						terminalId:
+							parsed.terminalId ??
+							inheritedTerminalId(parsed, replacedRow) ??
+							undefined,
+					});
+					retireStopped(sharing, replaced);
+					return kept;
+				}
 				const { modeId: rememberedModeId, ...remembered } =
 					options.selections?.get(parsed.harness) ?? {};
 				const selections: ChatSelections = {
@@ -666,12 +746,19 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					selections.modeId = parsed.fallbackModeId;
 				}
 				const agentConfigId = launchedAgentConfigId(parsed, replacedRow);
-				const sessionId = mintSessionId();
+				const terminalId =
+					parsed.terminalId ?? inheritedTerminalId(parsed, replacedRow);
+				const sessionId =
+					parsed.sessionId && !options.sessions.get(parsed.sessionId)
+						? parsed.sessionId
+						: mintSessionId();
 				const opened = options.journal.open({
 					sessionId,
 					scopeId: parsed.scopeId,
 					harness: parsed.harness,
 					agentConfigId,
+					harnessSessionId: parsed.resume?.harnessSessionId,
+					launchTerminalId: terminalId,
 				});
 				try {
 					options.live.create({
@@ -682,7 +769,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						cwd: parsed.cwd,
 						...selections,
 						resume: parsed.resume,
-						terminalId: parsed.terminalId,
+						...(terminalId ? { terminalId } : {}),
 					});
 				} catch (error) {
 					options.journal.discard(sessionId);
@@ -707,7 +794,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 						.carryFrom(carriedFrom(replay.snapshot, parsed.harness));
 				}
 				if (resumed) sendPending(resumed, sessionId);
-				retireStopped(sharing, sessionId);
+				retireStopped(launched ? [...sharing, launched] : sharing, sessionId);
 				return { sessionId, epoch: opened.epoch };
 			});
 		},
@@ -804,7 +891,9 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 				options.live
 					.require(parsed.sessionId)
 					.prompt(parsed.content, parsed.clientId, {
-						steerTurnId: parsed.steer?.expectedTurnId,
+						steerTurnId:
+							parsed.steer?.expectedTurnId ?? parsed.softSteer?.expectedTurnId,
+						softSteer: parsed.steer === undefined,
 						snapshotWorktree: parsed.snapshotWorktree === true,
 					}),
 			);
@@ -958,7 +1047,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 					? { agentConfigId: source.agentConfigId }
 					: {}),
 				resume: { harnessSessionId: forked },
-				terminalId: parsed.terminalId ?? live.terminalId,
+				...(parsed.terminalId ? { terminalId: parsed.terminalId } : {}),
 			});
 		},
 
@@ -1203,6 +1292,7 @@ export function createCommands(options: CommandsOptions): ChatCommands {
 			};
 		},
 	};
+	return commands;
 }
 
 async function equivalentPaths(path: string): Promise<Set<string>> {

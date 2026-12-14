@@ -43,9 +43,10 @@ interface ActiveChatStore {
 	bySessionId: Record<string, ActiveChat>;
 	publish: (sessionId: string, chat: ActiveChat) => void;
 	clear: (sessionId: string) => void;
+	stop: (sessionId: string) => void;
 }
 
-export const useActiveChatStore = create<ActiveChatStore>()((set) => ({
+export const useActiveChatStore = create<ActiveChatStore>()((set, get) => ({
 	bySessionId: {},
 	publish: (sessionId, chat) =>
 		set((state) => ({
@@ -56,7 +57,19 @@ export const useActiveChatStore = create<ActiveChatStore>()((set) => ({
 			const { [sessionId]: _cleared, ...bySessionId } = state.bySessionId;
 			return { bySessionId };
 		}),
+	stop: (sessionId) => get().bySessionId[sessionId]?.stop(),
 }));
+
+export function selectActiveChatRunning(sessionId: string | null | undefined) {
+	return (state: ActiveChatStore): boolean =>
+		sessionId ? (state.bySessionId[sessionId]?.running ?? false) : false;
+}
+
+export function useActiveChatRunning(
+	sessionId: string | null | undefined,
+): boolean {
+	return useActiveChatStore(selectActiveChatRunning(sessionId));
+}
 
 export function useActiveChat(
 	sessionId: string | null | undefined,

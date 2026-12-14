@@ -10,7 +10,7 @@ export const STATUS_BADGES: Record<
 > = {
 	provisioning: {
 		label: msg({ message: "Provisioning", context: "cloud workspace status" }),
-		tone: "warn",
+		tone: "idle",
 	},
 	ready: {
 		label: msg({ message: "Ready", context: "cloud workspace status" }),
@@ -49,16 +49,6 @@ export const FAILURE_REASONS: Record<
 	queue_failed: msg({ message: "The workspace could not be queued to start." }),
 	sandbox_gone: msg({ message: "Its machine no longer exists." }),
 	snapshot_expired: msg({ message: "Its saved state expired." }),
-};
-
-/**
- * The design's bar grey, the text colour at 60%, for a chart: the kit's chart colours take no nested
- * `var()`, so the chart gets the variable and its container the class that sets it.
- */
-export const CHART_BAR = {
-	color: "var(--usage-bar)",
-	className:
-		"[--usage-bar:color-mix(in_oklab,var(--foreground)_60%,transparent)]",
 };
 
 /** The design's one boxed surface: the allowance, the member summary and the workspace figures. */

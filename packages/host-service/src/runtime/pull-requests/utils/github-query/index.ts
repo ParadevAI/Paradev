@@ -1,4 +1,6 @@
 export {
+	BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
+	type BatchedPullRequest,
 	fetchOpenPullRequests,
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHead,
@@ -11,6 +13,9 @@ export {
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecision,
 	fetchPullRequestReviewDecisionFromGh,
+	fetchPullRequestsByHeads,
+	fetchPullRequestsByHeadsFromGh,
+	parseBatchedPullRequests,
 	parseMergedAt,
 } from "./github-query";
 export type {

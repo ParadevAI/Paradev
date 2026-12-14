@@ -1,8 +1,8 @@
 ---
 title: "Conductor vs Cursor (2026): Which Should You Use?"
-description: "Compare Conductor and Cursor for AI coding. See how a Mac app for parallel agents differs from an AI-first editor, and where Paradev fits as an alternative."
+description: "Conductor vs Cursor: a Mac app that runs coding agents in parallel worktrees vs an AI-first editor, and where Paradev fits."
 date: 2026-07-13
-lastUpdated: 2026-11-05
+lastUpdated: 2026-12-08
 type: "1v1"
 competitors:
   - conductor
@@ -16,9 +16,9 @@ keywords:
   - agentic ide
 ---
 
-Conductor is joining Meta and is winding down. Since November 4, 2026, it takes no new sign-ups and the app can no longer be downloaded. This page shows how Conductor and Cursor compared, and what existing Conductor users can do.
+Conductor is joining Meta, and its changelog says ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). This page shows how Conductor and Cursor compare, and how Conductor users can move to Paradev if they want to.
 
-Conductor and Cursor solve overlapping problems from opposite ends. Conductor is a macOS app that runs coding agents in parallel, each in an isolated Git worktree. Cursor is an AI-first editor that you type in, with an agent mode that can also run several agents at once. Conductor can run Cursor's agent as one of its options, so the question was often "do I want an orchestrator around my agents, or an editor that is itself the agent?"
+Conductor and Cursor solve overlapping problems from opposite ends. Conductor is a macOS app that runs coding agents in parallel, each in an isolated Git worktree. Cursor is an AI-first editor that you type in, with an agent mode that can also run several agents at once. Conductor can run Cursor's agent as one of its options, so the question is often "do I want an orchestrator around my agents, or an editor that is itself the agent?"
 
 If you want an agent-agnostic workspace that does parallel worktrees but is not tied to macOS or one editor, [Paradev](/compare/superset-vs-cursor) is worth a look too. This page compares all three.
 
@@ -33,15 +33,15 @@ If you want an agent-agnostic workspace that does parallel worktrees but is not 
 | **Parallel agents** | Yes, worktree per task | Yes, up to 8 in local worktrees | Yes, separate local branch-based worktrees |
 | **Primary use** | Orchestrate and review agents | Write and edit code with AI | Orchestrate, review, and hand off across agents |
 | **Platform** | macOS only | macOS, Windows, Linux | macOS; experimental Linux AppImage; Windows unavailable |
-| **Pricing** | Not sold; closed to new users since November 4, 2026 | Free tier; Pro $20/mo, higher tiers to $200 | Free tier + Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}}/seat/mo; open source (MIT) |
+| **Pricing** | [Free to use](https://www.conductor.build/docs/reference/harnesses); Conductor Cloud needs a [Pro, Team, or Enterprise plan](https://www.conductor.build/docs/cloud/faq) | Free tier; Pro $20/mo, higher tiers to $200 | Free tier + Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}}/seat/mo; open source (MIT) |
 
 ---
 
 ## What Is Conductor?
 
-Conductor is a native macOS app from Melty Labs for running Claude Code, Codex, and Cursor agents in parallel, each in an isolated workspace backed by a Git worktree. It centers on a clean review-and-merge and pull-request flow: dispatch agents, review their diffs, and merge the ones you want. It is Mac only and reuses your existing agent subscriptions.
+Conductor is a native macOS app, now "Conductor from Meta" on its [site](https://www.conductor.build/), for running Claude Code, Codex, and Cursor agents in parallel, each in an isolated workspace backed by a Git worktree. It centers on a clean review-and-merge and pull-request flow: dispatch agents, review their diffs, and merge the ones you want. The desktop app is Mac only and reuses your existing agent subscriptions, and [Conductor Cloud](https://www.conductor.build/docs/cloud) runs workspaces in managed sandboxes.
 
-Conductor is joining Meta, announced on November 4, 2026. It no longer takes new sign-ups or sells plans, and existing Pro users keep Pro features for free. The local Mac app gets new models and critical bug fixes until early 2027, then winds down. Conductor Cloud goes read-only on November 13, 2026 and shuts down on November 20, 2026. If you use Conductor today, see [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app and [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
+Conductor [announced](https://www.conductor.build/changelog/0.93.0-conductor-is-joining-meta) on November 4, 2026 that it is joining Meta, and on November 13, 2026 its changelog said ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back). Its [docs](https://www.conductor.build/docs/reference/harnesses) say "Conductor is free to use", and [Conductor Cloud](https://www.conductor.build/docs/cloud) needs a [Pro, Team, or Enterprise plan](https://www.conductor.build/docs/cloud/faq). If you want to move to Paradev, see [Migrate from Conductor](https://docs.paradev.com/migrate-from-conductor) for the local Mac app and [Migrate from Conductor Cloud](https://docs.paradev.com/migrate-from-conductor-cloud) for cloud workspaces.
 
 ## What Is Cursor?
 
@@ -55,7 +55,7 @@ Conductor is an orchestration layer: you do not primarily type code in it, you d
 
 ### Parallel Isolation
 
-Both run parallel agents in local Git worktrees, which is a recent and important convergence. Conductor is built around that as its whole purpose. Cursor added it as a feature inside the editor (up to eight agents to compare results). Conductor's focus showed when parallel isolation was the entire point of a workflow. If you want it inside a full editor, Cursor's integration is convenient.
+Both run parallel agents in local Git worktrees, which is a recent and important convergence. Conductor is built around that as its whole purpose. Cursor added it as a feature inside the editor (up to eight agents to compare results). Conductor's focus shows when parallel isolation is the entire point of a workflow. If you want it inside a full editor, Cursor's integration is convenient.
 
 ### Platform and Lock-In
 
@@ -67,11 +67,11 @@ If you used Conductor's parallel-worktree model but want it agent-agnostic and n
 
 ## Which Should You Choose?
 
-- **Conductor** is closed to new users and is winding down. If you use it today, follow the [migration guide](https://docs.paradev.com/migrate-from-conductor) to move your work to Paradev.
+- **Choose Conductor** if you want a Mac app for parallel agents with managed [Conductor Cloud](https://www.conductor.build/docs/cloud) sandboxes. If you use it today and want to move, follow the [migration guide](https://docs.paradev.com/migrate-from-conductor).
 - **Choose Cursor** if you want an AI-first editor to write code in, with parallel agents built into the editor across all platforms.
 - **Choose Paradev** if you want agent-agnostic, worktree-based orchestration across many agents, remote and cloud hosts, and freedom from editor lock-in.
 
-**Verdict:** Conductor and Cursor overlapped more and more because both run parallel agents in worktrees, and Conductor can even run Cursor. Conductor is now closed to new users, so the choice for new users is between Cursor for an AI-first editor and Paradev for the broadest, most agent-agnostic orchestration layer.
+**Verdict:** Conductor and Cursor overlapped more and more because both run parallel agents in worktrees, and Conductor can even run Cursor. Choose Conductor for a Mac orchestrator with Conductor Cloud, Cursor for an AI-first editor, and Paradev for the broadest, most agent-agnostic orchestration layer.
 
 ---
 
@@ -79,7 +79,7 @@ If you used Conductor's parallel-worktree model but want it agent-agnostic and n
 
 ### Can Conductor run Cursor?
 
-Yes. Conductor runs Claude Code, Codex, and Cursor agents in parallel, each in its own Git worktree. Existing users can use Cursor's agent inside Conductor's orchestration flow until the Mac app winds down in early 2027.
+Yes. Conductor runs Claude Code, Codex, and Cursor agents in parallel, each in its own Git worktree. You can use Cursor's agent inside Conductor's orchestration flow.
 
 ### Do Conductor and Cursor both use Git worktrees?
 
@@ -87,8 +87,8 @@ Yes. Conductor uses a worktree per task, and Cursor 2.0 runs its parallel agents
 
 ### Which is better for parallel agents?
 
-Conductor was purpose-built for it on macOS, but it is now closed to new users. Cursor builds it into the editor across platforms. For agent-agnostic parallel orchestration with remote hosts, Paradev is a strong alternative.
+Conductor is purpose-built for it on macOS. Cursor builds it into the editor across platforms. For agent-agnostic parallel orchestration with remote hosts, Paradev is a strong alternative.
 
 ### Is Conductor or Cursor free?
 
-Conductor no longer sells plans or takes new sign-ups. Existing free users cannot upgrade, and existing Pro users keep Pro features for free. Cursor has a free tier with paid plans from $20/month. Paradev has a free tier plus Pro at {{price:pro}}/seat/month, with Team ({{price:team}}) and Ultra ({{price:ultra}}) plans for cloud workspaces.
+Conductor's [docs](https://www.conductor.build/docs/reference/harnesses) say "Conductor is free to use"; you pay your agent provider for model usage. Conductor Cloud workspaces need a [Pro, Team, or Enterprise plan](https://www.conductor.build/docs/cloud/faq), Team plans are invite-only, and the page does not list prices. Cursor has a free tier with paid plans from $20/month. Paradev has a free tier plus Pro at {{price:pro}}/seat/month, with Team ({{price:team}}) and Ultra ({{price:ultra}}) plans for cloud workspaces.

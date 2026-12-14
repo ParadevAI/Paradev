@@ -34,6 +34,11 @@ package-lock.json
 pnpm-lock.yaml
 yarn.lock
 /test-results/
+/apps/storybook/storybook-static/
+/apps/storybook/screenshot-diffs/
+/apps/storybook/.vitest/
+/apps/storybook/__screenshots__/*
+!/apps/storybook/__screenshots__/linux/
 /playwright-report/
 /playwright/.cache/
 
@@ -99,6 +104,7 @@ paradev-dev-data/
 
 # MCP config (contains per-user server URLs/tokens)
 .mcp.json
+!plugins/paradev/.mcp.json
 .cursor/mcp.json
 
 # Local-only plans (not tracked)

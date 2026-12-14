@@ -139,6 +139,35 @@ describe("host.db migrations", () => {
 		expect(tables(sqlite)).toContain("tag_folder_settings");
 	});
 
+	test("an Antigravity row on its earlier launch args moves to the current ones", () => {
+		const sqlite = open();
+		migrate(drizzle(sqlite), {
+			migrationsFolder: folderWithout({
+				omit: [],
+				through: "0038_mobile_devices",
+			}),
+		});
+		const insert = sqlite.prepare(
+			`INSERT INTO host_agent_configs (id, preset_id, label, command, args_json, prompt_transport, prompt_args_json, resume_args_json, display_order, created_at, updated_at)
+			 VALUES (?, 'agy', 'Antigravity', 'agy', ?, 'argv', ?, '["--conversation"]', 0, 1, 1)`,
+		);
+		insert.run("untouched", '["--mode","accept-edits"]', '["-i"]');
+		insert.run("edited", '["--mode","accept-edits"]', '["--prompt"]');
+		insert.run("other-mode", '["--mode","plan"]', '["-i"]');
+
+		runMigrations(drizzle(sqlite), MIGRATIONS_FOLDER);
+
+		expect(
+			sqlite
+				.prepare("SELECT id, args_json FROM host_agent_configs ORDER BY id")
+				.all(),
+		).toEqual([
+			{ id: "edited", args_json: '["--mode","accept-edits"]' },
+			{ id: "other-mode", args_json: '["--mode","plan"]' },
+			{ id: "untouched", args_json: '["--dangerously-skip-permissions"]' },
+		]);
+	});
+
 	test("every shipped journal entry has a distinct `when`", () => {
 		// The runner identifies applied migrations by `when`. Two entries sharing
 		// one would let a real migration be mistaken for an applied one.

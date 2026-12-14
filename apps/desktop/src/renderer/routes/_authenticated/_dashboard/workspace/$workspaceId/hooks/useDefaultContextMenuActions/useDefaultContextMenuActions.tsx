@@ -153,7 +153,9 @@ export function useDefaultContextMenuActions({
 					const items: ContextMenuActionConfig<PaneViewerData>[] =
 						otherTabs.map((tab) => ({
 							key: `move-to-${tab.id}`,
-							label: resolveTabTitle(tab, tabs, paneRegistry),
+							label: resolveTabTitle(tab, tabs, paneRegistry, (number) =>
+								t({ message: `Tab ${number}` }),
+							),
 							onSelect: () => {
 								ctx.store
 									.getState()

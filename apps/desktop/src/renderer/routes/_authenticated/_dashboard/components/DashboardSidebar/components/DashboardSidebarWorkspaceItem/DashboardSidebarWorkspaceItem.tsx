@@ -8,6 +8,7 @@ import {
 	useRef,
 	useState,
 } from "react";
+import { useDevWorkspaceCreator } from "renderer/hooks/useDevWorkspaceCreator";
 import { SaveCheckpointDialog } from "renderer/routes/_authenticated/_dashboard/components/SaveCheckpointDialog";
 import { useWorkspaceMoveDirections } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMoveDirections";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
@@ -100,6 +101,7 @@ export function DashboardSidebarWorkspaceItem({
 				}
 			: undefined;
 	const { status: workspaceStatus } = useSidebarWorkspaceStatus(id);
+	const creatorDevId = useDevWorkspaceCreator(id)?.devId ?? null;
 	const {
 		cancelRename,
 		pendingName,
@@ -351,6 +353,7 @@ export function DashboardSidebarWorkspaceItem({
 				renameValue={renameValue}
 				shortcutLabel={shortcutLabel}
 				pinnedContext={pinnedContext}
+				creatorDevId={creatorDevId}
 				workspaceStatus={workspaceStatus}
 				isInSection={isInSection}
 				indentation={indentation}

@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { Children, isValidElement, type ReactNode } from "react";
+import { Image, type ImageSourcePropType, Platform } from "react-native";
 import { menuIcon } from "../../menuIcon";
 import { toolbarIcon } from "../../toolbarIcon";
 import type {
@@ -23,6 +24,17 @@ const MenuAction = (_: HeaderMenuActionProps) => null;
 const Spacer = () => null;
 const View = (_: HeaderViewProps) => null;
 
+const IOS = Platform.OS === "ios";
+const MENU_IMAGE_POINTS = 20;
+
+// An iOS menu draws an image at its own size, so the scale sets the size.
+function menuImage(image: ImageSourcePropType): ImageSourcePropType {
+	if (!IOS) return image;
+	const resolved = Image.resolveAssetSource(image);
+	if (!resolved?.width) return image;
+	return { ...resolved, scale: resolved.width / MENU_IMAGE_POINTS };
+}
+
 function toolbarItems(children: ReactNode): ReactNode {
 	return Children.map(children, (child) => {
 		if (!isValidElement(child)) return child;
@@ -37,13 +49,15 @@ function toolbarItems(children: ReactNode): ReactNode {
 				);
 			}
 			case Menu: {
-				const { icon, children, ...props } = child.props as HeaderMenuProps;
+				const { icon, badge, children, ...props } =
+					child.props as HeaderMenuProps;
 				return (
 					<Stack.Toolbar.Menu
 						{...props}
 						{...(icon ? { icon: toolbarIcon(icon) } : {})}
 					>
 						{toolbarItems(children)}
+						{badge ? <Stack.Toolbar.Badge>{badge}</Stack.Toolbar.Badge> : null}
 					</Stack.Toolbar.Menu>
 				);
 			}
@@ -68,12 +82,20 @@ function toolbarItems(children: ReactNode): ReactNode {
 				);
 			}
 			case MenuAction: {
-				const { icon, ...props } = child.props as HeaderMenuActionProps;
+				const { icon, image, subtitle, children, ...props } =
+					child.props as HeaderMenuActionProps;
 				return (
 					<Stack.Toolbar.MenuAction
 						{...props}
-						{...(icon ? { icon: menuIcon(icon) } : {})}
-					/>
+						{...(IOS ? { subtitle } : {})}
+						{...(image
+							? { icon: menuImage(image) }
+							: icon
+								? { icon: menuIcon(icon) }
+								: {})}
+					>
+						{!IOS && subtitle ? `${children} · ${subtitle}` : children}
+					</Stack.Toolbar.MenuAction>
 				);
 			}
 			case Spacer:

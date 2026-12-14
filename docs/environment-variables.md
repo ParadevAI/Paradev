@@ -105,6 +105,8 @@ or the value arrives empty.
 
 `SUPERSET_SANDBOX_AGENT_TERMINAL_ID` is an internal first-boot variable. The desktop's create flow chooses the id, the API passes it with the launch, and host-service starts the agent's chat or terminal under it so the desktop can open that pane by the exact id. It is not a deployment secret: do not add it to `.env` templates, the API env schema, or deploy workflows.
 
+`SUPERSET_SANDBOX_AGENT_SESSION_ID` is an internal first-boot variable. The creating client may choose it, the API passes it with the launch, and host-service creates the launch's chat session under it when the id is free, so the client can open that chat by the exact id. It is not a deployment secret: do not add it to `.env` templates, the API env schema, or deploy workflows.
+
 ## Browser OAuth origin
 
 `BROWSER_API_URL` is an optional server setting in API, auth, and tRPC. It falls
@@ -112,9 +114,13 @@ back to `NEXT_PUBLIC_API_URL`, including when a deploy passes an empty secret.
 Leave it unset in the existing stack and local development. It selects auth's
 base URL, integration OAuth redirect URIs, state-cookie transport, and browser
 account-link URLs. OAuth token exchanges must send that same redirect URI.
-`NEXT_PUBLIC_API_URL` remains the JWT issuer/audience, MCP resource identity, and
-server job/callback origin. It is also the origin of connector client
-metadata, so a connector's client ID and its callback are on one host.
+`NEXT_PUBLIC_API_URL` remains the JWT audience, canonical MCP resource, JWKS
+origin for verifiers, and server job/callback origin. It is also the JWT issuer,
+except when `BROWSER_API_URL` is its own-domain twin: then that deployment
+signs session JWTs and OAuth tokens as `BROWSER_API_URL`, because every
+verifier accepts both twins. Any other value, such as a stage or preview host,
+keeps `NEXT_PUBLIC_API_URL` as the issuer. Connector client metadata is on the
+browser base URL, so a connector's client ID and its callback are on one host.
 
 The API and web preview workflows pass the optional setting through. Production
 workflow wiring is deferred to the separate-deployment change, so this preparation
@@ -122,17 +128,36 @@ does not trigger infrastructure redeploys through workflow path filters. No secr
 or local `.env` change is needed for the existing stack. The web client's public API URL remains its own
 `NEXT_PUBLIC_API_URL`; `BROWSER_API_URL` is not bundled into browser code.
 
-OAuth/OIDC discovery keeps the explicit canonical issuer but advertises protocol
+OAuth/OIDC discovery advertises that issuer, and protocol
 endpoints (authorize, token, JWKS, registration, introspection, revocation,
 userinfo, logout) on the deployment's browser base URL. With no override these
-are unchanged. The MCP resource is always `${NEXT_PUBLIC_API_URL}/mcp`, including
-root and plugin discovery, while discovery URLs can use the request host.
+are unchanged. The MCP resource, in root and plugin discovery, is `/mcp` on the
+request host when that host is `NEXT_PUBLIC_API_URL` or its own-domain twin (the
+audiences the OAuth server mints), and `${NEXT_PUBLIC_API_URL}/mcp` for any other
+host. Discovery URLs use the request host.
 Connector client metadata lists only the callback on its own origin: Firecrawl
 and Resend reject a document whose redirect URIs are on another host than its
 client ID. Grants issued to the client ID on the other own domain keep
 refreshing as it. Existing dynamic-client grants look up their original client
 across those callback twins, scoped to the same issuer and connector; new grants
 still select registrations for the current callback only.
+
+## Sandbox callback origin
+
+`SANDBOX_API_URL` is optional in tRPC and falls back to `NEXT_PUBLIC_API_URL`.
+It is the API origin a cloud workspace's box calls, and the host its firewall
+adds the box credential for. Deployments leave it unset, so it is in no deploy
+workflow. A dev API on `localhost` cannot be reached from a box, so
+`scripts/cloud-e2e-dev.ts` sets it to a tunnel while it runs and removes it on
+exit; do not set it by hand.
+
+The script also needs the dev sandbox project's `VERCEL_SANDBOX_TOKEN`,
+`VERCEL_SANDBOX_TEAM_ID` and `VERCEL_SANDBOX_PROJECT_ID` in the dev box's
+`.env`. A cloud environment cannot carry those names, because the
+`VERCEL_SANDBOX_` prefix is reserved (`packages/shared/src/environment-secrets.ts`).
+Set them on the environment as `E2E_VERCEL_SANDBOX_*`, and
+`.paradev/setup.cloud.sh` writes them into `.env` without the prefix on the
+workspace's first boot.
 
 ## Domain move opt-in
 

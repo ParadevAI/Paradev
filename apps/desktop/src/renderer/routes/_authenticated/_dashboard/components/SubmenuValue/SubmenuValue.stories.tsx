@@ -5,7 +5,7 @@ const meta = {
 	component: SubmenuValue,
 	decorators: [
 		(Story) => (
-			<div className="w-56 bg-background p-6">
+			<div className="w-fit min-w-56 bg-background p-6">
 				<div className="flex items-center rounded-sm px-2 py-1.5 text-sm">
 					<span>Group by</span>
 					<Story />

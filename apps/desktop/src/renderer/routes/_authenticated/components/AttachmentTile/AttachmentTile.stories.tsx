@@ -6,7 +6,7 @@ const meta = {
 	component: AttachmentTile,
 	decorators: [
 		(Story) => (
-			<div className="w-[320px] bg-background p-6">
+			<div className="flex w-[320px] flex-wrap gap-2 bg-background p-6">
 				<Story />
 			</div>
 		),

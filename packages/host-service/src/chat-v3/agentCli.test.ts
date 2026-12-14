@@ -1,5 +1,13 @@
-import { describe, expect, it } from "bun:test";
-import { agentCliUnsupported } from "./agentCli";
+import { afterEach, describe, expect, it } from "bun:test";
+import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { cliFloor } from "./acpCatalogue";
+import {
+	agentCliUnsupported,
+	clearAgentCliCache,
+	resolveAgentCli,
+} from "./agentCli";
 
 describe("agentCliUnsupported", () => {
 	it("names the version to install when nothing is found", () => {
@@ -33,5 +41,53 @@ describe("agentCliUnsupported", () => {
 				found: "1.0.0",
 			}),
 		).not.toContain("Upgrade with");
+	});
+});
+
+describe("claude hints", () => {
+	const claude = { binary: "claude", ...cliFloor("claude-acp") };
+
+	it("installs a missing claude without npm", () => {
+		const message = agentCliUnsupported({ ...claude, found: null });
+		expect(message).toContain("Install with: ");
+		expect(message).toContain("claude.ai/install");
+		expect(message).not.toContain("npm");
+	});
+
+	it("still upgrades an old claude the way it was installed", () => {
+		const message = agentCliUnsupported({ ...claude, found: "2.0.0" });
+		expect(message).toContain(
+			"Upgrade with: npm i -g @anthropic-ai/claude-code@latest",
+		);
+	});
+});
+
+describe("resolveAgentCli", () => {
+	const dirs: string[] = [];
+	afterEach(() => {
+		clearAgentCliCache();
+		for (const dir of dirs.splice(0))
+			rmSync(dir, { recursive: true, force: true });
+	});
+
+	it("sees an update made right after a too-old version was rejected", async () => {
+		const dir = mkdtempSync(join(tmpdir(), "agent-cli-"));
+		dirs.push(dir);
+		const binary = join(dir, "paradev-test-agent");
+		const install = (version: string) => {
+			writeFileSync(binary, `#!/bin/sh\necho ${version}\n`);
+			chmodSync(binary, 0o755);
+		};
+		const resolve = () =>
+			resolveAgentCli({
+				binary: "paradev-test-agent",
+				minVersion: "2.0.0",
+				env: async () => ({ PATH: dir }),
+			});
+
+		install("1.0.0");
+		await expect(resolve()).rejects.toThrow("1.0.0 is installed");
+		install("2.1.0");
+		expect((await resolve()).version).toBe("2.1.0");
 	});
 });

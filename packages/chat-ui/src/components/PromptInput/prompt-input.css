@@ -10,3 +10,7 @@
 .prompt-input-editor-inline {
 	min-height: 1lh;
 }
+
+.prompt-input-editor-field {
+	min-height: 3lh;
+}

@@ -1,4 +1,6 @@
 export * from "./model-catalog";
+
+import type { CatalogEffort, CatalogVariant } from "./model-catalog";
 /**
  * Bundled per-agent model, effort, and launch-mode fallbacks for the
  * workspace-create pickers.
@@ -24,6 +26,7 @@ export interface AgentModelOption {
 	 * list has more than one kind of entry in it.
 	 */
 	group?: string;
+	variant?: CatalogVariant;
 }
 
 /**
@@ -104,6 +107,7 @@ export const SUPERSET_CHAT_MODELS: readonly SupersetChatModel[] = [
 		label: "Haiku 4.5",
 		provider: "Anthropic",
 	},
+	{ id: "openai/gpt-6.3-astra", label: "GPT-6.3 Astra", provider: "OpenAI" },
 	{ id: "openai/gpt-6.2-astra", label: "GPT-6.2 Astra", provider: "OpenAI" },
 	{ id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol", provider: "OpenAI" },
 	{ id: "openai/gpt-6.1-sol", label: "GPT-6.1 Sol", provider: "OpenAI" },
@@ -159,7 +163,8 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 		modelFlag: "--model",
 		models: [
 			// Availability is account-dependent; ids and order follow Codex's
-			// live catalog (`codex app-server` → `model/list`, codex 0.169.0).
+			// live catalog (`codex app-server` → `model/list`, codex 0.177.1).
+			{ id: "gpt-6.3-astra", label: "GPT-6.3 Astra" },
 			{ id: "gpt-6.2-sol", label: "GPT-6.2 Sol" },
 			{ id: "gpt-6.2-astra", label: "GPT-6.2 Astra" },
 			{ id: "gpt-6.1-terra", label: "GPT-6.1 Terra" },
@@ -191,6 +196,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// against `agy models` (agy 1.4.10, 2026-10-29) except the Gemini 4
 			// models, whose family and level ids ship in the binary (Carbon and
 			// Hydrogen since agy 1.4.11) but need a plan that includes them.
+			{ id: "gemini-4-neon", label: "Gemini 4 Neon" },
 			{ id: "gemini-4-carbon", label: "Gemini 4 Carbon" },
 			{ id: "gemini-4-hydrogen", label: "Gemini 4 Hydrogen" },
 			{ id: "gemini-4-argon", label: "Gemini 4 Argon" },
@@ -336,7 +342,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			// appear in that listing; `claude-fable-5-1` was checked against
 			// models.dev directly (2026-09-01), the gpt-6 family likewise
 			// (2026-09-23), `claude-fable-5-2` and the gpt-6.2 family likewise
-			// (2026-11-17).
+			// (2026-11-17), `gpt-6.3-astra` likewise (2026-12-12).
 			{ id: "anthropic/claude-opus-5-5", label: "Claude Opus 5.5" },
 			{ id: "anthropic/claude-sonnet-5-5", label: "Claude Sonnet 5.5" },
 			{ id: "anthropic/claude-sonnet-5", label: "Claude Sonnet 5" },
@@ -347,6 +353,7 @@ export const AGENT_MODEL_SUPPORT: readonly AgentModelSupport[] = [
 			{ id: "anthropic/claude-sonnet-4-6", label: "Claude Sonnet 4.6" },
 			{ id: "anthropic/claude-sonnet-4-5", label: "Claude Sonnet 4.5" },
 			{ id: "google/gemini-3.8-flash", label: "Gemini 3.8 Flash" },
+			{ id: "openai/gpt-6.3-astra", label: "GPT-6.3 Astra" },
 			{ id: "openai/gpt-6.2-astra", label: "GPT-6.2 Astra" },
 			{ id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol" },
 			{ id: "openai/gpt-6-astra", label: "GPT-6 Astra" },
@@ -595,6 +602,7 @@ const CURSOR_EFFORT_VARIANTS: Readonly<
 };
 
 const AGY_EFFORT_MODELS = [
+	"gemini-4-neon",
 	"gemini-4-carbon",
 	"gemini-4-hydrogen",
 	"gemini-4-argon",
@@ -657,6 +665,7 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 				id: "ultra",
 				label: "Ultra",
 				models: [
+					"gpt-6.3-astra",
 					"gpt-6.2-sol",
 					"gpt-6.2-astra",
 					"gpt-6.1-terra",
@@ -704,7 +713,11 @@ export const AGENT_EFFORT_SUPPORT: readonly AgentEffortSupport[] = [
 			{ id: "low", label: "Low", models: AGY_EFFORT_MODELS },
 			{ id: "medium", label: "Medium", models: AGY_EFFORT_MODELS },
 			{ id: "high", label: "High", models: AGY_EFFORT_MODELS },
-			{ id: "xhigh", label: "xHigh", models: ["gemini-4-hydrogen"] },
+			{
+				id: "xhigh",
+				label: "xHigh",
+				models: ["gemini-4-neon", "gemini-4-hydrogen"],
+			},
 		],
 	},
 	{
@@ -785,14 +798,17 @@ export function getAgentModeSupport(
  * curated catalog, which `buildAgentModelArgs` drops so the launch runs the
  * agent's own default) keeps the full list. Presets whose effort is a sibling
  * model id (`modelVariants`) offer only that model's ladder, and nothing when
- * the model is unset or has no ladder.
+ * the model is unset or has no ladder. `reported` (the levels the agent listed
+ * for this model itself) replaces the bundled table when present.
  */
 export function getAgentEfforts(
 	presetId: string,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): AgentEffortOption[] {
 	const support = getAgentEffortSupport(presetId);
 	if (!support) return [];
+	if (reported?.length) return reported.map(({ id, label }) => ({ id, label }));
 	const selected = getAgentModelSupport(presetId)?.models.some(
 		(option) => option.id === model,
 	)
@@ -821,11 +837,13 @@ export function buildAgentEffortArgs(
 	presetId: string,
 	effort: string | undefined,
 	model?: string,
+	reported?: readonly CatalogEffort[],
 ): string[] {
 	if (!effort) return [];
 	const support = getAgentEffortSupport(presetId);
 	if (!support?.effortFlag) return [];
-	const efforts = getAgentEfforts(presetId, model);
+	if (reported?.find((option) => option.id === effort)?.model) return [];
+	const efforts = getAgentEfforts(presetId, model, reported);
 	if (!efforts.some((option) => option.id === effort)) return [];
 	return [support.effortFlag, `${support.effortValuePrefix ?? ""}${effort}`];
 }
@@ -862,7 +880,36 @@ export function isCuratedAgentModel(presetId: string, model: string): boolean {
 	);
 }
 
-const LISTS_OWN_MODELS = new Set(["codex", "opencode", "cursor-agent"]);
+export type AgentModelListing =
+	| { via: "cli"; args: readonly string[] }
+	| { via: "acp"; args: readonly string[] }
+	| { via: "codex-app-server" };
+
+/** Agents that list their own models, and how a host asks each one. */
+export const AGENT_MODEL_LISTINGS = {
+	codex: { via: "codex-app-server" },
+	opencode: { via: "acp", args: ["acp"] },
+	"cursor-agent": { via: "cli", args: ["--list-models"] },
+	agy: { via: "cli", args: ["models"] },
+} as const satisfies Record<string, AgentModelListing>;
+
+type ListingPresetId = keyof typeof AGENT_MODEL_LISTINGS;
+
+export type CliModelListingPresetId = {
+	[K in ListingPresetId]: (typeof AGENT_MODEL_LISTINGS)[K] extends {
+		via: "cli";
+	}
+		? K
+		: never;
+}[ListingPresetId];
+
+export function getAgentModelListing(
+	presetId: string,
+): AgentModelListing | undefined {
+	return Object.hasOwn(AGENT_MODEL_LISTINGS, presetId)
+		? AGENT_MODEL_LISTINGS[presetId as ListingPresetId]
+		: undefined;
+}
 
 /**
  * True for a bundled model, and for any well-formed id on an agent that lists
@@ -874,7 +921,8 @@ export function isLaunchableAgentModel(
 ): boolean {
 	return (
 		isCuratedAgentModel(presetId, model) ||
-		(LISTS_OWN_MODELS.has(presetId) && /^[^\s\p{Cc}]{1,200}$/u.test(model))
+		(getAgentModelListing(presetId) !== undefined &&
+			/^[^\s\p{Cc}]{1,200}$/u.test(model))
 	);
 }
 
@@ -892,14 +940,17 @@ export function buildAgentModelArgs(
 	presetId: string,
 	model: string | undefined,
 	effort?: string,
+	reported?: readonly CatalogEffort[],
 ): string[] {
 	if (!model) return [];
 	const support = getAgentModelSupport(presetId);
 	if (!support?.modelFlag) return [];
 	if (!isLaunchableAgentModel(presetId, model)) return [];
-	const variant = effort
-		? getAgentEffortSupport(presetId)?.modelVariants?.[model]?.[effort]
-		: undefined;
+	const variant = !effort
+		? undefined
+		: reported?.length
+			? reported.find((option) => option.id === effort)?.model
+			: getAgentEffortSupport(presetId)?.modelVariants?.[model]?.[effort];
 	return [support.modelFlag, variant ?? model];
 }
 

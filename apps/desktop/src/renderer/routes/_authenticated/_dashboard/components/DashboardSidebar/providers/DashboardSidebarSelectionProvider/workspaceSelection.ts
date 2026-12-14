@@ -137,6 +137,58 @@ export function workspaceSelectionModeFromModifiers({
 	return additiveModifier ? "toggle" : null;
 }
 
+/**
+ * Cmd/Ctrl+A extends an existing selection to its whole lane. Text fields
+ * keep the shortcut, and an open dialog or menu blocks it.
+ */
+export function shouldSelectAllWorkspaces({
+	key,
+	ctrlKey,
+	metaKey,
+	shiftKey,
+	altKey,
+	target,
+	hasOpenOverlay,
+}: {
+	key: string;
+	ctrlKey: boolean;
+	metaKey: boolean;
+	shiftKey: boolean;
+	altKey: boolean;
+	target: EventTarget | null;
+	hasOpenOverlay: boolean;
+}): boolean {
+	if (key.toLowerCase() !== "a" || !(ctrlKey || metaKey)) return false;
+	if (shiftKey || altKey || hasOpenOverlay) return false;
+	if (!(target instanceof Element)) return true;
+	return (
+		target.closest(
+			'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
+		) === null
+	);
+}
+
+export const WORKSPACE_SELECTION_SURFACE_ATTRIBUTE =
+	"data-workspace-selection-surface";
+
+const SELECTION_KEEPING_TARGETS =
+	'button, a, input, textarea, [role="button"], [role="toolbar"], [role="menu"]';
+
+/** A plain click on empty sidebar space drops the selection. */
+export function shouldClearWorkspaceSelectionOnClick({
+	hasModifier,
+	target,
+}: {
+	hasModifier: boolean;
+	target: EventTarget | null;
+}): boolean {
+	if (hasModifier || !(target instanceof Element)) return false;
+	if (!target.closest(`[${WORKSPACE_SELECTION_SURFACE_ATTRIBUTE}]`)) {
+		return false;
+	}
+	return target.closest(SELECTION_KEEPING_TARGETS) === null;
+}
+
 export function shouldClearWorkspaceSelectionOnEscape({
 	key,
 	defaultPrevented,

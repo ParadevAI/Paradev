@@ -5,13 +5,13 @@ import {
 import { Plural } from "@lingui/react/macro";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { cn } from "@superset/ui/utils";
-import { AnimatePresence, motion } from "framer-motion";
 import { type ComponentPropsWithoutRef, forwardRef, useMemo } from "react";
 import { ProjectThumbnail } from "renderer/routes/_authenticated/components/ProjectThumbnail";
 import {
 	parseId,
 	useDashboardSidebarDnd,
 } from "../../../../hooks/useSidebarDnd";
+import { DashboardSidebarCollapsible } from "../../../DashboardSidebarCollapsible";
 import { SortableCollapsedWorkspaceItem } from "./components/SortableCollapsedWorkspaceItem";
 
 interface DashboardSidebarCollapsedProjectContentProps
@@ -21,6 +21,7 @@ interface DashboardSidebarCollapsedProjectContentProps
 	iconUrl: string | null;
 	projectColor: string | null;
 	isCollapsed: boolean;
+	isActive?: boolean;
 	totalWorkspaceCount: number;
 	/** Rows after the sortable ones, outside DnD (cloud workspaces). */
 	workspaceShortcutLabels: Map<string, string>;
@@ -39,6 +40,7 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 			iconUrl,
 			projectColor,
 			isCollapsed,
+			isActive = false,
 			totalWorkspaceCount,
 			workspaceShortcutLabels,
 			onWorkspaceHover,
@@ -70,8 +72,10 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 							type="button"
 							onClick={onToggleCollapse}
 							className={cn(
-								"flex items-center justify-center size-8 rounded-md",
-								"hover:bg-fill-hover transition-colors",
+								"flex items-center justify-center size-8 rounded-md transition-colors",
+								isActive
+									? "bg-fill-selected hover:bg-fill-selected"
+									: "hover:bg-fill-hover",
 							)}
 						>
 							<ProjectThumbnail
@@ -94,42 +98,33 @@ export const DashboardSidebarCollapsedProjectContent = forwardRef<
 					</TooltipContent>
 				</Tooltip>
 
-				<AnimatePresence initial={false}>
-					{!isCollapsed && (
-						<motion.div
-							initial={{ height: 0, opacity: 0 }}
-							animate={{ height: "auto", opacity: 1 }}
-							exit={{ height: 0, opacity: 0 }}
-							transition={{ duration: 0.15, ease: "easeOut" }}
-							className="overflow-hidden w-full"
+				<DashboardSidebarCollapsible
+					isCollapsed={isCollapsed}
+					className="w-full"
+				>
+					<div className="flex w-full flex-col gap-1 pt-1">
+						<SortableContext
+							items={workspaceItems}
+							strategy={verticalListSortingStrategy}
 						>
-							<div className="flex w-full flex-col gap-1 pt-1">
-								<SortableContext
-									items={workspaceItems}
-									strategy={verticalListSortingStrategy}
-								>
-									{workspaceItems.map((id) => {
-										const parsed = parseId(id);
-										if (!parsed) return null;
-										const workspace = workspacesById.get(parsed.realId);
-										if (!workspace) return null;
-										return (
-											<SortableCollapsedWorkspaceItem
-												key={String(id)}
-												sortableId={String(id)}
-												workspace={workspace}
-												onHoverCardOpen={onWorkspaceHover}
-												shortcutLabel={workspaceShortcutLabels.get(
-													parsed.realId,
-												)}
-											/>
-										);
-									})}
-								</SortableContext>
-							</div>
-						</motion.div>
-					)}
-				</AnimatePresence>
+							{workspaceItems.map((id) => {
+								const parsed = parseId(id);
+								if (!parsed) return null;
+								const workspace = workspacesById.get(parsed.realId);
+								if (!workspace) return null;
+								return (
+									<SortableCollapsedWorkspaceItem
+										key={String(id)}
+										sortableId={String(id)}
+										workspace={workspace}
+										onHoverCardOpen={onWorkspaceHover}
+										shortcutLabel={workspaceShortcutLabels.get(parsed.realId)}
+									/>
+								);
+							})}
+						</SortableContext>
+					</div>
+				</DashboardSidebarCollapsible>
 			</div>
 		);
 	},

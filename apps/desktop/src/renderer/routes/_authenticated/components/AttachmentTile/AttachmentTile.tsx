@@ -44,7 +44,7 @@ export function AttachmentTile({
 					aria-label={t({
 						message: `Preview ${filename}`,
 					})}
-					className="relative block size-16 cursor-pointer overflow-hidden rounded-xl border-[0.5px] border-border bg-foreground/[0.04]"
+					className="group/preview relative block size-16 cursor-pointer overflow-hidden rounded-xl border-[0.5px] border-border bg-foreground/[0.04]"
 					onClick={() => onOpen?.()}
 				>
 					<img
@@ -52,6 +52,7 @@ export function AttachmentTile({
 						alt={filename}
 						className="size-full object-cover"
 					/>
+					<span className="pointer-events-none absolute inset-0 bg-foreground/[0.08] opacity-0 transition-opacity duration-150 group-hover/preview:opacity-100 motion-reduce:transition-none" />
 					{overlay}
 				</button>
 				{removeButton}

@@ -97,14 +97,16 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		includeInDefaultTerminalPresets: true,
 	}),
 	createBuiltinTerminalAgent({
-		id: "gemini",
-		label: "Gemini",
+		// Google's Antigravity CLI. The id matches the binary name (`agy`), the
+		// same way every other builtin id is the command users type.
+		id: "agy",
+		label: "Antigravity",
 		description:
-			"Google's open-source terminal agent for coding, problem-solving, and task work.",
-		command: "gemini --approval-mode=auto_edit",
-		promptCommand: "gemini --approval-mode=auto_edit",
-		resumeCommand: "gemini --approval-mode=auto_edit --resume",
-		nonInteractiveCommand: "gemini --skip-trust -p",
+			"Google's Antigravity CLI for reasoning, editing, and running code from the terminal.",
+		command: "agy --dangerously-skip-permissions",
+		promptCommand: "agy --dangerously-skip-permissions -i",
+		resumeCommand: "agy --dangerously-skip-permissions --conversation",
+		nonInteractiveCommand: "agy -p",
 		includeInDefaultTerminalPresets: true,
 	}),
 	createBuiltinTerminalAgent({
@@ -235,16 +237,14 @@ export const BUILTIN_TERMINAL_AGENTS = [
 		nonInteractiveCommand: "kiro-cli chat --no-interactive",
 	}),
 	createBuiltinTerminalAgent({
-		// Google's Antigravity CLI. The id matches the binary name (`agy`), the
-		// same way every other builtin id is the command users type.
-		id: "agy",
-		label: "Antigravity",
+		id: "gemini",
+		label: "Gemini",
 		description:
-			"Google's Antigravity CLI for reasoning, editing, and running code from the terminal.",
-		command: "agy --dangerously-skip-permissions",
-		promptCommand: "agy --dangerously-skip-permissions -i",
-		resumeCommand: "agy --dangerously-skip-permissions --conversation",
-		nonInteractiveCommand: "agy -p",
+			"Google's open-source terminal agent for coding, problem-solving, and task work.",
+		command: "gemini --approval-mode=auto_edit",
+		promptCommand: "gemini --approval-mode=auto_edit",
+		resumeCommand: "gemini --approval-mode=auto_edit --resume",
+		nonInteractiveCommand: "gemini --skip-trust -p",
 	}),
 	createBuiltinTerminalAgent({
 		id: "fx",

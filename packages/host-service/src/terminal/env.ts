@@ -23,7 +23,6 @@ import os from "node:os";
 import { resolveAppHomeDir } from "@superset/agent-setup";
 import { TERMINAL_IDENTITY_ENV_KEYS } from "@superset/shared/constants";
 import { addPublicEnvAliases } from "@superset/shared/public-env";
-import { caught } from "../runtime/box-log-filter";
 import { getManagedEnv } from "../runtime/sandbox-managed-env/sandbox-managed-env.ts";
 import {
 	augmentPathForMacOS,
@@ -99,7 +98,7 @@ export async function resolveTerminalBaseEnv(): Promise<
 	} catch (error) {
 		console.warn(
 			"[host-service] Shell env snapshot failed, falling back to process.env:",
-			caught(error),
+			error,
 		);
 		const fallback = snapshotStringEnv(process.env);
 		augmentPathForMacOS(fallback);
@@ -150,10 +149,7 @@ export function startTerminalBaseEnvResolution(): void {
 	// so swallow a background failure rather than crash on an unhandled
 	// rejection. resolveTerminalBaseEnv already falls back internally.
 	promise.catch((err) => {
-		console.warn(
-			"[host-service] terminal base env resolution failed:",
-			caught(err),
-		);
+		console.warn("[host-service] terminal base env resolution failed:", err);
 	});
 	_terminalBaseEnvReady = promise;
 }

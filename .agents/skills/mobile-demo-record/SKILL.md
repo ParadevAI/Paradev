@@ -51,9 +51,9 @@ xcrun simctl openurl $U "superset://expo-development-client/?url=http%3A%2F%2Flo
 - The status bar override resets on shutdown. Reapply it after every boot.
 - No dev client installed, or it crashes on launch after a native dependency change? Rebuild:
   From `apps/mobile` (`cd apps/mobile` from the repo root), run
-  `bunx expo prebuild -p ios`, then `xcodebuild -workspace ios/Superset.xcworkspace -scheme
-  Superset -configuration Debug -sdk iphonesimulator -derivedDataPath <scratch>/dd`
-  (about 10 minutes), then `xcrun simctl install $U <path to Superset.app>`. Set
+  `bunx expo prebuild -p ios`, then `xcodebuild -workspace ios/Paradev.xcworkspace -scheme
+  Paradev -configuration Debug -sdk iphonesimulator -derivedDataPath <scratch>/dd`
+  (about 10 minutes), then `xcrun simctl install $U <path to Paradev.app>`. Set
   `SENTRY_DISABLE_AUTO_UPLOAD=true`. Never set `CODE_SIGNING_ALLOWED=NO`: it drops the keychain
   entitlement and the app crashes on first SecureStore read. Pure JS changes need no rebuild.
 

@@ -48,6 +48,26 @@ function createSession(runtime: ChatRuntime, scopeId = "workspace-1") {
 }
 
 describe("chat commands", () => {
+	test("createSession takes the caller's id when it is free, and a fresh one when it is taken", async () => {
+		const { runtime } = newRuntime();
+		const sessionId = randomUUID();
+		const create = () =>
+			runtime.commands.createSession({
+				commandId: randomUUID(),
+				scopeId: "workspace-1",
+				harness: FAKE_HARNESS,
+				cwd: "/tmp/workspace",
+				sessionId,
+			});
+		expect(create().sessionId).toBe(sessionId);
+		const taken = runtime.commands.getSession({ sessionId }).session;
+
+		const retried = create().sessionId;
+		expect(retried).not.toBe(sessionId);
+		expect(runtime.commands.getSession({ sessionId }).session).toEqual(taken);
+		await runtime.dispose();
+	});
+
 	test("closeSession reports the session's workspace once its agent stops", async () => {
 		const { harnesses } = fakeHarnessRegistry(SCRIPT);
 		const scopes: string[] = [];
@@ -286,6 +306,29 @@ describe("chat commands", () => {
 		expect(byId.get(closed.sessionId)).toMatchObject({
 			live: false,
 			terminalId: null,
+		});
+		await runtime.dispose();
+	});
+
+	test("a session keeps its terminal after its harness stops", async () => {
+		const { runtime } = newRuntime();
+		const launched = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			terminalId: "terminal-1",
+		});
+		await runtime.live.disposeAll();
+
+		expect(
+			runtime.commands
+				.listSessions({})
+				.find((session) => session.sessionId === launched.sessionId),
+		).toMatchObject({
+			live: false,
+			terminalId: null,
+			launchTerminalId: "terminal-1",
 		});
 		await runtime.dispose();
 	});
@@ -693,6 +736,45 @@ describe("chat commands", () => {
 		expect(runtime.live.require(source.sessionId).terminalId).toBe(
 			"terminal-source",
 		);
+		await runtime.dispose();
+	});
+
+	test("forkSession without a terminal leaves the source's terminal to the source", async () => {
+		class ForkingHarness extends FakeHarness {
+			async fork() {
+				return "agent-forked";
+			}
+		}
+		const runtime = createTestRuntime({
+			harnesses: new Map([
+				[
+					FAKE_HARNESS,
+					() =>
+						new ForkingHarness({
+							...SCRIPT,
+							start: [{ kind: "session", session: { status: "idle" } }],
+						}),
+				],
+			]),
+		});
+		const source = runtime.commands.createSession({
+			commandId: randomUUID(),
+			scopeId: "workspace-1",
+			harness: FAKE_HARNESS,
+			cwd: "/tmp/workspace",
+			terminalId: "terminal-source",
+		});
+
+		const forked = await runtime.commands.forkSession({
+			commandId: randomUUID(),
+			sessionId: source.sessionId,
+			cwd: "/tmp/workspace",
+		});
+
+		const branch = runtime.commands
+			.listSessions({})
+			.find((session) => session.sessionId === forked?.sessionId);
+		expect(branch).toMatchObject({ terminalId: null, launchTerminalId: null });
 		await runtime.dispose();
 	});
 

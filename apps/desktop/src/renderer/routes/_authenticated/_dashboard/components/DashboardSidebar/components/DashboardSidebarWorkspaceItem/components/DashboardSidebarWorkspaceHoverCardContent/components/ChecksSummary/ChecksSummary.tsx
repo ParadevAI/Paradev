@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { LuCheck, LuLoaderCircle, LuX } from "react-icons/lu";
 import { STROKE_WIDTH } from "renderer/screens/main/components/WorkspaceSidebar/constants";
 import type { DashboardSidebarWorkspacePullRequestCheck } from "../../../../../../types";
@@ -42,7 +43,8 @@ export function ChecksSummary({ checks, status }: ChecksSummaryProps) {
 
 	return (
 		<span className={`flex items-center gap-1 ${className}`}>
-			<Icon
+			<SpinningIcon
+				icon={Icon}
 				className={`size-3 ${status === "pending" ? "animate-spin" : ""}`}
 				strokeWidth={STROKE_WIDTH}
 			/>

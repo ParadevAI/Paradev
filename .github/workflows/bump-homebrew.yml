@@ -1,8 +1,8 @@
 name: Bump Homebrew Formula
 
-# Renders the superset.rb formula for a published CLI release and pushes it to
-# the paradevai/homebrew-tap repository. Invoked as a reusable job from
-# release-cli.yml (needs: release) so the bump runs in the same workflow run as
+# Renders the paradev.rb and superset.rb formulae for a published CLI release
+# and pushes them to the paradevai/homebrew-tap repository. Invoked as a
+# reusable job from release-cli.yml (needs: release) so the bump runs in the same workflow run as
 # the release. It is NOT driven by `release: published` because a release
 # auto-created by the workflow's GITHUB_TOKEN does not emit an event that can
 # trigger another workflow. workflow_dispatch is the manual escape hatch to
@@ -67,6 +67,16 @@ jobs:
             echo "${target//-/_}_sha=$sha" >> "$GITHUB_OUTPUT"
           done
 
+      - name: Checkout code
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          path: paradev
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: paradev/.bun-version
+
       - name: Checkout homebrew-tap
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
@@ -81,59 +91,7 @@ jobs:
           DARWIN_X64_SHA: ${{ steps.shas.outputs.darwin_x64_sha }}
           LINUX_X64_SHA: ${{ steps.shas.outputs.linux_x64_sha }}
           LINUX_ARM64_SHA: ${{ steps.shas.outputs.linux_arm64_sha }}
-        run: |
-          set -euo pipefail
-          python3 - <<'PYEOF' > homebrew-tap/Formula/superset.rb
-          import os
-          template = '''class Superset < Formula
-            desc "CLI and host-service for Paradev"
-            homepage "https://paradev.com"
-            version "{version}"
-            license "MIT"
-
-            on_macos do
-              on_arm do
-                url "https://github.com/paradevai/paradev/releases/download/cli-v#{{version}}/superset-darwin-arm64.tar.gz"
-                sha256 "{darwin_arm64}"
-              end
-              on_intel do
-                url "https://github.com/paradevai/paradev/releases/download/cli-v#{{version}}/superset-darwin-x64.tar.gz"
-                sha256 "{darwin_x64}"
-              end
-            end
-
-            on_linux do
-              on_intel do
-                url "https://github.com/paradevai/paradev/releases/download/cli-v#{{version}}/superset-linux-x64.tar.gz"
-                sha256 "{linux_x64}"
-              end
-              on_arm do
-                url "https://github.com/paradevai/paradev/releases/download/cli-v#{{version}}/superset-linux-arm64.tar.gz"
-                sha256 "{linux_arm64}"
-              end
-            end
-
-            def install
-              libexec.install Dir["*"]
-              bin.install_symlink libexec/"bin/superset"
-              bin.install_symlink libexec/"bin/superset-host"
-              bin.install_symlink libexec/"bin/superset" => "paradev"
-            end
-
-            test do
-              assert_match "superset", shell_output("#{{bin}}/superset --version")
-              assert_match "superset", shell_output("#{{bin}}/paradev --version")
-            end
-          end
-          '''
-          print(template.format(
-              version=os.environ["VERSION"],
-              darwin_arm64=os.environ["DARWIN_ARM64_SHA"],
-              darwin_x64=os.environ["DARWIN_X64_SHA"],
-              linux_x64=os.environ["LINUX_X64_SHA"],
-              linux_arm64=os.environ["LINUX_ARM64_SHA"],
-          ), end="")
-          PYEOF
+        run: bun paradev/scripts/release/homebrew.ts homebrew-tap "$VERSION"
 
       - name: Commit and push
         env:
@@ -143,12 +101,12 @@ jobs:
           cd homebrew-tap
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add Formula/superset.rb
+          git add Formula/paradev.rb Formula/superset.rb
           if git diff --cached --quiet; then
             echo "No changes to formula"
             exit 0
           fi
-          git commit -m "superset ${VERSION}"
+          git commit -m "paradev ${VERSION}"
 
           # Retry once on non-fast-forward in case the remote moved between
           # checkout and push (shouldn't happen with the concurrency group,

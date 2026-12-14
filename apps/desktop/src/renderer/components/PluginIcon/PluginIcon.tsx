@@ -20,6 +20,7 @@ import {
 	getPresetIcon,
 	usePresetIcon,
 } from "renderer/assets/app-icons/preset-icons";
+import axiomIconUrl from "renderer/assets/icons/axiom-icon.png";
 import circlebackIconUrl from "renderer/assets/icons/circleback-icon.png";
 import exaIconUrl from "renderer/assets/icons/exa-icon.svg";
 import figmaIconUrl from "renderer/assets/icons/figma-icon.svg";
@@ -39,6 +40,7 @@ import { PeecIcon } from "./components/PeecIcon";
 import { ResendIcon } from "./components/ResendIcon";
 import { SazabiIcon } from "./components/SazabiIcon";
 import { SuperhumanIcon } from "./components/SuperhumanIcon";
+import { TraceRootIcon } from "./components/TraceRootIcon";
 import { WisprIcon } from "./components/WisprIcon";
 
 /**
@@ -53,6 +55,7 @@ function ownEntry<T>(map: Record<string, T>, key: string): T | undefined {
 }
 
 const IMAGE_ICONS: Record<string, string> = {
+	axiom: axiomIconUrl,
 	figma: figmaIconUrl,
 	slack: slackIconUrl,
 	neon: neonIconUrl,
@@ -82,6 +85,7 @@ const PLUGIN_ICONS: Record<string, { icon: IconType; color?: string }> = {
 	sazabi: { icon: SazabiIcon, color: "#FF0027" },
 	linear: { icon: SiLinear },
 	supabase: { icon: SiSupabase, color: "#3ECF8E" },
+	traceroot: { icon: TraceRootIcon },
 	context7: { icon: LuBookOpen },
 	playwright: { icon: LuDrama, color: "#2EAD33" },
 	"chrome-devtools": { icon: SiGooglechrome, color: "#4285F4" },
@@ -170,6 +174,7 @@ export function PluginIcon({
 				/>
 			) : (
 				<Icon
+					aria-hidden
 					className="size-3/5 @max-[1.5rem]:size-5/6"
 					style={entry?.color ? { color: entry.color } : undefined}
 				/>

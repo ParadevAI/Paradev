@@ -5,7 +5,11 @@ import { BRAND } from "@superset/shared/brand";
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { getAbout } from "@/lib/about";
 import { getAllPeople } from "@/lib/people";
@@ -27,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	);
 	const description = i18n._(
 		msg({
-			message: `What ${BRAND.INTRO_NAME} is, who builds it, and who it's for. A San Francisco team, led by three ex-YC CTOs, building the workspace for parallel coding agents.`,
+			message: `What ${BRAND.INTRO_NAME} is, who builds it, and who it's for: a San Francisco team led by three ex-YC CTOs, building a workspace for coding agents.`,
 		}),
 	);
 	const ogDescription = i18n._(
@@ -43,12 +47,12 @@ export async function generateMetadata(): Promise<Metadata> {
 			canonical: localeUrl(lang, "/team"),
 			languages: localizedAlternates(lang, "/team").languages,
 		},
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title: `${title} | ${BRAND.NAME}`,
 			description: ogDescription,
 			url: localeUrl(lang, "/team"),
 			images: ["/og-image.png"],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title: `${title} | ${BRAND.NAME}`,

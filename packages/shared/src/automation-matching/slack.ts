@@ -61,6 +61,7 @@ export function slackTriggerMatches(
 		emoji: TriggerScope;
 		actor: TriggerScope;
 		messageFilter?: { pattern: string; isRegex: boolean } | null;
+		includeThreadReplies?: boolean;
 	},
 	event: SlackMatchableEvent,
 ): MatchResult {
@@ -86,9 +87,13 @@ export function slackTriggerMatches(
 	) {
 		return no("emoji");
 	}
-	// Thread replies never fire message triggers — a busy thread would
-	// otherwise fire once per reply.
-	if (config.event === "message_in_channel" && event.isThreadReply) {
+	// Thread replies fire a message trigger only when it asks for them — a
+	// busy thread would otherwise fire once per reply.
+	if (
+		config.event === "message_in_channel" &&
+		event.isThreadReply &&
+		!config.includeThreadReplies
+	) {
 		return no("threadReply");
 	}
 	if (!scopeAllows(config.actor, event.actorId)) {

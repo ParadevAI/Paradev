@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { statSync } from "node:fs";
 import { homedir } from "node:os";
-import { promisify, stripVTControlCharacters } from "node:util";
+import { promisify } from "node:util";
 import type { SessionConfigOption } from "@superset/chat/protocol";
 import { createAcpAdapter } from "@superset/chat-runtime";
 import type {
@@ -10,7 +10,9 @@ import type {
 	CatalogModel,
 } from "@superset/shared/agent-models";
 import {
+	type CliModelListingPresetId,
 	DEFAULT_ALIAS_MODEL_ID,
+	getAgentModelListing,
 	getAgentModelSupport,
 	resolveAgentLaunchPresetId,
 	runtimeDefaultOption,
@@ -32,9 +34,11 @@ import {
 	resolveHostAgentConfig,
 } from "../terminal-agents/agent-config";
 import { ModelCatalogCache } from "./cache";
+import { CLI_MODEL_PARSERS } from "./cli-listings";
 import { discoverCodexModels } from "./codex";
 import { abortable, DISCOVERY_DEADLINE_MS, NoModelListing } from "./discovery";
 import { enrichModels, refreshModelMetadata } from "./metadata";
+import { hasTerminalCatalog, recordTerminalCatalog } from "./reported";
 
 const execFileAsync = promisify(execFile);
 const caches = new WeakMap<HostDb, ModelCatalogCache>();
@@ -115,29 +119,9 @@ export function withoutDefaultAlias(models: CatalogModel[]): CatalogModel[] {
 	return models.filter((model) => model.id !== DEFAULT_ALIAS_MODEL_ID);
 }
 
-export function parseCursorModels(output: string): CatalogModel[] {
-	const plain = stripVTControlCharacters(output);
-	return uniqueModels(
-		plain.split(/\r?\n/).flatMap((line) => {
-			const match = /^([\w./:@+-]+)\s+-\s+(.+)$/.exec(line.trim());
-			return match?.[1]
-				? [
-						{
-							id: match[1] ?? "",
-							label: (match[2] ?? match[1] ?? "").replace(
-								/\s+\((?:current|default)(?:, (?:current|default))*\)$/,
-								"",
-							),
-						},
-					]
-				: [];
-		}),
-	);
-}
-
 type Discovered = Pick<
 	AgentModelCatalog,
-	"models" | "defaultModel" | "defaultEffort"
+	"models" | "defaultModel" | "defaultEffort" | "defaultEfforts"
 >;
 type Context = Awaited<ReturnType<typeof context>>;
 
@@ -158,6 +142,14 @@ function fromConfigOptions(options: SessionConfigOption[]): Discovered {
 		defaultEffort: effort
 			? runtimeDefaultOption(effort.options, effort.currentValue)
 			: undefined,
+		...(effort?.options.length
+			? {
+					defaultEfforts: effort.options.map(({ id, label }) => ({
+						id,
+						label,
+					})),
+				}
+			: {}),
 	};
 }
 
@@ -203,11 +195,12 @@ async function discover(
 		if (!adapter) throw new NoModelListing();
 		return fromAcp(adapter, ctx.cwd, signal);
 	}
-	if (surface === "terminal" && ctx.presetId === "opencode")
+	const listing = getAgentModelListing(ctx.presetId);
+	if (surface === "terminal" && listing?.via === "acp")
 		return fromAcp(
 			createAcpAdapter({
 				command,
-				args: ["acp"],
+				args: [...listing.args],
 				env: ctx.env,
 				cwd: ctx.cwd,
 				startupTimeoutMs: DISCOVERY_DEADLINE_MS,
@@ -215,8 +208,8 @@ async function discover(
 			ctx.cwd,
 			signal,
 		);
-	if (ctx.presetId === "codex") {
-		const bundled = getAgentModelSupport("codex")?.models ?? [];
+	if (listing?.via === "codex-app-server") {
+		const bundled = getAgentModelSupport(ctx.presetId)?.models ?? [];
 		const models = await discoverCodexModels(
 			{ command, env: ctx.env, cwd: ctx.cwd },
 			signal,
@@ -229,15 +222,16 @@ async function discover(
 			})),
 		};
 	}
-	if (surface === "terminal" && ctx.presetId === "cursor-agent") {
-		const { stdout } = await execFileAsync(command, ["--list-models"], {
+	if (surface === "terminal" && listing?.via === "cli") {
+		const { stdout } = await execFileAsync(command, [...listing.args], {
 			env: ctx.env,
 			cwd: ctx.cwd,
 			timeout: 10_000,
 			maxBuffer: 4 * 1024 * 1024,
 			signal,
 		});
-		const models = parseCursorModels(stdout);
+		const models =
+			CLI_MODEL_PARSERS[ctx.presetId as CliModelListingPresetId](stdout);
 		if (!models.length) throw new Error("Model listing was not recognized");
 		return { models };
 	}
@@ -293,6 +287,8 @@ export async function discoverAgentModels(
 				return bundledCatalog(ctx.presetId);
 			}
 		});
+		if (input.surface === "terminal")
+			recordTerminalCatalog(db, ctx.config.id, catalog);
 		return { ...catalog, models: enrichModels(catalog.models, ctx.presetId) };
 	} catch (error) {
 		console.warn("[model-discovery] failed", {
@@ -302,4 +298,55 @@ export async function discoverAgentModels(
 		});
 		return bundledCatalog(presetId);
 	}
+}
+
+/** Ask a CLI-listing agent for its models before a launch picks an effort, so validation sees its levels. */
+export async function primeLaunchCatalog(
+	db: HostDb,
+	launch: {
+		agent: string;
+		effort?: string;
+		surface?: "chat" | "terminal";
+		workspaceId?: string;
+		projectId?: string;
+	},
+): Promise<void> {
+	if (!launch.effort) return;
+	const config = resolveHostAgentConfig(db, launch.agent);
+	if (!config || hasTerminalCatalog(db, config.id)) return;
+	if (
+		launch.surface === "chat" &&
+		acpHarnessForPreset(chatLaunchPresetId(config))
+	)
+		return;
+	const presetId = resolveAgentLaunchPresetId(config.presetId, config.command);
+	if (getAgentModelListing(presetId)?.via !== "cli") return;
+	await discoverAgentModels(db, {
+		agent: launch.agent,
+		surface: "terminal",
+		workspaceId: launch.workspaceId,
+		projectId: launch.projectId,
+	});
+}
+
+/** Prime each distinct agent of a request once, however many launches name it. */
+export async function primeLaunchCatalogs(
+	db: HostDb,
+	launches: readonly {
+		agent: string;
+		effort?: string;
+		surface?: "chat" | "terminal";
+	}[],
+	scope: { workspaceId?: string; projectId?: string } = {},
+): Promise<void> {
+	const distinct = new Map<string, (typeof launches)[number]>();
+	for (const launch of launches) {
+		const key = `${launch.agent}\n${launch.surface ?? ""}`;
+		if (launch.effort && !distinct.has(key)) distinct.set(key, launch);
+	}
+	await Promise.all(
+		[...distinct.values()].map((launch) =>
+			primeLaunchCatalog(db, { ...launch, ...scope }),
+		),
+	);
 }

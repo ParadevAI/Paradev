@@ -20,6 +20,7 @@ export function createChatSession(
 	input: CreateChatSessionInput,
 	cwd: string,
 	terminalId: string = crypto.randomUUID(),
+	sessionId?: string,
 ): ChatSessionResult {
 	const commandId = input.commandId ?? crypto.randomUUID();
 	const created = chat.commands.createSession({
@@ -31,6 +32,7 @@ export function createChatSession(
 			? { agentConfigId: target.agentConfigId }
 			: {}),
 		terminalId,
+		...(sessionId ? { sessionId } : {}),
 		...(input.model ? { modelId: input.model } : {}),
 		...(input.effort ? { effortId: input.effort } : {}),
 		...(input.mode ? { modeId: input.mode } : {}),

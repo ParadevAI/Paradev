@@ -760,7 +760,10 @@ export class FsWatcherManager {
 		]);
 		state.controller.signal.throwIfAborted();
 		state.ignoreListingEpoch += 1;
-		state.prunedRelPrefixes = [...nestedRepoRelDirs, ...gitIgnoredRelDirs];
+		state.prunedRelPrefixes = [
+			...nestedRepoRelDirs,
+			...(gitIgnoredRelDirs ?? []),
+		];
 		state.nativePrunedRelPrefixes = state.prunedRelPrefixes;
 		this.setFilteredRelPrefixes(state, []);
 		// Root-relative escaped globs: parcel matches ignores relative to the
@@ -922,7 +925,7 @@ export class FsWatcherManager {
 	private async computeGitIgnoredRelDirs(
 		realPath: string,
 		signal: AbortSignal,
-	): Promise<string[]> {
+	): Promise<string[] | null> {
 		if (!this.listGitIgnoredDirs) {
 			return [];
 		}
@@ -935,7 +938,7 @@ export class FsWatcherManager {
 				absolutePath: realPath,
 				error: toErrorMessage(error),
 			});
-			return [];
+			return null;
 		}
 	}
 
@@ -955,7 +958,7 @@ export class FsWatcherManager {
 	 * they derive from events; the search index is invalidated here.
 	 *
 	 * Returns true when the subscription was actually swapped. No-swap cases:
-	 * nothing shrank and no growth swap is due, or the root is absent,
+	 * the ignored-dir listing failed, nothing shrank and no growth swap is due, or the root is absent,
 	 * suspended, or recovering (the next attach re-runs the providers anyway).
 	 *
 	 * One refresh runs at a time per root. A call made during one waits for a
@@ -1003,6 +1006,9 @@ export class FsWatcherManager {
 			// State changed while the providers ran.
 			return false;
 		}
+		// Without .git (mid-checkout) or after a timeout, the listing fails;
+		// taking that as "nothing ignored" would un-prune node_modules.
+		if (!gitIgnoredRelDirs) return false;
 		state.ignoreListingEpoch += 1;
 		const fresh = [...new Set([...nestedRepoRelDirs, ...gitIgnoredRelDirs])];
 		const freshSet = new Set(fresh);

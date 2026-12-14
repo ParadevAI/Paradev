@@ -126,6 +126,10 @@ export function formatError(
 	if (error instanceof CLIError) {
 		return { message: error.message, hint: error.suggestion };
 	}
+	if (error instanceof Error && "hint" in error) {
+		const { hint } = error;
+		if (typeof hint === "string") return { message: error.message, hint };
+	}
 	if (error instanceof Error) {
 		const trpcError = error as Error & {
 			code?: string;

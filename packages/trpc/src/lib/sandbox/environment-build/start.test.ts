@@ -1,25 +1,33 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { expect, test } from "bun:test";
+import { PGlite } from "@electric-sql/pglite";
+import { db } from "@superset/db/client";
+import { drizzle } from "drizzle-orm/pglite";
+import * as workflowApi from "workflow/api";
 import { stub } from "../../../../test/stub";
-import * as vercel from "../vercel";
-import * as deployment from "./deployment";
-import { deleteStaleBuildBoxes } from "./start";
+import { deleteStaleBuildBoxes, startBuildWorkflow } from "./start";
 
-let deleted: string[];
+const pg = new PGlite();
+const local = drizzle({ client: pg, casing: "snake_case" });
+stub(db, { update: local.update.bind(local) });
+stub(workflowApi, { start: async () => ({ runId: "wrun_1" }) });
 
-stub(vercel, {
-	deleteSandbox: async (name: string) => {
+test("a stale build's boxes are all deleted, its template box too, past one that fails", async () => {
+	const deleted: string[] = [];
+	await deleteStaleBuildBoxes(["aaa"], async (name) => {
 		deleted.push(name);
-	},
-});
-stub(deployment, { isProductionDeployment: () => false });
-
-beforeEach(() => {
-	deleted = [];
-});
-
-describe("deleteStaleBuildBoxes", () => {
-	test("a non-production stale expiry deletes nothing", async () => {
-		await deleteStaleBuildBoxes(["00000000-0000-0000-0000-0000000000b1"]);
-		expect(deleted).toEqual([]);
+		if (name === "envb-aaa") throw new Error("busy");
 	});
+	expect(deleted).toEqual(["envb-aaa", "envb-aaa-fresh", "envb-aaa-tpl"]);
+});
+
+test("a started build stores the id of its workflow run", async () => {
+	await pg.exec(`
+		CREATE TABLE environment_builds (id text, workflow_run_id text);
+		INSERT INTO environment_builds VALUES ('b1', NULL);
+	`);
+	await startBuildWorkflow({ id: "b1", environmentId: "env" });
+	const { rows } = await pg.query(
+		"SELECT workflow_run_id FROM environment_builds",
+	);
+	expect(rows).toEqual([{ workflow_run_id: "wrun_1" }]);
 });

@@ -29,11 +29,11 @@ test("Conductor comparison loads its existing locales and compatible FAQ anchors
 });
 
 test("focused comparison localization leaves absent article translations in English", () => {
-	expect(localizedMdxFile("compare", "superset-vs-cursor", "ja")).toBe(
-		localizedMdxFile("compare", "superset-vs-cursor", "en"),
+	expect(localizedMdxFile("compare", "claude-code-vs-codex", "ja")).toBe(
+		localizedMdxFile("compare", "claude-code-vs-codex", "en"),
 	);
-	expect(getComparisonPage("superset-vs-cursor", "ja")?.content).toBe(
-		getComparisonPage("superset-vs-cursor", "en")?.content,
+	expect(getComparisonPage("claude-code-vs-codex", "ja")?.content).toBe(
+		getComparisonPage("claude-code-vs-codex", "en")?.content,
 	);
 	expect(localizeMdxHref("ja", "/conductor#migrate")).toBe(
 		"/ja/conductor#migrate",

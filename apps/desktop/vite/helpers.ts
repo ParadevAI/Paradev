@@ -138,6 +138,8 @@ function connectSrcOrigins(): string {
 		process.env.SANDBOX_GATE_ORIGIN ||
 			"https://*.sandbox.supersetusercontent.com",
 		process.env.R2_ENDPOINT || "https://*.r2.cloudflarestorage.com",
+		// A Dev's box, where the app watches a turn as it runs.
+		"https://*.vercel.run",
 	];
 	return withOwnDomainTwins(
 		origins.flatMap((url) => [url, url.replace(/^http/, "ws")]),

@@ -6,8 +6,15 @@ const previousActEnvironment = reactActGlobal.IS_REACT_ACT_ENVIRONMENT;
 reactActGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 const { cleanup, fireEvent, render } = await import("@testing-library/react");
 const { QuestionForm } = await import("./QuestionForm");
+const { ChatPaneActionsProvider } = await import(
+	"../../../../../../providers/ChatPaneActionsProvider"
+);
+const { forgetQuestionDrafts } = await import("@superset/chat/react");
 
-afterEach(cleanup);
+afterEach(() => {
+	cleanup();
+	forgetQuestionDrafts("session-a");
+});
 afterAll(() => {
 	reactActGlobal.IS_REACT_ACT_ENVIRONMENT = previousActEnvironment;
 });
@@ -55,4 +62,47 @@ test.each([
 		type: "form",
 		values: { choice_custom: "각" },
 	});
+});
+
+const pagedForm: NonNullable<ApprovalRequest["form"]> = {
+	message: "Pick answers",
+	fields: [
+		{
+			id: "color",
+			input: "single",
+			title: "Color",
+			options: [
+				{ value: "red", label: "Red" },
+				{ value: "blue", label: "Blue" },
+			],
+		},
+		{ id: "size", input: "text", title: "Size" },
+	],
+};
+const pagedItem: ApprovalRequest = { ...item, form: pagedForm };
+
+function renderInSession(sessionId: string) {
+	return render(
+		<ChatPaneActionsProvider sessionId={sessionId}>
+			<QuestionForm form={pagedForm} item={pagedItem} onRespond={() => {}} />
+		</ChatPaneActionsProvider>,
+	);
+}
+
+test("keeps answers and the open page when the chat unmounts and mounts again", () => {
+	const first = renderInSession("session-a");
+	fireEvent.click(first.getByRole("button", { name: /Red/ }));
+	fireEvent.change(first.getByRole("textbox", { name: "Size" }), {
+		target: { value: "large" },
+	});
+	first.unmount();
+
+	const again = renderInSession("session-a");
+	expect(
+		(again.getByRole("textbox", { name: "Size" }) as HTMLInputElement).value,
+	).toBe("large");
+	fireEvent.click(again.getByRole("button", { name: "Color" }));
+	expect(
+		again.getByRole("button", { name: /Red/ }).getAttribute("aria-pressed"),
+	).toBe("true");
 });

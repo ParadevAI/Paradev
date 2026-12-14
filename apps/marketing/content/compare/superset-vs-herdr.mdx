@@ -1,8 +1,8 @@
 ---
 title: "Paradev vs Herdr (2026): Two Desktop Apps for Coding Agents"
-description: "Compare Paradev and Herdr now that Herdr ships a desktop app: persistence, remote machines, mods and layouts, cloud workspaces, team sharing, review and pull requests, platforms, and price."
+description: "Paradev vs Herdr, two desktop apps for coding agents: persistence, remote machines, mods, pull requests, cloud workspaces, and price."
 date: 2026-08-07
-lastUpdated: 2026-11-10
+lastUpdated: 2026-12-08
 type: "1v1"
 competitors:
   - herdr
@@ -16,13 +16,13 @@ keywords:
   - tmux for ai agents
 ---
 
-Paradev and Herdr start from the same idea: coding agents should live in persistent terminals that outlive the window, grouped by the work they belong to. Since October 2026 both are also desktop apps, so the old "GUI or terminal" question no longer separates them.
+Herdr vs Paradev: both keep coding agents in persistent terminals that outlive the window, grouped by the work they belong to, and both are desktop apps. Herdr is free, Apache-2.0, and shaped by mods across machines you own, while Paradev adds pull requests, scheduled and event-triggered agents, and cloud workspaces your team can share.
 
 What separates them now is how far each one goes past the terminal. Herdr goes wide on the machine in front of you: spaces, tabs, panes, mods you write in JavaScript, and any machine you can reach over SSH, on macOS, Linux, Windows, and phones. Paradev goes deep into the rest of the loop: diff review and pull requests in the app, agents started by schedules and events, and cloud workspaces your teammates can open and drive.
 
 **Choose Herdr if you want a free, open-source, deeply customizable app over machines you own. Choose Paradev if you want review, automation, and a shared cloud workspace around the same agents.**
 
-This comparison is published by Paradev. Herdr details were checked against [herdr.dev](https://herdr.dev), its [documentation](https://herdr.dev/docs/), its [gallery](https://herdr.dev/gallery), and the [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app) and [herdrdev/herdr](https://github.com/herdrdev/herdr) repositories on November 10, 2026.
+This comparison is published by Paradev. Herdr details were checked against [herdr.dev](https://herdr.dev), its [documentation](https://herdr.dev/docs/), its [gallery](https://herdr.dev/gallery), and the [herdrdev/herdr-app](https://github.com/herdrdev/herdr-app) and [herdrdev/herdr](https://github.com/herdrdev/herdr) repositories on December 8, 2026.
 
 ---
 
@@ -30,8 +30,8 @@ This comparison is published by Paradev. Herdr details were checked against [her
 
 Herdr is two programs, and they do not share agents.
 
-- **Herdr TUI** (`herdrdev/herdr`) is the original terminal app with its own server, started in March 2026, Apache-2.0, around 50,000 GitHub stars, latest release v0.9.5 on October 14, 2026. It keeps working.
-- **The Herdr desktop app** (`herdrdev/herdr-app`) is a new, separate native program built on `herdr-core`, with its own repository created on October 16, 2026 and a changelog that starts at 0.1.4 on October 23. It reached 0.1.15 on November 10, 2026.
+- **Herdr TUI** (`herdrdev/herdr`) is the original terminal app with its own server, started in March 2026, Apache-2.0, around 55,000 GitHub stars, latest stable release v0.9.5 on October 14, 2026. It keeps working.
+- **The Herdr desktop app** (`herdrdev/herdr-app`) is a new, separate native program built on `herdr-core`, with its own repository created on October 16, 2026 and a changelog that starts at 0.1.4 on October 23. It reached 0.1.20 on December 3, 2026.
 
 Herdr's own FAQ puts it plainly: "They don't share agents, so what runs in one doesn't show up in the other." This comparison is about the desktop app unless it says otherwise.
 
@@ -43,15 +43,15 @@ Herdr's own FAQ puts it plainly: "They don't share agents, so what runs in one d
 |---|---|---|
 | **What it is** | Desktop workspace for CLI agents, with review and pull requests | Native app for terminals and coding agents, shaped by asking |
 | **Unit of work** | A workspace with its own Git worktree, branch, terminals, and panes | A space per machine and repository, with tabs per task and panes inside them |
-| **Persistence** | Terminals run in a background daemon; quitting or updating the app leaves them running, and they reattach with scrollback | Agents run in `herdr-core`, not the window; quit, update, or crash and terminals stay. After a reboot or a core crash, kept panes get fresh shells in their last folders, not their old programs |
+| **Persistence** | Terminals run in a background daemon; quitting or updating the app leaves them running, and they reattach with scrollback | Agents run in `herdr-core`, not the window; quit, update, or crash and terminals stay. After a reboot, a program that supports OSC 7577 resume starts again in its pane; other panes get fresh shells in their last folders |
 | **Agent status** | Status per workspace, with notifications | Working, Blocked, Done, and Idle in the sidebar and the tab, including agents on other machines, plus OSC 7501 for your own programs |
 | **Agent-to-agent** | Orchestration skill: a coordinator creates workspaces and launches workers, over the CLI, MCP, or SDK | `hc run --bg` and `hc send`: one agent hands a review or a test run to another and gets the report in its input |
 | **Remote machines** | Remote Access hosts, Bring Your Own Cloud on your own Linux server | Any machine you can reach over SSH, including through Tailscale; its spaces appear in the same sidebar |
-| **Cloud** | Cloud workspaces on Team and Ultra: each gets its own cloud machine | None announced |
+| **Cloud** | Cloud workspaces on Team and Ultra: each gets its own cloud machine | Herdr Cloud announced with a waitlist; it connects your machines and does not host agents |
 | **Team** | Cloud workspaces shared with the organization or named people, with full access to terminals and agents | Not a team product today: no accounts, no sharing |
-| **Review** | Changes pane with diff, commit, push, and pull request; Pull Requests view with CI checks and line comments | Your own tools, in a pane |
+| **Review** | Changes pane with diff, commit, push, and pull request; Pull Requests view with CI checks and line comments | Changes panel with a diff and commit message, and a Files panel; no pull request view |
 | **Customization** | Settings, themes as JSON, `.paradev/config.json` per repository, plugins with MCP tools | Layouts and mods as plain files in `~/.config/herdr-app`; mods are JavaScript, and Herdr's docs call them "trusted code, not sandboxed extensions" |
-| **Platforms** | macOS, experimental Linux, iPhone and iPad; no Windows yet | macOS on Apple silicon, Linux x86_64 and arm64, Windows x86_64; iPhone, iPad, and Android |
+| **Platforms** | macOS, experimental Linux, iPhone, iPad, and Android; no Windows yet | macOS on Apple silicon, Linux x86_64 and arm64, Windows x86_64 with WSL terminals; iPhone, iPad, and Android |
 | **Price** | Free tier; Pro {{price:pro}}, Team {{price:team}}, Ultra {{price:ultra}} per user per month | Free |
 | **License** | Open source, MIT | Open source, Apache-2.0 |
 | **Telemetry** | Product analytics, with controls in settings | Usage telemetry on by default; turn it off in Settings → Privacy |
@@ -60,11 +60,11 @@ Herdr's own FAQ puts it plainly: "They don't share agents, so what runs in one d
 
 ## What Is Herdr Now?
 
-The site's line is "Herdr is an app for running coding agents that you shape by asking," next to the claim "No two Herdrs look alike." That is the product in one sentence: the window, the sidebar, the tabs, the keys, and the themes are plain files under `~/.config/herdr-app`, a layout arranges the window, and mods are small JavaScript programs that draw panels, menus, and dialogs. You ask your agent to change them. The [gallery](https://herdr.dev/gallery) is where the community trades those files: on November 10, 2026 it listed 312 layouts and 576 mods, installed by copying one line for your agent to apply, not from a store.
+The site's line is "Herdr is an app for running coding agents that you shape by asking," next to the claim "No two Herdrs look alike." That is the product in one sentence: the window, the sidebar, the tabs, the keys, and the themes are plain files under `~/.config/herdr-app`, a layout arranges the window, and mods are small JavaScript programs that draw panels, menus, and dialogs. You ask your agent to change them. The [gallery](https://herdr.dev/gallery) is where the community trades those files, installed by copying one line for your agent to apply, not from a store.
 
 The parts that matter for agent work are solid. A space holds work on one machine, usually one repository, and worktrees group in the sidebar. Each agent reports whether it is working, blocked, done, or idle, and the agents sidebar collects them from every space, including workers another agent started and sub-agents nested under their parent. Agents run in `herdr-core`, a small server, so closing the window leaves them running. `hc machine add` brings in any machine you can reach over SSH, Tailscale included, and remote work keeps going when your local window closes.
 
-Herdr is free and Apache-2.0, needs no account, and ships fast: twelve releases from 0.1.4 on October 23 to 0.1.15 on November 10, 2026. Usage telemetry is on by default and can be turned off in Settings → Privacy.
+Herdr is free and Apache-2.0, needs no account, and ships fast: from 0.1.4 on October 23 to 0.1.20 on December 3, 2026, which added faster worktrees on Windows with WSL. Usage telemetry is on by default and can be turned off in Settings → Privacy.
 
 ## What Is Paradev?
 
@@ -80,17 +80,17 @@ Agents run in a background terminal daemon, so quitting with ⌘Q or installing 
 
 Herdr runs agents on machines you own: this laptop, or a server you add over SSH. That is a complete answer as long as a machine of yours is awake.
 
-Paradev adds one that is not yours to keep awake. A [cloud workspace](/cloud) runs on its own cloud sandbox on the Team and Ultra plans, started from an environment that holds the repositories, the variables, and the region. Close the laptop and the agent keeps working; reopen the workspace from the desktop app, an iPhone, an iPad, or an Android phone. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them. Herdr has no cloud offering today.
+Paradev adds one that is not yours to keep awake. A [cloud workspace](/cloud) runs on its own cloud sandbox on the Team and Ultra plans, started from an environment that holds the repositories, the variables, and the region. Close the laptop and the agent keeps working; reopen the workspace from the desktop app, an iPhone, an iPad, or an Android phone. Your agent sign-ins and GitHub access are not copied into the sandbox: the agent sees a placeholder, and Paradev adds your sign-in to outgoing requests. The variables and secrets you set on the environment are delivered to the sandbox as you configured them. Herdr has [announced Herdr Cloud](https://herdr.dev/blog/connecting-the-machines/) with a waitlist, and says "Cloud connects them; it doesn't host the agents for you."
 
 ### Multiplayer and teams
 
 Herdr has no accounts and no team tier, by design, and nothing in its documentation shares a running session between people: your terminals never pass through anyone's servers. The collaboration it does have is between your own agents, with `hc run --bg` and `hc send`, and between people only through the gallery, where you copy somebody's layout.
 
-Paradev shares the work itself. A cloud workspace can be visible to anyone in your organization or only to people you invite, and full access lets a teammate open its terminals and prompt the agents that are running. From a shell, `superset workspaces share add ws_a --user ann@example.com` or `--team` does the same thing. [Automations](https://docs.paradev.com/automations) run agents on a schedule or on an event, and each run becomes a live workspace you or a teammate can open, review, and continue. [Pages](https://docs.paradev.com/pages) give the team somewhere to discuss a result: an agent publishes a report or a design, teammates pin comments, and a watching agent publishes a new version. Larger teams get SAML SSO, SCIM, and audit logs on the enterprise tier, and Paradev is SOC 2 Type II. See [multiplayer coding agents](/multiplayer-coding-agents) for how those approaches compare.
+Paradev shares the work itself. A cloud workspace can be visible to anyone in your organization or only to people you invite, and full access lets a teammate open its terminals and prompt the agents that are running. From a shell, `paradev workspaces share add ws_a --user ann@example.com` or `--team` does the same thing. [Automations](https://docs.paradev.com/automations) run agents on a schedule or on an event, and each run becomes a live workspace you or a teammate can open, review, and continue. [Pages](https://docs.paradev.com/pages) give the team somewhere to discuss a result: an agent publishes a report or a design, teammates pin comments, and a watching agent publishes a new version. Larger teams get SAML SSO, SCIM, and audit logs on the enterprise tier, and Paradev is SOC 2 Type II. See [multiplayer coding agents](/multiplayer-coding-agents) for how those approaches compare.
 
 ### Review and the rest of the loop
 
-This is the oldest difference between the two and it survived Herdr's move to a desktop app. In Paradev, you read the patch, edit a file, open the running app in a browser pane, open the pull request, watch its checks, and send a line comment back to the agent that wrote the code, without leaving the workspace. In Herdr, review happens in whatever you already use, in a pane beside the agent.
+Both apps now show changes. Herdr's desktop app has a Changes panel with a diff where you can type a commit message, and a Files panel ([changelog](https://github.com/herdrdev/herdr-app/blob/HEAD/CHANGELOG.md)). Its changelog does not describe pushing or pull requests. In Paradev, you read the patch, edit a file, open the running app in a browser pane, open the pull request, watch its checks, and send a line comment back to the agent that wrote the code, without leaving the workspace.
 
 ### Customization: files you shape vs features that ship
 
@@ -120,7 +120,7 @@ Both bring your own agent subscriptions. Paradev's Team and Ultra plans add clou
 
 ---
 
-## Which Should You Choose?
+## Herdr vs Paradev: Which Should You Choose?
 
 **Choose Herdr if you:**
 
@@ -145,7 +145,7 @@ Both bring your own agent subscriptions. Paradev's Team and Ultra plans add clou
 
 ### Does Herdr have a desktop app now?
 
-Yes. `herdrdev/herdr-app` is a separate native app, Apache-2.0, released from October 2026 and at 0.1.15 on November 10, 2026. It is built on `herdr-core` and does not share agents with Herdr TUI, which keeps working.
+Yes. `herdrdev/herdr-app` is a separate native app, Apache-2.0, released from October 2026 and at 0.1.20 on December 3, 2026. It is built on `herdr-core` and does not share agents with Herdr TUI, which keeps working.
 
 ### Is Herdr a Paradev alternative?
 
@@ -157,8 +157,12 @@ No. Herdr has no accounts and no sharing; what it shares between people are layo
 
 ### Which runs on Windows?
 
-Herdr does, on x86_64. Paradev runs on macOS, with an experimental Linux build and no Windows build yet.
+Herdr does, on x86_64, and it can run terminals in WSL. Paradev runs on macOS, with an experimental Linux build and no Windows build yet.
 
 ### Are both open source?
 
 Yes. Herdr's app, `herdr-core`, and the TUI are Apache-2.0. Paradev is MIT.
+
+### How does Herdr compare with cmux and tmux?
+
+Herdr, cmux, and tmux all keep many agent terminals in view. Herdr runs on macOS, Linux, and Windows and reports each agent as working, blocked, done, or idle. cmux is a macOS-only terminal built on Ghostty, and tmux is a general terminal multiplexer with no agent status of its own. For those comparisons, see [Herdr alternatives](/compare/herdr-alternative), [cmux alternatives](/compare/cmux-alternative), and [tmux alternatives for AI agents](/compare/tmux-alternatives-for-ai-agents).

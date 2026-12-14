@@ -4,6 +4,7 @@ import { readRootDomain } from "@superset/shared/app-identity";
 import { withLegacyHostRedirects } from "@superset/shared/legacy-host-redirects";
 import { config as dotenvConfig } from "dotenv";
 import { createMDX } from "fumadocs-mdx/next";
+import { ACCEPTS_MARKDOWN_PATTERN } from "./src/lib/markdown-accept/markdown-accept.mjs";
 
 // Load .env from monorepo root during development
 if (process.env.NODE_ENV !== "production") {
@@ -15,6 +16,11 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 const withMDX = createMDX();
+
+// A documentation page URL: no file extension, and not a route with its own
+// response format.
+const DOCS_PAGE_PATH =
+	"(?!api/|mcp$|og/|ingest|monitoring|_next/|llms\\.mdx|\\.well-known/)[^.]+";
 
 /** @type {import('next').NextConfig} */
 const config = {
@@ -75,6 +81,22 @@ const config = {
 				permanent: true,
 			},
 			{
+				source: "/agents",
+				destination: "/supported-agents",
+				permanent: true,
+			},
+			// Slash commands in the MCP setup steps that crawlers took as URLs.
+			{
+				source: "/:path(mcps|mcp-config)",
+				destination: "/mcp-server",
+				permanent: true,
+			},
+			{
+				source: "/chat-interface",
+				destination: "/chat",
+				permanent: true,
+			},
+			{
 				source: "/port-management",
 				destination: "/ports",
 				permanent: true,
@@ -113,32 +135,77 @@ const config = {
 				headers: [{ key: "X-Robots-Tag", value: "noindex" }],
 			},
 			{
+				source: "/:path*.md",
+				headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+			},
+			{
+				source: "/",
+				headers: [
+					{ key: "Vary", value: "Accept" },
+					{
+						key: "Link",
+						value: '</index.md>; rel="alternate"; type="text/markdown"',
+					},
+				],
+			},
+			{
+				source: `/:path(${DOCS_PAGE_PATH})`,
+				headers: [
+					{ key: "Vary", value: "Accept" },
+					{
+						key: "Link",
+						value: '</:path.md>; rel="alternate"; type="text/markdown"',
+					},
+				],
+			},
+			{
 				source: "/llms-full.txt",
 				headers: [{ key: "X-Robots-Tag", value: "noindex" }],
 			},
 		];
 	},
 	async rewrites() {
-		return [
-			// Fumadocs MDX rewrites
-			{
-				source: "/:path*.mdx",
-				destination: "/llms.mdx/:path*",
-			},
-			// PostHog rewrites
-			{
-				source: "/ingest/static/:path*",
-				destination: "https://us-assets.i.posthog.com/static/:path*",
-			},
-			{
-				source: "/ingest/:path*",
-				destination: "https://us.i.posthog.com/:path*",
-			},
-			{
-				source: "/ingest/decide",
-				destination: "https://us.i.posthog.com/decide",
-			},
+		const acceptsMarkdown = [
+			{ type: "header", key: "accept", value: ACCEPTS_MARKDOWN_PATTERN },
 		];
+		return {
+			beforeFiles: [
+				{
+					source: "/",
+					has: acceptsMarkdown,
+					destination: "/llms.mdx/index",
+				},
+				{
+					source: `/:path(${DOCS_PAGE_PATH})`,
+					has: acceptsMarkdown,
+					destination: "/llms.mdx/:path",
+				},
+			],
+			afterFiles: [
+				// Fumadocs MDX rewrites
+				{
+					source: "/:path*.mdx",
+					destination: "/llms.mdx/:path*",
+				},
+				{
+					source: "/:path*.md",
+					destination: "/llms.mdx/:path*",
+				},
+				// PostHog rewrites
+				{
+					source: "/ingest/static/:path*",
+					destination: "https://us-assets.i.posthog.com/static/:path*",
+				},
+				{
+					source: "/ingest/:path*",
+					destination: "https://us.i.posthog.com/:path*",
+				},
+				{
+					source: "/ingest/decide",
+					destination: "https://us.i.posthog.com/decide",
+				},
+			],
+		};
 	},
 	skipTrailingSlashRedirect: true,
 };

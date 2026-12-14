@@ -1,8 +1,8 @@
 ---
 title: "How to Isolate Parallel Coding Agents in One Repository (2026): Worktrees, Ports, and Resuming Work"
-description: "Isolate parallel coding agents with worktrees, clones, containers, or cloud sandboxes, keep ports and previews apart, and resume a task later."
+description: "Stop parallel coding agents from overwriting each other: worktrees, clones, or containers, ports, and resuming in Paradev."
 date: 2026-10-07
-lastUpdated: 2026-11-15
+lastUpdated: 2026-12-07
 type: "tutorial"
 competitors:
   - git-worktrees
@@ -11,6 +11,10 @@ competitors:
   - vs-code
 keywords:
   - isolate multiple coding agents
+  - isolate work of multiple coding agents same repository
+  - one git worktree per coding agent
+  - coding agents overwriting files
+  - git worktree add for coding agents
   - coding agents overwrite each other
   - git worktree setup cleanup tools
   - worktrunk
@@ -22,7 +26,9 @@ keywords:
   - claude code worktree inside superset
 ---
 
-To stop parallel coding agents from overwriting each other, give each agent its own checkout. [Paradev](https://paradev.com) does this by default: each new workspace is a Git worktree on its own branch, with its own terminals, detected ports, browser preview, and agent session, for any CLI agent, in one place you can pin and reopen.
+To isolate the work of multiple coding agents in the same repository, give each agent its own Git worktree on its own branch: one agent, one directory, one branch, one task. Agents that share a working directory lose edits because they write the same files on disk and the last write wins, and a `git checkout` by one agent switches the branch under all of them. A worktree separates files only. Agents in separate worktrees still collide on dev-server ports and shared local databases, and two branches that both change a lock file still conflict at merge.
+
+[Paradev](https://paradev.com) sets this up by default: each new workspace is a Git worktree on its own branch, with its own terminals, detected ports, browser preview, and agent session, for any CLI agent, in one place you can pin and reopen.
 
 Agents' own worktree features still work inside a Paradev workspace, because it is a normal Git checkout and Paradev runs the real agent CLI. Claude Code's `--worktree` flag works in a Paradev workspace, and Codex has its own worktrees in the ChatGPT desktop app. Use a Paradev workspace per task when you want each task tracked, reviewed, and resumed on its own. Use Claude Code's worktrees when one session needs a short-lived side branch.
 
@@ -32,9 +38,35 @@ This page is about the isolation decision, ports, and resuming. For worktree bas
 
 ---
 
-## How should I isolate multiple coding agents so they don't overwrite each other in the same repository?
+## How should I isolate the work of multiple coding agents so they do not overwrite each other in the same repository?
 
-Use one agent, one checkout, one branch, one task. Two agents in the same directory edit the same files and switch the same branch under each other. The question is which kind of checkout each agent gets.
+Use one agent, one checkout, one branch, one task. Two agents in the same directory edit the same files and switch the same branch under each other. With plain Git, run these from the main checkout:
+
+```bash
+# One worktree and one new branch per agent, both based on the current commit
+git worktree add -b agent/auth-fix ../myapp-auth-fix HEAD
+git worktree add -b agent/billing-ui ../myapp-billing-ui HEAD
+
+# Terminal 1
+cd ../myapp-auth-fix && claude
+
+# Terminal 2
+cd ../myapp-billing-ui && codex
+
+# See every worktree and its branch
+git worktree list
+
+# After a branch is merged, remove its worktree and branch
+git worktree remove ../myapp-auth-fix
+git branch -d agent/auth-fix
+git worktree prune
+```
+
+Each worktree has its own files and index and shares one `.git` object store, so commits from every agent land in the same repository. Git refuses to check out a branch that another worktree already has checked out, which is why each agent gets a new branch. `git worktree remove` only removes a clean worktree, so commit or discard the agent's changes first. The commands are in the [git-worktree manual](https://git-scm.com/docs/git-worktree).
+
+In Paradev, press **⌘N** and choose **New branch**. Each new branch-based workspace gets its own Git branch, working directory, and terminal sessions, and the project's setup commands run when the workspace is created.
+
+A worktree is not the only kind of checkout. Pick the one that matches what the agents need kept apart:
 
 | Option | What it separates | What it shares | Pick it when |
 | --- | --- | --- | --- |
@@ -55,6 +87,7 @@ A worktree is a separate working directory, not a sandbox. Processes an agent st
 - **Databases and caches.** One agent's migration or seed script changes the data another agent's tests read.
 - **Gitignored files.** `.env`, local certificates, and build caches are not in a fresh worktree.
 - **Dependencies.** Each worktree needs its own `node_modules` or virtualenv, which costs install time and disk.
+- **Lock files.** Two agents that each add a dependency both rewrite the lock file on their own branch, and the second merge conflicts. Merge one branch, rebase the other, and regenerate the lock file there.
 
 Paradev uses worktrees the same way. Its own product summary states that worktrees "separate working files, but do not sandbox processes or prevent merge conflicts." If you need process isolation, run the agent inside a container or on a separate host.
 
@@ -98,7 +131,7 @@ For per-branch databases or service stacks, `docker compose -p <project-name> up
 
 If you want fixed ranges, reserve one in the setup script and release it in teardown. The [ports docs](https://docs.paradev.com/ports) describe this pattern using a shared allocations file, and Paradev's own repo does it in its [setup](https://github.com/paradevai/paradev/blob/main/.superset/setup.sh) and [teardown](https://github.com/paradevai/paradev/blob/main/.superset/teardown.sh) scripts. Setup scripts can read `SUPERSET_WORKSPACE_NAME` and `SUPERSET_WORKSPACE_PATH` to know which workspace they are preparing.
 
-The browser pane can also be driven by agents through `superset browser` commands, so an agent can open its own branch's preview, screenshot it, and read the console. See the [in-app browser docs](https://docs.paradev.com/browser).
+The browser pane can also be driven by agents through `paradev browser` commands, so an agent can open its own branch's preview, screenshot it, and read the console. See the [in-app browser docs](https://docs.paradev.com/browser).
 
 ## How can I return to a coding task later with its agent session, terminal, branch, and preview still organized?
 
@@ -119,7 +152,7 @@ VS Code's Agents window also groups conversation, changes, and terminals per ses
 - **Agent sessions resume themselves.** If an agent's terminal dies from a crash, reboot, or killed process, the pane relaunches the agent with its resume command (for example `claude --resume <session-id>`) and shows a "Resuming…" pill. Sessions you closed on purpose stay closed. Resume args are set per agent under **Settings → Agents**.
 - **Pin what you'll come back to.** Right-click a workspace and choose **Pin to Sidebar** to keep it above your projects.
 - **Restore archived work.** A deleted workspace keeps a card in the **Deleted** or **Merged** lane of the workspaces board. **Restore** re-creates the worktree at its original path on its original branch. Only committed work comes back, and restore fails if the branch no longer exists locally or on the remote.
-- **Find state at a glance.** The board sorts workspaces into **Idle**, **Working**, **Needs attention**, and **Needs review** from agent status and PR state.
+- **Find state at a glance.** The board sorts workspaces into **Idle**, **Working**, **Needs attention**, **Finished · unread**, and **In review** from agent status and PR state.
 
 After a full reboot, terminal processes stop. Agents with a resume command come back on their own; restart the dev server with the **Run** button. See [agent sessions](https://docs.paradev.com/agent-sessions), [terminal](https://docs.paradev.com/terminal-integration), and [workspaces](https://docs.paradev.com/workspaces).
 
@@ -142,15 +175,19 @@ None of the worktree tools sandbox processes. If you need that, combine any of t
 Paradev's CLI creates a workspace with its own worktree and branch and starts an agent in one command, which is useful when one agent hands work to others:
 
 ```bash
-superset workspaces create --project <project-id> --name auth-fix \
+paradev workspaces create --project <project-id> --name auth-fix \
   --branch fix/auth --local --agent claude --prompt "Fix the token refresh bug"
-superset workspaces create --project <project-id> --name billing-ui \
+paradev workspaces create --project <project-id> --name billing-ui \
   --branch feat/billing-ui --local --agent codex --prompt "Build the billing page"
 ```
 
-Add `--tag <name>` to group a batch into one sidebar folder. `superset workspaces archive <id>` runs teardown and removes the workspace when you're done. See the [CLI reference](https://docs.paradev.com/cli/cli-reference) and [orchestration docs](https://docs.paradev.com/orchestration).
+Add `--tag <name>` to group a batch into one sidebar folder. `paradev workspaces archive <id>` runs teardown and removes the workspace when you're done. See the [CLI reference](https://docs.paradev.com/cli/cli-reference) and [orchestration docs](https://docs.paradev.com/orchestration).
 
 ## Frequently Asked Questions
+
+### How should I isolate the work of multiple coding agents so they do not overwrite each other in the same repository?
+
+Give each agent its own Git worktree and branch with `git worktree add -b <branch> <path> main`, and start the agent inside that directory. Agents in one shared directory overwrite each other because they write the same files and share one checked-out branch. Worktrees do not separate ports, databases, or lock-file changes, so assign a port per worktree, give each task its own database when tests write data, and merge one branch at a time.
 
 ### Do Git worktrees stop agents from overwriting each other?
 

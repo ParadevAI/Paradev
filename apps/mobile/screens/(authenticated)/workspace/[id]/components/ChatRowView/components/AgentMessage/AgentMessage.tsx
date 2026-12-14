@@ -13,12 +13,14 @@ const COPIED_MS = 1500;
 
 export function AgentMessage({
 	text,
+	streaming,
 	showActions,
 	onBranch,
 }: {
 	text: string;
+	streaming: boolean;
 	showActions: boolean;
-	onBranch: () => void;
+	onBranch?: () => void;
 }) {
 	const { t } = useLingui();
 	const [copied, setCopied] = useState(false);
@@ -36,14 +38,14 @@ export function AgentMessage({
 	};
 
 	const response = (
-		<MessageResponse markdownStyle={AGENT_MARKDOWN_STYLE}>
+		<MessageResponse markdownStyle={AGENT_MARKDOWN_STYLE} streaming={streaming}>
 			{text}
 		</MessageResponse>
 	);
 
 	return (
 		<View className="w-full gap-1">
-			{branchOnLongPress ? (
+			{branchOnLongPress && onBranch ? (
 				<Pressable
 					delayLongPress={300}
 					onLongPress={() => {
@@ -71,18 +73,18 @@ export function AgentMessage({
 							className="text-muted-foreground size-5"
 						/>
 					</Pressable>
-					<Pressable
-						accessibilityLabel={t({ message: "Branch from here" })}
-						accessibilityRole="button"
-						className="web:hover:bg-white/10 size-8 items-center justify-center rounded-lg active:bg-white/10"
-						onPress={onBranch}
-					>
-						<Icon
-							as={Split}
-							className="text-muted-foreground size-5"
-							style={{ transform: [{ rotate: "90deg" }] }}
-						/>
-					</Pressable>
+					{onBranch ? (
+						<Pressable
+							accessibilityLabel={t({ message: "Branch from here" })}
+							accessibilityRole="button"
+							className="web:hover:bg-white/10 size-8 items-center justify-center rounded-lg active:bg-white/10"
+							onPress={onBranch}
+						>
+							<View style={{ transform: [{ rotate: "90deg" }] }}>
+								<Icon as={Split} className="text-muted-foreground size-5" />
+							</View>
+						</Pressable>
+					) : null}
 				</View>
 			) : null}
 		</View>

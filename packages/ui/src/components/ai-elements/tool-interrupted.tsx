@@ -16,11 +16,11 @@ export const ToolInterrupted = ({
 	className,
 }: ToolInterruptedProps) => (
 	<div className={cn("flex items-center gap-1.5 rounded-md py-0.5", className)}>
-		<span className="text-xs text-muted-foreground">
+		<span className="max-w-full shrink-0 truncate text-xs text-muted-foreground">
 			<Trans>{toolName} interrupted</Trans>
 		</span>
 		{subtitle && (
-			<span className="truncate text-xs text-muted-foreground/60">
+			<span className="min-w-0 truncate text-xs text-muted-foreground/60">
 				{subtitle}
 			</span>
 		)}

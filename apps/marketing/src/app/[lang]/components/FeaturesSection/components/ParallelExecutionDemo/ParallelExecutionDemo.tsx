@@ -67,13 +67,9 @@ export function ParallelExecutionDemo() {
 	}, [isInView]);
 
 	return (
-		<DemoWindow
-			windowRef={ref}
-			inView={isInView}
-			className="w-full min-w-[500px] max-w-2xl"
-		>
+		<DemoWindow windowRef={ref} inView={isInView} className="w-full max-w-2xl">
 			<div className="flex h-[360px]">
-				<div className="flex w-56 shrink-0 flex-col gap-3 overflow-hidden bg-[#121212] p-2 opacity-70">
+				<div className="flex w-[42%] min-w-[140px] max-w-52 shrink-0 flex-col gap-3 overflow-hidden bg-[#121212] p-2 opacity-70">
 					<div className="flex flex-col gap-0.5">
 						<div className="flex h-6 items-center px-2 text-[12px] font-medium text-neutral-100/50">
 							<Trans>In Progress</Trans>
@@ -156,7 +152,7 @@ export function ParallelExecutionDemo() {
 						</div>
 					</div>
 
-					<div className="shrink-0 rounded-xl bg-[#232323] px-3 py-2.5 text-neutral-100/55 shadow-[inset_0_0_0_1px_rgb(245_245_245/0.06)]">
+					<div className="shrink-0 truncate rounded-xl bg-[#232323] px-3 py-2.5 text-neutral-100/55 shadow-[inset_0_0_0_1px_rgb(245_245_245/0.06)]">
 						<Trans>Type a task for Claude…</Trans>
 					</div>
 				</div>

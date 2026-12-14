@@ -10,7 +10,11 @@ import { HiCheck, HiXMark } from "react-icons/hi2";
 import { DownloadLink } from "@/app/[lang]/components/DownloadLink";
 import { FAQDisclosure } from "@/app/[lang]/components/FAQDisclosure";
 import { SwitchActions } from "@/app/[lang]/components/SwitchActions";
-import { localeUrl, localizedAlternates } from "@/app/[lang]/metadata";
+import {
+	localeUrl,
+	localizedAlternates,
+	pageOpenGraph,
+} from "@/app/[lang]/metadata";
 import { fetchPlanCatalog } from "@/app/[lang]/pricing/utils/fetchPlanCatalog";
 import { planPriceValues } from "@/app/[lang]/pricing/utils/planPriceValues";
 import { initServerI18n } from "@/app/i18n-server";
@@ -32,7 +36,7 @@ const TITLE = msg({
 });
 const DESCRIPTION = msg({
 	message:
-		"Move your T3 Code worktrees and agents to {companyName} in a few minutes. Free and open source.",
+		"Move your T3 Code worktrees and agents to {companyName} in four steps and a few minutes. Free for one user and open source under the MIT license.",
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -47,13 +51,13 @@ export async function generateMetadata(): Promise<Metadata> {
 		title: { absolute: title },
 		description,
 		alternates: localizedAlternates(lang, PATH),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title,
 			description,
 			type: "website",
 			url: localeUrl(lang, PATH),
 			siteName: BRAND.NAME,
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title,

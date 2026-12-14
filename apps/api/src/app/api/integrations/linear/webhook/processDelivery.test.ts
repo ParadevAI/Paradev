@@ -29,13 +29,11 @@ stub(connectors, {
 	connectionBotToken: mock(async () => "bot-token"),
 });
 
-// The plan gate is exercised on the route, not here: these cases are about
-// how one delivery fans out across connections.
+const FREE_ORG = "org-free";
 stub(syncPolicy, {
-	organizationSyncs: mock(() => undefined),
-	organizationSyncsNow: mock(async () => true),
 	syncingOrganizationIds: mock(
-		async (organizationIds: string[]) => new Set(organizationIds),
+		async (organizationIds: string[]) =>
+			new Set(organizationIds.filter((id) => id !== FREE_ORG)),
 	),
 });
 
@@ -79,11 +77,36 @@ stub(automationEvent, {
 	}),
 });
 
+let connectedOrganizationIds: string[] = [];
 stub(db, {
 	update: () => ({ set: () => ({ where: async () => undefined }) }),
+	selectDistinct: () => ({
+		from: () => ({
+			where: async () =>
+				connectedOrganizationIds.map((organizationId) => ({ organizationId })),
+		}),
+	}),
 });
 
-const { processDelivery } = await import("./processDelivery");
+const { hasActiveSubscriber, processDelivery } = await import(
+	"./processDelivery"
+);
+
+describe("hasActiveSubscriber", () => {
+	test("asks the sync policy about every connected organization", async () => {
+		connectedOrganizationIds = [FREE_ORG, ORG];
+		expect(await hasActiveSubscriber(WORKSPACE)).toBe(true);
+		expect(syncPolicy.syncingOrganizationIds).toHaveBeenLastCalledWith([
+			FREE_ORG,
+			ORG,
+		]);
+	});
+
+	test("drops a delivery when only a free organization is connected", async () => {
+		connectedOrganizationIds = [FREE_ORG];
+		expect(await hasActiveSubscriber(WORKSPACE)).toBe(false);
+	});
+});
 
 const DELIVERY = {
 	organizationId: WORKSPACE,

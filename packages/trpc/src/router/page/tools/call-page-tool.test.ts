@@ -24,6 +24,7 @@ const INPUT = {
 
 const FIRST_PARTY = {
 	plugin: "gmail",
+	marketplace: "superset",
 	version: "1.0.0",
 	kind: "first-party",
 	build: {},
@@ -34,6 +35,7 @@ const FIRST_PARTY = {
 
 const REMOTE: PluginTarget = {
 	plugin: "neon",
+	marketplace: "superset",
 	version: "1.0.0",
 	kind: "remote",
 	url: "https://mcp.neon.tech/mcp",
@@ -171,9 +173,12 @@ describe("callPageTool", () => {
 
 	const NEEDS_AUTH: PluginTarget = {
 		plugin: "neon",
+		marketplace: "superset",
 		version: "1.0.0",
 		kind: "needs-auth",
 		connector: "neon_mcp",
+		connectorLabel: "Neon",
+		cause: "not_connected",
 		connectUrl: "https://app.superset.sh/connect/neon_mcp",
 	};
 
@@ -222,6 +227,7 @@ describe("callPageTool", () => {
 					? NEEDS_AUTH
 					: {
 							plugin: "neon",
+							marketplace: "superset",
 							version: "1.0.0",
 							kind: "multi",
 							connector: "neon_mcp",
@@ -335,9 +341,12 @@ describe("callPageTool", () => {
 		const d = deps({
 			resolveTarget: async () => ({
 				plugin: "neon",
+				marketplace: "superset",
 				version: "1.0.0",
 				kind: "needs-auth",
 				connector: "neon_mcp",
+				connectorLabel: "Neon",
+				cause: "not_connected",
 				connectUrl: "https://app.superset.sh/connect/neon_mcp",
 			}),
 		});
@@ -352,6 +361,7 @@ describe("callPageTool", () => {
 		const d = deps({
 			resolveTarget: async () => ({
 				plugin: "neon",
+				marketplace: "superset",
 				version: "1.0.0",
 				kind: "multi",
 				connector: "neon_mcp",
@@ -489,6 +499,7 @@ describe("pinForGrant", () => {
 		expect(
 			pinForGrant({
 				plugin: "neon",
+				marketplace: "superset",
 				version: "1.0.0",
 				kind: "multi",
 				connector: "neon_mcp",
@@ -500,9 +511,12 @@ describe("pinForGrant", () => {
 		expect(
 			pinForGrant({
 				plugin: "neon",
+				marketplace: "superset",
 				version: "1.0.0",
 				kind: "needs-auth",
 				connector: "neon_mcp",
+				connectorLabel: "Neon",
+				cause: "not_connected",
 				connectUrl: "https://app.superset.sh/connect/neon_mcp",
 			}),
 		).toBeNull();

@@ -91,9 +91,13 @@ export function isAgentPresetEnabled(
 	return flag === undefined || activeFeatureFlags.includes(flag);
 }
 
+const CATALOG_ONLY_PRESET_IDS: ReadonlySet<string> = new Set(["gemini"]);
+
 export function getDefaultSeedPresets(): HostAgentPreset[] {
 	return HOST_AGENT_PRESETS.filter(
-		(preset) => !AGENT_PRESET_FEATURE_FLAGS.has(preset.presetId),
+		(preset) =>
+			!AGENT_PRESET_FEATURE_FLAGS.has(preset.presetId) &&
+			!CATALOG_ONLY_PRESET_IDS.has(preset.presetId),
 	).map(clonePreset);
 }
 

@@ -98,6 +98,14 @@ if [ -d "$CONFIG_DIR/zsh/themes" ]; then
     log "themes installed from config repo"
 fi
 
+# config.zsh sources oh-my-zsh itself. A second source from the installer's
+# .zshrc rewrites the completion dump on every shell start (about 0.6 s).
+if grep -qs "oh-my-zsh.sh" "$CONFIG_DIR/zsh/config.zsh" &&
+  grep -qs '^source \$ZSH/oh-my-zsh\.sh$' "$HOME/.zshrc"; then
+  sed -i '/^source \$ZSH\/oh-my-zsh\.sh$/d' "$HOME/.zshrc"
+  log "installer's oh-my-zsh source removed from .zshrc"
+fi
+
 if ! grep -qs "code/config/zsh/config.zsh" "$HOME/.zshrc" 2>/dev/null; then
   cat >> "$HOME/.zshrc" <<'ZRC'
 export ZSH="$HOME/.oh-my-zsh"

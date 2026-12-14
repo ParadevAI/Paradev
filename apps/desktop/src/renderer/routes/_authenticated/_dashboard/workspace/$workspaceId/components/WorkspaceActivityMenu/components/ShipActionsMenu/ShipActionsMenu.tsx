@@ -6,7 +6,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@superset/ui/dropdown-menu";
-import { Ellipsis } from "lucide-react";
+import { Ellipsis, EyeOff } from "lucide-react";
 import { useRef, useState } from "react";
 import {
 	VscGitCommit,
@@ -52,7 +52,9 @@ export function ShipActionsMenu({
 	onOpenView,
 	onPush,
 	onNoCommitsAhead,
+	onHide,
 	pullRequest,
+	triggerLabel,
 }: {
 	canCommit: boolean;
 	canPush: boolean;
@@ -62,12 +64,15 @@ export function ShipActionsMenu({
 	onOpenView: (view: ShipView) => void;
 	onPush: () => void;
 	onNoCommitsAhead: () => void;
+	onHide?: () => void;
 	pullRequest?: PullRequestMenuActions;
+	triggerLabel?: string;
 }) {
 	const { t } = useLingui();
 	// Opening a form from a menu item has to wait for the menu's focus scope
 	// to close, or the menu takes focus back from the form's autofocused field.
 	const pendingViewRef = useRef<ShipView | null>(null);
+	const pendingHideRef = useRef(false);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const [placement, setPlacement] = useState<MenuPlacement>({
 		side: "bottom",
@@ -77,7 +82,7 @@ export function ShipActionsMenu({
 	const hasPullRequestActions =
 		pullRequest !== undefined &&
 		(pullRequest.canMarkReady || pullRequest.canMerge || pullRequest.isQueued);
-	if (!hasShipActions && !hasPullRequestActions) return null;
+	if (!hasShipActions && !hasPullRequestActions && !onHide) return null;
 
 	return (
 		<DropdownMenu
@@ -101,7 +106,7 @@ export function ShipActionsMenu({
 				<button
 					ref={triggerRef}
 					type="button"
-					aria-label={t({ message: "More actions" })}
+					aria-label={triggerLabel ?? t({ message: "More actions" })}
 					className="flex size-6 shrink-0 items-center justify-center rounded-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:bg-accent data-[state=open]:bg-accent data-[state=open]:text-foreground"
 				>
 					<Ellipsis className="size-4" strokeWidth={1.5} />
@@ -113,6 +118,12 @@ export function ShipActionsMenu({
 				sideOffset={placement.offset}
 				className="w-56"
 				onCloseAutoFocus={(event) => {
+					if (pendingHideRef.current) {
+						pendingHideRef.current = false;
+						event.preventDefault();
+						onHide?.();
+						return;
+					}
 					const pending = pendingViewRef.current;
 					if (!pending) return;
 					pendingViewRef.current = null;
@@ -179,6 +190,21 @@ export function ShipActionsMenu({
 								iconClassName="size-4"
 							/>
 						)}
+					</>
+				)}
+				{onHide && (
+					<>
+						{(hasShipActions || hasPullRequestActions) && (
+							<DropdownMenuSeparator />
+						)}
+						<DropdownMenuItem
+							onClick={() => {
+								pendingHideRef.current = true;
+							}}
+						>
+							<EyeOff className="size-4" />
+							<Trans>Hide workspace activity</Trans>
+						</DropdownMenuItem>
 					</>
 				)}
 			</DropdownMenuContent>

@@ -19,6 +19,9 @@ export type AuthProvider = (typeof AUTH_PROVIDERS)[number];
 
 export const ORGANIZATION_HEADER = "x-superset-organization-id";
 export const TELEMETRY_HEADER = "x-superset-telemetry";
+export const AGENT_CLIENT_HEADER = "x-superset-agent";
+
+export const AGENT_ROUTER_URL = "https://router.superset.sh";
 
 // Deep link protocol schemes (used for desktop OAuth callbacks)
 export const PROTOCOL_SCHEMES = {
@@ -208,20 +211,17 @@ export const FEATURE_FLAGS = {
 	/** Per organization: shows Settings, Cloud usage, and gates the `cloud.*` procedures server-side. Unloaded or offline is off. */
 	CLOUD_USAGE: "cloud-usage",
 	/**
-	 * Mounts the bundle's agent-tools drive on an organization's boxes, so the
-	 * agent CLIs come from it instead of the image. Evaluated per organization
-	 * on every create and wake. Unloaded or offline means no drive.
-	 */
-	SANDBOX_AGENT_TOOLS_DRIVE: "sandbox-agent-tools-drive",
-	/** Sends an organization's box events to Sentry Logs, from each box's next create or wake. */
-	SANDBOX_BOX_LOGS: "sandbox-box-logs",
-	/**
 	 * Moving a workspace and its chats to the cloud or to another computer:
 	 * shows the Move items, and gates
 	 * `workspaceMove.begin` server-side. Moving to the cloud also needs
 	 * `cloud-workspaces`.
 	 */
 	WORKSPACE_MOVES: "workspace-moves",
+	/**
+	 * A cloud box pushes its chats to the cloud as they happen. On when either
+	 * this or `workspace-moves` is on, since a move needs the synced chats.
+	 */
+	CHAT_HISTORY_SYNC: "chat-history-sync",
 	/**
 	 * Lets the Slack agent answer replies in a thread it has already replied
 	 * in without an @-mention. Evaluated per Slack team; off, unloaded or

@@ -17,14 +17,14 @@ import {
 } from "../repositories";
 import { deleteSandbox } from "../vercel";
 import { environmentBuildWorkflow } from "./build-workflow";
-import { isProductionDeployment } from "./deployment";
-import { buildBoxName, freshBuildBoxName } from "./environment-build";
+import { buildBoxNames } from "./environment-build";
 import {
 	MANUAL_BUILD_WINDOW_MS,
 	MANUAL_BUILDS_PER_HOUR,
 	STALE_BUILD_MS,
 } from "./limits";
 import { nextManualBuildAt } from "./policy";
+import { recordBuildSession, recordBuildWorkflowRun } from "./store";
 
 export type BuildRefusalReason =
 	| "not-found"
@@ -73,28 +73,25 @@ export async function expireStaleBuilds(environmentId: string): Promise<void> {
 	await deleteStaleBuildBoxes(expired.map((build) => build.id));
 }
 
-/**
- * Only production deletes: in a preview a stale row can be a copy of a
- * production build whose box is by now production's golden.
- */
 export async function deleteStaleBuildBoxes(
 	buildIds: readonly string[],
+	remove: (name: string, buildId: string) => Promise<unknown> = (
+		name,
+		buildId,
+	) =>
+		deleteSandbox(name, {
+			beforeDelete: (sessionId) => recordBuildSession(buildId, sessionId),
+		}),
 ): Promise<void> {
-	const names = buildIds.flatMap((id) => [
-		buildBoxName(id),
-		freshBuildBoxName(id),
-	]);
-	if (names.length === 0) return;
-	if (!isProductionDeployment()) {
-		console.log(
-			`[environment-build] not a production deployment: would delete ${names.join(", ")}`,
-		);
-		return;
-	}
-	for (const name of names) {
-		await deleteSandbox(name).catch((error: unknown) =>
-			console.error(`[environment-build] could not delete box ${name}`, error),
-		);
+	for (const buildId of buildIds) {
+		for (const name of buildBoxNames(buildId)) {
+			await remove(name, buildId).catch((error: unknown) =>
+				console.error(
+					`[environment-build] could not delete box ${name}`,
+					error,
+				),
+			);
+		}
 	}
 }
 
@@ -203,9 +200,16 @@ export async function startEnvironmentBuild(args: {
 		throw error;
 	}
 	if (!build) throw new Error("Could not record the build");
+	await startBuildWorkflow(build);
+	return build;
+}
 
+export async function startBuildWorkflow(
+	build: Pick<SelectEnvironmentBuild, "id" | "environmentId">,
+): Promise<void> {
+	let run: Awaited<ReturnType<typeof start>>;
 	try {
-		await start(environmentBuildWorkflow, [build.id], {
+		run = await start(environmentBuildWorkflow, [build.id], {
 			attributes: { buildId: build.id, environmentId: build.environmentId },
 		});
 	} catch (error) {
@@ -219,5 +223,10 @@ export async function startEnvironmentBuild(args: {
 			.where(eq(environmentBuilds.id, build.id));
 		throw error;
 	}
-	return build;
+	await recordBuildWorkflowRun(build.id, run.runId).catch((error: unknown) =>
+		console.error(
+			`[environment-build] could not record workflow run ${run.runId} for build ${build.id}`,
+			error,
+		),
+	);
 }

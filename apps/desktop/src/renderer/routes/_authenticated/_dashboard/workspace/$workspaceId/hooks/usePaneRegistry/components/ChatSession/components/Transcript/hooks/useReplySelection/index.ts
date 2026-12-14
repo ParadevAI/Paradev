@@ -1,4 +1,1 @@
-export {
-	type ShownReplySelection,
-	useReplySelection,
-} from "./useReplySelection";
+export { useReplySelection } from "./useReplySelection";

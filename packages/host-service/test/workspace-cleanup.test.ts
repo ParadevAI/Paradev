@@ -1089,9 +1089,9 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 			expect(__testDestroysInFlight.has("ws-1")).toBe(true);
 
 			setup.finishRemoval();
-			for (let i = 0; i < 20; i += 1) await Promise.resolve();
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			expect(__testDestroysInFlight.has("ws-1")).toBe(false);
+			while (__testDestroysInFlight.has("ws-1")) {
+				await new Promise((resolve) => setImmediate(resolve));
+			}
 		} finally {
 			setup.cleanUp();
 		}

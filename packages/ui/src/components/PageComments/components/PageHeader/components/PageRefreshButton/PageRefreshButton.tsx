@@ -3,6 +3,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { RotateCw } from "lucide-react";
 import { useState } from "react";
+import { SpinningIcon } from "../../../../../../atoms/SpinningIcon";
 import { cn } from "../../../../../../lib/utils";
 import { Button } from "../../../../../ui/button";
 import {
@@ -53,7 +54,8 @@ export function PageRefreshButton({
 							: undefined
 					}
 				>
-					<RotateCw
+					<SpinningIcon
+						icon={RotateCw}
 						className={cn(
 							"size-3.5",
 							(refreshing || finishingTurn) &&

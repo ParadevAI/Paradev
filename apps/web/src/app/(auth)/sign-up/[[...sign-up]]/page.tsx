@@ -2,7 +2,10 @@
 
 import { Trans, useLingui } from "@lingui/react/macro";
 import { authClient } from "@superset/auth/client";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
+import { cn } from "@superset/ui/utils";
+import { Loader2Icon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -75,23 +78,39 @@ export default function SignUpPage() {
 				<h1 className="text-2xl font-semibold tracking-tight">
 					<Trans>Create an account</Trans>
 				</h1>
-				<p className="text-muted-foreground text-sm">
-					<Trans>Sign up to get started with Paradev</Trans>
-				</p>
+				<div className="grid text-sm">
+					<p
+						className={cn(
+							"text-muted-foreground [grid-area:1/1]",
+							error && "invisible",
+						)}
+					>
+						<Trans>Sign up to get started with Paradev</Trans>
+					</p>
+					<p role="alert" className="text-destructive [grid-area:1/1]">
+						{error}
+					</p>
+				</div>
 			</div>
 			<div className="grid gap-4">
-				{error && (
-					<p className="text-destructive text-center text-sm">{error}</p>
-				)}
 				<Button
 					variant="outline"
 					disabled={isLoading}
 					onClick={signUpWithGithub}
+					aria-busy={isLoadingGithub}
 					className="w-full"
 				>
-					<FaGithub className="mr-2 size-4" />
 					{isLoadingGithub ? (
-						<Trans>Loading...</Trans>
+						<SpinningIcon
+							icon={Loader2Icon}
+							aria-hidden
+							className="mr-2 size-4 animate-spin"
+						/>
+					) : (
+						<FaGithub className="mr-2 size-4" />
+					)}
+					{isLoadingGithub ? (
+						<Trans>Opening GitHub…</Trans>
 					) : (
 						<Trans>Sign up with GitHub</Trans>
 					)}
@@ -100,11 +119,20 @@ export default function SignUpPage() {
 					variant="outline"
 					disabled={isLoading}
 					onClick={signUpWithGoogle}
+					aria-busy={isLoadingGoogle}
 					className="w-full"
 				>
-					<FcGoogle className="mr-2 size-4" />
 					{isLoadingGoogle ? (
-						<Trans>Loading...</Trans>
+						<SpinningIcon
+							icon={Loader2Icon}
+							aria-hidden
+							className="mr-2 size-4 animate-spin"
+						/>
+					) : (
+						<FcGoogle className="mr-2 size-4" />
+					)}
+					{isLoadingGoogle ? (
+						<Trans>Opening Google…</Trans>
 					) : (
 						<Trans>Sign up with Google</Trans>
 					)}

@@ -8,12 +8,14 @@ export function heldOutboxEntries(
 		launched: UserContent[] | undefined;
 		items: ReadonlyMap<string, StoredItem>;
 	},
+	queuedIds: readonly string[] = [],
 ): OutboxEntry[] {
 	const launch =
 		sent.launched && !hasUserMessage(sent.items) ? [sent.launched] : [];
+	const ids = [...launch.map(() => undefined), ...queuedIds];
 	return [...launch, ...queued].map((content, index) => ({
 		commandId: `held-${index}`,
-		clientId: `held-${index}`,
+		clientId: ids[index] ?? `held-${index}`,
 		content,
 		state: "queued",
 		attempts: 0,

@@ -23,6 +23,7 @@ import { hasHarnessSession } from "../../../terminal-agents/harness-sessions";
 import { readHarnessTranscriptOffLoop } from "../../../terminal-agents/harness-sessions/read-off-loop";
 import {
 	claimResumeCandidateBinding,
+	countEndedWithoutAgentSession,
 	findResumeCandidateBinding,
 	findResumedSuccessorTerminalId,
 	getTerminalAgentBinding,
@@ -82,6 +83,7 @@ const MAX_BOOT_RESUMES = 8;
  * was reopened; one that died with the box was ended by the sweep moments ago.
  */
 const RESUMABLE_WINDOW_MS = 5 * 60_000;
+const LOGGED_LOOKBACK_MS = 24 * 60 * 60_000;
 
 /**
  * Whether the harness behind `binding` still holds its conversation, read
@@ -260,10 +262,13 @@ export async function resumeCrashedAgentSessions(
 	reconcileMissingTerminalSessions(deps.db, [], new Map());
 
 	const resumedTerminalIds: string[] = [];
-	const since = Date.now() - RESUMABLE_WINDOW_MS;
-	const candidates = listResumeCandidateBindings(deps.db)
-		.filter((binding) => (binding.endedAt ?? 0) >= since)
-		.slice(0, limit);
+	const now = Date.now();
+	const since = now - RESUMABLE_WINDOW_MS;
+	const ended = listResumeCandidateBindings(deps.db).filter(
+		(binding) => (binding.endedAt ?? 0) >= now - LOGGED_LOOKBACK_MS,
+	);
+	const inWindow = ended.filter((binding) => (binding.endedAt ?? 0) >= since);
+	const candidates = inWindow.slice(0, limit);
 	for (const binding of candidates) {
 		try {
 			const result = await resumeTerminalAgentSession(deps, {
@@ -278,6 +283,14 @@ export async function resumeCrashedAgentSessions(
 			});
 		}
 	}
+	console.log(
+		"[terminal-agents] boot resume (candidates, resumed, over limit, outside window, without session):",
+		candidates.length,
+		resumedTerminalIds.length,
+		inWindow.length - candidates.length,
+		ended.length - inWindow.length,
+		countEndedWithoutAgentSession(deps.db, since),
+	);
 	return { resumedTerminalIds };
 }
 

@@ -38,6 +38,7 @@ test("sending cancels the main agent's approvals and leaves subagents' alone", (
 			respondToApproval,
 			runningTurnId: null,
 			sendPrompt,
+			softSteer: false,
 		}),
 	);
 
@@ -50,4 +51,34 @@ test("sending cancels the main agent's approvals and leaves subagents' alone", (
 		["approval:main", { type: "cancel" }],
 	]);
 	expect(sendPrompt).toHaveBeenCalledTimes(1);
+});
+
+function sentWith(softSteer: boolean, steer: boolean) {
+	const sendPrompt = mock(
+		(_content: UserContent[], _options: unknown, _draft: unknown) => {},
+	);
+	const { result } = renderHook(() =>
+		useMainSend({
+			approvals: [],
+			holdPrompt: undefined,
+			loaded: true,
+			onAnswerFailed: () => {},
+			respondToApproval: async () => {},
+			runningTurnId: "t1",
+			sendPrompt,
+			softSteer,
+		}),
+	);
+	result.current([{ type: "text", text: "hi" }], {
+		steer,
+		draft: { segments: [], attachments: [] },
+	});
+	return sendPrompt.mock.calls[0]?.[1];
+}
+
+test("a steer is soft when steering is the default, and hard when asked for by hand", () => {
+	expect(sentWith(true, true)).toEqual({ expectedTurnId: "t1", soft: true });
+	expect(sentWith(true, false)).toBeUndefined();
+	expect(sentWith(false, true)).toEqual({ expectedTurnId: "t1" });
+	expect(sentWith(false, false)).toBeUndefined();
 });

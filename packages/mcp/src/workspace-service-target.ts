@@ -1,20 +1,8 @@
 import { createSandboxAccess } from "@superset/shared/sandbox/access";
 import { callWithWake } from "@superset/shared/sandbox/reach";
-import { z } from "zod";
 import type { McpContext } from "./auth";
 import { createMcpCaller } from "./caller";
 import { canWakeAndRetry, hostServiceCall } from "./host-service-client";
-
-/** Where a workspace-scoped tool reaches: a host by id, or a cloud workspace. */
-export const workspaceLocationInput = {
-	hostId: z
-		.string()
-		.min(1)
-		.optional()
-		.describe(
-			"Host machineId the workspace lives on. Omit for a cloud workspace (accounts with cloud workspaces only).",
-		),
-};
 
 /**
  * Omitting hostId means a cloud workspace only for an account that can use

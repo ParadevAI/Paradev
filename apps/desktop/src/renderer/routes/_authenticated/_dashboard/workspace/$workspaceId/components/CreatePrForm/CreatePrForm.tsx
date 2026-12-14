@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Checkbox } from "@superset/ui/checkbox";
 import { Input } from "@superset/ui/input";
 import { Label } from "@superset/ui/label";
@@ -51,7 +52,7 @@ export function CreatePrForm({ actions }: CreatePrFormProps) {
 					className="flex h-7 items-center justify-center gap-1.5 rounded-md bg-primary px-2 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-50"
 				>
 					{actions.isShipping && (
-						<VscLoading className="size-3.5 animate-spin" />
+						<SpinningIcon icon={VscLoading} className="size-3.5 animate-spin" />
 					)}
 					<Trans>Create pull request</Trans>
 				</button>

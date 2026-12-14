@@ -1,4 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import {
 	Collapsible,
 	CollapsibleContent,
@@ -92,7 +93,8 @@ export function ChecksSection({
 						checksStatusConfig.className,
 					)}
 				>
-					<ChecksStatusIcon
+					<SpinningIcon
+						icon={ChecksStatusIcon}
 						className={cn(
 							"size-3.5 shrink-0",
 							checksStatus === "pending" && "animate-spin",
@@ -155,7 +157,8 @@ function CheckRow({
 
 	const rowContent = (
 		<div className="flex min-w-0 flex-1 items-center gap-1 rounded-sm px-1.5 py-1 text-xs transition-colors hover:bg-accent/50">
-			<CheckIcon
+			<SpinningIcon
+				icon={CheckIcon}
 				className={cn(
 					"size-3 shrink-0",
 					className,
@@ -259,7 +262,10 @@ function CopyLogsButton({
 				state === "error" && "text-red-600 dark:text-red-400",
 			)}
 		>
-			<Icon className={cn("size-3", state === "loading" && "animate-spin")} />
+			<SpinningIcon
+				icon={Icon}
+				className={cn("size-3", state === "loading" && "animate-spin")}
+			/>
 		</button>
 	);
 }

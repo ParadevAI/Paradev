@@ -85,6 +85,7 @@ export async function callUpstream(
 	const call = async (session: UpstreamSession) =>
 		(await session.client.callTool(params, undefined, {
 			signal,
+			timeout: UPSTREAM_TIMEOUT_MS,
 		})) as CallToolResult;
 
 	const stored = await sessions?.get(target.connectionId);

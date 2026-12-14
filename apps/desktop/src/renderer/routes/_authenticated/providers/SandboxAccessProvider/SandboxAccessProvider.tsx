@@ -1,6 +1,15 @@
 import { isCloudUsageRefusal } from "@superset/shared/billing";
 import { isLiveCloudWorkspaceStatus } from "@superset/shared/cloud-workspace-status";
-import { CLOUD_WORKSPACE_NOT_STARTED_KEY } from "@superset/shared/sandbox/access";
+import {
+	openSandboxTarget,
+	sandboxHostUrl,
+} from "@superset/shared/sandbox/open";
+import {
+	accessRefetchInterval,
+	createFailureStreak,
+	shownWakeError,
+	wakeRefetchInterval,
+} from "@superset/shared/sandbox/wake";
 import {
 	type QueryClient,
 	type UseQueryResult,
@@ -14,21 +23,23 @@ import {
 	useCallback,
 	useContext,
 	useEffect,
+	useLayoutEffect,
 	useMemo,
 	useState,
 } from "react";
 import { useCloudWorkspaces } from "renderer/hooks/useCloudWorkspaces";
 import { useMatchRoute } from "renderer/hooks/useMatchRoute";
+import { cloudTrpc } from "renderer/lib/cloud-trpc";
+import {
+	awaitHostServiceSecret,
+	hasOrAwaitsHostServiceSecret,
+} from "renderer/lib/host-service-auth";
 import {
 	type SandboxAccess,
 	sandboxAccess,
 } from "renderer/routes/_authenticated/utils/sandboxAccess";
+import { useReconnectWhenWoken } from "./hooks/useReconnectWhenWoken";
 import { useWakeWhenStopped } from "./hooks/useWakeWhenStopped";
-import {
-	accessRefetchInterval,
-	createFailureStreak,
-	wakeRefetchInterval,
-} from "./utils/accessRefetchInterval";
 
 /**
  * The open workspace's wake is also what extends its sandbox session, which
@@ -36,6 +47,7 @@ import {
  * next wake is what brings it back.
  */
 const OPEN_WORKSPACE_KEEPALIVE_MS = 10 * 60 * 1000;
+const GATE_ORIGIN_STALE_MS = 10 * 60 * 1000;
 
 interface SandboxTarget {
 	/** The cloud workspace's id, which is also its host address key. */
@@ -43,7 +55,8 @@ interface SandboxTarget {
 	organizationId: string;
 	url: string;
 	/** The gate address of the workspace's desktop stream, ticketed separately. */
-	desktopUrl: string;
+	desktopUrl: string | null;
+	provisioning?: boolean;
 }
 
 interface SandboxAccessValue {
@@ -53,8 +66,12 @@ interface SandboxAccessValue {
 	/** The open workspace's agents whose sign-in kind changed since its box booted. */
 	agentsToRestart: { workspaceId: string; agents: string[] } | null;
 	usageRefusal: { workspaceId: string; error: unknown } | null;
-	/** The open workspace's wake missed its deadline: the box will not start. */
-	notStarted?: { workspaceId: string; error: unknown } | null;
+	/** The open workspace's wake failed for a reason other than usage: it will not start until a retry succeeds. */
+	notStarted?: {
+		workspaceId: string;
+		error: unknown;
+		retrying: boolean;
+	} | null;
 	wakeOpenWorkspace: () => Promise<void>;
 }
 
@@ -63,7 +80,7 @@ export const SandboxAccessContext = createContext<SandboxAccessValue | null>(
 );
 
 /** Invalidating it wakes the open workspace's box again. */
-export function sandboxWakeQueryKey(workspaceId: string | undefined) {
+function sandboxWakeQueryKey(workspaceId: string | undefined) {
 	return ["cloud-workspace", "wake", workspaceId] as const;
 }
 
@@ -86,6 +103,10 @@ export function refreshSandboxAccess(
 		}),
 	]).then(() => undefined);
 }
+
+// Without an explicit list, useQueries tracks each prop read in `combine` on
+// every query's observer, so one combine over N queries costs N² calls.
+const COMBINED_ACCESS_PROPS: ("data" | "isFetched")[] = ["data", "isFetched"];
 
 // Module-level so useQueries keeps the combined result stable across renders:
 // the provider re-renders on every route change, and a new value would
@@ -119,9 +140,8 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 	});
 	const openWorkspaceId = openMatch ? openMatch.workspaceId : undefined;
 
-	// Only an `awake` or `asleep` row has a sandbox to address: `access` refuses anything
-	// else, and a provisioning workspace asking for a ticket every few seconds
-	// would be a retry loop against a guaranteed rejection.
+	// `access` refuses a row that is not `awake` or `asleep`; a chat created on
+	// a box still being made is reached with the ticket its create answered.
 	const workspaces = useMemo(
 		() =>
 			(cloudWorkspaces ?? []).filter((workspace) =>
@@ -148,6 +168,7 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 				state: {
 					data?: SandboxAccess;
 					error: unknown;
+					status: string;
 					errorUpdateCount: number;
 				};
 			}): number =>
@@ -157,9 +178,20 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					consecutiveFailures: failureStreak(query.queryHash, query.state),
 				}),
 			refetchIntervalInBackground: true,
+			notifyOnChangeProps: COMBINED_ACCESS_PROPS,
 		})),
 		combine: combineAccess,
 	});
+
+	const openRow =
+		cloudWorkspaces?.find((workspace) => workspace.id === openWorkspaceId) ??
+		null;
+	const { data: gate } = cloudTrpc.cloudWorkspace.gateOrigin.useQuery(
+		undefined,
+		{ enabled: organizationId !== null, staleTime: GATE_ORIGIN_STALE_MS },
+	);
+	const openUrl =
+		gate && openRow ? sandboxHostUrl(gate.origin, openRow.id) : null;
 
 	const queryClient = useQueryClient();
 	const openWorkspace =
@@ -192,6 +224,14 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 		if (result.error) throw result.error;
 	}, [refetchWake]);
 
+	const liveOpenId = openWorkspace?.id;
+	const [heldOpenUrl, setHeldOpenUrl] = useState<string | null>(null);
+	useLayoutEffect(() => {
+		if (!openUrl || !liveOpenId) return;
+		awaitHostServiceSecret(openUrl, () => sandboxAccess.address(liveOpenId));
+		setHeldOpenUrl(openUrl);
+	}, [openUrl, liveOpenId]);
+
 	const targets = useMemo(() => {
 		const next: SandboxTarget[] = [];
 		for (const [index, workspace] of workspaces.entries()) {
@@ -204,10 +244,39 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 				desktopUrl: data.desktopUrl,
 			});
 		}
+		const open =
+			openUrl &&
+			openRow &&
+			organizationId &&
+			!next.some((target) => target.workspaceId === openRow.id)
+				? openSandboxTarget({
+						row: openRow,
+						url: openUrl,
+						organizationId,
+						ticketHeld:
+							heldOpenUrl === openUrl || hasOrAwaitsHostServiceSecret(openUrl),
+					})
+				: null;
+		if (open) next.push({ ...open, desktopUrl: open.url });
 		return next;
-	}, [workspaces, access, organizationId]);
+	}, [workspaces, access, organizationId, openUrl, openRow, heldOpenUrl]);
 
-	const wakeRefused = isCloudUsageRefusal(wake.error);
+	useReconnectWhenWoken(workspaces, targets);
+
+	const [kept, setKept] = useState<{ id?: string; error: unknown }>({
+		error: null,
+	});
+	const openId = openWorkspace?.id;
+	const wakeError = shownWakeError(
+		kept.id === openId ? kept.error : null,
+		wake.error,
+		wake.isFetching,
+	);
+	if (kept.id !== openId || kept.error !== wakeError) {
+		setKept({ id: openId, error: wakeError });
+	}
+	const wakeRefused = isCloudUsageRefusal(wakeError);
+	const retrying = Boolean(wakeError) && wake.isFetching;
 	useWakeWhenStopped(
 		wakeRefused
 			? null
@@ -225,14 +294,16 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 					? { workspaceId: openWorkspace.id, agents: wake.data.agentsToRestart }
 					: null,
 			usageRefusal:
-				openWorkspace && isCloudUsageRefusal(wake.error)
-					? { workspaceId: openWorkspace.id, error: wake.error }
+				openWorkspace && wakeRefused
+					? { workspaceId: openWorkspace.id, error: wakeError }
 					: null,
 			notStarted:
-				openWorkspace &&
-				(wake.error as { data?: { i18nKey?: unknown } } | null)?.data
-					?.i18nKey === CLOUD_WORKSPACE_NOT_STARTED_KEY
-					? { workspaceId: openWorkspace.id, error: wake.error }
+				openWorkspace && wakeError && !wakeRefused
+					? {
+							workspaceId: openWorkspace.id,
+							error: wakeError,
+							retrying,
+						}
 					: null,
 			wakeOpenWorkspace,
 		}),
@@ -242,7 +313,9 @@ export function SandboxAccessProvider({ children }: { children: ReactNode }) {
 			access,
 			openWorkspace,
 			wake.data,
-			wake.error,
+			wakeError,
+			wakeRefused,
+			retrying,
 			wakeOpenWorkspace,
 		],
 	);

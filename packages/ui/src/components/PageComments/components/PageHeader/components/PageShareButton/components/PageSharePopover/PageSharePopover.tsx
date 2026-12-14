@@ -4,6 +4,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { Building2, Globe, Lock } from "lucide-react";
 import { type ReactNode, useCallback, useState } from "react";
+import { useNow } from "../../../../../../../../hooks/use-now";
 import {
 	keepOpenForToasts,
 	keepOpenWhileInviting,
@@ -53,6 +54,7 @@ interface PageSharePopoverProps {
 	onSetSharedVersion: PageHeaderActions["onSetSharedVersion"];
 	currentUserId: string | undefined;
 	sharing: PageHeaderActions["sharing"];
+	now?: Date;
 	children: ReactNode;
 }
 
@@ -66,9 +68,11 @@ export function PageSharePopover({
 	onSetSharedVersion,
 	currentUserId,
 	sharing,
+	now: fixedNow,
 	children,
 }: PageSharePopoverProps) {
 	const { t } = useLingui();
+	const now = useNow(60_000, fixedNow);
 	const [busy, setBusy] = useState(false);
 
 	useFramePointerDown(useCallback(() => onOpenChange(false), [onOpenChange]));
@@ -147,7 +151,9 @@ export function PageSharePopover({
 			<PopoverTrigger asChild>{children}</PopoverTrigger>
 			<PopoverContent
 				align="end"
-				className="w-[32rem] p-0"
+				collisionPadding={8}
+				className="w-[32rem] max-w-(--radix-popover-content-available-width) p-0"
+				aria-label={t({ message: "Share page" })}
 				onInteractOutside={keepOpenForToasts}
 				onEscapeKeyDown={keepOpenWhileInviting}
 			>
@@ -244,7 +250,11 @@ export function PageSharePopover({
 								)
 							}
 						>
-							<SelectTrigger size="sm" className="w-full">
+							<SelectTrigger
+								size="sm"
+								className="w-full"
+								aria-label={t({ message: "Shared version" })}
+							>
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent className="w-(--radix-select-trigger-width)">
@@ -263,7 +273,7 @@ export function PageSharePopover({
 										>
 											<span className="truncate">
 												<Trans>Version {version}</Trans> ·{" "}
-												{entry.label ?? relativeTime(entry.createdAt)}
+												{entry.label ?? relativeTime(entry.createdAt, now)}
 											</span>
 										</SelectItem>
 									);

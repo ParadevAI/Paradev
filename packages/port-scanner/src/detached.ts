@@ -34,18 +34,20 @@ export class DetachedProcessResolver {
 	}
 
 	/**
-	 * pid → terminal id for every process in `table` that is not in
-	 * `excludePids` (the session trees) and resolves to one of `terminalIds`.
+	 * Resolves ownership for `candidatePids`, or the full table when omitted.
+	 * Ancestors supply environment evidence for those candidates.
 	 */
 	async resolve({
 		table,
 		excludePids,
 		terminalIds,
+		candidatePids,
 		signal,
 	}: {
 		table: ProcessTableEntry[];
 		excludePids: Set<number>;
 		terminalIds: Set<string>;
+		candidatePids?: number[];
 		signal?: AbortSignal;
 	}): Promise<Map<number, string>> {
 		const resolved = new Map<number, string>();
@@ -54,12 +56,27 @@ export class DetachedProcessResolver {
 		const ppidByPid = new Map<number, number>();
 		for (const { pid, ppid } of table) ppidByPid.set(pid, ppid);
 
-		const candidates = table
-			.filter(({ pid }) => !excludePids.has(pid))
-			.map(({ pid }) => pid);
+		const candidates = (candidatePids ?? [...ppidByPid.keys()]).filter(
+			(pid) => ppidByPid.has(pid) && !excludePids.has(pid),
+		);
+		const envPids = new Set(candidates);
+		if (candidatePids) {
+			for (const pid of candidates) {
+				let parent = ppidByPid.get(pid);
+				for (
+					let depth = 1;
+					depth < MAX_ANCESTOR_DEPTH && parent !== undefined && parent > 1;
+					depth++
+				) {
+					if (ppidByPid.has(parent) && !excludePids.has(parent))
+						envPids.add(parent);
+					parent = ppidByPid.get(parent);
+				}
+			}
+		}
 		const terminalIdByPid =
-			candidates.length > 0
-				? await this.readEnv(candidates, signal)
+			envPids.size > 0
+				? await this.readEnv([...envPids], signal)
 				: new Map<number, string | null>();
 
 		const memo = new Map<number, string | null>();
@@ -87,8 +104,7 @@ export class DetachedProcessResolver {
 			return found;
 		};
 
-		for (const { pid } of table) {
-			if (excludePids.has(pid)) continue;
+		for (const pid of candidates) {
 			const terminalId = lookup(pid);
 			if (terminalId !== null && terminalIds.has(terminalId)) {
 				resolved.set(pid, terminalId);

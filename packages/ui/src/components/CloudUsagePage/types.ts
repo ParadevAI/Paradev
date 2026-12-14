@@ -8,6 +8,15 @@ import type { z } from "zod";
 
 export type CloudPeriods = z.output<typeof cloudPeriodsOutputSchema>;
 export type CloudPeriod = CloudPeriods["items"][number];
+/** A custom range of billing days, the `period` param `from..to`; it has no allowance. */
+export interface CloudRange {
+	kind: "range";
+	id: string;
+	start: Date;
+	end: Date;
+}
+/** What the cards say the usage is over. */
+export type UsageSpan = "period" | "range" | "lastDays";
 export type CloudUsage = z.output<typeof cloudUsageOutputSchema>;
 export type CloudUsageRow = CloudUsage["items"][number];
 export type CloudMetrics = CloudUsage["total"];
@@ -48,11 +57,18 @@ export interface WorkspacesFilters {
 	page?: number;
 }
 
+/** The Workspace page's Boots table paging, kept in the URL. */
+export type WorkspacePaging = Pick<WorkspacesFilters, "rows" | "page">;
+
 /** A place in the cloud usage pages; each app maps it to its own router. `period` is a period id, absent for the newest. */
 export type CloudUsageTarget =
 	| { view: "overview"; period?: string }
 	| ({ view: "workspaces"; period?: string } & WorkspacesFilters)
-	| { view: "workspace"; workspaceId: string; period?: string }
+	| ({
+			view: "workspace";
+			workspaceId: string;
+			period?: string;
+	  } & WorkspacePaging)
 	| { view: "billing" };
 
 export type WorkspacesTarget = Extract<

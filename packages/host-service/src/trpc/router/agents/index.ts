@@ -6,4 +6,5 @@ export {
 	runAgentInWorkspace,
 	trackTerminalAgentLaunched,
 	validateAgentLaunchOptions,
+	validateChatLaunchOptions,
 } from "./agents";

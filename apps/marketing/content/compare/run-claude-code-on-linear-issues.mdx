@@ -1,6 +1,6 @@
 ---
 title: "How to Run Claude Code in Parallel on Linear Issues for a Small Team (2026)"
-description: "Turn a batch of Linear issues into parallel Claude Code or Codex runs, one branch and workspace per issue, and keep each issue's status and review owner clear. Paradev, Linear's own agents, and Cyrus compared."
+description: "Run Claude Code on many Linear issues in parallel, one branch per issue, with clear review owners. Paradev, Linear, and Cyrus compared."
 date: 2026-10-30
 lastUpdated: 2026-11-05
 type: "tutorial"
@@ -21,7 +21,7 @@ keywords:
   - track coding agent work in linear
 ---
 
-To run Claude Code in parallel on Linear issues, give each issue its own Git branch and its own agent session, start them together, and let the issue keep the status and the owner. In [Paradev](https://paradev.com), open **Tasks**, switch the source to **Linear**, and click **Add to workspace** on an issue. Paradev opens a new workspace on Linear's branch name with the issue linked to the prompt, starts Claude Code (or Codex, or another CLI agent) on it, and moves the issue to In Progress. To start a whole batch at once, loop over the issues with the `superset` CLI. Each teammate runs this on their own machine, a shared host, or a Linux server in your own cloud account ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), with their own Claude or OpenAI subscription.
+To run Claude Code in parallel on Linear issues, give each issue its own Git branch and its own agent session, start them together, and let the issue keep the status and the owner. In [Paradev](https://paradev.com), open **Tasks**, switch the source to **Linear**, and click **Add to workspace** on an issue. Paradev opens a new workspace on Linear's branch name with the issue linked to the prompt, starts Claude Code (or Codex, or another CLI agent) on it, and moves the issue to In Progress. To start a whole batch at once, loop over the issues with the `paradev` CLI. Each teammate runs this on their own machine, a shared host, or a Linux server in your own cloud account ([Bring Your Own Cloud](https://docs.paradev.com/bring-your-own-cloud)), with their own Claude or OpenAI subscription.
 
 The main alternatives are Linear's own agent integrations (assign an issue to Codex or Cursor, which run in the vendor's cloud) and open-source bridges such as Cyrus, which runs Claude Code or another agent on issues assigned to it. The choice comes down to where the agent should run and who reviews the result.
 
@@ -54,12 +54,12 @@ The sidebar then shows one row per issue with the agent's state: working, waitin
 
 ## How do I start a batch of Linear issues at once?
 
-The Linear list in the desktop app works one issue at a time, so use the CLI for a batch. `superset tasks get` returns an issue's title, URL, branch name, and description; pass them to `superset workspaces create`, once per issue:
+The Linear list in the desktop app works one issue at a time, so use the CLI for a batch. `paradev tasks get` returns an issue's title, URL, branch name, and description; pass them to `paradev workspaces create`, once per issue:
 
 ```bash
 for issue in ENG-142 ENG-143 ENG-150; do
-  json=$(superset tasks get "$issue" --tracker linear --json)
-  superset workspaces create --local --project <project-id> \
+  json=$(paradev tasks get "$issue" --tracker linear --json)
+  paradev workspaces create --local --project <project-id> \
     --name "$issue" \
     --branch "$(jq -r .branch <<<"$json")" --skip-branch-prefix \
     --agent claude \
@@ -67,11 +67,11 @@ for issue in ENG-142 ENG-143 ENG-150; do
 done
 ```
 
-`superset tasks list --tracker linear --assignee-me` lists the issues to choose from. `--skip-branch-prefix` keeps Linear's exact branch name, so Linear links the pull request back to the issue. Use `--agent codex` for Codex. The script needs `jq`.
+`paradev tasks list --tracker linear --assignee-me` lists the issues to choose from. `--skip-branch-prefix` keeps Linear's exact branch name, so Linear links the pull request back to the issue. Use `--agent codex` for Codex. The script needs `jq`.
 
 ## Can I start it from Linear itself?
 
-Yes. From Linear, use its **custom coding tool** setting. A short wrapper script lets **Work on issue → Custom script** call `superset workspaces create` with the issue's branch and prompt, then `superset workspaces open` to show it in the desktop app. The [Linear integration docs](https://docs.paradev.com/use-with-linear) have the full script and the `~/.linear/coding-tools.json` file.
+Yes. From Linear, use its **custom coding tool** setting. A short wrapper script lets **Work on issue → Custom script** call `paradev workspaces create` with the issue's branch and prompt, then `paradev workspaces open` to show it in the desktop app. The [Linear integration docs](https://docs.paradev.com/use-with-linear) have the full script and the `~/.linear/coding-tools.json` file.
 
 ## Can an agent start when an issue is assigned or labeled?
 

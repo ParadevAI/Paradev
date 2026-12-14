@@ -5,6 +5,7 @@ import { Trans } from "@lingui/react/macro";
 import { BRAND } from "@superset/shared/brand";
 import type { MouseEvent, ReactNode } from "react";
 import { GridCross } from "@/app/[lang]/blog/components/GridCross";
+import { TrackedLink } from "@/app/[lang]/components/TrackedLink";
 import { usePlatform } from "@/app/[lang]/hooks/useOS";
 import { track } from "@/lib/analytics";
 import type { TocItem } from "@/lib/blog-utils";
@@ -31,6 +32,7 @@ interface CompareLayoutProps {
 	children: ReactNode;
 	faq: ReactNode;
 	related: RelatedComparison[];
+	introHref: string | null;
 }
 
 export function CompareLayout({
@@ -39,6 +41,7 @@ export function CompareLayout({
 	children,
 	faq,
 	related,
+	introHref,
 }: CompareLayoutProps) {
 	const sections = toc.filter((item) => item.level === 2);
 	const { platform } = usePlatform();
@@ -149,6 +152,16 @@ export function CompareLayout({
 						</Trans>
 					</p>
 					<CompareDownloadCTA slug={page.slug} placement="verdict" />
+					{introHref && (
+						<TrackedLink
+							href={introHref}
+							event="compare_intro_clicked"
+							properties={{ slug: page.slug, placement: "verdict" }}
+							className="mt-4 inline-block text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground"
+						>
+							<Trans>What is Paradev?</Trans>
+						</TrackedLink>
+					)}
 				</aside>
 
 				{faq && (
@@ -159,6 +172,10 @@ export function CompareLayout({
 						{faq}
 					</div>
 				)}
+
+				<div className="mt-12 border-t border-border pt-10">
+					<CompareDownloadCTA slug={page.slug} placement="end" />
+				</div>
 
 				<RelatedComparisons pages={related} />
 			</div>

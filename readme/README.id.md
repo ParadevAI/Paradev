@@ -428,7 +428,7 @@ CLI sudah dibundel dengan aplikasi desktop, atau pasang secara terpisah:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 Aplikasi iOS segera hadir sehingga Anda bisa memantau agen dari ponsel.

@@ -1,9 +1,8 @@
 import { number, table } from "@superset/cli-framework";
+import { sessionsList } from "@superset/tools/operations/sessions/list";
 import { command } from "../../../lib/command";
-import {
-	resolveSessionWorkspace,
-	sessionWorkspaceOptions,
-} from "../../../lib/sessions";
+import { sessionWorkspaceOptions } from "../../../lib/sessions";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 
 export default command({
 	description: "List chat sessions in a workspace",
@@ -22,16 +21,14 @@ export default command({
 			["SESSION", "HARNESS", "STATUS", "LIVE", "TITLE"],
 		),
 	run: async ({ ctx, options }) => {
-		const { sessions } = await resolveSessionWorkspace(ctx, options);
-
-		const result = await sessions.list.query({
-			workspaceId: options.workspace,
-			limit: options.limit,
+		const tools = createCliToolContext(ctx, {
+			host: options.host ?? undefined,
+			local: options.local ?? undefined,
 		});
-
-		return {
-			data: result,
-			message: `${result.length} session(s) in workspace ${options.workspace}`,
-		};
+		return runOperation(
+			sessionsList,
+			{ workspaceId: options.workspace, limit: options.limit ?? undefined },
+			tools,
+		);
 	},
 });

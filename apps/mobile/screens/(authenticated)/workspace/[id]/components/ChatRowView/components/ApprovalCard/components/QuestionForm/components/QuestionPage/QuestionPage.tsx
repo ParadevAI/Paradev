@@ -67,6 +67,7 @@ export function QuestionPage({
 							accessibilityState={{ checked: picked, disabled }}
 							className={cn(
 								"flex-row items-start gap-3 rounded-lg border px-3 py-2.5 active:bg-white/5",
+								disabled && "opacity-60",
 								picked
 									? "border-white/25 bg-white/[0.07]"
 									: "border-transparent",
@@ -106,7 +107,7 @@ export function QuestionPage({
 						accessibilityLabel={
 							textField.description ?? textField.title ?? t`Other`
 						}
-						className="mt-1 bg-black/40"
+						className={cn("mt-1 bg-black/40", disabled && "opacity-60")}
 						editable={!disabled}
 						keyboardType={
 							field.input === "integer"

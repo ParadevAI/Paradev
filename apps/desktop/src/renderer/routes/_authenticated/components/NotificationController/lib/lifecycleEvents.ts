@@ -9,6 +9,7 @@ import type { PaneViewerData } from "renderer/routes/_authenticated/_dashboard/w
 import { useNotificationStore } from "renderer/stores/notifications";
 import { applyRememberedPaneSelection } from "renderer/stores/pane-selection";
 import { useRingtoneStore } from "renderer/stores/ringtone";
+import { isChatTerminal, lifecycleChimes } from "./lifecycleChime";
 import { getNativeNotificationContent } from "./notificationContent";
 import {
 	isNotificationTargetVisible,
@@ -96,8 +97,14 @@ export function handleAgentLifecycleEvent({
 	}
 	if (shouldSuppress(target, layouts)) return;
 
-	const ringtoneId = useRingtoneStore.getState().selectedRingtoneId;
-	void playRingtone({ ringtoneId, volume, muted });
+	const isChat = isChatTerminal(payload.terminalId, [
+		layouts.paneLayout,
+		layouts.rightPaneLayout,
+	]);
+	if (lifecycleChimes(payload, isChat)) {
+		const ringtoneId = useRingtoneStore.getState().selectedRingtoneId;
+		void playRingtone({ ringtoneId, volume, muted });
+	}
 
 	showNativeNotification({
 		payload,

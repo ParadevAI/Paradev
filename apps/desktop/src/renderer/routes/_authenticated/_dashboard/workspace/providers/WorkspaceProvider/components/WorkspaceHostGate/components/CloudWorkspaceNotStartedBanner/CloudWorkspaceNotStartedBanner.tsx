@@ -4,7 +4,13 @@ import { Button } from "@superset/ui/button";
 import { useSandboxAccess } from "renderer/routes/_authenticated/providers/SandboxAccessProvider";
 import { CloudUsageBanner } from "../CloudUsageBanner";
 
-export function CloudWorkspaceNotStartedBanner({ error }: { error: unknown }) {
+export function CloudWorkspaceNotStartedBanner({
+	error,
+	retrying,
+}: {
+	error: unknown;
+	retrying: boolean;
+}) {
 	const { t } = useLingui();
 	const { wakeOpenWorkspace } = useSandboxAccess();
 	return (
@@ -15,9 +21,10 @@ export function CloudWorkspaceNotStartedBanner({ error }: { error: unknown }) {
 				<Button
 					size="sm"
 					variant="ghost"
+					disabled={retrying}
 					onClick={() => wakeOpenWorkspace().catch(() => {})}
 				>
-					{t({ message: "Try again" })}
+					{retrying ? t({ message: "Retrying…" }) : t({ message: "Try again" })}
 				</Button>
 			}
 		/>

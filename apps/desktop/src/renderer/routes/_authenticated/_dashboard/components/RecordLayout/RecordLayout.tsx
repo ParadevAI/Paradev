@@ -32,6 +32,7 @@ export function RecordLayout({
 				/>
 				<WindowChromeScope enabled={false}>
 					<PageHeader
+						as="div"
 						className="sticky top-0 z-10 min-w-0 bg-background [grid-area:side-header] @min-[900px]:border-l @min-[900px]:border-border"
 						contentClassName={sideTitle ? "pl-5" : "pl-0"}
 					>

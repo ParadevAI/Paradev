@@ -57,11 +57,16 @@ export const TaskTrigger = ({
 }: TaskTriggerProps) => (
 	<CollapsibleTrigger asChild className={cn("group", className)} {...props}>
 		{children ?? (
-			<div className="flex w-full cursor-pointer items-center gap-2 text-muted-foreground text-sm transition-colors hover:text-foreground">
-				<SearchIcon className="size-4" />
-				<p className="text-sm">{title}</p>
-				<ChevronDownIcon className="size-4 transition-transform group-data-[state=open]:rotate-180" />
-			</div>
+			<button
+				type="button"
+				className="flex w-full cursor-pointer items-center gap-2 rounded-md text-left text-muted-foreground text-sm outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+			>
+				<SearchIcon className="size-4 shrink-0" />
+				<span className="min-w-0 text-sm [overflow-wrap:anywhere]">
+					{title}
+				</span>
+				<ChevronDownIcon className="size-4 shrink-0 transition-transform group-data-[state=open]:rotate-180" />
+			</button>
 		)}
 	</CollapsibleTrigger>
 );

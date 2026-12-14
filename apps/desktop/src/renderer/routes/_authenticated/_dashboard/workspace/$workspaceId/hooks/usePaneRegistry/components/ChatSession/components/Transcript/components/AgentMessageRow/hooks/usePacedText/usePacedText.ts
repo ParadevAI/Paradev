@@ -5,6 +5,7 @@ const MIN_CHARS_PER_SECOND = 90;
 const CATCH_UP_SECONDS = 0.22;
 const MAX_FRAME_SECONDS = 0.05;
 const HOLD_PARTIAL_WORD_MS = 150;
+const MIN_RENDER_GAP_MS = 50;
 
 /** Whole words at a steady pace; text already present at mount shows at once. */
 export function usePacedText(
@@ -28,6 +29,7 @@ export function usePacedText(
 		let position = shown.current;
 		let last = performance.now();
 		let hold = 0;
+		let renderedAt = 0;
 		const tick = (now: number) => {
 			const seconds = Math.min(MAX_FRAME_SECONDS, (now - last) / 1000);
 			last = now;
@@ -35,11 +37,16 @@ export function usePacedText(
 			const speed = Math.max(MIN_CHARS_PER_SECOND, backlog / CATCH_UP_SECONDS);
 			position = Math.min(text.length, position + speed * seconds);
 			const end = revealEnd(text, position, streaming);
-			if (end > shown.current) {
+			const done = position >= text.length;
+			if (
+				end > shown.current &&
+				(done || now - renderedAt >= MIN_RENDER_GAP_MS)
+			) {
 				shown.current = end;
+				renderedAt = now;
 				rerender();
 			}
-			if (position < text.length) {
+			if (!done) {
 				frame = requestAnimationFrame(tick);
 			} else if (shown.current < text.length) {
 				hold = window.setTimeout(() => {

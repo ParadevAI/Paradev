@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { posthog } from "../../lib/analytics";
 import { personProcedure } from "../../trpc";
+import { ONBOARDING_REQUIREMENT_MET, onboardingHow } from "./onboarding-how";
 
 export const analyticsRouter = {
 	captureEvent: personProcedure
@@ -13,15 +14,24 @@ export const analyticsRouter = {
 				properties: z.record(z.string(), z.unknown()).optional(),
 			}),
 		)
-		.mutation(({ ctx, input }) => {
+		.mutation(async ({ ctx, input }) => {
 			const augmented = ctx.session.session as typeof ctx.session.session & {
 				plan?: string | null;
 			};
+			const how =
+				input.event === ONBOARDING_REQUIREMENT_MET && ctx.activeOrganizationId
+					? await onboardingHow(
+							ctx.session.user.id,
+							ctx.activeOrganizationId,
+							input.properties?.step,
+						).catch(() => null)
+					: null;
 			posthog.capture({
 				distinctId: ctx.session.user.id,
 				event: input.event,
 				properties: {
 					...(input.properties ?? {}),
+					...(how ? { how } : {}),
 					source: input.source,
 					plan: augmented.plan ?? null,
 					active_organization_id: ctx.activeOrganizationId,

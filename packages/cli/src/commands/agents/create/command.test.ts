@@ -7,6 +7,12 @@ let transcriptInput: Record<string, unknown> | undefined;
 let transcriptText = "";
 let transcriptFails = false;
 let bindings: Array<Record<string, unknown>> = [];
+let experimentalChat = false;
+let runResult: Record<string, unknown> = {
+	kind: "terminal",
+	sessionId: "terminal-1",
+	label: "Codex",
+};
 
 const WORKSPACE_ID = "00000000-0000-4000-8000-000000000001";
 
@@ -23,7 +29,7 @@ withLocalHostService("org-1", {
 	],
 	"agents.run": (input) => {
 		runInput = input;
-		return { kind: "terminal", sessionId: "terminal-1", label: "Codex" };
+		return runResult;
 	},
 });
 
@@ -33,6 +39,11 @@ function invoke(
 ) {
 	return createAgentCommand.run({
 		ctx: {
+			api: {
+				userSettings: {
+					get: { query: async () => ({ experimentalChat }) },
+				},
+			},
 			config: { organizationId: "org-1" },
 			bearer: "bearer",
 		} as never,
@@ -54,6 +65,8 @@ afterEach(() => {
 	transcriptText = "";
 	transcriptFails = false;
 	bindings = [];
+	experimentalChat = false;
+	runResult = { kind: "terminal", sessionId: "terminal-1", label: "Codex" };
 });
 
 describe("agents create", () => {
@@ -70,6 +83,7 @@ describe("agents create", () => {
 			model: "gpt-5.6-sol",
 			effort: undefined,
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
 	});
 
@@ -83,6 +97,7 @@ describe("agents create", () => {
 			model: undefined,
 			effort: "xhigh",
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
 	});
 
@@ -96,6 +111,7 @@ describe("agents create", () => {
 			model: undefined,
 			effort: undefined,
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
 	});
 
@@ -110,6 +126,7 @@ describe("agents create", () => {
 			model: undefined,
 			effort: undefined,
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
 	});
 
@@ -123,7 +140,35 @@ describe("agents create", () => {
 			forkSessionId: "thread-source",
 			effort: undefined,
 			attachmentIds: undefined,
+			surface: "terminal",
 		});
+	});
+
+	test("opens a chat when the user's chat setting is on", async () => {
+		experimentalChat = true;
+		runResult = {
+			kind: "terminal",
+			sessionId: "terminal-1",
+			label: "Claude",
+			chatSessionId: "chat-1",
+		};
+
+		const result = (await invoke()) as { data: unknown };
+
+		expect(runInput?.surface).toBe("chat");
+		expect(result.data).toEqual({
+			kind: "chat",
+			sessionId: "chat-1",
+			label: "Claude",
+		});
+	});
+
+	test("opens a chat with a pinned model when the chat setting is on", async () => {
+		experimentalChat = true;
+
+		await invoke(undefined, { prompt: "Review this diff", model: "sonnet" });
+
+		expect(runInput?.surface).toBe("chat");
 	});
 
 	test("rejects combining resume and fork", async () => {
@@ -137,8 +182,14 @@ describe("agents create", () => {
 	});
 
 	test("rejects a launch with no prompt or session operation", async () => {
-		await expect(invoke(undefined, {})).rejects.toThrow(/Missing --prompt/);
+		await expect(invoke(undefined, {})).rejects.toThrow(/Missing prompt/);
 		expect(runInput).toBeUndefined();
+	});
+
+	test("rejects a launch with no prompt before uploading its attachments", async () => {
+		await expect(
+			invoke(undefined, { attachment: ["/missing/trace.log"] }),
+		).rejects.toThrow(/Missing prompt/);
 	});
 
 	test("seeds the launch with the source terminal's context", async () => {

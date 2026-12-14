@@ -1,0 +1,235 @@
+import { expect, test } from "bun:test";
+import type {
+	DevBoxCreate,
+	DevBoxSandbox,
+	DevBoxSandboxApi,
+} from "../../../lib/sandbox/dev-box-api";
+import { BOX_CREDENTIAL_HEADER } from "./box-auth";
+import { BOX_SCRIPT_INPUT_ENV } from "./box-scripts";
+import { DEV_BOX_NAME_PATTERN, vercelBoxes } from "./vercel-boxes";
+
+const AGENT = "0b8f3c1e-0000-4000-8000-00000000000a";
+
+function fakeApi() {
+	const log: string[] = [];
+	const sandboxes = new Map<string, DevBoxSandbox & { made: DevBoxCreate }>();
+	const commands: { name: string; args: string[]; env: object }[] = [];
+	const api: DevBoxSandboxApi = {
+		get: async (name) => sandboxes.get(name) ?? null,
+		async create(made) {
+			log.push(`create ${made.name}`);
+			const sandbox = {
+				made,
+				status: "running",
+				tags: made.boxId ? { box: made.boxId } : {},
+				domain: (port: number) => `https://${made.name}-${port}.vercel.run/`,
+				async writeFiles(files: { path: string }[]) {
+					log.push(`write ${files.map((file) => file.path).join(",")}`);
+				},
+				async runCommand(params: {
+					args: string[];
+					env: Record<string, string>;
+				}) {
+					commands.push({ name: made.name, ...params });
+					return { exitCode: 0, stdout: async () => '{"notes.md":"hi"}' };
+				},
+				async stop() {
+					log.push(`stop ${made.name}`);
+					sandbox.status = "stopped";
+				},
+				async delete() {
+					log.push(`delete ${made.name}`);
+					sandboxes.delete(made.name);
+				},
+			} as DevBoxSandbox & { made: DevBoxCreate };
+			sandboxes.set(made.name, sandbox);
+			return sandbox;
+		},
+		async deleteDrive(name) {
+			log.push(`delete drive ${name}`);
+		},
+	};
+	return { api, log, sandboxes, commands };
+}
+
+const boxes = (
+	fake: ReturnType<typeof fakeApi>,
+	more: Partial<Parameters<typeof vercelBoxes>[0]> = {},
+) =>
+	vercelBoxes({
+		image: "paradev-dev-box:test",
+		region: "iad1",
+		timeoutMs: 60_000,
+		vcpus: 1,
+		boxApiUrl: "https://api.example.com/api/chats/box",
+		api: fake.api,
+		healthy: async () => true,
+		sleep: async () => {},
+		...more,
+	});
+
+const wake = (provider: ReturnType<typeof vercelBoxes>, boxId = "box_1") =>
+	provider.wake(AGENT, {
+		boxId,
+		credential: "the-credential",
+		env: { DEV_NAME: "Ada" },
+		files: { "notes.md": "hi" },
+	});
+
+test("a wake makes the Dev's sandbox with its Drive, and only the API's host gets the credential", async () => {
+	const fake = fakeApi();
+	const box = await wake(boxes(fake));
+
+	expect(box).toEqual({
+		id: "box_1",
+		url: `https://dev-box-${AGENT}-7700.vercel.run`,
+	});
+	const [sandbox] = [...fake.sandboxes.values()];
+	expect(sandbox?.made).toMatchObject({
+		name: `dev-box-${AGENT}`,
+		driveName: `dev-agent-${AGENT}`,
+		image: "paradev-dev-box:test",
+		networkPolicy: {
+			allow: {
+				"api.example.com": [
+					{
+						transform: [
+							{ headers: { [BOX_CREDENTIAL_HEADER]: "the-credential" } },
+						],
+					},
+				],
+				"*": [],
+			},
+		},
+	});
+	expect(DEV_BOX_NAME_PATTERN.test(sandbox?.made.name ?? "")).toBe(true);
+	expect(fake.log).toEqual([
+		`create dev-box-${AGENT}`,
+		"write /agent/notes.md",
+	]);
+	expect(fake.commands).toEqual([
+		expect.objectContaining({
+			args: ["/opt/dev/boot.js"],
+			env: { DEV_NAME: "Ada", DEV_BOX_ID: "box_1" },
+		}),
+	]);
+});
+
+test("a running box is kept, and a stopped one is replaced", async () => {
+	const fake = fakeApi();
+	const provider = boxes(fake);
+	await wake(provider);
+	expect((await wake(provider, "box_2")).id).toBe("box_1");
+
+	await provider.stop(AGENT);
+	expect(await provider.status(AGENT)).toBeNull();
+	expect((await wake(provider, "box_3")).id).toBe("box_3");
+	expect(fake.log.filter((line) => !line.startsWith("write"))).toEqual([
+		`create dev-box-${AGENT}`,
+		`stop dev-box-${AGENT}`,
+		`delete dev-box-${AGENT}`,
+		`create dev-box-${AGENT}`,
+	]);
+});
+
+test("a box whose runner does not come up is stopped", async () => {
+	const fake = fakeApi();
+	let clock = 0;
+	const provider = boxes(fake, {
+		healthy: async () => false,
+		now: () => clock,
+		sleep: async (ms) => {
+			clock += ms * 1_000;
+		},
+	});
+
+	await expect(wake(provider)).rejects.toThrow("did not become healthy");
+	expect(fake.log.at(-1)).toBe(`stop dev-box-${AGENT}`);
+	expect(await provider.status(AGENT)).toBeNull();
+});
+
+test("a running sandbox is a box only while its runner answers, and a stop leaves a file call's sandbox alone", async () => {
+	const fake = fakeApi();
+	let answers = true;
+	const provider = boxes(fake, { healthy: async () => answers });
+	await wake(provider);
+	expect((await provider.status(AGENT))?.id).toBe("box_1");
+	answers = false;
+	expect(await provider.status(AGENT)).toBeNull();
+
+	const [sandbox] = [...fake.sandboxes.values()];
+	if (sandbox) sandbox.tags = {};
+	await provider.stop(AGENT);
+	expect(fake.log.filter((line) => line.startsWith("stop"))).toEqual([]);
+});
+
+test("a running sandbox whose runner does not answer is replaced, as is one that was aborted", async () => {
+	const fake = fakeApi();
+	await wake(boxes(fake));
+	const made = () =>
+		fake.log.filter((line) => line.startsWith("create")).length;
+	await wake(boxes(fake, { healthy: async () => made() > 1 }), "box_2");
+	const [sandbox] = [...fake.sandboxes.values()];
+	if (sandbox) sandbox.status = "aborted";
+	await wake(boxes(fake), "box_3");
+
+	expect(fake.log.filter((line) => !line.startsWith("write"))).toEqual([
+		`create dev-box-${AGENT}`,
+		`stop dev-box-${AGENT}`,
+		`delete dev-box-${AGENT}`,
+		`create dev-box-${AGENT}`,
+		`delete dev-box-${AGENT}`,
+		`create dev-box-${AGENT}`,
+	]);
+});
+
+test("a box that never ends is not deleted", async () => {
+	const fake = fakeApi();
+	let clock = 0;
+	const provider = boxes(fake, {
+		now: () => clock,
+		sleep: async (ms) => {
+			clock += ms;
+		},
+	});
+	await wake(provider);
+	const [sandbox] = [...fake.sandboxes.values()];
+	if (sandbox) sandbox.stop = async () => {};
+
+	await expect(provider.destroy(AGENT)).rejects.toThrow("did not stop");
+	expect(fake.log.filter((line) => line.startsWith("delete"))).toEqual([]);
+});
+
+test("a stopped Dev's folder is read from a sandbox with no network, which then stops", async () => {
+	const fake = fakeApi();
+	const provider = boxes(fake);
+
+	expect(await provider.readFiles(AGENT, ["notes.md"], 100)).toEqual({
+		"notes.md": "hi",
+	});
+	const [sandbox] = [...fake.sandboxes.values()];
+	expect(sandbox?.made).toMatchObject({ networkPolicy: "deny-all" });
+	expect(sandbox?.made.boxId).toBeUndefined();
+	expect(fake.commands[0]?.env).toEqual({
+		[BOX_SCRIPT_INPUT_ENV]: '{"paths":["notes.md"],"maxBytes":100}',
+	});
+	expect(fake.log).toEqual([
+		`create dev-box-${AGENT}`,
+		`stop dev-box-${AGENT}`,
+	]);
+});
+
+test("outside production the names are apart, and a deleted Dev loses its sandbox and Drive", async () => {
+	const fake = fakeApi();
+	const provider = boxes(fake, { namespace: "preview" });
+	await wake(provider);
+	await provider.destroy(AGENT);
+
+	expect(fake.log.filter((line) => !line.startsWith("write"))).toEqual([
+		`create dev-preview-box-${AGENT}`,
+		`stop dev-preview-box-${AGENT}`,
+		`delete dev-preview-box-${AGENT}`,
+		`delete drive dev-preview-agent-${AGENT}`,
+	]);
+	expect(DEV_BOX_NAME_PATTERN.test(`dev-preview-box-${AGENT}`)).toBe(true);
+});

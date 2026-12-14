@@ -1,0 +1,1 @@
+ALTER TYPE "public"."automation_run_error_code" ADD VALUE 'host_timeout';

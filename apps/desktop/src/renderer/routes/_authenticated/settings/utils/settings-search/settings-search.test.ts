@@ -168,3 +168,37 @@ describe("settings search - visibility", () => {
 		).toBe(1);
 	});
 });
+
+describe("settings search - GitHub CLI", () => {
+	it.each([
+		"github",
+		"gh",
+		"github cli",
+	])('"%s" finds the GitHub CLI row in Git & Worktrees', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.GIT_GITHUB_CLI,
+		);
+		expect(
+			getVisibleItemsForSection({ section: "git", searchQuery: query }),
+		).toContain(SETTING_ITEM_ID.GIT_GITHUB_CLI);
+	});
+});
+
+describe("settings search - coding agent install", () => {
+	it.each([
+		"claude",
+		"codex",
+		"install claude",
+		"sign in",
+	])('"%s" finds the agent install rows in Agents', (query) => {
+		expect(getIds(searchSettings(query))).toContain(
+			SETTING_ITEM_ID.AGENTS_INSTALL,
+		);
+		expect(
+			getVisibleItemsForSection({
+				section: "agents",
+				searchQuery: query,
+			}),
+		).toContain(SETTING_ITEM_ID.AGENTS_INSTALL);
+	});
+});

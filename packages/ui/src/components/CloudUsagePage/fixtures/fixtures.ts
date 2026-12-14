@@ -1,18 +1,26 @@
 import { type MachineSize, machineSpec } from "@superset/shared/billing";
+import { cloudWorkspaceBootEndReasonValues } from "@superset/shared/cloud-workspace-status";
 import type {
 	CloudBoot,
 	CloudPages,
 	CloudPeriod,
 	CloudPeriods,
 	CloudQuery,
+	CloudRange,
 	CloudUsage,
 	CloudUsageRow,
 	PersonRef,
 	WorkspaceRef,
 } from "../types";
-import { billingDate, billingDays } from "../utils/billingDay";
+import {
+	addDays,
+	billingDate,
+	billingDayStart,
+	billingDays,
+} from "../utils/billingDay";
 import { type Priced, priced } from "../utils/priced";
 import { usageRange } from "../utils/usageRange";
+import { ROWS_PER_PAGE } from "../utils/workspacesFilters";
 
 /**
  * Story data in the router's output shapes, for states the router can return. Each allowance
@@ -116,7 +124,7 @@ const STATUSES: WorkspaceRef["status"][] = [
 ];
 /** A boot's usual length before it sleeps. */
 const BOOT_HOURS = 3;
-/** One page of the boots table. */
+/** The most boots one workspace has, so its table has a second page. */
 const MAX_BOOTS = 25;
 const STOP_REASONS = ["idle", "user", "restarted", "idle"] as const;
 
@@ -643,6 +651,25 @@ const STATES = {
 		},
 		unavailable: [],
 	},
+	unlimited: {
+		eventsGbHours: 15200,
+		allowance: {
+			includedGbHours: null,
+			usedGbHours: 15200,
+			overageGbHours: 0,
+			prepaidRemainingGbHours: 0,
+			usedUsd: 912,
+			includedUsd: null,
+			overageUsd: 0,
+			seats: 14,
+			bought: null,
+			freeCredits: null,
+			extraUsageLimit: null,
+			limitReached: false,
+			resetsAt: PERIOD_END,
+		},
+		unavailable: [],
+	},
 } satisfies Record<
 	string,
 	{
@@ -767,6 +794,34 @@ export function noPeriodsArgs() {
 	};
 }
 
+function withoutPrices<T>(value: T): T {
+	if (Array.isArray(value)) return value.map(withoutPrices) as T;
+	if (value === null || typeof value !== "object" || value instanceof Date)
+		return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([key, item]) => [
+			key,
+			key === "usd" || key.endsWith("Usd") || key.endsWith("PerGbHour")
+				? null
+				: withoutPrices(item),
+		]),
+	) as T;
+}
+
+/** The overview with no rate, as the router returns it for a billing fault. */
+export function unpricedArgs() {
+	const { periods, period, byDay, byPerson, workspaces } =
+		overviewArgs("northwind");
+	const list = withoutPrices(periods.data as CloudPeriods);
+	return {
+		periods: query(list),
+		period: list.items[periods.data?.items.indexOf(period as never) ?? 0],
+		byDay: query(withoutPrices(byDay.data as CloudUsage)),
+		byPerson: query(withoutPrices(byPerson.data as CloudUsage)),
+		workspaces: query(withoutPrices(workspaces.data as CloudUsage)),
+	};
+}
+
 /** The allowance card's arguments in a billing state. */
 export function cardArgs(state: BillingState, back = 0) {
 	const args = overviewArgs(state, { back });
@@ -777,7 +832,7 @@ export function cardArgs(state: BillingState, back = 0) {
 		ratePerGbHour: RATE,
 		allowance,
 		unavailable: args.period?.unavailable ?? [],
-		isPeriod: true,
+		span: "period" as const,
 		seats: allowance?.seats ?? null,
 	};
 }
@@ -800,6 +855,60 @@ export function tinyUsageCardArgs() {
 	};
 }
 
+/** The northwind allowance ($420 included, $120 free credits, both used up) with `over` past it. */
+function northwindOverArgs(
+	eventsGbHours: number,
+	over: Pick<
+		NonNullable<CloudPeriod["allowance"]>,
+		| "usedGbHours"
+		| "usedUsd"
+		| "overageGbHours"
+		| "overageUsd"
+		| "extraUsageLimit"
+		| "limitReached"
+	>,
+) {
+	const allowance = priced({ ...STATES.northwind.allowance, ...over });
+	return {
+		metered: { gbHours: eventsGbHours, usd: eventsGbHours * RATE },
+		ratePerGbHour: RATE,
+		allowance,
+		unavailable: [],
+		span: "period" as const,
+		seats: allowance?.seats ?? null,
+	};
+}
+
+/** $18 over the $540 allowance. */
+export const smallOverageCardArgs = northwindOverArgs(9300, {
+	usedGbHours: 7300,
+	usedUsd: 438,
+	overageGbHours: 300,
+	overageUsd: 18,
+	extraUsageLimit: { gbHours: 27000, usd: 1620 },
+	limitReached: false,
+});
+
+/** $1,800 over the $540 allowance. */
+export const largeOverageCardArgs = northwindOverArgs(39000, {
+	usedGbHours: 37000,
+	usedUsd: 2220,
+	overageGbHours: 30000,
+	overageUsd: 1800,
+	extraUsageLimit: { gbHours: 54000, usd: 3240 },
+	limitReached: false,
+});
+
+/** $1,620 over the $540 allowance, where billing stopped it. */
+export const stoppedOverageCardArgs = northwindOverArgs(36000, {
+	usedGbHours: 34000,
+	usedUsd: 2040,
+	overageGbHours: 27000,
+	overageUsd: 1620,
+	extraUsageLimit: { gbHours: 27000, usd: 1620 },
+	limitReached: true,
+});
+
 export function lastThirtyDaysCardArgs() {
 	const { total } = noPeriodsArgs().byDay.data as Usage;
 	return {
@@ -807,7 +916,7 @@ export function lastThirtyDaysCardArgs() {
 		ratePerGbHour: RATE,
 		allowance: null,
 		unavailable: [],
-		isPeriod: false,
+		span: "lastDays" as const,
 		seats: null,
 	};
 }
@@ -817,11 +926,15 @@ const LONG_NOW = fleetIn("northwind", 0, LONG_SEEDS);
 export const workspacesPeriods = periodList("northwind");
 
 /** The Workspaces page's cursor pages, `perPage` at a time. */
-export function workspacePages(rows: Row[] = NOW.rows, perPage = 15): Usage[] {
+export function workspacePages(
+	rows: Row[] = NOW.rows,
+	perPage = 15,
+	range: Range = CURRENT,
+): Usage[] {
 	const pages: Usage[] = [];
 	for (let start = 0; start === 0 || start < rows.length; start += perPage) {
 		pages.push({
-			...usage(rows.slice(start, start + perPage), rows, CURRENT, rows.length),
+			...usage(rows.slice(start, start + perPage), rows, range, rows.length),
 			nextCursor:
 				start + perPage < rows.length ? `cursor-${start + perPage}` : null,
 		});
@@ -832,8 +945,27 @@ export function workspacePages(rows: Row[] = NOW.rows, perPage = 15): Usage[] {
 const hasStatus = (status: WorkspaceRef["status"]) => (row: Row) =>
 	workspaceRef(row)?.status === status;
 
+/** The statuses that read differently from asleep and awake, the usage limit included. */
+const EXCEPTIONS: Pick<WorkspaceRef, "status" | "lastBoot">[] = [
+	{ status: "provisioning", lastBoot: null },
+	{ status: "failed", lastBoot: null },
+	{
+		status: "asleep",
+		lastBoot: { endReason: "usage_limit", stoppedAt: STORY_NOW },
+	},
+	{ status: "awake", lastBoot: null },
+	{ status: "archived", lastBoot: null },
+];
+
 export const rowsFixtures = {
 	all: NOW.rows,
+	exceptions: EXCEPTIONS.map((status, i) => {
+		const row = NOW.rows[i] as Row;
+		return {
+			...row,
+			ref: { ...(workspaceRef(row) as WorkspaceRef), ...status },
+		};
+	}),
 	member: NOW.rows.filter(isMember),
 	long: LONG_NOW.rows,
 	asleepByName: NOW.rows
@@ -852,16 +984,43 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 		which === "long" ? (item) => item.key === "ws-1" : hasStatus(which),
 	) as Row;
 	const one = query(usage([row], [row], CURRENT));
+	const boots = source.boots.filter((boot) => boot.workspace?.id === row.key);
+	const rows = ROWS_PER_PAGE[0];
 	return {
-		workspaceId: row.key ?? "",
 		periods: query(workspacesPeriods),
 		period: workspacesPeriods.items[0],
+		workspaceId: row.key ?? "",
 		workspace: one,
 		allTime: one,
+		boots: pagesQuery(
+			Array.from({ length: Math.ceil(boots.length / rows) }, (_, i) => ({
+				range: CURRENT,
+				items: boots.slice(i * rows, (i + 1) * rows),
+				nextCursor: null,
+			})),
+		),
+	};
+}
+
+/** The asleep workspace with one boot for each way a boot can end, running and not recorded included. */
+export function everyBootEndArgs() {
+	const args = workspaceArgs("asleep");
+	const boots = args.boots.data?.pages[0]?.items ?? [];
+	const ends = [null, ...cloudWorkspaceBootEndReasonValues];
+	return {
+		...args,
 		boots: pagesQuery([
 			{
 				range: CURRENT,
-				items: source.boots.filter((boot) => boot.workspace?.id === row.key),
+				items: ends.map((endReason, i) => {
+					const boot = boots[i % boots.length] as Boot;
+					return {
+						...boot,
+						id: `${boot.id}-end-${i}`,
+						endReason,
+						stoppedAt: endReason === null ? null : boot.stoppedAt,
+					};
+				}),
 				nextCursor: null,
 			},
 		]),
@@ -869,3 +1028,56 @@ export function workspaceArgs(which: WorkspaceRef["status"] | "long") {
 }
 
 export const emptyUsage = usage([], [], CURRENT);
+
+const rangeOf = (from: string, to: string): CloudRange => ({
+	kind: "range",
+	id: `${from}..${to}`,
+	start: billingDayStart(from),
+	end: billingDayStart(addDays(to, 1)),
+});
+
+/** Three billing days in the open period, as a custom range: its own usage and no allowance. */
+const RANGE = rangeOf("2026-11-10", "2026-11-12");
+const RANGE_DAYS: Range = { from: RANGE.start, to: RANGE.end };
+const IN_RANGE = fleet(NORTHWIND_SEEDS, 1500, RANGE_DAYS);
+
+const ONE_DAY = rangeOf("2026-11-11", "2026-11-11");
+const ONE_DAY_DAYS: Range = { from: ONE_DAY.start, to: ONE_DAY.end };
+
+/** The overview for one billing day. */
+export const oneDayArgs = {
+	periods: query(workspacesPeriods),
+	period: ONE_DAY,
+	...overviewQueries(fleet(NORTHWIND_SEEDS, 500, ONE_DAY_DAYS), ONE_DAY_DAYS),
+};
+const rangeRow = IN_RANGE.rows.find(hasStatus("asleep")) as Row;
+const rangeOne = query(usage([rangeRow], [rangeRow], RANGE_DAYS));
+
+/** Each page's arguments for the custom range. */
+export const rangeArgs = {
+	overview: {
+		periods: query(workspacesPeriods),
+		period: RANGE,
+		...overviewQueries(IN_RANGE, RANGE_DAYS),
+	},
+	workspaces: {
+		period: RANGE,
+		workspaces: pagesQuery(workspacePages(IN_RANGE.rows, 15, RANGE_DAYS)),
+		byPerson: query(byPerson(IN_RANGE, RANGE_DAYS)),
+	},
+	workspace: {
+		period: RANGE,
+		workspaceId: rangeRow.key ?? "",
+		workspace: rangeOne,
+		allTime: rangeOne,
+		boots: pagesQuery([
+			{
+				range: RANGE_DAYS,
+				items: IN_RANGE.boots.filter(
+					(boot) => boot.workspace?.id === rangeRow.key,
+				),
+				nextCursor: null,
+			},
+		]),
+	},
+};

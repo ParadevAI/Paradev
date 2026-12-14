@@ -1,12 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
+import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import * as Sentry from "@sentry/node";
 import {
 	readBootStamps,
 	recordBootStamp,
-	startSandboxBootPhaseLog,
+	startSandboxBoxLogForward,
 } from "./boot-stamps";
 
 describe("recordBootStamp", () => {
@@ -44,113 +43,154 @@ describe("recordBootStamp", () => {
 	});
 });
 
-describe("startSandboxBootPhaseLog", () => {
+describe("startSandboxBoxLogForward", () => {
 	let dir: string;
-	let path: string;
-	let info: ReturnType<typeof spyOn<typeof Sentry.logger, "info">>;
+	let calls: Array<[string, string, Record<string, unknown>]>;
 
 	beforeEach(() => {
-		dir = mkdtempSync(join(tmpdir(), "boot-phases-"));
-		path = join(dir, "boot.log");
-		info = spyOn(Sentry.logger, "info").mockImplementation(() => {});
+		dir = mkdtempSync(join(tmpdir(), "box-logs-"));
+		calls = [];
 	});
 
 	afterEach(() => {
-		info.mockRestore();
 		rmSync(dir, { recursive: true, force: true });
 	});
 
 	function start(): () => void {
 		let tick = () => {};
-		startSandboxBootPhaseLog({
-			path,
+		startSandboxBoxLogForward({
+			files: [
+				{ path: join(dir, "boot.log"), source: "boot" },
+				{ path: join(dir, "memguard.log"), source: "memguard" },
+				{ path: join(dir, "desktop.log"), source: "desktop" },
+			],
+			offsetsPath: join(dir, "offsets.json"),
 			every: (run) => {
 				tick = run;
 				return () => {};
 			},
+			send: (level, message, attributes = {}) =>
+				void calls.push([level, message, attributes]),
 		});
 		return tick;
 	}
 
-	const phases = () =>
-		info.mock.calls.map(([, attributes]) => {
-			const { "boot.phase": phase, "boot.ms": ms } = attributes as Record<
-				string,
-				unknown
-			>;
-			return [phase, ms];
-		});
-
-	it("logs each stamp once, as the phase and its times only", () => {
+	it("sends each line our scripts wrote once: a stamp as boot.phase, a memguard or desktop line as it is", () => {
 		appendFileSync(
-			path,
-			"1789000000000 boot.start pid=1 bundle=98926af3b551\n1789000000200 checkout.cloned /home/ubuntu/workspace/acme https://github.com/acme/private.git\n",
+			join(dir, "boot.log"),
+			["1789000050000 boot.start pid=2 bundle=bbbb", ""].join("\n"),
 		);
+		appendFileSync(
+			join(dir, "memguard.log"),
+			"1789000050300 memguard reap pid=7 bun rss=900MB adj=500 avail",
+		);
+		appendFileSync(join(dir, "desktop.log"), "1789000050400 desktop ready\n");
 		const tick = start();
 		tick();
 		tick();
-		appendFileSync(path, "1789000009000 checkout.end\n");
+		appendFileSync(join(dir, "memguard.log"), "able=10MB\n");
 		tick();
-		expect(info.mock.calls.map(([, attributes]) => attributes)).toEqual([
-			{
-				"log.source": "boot",
-				"box.event": true,
-				"boot.phase": "boot.start",
-				"boot.at": 1789000000000,
-				"boot.ms": 0,
-			},
-			{
-				"log.source": "boot",
-				"box.event": true,
-				"boot.phase": "checkout.cloned",
-				"boot.at": 1789000000200,
-				"boot.ms": 200,
-			},
-			{
-				"log.source": "boot",
-				"box.event": true,
-				"boot.phase": "checkout.end",
-				"boot.at": 1789000009000,
-				"boot.ms": 9000,
-			},
+		expect(calls).toEqual([
+			[
+				"info",
+				"boot.phase",
+				{
+					"log.source": "boot",
+					"boot.phase": "boot.start",
+					"boot.at": 1789000050000,
+					"boot.ms": 0,
+					"boot.detail": "pid=2 bundle=bbbb",
+				},
+			],
+			["info", "1789000050400 desktop ready", { "log.source": "desktop" }],
+			[
+				"info",
+				"1789000050300 memguard reap pid=7 bun rss=900MB adj=500 available=10MB",
+				{ "log.source": "memguard" },
+			],
 		]);
 	});
 
-	it("sends no step-output line that only looks like a stamp", () => {
+	it("keeps the output of the steps and other programs, and the checkout's repository, on the box", () => {
 		appendFileSync(
-			path,
+			join(dir, "boot.log"),
 			[
-				"1789000000000 boot.start pid=1",
-				"1789000000100 registry.npmjs.org GET 200",
-				`1789000000200 host.${"x".repeat(10_000)}`,
-				"1789000000300 rootfs.end",
+				"1789000050000 boot.start pid=2",
+				"setup step install-host at af6c2f761556, skipping",
+				"npm warn deprecated left-pad@1.3.0",
+				"1789000050100 left-pad.js token=abc built",
+				"1789000050200 checkout.cloned . https://github.com/acme/secret-repo.git",
+				"",
+			].join("\n"),
+		);
+		appendFileSync(
+			join(dir, "desktop.log"),
+			"[1234:ERROR:chrome] opened https://intranet.acme.test\n",
+		);
+		start()();
+		expect(
+			calls.map(([, message, attributes]) => [message, attributes]),
+		).toEqual([
+			[
+				"boot.phase",
+				{
+					"log.source": "boot",
+					"boot.phase": "boot.start",
+					"boot.at": 1789000050000,
+					"boot.ms": 0,
+					"boot.detail": "pid=2",
+				},
+			],
+			[
+				"boot.phase",
+				{
+					"log.source": "boot",
+					"boot.phase": "checkout.cloned",
+					"boot.at": 1789000050200,
+					"boot.ms": 200,
+				},
+			],
+		]);
+	});
+
+	it("sends a file's first lines when they are written after it starts", () => {
+		const tick = start();
+		tick();
+		appendFileSync(join(dir, "memguard.log"), "1789000000100 memguard start\n");
+		tick();
+		expect(calls.map(([, message]) => message)).toEqual([
+			"1789000000100 memguard start",
+		]);
+	});
+
+	it("does not send memguard's rank lines", () => {
+		appendFileSync(
+			join(dir, "memguard.log"),
+			[
+				"1789000000100 memguard rank pid=42 node -900->500",
+				"1789000000200 memguard pressure available=90MB floor=100MB nothing to reap",
 				"",
 			].join("\n"),
 		);
 		start()();
-		expect(phases()).toEqual([
-			["boot.start", 0],
-			["rootfs.end", 300],
+		expect(calls.map(([, message]) => message)).toEqual([
+			"1789000000200 memguard pressure available=90MB floor=100MB nothing to reap",
 		]);
 	});
 
-	it("a boot.start in step output does not send the boot's stamps again", () => {
-		appendFileSync(
-			path,
-			"1789000000000 boot.start pid=1\n1789000000100 rootfs.start\n",
-		);
-		const tick = start();
-		tick();
-		appendFileSync(
-			path,
-			"1789000000150 boot.start\n1789000000900 rootfs.end\n",
-		);
-		tick();
-		expect(phases().map(([phase]) => phase)).toEqual([
-			"boot.start",
-			"rootfs.start",
-			"boot.start",
-			"rootfs.end",
+	it("resumes where the previous host-service of this boot stopped, timing from the boot's first stamp", () => {
+		appendFileSync(join(dir, "boot.log"), "1789000000000 boot.start pid=1\n");
+		start()();
+		appendFileSync(join(dir, "boot.log"), "1789000000500 host.ready\n");
+		start()();
+		expect(
+			calls.map(([, , attributes]) => [
+				attributes["boot.phase"],
+				attributes["boot.ms"],
+			]),
+		).toEqual([
+			["boot.start", 0],
+			["host.ready", 500],
 		]);
 	});
 });

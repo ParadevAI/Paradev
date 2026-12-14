@@ -1,8 +1,8 @@
 import { type QueryKey, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useEffectEvent, useRef } from "react";
 import { getHostEventBus } from "renderer/lib/host-event-bus";
+import { refreshQuery } from "renderer/lib/refreshQuery";
 import { useWorkspaceHostUrl } from "../useWorkspaceHostUrl";
-import { refreshQuery } from "./utils/refreshQuery";
 
 export function useWorkspaceConnectionRefresh(
 	workspaceId: string,

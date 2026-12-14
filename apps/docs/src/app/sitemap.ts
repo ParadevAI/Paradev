@@ -5,12 +5,10 @@ import { source } from "@/lib/source";
 export default function sitemap(): MetadataRoute.Sitemap {
 	const baseUrl = COMPANY.DOCS_URL;
 
-	const pages = source.getPages();
-
-	return pages.map((page) => ({
+	return source.getPages().map((page) => ({
 		url: `${baseUrl}${page.url}`,
-		lastModified: new Date(),
+		...(page.data.lastModified && { lastModified: page.data.lastModified }),
 		changeFrequency: "weekly" as const,
-		priority: page.url === "/overview" ? 1.0 : 0.8,
+		priority: page.url === "/" || page.url === "/overview" ? 1.0 : 0.8,
 	}));
 }

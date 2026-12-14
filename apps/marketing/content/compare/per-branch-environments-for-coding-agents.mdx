@@ -1,0 +1,211 @@
+---
+title: "Per-Branch Environments for Coding Agents: Database and Docker"
+description: "Give each coding agent its own database and Docker services per branch with Compose projects, database branches, and Paradev setup scripts."
+date: 2026-12-07
+lastUpdated: 2026-12-07
+type: "tutorial"
+competitors:
+  - claude-code
+  - codex
+  - cursor
+  - github-copilot
+keywords:
+  - per branch environment coding agents
+  - coding agents database docker
+  - docker compose per git worktree
+  - database branch per worktree
+  - port offset per worktree
+  - neon branch per coding agent
+  - isolated environment parallel coding agents
+  - coding agent setup teardown script
+---
+
+To run coding agents that need a database and Docker services, give each branch three things of its own: a Git worktree, a Docker Compose project with its own ports, and a database or database branch. [Paradev](https://paradev.com) creates the worktree as a workspace and runs your `setup` commands when the workspace is created and your `teardown` commands when it is deleted, so the services start and stop with the branch. For a machine per branch, a Paradev cloud workspace runs in its own cloud sandbox with a separate clone.
+
+The same scripts work without Paradev. Claude Code, Codex in the ChatGPT desktop app, and Cursor each have a hook for worktree setup, and Copilot cloud agent runs each task in a fresh environment on GitHub.
+
+Paradev publishes this guide. Details about other tools come from their own docs as of December 2026.
+
+---
+
+## How do I run coding agents that need a database and Docker services, with a separate environment for each branch?
+
+Name the Compose project after the branch, move every published port by an offset, and point `DATABASE_URL` at a database that belongs to that branch. A worktree isolates files only. Two worktrees that run the same `compose.yaml` still fight over container names, host ports, and one shared database unless you change those three things.
+
+| What collides | Fix | Primary source |
+| --- | --- | --- |
+| Containers, networks, volumes | One Compose project name per worktree: `docker compose -p <name>` | [Docker: project name](https://docs.docker.com/compose/how-tos/project-name/) |
+| Host ports such as 5432 and 3000 | Read ports from variables with a default: `${PG_PORT:-5432}` | [Docker: interpolation](https://docs.docker.com/compose/how-tos/environment-variables/variable-interpolation/) |
+| Database rows and migrations | A database per Compose project, or a branch per worktree | [Neon: branching](https://neon.com/docs/introduction/branching) |
+| Start and stop | A setup script and a teardown script tied to the worktree | [Paradev: lifecycle scripts](https://docs.paradev.com/setup-teardown-scripts) |
+
+## How do I set this up in Paradev?
+
+Write one setup script and one teardown script, commit them under `.paradev/`, and point `.paradev/config.json` at them. Paradev runs setup in a terminal when a workspace is created and teardown when it is deleted.
+
+1. Make the Compose file read its host ports from variables. Compose takes values from the shell environment first, then from an `.env` file in the project directory.
+
+   ```yaml
+   services:
+     db:
+       image: postgres:17
+       environment:
+         POSTGRES_PASSWORD: postgres
+       ports:
+         - "127.0.0.1:${PG_PORT:-5432}:5432"
+   ```
+
+   The `127.0.0.1` prefix keeps the database off other network interfaces.
+
+2. Add `.paradev/setup.sh`. Paradev sets `SUPERSET_WORKSPACE_NAME` to the workspace name, with a `PARADEV_WORKSPACE_NAME` copy. Compose project names may contain only lowercase letters, digits, dashes, and underscores, so the script cleans the name first.
+
+   ```bash
+   #!/usr/bin/env bash
+   set -euo pipefail
+
+   NAME=$(printf '%s' "$SUPERSET_WORKSPACE_NAME" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9' '-')
+   OFFSET=$(( $(printf '%s' "$NAME" | cksum | cut -d' ' -f1) % 500 ))
+   PG_PORT=$(( 15000 + OFFSET ))
+   APP_PORT=$(( 13000 + OFFSET ))
+
+   printf 'PG_PORT=%s\n' "$PG_PORT" > .env
+   printf 'PORT=%s\n' "$APP_PORT" >> .env
+   printf 'DATABASE_URL=postgres://postgres:postgres@localhost:%s/postgres\n' "$PG_PORT" >> .env
+
+   docker compose -p "ws-$NAME" up -d --wait
+   bun install
+   bun run db:migrate
+   ```
+
+3. Add `.paradev/teardown.sh` with the same name rule:
+
+   ```bash
+   #!/usr/bin/env bash
+   set -euo pipefail
+
+   NAME=$(printf '%s' "$SUPERSET_WORKSPACE_NAME" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9' '-')
+   docker compose -p "ws-$NAME" down -v
+   ```
+
+4. Wire both into `.paradev/config.json`, and put the dev server in `run`:
+
+   ```json
+   {
+     "setup": ["./.paradev/setup.sh"],
+     "teardown": ["./.paradev/teardown.sh"],
+     "run": ["bun run dev"]
+   }
+   ```
+
+   Make both scripts executable with `chmod +x .paradev/setup.sh .paradev/teardown.sh` before you commit them. `bun run` loads `.env`, so a dev server that reads `PORT` starts on the workspace's own port.
+
+5. Create a workspace per task with **⌘N**, or from the CLI:
+
+   ```bash
+   paradev workspaces create --local --project <project-id> --name orders-index \
+     --branch feat/orders-index --agent claude --prompt "Add an index for the orders lookup and a migration."
+   ```
+
+The hash-based offset is short, but two names can land on the same number. The Paradev [ports docs](https://docs.paradev.com/ports) describe the stricter version: reserve a range in a shared file such as `~/.paradev/port-allocations.json` in the setup script and release it in teardown. Paradev does not assign per-workspace port ranges itself. It discovers listening ports from the processes in each workspace and groups them by workspace, and a `ports.json` file in `.paradev/` adds labels such as "PostgreSQL".
+
+Three behaviors from the docs matter here:
+
+- **Agent start.** An agent launched at workspace creation starts in parallel with setup. Turn on **Settings → Experimental → Wait for workspace setup before starting agents** so it does not run migrations against a database that is still starting.
+- **Failed teardown.** If teardown fails, an error toast offers **Delete Anyway** and **View Logs**. A delete through the CLI, SDK, or MCP reports the failure in `warnings` and does not block.
+- **Local overrides.** A gitignored `config.local.json` next to `config.json` can add `before` and `after` steps without changing the team's script.
+
+Paradev (formerly Superset) runs the agent in the same workspace, so the agent sees the `.env` file the setup script wrote.
+
+## How do I use a database branch in place of a container?
+
+Create the branch in setup, write its connection string to `.env`, and delete it in teardown. Per [Neon's docs](https://neon.com/docs/introduction/branching), a branch is "a copy-on-write clone of your data", so each agent gets real schema and rows without a dump and restore.
+
+```bash
+neon branches create --name "ws-$NAME"
+printf 'DATABASE_URL=%s\n' "$(neon connection-string "ws-$NAME")" >> .env
+```
+
+And in teardown:
+
+```bash
+neon branches delete "ws-$NAME"
+```
+
+The [Neon CLI](https://neon.com/docs/reference/cli-branches) reads the project from `--project-id`, a `.neon` file, or `NEON_PROJECT_ID`. A new worktree has no gitignored files, so export `NEON_PROJECT_ID` or pass the flag.
+
+## How do I do the same without Paradev?
+
+Run the worktree, the Compose project, and the cleanup by hand, or put them in your agent tool's setup hook. The commands below are copy-safe. `HEAD` bases the branch on your current commit, so substitute your base branch if you need another.
+
+```bash
+MAIN=$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)
+git worktree add -b feat/orders-index "$MAIN/../orders-index" HEAD
+cd "$MAIN/../orders-index"
+printf 'PG_PORT=15432\nDATABASE_URL=postgres://postgres:postgres@localhost:15432/postgres\n' > .env
+docker compose -p orders-index up -d --wait
+```
+
+When the branch is merged, run this from the worktree:
+
+```bash
+docker compose -p orders-index down -v
+cd "$(git worktree list --porcelain | head -1 | cut -d' ' -f2-)"
+git worktree remove ../orders-index
+```
+
+| Tool | Setup hook for a new worktree or task | Teardown |
+| --- | --- | --- |
+| Paradev | `setup` in `.paradev/config.json` | `teardown` in the same file |
+| Claude Code | None built in for dependencies: "ask Claude to install dependencies, or run your project's setup yourself". `.worktreeinclude` copies gitignored files | A `WorktreeRemove` hook, when you use a `WorktreeCreate` hook |
+| Codex in the ChatGPT desktop app | A local environment setup script that runs when Codex creates a worktree | See OpenAI's docs |
+| Cursor | `setup-worktree` commands in `.cursor/worktrees.json` | See the vendor's docs |
+| Copilot cloud agent | `.github/workflows/copilot-setup-steps.yml`, in an ephemeral environment on GitHub Actions | The environment is ephemeral |
+
+Sources: [Claude Code worktrees](https://code.claude.com/docs/en/worktrees), [Codex local environments](https://learn.chatgpt.com/docs/environments/local-environment), [Cursor worktrees](https://cursor.com/docs/configuration/worktrees), and [GitHub's environment docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/customize-the-agent-environment).
+
+## When should each branch get its own machine?
+
+Move to a machine per branch when the stacks no longer fit on your laptop, or when agents should keep running with the lid closed. Paradev has two routes.
+
+**Cloud workspaces.** Each one runs in a cloud sandbox with a separate clone at `/workspace`, started from an **environment**: the repositories to clone, the variables to set, and the region. The primary repository's Paradev config sets the workspace's setup scripts. Per the [cloud workspace docs](https://docs.paradev.com/cloud-workspaces):
+
+- Cloud workspaces come with the Team and Ultra plans.
+- Sizes are Small (2 vCPU, 4 GB), Medium (4 vCPU, 8 GB, the default), and Large (8 vCPU, 16 GB). X-Large and 2X-Large are on request. Every size has a 64 GB disk.
+- The docs suggest Medium for one dev stack and Large for two or more dev stacks or browser tests.
+- **Save as environment** takes a snapshot of a workspace you set up, so new workspaces start from it and skip the install.
+- Paradev forwards no port from a cloud workspace until you click **Forward**.
+
+```bash
+paradev workspaces create --machine-size large \
+  --agent claude --prompt "Fix the login redirect"
+```
+
+**Your own server.** [Bring your own cloud](https://docs.paradev.com/bring-your-own-cloud) runs the Paradev host on a Linux server in your cloud account. It needs a paid plan. You pick the server in the device picker when you start a workspace, and the desktop app forwards the ports its dev servers open.
+
+For the layers below this one, see [how to isolate parallel coding agents](/compare/isolate-parallel-coding-agents) and [Git worktrees for AI agents](/compare/git-worktrees-for-ai-agents).
+
+## Frequently Asked Questions
+
+### Does a Git worktree isolate my database?
+
+No. A worktree gives each branch its own files. Containers, ports, and databases live outside the repository, so two worktrees share them until you give each one a Compose project name, its own ports, and its own database.
+
+### What does `docker compose -p` change?
+
+It sets the project name, which Compose uses "to isolate environments from each other". The `-p` flag takes precedence over `COMPOSE_PROJECT_NAME`, the `name:` attribute in the Compose file, and the directory name.
+
+### Does Paradev assign ports to each workspace?
+
+No. Paradev discovers the ports that processes in each workspace listen on and shows them by workspace. For fixed ranges, the docs suggest a shared allocation file written by your setup script and released by teardown.
+
+### What happens to the containers when I delete a workspace?
+
+The `teardown` commands run. With `docker compose -p <name> down -v` in teardown, Compose removes the project's containers and networks, plus the named volumes declared in the Compose file. If teardown fails in the app, you can read the logs or choose **Delete Anyway**. **Delete Anyway** skips the failed teardown, so run `docker compose -p <name> down -v` yourself to remove the containers and volumes.
+
+### Can each agent run on a separate machine?
+
+Yes. A Paradev cloud workspace runs in its own sandbox, on the Team and Ultra plans. Copilot cloud agent also runs each task in an ephemeral environment on GitHub Actions.
+
+### How do I keep migrations from two agents apart?
+
+Give each branch its own database or database branch, so a migration in one workspace never changes the schema another agent reads. Merge order still matters: two branches that both add a migration can conflict when they land.

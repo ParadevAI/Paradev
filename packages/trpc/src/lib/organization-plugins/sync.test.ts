@@ -369,6 +369,37 @@ describe("syncOrganizationPluginSource", () => {
 		expect(removalParams[0]).toContain("tools");
 	});
 
+	test("a plugin whose directory left the repository is marked as gone, though its entry stays", async () => {
+		await syncOrganizationPluginSource(
+			SOURCE.id,
+			{},
+			repo("sha-1", {
+				".agent-marketplace.json": marketplace("tools", "notes"),
+				...plugin("tools", "1.0.0"),
+				...plugin("notes", "1.0.0"),
+			}),
+		);
+		removalParams = [];
+
+		const result = await syncOrganizationPluginSource(
+			SOURCE.id,
+			{},
+			repo("sha-2", {
+				".agent-marketplace.json": marketplace("tools", "notes"),
+				...plugin("tools", "1.0.0"),
+			}),
+		);
+
+		expect(result?.synced).toEqual([]);
+		expect(result?.problems).toEqual([
+			{
+				name: "notes",
+				reason: "its directory plugins/notes is not in the repository",
+			},
+		]);
+		expect(removalParams[0]).toEqual([SOURCE.id, "tools"]);
+	});
+
 	test("members' apps hear about a new version, not about an unchanged sync", async () => {
 		const files = {
 			".agent-marketplace.json": marketplace("tools"),

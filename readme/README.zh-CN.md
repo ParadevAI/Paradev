@@ -428,7 +428,7 @@ CLI 随桌面应用一起提供,也可以独立安装:
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 iOS 应用即将推出,让你可以在手机上查看你的智能体。

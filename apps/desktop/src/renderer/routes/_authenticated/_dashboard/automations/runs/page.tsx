@@ -3,6 +3,7 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
 import { errorMessage } from "@superset/i18n/errors";
 import { COMPANY } from "@superset/shared/constants";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import { Checkbox } from "@superset/ui/checkbox";
 import {
@@ -308,7 +309,8 @@ function AutomationRunsPage() {
 										)
 									}
 								>
-									<LuRotateCw
+									<SpinningIcon
+										icon={LuRotateCw}
 										className={cn(
 											"size-3.5",
 											runAgainMutation.isPending && "animate-spin",

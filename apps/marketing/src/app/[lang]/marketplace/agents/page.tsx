@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 		description: i18n._(
 			msg({
 				message:
-					"The future home for reusable Paradev agent configs, prompts, and setup guides.",
+					"Reusable agent configs, prompts, and setup guides for Paradev will be listed here. Have one your team relies on? Submit an agent idea.",
 			}),
 		),
 		alternates: localizedAlternates(lang, "/marketplace/agents"),

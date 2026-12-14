@@ -161,41 +161,43 @@ export function FilesSettings({ visibleItems }: FilesSettingsProps) {
 					</section>
 				)}
 				{(showSidebar || showFile) && (
-					<section className="space-y-6">
+					<section className="space-y-3">
 						<h3 className="text-sm font-medium text-muted-foreground">
 							<Trans>Opening files</Trans>
 						</h3>
-						{showSidebar && (
-							<LinkTierMapper
-								title={t({
-									message: "Sidebar file rows",
-								})}
-								description={t({
-									message:
-										"Applies to the file tree, changes list, and diff header.",
-								})}
-								value={preferences.sidebarFileLinks}
-								onChange={handleSidebarChange}
-								idPrefix="links-sidebar-file"
-								surface="file"
-							/>
-						)}
-						{showFile && (
-							<LinkTierMapper
-								title={t({
-									message: "File links",
-								})}
-								description={t({
-									message:
-										"Applies to file paths in terminals, chat messages and tool calls, and task markdown.",
-								})}
-								value={preferences.fileLinks}
-								onChange={handleFileChange}
-								idPrefix="links-file"
-								surface="file"
-								plainDefault={FILE_LINK_PLAIN_DEFAULT}
-							/>
-						)}
+						<div className="space-y-6">
+							{showSidebar && (
+								<LinkTierMapper
+									title={t({
+										message: "Sidebar file rows",
+									})}
+									description={t({
+										message:
+											"Applies to the file tree, changes list, and diff header.",
+									})}
+									value={preferences.sidebarFileLinks}
+									onChange={handleSidebarChange}
+									idPrefix="links-sidebar-file"
+									surface="file"
+								/>
+							)}
+							{showFile && (
+								<LinkTierMapper
+									title={t({
+										message: "File links",
+									})}
+									description={t({
+										message:
+											"Applies to file paths in terminals, chat messages and tool calls, and task markdown.",
+									})}
+									value={preferences.fileLinks}
+									onChange={handleFileChange}
+									idPrefix="links-file"
+									surface="file"
+									plainDefault={FILE_LINK_PLAIN_DEFAULT}
+								/>
+							)}
+						</div>
 					</section>
 				)}
 				{showFolder && (

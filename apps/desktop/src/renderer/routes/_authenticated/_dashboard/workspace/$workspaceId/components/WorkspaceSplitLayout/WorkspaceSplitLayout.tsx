@@ -1,4 +1,5 @@
 import {
+	type CSSProperties,
 	type MutableRefObject,
 	type ReactNode,
 	type SyntheticEvent,
@@ -10,6 +11,7 @@ import {
 } from "react";
 import {
 	SidebarSlide,
+	type SidebarSlideHold,
 	type SidebarSlideMode,
 } from "renderer/routes/_authenticated/_dashboard/components/SidebarSlide";
 import { ResizablePanel } from "renderer/screens/main/components/ResizablePanel";
@@ -34,7 +36,7 @@ interface WorkspaceSplitLayoutProps {
 	defaultWidth: (containerWidth: number) => number;
 	onWidthChange: (width: number) => void;
 	onResizingChange: (isResizing: boolean) => void;
-	onLayoutFrame?: () => void;
+	hold?: SidebarSlideHold;
 	keepMounted: boolean;
 	durationMs?: number;
 	sidePanelClassName?: string;
@@ -52,7 +54,7 @@ export function WorkspaceSplitLayout({
 	defaultWidth,
 	onWidthChange,
 	onResizingChange,
-	onLayoutFrame,
+	hold,
 	keepMounted,
 	durationMs,
 	sidePanelClassName,
@@ -102,7 +104,9 @@ export function WorkspaceSplitLayout({
 	return (
 		<div
 			ref={containerRef}
+			data-slide-row=""
 			className="relative flex min-h-0 min-w-0 flex-1 overflow-hidden"
+			style={{ "--slide-width": `${clamped.width}px` } as CSSProperties}
 			onPointerDownCapture={trackActiveArea}
 			onFocusCapture={trackActiveArea}
 		>
@@ -115,7 +119,7 @@ export function WorkspaceSplitLayout({
 			<SidebarSlide
 				mode={mode}
 				width={clamped.width}
-				onLayoutFrame={onLayoutFrame}
+				hold={hold}
 				keepMounted={keepMounted}
 				durationMs={durationMs}
 			>

@@ -4,7 +4,8 @@
 # subcommand is idempotent and cheap when nothing changed: files and assets
 # are compared by hash sidecar, steps by version marker.
 #
-#   setup apply-rootfs               copy every tools.tsv row whose <dest>.hash differs
+#   setup apply-rootfs               copy every tools.tsv row whose <dest>.hash differs;
+#                                    exits 1 when a copy fails
 #   setup sync-assets                fetch every assets.tsv row whose <dest>.hash differs,
 #                                    except an archive its step already consumed
 #   setup run-steps [before-host|after-host]
@@ -13,6 +14,7 @@
 #                                    a step re-fetches the archives it consumes, then discards them;
 #                                    before-host runs only the rows marked `host`, after-host the rest
 #   setup run-step <name>            one step, no sentinel (build time, or by hand)
+#   setup seed-home                  copy each home-seed file once per home, where it has none
 #   setup status                     one line per step: name, version, marker, last outcome
 set -uo pipefail
 
@@ -32,7 +34,7 @@ read_trimmed() { [ -f "$1" ] && tr -d '\n\r' < "$1"; }
 
 # --- files shipped inside the bundle -------------------------------------
 apply_rootfs() {
-	local installed=0 skipped=0
+	local installed=0 skipped=0 failed=0
 	while IFS=$'\t' read -r mode hash src_b64 dest_b64; do
 		[ -n "$mode" ] || continue
 		local src dest
@@ -42,11 +44,14 @@ apply_rootfs() {
 			skipped=$((skipped + 1))
 			continue
 		fi
-		install -D -m "$mode" "$src" "$dest"
-		printf '%s' "$hash" > "${dest}.hash"
-		installed=$((installed + 1))
+		if install -D -m "$mode" "$src" "$dest" && printf '%s' "$hash" > "${dest}.hash"; then
+			installed=$((installed + 1))
+		else
+			failed=$((failed + 1))
+		fi
 	done < "${BUNDLE_DIR}/tools.tsv"
-	log "apply-rootfs installed=${installed} skipped=${skipped}"
+	log "apply-rootfs installed=${installed} skipped=${skipped} failed=${failed}"
+	[ "$failed" -eq 0 ]
 }
 
 # A staged archive the manifest no longer names is an earlier build's; it
@@ -97,8 +102,8 @@ url="${SUPERSET_ASSET_BASE_URL}/${hash}${suffix}"
 out="$(mktemp "${SUPERSET_ASSET_TMP}/asset-XXXXXX")"
 # A content-addressed URL never changes, so a 404 is a not-yet-published asset or an edge
 # that cached one before the upload landed; the retry after the plain fetch goes around it.
-curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors -o "$out" "$url" \
-  || curl -fsSL --retry 2 --retry-delay 2 --retry-all-errors -o "$out" "${url}?fresh=$(date +%s)"
+curl -fsSL --connect-timeout 10 --max-time 300 --retry 5 --retry-delay 2 --retry-all-errors -o "$out" "$url" \
+  || curl -fsSL --connect-timeout 10 --max-time 300 --retry 2 --retry-delay 2 --retry-all-errors -o "$out" "${url}?fresh=$(date +%s)"
 got="$(sha256sum "$out" | cut -d" " -f1)"
 if [ "$got" != "$hash" ]; then echo "asset ${dest}: expected ${hash}, got ${got}" >&2; exit 1; fi
 install -D -m "$mode" "$out" "${dest}.partial"
@@ -261,11 +266,31 @@ status() {
 	done < "${BUNDLE_DIR}/steps.tsv"
 }
 
+# --- the home: a few files it starts with, never one the person has -------
+seed_home() {
+	local rel dest seeded="${SUPERSET_STATE_DIR}/home-seeded"
+	# An earlier bundle installed .claude.json through apply-rootfs.
+	rm -f "${SUPERSET_USER_HOME}/.claude.json.hash"
+	install -d -m 0755 "$SUPERSET_STATE_DIR" && touch "$seeded" || return 1
+	# Once per home: a seed file the person deletes stays deleted.
+	while IFS= read -r -d '' rel; do
+		rel="${rel#./}"
+		grep -qxF "$rel" "$seeded" && continue
+		dest="${SUPERSET_USER_HOME}/${rel}"
+		if ! { [ -e "$dest" ] || [ -L "$dest" ]; }; then
+			runuser -u "$SUPERSET_USER" -- install -D -m 0644 "${SUPERSET_HOME_SEED_DIR}/${rel}" "$dest" || continue
+			log "seeded ${dest}"
+		fi
+		printf '%s\n' "$rel" >> "$seeded"
+	done < <(cd "$SUPERSET_HOME_SEED_DIR" && find . -type f ! -name '*.hash' -print0)
+}
+
 case "${1:-}" in
 	apply-rootfs) apply_rootfs ;;
 	sync-assets) sync_assets ;;
 	run-steps) run_steps "${2:-}" ;;
 	run-step) run_step "${2:?step name}" ;;
+	seed-home) seed_home ;;
 	status) status ;;
-	*) echo "usage: setup apply-rootfs | sync-assets | run-steps [before-host|after-host] | run-step <name> | status" >&2; exit 64 ;;
+	*) echo "usage: setup apply-rootfs | sync-assets | run-steps [before-host|after-host] | run-step <name> | seed-home | status" >&2; exit 64 ;;
 esac

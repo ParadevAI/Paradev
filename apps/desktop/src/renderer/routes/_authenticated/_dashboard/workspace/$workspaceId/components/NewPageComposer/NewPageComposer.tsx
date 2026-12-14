@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { toast } from "@superset/ui/sonner";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LuArrowUp, LuLoaderCircle } from "react-icons/lu";
@@ -143,7 +144,10 @@ export function NewPageComposer({
 					className="ml-auto grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-background transition-opacity hover:opacity-90 disabled:opacity-35"
 				>
 					{submitting ? (
-						<LuLoaderCircle className="size-3.5 animate-spin" />
+						<SpinningIcon
+							icon={LuLoaderCircle}
+							className="size-3.5 animate-spin"
+						/>
 					) : (
 						<LuArrowUp className="size-3.5" strokeWidth={2.5} />
 					)}

@@ -428,7 +428,7 @@ CLI는 데스크톱 앱에 번들로 포함되어 있으며, 단독으로 설치
 ```bash
 curl -fsSL https://paradev.com/cli/install.sh | sh
 # or
-brew install paradevai/tap/superset
+brew install paradevai/tap/paradev
 ```
 
 iOS 앱도 곧 출시됩니다. 휴대폰에서 에이전트를 확인할 수 있게 됩니다.

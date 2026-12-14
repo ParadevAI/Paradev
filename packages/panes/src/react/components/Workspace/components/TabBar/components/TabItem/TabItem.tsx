@@ -157,7 +157,7 @@ export function TabItem<TData>({
 					{isEditing ? (
 						<div className="flex h-full w-full shrink-0 items-center px-2">
 							<TabRenameInput
-								className="w-full min-w-0 rounded border border-border bg-background px-1 py-0.5 text-xs text-foreground outline-none focus:ring-1 focus:ring-ring"
+								className="w-full min-w-0 rounded border border-border bg-background px-1 py-0.5 text-xs text-foreground outline-none focus:border-ring"
 								maxLength={64}
 								onCancel={stopEditing}
 								onChange={setEditValue}
@@ -209,7 +209,7 @@ export function TabItem<TData>({
 								)}
 								{isCards ? (
 									<button
-										aria-label={t({ message: "Close tab" })}
+										aria-label={t({ message: `Close ${title}` })}
 										className={cn(
 											HEADER_TAB_CLOSE_CLASS,
 											"pointer-events-none cursor-pointer opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100",
@@ -228,7 +228,7 @@ export function TabItem<TData>({
 									</button>
 								) : (
 									<Button
-										aria-label={t({ message: "Close tab" })}
+										aria-label={t({ message: `Close ${title}` })}
 										className={cn(
 											"pointer-events-none size-5 cursor-pointer text-current opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100",
 											isActive ? "hover:bg-muted" : "hover:bg-foreground/10",

@@ -2,7 +2,6 @@ import fs from "node:fs";
 import { copyFile, mkdir, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { RENAMED_PLUGIN_ENTRIES } from "@superset/shared/slash-commands";
 import { writeFileIfChanged } from "./agent-wrappers-common";
 import { getBundledPluginDir } from "./config";
 import { readInstalledPluginSources } from "./installed-plugins";
@@ -178,7 +177,6 @@ function listFilesRecursive(root: string, relative = ""): string[] {
  * they count as part of src, so the reaper keeps rather than orphans them.
  * `isPreserved` marks paths that are neither written nor reaped — for content
  * whose source is temporarily unreadable and must survive the run.
- * `relocate` maps a path in src to its path in dest.
  */
 async function syncDir(
 	src: string,
@@ -186,21 +184,14 @@ async function syncDir(
 	isExcluded?: (relativePath: string) => boolean,
 	extraTrees: readonly ExtraTree[] = [],
 	isPreserved?: (relativePath: string) => boolean,
-	transform?: (relativePath: string, contents: string) => string,
-	relocate: (relativePath: string) => string = (relativePath) => relativePath,
 ): Promise<void> {
 	const copies: {
 		source: string;
 		relative: string;
-		destRelative: string;
 		contents?: string;
 	}[] = listFilesRecursive(src)
 		.filter((file) => !isExcluded?.(file))
-		.map((file) => ({
-			source: path.join(src, file),
-			relative: file,
-			destRelative: relocate(file),
-		}));
+		.map((file) => ({ source: path.join(src, file), relative: file }));
 
 	for (const tree of extraTrees) {
 		for (const file of listFilesRecursive(tree.src)) {
@@ -209,25 +200,23 @@ async function syncDir(
 			copies.push({
 				source,
 				relative,
-				destRelative: relative,
 				contents: tree.transform?.(file, fs.readFileSync(source, "utf-8")),
 			});
 		}
 	}
 
-	for (const { source, relative, destRelative, contents } of copies) {
-		const target = path.join(dest, destRelative);
+	for (const { source, relative, contents } of copies) {
+		const target = path.join(dest, relative);
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		// Skills may bundle scripts/; keep them runnable after provisioning.
 		const executable = (fs.statSync(source).mode & 0o111) !== 0;
-		const raw = contents ?? fs.readFileSync(source, "utf-8");
 		writeFileIfChanged(
 			target,
-			transform ? transform(relative, raw) : raw,
+			contents ?? fs.readFileSync(source, "utf-8"),
 			executable ? 0o755 : 0o644,
 		);
 	}
-	const wanted = new Set(copies.map((c) => path.join(dest, c.destRelative)));
+	const wanted = new Set(copies.map((c) => path.join(dest, c.relative)));
 	if (fs.existsSync(dest)) {
 		for (const file of listFilesRecursive(dest)) {
 			const absolute = path.join(dest, file);
@@ -274,36 +263,6 @@ function claudeSkillTrees(
 		}
 	}
 	return trees;
-}
-
-function setManifestName(contents: string, name: string): string {
-	try {
-		const manifest = JSON.parse(contents) as Record<string, unknown>;
-		return `${JSON.stringify({ ...manifest, name }, null, "\t")}\n`;
-	} catch {
-		return contents;
-	}
-}
-
-function isManifest(relativePath: string): boolean {
-	return (
-		relativePath === "plugin.json" ||
-		relativePath === path.join(".claude-plugin", "plugin.json")
-	);
-}
-
-/** Gives a renamed command its new file name. */
-function relocateRenamedCommand(relativePath: string): string {
-	const [dir, ...rest] = relativePath.split(path.sep);
-	if (dir !== "commands" || rest.length !== 1) return relativePath;
-	const renamed = RENAMED_PLUGIN_ENTRIES[rest[0]?.replace(/\.md$/, "") ?? ""];
-	return renamed ? path.join("commands", `${renamed}.md`) : relativePath;
-}
-
-function nameManifest(relativePath: string, contents: string): string {
-	return isManifest(relativePath)
-		? setManifestName(contents, CLAUDE_PLUGIN_NAME)
-		: contents;
 }
 
 /**
@@ -353,13 +312,9 @@ async function provisionClaudePlugin(
 							relativePath.slice(entry.prefix.length).split(path.sep)[0] ?? "",
 						),
 				),
-			nameManifest,
-			relocateRenamedCommand,
 		);
 		writeFileIfChanged(sentinel, `${MANAGED_SKILL_MARKER}\n`, 0o644);
 	}
-	// skills/ holds only the plugin dir; anything else marker-bearing there is stale.
-	await reapStaleSkillDirs(skillsRoot, new Set([CLAUDE_PLUGIN_NAME]));
 }
 
 function agentsSkillMarker(sourceName: string): string {
@@ -417,6 +372,14 @@ async function copyBundledExtras(
 		const target = path.join(targetDir, file);
 		await mkdir(path.dirname(target), { recursive: true });
 		await copyFile(path.join(sourceDir, file), target);
+	}
+}
+
+function isSameDir(a: string, b: string): boolean {
+	try {
+		return fs.realpathSync(a) === fs.realpathSync(b);
+	} catch {
+		return false;
 	}
 }
 
@@ -495,7 +458,10 @@ async function provisionManagedSkills(
 		return;
 	}
 
+	const claudeDir = path.join(homeDir, ".claude");
+	const claudeSkillsRoot = path.join(claudeDir, "skills");
 	const agentsSkillsRoot = path.join(homeDir, ".agents", "skills");
+	const sharedSkillsRoot = isSameDir(claudeSkillsRoot, agentsSkillsRoot);
 	const commandsRoot = path.join(homeDir, ".agents", "commands");
 	const commandsDir = path.join(commandsRoot, MANAGED_COMMAND_NAMESPACE);
 	const legacyCommandsDir = path.join(
@@ -517,10 +483,14 @@ async function provisionManagedSkills(
 	try {
 		await provisionClaudePlugin(
 			bundledPluginDir,
-			path.join(homeDir, ".claude"),
+			claudeDir,
 			disabledSkills,
 			pluginSources,
 		);
+		// skills/ holds only the plugin dir; anything else marker-bearing there is stale.
+		if (!sharedSkillsRoot) {
+			await reapStaleSkillDirs(claudeSkillsRoot, new Set([CLAUDE_PLUGIN_NAME]));
+		}
 	} catch (error) {
 		console.warn("[agent-setup] Failed to provision Claude plugin:", error);
 	}
@@ -620,7 +590,12 @@ async function provisionManagedSkills(
 	}
 
 	try {
-		await reapStaleSkillDirs(agentsSkillsRoot, desiredAgentsDirs);
+		await reapStaleSkillDirs(
+			agentsSkillsRoot,
+			sharedSkillsRoot
+				? new Set([...desiredAgentsDirs, CLAUDE_PLUGIN_NAME])
+				: desiredAgentsDirs,
+		);
 		await reapStaleCommands(commandsDir, desiredCommandFiles);
 		await reapStaleCommands(legacyCommandsDir, new Set());
 	} catch (error) {
@@ -663,5 +638,9 @@ export async function provisionManagedClaudePluginAt(
 		claudeDir,
 		new Set(options.disabledSkills ?? []),
 		resolvePluginSources(installed),
+	);
+	await reapStaleSkillDirs(
+		path.join(claudeDir, "skills"),
+		new Set([CLAUDE_PLUGIN_NAME]),
 	);
 }

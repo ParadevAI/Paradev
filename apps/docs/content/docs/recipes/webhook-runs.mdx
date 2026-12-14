@@ -1,6 +1,6 @@
 ---
 title: Start a Run with a Webhook
-description: Use a webhook trigger to start an agent from CI, a deploy script, or any tool that can send a POST
+description: Use a webhook trigger to start an agent from CI, a deploy script, or any tool that can send a POST, and pass details to the agent's prompt in a JSON body.
 ---
 
 <Callout type="info" title="Use when">
@@ -46,3 +46,4 @@ curl -X POST "https://api.paradev.com/api/automations/webhook/<automationId>" \
 ## Variations
 
 - **From GitHub Actions**: add a final step with `if: failure()` that runs the `curl` above, with the token in a repository secret.
+- **From your own code**: the [SDK advanced usage](/sdk/advanced) page starts an agent from a Sentry webhook with the TypeScript SDK.

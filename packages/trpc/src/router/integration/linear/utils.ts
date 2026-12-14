@@ -1,16 +1,15 @@
 import { LinearClient } from "@linear/sdk";
 import type { SelectConnection } from "@superset/db/schema";
-import { decryptSecret, userConnection } from "../../../lib/connectors";
+import { decryptSecret } from "../../../lib/connectors";
 import { markDisconnected, REFRESH_BUFFER_MS } from "../token-refresh";
+import { resolveLinearConnection } from "./connection";
 import { isLinearAuthError, refreshLinearToken } from "./refresh";
 
 export async function getLinearClient(
 	organizationId: string,
 	userId: string,
 ): Promise<LinearClient | null> {
-	const connection = await userConnection(organizationId, "linear", userId, {
-		includeDisconnected: true,
-	});
+	const connection = await resolveLinearConnection(organizationId, userId);
 	return connection ? linearClientFor(connection) : null;
 }
 

@@ -459,6 +459,7 @@ export const acpCreateElicitationParamsSchema = z.looseObject({
 	sessionId: z.string().min(1).optional(),
 	mode: z.string().optional(),
 	message: z.string(),
+	url: z.string().optional(),
 	toolCallId: z.string().min(1).optional(),
 	requestedSchema: z
 		.looseObject({

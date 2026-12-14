@@ -54,7 +54,7 @@ export interface CloudDeps {
 		OrganizationBilling,
 		"tier" | "cloudUsage" | "startedAt"
 	> | null>;
-	/** For an organization with no paid plan; null when the price cannot be known. */
+	/** For an organization with no paid plan or an unlimited one; null when the price cannot be known. */
 	listRatePerGbHour: () => Promise<number | null>;
 	flags: Parameters<typeof organizationFlagEnabled>[0];
 }
@@ -130,6 +130,14 @@ function writeCursor(input: Partial<CloudListFilters>, keyset: object): string {
 	return encodeCursor({ filters: filtersOf(input), keyset });
 }
 
+/** An unlimited plan's one-off item has no reset date: its periods run monthly from the subscription's start. */
+function unlimitedAnchor(startedAt: Date, now: Date): CloudBillingAnchor {
+	const fromStart = cloudBillingAnchor(startedAt, startedAt);
+	let index = -1;
+	while (cloudBillingPeriod(fromStart, index).to <= now) index--;
+	return cloudBillingAnchor(cloudBillingPeriod(fromStart, index).to, startedAt);
+}
+
 function windowFor(range: CloudRange, anchor: CloudBillingAnchor | null) {
 	if (typeof range === "string") {
 		const to = new Date();
@@ -160,6 +168,22 @@ function windowFor(range: CloudRange, anchor: CloudBillingAnchor | null) {
 }
 
 export function cloudRouterWith(deps: CloudDeps) {
+	async function requireUsagePages(organizationId: string) {
+		if (
+			!(await organizationFlagEnabled(
+				deps.flags,
+				FEATURE_FLAGS.CLOUD_USAGE,
+				organizationId,
+			))
+		) {
+			throw userError({
+				code: "FORBIDDEN",
+				message: "Cloud usage is not enabled for this organization.",
+				i18nKey: "serverError.cloud.cloudUsageNotEnabled",
+			});
+		}
+	}
+
 	/** `gated`: the usage pages, behind the cloud usage flag; Billing reads the open period for every organization. */
 	const scopedProcedure = (gated: boolean) =>
 		personProcedure.use(async ({ ctx, next }) => {
@@ -167,27 +191,16 @@ export function cloudRouterWith(deps: CloudDeps) {
 				ctx,
 				deps.db,
 			);
-			if (
-				gated &&
-				!(await organizationFlagEnabled(
-					deps.flags,
-					FEATURE_FLAGS.CLOUD_USAGE,
-					organizationId,
-				))
-			) {
-				throw userError({
-					code: "FORBIDDEN",
-					message: "Cloud usage is not enabled for this organization.",
-					i18nKey: "serverError.cloud.cloudUsageNotEnabled",
-				});
-			}
+			if (gated) await requireUsagePages(organizationId);
 			const billing = await deps.billing(organizationId);
 			const cloudUsage = billing?.cloudUsage ?? null;
+			const unlimited = cloudUsage?.includedGbMinutes === null;
 			// A paid plan whose own rate was not read gets no price: the list rate could be the wrong one.
+			const listRated = billing?.tier === "free" || unlimited;
 			const rate =
 				cloudUsage?.overagePerGbHour ??
-				(billing?.tier === "free" ? await deps.listRatePerGbHour() : null);
-			if (rate === null && cloudUsage && billing?.tier !== "free") {
+				(listRated ? await deps.listRatePerGbHour() : null);
+			if (rate === null && cloudUsage && !listRated) {
 				console.warn(
 					`[cloud] ${organizationId} has a paid plan but no GB-hour rate; usage has no price`,
 				);
@@ -195,13 +208,15 @@ export function cloudRouterWith(deps: CloudDeps) {
 			const scope: CloudUsageScope = isAdmin
 				? { organizationId }
 				: { organizationId, userId: ctx.session.user.id };
+			const startedAt = billing?.startedAt ? new Date(billing.startedAt) : null;
 			const anchor = cloudUsage?.resetsAt
-				? cloudBillingAnchor(
-						new Date(cloudUsage.resetsAt),
-						billing?.startedAt ? new Date(billing.startedAt) : null,
-					)
-				: null;
-			return next({ ctx: { scope, isAdmin, cloudUsage, rate, anchor } });
+				? cloudBillingAnchor(new Date(cloudUsage.resetsAt), startedAt)
+				: unlimited && startedAt
+					? unlimitedAnchor(startedAt, new Date())
+					: null;
+			return next({
+				ctx: { scope, isAdmin, cloudUsage, rate, anchor, unlimited },
+			});
 		});
 	const pageProcedure = scopedProcedure(true);
 
@@ -318,6 +333,11 @@ export function cloudRouterWith(deps: CloudDeps) {
 				.input(cloudPeriodsInputSchema)
 				.output(cloudPeriodsOutputSchema)
 				.query(async ({ ctx, input }) => {
+					// Billing asks for the open period only (limit 1). Desktop 2.0.10-2.0.15 leaves the
+					// usage pages on FORBIDDEN from their own longer read, so that read stays gated.
+					if (input.limit > 1) {
+						await requireUsagePages(ctx.scope.organizationId);
+					}
 					const { cloudUsage, anchor } = ctx;
 					if (!cloudUsage || !anchor) {
 						return {
@@ -356,7 +376,17 @@ export function cloudRouterWith(deps: CloudDeps) {
 									? noAllowance("closed_period")
 									: !ctx.isAdmin
 										? noAllowance("owners_and_admins_only")
-										: allowanceOf(cloudUsage, to, ctx.rate)),
+										: allowanceOf(
+												// An unlimited balance counts all time; the period's own usage is its metrics.
+												ctx.unlimited
+													? {
+															...cloudUsage,
+															usedGbMinutes: metrics.gbHours * 60,
+														}
+													: cloudUsage,
+												to,
+												ctx.rate,
+											)),
 								metrics,
 							};
 						}),

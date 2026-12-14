@@ -8,6 +8,7 @@ import {
 	useMarkSidebarWorkspaceTerminalsSeen,
 	useSidebarWorkspaceStatus,
 } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarWorkspaceStatusProvider";
+import { isWorkspaceRouteActive } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/utils/isWorkspaceRouteActive";
 import { useWorkspaceMenuActions } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceMenuActions";
 import { navigateToWorkspaceAndThen } from "renderer/routes/_authenticated/_dashboard/utils/workspace-navigation";
 import { useOptimisticActions } from "renderer/routes/_authenticated/hooks/useOptimisticActions";
@@ -86,15 +87,7 @@ export function useDashboardSidebarWorkspaceItemActions({
 	// A boolean selector, so a navigation re-renders only the rows whose
 	// active state flips, not every row in the sidebar.
 	const isActive = useRouterState({
-		select: (state) => {
-			const path = `/workspace/${workspaceId}`;
-			// While a navigation loads, the page on screen is still the
-			// resolved one; match it, as useMatchRoute does.
-			const { pathname } = state.isLoading
-				? (state.resolvedLocation ?? state.location)
-				: state.location;
-			return pathname === path || pathname.startsWith(`${path}/`);
-		},
+		select: (state) => isWorkspaceRouteActive(state, workspaceId),
 	});
 
 	const handleClick = () => {

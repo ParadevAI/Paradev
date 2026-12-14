@@ -1,8 +1,7 @@
 "use client";
 
 import { msg } from "@lingui/core/macro";
-import { Trans } from "@lingui/react/macro";
-import { i18n } from "@superset/i18n";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	ChainOfThought,
 	ChainOfThoughtContent,
@@ -30,6 +29,7 @@ import { ComponentCard } from "../../../components/ComponentCard";
 import { ShowcaseSection } from "../../../components/ShowcaseSection";
 
 export function AiAgentSection() {
+	const { i18n } = useLingui();
 	return (
 		<ShowcaseSection
 			id="ai-agent"

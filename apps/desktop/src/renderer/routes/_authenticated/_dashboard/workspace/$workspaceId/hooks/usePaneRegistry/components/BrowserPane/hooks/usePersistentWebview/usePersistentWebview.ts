@@ -9,6 +9,7 @@ import type {
 } from "renderer/routes/_authenticated/_dashboard/workspace/$workspaceId/types";
 import { browserRuntimeRegistry } from "../../browserRuntimeRegistry";
 import { DEFAULT_BROWSER_URL } from "../../constants";
+import { replayWithKeyboardHandOff } from "../../utils/keyboardHandOff";
 
 interface UsePersistentWebviewOptions {
 	paneId: string;
@@ -124,7 +125,13 @@ export function usePersistentWebview({
 		// onto the host document so react-hotkeys-hook picks them up.
 		const keyForwardSub = electronTrpcClient.browser.onKeyForward.subscribe(
 			{ paneId },
-			{ onData: replayForwardedKey },
+			{
+				onData: (key) =>
+					replayWithKeyboardHandOff({
+						replay: () => replayForwardedKey(key),
+						focusHost: () => void electronTrpcClient.browser.focusHost.mutate(),
+					}),
+			},
 		);
 		// Clicking anywhere in a pane activates it, but a click inside the
 		// webview never reaches the pane's own mousedown handler — the guest is

@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui as useTranslation } from "@lingui/react";
 import { errorMessage } from "@superset/i18n/errors";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Dialog,
@@ -219,7 +220,10 @@ export function EmptyProjectModal({
 					>
 						{working ? (
 							<>
-								<LuLoaderCircle className="size-4 animate-spin" />
+								<SpinningIcon
+									icon={LuLoaderCircle}
+									className="size-4 animate-spin"
+								/>
 								Creating…
 							</>
 						) : (

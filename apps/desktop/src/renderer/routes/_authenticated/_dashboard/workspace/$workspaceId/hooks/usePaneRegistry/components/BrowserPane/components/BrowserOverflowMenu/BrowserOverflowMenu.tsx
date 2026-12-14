@@ -13,7 +13,10 @@ import { useEffect, useState } from "react";
 import { TbDots } from "react-icons/tb";
 import { ImportHistoryDialog } from "renderer/components/ImportHistoryDialog";
 import { useCopyToClipboard } from "renderer/hooks/useCopyToClipboard";
-import { pointerPassthrough } from "renderer/lib/pointer-passthrough";
+import {
+	pointerPassthrough,
+	popoverSource,
+} from "renderer/lib/pointer-passthrough";
 import { electronTrpcClient } from "renderer/lib/trpc-client";
 import {
 	BROWSER_ZOOM,
@@ -78,7 +81,7 @@ export function BrowserOverflowMenu({
 	// through to the host lets it dismiss the menu instead, as in a real
 	// browser. Keyed by pane so one pane closing can't drop another's.
 	useEffect(() => {
-		const source = `host-popover:${paneId}`;
+		const source = popoverSource(`browser-menu:${paneId}`);
 		pointerPassthrough.set(source, isMenuOpen);
 		return () => pointerPassthrough.set(source, false);
 	}, [paneId, isMenuOpen]);

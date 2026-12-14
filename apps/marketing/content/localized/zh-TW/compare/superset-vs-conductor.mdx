@@ -2,7 +2,7 @@
 title: "Paradev 與 Conductor 比較：本機代理、雲端工作區和審查"
 description: "比較 Paradev 和 Conductor 的平行編碼代理、本機與雲端工作區、審查、團隊協作和行動裝置存取功能。"
 date: 2026-02-02
-lastUpdated: 2026-11-14
+lastUpdated: 2026-12-07
 type: "1v1"
 competitors:
   - conductor
@@ -14,35 +14,35 @@ keywords:
   - conductor 與 superset 比較
   - conductor 即將停止服務
   - 從 conductor 遷移
+  - conductor meta
+  - 適合團隊的 conductor
 ---
 
-如果你選擇轉換，請參閱[從 Conductor 轉移至 Paradev](/conductor)了解遷移選項，或依照[從 Conductor 遷移](https://docs.paradev.com/migrate-from-conductor)處理本機 App，或依照[從 Conductor Cloud 遷移](https://docs.paradev.com/migrate-from-conductor-cloud)處理雲端工作區。
-
-Paradev 和 Conductor 都會將平行編碼任務整理到各自獨立的工作區。Conductor 提供雲端工作區、共用團隊對話、API 和 MCP 伺服器、排程 Routines，以及可存取雲端並實驗性遠端控制本機 Mac 工作區的 iOS App。Paradev 的 iPhone 和 iPad App 可連接其雲端工作區及你擁有的主機，因此無論代理在哪裡執行，你都能繼續使用工作區終端機並審查差異。
+Paradev 和 Conductor 都會將平行編碼任務整理到各自獨立的工作區。Conductor 加入 Meta 後仍在持續開發：其[更新記錄](https://www.conductor.build/changelog)於 2026 年 11 月 4 日宣布 "Conductor is joining Meta"，接著在 11 月 13 日表示 ["Conductor isn't shutting down"](https://www.conductor.build/changelog/0.94.2-conductor-is-back)，並在 2026 年 12 月 4 日列出 0.104.0 版。Conductor 提供本機 Mac 工作區、支援多人協作的雲端工作區、API 和 MCP 伺服器、排程 Routines，以及可存取雲端並實驗性遠端控制本機 Mac 工作區的 iOS App。Paradev 的 iPhone、iPad 和 Android App 可連接其雲端工作區及你擁有的主機，因此無論代理在哪裡執行，你都能繼續使用工作區終端機並審查差異。
 
 ## 快速比較
 
 | 需求 | Paradev | Conductor |
 |---|---|---|
-| 代理 | Claude Code、Codex、OpenCode、Gemini CLI、Cursor Agent、Copilot、Amp，以及你新增的任何自訂 CLI 代理 | Claude Code、Codex、Cursor、OpenCode |
+| 代理 | Claude Code、Codex、OpenCode、Gemini CLI、Cursor Agent、Copilot、Amp，以及你新增的任何自訂 CLI 代理 | Claude Code、Codex、Cursor、OpenCode、Muse Code 和 Antigravity |
 | 執行位置 | 本機工作區、已連接的主機、自有 Linux 伺服器（[自帶雲端](https://docs.paradev.com/bring-your-own-cloud)），以及[雲端工作區](https://docs.paradev.com/cloud-workspaces) | 本機 Mac 工作區和雲端沙箱 |
 | 審查 | 「變更」窗格可提交、推送並建立 PR；PR 窗格可顯示檢查結果、審查討論串並合併 | 差異、檢查結果、pull request、合併和封存 |
-| 團隊存取 | 新增的主機可個別授予成員存取權，另有組織存取權 | 共用雲端工作區和對話 |
+| 團隊存取 | 新增的主機可個別授予成員存取權，另有組織存取權 | 共用雲端工作區；多人協作工作區連結，團隊成員可一起向代理下提示；Team 方案僅限受邀使用 |
 | 瀏覽器 | App 內瀏覽器窗格含有設計模式，可選取元素並傳送給代理 | 瀏覽器預覽 |
 | 自動化 | Pro 可在選定主機上排程執行代理，並提供執行記錄及失敗重試 | 可按排程或由 GitHub action 觸發的 Routines，在雲端執行 |
 | 程式化控制 | CLI、TypeScript SDK 和 MCP 伺服器 | API 和 Conductor MCP |
 | 手機 | App Store 上架的 iPhone 和 iPad App，適用於 iOS 或 iPadOS 26+，需 Pro；可連接雲端工作區和自有主機 | iOS App；雲端工作區及[對本機 Mac 工作區的實驗性遠端控制](https://www.conductor.build/docs/reference/remote-control)。使用遠端控制時，Mac 必須保持開啟、喚醒且連線。 |
 | 價格 | 免費；Pro {{price:pro}}/每位使用者/月，或按年計費 {{price:pro:yearly}}；Team {{price:team}}，或按年計費 {{price:team:yearly}}；Ultra {{price:ultra}}；Enterprise 客製方案。付費方案可使用雲端；方案內用量和額外用量計費方式請參閱[價格](/pricing)。 | Conductor 的[目前方案和帳戶存取方式](https://www.conductor.build/docs/cloud/faq) |
 
-Conductor 的[介紹](https://www.conductor.build/docs)列出四種代理 harness 和其審查流程。[雲端文件](https://www.conductor.build/docs/cloud)說明共用環境和隔離沙箱。其目前文件也介紹了[從 iPhone 遠端控制本機 Mac 工作區的實驗性功能](https://www.conductor.build/docs/reference/remote-control)。
+Conductor 的[首頁](https://www.conductor.build/)列出六種代理及其多人協作工作區，其[介紹](https://www.conductor.build/docs)說明了審查流程。其[雲端文件](https://www.conductor.build/docs/cloud)說明共用環境和隔離沙箱。其目前文件也介紹了[從 iPhone 遠端控制本機 Mac 工作區的實驗性功能](https://www.conductor.build/docs/reference/remote-control)。Conductor 的相關資訊已於 2026 年 12 月 7 日依據其網站、文件和更新記錄查證。
 
 ## Paradev 的需求
 
-Paradev 可在獨立工作區中執行 CLI 編碼代理，並將終端機和差異審查整合在同一個 App 中。桌面版支援 macOS 和實驗性 Linux AppImage。目前尚未支援 Windows。Paradev 採用 MIT License 開源。喜歡 Conductor 聊天功能的使用者，可透過[聊天介面](https://docs.paradev.com/chat)使用 Claude Code、Codex、OpenCode 和 Pi。
+Paradev 可在獨立工作區中執行 CLI 編碼代理，並將終端機和差異審查整合在同一個 App 中。桌面版支援 macOS 和實驗性 Linux AppImage。Paradev 採用 MIT License 開源。喜歡 Conductor 聊天功能的使用者，可透過[聊天介面](https://docs.paradev.com/chat)使用 Claude Code、Codex、OpenCode 和 Pi。
 
-若要同時管理多個工作階段，「工作區」頁面會依狀態（需要處理、執行中、需要審查、閒置、已合併）整理你所有主機上的工作區。中斷的代理工作階段會在同一窗格中繼續執行，而 Claude Code 或 Codex 啟動的子代理則會顯示在其父代理下方。
+若要同時管理多個工作階段，「工作區」看板會依狀態將你所有主機上的工作區分欄排列（空閒、工作中、需要處理、已完成 · 未讀、審查中、已合併、已刪除）。中斷的代理工作階段會在同一窗格中繼續執行，而 Claude Code 或 Codex 啟動的子代理則會顯示在其父代理下方。
 
-若要在 [iPhone 和 iPad 上使用 Paradev](/mobile)，需要 iOS 26 或 iPadOS 26 以上版本，並訂閱 Pro。雲端工作區不需要讓自己的電腦保持連線；若工作區位於自有電腦，則該主機必須保持在線。遠端存取和自動化也需要付費方案。請參閱[價格](/pricing)和[遠端存取設定](https://docs.paradev.com/remote-access)。
+若要在 [iPhone、iPad 或 Android 上使用 Paradev](/mobile)，需要訂閱 Pro。在 iPhone 和 iPad 上需要 iOS 26 或 iPadOS 26 以上版本。雲端工作區不需要讓自己的電腦保持連線；若工作區位於自有電腦，則該主機必須保持在線。遠端存取和自動化也需要付費方案。請參閱[價格](/pricing)和[遠端存取設定](https://docs.paradev.com/remote-access)。
 
 ## 在你的存放庫中試用
 
@@ -62,11 +62,24 @@ Paradev 可在獨立工作區中執行 CLI 編碼代理，並將終端機和差�
 
 ![在 Paradev 中審查變更。](/images/readme/diff-viewer.png)
 
-## Conductor 使用者現在可以怎麼做
+## 使用 Mac 的團隊適合哪一個？
 
-如果你選擇轉換，請儲存分支，並匯出想保留的記錄。
+兩者都能在 Mac 上執行，因此選擇取決於你的團隊如何共享工作。
 
-如果你希望在代理執行任務時，能透過 iPhone 回覆代理並審查變更，且代理可在你的電腦、主機或雲端工作區上執行、支援任何 CLI 代理，請選擇 Paradev。請依照[手機操作指南](/blog/claude-code-codex-iphone)確認設定。若要轉移工作，請參閱[本機 App 指南](https://docs.paradev.com/migrate-from-conductor)或[Conductor Cloud 指南](https://docs.paradev.com/migrate-from-conductor-cloud)。
+如果你的團隊希望同時在同一個雲端工作區中工作，請選擇 Conductor。其首頁介紹了多人協作工作區：分享工作區連結、查看誰正在使用，並即時一起向代理下提示。其[雲端文件](https://www.conductor.build/docs/cloud)為每個組織提供一台共用的 Cloud Computer，新工作區都會從它啟動。請先確認存取條件：其 [Cloud FAQ](https://www.conductor.build/docs/cloud/faq) 指出，雲端工作區需要 Pro、Teams 或 Enterprise 方案，且 Team 方案目前僅限受邀使用。
+
+如果你的團隊希望使用自己掌控的共用機器，並需要可審查的排程執行，請選擇 Paradev：
+
+- **共用的 Mac 或 Linux 主機。** 在 Mac mini 或 Linux 伺服器上開啟「遠端存取」，然後在 **設定 → 主機** 中為每位團隊成員授予存取權。即使筆電闔上，代理仍會在那裡繼續工作。
+- **Team 或 Ultra 方案中的雲端工作區。** 雲端工作區預設對你的組織可見，也可以設為只有你以及你分享的成員或團隊可見。
+- **團隊成員可以接手的排程執行。** Pro 自動化會在主機或雲端工作區上執行，每次執行都會建立一個工作區，任何有存取權的人都能開啟、審查並繼續該工作區。
+- **任何 CLI 代理。** 每位團隊成員都能使用自己已付費的代理。個人啟動的雲端工作區會使用該成員的代理登入，而共用雲端工作區會持續使用其建立者的登入。
+
+在同一個團隊存放庫中，用兩款 App 執行相同的兩項任務，比較第二個人如何找到、審查並完成這些工作。
+
+如果你選擇轉換，請參閱[從 Conductor 轉移至 Paradev](/conductor)了解可用選項，並先儲存分支和想保留的記錄。接著依照[本機 App 指南](https://docs.paradev.com/migrate-from-conductor)或[Conductor Cloud 指南](https://docs.paradev.com/migrate-from-conductor-cloud)進行。
+
+使用 Paradev 時，每位團隊成員也能在任務於電腦、主機或雲端工作區上執行時，透過手機回覆代理並審查其變更。請依照[手機操作指南](/blog/claude-code-codex-iphone)確認設定。
 
 比較目前的 [Paradev 方案](/pricing)，其中包含運算和代理供應商費用。代理供應商用量會另外計費。
 
@@ -78,7 +91,7 @@ Paradev 可在獨立工作區中執行 CLI 編碼代理，並將終端機和差�
 
 ### Conductor 能執行 OpenCode 嗎？
 
-可以。其介紹列出了 OpenCode，以及 Claude Code、Codex 和 Cursor。
+可以。其首頁列出了 OpenCode，以及 Claude Code、Codex、Cursor、Muse Code 和 Antigravity。
 
 ### 使用 Paradev 需要更換編輯器嗎？
 

@@ -86,3 +86,20 @@ test("ignores empty native-select events during host option changes", () => {
 	rerender(options);
 	expect(result.current.selectedAgent).toBe("cursor");
 });
+
+test("an effort only the agent's own list offers survives a remount", () => {
+	const first = renderHook(() =>
+		useAgentEffortPreference("test-effort", "agy", ["minimal"]),
+	);
+	act(() => first.result.current.setSelectedEffort("minimal"));
+	first.unmount();
+	expect(
+		renderHook(() =>
+			useAgentEffortPreference("test-effort", "agy", ["minimal"]),
+		).result.current.selectedEffort,
+	).toBe("minimal");
+	expect(
+		renderHook(() => useAgentEffortPreference("test-effort", "agy")).result
+			.current.selectedEffort,
+	).toBeNull();
+});

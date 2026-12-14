@@ -2,6 +2,7 @@ import { describe, expect, it } from "bun:test";
 import {
 	AGENT_EFFORT_SUPPORT,
 	AGENT_MODE_SUPPORT,
+	AGENT_MODEL_LISTINGS,
 	AGENT_MODEL_SUPPORT,
 	buildAgentEffortArgs,
 	buildAgentModeArgs,
@@ -59,6 +60,7 @@ describe("SUPERSET_CHAT_MODELS", () => {
 		expect(ids).toContain("anthropic/claude-opus-5");
 		expect(ids).toContain("anthropic/claude-fable-5-2");
 		expect(ids).toContain("anthropic/claude-fable-5-1");
+		expect(ids).toContain("openai/gpt-6.3-astra");
 		expect(ids).toContain("openai/gpt-6.2-astra");
 		expect(ids).toContain("openai/gpt-6.2-sol");
 		expect(ids).toContain("openai/gpt-6.1-sol");
@@ -150,7 +152,7 @@ describe("buildAgentModelArgs", () => {
 	});
 
 	it("passes an unlisted id to an agent that lists its own models", () => {
-		for (const presetId of ["codex", "opencode", "cursor-agent"]) {
+		for (const presetId of Object.keys(AGENT_MODEL_LISTINGS)) {
 			expect(buildAgentModelArgs(presetId, "vendor/new-model")).toEqual([
 				"--model",
 				"vendor/new-model",
@@ -227,6 +229,7 @@ describe("buildAgentModelArgs", () => {
 
 	it("offers every GPT-6 Codex model", () => {
 		for (const model of [
+			"gpt-6.3-astra",
 			"gpt-6.2-sol",
 			"gpt-6.2-astra",
 			"gpt-6.1-sol",
@@ -419,8 +422,8 @@ describe("buildAgentEffortArgs", () => {
 		).toEqual([]);
 	});
 
-	it("offers ultra on GPT-6.2 Astra and Sol", () => {
-		for (const model of ["gpt-6.2-astra", "gpt-6.2-sol"]) {
+	it("offers ultra on GPT-6.3 Astra and GPT-6.2 Astra and Sol", () => {
+		for (const model of ["gpt-6.3-astra", "gpt-6.2-astra", "gpt-6.2-sol"]) {
 			expect(buildAgentEffortArgs("codex", "ultra", model)).toEqual([
 				"-c",
 				"model_reasoning_effort=ultra",
@@ -482,9 +485,30 @@ describe("getAgentEfforts", () => {
 		);
 	});
 
+	it("takes the levels an agent reported for a model over the bundled table", () => {
+		const agy = [{ id: "medium", label: "Medium" }];
+		expect(getAgentEfforts("agy", "gpt-oss-120b")).toEqual([]);
+		expect(buildAgentEffortArgs("agy", "medium", "gpt-oss-120b", agy)).toEqual([
+			"--effort",
+			"medium",
+		]);
+		expect(buildAgentEffortArgs("agy", "high", "gpt-oss-120b", agy)).toEqual(
+			[],
+		);
+		const cursor = [{ id: "high", label: "High", model: "gemini-4-neon-high" }];
+		expect(
+			buildAgentModelArgs("cursor-agent", "gemini-4-neon-low", "high", cursor),
+		).toEqual(["--model", "gemini-4-neon-high"]);
+	});
+
 	it("offers Gemini 4 Carbon and Hydrogen in agy, with xhigh only on Hydrogen", () => {
 		const agyModels = getAgentModelSupport("agy")?.models.map((m) => m.id);
 		expect(agyModels).toContain("gemini-4-carbon");
+		expect(agyModels).toContain("gemini-4-neon");
+		expect(buildAgentEffortArgs("agy", "xhigh", "gemini-4-neon")).toEqual([
+			"--effort",
+			"xhigh",
+		]);
 		expect(agyModels).toContain("gemini-4-hydrogen");
 		expect(getAgentEfforts("agy", "gemini-4-carbon").map((e) => e.id)).toEqual([
 			"low",

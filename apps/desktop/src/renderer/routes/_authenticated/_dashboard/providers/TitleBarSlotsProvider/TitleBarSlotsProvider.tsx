@@ -129,11 +129,13 @@ export function titleBarTabBarProps(
 	}: { paneArea: "center" | "right"; inert?: boolean },
 ): {
 	tabBarClassName?: string;
+	tabBarDragGutter?: boolean;
 	renderTabBar?: (tabBar: ReactNode) => ReactNode;
 } {
 	if (slot === undefined) return {};
 	return {
 		tabBarClassName: "h-full flex-1 shrink shadow-none",
+		tabBarDragGutter: true,
 		renderTabBar: (tabBar) =>
 			slot
 				? createPortal(

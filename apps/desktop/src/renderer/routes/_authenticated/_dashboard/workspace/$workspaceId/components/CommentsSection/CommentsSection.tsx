@@ -1,6 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { i18n } from "@superset/i18n";
+import { SpinningIcon } from "@superset/ui/atoms/SpinningIcon";
 import { Button } from "@superset/ui/button";
 import {
 	Collapsible,
@@ -311,7 +312,10 @@ export function CommentsSection({
 									disabled={isResolvingAll}
 								>
 									{isResolvingAll ? (
-										<LoaderCircle className="size-3 animate-spin" />
+										<SpinningIcon
+											icon={LoaderCircle}
+											className="size-3 animate-spin"
+										/>
 									) : (
 										<CheckCheck className="size-3" />
 									)}

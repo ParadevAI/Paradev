@@ -25,38 +25,34 @@ const MAX_BUFFER_BYTES = 10 * 1024 * 1024;
  *
  * `under` limits the listing to those root-relative dirs, matched literally.
  *
- * Returns [] for non-git roots, timeouts, and every other failure — callers
- * degrade to the static ignore list, never block on this.
+ * Rejects for a non-git root, a timeout, and every other failure: an empty
+ * answer would tell the watcher that nothing is ignored any more.
  */
 export async function listGitIgnoredDirs(
 	rootPath: string,
 	under?: readonly string[],
 ): Promise<string[]> {
-	try {
-		const { stdout } = await execFileAsync(
-			resolveCommand("git"),
-			[
-				"--literal-pathspecs",
-				"-C",
-				rootPath,
-				"ls-files",
-				"--others",
-				"--ignored",
-				"--exclude-standard",
-				"--directory",
-				"-z",
-				...(under ? ["--", ...under] : []),
-			],
-			{ timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER_BYTES },
-		);
-		const dirs: string[] = [];
-		for (const entry of stdout.split("\0")) {
-			if (!entry.endsWith("/")) continue;
-			dirs.push(entry.slice(0, -1));
-			if (dirs.length >= MAX_IGNORED_DIRS) break;
-		}
-		return dirs;
-	} catch {
-		return [];
+	const { stdout } = await execFileAsync(
+		resolveCommand("git"),
+		[
+			"--literal-pathspecs",
+			"-C",
+			rootPath,
+			"ls-files",
+			"--others",
+			"--ignored",
+			"--exclude-standard",
+			"--directory",
+			"-z",
+			...(under ? ["--", ...under] : []),
+		],
+		{ timeout: TIMEOUT_MS, maxBuffer: MAX_BUFFER_BYTES },
+	);
+	const dirs: string[] = [];
+	for (const entry of stdout.split("\0")) {
+		if (!entry.endsWith("/")) continue;
+		dirs.push(entry.slice(0, -1));
+		if (dirs.length >= MAX_IGNORED_DIRS) break;
 	}
+	return dirs;
 }

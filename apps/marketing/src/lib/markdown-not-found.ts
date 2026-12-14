@@ -15,7 +15,7 @@ export function markdownNotFoundBody(): string {
 		`- [agents.md](${baseUrl}/agents.md): API surface and auth for agents`,
 		`- [Documentation](${COMPANY.DOCS_URL}) and its [llms.txt](${COMPANY.DOCS_URL}/llms.txt)`,
 		"",
-		"Content pages under /blog, /compare, /changelog, /pricing, /team, /mcp-install, and /enterprise serve markdown when you append `.md` or send `Accept: text/markdown`.",
+		"Articles under /blog, /compare, and /changelog, the guides, the legal pages, /pricing, /team, /mcp-install, and /enterprise serve markdown when you append `.md` or send `Accept: text/markdown`.",
 		"",
 	].join("\n");
 }

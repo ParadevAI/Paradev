@@ -1148,6 +1148,95 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"traceroot": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "traceroot",
+		"version": "1.0.0",
+		"description": "Debug AI agents with production traces: search traces and sessions, read spans, run SQL over trace data, and review findings, detectors and alerts in TraceRoot.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"traceroot",
+			"tracing",
+			"observability",
+			"llm",
+			"agents",
+			"debugging"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "TraceRoot",
+					"category": "Developer tools",
+					"icon": "traceroot"
+				},
+				"connector": {
+					"slug": "traceroot_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.traceroot.ai/mcp"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "debug-with-traceroot",
+				"description": "Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its TraceRoot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session."
+			},
+			{
+				"name": "query-traceroot-metrics",
+				"description": "Answer how many, how much, p95 latency, cost by model, error rate, or what a dashboard shows. Use when the user asks for numbers about their agent's traffic, cost, or errors."
+			},
+			{
+				"name": "triage-traceroot-findings",
+				"description": "Work through what TraceRoot's detectors flagged. Rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week."
+			}
+		]
+	} as const,
+	"axiom": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "axiom",
+		"version": "1.0.0",
+		"description": "Query production logs, traces and metrics in Axiom: explore datasets, run APL and MPL queries, and review dashboards and monitors.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"axiom",
+			"logs",
+			"metrics",
+			"traces",
+			"observability",
+			"debugging"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Axiom",
+					"category": "Developer tools",
+					"icon": "axiom"
+				},
+				"connector": {
+					"slug": "axiom_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://mcp.axiom.co/mcp"
+				}
+			}
+		},
+		"skills": []
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

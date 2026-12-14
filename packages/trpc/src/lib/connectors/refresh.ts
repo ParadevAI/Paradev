@@ -20,9 +20,12 @@ import {
 	requireConnector,
 	resolveEndpoints,
 } from "./index";
+import { type ReleaseRefreshLock, refreshLock } from "./refresh-lock";
 
 const DEFAULT_EXPIRY_BUFFER_SECONDS = 60;
 const RACE_SETTLE_MS = 1000;
+const LOCK_RETRY_MS = 250;
+const LOCK_ATTEMPTS = 48;
 export const NEEDS_REAUTH = "needs_reauth";
 
 export class UnrefreshableConnectionError extends Error {
@@ -88,7 +91,10 @@ const inFlight = new Map<string, Promise<SelectConnection>>();
 
 export async function ensureFreshConnection(
 	row: SelectConnection,
-	{ raceSettleMs = RACE_SETTLE_MS }: { raceSettleMs?: number } = {},
+	{
+		raceSettleMs = RACE_SETTLE_MS,
+		lockRetryMs = LOCK_RETRY_MS,
+	}: { raceSettleMs?: number; lockRetryMs?: number } = {},
 ): Promise<SelectConnection> {
 	const connector = requireConnector(row.connector);
 	const method = connectorMethod(
@@ -107,11 +113,44 @@ export async function ensureFreshConnection(
 	const pending = inFlight.get(row.id);
 	if (pending) return await pending;
 
-	const load = refresh(row, buffer, raceSettleMs).finally(() => {
-		inFlight.delete(row.id);
-	});
+	const load = lockedRefresh(row, buffer, raceSettleMs, lockRetryMs).finally(
+		() => {
+			inFlight.delete(row.id);
+		},
+	);
 	inFlight.set(row.id, load);
 	return await load;
+}
+
+/**
+ * Rotating refresh tokens are single-use, so two processes must not redeem the
+ * same one. A process that cannot take the lock waits for the holder, then
+ * `refresh` finds the row already fresh. When the wait runs out the holder may
+ * still be redeeming, so this fails as unavailable instead of redeeming too.
+ */
+async function lockedRefresh(
+	row: SelectConnection,
+	buffer: number,
+	raceSettleMs: number,
+	lockRetryMs: number,
+): Promise<SelectConnection> {
+	let release: ReleaseRefreshLock | null = null;
+	for (let attempt = 0; attempt < LOCK_ATTEMPTS; attempt++) {
+		release = await refreshLock.acquire(row.id);
+		if (release) break;
+		await new Promise((resolve) => setTimeout(resolve, lockRetryMs));
+	}
+	if (!release) {
+		throw new ConnectorUnavailableError(
+			row.connector,
+			"another refresh is still running",
+		);
+	}
+	try {
+		return await refresh(row, buffer, raceSettleMs);
+	} finally {
+		release();
+	}
 }
 
 /**
@@ -119,7 +158,8 @@ export async function ensureFreshConnection(
  * party on the other side of the internet, and holding a pooled connection
  * across that call means one slow identity provider drains the pool for every
  * unrelated query in the process. Mutual exclusion comes from the in-flight map
- * above within a process, and from the compare-and-swap in `store` across them:
+ * above within a process and from `lockedRefresh` across them. The
+ * compare-and-swap in `store` covers a lock that was unavailable:
  * a refresh that loses the race adopts whichever row `reconcile` finds live.
  */
 async function refresh(

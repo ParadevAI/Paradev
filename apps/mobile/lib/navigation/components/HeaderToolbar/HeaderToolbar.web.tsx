@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 import { Check, type LucideIcon } from "lucide-react-native";
-import { Pressable, View as RNView } from "react-native";
+import { Image, Pressable, View as RNView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
 	DropdownMenu,
@@ -73,16 +73,23 @@ function Button({
 	);
 }
 
-function Menu({ icon, accessibilityLabel, children }: HeaderMenuProps) {
+function Menu({ icon, accessibilityLabel, badge, children }: HeaderMenuProps) {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel={accessibilityLabel}
+					accessibilityLabel={
+						badge ? `${accessibilityLabel}, ${badge}` : accessibilityLabel
+					}
 					className={ITEM_CLASS}
 				>
 					{icon ? <ItemIcon as={TOOLBAR_ICONS[icon]} /> : null}
+					{badge ? (
+						<RNView className="bg-destructive absolute right-0 top-0 min-w-4 items-center rounded-full px-1">
+							<Text className="text-[10px] leading-4 text-white">{badge}</Text>
+						</RNView>
+					) : null}
 				</Pressable>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" sideOffset={4} className="min-w-56">
@@ -117,6 +124,8 @@ function MenuSection({ children }: HeaderMenuSectionProps) {
 
 function MenuAction({
 	icon,
+	image,
+	subtitle,
 	isOn,
 	destructive,
 	onPress,
@@ -127,8 +136,17 @@ function MenuAction({
 			variant={destructive ? "destructive" : "default"}
 			onPress={onPress}
 		>
-			{icon ? <Icon as={MENU_ICONS[icon]} className="size-4" /> : null}
-			<Text className="flex-1">{children}</Text>
+			{image ? (
+				<Image source={image} className="size-4" />
+			) : icon ? (
+				<Icon as={MENU_ICONS[icon]} className="size-4" />
+			) : null}
+			<RNView className="flex-1">
+				<Text>{children}</Text>
+				{subtitle ? (
+					<Text className="text-muted-foreground text-xs">{subtitle}</Text>
+				) : null}
+			</RNView>
 			{isOn ? <Icon as={Check} className="size-4" /> : null}
 		</DropdownMenuItem>
 	);

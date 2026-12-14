@@ -30,7 +30,6 @@ export function ZoomMenu({
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
 				<button
-					aria-label={menuLabel}
 					className={cn(
 						"flex h-6 items-center gap-1 rounded-md px-1.5 text-xs tabular-nums",
 						className,
@@ -39,6 +38,7 @@ export function ZoomMenu({
 					type="button"
 				>
 					<ZoomIn className="size-3.5" />
+					<span className="sr-only">{menuLabel} </span>
 					{zoom === "fit" ? fitLabel : percent(zoom)}
 					<ChevronDown className="size-3 opacity-60" />
 				</button>

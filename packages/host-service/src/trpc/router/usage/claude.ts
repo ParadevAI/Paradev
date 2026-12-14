@@ -3,17 +3,16 @@
  * the Claude Code OAuth token already on this machine, sent to the
  * undocumented `api.anthropic.com/api/oauth/usage` endpoint.
  *
- * Hard rule: tokens are read-only. If one is expired we report
- * `token_stale` (refresh token still good — the CLI refreshes on its next
- * run) or `token_expired` instead of refreshing — a second client
- * refreshing the token can trip Anthropic's token-reuse protection and sign
- * the CLI out.
+ * Hard rule: this process never refreshes a token. A second client
+ * refreshing it can trip Anthropic's token-reuse protection and sign the CLI
+ * out.
  */
 
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
+import { refreshClaudeLogin } from "./claude-login-refresh";
 import {
 	discoverClaudeProfiles,
 	keychainServicesForConfigDir,
@@ -211,9 +210,16 @@ export async function readProfileCredential(
 	return freshest ? { ...freshest, email: profile.email } : null;
 }
 
-export async function readClaudeLoginFingerprint(
+export interface ClaudeLoginState {
+	/** Changes on every re-login; null unless the access token is live. */
+	fingerprint: string | null;
+	/** A lapsed access token still counts: the CLI renews it on its next run. */
+	signedIn: boolean;
+}
+
+export async function readClaudeLoginState(
 	configDir: string | null,
-): Promise<string | null> {
+): Promise<ClaudeLoginState> {
 	const credential =
 		configDir === null
 			? pickFreshest(
@@ -240,9 +246,21 @@ export async function readClaudeLoginFingerprint(
 					credentialsPath: join(configDir, ".credentials.json"),
 					keychainServices: keychainServicesForConfigDir(configDir),
 				});
-	return credential && classifyLapsedToken(credential) === "live"
-		? createHash("sha256").update(credential.accessToken).digest("hex")
-		: null;
+	if (!credential) return { fingerprint: null, signedIn: false };
+	const lapsed = classifyLapsedToken(credential);
+	return {
+		fingerprint:
+			lapsed === "live"
+				? createHash("sha256").update(credential.accessToken).digest("hex")
+				: null,
+		signedIn: lapsed !== "token_expired",
+	};
+}
+
+export async function readClaudeLoginFingerprint(
+	configDir: string | null,
+): Promise<string | null> {
+	return (await readClaudeLoginState(configDir)).fingerprint;
 }
 
 /**
@@ -331,7 +349,11 @@ async function discoverClaudeCredentials(): Promise<{
 	const signedOutProfiles = profiles.filter(
 		(_profile, index) => profiled[index] === null,
 	);
-	return { credentials: [...byToken.values()], signedOutProfiles, apiProfiles };
+	return {
+		credentials: [...byToken.values()],
+		signedOutProfiles,
+		apiProfiles,
+	};
 }
 
 interface ClaudeUsageWindow {
@@ -550,8 +572,17 @@ async function fetchClaudeAccount(
 }
 
 export async function fetchClaudeAccounts(): Promise<UsageAccount[]> {
-	const { credentials, signedOutProfiles, apiProfiles } =
-		await discoverClaudeCredentials();
+	let discovered = await discoverClaudeCredentials();
+	const stale = discovered.credentials.filter(
+		(credential) => classifyLapsedToken(credential) === "token_stale",
+	);
+	if (stale.length > 0) {
+		const refreshed = await Promise.all(
+			stale.map((credential) => refreshClaudeLogin(credential.selection)),
+		);
+		if (refreshed.some(Boolean)) discovered = await discoverClaudeCredentials();
+	}
+	const { credentials, signedOutProfiles, apiProfiles } = discovered;
 	const accounts = await Promise.all(credentials.map(fetchClaudeAccount));
 	for (const profile of apiProfiles) {
 		accounts.push({

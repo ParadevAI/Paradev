@@ -26,7 +26,7 @@ import {
 import { Textarea } from "@superset/ui/textarea";
 import { useMutation } from "@tanstack/react-query";
 import { Flag } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTRPC } from "@/trpc/react";
 import { REPORT_REASONS } from "./constants";
 
@@ -43,6 +43,10 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 	const [reason, setReason] = useState<PageReportReason | "">("");
 	const [details, setDetails] = useState("");
 	const [email, setEmail] = useState("");
+	const [reasonMissing, setReasonMissing] = useState(false);
+	const [heldHeight, setHeldHeight] = useState<number | null>(null);
+	const contentRef = useRef<HTMLDivElement>(null);
+	const reasonRef = useRef<HTMLButtonElement>(null);
 
 	const report = useMutation(trpc.page.report.mutationOptions());
 
@@ -50,17 +54,29 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 		setReason("");
 		setDetails("");
 		setEmail("");
+		setReasonMissing(false);
+		setHeldHeight(null);
 		report.reset();
 	};
 
 	const submit = () => {
-		if (!reason) return;
-		report.mutate({
-			slug,
-			reason,
-			details: details.trim() || undefined,
-			reporterEmail: !signedIn && email.trim() ? email.trim() : undefined,
-		});
+		if (!reason) {
+			setReasonMissing(true);
+			reasonRef.current?.focus();
+			return;
+		}
+		report.mutate(
+			{
+				slug,
+				reason,
+				details: details.trim() || undefined,
+				reporterEmail: !signedIn && email.trim() ? email.trim() : undefined,
+			},
+			{
+				onSuccess: () =>
+					setHeldHeight(contentRef.current?.offsetHeight ?? null),
+			},
+		);
 	};
 
 	return (
@@ -68,8 +84,8 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 			modal
 			open={open}
 			onOpenChange={(next) => {
+				if (next) reset();
 				setOpen(next);
-				if (!next) reset();
 			}}
 		>
 			<DialogTrigger asChild>
@@ -78,10 +94,18 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 					<Trans>Report</Trans>
 				</Button>
 			</DialogTrigger>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent
+				ref={contentRef}
+				className="sm:max-w-md"
+				style={
+					report.isSuccess && heldHeight !== null
+						? { minHeight: heldHeight }
+						: undefined
+				}
+			>
 				{report.isSuccess ? (
-					<>
-						<DialogHeader>
+					<div className="flex flex-col gap-4 transition-opacity duration-200 starting:opacity-0 motion-reduce:transition-none">
+						<DialogHeader className="my-auto">
 							<DialogTitle>
 								<Trans>Thanks, we got it</Trans>
 							</DialogTitle>
@@ -97,7 +121,7 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 								<Trans>Close</Trans>
 							</Button>
 						</DialogFooter>
-					</>
+					</div>
 				) : (
 					<>
 						<DialogHeader>
@@ -119,11 +143,19 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 								</Label>
 								<Select
 									value={reason}
-									onValueChange={(value) =>
-										setReason(value as PageReportReason)
-									}
+									onValueChange={(value) => {
+										setReason(value as PageReportReason);
+										setReasonMissing(false);
+									}}
 								>
-									<SelectTrigger id="report-reason">
+									<SelectTrigger
+										id="report-reason"
+										ref={reasonRef}
+										aria-invalid={reasonMissing}
+										aria-describedby={
+											reasonMissing ? "report-reason-error" : undefined
+										}
+									>
 										<SelectValue
 											placeholder={t({ message: "Pick a reason" })}
 										/>
@@ -136,6 +168,14 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 										))}
 									</SelectContent>
 								</Select>
+								{reasonMissing && (
+									<p
+										id="report-reason-error"
+										className="text-destructive text-sm"
+									>
+										<Trans>Pick a reason to send this report.</Trans>
+									</p>
+								)}
 							</div>
 
 							<div className="flex flex-col gap-2">
@@ -180,7 +220,7 @@ export function ReportPageDialog({ slug, signedIn }: ReportPageDialogProps) {
 							<Button variant="ghost" onClick={() => setOpen(false)}>
 								<Trans>Cancel</Trans>
 							</Button>
-							<Button onClick={submit} disabled={!reason || report.isPending}>
+							<Button onClick={submit} disabled={report.isPending}>
 								{report.isPending ? (
 									<Trans>Sending…</Trans>
 								) : (

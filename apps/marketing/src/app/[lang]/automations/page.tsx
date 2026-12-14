@@ -5,7 +5,7 @@ import { COMPANY, SOCIAL } from "@superset/shared/constants";
 import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import { ProductHeroActions } from "@/app/[lang]/components/ProductHeroActions";
-import { localizedAlternates } from "@/app/[lang]/metadata";
+import { localizedAlternates, pageOpenGraph } from "@/app/[lang]/metadata";
 import { initServerI18n } from "@/app/i18n-server";
 import { env } from "@/env";
 import { AutomationsFAQ } from "./components/AutomationsFAQ";
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	const description = i18n._(
 		msg({
 			message:
-				"Write a prompt and pick an event or a schedule, like a review request, a Slack message, a Linear issue, a Sentry issue, or a webhook. Each run opens a workspace you can review and continue.",
+				"Paradev automations run an agent from a prompt on a schedule or an event, like a Slack message, a Linear issue, or a webhook. Review each run in its workspace.",
 		}),
 	);
 	const image = {
@@ -35,14 +35,14 @@ export async function generateMetadata(): Promise<Metadata> {
 		title,
 		description,
 		alternates: localizedAlternates(lang, "/automations"),
-		openGraph: {
+		openGraph: pageOpenGraph({
 			title,
 			description,
 			type: "website",
 			url: `${COMPANY.MARKETING_URL}/automations`,
 			siteName: COMPANY.NAME,
 			images: [image],
-		},
+		}),
 		twitter: {
 			card: "summary_large_image",
 			title,

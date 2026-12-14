@@ -18,12 +18,16 @@ import type { ExecGh } from "../../trpc/router/workspace-creation/utils/exec-gh"
 import { type GitFactory, resolveDefaultBranchName } from "../git";
 import { ConditionalGh } from "./utils/conditional-gh";
 import {
+	classifyGitHubHold,
 	GitHubAvailabilityGate,
 	type GitHubAvailabilityStatus,
 	GitHubUnavailableError,
 	isGitHubUnreachableError,
 } from "./utils/github-availability";
+import { isGithubRateLimitError } from "./utils/github-errors";
 import {
+	BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
+	type BatchedPullRequest,
 	fetchOpenPullRequests,
 	fetchOpenPullRequestsFromGh,
 	fetchPullRequestByHead,
@@ -36,6 +40,9 @@ import {
 	fetchPullRequestMergeQueueStateFromGh,
 	fetchPullRequestReviewDecision,
 	fetchPullRequestReviewDecisionFromGh,
+	fetchPullRequestsByHeads,
+	fetchPullRequestsByHeadsFromGh,
+	parseBatchedPullRequests,
 	parseMergedAt,
 } from "./utils/github-query";
 import type {
@@ -72,8 +79,9 @@ const SAFETY_NET_INTERVAL_MS = 5 * 60_000;
 // branch/HEAD/upstream changes. The 60s repo-PR cache deduplicates across
 // concurrent triggers.
 const PROJECT_REFRESH_INTERVAL_MS = 5 * 60_000;
-// Sweeps outlive this cache on purpose: they revalidate through ConditionalGh,
-// and a 304 costs no rate limit. Raising it past the sweep only makes PRs staler.
+// Sweeps outlive this cache on purpose: a sweep costs one batched query per
+// repository (304s on the REST fallback). Raising it past the sweep only makes
+// PRs staler.
 const REPO_PULL_REQUEST_CACHE_TTL_MS = 60_000;
 // A fetch that keeps failing (payload over maxBuffer, revoked auth, …) must
 // not respawn `gh` at full cadence forever: each consecutive failure doubles
@@ -95,6 +103,21 @@ function upstreamKey(
 ): string | null {
 	if (!owner || !repo) return null;
 	return `${owner.toLowerCase()}/${repo.toLowerCase()}#${branch}`;
+}
+
+// Branch stays case-sensitive so two case-variant branches can't share a
+// cache entry and return each other's PR.
+function pullRequestHeadCacheKey(
+	repo: { owner: string; name: string },
+	head: GitHubPullRequestHeadRef,
+): string {
+	return [
+		repo.owner.toLowerCase(),
+		repo.name.toLowerCase(),
+		head.owner.toLowerCase(),
+		head.repo.toLowerCase(),
+		head.branch,
+	].join("/");
 }
 
 type RepoProvider = "github";
@@ -264,6 +287,14 @@ export class PullRequestRuntimeManager {
 			fetchedAt: number;
 			consecutiveFailures: number;
 			fingerprint?: string;
+		}
+	>();
+	private readonly batchedPullRequestCache = new Map<
+		string,
+		{
+			promise: Promise<BatchedPullRequest | null>;
+			fetchedAt: number;
+			consecutiveFailures: number;
 		}
 	>();
 	private readonly openPullRequestsCache = new Map<
@@ -1373,6 +1404,7 @@ export class PullRequestRuntimeManager {
 		// hold: it is one call, and its success is what reopens the gate early
 		// once the network is back.
 		if (!options.probe) this.githubGate.assertReachable();
+		let ghFailure: unknown;
 		try {
 			const result = await viaGh();
 			this.githubGate.recordSuccess();
@@ -1382,6 +1414,7 @@ export class PullRequestRuntimeManager {
 				this.noteGitHubFailure(ghError);
 				throw ghError;
 			}
+			ghFailure = ghError;
 			console.warn(
 				`[host-service:pull-request-runtime] gh ${what} failed; falling back to Octokit`,
 				{ ...context, error: ghError },
@@ -1392,7 +1425,14 @@ export class PullRequestRuntimeManager {
 			this.githubGate.recordSuccess();
 			return result;
 		} catch (octokitError) {
-			this.noteGitHubFailure(octokitError);
+			// An Octokit failure that says nothing about the host (no token, a
+			// 404) must not hide a gh rate limit, or every sweep retries it.
+			this.noteGitHubFailure(
+				isGithubRateLimitError(ghFailure) &&
+					!isGithubRateLimitError(octokitError)
+					? ghFailure
+					: octokitError,
+			);
 			throw octokitError;
 		}
 	}
@@ -1489,18 +1529,9 @@ export class PullRequestRuntimeManager {
 		head: GitHubPullRequestHeadRef,
 		options: { bypassCache?: boolean } = {},
 	): Promise<GitHubPullRequestNode | null> {
-		// Branch stays case-sensitive so two case-variant branches can't share
-		// a cache entry and return each other's PR.
-		const cacheKey = [
-			repo.owner.toLowerCase(),
-			repo.name.toLowerCase(),
-			head.owner.toLowerCase(),
-			head.repo.toLowerCase(),
-			head.branch,
-		].join("/");
 		return this.cachedGitHubFetch(
 			this.pullRequestHeadCache,
-			cacheKey,
+			pullRequestHeadCacheKey(repo, head),
 			options,
 			() =>
 				this.fetchFromGitHub(
@@ -1521,6 +1552,73 @@ export class PullRequestRuntimeManager {
 					{ probe: options.bypassCache === true },
 				),
 		);
+	}
+
+	/**
+	 * One GraphQL query per repository for up to
+	 * `BATCHED_PULL_REQUEST_HEADS_PER_QUERY` heads, carrying each PR with its
+	 * reviews, checks, and merge-queue entry. The per-head REST path costs five
+	 * calls per branch on every sweep; this costs one per repository.
+	 */
+	private getBatchedPullRequestsByHead(
+		repo: NormalizedRepoIdentity,
+		heads: Map<string, GitHubPullRequestHeadRef>,
+		options: { bypassCache?: boolean },
+	): Map<string, Promise<BatchedPullRequest | null>> {
+		const results = new Map<string, Promise<BatchedPullRequest | null>>();
+		const pending: {
+			head: GitHubPullRequestHeadRef;
+			resolve: (value: BatchedPullRequest | null) => void;
+			reject: (error: unknown) => void;
+		}[] = [];
+		for (const [key, head] of heads) {
+			results.set(
+				key,
+				this.cachedGitHubFetch(
+					this.batchedPullRequestCache,
+					pullRequestHeadCacheKey(repo, head),
+					options,
+					() =>
+						new Promise((resolve, reject) => {
+							pending.push({ head, resolve, reject });
+						}),
+				),
+			);
+		}
+
+		for (
+			let start = 0;
+			start < pending.length;
+			start += BATCHED_PULL_REQUEST_HEADS_PER_QUERY
+		) {
+			const chunk = pending.slice(
+				start,
+				start + BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
+			);
+			const chunkHeads = chunk.map((entry) => entry.head);
+			this.fetchFromGitHub(
+				"batched PR lookup",
+				{ owner: repo.owner, name: repo.name, heads: chunkHeads.length },
+				() => fetchPullRequestsByHeadsFromGh(this.execGh, repo, chunkHeads),
+				async () =>
+					fetchPullRequestsByHeads(await this.github(), repo, chunkHeads),
+				{ probe: options.bypassCache === true },
+			)
+				.then((data) => parseBatchedPullRequests(data, chunkHeads))
+				.then(
+					(found) => {
+						chunk.forEach((entry, index) => {
+							const result = found[index] ?? null;
+							if (result instanceof Error) entry.reject(result);
+							else entry.resolve(result);
+						});
+					},
+					(error: unknown) => {
+						for (const entry of chunk) entry.reject(error);
+					},
+				);
+		}
+		return results;
 	}
 
 	private getCachedPullRequestDetails(
@@ -1768,8 +1866,34 @@ export class PullRequestRuntimeManager {
 		if (wantedRefs.size === 0) return { matched, failedKeys };
 
 		const latestByKey = new Map<string, GitHubPullRequestNode>();
+		const detailsByNumber = new Map<number, PullRequestDetails>();
+		const batched = this.getBatchedPullRequestsByHead(
+			repo,
+			wantedRefs,
+			options,
+		);
 		await Promise.all(
 			Array.from(wantedRefs.entries()).map(async ([key, head]) => {
+				try {
+					const found = await batched.get(key);
+					if (found) {
+						latestByKey.set(key, found.node);
+						if (!found.checksTruncated) {
+							detailsByNumber.set(found.node.number, found);
+						}
+					}
+					return;
+				} catch (error) {
+					// A held, rate-limited, or rejected request fails the same way
+					// over REST; only an answer the batch could not use falls back.
+					if (
+						error instanceof GitHubUnavailableError ||
+						classifyGitHubHold(error)
+					) {
+						failedKeys.add(key);
+						return;
+					}
+				}
 				try {
 					const node = await this.getCachedPullRequestByHead(
 						repo,
@@ -1842,9 +1966,9 @@ export class PullRequestRuntimeManager {
 
 		const now = Date.now();
 
-		const detailsByNumber = new Map<number, PullRequestDetails>();
 		await Promise.all(
 			Array.from(latestByKey.values()).map(async (node) => {
+				if (detailsByNumber.has(node.number)) return;
 				try {
 					detailsByNumber.set(
 						node.number,

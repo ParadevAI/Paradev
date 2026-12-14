@@ -1,12 +1,7 @@
 import type { ReactNode } from "react";
+import { cn } from "../../../../lib/utils";
 import { Badge } from "../../../ui/badge";
 import type { Tone } from "../../constants";
-
-const VARIANTS = {
-	ok: "success",
-	warn: "warning",
-	bad: "destructive",
-} as const;
 
 /** Exceptions get a badge; a quiet state is plain text, so the one that matters stands out. */
 export function ToneBadge({
@@ -16,8 +11,11 @@ export function ToneBadge({
 	tone: Tone;
 	children: ReactNode;
 }) {
-	if (tone === "idle") {
-		return <span className="text-xs whitespace-nowrap">{children}</span>;
-	}
-	return <Badge variant={VARIANTS[tone]}>{children}</Badge>;
+	if (tone === "warn") return <Badge variant="warning">{children}</Badge>;
+	if (tone === "bad") return <Badge variant="destructive">{children}</Badge>;
+	return (
+		<span className={cn("text-sm", tone === "idle" && "text-muted-foreground")}>
+			{children}
+		</span>
+	);
 }

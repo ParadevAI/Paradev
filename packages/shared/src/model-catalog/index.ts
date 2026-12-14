@@ -10,12 +10,32 @@ export type ModelMetadata = {
 	status?: string;
 };
 
+export type CatalogEffort = {
+	id: string;
+	label: string;
+	/** The model id a launch at this level runs, when each level is its own model. */
+	model?: string;
+};
+
+export const MODEL_TRAITS = ["fast", "thinking"] as const;
+export type ModelTrait = (typeof MODEL_TRAITS)[number];
+export type ModelTraits = Partial<Record<ModelTrait, boolean>>;
+
+/** Sibling models that differ only in traits the agent bakes into the model id. */
+export type CatalogVariant = {
+	base: string;
+	label: string;
+} & Record<ModelTrait, boolean>;
+
 export type CatalogModel = {
 	id: string;
 	label: string;
 	description?: string;
 	group?: string;
 	metadata?: ModelMetadata;
+	/** Effort levels the agent reported for this model. Absent means unknown. */
+	efforts?: CatalogEffort[];
+	variant?: CatalogVariant;
 };
 
 export type AgentModelCatalog = {
@@ -26,6 +46,8 @@ export type AgentModelCatalog = {
 	defaultModel?: { id: string; label: string };
 	/** The reasoning effort a launch without an effort override runs at. */
 	defaultEffort?: { id: string; label: string };
+	/** The effort levels the default model accepts, when the runtime says. */
+	defaultEfforts?: CatalogEffort[];
 };
 
 export type ModelFilters = {
@@ -104,4 +126,119 @@ export function uniqueModels(models: readonly CatalogModel[]): CatalogModel[] {
 		seen.add(model.id);
 		return true;
 	});
+}
+
+/** The family and level a per-level model id belongs to, when the catalog folds it into one. */
+export function findModelLevel(
+	models: readonly CatalogModel[],
+	id: string,
+): { model: CatalogModel; effort: CatalogEffort } | undefined {
+	if (models.some((model) => model.id === id)) return undefined;
+	for (const model of models) {
+		const effort = model.efforts?.find((option) => option.model === id);
+		if (effort) return { model, effort };
+	}
+	return undefined;
+}
+
+type VariantModel = { id: string; label: string; variant?: CatalogVariant };
+
+function siblingsOf<T extends VariantModel>(
+	models: readonly T[],
+	model: T,
+): T[] {
+	const base = model.variant?.base;
+	if (base === undefined) return [model];
+	return models.filter((entry) => entry.variant?.base === base);
+}
+
+/** One entry per base model: the sibling without traits when there is one. */
+export function collapseModelVariants<T extends VariantModel>(
+	models: readonly T[],
+): T[] {
+	const seen = new Set<string>();
+	return models.flatMap((model) => {
+		const variant = model.variant;
+		if (!variant) return [model];
+		if (seen.has(variant.base)) return [];
+		seen.add(variant.base);
+		const traitsOn = (entry: T) =>
+			MODEL_TRAITS.filter((trait) => entry.variant?.[trait]).length;
+		const plain = siblingsOf(models, model).reduce((best, entry) =>
+			traitsOn(entry) < traitsOn(best) ? entry : best,
+		);
+		return [{ ...plain, label: variant.label }];
+	});
+}
+
+export function collapsedModelId(
+	models: readonly VariantModel[],
+	id: string,
+): string {
+	const base = models.find((model) => model.id === id)?.variant?.base;
+	if (base === undefined) return id;
+	return (
+		collapseModelVariants(models).find((model) => model.variant?.base === base)
+			?.id ?? id
+	);
+}
+
+export function modelTraitToggles(
+	models: readonly VariantModel[],
+	id: string,
+): ModelTraits {
+	const variant = models.find((entry) => entry.id === id)?.variant;
+	if (!variant) return {};
+	const toggles: ModelTraits = {};
+	for (const trait of MODEL_TRAITS) {
+		if (pickModelVariant(models, id, { [trait]: !variant[trait] }) !== id)
+			toggles[trait] = variant[trait];
+	}
+	return toggles;
+}
+
+/**
+ * The sibling of `id` that has every `wanted` trait and is closest to `prefer`.
+ * It can turn other traits off to reach a listed combination, but never turns
+ * one on that was not asked for; with no such sibling it keeps `id`.
+ */
+export function pickModelVariant(
+	models: readonly VariantModel[],
+	id: string,
+	wanted: ModelTraits,
+	prefer: ModelTraits = {},
+): string {
+	const model = models.find((entry) => entry.id === id);
+	const variant = model?.variant;
+	if (!model || !variant) return id;
+	const target = (trait: ModelTrait) =>
+		wanted[trait] ?? prefer[trait] ?? variant[trait];
+	const allowed = siblingsOf(models, model).filter((entry) =>
+		MODEL_TRAITS.every((trait) => {
+			const on = entry.variant?.[trait] ?? false;
+			return wanted[trait] !== undefined
+				? on === wanted[trait]
+				: !on || target(trait);
+		}),
+	);
+	const score = (entry: VariantModel) =>
+		MODEL_TRAITS.filter(
+			(trait) => (entry.variant?.[trait] ?? false) === target(trait),
+		).length;
+	let best: VariantModel | undefined;
+	for (const entry of allowed) {
+		if (!best || score(entry) > score(best)) best = entry;
+	}
+	return best?.id ?? id;
+}
+
+export function modelTraitsOf(
+	models: readonly VariantModel[],
+	id: string,
+): ModelTraits {
+	const variant = models.find((model) => model.id === id)?.variant;
+	if (!variant) return {};
+	return Object.fromEntries(
+		MODEL_TRAITS.map((trait) => [trait, variant[trait]]),
+	) as ModelTraits;
 }

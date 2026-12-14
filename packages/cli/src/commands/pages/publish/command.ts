@@ -2,8 +2,10 @@ import { readFileSync, statSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
 import { boolean, CLIError, positional, string } from "@superset/cli-framework";
 import { readPublicEnv } from "@superset/shared/public-env";
+import { pagesPublish } from "@superset/tools/operations/pages/publish";
 import { OFFERED_VISIBILITIES } from "@superset/trpc/page-schema";
 import { command } from "../../../lib/command";
+import { createCliToolContext, runOperation } from "../../../lib/tool-context";
 import { resolveWorkspaceId } from "../workspaceRef";
 import {
 	collectDirectoryPublish,
@@ -17,7 +19,7 @@ import {
 	resolveEntryPath,
 } from "./utils/resolveEntryPath";
 import { resolvePageId } from "./utils/resolvePageId";
-import { uploadAssets, uploadDocument } from "./utils/upload";
+import { assertDocumentFits, uploadAssets } from "./utils/upload";
 
 export default command({
 	description: "Publish an HTML file, or a directory of files, as a page",
@@ -116,13 +118,16 @@ export default command({
 				? basename(inputPath).replace(/[-_]+/g, " ").trim()
 				: undefined);
 
-		// First, so an oversized document is refused before anything is created
-		// for it. The upload is not tied to a page; publish is what binds them.
-		const { fileId } = await uploadDocument({
-			api: ctx.api,
-			bytes: document,
-			filename,
-		});
+		assertDocumentFits(document);
+		let html: string;
+		try {
+			html = new TextDecoder("utf-8", { fatal: true }).decode(document);
+		} catch {
+			throw new CLIError(
+				`${filename} is not UTF-8 text`,
+				"Save the page as UTF-8 and publish it again",
+			);
+		}
 
 		// Assets stage against a page, so a directory publish resolves or creates
 		// one before uploading. A single-file publish still lets `publish` mint it.
@@ -147,20 +152,25 @@ export default command({
 					pageId: target.id,
 				});
 			}
-			page = await ctx.api.page.publish.mutate({
-				fileId,
-				filename,
-				...(pageId ? { pageId } : (link ?? {})),
-				...(title ? { title } : {}),
-				...(options.description ? { description: options.description } : {}),
-				...(options.label ? { label: options.label } : {}),
-				...(options.visibility
-					? {
-							visibility:
-								options.visibility as (typeof OFFERED_VISIBILITIES)[number],
-						}
-					: {}),
-			});
+			const { data } = await runOperation(
+				pagesPublish,
+				{
+					html,
+					filename,
+					...(pageId ? { pageId } : (link ?? {})),
+					title: title || undefined,
+					description: options.description,
+					label: options.label,
+					visibility: options.visibility as
+						| (typeof OFFERED_VISIBILITIES)[number]
+						| undefined,
+				},
+				createCliToolContext(ctx, { host: undefined, local: undefined }),
+			);
+			const { republish: _mcpHint, ...published } = data as typeof data & {
+				republish?: string;
+			};
+			page = published;
 		} catch (error) {
 			if (target?.created && !link) {
 				await ctx.api.page.delete

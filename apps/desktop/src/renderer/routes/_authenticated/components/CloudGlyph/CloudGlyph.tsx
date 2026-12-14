@@ -1,8 +1,15 @@
 import { cn } from "@superset/ui/utils";
 import "./cloud-glyph.css";
+import { buildCloudArcFrames, CLOUD_OUTLINE } from "./utils/cloudArcFrames";
 
-const CLOUD_OUTLINE =
-	"M4.5 12.5h7a3 3 0 0 0 .4-5.97A4 4 0 0 0 4.2 7.6A2.5 2.5 0 0 0 4.5 12.5Z";
+const ARC_FRAME_COUNT = 120;
+const ARC_FRAME_WIDTH = 16;
+const ARC_STRIP_WIDTH = ARC_FRAME_COUNT * ARC_FRAME_WIDTH;
+const CLOUD_ARC_FRAMES = buildCloudArcFrames({
+	frames: ARC_FRAME_COUNT,
+	frameWidth: ARC_FRAME_WIDTH,
+	dashFraction: 0.26,
+});
 
 export type CloudGlyphState = "on" | "asleep" | "connecting";
 
@@ -36,7 +43,19 @@ export function CloudGlyph({
 				)}
 			/>
 			{isConnecting && (
-				<path d={CLOUD_OUTLINE} pathLength={100} className="cloud-glyph-arc" />
+				// Chromium runs a transform animation on the compositor only for an HTML box, not for an SVG element.
+				<foreignObject width={ARC_FRAME_WIDTH} height={ARC_FRAME_WIDTH}>
+					<div className="cloud-glyph-arc">
+						<svg
+							viewBox={`0 0 ${ARC_STRIP_WIDTH} ${ARC_FRAME_WIDTH}`}
+							width={ARC_STRIP_WIDTH}
+							height={ARC_FRAME_WIDTH}
+							aria-hidden="true"
+						>
+							<path d={CLOUD_ARC_FRAMES} />
+						</svg>
+					</div>
+				</foreignObject>
 			)}
 		</svg>
 	);

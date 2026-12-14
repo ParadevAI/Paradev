@@ -83,6 +83,7 @@ export function PresenceStack({
 										},
 									]}
 									size={32}
+									decorative
 								/>
 								<div className="min-w-0">
 									<div className="truncate text-sm font-medium">

@@ -28,6 +28,7 @@ import {
 } from "../../../../../useChangeset";
 import { createGetDiffInput } from "../../utils/createGetDiffInput";
 import { isGeneratedDiffFile } from "../../utils/diffLoadingGuards";
+import { needsNewFileContentsToEdit } from "../../utils/editableDiff";
 import type {
 	DeferredDiffReason,
 	DiffAnnotationMetadata,
@@ -55,6 +56,22 @@ interface UseDiffCodeViewItemsOptions {
 		string,
 		DiffLineAnnotation<DiffAnnotationMetadata>[]
 	> | null;
+	/** Builds a complete diff for a new file someone started editing. */
+	loadNewFileEditDiff?: (
+		itemId: string,
+		fileDiff: FileDiffMetadata,
+		signal: AbortSignal,
+	) => Promise<FileDiffMetadata>;
+}
+
+interface NewFileEditDiff {
+	source: FileDiffMetadata;
+	diff: FileDiffMetadata;
+}
+
+interface PendingNewFileEditDiff {
+	source: FileDiffMetadata;
+	controller: AbortController;
 }
 
 interface UseDiffCodeViewItemsResult {
@@ -172,6 +189,7 @@ export function useDiffCodeViewItems({
 	editingSet,
 	annotationsByPath,
 	extraAnnotationsByItemId,
+	loadNewFileEditDiff,
 }: UseDiffCodeViewItemsOptions): UseDiffCodeViewItemsResult {
 	const { client: trpcClient } = workspaceTrpc.useUtils();
 	// Generated artifacts (lockfiles, compiled catalogs) stay collapsed behind
@@ -441,6 +459,9 @@ export function useDiffCodeViewItems({
 	// Pierre compares files by content, so a fresh but equal object makes it
 	// lay out one file and render another, and it throws.
 	const placeholderFilesRef = useRef(new Map<string, FileContents>());
+	const [newFileEditDiffs, setNewFileEditDiffs] = useState<
+		ReadonlyMap<string, NewFileEditDiff>
+	>(() => new Map());
 
 	const items = useMemo<CodeViewItem<DiffAnnotationMetadata>[]>(() => {
 		const nextItems: CodeViewItem<DiffAnnotationMetadata>[] = [];
@@ -486,10 +507,14 @@ export function useDiffCodeViewItems({
 			}
 
 			const latestDiff = diffByItemId.get(itemId);
-			const fileDiff =
+			let fileDiff =
 				editing && latestDiff
 					? (editingDiffs.get(itemId) ?? latestDiff)
 					: latestDiff;
+			if (editing && fileDiff && needsNewFileContentsToEdit(fileDiff)) {
+				const complete = newFileEditDiffs.get(itemId);
+				if (complete?.source === fileDiff) fileDiff = complete.diff;
+			}
 			if (editing && fileDiff) editingDiffs.set(itemId, fileDiff);
 			else editingDiffs.delete(itemId);
 			if (!fileDiff) {
@@ -521,6 +546,7 @@ export function useDiffCodeViewItems({
 				continue;
 			}
 
+			const edit = editing && !needsNewFileContentsToEdit(fileDiff);
 			const baseAnnotations = getAnnotationsForFile(annotationsByPath, file);
 			const extra = extraAnnotationsByItemId?.get(itemId);
 			const annotations =
@@ -536,7 +562,7 @@ export function useDiffCodeViewItems({
 					file.additions,
 					file.deletions,
 					collapsed ? "1" : "0",
-					editing ? "editing" : "readonly",
+					edit ? "editing" : "readonly",
 					getAnnotationsVersion(annotations),
 				].join("\0"),
 			);
@@ -547,7 +573,7 @@ export function useDiffCodeViewItems({
 				fileDiff,
 				annotations,
 				collapsed,
-				edit: editing,
+				edit,
 				version,
 			});
 		}
@@ -562,7 +588,60 @@ export function useDiffCodeViewItems({
 		collapsedSet,
 		editingSet,
 		extraAnnotationsByItemId,
+		newFileEditDiffs,
 	]);
+
+	const loadNewFileEditDiffRef = useRef(loadNewFileEditDiff);
+	loadNewFileEditDiffRef.current = loadNewFileEditDiff;
+	const pendingNewFileEditDiffsRef = useRef(
+		new Map<string, PendingNewFileEditDiff>(),
+	);
+	useEffect(() => {
+		const pending = pendingNewFileEditDiffsRef.current;
+		return () => {
+			for (const entry of pending.values()) entry.controller.abort();
+			pending.clear();
+		};
+	}, []);
+	useEffect(() => {
+		const editingIds = new Set<string>();
+		for (const [itemId, file] of fileByItemId) {
+			if (editingSet.has(getChangesetFileKey(file))) editingIds.add(itemId);
+		}
+		const pending = pendingNewFileEditDiffsRef.current;
+		for (const [itemId, entry] of pending) {
+			if (editingIds.has(itemId)) continue;
+			entry.controller.abort();
+			pending.delete(itemId);
+		}
+		if ([...newFileEditDiffs.keys()].some((id) => !editingIds.has(id))) {
+			setNewFileEditDiffs(
+				(current) => new Map([...current].filter(([id]) => editingIds.has(id))),
+			);
+		}
+		const load = loadNewFileEditDiffRef.current;
+		if (!load) return;
+		for (const item of items) {
+			if (item.type !== "diff" || !editingIds.has(item.id)) continue;
+			const source = item.fileDiff;
+			if (!needsNewFileContentsToEdit(source)) continue;
+			if (pending.get(item.id)?.source === source) continue;
+			pending.get(item.id)?.controller.abort();
+			const entry = { source, controller: new AbortController() };
+			pending.set(item.id, entry);
+			load(item.id, source, entry.controller.signal).then(
+				(diff) => {
+					if (pending.get(item.id) !== entry) return;
+					pending.delete(item.id);
+					setNewFileEditDiffs((current) =>
+						new Map(current).set(item.id, { source, diff }),
+					);
+				},
+				// The loader reports the failure and ends the edit session.
+				() => {},
+			);
+		}
+	}, [items, fileByItemId, editingSet, newFileEditDiffs]);
 
 	return {
 		items,

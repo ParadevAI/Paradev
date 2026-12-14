@@ -18,13 +18,21 @@ export const lsofCommand = () =>
  * lsof exits 1 when no PIDs match the filter, and ps exits 1 when any listed
  * pid is gone — both are legitimate partial results. Aborts, timeouts, and
  * signal-kills are NOT tolerated: partial stdout from a killed child is not a
- * trustworthy snapshot, so rethrow and let the caller's outer catch turn it
- * into an empty result.
+ * trustworthy snapshot. A full listener scan also rejects partial results,
+ * accepting exit 1 only when lsof returned no rows or diagnostics.
  */
 export async function runTolerant(
 	file: string,
 	args: string[],
-	options: { maxBuffer: number; timeout: number; signal?: AbortSignal },
+	{
+		allowPartialOutput = true,
+		...options
+	}: {
+		maxBuffer: number;
+		timeout: number;
+		signal?: AbortSignal;
+		allowPartialOutput?: boolean;
+	},
 ): Promise<string> {
 	try {
 		const { stdout } = await execFileAsync(file, args, options);
@@ -33,6 +41,7 @@ export async function runTolerant(
 		if (err && typeof err === "object") {
 			const execErr = err as {
 				stdout?: string | Buffer;
+				stderr?: string | Buffer;
 				code?: unknown;
 				killed?: boolean;
 				signal?: unknown;
@@ -47,7 +56,15 @@ export async function runTolerant(
 				throw err;
 			}
 			if (typeof execErr.code === "number" && "stdout" in execErr) {
-				return String(execErr.stdout ?? "");
+				const stdout = String(execErr.stdout ?? "");
+				if (
+					allowPartialOutput ||
+					(execErr.code === 1 &&
+						!stdout.trim() &&
+						!String(execErr.stderr ?? "").trim())
+				) {
+					return stdout;
+				}
 			}
 		}
 		throw err;

@@ -4,12 +4,14 @@ import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
+import type { AgentModelCatalog } from "@superset/shared/agent-models";
 import { TRPCError } from "@trpc/server";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type { HostDb } from "../../../db";
 import * as schema from "../../../db/schema";
+import { recordTerminalCatalog } from "../../../model-catalog/reported";
 import { TerminalAgentStore } from "../../../terminal-agents";
 import type { HostServiceContext } from "../../../types";
 import { importCloudAttachments } from "../attachments/attachments";
@@ -33,6 +35,7 @@ import {
 	validateAgentModelSelection,
 	validateAgentModeSelection,
 	validateAgentResumeSelection,
+	validateChatLaunchOptions,
 } from "./agents";
 
 const argvConfig = {
@@ -583,6 +586,47 @@ describe("buildTerminalAgentLaunch", () => {
 		).toThrow(/Unsupported model "claude-opus-9" for Claude/);
 	});
 
+	it("accepts and launches the effort levels the agent reported for a model", () => {
+		const db = createTestDb();
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "00000000-0000-0000-0000-00000000000e",
+				presetId: "agy",
+				label: "Antigravity",
+				command: "agy",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				resumeArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 4,
+			})
+			.run();
+		const launch = (effort: string) =>
+			buildTerminalAgentLaunch(db, {
+				workspaceId: "11111111-1111-1111-1111-111111111111",
+				agent: "agy",
+				prompt: "p",
+				model: "gpt-oss-120b",
+				effort,
+			});
+		expect(() => launch("medium")).toThrow(/does not support a reasoning/);
+		recordTerminalCatalog(db, "00000000-0000-0000-0000-00000000000e", {
+			availability: "reported",
+			models: [
+				{
+					id: "gpt-oss-120b",
+					label: "GPT-OSS 120B",
+					efforts: [{ id: "medium", label: "Medium" }],
+				},
+			],
+		});
+		expect(launch("medium").fullCommand).toContain(
+			"--model gpt-oss-120b --effort medium",
+		);
+		expect(() => launch("high")).toThrow(/Unsupported reasoning effort "high"/);
+	});
+
 	it("throws NOT_FOUND for an unknown agent", () => {
 		const db = createTestDb();
 		expect(() =>
@@ -931,6 +975,90 @@ describe("validateAgentLaunchOptions", () => {
 		expect(() =>
 			validateAgentLaunchOptions(db, { agent: "claude", mode: "auto" }),
 		).toThrow("Claude does not support a launch mode override");
+	});
+});
+
+describe("validateChatLaunchOptions", () => {
+	function seedClaude(db: HostDb) {
+		db.insert(schema.hostAgentConfigs)
+			.values({
+				id: "00000000-0000-0000-0000-00000000000e",
+				presetId: "claude",
+				label: "Claude",
+				command: "claude",
+				argsJson: "[]",
+				promptTransport: "argv",
+				promptArgsJson: "[]",
+				envJson: "{}",
+				displayOrder: 0,
+			})
+			.run();
+	}
+
+	const catalog: AgentModelCatalog = {
+		availability: "reported",
+		models: [
+			{ id: "opus", label: "Opus" },
+			{ id: "sonnet", label: "Sonnet" },
+		],
+		defaultModel: { id: "opus", label: "Opus" },
+		defaultEfforts: [
+			{ id: "low", label: "Low" },
+			{ id: "high", label: "High" },
+		],
+	};
+
+	function check(
+		launch: { model?: string; effort?: string; surface?: "chat" | "terminal" },
+		reported: AgentModelCatalog = catalog,
+	) {
+		const db = createTestDb();
+		seedClaude(db);
+		const ctx = {
+			db,
+			runtime: { chat: () => ({ live: { supports: () => true } }) },
+		} as unknown as Pick<HostServiceContext, "db" | "runtime">;
+		return validateChatLaunchOptions(
+			ctx,
+			{ agent: "claude", surface: "chat", ...launch },
+			{},
+			async () => reported,
+		);
+	}
+
+	it("rejects a model the chat does not offer", async () => {
+		await expect(check({ model: "sonet" })).rejects.toThrow(
+			'Unsupported model "sonet" for Claude. Choose one of: opus, sonnet.',
+		);
+	});
+
+	it("rejects an effort the chat's default model does not offer", async () => {
+		await expect(check({ effort: "ultra" })).rejects.toThrow(
+			'Unsupported reasoning effort "ultra" for Claude. Choose one of: low, high.',
+		);
+	});
+
+	it("accepts a model and an effort the chat offers", async () => {
+		await expect(check({ model: "opus" })).resolves.toBeUndefined();
+		await expect(check({ effort: "high" })).resolves.toBeUndefined();
+	});
+
+	it("treats the default alias as the chat's default model", async () => {
+		await expect(
+			check({ model: "default", effort: "high" }),
+		).resolves.toBeUndefined();
+		await expect(check({ model: "default", effort: "ultra" })).rejects.toThrow(
+			'Unsupported reasoning effort "ultra" for Claude.',
+		);
+	});
+
+	it("skips a terminal launch and a catalog the chat did not report", async () => {
+		await expect(
+			check({ model: "sonet", surface: "terminal" }),
+		).resolves.toBeUndefined();
+		await expect(
+			check({ model: "sonet" }, { ...catalog, availability: "unknown" }),
+		).resolves.toBeUndefined();
 	});
 });
 
