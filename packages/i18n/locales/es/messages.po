@@ -93,6 +93,9 @@ msgstr "(sin salida)"
 msgid "(you)"
 msgstr "(tú)"
 
+msgid "[Fork] {workspaceName}"
+msgstr "[Fork] {workspaceName}"
+
 msgid "[prompt]"
 msgstr "[prompt]"
 
@@ -6568,6 +6571,9 @@ msgstr "No se sabe cómo va el traslado de este chat. Si no se trasladó, sigue 
 msgid "Couldn’t finish deleting workspaces"
 msgstr "No se pudo terminar de eliminar los espacios de trabajo"
 
+msgid "Couldn't fork workspace"
+msgstr "No se pudo bifurcar el espacio de trabajo"
+
 msgid "Couldn't forward port {portNumber}"
 msgstr "No se pudo reenviar el puerto {portNumber}"
 
@@ -9864,6 +9870,9 @@ msgstr "Argumentos de fork"
 
 msgid "Fork conversation"
 msgstr "Bifurcar conversación"
+
+msgid "Fork here"
+msgstr "Bifurcar desde aquí"
 
 msgid "Fork into Chat"
 msgstr "Bifurcar en el chat"
@@ -23481,6 +23490,9 @@ msgstr "Actualiza la guía de configuración"
 
 msgid "Update the value for <0>{key}</0>"
 msgstr "Actualiza el valor de <0>{key}</0>"
+
+msgid "Update this host to fork worktrees"
+msgstr "Actualiza este host para bifurcar árboles de trabajo"
 
 msgid "Update this host to message subagents"
 msgstr "Actualiza este host para enviar mensajes a los subagentes"
