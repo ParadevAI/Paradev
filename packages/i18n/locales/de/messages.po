@@ -10930,6 +10930,9 @@ msgstr "in einem Terminal auf diesem Host aus."
 msgid "In Apple's window, click Install. It takes a few minutes, and this page updates when it's done."
 msgstr "Klicke in Apples Fenster auf „Installieren“. Das dauert ein paar Minuten, und diese Seite aktualisiert sich, sobald es fertig ist."
 
+msgid "In cloud environments, /workspace and the home folder are separate mounts, so a hard link between them fails. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "In Cloud-Umgebungen sind /workspace und der Home-Ordner getrennte Mounts, daher schlägt ein Hardlink zwischen ihnen fehl. Kopiere stattdessen mit cp -a oder weiche darauf aus, wenn der Link fehlschlägt."
+
 msgid "In just a few months, <0>tens of thousands of engineers</0> run Paradev as their primary IDE, at companies like Wix, DoorDash, and Netflix."
 msgstr "In nur wenigen Monaten nutzen <0>Zehntausende Entwickler</0> Paradev als ihre primäre IDE, in Unternehmen wie Wix, DoorDash und Netflix."
 
