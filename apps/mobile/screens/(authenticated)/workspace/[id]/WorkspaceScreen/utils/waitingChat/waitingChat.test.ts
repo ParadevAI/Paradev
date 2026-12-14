@@ -9,6 +9,7 @@ const opening = {
 	launching: false,
 	tabKind: "chat" as const,
 	pending: false,
+	sentFrom: false,
 	chatClosed: false,
 	ended: false,
 };
@@ -66,4 +67,16 @@ test("an ended chat holds its prompts", () => {
 
 test("an ended chat shows its stored copy and notice, not a live view", () => {
 	expect(waitingChat({ ...opening, ended: true }).waiting).toBe(false);
+});
+
+test("a live view that mounted to send stays up once its prompts left the store", () => {
+	const sent = {
+		...opening,
+		sessionsUnknown: false,
+		tabKind: null,
+		sentFrom: true,
+	};
+	expect(waitingChat(sent).waiting).toBe(true);
+	expect(waitingChat({ ...sent, chatClosed: true }).waiting).toBe(false);
+	expect(waitingChat({ ...sent, ended: true }).waiting).toBe(false);
 });
