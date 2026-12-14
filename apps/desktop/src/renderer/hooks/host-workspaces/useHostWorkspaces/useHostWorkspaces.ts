@@ -195,10 +195,12 @@ export function useHostWorkspacesSource(
 			// Bounded retries so an online-per-cloud but tunnel-less relay
 			// target settles into isError quickly instead of holding isReady.
 			retry: 1,
-			queryFn: hostQueryFn(target.hostUrl, async (hostUrl) => {
+			queryFn: hostQueryFn(target.hostUrl, async (hostUrl, { signal }) => {
 				const client = getHostServiceClientByUrl(hostUrl);
 				const served = (
-					(await client.workspace.list.query()) as HostWorkspaceRow[]
+					(await client.workspace.list.query(undefined, {
+						signal,
+					})) as HostWorkspaceRow[]
 				).map(normalizeServedWorkspaceRow);
 				// A sandbox reports the machine id of the container it happens to
 				// be running in, which addresses nothing from here. Restate it as
@@ -207,11 +209,13 @@ export function useHostWorkspacesSource(
 				const rows = target.isSandbox
 					? served.map((row) => ({ ...row, hostId: target.machineId }))
 					: served;
-				saveHostWorkspacesSnapshot(
-					target.organizationId,
-					target.machineId,
-					rows,
-				);
+				if (!signal.aborted) {
+					saveHostWorkspacesSnapshot(
+						target.organizationId,
+						target.machineId,
+						rows,
+					);
+				}
 				return rows;
 			}),
 			notifyOnChangeProps: PICKED_QUERY_PROPS,
