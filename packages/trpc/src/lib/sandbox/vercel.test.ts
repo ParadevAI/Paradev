@@ -1052,6 +1052,24 @@ describe("wakeSandbox", () => {
 		]);
 	});
 
+	test("a box read running gets the current agent tools drive before a call can resume it", async () => {
+		running = true;
+		calls.length = 0;
+		const patches: Array<{ mounts?: Record<string, unknown> }> = [];
+		const update = box.update;
+		box.update = async (patch?: { mounts?: Record<string, unknown> }) => {
+			patches.push(patch ?? {});
+			calls.push("update");
+		};
+		try {
+			await wake();
+		} finally {
+			box.update = update;
+		}
+		expect(calls.slice(0, 2)).toEqual(["update", "extendTimeout"]);
+		expect(patches[0]?.mounts?.["/opt/agents"]).toBeDefined();
+	});
+
 	test("a box read stopped runs beforeResume once, before its own resume", async () => {
 		running = false;
 		expect(await wake()).toEqual([{ memoryMb: 8192, vcpus: 4 }]);
