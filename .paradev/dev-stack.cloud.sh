@@ -33,6 +33,11 @@ if [ "$MEMORY_MB" -ge "$DESKTOP_DEV_MIN_MB" ]; then
 else
   echo "dev-stack: ${MEMORY_MB} MB box; skipping the desktop dev build (needs ${DESKTOP_DEV_MIN_MB})"
 fi
+# superset-memguard SIGKILLs the largest dev process under memory pressure, and
+# `next dev` then exits without a log line. Start the API again once it has run.
+API_DEV="apps/api/node_modules/.bin/[n]ext dev"
+tmux new-window -t paradev -n api-restart -c "$ROOT_DIR" \
+  "export NODE_ENV=development; set -a; . '$ROOT_DIR/.env'; set +a; until pgrep -f '$API_DEV' >/dev/null; do sleep 5; done; while sleep 5; do pgrep -f '$API_DEV' >/dev/null && continue; echo \"dev-stack: api dev exited at \$(date -u +%T), restarting; see $LOG_DIR/memguard.log\"; bunx turbo run dev --filter=@superset/api --only; done 2>&1 | tee '$LOG_DIR/api-restart.log'"
 tmux new-window -t paradev -n realtime -c "$ROOT_DIR" \
   "bash '$ROOT_DIR/apps/realtime/scripts/dev-local.sh' 2>&1 | tee '$LOG_DIR/realtime-dev.log'"
 # shellcheck source=/dev/null
