@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { TRPCError } from "@trpc/server";
 import type { GitCredentialProvider } from "../../../../runtime/git/types";
 import {
+	isGithubAccessRefusedError,
 	isGithubAuthError,
 	isGithubNotFoundError,
 	isGithubRateLimitError,
@@ -290,6 +291,68 @@ describe("auth error detection", () => {
 	});
 });
 
+describe("isGithubAccessRefusedError", () => {
+	function httpError(status: number, message: string) {
+		return Object.assign(new Error(message), { status });
+	}
+
+	test("matches an organization's SAML and OAuth App restrictions", () => {
+		expect(
+			isGithubAccessRefusedError(
+				httpError(
+					403,
+					"Resource protected by organization SAML enforcement. You must grant your OAuth token access to an organization within this enterprise.",
+				),
+			),
+		).toBe(true);
+		expect(
+			isGithubAccessRefusedError(
+				httpError(
+					403,
+					"Although you appear to have the correct authorization credentials, the `acme` organization has enabled OAuth App access restrictions, meaning that data access to third-parties is limited.",
+				),
+			),
+		).toBe(true);
+	});
+
+	test("matches a search naming repos the credential cannot see", () => {
+		expect(
+			isGithubAccessRefusedError(
+				httpError(
+					422,
+					'Validation Failed: {"message":"The listed users and repositories cannot be searched either because the resources do not exist or you do not have permission to view them.","resource":"Search","field":"q","code":"invalid"}',
+				),
+			),
+		).toBe(true);
+	});
+
+	test("does not match other 403s, other 422s, or the same text without a GitHub status", () => {
+		expect(
+			isGithubAccessRefusedError(
+				httpError(403, "Resource not accessible by integration"),
+			),
+		).toBe(false);
+		expect(
+			isGithubAccessRefusedError(
+				httpError(
+					422,
+					'Validation Failed: {"resource":"PullRequest","field":"head","code":"invalid"}',
+				),
+			),
+		).toBe(false);
+		expect(
+			isGithubAccessRefusedError(
+				new Error("Resource protected by organization SAML enforcement."),
+			),
+		).toBe(false);
+		expect(
+			isGithubAccessRefusedError(
+				httpError(500, "Resource protected by organization SAML enforcement."),
+			),
+		).toBe(false);
+	});
+});
+
 describe("githubRequestError", () => {
 	const credentials: GitCredentialProvider = {
 		getCredentials: async () => ({ env: {} }),
@@ -326,6 +389,17 @@ describe("githubRequestError", () => {
 		});
 		const error = githubRequestError(requestError, credentials) as TRPCError;
 		expect(error.code).toBe("SERVICE_UNAVAILABLE");
+	});
+
+	test("an organization's access policy is forbidden, not a 500", () => {
+		const error = githubRequestError(
+			Object.assign(
+				new Error("Resource protected by organization SAML enforcement."),
+				{ status: 403 },
+			),
+			credentials,
+		) as TRPCError;
+		expect(error.code).toBe("FORBIDDEN");
 	});
 
 	test("anything else passes through untouched", () => {
