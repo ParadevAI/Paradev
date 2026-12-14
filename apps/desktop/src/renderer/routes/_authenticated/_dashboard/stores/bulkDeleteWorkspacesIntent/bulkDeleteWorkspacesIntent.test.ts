@@ -66,6 +66,16 @@ describe("useBulkDeleteWorkspacesIntent", () => {
 		expect(state().failures).toHaveLength(0);
 	});
 
+	test("a request during a run is ignored", () => {
+		state().request([workspace("a")]);
+		const id = state().requestId;
+		state().markRunning(id);
+
+		state().request([workspace("b")]);
+		expect(state().requestId).toBe(id);
+		expect(state().targets.map((target) => target.id)).toEqual(["a"]);
+	});
+
 	test("transitions from a superseded request are ignored", () => {
 		state().request([workspace("a")]);
 		const stale = state().requestId;

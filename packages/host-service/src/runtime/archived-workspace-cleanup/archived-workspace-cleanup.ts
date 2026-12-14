@@ -1,6 +1,8 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { hostSettings, projects, workspaces } from "../../db/schema";
 import { destroyWorkspace } from "../../trpc/router/workspace-cleanup";
+import { cleanupGitOps } from "../../trpc/router/workspace-cleanup/git-ops";
+import { isLocalCheckoutWorkspace } from "../../trpc/router/workspace-cleanup/is-local-checkout-workspace";
 import type { HostServiceContext } from "../../types";
 import { isUserArchived, userArchived } from "../../workspaces/archive-state";
 import { getLocalWorkspace } from "../../workspaces/local-workspace-store";
@@ -20,11 +22,35 @@ export function selectExpiredArchivedWorkspaces(
 		.map((row) => row.id);
 }
 
-let running = false;
+/** False when deleting could lose work, or when the git state is unknown. */
+export async function hasNoUnsavedWork(
+	ctx: HostServiceContext,
+	workspaceId: string,
+): Promise<boolean> {
+	const { local, sharesProjectCheckout } = await isLocalCheckoutWorkspace(
+		ctx,
+		workspaceId,
+	);
+	if (!local) return false;
+	if (sharesProjectCheckout) return true;
+	try {
+		const gitEnv = await cleanupGitOps.resolveGitEnv(ctx, local.worktreePath);
+		const state = await cleanupGitOps.readWorktreeState({
+			worktreePath: local.worktreePath,
+			gitEnv,
+			ignoreInitialCommit: local.type === "session",
+		});
+		return !state.hasChanges && !state.hasUnpushedCommits;
+	} catch {
+		return false;
+	}
+}
+
+const runningHosts = new WeakSet<HostServiceContext>();
 
 /**
  * Deletes user-archived workspaces older than the host's retention setting.
- * Never forced and never deletes the branch: a worktree with uncommitted
+ * Never forced and never deletes the branch. A workspace with uncommitted
  * changes or unpushed commits stays archived.
  */
 export async function runArchivedWorkspaceCleanup(
@@ -32,10 +58,15 @@ export async function runArchivedWorkspaceCleanup(
 	{
 		now = Date.now(),
 		destroy = destroyWorkspace,
-	}: { now?: number; destroy?: typeof destroyWorkspace } = {},
+		isSafeToDelete = hasNoUnsavedWork,
+	}: {
+		now?: number;
+		destroy?: typeof destroyWorkspace;
+		isSafeToDelete?: typeof hasNoUnsavedWork;
+	} = {},
 ): Promise<number> {
-	if (running) return 0;
-	running = true;
+	if (runningHosts.has(ctx)) return 0;
+	runningHosts.add(ctx);
 	try {
 		const retentionDays =
 			ctx.db
@@ -55,6 +86,7 @@ export async function runArchivedWorkspaceCleanup(
 			retentionDays,
 			now,
 		)) {
+			if (!(await isSafeToDelete(ctx, id))) continue;
 			const row = getLocalWorkspace(ctx.db, id);
 			if (!row || !isUserArchived(row)) continue;
 			try {
@@ -68,10 +100,7 @@ export async function runArchivedWorkspaceCleanup(
 			} catch (err) {
 				console.warn(
 					"[archived-workspace-cleanup] kept an archived workspace",
-					{
-						workspaceId: id,
-						err,
-					},
+					{ workspaceId: id, err },
 				);
 			}
 		}
@@ -82,6 +111,6 @@ export async function runArchivedWorkspaceCleanup(
 		}
 		return deleted;
 	} finally {
-		running = false;
+		runningHosts.delete(ctx);
 	}
 }

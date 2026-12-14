@@ -64,10 +64,7 @@ export function bulkWorkspaceDestroyErrorMessage(
  * Confirming hides the dialog at once and runs the destroys in the
  * background behind a progress toast, the same shape as the single delete:
  * every destroy runs a teardown script and can take a minute, and a modal
- * open that long blocks the whole app. The request's phase and
- * failures live in the intent store, not here: the sidebar (and with it this
- * hook) unmounts when toggled closed, and the run must still surface its
- * failures pane once it is back instead of asking for confirmation again.
+ * open that long blocks the whole app.
  */
 export function useBulkWorkspaceDelete({
 	requestId,

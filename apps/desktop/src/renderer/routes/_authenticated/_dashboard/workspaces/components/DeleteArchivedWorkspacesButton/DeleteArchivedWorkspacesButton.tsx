@@ -15,6 +15,9 @@ export function DeleteArchivedWorkspacesButton({
 	workspaces,
 	className,
 }: DeleteArchivedWorkspacesButtonProps) {
+	const isDeleting = useBulkDeleteWorkspacesIntent(
+		(state) => state.phase === "running",
+	);
 	const targets = workspaces.filter(
 		(workspace) =>
 			workspace.hostType !== "cloud" && workspace.archiveReason === "user",
@@ -26,6 +29,7 @@ export function DeleteArchivedWorkspacesButton({
 			type="button"
 			variant="ghost"
 			size="sm"
+			disabled={isDeleting}
 			className={cn(
 				"h-6 gap-1 px-2 text-[11px] text-muted-foreground hover:text-destructive",
 				className,

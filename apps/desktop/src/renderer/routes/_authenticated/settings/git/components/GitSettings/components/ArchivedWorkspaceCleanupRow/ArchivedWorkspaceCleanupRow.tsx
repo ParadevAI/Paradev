@@ -58,6 +58,10 @@ export function ArchivedWorkspaceCleanupRow({
 
 	const hostTooOld = isMissingProcedureError(query.error);
 	const retentionDays = query.data?.retentionDays ?? null;
+	const dayOptions =
+		retentionDays === null || RETENTION_DAYS.some((d) => d === retentionDays)
+			? RETENTION_DAYS
+			: [...RETENTION_DAYS, retentionDays].sort((a, b) => a - b);
 
 	return (
 		<SettingsRow
@@ -73,11 +77,7 @@ export function ArchivedWorkspaceCleanupRow({
 			<Select
 				value={retentionDays === null ? NEVER : String(retentionDays)}
 				disabled={
-					!hostUrl ||
-					!isHostOnline ||
-					hostTooOld ||
-					query.isLoading ||
-					mutation.isPending
+					!hostUrl || !isHostOnline || !query.data || mutation.isPending
 				}
 				onValueChange={(value) =>
 					mutation.mutate(value === NEVER ? null : Number(value))
@@ -88,7 +88,7 @@ export function ArchivedWorkspaceCleanupRow({
 				</SelectTrigger>
 				<SelectContent>
 					<SelectItem value={NEVER}>{t({ message: "Never" })}</SelectItem>
-					{RETENTION_DAYS.map((days) => (
+					{dayOptions.map((days) => (
 						<SelectItem key={days} value={String(days)}>
 							{t({
 								message: plural(days, {

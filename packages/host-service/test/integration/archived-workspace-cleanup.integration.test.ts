@@ -61,12 +61,13 @@ describe("runArchivedWorkspaceCleanup", () => {
 		return id;
 	}
 
-	async function run(): Promise<string[]> {
+	async function run(unsaved: string[] = []): Promise<string[]> {
 		const destroyed: string[] = [];
 		await runArchivedWorkspaceCleanup(
 			{ db: scenario.host.db } as unknown as HostServiceContext,
 			{
 				now: NOW,
+				isSafeToDelete: async (_ctx, id) => !unsaved.includes(id),
 				destroy: async (_ctx, input) => {
 					destroyed.push(input.workspaceId);
 					expect(input).toMatchObject({ force: false, deleteBranch: false });
@@ -105,6 +106,7 @@ describe("runArchivedWorkspaceCleanup", () => {
 			await scenario.host.trpc.settings.archivedWorkspaceCleanup.get.query(),
 		).toEqual({ retentionDays: 7 });
 		expect(await run()).toEqual([expired]);
+		expect(await run([expired])).toEqual([]);
 
 		await scenario.host.trpc.settings.archivedWorkspaceCleanup.set.mutate({
 			retentionDays: null,

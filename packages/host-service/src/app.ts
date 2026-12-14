@@ -477,15 +477,15 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		await runArchivedWorkspaceReconcile(cleanupContext).catch((err) => {
 			console.warn("[host-service] archived-workspace reconcile failed:", err);
 		});
-		await runArchiveCleanup();
 		await runProjectPurge();
 		await runAttachmentSweep();
 		// Re-share the default account's Claude/Codex config into the selected
-		// provider profiles. Last: it touches no host state the sweeps above
+		// provider profiles. After the sweeps: it touches no host state they
 		// repair, and a slow filesystem must not delay them.
 		await provisionSelectedAccounts(db).catch((err) => {
 			console.warn("[host-service] account provisioning failed:", err);
 		});
+		await runArchiveCleanup();
 	})();
 
 	const wsAuth: MiddlewareHandler = async (c, next) => {
