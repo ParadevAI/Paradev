@@ -19,6 +19,13 @@ const TABLE: [TurnFailureSignal, TurnFailureKind][] = [
 	[{ message: "Invalid API key · Please run /login" }, "auth"],
 	[{ message: "unexpected status 401 Unauthorized" }, "auth"],
 	[{ message: "Please log out and sign in again." }, "auth"],
+	[
+		{
+			message:
+				"Failed to authenticate. Your organization does not allow Claude Code for this account.",
+		},
+		"auth",
+	],
 	[{ message: "Session not found", code: -32002 }, "session_lost"],
 	[{ message: "No conversation found with session ID abc" }, "session_lost"],
 	[
@@ -29,6 +36,27 @@ const TABLE: [TurnFailureSignal, TurnFailureKind][] = [
 		"model_unavailable",
 	],
 	[{ message: "The model `gpt-9` does not exist" }, "model_unavailable"],
+	[
+		{
+			message:
+				"Internal error: Failed to authenticate. API Error: 403 Your organization does not allow anthropic/claude-fable-5-2.",
+		},
+		"model_unavailable",
+	],
+	[
+		{
+			message:
+				"Internal error: Failed to authenticate. API Error: 403 claude-fable-5-2 cannot be used with your organization's key, because its price is not known.",
+		},
+		"model_unavailable",
+	],
+	[
+		{
+			message:
+				'403 {"type":"error","error":{"type":"permission_error","message":"claude-fable-5-2 is not allowed for this API key."}}',
+		},
+		"model_unavailable",
+	],
 	[
 		{ message: "prompt is too long: 213000 tokens > 200000 maximum" },
 		"context_too_long",
