@@ -10757,6 +10757,9 @@ msgstr "アイドル"
 msgid "Idle · branch pushed"
 msgstr "アイドル · ブランチをプッシュ済み"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "[install] が /workspace にファイルをハードリンクする場合（例：ホームフォルダー内のキャッシュからの cp -al）、失敗します。クラウド環境では /workspace は別のマウントです。代わりに cp -a でコピーするか、リンクが失敗したときにコピーへ切り替えてください。"
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev` が見つからない場合は、同じコマンドを `superset` で実行してください。これは以前の名前の同じ CLI です。"
 

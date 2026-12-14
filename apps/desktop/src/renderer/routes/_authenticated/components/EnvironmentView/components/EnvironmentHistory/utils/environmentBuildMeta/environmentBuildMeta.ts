@@ -53,3 +53,15 @@ export const BUILD_ERROR_LABELS: Record<string, MessageDescriptor> = {
 			"The current build has no template to build on; restore an earlier build, then build again",
 	}),
 };
+
+const CROSS_DEVICE_LINK_HINT = msg({
+	message:
+		"If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails.",
+});
+
+/** A fix to show under command output whose cause we know. */
+export function buildErrorHint(error: string): MessageDescriptor | null {
+	return error.includes("Invalid cross-device link")
+		? CROSS_DEVICE_LINK_HINT
+		: null;
+}

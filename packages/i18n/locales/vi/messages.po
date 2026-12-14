@@ -10757,6 +10757,9 @@ msgstr "Nhàn rỗi"
 msgid "Idle · branch pushed"
 msgstr "Rảnh · đã push nhánh"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Nếu [install] tạo liên kết cứng tệp vào /workspace (ví dụ cp -al từ bộ nhớ đệm trong thư mục home), thao tác sẽ thất bại: trong môi trường đám mây, /workspace là một điểm gắn kết riêng. Hãy sao chép bằng cp -a, hoặc chuyển sang sao chép khi liên kết thất bại."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Nếu không tìm thấy `paradev`, hãy chạy cùng lệnh đó bằng `superset`: đó là cùng một CLI với tên cũ."
 

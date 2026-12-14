@@ -10757,6 +10757,9 @@ msgstr "Bezczynny"
 msgid "Idle · branch pushed"
 msgstr "Bezczynny · gałąź wypchnięta"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Jeśli [install] tworzy twarde dowiązania plików w /workspace (na przykład cp -al z pamięci podręcznej w folderze domowym), to się nie udaje: w środowiskach chmurowych /workspace to osobny punkt montowania. Zamiast tego kopiuj za pomocą cp -a albo przełącz się na kopiowanie, gdy dowiązanie się nie uda."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Jeśli nie można znaleźć `paradev`, uruchom to samo polecenie z `superset`: to to samo CLI pod dawną nazwą."
 

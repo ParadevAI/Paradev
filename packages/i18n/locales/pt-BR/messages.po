@@ -10757,6 +10757,9 @@ msgstr "Ociosa"
 msgid "Idle · branch pushed"
 msgstr "Ocioso · push da branch feito"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Se o [install] cria links físicos de arquivos em /workspace (por exemplo, cp -al a partir de um cache na pasta pessoal), ele falha: em ambientes na nuvem, /workspace é uma montagem separada. Copie com cp -a em vez disso, ou recorra a isso quando o link falhar."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Se `paradev` não for encontrado, execute o mesmo comando com `superset`: é a mesma CLI com o nome antigo."
 

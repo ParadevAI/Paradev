@@ -10757,6 +10757,9 @@ msgstr "空闲"
 msgid "Idle · branch pushed"
 msgstr "空闲 · 分支已推送"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "如果 [install] 将文件硬链接到 /workspace（例如从主文件夹中的缓存执行 cp -al），就会失败：在云环境中，/workspace 是单独的挂载点。请改用 cp -a 复制，或在链接失败时回退为复制。"
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "如果找不到 `paradev`，请改用 `superset` 运行同一命令：它是同一个 CLI 的旧名称。"
 

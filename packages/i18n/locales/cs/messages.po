@@ -10757,6 +10757,9 @@ msgstr "Nečinný"
 msgid "Idle · branch pushed"
 msgstr "Nečinné · větev odeslána"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Pokud [install] vytváří pevné odkazy na soubory v /workspace (například cp -al z mezipaměti v domovské složce), selže: v cloudových prostředích je /workspace samostatné připojení. Místo toho kopírujte pomocí cp -a, nebo na kopírování přejděte, když odkaz selže."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Pokud `paradev` nenajdeš, spusť stejný příkaz se `superset`: je to stejné CLI pod dřívějším názvem."
 

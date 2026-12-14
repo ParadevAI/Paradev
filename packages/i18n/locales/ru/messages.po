@@ -10757,6 +10757,9 @@ msgstr "Простой"
 msgid "Idle · branch pushed"
 msgstr "Простаивает · ветка отправлена"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Если [install] создаёт жёсткие ссылки на файлы в /workspace (например, cp -al из кэша в домашней папке), это не сработает: в облачных окружениях /workspace — отдельная точка монтирования. Копируйте через cp -a или переходите на копирование, если ссылка не создалась."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Если `paradev` не найден, выполни ту же команду через `superset`: это тот же CLI под прежним названием."
 
