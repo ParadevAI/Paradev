@@ -922,7 +922,11 @@ export async function wakeSandbox(args: {
 					mounts: { ...sandbox.mounts, ...agentsMount(agentsDrive) },
 				}),
 			).catch((error) => {
-				throw agentToolsUnavailable(agentsDrive, error);
+				if (!wasRunning) throw agentToolsUnavailable(agentsDrive, error);
+				console.warn(
+					`[sandbox] mounts update failed for ${args.providerSandboxId}`,
+					error,
+				);
 			});
 		}
 		if (!wasRunning && args.beforeResume) {
