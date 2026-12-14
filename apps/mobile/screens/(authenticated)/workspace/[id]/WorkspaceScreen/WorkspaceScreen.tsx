@@ -966,6 +966,12 @@ export function WorkspaceScreen() {
 		recheck: liveness.recheck,
 		onQueuePrompt: queueGonePrompt,
 	});
+	const pendingPrompts = usePendingPromptsStore((state) =>
+		activeTerminalId
+			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
+			: NO_PENDING_PROMPTS,
+	);
+	const [sentFrom, setSentFrom] = useState<string | null>(null);
 	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
@@ -973,10 +979,14 @@ export function WorkspaceScreen() {
 		activeIsChat,
 		launching,
 		tabKind,
+		pending: pendingPrompts.length > 0,
+		sentFrom: sentFrom !== null && sentFrom === activeTerminalId,
 		chatClosed:
 			resume === "checking" || resume === "resuming" || sessionGone.holding,
 		ended: ended || resumeStopped,
 	});
+	if (chatWaiting && pendingPrompts.length > 0 && sentFrom !== activeTerminalId)
+		setSentFrom(activeTerminalId);
 	const liveChat =
 		(activeIsChat || chatWaiting || unlisted === "open") && !resumeStopped;
 	// Remembered here rather than in the menu handler: every route into a
@@ -1061,11 +1071,6 @@ export function WorkspaceScreen() {
 		setAutoPicked(storedPick);
 		pickUnder(storedPick, params.tab ?? null);
 	}, [storedPick, params.tab, pickUnder]);
-	const pendingPrompts = usePendingPromptsStore((state) =>
-		activeTerminalId
-			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
-			: NO_PENDING_PROMPTS,
-	);
 	const shownSessionRef = useRef<string | null>(null);
 	const leftSessionsRef = useRef(new Set<string>());
 	useEffect(() => {
