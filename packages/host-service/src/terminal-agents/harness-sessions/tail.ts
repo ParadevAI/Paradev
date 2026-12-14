@@ -23,7 +23,7 @@ const MIN_HEAD_AND_TAIL_CHARS = 500;
 const MAX_HEAD_SHARE = 0.25;
 const MAX_HEAD_CHARS = 8_000;
 const CORRECTION_CUES =
-	/^(?:no\b|wait\b|actually\b|stop\b)|\b(?:instead|don't|do not|never|rather|correction|switch to|use .+ instead|wrong|forgot|make sure|must not)\b/i;
+	/^(?:no\b|wait\b|actually\b|stop\b)|\b(?:instead|don't|do not|never|rather|correction|switch to|wrong|forgot|make sure|must not)\b/i;
 
 function withOpenedFile<T>(
 	path: string,
@@ -202,9 +202,13 @@ function selectHeadUserTurns(
 	]);
 	let used = firstText.length;
 
-	const rest = candidates.slice(1);
-	const corrections = rest.filter((c) => CORRECTION_CUES.test(c.text));
-	const others = rest.filter((c) => !CORRECTION_CUES.test(c.text));
+	const corrections: IndexedTurn[] = [];
+	const others: IndexedTurn[] = [];
+	for (const candidate of candidates.slice(1)) {
+		const body = candidate.text.replace(/^User:\s*/i, "");
+		if (CORRECTION_CUES.test(body)) corrections.push(candidate);
+		else others.push(candidate);
+	}
 	for (const candidate of [...corrections, ...others]) {
 		const extra = candidate.text.length + 2;
 		if (used + extra > headBudget) continue;

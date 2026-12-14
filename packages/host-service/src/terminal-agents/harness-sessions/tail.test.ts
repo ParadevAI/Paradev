@@ -135,6 +135,30 @@ describe("readTurnsForHandoff", () => {
 		expect(result).not.toContain("intermediate analysis block 10 ");
 	});
 
+	test("prioritizes opening correction words like 'Actually' ahead of ordinary follow-ups under tight head budgets", () => {
+		const middle = Array.from(
+			{ length: 20 },
+			(_, i) => `Assistant: intermediate step ${i} ${"x".repeat(60)}`,
+		);
+		const path = seedFile(
+			[
+				"User: ORIGINAL-GOAL build search index",
+				`User: ordinary background note ${"a".repeat(80)}`,
+				"User: Actually use SQLite.",
+				...middle,
+				"Assistant: index queries pass",
+			].join("\n"),
+		);
+
+		const result = readTurnsForHandoff(path, 600, lines);
+		expect(result).toBeDefined();
+		if (!result) throw new Error("Expected handoff text");
+		expect(result.length).toBeLessThanOrEqual(600);
+		expect(result).toContain("User: ORIGINAL-GOAL build search index");
+		expect(result).toContain("User: Actually use SQLite.");
+		expect(result).toContain("Assistant: index queries pass");
+	});
+
 	test("safely truncates an oversized opening prompt without splitting surrogate pairs", () => {
 		const emojiPrompt = `User: ${"\u{1F600}".repeat(500)}`;
 		const path = seedFile(
