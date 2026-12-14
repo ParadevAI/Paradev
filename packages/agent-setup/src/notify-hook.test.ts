@@ -122,7 +122,7 @@ function writeHookManifest(home: string, orgId: string, endpoint: string) {
 
 describe("getNotifyScriptContent", () => {
 	it("bumps the notify hook marker when hook semantics change", () => {
-		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v23");
+		expect(NOTIFY_SCRIPT_MARKER).toBe("# Superset agent notification hook v24");
 	});
 
 	it("forwards the main session's transcript path with its identity", async () => {
@@ -580,6 +580,75 @@ describe("getNotifyScriptContent", () => {
 
 		expect(result.exitCode).toBe(0);
 		expect(result.stderr.toString()).toBe("");
+	});
+});
+
+describe("codex request_user_input", () => {
+	function runCodexQuestion(
+		mode: string,
+		{
+			config = "",
+			env = {},
+		}: { config?: string; env?: Record<string, string> } = {},
+	) {
+		const dir = mkdtempSync(path.join(tmpdir(), "notify-hook-codex-"));
+		const rollout = path.join(dir, "rollout.jsonl");
+		const lines = [
+			{
+				type: "event_msg",
+				payload: {
+					type: "thread_settings_applied",
+					settings: { collaboration_mode: { mode, settings: {} } },
+				},
+			},
+			{
+				type: "response_item",
+				payload: {
+					type: "function_call",
+					collaboration_mode: { mode: mode === "plan" ? "default" : "plan" },
+				},
+			},
+		];
+		writeFileSync(
+			rollout,
+			`${lines.map((line) => JSON.stringify(line)).join("\n")}\n`,
+		);
+		writeFileSync(path.join(dir, "config.toml"), config);
+		return runNotifyHook(
+			{
+				session_id: "codex-session",
+				transcript_path: rollout,
+				cwd: dir,
+				hook_event_name: "PreToolUse",
+				tool_name: "request_user_input",
+				tool_input: { questions: [] },
+			},
+			{ SUPERSET_AGENT_ID: "codex", CODEX_HOME: dir, ...env },
+		).stderr.toString();
+	}
+
+	it("drops a Default-mode question that Codex rejects without asking", () => {
+		const stderr = runCodexQuestion("default");
+
+		expect(stderr).toContain("dropped request_user_input");
+		expect(stderr).not.toContain("event=PreToolUse");
+	});
+
+	it("forwards a Plan-mode question", () => {
+		expect(runCodexQuestion("plan")).toContain("event=PreToolUse");
+	});
+
+	it("forwards a Default-mode question when Codex allows it there", () => {
+		expect(
+			runCodexQuestion("default", {
+				config: "features.default_mode_request_user_input = true\n",
+			}),
+		).toContain("event=PreToolUse");
+		expect(
+			runCodexQuestion("default", {
+				env: { SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "1" },
+			}),
+		).toContain("event=PreToolUse");
 	});
 });
 

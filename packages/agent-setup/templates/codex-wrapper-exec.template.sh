@@ -175,6 +175,12 @@ for _superset_arg in "$@"; do
     break
   fi
 done
+for _superset_arg in "$@"; do
+  [ "$_superset_arg" = "--" ] && break
+  case "$_superset_arg" in
+    *default_mode_request_user_input*) export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=1 ;;
+  esac
+done
 "$REAL_BIN" "${_superset_codex_args[@]}" --enable hooks ${_superset_bypass_hook_trust:+"$_superset_bypass_hook_trust"} "$@"
 SUPERSET_CODEX_STATUS=$?
 _superset_debug "codex exited status=$SUPERSET_CODEX_STATUS"

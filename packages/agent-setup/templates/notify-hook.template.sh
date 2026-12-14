@@ -143,14 +143,34 @@ elif [ "$SUPERSET_ENV" = "development" ] || [ "$NODE_ENV" = "development" ]; the
   DEBUG_HOOKS_ENABLED="1"
 fi
 
-if [ "$DEBUG_HOOKS_ENABLED" = "1" ]; then
-  echo "[notify-hook] event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUPERSET_PANE_ID tabId=$SUPERSET_TAB_ID workspaceId=$SUPERSET_WORKSPACE_ID" >&2
-fi
-
 debug_log() {
   [ "$DEBUG_HOOKS_ENABLED" = "1" ] || return 0
   printf '%s [notify-hook] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date)" "$*" >> "${SUPERSET_HOOK_DEBUG_LOG:-/tmp/superset-agent-hooks.log}" 2>/dev/null || true
 }
+
+# Codex fires PreToolUse before it rejects request_user_input outside Plan mode
+# (unless default_mode_request_user_input is on), so that call never asks the
+# user. Each turn's thread_settings_applied event records its mode.
+codex_default_mode_questions_enabled() {
+  [ "$SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS" = "1" ] && return 0
+  CODEX_CWD=$(json_field cwd)
+  grep -qsE 'default_mode_request_user_input[[:space:]]*=[[:space:]]*true' \
+    "${CODEX_HOME:-$HOME/.codex}/config.toml" ${CODEX_CWD:+"$CODEX_CWD/.codex/config.toml"}
+}
+if [ "$AGENT_ID" = "codex" ] && [ "$EVENT_TYPE" = "PreToolUse" ] && [ -f "$TRANSCRIPT_PATH" ] \
+  && [ "$(json_field tool_name)" = "request_user_input" ]; then
+  COLLABORATION_MODE=$(grep -F '"type":"thread_settings_applied"' "$TRANSCRIPT_PATH" 2>/dev/null | tail -n 1 | grep -oE '"collaboration_mode":\{"mode":"[a-z_]+"' | head -n 1 | grep -oE '"[a-z_]+"$' | tr -d '"')
+  if [ "$COLLABORATION_MODE" = "default" ] && ! codex_default_mode_questions_enabled; then
+    DROP_MESSAGE="dropped request_user_input that Codex rejects in $COLLABORATION_MODE mode terminalId=$SUPERSET_TERMINAL_ID"
+    [ "$DEBUG_HOOKS_ENABLED" = "1" ] && echo "[notify-hook] $DROP_MESSAGE" >&2
+    debug_log "$DROP_MESSAGE"
+    exit 0
+  fi
+fi
+
+if [ "$DEBUG_HOOKS_ENABLED" = "1" ]; then
+  echo "[notify-hook] event=$EVENT_TYPE terminalId=$SUPERSET_TERMINAL_ID agentId=$AGENT_ID subagentId=$SUBAGENT_ID sessionId=$SESSION_ID hookSessionId=$HOOK_SESSION_ID resourceId=$RESOURCE_ID paneId=$SUPERSET_PANE_ID tabId=$SUPERSET_TAB_ID workspaceId=$SUPERSET_WORKSPACE_ID" >&2
+fi
 
 json_escape() {
   printf '%s' "$1" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g'
