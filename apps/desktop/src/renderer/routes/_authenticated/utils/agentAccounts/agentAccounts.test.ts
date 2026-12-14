@@ -221,17 +221,14 @@ describe("the account launches use", () => {
 });
 
 describe("agentAccountName", () => {
-	test("the email, or the typed name and the credential hint", () => {
-		expect(
-			agentAccountName({ email: "kiet@work.example", label: "cloud" }),
-		).toBe("kiet@work.example");
-		expect(
-			agentAccountName({ email: null, label: "personal", hint: "…QAAA" }),
-		).toBe("personal · …QAAA");
-		expect(agentAccountName({ email: null, sourceLabel: "~/.claude" })).toBe(
-			"~/.claude",
+	test("the email, else the typed name, and never the credential hint", () => {
+		const named = router({ label: "personal", hint: "…QAAA" });
+		const unnamed = router({ label: null, hint: "…QAAA" });
+		expect(agentAccountName({ ...named, email: "kiet@work.example" })).toBe(
+			"kiet@work.example",
 		);
-		expect(agentAccountName({ email: null })).toBeNull();
+		expect(agentAccountName(named)).toBe("personal");
+		expect(agentAccountName(unnamed)).toBeNull();
 	});
 });
 

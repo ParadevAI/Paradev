@@ -234,9 +234,10 @@ test("the account menu lists the accounts of the Usage page, and only a local lo
 	);
 	fireEvent.keyDown(view.getByLabelText("Switch account"), { key: "Enter" });
 	const routerRow = await view.findByRole("menuitem", {
-		name: /cloud · …BAAA/,
+		name: /^cloud/,
 	});
 	expect(routerRow.textContent).toContain("100%");
+	expect(routerRow.textContent).not.toContain("…BAAA");
 	expect(
 		view
 			.getByRole("menuitem", { name: /running@example.com/ })

@@ -109,7 +109,7 @@ export const TwoRingsWithAccount: Story = {
 	},
 };
 
-/** An account without an email shows the name the person typed and its credential hint. */
+/** An account without an email shows the name the person typed. */
 export const AccountWithoutEmail: Story = {
 	args: {
 		entry: {
@@ -138,14 +138,14 @@ export const AccountWithoutEmail: Story = {
 				isDefault: true,
 				fetchedAt: new Date(NOW),
 			},
-			name: "personal · …QAAA",
+			name: "personal",
 			rings: [weekly],
 		},
 	},
 	play: async ({ canvasElement }) => {
 		await userEvent.hover(within(canvasElement).getByRole("button"));
 		const page = within(canvasElement.ownerDocument.body);
-		const name = await page.findByText("personal · …QAAA");
+		const name = await page.findByText("personal");
 		await waitFor(() => expect(name).toBeVisible());
 		await expect(page.getByText("100%")).toBeVisible();
 		await expect(page.queryByText("101%")).toBeNull();

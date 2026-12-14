@@ -245,7 +245,7 @@ export const AccountMenuWithRouterAccounts: Story = {
 		);
 		const menu = within(document.body);
 		const routerRow = await menu.findByRole("menuitem", {
-			name: /cloud · …BAAA/,
+			name: /^cloud/,
 		});
 		await waitFor(() => expect(routerRow).toBeVisible());
 		await expect(routerRow).toHaveTextContent("100%");

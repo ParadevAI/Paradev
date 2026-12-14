@@ -39,6 +39,7 @@ import {
 	sessionAgentAccount,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { formatResetLabel } from "renderer/utils/usage/formatResetIn";
+import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 
 const TICK_MS = 30_000;
 const CLOSE_TICK_MS = 5_000;
@@ -298,11 +299,14 @@ function AccountMenu({
 							</span>
 							<span className="min-w-0 flex-1">
 								<span className="block truncate">
-									{agentAccountName(account)}
+									{agentAccountName(account) ?? QUOTA_AGENT_LABELS[agent]}
 								</span>
 								<span className="block truncate text-[11px] text-muted-foreground">
 									{[
 										account.plan,
+										viaSettings || account.email
+											? undefined
+											: account.sourceLabel,
 										window
 											? t({
 													message: `${window.label} · ${formatPercent(Math.min(window.usedPercent, 100) / 100)} used`,

@@ -237,7 +237,7 @@ const routerAccountWithoutEmail: UsageAccount = {
 	],
 };
 
-/** Router accounts: an email with the typed name under it, or the typed name alone. Over the limit reads 100%. */
+/** Router accounts: an email with the typed name under it, or the typed name alone. The credential hint is in the details. Over the limit reads 100%. */
 export const RouterAccounts: Story = {
 	args: {
 		accounts: [routerAccount, routerAccountWithoutEmail, personalAccount],
@@ -246,7 +246,9 @@ export const RouterAccounts: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const canvas = within(canvasElement);
-		await expect(canvas.getByText("max · cloud · …BAAA")).toBeVisible();
+		await expect(canvas.getByText("max · cloud")).toBeVisible();
+		await expect(canvas.getAllByText("…BAAA")).toHaveLength(1);
+		await expect(canvas.queryByText("…QAAA")).toBeNull();
 		await expect(canvas.getByText("personal")).toBeVisible();
 		await expect(canvas.getAllByText("Local")).toHaveLength(1);
 		await expect(canvas.queryByText("101%")).toBeNull();

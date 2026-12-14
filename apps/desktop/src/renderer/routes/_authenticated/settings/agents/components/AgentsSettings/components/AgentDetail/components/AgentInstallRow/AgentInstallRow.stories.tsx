@@ -169,7 +169,7 @@ export const SignedInThroughParadev: Story = {
 		const canvas = within(canvasElement);
 		await waitFor(() =>
 			expect(canvasElement).toHaveTextContent(
-				"signed in through Paradev as Claude Code · …fgAA",
+				"signed in through Paradev as Claude Code",
 			),
 		);
 		await expect(canvas.queryByRole("button", { name: "Sign in" })).toBeNull();

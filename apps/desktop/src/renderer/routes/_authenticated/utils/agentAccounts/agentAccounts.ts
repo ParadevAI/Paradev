@@ -38,20 +38,12 @@ export function cloudRouterAccount(
 	return routedRouterAccount(agent, routerAccounts, false);
 }
 
-/** The email, or the name the person typed and the credential hint when the email is not known. */
+/** The email, else the name the person typed. Null when neither is known: the caller shows the agent's name. */
 export function agentAccountName(account: {
 	email: string | null;
 	label?: string | null;
-	sourceLabel?: string;
-	hint?: string;
 }): string | null {
-	return (
-		account.email ??
-		([account.label, account.sourceLabel ?? account.hint]
-			.filter(Boolean)
-			.join(" · ") ||
-			null)
-	);
+	return account.email ?? (account.label || null);
 }
 
 /** One row per local account: repeated sign-ins of one account count once. */

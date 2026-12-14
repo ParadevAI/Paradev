@@ -11,7 +11,10 @@ import type { Ref } from "react";
 import { LuCheck, LuChevronDown, LuEllipsis } from "react-icons/lu";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import { useNow } from "renderer/hooks/useNow";
-import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
+import {
+	agentAccountName,
+	routerAccountId,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
 import {
 	formatResetIn,
 	formatResetLabel,
@@ -65,7 +68,7 @@ export function AccountRow({
 	const subtitle = [
 		account.plan,
 		account.email ? account.label : null,
-		account.sourceLabel,
+		routerAccountId(account) === null ? account.sourceLabel : null,
 	].filter(Boolean);
 	const statusLabel =
 		account.credentialKind === "api_key"
@@ -106,8 +109,7 @@ export function AccountRow({
 								{hideEmails && account.email ? (
 									<Trans>Email hidden</Trans>
 								) : (
-									(account.email ??
-									account.label ??
+									(agentAccountName(account) ??
 									QUOTA_AGENT_LABELS[account.agent])
 								)}
 							</span>

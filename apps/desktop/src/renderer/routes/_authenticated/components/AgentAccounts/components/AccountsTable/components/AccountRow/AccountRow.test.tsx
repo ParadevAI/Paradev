@@ -29,14 +29,14 @@ const routerAccount: UsageAccount = {
 	fetchedAt: new Date(0),
 };
 
-function rowText(account: UsageAccount) {
+function rowText(account: UsageAccount, expanded = false) {
 	return render(
 		React.createElement(AccountRow, {
 			account,
 			columns: [],
 			gridTemplate: "1fr",
 			icon: undefined,
-			expanded: false,
+			expanded,
 			onToggle: () => {},
 			hideEmails: false,
 			showLocalTag: false,
@@ -44,9 +44,19 @@ function rowText(account: UsageAccount) {
 	).container.textContent;
 }
 
-test("a row with an email keeps the name the person typed", () => {
-	expect(rowText(routerAccount)).toContain("max · cloud · …BAAA");
-	expect(rowText({ ...routerAccount, email: null, plan: null })).toContain(
-		"cloud…BAAA",
-	);
+test("a router row keeps the typed name under its email and shows the hint only in its details", () => {
+	expect(rowText(routerAccount)).toContain("max · cloud");
+	expect(rowText(routerAccount)).not.toContain("…BAAA");
+	expect(rowText(routerAccount, true)).toContain("…BAAA");
+});
+
+test("a local login keeps its profile under the name", () => {
+	expect(
+		rowText({
+			...routerAccount,
+			accountKey: "/home/.claude-work",
+			sourceLabel: "~/.claude-work",
+			label: undefined,
+		}),
+	).toContain("max · ~/.claude-work");
 });
