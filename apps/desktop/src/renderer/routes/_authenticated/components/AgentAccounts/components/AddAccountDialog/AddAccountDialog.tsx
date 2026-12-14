@@ -79,7 +79,7 @@ export function AddAccountDialog({
 	const [email, setEmail] = useState("");
 	const trimmedEmail = email.trim();
 	const emailInvalid =
-		trimmedEmail !== "" && !z.email().safeParse(trimmedEmail).success;
+		trimmedEmail !== "" && !z.email().max(254).safeParse(trimmedEmail).success;
 	const [copied, setCopied] = useState(false);
 	const [foundLabel, setFoundLabel] = useState<string | null>(null);
 	const baselineRef = useRef<UsageLogins | null>(null);
@@ -169,7 +169,7 @@ export function AddAccountDialog({
 				email: trimmedEmail || null,
 			});
 			onAccountAdded();
-			setFoundLabel(trimmedEmail || label);
+			setFoundLabel(label);
 		} catch (error) {
 			setCommandSucceeded(false);
 			setSaveError(errorMessage(error));
