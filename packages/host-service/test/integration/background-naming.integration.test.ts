@@ -453,7 +453,7 @@ for (const kind of ["session", "worktree"] as const) {
 	test(`${kind}: a chat turn that ends with no title of its own falls back to the headless call`, async () => {
 		const f = await fixture();
 		await withChat(f, async (chatTitle) => {
-			await chatTitle("fix login");
+			await chatTitle('"Fix login."');
 			await settle();
 			expect(f.row()?.name).toBe(placeholder);
 			f.generator.mockResolvedValueOnce(title);

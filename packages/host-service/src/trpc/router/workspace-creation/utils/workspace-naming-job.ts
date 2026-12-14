@@ -346,9 +346,10 @@ export async function nameWorkspaceFromChatTitle(
 	const naming = pendingNaming(ctx, workspaceId)?.naming;
 	if (!naming?.chat) return;
 	if (naming.chatSessionId && naming.chatSessionId !== chatSessionId) return;
-	if (!isUsableChatTitle(rawTitle, naming.prompt)) return;
 	const chatTitle = trimTitle(rawTitle);
 	if (!chatTitle) return;
+	if (!isUsableChatTitle(rawTitle, naming.prompt)) return;
+	if (!isUsableChatTitle(chatTitle, naming.prompt)) return;
 	await cancelAndWaitWorkspaceTitleCommit(ctx.db, workspaceId);
 	scheduleWorkspaceNaming(ctx, workspaceId, { chatTitle });
 }
