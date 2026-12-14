@@ -129,6 +129,8 @@ export const projects = sqliteTable(
 	(table) => [index("projects_repo_path_idx").on(table.repoPath)],
 );
 
+export const DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS = 30;
+
 /**
  * Single-row host-wide settings (always `id = 1`). The host-service has no
  * generic settings store yet; this row holds host-wide knobs (worktree base
@@ -145,7 +147,10 @@ export const hostSettings = sqliteTable("host_settings", {
 	defaultClaudeConfigDir: text("default_claude_config_dir"),
 	defaultCodexHome: text("default_codex_home"),
 	// Days a user-archived workspace is kept before it is deleted. Null = never.
-	archivedWorkspaceRetentionDays: integer("archived_workspace_retention_days"),
+	/** Null keeps archived workspaces until the user deletes them. */
+	archivedWorkspaceRetentionDays: integer(
+		"archived_workspace_retention_days",
+	).default(DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS),
 });
 
 export const pullRequests = sqliteTable(

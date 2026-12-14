@@ -1,12 +1,19 @@
 import { z } from "zod";
-import { hostSettings } from "../../../db/schema";
+import {
+	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS,
+	hostSettings,
+} from "../../../db/schema";
 import { protectedProcedure, router } from "../../index";
 
 export const archivedWorkspaceCleanupRouter = router({
 	/** `retentionDays` is null when archived workspaces are kept until deleted. */
 	get: protectedProcedure.query(({ ctx }) => {
 		const row = ctx.db.select().from(hostSettings).get();
-		return { retentionDays: row?.archivedWorkspaceRetentionDays ?? null };
+		return {
+			retentionDays: row
+				? row.archivedWorkspaceRetentionDays
+				: DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS,
+		};
 	}),
 
 	set: protectedProcedure

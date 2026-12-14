@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "3fb29037-e771-4b94-8374-f3e1c7176fc6",
+  "id": "42d57e59-8251-4edd-a2b4-cadc939dbf66",
   "prevId": "e3ba33aa-97a9-499d-8028-fae075d2bf83",
   "tables": {
     "host_agent_configs": {
@@ -176,7 +176,8 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": false,
-          "autoincrement": false
+          "autoincrement": false,
+          "default": 30
         }
       },
       "indexes": {},

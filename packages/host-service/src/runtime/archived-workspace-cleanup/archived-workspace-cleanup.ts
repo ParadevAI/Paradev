@@ -1,5 +1,10 @@
 import { and, eq, isNull } from "drizzle-orm";
-import { hostSettings, projects, workspaces } from "../../db/schema";
+import {
+	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS,
+	hostSettings,
+	projects,
+	workspaces,
+} from "../../db/schema";
 import { destroyWorkspace } from "../../trpc/router/workspace-cleanup";
 import { cleanupGitOps } from "../../trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../../trpc/router/workspace-cleanup/is-local-checkout-workspace";
@@ -73,11 +78,13 @@ export async function runArchivedWorkspaceCleanup(
 	if (runningHosts.has(ctx)) return 0;
 	runningHosts.add(ctx);
 	try {
-		const retentionDays =
-			ctx.db
-				.select({ days: hostSettings.archivedWorkspaceRetentionDays })
-				.from(hostSettings)
-				.get()?.days ?? null;
+		const settings = ctx.db
+			.select({ days: hostSettings.archivedWorkspaceRetentionDays })
+			.from(hostSettings)
+			.get();
+		const retentionDays = settings
+			? settings.days
+			: DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS;
 		// A soft-deleted project keeps its workspaces until the project purge.
 		const rows = ctx.db
 			.select({ id: workspaces.id, archivedAt: workspaces.archivedAt })

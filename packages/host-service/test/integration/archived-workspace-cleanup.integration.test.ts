@@ -100,6 +100,9 @@ describe("runArchivedWorkspaceCleanup", () => {
 			deletedProjectId,
 		);
 
+		expect(
+			await scenario.host.trpc.settings.archivedWorkspaceCleanup.get.query(),
+		).toEqual({ retentionDays: 30 });
 		expect(await run()).toEqual([]);
 
 		await scenario.host.trpc.settings.archivedWorkspaceCleanup.set.mutate({
