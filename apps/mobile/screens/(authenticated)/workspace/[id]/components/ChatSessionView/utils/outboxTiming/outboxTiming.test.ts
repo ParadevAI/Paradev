@@ -19,13 +19,21 @@ test("an outbox line names each prompt by its short id and state, never its text
 			clientId: "99999999zzzz",
 			state: "failed",
 			attempts: 2,
-			lastError: "Session s1 is not running",
+			lastError:
+				"chat session 0f8e2c4a-1b3d-4e5f-8a9b-0c1d2e3f4a5b is not running",
+		}),
+		entry({
+			clientId: "77777777yyyy",
+			state: "failed",
+			attempts: 1,
+			lastError: "fetch failed for secret-host",
 		}),
 	]);
 	expect(line).toBe(
-		"abcdef12:inflight/1,99999999:failed/2:Session s1 is not running",
+		"abcdef12:inflight/1,99999999:failed/2:not-running,77777777:failed/1:other",
 	);
 	expect(line).not.toContain("secret");
+	expect(line).not.toContain("0f8e2c4a");
 	expect(outboxTiming([])).toBe("-");
 });
 

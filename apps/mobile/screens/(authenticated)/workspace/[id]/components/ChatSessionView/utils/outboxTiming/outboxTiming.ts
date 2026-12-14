@@ -1,14 +1,18 @@
 import type { OutboxEntry } from "@superset/chat/core";
+import { notRunningSessionId } from "@superset/chat/protocol";
 
 const short = (id: string) => id.slice(0, 8);
 
-/** Each unsent prompt as `<client id>:<state>/<attempts>`, with the host's error when it failed; never the prompt text. */
+/** Each unsent prompt as `<client id>:<state>/<attempts>`, with the kind of error when it failed; never the prompt text or the error's words. */
 export function outboxTiming(entries: readonly OutboxEntry[]): string {
 	if (entries.length === 0) return "-";
 	return entries
 		.map((entry) => {
 			const base = `${short(entry.clientId)}:${entry.state}/${entry.attempts}`;
-			return entry.lastError ? `${base}:${entry.lastError.slice(0, 80)}` : base;
+			if (!entry.lastError) return base;
+			const kind =
+				notRunningSessionId(entry.lastError) === null ? "other" : "not-running";
+			return `${base}:${kind}`;
 		})
 		.join(",");
 }
