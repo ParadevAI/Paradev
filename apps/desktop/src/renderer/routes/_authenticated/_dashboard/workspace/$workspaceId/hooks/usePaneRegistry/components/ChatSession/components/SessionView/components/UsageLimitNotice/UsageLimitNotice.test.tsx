@@ -19,7 +19,7 @@ function renderNotice(
 	accounts: UsageAccount[] = [],
 	routerAccounts: RouterAccount[] = [],
 ) {
-	const hostUrl = props.hostUrl ?? null;
+	const hostUrl = props.accountSwitch?.hostUrl ?? null;
 	const client = new QueryClient({
 		defaultOptions: { queries: { staleTime: Number.POSITIVE_INFINITY } },
 	});
@@ -114,8 +114,7 @@ test("the account menu is only for agents whose logins the host can switch", () 
 	const claude = renderNotice({
 		limit: { hitAtMs: Date.now() },
 		onRespond: () => undefined,
-		agent: "claude",
-		hostUrl: null,
+		accountSwitch: { agent: "claude", hostUrl: null },
 	});
 	expect(claude.getByLabelText("Switch account").textContent).toBe("Account");
 });
@@ -146,16 +145,18 @@ test("the account menu identifies the session's captured login even after the ho
 		{
 			limit: { hitAtMs: 1 },
 			onRespond: () => undefined,
-			agent: "claude",
-			hostUrl: null,
-			sessionAccount: {
+			accountSwitch: {
 				agent: "claude",
-				selection: null,
-				credentialKind: "subscription",
-				identity: "captured",
-				email: "running@example.com",
+				hostUrl: null,
+				sessionAccount: {
+					agent: "claude",
+					selection: null,
+					credentialKind: "subscription",
+					identity: "captured",
+					email: "running@example.com",
+				},
+				onSwitch: async () => undefined,
 			},
-			onSwitchAccount: async () => undefined,
 		},
 		[current, next],
 	);
@@ -177,8 +178,7 @@ test("an unknown session account is not inferred from the host default", () => {
 		{
 			limit: { hitAtMs: 1 },
 			onRespond: () => undefined,
-			agent: "claude",
-			hostUrl: null,
+			accountSwitch: { agent: "claude", hostUrl: null },
 		},
 		[account("/profiles/next", true)],
 	);
@@ -220,10 +220,12 @@ test("the account menu offers router accounts, and the session's login stays the
 		{
 			limit: { hitAtMs: 1 },
 			onRespond: () => undefined,
-			agent: "claude",
-			hostUrl: null,
-			sessionAccount: onSystemLogin,
-			onSwitchAccount: async () => {},
+			accountSwitch: {
+				agent: "claude",
+				hostUrl: null,
+				sessionAccount: onSystemLogin,
+				onSwitch: async () => {},
+			},
 		},
 		[account(null, false)],
 		[routerAccount],
@@ -264,12 +266,14 @@ test("choosing a router account makes it the router default before the chat rest
 			{
 				limit: { hitAtMs: 1 },
 				onRespond: () => undefined,
-				agent: "claude",
-				hostUrl,
-				sessionAccount: onSystemLogin,
-				onSwitchAccount: async (setAccount) => {
-					restarted = setAccount();
-					await restarted;
+				accountSwitch: {
+					agent: "claude",
+					hostUrl,
+					sessionAccount: onSystemLogin,
+					onSwitch: async (setAccount) => {
+						restarted = setAccount();
+						await restarted;
+					},
 				},
 			},
 			[account(null, false)],

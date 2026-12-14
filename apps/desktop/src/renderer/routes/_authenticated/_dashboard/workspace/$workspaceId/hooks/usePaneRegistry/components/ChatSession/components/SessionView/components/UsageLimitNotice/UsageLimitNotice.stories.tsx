@@ -176,16 +176,18 @@ export const UnknownWindow: Story = {
 export const AccountMenu: Story = {
 	parameters: { accounts: ACCOUNTS },
 	args: {
-		agent: "claude",
-		hostUrl: null,
-		sessionAccount: {
+		accountSwitch: {
 			agent: "claude",
-			selection: null,
-			credentialKind: "subscription",
-			identity: "work",
-			email: "work@example.com",
+			hostUrl: null,
+			sessionAccount: {
+				agent: "claude",
+				selection: null,
+				credentialKind: "subscription",
+				identity: "work",
+				email: "work@example.com",
+			},
+			onSwitch: fn(async () => {}),
 		},
-		onSwitchAccount: fn(async () => {}),
 	},
 	play: async ({ canvasElement }) => {
 		await userEvent.click(
@@ -253,22 +255,24 @@ export const AccountMenuWithRouterAccounts: Story = {
 };
 
 export const AccountMenuNoAccounts: Story = {
-	args: { agent: "codex", hostUrl: null },
+	args: { accountSwitch: { agent: "codex", hostUrl: null } },
 };
 
 export const LongEmailAndModel: Story = {
 	parameters: { accounts: ACCOUNTS },
 	args: {
-		agent: "claude",
-		hostUrl: null,
 		modelLabel:
 			"claude-sonnet-5-5-20261201-extended-context-preview-with-a-long-identifier",
-		sessionAccount: {
+		accountSwitch: {
 			agent: "claude",
-			selection: null,
-			credentialKind: "subscription",
-			identity: "work",
-			email: LONG_EMAIL,
+			hostUrl: null,
+			sessionAccount: {
+				agent: "claude",
+				selection: null,
+				credentialKind: "subscription",
+				identity: "work",
+				email: LONG_EMAIL,
+			},
 		},
 	},
 	play: async ({ canvasElement }) => expectSoundLayout(frame(canvasElement)),
