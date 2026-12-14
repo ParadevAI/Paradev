@@ -143,14 +143,20 @@ describe("start hook run terminal", () => {
 		return { worktreePath: root, workspaceId: "ws-1" } as SandboxIdentity;
 	}
 
-	function fakeStarter(live: string[] = [], gone: string[] = []) {
+	function fakeStarter(
+		live: string[] = [],
+		gone: string[] = [],
+		unreachable: string[] = [],
+	) {
 		const started: string[] = [];
 		const ids: string[] = [];
 		const starter: RunTerminalStarter = {
 			isLive: async (terminalId) => live.includes(terminalId),
 			start: async (run, terminalId) => {
 				if (gone.includes(terminalId))
-					return { error: `Terminal session "${terminalId}" has ended` };
+					return { error: "has ended", ended: true };
+				if (unreachable.includes(terminalId))
+					return { error: "daemon unavailable" };
 				started.push(run.command);
 				ids.push(terminalId);
 				return { terminalId, pid: 4242 };
@@ -171,8 +177,13 @@ describe("start hook run terminal", () => {
 		await runSandboxStartHook(ctx, identity, { files, starter });
 		await until(() => started.length > 0);
 		expect(started).toEqual(["bun dev"]);
-		expect(readFileSync(files.runTerminal, "utf8").trim()).toBe(ids[0]);
-		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(ids[0]);
+		const [terminalId] = ids;
+		expect(readFileSync(files.runTerminal, "utf8").trim()).toBe(
+			terminalId ?? "",
+		);
+		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(
+			terminalId ?? "",
+		);
 	});
 
 	test("after a wake, runs in the terminal the previous boot used", async () => {
@@ -195,9 +206,12 @@ describe("start hook run terminal", () => {
 		writeFileSync(files.lastRunTerminal, "term-closed\n");
 		const { starter, ids } = fakeStarter([], ["term-closed"]);
 		await runSandboxStartHook(ctx, identity, { files, starter });
+		const [terminalId] = ids;
 		expect(ids).toHaveLength(1);
-		expect(ids[0]).not.toBe("term-closed");
-		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(ids[0]);
+		expect(terminalId).not.toBe("term-closed");
+		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(
+			terminalId ?? "",
+		);
 	});
 
 	test("a multi-line setup command never reaches the log; its exit is stamped in the boot log", async () => {
@@ -296,6 +310,19 @@ describe("start hook run terminal", () => {
 		await resumeSandboxStartHookRun(ctx, identity, { files, starter });
 		expect(checked).toEqual(["term-live"]);
 		expect(started).toEqual([]);
+	});
+
+	test("after a wake, a terminal that fails to start keeps its id for the next try", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-before-sleep\n");
+		const { starter, ids } = fakeStarter([], [], ["term-before-sleep"]);
+		await runSandboxStartHook(ctx, identity, { files, starter });
+		expect(ids).toEqual([]);
+		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(
+			"term-before-sleep",
+		);
 	});
 
 	test("two callers at once start one run terminal", async () => {

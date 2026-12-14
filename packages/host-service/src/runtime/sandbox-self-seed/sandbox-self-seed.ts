@@ -224,16 +224,17 @@ const START_HOOK_FILES: StartHookFiles = {
 	marker: START_HOOK_MARKER,
 	log: START_HOOK_LOG,
 	runTerminal: join(SANDBOX_PATHS.run, "start-hook-run-terminal"),
-	lastRunTerminal: join(SANDBOX_PATHS.state, "start-hook-run-terminal"),
+	lastRunTerminal: SANDBOX_PATHS.runTerminal,
 };
 
 type StartedRun = { terminalId: string; pid: number | null };
+type StartRunError = { error: string; ended?: boolean };
 
 export interface RunTerminalStarter {
 	start(
 		run: PhaseCommand,
 		terminalId: string,
-	): Promise<StartedRun | { error: string }>;
+	): Promise<StartedRun | StartRunError>;
 	isLive(terminalId: string): Promise<boolean>;
 }
 
@@ -283,7 +284,11 @@ function sessionRunTerminalStarter(
 				initialCommand,
 				...(run.cwd && { cwd: run.cwd }),
 			});
-			if ("error" in result) return { error: result.error };
+			if ("error" in result)
+				return {
+					error: result.error,
+					ended: result.kind === "SESSION_EXITED",
+				};
 			return { terminalId, pid: result.pty.pid };
 		},
 	};
@@ -314,7 +319,7 @@ async function startRunTerminalOnce(
 		return { terminalId: existing, pid: null };
 	const previous = readTerminalId(files.lastRunTerminal);
 	let started = previous ? await starter.start(run, previous) : null;
-	if (!started || "error" in started)
+	if (!started || ("error" in started && started.ended))
 		started = await starter.start(run, crypto.randomUUID());
 	if ("error" in started) {
 		console.warn("[sandbox] run terminal not started", {
