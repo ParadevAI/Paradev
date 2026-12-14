@@ -22117,6 +22117,9 @@ msgstr "Çalışma alanı hazır hâle gelmedi."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Çalışma alanı henüz hazır değil. Yeniden deneyin."
 
+msgid "The workspace may still be starting, or it can't be reached right now. Paradev keeps trying."
+msgstr "Çalışma alanı hâlâ başlatılıyor olabilir veya şu anda erişilemiyor. Paradev denemeye devam ediyor."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Çalışma alanı yine de oluşturulmuş olabilir. Göründüğünde bu ekran onu açar."
 
@@ -22255,6 +22258,9 @@ msgstr "Bu sohbet boş."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Bu sohbet uzun, bu yüzden yalnızca en son kısmı gösteriliyor. Çalışma alanı başlayınca tamamı açılır."
+
+msgid "This chat isn't answering"
+msgstr "Bu sohbet yanıt vermiyor"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Bu sohbet kaldırılmış olabilir veya erişiminiz olmayabilir."

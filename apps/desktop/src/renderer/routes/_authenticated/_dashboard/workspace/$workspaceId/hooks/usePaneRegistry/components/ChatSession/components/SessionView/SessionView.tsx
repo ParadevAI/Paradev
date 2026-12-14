@@ -864,6 +864,8 @@ export function SessionView({
 							<TranscriptLoadState
 								empty={timeline.length === 0 && transcriptOutbox.length === 0}
 								loading={!loaded}
+								failing={session.connection === "closed"}
+								onRetry={session.retryLoad}
 							/>
 						)}
 						{!focusedSubagentId && rail.length > 1 && (

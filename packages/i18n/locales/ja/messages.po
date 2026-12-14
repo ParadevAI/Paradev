@@ -22117,6 +22117,9 @@ msgstr "ワークスペースの準備が完了しませんでした。"
 msgid "The workspace is not ready yet. Try again."
 msgstr "ワークスペースの準備がまだできていません。もう一度お試しください。"
 
+msgid "The workspace may still be starting, or it can't be reached right now. Paradev keeps trying."
+msgstr "ワークスペースがまだ起動中か、現在接続できない可能性があります。Paradev は再試行を続けます。"
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "ワークスペースは作成されている可能性があります。表示された場合、この画面で開きます。"
 
@@ -22255,6 +22258,9 @@ msgstr "このチャットは空です。"
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "このチャットは長いため、最新の部分だけを表示しています。ワークスペースが起動するとすべて開きます。"
+
+msgid "This chat isn't answering"
+msgstr "このチャットが応答しません"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "このチャットは削除されたか、アクセス権がない可能性があります。"

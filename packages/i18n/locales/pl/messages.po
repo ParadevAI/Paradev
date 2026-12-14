@@ -22117,6 +22117,9 @@ msgstr "Obszar roboczy nie stał się gotowy."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Obszar roboczy nie jest jeszcze gotowy. Spróbuj ponownie."
 
+msgid "The workspace may still be starting, or it can't be reached right now. Paradev keeps trying."
+msgstr "Obszar roboczy może się jeszcze uruchamiać albo jest teraz nieosiągalny. Paradev ponawia próby."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Obszar roboczy mógł mimo to zostać utworzony. Ten ekran otworzy go, gdy się pojawi."
 
@@ -22255,6 +22258,9 @@ msgstr "Ten czat jest pusty."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Ten czat jest długi, więc widać tylko jego najnowszą część. Całość otworzy się po uruchomieniu obszaru roboczego."
+
+msgid "This chat isn't answering"
+msgstr "Ten czat nie odpowiada"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Ten czat mógł zostać usunięty lub nie masz do niego dostępu."

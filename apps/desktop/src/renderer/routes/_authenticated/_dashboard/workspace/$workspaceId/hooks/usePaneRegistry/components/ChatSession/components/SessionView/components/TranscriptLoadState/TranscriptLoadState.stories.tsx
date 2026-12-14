@@ -1,7 +1,7 @@
 import { msg } from "@lingui/core/macro";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { i18n } from "@superset/i18n";
-import { expect, within } from "storybook/test";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { TranscriptLoadState } from "./TranscriptLoadState";
 
 const meta = {
@@ -43,6 +43,29 @@ export const SlowLoadNarrow: Story = {
 /** Messages are already on screen, so nothing covers them. */
 export const LoadingWithMessages: Story = {
 	args: { empty: false },
+};
+
+/** The chat has been loading for a while and every attempt has failed. */
+export const Stalled: Story = {
+	args: { failing: true, onRetry: fn(), stalledAfterMs: 600 },
+	play: async ({ args, canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(
+			await canvas.findByText(
+				i18n._(msg({ message: "This chat isn't answering" })),
+			),
+		).toBeVisible();
+		await userEvent.click(
+			canvas.getByRole("button", { name: i18n._(msg({ message: "Retry" })) }),
+		);
+		await expect(args.onRetry).toHaveBeenCalledOnce();
+	},
+};
+
+/** Still loading, but the last attempt did not fail, so it is only slow. */
+export const SlowButConnecting: Story = {
+	args: { failing: false, onRetry: fn(), stalledAfterMs: 600 },
+	play: SlowLoad.play,
 };
 
 export const Loaded: Story = {

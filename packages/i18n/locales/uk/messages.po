@@ -22111,6 +22111,9 @@ msgstr "Робочий простір не став готовим."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Робочий простір ще не готовий. Спробуйте ще раз."
 
+msgid "The workspace may still be starting, or it can't be reached right now. Paradev keeps trying."
+msgstr "Робочий простір, можливо, ще запускається або зараз недоступний. Paradev продовжує спроби."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Можливо, робочий простір усе ж створено. Цей екран відкриє його, щойно він з'явиться."
 
@@ -22249,6 +22252,9 @@ msgstr "Цей чат порожній."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Цей чат довгий, тому показано лише останню частину. Повністю він відкриється, коли робочий простір запуститься."
+
+msgid "This chat isn't answering"
+msgstr "Цей чат не відповідає"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Можливо, цей чат видалено або у вас немає до нього доступу."

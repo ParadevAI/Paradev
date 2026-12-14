@@ -22117,6 +22117,9 @@ msgstr "工作區未能就緒。"
 msgid "The workspace is not ready yet. Try again."
 msgstr "工作區尚未就緒。請重試。"
 
+msgid "The workspace may still be starting, or it can't be reached right now. Paradev keeps trying."
+msgstr "工作區可能仍在啟動，或目前無法連線。Paradev 會持續重試。"
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "工作區可能仍已建立。如果出現，此畫面會開啟它。"
 
@@ -22255,6 +22258,9 @@ msgstr "此聊天為空。"
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "此聊天較長，因此只顯示最新部分。工作區啟動後會完整開啟。"
+
+msgid "This chat isn't answering"
+msgstr "此聊天沒有回應"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "此聊天可能已被移除，或你沒有存取權限。"

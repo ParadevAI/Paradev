@@ -22117,6 +22117,9 @@ msgstr "워크스페이스가 준비되지 않았습니다."
 msgid "The workspace is not ready yet. Try again."
 msgstr "워크스페이스가 아직 준비되지 않았습니다. 다시 시도하세요."
 
+msgid "The workspace may still be starting, or it can't be reached right now. Paradev keeps trying."
+msgstr "워크스페이스가 아직 시작 중이거나 지금은 연결할 수 없습니다. Paradev가 계속 시도합니다."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "워크스페이스가 생성되었을 수도 있습니다. 나타나면 이 화면에서 열립니다."
 
@@ -22255,6 +22258,9 @@ msgstr "이 채팅은 비어 있습니다."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "이 채팅은 길어서 최신 부분만 표시합니다. 워크스페이스가 시작되면 전체가 열립니다."
+
+msgid "This chat isn't answering"
+msgstr "이 채팅이 응답하지 않습니다"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "이 채팅은 삭제되었거나 접근 권한이 없을 수 있습니다."

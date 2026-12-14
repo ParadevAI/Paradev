@@ -289,6 +289,26 @@ describe("useChatSession", () => {
 		client.close();
 		await stack.runtime.dispose();
 	});
+	test("retryLoad dials again at once instead of waiting out the backoff", async () => {
+		const stack = await startStack();
+		let up = false;
+		const host = unreachableUntil(stack.transport, () => up);
+		const manual = createManualWait();
+		const client = stack.makeClient({
+			transport: host.transport,
+			wait: manual.wait,
+		});
+		const view = render(<Probe client={client} wait={manual.wait} />);
+		await domWaitFor(() => expect(manual.delays).toContain(250));
+		expect(session().connection).toBe("closed");
+
+		up = true;
+		session().retryLoad();
+		await domWaitFor(() => expect(session().status).toBe("ready"));
+		view.unmount();
+		client.close();
+		await stack.runtime.dispose();
+	});
 	test("a ready flip leaves a first load in flight alone", async () => {
 		const stack = await startStack();
 		const host = heldUntilReleased(stack.transport);

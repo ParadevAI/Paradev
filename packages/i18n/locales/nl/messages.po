@@ -22117,6 +22117,9 @@ msgstr "De werkruimte werd niet gereed."
 msgid "The workspace is not ready yet. Try again."
 msgstr "De werkruimte is nog niet klaar. Probeer het opnieuw."
 
+msgid "The workspace may still be starting, or it can't be reached right now. Paradev keeps trying."
+msgstr "De werkruimte wordt mogelijk nog gestart, of is nu niet bereikbaar. Paradev blijft het proberen."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "De werkruimte is mogelijk toch aangemaakt. Dit scherm opent hem zodra hij verschijnt."
 
@@ -22255,6 +22258,9 @@ msgstr "Deze chat is leeg."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Deze chat is lang, dus alleen het nieuwste deel wordt getoond. Alles opent zodra de werkruimte is gestart."
+
+msgid "This chat isn't answering"
+msgstr "Deze chat reageert niet"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Deze chat is mogelijk verwijderd of je hebt geen toegang."

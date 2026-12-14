@@ -220,6 +220,8 @@ export type ChatSession = {
 	connection: StreamStatus;
 	history: ChatHistoryStatus;
 	retryHistory(): void;
+	/** Ends the wait before the next first-load attempt. */
+	retryLoad(): void;
 	outbox: OutboxEntry[];
 	hasOlder: boolean;
 	requestItemBodies(itemIds: readonly string[]): void;
@@ -759,6 +761,10 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		historyControlRef.current?.retry();
 	}, []);
 
+	const retryLoad = useCallback(() => {
+		retryNowRef.current?.();
+	}, []);
+
 	const setConfigOption = useCallback(
 		(configId: string, value: string, options?: { confirm?: boolean }) =>
 			client.setConfigOption(configId, value, options),
@@ -771,6 +777,7 @@ export function useChatSession(options: UseChatSessionOptions): ChatSession {
 		connection,
 		history,
 		retryHistory,
+		retryLoad,
 		outbox: outboxEntries,
 		hasOlder,
 		requestItemBodies,

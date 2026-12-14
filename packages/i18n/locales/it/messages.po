@@ -22117,6 +22117,9 @@ msgstr "Il workspace non è diventato pronto."
 msgid "The workspace is not ready yet. Try again."
 msgstr "Il workspace non è ancora pronto. Riprova."
 
+msgid "The workspace may still be starting, or it can't be reached right now. Paradev keeps trying."
+msgstr "Il workspace potrebbe essere ancora in avvio, oppure al momento non è raggiungibile. Paradev continua a riprovare."
+
 msgid "The workspace may still have been created. This screen opens it if it appears."
 msgstr "Il workspace potrebbe essere stato creato comunque. Questa schermata lo apre se compare."
 
@@ -22255,6 +22258,9 @@ msgstr "Questa chat è vuota."
 
 msgid "This chat is long, so only its latest part is shown. All of it opens once the workspace starts."
 msgstr "Questa chat è lunga, quindi viene mostrata solo la parte più recente. Si apre per intero quando il workspace si avvia."
+
+msgid "This chat isn't answering"
+msgstr "Questa chat non risponde"
 
 msgid "This chat may have been removed or you may not have access."
 msgstr "Questa chat potrebbe essere stata rimossa o potresti non avervi accesso."
