@@ -884,6 +884,7 @@ export function WorkspaceScreen() {
 				terminalsReady,
 				terminalsFailed,
 				waking: sandboxWaking,
+				wakeFailed: sandboxNotStarted !== null,
 			}),
 			chat:
 				cloud !== null &&
@@ -2138,6 +2139,7 @@ export function WorkspaceScreen() {
 												terminalsReady,
 												terminalsFailed,
 												waking: sandboxWaking,
+												wakeFailed: sandboxNotStarted !== null,
 											})
 										: undefined
 								}
