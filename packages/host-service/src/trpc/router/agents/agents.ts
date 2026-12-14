@@ -41,6 +41,7 @@ import {
 import { refreshModelMetadata } from "../../../model-catalog/metadata";
 import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
+import { isRemoteUser } from "../../../terminal/remote-user";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
 import type {
 	TerminalAgentBinding,
@@ -477,6 +478,19 @@ export async function validateChatLaunchOptions(
  * wait-for-setup gate, which chains this command behind the setup commands in
  * the setup terminal. Throws NOT_FOUND for unknown agents or attachments.
  */
+/** A chat launch that falls back to a terminal drops an effort only its chat runtime offered. */
+function terminalEffort(
+	presetId: string,
+	input: Pick<AgentRunInput, "agent" | "effort" | "surface">,
+): string | undefined {
+	if (input.surface !== "chat" || !input.effort) return input.effort;
+	if (getAgentEffortSupport(presetId)) return input.effort;
+	console.warn(
+		`[agent-launch] dropped effort "${input.effort}" for ${input.agent}: its terminal command takes no effort`,
+	);
+	return undefined;
+}
+
 export function buildTerminalAgentLaunch(
 	db: HostDb,
 	input: AgentRunInput,
@@ -496,11 +510,12 @@ export function buildTerminalAgentLaunch(
 		config.command,
 	);
 	const reported = reportedEfforts(db, config.id, input.model);
+	const effort = terminalEffort(launchPresetId, input);
 	validateAgentModelSelection(launchPresetId, config.label, input.model);
 	validateAgentEffortSelection(
 		launchPresetId,
 		config.label,
-		input.effort,
+		effort,
 		input.model,
 		reported,
 	);
@@ -536,12 +551,12 @@ export function buildTerminalAgentLaunch(
 	const modelArgs = buildAgentModelArgs(
 		launchPresetId,
 		input.model,
-		input.effort,
+		effort,
 		reported,
 	);
 	const effortArgs = buildAgentEffortArgs(
 		launchPresetId,
-		input.effort,
+		effort,
 		input.model,
 		reported,
 	);
@@ -615,7 +630,7 @@ export function trackTerminalAgentLaunched(
 async function runTerminalAgent(
 	ctx: Pick<
 		HostServiceContext,
-		"api" | "db" | "eventBus" | "terminalAgentStore"
+		"api" | "db" | "eventBus" | "terminalAgentStore" | "isLocalCaller"
 	>,
 	input: AgentRunInput,
 	terminalId: string = crypto.randomUUID(),
@@ -632,6 +647,7 @@ async function runTerminalAgent(
 		eventBus: ctx.eventBus,
 		initialCommand: fullCommand,
 		colors: input.colors,
+		createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
 	});
 
 	if ("error" in result) {

@@ -15,7 +15,11 @@ import {
 	SESSION_CHILDREN,
 	WEBHOOK_RETRIES,
 } from "./fixtures";
-import { dragWithMouse, laneOrder } from "./storybook/dragWithMouse";
+import {
+	dragWithMouse,
+	expectWithinFrames,
+	laneOrder,
+} from "./storybook/dragWithMouse";
 import { prepareSidebarStory } from "./storybook/prepareSidebarStory";
 import { SidebarLanesStory } from "./storybook/SidebarLanesStory";
 
@@ -143,7 +147,7 @@ export const PickingUpALaneAndReleasingItChangesNothing: Story = {
 			ghostText: "Projects",
 			travel: () => 0,
 		});
-		await waitFor(() =>
+		await expectWithinFrames(async () =>
 			expect(canvas.getByText("Fix tax rounding on refunds")).toBeVisible(),
 		);
 		await waitFor(() => expect(laneOrder(canvasElement, LANES)).toEqual(LANES));

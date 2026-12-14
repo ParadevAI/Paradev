@@ -132,7 +132,7 @@ msgstr "{0, plural, one {# automatisation reprise} other {# automatisations repr
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# fichier modifié} other {# fichiers modifiés}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# chat fermé} other {# chats fermés}}"
 
@@ -275,6 +275,10 @@ msgstr "{0, plural, one {# réussie} other {# réussies}}"
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# tâche} other {# tâches}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, one {# terminal fermé} other {# terminaux fermés}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, one {# terminal en cours} other {# terminaux en cours}}"
@@ -402,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · estimation au tarif API à partir des journaux de session locaux"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} utilisé"
 
@@ -1958,9 +1962,6 @@ msgstr "Une page peut enregistrer la réponse de chaque lecteur, donc un sondage
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Un problème TypeScript concret, comme ceux que nous résolvons chaque jour. Pas de casse-têtes algorithmiques."
-
-msgid "A process is still running in this tab"
-msgstr "Un processus est toujours en cours dans cet onglet"
 
 msgid "A process is still running in this terminal"
 msgstr "Un processus est toujours en cours dans ce terminal"
@@ -5040,9 +5041,6 @@ msgstr "Fermer le filtre de revues"
 msgid "Close session"
 msgstr "Fermer la session"
 
-msgid "Close tab"
-msgstr "Fermer l'onglet"
-
 msgid "Close Tab"
 msgstr "Fermer l'onglet"
 
@@ -5095,9 +5093,6 @@ msgstr "Fermer ces ports mettra fin aux processus qui les utilisent."
 
 msgid "Closing this port will end the process using it."
 msgstr "Fermer ce port mettra fin au processus qui l'utilise."
-
-msgid "Closing this tab will end the running process."
-msgstr "Fermer cet onglet mettra fin au processus en cours."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Fermer ce terminal mettra fin au processus en cours."
@@ -6513,6 +6508,9 @@ msgstr "Impossible de vérifier le déplacement"
 msgid "Couldn't check what removing this member affects"
 msgstr "Impossible de vérifier ce que le retrait de ce membre affecte"
 
+msgid "Couldn't close the terminal"
+msgstr "Impossible de fermer le terminal"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Impossible de confirmer l'état de l'étoile. Vérifiez que la CLI GitHub (`gh`) est installée, que vous y êtes connecté et que vous disposez d'une connexion réseau"
 
@@ -6829,6 +6827,9 @@ msgstr "Impossible d'arrêter la tâche en arrière-plan"
 
 msgid "Couldn't stop the chat"
 msgstr "Impossible d'arrêter la discussion"
+
+msgid "Couldn't switch the account"
+msgstr "Impossible de changer de compte"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Impossible de passer à #{number}"
@@ -10756,6 +10757,9 @@ msgstr "Inactif"
 msgid "Idle · branch pushed"
 msgstr "Inactif · branche poussée"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Si [install] crée des liens physiques vers des fichiers dans /workspace (par exemple cp -al depuis un cache du dossier personnel), cela échoue : dans les environnements cloud, /workspace est un montage distinct. Copiez plutôt avec cp -a, ou basculez sur cette copie quand le lien échoue."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Si `paradev` est introuvable, exécutez la même commande avec `superset` : c'est la même CLI sous son ancien nom."
 
@@ -13246,6 +13250,9 @@ msgstr "Nécessitent un câblage au niveau de l'application (état du formulaire
 
 msgid "need attention"
 msgstr "à traiter"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Besoin d'aide ? Contactez <0>{supportEmail}</0>."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Nécessite un état de chat ou d'appel d'outil en direct (ToolUIPart, flux) ou une coquille d'application"
@@ -21446,6 +21453,9 @@ msgstr "Terminal"
 msgid "Terminal agent launch configuration"
 msgstr "Configuration de lancement de l'agent de terminal"
 
+msgid "Terminal closed"
+msgstr "Terminal fermé"
+
 msgid "Terminal command"
 msgstr "Commande du terminal"
 
@@ -21584,6 +21594,9 @@ msgstr "Cette exécution est manquée et n'est pas relancée. Utilisez Exécuter
 
 msgid "The 2026 bet"
 msgstr "Le pari 2026"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Le compte a atteint sa limite d'utilisation ou de dépenses, cette requête a donc été arrêtée. Attendez la réinitialisation de la limite, demandez à votre fournisseur ou administrateur de l'augmenter, ou passez à un autre compte."
 
 msgid "the active organization"
 msgstr "l'organisation active"
@@ -24979,9 +24992,6 @@ msgstr "Votre lien GitHub provient du compte utilisé pour vous connecter : il s
 
 msgid "Your last payment failed."
 msgstr "Votre dernier paiement a échoué."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Votre fournisseur de modèle a arrêté cette requête, car le compte a atteint sa limite d'utilisation ou de dépenses. Attendez la réinitialisation de la limite, augmentez-la auprès de votre fournisseur ou passez à un autre compte dans les Paramètres d'utilisation."
 
 msgid "Your name"
 msgstr "Votre nom"

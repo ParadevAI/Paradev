@@ -132,7 +132,7 @@ msgstr "{0, plural, one {자동화 #개를 재개했습니다} other {자동화 
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {변경된 파일 #개} other {변경된 파일 #개}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {채팅 #개를 닫았습니다}}"
 
@@ -275,6 +275,10 @@ msgstr "{0, plural, one {#개 성공} other {#개 성공}}"
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {작업 #개} other {작업 #개}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, other {터미널 #개를 닫았습니다}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, other {터미널 #개 실행 중}}"
@@ -402,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · 로컬 세션 로그 기반 API 요금 추정치"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} 사용됨"
 
@@ -1958,9 +1962,6 @@ msgstr "페이지가 독자별 답변을 저장하므로 백엔드 없이 투표
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "우리가 매일 해결하는 것과 비슷한 실전 TypeScript 문제입니다. 알고리즘 퍼즐은 없습니다."
-
-msgid "A process is still running in this tab"
-msgstr "이 탭에서 프로세스가 아직 실행 중입니다"
 
 msgid "A process is still running in this terminal"
 msgstr "이 터미널에서 프로세스가 아직 실행 중입니다"
@@ -5040,9 +5041,6 @@ msgstr "리뷰 필터 닫기"
 msgid "Close session"
 msgstr "세션 닫기"
 
-msgid "Close tab"
-msgstr "탭 닫기"
-
 msgid "Close Tab"
 msgstr "탭 닫기"
 
@@ -5095,9 +5093,6 @@ msgstr "이 포트들을 닫으면 해당 포트를 사용하는 프로세스가
 
 msgid "Closing this port will end the process using it."
 msgstr "이 포트를 닫으면 해당 포트를 사용하는 프로세스가 종료됩니다."
-
-msgid "Closing this tab will end the running process."
-msgstr "이 탭을 닫으면 실행 중인 프로세스가 종료됩니다."
 
 msgid "Closing this terminal will end the running process."
 msgstr "이 터미널을 닫으면 실행 중인 프로세스가 종료됩니다."
@@ -6513,6 +6508,9 @@ msgstr "옮기기를 확인하지 못했습니다"
 msgid "Couldn't check what removing this member affects"
 msgstr "이 멤버 제거의 영향을 확인할 수 없습니다"
 
+msgid "Couldn't close the terminal"
+msgstr "터미널을 닫을 수 없습니다"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "스타 상태를 확인하지 못했습니다. GitHub CLI(`gh`)가 설치되어 로그인되어 있는지, 네트워크에 연결되어 있는지 확인하세요"
 
@@ -6829,6 +6827,9 @@ msgstr "백그라운드 작업을 중지할 수 없습니다"
 
 msgid "Couldn't stop the chat"
 msgstr "채팅을 중지할 수 없습니다"
+
+msgid "Couldn't switch the account"
+msgstr "계정을 전환할 수 없습니다"
 
 msgid "Couldn't switch to #{number}"
 msgstr "#{number}(으)로 전환하지 못했습니다"
@@ -10756,6 +10757,9 @@ msgstr "유휴"
 msgid "Idle · branch pushed"
 msgstr "유휴 · 브랜치 푸시됨"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "[install]이 /workspace에 파일을 하드 링크하면(예: 홈 폴더의 캐시에서 cp -al) 실패합니다. 클라우드 환경에서 /workspace는 별도의 마운트입니다. 대신 cp -a로 복사하거나, 링크가 실패하면 복사로 대체하세요."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev`를 찾을 수 없으면 같은 명령을 `superset`으로 실행하세요. 이전 이름을 쓰는 같은 CLI입니다."
 
@@ -13246,6 +13250,9 @@ msgstr "앱 수준 연결이 필요합니다(폼 상태, 차트 데이터, 앱 �
 
 msgid "need attention"
 msgstr "확인 필요"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "도움이 필요하신가요? <0>{supportEmail}</0>로 문의하세요."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "실시간 채팅/툴 호출 상태(ToolUIPart, 스트림)나 앱 셸이 필요합니다"
@@ -21446,6 +21453,9 @@ msgstr "터미널"
 msgid "Terminal agent launch configuration"
 msgstr "터미널 에이전트 실행 구성"
 
+msgid "Terminal closed"
+msgstr "터미널을 닫았습니다"
+
 msgid "Terminal command"
 msgstr "터미널 명령"
 
@@ -21584,6 +21594,9 @@ msgstr "해당 실행은 건너뛰며 재시도하지 않습니다. 나중에 �
 
 msgid "The 2026 bet"
 msgstr "2026년의 베팅"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "계정이 사용량 또는 지출 한도에 도달하여 이 요청이 중지되었습니다. 한도가 재설정될 때까지 기다리거나, 제공업체 또는 관리자에게 한도를 높여 달라고 요청하거나, 다른 계정으로 전환하세요."
 
 msgid "the active organization"
 msgstr "활성 조직"
@@ -24979,9 +24992,6 @@ msgstr "GitHub 링크는 로그인에 사용한 계정에서 가져오므로 확
 
 msgid "Your last payment failed."
 msgstr "최근 결제에 실패했습니다."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "계정이 사용량 또는 지출 한도에 도달하여 모델 제공업체가 이 요청을 중지했습니다. 한도가 재설정될 때까지 기다리거나, 제공업체에서 한도를 높이거나, 사용량 설정에서 다른 계정으로 전환하세요."
 
 msgid "Your name"
 msgstr "이름"

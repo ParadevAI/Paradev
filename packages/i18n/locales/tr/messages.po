@@ -132,7 +132,7 @@ msgstr "{0, plural, one {# otomasyon devam ettirildi} other {# otomasyon devam e
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# değişen dosya} other {# değişen dosya}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {# sohbet kapatıldı}}"
 
@@ -275,6 +275,10 @@ msgstr "{0, plural, one {# başarılı} other {# başarılı}}"
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# görev} other {# görev}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, one {# terminal kapatıldı} other {# terminal kapatıldı}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, one {# terminal çalışıyor} other {# terminal çalışıyor}}"
@@ -402,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · yerel oturum günlüklerinden API tarifesi tahmini"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} kullanıldı"
 
@@ -1958,9 +1962,6 @@ msgstr "Bir sayfa her okuyucunun yanıtını kaydedebilir, böylece anket arka u
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Her gün çözdüklerimize benzer, pratik bir TypeScript problemi. Algoritma bulmacası yok."
-
-msgid "A process is still running in this tab"
-msgstr "Bu sekmede hâlâ bir süreç çalışıyor"
 
 msgid "A process is still running in this terminal"
 msgstr "Bu terminalde hâlâ bir süreç çalışıyor"
@@ -5040,9 +5041,6 @@ msgstr "İnceleme filtresini kapat"
 msgid "Close session"
 msgstr "Oturumu kapat"
 
-msgid "Close tab"
-msgstr "Sekmeyi kapat"
-
 msgid "Close Tab"
 msgstr "Sekmeyi kapat"
 
@@ -5095,9 +5093,6 @@ msgstr "Bu portları kapatmak, onları kullanan süreçleri sonlandırır."
 
 msgid "Closing this port will end the process using it."
 msgstr "Bu portu kapatmak, onu kullanan süreci sonlandırır."
-
-msgid "Closing this tab will end the running process."
-msgstr "Bu sekmeyi kapatmak çalışan süreci sonlandırır."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Bu terminali kapatmak çalışan süreci sonlandırır."
@@ -6513,6 +6508,9 @@ msgstr "Taşıma kontrol edilemedi"
 msgid "Couldn't check what removing this member affects"
 msgstr "Bu üyeyi kaldırmanın nelere etki edeceği kontrol edilemedi"
 
+msgid "Couldn't close the terminal"
+msgstr "Terminal kapatılamadı"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Yıldız durumu doğrulanamadı. GitHub CLI'nin (`gh`) kurulu ve oturum açmış olduğunu ve ağ bağlantınızın bulunduğunu kontrol edin"
 
@@ -6829,6 +6827,9 @@ msgstr "Arka plan görevi durdurulamadı"
 
 msgid "Couldn't stop the chat"
 msgstr "Sohbet durdurulamadı"
+
+msgid "Couldn't switch the account"
+msgstr "Hesap değiştirilemedi"
 
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} dalına geçilemedi"
@@ -10756,6 +10757,9 @@ msgstr "Boşta"
 msgid "Idle · branch pushed"
 msgstr "Boşta · dal push edildi"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "[install] dosyaları /workspace içine sabit bağlantıyla bağlarsa (örneğin ana klasördeki bir önbellekten cp -al), başarısız olur: bulut ortamlarında /workspace ayrı bir bağlama noktasıdır. Bunun yerine cp -a ile kopyalayın veya bağlantı başarısız olduğunda kopyalamaya geçin."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev` bulunamazsa aynı komutu `superset` ile çalıştır: bu, önceki adıyla aynı CLI’dır."
 
@@ -13246,6 +13250,9 @@ msgstr "Uygulama düzeyinde bağlantı gerekir (form durumu, grafik verisi, uygu
 
 msgid "need attention"
 msgstr "ilgi bekliyor"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Yardıma mı ihtiyacınız var? <0>{supportEmail}</0> adresine yazın."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Canlı sohbet/araç çağrısı durumu (ToolUIPart, akışlar) veya bir uygulama kabuğu gerekir"
@@ -21446,6 +21453,9 @@ msgstr "Terminal"
 msgid "Terminal agent launch configuration"
 msgstr "Terminal ajanı başlatma yapılandırması"
 
+msgid "Terminal closed"
+msgstr "Terminal kapatıldı"
+
 msgid "Terminal command"
 msgstr "Terminal komutu"
 
@@ -21584,6 +21594,9 @@ msgstr "O çalıştırma kaçırılır ve yeniden denenmez. Daha sonra başlatma
 
 msgid "The 2026 bet"
 msgstr "2026 bahsi"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Hesap kullanım veya harcama sınırına ulaştığı için bu istek durduruldu. Sınırın sıfırlanmasını bekleyin, sağlayıcınızdan veya yöneticinizden sınırı yükseltmesini isteyin ya da başka bir hesaba geçin."
 
 msgid "the active organization"
 msgstr "etkin kuruluş"
@@ -24979,9 +24992,6 @@ msgstr "GitHub bağlantın oturum açtığın hesaptan gelir, bu yüzden doğrul
 
 msgid "Your last payment failed."
 msgstr "Son ödemeniz başarısız oldu."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Hesap kullanım veya harcama sınırına ulaştığı için model sağlayıcınız bu isteği durdurdu. Sınırın sıfırlanmasını bekleyin, sağlayıcınızdan sınırı yükseltin veya Kullanım ayarları'ndan başka bir hesaba geçin."
 
 msgid "Your name"
 msgstr "Adınız"

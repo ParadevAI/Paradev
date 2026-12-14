@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { HostServiceContext } from "../../../../types";
 import { type AgentRunResult, runAgentInWorkspace } from "../../agents";
+import { firstLaunchSettled } from "../utils/workspace-naming-job";
 
 export const agentLaunchSchema = z
 	.object({
@@ -28,26 +29,32 @@ export async function dispatchSugarAgents(
 	launches: z.infer<typeof agentLaunchSchema>[],
 ): Promise<AgentLaunchResult[]> {
 	if (launches.length === 0) return [];
-	return Promise.all(
-		launches.map(async (entry) => {
-			try {
-				const result = await runAgentInWorkspace(ctx, {
-					workspaceId,
-					agent: entry.agent,
-					prompt: entry.prompt,
-					attachmentIds: entry.attachmentIds,
-					model: entry.model,
-					effort: entry.effort,
-					mode: entry.mode,
-					surface: entry.surface,
-				});
-				return { ok: true as const, ...result };
-			} catch (err) {
-				return {
-					ok: false as const,
-					error: err instanceof Error ? err.message : String(err),
-				};
-			}
-		}),
+	const runs = launches.map(async (entry): Promise<AgentLaunchResult> => {
+		try {
+			const result = await runAgentInWorkspace(ctx, {
+				workspaceId,
+				agent: entry.agent,
+				prompt: entry.prompt,
+				attachmentIds: entry.attachmentIds,
+				model: entry.model,
+				effort: entry.effort,
+				mode: entry.mode,
+				surface: entry.surface,
+			});
+			return { ok: true as const, ...result };
+		} catch (err) {
+			return {
+				ok: false as const,
+				error: err instanceof Error ? err.message : String(err),
+			};
+		}
+	});
+	void runs[0]?.then((first) =>
+		firstLaunchSettled(
+			ctx,
+			workspaceId,
+			first.ok ? first.chatSessionId : undefined,
+		),
 	);
+	return Promise.all(runs);
 }

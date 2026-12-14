@@ -132,7 +132,7 @@ msgstr "{0, plural, one {Đã tiếp tục # tự động hóa} other {Đã ti�
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# tệp thay đổi} other {# tệp thay đổi}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {Đã đóng # cuộc trò chuyện}}"
 
@@ -275,6 +275,10 @@ msgstr "{0, plural, one {# thành công} other {# thành công}}"
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# tác vụ} other {# tác vụ}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, other {Đã đóng # terminal}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, other {# terminal đang chạy}}"
@@ -402,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · ước tính theo giá API từ log phiên cục bộ"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · đã dùng {1}"
 
@@ -1958,9 +1962,6 @@ msgstr "Một trang có thể lưu câu trả lời của từng người đọc
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Một bài toán TypeScript thực tế, giống những gì chúng tôi giải quyết hằng ngày. Không có câu đố thuật toán."
-
-msgid "A process is still running in this tab"
-msgstr "Vẫn còn một tiến trình đang chạy trong tab này"
 
 msgid "A process is still running in this terminal"
 msgstr "Vẫn còn một tiến trình đang chạy trong terminal này"
@@ -5040,9 +5041,6 @@ msgstr "Đóng bộ lọc review"
 msgid "Close session"
 msgstr "Đóng phiên"
 
-msgid "Close tab"
-msgstr "Đóng tab"
-
 msgid "Close Tab"
 msgstr "Đóng tab"
 
@@ -5095,9 +5093,6 @@ msgstr "Đóng các cổng này sẽ kết thúc những tiến trình đang dù
 
 msgid "Closing this port will end the process using it."
 msgstr "Đóng cổng này sẽ kết thúc tiến trình đang dùng nó."
-
-msgid "Closing this tab will end the running process."
-msgstr "Đóng tab này sẽ kết thúc tiến trình đang chạy."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Đóng terminal này sẽ kết thúc tiến trình đang chạy."
@@ -6513,6 +6508,9 @@ msgstr "Không thể kiểm tra việc chuyển"
 msgid "Couldn't check what removing this member affects"
 msgstr "Không kiểm tra được việc gỡ thành viên này ảnh hưởng đến những gì"
 
+msgid "Couldn't close the terminal"
+msgstr "Không thể đóng terminal"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Không xác nhận được trạng thái sao. Hãy kiểm tra GitHub CLI (`gh`) đã cài, đã đăng nhập và bạn có kết nối mạng"
 
@@ -6829,6 +6827,9 @@ msgstr "Không thể dừng tác vụ nền"
 
 msgid "Couldn't stop the chat"
 msgstr "Không thể dừng trò chuyện"
+
+msgid "Couldn't switch the account"
+msgstr "Không thể chuyển tài khoản"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Không thể chuyển sang #{number}"
@@ -10756,6 +10757,9 @@ msgstr "Nhàn rỗi"
 msgid "Idle · branch pushed"
 msgstr "Rảnh · đã push nhánh"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Nếu [install] tạo liên kết cứng tệp vào /workspace (ví dụ cp -al từ bộ nhớ đệm trong thư mục home), thao tác sẽ thất bại: trong môi trường đám mây, /workspace là một điểm gắn kết riêng. Hãy sao chép bằng cp -a, hoặc chuyển sang sao chép khi liên kết thất bại."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Nếu không tìm thấy `paradev`, hãy chạy cùng lệnh đó bằng `superset`: đó là cùng một CLI với tên cũ."
 
@@ -13246,6 +13250,9 @@ msgstr "Cần đấu nối ở tầng ứng dụng (trạng thái form, dữ li�
 
 msgid "need attention"
 msgstr "cần chú ý"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Cần trợ giúp? Hãy liên hệ <0>{supportEmail}</0>."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Cần trạng thái chat/tool-call trực tiếp (ToolUIPart, stream) hoặc một app shell"
@@ -21446,6 +21453,9 @@ msgstr "Terminal"
 msgid "Terminal agent launch configuration"
 msgstr "Cấu hình khởi chạy agent terminal"
 
+msgid "Terminal closed"
+msgstr "Đã đóng terminal"
+
 msgid "Terminal command"
 msgstr "Lệnh terminal"
 
@@ -21584,6 +21594,9 @@ msgstr "Lượt chạy đó bị bỏ lỡ và không được thử lại. Dùn
 
 msgid "The 2026 bet"
 msgstr "Canh bạc 2026"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Tài khoản đã đạt giới hạn sử dụng hoặc chi tiêu nên yêu cầu này đã dừng. Hãy chờ giới hạn được đặt lại, nhờ nhà cung cấp hoặc quản trị viên tăng giới hạn, hoặc chuyển sang tài khoản khác."
 
 msgid "the active organization"
 msgstr "tổ chức đang hoạt động"
@@ -24979,9 +24992,6 @@ msgstr "Liên kết GitHub của bạn lấy từ tài khoản bạn đã đăng
 
 msgid "Your last payment failed."
 msgstr "Lần thanh toán gần nhất không thành công."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Nhà cung cấp mô hình đã dừng yêu cầu này vì tài khoản đã đạt giới hạn sử dụng hoặc chi tiêu. Hãy chờ giới hạn được đặt lại, tăng giới hạn với nhà cung cấp, hoặc chuyển sang tài khoản khác trong Cài đặt sử dụng."
 
 msgid "Your name"
 msgstr "Tên của bạn"

@@ -21,6 +21,21 @@ async function untilStable(read: () => number): Promise<number> {
 	return value;
 }
 
+/** Checks once per frame, so a slow runner gets as many animation frames as a fast one. */
+export async function expectWithinFrames(
+	check: () => Promise<unknown>,
+): Promise<void> {
+	for (let frame = 0; ; frame++) {
+		try {
+			await check();
+			return;
+		} catch (error) {
+			if (frame >= MAX_FRAMES) throw error;
+			await nextFrame();
+		}
+	}
+}
+
 /** The lane headers from top to bottom. */
 export function laneOrder(root: HTMLElement, labels: string[]): string[] {
 	return labels

@@ -22,7 +22,11 @@ import type {
 	UsageLimit,
 	UserContent,
 } from "@superset/chat/protocol";
-import { AGENT_DEFAULT_MODE, isHiddenText } from "@superset/chat/protocol";
+import {
+	AGENT_DEFAULT_MODE,
+	isHiddenText,
+	isUsageLimitMessage,
+} from "@superset/chat/protocol";
 import { z } from "zod";
 import { BackgroundTasks } from "../backgroundTasks";
 import { EventQueue } from "../eventQueue";
@@ -35,9 +39,11 @@ import type {
 	ResolvedAttachment,
 } from "../types";
 import {
+	isAcpQuotaError,
+	isClaudeUsageError,
 	type RefusedWindow,
 	refusedWindow,
-	USAGE_LIMIT_TEXT,
+	refusedWindowOfError,
 } from "../usageLimit";
 import {
 	AIR_ASYNC_TASK_STOP_METHOD,
@@ -204,6 +210,8 @@ function resolvedModelOf(raw: unknown): string | undefined {
 }
 
 type AcpStateUpdate = z.infer<typeof acpStateUpdateSchema>;
+
+type AgentError = { code?: number | undefined; data?: unknown };
 
 type V2Turn = {
 	id: string;
@@ -1251,7 +1259,7 @@ export class AcpAdapter implements HarnessAdapter {
 					// conversation, and a new session would hide it from the agent.
 					if (!sessionMissing(loadError)) {
 						throw new Error(
-							`Could not reopen this conversation. ${(loadError as Error).message}`,
+							`Could not reopen this conversation. ${failedRequestMessage(loadError)}`,
 						);
 					}
 					this.emitNotice(
@@ -1435,7 +1443,11 @@ export class AcpAdapter implements HarnessAdapter {
 			this.endCompactions();
 			if (this.v2Turn?.id === turnId) this.v2Turn = null;
 			if (this.dead) return;
-			this.failRefusedTurn(turnId, this.turnError(error));
+			this.failRefusedTurn(
+				turnId,
+				this.turnError(error),
+				error instanceof AcpRpcError ? error : undefined,
+			);
 		}
 	}
 
@@ -1489,6 +1501,7 @@ export class AcpAdapter implements HarnessAdapter {
 				this.turnError(
 					idle.error?.message ?? "The agent stopped with an error.",
 				),
+				idle.error ?? undefined,
 			);
 		else this.finishTurn(turnId, idle.stopReason ?? undefined);
 	}
@@ -1517,8 +1530,12 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	/** A failed turn, reported as a usage limit when the agent refused for usage. */
-	private failRefusedTurn(turnId: string, failure: TurnError): void {
-		const limit = this.usageLimitFrom(failure.message);
+	private failRefusedTurn(
+		turnId: string,
+		failure: TurnError,
+		error?: AgentError,
+	): void {
+		const limit = this.usageLimitFrom(failure.message, error);
 		if (limit) this.emitSession({ usageLimit: limit });
 		this.failTurn(
 			turnId,
@@ -2964,7 +2981,7 @@ export class AcpAdapter implements HarnessAdapter {
 	private turnError(error: unknown): TurnError {
 		const message =
 			error instanceof AcpRpcError
-				? error.detail
+				? agentWords(error)
 				: error instanceof Error
 					? error.message
 					: String(error);
@@ -3082,7 +3099,7 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	private authAwareMessage(error: unknown): string {
-		const message = error instanceof Error ? error.message : String(error);
+		const message = failedRequestMessage(error);
 		if (/auth/i.test(message)) {
 			return this.loginCommand
 				? `${message}. Run \`${this.loginCommand}\` in a terminal, then reopen this chat.`
@@ -3227,14 +3244,24 @@ export class AcpAdapter implements HarnessAdapter {
 	}
 
 	/**
-	 * The agent forwards Claude's `rate_limit_event` on its usage updates and
-	 * ends a refused turn with the CLI's own words. A refusal paid for by extra
-	 * usage reports nothing, and a turn that survives one is not a limit.
+	 * The agent forwards Claude's `rate_limit_event` on the error that fails the
+	 * turn and on its usage updates. The CLI's own words are the last resort. A
+	 * refusal paid for by extra usage reports nothing, and a turn that survives
+	 * one is not a limit.
 	 */
-	private usageLimitFrom(message: string): UsageLimit | null {
-		const refused = this.refused;
+	private usageLimitFrom(
+		message: string,
+		error: AgentError = {},
+	): UsageLimit | null {
+		const refused = refusedWindowOfError(error.data) ?? this.refused;
 		this.refused = null;
-		if (!refused && !USAGE_LIMIT_TEXT.test(message)) return null;
+		if (
+			!refused &&
+			!isClaudeUsageError(error.data, message) &&
+			!isAcpQuotaError(error.code) &&
+			!isUsageLimitMessage(message)
+		)
+			return null;
 		return {
 			hitAtMs: this.now(),
 			...(refused?.resetsAtMs ? { resetsAtMs: refused.resetsAtMs } : {}),
@@ -3379,4 +3406,26 @@ function flattenSelectOptions(
 			...(leaf.description ? { description: leaf.description } : {}),
 		}));
 	});
+}
+
+/**
+ * The ACP SDK answers an agent's unexpected error with a bare "Internal error" and
+ * puts the error's words in `data.message`, or in `data.details` when they are not JSON.
+ */
+function agentWords(error: AcpRpcError): string {
+	if (error.detail !== "Internal error") return error.detail;
+	const data = error.data;
+	if (typeof data !== "object" || data === null) return error.detail;
+	const { message, details } = data as Record<string, unknown>;
+	return (
+		[message, details].find(
+			(words): words is string => typeof words === "string" && !!words.trim(),
+		) ?? error.detail
+	);
+}
+
+function failedRequestMessage(error: unknown): string {
+	if (error instanceof AcpRpcError)
+		return `${error.method}: ${agentWords(error)}`;
+	return error instanceof Error ? error.message : String(error);
 }

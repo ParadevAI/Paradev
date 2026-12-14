@@ -132,7 +132,7 @@ msgstr "{0, plural, one {# automation resumed} other {# automations resumed}}"
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# changed file} other {# changed files}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# chat closed} other {# chats closed}}"
 
@@ -275,6 +275,10 @@ msgstr "{0, plural, one {# successful} other {# successful}}"
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# task} other {# tasks}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, one {# terminal closed} other {# terminals closed}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, one {# terminal running} other {# terminals running}}"
@@ -402,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · API-rate estimate from local session logs"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} used"
 
@@ -1958,9 +1962,6 @@ msgstr "A page can save each reader's answer, so a poll works with no backend."
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
-
-msgid "A process is still running in this tab"
-msgstr "A process is still running in this tab"
 
 msgid "A process is still running in this terminal"
 msgstr "A process is still running in this terminal"
@@ -5040,9 +5041,6 @@ msgstr "Close review filter"
 msgid "Close session"
 msgstr "Close session"
 
-msgid "Close tab"
-msgstr "Close tab"
-
 msgid "Close Tab"
 msgstr "Close Tab"
 
@@ -5095,9 +5093,6 @@ msgstr "Closing these ports will end the processes using them."
 
 msgid "Closing this port will end the process using it."
 msgstr "Closing this port will end the process using it."
-
-msgid "Closing this tab will end the running process."
-msgstr "Closing this tab will end the running process."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Closing this terminal will end the running process."
@@ -6513,6 +6508,9 @@ msgstr "Couldn't check the move"
 msgid "Couldn't check what removing this member affects"
 msgstr "Couldn't check what removing this member affects"
 
+msgid "Couldn't close the terminal"
+msgstr "Couldn't close the terminal"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 
@@ -6829,6 +6827,9 @@ msgstr "Couldn't stop the background task"
 
 msgid "Couldn't stop the chat"
 msgstr "Couldn't stop the chat"
+
+msgid "Couldn't switch the account"
+msgstr "Couldn't switch the account"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Couldn't switch to #{number}"
@@ -10756,6 +10757,9 @@ msgstr "Idle"
 msgid "Idle · branch pushed"
 msgstr "Idle · branch pushed"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 
@@ -13246,6 +13250,9 @@ msgstr "Need app-level wiring (form state, chart data, app shell)"
 
 msgid "need attention"
 msgstr "need attention"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Need help? Email <0>{supportEmail}</0>."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
@@ -21446,6 +21453,9 @@ msgstr "Terminal"
 msgid "Terminal agent launch configuration"
 msgstr "Terminal agent launch configuration"
 
+msgid "Terminal closed"
+msgstr "Terminal closed"
+
 msgid "Terminal command"
 msgstr "Terminal command"
 
@@ -21584,6 +21594,9 @@ msgstr "That run is missed and isn't retried. Use Run now to start it later."
 
 msgid "The 2026 bet"
 msgstr "The 2026 bet"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
 
 msgid "the active organization"
 msgstr "the active organization"
@@ -24979,9 +24992,6 @@ msgstr "Your GitHub link comes from the account you signed in with, so it shows 
 
 msgid "Your last payment failed."
 msgstr "Your last payment failed."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
 
 msgid "Your name"
 msgstr "Your name"

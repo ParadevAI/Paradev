@@ -1,5 +1,5 @@
 import type { RouterAccount } from "renderer/hooks/host-service/useHostAgentRouter";
-import { isUsableRouterAccount } from "../routerUsageAccounts";
+import { isUsableRouterAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 
 export function reconnectedAccount(
 	signedOut: RouterAccount,

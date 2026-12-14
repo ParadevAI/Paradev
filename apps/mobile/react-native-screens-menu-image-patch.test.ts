@@ -18,3 +18,14 @@ test("a bundled image loads before the header menu is built", () => {
 		"BOOL loadsSynchronously = imageSource.request.URL.isFileURL;",
 	);
 });
+
+test("a header rebuild reuses each menu image it already read", () => {
+	const source = readFileSync(
+		join(
+			import.meta.dir,
+			"node_modules/react-native-screens/ios/helpers/image/RNSImageLoadingHelper.mm",
+		),
+		"utf8",
+	);
+	expect(source).toContain("UIImage *image = [images objectForKey:key];");
+});

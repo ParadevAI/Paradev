@@ -1,1 +1,1 @@
-export { dragWithMouse, laneOrder } from "./dragWithMouse";
+export { dragWithMouse, expectWithinFrames, laneOrder } from "./dragWithMouse";

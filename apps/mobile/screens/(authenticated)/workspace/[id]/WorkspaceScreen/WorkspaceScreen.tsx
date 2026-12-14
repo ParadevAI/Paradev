@@ -175,6 +175,7 @@ import {
 	runningLaunch,
 	startOutlived,
 } from "../utils/chatStarts";
+import { hostJustStarted } from "../utils/hostJustStarted";
 import { joinDrafts } from "../utils/joinDrafts";
 import { keyboardOverlap } from "../utils/keyboardOverlap";
 import { openDesktopChatTab } from "../utils/openDesktopChatTab";
@@ -194,6 +195,8 @@ import {
 import { WorkspacePlaceholder } from "./components/WorkspacePlaceholder";
 import { useChatLiveness } from "./hooks/useChatLiveness";
 import { useReplacementHold } from "./hooks/useReplacementHold";
+import { useWaitingChat } from "./hooks/useWaitingChat";
+import { boxAnswers } from "./utils/boxAnswers";
 import {
 	chatResume,
 	resumeDelayMs,
@@ -215,6 +218,7 @@ import {
 } from "./utils/pendingLaunch";
 import { promptsText } from "./utils/promptsText";
 import { queuedTerminal } from "./utils/queuedTerminal";
+import { replacementOf } from "./utils/replacementOf";
 import { sameMenuRows } from "./utils/sameMenuRows";
 import { queuesMessage, screenMode, showsLaunchView } from "./utils/screenMode";
 import { sendQueued } from "./utils/sendQueued";
@@ -230,7 +234,6 @@ import { storedChatShown } from "./utils/storedChatShown";
 import { strandedPrompts } from "./utils/strandedPrompts";
 import { tabToRemember } from "./utils/tabToRemember";
 import { unlistedChat } from "./utils/unlistedChat";
-import { waitingChat } from "./utils/waitingChat";
 import { wakeLanded } from "./utils/wakeLanded";
 import { wakeStarts } from "./utils/wakeStarts";
 
@@ -385,10 +388,34 @@ export function WorkspaceScreen() {
 		picked: pickedTerminalId ?? params.tab ?? null,
 	});
 	const launching = stage === "starting" || stage === "unreachable";
+	const hostUrl = host
+		? hostServiceUrl(host.organizationId, host.machineId)
+		: null;
+	const hostCompatibility = useHostCompatibility(hostUrl);
+	const hostVersion = hostCompatibility.hostVersion;
 	const wakingFromIdle = sandboxWaking && cloud?.status === "asleep";
+	const [wakesLanded, setWakesLanded] = useState(0);
 	const [wakeSettling, setWakeSettling] = useState(false);
 	const [restart, dispatchRestart] = useReducer(shellRestart, idleShellRestart);
-	if (wakeStarts({ wakingFromIdle, wakeSettling })) {
+	const apiChats = useStoredChats(cloud ? (id ?? null) : null);
+	// The workspace status can say awake while the box slept, or after another
+	// client woke it. A host that just started, after a wake or a restart of
+	// the host itself, lists its sessions again late.
+	const [settledHostStart, setSettledHostStart] = useState<number | null>(null);
+	const hostRestarted =
+		cloud !== null &&
+		hostJustStarted({
+			startedAt: hostCompatibility.startedAt,
+			settledStart: settledHostStart,
+			expectsSessions:
+				rememberedTerminalId !== undefined ||
+				!!params.tab ||
+				(apiChats?.size ?? 0) > 0,
+			now: Date.now(),
+			windowMs: WAKE_SETTLE_MS,
+		});
+	if (hostRestarted) setSettledHostStart(hostCompatibility.startedAt);
+	if (wakeStarts({ wakingFromIdle, wakeSettling }) || hostRestarted) {
 		setWakeSettling(true);
 		dispatchRestart({ type: "wake" });
 	}
@@ -449,15 +476,16 @@ export function WorkspaceScreen() {
 		dispatchRestart({ type: "listed", id: restartedShell });
 	const restartingShell =
 		deadShell ?? (restartedShell === openingCandidate ? restartedShell : null);
-	const apiChats = useStoredChats(cloud ? (id ?? null) : null);
+	const [storedChatOf, setStoredChatOf] = useState<Record<string, string>>({});
 	const storedChats = useMemo(
 		() =>
 			knownChats({
 				storedChats: apiChats,
 				rememberedTerminalId,
 				rememberedKind,
+				replacements: storedChatOf,
 			}),
-		[apiChats, rememberedTerminalId, rememberedKind],
+		[apiChats, rememberedTerminalId, rememberedKind, storedChatOf],
 	);
 	const activeTerminalId = useMemo(
 		() =>
@@ -654,11 +682,6 @@ export function WorkspaceScreen() {
 		router.back();
 	}, [pendingCreate, clearPendingCreate, router]);
 
-	const hostUrl = host
-		? hostServiceUrl(host.organizationId, host.machineId)
-		: null;
-	const hostCompatibility = useHostCompatibility(hostUrl);
-	const hostVersion = hostCompatibility.hostVersion;
 	const agentConfigs = useHostAgentConfigs({
 		machineId: host?.machineId ?? cloud?.id ?? null,
 		hostUrl,
@@ -876,14 +899,20 @@ export function WorkspaceScreen() {
 	const liveness = useChatLiveness(
 		hostUrl,
 		chatToCheck({
-			reachable:
-				host !== null && terminalsReady && !terminalsFailed && !wakingFromIdle,
+			reachable: boxAnswers({
+				host: host !== null,
+				terminalsReady,
+				terminalsFailed,
+				waking: sandboxWaking,
+				wakeFailed: sandboxNotStarted !== null,
+			}),
 			chat:
 				cloud !== null &&
 				(activeIsChat ||
 					unlistedChat({ ...unlistedChatCheck, check: undefined }) !== "none"),
 			sessionId: activeTerminalId,
 		}),
+		wakesLanded,
 	);
 	const unlisted = unlistedChat({
 		...unlistedChatCheck,
@@ -937,16 +966,23 @@ export function WorkspaceScreen() {
 		recheck: liveness.recheck,
 		onQueuePrompt: queueGonePrompt,
 	});
-	const { waiting: chatWaiting, holdsPrompts } = waitingChat({
+	const pendingPrompts = usePendingPromptsStore((state) =>
+		activeTerminalId
+			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
+			: NO_PENDING_PROMPTS,
+	);
+	const { waiting: chatWaiting, holdsPrompts } = useWaitingChat({
 		cloud: cloud !== null,
 		hostKnown: host !== null && hostUrl !== null,
 		sessionsUnknown: listUnknown,
 		activeIsChat,
 		launching,
 		tabKind,
+		pending: pendingPrompts.length > 0,
 		chatClosed:
 			resume === "checking" || resume === "resuming" || sessionGone.holding,
 		ended: ended || resumeStopped,
+		sessionId: activeTerminalId,
 	});
 	const liveChat =
 		(activeIsChat || chatWaiting || unlisted === "open") && !resumeStopped;
@@ -1032,11 +1068,6 @@ export function WorkspaceScreen() {
 		setAutoPicked(storedPick);
 		pickUnder(storedPick, params.tab ?? null);
 	}, [storedPick, params.tab, pickUnder]);
-	const pendingPrompts = usePendingPromptsStore((state) =>
-		activeTerminalId
-			? (state.bySession[activeTerminalId] ?? NO_PENDING_PROMPTS)
-			: NO_PENDING_PROMPTS,
-	);
 	const shownSessionRef = useRef<string | null>(null);
 	const leftSessionsRef = useRef(new Set<string>());
 	useEffect(() => {
@@ -1104,7 +1135,6 @@ export function WorkspaceScreen() {
 			usePendingPromptsStore.getState().clear(activeTerminalId);
 		}
 	}, [activeTerminalId]);
-	const [storedChatOf, setStoredChatOf] = useState<Record<string, string>>({});
 	const chatKey = activeTerminalId
 		? (storedChatOf[activeTerminalId] ?? activeTerminalId)
 		: null;
@@ -1265,11 +1295,11 @@ export function WorkspaceScreen() {
 				chat,
 				commandId,
 			}).then(async (sessionId) => {
+				await holdReplacement(sessionId);
 				setStoredChatOf((current) => ({
 					...current,
 					[sessionId]: current[chat.sessionId] ?? chat.sessionId,
 				}));
-				await holdReplacement(sessionId);
 				usePendingPromptsStore.getState().move(chat.sessionId, sessionId);
 				const tab = activeTabRef.current;
 				if (tab === chat.sessionId || tab === sessionId) openSession(sessionId);
@@ -1277,7 +1307,21 @@ export function WorkspaceScreen() {
 		},
 		[hostUrl, id, holdReplacement, openSession],
 	);
+	// A resume that finishes while another tab is open still replaces the chat,
+	// as a desktop pane takes its replacement when it is not in focus.
+	const replacement = activeTerminalId
+		? replacementOf(storedChatOf, activeTerminalId)
+		: null;
+	// Once per replacement: openSession changes with every host rebuild.
+	const openSessionRef = useRef(openSession);
+	openSessionRef.current = openSession;
+	useEffect(() => {
+		if (activeTerminalId && replacement) openSessionRef.current(replacement);
+	}, [activeTerminalId, replacement]);
 	const resumingChatRef = useRef<string | null>(null);
+	// The resumed chat keeps its id, so its liveness key does not change.
+	const recheckLivenessRef = useRef(liveness.recheck);
+	recheckLivenessRef.current = liveness.recheck;
 	const resumedLive =
 		liveness.check?.live === true &&
 		resumingChatRef.current === activeTerminalId;
@@ -1298,14 +1342,16 @@ export function WorkspaceScreen() {
 					harnessSessionId: resumeHarnessSessionId,
 				},
 				randomUUID(),
-			).catch((error: unknown) => {
-				resumingChatRef.current = null;
-				setResumeFailures({
-					sessionId,
-					count: failedResumes + 1,
-					error: errorCopy(error),
+			)
+				.then(() => recheckLivenessRef.current())
+				.catch((error: unknown) => {
+					resumingChatRef.current = null;
+					setResumeFailures({
+						sessionId,
+						count: failedResumes + 1,
+						error: errorCopy(error),
+					});
 				});
-			});
 		}, resumeDelayMs(failedResumes));
 		return () => clearTimeout(timer);
 	}, [
@@ -1820,14 +1866,16 @@ export function WorkspaceScreen() {
 	const lastWakeState = useRef(wakeState);
 	useEffect(() => {
 		if (wakeLanded(lastWakeState.current, wakeState)) {
+			setWakesLanded((count) => count + 1);
 			invalidateTerminals();
+			void queryClient.invalidateQueries({ queryKey: ["host-info", hostUrl] });
 			void queryClient.invalidateQueries({
 				queryKey: ["host-service", "workspaces", "list"],
 			});
 			terminalRef.current?.retry();
 		}
 		lastWakeState.current = wakeState;
-	}, [wakeState, invalidateTerminals, queryClient]);
+	}, [wakeState, invalidateTerminals, queryClient, hostUrl]);
 	const voiceActive = useVoiceActive();
 	const showComposer =
 		(failedCreate !== null ||
@@ -2115,7 +2163,15 @@ export function WorkspaceScreen() {
 								onFreshEnd={endFresh}
 								onDrawn={markLiveDrawn}
 								hostReady={
-									cloud ? terminalsReady && !terminalsFailed : undefined
+									cloud
+										? boxAnswers({
+												host: true,
+												terminalsReady,
+												terminalsFailed,
+												waking: sandboxWaking,
+												wakeFailed: sandboxNotStarted !== null,
+											})
+										: undefined
 								}
 								holdPendingPrompts={holdsPrompts}
 								onLaunchEnd={endLaunch}
@@ -2295,6 +2351,8 @@ export function WorkspaceScreen() {
 									pendingPrompts={pendingPrompts}
 									snapshot={storedChat.snapshot ?? NO_STORED_HISTORY}
 									truncated={storedChat.truncated}
+									hasOlder={storedChat.hasOlder}
+									onLoadOlder={storedChat.loadOlder}
 									workspaceId={id}
 								/>
 							</View>

@@ -33,7 +33,6 @@ import {
 	toCloudShape,
 	unarchiveLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
-import { setWorkspaceNamingState } from "../../../workspaces/workspace-naming-state";
 import {
 	createCallerFactory,
 	machineOnlyProcedure,
@@ -105,7 +104,7 @@ import {
 	resolveNewBranchStartPoint,
 } from "../workspace-creation/utils/resolve-new-branch-start-point";
 import { deduplicateBranchName } from "../workspace-creation/utils/sanitize-branch";
-import { scheduleWorkspaceNaming } from "../workspace-creation/utils/workspace-naming-job";
+import { startWorkspaceNaming } from "../workspace-creation/utils/workspace-naming-job";
 
 const createInputSchema = z
 	.object({
@@ -1301,13 +1300,16 @@ export const workspacesRouter = router({
 			}
 
 			if (!alreadyExists && wantAi) {
-				setWorkspaceNamingState(ctx.db, workspaceRow.id, {
+				const chat =
+					input.agents?.[0]?.surface === "chat" &&
+					!localProject.namingInstructions?.trim();
+				startWorkspaceNaming(ctx, workspaceRow.id, {
 					prompt: composerPrompt,
 					attempts: 0,
 					branch: automaticBranch && worktreePath ? workspaceRow.branch : null,
 					agent: namingAgent ?? null,
+					chat,
 				});
-				scheduleWorkspaceNaming(ctx, workspaceRow.id);
 			}
 
 			const terminalsResult: Array<{ terminalId: string; label?: string }> = [];

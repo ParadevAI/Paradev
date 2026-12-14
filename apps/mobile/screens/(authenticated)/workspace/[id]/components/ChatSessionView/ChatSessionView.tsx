@@ -49,6 +49,7 @@ import { usePendingChatLaunchStore } from "@/screens/(authenticated)/stores/pend
 import {
 	useListTimingLog,
 	useRowsDrawnLog,
+	useStateChangeLog,
 	useTranscriptCommitLog,
 } from "../../hooks/useChatTimingLog";
 import { type TextRow, useChatTranscript } from "../../hooks/useChatTranscript";
@@ -67,6 +68,7 @@ import { DOCK_CHIP_HEIGHT, DockChip } from "./components/DockChip";
 import { ScrollToBottom } from "./components/ScrollToBottom";
 import { StickToBottom } from "./components/StickToBottom";
 import { chatSessionChrome } from "./utils/chatSessionChrome";
+import { outboxTiming, sendGateTiming } from "./utils/outboxTiming";
 
 const CONFIG_OPTIONS_GRACE_MS = 1000;
 const BANNER_SPACE = 36;
@@ -192,6 +194,20 @@ export const ChatSessionView = forwardRef<
 		sendPrompt: chat.sendPrompt,
 	});
 	const sentOutbox = chat.outbox;
+	useStateChangeLog("outbox", __DEV__ ? outboxTiming(sentOutbox) : "");
+	useStateChangeLog(
+		"send gate",
+		__DEV__
+			? sendGateTiming({
+					sessionId,
+					connection: chat.connection,
+					status: chat.status,
+					hostReady,
+					held: holdPendingPrompts,
+					pending: pendingPrompts.length,
+				})
+			: "",
+	);
 	const discardPrompt = chat.discardPrompt;
 	useEffect(() => {
 		const failed = sentOutbox.filter((entry) => entry.state === "failed");

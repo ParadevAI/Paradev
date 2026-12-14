@@ -132,7 +132,7 @@ msgstr "{0, plural, one {# automatizace obnovena} few {# automatizace obnoveny} 
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# změněný soubor} few {# změněné soubory} many {# změněného souboru} other {# změněných souborů}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# chat zavřen} few {# chaty zavřeny} many {# chatů zavřeno} other {# chatů zavřeno}}"
 
@@ -275,6 +275,10 @@ msgstr "{0, plural, one {# úspěšná} few {# úspěšné} many {# úspěšnýc
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# úkol} few {# úkoly} many {# úkolu} other {# úkolů}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, one {# terminál zavřen} few {# terminály zavřeny} many {# terminálu zavřeno} other {# terminálů zavřeno}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, one {# běžící terminál} few {# běžící terminály} many {# běžícího terminálu} other {# běžících terminálů}}"
@@ -402,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · odhad v sazbách API z lokálních logů relací"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · využito {1}"
 
@@ -1958,9 +1962,6 @@ msgstr "Stránka umí uložit odpověď každého čtenáře, takže anketa fung
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Praktická úloha v TypeScriptu, jaké řešíme každý den. Žádné algoritmické hádanky."
-
-msgid "A process is still running in this tab"
-msgstr "V této kartě pořád běží proces"
 
 msgid "A process is still running in this terminal"
 msgstr "V tomto terminálu pořád běží proces"
@@ -5040,9 +5041,6 @@ msgstr "Zavřít filtr revizí"
 msgid "Close session"
 msgstr "Zavřít relaci"
 
-msgid "Close tab"
-msgstr "Zavřít kartu"
-
 msgid "Close Tab"
 msgstr "Zavřít kartu"
 
@@ -5095,9 +5093,6 @@ msgstr "Zavřením těchto portů ukončíte procesy, které je používají."
 
 msgid "Closing this port will end the process using it."
 msgstr "Zavřením tohoto portu ukončíte proces, který ho používá."
-
-msgid "Closing this tab will end the running process."
-msgstr "Zavřením této karty ukončíte běžící proces."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Zavřením tohoto terminálu ukončíte běžící proces."
@@ -6513,6 +6508,9 @@ msgstr "Přesun se nepodařilo zkontrolovat"
 msgid "Couldn't check what removing this member affects"
 msgstr "Nepodařilo se zjistit, čeho se odebrání tohoto člena dotkne"
 
+msgid "Couldn't close the terminal"
+msgstr "Terminál se nepodařilo zavřít"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Nepodařilo se ověřit stav hvězdy. Zkontrolujte, že je nainstalované GitHub CLI (`gh`), že jste přihlášeni a že máte připojení k síti"
 
@@ -6829,6 +6827,9 @@ msgstr "Úlohu na pozadí se nepodařilo zastavit"
 
 msgid "Couldn't stop the chat"
 msgstr "Chat se nepodařilo zastavit"
+
+msgid "Couldn't switch the account"
+msgstr "Účet se nepodařilo přepnout"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Nepodařilo se přepnout na #{number}"
@@ -10756,6 +10757,9 @@ msgstr "Nečinný"
 msgid "Idle · branch pushed"
 msgstr "Nečinné · větev odeslána"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Pokud [install] vytváří pevné odkazy na soubory v /workspace (například cp -al z mezipaměti v domovské složce), selže: v cloudových prostředích je /workspace samostatné připojení. Místo toho kopírujte pomocí cp -a, nebo na kopírování přejděte, když odkaz selže."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Pokud `paradev` nenajdeš, spusť stejný příkaz se `superset`: je to stejné CLI pod dřívějším názvem."
 
@@ -13246,6 +13250,9 @@ msgstr "Vyžadují zapojení na úrovni aplikace (stav formuláře, data grafu, 
 
 msgid "need attention"
 msgstr "vyžaduje pozornost"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Potřebujete pomoc? Napište na <0>{supportEmail}</0>."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Potřebuje živý stav chatu/volání nástrojů (ToolUIPart, streamy) nebo app shell"
@@ -21446,6 +21453,9 @@ msgstr "Terminál"
 msgid "Terminal agent launch configuration"
 msgstr "Konfigurace spuštění terminálového agenta"
 
+msgid "Terminal closed"
+msgstr "Terminál zavřen"
+
 msgid "Terminal command"
 msgstr "Příkaz terminálu"
 
@@ -21584,6 +21594,9 @@ msgstr "Tento běh se vynechá a neopakuje se. Později ho spustíte tlačítkem
 
 msgid "The 2026 bet"
 msgstr "Sázka na rok 2026"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Účet dosáhl limitu využití nebo útraty, proto se tento požadavek zastavil. Počkejte na obnovení limitu, požádejte poskytovatele nebo správce o jeho navýšení, nebo přepněte na jiný účet."
 
 msgid "the active organization"
 msgstr "aktivní organizaci"
@@ -24979,9 +24992,6 @@ msgstr "Odkaz na GitHub pochází z účtu, kterým jste se přihlásili, proto 
 
 msgid "Your last payment failed."
 msgstr "Poslední platba se nezdařila."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Poskytovatel modelu zastavil tento požadavek, protože účet dosáhl limitu využití nebo útraty. Počkejte na obnovení limitu, navyšte ho u poskytovatele nebo v Nastavení využití přepněte na jiný účet."
 
 msgid "Your name"
 msgstr "Vaše jméno"

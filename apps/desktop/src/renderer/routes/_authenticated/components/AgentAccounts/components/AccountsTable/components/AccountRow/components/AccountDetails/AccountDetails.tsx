@@ -13,6 +13,7 @@ import type {
 	QuotaAgent,
 } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
 import { isManagedAgent } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
+import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
 
 /** Re-auth command for agents whose logins Superset only reads. */
 const READ_ONLY_LOGIN_COMMANDS: Record<
@@ -129,6 +130,11 @@ export function AccountDetails({ account }: { account: UsageAccount }) {
 			{credits && (
 				<span className="text-[10px] text-muted-foreground tabular-nums">
 					{credits}
+				</span>
+			)}
+			{routerAccountId(account) !== null && (
+				<span className="font-mono text-[10px] text-muted-foreground">
+					{account.sourceLabel}
 				</span>
 			)}
 		</div>

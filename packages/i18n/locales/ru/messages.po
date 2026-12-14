@@ -132,7 +132,7 @@ msgstr "{0, plural, one {# автоматизация возобновлена} 
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# изменённый файл} few {# изменённых файла} many {# изменённых файлов} other {# изменённых файла}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {# чат закрыт} few {# чата закрыто} many {# чатов закрыто} other {# чата закрыто}}"
 
@@ -275,6 +275,10 @@ msgstr "{0, plural, one {# успешная} few {# успешные} many {# у
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# задача} few {# задачи} many {# задач} other {# задачи}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, one {# терминал закрыт} few {# терминала закрыто} many {# терминалов закрыто} other {# терминала закрыто}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, one {# терминал запущен} few {# терминала запущено} many {# терминалов запущено} other {# терминала запущено}}"
@@ -402,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · оценка по тарифам API из локальных логов сессий"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · использовано {1}"
 
@@ -1958,9 +1962,6 @@ msgstr "Страница может сохранять ответ каждого
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Практическая задача на TypeScript, вроде тех, что мы решаем каждый день. Никаких алгоритмических головоломок."
-
-msgid "A process is still running in this tab"
-msgstr "В этой вкладке ещё работает процесс"
 
 msgid "A process is still running in this terminal"
 msgstr "В этом терминале ещё работает процесс"
@@ -5040,9 +5041,6 @@ msgstr "Закрыть фильтр по ревью"
 msgid "Close session"
 msgstr "Закрыть сессию"
 
-msgid "Close tab"
-msgstr "Закрыть вкладку"
-
 msgid "Close Tab"
 msgstr "Закрыть вкладку"
 
@@ -5095,9 +5093,6 @@ msgstr "Закрытие этих портов завершит использу
 
 msgid "Closing this port will end the process using it."
 msgstr "Закрытие этого порта завершит использующий его процесс."
-
-msgid "Closing this tab will end the running process."
-msgstr "Закрытие этой вкладки завершит работающий процесс."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Закрытие этого терминала завершит работающий процесс."
@@ -6513,6 +6508,9 @@ msgstr "Не удалось проверить перенос"
 msgid "Couldn't check what removing this member affects"
 msgstr "Не удалось проверить, на что повлияет удаление этого участника"
 
+msgid "Couldn't close the terminal"
+msgstr "Не удалось закрыть терминал"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Не удалось проверить статус звезды. Убедитесь, что GitHub CLI (`gh`) установлен, выполнен вход и есть подключение к сети"
 
@@ -6829,6 +6827,9 @@ msgstr "Не удалось остановить фоновую задачу"
 
 msgid "Couldn't stop the chat"
 msgstr "Не удалось остановить чат"
+
+msgid "Couldn't switch the account"
+msgstr "Не удалось переключить аккаунт"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Не удалось переключиться на #{number}"
@@ -10756,6 +10757,9 @@ msgstr "Простой"
 msgid "Idle · branch pushed"
 msgstr "Простаивает · ветка отправлена"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Если [install] создаёт жёсткие ссылки на файлы в /workspace (например, cp -al из кэша в домашней папке), это не сработает: в облачных окружениях /workspace — отдельная точка монтирования. Копируйте через cp -a или переходите на копирование, если ссылка не создалась."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Если `paradev` не найден, выполни ту же команду через `superset`: это тот же CLI под прежним названием."
 
@@ -13246,6 +13250,9 @@ msgstr "Нужна обвязка на уровне приложения (сос
 
 msgid "need attention"
 msgstr "требуют внимания"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Нужна помощь? Напишите на <0>{supportEmail}</0>."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Нужно живое состояние чата или вызова инструмента (ToolUIPart, стримы) либо оболочка приложения"
@@ -21446,6 +21453,9 @@ msgstr "Терминал"
 msgid "Terminal agent launch configuration"
 msgstr "Конфигурация запуска терминального агента"
 
+msgid "Terminal closed"
+msgstr "Терминал закрыт"
+
 msgid "Terminal command"
 msgstr "Команда терминала"
 
@@ -21584,6 +21594,9 @@ msgstr "Этот запуск пропускается и не повторяе�
 
 msgid "The 2026 bet"
 msgstr "Ставка на 2026"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Аккаунт достиг лимита использования или расходов, поэтому этот запрос остановлен. Дождитесь сброса лимита, попросите поставщика или администратора увеличить его или переключитесь на другой аккаунт."
 
 msgid "the active organization"
 msgstr "активная организация"
@@ -24979,9 +24992,6 @@ msgstr "Ссылка на GitHub берётся из аккаунта, чере�
 
 msgid "Your last payment failed."
 msgstr "Последний платёж не прошёл."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Поставщик модели остановил этот запрос, потому что аккаунт достиг лимита использования или расходов. Дождитесь сброса лимита, увеличьте его у поставщика или переключитесь на другой аккаунт в настройках использования."
 
 msgid "Your name"
 msgstr "Ваше имя"

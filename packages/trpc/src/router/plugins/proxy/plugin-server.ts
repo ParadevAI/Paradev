@@ -47,6 +47,7 @@ function bare(name: string, version: string): Server {
 export type ObserveToolCall = (call: {
 	tool: string;
 	outcome: PluginToolOutcome;
+	durationMs: number;
 }) => void;
 
 type CallToolHandler = Parameters<
@@ -66,14 +67,21 @@ function handleToolCalls(
 ): void {
 	server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
 		const tool = request.params.name;
+		const startedAt = performance.now();
+		const report = (outcome: PluginToolOutcome) =>
+			observe?.({
+				tool,
+				outcome,
+				durationMs: Math.round(performance.now() - startedAt),
+			});
 		let result: CallToolResult;
 		try {
 			result = (await handler(request, extra)) as CallToolResult;
 		} catch (error) {
-			observe?.({ tool, outcome: "error" });
+			report("error");
 			throw error;
 		}
-		observe?.({ tool, outcome: callOutcome(result) });
+		report(callOutcome(result));
 		return result;
 	});
 }

@@ -132,7 +132,7 @@ msgstr "{0, plural, one {#件のオートメーションを再開しました} o
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {#件の変更ファイル} other {#件の変更ファイル}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, other {# 件のチャットを閉じました}}"
 
@@ -275,6 +275,10 @@ msgstr "{0, plural, one {#件成功} other {#件成功}}"
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {#件のタスク} other {#件のタスク}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, other {# 個のターミナルを閉じました}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, other {ターミナル # 個が実行中}}"
@@ -402,7 +406,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · ローカルセッションログからのAPI定価換算"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · {1} 使用済み"
 
@@ -1958,9 +1962,6 @@ msgstr "ページは読み手ごとの回答を保存できるので、バック
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "普段私たちが取り組んでいるような、実践的なTypeScriptの課題です。アルゴリズムパズルは出しません。"
-
-msgid "A process is still running in this tab"
-msgstr "このタブではプロセスがまだ実行中です"
 
 msgid "A process is still running in this terminal"
 msgstr "このターミナルではプロセスがまだ実行中です"
@@ -5040,9 +5041,6 @@ msgstr "レビューフィルターを閉じる"
 msgid "Close session"
 msgstr "セッションを閉じる"
 
-msgid "Close tab"
-msgstr "タブを閉じる"
-
 msgid "Close Tab"
 msgstr "タブを閉じる"
 
@@ -5095,9 +5093,6 @@ msgstr "これらのポートを閉じると、使用中のプロセスが終了
 
 msgid "Closing this port will end the process using it."
 msgstr "このポートを閉じると、使用中のプロセスが終了します。"
-
-msgid "Closing this tab will end the running process."
-msgstr "このタブを閉じると実行中のプロセスが終了します。"
 
 msgid "Closing this terminal will end the running process."
 msgstr "このターミナルを閉じると実行中のプロセスが終了します。"
@@ -6513,6 +6508,9 @@ msgstr "移動を確認できませんでした"
 msgid "Couldn't check what removing this member affects"
 msgstr "このメンバーの削除による影響を確認できませんでした"
 
+msgid "Couldn't close the terminal"
+msgstr "ターミナルを閉じられませんでした"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "スター状態を確認できませんでした。GitHub CLI (`gh`) がインストール・サインイン済みで、ネットワーク接続があることを確認してください"
 
@@ -6829,6 +6827,9 @@ msgstr "バックグラウンドタスクを停止できませんでした"
 
 msgid "Couldn't stop the chat"
 msgstr "チャットを停止できませんでした"
+
+msgid "Couldn't switch the account"
+msgstr "アカウントを切り替えられませんでした"
 
 msgid "Couldn't switch to #{number}"
 msgstr "#{number} に切り替えられませんでした"
@@ -10756,6 +10757,9 @@ msgstr "アイドル"
 msgid "Idle · branch pushed"
 msgstr "アイドル · ブランチをプッシュ済み"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "[install] が /workspace にファイルをハードリンクする場合（例：ホームフォルダー内のキャッシュからの cp -al）、失敗します。クラウド環境では /workspace は別のマウントです。代わりに cp -a でコピーするか、リンクが失敗したときにコピーへ切り替えてください。"
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "`paradev` が見つからない場合は、同じコマンドを `superset` で実行してください。これは以前の名前の同じ CLI です。"
 
@@ -13246,6 +13250,9 @@ msgstr "アプリ側の配線が必要です(フォームの状態、チャー�
 
 msgid "need attention"
 msgstr "件が要対応"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "お困りですか?<0>{supportEmail}</0>までご連絡ください。"
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "ライブのチャット/ツール呼び出し状態(ToolUIPart、ストリーム)またはアプリシェルが必要です"
@@ -21446,6 +21453,9 @@ msgstr "ターミナル"
 msgid "Terminal agent launch configuration"
 msgstr "ターミナルエージェントの起動設定"
 
+msgid "Terminal closed"
+msgstr "ターミナルを閉じました"
+
 msgid "Terminal command"
 msgstr "ターミナルのコマンド"
 
@@ -21584,6 +21594,9 @@ msgstr "その実行はスキップされ、再試行されません。あとで
 
 msgid "The 2026 bet"
 msgstr "2026年の賭け"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "アカウントが使用量または支出の上限に達したため、このリクエストは停止しました。上限のリセットを待つか、プロバイダーまたは管理者に上限の引き上げを依頼するか、別のアカウントに切り替えてください。"
 
 msgid "the active organization"
 msgstr "アクティブな組織"
@@ -24979,9 +24992,6 @@ msgstr "GitHub のリンクはサインインしたアカウントから取得�
 
 msgid "Your last payment failed."
 msgstr "前回の支払いに失敗しました。"
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "モデルプロバイダーは、アカウントが使用量または支出の上限に達したため、このリクエストを停止しました。上限のリセットを待つか、プロバイダーで上限を引き上げるか、使用量の設定で別のアカウントに切り替えてください。"
 
 msgid "Your name"
 msgstr "あなたの名前"

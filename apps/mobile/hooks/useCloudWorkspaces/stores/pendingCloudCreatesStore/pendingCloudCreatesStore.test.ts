@@ -1,10 +1,17 @@
-import { expect, test } from "bun:test";
+import { beforeEach, expect, test } from "bun:test";
 import type { CloudWorkspaceRow } from "../../useCloudWorkspaces";
 import {
 	pendingRowDone,
 	usePendingCloudCreatesStore,
 	withPendingCloudCreates,
 } from "./pendingCloudCreatesStore";
+
+beforeEach(() => {
+	usePendingCloudCreatesStore.setState(
+		usePendingCloudCreatesStore.getInitialState(),
+		true,
+	);
+});
 
 const row = (id: string, status: CloudWorkspaceRow["status"]) =>
 	({ id, status, organizationId: "org" }) as CloudWorkspaceRow;

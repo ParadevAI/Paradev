@@ -126,7 +126,7 @@ msgstr "{0, plural, one {# автоматизацію відновлено} few 
 msgid "{0, plural, one {# changed file} other {# changed files}}"
 msgstr "{0, plural, one {# змінений файл} few {# змінені файли} many {# змінених файлів} other {# зміненого файлу}}"
 
-#. placeholder {0}: titles.length
+#. placeholder {0}: chats.length
 msgid "{0, plural, one {# chat closed} other {# chats closed}}"
 msgstr "{0, plural, one {Закрито # чат} few {Закрито # чати} many {Закрито # чатів} other {Закрито # чату}}"
 
@@ -269,6 +269,10 @@ msgstr "{0, plural, one {# успішно} few {# успішно} many {# усп
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# завдання} few {# завдання} many {# завдань} other {# завдання}}"
 
+#. placeholder {0}: terminals.length
+msgid "{0, plural, one {# terminal closed} other {# terminals closed}}"
+msgstr "{0, plural, one {Закрито # термінал} few {Закрито # термінали} many {Закрито # терміналів} other {Закрито # термінала}}"
+
 #. placeholder {0}: person.runningTerminalCount
 msgid "{0, plural, one {# terminal running} other {# terminals running}}"
 msgstr "{0, plural, one {Запущено # термінал} few {Запущено # термінали} many {Запущено # терміналів} other {Запущено # термінала}}"
@@ -396,7 +400,7 @@ msgid "{0} – {1} · API-rate estimate from local session logs"
 msgstr "{0} – {1} · оцінка за тарифами API з локальних логів сеансів"
 
 #. placeholder {0}: window.label
-#. placeholder {1}: formatPercent(window.usedPercent / 100)
+#. placeholder {1}: formatPercent(Math.min(window.usedPercent, 100) / 100)
 msgid "{0} · {1} used"
 msgstr "{0} · використано {1}"
 
@@ -1952,9 +1956,6 @@ msgstr "Сторінка може зберігати відповідь кожн
 
 msgid "A practical TypeScript problem, like the ones we solve every day. No algorithm puzzles."
 msgstr "Практичне завдання з TypeScript, як ті, що ми розв'язуємо щодня. Жодних алгоритмічних головоломок."
-
-msgid "A process is still running in this tab"
-msgstr "У цій вкладці ще працює процес"
 
 msgid "A process is still running in this terminal"
 msgstr "У цьому терміналі ще працює процес"
@@ -5034,9 +5035,6 @@ msgstr "Закрити фільтр рев'ю"
 msgid "Close session"
 msgstr "Закрити сеанс"
 
-msgid "Close tab"
-msgstr "Закрити вкладку"
-
 msgid "Close Tab"
 msgstr "Закрити вкладку"
 
@@ -5089,9 +5087,6 @@ msgstr "Закриття цих портів завершить процеси, 
 
 msgid "Closing this port will end the process using it."
 msgstr "Закриття цього порту завершить процес, що його використовує."
-
-msgid "Closing this tab will end the running process."
-msgstr "Закриття цієї вкладки завершить запущений процес."
 
 msgid "Closing this terminal will end the running process."
 msgstr "Закриття цього термінала завершить запущений процес."
@@ -6507,6 +6502,9 @@ msgstr "Не вдалося перевірити перенесення"
 msgid "Couldn't check what removing this member affects"
 msgstr "Не вдалося перевірити, на що вплине видалення цього учасника"
 
+msgid "Couldn't close the terminal"
+msgstr "Не вдалося закрити термінал"
+
 msgid "Couldn't confirm star status. Check that the GitHub CLI (`gh`) is installed, signed in, and that you have a network connection"
 msgstr "Не вдалося підтвердити статус зірки. Перевірте, що GitHub CLI (`gh`) встановлено, вхід у нього виконано і є з'єднання з мережею"
 
@@ -6823,6 +6821,9 @@ msgstr "Не вдалося зупинити фонове завдання"
 
 msgid "Couldn't stop the chat"
 msgstr "Не вдалося зупинити чат"
+
+msgid "Couldn't switch the account"
+msgstr "Не вдалося перемкнути обліковий запис"
 
 msgid "Couldn't switch to #{number}"
 msgstr "Не вдалося перемкнутися на #{number}"
@@ -10750,6 +10751,9 @@ msgstr "Простій"
 msgid "Idle · branch pushed"
 msgstr "Простоює · гілку запушено"
 
+msgid "If [install] hard-links files into /workspace (for example cp -al from a cache in the home folder), it fails: in cloud environments /workspace is a separate mount. Copy with cp -a instead, or fall back to it when the link fails."
+msgstr "Якщо [install] створює жорсткі посилання на файли в /workspace (наприклад, cp -al з кешу в домашній папці), це не спрацює: у хмарних середовищах /workspace — окрема точка монтування. Копіюйте через cp -a або переходьте на копіювання, якщо посилання не створилося."
+
 msgid "If `paradev` is not found, run the same command with `superset` instead: it is the same CLI under its former name."
 msgstr "Якщо `paradev` не знайдено, виконай ту саму команду через `superset`: це той самий CLI під попередньою назвою."
 
@@ -13240,6 +13244,9 @@ msgstr "Потрібна інтеграція на рівні застосунк
 
 msgid "need attention"
 msgstr "потребують уваги"
+
+msgid "Need help? Email <0>{supportEmail}</0>."
+msgstr "Потрібна допомога? Зверніться на <0>{supportEmail}</0>."
 
 msgid "Need live chat/tool-call state (ToolUIPart, streams) or an app shell"
 msgstr "Потрібен поточний стан чату чи викликів інструментів (ToolUIPart, потоки) або оболонка застосунку"
@@ -21440,6 +21447,9 @@ msgstr "Термінал"
 msgid "Terminal agent launch configuration"
 msgstr "Конфігурація запуску термінального агента"
 
+msgid "Terminal closed"
+msgstr "Термінал закрито"
+
 msgid "Terminal command"
 msgstr "Команда термінала"
 
@@ -21578,6 +21588,9 @@ msgstr "Цей запуск пропущено, і його не буде пов
 
 msgid "The 2026 bet"
 msgstr "Ставка на 2026 рік"
+
+msgid "The account reached its usage or spend limit, so this request stopped. Wait for the limit to reset, ask your provider or admin to raise it, or switch to another account."
+msgstr "Обліковий запис досяг ліміту використання або витрат, тому цей запит зупинено. Дочекайтеся скидання ліміту, попросіть постачальника або адміністратора збільшити його чи перейдіть на інший обліковий запис."
 
 msgid "the active organization"
 msgstr "активна організація"
@@ -24973,9 +24986,6 @@ msgstr "Ваше посилання на GitHub походить з обліко
 
 msgid "Your last payment failed."
 msgstr "Ваш останній платіж не вдався."
-
-msgid "Your model provider stopped this request because the account reached its usage or spend limit. Wait for the limit to reset, raise it with your provider, or switch to another account in Usage settings."
-msgstr "Постачальник моделі зупинив цей запит, бо обліковий запис досяг ліміту використання або витрат. Дочекайтеся скидання ліміту, збільште його в постачальника або перейдіть на інший обліковий запис у налаштуваннях використання."
 
 msgid "Your name"
 msgstr "Ваше ім'я"

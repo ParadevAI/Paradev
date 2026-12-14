@@ -2,7 +2,6 @@ import { create } from "zustand";
 
 interface QuickCreateWorkspaceTarget {
 	projectId: string | null;
-	tick: number;
 }
 
 interface QuickCreateWorkspaceIntentState {
@@ -17,11 +16,8 @@ interface QuickCreateWorkspaceIntentState {
  * store instead of calling `useQuickCreateWorkspace` directly.
  */
 export const useQuickCreateWorkspaceIntent =
-	create<QuickCreateWorkspaceIntentState>((set, get) => ({
+	create<QuickCreateWorkspaceIntentState>((set) => ({
 		target: null,
-		request: (projectId) => {
-			const prevTick = get().target?.tick ?? 0;
-			set({ target: { projectId, tick: prevTick + 1 } });
-		},
+		request: (projectId) => set({ target: { projectId } }),
 		clear: () => set({ target: null }),
 	}));
