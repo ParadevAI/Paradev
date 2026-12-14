@@ -19,9 +19,13 @@ import {
 } from "@superset/shared/workspace-launch";
 import { z } from "zod";
 import type { HostDb } from "../../../../db";
-import { resolveHostAgentConfig } from "../../../../terminal-agents/agent-config";
+import {
+	agentLaunchEnv,
+	resolveHostAgentConfig,
+} from "../../../../terminal-agents/agent-config";
 import type { HostServiceContext } from "../../../../types";
 import { updateLocalWorkspace } from "../../../../workspaces/local-workspace-store";
+import { resolveDefaultAccountEnv } from "../../usage/default-account";
 import { listBranchNames } from "./list-branch-names";
 import { deduplicateBranchName } from "./sanitize-branch";
 
@@ -209,7 +213,8 @@ function resolveNonInteractiveCommand(
 	db: HostDb,
 	agent: string,
 ): string | null {
-	const presetId = resolveHostAgentConfig(db, agent)?.presetId ?? agent;
+	const config = resolveHostAgentConfig(db, agent);
+	const presetId = config?.presetId ?? agent;
 	if (!isBuiltinAgentId(presetId)) return null;
 	const definition = getBuiltinAgentDefinition(presetId);
 	if (!isTerminalAgentDefinition(definition)) return null;
@@ -222,7 +227,10 @@ function resolveNonInteractiveCommand(
 	const modelArgs = buildAgentModelArgs(presetId, smallModel);
 	const [bin, ...flags] = base.split(" ");
 	const command = [bin, ...modelArgs.map(quoteSingleShell), ...flags].join(" ");
-	return `${envOverlayPrefix(buildAgentModelEnv(presetId, smallModel))}${command}`;
+	const accountEnv = config
+		? agentLaunchEnv(db, config)
+		: resolveDefaultAccountEnv(db, presetId);
+	return `${envOverlayPrefix({ ...accountEnv, ...buildAgentModelEnv(presetId, smallModel) })}${command}`;
 }
 
 function extractNamesJson(

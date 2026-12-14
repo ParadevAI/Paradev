@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { decideNaming } from "./workspace-naming-job";
+import { decideNaming, isUsableChatTitle } from "./workspace-naming-job";
 
 const names = { title: "Fix login", branchName: "fix-login" };
 const base = {
@@ -70,5 +70,28 @@ describe("decideNaming", () => {
 			pending: false,
 			gaveUp: true,
 		});
+	});
+});
+
+describe("isUsableChatTitle", () => {
+	const prompt = "please debug why  workspace naming is now broken";
+
+	test("a title that is the start of the prompt is not a title", () => {
+		expect(isUsableChatTitle("Please debug why workspace…", prompt)).toBe(
+			false,
+		);
+		expect(isUsableChatTitle(prompt, prompt)).toBe(false);
+	});
+
+	test("an agent's placeholder is not a title", () => {
+		expect(
+			isUsableChatTitle("New session - 2026-01-01T00:00:00.000Z", prompt),
+		).toBe(false);
+		expect(isUsableChatTitle("Untitled", prompt)).toBe(false);
+	});
+
+	test("a title the agent wrote is used", () => {
+		expect(isUsableChatTitle("Workspace naming with ACP", prompt)).toBe(true);
+		expect(isUsableChatTitle("New login flow for mobile", prompt)).toBe(true);
 	});
 });
