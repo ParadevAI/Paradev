@@ -85,6 +85,7 @@ import {
 	TerminalLifecycleOperations,
 	terminalLifecycleState,
 } from "./lifecycle/lifecycle.ts";
+import { isRemoteUser } from "./remote-user.ts";
 import { repaintNudgeIntermediateSize } from "./repaint-nudge.ts";
 import { listTerminalResourceSessions } from "./resource-sessions.ts";
 import {
@@ -3026,7 +3027,7 @@ interface CreateTerminalSessionOptions {
 	 * above a brand-new shell.
 	 */
 	restoredNotice?: boolean;
-	callerIsRelayed?: boolean;
+	createdByRemoteUser?: boolean;
 }
 
 function resolveTerminalCwd(
@@ -3118,7 +3119,7 @@ async function createTerminalSessionUnlocked({
 	rows: requestedRows,
 	adoptOnly = false,
 	restoredNotice = false,
-	callerIsRelayed = false,
+	createdByRemoteUser = false,
 }: CreateTerminalSessionOptions): Promise<
 	TerminalSession | CreateSessionError
 > {
@@ -3226,7 +3227,7 @@ async function createTerminalSessionUnlocked({
 			workspacePath: workspace.worktreePath,
 			rootPath,
 			hostAgentHookUrl: getHostAgentHookUrl(),
-			callerIsRelayed,
+			createdByRemoteUser,
 		}),
 		// Usage-tab default account: provider CLIs typed or preset-launched in
 		// this terminal run on the selected login. Baked at spawn as the fast
@@ -3663,7 +3664,9 @@ export function registerWorkspaceTerminalRoute({
 			cwd: body.cwd,
 			cols: body.cols,
 			rows: body.rows,
-			callerIsRelayed: c.req.header(SUPERSET_RELAYED_HEADER) !== undefined,
+			createdByRemoteUser: isRemoteUser(
+				c.req.header(SUPERSET_RELAYED_HEADER) === undefined,
+			),
 		});
 
 		if ("error" in result) {
@@ -3731,7 +3734,8 @@ export function registerWorkspaceTerminalRoute({
 			// never queues behind Chromium's 6-per-origin HTTP socket pool.
 			const createRequested = c.req.query("create") === "1";
 			const requestedThemeType = parseThemeType(c.req.query("themeType"));
-			const callerIsRelayed = c.req.query(SUPERSET_RELAYED_QUERY_PARAM) === "1";
+			const createdByRemoteUser =
+				c.req.query(SUPERSET_RELAYED_QUERY_PARAM) === "1";
 			let requestedColors: TerminalColors | undefined;
 			try {
 				requestedColors = terminalColorsSchema.parse(
@@ -3820,7 +3824,7 @@ export function registerWorkspaceTerminalRoute({
 							colors: requestedColors,
 							db,
 							eventBus,
-							callerIsRelayed,
+							createdByRemoteUser,
 						});
 					}
 					return {
@@ -3893,7 +3897,7 @@ export function registerWorkspaceTerminalRoute({
 					db,
 					eventBus,
 					restoredNotice: true,
-					callerIsRelayed,
+					createdByRemoteUser,
 				});
 			};
 

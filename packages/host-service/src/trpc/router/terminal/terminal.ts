@@ -7,6 +7,7 @@ import { z } from "zod";
 import { getSupervisor, waitForDaemonReady } from "../../../daemon";
 import { terminalSessions, workspaces } from "../../../db/schema";
 import { PaneLayoutBridgeClient } from "../../../runtime/pane-layout-bridge/pane-layout-bridge-client";
+import { isRemoteUser } from "../../../terminal/remote-user";
 import {
 	createTerminalSessionInternal,
 	disposeSessionAndWait,
@@ -68,7 +69,7 @@ async function createTerminalSessionFromInput({
 		cols: input.cols,
 		rows: input.rows,
 		trackCommandCompletion: input.trackCommandCompletion,
-		callerIsRelayed: ctx.isLocalCaller === false,
+		createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
 	});
 
 	if ("error" in result) {

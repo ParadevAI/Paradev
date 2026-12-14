@@ -41,6 +41,7 @@ import {
 import { refreshModelMetadata } from "../../../model-catalog/metadata";
 import { reportedEfforts } from "../../../model-catalog/reported";
 import { sessionModelCatalog } from "../../../model-catalog/session";
+import { isRemoteUser } from "../../../terminal/remote-user";
 import { createTerminalSessionInternal } from "../../../terminal/terminal";
 import type {
 	TerminalAgentBinding,
@@ -632,7 +633,7 @@ async function runTerminalAgent(
 		eventBus: ctx.eventBus,
 		initialCommand: fullCommand,
 		colors: input.colors,
-		callerIsRelayed: ctx.isLocalCaller === false,
+		createdByRemoteUser: isRemoteUser(ctx.isLocalCaller),
 	});
 
 	if ("error" in result) {

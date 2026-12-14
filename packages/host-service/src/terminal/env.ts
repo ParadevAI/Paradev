@@ -185,7 +185,7 @@ export function normalizeUtf8Locale(baseEnv: Record<string, string>): string {
 
 interface BuildV2TerminalEnvParams {
 	baseEnv: Record<string, string>;
-	callerIsRelayed?: boolean;
+	createdByRemoteUser?: boolean;
 	shell: string;
 	supersetHomeDir: string;
 	organizationId: string;
@@ -219,7 +219,7 @@ export function buildHostLaunchEnv(params: {
 	terminalId?: string;
 	themeType?: "dark" | "light";
 	hostAgentHookUrl?: string;
-	callerIsRelayed?: boolean;
+	createdByRemoteUser?: boolean;
 }): Record<string, string> {
 	const baseEnv = getTerminalBaseEnv();
 	return buildV2TerminalEnv({
@@ -236,7 +236,7 @@ export function buildHostLaunchEnv(params: {
 		supersetEnv:
 			process.env.NODE_ENV === "development" ? "development" : "production",
 		hostAgentHookUrl: params.hostAgentHookUrl,
-		callerIsRelayed: params.callerIsRelayed,
+		createdByRemoteUser: params.createdByRemoteUser,
 	});
 }
 
@@ -260,7 +260,7 @@ export function buildV2TerminalEnv(
 		rootPath,
 		supersetEnv,
 		hostAgentHookUrl,
-		callerIsRelayed = false,
+		createdByRemoteUser = false,
 	} = params;
 
 	// Defense in depth — baseEnv is pre-stripped at init, but strip again
@@ -332,7 +332,7 @@ export function buildV2TerminalEnv(
 
 	// TUIs (Codex, Claude Code) copy over OSC 52 only under SSH. Otherwise they
 	// write this host's clipboard, not the clipboard of the machine in use.
-	if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox" || callerIsRelayed) {
+	if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox" || createdByRemoteUser) {
 		env.SSH_CONNECTION ??= REMOTE_VIEWER_SSH_CONNECTION;
 	}
 

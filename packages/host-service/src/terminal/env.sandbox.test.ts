@@ -83,7 +83,7 @@ describe("terminal env for a client on the relay", () => {
 	});
 
 	test("a terminal opened from another machine reads as remote, so TUIs copy over OSC 52", () => {
-		const env = buildV2TerminalEnv({ ...params, callerIsRelayed: true });
+		const env = buildV2TerminalEnv({ ...params, createdByRemoteUser: true });
 		expect(env.SSH_CONNECTION).toBe("127.0.0.1 0 127.0.0.1 0");
 	});
 
@@ -94,7 +94,7 @@ describe("terminal env for a client on the relay", () => {
 				...params.baseEnv,
 				SSH_CONNECTION: "10.0.0.1 5000 10.0.0.2 22",
 			},
-			callerIsRelayed: true,
+			createdByRemoteUser: true,
 		});
 		expect(env.SSH_CONNECTION).toBe("10.0.0.1 5000 10.0.0.2 22");
 	});
