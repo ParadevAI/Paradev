@@ -27,6 +27,7 @@ import {
 	SETUP_TOKEN_COMMAND,
 } from "renderer/routes/_authenticated/utils/extractSetupToken";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
+import { z } from "zod";
 import type { UsageLogins } from "../../hooks/useHostUsageLogins";
 import { useHostUsageLogins } from "../../hooks/useHostUsageLogins";
 import type { AccountCredentialKind } from "../../utils/apiBilling";
@@ -73,7 +74,12 @@ export function AddAccountDialog({
 	const [terminalRunning, setTerminalRunning] = useState(false);
 	const [commandSucceeded, setCommandSucceeded] = useState(false);
 	const nameId = useId();
+	const emailId = useId();
 	const [name, setName] = useState(defaultName);
+	const [email, setEmail] = useState("");
+	const trimmedEmail = email.trim();
+	const emailInvalid =
+		trimmedEmail !== "" && !z.email().safeParse(trimmedEmail).success;
 	const [copied, setCopied] = useState(false);
 	const [foundLabel, setFoundLabel] = useState<string | null>(null);
 	const baselineRef = useRef<UsageLogins | null>(null);
@@ -85,7 +91,9 @@ export function AddAccountDialog({
 	);
 
 	useEffect(() => {
-		if (open) setName(defaultName);
+		if (!open) return;
+		setName(defaultName);
+		setEmail("");
 	}, [open, defaultName]);
 
 	// The first poll result after opening is the baseline; anything beyond it
@@ -155,9 +163,13 @@ export function AddAccountDialog({
 		try {
 			await getHostServiceClientByUrl(
 				hostUrl,
-			).agentRouter.addClaudeToken.mutate({ token, label });
+			).agentRouter.addClaudeToken.mutate({
+				token,
+				label,
+				email: trimmedEmail || null,
+			});
 			onAccountAdded();
-			setFoundLabel(label);
+			setFoundLabel(trimmedEmail || label);
 		} catch (error) {
 			setCommandSucceeded(false);
 			setSaveError(errorMessage(error));
@@ -333,6 +345,23 @@ export function AddAccountDialog({
 										placeholder="work"
 									/>
 								</div>
+								<div className="mt-2 flex items-center gap-2">
+									<label
+										htmlFor={emailId}
+										className="w-24 shrink-0 text-sm text-muted-foreground"
+									>
+										<Trans>Email</Trans>
+									</label>
+									<Input
+										id={emailId}
+										type="email"
+										value={email}
+										onChange={(event) => setEmail(event.target.value)}
+										aria-invalid={emailInvalid}
+										className="h-9 min-w-0 flex-1 text-sm"
+										placeholder="you@example.com"
+									/>
+								</div>
 							</div>
 						)}
 
@@ -412,7 +441,11 @@ export function AddAccountDialog({
 								{!terminalRunning && !saving && (
 									<Button
 										size="sm"
-										disabled={!hostUrl || (!!switchTarget && !loginsQuery.data)}
+										disabled={
+											!hostUrl ||
+											(!!switchTarget && !loginsQuery.data) ||
+											(!switchTarget && emailInvalid)
+										}
 										onClick={() => {
 											setSaveError(null);
 											setCommandSucceeded(false);

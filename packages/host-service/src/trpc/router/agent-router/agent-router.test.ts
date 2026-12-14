@@ -2,7 +2,9 @@ import { afterEach, expect, test } from "bun:test";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { resolveAppHomeDir } from "@superset/agent-setup/paths";
-import { makeRouterAccountDefault } from "./agent-router";
+import type { HostServiceContext } from "../../../types";
+import { createCallerFactory } from "../../index";
+import { agentRouterRouter, makeRouterAccountDefault } from "./agent-router";
 import { localDefaultAgents, routeStatePath } from "./route-state";
 import type { RouterAccount } from "./types";
 
@@ -29,7 +31,10 @@ const added: RouterAccount = {
 	createdAt: new Date(0).toISOString(),
 };
 
+const realFetch = globalThis.fetch;
+
 afterEach(() => {
+	globalThis.fetch = realFetch;
 	for (const agent of ["claude", "codex"] as const) {
 		rmSync(routeStatePath(agent, ORG), { force: true });
 	}
@@ -74,4 +79,35 @@ test("a failed account read switches nothing and keeps the local default", async
 
 	expect(posts).toEqual([]);
 	expect(localDefaultAgents()).toEqual(["claude"]);
+});
+
+test("a Claude token account is added with the email the person gave", async () => {
+	const bodies: unknown[] = [];
+	globalThis.fetch = (async (_url: string, init?: RequestInit) => {
+		if (init?.method === "POST") {
+			bodies.push(JSON.parse(String(init.body)));
+			return Response.json({ account: added });
+		}
+		return Response.json({ accounts: [added] });
+	}) as unknown as typeof fetch;
+	const caller = createCallerFactory(agentRouterRouter)({
+		isAuthenticated: true,
+		organizationId: ORG,
+	} as unknown as HostServiceContext);
+
+	await caller.addClaudeToken({
+		token: "sk-ant-oat01-test",
+		label: "work",
+		email: "me@example.com",
+	});
+
+	expect(bodies).toEqual([
+		{
+			agent: "claude",
+			kind: "subscription",
+			token: "sk-ant-oat01-test",
+			label: "work",
+			email: "me@example.com",
+		},
+	]);
 });

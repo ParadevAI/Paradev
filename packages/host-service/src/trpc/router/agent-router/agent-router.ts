@@ -126,6 +126,7 @@ export const agentRouterRouter = router({
 			z.object({
 				token: z.string().min(1),
 				label: z.string().max(100).nullish(),
+				email: z.email().max(254).nullish(),
 			}),
 		)
 		.mutation(({ ctx, input }) =>
@@ -134,6 +135,7 @@ export const agentRouterRouter = router({
 				kind: "subscription",
 				token: input.token,
 				label: input.label ?? null,
+				email: input.email ?? null,
 			}),
 		),
 
