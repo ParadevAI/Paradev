@@ -137,3 +137,25 @@ test("a runtime with no default option keeps a Default row for favorites only", 
 	]);
 	expect(rows[0]?.value).toBeUndefined();
 });
+
+test("merging Default aliases keeps the one the runtime has selected", () => {
+	const options = [
+		{ id: AGENT_DEFAULT_OPTION_ID, label: "Default" },
+		{ id: "default", label: "Default (recommended)" },
+		{ id: "opus", label: "Opus" },
+	];
+	const rowsFor = (currentValue: string) =>
+		modelRows({
+			...selected,
+			agent,
+			model: { ...selected.model, currentValue, options },
+		});
+	expect(rowsFor("default").map((row) => row.value)).toEqual([
+		"default",
+		"opus",
+	]);
+	expect(rowsFor("opus").map((row) => row.value)).toEqual([
+		AGENT_DEFAULT_OPTION_ID,
+		"opus",
+	]);
+});

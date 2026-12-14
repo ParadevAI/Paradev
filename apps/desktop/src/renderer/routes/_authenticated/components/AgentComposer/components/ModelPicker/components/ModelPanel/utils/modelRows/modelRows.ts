@@ -71,12 +71,17 @@ export function modelRows(input: {
 				presetId,
 			};
 		});
-		const seen = new Set<string>();
-		const unique = rows.filter((row) => {
-			if (seen.has(row.id)) return false;
-			seen.add(row.id);
-			return true;
-		});
+		const unique: typeof rows = [];
+		const seen = new Map<string, number>();
+		for (const row of rows) {
+			const index = seen.get(row.id);
+			if (index === undefined) {
+				seen.set(row.id, unique.length);
+				unique.push(row);
+			} else if (row.value === model.currentValue) {
+				unique[index] = row;
+			}
+		}
 		return keepDefault && !seen.has(AGENT_DEFAULT_OPTION_ID)
 			? [
 					{ presetId, id: AGENT_DEFAULT_OPTION_ID, label: defaultLabel },
