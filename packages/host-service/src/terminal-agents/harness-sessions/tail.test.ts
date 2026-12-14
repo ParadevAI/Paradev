@@ -159,6 +159,23 @@ describe("readTurnsForHandoff", () => {
 		expect(result).toContain("Assistant: index queries pass");
 	});
 
+	test("keeps a large opening user record that spans the start of the tail window", () => {
+		const bigOpening = `User: OPENING-BOUNDARY ${"b".repeat(80 * 1024)}`;
+		const tail = Array.from(
+			{ length: 20 },
+			(_, i) => `Assistant: tail turn ${i} ${"z".repeat(400)}`,
+		);
+		const path = seedFile([bigOpening, ...tail].join("\n"));
+
+		const result = readTurnsForHandoff(path, 4_000, lines);
+		expect(result).toBeDefined();
+		if (!result) throw new Error("Expected handoff text");
+		expect(result.length).toBeLessThanOrEqual(4_000);
+		expect(result).toContain("User: OPENING-BOUNDARY ");
+		expect(result).toContain("[earlier middle turns omitted]");
+		expect(result).toContain("Assistant: tail turn 19 ");
+	});
+
 	test("safely truncates an oversized opening prompt without splitting surrogate pairs", () => {
 		const emojiPrompt = `User: ${"\u{1F600}".repeat(500)}`;
 		const path = seedFile(

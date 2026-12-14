@@ -51,7 +51,7 @@ function withOpenedFile<T>(
 interface TailReadResult {
 	turnBatches: string[][];
 	reachedStart: boolean;
-	tailWindowStart: number;
+	tailCompleteStart: number;
 }
 
 function readTailBatches(
@@ -66,7 +66,7 @@ function readTailBatches(
 	let window = INITIAL_TAIL_BYTES;
 	let partialLine = Buffer.alloc(0);
 	let reachedStart = end === 0;
-	let tailWindowStart = end;
+	let completeStart = end;
 
 	while (end > 0) {
 		const start = Math.max(0, size - window);
@@ -75,23 +75,25 @@ function readTailBatches(
 		try {
 			read = readSync(fd, chunk, 0, chunk.length, start);
 		} catch {
-			tailWindowStart = end;
 			reachedStart = false;
 			break;
 		}
 		if (read < chunk.length) {
-			tailWindowStart = end;
 			reachedStart = false;
 			break;
 		}
 		const bytes = Buffer.concat([chunk, partialLine]);
 		let complete = bytes;
+		let batchCompleteStart = start;
 		if (start > 0) {
 			const firstBreak = bytes.indexOf(0x0a);
 			partialLine = firstBreak < 0 ? bytes : bytes.subarray(0, firstBreak);
 			complete =
 				firstBreak < 0 ? Buffer.alloc(0) : bytes.subarray(firstBreak + 1);
+			batchCompleteStart =
+				firstBreak < 0 ? completeStart : start + firstBreak + 1;
 		}
+		completeStart = batchCompleteStart;
 		const parsed = parseTurns(complete.toString("utf8"));
 		const older = parsed.join("\n\n");
 		if (older) {
@@ -99,17 +101,16 @@ function readTailBatches(
 			chars += older.length;
 		}
 		end = start;
-		tailWindowStart = end;
 		if (chars >= maxChars || window >= MAX_TAIL_BYTES) {
 			reachedStart = end === 0;
 			break;
 		}
 		window = Math.min(window * 4, MAX_TAIL_BYTES);
 	}
-	if (end === 0 && tailWindowStart === 0) {
+	if (end === 0 && completeStart === 0) {
 		reachedStart = true;
 	}
-	return { turnBatches, reachedStart, tailWindowStart };
+	return { turnBatches, reachedStart, tailCompleteStart: completeStart };
 }
 
 function readHeadUserTurns(
@@ -294,7 +295,7 @@ export function readTurnsForHandoff(
 ): string | null {
 	if (maxChars <= 0) return null;
 	return withOpenedFile(path, (fd, size) => {
-		const { turnBatches, reachedStart, tailWindowStart } = readTailBatches(
+		const { turnBatches, reachedStart, tailCompleteStart } = readTailBatches(
 			fd,
 			size,
 			maxChars,
@@ -348,7 +349,7 @@ export function readTurnsForHandoff(
 
 		const earlyUsers = readHeadUserTurns(
 			fd,
-			tailWindowStart,
+			tailCompleteStart,
 			headMaxChars,
 			parseTurns,
 		);
