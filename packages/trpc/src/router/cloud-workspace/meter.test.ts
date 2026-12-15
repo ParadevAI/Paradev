@@ -579,11 +579,9 @@ describe("settleBoot", () => {
 	});
 
 	test("a session still stopping is not closed and its settle is queued again", async () => {
-		boot = { ...boot, endReason: "idle" };
 		session = {
 			...(session as BoxSession),
-			startedAt: NOW - 24 * 60 * MINUTE,
-			endedAt: NOW - 5 * MINUTE,
+			endedAt: NOW - MINUTE,
 			stopping: true,
 		};
 		expect(await settleBoot("boot_1")).toBe("skipped");
@@ -592,16 +590,34 @@ describe("settleBoot", () => {
 		expect(delayedSettles).toEqual([60]);
 	});
 
-	test("a session still stopping is billed at once when its stop site wrote another reason", async () => {
-		boot = { ...boot, endReason: "archived" };
+	test("a session still stopping is billed and closed at once when the caller drops the box", async () => {
 		session = {
 			...(session as BoxSession),
 			endedAt: NOW - MINUTE,
 			stopping: true,
 		};
-		expect(await settleBoot("boot_1")).toBe("closed");
+		expect(await settleBoot("boot_1", { final: true })).toBe("closed");
 		expect(usageRows()).not.toEqual([]);
 		expect(delayedSettles).toEqual([]);
+	});
+
+	test("an idle stop settled before the watch records it closes as idle, with its CPU, once Vercel has stopped it", async () => {
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1")).toBe("skipped");
+		boot = { ...boot, endReason: "idle" };
+		session = { ...session, stopping: false, activeCpuMs: 3 * MINUTE };
+		writes = [];
+		expect(await settleBoot("boot_1")).toBe("closed");
+		expect(usageRows().map((row) => row.feature)).toContain(
+			"active_cpu_minutes",
+		);
+		expect(endReasonOf(writes.at(-1))).toBe(
+			'coalesce("cloud_workspace_boots"."end_reason", $1) ["unknown"]',
+		);
 	});
 
 	test("a session Vercel failed or aborted closes as crashed", async () => {

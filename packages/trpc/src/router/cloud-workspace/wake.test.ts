@@ -575,6 +575,11 @@ describe("a drive-layout wake", () => {
 			return { sessionId: null };
 		},
 	});
+	stub(sandboxSleep, {
+		recordBootEnd: async (_scope: unknown, ended: { reason: string }) => {
+			calls.push(`end ${ended.reason}`);
+		},
+	});
 	stub(meter, {
 		settleWorkspaceNow: async () => {
 			calls.push("settle");
@@ -765,11 +770,12 @@ describe("a drive-layout wake", () => {
 		expect(calls).toEqual(["boot ws-box again"]);
 	});
 
-	test("a box that crashed is stopped first, then replaced like a stopped one", async () => {
+	test("a box that crashed is stopped and its boot ended as crashed, then replaced like a stopped one", async () => {
 		box = "crashed";
 		await wakeCloudWorkspace({ ...ROW, status: "awake" }, ACCESS);
 		expect(calls).toEqual([
 			"stop ws-box",
+			"end crashed",
 			"settle",
 			"authorize",
 			"move",

@@ -651,10 +651,13 @@ async function recordActiveCpu(boot: Boot, window: UsageWindow) {
 /**
  * Bills a boot's GB-minutes since its last settle against its current lock,
  * then takes the next lock while the box runs, or closes the boot once it
- * stopped. A refused renewal stops the box at the spend cap.
+ * stopped. A refused renewal stops the box at the spend cap. A session Vercel
+ * is still stopping has no stop reason or CPU yet, so it is settled again
+ * later, unless the caller is about to drop or replace the box (`final`).
  */
 export async function settleBoot(
 	bootId: string,
+	{ final = false }: { final?: boolean } = {},
 ): Promise<"renewed" | "stopped" | "closed" | "skipped"> {
 	let boot = await claimSettle(bootId);
 	if (!boot) return "skipped";
@@ -723,7 +726,7 @@ export async function settleBoot(
 			return "closed";
 		}
 		const { session } = found;
-		if (session.stopping && boot.endReason === "idle") {
+		if (session.stopping && !final) {
 			await clearLease(bootId);
 			await queueSettle(bootId, UNATTACHED_RETRY_S);
 			return "skipped";
@@ -933,7 +936,9 @@ export async function settleOrganizationNow(
 	);
 	const failures: unknown[] = [];
 	for (const { id } of rows) {
-		await settleBoot(id).catch((error) => failures.push(error));
+		await settleBoot(id, { final: true }).catch((error) =>
+			failures.push(error),
+		);
 	}
 	if (failures.length > 0) {
 		throw new AggregateError(
@@ -947,7 +952,7 @@ export async function settleWorkspaceNow(
 	cloudWorkspaceId: string,
 ): Promise<void> {
 	for (const id of await openBootIds(cloudWorkspaceId)) {
-		await settleBoot(id);
+		await settleBoot(id, { final: true });
 	}
 }
 
