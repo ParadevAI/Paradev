@@ -31,8 +31,11 @@ test("repairs only case differences in saved worktree paths", async () => {
 		const saved = join(root, "Myapp", "feat");
 		mkdirSync(join(root, "myapp", "feat"), { recursive: true });
 		mkdirSync(saved, { recursive: true });
-		const alias = join(root, "alias");
-		symlinkSync(saved, alias);
+		const aliasParent = existsSync(join(root, "MYAPP"))
+			? join(root, "alias")
+			: join(root, "MYAPP");
+		symlinkSync(join(root, "Myapp"), aliasParent);
+		const alias = join(aliasParent, "feat");
 		const missing = join(root, "Myapp", "gone");
 		for (const [id, worktreePath] of Object.entries({
 			saved,

@@ -1,5 +1,5 @@
 import { realpathSync } from "node:fs";
-import { mkdir, realpath } from "node:fs/promises";
+import { lstat, mkdir, realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import {
 	basename,
@@ -178,6 +178,17 @@ export async function prepareWorktreePath(path: string): Promise<string> {
 
 export async function resolveWorktreePathCase(path: string): Promise<string> {
 	const actual = await realpath(path).catch(() => path);
-	if (actual === path) return path;
-	return actual.toLowerCase() === path.toLowerCase() ? actual : path;
+	if (actual === path || actual.toLowerCase() !== path.toLowerCase()) {
+		return path;
+	}
+
+	const parts = path.split(sep);
+	const onDisk = actual.split(sep);
+	for (const [index, part] of parts.entries()) {
+		if (part === onDisk[index]) continue;
+		const prefix = parts.slice(0, index + 1).join(sep);
+		const entry = await lstat(prefix).catch(() => null);
+		if (!entry || entry.isSymbolicLink()) return path;
+	}
+	return actual;
 }
