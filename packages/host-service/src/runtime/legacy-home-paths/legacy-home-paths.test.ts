@@ -2,15 +2,19 @@ import { Database } from "bun:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "bun:test";
 import { execFileSync } from "node:child_process";
 import {
+	lstatSync,
 	mkdirSync,
 	mkdtempSync,
+	readlinkSync,
 	realpathSync,
 	renameSync,
 	rmSync,
+	symlinkSync,
 	writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { claudeProjectDirName } from "@superset/agent-setup/claude-project-links";
 import { runMigrations } from "@superset/shared/sqlite-migrations";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import * as schema from "../../db/schema.ts";
@@ -19,13 +23,20 @@ import { applyLegacyHomeMove } from "./legacy-home-paths";
 const MIGRATIONS = resolve(import.meta.dir, "../../../drizzle");
 
 let appHome: string;
+const { HOME, CLAUDE_CONFIG_DIR } = process.env;
 
 beforeEach(() => {
 	appHome = mkdtempSync(join(tmpdir(), "host-legacy-home-"));
+	process.env.HOME = appHome;
+	delete process.env.CLAUDE_CONFIG_DIR;
 });
 
 afterEach(() => {
 	rmSync(appHome, { recursive: true, force: true });
+	process.env.HOME = HOME;
+	if (CLAUDE_CONFIG_DIR !== undefined) {
+		process.env.CLAUDE_CONFIG_DIR = CLAUDE_CONFIG_DIR;
+	}
 });
 
 describe("applyLegacyHomeMove", () => {
@@ -101,5 +112,25 @@ describe("applyLegacyHomeMove", () => {
 		expect(git("worktree", "list", "--porcelain")).toContain(
 			`worktree ${worktreePath}`,
 		);
+	});
+
+	it("moves Claude project folders that an earlier build linked", async () => {
+		const sqlite = new Database(":memory:");
+		const db = drizzle(sqlite, { schema });
+		runMigrations(db, MIGRATIONS);
+		writeFileSync(
+			join(appHome, "legacy-home-move.json"),
+			JSON.stringify({ from: "/u/.superset", to: "/u/.paradev" }),
+		);
+		const projects = join(appHome, ".claude", "projects");
+		const oldName = claudeProjectDirName("/u/.superset/worktrees/app/main");
+		const newName = claudeProjectDirName("/u/.paradev/worktrees/app/main");
+		mkdirSync(join(projects, oldName), { recursive: true });
+		symlinkSync(oldName, join(projects, newName));
+
+		await applyLegacyHomeMove(db, appHome);
+
+		expect(lstatSync(join(projects, newName)).isDirectory()).toBe(true);
+		expect(readlinkSync(join(projects, oldName))).toBe(newName);
 	});
 });

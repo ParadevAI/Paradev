@@ -3,7 +3,7 @@ import { execFile, execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { publicEnvPair, readPublicEnv } from "@superset/shared/public-env";
-import { linkClaudeProjectsAfterHomeMove } from "./claude-project-links";
+import { moveClaudeProjectsAfterHomeMove } from "./claude-project-links";
 import { defaultAppHomeDir, resolveUserHomeDir } from "./paths";
 
 const LEGACY_APP_HOME_DIR_NAME = ".superset";
@@ -24,7 +24,7 @@ export interface LegacyHomeMoveRecord {
  * host-services running from it, renames it to `~/.paradev` and leaves a
  * `~/.superset` symlink for older builds and paths we cannot rewrite. Files
  * pdev already keeps in `~/.paradev` are carried along, and Claude Code's
- * session folders are linked under the worktrees' new paths. On failure this run
+ * session folders are moved to the worktrees' new paths. On failure this run
  * keeps using `~/.superset`, and the next boot tries again. Never runs under
  * a test runner, where it would move the developer's real home.
  */
@@ -95,7 +95,7 @@ function moveHome(legacy: string, home: string): LegacyHomeMove {
 	try {
 		fs.writeFileSync(path.join(home, MOVE_RECORD_FILE), JSON.stringify(record));
 	} catch {}
-	linkClaudeProjectsAfterHomeMove({ legacyHomeDir: legacy, homeDir: home });
+	moveClaudeProjectsAfterHomeMove({ legacyHomeDir: legacy, homeDir: home });
 	return "moved";
 }
 

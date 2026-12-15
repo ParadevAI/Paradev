@@ -1,3 +1,4 @@
+import { moveClaudeProjectsAfterHomeMove } from "@superset/agent-setup/claude-project-links";
 import {
 	readLegacyHomeMove,
 	repairGitWorktrees,
@@ -23,9 +24,10 @@ type SyncDb = BaseSQLiteDatabase<"sync", unknown, Record<string, unknown>> & {
 };
 
 /**
- * After the app home moved, rewrites host.db's absolute paths to it and
- * repairs git's worktree records in the background. Never throws: a failure
- * leaves the old paths, which still work through the `~/.superset` symlink.
+ * After the app home moved, rewrites host.db's absolute paths to it, moves
+ * Claude Code's project folders to the new paths and repairs git's worktree
+ * records in the background. Never throws: a failure leaves the old paths,
+ * which still work through the `~/.superset` symlink.
  */
 export async function applyLegacyHomeMove(
 	db: SyncDb,
@@ -34,6 +36,10 @@ export async function applyLegacyHomeMove(
 	const move = readLegacyHomeMove(appHomeDir);
 	if (!move) return;
 	try {
+		moveClaudeProjectsAfterHomeMove({
+			legacyHomeDir: move.from,
+			homeDir: move.to,
+		});
 		rewriteLegacyHomePaths(db.$client, PATH_COLUMNS, move);
 		const moved = db
 			.select({
