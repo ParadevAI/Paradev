@@ -1151,8 +1151,8 @@ export const FIRST_PARTY_MANIFESTS = {
 	"traceroot": {
 		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
 		"name": "traceroot",
-		"version": "1.0.0",
-		"description": "Debug AI agents with production traces: search traces and sessions, read spans, run SQL over trace data, and review findings, detectors and alerts in TraceRoot.",
+		"version": "1.0.1",
+		"description": "The open-source platform that continuously improves your AI agents. Find the patterns in your agent's production issues. Ship verified fixes with your coding agent.",
 		"author": {
 			"name": "Paradev",
 			"url": "https://paradev.com"
@@ -1165,13 +1165,12 @@ export const FIRST_PARTY_MANIFESTS = {
 			"tracing",
 			"observability",
 			"llm",
-			"agents",
-			"debugging"
+			"agents"
 		],
 		"extensions": {
 			"superset": {
 				"interface": {
-					"displayName": "TraceRoot",
+					"displayName": "traceroot",
 					"category": "Developer tools",
 					"icon": "traceroot"
 				},
@@ -1187,7 +1186,7 @@ export const FIRST_PARTY_MANIFESTS = {
 		"skills": [
 			{
 				"name": "debug-with-traceroot",
-				"description": "Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its TraceRoot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session."
+				"description": "Find out why an agent run failed, looped, hallucinated, or was slow or expensive from its traceroot trace. Use when the user pastes a trace id or link, says their agent gave a wrong answer or broke, or asks what happened in a run or session."
 			},
 			{
 				"name": "query-traceroot-metrics",
@@ -1195,7 +1194,7 @@ export const FIRST_PARTY_MANIFESTS = {
 			},
 			{
 				"name": "triage-traceroot-findings",
-				"description": "Work through what TraceRoot's detectors flagged. Rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week."
+				"description": "Work through what traceroot's detectors flagged. Rank it, group findings that one fix would remove, and tie each to code. Use when the user asks what's broken in their agent, what to fix first, or what the detectors or alerts caught this week."
 			}
 		]
 	} as const,
