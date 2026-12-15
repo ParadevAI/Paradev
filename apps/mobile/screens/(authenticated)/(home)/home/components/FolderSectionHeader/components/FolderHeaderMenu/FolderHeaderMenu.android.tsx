@@ -27,6 +27,7 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 	return (
 		<MenuView
 			colorScheme={theme}
+			style={{ marginRight: -6 }}
 			actions={[
 				{
 					id: "rename",
@@ -62,7 +63,7 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 				accessible
 				accessibilityRole="button"
 				accessibilityLabel={t({ message: "Group actions" })}
-				className="-mr-1.5 size-6 items-center justify-center"
+				className="size-6 items-center justify-center"
 			>
 				<Icon as={Ellipsis} className="text-muted-foreground size-4" />
 			</View>
