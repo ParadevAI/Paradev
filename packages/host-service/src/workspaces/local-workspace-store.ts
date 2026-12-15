@@ -10,11 +10,12 @@ import {
 	visibleWorkspaceTags,
 	type WorkspaceTagAssignment,
 } from "@superset/shared/workspace-tags";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull, type SQL } from "drizzle-orm";
 import type { HostDb } from "../db";
 import { workspaces, workspaceTags } from "../db/schema";
 import type { EventBus } from "../events";
 import type { WorkspaceSnapshot } from "../events/types";
+import { normalizeWorktreePath } from "../trpc/router/workspace-creation/shared/worktree-list";
 import type { ApiClient } from "../types";
 
 import {
@@ -235,6 +236,25 @@ export function getLocalWorkspace(
 	id: string,
 ): HostWorkspaceRow | undefined {
 	return db.query.workspaces.findFirst({ where: eq(workspaces.id, id) }).sync();
+}
+
+export function findLiveWorkspaceAtPath(
+	db: HostDb,
+	path: string,
+	filter?: SQL,
+) {
+	const rows = db
+		.select({ id: workspaces.id, worktreePath: workspaces.worktreePath })
+		.from(workspaces)
+		.where(and(isNull(workspaces.archivedAt), filter))
+		.all();
+	const folded = path.toLowerCase();
+	return rows.find(
+		({ worktreePath }) =>
+			worktreePath === path ||
+			(worktreePath.toLowerCase() === folded &&
+				normalizeWorktreePath(worktreePath) === normalizeWorktreePath(path)),
+	);
 }
 
 export interface InsertLocalWorkspaceValues {

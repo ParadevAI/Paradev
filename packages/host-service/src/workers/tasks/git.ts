@@ -3,10 +3,9 @@
 // host-service event loop. Credential env is resolved in-process (it needs
 // the credential provider) and crosses as plain data.
 
-import { mkdirSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import {
 	detectExternalWorktrees,
 	EXTERNAL_WORKTREE_SOURCES,
@@ -51,6 +50,10 @@ import {
 	normalizeWorktreePath,
 	parseWorktreeList,
 } from "../../trpc/router/workspace-creation/shared/worktree-list.ts";
+import {
+	prepareWorktreePath,
+	resolveWorktreePathCase,
+} from "../../trpc/router/workspace-creation/shared/worktree-paths.ts";
 import { defineWorkerTask } from "../define-worker-task.ts";
 
 // How many `git show` pairs run at once for a bulk diff request. Each pair
@@ -713,8 +716,7 @@ export const gitPrHeadBaseTask = defineWorkerTask<
 });
 
 export type RestoreWorktreeResult =
-	| { kind: "restored" }
-	| { kind: "already-registered" }
+	| { kind: "restored" | "already-registered"; worktreePath: string }
 	| { kind: "registered-elsewhere"; path: string }
 	| { kind: "path-occupied" }
 	| { kind: "branch-missing" }
@@ -784,7 +786,10 @@ export const gitRestoreWorktreeTask = defineWorkerTask<
 		if (registeredPath) {
 			return normalizeWorktreePath(registeredPath) ===
 				normalizeWorktreePath(worktreePath)
-				? { kind: "already-registered" }
+				? {
+						kind: "already-registered",
+						worktreePath: await resolveWorktreePathCase(worktreePath),
+					}
 				: { kind: "registered-elsewhere", path: registeredPath };
 		}
 		if (!isMissingPath(worktreePath)) return { kind: "path-occupied" };
@@ -803,7 +808,7 @@ export const gitRestoreWorktreeTask = defineWorkerTask<
 		if (ref?.kind !== "local" && ref?.kind !== "remote-tracking") {
 			return { kind: "branch-missing" };
 		}
-		mkdirSync(dirname(worktreePath), { recursive: true });
+		worktreePath = await prepareWorktreePath(worktreePath);
 		await addBranchWorktree({
 			git,
 			plan: {
@@ -815,7 +820,7 @@ export const gitRestoreWorktreeTask = defineWorkerTask<
 			sparsePaths,
 		});
 		await enablePushAutoSetupRemote(git, worktreePath, "[git/restoreWorktree]");
-		return { kind: "restored" };
+		return { kind: "restored", worktreePath };
 	},
 });
 

@@ -1,6 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync } from "node:fs";
-import { dirname } from "node:path";
 import {
 	deriveWorkspaceBranchFromPrompt,
 	generateFriendlyBranchName,
@@ -32,6 +30,7 @@ import {
 	insertLocalWorkspace,
 	toCloudShape,
 	unarchiveLocalWorkspace,
+	updateLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
 import {
 	createCallerFactory,
@@ -82,7 +81,10 @@ import {
 } from "../workspace-creation/shared/sparse-checkout";
 import type { GitClient } from "../workspace-creation/shared/types";
 import { normalizeWorktreePath } from "../workspace-creation/shared/worktree-list";
-import { safeResolveWorktreePath } from "../workspace-creation/shared/worktree-paths";
+import {
+	prepareWorktreePath,
+	safeResolveWorktreePath,
+} from "../workspace-creation/shared/worktree-paths";
 import {
 	applyAiWorkspaceRename,
 	sanitizeBranchCandidate,
@@ -631,9 +633,13 @@ async function recreateArchivedCheckout(
 
 	switch (result.kind) {
 		case "restored":
-			return true;
 		case "already-registered":
-			return false;
+			if (result.worktreePath !== row.worktreePath) {
+				updateLocalWorkspace(ctx, row.id, {
+					worktreePath: result.worktreePath,
+				});
+			}
+			return result.kind === "restored";
 		case "registered-elsewhere":
 			throw new TRPCError({
 				code: "CONFLICT",
@@ -908,12 +914,13 @@ export const workspacesRouter = router({
 							workspaceRow = result.workspace;
 							alreadyExists = result.alreadyExists;
 						} else {
-							worktreePath = safeResolveWorktreePath(
-								worktreesFolder,
-								resolvedBranch,
-								worktreeBaseDir,
+							worktreePath = await prepareWorktreePath(
+								safeResolveWorktreePath(
+									worktreesFolder,
+									resolvedBranch,
+									worktreeBaseDir,
+								),
 							);
-							mkdirSync(dirname(worktreePath), { recursive: true });
 
 							const prWorktreePath = worktreePath;
 							const rollbackWorktree = async () => {
@@ -1181,12 +1188,13 @@ export const workspacesRouter = router({
 						workspaceRow = result.workspace;
 						alreadyExists = result.alreadyExists;
 					} else {
-						worktreePath = safeResolveWorktreePath(
-							worktreesFolder,
-							resolvedBranch,
-							worktreeBaseDir,
+						worktreePath = await prepareWorktreePath(
+							safeResolveWorktreePath(
+								worktreesFolder,
+								resolvedBranch,
+								worktreeBaseDir,
+							),
 						);
-						mkdirSync(dirname(worktreePath), { recursive: true });
 
 						// Bind the rollback target at definition. The outer
 						// `worktreePath` is reassigned to the existing path on

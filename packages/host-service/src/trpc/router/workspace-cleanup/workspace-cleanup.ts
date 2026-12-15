@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import { sanitizePromptForPty } from "@superset/shared/agent-prompt-launch";
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { eq, isNull, ne } from "drizzle-orm";
 import { z } from "zod";
 import { pullRequests, workspaces } from "../../../db/schema";
 import { invalidateLabelCache } from "../../../ports/static-ports";
@@ -18,6 +18,7 @@ import type { HostServiceContext } from "../../../types";
 import type { GitTaskEnv } from "../../../workers/tasks/git";
 import {
 	archiveLocalWorkspace,
+	findLiveWorkspaceAtPath,
 	trackWorkspaceDeleted,
 	unarchiveLocalWorkspace,
 } from "../../../workspaces/local-workspace-store";
@@ -496,18 +497,13 @@ function liveWorkspaceOwnsPath(
 	workspaceId: string,
 	worktreePath: string,
 ): boolean {
-	const owner = ctx.db
-		.select({ id: workspaces.id })
-		.from(workspaces)
-		.where(
-			and(
-				isNull(workspaces.archivedAt),
-				eq(workspaces.worktreePath, worktreePath),
-				ne(workspaces.id, workspaceId),
-			),
-		)
-		.get();
-	return owner !== undefined;
+	return (
+		findLiveWorkspaceAtPath(
+			ctx.db,
+			worktreePath,
+			ne(workspaces.id, workspaceId),
+		) !== undefined
+	);
 }
 
 /** "merged" when the linked PR was observed merged; every other delete —
