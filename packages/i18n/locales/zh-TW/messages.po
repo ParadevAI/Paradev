@@ -1266,6 +1266,9 @@ msgstr "{name} 已完成"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} 群組，{count, plural, other {# 個工作區}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} 位於第 {position} 位，共 {total} 位。"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} 是內建的，無法移除"
@@ -1316,6 +1319,9 @@ msgstr "{name} 已停止，無法接收訊息。"
 
 msgid "{name} wants more access"
 msgstr "{name} 要求更多存取權限"
+
+msgid "{name} was put back."
+msgstr "{name} 已放回原位。"
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} 會根據別人告訴它的內容自行寫下這些筆記。若要修改某一則,請在聊天中告訴它。"
@@ -1488,9 +1494,6 @@ msgstr "剩餘 {remaining} 個 token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤銷 # 個檔案的更改。} other {已撤銷 # 個檔案的更改。}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, other {立即在此帳戶上重新啟動 # 個執行中的代理程式。每個工作階段都會接續先前的對話。}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 位成員}}"
@@ -4733,6 +4736,9 @@ msgstr "選擇一個專案以搜尋其議題"
 msgid "Choose a project to search its pull requests"
 msgstr "選擇一個專案以搜尋其拉取請求"
 
+msgid "Choose a provider."
+msgstr "選擇提供者。"
+
 msgid "Choose a section."
 msgstr "選擇一個分區。"
 
@@ -5241,10 +5247,6 @@ msgstr "雲端工作區無法啟動。請要求擁有者升級到 {planName}。"
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "雲端工作區會以你的身分提交、推送並建立提取要求"
 
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "雲端工作區尚未包含 {0}。"
-
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "雲端工作區會忽略此變數。代理程式改為在「設定 › 代理程式」中登入。"
 
@@ -5257,11 +5259,11 @@ msgstr "雲端工作區需要 Team 或 Ultra 方案。請在設定的帳單中�
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "雲端工作區會以每個代理程式自己的帳號執行它。新增你使用的代理程式。你也可以稍後在 設定 → 代理程式 中新增更多。"
 
-msgid "Cloud workspaces use the default key."
-msgstr "雲端工作區會使用預設金鑰。"
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "雲端工作區執行 {agentLabel} 時會使用此帳號。"
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "雲端工作區會依此順序使用你的金鑰。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "共同創辦人暨 CTO，TrainLoop (YC W25)"
@@ -8379,9 +8381,6 @@ msgstr "每次執行都與代理開始新的對話"
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "每個席位會把其方案的時數加入整個團隊共用的一個時數池："
 
-msgid "Each session resumes where it left off."
-msgstr "每個會話都會從中斷處繼續。"
-
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "每個技能都是一個 SKILL.md 檔案，編碼代理會在任務需要時載入它。代理可以在探索索引中找到全部技能。"
 
@@ -11189,9 +11188,6 @@ msgstr "在一處為所有工作區安裝、授權並劃定MCP伺服器的權限
 msgid "Install."
 msgstr "安裝。"
 
-msgid "Installation"
-msgstr "安裝"
-
 msgid "Installed"
 msgstr "已安裝"
 
@@ -12406,6 +12402,9 @@ msgstr "本機"
 msgid "Local"
 msgstr "本地"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "本機帳戶僅在此主機上可用。雲端工作區請使用「託管」。"
+
 msgid "Local and cloud"
 msgstr "本機與雲端"
 
@@ -12534,14 +12533,8 @@ msgstr "品紅"
 msgid "Main"
 msgstr "主處理程序"
 
-msgid "Make {accountLabel} the default?"
-msgstr "將 {accountLabel} 設為預設？"
-
 msgid "Make all panes equal size"
 msgstr "使所有窗格大小相同"
-
-msgid "Make default"
-msgstr "設為預設"
 
 msgid "Make primary"
 msgstr "設為主要"
@@ -13107,6 +13100,9 @@ msgstr "移動"
 msgid "Move {count} to Group"
 msgstr "將{count}個移動到群組"
 
+msgid "Move {name} in the order"
+msgstr "調整{name}的順序"
+
 msgid "Move {name} to background"
 msgstr "將 {name} 移到背景"
 
@@ -13347,17 +13343,11 @@ msgstr "新"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "新的{providerLabel}代理程式將使用{accountLabel}。"
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "新的 {providerLabel} 代理程式將使用此帳戶。"
-
 msgid "New agent"
 msgstr "新建代理程式"
 
-msgid "New agent launches use the default account."
-msgstr "新啟動的代理程式會使用預設帳戶。"
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "新啟動的代理程式使用此帳戶。重新啟動執行中的代理程式才能切換。"
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "新啟動的代理程式會依此順序使用你的帳戶。拖曳即可調整。"
 
 msgid "New agent session"
 msgstr "新建代理程式會話"
@@ -13367,6 +13357,9 @@ msgstr "新的代理程式工作階段"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "新的代理程式會話會在聊天中啟動，而不是在終端中。你可以從會話選單切換任何會話。"
+
+msgid "New agents use your accounts in this order."
+msgstr "新的代理程式會依此順序使用你的帳戶。"
 
 msgid "New automation"
 msgstr "新建自動化"
@@ -13594,6 +13587,9 @@ msgstr "沒有此主機的存取權限"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "無帳戶。呼叫將使用公司金鑰或由 Paradev 負擔。"
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "此主機上沒有帳戶。新增帳戶後，用量會顯示在這裡。"
 
 msgid "No active host"
 msgstr "沒有活動主機"
@@ -16200,6 +16196,9 @@ msgstr "選擇你的代理程式獲取一行安裝命令，或者手動複製配
 msgid "Pick your agents"
 msgstr "選擇你的代理程式"
 
+msgid "Picked up {name}."
+msgstr "已選取 {name}。"
+
 msgid "PID"
 msgstr "PID"
 
@@ -17849,6 +17848,9 @@ msgstr "全部替換"
 msgid "Replace custom audio"
 msgstr "替換自訂音訊"
 
+msgid "Replace the CLI login instead"
+msgstr "改為取代 CLI 登入"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "用目前內建配置替換此代理程式的啟動設定。"
 
@@ -17861,6 +17863,9 @@ msgstr "已替換{where}中的1個檔案"
 msgctxt "Paradev tool"
 msgid "Replaced environment"
 msgstr "已取代環境"
+
+msgid "Replaces the token of this account. Running agents keep the old token until relaunched."
+msgstr "取代此帳戶的 token。執行中的代理程式在重新啟動前會繼續使用舊 token。"
 
 msgctxt "Paradev tool"
 msgid "Replacing environment"
@@ -18136,9 +18141,6 @@ msgstr "正在重新啟動 {what}"
 
 msgid "Restarting a workspace"
 msgstr "正在重新啟動工作區"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "正在{accountLabel}上重新啟動代理程式。"
 
 msgid "Restarting host services…"
 msgstr "正在重啟主機服務…"
@@ -20119,6 +20121,9 @@ msgstr "在終端機中登入代理，然後繼續。"
 msgid "Sign in to view this page"
 msgstr "登入以檢視此頁面"
 
+msgid "Sign in with"
+msgstr "登入方式"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "使用 {browserProviderLabel} 登入後，再回到這裡。"
 
@@ -20246,6 +20251,9 @@ msgstr "正在登入…"
 
 msgid "Signing out…"
 msgstr "正在登出…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "在此主機上登入新的設定檔。你的其他登入不受影響。"
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "註冊正常。歡迎畫面已載入，主控台沒有錯誤。"
@@ -21000,6 +21008,9 @@ msgstr "正在停止 {what} 中的代理程式"
 
 msgid "Stops the agent and sends this now"
 msgstr "停止代理程式並立即傳送此訊息"
+
+msgid "Stored only on this host."
+msgstr "僅儲存在此主機上。"
 
 msgid "Strikethrough"
 msgstr "刪除線"
@@ -21986,6 +21997,9 @@ msgstr "此名稱會顯示在側邊欄中。"
 msgid "The network connection changed"
 msgstr "網路連線已變更"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "新帳號將成為預設帳號。先前的登入仍可使用。"
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "開源工作區，容納Claude Code、Codex和任何代理程式。本機或雲端皆可執行。"
 
@@ -22791,6 +22805,9 @@ msgctxt "task status"
 msgid "To do"
 msgstr "待辦"
 
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "若要選取帳戶，請按空白鍵或 Enter 鍵。使用方向鍵移動，按空白鍵或 Enter 鍵放下，按 Escape 鍵取消。"
+
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "若要恢復與代理的對話，請在其資料夾中執行："
 
@@ -22874,6 +22891,9 @@ msgstr "Token構成"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "token預算指示器——懸停檢視百分比"
+
+msgid "Token storage"
+msgstr "權杖儲存位置"
 
 msgid "Token usage"
 msgstr "Token用量"
@@ -23848,6 +23868,9 @@ msgstr "user@host、ssh://user@host:2222 或 ssh 設定中的別名"
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "使用你的 ChatGPT 方案。你只需核准一個短代碼。"
+
+msgid "Uses your plan's limits."
+msgstr "使用你的方案額度。"
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId與該工作區的專案不匹配"

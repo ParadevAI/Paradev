@@ -1266,6 +1266,9 @@ msgstr "{name} skončil"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Skupina {name}, {count, plural, one {# pracovní prostor} few {# pracovní prostory} many {# pracovního prostoru} other {# pracovních prostorů}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} je na pozici {position} z {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} je vestavěný a nelze jej odebrat"
@@ -1316,6 +1319,9 @@ msgstr "{name} se zastavil a nemůže přijímat zprávy."
 
 msgid "{name} wants more access"
 msgstr "{name} chce rozšířený přístup"
+
+msgid "{name} was put back."
+msgstr "{name} se vrátil na původní místo."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} si tyto poznámky píše samo podle toho, co se dozví. Chcete-li některou změnit, řekněte mu to v chatu."
@@ -1488,9 +1494,6 @@ msgstr "Zbývající tokeny: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Změny v # souboru byly vráceny.} few {Změny v # souborech byly vráceny.} many {Změny v # souboru byly vráceny.} other {Změny v # souborech byly vráceny.}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Restartovat teď běžícího agenta na tomto účtu. Relace pokračuje v konverzaci.} few {Restartovat teď # běžící agenty na tomto účtu. Každá relace pokračuje v konverzaci.} many {Restartovat teď # běžícího agenta na tomto účtu. Každá relace pokračuje v konverzaci.} other {Restartovat teď # běžících agentů na tomto účtu. Každá relace pokračuje v konverzaci.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} z # člena} few {{seatsUsed} z # členů} many {{seatsUsed} z # člena} other {{seatsUsed} z # členů}}"
@@ -4733,6 +4736,9 @@ msgstr "Vyberte projekt pro hledání v jeho issues"
 msgid "Choose a project to search its pull requests"
 msgstr "Vyberte projekt pro hledání v jeho pull requestech"
 
+msgid "Choose a provider."
+msgstr "Vyberte poskytovatele."
+
 msgid "Choose a section."
 msgstr "Vyberte sekci."
 
@@ -5241,10 +5247,6 @@ msgstr "Cloudové pracovní prostory nelze spustit. Požádejte vlastníka o př
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloudové pracovní prostory commitují, pushují a otevírají pull requesty vaším jménem"
 
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Cloudové pracovní prostory zatím neobsahují {0}."
-
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Cloudové pracovní prostory tuto proměnnou ignorují. Agenti se místo toho přihlašují v Nastavení › Agenti."
 
@@ -5257,11 +5259,11 @@ msgstr "Cloudové pracovní prostory vyžadují plán Team nebo Ultra. Přejdět
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudové pracovní prostory spouštějí každého agenta pod jeho vlastním účtem. Přidejte agenty, které používáte. Další můžete přidat později v Nastavení → Agenti."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Cloudové pracovní prostory používají výchozí klíč."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Cloudové pracovní prostory použijí tento účet, když spouštějí {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Cloudové pracovní prostory používají vaše klíče v tomto pořadí."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Spoluzakladatel a CTO, TrainLoop (YC W25)"
@@ -8379,9 +8381,6 @@ msgstr "Každé spuštění začne novou konverzaci s agentem"
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Každé místo přidá hodiny svého plánu do jednoho fondu, který sdílí celý tým:"
 
-msgid "Each session resumes where it left off."
-msgstr "Každá relace naváže tam, kde skončila."
-
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Každý skill je soubor SKILL.md, který si kódovací agent načte, když ho úloha potřebuje. Agenti je všechny najdou v indexu pro vyhledávání."
 
@@ -11189,9 +11188,6 @@ msgstr "Instalujte, autorizujte a omezujte MCP servery napříč všemi pracovn�
 msgid "Install."
 msgstr "Nainstalujte."
 
-msgid "Installation"
-msgstr "Instalace"
-
 msgid "Installed"
 msgstr "Nainstalováno"
 
@@ -12406,6 +12402,9 @@ msgstr "místní"
 msgid "Local"
 msgstr "Lokální"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Místní účty fungují jen na tomto hostiteli. Pro cloudové pracovní prostory použijte možnost Spravováno."
+
 msgid "Local and cloud"
 msgstr "Lokálně i v cloudu"
 
@@ -12534,14 +12533,8 @@ msgstr "Purpurová"
 msgid "Main"
 msgstr "Hlavní"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Nastavit {accountLabel} jako výchozí?"
-
 msgid "Make all panes equal size"
 msgstr "Nastavit všem panelům stejnou velikost"
-
-msgid "Make default"
-msgstr "Nastavit jako výchozí"
 
 msgid "Make primary"
 msgstr "Nastavit jako hlavní"
@@ -13107,6 +13100,9 @@ msgstr "Přesunout"
 msgid "Move {count} to Group"
 msgstr "Přesunout {count} do skupiny"
 
+msgid "Move {name} in the order"
+msgstr "Přesunout {name} v pořadí"
+
 msgid "Move {name} to background"
 msgstr "Přesunout {name} na pozadí"
 
@@ -13347,17 +13343,11 @@ msgstr "Nové"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Noví agenti {providerLabel} použijí {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Noví agenti {providerLabel} budou používat tento účet."
-
 msgid "New agent"
 msgstr "Nový agent"
 
-msgid "New agent launches use the default account."
-msgstr "Nově spuštění agenti používají výchozí účet."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Nová spuštění agentů použijí tento účet. Běžícího agenta přepnete jeho novým spuštěním."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Nově spuštění agenti používají vaše účty v tomto pořadí. Pořadí změníte přetažením."
 
 msgid "New agent session"
 msgstr "Nová relace agenta"
@@ -13367,6 +13357,9 @@ msgstr "Nové relace agentů"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Nové relace agentů se spustí v chatu místo v terminálu. Každou relaci můžete přepnout v jejím menu."
+
+msgid "New agents use your accounts in this order."
+msgstr "Noví agenti používají vaše účty v tomto pořadí."
 
 msgid "New automation"
 msgstr "Nová automatizace"
@@ -13594,6 +13587,9 @@ msgstr "K tomuto hostu nemáte přístup"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Žádný účet. Volání jdou na firemní klíče nebo na Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Na tomto hostiteli nejsou žádné účty. Přidejte účet a zobrazí se zde jeho využití."
 
 msgid "No active host"
 msgstr "Žádný aktivní host"
@@ -16200,6 +16196,9 @@ msgstr "Vyberte svého agenta pro instalaci na jeden řádek, nebo konfiguraci z
 msgid "Pick your agents"
 msgstr "Vyberte si agenty"
 
+msgid "Picked up {name}."
+msgstr "Zvednuto: {name}."
+
 msgid "PID"
 msgstr "PID"
 
@@ -17849,6 +17848,9 @@ msgstr "Nahradit vše"
 msgid "Replace custom audio"
 msgstr "Nahradit vlastní zvuk"
 
+msgid "Replace the CLI login instead"
+msgstr "Místo toho nahradit přihlášení v CLI"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Nahradit nastavení spouštění tohoto agenta aktuální dodávanou konfigurací."
 
@@ -17861,6 +17863,9 @@ msgstr "Nahrazen 1 soubor v {where}"
 msgctxt "Paradev tool"
 msgid "Replaced environment"
 msgstr "Prostředí nahrazeno"
+
+msgid "Replaces the token of this account. Running agents keep the old token until relaunched."
+msgstr "Nahradí token tohoto účtu. Běžící agenti používají starý token až do nového spuštění."
 
 msgctxt "Paradev tool"
 msgid "Replacing environment"
@@ -18136,9 +18141,6 @@ msgstr "Restartuje se {what}"
 
 msgid "Restarting a workspace"
 msgstr "Restartuje se pracovní prostor"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Restartuji agenty na {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Restartuji služby hosta…"
@@ -20119,6 +20121,9 @@ msgstr "Přihlaste se k agentovi v terminálu a pak pokračujte."
 msgid "Sign in to view this page"
 msgstr "Přihlaste se, abyste zobrazili tuto stránku"
 
+msgid "Sign in with"
+msgstr "Přihlásit se pomocí"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Přihlaste se přes {browserProviderLabel} a pak se sem vraťte."
 
@@ -20246,6 +20251,9 @@ msgstr "Přihlašování…"
 
 msgid "Signing out…"
 msgstr "Odhlašování…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Přihlásí nový profil na tomto hostiteli. Vaše ostatní přihlášení zůstanou beze změny."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Registrace funguje. Uvítací obrazovka se načte a konzole je čistá."
@@ -21000,6 +21008,9 @@ msgstr "Zastavuje se agent v {what}"
 
 msgid "Stops the agent and sends this now"
 msgstr "Zastaví agenta a odešle toto hned"
+
+msgid "Stored only on this host."
+msgstr "Uloženo pouze na tomto hostiteli."
 
 msgid "Strikethrough"
 msgstr "Přeškrtnuté"
@@ -21986,6 +21997,9 @@ msgstr "Název se zobrazuje v postranním panelu."
 msgid "The network connection changed"
 msgstr "Síťové připojení se změnilo"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Nový účet bude výchozí. Předchozí přihlášení zůstane dostupné."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Open-source pracovní prostor pro Claude Code, Codex a jakéhokoli agenta. Lokálně nebo v cloudu."
 
@@ -22791,6 +22805,9 @@ msgctxt "task status"
 msgid "To do"
 msgstr "K vyřízení"
 
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Účet zvednete klávesou Mezerník nebo Enter. Šipkami jej přesunete, Mezerníkem nebo Enterem jej pustíte a klávesou Escape akci zrušíte."
+
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Chcete-li obnovit konverzaci s agentem, spusťte toto v její složce:"
 
@@ -22874,6 +22891,9 @@ msgstr "Rozpad tokenů"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Ukazatel rozpočtu tokenů — najeďte myší na procenta"
+
+msgid "Token storage"
+msgstr "Úložiště tokenu"
 
 msgid "Token usage"
 msgstr "Využití tokenů"
@@ -23848,6 +23868,9 @@ msgstr "uživatel@host, ssh://uživatel@host:2222 nebo alias z konfigurace ssh"
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Použije váš tarif ChatGPT. Schválíte krátký kód."
+
+msgid "Uses your plan's limits."
+msgstr "Využívá limity vašeho tarifu."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId neodpovídá projektu pracovního prostoru"

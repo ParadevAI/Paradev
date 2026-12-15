@@ -1266,6 +1266,9 @@ msgstr "{name} đã xong"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Nhóm {name}, {count, plural, other {# workspace}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} đang ở vị trí {position} trên {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} là tích hợp sẵn nên không thể gỡ"
@@ -1316,6 +1319,9 @@ msgstr "{name} đã dừng và không thể nhận tin nhắn."
 
 msgid "{name} wants more access"
 msgstr "{name} muốn có thêm quyền truy cập"
+
+msgid "{name} was put back."
+msgstr "{name} đã được đặt lại chỗ cũ."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} tự viết các ghi chú này từ những gì được cho biết. Để thay đổi, hãy nói với nó trong cuộc trò chuyện."
@@ -1488,9 +1494,6 @@ msgstr "Còn {remaining} token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Đã hoàn tác thay đổi ở # tệp.} other {Đã hoàn tác thay đổi ở # tệp.}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, other {Khởi động lại # agent đang chạy trên tài khoản này ngay bây giờ. Mỗi phiên sẽ tiếp tục cuộc trò chuyện.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {{seatsUsed}/# thành viên}}"
@@ -4733,6 +4736,9 @@ msgstr "Chọn một dự án để tìm issue của dự án đó"
 msgid "Choose a project to search its pull requests"
 msgstr "Chọn một dự án để tìm pull request của dự án đó"
 
+msgid "Choose a provider."
+msgstr "Chọn một nhà cung cấp."
+
 msgid "Choose a section."
 msgstr "Chọn một mục."
 
@@ -5241,10 +5247,6 @@ msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nh�
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace đám mây commit, push và mở pull request với tư cách là bạn"
 
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Không gian làm việc đám mây chưa có {0}."
-
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Workspace đám mây bỏ qua biến này. Thay vào đó, các agent đăng nhập trong Cài đặt › Agent."
 
@@ -5257,11 +5259,11 @@ msgstr "Không gian làm việc trên đám mây cần gói Team hoặc Ultra. N
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Không gian làm việc đám mây chạy mỗi agent bằng tài khoản riêng của nó. Hãy thêm các agent bạn dùng. Bạn có thể thêm sau trong Cài đặt → Agent."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Không gian làm việc đám mây dùng khóa mặc định."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Không gian làm việc đám mây dùng tài khoản này khi chạy {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Không gian làm việc đám mây dùng khóa của bạn theo thứ tự này."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Đồng sáng lập & CTO, TrainLoop (YC W25)"
@@ -8379,9 +8381,6 @@ msgstr "Mỗi lần chạy bắt đầu một cuộc trò chuyện mới với a
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Mỗi người dùng thêm số giờ của gói mình vào một quỹ chung cho cả nhóm:"
 
-msgid "Each session resumes where it left off."
-msgstr "Mỗi phiên sẽ tiếp tục từ chỗ đang dở."
-
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Mỗi skill là một tệp SKILL.md mà agent lập trình tải khi tác vụ cần đến. Agent tìm thấy tất cả trong chỉ mục khám phá."
 
@@ -11189,9 +11188,6 @@ msgstr "Cài đặt, ủy quyền và giới hạn phạm vi server MCP trên m�
 msgid "Install."
 msgstr "Cài đặt."
 
-msgid "Installation"
-msgstr "Cài đặt"
-
 msgid "Installed"
 msgstr "Đã cài đặt"
 
@@ -12406,6 +12402,9 @@ msgstr "cục bộ"
 msgid "Local"
 msgstr "Cục bộ"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Tài khoản cục bộ chỉ hoạt động trên máy chủ này. Hãy dùng Được quản lý cho không gian làm việc đám mây."
+
 msgid "Local and cloud"
 msgstr "Cục bộ và cloud"
 
@@ -12534,14 +12533,8 @@ msgstr "Đỏ tía"
 msgid "Main"
 msgstr "Main"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Đặt {accountLabel} làm mặc định?"
-
 msgid "Make all panes equal size"
 msgstr "Làm mọi khung bằng nhau"
-
-msgid "Make default"
-msgstr "Đặt làm mặc định"
 
 msgid "Make primary"
 msgstr "Đặt làm chính"
@@ -13107,6 +13100,9 @@ msgstr "Chuyển"
 msgid "Move {count} to Group"
 msgstr "Chuyển {count} vào nhóm"
 
+msgid "Move {name} in the order"
+msgstr "Di chuyển {name} trong thứ tự"
+
 msgid "Move {name} to background"
 msgstr "Chuyển {name} sang chạy nền"
 
@@ -13347,17 +13343,11 @@ msgstr "Mới"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Các agent {providerLabel} mới sẽ dùng {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Các agent {providerLabel} mới sẽ dùng tài khoản này."
-
 msgid "New agent"
 msgstr "Agent mới"
 
-msgid "New agent launches use the default account."
-msgstr "Các agent mới khởi chạy dùng tài khoản mặc định."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Các agent khởi chạy mới sẽ dùng tài khoản này. Khởi chạy lại agent đang chạy để đổi sang tài khoản này."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Các agent mới khởi chạy dùng tài khoản của bạn theo thứ tự này. Kéo để thay đổi."
 
 msgid "New agent session"
 msgstr "Phiên agent mới"
@@ -13367,6 +13357,9 @@ msgstr "Phiên tác nhân mới"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Các phiên agent mới bắt đầu trong chat thay vì terminal. Bạn có thể chuyển bất kỳ phiên nào từ menu của nó."
+
+msgid "New agents use your accounts in this order."
+msgstr "Các agent mới dùng tài khoản của bạn theo thứ tự này."
 
 msgid "New automation"
 msgstr "Tự động hóa mới"
@@ -13594,6 +13587,9 @@ msgstr "Không có quyền truy cập host này"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Không có tài khoản. Lượt gọi dùng khóa công ty hoặc Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Không có tài khoản nào trên máy chủ này. Thêm một tài khoản và mức sử dụng sẽ hiển thị ở đây."
 
 msgid "No active host"
 msgstr "Không có host hoạt động"
@@ -16200,6 +16196,9 @@ msgstr "Chọn agent của bạn để cài bằng một dòng lệnh, hoặc t�
 msgid "Pick your agents"
 msgstr "Chọn agent của bạn"
 
+msgid "Picked up {name}."
+msgstr "Đã chọn {name}."
+
 msgid "PID"
 msgstr "PID"
 
@@ -17849,6 +17848,9 @@ msgstr "Thay thế tất cả"
 msgid "Replace custom audio"
 msgstr "Thay âm thanh riêng"
 
+msgid "Replace the CLI login instead"
+msgstr "Thay thế thông tin đăng nhập CLI"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Thay cài đặt khởi chạy của agent này bằng cấu hình đi kèm hiện tại."
 
@@ -17861,6 +17863,9 @@ msgstr "Đã thay thế 1 tệp trong {where}"
 msgctxt "Paradev tool"
 msgid "Replaced environment"
 msgstr "Đã thay thế môi trường"
+
+msgid "Replaces the token of this account. Running agents keep the old token until relaunched."
+msgstr "Thay token của tài khoản này. Các agent đang chạy vẫn dùng token cũ cho đến khi được khởi chạy lại."
 
 msgctxt "Paradev tool"
 msgid "Replacing environment"
@@ -18136,9 +18141,6 @@ msgstr "Đang khởi động lại {what}"
 
 msgid "Restarting a workspace"
 msgstr "Đang khởi động lại workspace"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Đang khởi động lại các agent trên {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Đang khởi động lại dịch vụ host…"
@@ -20119,6 +20121,9 @@ msgstr "Hãy đăng nhập vào agent trong terminal rồi tiếp tục."
 msgid "Sign in to view this page"
 msgstr "Đăng nhập để xem trang này"
 
+msgid "Sign in with"
+msgstr "Đăng nhập bằng"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Đăng nhập bằng {browserProviderLabel}, rồi quay lại đây."
 
@@ -20246,6 +20251,9 @@ msgstr "Đang đăng nhập…"
 
 msgid "Signing out…"
 msgstr "Đang đăng xuất…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Đăng nhập một hồ sơ mới trên máy chủ này. Các đăng nhập khác của bạn không bị ảnh hưởng."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Đăng ký hoạt động tốt. Màn hình chào mừng tải xong và console không có lỗi."
@@ -21000,6 +21008,9 @@ msgstr "Đang dừng tác nhân trong {what}"
 
 msgid "Stops the agent and sends this now"
 msgstr "Dừng agent và gửi tin nhắn này ngay"
+
+msgid "Stored only on this host."
+msgstr "Chỉ lưu trên máy chủ này."
 
 msgid "Strikethrough"
 msgstr "Gạch ngang"
@@ -21986,6 +21997,9 @@ msgstr "Tên này hiển thị trên thanh bên."
 msgid "The network connection changed"
 msgstr "Kết nối mạng đã thay đổi"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Tài khoản mới sẽ trở thành mặc định. Bạn vẫn có thể dùng thông tin đăng nhập trước đó."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Workspace mã nguồn mở cho Claude Code, Codex và mọi agent. Trên máy của bạn hoặc trên đám mây."
 
@@ -22791,6 +22805,9 @@ msgctxt "task status"
 msgid "To do"
 msgstr "Cần làm"
 
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Để chọn một tài khoản, nhấn Space hoặc Enter. Dùng các phím mũi tên để di chuyển, Space hoặc Enter để thả, và Escape để hủy."
+
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Để tiếp tục một cuộc trò chuyện với agent, hãy chạy lệnh này trong thư mục của nó:"
 
@@ -22874,6 +22891,9 @@ msgstr "Phân tích token"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Chỉ báo hạn mức token — di chuột lên phần trăm"
+
+msgid "Token storage"
+msgstr "Nơi lưu mã thông báo"
 
 msgid "Token usage"
 msgstr "Mức dùng token"
@@ -23848,6 +23868,9 @@ msgstr "user@host, ssh://user@host:2222 hoặc một bí danh trong cấu hình 
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Dùng gói ChatGPT của bạn. Bạn chỉ cần phê duyệt một mã ngắn."
+
+msgid "Uses your plan's limits."
+msgstr "Sử dụng giới hạn của gói của bạn."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId không khớp với dự án của workspace"

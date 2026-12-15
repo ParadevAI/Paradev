@@ -107,7 +107,6 @@ export function UsageView({
 						<AgentAccounts
 							key={`${agent}:${activeHostUrl}`}
 							agent={agent}
-							cloudEnabled={cloudEnabled}
 							heading={heading}
 							hideEmails={hideEmails}
 							focusedAccountKey={focused}

@@ -1266,6 +1266,9 @@ msgstr "{name} が完了しました"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "グループ {name}、{count, plural, other {# 件のワークスペース}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} は {total} 件中 {position} 番目です。"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} は組み込みのため削除できません"
@@ -1316,6 +1319,9 @@ msgstr "{name} は停止したため、メッセージを受け取れません�
 
 msgid "{name} wants more access"
 msgstr "{name} がより多くのアクセスを求めています"
+
+msgid "{name} was put back."
+msgstr "{name} を元の位置に戻しました。"
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} は伝えられた内容からこれらのメモを自分で書きます。変更するには、チャットで伝えてください。"
@@ -1488,9 +1494,6 @@ msgstr "残り {remaining} トークン"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {#件のファイルの変更を取り消しました。} other {#件のファイルの変更を取り消しました。}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, other {実行中の#件のエージェントを今すぐこのアカウントで再起動します。各セッションは会話を再開します。}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {# 人中 {seatsUsed} 人のメンバー}}"
@@ -4733,6 +4736,9 @@ msgstr "プロジェクトを選ぶと、そのIssueを検索できます"
 msgid "Choose a project to search its pull requests"
 msgstr "プロジェクトを選ぶと、そのプルリクエストを検索できます"
 
+msgid "Choose a provider."
+msgstr "プロバイダーを選択してください。"
+
 msgid "Choose a section."
 msgstr "セクションを選んでください。"
 
@@ -5241,10 +5247,6 @@ msgstr "クラウドワークスペースを起動できません。オーナー
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "クラウドワークスペースがあなたとしてコミット、プッシュし、プルリクエストを作成します"
 
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "クラウドワークスペースにはまだ {0} が含まれていません。"
-
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "クラウドワークスペースはこの変数を無視します。エージェントは代わりに「設定 › エージェント」でサインインします。"
 
@@ -5257,11 +5259,11 @@ msgstr "クラウドワークスペースには Team または Ultra プラン�
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
 
-msgid "Cloud workspaces use the default key."
-msgstr "クラウドワークスペースはデフォルトのキーを使用します。"
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "クラウドワークスペースは {agentLabel} を実行するときにこのアカウントを使用します。"
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "クラウドワークスペースはこの順序でキーを使用します。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "共同創業者兼CTO、TrainLoop (YC W25)"
@@ -8379,9 +8381,6 @@ msgstr "実行ごとにエージェントとの新しい会話を開始します
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "各席はプランの時間をチーム全体で共有する 1 つのプールに追加します:"
 
-msgid "Each session resumes where it left off."
-msgstr "各セッションは中断したところから再開します。"
-
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "各スキルは、タスクで必要になったときにコーディングエージェントが読み込む SKILL.md ファイルです。エージェントはディスカバリーインデックスですべてを見つけられます。"
 
@@ -11189,9 +11188,6 @@ msgstr "すべてのワークスペースにまたがるMCPサーバーのイン
 msgid "Install."
 msgstr "インストール。"
 
-msgid "Installation"
-msgstr "インストール"
-
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -12406,6 +12402,9 @@ msgstr "ローカル"
 msgid "Local"
 msgstr "ローカル"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "ローカルアカウントはこのホストでのみ使えます。クラウドワークスペースには「管理対象」を使用してください。"
+
 msgid "Local and cloud"
 msgstr "ローカルとクラウド"
 
@@ -12534,14 +12533,8 @@ msgstr "マゼンタ"
 msgid "Main"
 msgstr "メイン"
 
-msgid "Make {accountLabel} the default?"
-msgstr "{accountLabel}をデフォルトにしますか？"
-
 msgid "Make all panes equal size"
 msgstr "すべてのペインを同じサイズにする"
-
-msgid "Make default"
-msgstr "デフォルトにする"
 
 msgid "Make primary"
 msgstr "メインにする"
@@ -13107,6 +13100,9 @@ msgstr "移動"
 msgid "Move {count} to Group"
 msgstr "{count}件をグループへ移動"
 
+msgid "Move {name} in the order"
+msgstr "{name}の順序を移動"
+
 msgid "Move {name} to background"
 msgstr "{name} をバックグラウンドに移動"
 
@@ -13347,17 +13343,11 @@ msgstr "新着"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "新規の{providerLabel}エージェントは{accountLabel}を使用します。"
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "新しい{providerLabel}エージェントはこのアカウントを使用します。"
-
 msgid "New agent"
 msgstr "新しいエージェント"
 
-msgid "New agent launches use the default account."
-msgstr "新しく起動するエージェントはデフォルトのアカウントを使います。"
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "新規エージェントの起動でこのアカウントを使用します。実行中のエージェントを切り替えるには再起動してください。"
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "新しく起動するエージェントはこの順序でアカウントを使います。ドラッグして変更できます。"
 
 msgid "New agent session"
 msgstr "新規エージェントセッション"
@@ -13367,6 +13357,9 @@ msgstr "新しいエージェントセッション"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "新しいエージェントセッションはターミナルではなくチャットで開始します。各セッションはメニューから切り替えられます。"
+
+msgid "New agents use your accounts in this order."
+msgstr "新規のエージェントはこの順序でアカウントを使用します。"
 
 msgid "New automation"
 msgstr "新規オートメーション"
@@ -13594,6 +13587,9 @@ msgstr "このホストへのアクセス権がありません"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "アカウントなし。呼び出しは会社のキーまたは Paradev に送られます。"
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "このホストにはアカウントがありません。追加すると、使用量がここに表示されます。"
 
 msgid "No active host"
 msgstr "アクティブなホストがありません"
@@ -16200,6 +16196,9 @@ msgstr "エージェントを選べば1行でインストールできます。�
 msgid "Pick your agents"
 msgstr "エージェントを選ぶ"
 
+msgid "Picked up {name}."
+msgstr "{name} を選択しました。"
+
 msgid "PID"
 msgstr "PID"
 
@@ -17849,6 +17848,9 @@ msgstr "すべて置き換える"
 msgid "Replace custom audio"
 msgstr "カスタム音声を置き換え"
 
+msgid "Replace the CLI login instead"
+msgstr "代わりに CLI のログインを置き換える"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "このエージェントの起動設定を現在のバンドル構成に置き換えます。"
 
@@ -17861,6 +17863,9 @@ msgstr "1件のファイルを{where}で置き換えました"
 msgctxt "Paradev tool"
 msgid "Replaced environment"
 msgstr "環境を置き換えました"
+
+msgid "Replaces the token of this account. Running agents keep the old token until relaunched."
+msgstr "このアカウントのトークンを置き換えます。実行中のエージェントは再起動するまで古いトークンを使います。"
 
 msgctxt "Paradev tool"
 msgid "Replacing environment"
@@ -18136,9 +18141,6 @@ msgstr "{what} を再起動中"
 
 msgid "Restarting a workspace"
 msgstr "ワークスペースを再起動中"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "{accountLabel}でエージェントを再起動しています。"
 
 msgid "Restarting host services…"
 msgstr "ホストサービスを再起動中…"
@@ -20119,6 +20121,9 @@ msgstr "ターミナルでエージェントにサインインしてから続行
 msgid "Sign in to view this page"
 msgstr "サインインしてこのページを表示"
 
+msgid "Sign in with"
+msgstr "サインイン方法"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "{browserProviderLabel} でサインインしてから、ここに戻ってください。"
 
@@ -20246,6 +20251,9 @@ msgstr "サインインしています…"
 
 msgid "Signing out…"
 msgstr "サインアウトしています…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "このホストで新しいプロファイルにサインインします。ほかのログインには影響しません。"
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "登録は正常に動いています。ウェルカム画面が表示され、コンソールにエラーはありません。"
@@ -21000,6 +21008,9 @@ msgstr "{what} のエージェントを停止中"
 
 msgid "Stops the agent and sends this now"
 msgstr "エージェントを停止して、これを今すぐ送信します"
+
+msgid "Stored only on this host."
+msgstr "このホストにのみ保存されます。"
 
 msgid "Strikethrough"
 msgstr "取り消し線"
@@ -21986,6 +21997,9 @@ msgstr "この名前はサイドバーに表示されます。"
 msgid "The network connection changed"
 msgstr "ネットワーク接続が変更されました"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "新しいアカウントがデフォルトになります。以前のログインも引き続き使用できます。"
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code、Codex、そしてあらゆるエージェントのための、オープンソースのワークスペース。ローカルでもクラウドでも。"
 
@@ -22791,6 +22805,9 @@ msgctxt "task status"
 msgid "To do"
 msgstr "未着手"
 
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "アカウントを選択するには、スペースキーまたは Enter キーを押します。矢印キーで移動し、スペースキーまたは Enter キーで配置し、Escape キーでキャンセルします。"
+
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "エージェントとの会話を再開するには、そのフォルダで次を実行します:"
 
@@ -22874,6 +22891,9 @@ msgstr "トークンの内訳"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "トークン残量インジケーター — パーセンテージにホバー"
+
+msgid "Token storage"
+msgstr "トークンの保存先"
 
 msgid "Token usage"
 msgstr "トークン使用量"
@@ -23848,6 +23868,9 @@ msgstr "user@host、ssh://user@host:2222、または ssh config のエイリア�
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "ChatGPT のプランを使用します。短いコードを承認します。"
+
+msgid "Uses your plan's limits."
+msgstr "プランの上限を使用します。"
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectIdがワークスペースのプロジェクトと一致しません"

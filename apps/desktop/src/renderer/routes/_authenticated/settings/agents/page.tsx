@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { AgentsSettingsPage } from "./components/AgentsSettingsPage";
 
 export type AgentsSettingsSearch = {
@@ -17,6 +18,6 @@ export const Route = createFileRoute("/_authenticated/settings/agents/")({
 });
 
 function AgentsSettingsIndexRoute() {
-	const { agent } = Route.useSearch();
-	return <AgentsSettingsPage initialAgentId={agent} />;
+	const { activeHostUrl } = useLocalHostService();
+	return <AgentsSettingsPage key={activeHostUrl} />;
 }

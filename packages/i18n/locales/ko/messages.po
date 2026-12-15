@@ -1266,6 +1266,9 @@ msgstr "{name} 완료"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} 그룹, {count, plural, other {워크스페이스 #개}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name}은(는) {total}개 중 {position}번째입니다."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name}은(는) 기본 제공이라 제거할 수 없습니다"
@@ -1316,6 +1319,9 @@ msgstr "{name}이(가) 중지되어 메시지를 받을 수 없습니다."
 
 msgid "{name} wants more access"
 msgstr "{name}에서 더 많은 접근 권한을 요청합니다"
+
+msgid "{name} was put back."
+msgstr "{name}을(를) 원래 위치로 되돌렸습니다."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name}이(가) 들은 내용을 바탕으로 이 메모를 직접 작성합니다. 바꾸려면 채팅에서 알려 주세요."
@@ -1488,9 +1494,6 @@ msgstr "{remaining} 토큰 남음"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다.} other {파일 #개의 변경을 취소했습니다.}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, other {실행 중인 에이전트 #개를 지금 이 계정으로 다시 시작합니다. 각 세션은 대화를 이어서 진행합니다.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {멤버 #명 중 {seatsUsed}명}}"
@@ -4733,6 +4736,9 @@ msgstr "프로젝트를 선택하면 해당 이슈를 검색할 수 있습니다
 msgid "Choose a project to search its pull requests"
 msgstr "프로젝트를 선택하면 해당 풀 리퀘스트를 검색할 수 있습니다"
 
+msgid "Choose a provider."
+msgstr "제공업체를 선택하세요."
+
 msgid "Choose a section."
 msgstr "섹션을 선택하세요."
 
@@ -5241,10 +5247,6 @@ msgstr "클라우드 워크스페이스를 시작할 수 없습니다. 소유자
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "클라우드 워크스페이스가 사용자 본인으로 커밋, 푸시하고 풀 리퀘스트를 엽니다"
 
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "클라우드 워크스페이스에는 아직 {0}이(가) 포함되어 있지 않습니다."
-
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "클라우드 워크스페이스는 이 변수를 무시합니다. 에이전트는 대신 설정 › 에이전트에서 로그인합니다."
 
@@ -5257,11 +5259,11 @@ msgstr "클라우드 워크스페이스에는 Team 또는 Ultra 플랜이 필요
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
 
-msgid "Cloud workspaces use the default key."
-msgstr "클라우드 워크스페이스는 기본 키를 사용합니다."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "클라우드 워크스페이스는 {agentLabel}을(를) 실행할 때 이 계정을 사용합니다."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "클라우드 워크스페이스는 이 순서대로 키를 사용합니다."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "공동 창업자 겸 CTO, TrainLoop (YC W25)"
@@ -8379,9 +8381,6 @@ msgstr "실행마다 에이전트와 새 대화를 시작합니다"
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "각 좌석은 플랜의 시간을 팀 전체가 공유하는 하나의 풀에 더합니다:"
 
-msgid "Each session resumes where it left off."
-msgstr "각 세션은 중단된 지점부터 이어집니다."
-
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "각 스킬은 작업에 필요할 때 코딩 에이전트가 불러오는 SKILL.md 파일입니다. 에이전트는 디스커버리 인덱스에서 모든 스킬을 찾습니다."
 
@@ -11189,9 +11188,6 @@ msgstr "모든 워크스페이스의 MCP 서버를 한곳에서 설치하고, �
 msgid "Install."
 msgstr "설치."
 
-msgid "Installation"
-msgstr "설치"
-
 msgid "Installed"
 msgstr "설치됨"
 
@@ -12406,6 +12402,9 @@ msgstr "로컬"
 msgid "Local"
 msgstr "로컬"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "로컬 계정은 이 호스트에서만 작동합니다. 클라우드 워크스페이스에는 관리됨을 사용하세요."
+
 msgid "Local and cloud"
 msgstr "로컬과 클라우드"
 
@@ -12534,14 +12533,8 @@ msgstr "자홍"
 msgid "Main"
 msgstr "메인"
 
-msgid "Make {accountLabel} the default?"
-msgstr "{accountLabel}을(를) 기본값으로 설정할까요?"
-
 msgid "Make all panes equal size"
 msgstr "모든 패널을 같은 크기로 맞춥니다"
-
-msgid "Make default"
-msgstr "기본값으로 설정"
 
 msgid "Make primary"
 msgstr "기본으로 지정"
@@ -13107,6 +13100,9 @@ msgstr "옮기기"
 msgid "Move {count} to Group"
 msgstr "{count}개를 그룹으로 이동"
 
+msgid "Move {name} in the order"
+msgstr "{name} 순서 이동"
+
 msgid "Move {name} to background"
 msgstr "{name}을(를) 백그라운드로 이동"
 
@@ -13347,17 +13343,11 @@ msgstr "새 항목"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "새 {providerLabel} 에이전트는 {accountLabel}을(를) 사용합니다."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "새 {providerLabel} 에이전트가 이 계정을 사용합니다."
-
 msgid "New agent"
 msgstr "새 에이전트"
 
-msgid "New agent launches use the default account."
-msgstr "새로 실행하는 에이전트는 기본 계정을 사용합니다."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "새 에이전트는 이 계정으로 실행됩니다. 실행 중인 에이전트는 다시 실행해야 바뀝니다."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "새로 실행하는 에이전트는 이 순서대로 계정을 사용합니다. 드래그하여 변경하세요."
 
 msgid "New agent session"
 msgstr "새 에이전트 세션"
@@ -13367,6 +13357,9 @@ msgstr "새 에이전트 세션"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "새 에이전트 세션이 터미널 대신 채팅에서 시작됩니다. 각 세션은 메뉴에서 전환할 수 있습니다."
+
+msgid "New agents use your accounts in this order."
+msgstr "새 에이전트는 이 순서대로 계정을 사용합니다."
 
 msgid "New automation"
 msgstr "새 자동화"
@@ -13594,6 +13587,9 @@ msgstr "이 호스트에 접근할 수 없습니다"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "계정 없음. 호출은 회사 키 또는 Paradev로 처리됩니다."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "이 호스트에 계정이 없습니다. 계정을 추가하면 사용량이 여기에 표시됩니다."
 
 msgid "No active host"
 msgstr "활성 호스트 없음"
@@ -16200,6 +16196,9 @@ msgstr "한 줄 설치를 위해 에이전트를 고르거나 설정을 직접 �
 msgid "Pick your agents"
 msgstr "에이전트 선택"
 
+msgid "Picked up {name}."
+msgstr "{name}을(를) 선택했습니다."
+
 msgid "PID"
 msgstr "PID"
 
@@ -17849,6 +17848,9 @@ msgstr "모두 바꾸기"
 msgid "Replace custom audio"
 msgstr "사용자 지정 오디오 교체"
 
+msgid "Replace the CLI login instead"
+msgstr "대신 CLI 로그인 교체"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "이 에이전트의 실행 설정을 현재 번들된 구성으로 바꿉니다."
 
@@ -17861,6 +17863,9 @@ msgstr "{where}에서 파일 1개를 바꿨습니다"
 msgctxt "Paradev tool"
 msgid "Replaced environment"
 msgstr "환경 교체 완료"
+
+msgid "Replaces the token of this account. Running agents keep the old token until relaunched."
+msgstr "이 계정의 토큰을 교체합니다. 실행 중인 에이전트는 다시 실행할 때까지 이전 토큰을 사용합니다."
 
 msgctxt "Paradev tool"
 msgid "Replacing environment"
@@ -18136,9 +18141,6 @@ msgstr "{what} 다시 시작 중"
 
 msgid "Restarting a workspace"
 msgstr "워크스페이스 다시 시작 중"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "{accountLabel}에서 에이전트를 다시 시작하는 중입니다."
 
 msgid "Restarting host services…"
 msgstr "호스트 서비스를 재시작하는 중…"
@@ -20119,6 +20121,9 @@ msgstr "터미널에서 에이전트에 로그인한 후 계속하세요."
 msgid "Sign in to view this page"
 msgstr "이 페이지를 보려면 로그인하세요"
 
+msgid "Sign in with"
+msgstr "로그인 방법"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "{browserProviderLabel}(으)로 로그인한 후 여기로 돌아오세요."
 
@@ -20246,6 +20251,9 @@ msgstr "로그인하는 중…"
 
 msgid "Signing out…"
 msgstr "로그아웃하는 중…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "이 호스트에서 새 프로필로 로그인합니다. 다른 로그인에는 영향이 없습니다."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "가입이 잘 됩니다. 환영 화면이 열리고 콘솔에 오류가 없습니다."
@@ -21000,6 +21008,9 @@ msgstr "{what}의 에이전트 중지 중"
 
 msgid "Stops the agent and sends this now"
 msgstr "에이전트를 중지하고 지금 이 메시지를 보냅니다"
+
+msgid "Stored only on this host."
+msgstr "이 호스트에만 저장됩니다."
 
 msgid "Strikethrough"
 msgstr "취소선"
@@ -21986,6 +21997,9 @@ msgstr "이 이름은 사이드바에 표시됩니다."
 msgid "The network connection changed"
 msgstr "네트워크 연결이 바뀌었습니다"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "새 계정이 기본 계정이 됩니다. 이전 로그인도 계속 사용할 수 있습니다."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code, Codex, 그리고 모든 에이전트를 위한 오픈 소스 워크스페이스. 로컬에서도 클라우드에서도."
 
@@ -22791,6 +22805,9 @@ msgctxt "task status"
 msgid "To do"
 msgstr "할 일"
 
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "계정을 선택하려면 스페이스 또는 Enter 키를 누르세요. 화살표 키로 이동하고, 스페이스 또는 Enter 키로 놓고, Escape 키로 취소합니다."
+
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "에이전트 대화를 재개하려면 해당 폴더에서 다음을 실행하세요:"
 
@@ -22874,6 +22891,9 @@ msgstr "토큰 구성"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "토큰 예산 표시기 — 백분율에 마우스를 올려 보세요"
+
+msgid "Token storage"
+msgstr "토큰 저장 위치"
 
 msgid "Token usage"
 msgstr "토큰 사용량"
@@ -23848,6 +23868,9 @@ msgstr "user@host, ssh://user@host:2222 또는 ssh 설정 별칭"
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "ChatGPT 요금제를 사용합니다. 짧은 코드를 승인하면 됩니다."
+
+msgid "Uses your plan's limits."
+msgstr "요금제 한도를 사용합니다."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId가 워크스페이스의 프로젝트와 일치하지 않습니다"

@@ -8,7 +8,6 @@ import {
 import { Skeleton } from "@superset/ui/skeleton";
 import { toast } from "@superset/ui/sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { Bot } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -23,15 +22,11 @@ import {
 import { electronTrpc } from "renderer/lib/electron-trpc";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
-import { isCodingAgentId } from "renderer/routes/_authenticated/components/CodingAgentSetup";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useScrollReset } from "renderer/routes/_authenticated/settings/hooks/useScrollReset";
 import { useSettingsSearchQuery } from "renderer/stores/settings-state";
-import {
-	getVisibleItemsForSection,
-	SETTING_ITEM_ID,
-} from "../../../utils/settings-search";
+
 import { AgentDetail } from "./components/AgentDetail";
 import { AgentsSettingsSidebar } from "./components/AgentsSettingsSidebar";
 import {
@@ -81,16 +76,24 @@ function insertLinkedTerminalPreset(
 }
 
 interface AgentsSettingsProps {
+	onAgentChanged: (updated: HostAgentConfig) => void;
 	/** Config UUID or built-in preset id to select from the current route. */
 	initialAgentId?: string | null;
+	/** Shows only the agent named by `initialAgentId`, without the agent list. */
+	singleAgent?: boolean;
+	onAgentDeleted?: () => void;
 }
 
-export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
+export function AgentsSettings({
+	initialAgentId,
+	onAgentChanged,
+	singleAgent = false,
+	onAgentDeleted,
+}: AgentsSettingsProps) {
 	const { t } = useLingui();
 	const hostService = useLocalHostService();
 	const { activeHostUrl } = hostService;
 	const queryClient = useQueryClient();
-	const navigate = useNavigate();
 
 	const configsQuery = useAgentConfigs(activeHostUrl);
 	const isAgentPresetEnabled = useIsAgentPresetEnabled();
@@ -108,28 +111,6 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 				config.id === updated.id ? { ...config, ...updated } : config,
 			),
 		);
-	};
-
-	// Linked terminal presets keep a `commands` snapshot as the launch fallback
-	// for when the agent config isn't loaded; refresh it so an edited agent
-	// command can't resurface stale via that fallback.
-	const syncLinkedPresetSnapshots = (updated: HostAgentConfig) => {
-		const commandText = getAgentCommandText(updated);
-		if (commandText.trim().length === 0) return;
-		for (const preset of collections.terminalPresets.values()) {
-			if (
-				preset.agentId !== updated.id &&
-				preset.agentId !== updated.presetId
-			) {
-				continue;
-			}
-			if (preset.commands.length === 1 && preset.commands[0] === commandText) {
-				continue;
-			}
-			collections.terminalPresets.update(preset.id, (draft) => {
-				draft.commands = [commandText];
-			});
-		}
 	};
 
 	const setupAgentMutation = electronTrpc.settings.setupAgent.useMutation();
@@ -276,7 +257,6 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 		onSuccess: () => {
 			setIsCreating(false);
 			setSelectedAgentId(null);
-			void navigate({ to: "/settings/agents" });
 			invalidate();
 		},
 		onError: (err) =>
@@ -320,6 +300,14 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 			if (selectedAgentId !== null) setSelectedAgentId(null);
 			return;
 		}
+		if (singleAgent) {
+			const target = initialAgentId
+				? findLinkedAgent(configs, initialAgentId)
+				: undefined;
+			if ((target?.id ?? null) !== selectedAgentId)
+				setSelectedAgentId(target?.id ?? null);
+			return;
+		}
 		if (!initialAgentId) {
 			consumedInitialAgentIdRef.current = null;
 		} else if (consumedInitialAgentIdRef.current !== initialAgentId) {
@@ -332,13 +320,7 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 		}
 		if (searchQuery && consumedSearchRef.current !== searchQuery) {
 			consumedSearchRef.current = searchQuery;
-			const named =
-				agentNamedBy(configs, searchQuery) ??
-				(getVisibleItemsForSection({ section: "agents", searchQuery }).includes(
-					SETTING_ITEM_ID.AGENTS_INSTALL,
-				)
-					? configs.find((config) => isCodingAgentId(config.presetId))
-					: null);
+			const named = agentNamedBy(configs, searchQuery);
 			if (named) {
 				setSelectedAgentId(named.id);
 				return;
@@ -346,7 +328,7 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 		}
 		const stillExists = configs.some((c) => c.id === selectedAgentId);
 		if (!stillExists) setSelectedAgentId(configs[0].id);
-	}, [configs, selectedAgentId, initialAgentId, searchQuery]);
+	}, [configs, selectedAgentId, initialAgentId, searchQuery, singleAgent]);
 
 	const selectedAgent = configs.find((c) => c.id === selectedAgentId) ?? null;
 
@@ -365,7 +347,7 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 
 	return (
 		<div className="flex h-full w-full">
-			{configsQuery.isLoading ? (
+			{singleAgent ? null : configsQuery.isLoading ? (
 				<SidebarSkeleton />
 			) : (
 				<AgentsSettingsSidebar
@@ -375,10 +357,6 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 					onSelectAgent={(id) => {
 						setSelectedAgentId(id);
 						setIsCreating(false);
-						void navigate({
-							to: "/settings/agents/$agentId",
-							params: { agentId: id },
-						});
 					}}
 					onAddAgent={(preset) => addMutation.mutate(preset)}
 					onCreateCustomAgent={() => setIsCreating(true)}
@@ -407,13 +385,13 @@ export function AgentsSettings({ initialAgentId }: AgentsSettingsProps = {}) {
 						}
 						onChanged={(updated) => {
 							updateCachedConfig(updated);
-							syncLinkedPresetSnapshots(updated);
+							onAgentChanged(updated);
 							invalidate();
 						}}
 						onDeleted={() => {
 							setSelectedAgentId(null);
-							void navigate({ to: "/settings/agents" });
 							invalidate();
+							onAgentDeleted?.();
 						}}
 					/>
 				) : (

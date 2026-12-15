@@ -1266,6 +1266,9 @@ msgstr "{name} skończył"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Grupa {name}, {count, plural, one {# obszar roboczy} few {# obszary robocze} many {# obszarów roboczych} other {# obszaru roboczego}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} jest na pozycji {position} z {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} jest wbudowany i nie można go usunąć"
@@ -1316,6 +1319,9 @@ msgstr "{name} zatrzymał się i nie może odbierać wiadomości."
 
 msgid "{name} wants more access"
 msgstr "{name} chce szerszego dostępu"
+
+msgid "{name} was put back."
+msgstr "{name} wróciło na swoje miejsce."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} pisze te notatki samodzielnie, na podstawie tego, co usłyszy. Aby którąś zmienić, powiedz mu o tym na czacie."
@@ -1488,9 +1494,6 @@ msgstr "Pozostałe tokeny: {remaining}"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Cofnięto zmiany w # pliku.} few {Cofnięto zmiany w # plikach.} many {Cofnięto zmiany w # plikach.} other {Cofnięto zmiany w # pliku.}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Uruchom teraz ponownie działającego agenta na tym koncie. Sesja wznowi swoją rozmowę.} few {Uruchom teraz ponownie # działających agentów na tym koncie. Każda sesja wznowi swoją rozmowę.} many {Uruchom teraz ponownie # działających agentów na tym koncie. Każda sesja wznowi swoją rozmowę.} other {Uruchom teraz ponownie # działającego agenta na tym koncie. Każda sesja wznowi swoją rozmowę.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} z # członka} few {{seatsUsed} z # członków} many {{seatsUsed} z # członków} other {{seatsUsed} z # członka}}"
@@ -4733,6 +4736,9 @@ msgstr "Wybierz projekt, aby szukać w jego zgłoszeniach"
 msgid "Choose a project to search its pull requests"
 msgstr "Wybierz projekt, aby szukać w jego pull requestach"
 
+msgid "Choose a provider."
+msgstr "Wybierz dostawcę."
+
 msgid "Choose a section."
 msgstr "Wybierz sekcję."
 
@@ -5241,10 +5247,6 @@ msgstr "Chmurowe obszary robocze nie mogą się uruchomić. Poproś właściciel
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Obszary robocze w chmurze commitują, pushują i otwierają pull requesty w Twoim imieniu"
 
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Chmurowe obszary robocze nie obejmują jeszcze {0}."
-
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Chmurowe przestrzenie robocze ignorują tę zmienną. Agenci logują się zamiast tego w Ustawienia › Agenci."
 
@@ -5257,11 +5259,11 @@ msgstr "Chmurowe przestrzenie robocze wymagają planu Team lub Ultra. Zmień pla
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Chmurowe obszary robocze uruchamiają każdego agenta na jego własnym koncie. Dodaj agentów, których używasz. Kolejnych możesz dodać później w Ustawienia → Agenci."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Chmurowe obszary robocze używają klucza domyślnego."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Chmurowe obszary robocze używają tego konta, gdy uruchamiają {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Chmurowe obszary robocze używają Twoich kluczy w tej kolejności."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Współzałożyciel i CTO, TrainLoop (YC W25)"
@@ -8379,9 +8381,6 @@ msgstr "Każde uruchomienie zaczyna nową rozmowę z agentem"
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Każde miejsce dodaje godziny swojego planu do jednej puli wspólnej dla całego zespołu:"
 
-msgid "Each session resumes where it left off."
-msgstr "Każda sesja wznowi się tam, gdzie została przerwana."
-
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Każda umiejętność to plik SKILL.md, który agent kodujący wczytuje, gdy zadanie tego wymaga. Agenci znajdą je wszystkie w indeksie wykrywania."
 
@@ -11189,9 +11188,6 @@ msgstr "Instaluj, autoryzuj i ograniczaj zakres serwerów MCP we wszystkich obsz
 msgid "Install."
 msgstr "Zainstaluj."
 
-msgid "Installation"
-msgstr "Instalacja"
-
 msgid "Installed"
 msgstr "Zainstalowano"
 
@@ -12406,6 +12402,9 @@ msgstr "lokalny"
 msgid "Local"
 msgstr "Lokalny"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Konta lokalne działają tylko na tym hoście. Dla chmurowych obszarów roboczych użyj opcji Zarządzana."
+
 msgid "Local and cloud"
 msgstr "Lokalnie i w chmurze"
 
@@ -12534,14 +12533,8 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Główny"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Ustawić {accountLabel} jako domyślne?"
-
 msgid "Make all panes equal size"
 msgstr "Wyrównaj rozmiary wszystkich paneli"
-
-msgid "Make default"
-msgstr "Ustaw jako domyślne"
 
 msgid "Make primary"
 msgstr "Ustaw jako główne"
@@ -13107,6 +13100,9 @@ msgstr "Przenieś"
 msgid "Move {count} to Group"
 msgstr "Przenieś {count} do grupy"
 
+msgid "Move {name} in the order"
+msgstr "Przenieś {name} w kolejności"
+
 msgid "Move {name} to background"
 msgstr "Przenieś {name} w tło"
 
@@ -13347,17 +13343,11 @@ msgstr "Nowa"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Nowi agenci {providerLabel} będą korzystać z {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Nowi agenci {providerLabel} będą używać tego konta."
-
 msgid "New agent"
 msgstr "Nowy agent"
 
-msgid "New agent launches use the default account."
-msgstr "Nowo uruchamiani agenci używają konta domyślnego."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Nowe uruchomienia agentów korzystają z tego konta. Uruchom ponownie działającego agenta, aby go przełączyć."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Nowo uruchamiani agenci używają Twoich kont w tej kolejności. Przeciągnij, aby ją zmienić."
 
 msgid "New agent session"
 msgstr "Nowa sesja agenta"
@@ -13367,6 +13357,9 @@ msgstr "Nowe sesje agentów"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Nowe sesje agentów uruchamiają się w czacie zamiast w terminalu. Każdą sesję możesz przełączyć z jej menu."
+
+msgid "New agents use your accounts in this order."
+msgstr "Nowi agenci korzystają z Twoich kont w tej kolejności."
 
 msgid "New automation"
 msgstr "Nowa automatyzacja"
@@ -13594,6 +13587,9 @@ msgstr "Brak dostępu do tego hosta"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Brak konta. Wywołania trafiają na klucze firmowe lub do Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Brak kont na tym hoście. Dodaj konto, a jego użycie pojawi się tutaj."
 
 msgid "No active host"
 msgstr "Brak aktywnego hosta"
@@ -16200,6 +16196,9 @@ msgstr "Wybierz swojego agenta, aby zainstalować jedną linijką, albo skopiuj 
 msgid "Pick your agents"
 msgstr "Wybierz agentów"
 
+msgid "Picked up {name}."
+msgstr "Podniesiono: {name}."
+
 msgid "PID"
 msgstr "PID"
 
@@ -17849,6 +17848,9 @@ msgstr "Zastąp wszystkie"
 msgid "Replace custom audio"
 msgstr "Zamień własny dźwięk"
 
+msgid "Replace the CLI login instead"
+msgstr "Zamiast tego zastąp logowanie w CLI"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Zastąp ustawienia uruchamiania tego agenta bieżącą konfiguracją dołączoną do aplikacji."
 
@@ -17861,6 +17863,9 @@ msgstr "Zastąpiono 1 plik w {where}"
 msgctxt "Paradev tool"
 msgid "Replaced environment"
 msgstr "Zastąpiono środowisko"
+
+msgid "Replaces the token of this account. Running agents keep the old token until relaunched."
+msgstr "Zastępuje token tego konta. Działający agenci używają starego tokenu do ponownego uruchomienia."
 
 msgctxt "Paradev tool"
 msgid "Replacing environment"
@@ -18136,9 +18141,6 @@ msgstr "Ponowne uruchamianie {what}"
 
 msgid "Restarting a workspace"
 msgstr "Ponowne uruchamianie obszaru roboczego"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Ponowne uruchamianie agentów na {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Restartowanie usług hosta…"
@@ -20119,6 +20121,9 @@ msgstr "Zaloguj się do agenta w terminalu, a potem kontynuuj."
 msgid "Sign in to view this page"
 msgstr "Zaloguj się, aby zobaczyć tę stronę"
 
+msgid "Sign in with"
+msgstr "Zaloguj się przez"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Zaloguj się przez {browserProviderLabel}, a potem wróć tutaj."
 
@@ -20246,6 +20251,9 @@ msgstr "Logowanie…"
 
 msgid "Signing out…"
 msgstr "Wylogowywanie…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Loguje nowy profil na tym hoście. Pozostałe logowania pozostają bez zmian."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Rejestracja działa. Ekran powitalny się ładuje, a konsola jest czysta."
@@ -21000,6 +21008,9 @@ msgstr "Zatrzymywanie agenta w {what}"
 
 msgid "Stops the agent and sends this now"
 msgstr "Zatrzymuje agenta i wysyła to teraz"
+
+msgid "Stored only on this host."
+msgstr "Przechowywany tylko na tym hoście."
 
 msgid "Strikethrough"
 msgstr "Przekreślenie"
@@ -21986,6 +21997,9 @@ msgstr "Nazwa jest widoczna na pasku bocznym."
 msgid "The network connection changed"
 msgstr "Połączenie sieciowe się zmieniło"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Nowe konto stanie się domyślne. Poprzednie logowanie pozostanie dostępne."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Otwartoźródłowy obszar roboczy dla Claude Code, Codex i dowolnego agenta. Lokalnie lub w chmurze."
 
@@ -22791,6 +22805,9 @@ msgctxt "task status"
 msgid "To do"
 msgstr "Do zrobienia"
 
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Aby podnieść konto, naciśnij Spację lub Enter. Przesuwaj je strzałkami, upuść Spacją lub Enterem, a anuluj klawiszem Escape."
+
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Aby wznowić rozmowę z agentem, uruchom to w jej folderze:"
 
@@ -22874,6 +22891,9 @@ msgstr "Rozbicie tokenów"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Wskaźnik budżetu tokenów — najedź na procent"
+
+msgid "Token storage"
+msgstr "Miejsce przechowywania tokenu"
 
 msgid "Token usage"
 msgstr "Zużycie tokenów"
@@ -23848,6 +23868,9 @@ msgstr "użytkownik@host, ssh://użytkownik@host:2222 lub alias z konfiguracji s
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Używa Twojego planu ChatGPT. Zatwierdzasz krótki kod."
+
+msgid "Uses your plan's limits."
+msgstr "Korzysta z limitów Twojego planu."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId nie pasuje do projektu obszaru roboczego"

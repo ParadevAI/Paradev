@@ -17,6 +17,7 @@ export interface RailUsageEntry {
 	account: UsageAccount | PdevUsageAccount;
 	name: string | null;
 	rings: UsageQuotaWindow[];
+	others: { account: UsageAccount; name: string }[];
 }
 
 export function selectRailUsage(
@@ -29,21 +30,28 @@ export function selectRailUsage(
 	for (const agent of QUOTA_AGENT_ORDER) {
 		if (hiddenProviders.includes(agent)) continue;
 		const choices = railUsageAccounts(accounts, agent, selectedAccounts[agent]);
-		for (const { account, selected, rings } of choices) {
-			if (!selected) continue;
+		const others = choices
+			.filter(({ selected }) => !selected)
+			.map(({ account }) => ({
+				account,
+				name: agentAccountName(account) ?? account.sourceLabel,
+			}));
+		const shown = choices.filter(({ selected }) => selected);
+		for (const [index, { account, rings }] of shown.entries()) {
 			entries.push({
 				account,
 				rings,
 				name:
 					agentAccountName(account) ??
 					(choices.length > 1 ? account.sourceLabel : null),
+				others: index === 0 ? others : [],
 			});
 		}
 	}
 	const pdevRings =
 		pdev && !hiddenProviders.includes("pdev") ? ringWindows(pdev) : [];
 	if (pdev && pdevRings.length > 0)
-		entries.push({ account: pdev, name: null, rings: pdevRings });
+		entries.push({ account: pdev, name: null, rings: pdevRings, others: [] });
 	return hasCustomRailUsage(preferences)
 		? entries
 		: entries.slice(0, DEFAULT_PROVIDER_COUNT);
