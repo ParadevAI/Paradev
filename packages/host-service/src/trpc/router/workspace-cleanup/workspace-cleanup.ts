@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import { sanitizePromptForPty } from "@superset/shared/agent-prompt-launch";
 import { TRPCError } from "@trpc/server";
-import { and, eq, ne } from "drizzle-orm";
+import { eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { pullRequests, workspaces } from "../../../db/schema";
 import { invalidateLabelCache } from "../../../ports/static-ports";
@@ -22,6 +22,7 @@ import {
 	type TombstoneReason,
 } from "../../../workspaces/archive-state";
 import {
+	findLiveWorkspaceAtPath,
 	getLocalWorkspace,
 	restoreLocalWorkspaceTombstone,
 	tombstoneLocalWorkspace,
@@ -527,18 +528,13 @@ function liveWorkspaceOwnsPath(
 	workspaceId: string,
 	worktreePath: string,
 ): boolean {
-	const owner = ctx.db
-		.select({ id: workspaces.id })
-		.from(workspaces)
-		.where(
-			and(
-				notTombstoned,
-				eq(workspaces.worktreePath, worktreePath),
-				ne(workspaces.id, workspaceId),
-			),
-		)
-		.get();
-	return owner !== undefined;
+	return (
+		findLiveWorkspaceAtPath(
+			ctx.db,
+			worktreePath,
+			ne(workspaces.id, workspaceId),
+		) !== undefined
+	);
 }
 
 /** "merged" when the linked PR was observed merged; every other delete —

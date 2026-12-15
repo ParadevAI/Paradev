@@ -164,6 +164,7 @@ export function usePersistentWebview({
 	}, [paneId]);
 
 	const reload = useCallback(() => {
+		browserRuntimeRegistry.focus(paneId);
 		browserRuntimeRegistry.reload(paneId);
 	}, [paneId]);
 

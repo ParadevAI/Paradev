@@ -51,6 +51,7 @@ import { createGitEnvResolver, createGitFactory } from "./runtime/git";
 import { applyLegacyHomeMove } from "./runtime/legacy-home-paths";
 import { runProjectBackfill } from "./runtime/project-backfill";
 import { PullRequestRuntimeManager } from "./runtime/pull-requests";
+import { repairWorktreePathCase } from "./runtime/repair-worktree-path-case";
 import { waitForSandboxManagedEnv } from "./runtime/sandbox-managed-env";
 import {
 	launchSandboxAgentOnce,
@@ -476,6 +477,9 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		// whose worktree still exists).
 		await runArchivedWorkspaceReconcile(cleanupContext).catch((err) => {
 			console.warn("[host-service] archived-workspace reconcile failed:", err);
+		});
+		await repairWorktreePathCase({ db, eventBus }).catch((err) => {
+			console.warn("[host-service] worktree path repair failed:", err);
 		});
 		await runProjectPurge();
 		await runAttachmentSweep();

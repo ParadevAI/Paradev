@@ -142,7 +142,12 @@ mock.module("electron", () => ({
 		},
 	),
 	WebContentsView: mock(() => ({
+		setVisible: mock(),
 		webContents: {
+			id: 1,
+			isDestroyed: mock(() => false),
+			setVisualZoomLevelLimits: mock(() => Promise.resolve()),
+			on: mock(),
 			send: mock(),
 			once: mock(),
 			loadURL: mock(() => Promise.resolve()),

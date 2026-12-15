@@ -10,6 +10,7 @@ import {
 import {
 	type CloudShapedWorkspace,
 	deleteLocalWorkspace,
+	findLiveWorkspaceAtPath,
 	getLocalWorkspace,
 	insertLocalWorkspace,
 	toCloudShape,
@@ -23,6 +24,7 @@ import { requireLocalProject } from "./local-project";
 import { requireIndependentWorktree } from "./require-independent-worktree";
 import type { GitClient } from "./types";
 import { normalizeWorktreePath } from "./worktree-list";
+import { resolveWorktreePathCase } from "./worktree-paths";
 
 // Workspaces have no cloud mirror since local-first (#5731); the host's own
 // cloud-compatible row shape is the response type.
@@ -75,7 +77,6 @@ export async function adoptExistingWorktree(
 		git,
 		projectId,
 		branch,
-		worktreePath,
 		workspaceName,
 		baseBranch,
 		existingWorkspaceId,
@@ -84,6 +85,7 @@ export async function adoptExistingWorktree(
 		tags,
 	} = args;
 	const project = requireLocalProject(ctx, projectId);
+	const worktreePath = await resolveWorktreePathCase(args.worktreePath);
 	requireIndependentWorktree(project.repoPath, worktreePath);
 	if (isWorktreeBeingDeleted(worktreePath)) {
 		throw new TRPCError({
@@ -152,46 +154,30 @@ export async function adoptExistingWorktree(
 		};
 	}
 
-	// Already linked at this exact (branch, path) — reuse the row. Adopting
-	// a workspace the user archived is using it again: bring it back rather
-	// than answering with a row nothing lists.
-	const existingByBranch = ctx.db.query.workspaces
-		.findFirst({
-			where: and(
-				eq(workspaces.projectId, projectId),
-				eq(workspaces.type, "worktree"),
-				eq(workspaces.branch, branch),
-				notTombstoned,
-			),
-		})
-		.sync();
-	if (existingByBranch && existingByBranch.worktreePath === worktreePath) {
+	const match = findLiveWorkspaceAtPath(
+		ctx.db,
+		worktreePath,
+		and(eq(workspaces.projectId, projectId), eq(workspaces.type, "worktree")),
+	);
+	const existingByPath = match && getLocalWorkspace(ctx.db, match.id);
+	if (existingByPath?.branch === branch) {
+		const moved =
+			existingByPath.worktreePath === worktreePath
+				? existingByPath
+				: (updateLocalWorkspace(store, existingByPath.id, { worktreePath }) ??
+					existingByPath);
 		await recordBaseBranch(git, branch, baseBranch);
-		const row = isUserArchived(existingByBranch)
-			? (unarchiveLocalWorkspace(
-					store,
-					existingByBranch.id,
-					"workspace-create",
-				) ?? existingByBranch)
-			: existingByBranch;
+		// Adopting a workspace the user archived is using it again.
+		const row = isUserArchived(moved)
+			? (unarchiveLocalWorkspace(store, moved.id, "workspace-create") ?? moved)
+			: moved;
 		return {
 			workspace: toCloudShape(row, ctx.organizationId),
 			alreadyExists: true,
 		};
 	}
 
-	// Same path, different branch — branch was renamed in place. Re-point
-	// the row at the new branch instead of leaving a phantom row.
-	const existingByPath = ctx.db.query.workspaces
-		.findFirst({
-			where: and(
-				eq(workspaces.projectId, projectId),
-				eq(workspaces.type, "worktree"),
-				eq(workspaces.worktreePath, worktreePath),
-				notTombstoned,
-			),
-		})
-		.sync();
+	// Same path, different branch — the branch was renamed in place.
 	if (existingByPath) {
 		if (isUserArchived(existingByPath)) {
 			unarchiveLocalWorkspace(store, existingByPath.id, "workspace-create");
@@ -203,7 +189,10 @@ export async function adoptExistingWorktree(
 			keepWorkspaceId: existingByPath.id,
 			repoPath: project.repoPath,
 		});
-		const updated = updateLocalWorkspace(store, existingByPath.id, { branch });
+		const updated = updateLocalWorkspace(store, existingByPath.id, {
+			branch,
+			worktreePath,
+		});
 		await recordBaseBranch(git, branch, baseBranch);
 		if (updated) {
 			return {
