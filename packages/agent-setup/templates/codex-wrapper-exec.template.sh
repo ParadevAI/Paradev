@@ -175,14 +175,27 @@ for _superset_arg in "$@"; do
     break
   fi
 done
-unset SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS
+unset SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS SUPERSET_CODEX_PROFILE
+_superset_default_mode_questions_setting() {
+  case "${1// /}" in
+    features.default_mode_request_user_input=true) export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=1 ;;
+    features.default_mode_request_user_input=false) export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=0 ;;
+  esac
+}
 _superset_prev_arg=""
 for _superset_arg in "$@"; do
   [ "$_superset_arg" = "--" ] && break
-  case "$_superset_prev_arg $_superset_arg" in
-    "--enable default_mode_request_user_input"|*" --enable=default_mode_request_user_input"|\
-    "-c "*default_mode_request_user_input=true|"--config "*default_mode_request_user_input=true)
-      export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=1 ;;
+  case "$_superset_prev_arg" in
+    -c|--config) _superset_default_mode_questions_setting "$_superset_arg" ;;
+    -p|--profile) export SUPERSET_CODEX_PROFILE="$_superset_arg" ;;
+    --enable) [ "$_superset_arg" = default_mode_request_user_input ] && export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=1 ;;
+    --disable) [ "$_superset_arg" = default_mode_request_user_input ] && export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=0 ;;
+  esac
+  case "$_superset_arg" in
+    --config=*) _superset_default_mode_questions_setting "${_superset_arg#--config=}" ;;
+    --profile=*) export SUPERSET_CODEX_PROFILE="${_superset_arg#--profile=}" ;;
+    --enable=default_mode_request_user_input) export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=1 ;;
+    --disable=default_mode_request_user_input) export SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS=0 ;;
   esac
   _superset_prev_arg="$_superset_arg"
 done

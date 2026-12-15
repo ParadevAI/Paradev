@@ -636,6 +636,7 @@ describe("codex request_user_input", () => {
 				{
 					SUPERSET_AGENT_ID: "codex",
 					CODEX_HOME: path.join(dir, "codex-home"),
+					SUPERSET_CODEX_SYSTEM_CONFIG: path.join(dir, "system-config.toml"),
 					HOME: dir,
 					...env,
 				},
@@ -702,12 +703,46 @@ describe("codex request_user_input", () => {
 		).toBe("dropped");
 	});
 
+	it("ignores a feature setting in a profile that is not selected", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					"[profiles.unused.features]\ndefault_mode_request_user_input = true\n",
+			}),
+		).toBe("dropped");
+	});
+
+	it("reads the feature setting of the selected profile", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					'profile = "work"\n[profiles.work.features]\ndefault_mode_request_user_input = true\n',
+			}),
+		).toBe("forwarded");
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config:
+					"[profiles.work]\nfeatures.default_mode_request_user_input = true\n",
+				env: { SUPERSET_CODEX_PROFILE: "work" },
+			}),
+		).toBe("forwarded");
+	});
+
 	it("forwards a Default-mode question when the wrapper saw the feature enabled", () => {
 		expect(
 			runCodexQuestion(defaultTurn, {
 				env: { SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "1" },
 			}),
 		).toBe("forwarded");
+	});
+
+	it("lets the wrapper's explicit disable win over the config", () => {
+		expect(
+			runCodexQuestion(defaultTurn, {
+				config: "[features]\ndefault_mode_request_user_input = true\n",
+				env: { SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "0" },
+			}),
+		).toBe("dropped");
 	});
 });
 

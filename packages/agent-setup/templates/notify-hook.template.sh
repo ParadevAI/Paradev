@@ -148,22 +148,35 @@ debug_log() {
   printf '%s [notify-hook] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || date)" "$*" >> "${SUPERSET_HOOK_DEBUG_LOG:-/tmp/superset-agent-hooks.log}" 2>/dev/null || true
 }
 
-# Codex (checked on 0.177) fires PreToolUse before it rejects request_user_input
-# outside Plan mode, unless default_mode_request_user_input is on, so that call
-# never asks the user. A Plan turn's turn_context names its mode and a Default
-# turn's omits it; thread_settings_applied holds the mode selected last.
+# Codex 0.177 fires PreToolUse, then rejects request_user_input outside Plan mode
+# unless default_mode_request_user_input is on. Default turns omit turn_context's mode.
 codex_collaboration_mode() {
   grep -F "$1" "$TRANSCRIPT_PATH" 2>/dev/null | tail -n 1 \
     | grep -oE '"collaboration_mode":\{"mode":"[a-z_]+"' | head -n 1 | grep -oE '"[a-z_]+"$' | tr -d '"'
 }
 codex_config_enables_default_mode_questions() {
-  grep -vE '^[[:space:]]*#' "$1" 2>/dev/null \
-    | grep -qE '(^|[[:space:].{,])"?default_mode_request_user_input"?[[:space:]]*=[[:space:]]*true([^[:alnum:]_]|$)'
+  awk -v profile="$SUPERSET_CODEX_PROFILE" '
+    /^[[:space:]]*#/ { next }
+    { line = $0; gsub(/[[:space:]"]/, "", line) }
+    line ~ /^\[/ { table = line; gsub(/^\[+|\]+$/, "", table); next }
+    table == "" && line ~ /^profile=/ { if (profile == "") { profile = line; sub(/^profile=/, "", profile); sub(/#.*/, "", profile) } next }
+    line ~ /(^|[.{,])default_mode_request_user_input=true([,}#]|$)/ {
+      key = line; sub(/default_mode_request_user_input=true.*/, "", key); sub(/=\{.*/, ".", key)
+      found[++n] = (table == "" ? "" : table ".") key
+    }
+    END {
+      for (i = 1; i <= n; i++) if (found[i] == "features." || (profile != "" && found[i] == "profiles." profile ".features.")) exit 0
+      exit 1
+    }
+  ' "$1" 2>/dev/null
 }
 codex_default_mode_questions_enabled() {
-  [ "$SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS" = "1" ] && return 0
+  case "$SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS" in
+    1) return 0 ;;
+    0) return 1 ;;
+  esac
   codex_config_enables_default_mode_questions "${CODEX_HOME:-$HOME/.codex}/config.toml" && return 0
-  codex_config_enables_default_mode_questions /etc/codex/config.toml && return 0
+  codex_config_enables_default_mode_questions "${SUPERSET_CODEX_SYSTEM_CONFIG:-/etc/codex/config.toml}" && return 0
   CODEX_DIR=$(json_field cwd)
   while [ -n "$CODEX_DIR" ]; do
     codex_config_enables_default_mode_questions "$CODEX_DIR/.codex/config.toml" && return 0

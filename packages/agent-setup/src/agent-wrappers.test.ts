@@ -962,48 +962,53 @@ exit 0
 		);
 	});
 
-	it("tells the notify hook only when an option enables Default-mode questions", () => {
+	function runCodexWrapperFor(variable: string, args: string[]): string {
 		const realBinDir = path.join(TEST_ROOT, "real-bin");
 		const realCodex = path.join(realBinDir, "codex");
-		const wrapperPath = path.join(TEST_BIN_DIR, "codex");
-		const envFile = path.join(TEST_ROOT, "codex-default-mode-questions.txt");
-
+		const outFile = path.join(TEST_ROOT, "codex-wrapper-env.txt");
 		mkdirSync(realBinDir, { recursive: true });
 		writeFileSync(
 			realCodex,
 			`#!/bin/bash
-printf '%s' "\${SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS:-unset}" > "${envFile}"
+printf '%s' "\${${variable}:-unset}" > "${outFile}"
 `,
 			{ mode: 0o755 },
 		);
 		chmodSync(realCodex, 0o755);
 		createCodexWrapper();
+		execFileSync(path.join(TEST_BIN_DIR, "codex"), args, {
+			env: {
+				...process.env,
+				PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
+				SUPERSET_WORKSPACE_PATH: "",
+				[variable]: "inherited",
+			},
+		});
+		return readFileSync(outFile, "utf-8");
+	}
 
-		const seenBy = (args: string[]) => {
-			execFileSync(wrapperPath, args, {
-				env: {
-					...process.env,
-					PATH: `${TEST_BIN_DIR}:${realBinDir}:${process.env.PATH || ""}`,
-					SUPERSET_WORKSPACE_PATH: "",
-					SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS: "1",
-				},
-			});
-			return readFileSync(envFile, "utf-8");
-		};
+	it("tells the notify hook the last Default-mode questions option before --", () => {
+		const seen = (args: string[]) =>
+			runCodexWrapperFor("SUPERSET_CODEX_DEFAULT_MODE_QUESTIONS", args);
+		const setting = "features.default_mode_request_user_input";
 
-		expect(seenBy(["--enable", "default_mode_request_user_input"])).toBe("1");
-		expect(
-			seenBy(["-c", "features.default_mode_request_user_input=true"]),
-		).toBe("1");
-		expect(seenBy(["--disable", "default_mode_request_user_input"])).toBe(
+		expect(seen([])).toBe("unset");
+		expect(seen(["--enable", "default_mode_request_user_input"])).toBe("1");
+		expect(seen(["-c", `${setting} = true`])).toBe("1");
+		expect(seen(["--disable=default_mode_request_user_input"])).toBe("0");
+		expect(seen(["-c", `${setting}=true`, "-c", `${setting}=false`])).toBe("0");
+		expect(seen(["--", "--enable", "default_mode_request_user_input"])).toBe(
 			"unset",
 		);
-		expect(
-			seenBy(["-c", "features.default_mode_request_user_input=false"]),
-		).toBe("unset");
-		expect(seenBy(["--", "--enable", "default_mode_request_user_input"])).toBe(
-			"unset",
-		);
+	});
+
+	it("tells the notify hook the selected Codex profile", () => {
+		const seen = (args: string[]) =>
+			runCodexWrapperFor("SUPERSET_CODEX_PROFILE", args);
+
+		expect(seen([])).toBe("unset");
+		expect(seen(["-p", "work"])).toBe("work");
+		expect(seen(["--profile=work"])).toBe("work");
 	});
 
 	it("emits codex Start from the wrapper-owned TUI session log", () => {
