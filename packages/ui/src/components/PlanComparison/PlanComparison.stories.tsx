@@ -36,7 +36,7 @@ function family(
 		overagePerGbHour: cloud ? 0.06 : null,
 		pack: null,
 		environments: cloud?.environments ?? null,
-		largestMachineSize: cloud?.largestMachineSize,
+		largestMachineSize: cloud?.largestMachineSize ?? "large",
 		maxSeats,
 	};
 }

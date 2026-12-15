@@ -264,10 +264,9 @@ export function familyComparisonValues(
 		formatNumber(value, { maximumFractionDigits: 0 }, locale);
 	const gbHoursPerSeat = family.advertisedGbHoursPerSeat;
 	const memberCap = finiteSeatLimit(family.maxSeats);
-	const largest =
-		gbHoursPerSeat && family.largestMachineSize
-			? machineSpec(family.largestMachineSize)
-			: null;
+	const largest = family.largestMachineSize
+		? machineSpec(family.largestMachineSize)
+		: null;
 	return {
 		members:
 			family.maxSeats === null

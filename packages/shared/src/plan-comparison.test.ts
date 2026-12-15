@@ -57,7 +57,7 @@ function rowValues(id: string, catalog: PlanFamily[]) {
 }
 
 describe("comparisonValue", () => {
-	test("the largest machine shows only on plans sold with cloud", () => {
+	test("the largest machine shows on every plan that has one", () => {
 		const catalog = [
 			family("pro", 20, null, null, null, "large"),
 			family("team", 60, 1200, 5, null, "xlarge"),
@@ -65,7 +65,7 @@ describe("comparisonValue", () => {
 		];
 		expect(rowValues("largestMachine", catalog)).toEqual([
 			null,
-			null,
+			"8 vCPU · 16 GB",
 			"16 vCPU · 32 GB",
 			null,
 			expect.objectContaining({ message: "Custom" }),
