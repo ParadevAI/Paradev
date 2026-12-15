@@ -1,6 +1,12 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+	chmodSync,
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -220,6 +226,40 @@ test("refuses a nested repository inside an ignored folder", async () => {
 	writeFileSync(join(worktree, ".gitignore"), "ignored.txt\nvendor/\n");
 	mkdirSync(join(worktree, "vendor", "lib"), { recursive: true });
 	gitIn(join(worktree, "vendor", "lib"), "init", "-q");
+
+	await expect(
+		saveUncommittedChanges({
+			worktreePath: worktree,
+			gitEnv,
+			ref: archivedChangesRef("ws-1"),
+			message: "snapshot",
+		}),
+	).rejects.toThrow(/nested repository/);
+});
+
+test("refuses an ignored folder it cannot read", async () => {
+	writeFileSync(join(worktree, ".gitignore"), "ignored.txt\nlocked/\n");
+	const locked = join(worktree, "locked");
+	mkdirSync(locked);
+	chmodSync(locked, 0o300);
+	try {
+		await expect(
+			saveUncommittedChanges({
+				worktreePath: worktree,
+				gitEnv,
+				ref: archivedChangesRef("ws-1"),
+				message: "snapshot",
+			}),
+		).rejects.toThrow();
+	} finally {
+		chmodSync(locked, 0o700);
+	}
+});
+
+test("refuses a submodule whose folder was removed", async () => {
+	const head = wtGit("rev-parse", "HEAD");
+	wtGit("update-index", "--add", "--cacheinfo", `160000,${head},sub`);
+	writeFileSync(join(worktree, "edit.txt"), "edit\n");
 
 	await expect(
 		saveUncommittedChanges({

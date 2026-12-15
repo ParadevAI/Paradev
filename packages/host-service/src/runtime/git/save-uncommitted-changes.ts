@@ -33,7 +33,12 @@ async function containsGitDir(root: string): Promise<boolean> {
 	const pending = [root];
 	while (pending.length > 0) {
 		const dir = pending.pop() as string;
-		const entries = await readdir(dir, { withFileTypes: true }).catch(() => []);
+		const entries = await readdir(dir, { withFileTypes: true }).catch(
+			(err: NodeJS.ErrnoException) => {
+				if (err.code === "ENOENT") return [];
+				throw err;
+			},
+		);
 		for (const entry of entries) {
 			if (entry.name === ".git") return true;
 			if (entry.isDirectory() && !SKIPPED_IGNORED_DIRS.has(entry.name)) {
@@ -116,6 +121,11 @@ export async function saveUncommittedChanges({
 		);
 		if (!copied && head) await snapshotGit.raw(["read-tree", head]);
 		const indexTree = (await snapshotGit.raw(["write-tree"])).trim();
+		const hasGitlink = async () =>
+			nulList(await snapshotGit.raw(["ls-files", "--stage", "-z"])).some(
+				(entry) => entry.startsWith(`${GITLINK_MODE} `),
+			);
+		if (await hasGitlink()) throw new Error(NESTED_REPO_ERROR);
 
 		const flagged = nulList(await snapshotGit.raw(["ls-files", "-v", "-z"]));
 		const assumedUnchanged = flagged
@@ -149,9 +159,7 @@ export async function saveUncommittedChanges({
 		const staged = nulList(
 			await snapshotGit.raw(["ls-files", "--stage", "-z"]),
 		);
-		if (staged.some((entry) => entry.startsWith(`${GITLINK_MODE} `))) {
-			throw new Error(NESTED_REPO_ERROR);
-		}
+		if (await hasGitlink()) throw new Error(NESTED_REPO_ERROR);
 		const worktreeTree = (await snapshotGit.raw(["write-tree"])).trim();
 
 		if (head) {
