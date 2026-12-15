@@ -56,6 +56,7 @@ export function dedupeLocalAccounts(accounts: UsageAccount[]): UsageAccount[] {
 		const key = JSON.stringify([
 			account.agent,
 			account.credentialKind,
+			!account.localSetupToken &&
 			account.credentialKind === "subscription" &&
 			account.status !== "signed_out"
 				? (account.quotaIdentity ?? account.accountKey)
@@ -88,6 +89,7 @@ function sameAccountLogin(
 	const plan = account.plan?.toLowerCase();
 	const logins = localAccounts.filter(
 		(local) =>
+			!local.localSetupToken &&
 			local.credentialKind === "subscription" &&
 			local.email?.toLowerCase() === email &&
 			(!plan || !local.plan || local.plan.toLowerCase() === plan),

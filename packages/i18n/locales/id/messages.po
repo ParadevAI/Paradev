@@ -4702,6 +4702,9 @@ msgstr "Pilih proyek untuk mencari issue-nya"
 msgid "Choose a project to search its pull requests"
 msgstr "Pilih proyek untuk mencari pull request-nya"
 
+msgid "Choose a provider."
+msgstr "Pilih penyedia."
+
 msgid "Choose a section."
 msgstr "Pilih sebuah bagian."
 
@@ -5215,10 +5218,6 @@ msgstr "Workspace cloud tidak dapat dimulai. Minta pemilik untuk upgrade ke {pla
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace cloud melakukan commit, push, dan membuka pull request atas nama Anda"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Workspace cloud belum menyertakan {0}."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Workspace cloud mengabaikan variabel ini. Agen masuk melalui Pengaturan › Agen sebagai gantinya."
@@ -11159,9 +11158,6 @@ msgstr "Pasang, otorisasi, dan atur cakupan server MCP di semua workspace Anda d
 msgid "Install."
 msgstr "Instal."
 
-msgid "Installation"
-msgstr "Pemasangan"
-
 msgid "Installed"
 msgstr "Terpasang"
 
@@ -12376,6 +12372,9 @@ msgstr "lokal"
 msgid "Local"
 msgstr "Lokal"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Akun lokal hanya berfungsi di host ini. Gunakan Terkelola untuk workspace cloud."
+
 msgid "Local and cloud"
 msgstr "Lokal dan cloud"
 
@@ -13558,6 +13557,9 @@ msgstr "Tidak ada akses ke host ini"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Tidak ada akun. Panggilan masuk ke kunci perusahaan atau Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Tidak ada akun di host ini. Tambahkan akun dan penggunaannya akan muncul di sini."
 
 msgid "No active host"
 msgstr "Tidak ada host aktif"
@@ -17807,6 +17809,9 @@ msgstr "Ganti Semua"
 msgid "Replace custom audio"
 msgstr "Ganti audio kustom"
 
+msgid "Replace the CLI login instead"
+msgstr "Ganti login CLI sebagai gantinya"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Ganti pengaturan peluncuran agen ini dengan konfigurasi bawaan yang berlaku sekarang."
 
@@ -20062,6 +20067,9 @@ msgstr "Masuk ke agen di terminal, lalu lanjutkan."
 msgid "Sign in to view this page"
 msgstr "Masuk untuk melihat halaman ini"
 
+msgid "Sign in with"
+msgstr "Masuk dengan"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Masuk dengan {browserProviderLabel}, lalu kembali ke sini."
 
@@ -20189,6 +20197,9 @@ msgstr "Sedang masuk…"
 
 msgid "Signing out…"
 msgstr "Sedang keluar…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Memasukkan profil baru di host ini. Login Anda yang lain tidak terpengaruh."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Pendaftaran berhasil. Layar sambutan termuat dan konsol bersih."
@@ -20949,6 +20960,9 @@ msgstr "Menghentikan agen di {what}"
 
 msgid "Stops the agent and sends this now"
 msgstr "Menghentikan agen dan mengirim ini sekarang"
+
+msgid "Stored only on this host."
+msgstr "Hanya disimpan di host ini."
 
 msgid "Strikethrough"
 msgstr "Coret"
@@ -21935,6 +21949,9 @@ msgstr "Nama ini ditampilkan di bilah samping."
 msgid "The network connection changed"
 msgstr "Koneksi jaringan berubah"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Akun baru menjadi akun default. Login sebelumnya tetap tersedia."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Workspace open source untuk Claude Code, Codex, dan agen apa pun. Secara lokal atau di cloud."
 
@@ -22814,6 +22831,9 @@ msgstr "Rincian token"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Indikator anggaran token — arahkan kursor ke persentasenya"
+
+msgid "Token storage"
+msgstr "Penyimpanan token"
 
 msgid "Token usage"
 msgstr "Penggunaan token"
@@ -23785,6 +23805,9 @@ msgstr "user@host, ssh://user@host:2222, atau alias dari konfigurasi ssh"
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Menggunakan paket ChatGPT Anda. Anda menyetujui kode singkat."
+
+msgid "Uses your plan's limits."
+msgstr "Menggunakan batas paket Anda."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId tidak cocok dengan proyek workspace"

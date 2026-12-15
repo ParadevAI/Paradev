@@ -103,7 +103,12 @@ export function AgentPicker({
 					<>
 						<DropdownMenuSeparator />
 						<DropdownMenuItem
-							onSelect={() => navigate({ to: "/settings/agents" })}
+							onSelect={() =>
+								navigate({
+									to: "/settings/terminal",
+									search: { configureAgents: true },
+								})
+							}
 						>
 							<LuSettings className="size-4 shrink-0" />
 							<span className="flex-1">

@@ -41,6 +41,10 @@ import {
 	leaderboardPayloadRunOptions,
 	leaderboardPayloadTaskInput,
 } from "./leaderboard-payload";
+import {
+	createLocalClaudeProfile,
+	localClaudeTokenInput,
+} from "./local-claude-token";
 import { fetchOpencodeAccounts } from "./opencode-quota";
 import { removeClaudeProfile, removeCodexHome } from "./profile-remove";
 import {
@@ -127,6 +131,17 @@ export const leaderboardPayloadInput = z.object({
 });
 
 export const usageRouter = router({
+	addLocalClaudeToken: protectedProcedure
+		.input(localClaudeTokenInput)
+		.mutation(async ({ ctx, input }) => {
+			const dir = await createLocalClaudeProfile(input, provisionClaudeAccount);
+			cachedQuota = null;
+			if (input.makeDefault) {
+				setDefaultAccountSelection(ctx.db, "claude", dir);
+				await makeLocalDefault("claude", ctx.organizationId);
+			}
+			return { success: true as const };
+		}),
 	sessionAccount: queryProcedure
 		.input(
 			z.object({

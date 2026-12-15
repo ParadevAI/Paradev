@@ -1,0 +1,44 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { basename, join } from "node:path";
+import { z } from "zod";
+
+const PREFIX = ".claude-paradev-";
+const TOKEN_FILE = ".paradev-setup-token";
+const LABEL_FILE = ".paradev-label";
+
+export const localClaudeTokenInput = z.object({
+	token: z
+		.string()
+		.max(4096)
+		.regex(/^sk-ant-oat01-[a-zA-Z0-9_-]{40,}$/),
+	label: z.string().trim().min(1).max(100),
+	makeDefault: z.boolean(),
+});
+
+export async function createLocalClaudeProfile(
+	{ token, label }: z.infer<typeof localClaudeTokenInput>,
+	provision: (dir: string) => Promise<void>,
+	home = homedir(),
+) {
+	const dir = await mkdtemp(join(home, PREFIX));
+	try {
+		await provision(dir);
+		await writeFile(join(dir, LABEL_FILE), label, { mode: 0o600, flag: "wx" });
+		await writeFile(join(dir, TOKEN_FILE), token, { mode: 0o600, flag: "wx" });
+		return dir;
+	} catch (error) {
+		await rm(dir, { recursive: true, force: true });
+		throw error;
+	}
+}
+
+export async function localClaudeLabel(dir: string) {
+	if (!basename(dir).startsWith(PREFIX)) return null;
+	return readFile(join(dir, LABEL_FILE), "utf8").catch(() => null);
+}
+
+export async function localClaudeToken(dir: string) {
+	if (!basename(dir).startsWith(PREFIX)) return null;
+	return readFile(join(dir, TOKEN_FILE), "utf8").catch(() => null);
+}

@@ -4702,6 +4702,9 @@ msgstr "Wähle ein Projekt, um seine Issues zu durchsuchen"
 msgid "Choose a project to search its pull requests"
 msgstr "Wähle ein Projekt, um seine Pull Requests zu durchsuchen"
 
+msgid "Choose a provider."
+msgstr "Wähle einen Anbieter."
+
 msgid "Choose a section."
 msgstr "Wähle einen Bereich."
 
@@ -5215,10 +5218,6 @@ msgstr "Cloud-Arbeitsbereiche können nicht starten. Bitten Sie einen Inhaber, a
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloud-Arbeitsbereiche committen, pushen und öffnen Pull Requests als du"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Cloud-Arbeitsbereiche enthalten {0} noch nicht."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Cloud-Workspaces ignorieren diese Variable. Agenten melden sich stattdessen unter Einstellungen › Agenten an."
@@ -11159,9 +11158,6 @@ msgstr "MCP-Server an einem Ort installieren, autorisieren und über alle Arbeit
 msgid "Install."
 msgstr "Installieren."
 
-msgid "Installation"
-msgstr "Installation"
-
 msgid "Installed"
 msgstr "Installiert"
 
@@ -12376,6 +12372,9 @@ msgstr "lokal"
 msgid "Local"
 msgstr "Lokal"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Lokale Konten funktionieren nur auf diesem Host. Verwende „Verwaltet“ für Cloud-Arbeitsbereiche."
+
 msgid "Local and cloud"
 msgstr "Lokal und Cloud"
 
@@ -13558,6 +13557,9 @@ msgstr "Kein Zugriff auf diesen Host"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Kein Konto. Aufrufe gehen an Firmenschlüssel oder Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Keine Konten auf diesem Host. Füge eines hinzu, dann erscheint die Nutzung hier."
 
 msgid "No active host"
 msgstr "Kein aktiver Host"
@@ -17807,6 +17809,9 @@ msgstr "Alle ersetzen"
 msgid "Replace custom audio"
 msgstr "Eigenes Audio ersetzen"
 
+msgid "Replace the CLI login instead"
+msgstr "Stattdessen die CLI-Anmeldung ersetzen"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Ersetze die Starteinstellungen dieses Agenten durch die aktuell mitgelieferte Konfiguration."
 
@@ -20062,6 +20067,9 @@ msgstr "Melde dich in einem Terminal beim Agenten an und mach dann weiter."
 msgid "Sign in to view this page"
 msgstr "Melde dich an, um diese Seite zu sehen"
 
+msgid "Sign in with"
+msgstr "Anmelden mit"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Melde dich mit {browserProviderLabel} an und kehre dann hierher zurück."
 
@@ -20189,6 +20197,9 @@ msgstr "Anmeldung läuft…"
 
 msgid "Signing out…"
 msgstr "Abmelden…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Meldet ein neues Profil auf diesem Host an. Deine anderen Anmeldungen bleiben unverändert."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Die Registrierung funktioniert. Der Willkommensbildschirm lädt und die Konsole ist sauber."
@@ -20949,6 +20960,9 @@ msgstr "Agent in {what} wird gestoppt"
 
 msgid "Stops the agent and sends this now"
 msgstr "Stoppt den Agenten und sendet dies sofort"
+
+msgid "Stored only on this host."
+msgstr "Nur auf diesem Host gespeichert."
 
 msgid "Strikethrough"
 msgstr "Durchgestrichen"
@@ -21935,6 +21949,9 @@ msgstr "Der Name wird in der Seitenleiste angezeigt."
 msgid "The network connection changed"
 msgstr "Die Netzwerkverbindung hat sich geändert"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Das neue Konto wird zum Standard. Deine bisherige Anmeldung bleibt verfügbar."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Der Open-Source-Arbeitsbereich für Claude Code, Codex und jeden Agenten. Lokal oder in der Cloud."
 
@@ -22814,6 +22831,9 @@ msgstr "Token-Aufschlüsselung"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Anzeige des Token-Budgets — fahre über den Prozentwert"
+
+msgid "Token storage"
+msgstr "Token-Speicherort"
 
 msgid "Token usage"
 msgstr "Token-Nutzung"
@@ -23785,6 +23805,9 @@ msgstr "user@host, ssh://user@host:2222 oder ein Alias aus der ssh-Konfiguration
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Nutzt deinen ChatGPT-Tarif. Du bestätigst einen kurzen Code."
+
+msgid "Uses your plan's limits."
+msgstr "Nutzt die Limits deines Tarifs."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId passt nicht zum Projekt des Arbeitsbereichs"

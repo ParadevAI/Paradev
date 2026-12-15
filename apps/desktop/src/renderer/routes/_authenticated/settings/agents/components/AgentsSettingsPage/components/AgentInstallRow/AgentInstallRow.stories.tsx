@@ -6,7 +6,7 @@ import { StoryElectronTrpcProvider } from "renderer/lib/storybook/StoryElectronT
 import type { UsageLogins } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useHostUsageLogins";
 import type { RouterSignIn } from "renderer/routes/_authenticated/components/CodingAgentSetup/utils/agentSignInState";
 import { LocalHostServiceContext } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, within } from "storybook/test";
 import { AgentInstallRow } from "./AgentInstallRow";
 
 const HOST_URL = "http://127.0.0.1:51741";
@@ -157,6 +157,7 @@ export const InstalledByParadev: Story = {
 
 export const SignedInWithLapsedToken: Story = {};
 
+/** Installed by the user and signed in: nothing to do, so the row is hidden. */
 export const SignedInThroughParadev: Story = {
 	parameters: {
 		host: {
@@ -166,13 +167,7 @@ export const SignedInThroughParadev: Story = {
 		},
 	},
 	play: async ({ canvasElement }) => {
-		const canvas = within(canvasElement);
-		await waitFor(() =>
-			expect(canvasElement).toHaveTextContent(
-				"signed in through Paradev as Claude Code",
-			),
-		);
-		await expect(canvas.queryByRole("button", { name: "Sign in" })).toBeNull();
+		await expect(canvasElement).not.toHaveTextContent("Installed");
 	},
 };
 

@@ -35,6 +35,12 @@ export function AgentInstallRow({ agent }: AgentInstallRowProps) {
 	);
 	const ownedByApp = data?.source === "paradev";
 
+	const needsAction =
+		step !== null ||
+		(data !== undefined && (!installed || ownedByApp)) ||
+		signedIn === false;
+	if (!needsAction) return null;
+
 	const version = data?.version;
 	const parts: string[] = [];
 	if (!installed) {

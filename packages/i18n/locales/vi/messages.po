@@ -4702,6 +4702,9 @@ msgstr "Chọn một dự án để tìm issue của dự án đó"
 msgid "Choose a project to search its pull requests"
 msgstr "Chọn một dự án để tìm pull request của dự án đó"
 
+msgid "Choose a provider."
+msgstr "Chọn một nhà cung cấp."
+
 msgid "Choose a section."
 msgstr "Chọn một mục."
 
@@ -5215,10 +5218,6 @@ msgstr "Không gian làm việc đám mây không thể khởi động. Hãy nh�
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Workspace đám mây commit, push và mở pull request với tư cách là bạn"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Không gian làm việc đám mây chưa có {0}."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Workspace đám mây bỏ qua biến này. Thay vào đó, các agent đăng nhập trong Cài đặt › Agent."
@@ -11159,9 +11158,6 @@ msgstr "Cài đặt, ủy quyền và giới hạn phạm vi server MCP trên m�
 msgid "Install."
 msgstr "Cài đặt."
 
-msgid "Installation"
-msgstr "Cài đặt"
-
 msgid "Installed"
 msgstr "Đã cài đặt"
 
@@ -12376,6 +12372,9 @@ msgstr "cục bộ"
 msgid "Local"
 msgstr "Cục bộ"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Tài khoản cục bộ chỉ hoạt động trên máy chủ này. Hãy dùng Được quản lý cho không gian làm việc đám mây."
+
 msgid "Local and cloud"
 msgstr "Cục bộ và cloud"
 
@@ -13558,6 +13557,9 @@ msgstr "Không có quyền truy cập host này"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Không có tài khoản. Lượt gọi dùng khóa công ty hoặc Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Không có tài khoản nào trên máy chủ này. Thêm một tài khoản và mức sử dụng sẽ hiển thị ở đây."
 
 msgid "No active host"
 msgstr "Không có host hoạt động"
@@ -17807,6 +17809,9 @@ msgstr "Thay thế tất cả"
 msgid "Replace custom audio"
 msgstr "Thay âm thanh riêng"
 
+msgid "Replace the CLI login instead"
+msgstr "Thay thế thông tin đăng nhập CLI"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Thay cài đặt khởi chạy của agent này bằng cấu hình đi kèm hiện tại."
 
@@ -20062,6 +20067,9 @@ msgstr "Hãy đăng nhập vào agent trong terminal rồi tiếp tục."
 msgid "Sign in to view this page"
 msgstr "Đăng nhập để xem trang này"
 
+msgid "Sign in with"
+msgstr "Đăng nhập bằng"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Đăng nhập bằng {browserProviderLabel}, rồi quay lại đây."
 
@@ -20189,6 +20197,9 @@ msgstr "Đang đăng nhập…"
 
 msgid "Signing out…"
 msgstr "Đang đăng xuất…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Đăng nhập một hồ sơ mới trên máy chủ này. Các đăng nhập khác của bạn không bị ảnh hưởng."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Đăng ký hoạt động tốt. Màn hình chào mừng tải xong và console không có lỗi."
@@ -20949,6 +20960,9 @@ msgstr "Đang dừng tác nhân trong {what}"
 
 msgid "Stops the agent and sends this now"
 msgstr "Dừng agent và gửi tin nhắn này ngay"
+
+msgid "Stored only on this host."
+msgstr "Chỉ lưu trên máy chủ này."
 
 msgid "Strikethrough"
 msgstr "Gạch ngang"
@@ -21935,6 +21949,9 @@ msgstr "Tên này hiển thị trên thanh bên."
 msgid "The network connection changed"
 msgstr "Kết nối mạng đã thay đổi"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Tài khoản mới sẽ trở thành mặc định. Bạn vẫn có thể dùng thông tin đăng nhập trước đó."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Workspace mã nguồn mở cho Claude Code, Codex và mọi agent. Trên máy của bạn hoặc trên đám mây."
 
@@ -22814,6 +22831,9 @@ msgstr "Phân tích token"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Chỉ báo hạn mức token — di chuột lên phần trăm"
+
+msgid "Token storage"
+msgstr "Nơi lưu mã thông báo"
 
 msgid "Token usage"
 msgstr "Mức dùng token"
@@ -23785,6 +23805,9 @@ msgstr "user@host, ssh://user@host:2222 hoặc một bí danh trong cấu hình 
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Dùng gói ChatGPT của bạn. Bạn chỉ cần phê duyệt một mã ngắn."
+
+msgid "Uses your plan's limits."
+msgstr "Sử dụng giới hạn của gói của bạn."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId không khớp với dự án của workspace"

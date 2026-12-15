@@ -36,7 +36,7 @@ import { AgentIcon } from "renderer/components/AgentIcon";
 import {
 	SettingsListSidebar,
 	settingsListItemClass,
-} from "../../../../../components/SettingsListSidebar";
+} from "renderer/routes/_authenticated/settings/components/SettingsListSidebar";
 
 interface AgentsSettingsSidebarProps {
 	configs: HostAgentConfig[];

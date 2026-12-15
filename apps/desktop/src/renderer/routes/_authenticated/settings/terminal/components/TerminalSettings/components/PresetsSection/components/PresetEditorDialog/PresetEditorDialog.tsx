@@ -1,6 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import type { HostAgentConfig } from "@superset/host-service/settings";
-import { errorMessage } from "@superset/i18n/errors";
 import type { ExecutionMode, TerminalPreset } from "@superset/local-db";
 import { Alert, AlertDescription } from "@superset/ui/alert";
 import { Button } from "@superset/ui/button";
@@ -21,25 +20,15 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@superset/ui/select";
-import { toast } from "@superset/ui/sonner";
 import { Switch } from "@superset/ui/switch";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { ExternalLink, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { HiExclamationTriangle, HiOutlineFolderOpen } from "react-icons/hi2";
-import { V2_AGENT_CONFIGS_QUERY_KEY } from "renderer/hooks/useAgentConfigs";
 import {
 	findLinkedAgent,
-	getAgentCommandText,
-	isAgentCommandPatchChanged,
-	parseAgentCommandText,
 	resolvePresetLaunchCommands,
 } from "renderer/lib/agent-launch-command";
 import { electronTrpc } from "renderer/lib/electron-trpc";
-import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
-import { getHostServiceUnavailableMessage } from "renderer/lib/host-service-unavailable";
-import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import type { PresetColumnKey } from "renderer/routes/_authenticated/settings/presets/types";
 import { isAbsoluteFilesystemPath } from "shared/absolute-paths";
 import { CommandsEditor } from "../../../PresetRow/components/CommandsEditor";
@@ -54,20 +43,9 @@ interface PresetWithAgent extends TerminalPreset {
 interface PresetEditorDialogProps {
 	preset: TerminalPreset | null;
 	projects: PresetProjectOption[];
-	/**
-	 * Host-service agent configs. When provided and `preset.agentId` matches
-	 * a config id, the dialog renders the linked-agent branch (read-only
-	 * command + Open in Agents settings link). Older rows may store presetId,
-	 * so the resolver keeps a presetId fallback. v1 callers omit this — no v1
-	 * row has agentId, so the linked branch stays dormant.
-	 */
+
 	agents?: HostAgentConfig[];
-	/**
-	 * Called after a linked-agent command save succeeds so the owner can keep
-	 * the preset rows' `commands` snapshot (the launch fallback when the agent
-	 * config isn't loaded) in sync with the edited command.
-	 */
-	onLinkedAgentSaved?: (updated: HostAgentConfig) => void;
+	onEditAgent: (id: string) => void;
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
 	onDeletePreset: () => void;
@@ -174,7 +152,7 @@ export function PresetEditorDialog({
 	preset,
 	projects,
 	agents,
-	onLinkedAgentSaved,
+	onEditAgent,
 	open,
 	onOpenChange,
 	onDeletePreset,
@@ -206,74 +184,7 @@ export function PresetEditorDialog({
 				: [],
 		[preset, agents],
 	);
-	const hostService = useLocalHostService();
-	const { activeHostUrl } = hostService;
-	const queryClient = useQueryClient();
-	const queryFamily = { queryKey: V2_AGENT_CONFIGS_QUERY_KEY };
-	const [linkedCommandText, setLinkedCommandText] = useState(() =>
-		linkedAgent ? getAgentCommandText(linkedAgent) : "",
-	);
 	const selectDirectory = electronTrpc.window.selectDirectory.useMutation();
-
-	useEffect(() => {
-		if (linkedAgent) setLinkedCommandText(getAgentCommandText(linkedAgent));
-	}, [linkedAgent]);
-
-	const updateLinkedAgentMutation = useMutation({
-		mutationFn: ({
-			id,
-			patch,
-		}: {
-			id: string;
-			patch: ReturnType<typeof parseAgentCommandText>;
-		}) => {
-			if (!activeHostUrl) {
-				throw new Error(
-					getHostServiceUnavailableMessage(hostService, {
-						action: "saveAgentCommand",
-					}),
-				);
-			}
-			return getHostServiceClientByUrl(
-				activeHostUrl,
-			).settings.agentConfigs.update.mutate({ id, patch });
-		},
-		onSuccess: (updated) => {
-			queryClient.setQueriesData<HostAgentConfig[]>(queryFamily, (current) =>
-				current?.map((config) =>
-					config.id === updated.id ? { ...config, ...updated } : config,
-				),
-			);
-			void queryClient.invalidateQueries(queryFamily);
-			onLinkedAgentSaved?.(updated);
-		},
-		onError: (err) =>
-			toast.error(
-				errorMessage(
-					err,
-					t({
-						message: "Failed to save",
-					}),
-				),
-			),
-	});
-
-	const handleLinkedCommandBlur = () => {
-		if (!linkedAgent) return;
-		const patch = parseAgentCommandText(linkedCommandText);
-		if (patch.command.length === 0) {
-			toast.error(
-				t({
-					message: "Command cannot be empty",
-				}),
-			);
-			setLinkedCommandText(getAgentCommandText(linkedAgent));
-			return;
-		}
-		if (!isAgentCommandPatchChanged(linkedAgent, patch)) return;
-		updateLinkedAgentMutation.mutate({ id: linkedAgent.id, patch });
-	};
-
 	const trimmedCwd = preset?.cwd.trim() ?? "";
 	const isAbsolutePath = isAbsoluteFilesystemPath(trimmedCwd);
 	const browseDefaultPath = isAbsolutePath ? trimmedCwd : undefined;
@@ -392,20 +303,12 @@ export function PresetEditorDialog({
 							{linkedAgentId ? (
 								<div className="py-2.5 space-y-2">
 									<div className="flex items-center justify-between gap-3">
-										<Label
-											htmlFor={
-												linkedAgent
-													? `linked-command-${linkedAgent.id}`
-													: undefined
-											}
-											className="text-sm font-medium"
-										>
+										<span className="text-sm font-medium">
 											<Trans>Command</Trans>
-										</Label>
-										<Link
-											to="/settings/agents/$agentId"
-											params={{ agentId: linkedAgentId }}
-											onClick={() => onOpenChange(false)}
+										</span>
+										<button
+											type="button"
+											onClick={() => onEditAgent(linkedAgentId)}
 											className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
 										>
 											<Trans>
@@ -416,35 +319,23 @@ export function PresetEditorDialog({
 													})}
 											</Trans>
 											<ExternalLink className="size-3" />
-										</Link>
+										</button>
 									</div>
-									{linkedAgent ? (
-										<Input
-											id={`linked-command-${linkedAgent.id}`}
-											className="font-mono text-xs"
-											value={linkedCommandText}
-											onChange={(e) => setLinkedCommandText(e.target.value)}
-											onBlur={handleLinkedCommandBlur}
-											disabled={updateLinkedAgentMutation.isPending}
-											placeholder="claude --dangerously-skip-permissions"
-										/>
-									) : (
-										<div className="min-w-0 rounded-md border border-border bg-muted/30 px-3 py-2 font-mono text-xs">
-											{liveCommands.length > 0 ? (
-												liveCommands.map((command, index) => (
-													<div
-														// biome-ignore lint/suspicious/noArrayIndexKey: stable order, duplicates allowed
-														key={index}
-														className="break-all whitespace-pre-wrap text-foreground"
-													>
-														{command || "—"}
-													</div>
-												))
-											) : (
-												<div className="text-foreground">—</div>
-											)}
-										</div>
-									)}
+									<div className="min-w-0 rounded-md border border-border bg-muted/30 px-3 py-2 font-mono text-xs">
+										{liveCommands.length > 0 ? (
+											liveCommands.map((command, index) => (
+												<div
+													// biome-ignore lint/suspicious/noArrayIndexKey: stable order, duplicates allowed
+													key={index}
+													className="break-all whitespace-pre-wrap text-foreground"
+												>
+													{command || "—"}
+												</div>
+											))
+										) : (
+											<div className="text-foreground">—</div>
+										)}
+									</div>
 									{!linkedAgent && (
 										<p className="text-xs text-muted-foreground">
 											<Trans>

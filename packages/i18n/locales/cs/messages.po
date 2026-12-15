@@ -4702,6 +4702,9 @@ msgstr "Vyberte projekt pro hledání v jeho issues"
 msgid "Choose a project to search its pull requests"
 msgstr "Vyberte projekt pro hledání v jeho pull requestech"
 
+msgid "Choose a provider."
+msgstr "Vyberte poskytovatele."
+
 msgid "Choose a section."
 msgstr "Vyberte sekci."
 
@@ -5215,10 +5218,6 @@ msgstr "Cloudové pracovní prostory nelze spustit. Požádejte vlastníka o př
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloudové pracovní prostory commitují, pushují a otevírají pull requesty vaším jménem"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Cloudové pracovní prostory zatím neobsahují {0}."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Cloudové pracovní prostory tuto proměnnou ignorují. Agenti se místo toho přihlašují v Nastavení › Agenti."
@@ -11159,9 +11158,6 @@ msgstr "Instalujte, autorizujte a omezujte MCP servery napříč všemi pracovn�
 msgid "Install."
 msgstr "Nainstalujte."
 
-msgid "Installation"
-msgstr "Instalace"
-
 msgid "Installed"
 msgstr "Nainstalováno"
 
@@ -12376,6 +12372,9 @@ msgstr "místní"
 msgid "Local"
 msgstr "Lokální"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Místní účty fungují jen na tomto hostiteli. Pro cloudové pracovní prostory použijte možnost Spravováno."
+
 msgid "Local and cloud"
 msgstr "Lokálně i v cloudu"
 
@@ -13558,6 +13557,9 @@ msgstr "K tomuto hostu nemáte přístup"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Žádný účet. Volání jdou na firemní klíče nebo na Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Na tomto hostiteli nejsou žádné účty. Přidejte účet a zobrazí se zde jeho využití."
 
 msgid "No active host"
 msgstr "Žádný aktivní host"
@@ -17807,6 +17809,9 @@ msgstr "Nahradit vše"
 msgid "Replace custom audio"
 msgstr "Nahradit vlastní zvuk"
 
+msgid "Replace the CLI login instead"
+msgstr "Místo toho nahradit přihlášení v CLI"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Nahradit nastavení spouštění tohoto agenta aktuální dodávanou konfigurací."
 
@@ -20062,6 +20067,9 @@ msgstr "Přihlaste se k agentovi v terminálu a pak pokračujte."
 msgid "Sign in to view this page"
 msgstr "Přihlaste se, abyste zobrazili tuto stránku"
 
+msgid "Sign in with"
+msgstr "Přihlásit se pomocí"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Přihlaste se přes {browserProviderLabel} a pak se sem vraťte."
 
@@ -20189,6 +20197,9 @@ msgstr "Přihlašování…"
 
 msgid "Signing out…"
 msgstr "Odhlašování…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Přihlásí nový profil na tomto hostiteli. Vaše ostatní přihlášení zůstanou beze změny."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Registrace funguje. Uvítací obrazovka se načte a konzole je čistá."
@@ -20949,6 +20960,9 @@ msgstr "Zastavuje se agent v {what}"
 
 msgid "Stops the agent and sends this now"
 msgstr "Zastaví agenta a odešle toto hned"
+
+msgid "Stored only on this host."
+msgstr "Uloženo pouze na tomto hostiteli."
 
 msgid "Strikethrough"
 msgstr "Přeškrtnuté"
@@ -21935,6 +21949,9 @@ msgstr "Název se zobrazuje v postranním panelu."
 msgid "The network connection changed"
 msgstr "Síťové připojení se změnilo"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Nový účet bude výchozí. Předchozí přihlášení zůstane dostupné."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Open-source pracovní prostor pro Claude Code, Codex a jakéhokoli agenta. Lokálně nebo v cloudu."
 
@@ -22814,6 +22831,9 @@ msgstr "Rozpad tokenů"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Ukazatel rozpočtu tokenů — najeďte myší na procenta"
+
+msgid "Token storage"
+msgstr "Úložiště tokenu"
 
 msgid "Token usage"
 msgstr "Využití tokenů"
@@ -23785,6 +23805,9 @@ msgstr "uživatel@host, ssh://uživatel@host:2222 nebo alias z konfigurace ssh"
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Použije váš tarif ChatGPT. Schválíte krátký kód."
+
+msgid "Uses your plan's limits."
+msgstr "Využívá limity vašeho tarifu."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId neodpovídá projektu pracovního prostoru"

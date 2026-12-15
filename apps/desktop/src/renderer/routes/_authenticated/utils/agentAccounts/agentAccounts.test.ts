@@ -100,6 +100,20 @@ describe("listAgentAccounts", () => {
 		...over,
 	});
 
+	test("a host-only setup token stays selectable alongside a matching managed account", () => {
+		const profile = login({ localSetupToken: true, isDefault: true });
+		const rows = mergeRouterAccounts(
+			"claude",
+			[router({ email: profile.email, isDefault: true })],
+			[profile],
+			true,
+		);
+		expect(rows.map((row) => [routerAccountId(row), row.isDefault])).toEqual([
+			["a", false],
+			[null, true],
+		]);
+	});
+
 	test("an account in both lists is one router row with the local login's reading", () => {
 		const rows = mergeRouterAccounts(
 			"claude",

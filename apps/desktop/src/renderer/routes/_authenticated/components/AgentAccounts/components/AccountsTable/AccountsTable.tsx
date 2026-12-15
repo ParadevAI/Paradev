@@ -33,19 +33,19 @@ export function AccountsTable({
 	actionsFor,
 	showLocalTag = false,
 }: {
-	agent: QuotaAgent;
+	/** Omit for a list that mixes agents. */
+	agent?: QuotaAgent;
 	accounts: AgentAccount[];
 	isPending?: boolean;
 	addOptions?: { label: string; onSelect: () => void }[];
 	addDisabled?: boolean;
 	hideEmails?: boolean;
 	focusedAccountKey?: string;
-	actionsFor?: (account: AgentAccount) => AccountRowActions;
+	actionsFor?: (account: AgentAccount) => AccountRowActions | undefined;
 	showLocalTag?: boolean;
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
-	const icon = getPresetIcon(agent, isDark);
 	const focusRef = useRef<HTMLDivElement>(null);
 	const focusedOnce = useRef<string | null>(null);
 	const [expanded, setExpanded] = useState<ReadonlySet<string>>(
@@ -61,7 +61,7 @@ export function AccountsTable({
 	)
 		? "10rem"
 		: "3.5rem";
-	const gridTemplate = `minmax(8rem,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem ${actionsWidth}`;
+	const gridTemplate = `minmax(13rem,1fr) repeat(${Math.max(columns.length, 1)}, 5.5rem) 4.5rem ${actionsWidth}`;
 
 	useEffect(() => {
 		if (!focusedAccountKey || focusedOnce.current === focusedAccountKey) return;
@@ -121,10 +121,16 @@ export function AccountsTable({
 				</div>
 			) : accounts.length === 0 ? (
 				<div className="px-3 py-2.5 text-[11px] text-muted-foreground">
-					<Trans>
-						No {QUOTA_AGENT_LABELS[agent]} logins on this host. Sign in and
-						usage appears here.
-					</Trans>
+					{agent ? (
+						<Trans>
+							No {QUOTA_AGENT_LABELS[agent]} logins on this host. Sign in and
+							usage appears here.
+						</Trans>
+					) : (
+						<Trans>
+							No accounts on this host. Add one and usage appears here.
+						</Trans>
+					)}
 				</div>
 			) : (
 				<>
@@ -157,7 +163,7 @@ export function AccountsTable({
 								account={account}
 								columns={columns}
 								gridTemplate={gridTemplate}
-								icon={icon}
+								icon={getPresetIcon(account.agent, isDark)}
 								expanded={expanded.has(account.accountKey)}
 								onToggle={() => toggle(account.accountKey)}
 								hideEmails={hideEmails}

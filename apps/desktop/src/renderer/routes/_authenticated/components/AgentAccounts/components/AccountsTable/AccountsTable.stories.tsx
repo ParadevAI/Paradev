@@ -251,6 +251,44 @@ export const RouterAccounts: Story = {
 		await expect(canvas.queryByText("…QAAA")).toBeNull();
 		await expect(canvas.getByText("personal")).toBeVisible();
 		await expect(canvas.getAllByText("Local")).toHaveLength(1);
+		await expect(canvas.getAllByText("Managed")).toHaveLength(2);
 		await expect(canvas.queryByText("101%")).toBeNull();
+	},
+};
+
+const codexAccount: UsageAccount = {
+	...personalAccount,
+	agent: "codex",
+	accountKey: "codex-personal",
+	sourceLabel: "~/.codex",
+	plan: "plus",
+	windows: [
+		{ id: "five_hour", label: "5 hours", usedPercent: 12, resetsAt: null },
+		{ id: "seven_day", label: "Weekly", usedPercent: 40, resetsAt: null },
+	],
+};
+
+/** The Agents settings list: one table across providers, with each row's own agent icon. */
+export const MixedAgents: Story = {
+	args: {
+		agent: undefined,
+		accounts: [personalAccount, codexAccount],
+		showLocalTag: true,
+	},
+	play: async ({ canvasElement }) => {
+		const canvas = within(canvasElement);
+		await expect(canvas.getByText("2 accounts")).toBeVisible();
+		await expect(canvas.getByText("plus · ~/.codex")).toBeVisible();
+	},
+};
+
+export const MixedAgentsEmpty: Story = {
+	args: { agent: undefined, accounts: [] },
+	play: async ({ canvasElement }) => {
+		await expect(
+			within(canvasElement).getByText(
+				"No accounts on this host. Add one and usage appears here.",
+			),
+		).toBeVisible();
 	},
 };

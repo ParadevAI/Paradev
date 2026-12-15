@@ -4702,6 +4702,9 @@ msgstr "Kies een project om in de issues ervan te zoeken"
 msgid "Choose a project to search its pull requests"
 msgstr "Kies een project om in de pull requests ervan te zoeken"
 
+msgid "Choose a provider."
+msgstr "Kies een provider."
+
 msgid "Choose a section."
 msgstr "Kies een onderdeel."
 
@@ -5215,10 +5218,6 @@ msgstr "Cloudwerkruimtes kunnen niet starten. Vraag een eigenaar om naar {planNa
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloudwerkruimtes committen, pushen en openen pull requests als jou"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Cloudwerkruimtes bevatten {0} nog niet."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Cloudworkspaces negeren deze variabele. Agents melden zich in plaats daarvan aan via Instellingen › Agents."
@@ -11159,9 +11158,6 @@ msgstr "Installeer, autoriseer en begrens MCP-servers voor al je werkruimtes van
 msgid "Install."
 msgstr "Installeer."
 
-msgid "Installation"
-msgstr "Installatie"
-
 msgid "Installed"
 msgstr "Geïnstalleerd"
 
@@ -12376,6 +12372,9 @@ msgstr "lokaal"
 msgid "Local"
 msgstr "Lokaal"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Lokale accounts werken alleen op deze host. Gebruik Beheerd voor cloudwerkruimtes."
+
 msgid "Local and cloud"
 msgstr "Lokaal en cloud"
 
@@ -13558,6 +13557,9 @@ msgstr "Geen toegang tot deze host"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Geen account. Aanroepen gaan naar bedrijfssleutels of Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Geen accounts op deze host. Voeg er een toe en het gebruik verschijnt hier."
 
 msgid "No active host"
 msgstr "Geen actieve host"
@@ -17807,6 +17809,9 @@ msgstr "Alles vervangen"
 msgid "Replace custom audio"
 msgstr "Eigen audio vervangen"
 
+msgid "Replace the CLI login instead"
+msgstr "Vervang in plaats daarvan de CLI-aanmelding"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Vervang de startinstellingen van deze agent door de meegeleverde configuratie."
 
@@ -20062,6 +20067,9 @@ msgstr "Log in een terminal in bij de agent en ga dan verder."
 msgid "Sign in to view this page"
 msgstr "Log in om deze pagina te bekijken"
 
+msgid "Sign in with"
+msgstr "Inloggen met"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Log in met {browserProviderLabel} en kom dan hier terug."
 
@@ -20189,6 +20197,9 @@ msgstr "Inloggen…"
 
 msgid "Signing out…"
 msgstr "Afmelden…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Logt een nieuw profiel in op deze host. Je andere logins blijven ongewijzigd."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Aanmelden werkt. Het welkomstscherm laadt en de console is schoon."
@@ -20949,6 +20960,9 @@ msgstr "Agent in {what} wordt gestopt"
 
 msgid "Stops the agent and sends this now"
 msgstr "Stopt de agent en verzendt dit nu"
+
+msgid "Stored only on this host."
+msgstr "Alleen op deze host opgeslagen."
 
 msgid "Strikethrough"
 msgstr "Doorhalen"
@@ -21935,6 +21949,9 @@ msgstr "De naam staat in de zijbalk."
 msgid "The network connection changed"
 msgstr "De netwerkverbinding is gewijzigd"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Het nieuwe account wordt het standaardaccount. Je vorige aanmelding blijft beschikbaar."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "De open-source werkruimte voor Claude Code, Codex en elke andere agent. Lokaal of in de cloud."
 
@@ -22814,6 +22831,9 @@ msgstr "Tokenverdeling"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Indicator voor tokenbudget — beweeg over het percentage"
+
+msgid "Token storage"
+msgstr "Tokenopslag"
 
 msgid "Token usage"
 msgstr "Tokengebruik"
@@ -23785,6 +23805,9 @@ msgstr "gebruiker@host, ssh://gebruiker@host:2222 of een alias uit je ssh-config
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Gebruikt je ChatGPT-abonnement. Je keurt een korte code goed."
+
+msgid "Uses your plan's limits."
+msgstr "Gebruikt de limieten van je abonnement."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId komt niet overeen met het project van de werkruimte"

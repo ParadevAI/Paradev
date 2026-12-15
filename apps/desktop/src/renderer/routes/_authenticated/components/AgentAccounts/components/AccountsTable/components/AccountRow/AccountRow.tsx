@@ -123,15 +123,23 @@ export function AccountRow({
 									<Trans>Default</Trans>
 								</span>
 							)}
-							{showLocalTag && routerAccountId(account) === null && (
+							{showLocalTag && (
 								<span
 									className="shrink-0 rounded bg-muted px-1 text-[9px] font-medium uppercase tracking-wide text-muted-foreground"
-									title={t({
-										message:
-											"Signed in on this machine only. Add the account to use it in cloud workspaces.",
-									})}
+									title={
+										routerAccountId(account)
+											? undefined
+											: t({
+													message:
+														"Signed in on this machine only. Add the account to use it in cloud workspaces.",
+												})
+									}
 								>
-									<Trans>Local</Trans>
+									{routerAccountId(account) ? (
+										<Trans>Managed</Trans>
+									) : (
+										<Trans>Local</Trans>
+									)}
 								</span>
 							)}
 							{account.credentialKind === "api_key" && (

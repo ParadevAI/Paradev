@@ -4702,6 +4702,9 @@ msgstr "選擇一個專案以搜尋其議題"
 msgid "Choose a project to search its pull requests"
 msgstr "選擇一個專案以搜尋其拉取請求"
 
+msgid "Choose a provider."
+msgstr "選擇提供者。"
+
 msgid "Choose a section."
 msgstr "選擇一個分區。"
 
@@ -5215,10 +5218,6 @@ msgstr "雲端工作區無法啟動。請要求擁有者升級到 {planName}。"
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "雲端工作區會以你的身分提交、推送並建立提取要求"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "雲端工作區尚未包含 {0}。"
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "雲端工作區會忽略此變數。代理程式改為在「設定 › 代理程式」中登入。"
@@ -11159,9 +11158,6 @@ msgstr "在一處為所有工作區安裝、授權並劃定MCP伺服器的權限
 msgid "Install."
 msgstr "安裝。"
 
-msgid "Installation"
-msgstr "安裝"
-
 msgid "Installed"
 msgstr "已安裝"
 
@@ -12376,6 +12372,9 @@ msgstr "本機"
 msgid "Local"
 msgstr "本地"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "本機帳戶僅在此主機上可用。雲端工作區請使用「託管」。"
+
 msgid "Local and cloud"
 msgstr "本機與雲端"
 
@@ -13558,6 +13557,9 @@ msgstr "沒有此主機的存取權限"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "無帳戶。呼叫將使用公司金鑰或由 Paradev 負擔。"
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "此主機上沒有帳戶。新增帳戶後，用量會顯示在這裡。"
 
 msgid "No active host"
 msgstr "沒有活動主機"
@@ -17807,6 +17809,9 @@ msgstr "全部替換"
 msgid "Replace custom audio"
 msgstr "替換自訂音訊"
 
+msgid "Replace the CLI login instead"
+msgstr "改為取代 CLI 登入"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "用目前內建配置替換此代理程式的啟動設定。"
 
@@ -20062,6 +20067,9 @@ msgstr "在終端機中登入代理，然後繼續。"
 msgid "Sign in to view this page"
 msgstr "登入以檢視此頁面"
 
+msgid "Sign in with"
+msgstr "登入方式"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "使用 {browserProviderLabel} 登入後，再回到這裡。"
 
@@ -20189,6 +20197,9 @@ msgstr "正在登入…"
 
 msgid "Signing out…"
 msgstr "正在登出…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "在此主機上登入新的設定檔。你的其他登入不受影響。"
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "註冊正常。歡迎畫面已載入，主控台沒有錯誤。"
@@ -20949,6 +20960,9 @@ msgstr "正在停止 {what} 中的代理程式"
 
 msgid "Stops the agent and sends this now"
 msgstr "停止代理程式並立即傳送此訊息"
+
+msgid "Stored only on this host."
+msgstr "僅儲存在此主機上。"
 
 msgid "Strikethrough"
 msgstr "刪除線"
@@ -21935,6 +21949,9 @@ msgstr "此名稱會顯示在側邊欄中。"
 msgid "The network connection changed"
 msgstr "網路連線已變更"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "新帳號將成為預設帳號。先前的登入仍可使用。"
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "開源工作區，容納Claude Code、Codex和任何代理程式。本機或雲端皆可執行。"
 
@@ -22814,6 +22831,9 @@ msgstr "Token構成"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "token預算指示器——懸停檢視百分比"
+
+msgid "Token storage"
+msgstr "權杖儲存位置"
 
 msgid "Token usage"
 msgstr "Token用量"
@@ -23785,6 +23805,9 @@ msgstr "user@host、ssh://user@host:2222 或 ssh 設定中的別名"
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "使用你的 ChatGPT 方案。你只需核准一個短代碼。"
+
+msgid "Uses your plan's limits."
+msgstr "使用你的方案額度。"
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId與該工作區的專案不匹配"

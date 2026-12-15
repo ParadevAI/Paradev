@@ -4702,6 +4702,9 @@ msgstr "Выберите проект, чтобы искать по его за�
 msgid "Choose a project to search its pull requests"
 msgstr "Выберите проект, чтобы искать по его пул-реквестам"
 
+msgid "Choose a provider."
+msgstr "Выберите провайдера."
+
 msgid "Choose a section."
 msgstr "Выберите раздел."
 
@@ -5215,10 +5218,6 @@ msgstr "Облачные рабочие области не могут запу�
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Облачные рабочие области делают коммиты, пуши и открывают pull request от вашего имени"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Облачные рабочие области пока не включают {0}."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Облачные рабочие пространства игнорируют эту переменную. Вместо этого агенты входят в систему в разделе «Настройки › Агенты»."
@@ -11159,9 +11158,6 @@ msgstr "Устанавливайте, авторизуйте и ограничи
 msgid "Install."
 msgstr "Установите."
 
-msgid "Installation"
-msgstr "Установка"
-
 msgid "Installed"
 msgstr "Установлено"
 
@@ -12376,6 +12372,9 @@ msgstr "локальный"
 msgid "Local"
 msgstr "Локальная"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Локальные аккаунты работают только на этом хосте. Для облачных рабочих областей используйте «Управляемый»."
+
 msgid "Local and cloud"
 msgstr "Локально и в облаке"
 
@@ -13558,6 +13557,9 @@ msgstr "Нет доступа к этому хосту"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Нет аккаунта. Вызовы идут на ключи компании или Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "На этом хосте нет аккаунтов. Добавьте аккаунт, и его использование появится здесь."
 
 msgid "No active host"
 msgstr "Нет активного хоста"
@@ -17807,6 +17809,9 @@ msgstr "Заменить все"
 msgid "Replace custom audio"
 msgstr "Заменить свой звук"
 
+msgid "Replace the CLI login instead"
+msgstr "Вместо этого заменить вход в CLI"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Заменить настройки запуска этого агента текущей встроенной конфигурацией."
 
@@ -20062,6 +20067,9 @@ msgstr "Войдите в агент в терминале, затем прод�
 msgid "Sign in to view this page"
 msgstr "Войдите, чтобы открыть эту страницу"
 
+msgid "Sign in with"
+msgstr "Войти с помощью"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Войдите через {browserProviderLabel} и вернитесь сюда."
 
@@ -20189,6 +20197,9 @@ msgstr "Выполняется вход…"
 
 msgid "Signing out…"
 msgstr "Выход…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Выполняет вход в новый профиль на этом хосте. Остальные входы не затрагиваются."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Регистрация работает. Экран приветствия загружается, в консоли нет ошибок."
@@ -20949,6 +20960,9 @@ msgstr "Остановка агента в {what}"
 
 msgid "Stops the agent and sends this now"
 msgstr "Останавливает агента и отправляет это сейчас"
+
+msgid "Stored only on this host."
+msgstr "Хранится только на этом хосте."
 
 msgid "Strikethrough"
 msgstr "Зачёркнутый"
@@ -21935,6 +21949,9 @@ msgstr "Это имя отображается на боковой панели.
 msgid "The network connection changed"
 msgstr "Сетевое соединение изменилось"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Новая учётная запись станет основной. Прежний вход останется доступным."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Рабочая область с открытым исходным кодом для Claude Code, Codex и любого агента. Локально или в облаке."
 
@@ -22814,6 +22831,9 @@ msgstr "Разбивка по токенам"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Индикатор бюджета токенов — наведите на процент"
+
+msgid "Token storage"
+msgstr "Хранение токена"
 
 msgid "Token usage"
 msgstr "Использование токенов"
@@ -23785,6 +23805,9 @@ msgstr "user@host, ssh://user@host:2222 или псевдоним из конф�
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Используется ваш тариф ChatGPT. Вы подтверждаете короткий код."
+
+msgid "Uses your plan's limits."
+msgstr "Использует лимиты вашего тарифа."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId не совпадает с проектом рабочей области"

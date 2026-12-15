@@ -4702,6 +4702,9 @@ msgstr "Choose a project to search its issues"
 msgid "Choose a project to search its pull requests"
 msgstr "Choose a project to search its pull requests"
 
+msgid "Choose a provider."
+msgstr "Choose a provider."
+
 msgid "Choose a section."
 msgstr "Choose a section."
 
@@ -5215,10 +5218,6 @@ msgstr "Cloud workspaces can't start. Ask an owner to upgrade to {planName}."
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Cloud workspaces commit, push and open pull requests as you"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Cloud workspaces don't include {0} yet."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
@@ -11159,9 +11158,6 @@ msgstr "Install, authorize, and scope MCP servers across all your workspaces fro
 msgid "Install."
 msgstr "Install."
 
-msgid "Installation"
-msgstr "Installation"
-
 msgid "Installed"
 msgstr "Installed"
 
@@ -12376,6 +12372,9 @@ msgstr "local"
 msgid "Local"
 msgstr "Local"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Local accounts work on this host only. Use Managed for cloud workspaces."
+
 msgid "Local and cloud"
 msgstr "Local and cloud"
 
@@ -13558,6 +13557,9 @@ msgstr "No access to this host"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "No account. Calls go to company keys or Paradev."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "No accounts on this host. Add one and usage appears here."
 
 msgid "No active host"
 msgstr "No active host"
@@ -17807,6 +17809,9 @@ msgstr "Replace All"
 msgid "Replace custom audio"
 msgstr "Replace custom audio"
 
+msgid "Replace the CLI login instead"
+msgstr "Replace the CLI login instead"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Replace this agent's launch settings with the current bundled configuration."
 
@@ -20062,6 +20067,9 @@ msgstr "Sign in to the agent in a terminal, then continue."
 msgid "Sign in to view this page"
 msgstr "Sign in to view this page"
 
+msgid "Sign in with"
+msgstr "Sign in with"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "Sign in with {browserProviderLabel}, then come back here."
 
@@ -20189,6 +20197,9 @@ msgstr "Signing in…"
 
 msgid "Signing out…"
 msgstr "Signing out…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Signs in a new profile on this host. Your other logins are unaffected."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Signup works. The welcome screen loads and the console is clean."
@@ -20949,6 +20960,9 @@ msgstr "Stopping the agent in {what}"
 
 msgid "Stops the agent and sends this now"
 msgstr "Stops the agent and sends this now"
+
+msgid "Stored only on this host."
+msgstr "Stored only on this host."
 
 msgid "Strikethrough"
 msgstr "Strikethrough"
@@ -21935,6 +21949,9 @@ msgstr "The name shows in the sidebar."
 msgid "The network connection changed"
 msgstr "The network connection changed"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "The new account becomes the default. Your previous sign-in stays available."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 
@@ -22814,6 +22831,9 @@ msgstr "Token breakdown"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Token budget indicator — hover the percentage"
+
+msgid "Token storage"
+msgstr "Token storage"
 
 msgid "Token usage"
 msgstr "Token usage"
@@ -23785,6 +23805,9 @@ msgstr "user@host, ssh://user@host:2222, or an ssh config alias"
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "Uses your ChatGPT plan. You approve a short code."
+
+msgid "Uses your plan's limits."
+msgstr "Uses your plan's limits."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId does not match the workspace's project"

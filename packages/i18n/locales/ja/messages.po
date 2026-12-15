@@ -4702,6 +4702,9 @@ msgstr "プロジェクトを選ぶと、そのIssueを検索できます"
 msgid "Choose a project to search its pull requests"
 msgstr "プロジェクトを選ぶと、そのプルリクエストを検索できます"
 
+msgid "Choose a provider."
+msgstr "プロバイダーを選択してください。"
+
 msgid "Choose a section."
 msgstr "セクションを選んでください。"
 
@@ -5215,10 +5218,6 @@ msgstr "クラウドワークスペースを起動できません。オーナー
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "クラウドワークスペースがあなたとしてコミット、プッシュし、プルリクエストを作成します"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "クラウドワークスペースにはまだ {0} が含まれていません。"
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "クラウドワークスペースはこの変数を無視します。エージェントは代わりに「設定 › エージェント」でサインインします。"
@@ -11159,9 +11158,6 @@ msgstr "すべてのワークスペースにまたがるMCPサーバーのイン
 msgid "Install."
 msgstr "インストール。"
 
-msgid "Installation"
-msgstr "インストール"
-
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -12376,6 +12372,9 @@ msgstr "ローカル"
 msgid "Local"
 msgstr "ローカル"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "ローカルアカウントはこのホストでのみ使えます。クラウドワークスペースには「管理対象」を使用してください。"
+
 msgid "Local and cloud"
 msgstr "ローカルとクラウド"
 
@@ -13558,6 +13557,9 @@ msgstr "このホストへのアクセス権がありません"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "アカウントなし。呼び出しは会社のキーまたは Paradev に送られます。"
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "このホストにはアカウントがありません。追加すると、使用量がここに表示されます。"
 
 msgid "No active host"
 msgstr "アクティブなホストがありません"
@@ -17807,6 +17809,9 @@ msgstr "すべて置き換える"
 msgid "Replace custom audio"
 msgstr "カスタム音声を置き換え"
 
+msgid "Replace the CLI login instead"
+msgstr "代わりに CLI のログインを置き換える"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "このエージェントの起動設定を現在のバンドル構成に置き換えます。"
 
@@ -20062,6 +20067,9 @@ msgstr "ターミナルでエージェントにサインインしてから続行
 msgid "Sign in to view this page"
 msgstr "サインインしてこのページを表示"
 
+msgid "Sign in with"
+msgstr "サインイン方法"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "{browserProviderLabel} でサインインしてから、ここに戻ってください。"
 
@@ -20189,6 +20197,9 @@ msgstr "サインインしています…"
 
 msgid "Signing out…"
 msgstr "サインアウトしています…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "このホストで新しいプロファイルにサインインします。ほかのログインには影響しません。"
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "登録は正常に動いています。ウェルカム画面が表示され、コンソールにエラーはありません。"
@@ -20949,6 +20960,9 @@ msgstr "{what} のエージェントを停止中"
 
 msgid "Stops the agent and sends this now"
 msgstr "エージェントを停止して、これを今すぐ送信します"
+
+msgid "Stored only on this host."
+msgstr "このホストにのみ保存されます。"
 
 msgid "Strikethrough"
 msgstr "取り消し線"
@@ -21935,6 +21949,9 @@ msgstr "この名前はサイドバーに表示されます。"
 msgid "The network connection changed"
 msgstr "ネットワーク接続が変更されました"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "新しいアカウントがデフォルトになります。以前のログインも引き続き使用できます。"
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code、Codex、そしてあらゆるエージェントのための、オープンソースのワークスペース。ローカルでもクラウドでも。"
 
@@ -22814,6 +22831,9 @@ msgstr "トークンの内訳"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "トークン残量インジケーター — パーセンテージにホバー"
+
+msgid "Token storage"
+msgstr "トークンの保存先"
 
 msgid "Token usage"
 msgstr "トークン使用量"
@@ -23785,6 +23805,9 @@ msgstr "user@host、ssh://user@host:2222、または ssh config のエイリア�
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "ChatGPT のプランを使用します。短いコードを承認します。"
+
+msgid "Uses your plan's limits."
+msgstr "プランの上限を使用します。"
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectIdがワークスペースのプロジェクトと一致しません"

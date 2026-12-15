@@ -4702,6 +4702,9 @@ msgstr "Issue'larında aramak için bir proje seçin"
 msgid "Choose a project to search its pull requests"
 msgstr "Pull request'lerinde aramak için bir proje seçin"
 
+msgid "Choose a provider."
+msgstr "Bir sağlayıcı seçin."
+
 msgid "Choose a section."
 msgstr "Bir bölüm seçin."
 
@@ -5215,10 +5218,6 @@ msgstr "Bulut çalışma alanları başlatılamaz. Bir sahipten {planName} plan�
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "Bulut çalışma alanları sizin adınıza commit, push yapar ve pull request açar"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "Bulut çalışma alanları henüz {0} içermiyor."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "Bulut çalışma alanları bu değişkeni yok sayar. Ajanlar bunun yerine Ayarlar › Ajanlar bölümünden oturum açar."
@@ -11159,9 +11158,6 @@ msgstr "MCP sunucularını tek bir yerden, merkezi OAuth ile tüm çalışma ala
 msgid "Install."
 msgstr "Kurun."
 
-msgid "Installation"
-msgstr "Kurulum"
-
 msgid "Installed"
 msgstr "Yüklendi"
 
@@ -12376,6 +12372,9 @@ msgstr "yerel"
 msgid "Local"
 msgstr "Yerel"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "Yerel hesaplar yalnızca bu host'ta çalışır. Bulut çalışma alanları için Yönetilen seçeneğini kullanın."
+
 msgid "Local and cloud"
 msgstr "Yerel ve bulut"
 
@@ -13558,6 +13557,9 @@ msgstr "Bu host'a erişim yok"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "Hesap yok. Çağrılar şirket anahtarlarına veya Paradev'e gider."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "Bu host'ta hesap yok. Bir hesap ekleyin, kullanımı burada görünür."
 
 msgid "No active host"
 msgstr "Etkin host yok"
@@ -17807,6 +17809,9 @@ msgstr "Tümünü değiştir"
 msgid "Replace custom audio"
 msgstr "Özel sesi değiştir"
 
+msgid "Replace the CLI login instead"
+msgstr "Bunun yerine CLI oturumunu değiştir"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "Bu ajanın başlatma ayarlarını, birlikte gelen güncel yapılandırmayla değiştirin."
 
@@ -20062,6 +20067,9 @@ msgstr "Bir terminalde ajana oturum açın, ardından devam edin."
 msgid "Sign in to view this page"
 msgstr "Bu sayfayı görmek için oturum açın"
 
+msgid "Sign in with"
+msgstr "Şununla oturum aç"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "{browserProviderLabel} ile giriş yapın, ardından buraya dönün."
 
@@ -20189,6 +20197,9 @@ msgstr "Oturum açılıyor…"
 
 msgid "Signing out…"
 msgstr "Oturum kapatılıyor…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "Bu host'ta yeni bir profilde oturum açar. Diğer oturumlarınız etkilenmez."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "Kayıt çalışıyor. Hoş geldiniz ekranı yükleniyor ve konsol temiz."
@@ -20949,6 +20960,9 @@ msgstr "{what} içindeki ajan durduruluyor"
 
 msgid "Stops the agent and sends this now"
 msgstr "Ajanı durdurur ve bunu hemen gönderir"
+
+msgid "Stored only on this host."
+msgstr "Yalnızca bu ana makinede saklanır."
 
 msgid "Strikethrough"
 msgstr "Üstü çizili"
@@ -21935,6 +21949,9 @@ msgstr "Ad kenar çubuğunda görünür."
 msgid "The network connection changed"
 msgstr "Ağ bağlantısı değişti"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "Yeni hesap varsayılan olur. Önceki oturumunuz kullanılabilir durumda kalır."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code, Codex ve her ajan için açık kaynak çalışma alanı. Yerelde veya bulutta."
 
@@ -22814,6 +22831,9 @@ msgstr "Token dağılımı"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "Token bütçesi göstergesi — yüzdenin üzerine gelin"
+
+msgid "Token storage"
+msgstr "Belirteç depolama konumu"
 
 msgid "Token usage"
 msgstr "Token kullanımı"
@@ -23785,6 +23805,9 @@ msgstr "kullanıcı@host, ssh://kullanıcı@host:2222 veya bir ssh yapılandırm
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "ChatGPT planınızı kullanır. Kısa bir kodu onaylarsınız."
+
+msgid "Uses your plan's limits."
+msgstr "Planınızın limitlerini kullanır."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId, çalışma alanının projesiyle eşleşmiyor"

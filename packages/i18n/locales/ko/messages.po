@@ -4702,6 +4702,9 @@ msgstr "프로젝트를 선택하면 해당 이슈를 검색할 수 있습니다
 msgid "Choose a project to search its pull requests"
 msgstr "프로젝트를 선택하면 해당 풀 리퀘스트를 검색할 수 있습니다"
 
+msgid "Choose a provider."
+msgstr "제공업체를 선택하세요."
+
 msgid "Choose a section."
 msgstr "섹션을 선택하세요."
 
@@ -5215,10 +5218,6 @@ msgstr "클라우드 워크스페이스를 시작할 수 없습니다. 소유자
 
 msgid "Cloud workspaces commit, push and open pull requests as you"
 msgstr "클라우드 워크스페이스가 사용자 본인으로 커밋, 푸시하고 풀 리퀘스트를 엽니다"
-
-#. placeholder {0}: config.label
-msgid "Cloud workspaces don't include {0} yet."
-msgstr "클라우드 워크스페이스에는 아직 {0}이(가) 포함되어 있지 않습니다."
 
 msgid "Cloud workspaces ignore this variable. Agents sign in under Settings › Agents instead."
 msgstr "클라우드 워크스페이스는 이 변수를 무시합니다. 에이전트는 대신 설정 › 에이전트에서 로그인합니다."
@@ -11159,9 +11158,6 @@ msgstr "모든 워크스페이스의 MCP 서버를 한곳에서 설치하고, �
 msgid "Install."
 msgstr "설치."
 
-msgid "Installation"
-msgstr "설치"
-
 msgid "Installed"
 msgstr "설치됨"
 
@@ -12376,6 +12372,9 @@ msgstr "로컬"
 msgid "Local"
 msgstr "로컬"
 
+msgid "Local accounts work on this host only. Use Managed for cloud workspaces."
+msgstr "로컬 계정은 이 호스트에서만 작동합니다. 클라우드 워크스페이스에는 관리됨을 사용하세요."
+
 msgid "Local and cloud"
 msgstr "로컬과 클라우드"
 
@@ -13558,6 +13557,9 @@ msgstr "이 호스트에 접근할 수 없습니다"
 
 msgid "No account. Calls go to company keys or Paradev."
 msgstr "계정 없음. 호출은 회사 키 또는 Paradev로 처리됩니다."
+
+msgid "No accounts on this host. Add one and usage appears here."
+msgstr "이 호스트에 계정이 없습니다. 계정을 추가하면 사용량이 여기에 표시됩니다."
 
 msgid "No active host"
 msgstr "활성 호스트 없음"
@@ -17807,6 +17809,9 @@ msgstr "모두 바꾸기"
 msgid "Replace custom audio"
 msgstr "사용자 지정 오디오 교체"
 
+msgid "Replace the CLI login instead"
+msgstr "대신 CLI 로그인 교체"
+
 msgid "Replace this agent's launch settings with the current bundled configuration."
 msgstr "이 에이전트의 실행 설정을 현재 번들된 구성으로 바꿉니다."
 
@@ -20062,6 +20067,9 @@ msgstr "터미널에서 에이전트에 로그인한 후 계속하세요."
 msgid "Sign in to view this page"
 msgstr "이 페이지를 보려면 로그인하세요"
 
+msgid "Sign in with"
+msgstr "로그인 방법"
+
 msgid "Sign in with {browserProviderLabel}, then come back here."
 msgstr "{browserProviderLabel}(으)로 로그인한 후 여기로 돌아오세요."
 
@@ -20189,6 +20197,9 @@ msgstr "로그인하는 중…"
 
 msgid "Signing out…"
 msgstr "로그아웃하는 중…"
+
+msgid "Signs in a new profile on this host. Your other logins are unaffected."
+msgstr "이 호스트에서 새 프로필로 로그인합니다. 다른 로그인에는 영향이 없습니다."
 
 msgid "Signup works. The welcome screen loads and the console is clean."
 msgstr "가입이 잘 됩니다. 환영 화면이 열리고 콘솔에 오류가 없습니다."
@@ -20949,6 +20960,9 @@ msgstr "{what}의 에이전트 중지 중"
 
 msgid "Stops the agent and sends this now"
 msgstr "에이전트를 중지하고 지금 이 메시지를 보냅니다"
+
+msgid "Stored only on this host."
+msgstr "이 호스트에만 저장됩니다."
 
 msgid "Strikethrough"
 msgstr "취소선"
@@ -21935,6 +21949,9 @@ msgstr "이 이름은 사이드바에 표시됩니다."
 msgid "The network connection changed"
 msgstr "네트워크 연결이 바뀌었습니다"
 
+msgid "The new account becomes the default. Your previous sign-in stays available."
+msgstr "새 계정이 기본 계정이 됩니다. 이전 로그인도 계속 사용할 수 있습니다."
+
 msgid "The open-source workspace for Claude Code, Codex, and any agent. Locally or in the cloud."
 msgstr "Claude Code, Codex, 그리고 모든 에이전트를 위한 오픈 소스 워크스페이스. 로컬에서도 클라우드에서도."
 
@@ -22814,6 +22831,9 @@ msgstr "토큰 구성"
 
 msgid "Token budget indicator — hover the percentage"
 msgstr "토큰 예산 표시기 — 백분율에 마우스를 올려 보세요"
+
+msgid "Token storage"
+msgstr "토큰 저장 위치"
 
 msgid "Token usage"
 msgstr "토큰 사용량"
@@ -23785,6 +23805,9 @@ msgstr "user@host, ssh://user@host:2222 또는 ssh 설정 별칭"
 
 msgid "Uses your ChatGPT plan. You approve a short code."
 msgstr "ChatGPT 요금제를 사용합니다. 짧은 코드를 승인하면 됩니다."
+
+msgid "Uses your plan's limits."
+msgstr "요금제 한도를 사용합니다."
 
 msgid "v2ProjectId does not match the workspace's project"
 msgstr "v2ProjectId가 워크스페이스의 프로젝트와 일치하지 않습니다"

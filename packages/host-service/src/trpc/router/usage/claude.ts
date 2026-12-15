@@ -13,6 +13,7 @@ import { readFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { refreshClaudeLogin } from "./claude-login-refresh";
+import { localClaudeToken } from "./local-claude-token";
 import {
 	discoverClaudeProfiles,
 	keychainServicesForConfigDir,
@@ -33,6 +34,7 @@ const FETCH_TIMEOUT_MS = 10_000;
 
 export interface ClaudeOauthCredential {
 	accessToken: string;
+	setupTokenLabel?: string;
 	expiresAt: number | null;
 	refreshTokenExpiresAt: number | null;
 	subscriptionType: string | null;
@@ -188,6 +190,18 @@ export async function readDefaultLoginEmail(): Promise<string | null> {
 export async function readProfileCredential(
 	profile: Awaited<ReturnType<typeof discoverClaudeProfiles>>[number],
 ): Promise<ClaudeOauthCredential | null> {
+	const token = await localClaudeToken(profile.configDir);
+	if (token)
+		return {
+			accessToken: token,
+			accountKey: profile.configDir,
+			selection: profile.configDir,
+			sourceLabel: profile.sourceLabel,
+			setupTokenLabel: profile.setupTokenLabel,
+			expiresAt: null,
+			refreshTokenExpiresAt: null,
+			subscriptionType: null,
+		};
 	const fromFile = await readCredentialFile(
 		profile.credentialsPath,
 		profile.sourceLabel,
@@ -464,6 +478,7 @@ export interface ClaudeSubscriptionQuota {
  */
 export async function fetchClaudeSubscriptionQuota(
 	accessToken: string,
+	setupToken = false,
 ): Promise<ClaudeSubscriptionQuota> {
 	try {
 		const [usageResponse, apiEmail] = await Promise.all([
@@ -477,7 +492,10 @@ export async function fetchClaudeSubscriptionQuota(
 			fetchClaudeProfileEmail(accessToken),
 		]);
 
-		if (usageResponse.status === 401 || usageResponse.status === 403) {
+		if (
+			usageResponse.status === 401 ||
+			(!setupToken && usageResponse.status === 403)
+		) {
 			return {
 				email: apiEmail,
 				status: "token_expired",
@@ -544,6 +562,9 @@ async function fetchClaudeAccount(
 		agent: "claude" as const,
 		credentialKind: "subscription" as const,
 		accountKey: credential.accountKey,
+		...(credential.setupTokenLabel
+			? { label: credential.setupTokenLabel, localSetupToken: true }
+			: {}),
 		quotaIdentity: await readClaudeQuotaIdentity(credential.selection),
 		sourceLabel: credential.sourceLabel,
 		plan: credential.subscriptionType,
@@ -567,7 +588,10 @@ async function fetchClaudeAccount(
 		};
 	}
 
-	const quota = await fetchClaudeSubscriptionQuota(credential.accessToken);
+	const quota = await fetchClaudeSubscriptionQuota(
+		credential.accessToken,
+		!!credential.setupTokenLabel,
+	);
 	return { ...base, ...quota, email: quota.email ?? credential.email ?? null };
 }
 
