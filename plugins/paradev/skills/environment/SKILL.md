@@ -157,12 +157,12 @@ Write what worked into a `config.toml` on this machine, starting from the reposi
 
 - `[install]` runs when the environment's image is built: workspace-independent installs go there.
 - `[setup]`, with `[setup.cloud]` for cloud-only steps, runs on every boot and resume, so it must be safe to run again.
-- A box runs a `run` list as one line: its commands joined with ` && `, in one shell, from the repository root. So a `cd` stays for the commands after it, a `||` applies to all the commands before it, and a command that ends with a line break stops the list with a syntax error. Write each command on one line, put a command that has a `cd` or a `||` in `( ... )`, and move longer logic to a script that the command calls.
+- On boot, a box runs a `run` list as one line: its commands joined with ` && `, in one shell, from the table's `cwd` (the repository root when it sets none). So a `cd` stays for the commands after it, a `||` applies to all the commands before it and can hide their failure, and a command that ends with a line break stops the list with a syntax error. Write each command on one line. Put a `cd` and the commands that need it in one entry, such as `(cd apps/web && npm install)`, put a command that has a `||` in `( ... )`, and move longer logic to a script that the command calls.
 - Only the first `[terminals.<name>]` with `default = true` starts on boot, after `setup`. If the project has more than one process, start them all from that terminal.
 - `[ports.<name>]` with `preview = true` get a preview URL.
 - `[mcp] allow = ["linear@superset"]` limits cloud agents to the plugins it lists, as `name@marketplace`. Without it they get every plugin their creator has; `[mcp] enabled = false` gives them none. `[mcp]` belongs in the environment's config only: older Paradev versions refuse a repository file that has it.
 
-Before you store it, run `[setup]` the way a box does: join its commands with ` && ` and run that one line with `bash -c` from the repository root. Do it first without the files, containers and data your session made, then a second time on top of the first.
+Before you store it, run the `run` list that a cloud box uses for `[setup]` the way the box does: the list in `[setup.cloud]` when it has one, the list in `[setup]` if not. Join its commands with ` && ` and run that one line with `bash -c` from the directory that the box uses: the table's `cwd`, or the repository root when it sets none. Do it first without the files, containers and data your session made, then a second time on top of the first.
 
 Show the user the file, then store it as the environment's config:
 
@@ -190,7 +190,7 @@ Items 1 to 3 are questions. Ask them in one message: the user gets a notificatio
 2. Ask whether to keep the environment private (only the user) or share it with the organization. To share it: `paradev environments update <environment-id> --scope organization`. To keep it private: `paradev environments update <environment-id> --scope personal` (an environment you were given may already be shared).
 3. The environment's config drives only the cloud. Offer to commit the same file, without its `[mcp]` table, as the repository's `.paradev/config.toml` so local workspaces get it too, and ask before pushing.
 4. Archive the setup box: `paradev workspaces archive <workspace-id>`.
-5. Start a fresh workspace from the environment, to show it comes up ready: `paradev workspaces create --environment <environment-id> --name "<name>"`. Poll until it is `awake` (or `ready`; stop and report if it is `failed`), then check that `setup` finished and the default terminals run. Get its `webUrl` from `paradev workspaces get <new-workspace-id> --json`, which opens it in the desktop app; the final message links it.
+5. Start a fresh workspace from the environment, to show it comes up ready: `paradev workspaces create --environment <environment-id> --name "<name>"`. Poll until it is `awake` (or `ready`; stop and report if it is `failed`), then check that `setup` finished and the default terminal runs. Get its `webUrl` from `paradev workspaces get <new-workspace-id> --json`, which opens it in the desktop app; the final message links it.
 6. End with a final message in this structure, and nothing after it. Keep each section short. Write "none" for an empty section; do not drop it.
 
 ```markdown
@@ -202,7 +202,7 @@ Items 1 to 3 are questions. Ask them in one message: the user gets a notificatio
 
 ### What a new workspace gets
 - Installed: <toolchains and dependencies>
-- On boot: <what `[setup]` runs> · terminals: <default terminals> · preview: <ports>
+- On boot: <what `[setup]` runs> · terminal: <the default terminal> · preview: <ports>
 
 ### Variables
 - Set: <names only, never values>
