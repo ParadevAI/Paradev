@@ -14,8 +14,8 @@ export function SetupRunningNotice() {
 				<div className="text-[12px] text-muted-foreground">
 					<Trans>
 						This can take 30 minutes or more. You don't need to stay here:
-						Paradev notifies you if the agent has a question and when the
-						environment is ready.
+						Paradev notifies you if the agent has a question and when it
+						finishes.
 					</Trans>
 				</div>
 			</div>

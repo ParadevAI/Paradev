@@ -31,12 +31,12 @@ If you did not tell the user this yet, tell them before the first command, in a 
 
 - what they get: an environment where each new cloud workspace starts with the dependencies installed and the dev server running;
 - that you do this in the background, and that it can take half an hour or more;
-- that they can work in another workspace, and that Paradev notifies them when you have a question or when the environment is ready.
+- that they can work in another workspace, and that Paradev notifies them when you have a question and when you finish.
 
 For example:
 
 ```markdown
-I'll set up your cloud environment in the background. When it is done, each new cloud workspace starts with the dependencies installed and the dev server running. This can take half an hour or more, and you don't have to stay here: work in another workspace, and Paradev will notify you if I have a question and when the environment is ready.
+I'll set up your cloud environment in the background. When it is done, each new cloud workspace starts with the dependencies installed and the dev server running. This can take half an hour or more, and you don't have to stay here: work in another workspace, and Paradev will notify you if I have a question and when I finish.
 ```
 
 In a chat host there is no Paradev notification. Tell the user that they can leave and come back, not that Paradev notifies them.

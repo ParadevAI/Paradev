@@ -2,7 +2,7 @@ export const ENVIRONMENT_SETUP_PROMPT =
 	"Please set up the development environment for this codebase. Run the application(s) and demonstrate that the environment is working.";
 
 const BACKGROUND_NOTE_REQUEST =
-	"Before you load the skill, tell me in two or three sentences that you do this in the background so that new cloud workspaces start with the dependencies installed and the dev server running, that it can take half an hour or more, and that I can work in another workspace until Paradev notifies me that you have a question or that the environment is ready.";
+	"Before you load the skill, tell me in two or three sentences that you do this in the background so that new cloud workspaces start with the dependencies installed and the dev server running, that it can take half an hour or more, and that I can work in another workspace until Paradev notifies me that you have a question or that you have finished.";
 
 export function withEnvironmentSetupSkill(
 	prompt: string,
