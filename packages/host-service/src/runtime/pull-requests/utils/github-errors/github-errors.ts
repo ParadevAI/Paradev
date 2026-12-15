@@ -96,3 +96,21 @@ export function isGithubNotFoundError(error: unknown): boolean {
 		githubErrorText(error),
 	);
 }
+
+const REASON_CHARS = 200;
+
+/**
+ * One line that says why a GitHub call failed: the first line of gh's stderr,
+ * or of the message, and the HTTP status. Never the stack or gh's command line.
+ */
+export function githubFailureReason(error: unknown): string {
+	const stderr =
+		isRecord(error) && typeof error.stderr === "string" ? error.stderr : "";
+	const message =
+		isRecord(error) && typeof error.message === "string"
+			? error.message
+			: String(error);
+	const line = (stderr.trim() || message).trim().split("\n")[0] ?? "";
+	const status = statusOf(error);
+	return `${line.slice(0, REASON_CHARS)}${status === null ? "" : ` (status ${status})`}`;
+}
