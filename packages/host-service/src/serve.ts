@@ -254,12 +254,11 @@ async function main(): Promise<void> {
 				});
 			}
 			keepalive = startSandboxKeepalive({
-				keepalive: (pingsEveryMs) =>
-					api.sandbox.keepalive.mutate({ pingsEveryMs }),
-				busy: [
-					agentTurnInProgress(() => terminalAgentStore.list()),
-					() => agentJobs.hasRunning(),
-				],
+				keepalive: (ping) => api.sandbox.keepalive.mutate(ping),
+				busy: {
+					agent_turn: agentTurnInProgress(() => terminalAgentStore.list()),
+					agent_job: () => agentJobs.hasRunning(),
+				},
 			});
 			startSandboxPullRequestReporter({
 				read: readLinkedPullRequests,

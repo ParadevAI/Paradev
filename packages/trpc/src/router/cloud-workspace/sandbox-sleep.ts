@@ -62,7 +62,7 @@ export async function recordBootEnd(
 		reason,
 	}: { sessionId: string | null; reason: CloudWorkspaceBootEndReason },
 ): Promise<void> {
-	await db
+	const stopped = await db
 		.update(cloudWorkspaceBoots)
 		.set({ endReason: reason })
 		.where(
@@ -78,9 +78,24 @@ export async function recordBootEnd(
 						),
 			),
 		)
-		.catch((error) =>
-			Sentry.captureException(error, { tags: controlTags(scope) }),
+		.returning({
+			id: cloudWorkspaceBoots.id,
+			startedAt: cloudWorkspaceBoots.startedAt,
+		})
+		.catch((error) => {
+			Sentry.captureException(error, { tags: controlTags(scope) });
+			return [];
+		});
+	for (const boot of stopped) {
+		logControl(
+			"boot.stopped",
+			{ ...scope, bootId: boot.id },
+			{
+				"end.reason": reason,
+				"boot.age_ms": Date.now() - boot.startedAt.getTime(),
+			},
 		);
+	}
 }
 
 const MAX_BOOT_PHASES = 64;
