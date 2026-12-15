@@ -7279,6 +7279,9 @@ msgstr "Власний діапазон…"
 msgid "Custom themes"
 msgstr "Власні теми"
 
+msgid "Customize"
+msgstr "Налаштувати"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Налаштуйте вигляд Paradev на своєму пристрої"
 
@@ -16731,6 +16734,9 @@ msgstr "Властивості"
 msgid "Provide either id or slug"
 msgstr "Укажіть id або slug"
 
+msgid "Providers"
+msgstr "Постачальники"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Підготовка"
@@ -23060,6 +23066,9 @@ msgstr "Увімкнути {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Увімкніть «Дизайн» і клацніть ту частину сторінки, яку хочете змінити."
+
+msgid "Turn on Sentry"
+msgstr "Увімкнути Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Перетворюйте розмови в Slack на завдання, запускайте агентів зі свого робочого простору й тримайте колег у курсі там, де починається робота."

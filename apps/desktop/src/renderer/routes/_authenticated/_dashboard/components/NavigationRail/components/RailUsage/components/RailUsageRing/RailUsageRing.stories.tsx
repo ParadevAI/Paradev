@@ -139,11 +139,16 @@ export const AccountWithoutEmail: Story = {
 				fetchedAt: new Date(NOW),
 			},
 			name: "personal",
+			accountNumber: 2,
 			rings: [weekly],
 		},
 	},
 	play: async ({ canvasElement }) => {
-		await userEvent.hover(within(canvasElement).getByRole("button"));
+		await userEvent.hover(
+			within(canvasElement).getByRole("button", {
+				name: /Claude Code · 2 · personal/,
+			}),
+		);
 		const page = within(canvasElement.ownerDocument.body);
 		const name = await page.findByText("personal");
 		await waitFor(() => expect(name).toBeVisible());

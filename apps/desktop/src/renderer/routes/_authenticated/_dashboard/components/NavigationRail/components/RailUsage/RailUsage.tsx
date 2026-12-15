@@ -13,25 +13,27 @@ export function RailUsage() {
 	const navigate = useNavigate();
 	const { activeHostUrl } = useLocalHostService();
 	const isShown = useSettings((s) => s.showRailUsage);
-	const hiddenProviders = useSettings((s) => s.hiddenRailUsageProviders);
+	const preferences = useSettings((s) => s.railUsage);
+	const { hiddenProviders } = preferences;
 	const hasVisibleProvider =
 		isShown &&
 		QUOTA_AGENT_ORDER.some((agent) => !hiddenProviders.includes(agent));
 	const { accounts } = useAgentAccounts(
 		hasVisibleProvider ? activeHostUrl : null,
 	);
-	const showsPdev = useIsAgentPresetEnabled()("pdev");
+	const showsPdev =
+		useIsAgentPresetEnabled()("pdev") && !hiddenProviders.includes("pdev");
 	const pdev = useHostPdevUsage(isShown && showsPdev ? activeHostUrl : null);
 	if (!isShown) return null;
 	const entries = selectRailUsage(
 		accounts,
 		showsPdev && pdev.data ? pdevUsageAccount(pdev.data) : null,
-		hiddenProviders,
+		preferences,
 	);
 
 	return entries.map((entry) => (
 		<RailUsageRing
-			key={entry.account.agent}
+			key={`${entry.account.agent}:${entry.account.accountKey}`}
 			entry={entry}
 			onOpen={() =>
 				navigate({

@@ -7285,6 +7285,9 @@ msgstr "Rentang kustom…"
 msgid "Custom themes"
 msgstr "Tema kustom"
 
+msgid "Customize"
+msgstr "Sesuaikan"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Sesuaikan tampilan Paradev di perangkat Anda"
 
@@ -16737,6 +16740,9 @@ msgstr "Properti"
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
 
+msgid "Providers"
+msgstr "Penyedia"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Sedang disiapkan"
@@ -23066,6 +23072,9 @@ msgstr "Aktifkan {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Aktifkan Desain dan klik bagian halaman yang ingin Anda ubah."
+
+msgid "Turn on Sentry"
+msgstr "Aktifkan Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Ubah percakapan Slack menjadi tugas, jalankan agen dari workspace Anda, dan libatkan rekan tim di tempat pekerjaan dimulai."

@@ -1,4 +1,5 @@
 import { useLingui } from "@lingui/react/macro";
+import { formatNumber } from "@superset/i18n/format";
 import {
 	HoverCard,
 	HoverCardContent,
@@ -10,12 +11,12 @@ import {
 	useIsDarkTheme,
 } from "renderer/assets/app-icons/preset-icons";
 import { QuotaWindowRow } from "renderer/components/QuotaWindowRow";
+import { isModelScopedWindow } from "renderer/routes/_authenticated/utils/isModelScopedWindow";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import {
 	type QuotaMeterTone,
 	quotaMeterTone,
 } from "renderer/utils/usage/quotaMeterTone";
-import { isModelScopedWindow } from "../../utils/isModelScopedWindow";
 import type { RailUsageEntry } from "../../utils/selectRailUsage";
 
 // Sized to fit the 36px rail button: two tracks get a larger box, thinner
@@ -42,7 +43,10 @@ export function RailUsageRing({
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
 	const { account, name: accountName, rings } = entry;
-	const label = QUOTA_AGENT_LABELS[account.agent];
+	const provider = QUOTA_AGENT_LABELS[account.agent];
+	const label = entry.accountNumber
+		? `${provider} · ${formatNumber(entry.accountNumber)} · ${accountName}`
+		: provider;
 	const icon = getPresetIcon(account.agent, isDark);
 	const geometry = rings.length > 1 ? DOUBLE_RING : SINGLE_RING;
 	const center = geometry.size / 2;
@@ -110,6 +114,14 @@ export function RailUsageRing({
 							className={cn("absolute object-contain", geometry.iconClassName)}
 						/>
 					)}
+					{entry.accountNumber && (
+						<span
+							aria-hidden="true"
+							className="absolute -right-0.5 -bottom-0.5 min-w-3 rounded-full bg-background px-0.5 text-center text-[10px] leading-3 font-medium text-foreground tabular-nums ring-1 ring-border"
+						>
+							{formatNumber(entry.accountNumber)}
+						</span>
+					)}
 				</button>
 			</HoverCardTrigger>
 			<HoverCardContent
@@ -120,7 +132,7 @@ export function RailUsageRing({
 			>
 				<div className="flex items-center gap-2 border-b px-3 py-2.5">
 					{icon && <img src={icon} alt="" className="size-4 object-contain" />}
-					<span className="shrink-0 text-[13px] font-medium">{label}</span>
+					<span className="shrink-0 text-[13px] font-medium">{provider}</span>
 					{accountName && (
 						<span className="truncate text-[12px] text-muted-foreground">
 							{accountName}

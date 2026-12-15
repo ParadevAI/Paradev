@@ -1,24 +1,21 @@
 import { Trans } from "@lingui/react/macro";
-import { Button } from "@superset/ui/button";
-import {
-	DropdownMenu,
-	DropdownMenuCheckboxItem,
-	DropdownMenuContent,
-	DropdownMenuTrigger,
-} from "@superset/ui/dropdown-menu";
 import { Label } from "@superset/ui/label";
 import { Switch } from "@superset/ui/switch";
+import { useIsAgentPresetEnabled } from "renderer/hooks/useIsAgentPresetEnabled";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { useSettings } from "renderer/stores/settings";
-import {
-	QUOTA_AGENT_LABELS,
-	QUOTA_AGENT_ORDER,
-} from "renderer/utils/usage/quotaAgentLabels";
+import { useUsageEmails } from "../../hooks/useUsageEmails";
+import { UsageRingsMenu } from "./components/UsageRingsMenu";
 
 export function UsageRingsToggle() {
 	const isShown = useSettings((s) => s.showRailUsage);
 	const updateSetting = useSettings((s) => s.update);
-	const hiddenProviders = useSettings((s) => s.hiddenRailUsageProviders);
-	const toggleProvider = useSettings((s) => s.toggleRailUsageProvider);
+	const preferences = useSettings((s) => s.railUsage);
+	const { activeHostUrl } = useLocalHostService();
+	const { accounts } = useAgentAccounts(isShown ? activeHostUrl : null);
+	const showPdev = useIsAgentPresetEnabled()("pdev");
+	const { hideEmails } = useUsageEmails();
 
 	return (
 		<div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
@@ -43,30 +40,14 @@ export function UsageRingsToggle() {
 					onCheckedChange={(shown) => updateSetting("showRailUsage", shown)}
 				/>
 			</div>
-			<DropdownMenu>
-				<DropdownMenuTrigger asChild>
-					<Button
-						variant="outline"
-						size="sm"
-						disabled={!isShown}
-						aria-describedby="usage-rail-rings-label"
-					>
-						<Trans>Customize</Trans>
-					</Button>
-				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end">
-					{QUOTA_AGENT_ORDER.map((agent) => (
-						<DropdownMenuCheckboxItem
-							key={agent}
-							checked={!hiddenProviders.includes(agent)}
-							onCheckedChange={() => toggleProvider(agent)}
-							onSelect={(event) => event.preventDefault()}
-						>
-							{QUOTA_AGENT_LABELS[agent]}
-						</DropdownMenuCheckboxItem>
-					))}
-				</DropdownMenuContent>
-			</DropdownMenu>
+			<UsageRingsMenu
+				accounts={accounts}
+				showPdev={showPdev}
+				hideEmails={hideEmails}
+				disabled={!isShown}
+				preferences={preferences}
+				onChange={(next) => updateSetting("railUsage", next)}
+			/>
 		</div>
 	);
 }

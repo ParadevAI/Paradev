@@ -7285,6 +7285,9 @@ msgstr "自訂範圍…"
 msgid "Custom themes"
 msgstr "自訂主題"
 
+msgid "Customize"
+msgstr "自訂"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "自訂Paradev在你裝置上的外觀"
 
@@ -16737,6 +16740,9 @@ msgstr "屬性"
 msgid "Provide either id or slug"
 msgstr "請提供id或slug"
 
+msgid "Providers"
+msgstr "供應商"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "正在準備"
@@ -23066,6 +23072,9 @@ msgstr "開啟 {displayName}"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "開啟「設計」，然後點擊頁面上想修改的部分。"
+
+msgid "Turn on Sentry"
+msgstr "啟用 Sentry"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "把Slack對話變成任務，從工作區執行代理程式，讓隊友在工作開始的地方保持同步。"

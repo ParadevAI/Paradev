@@ -3,6 +3,7 @@ import type {
 	UsageAccount,
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
+import { railUsageAccounts } from "renderer/routes/_authenticated/utils/railUsageAccounts";
 import { selectRailUsage } from "./selectRailUsage";
 
 function quotaWindow(id: string, usedPercent: number): UsageQuotaWindow {
@@ -97,12 +98,50 @@ describe("selectRailUsage", () => {
 				account({ agent: "agy", windows: [quotaWindow("gemini-5h", 5)] }),
 			],
 			null,
-			["codex"],
+			{ hiddenProviders: ["codex"] },
 		);
 		expect(entries.map((entry) => entry.account.agent)).toEqual([
 			"claude",
 			"agy",
 		]);
+	});
+
+	it("keeps two chosen Claude accounts across a change of default and list order", () => {
+		const work = account({ accountKey: "work", quotaIdentity: "team" });
+		const personal = account({ accountKey: "personal", isDefault: false });
+		const ids = railUsageAccounts([work, personal], "claude").map(
+			({ id }) => id,
+		);
+		const entries = selectRailUsage(
+			[
+				personal,
+				account({ accountKey: "other" }),
+				{ ...work, accountKey: "new-profile", isDefault: false },
+			],
+			null,
+			{ selectedAccounts: { claude: ids } },
+		);
+		expect(
+			entries.map(({ account, accountNumber }) => [
+				account.accountKey,
+				accountNumber,
+			]),
+		).toEqual([
+			["personal", 1],
+			["new-profile", 3],
+		]);
+	});
+
+	it("does not substitute a different login when a pinned account is unavailable", () => {
+		const choices = railUsageAccounts(
+			[account({ accountKey: "work" })],
+			"claude",
+		);
+		expect(
+			selectRailUsage([account({ accountKey: "other" })], null, {
+				selectedAccounts: { claude: choices.map(({ id }) => id) },
+			}),
+		).toEqual([]);
 	});
 
 	it("shows pdev after the other logins, and not when it has no limit", () => {
@@ -119,6 +158,9 @@ describe("selectRailUsage", () => {
 			selectRailUsage(logins, pdev).map((entry) => entry.account.agent),
 		).toEqual(["claude", "codex", "pdev"]);
 		expect(selectRailUsage([], { ...pdev, windows: [] })).toEqual([]);
+		expect(
+			selectRailUsage(logins, pdev, { hiddenProviders: ["pdev"] }),
+		).toEqual(selectRailUsage(logins));
 	});
 
 	it("caps a ring at 100 percent", () => {

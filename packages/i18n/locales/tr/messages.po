@@ -7285,6 +7285,9 @@ msgstr "Özel aralık…"
 msgid "Custom themes"
 msgstr "Özel temalar"
 
+msgid "Customize"
+msgstr "Özelleştir"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Paradev'in cihazınızda nasıl göründüğünü özelleştirin"
 
@@ -16737,6 +16740,9 @@ msgstr "Özellikler"
 msgid "Provide either id or slug"
 msgstr "id veya slug değerlerinden birini sağlayın"
 
+msgid "Providers"
+msgstr "Sağlayıcılar"
+
 msgctxt "cloud workspace status"
 msgid "Provisioning"
 msgstr "Hazırlanıyor"
@@ -23066,6 +23072,9 @@ msgstr "{displayName} aç"
 
 msgid "Turn on Design and click the part of the page you want to change."
 msgstr "Tasarım'ı açın ve sayfada değiştirmek istediğiniz bölüme tıklayın."
+
+msgid "Turn on Sentry"
+msgstr "Sentry’yi aç"
 
 msgid "Turn Slack conversations into tasks, run agents from your workspace, and keep teammates in the loop where work starts."
 msgstr "Slack konuşmalarını göreve dönüştürün, çalışma alanınızdan ajan çalıştırın ve takım arkadaşlarınızı işin başladığı yerde haberdar edin."

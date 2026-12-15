@@ -4,6 +4,16 @@ import { persist } from "zustand/middleware";
 
 export type ChangesOpenTarget = "pane" | "tab";
 
+export interface RailUsagePreferences {
+	hiddenProviders: (UsageAccount["agent"] | "pdev")[];
+	selectedAccounts: Partial<Record<UsageAccount["agent"], string[]>>;
+}
+
+export const DEFAULT_RAIL_USAGE: RailUsagePreferences = {
+	hiddenProviders: [],
+	selectedAccounts: {},
+};
+
 interface Settings {
 	diffStyle: "split" | "unified";
 	showDiffComments: boolean;
@@ -14,12 +24,11 @@ interface Settings {
 	dictationEnabled: boolean;
 	showParadevAnywhereButton: boolean;
 	showRailUsage: boolean;
-	hiddenRailUsageProviders: UsageAccount["agent"][];
+	railUsage: RailUsagePreferences;
 }
 
 interface SettingsStore extends Settings {
 	update: <K extends keyof Settings>(key: K, value: Settings[K]) => void;
-	toggleRailUsageProvider: (provider: UsageAccount["agent"]) => void;
 }
 
 export const useSettings = create<SettingsStore>()(
@@ -32,14 +41,8 @@ export const useSettings = create<SettingsStore>()(
 			dictationEnabled: true,
 			showParadevAnywhereButton: true,
 			showRailUsage: true,
-			hiddenRailUsageProviders: [],
+			railUsage: DEFAULT_RAIL_USAGE,
 			update: (key, value) => set({ [key]: value }),
-			toggleRailUsageProvider: (provider) =>
-				set(({ hiddenRailUsageProviders }) => ({
-					hiddenRailUsageProviders: hiddenRailUsageProviders.includes(provider)
-						? hiddenRailUsageProviders.filter((agent) => agent !== provider)
-						: [...hiddenRailUsageProviders, provider],
-				})),
 		}),
 		{ name: "settings" },
 	),
