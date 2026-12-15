@@ -1035,9 +1035,6 @@ msgstr "第 {current} 项，共 {total}+ 项"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
-msgid "{days, plural, one {After # day} other {After # days}}"
-msgstr "{days, plural, one {# 天后} other {# 天后}}"
-
 msgid "{days} at {time}"
 msgstr "{days}{time}"
 
@@ -3296,9 +3293,6 @@ msgstr "已归档页面"
 
 msgid "Archived shown"
 msgstr "已显示归档"
-
-msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "{hostName} 上已归档的工作区会在此时间后删除，包括 .env 等被 Git 忽略的文件。有未提交更改或未推送提交的工作区会保留，分支永远不会被删除。"
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -7494,9 +7488,6 @@ msgstr "仍然删除"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "「仍然删除」将完全跳过清理脚本。"
-
-msgid "Delete archived workspaces"
-msgstr "删除已归档的工作区"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -23438,9 +23429,6 @@ msgstr "更新"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "请在这台机器上更新{appName}以附加文件"
-
-msgid "Update {hostName} to use this setting."
-msgstr "请更新 {hostName} 以使用此设置。"
 
 msgid "Update available"
 msgstr "有可用更新"

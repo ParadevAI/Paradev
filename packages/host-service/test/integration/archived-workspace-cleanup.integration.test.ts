@@ -12,22 +12,15 @@ import { seedProject, seedWorkspace } from "../helpers/seed";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOW = 1_800_000_000_000;
 
-describe("selectExpiredArchivedWorkspaces", () => {
+test("selectExpiredArchivedWorkspaces picks rows archived 15 or more days ago", () => {
 	const rows = [
-		{ id: "old", archivedAt: NOW - 31 * DAY_MS },
-		{ id: "edge", archivedAt: NOW - 30 * DAY_MS },
-		{ id: "new", archivedAt: NOW - 29 * DAY_MS },
+		{ id: "old", archivedAt: NOW - 16 * DAY_MS },
+		{ id: "edge", archivedAt: NOW - 15 * DAY_MS },
+		{ id: "new", archivedAt: NOW - 14 * DAY_MS },
 	];
-
-	test("keeps everything when retention is off", () => {
-		expect(selectExpiredArchivedWorkspaces(rows, null, NOW)).toEqual([]);
-	});
-
-	test("picks rows archived at least the retention ago", () => {
-		expect(
-			selectExpiredArchivedWorkspaces(rows, 30, NOW).map((row) => row.id),
-		).toEqual(["old", "edge"]);
-	});
+	expect(
+		selectExpiredArchivedWorkspaces(rows, NOW).map((row) => row.id),
+	).toEqual(["old", "edge"]);
 });
 
 describe("runArchivedWorkspaceCleanup", () => {
@@ -81,9 +74,9 @@ describe("runArchivedWorkspaceCleanup", () => {
 		return destroyed;
 	}
 
-	test("deletes only expired user archives, using the host setting", async () => {
-		const expired = seedArchived("expired", NOW - 10 * DAY_MS, "user");
-		seedArchived("recent", NOW - DAY_MS, "user");
+	test("deletes only expired user archives with nothing unsaved", async () => {
+		const expired = seedArchived("expired", NOW - 20 * DAY_MS, "user");
+		seedArchived("recent", NOW - 10 * DAY_MS, "user");
 		seedArchived("tombstone", NOW - 100 * DAY_MS, "deleted");
 		const { id: deletedProjectId } = seedProject(scenario.host, {
 			repoPath: "/repos/gone",
@@ -95,28 +88,12 @@ describe("runArchivedWorkspaceCleanup", () => {
 			.run();
 		seedArchived(
 			"in-deleted-project",
-			NOW - 10 * DAY_MS,
+			NOW - 20 * DAY_MS,
 			"user",
 			deletedProjectId,
 		);
 
-		expect(
-			await scenario.host.trpc.settings.archivedWorkspaceCleanup.get.query(),
-		).toEqual({ retentionDays: 30 });
-		expect(await run()).toEqual([]);
-
-		await scenario.host.trpc.settings.archivedWorkspaceCleanup.set.mutate({
-			retentionDays: 7,
-		});
-		expect(
-			await scenario.host.trpc.settings.archivedWorkspaceCleanup.get.query(),
-		).toEqual({ retentionDays: 7 });
 		expect(await run()).toEqual([expired]);
 		expect(await run([expired])).toEqual([]);
-
-		await scenario.host.trpc.settings.archivedWorkspaceCleanup.set.mutate({
-			retentionDays: null,
-		});
-		expect(await run()).toEqual([]);
 	});
 });

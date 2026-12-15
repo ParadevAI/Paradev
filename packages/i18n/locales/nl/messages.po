@@ -1035,9 +1035,6 @@ msgstr "{current} van {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} van {totalBranches}"
 
-msgid "{days, plural, one {After # day} other {After # days}}"
-msgstr "{days, plural, one {Na # dag} other {Na # dagen}}"
-
 msgid "{days} at {time}"
 msgstr "{days} om {time}"
 
@@ -3296,9 +3293,6 @@ msgstr "Pagina gearchiveerd"
 
 msgid "Archived shown"
 msgstr "Gearchiveerde werkruimtes worden getoond"
-
-msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "Gearchiveerde workspaces op {hostName} worden na deze tijd verwijderd, inclusief door Git genegeerde bestanden zoals .env. Workspaces met niet-gecommitte wijzigingen of niet-gepushte commits blijven bewaard, en branches worden nooit verwijderd."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -7494,9 +7488,6 @@ msgstr "Toch verwijderen"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Met Toch verwijderen wordt het teardown-script volledig overgeslagen."
-
-msgid "Delete archived workspaces"
-msgstr "Gearchiveerde werkruimtes verwijderen"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -23438,9 +23429,6 @@ msgstr "Bijwerken"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Werk {appName} op deze machine bij om bestanden toe te voegen"
-
-msgid "Update {hostName} to use this setting."
-msgstr "Werk {hostName} bij om deze instelling te gebruiken."
 
 msgid "Update available"
 msgstr "Update beschikbaar"

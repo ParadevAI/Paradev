@@ -1029,9 +1029,6 @@ msgstr "{current} з {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} з {totalBranches}"
 
-msgid "{days, plural, one {After # day} other {After # days}}"
-msgstr "{days, plural, one {Через # день} few {Через # дні} many {Через # днів} other {Через # дня}}"
-
 msgid "{days} at {time}"
 msgstr "{days} о {time}"
 
@@ -3290,9 +3287,6 @@ msgstr "Архівовано сторінку"
 
 msgid "Archived shown"
 msgstr "Показано архівовані"
-
-msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "Архівовані робочі простори на {hostName} видаляються після цього терміну разом із файлами, які Git ігнорує, наприклад .env. Робочі простори з незакоміченими змінами або невідправленими комітами зберігаються, а гілки ніколи не видаляються."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -7488,9 +7482,6 @@ msgstr "Усе одно видалити"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "«Усе одно видалити» повністю пропустить скрипт очищення."
-
-msgid "Delete archived workspaces"
-msgstr "Видаляти архівовані робочі простори"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -23432,9 +23423,6 @@ msgstr "Оновити"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Оновіть {appName} на цій машині, щоб прикріплювати файли"
-
-msgid "Update {hostName} to use this setting."
-msgstr "Оновіть {hostName}, щоб використовувати це налаштування."
 
 msgid "Update available"
 msgstr "Доступне оновлення"

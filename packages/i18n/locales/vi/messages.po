@@ -1035,9 +1035,6 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage}/{totalBranches}"
 
-msgid "{days, plural, one {After # day} other {After # days}}"
-msgstr "{days, plural, one {Sau # ngày} other {Sau # ngày}}"
-
 msgid "{days} at {time}"
 msgstr "{days} lúc {time}"
 
@@ -3296,9 +3293,6 @@ msgstr "Đã lưu trữ trang"
 
 msgid "Archived shown"
 msgstr "Đang hiện mục đã lưu trữ"
-
-msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "Các không gian làm việc đã lưu trữ trên {hostName} sẽ bị xóa sau thời gian này, bao gồm cả các tệp Git bỏ qua như .env. Không gian làm việc có thay đổi chưa commit hoặc commit chưa push sẽ được giữ lại, và nhánh không bao giờ bị xóa."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -7494,9 +7488,6 @@ msgstr "Vẫn xóa"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Vẫn xóa sẽ bỏ qua hoàn toàn script teardown."
-
-msgid "Delete archived workspaces"
-msgstr "Xóa workspace đã lưu trữ"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -23438,9 +23429,6 @@ msgstr "Cập nhật"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Hãy cập nhật {appName} trên máy này để đính kèm tệp"
-
-msgid "Update {hostName} to use this setting."
-msgstr "Hãy cập nhật {hostName} để dùng cài đặt này."
 
 msgid "Update available"
 msgstr "Có bản cập nhật"

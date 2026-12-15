@@ -26,7 +26,6 @@ import {
 } from "../../../components/WorktreeLocationPicker";
 import { useDefaultWorktreePath } from "../../../components/WorktreeLocationPicker/useDefaultWorktreePath";
 import { GitHubCliRow } from "../GitHubCliRow";
-import { ArchivedWorkspaceCleanupRow } from "./components/ArchivedWorkspaceCleanupRow";
 
 interface GitSettingsProps {
 	hostId: string | null;
@@ -258,11 +257,6 @@ export function GitSettings({ hostId }: GitSettingsProps) {
 						onReset={() => setWorktreeBaseDir.mutate(null)}
 					/>
 				</SettingsRow>
-				<ArchivedWorkspaceCleanupRow
-					hostUrl={targetHostUrl}
-					isHostOnline={isHostOnline}
-					hostName={selectedHostName}
-				/>
 			</section>
 		</div>
 	);

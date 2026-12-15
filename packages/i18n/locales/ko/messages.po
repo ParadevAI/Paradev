@@ -1035,9 +1035,6 @@ msgstr "{total}+개 중 {current}번째"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} 중 {currentPage}"
 
-msgid "{days, plural, one {After # day} other {After # days}}"
-msgstr "{days, plural, one {#일 후} other {#일 후}}"
-
 msgid "{days} at {time}"
 msgstr "{days} {time}"
 
@@ -3296,9 +3293,6 @@ msgstr "페이지 보관 완료"
 
 msgid "Archived shown"
 msgstr "보관된 항목 표시 중"
-
-msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "{hostName}의 보관된 워크스페이스는 이 기간이 지나면 삭제되며, .env 같은 Git 무시 파일도 함께 삭제됩니다. 커밋되지 않은 변경 사항이나 푸시되지 않은 커밋이 있는 워크스페이스는 유지되며, 브랜치는 삭제되지 않습니다."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -7494,9 +7488,6 @@ msgstr "그래도 삭제"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "그래도 삭제하면 정리 스크립트를 완전히 건너뜁니다."
-
-msgid "Delete archived workspaces"
-msgstr "보관된 워크스페이스 삭제"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -23438,9 +23429,6 @@ msgstr "업데이트"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "파일을 첨부하려면 이 컴퓨터에서 {appName}을 업데이트하세요"
-
-msgid "Update {hostName} to use this setting."
-msgstr "이 설정을 사용하려면 {hostName}을(를) 업데이트하세요."
 
 msgid "Update available"
 msgstr "업데이트 있음"

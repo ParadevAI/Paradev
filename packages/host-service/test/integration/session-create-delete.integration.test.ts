@@ -249,11 +249,8 @@ describe("workspaces.createSession + delete integration", () => {
 		);
 		host?.db
 			.update(workspaces)
-			.set({ archivedAt: Date.now() - 10 * DAY_MS, archiveReason: "user" })
+			.set({ archivedAt: Date.now() - 20 * DAY_MS, archiveReason: "user" })
 			.run();
-		await host?.trpc.settings.archivedWorkspaceCleanup.set.mutate({
-			retentionDays: 7,
-		});
 
 		const destroyed: string[] = [];
 		await runArchivedWorkspaceCleanup(

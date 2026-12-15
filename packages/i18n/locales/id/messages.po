@@ -1035,9 +1035,6 @@ msgstr "{current} dari {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} dari {totalBranches}"
 
-msgid "{days, plural, one {After # day} other {After # days}}"
-msgstr "{days, plural, one {Setelah # hari} other {Setelah # hari}}"
-
 msgid "{days} at {time}"
 msgstr "{days} pukul {time}"
 
@@ -3296,9 +3293,6 @@ msgstr "Halaman diarsipkan"
 
 msgid "Archived shown"
 msgstr "Arsip ditampilkan"
-
-msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "Workspace yang diarsipkan di {hostName} dihapus setelah waktu ini, termasuk file yang diabaikan Git seperti .env. Workspace dengan perubahan yang belum di-commit atau commit yang belum di-push tetap disimpan, dan branch tidak pernah dihapus."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -7494,9 +7488,6 @@ msgstr "Tetap hapus"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Tetap hapus akan melewati skrip teardown sepenuhnya."
-
-msgid "Delete archived workspaces"
-msgstr "Hapus workspace yang diarsipkan"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -23438,9 +23429,6 @@ msgstr "Perbarui"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Perbarui {appName} di mesin ini untuk melampirkan file"
-
-msgid "Update {hostName} to use this setting."
-msgstr "Perbarui {hostName} untuk menggunakan pengaturan ini."
 
 msgid "Update available"
 msgstr "Pembaruan tersedia"

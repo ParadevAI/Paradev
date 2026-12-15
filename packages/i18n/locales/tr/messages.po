@@ -1035,9 +1035,6 @@ msgstr "{current} / {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{totalBranches} içinden {currentPage}"
 
-msgid "{days, plural, one {After # day} other {After # days}}"
-msgstr "{days, plural, one {# gün sonra} other {# gün sonra}}"
-
 msgid "{days} at {time}"
 msgstr "{days}, saat {time}"
 
@@ -3296,9 +3293,6 @@ msgstr "Sayfa arşivlendi"
 
 msgid "Archived shown"
 msgstr "Arşivlenenler gösteriliyor"
-
-msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "{hostName} üzerindeki arşivlenmiş çalışma alanları bu sürenin sonunda, .env gibi Git'in yok saydığı dosyalarla birlikte silinir. Commit edilmemiş değişiklikleri veya push edilmemiş commit'leri olan çalışma alanları korunur ve dallar asla silinmez."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -7494,9 +7488,6 @@ msgstr "Yine de sil"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Yine de sil, kapatma betiğini tamamen atlar."
-
-msgid "Delete archived workspaces"
-msgstr "Arşivlenmiş çalışma alanlarını sil"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -23438,9 +23429,6 @@ msgstr "Güncelle"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Dosya eklemek için bu makinede {appName}'i güncelleyin"
-
-msgid "Update {hostName} to use this setting."
-msgstr "Bu ayarı kullanmak için {hostName} ana bilgisayarını güncelleyin."
 
 msgid "Update available"
 msgstr "Güncelleme mevcut"

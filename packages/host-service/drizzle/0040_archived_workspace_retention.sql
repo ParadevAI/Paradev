@@ -1,1 +1,0 @@
-ALTER TABLE `host_settings` ADD `archived_workspace_retention_days` integer DEFAULT 30;

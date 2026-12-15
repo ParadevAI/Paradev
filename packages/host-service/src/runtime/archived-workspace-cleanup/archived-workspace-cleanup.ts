@@ -1,10 +1,5 @@
 import { and, eq, isNull } from "drizzle-orm";
-import {
-	DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS,
-	hostSettings,
-	projects,
-	workspaces,
-} from "../../db/schema";
+import { projects, workspaces } from "../../db/schema";
 import { destroyWorkspace } from "../../trpc/router/workspace-cleanup";
 import { cleanupGitOps } from "../../trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../../trpc/router/workspace-cleanup/is-local-checkout-workspace";
@@ -13,6 +8,7 @@ import { userArchived } from "../../workspaces/archive-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+export const ARCHIVED_WORKSPACE_RETENTION_DAYS = 15;
 
 interface ArchivedRow {
 	id: string;
@@ -21,11 +17,9 @@ interface ArchivedRow {
 
 export function selectExpiredArchivedWorkspaces(
 	rows: { id: string; archivedAt: number | null }[],
-	retentionDays: number | null,
 	now: number,
 ): ArchivedRow[] {
-	if (retentionDays === null) return [];
-	const cutoff = now - retentionDays * DAY_MS;
+	const cutoff = now - ARCHIVED_WORKSPACE_RETENTION_DAYS * DAY_MS;
 	return rows.filter(
 		(row): row is ArchivedRow =>
 			row.archivedAt !== null && row.archivedAt <= cutoff,
@@ -59,7 +53,8 @@ export async function hasNoUnsavedWork(
 const runningHosts = new WeakSet<HostServiceContext>();
 
 /**
- * Deletes user-archived workspaces older than the host's retention setting.
+ * Deletes user-archived workspaces archived more than
+ * ARCHIVED_WORKSPACE_RETENTION_DAYS ago.
  * Never forced and never deletes the branch. A workspace with uncommitted
  * changes or unpushed commits stays archived.
  */
@@ -78,13 +73,6 @@ export async function runArchivedWorkspaceCleanup(
 	if (runningHosts.has(ctx)) return 0;
 	runningHosts.add(ctx);
 	try {
-		const settings = ctx.db
-			.select({ days: hostSettings.archivedWorkspaceRetentionDays })
-			.from(hostSettings)
-			.get();
-		const retentionDays = settings
-			? settings.days
-			: DEFAULT_ARCHIVED_WORKSPACE_RETENTION_DAYS;
 		// A soft-deleted project keeps its workspaces until the project purge.
 		const rows = ctx.db
 			.select({ id: workspaces.id, archivedAt: workspaces.archivedAt })
@@ -95,7 +83,6 @@ export async function runArchivedWorkspaceCleanup(
 		let deleted = 0;
 		for (const { id, archivedAt } of selectExpiredArchivedWorkspaces(
 			rows,
-			retentionDays,
 			now,
 		)) {
 			if (!(await isSafeToDelete(ctx, id))) continue;

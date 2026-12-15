@@ -1035,9 +1035,6 @@ msgstr "{current} sur {total}+"
 msgid "{currentPage} of {totalBranches}"
 msgstr "{currentPage} sur {totalBranches}"
 
-msgid "{days, plural, one {After # day} other {After # days}}"
-msgstr "{days, plural, one {Après # jour} other {Après # jours}}"
-
 msgid "{days} at {time}"
 msgstr "{days} à {time}"
 
@@ -3296,9 +3293,6 @@ msgstr "Page archivée"
 
 msgid "Archived shown"
 msgstr "Archivés affichés"
-
-msgid "Archived workspaces on {hostName} are deleted after this time, including gitignored files such as .env. Workspaces with uncommitted changes or unpushed commits are kept, and branches are never deleted."
-msgstr "Les espaces de travail archivés sur {hostName} sont supprimés après ce délai, y compris les fichiers ignorés par Git comme .env. Les espaces de travail avec des modifications non commitées ou des commits non poussés sont conservés, et les branches ne sont jamais supprimées."
 
 msgctxt "Paradev tool"
 msgid "Archiving automation"
@@ -7494,9 +7488,6 @@ msgstr "Supprimer quand même"
 
 msgid "Delete anyway will skip the teardown script entirely."
 msgstr "Supprimer quand même ignorera entièrement le script de nettoyage."
-
-msgid "Delete archived workspaces"
-msgstr "Supprimer les espaces de travail archivés"
 
 #. placeholder {0}: index + 1
 msgid "Delete command {0}"
@@ -23438,9 +23429,6 @@ msgstr "Mettre à jour"
 
 msgid "Update {appName} on this machine to attach files"
 msgstr "Mettez à jour {appName} sur cette machine pour joindre des fichiers"
-
-msgid "Update {hostName} to use this setting."
-msgstr "Mettez à jour {hostName} pour utiliser ce réglage."
 
 msgid "Update available"
 msgstr "Mise à jour disponible"
