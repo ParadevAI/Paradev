@@ -328,11 +328,6 @@ type ConnectedTarget = Extract<
 	{ kind: "first-party" | "remote" }
 >;
 
-/**
- * A vendor that refuses the access token has not said the grant is gone, so
- * the target is renewed and `use` runs once more. A refusal that stands is
- * recorded and thrown.
- */
 async function withRenewal<T extends ConnectedTarget, R>(
 	target: T,
 	recordRejection: RecordRejection,

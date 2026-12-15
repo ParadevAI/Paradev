@@ -146,11 +146,6 @@ export async function ensureFreshConnection(
 	);
 }
 
-/**
- * The vendor refused an access token that is not due for a refresh. That does
- * not say the grant is gone, so the token endpoint is asked for a new one.
- * Null means there is none to use: the caller records the rejection.
- */
 export async function renewRejectedConnection(
 	row: SelectConnection,
 	timing: RefreshTiming = {},
@@ -272,9 +267,7 @@ async function refresh(
 		const winner = await racedRefresh(current, raceSettleMs);
 		if (winner) return winner;
 
-		// A grant from before client ids were recorded has two clients it may
-		// have been issued to, and nothing on the row says which.
-		const other =
+		const otherPossibleClient =
 			!current.oauthClientId && endpoints.issuer
 				? await endpointsAs({
 						unrecordedGrant: true,
@@ -284,10 +277,10 @@ async function refresh(
 						throw error;
 					})
 				: null;
-		const second = other
-			? await redeem(current, other, refreshToken, "refresh")
+		const retry = otherPossibleClient
+			? await redeem(current, otherPossibleClient, refreshToken, "refresh")
 			: null;
-		if (!other || second?.kind !== "issued") {
+		if (!otherPossibleClient || retry?.kind !== "issued") {
 			if (endpoints.issuer && redemption.oauthError === "invalid_client")
 				await forgetClient(
 					endpoints.issuer,
@@ -301,8 +294,8 @@ async function refresh(
 			);
 			throw new UnrefreshableConnectionError(current.connector);
 		}
-		endpoints = other;
-		redemption = second;
+		endpoints = otherPossibleClient;
+		redemption = retry;
 	}
 
 	const updated = await store(

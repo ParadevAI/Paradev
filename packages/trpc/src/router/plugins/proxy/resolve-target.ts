@@ -56,7 +56,6 @@ export interface TargetIdentity {
 	version: string;
 }
 
-/** The same target on a new access token, after the vendor refused this one. Null when the grant gave none. */
 type RenewTarget = () => Promise<PluginTarget | null>;
 
 export type PluginTarget = TargetIdentity &

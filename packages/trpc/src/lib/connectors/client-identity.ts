@@ -19,9 +19,7 @@ export interface ClientIdentity {
 /**
  * Which client a token request goes out as. A new grant takes any client
  * registered for the scopes it asks for. A grant already issued is bound to its
- * client: `null` is a code whose flow did not carry it. A stored grant from
- * before client ids were recorded names none; `refused` is the client the
- * server already turned down for it.
+ * client, which an unrecorded grant was stored without.
  */
 export type ClientFor =
 	| { newGrant: true }
