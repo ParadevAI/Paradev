@@ -12433,9 +12433,6 @@ msgstr "Yerel çalışma alanı"
 msgid "Local workspaces"
 msgstr "Yerel çalışma alanları"
 
-msgid "Local workspaces are deleted 15 days after archiving"
-msgstr "Yerel çalışma alanları arşivlendikten 15 gün sonra silinir"
-
 msgid "Local, on a host, or in the cloud"
 msgstr "Yerelde, bir host'ta veya bulutta"
 
@@ -24626,6 +24623,9 @@ msgstr "Çalışma alanı worktree'si kullanılamıyor"
 
 msgid "Workspaces"
 msgstr "Çalışma alanları"
+
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "Cihazlarınızdaki çalışma alanları arşivlendikten 15 gün sonra silinir"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Bu ortamdan başlatılan çalışma alanları artık bunu almayacak."

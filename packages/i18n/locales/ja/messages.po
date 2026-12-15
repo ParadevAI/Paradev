@@ -12433,9 +12433,6 @@ msgstr "ローカルワークスペース"
 msgid "Local workspaces"
 msgstr "ローカルワークスペース"
 
-msgid "Local workspaces are deleted 15 days after archiving"
-msgstr "ローカルのワークスペースはアーカイブから15日後に削除されます"
-
 msgid "Local, on a host, or in the cloud"
 msgstr "ローカル、ホスト上、またはクラウドで"
 
@@ -24626,6 +24623,9 @@ msgstr "ワークスペースのworktreeを利用できません"
 
 msgid "Workspaces"
 msgstr "ワークスペース"
+
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "お使いのデバイス上のワークスペースはアーカイブから15日後に削除されます"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "この環境から起動したワークスペースはこれを受け取らなくなります。"

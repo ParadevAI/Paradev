@@ -4,17 +4,19 @@ import type { AccessibleV2Workspace } from "renderer/routes/_authenticated/_dash
 import { ArchivedRetentionNote } from "./ArchivedRetentionNote";
 
 function archived(
-	hostType: string,
-	archiveReason: string | null,
+	hostType: AccessibleV2Workspace["hostType"],
+	archiveReason: AccessibleV2Workspace["archiveReason"],
 ): AccessibleV2Workspace {
-	return { hostType, archiveReason } as unknown as AccessibleV2Workspace;
+	return { hostType, archiveReason } as AccessibleV2Workspace;
 }
 
 describe("ArchivedRetentionNote", () => {
 	test("shows for a local workspace the user archived", () => {
 		expect(
 			renderToStaticMarkup(
-				<ArchivedRetentionNote workspaces={[archived("local", "user")]} />,
+				<ArchivedRetentionNote
+					workspaces={[archived("local-device", "user")]}
+				/>,
 			),
 		).toContain("Deleted 15 days after archiving");
 	});
@@ -23,17 +25,25 @@ describe("ArchivedRetentionNote", () => {
 		expect(
 			renderToStaticMarkup(
 				<ArchivedRetentionNote
-					workspaces={[archived("local", "user"), archived("cloud", "user")]}
+					workspaces={[
+						archived("local-device", "user"),
+						archived("cloud", "user"),
+					]}
 				/>,
 			),
-		).toContain("Local workspaces are deleted 15 days after archiving");
+		).toContain(
+			"Workspaces on your devices are deleted 15 days after archiving",
+		);
 	});
 
 	test("stays hidden for cloud archives and deleted workspaces", () => {
 		expect(
 			renderToStaticMarkup(
 				<ArchivedRetentionNote
-					workspaces={[archived("cloud", "user"), archived("local", "deleted")]}
+					workspaces={[
+						archived("cloud", "user"),
+						archived("local-device", "deleted"),
+					]}
 				/>,
 			),
 		).toBe("");

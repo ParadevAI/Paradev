@@ -12433,9 +12433,6 @@ msgstr "Lokale werkruimte"
 msgid "Local workspaces"
 msgstr "Lokale werkruimtes"
 
-msgid "Local workspaces are deleted 15 days after archiving"
-msgstr "Lokale werkruimten worden 15 dagen na het archiveren verwijderd"
-
 msgid "Local, on a host, or in the cloud"
 msgstr "Lokaal, op een host of in de cloud"
 
@@ -24626,6 +24623,9 @@ msgstr "Worktree van werkruimte niet beschikbaar"
 
 msgid "Workspaces"
 msgstr "Werkruimtes"
+
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "Werkruimten op je apparaten worden 15 dagen na het archiveren verwijderd"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces die vanuit deze omgeving starten, ontvangen deze niet meer."

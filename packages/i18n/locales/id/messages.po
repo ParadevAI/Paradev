@@ -12433,9 +12433,6 @@ msgstr "Workspace lokal"
 msgid "Local workspaces"
 msgstr "Workspace lokal"
 
-msgid "Local workspaces are deleted 15 days after archiving"
-msgstr "Ruang kerja lokal dihapus 15 hari setelah diarsipkan"
-
 msgid "Local, on a host, or in the cloud"
 msgstr "Lokal, di host, atau di cloud"
 
@@ -24626,6 +24623,9 @@ msgstr "Worktree workspace tidak tersedia"
 
 msgid "Workspaces"
 msgstr "Workspace"
+
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "Ruang kerja di perangkat Anda dihapus 15 hari setelah diarsipkan"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspace yang dimulai dari environment ini tidak akan menerimanya lagi."

@@ -310,9 +310,9 @@ function SectionHeader({
 	const Chevron = isCollapsed ? LuChevronRight : LuChevronDown;
 
 	return (
-		// The toggle is inert for the current workspace's section (it never
-		// hides), so it is disabled instead of letting clicks appear to do nothing.
 		<div className="relative flex w-full items-center border-b border-border/60 bg-muted/70 backdrop-blur">
+			{/* The toggle is inert for the current workspace's section (it never
+			hides), so it is disabled instead of letting clicks appear to do nothing. */}
 			<button
 				type="button"
 				onClick={onToggle}

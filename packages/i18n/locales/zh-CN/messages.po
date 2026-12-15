@@ -12433,9 +12433,6 @@ msgstr "本地工作区"
 msgid "Local workspaces"
 msgstr "本地工作区"
 
-msgid "Local workspaces are deleted 15 days after archiving"
-msgstr "本地工作区在归档 15 天后删除"
-
 msgid "Local, on a host, or in the cloud"
 msgstr "本地、主机上或云端"
 
@@ -24626,6 +24623,9 @@ msgstr "工作区worktree不可用"
 
 msgid "Workspaces"
 msgstr "工作区"
+
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "你设备上的工作区在归档 15 天后删除"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "从此环境启动的工作区将不再收到它。"

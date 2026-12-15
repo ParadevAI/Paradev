@@ -12433,9 +12433,6 @@ msgstr "Área de trabalho local"
 msgid "Local workspaces"
 msgstr "Áreas de trabalho locais"
 
-msgid "Local workspaces are deleted 15 days after archiving"
-msgstr "Áreas de trabalho locais são excluídas 15 dias após o arquivamento"
-
 msgid "Local, on a host, or in the cloud"
 msgstr "Local, em um host ou na nuvem"
 
@@ -24626,6 +24623,9 @@ msgstr "A worktree da área de trabalho não está disponível"
 
 msgid "Workspaces"
 msgstr "Áreas de trabalho"
+
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "Áreas de trabalho nos seus dispositivos são excluídas 15 dias após o arquivamento"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspaces iniciados a partir deste ambiente deixarão de recebê-la."

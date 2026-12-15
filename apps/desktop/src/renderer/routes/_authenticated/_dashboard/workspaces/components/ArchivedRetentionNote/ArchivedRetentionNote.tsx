@@ -7,7 +7,6 @@ interface ArchivedRetentionNoteProps {
 	className?: string;
 }
 
-/** Tells the user the host cleans up local archives; cloud ones follow their own rule. */
 export function ArchivedRetentionNote({
 	workspaces,
 	className,
@@ -24,7 +23,9 @@ export function ArchivedRetentionNote({
 	return (
 		<span className={cn("text-[11px] text-muted-foreground", className)}>
 			{hasCloudArchive ? (
-				<Trans>Local workspaces are deleted 15 days after archiving</Trans>
+				<Trans>
+					Workspaces on your devices are deleted 15 days after archiving
+				</Trans>
 			) : (
 				<Trans>Deleted 15 days after archiving</Trans>
 			)}

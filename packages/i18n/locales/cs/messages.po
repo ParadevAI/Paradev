@@ -12433,9 +12433,6 @@ msgstr "Lokální pracovní prostor"
 msgid "Local workspaces"
 msgstr "Lokální pracovní prostory"
 
-msgid "Local workspaces are deleted 15 days after archiving"
-msgstr "Místní pracovní prostory se smažou 15 dní po archivaci"
-
 msgid "Local, on a host, or in the cloud"
 msgstr "Lokálně, na hostiteli nebo v cloudu"
 
@@ -24626,6 +24623,9 @@ msgstr "Worktree pracovního prostoru není k dispozici"
 
 msgid "Workspaces"
 msgstr "Pracovní prostory"
+
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "Pracovní prostory na vašich zařízeních se smažou 15 dní po archivaci"
 
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "Workspacy spuštěné z tohoto prostředí ji přestanou dostávat."
