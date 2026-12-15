@@ -178,7 +178,7 @@ stub(sandboxSleep, {
 		id: string,
 		stopped: { sessionId: string | null },
 	) => {
-		recordedAsleep.push([id, stopped]);
+		recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 	},
 	recordBootEnd: async (
 		scope: { cloudWorkspaceId: string },

@@ -49,7 +49,7 @@ describe("restartCloudWorkspace", () => {
 			id: string,
 			stopped: { sessionId: string | null },
 		) => {
-			recordedAsleep.push([id, stopped]);
+			recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 		},
 		recordBootEnd: async () => {},
 	});
@@ -146,7 +146,7 @@ describe("wakeAfterStop", () => {
 			id: string,
 			stopped: { sessionId: string | null },
 		) => {
-			recordedAsleep.push([id, stopped]);
+			recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 		},
 		recordBootEnd: async (
 			scope: { cloudWorkspaceId: string },
@@ -380,7 +380,7 @@ describe("a refused wake", () => {
 			id: string,
 			stopped: { sessionId: string | null },
 		) => {
-			recordedAsleep.push([id, stopped]);
+			recordedAsleep.push([id, { sessionId: stopped.sessionId }]);
 		},
 	});
 	beforeEach(() => {

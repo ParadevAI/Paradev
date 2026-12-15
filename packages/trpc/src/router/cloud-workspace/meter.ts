@@ -291,8 +291,12 @@ export async function authorizeBoot(
 		},
 	);
 	if (result?.stopAt) {
-		await scheduleUsageStop({ ...scope, bootId }, result.stopAt).catch(
-			(error) => Sentry.captureException(error, { tags: controlTags(scope) }),
+		await scheduleUsageStop(
+			{ ...scope, bootId },
+			result.stopAt,
+			result.requiredBalance,
+		).catch((error) =>
+			Sentry.captureException(error, { tags: controlTags(scope) }),
 		);
 	}
 	return { bootId };
@@ -794,14 +798,20 @@ export async function settleBoot(
 			organizationId: boot.organizationId,
 			bootId,
 		};
-		if (renewal.stopAt) await scheduleUsageStop(scope, renewal.stopAt);
+		if (renewal.stopAt)
+			await scheduleUsageStop(scope, renewal.stopAt, renewal.requiredBalance);
 		if (renewal.allowed) return "renewed";
 		const stopped = await stopSandbox(workspace.providerSandboxId);
 		await recordBoxStopped(scope, {
 			sessionId: stopped.sessionId ?? boot.vercelSessionId,
 			reason: "usage_limit",
 		});
-		logControl("meter.cap_stopped", scope, { source: "settle" }, "warn");
+		logControl(
+			"meter.cap_stopped",
+			scope,
+			{ source: "settle", "end.reason": "usage_limit" },
+			"warn",
+		);
 		return "stopped";
 	} catch (error) {
 		await clearLease(bootId);
@@ -827,9 +837,20 @@ async function openBootIds(cloudWorkspaceId?: string): Promise<string[]> {
 async function scheduleUsageStop(
 	scope: { cloudWorkspaceId: string; organizationId: string; bootId: string },
 	stopAt: Date,
+	heldGbMinutes: number | undefined,
 ): Promise<void> {
 	const stopInMs = stopAt.getTime() - Date.now();
-	logControl("meter.cap_reached", scope, { stop_in_ms: stopInMs }, "warn");
+	logControl(
+		"meter.cap_reached",
+		scope,
+		{
+			stop_in_ms: stopInMs,
+			...(heldGbMinutes !== undefined && {
+				"lock.gb_minutes": heldGbMinutes,
+			}),
+		},
+		"warn",
+	);
 	await queueSettle(scope.bootId, Math.max(1, Math.ceil(stopInMs / 1000)));
 }
 
@@ -1031,21 +1052,20 @@ async function adoptRunningBoxes(
 			console.error(
 				`[cloud-workspace/meter] ${workspace.id} runs past its limit; stopping it`,
 			);
+			const scope = {
+				cloudWorkspaceId: workspace.id,
+				organizationId: workspace.organizationId,
+				bootId,
+			};
 			const stopped = await stopSandbox(workspace.providerSandboxId);
-			await recordBoxStopped(
-				{
-					cloudWorkspaceId: workspace.id,
-					organizationId: workspace.organizationId,
-				},
-				{ sessionId: stopped.sessionId ?? session.id, reason: "usage_limit" },
-			);
+			await recordBoxStopped(scope, {
+				sessionId: stopped.sessionId ?? session.id,
+				reason: "usage_limit",
+			});
 			logControl(
 				"meter.cap_stopped",
-				{
-					cloudWorkspaceId: workspace.id,
-					organizationId: workspace.organizationId,
-				},
-				{ source: "reconcile" },
+				scope,
+				{ source: "reconcile", "end.reason": "usage_limit" },
 				"warn",
 			);
 		}

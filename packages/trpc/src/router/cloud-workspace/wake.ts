@@ -363,8 +363,14 @@ async function wake(
 				const stopped = await stopSandbox(row.providerSandboxId);
 				await recordSandboxAsleep(row.id, {
 					sessionId: stopped.sessionId ?? resumed.sessionId,
+					reason: "usage_limit",
 				});
-				logControl("meter.cap_stopped", scope, { source: "wake" }, "warn");
+				logControl(
+					"meter.cap_stopped",
+					scope,
+					{ source: "wake", "end.reason": "usage_limit" },
+					"warn",
+				);
 			} catch (stopError) {
 				Sentry.captureException(stopError, { tags: controlTags(scope) });
 			}
