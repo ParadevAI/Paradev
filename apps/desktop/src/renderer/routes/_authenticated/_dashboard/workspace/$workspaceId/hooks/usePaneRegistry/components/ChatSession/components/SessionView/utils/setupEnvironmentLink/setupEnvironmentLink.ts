@@ -1,7 +1,13 @@
 const SETUP_SKILL = "paradev:environment";
 const URL_PATTERN = /https?:\/\/[^\s)>\]]+/g;
-const SENTENCE_END = /[.,;:!?]+$/;
+const SENTENCE_END = ".,;:!?";
 const ENVIRONMENT_PATH = /^\/environments\/([^/]+)\/?$/;
+
+function withoutSentenceEnd(link: string): string {
+	let end = link.length;
+	while (end > 0 && SENTENCE_END.includes(link.charAt(end - 1))) end--;
+	return link.slice(0, end);
+}
 
 /**
  * The environment a setup session works on: the one its first message links
@@ -15,7 +21,7 @@ export function setupEnvironmentId(
 	if (!firstUserMessage?.includes(SETUP_SKILL)) return null;
 	const origin = new URL(webUrl).origin;
 	for (const [found] of firstUserMessage.matchAll(URL_PATTERN)) {
-		const href = found.replace(SENTENCE_END, "");
+		const href = withoutSentenceEnd(found);
 		const url = URL.canParse(href) ? new URL(href) : null;
 		const match =
 			url?.origin === origin ? ENVIRONMENT_PATH.exec(url.pathname) : null;
