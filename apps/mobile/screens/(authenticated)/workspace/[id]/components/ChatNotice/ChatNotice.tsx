@@ -1,6 +1,6 @@
 import { ActivityIndicator, View } from "react-native";
 import { Text } from "@/components/ui/text";
-import { SystemLine } from "../../../../../components/SystemLine";
+import { SystemLine } from "../SystemLine";
 import { NoticeAction } from "./components/NoticeAction";
 
 export function ChatNotice({

@@ -1,1 +1,0 @@
-export { waitingChat } from "./waitingChat";
