@@ -1237,6 +1237,57 @@ export const FIRST_PARTY_MANIFESTS = {
 		},
 		"skills": []
 	} as const,
+	"revyl": {
+		"$schema": "https://superset.sh/schemas/plugin/1.0.0.json",
+		"name": "revyl",
+		"version": "1.0.0",
+		"description": "Run your app on real Revyl cloud devices: start an iPhone, Android phone, or browser on any build, act and check in plain language, and watch it live in a browser pane.",
+		"author": {
+			"name": "Paradev",
+			"url": "https://paradev.com"
+		},
+		"homepage": "https://docs.paradev.com",
+		"repository": "https://github.com/paradevai/paradev",
+		"license": "MIT",
+		"keywords": [
+			"revyl",
+			"mobile",
+			"ios",
+			"android",
+			"simulator",
+			"testing"
+		],
+		"extensions": {
+			"superset": {
+				"interface": {
+					"displayName": "Revyl",
+					"category": "Developer tools",
+					"icon": "./assets/icon.svg"
+				},
+				"connector": {
+					"slug": "revyl_mcp"
+				},
+				"mcp": {
+					"type": "streamable-http",
+					"url": "https://backend.revyl.ai/api/v1/mcp"
+				}
+			}
+		},
+		"skills": [
+			{
+				"name": "revyl-cli",
+				"description": "Use Revyl cloud devices through the revyl CLI when the Revyl MCP tools are not available in this agent (for example Kimi, Vibe, Grok, or another agent that gets skills only). Use when the user asks to run, preview, or check the app on an iPhone, Android phone, simulator, emulator, or device and no revyl MCP tools are listed."
+			},
+			{
+				"name": "revyl-device-check",
+				"description": "Check an app change on a real Revyl cloud device (iPhone, Android phone, or browser) and show it live in a Paradev browser pane. Use when the user asks to run, preview, test, or verify the app on a phone, simulator, emulator, or device, or to check a branch or pull request on iOS or Android."
+			},
+			{
+				"name": "revyl-pr-proof",
+				"description": "Attach on-device proof to a pull request - check the pull request's build on a Revyl cloud device and post the verdict, a screenshot, and the session link as a PR comment. Use when the user asks to prove, verify, or attach evidence for a PR or branch on iOS, Android, or web before review or merge."
+			}
+		]
+	} as const,
 } as const;
 
 export type FirstPartyPluginName = keyof typeof FIRST_PARTY_MANIFESTS;

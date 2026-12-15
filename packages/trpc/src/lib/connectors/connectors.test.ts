@@ -460,6 +460,64 @@ describe("probeIdentity", () => {
 		expect(identity.user).toEqual({ id: "usr_01", label: "h@tegon.ai" });
 	});
 
+	test("revyl_mcp reads the organization and person from get_connected_account", async () => {
+		const account = {
+			user_id: "user_01",
+			email: "h@tegon.ai",
+			org_id: "org_01",
+			org_name: "Tegon",
+			auth_method: "oauth",
+		};
+		const calls: { method?: string; name?: string; auth: string | null }[] = [];
+		globalThis.fetch = (async (_url: string, init: RequestInit) => {
+			const body = init.body
+				? (JSON.parse(String(init.body)) as {
+						id?: number;
+						method?: string;
+						params?: { name?: string };
+					})
+				: {};
+			calls.push({
+				method: body.method,
+				name: body.params?.name,
+				auth: new Headers(init.headers).get("Authorization"),
+			});
+			if (init.method === "DELETE") return new Response(null, { status: 204 });
+			if (body.id === undefined) return new Response(null, { status: 202 });
+			const result =
+				body.method === "tools/call"
+					? {
+							structuredContent: account,
+							content: [{ type: "text", text: JSON.stringify(account) }],
+						}
+					: { protocolVersion: "2025-06-18" };
+			return new Response(
+				JSON.stringify({ jsonrpc: "2.0", id: body.id, result }),
+				{
+					status: 200,
+					headers: {
+						"Content-Type": "application/json",
+						"mcp-session-id": "sess-1",
+					},
+				},
+			);
+		}) as unknown as typeof fetch;
+
+		const identity = await probeIdentity(
+			"revyl_mcp",
+			connectorMethod(requireConnector("revyl_mcp")),
+			"oauth-test",
+		);
+
+		expect(calls[2]).toEqual({
+			method: "tools/call",
+			name: "get_connected_account",
+			auth: "Bearer oauth-test",
+		});
+		expect(identity.account).toEqual({ id: "org_01", label: "Tegon" });
+		expect(identity.user).toEqual({ id: "user_01", label: "h@tegon.ai" });
+	});
+
 	test("sazabi_mcp reads a secret key's organization from /v1/me", async () => {
 		const calls = respond({
 			credentialType: "secret",

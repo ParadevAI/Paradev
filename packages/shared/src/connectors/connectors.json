@@ -1348,6 +1348,39 @@
 				}
 			]
 		},
+		"revyl_mcp": {
+			"displayName": "Revyl",
+			"icon": "revyl",
+			"category": "Developer tools",
+			"scope": "user",
+			"methods": [
+				{
+					"type": "oauth2",
+					"label": "OAuth 2.0",
+					"client": "dynamic",
+					"authorization_url": "https://backend.revyl.ai/api/v1/mcp",
+					"scopes": ["workspace"],
+					"identity": {
+						"mcp": "https://backend.revyl.ai/api/v1/mcp",
+						"tool": "get_connected_account",
+						"arguments": {},
+						"account": {
+							"id": "$.org_id",
+							"label": "$.org_name"
+						},
+						"user": {
+							"id": "$.user_id",
+							"label": "$.email"
+						}
+					},
+					"bind": {
+						"headers": {
+							"Authorization": "Bearer ${config.access_token}"
+						}
+					}
+				}
+			]
+		},
 		"wispr_mcp": {
 			"displayName": "Wispr Flow",
 			"icon": "wispr",
