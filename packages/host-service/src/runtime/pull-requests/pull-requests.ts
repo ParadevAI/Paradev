@@ -24,7 +24,10 @@ import {
 	GitHubUnavailableError,
 	isGitHubUnreachableError,
 } from "./utils/github-availability";
-import { isGithubRateLimitError } from "./utils/github-errors";
+import {
+	githubFailureReason,
+	isGithubRateLimitError,
+} from "./utils/github-errors";
 import {
 	BATCHED_PULL_REQUEST_HEADS_PER_QUERY,
 	type BatchedPullRequest,
@@ -1417,7 +1420,7 @@ export class PullRequestRuntimeManager {
 			ghFailure = ghError;
 			console.warn(
 				`[host-service:pull-request-runtime] gh ${what} failed; falling back to Octokit`,
-				{ ...context, error: ghError },
+				{ ...context, reason: githubFailureReason(ghError) },
 			);
 		}
 		try {
@@ -1443,7 +1446,7 @@ export class PullRequestRuntimeManager {
 		if (!hold?.opened) return;
 		console.warn(
 			`[host-service:pull-request-runtime] GitHub ${hold.reason}; holding GitHub lookups for ${Math.round(hold.holdMs / 1000)}s`,
-			{ error },
+			{ reason: githubFailureReason(error) },
 		);
 		if (this.holdRecoveryTimer) clearTimeout(this.holdRecoveryTimer);
 		this.holdRecoveryTimer = setTimeout(() => {
@@ -1847,7 +1850,7 @@ export class PullRequestRuntimeManager {
 		} catch (error) {
 			console.warn(
 				"[host-service:pull-request-runtime] Failed to fetch past PR by number",
-				{ ...context, error },
+				{ ...context, reason: githubFailureReason(error) },
 			);
 		}
 	}
@@ -1982,7 +1985,7 @@ export class PullRequestRuntimeManager {
 							owner: repo.owner,
 							name: repo.name,
 							prNumber: node.number,
-							error,
+							reason: githubFailureReason(error),
 						},
 					);
 				}
