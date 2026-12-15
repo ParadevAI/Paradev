@@ -694,10 +694,11 @@ export class TerminalAgentStore extends EventEmitter {
 		this.subagentsByTerminal.delete(terminalId);
 		if (existing) {
 			console.log(
-				"[terminal-agents] agent ended (agent, reason, ms):",
+				"[terminal-agents] agent ended (agent, reason, ms, last event):",
 				isBuiltinAgentId(existing.agentId) ? existing.agentId : "custom",
 				reason,
 				endedAt - existing.startedAt,
+				existing.lastEventType,
 			);
 		}
 

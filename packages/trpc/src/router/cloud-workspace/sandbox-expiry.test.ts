@@ -1,5 +1,7 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, spyOn, test } from "bun:test";
+import * as Sentry from "@sentry/core";
 import { db } from "@superset/db/client";
+import { cloudWorkspaceBoots } from "@superset/db/schema";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
@@ -30,6 +32,7 @@ let liveStarting: boolean;
 let calls: string[];
 let watches: { delaySeconds?: number; deduplicationId?: string }[];
 let writeError: Error | null;
+let endedBoots: { id: string; startedAt: Date }[];
 let writes: {
 	set: Record<string, unknown>;
 	where: string;
@@ -45,7 +48,7 @@ stub(db.query.cloudWorkspaces, {
 	}),
 });
 stub(db, {
-	update: () => ({
+	update: (table: unknown) => ({
 		set: (values: Record<string, unknown>) => ({
 			where: (where: SQL) => {
 				const rendered = dialect.sqlToQuery(where);
@@ -56,6 +59,7 @@ stub(db, {
 				});
 				return Object.assign(Promise.resolve(), {
 					returning: async () => {
+						if (table === cloudWorkspaceBoots) return endedBoots;
 						if (writeError) throw writeError;
 						const boxGuard = rendered.sql.match(
 							/"provider_sandbox_id" = \$(\d+)/,
@@ -150,6 +154,7 @@ beforeEach(() => {
 		return { sessionId: "session_2" };
 	};
 	writeError = null;
+	endedBoots = [];
 });
 
 function expectAsleepGuardedBy(sessionId: string) {
@@ -313,6 +318,34 @@ describe("recordBootEnd", () => {
 		expect(writes[0]?.set).toEqual({ endReason: "archived" });
 		expect(writes[0]?.where).not.toContain("vercel_session_id");
 		expect(writes[0]?.params).toEqual(["ws_1"]);
+	});
+
+	test("each boot it ends is logged with the reason and its age", async () => {
+		const logged: unknown[][] = [];
+		const info = spyOn(Sentry.logger, "info").mockImplementation(
+			(...args: unknown[]) => {
+				logged.push(args);
+			},
+		);
+		endedBoots = [{ id: "boot_1", startedAt: new Date(Date.now() - MINUTE) }];
+		try {
+			await recordBootEnd(
+				{ cloudWorkspaceId: "ws_1", organizationId: "org_1" },
+				{ sessionId: "session_1", reason: "idle" },
+			);
+		} finally {
+			info.mockRestore();
+		}
+		expect(logged).toEqual([
+			[
+				"boot.stopped",
+				expect.objectContaining({
+					"boot.id": "boot_1",
+					"end.reason": "idle",
+					"boot.age_ms": expect.any(Number),
+				}),
+			],
+		]);
 	});
 });
 

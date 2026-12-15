@@ -36,6 +36,7 @@ import {
 	type MemberContext,
 	organizationOrFirst,
 } from "../../lib/cloud-guards";
+import { logControl } from "../../lib/control-log";
 import { callMoves } from "../../lib/moves";
 import { nudge, readWorkspaceForwards } from "../../lib/realtime";
 import {
@@ -692,6 +693,22 @@ export const cloudWorkspaceRouter = {
 		.mutation(({ ctx, input }) => {
 			const grant = async () => {
 				const row = await loadReadyWorkspace(ctx, input.id);
+				if (input.wake) {
+					logControl(
+						"wake.requested",
+						{
+							cloudWorkspaceId: row.id,
+							organizationId: row.organizationId,
+							caller: "cloudWorkspace.access",
+						},
+						{
+							"workspace.status": row.status,
+							"user.id": ctx.principal.userId,
+							"client.product": ctx.client?.product ?? "unknown",
+							"client.version": ctx.client?.version ?? "unknown",
+						},
+					);
+				}
 				const address = await addressSandbox(
 					row,
 					input.wake ? "wake" : "address",
