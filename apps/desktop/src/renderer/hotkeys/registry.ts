@@ -368,6 +368,19 @@ export const HOTKEYS_REGISTRY = {
 			message: "Expand the right pane to fill the window, or restore it",
 		}),
 	},
+	TOGGLE_WORKSPACE_ACTIVITY: {
+		key: {
+			mac: L("meta+shift+a"),
+			windows: L("ctrl+shift+alt+a"),
+			linux: L("ctrl+shift+alt+a"),
+		},
+		label: msg({ message: "Toggle Workspace Activity" }),
+		category: "Layout",
+		description: msg({
+			message:
+				"Show or hide the workspace activity panel beside chats and terminals",
+		}),
+	},
 	OPEN_DIFF_VIEWER: {
 		key: {
 			mac: L("meta+shift+g"),

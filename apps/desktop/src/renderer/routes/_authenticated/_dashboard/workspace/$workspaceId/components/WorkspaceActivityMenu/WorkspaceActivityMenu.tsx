@@ -25,6 +25,7 @@ import { useWorkspaceTerminalSessions } from "renderer/hooks/host-service/useWor
 import { useActiveOrganizationId } from "renderer/hooks/useActiveOrganizationId";
 import { useDebouncedValue } from "renderer/hooks/useDebouncedValue";
 import { useParadevShell } from "renderer/hooks/useParadevShell";
+import { HotkeyLabel, useHotkey } from "renderer/hotkeys";
 import {
 	usePagePolicy,
 	usePullRequestLinkPolicy,
@@ -583,6 +584,7 @@ export function WorkspaceActivityMenu({
 		}
 		setFloating(!popoverOpen);
 	};
+	useHotkey("TOGGLE_WORKSPACE_ACTIVITY", onTriggerClick);
 
 	const hidePanel = () => {
 		triggerRef.current?.focus();
@@ -946,11 +948,14 @@ export function WorkspaceActivityMenu({
 						</button>
 					</TooltipTrigger>
 					<TooltipContent side="bottom">
-						{open ? (
-							<Trans>Hide workspace activity</Trans>
-						) : (
-							<Trans>Show workspace activity</Trans>
-						)}
+						<HotkeyLabel
+							label={
+								open
+									? t({ message: "Hide workspace activity" })
+									: t({ message: "Show workspace activity" })
+							}
+							id="TOGGLE_WORKSPACE_ACTIVITY"
+						/>
 					</TooltipContent>
 				</Tooltip>
 				{shortcut === "pullRequest" && currentPr && currentPrState ? (
