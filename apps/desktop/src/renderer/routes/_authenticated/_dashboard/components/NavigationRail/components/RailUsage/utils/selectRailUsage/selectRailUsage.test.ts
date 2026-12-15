@@ -139,6 +139,20 @@ describe("selectRailUsage", () => {
 		).toEqual([]);
 	});
 
+	it("does not pin the next Codex login at the same profile path", () => {
+		const login = account({
+			agent: "codex",
+			accountKey: "/profiles/work/auth.json",
+			email: "first@example.com",
+		});
+		const ids = railUsageAccounts([login], "codex").map(({ id }) => id);
+		expect(
+			selectRailUsage([{ ...login, email: "second@example.com" }], null, {
+				selectedAccounts: { codex: ids },
+			}),
+		).toEqual([]);
+	});
+
 	it("shows pdev after the other logins, and not when it has no limit", () => {
 		const pdev = {
 			agent: "pdev" as const,

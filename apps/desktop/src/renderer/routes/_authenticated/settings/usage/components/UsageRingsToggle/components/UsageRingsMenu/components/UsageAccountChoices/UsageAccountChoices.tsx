@@ -34,6 +34,10 @@ export function UsageAccountChoices({
 		.map((choice) => choice.id);
 	const visible = !hidden && (agent === "pdev" || selectedIds.length > 0);
 	const partial = visible && selectedIds.length < choices.length;
+	const names = choices.map(({ account }) => {
+		const name = agentAccountName(account) ?? account.sourceLabel;
+		return hideEmails && name.includes("@") ? "••••••" : name;
+	});
 	const heading = (
 		<>
 			<img src={icon} alt="" className="size-4 object-contain" />
@@ -80,16 +84,23 @@ export function UsageAccountChoices({
 			</div>
 			{multiple && expanded && (
 				<fieldset id={id} aria-label={label} className="min-w-0 pl-6">
-					{choices.map(({ account, id, selected }) => {
-						const name = agentAccountName(account) ?? account.sourceLabel;
+					{choices.map(({ account, id, selected }, index) => {
+						const name = names[index];
+						const duplicate = names.indexOf(name) !== names.lastIndexOf(name);
+						const detail = account.plan ?? account.label ?? account.sourceLabel;
 						return (
 							<Label
 								key={id}
 								className="h-7 min-w-0 rounded-md px-2.5 text-xs font-normal hover:bg-accent"
 							>
-								<span className="min-w-0 flex-1 truncate">
-									{hideEmails && name.includes("@") ? "••••••" : name}
-								</span>
+								<span className="min-w-0 flex-1 truncate">{name}</span>
+								{duplicate &&
+									detail !== name &&
+									!(hideEmails && detail.includes("@")) && (
+										<span className="max-w-1/3 truncate text-[11px] text-muted-foreground">
+											{detail}
+										</span>
+									)}
 								{account.isDefault && (
 									<span className="text-[11px] text-muted-foreground">
 										<Trans>Default</Trans>

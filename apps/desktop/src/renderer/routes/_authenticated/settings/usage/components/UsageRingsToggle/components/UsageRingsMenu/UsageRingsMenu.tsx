@@ -4,7 +4,10 @@ import { Popover, PopoverContent, PopoverTrigger } from "@superset/ui/popover";
 import { useId } from "react";
 import { LuRotateCcw, LuSlidersHorizontal } from "react-icons/lu";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
-import { railUsageAccounts } from "renderer/routes/_authenticated/utils/railUsageAccounts";
+import {
+	MAX_SELECTED_ACCOUNTS,
+	railUsageAccounts,
+} from "renderer/routes/_authenticated/utils/railUsageAccounts";
 import {
 	DEFAULT_RAIL_USAGE,
 	type RailUsagePreferences,
@@ -85,7 +88,16 @@ export function UsageRingsMenu({
 						hidden={hiddenProviders.includes(agent)}
 						onChange={(visible, ids) => {
 							const next = { ...selectedAccounts };
-							if (agent !== "pdev" && ids) next[agent] = ids;
+							if (agent !== "pdev" && ids) {
+								const unavailable =
+									selectedAccounts[agent]?.filter(
+										(id) => !choices.some((choice) => choice.id === id),
+									) ?? [];
+								next[agent] = [...ids, ...unavailable].slice(
+									0,
+									MAX_SELECTED_ACCOUNTS,
+								);
+							}
 							onChange({
 								selectedAccounts: next,
 								hiddenProviders: visible

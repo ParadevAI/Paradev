@@ -3,6 +3,7 @@ import type {
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
 import { buildContentKey } from "renderer/routes/_authenticated/_dashboard/utils/buildContentKey";
+import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
 import type { PdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 import { isModelScopedWindow } from "../isModelScopedWindow";
 
@@ -46,10 +47,11 @@ export function railUsageAccounts(
 			return [];
 		const rings = ringWindows(account);
 		if (!rings.length) return [];
-		const id = buildContentKey(
-			agent,
-			account.quotaIdentity ?? account.accountKey,
-		);
+		const source =
+			account.email && !routerAccountId(account)
+				? JSON.stringify([account.accountKey, account.email.toLowerCase()])
+				: account.accountKey;
+		const id = buildContentKey(agent, account.quotaIdentity ?? source);
 		return [{ account, rings, id }];
 	});
 	const primary =

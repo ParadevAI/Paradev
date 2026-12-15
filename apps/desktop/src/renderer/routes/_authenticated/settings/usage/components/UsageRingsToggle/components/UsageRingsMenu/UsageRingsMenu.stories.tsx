@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
+import { railUsageAccounts } from "renderer/routes/_authenticated/utils/railUsageAccounts";
 import { DEFAULT_RAIL_USAGE } from "renderer/stores/settings";
 import { useThemeStore } from "renderer/stores/theme";
 import { darkTheme } from "shared/themes";
@@ -173,3 +174,36 @@ export const Unavailable: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+export const SharedEmail: Story = {
+	args: { accounts: [work, { ...personal, email: work.email }] },
+	play: async ({ canvasElement }) => {
+		const menu = await openMenu(canvasElement);
+		await expect(
+			menu.getByRole("checkbox", { name: /dev@studio.example.*Max/ }),
+		).not.toBeChecked();
+	},
+};
+
+export const UnavailableSelection: Story = {
+	args: {
+		accounts: [work, personal],
+		preferences: {
+			hiddenProviders: [],
+			selectedAccounts: {
+				claude: [
+					"offline",
+					...railUsageAccounts([work], "claude").map((choice) => choice.id),
+				],
+			},
+		},
+	},
+	play: async ({ canvasElement, args }) => {
+		const menu = await openMenu(canvasElement);
+		await userEvent.click(menu.getByText("dev@example.com"));
+		await expect(args.onChange).toHaveBeenLastCalledWith({
+			hiddenProviders: [],
+			selectedAccounts: { claude: expect.arrayContaining(["offline"]) },
+		});
+	},
+};
