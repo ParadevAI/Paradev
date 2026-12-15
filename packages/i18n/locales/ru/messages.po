@@ -339,8 +339,8 @@ msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Удалена # рабочая область} few {Удалено # рабочие области} many {Удалено # рабочих областей} other {Удалено # рабочей области}}"
 
 #. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days, unless it has unsaved work.} other {Deleted in 15 days, unless they have unsaved work.}}"
-msgstr "{0, plural, one {Будет удалена через 15 дней, если в ней нет несохранённой работы.} few {Будут удалены через 15 дней, если в них нет несохранённой работы.} many {Будут удалены через 15 дней, если в них нет несохранённой работы.} other {Будут удалены через 15 дней, если в них нет несохранённой работы.}}"
+msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
+msgstr "{0, plural, one {Будет удалена через 15 дней.} few {Будут удалены через 15 дней.} many {Будут удалены через 15 дней.} other {Будут удалены через 15 дней.}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -7650,8 +7650,8 @@ msgstr "Удалён {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} удалён"
 
-msgid "Deleted 15 days after archiving, unless they have unsaved work"
-msgstr "Удаляются через 15 дней после архивации, если в них нет несохранённой работы"
+msgid "Deleted 15 days after archiving"
+msgstr "Удаляются через 15 дней после архивации"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"

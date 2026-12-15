@@ -339,8 +339,8 @@ msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Smazán # pracovní prostor} few {Smazány # pracovní prostory} many {Smazáno # pracovního prostoru} other {Smazáno # pracovních prostorů}}"
 
 #. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days, unless it has unsaved work.} other {Deleted in 15 days, unless they have unsaved work.}}"
-msgstr "{0, plural, one {Smaže se za 15 dní, pokud nemá neuloženou práci.} few {Smažou se za 15 dní, pokud nemají neuloženou práci.} many {Smažou se za 15 dní, pokud nemají neuloženou práci.} other {Smažou se za 15 dní, pokud nemají neuloženou práci.}}"
+msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
+msgstr "{0, plural, one {Smaže se za 15 dní.} few {Smažou se za 15 dní.} many {Smažou se za 15 dní.} other {Smažou se za 15 dní.}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -7650,8 +7650,8 @@ msgstr "Smazáno {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "{name} smazán"
 
-msgid "Deleted 15 days after archiving, unless they have unsaved work"
-msgstr "Smažou se 15 dní po archivaci, pokud nemají neuloženou práci"
+msgid "Deleted 15 days after archiving"
+msgstr "Smažou se 15 dní po archivaci"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"

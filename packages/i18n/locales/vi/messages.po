@@ -339,8 +339,8 @@ msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Đã xóa # workspace} other {Đã xóa # workspace}}"
 
 #. placeholder {0}: archived.length
-msgid "{0, plural, one {Deleted in 15 days, unless it has unsaved work.} other {Deleted in 15 days, unless they have unsaved work.}}"
-msgstr "{0, plural, one {Sẽ bị xóa sau 15 ngày, trừ khi còn công việc chưa lưu.} other {Sẽ bị xóa sau 15 ngày, trừ khi còn công việc chưa lưu.}}"
+msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
+msgstr "{0, plural, one {Sẽ bị xóa sau 15 ngày.} other {Sẽ bị xóa sau 15 ngày.}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -7650,8 +7650,8 @@ msgstr "Đã xóa {deletedWhen} · {deviceNames}"
 msgid "Deleted {name}"
 msgstr "Đã xóa {name}"
 
-msgid "Deleted 15 days after archiving, unless they have unsaved work"
-msgstr "Bị xóa sau 15 ngày kể từ khi lưu trữ, trừ khi còn công việc chưa lưu"
+msgid "Deleted 15 days after archiving"
+msgstr "Bị xóa sau 15 ngày kể từ khi lưu trữ"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"

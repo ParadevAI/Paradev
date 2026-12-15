@@ -20,9 +20,7 @@ export function ArchivedRetentionNote({
 
 	return (
 		<span className={cn("text-[11px] text-muted-foreground", className)}>
-			<Trans>
-				Deleted 15 days after archiving, unless they have unsaved work
-			</Trans>
+			<Trans>Deleted 15 days after archiving</Trans>
 		</span>
 	);
 }
