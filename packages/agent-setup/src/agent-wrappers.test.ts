@@ -747,6 +747,47 @@ describe("agent-wrappers copilot", () => {
 		expect(updated).not.toContain("/tmp/old-hook.sh");
 	});
 
+	it("lets Omarchy select the account without resolving back to Paradev", () => {
+		createCodexWrapper();
+		const dispatcher = path.join(
+			TEST_HOME_DIR,
+			".local/state/omarchy/agent-accounts/bin",
+		);
+		const real = path.join(TEST_ROOT, "omarchy real");
+		mkdirSync(dispatcher, { recursive: true });
+		mkdirSync(real, { recursive: true });
+		writeFileSync(
+			path.join(dispatcher, "codex"),
+			`#!/bin/bash
+export CODEX_HOME="$HOME/selected"
+target=$(type -aP codex | grep -vF /omarchy/agent-accounts/bin/ | head -1)
+[ "$target" = "${real}/codex" ] || exit 42
+exec "$target" "$@"
+`,
+			{ mode: 0o755 },
+		);
+		writeFileSync(
+			path.join(real, "codex"),
+			`#!/bin/bash
+echo "$CODEX_HOME $SUPERSET_AGENT_ID $SUPERSET_WRAPPER_DEPTH_codex"
+`,
+			{ mode: 0o755 },
+		);
+
+		const output = execFileSync(
+			path.join(TEST_BIN_DIR, "codex"),
+			["--version"],
+			{
+				env: {
+					HOME: TEST_HOME_DIR,
+					PATH: `${TEST_BIN_DIR}:${dispatcher}:${TEST_BIN_DIR}:${real}:/usr/bin:/bin`,
+				},
+				encoding: "utf-8",
+			},
+		);
+		expect(output.trim()).toBe(`${TEST_HOME_DIR}/selected codex 1`);
+	});
+
 	it("tails codex's process-scoped TUI session log to drive Start events", () => {
 		createCodexWrapper();
 
