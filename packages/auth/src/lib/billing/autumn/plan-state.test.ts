@@ -20,6 +20,7 @@ const PRO: OrganizationBilling = {
 	paymentState: { kind: "ok" },
 	cloudUsage: null,
 	planTier: "pro",
+	cloudAccess: true,
 	gatedMachineSizes: ["xlarge"],
 	environmentLimit: 3,
 	seatLimit: 5,
@@ -74,6 +75,18 @@ test("an outage keeps the last known plan as it was read, limits included", asyn
 	const fetchSpy = autumnDownWithLastKnown(PRO);
 	try {
 		expect(await organizationBilling("org-outage-pro")).toEqual(PRO);
+	} finally {
+		fetchSpy.mockRestore();
+	}
+});
+
+test("a plan cached before cloud access was stored reads it from its tier", async () => {
+	const { cloudAccess: _, ...cachedBefore } = { ...PRO, planTier: "team" };
+	const fetchSpy = autumnDownWithLastKnown(cachedBefore as OrganizationBilling);
+	try {
+		expect(
+			(await organizationBilling("org-outage-cached-before")).cloudAccess,
+		).toBe(true);
 	} finally {
 		fetchSpy.mockRestore();
 	}
