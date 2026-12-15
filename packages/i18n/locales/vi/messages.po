@@ -4932,10 +4932,6 @@ msgstr "Đóng"
 msgid "Close (Esc)"
 msgstr "Đóng (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Đóng {0}"
-
 msgid "Close {displayName}"
 msgstr "Đóng {displayName}"
 
@@ -6150,9 +6146,6 @@ msgstr "Không thể kiểm tra gói của bạn. Hãy kiểm tra kết nối v�
 
 msgid "Could not clear browsing data"
 msgstr "Không thể xóa dữ liệu duyệt web"
-
-msgid "Could not close session"
-msgstr "Không thể đóng phiên"
 
 msgid "Could not close the session"
 msgstr "Không thể đóng phiên"
@@ -14112,9 +14105,6 @@ msgstr "Chưa có lần chạy nào"
 msgid "No screenshots yet"
 msgstr "Chưa có ảnh chụp màn hình nào"
 
-msgid "No sessions"
-msgstr "Không có phiên nào"
-
 msgid "No sessions running"
 msgstr "Không có phiên nào đang chạy"
 
@@ -20727,9 +20717,6 @@ msgstr "Bắt đầu từ mẫu"
 
 msgid "Start new session"
 msgstr "Bắt đầu phiên mới"
-
-msgid "Start one with +."
-msgstr "Bắt đầu một phiên bằng dấu +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Bắt đầu hoặc dừng lệnh chạy của workspace"

@@ -4932,10 +4932,6 @@ msgstr "Zavřít"
 msgid "Close (Esc)"
 msgstr "Zavřít (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Zavřít {0}"
-
 msgid "Close {displayName}"
 msgstr "Zavřít {displayName}"
 
@@ -6150,9 +6146,6 @@ msgstr "Nepodařilo se ověřit váš plán. Zkontrolujte připojení a zkuste t
 
 msgid "Could not clear browsing data"
 msgstr "Data prohlížení se nepodařilo vymazat"
-
-msgid "Could not close session"
-msgstr "Relaci se nepodařilo zavřít"
 
 msgid "Could not close the session"
 msgstr "Relaci se nepodařilo zavřít"
@@ -14112,9 +14105,6 @@ msgstr "Zatím žádné běhy"
 msgid "No screenshots yet"
 msgstr "Zatím žádné snímky obrazovky"
 
-msgid "No sessions"
-msgstr "Žádné relace"
-
 msgid "No sessions running"
 msgstr "Neběží žádné relace"
 
@@ -20727,9 +20717,6 @@ msgstr "Začít ze šablony"
 
 msgid "Start new session"
 msgstr "Spustit novou relaci"
-
-msgid "Start one with +."
-msgstr "Spusťte ji pomocí +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Spustit nebo zastavit spouštěcí příkaz pracovního prostoru"

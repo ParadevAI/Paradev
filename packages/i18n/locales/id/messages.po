@@ -4932,10 +4932,6 @@ msgstr "Tutup"
 msgid "Close (Esc)"
 msgstr "Tutup (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Tutup {0}"
-
 msgid "Close {displayName}"
 msgstr "Tutup {displayName}"
 
@@ -6150,9 +6146,6 @@ msgstr "Tidak dapat memeriksa paket Anda. Periksa koneksi Anda dan coba lagi."
 
 msgid "Could not clear browsing data"
 msgstr "Tidak bisa membersihkan data penjelajahan"
-
-msgid "Could not close session"
-msgstr "Tidak bisa menutup sesi"
 
 msgid "Could not close the session"
 msgstr "Tidak dapat menutup sesi"
@@ -14112,9 +14105,6 @@ msgstr "Belum ada run"
 msgid "No screenshots yet"
 msgstr "Belum ada tangkapan layar"
 
-msgid "No sessions"
-msgstr "Tidak ada sesi"
-
 msgid "No sessions running"
 msgstr "Tidak ada sesi yang berjalan"
 
@@ -20727,9 +20717,6 @@ msgstr "Mulai dari templat"
 
 msgid "Start new session"
 msgstr "Mulai sesi baru"
-
-msgid "Start one with +."
-msgstr "Mulai satu dengan +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Mulai atau hentikan perintah run workspace"

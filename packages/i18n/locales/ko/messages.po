@@ -4932,10 +4932,6 @@ msgstr "닫기"
 msgid "Close (Esc)"
 msgstr "닫기 (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "{0} 닫기"
-
 msgid "Close {displayName}"
 msgstr "{displayName} 닫기"
 
@@ -6150,9 +6146,6 @@ msgstr "플랜을 확인할 수 없습니다. 연결 상태를 확인한 후 다
 
 msgid "Could not clear browsing data"
 msgstr "인터넷 사용 기록을 삭제하지 못했습니다"
-
-msgid "Could not close session"
-msgstr "세션을 닫을 수 없습니다"
 
 msgid "Could not close the session"
 msgstr "세션을 닫지 못했습니다"
@@ -14112,9 +14105,6 @@ msgstr "아직 실행 기록이 없습니다"
 msgid "No screenshots yet"
 msgstr "아직 스크린샷이 없습니다"
 
-msgid "No sessions"
-msgstr "세션 없음"
-
 msgid "No sessions running"
 msgstr "실행 중인 세션 없음"
 
@@ -20727,9 +20717,6 @@ msgstr "템플릿으로 시작"
 
 msgid "Start new session"
 msgstr "새 세션 시작"
-
-msgid "Start one with +."
-msgstr "+로 시작하세요."
 
 msgid "Start or stop the workspace run command"
 msgstr "워크스페이스 실행 명령을 시작하거나 중지합니다"

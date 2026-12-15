@@ -4932,10 +4932,6 @@ msgstr "關閉"
 msgid "Close (Esc)"
 msgstr "關閉（Esc）"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "關閉{0}"
-
 msgid "Close {displayName}"
 msgstr "關閉{displayName}"
 
@@ -6150,9 +6146,6 @@ msgstr "無法檢查您的方案。請檢查網路連線後再試一次。"
 
 msgid "Could not clear browsing data"
 msgstr "無法清除瀏覽資料"
-
-msgid "Could not close session"
-msgstr "無法關閉會話"
 
 msgid "Could not close the session"
 msgstr "無法關閉會話"
@@ -14112,9 +14105,6 @@ msgstr "還沒有執行過"
 msgid "No screenshots yet"
 msgstr "暫無截圖"
 
-msgid "No sessions"
-msgstr "沒有會話"
-
 msgid "No sessions running"
 msgstr "沒有執行中的會話"
 
@@ -20727,9 +20717,6 @@ msgstr "從模板開始"
 
 msgid "Start new session"
 msgstr "開始新會話"
-
-msgid "Start one with +."
-msgstr "用+新建一個。"
 
 msgid "Start or stop the workspace run command"
 msgstr "啟動或停止工作區執行命令"

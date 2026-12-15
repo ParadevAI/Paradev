@@ -4932,10 +4932,6 @@ msgstr "Kapat"
 msgid "Close (Esc)"
 msgstr "Kapat (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "{0} oturumunu kapat"
-
 msgid "Close {displayName}"
 msgstr "{displayName}'i kapat"
 
@@ -6150,9 +6146,6 @@ msgstr "Planınız kontrol edilemedi. Bağlantınızı kontrol edip tekrar deney
 
 msgid "Could not clear browsing data"
 msgstr "Tarama verileri temizlenemedi"
-
-msgid "Could not close session"
-msgstr "Oturum kapatılamadı"
 
 msgid "Could not close the session"
 msgstr "Oturum kapatılamadı"
@@ -14112,9 +14105,6 @@ msgstr "Henüz çalıştırma yok"
 msgid "No screenshots yet"
 msgstr "Henüz ekran görüntüsü yok"
 
-msgid "No sessions"
-msgstr "Oturum yok"
-
 msgid "No sessions running"
 msgstr "Çalışan oturum yok"
 
@@ -20727,9 +20717,6 @@ msgstr "Şablondan başla"
 
 msgid "Start new session"
 msgstr "Yeni oturum başlat"
-
-msgid "Start one with +."
-msgstr "+ ile bir tane başlatın."
 
 msgid "Start or stop the workspace run command"
 msgstr "Çalışma alanı çalıştırma komutunu başlat veya durdur"

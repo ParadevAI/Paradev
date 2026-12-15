@@ -4932,10 +4932,6 @@ msgstr "閉じる"
 msgid "Close (Esc)"
 msgstr "閉じる (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "{0}を閉じる"
-
 msgid "Close {displayName}"
 msgstr "{displayName}を閉じる"
 
@@ -6150,9 +6146,6 @@ msgstr "プランを確認できませんでした。接続を確認してもう
 
 msgid "Could not clear browsing data"
 msgstr "閲覧データを消去できませんでした"
-
-msgid "Could not close session"
-msgstr "セッションを終了できませんでした"
 
 msgid "Could not close the session"
 msgstr "セッションを閉じられませんでした"
@@ -14112,9 +14105,6 @@ msgstr "実行はまだありません"
 msgid "No screenshots yet"
 msgstr "スクリーンショットはまだありません"
 
-msgid "No sessions"
-msgstr "セッションなし"
-
 msgid "No sessions running"
 msgstr "実行中のセッションはありません"
 
@@ -20727,9 +20717,6 @@ msgstr "テンプレートから開始"
 
 msgid "Start new session"
 msgstr "新しいセッションを開始"
-
-msgid "Start one with +."
-msgstr "+から開始できます。"
 
 msgid "Start or stop the workspace run command"
 msgstr "ワークスペースの実行コマンドを開始または停止する"

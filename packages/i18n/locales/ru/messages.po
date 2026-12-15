@@ -4932,10 +4932,6 @@ msgstr "Закрыть"
 msgid "Close (Esc)"
 msgstr "Закрыть (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Закрыть {0}"
-
 msgid "Close {displayName}"
 msgstr "Закрыть {displayName}"
 
@@ -6150,9 +6146,6 @@ msgstr "Не удалось проверить ваш тарифный план.
 
 msgid "Could not clear browsing data"
 msgstr "Не удалось очистить данные браузера"
-
-msgid "Could not close session"
-msgstr "Не удалось закрыть сессию"
 
 msgid "Could not close the session"
 msgstr "Не удалось закрыть сессию"
@@ -14112,9 +14105,6 @@ msgstr "Запусков пока нет"
 msgid "No screenshots yet"
 msgstr "Скриншотов пока нет"
 
-msgid "No sessions"
-msgstr "Сессий нет"
-
 msgid "No sessions running"
 msgstr "Нет работающих сессий"
 
@@ -20727,9 +20717,6 @@ msgstr "Начать с шаблона"
 
 msgid "Start new session"
 msgstr "Начать новую сессию"
-
-msgid "Start one with +."
-msgstr "Запустите сессию кнопкой +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Запустить или остановить команду запуска рабочей области"

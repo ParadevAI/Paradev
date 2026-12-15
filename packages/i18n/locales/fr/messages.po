@@ -4932,10 +4932,6 @@ msgstr "Fermer"
 msgid "Close (Esc)"
 msgstr "Fermer (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Fermer {0}"
-
 msgid "Close {displayName}"
 msgstr "Fermer {displayName}"
 
@@ -6150,9 +6146,6 @@ msgstr "Impossible de vérifier votre forfait. Vérifiez votre connexion et rée
 
 msgid "Could not clear browsing data"
 msgstr "Impossible d'effacer les données de navigation"
-
-msgid "Could not close session"
-msgstr "Impossible de fermer la session"
 
 msgid "Could not close the session"
 msgstr "Impossible de fermer la session"
@@ -14112,9 +14105,6 @@ msgstr "Aucune exécution pour l'instant"
 msgid "No screenshots yet"
 msgstr "Aucune capture d'écran pour l'instant"
 
-msgid "No sessions"
-msgstr "Aucune session"
-
 msgid "No sessions running"
 msgstr "Aucune session en cours"
 
@@ -20727,9 +20717,6 @@ msgstr "Partir d'un modèle"
 
 msgid "Start new session"
 msgstr "Démarrer une nouvelle session"
-
-msgid "Start one with +."
-msgstr "Démarrez-en une avec +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Démarrer ou arrêter la commande de l'espace de travail"

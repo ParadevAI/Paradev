@@ -4932,10 +4932,6 @@ msgstr "Close"
 msgid "Close (Esc)"
 msgstr "Close (Esc)"
 
-#. placeholder {0}: row.title
-msgid "Close {0}"
-msgstr "Close {0}"
-
 msgid "Close {displayName}"
 msgstr "Close {displayName}"
 
@@ -6150,9 +6146,6 @@ msgstr "Could not check your plan. Check your connection and try again."
 
 msgid "Could not clear browsing data"
 msgstr "Could not clear browsing data"
-
-msgid "Could not close session"
-msgstr "Could not close session"
 
 msgid "Could not close the session"
 msgstr "Could not close the session"
@@ -14112,9 +14105,6 @@ msgstr "No runs yet"
 msgid "No screenshots yet"
 msgstr "No screenshots yet"
 
-msgid "No sessions"
-msgstr "No sessions"
-
 msgid "No sessions running"
 msgstr "No sessions running"
 
@@ -20727,9 +20717,6 @@ msgstr "Start from a template"
 
 msgid "Start new session"
 msgstr "Start new session"
-
-msgid "Start one with +."
-msgstr "Start one with +."
 
 msgid "Start or stop the workspace run command"
 msgstr "Start or stop the workspace run command"
