@@ -49,7 +49,7 @@ export default command({
 		machineSize: string()
 			.enum(...MACHINE_SIZES)
 			.desc(
-				"Machine size of each run's new cloud workspace: `small`, `medium` (the default) or `large`; `xlarge` and `2xlarge` where your plan includes them. Implies --cloud",
+				"Machine size of each run's new cloud workspace: `small`, `medium` or `large` (the default); `xlarge` and `2xlarge` where your plan includes them. Implies --cloud",
 			),
 		continueSession: boolean().desc(
 			"Deliver each run's prompt into the agent session the previous run left, instead of starting another. Without --workspace, the first run's workspace is kept for the next runs",

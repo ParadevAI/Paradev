@@ -756,7 +756,9 @@ export const OPEN_MACHINE_SIZES: readonly MachineSize[] = [
 	"medium",
 	"large",
 ];
-export const DEFAULT_MACHINE_SIZE: MachineSize = "medium";
+export const DEFAULT_MACHINE_SIZE: MachineSize = "large";
+/** Plan hours are quoted on this size. */
+export const ADVERTISED_MACHINE_SIZE: MachineSize = "medium";
 /** The size of a workspace with no stored size: it was made before sizes existed. */
 export const LEGACY_MACHINE_SIZE: MachineSize = "large";
 

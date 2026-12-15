@@ -82,7 +82,7 @@ export const automationsCreate = defineOperation({
 			.enum(MACHINE_SIZES)
 			.optional()
 			.describe(
-				"With targetHostId 'cloud': machine size of each run's new cloud workspace. `small`, `medium` (the default) or `large`; `xlarge` and `2xlarge` where the plan includes them.",
+				"With targetHostId 'cloud': machine size of each run's new cloud workspace. `small`, `medium` or `large` (the default); `xlarge` and `2xlarge` where the plan includes them.",
 			),
 		v2ProjectId: z
 			.string()
