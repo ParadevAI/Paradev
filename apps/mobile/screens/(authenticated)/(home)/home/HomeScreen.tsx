@@ -62,8 +62,8 @@ import { ScopeBar } from "./components/ScopeBar";
 import { useAgentLiveActivity } from "./hooks/useAgentLiveActivity";
 import { useAppReviewPrompt } from "./hooks/useAppReviewPrompt";
 import { useCloudRepos } from "./hooks/useCloudRepos";
-import { useDeleteCloudFolder } from "./hooks/useDeleteCloudFolder";
 import { useFirstPaint } from "./hooks/useFirstPaint";
+import { useGroupMenu } from "./hooks/useGroupMenu";
 import { GRID_GAP, useHomeGrid } from "./hooks/useHomeGrid";
 import { useHostTagFolders } from "./hooks/useHostTagFolders";
 import { useHostsTerminals } from "./hooks/useHostTerminals";
@@ -197,7 +197,7 @@ export function HomeScreen() {
 	);
 	const tagSettingsByHost = useHostTagFolders(scopeHosts);
 	const folderActionsFor = useTagFolderActions(scopeHosts, cache);
-	const deleteCloudFolder = useDeleteCloudFolder();
+	const groupMenuFor = useGroupMenu(folderActionsFor);
 
 	// Mirrors the rows above onto the Lock Screen and Dynamic Island while the
 	// app is open. Foreground-only for now: nothing server-side knows an agent
@@ -415,7 +415,7 @@ export function HomeScreen() {
 			hostPullRequest,
 			cloudPullRequest,
 			folderActionsFor,
-			onDeleteCloudFolder: deleteCloudFolder,
+			groupMenuFor,
 			onCopied: handleCopied,
 			onRetryPresence: refreshPresence,
 			onTogglePlace: togglePlace,
@@ -436,7 +436,7 @@ export function HomeScreen() {
 			hostPullRequest,
 			cloudPullRequest,
 			folderActionsFor,
-			deleteCloudFolder,
+			groupMenuFor,
 			handleCopied,
 			refreshPresence,
 			togglePlace,

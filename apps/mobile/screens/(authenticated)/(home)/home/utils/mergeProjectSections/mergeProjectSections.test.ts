@@ -89,6 +89,70 @@ describe("mergeProjectSections", () => {
 		expect(ids(items)).toEqual(["# paradev", "z", "a"]);
 	});
 
+	test("makes one group of a tag that host and Cloud workspaces both carry", () => {
+		const folder = (
+			machineId: string,
+			name: string,
+			parts: Extract<HomeListItem, { kind: "folderHeader" }>["parts"],
+		): HomeListItem => ({
+			kind: "folderHeader",
+			machineId,
+			folder: { key: `${machineId}:bugs`, tag: "bugs", name, color: null },
+			count: 1,
+			parts,
+			collapsed: false,
+			attention: null,
+			offline: false,
+		});
+		const grouped = (item: HomeListItem): HomeListItem =>
+			item.kind === "workspace" || item.kind === "cloudRow"
+				? { ...item, group: { color: null, bar: null } }
+				: item;
+		const hostPart = {
+			machineId: "m1",
+			projectId: "p1",
+			offline: false,
+			workspaces: [],
+		};
+		const cloudPart = { settings: null, rows: [] };
+		const places = [
+			[
+				header("m1", "p1", { repo: "org/paradev" }),
+				folder("m1", "Bug bash", { hosts: [hostPart], cloud: null }),
+				grouped(row("local", 1)),
+			],
+			[
+				header("cloud", "repo-1", { repo: "org/paradev", cloud: true }),
+				folder("cloud", "bugs", { hosts: [], cloud: cloudPart }),
+				grouped(cloudRow("remote", 2)),
+				cloudRow("loose", 3),
+			],
+		];
+
+		const items = mergeProjectSections(places, options());
+		const groups = items.filter((item) => item.kind === "folderHeader");
+		expect(groups).toHaveLength(1);
+		expect(groups[0]).toMatchObject({
+			machineId: "all",
+			folder: { name: "Bug bash", tag: "bugs" },
+			count: 2,
+			parts: { hosts: [hostPart], cloud: cloudPart },
+		});
+		expect(ids(items)).toEqual(["# p1", "loose", "remote", "local"]);
+
+		const [group] = groups;
+		if (group?.kind !== "folderHeader") throw new Error();
+		const folded = mergeProjectSections(
+			places,
+			options([`all:${group.folder.key}`]),
+		);
+		expect(ids(folded)).toEqual(["# p1", "loose"]);
+		expect(folded.find((item) => item.kind === "folderHeader")).toMatchObject({
+			collapsed: true,
+			attention: "review",
+		});
+	});
+
 	test("lets new workspaces start only on an online host", () => {
 		const [cloudOnly] = mergeProjectSections(
 			[[header("cloud", "r1", { cloud: true }), cloudRow("z", 1)]],

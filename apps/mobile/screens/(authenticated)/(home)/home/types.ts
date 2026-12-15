@@ -21,12 +21,21 @@ export interface ProjectGroups {
 	workspaces: HostWorkspaceItem[];
 }
 
-/** A Cloud repository's groups, for the group menus of its headers. */
-export interface CloudProjectGroups {
-	/** The host whose project keeps the groups' names and colors; null when no host has the repository. */
-	settings: { machineId: string; projectId: string } | null;
-	/** Every row of the repository, for Delete group. */
-	rows: CloudWorkspaceRow[];
+/** Where a group's rows live: the group menu acts on every part. */
+export interface GroupParts {
+	hosts: {
+		machineId: string;
+		projectId: string | null;
+		offline: boolean;
+		/** Every workspace in the scope, hidden ones included, for Delete group. */
+		workspaces: HostWorkspaceItem[];
+	}[];
+	cloud: {
+		/** The online host whose project keeps the name and color; null when none has the repository. */
+		settings: { machineId: string; projectId: string } | null;
+		/** Every row of the repository, for Delete group. */
+		rows: CloudWorkspaceRow[];
+	} | null;
 }
 
 export type HomeListItem =
@@ -70,21 +79,18 @@ export type HomeListItem =
 			target?: { machineId: string; projectId: string | null } | null;
 			afterLabel?: boolean;
 	  }
-	| ({
+	| {
 			kind: "folderHeader";
+			/** A machine id, "cloud", or "all" for a group that merges places. */
 			machineId: string;
+			folder: Omit<TagFolderGroup<unknown>, "workspaces">;
+			count: number;
+			parts: GroupParts;
 			collapsed: boolean;
 			attention: TerminalAttention | null;
 			offline: boolean;
 			bar?: GroupBarSpan | null;
-	  } & (
-			| { folder: TagFolderGroup<HostWorkspaceItem>; groups: ProjectGroups }
-			| {
-					folder: TagFolderGroup<CloudWorkspaceRow>;
-					groups: null;
-					cloudGroups: CloudProjectGroups;
-			  }
-	  ))
+	  }
 	| {
 			kind: "workspace";
 			workspace: HostWorkspaceItem;

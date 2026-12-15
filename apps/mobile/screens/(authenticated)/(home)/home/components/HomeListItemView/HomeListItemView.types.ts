@@ -1,15 +1,16 @@
-import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import type {
 	HostWorkspaceItem,
 	HostWorkspacesCacheOps,
 } from "@/hooks/useHostWorkspaces";
 import type { OrgPullRequest } from "@/screens/(authenticated)/hooks/usePullRequests";
 import type { CloudPullRequest } from "../../hooks/useCloudPullRequests";
+import type { GroupMenu } from "../../hooks/useGroupMenu";
 import type {
 	TerminalAttention,
 	TerminalRowData,
 } from "../../hooks/useHostTerminals";
 import type { TagFolderActions } from "../../hooks/useTagFolderActions";
+import type { HomeListItem } from "../../types";
 
 export interface HomeListContext {
 	cache: HostWorkspacesCacheOps;
@@ -24,11 +25,10 @@ export interface HomeListContext {
 	hostPullRequest: (workspace: HostWorkspaceItem) => OrgPullRequest | undefined;
 	cloudPullRequest: (workspaceId: string) => CloudPullRequest | undefined;
 	folderActionsFor: (machineId: string) => TagFolderActions | null;
-	/** Untags every Cloud row that carries the group's tag. */
-	onDeleteCloudFolder: (
-		tag: string,
-		rows: readonly CloudWorkspaceRow[],
-	) => Promise<void>;
+	/** A group's actions; none where nothing can be changed from here. */
+	groupMenuFor: (
+		header: Extract<HomeListItem, { kind: "folderHeader" }>,
+	) => GroupMenu | undefined;
 	onCopied: () => void;
 	onRetryPresence: () => Promise<void>;
 	onTogglePlace: (placeId: string) => void;

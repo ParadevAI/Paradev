@@ -179,18 +179,18 @@ describe("buildCloudSection", () => {
 			)?.find((item) => item.kind === "folderHeader");
 
 		const header = build(true);
-		if (header?.kind !== "folderHeader" || header.groups) throw new Error();
+		if (header?.kind !== "folderHeader") throw new Error();
 		expect(header.folder.name).toBe("Bug bash");
 		expect(header.bar?.color).toBeDefined();
-		expect(header.cloudGroups.settings).toEqual({
+		expect(header.parts.cloud?.settings).toEqual({
 			machineId: "mac",
 			projectId: "project-1",
 		});
 
 		const offline = build(false);
-		if (offline?.kind !== "folderHeader" || offline.groups) throw new Error();
+		if (offline?.kind !== "folderHeader") throw new Error();
 		expect(offline.folder.name).toBe("Bug bash");
-		expect(offline.cloudGroups.settings).toBeNull();
+		expect(offline.parts.cloud?.settings).toBeNull();
 	});
 
 	test("a collapsed repository hides its rows and carries their attention", () => {

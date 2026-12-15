@@ -16,11 +16,20 @@ interface Section {
 	body: HomeListItem[];
 }
 
+type FolderHeader = Extract<HomeListItem, { kind: "folderHeader" }>;
+
+interface Row {
+	item: HomeListItem;
+	time: number;
+	attention: TerminalAttention | null;
+}
+
 interface Child {
-	items: HomeListItem[];
+	/** Set for a group: its header as one place built it. */
+	folder: FolderHeader | null;
+	rows: Row[];
 	time: number;
 	name: string;
-	attentions: (TerminalAttention | null)[];
 }
 
 interface Group {
@@ -68,53 +77,130 @@ function sectionKeys(section: Section): string[] {
 	return keys;
 }
 
-function childrenOf(body: readonly HomeListItem[], options: MergeOptions) {
+function rowOf(item: HomeListItem, options: MergeOptions): Row | null {
+	if (item.kind === "workspace") {
+		return {
+			item,
+			time: rank(options.hostTime(item.workspace)),
+			attention: options.hostAttention(item.workspace),
+		};
+	}
+	if (item.kind === "cloudRow") {
+		return {
+			item,
+			time: rank(options.cloudTime(item.row)),
+			attention: options.cloudAttention(item.row),
+		};
+	}
+	return null;
+}
+
+const rowName = ({ item }: Row) =>
+	item.kind === "workspace"
+		? item.workspace.name
+		: item.kind === "cloudRow"
+			? item.row.name
+			: "";
+
+const newestFirst = (a: Row, b: Row) =>
+	b.time - a.time || rowName(a).localeCompare(rowName(b));
+
+/**
+ * A project's rows and groups from every place. A group is its tag: the
+ * places' groups with one tag become one group, as on desktop.
+ */
+function childrenOf(sections: readonly Section[], options: MergeOptions) {
 	const children: Child[] = [];
-	let folder: Child | null = null;
-	for (const item of body) {
-		if (item.kind === "folderHeader") {
-			const times = item.groups
-				? item.folder.workspaces.map(options.hostTime)
-				: item.folder.workspaces.map(options.cloudTime);
-			folder = {
-				items: [item],
-				time:
-					options.sort === "created"
-						? Number.NEGATIVE_INFINITY
-						: Math.max(Number.NEGATIVE_INFINITY, ...times.map(rank)),
-				name: item.folder.name,
-				attentions: item.groups
-					? item.folder.workspaces.map(options.hostAttention)
-					: item.folder.workspaces.map(options.cloudAttention),
-			};
-			children.push(folder);
-			continue;
-		}
-		const inFolder =
-			(item.kind === "workspace" && !!item.group) ||
-			(item.kind === "cloudRow" && !!item.group);
-		if (inFolder && folder) {
-			folder.items.push(item);
-			continue;
-		}
-		folder = null;
-		if (item.kind === "workspace") {
+	const byTag = new Map<string, Child>();
+	for (const { body } of sections) {
+		let folder: Child | null = null;
+		for (const item of body) {
+			if (item.kind === "folderHeader") {
+				folder = byTag.get(item.folder.tag) ?? null;
+				if (!folder) {
+					folder = { folder: item, rows: [], time: 0, name: item.folder.name };
+					byTag.set(item.folder.tag, folder);
+					children.push(folder);
+				} else if (folder.folder) {
+					folder.folder = joinFolders(folder.folder, item);
+					folder.name = folder.folder.folder.name;
+				}
+				continue;
+			}
+			const row = rowOf(item, options);
+			if (!row) continue;
+			const inFolder =
+				(item.kind === "workspace" || item.kind === "cloudRow") && !!item.group;
+			if (inFolder && folder) {
+				folder.rows.push(row);
+				continue;
+			}
+			folder = null;
 			children.push({
-				items: [item],
-				time: rank(options.hostTime(item.workspace)),
-				name: item.workspace.name,
-				attentions: [options.hostAttention(item.workspace)],
-			});
-		} else if (item.kind === "cloudRow") {
-			children.push({
-				items: [item],
-				time: rank(options.cloudTime(item.row)),
-				name: item.row.name,
-				attentions: [options.cloudAttention(item.row)],
+				folder: null,
+				rows: [row],
+				time: row.time,
+				name: rowName(row),
 			});
 		}
 	}
+	for (const child of children) {
+		if (!child.folder) continue;
+		child.rows.sort(newestFirst);
+		child.time =
+			options.sort === "created"
+				? Number.NEGATIVE_INFINITY
+				: Math.max(
+						Number.NEGATIVE_INFINITY,
+						...child.rows.map((row) => row.time),
+					);
+	}
 	return children;
+}
+
+/** A name or color a host saved wins over the bare tag another place shows. */
+function joinFolders(first: FolderHeader, next: FolderHeader): FolderHeader {
+	const named = (header: FolderHeader) =>
+		header.folder.color !== null || header.folder.name !== header.folder.tag;
+	return {
+		...first,
+		folder: !named(first) && named(next) ? next.folder : first.folder,
+		count: first.count + next.count,
+		offline: first.offline && next.offline,
+		parts: {
+			hosts: [...first.parts.hosts, ...next.parts.hosts],
+			cloud: first.parts.cloud ?? next.parts.cloud,
+		},
+	};
+}
+
+/** The group's header and rows as the merged list shows them. */
+function folderItems(
+	group: Group,
+	child: Child & { folder: FolderHeader },
+	options: MergeOptions,
+): HomeListItem[] {
+	const { folder } = child.folder;
+	const key = `${group.key}/${folder.tag}`;
+	const collapsed = options.isCollapsed(ALL_PLACES_ID, key);
+	const header: FolderHeader = {
+		...child.folder,
+		machineId: ALL_PLACES_ID,
+		folder: { ...folder, key },
+		collapsed,
+		attention: collapsed
+			? strongestAttention(child.rows.map((row) => row.attention))
+			: null,
+	};
+	if (collapsed) return [header];
+	return [
+		header,
+		...child.rows.map(({ item }) =>
+			item.kind === "workspace" || item.kind === "cloudRow"
+				? { ...item, group: { color: folder.color, bar: null } }
+				: item,
+		),
+	];
 }
 
 function mergedHeader(
@@ -135,15 +221,12 @@ function mergedHeader(
 		projectId: isNone ? NO_PROJECT_SECTION_ID : group.key,
 		name: named?.name ?? "",
 		iconUrl: named?.iconUrl ?? null,
-		count: children.reduce(
-			(sum, child) =>
-				sum +
-				(child.items[0]?.kind === "folderHeader" ? child.attentions.length : 1),
-			0,
-		),
+		count: children.reduce((sum, child) => sum + child.rows.length, 0),
 		collapsed,
 		attention: collapsed
-			? strongestAttention(children.flatMap((child) => child.attentions))
+			? strongestAttention(
+					children.flatMap((child) => child.rows.map((row) => row.attention)),
+				)
 			: null,
 		offline: headers.length > 0 && headers.every((header) => header.offline),
 		cloud: !creator,
@@ -181,13 +264,18 @@ export function mergeProjectSections(
 
 	const items: HomeListItem[] = [];
 	for (const group of groups) {
-		const children = group.sections
-			.flatMap((section) => childrenOf(section.body, options))
-			.sort((a, b) => b.time - a.time || a.name.localeCompare(b.name));
+		const children = childrenOf(group.sections, options).sort(
+			(a, b) => b.time - a.time || a.name.localeCompare(b.name),
+		);
 		const header = mergedHeader(group, children, options);
 		items.push(header);
 		if (header.collapsed) continue;
-		for (const child of children) items.push(...child.items);
+		for (const child of children) {
+			const { folder } = child;
+			if (folder)
+				items.push(...folderItems(group, { ...child, folder }, options));
+			else items.push(...child.rows.map((row) => row.item));
+		}
 	}
 	return withGroupBars(items);
 }

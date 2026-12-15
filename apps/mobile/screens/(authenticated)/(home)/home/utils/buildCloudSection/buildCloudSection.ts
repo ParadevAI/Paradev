@@ -161,11 +161,14 @@ export function buildCloudSection(
 			section.rows,
 			host?.tagSettings ?? [],
 		);
-		const cloudGroups = {
-			settings: host?.online
-				? { machineId: host.machineId, projectId: host.projectId }
-				: null,
-			rows: section.rows,
+		const parts = {
+			hosts: [],
+			cloud: {
+				settings: host?.online
+					? { machineId: host.machineId, projectId: host.projectId }
+					: null,
+				rows: section.rows,
+			},
 		};
 		for (const child of orderProjectChildren(grouped, sort, time)) {
 			if (child.type === "workspace") {
@@ -173,13 +176,19 @@ export function buildCloudSection(
 				continue;
 			}
 			const { folder } = child;
-			const folderCollapsed = isCollapsed(CLOUD_PLACE_ID, folder.key);
+			const folderCollapsed =
+				!expandProjects && isCollapsed(CLOUD_PLACE_ID, folder.key);
 			items.push({
 				kind: "folderHeader",
 				machineId: CLOUD_PLACE_ID,
-				folder,
-				groups: null,
-				cloudGroups,
+				folder: {
+					key: folder.key,
+					tag: folder.tag,
+					name: folder.name,
+					color: folder.color,
+				},
+				count: folder.workspaces.length,
+				parts,
 				collapsed: folderCollapsed,
 				attention: folderCollapsed
 					? strongestAttention(folder.workspaces.map(rowAttention))
