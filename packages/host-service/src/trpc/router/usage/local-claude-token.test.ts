@@ -6,6 +6,7 @@ import { readProfileCredential } from "./claude";
 import {
 	createLocalClaudeProfile,
 	localClaudeTokenInput,
+	replaceLocalClaudeToken,
 } from "./local-claude-token";
 import { discoverClaudeProfiles } from "./profiles";
 
@@ -48,6 +49,30 @@ test("failed provisioning leaves no partial profile", async () => {
 			),
 		).rejects.toThrow("failed");
 		expect(await readdir(home)).toEqual([]);
+	} finally {
+		await rm(home, { recursive: true, force: true });
+	}
+});
+test("a replaced token keeps the profile and rejects other directories", async () => {
+	const home = await mkdtemp(join(tmpdir(), "local-account-"));
+	try {
+		const dir = await createLocalClaudeProfile(input, async () => {}, home);
+		const token = `sk-ant-oat01-${"b".repeat(64)}`;
+		await replaceLocalClaudeToken({ token, label: "Personal" }, dir, home);
+		expect(await readdir(home)).toHaveLength(1);
+		expect((await stat(join(dir, ".paradev-setup-token"))).mode & 0o777).toBe(
+			0o600,
+		);
+		const [profile] = await discoverClaudeProfiles([dir]);
+		if (!profile) throw new Error("profile not discovered");
+		expect(profile.setupTokenLabel).toBe("Personal");
+		expect(await readProfileCredential(profile)).toMatchObject({
+			accessToken: token,
+			selection: dir,
+		});
+		await expect(
+			replaceLocalClaudeToken({ token, label: "Personal" }, home, home),
+		).rejects.toThrow("No local Claude token account");
 	} finally {
 		await rm(home, { recursive: true, force: true });
 	}

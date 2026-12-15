@@ -44,6 +44,7 @@ import {
 import {
 	createLocalClaudeProfile,
 	localClaudeTokenInput,
+	replaceLocalClaudeToken,
 } from "./local-claude-token";
 import { fetchOpencodeAccounts } from "./opencode-quota";
 import { removeClaudeProfile, removeCodexHome } from "./profile-remove";
@@ -134,7 +135,17 @@ export const usageRouter = router({
 	addLocalClaudeToken: protectedProcedure
 		.input(localClaudeTokenInput)
 		.mutation(async ({ ctx, input }) => {
-			const dir = await createLocalClaudeProfile(input, provisionClaudeAccount);
+			if (input.replace) {
+				await replaceLocalClaudeToken(input, input.replace).catch((error) => {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: error instanceof Error ? error.message : String(error),
+					});
+				});
+			}
+			const dir =
+				input.replace ??
+				(await createLocalClaudeProfile(input, provisionClaudeAccount));
 			cachedQuota = null;
 			if (input.makeDefault) {
 				setDefaultAccountSelection(ctx.db, "claude", dir);

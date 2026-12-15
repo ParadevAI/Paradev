@@ -17825,6 +17825,9 @@ msgctxt "Paradev tool"
 msgid "Replaced environment"
 msgstr "Ambiente substituído"
 
+msgid "Replaces the token of this account. Running agents keep the old token until relaunched."
+msgstr "Substitui o token desta conta. Os agentes em execução mantêm o token antigo até serem reiniciados."
+
 msgctxt "Paradev tool"
 msgid "Replacing environment"
 msgstr "Substituindo ambiente"

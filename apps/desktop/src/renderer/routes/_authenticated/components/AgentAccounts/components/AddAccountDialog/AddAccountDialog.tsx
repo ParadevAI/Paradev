@@ -135,6 +135,10 @@ export function AddAccountDialog({
 	}, [open, switchTarget, addMethod]);
 
 	const fromSheet = !!addMethod && !switchTarget;
+	const replacedProfile =
+		switchTarget?.localSetupToken && storage === "local"
+			? switchTarget.selection
+			: null;
 	const autoStarted = useRef(false);
 	const canStart = tokenFlow || (!!loginTarget && !!logins);
 	useEffect(() => {
@@ -218,7 +222,8 @@ export function AddAccountDialog({
 				await client.usage.addLocalClaudeToken.mutate({
 					token,
 					label,
-					makeDefault: firstAccount || !!switchTarget,
+					makeDefault: firstAccount || (!!switchTarget && !replacedProfile),
+					...(replacedProfile ? { replace: replacedProfile } : {}),
 				});
 			} else {
 				const { account } = await client.agentRouter.addClaudeToken.mutate({
@@ -382,8 +387,13 @@ export function AddAccountDialog({
 						className={terminalAttempt > 0 ? "sr-only" : undefined}
 					>
 						{tokenFlow ? (
-							switchTarget &&
-							!(switchTarget.reconnecting && storage === "managed") ? (
+							replacedProfile ? (
+								<Trans>
+									Replaces the token of this account. Running agents keep the
+									old token until relaunched.
+								</Trans>
+							) : switchTarget &&
+								!(switchTarget.reconnecting && storage === "managed") ? (
 								<Trans>
 									The new account becomes the default. Your previous sign-in
 									stays available.

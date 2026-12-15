@@ -333,8 +333,7 @@ export function useAgentAccountActions(agent: AccountAgent) {
 						{ agent: managedAgent, selection: removeTarget.selection },
 						{
 							onSuccess: () => {
-								const removedLabel =
-									removeTarget.email ?? removeTarget.sourceLabel;
+								const removedLabel = accountLabelOf(removeTarget);
 								toast.success(t({ message: `Removed ${removedLabel}.` }));
 								setRemoveTarget(null);
 							},

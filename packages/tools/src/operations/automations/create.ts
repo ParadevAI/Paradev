@@ -55,7 +55,7 @@ export const automationsCreate = defineOperation({
 			.min(1)
 			.max(200)
 			.describe(
-				"Host agent instance id (UUID from /settings/agents) or presetId (e.g. 'claude', 'codex'). A cloud automation runs 'claude' or 'codex'.",
+				"Host agent instance id (UUID from Settings > Terminal > Terminal scripts) or presetId (e.g. 'claude', 'codex'). A cloud automation runs 'claude' or 'codex'.",
 			),
 		targetHostId: z
 			.string()

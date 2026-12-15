@@ -121,6 +121,9 @@ async function readKeychainCredential(): Promise<ClaudeOauthCredential | null> {
 export const STALE_TOKEN_DETAIL = "Refreshes when Claude Code next runs.";
 export const EXPIRED_TOKEN_DETAIL =
 	"Sign-in expired — run /login in Claude Code.";
+export const EXPIRED_SETUP_TOKEN_DETAIL =
+	"Token expired. Reconnect to replace it.";
+export const SETUP_TOKEN_USAGE_DETAIL = "Setup tokens do not report usage.";
 
 /**
  * Claude Code access tokens live about eight hours and the CLI renews them
@@ -499,7 +502,9 @@ export async function fetchClaudeSubscriptionQuota(
 			return {
 				email: apiEmail,
 				status: "token_expired",
-				statusDetail: EXPIRED_TOKEN_DETAIL,
+				statusDetail: setupToken
+					? EXPIRED_SETUP_TOKEN_DETAIL
+					: EXPIRED_TOKEN_DETAIL,
 				windows: [],
 				extraUsage: null,
 			};
@@ -508,7 +513,10 @@ export async function fetchClaudeSubscriptionQuota(
 			return {
 				email: apiEmail,
 				status: "unavailable",
-				statusDetail: `Usage endpoint returned ${usageResponse.status}.`,
+				statusDetail:
+					setupToken && usageResponse.status === 403
+						? SETUP_TOKEN_USAGE_DETAIL
+						: `Usage endpoint returned ${usageResponse.status}.`,
 				windows: [],
 				extraUsage: null,
 			};
