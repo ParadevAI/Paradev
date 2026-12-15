@@ -9,6 +9,7 @@ export {
 	launchSandboxAgentOnce,
 	readPendingSandboxLaunch,
 	readSandboxIdentity,
+	reserveBootRunTerminal,
 	resumeSandboxStartHookRun,
 	runSandboxSelfSeed,
 	runSandboxStartHook,

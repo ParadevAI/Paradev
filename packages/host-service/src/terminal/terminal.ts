@@ -87,6 +87,7 @@ import {
 } from "./lifecycle/lifecycle.ts";
 import { isRemoteUser } from "./remote-user.ts";
 import { repaintNudgeIntermediateSize } from "./repaint-nudge.ts";
+import { isTerminalReserved } from "./reserved-terminals";
 import { listTerminalResourceSessions } from "./resource-sessions.ts";
 import {
 	getShellReadyMarkerEvidence,
@@ -3875,6 +3876,13 @@ export function registerWorkspaceTerminalRoute({
 				// the stall, so don't end agent bindings or respawn — let the
 				// renderer retry until the daemon answers.
 				if (adopted.kind !== "SESSION_NOT_ACTIVE") return adopted;
+				if (isTerminalReserved(terminalId)) {
+					return {
+						error:
+							"This terminal starts again when the workspace's setup finishes.",
+						transient: true,
+					};
+				}
 
 				// Active row but daemon no longer owns the PTY (laptop sleep,
 				// daemon restart, machine reboot). Respawn rather than dead-end

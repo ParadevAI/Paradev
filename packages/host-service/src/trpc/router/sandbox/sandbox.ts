@@ -48,10 +48,13 @@ export function readSandboxBootStatus(): {
 	/** Whether the control plane has pushed the managed environment this process. */
 	environmentPushed: boolean;
 	startedAt: number;
+	/** Changes on every boot, so also on every wake. */
+	bootId: string | null;
 } {
 	const log = readTrimmed(SANDBOX_PATHS.bootLog);
 	return {
 		startedAt: STARTED_AT,
+		bootId: readTrimmed("/proc/sys/kernel/random/boot_id"),
 		environmentPushed: hasManagedEnv(),
 		bundle: readTrimmed(`${SANDBOX_PATHS.bundleRoot}/current.bundle-hash`),
 		runtime: readTrimmed(`${SANDBOX_PATHS.hostRoot}/current.version`),

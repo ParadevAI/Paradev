@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import {
 	type CloudAgentLaunch,
 	describeCloudAgentLaunch,
@@ -21,6 +21,9 @@ import {
 import { eq } from "drizzle-orm";
 import type { HostDb } from "../../db";
 import { projects, workspaces } from "../../db/schema";
+import { getTerminalBaseEnv, waitForTerminalBaseEnv } from "../../terminal/env";
+import { reserveTerminal } from "../../terminal/reserved-terminals";
+import { resolveLaunchShell } from "../../terminal/shell-launch";
 import {
 	createTerminalSessionInternal,
 	isAgentTerminalAlive,
@@ -211,36 +214,41 @@ export function startHookPlan(identity: SandboxIdentity): StartHookPlan {
 	};
 }
 
-const START_HOOK_RUN_TERMINAL = join(
-	SANDBOX_PATHS.run,
-	"start-hook-run-terminal",
-);
-
 export interface StartHookFiles {
 	marker: string;
 	log: string;
 	runTerminal: string;
+	lastRunTerminal: string;
 }
 
 const START_HOOK_FILES: StartHookFiles = {
 	marker: START_HOOK_MARKER,
 	log: START_HOOK_LOG,
-	runTerminal: START_HOOK_RUN_TERMINAL,
+	runTerminal: join(SANDBOX_PATHS.run, "start-hook-run-terminal"),
+	lastRunTerminal: SANDBOX_PATHS.lastRunTerminal,
 };
 
 type StartedRun = { terminalId: string; pid: number | null };
+type StartRunError = { error: string; ended?: boolean };
 
 export interface RunTerminalStarter {
-	start(run: PhaseCommand): Promise<StartedRun | { error: string }>;
+	start(
+		run: PhaseCommand,
+		terminalId: string,
+	): Promise<StartedRun | StartRunError>;
 	isLive(terminalId: string): Promise<boolean>;
 }
 
-function readRunTerminalId(files: StartHookFiles): string | null {
+function readTerminalId(path: string): string | null {
 	try {
-		return readFileSync(files.runTerminal, "utf8").trim() || null;
+		return readFileSync(path, "utf8").trim() || null;
 	} catch {
 		return null;
 	}
+}
+
+function readRunTerminalId(files: StartHookFiles): string | null {
+	return readTerminalId(files.runTerminal);
 }
 
 export function getStartHookRunTerminalId(
@@ -248,6 +256,11 @@ export function getStartHookRunTerminalId(
 ): string | null {
 	const terminalId = readRunTerminalId(files);
 	return terminalId && isLiveTerminalSession(terminalId) ? terminalId : null;
+}
+
+async function launchShell(): Promise<string> {
+	await waitForTerminalBaseEnv();
+	return resolveLaunchShell(getTerminalBaseEnv());
 }
 
 function sessionRunTerminalStarter(
@@ -262,20 +275,74 @@ function sessionRunTerminalStarter(
 				db: ctx.db,
 				eventBus: ctx.eventBus,
 			}),
-		start: async (run) => {
-			const terminalId = crypto.randomUUID();
+		start: async (run, terminalId) => {
 			const result = await createTerminalSessionInternal({
 				terminalId,
 				workspaceId: identity.workspaceId,
 				db: ctx.db,
 				eventBus: ctx.eventBus,
-				initialCommand: run.command,
+				initialCommand: closeOnSuccess(run.command, await launchShell()),
 				...(run.cwd && { cwd: run.cwd }),
 			});
-			if ("error" in result) return { error: result.error };
+			if ("error" in result)
+				return {
+					error: result.error,
+					ended: result.kind === "SESSION_EXITED",
+				};
 			return { terminalId, pid: result.pty.pid };
 		},
 	};
+}
+
+/**
+ * A start script that succeeds ends its shell, which closes its terminal and
+ * tab; one that fails stays open on its error. The group is parsed whole
+ * before it runs, so the script cannot read the `exit` from stdin, and a
+ * trailing comment or newline in it ends on its own line.
+ */
+export function closeOnSuccess(command: string, shellPath: string): string {
+	return basename(shellPath) === "fish"
+		? `begin\n${command}\nend; and exit`
+		: `( ${command}\n); [ $? -eq 0 ] && exit`;
+}
+
+/** Until the boot runner calls the start hook, which a failed checkout skips. */
+const BOOT_RUN_WAIT_FOR_HOOK_MS = 2 * 60_000;
+/** Long enough for a slow setup; past it, a waiting pane gets a plain shell. */
+const BOOT_RUN_WAIT_FOR_SETUP_MS = 30 * 60_000;
+let bootRunReservation: { terminalId: string; release: () => void } | null =
+	null;
+
+/**
+ * Called before host-service listens. A pane that reattaches to the previous
+ * boot's run terminal then waits for this boot's run, instead of respawning
+ * the id as a shell the run command would have to be typed into.
+ */
+export function reserveBootRunTerminal(
+	files: StartHookFiles = START_HOOK_FILES,
+	ttlMs = BOOT_RUN_WAIT_FOR_HOOK_MS,
+): void {
+	if (readRunTerminalId(files)) return;
+	const previous = readTerminalId(files.lastRunTerminal);
+	if (previous)
+		bootRunReservation = {
+			terminalId: previous,
+			release: reserveTerminal(previous, ttlMs),
+		};
+}
+
+function extendBootRunReservation(ttlMs = BOOT_RUN_WAIT_FOR_SETUP_MS): void {
+	if (!bootRunReservation) return;
+	const { terminalId } = bootRunReservation;
+	bootRunReservation = {
+		terminalId,
+		release: reserveTerminal(terminalId, ttlMs),
+	};
+}
+
+function endBootRunReservation(): void {
+	bootRunReservation?.release();
+	bootRunReservation = null;
 }
 
 let runTerminalInFlight: Promise<StartedRun | { error: string }> | null = null;
@@ -288,6 +355,7 @@ function startRunTerminal(
 	runTerminalInFlight ??= startRunTerminalOnce(starter, files, run).finally(
 		() => {
 			runTerminalInFlight = null;
+			endBootRunReservation();
 		},
 	);
 	return runTerminalInFlight;
@@ -301,7 +369,12 @@ async function startRunTerminalOnce(
 	const existing = readRunTerminalId(files);
 	if (existing && (await starter.isLive(existing)))
 		return { terminalId: existing, pid: null };
-	const started = await starter.start(run);
+	const previous = readTerminalId(files.lastRunTerminal);
+	const reusable =
+		previous && !(await starter.isLive(previous)) ? previous : null;
+	let started = reusable ? await starter.start(run, reusable) : null;
+	if (!started || ("error" in started && started.ended))
+		started = await starter.start(run, crypto.randomUUID());
 	if ("error" in started) {
 		console.warn("[sandbox] run terminal not started", {
 			error: started.error,
@@ -309,6 +382,7 @@ async function startRunTerminalOnce(
 		return started;
 	}
 	writeFileSync(files.runTerminal, `${started.terminalId}\n`);
+	writeFileSync(files.lastRunTerminal, `${started.terminalId}\n`);
 	return started;
 }
 
@@ -346,8 +420,12 @@ export async function runSandboxStartHook(
 	if (!options.force && existsSync(files.marker))
 		return { started: false, reason: "already-started" };
 	const plan = startHookPlan(identity);
-	const startRun = async () =>
-		plan.run ? startRunTerminal(starter, files, plan.run) : null;
+	if (!plan.run) endBootRunReservation();
+	const startRun = async () => {
+		if (plan.run) return startRunTerminal(starter, files, plan.run);
+		endBootRunReservation();
+		return null;
+	};
 
 	if (!plan.setup) {
 		const started = await startRun();
@@ -375,6 +453,7 @@ export async function runSandboxStartHook(
 		};
 	}
 
+	if (plan.run) extendBootRunReservation();
 	const command = plan.setup;
 	const log = openSync(files.log, "a");
 	const child = spawn("bash", ["-lc", command], {
@@ -448,8 +527,12 @@ export async function resumeSandboxStartHookRun(
 	}
 	if (!existsSync(files.marker)) return;
 	const plan = startHookPlan(identity);
-	if (!plan.run) return;
+	if (!plan.run) {
+		endBootRunReservation();
+		return;
+	}
 	const setupPid = Number.parseInt(readFileSync(files.marker, "utf8"), 10);
+	extendBootRunReservation();
 	while (setupPid > 0 && isProcessAlive(setupPid)) {
 		await new Promise((resolve) => setTimeout(resolve, SETUP_EXIT_POLL_MS));
 	}

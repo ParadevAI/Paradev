@@ -9,13 +9,16 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { isTerminalReserved } from "../../terminal/reserved-terminals";
 import {
 	readPendingLaunchReport,
 	withoutPendingLaunchReport,
 	withPendingLaunchReport,
 } from "./launchMarker";
 import {
+	closeOnSuccess,
 	type RunTerminalStarter,
+	reserveBootRunTerminal,
 	resumeSandboxStartHookRun,
 	runSandboxStartHook,
 	type SandboxIdentity,
@@ -120,6 +123,7 @@ describe("start hook run terminal", () => {
 			marker: join(root, "start-hook.pid"),
 			log: join(root, "start-hook.log"),
 			runTerminal: join(root, "start-hook-run-terminal"),
+			lastRunTerminal: join(root, "last-run-terminal"),
 		};
 		previousRunMode = process.env.SUPERSET_HOST_RUN_MODE;
 		process.env.SUPERSET_HOST_RUN_MODE = "sandbox";
@@ -142,16 +146,26 @@ describe("start hook run terminal", () => {
 		return { worktreePath: root, workspaceId: "ws-1" } as SandboxIdentity;
 	}
 
-	function fakeStarter(live: string[] = []) {
+	function fakeStarter(
+		live: string[] = [],
+		gone: string[] = [],
+		unreachable: string[] = [],
+	) {
 		const started: string[] = [];
+		const ids: string[] = [];
 		const starter: RunTerminalStarter = {
 			isLive: async (terminalId) => live.includes(terminalId),
-			start: async (run) => {
+			start: async (run, terminalId) => {
+				if (gone.includes(terminalId))
+					return { error: "has ended", ended: true };
+				if (unreachable.includes(terminalId))
+					return { error: "daemon unavailable" };
 				started.push(run.command);
-				return { terminalId: `term-${started.length}`, pid: 4242 };
+				ids.push(terminalId);
+				return { terminalId, pid: 4242 };
 			},
 		};
-		return { starter, started };
+		return { starter, started, ids };
 	}
 
 	async function until(check: () => boolean) {
@@ -162,11 +176,45 @@ describe("start hook run terminal", () => {
 		const identity = identityWith(
 			'[setup.cloud]\nrun = "true"\n[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
 		);
-		const { starter, started } = fakeStarter();
+		const { starter, started, ids } = fakeStarter();
 		await runSandboxStartHook(ctx, identity, { files, starter });
 		await until(() => started.length > 0);
 		expect(started).toEqual(["bun dev"]);
-		expect(readFileSync(files.runTerminal, "utf8").trim()).toBe("term-1");
+		const [terminalId] = ids;
+		expect(readFileSync(files.runTerminal, "utf8").trim()).toBe(
+			terminalId ?? "",
+		);
+		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(
+			terminalId ?? "",
+		);
+	});
+
+	test("after a wake, runs in the terminal the previous boot used", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-before-sleep\n");
+		const { starter, ids } = fakeStarter();
+		await runSandboxStartHook(ctx, identity, { files, starter });
+		expect(ids).toEqual(["term-before-sleep"]);
+		expect(readFileSync(files.runTerminal, "utf8").trim()).toBe(
+			"term-before-sleep",
+		);
+	});
+
+	test("after a wake, a closed run terminal is replaced by a new one", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-closed\n");
+		const { starter, ids } = fakeStarter([], ["term-closed"]);
+		await runSandboxStartHook(ctx, identity, { files, starter });
+		const [terminalId] = ids;
+		expect(ids).toHaveLength(1);
+		expect(terminalId).not.toBe("term-closed");
+		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(
+			terminalId ?? "",
+		);
 	});
 
 	test("a multi-line setup command never reaches the log; its exit is stamped in the boot log", async () => {
@@ -267,6 +315,87 @@ describe("start hook run terminal", () => {
 		expect(started).toEqual([]);
 	});
 
+	test("after a wake, a terminal that fails to start keeps its id for the next try", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-before-sleep\n");
+		const { starter, ids } = fakeStarter([], [], ["term-before-sleep"]);
+		await runSandboxStartHook(ctx, identity, { files, starter });
+		expect(ids).toEqual([]);
+		expect(readFileSync(files.lastRunTerminal, "utf8").trim()).toBe(
+			"term-before-sleep",
+		);
+	});
+
+	test("never types the run into a shell that already holds the previous id", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-shell\n");
+		const { starter, ids } = fakeStarter(["term-shell"]);
+		await runSandboxStartHook(ctx, identity, { files, starter });
+		expect(ids).toHaveLength(1);
+		expect(ids[0]).not.toBe("term-shell");
+	});
+
+	test("a pane waits for the previous boot's run terminal until this boot's run starts", async () => {
+		const identity = identityWith(
+			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-reserved\n");
+		reserveBootRunTerminal(files, 60_000);
+		expect(isTerminalReserved("term-reserved")).toBe(true);
+		await runSandboxStartHook(ctx, identity, {
+			files,
+			starter: fakeStarter().starter,
+		});
+		expect(isTerminalReserved("term-reserved")).toBe(false);
+	});
+
+	test("a pane stops waiting when this boot has no run", async () => {
+		const identity = identityWith('[setup.cloud]\nrun = "sleep 0.2"\n');
+		writeFileSync(files.lastRunTerminal, "term-no-run\n");
+		reserveBootRunTerminal(files, 60_000);
+		const hook = runSandboxStartHook(ctx, identity, {
+			files,
+			starter: fakeStarter().starter,
+		});
+		expect(isTerminalReserved("term-no-run")).toBe(false);
+		await hook;
+	});
+
+	test("a pane stops waiting soon when the start hook never comes", async () => {
+		writeFileSync(files.lastRunTerminal, "term-no-hook\n");
+		reserveBootRunTerminal(files, 1);
+		await until(() => !isTerminalReserved("term-no-hook"));
+		expect(isTerminalReserved("term-no-hook")).toBe(false);
+	});
+
+	test("a pane keeps waiting while setup runs", async () => {
+		const identity = identityWith(
+			'[setup.cloud]\nrun = "sleep 0.2"\n[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
+		);
+		writeFileSync(files.lastRunTerminal, "term-setup\n");
+		reserveBootRunTerminal(files, 1);
+		const hook = runSandboxStartHook(ctx, identity, {
+			files,
+			starter: fakeStarter().starter,
+		});
+		await Bun.sleep(5);
+		expect(isTerminalReserved("term-setup")).toBe(true);
+		await hook;
+		await until(() => !isTerminalReserved("term-setup"));
+		expect(isTerminalReserved("term-setup")).toBe(false);
+	});
+
+	test("a restart on the same boot reserves nothing", () => {
+		writeFileSync(files.lastRunTerminal, "term-this-boot\n");
+		writeFileSync(files.runTerminal, "term-this-boot\n");
+		reserveBootRunTerminal(files, 60_000);
+		expect(isTerminalReserved("term-this-boot")).toBe(false);
+	});
+
 	test("two callers at once start one run terminal", async () => {
 		const identity = identityWith(
 			'[terminals.dev]\nrun = "bun dev"\ndefault = true\n',
@@ -277,5 +406,46 @@ describe("start hook run terminal", () => {
 			runSandboxStartHook(ctx, identity, { force: true, files, starter }),
 		]);
 		expect(started).toEqual(["bun dev"]);
+	});
+});
+
+describe("closeOnSuccess", () => {
+	function shellAfter(shell: string, command: string): string {
+		return spawnSync(shell, ["-f", "-s"], {
+			input: `${closeOnSuccess(command, `/usr/bin/${shell}`)}\necho still-open\n`,
+			encoding: "utf8",
+			env: { PATH: process.env.PATH ?? "" },
+		}).stdout;
+	}
+
+	for (const shell of ["bash", "zsh"].filter(
+		(name) => spawnSync("which", [name]).status === 0,
+	)) {
+		test(`${shell}: ends the shell when the start script succeeds`, () => {
+			expect(shellAfter(shell, "true")).not.toContain("still-open");
+		});
+
+		test(`${shell}: keeps the shell open on a failed start script`, () => {
+			expect(shellAfter(shell, "false")).toContain("still-open");
+		});
+
+		test(`${shell}: a multi-line script or a trailing comment still closes`, () => {
+			expect(shellAfter(shell, "true\ntrue\n")).not.toContain("still-open");
+			expect(shellAfter(shell, "true # dev server")).not.toContain(
+				"still-open",
+			);
+		});
+
+		test(`${shell}: set -e in the start script still stops at a failure`, () => {
+			const output = shellAfter(shell, "set -e\nfalse\necho ran-on");
+			expect(output).not.toContain("ran-on");
+			expect(output).toContain("still-open");
+		});
+	}
+
+	test("fish gets its own grouping", () => {
+		expect(closeOnSuccess("bun dev", "/usr/bin/fish")).toBe(
+			"begin\nbun dev\nend; and exit",
+		);
 	});
 });

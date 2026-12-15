@@ -24,6 +24,7 @@ import type { TerminalLauncher } from "../useTerminalLauncher";
 import { waitForWorkspaceRunStop } from "./waitForWorkspaceRunStop";
 import {
 	applyWorkspaceRunLifecycleEvent,
+	isNewBootRun,
 	markStopped,
 } from "./workspaceRunLifecycle";
 
@@ -128,6 +129,7 @@ export function useWorkspaceRun({
 			{ terminalId: bootRunTerminalId ?? "", workspaceId },
 			{ enabled: bootRunTerminalId !== null },
 		);
+	const bootId = sandboxStatus?.bootId;
 
 	const resolvedMatchedPresets = useMemo(
 		() =>
@@ -175,10 +177,11 @@ export function useWorkspaceRun({
 
 	const bootRunCommand = buildTerminalCommand(configRunDefinition?.commands);
 	const adoptBootRun = useCallback(
-		(terminalId: string) => {
+		(terminalId: string, runBootId: string | null | undefined) => {
 			if (!projectId) return;
 			updateWorkspaceRunTerminals((states) => {
-				states[terminalId] ??= {
+				states[terminalId] = {
+					...(runBootId && { bootId: runBootId }),
 					terminalId,
 					workspaceId,
 					state: "running",
@@ -195,23 +198,43 @@ export function useWorkspaceRun({
 	const isBootRunLive = bootRunProcess?.running === true;
 	useEffect(() => {
 		if (!isBootRunLive || !bootRunTerminalId) return;
-		if (workspaceRunTerminals[bootRunTerminalId]) return;
-		adoptBootRun(bootRunTerminalId);
-	}, [adoptBootRun, bootRunTerminalId, isBootRunLive, workspaceRunTerminals]);
+		const recorded = workspaceRunTerminals[bootRunTerminalId];
+		if (recorded?.state === "running" && bootId && recorded.bootId !== bootId) {
+			updateWorkspaceRunTerminals((states) => {
+				const state = states[bootRunTerminalId];
+				if (state?.state === "running") state.bootId = bootId;
+			});
+			return;
+		}
+		if (!isNewBootRun(recorded, bootId)) return;
+		adoptBootRun(bootRunTerminalId, bootId);
+	}, [
+		adoptBootRun,
+		bootId,
+		bootRunTerminalId,
+		isBootRunLive,
+		updateWorkspaceRunTerminals,
+		workspaceRunTerminals,
+	]);
 
-	const findLiveBootRun = useCallback(async (): Promise<string | null> => {
+	const findLiveBootRun = useCallback(async (): Promise<{
+		terminalId: string;
+		bootId: string | null;
+	} | null> => {
 		if (!isBootRunHost) return null;
 		try {
 			const status = await utils.sandbox.status.fetch(undefined, {
 				staleTime: 0,
 			});
 			const terminalId = status.runTerminalId;
-			if (!terminalId || workspaceRunTerminals[terminalId]) return null;
+			if (!terminalId) return null;
+			if (!isNewBootRun(workspaceRunTerminals[terminalId], status.bootId))
+				return null;
 			const { running } = await utils.terminal.hasRunningProcess.fetch(
 				{ terminalId, workspaceId },
 				{ staleTime: 0 },
 			);
-			return running ? terminalId : null;
+			return running ? { terminalId, bootId: status.bootId } : null;
 		} catch (error) {
 			console.warn("[workspace-run] could not read the boot run", error);
 			return null;
@@ -261,10 +284,10 @@ export function useWorkspaceRun({
 		setIsPending(true);
 		try {
 			if (definition.source === "project-config") {
-				const bootRunId = await findLiveBootRun();
-				if (bootRunId) {
-					adoptBootRun(bootRunId);
-					focusTerminalPane(bootRunId);
+				const bootRun = await findLiveBootRun();
+				if (bootRun) {
+					adoptBootRun(bootRun.terminalId, bootRun.bootId);
+					focusTerminalPane(bootRun.terminalId);
 					return;
 				}
 			}
