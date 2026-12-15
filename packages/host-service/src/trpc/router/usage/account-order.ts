@@ -19,6 +19,23 @@ export interface OrderEntry {
 	key: string;
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isOrderKey(key: string): boolean {
+	return key.startsWith(ROUTER_PREFIX)
+		? UUID.test(key.slice(ROUTER_PREFIX.length))
+		: key.startsWith(LOCAL_PREFIX);
+}
+
+let queue: Promise<unknown> = Promise.resolve();
+
+/** One change of the order or of the launch target at a time, so a slow one cannot overwrite a later one. */
+export function inAccountOrderQueue<T>(task: () => Promise<T>): Promise<T> {
+	const run = queue.then(task, task);
+	queue = run.catch(() => undefined);
+	return run;
+}
+
 function orderPath(home: string): string {
 	return join(home, "state", "account-order");
 }
@@ -75,6 +92,39 @@ export function moveAccountToFront(
 	writeAccountOrder([{ agent, key }, ...readAccountOrder(home)], home);
 }
 
+/**
+ * `next` with the router accounts it does not name kept at the end. A client
+ * sends only the accounts it shows: not those of another organization, and
+ * not those of an agent it hides.
+ */
+export function mergeAccountOrder(
+	previous: readonly OrderEntry[],
+	next: readonly OrderEntry[],
+): OrderEntry[] {
+	const named = new Set(next.map(({ agent, key }) => `${agent}\n${key}`));
+	return [
+		...next,
+		...previous.filter(
+			({ agent, key }) =>
+				key.startsWith(ROUTER_PREFIX) && !named.has(`${agent}\n${key}`),
+		),
+	];
+}
+
+/** Without `agent`, the key is a router account, whose id belongs to one agent. */
+export function forgetAccount(
+	key: string,
+	agent?: OrderedAgent,
+	home = resolveAppHomeDir(),
+): void {
+	const order = readAccountOrder(home);
+	const left = order.filter(
+		(entry) =>
+			entry.key !== key || (agent !== undefined && entry.agent !== agent),
+	);
+	if (left.length !== order.length) writeAccountOrder(left, home);
+}
+
 export function routerIdsInOrder(order: readonly string[]): string[] {
 	return order
 		.filter((key) => key.startsWith(ROUTER_PREFIX))
@@ -105,7 +155,8 @@ export type LaunchTarget =
 /**
  * The account a new launch uses: the first one in the order that can take
  * work. The router tries its own accounts in order, so any router entry
- * stands for all of them.
+ * stands for all of them. Accounts the order does not name come last: the
+ * router's, then the local ones.
  */
 export function launchTarget(
 	order: readonly string[],
@@ -114,7 +165,16 @@ export function launchTarget(
 		localAccounts,
 	}: { routed: boolean; localAccounts: readonly UsageAccount[] },
 ): LaunchTarget | null {
-	for (const key of order) {
+	const named = new Set(order);
+	const unnamed = [
+		...(order.some((key) => key.startsWith(ROUTER_PREFIX))
+			? []
+			: [ROUTER_PREFIX]),
+		...localAccounts
+			.map((account) => localOrderKey(account.selection))
+			.filter((key) => !named.has(key)),
+	];
+	for (const key of [...order, ...unnamed]) {
 		if (key.startsWith(ROUTER_PREFIX)) {
 			if (routed) return { kind: "router" };
 			continue;

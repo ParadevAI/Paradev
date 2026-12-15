@@ -1258,6 +1258,9 @@ msgstr "{name} 已完成"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} 群組，{count, plural, other {# 個工作區}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} 位於第 {position} 位，共 {total} 位。"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} 是內建的，無法移除"
@@ -1308,6 +1311,9 @@ msgstr "{name} 已停止，無法接收訊息。"
 
 msgid "{name} wants more access"
 msgstr "{name} 要求更多存取權限"
+
+msgid "{name} was put back."
+msgstr "{name} 已放回原位。"
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} 會根據別人告訴它的內容自行寫下這些筆記。若要修改某一則,請在聊天中告訴它。"
@@ -16154,6 +16160,9 @@ msgstr "選擇你的代理程式獲取一行安裝命令，或者手動複製配
 msgid "Pick your agents"
 msgstr "選擇你的代理程式"
 
+msgid "Picked up {name}."
+msgstr "已選取 {name}。"
+
 msgid "PID"
 msgstr "PID"
 
@@ -22735,6 +22744,9 @@ msgstr "傳給 {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "待辦"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "若要選取帳戶，請按空白鍵或 Enter 鍵。使用方向鍵移動，按空白鍵或 Enter 鍵放下，按 Escape 鍵取消。"
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "若要恢復與代理的對話，請在其資料夾中執行："

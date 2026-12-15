@@ -1258,6 +1258,9 @@ msgstr "{name} 완료"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} 그룹, {count, plural, other {워크스페이스 #개}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name}은(는) {total}개 중 {position}번째입니다."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name}은(는) 기본 제공이라 제거할 수 없습니다"
@@ -1308,6 +1311,9 @@ msgstr "{name}이(가) 중지되어 메시지를 받을 수 없습니다."
 
 msgid "{name} wants more access"
 msgstr "{name}에서 더 많은 접근 권한을 요청합니다"
+
+msgid "{name} was put back."
+msgstr "{name}을(를) 원래 위치로 되돌렸습니다."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name}이(가) 들은 내용을 바탕으로 이 메모를 직접 작성합니다. 바꾸려면 채팅에서 알려 주세요."
@@ -16154,6 +16160,9 @@ msgstr "한 줄 설치를 위해 에이전트를 고르거나 설정을 직접 �
 msgid "Pick your agents"
 msgstr "에이전트 선택"
 
+msgid "Picked up {name}."
+msgstr "{name}을(를) 선택했습니다."
+
 msgid "PID"
 msgstr "PID"
 
@@ -22735,6 +22744,9 @@ msgstr "{name}에게"
 msgctxt "task status"
 msgid "To do"
 msgstr "할 일"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "계정을 선택하려면 스페이스 또는 Enter 키를 누르세요. 화살표 키로 이동하고, 스페이스 또는 Enter 키로 놓고, Escape 키로 취소합니다."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "에이전트 대화를 재개하려면 해당 폴더에서 다음을 실행하세요:"

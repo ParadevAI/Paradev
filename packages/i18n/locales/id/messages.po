@@ -1258,6 +1258,9 @@ msgstr "{name} selesai"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Grup {name}, {count, plural, other {# workspace}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} ada di posisi {position} dari {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} bawaan dan tidak dapat dihapus"
@@ -1308,6 +1311,9 @@ msgstr "{name} berhenti dan tidak dapat menerima pesan."
 
 msgid "{name} wants more access"
 msgstr "{name} meminta akses lebih"
+
+msgid "{name} was put back."
+msgstr "{name} dikembalikan ke tempatnya."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} menulis catatan ini sendiri, dari apa yang diberitahukan kepadanya. Untuk mengubahnya, beri tahu di chat."
@@ -16154,6 +16160,9 @@ msgstr "Pilih agen Anda untuk pemasangan satu baris, atau salin konfigurasinya s
 msgid "Pick your agents"
 msgstr "Pilih agen Anda"
 
+msgid "Picked up {name}."
+msgstr "{name} diambil."
+
 msgid "PID"
 msgstr "PID"
 
@@ -22735,6 +22744,9 @@ msgstr "ke {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "Belum dikerjakan"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Untuk mengambil akun, tekan Spasi atau Enter. Gunakan tombol panah untuk memindahkannya, Spasi atau Enter untuk meletakkannya, dan Escape untuk membatalkan."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Untuk melanjutkan percakapan agen, jalankan ini di foldernya:"

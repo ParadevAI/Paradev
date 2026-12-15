@@ -340,6 +340,27 @@ describe("sessionAgentAccount", () => {
 });
 
 describe("the person's account order", () => {
+	test("before the person orders an agent, the account launches use comes first", () => {
+		const rows = (localDefault: boolean) =>
+			listAgentAccounts({
+				agent: "claude",
+				routerAccounts: [router({ id: "a" })],
+				localAccounts: [
+					account("system", { selection: null }),
+					account("profile", {
+						selection: "/home/a/.claude-2",
+						quotaIdentity: "other",
+						isDefault: true,
+					}),
+				],
+				localDefault,
+				order: [{ agent: "codex", key: "local:" }],
+			}).map((row) => routerAccountId(row) ?? row.selection);
+
+		expect(rows(true)).toEqual(["/home/a/.claude-2", "a", null]);
+		expect(rows(false)).toEqual(["a", null, "/home/a/.claude-2"]);
+	});
+
 	test("rows follow the saved order, and an account it does not name comes after", () => {
 		const rows = listAgentAccounts({
 			agent: "claude",

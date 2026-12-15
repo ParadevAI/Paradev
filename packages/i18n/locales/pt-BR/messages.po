@@ -1258,6 +1258,9 @@ msgstr "{name} terminou"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Grupo {name}, {count, plural, one {# área de trabalho} other {# áreas de trabalho}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} está na posição {position} de {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} é integrado e não pode ser removido"
@@ -1308,6 +1311,9 @@ msgstr "{name} parou e não pode receber mensagens."
 
 msgid "{name} wants more access"
 msgstr "{name} quer mais acesso"
+
+msgid "{name} was put back."
+msgstr "{name} voltou ao lugar."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} escreve estas notas por conta própria, a partir do que lhe dizem. Para mudar uma, diga a ele no chat."
@@ -16154,6 +16160,9 @@ msgstr "Escolha seu agente para uma instalação em uma linha ou copie a configu
 msgid "Pick your agents"
 msgstr "Escolha seus agentes"
 
+msgid "Picked up {name}."
+msgstr "{name} selecionada."
+
 msgid "PID"
 msgstr "PID"
 
@@ -22735,6 +22744,9 @@ msgstr "para {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "A fazer"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Para pegar uma conta, pressione Espaço ou Enter. Use as setas para movê-la, Espaço ou Enter para soltá-la e Escape para cancelar."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Para retomar uma conversa com um agente, execute isto na pasta dela:"

@@ -1252,6 +1252,9 @@ msgstr "{name}: роботу завершено"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Група {name}, {count, plural, one {# робочий простір} few {# робочі простори} many {# робочих просторів} other {# робочого простору}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name}: позиція {position} з {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} вбудовано, тому його не можна видалити"
@@ -1302,6 +1305,9 @@ msgstr "{name} зупинено, і він не може отримувати п
 
 msgid "{name} wants more access"
 msgstr "{name} запитує більше доступу"
+
+msgid "{name} was put back."
+msgstr "{name}: повернуто на попереднє місце."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} сам пише ці нотатки з того, що йому кажуть. Щоб змінити нотатку, скажіть йому про це в чаті."
@@ -16148,6 +16154,9 @@ msgstr "Виберіть свого агента, щоб установити о
 msgid "Pick your agents"
 msgstr "Виберіть агентів"
 
+msgid "Picked up {name}."
+msgstr "Вибрано: {name}."
+
 msgid "PID"
 msgstr "PID"
 
@@ -22729,6 +22738,9 @@ msgstr "для {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "До виконання"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Щоб узяти обліковий запис, натисніть Пробіл або Enter. Переміщуйте його стрілками, відпустіть Пробілом або Enter, скасуйте клавішею Escape."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Щоб відновити розмову з агентом, виконайте це в її папці:"

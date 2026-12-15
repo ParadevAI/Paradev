@@ -11,7 +11,7 @@ import {
 	accountOrderEntry,
 } from "renderer/routes/_authenticated/utils/agentAccounts";
 
-/** Saves the order new launches try accounts in. Takes every account, in the new order. */
+/** Saves the order new launches try accounts in. Takes every account, in the new order. Settles when the saved order is loaded again. */
 export function useSetAccountOrder(hostUrl: string | null) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
@@ -32,18 +32,19 @@ export function useSetAccountOrder(hostUrl: string | null) {
 				},
 			),
 		onError: (error) => toast.error(errorMessage(error)),
-		onSettled: () => {
-			void queryClient.invalidateQueries({
-				queryKey: [...HOST_ROUTER_ACCOUNTS_QUERY_KEY, hostUrl],
-			});
-			void queryClient.invalidateQueries({
-				queryKey: [...HOST_USAGE_QUOTA_QUERY_KEY, hostUrl],
-			});
-		},
+		onSettled: () =>
+			Promise.all([
+				queryClient.invalidateQueries({
+					queryKey: [...HOST_ROUTER_ACCOUNTS_QUERY_KEY, hostUrl],
+				}),
+				queryClient.invalidateQueries({
+					queryKey: [...HOST_USAGE_QUOTA_QUERY_KEY, hostUrl],
+				}),
+			]),
 	});
 	return {
 		setOrder: (accounts: readonly AgentAccount[]) =>
-			mutation.mutate(accounts.flatMap(accountOrderEntry)),
+			mutation.mutateAsync(accounts.flatMap(accountOrderEntry)),
 		isPending: mutation.isPending,
 	};
 }

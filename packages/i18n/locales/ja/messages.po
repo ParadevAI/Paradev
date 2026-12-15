@@ -1258,6 +1258,9 @@ msgstr "{name} が完了しました"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "グループ {name}、{count, plural, other {# 件のワークスペース}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} は {total} 件中 {position} 番目です。"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} は組み込みのため削除できません"
@@ -1308,6 +1311,9 @@ msgstr "{name} は停止したため、メッセージを受け取れません�
 
 msgid "{name} wants more access"
 msgstr "{name} がより多くのアクセスを求めています"
+
+msgid "{name} was put back."
+msgstr "{name} を元の位置に戻しました。"
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} は伝えられた内容からこれらのメモを自分で書きます。変更するには、チャットで伝えてください。"
@@ -16154,6 +16160,9 @@ msgstr "エージェントを選べば1行でインストールできます。�
 msgid "Pick your agents"
 msgstr "エージェントを選ぶ"
 
+msgid "Picked up {name}."
+msgstr "{name} を選択しました。"
+
 msgid "PID"
 msgstr "PID"
 
@@ -22735,6 +22744,9 @@ msgstr "{name} へ"
 msgctxt "task status"
 msgid "To do"
 msgstr "未着手"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "アカウントを選択するには、スペースキーまたは Enter キーを押します。矢印キーで移動し、スペースキーまたは Enter キーで配置し、Escape キーでキャンセルします。"
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "エージェントとの会話を再開するには、そのフォルダで次を実行します:"

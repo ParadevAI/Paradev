@@ -1258,6 +1258,9 @@ msgstr "{name} 已完成"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} 分组，{count, plural, other {# 个工作区}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} 位于第 {position} 位，共 {total} 位。"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} 是内置的，无法移除"
@@ -1308,6 +1311,9 @@ msgstr "{name} 已停止，无法接收消息。"
 
 msgid "{name} wants more access"
 msgstr "{name} 请求更多访问权限"
+
+msgid "{name} was put back."
+msgstr "{name} 已放回原位。"
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} 会根据别人告诉它的内容自己写下这些笔记。要修改某一条,请在聊天中告诉它。"
@@ -16154,6 +16160,9 @@ msgstr "选择你的智能体获取一行安装命令，或者手动复制配置
 msgid "Pick your agents"
 msgstr "选择你的智能体"
 
+msgid "Picked up {name}."
+msgstr "已选中 {name}。"
+
 msgid "PID"
 msgstr "PID"
 
@@ -22735,6 +22744,9 @@ msgstr "发给 {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "待办"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "要选中账户，请按空格键或 Enter 键。使用方向键移动，按空格键或 Enter 键放下，按 Escape 键取消。"
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "要恢复与智能体的对话，请在其文件夹中运行："

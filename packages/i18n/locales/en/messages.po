@@ -1258,6 +1258,9 @@ msgstr "{name} finished"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} is at position {position} of {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} is built in and cannot be removed"
@@ -1308,6 +1311,9 @@ msgstr "{name} stopped and can't take messages."
 
 msgid "{name} wants more access"
 msgstr "{name} wants more access"
+
+msgid "{name} was put back."
+msgstr "{name} was put back."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
@@ -16154,6 +16160,9 @@ msgstr "Pick your agent for a one-line install, or copy the config by hand. Ever
 msgid "Pick your agents"
 msgstr "Pick your agents"
 
+msgid "Picked up {name}."
+msgstr "Picked up {name}."
+
 msgid "PID"
 msgstr "PID"
 
@@ -22735,6 +22744,9 @@ msgstr "to {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "To do"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "To resume an agent conversation, run this in its folder:"

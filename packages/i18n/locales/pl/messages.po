@@ -1258,6 +1258,9 @@ msgstr "{name} skończył"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Grupa {name}, {count, plural, one {# obszar roboczy} few {# obszary robocze} many {# obszarów roboczych} other {# obszaru roboczego}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} jest na pozycji {position} z {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} jest wbudowany i nie można go usunąć"
@@ -1308,6 +1311,9 @@ msgstr "{name} zatrzymał się i nie może odbierać wiadomości."
 
 msgid "{name} wants more access"
 msgstr "{name} chce szerszego dostępu"
+
+msgid "{name} was put back."
+msgstr "{name} wróciło na swoje miejsce."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} pisze te notatki samodzielnie, na podstawie tego, co usłyszy. Aby którąś zmienić, powiedz mu o tym na czacie."
@@ -16154,6 +16160,9 @@ msgstr "Wybierz swojego agenta, aby zainstalować jedną linijką, albo skopiuj 
 msgid "Pick your agents"
 msgstr "Wybierz agentów"
 
+msgid "Picked up {name}."
+msgstr "Podniesiono: {name}."
+
 msgid "PID"
 msgstr "PID"
 
@@ -22735,6 +22744,9 @@ msgstr "do {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "Do zrobienia"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Aby podnieść konto, naciśnij Spację lub Enter. Przesuwaj je strzałkami, upuść Spacją lub Enterem, a anuluj klawiszem Escape."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Aby wznowić rozmowę z agentem, uruchom to w jej folderze:"

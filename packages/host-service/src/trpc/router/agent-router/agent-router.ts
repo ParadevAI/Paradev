@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
 import {
+	forgetAccount,
 	moveAccountToFront,
 	readAccountOrder,
 	routerOrderKey,
@@ -58,12 +59,15 @@ async function syncAfterChange(target: RouterCaller): Promise<RouterAccount[]> {
 /** The first account of an agent is used at once; a later one leaves the default alone. */
 async function syncAfterAdd(
 	target: RouterCaller,
-	{ agent }: RouterAccount,
+	{ agent, id }: RouterAccount,
 ): Promise<void> {
 	const accounts = await syncAfterChange(target);
 	const isFirst =
 		accounts.filter((account) => account.agent === agent).length === 1;
-	if (isFirst && agent !== "pdev") await clearLocalDefault(agent);
+	if (isFirst && agent !== "pdev") {
+		await clearLocalDefault(agent);
+		moveAccountToFront(agent, routerOrderKey(id));
+	}
 }
 
 async function added(
@@ -208,15 +212,17 @@ export const agentRouterRouter = router({
 
 	remove: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
-		.mutation(({ ctx, input }) =>
-			changed(ctx, (target) =>
+		.mutation(async ({ ctx, input }) => {
+			const result = await changed(ctx, (target) =>
 				callRouter<{ removed: boolean; defaultAccountId: string | null }>(
 					target,
 					`/v1/accounts/${input.id}`,
 					{ method: "DELETE" },
 				),
-			),
-		),
+			);
+			forgetAccount(routerOrderKey(input.id));
+			return result;
+		}),
 
 	myUsage: queryProcedure
 		.meta({ timeoutMs: READ_TIMEOUT_MS })

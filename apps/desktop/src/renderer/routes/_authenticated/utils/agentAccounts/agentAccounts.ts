@@ -155,13 +155,14 @@ export function listAgentAccounts({
 	routerAccounts,
 	localAccounts,
 	localDefault,
-	order = [],
+	order,
 }: {
 	agent: AccountAgent;
 	routerAccounts: readonly RouterAccount[];
 	/** Local accounts of this agent, deduped. */
 	localAccounts: UsageAccount[];
 	localDefault: boolean;
+	/** The saved order. Until it names this agent, the account launches use comes first. */
 	order?: readonly AccountOrderEntry[];
 }): AgentAccount[] {
 	const routedId =
@@ -210,17 +211,21 @@ export function listAgentAccounts({
 				login,
 			};
 		});
-	return inAccountOrder(
-		[
-			...routed,
-			...localAccounts
-				.filter((account) => !merged.has(account))
-				.map((account) =>
-					routedId ? { ...account, isDefault: false } : account,
-				),
-		],
-		order,
-	);
+	const rows = [
+		...routed,
+		...localAccounts
+			.filter((account) => !merged.has(account))
+			.map((account) =>
+				routedId ? { ...account, isDefault: false } : account,
+			),
+	];
+	if (!order) return rows;
+	if (order.some((entry) => entry.agent === agent))
+		return inAccountOrder(rows, order);
+	return [
+		...rows.filter((account) => account.isDefault),
+		...rows.filter((account) => !account.isDefault),
+	];
 }
 
 /** The local login a pick of this row selects. A merged row keeps the launch path: its login while the agent runs on local logins. */

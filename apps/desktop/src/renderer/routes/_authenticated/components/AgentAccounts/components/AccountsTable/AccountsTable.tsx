@@ -35,6 +35,7 @@ import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
 import type { QuotaAgent } from "../../utils/visibleQuotaAgents";
 import { AccountRow, type AccountRowActions } from "./components/AccountRow";
 import { SortableAccountRow } from "./components/SortableAccountRow";
+import { useReorderAnnouncements } from "./hooks/useReorderAnnouncements";
 import { quotaColumns } from "./utils/quotaColumns";
 import { rowButton } from "./utils/rowButton";
 
@@ -61,7 +62,7 @@ export function AccountsTable({
 	actionsFor?: (account: AgentAccount) => AccountRowActions | undefined;
 	showLocalTag?: boolean;
 	/** Rows can be dragged when this is set. It gets the accounts in their new order. */
-	onReorder?: (accounts: AgentAccount[]) => void;
+	onReorder?: (accounts: AgentAccount[]) => Promise<unknown>;
 }) {
 	const { t } = useLingui();
 	const isDark = useIsDarkTheme();
@@ -74,9 +75,15 @@ export function AccountsTable({
 	const savedOrder = accounts.map((account) => account.accountKey).join("\n");
 	const [moved, setMoved] = useState<{
 		from: string;
-		accounts: AgentAccount[];
+		keys: string[];
 	} | null>(null);
-	const ordered = moved?.from === savedOrder ? moved.accounts : accounts;
+	const ordered =
+		moved?.from === savedOrder
+			? moved.keys.flatMap(
+					(key) => accounts.find((account) => account.accountKey === key) ?? [],
+				)
+			: accounts;
+	const accessibility = useReorderAnnouncements(ordered, hideEmails);
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
 		useSensor(KeyboardSensor, {
@@ -90,8 +97,14 @@ export function AccountsTable({
 		const to = ordered.findIndex((a) => a.accountKey === over.id);
 		if (from === -1 || to === -1) return;
 		const next = arrayMove(ordered, from, to);
-		setMoved({ from: savedOrder, accounts: next });
-		onReorder?.(next);
+		const pending = {
+			from: savedOrder,
+			keys: next.map((account) => account.accountKey),
+		};
+		setMoved(pending);
+		const showSaved = () =>
+			setMoved((current) => (current === pending ? null : current));
+		void Promise.resolve(onReorder?.(next)).then(showSaved, showSaved);
 	};
 	const rows = ordered.map((account) => ({
 		account,
@@ -204,6 +217,7 @@ export function AccountsTable({
 						sensors={sensors}
 						collisionDetection={closestCenter}
 						onDragEnd={onDragEnd}
+						accessibility={accessibility}
 					>
 						<SortableContext
 							items={ordered.map((account) => account.accountKey)}
