@@ -21,6 +21,14 @@ export interface ProjectGroups {
 	workspaces: HostWorkspaceItem[];
 }
 
+/** A Cloud repository's groups, for the group menus of its headers. */
+export interface CloudProjectGroups {
+	/** The host whose project keeps the groups' names and colors; null when no host has the repository. */
+	settings: { machineId: string; projectId: string } | null;
+	/** Every row of the repository, for Delete group. */
+	rows: CloudWorkspaceRow[];
+}
+
 export type HomeListItem =
 	| {
 			kind: "placeLabel";
@@ -71,8 +79,11 @@ export type HomeListItem =
 			bar?: GroupBarSpan | null;
 	  } & (
 			| { folder: TagFolderGroup<HostWorkspaceItem>; groups: ProjectGroups }
-			/** A Cloud group: read-only, its tag has no folder settings. */
-			| { folder: TagFolderGroup<CloudWorkspaceRow>; groups: null }
+			| {
+					folder: TagFolderGroup<CloudWorkspaceRow>;
+					groups: null;
+					cloudGroups: CloudProjectGroups;
+			  }
 	  ))
 	| {
 			kind: "workspace";
@@ -101,5 +112,6 @@ export type HomeListItem =
 			row: CloudWorkspaceRow;
 			/** No repo header above it, as in Pinned. */
 			outsideProject?: boolean;
-			grouped?: boolean;
+			/** Set for a row inside a group: its colour and piece of the group's bar. */
+			group?: { color: string | null; bar: GroupBarSpan | null };
 	  };

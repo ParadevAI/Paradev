@@ -39,27 +39,35 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 				<Icon as={Ellipsis} className="text-muted-foreground size-4" />
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end" className="w-52">
-				<DropdownMenuItem onPress={onRename}>
-					<Text>{t({ message: "Rename group" })}</Text>
-				</DropdownMenuItem>
-				<DropdownMenuSeparator />
-				<DropdownMenuLabel>
-					{t({ message: "Set group color" })}
-				</DropdownMenuLabel>
-				{colors.map((option) => (
-					<DropdownMenuItem
-						key={option.value ?? "default"}
-						onPress={() => onSetColor(option.value)}
-					>
-						<View className="size-4 items-center justify-center">
-							{option.value === color ? (
-								<Icon as={Check} className="size-4" />
-							) : null}
-						</View>
-						<Text>{option.label}</Text>
-					</DropdownMenuItem>
-				))}
-				<DropdownMenuSeparator />
+				{onRename ? (
+					<>
+						<DropdownMenuItem onPress={onRename}>
+							<Text>{t({ message: "Rename group" })}</Text>
+						</DropdownMenuItem>
+						<DropdownMenuSeparator />
+					</>
+				) : null}
+				{onSetColor ? (
+					<>
+						<DropdownMenuLabel>
+							{t({ message: "Set group color" })}
+						</DropdownMenuLabel>
+						{colors.map((option) => (
+							<DropdownMenuItem
+								key={option.value ?? "default"}
+								onPress={() => onSetColor(option.value)}
+							>
+								<View className="size-4 items-center justify-center">
+									{option.value === color ? (
+										<Icon as={Check} className="size-4" />
+									) : null}
+								</View>
+								<Text>{option.label}</Text>
+							</DropdownMenuItem>
+						))}
+						<DropdownMenuSeparator />
+					</>
+				) : null}
 				<DropdownMenuItem variant="destructive" onPress={onDelete}>
 					<Text>{t({ message: "Delete group" })}</Text>
 				</DropdownMenuItem>

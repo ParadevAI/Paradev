@@ -62,7 +62,7 @@ export function HomeListItemView({
 					cache={context.cloudCache}
 					onCopied={context.onCopied}
 					card={card}
-					grouped={item.grouped}
+					group={item.group}
 				/>
 			);
 		case "hostOffline":
@@ -81,6 +81,11 @@ export function HomeListItemView({
 				hostGroup && !item.offline
 					? context.folderActionsFor(item.machineId)
 					: null;
+			const cloudGroup = item.groups ? null : item;
+			const cloudSettings = cloudGroup?.cloudGroups.settings ?? null;
+			const cloudSettingsActions = cloudSettings
+				? context.folderActionsFor(cloudSettings.machineId)
+				: null;
 			return (
 				<View className={item.offline ? "opacity-50" : undefined}>
 					<FolderSectionHeader
@@ -115,7 +120,32 @@ export function HomeListItemView({
 												hostGroup.groups.workspaces,
 											),
 									}
-								: undefined
+								: cloudGroup
+									? {
+											onRename:
+												cloudSettings && cloudSettingsActions
+													? () =>
+															void cloudSettingsActions.renameFolder(
+																cloudSettings.projectId,
+																cloudGroup.folder,
+															)
+													: undefined,
+											onSetColor:
+												cloudSettings && cloudSettingsActions
+													? (color) =>
+															cloudSettingsActions.setFolderColor(
+																cloudSettings.projectId,
+																cloudGroup.folder,
+																color,
+															)
+													: undefined,
+											onDelete: () =>
+												void context.onDeleteCloudFolder(
+													cloudGroup.folder.tag,
+													cloudGroup.cloudGroups.rows,
+												),
+										}
+									: undefined
 						}
 					/>
 				</View>

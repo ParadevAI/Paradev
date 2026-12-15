@@ -29,20 +29,29 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 			colorScheme={theme}
 			style={{ marginRight: -6 }}
 			actions={[
-				{
-					id: "rename",
-					title: t({ message: "Rename group" }),
-					image: MENU_ICON.edit,
-				},
-				{
-					id: "color",
-					title: t({ message: "Set group color" }),
-					subactions: colors.map((option) => ({
-						id: `color:${option.value ?? ""}`,
-						title: option.title,
-						state: option.value === color ? "on" : "off",
-					})),
-				},
+				...(onRename
+					? [
+							{
+								id: "rename",
+								title: t({ message: "Rename group" }),
+								image: MENU_ICON.edit,
+							},
+						]
+					: []),
+				...(onSetColor
+					? [
+							{
+								id: "color",
+								title: t({ message: "Set group color" }),
+								subactions: colors.map((option) => ({
+									id: `color:${option.value ?? ""}`,
+									title: option.title,
+									state:
+										option.value === color ? ("on" as const) : ("off" as const),
+								})),
+							},
+						]
+					: []),
 				{
 					id: "delete",
 					title: t({ message: "Delete group" }),
@@ -52,10 +61,10 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 			]}
 			onPressAction={({ nativeEvent }) => {
 				const { event } = nativeEvent;
-				if (event === "rename") onRename();
+				if (event === "rename") onRename?.();
 				else if (event === "delete") onDelete();
 				else if (event.startsWith("color:")) {
-					onSetColor(event.slice("color:".length) || null);
+					onSetColor?.(event.slice("color:".length) || null);
 				}
 			}}
 		>

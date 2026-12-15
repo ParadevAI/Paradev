@@ -42,29 +42,33 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 						/>
 					}
 				>
-					<SwiftUIButton
-						label={t({ message: "Rename group" })}
-						systemImage="pencil"
-						onPress={onRename}
-					/>
-					<SwiftUIMenu
-						label={t({ message: "Set group color" })}
-						systemImage="paintpalette"
-					>
+					{onRename ? (
 						<SwiftUIButton
-							label={t({ message: "None" })}
-							systemImage={color === null ? "checkmark" : undefined}
-							onPress={() => onSetColor(null)}
+							label={t({ message: "Rename group" })}
+							systemImage="pencil"
+							onPress={onRename}
 						/>
-						{GROUP_COLORS.map((option) => (
+					) : null}
+					{onSetColor ? (
+						<SwiftUIMenu
+							label={t({ message: "Set group color" })}
+							systemImage="paintpalette"
+						>
 							<SwiftUIButton
-								key={option.value}
-								label={i18n._(option.label)}
-								systemImage={option.value === color ? "checkmark" : undefined}
-								onPress={() => onSetColor(option.value)}
+								label={t({ message: "None" })}
+								systemImage={color === null ? "checkmark" : undefined}
+								onPress={() => onSetColor(null)}
 							/>
-						))}
-					</SwiftUIMenu>
+							{GROUP_COLORS.map((option) => (
+								<SwiftUIButton
+									key={option.value}
+									label={i18n._(option.label)}
+									systemImage={option.value === color ? "checkmark" : undefined}
+									onPress={() => onSetColor(option.value)}
+								/>
+							))}
+						</SwiftUIMenu>
+					) : null}
 					{/* biome-ignore lint/a11y/useValidAriaRole: SwiftUI button role, not ARIA */}
 					<SwiftUIButton
 						label={t({ message: "Delete group" })}

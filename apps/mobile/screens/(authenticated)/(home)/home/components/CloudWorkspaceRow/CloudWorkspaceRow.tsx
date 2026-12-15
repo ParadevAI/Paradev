@@ -20,6 +20,7 @@ import {
 } from "@/screens/(authenticated)/workspace/[id]/utils/pullRequest";
 import { useAttentionLabel } from "../../hooks/useAttentionLabel";
 import type { CloudPullRequest } from "../../hooks/useCloudPullRequests";
+import type { GroupBarSpan } from "../../types";
 import { cloudRepoIconUrl, repoShortName } from "../../utils/buildCloudSection";
 import { cloudRowAttention, isCloudRowUnread } from "../../utils/rowAttention";
 import { WorkspaceRowFrame } from "../WorkspaceRowFrame";
@@ -44,7 +45,7 @@ export function CloudWorkspaceRow({
 	cache,
 	onCopied,
 	card = false,
-	grouped = false,
+	group,
 }: {
 	row: CloudWorkspaceRowData;
 	repoFullName: string | null;
@@ -56,7 +57,8 @@ export function CloudWorkspaceRow({
 	onCopied: () => void;
 	/** A cell of Home's wide grid rather than a row of the Cloud list. */
 	card?: boolean;
-	grouped?: boolean;
+	/** Set for a row inside a group: its colour and piece of the group's bar. */
+	group?: { color: string | null; bar: GroupBarSpan | null };
 }) {
 	const { t } = useLingui();
 	const attentionLabel = useAttentionLabel();
@@ -154,7 +156,8 @@ export function CloudWorkspaceRow({
 				)
 			}
 			card={card}
-			grouped={grouped}
+			grouped={group !== undefined}
+			bar={group?.bar ?? null}
 			onPress={() => {
 				noteChatOpen(row.id, Date.now());
 				if (!archived && !savedTab(useLastSessionTabStore.getState(), row.id)) {

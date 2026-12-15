@@ -1,8 +1,9 @@
+import type { TagFolderSettingInput } from "@superset/shared/workspace-tag-folders";
 import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import type { TerminalAttention } from "../../hooks/useHostTerminals/attention";
 import type { WorkspaceSort } from "../../stores/workspacesFilterStore/workspacesFilterStore";
 import type { HomeListItem } from "../../types";
-import { NO_PROJECT_SECTION_ID } from "../buildHostSection";
+import { NO_PROJECT_SECTION_ID, withGroupBars } from "../buildHostSection";
 import { groupByTagFolder } from "../groupByTagFolder";
 import { orderProjectChildren } from "../orderProjectChildren";
 import { strongestAttention } from "../strongestAttention";
@@ -19,6 +20,15 @@ export type CloudRepos =
 	| { status: "error" }
 	| { status: "success"; byWorkspace: ReadonlyMap<string, CloudRepo> };
 
+/** The host project of a repository: where its groups' names and colors are kept. */
+export interface CloudHostProject {
+	machineId: string;
+	projectId: string;
+	tagSettings: readonly TagFolderSettingInput[];
+	/** An offline host still names the groups, but takes no change. */
+	online: boolean;
+}
+
 export interface CloudSectionOptions {
 	sort: WorkspaceSort;
 	/** Archived rows rank by when they were archived. */
@@ -29,6 +39,8 @@ export interface CloudSectionOptions {
 	lifted?: ReadonlySet<string>;
 	/** Ignores project collapse, for a list that merges places and folds them itself. */
 	expandProjects?: boolean;
+	/** By lowercased GitHub owner/name. */
+	hostProject?: (repo: string) => CloudHostProject | null;
 }
 
 export function repoShortName(fullName: string): string {
@@ -79,6 +91,7 @@ export function buildCloudSection(
 		noProjectName,
 		lifted,
 		expandProjects = false,
+		hostProject,
 	}: CloudSectionOptions,
 ): HomeListItem[] | null {
 	const time = (row: CloudWorkspaceRow) =>
@@ -142,11 +155,18 @@ export function buildCloudSection(
 			cloud: true,
 		});
 		if (collapsed) continue;
+		const host = section.repo ? (hostProject?.(section.repo) ?? null) : null;
 		const grouped = groupByTagFolder(
-			id === NO_PROJECT_SECTION_ID ? null : id,
+			host?.projectId ?? (id === NO_PROJECT_SECTION_ID ? null : id),
 			section.rows,
-			[],
+			host?.tagSettings ?? [],
 		);
+		const cloudGroups = {
+			settings: host?.online
+				? { machineId: host.machineId, projectId: host.projectId }
+				: null,
+			rows: section.rows,
+		};
 		for (const child of orderProjectChildren(grouped, sort, time)) {
 			if (child.type === "workspace") {
 				items.push({ kind: "cloudRow", row: child.workspace });
@@ -159,6 +179,7 @@ export function buildCloudSection(
 				machineId: CLOUD_PLACE_ID,
 				folder,
 				groups: null,
+				cloudGroups,
 				collapsed: folderCollapsed,
 				attention: folderCollapsed
 					? strongestAttention(folder.workspaces.map(rowAttention))
@@ -167,9 +188,13 @@ export function buildCloudSection(
 			});
 			if (folderCollapsed) continue;
 			for (const row of folder.workspaces) {
-				items.push({ kind: "cloudRow", row, grouped: true });
+				items.push({
+					kind: "cloudRow",
+					row,
+					group: { color: folder.color, bar: null },
+				});
 			}
 		}
 	}
-	return items;
+	return withGroupBars(items);
 }

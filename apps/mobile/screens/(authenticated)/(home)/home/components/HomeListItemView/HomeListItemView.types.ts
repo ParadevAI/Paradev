@@ -1,3 +1,4 @@
+import type { CloudWorkspaceRow } from "@/hooks/useCloudWorkspaces";
 import type {
 	HostWorkspaceItem,
 	HostWorkspacesCacheOps,
@@ -23,6 +24,11 @@ export interface HomeListContext {
 	hostPullRequest: (workspace: HostWorkspaceItem) => OrgPullRequest | undefined;
 	cloudPullRequest: (workspaceId: string) => CloudPullRequest | undefined;
 	folderActionsFor: (machineId: string) => TagFolderActions | null;
+	/** Untags every Cloud row that carries the group's tag. */
+	onDeleteCloudFolder: (
+		tag: string,
+		rows: readonly CloudWorkspaceRow[],
+	) => Promise<void>;
 	onCopied: () => void;
 	onRetryPresence: () => Promise<void>;
 	onTogglePlace: (placeId: string) => void;

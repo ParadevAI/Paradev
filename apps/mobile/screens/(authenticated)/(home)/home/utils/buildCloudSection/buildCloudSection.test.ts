@@ -152,6 +152,47 @@ describe("buildCloudSection", () => {
 		]);
 	});
 
+	test("a group takes its name, color and menu target from the host that has the repository", () => {
+		const build = (online: boolean) =>
+			buildCloudSection(
+				[row("a", { tags: ["bugs"] })],
+				answered({ a: "Acme/Web" }),
+				{
+					...options,
+					hostProject: (repo) =>
+						repo === "acme/web"
+							? {
+									machineId: "mac",
+									projectId: "project-1",
+									tagSettings: [
+										{
+											projectId: "project-1",
+											tag: "bugs",
+											displayName: "Bug bash",
+											color: "#ff0000",
+										},
+									],
+									online,
+								}
+							: null,
+				},
+			)?.find((item) => item.kind === "folderHeader");
+
+		const header = build(true);
+		if (header?.kind !== "folderHeader" || header.groups) throw new Error();
+		expect(header.folder.name).toBe("Bug bash");
+		expect(header.bar?.color).toBeDefined();
+		expect(header.cloudGroups.settings).toEqual({
+			machineId: "mac",
+			projectId: "project-1",
+		});
+
+		const offline = build(false);
+		if (offline?.kind !== "folderHeader" || offline.groups) throw new Error();
+		expect(offline.folder.name).toBe("Bug bash");
+		expect(offline.cloudGroups.settings).toBeNull();
+	});
+
 	test("a collapsed repository hides its rows and carries their attention", () => {
 		const items = buildCloudSection([row("a")], answered({ a: "acme/web" }), {
 			...options,

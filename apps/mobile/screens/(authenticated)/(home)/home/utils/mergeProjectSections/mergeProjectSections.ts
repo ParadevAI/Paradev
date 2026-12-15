@@ -92,7 +92,7 @@ function childrenOf(body: readonly HomeListItem[], options: MergeOptions) {
 		}
 		const inFolder =
 			(item.kind === "workspace" && !!item.group) ||
-			(item.kind === "cloudRow" && !!item.grouped);
+			(item.kind === "cloudRow" && !!item.group);
 		if (inFolder && folder) {
 			folder.items.push(item);
 			continue;
