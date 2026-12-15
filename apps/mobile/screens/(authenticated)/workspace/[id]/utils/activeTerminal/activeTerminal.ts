@@ -20,7 +20,7 @@ export function activeTerminal({
 	pick,
 	tab,
 	fresh,
-	failedLaunch,
+	dropped,
 	rememberedTerminalId,
 	listed,
 	rowsUnknown,
@@ -35,8 +35,8 @@ export function activeTerminal({
 	pick: TerminalPick | null;
 	tab: string | undefined;
 	fresh: string | undefined;
-	/** A launch id whose chat never started: never shown, wherever it is still named. */
-	failedLaunch: string | null;
+	/** Never shown, wherever still named: a launch that never started, a chat closed on this screen. */
+	dropped: readonly string[];
 	rememberedTerminalId: string | undefined;
 	listed: boolean;
 	rowsUnknown: boolean;
@@ -55,10 +55,10 @@ export function activeTerminal({
 	// swaps it out from under the user when the remembered tab lands.
 	if (!tabsHydrated) return null;
 	const picked = pickedTerminal(pick, tab);
-	if (fresh && fresh !== failedLaunch && fresh === (picked ?? tab))
+	if (fresh && !dropped.includes(fresh) && fresh === (picked ?? tab))
 		return fresh;
 	const candidates = [picked, tab, rememberedTerminalId].filter(
-		(candidate) => candidate !== failedLaunch,
+		(candidate) => !candidate || !dropped.includes(candidate),
 	);
 	// An unanswered or failed list says nothing about whether it is gone.
 	if (!listed || rowsUnknown) {
@@ -77,5 +77,9 @@ export function activeTerminal({
 			return candidate;
 		}
 	}
-	return mostRecentTerminalRow(rows)?.terminalId ?? null;
+	return (
+		mostRecentTerminalRow(
+			rows.filter((row) => !dropped.includes(row.terminalId)),
+		)?.terminalId ?? null
+	);
 }

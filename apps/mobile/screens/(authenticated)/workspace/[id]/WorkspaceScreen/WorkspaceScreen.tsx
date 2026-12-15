@@ -337,7 +337,7 @@ export function WorkspaceScreen() {
 	// died.
 	const [pick, setPick] = useState<TerminalPick | null>(null);
 	const [autoPicked, setAutoPicked] = useState<string | null>(null);
-	const [failedLaunch, setFailedLaunch] = useState<string | null>(null);
+	const [dropped, setDropped] = useState<readonly string[]>([]);
 	const pickedTerminalId = pickedTerminal(pick, params.tab);
 	const pickUnder = useCallback(
 		(terminalId: string, tab: string | null) =>
@@ -420,7 +420,7 @@ export function WorkspaceScreen() {
 	const blankChat = opensBlankChat({
 		hostKnown: host !== null,
 		listed,
-		empty: rows.length === 0,
+		empty: rows.every((row) => dropped.includes(row.terminalId)),
 		launching,
 		failedCreate: failedCreate !== null,
 	});
@@ -471,7 +471,7 @@ export function WorkspaceScreen() {
 				pick,
 				tab: params.tab,
 				fresh: params.fresh,
-				failedLaunch,
+				dropped,
 				rememberedTerminalId,
 				listed,
 				rowsUnknown: unknownSessions,
@@ -487,7 +487,7 @@ export function WorkspaceScreen() {
 			pick,
 			params.tab,
 			params.fresh,
-			failedLaunch,
+			dropped,
 			rememberedTerminalId,
 			listed,
 			unknownSessions,
@@ -903,6 +903,7 @@ export function WorkspaceScreen() {
 	const storedOnly = chatOpen && cloud !== null && sandboxUnreachable;
 	const kindPending =
 		activeTerminalId !== null &&
+		host !== null &&
 		!showsLaunchView(mode) &&
 		tabKind === null &&
 		!hostCompatibility.incompatible &&
@@ -969,7 +970,15 @@ export function WorkspaceScreen() {
 			usePendingPromptsStore.getState().clear(activeTerminalId);
 		}
 	}, [activeTerminalId]);
-	const chatKey = activeTerminalId;
+	const [replacement, setReplacement] = useState<{
+		sessionId: string;
+		key: string;
+	} | null>(null);
+	// A remounted native list draws a frame late, so a replaced chat keeps its pane.
+	const chatKey =
+		replacement?.sessionId === activeTerminalId
+			? replacement.key
+			: activeTerminalId;
 	const loadClock = useLoadClock(chatKey, openStart);
 	useScreenCommitLog(loadClock);
 	const activeChatId = chatOpen ? activeTerminalId : null;
@@ -1051,7 +1060,7 @@ export function WorkspaceScreen() {
 		},
 	);
 	const freshFailed = useEffectEvent((terminalId: string, error: unknown) => {
-		setFailedLaunch(terminalId);
+		setDropped((ids) => [...ids, terminalId]);
 		setScreenParams({ fresh: undefined });
 		Alert.alert(t({ message: "Could not start session" }), errorCopy(error));
 	});
@@ -1114,9 +1123,10 @@ export function WorkspaceScreen() {
 				await queryClient.invalidateQueries({
 					queryKey: getHostTerminalsQueryKey(host.machineId),
 				});
+			if (chatKey) setReplacement({ sessionId, key: chatKey });
 			setScreenParams({ tab: sessionId });
 		},
-		[activeTerminalId, host, queryClient, setScreenParams],
+		[activeTerminalId, chatKey, host, queryClient, setScreenParams],
 	);
 	const startFresh = useCallback(
 		({
@@ -1225,10 +1235,9 @@ export function WorkspaceScreen() {
 			const row = rows.find((candidate) => candidate.terminalId === terminalId);
 			const closing =
 				row?.kind === "chat"
-					? getChatTransport(hostUrl).closeSession({
-							sessionId: terminalId,
-							userClosed: true,
-						})
+					? getChatTransport(hostUrl)
+							.closeSession({ sessionId: terminalId, userClosed: true })
+							.then(() => setDropped((ids) => [...ids, terminalId]))
 					: getHostServiceClientByUrl(hostUrl).terminal.killSession.mutate({
 							terminalId,
 							workspaceId: id,
