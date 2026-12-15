@@ -3295,6 +3295,10 @@ msgid "Archived shown"
 msgstr "보관된 항목 표시 중"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "워크스페이스 보관 완료"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "자동화 보관 중"
 
@@ -3305,6 +3309,10 @@ msgstr "환경 보관 중"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "페이지 보관 중"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "워크스페이스 보관 중"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "이 파일을 삭제할까요? 되돌릴 수 없습니다."

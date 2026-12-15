@@ -3295,6 +3295,10 @@ msgid "Archived shown"
 msgstr "已显示归档"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "已归档工作区"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "正在归档自动化"
 
@@ -3305,6 +3309,10 @@ msgstr "正在归档环境"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "正在归档页面"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "正在归档工作区"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "确定要删除此文件吗？此操作无法撤销。"

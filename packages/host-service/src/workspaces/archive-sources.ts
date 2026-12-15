@@ -12,6 +12,8 @@ export const ARCHIVE_WORKSPACE_SOURCES = [
 	"command-palette",
 	"workspaces-page",
 	"bulk",
+	// `workspaces_archive` with a host, from the CLI or MCP.
+	"tools",
 ] as const;
 export type ArchiveWorkspaceSource = (typeof ARCHIVE_WORKSPACE_SOURCES)[number];
 

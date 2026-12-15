@@ -3295,6 +3295,10 @@ msgid "Archived shown"
 msgstr "Đang hiện mục đã lưu trữ"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "Đã lưu trữ workspace"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Đang lưu trữ tự động hóa"
 
@@ -3305,6 +3309,10 @@ msgstr "Đang lưu trữ môi trường"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "Đang lưu trữ trang"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "Đang lưu trữ workspace"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Bạn chắc chắn muốn xóa tệp này? Không thể hoàn tác."

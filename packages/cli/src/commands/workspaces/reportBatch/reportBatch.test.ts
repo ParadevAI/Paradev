@@ -1,8 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { CLIError } from "@superset/cli-framework";
-import { reportArchive } from "./reportArchive";
+import { reportBatch } from "./reportBatch";
 
-describe("reportArchive on a host", () => {
+describe("reportBatch on a host", () => {
 	test("a mixed batch fails with every id in its data", () => {
 		const report = {
 			deleted: ["ws-1"],
@@ -12,7 +12,7 @@ describe("reportArchive on a host", () => {
 		};
 		let error: unknown;
 		try {
-			reportArchive(report, "host-1");
+			reportBatch(report, "host-1", "Deleted");
 		} catch (caught) {
 			error = caught;
 		}
@@ -22,7 +22,7 @@ describe("reportArchive on a host", () => {
 		expect(cliError.data).toEqual(report);
 		expect(cliError.message).toBe(
 			[
-				"Archived workspace ws-1",
+				"Deleted workspace ws-1",
 				"Warning: ws-1: teardown exited 1",
 				"Not found: no workspace 5a17058b on host host-1",
 				"Failed: broken: disk on fire",
@@ -38,7 +38,7 @@ describe("reportArchive on a host", () => {
 			failed: [],
 			warnings: [],
 		};
-		expect(reportArchive(report, "h")).toEqual({
+		expect(reportBatch(report, "h", "Archived")).toEqual({
 			data: report,
 			message: "Archived workspace ws-1",
 		});

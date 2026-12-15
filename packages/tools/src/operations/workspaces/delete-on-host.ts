@@ -2,7 +2,7 @@ import { rawErrorMessage } from "@superset/i18n/errors";
 import { TRPCClientError } from "@trpc/client";
 import type { HostClient } from "../../context";
 
-export type HostArchiveOutcome =
+export type HostBatchOutcome =
 	| { id: string; status: "deleted"; warnings: string[] }
 	| { id: string; status: "not_found" }
 	| { id: string; status: "failed"; reason: string };
@@ -14,28 +14,28 @@ type WorkspaceClient = {
 	};
 };
 
-export async function archiveOnHost(
+export async function deleteOnHost(
 	client: WorkspaceClient,
 	ids: string[],
-): Promise<HostArchiveOutcome[]> {
-	const outcomes: HostArchiveOutcome[] = [];
+): Promise<HostBatchOutcome[]> {
+	const outcomes: HostBatchOutcome[] = [];
 	for (const id of ids) {
-		outcomes.push(await archiveOne(client, id));
+		outcomes.push(await deleteOne(client, id));
 	}
 	return outcomes;
 }
 
-async function archiveOne(
+async function deleteOne(
 	client: WorkspaceClient,
 	id: string,
-): Promise<HostArchiveOutcome> {
+): Promise<HostBatchOutcome> {
 	let result: Awaited<ReturnType<typeof client.workspace.delete.mutate>>;
 	try {
 		result = await client.workspace.delete.mutate({ id });
 	} catch (error) {
 		return { id, status: "failed", reason: rawErrorMessage(error) };
 	}
-	const deleted: HostArchiveOutcome = {
+	const deleted: HostBatchOutcome = {
 		id,
 		status: "deleted",
 		warnings: result.warnings ?? [],

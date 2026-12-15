@@ -3295,6 +3295,10 @@ msgid "Archived shown"
 msgstr "Archivados visibles"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "Espacio de trabajo archivado"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Archivando automatización"
 
@@ -3305,6 +3309,10 @@ msgstr "Archivando entorno"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "Archivando página"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "Archivando espacio de trabajo"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "¿Seguro que quieres eliminar este archivo? Esta acción no se puede deshacer."

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { TRPCClientError } from "@trpc/client";
-import { archiveOnHost } from "./archive-on-host";
+import { deleteOnHost } from "./delete-on-host";
 
 const notFound = () =>
 	new TRPCClientError("Workspace not found", {
@@ -33,12 +33,12 @@ function fakeHost(
 	} as never;
 }
 
-describe("archiveOnHost", () => {
+describe("deleteOnHost", () => {
 	for (const reportsFound of [true, false]) {
 		test(`reports each id as the host saw it (host reports found: ${reportsFound})`, async () => {
 			const host = fakeHost(new Set(["5a17058b-full-id"]), { reportsFound });
 
-			const outcomes = await archiveOnHost(host, [
+			const outcomes = await deleteOnHost(host, [
 				"5a17058b",
 				"broken",
 				"5a17058b-full-id",
@@ -65,7 +65,7 @@ test("an older host whose follow-up check fails reports the id as failed", async
 		},
 	} as never;
 
-	expect(await archiveOnHost(host, ["5a17058b"])).toEqual([
+	expect(await deleteOnHost(host, ["5a17058b"])).toEqual([
 		{ id: "5a17058b", status: "failed", reason: "socket hang up" },
 	]);
 });

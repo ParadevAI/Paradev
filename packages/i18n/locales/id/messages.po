@@ -3295,6 +3295,10 @@ msgid "Archived shown"
 msgstr "Arsip ditampilkan"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "Workspace diarsipkan"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Sedang mengarsipkan otomatisasi"
 
@@ -3305,6 +3309,10 @@ msgstr "Sedang mengarsipkan environment"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "Sedang mengarsipkan halaman"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "Sedang mengarsipkan workspace"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Yakin ingin menghapus file ini? Tindakan ini tidak bisa dibatalkan."

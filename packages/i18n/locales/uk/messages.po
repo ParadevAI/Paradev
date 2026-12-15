@@ -3289,6 +3289,10 @@ msgid "Archived shown"
 msgstr "Показано архівовані"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "Робочий простір архівовано"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Архівування автоматизації"
 
@@ -3299,6 +3303,10 @@ msgstr "Архівування середовища"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "Архівування сторінки"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "Архівування робочого простору"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Ви справді хочете видалити цей файл? Цю дію не можна скасувати."

@@ -1,12 +1,13 @@
 import { CLIError } from "@superset/cli-framework";
 import type { ArchiveReport } from "@superset/tools/operations/workspaces/delete";
 
-/** Any id not archived fails the command, with the whole report as its data. */
-export function reportArchive(
+/** Any id left unchanged fails the command, with the whole report as its data. */
+export function reportBatch(
 	report: ArchiveReport,
 	hostId: string | undefined,
+	verb: "Archived" | "Deleted",
 ): { data: ArchiveReport; message: string } {
-	return hostId ? reportOnHost(report, hostId) : reportInCloud(report);
+	return hostId ? reportOnHost(report, hostId, verb) : reportInCloud(report);
 }
 
 function reportInCloud(report: ArchiveReport) {
@@ -37,9 +38,13 @@ function reportInCloud(report: ArchiveReport) {
 	};
 }
 
-function reportOnHost(report: ArchiveReport, hostId: string) {
+function reportOnHost(
+	report: ArchiveReport,
+	hostId: string,
+	verb: "Archived" | "Deleted",
+) {
 	const lines = [
-		...report.deleted.map((id) => `Archived workspace ${id}`),
+		...report.deleted.map((id) => `${verb} workspace ${id}`),
 		...report.warnings.map((warning) => `Warning: ${warning}`),
 		...report.notFound.map(
 			(id) => `Not found: no workspace ${id} on host ${hostId}`,
@@ -59,7 +64,7 @@ function reportOnHost(report: ArchiveReport, hostId: string) {
 		data: report,
 		message:
 			report.deleted.length === 1 && report.warnings.length === 0
-				? `Archived workspace ${report.deleted[0]}`
+				? `${verb} workspace ${report.deleted[0]}`
 				: lines.join("\n"),
 	};
 }

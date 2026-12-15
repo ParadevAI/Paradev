@@ -3295,6 +3295,10 @@ msgid "Archived shown"
 msgstr "Archivované zobrazeny"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "Pracovní prostor archivován"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Archivuji automatizaci"
 
@@ -3305,6 +3309,10 @@ msgstr "Archivuji prostředí"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "Archivuji stránku"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "Archivuji pracovní prostor"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Opravdu chcete tento soubor smazat? Tuto akci nelze vrátit zpět."
