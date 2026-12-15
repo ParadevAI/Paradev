@@ -17,6 +17,7 @@ import {
 	readGitIdentity,
 } from "../../runtime/git/identity.ts";
 import { resolveRef, resolveUpstream } from "../../runtime/git/refs.ts";
+import { saveUncommittedChanges } from "../../runtime/git/save-uncommitted-changes.ts";
 import { createUserSimpleGit } from "../../runtime/git/simple-git.ts";
 import { isMissingPath } from "../../runtime/path-state/index.ts";
 import {
@@ -377,6 +378,14 @@ export const gitWorktreeStateTask = defineWorkerTask<
 		}
 		return { hasChanges: !status.isClean(), hasUnpushedCommits };
 	},
+});
+
+export const gitSaveUncommittedChangesTask = defineWorkerTask<
+	{ worktreePath: string; gitEnv: GitTaskEnv; ref: string; message: string },
+	{ commit: string } | null
+>({
+	type: "git/saveUncommittedChanges",
+	handler: (input) => saveUncommittedChanges(input),
 });
 
 export const gitWorktreeRemoveTask = defineWorkerTask<
@@ -946,6 +955,7 @@ export const gitTasks = [
 	gitAuthorNameTask,
 	gitWorktreeStateTask,
 	gitWorktreeRemoveTask,
+	gitSaveUncommittedChangesTask,
 	gitDeleteBranchTask,
 	gitAutomaticBranchRenamableTask,
 	gitRenameBranchTask,

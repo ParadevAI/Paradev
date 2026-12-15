@@ -62,6 +62,9 @@ interface ContextSpec {
 		removeError?: string;
 	}>;
 	deleteBranch?: () => Promise<{ deleted: boolean }>;
+	saveUncommittedChanges?: (input: {
+		ref: string;
+	}) => Promise<{ commit: string } | null>;
 	// Simulates sqlite failure at the archive UPDATE — the commit point.
 	dbUpdateThrows?: boolean | "once";
 	// A live workspace that adopted the worktree while the delete was queued.
@@ -95,6 +98,10 @@ Object.assign(cleanupGitOps, {
 		gitOpsSpec.removeWorktree
 			? gitOpsSpec.removeWorktree(input)
 			: { stillRegistered: false },
+	saveUncommittedChanges: async (input) =>
+		gitOpsSpec.saveUncommittedChanges
+			? gitOpsSpec.saveUncommittedChanges(input)
+			: null,
 	deleteLocalBranch: async () =>
 		gitOpsSpec.deleteBranch ? gitOpsSpec.deleteBranch() : { deleted: true },
 } satisfies typeof realGitOps);
@@ -952,40 +959,76 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 		expect(ctx.__mocks.broadcastWorkspaceChanged).not.toHaveBeenCalled();
 	});
 
-	test("a retention delete removes the worktree without force", async () => {
+	function retentionDeleteFixture(spec: Partial<ContextSpec>) {
 		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
 		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
-		const removeWorktree = mock(async (_input: { force?: boolean }) => ({
-			stillRegistered: false,
-		}));
-		try {
-			const ctx = makeCtx({
-				workspace: {
-					id: "ws-1",
-					projectId: "p-1",
-					worktreePath: tmp,
-					branch: "feature",
-					archivedAt: 1_000,
-					archiveReason: "user",
-				},
-				project: { id: "p-1", repoPath: repo },
-				removeWorktree,
-			});
+		const ctx = makeCtx({
+			workspace: {
+				id: "ws-1",
+				projectId: "p-1",
+				worktreePath: tmp,
+				branch: "feature",
+				archivedAt: 1_000,
+				archiveReason: "user",
+			},
+			project: { id: "p-1", repoPath: repo },
+			worktreeState: { hasChanges: true, hasUnpushedCommits: true },
+			...spec,
+		});
+		return {
+			destroy: () =>
+				destroyWorkspace(ctx, {
+					workspaceId: "ws-1",
+					deleteBranch: false,
+					force: false,
+					teardownMode: "skip",
+					expectedArchivedAt: 1_000,
+					keepUnsavedWork: true,
+				}),
+			dispose: () => {
+				rmSync(tmp, { recursive: true, force: true });
+				rmSync(repo, { recursive: true, force: true });
+			},
+		};
+	}
 
-			await destroyWorkspace(ctx, {
-				workspaceId: "ws-1",
-				deleteBranch: false,
-				force: false,
-				teardownMode: "skip",
-				expectedArchivedAt: 1_000,
-				keepUnsavedWork: true,
-			});
-			expect(removeWorktree.mock.calls[0]?.[0]).toMatchObject({
-				force: false,
-			});
+	test("a retention delete saves uncommitted changes, then removes the worktree", async () => {
+		const calls: string[] = [];
+		const removeWorktree = mock(async (_input: { force?: boolean }) => {
+			calls.push("remove");
+			return { stillRegistered: false };
+		});
+		const fixture = retentionDeleteFixture({
+			removeWorktree,
+			saveUncommittedChanges: async ({ ref }) => {
+				calls.push(`save ${ref}`);
+				return { commit: "abc" };
+			},
+		});
+		try {
+			await fixture.destroy();
+			expect(calls).toEqual(["save refs/paradev/archived/ws-1", "remove"]);
+			expect(removeWorktree.mock.calls[0]?.[0].force).not.toBe(false);
 		} finally {
-			rmSync(tmp, { recursive: true, force: true });
-			rmSync(repo, { recursive: true, force: true });
+			fixture.dispose();
+		}
+	});
+
+	test("a retention delete keeps the worktree when its changes cannot be saved", async () => {
+		const removeWorktree = mock(async () => ({ stillRegistered: false }));
+		const fixture = retentionDeleteFixture({
+			removeWorktree,
+			saveUncommittedChanges: async () => {
+				throw new Error("disk full");
+			},
+		});
+		try {
+			await expect(fixture.destroy()).rejects.toThrow(
+				/could not save its uncommitted changes: disk full/,
+			);
+			expect(removeWorktree).not.toHaveBeenCalled();
+		} finally {
+			fixture.dispose();
 		}
 	});
 
