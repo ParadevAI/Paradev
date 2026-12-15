@@ -1,7 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import { gatedMachineSizesFromFlags } from "./entitlements";
+import {
+	cloudAccessFromFlags,
+	gatedMachineSizesFromFlags,
+} from "./entitlements";
 
 const on = { planId: null };
+
+describe("cloudAccessFromFlags", () => {
+	test("cloud is on only while the plan carries the cloud_access feature", () => {
+		expect(cloudAccessFromFlags({ cloud_access: on })).toBe(true);
+		expect(cloudAccessFromFlags({ pro_access: on })).toBe(false);
+		expect(cloudAccessFromFlags(undefined)).toBe(false);
+	});
+});
 
 describe("gatedMachineSizesFromFlags", () => {
 	test("a size above large is offered only while its Autumn feature is on", () => {

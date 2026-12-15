@@ -287,9 +287,6 @@ async function assertOwnerMayUseCloud(
 		{ principal: { userId: automation.ownerUserId }, session: null },
 		automation.organizationId,
 	);
-	if (enabled === undefined) {
-		throw new RunFailure("could not check the owner's cloud access", null);
-	}
 	if (!enabled) {
 		throw new RunFailure(
 			"the automation's owner can no longer use cloud workspaces",
