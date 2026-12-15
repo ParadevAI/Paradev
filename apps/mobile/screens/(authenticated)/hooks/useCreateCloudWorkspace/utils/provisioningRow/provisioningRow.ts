@@ -44,6 +44,7 @@ export function provisioningRow({
 		failedAt: null,
 		workspaceDrive: null,
 		version: 1,
+		wakeHeldUntil: null,
 		createdAt: now,
 		updatedAt: now,
 		createdBy: null,

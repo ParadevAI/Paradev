@@ -1583,6 +1583,13 @@
       "when": 1797124225970,
       "tag": "0225_chat_sessions_creator_workspace_active_idx",
       "breakpoints": true
+    },
+    {
+      "idx": 226,
+      "version": "7",
+      "when": 1797305194605,
+      "tag": "0226_cloud_workspace_wake_held_until",
+      "breakpoints": true
     }
   ]
 }

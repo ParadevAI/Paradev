@@ -57,6 +57,7 @@ function creatingRow({
 		failedAt: null,
 		workspaceDrive: null,
 		version: 1,
+		wakeHeldUntil: null,
 		createdAt,
 		updatedAt: createdAt,
 		createdBy: null,

@@ -1152,6 +1152,8 @@ export const cloudWorkspaces = pgTable(
 		/** The workspace's own read-write drive; null on a workspace without one. */
 		workspaceDrive: text("drive_name"),
 		version: smallint().notNull().default(1),
+		/** Until then nothing wakes the box, so it can go idle for a move; null when not held. */
+		wakeHeldUntil: timestamp("wake_held_until", { withTimezone: true }),
 		createdAt: timestamp("created_at", { withTimezone: true })
 			.notNull()
 			.defaultNow(),
