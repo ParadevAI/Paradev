@@ -19679,6 +19679,9 @@ msgstr "設定已儲存"
 msgid "Setting up the new workspace…"
 msgstr "正在設定新工作區…"
 
+msgid "Setting up this environment in the background"
+msgstr "正在背景設定此環境"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "正在設定工作區描述"
@@ -22272,6 +22275,9 @@ msgstr "此瀏覽器未登入 Paradev。請登入以繼續前往 {connectorName}
 
 msgid "This build has no snapshot to restore"
 msgstr "此建置沒有可還原的快照"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when the environment is ready."
+msgstr "這可能需要 30 分鐘或更久。你不必留在這裡：代理程式有問題時以及環境就緒時，Paradev 會通知你。"
 
 msgid "This cannot be undone."
 msgstr "此操作無法復原。"

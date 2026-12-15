@@ -19679,6 +19679,9 @@ msgstr "Đã lưu cài đặt"
 msgid "Setting up the new workspace…"
 msgstr "Đang thiết lập không gian làm việc mới…"
 
+msgid "Setting up this environment in the background"
+msgstr "Đang thiết lập môi trường này trong nền"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "Đang đặt mô tả workspace"
@@ -22272,6 +22275,9 @@ msgstr "Trình duyệt này chưa đăng nhập vào Paradev. Hãy đăng nhập
 
 msgid "This build has no snapshot to restore"
 msgstr "Bản build này không có snapshot để khôi phục"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when the environment is ready."
+msgstr "Việc này có thể mất 30 phút hoặc lâu hơn. Bạn không cần ở lại đây: Paradev sẽ báo cho bạn nếu agent có câu hỏi và khi môi trường sẵn sàng."
 
 msgid "This cannot be undone."
 msgstr "Không thể hoàn tác."

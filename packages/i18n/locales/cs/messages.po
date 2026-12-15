@@ -19679,6 +19679,9 @@ msgstr "Nastavení uloženo"
 msgid "Setting up the new workspace…"
 msgstr "Připravuje se nový pracovní prostor…"
 
+msgid "Setting up this environment in the background"
+msgstr "Toto prostředí se nastavuje na pozadí"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "Nastavuji popis pracovního prostoru"
@@ -22272,6 +22275,9 @@ msgstr "Tento prohlížeč není přihlášen do Paradevu. Přihlaste se a pokra
 
 msgid "This build has no snapshot to restore"
 msgstr "Toto sestavení nemá snímek k obnovení"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when the environment is ready."
+msgstr "Může to trvat 30 minut nebo déle. Nemusíte tu zůstávat: Paradev vám dá vědět, když bude mít agent dotaz a až bude prostředí připravené."
 
 msgid "This cannot be undone."
 msgstr "Nelze vrátit zpět."

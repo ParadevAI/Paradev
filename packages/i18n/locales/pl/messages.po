@@ -19679,6 +19679,9 @@ msgstr "Ustawienie zapisane"
 msgid "Setting up the new workspace…"
 msgstr "Konfigurowanie nowego obszaru roboczego…"
 
+msgid "Setting up this environment in the background"
+msgstr "To środowisko jest konfigurowane w tle"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "Ustawianie opisu obszaru roboczego"
@@ -22272,6 +22275,9 @@ msgstr "Ta przeglądarka nie jest zalogowana do Paradev. Zaloguj się, aby przej
 
 msgid "This build has no snapshot to restore"
 msgstr "Ta kompilacja nie ma migawki do przywrócenia"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when the environment is ready."
+msgstr "Może to potrwać 30 minut lub dłużej. Nie musisz tu czekać: Paradev powiadomi cię, gdy agent będzie miał pytanie i gdy środowisko będzie gotowe."
 
 msgid "This cannot be undone."
 msgstr "Tej operacji nie można cofnąć."

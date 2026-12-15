@@ -41,6 +41,8 @@ import { useWorkspaceHostUrl } from "renderer/hooks/host-service/useWorkspaceHos
 import { useChatSendMode } from "renderer/hooks/useChatSendMode";
 import { usePluginMentionOptions } from "renderer/hooks/usePluginMentionOptions";
 import { useStableList } from "renderer/hooks/useStableList";
+import { authClient } from "renderer/lib/auth-client";
+import { useWorkspaceEnvironment } from "renderer/routes/_authenticated/_dashboard/hooks/useWorkspaceEnvironment";
 import { useChatTurnSnapshotsEnabled } from "renderer/stores/chat-turn-snapshots";
 import type { OpenFile } from "../../../../../../types";
 import {
@@ -58,6 +60,7 @@ import { editableMessageIds, rewindTranscript } from "../../utils/messageEdit";
 import { modelDisplayName } from "../../utils/modelDisplayName";
 import { promptHistory } from "../../utils/promptHistory";
 import { railMessages } from "../../utils/railMessages";
+import { setupNotice } from "../../utils/setupNotice";
 import { splitOutbox } from "../../utils/splitOutbox";
 import { type StartFailure, startFailure } from "../../utils/startFailure";
 import { unrunPrompt } from "../../utils/unrunPrompt";
@@ -85,6 +88,7 @@ import {
 } from "../WorkDrawer";
 import { ComposerChips } from "./components/ComposerChips";
 import { HistoryNotice } from "./components/HistoryNotice";
+import { SetupRunningNotice } from "./components/SetupRunningNotice";
 import { SubagentNotice } from "./components/SubagentNotice";
 import { TranscriptLoadState } from "./components/TranscriptLoadState";
 import { UsageLimitNotice } from "./components/UsageLimitNotice";
@@ -380,6 +384,8 @@ export function SessionView({
 		}
 		return null;
 	}, [snapshotItems]);
+	const workspaceEnvironment = useWorkspaceEnvironment(workspaceId);
+	const { data: authSession } = authClient.useSession();
 	useLaunchPromptDelivered(session.snapshot.turns, onLaunchPromptDelivered);
 	const queuedPrompts = useStableList(
 		useMemo(
@@ -761,6 +767,15 @@ export function SessionView({
 	const composerQueue = held ? undefined : promptQueue;
 	const drawerQueue = subagent.target === undefined ? composerQueue : undefined;
 
+	const shownSetupNotice =
+		subagent.target === undefined
+			? setupNotice(workspaceEnvironment, authSession?.user?.id, {
+					targetEnvironmentId: setupEnvironment,
+					turnRunning: runningTurnId !== null,
+					waitsForUser: approvals.length > 0,
+				})
+			: null;
+
 	const subagentNotice = subagent.target && (
 		<SubagentNotice
 			agentLabel={agentLabel}
@@ -777,6 +792,9 @@ export function SessionView({
 			modelLabel={usageLimit.modelLabel}
 			onRespond={usageLimit.respond}
 		/>
+	);
+	const setupRunningNotice = shownSetupNotice === "running" && (
+		<SetupRunningNotice />
 	);
 
 	// w-full because the pane lays its children out in a row: without it this
@@ -890,7 +908,7 @@ export function SessionView({
 						terminalId={terminalId}
 					/>
 				)}
-				{subagent.target === undefined && (
+				{shownSetupNotice === "offer" && (
 					<EnvironmentSetupNotice
 						workspaceId={workspaceId}
 						onSetUp={insertSetupPrompt}
@@ -898,7 +916,7 @@ export function SessionView({
 				)}
 				<WorkDrawer
 					notice={
-						subagentNotice || usageLimitNotice ? (
+						subagentNotice || usageLimitNotice || setupRunningNotice ? (
 							<>
 								{subagentNotice}
 								{usageLimitNotice && (
@@ -908,6 +926,15 @@ export function SessionView({
 										)}
 									>
 										{usageLimitNotice}
+									</div>
+								)}
+								{setupRunningNotice && (
+									<div
+										className={cn(
+											usageLimitNotice && "border-border/60 border-t",
+										)}
+									>
+										{setupRunningNotice}
 									</div>
 								)}
 							</>

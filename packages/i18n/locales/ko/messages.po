@@ -19679,6 +19679,9 @@ msgstr "설정이 저장되었습니다"
 msgid "Setting up the new workspace…"
 msgstr "새 워크스페이스를 설정하는 중…"
 
+msgid "Setting up this environment in the background"
+msgstr "이 환경을 백그라운드에서 설정하고 있습니다"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "워크스페이스 설명 설정 중"
@@ -22272,6 +22275,9 @@ msgstr "이 브라우저는 Paradev에 로그인되어 있지 않습니다. 로�
 
 msgid "This build has no snapshot to restore"
 msgstr "이 빌드에는 복원할 스냅샷이 없습니다"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when the environment is ready."
+msgstr "30분 이상 걸릴 수 있습니다. 여기서 기다리지 않아도 됩니다. 에이전트에게 질문이 생기거나 환경이 준비되면 Paradev가 알려 드립니다."
 
 msgid "This cannot be undone."
 msgstr "되돌릴 수 없습니다."
