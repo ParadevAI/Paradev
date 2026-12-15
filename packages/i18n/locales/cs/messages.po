@@ -913,6 +913,9 @@ msgstr "{count, plural, one {# soubor} few {# soubory} many {# souboru} other {#
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {# další položka} few {# další položky} many {# další položky} other {# dalších položek}}"
 
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {Aplikace Paradev pro GitHub vidí # repozitář} few {Aplikace Paradev pro GitHub vidí # repozitáře} many {Aplikace Paradev pro GitHub vidí # repozitáře} other {Aplikace Paradev pro GitHub vidí # repozitářů}}"
+
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# hledání} few {# hledání} many {# hledání} other {# hledání}}"
 
@@ -1462,6 +1465,9 @@ msgstr "{pullRequests} · cíl {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# zpráva čeká ve frontě} few {# zprávy čekají ve frontě} many {# zprávy čeká ve frontě} other {# zpráv čeká ve frontě}}"
+
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, one {Dosažen limit # prostředí} few {Dosažen limit # prostředí} many {Dosažen limit # prostředí} other {Dosažen limit # prostředí}}"
 
 msgid "{readPercent}% read"
 msgstr "přečteno {readPercent} %"
@@ -2302,6 +2308,9 @@ msgstr "Přidat naslouchajícího agenta"
 msgid "Add member"
 msgstr "Přidat člena"
 
+msgid "Add more"
+msgstr "Přidat další"
+
 msgid "Add more…"
 msgstr "Přidat další…"
 
@@ -2337,6 +2346,9 @@ msgstr "Přidejte prompt, např. hledej pády v $sentry"
 
 msgid "Add rate limits to the public API"
 msgstr "Přidej omezení počtu požadavků do veřejného API"
+
+msgid "Add repositories on GitHub"
+msgstr "Přidat repozitáře na GitHubu"
 
 msgid "Add repository"
 msgstr "Přidat repozitář"
@@ -2912,9 +2924,6 @@ msgstr "Agent tady stále pracuje. Zkuste to znovu, zastavíme ho a přesuneme."
 
 msgid "An agent is watching"
 msgstr "Agent sleduje"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "Agent nastaví toto prostředí v cloudovém pracovním prostoru (asi 20 minut nebo déle): nainstaluje závislosti, zapíše konfiguraci nastavení a vyžádá si potřebné tajné hodnoty. Kdykoli ho můžete přerušit nebo převzít práci v pracovním prostoru a dokončit nastavení sami."
 
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "Agent píše celé funkce a soubory, zatímco člověk sleduje každý krok a schvaluje každý příkaz. Jeden agent, jeden člověk. Rychlejší, ale pořád sériové."
@@ -4754,9 +4763,6 @@ msgstr "Vybrat model"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "Vyberte organizaci, které bude AWS Marketplace účtovat. Každé předplatné je propojeno s jednou organizací."
 
-msgid "Choose the primary repository"
-msgstr "Vyberte hlavní repozitář"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "Vyberte, co se má z vestavěného prohlížeče vymazat."
 
@@ -5248,9 +5254,6 @@ msgstr "Cloudové pracovní prostory vyžadují placený plán."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Cloudové pracovní prostory vyžadují plán Team nebo Ultra. Přejděte na vyšší plán v Nastavení, Fakturace, abyste ho mohli spustit."
 
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "Cloudové pracovní prostory se otevírají v něm a jeho konfigurace Paradev spouští nastavení. Ostatní se stáhnou vedle něj."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudové pracovní prostory spouštějí každého agenta pod jeho vlastním účtem. Přidejte agenty, které používáte. Další můžete přidat později v Nastavení → Agenti."
 
@@ -5522,9 +5525,6 @@ msgstr "config.json musí být objekt JSON"
 msgid "Configure"
 msgstr "Nastavit"
 
-msgid "Configure access"
-msgstr "Nastavit přístup"
-
 msgid "Configure agents…"
 msgstr "Nastavit agenty…"
 
@@ -5725,9 +5725,6 @@ msgstr "Připojeno k {connectedOrgName}"
 
 msgid "Connected to GitHub"
 msgstr "Připojeno ke GitHubu"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "Propojeno s GitHubem jako {accountLogin}"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "Připojeno, ale Microsoft Graph odmítl odběry oznámení."
@@ -6920,9 +6917,6 @@ msgstr "Vytvořit"
 
 msgid "Create \"{newLabel}\""
 msgstr "Vytvořit „{newLabel}“"
-
-msgid "Create a cloud environment"
-msgstr "Vytvořit cloudové prostředí"
 
 msgid "Create a Dev"
 msgstr "Vytvořit Deva"
@@ -12549,6 +12543,9 @@ msgstr "Nastavit všem panelům stejnou velikost"
 msgid "Make default"
 msgstr "Nastavit jako výchozí"
 
+msgid "Make primary"
+msgstr "Nastavit jako hlavní"
+
 msgid "Make public"
 msgstr "Zveřejnit"
 
@@ -12944,9 +12941,6 @@ msgstr "Zmeškaná"
 msgid "Missed <0>· 7d</0>"
 msgstr "Zmeškaná <0>· 7 d</0>"
 
-msgid "Missing a repository?"
-msgstr "Chybí repozitář?"
-
 msgid "Missing authorization code. Re-run"
 msgstr "Chybí autorizační kód. Spusťte znovu"
 
@@ -13097,6 +13091,9 @@ msgstr "Odpovídá více připojení {connector}; odpojte to, které nechcete."
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Je připojeno více účtů Linear. Odpojte Linear a pak připojte účet, který chcete."
+
+msgid "More ways to create"
+msgstr "Další způsoby vytvoření"
 
 msgid "most developers"
 msgstr "většina vývojářů"
@@ -13388,6 +13385,9 @@ msgstr "Nový chat"
 
 msgid "New Chat"
 msgstr "Nový chat"
+
+msgid "New cloud environment"
+msgstr "Nové cloudové prostředí"
 
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Nové komentáře na této stránce se agentovi odesílají hned, jak je napíšete."
@@ -14313,9 +14313,6 @@ msgstr "Žádný"
 msgid "None of this turn's files have changes here"
 msgstr "Žádný ze souborů tohoto tahu tu nemá změny"
 
-msgid "None selected"
-msgstr "Nic nevybráno"
-
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "Zatím žádné. Dejte mu GitHub, Linear, Gmail nebo jiné, aby mohl pracovat s vašimi účty."
 
@@ -14464,6 +14461,9 @@ msgstr "Zatím tu nic není."
 
 msgid "Nothing here."
 msgstr "Nic tu není."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Zatím nic není nainstalované. Spusťte agenta později nebo napište instalační skript."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Nic neběží. Archivujte ho a vytvořte nový."
@@ -16179,6 +16179,9 @@ msgstr "Vyberte libovolné"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Vyberte si jeden v aplikaci Paradev. Uloží se k vašemu účtu."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Vyberte repozitáře. Agent je pak v cloudu nainstaluje a spustí."
+
 msgid "Pick the best agent."
 msgstr "Vyberte nejlepšího agenta."
 
@@ -16187,9 +16190,6 @@ msgstr "Vyberte novou složku projektu na {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Vyberte složku pro worktree projektu na {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Vyberte repozitáře, které si stáhne. Agent v cloudovém pracovním prostoru zjistí, co nainstalovat, a zprovozní ho."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Vyberte složku pro worktree na {hostName}."
@@ -17447,6 +17447,9 @@ msgstr "Obnovit pull request"
 
 msgid "Refresh pull requests"
 msgstr "Obnovit pull requesty"
+
+msgid "Refresh repositories"
+msgstr "Obnovit repozitáře"
 
 msgid "Refresh usage"
 msgstr "Obnovit využití"
@@ -18783,6 +18786,9 @@ msgstr "Ušetřete až {maxDiscount}"
 msgid "Save view"
 msgstr "Uložit pohled"
 
+msgid "Save without setup"
+msgstr "Uložit bez nastavení"
+
 msgid "Saved"
 msgstr "Uloženo"
 
@@ -19295,6 +19301,9 @@ msgstr "Vyberte editor z nabídky"
 msgid "Select an organization"
 msgstr "Vyberte organizaci"
 
+msgid "Select at least one repository"
+msgstr "Vyberte alespoň jeden repozitář"
+
 msgid "Select base branch…"
 msgstr "Vyberte základní větev…"
 
@@ -19655,6 +19664,9 @@ msgstr "Nastavit projekt…"
 
 msgid "Set up this project for Paradev"
 msgstr "Připravit tento projekt pro Paradev"
+
+msgid "Set up with agent"
+msgstr "Nastavit pomocí agenta"
 
 msgid "Set up your organization to get started"
 msgstr "Nastavte si organizaci a můžete začít"
@@ -20313,9 +20325,6 @@ msgstr "Skills, které agenty učí používat Paradev."
 msgid "Skip"
 msgstr "Přeskočit"
 
-msgid "Skip & save"
-msgstr "Přeskočit a uložit"
-
 msgid "Skip All"
 msgstr "Přeskočit vše"
 
@@ -20730,9 +20739,6 @@ msgstr "Spustit relaci"
 
 msgid "Start again"
 msgstr "Začít znovu"
-
-msgid "Start agent"
-msgstr "Spustit agenta"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Spouštějte agenty automaticky: na základě chyby v Sentry, úkolu v Linear, pull requestu na GitHubu nebo podle plánu, který si agent nastaví sám."
@@ -22024,6 +22030,12 @@ msgstr "Panel používá vaše skutečná přihlášení. Agenti se před důle�
 
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Desktopová aplikace Paradev je dostupná pro macOS a Linux."
+
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Aplikace Paradev pro GitHub vidí jen 1 repozitář."
+
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Aplikace Paradev pro GitHub zatím nevidí žádné repozitáře."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Host service Paradev pro {organization} se nečekaně zastavila ({cause}) a nešlo ji automaticky restartovat."
@@ -25059,9 +25071,6 @@ msgstr "Vaše organizace"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "Vaše organizace dosáhla limitu prostředí ({0}). Archivujte některé prostředí, nebo přejděte na vyšší tarif v Nastavení, Fakturace a přidejte další."
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "Vaše organizace dosáhla limitu {reachedLimit} prostředí. Jedno archivujte, abyste uvolnili místo."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"

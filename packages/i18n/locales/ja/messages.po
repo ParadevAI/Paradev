@@ -913,6 +913,9 @@ msgstr "{count, plural, one {#件のファイル} other {#件のファイル}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {ほか#件}}"
 
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, other {Paradev GitHub アプリが参照できるリポジトリ # 件}}"
+
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#件の検索} other {#件の検索}}"
 
@@ -1462,6 +1465,9 @@ msgstr "{pullRequests} · {base} 向け"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {キューで待機中のメッセージ #件} other {キューで待機中のメッセージ #件}}"
+
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, other {環境の上限 (# 個) に達しました}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}%読了"
@@ -2302,6 +2308,9 @@ msgstr "コメントを受け取るエージェントを追加"
 msgid "Add member"
 msgstr "メンバーを追加"
 
+msgid "Add more"
+msgstr "さらに追加"
+
 msgid "Add more…"
 msgstr "さらに追加…"
 
@@ -2337,6 +2346,9 @@ msgstr "プロンプトを追加 例: $sentryでクラッシュを探す"
 
 msgid "Add rate limits to the public API"
 msgstr "公開 API にレート制限を追加"
+
+msgid "Add repositories on GitHub"
+msgstr "GitHub でリポジトリを追加"
 
 msgid "Add repository"
 msgstr "リポジトリを追加"
@@ -2912,9 +2924,6 @@ msgstr "ここではエージェントがまだ作業中です。もう一度試
 
 msgid "An agent is watching"
 msgstr "エージェントが監視中"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "エージェントがクラウドワークスペースでこの環境をセットアップします（20 分以上かかります）。依存関係のインストールやセットアップ設定の作成を行い、必要なシークレットを尋ねます。いつでも中断したり、ワークスペースで引き継いで自分でセットアップを完了したりできます。"
 
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "エージェントが関数やファイルをまるごと書き、人間は各ステップを見守りコマンドを1つずつ承認します。エージェント1体に人間1人。速くはなりますが、依然として直列です。"
@@ -4754,9 +4763,6 @@ msgstr "モデルを選択"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "AWS Marketplace が請求する組織を選択してください。1 つのサブスクリプションには 1 つの組織をリンクできます。"
 
-msgid "Choose the primary repository"
-msgstr "メインのリポジトリを選択"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "アプリ内ブラウザから消去する項目を選択してください。"
 
@@ -5248,9 +5254,6 @@ msgstr "クラウドワークスペースには有料プランが必要です。
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "クラウドワークスペースには Team または Ultra プランが必要です。起動するには設定の請求からアップグレードしてください。"
 
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "クラウドワークスペースはこのリポジトリで開き、その Paradev 設定がセットアップを実行します。ほかのリポジトリは横にチェックアウトされます。"
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
 
@@ -5522,9 +5525,6 @@ msgstr "config.json は JSON オブジェクトである必要があります"
 msgid "Configure"
 msgstr "設定"
 
-msgid "Configure access"
-msgstr "アクセスを設定"
-
 msgid "Configure agents…"
 msgstr "エージェントを設定…"
 
@@ -5725,9 +5725,6 @@ msgstr "{connectedOrgName}に接続済み"
 
 msgid "Connected to GitHub"
 msgstr "GitHub に接続しました"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "{accountLogin} として GitHub に接続済み"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "接続しましたが、Microsoft Graphが通知サブスクリプションを拒否しました。"
@@ -6920,9 +6917,6 @@ msgstr "作成"
 
 msgid "Create \"{newLabel}\""
 msgstr "「{newLabel}」を作成"
-
-msgid "Create a cloud environment"
-msgstr "クラウド環境を作成"
 
 msgid "Create a Dev"
 msgstr "Devを作成"
@@ -12549,6 +12543,9 @@ msgstr "すべてのペインを同じサイズにする"
 msgid "Make default"
 msgstr "デフォルトにする"
 
+msgid "Make primary"
+msgstr "メインにする"
+
 msgid "Make public"
 msgstr "公開する"
 
@@ -12944,9 +12941,6 @@ msgstr "未実行"
 msgid "Missed <0>· 7d</0>"
 msgstr "未実行 <0>· 7日</0>"
 
-msgid "Missing a repository?"
-msgstr "リポジトリが見つからない場合"
-
 msgid "Missing authorization code. Re-run"
 msgstr "認可コードがありません。再実行してください"
 
@@ -13097,6 +13091,9 @@ msgstr "{connector} の接続が複数一致します。不要なほうの接続
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "複数のLinearアカウントが接続されています。Linearの接続を解除してから、使いたいアカウントを接続してください。"
+
+msgid "More ways to create"
+msgstr "その他の作成方法"
 
 msgid "most developers"
 msgstr "大半の開発者"
@@ -13388,6 +13385,9 @@ msgstr "新しいチャット"
 
 msgid "New Chat"
 msgstr "新規チャット"
+
+msgid "New cloud environment"
+msgstr "新しいクラウド環境"
 
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "このページの新しいコメントは、残すたびにエージェントへ送られます。"
@@ -14313,9 +14313,6 @@ msgstr "なし"
 msgid "None of this turn's files have changes here"
 msgstr "このターンのファイルにはここで変更がありません"
 
-msgid "None selected"
-msgstr "未選択"
-
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "まだありません。GitHub、Linear、Gmail などを渡すと、あなたのアカウントで作業できます。"
 
@@ -14464,6 +14461,9 @@ msgstr "まだ何もありません。"
 
 msgid "Nothing here."
 msgstr "何もありません。"
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "まだ何もインストールされていません。あとでエージェントを開始するか、インストールスクリプトを書いてください。"
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "何も実行されていません。アーカイブして新しく作成してください。"
@@ -16179,6 +16179,9 @@ msgstr "いくつでも選択"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Paradevアプリで選ぶだけ。アカウントに保存されます。"
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "リポジトリを選択してください。エージェントがクラウドでインストールして実行できる状態にします。"
+
 msgid "Pick the best agent."
 msgstr "最良のエージェントを選ぶ。"
 
@@ -16187,9 +16190,6 @@ msgstr "{hostName}の新しいプロジェクトフォルダを選択してく�
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "{hostName}のプロジェクトのワークツリーフォルダを選択してください。"
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "チェックアウトするリポジトリを選択します。クラウドワークスペースのエージェントが、インストールが必要なものを判断して動作させます。"
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName}のワークツリーフォルダを選択してください。"
@@ -17447,6 +17447,9 @@ msgstr "プルリクエストを更新"
 
 msgid "Refresh pull requests"
 msgstr "プルリクエストを更新"
+
+msgid "Refresh repositories"
+msgstr "リポジトリを更新"
 
 msgid "Refresh usage"
 msgstr "使用量を更新"
@@ -18783,6 +18786,9 @@ msgstr "最大{maxDiscount}お得"
 msgid "Save view"
 msgstr "ビューを保存"
 
+msgid "Save without setup"
+msgstr "セットアップせずに保存"
+
 msgid "Saved"
 msgstr "保存済み"
 
@@ -19295,6 +19301,9 @@ msgstr "ドロップダウンからエディタを選択してください"
 msgid "Select an organization"
 msgstr "組織を選択"
 
+msgid "Select at least one repository"
+msgstr "リポジトリを 1 つ以上選択してください"
+
 msgid "Select base branch…"
 msgstr "ベースブランチを選択…"
 
@@ -19655,6 +19664,9 @@ msgstr "プロジェクトをセットアップ…"
 
 msgid "Set up this project for Paradev"
 msgstr "このプロジェクトをParadev向けにセットアップ"
+
+msgid "Set up with agent"
+msgstr "エージェントでセットアップ"
 
 msgid "Set up your organization to get started"
 msgstr "組織をセットアップして始めましょう"
@@ -20313,9 +20325,6 @@ msgstr "エージェントに Paradev の使い方を教えるスキル。"
 msgid "Skip"
 msgstr "スキップ"
 
-msgid "Skip & save"
-msgstr "スキップして保存"
-
 msgid "Skip All"
 msgstr "すべてスキップ"
 
@@ -20730,9 +20739,6 @@ msgstr "セッションを開始"
 
 msgid "Start again"
 msgstr "やり直す"
-
-msgid "Start agent"
-msgstr "エージェントを開始"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "エージェントを自動で起動: Sentry のエラー、Linear の課題、GitHub のプルリクエスト、またはエージェント自身が設定するスケジュールをきっかけに。"
@@ -22024,6 +22030,12 @@ msgstr "ペインでは、あなたの実際のログイン状態が使われま
 
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradevデスクトップアプリは macOS と Linux で利用できます。"
+
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Paradev GitHub アプリが参照できるリポジトリは 1 件だけです。"
+
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Paradev GitHub アプリが参照できるリポジトリはまだありません。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}のParadevホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"
@@ -25059,9 +25071,6 @@ msgstr "あなたの組織"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "組織が環境数の上限（{0}）に達しました。環境をアーカイブするか、「設定」の「請求」でアップグレードして追加してください。"
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "組織の環境数が上限の {reachedLimit} に達しました。空きを作るには 1 つアーカイブしてください。"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"

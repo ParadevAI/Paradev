@@ -913,6 +913,9 @@ msgstr "{count, plural, one {# bestand} other {# bestanden}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {nog # item} other {nog # items}}"
 
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {# repository die de Paradev GitHub-app ziet} other {# repository's die de Paradev GitHub-app ziet}}"
+
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}"
 
@@ -1462,6 +1465,9 @@ msgstr "{pullRequests} · naar {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# bericht wacht in de wachtrij} other {# berichten wachten in de wachtrij}}"
+
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, one {Limiet van # omgeving bereikt} other {Limiet van # omgevingen bereikt}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% gelezen"
@@ -2302,6 +2308,9 @@ msgstr "Luisterende agent toevoegen"
 msgid "Add member"
 msgstr "Lid toevoegen"
 
+msgid "Add more"
+msgstr "Meer toevoegen"
+
 msgid "Add more…"
 msgstr "Meer toevoegen…"
 
@@ -2337,6 +2346,9 @@ msgstr "Voeg een prompt toe, bijv. zoek naar crashes in $sentry"
 
 msgid "Add rate limits to the public API"
 msgstr "Voeg rate limits toe aan de publieke API"
+
+msgid "Add repositories on GitHub"
+msgstr "Repository's toevoegen op GitHub"
 
 msgid "Add repository"
 msgstr "Repository toevoegen"
@@ -2912,9 +2924,6 @@ msgstr "Een agent is hier nog aan het werk. Probeer opnieuw om hem te stoppen en
 
 msgid "An agent is watching"
 msgstr "Een agent kijkt mee"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "Een agent richt deze omgeving in een cloudworkspace in (ongeveer 20 minuten of langer): hij installeert afhankelijkheden, schrijft de setupconfiguratie en vraagt om benodigde secrets. Onderbreek hem op elk moment, of neem het over in de workspace om de installatie zelf af te ronden."
 
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "Een agent schrijft hele functies en bestanden terwijl een mens elke stap volgt en elk commando goedkeurt. Eén agent, één mens. Sneller, maar nog steeds serieel."
@@ -4754,9 +4763,6 @@ msgstr "Model kiezen"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "Kies de organisatie die AWS Marketplace factureert. Elk abonnement is gekoppeld aan één organisatie."
 
-msgid "Choose the primary repository"
-msgstr "Kies de primaire repository"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "Kies wat je uit de ingebouwde browser wilt wissen."
 
@@ -5248,9 +5254,6 @@ msgstr "Cloudwerkruimten vereisen een betaald abonnement."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Cloudwerkruimtes vereisen het Team- of Ultra-abonnement. Upgrade in Instellingen, Facturering om er een te starten."
 
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "Cloudwerkruimtes openen erop, en de Paradev-configuratie ervan voert de setup uit. De andere worden ernaast uitgecheckt."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudwerkruimtes draaien elke agent op een eigen account. Voeg de agents toe die je gebruikt. Je kunt er later meer toevoegen in Instellingen → Agents."
 
@@ -5522,9 +5525,6 @@ msgstr "config.json moet een JSON-object zijn"
 msgid "Configure"
 msgstr "Configureren"
 
-msgid "Configure access"
-msgstr "Toegang configureren"
-
 msgid "Configure agents…"
 msgstr "Agents configureren…"
 
@@ -5725,9 +5725,6 @@ msgstr "Verbonden met {connectedOrgName}"
 
 msgid "Connected to GitHub"
 msgstr "Verbonden met GitHub"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "Verbonden met GitHub als {accountLogin}"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "Verbonden, maar Microsoft Graph heeft de meldingsabonnementen geweigerd."
@@ -6920,9 +6917,6 @@ msgstr "Aanmaken"
 
 msgid "Create \"{newLabel}\""
 msgstr "\"{newLabel}\" maken"
-
-msgid "Create a cloud environment"
-msgstr "Een cloudomgeving maken"
 
 msgid "Create a Dev"
 msgstr "Een Dev maken"
@@ -12549,6 +12543,9 @@ msgstr "Alle panelen even groot maken"
 msgid "Make default"
 msgstr "Standaard maken"
 
+msgid "Make primary"
+msgstr "Primair maken"
+
 msgid "Make public"
 msgstr "Openbaar maken"
 
@@ -12944,9 +12941,6 @@ msgstr "Gemist"
 msgid "Missed <0>· 7d</0>"
 msgstr "Gemist <0>· 7d</0>"
 
-msgid "Missing a repository?"
-msgstr "Mist er een repository?"
-
 msgid "Missing authorization code. Re-run"
 msgstr "Autorisatiecode ontbreekt. Voer opnieuw uit"
 
@@ -13097,6 +13091,9 @@ msgstr "Meerdere {connector}-verbindingen komen overeen; koppel de verbinding lo
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Er is meer dan één Linear-account verbonden. Koppel Linear los en verbind daarna het account dat je wilt."
+
+msgid "More ways to create"
+msgstr "Meer manieren om te maken"
 
 msgid "most developers"
 msgstr "de meeste ontwikkelaars"
@@ -13388,6 +13385,9 @@ msgstr "Nieuwe chat"
 
 msgid "New Chat"
 msgstr "Nieuwe chat"
+
+msgid "New cloud environment"
+msgstr "Nieuwe cloudomgeving"
 
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Nieuwe opmerkingen op deze pagina worden naar de agent gestuurd zodra je ze plaatst."
@@ -14313,9 +14313,6 @@ msgstr "Geen"
 msgid "None of this turn's files have changes here"
 msgstr "Geen van de bestanden van deze beurt heeft hier wijzigingen"
 
-msgid "None selected"
-msgstr "Niets geselecteerd"
-
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "Nog geen. Geef hem GitHub, Linear, Gmail of andere om met jouw accounts te werken."
 
@@ -14464,6 +14461,9 @@ msgstr "Hier is nog niets."
 
 msgid "Nothing here."
 msgstr "Hier is niets."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Nog niets geïnstalleerd. Start de agent later of schrijf het installatiescript."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Er draait niets. Archiveer deze en maak een nieuwe aan."
@@ -16179,6 +16179,9 @@ msgstr "Kies er zoveel als je wilt"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Kies er een in de Paradev-app. Hij wordt in je account opgeslagen."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Kies repository's. Een agent installeert ze daarna en laat ze draaien in de cloud."
+
 msgid "Pick the best agent."
 msgstr "Kies de beste agent."
 
@@ -16187,9 +16190,6 @@ msgstr "Kies de nieuwe projectmap op {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Kies de worktree-map van het project op {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Kies de repositories die worden uitgecheckt. Een agent in een cloudworkspace zoekt uit wat er geïnstalleerd moet worden en zorgt dat het draait."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Kies de worktree-map op {hostName}."
@@ -17447,6 +17447,9 @@ msgstr "Pull request vernieuwen"
 
 msgid "Refresh pull requests"
 msgstr "Pull requests vernieuwen"
+
+msgid "Refresh repositories"
+msgstr "Repository's vernieuwen"
 
 msgid "Refresh usage"
 msgstr "Gebruik vernieuwen"
@@ -18783,6 +18786,9 @@ msgstr "Bespaar tot {maxDiscount}"
 msgid "Save view"
 msgstr "Weergave opslaan"
 
+msgid "Save without setup"
+msgstr "Opslaan zonder setup"
+
 msgid "Saved"
 msgstr "Opgeslagen"
 
@@ -19295,6 +19301,9 @@ msgstr "Kies een editor in het dropdownmenu"
 msgid "Select an organization"
 msgstr "Kies een organisatie"
 
+msgid "Select at least one repository"
+msgstr "Selecteer minstens één repository"
+
 msgid "Select base branch…"
 msgstr "Kies basisbranch…"
 
@@ -19655,6 +19664,9 @@ msgstr "Project instellen…"
 
 msgid "Set up this project for Paradev"
 msgstr "Dit project instellen voor Paradev"
+
+msgid "Set up with agent"
+msgstr "Instellen met agent"
 
 msgid "Set up your organization to get started"
 msgstr "Stel je organisatie in om te beginnen"
@@ -20313,9 +20325,6 @@ msgstr "Skills die agents leren Paradev te gebruiken."
 msgid "Skip"
 msgstr "Overslaan"
 
-msgid "Skip & save"
-msgstr "Overslaan en opslaan"
-
 msgid "Skip All"
 msgstr "Alles overslaan"
 
@@ -20730,9 +20739,6 @@ msgstr "Sessie starten"
 
 msgid "Start again"
 msgstr "Opnieuw beginnen"
-
-msgid "Start agent"
-msgstr "Agent starten"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Start agents automatisch: vanuit een Sentry-fout, een Linear-issue, een GitHub-pull request of een schema dat de agent zelf instelt."
@@ -22024,6 +22030,12 @@ msgstr "Het paneel gebruikt je echte logins. Agents vragen het je voordat ze een
 
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "De Paradev-desktopapp is beschikbaar voor macOS en Linux."
+
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "De Paradev GitHub-app ziet maar 1 repository."
+
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "De Paradev GitHub-app ziet nog geen repository's."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "De Paradev-hostservice voor {organization} is onverwacht gestopt ({cause}) en kon niet automatisch opnieuw worden gestart."
@@ -25059,9 +25071,6 @@ msgstr "Je organisatie"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "Je organisatie heeft haar limiet voor omgevingen ({0}) bereikt. Archiveer een omgeving of upgrade in Instellingen, Facturering om er meer toe te voegen."
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "Je organisatie heeft de limiet van {reachedLimit} omgevingen bereikt. Archiveer er een om ruimte te maken."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"

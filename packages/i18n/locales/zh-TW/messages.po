@@ -913,6 +913,9 @@ msgstr "{count, plural, one {#個檔案} other {#個檔案}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {另外 # 項}}"
 
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, other {Paradev GitHub 應用程式可以看到 # 個儲存庫}}"
+
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#次搜尋} other {#次搜尋}}"
 
@@ -1462,6 +1465,9 @@ msgstr "{pullRequests} · 目標 {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {佇列中有 # 則訊息等待} other {佇列中有 # 則訊息等待}}"
+
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, other {已達 # 個環境的上限}}"
 
 msgid "{readPercent}% read"
 msgstr "已讀{readPercent}%"
@@ -2302,6 +2308,9 @@ msgstr "新增監聽代理"
 msgid "Add member"
 msgstr "新增成員"
 
+msgid "Add more"
+msgstr "新增更多"
+
 msgid "Add more…"
 msgstr "新增更多…"
 
@@ -2337,6 +2346,9 @@ msgstr "新增提示詞，例如：在$sentry中查詢崩潰"
 
 msgid "Add rate limits to the public API"
 msgstr "為公開 API 新增速率限制"
+
+msgid "Add repositories on GitHub"
+msgstr "在 GitHub 上新增儲存庫"
 
 msgid "Add repository"
 msgstr "新增儲存庫"
@@ -2912,9 +2924,6 @@ msgstr "這裡有代理程式仍在運作。重試即可停止它並移動。"
 
 msgid "An agent is watching"
 msgstr "有代理正在關注"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "代理程式會在雲端工作區中設定此環境（約 20 分鐘或更久）：安裝相依套件、撰寫設定組態，並詢問所需的密鑰。你可以隨時中斷，或在工作區中接手並自行完成設定。"
 
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "代理程式寫出完整的函式和檔案，人類盯著每一步、批准每一條命令。一個代理程式，一個人。更快，但仍是序列。"
@@ -4754,9 +4763,6 @@ msgstr "選擇模型"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "選擇由 AWS Marketplace 計費的組織。每個訂閱只能連結一個組織。"
 
-msgid "Choose the primary repository"
-msgstr "選擇主要儲存庫"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "選擇要從應用程式內瀏覽器清除的內容。"
 
@@ -5248,9 +5254,6 @@ msgstr "雲端工作區需要付費方案。"
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "雲端工作區需要 Team 或 Ultra 方案。請在設定的帳單中升級後啟動。"
 
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "雲端工作區會在此開啟，並由它的 Paradev 組態執行設定。其他儲存庫會檢出在旁邊。"
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "雲端工作區會以每個代理程式自己的帳號執行它。新增你使用的代理程式。你也可以稍後在 設定 → 代理程式 中新增更多。"
 
@@ -5522,9 +5525,6 @@ msgstr "config.json 必須是 JSON 物件"
 msgid "Configure"
 msgstr "配置"
 
-msgid "Configure access"
-msgstr "設定存取權"
-
 msgid "Configure agents…"
 msgstr "配置代理程式…"
 
@@ -5725,9 +5725,6 @@ msgstr "已連線到{connectedOrgName}"
 
 msgid "Connected to GitHub"
 msgstr "已連線到 GitHub"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "已以 {accountLogin} 身分連結 GitHub"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "已連線，但Microsoft Graph拒絕了通知訂閱。"
@@ -6920,9 +6917,6 @@ msgstr "建立"
 
 msgid "Create \"{newLabel}\""
 msgstr "建立「{newLabel}」"
-
-msgid "Create a cloud environment"
-msgstr "建立雲端環境"
 
 msgid "Create a Dev"
 msgstr "建立 Dev"
@@ -12549,6 +12543,9 @@ msgstr "使所有窗格大小相同"
 msgid "Make default"
 msgstr "設為預設"
 
+msgid "Make primary"
+msgstr "設為主要"
+
 msgid "Make public"
 msgstr "公開"
 
@@ -12944,9 +12941,6 @@ msgstr "已錯過"
 msgid "Missed <0>· 7d</0>"
 msgstr "已錯過 <0>· 7天</0>"
 
-msgid "Missing a repository?"
-msgstr "缺少儲存庫?"
-
 msgid "Missing authorization code. Re-run"
 msgstr "缺少授權碼。請重新執行"
 
@@ -13097,6 +13091,9 @@ msgstr "符合多個 {connector} 連接；請中斷你不需要的那個。"
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "已連線多個Linear帳號。請斷開Linear連線，然後連線你想要的帳號。"
+
+msgid "More ways to create"
+msgstr "更多建立方式"
 
 msgid "most developers"
 msgstr "多數開發者"
@@ -13388,6 +13385,9 @@ msgstr "新聊天"
 
 msgid "New Chat"
 msgstr "新建聊天"
+
+msgid "New cloud environment"
+msgstr "新增雲端環境"
 
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "你在此頁面留下的新留言會隨時傳送給代理。"
@@ -14313,9 +14313,6 @@ msgstr "無"
 msgid "None of this turn's files have changes here"
 msgstr "本輪的檔案在此處都沒有更改"
 
-msgid "None selected"
-msgstr "未選取"
-
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "還沒有。給它 GitHub、Linear、Gmail 等，讓它用你的帳戶工作。"
 
@@ -14464,6 +14461,9 @@ msgstr "這裡還沒有內容。"
 
 msgid "Nothing here."
 msgstr "這裡沒有內容。"
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "尚未安裝任何內容。稍後啟動代理程式，或撰寫安裝指令碼。"
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "沒有任何東西在執行。封存它，再建一個。"
@@ -16179,6 +16179,9 @@ msgstr "可複選"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "在 Paradev 應用程式中選一個，它會儲存到你的帳號。"
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "選擇儲存庫。代理程式接著會在雲端完成安裝並執行起來。"
+
 msgid "Pick the best agent."
 msgstr "挑選最合適的代理程式。"
 
@@ -16187,9 +16190,6 @@ msgstr "在{hostName}上選擇新的專案資料夾。"
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "在{hostName}上選擇專案的worktree資料夾。"
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "選擇要簽出的儲存庫。雲端工作區中的代理程式會判斷需要安裝的內容並讓它執行起來。"
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "在{hostName}上選擇worktree資料夾。"
@@ -17447,6 +17447,9 @@ msgstr "重新整理拉取請求"
 
 msgid "Refresh pull requests"
 msgstr "重新整理拉取請求"
+
+msgid "Refresh repositories"
+msgstr "重新整理儲存庫"
 
 msgid "Refresh usage"
 msgstr "重新整理用量"
@@ -18783,6 +18786,9 @@ msgstr "最多節省 {maxDiscount}"
 msgid "Save view"
 msgstr "儲存檢視"
 
+msgid "Save without setup"
+msgstr "儲存但不設定"
+
 msgid "Saved"
 msgstr "已儲存"
 
@@ -19295,6 +19301,9 @@ msgstr "從下拉選單中選擇編輯器"
 msgid "Select an organization"
 msgstr "選擇一個組織"
 
+msgid "Select at least one repository"
+msgstr "請至少選擇一個儲存庫"
+
 msgid "Select base branch…"
 msgstr "選擇基礎分支…"
 
@@ -19655,6 +19664,9 @@ msgstr "配置專案…"
 
 msgid "Set up this project for Paradev"
 msgstr "為Paradev配置這個專案"
+
+msgid "Set up with agent"
+msgstr "使用代理程式設定"
 
 msgid "Set up your organization to get started"
 msgstr "設定你的組織即可開始"
@@ -20313,9 +20325,6 @@ msgstr "教代理使用 Paradev 的技能。"
 msgid "Skip"
 msgstr "跳過"
 
-msgid "Skip & save"
-msgstr "略過並儲存"
-
 msgid "Skip All"
 msgstr "全部跳過"
 
@@ -20730,9 +20739,6 @@ msgstr "開始一個會話"
 
 msgid "Start again"
 msgstr "重新開始"
-
-msgid "Start agent"
-msgstr "啟動代理程式"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "自動啟動代理程式：由 Sentry 錯誤、Linear 議題、GitHub 拉取請求觸發，或依代理程式自行設定的排程執行。"
@@ -22024,6 +22030,12 @@ msgstr "窗格使用你真實的登入狀態。代理程式在執行重要操作
 
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradev 桌面應用程式支援 macOS 與 Linux。"
+
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Paradev GitHub 應用程式只能看到 1 個儲存庫。"
+
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Paradev GitHub 應用程式還看不到任何儲存庫。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主機服務意外停止（{cause}），且無法自動重啟。"
@@ -25059,9 +25071,6 @@ msgstr "你的組織"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "你的組織已達到環境數量上限（{0}）。請封存一個環境，或在「設定」中的「帳單」升級以新增更多。"
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "你的組織已達到 {reachedLimit} 個環境的上限。封存一個環境以騰出空間。"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"
