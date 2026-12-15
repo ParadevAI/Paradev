@@ -143,8 +143,8 @@ export function logControl(
 		...attributes,
 	};
 	Sentry.logger[level](event, fields);
-	// Only a deployment sends: a test or a local API has no line worth keeping.
-	if (env.VERCEL_ENV !== "production" && env.VERCEL_ENV !== "preview") return;
+	// The intake takes only production's key: any other API would be refused.
+	if (env.VERCEL_ENV !== "production") return;
 	waitUntil(
 		sendControlLine(
 			controlLogBatch({
