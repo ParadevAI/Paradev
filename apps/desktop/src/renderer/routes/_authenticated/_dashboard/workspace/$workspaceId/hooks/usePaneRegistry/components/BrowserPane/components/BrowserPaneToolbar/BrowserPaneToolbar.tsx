@@ -39,19 +39,23 @@ export function BrowserPaneToolbar({ ctx }: BrowserPaneToolbarProps) {
 	}, [paneId]);
 
 	const handleGoBack = useCallback(() => {
+		browserRuntimeRegistry.focus(paneId);
 		browserRuntimeRegistry.goBack(paneId);
 	}, [paneId]);
 
 	const handleGoForward = useCallback(() => {
+		browserRuntimeRegistry.focus(paneId);
 		browserRuntimeRegistry.goForward(paneId);
 	}, [paneId]);
 
 	const handleReload = useCallback(() => {
+		browserRuntimeRegistry.focus(paneId);
 		browserRuntimeRegistry.reload(paneId);
 	}, [paneId]);
 
 	const handleNavigate = useCallback(
 		(url: string) => {
+			browserRuntimeRegistry.focus(paneId);
 			browserRuntimeRegistry.navigate(paneId, url);
 		},
 		[paneId],
