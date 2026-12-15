@@ -75,7 +75,7 @@ When each table runs:
 
 Rules:
 
-- `run` is a string or an array of commands, each in its own shell. `setup` and `install` stop at the first failure. `run = []` turns a table off.
+- `run` is a string or an array of commands. An array runs as one line, its commands joined with ` && ` in one shell: it stops at the first failure, a `cd` stays for the commands after it, and a `||` applies to all the commands before it. Write each command on one line. `run = []` turns a table off.
 - `[x.cloud]` and `[x.local]` are merged key by key over `[x]` in that environment.
 - Names match `^[a-z][a-z0-9_]*$`. Unknown keys are errors.
 - Every step gets `SUPERSET_ENV` (`local` or `cloud`), `SUPERSET_WORKSPACE_NAME` and, locally, `SUPERSET_ROOT_PATH` (the main checkout). Per-port variables are not set yet: do not rely on `SUPERSET_PORT_<NAME>`.

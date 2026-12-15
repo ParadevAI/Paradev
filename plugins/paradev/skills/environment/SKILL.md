@@ -23,6 +23,30 @@ Terms you will use with the user:
 - **Build**: runs the config's `[install]` on a fresh box and saves the result as the snapshot new workspaces start from. `paradev environments rebuild` starts one.
 - **Save**: copies a running box into the environment as its snapshot, with everything installed in it. `paradev environments replace` does it.
 
+## Work in the background
+
+A setup can take half an hour or more. Most of that time is installs, builds and checks, and the user does not have to watch them. Paradev notifies the user each time you ask a question and each time your turn ends, so they can do other work until then.
+
+If you did not tell the user this yet, tell them before the first command, in a few lines:
+
+- what they get: an environment where each new cloud workspace starts with the dependencies installed and the dev server running;
+- that you do this in the background, and that it can take half an hour or more;
+- that they can work in another workspace, and that Paradev notifies them when you have a question or when the environment is ready.
+
+For example:
+
+```markdown
+I'll set up your cloud environment in the background. When it is done, each new cloud workspace starts with the dependencies installed and the dev server running. This can take half an hour or more, and you don't have to stay here: work in another workspace, and Paradev will notify you if I have a question and when the environment is ready.
+```
+
+In a chat host there is no Paradev notification. Tell the user that they can leave and come back, not that Paradev notifies them.
+
+Then work so that this stays true:
+
+- Ask what steps 0 to 3 need from the user early and in one message, while the user is still there.
+- After that, ask only when you cannot continue without the answer: a secret value, or a decision the code does not make for you. Do all the work that does not need the answer first, then put every open question in one message.
+- Do not end your turn to report progress: it notifies the user for nothing. When the project first runs in the box, write one line that says what runs and on which port, and continue.
+
 ## Inside a cloud box
 
 A setup session often starts you in a box on the environment; its prompt says so. There the `paradev` CLI acts for the box's owner. Follow the steps below with these changes:
@@ -133,9 +157,12 @@ Write what worked into a `config.toml` on this machine, starting from the reposi
 
 - `[install]` runs when the environment's image is built: workspace-independent installs go there.
 - `[setup]`, with `[setup.cloud]` for cloud-only steps, runs on every boot and resume, so it must be safe to run again.
-- `[terminals.<name>]` with `default = true` start on boot, after `setup`.
+- A box runs a `run` list as one line: its commands joined with ` && `, in one shell, from the repository root. So a `cd` stays for the commands after it, a `||` applies to all the commands before it, and a command that ends with a line break stops the list with a syntax error. Write each command on one line, put a command that has a `cd` or a `||` in `( ... )`, and move longer logic to a script that the command calls.
+- Only the first `[terminals.<name>]` with `default = true` starts on boot, after `setup`. If the project has more than one process, start them all from that terminal.
 - `[ports.<name>]` with `preview = true` get a preview URL.
 - `[mcp] allow = ["linear@superset"]` limits cloud agents to the plugins it lists, as `name@marketplace`. Without it they get every plugin their creator has; `[mcp] enabled = false` gives them none. `[mcp]` belongs in the environment's config only: older Paradev versions refuse a repository file that has it.
+
+Before you store it, run `[setup]` the way a box does: join its commands with ` && ` and run that one line with `bash -c` from the repository root. Do it first without the files, containers and data your session made, then a second time on top of the first.
 
 Show the user the file, then store it as the environment's config:
 
@@ -156,6 +183,8 @@ paradev environments rebuild <environment-id> --wait
 A build checks out the repositories on a fresh box, runs `[install]`, and saves the result as the snapshot new workspaces start from. It exits 1 with the error when the build fails; read the full history with `paradev environments builds <environment-id>`, fix the config, store it again, and rebuild. Builds come with the Team and Ultra plans. If the server refuses for the plan, save the setup box instead, before step 6 archives it: `paradev environments replace <environment-id> --workspace <workspace-id> --yes`. A save is not limited by plan. If the environment's `sourceKind` is already `fork`, ask the user before you replace its snapshot, and replace it right after you check. Rebuild after each change to `[install]` rather than once at the end, so a later failure loses little.
 
 ## 6. Finish
+
+Items 1 to 3 are questions. Ask them in one message: the user gets a notification for each message that waits for them.
 
 1. Name it. Propose a short name from what you learned (what the project is, not the repository slug alone), ask the user to confirm or change it, then run `paradev environments update <environment-id> --name "<name>"`.
 2. Ask whether to keep the environment private (only the user) or share it with the organization. To share it: `paradev environments update <environment-id> --scope organization`. To keep it private: `paradev environments update <environment-id> --scope personal` (an environment you were given may already be shared).
