@@ -1258,6 +1258,9 @@ msgstr "{name} 已完成"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} 分组，{count, plural, other {# 个工作区}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} 位于第 {position} 位，共 {total} 位。"
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} 是内置的，无法移除"
@@ -1308,6 +1311,9 @@ msgstr "{name} 已停止，无法接收消息。"
 
 msgid "{name} wants more access"
 msgstr "{name} 请求更多访问权限"
+
+msgid "{name} was put back."
+msgstr "{name} 已放回原位。"
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} 会根据别人告诉它的内容自己写下这些笔记。要修改某一条,请在聊天中告诉它。"
@@ -1474,9 +1480,6 @@ msgstr "剩余 {remaining} 个 token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {已撤销 # 个文件的更改。} other {已撤销 # 个文件的更改。}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, other {立即在此账户上重启 # 个正在运行的智能体。每个会话都会接着之前的对话继续。}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {已有 {seatsUsed}/# 名成员}}"
@@ -5234,11 +5237,11 @@ msgstr "云工作区会在其上打开，并由它的 Paradev 配置运行设置
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "云工作区使用每个代理自己的账号运行它。添加你使用的代理。你也可以稍后在 设置 → 代理 中添加更多。"
 
-msgid "Cloud workspaces use the default key."
-msgstr "云工作区使用默认密钥。"
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "云工作区运行 {agentLabel} 时会使用此账号。"
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "云工作区按此顺序使用你的密钥。"
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "联合创始人兼 CTO，TrainLoop (YC W25)"
@@ -8355,9 +8358,6 @@ msgstr "每次运行都与智能体开始新的对话"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "每个席位会把其套餐的时长加入整个团队共享的一个时长池："
-
-msgid "Each session resumes where it left off."
-msgstr "每个会话都会从中断处继续。"
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "每个技能都是一个 SKILL.md 文件，编码代理会在任务需要时加载它。代理可以在发现索引中找到全部技能。"
@@ -12503,14 +12503,8 @@ msgstr "品红"
 msgid "Main"
 msgstr "主进程"
 
-msgid "Make {accountLabel} the default?"
-msgstr "将 {accountLabel} 设为默认？"
-
 msgid "Make all panes equal size"
 msgstr "使所有窗格大小相同"
-
-msgid "Make default"
-msgstr "设为默认"
 
 msgid "Make public"
 msgstr "公开"
@@ -13073,6 +13067,9 @@ msgstr "移动"
 msgid "Move {count} to Group"
 msgstr "将{count}个移动到分组"
 
+msgid "Move {name} in the order"
+msgstr "调整{name}的顺序"
+
 msgid "Move {name} to background"
 msgstr "将 {name} 移到后台"
 
@@ -13313,17 +13310,11 @@ msgstr "新"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "新的{providerLabel}智能体将使用{accountLabel}。"
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "新的 {providerLabel} 智能体将使用此账户。"
-
 msgid "New agent"
 msgstr "新建智能体"
 
-msgid "New agent launches use the default account."
-msgstr "新启动的智能体使用默认账户。"
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "新启动的智能体使用此账户。重新启动运行中的智能体才能切换。"
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "新启动的智能体按此顺序使用你的账户。拖动即可调整。"
 
 msgid "New agent session"
 msgstr "新建智能体会话"
@@ -13333,6 +13324,9 @@ msgstr "新智能体会话"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "新的智能体会话将在聊天中启动，而不是在终端中。你可以从会话菜单中切换任意会话。"
+
+msgid "New agents use your accounts in this order."
+msgstr "新的智能体按此顺序使用你的账户。"
 
 msgid "New automation"
 msgstr "新建自动化"
@@ -16166,6 +16160,9 @@ msgstr "选择你的智能体获取一行安装命令，或者手动复制配置
 msgid "Pick your agents"
 msgstr "选择你的智能体"
 
+msgid "Picked up {name}."
+msgstr "已选中 {name}。"
+
 msgid "PID"
 msgstr "PID"
 
@@ -18102,9 +18099,6 @@ msgstr "正在重启 {what}"
 
 msgid "Restarting a workspace"
 msgstr "正在重启工作区"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "正在{accountLabel}上重新启动智能体。"
 
 msgid "Restarting host services…"
 msgstr "正在重启主机服务…"
@@ -22750,6 +22744,9 @@ msgstr "发给 {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "待办"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "要选中账户，请按空格键或 Enter 键。使用方向键移动，按空格键或 Enter 键放下，按 Escape 键取消。"
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "要恢复与智能体的对话，请在其文件夹中运行："

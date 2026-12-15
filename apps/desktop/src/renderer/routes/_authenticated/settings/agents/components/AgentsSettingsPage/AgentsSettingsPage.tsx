@@ -6,23 +6,21 @@ import { Plus } from "lucide-react";
 import { useFeatureFlagEnabled } from "posthog-js/react";
 import { Fragment, useState } from "react";
 import {
-	getPresetIcon,
-	useIsDarkTheme,
-} from "renderer/assets/app-icons/preset-icons";
-import {
 	type AddAccountMethod,
 	AddAccountSheet,
 	useAgentAccountActions,
 } from "renderer/routes/_authenticated/components/AgentAccounts";
 import { AccountsTable } from "renderer/routes/_authenticated/components/AgentAccounts/components/AccountsTable";
+import { useSetAccountOrder } from "renderer/routes/_authenticated/components/AgentAccounts/hooks/useSetAccountOrder";
 import type { AccountAgent } from "renderer/routes/_authenticated/components/AgentAccounts/utils/visibleQuotaAgents";
-import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
+import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentAccounts";
+import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
+import type { AgentAccount } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { AgentInstallRow } from "./components/AgentInstallRow";
 
 export function AgentsSettingsPage() {
 	const cloudEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
-	const isDark = useIsDarkTheme();
 	const [addOpen, setAddOpen] = useState(false);
 	const [resume, setResume] = useState<{
 		agent: AccountAgent;
@@ -38,7 +36,12 @@ export function AgentsSettingsPage() {
 			? [{ agent: "agy" as const, ...agy }]
 			: []),
 	];
-	const groups = providers.filter((provider) => provider.accounts.length > 0);
+	const { activeHostUrl } = useLocalHostService();
+	const { orderedAccounts } = useAgentAccounts(activeHostUrl);
+	const { setOrder } = useSetAccountOrder(activeHostUrl);
+	const providerOf = (account: AgentAccount) =>
+		providers.find((provider) => provider.agent === account.agent);
+	const accounts = orderedAccounts.filter(providerOf);
 
 	return (
 		<div className="mx-auto w-full max-w-4xl space-y-8 p-6">
@@ -48,7 +51,10 @@ export function AgentsSettingsPage() {
 						<Trans>Agents</Trans>
 					</h2>
 					<p className="mt-1 text-sm text-muted-foreground">
-						<Trans>New agent launches use the default account.</Trans>
+						<Trans>
+							New agent launches use your accounts in this order. Drag to change
+							it.
+						</Trans>
 					</p>
 				</div>
 				<Button
@@ -70,30 +76,19 @@ export function AgentsSettingsPage() {
 						<Trans>Can't load your Paradev accounts right now.</Trans>
 					</p>
 				)}
-				{groups.length > 0 ? null : claude.addDisabled ? (
+				{accounts.length === 0 && claude.addDisabled ? (
 					<p className="text-xs text-muted-foreground">
 						<Trans>The host service on this computer is not running.</Trans>
 					</p>
 				) : (
-					<AccountsTable accounts={[]} isPending={claude.isPending} />
+					<AccountsTable
+						accounts={accounts}
+						isPending={accounts.length === 0 && claude.isPending}
+						showLocalTag
+						actionsFor={(account) => providerOf(account)?.actionsFor(account)}
+						onReorder={setOrder}
+					/>
 				)}
-				{groups.map((provider) => {
-					const icon = getPresetIcon(provider.agent, isDark);
-					return (
-						<div key={provider.agent} className="space-y-2 pb-4">
-							<h3 className="flex items-center gap-2 text-sm font-medium">
-								{icon && <img src={icon} alt="" className="size-4" />}
-								{QUOTA_AGENT_LABELS[provider.agent]}
-							</h3>
-							<AccountsTable
-								agent={provider.agent}
-								accounts={provider.accounts}
-								showLocalTag
-								actionsFor={provider.actionsFor}
-							/>
-						</div>
-					);
-				})}
 				{providers.map((provider) => (
 					<Fragment key={provider.agent}>{provider.dialogs}</Fragment>
 				))}

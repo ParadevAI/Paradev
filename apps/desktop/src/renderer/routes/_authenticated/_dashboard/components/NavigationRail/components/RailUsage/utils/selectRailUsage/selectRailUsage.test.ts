@@ -42,6 +42,9 @@ describe("selectRailUsage", () => {
 			}),
 		]);
 		expect(entries.map((entry) => entry.account.accountKey)).toEqual(["main"]);
+		expect(entries[0]?.others.map((other) => other.account.accountKey)).toEqual(
+			["other"],
+		);
 	});
 
 	it("drops model-scoped windows and keeps the two tightest of the rest in host order", () => {

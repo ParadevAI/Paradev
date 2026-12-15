@@ -1258,6 +1258,9 @@ msgstr "{name} selesai"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Grup {name}, {count, plural, other {# workspace}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} ada di posisi {position} dari {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} bawaan dan tidak dapat dihapus"
@@ -1308,6 +1311,9 @@ msgstr "{name} berhenti dan tidak dapat menerima pesan."
 
 msgid "{name} wants more access"
 msgstr "{name} meminta akses lebih"
+
+msgid "{name} was put back."
+msgstr "{name} dikembalikan ke tempatnya."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} menulis catatan ini sendiri, dari apa yang diberitahukan kepadanya. Untuk mengubahnya, beri tahu di chat."
@@ -1474,9 +1480,6 @@ msgstr "Sisa {remaining} token"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Perubahan pada # file dibatalkan.} other {Perubahan pada # file dibatalkan.}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, other {Mulai ulang # agen yang sedang berjalan di akun ini sekarang. Setiap sesi melanjutkan percakapannya.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {{seatsUsed} dari # anggota}}"
@@ -5234,11 +5237,11 @@ msgstr "Workspace cloud dibuka di repositori ini, dan konfigurasi Paradev milikn
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Workspace cloud menjalankan setiap agen dengan akunnya sendiri. Tambahkan agen yang Anda gunakan. Anda bisa menambahkan lainnya nanti di Pengaturan → Agen."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Workspace cloud menggunakan kunci default."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Workspace cloud menggunakan akun ini saat menjalankan {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Workspace cloud menggunakan kunci Anda dalam urutan ini."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Pendiri bersama & CTO, TrainLoop (YC W25)"
@@ -8355,9 +8358,6 @@ msgstr "Setiap run memulai percakapan baru dengan agent"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Setiap kursi menambahkan jam paketnya ke satu kumpulan yang dibagi seluruh tim Anda:"
-
-msgid "Each session resumes where it left off."
-msgstr "Setiap sesi melanjutkan dari titik terakhir."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Setiap skill adalah file SKILL.md yang dimuat agen coding saat tugas membutuhkannya. Agen menemukan semuanya di indeks penemuan."
@@ -12503,14 +12503,8 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Main"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Jadikan {accountLabel} sebagai default?"
-
 msgid "Make all panes equal size"
 msgstr "Samakan ukuran semua panel"
-
-msgid "Make default"
-msgstr "Jadikan bawaan"
 
 msgid "Make public"
 msgstr "Jadikan publik"
@@ -13073,6 +13067,9 @@ msgstr "Pindahkan"
 msgid "Move {count} to Group"
 msgstr "Pindahkan {count} ke Grup"
 
+msgid "Move {name} in the order"
+msgstr "Pindahkan {name} dalam urutan"
+
 msgid "Move {name} to background"
 msgstr "Pindahkan {name} ke latar belakang"
 
@@ -13313,17 +13310,11 @@ msgstr "Baru"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Agen {providerLabel} yang baru akan memakai {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Agen {providerLabel} baru akan memakai akun ini."
-
 msgid "New agent"
 msgstr "Agen baru"
 
-msgid "New agent launches use the default account."
-msgstr "Agen yang baru dijalankan memakai akun default."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Peluncuran agen baru memakai akun ini. Jalankan ulang agen yang sedang berjalan untuk menggantinya."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Agen yang baru dijalankan memakai akun Anda dalam urutan ini. Seret untuk mengubahnya."
 
 msgid "New agent session"
 msgstr "Sesi agen baru"
@@ -13333,6 +13324,9 @@ msgstr "Sesi agen baru"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Sesi agen baru dimulai di chat, bukan di terminal. Anda bisa memindahkan sesi mana pun dari menunya."
+
+msgid "New agents use your accounts in this order."
+msgstr "Agen baru memakai akun Anda dalam urutan ini."
 
 msgid "New automation"
 msgstr "Otomatisasi baru"
@@ -16166,6 +16160,9 @@ msgstr "Pilih agen Anda untuk pemasangan satu baris, atau salin konfigurasinya s
 msgid "Pick your agents"
 msgstr "Pilih agen Anda"
 
+msgid "Picked up {name}."
+msgstr "{name} diambil."
+
 msgid "PID"
 msgstr "PID"
 
@@ -18102,9 +18099,6 @@ msgstr "Memulai ulang {what}"
 
 msgid "Restarting a workspace"
 msgstr "Memulai ulang workspace"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Menjalankan ulang agen di {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Memulai ulang layanan host…"
@@ -22750,6 +22744,9 @@ msgstr "ke {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "Belum dikerjakan"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Untuk mengambil akun, tekan Spasi atau Enter. Gunakan tombol panah untuk memindahkannya, Spasi atau Enter untuk meletakkannya, dan Escape untuk membatalkan."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Untuk melanjutkan percakapan agen, jalankan ini di foldernya:"

@@ -1258,6 +1258,9 @@ msgstr "{name} ha finito"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "Gruppo {name}, {count, plural, one {# workspace} other {# workspace}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name} è in posizione {position} di {total}."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} è integrato e non può essere rimosso"
@@ -1308,6 +1311,9 @@ msgstr "{name} si è fermato e non può ricevere messaggi."
 
 msgid "{name} wants more access"
 msgstr "{name} chiede più accesso"
+
+msgid "{name} was put back."
+msgstr "{name} è tornato al suo posto."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} scrive queste note da sé, in base a ciò che gli viene detto. Per cambiarne una, diglielo nella chat."
@@ -1474,9 +1480,6 @@ msgstr "{remaining} token rimanenti"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {Annullate le modifiche a # file.} other {Annullate le modifiche a # file.}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Riavvia ora l'agente in esecuzione su questo account. La sessione riprende la conversazione.} other {Riavvia ora i # agenti in esecuzione su questo account. Ogni sessione riprende la conversazione.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {{seatsUsed} di # membro} other {{seatsUsed} di # membri}}"
@@ -5234,11 +5237,11 @@ msgstr "I workspace cloud si aprono su di esso e la sua configurazione Paradev e
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Gli spazi di lavoro cloud eseguono ogni agente con il proprio account. Aggiungi gli agenti che usi. Puoi aggiungerne altri più tardi in Impostazioni → Agenti."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Gli spazi di lavoro cloud usano la chiave predefinita."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Gli spazi di lavoro cloud usano questo account quando eseguono {agentLabel}."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Gli spazi di lavoro cloud usano le tue chiavi in quest’ordine."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Cofondatore e CTO, TrainLoop (YC W25)"
@@ -8355,9 +8358,6 @@ msgstr "Ogni esecuzione avvia una nuova conversazione con l'agente"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Ogni postazione aggiunge le ore del suo piano a un unico pool condiviso da tutto il team:"
-
-msgid "Each session resumes where it left off."
-msgstr "Ogni sessione riprende da dove si era interrotta."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Ogni skill è un file SKILL.md che un agente di coding carica quando un’attività ne ha bisogno. Gli agenti le trovano tutte nell’indice di discovery."
@@ -12503,14 +12503,8 @@ msgstr "Magenta"
 msgid "Main"
 msgstr "Principale"
 
-msgid "Make {accountLabel} the default?"
-msgstr "Impostare {accountLabel} come predefinito?"
-
 msgid "Make all panes equal size"
 msgstr "Rendi tutti i pannelli della stessa dimensione"
-
-msgid "Make default"
-msgstr "Imposta come predefinito"
 
 msgid "Make public"
 msgstr "Rendi pubblica"
@@ -13073,6 +13067,9 @@ msgstr "Sposta"
 msgid "Move {count} to Group"
 msgstr "Sposta {count} in un gruppo"
 
+msgid "Move {name} in the order"
+msgstr "Sposta {name} nell’ordine"
+
 msgid "Move {name} to background"
 msgstr "Sposta {name} in background"
 
@@ -13313,17 +13310,11 @@ msgstr "Nuova"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "I nuovi agenti {providerLabel} useranno {accountLabel}."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "I nuovi agenti {providerLabel} useranno questo account."
-
 msgid "New agent"
 msgstr "Nuovo agente"
 
-msgid "New agent launches use the default account."
-msgstr "I nuovi agenti avviati usano l’account predefinito."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "I nuovi avvii di agenti usano questo account. Riavvia un agente in esecuzione per cambiarlo."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "I nuovi agenti avviati usano i tuoi account in quest’ordine. Trascina per cambiarlo."
 
 msgid "New agent session"
 msgstr "Nuova sessione dell'agente"
@@ -13333,6 +13324,9 @@ msgstr "Nuove sessioni degli agenti"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Le nuove sessioni degli agenti si avviano nella chat invece che nel terminale. Puoi spostare qualsiasi sessione dal suo menu."
+
+msgid "New agents use your accounts in this order."
+msgstr "I nuovi agenti usano i tuoi account in quest’ordine."
 
 msgid "New automation"
 msgstr "Nuova automazione"
@@ -16166,6 +16160,9 @@ msgstr "Scegli il tuo agente per un'installazione in una riga, oppure copia la c
 msgid "Pick your agents"
 msgstr "Scegli i tuoi agenti"
 
+msgid "Picked up {name}."
+msgstr "{name} selezionato."
+
 msgid "PID"
 msgstr "PID"
 
@@ -18102,9 +18099,6 @@ msgstr "Riavvio di {what}"
 
 msgid "Restarting a workspace"
 msgstr "Riavvio di un workspace"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Riavvio degli agenti su {accountLabel}."
 
 msgid "Restarting host services…"
 msgstr "Riavvio dei servizi host…"
@@ -22750,6 +22744,9 @@ msgstr "a {name}"
 msgctxt "task status"
 msgid "To do"
 msgstr "Da fare"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Per prendere un account, premi Spazio o Invio. Usa i tasti freccia per spostarlo, Spazio o Invio per rilasciarlo ed Esc per annullare."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Per riprendere una conversazione con un agente, esegui questo nella sua cartella:"

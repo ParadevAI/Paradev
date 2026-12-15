@@ -21,6 +21,7 @@ export interface RailUsageEntry {
 	account: UsageAccount | PdevUsageAccount;
 	name: string | null;
 	rings: UsageQuotaWindow[];
+	others: { account: UsageAccount; name: string }[];
 }
 
 function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
@@ -56,12 +57,17 @@ export function selectRailUsage(
 			readable.find((candidate) => candidate.isDefault) ?? readable[0];
 		if (!account) return [];
 		const rings = ringWindows(account.windows);
-		return rings.length > 0
-			? [{ account, name: agentAccountName(account), rings }]
-			: [];
+		if (rings.length === 0) return [];
+		const others = readable
+			.filter((other) => other !== account && other.windows.length > 0)
+			.map((other) => ({
+				account: other,
+				name: agentAccountName(other) ?? other.sourceLabel,
+			}));
+		return [{ account, name: agentAccountName(account), rings, others }];
 	}).slice(0, MAX_RAIL_USAGE_ACCOUNTS);
 	const pdevRings = pdev ? ringWindows(pdev.windows) : [];
 	if (pdev && pdevRings.length > 0)
-		entries.push({ account: pdev, name: null, rings: pdevRings });
+		entries.push({ account: pdev, name: null, rings: pdevRings, others: [] });
 	return entries;
 }

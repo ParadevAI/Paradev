@@ -2,6 +2,12 @@ import { AGENT_ROUTER_URL } from "@superset/shared/constants";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, queryProcedure, router } from "../../index";
+import {
+	forgetAccount,
+	moveAccountToFront,
+	readAccountOrder,
+	routerOrderKey,
+} from "../usage/account-order";
 import { callRouter, type RouterCaller } from "./client";
 import {
 	clearLocalDefault,
@@ -19,7 +25,7 @@ const READ_TIMEOUT_MS = 20_000;
 const DAYS = z.number().int().min(1).max(365);
 const AGENT = z.enum(["claude", "codex", "pdev", "agy"]);
 
-function caller(ctx: {
+export function caller(ctx: {
 	apiAuth?: RouterCaller["apiAuth"];
 	organizationId: string;
 }): RouterCaller {
@@ -53,12 +59,15 @@ async function syncAfterChange(target: RouterCaller): Promise<RouterAccount[]> {
 /** The first account of an agent is used at once; a later one leaves the default alone. */
 async function syncAfterAdd(
 	target: RouterCaller,
-	{ agent }: RouterAccount,
+	{ agent, id }: RouterAccount,
 ): Promise<void> {
 	const accounts = await syncAfterChange(target);
 	const isFirst =
 		accounts.filter((account) => account.agent === agent).length === 1;
-	if (isFirst && agent !== "pdev") await clearLocalDefault(agent);
+	if (isFirst && agent !== "pdev") {
+		await clearLocalDefault(agent);
+		moveAccountToFront(agent, routerOrderKey(id));
+	}
 }
 
 async function added(
@@ -94,7 +103,10 @@ export async function makeRouterAccountDefault(
 		`/v1/accounts/${id}/default`,
 		{ method: "POST" },
 	);
-	if (account.agent !== "pdev") await clearLocalDefault(account.agent);
+	if (account.agent !== "pdev") {
+		await clearLocalDefault(account.agent);
+		moveAccountToFront(account.agent, routerOrderKey(id));
+	}
 	const synced = (await syncAfterChange(target)).find(
 		(candidate) => candidate.id === id,
 	);
@@ -119,6 +131,7 @@ export const agentRouterRouter = router({
 		.query(async ({ ctx }) => ({
 			accounts: await listAndSyncRouterAccounts(caller(ctx)),
 			localDefaultAgents: localDefaultAgents(),
+			accountOrder: readAccountOrder(),
 		})),
 
 	addClaudeToken: protectedProcedure
@@ -199,15 +212,17 @@ export const agentRouterRouter = router({
 
 	remove: protectedProcedure
 		.input(z.object({ id: z.string().uuid() }))
-		.mutation(({ ctx, input }) =>
-			changed(ctx, (target) =>
+		.mutation(async ({ ctx, input }) => {
+			const result = await changed(ctx, (target) =>
 				callRouter<{ removed: boolean; defaultAccountId: string | null }>(
 					target,
 					`/v1/accounts/${input.id}`,
 					{ method: "DELETE" },
 				),
-			),
-		),
+			);
+			forgetAccount(routerOrderKey(input.id));
+			return result;
+		}),
 
 	myUsage: queryProcedure
 		.meta({ timeoutMs: READ_TIMEOUT_MS })

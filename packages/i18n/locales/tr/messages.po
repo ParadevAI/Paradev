@@ -1258,6 +1258,9 @@ msgstr "{name} bitti"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} grubu, {count, plural, one {# çalışma alanı} other {# çalışma alanı}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name}, {total} içinde {position}. sırada."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name} yerleşiktir ve kaldırılamaz"
@@ -1308,6 +1311,9 @@ msgstr "{name} durdu ve mesaj alamıyor."
 
 msgid "{name} wants more access"
 msgstr "{name} daha fazla erişim istiyor"
+
+msgid "{name} was put back."
+msgstr "{name} eski yerine kondu."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name} bu notları kendisine söylenenlerden kendisi yazar. Birini değiştirmek için sohbette söyleyin."
@@ -1474,9 +1480,6 @@ msgstr "{remaining} token kaldı"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {# dosyadaki değişiklikler geri alındı.} other {# dosyadaki değişiklikler geri alındı.}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, one {Çalışan ajanı şimdi bu hesapla yeniden başlat. Oturum konuşmasına kaldığı yerden devam eder.} other {Çalışan # ajanı şimdi bu hesapla yeniden başlat. Her oturum konuşmasına kaldığı yerden devam eder.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, one {# üyeden {seatsUsed} tanesi} other {# üyeden {seatsUsed} tanesi}}"
@@ -5234,11 +5237,11 @@ msgstr "Bulut çalışma alanları bunda açılır ve onun Paradev yapılandırm
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Bulut çalışma alanları her ajanı kendi hesabıyla çalıştırır. Kullandığınız ajanları ekleyin. Daha fazlasını daha sonra Ayarlar → Ajanlar bölümünden ekleyebilirsiniz."
 
-msgid "Cloud workspaces use the default key."
-msgstr "Bulut çalışma alanları varsayılan anahtarı kullanır."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "Bulut çalışma alanları {agentLabel} çalıştırırken bu hesabı kullanır."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "Bulut çalışma alanları anahtarlarınızı bu sırayla kullanır."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "Kurucu ortak ve CTO, TrainLoop (YC W25)"
@@ -8355,9 +8358,6 @@ msgstr "Her çalıştırma ajanla yeni bir konuşma başlatır"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "Her koltuk, planının saatlerini tüm ekibinizin paylaştığı tek bir havuza ekler:"
-
-msgid "Each session resumes where it left off."
-msgstr "Her oturum kaldığı yerden devam eder."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "Her beceri, bir görev gerektirdiğinde kodlama ajanının yüklediği bir SKILL.md dosyasıdır. Ajanlar hepsini keşif dizininde bulur."
@@ -12503,14 +12503,8 @@ msgstr "Macenta"
 msgid "Main"
 msgstr "Ana"
 
-msgid "Make {accountLabel} the default?"
-msgstr "{accountLabel} varsayılan yapılsın mı?"
-
 msgid "Make all panes equal size"
 msgstr "Tüm bölmeleri eşit boyuta getir"
-
-msgid "Make default"
-msgstr "Varsayılan yap"
 
 msgid "Make public"
 msgstr "Herkese açık yap"
@@ -13073,6 +13067,9 @@ msgstr "Taşı"
 msgid "Move {count} to Group"
 msgstr "{count} öğeyi gruba taşı"
 
+msgid "Move {name} in the order"
+msgstr "{name} hesabını sırada taşı"
+
 msgid "Move {name} to background"
 msgstr "{name} öğesini arka plana taşı"
 
@@ -13313,17 +13310,11 @@ msgstr "Yeni"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "Yeni {providerLabel} ajanları {accountLabel} hesabını kullanacak."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "Yeni {providerLabel} ajanları bu hesabı kullanacak."
-
 msgid "New agent"
 msgstr "Yeni ajan"
 
-msgid "New agent launches use the default account."
-msgstr "Yeni başlatılan ajanlar varsayılan hesabı kullanır."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "Yeni ajan başlatmaları bu hesabı kullanır. Değiştirmek için çalışan bir ajanı yeniden başlatın."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "Yeni başlatılan ajanlar hesaplarınızı bu sırayla kullanır. Değiştirmek için sürükleyin."
 
 msgid "New agent session"
 msgstr "Yeni ajan oturumu"
@@ -13333,6 +13324,9 @@ msgstr "Yeni ajan oturumları"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "Yeni ajan oturumları terminal yerine sohbette başlar. Herhangi bir oturumu menüsünden değiştirebilirsiniz."
+
+msgid "New agents use your accounts in this order."
+msgstr "Yeni ajanlar hesaplarınızı bu sırayla kullanır."
 
 msgid "New automation"
 msgstr "Yeni otomasyon"
@@ -16166,6 +16160,9 @@ msgstr "Tek satırlık kurulum için ajanınızı seçin veya yapılandırmayı 
 msgid "Pick your agents"
 msgstr "Ajanlarınızı seçin"
 
+msgid "Picked up {name}."
+msgstr "{name} alındı."
+
 msgid "PID"
 msgstr "PID"
 
@@ -18102,9 +18099,6 @@ msgstr "{what} yeniden başlatılıyor"
 
 msgid "Restarting a workspace"
 msgstr "Çalışma alanı yeniden başlatılıyor"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "Ajanlar {accountLabel} üzerinde yeniden başlatılıyor."
 
 msgid "Restarting host services…"
 msgstr "Host hizmetleri yeniden başlatılıyor…"
@@ -22750,6 +22744,9 @@ msgstr "{name} adlı ajana"
 msgctxt "task status"
 msgid "To do"
 msgstr "Yapılacak"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "Bir hesabı almak için Boşluk veya Enter tuşuna basın. Ok tuşlarıyla taşıyın, Boşluk veya Enter ile bırakın, Escape ile iptal edin."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "Bir ajan konuşmasını sürdürmek için klasöründe şunu çalıştırın:"

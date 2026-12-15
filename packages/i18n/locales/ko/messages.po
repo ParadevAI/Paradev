@@ -1258,6 +1258,9 @@ msgstr "{name} 완료"
 msgid "{name} group, {count, plural, one {# workspace} other {# workspaces}}"
 msgstr "{name} 그룹, {count, plural, other {워크스페이스 #개}}"
 
+msgid "{name} is at position {position} of {total}."
+msgstr "{name}은(는) {total}개 중 {position}번째입니다."
+
 #. js-lingui-explicit-id
 msgid "serverError.plugins.marketplaceBuiltinRemove"
 msgstr "{name}은(는) 기본 제공이라 제거할 수 없습니다"
@@ -1308,6 +1311,9 @@ msgstr "{name}이(가) 중지되어 메시지를 받을 수 없습니다."
 
 msgid "{name} wants more access"
 msgstr "{name}에서 더 많은 접근 권한을 요청합니다"
+
+msgid "{name} was put back."
+msgstr "{name}을(를) 원래 위치로 되돌렸습니다."
 
 msgid "{name} writes these notes itself, from what it is told. To change one, tell it in the chat."
 msgstr "{name}이(가) 들은 내용을 바탕으로 이 메모를 직접 작성합니다. 바꾸려면 채팅에서 알려 주세요."
@@ -1474,9 +1480,6 @@ msgstr "{remaining} 토큰 남음"
 
 msgid "{restoredCount, plural, one {Undid the changes to # file.} other {Undid the changes to # files.}}"
 msgstr "{restoredCount, plural, one {파일 #개의 변경을 취소했습니다.} other {파일 #개의 변경을 취소했습니다.}}"
-
-msgid "{runningCount, plural, one {Restart the running agent on it now. The session picks its conversation back up.} other {Restart # running agents on it now. Each session picks its conversation back up.}}"
-msgstr "{runningCount, plural, other {실행 중인 에이전트 #개를 지금 이 계정으로 다시 시작합니다. 각 세션은 대화를 이어서 진행합니다.}}"
 
 msgid "{seatLimit, plural, one {{seatsUsed} of # member} other {{seatsUsed} of # members}}"
 msgstr "{seatLimit, plural, other {멤버 #명 중 {seatsUsed}명}}"
@@ -5234,11 +5237,11 @@ msgstr "클라우드 워크스페이스는 이 리포지토리에서 열리며, 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
 
-msgid "Cloud workspaces use the default key."
-msgstr "클라우드 워크스페이스는 기본 키를 사용합니다."
-
 msgid "Cloud workspaces use this account when they run {agentLabel}."
 msgstr "클라우드 워크스페이스는 {agentLabel}을(를) 실행할 때 이 계정을 사용합니다."
+
+msgid "Cloud workspaces use your keys in this order."
+msgstr "클라우드 워크스페이스는 이 순서대로 키를 사용합니다."
 
 msgid "Co-founder & CTO, TrainLoop (YC W25)"
 msgstr "공동 창업자 겸 CTO, TrainLoop (YC W25)"
@@ -8355,9 +8358,6 @@ msgstr "실행마다 에이전트와 새 대화를 시작합니다"
 
 msgid "Each seat adds its plan's hours to one pool your team shares:"
 msgstr "각 좌석은 플랜의 시간을 팀 전체가 공유하는 하나의 풀에 더합니다:"
-
-msgid "Each session resumes where it left off."
-msgstr "각 세션은 중단된 지점부터 이어집니다."
 
 msgid "Each skill is a SKILL.md file that a coding agent loads when a task needs it. Agents find all of them in the discovery index."
 msgstr "각 스킬은 작업에 필요할 때 코딩 에이전트가 불러오는 SKILL.md 파일입니다. 에이전트는 디스커버리 인덱스에서 모든 스킬을 찾습니다."
@@ -12503,14 +12503,8 @@ msgstr "자홍"
 msgid "Main"
 msgstr "메인"
 
-msgid "Make {accountLabel} the default?"
-msgstr "{accountLabel}을(를) 기본값으로 설정할까요?"
-
 msgid "Make all panes equal size"
 msgstr "모든 패널을 같은 크기로 맞춥니다"
-
-msgid "Make default"
-msgstr "기본값으로 설정"
 
 msgid "Make public"
 msgstr "공개"
@@ -13073,6 +13067,9 @@ msgstr "옮기기"
 msgid "Move {count} to Group"
 msgstr "{count}개를 그룹으로 이동"
 
+msgid "Move {name} in the order"
+msgstr "{name} 순서 이동"
+
 msgid "Move {name} to background"
 msgstr "{name}을(를) 백그라운드로 이동"
 
@@ -13313,17 +13310,11 @@ msgstr "새 항목"
 msgid "New {providerLabel} agents will use {accountLabel}."
 msgstr "새 {providerLabel} 에이전트는 {accountLabel}을(를) 사용합니다."
 
-msgid "New {providerLabel} agents will use this account."
-msgstr "새 {providerLabel} 에이전트가 이 계정을 사용합니다."
-
 msgid "New agent"
 msgstr "새 에이전트"
 
-msgid "New agent launches use the default account."
-msgstr "새로 실행하는 에이전트는 기본 계정을 사용합니다."
-
-msgid "New agent launches use this account. Relaunch a running agent to switch it."
-msgstr "새 에이전트는 이 계정으로 실행됩니다. 실행 중인 에이전트는 다시 실행해야 바뀝니다."
+msgid "New agent launches use your accounts in this order. Drag to change it."
+msgstr "새로 실행하는 에이전트는 이 순서대로 계정을 사용합니다. 드래그하여 변경하세요."
 
 msgid "New agent session"
 msgstr "새 에이전트 세션"
@@ -13333,6 +13324,9 @@ msgstr "새 에이전트 세션"
 
 msgid "New agent sessions start in chat instead of the terminal. You can switch any session from its menu."
 msgstr "새 에이전트 세션이 터미널 대신 채팅에서 시작됩니다. 각 세션은 메뉴에서 전환할 수 있습니다."
+
+msgid "New agents use your accounts in this order."
+msgstr "새 에이전트는 이 순서대로 계정을 사용합니다."
 
 msgid "New automation"
 msgstr "새 자동화"
@@ -16166,6 +16160,9 @@ msgstr "한 줄 설치를 위해 에이전트를 고르거나 설정을 직접 �
 msgid "Pick your agents"
 msgstr "에이전트 선택"
 
+msgid "Picked up {name}."
+msgstr "{name}을(를) 선택했습니다."
+
 msgid "PID"
 msgstr "PID"
 
@@ -18102,9 +18099,6 @@ msgstr "{what} 다시 시작 중"
 
 msgid "Restarting a workspace"
 msgstr "워크스페이스 다시 시작 중"
-
-msgid "Restarting agents on {accountLabel}."
-msgstr "{accountLabel}에서 에이전트를 다시 시작하는 중입니다."
 
 msgid "Restarting host services…"
 msgstr "호스트 서비스를 재시작하는 중…"
@@ -22750,6 +22744,9 @@ msgstr "{name}에게"
 msgctxt "task status"
 msgid "To do"
 msgstr "할 일"
+
+msgid "To pick up an account, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel."
+msgstr "계정을 선택하려면 스페이스 또는 Enter 키를 누르세요. 화살표 키로 이동하고, 스페이스 또는 Enter 키로 놓고, Escape 키로 취소합니다."
 
 msgid "To resume an agent conversation, run this in its folder:"
 msgstr "에이전트 대화를 재개하려면 해당 폴더에서 다음을 실행하세요:"
