@@ -4,17 +4,9 @@ import type {
 } from "renderer/hooks/host-service/useHostUsageQuota";
 import { agentAccountName } from "renderer/routes/_authenticated/utils/agentAccounts";
 import type { PdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
+import { QUOTA_AGENT_ORDER } from "renderer/utils/usage/quotaAgentLabels";
 import { isModelScopedWindow } from "../isModelScopedWindow";
 
-const RAIL_AGENT_ORDER: UsageAccount["agent"][] = [
-	"claude",
-	"codex",
-	"grok",
-	"agy",
-	"opencode",
-];
-
-export const MAX_RAIL_USAGE_ACCOUNTS = 2;
 const MAX_RINGS_PER_ACCOUNT = 2;
 
 export interface RailUsageEntry {
@@ -44,8 +36,10 @@ function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
 export function selectRailUsage(
 	accounts: ReadonlyArray<UsageAccount>,
 	pdev: PdevUsageAccount | null = null,
+	hiddenProviders: readonly UsageAccount["agent"][] = [],
 ): RailUsageEntry[] {
-	const entries: RailUsageEntry[] = RAIL_AGENT_ORDER.flatMap((agent) => {
+	const entries: RailUsageEntry[] = QUOTA_AGENT_ORDER.flatMap((agent) => {
+		if (hiddenProviders.includes(agent)) return [];
 		const readable = accounts.filter(
 			(account) =>
 				account.agent === agent &&
@@ -59,7 +53,7 @@ export function selectRailUsage(
 		return rings.length > 0
 			? [{ account, name: agentAccountName(account), rings }]
 			: [];
-	}).slice(0, MAX_RAIL_USAGE_ACCOUNTS);
+	});
 	const pdevRings = pdev ? ringWindows(pdev.windows) : [];
 	if (pdev && pdevRings.length > 0)
 		entries.push({ account: pdev, name: null, rings: pdevRings });
