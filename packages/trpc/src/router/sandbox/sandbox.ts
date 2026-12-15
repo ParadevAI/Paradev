@@ -36,7 +36,7 @@ export const sandboxRouter = {
 					},
 					{
 						...(input?.busy && { "keepalive.busy": input.busy.join(",") }),
-						"session.extended": session !== null,
+						"session.running": session !== null,
 					},
 				);
 			}

@@ -1,4 +1,12 @@
-import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
+import {
+	afterEach,
+	beforeEach,
+	describe,
+	expect,
+	jest,
+	spyOn,
+	test,
+} from "bun:test";
 import type { TerminalAgentBinding } from "../../terminal-agents/types";
 import {
 	agentTurnInProgress,
@@ -69,18 +77,26 @@ describe("startSandboxKeepalive", () => {
 		keepalive.stop();
 	});
 
-	test("a ping names each kind of use in progress", async () => {
+	test("a ping names each kind of use in progress, and a check that throws does not stop it", async () => {
 		const pings: string[][] = [];
+		const warn = spyOn(console, "warn").mockImplementation(() => {});
 		const keepalive = startSandboxKeepalive({
-			busy: { agent_turn: () => true, agent_job: () => false },
+			busy: {
+				agent_turn: () => true,
+				agent_job: () => false,
+				broken: () => {
+					throw new Error("db closed");
+				},
+			},
 			keepalive: async ({ busy }) => {
 				pings.push(busy);
 			},
 		});
 		keepalive.noteClientRequest();
 		await settle();
-		expect(pings).toEqual([["client_request", "agent_turn"]]);
 		keepalive.stop();
+		warn.mockRestore();
+		expect(pings).toEqual([["client_request", "agent_turn"]]);
 	});
 });
 

@@ -16,7 +16,14 @@ async function kindsInUse(
 ): Promise<string[]> {
 	const kinds: string[] = [];
 	for (const [kind, check] of Object.entries(checks)) {
-		if (await check(now)) kinds.push(kind);
+		try {
+			if (await check(now)) kinds.push(kind);
+		} catch (error) {
+			console.warn(
+				`[sandbox-keepalive] ${kind} check failed:`,
+				error instanceof Error ? error.message : error,
+			);
+		}
 	}
 	return kinds;
 }
