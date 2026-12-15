@@ -23,6 +23,7 @@ import {
 	describeSandbox,
 	provisionOnDrive,
 	SandboxCrashedError,
+	SandboxNotReadyError,
 	SandboxUnavailableError,
 	scheduleRulesRefresh,
 	stopAndSnapshot,
@@ -116,6 +117,23 @@ export async function wakeCloudWorkspace(
  * A box another wake is making for this row: its boot is open and has no session yet.
  * A wake waits for that box instead of making its own boot and billing lock.
  */
+export function wakeFailureFields(
+	error: unknown,
+): Record<string, string | number> {
+	if (error instanceof SandboxNotReadyError) {
+		return {
+			"failure.reason": "host_not_ready",
+			...(error.lastPhase ? { "failure.last_phase": error.lastPhase } : {}),
+		};
+	}
+	const { name, code, status } = (error ?? {}) as Record<string, unknown>;
+	return {
+		"failure.reason": typeof name === "string" ? name : "unknown",
+		...(typeof code === "string" ? { "failure.code": code } : {}),
+		...(typeof status === "number" ? { "failure.status": status } : {}),
+	};
+}
+
 async function joinBootUnderWay(
 	row: CloudWorkspaceRow,
 ): Promise<CloudWorkspaceRow> {
@@ -326,7 +344,7 @@ async function wake(
 			logControl(
 				"wake.failed",
 				scope,
-				{ ms: systemClock.now() - wakeStartedAt },
+				{ ms: systemClock.now() - wakeStartedAt, ...wakeFailureFields(error) },
 				"error",
 			);
 		}
@@ -364,7 +382,12 @@ async function wake(
 			logControl("wake.superseded", scope, { ms });
 			return other;
 		}
-		logControl("wake.failed", scope, { ms }, "error");
+		logControl(
+			"wake.failed",
+			scope,
+			{ ms, ...wakeFailureFields(race.error) },
+			"error",
+		);
 		throw race.error;
 	}
 	if (!woken) return null;

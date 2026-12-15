@@ -514,6 +514,8 @@ export type WakeClock = typeof systemClock;
 
 /** The boot's phases only: the lines between the stamps are step output. */
 export class SandboxNotReadyError extends Error {
+	readonly lastPhase: string | null;
+
 	constructor(providerSandboxId: string, bootStamps: BootStamp[] | null) {
 		const start = bootStamps?.[0]?.at ?? 0;
 		const reached = bootStamps
@@ -525,6 +527,7 @@ export class SandboxNotReadyError extends Error {
 			`host-service in ${providerSandboxId} did not answer in time; the boot reached ${reached}`,
 		);
 		this.name = "SandboxNotReadyError";
+		this.lastPhase = bootStamps?.at(-1)?.phase ?? null;
 	}
 }
 
