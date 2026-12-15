@@ -11690,6 +11690,9 @@ msgctxt "machine size"
 msgid "Large"
 msgstr "Велика"
 
+msgid "Largest machine"
+msgstr "Найбільша машина"
+
 msgid "Last 3 months"
 msgstr "Останні 3 місяці"
 
