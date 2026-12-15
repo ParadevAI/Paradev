@@ -36,10 +36,17 @@ test("repairs only case differences in saved worktree paths", async () => {
 			: join(root, "MYAPP");
 		symlinkSync(join(root, "Myapp"), aliasParent);
 		const alias = join(aliasParent, "feat");
+		const target = join(root, "myapp", "linked");
+		mkdirSync(target);
+		const leaf = existsSync(join(root, "Myapp", "linked"))
+			? join(root, "Myapp", "link")
+			: join(root, "Myapp", "linked");
+		symlinkSync(target, leaf);
 		const missing = join(root, "Myapp", "gone");
 		for (const [id, worktreePath] of Object.entries({
 			saved,
 			alias,
+			leaf,
 			missing,
 		})) {
 			seedWorkspace(host, { id, projectId, worktreePath, branch: id });
@@ -59,6 +66,7 @@ test("repairs only case differences in saved worktree paths", async () => {
 			realpathSync.native(saved),
 		);
 		expect(getLocalWorkspace(host.db, "alias")?.worktreePath).toBe(alias);
+		expect(getLocalWorkspace(host.db, "leaf")?.worktreePath).toBe(leaf);
 		expect(getLocalWorkspace(host.db, "missing")?.worktreePath).toBe(missing);
 	} finally {
 		await host.dispose();

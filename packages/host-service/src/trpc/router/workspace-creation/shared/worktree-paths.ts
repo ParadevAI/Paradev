@@ -182,11 +182,11 @@ export async function resolveWorktreePathCase(path: string): Promise<string> {
 		return path;
 	}
 
-	const parts = path.split(sep);
-	const onDisk = actual.split(sep);
-	for (const [index, part] of parts.entries()) {
-		if (part === onDisk[index]) continue;
-		const prefix = parts.slice(0, index + 1).join(sep);
+	for (
+		let prefix = path;
+		prefix !== dirname(prefix);
+		prefix = dirname(prefix)
+	) {
 		const entry = await lstat(prefix).catch(() => null);
 		if (!entry || entry.isSymbolicLink()) return path;
 	}
