@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useOnlineStatus } from "renderer/hooks/useOnlineStatus";
-import { authClient, getAuthToken } from "renderer/lib/auth-client";
+import { authClient, useAuthToken } from "renderer/lib/auth-client";
 
 export const SESSION_RECOVERY_BASE_DELAY_MS = 15_000;
 export const SESSION_RECOVERY_MAX_DELAY_MS = 5 * 60_000; // cap backoff at 5 min
@@ -11,7 +11,7 @@ export const SESSION_RECOVERY_MAX_ATTEMPTS = 12; // ~40 min of retries, then idl
  * attempt budget is spent (stop polling until a user-driven event re-arms it).
  *
  * Exponential backoff from the base delay, capped, with ±50% jitter. The cap
- * stops a permanently-rejected token from polling forever; the jitter keeps a
+ * stops a long outage from triggering endless polling; the jitter keeps a
  * fleet of stuck clients from synchronizing into waves that trip Vercel's DDoS
  * mitigation. `random` is injectable so the jitter is deterministic in tests.
  */
@@ -22,9 +22,6 @@ export function nextRecoveryDelayMs(
 	if (attemptsMade >= SESSION_RECOVERY_MAX_ATTEMPTS) {
 		return null;
 	}
-	// Clamp to >=1 so a focus/visibility reset that races an in-flight request
-	// (attemptsMade === 0 in the finally) still yields the attempt-1 delay band,
-	// never a sub-floor value from a negative exponent.
 	const step = Math.max(1, attemptsMade);
 	const backoff = Math.min(
 		SESSION_RECOVERY_BASE_DELAY_MS * 2 ** (step - 1),
@@ -33,6 +30,10 @@ export function nextRecoveryDelayMs(
 	// Symmetric ±50% jitter (0.5x–1.5x, centered on the backoff), clamped to the
 	// max delay — retries spread across the full band instead of biasing down.
 	return Math.min(backoff * (0.5 + random), SESSION_RECOVERY_MAX_DELAY_MS);
+}
+
+function isSessionRejected(error: { status?: number } | null) {
+	return error?.status === 401 || error?.status === 403;
 }
 
 export function isSessionRecovering({
@@ -51,21 +52,21 @@ export function isSessionRecovering({
 		isOnline &&
 		!hasUser &&
 		!!error &&
-		error.status !== 401 &&
-		error.status !== 403
+		!isSessionRejected(error)
 	);
 }
 
 export function useSessionRecovery() {
-	const {
-		data: session,
-		error,
-		isPending,
-		isRefetching,
-		refetch,
-	} = authClient.useSession();
+	return useSessionRecoveryState(authClient.useSession());
+}
+
+export function useSessionRecoveryState(
+	state: ReturnType<typeof authClient.useSession>,
+) {
+	const { data: session, error, isPending, isRefetching, refetch } = state;
 	const isOnline = useOnlineStatus();
-	const hasLocalToken = !!getAuthToken();
+	const token = useAuthToken();
+	const hasLocalToken = !!token;
 	const isRecovering = isSessionRecovering({
 		hasLocalToken,
 		isOnline,
@@ -73,105 +74,65 @@ export function useSessionRecovery() {
 		error,
 	});
 
-	const recoveryInFlightRef = useRef(false);
-	const attemptRef = useRef(0);
-	const timerRef = useRef<number | null>(null);
-	const isMountedRef = useRef(true);
+	const isRestoring =
+		!isSessionRejected(error) &&
+		(isPending ||
+			isRecovering ||
+			(isRefetching && !session?.user && hasLocalToken));
 
-	// Empty-dep cleanup runs only on unmount (not on re-runs), so this reliably
-	// marks teardown — used to stop an in-flight refetch's finally from arming an
-	// orphaned timer after the component is gone.
+	const attempts = useRef({ token, count: 0 });
 	useEffect(() => {
-		isMountedRef.current = true;
-		return () => {
-			isMountedRef.current = false;
-		};
-	}, []);
-
-	const clearTimer = useCallback(() => {
-		if (timerRef.current !== null) {
-			window.clearTimeout(timerRef.current);
-			timerRef.current = null;
+		// Better Auth clears the error while refetching. Keep the budget across
+		// that gap, but never carry it over to a different token.
+		if (attempts.current.token !== token || !isRestoring) {
+			attempts.current = { token, count: 0 };
 		}
-	}, []);
+		if (!isRecovering || isRefetching) return;
 
-	const retrySessionRecovery = useEffectEvent(async () => {
-		if (
-			!hasLocalToken ||
-			!!session?.user ||
-			!isOnline ||
-			recoveryInFlightRef.current
-		) {
+		const retry = () => {
+			void refetch().catch((error) => {
+				console.warn("[auth] session recovery refetch failed", error);
+			});
+		};
+
+		if (attempts.current.count === 0) {
+			attempts.current.count = 1;
+			retry();
 			return;
 		}
 
-		recoveryInFlightRef.current = true;
-		attemptRef.current += 1;
-
-		try {
-			await refetch();
-		} catch (error) {
-			console.warn("[auth] session recovery refetch failed", error);
-		} finally {
-			recoveryInFlightRef.current = false;
-
-			// Self-schedule the next attempt with bounded backoff + jitter. Without
-			// this bound a permanently-rejected token polls /api/auth/get-session
-			// forever (15s flat), and a synchronized fleet of such clients can trip
-			// Vercel's DDoS mitigation.
-			clearTimer();
-			const delay = nextRecoveryDelayMs(attemptRef.current);
-			if (isMountedRef.current && !session?.user && delay !== null) {
-				timerRef.current = window.setTimeout(() => {
-					void retrySessionRecovery();
-				}, delay);
-			}
-		}
-	});
-
-	// User-driven signals (window focus, tab becoming visible) reset the attempt
-	// budget and try once — a fresh bounded burst, not an unbounded extra fire.
-	const resetAndRetry = useEffectEvent(() => {
-		attemptRef.current = 0;
-		clearTimer();
-		void retrySessionRecovery();
-	});
-
-	useEffect(() => {
-		if (!hasLocalToken || !!session?.user || !isOnline) {
-			clearTimer();
-			return;
-		}
-
-		attemptRef.current = 0;
-		void retrySessionRecovery();
-
-		const handleWindowFocus = () => {
-			resetAndRetry();
+		const delay = nextRecoveryDelayMs(attempts.current.count);
+		let timer =
+			delay === null
+				? undefined
+				: window.setTimeout(() => {
+						attempts.current.count++;
+						retry();
+					}, delay);
+		const resetAndRetry = () => {
+			window.clearTimeout(timer);
+			// Better Auth may already be refetching on visibility change.
+			// Let that render cancel this fallback before it starts another read.
+			attempts.current.count = 1;
+			timer = window.setTimeout(retry, 0);
 		};
-
 		const handleVisibilityChange = () => {
-			if (document.visibilityState === "visible") {
-				resetAndRetry();
-			}
+			if (document.visibilityState === "visible") resetAndRetry();
 		};
-
-		window.addEventListener("focus", handleWindowFocus);
+		window.addEventListener("focus", resetAndRetry);
 		document.addEventListener("visibilitychange", handleVisibilityChange);
-
 		return () => {
-			clearTimer();
-			window.removeEventListener("focus", handleWindowFocus);
+			window.clearTimeout(timer);
+			window.removeEventListener("focus", resetAndRetry);
 			document.removeEventListener("visibilitychange", handleVisibilityChange);
 		};
-	}, [hasLocalToken, isOnline, session?.user, clearTimer]);
+	}, [token, isRecovering, isRestoring, isRefetching, refetch]);
 
 	return {
 		hasLocalToken,
 		isOnline,
-		isPending,
+		isRestoring,
 		isRecovering,
-		isRefetching,
 		refetch,
 		session,
 	};
