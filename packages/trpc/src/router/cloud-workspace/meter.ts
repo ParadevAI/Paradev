@@ -907,7 +907,7 @@ export async function settleOrganizationNow(
 				? stopSandbox(providerSandboxId)
 						.then((stopped) =>
 							recordBoxStopped(
-								{ cloudWorkspaceId, organizationId, bootId: id },
+								{ cloudWorkspaceId, organizationId },
 								{
 									sessionId: stopped.sessionId ?? vercelSessionId,
 									reason: "archived",
