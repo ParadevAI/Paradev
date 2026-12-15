@@ -20295,6 +20295,9 @@ msgstr "Ignoradas"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "{blocked} ignorado(s) por não estar(em) em {organizationName}. Somente administradores podem convidar novas pessoas."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Teardown ignorado: a pasta do worktree está ausente"
+
 msgid "Slack Account Linked"
 msgstr "Conta do Slack vinculada"
 

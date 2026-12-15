@@ -20295,6 +20295,9 @@ msgstr "Atlandı"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "{organizationName} dışındaki {blocked} adres atlandı. Yeni kişileri yalnızca yöneticiler davet edebilir."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Kapatma atlandı: worktree klasörü eksik"
+
 msgid "Slack Account Linked"
 msgstr "Slack hesabı bağlandı"
 

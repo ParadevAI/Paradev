@@ -20295,6 +20295,9 @@ msgstr "Přeskočeno"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "Přeskočeno adres mimo {organizationName}: {blocked}. Nové lidi mohou zvát jen správci."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Teardown přeskočen: složka worktree chybí"
+
 msgid "Slack Account Linked"
 msgstr "Účet Slack propojen"
 

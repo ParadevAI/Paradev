@@ -452,6 +452,14 @@ async function runDestroy(
 					}
 					warnings.push(formatTeardownWarning(teardown));
 				}
+				if (
+					teardown.status === "skipped" &&
+					teardown.reason === "worktree-gone"
+				) {
+					warnings.push(
+						`Skipped teardown: worktree folder at ${local.worktreePath} is missing`,
+					);
+				}
 			}
 
 			if (local && project) {

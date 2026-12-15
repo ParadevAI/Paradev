@@ -20295,6 +20295,9 @@ msgstr "Overgeslagen"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "{blocked} niet in {organizationName} overgeslagen. Alleen beheerders kunnen nieuwe personen uitnodigen."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Teardown overgeslagen: de worktree-map ontbreekt"
+
 msgid "Slack Account Linked"
 msgstr "Slack-account gekoppeld"
 

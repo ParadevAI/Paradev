@@ -20295,6 +20295,9 @@ msgstr "Đã bỏ qua"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "Đã bỏ qua {blocked} email không thuộc {organizationName}. Chỉ quản trị viên mới có thể mời người mới."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Đã bỏ qua teardown: thiếu thư mục worktree"
+
 msgid "Slack Account Linked"
 msgstr "Đã liên kết tài khoản Slack"
 

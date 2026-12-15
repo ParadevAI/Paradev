@@ -20289,6 +20289,9 @@ msgstr "Пропущено"
 msgid "Skipped {blocked} not in {organizationName}. Only admins can invite new people."
 msgstr "Пропущено адрес поза {organizationName}: {blocked}. Запрошувати нових людей можуть лише адміністратори."
 
+msgid "Skipped teardown: the worktree folder is missing"
+msgstr "Очищення пропущено: папка worktree відсутня"
+
 msgid "Slack Account Linked"
 msgstr "Обліковий запис Slack пов'язано"
 
