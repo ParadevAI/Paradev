@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { workspaces } from "../src/db/schema";
 import { workspaceRouter } from "../src/trpc/router/workspace";
 import { cleanupGitOps } from "../src/trpc/router/workspace-cleanup/git-ops";
 import { isLocalCheckoutWorkspace } from "../src/trpc/router/workspace-cleanup/is-local-checkout-workspace";
@@ -62,7 +63,7 @@ interface ContextSpec {
 	// Simulates sqlite failure at the archive UPDATE — the commit point.
 	dbUpdateThrows?: boolean | "once";
 	// A live workspace that adopted the worktree while the delete was queued.
-	liveWorktreeOwner?: { id: string };
+	liveWorktreeOwner?: { id: string; worktreePath: string };
 }
 
 // Mutable per-test behavior read by the patched ops; makeCtx resets it.
@@ -151,13 +152,13 @@ function makeCtx(spec: ContextSpec): HostServiceContext & {
 				pullRequests: { findFirst: () => ({ sync: () => undefined }) },
 			},
 			select: () => ({
-				from: () => ({
-					// `.all` serves the terminal-session sweep; `.get` serves
-					// getHostWorktreeBaseDir when a spec sets no per-project
-					// worktreeBaseDir ("no host settings row" shape).
+				from: (table: unknown) => ({
 					where: () => ({
-						all: terminalSelectAll,
-						get: () => spec.liveWorktreeOwner,
+						all:
+							table === workspaces && spec.liveWorktreeOwner
+								? () => [spec.liveWorktreeOwner]
+								: terminalSelectAll,
+						get: () => undefined,
 					}),
 				}),
 			}),
@@ -938,7 +939,7 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 				project: { id: "p-1", repoPath: repo },
 				removeWorktree,
 				deleteBranch,
-				liveWorktreeOwner: { id: "ws-2" },
+				liveWorktreeOwner: { id: "ws-2", worktreePath: tmp },
 			});
 			const caller = workspaceCleanupRouter.createCaller(ctx);
 
