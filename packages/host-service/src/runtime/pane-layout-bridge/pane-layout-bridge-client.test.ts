@@ -21,7 +21,7 @@ async function codeForBodilessStatus(status: number): Promise<string> {
 
 describe("PaneLayoutBridgeClient", () => {
 	test("a 408 means the desktop never took the op", async () => {
-		expect(await codeForBodilessStatus(408)).toBe("PRECONDITION_FAILED");
+		expect(await codeForBodilessStatus(408)).toBe("SERVICE_UNAVAILABLE");
 	});
 
 	test("a 504 still means the desktop may apply the op later", async () => {
