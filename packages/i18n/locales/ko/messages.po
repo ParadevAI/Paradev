@@ -7285,6 +7285,9 @@ msgstr "사용자 지정 범위…"
 msgid "Custom themes"
 msgstr "사용자 지정 테마"
 
+msgid "Customize"
+msgstr "사용자 지정"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "기기에서 Paradev가 보이는 방식을 설정합니다"
 
@@ -16736,6 +16739,9 @@ msgstr "속성"
 
 msgid "Provide either id or slug"
 msgstr "id 또는 슬러그 중 하나를 제공하세요"
+
+msgid "Providers"
+msgstr "제공업체"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"

@@ -7285,6 +7285,9 @@ msgstr "自定义范围…"
 msgid "Custom themes"
 msgstr "自定义主题"
 
+msgid "Customize"
+msgstr "自定义"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "自定义Paradev在你设备上的外观"
 
@@ -16736,6 +16739,9 @@ msgstr "属性"
 
 msgid "Provide either id or slug"
 msgstr "请提供id或slug"
+
+msgid "Providers"
+msgstr "提供商"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"

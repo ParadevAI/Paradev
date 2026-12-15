@@ -7285,6 +7285,9 @@ msgstr "カスタム範囲…"
 msgid "Custom themes"
 msgstr "カスタムテーマ"
 
+msgid "Customize"
+msgstr "カスタマイズ"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "デバイスでのParadevの見た目をカスタマイズ"
 
@@ -16736,6 +16739,9 @@ msgstr "プロパティ"
 
 msgid "Provide either id or slug"
 msgstr "idまたはslugのいずれかを指定してください"
+
+msgid "Providers"
+msgstr "プロバイダー"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"

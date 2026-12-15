@@ -7285,6 +7285,9 @@ msgstr "Rentang kustom…"
 msgid "Custom themes"
 msgstr "Tema kustom"
 
+msgid "Customize"
+msgstr "Sesuaikan"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Sesuaikan tampilan Paradev di perangkat Anda"
 
@@ -16736,6 +16739,9 @@ msgstr "Properti"
 
 msgid "Provide either id or slug"
 msgstr "Berikan id atau slug"
+
+msgid "Providers"
+msgstr "Penyedia"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"

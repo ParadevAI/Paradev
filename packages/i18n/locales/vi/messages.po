@@ -7285,6 +7285,9 @@ msgstr "Phạm vi tùy chỉnh…"
 msgid "Custom themes"
 msgstr "Theme tùy chỉnh"
 
+msgid "Customize"
+msgstr "Tùy chỉnh"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Tùy chỉnh giao diện Paradev trên thiết bị của bạn"
 
@@ -16736,6 +16739,9 @@ msgstr "Thuộc tính"
 
 msgid "Provide either id or slug"
 msgstr "Hãy cung cấp id hoặc slug"
+
+msgid "Providers"
+msgstr "Nhà cung cấp"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"

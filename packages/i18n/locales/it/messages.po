@@ -7285,6 +7285,9 @@ msgstr "Intervallo personalizzato…"
 msgid "Custom themes"
 msgstr "Temi personalizzati"
 
+msgid "Customize"
+msgstr "Personalizza"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Personalizza l'aspetto di Paradev sul tuo dispositivo"
 
@@ -16736,6 +16739,9 @@ msgstr "Proprietà"
 
 msgid "Provide either id or slug"
 msgstr "Fornisci un id oppure uno slug"
+
+msgid "Providers"
+msgstr "Fornitori"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"

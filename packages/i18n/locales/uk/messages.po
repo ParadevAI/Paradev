@@ -7279,6 +7279,9 @@ msgstr "Власний діапазон…"
 msgid "Custom themes"
 msgstr "Власні теми"
 
+msgid "Customize"
+msgstr "Налаштувати"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Налаштуйте вигляд Paradev на своєму пристрої"
 
@@ -16730,6 +16733,9 @@ msgstr "Властивості"
 
 msgid "Provide either id or slug"
 msgstr "Укажіть id або slug"
+
+msgid "Providers"
+msgstr "Постачальники"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"

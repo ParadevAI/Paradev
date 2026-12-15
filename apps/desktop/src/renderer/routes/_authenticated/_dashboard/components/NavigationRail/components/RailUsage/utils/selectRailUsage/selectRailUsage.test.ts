@@ -3,6 +3,7 @@ import type {
 	UsageAccount,
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
+import { railUsageAccounts } from "renderer/routes/_authenticated/utils/railUsageAccounts";
 import { selectRailUsage } from "./selectRailUsage";
 
 function quotaWindow(id: string, usedPercent: number): UsageQuotaWindow {
@@ -44,7 +45,7 @@ describe("selectRailUsage", () => {
 		expect(entries.map((entry) => entry.account.accountKey)).toEqual(["main"]);
 	});
 
-	it("drops model-scoped windows and keeps the two tightest of the rest in host order", () => {
+	it("drops model-scoped windows and uses Google's quota for the Antigravity rings", () => {
 		const [claude, agy] = selectRailUsage([
 			account({
 				windows: [
@@ -69,21 +70,87 @@ describe("selectRailUsage", () => {
 			"seven_day",
 		]);
 		expect(agy?.rings.map((ring) => ring.id)).toEqual([
+			"gemini-5h",
 			"gemini-weekly",
-			"3p-5h",
 		]);
 	});
 
-	it("caps the rail at two providers in a fixed order", () => {
+	it("shows all readable providers in a fixed order", () => {
 		const entries = selectRailUsage([
 			account({ agent: "grok", windows: [quotaWindow("weekly", 5)] }),
+			account({ agent: "agy", windows: [quotaWindow("gemini-weekly", 0)] }),
 			account({ agent: "codex", windows: [quotaWindow("primary", 5)] }),
 			account({}),
 		]);
 		expect(entries.map((entry) => entry.account.agent)).toEqual([
 			"claude",
 			"codex",
+			"grok",
+			"agy",
 		]);
+	});
+
+	it("omits only the providers hidden in settings", () => {
+		const entries = selectRailUsage(
+			[
+				account({}),
+				account({ agent: "codex" }),
+				account({ agent: "agy", windows: [quotaWindow("gemini-5h", 5)] }),
+			],
+			null,
+			{ hiddenProviders: ["codex"] },
+		);
+		expect(entries.map((entry) => entry.account.agent)).toEqual([
+			"claude",
+			"agy",
+		]);
+	});
+
+	it("keeps two chosen Claude accounts across a change of default and list order", () => {
+		const work = account({ accountKey: "work", quotaIdentity: "team" });
+		const personal = account({ accountKey: "personal", isDefault: false });
+		const ids = railUsageAccounts([work, personal], "claude").map(
+			({ id }) => id,
+		);
+		const entries = selectRailUsage(
+			[
+				personal,
+				account({ accountKey: "other" }),
+				{ ...work, accountKey: "new-profile", isDefault: false },
+			],
+			null,
+			{ selectedAccounts: { claude: ids } },
+		);
+		expect(entries.map(({ account }) => account.accountKey)).toEqual([
+			"personal",
+			"new-profile",
+		]);
+	});
+
+	it("does not substitute a different login when a pinned account is unavailable", () => {
+		const choices = railUsageAccounts(
+			[account({ accountKey: "work" })],
+			"claude",
+		);
+		expect(
+			selectRailUsage([account({ accountKey: "other" })], null, {
+				selectedAccounts: { claude: choices.map(({ id }) => id) },
+			}),
+		).toEqual([]);
+	});
+
+	it("does not pin the next Codex login at the same profile path", () => {
+		const login = account({
+			agent: "codex",
+			accountKey: "/profiles/work/auth.json",
+			email: "first@example.com",
+		});
+		const ids = railUsageAccounts([login], "codex").map(({ id }) => id);
+		expect(
+			selectRailUsage([{ ...login, email: "second@example.com" }], null, {
+				selectedAccounts: { codex: ids },
+			}),
+		).toEqual([]);
 	});
 
 	it("shows pdev after the other logins, and not when it has no limit", () => {
@@ -100,6 +167,9 @@ describe("selectRailUsage", () => {
 			selectRailUsage(logins, pdev).map((entry) => entry.account.agent),
 		).toEqual(["claude", "codex", "pdev"]);
 		expect(selectRailUsage([], { ...pdev, windows: [] })).toEqual([]);
+		expect(
+			selectRailUsage(logins, pdev, { hiddenProviders: ["pdev"] }),
+		).toEqual(selectRailUsage(logins));
 	});
 
 	it("caps a ring at 100 percent", () => {
@@ -132,5 +202,31 @@ describe("selectRailUsage", () => {
 			"kiet@work.example",
 		);
 		expect(name({ label: "personal", sourceLabel: "…QAAA" })).toBe("personal");
+	});
+
+	it("keeps the two tightest Google windows in host order when there are more", () => {
+		const [agy] = selectRailUsage([
+			account({
+				agent: "agy",
+				windows: [
+					quotaWindow("gemini-5h", 70),
+					quotaWindow("gemini-daily", 10),
+					quotaWindow("gemini-weekly", 30),
+					quotaWindow("3p-5h", 95),
+				],
+			}),
+		]);
+		expect(agy?.rings.map((ring) => ring.id)).toEqual([
+			"gemini-5h",
+			"gemini-weekly",
+		]);
+	});
+
+	it("omits the Google meter when only third-party quota is available", () => {
+		expect(
+			selectRailUsage([
+				account({ agent: "agy", windows: [quotaWindow("3p-weekly", 0)] }),
+			]),
+		).toEqual([]);
 	});
 });

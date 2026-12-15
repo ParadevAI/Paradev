@@ -7285,6 +7285,9 @@ msgstr "Aangepast bereik…"
 msgid "Custom themes"
 msgstr "Eigen thema's"
 
+msgid "Customize"
+msgstr "Aanpassen"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Pas aan hoe Paradev er op je apparaat uitziet"
 
@@ -16736,6 +16739,9 @@ msgstr "Eigenschappen"
 
 msgid "Provide either id or slug"
 msgstr "Geef een id of een slug op"
+
+msgid "Providers"
+msgstr "Providers"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"

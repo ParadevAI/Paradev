@@ -7285,6 +7285,9 @@ msgstr "Custom range…"
 msgid "Custom themes"
 msgstr "Custom themes"
 
+msgid "Customize"
+msgstr "Customize"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "Customize how Paradev looks on your device"
 
@@ -16736,6 +16739,9 @@ msgstr "Properties"
 
 msgid "Provide either id or slug"
 msgstr "Provide either id or slug"
+
+msgid "Providers"
+msgstr "Providers"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
