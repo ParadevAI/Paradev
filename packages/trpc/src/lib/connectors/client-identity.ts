@@ -19,9 +19,12 @@ export interface ClientIdentity {
 /**
  * Which client a token request goes out as. A new grant takes any client
  * registered for the scopes it asks for. A grant already issued is bound to its
- * client: `null` is one issued before that was recorded.
+ * client, which an unrecorded grant was stored without.
  */
-export type ClientFor = { newGrant: true } | { issuedTo: string | null };
+export type ClientFor =
+	| { newGrant: true }
+	| { issuedTo: string | null }
+	| { unrecordedGrant: true; refused?: string };
 
 /** The client a grant was issued to no longer exists, so the grant cannot be refreshed. */
 export class ForgottenClientError extends Error {
@@ -35,6 +38,18 @@ export class ForgottenClientError extends Error {
 // another host than its client_id, so both live on the browser API origin.
 export function clientMetadataUrl(connectorSlug: string): string {
 	return `${getBrowserApiUrl(env)}/api/connectors/${connectorSlug}/client-metadata`;
+}
+
+// Every grant from before client ids were recorded was issued by the
+// superset.sh API; paradev.com began to serve after that.
+const UNRECORDED_GRANT_ROOT = "superset.sh";
+
+function unrecordedGrantMetadataUrl(metadataUrl: string): string {
+	return (
+		withOwnDomainTwins([metadataUrl]).find((url) =>
+			new URL(url).hostname.endsWith(`.${UNRECORDED_GRANT_ROOT}`),
+		) ?? metadataUrl
+	);
 }
 
 export function redirectUriFor(connectorSlug: string): string {
@@ -339,15 +354,19 @@ export async function resolveClientIdentity(
 		return bound;
 	}
 
-	if (
+	const usesMetadataDocument =
 		server.metadata.client_id_metadata_document_supported &&
-		new URL(metadataUrl).protocol === "https:"
-	) {
-		return { clientId: metadataUrl };
-	}
+		new URL(metadataUrl).protocol === "https:";
 
 	const scopes = method.scopes ?? [];
 	if (!("newGrant" in client)) {
+		const refused = "unrecordedGrant" in client ? client.refused : undefined;
+		const document =
+			"unrecordedGrant" in client
+				? unrecordedGrantMetadataUrl(metadataUrl)
+				: metadataUrl;
+		if (usesMetadataDocument && refused !== document)
+			return { clientId: document };
 		// Registering here would hand the grant a client its tokens were never issued to.
 		const legacy = await storedClient(
 			server.issuer,
@@ -357,9 +376,11 @@ export async function resolveClientIdentity(
 				legacy: true,
 			},
 		);
-		if (!legacy) throw new ForgottenClientError(server.issuer, "(unrecorded)");
+		if (!legacy || legacy.clientId === refused)
+			throw new ForgottenClientError(server.issuer, "(unrecorded)");
 		return legacy;
 	}
+	if (usesMetadataDocument) return { clientId: metadataUrl };
 
 	const existing = await storedClient(server.issuer, redirectUri, declared, {
 		coveringScopes: scopes,

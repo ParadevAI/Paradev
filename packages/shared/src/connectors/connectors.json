@@ -805,12 +805,12 @@
 						"tool": "list_organizations",
 						"arguments": {},
 						"account": {
-							"id": "$[0].id",
-							"label": "$[0].name"
+							"id": "$.data[0].id",
+							"label": "$.data[0].name"
 						},
 						"user": {
-							"id": "$[0].id",
-							"label": "$[0].name"
+							"id": "$.data[0].id",
+							"label": "$.data[0].name"
 						}
 					},
 					"bind": {
