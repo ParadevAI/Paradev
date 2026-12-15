@@ -156,16 +156,28 @@ export function buildHostSection(
 				continue;
 			}
 			const { folder } = child;
-			const folderCollapsed = isCollapsed(machineId, folder.key);
+			const folderCollapsed =
+				!expandProjects && isCollapsed(machineId, folder.key);
 			items.push({
 				kind: "folderHeader",
 				machineId,
-				folder,
+				folder: {
+					key: folder.key,
+					tag: folder.tag,
+					name: folder.name,
+					color: folder.color,
+				},
+				count: folder.workspaces.length,
+				parts: {
+					hosts: [
+						{ machineId, projectId, offline, workspaces: groups.workspaces },
+					],
+					cloud: null,
+				},
 				collapsed: folderCollapsed,
 				attention: folderCollapsed
 					? strongestAttention(folder.workspaces.map(rowAttention))
 					: null,
-				groups,
 				offline,
 			});
 			if (folderCollapsed) continue;
@@ -188,7 +200,7 @@ export function buildHostSection(
 /** The colour an item's bar would draw: its group's, if the group has one. */
 function barColorOf(item: HomeListItem | undefined): string | null {
 	if (item?.kind === "folderHeader") return groupBarColor(item.folder.color);
-	if (item?.kind === "workspace" && item.group) {
+	if ((item?.kind === "workspace" || item?.kind === "cloudRow") && item.group) {
 		return groupBarColor(item.group.color);
 	}
 	return null;
@@ -210,7 +222,7 @@ export function withGroupBars(items: HomeListItem[]): HomeListItem[] {
 				}
 			: null;
 		if (item.kind === "folderHeader") return { ...item, bar };
-		if (item.kind === "workspace" && item.group) {
+		if ((item.kind === "workspace" || item.kind === "cloudRow") && item.group) {
 			return { ...item, group: { ...item.group, bar } };
 		}
 		return item;

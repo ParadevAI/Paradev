@@ -20,6 +20,7 @@ import type { WorkspaceSort } from "../../stores/workspacesFilterStore/workspace
 import type { HomeListItem } from "../../types";
 import {
 	buildCloudSection,
+	type CloudHostProject,
 	type CloudRepos,
 	cloudRowSortTime,
 } from "../buildCloudSection";
@@ -163,7 +164,25 @@ export function buildHomeList(input: HomeListInput): HomeList {
 		(hostSections.get(selectedHost.machineId)?.length ?? 0) === 0 &&
 		pinned.length === 0;
 
+	const hostProjectByRepo = new Map<string, CloudHostProject>();
+	for (const host of [...hosts].sort(
+		(a, b) => Number(b.isOnline) - Number(a.isOnline),
+	)) {
+		for (const project of host.projects) {
+			if (!project.repoOwner || !project.repoName) continue;
+			const repo = `${project.repoOwner}/${project.repoName}`.toLowerCase();
+			if (hostProjectByRepo.has(repo)) continue;
+			hostProjectByRepo.set(repo, {
+				machineId: host.machineId,
+				projectId: project.id,
+				tagSettings: host.tagSettings,
+				online: host.isOnline,
+			});
+		}
+	}
+
 	const cloudItems = buildCloudSection(cloudRows, cloudRepos, {
+		hostProject: (repo) => hostProjectByRepo.get(repo) ?? null,
 		sort,
 		archived,
 		lifted,

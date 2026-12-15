@@ -27,7 +27,6 @@ import {
 	type HostWorkspaceRow,
 	hostServiceUrl,
 } from "@/lib/host-service/client";
-import type { TagFolderGroup } from "../../utils/groupByTagFolder";
 import { hostTagFoldersQueryKey } from "../useHostTagFolders";
 
 type FolderSettingRow = Omit<TagFolderSettingInput, "projectId"> & {
@@ -53,22 +52,19 @@ export interface TagFolderActions {
 		projectId: string | null,
 		folderTags: readonly string[],
 	) => Promise<void>;
-	renameFolder: (
+	/** Saves a group's name or color on this host; rejects when it refuses. */
+	writeFolderSetting: (
 		projectId: string | null,
-		folder: TagFolderGroup<unknown>,
+		tag: string,
+		patch: { displayName?: string | null; color?: string | null },
 	) => Promise<void>;
-	setFolderColor: (
-		projectId: string | null,
-		folder: TagFolderGroup<unknown>,
-		color: string | null,
-	) => void;
 	/**
 	 * Deleting a group untags every workspace in the project that carries
 	 * it, then drops its settings. The workspaces stay, ungrouped.
 	 */
 	deleteFolder: (
 		projectId: string | null,
-		folder: TagFolderGroup<unknown>,
+		tag: string,
 		projectWorkspaces: readonly HostWorkspaceItem[],
 	) => Promise<void>;
 }
@@ -199,36 +195,19 @@ function createTagFolderActions({
 				Alert.alert(i18n._(msg({ message: "Couldn't create the group" })));
 			}
 		},
-		renameFolder: async (projectId, folder) => {
-			const name = (
-				await prompt({
-					title: i18n._(msg({ message: "Rename group" })),
-					defaultValue: folder.name,
-					confirmText: i18n._(msg({ message: "Rename" })),
-					selectText: true,
-				})
-			)?.trim();
-			if (!name || name === folder.name) return;
-			void writeSetting(tagFolderScope(projectId), folder.tag, {
-				displayName: name,
-			}).catch(fail(i18n._(msg({ message: "Couldn't rename the group" }))));
-		},
-		setFolderColor: (projectId, folder, color) => {
-			void writeSetting(tagFolderScope(projectId), folder.tag, { color }).catch(
-				fail(i18n._(msg({ message: "Couldn't change the group color" }))),
-			);
-		},
-		deleteFolder: async (projectId, folder, projectWorkspaces) => {
+		writeFolderSetting: (projectId, tag, patch) =>
+			writeSetting(tagFolderScope(projectId), tag, patch),
+		deleteFolder: async (projectId, tag, projectWorkspaces) => {
 			if (!hostUrl) return;
 			try {
 				await Promise.all(
 					projectWorkspaces.flatMap((workspace) => {
 						const tags = normalizeWorkspaceTags(workspace.tags);
-						return tags.includes(folder.tag)
+						return tags.includes(tag)
 							? [
 									writeTags(
 										workspace,
-										tags.filter((tag) => tag !== folder.tag),
+										tags.filter((other) => other !== tag),
 									),
 								]
 							: [];
@@ -236,7 +215,7 @@ function createTagFolderActions({
 				);
 				await getHostServiceClientByUrl(hostUrl).tagFolders.delete.mutate({
 					scope: tagFolderScope(projectId),
-					tag: folder.tag,
+					tag,
 				});
 			} catch {
 				Alert.alert(i18n._(msg({ message: "Couldn't delete the group" })));

@@ -62,7 +62,7 @@ export function HomeListItemView({
 					cache={context.cloudCache}
 					onCopied={context.onCopied}
 					card={card}
-					grouped={item.grouped}
+					group={item.group}
 				/>
 			);
 		case "hostOffline":
@@ -76,47 +76,20 @@ export function HomeListItemView({
 			);
 		case "folderHeader": {
 			const { folder } = item;
-			const hostGroup = item.groups ? item : null;
-			const actions =
-				hostGroup && !item.offline
-					? context.folderActionsFor(item.machineId)
-					: null;
 			return (
 				<View className={item.offline ? "opacity-50" : undefined}>
 					<FolderSectionHeader
 						name={folder.name}
 						color={folder.color}
 						bar={item.bar}
-						count={folder.workspaces.length}
+						count={item.count}
 						collapsed={item.collapsed}
 						attention={item.attention}
 						onToggle={() => {
 							tap();
 							context.onToggleSection(item.machineId, folder.key);
 						}}
-						menu={
-							hostGroup && actions
-								? {
-										onRename: () =>
-											void actions.renameFolder(
-												hostGroup.groups.projectId,
-												hostGroup.folder,
-											),
-										onSetColor: (color) =>
-											actions.setFolderColor(
-												hostGroup.groups.projectId,
-												hostGroup.folder,
-												color,
-											),
-										onDelete: () =>
-											void actions.deleteFolder(
-												hostGroup.groups.projectId,
-												hostGroup.folder,
-												hostGroup.groups.workspaces,
-											),
-									}
-								: undefined
-						}
+						menu={context.groupMenuFor(item)}
 					/>
 				</View>
 			);
