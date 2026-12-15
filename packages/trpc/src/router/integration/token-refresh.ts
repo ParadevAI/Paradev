@@ -1,5 +1,9 @@
 import { db } from "@superset/db/client";
-import { connections, type IntegrationConfig } from "@superset/db/schema";
+import {
+	connections,
+	type IntegrationConfig,
+	type SelectConnection,
+} from "@superset/db/schema";
 import { withConnectionLock } from "@superset/db/utils";
 import { and, eq, isNull } from "drizzle-orm";
 import {
@@ -59,10 +63,29 @@ type TokenExchange = (
  */
 export async function withRefreshedToken(
 	connectionId: string,
-	opts: {
-		exchange: TokenExchange;
-		revokedWhen?: (error: unknown) => string | null;
-	},
+	opts: RefreshOptions,
+): Promise<RefreshedToken> {
+	const marked: MarkedConnection[] = [];
+	const refreshed = await refreshUnderLock(connectionId, opts, marked);
+	for (const { connection, reason } of marked)
+		sendPluginDisconnected(connection, { reason });
+	return refreshed;
+}
+
+interface RefreshOptions {
+	exchange: TokenExchange;
+	revokedWhen?: (error: unknown) => string | null;
+}
+
+interface MarkedConnection {
+	connection: SelectConnection;
+	reason: string;
+}
+
+function refreshUnderLock(
+	connectionId: string,
+	opts: RefreshOptions,
+	marked: MarkedConnection[],
 ): Promise<RefreshedToken> {
 	return withConnectionLock(connectionId, async (tx) => {
 		const [row] = await tx
@@ -95,12 +118,12 @@ export async function withRefreshedToken(
 		};
 
 		const disconnect = async (reason: string): Promise<RefreshedToken> => {
-			const [marked] = await tx
+			const [connection] = await tx
 				.update(connections)
 				.set({ disconnectedAt: new Date(), disconnectReason: reason })
 				.where(eq(connections.id, connectionId))
 				.returning();
-			if (marked) sendPluginDisconnected(marked, { reason });
+			if (connection) marked.push({ connection, reason });
 			return { disconnected: true };
 		};
 

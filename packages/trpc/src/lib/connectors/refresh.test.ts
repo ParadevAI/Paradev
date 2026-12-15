@@ -784,6 +784,43 @@ describe("a dynamic client's connection", () => {
 		}
 	});
 
+	test("from before client ids were recorded keeps the oldest client when both are refused", async () => {
+		const previousBrowserUrl = process.env.BROWSER_API_URL;
+		process.env.BROWSER_API_URL = "https://api.superset.sh";
+		metadataDocuments = true;
+		globalThis.fetch = (async (_input: string | URL, init?: RequestInit) => {
+			const sent = new URLSearchParams(String(init?.body));
+			tokenRequests.push(sent);
+			const error =
+				sent.get("client_id") === "legacy-client"
+					? "invalid_client"
+					: "invalid_grant";
+			return Response.json({ error }, { status: 400 });
+		}) as typeof fetch;
+		try {
+			stored = autumn({ oauthClientId: null });
+
+			await expect(
+				ensureFreshConnection(autumn({ oauthClientId: null }), {
+					raceSettleMs: 0,
+				}),
+			).rejects.toBeInstanceOf(UnrefreshableConnectionError);
+			expect(tokenRequests).toHaveLength(2);
+			expect(deletedClientParams).toEqual([]);
+			expect(events).toMatchObject([
+				{
+					properties: {
+						cause: "refresh_refused",
+						oauth_error: "invalid_grant",
+					},
+				},
+			]);
+		} finally {
+			if (previousBrowserUrl === undefined) delete process.env.BROWSER_API_URL;
+			else process.env.BROWSER_API_URL = previousBrowserUrl;
+		}
+	});
+
 	test("whose client was forgotten needs reauthorization", async () => {
 		stored = autumn({ oauthClientId: "deleted-client" });
 

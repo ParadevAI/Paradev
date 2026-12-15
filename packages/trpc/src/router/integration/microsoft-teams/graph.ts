@@ -95,7 +95,8 @@ function isTenantRevokedError(error: unknown): error is AuthError {
 export async function getGraphAccessToken(
 	connectionId: string,
 ): Promise<string | null> {
-	return withConnectionLock(connectionId, async (tx) => {
+	const marked: { connection: SelectConnection; reason: string }[] = [];
+	const accessToken = await withConnectionLock(connectionId, async (tx) => {
 		const [row] = await tx
 			.select({
 				accessToken: connections.accessToken,
@@ -129,7 +130,7 @@ export async function getGraphAccessToken(
 			return token.accessToken;
 		} catch (error) {
 			if (isTenantRevokedError(error)) {
-				const [marked] = await tx
+				const [connection] = await tx
 					.update(connections)
 					.set({
 						disconnectedAt: new Date(),
@@ -138,12 +139,15 @@ export async function getGraphAccessToken(
 					})
 					.where(eq(connections.id, connectionId))
 					.returning();
-				if (marked) sendPluginDisconnected(marked, { reason: error.errorCode });
+				if (connection) marked.push({ connection, reason: error.errorCode });
 				return null;
 			}
 			throw error;
 		}
 	});
+	for (const { connection, reason } of marked)
+		sendPluginDisconnected(connection, { reason });
+	return accessToken;
 }
 
 /** The active Teams connection for an organization, or null. */
