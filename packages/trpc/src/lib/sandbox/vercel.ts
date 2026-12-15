@@ -1652,7 +1652,7 @@ export interface BoxSession {
 	/** Vercel ended it at its timeout, not on a stop request. */
 	timedOut: boolean;
 	hitSessionCap: boolean;
-	/** Ended but not yet stopped: Vercel sets `stopReason` only once it has. */
+	/** Vercel sets `stopReason` only once the session has stopped. */
 	stopping: boolean;
 }
 

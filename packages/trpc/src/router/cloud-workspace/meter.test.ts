@@ -578,7 +578,8 @@ describe("settleBoot", () => {
 		);
 	});
 
-	test("a session still stopping is settled again once Vercel says why it stopped", async () => {
+	test("a session still stopping is not closed and its settle is queued again", async () => {
+		boot = { ...boot, endReason: "idle" };
 		session = {
 			...(session as BoxSession),
 			startedAt: NOW - 24 * 60 * MINUTE,
@@ -589,6 +590,18 @@ describe("settleBoot", () => {
 		expect(writes.filter((write) => "endReason" in write)).toEqual([]);
 		expect(usageRows()).toEqual([]);
 		expect(delayedSettles).toEqual([60]);
+	});
+
+	test("a session still stopping is billed at once when its stop site wrote another reason", async () => {
+		boot = { ...boot, endReason: "archived" };
+		session = {
+			...(session as BoxSession),
+			endedAt: NOW - MINUTE,
+			stopping: true,
+		};
+		expect(await settleBoot("boot_1")).toBe("closed");
+		expect(usageRows()).not.toEqual([]);
+		expect(delayedSettles).toEqual([]);
 	});
 
 	test("a session Vercel failed or aborted closes as crashed", async () => {
