@@ -332,6 +332,10 @@ msgstr "{0, plural, one {Видалено # хост без іншого вла�
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Видалено # робочий простір} few {Видалено # робочі простори} many {Видалено # робочих просторів} other {Видалено # робочого простору}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {Deleted in 15 days, unless it has unsaved work.} other {Deleted in 15 days, unless they have unsaved work.}}"
+msgstr "{0, plural, one {Буде видалено через 15 днів, якщо в ньому немає незбереженої роботи.} few {Буде видалено через 15 днів, якщо в них немає незбереженої роботи.} many {Буде видалено через 15 днів, якщо в них немає незбереженої роботи.} other {Буде видалено через 15 днів, якщо в них немає незбереженої роботи.}}"
+
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, one {Видаляє # хост без іншого власника разом із його робочими просторами} few {Видаляє # хости без іншого власника разом із їхніми робочими просторами} many {Видаляє # хостів без іншого власника разом із їхніми робочими просторами} other {Видаляє # хоста без іншого власника разом із їхніми робочими просторами}}"

@@ -338,6 +338,10 @@ msgstr "{0, plural, one {# Host ohne weiteren Eigentümer samt seinen Arbeitsber
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {# Arbeitsbereich gelöscht} other {# Arbeitsbereiche gelöscht}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {Deleted in 15 days, unless it has unsaved work.} other {Deleted in 15 days, unless they have unsaved work.}}"
+msgstr "{0, plural, one {Wird in 15 Tagen gelöscht, sofern er keine ungesicherte Arbeit enthält.} other {Werden in 15 Tagen gelöscht, sofern sie keine ungesicherte Arbeit enthalten.}}"
+
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, one {Löscht # Host ohne weiteren Eigentümer samt seinen Arbeitsbereichen} other {Löscht # Hosts ohne weiteren Eigentümer samt ihren Arbeitsbereichen}}"

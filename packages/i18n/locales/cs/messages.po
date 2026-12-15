@@ -338,6 +338,10 @@ msgstr "{0, plural, one {Smazán # host bez dalšího vlastníka i s jeho pracov
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {Smazán # pracovní prostor} few {Smazány # pracovní prostory} many {Smazáno # pracovního prostoru} other {Smazáno # pracovních prostorů}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {Deleted in 15 days, unless it has unsaved work.} other {Deleted in 15 days, unless they have unsaved work.}}"
+msgstr "{0, plural, one {Smaže se za 15 dní, pokud nemá neuloženou práci.} few {Smažou se za 15 dní, pokud nemají neuloženou práci.} many {Smažou se za 15 dní, pokud nemají neuloženou práci.} other {Smažou se za 15 dní, pokud nemají neuloženou práci.}}"
+
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
 msgstr "{0, plural, one {Smaže # host bez dalšího vlastníka včetně jeho pracovních prostorů} few {Smaže # hosty bez dalšího vlastníka včetně jejich pracovních prostorů} many {Smaže # hosta bez dalšího vlastníka včetně jejich pracovních prostorů} other {Smaže # hostů bez dalšího vlastníka včetně jejich pracovních prostorů}}"
