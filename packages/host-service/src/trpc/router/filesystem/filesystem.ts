@@ -1,3 +1,4 @@
+import { constants as bufferConstants } from "node:buffer";
 import { readdir, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, normalize, resolve } from "node:path";
@@ -10,6 +11,11 @@ import {
 } from "../../../runtime/filesystem/filesystem";
 import type { HostServiceContext } from "../../../types";
 import { protectedProcedure, queryProcedure, router } from "../../index";
+
+// Bytes go out as base64 inside the JSON response, which must stay under V8's
+// string ceiling. Base64 is 4/3 the size of its input.
+const MAX_BASE64_READ_BYTES =
+	Math.floor((bufferConstants.MAX_STRING_LENGTH - 1024 * 1024) / 4) * 3;
 
 type FsErrnoCode =
 	| "ENOENT"
@@ -265,8 +271,14 @@ export const filesystemRouter = router({
 		.query(async ({ ctx, input }) => {
 			const { workspaceId, ...serviceInput } = input;
 			const service = getFilesystemService(ctx, workspaceId);
+			const maxBytes = serviceInput.encoding
+				? serviceInput.maxBytes
+				: Math.min(
+						serviceInput.maxBytes ?? MAX_BASE64_READ_BYTES,
+						MAX_BASE64_READ_BYTES,
+					);
 			const result = await withFsErrorTranslation(() =>
-				service.readFile(serviceInput),
+				service.readFile({ ...serviceInput, maxBytes }),
 			);
 
 			if (result.kind === "bytes") {
