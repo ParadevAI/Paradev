@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it } from "bun:test";
-import {
+import { afterEach, beforeEach, describe, expect, it, spyOn } from "bun:test";
+import fs, {
 	existsSync,
 	lstatSync,
 	mkdirSync,
@@ -90,6 +90,31 @@ describe("moveClaudeProjectsAfterHomeMove", () => {
 			true,
 		);
 		expect(readlinkSync(path.join(projectsDir, oldName))).toBe(newName);
+	});
+
+	it("leaves a project as it was when its old name cannot be linked", () => {
+		const oldName = addProject(`${legacyHomeDir}/worktrees/app/main`);
+		writeFileSync(path.join(projectsDir, oldName, "session.jsonl"), "{}");
+		const newName = claudeProjectDirName(`${homeDir}/worktrees/app/main`);
+		symlinkSync(oldName, path.join(projectsDir, newName));
+		const symlink = fs.symlinkSync;
+		const spy = spyOn(fs, "symlinkSync").mockImplementation(
+			(target, file, type) => {
+				if (target === newName) throw new Error("disk full");
+				symlink(target, file, type);
+			},
+		);
+		try {
+			expect(move()).toBe(0);
+		} finally {
+			spy.mockRestore();
+		}
+
+		expect(readlinkSync(path.join(projectsDir, newName))).toBe(oldName);
+		expect(lstatSync(path.join(projectsDir, oldName)).isDirectory()).toBe(true);
+		expect(existsSync(path.join(projectsDir, oldName, "session.jsonl"))).toBe(
+			true,
+		);
 	});
 
 	it("leaves a link under the new name that it did not make", () => {

@@ -94,15 +94,14 @@ function moveProject(
 	} else if (link !== null || fs.existsSync(newPath)) {
 		return false;
 	}
-	try {
-		fs.renameSync(oldPath, newPath);
-	} catch {
-		if (linkedByEarlierBuild) symlink(oldName, newPath);
-		return false;
+	if (rename(oldPath, newPath)) {
+		// Sessions that started before the move still write under the old name,
+		// so the move only stands with that link.
+		if (symlink(newName, oldPath)) return true;
+		rename(newPath, oldPath);
 	}
-	// Sessions that started before the move still write under the old name.
-	symlink(newName, oldPath);
-	return true;
+	if (linkedByEarlierBuild) symlink(oldName, newPath);
+	return false;
 }
 
 /** Claude Code cannot make its project dir where a broken link is, so it saves no sessions. */
@@ -133,10 +132,22 @@ function unlink(file: string): boolean {
 	}
 }
 
-function symlink(target: string, file: string) {
+function rename(from: string, to: string): boolean {
+	try {
+		fs.renameSync(from, to);
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+function symlink(target: string, file: string): boolean {
 	try {
 		fs.symlinkSync(target, file, "dir");
-	} catch {}
+		return true;
+	} catch {
+		return false;
+	}
 }
 
 function claudeConfigDirCandidates(): string[] {
