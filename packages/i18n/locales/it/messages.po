@@ -909,8 +909,8 @@ msgstr "{count, plural, one {# file} other {# file}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {# altro elemento} other {altri # elementi}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {# repository di {owner}} other {# repository di {owner}}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {# repository visibile all'app GitHub di Paradev} other {# repository visibili all'app GitHub di Paradev}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# ricerca} other {# ricerche}}"
@@ -22027,11 +22027,11 @@ msgstr "Il riquadro usa i tuoi accessi reali. Gli agenti chiedono conferma prima
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "L'app desktop Paradev è disponibile per macOS e Linux."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "L'app GitHub di Paradev vede solo 1 repository in <0>{owner}</0>."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "L'app GitHub di Paradev vede solo 1 repository."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "L'app GitHub di Paradev non vede alcun repository in <0>{owner}</0>."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "L'app GitHub di Paradev non vede ancora alcun repository."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Il servizio host di Paradev per {organization} si è arrestato in modo imprevisto ({cause}) e non è stato possibile riavviarlo automaticamente."

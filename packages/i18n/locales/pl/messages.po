@@ -909,8 +909,8 @@ msgstr "{count, plural, one {# plik} few {# pliki} many {# plików} other {# pli
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {# kolejny element} few {# kolejne elementy} many {# kolejnych elementów} other {# kolejnego elementu}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {# repozytorium z {owner}} few {# repozytoria z {owner}} many {# repozytoriów z {owner}} other {# repozytorium z {owner}}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {Aplikacja Paradev dla GitHuba widzi # repozytorium} few {Aplikacja Paradev dla GitHuba widzi # repozytoria} many {Aplikacja Paradev dla GitHuba widzi # repozytoriów} other {Aplikacja Paradev dla GitHuba widzi # repozytorium}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# wyszukiwanie} few {# wyszukiwania} many {# wyszukiwań} other {# wyszukiwania}}"
@@ -22027,11 +22027,11 @@ msgstr "Panel używa Twoich prawdziwych logowań. Agenci pytają Cię, zanim wyk
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Aplikacja desktopowa Paradev jest dostępna dla macOS i Linux."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Aplikacja Paradev dla GitHuba widzi tylko 1 repozytorium w <0>{owner}</0>."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Aplikacja Paradev dla GitHuba widzi tylko 1 repozytorium."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Aplikacja Paradev dla GitHuba nie widzi żadnych repozytoriów w <0>{owner}</0>."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Aplikacja Paradev dla GitHuba nie widzi jeszcze żadnych repozytoriów."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Usługa hosta Paradev dla {organization} zatrzymała się nieoczekiwanie ({cause}) i nie udało się jej automatycznie uruchomić ponownie."

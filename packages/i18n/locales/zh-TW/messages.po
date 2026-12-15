@@ -909,8 +909,8 @@ msgstr "{count, plural, one {#個檔案} other {#個檔案}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {另外 # 項}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, other {來自 {owner} 的 # 個儲存庫}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, other {Paradev GitHub 應用程式可以看到 # 個儲存庫}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#次搜尋} other {#次搜尋}}"
@@ -22027,11 +22027,11 @@ msgstr "窗格使用你真實的登入狀態。代理程式在執行重要操作
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradev 桌面應用程式支援 macOS 與 Linux。"
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Paradev GitHub 應用程式在 <0>{owner}</0> 中只能看到 1 個儲存庫。"
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Paradev GitHub 應用程式只能看到 1 個儲存庫。"
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Paradev GitHub 應用程式在 <0>{owner}</0> 中看不到任何儲存庫。"
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Paradev GitHub 應用程式還看不到任何儲存庫。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主機服務意外停止（{cause}），且無法自動重啟。"

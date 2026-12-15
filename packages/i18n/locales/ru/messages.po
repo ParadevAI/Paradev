@@ -909,8 +909,8 @@ msgstr "{count, plural, one {# файл} few {# файла} many {# файлов
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {ещё # элемент} few {ещё # элемента} many {ещё # элементов} other {ещё # элемента}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {# репозиторий из {owner}} few {# репозитория из {owner}} many {# репозиториев из {owner}} other {# репозитория из {owner}}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {Приложение Paradev для GitHub видит # репозиторий} few {Приложение Paradev для GitHub видит # репозитория} many {Приложение Paradev для GitHub видит # репозиториев} other {Приложение Paradev для GitHub видит # репозитория}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# поиск} few {# поиска} many {# поисков} other {# поиска}}"
@@ -22027,11 +22027,11 @@ msgstr "Панель использует ваши настоящие входы
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Десктопное приложение Paradev доступно для macOS и Linux."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Приложение Paradev для GitHub видит только 1 репозиторий в <0>{owner}</0>."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Приложение Paradev для GitHub видит только 1 репозиторий."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Приложение Paradev для GitHub не видит ни одного репозитория в <0>{owner}</0>."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Приложение Paradev для GitHub пока не видит ни одного репозитория."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev для {organization} неожиданно остановилась ({cause}), и её не удалось перезапустить автоматически."

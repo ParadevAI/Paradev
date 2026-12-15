@@ -909,8 +909,8 @@ msgstr "{count, plural, one {# soubor} few {# soubory} many {# souboru} other {#
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {# další položka} few {# další položky} many {# další položky} other {# dalších položek}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {# repozitář z {owner}} few {# repozitáře z {owner}} many {# repozitáře z {owner}} other {# repozitářů z {owner}}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {Aplikace Paradev pro GitHub vidí # repozitář} few {Aplikace Paradev pro GitHub vidí # repozitáře} many {Aplikace Paradev pro GitHub vidí # repozitáře} other {Aplikace Paradev pro GitHub vidí # repozitářů}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# hledání} few {# hledání} many {# hledání} other {# hledání}}"
@@ -22027,11 +22027,11 @@ msgstr "Panel používá vaše skutečná přihlášení. Agenti se před důle�
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Desktopová aplikace Paradev je dostupná pro macOS a Linux."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Aplikace Paradev pro GitHub vidí v <0>{owner}</0> jen 1 repozitář."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Aplikace Paradev pro GitHub vidí jen 1 repozitář."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Aplikace Paradev pro GitHub nevidí v <0>{owner}</0> žádné repozitáře."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Aplikace Paradev pro GitHub zatím nevidí žádné repozitáře."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Host service Paradev pro {organization} se nečekaně zastavila ({cause}) a nešlo ji automaticky restartovat."

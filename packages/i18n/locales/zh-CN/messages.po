@@ -909,8 +909,8 @@ msgstr "{count, plural, one {#个文件} other {#个文件}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {另外 # 项}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, other {来自 {owner} 的 # 个仓库}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, other {Paradev GitHub 应用可以看到 # 个仓库}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#次搜索} other {#次搜索}}"
@@ -22027,11 +22027,11 @@ msgstr "窗格使用你真实的登录状态。智能体在执行重要操作前
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradev 桌面应用支持 macOS 和 Linux。"
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Paradev GitHub 应用在 <0>{owner}</0> 中只能看到 1 个仓库。"
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Paradev GitHub 应用只能看到 1 个仓库。"
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Paradev GitHub 应用在 <0>{owner}</0> 中看不到任何仓库。"
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Paradev GitHub 应用还看不到任何仓库。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}的Paradev主机服务意外停止（{cause}），且无法自动重启。"

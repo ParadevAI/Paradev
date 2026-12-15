@@ -909,8 +909,8 @@ msgstr "{count, plural, one {# file} other {# file}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {# item lainnya}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {# repositori dari {owner}} other {# repositori dari {owner}}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {# repositori yang dapat dilihat aplikasi GitHub Paradev} other {# repositori yang dapat dilihat aplikasi GitHub Paradev}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# pencarian} other {# pencarian}}"
@@ -22027,11 +22027,11 @@ msgstr "Panel memakai login asli Anda. Agen bertanya dulu sebelum melakukan tind
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Aplikasi desktop Paradev tersedia untuk macOS dan Linux."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Aplikasi GitHub Paradev hanya dapat melihat 1 repositori di <0>{owner}</0>."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Aplikasi GitHub Paradev hanya dapat melihat 1 repositori."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Aplikasi GitHub Paradev tidak dapat melihat repositori apa pun di <0>{owner}</0>."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Aplikasi GitHub Paradev belum dapat melihat repositori apa pun."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Layanan host Paradev untuk {organization} berhenti tak terduga ({cause}) dan tidak bisa dimulai ulang otomatis."

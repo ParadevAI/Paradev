@@ -909,8 +909,8 @@ msgstr "{count, plural, one {#件のファイル} other {#件のファイル}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {ほか#件}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, other {{owner} の # 件のリポジトリ}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, other {Paradev GitHub アプリが参照できるリポジトリ # 件}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {#件の検索} other {#件の検索}}"
@@ -22027,11 +22027,11 @@ msgstr "ペインでは、あなたの実際のログイン状態が使われま
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradevデスクトップアプリは macOS と Linux で利用できます。"
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Paradev GitHub アプリが <0>{owner}</0> で参照できるリポジトリは 1 件だけです。"
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Paradev GitHub アプリが参照できるリポジトリは 1 件だけです。"
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Paradev GitHub アプリは <0>{owner}</0> のリポジトリを参照できません。"
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Paradev GitHub アプリが参照できるリポジトリはまだありません。"
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}のParadevホストサービスが予期せず停止し ({cause})、自動的に再起動できませんでした。"

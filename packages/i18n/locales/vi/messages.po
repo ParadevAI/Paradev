@@ -909,8 +909,8 @@ msgstr "{count, plural, one {# tệp} other {# tệp}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {# mục khác}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {# repository từ {owner}} other {# repository từ {owner}}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {# repository mà ứng dụng GitHub của Paradev thấy được} other {# repository mà ứng dụng GitHub của Paradev thấy được}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# lượt tìm} other {# lượt tìm}}"
@@ -22027,11 +22027,11 @@ msgstr "Ngăn dùng thông tin đăng nhập thật của bạn. Agent sẽ hỏ
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Ứng dụng desktop Paradev có sẵn cho macOS và Linux."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Ứng dụng GitHub của Paradev chỉ thấy 1 repository trong <0>{owner}</0>."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Ứng dụng GitHub của Paradev chỉ thấy 1 repository."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Ứng dụng GitHub của Paradev không thấy repository nào trong <0>{owner}</0>."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Ứng dụng GitHub của Paradev chưa thấy repository nào."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Dịch vụ host Paradev cho {organization} đã dừng bất ngờ ({cause}) và không tự khởi động lại được."

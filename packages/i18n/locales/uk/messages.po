@@ -903,8 +903,8 @@ msgstr "{count, plural, one {# файл} few {# файли} many {# файлів
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {ще # елемент} few {ще # елементи} many {ще # елементів} other {ще # елемента}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {# репозиторій з {owner}} few {# репозиторії з {owner}} many {# репозиторіїв з {owner}} other {# репозиторію з {owner}}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {Застосунок Paradev для GitHub бачить # репозиторій} few {Застосунок Paradev для GitHub бачить # репозиторії} many {Застосунок Paradev для GitHub бачить # репозиторіїв} other {Застосунок Paradev для GitHub бачить # репозиторію}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# пошук} few {# пошуки} many {# пошуків} other {# пошуку}}"
@@ -22021,11 +22021,11 @@ msgstr "Панель працює з вашими справжніми облі�
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Десктопний застосунок Paradev доступний для macOS і Linux."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Застосунок Paradev для GitHub бачить лише 1 репозиторій у <0>{owner}</0>."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Застосунок Paradev для GitHub бачить лише 1 репозиторій."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Застосунок Paradev для GitHub не бачить жодного репозиторію в <0>{owner}</0>."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Застосунок Paradev для GitHub поки не бачить жодного репозиторію."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev для {organization} неочікувано зупинилася ({cause}), і її не вдалося перезапустити автоматично."

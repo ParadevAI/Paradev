@@ -909,8 +909,8 @@ msgstr "{count, plural, one {# dosya} other {# dosya}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {# öğe daha} other {# öğe daha}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {{owner} içinden # depo} other {{owner} içinden # depo}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {Paradev GitHub uygulamasının görebildiği # depo} other {Paradev GitHub uygulamasının görebildiği # depo}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# arama} other {# arama}}"
@@ -22027,11 +22027,11 @@ msgstr "Bölme gerçek oturumlarınızı kullanır. Ajanlar, önemli sonuçları
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradev masaüstü uygulaması macOS ve Linux için kullanılabilir."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "Paradev GitHub uygulaması <0>{owner}</0> içinde yalnızca 1 depo görebiliyor."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Paradev GitHub uygulaması yalnızca 1 depo görebiliyor."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "Paradev GitHub uygulaması <0>{owner}</0> içinde hiç depo göremiyor."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Paradev GitHub uygulaması henüz hiç depo göremiyor."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization} için Paradev host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."

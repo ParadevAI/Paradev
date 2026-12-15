@@ -909,8 +909,8 @@ msgstr "{count, plural, one {# bestand} other {# bestanden}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {nog # item} other {nog # items}}"
 
-msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
-msgstr "{count, plural, one {# repository van {owner}} other {# repository's van {owner}}}"
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, one {# repository die de Paradev GitHub-app ziet} other {# repository's die de Paradev GitHub-app ziet}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# zoekopdracht} other {# zoekopdrachten}}"
@@ -22027,11 +22027,11 @@ msgstr "Het paneel gebruikt je echte logins. Agents vragen het je voordat ze een
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "De Paradev-desktopapp is beschikbaar voor macOS en Linux."
 
-msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
-msgstr "De Paradev GitHub-app ziet maar 1 repository in <0>{owner}</0>."
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "De Paradev GitHub-app ziet maar 1 repository."
 
-msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
-msgstr "De Paradev GitHub-app ziet geen repository's in <0>{owner}</0>."
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "De Paradev GitHub-app ziet nog geen repository's."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "De Paradev-hostservice voor {organization} is onverwacht gestopt ({cause}) en kon niet automatisch opnieuw worden gestart."

@@ -22,7 +22,6 @@ export function RepositorySource({
 	onRefresh,
 }: RepositorySourceProps) {
 	const { t } = useLingui();
-	const owner = installation.accountLogin;
 	const isShort = count !== null && count <= 1;
 
 	return (
@@ -37,19 +36,14 @@ export function RepositorySource({
 			<FaGithub className="mt-px size-3.5 shrink-0" />
 			<span className="min-w-0 flex-1">
 				{count === null ? null : count === 0 ? (
-					<Trans>
-						The Paradev GitHub app cannot see any repositories in <b>{owner}</b>
-						.
-					</Trans>
+					<Trans>The Paradev GitHub app cannot see any repositories yet.</Trans>
 				) : count === 1 ? (
-					<Trans>
-						The Paradev GitHub app can see only 1 repository in <b>{owner}</b>.
-					</Trans>
+					<Trans>The Paradev GitHub app can see only 1 repository.</Trans>
 				) : (
 					<Plural
 						value={count}
-						one={`# repository from ${owner}`}
-						other={`# repositories from ${owner}`}
+						one="# repository the Paradev GitHub app can see"
+						other="# repositories the Paradev GitHub app can see"
 					/>
 				)}
 			</span>
