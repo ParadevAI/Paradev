@@ -26,6 +26,7 @@ export type BoxLogEmit = (
 	level: BoxLogLevel,
 	message: string,
 	attributes?: Record<string, unknown>,
+	at?: number,
 ) => void;
 
 export interface BoxLogs {
@@ -229,9 +230,14 @@ export function createBoxLogs(options: {
 		info: hourlyBudget(linesPerHour, now),
 		problem: hourlyBudget(linesPerHour, now),
 	};
-	const write = (level: BoxLogLevel, body: string, attributes: AnyValueMap) => {
+	const write = (
+		level: BoxLogLevel,
+		body: string,
+		attributes: AnyValueMap,
+		at = now(),
+	) => {
 		logger.emit({
-			timestamp: now(),
+			timestamp: at,
 			severityNumber: SEVERITY[level],
 			severityText: level,
 			body,
@@ -239,7 +245,7 @@ export function createBoxLogs(options: {
 		});
 	};
 	return {
-		emit: (level, message, attributes = {}) => {
+		emit: (level, message, attributes = {}, at) => {
 			const budget = level === "info" ? "info" : "problem";
 			const verdict = budgets[budget]();
 			if (verdict === "drop") return;
@@ -262,7 +268,7 @@ export function createBoxLogs(options: {
 					values[key] = typeof value === "string" ? sendable(value) : value;
 				}
 			}
-			write(level, sendable(message), values);
+			write(level, sendable(message), values, at);
 		},
 		flush: async (timeoutMs) => {
 			let timer: ReturnType<typeof setTimeout> | undefined;
@@ -323,8 +329,8 @@ export function boxLogsRunning(): boolean {
 }
 
 /** One line to the box log; nothing on a host that does not send box logs. */
-export const boxLog: BoxLogEmit = (level, message, attributes) => {
-	running?.emit(level, message, attributes);
+export const boxLog: BoxLogEmit = (level, message, attributes, at) => {
+	running?.emit(level, message, attributes, at);
 };
 
 export async function flushBoxLogs(timeoutMs: number): Promise<void> {
