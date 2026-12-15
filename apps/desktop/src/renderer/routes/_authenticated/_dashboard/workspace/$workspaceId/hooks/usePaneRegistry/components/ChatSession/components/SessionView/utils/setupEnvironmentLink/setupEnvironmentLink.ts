@@ -1,5 +1,6 @@
 const SETUP_SKILL = "paradev:environment";
 const URL_PATTERN = /https?:\/\/[^\s)>\]]+/g;
+const SENTENCE_END = /[.,;:!?]+$/;
 const ENVIRONMENT_PATH = /^\/environments\/([^/]+)\/?$/;
 
 /**
@@ -13,7 +14,8 @@ export function setupEnvironmentId(
 ): string | null {
 	if (!firstUserMessage?.includes(SETUP_SKILL)) return null;
 	const origin = new URL(webUrl).origin;
-	for (const [href] of firstUserMessage.matchAll(URL_PATTERN)) {
+	for (const [found] of firstUserMessage.matchAll(URL_PATTERN)) {
+		const href = found.replace(SENTENCE_END, "");
 		const url = URL.canParse(href) ? new URL(href) : null;
 		const match =
 			url?.origin === origin ? ENVIRONMENT_PATH.exec(url.pathname) : null;
