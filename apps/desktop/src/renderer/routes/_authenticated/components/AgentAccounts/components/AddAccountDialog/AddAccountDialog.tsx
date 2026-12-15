@@ -120,6 +120,11 @@ export function AddAccountDialog({
 		});
 	}, [open, tokenFlow, switchTarget, newProfile, logins, agent, addMethod]);
 
+	const firstAtOpen = useRef(false);
+	useEffect(() => {
+		if (!open) firstAtOpen.current = false;
+		else if (firstAccount) firstAtOpen.current = true;
+	}, [open, firstAccount]);
 	useEffect(() => {
 		if (open) {
 			setName(switchTarget?.label ?? addMethod?.name ?? "work");
@@ -177,7 +182,7 @@ export function AddAccountDialog({
 		const finishProfile = async (selection: string) => {
 			if (!hostUrl) return;
 			const usage = getHostServiceClientByUrl(hostUrl).usage;
-			if (firstAccount && !switchTarget) {
+			if (firstAtOpen.current && !switchTarget) {
 				await usage.quota.query({ forceRefresh: true });
 				await usage.setDefaultAccount.mutate({ agent, selection });
 			} else {
@@ -208,7 +213,6 @@ export function AddAccountDialog({
 		agent,
 		loginTarget,
 		switchTarget,
-		firstAccount,
 		foundLabel,
 		onAccountAdded,
 		hostUrl,

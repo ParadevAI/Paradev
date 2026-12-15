@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
 	mkdtemp,
 	readdir,
@@ -47,7 +48,7 @@ export async function createLocalClaudeProfile(
 }
 
 async function writePrivate(path: string, content: string) {
-	const next = `${path}.next`;
+	const next = `${path}.${randomUUID()}`;
 	await writeFile(next, content, { mode: 0o600 });
 	await rename(next, path);
 }
