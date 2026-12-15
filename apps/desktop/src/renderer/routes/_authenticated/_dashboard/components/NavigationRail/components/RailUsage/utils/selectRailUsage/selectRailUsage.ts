@@ -14,7 +14,6 @@ import { QUOTA_AGENT_ORDER } from "renderer/utils/usage/quotaAgentLabels";
 export interface RailUsageEntry {
 	account: UsageAccount | PdevUsageAccount;
 	name: string | null;
-	accountNumber?: number;
 	rings: UsageQuotaWindow[];
 }
 
@@ -30,7 +29,7 @@ export function selectRailUsage(
 	for (const agent of QUOTA_AGENT_ORDER) {
 		if (hiddenProviders.includes(agent)) continue;
 		const choices = railUsageAccounts(accounts, agent, selectedAccounts[agent]);
-		for (const [index, { account, selected, rings }] of choices.entries()) {
+		for (const { account, selected, rings } of choices) {
 			if (!selected) continue;
 			entries.push({
 				account,
@@ -38,7 +37,6 @@ export function selectRailUsage(
 				name:
 					agentAccountName(account) ??
 					(choices.length > 1 ? account.sourceLabel : null),
-				accountNumber: choices.length > 1 ? index + 1 : undefined,
 			});
 		}
 	}

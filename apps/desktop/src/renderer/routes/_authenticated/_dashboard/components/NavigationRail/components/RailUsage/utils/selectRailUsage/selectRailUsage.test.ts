@@ -121,14 +121,9 @@ describe("selectRailUsage", () => {
 			null,
 			{ selectedAccounts: { claude: ids } },
 		);
-		expect(
-			entries.map(({ account, accountNumber }) => [
-				account.accountKey,
-				accountNumber,
-			]),
-		).toEqual([
-			["personal", 1],
-			["new-profile", 3],
+		expect(entries.map(({ account }) => account.accountKey)).toEqual([
+			"personal",
+			"new-profile",
 		]);
 	});
 
