@@ -764,6 +764,7 @@ points you at `paradev start`.
 		{ flag: "--project <nameOrId>", description: "Filter by project name (case-insensitive) or id." },
 		{ flag: "--search <text>", description: "Substring match against workspace name or branch. Alias: -s." },
 		{ flag: "--tag <tag>", description: "Filter to workspaces carrying this tag (case-insensitive)." },
+		{ flag: "--archived", description: "List archived workspaces instead. Restore one with `workspaces unarchive`." },
 	]}
 	output={`Array<{
   id: string;
@@ -914,12 +915,24 @@ process.
 <Command
 	name="paradev workspaces unarchive <id>"
 	args={[
-		{ name: "id", required: true, description: "Cloud workspace ID." },
+		{ name: "id", required: true, description: "Workspace ID." },
+	]}
+	options={[
+		{ flag: "--host <id>", description: "Host the workspace lives on, or `cloud`." },
+		{ flag: "--local", description: "The workspace is on this machine." },
 	]}
 	output={`{ id: string; unarchived: boolean }`}
 >
-Restore an archived cloud workspace. Alias: `restore`. Within 7 days of
-archiving it keeps its disk; after that it starts fresh from its environment.
+Restore an archived workspace. Alias: `restore`. A cloud workspace keeps its
+disk within 7 days of archiving; after that it starts fresh from its
+environment. A workspace archived from the desktop on a host comes back to the
+sidebar as it was. A host deletes a workspace 15 days after it was archived,
+unless it has unsaved work.
+
+```bash
+paradev workspaces list --local --archived
+paradev workspaces unarchive --local 0d6a1f6e-…
+```
 </Command>
 
 <Command

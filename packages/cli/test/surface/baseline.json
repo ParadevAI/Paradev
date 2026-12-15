@@ -4808,6 +4808,12 @@
 			"runnable": true,
 			"options": [
 				{
+					"name": "archived",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
+				{
 					"name": "host",
 					"aliases": [],
 					"type": "string",
@@ -4981,7 +4987,20 @@
 		"workspaces unarchive": {
 			"runnable": true,
 			"aliases": ["restore"],
-			"options": [],
+			"options": [
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
 			"args": [
 				{
 					"name": "id",

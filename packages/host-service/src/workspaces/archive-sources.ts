@@ -24,6 +24,8 @@ export const UNARCHIVE_WORKSPACE_SOURCES = [
 	"terminal-create",
 	// `workspaces.create` asked for a branch/PR whose workspace is archived.
 	"workspace-create",
+	// `workspaces_unarchive` with a host, from the CLI or MCP.
+	"tools",
 ] as const;
 export type UnarchiveWorkspaceSource =
 	(typeof UNARCHIVE_WORKSPACE_SOURCES)[number];
