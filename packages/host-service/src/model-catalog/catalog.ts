@@ -33,6 +33,7 @@ import {
 	chatLaunchPresetId,
 	resolveHostAgentConfig,
 } from "../terminal-agents/agent-config";
+import { isTombstoned } from "../workspaces/archive-state";
 import { ModelCatalogCache } from "./cache";
 import { CLI_MODEL_PARSERS } from "./cli-listings";
 import { discoverCodexModels } from "./codex";
@@ -58,7 +59,7 @@ async function context(
 				.findFirst({ where: eq(workspaces.id, workspaceId) })
 				.sync()
 		: undefined;
-	if (workspaceId && (!workspace || workspace.archivedAt))
+	if (workspaceId && (!workspace || isTombstoned(workspace)))
 		throw new Error("Unknown workspace");
 	const project = getProjectIncludingDeleted(
 		db,

@@ -287,6 +287,10 @@ msgstr "{0, plural, other {터미널 #개 실행 중}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {변경 없는 줄 #개}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {# workspace archived} other {# workspaces archived}}"
+msgstr "{0, plural, one {워크스페이스 #개를 보관했습니다} other {워크스페이스 #개를 보관했습니다}}"
+
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
@@ -826,8 +830,8 @@ msgstr "{appName} Mobile은 Pro에 포함되어 있습니다"
 msgid "{appName} Mobile runs agents on the computers you connect."
 msgstr "{appName} Mobile은 연결한 컴퓨터에서 에이전트를 실행합니다."
 
-msgid "{archivableCount, plural, one {Archive # Cloud Workspace} other {Archive # Cloud Workspaces}}"
-msgstr "{archivableCount, plural, one {클라우드 워크스페이스 #개 보관} other {클라우드 워크스페이스 #개 보관}}"
+msgid "{archivableCount, plural, one {Archive # Workspace} other {Archive # Workspaces}}"
+msgstr "{archivableCount, plural, one {워크스페이스 #개 보관} other {워크스페이스 #개 보관}}"
 
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이스 필요} other {main보다 커밋 #개 뒤처짐, 리베이스 필요}}"
@@ -1045,9 +1049,6 @@ msgstr "{daysLeft, plural, other {#일 남음}}"
 
 msgid "{daysRemaining, plural, one {Your account is deactivated and will be permanently deleted in # day. Reactivate to restore it exactly as you left it.} other {Your account is deactivated and will be permanently deleted in # days. Reactivate to restore it exactly as you left it.}}"
 msgstr "{daysRemaining, plural, one {계정이 비활성화되었으며 #일 후에 영구적으로 삭제됩니다. 다시 활성화하면 이전 상태 그대로 복원됩니다.} other {계정이 비활성화되었으며 #일 후에 영구적으로 삭제됩니다. 다시 활성화하면 이전 상태 그대로 복원됩니다.}}"
-
-msgid "{deletableCount, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
-msgstr "{deletableCount, plural, one {워크스페이스 #개 삭제} other {워크스페이스 #개 삭제}}"
 
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
@@ -1335,6 +1336,9 @@ msgstr "{noun, select, person {사람을 한 명 이상 지정하거나 {choice}
 
 msgid "{noun, select, repository {Specify at least one repository.} channel {Specify at least one channel.} reaction {Specify at least one reaction.} dataSource {Specify at least one data source.} team {Specify at least one team.} project {Specify at least one project.} calendar {Specify at least one calendar.} other {Specify at least one entry.}}"
 msgstr "{noun, select, repository {리포지토리를 하나 이상 지정하세요.} channel {채널을 하나 이상 지정하세요.} reaction {리액션을 하나 이상 지정하세요.} dataSource {데이터 소스를 하나 이상 지정하세요.} team {팀을 하나 이상 지정하세요.} project {프로젝트를 하나 이상 지정하세요.} calendar {캘린더를 하나 이상 지정하세요.} other {항목을 하나 이상 지정하세요.}}"
+
+msgid "{offline, plural, one {Can't archive # workspace: its host is offline.} other {Can't archive # workspaces: their hosts are offline.}}"
+msgstr "{offline, plural, one {워크스페이스 #개를 보관할 수 없습니다: 호스트가 오프라인입니다.} other {워크스페이스 #개를 보관할 수 없습니다: 호스트가 오프라인입니다.}}"
 
 msgid "{openCount} open"
 msgstr "{openCount}개 열림"
@@ -3243,8 +3247,11 @@ msgstr "환경 보관"
 msgid "Archive failed"
 msgstr "보관 실패"
 
-msgid "Archive selected cloud workspaces"
-msgstr "선택한 클라우드 워크스페이스 보관"
+msgid "Archive selected workspaces"
+msgstr "선택한 워크스페이스 보관"
+
+msgid "Archive the current workspace"
+msgstr "현재 워크스페이스 보관"
 
 msgid "Archive this automation before you delete it."
 msgstr "삭제하기 전에 이 자동화를 보관하세요."
@@ -3288,6 +3295,10 @@ msgid "Archived shown"
 msgstr "보관된 항목 표시 중"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "워크스페이스 보관 완료"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "자동화 보관 중"
 
@@ -3298,6 +3309,10 @@ msgstr "환경 보관 중"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "페이지 보관 중"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "워크스페이스 보관 중"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "이 파일을 삭제할까요? 되돌릴 수 없습니다."
@@ -4254,6 +4269,9 @@ msgstr "원격 워크스페이스 경로는 Finder에서 열 수 없습니다"
 msgid "Can't reach the host"
 msgstr "호스트에 연결할 수 없습니다"
 
+msgid "Can't restore \"{name}\": its host is offline."
+msgstr "\"{name}\"을(를) 복원할 수 없습니다: 호스트가 오프라인입니다."
+
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "이 워크스페이스에서 채팅이 작업 중이어서 실행 취소할 수 없습니다."
 
@@ -4998,9 +5016,6 @@ msgstr "모달 닫기"
 msgid "Close modal backdrop"
 msgstr "모달 배경 닫기"
 
-msgid "Close or delete the current workspace"
-msgstr "현재 워크스페이스를 닫거나 삭제합니다"
-
 msgid "Close other apps using the microphone"
 msgstr "마이크를 사용 중인 다른 앱을 닫으세요"
 
@@ -5175,6 +5190,9 @@ msgstr "클라우드 워크스페이스"
 
 msgid "Cloud Workspaces"
 msgstr "클라우드 워크스페이스"
+
+msgid "Cloud workspaces archive from the cloud list."
+msgstr "클라우드 워크스페이스는 클라우드 목록에서 보관됩니다."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
@@ -7476,6 +7494,9 @@ msgstr "계정을 삭제할까요?"
 msgid "Delete agent"
 msgstr "에이전트 삭제"
 
+msgid "Delete all…"
+msgstr "모두 삭제…"
+
 msgid "Delete anyway"
 msgstr "그래도 삭제"
 
@@ -7532,9 +7553,6 @@ msgstr "프로젝트 삭제…"
 msgid "Delete script"
 msgstr "스크립트 삭제"
 
-msgid "Delete selected workspaces"
-msgstr "선택한 워크스페이스 삭제"
-
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "세션 \"{workspaceName}\"을(를) 삭제할까요?"
 
@@ -7578,6 +7596,9 @@ msgstr "워크스페이스 삭제"
 
 msgid "Delete workspace \"{workspaceName}\"?"
 msgstr "워크스페이스 \"{workspaceName}\"을(를) 삭제할까요?"
+
+msgid "Delete…"
+msgstr "삭제…"
 
 msgctxt "changed file badge"
 msgid "deleted"
@@ -8975,6 +8996,10 @@ msgstr "에이전트를 추가하지 못했습니다"
 msgid "Failed to add member"
 msgstr "멤버를 추가하지 못했습니다"
 
+#. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
+msgid "Failed to archive \"{name}\": {0}"
+msgstr "\"{name}\" 보관 실패: {0}"
+
 msgid "Failed to archive automation"
 msgstr "자동화를 보관하지 못했습니다"
 
@@ -9250,6 +9275,10 @@ msgstr "데몬을 다시 시작하지 못했습니다"
 
 msgid "Failed to restore"
 msgstr "복원하지 못했습니다"
+
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
+msgid "Failed to restore \"{name}\": {0}"
+msgstr "\"{name}\" 복원 실패: {0}"
 
 msgid "Failed to restore automation"
 msgstr "자동화를 복원하지 못했습니다"
@@ -18168,6 +18197,9 @@ msgstr "\"{0}\"을(를) 복원했습니다"
 msgid "Restored \"{0}\". It is paused."
 msgstr "\"{0}\"을(를) 복원했습니다. 일시 중지 상태입니다."
 
+msgid "Restored \"{name}\""
+msgstr "\"{name}\" 복원됨"
+
 msgid "Restored \"{projectName}\""
 msgstr "\"{projectName}\"을(를) 복원했습니다"
 
@@ -23484,6 +23516,9 @@ msgstr "두 컴퓨터의 호스트 서비스를 업데이트한 후 다시 시�
 
 msgid "Update the host service on this device and try again."
 msgstr "이 기기의 호스트 서비스를 업데이트한 후 다시 시도하세요."
+
+msgid "Update the host to archive its workspaces."
+msgstr "워크스페이스를 보관하려면 호스트를 업데이트하세요."
 
 msgid "Update the setup guide"
 msgstr "설정 가이드 업데이트"

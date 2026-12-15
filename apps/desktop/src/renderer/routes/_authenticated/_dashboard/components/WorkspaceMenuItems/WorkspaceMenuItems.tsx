@@ -15,7 +15,6 @@ import {
 	LuPin,
 	LuPinOff,
 	LuRadioTower,
-	LuTrash2,
 	LuUnlink,
 	LuX,
 } from "react-icons/lu";
@@ -54,7 +53,7 @@ export interface WorkspaceMenuActions {
 	onRemovePullRequest: () => void;
 	/** Absent when the workspace cannot leave the sidebar (your own cloud workspace). */
 	onRemoveFromSidebar?: () => void;
-	onDelete?: () => void;
+	onArchive?: () => void;
 }
 
 interface WorkspaceMenuItemsProps {
@@ -197,7 +196,7 @@ export function WorkspaceMenuItems({
 			{afterMoveItems}
 			{(actions.onRemoveFromSidebar ||
 				ports.length > 0 ||
-				actions.onDelete) && <Separator />}
+				actions.onArchive) && <Separator />}
 			{actions.onRemoveFromSidebar && (
 				<Item onSelect={actions.onRemoveFromSidebar}>
 					<LuX className={icon} />
@@ -216,22 +215,10 @@ export function WorkspaceMenuItems({
 					<Trans>Close all ports</Trans>
 				</Item>
 			)}
-			{actions.onDelete && (
-				<Item
-					onSelect={actions.onDelete}
-					className="text-destructive focus:text-destructive"
-				>
-					{state.isCloudWorkspace ? (
-						<>
-							<LuArchive className={cn(icon, "text-destructive")} />
-							<Trans>Archive</Trans>
-						</>
-					) : (
-						<>
-							<LuTrash2 className={cn(icon, "text-destructive")} />
-							<Trans>Delete</Trans>
-						</>
-					)}
+			{actions.onArchive && (
+				<Item onSelect={actions.onArchive}>
+					<LuArchive className={icon} />
+					<Trans>Archive</Trans>
 					{showDeleteShortcut && <Shortcut>{deleteHotkeyText}</Shortcut>}
 				</Item>
 			)}

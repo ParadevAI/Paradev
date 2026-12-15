@@ -287,6 +287,10 @@ msgstr "{0, plural, one {# терминал запущен} few {# термин�
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# строка без изменений} few {# строки без изменений} many {# строк без изменений} other {# строки без изменений}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {# workspace archived} other {# workspaces archived}}"
+msgstr "{0, plural, one {# рабочая область в архиве} few {# рабочие области в архиве} many {# рабочих областей в архиве} other {# рабочей области в архиве}}"
+
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
@@ -826,8 +830,8 @@ msgstr "{appName} Mobile входит в Pro"
 msgid "{appName} Mobile runs agents on the computers you connect."
 msgstr "{appName} Mobile запускает агентов на компьютерах, которые вы подключили."
 
-msgid "{archivableCount, plural, one {Archive # Cloud Workspace} other {Archive # Cloud Workspaces}}"
-msgstr "{archivableCount, plural, one {Архивировать # облачное рабочее пространство} few {Архивировать # облачных рабочих пространства} many {Архивировать # облачных рабочих пространств} other {Архивировать # облачных рабочих пространств}}"
+msgid "{archivableCount, plural, one {Archive # Workspace} other {Archive # Workspaces}}"
+msgstr "{archivableCount, plural, one {Архивировать # рабочую область} few {Архивировать # рабочие области} many {Архивировать # рабочих областей} other {Архивировать # рабочей области}}"
 
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Отстаёт от main на # коммит, нужен rebase} few {Отстаёт от main на # коммита, нужен rebase} many {Отстаёт от main на # коммитов, нужен rebase} other {Отстаёт от main на # коммитов, нужен rebase}}"
@@ -1045,9 +1049,6 @@ msgstr "{daysLeft, plural, one {Остался # день} few {Осталось
 
 msgid "{daysRemaining, plural, one {Your account is deactivated and will be permanently deleted in # day. Reactivate to restore it exactly as you left it.} other {Your account is deactivated and will be permanently deleted in # days. Reactivate to restore it exactly as you left it.}}"
 msgstr "{daysRemaining, plural, one {Аккаунт деактивирован и будет безвозвратно удалён через # день. Активируйте его снова, чтобы восстановить всё в точности как было.} few {Аккаунт деактивирован и будет безвозвратно удалён через # дня. Активируйте его снова, чтобы восстановить всё в точности как было.} many {Аккаунт деактивирован и будет безвозвратно удалён через # дней. Активируйте его снова, чтобы восстановить всё в точности как было.} other {Аккаунт деактивирован и будет безвозвратно удалён через # дня. Активируйте его снова, чтобы восстановить всё в точности как было.}}"
-
-msgid "{deletableCount, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
-msgstr "{deletableCount, plural, one {Удалить # рабочую область} few {Удалить # рабочие области} many {Удалить # рабочих областей} other {Удалить # рабочих областей}}"
 
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
@@ -1335,6 +1336,9 @@ msgstr "{noun, select, person {Укажите хотя бы одного чел�
 
 msgid "{noun, select, repository {Specify at least one repository.} channel {Specify at least one channel.} reaction {Specify at least one reaction.} dataSource {Specify at least one data source.} team {Specify at least one team.} project {Specify at least one project.} calendar {Specify at least one calendar.} other {Specify at least one entry.}}"
 msgstr "{noun, select, repository {Укажите хотя бы один репозиторий.} channel {Укажите хотя бы один канал.} reaction {Укажите хотя бы одну реакцию.} dataSource {Укажите хотя бы один источник данных.} team {Укажите хотя бы одну команду.} project {Укажите хотя бы один проект.} calendar {Укажите хотя бы один календарь.} other {Укажите хотя бы одно значение.}}"
+
+msgid "{offline, plural, one {Can't archive # workspace: its host is offline.} other {Can't archive # workspaces: their hosts are offline.}}"
+msgstr "{offline, plural, one {Не удалось архивировать # рабочую область: её хост не в сети.} few {Не удалось архивировать # рабочие области: их хосты не в сети.} many {Не удалось архивировать # рабочих областей: их хосты не в сети.} other {Не удалось архивировать # рабочей области: их хосты не в сети.}}"
 
 msgid "{openCount} open"
 msgstr "{openCount} открыто"
@@ -3243,8 +3247,11 @@ msgstr "Архивировать окружение"
 msgid "Archive failed"
 msgstr "Не удалось архивировать"
 
-msgid "Archive selected cloud workspaces"
-msgstr "Архивировать выбранные облачные рабочие пространства"
+msgid "Archive selected workspaces"
+msgstr "Архивировать выбранные рабочие области"
+
+msgid "Archive the current workspace"
+msgstr "Архивировать текущую рабочую область"
 
 msgid "Archive this automation before you delete it."
 msgstr "Архивируйте эту автоматизацию, прежде чем удалить её."
@@ -3288,6 +3295,10 @@ msgid "Archived shown"
 msgstr "Архивные показаны"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "Рабочая область в архиве"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Архивирование автоматизации"
 
@@ -3298,6 +3309,10 @@ msgstr "Архивирование окружения"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "Архивирование страницы"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "Архивирование рабочей области"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Точно удалить этот файл? Действие нельзя отменить."
@@ -4254,6 +4269,9 @@ msgstr "Пути удалённых рабочих областей нельзя
 msgid "Can't reach the host"
 msgstr "Не удаётся связаться с хостом"
 
+msgid "Can't restore \"{name}\": its host is offline."
+msgstr "Не удалось восстановить «{name}»: её хост не в сети."
+
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Нельзя отменить, пока чат в этой рабочей области работает."
 
@@ -4998,9 +5016,6 @@ msgstr "Закрыть окно"
 msgid "Close modal backdrop"
 msgstr "Закрыть фон окна"
 
-msgid "Close or delete the current workspace"
-msgstr "Закрыть или удалить текущую рабочую область"
-
 msgid "Close other apps using the microphone"
 msgstr "Закройте другие приложения, использующие микрофон"
 
@@ -5175,6 +5190,9 @@ msgstr "Облачные рабочие области"
 
 msgid "Cloud Workspaces"
 msgstr "Облачные рабочие области"
+
+msgid "Cloud workspaces archive from the cloud list."
+msgstr "Облачные рабочие области архивируются из облачного списка."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
@@ -7476,6 +7494,9 @@ msgstr "Удалить аккаунт?"
 msgid "Delete agent"
 msgstr "Удалить агента"
 
+msgid "Delete all…"
+msgstr "Удалить все…"
+
 msgid "Delete anyway"
 msgstr "Всё равно удалить"
 
@@ -7532,9 +7553,6 @@ msgstr "Удалить проект…"
 msgid "Delete script"
 msgstr "Удалить скрипт"
 
-msgid "Delete selected workspaces"
-msgstr "Удалить выбранные рабочие области"
-
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "Удалить сессию «{workspaceName}»?"
 
@@ -7578,6 +7596,9 @@ msgstr "Удалить рабочую область"
 
 msgid "Delete workspace \"{workspaceName}\"?"
 msgstr "Удалить рабочую область «{workspaceName}»?"
+
+msgid "Delete…"
+msgstr "Удалить…"
 
 msgctxt "changed file badge"
 msgid "deleted"
@@ -8975,6 +8996,10 @@ msgstr "Не удалось добавить агента"
 msgid "Failed to add member"
 msgstr "Не удалось добавить участника"
 
+#. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
+msgid "Failed to archive \"{name}\": {0}"
+msgstr "Не удалось архивировать «{name}»: {0}"
+
 msgid "Failed to archive automation"
 msgstr "Не удалось архивировать автоматизацию"
 
@@ -9250,6 +9275,10 @@ msgstr "Не удалось перезапустить демон"
 
 msgid "Failed to restore"
 msgstr "Не удалось восстановить"
+
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
+msgid "Failed to restore \"{name}\": {0}"
+msgstr "Не удалось восстановить «{name}»: {0}"
 
 msgid "Failed to restore automation"
 msgstr "Не удалось восстановить автоматизацию"
@@ -18168,6 +18197,9 @@ msgstr "«{0}» восстановлена"
 msgid "Restored \"{0}\". It is paused."
 msgstr "«{0}» восстановлена. Она приостановлена."
 
+msgid "Restored \"{name}\""
+msgstr "«{name}» восстановлена"
+
 msgid "Restored \"{projectName}\""
 msgstr "«{projectName}» восстановлен"
 
@@ -23484,6 +23516,9 @@ msgstr "Обновите службу хоста на обоих компьют�
 
 msgid "Update the host service on this device and try again."
 msgstr "Обновите службу хоста на этом устройстве и повторите попытку."
+
+msgid "Update the host to archive its workspaces."
+msgstr "Обновите хост, чтобы архивировать его рабочие области."
 
 msgid "Update the setup guide"
 msgstr "Обнови руководство по настройке"

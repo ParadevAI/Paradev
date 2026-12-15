@@ -96,6 +96,10 @@ test("names an existing session by the title its host reports", async () => {
 									organizationId: "org-1",
 								},
 							],
+							findWorkspace: (id: string) =>
+								[WORKSPACE_ID].includes(id)
+									? { id, hostId: MACHINE_ID, organizationId: "org-1" }
+									: undefined,
 							isReady: true,
 						} as NonNullable<ContextType<typeof HostWorkspacesContext>>
 					}

@@ -48,6 +48,7 @@ export const cleanupGitOps = {
 			worktreePath: string;
 			gitEnv: GitTaskEnv;
 			ignoreInitialCommit?: boolean;
+			failOnUnknownCommits?: boolean;
 		},
 		signal?: AbortSignal,
 	): Promise<{ hasChanges: boolean; hasUnpushedCommits: boolean }> {

@@ -7,7 +7,7 @@ import {
 import { workspaceTagsInputSchema } from "@superset/shared/workspace-tags";
 import { userError } from "@superset/trpc/i18n-error";
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { workspaces } from "../../../db/schema";
 import { primeLaunchCatalogs } from "../../../model-catalog/catalog";
@@ -24,10 +24,16 @@ import {
 	type RestoreWorktreeResult,
 } from "../../../workers/tasks/git";
 import {
+	isUserArchived,
+	LIVE_ARCHIVE_STATE,
+	notTombstoned,
+} from "../../../workspaces/archive-state";
+import {
 	type CloudShapedWorkspace,
 	getLocalWorkspace,
 	type HostWorkspaceRow,
 	insertLocalWorkspace,
+	restoreLocalWorkspaceTombstone,
 	toCloudShape,
 	unarchiveLocalWorkspace,
 	updateLocalWorkspace,
@@ -238,6 +244,7 @@ function findExistingWorkspaceByBranch(
 	ctx: HostServiceContext,
 	projectId: string,
 	branch: string,
+	{ unarchive }: { unarchive: boolean },
 ): CloudWorkspace | null {
 	const local = ctx.db.query.workspaces
 		.findFirst({
@@ -247,22 +254,29 @@ function findExistingWorkspaceByBranch(
 				eq(workspaces.type, "worktree"),
 				// Deletes tombstone the row instead of removing it, so a
 				// tombstone must not satisfy idempotency: matching one returns
-				// the archived row with `alreadyExists: true` and silently
+				// the destroyed row with `alreadyExists: true` and silently
 				// skips the create — no worktree, nothing in the sidebar. Its
 				// worktree is gone, so re-creating on the same branch inserts a
 				// fresh live row alongside it. The adopt path already filters
 				// these (#6383).
-				isNull(workspaces.archivedAt),
+				notTombstoned,
 			),
 		})
 		.sync();
+	if (!local) return null;
 	if (
-		local &&
 		normalizeWorktreePath(local.worktreePath) ===
-			normalizeWorktreePath(requireLocalProject(ctx, projectId).repoPath)
+		normalizeWorktreePath(requireLocalProject(ctx, projectId).repoPath)
 	)
 		return null;
-	return local ? toCloudShape(local, ctx.organizationId) : null;
+	// A user-archived row does satisfy idempotency — its worktree and branch
+	// are intact — but the caller asked to open this branch, so hand it back
+	// live rather than pointing them at an archived workspace.
+	if (unarchive && isUserArchived(local)) {
+		const restored = unarchiveLocalWorkspace(ctx, local.id, "workspace-create");
+		return toCloudShape(restored ?? local, ctx.organizationId);
+	}
+	return toCloudShape(local, ctx.organizationId);
 }
 
 interface PrMetadata {
@@ -547,6 +561,14 @@ async function restoreArchivedWorkspace(
 		});
 	}
 	if (row.archivedAt == null) return toCloudShape(row, ctx.organizationId);
+	if (isUserArchived(row)) {
+		const unarchived = unarchiveLocalWorkspace(
+			ctx,
+			workspaceId,
+			"workspaces-page",
+		);
+		return toCloudShape(unarchived ?? row, ctx.organizationId);
+	}
 	const release = claimWorkspaceRestore(workspaceId);
 	if (!release) {
 		throw new TRPCError({
@@ -556,7 +578,7 @@ async function restoreArchivedWorkspace(
 	}
 	try {
 		const recreated = await recreateArchivedCheckout(ctx, row);
-		unarchiveLocalWorkspace(ctx, workspaceId);
+		restoreLocalWorkspaceTombstone(ctx, workspaceId, LIVE_ARCHIVE_STATE);
 		if (recreated) {
 			try {
 				const { warning } = await startSetupTerminalIfPresent({
@@ -601,6 +623,7 @@ async function recreateArchivedCheckout(
 		ctx,
 		row.projectId,
 		row.branch,
+		{ unarchive: false },
 	);
 	if (liveOnBranch) {
 		throw new TRPCError({
@@ -836,6 +859,7 @@ export const workspacesRouter = router({
 						ctx,
 						input.projectId,
 						resolvedBranch,
+						{ unarchive: true },
 					);
 					if (existing) {
 						workspaceRow = existing;
@@ -1155,6 +1179,7 @@ export const workspacesRouter = router({
 					ctx,
 					input.projectId,
 					resolvedBranch,
+					{ unarchive: true },
 				);
 				if (existing) {
 					workspaceRow = existing;

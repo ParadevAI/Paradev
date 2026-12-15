@@ -1,8 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { TRPCError } from "@trpc/server";
-import { and, eq, isNull, ne, or } from "drizzle-orm";
+import { and, eq, ne, or } from "drizzle-orm";
 import { workspaces } from "../../../../db/schema";
 import type { HostServiceContext } from "../../../../types";
+import {
+	isUserArchived,
+	notTombstoned,
+} from "../../../../workspaces/archive-state";
 import {
 	type CloudShapedWorkspace,
 	deleteLocalWorkspace,
@@ -10,6 +14,7 @@ import {
 	getLocalWorkspace,
 	insertLocalWorkspace,
 	toCloudShape,
+	unarchiveLocalWorkspace,
 	updateLocalWorkspace,
 	type WorkspaceStoreContext,
 } from "../../../../workspaces/local-workspace-store";
@@ -156,12 +161,16 @@ export async function adoptExistingWorktree(
 	);
 	const existingByPath = match && getLocalWorkspace(ctx.db, match.id);
 	if (existingByPath?.branch === branch) {
-		const row =
+		const moved =
 			existingByPath.worktreePath === worktreePath
 				? existingByPath
 				: (updateLocalWorkspace(store, existingByPath.id, { worktreePath }) ??
 					existingByPath);
 		await recordBaseBranch(git, branch, baseBranch);
+		// Adopting a workspace the user archived is using it again.
+		const row = isUserArchived(moved)
+			? (unarchiveLocalWorkspace(store, moved.id, "workspace-create") ?? moved)
+			: moved;
 		return {
 			workspace: toCloudShape(row, ctx.organizationId),
 			alreadyExists: true,
@@ -170,6 +179,9 @@ export async function adoptExistingWorktree(
 
 	// Same path, different branch — the branch was renamed in place.
 	if (existingByPath) {
+		if (isUserArchived(existingByPath)) {
+			unarchiveLocalWorkspace(store, existingByPath.id, "workspace-create");
+		}
 		deleteLocalWorkspaceConflicts(store, {
 			projectId,
 			worktreePath,
@@ -254,7 +266,7 @@ function deleteLocalWorkspaceConflicts(
 				ne(workspaces.id, args.keepWorkspaceId),
 				// Tombstones aren't phantoms — same-branch history must survive
 				// re-creating a workspace on that branch.
-				isNull(workspaces.archivedAt),
+				notTombstoned,
 			),
 		)
 		.all();

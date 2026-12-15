@@ -133,6 +133,7 @@ async function main(): Promise<void> {
 		onPullRequestLinked,
 		terminalAgentStore,
 		agentJobs,
+		eventBus,
 	} = createApp({
 		onClientRequest: () => keepalive?.noteClientRequest(),
 		config: {
@@ -201,7 +202,7 @@ async function main(): Promise<void> {
 		);
 		recordBootStamp("host.listening");
 
-		startTerminalReaper(db);
+		startTerminalReaper(db, eventBus);
 		startVitalsLog();
 		startLeaderboardPublisher({
 			participation: () => api.leaderboard.participating.query(),

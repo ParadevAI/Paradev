@@ -287,6 +287,10 @@ msgstr "{0, plural, other {# terminal berjalan}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {# baris tidak diubah}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {# workspace archived} other {# workspaces archived}}"
+msgstr "{0, plural, one {# workspace diarsipkan} other {# workspace diarsipkan}}"
+
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
@@ -826,8 +830,8 @@ msgstr "{appName} Mobile termasuk dalam Pro"
 msgid "{appName} Mobile runs agents on the computers you connect."
 msgstr "{appName} Mobile menjalankan agen di komputer yang Anda hubungkan."
 
-msgid "{archivableCount, plural, one {Archive # Cloud Workspace} other {Archive # Cloud Workspaces}}"
-msgstr "{archivableCount, plural, one {Arsipkan # Workspace Cloud} other {Arsipkan # Workspace Cloud}}"
+msgid "{archivableCount, plural, one {Archive # Workspace} other {Archive # Workspaces}}"
+msgstr "{archivableCount, plural, one {Arsipkan # workspace} other {Arsipkan # workspace}}"
 
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {Tertinggal # commit dari main, perlu rebase} other {Tertinggal # commit dari main, perlu rebase}}"
@@ -1045,9 +1049,6 @@ msgstr "{daysLeft, plural, other {Sisa # hari}}"
 
 msgid "{daysRemaining, plural, one {Your account is deactivated and will be permanently deleted in # day. Reactivate to restore it exactly as you left it.} other {Your account is deactivated and will be permanently deleted in # days. Reactivate to restore it exactly as you left it.}}"
 msgstr "{daysRemaining, plural, one {Akun Anda dinonaktifkan dan akan dihapus permanen dalam # hari. Aktifkan kembali untuk memulihkannya persis seperti yang Anda tinggalkan.} other {Akun Anda dinonaktifkan dan akan dihapus permanen dalam # hari. Aktifkan kembali untuk memulihkannya persis seperti yang Anda tinggalkan.}}"
-
-msgid "{deletableCount, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
-msgstr "{deletableCount, plural, one {Hapus # Workspace} other {Hapus # Workspace}}"
 
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
@@ -1335,6 +1336,9 @@ msgstr "{noun, select, person {Tentukan minimal satu orang, atau pilih {choice}.
 
 msgid "{noun, select, repository {Specify at least one repository.} channel {Specify at least one channel.} reaction {Specify at least one reaction.} dataSource {Specify at least one data source.} team {Specify at least one team.} project {Specify at least one project.} calendar {Specify at least one calendar.} other {Specify at least one entry.}}"
 msgstr "{noun, select, repository {Tentukan minimal satu repositori.} channel {Tentukan minimal satu kanal.} reaction {Tentukan minimal satu reaksi.} dataSource {Tentukan minimal satu sumber data.} team {Tentukan minimal satu tim.} project {Tentukan minimal satu proyek.} calendar {Tentukan minimal satu kalender.} other {Tentukan minimal satu entri.}}"
+
+msgid "{offline, plural, one {Can't archive # workspace: its host is offline.} other {Can't archive # workspaces: their hosts are offline.}}"
+msgstr "{offline, plural, one {Tidak dapat mengarsipkan # workspace: host-nya offline.} other {Tidak dapat mengarsipkan # workspace: host-nya offline.}}"
 
 msgid "{openCount} open"
 msgstr "{openCount} terbuka"
@@ -3243,8 +3247,11 @@ msgstr "Arsipkan environment"
 msgid "Archive failed"
 msgstr "Pengarsipan gagal"
 
-msgid "Archive selected cloud workspaces"
-msgstr "Arsipkan workspace cloud yang dipilih"
+msgid "Archive selected workspaces"
+msgstr "Arsipkan workspace yang dipilih"
+
+msgid "Archive the current workspace"
+msgstr "Arsipkan workspace saat ini"
 
 msgid "Archive this automation before you delete it."
 msgstr "Arsipkan otomatisasi ini sebelum menghapusnya."
@@ -3288,6 +3295,10 @@ msgid "Archived shown"
 msgstr "Arsip ditampilkan"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "Workspace diarsipkan"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Sedang mengarsipkan otomatisasi"
 
@@ -3298,6 +3309,10 @@ msgstr "Sedang mengarsipkan environment"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "Sedang mengarsipkan halaman"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "Sedang mengarsipkan workspace"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Yakin ingin menghapus file ini? Tindakan ini tidak bisa dibatalkan."
@@ -4254,6 +4269,9 @@ msgstr "Tidak bisa membuka path workspace jarak jauh di Finder"
 msgid "Can't reach the host"
 msgstr "Tidak dapat menjangkau host"
 
+msgid "Can't restore \"{name}\": its host is offline."
+msgstr "Tidak dapat memulihkan \"{name}\": host-nya offline."
+
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Tidak bisa dibatalkan selagi chat di workspace ini bekerja."
 
@@ -4998,9 +5016,6 @@ msgstr "Tutup modal"
 msgid "Close modal backdrop"
 msgstr "Tutup latar modal"
 
-msgid "Close or delete the current workspace"
-msgstr "Tutup atau hapus workspace saat ini"
-
 msgid "Close other apps using the microphone"
 msgstr "Tutup aplikasi lain yang memakai mikrofon"
 
@@ -5175,6 +5190,9 @@ msgstr "Workspace cloud"
 
 msgid "Cloud Workspaces"
 msgstr "Workspace cloud"
+
+msgid "Cloud workspaces archive from the cloud list."
+msgstr "Workspace cloud diarsipkan dari daftar cloud."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
@@ -7476,6 +7494,9 @@ msgstr "Hapus akun?"
 msgid "Delete agent"
 msgstr "Hapus agen"
 
+msgid "Delete all…"
+msgstr "Hapus semua…"
+
 msgid "Delete anyway"
 msgstr "Tetap hapus"
 
@@ -7532,9 +7553,6 @@ msgstr "Hapus proyek…"
 msgid "Delete script"
 msgstr "Hapus skrip"
 
-msgid "Delete selected workspaces"
-msgstr "Hapus workspace yang dipilih"
-
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "Hapus sesi \"{workspaceName}\"?"
 
@@ -7578,6 +7596,9 @@ msgstr "Hapus workspace"
 
 msgid "Delete workspace \"{workspaceName}\"?"
 msgstr "Hapus workspace \"{workspaceName}\"?"
+
+msgid "Delete…"
+msgstr "Hapus…"
 
 msgctxt "changed file badge"
 msgid "deleted"
@@ -8975,6 +8996,10 @@ msgstr "Gagal menambah agen"
 msgid "Failed to add member"
 msgstr "Gagal menambah anggota"
 
+#. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
+msgid "Failed to archive \"{name}\": {0}"
+msgstr "Gagal mengarsipkan \"{name}\": {0}"
+
 msgid "Failed to archive automation"
 msgstr "Gagal mengarsipkan otomatisasi"
 
@@ -9250,6 +9275,10 @@ msgstr "Gagal memulai ulang daemon"
 
 msgid "Failed to restore"
 msgstr "Gagal memulihkan"
+
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
+msgid "Failed to restore \"{name}\": {0}"
+msgstr "Gagal memulihkan \"{name}\": {0}"
 
 msgid "Failed to restore automation"
 msgstr "Gagal memulihkan otomatisasi"
@@ -18168,6 +18197,9 @@ msgstr "\"{0}\" dipulihkan"
 msgid "Restored \"{0}\". It is paused."
 msgstr "\"{0}\" dipulihkan. Otomatisasi ini dijeda."
 
+msgid "Restored \"{name}\""
+msgstr "\"{name}\" dipulihkan"
+
 msgid "Restored \"{projectName}\""
 msgstr "\"{projectName}\" dipulihkan"
 
@@ -23484,6 +23516,9 @@ msgstr "Perbarui layanan host di kedua komputer, lalu coba lagi."
 
 msgid "Update the host service on this device and try again."
 msgstr "Perbarui layanan host di perangkat ini, lalu coba lagi."
+
+msgid "Update the host to archive its workspaces."
+msgstr "Perbarui host untuk mengarsipkan workspace-nya."
 
 msgid "Update the setup guide"
 msgstr "Perbarui panduan penyiapan"

@@ -287,6 +287,10 @@ msgstr "{0, plural, one {# Terminal läuft} other {# Terminals laufen}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, one {# unveränderte Zeile} other {# unveränderte Zeilen}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {# workspace archived} other {# workspaces archived}}"
+msgstr "{0, plural, one {# Arbeitsbereich archiviert} other {# Arbeitsbereiche archiviert}}"
+
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
@@ -826,8 +830,8 @@ msgstr "{appName} Mobile gehört zu Pro"
 msgid "{appName} Mobile runs agents on the computers you connect."
 msgstr "{appName} Mobile führt Agenten auf den Rechnern aus, die du verbindest."
 
-msgid "{archivableCount, plural, one {Archive # Cloud Workspace} other {Archive # Cloud Workspaces}}"
-msgstr "{archivableCount, plural, one {# Cloud-Workspace archivieren} other {# Cloud-Workspaces archivieren}}"
+msgid "{archivableCount, plural, one {Archive # Workspace} other {Archive # Workspaces}}"
+msgstr "{archivableCount, plural, one {# Arbeitsbereich archivieren} other {# Arbeitsbereiche archivieren}}"
 
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {# Commit hinter main, Rebase nötig} other {# Commits hinter main, Rebase nötig}}"
@@ -1045,9 +1049,6 @@ msgstr "{daysLeft, plural, one {Noch # Tag} other {Noch # Tage}}"
 
 msgid "{daysRemaining, plural, one {Your account is deactivated and will be permanently deleted in # day. Reactivate to restore it exactly as you left it.} other {Your account is deactivated and will be permanently deleted in # days. Reactivate to restore it exactly as you left it.}}"
 msgstr "{daysRemaining, plural, one {Dein Konto ist deaktiviert und wird in # Tag endgültig gelöscht. Reaktiviere es, um es genau so wiederherzustellen, wie du es verlassen hast.} other {Dein Konto ist deaktiviert und wird in # Tagen endgültig gelöscht. Reaktiviere es, um es genau so wiederherzustellen, wie du es verlassen hast.}}"
-
-msgid "{deletableCount, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
-msgstr "{deletableCount, plural, one {# Arbeitsbereich löschen} other {# Arbeitsbereiche löschen}}"
 
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
@@ -1335,6 +1336,9 @@ msgstr "{noun, select, person {Gib mindestens eine Person an, oder wähle {choic
 
 msgid "{noun, select, repository {Specify at least one repository.} channel {Specify at least one channel.} reaction {Specify at least one reaction.} dataSource {Specify at least one data source.} team {Specify at least one team.} project {Specify at least one project.} calendar {Specify at least one calendar.} other {Specify at least one entry.}}"
 msgstr "{noun, select, repository {Gib mindestens ein Repository an.} channel {Gib mindestens einen Kanal an.} reaction {Gib mindestens eine Reaktion an.} dataSource {Gib mindestens eine Datenquelle an.} team {Gib mindestens ein Team an.} project {Gib mindestens ein Projekt an.} calendar {Gib mindestens einen Kalender an.} other {Gib mindestens einen Eintrag an.}}"
+
+msgid "{offline, plural, one {Can't archive # workspace: its host is offline.} other {Can't archive # workspaces: their hosts are offline.}}"
+msgstr "{offline, plural, one {# Arbeitsbereich kann nicht archiviert werden: Sein Host ist offline.} other {# Arbeitsbereiche können nicht archiviert werden: Ihre Hosts sind offline.}}"
 
 msgid "{openCount} open"
 msgstr "{openCount} offen"
@@ -3243,8 +3247,11 @@ msgstr "Umgebung archivieren"
 msgid "Archive failed"
 msgstr "Archivieren fehlgeschlagen"
 
-msgid "Archive selected cloud workspaces"
-msgstr "Ausgewählte Cloud-Workspaces archivieren"
+msgid "Archive selected workspaces"
+msgstr "Ausgewählte Arbeitsbereiche archivieren"
+
+msgid "Archive the current workspace"
+msgstr "Aktuellen Arbeitsbereich archivieren"
 
 msgid "Archive this automation before you delete it."
 msgstr "Archiviere diese Automatisierung, bevor du sie löschst."
@@ -3288,6 +3295,10 @@ msgid "Archived shown"
 msgstr "Archivierte Arbeitsbereiche werden angezeigt"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "Arbeitsbereich archiviert"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "Automatisierung wird archiviert"
 
@@ -3298,6 +3309,10 @@ msgstr "Umgebung wird archiviert"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "Seite wird archiviert"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "Arbeitsbereich wird archiviert"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "Willst du diese Datei wirklich löschen? Das lässt sich nicht rückgängig machen."
@@ -4254,6 +4269,9 @@ msgstr "Pfade aus Remote-Arbeitsbereichen lassen sich nicht im Finder öffnen"
 msgid "Can't reach the host"
 msgstr "Host nicht erreichbar"
 
+msgid "Can't restore \"{name}\": its host is offline."
+msgstr "„{name}“ kann nicht wiederhergestellt werden: Sein Host ist offline."
+
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "Rückgängig machen geht nicht, während ein Chat in diesem Arbeitsbereich arbeitet."
 
@@ -4998,9 +5016,6 @@ msgstr "Modal schließen"
 msgid "Close modal backdrop"
 msgstr "Modal-Hintergrund schließen"
 
-msgid "Close or delete the current workspace"
-msgstr "Den aktuellen Arbeitsbereich schließen oder löschen"
-
 msgid "Close other apps using the microphone"
 msgstr "Schließe andere Apps, die das Mikrofon nutzen"
 
@@ -5175,6 +5190,9 @@ msgstr "Cloud-Arbeitsbereiche"
 
 msgid "Cloud Workspaces"
 msgstr "Cloud-Arbeitsbereiche"
+
+msgid "Cloud workspaces archive from the cloud list."
+msgstr "Cloud-Arbeitsbereiche werden über die Cloud-Liste archiviert."
 
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
@@ -7476,6 +7494,9 @@ msgstr "Konto löschen?"
 msgid "Delete agent"
 msgstr "Agent löschen"
 
+msgid "Delete all…"
+msgstr "Alle löschen…"
+
 msgid "Delete anyway"
 msgstr "Trotzdem löschen"
 
@@ -7532,9 +7553,6 @@ msgstr "Projekt löschen…"
 msgid "Delete script"
 msgstr "Skript löschen"
 
-msgid "Delete selected workspaces"
-msgstr "Ausgewählte Arbeitsbereiche löschen"
-
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "Sitzung \"{workspaceName}\" löschen?"
 
@@ -7578,6 +7596,9 @@ msgstr "Arbeitsbereich löschen"
 
 msgid "Delete workspace \"{workspaceName}\"?"
 msgstr "Arbeitsbereich \"{workspaceName}\" löschen?"
+
+msgid "Delete…"
+msgstr "Löschen…"
 
 msgctxt "changed file badge"
 msgid "deleted"
@@ -8975,6 +8996,10 @@ msgstr "Agent konnte nicht hinzugefügt werden"
 msgid "Failed to add member"
 msgstr "Mitglied konnte nicht hinzugefügt werden"
 
+#. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
+msgid "Failed to archive \"{name}\": {0}"
+msgstr "„{name}“ konnte nicht archiviert werden: {0}"
+
 msgid "Failed to archive automation"
 msgstr "Automatisierung konnte nicht archiviert werden"
 
@@ -9250,6 +9275,10 @@ msgstr "Daemon konnte nicht neu gestartet werden"
 
 msgid "Failed to restore"
 msgstr "Wiederherstellen fehlgeschlagen"
+
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
+msgid "Failed to restore \"{name}\": {0}"
+msgstr "„{name}“ konnte nicht wiederhergestellt werden: {0}"
 
 msgid "Failed to restore automation"
 msgstr "Automatisierung konnte nicht wiederhergestellt werden"
@@ -18168,6 +18197,9 @@ msgstr "\"{0}\" wiederhergestellt"
 msgid "Restored \"{0}\". It is paused."
 msgstr "\"{0}\" wiederhergestellt. Sie ist pausiert."
 
+msgid "Restored \"{name}\""
+msgstr "„{name}“ wiederhergestellt"
+
 msgid "Restored \"{projectName}\""
 msgstr "„{projectName}“ wiederhergestellt"
 
@@ -23484,6 +23516,9 @@ msgstr "Aktualisiere den Host-Dienst auf beiden Computern und versuche es erneut
 
 msgid "Update the host service on this device and try again."
 msgstr "Aktualisiere den Host-Dienst auf diesem Gerät und versuche es erneut."
+
+msgid "Update the host to archive its workspaces."
+msgstr "Aktualisiere den Host, um seine Arbeitsbereiche zu archivieren."
 
 msgid "Update the setup guide"
 msgstr "Aktualisiere die Einrichtungsanleitung"

@@ -21,6 +21,7 @@ import {
 	__testDestroysInFlight,
 	cleanupQueueLimits,
 	cleanupTeardownOps,
+	destroyWorkspace,
 	workspaceCleanupRouter,
 } from "../src/trpc/router/workspace-cleanup/workspace-cleanup";
 import { isWorktreeBeingDeleted } from "../src/trpc/router/workspace-cleanup/worktrees-being-deleted";
@@ -35,6 +36,7 @@ type WorkspaceRow = {
 	type?: "local" | "worktree" | "session";
 	pullRequestId?: string | null;
 	archivedAt?: number | null;
+	archiveReason?: "user" | "merged" | "deleted" | null;
 };
 type ProjectRow = {
 	id: string;
@@ -55,7 +57,7 @@ interface ContextSpec {
 	worktreeState?: WorktreeState | (() => Promise<WorktreeState>);
 	// Simulates ctx.git()/env-resolution failure ("failed to open repo").
 	resolveGitEnvThrows?: boolean;
-	removeWorktree?: () => Promise<{
+	removeWorktree?: (input: { force?: boolean }) => Promise<{
 		stillRegistered: boolean;
 		removeError?: string;
 	}>;
@@ -89,9 +91,9 @@ Object.assign(cleanupGitOps, {
 		if (typeof state === "function") return state();
 		return state ?? { hasChanges: false, hasUnpushedCommits: false };
 	},
-	removeWorktree: async () =>
+	removeWorktree: async (input) =>
 		gitOpsSpec.removeWorktree
-			? gitOpsSpec.removeWorktree()
+			? gitOpsSpec.removeWorktree(input)
 			: { stillRegistered: false },
 	deleteLocalBranch: async () =>
 		gitOpsSpec.deleteBranch ? gitOpsSpec.deleteBranch() : { deleted: true },
@@ -915,6 +917,72 @@ describe("workspaceCleanup.destroy cleanup ordering", () => {
 			});
 			expect(result.success).toBe(true);
 			expect(ctx.__mocks.broadcastWorkspaceChanged).toHaveBeenCalledTimes(1);
+		} finally {
+			rmSync(tmp, { recursive: true, force: true });
+			rmSync(repo, { recursive: true, force: true });
+		}
+	});
+
+	test("a retention delete skips a workspace archived again after selection", async () => {
+		const removeWorktree = mock(async () => ({ stillRegistered: false }));
+		const ctx = makeCtx({
+			workspace: {
+				id: "ws-1",
+				projectId: "p-1",
+				worktreePath: "/wt/feature",
+				branch: "feature",
+				archivedAt: 2_000,
+				archiveReason: "user",
+			},
+			project: { id: "p-1", repoPath: "/repo" },
+			removeWorktree,
+		});
+
+		await expect(
+			destroyWorkspace(ctx, {
+				workspaceId: "ws-1",
+				deleteBranch: false,
+				force: false,
+				teardownMode: "best-effort",
+				expectedArchivedAt: 1_000,
+				keepUnsavedWork: true,
+			}),
+		).rejects.toThrow(/changed after it was selected/);
+		expect(removeWorktree).not.toHaveBeenCalled();
+		expect(ctx.__mocks.broadcastWorkspaceChanged).not.toHaveBeenCalled();
+	});
+
+	test("a retention delete removes the worktree without force", async () => {
+		const tmp = mkdtempSync(join(tmpdir(), "workspace-delete-"));
+		const repo = mkdtempSync(join(tmpdir(), "workspace-delete-repo-"));
+		const removeWorktree = mock(async (_input: { force?: boolean }) => ({
+			stillRegistered: false,
+		}));
+		try {
+			const ctx = makeCtx({
+				workspace: {
+					id: "ws-1",
+					projectId: "p-1",
+					worktreePath: tmp,
+					branch: "feature",
+					archivedAt: 1_000,
+					archiveReason: "user",
+				},
+				project: { id: "p-1", repoPath: repo },
+				removeWorktree,
+			});
+
+			await destroyWorkspace(ctx, {
+				workspaceId: "ws-1",
+				deleteBranch: false,
+				force: false,
+				teardownMode: "skip",
+				expectedArchivedAt: 1_000,
+				keepUnsavedWork: true,
+			});
+			expect(removeWorktree.mock.calls[0]?.[0]).toMatchObject({
+				force: false,
+			});
 		} finally {
 			rmSync(tmp, { recursive: true, force: true });
 			rmSync(repo, { recursive: true, force: true });

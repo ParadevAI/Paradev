@@ -83,9 +83,9 @@ export interface AccessibleV2Workspace {
 	/** A cloud sandbox still being made, or one that failed; null otherwise. */
 	sandboxStatus: "provisioning" | "failed" | null;
 	seenMarks: V2WorkspaceSeenMarks;
-	/** Non-null = archived tombstone (soft-deleted workspace). */
+	/** Non-null = archived by the user ("user") or a delete tombstone. */
 	archivedAt: number | null;
-	archiveReason: "merged" | "deleted" | null;
+	archiveReason: "merged" | "deleted" | "user" | null;
 }
 
 export interface WorkspaceHostFilterOption {
