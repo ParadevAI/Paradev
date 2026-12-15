@@ -5128,9 +5128,6 @@ msgstr "Os agentes na nuvem não têm servidores MCP neste ambiente."
 msgid "Cloud allowance used up."
 msgstr "Franquia da nuvem esgotada."
 
-msgid "Cloud environment setup"
-msgstr "Configuração do ambiente na nuvem"
-
 msgid "Cloud environments"
 msgstr "Ambientes na nuvem"
 

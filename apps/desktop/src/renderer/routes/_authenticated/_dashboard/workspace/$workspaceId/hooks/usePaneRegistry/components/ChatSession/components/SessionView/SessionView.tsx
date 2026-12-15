@@ -73,7 +73,6 @@ import {
 } from "../Composer";
 import { EnvironmentSetupNotice } from "../EnvironmentSetupNotice";
 import { SessionHeader } from "../SessionHeader";
-import { SetupSessionHeader } from "../SetupSessionHeader";
 import { SubagentView } from "../SubagentView";
 import { Transcript, type TranscriptHandle } from "../Transcript";
 import { useChildrenByParent } from "../Transcript/hooks/useChildrenByParent";
@@ -829,9 +828,6 @@ export function SessionView({
 						left={headerLeft}
 						session={session.snapshot.session}
 					/>
-				)}
-				{setupEnvironment && (
-					<SetupSessionHeader environmentId={setupEnvironment} />
 				)}
 				{session.history !== "loaded" && (
 					<HistoryNotice

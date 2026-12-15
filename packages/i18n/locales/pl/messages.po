@@ -5128,9 +5128,6 @@ msgstr "Agenci w chmurze nie mają serwerów MCP w tym środowisku."
 msgid "Cloud allowance used up."
 msgstr "Pula chmury wykorzystana."
 
-msgid "Cloud environment setup"
-msgstr "Konfiguracja środowiska w chmurze"
-
 msgid "Cloud environments"
 msgstr "Środowiska w chmurze"
 

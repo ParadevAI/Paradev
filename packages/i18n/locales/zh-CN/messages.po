@@ -5128,9 +5128,6 @@ msgstr "在此环境中，云端智能体没有MCP服务器可用。"
 msgid "Cloud allowance used up."
 msgstr "云端额度已用完。"
 
-msgid "Cloud environment setup"
-msgstr "云环境设置"
-
 msgid "Cloud environments"
 msgstr "云端环境"
 
