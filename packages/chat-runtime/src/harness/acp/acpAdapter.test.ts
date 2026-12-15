@@ -27,6 +27,7 @@ class FakeAcpAgent {
 	loadFails = false;
 	/** Answer session/load with this error instead. */
 	loadError: { code: number; message: string; data?: unknown } | null = null;
+	forkLoadError: { code: number; message: string } | null = null;
 	/** Answer nothing, as an agent stuck on a login prompt does. */
 	silent = false;
 	/** What the agent answers `initialize` with; older agents answer 1. */
@@ -318,6 +319,12 @@ class FakeAcpAgent {
 		return this.sent.find((f) => f.id === 9001);
 	}
 
+	private loadErrorFor(frame: { params?: Record<string, unknown> }) {
+		return frame.params?.sessionId === "sess-forked"
+			? this.forkLoadError
+			: this.loadError;
+	}
+
 	private onSend(line: string): void {
 		const frame = JSON.parse(line) as {
 			id?: number;
@@ -399,12 +406,12 @@ class FakeAcpAgent {
 				}
 			} else if (frame.method === "session/fork") {
 				this.respond(frame.id as number, { sessionId: "sess-forked" });
-			} else if (
-				resumes &&
-				this.loadError &&
-				(frame.params as { sessionId: string }).sessionId !== "sess-forked"
-			) {
-				this.deliver({ jsonrpc: "2.0", id: frame.id, error: this.loadError });
+			} else if (resumes && this.loadErrorFor(frame)) {
+				this.deliver({
+					jsonrpc: "2.0",
+					id: frame.id,
+					error: this.loadErrorFor(frame),
+				});
 			} else if (resumes && this.loadFails) {
 				this.deliver({
 					jsonrpc: "2.0",
@@ -8083,6 +8090,33 @@ describe("AcpAdapter when the agent fails", () => {
 
 		expect(itemsOf(events).map((i) => i.kind)).toEqual(["notice"]);
 		expect(sessionsOf(events).at(-1)?.harnessSessionId).toBe("sess-forked");
+
+		await adapter.dispose();
+	});
+
+	it("keeps the copy as the chat's session when it cannot be opened", async () => {
+		const agent = new FakeAcpAgent();
+		agent.loadError = {
+			code: -32600,
+			message: "Invalid request",
+			data: {
+				reason: "model_provider_not_configured",
+				modelProvider: "paradev-router",
+			},
+		};
+		agent.forkLoadError = {
+			code: -32002,
+			message: "Resource not found: sess-forked",
+		};
+		const { adapter, events } = startAdapter(agent, "sess-1");
+		await flush(40);
+
+		const sessions = sessionsOf(events);
+		expect(sessions.map((s) => s.harnessSessionId)).toContain("sess-forked");
+		expect(sessions.at(-1)?.status).toBe("dead");
+		expect(textOf(itemsOf(events).find((i) => i.kind === "notice"))).toBe(
+			"Could not reopen this conversation. session/resume: Resource not found: sess-forked",
+		);
 
 		await adapter.dispose();
 	});

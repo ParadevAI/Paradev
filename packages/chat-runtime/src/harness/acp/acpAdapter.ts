@@ -264,26 +264,29 @@ function sessionMissing(error: unknown): boolean {
 
 type ProviderChange = { from: string; to?: string };
 
+const providerChangeSchema = z.union([
+	z
+		.object({
+			reason: z.literal("model_provider_mismatch"),
+			modelProvider: z.string(),
+			currentModelProvider: z.string(),
+		})
+		.transform(({ modelProvider, currentModelProvider }) => ({
+			from: modelProvider,
+			to: currentModelProvider,
+		})),
+	z
+		.object({
+			reason: z.literal("model_provider_not_configured"),
+			modelProvider: z.string(),
+		})
+		.transform(({ modelProvider }) => ({ from: modelProvider })),
+]);
+
 function providerChangeOf(error: unknown): ProviderChange | null {
 	if (!(error instanceof AcpRpcError)) return null;
-	const data = error.data as
-		| {
-				reason?: unknown;
-				modelProvider?: unknown;
-				currentModelProvider?: unknown;
-		  }
-		| undefined;
-	if (typeof data?.modelProvider !== "string") return null;
-	if (
-		data.reason === "model_provider_mismatch" &&
-		typeof data.currentModelProvider === "string"
-	) {
-		return { from: data.modelProvider, to: data.currentModelProvider };
-	}
-	if (data.reason === "model_provider_not_configured") {
-		return { from: data.modelProvider };
-	}
-	return null;
+	const parsed = providerChangeSchema.safeParse(error.data);
+	return parsed.success ? parsed.data : null;
 }
 
 function providerChangeNotice({ from, to }: ProviderChange): string {
@@ -1096,15 +1099,29 @@ export class AcpAdapter implements HarnessAdapter {
 		if (!this.client || !this.sessionId) return null;
 		if (!this.supportsSessionCapability("fork")) return null;
 		if (cut && !this.options.forkAtMessage) return null;
-		const response = await this.client.request(
+		return this.requestFork(
+			this.client,
+			this.sessionId,
+			this.requestTimeoutMs(),
+			cut,
+		);
+	}
+
+	private async requestFork(
+		client: AcpRpcClient,
+		sessionId: string,
+		timeoutMs: number,
+		cut?: { upToMessageId: string },
+	): Promise<string | null> {
+		const response = await client.request(
 			"session/fork",
 			{
-				sessionId: this.sessionId,
+				sessionId,
 				cwd: this.cwd,
 				mcpServers: [],
 				...(cut ? { _meta: airForkPointMeta(cut.upToMessageId) } : {}),
 			},
-			this.requestTimeoutMs(),
+			timeoutMs,
 		);
 		const parsed = acpNewSessionResponseSchema.safeParse(response);
 		return parsed.success ? parsed.data.sessionId : null;
@@ -1264,6 +1281,7 @@ export class AcpAdapter implements HarnessAdapter {
 
 			let response: unknown;
 			let resumed = false;
+			let reopenedSessionId = startOptions.resume?.harnessSessionId ?? null;
 			let forkedFrom: ProviderChange | null = null;
 			if (startOptions.resume) {
 				this.replaying = true;
@@ -1289,28 +1307,26 @@ export class AcpAdapter implements HarnessAdapter {
 					resumed = true;
 				} catch (loadError) {
 					console.warn(`[acp] ${resumeMethod} failed`, loadError);
-					// Codex reopens a thread only on the provider that started it, and
-					// the launch picks the provider again each time.
 					const providerChange = providerChangeOf(loadError);
 					if (providerChange && this.supportsSessionCapability("fork")) {
-						response = await client.request(
-							"session/fork",
-							{
-								sessionId: startOptions.resume.harnessSessionId,
-								cwd: startOptions.cwd,
-								mcpServers: [],
-							},
-							startupTimeoutMs,
-						);
-						const fork = acpNewSessionResponseSchema.safeParse(response);
-						if (!fork.success) {
+						try {
+							const forkId = await this.requestFork(
+								client,
+								startOptions.resume.harnessSessionId,
+								startupTimeoutMs,
+							);
+							if (!forkId)
+								throw new Error("session/fork returned no session id");
+							reopenedSessionId = forkId;
+							this.loadingSessionId = forkId;
+							this.emitSession({ harnessSessionId: forkId });
+							// A fork replays nothing; loading it replays the copied history.
+							response = await reopen(forkId);
+						} catch (forkError) {
 							throw new Error(
-								"Could not reopen this conversation. session/fork returned no session id.",
+								`Could not reopen this conversation. ${failedRequestMessage(forkError)}`,
 							);
 						}
-						// A fork replays nothing, and loading it replays the copied history.
-						this.loadingSessionId = fork.data.sessionId;
-						await reopen(fork.data.sessionId);
 						forkedFrom = providerChange;
 						resumed = true;
 					} else if (!sessionMissing(loadError)) {
@@ -1355,7 +1371,7 @@ export class AcpAdapter implements HarnessAdapter {
 			const parsed = acpNewSessionResponseSchema.safeParse(response);
 			this.sessionId = parsed.success
 				? parsed.data.sessionId
-				: (startOptions.resume?.harnessSessionId ?? null);
+				: reopenedSessionId;
 
 			if (!this.sessionId) {
 				this.emitNotice("error", "acp agent returned no session id");
