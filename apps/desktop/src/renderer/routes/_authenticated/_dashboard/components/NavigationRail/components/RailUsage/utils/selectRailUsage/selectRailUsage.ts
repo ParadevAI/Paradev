@@ -15,10 +15,14 @@ export interface RailUsageEntry {
 	rings: UsageQuotaWindow[];
 }
 
-function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
-	const accountWide = windows.filter(
+function ringWindows(
+	account: UsageAccount | PdevUsageAccount,
+): UsageQuotaWindow[] {
+	const accountWide = account.windows.filter(
 		(window) =>
-			Number.isFinite(window.usedPercent) && !isModelScopedWindow(window),
+			Number.isFinite(window.usedPercent) &&
+			!isModelScopedWindow(window) &&
+			(account.agent !== "agy" || window.id.startsWith("gemini-")),
 	);
 	const tightest = new Set(
 		[...accountWide]
@@ -49,12 +53,12 @@ export function selectRailUsage(
 		const account =
 			readable.find((candidate) => candidate.isDefault) ?? readable[0];
 		if (!account) return [];
-		const rings = ringWindows(account.windows);
+		const rings = ringWindows(account);
 		return rings.length > 0
 			? [{ account, name: agentAccountName(account), rings }]
 			: [];
 	});
-	const pdevRings = pdev ? ringWindows(pdev.windows) : [];
+	const pdevRings = pdev ? ringWindows(pdev) : [];
 	if (pdev && pdevRings.length > 0)
 		entries.push({ account: pdev, name: null, rings: pdevRings });
 	return entries;

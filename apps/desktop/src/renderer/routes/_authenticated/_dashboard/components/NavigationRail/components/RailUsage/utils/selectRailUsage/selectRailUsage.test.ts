@@ -44,7 +44,7 @@ describe("selectRailUsage", () => {
 		expect(entries.map((entry) => entry.account.accountKey)).toEqual(["main"]);
 	});
 
-	it("drops model-scoped windows and keeps the two tightest of the rest in host order", () => {
+	it("drops model-scoped windows and uses Google's quota for the Antigravity rings", () => {
 		const [claude, agy] = selectRailUsage([
 			account({
 				windows: [
@@ -69,27 +69,33 @@ describe("selectRailUsage", () => {
 			"seven_day",
 		]);
 		expect(agy?.rings.map((ring) => ring.id)).toEqual([
+			"gemini-5h",
 			"gemini-weekly",
-			"3p-5h",
 		]);
 	});
 
 	it("shows all readable providers in a fixed order", () => {
 		const entries = selectRailUsage([
-			account({ agent: "agy", windows: [quotaWindow("3p-5h", 0)] }),
+			account({ agent: "grok", windows: [quotaWindow("weekly", 5)] }),
+			account({ agent: "agy", windows: [quotaWindow("gemini-weekly", 0)] }),
 			account({ agent: "codex", windows: [quotaWindow("primary", 5)] }),
 			account({}),
 		]);
 		expect(entries.map((entry) => entry.account.agent)).toEqual([
 			"claude",
 			"codex",
+			"grok",
 			"agy",
 		]);
 	});
 
 	it("omits only the providers hidden in settings", () => {
 		const entries = selectRailUsage(
-			[account({}), account({ agent: "codex" }), account({ agent: "agy" })],
+			[
+				account({}),
+				account({ agent: "codex" }),
+				account({ agent: "agy", windows: [quotaWindow("gemini-5h", 5)] }),
+			],
 			null,
 			["codex"],
 		);
@@ -145,5 +151,31 @@ describe("selectRailUsage", () => {
 			"kiet@work.example",
 		);
 		expect(name({ label: "personal", sourceLabel: "…QAAA" })).toBe("personal");
+	});
+
+	it("keeps the two tightest Google windows in host order when there are more", () => {
+		const [agy] = selectRailUsage([
+			account({
+				agent: "agy",
+				windows: [
+					quotaWindow("gemini-5h", 70),
+					quotaWindow("gemini-daily", 10),
+					quotaWindow("gemini-weekly", 30),
+					quotaWindow("3p-5h", 95),
+				],
+			}),
+		]);
+		expect(agy?.rings.map((ring) => ring.id)).toEqual([
+			"gemini-5h",
+			"gemini-weekly",
+		]);
+	});
+
+	it("omits the Google meter when only third-party quota is available", () => {
+		expect(
+			selectRailUsage([
+				account({ agent: "agy", windows: [quotaWindow("3p-weekly", 0)] }),
+			]),
+		).toEqual([]);
 	});
 });
