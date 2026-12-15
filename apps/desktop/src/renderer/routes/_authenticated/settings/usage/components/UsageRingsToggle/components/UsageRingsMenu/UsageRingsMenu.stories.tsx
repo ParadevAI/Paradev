@@ -141,13 +141,15 @@ export const MultipleAccounts: Story = {
 			menu.getByRole("checkbox", { name: /dev@example.com/ }),
 		);
 		await expect(args.onChange).toHaveBeenCalledWith({
-			hiddenProviders: [],
+			customized: true,
+			hiddenProviders: ["grok", "agy", "opencode", "pdev"],
 			selectedAccounts: { claude: [expect.any(String), expect.any(String)] },
 		});
 		const pdev = menu.getByRole("checkbox", { name: "pdev" });
 		await userEvent.click(pdev);
 		await expect(args.onChange).toHaveBeenLastCalledWith({
-			hiddenProviders: ["pdev"],
+			customized: true,
+			hiddenProviders: ["grok", "agy", "opencode"],
 			selectedAccounts: { claude: [expect.any(String), expect.any(String)] },
 		});
 		await userEvent.click(pdev);
@@ -202,8 +204,98 @@ export const UnavailableSelection: Story = {
 		const menu = await openMenu(canvasElement);
 		await userEvent.click(menu.getByText("dev@example.com"));
 		await expect(args.onChange).toHaveBeenLastCalledWith({
+			customized: true,
 			hiddenProviders: [],
 			selectedAccounts: { claude: expect.arrayContaining(["offline"]) },
 		});
+	},
+};
+
+const fullList = Array.from({ length: 16 }, (_, index) => ({
+	...work,
+	accountKey: `router:studio-${index}`,
+	email: `studio-${index}@example.com`,
+	isDefault: index === 0,
+}));
+
+export const ReservedSlot: Story = {
+	args: {
+		accounts: fullList,
+		preferences: {
+			hiddenProviders: [],
+			selectedAccounts: {
+				claude: [
+					"offline",
+					...railUsageAccounts(fullList.slice(0, -1), "claude").map(
+						({ id }) => id,
+					),
+				],
+			},
+		},
+	},
+	play: async ({ canvasElement, args }) => {
+		const menu = await openMenu(canvasElement);
+		const last = menu.getByRole("checkbox", { name: /studio-15@/ });
+		await expect(last).toBeDisabled();
+		await userEvent.click(menu.getByText("studio-0@example.com"));
+		await expect(last).toBeEnabled();
+		await userEvent.click(last);
+		await expect(args.onChange).toHaveBeenLastCalledWith({
+			customized: true,
+			hiddenProviders: [],
+			selectedAccounts: { claude: expect.arrayContaining(["offline"]) },
+		});
+	},
+};
+
+const local = { ...work, accountKey: "local", quotaIdentity: "studio" };
+const merged = { ...work, login: local };
+const personalId = railUsageAccounts([personal], "claude")[0].id;
+
+export const LinkedSelection: Story = {
+	args: {
+		accounts: [merged, personal],
+		preferences: {
+			hiddenProviders: [],
+			selectedAccounts: {
+				claude: [railUsageAccounts([local], "claude")[0].id, personalId],
+			},
+		},
+	},
+	play: async ({ canvasElement, args }) => {
+		const menu = await openMenu(canvasElement);
+		const linked = menu.getByRole("checkbox", { name: /dev@studio.example/ });
+		await expect(linked).toBeChecked();
+		await userEvent.click(linked);
+		await expect(args.onChange).toHaveBeenLastCalledWith({
+			customized: true,
+			hiddenProviders: [],
+			selectedAccounts: { claude: [personalId] },
+		});
+	},
+};
+
+export const ChooseMoreProviders: Story = {
+	play: async ({ canvasElement }) => {
+		const menu = await openMenu(canvasElement);
+		const codex = menu.getByRole("checkbox", { name: "Codex" });
+		const agy = menu.getByRole("checkbox", { name: "Antigravity" });
+		const pdev = menu.getByRole("checkbox", { name: "pdev" });
+		await expect(codex).toBeChecked();
+		await expect(agy).not.toBeChecked();
+		await expect(pdev).not.toBeChecked();
+		await userEvent.click(codex);
+		await expect(agy).not.toBeChecked();
+		await userEvent.click(codex);
+		await userEvent.click(agy);
+		await userEvent.click(pdev);
+		await expect(agy).toBeChecked();
+		await expect(pdev).toBeChecked();
+		await userEvent.click(
+			menu.getByRole("button", { name: "Reset to defaults" }),
+		);
+		await expect(codex).toBeChecked();
+		await expect(agy).not.toBeChecked();
+		await expect(pdev).not.toBeChecked();
 	},
 };

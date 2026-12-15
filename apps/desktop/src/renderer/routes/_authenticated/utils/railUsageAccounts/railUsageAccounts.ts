@@ -3,13 +3,30 @@ import type {
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
 import { buildContentKey } from "renderer/routes/_authenticated/_dashboard/utils/buildContentKey";
-import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
+import {
+	type AgentAccount,
+	routerAccountId,
+} from "renderer/routes/_authenticated/utils/agentAccounts";
+import type { RailUsagePreferences } from "renderer/stores/settings";
 import type { PdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
 import { isModelScopedWindow } from "../isModelScopedWindow";
 
 const MAX_RINGS_PER_ACCOUNT = 2;
 
 export const MAX_SELECTED_ACCOUNTS = 16;
+export const DEFAULT_PROVIDER_COUNT = 2;
+
+export function hasCustomRailUsage({
+	customized,
+	hiddenProviders = [],
+	selectedAccounts = {},
+}: Partial<RailUsagePreferences>) {
+	return (
+		customized === true ||
+		hiddenProviders.length > 0 ||
+		Object.keys(selectedAccounts).length > 0
+	);
+}
 
 export function ringWindows(
 	account: UsageAccount | PdevUsageAccount,
@@ -33,8 +50,16 @@ export function ringWindows(
 		}));
 }
 
+function selectionId(account: UsageAccount) {
+	const source =
+		account.email && !routerAccountId(account)
+			? JSON.stringify([account.accountKey, account.email.toLowerCase()])
+			: account.accountKey;
+	return buildContentKey(account.agent, account.quotaIdentity ?? source);
+}
+
 export function railUsageAccounts(
-	accounts: readonly UsageAccount[],
+	accounts: readonly AgentAccount[],
 	agent: UsageAccount["agent"],
 	selection?: readonly string[],
 ) {
@@ -47,17 +72,22 @@ export function railUsageAccounts(
 			return [];
 		const rings = ringWindows(account);
 		if (!rings.length) return [];
-		const source =
-			account.email && !routerAccountId(account)
-				? JSON.stringify([account.accountKey, account.email.toLowerCase()])
-				: account.accountKey;
-		const id = buildContentKey(agent, account.quotaIdentity ?? source);
-		return [{ account, rings, id }];
+		const id = selectionId(account);
+		const login = account.login;
+		const uniqueLogin =
+			login &&
+			!accounts.some((other) => other !== account && other.login === login);
+		const ids = uniqueLogin ? [id, selectionId(login)] : [id];
+		return { account, rings, ids };
 	});
 	const primary =
 		choices.find(({ account }) => account.isDefault) ?? choices[0];
-	return choices.map((choice) => ({
-		...choice,
-		selected: selection ? selection.includes(choice.id) : choice === primary,
-	}));
+	return choices.map((choice) => {
+		const saved = choice.ids.find((id) => selection?.includes(id));
+		return {
+			...choice,
+			id: saved ?? choice.ids[0],
+			selected: selection ? saved !== undefined : choice === primary,
+		};
+	});
 }

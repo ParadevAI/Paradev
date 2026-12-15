@@ -5,6 +5,8 @@ import { useId } from "react";
 import { LuRotateCcw, LuSlidersHorizontal } from "react-icons/lu";
 import type { UsageAccount } from "renderer/hooks/host-service/useHostUsageQuota";
 import {
+	DEFAULT_PROVIDER_COUNT,
+	hasCustomRailUsage,
 	MAX_SELECTED_ACCOUNTS,
 	railUsageAccounts,
 } from "renderer/routes/_authenticated/utils/railUsageAccounts";
@@ -35,16 +37,26 @@ export function UsageRingsMenu({
 	onChange,
 }: UsageRingsMenuProps) {
 	const titleId = useId();
-	const { hiddenProviders, selectedAccounts } = preferences;
+	const { selectedAccounts } = preferences;
 	const groups = QUOTA_AGENT_ORDER.flatMap((agent) => {
 		const choices = railUsageAccounts(accounts, agent, selectedAccounts[agent]);
-		return choices.length ? [{ agent, choices }] : [];
+		if (!choices.length) return [];
+		const unavailable =
+			selectedAccounts[agent]?.filter(
+				(id) => !choices.some((choice) => choice.ids.includes(id)),
+			) ?? [];
+		return [{ agent, choices, unavailable }];
 	});
-	const canReset =
-		hiddenProviders.length > 0 || Object.keys(selectedAccounts).length > 0;
+	const canReset = hasCustomRailUsage(preferences);
 	const providers = showPdev
-		? [...groups, { agent: "pdev" as const, choices: [] }]
+		? [...groups, { agent: "pdev" as const, choices: [], unavailable: [] }]
 		: groups;
+	const defaults = providers.slice(0, DEFAULT_PROVIDER_COUNT);
+	const hiddenProviders = canReset
+		? preferences.hiddenProviders
+		: [...QUOTA_AGENT_ORDER, "pdev" as const].filter(
+				(agent) => !defaults.some((provider) => provider.agent === agent),
+			);
 
 	return (
 		<Popover>
@@ -79,26 +91,23 @@ export function UsageRingsMenu({
 						)}
 					</p>
 				)}
-				{providers.map(({ agent, choices }) => (
+				{providers.map(({ agent, choices, unavailable }) => (
 					<UsageAccountChoices
 						key={agent}
 						agent={agent}
 						choices={choices}
+						limit={MAX_SELECTED_ACCOUNTS - unavailable.length}
 						hideEmails={hideEmails}
 						hidden={hiddenProviders.includes(agent)}
 						onChange={(visible, ids) => {
 							const next = { ...selectedAccounts };
 							if (agent !== "pdev" && ids) {
-								const unavailable =
-									selectedAccounts[agent]?.filter(
-										(id) => !choices.some((choice) => choice.id === id),
-									) ?? [];
-								next[agent] = [...ids, ...unavailable].slice(
-									0,
-									MAX_SELECTED_ACCOUNTS,
-								);
+								if (ids.length + unavailable.length > MAX_SELECTED_ACCOUNTS)
+									return;
+								next[agent] = [...ids, ...unavailable];
 							}
 							onChange({
+								customized: true,
 								selectedAccounts: next,
 								hiddenProviders: visible
 									? hiddenProviders.filter((id) => id !== agent)

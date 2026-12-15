@@ -5,6 +5,7 @@ import { persist } from "zustand/middleware";
 export type ChangesOpenTarget = "pane" | "tab";
 
 export interface RailUsagePreferences {
+	customized?: boolean;
 	hiddenProviders: (UsageAccount["agent"] | "pdev")[];
 	selectedAccounts: Partial<Record<UsageAccount["agent"], string[]>>;
 }
