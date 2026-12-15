@@ -1,5 +1,4 @@
 import { Trans } from "@lingui/react/macro";
-import { formatNumber } from "@superset/i18n/format";
 import { Checkbox } from "@superset/ui/checkbox";
 import { Label } from "@superset/ui/label";
 import { useId, useState } from "react";
@@ -80,33 +79,19 @@ export function UsageAccountChoices({
 				/>
 			</div>
 			{multiple && expanded && (
-				<fieldset
-					id={id}
-					aria-label={label}
-					className="relative mb-1 ml-4 min-w-0 border-l pl-2"
-				>
-					{choices.map(({ account, id, selected }, index) => {
+				<fieldset id={id} aria-label={label} className="min-w-0 pl-6">
+					{choices.map(({ account, id, selected }) => {
 						const name = agentAccountName(account) ?? account.sourceLabel;
 						return (
 							<Label
 								key={id}
-								className="flex min-w-0 gap-2 rounded-md px-2.5 py-1.5 font-normal hover:bg-accent"
+								className="h-7 min-w-0 rounded-md px-2.5 text-xs font-normal hover:bg-accent"
 							>
-								<span className="flex size-4 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] text-muted-foreground tabular-nums">
-									{formatNumber(index + 1)}
-								</span>
-								<span className="min-w-0 flex-1">
-									<span className="block truncate text-xs">
-										{hideEmails && name.includes("@") ? "••••••" : name}
-									</span>
-									{account.plan && (
-										<span className="block truncate text-[11px] text-muted-foreground">
-											{account.plan}
-										</span>
-									)}
+								<span className="min-w-0 flex-1 truncate">
+									{hideEmails && name.includes("@") ? "••••••" : name}
 								</span>
 								{account.isDefault && (
-									<span className="rounded bg-muted px-1.5 py-1 text-[10px] text-muted-foreground">
+									<span className="text-[11px] text-muted-foreground">
 										<Trans>Default</Trans>
 									</span>
 								)}
