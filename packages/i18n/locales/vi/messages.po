@@ -12433,6 +12433,9 @@ msgstr "Workspace cục bộ"
 msgid "Local workspaces"
 msgstr "Workspace cục bộ"
 
+msgid "Local workspaces are deleted 15 days after archiving"
+msgstr "Không gian làm việc cục bộ bị xóa sau 15 ngày kể từ khi lưu trữ"
+
 msgid "Local, on a host, or in the cloud"
 msgstr "Trên máy, trên host, hoặc trên cloud"
 

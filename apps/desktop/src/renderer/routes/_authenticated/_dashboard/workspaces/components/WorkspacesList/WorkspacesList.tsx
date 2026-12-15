@@ -335,7 +335,7 @@ function SectionHeader({
 				<span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">
 					{section.workspaces.length}
 				</span>
-				{isArchivedSection(section) ? (
+				{isArchivedSection(section) && !isCollapsed ? (
 					<ArchivedRetentionNote
 						workspaces={section.workspaces}
 						className="min-w-0 truncate text-muted-foreground/70 before:content-['·_']"

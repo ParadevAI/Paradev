@@ -17,10 +17,17 @@ export function ArchivedRetentionNote({
 			workspace.hostType !== "cloud" && workspace.archiveReason === "user",
 	);
 	if (!hasLocalArchive) return null;
+	const hasCloudArchive = workspaces.some(
+		(workspace) => workspace.hostType === "cloud",
+	);
 
 	return (
 		<span className={cn("text-[11px] text-muted-foreground", className)}>
-			<Trans>Deleted 15 days after archiving</Trans>
+			{hasCloudArchive ? (
+				<Trans>Local workspaces are deleted 15 days after archiving</Trans>
+			) : (
+				<Trans>Deleted 15 days after archiving</Trans>
+			)}
 		</span>
 	);
 }

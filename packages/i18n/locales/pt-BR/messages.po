@@ -12433,6 +12433,9 @@ msgstr "Área de trabalho local"
 msgid "Local workspaces"
 msgstr "Áreas de trabalho locais"
 
+msgid "Local workspaces are deleted 15 days after archiving"
+msgstr "Áreas de trabalho locais são excluídas 15 dias após o arquivamento"
+
 msgid "Local, on a host, or in the cloud"
 msgstr "Local, em um host ou na nuvem"
 

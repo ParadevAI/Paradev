@@ -12427,6 +12427,9 @@ msgstr "Локальний робочий простір"
 msgid "Local workspaces"
 msgstr "Локальні робочі простори"
 
+msgid "Local workspaces are deleted 15 days after archiving"
+msgstr "Локальні робочі простори видаляються через 15 днів після архівування"
+
 msgid "Local, on a host, or in the cloud"
 msgstr "Локально, на хості або в хмарі"
 

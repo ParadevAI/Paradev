@@ -19,6 +19,16 @@ describe("ArchivedRetentionNote", () => {
 		).toContain("Deleted 15 days after archiving");
 	});
 
+	test("names local workspaces when cloud archives share the section", () => {
+		expect(
+			renderToStaticMarkup(
+				<ArchivedRetentionNote
+					workspaces={[archived("local", "user"), archived("cloud", "user")]}
+				/>,
+			),
+		).toContain("Local workspaces are deleted 15 days after archiving");
+	});
+
 	test("stays hidden for cloud archives and deleted workspaces", () => {
 		expect(
 			renderToStaticMarkup(

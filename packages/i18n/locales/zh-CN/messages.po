@@ -12433,6 +12433,9 @@ msgstr "本地工作区"
 msgid "Local workspaces"
 msgstr "本地工作区"
 
+msgid "Local workspaces are deleted 15 days after archiving"
+msgstr "本地工作区在归档 15 天后删除"
+
 msgid "Local, on a host, or in the cloud"
 msgstr "本地、主机上或云端"
 

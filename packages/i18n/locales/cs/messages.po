@@ -12433,6 +12433,9 @@ msgstr "Lokální pracovní prostor"
 msgid "Local workspaces"
 msgstr "Lokální pracovní prostory"
 
+msgid "Local workspaces are deleted 15 days after archiving"
+msgstr "Místní pracovní prostory se smažou 15 dní po archivaci"
+
 msgid "Local, on a host, or in the cloud"
 msgstr "Lokálně, na hostiteli nebo v cloudu"
 

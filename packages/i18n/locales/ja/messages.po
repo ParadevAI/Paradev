@@ -12433,6 +12433,9 @@ msgstr "ローカルワークスペース"
 msgid "Local workspaces"
 msgstr "ローカルワークスペース"
 
+msgid "Local workspaces are deleted 15 days after archiving"
+msgstr "ローカルのワークスペースはアーカイブから15日後に削除されます"
+
 msgid "Local, on a host, or in the cloud"
 msgstr "ローカル、ホスト上、またはクラウドで"
 
