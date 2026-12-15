@@ -2301,6 +2301,9 @@ msgstr "Tambahkan agen pendengar"
 msgid "Add member"
 msgstr "Tambah anggota"
 
+msgid "Add more"
+msgstr "Tambah lagi"
+
 msgid "Add more…"
 msgstr "Tambah lagi…"
 
@@ -2337,8 +2340,8 @@ msgstr "Tambahkan prompt, mis. cari crash di $sentry"
 msgid "Add rate limits to the public API"
 msgstr "Tambahkan batas laju ke API publik"
 
-msgid "Add repositories"
-msgstr "Tambahkan repositori"
+msgid "Add repositories on GitHub"
+msgstr "Tambahkan repositori di GitHub"
 
 msgid "Add repository"
 msgstr "Tambah repositori"
@@ -5247,9 +5250,6 @@ msgstr "Workspace cloud memerlukan paket berbayar."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Workspace cloud memerlukan paket Team atau Ultra. Upgrade di Pengaturan, Penagihan untuk memulainya."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "Workspace cloud dibuka di repositori utama, dan konfigurasi Paradev miliknya menjalankan penyiapan."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Workspace cloud menjalankan setiap agen dengan akunnya sendiri. Tambahkan agen yang Anda gunakan. Anda bisa menambahkan lainnya nanti di Pengaturan → Agen."
 
@@ -6913,9 +6913,6 @@ msgstr "Buat"
 
 msgid "Create \"{newLabel}\""
 msgstr "Buat \"{newLabel}\""
-
-msgid "Create a cloud environment"
-msgstr "Buat environment cloud"
 
 msgid "Create a Dev"
 msgstr "Buat Dev"
@@ -13382,6 +13379,9 @@ msgstr "Obrolan baru"
 msgid "New Chat"
 msgstr "Chat Baru"
 
+msgid "New cloud environment"
+msgstr "Environment cloud baru"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Komentar baru di halaman ini dikirim ke agen begitu Anda menulisnya."
 
@@ -14454,6 +14454,9 @@ msgstr "Belum ada apa-apa di sini."
 
 msgid "Nothing here."
 msgstr "Tidak ada apa-apa di sini."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Belum ada yang dipasang. Mulai agen nanti atau tulis skrip pemasangan."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Tidak ada yang berjalan. Arsipkan dan buat yang baru."
@@ -16169,6 +16172,9 @@ msgstr "Pilih berapa pun"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Pilih satu di aplikasi Paradev. Tersimpan di akun Anda."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Pilih repositori. Agen lalu memasang dan menjalankannya di cloud."
+
 msgid "Pick the best agent."
 msgstr "Pilih agen terbaik."
 
@@ -16177,9 +16183,6 @@ msgstr "Pilih folder proyek yang baru di {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Pilih folder worktree proyek di {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Pilih repositori yang di-checkout. Agen di workspace cloud mencari tahu apa yang perlu dipasang dan menjalankannya."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Pilih folder worktree di {hostName}."
@@ -18812,9 +18815,6 @@ msgstr "Disimpan ke Downloads"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Tersimpan. Workspace baru dan build berikutnya memakainya; workspace yang berjalan menerapkannya saat dimulai ulang."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "Menyimpan repositori sekarang. Tidak ada yang dipasang sampai Anda menyiapkannya."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Menyimpan workspace ini seperti sekarang, dengan semua yang terpasang di dalamnya. Workspace baru dari {name} akan dimulai dari checkpoint ini. Workspace berhenti sebentar saat menyimpan."
 
@@ -19273,9 +19273,6 @@ msgstr "Pilih proyek untuk melihat pull request."
 msgid "Select a pull request to preview it here."
 msgstr "Pilih pull request untuk melihat pratinjaunya di sini."
 
-msgid "Select a repository to continue"
-msgstr "Pilih repositori untuk melanjutkan"
-
 msgid "Select a team"
 msgstr "Pilih sebuah tim"
 
@@ -19299,6 +19296,9 @@ msgstr "Pilih editor dari dropdown"
 
 msgid "Select an organization"
 msgstr "Pilih sebuah organisasi"
+
+msgid "Select at least one repository"
+msgstr "Pilih setidaknya satu repositori"
 
 msgid "Select base branch…"
 msgstr "Pilih branch dasar…"
@@ -19730,9 +19730,6 @@ msgstr "Skrip setup, setelah Anda mengonversi t3.json"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Penyiapan berhenti. Alasannya ada di output di bawah."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "Penyiapan memakan waktu sekitar 20 menit. Pantau, jawab pertanyaannya, atau ambil alih kapan saja."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Beberapa akun GitHub terhubung. Pilih akun yang ingin diputuskan di aplikasi web, atau perbarui CLI."

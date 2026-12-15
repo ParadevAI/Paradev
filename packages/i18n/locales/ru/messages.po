@@ -2301,6 +2301,9 @@ msgstr "Добавить агента для получения коммента
 msgid "Add member"
 msgstr "Добавить участника"
 
+msgid "Add more"
+msgstr "Добавить ещё"
+
 msgid "Add more…"
 msgstr "Добавить ещё…"
 
@@ -2337,8 +2340,8 @@ msgstr "Добавьте промпт, например: найди падени
 msgid "Add rate limits to the public API"
 msgstr "Добавь ограничения частоты запросов в публичный API"
 
-msgid "Add repositories"
-msgstr "Добавить репозитории"
+msgid "Add repositories on GitHub"
+msgstr "Добавить репозитории на GitHub"
 
 msgid "Add repository"
 msgstr "Добавить репозиторий"
@@ -5247,9 +5250,6 @@ msgstr "Для облачных рабочих областей нужен пл�
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Облачным рабочим пространствам нужен план Team или Ultra. Повысьте план в разделе Настройки, Оплата, чтобы запустить его."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "Облачные рабочие области открываются в основном репозитории, а его конфигурация Paradev запускает настройку."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Облачные рабочие области запускают каждого агента под его собственным аккаунтом. Добавьте агентов, которыми пользуетесь. Других можно добавить позже в Настройки → Агенты."
 
@@ -6913,9 +6913,6 @@ msgstr "Создать"
 
 msgid "Create \"{newLabel}\""
 msgstr "Создать «{newLabel}»"
-
-msgid "Create a cloud environment"
-msgstr "Создать облачное окружение"
 
 msgid "Create a Dev"
 msgstr "Создать Dev"
@@ -13382,6 +13379,9 @@ msgstr "Новый чат"
 msgid "New Chat"
 msgstr "Новый чат"
 
+msgid "New cloud environment"
+msgstr "Новое облачное окружение"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Новые комментарии на этой странице отправляются агенту сразу, как вы их оставляете."
 
@@ -14454,6 +14454,9 @@ msgstr "Здесь пока пусто."
 
 msgid "Nothing here."
 msgstr "Здесь пусто."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Пока ничего не установлено. Запустите агента позже или напишите скрипт установки."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Ничего не запущено. Архивируйте её и создайте новую."
@@ -16169,6 +16172,9 @@ msgstr "Выберите любые"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Выберите плагин в приложении Paradev. Он сохраняется в вашем аккаунте."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Выберите репозитории. Агент установит их и запустит в облаке."
+
 msgid "Pick the best agent."
 msgstr "Выберите лучшего агента."
 
@@ -16177,9 +16183,6 @@ msgstr "Выберите новую папку проекта на {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Выберите папку worktree проекта на {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Выберите репозитории для загрузки. Агент в облачном рабочем пространстве определит, что установить, и запустит окружение."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Выберите папку worktree на {hostName}."
@@ -18812,9 +18815,6 @@ msgstr "Сохранено в «Загрузки»"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Сохранено. Новые рабочие области и следующая сборка будут её использовать; запущенные рабочие области применят её после перезапуска."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "Сохраняет репозитории сейчас. Ничего не устанавливается, пока вы не запустите настройку."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Сохраняет это рабочее пространство в текущем виде со всем, что в нём установлено. Новые рабочие пространства из {name} будут начинаться с этой контрольной точки. Во время сохранения рабочее пространство ненадолго остановится."
 
@@ -19273,9 +19273,6 @@ msgstr "Выберите проект, чтобы видеть пул-рекве
 msgid "Select a pull request to preview it here."
 msgstr "Выберите пул-реквест, чтобы посмотреть его здесь."
 
-msgid "Select a repository to continue"
-msgstr "Выберите репозиторий, чтобы продолжить"
-
 msgid "Select a team"
 msgstr "Выберите команду"
 
@@ -19299,6 +19296,9 @@ msgstr "Выберите редактор из списка"
 
 msgid "Select an organization"
 msgstr "Выберите организацию"
+
+msgid "Select at least one repository"
+msgstr "Выберите хотя бы один репозиторий"
 
 msgid "Select base branch…"
 msgstr "Выберите базовую ветку…"
@@ -19730,9 +19730,6 @@ msgstr "Скрипты установки, после конвертации t3.
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Настройка остановлена. Причина указана в выводе ниже."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "Настройка занимает около 20 минут. Следите за ней, отвечайте на вопросы агента или перехватите управление в любой момент."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Подключено несколько аккаунтов GitHub. Выберите, какой отключить, в веб-приложении или обновите CLI."

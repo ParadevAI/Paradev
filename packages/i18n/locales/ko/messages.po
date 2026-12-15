@@ -2301,6 +2301,9 @@ msgstr "댓글을 수신할 에이전트 추가"
 msgid "Add member"
 msgstr "멤버 추가"
 
+msgid "Add more"
+msgstr "더 추가"
+
 msgid "Add more…"
 msgstr "더 추가…"
 
@@ -2337,8 +2340,8 @@ msgstr "프롬프트를 추가하세요. 예: $sentry에서 크래시 찾기"
 msgid "Add rate limits to the public API"
 msgstr "공개 API에 속도 제한 추가"
 
-msgid "Add repositories"
-msgstr "리포지토리 추가"
+msgid "Add repositories on GitHub"
+msgstr "GitHub에서 리포지토리 추가"
 
 msgid "Add repository"
 msgstr "저장소 추가"
@@ -5247,9 +5250,6 @@ msgstr "클라우드 워크스페이스에는 유료 플랜이 필요합니다."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "클라우드 워크스페이스에는 Team 또는 Ultra 플랜이 필요합니다. 시작하려면 설정의 결제에서 업그레이드하세요."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "클라우드 워크스페이스는 기본 리포지토리에서 열리며, 해당 Paradev 구성이 셋업을 실행합니다."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
 
@@ -6913,9 +6913,6 @@ msgstr "만들기"
 
 msgid "Create \"{newLabel}\""
 msgstr "\"{newLabel}\" 만들기"
-
-msgid "Create a cloud environment"
-msgstr "클라우드 환경 만들기"
 
 msgid "Create a Dev"
 msgstr "Dev 만들기"
@@ -13382,6 +13379,9 @@ msgstr "새 채팅"
 msgid "New Chat"
 msgstr "새 채팅"
 
+msgid "New cloud environment"
+msgstr "새 클라우드 환경"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "이 페이지에 남기는 새 댓글은 남기는 즉시 에이전트에게 전송됩니다."
 
@@ -14454,6 +14454,9 @@ msgstr "아직 아무것도 없습니다."
 
 msgid "Nothing here."
 msgstr "아무것도 없습니다."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "아직 아무것도 설치되지 않았습니다. 나중에 에이전트를 시작하거나 설치 스크립트를 작성하세요."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "실행 중인 것이 없습니다. 보관하고 새로 만드세요."
@@ -16169,6 +16172,9 @@ msgstr "원하는 만큼 선택"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Paradev 앱에서 하나를 고르세요. 계정에 저장됩니다."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "리포지토리를 선택하세요. 그러면 에이전트가 클라우드에서 설치하고 실행합니다."
+
 msgid "Pick the best agent."
 msgstr "최고의 에이전트를 고르세요."
 
@@ -16177,9 +16183,6 @@ msgstr "{hostName}에서 새 프로젝트 폴더를 선택하세요."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "{hostName}에서 프로젝트 worktree 폴더를 선택하세요."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "체크아웃할 저장소를 선택하세요. 클라우드 워크스페이스의 에이전트가 설치할 항목을 파악하고 실행되도록 합니다."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName}에서 worktree 폴더를 선택하세요."
@@ -18812,9 +18815,6 @@ msgstr "다운로드 폴더에 저장했습니다"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "저장했습니다. 새 워크스페이스와 다음 빌드에 적용되며, 실행 중인 워크스페이스는 다시 시작할 때 적용됩니다."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "리포지토리를 지금 저장합니다. 셋업하기 전까지는 아무것도 설치되지 않습니다."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "설치된 모든 것을 포함해 이 워크스페이스의 현재 상태를 저장합니다. {name}에서 만드는 새 워크스페이스는 이 체크포인트에서 시작합니다. 저장하는 동안 워크스페이스가 잠시 멈춥니다."
 
@@ -19273,9 +19273,6 @@ msgstr "풀 리퀘스트를 보려면 프로젝트를 선택하세요."
 msgid "Select a pull request to preview it here."
 msgstr "풀 리퀘스트를 선택하면 여기에서 미리 볼 수 있습니다."
 
-msgid "Select a repository to continue"
-msgstr "계속하려면 리포지토리를 선택하세요"
-
 msgid "Select a team"
 msgstr "팀 선택"
 
@@ -19299,6 +19296,9 @@ msgstr "드롭다운에서 편집기를 선택하세요"
 
 msgid "Select an organization"
 msgstr "조직을 선택하세요"
+
+msgid "Select at least one repository"
+msgstr "리포지토리를 하나 이상 선택하세요"
 
 msgid "Select base branch…"
 msgstr "기준 브랜치 선택…"
@@ -19730,9 +19730,6 @@ msgstr "설정 스크립트 (t3.json 변환 후)"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "설정이 중지되었습니다. 이유는 아래 출력에 있습니다."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "셋업에는 약 20분이 걸립니다. 언제든 진행 상황을 보고, 질문에 답하거나, 직접 이어받을 수 있습니다."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "여러 GitHub 계정이 연결되어 있습니다. 웹 앱에서 연결을 해제할 계정을 선택하거나 CLI를 업데이트하세요."

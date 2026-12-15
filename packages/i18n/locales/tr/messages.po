@@ -2301,6 +2301,9 @@ msgstr "Dinleyen ajan ekle"
 msgid "Add member"
 msgstr "Üye ekle"
 
+msgid "Add more"
+msgstr "Daha fazla ekle"
+
 msgid "Add more…"
 msgstr "Daha fazla ekle…"
 
@@ -2337,8 +2340,8 @@ msgstr "İstem ekleyin, örn. $sentry içinde çökmeleri ara"
 msgid "Add rate limits to the public API"
 msgstr "Herkese açık API'ye istek sınırları ekle"
 
-msgid "Add repositories"
-msgstr "Depo ekle"
+msgid "Add repositories on GitHub"
+msgstr "GitHub'da depo ekle"
 
 msgid "Add repository"
 msgstr "Depo ekle"
@@ -5247,9 +5250,6 @@ msgstr "Bulut çalışma alanları ücretli bir plan gerektirir."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Bulut çalışma alanları Team veya Ultra planı gerektirir. Başlatmak için Ayarlar, Faturalandırma bölümünden yükseltin."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "Bulut çalışma alanları birincil depoda açılır ve onun Paradev yapılandırması kurulumu çalıştırır."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Bulut çalışma alanları her ajanı kendi hesabıyla çalıştırır. Kullandığınız ajanları ekleyin. Daha fazlasını daha sonra Ayarlar → Ajanlar bölümünden ekleyebilirsiniz."
 
@@ -6913,9 +6913,6 @@ msgstr "Oluştur"
 
 msgid "Create \"{newLabel}\""
 msgstr "\"{newLabel}\" oluştur"
-
-msgid "Create a cloud environment"
-msgstr "Bulut ortamı oluştur"
 
 msgid "Create a Dev"
 msgstr "Dev oluştur"
@@ -13382,6 +13379,9 @@ msgstr "Yeni sohbet"
 msgid "New Chat"
 msgstr "Yeni sohbet"
 
+msgid "New cloud environment"
+msgstr "Yeni bulut ortamı"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Bu sayfadaki yeni yorumlar, siz bıraktıkça ajana gönderilir."
 
@@ -14454,6 +14454,9 @@ msgstr "Burada henüz bir şey yok."
 
 msgid "Nothing here."
 msgstr "Burada bir şey yok."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Henüz hiçbir şey yüklenmedi. Ajanı daha sonra başlatın veya kurulum betiğini yazın."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Hiçbir şey çalışmıyor. Bunu arşivleyip yeni bir tane oluşturun."
@@ -16169,6 +16172,9 @@ msgstr "İstediğiniz kadar seçin"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Paradev uygulamasında birini seçin. Hesabınıza kaydedilir."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Depoları seçin. Ardından bir ajan bunları bulutta kurup çalışır hâle getirir."
+
 msgid "Pick the best agent."
 msgstr "En iyi ajanı seçin."
 
@@ -16177,9 +16183,6 @@ msgstr "{hostName} üzerindeki yeni proje klasörünü seçin."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "{hostName} üzerindeki proje worktree klasörünü seçin."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Alınacak depoları seçin. Bulut çalışma alanındaki bir ajan neyin kurulacağını belirler ve çalışır hale getirir."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName} üzerindeki worktree klasörünü seçin."
@@ -18812,9 +18815,6 @@ msgstr "İndirilenler klasörüne kaydedildi"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Kaydedildi. Yeni çalışma alanları ve sonraki derleme bunu kullanır; çalışan çalışma alanları yeniden başladıklarında uygular."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "Depoları şimdi kaydeder. Siz kurulumu başlatana kadar hiçbir şey yüklenmez."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Bu çalışma alanını, içine kurulan her şeyle birlikte şu anki haliyle kaydeder. {name} ortamından açılan yeni çalışma alanları bu kontrol noktasından başlar. Kaydederken çalışma alanı kısa bir süre durur."
 
@@ -19273,9 +19273,6 @@ msgstr "Pull request'leri görmek için bir proje seçin."
 msgid "Select a pull request to preview it here."
 msgstr "Burada önizlemek için bir pull request seçin."
 
-msgid "Select a repository to continue"
-msgstr "Devam etmek için bir depo seçin"
-
 msgid "Select a team"
 msgstr "Bir takım seçin"
 
@@ -19299,6 +19296,9 @@ msgstr "Açılır menüden bir düzenleyici seçin"
 
 msgid "Select an organization"
 msgstr "Bir kuruluş seçin"
+
+msgid "Select at least one repository"
+msgstr "En az bir depo seçin"
 
 msgid "Select base branch…"
 msgstr "Temel dal seçin…"
@@ -19730,9 +19730,6 @@ msgstr "Kurulum betikleri, t3.json'u dönüştürdükten sonra"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Kurulum durdu. Nedeni aşağıdaki çıktıda."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "Kurulum yaklaşık 20 dakika sürer. İzleyebilir, sorularını yanıtlayabilir veya istediğiniz an devralabilirsiniz."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Birden fazla GitHub hesabı bağlı. Bağlantısını kesmek istediğiniz hesabı web uygulamasında seçin veya CLI'yi güncelleyin."

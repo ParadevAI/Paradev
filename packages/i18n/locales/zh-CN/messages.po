@@ -2301,6 +2301,9 @@ msgstr "添加监听智能体"
 msgid "Add member"
 msgstr "添加成员"
 
+msgid "Add more"
+msgstr "添加更多"
+
 msgid "Add more…"
 msgstr "添加更多…"
 
@@ -2337,8 +2340,8 @@ msgstr "添加提示词，例如：在$sentry中查找崩溃"
 msgid "Add rate limits to the public API"
 msgstr "为公共 API 添加速率限制"
 
-msgid "Add repositories"
-msgstr "添加仓库"
+msgid "Add repositories on GitHub"
+msgstr "在 GitHub 上添加仓库"
 
 msgid "Add repository"
 msgstr "添加仓库"
@@ -5247,9 +5250,6 @@ msgstr "云端工作区需要付费套餐。"
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "云工作区需要 Team 或 Ultra 方案。请在设置的账单中升级后启动。"
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "云工作区会在主仓库上打开，并由它的 Paradev 配置运行设置。"
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "云工作区使用每个代理自己的账号运行它。添加你使用的代理。你也可以稍后在 设置 → 代理 中添加更多。"
 
@@ -6913,9 +6913,6 @@ msgstr "创建"
 
 msgid "Create \"{newLabel}\""
 msgstr "创建“{newLabel}”"
-
-msgid "Create a cloud environment"
-msgstr "创建云环境"
 
 msgid "Create a Dev"
 msgstr "创建 Dev"
@@ -13382,6 +13379,9 @@ msgstr "新聊天"
 msgid "New Chat"
 msgstr "新建聊天"
 
+msgid "New cloud environment"
+msgstr "新建云环境"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "你在此页面留下的新评论会随时发送给智能体。"
 
@@ -14454,6 +14454,9 @@ msgstr "这里还没有内容。"
 
 msgid "Nothing here."
 msgstr "这里没有内容。"
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "尚未安装任何内容。稍后启动智能体，或编写安装脚本。"
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "没有任何东西在运行。归档它，再建一个。"
@@ -16169,6 +16172,9 @@ msgstr "可多选"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "在 Paradev 应用中选一个，它会保存到你的账号。"
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "选择仓库。智能体随后会在云端完成安装并运行起来。"
+
 msgid "Pick the best agent."
 msgstr "挑选最合适的智能体。"
 
@@ -16177,9 +16183,6 @@ msgstr "在{hostName}上选择新的项目文件夹。"
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "在{hostName}上选择项目的worktree文件夹。"
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "选择要检出的仓库。云工作区中的代理会确定需要安装的内容并让它运行起来。"
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "在{hostName}上选择worktree文件夹。"
@@ -18812,9 +18815,6 @@ msgstr "已保存到“下载”文件夹"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "已保存。新工作区和下次构建会使用它；运行中的工作区会在重启时应用。"
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "立即保存这些仓库。在你设置之前不会安装任何内容。"
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "按当前状态保存此工作区，包括其中安装的所有内容。从 {name} 新建的工作区将从此检查点开始。保存期间工作区会短暂停止。"
 
@@ -19273,9 +19273,6 @@ msgstr "选择一个项目来查看拉取请求。"
 msgid "Select a pull request to preview it here."
 msgstr "选择一个拉取请求，在这里预览。"
 
-msgid "Select a repository to continue"
-msgstr "选择一个仓库以继续"
-
 msgid "Select a team"
 msgstr "选择团队"
 
@@ -19299,6 +19296,9 @@ msgstr "从下拉菜单中选择编辑器"
 
 msgid "Select an organization"
 msgstr "选择一个组织"
+
+msgid "Select at least one repository"
+msgstr "请至少选择一个仓库"
 
 msgid "Select base branch…"
 msgstr "选择基础分支…"
@@ -19730,9 +19730,6 @@ msgstr "设置脚本（转换 t3.json 之后）"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "设置已停止。原因见下方输出。"
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "设置大约需要 20 分钟。你可以随时查看进度、回答它的问题或接手。"
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "已连接多个 GitHub 账号。请在网页应用中选择要断开连接的账号，或更新 CLI。"

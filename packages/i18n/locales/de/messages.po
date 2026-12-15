@@ -2301,6 +2301,9 @@ msgstr "Zuhörenden Agenten hinzufügen"
 msgid "Add member"
 msgstr "Mitglied hinzufügen"
 
+msgid "Add more"
+msgstr "Weitere hinzufügen"
+
 msgid "Add more…"
 msgstr "Weitere hinzufügen…"
 
@@ -2337,8 +2340,8 @@ msgstr "Prompt hinzufügen, z. B. in $sentry nach Abstürzen suchen"
 msgid "Add rate limits to the public API"
 msgstr "Füge der öffentlichen API Rate-Limits hinzu"
 
-msgid "Add repositories"
-msgstr "Repositorys hinzufügen"
+msgid "Add repositories on GitHub"
+msgstr "Repositorys auf GitHub hinzufügen"
 
 msgid "Add repository"
 msgstr "Repository hinzufügen"
@@ -5247,9 +5250,6 @@ msgstr "Cloud-Arbeitsbereiche erfordern einen kostenpflichtigen Plan."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Cloud-Workspaces brauchen den Team- oder Ultra-Plan. Upgraden Sie in Einstellungen, Abrechnung, um einen zu starten."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "Cloud-Arbeitsbereiche öffnen sich im primären Repository, und seine Paradev-Konfiguration führt die Einrichtung aus."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloud-Arbeitsbereiche führen jeden Agenten mit seinem eigenen Konto aus. Füge die Agenten hinzu, die du nutzt. Weitere kannst du später unter Einstellungen → Agenten hinzufügen."
 
@@ -6913,9 +6913,6 @@ msgstr "Erstellen"
 
 msgid "Create \"{newLabel}\""
 msgstr "„{newLabel}“ erstellen"
-
-msgid "Create a cloud environment"
-msgstr "Cloud-Umgebung erstellen"
 
 msgid "Create a Dev"
 msgstr "Dev erstellen"
@@ -13382,6 +13379,9 @@ msgstr "Neuer Chat"
 msgid "New Chat"
 msgstr "Neuer Chat"
 
+msgid "New cloud environment"
+msgstr "Neue Cloud-Umgebung"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Neue Kommentare auf dieser Seite werden an den Agenten gesendet, sobald du sie hinterlässt."
 
@@ -14454,6 +14454,9 @@ msgstr "Hier ist noch nichts."
 
 msgid "Nothing here."
 msgstr "Hier ist nichts."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Noch nichts installiert. Starte den Agent später oder schreib das Installationsskript."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Es läuft nichts. Archiviere ihn und erstelle einen neuen."
@@ -16169,6 +16172,9 @@ msgstr "Beliebige auswählen"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Wähle eins in der Paradev-App. Es wird in deinem Konto gespeichert."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Wähle Repositorys. Ein Agent installiert sie dann und bringt sie in der Cloud zum Laufen."
+
 msgid "Pick the best agent."
 msgstr "Wähle den besten Agenten."
 
@@ -16177,9 +16183,6 @@ msgstr "Wähle den neuen Projektordner auf {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Wähle den Worktree-Ordner des Projekts auf {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Wähle die Repositories, die sie auscheckt. Ein Agent in einem Cloud-Workspace findet heraus, was installiert werden muss, und bringt sie zum Laufen."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Wähle den Worktree-Ordner auf {hostName}."
@@ -18812,9 +18815,6 @@ msgstr "In Downloads gespeichert"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Gespeichert. Neue Arbeitsbereiche und der nächste Build verwenden sie; laufende Arbeitsbereiche übernehmen sie beim Neustart."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "Speichert die Repositorys jetzt. Es wird nichts installiert, bis du die Einrichtung startest."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Speichert diesen Workspace im aktuellen Zustand, mit allem, was darin installiert ist. Neue Workspaces aus {name} starten von diesem Checkpoint. Der Workspace hält während des Speicherns kurz an."
 
@@ -19273,9 +19273,6 @@ msgstr "Wähle ein Projekt, um Pull Requests zu sehen."
 msgid "Select a pull request to preview it here."
 msgstr "Wähle einen Pull Request, um ihn hier in der Vorschau zu sehen."
 
-msgid "Select a repository to continue"
-msgstr "Wähle ein Repository, um fortzufahren"
-
 msgid "Select a team"
 msgstr "Team auswählen"
 
@@ -19299,6 +19296,9 @@ msgstr "Wähle einen Editor aus der Liste"
 
 msgid "Select an organization"
 msgstr "Organisation auswählen"
+
+msgid "Select at least one repository"
+msgstr "Wähle mindestens ein Repository"
 
 msgid "Select base branch…"
 msgstr "Basis-Branch auswählen…"
@@ -19730,9 +19730,6 @@ msgstr "Setup-Skripte, sobald du t3.json konvertierst"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Die Einrichtung wurde angehalten. Den Grund siehst du in der Ausgabe unten."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "Die Einrichtung dauert etwa 20 Minuten. Du kannst zusehen, Fragen beantworten oder jederzeit übernehmen."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Mehrere GitHub-Konten sind verbunden. Wähle in der Web-App das Konto aus, das du trennen willst, oder aktualisiere die CLI."

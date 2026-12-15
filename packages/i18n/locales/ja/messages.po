@@ -2301,6 +2301,9 @@ msgstr "コメントを受け取るエージェントを追加"
 msgid "Add member"
 msgstr "メンバーを追加"
 
+msgid "Add more"
+msgstr "さらに追加"
+
 msgid "Add more…"
 msgstr "さらに追加…"
 
@@ -2337,8 +2340,8 @@ msgstr "プロンプトを追加 例: $sentryでクラッシュを探す"
 msgid "Add rate limits to the public API"
 msgstr "公開 API にレート制限を追加"
 
-msgid "Add repositories"
-msgstr "リポジトリを追加"
+msgid "Add repositories on GitHub"
+msgstr "GitHub でリポジトリを追加"
 
 msgid "Add repository"
 msgstr "リポジトリを追加"
@@ -5247,9 +5250,6 @@ msgstr "クラウドワークスペースには有料プランが必要です。
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "クラウドワークスペースには Team または Ultra プランが必要です。起動するには設定の請求からアップグレードしてください。"
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "クラウドワークスペースはメインのリポジトリで開き、その Paradev 設定がセットアップを実行します。"
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "クラウドワークスペースでは、各エージェントがそれぞれのアカウントで動作します。使用するエージェントを追加してください。後から 設定 → エージェント で追加することもできます。"
 
@@ -6913,9 +6913,6 @@ msgstr "作成"
 
 msgid "Create \"{newLabel}\""
 msgstr "「{newLabel}」を作成"
-
-msgid "Create a cloud environment"
-msgstr "クラウド環境を作成"
 
 msgid "Create a Dev"
 msgstr "Devを作成"
@@ -13382,6 +13379,9 @@ msgstr "新しいチャット"
 msgid "New Chat"
 msgstr "新規チャット"
 
+msgid "New cloud environment"
+msgstr "新しいクラウド環境"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "このページの新しいコメントは、残すたびにエージェントへ送られます。"
 
@@ -14454,6 +14454,9 @@ msgstr "まだ何もありません。"
 
 msgid "Nothing here."
 msgstr "何もありません。"
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "まだ何もインストールされていません。あとでエージェントを開始するか、インストールスクリプトを書いてください。"
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "何も実行されていません。アーカイブして新しく作成してください。"
@@ -16169,6 +16172,9 @@ msgstr "いくつでも選択"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Paradevアプリで選ぶだけ。アカウントに保存されます。"
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "リポジトリを選択してください。エージェントがクラウドでインストールして実行できる状態にします。"
+
 msgid "Pick the best agent."
 msgstr "最良のエージェントを選ぶ。"
 
@@ -16177,9 +16183,6 @@ msgstr "{hostName}の新しいプロジェクトフォルダを選択してく�
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "{hostName}のプロジェクトのワークツリーフォルダを選択してください。"
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "チェックアウトするリポジトリを選択します。クラウドワークスペースのエージェントが、インストールが必要なものを判断して動作させます。"
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName}のワークツリーフォルダを選択してください。"
@@ -18812,9 +18815,6 @@ msgstr "ダウンロードフォルダに保存しました"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "保存しました。新しいワークスペースと次回のビルドで使われます。実行中のワークスペースには再起動時に反映されます。"
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "リポジトリを今すぐ保存します。セットアップするまで何もインストールされません。"
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "このワークスペースを、インストール済みのものも含めて現在の状態で保存します。{name} から作成する新しいワークスペースはこのチェックポイントから始まります。保存中、ワークスペースは少しの間停止します。"
 
@@ -19273,9 +19273,6 @@ msgstr "プロジェクトを選択するとプルリクエストが表示され
 msgid "Select a pull request to preview it here."
 msgstr "プルリクエストを選択するとここでプレビューできます。"
 
-msgid "Select a repository to continue"
-msgstr "リポジトリを選択して続行"
-
 msgid "Select a team"
 msgstr "チームを選択"
 
@@ -19299,6 +19296,9 @@ msgstr "ドロップダウンからエディタを選択してください"
 
 msgid "Select an organization"
 msgstr "組織を選択"
+
+msgid "Select at least one repository"
+msgstr "リポジトリを 1 つ以上選択してください"
 
 msgid "Select base branch…"
 msgstr "ベースブランチを選択…"
@@ -19730,9 +19730,6 @@ msgstr "セットアップスクリプト（t3.json を変換した後）"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "設定が停止しました。理由は下の出力に表示されています。"
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "セットアップには約 20 分かかります。進行を見守ったり、質問に答えたり、いつでも引き継いだりできます。"
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "複数の GitHub アカウントが接続されています。Web アプリで接続を解除するアカウントを選ぶか、CLI を更新してください。"

@@ -54,7 +54,11 @@ export function RepositorySource({
 				}
 				type="button"
 			>
-				<Trans>Add repositories</Trans>
+				{isShort ? (
+					<Trans>Add repositories on GitHub</Trans>
+				) : (
+					<Trans>Add more</Trans>
+				)}
 				<HiOutlineArrowTopRightOnSquare className="size-3" />
 			</button>
 			<button

@@ -2301,6 +2301,9 @@ msgstr "Add listening agent"
 msgid "Add member"
 msgstr "Add member"
 
+msgid "Add more"
+msgstr "Add more"
+
 msgid "Add more…"
 msgstr "Add more…"
 
@@ -2337,8 +2340,8 @@ msgstr "Add prompt e.g. look for crashes in $sentry"
 msgid "Add rate limits to the public API"
 msgstr "Add rate limits to the public API"
 
-msgid "Add repositories"
-msgstr "Add repositories"
+msgid "Add repositories on GitHub"
+msgstr "Add repositories on GitHub"
 
 msgid "Add repository"
 msgstr "Add repository"
@@ -5247,9 +5250,6 @@ msgstr "Cloud workspaces need a paid plan."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 
@@ -6913,9 +6913,6 @@ msgstr "Create"
 
 msgid "Create \"{newLabel}\""
 msgstr "Create \"{newLabel}\""
-
-msgid "Create a cloud environment"
-msgstr "Create a cloud environment"
 
 msgid "Create a Dev"
 msgstr "Create a Dev"
@@ -13382,6 +13379,9 @@ msgstr "New chat"
 msgid "New Chat"
 msgstr "New Chat"
 
+msgid "New cloud environment"
+msgstr "New cloud environment"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "New comments on this page are sent to the agent as you leave them."
 
@@ -14454,6 +14454,9 @@ msgstr "Nothing here yet."
 
 msgid "Nothing here."
 msgstr "Nothing here."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Nothing installed yet. Start the agent later or write the install script."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Nothing is running. Archive it and create a new one."
@@ -16169,6 +16172,9 @@ msgstr "Pick any"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Pick one in the Paradev app. It's saved to your account."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Pick repositories. An agent then gets them installed and running in the cloud."
+
 msgid "Pick the best agent."
 msgstr "Pick the best agent."
 
@@ -16177,9 +16183,6 @@ msgstr "Pick the new project folder on {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Pick the project worktree folder on {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Pick the worktree folder on {hostName}."
@@ -18812,9 +18815,6 @@ msgstr "Saved to Downloads"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "Saves the repositories now. Nothing is installed until you set it up."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 
@@ -19273,9 +19273,6 @@ msgstr "Select a project to see pull requests."
 msgid "Select a pull request to preview it here."
 msgstr "Select a pull request to preview it here."
 
-msgid "Select a repository to continue"
-msgstr "Select a repository to continue"
-
 msgid "Select a team"
 msgstr "Select a team"
 
@@ -19299,6 +19296,9 @@ msgstr "Select an editor from the dropdown"
 
 msgid "Select an organization"
 msgstr "Select an organization"
+
+msgid "Select at least one repository"
+msgstr "Select at least one repository"
 
 msgid "Select base branch…"
 msgstr "Select base branch…"
@@ -19730,9 +19730,6 @@ msgstr "Setup scripts, once you convert t3.json"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Setup stopped. The reason is in the output below."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."

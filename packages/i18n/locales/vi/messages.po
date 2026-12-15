@@ -2301,6 +2301,9 @@ msgstr "Thêm tác nhân lắng nghe"
 msgid "Add member"
 msgstr "Thêm thành viên"
 
+msgid "Add more"
+msgstr "Thêm nữa"
+
 msgid "Add more…"
 msgstr "Thêm nữa…"
 
@@ -2337,8 +2340,8 @@ msgstr "Thêm prompt, ví dụ: tìm crash trong $sentry"
 msgid "Add rate limits to the public API"
 msgstr "Thêm giới hạn tốc độ cho API công khai"
 
-msgid "Add repositories"
-msgstr "Thêm repository"
+msgid "Add repositories on GitHub"
+msgstr "Thêm repository trên GitHub"
 
 msgid "Add repository"
 msgstr "Thêm repository"
@@ -5247,9 +5250,6 @@ msgstr "Workspace đám mây cần gói trả phí."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Không gian làm việc trên đám mây cần gói Team hoặc Ultra. Nâng cấp trong Cài đặt, Thanh toán để khởi động."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "Workspace đám mây mở trên repository chính, và cấu hình Paradev của nó chạy thiết lập."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Không gian làm việc đám mây chạy mỗi agent bằng tài khoản riêng của nó. Hãy thêm các agent bạn dùng. Bạn có thể thêm sau trong Cài đặt → Agent."
 
@@ -6913,9 +6913,6 @@ msgstr "Tạo"
 
 msgid "Create \"{newLabel}\""
 msgstr "Tạo \"{newLabel}\""
-
-msgid "Create a cloud environment"
-msgstr "Tạo environment đám mây"
 
 msgid "Create a Dev"
 msgstr "Tạo Dev"
@@ -13382,6 +13379,9 @@ msgstr "Cuộc trò chuyện mới"
 msgid "New Chat"
 msgstr "Chat mới"
 
+msgid "New cloud environment"
+msgstr "Environment cloud mới"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Bình luận mới trên trang này được gửi đến agent ngay khi bạn viết."
 
@@ -14454,6 +14454,9 @@ msgstr "Chưa có gì ở đây."
 
 msgid "Nothing here."
 msgstr "Không có gì ở đây."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Chưa cài đặt gì. Hãy bắt đầu agent sau hoặc viết script cài đặt."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Không có gì đang chạy. Hãy lưu trữ nó và tạo cái mới."
@@ -16169,6 +16172,9 @@ msgstr "Chọn bao nhiêu tùy ý"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Chọn một plugin trong ứng dụng Paradev. Plugin được lưu vào tài khoản của bạn."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Chọn repository. Sau đó agent sẽ cài đặt và chạy chúng trên cloud."
+
 msgid "Pick the best agent."
 msgstr "Chọn agent tốt nhất."
 
@@ -16177,9 +16183,6 @@ msgstr "Chọn thư mục dự án mới trên {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Chọn thư mục worktree của dự án trên {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Chọn các repository cần checkout. Một agent trong workspace trên cloud sẽ tìm ra những gì cần cài và giúp mọi thứ chạy được."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Chọn thư mục worktree trên {hostName}."
@@ -18812,9 +18815,6 @@ msgstr "Đã lưu vào Downloads"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Đã lưu. Workspace mới và lần build tiếp theo sẽ dùng nó; workspace đang chạy sẽ áp dụng khi khởi động lại."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "Lưu các repository ngay. Không có gì được cài đặt cho đến khi bạn thiết lập."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Lưu workspace này ở trạng thái hiện tại, cùng mọi thứ đã cài trong đó. Các workspace mới từ {name} sẽ bắt đầu từ checkpoint này. Workspace sẽ dừng một lúc trong khi lưu."
 
@@ -19273,9 +19273,6 @@ msgstr "Chọn một dự án để xem pull request."
 msgid "Select a pull request to preview it here."
 msgstr "Chọn một pull request để xem trước ở đây."
 
-msgid "Select a repository to continue"
-msgstr "Chọn một repository để tiếp tục"
-
 msgid "Select a team"
 msgstr "Chọn một nhóm"
 
@@ -19299,6 +19296,9 @@ msgstr "Chọn một editor từ danh sách thả xuống"
 
 msgid "Select an organization"
 msgstr "Chọn một tổ chức"
+
+msgid "Select at least one repository"
+msgstr "Chọn ít nhất một repository"
 
 msgid "Select base branch…"
 msgstr "Chọn nhánh gốc…"
@@ -19730,9 +19730,6 @@ msgstr "Script thiết lập, sau khi bạn chuyển đổi t3.json"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Quá trình thiết lập đã dừng. Lý do có trong output bên dưới."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "Thiết lập mất khoảng 20 phút. Bạn có thể theo dõi, trả lời câu hỏi của nó hoặc tiếp quản bất cứ lúc nào."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Có nhiều tài khoản GitHub đang được kết nối. Hãy chọn tài khoản cần ngắt kết nối trong ứng dụng web hoặc cập nhật CLI."

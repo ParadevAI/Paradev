@@ -78,6 +78,8 @@ export function PickRepositoriesStep({
 		selectedIds.includes(repository.id),
 	);
 	const hasSeveral = selected.length > 1;
+	const isShortList =
+		repositories.data !== undefined && repositories.data.length <= 1;
 	const toggle = (id: string) =>
 		setSelectedIds((ids) =>
 			ids.includes(id) ? ids.filter((other) => other !== id) : [...ids, id],
@@ -89,19 +91,19 @@ export function PickRepositoriesStep({
 		reachedLimit !== null
 			? t({ message: "Plan limit reached" })
 			: selected.length === 0
-				? t({ message: "Select a repository to continue" })
+				? t({ message: "Select at least one repository" })
 				: null;
 
 	return (
 		<>
 			<DialogHeader className="px-5 pt-5 pb-4 text-left">
 				<DialogTitle className="text-base leading-tight">
-					<Trans>Create a cloud environment</Trans>
+					<Trans>New cloud environment</Trans>
 				</DialogTitle>
 				<DialogDescription className="text-sm leading-snug">
 					<Trans>
-						Pick the repositories it checks out. An agent in a cloud workspace
-						works out what to install and gets it running.
+						Pick repositories. An agent then gets them installed and running in
+						the cloud.
 					</Trans>
 				</DialogDescription>
 			</DialogHeader>
@@ -119,7 +121,7 @@ export function PickRepositoriesStep({
 						<CommandInput
 							placeholder={t({ message: "Search repositories..." })}
 						/>
-						<CommandList className="h-48">
+						<CommandList className={isShortList ? "h-24" : "h-44"}>
 							<CommandEmpty className="px-3 py-6 text-center text-xs text-muted-foreground">
 								{repositories.isLoading ? (
 									<Trans>Loading repositories...</Trans>
@@ -151,14 +153,6 @@ export function PickRepositoriesStep({
 						</CommandList>
 					</Command>
 				</div>
-				{hasSeveral && (
-					<p className="text-xs leading-snug text-muted-foreground">
-						<Trans>
-							Cloud workspaces open on the primary repository, and its Paradev
-							config runs setup.
-						</Trans>
-					</p>
-				)}
 			</div>
 			{reachedLimit !== null && (
 				<div className="flex items-center gap-3 border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
@@ -183,12 +177,6 @@ export function PickRepositoriesStep({
 					)}
 				</div>
 			)}
-			<p className="px-5 pb-4 text-xs leading-snug text-muted-foreground">
-				<Trans>
-					Setup takes about 20 minutes. Watch it, answer its questions, or take
-					over at any time.
-				</Trans>
-			</p>
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex flex-1 items-center gap-1.5 text-xs text-muted-foreground">
 					{blockedReason ? (

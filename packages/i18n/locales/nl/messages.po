@@ -2301,6 +2301,9 @@ msgstr "Luisterende agent toevoegen"
 msgid "Add member"
 msgstr "Lid toevoegen"
 
+msgid "Add more"
+msgstr "Meer toevoegen"
+
 msgid "Add more…"
 msgstr "Meer toevoegen…"
 
@@ -2337,8 +2340,8 @@ msgstr "Voeg een prompt toe, bijv. zoek naar crashes in $sentry"
 msgid "Add rate limits to the public API"
 msgstr "Voeg rate limits toe aan de publieke API"
 
-msgid "Add repositories"
-msgstr "Repository's toevoegen"
+msgid "Add repositories on GitHub"
+msgstr "Repository's toevoegen op GitHub"
 
 msgid "Add repository"
 msgstr "Repository toevoegen"
@@ -5247,9 +5250,6 @@ msgstr "Cloudwerkruimten vereisen een betaald abonnement."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Cloudwerkruimtes vereisen het Team- of Ultra-abonnement. Upgrade in Instellingen, Facturering om er een te starten."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "Cloudwerkruimtes openen op de primaire repository, en de Paradev-configuratie ervan voert de setup uit."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudwerkruimtes draaien elke agent op een eigen account. Voeg de agents toe die je gebruikt. Je kunt er later meer toevoegen in Instellingen → Agents."
 
@@ -6913,9 +6913,6 @@ msgstr "Aanmaken"
 
 msgid "Create \"{newLabel}\""
 msgstr "\"{newLabel}\" maken"
-
-msgid "Create a cloud environment"
-msgstr "Een cloudomgeving maken"
 
 msgid "Create a Dev"
 msgstr "Een Dev maken"
@@ -13382,6 +13379,9 @@ msgstr "Nieuwe chat"
 msgid "New Chat"
 msgstr "Nieuwe chat"
 
+msgid "New cloud environment"
+msgstr "Nieuwe cloudomgeving"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Nieuwe opmerkingen op deze pagina worden naar de agent gestuurd zodra je ze plaatst."
 
@@ -14454,6 +14454,9 @@ msgstr "Hier is nog niets."
 
 msgid "Nothing here."
 msgstr "Hier is niets."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Nog niets geïnstalleerd. Start de agent later of schrijf het installatiescript."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Er draait niets. Archiveer deze en maak een nieuwe aan."
@@ -16169,6 +16172,9 @@ msgstr "Kies er zoveel als je wilt"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Kies er een in de Paradev-app. Hij wordt in je account opgeslagen."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Kies repository's. Een agent installeert ze daarna en laat ze draaien in de cloud."
+
 msgid "Pick the best agent."
 msgstr "Kies de beste agent."
 
@@ -16177,9 +16183,6 @@ msgstr "Kies de nieuwe projectmap op {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Kies de worktree-map van het project op {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Kies de repositories die worden uitgecheckt. Een agent in een cloudworkspace zoekt uit wat er geïnstalleerd moet worden en zorgt dat het draait."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Kies de worktree-map op {hostName}."
@@ -18812,9 +18815,6 @@ msgstr "Opgeslagen in Downloads"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Opgeslagen. Nieuwe werkruimtes en de volgende build gebruiken het; actieve werkruimtes nemen het over bij een herstart."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "Slaat de repository's nu op. Er wordt niets geïnstalleerd totdat je de setup uitvoert."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Slaat deze workspace op zoals hij nu is, met alles wat erin is geïnstalleerd. Nieuwe workspaces uit {name} starten vanaf dit checkpoint. De workspace stopt even tijdens het opslaan."
 
@@ -19273,9 +19273,6 @@ msgstr "Kies een project om pull requests te zien."
 msgid "Select a pull request to preview it here."
 msgstr "Kies een pull request om hem hier te bekijken."
 
-msgid "Select a repository to continue"
-msgstr "Selecteer een repository om door te gaan"
-
 msgid "Select a team"
 msgstr "Kies een team"
 
@@ -19299,6 +19296,9 @@ msgstr "Kies een editor in het dropdownmenu"
 
 msgid "Select an organization"
 msgstr "Kies een organisatie"
+
+msgid "Select at least one repository"
+msgstr "Selecteer minstens één repository"
 
 msgid "Select base branch…"
 msgstr "Kies basisbranch…"
@@ -19730,9 +19730,6 @@ msgstr "Setupscripts, zodra je t3.json omzet"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Instellen is gestopt. De reden staat in de uitvoer hieronder."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "De setup duurt ongeveer 20 minuten. Kijk mee, beantwoord vragen of neem het op elk moment over."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Er zijn meerdere GitHub-accounts gekoppeld. Kies in de web-app welk account je wilt ontkoppelen, of werk de CLI bij."

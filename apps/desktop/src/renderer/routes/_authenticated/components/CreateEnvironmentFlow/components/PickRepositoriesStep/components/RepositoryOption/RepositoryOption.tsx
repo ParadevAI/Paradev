@@ -3,6 +3,7 @@ import { Badge } from "@superset/ui/badge";
 import { CommandItem } from "@superset/ui/command";
 import { cn } from "@superset/ui/utils";
 import { HiCheck } from "react-icons/hi2";
+import { LuStar } from "react-icons/lu";
 
 interface RepositoryOptionProps {
 	fullName: string;
@@ -39,7 +40,8 @@ export function RepositoryOption({
 			</span>
 			<span className="min-w-0 flex-1 truncate">{fullName}</span>
 			{mark === "primary" && (
-				<Badge className="text-[10px]" variant="secondary">
+				<Badge className="gap-1 text-[10px]" variant="secondary">
+					<LuStar className="size-3" />
 					<Trans>Primary</Trans>
 				</Badge>
 			)}

@@ -2301,6 +2301,9 @@ msgstr "Přidat naslouchajícího agenta"
 msgid "Add member"
 msgstr "Přidat člena"
 
+msgid "Add more"
+msgstr "Přidat další"
+
 msgid "Add more…"
 msgstr "Přidat další…"
 
@@ -2337,8 +2340,8 @@ msgstr "Přidejte prompt, např. hledej pády v $sentry"
 msgid "Add rate limits to the public API"
 msgstr "Přidej omezení počtu požadavků do veřejného API"
 
-msgid "Add repositories"
-msgstr "Přidat repozitáře"
+msgid "Add repositories on GitHub"
+msgstr "Přidat repozitáře na GitHubu"
 
 msgid "Add repository"
 msgstr "Přidat repozitář"
@@ -5247,9 +5250,6 @@ msgstr "Cloudové pracovní prostory vyžadují placený plán."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Cloudové pracovní prostory vyžadují plán Team nebo Ultra. Přejděte na vyšší plán v Nastavení, Fakturace, abyste ho mohli spustit."
 
-msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
-msgstr "Cloudové pracovní prostory se otevírají v hlavním repozitáři a jeho konfigurace Paradev spouští nastavení."
-
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Cloudové pracovní prostory spouštějí každého agenta pod jeho vlastním účtem. Přidejte agenty, které používáte. Další můžete přidat později v Nastavení → Agenti."
 
@@ -6913,9 +6913,6 @@ msgstr "Vytvořit"
 
 msgid "Create \"{newLabel}\""
 msgstr "Vytvořit „{newLabel}“"
-
-msgid "Create a cloud environment"
-msgstr "Vytvořit cloudové prostředí"
 
 msgid "Create a Dev"
 msgstr "Vytvořit Deva"
@@ -13382,6 +13379,9 @@ msgstr "Nový chat"
 msgid "New Chat"
 msgstr "Nový chat"
 
+msgid "New cloud environment"
+msgstr "Nové cloudové prostředí"
+
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "Nové komentáře na této stránce se agentovi odesílají hned, jak je napíšete."
 
@@ -14454,6 +14454,9 @@ msgstr "Zatím tu nic není."
 
 msgid "Nothing here."
 msgstr "Nic tu není."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "Zatím nic není nainstalované. Spusťte agenta později nebo napište instalační skript."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "Nic neběží. Archivujte ho a vytvořte nový."
@@ -16169,6 +16172,9 @@ msgstr "Vyberte libovolné"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Vyberte si jeden v aplikaci Paradev. Uloží se k vašemu účtu."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "Vyberte repozitáře. Agent je pak v cloudu nainstaluje a spustí."
+
 msgid "Pick the best agent."
 msgstr "Vyberte nejlepšího agenta."
 
@@ -16177,9 +16183,6 @@ msgstr "Vyberte novou složku projektu na {hostName}."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "Vyberte složku pro worktree projektu na {hostName}."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "Vyberte repozitáře, které si stáhne. Agent v cloudovém pracovním prostoru zjistí, co nainstalovat, a zprovozní ho."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "Vyberte složku pro worktree na {hostName}."
@@ -18812,9 +18815,6 @@ msgstr "Uloženo do Stažených souborů"
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Uloženo. Nové pracovní prostory a příští sestavení ji použijí; běžící pracovní prostory ji převezmou po restartu."
 
-msgid "Saves the repositories now. Nothing is installed until you set it up."
-msgstr "Uloží repozitáře hned. Nic se nenainstaluje, dokud nespustíte nastavení."
-
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Uloží tento pracovní prostor tak, jak je teď, se vším, co je v něm nainstalované. Nové pracovní prostory z {name} začnou z tohoto checkpointu. Pracovní prostor se během ukládání na chvíli zastaví."
 
@@ -19273,9 +19273,6 @@ msgstr "Vyberte projekt a uvidíte pull requesty."
 msgid "Select a pull request to preview it here."
 msgstr "Vyberte pull request a zobrazí se tady jeho náhled."
 
-msgid "Select a repository to continue"
-msgstr "Pokračujte výběrem repozitáře"
-
 msgid "Select a team"
 msgstr "Vyberte tým"
 
@@ -19299,6 +19296,9 @@ msgstr "Vyberte editor z nabídky"
 
 msgid "Select an organization"
 msgstr "Vyberte organizaci"
+
+msgid "Select at least one repository"
+msgstr "Vyberte alespoň jeden repozitář"
 
 msgid "Select base branch…"
 msgstr "Vyberte základní větev…"
@@ -19730,9 +19730,6 @@ msgstr "Instalační skripty, jakmile převedete t3.json"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Nastavení se zastavilo. Důvod je ve výstupu níže."
-
-msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
-msgstr "Nastavení trvá asi 20 minut. Můžete ho sledovat, odpovídat na otázky nebo kdykoli převzít práci."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Je připojeno více účtů GitHub. Ve webové aplikaci vyberte účet, který chcete odpojit, nebo aktualizujte CLI."

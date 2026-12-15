@@ -54,8 +54,8 @@ export function CreateActions({
 							<Trans>Save without setup</Trans>
 							<span className="text-xs text-muted-foreground">
 								<Trans>
-									Saves the repositories now. Nothing is installed until you set
-									it up.
+									Nothing installed yet. Start the agent later or write the
+									install script.
 								</Trans>
 							</span>
 						</span>

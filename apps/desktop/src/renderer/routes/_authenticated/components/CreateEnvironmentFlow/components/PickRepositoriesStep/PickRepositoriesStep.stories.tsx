@@ -64,7 +64,7 @@ type Story = StoryObj<typeof meta>;
 export const NothingSelected: Story = {
 	play: async () => {
 		await expect(
-			await dialog().findByText("Select a repository to continue"),
+			await dialog().findByText("Select at least one repository"),
 		).toBeVisible();
 		await expect(
 			dialog().getByRole("button", { name: "Set up with agent" }),
