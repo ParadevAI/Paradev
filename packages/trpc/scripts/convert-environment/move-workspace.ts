@@ -2,7 +2,7 @@
  * Moves an asleep saved-box workspace onto a workspace drive, from a fork of the box's last
  * snapshot: the box is never resumed and is kept, tagged, as the rollback. Run by hand only:
  * --project <Vercel project id> --database <Neon endpoint id> --workspace ID [--plan | --apply]
- * [--results FILE] [--min-asleep 10m] [--move-limit 3h], or --workspace ID --revert [--apply] [--discard-drive-writes]
+ * [--results FILE] [--min-asleep 10m] [--move-limit 3h] [--hold 6h], or --workspace ID --revert [--apply] [--discard-drive-writes]
  */
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -51,7 +51,12 @@ import { LONGEST_RUN_MS, newRunId, runPrefix, SWEEP_AGE_MS } from "./names";
 import { retryDatabaseConnects } from "./network";
 import { loadEnvironment } from "./record";
 import { type Cleaned, cleanedLine, exitCode, Run } from "./scratch";
-import { switchBack, switchToDrive } from "./switch-row";
+import {
+	holdWakes,
+	releaseWakes,
+	switchBack,
+	switchToDrive,
+} from "./switch-row";
 import {
 	asleepMs,
 	changedSince,
@@ -73,6 +78,7 @@ const { values: flags } = parseArgs({
 		results: { type: "string" },
 		"min-asleep": { type: "string" },
 		"move-limit": { type: "string" },
+		hold: { type: "string" },
 	},
 	strict: true,
 });
@@ -87,6 +93,19 @@ if (
 	throw new Error(
 		`--move-limit ${flags["move-limit"]}: the run would outlive the scratch sweep age`,
 	);
+/** How long a held row may stay awake before the run gives up and ends the hold. */
+const HOLD_WAIT_MS = 45 * 60 * 1000;
+const holdMs = flags.hold ? parseDuration("--hold", flags.hold) : 0;
+if (
+	holdMs &&
+	(!flags.apply ||
+		holdMs < HOLD_WAIT_MS + LONGEST_RUN_MS - MOVE_LIMIT_MS + moveLimitMs)
+)
+	throw new Error(
+		`--hold ${flags.hold}: needs --apply, and must outlast the wait and the whole run`,
+	);
+let releaseHold = async () => {};
+const SIGNALS = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
 const log = (line: string) => console.log(line);
 const cache = flags.results
 	? new ManifestCache(join(dirname(flags.results), "base-manifests"), log)
@@ -190,9 +209,44 @@ async function describe(id: string) {
 	};
 }
 
-async function move(id: string): Promise<number> {
-	const { row, region, primaryRepository, digest, action, seen } =
-		await describe(id);
+type Described = Awaited<ReturnType<typeof describe>>;
+
+/** Awake, or asleep for less than --min-asleep: a held row gets there by the idle stop alone. */
+const stillWaking = ({ row, action }: Described) =>
+	row.status === "awake" || action.reason.startsWith("asleep for less");
+
+/** --hold: refuses the row's wakes, waits for the idle stop, moves once, and always ends the hold. */
+async function moveHeld(id: string): Promise<number> {
+	if (!holdMs) return move(id, await describe(id));
+	const until = new Date(Date.now() + holdMs);
+	if (!(await holdWakes(id, until))) {
+		const refusal = "REFUSE (another hold is on, or the row is on a drive)";
+		log(`  result    ${refusal}`);
+		record({ id, result: refusal });
+		return 2;
+	}
+	log(`hold      wakes refused until ${until.toISOString()}`);
+	releaseHold = () =>
+		releaseWakes(id, until).then(() => log("hold      released"));
+	const stopWaiting = () => void releaseHold().finally(() => process.exit(130));
+	for (const signal of SIGNALS) process.on(signal, stopWaiting);
+	try {
+		const deadline = Date.now() + HOLD_WAIT_MS;
+		let described = await describe(id);
+		while (stillWaking(described) && Date.now() < deadline) {
+			await Bun.sleep(60_000);
+			described = await describe(id);
+		}
+		for (const signal of SIGNALS) process.off(signal, stopWaiting);
+		return await move(id, described);
+	} finally {
+		for (const signal of SIGNALS) process.off(signal, stopWaiting);
+		await releaseHold();
+	}
+}
+
+async function move(id: string, described: Described): Promise<number> {
+	const { row, region, primaryRepository, digest, action, seen } = described;
 	const line: Record<string, unknown> = { id };
 	const done = (result: string, cleaned?: Cleaned) =>
 		record({
@@ -227,10 +281,11 @@ async function move(id: string): Promise<number> {
 		});
 		return cleaning;
 	};
-	for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+	for (const signal of SIGNALS) {
 		process.on(signal, () => {
 			log(`  ${signal.padEnd(9)} cleaning up`);
-			void finish().then((cleaned) => {
+			void finish().then(async (cleaned) => {
+				await releaseHold();
 				log(`  result    ${verdict} (stopped by ${signal})`);
 				done(`${verdict} (stopped by ${signal})`, cleaned);
 				process.exit(cleaned.left.length ? 3 : 130);
@@ -497,4 +552,4 @@ if (done) {
 	log(`${id.slice(0, 8)}  already in ${flags.results}: ${done}`);
 	process.exit(done.startsWith("REFUSE") ? 2 : 0);
 }
-process.exit(await move(id).catch((error) => failed(id, error)));
+process.exit(await moveHeld(id).catch((error) => failed(id, error)));

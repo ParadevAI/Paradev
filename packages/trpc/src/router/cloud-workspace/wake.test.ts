@@ -15,6 +15,7 @@ import * as sandboxSleep from "./sandbox-sleep";
 import {
 	markSandboxUnavailable,
 	restartCloudWorkspace,
+	WakeHeldError,
 	wakeAfterStop,
 	wakeCloudWorkspace,
 	wakeFailureFields,
@@ -110,6 +111,41 @@ describe("a keepalive wake of a serving box", () => {
 	test("writes no control record", async () => {
 		await wakeCloudWorkspace(ROW, ACCESS);
 		expect(logged).toEqual([]);
+	});
+});
+
+describe("a held wake", () => {
+	let resumes = 0;
+	stub(sandbox, {
+		buildSandboxClaim: async () => ({
+			claim: {},
+			agentCredentialDigest: "digest",
+		}),
+		wakeSandbox: async () => {
+			resumes += 1;
+			return { hostTarget: "https://box.test", answer: { stamps: [] } };
+		},
+	});
+	stub(sandboxExpiry, { recordSandboxAwake: async () => true });
+
+	test("is refused until the hold ends, without asking the provider", async () => {
+		const until = new Date(Date.now() + 60_000);
+		const refused = await wakeCloudWorkspace(
+			{ ...ROW, wakeHeldUntil: until },
+			{ caller: "automation.dispatch" },
+		).catch((error) => error);
+		expect(refused).toBeInstanceOf(WakeHeldError);
+		expect(refused.code).toBe("PRECONDITION_FAILED");
+		expect(refused.until).toBe(until);
+		expect(resumes).toBe(0);
+	});
+
+	test("wakes once the hold has passed", async () => {
+		await wakeCloudWorkspace(
+			{ ...ROW, wakeHeldUntil: new Date(Date.now() - 1) },
+			ACCESS,
+		);
+		expect(resumes).toBe(1);
 	});
 });
 

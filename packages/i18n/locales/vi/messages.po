@@ -22658,6 +22658,9 @@ msgstr "Workspace này không có dự án để tạo nhánh"
 msgid "This workspace has no usage in this period."
 msgstr "Workspace này không có mức sử dụng trong kỳ này."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Không gian làm việc này đang được nâng cấp. Hãy thử lại lúc {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Workspace này không nằm trên máy chủ mà ứng dụng có thể truy cập."
 

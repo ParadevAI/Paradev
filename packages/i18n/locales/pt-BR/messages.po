@@ -22658,6 +22658,9 @@ msgstr "Este workspace não tem projeto do qual ramificar"
 msgid "This workspace has no usage in this period."
 msgstr "Esta área de trabalho não teve uso neste período."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Este workspace está sendo atualizado. Tente novamente às {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Este workspace não está em um host que este app consiga acessar."
 

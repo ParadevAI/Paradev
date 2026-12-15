@@ -22658,6 +22658,9 @@ msgstr "Ruang kerja ini tidak memiliki proyek untuk dicabangkan"
 msgid "This workspace has no usage in this period."
 msgstr "Workspace ini tidak memiliki penggunaan pada periode ini."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Workspace ini sedang ditingkatkan. Coba lagi pukul {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Workspace ini tidak berada di host yang dapat dijangkau aplikasi ini."
 

@@ -22658,6 +22658,9 @@ msgstr "このワークスペースには分岐元のプロジェクトがあり
 msgid "This workspace has no usage in this period."
 msgstr "このワークスペースはこの期間に使用されていません。"
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "このワークスペースはアップグレード中です。{time} に再度お試しください。"
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "このワークスペースは、このアプリから接続できるホストにありません。"
 

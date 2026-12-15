@@ -4,6 +4,9 @@ import { CLOUD_HOST_ID } from "@superset/shared/host-routing";
 import type { SQL } from "drizzle-orm";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { stub } from "../../../test/stub";
+import * as realtime from "../../lib/realtime";
+import { WakeHeldError } from "../cloud-workspace/wake";
+import * as cloudDispatch from "./cloudDispatch";
 import { type DispatchableAutomation, dispatchAutomation } from "./dispatch";
 
 const AUTOMATION = {
@@ -92,5 +95,46 @@ describe("a retry of a run whose cloud workspace was not ready", () => {
 			"cloud_not_ready",
 			"dispatch, no agent sent:%",
 		]);
+	});
+});
+
+describe("a cloud run whose workspace's wakes are held", () => {
+	let settled: unknown;
+	stub(db, {
+		insert: () => ({
+			values: () => ({
+				onConflictDoNothing: () => ({
+					returning: async () => [{ id: "run_1" }],
+				}),
+			}),
+		}),
+		update: () => ({
+			set: (set: unknown) => ({
+				where: async () => {
+					settled = set;
+				},
+			}),
+		}),
+	});
+	stub(realtime, { nudge: () => {} });
+	stub(cloudDispatch, {
+		runInCloud: async () => {
+			throw new WakeHeldError(new Date(Date.now() + 60_000));
+		},
+	});
+
+	test("is recorded as missed, not failed, and is not retried", async () => {
+		const outcome = await dispatchAutomation({
+			automation: AUTOMATION,
+			relayUrl: "https://relay.test",
+			scheduledFor: new Date(),
+		});
+
+		expect(outcome).toMatchObject({
+			status: "skipped_offline",
+			runId: "run_1",
+		});
+		expect(outcome).not.toHaveProperty("retryable");
+		expect(settled).toMatchObject({ status: "skipped_offline" });
 	});
 });

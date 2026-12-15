@@ -22658,6 +22658,9 @@ msgstr "This workspace has no project to branch from"
 msgid "This workspace has no usage in this period."
 msgstr "This workspace has no usage in this period."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "This workspace is being upgraded. Try again at {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "This workspace isn't on a host this app can reach."
 

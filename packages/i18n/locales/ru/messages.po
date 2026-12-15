@@ -22658,6 +22658,9 @@ msgstr "В этом рабочем пространстве нет проект�
 msgid "This workspace has no usage in this period."
 msgstr "У этой рабочей области нет использования за этот период."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Это рабочее пространство обновляется. Повторите попытку в {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Это рабочее пространство находится на хосте, недоступном для приложения."
 

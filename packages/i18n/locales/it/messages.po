@@ -22658,6 +22658,9 @@ msgstr "Questo workspace non ha un progetto da cui diramare"
 msgid "This workspace has no usage in this period."
 msgstr "Questo workspace non ha utilizzo in questo periodo."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Questo workspace è in fase di aggiornamento. Riprova alle {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Questo workspace non si trova su un host raggiungibile da questa app."
 

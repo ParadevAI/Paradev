@@ -22658,6 +22658,9 @@ msgstr "Dieser Workspace hat kein Projekt, von dem aus verzweigt werden kann"
 msgid "This workspace has no usage in this period."
 msgstr "Dieser Arbeitsbereich hat in diesem Zeitraum keine Nutzung."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Dieser Workspace wird gerade aktualisiert. Versuche es um {time} erneut."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Dieser Workspace liegt auf keinem Host, den diese App erreichen kann."
 

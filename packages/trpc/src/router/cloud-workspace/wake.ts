@@ -6,6 +6,7 @@ import {
 	CLOUD_WORKSPACE_BOOTED_ATTRIBUTE,
 	CLOUD_WORKSPACE_WAKE_TRANSACTION,
 } from "@superset/shared/constants";
+import { TRPCError } from "@trpc/server";
 import { waitUntil } from "@vercel/functions";
 import { and, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import {
@@ -71,6 +72,28 @@ export type WakeCaller =
 	| "automation.dispatch"
 	| "chatMove.workspaceHost";
 
+export const CLOUD_WORKSPACE_WAKE_HELD_KEY =
+	"serverError.cloudWorkspace.wakeHeld";
+
+/** A move holds the row's wakes so its box goes idle and stays asleep; the hold ends by itself. */
+export class WakeHeldError extends TRPCError {
+	constructor(readonly until: Date) {
+		super({
+			code: "PRECONDITION_FAILED",
+			message: `This workspace is being upgraded. Try again after ${until.toISOString().slice(11, 16)} UTC.`,
+			cause: {
+				i18nKey: CLOUD_WORKSPACE_WAKE_HELD_KEY,
+				i18nParams: { until: until.toISOString() },
+			},
+		});
+	}
+}
+
+function refuseHeldWake(row: Pick<CloudWorkspaceRow, "wakeHeldUntil">): void {
+	const until = row.wakeHeldUntil;
+	if (until && until.getTime() > Date.now()) throw new WakeHeldError(until);
+}
+
 /** Resumes or extends the sandbox and records its current address. */
 export async function wakeCloudWorkspace(
 	row: CloudWorkspaceRow,
@@ -85,6 +108,7 @@ export async function wakeCloudWorkspace(
 	row: CloudWorkspaceRow,
 	options: { caller: WakeCaller; adoptSignIns?: boolean },
 ): Promise<WokenCloudWorkspace | null> {
+	refuseHeldWake(row);
 	try {
 		return await Sentry.startSpan(
 			{
@@ -481,6 +505,7 @@ export async function restartCloudWorkspace(
 	row: CloudWorkspaceRow,
 	caller: WakeCaller,
 ): Promise<WokenCloudWorkspace> {
+	refuseHeldWake(row);
 	const box = await describeSandbox(row.providerSandboxId).catch((error) =>
 		error instanceof SandboxUnavailableError ? null : Promise.reject(error),
 	);

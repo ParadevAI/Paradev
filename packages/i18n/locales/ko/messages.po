@@ -22658,6 +22658,9 @@ msgstr "이 워크스페이스에는 분기할 프로젝트가 없습니다"
 msgid "This workspace has no usage in this period."
 msgstr "이 워크스페이스는 이번 기간에 사용량이 없습니다."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "이 워크스페이스는 업그레이드 중입니다. {time}에 다시 시도하세요."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "이 워크스페이스는 이 앱이 연결할 수 있는 호스트에 없습니다."
 

@@ -1,5 +1,5 @@
 import { msg } from "@lingui/core/macro";
-import { formatNumber } from "./format";
+import { formatDateTime, formatNumber } from "./format";
 import { i18n } from "./index";
 
 // Catalog entries for user-facing server errors. Each entry pairs a stable
@@ -649,6 +649,16 @@ export const serverErrorMessages: Record<
 				message: "Project not found in this organization",
 			}),
 		),
+	"serverError.cloudWorkspace.wakeHeld": (params) => {
+		const time = formatDateTime(new Date(String(params?.until)), {
+			timeStyle: "short",
+		});
+		return i18n._(
+			msg({
+				message: `This workspace is being upgraded. Try again at ${time}.`,
+			}),
+		);
+	},
 	"serverError.common.accountIsPendingDeletion": () =>
 		i18n._(
 			msg({

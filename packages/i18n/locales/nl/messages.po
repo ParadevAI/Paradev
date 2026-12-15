@@ -22658,6 +22658,9 @@ msgstr "Deze workspace heeft geen project om vanaf af te splitsen"
 msgid "This workspace has no usage in this period."
 msgstr "Deze werkruimte heeft in deze periode geen gebruik."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Deze workspace wordt geüpgraded. Probeer het om {time} opnieuw."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Deze workspace staat niet op een host die deze app kan bereiken."
 

@@ -22658,6 +22658,9 @@ msgstr "Este espacio de trabajo no tiene un proyecto desde el que bifurcar"
 msgid "This workspace has no usage in this period."
 msgstr "Este espacio de trabajo no tiene uso en este periodo."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Este espacio de trabajo se está actualizando. Vuelve a intentarlo a las {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Este espacio de trabajo no está en un host al que esta app pueda acceder."
 

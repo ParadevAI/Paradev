@@ -22652,6 +22652,9 @@ msgstr "У цього робочого простору немає проєкт�
 msgid "This workspace has no usage in this period."
 msgstr "Цей робочий простір не використовувався за цей період."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Цей робочий простір оновлюється. Спробуйте ще раз о {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Цей робочий простір розташований на хості, недоступному для застосунку."
 

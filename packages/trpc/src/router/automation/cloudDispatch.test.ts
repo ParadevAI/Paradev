@@ -75,6 +75,35 @@ describe("an asleep pin in an org with no cloud usage left", () => {
 	});
 });
 
+describe("an awake pin whose wakes are held", () => {
+	const failed: unknown[] = [];
+	stub(db.query.cloudWorkspaces, {
+		findFirst: async () => ({
+			id: "ws_1",
+			organizationId: "org_1",
+			status: "awake",
+			wakeHeldUntil: new Date(Date.now() + 60_000),
+		}),
+	});
+	stub(wake, {
+		markSandboxUnavailable: async (row: unknown) => {
+			failed.push(row);
+		},
+	});
+	stub(transition, {
+		failCloudWorkspace: async (args: unknown) => {
+			failed.push(args);
+		},
+	});
+
+	test("refuses the run with the hold and marks nothing failed", async () => {
+		const refusal = await reachablePin("ws_1").catch((err) => err);
+
+		expect(refusal).toBeInstanceOf(wake.WakeHeldError);
+		expect(failed).toEqual([]);
+	});
+});
+
 describe("a sandbox that does not answer", () => {
 	test("is reported as a cloud workspace that was not ready", async () => {
 		const failure = await sandboxAnswer(

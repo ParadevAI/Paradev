@@ -4,7 +4,7 @@ import {
 	DRIVE_VERSION,
 	FIRST_VERSION,
 } from "@superset/db/schema";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNull, lte, or } from "drizzle-orm";
 
 type Row = typeof cloudWorkspaces.$inferSelect;
 
@@ -71,4 +71,33 @@ export async function switchBack(row: Row, savedBox: string): Promise<boolean> {
 		)
 		.returning({ id: cloudWorkspaces.id });
 	return back.length > 0;
+}
+
+/** Refuses every wake of a saved-box row until `until`; false when another hold is on or it moved. */
+export async function holdWakes(id: string, until: Date): Promise<boolean> {
+	const held = await db
+		.update(cloudWorkspaces)
+		.set({ wakeHeldUntil: until })
+		.where(
+			and(
+				eq(cloudWorkspaces.id, id),
+				eq(cloudWorkspaces.version, FIRST_VERSION),
+				or(
+					isNull(cloudWorkspaces.wakeHeldUntil),
+					lte(cloudWorkspaces.wakeHeldUntil, new Date()),
+				),
+			),
+		)
+		.returning({ id: cloudWorkspaces.id });
+	return held.length > 0;
+}
+
+/** Ends the hold `holdWakes` set, and no other. */
+export async function releaseWakes(id: string, until: Date): Promise<void> {
+	await db
+		.update(cloudWorkspaces)
+		.set({ wakeHeldUntil: null })
+		.where(
+			and(eq(cloudWorkspaces.id, id), eq(cloudWorkspaces.wakeHeldUntil, until)),
+		);
 }

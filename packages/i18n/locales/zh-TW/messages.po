@@ -22658,6 +22658,9 @@ msgstr "此工作區沒有可供分叉的專案"
 msgid "This workspace has no usage in this period."
 msgstr "此工作區在本期沒有用量。"
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "此工作區正在升級。請在 {time} 再試一次。"
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "此工作區不在本應用程式可存取的主機上。"
 

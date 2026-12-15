@@ -21,6 +21,7 @@ import { and, eq, like, sql } from "drizzle-orm";
 import { nudge } from "../../lib/realtime";
 import { fetchRelayPresence } from "../../lib/relay-presence";
 import { acpChatEnabled } from "../../lib/user-settings";
+import { WakeHeldError } from "../cloud-workspace/wake";
 import { runInCloud } from "./cloudDispatch";
 import { type HostCaller, launchAgentSession } from "./hostSession";
 import {
@@ -368,18 +369,16 @@ async function dispatchRun(
 			retryable ? RETRYABLE_ERROR_CONTEXT : "dispatch",
 		);
 		const errorCode = classifyDispatchError(err);
+		const status =
+			err instanceof WakeHeldError ? "skipped_offline" : "dispatch_failed";
 		await db
 			.update(automationRuns)
-			.set({ status: "dispatch_failed", ...workspace, error, errorCode })
+			.set({ status, ...workspace, error, errorCode })
 			.where(eq(automationRuns.id, run.id));
 		nudge(automation.organizationId, "automation_runs");
-		return {
-			status: "dispatch_failed",
-			runId: run.id,
-			error,
-			errorCode,
-			retryable,
-		};
+		return status === "skipped_offline"
+			? { status, runId: run.id, error, errorCode }
+			: { status, runId: run.id, error, errorCode, retryable };
 	}
 
 	nudge(automation.organizationId, "automation_runs");

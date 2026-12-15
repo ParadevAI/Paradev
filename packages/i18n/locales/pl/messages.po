@@ -22658,6 +22658,9 @@ msgstr "Ten obszar roboczy nie ma projektu, z którego można się rozgałęzić
 msgid "This workspace has no usage in this period."
 msgstr "Ten obszar roboczy nie był używany w tym okresie."
 
+msgid "This workspace is being upgraded. Try again at {time}."
+msgstr "Ten obszar roboczy jest aktualizowany. Spróbuj ponownie o {time}."
+
 msgid "This workspace isn't on a host this app can reach."
 msgstr "Ten obszar roboczy nie znajduje się na hoście dostępnym dla tej aplikacji."
 
