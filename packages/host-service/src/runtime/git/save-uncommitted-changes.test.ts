@@ -143,3 +143,90 @@ test("saves a repo with no commits and no git identity", async () => {
 	expect(saved?.commit).toBe(gitIn(bare, "rev-parse", ref));
 	expect(gitIn(bare, "show", `${ref}:new.txt`)).toBe("new");
 });
+
+test("keeps staged content that the disk no longer has", async () => {
+	writeFileSync(join(worktree, "staged.txt"), "staged\n");
+	wtGit("add", "staged.txt");
+	rmSync(join(worktree, "staged.txt"));
+	const ref = archivedChangesRef("ws-1");
+
+	await saveUncommittedChanges({
+		worktreePath: worktree,
+		gitEnv,
+		ref,
+		message: "snapshot",
+	});
+
+	expect(git("show", `${ref}^2:staged.txt`)).toBe("staged");
+	expect(git("ls-tree", "--name-only", ref)).not.toContain("staged.txt");
+});
+
+test("saves an edited skip-worktree file and keeps an absent one", async () => {
+	writeFileSync(join(worktree, "other.txt"), "other\n");
+	wtGit("add", "other.txt");
+	wtGit(
+		"-c",
+		"user.name=Test",
+		"-c",
+		"user.email=test@example.com",
+		"commit",
+		"-q",
+		"-m",
+		"other",
+	);
+	wtGit("update-index", "--skip-worktree", "tracked.txt", "other.txt");
+	writeFileSync(join(worktree, "tracked.txt"), "edited\n");
+	rmSync(join(worktree, "other.txt"));
+	const ref = archivedChangesRef("ws-1");
+
+	await saveUncommittedChanges({
+		worktreePath: worktree,
+		gitEnv,
+		ref,
+		message: "snapshot",
+	});
+
+	expect(git("show", `${ref}:tracked.txt`)).toBe("edited");
+	expect(git("show", `${ref}:other.txt`)).toBe("other");
+});
+
+test("saves a detached HEAD even when nothing else changed", async () => {
+	wtGit("checkout", "-q", "--detach");
+	wtGit(
+		"-c",
+		"user.name=Test",
+		"-c",
+		"user.email=test@example.com",
+		"commit",
+		"-q",
+		"--allow-empty",
+		"-m",
+		"detached work",
+	);
+	const ref = archivedChangesRef("ws-1");
+
+	const saved = await saveUncommittedChanges({
+		worktreePath: worktree,
+		gitEnv,
+		ref,
+		message: "snapshot",
+	});
+
+	expect(saved?.commit).toBe(wtGit("rev-parse", "HEAD"));
+	expect(git("rev-parse", ref)).toBe(saved?.commit ?? "");
+});
+
+test("refuses a nested repository inside an ignored folder", async () => {
+	writeFileSync(join(worktree, ".gitignore"), "ignored.txt\nvendor/\n");
+	mkdirSync(join(worktree, "vendor", "lib"), { recursive: true });
+	gitIn(join(worktree, "vendor", "lib"), "init", "-q");
+
+	await expect(
+		saveUncommittedChanges({
+			worktreePath: worktree,
+			gitEnv,
+			ref: archivedChangesRef("ws-1"),
+			message: "snapshot",
+		}),
+	).rejects.toThrow(/nested repository/);
+});

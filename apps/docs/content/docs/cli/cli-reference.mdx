@@ -881,8 +881,8 @@ cloud workspaces if your account has them, else this machine. Restore one with
   sidebar, the same as Archive in the desktop app. The host deletes it 15 days
   later and keeps its branch. Uncommitted changes, but not gitignored files,
   are saved first to the ref `refs/paradev/archived/<workspace-id>` in the
-  project repo. To remove one
-  now, use `workspaces delete`.
+  project repo. A workspace that holds a nested repository, and a session with
+  unsaved work, stay archived. To remove one now, use `workspaces delete`.
 
 `deleted` lists the archived IDs; the field keeps its old name so existing
 scripts still work. Each ID is reported on its own: unknown IDs land in
