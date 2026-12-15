@@ -51,7 +51,22 @@ const meta = {
 		);
 	},
 	args: {
-		accounts: [work, personal],
+		loading: false,
+		accounts: [
+			work,
+			personal,
+			{ ...work, agent: "codex", accountKey: "codex" },
+			{
+				...work,
+				agent: "agy",
+				accountKey: "agy",
+				windows: [
+					{ id: "gemini-5h", label: "Session", usedPercent: 0, resetsAt: null },
+				],
+			},
+			{ ...work, agent: "grok", accountKey: "grok", status: "signed_out" },
+			{ ...work, agent: "opencode", accountKey: "opencode", windows: [] },
+		],
 		showPdev: true,
 		hideEmails: false,
 		disabled: false,
@@ -73,23 +88,62 @@ type Story = StoryObj<typeof meta>;
 async function openMenu(canvasElement: HTMLElement) {
 	await userEvent.click(within(canvasElement).getByRole("button"));
 	const menu = await within(canvasElement.ownerDocument.body).findByRole(
-		"menu",
+		"dialog",
 	);
 	await waitFor(() => expect(menu).toBeVisible());
 	return within(menu);
 }
 
+export const PartialSelection: Story = {
+	play: async ({ canvasElement }) => {
+		const menu = await openMenu(canvasElement);
+		const claude = menu.getByRole("checkbox", { name: "Claude Code" });
+		await expect(claude).toBePartiallyChecked();
+		await expect(
+			menu.queryByRole("checkbox", { name: /Grok|OpenCode/ }),
+		).toBeNull();
+		const toggle = menu.getByRole("button", { name: "Claude Code" });
+		await userEvent.click(toggle);
+		await expect(menu.queryByRole("group", { name: "Claude Code" })).toBeNull();
+		await expect(claude).toBePartiallyChecked();
+		await userEvent.click(toggle);
+		await userEvent.unhover(toggle);
+	},
+};
+
+export const RestoreSelection: Story = {
+	play: async ({ canvasElement }) => {
+		const menu = await openMenu(canvasElement);
+		const claude = menu.getByRole("checkbox", { name: "Claude Code" });
+		await userEvent.click(menu.getByText("dev@example.com"));
+		await expect(claude).toBeChecked();
+		await userEvent.click(menu.getByText("dev@studio.example"));
+		await expect(claude).toBePartiallyChecked();
+		await userEvent.click(claude);
+		await expect(claude).not.toBeChecked();
+		await expect(menu.queryByText("dev@example.com")).toBeNull();
+		await userEvent.click(claude);
+		await expect(
+			menu.getByRole("checkbox", { name: /dev@example.com/ }),
+		).toBeChecked();
+		await expect(
+			menu.getByRole("checkbox", { name: /dev@studio.example/ }),
+		).not.toBeChecked();
+		await userEvent.unhover(claude);
+	},
+};
+
 export const MultipleAccounts: Story = {
 	play: async ({ canvasElement, args }) => {
 		const menu = await openMenu(canvasElement);
 		await userEvent.click(
-			menu.getByRole("menuitemcheckbox", { name: /dev@example.com/ }),
+			menu.getByRole("checkbox", { name: /dev@example.com/ }),
 		);
 		await expect(args.onChange).toHaveBeenCalledWith({
 			hiddenProviders: [],
 			selectedAccounts: { claude: [expect.any(String), expect.any(String)] },
 		});
-		const pdev = menu.getByRole("menuitemcheckbox", { name: "pdev" });
+		const pdev = menu.getByRole("checkbox", { name: "pdev" });
 		await userEvent.click(pdev);
 		await expect(args.onChange).toHaveBeenLastCalledWith({
 			hiddenProviders: ["pdev"],
@@ -105,9 +159,16 @@ export const HiddenEmails: Story = {
 	play: async ({ canvasElement }) => {
 		const menu = await openMenu(canvasElement);
 		await expect(menu.queryByText(/@/)).toBeNull();
-		await expect(
-			menu.queryByRole("menuitemcheckbox", { name: "pdev" }),
-		).toBeNull();
+		await expect(menu.queryByRole("checkbox", { name: "pdev" })).toBeNull();
+	},
+};
+
+export const Unavailable: Story = {
+	args: { accounts: [], showPdev: false },
+	play: async ({ canvasElement }) => {
+		const menu = await openMenu(canvasElement);
+		await expect(menu.queryByRole("checkbox")).toBeNull();
+		await expect(menu.getByText("Usage unavailable")).toBeVisible();
 	},
 };
 
