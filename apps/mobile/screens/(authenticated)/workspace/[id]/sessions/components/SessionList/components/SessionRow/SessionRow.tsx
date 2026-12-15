@@ -95,16 +95,20 @@ function SessionRowComponent({
 			</RowLink>
 			{/* The ✕ sits outside the row pressable: nesting it would both merge
 			    the row into one VoiceOver element and fire select on every close. */}
-			<Pressable
-				accessibilityLabel={t({
-					message: `Close ${row.title}`,
-				})}
-				onPress={() => onClose(row)}
-				hitSlop={8}
-				className="size-9 items-center justify-center active:opacity-60"
-			>
-				<X size={17} color={theme.mutedForeground} strokeWidth={2} />
-			</Pressable>
+			{row.kind === "chat" ? (
+				<View className="size-9" />
+			) : (
+				<Pressable
+					accessibilityLabel={t({
+						message: `Close ${row.title}`,
+					})}
+					onPress={() => onClose(row)}
+					hitSlop={8}
+					className="size-9 items-center justify-center active:opacity-60"
+				>
+					<X size={17} color={theme.mutedForeground} strokeWidth={2} />
+				</Pressable>
+			)}
 		</View>
 	);
 }

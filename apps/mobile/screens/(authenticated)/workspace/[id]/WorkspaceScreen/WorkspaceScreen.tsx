@@ -68,7 +68,6 @@ import {
 	setDraftAttachmentHome,
 	toAttachmentFiles,
 } from "@/lib/attachments/upload";
-import { getChatTransport } from "@/lib/chat";
 import { errorCopy } from "@/lib/errors";
 import {
 	getHostServiceClientByUrl,
@@ -337,7 +336,7 @@ export function WorkspaceScreen() {
 	// died.
 	const [pick, setPick] = useState<TerminalPick | null>(null);
 	const [autoPicked, setAutoPicked] = useState<string | null>(null);
-	const [dropped, setDropped] = useState<readonly string[]>([]);
+	const [failedLaunch, setFailedLaunch] = useState<string | null>(null);
 	const pickedTerminalId = pickedTerminal(pick, params.tab);
 	const pickUnder = useCallback(
 		(terminalId: string, tab: string | null) =>
@@ -420,7 +419,7 @@ export function WorkspaceScreen() {
 	const blankChat = opensBlankChat({
 		hostKnown: host !== null,
 		listed,
-		empty: rows.every((row) => dropped.includes(row.terminalId)),
+		empty: rows.length === 0,
 		launching,
 		failedCreate: failedCreate !== null,
 	});
@@ -471,7 +470,7 @@ export function WorkspaceScreen() {
 				pick,
 				tab: params.tab,
 				fresh: params.fresh,
-				dropped,
+				failedLaunch,
 				rememberedTerminalId,
 				listed,
 				rowsUnknown: unknownSessions,
@@ -487,7 +486,7 @@ export function WorkspaceScreen() {
 			pick,
 			params.tab,
 			params.fresh,
-			dropped,
+			failedLaunch,
 			rememberedTerminalId,
 			listed,
 			unknownSessions,
@@ -1060,7 +1059,7 @@ export function WorkspaceScreen() {
 		},
 	);
 	const freshFailed = useEffectEvent((terminalId: string, error: unknown) => {
-		setDropped((ids) => [...ids, terminalId]);
+		setFailedLaunch(terminalId);
 		setScreenParams({ fresh: undefined });
 		Alert.alert(t({ message: "Could not start session" }), errorCopy(error));
 	});
@@ -1232,17 +1231,8 @@ export function WorkspaceScreen() {
 	const killTerminal = useCallback(
 		(terminalId: string) => {
 			if (!hostUrl || !id) return;
-			const row = rows.find((candidate) => candidate.terminalId === terminalId);
-			const closing =
-				row?.kind === "chat"
-					? getChatTransport(hostUrl)
-							.closeSession({ sessionId: terminalId, userClosed: true })
-							.then(() => setDropped((ids) => [...ids, terminalId]))
-					: getHostServiceClientByUrl(hostUrl).terminal.killSession.mutate({
-							terminalId,
-							workspaceId: id,
-						});
-			void closing
+			void getHostServiceClientByUrl(hostUrl)
+				.terminal.killSession.mutate({ terminalId, workspaceId: id })
 				// A kill that fails leaves the session where it was, which reads as
 				// the tap having missed.
 				.catch((cause: unknown) =>
@@ -1255,7 +1245,7 @@ export function WorkspaceScreen() {
 				)
 				.finally(invalidateTerminals);
 		},
-		[id, hostUrl, rows, invalidateTerminals, t],
+		[id, hostUrl, invalidateTerminals, t],
 	);
 
 	// Closing a session kills an agent mid-task, so it asks first.

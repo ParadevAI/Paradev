@@ -12,7 +12,7 @@ test("New session from inside a chat shows the new chat", () => {
 			pick: { terminalId: "old-chat", tab: "old-chat" },
 			tab: "launch",
 			fresh: "launch",
-			dropped: [],
+			failedLaunch: null,
 			rememberedTerminalId: "old-chat",
 			listed: true,
 			rowsUnknown: false,
@@ -32,7 +32,7 @@ test("a launch whose start failed is never shown, though the tab and pick still 
 		pick: { terminalId: "launch", tab: "launch" },
 		tab: "launch",
 		fresh: undefined,
-		dropped: ["launch"],
+		failedLaunch: "launch",
 		rememberedTerminalId: "old-chat",
 		listed: true,
 		rowsUnknown: false,
@@ -59,7 +59,7 @@ const listedBox = {
 	pick: null,
 	tab: undefined,
 	fresh: undefined,
-	dropped: [],
+	failedLaunch: null,
 	rememberedTerminalId: "older-chat",
 	listed: true,
 	rowsUnknown: false,
@@ -120,18 +120,4 @@ test("a chat the screen picked itself falls back when the box does not list it",
 	expect(activeTerminal({ ...listedBox, autoPicked: "older-chat" })).toBe(
 		"newest-chat",
 	);
-});
-
-test("a chat closed on this screen gives way to the newest listed session, though the API still stores it", () => {
-	expect(
-		activeTerminal({
-			...listedBox,
-			settling: false,
-			pick: { terminalId: "closed-chat", tab: null },
-			dropped: ["closed-chat"],
-			storedChats: new Set(["closed-chat", "other-chat"]),
-			rememberedTerminalId: "closed-chat",
-			rows: [row("closed-chat"), row("other-chat")],
-		}),
-	).toBe("other-chat");
 });

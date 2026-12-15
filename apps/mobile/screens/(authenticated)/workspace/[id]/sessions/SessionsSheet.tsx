@@ -4,7 +4,6 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { Alert } from "react-native";
 import { useWorkspaceHost } from "@/hooks/useWorkspaceHost";
-import { getChatTransport } from "@/lib/chat";
 import {
 	getHostServiceClientByUrl,
 	hostServiceUrl,
@@ -88,18 +87,12 @@ export function SessionsSheet() {
 						style: "destructive",
 						onPress: () => {
 							if (!workspace || !hostUrl) return;
-							const closing =
-								row.kind === "chat"
-									? getChatTransport(hostUrl).closeSession({
-											sessionId: row.terminalId,
-											userClosed: true,
-										})
-									: getHostServiceClientByUrl(
-											hostUrl,
-										).terminal.killSession.mutate({
-											terminalId: row.terminalId,
-											workspaceId: workspace.id,
-										});
+							const closing = getHostServiceClientByUrl(
+								hostUrl,
+							).terminal.killSession.mutate({
+								terminalId: row.terminalId,
+								workspaceId: workspace.id,
+							});
 							void closing
 								// `finally` alone doesn't consume the rejection: a failed kill
 								// would close the alert and leave the session running silently.
