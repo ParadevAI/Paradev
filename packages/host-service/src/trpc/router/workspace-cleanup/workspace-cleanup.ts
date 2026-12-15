@@ -5,6 +5,10 @@ import { eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { pullRequests, workspaces } from "../../../db/schema";
 import { invalidateLabelCache } from "../../../ports/static-ports";
+import {
+	archivedChangesMessage,
+	archivedChangesRef,
+} from "../../../runtime/git/save-uncommitted-changes";
 import { isMissingPath } from "../../../runtime/path-state";
 import { coercePullRequestState } from "../../../runtime/pull-requests/utils/pull-request-mappers";
 import { trackConfigResolved } from "../../../runtime/setup/track-config-resolved";
@@ -72,10 +76,11 @@ export const cleanupTeardownOps = { runTeardown };
 const restoresInFlight = new Set<string>();
 
 // Above the worst case of one delete's own step timeouts (teardown 60s,
-// worktree removal 120s, preflight 15s), so only a hung delete reaches it.
+// saving changes 120s, worktree removal 120s, preflight 15s), so only a hung
+// delete reaches it.
 /** Patched in place by tests, like `cleanupGitOps`. */
 export const cleanupQueueLimits = {
-	slotTimeoutMs: 5 * 60_000,
+	slotTimeoutMs: 7 * 60_000,
 	// Worktree removal stops itself at 120s; this covers it plus the folder fallback.
 	reclaimGraceMs: 3 * 60_000,
 };
@@ -125,7 +130,10 @@ export interface DestroyWorkspaceInput {
 	teardownMode: "blocking" | "best-effort" | "skip";
 	/** Delete only if the row is still the user archive stamped at this time. */
 	expectedArchivedAt?: number;
-	/** Remove files only when git confirms nothing unsaved is in them. */
+	/**
+	 * Save a worktree's uncommitted changes to `archivedChangesRef` before
+	 * removing it. Keep a session that has unsaved work.
+	 */
 	keepUnsavedWork?: boolean;
 }
 
@@ -395,6 +403,7 @@ async function runDestroy(
 			// though they have no project row.
 			if (
 				!input.force &&
+				!input.keepUnsavedWork &&
 				!filesBelongElsewhere &&
 				local &&
 				(project || local.type === "session")
@@ -729,6 +738,13 @@ async function runDestroyPhases(
 				}
 			}
 
+			if (repoGitEnv && input.keepUnsavedWork && !worktreeRemoved) {
+				await saveUncommittedChangesOrKeep(
+					input.workspaceId,
+					local,
+					repoGitEnv,
+				);
+			}
 			if (repoGitEnv) {
 				// A task failure here means the post-remove state is unknown —
 				// treat that like "still registered" and block rather than risk
@@ -741,7 +757,6 @@ async function runDestroyPhases(
 							repoPath: project.repoPath,
 							worktreePath: local.worktreePath,
 							gitEnv: repoGitEnv,
-							force: !input.keepUnsavedWork,
 						}));
 				} catch (err) {
 					const message = err instanceof Error ? err.message : String(err);
@@ -938,6 +953,34 @@ function formatTeardownWarning(
 	return tail
 		? `Teardown script failed (${detail}): ${tail}`
 		: `Teardown script failed (${detail})`;
+}
+
+async function saveUncommittedChangesOrKeep(
+	workspaceId: string,
+	local: { worktreePath: string; branch: string },
+	gitEnv: GitTaskEnv,
+): Promise<void> {
+	try {
+		const saved = await cleanupGitOps.saveUncommittedChanges({
+			worktreePath: local.worktreePath,
+			gitEnv,
+			ref: archivedChangesRef(workspaceId),
+			message: archivedChangesMessage(local.branch),
+		});
+		if (saved) {
+			console.log("[workspace-cleanup] saved uncommitted changes", {
+				workspaceId,
+				ref: archivedChangesRef(workspaceId),
+				commit: saved.commit,
+			});
+		}
+	} catch (err) {
+		const message = err instanceof Error ? err.message : String(err);
+		throw new TRPCError({
+			code: "CONFLICT",
+			message: `Kept ${local.worktreePath}: could not save its uncommitted changes: ${message}`,
+		});
+	}
 }
 
 async function assertNothingUnsaved(

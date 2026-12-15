@@ -879,7 +879,9 @@ cloud workspaces if your account has them, else this machine. Restore one with
   workspace starts again from a fresh sandbox.
 - **Workspace on a host:** nothing on disk changes. The workspace leaves the
   sidebar, the same as Archive in the desktop app. The host deletes it 15 days
-  later, unless it has uncommitted changes or unpushed commits. To remove one
+  later and keeps its branch. Uncommitted changes, but not gitignored files,
+  are saved first to the ref `refs/paradev/archived/<workspace-id>` in the
+  project repo. To remove one
   now, use `workspaces delete`.
 
 `deleted` lists the archived IDs; the field keeps its old name so existing
@@ -948,8 +950,10 @@ process.
 Restore an archived workspace. Alias: `restore`. A cloud workspace keeps its
 disk within 7 days of archiving; after that it starts fresh from its
 environment. A workspace archived from the desktop on a host comes back to the
-sidebar as it was. A host deletes a workspace 15 days after it was archived,
-unless it has unsaved work.
+sidebar as it was. A host deletes a workspace 15 days after it was archived.
+To get back its uncommitted changes after that, run
+`git worktree add ../recovered refs/paradev/archived/<workspace-id>` in the
+project repo.
 
 ```bash
 paradev workspaces list --local --archived
