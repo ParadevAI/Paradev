@@ -31,6 +31,8 @@ type AgentStatus = SidebarStatusWorkspaceRef["reportedStatus"];
 
 const HOST_WORKSPACES = {
 	workspaces: [],
+	archivedWorkspaces: [],
+	findWorkspace: () => undefined,
 	isReady: true,
 	hostsSettled: true,
 	cache: {

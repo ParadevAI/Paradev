@@ -82,6 +82,22 @@ describe("groupWorkspaces", () => {
 		).toEqual(["idle", "deleted"]);
 	});
 
+	test("status grouping lists user archives in their own section", () => {
+		const sections = groupWorkspaces(
+			[
+				make(),
+				make({ archivedAt: 1, archiveReason: "user" }),
+				make({ archivedAt: 1, archiveReason: "deleted" }),
+			],
+			{ ...options, groupBy: "status", showArchived: true },
+		);
+		expect(sections.map((section) => section.key)).toEqual([
+			"idle",
+			"archived",
+			"deleted",
+		]);
+	});
+
 	test("project grouping puts sessions last and busiest project first", () => {
 		const sections = groupWorkspaces(
 			[

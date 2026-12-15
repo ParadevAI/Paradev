@@ -33,7 +33,7 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 		<DropdownMenu>
 			<DropdownMenuTrigger
 				accessibilityLabel={t({ message: "Group actions" })}
-				className="size-6 items-center justify-center"
+				className="-mr-1.5 size-6 items-center justify-center"
 				hitSlop={8}
 			>
 				<Icon as={Ellipsis} className="text-muted-foreground size-4" />

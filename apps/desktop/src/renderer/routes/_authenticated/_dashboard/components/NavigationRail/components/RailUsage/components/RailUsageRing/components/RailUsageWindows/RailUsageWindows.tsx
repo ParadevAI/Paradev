@@ -1,6 +1,6 @@
 import { QuotaWindowRow } from "renderer/components/QuotaWindowRow";
 import type { UsageQuotaWindow } from "renderer/hooks/host-service/useHostUsageQuota";
-import { isModelScopedWindow } from "../../../../utils/isModelScopedWindow";
+import { isModelScopedWindow } from "renderer/routes/_authenticated/utils/isModelScopedWindow";
 
 const WINDOW_ROW_CLASS = "grid-cols-[minmax(0,7rem)_1fr_2.5rem_4.5rem] gap-2.5";
 

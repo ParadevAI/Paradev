@@ -39,6 +39,10 @@ import {
 import type { ApiAuthProvider } from "./providers/auth";
 import type { HostAuthProvider } from "./providers/host-auth";
 import { AgentJobRunner } from "./runtime/agent-jobs";
+import {
+	ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS,
+	runArchivedWorkspaceCleanup,
+} from "./runtime/archived-workspace-cleanup";
 import { runArchivedWorkspaceReconcile } from "./runtime/archived-workspace-reconcile";
 import { registerBrowserCdpRoute } from "./runtime/browser-bridge/browser-cdp-route";
 import { WorkspaceFilesystemManager } from "./runtime/filesystem";
@@ -434,6 +438,33 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		startLocalMobileDeviceCleanup(db);
 	}
 
+	const cleanupContext = {
+		git,
+		credentials: providers.credentials,
+		github,
+		execGh,
+		api,
+		db,
+		runtime,
+		eventBus,
+		terminalAgentStore,
+		organizationId: config.organizationId,
+		isAuthenticated: true,
+	};
+	const runArchiveCleanup = () =>
+		runArchivedWorkspaceCleanup(cleanupContext).catch((err) => {
+			console.warn("[host-service] archived-workspace cleanup failed:", err);
+			return 0;
+		});
+	const archiveCleanupTimer =
+		process.env.SUPERSET_HOST_RUN_MODE === "sandbox"
+			? null
+			: setInterval(
+					() => void runArchiveCleanup(),
+					ARCHIVED_WORKSPACE_CLEANUP_INTERVAL_MS,
+				);
+	archiveCleanupTimer?.unref?.();
+
 	void (async () => {
 		if (process.env.SUPERSET_HOST_RUN_MODE === "sandbox") return;
 		await runProjectBackfill({
@@ -444,19 +475,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		});
 		// Finish any delete the previous process crashed out of (archived row
 		// whose worktree still exists).
-		await runArchivedWorkspaceReconcile({
-			git,
-			credentials: providers.credentials,
-			github,
-			execGh,
-			api,
-			db,
-			runtime,
-			eventBus,
-			terminalAgentStore,
-			organizationId: config.organizationId,
-			isAuthenticated: true,
-		}).catch((err) => {
+		await runArchivedWorkspaceReconcile(cleanupContext).catch((err) => {
 			console.warn("[host-service] archived-workspace reconcile failed:", err);
 		});
 		await repairWorktreePathCase({ db, eventBus }).catch((err) => {
@@ -465,11 +484,12 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		await runProjectPurge();
 		await runAttachmentSweep();
 		// Re-share the default account's Claude/Codex config into the selected
-		// provider profiles. Last: it touches no host state the sweeps above
+		// provider profiles. After the sweeps: it touches no host state they
 		// repair, and a slow filesystem must not delay them.
 		await provisionSelectedAccounts(db).catch((err) => {
 			console.warn("[host-service] account provisioning failed:", err);
 		});
+		await runArchiveCleanup();
 	})();
 
 	const wsAuth: MiddlewareHandler = async (c, next) => {
@@ -612,6 +632,7 @@ export function createApp(options: CreateAppOptions): CreateAppResult {
 		agentJobs.stopAll();
 		if (projectPurgeTimer) clearInterval(projectPurgeTimer);
 		if (attachmentSweepTimer) clearInterval(attachmentSweepTimer);
+		if (archiveCleanupTimer) clearInterval(archiveCleanupTimer);
 		await disposeWorkspaceTitleJobs(db);
 		// Each step is best-effort and isolated: a throw in one cleanup must
 		// not skip the others, otherwise a flaky `.stop()` could leak the

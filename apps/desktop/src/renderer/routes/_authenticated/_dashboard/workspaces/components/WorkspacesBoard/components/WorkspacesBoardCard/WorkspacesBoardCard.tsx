@@ -192,7 +192,9 @@ function BoardCardBody({
 				) : null}
 				{isArchived ? (
 					<span className={PILL_CLASS}>
-						{workspace.archiveReason === "merged" ? (
+						{workspace.archiveReason === "user" ? (
+							<Trans>Archived</Trans>
+						) : workspace.archiveReason === "merged" ? (
 							<Trans>Merged</Trans>
 						) : (
 							<Trans>Deleted</Trans>

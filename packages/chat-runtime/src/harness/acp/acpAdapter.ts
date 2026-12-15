@@ -262,6 +262,40 @@ function sessionMissing(error: unknown): boolean {
 	);
 }
 
+type ProviderChange = { from: string; to?: string };
+
+const providerChangeSchema = z.union([
+	z
+		.object({
+			reason: z.literal("model_provider_mismatch"),
+			modelProvider: z.string(),
+			currentModelProvider: z.string(),
+		})
+		.transform(({ modelProvider, currentModelProvider }) => ({
+			from: modelProvider,
+			to: currentModelProvider,
+		})),
+	z
+		.object({
+			reason: z.literal("model_provider_not_configured"),
+			modelProvider: z.string(),
+		})
+		.transform(({ modelProvider }) => ({ from: modelProvider })),
+]);
+
+function providerChangeOf(error: unknown): ProviderChange | null {
+	if (!(error instanceof AcpRpcError)) return null;
+	const parsed = providerChangeSchema.safeParse(error.data);
+	return parsed.success ? parsed.data : null;
+}
+
+function providerChangeNotice({ from, to }: ProviderChange): string {
+	const change = to
+		? `This chat was on model provider "${from}", and the agent now uses "${to}".`
+		: `This chat was on model provider "${from}", which is no longer set up.`;
+	return `${change} It continues in a copy of the conversation. The original is unchanged.`;
+}
+
 export type AcpAdapterOptions = SpawnAcpOptions & {
 	launch?: () => Promise<
 		Pick<SpawnAcpOptions, "command" | "args" | "env"> & {
@@ -1065,15 +1099,29 @@ export class AcpAdapter implements HarnessAdapter {
 		if (!this.client || !this.sessionId) return null;
 		if (!this.supportsSessionCapability("fork")) return null;
 		if (cut && !this.options.forkAtMessage) return null;
-		const response = await this.client.request(
+		return this.requestFork(
+			this.client,
+			this.sessionId,
+			this.requestTimeoutMs(),
+			cut,
+		);
+	}
+
+	private async requestFork(
+		client: AcpRpcClient,
+		sessionId: string,
+		timeoutMs: number,
+		cut?: { upToMessageId: string },
+	): Promise<string | null> {
+		const response = await client.request(
 			"session/fork",
 			{
-				sessionId: this.sessionId,
+				sessionId,
 				cwd: this.cwd,
 				mcpServers: [],
 				...(cut ? { _meta: airForkPointMeta(cut.upToMessageId) } : {}),
 			},
-			this.requestTimeoutMs(),
+			timeoutMs,
 		);
 		const parsed = acpNewSessionResponseSchema.safeParse(response);
 		return parsed.success ? parsed.data.sessionId : null;
@@ -1233,17 +1281,19 @@ export class AcpAdapter implements HarnessAdapter {
 
 			let response: unknown;
 			let resumed = false;
+			let reopenedSessionId = startOptions.resume?.harnessSessionId ?? null;
+			let forkedFrom: ProviderChange | null = null;
 			if (startOptions.resume) {
 				this.replaying = true;
 				this.quietReplay = startOptions.resume.quiet === true;
 				this.loadingSessionId = startOptions.resume.harnessSessionId;
 				const resumeMethod =
 					this.negotiatedVersion >= 2 ? "session/resume" : "session/load";
-				try {
-					response = await client.request(
+				const reopen = (sessionId: string) =>
+					client.request(
 						resumeMethod,
 						{
-							sessionId: startOptions.resume.harnessSessionId,
+							sessionId,
 							cwd: startOptions.cwd,
 							mcpServers: [],
 							...(this.negotiatedVersion >= 2
@@ -1252,26 +1302,51 @@ export class AcpAdapter implements HarnessAdapter {
 						},
 						startupTimeoutMs,
 					);
+				try {
+					response = await reopen(startOptions.resume.harnessSessionId);
 					resumed = true;
 				} catch (loadError) {
-					// A session that was started but never prompted has no transcript,
-					// so the agent answers "not found". Any other failure keeps the
-					// conversation, and a new session would hide it from the agent.
-					if (!sessionMissing(loadError)) {
+					console.warn(`[acp] ${resumeMethod} failed`, loadError);
+					const providerChange = providerChangeOf(loadError);
+					if (providerChange && this.supportsSessionCapability("fork")) {
+						try {
+							const forkId = await this.requestFork(
+								client,
+								startOptions.resume.harnessSessionId,
+								startupTimeoutMs,
+							);
+							if (!forkId)
+								throw new Error("session/fork returned no session id");
+							reopenedSessionId = forkId;
+							this.loadingSessionId = forkId;
+							this.emitSession({ harnessSessionId: forkId });
+							// A fork replays nothing; loading it replays the copied history.
+							response = await reopen(forkId);
+						} catch (forkError) {
+							throw new Error(
+								`Could not reopen this conversation. ${failedRequestMessage(forkError)}`,
+							);
+						}
+						forkedFrom = providerChange;
+						resumed = true;
+					} else if (!sessionMissing(loadError)) {
+						// A session that was started but never prompted has no transcript,
+						// so the agent answers "not found". Any other failure keeps the
+						// conversation, and a new session would hide it from the agent.
 						throw new Error(
 							`Could not reopen this conversation. ${failedRequestMessage(loadError)}`,
 						);
+					} else {
+						this.emitNotice(
+							"info",
+							"No earlier conversation to open, so this is a new one.",
+						);
+						response = await client.request(
+							"session/new",
+							{ cwd: startOptions.cwd, mcpServers: [] },
+							startupTimeoutMs,
+						);
 					}
-					this.emitNotice(
-						"info",
-						"No earlier conversation to open, so this is a new one.",
-					);
-					console.warn(`[acp] ${resumeMethod} failed`, loadError);
-					response = await client.request(
-						"session/new",
-						{ cwd: startOptions.cwd, mcpServers: [] },
-						startupTimeoutMs,
-					);
 				} finally {
 					if (this.quietReplay) this.main.discardOpen();
 					this.replaying = false;
@@ -1280,6 +1355,9 @@ export class AcpAdapter implements HarnessAdapter {
 					// Nothing follows the replay, so the last item it opened has no
 					// later turn to flush it.
 					this.main.flush();
+				}
+				if (forkedFrom) {
+					this.emitNotice("info", providerChangeNotice(forkedFrom));
 				}
 			} else {
 				response = await client.request(
@@ -1293,7 +1371,7 @@ export class AcpAdapter implements HarnessAdapter {
 			const parsed = acpNewSessionResponseSchema.safeParse(response);
 			this.sessionId = parsed.success
 				? parsed.data.sessionId
-				: (startOptions.resume?.harnessSessionId ?? null);
+				: reopenedSessionId;
 
 			if (!this.sessionId) {
 				this.emitNotice("error", "acp agent returned no session id");

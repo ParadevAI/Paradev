@@ -4601,7 +4601,6 @@
 		},
 		"workspaces archive": {
 			"runnable": true,
-			"aliases": ["delete"],
 			"options": [
 				{
 					"name": "host",
@@ -4753,6 +4752,30 @@
 			],
 			"args": []
 		},
+		"workspaces delete": {
+			"runnable": true,
+			"options": [
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
+			"args": [
+				{
+					"name": "ids",
+					"required": true,
+					"variadic": true
+				}
+			]
+		},
 		"workspaces description": {
 			"runnable": false,
 			"options": [],
@@ -4807,6 +4830,12 @@
 		"workspaces list": {
 			"runnable": true,
 			"options": [
+				{
+					"name": "archived",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				},
 				{
 					"name": "host",
 					"aliases": [],
@@ -4981,7 +5010,20 @@
 		"workspaces unarchive": {
 			"runnable": true,
 			"aliases": ["restore"],
-			"options": [],
+			"options": [
+				{
+					"name": "host",
+					"aliases": [],
+					"type": "string",
+					"required": false
+				},
+				{
+					"name": "local",
+					"aliases": [],
+					"type": "boolean",
+					"required": false
+				}
+			],
 			"args": [
 				{
 					"name": "id",

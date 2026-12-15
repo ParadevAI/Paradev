@@ -50,12 +50,10 @@ export const TwoLocalWorkspacesSelected: Story = {
 			toolbar.getByRole("button", { name: "Ungroup selected workspaces" }),
 		).toBeDisabled();
 		await expect(
-			toolbar.getByRole("button", { name: "Delete selected workspaces" }),
+			toolbar.getByRole("button", { name: "Archive selected workspaces" }),
 		).toBeVisible();
 		await expect(
-			toolbar.queryByRole("button", {
-				name: "Archive selected cloud workspaces",
-			}),
+			toolbar.queryByRole("button", { name: "Delete selected workspaces" }),
 		).not.toBeInTheDocument();
 	},
 };
@@ -67,9 +65,7 @@ export const CloudWorkspaceSelected: Story = {
 		]);
 		await expect(toolbar.getByText("1 workspace")).toBeVisible();
 		await expect(
-			toolbar.getByRole("button", {
-				name: "Archive selected cloud workspaces",
-			}),
+			toolbar.getByRole("button", { name: "Archive selected workspaces" }),
 		).toBeVisible();
 	},
 };

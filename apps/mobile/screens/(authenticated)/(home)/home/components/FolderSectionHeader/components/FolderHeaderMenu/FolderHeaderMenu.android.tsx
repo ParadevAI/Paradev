@@ -27,6 +27,7 @@ export const FolderHeaderMenu: FolderHeaderMenuComponent = ({
 	return (
 		<MenuView
 			colorScheme={theme}
+			style={{ marginRight: -6 }}
 			actions={[
 				{
 					id: "rename",

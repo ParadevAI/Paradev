@@ -92,17 +92,20 @@ function StoryHost({
 		});
 		return client;
 	});
+	const rows =
+		state === "ready"
+			? [
+					{
+						id: STORY_WORKSPACE_ID,
+						hostId: MACHINE_ID,
+						organizationId: "story-organization",
+					},
+				]
+			: [];
 	const workspaces = {
-		workspaces:
-			state === "ready"
-				? [
-						{
-							id: STORY_WORKSPACE_ID,
-							hostId: MACHINE_ID,
-							organizationId: "story-organization",
-						},
-					]
-				: [],
+		workspaces: rows,
+		archivedWorkspaces: [],
+		findWorkspace: (id: string) => rows.find((row) => row.id === id),
 		isReady: state !== "loading",
 		hostsSettled: state !== "loading",
 		cache: {},

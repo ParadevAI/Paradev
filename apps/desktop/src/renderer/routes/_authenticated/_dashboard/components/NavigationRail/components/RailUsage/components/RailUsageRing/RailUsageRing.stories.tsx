@@ -105,7 +105,7 @@ export const TwoRingsWithAccount: Story = {
 	},
 	play: async ({ canvasElement }) => {
 		const ring = within(canvasElement).getByRole("button", {
-			name: "Claude Code quota used: 5-hour 82%, Weekly 40%. Open usage settings",
+			name: "Claude Code · work@example.com quota used: 5-hour 82%, Weekly 40%. Open usage settings",
 		});
 		await userEvent.hover(ring);
 		const page = within(canvasElement.ownerDocument.body);
@@ -181,7 +181,11 @@ export const AccountWithoutEmail: Story = {
 		},
 	},
 	play: async ({ canvasElement }) => {
-		await userEvent.hover(within(canvasElement).getByRole("button"));
+		await userEvent.hover(
+			within(canvasElement).getByRole("button", {
+				name: /Claude Code · personal/,
+			}),
+		);
 		const page = within(canvasElement.ownerDocument.body);
 		const name = await page.findByText("personal");
 		await waitFor(() => expect(name).toBeVisible());

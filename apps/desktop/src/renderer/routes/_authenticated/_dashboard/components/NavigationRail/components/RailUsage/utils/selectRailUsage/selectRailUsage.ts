@@ -3,19 +3,15 @@ import type {
 	UsageQuotaWindow,
 } from "renderer/hooks/host-service/useHostUsageQuota";
 import { agentAccountName } from "renderer/routes/_authenticated/utils/agentAccounts";
+import {
+	DEFAULT_PROVIDER_COUNT,
+	hasCustomRailUsage,
+	railUsageAccounts,
+	ringWindows,
+} from "renderer/routes/_authenticated/utils/railUsageAccounts";
+import type { RailUsagePreferences } from "renderer/stores/settings";
 import type { PdevUsageAccount } from "renderer/utils/usage/pdevUsageAccount";
-import { isModelScopedWindow } from "../isModelScopedWindow";
-
-const RAIL_AGENT_ORDER: UsageAccount["agent"][] = [
-	"claude",
-	"codex",
-	"grok",
-	"agy",
-	"opencode",
-];
-
-export const MAX_RAIL_USAGE_ACCOUNTS = 2;
-const MAX_RINGS_PER_ACCOUNT = 2;
+import { QUOTA_AGENT_ORDER } from "renderer/utils/usage/quotaAgentLabels";
 
 export interface RailUsageEntry {
 	account: UsageAccount | PdevUsageAccount;
@@ -24,50 +20,39 @@ export interface RailUsageEntry {
 	others: { account: UsageAccount; name: string }[];
 }
 
-function ringWindows(windows: UsageQuotaWindow[]): UsageQuotaWindow[] {
-	const accountWide = windows.filter(
-		(window) =>
-			Number.isFinite(window.usedPercent) && !isModelScopedWindow(window),
-	);
-	const tightest = new Set(
-		[...accountWide]
-			.sort((a, b) => b.usedPercent - a.usedPercent)
-			.slice(0, MAX_RINGS_PER_ACCOUNT),
-	);
-	return accountWide
-		.filter((window) => tightest.has(window))
-		.map((window) => ({
-			...window,
-			usedPercent: Math.min(100, Math.max(0, window.usedPercent)),
-		}));
-}
-
 export function selectRailUsage(
-	accounts: ReadonlyArray<UsageAccount>,
+	accounts: readonly UsageAccount[],
 	pdev: PdevUsageAccount | null = null,
+	preferences: Partial<RailUsagePreferences> = {},
 ): RailUsageEntry[] {
-	const entries: RailUsageEntry[] = RAIL_AGENT_ORDER.flatMap((agent) => {
-		const readable = accounts.filter(
-			(account) =>
-				account.agent === agent &&
-				account.credentialKind === "subscription" &&
-				account.status === "ok",
-		);
-		const account =
-			readable.find((candidate) => candidate.isDefault) ?? readable[0];
-		if (!account) return [];
-		const rings = ringWindows(account.windows);
-		if (rings.length === 0) return [];
-		const others = readable
-			.filter((other) => other !== account && other.windows.length > 0)
-			.map((other) => ({
-				account: other,
-				name: agentAccountName(other) ?? other.sourceLabel,
+	const { hiddenProviders = [], selectedAccounts = {} } = preferences;
+	const entries: RailUsageEntry[] = [];
+	for (const agent of QUOTA_AGENT_ORDER) {
+		if (hiddenProviders.includes(agent)) continue;
+		const choices = railUsageAccounts(accounts, agent, selectedAccounts[agent]);
+		const others = choices
+			.filter(({ selected }) => !selected)
+			.map(({ account }) => ({
+				account,
+				name: agentAccountName(account) ?? account.sourceLabel,
 			}));
-		return [{ account, name: agentAccountName(account), rings, others }];
-	}).slice(0, MAX_RAIL_USAGE_ACCOUNTS);
-	const pdevRings = pdev ? ringWindows(pdev.windows) : [];
+		const shown = choices.filter(({ selected }) => selected);
+		for (const [index, { account, rings }] of shown.entries()) {
+			entries.push({
+				account,
+				rings,
+				name:
+					agentAccountName(account) ??
+					(choices.length > 1 ? account.sourceLabel : null),
+				others: index === 0 ? others : [],
+			});
+		}
+	}
+	const pdevRings =
+		pdev && !hiddenProviders.includes("pdev") ? ringWindows(pdev) : [];
 	if (pdev && pdevRings.length > 0)
 		entries.push({ account: pdev, name: null, rings: pdevRings, others: [] });
-	return entries;
+	return hasCustomRailUsage(preferences)
+		? entries
+		: entries.slice(0, DEFAULT_PROVIDER_COUNT);
 }

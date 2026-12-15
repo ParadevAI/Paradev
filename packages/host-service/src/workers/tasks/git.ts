@@ -17,6 +17,7 @@ import {
 	readGitIdentity,
 } from "../../runtime/git/identity.ts";
 import { resolveRef, resolveUpstream } from "../../runtime/git/refs.ts";
+import { saveUncommittedChanges } from "../../runtime/git/save-uncommitted-changes.ts";
 import { createUserSimpleGit } from "../../runtime/git/simple-git.ts";
 import { isMissingPath } from "../../runtime/path-state/index.ts";
 import {
@@ -347,11 +348,17 @@ export const gitWorktreeStateTask = defineWorkerTask<
 		// commit and the initial scaffold commit would read as "unpushed"
 		// forever. This treats exactly one commit as the empty baseline.
 		ignoreInitialCommit?: boolean;
+		failOnUnknownCommits?: boolean;
 	},
 	{ hasChanges: boolean; hasUnpushedCommits: boolean }
 >({
 	type: "git/worktreeState",
-	handler: async ({ worktreePath, gitEnv, ignoreInitialCommit }) => {
+	handler: async ({
+		worktreePath,
+		gitEnv,
+		ignoreInitialCommit,
+		failOnUnknownCommits,
+	}) => {
 		const git = createUserSimpleGit(worktreePath, { env: gitEnv });
 		const status = await git.status();
 		let hasUnpushedCommits = false;
@@ -366,11 +373,19 @@ export const gitWorktreeStateTask = defineWorkerTask<
 			const count = Number.parseInt(result.trim(), 10);
 			hasUnpushedCommits =
 				Number.isFinite(count) && count > (ignoreInitialCommit ? 1 : 0);
-		} catch {
-			// Leave false — `rev-list` failure isn't a signal we can act on.
+		} catch (err) {
+			if (failOnUnknownCommits) throw err;
 		}
 		return { hasChanges: !status.isClean(), hasUnpushedCommits };
 	},
+});
+
+export const gitSaveUncommittedChangesTask = defineWorkerTask<
+	{ worktreePath: string; gitEnv: GitTaskEnv; ref: string; message: string },
+	{ commit: string } | null
+>({
+	type: "git/saveUncommittedChanges",
+	handler: (input) => saveUncommittedChanges(input),
 });
 
 export const gitWorktreeRemoveTask = defineWorkerTask<
@@ -940,6 +955,7 @@ export const gitTasks = [
 	gitAuthorNameTask,
 	gitWorktreeStateTask,
 	gitWorktreeRemoveTask,
+	gitSaveUncommittedChangesTask,
 	gitDeleteBranchTask,
 	gitAutomaticBranchRenamableTask,
 	gitRenameBranchTask,

@@ -5,7 +5,6 @@ import { Button } from "@superset/ui/button";
 import { cn } from "@superset/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useFeatureFlagEnabled } from "posthog-js/react";
-import { useState } from "react";
 import { LuEye, LuEyeOff, LuRefreshCw } from "react-icons/lu";
 import {
 	getPresetIcon,
@@ -21,6 +20,7 @@ import { useAgentAccounts } from "renderer/routes/_authenticated/hooks/useAgentA
 import { useLocalHostService } from "renderer/routes/_authenticated/providers/LocalHostServiceProvider";
 import { routerAccountId } from "renderer/routes/_authenticated/utils/agentAccounts";
 import { QUOTA_AGENT_LABELS } from "renderer/utils/usage/quotaAgentLabels";
+import { useUsageEmails } from "../../hooks/useUsageEmails";
 import { LeaderboardCard } from "../LeaderboardCard";
 import { UsageHistorySection } from "../UsageHistorySection";
 
@@ -38,7 +38,7 @@ export function UsageView({
 	const cloudEnabled =
 		useFeatureFlagEnabled(FEATURE_FLAGS.CLOUD_WORKSPACES) === true;
 	const isDark = useIsDarkTheme();
-	const [hideEmails, setHideEmails] = useState(false);
+	const { hideEmails, toggleEmails } = useUsageEmails();
 	const { activeHostUrl } = useLocalHostService();
 	const managesAccounts = hostUrl !== null && hostUrl === activeHostUrl;
 
@@ -56,7 +56,7 @@ export function UsageView({
 					size="sm"
 					className="h-6 gap-1 px-1.5 text-[10px] text-muted-foreground"
 					aria-pressed={hideEmails}
-					onClick={() => setHideEmails((hidden) => !hidden)}
+					onClick={toggleEmails}
 				>
 					{hideEmails ? (
 						<LuEye className="size-3" />

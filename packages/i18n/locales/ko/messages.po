@@ -287,6 +287,10 @@ msgstr "{0, plural, other {터미널 #개 실행 중}}"
 msgid "{0, plural, one {# unmodified line} other {# unmodified lines}}"
 msgstr "{0, plural, other {변경 없는 줄 #개}}"
 
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {# workspace archived} other {# workspaces archived}}"
+msgstr "{0, plural, one {워크스페이스 #개를 보관했습니다} other {워크스페이스 #개를 보관했습니다}}"
+
 #. placeholder {0}: group.workspaceCount
 #. placeholder {0}: selectedWorkspaces.length
 msgid "{0, plural, one {# workspace} other {# workspaces}}"
@@ -333,6 +337,10 @@ msgstr "{0, plural, other {다른 소유자가 없는 호스트 #대를 워크�
 #. placeholder {0}: deletedIds.length
 msgid "{0, plural, one {Deleted # workspace} other {Deleted # workspaces}}"
 msgstr "{0, plural, one {워크스페이스 #개를 삭제했습니다} other {워크스페이스 #개를 삭제했습니다}}"
+
+#. placeholder {0}: archived.length
+msgid "{0, plural, one {Deleted in 15 days.} other {Deleted in 15 days.}}"
+msgstr "{0, plural, one {15일 후에 삭제됩니다.} other {15일 후에 삭제됩니다.}}"
 
 #. placeholder {0}: cleanup.hosts
 msgid "{0, plural, one {Deletes # host with no other owner, along with its workspaces} other {Deletes # hosts with no other owner, along with their workspaces}}"
@@ -826,8 +834,8 @@ msgstr "{appName} Mobile은 Pro에 포함되어 있습니다"
 msgid "{appName} Mobile runs agents on the computers you connect."
 msgstr "{appName} Mobile은 연결한 컴퓨터에서 에이전트를 실행합니다."
 
-msgid "{archivableCount, plural, one {Archive # Cloud Workspace} other {Archive # Cloud Workspaces}}"
-msgstr "{archivableCount, plural, one {클라우드 워크스페이스 #개 보관} other {클라우드 워크스페이스 #개 보관}}"
+msgid "{archivableCount, plural, one {Archive # Workspace} other {Archive # Workspaces}}"
+msgstr "{archivableCount, plural, one {워크스페이스 #개 보관} other {워크스페이스 #개 보관}}"
 
 msgid "{behindCount, plural, one {Behind main by # commit, needs rebase} other {Behind main by # commits, needs rebase}}"
 msgstr "{behindCount, plural, one {main보다 커밋 #개 뒤처짐, 리베이스 필요} other {main보다 커밋 #개 뒤처짐, 리베이스 필요}}"
@@ -904,6 +912,9 @@ msgstr "{count, plural, one {파일 #개} other {파일 #개}}"
 
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {외 #개}}"
+
+msgid "{count, plural, one {# repository the Paradev GitHub app can see} other {# repositories the Paradev GitHub app can see}}"
+msgstr "{count, plural, other {Paradev GitHub 앱이 볼 수 있는 리포지토리 #개}}"
 
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {검색 #회} other {검색 #회}}"
@@ -1045,9 +1056,6 @@ msgstr "{daysLeft, plural, other {#일 남음}}"
 
 msgid "{daysRemaining, plural, one {Your account is deactivated and will be permanently deleted in # day. Reactivate to restore it exactly as you left it.} other {Your account is deactivated and will be permanently deleted in # days. Reactivate to restore it exactly as you left it.}}"
 msgstr "{daysRemaining, plural, one {계정이 비활성화되었으며 #일 후에 영구적으로 삭제됩니다. 다시 활성화하면 이전 상태 그대로 복원됩니다.} other {계정이 비활성화되었으며 #일 후에 영구적으로 삭제됩니다. 다시 활성화하면 이전 상태 그대로 복원됩니다.}}"
-
-msgid "{deletableCount, plural, one {Delete # Workspace} other {Delete # Workspaces}}"
-msgstr "{deletableCount, plural, one {워크스페이스 #개 삭제} other {워크스페이스 #개 삭제}}"
 
 msgid "{developerCount}+"
 msgstr "{developerCount}+"
@@ -1342,6 +1350,9 @@ msgstr "{noun, select, person {사람을 한 명 이상 지정하거나 {choice}
 msgid "{noun, select, repository {Specify at least one repository.} channel {Specify at least one channel.} reaction {Specify at least one reaction.} dataSource {Specify at least one data source.} team {Specify at least one team.} project {Specify at least one project.} calendar {Specify at least one calendar.} other {Specify at least one entry.}}"
 msgstr "{noun, select, repository {리포지토리를 하나 이상 지정하세요.} channel {채널을 하나 이상 지정하세요.} reaction {리액션을 하나 이상 지정하세요.} dataSource {데이터 소스를 하나 이상 지정하세요.} team {팀을 하나 이상 지정하세요.} project {프로젝트를 하나 이상 지정하세요.} calendar {캘린더를 하나 이상 지정하세요.} other {항목을 하나 이상 지정하세요.}}"
 
+msgid "{offline, plural, one {Can't archive # workspace: its host is offline.} other {Can't archive # workspaces: their hosts are offline.}}"
+msgstr "{offline, plural, one {워크스페이스 #개를 보관할 수 없습니다: 호스트가 오프라인입니다.} other {워크스페이스 #개를 보관할 수 없습니다: 호스트가 오프라인입니다.}}"
+
 msgid "{openCount} open"
 msgstr "{openCount}개 열림"
 
@@ -1460,6 +1471,9 @@ msgstr "{pullRequests} · 대상 {base}"
 
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {대기열에서 대기 중인 메시지 #개} other {대기열에서 대기 중인 메시지 #개}}"
+
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, other {환경 한도 #개에 도달함}}"
 
 msgid "{readPercent}% read"
 msgstr "{readPercent}% 읽음"
@@ -2297,6 +2311,9 @@ msgstr "댓글을 수신할 에이전트 추가"
 msgid "Add member"
 msgstr "멤버 추가"
 
+msgid "Add more"
+msgstr "더 추가"
+
 msgid "Add more…"
 msgstr "더 추가…"
 
@@ -2332,6 +2349,9 @@ msgstr "프롬프트를 추가하세요. 예: $sentry에서 크래시 찾기"
 
 msgid "Add rate limits to the public API"
 msgstr "공개 API에 속도 제한 추가"
+
+msgid "Add repositories on GitHub"
+msgstr "GitHub에서 리포지토리 추가"
 
 msgid "Add repository"
 msgstr "저장소 추가"
@@ -2908,9 +2928,6 @@ msgstr "여기서 에이전트가 아직 작업 중입니다. 다시 시도하�
 msgid "An agent is watching"
 msgstr "에이전트가 지켜보는 중"
 
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "에이전트가 클라우드 워크스페이스에서 이 환경을 설정합니다(약 20분 이상). 의존성을 설치하고 설정 구성을 작성하며 필요한 시크릿을 요청합니다. 언제든 중단하거나 워크스페이스에서 직접 이어받아 설정을 마칠 수 있습니다."
-
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "에이전트가 함수와 파일 전체를 작성하는 동안 사람이 모든 단계를 지켜보고 모든 명령을 승인합니다. 에이전트 하나에 사람 하나. 더 빠르지만 여전히 순차적입니다."
 
@@ -3246,8 +3263,11 @@ msgstr "환경 보관"
 msgid "Archive failed"
 msgstr "보관 실패"
 
-msgid "Archive selected cloud workspaces"
-msgstr "선택한 클라우드 워크스페이스 보관"
+msgid "Archive selected workspaces"
+msgstr "선택한 워크스페이스 보관"
+
+msgid "Archive the current workspace"
+msgstr "현재 워크스페이스 보관"
 
 msgid "Archive this automation before you delete it."
 msgstr "삭제하기 전에 이 자동화를 보관하세요."
@@ -3291,6 +3311,10 @@ msgid "Archived shown"
 msgstr "보관된 항목 표시 중"
 
 msgctxt "Paradev tool"
+msgid "Archived workspace"
+msgstr "워크스페이스 보관 완료"
+
+msgctxt "Paradev tool"
 msgid "Archiving automation"
 msgstr "자동화 보관 중"
 
@@ -3301,6 +3325,10 @@ msgstr "환경 보관 중"
 msgctxt "Paradev tool"
 msgid "Archiving page"
 msgstr "페이지 보관 중"
+
+msgctxt "Paradev tool"
+msgid "Archiving workspace"
+msgstr "워크스페이스 보관 중"
 
 msgid "Are you sure you want to delete this file? This action cannot be undone."
 msgstr "이 파일을 삭제할까요? 되돌릴 수 없습니다."
@@ -4257,6 +4285,9 @@ msgstr "원격 워크스페이스 경로는 Finder에서 열 수 없습니다"
 msgid "Can't reach the host"
 msgstr "호스트에 연결할 수 없습니다"
 
+msgid "Can't restore \"{name}\": its host is offline."
+msgstr "\"{name}\"을(를) 복원할 수 없습니다: 호스트가 오프라인입니다."
+
 msgid "Can't undo while a chat in this workspace is working."
 msgstr "이 워크스페이스에서 채팅이 작업 중이어서 실행 취소할 수 없습니다."
 
@@ -4738,9 +4769,6 @@ msgstr "모델 선택"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "AWS Marketplace가 청구할 조직을 선택하세요. 구독 하나에는 조직 하나만 연결할 수 있습니다."
 
-msgid "Choose the primary repository"
-msgstr "기본 리포지토리 선택"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "인앱 브라우저에서 삭제할 항목을 선택하세요."
 
@@ -5004,9 +5032,6 @@ msgstr "모달 닫기"
 msgid "Close modal backdrop"
 msgstr "모달 배경 닫기"
 
-msgid "Close or delete the current workspace"
-msgstr "현재 워크스페이스를 닫거나 삭제합니다"
-
 msgid "Close other apps using the microphone"
 msgstr "마이크를 사용 중인 다른 앱을 닫으세요"
 
@@ -5119,9 +5144,6 @@ msgstr "이 환경에서는 클라우드 에이전트가 MCP 서버를 사용할
 msgid "Cloud allowance used up."
 msgstr "클라우드 제공량을 모두 사용했습니다."
 
-msgid "Cloud environment setup"
-msgstr "클라우드 환경 설정"
-
 msgid "Cloud environments"
 msgstr "클라우드 환경"
 
@@ -5182,6 +5204,9 @@ msgstr "클라우드 워크스페이스"
 msgid "Cloud Workspaces"
 msgstr "클라우드 워크스페이스"
 
+msgid "Cloud workspaces archive from the cloud list."
+msgstr "클라우드 워크스페이스는 클라우드 목록에서 보관됩니다."
+
 #. js-lingui-explicit-id
 msgid "serverError.cloudWorkspace.cloudSandboxesAreInternalOnly"
 msgstr "{account}에는 클라우드 워크스페이스가 활성화되어 있지 않습니다. Team 및 Ultra 플랜에 포함되어 있습니다. 설정의 결제에서 업그레이드하세요."
@@ -5230,9 +5255,6 @@ msgstr "클라우드 워크스페이스에는 유료 플랜이 필요합니다."
 
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "클라우드 워크스페이스에는 Team 또는 Ultra 플랜이 필요합니다. 시작하려면 설정의 결제에서 업그레이드하세요."
-
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "클라우드 워크스페이스는 이 리포지토리에서 열리며, 해당 Paradev 구성이 셋업을 실행합니다. 나머지는 옆에 체크아웃됩니다."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
@@ -5505,9 +5527,6 @@ msgstr "config.json은 JSON 객체여야 합니다"
 msgid "Configure"
 msgstr "구성"
 
-msgid "Configure access"
-msgstr "액세스 설정"
-
 msgid "Configure agents…"
 msgstr "에이전트 구성…"
 
@@ -5708,9 +5727,6 @@ msgstr "{connectedOrgName}에 연결됨"
 
 msgid "Connected to GitHub"
 msgstr "GitHub에 연결됨"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "{accountLogin}(으)로 GitHub에 연결됨"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "연결되었지만 Microsoft Graph가 알림 구독을 거부했습니다."
@@ -6904,9 +6920,6 @@ msgstr "만들기"
 msgid "Create \"{newLabel}\""
 msgstr "\"{newLabel}\" 만들기"
 
-msgid "Create a cloud environment"
-msgstr "클라우드 환경 만들기"
-
 msgid "Create a Dev"
 msgstr "Dev 만들기"
 
@@ -7287,6 +7300,9 @@ msgstr "사용자 지정 범위…"
 msgid "Custom themes"
 msgstr "사용자 지정 테마"
 
+msgid "Customize"
+msgstr "사용자 지정"
+
 msgid "Customize how Paradev looks on your device"
 msgstr "기기에서 Paradev가 보이는 방식을 설정합니다"
 
@@ -7475,6 +7491,9 @@ msgstr "계정을 삭제할까요?"
 msgid "Delete agent"
 msgstr "에이전트 삭제"
 
+msgid "Delete all…"
+msgstr "모두 삭제…"
+
 msgid "Delete anyway"
 msgstr "그래도 삭제"
 
@@ -7531,9 +7550,6 @@ msgstr "프로젝트 삭제…"
 msgid "Delete script"
 msgstr "스크립트 삭제"
 
-msgid "Delete selected workspaces"
-msgstr "선택한 워크스페이스 삭제"
-
 msgid "Delete session \"{workspaceName}\"?"
 msgstr "세션 \"{workspaceName}\"을(를) 삭제할까요?"
 
@@ -7577,6 +7593,9 @@ msgstr "워크스페이스 삭제"
 
 msgid "Delete workspace \"{workspaceName}\"?"
 msgstr "워크스페이스 \"{workspaceName}\"을(를) 삭제할까요?"
+
+msgid "Delete…"
+msgstr "삭제…"
 
 msgctxt "changed file badge"
 msgid "deleted"
@@ -7623,6 +7642,9 @@ msgstr "{deletedWhen} 삭제됨 · {deviceNames}"
 
 msgid "Deleted {name}"
 msgstr "{name}을(를) 삭제했습니다"
+
+msgid "Deleted 15 days after archiving"
+msgstr "보관 후 15일이 지나면 삭제됩니다"
 
 msgctxt "Paradev tool"
 msgid "Deleted automation"
@@ -8971,6 +8993,10 @@ msgstr "에이전트를 추가하지 못했습니다"
 msgid "Failed to add member"
 msgstr "멤버를 추가하지 못했습니다"
 
+#. placeholder {0}: errorMessage(result.reason, t({ message: "Unknown error" }))
+msgid "Failed to archive \"{name}\": {0}"
+msgstr "\"{name}\" 보관 실패: {0}"
+
 msgid "Failed to archive automation"
 msgstr "자동화를 보관하지 못했습니다"
 
@@ -9246,6 +9272,10 @@ msgstr "데몬을 다시 시작하지 못했습니다"
 
 msgid "Failed to restore"
 msgstr "복원하지 못했습니다"
+
+#. placeholder {0}: errorMessage(error, t({ message: "Unknown error" }))
+msgid "Failed to restore \"{name}\": {0}"
+msgstr "\"{name}\" 복원 실패: {0}"
 
 msgid "Failed to restore automation"
 msgstr "자동화를 복원하지 못했습니다"
@@ -12506,6 +12536,9 @@ msgstr "메인"
 msgid "Make all panes equal size"
 msgstr "모든 패널을 같은 크기로 맞춥니다"
 
+msgid "Make primary"
+msgstr "기본으로 지정"
+
 msgid "Make public"
 msgstr "공개"
 
@@ -12901,9 +12934,6 @@ msgstr "놓침"
 msgid "Missed <0>· 7d</0>"
 msgstr "놓침 <0>· 7일</0>"
 
-msgid "Missing a repository?"
-msgstr "리포지토리가 없나요?"
-
 msgid "Missing authorization code. Re-run"
 msgstr "인증 코드가 없습니다. 다시 실행하세요"
 
@@ -13054,6 +13084,9 @@ msgstr "{connector} 연결이 두 개 이상 일치합니다. 원하지 않는 �
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Linear 계정이 두 개 이상 연결되어 있습니다. Linear 연결을 해제한 다음 원하는 계정을 연결하세요."
+
+msgid "More ways to create"
+msgstr "다른 생성 방법"
 
 msgid "most developers"
 msgstr "대부분의 개발자"
@@ -13345,6 +13378,9 @@ msgstr "새 채팅"
 
 msgid "New Chat"
 msgstr "새 채팅"
+
+msgid "New cloud environment"
+msgstr "새 클라우드 환경"
 
 msgid "New comments on this page are sent to the agent as you leave them."
 msgstr "이 페이지에 남기는 새 댓글은 남기는 즉시 에이전트에게 전송됩니다."
@@ -14273,9 +14309,6 @@ msgstr "없음"
 msgid "None of this turn's files have changes here"
 msgstr "이 턴의 파일 중 여기에서 변경된 파일이 없습니다"
 
-msgid "None selected"
-msgstr "선택 안 됨"
-
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "아직 없습니다. GitHub, Linear, Gmail 등을 주면 내 계정으로 작업할 수 있습니다."
 
@@ -14424,6 +14457,9 @@ msgstr "아직 아무것도 없습니다."
 
 msgid "Nothing here."
 msgstr "아무것도 없습니다."
+
+msgid "Nothing installed yet. Start the agent later or write the install script."
+msgstr "아직 아무것도 설치되지 않았습니다. 나중에 에이전트를 시작하거나 설치 스크립트를 작성하세요."
 
 msgid "Nothing is running. Archive it and create a new one."
 msgstr "실행 중인 것이 없습니다. 보관하고 새로 만드세요."
@@ -16139,6 +16175,9 @@ msgstr "원하는 만큼 선택"
 msgid "Pick one in the Paradev app. It's saved to your account."
 msgstr "Paradev 앱에서 하나를 고르세요. 계정에 저장됩니다."
 
+msgid "Pick repositories. An agent then gets them installed and running in the cloud."
+msgstr "리포지토리를 선택하세요. 그러면 에이전트가 클라우드에서 설치하고 실행합니다."
+
 msgid "Pick the best agent."
 msgstr "최고의 에이전트를 고르세요."
 
@@ -16147,9 +16186,6 @@ msgstr "{hostName}에서 새 프로젝트 폴더를 선택하세요."
 
 msgid "Pick the project worktree folder on {hostName}."
 msgstr "{hostName}에서 프로젝트 worktree 폴더를 선택하세요."
-
-msgid "Pick the repositories it checks out. An agent in a cloud workspace works out what to install and gets it running."
-msgstr "체크아웃할 저장소를 선택하세요. 클라우드 워크스페이스의 에이전트가 설치할 항목을 파악하고 실행되도록 합니다."
 
 msgid "Pick the worktree folder on {hostName}."
 msgstr "{hostName}에서 worktree 폴더를 선택하세요."
@@ -16735,6 +16771,9 @@ msgstr "속성"
 
 msgid "Provide either id or slug"
 msgstr "id 또는 슬러그 중 하나를 제공하세요"
+
+msgid "Providers"
+msgstr "제공업체"
 
 msgctxt "cloud workspace status"
 msgid "Provisioning"
@@ -17407,6 +17446,9 @@ msgstr "풀 리퀘스트 새로 고침"
 
 msgid "Refresh pull requests"
 msgstr "풀 리퀘스트 새로 고침"
+
+msgid "Refresh repositories"
+msgstr "리포지토리 새로 고침"
 
 msgid "Refresh usage"
 msgstr "사용량 새로고침"
@@ -18164,6 +18206,9 @@ msgstr "\"{0}\"을(를) 복원했습니다"
 msgid "Restored \"{0}\". It is paused."
 msgstr "\"{0}\"을(를) 복원했습니다. 일시 중지 상태입니다."
 
+msgid "Restored \"{name}\""
+msgstr "\"{name}\" 복원됨"
+
 msgid "Restored \"{projectName}\""
 msgstr "\"{projectName}\"을(를) 복원했습니다"
 
@@ -18743,6 +18788,9 @@ msgstr "최대 {maxDiscount} 할인"
 msgid "Save view"
 msgstr "뷰 저장"
 
+msgid "Save without setup"
+msgstr "셋업 없이 저장"
+
 msgid "Saved"
 msgstr "저장됨"
 
@@ -19255,6 +19303,9 @@ msgstr "드롭다운에서 편집기를 선택하세요"
 msgid "Select an organization"
 msgstr "조직을 선택하세요"
 
+msgid "Select at least one repository"
+msgstr "리포지토리를 하나 이상 선택하세요"
+
 msgid "Select base branch…"
 msgstr "기준 브랜치 선택…"
 
@@ -19616,6 +19667,9 @@ msgstr "프로젝트 설정…"
 msgid "Set up this project for Paradev"
 msgstr "이 프로젝트를 Paradev에 맞게 설정하기"
 
+msgid "Set up with agent"
+msgstr "에이전트로 셋업"
+
 msgid "Set up your organization to get started"
 msgstr "조직을 설정하고 시작하세요"
 
@@ -19642,6 +19696,9 @@ msgstr "설정이 저장되었습니다"
 
 msgid "Setting up the new workspace…"
 msgstr "새 워크스페이스를 설정하는 중…"
+
+msgid "Setting up this environment in the background"
+msgstr "이 환경을 백그라운드에서 설정하고 있습니다"
 
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
@@ -20276,9 +20333,6 @@ msgstr "에이전트에게 Paradev 사용법을 알려 주는 스킬."
 msgid "Skip"
 msgstr "건너뛰기"
 
-msgid "Skip & save"
-msgstr "건너뛰고 저장"
-
 msgid "Skip All"
 msgstr "모두 건너뛰기"
 
@@ -20693,9 +20747,6 @@ msgstr "세션 시작"
 
 msgid "Start again"
 msgstr "다시 시작"
-
-msgid "Start agent"
-msgstr "에이전트 시작"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "에이전트를 자동으로 시작하세요: Sentry 오류, Linear 이슈, GitHub 풀 리퀘스트, 또는 에이전트가 스스로 정한 일정에 따라."
@@ -21994,6 +22045,12 @@ msgstr "패널은 실제 로그인 상태를 사용합니다. 에이전트는 �
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradev 데스크톱 앱은 macOS와 Linux에서 사용할 수 있습니다."
 
+msgid "The Paradev GitHub app can see only 1 repository."
+msgstr "Paradev GitHub 앱은 리포지토리 1개만 볼 수 있습니다."
+
+msgid "The Paradev GitHub app cannot see any repositories yet."
+msgstr "Paradev GitHub 앱이 아직 어떤 리포지토리도 볼 수 없습니다."
+
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}의 Paradev 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."
 
@@ -22248,6 +22305,9 @@ msgstr "이 브라우저는 Paradev에 로그인되어 있지 않습니다. 로�
 
 msgid "This build has no snapshot to restore"
 msgstr "이 빌드에는 복원할 스냅샷이 없습니다"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when it finishes."
+msgstr "30분 이상 걸릴 수 있습니다. 여기서 기다리지 않아도 됩니다. 에이전트에게 질문이 생기거나 에이전트가 작업을 마치면 Paradev가 알려 드립니다."
 
 msgid "This cannot be undone."
 msgstr "되돌릴 수 없습니다."
@@ -23499,6 +23559,9 @@ msgstr "두 컴퓨터의 호스트 서비스를 업데이트한 후 다시 시�
 msgid "Update the host service on this device and try again."
 msgstr "이 기기의 호스트 서비스를 업데이트한 후 다시 시도하세요."
 
+msgid "Update the host to archive its workspaces."
+msgstr "워크스페이스를 보관하려면 호스트를 업데이트하세요."
+
 msgid "Update the setup guide"
 msgstr "설정 가이드 업데이트"
 
@@ -24599,6 +24662,9 @@ msgstr "워크스페이스 worktree를 사용할 수 없습니다"
 msgid "Workspaces"
 msgstr "워크스페이스"
 
+msgid "Workspaces on your devices are deleted 15 days after archiving"
+msgstr "내 기기의 워크스페이스는 보관 후 15일이 지나면 삭제됩니다"
+
 msgid "Workspaces started from this environment will stop receiving it."
 msgstr "이 환경에서 시작한 워크스페이스는 더 이상 이 값을 받지 않습니다."
 
@@ -25028,9 +25094,6 @@ msgstr "내 조직"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "조직이 환경 한도({0})에 도달했습니다. 환경을 보관하거나 설정의 결제에서 업그레이드하여 더 추가하세요."
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "조직이 환경 한도 {reachedLimit}개에 도달했습니다. 공간을 만들려면 하나를 보관하세요."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"
