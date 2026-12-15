@@ -261,6 +261,9 @@ if [ -n "$SUPERSET_ROUTED_ANTHROPIC_BASE_URL" ] && [ "$ANTHROPIC_BASE_URL" = "$S
   unset ANTHROPIC_BASE_URL
 fi
 unset SUPERSET_ROUTED_ANTHROPIC_BASE_URL
+if [ -n "$SUPERSET_LOCAL_CLAUDE_TOKEN_SET" ]; then
+  unset CLAUDE_CODE_OAUTH_TOKEN SUPERSET_LOCAL_CLAUDE_TOKEN_SET
+fi
 superset_router_url=""
 if [ -n "$SUPERSET_HOME_DIR" ] && [ -n "$SUPERSET_ORGANIZATION_ID" ] \\
   && [ -z "$ANTHROPIC_BASE_URL" ] && [ ! -e "$SUPERSET_HOME_DIR/state/agent-local-default-claude" ] \\
@@ -287,6 +290,7 @@ if [ -n "$superset_router_url" ] && ! _superset_own_claude_setup "$@"; then
 elif [ -z "$SUPERSET_SANDBOX_WORKSPACE_ID$ANTHROPIC_BASE_URL" ] && [[ "$CLAUDE_CONFIG_DIR" == "$HOME"/.claude-paradev-* ]] && [ -f "$CLAUDE_CONFIG_DIR/.paradev-setup-token" ] && ! _superset_own_claude_setup "$@"; then
   unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN
   export CLAUDE_CODE_OAUTH_TOKEN="$(<"$CLAUDE_CONFIG_DIR/.paradev-setup-token")"
+  export SUPERSET_LOCAL_CLAUDE_TOKEN_SET=1
 fi
 
 `;

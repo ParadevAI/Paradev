@@ -174,15 +174,15 @@ export function AddAccountDialog({
 		}
 		if (foundLabel || (terminalAttempt > 0 && !commandSucceeded)) return;
 
-		const provisionProfile = (selection: string) => {
-			// Shares the default account's skills, plugins, MCP servers, and
-			// settings into the profile dir — a bare login there would boot
-			// the CLI on an empty install (and, for Claude, into the first-boot
-			// wizard).
+		const finishProfile = async (selection: string) => {
 			if (!hostUrl) return;
-			void getHostServiceClientByUrl(hostUrl)
-				.usage.prepareAccount.mutate({ agent, selection })
-				.catch(() => {});
+			const usage = getHostServiceClientByUrl(hostUrl).usage;
+			if (firstAccount && !switchTarget) {
+				await usage.quota.query({ forceRefresh: true });
+				await usage.setDefaultAccount.mutate({ agent, selection });
+			} else {
+				await usage.prepareAccount.mutate({ agent, selection });
+			}
 		};
 
 		const fresh = findCompletedLogin({
@@ -195,8 +195,12 @@ export function AddAccountDialog({
 		});
 		if (fresh) {
 			setFoundLabel(fresh.label);
-			onAccountAdded(switchTarget ? undefined : "local");
-			if (fresh.selection) provisionProfile(fresh.selection);
+			const added = () => onAccountAdded(switchTarget ? undefined : "local");
+			if (fresh.selection)
+				void finishProfile(fresh.selection)
+					.catch(() => {})
+					.then(added);
+			else added();
 		}
 	}, [
 		open,
@@ -204,6 +208,7 @@ export function AddAccountDialog({
 		agent,
 		loginTarget,
 		switchTarget,
+		firstAccount,
 		foundLabel,
 		onAccountAdded,
 		hostUrl,

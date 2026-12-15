@@ -38,9 +38,7 @@ export function AgentsSettingsPage() {
 			? [{ agent: "agy" as const, ...agy }]
 			: []),
 	];
-	const groups = claude.isPending
-		? []
-		: providers.filter((provider) => provider.accounts.length > 0);
+	const groups = providers.filter((provider) => provider.accounts.length > 0);
 
 	return (
 		<div className="mx-auto w-full max-w-4xl space-y-8 p-6">
@@ -72,27 +70,30 @@ export function AgentsSettingsPage() {
 						<Trans>Can't load your Paradev accounts right now.</Trans>
 					</p>
 				)}
-				{groups.length === 0 ? (
-					<AccountsTable accounts={[]} isPending={claude.isPending} />
+				{groups.length > 0 ? null : claude.addDisabled ? (
+					<p className="text-xs text-muted-foreground">
+						<Trans>The host service on this computer is not running.</Trans>
+					</p>
 				) : (
-					groups.map((provider) => {
-						const icon = getPresetIcon(provider.agent, isDark);
-						return (
-							<div key={provider.agent} className="space-y-2 pb-4">
-								<h3 className="flex items-center gap-2 text-sm font-medium">
-									{icon && <img src={icon} alt="" className="size-4" />}
-									{QUOTA_AGENT_LABELS[provider.agent]}
-								</h3>
-								<AccountsTable
-									agent={provider.agent}
-									accounts={provider.accounts}
-									showLocalTag
-									actionsFor={provider.actionsFor}
-								/>
-							</div>
-						);
-					})
+					<AccountsTable accounts={[]} isPending={claude.isPending} />
 				)}
+				{groups.map((provider) => {
+					const icon = getPresetIcon(provider.agent, isDark);
+					return (
+						<div key={provider.agent} className="space-y-2 pb-4">
+							<h3 className="flex items-center gap-2 text-sm font-medium">
+								{icon && <img src={icon} alt="" className="size-4" />}
+								{QUOTA_AGENT_LABELS[provider.agent]}
+							</h3>
+							<AccountsTable
+								agent={provider.agent}
+								accounts={provider.accounts}
+								showLocalTag
+								actionsFor={provider.actionsFor}
+							/>
+						</div>
+					);
+				})}
 				{providers.map((provider) => (
 					<Fragment key={provider.agent}>{provider.dialogs}</Fragment>
 				))}

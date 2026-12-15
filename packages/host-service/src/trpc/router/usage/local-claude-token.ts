@@ -1,4 +1,11 @@
-import { mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises";
+import {
+	mkdtemp,
+	readdir,
+	readFile,
+	rename,
+	rm,
+	writeFile,
+} from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
@@ -24,6 +31,11 @@ export async function createLocalClaudeProfile(
 ) {
 	const dir = await mkdtemp(join(home, PREFIX));
 	try {
+		await writeFile(
+			join(dir, ".claude.json"),
+			JSON.stringify({ hasCompletedOnboarding: true }),
+			{ mode: 0o600, flag: "wx" },
+		);
 		await provision(dir);
 		await writeFile(join(dir, LABEL_FILE), label, { mode: 0o600, flag: "wx" });
 		await writeFile(join(dir, TOKEN_FILE), token, { mode: 0o600, flag: "wx" });
@@ -52,6 +64,15 @@ export async function replaceLocalClaudeToken(
 		throw new Error(`No local Claude token account at ${dir}.`);
 	await writePrivate(join(dir, TOKEN_FILE), token);
 	await writePrivate(join(dir, LABEL_FILE), label);
+}
+
+export async function findLocalClaudeProfile(token: string, home = homedir()) {
+	for (const name of await readdir(home)) {
+		if (!name.startsWith(PREFIX)) continue;
+		const dir = join(home, name);
+		if ((await localClaudeToken(dir)) === token) return dir;
+	}
+	return null;
 }
 
 export async function localClaudeLabel(dir: string) {

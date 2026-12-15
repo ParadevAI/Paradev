@@ -43,6 +43,7 @@ import {
 } from "./leaderboard-payload";
 import {
 	createLocalClaudeProfile,
+	findLocalClaudeProfile,
 	localClaudeTokenInput,
 	replaceLocalClaudeToken,
 } from "./local-claude-token";
@@ -135,8 +136,10 @@ export const usageRouter = router({
 	addLocalClaudeToken: protectedProcedure
 		.input(localClaudeTokenInput)
 		.mutation(async ({ ctx, input }) => {
-			if (input.replace) {
-				await replaceLocalClaudeToken(input, input.replace).catch((error) => {
+			const existing =
+				input.replace ?? (await findLocalClaudeProfile(input.token));
+			if (existing) {
+				await replaceLocalClaudeToken(input, existing).catch((error) => {
 					throw new TRPCError({
 						code: "BAD_REQUEST",
 						message: error instanceof Error ? error.message : String(error),
@@ -144,7 +147,7 @@ export const usageRouter = router({
 				});
 			}
 			const dir =
-				input.replace ??
+				existing ??
 				(await createLocalClaudeProfile(input, provisionClaudeAccount));
 			cachedQuota = null;
 			if (input.makeDefault) {

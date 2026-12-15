@@ -1,10 +1,11 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readProfileCredential } from "./claude";
 import {
 	createLocalClaudeProfile,
+	findLocalClaudeProfile,
 	localClaudeTokenInput,
 	replaceLocalClaudeToken,
 } from "./local-claude-token";
@@ -24,6 +25,9 @@ test("a local setup token is private and discoverable without a CLI login", asyn
 		expect((await stat(join(dir, ".paradev-setup-token"))).mode & 0o777).toBe(
 			0o600,
 		);
+		expect(
+			JSON.parse(await readFile(join(dir, ".claude.json"), "utf8")),
+		).toEqual({ hasCompletedOnboarding: true });
 		const [profile] = await discoverClaudeProfiles([dir]);
 		if (!profile) throw new Error("profile not discovered");
 		expect(profile.setupTokenLabel).toBe("Work");
@@ -70,6 +74,8 @@ test("a replaced token keeps the profile and rejects other directories", async (
 			accessToken: token,
 			selection: dir,
 		});
+		expect(await findLocalClaudeProfile(token, home)).toBe(dir);
+		expect(await findLocalClaudeProfile(input.token, home)).toBeNull();
 		await expect(
 			replaceLocalClaudeToken({ token, label: "Personal" }, home, home),
 		).rejects.toThrow("No local Claude token account");

@@ -77,6 +77,18 @@ describe("buildClaudeRouterBlock", () => {
 		).toBe("");
 	});
 
+	it("drops an inherited host token when a nested launch selects another profile", () => {
+		const inherited = {
+			CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-parent",
+			SUPERSET_LOCAL_CLAUDE_TOKEN_SET: "1",
+			CLAUDE_CONFIG_DIR: join(BIN_DIR, ".claude-2"),
+		};
+		expect(launch(inherited).OAUTH).toBe("");
+		expect(launch({ CLAUDE_CODE_OAUTH_TOKEN: "sk-ant-oat01-own" }).OAUTH).toBe(
+			"sk-ant-oat01-own",
+		);
+	});
+
 	it("sends Claude Code through the router with a refreshing token helper", () => {
 		const result = launch({
 			SUPERSET_HOME_DIR: home("https://router.test"),

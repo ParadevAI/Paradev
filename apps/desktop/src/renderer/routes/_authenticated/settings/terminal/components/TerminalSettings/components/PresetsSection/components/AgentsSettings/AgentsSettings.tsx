@@ -300,6 +300,14 @@ export function AgentsSettings({
 			if (selectedAgentId !== null) setSelectedAgentId(null);
 			return;
 		}
+		if (singleAgent) {
+			const target = initialAgentId
+				? findLinkedAgent(configs, initialAgentId)
+				: undefined;
+			if ((target?.id ?? null) !== selectedAgentId)
+				setSelectedAgentId(target?.id ?? null);
+			return;
+		}
 		if (!initialAgentId) {
 			consumedInitialAgentIdRef.current = null;
 		} else if (consumedInitialAgentIdRef.current !== initialAgentId) {
@@ -320,7 +328,7 @@ export function AgentsSettings({
 		}
 		const stillExists = configs.some((c) => c.id === selectedAgentId);
 		if (!stillExists) setSelectedAgentId(configs[0].id);
-	}, [configs, selectedAgentId, initialAgentId, searchQuery]);
+	}, [configs, selectedAgentId, initialAgentId, searchQuery, singleAgent]);
 
 	const selectedAgent = configs.find((c) => c.id === selectedAgentId) ?? null;
 
