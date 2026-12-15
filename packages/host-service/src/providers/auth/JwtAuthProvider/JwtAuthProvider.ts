@@ -1,3 +1,4 @@
+import { fetchCloudApi } from "../../../api/fetchCloudApi";
 import type { ApiAuthProvider } from "../types";
 
 const JWT_REFRESH_BUFFER_MS = 5 * 60 * 1000;
@@ -106,7 +107,7 @@ export class JwtApiAuthProvider implements ApiAuthProvider {
 			// better-auth's apiKey plugin reads `sk_live_…` from x-api-key, not
 			// Authorization: Bearer; mirror what the CLI's tRPC client does in
 			// packages/cli/src/lib/api-client.ts.
-			const response = await fetch(`${this.apiUrl}/api/auth/token`, {
+			const response = await fetchCloudApi(`${this.apiUrl}/api/auth/token`, {
 				headers: sessionToken.startsWith("sk_live_")
 					? { "x-api-key": sessionToken }
 					: { Authorization: `Bearer ${sessionToken}` },

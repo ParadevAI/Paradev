@@ -1,4 +1,5 @@
 import { isTelemetryEnabled } from "@superset/agent-setup/telemetry";
+import { fetchCloudApi } from "@superset/host-service/fetch-cloud-api";
 import {
 	ORGANIZATION_HEADER,
 	TELEMETRY_HEADER,
@@ -23,7 +24,7 @@ export async function fetchWithDeadline(
 	timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<Response> {
 	const deadline = AbortSignal.timeout(timeoutMs);
-	const response = await fetch(input, {
+	const response = await fetchCloudApi(input, {
 		...init,
 		signal: init.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
 	});
