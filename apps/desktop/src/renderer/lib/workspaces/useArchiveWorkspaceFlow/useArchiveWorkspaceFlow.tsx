@@ -198,12 +198,15 @@ export function useArchiveWorkspaceFlow(): UseArchiveWorkspaceFlow {
 			const undo = () => {
 				useUndoStack.getState().remove(undoEntryId);
 				toast.dismiss(toastId);
+				const mayOpen = isStillWhereArchiveLeftUs();
 				for (const workspaceId of archivedIds) {
 					void unarchiveWorkspace({
 						workspaceId,
 						source: "undo-toast",
 						shouldOpen: () =>
-							workspaceId === activeWorkspaceId && isStillWhereArchiveLeftUs(),
+							mayOpen &&
+							workspaceId === activeWorkspaceId &&
+							isStillWhereArchiveLeftUs(),
 					});
 				}
 			};

@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useHostProjects } from "renderer/hooks/host-projects/useHostProjects";
 import { useHostTagFolders } from "renderer/hooks/host-projects/useHostTagFolders";
-import { toHostWorkspaceRow } from "renderer/hooks/host-workspaces/useHostWorkspaces/useHostWorkspaces.utils";
 import { getHostServiceClientByUrl } from "renderer/lib/host-service-client";
 import { useCollections } from "renderer/routes/_authenticated/providers/CollectionsProvider";
 import { isSidebarWorkspaceVisible } from "renderer/routes/_authenticated/providers/CollectionsProvider/dashboardSidebarLocal";
@@ -128,11 +127,9 @@ export function useMigrateLegacySidebarFolders(): void {
 						id: workspaceId,
 						tags,
 					});
-					cache.upsertWorkspace({
-						...toHostWorkspaceRow(workspace),
-						tags,
-						updatedAt: new Date(),
-					});
+					// Refetch, not upsert: the captured row can be stale by now (an
+					// archive or restore during the write), and replaying it reverts that.
+					cache.invalidateHost(workspace.hostId);
 				},
 				insertSection: (row) => {
 					if (collections.sidebarSections.get(row.sectionId)) return;

@@ -54,24 +54,26 @@ describe("runArchivedWorkspaceCleanup", () => {
 	}
 
 	async function run(unsaved: string[] = []): Promise<string[]> {
-		const destroyed: string[] = [];
+		const inputs: { workspaceId: string }[] = [];
 		await runArchivedWorkspaceCleanup(
 			{ db: scenario.host.db } as unknown as HostServiceContext,
 			{
 				now: NOW,
 				isSafeToDelete: async (_ctx, id) => !unsaved.includes(id),
 				destroy: async (_ctx, input) => {
-					destroyed.push(input.workspaceId);
-					expect(input).toMatchObject({
-						force: false,
-						deleteBranch: false,
-						keepUnsavedWork: true,
-					});
+					inputs.push(input);
 					return undefined as never;
 				},
 			},
 		);
-		return destroyed;
+		for (const input of inputs) {
+			expect(input).toMatchObject({
+				force: false,
+				deleteBranch: false,
+				keepUnsavedWork: true,
+			});
+		}
+		return inputs.map((input) => input.workspaceId);
 	}
 
 	test("deletes only expired user archives with nothing unsaved", async () => {

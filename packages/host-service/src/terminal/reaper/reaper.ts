@@ -5,6 +5,7 @@ import {
 	terminalSessions,
 	workspaces,
 } from "../../db/schema.ts";
+import type { EventBus } from "../../events/index.ts";
 import { chatPortTerminalIds, portManager } from "../../ports/port-manager.ts";
 import { markTerminalAgentBindingEnded } from "../../terminal-agents/persistence.ts";
 import {
@@ -431,6 +432,7 @@ async function reapOrphanedSessions(
 	rowlessPendingSecondPass: Set<string>,
 	missingObservations: MissingTerminalObservations,
 	observeMissing: boolean,
+	eventBus: EventBus | undefined,
 ): Promise<ReapResult> {
 	// Sync the port scanner before the empty-list short-circuit below so an idle
 	// daemon still drops stale scans.
@@ -544,6 +546,7 @@ async function reapOrphanedSessions(
 						terminalId,
 						db,
 						stillWanted,
+						{ workspaceId, eventBus },
 					);
 					if (result.suspended) suspended += 1;
 				} catch (err) {
@@ -564,7 +567,10 @@ async function reapOrphanedSessions(
 	return { reaped, failed, suspended };
 }
 
-export function startTerminalReaper(db: HostDb): () => void {
+export function startTerminalReaper(
+	db: HostDb,
+	eventBus?: EventBus,
+): () => void {
 	const rowlessPendingSecondPass = new Set<string>();
 	const missingObservations = new MissingTerminalObservations();
 	let running = false;
@@ -576,6 +582,7 @@ export function startTerminalReaper(db: HostDb): () => void {
 			rowlessPendingSecondPass,
 			missingObservations,
 			observeMissing,
+			eventBus,
 		)
 			.then((result) => {
 				if (result.reaped > 0 || result.failed > 0) {

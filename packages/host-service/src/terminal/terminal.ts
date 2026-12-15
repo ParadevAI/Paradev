@@ -3015,10 +3015,11 @@ export function suspendSessionAndWait(
 	terminalId: string,
 	db: HostDb,
 	stillWanted: () => boolean = () => true,
+	owner?: { workspaceId: string; eventBus?: EventBus },
 ): Promise<{ terminalId: string; suspended: boolean }> {
 	return lifecycleOperations.run(terminalId, () =>
 		stillWanted()
-			? suspendSessionUnlocked(terminalId, db)
+			? suspendSessionUnlocked(terminalId, db, owner)
 			: Promise.resolve({ terminalId, suspended: false }),
 	);
 }
@@ -3026,6 +3027,7 @@ export function suspendSessionAndWait(
 async function suspendSessionUnlocked(
 	terminalId: string,
 	db: HostDb,
+	owner: { workspaceId: string; eventBus?: EventBus } | undefined,
 ): Promise<{ terminalId: string; suspended: boolean }> {
 	const { session, closeResult } = await killSessionRuntime(terminalId);
 	if (!closeResult.succeeded) return { terminalId, suspended: false };
@@ -3034,10 +3036,14 @@ async function suspendSessionUnlocked(
 	const suspended = markTerminalSessionSuspended(db, terminalId, endedAt);
 
 	// Same reasoning as dispose: the daemon callbacks are gone, so onExit will
-	// never announce this pty's death — tell any refetching reader now.
-	if (session && !session.exited) {
-		session.eventBus?.broadcastTerminalLifecycle({
-			workspaceId: session.workspaceId,
+	// never announce this pty's death — tell any refetching reader now. A
+	// session never adopted after a restart has no in-memory entry, so the
+	// caller's owner carries the workspace and bus.
+	const eventBus = session?.eventBus ?? owner?.eventBus;
+	const workspaceId = session?.workspaceId ?? owner?.workspaceId;
+	if (suspended && !session?.exited && eventBus && workspaceId) {
+		eventBus.broadcastTerminalLifecycle({
+			workspaceId,
 			terminalId,
 			eventType: "exit",
 			exitCode: 0,
@@ -3290,14 +3296,21 @@ async function createTerminalSessionUnlocked({
 	// kill it on its next tick. Adoption and unlisted (teardown) sessions are
 	// not "use" and leave the stamp alone. No `api` here, so this path emits
 	// no analytics; every user-facing unarchive goes through the router.
-	if (
-		!adoptOnly &&
-		listed &&
-		isUserArchived(workspace) &&
-		eventBus !== undefined
-	) {
-		unarchiveLocalWorkspace({ db, eventBus }, workspaceId, "terminal-create");
-	}
+	const reactivateIfArchived = () => {
+		if (!adoptOnly && listed && eventBus !== undefined) {
+			const current = db.query.workspaces
+				.findFirst({ where: eq(workspaces.id, workspaceId) })
+				.sync();
+			if (current && isUserArchived(current)) {
+				unarchiveLocalWorkspace(
+					{ db, eventBus },
+					workspaceId,
+					"terminal-create",
+				);
+			}
+		}
+	};
+	reactivateIfArchived();
 
 	// Derive root path from the workspace's project. Session workspaces
 	// (null projectId) have no main repo; the session dir is the only root.
@@ -3456,6 +3469,8 @@ async function createTerminalSessionUnlocked({
 	}
 	const pty: DaemonPty = makeDaemonPty(daemon, terminalId, openResult.pid);
 
+	// An archive can land while the daemon opens the pty; check again here.
+	if (!isAdopted) reactivateIfArchived();
 	const createdAt = Date.now();
 
 	db.insert(terminalSessions)

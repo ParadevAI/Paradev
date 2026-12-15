@@ -967,9 +967,7 @@ export async function runAgentInWorkspace(
 	// Ahead of the launch path: continuing costs no pty and no trust seeding.
 	const continued = await continueAgent(ctx, input);
 	if (continued) {
-		if (isUserArchived(workspace)) {
-			unarchiveLocalWorkspace(ctx, workspace.id, "terminal-create");
-		}
+		reactivateWorkspace(ctx, workspace);
 		return continued;
 	}
 
@@ -978,10 +976,27 @@ export async function runAgentInWorkspace(
 	});
 	const config = resolveHostAgentConfig(ctx.db, input.agent);
 	if (config) await seedWorkspaceAgentTrust(ctx.db, workspace, config);
-	return (
-		launchChatAgent(ctx, input, workspace.worktreePath, launch.terminalId) ??
-		runTerminalAgent(ctx, input, launch.terminalId)
+	const chat = launchChatAgent(
+		ctx,
+		input,
+		workspace.worktreePath,
+		launch.terminalId,
 	);
+	if (chat) {
+		reactivateWorkspace(ctx, workspace);
+		return chat;
+	}
+	return runTerminalAgent(ctx, input, launch.terminalId);
+}
+
+/** New agent work brings a user-archived workspace back, so it never runs hidden. */
+function reactivateWorkspace(
+	ctx: HostServiceContext,
+	workspace: Parameters<typeof isUserArchived>[0] & { id: string },
+): void {
+	if (isUserArchived(workspace)) {
+		unarchiveLocalWorkspace(ctx, workspace.id, "terminal-create");
+	}
 }
 
 export const agentsRouter = router({
