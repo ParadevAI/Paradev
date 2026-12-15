@@ -5132,9 +5132,6 @@ msgstr "この環境ではクラウドエージェントはMCPサーバーを使
 msgid "Cloud allowance used up."
 msgstr "クラウドの利用枠を使い切りました。"
 
-msgid "Cloud environment setup"
-msgstr "クラウド環境のセットアップ"
-
 msgid "Cloud environments"
 msgstr "クラウド環境"
 
@@ -19686,6 +19683,9 @@ msgstr "設定を保存しました"
 msgid "Setting up the new workspace…"
 msgstr "新しいワークスペースを準備しています…"
 
+msgid "Setting up this environment in the background"
+msgstr "この環境をバックグラウンドでセットアップしています"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "ワークスペースの説明を設定中"
@@ -22279,6 +22279,9 @@ msgstr "このブラウザは Paradev にサインインしていません。サ
 
 msgid "This build has no snapshot to restore"
 msgstr "このビルドには復元できるスナップショットがありません"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when it finishes."
+msgstr "30 分以上かかることがあります。ここで待つ必要はありません。エージェントから質問があるときと、エージェントの作業が終わったときに Paradev が通知します。"
 
 msgid "This cannot be undone."
 msgstr "この操作は元に戻せません。"

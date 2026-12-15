@@ -5132,9 +5132,6 @@ msgstr "Облачные агенты не получают серверов MCP
 msgid "Cloud allowance used up."
 msgstr "Облачный объём исчерпан."
 
-msgid "Cloud environment setup"
-msgstr "Настройка облачного окружения"
-
 msgid "Cloud environments"
 msgstr "Облачные окружения"
 
@@ -19686,6 +19683,9 @@ msgstr "Настройка сохранена"
 msgid "Setting up the new workspace…"
 msgstr "Настройка новой рабочей области…"
 
+msgid "Setting up this environment in the background"
+msgstr "Это окружение настраивается в фоновом режиме"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "Задание описания рабочей области"
@@ -22279,6 +22279,9 @@ msgstr "В этом браузере не выполнен вход в Paradev. 
 
 msgid "This build has no snapshot to restore"
 msgstr "У этой сборки нет снимка для восстановления"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when it finishes."
+msgstr "Это может занять 30 минут или больше. Вам не нужно оставаться здесь: Paradev уведомит вас, если у агента появится вопрос и когда он закончит."
 
 msgid "This cannot be undone."
 msgstr "Это нельзя отменить."

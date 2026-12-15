@@ -5132,9 +5132,6 @@ msgstr "Os agentes na nuvem não têm servidores MCP neste ambiente."
 msgid "Cloud allowance used up."
 msgstr "Franquia da nuvem esgotada."
 
-msgid "Cloud environment setup"
-msgstr "Configuração do ambiente na nuvem"
-
 msgid "Cloud environments"
 msgstr "Ambientes na nuvem"
 
@@ -19686,6 +19683,9 @@ msgstr "Configuração salva"
 msgid "Setting up the new workspace…"
 msgstr "Configurando a nova área de trabalho…"
 
+msgid "Setting up this environment in the background"
+msgstr "Configurando este ambiente em segundo plano"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "Definindo descrição da área de trabalho"
@@ -22279,6 +22279,9 @@ msgstr "Este navegador não está conectado ao Paradev. Entre para continuar par
 
 msgid "This build has no snapshot to restore"
 msgstr "Este build não tem um snapshot para restaurar"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when it finishes."
+msgstr "Isso pode levar 30 minutos ou mais. Você não precisa ficar aqui: o Paradev avisa se o agente tiver uma pergunta e quando ele terminar."
 
 msgid "This cannot be undone."
 msgstr "Não dá para desfazer."

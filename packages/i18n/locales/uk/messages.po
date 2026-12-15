@@ -5126,9 +5126,6 @@ msgstr "Хмарні агенти не отримують MCP-серверів �
 msgid "Cloud allowance used up."
 msgstr "Хмарний обсяг вичерпано."
 
-msgid "Cloud environment setup"
-msgstr "Налаштування хмарного середовища"
-
 msgid "Cloud environments"
 msgstr "Хмарні середовища"
 
@@ -19680,6 +19677,9 @@ msgstr "Налаштування збережено"
 msgid "Setting up the new workspace…"
 msgstr "Налаштування нового робочого простору…"
 
+msgid "Setting up this environment in the background"
+msgstr "Це середовище налаштовується у фоновому режимі"
+
 msgctxt "Paradev tool"
 msgid "Setting workspace description"
 msgstr "Задання опису робочого простору"
@@ -22273,6 +22273,9 @@ msgstr "У цьому браузері не виконано вхід у Paradev
 
 msgid "This build has no snapshot to restore"
 msgstr "Ця збірка не має знімка для відновлення"
+
+msgid "This can take 30 minutes or more. You don't need to stay here: Paradev notifies you if the agent has a question and when it finishes."
+msgstr "Це може тривати 30 хвилин або довше. Вам не потрібно залишатися тут: Paradev повідомить вас, якщо агент матиме запитання і коли він завершить роботу."
 
 msgid "This cannot be undone."
 msgstr "Цю дію неможливо скасувати."
