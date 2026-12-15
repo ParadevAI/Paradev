@@ -909,6 +909,9 @@ msgstr "{count, plural, one {파일 #개} other {파일 #개}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, other {외 #개}}"
 
+msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
+msgstr "{count, plural, other {{owner}의 리포지토리 #개}}"
+
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {검색 #회} other {검색 #회}}"
 
@@ -2334,6 +2337,9 @@ msgstr "프롬프트를 추가하세요. 예: $sentry에서 크래시 찾기"
 msgid "Add rate limits to the public API"
 msgstr "공개 API에 속도 제한 추가"
 
+msgid "Add repositories"
+msgstr "리포지토리 추가"
+
 msgid "Add repository"
 msgstr "저장소 추가"
 
@@ -2908,9 +2914,6 @@ msgstr "여기서 에이전트가 아직 작업 중입니다. 다시 시도하�
 
 msgid "An agent is watching"
 msgstr "에이전트가 지켜보는 중"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "에이전트가 클라우드 워크스페이스에서 이 환경을 설정합니다(약 20분 이상). 의존성을 설치하고 설정 구성을 작성하며 필요한 시크릿을 요청합니다. 언제든 중단하거나 워크스페이스에서 직접 이어받아 설정을 마칠 수 있습니다."
 
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "에이전트가 함수와 파일 전체를 작성하는 동안 사람이 모든 단계를 지켜보고 모든 명령을 승인합니다. 에이전트 하나에 사람 하나. 더 빠르지만 여전히 순차적입니다."
@@ -4750,9 +4753,6 @@ msgstr "모델 선택"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "AWS Marketplace가 청구할 조직을 선택하세요. 구독 하나에는 조직 하나만 연결할 수 있습니다."
 
-msgid "Choose the primary repository"
-msgstr "기본 리포지토리 선택"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "인앱 브라우저에서 삭제할 항목을 선택하세요."
 
@@ -5247,8 +5247,8 @@ msgstr "클라우드 워크스페이스에는 유료 플랜이 필요합니다."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "클라우드 워크스페이스에는 Team 또는 Ultra 플랜이 필요합니다. 시작하려면 설정의 결제에서 업그레이드하세요."
 
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "클라우드 워크스페이스는 이 리포지토리에서 열리며, 해당 Paradev 구성이 셋업을 실행합니다. 나머지는 옆에 체크아웃됩니다."
+msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
+msgstr "클라우드 워크스페이스는 기본 리포지토리에서 열리며, 해당 Paradev 구성이 셋업을 실행합니다."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "클라우드 워크스페이스는 각 에이전트를 해당 에이전트의 계정으로 실행합니다. 사용하는 에이전트를 추가하세요. 나중에 설정 → 에이전트에서 더 추가할 수 있습니다."
@@ -5521,9 +5521,6 @@ msgstr "config.json은 JSON 객체여야 합니다"
 msgid "Configure"
 msgstr "구성"
 
-msgid "Configure access"
-msgstr "액세스 설정"
-
 msgid "Configure agents…"
 msgstr "에이전트 구성…"
 
@@ -5724,9 +5721,6 @@ msgstr "{connectedOrgName}에 연결됨"
 
 msgid "Connected to GitHub"
 msgstr "GitHub에 연결됨"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "{accountLogin}(으)로 GitHub에 연결됨"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "연결되었지만 Microsoft Graph가 알림 구독을 거부했습니다."
@@ -12545,6 +12539,9 @@ msgstr "모든 패널을 같은 크기로 맞춥니다"
 msgid "Make default"
 msgstr "기본값으로 설정"
 
+msgid "Make primary"
+msgstr "기본으로 지정"
+
 msgid "Make public"
 msgstr "공개"
 
@@ -12940,9 +12937,6 @@ msgstr "놓침"
 msgid "Missed <0>· 7d</0>"
 msgstr "놓침 <0>· 7일</0>"
 
-msgid "Missing a repository?"
-msgstr "리포지토리가 없나요?"
-
 msgid "Missing authorization code. Re-run"
 msgstr "인증 코드가 없습니다. 다시 실행하세요"
 
@@ -13093,6 +13087,9 @@ msgstr "{connector} 연결이 두 개 이상 일치합니다. 원하지 않는 �
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Linear 계정이 두 개 이상 연결되어 있습니다. Linear 연결을 해제한 다음 원하는 계정을 연결하세요."
+
+msgid "More ways to create"
+msgstr "다른 생성 방법"
 
 msgid "most developers"
 msgstr "대부분의 개발자"
@@ -14308,9 +14305,6 @@ msgstr "없음"
 
 msgid "None of this turn's files have changes here"
 msgstr "이 턴의 파일 중 여기에서 변경된 파일이 없습니다"
-
-msgid "None selected"
-msgstr "선택 안 됨"
 
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "아직 없습니다. GitHub, Linear, Gmail 등을 주면 내 계정으로 작업할 수 있습니다."
@@ -16237,6 +16231,9 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "계획"
 
+msgid "Plan limit reached"
+msgstr "플랜 한도에 도달함"
+
 msgid "Plan restored"
 msgstr "플랜이 복원되었습니다"
 
@@ -17443,6 +17440,9 @@ msgstr "풀 리퀘스트 새로 고침"
 
 msgid "Refresh pull requests"
 msgstr "풀 리퀘스트 새로 고침"
+
+msgid "Refresh repositories"
+msgstr "리포지토리 새로 고침"
 
 msgid "Refresh usage"
 msgstr "사용량 새로고침"
@@ -18779,6 +18779,9 @@ msgstr "최대 {maxDiscount} 할인"
 msgid "Save view"
 msgstr "뷰 저장"
 
+msgid "Save without setup"
+msgstr "셋업 없이 저장"
+
 msgid "Saved"
 msgstr "저장됨"
 
@@ -18808,6 +18811,9 @@ msgstr "다운로드 폴더에 저장했습니다"
 
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "저장했습니다. 새 워크스페이스와 다음 빌드에 적용되며, 실행 중인 워크스페이스는 다시 시작할 때 적용됩니다."
+
+msgid "Saves the repositories now. Nothing is installed until you set it up."
+msgstr "리포지토리를 지금 저장합니다. 셋업하기 전까지는 아무것도 설치되지 않습니다."
 
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "설치된 모든 것을 포함해 이 워크스페이스의 현재 상태를 저장합니다. {name}에서 만드는 새 워크스페이스는 이 체크포인트에서 시작합니다. 저장하는 동안 워크스페이스가 잠시 멈춥니다."
@@ -19267,6 +19273,9 @@ msgstr "풀 리퀘스트를 보려면 프로젝트를 선택하세요."
 msgid "Select a pull request to preview it here."
 msgstr "풀 리퀘스트를 선택하면 여기에서 미리 볼 수 있습니다."
 
+msgid "Select a repository to continue"
+msgstr "계속하려면 리포지토리를 선택하세요"
+
 msgid "Select a team"
 msgstr "팀 선택"
 
@@ -19652,6 +19661,9 @@ msgstr "프로젝트 설정…"
 msgid "Set up this project for Paradev"
 msgstr "이 프로젝트를 Paradev에 맞게 설정하기"
 
+msgid "Set up with agent"
+msgstr "에이전트로 셋업"
+
 msgid "Set up your organization to get started"
 msgstr "조직을 설정하고 시작하세요"
 
@@ -19718,6 +19730,9 @@ msgstr "설정 스크립트 (t3.json 변환 후)"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "설정이 중지되었습니다. 이유는 아래 출력에 있습니다."
+
+msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
+msgstr "셋업에는 약 20분이 걸립니다. 언제든 진행 상황을 보고, 질문에 답하거나, 직접 이어받을 수 있습니다."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "여러 GitHub 계정이 연결되어 있습니다. 웹 앱에서 연결을 해제할 계정을 선택하거나 CLI를 업데이트하세요."
@@ -20306,9 +20321,6 @@ msgstr "에이전트에게 Paradev 사용법을 알려 주는 스킬."
 msgid "Skip"
 msgstr "건너뛰기"
 
-msgid "Skip & save"
-msgstr "건너뛰고 저장"
-
 msgid "Skip All"
 msgstr "모두 건너뛰기"
 
@@ -20723,9 +20735,6 @@ msgstr "세션 시작"
 
 msgid "Start again"
 msgstr "다시 시작"
-
-msgid "Start agent"
-msgstr "에이전트 시작"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "에이전트를 자동으로 시작하세요: Sentry 오류, Linear 이슈, GitHub 풀 리퀘스트, 또는 에이전트가 스스로 정한 일정에 따라."
@@ -22017,6 +22026,12 @@ msgstr "패널은 실제 로그인 상태를 사용합니다. 에이전트는 �
 
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradev 데스크톱 앱은 macOS와 Linux에서 사용할 수 있습니다."
+
+msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
+msgstr "Paradev GitHub 앱은 <0>{owner}</0>에서 리포지토리 1개만 볼 수 있습니다."
+
+msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
+msgstr "Paradev GitHub 앱은 <0>{owner}</0>에서 어떤 리포지토리도 볼 수 없습니다."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization}의 Paradev 호스트 서비스가 예기치 않게 중지되었으며({cause}) 자동으로 다시 시작하지 못했습니다."

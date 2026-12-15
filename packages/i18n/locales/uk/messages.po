@@ -903,6 +903,9 @@ msgstr "{count, plural, one {# файл} few {# файли} many {# файлів
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {ще # елемент} few {ще # елементи} many {ще # елементів} other {ще # елемента}}"
 
+msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
+msgstr "{count, plural, one {# репозиторій з {owner}} few {# репозиторії з {owner}} many {# репозиторіїв з {owner}} other {# репозиторію з {owner}}}"
+
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# пошук} few {# пошуки} many {# пошуків} other {# пошуку}}"
 
@@ -2328,6 +2331,9 @@ msgstr "Додайте промпт, наприклад: знайди збої �
 msgid "Add rate limits to the public API"
 msgstr "Додай обмеження частоти запитів до публічного API"
 
+msgid "Add repositories"
+msgstr "Додати репозиторії"
+
 msgid "Add repository"
 msgstr "Додати репозиторій"
 
@@ -2902,9 +2908,6 @@ msgstr "Тут ще працює агент. Повторіть, щоб зупи
 
 msgid "An agent is watching"
 msgstr "Агент відстежує"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "Агент налаштує це середовище в хмарному робочому просторі (близько 20 хвилин або довше): встановить залежності, запише конфігурацію й попросить потрібні секрети. Його можна перервати будь-коли або продовжити роботу в робочому просторі й завершити налаштування самостійно."
 
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "Агент пише цілі функції й файли, а людина стежить за кожним кроком і схвалює кожну команду. Один агент, одна людина. Швидше, але все ще послідовно."
@@ -4744,9 +4747,6 @@ msgstr "Виберіть модель"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "Виберіть організацію, якій AWS Marketplace виставлятиме рахунки. Кожна підписка прив’язується до однієї організації."
 
-msgid "Choose the primary repository"
-msgstr "Виберіть основний репозиторій"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "Виберіть, що очистити у вбудованому браузері."
 
@@ -5241,8 +5241,8 @@ msgstr "Для хмарних робочих просторів потрібен
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Для хмарних робочих просторів потрібен тариф Team або Ultra. Щоб запустити такий простір, перейдіть на вищий тариф у розділі Налаштування, Оплата."
 
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "Хмарні робочі простори відкриваються в ньому, а його конфігурація Paradev виконує налаштування. Інші репозиторії клонуються поруч із ним."
+msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
+msgstr "Хмарні робочі простори відкриваються в основному репозиторії, а його конфігурація Paradev виконує налаштування."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Хмарні робочі простори запускають кожного агента з його власним обліковим записом. Додайте агентів, якими користуєтеся. Інших можна додати пізніше в «Налаштування → Агенти»."
@@ -5515,9 +5515,6 @@ msgstr "config.json має бути об'єктом JSON"
 msgid "Configure"
 msgstr "Налаштувати"
 
-msgid "Configure access"
-msgstr "Налаштувати доступ"
-
 msgid "Configure agents…"
 msgstr "Налаштувати агентів…"
 
@@ -5718,9 +5715,6 @@ msgstr "Підключено до {connectedOrgName}"
 
 msgid "Connected to GitHub"
 msgstr "Підключено до GitHub"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "Підключено до GitHub як {accountLogin}"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "Підключено, але Microsoft Graph відхилив підписки на сповіщення."
@@ -12539,6 +12533,9 @@ msgstr "Зробити всі панелі однакового розміру"
 msgid "Make default"
 msgstr "Зробити основним"
 
+msgid "Make primary"
+msgstr "Зробити основним"
+
 msgid "Make public"
 msgstr "Зробити публічним"
 
@@ -12934,9 +12931,6 @@ msgstr "Пропущено"
 msgid "Missed <0>· 7d</0>"
 msgstr "Пропущено <0>· 7 дн.</0>"
 
-msgid "Missing a repository?"
-msgstr "Немає потрібного репозиторію?"
-
 msgid "Missing authorization code. Re-run"
 msgstr "Відсутній код авторизації. Запустіть ще раз"
 
@@ -13087,6 +13081,9 @@ msgstr "Підходить кілька підключень {connector}; від
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Підключено кілька облікових записів Linear. Від'єднайте Linear, а потім підключіть потрібний обліковий запис."
+
+msgid "More ways to create"
+msgstr "Інші способи створення"
 
 msgid "most developers"
 msgstr "більшість розробників"
@@ -14302,9 +14299,6 @@ msgstr "Немає"
 
 msgid "None of this turn's files have changes here"
 msgstr "Жоден файл цього ходу не має тут змін"
-
-msgid "None selected"
-msgstr "Нічого не вибрано"
 
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "Поки немає. Дайте йому GitHub, Linear, Gmail або інші, щоб він працював з вашими акаунтами."
@@ -16231,6 +16225,9 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "План"
 
+msgid "Plan limit reached"
+msgstr "Досягнуто ліміту плану"
+
 msgid "Plan restored"
 msgstr "Тариф відновлено"
 
@@ -17437,6 +17434,9 @@ msgstr "Оновити пул-реквест"
 
 msgid "Refresh pull requests"
 msgstr "Оновити пул-реквести"
+
+msgid "Refresh repositories"
+msgstr "Оновити репозиторії"
 
 msgid "Refresh usage"
 msgstr "Оновити використання"
@@ -18773,6 +18773,9 @@ msgstr "Заощаджуйте до {maxDiscount}"
 msgid "Save view"
 msgstr "Зберегти подання"
 
+msgid "Save without setup"
+msgstr "Зберегти без налаштування"
+
 msgid "Saved"
 msgstr "Збережено"
 
@@ -18802,6 +18805,9 @@ msgstr "Збережено в «Завантаження»"
 
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Збережено. Нові робочі простори й наступна збірка використовуватимуть її; запущені робочі простори застосують її після перезапуску."
+
+msgid "Saves the repositories now. Nothing is installed until you set it up."
+msgstr "Зберігає репозиторії зараз. Нічого не встановлюється, доки ви не запустите налаштування."
 
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Зберігає цей робочий простір у поточному стані з усім, що в ньому встановлено. Нові робочі простори з {name} починатимуться з цієї контрольної точки. Під час збереження робочий простір ненадовго зупиниться."
@@ -19261,6 +19267,9 @@ msgstr "Виберіть проєкт, щоб побачити пул-рекве
 msgid "Select a pull request to preview it here."
 msgstr "Виберіть пул-реквест, щоб переглянути його тут."
 
+msgid "Select a repository to continue"
+msgstr "Виберіть репозиторій, щоб продовжити"
+
 msgid "Select a team"
 msgstr "Виберіть команду"
 
@@ -19646,6 +19655,9 @@ msgstr "Налаштувати проєкт…"
 msgid "Set up this project for Paradev"
 msgstr "Налаштуй цей проєкт для Paradev"
 
+msgid "Set up with agent"
+msgstr "Налаштувати з агентом"
+
 msgid "Set up your organization to get started"
 msgstr "Щоб почати, налаштуйте свою організацію"
 
@@ -19712,6 +19724,9 @@ msgstr "Скрипти налаштування, після конвертаці
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Налаштування зупинено. Причину вказано у виводі нижче."
+
+msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
+msgstr "Налаштування триває близько 20 хвилин. Стежте за ним, відповідайте на запитання або перехопіть керування будь-коли."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Під’єднано кілька облікових записів GitHub. Виберіть у вебзастосунку, який від’єднати, або оновіть CLI."
@@ -20300,9 +20315,6 @@ msgstr "Навички, які вчать агентів працювати з P
 msgid "Skip"
 msgstr "Пропустити"
 
-msgid "Skip & save"
-msgstr "Пропустити й зберегти"
-
 msgid "Skip All"
 msgstr "Пропустити все"
 
@@ -20717,9 +20729,6 @@ msgstr "Почати сеанс"
 
 msgid "Start again"
 msgstr "Почати знову"
-
-msgid "Start agent"
-msgstr "Запустити агента"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Запускайте агентів автоматично: за помилкою в Sentry, тікетом у Linear, пул-реквестом у GitHub або за розкладом, який агент задає сам."
@@ -22011,6 +22020,12 @@ msgstr "Панель працює з вашими справжніми облі�
 
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Десктопний застосунок Paradev доступний для macOS і Linux."
+
+msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
+msgstr "Застосунок Paradev для GitHub бачить лише 1 репозиторій у <0>{owner}</0>."
+
+msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
+msgstr "Застосунок Paradev для GitHub не бачить жодного репозиторію в <0>{owner}</0>."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "Служба хоста Paradev для {organization} неочікувано зупинилася ({cause}), і її не вдалося перезапустити автоматично."

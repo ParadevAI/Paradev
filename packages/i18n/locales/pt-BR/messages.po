@@ -909,6 +909,9 @@ msgstr "{count, plural, one {# arquivo} other {# arquivos}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {mais # item} other {mais # itens}}"
 
+msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
+msgstr "{count, plural, one {# repositório de {owner}} other {# repositórios de {owner}}}"
+
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# busca} other {# buscas}}"
 
@@ -2334,6 +2337,9 @@ msgstr "Adicione um prompt, ex.: procure travamentos no $sentry"
 msgid "Add rate limits to the public API"
 msgstr "Adicione limites de taxa à API pública"
 
+msgid "Add repositories"
+msgstr "Adicionar repositórios"
+
 msgid "Add repository"
 msgstr "Adicionar repositório"
 
@@ -2908,9 +2914,6 @@ msgstr "Um agente ainda está trabalhando aqui. Tente de novo para pará-lo e mo
 
 msgid "An agent is watching"
 msgstr "Um agente está acompanhando"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "Um agente configura este ambiente em um workspace na nuvem (cerca de 20 minutos ou mais): instala as dependências, escreve a configuração e pede os segredos necessários. Interrompa a qualquer momento ou assuma no workspace para concluir a configuração você mesmo."
 
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "Um agente escreve funções e arquivos inteiros enquanto uma pessoa acompanha cada passo e aprova cada comando. Um agente, uma pessoa. Mais rápido, mas ainda serial."
@@ -4750,9 +4753,6 @@ msgstr "Escolher o modelo"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "Escolha a organização que o AWS Marketplace vai cobrar. Cada assinatura fica vinculada a uma única organização."
 
-msgid "Choose the primary repository"
-msgstr "Escolha o repositório principal"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "Escolha o que limpar do navegador do app."
 
@@ -5247,8 +5247,8 @@ msgstr "As áreas de trabalho na nuvem exigem um plano pago."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Workspaces na nuvem precisam do plano Team ou Ultra. Faça upgrade em Configurações, Cobrança para iniciar um."
 
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "As áreas de trabalho na nuvem abrem nele, e a configuração do Paradev nesse repositório executa a preparação. Os outros são obtidos ao lado."
+msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
+msgstr "As áreas de trabalho na nuvem abrem no repositório principal, e a configuração do Paradev nele executa a preparação."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "As áreas de trabalho na nuvem executam cada agente com a própria conta. Adicione os agentes que você usa. Você pode adicionar mais depois em Configurações → Agentes."
@@ -5521,9 +5521,6 @@ msgstr "config.json deve ser um objeto JSON"
 msgid "Configure"
 msgstr "Configurar"
 
-msgid "Configure access"
-msgstr "Configurar acesso"
-
 msgid "Configure agents…"
 msgstr "Configurar agentes…"
 
@@ -5724,9 +5721,6 @@ msgstr "Conectado a {connectedOrgName}"
 
 msgid "Connected to GitHub"
 msgstr "Conectado ao GitHub"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "Conectado ao GitHub como {accountLogin}"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "Conectado, mas o Microsoft Graph recusou as assinaturas de notificação."
@@ -12545,6 +12539,9 @@ msgstr "Deixar todos os painéis do mesmo tamanho"
 msgid "Make default"
 msgstr "Tornar padrão"
 
+msgid "Make primary"
+msgstr "Tornar principal"
+
 msgid "Make public"
 msgstr "Tornar pública"
 
@@ -12940,9 +12937,6 @@ msgstr "Perdidas"
 msgid "Missed <0>· 7d</0>"
 msgstr "Perdidas <0>· 7d</0>"
 
-msgid "Missing a repository?"
-msgstr "Falta um repositório?"
-
 msgid "Missing authorization code. Re-run"
 msgstr "Falta o código de autorização. Execute de novo"
 
@@ -13093,6 +13087,9 @@ msgstr "Mais de uma conexão do {connector} corresponde; desconecte a que você 
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Mais de uma conta do Linear está conectada. Desconecte o Linear e depois conecte a conta que você quer."
+
+msgid "More ways to create"
+msgstr "Mais formas de criar"
 
 msgid "most developers"
 msgstr "a maioria das pessoas desenvolvedoras"
@@ -14308,9 +14305,6 @@ msgstr "Nenhum"
 
 msgid "None of this turn's files have changes here"
 msgstr "Nenhum arquivo deste turno tem alterações aqui"
-
-msgid "None selected"
-msgstr "Nada selecionado"
 
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "Nenhum ainda. Dê a ele GitHub, Linear, Gmail ou outros para trabalhar com suas contas."
@@ -16237,6 +16231,9 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "Plano"
 
+msgid "Plan limit reached"
+msgstr "Limite do plano atingido"
+
 msgid "Plan restored"
 msgstr "Plano restaurado"
 
@@ -17443,6 +17440,9 @@ msgstr "Atualizar o pull request"
 
 msgid "Refresh pull requests"
 msgstr "Atualizar os pull requests"
+
+msgid "Refresh repositories"
+msgstr "Atualizar repositórios"
 
 msgid "Refresh usage"
 msgstr "Atualizar uso"
@@ -18779,6 +18779,9 @@ msgstr "Economize até {maxDiscount}"
 msgid "Save view"
 msgstr "Salvar visualização"
 
+msgid "Save without setup"
+msgstr "Salvar sem preparar"
+
 msgid "Saved"
 msgstr "Salvo"
 
@@ -18808,6 +18811,9 @@ msgstr "Salvo em Downloads"
 
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Salvo. Novas áreas de trabalho e o próximo build vão usá-la; áreas de trabalho em execução a aplicam ao reiniciar."
+
+msgid "Saves the repositories now. Nothing is installed until you set it up."
+msgstr "Salva os repositórios agora. Nada é instalado até você fazer a preparação."
 
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Salva este workspace como está agora, com tudo o que está instalado nele. Novos workspaces de {name} começam a partir deste checkpoint. O workspace para por um momento enquanto salva."
@@ -19267,6 +19273,9 @@ msgstr "Selecione um projeto para ver os pull requests."
 msgid "Select a pull request to preview it here."
 msgstr "Selecione um pull request para pré-visualizá-lo aqui."
 
+msgid "Select a repository to continue"
+msgstr "Selecione um repositório para continuar"
+
 msgid "Select a team"
 msgstr "Selecione uma equipe"
 
@@ -19652,6 +19661,9 @@ msgstr "Configurar projeto…"
 msgid "Set up this project for Paradev"
 msgstr "Configurar este projeto para o Paradev"
 
+msgid "Set up with agent"
+msgstr "Preparar com agente"
+
 msgid "Set up your organization to get started"
 msgstr "Configure sua organização para começar"
 
@@ -19718,6 +19730,9 @@ msgstr "Scripts de setup, depois de converter o t3.json"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "A configuração parou. O motivo está na saída abaixo."
+
+msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
+msgstr "A preparação leva cerca de 20 minutos. Acompanhe, responda às perguntas ou assuma a qualquer momento."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Há várias contas do GitHub conectadas. Escolha qual desconectar no app web ou atualize a CLI."
@@ -20306,9 +20321,6 @@ msgstr "Skills que ensinam agentes a usar o Paradev."
 msgid "Skip"
 msgstr "Pular"
 
-msgid "Skip & save"
-msgstr "Pular e salvar"
-
 msgid "Skip All"
 msgstr "Pular tudo"
 
@@ -20723,9 +20735,6 @@ msgstr "Iniciar uma sessão"
 
 msgid "Start again"
 msgstr "Começar de novo"
-
-msgid "Start agent"
-msgstr "Iniciar agente"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Inicie agentes automaticamente: a partir de um erro do Sentry, uma issue do Linear, um pull request do GitHub ou um agendamento que o próprio agente define."
@@ -22017,6 +22026,12 @@ msgstr "O painel usa seus logins reais. Os agentes perguntam a você antes de ex
 
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "O app desktop do Paradev está disponível para macOS e Linux."
+
+msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
+msgstr "O app do GitHub do Paradev só consegue ver 1 repositório em <0>{owner}</0>."
+
+msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
+msgstr "O app do GitHub do Paradev não consegue ver nenhum repositório em <0>{owner}</0>."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "O serviço do host do Paradev de {organization} parou inesperadamente ({cause}) e não pôde ser reiniciado automaticamente."

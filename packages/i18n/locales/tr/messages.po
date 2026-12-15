@@ -909,6 +909,9 @@ msgstr "{count, plural, one {# dosya} other {# dosya}}"
 msgid "{count, plural, one {# more item} other {# more items}}"
 msgstr "{count, plural, one {# öğe daha} other {# öğe daha}}"
 
+msgid "{count, plural, one {# repository from {owner}} other {# repositories from {owner}}}"
+msgstr "{count, plural, one {{owner} içinden # depo} other {{owner} içinden # depo}}"
+
 msgid "{count, plural, one {# search} other {# searches}}"
 msgstr "{count, plural, one {# arama} other {# arama}}"
 
@@ -2334,6 +2337,9 @@ msgstr "İstem ekleyin, örn. $sentry içinde çökmeleri ara"
 msgid "Add rate limits to the public API"
 msgstr "Herkese açık API'ye istek sınırları ekle"
 
+msgid "Add repositories"
+msgstr "Depo ekle"
+
 msgid "Add repository"
 msgstr "Depo ekle"
 
@@ -2908,9 +2914,6 @@ msgstr "Burada bir ajan hâlâ çalışıyor. Durdurup taşımak için tekrar de
 
 msgid "An agent is watching"
 msgstr "Bir ajan izliyor"
-
-msgid "An agent sets up this environment in a cloud workspace (about 20 minutes or more): it installs dependencies, writes the setup config and asks for any secrets it needs. Interrupt it at any time, or take over in the workspace to finish setup yourself."
-msgstr "Bir ajan bu ortamı bir bulut çalışma alanında kurar (yaklaşık 20 dakika veya daha uzun): bağımlılıkları yükler, kurulum yapılandırmasını yazar ve gereken gizli değerleri sorar. İstediğiniz an durdurabilir veya çalışma alanında devralıp kurulumu kendiniz bitirebilirsiniz."
 
 msgid "An agent writes whole functions and files while a human watches every step and approves every command. One agent, one human. Faster, but still serial."
 msgstr "Bir ajan tüm fonksiyonları ve dosyaları yazarken bir insan her adımı izler ve her komutu onaylar. Bir ajan, bir insan. Daha hızlı, ama hâlâ sıralı."
@@ -4750,9 +4753,6 @@ msgstr "Modeli seç"
 msgid "Choose the organization that AWS Marketplace will bill. Each subscription links to one organization."
 msgstr "AWS Marketplace'in faturalandıracağı kuruluşu seçin. Her abonelik tek bir kuruluşa bağlanır."
 
-msgid "Choose the primary repository"
-msgstr "Birincil depoyu seçin"
-
 msgid "Choose what to clear from the in-app browser."
 msgstr "Uygulama içi tarayıcıdan neyin temizleneceğini seçin."
 
@@ -5247,8 +5247,8 @@ msgstr "Bulut çalışma alanları ücretli bir plan gerektirir."
 msgid "Cloud workspaces need the Team or Ultra plan. Upgrade in Settings, Billing to start one."
 msgstr "Bulut çalışma alanları Team veya Ultra planı gerektirir. Başlatmak için Ayarlar, Faturalandırma bölümünden yükseltin."
 
-msgid "Cloud workspaces open on it, and its Paradev config runs setup. The others are checked out beside it."
-msgstr "Bulut çalışma alanları bunda açılır ve onun Paradev yapılandırması kurulumu çalıştırır. Diğerleri yanına alınır."
+msgid "Cloud workspaces open on the primary repository, and its Paradev config runs setup."
+msgstr "Bulut çalışma alanları birincil depoda açılır ve onun Paradev yapılandırması kurulumu çalıştırır."
 
 msgid "Cloud workspaces run each agent on its own account. Add the agents you use. You can add more later in Settings → Agents."
 msgstr "Bulut çalışma alanları her ajanı kendi hesabıyla çalıştırır. Kullandığınız ajanları ekleyin. Daha fazlasını daha sonra Ayarlar → Ajanlar bölümünden ekleyebilirsiniz."
@@ -5521,9 +5521,6 @@ msgstr "config.json bir JSON nesnesi olmalıdır"
 msgid "Configure"
 msgstr "Yapılandır"
 
-msgid "Configure access"
-msgstr "Erişimi yapılandır"
-
 msgid "Configure agents…"
 msgstr "Ajanları yapılandır…"
 
@@ -5724,9 +5721,6 @@ msgstr "{connectedOrgName} kuruluşuna bağlı"
 
 msgid "Connected to GitHub"
 msgstr "GitHub'a bağlandı"
-
-msgid "Connected to GitHub as {accountLogin}"
-msgstr "GitHub'a {accountLogin} olarak bağlı"
 
 msgid "Connected, but Microsoft Graph refused the notification subscriptions."
 msgstr "Bağlandı, ancak Microsoft Graph bildirim aboneliklerini reddetti."
@@ -12545,6 +12539,9 @@ msgstr "Tüm bölmeleri eşit boyuta getir"
 msgid "Make default"
 msgstr "Varsayılan yap"
 
+msgid "Make primary"
+msgstr "Birincil yap"
+
 msgid "Make public"
 msgstr "Herkese açık yap"
 
@@ -12940,9 +12937,6 @@ msgstr "Kaçırılan"
 msgid "Missed <0>· 7d</0>"
 msgstr "Kaçırılan <0>· 7g</0>"
 
-msgid "Missing a repository?"
-msgstr "Bir depo mu eksik?"
-
 msgid "Missing authorization code. Re-run"
 msgstr "Yetkilendirme kodu eksik. Yeniden çalıştırın:"
 
@@ -13093,6 +13087,9 @@ msgstr "Birden fazla {connector} bağlantısı eşleşiyor; istemediğinizi kald
 
 msgid "More than one Linear account is connected. Disconnect Linear, then connect the account you want."
 msgstr "Birden fazla Linear hesabı bağlı. Linear bağlantısını kesin, ardından istediğiniz hesabı bağlayın."
+
+msgid "More ways to create"
+msgstr "Diğer oluşturma yolları"
 
 msgid "most developers"
 msgstr "çoğu geliştirici"
@@ -14308,9 +14305,6 @@ msgstr "Yok"
 
 msgid "None of this turn's files have changes here"
 msgstr "Bu turun dosyalarının hiçbirinde burada değişiklik yok"
-
-msgid "None selected"
-msgstr "Hiçbiri seçilmedi"
 
 msgid "None yet. Give it GitHub, Linear, Gmail or others to work with your accounts."
 msgstr "Henüz yok. Hesaplarınızla çalışması için ona GitHub, Linear, Gmail veya başkalarını verin."
@@ -16237,6 +16231,9 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "Plan"
 
+msgid "Plan limit reached"
+msgstr "Plan sınırına ulaşıldı"
+
 msgid "Plan restored"
 msgstr "Plan geri yüklendi"
 
@@ -17443,6 +17440,9 @@ msgstr "Pull request'i yenile"
 
 msgid "Refresh pull requests"
 msgstr "Pull request'leri yenile"
+
+msgid "Refresh repositories"
+msgstr "Depoları yenile"
 
 msgid "Refresh usage"
 msgstr "Kullanımı yenile"
@@ -18779,6 +18779,9 @@ msgstr "En fazla {maxDiscount} tasarruf"
 msgid "Save view"
 msgstr "Görünümü kaydet"
 
+msgid "Save without setup"
+msgstr "Kurulum olmadan kaydet"
+
 msgid "Saved"
 msgstr "Kaydedildi"
 
@@ -18808,6 +18811,9 @@ msgstr "İndirilenler klasörüne kaydedildi"
 
 msgid "Saved. New workspaces and the next build use it; running workspaces pick it up when they restart."
 msgstr "Kaydedildi. Yeni çalışma alanları ve sonraki derleme bunu kullanır; çalışan çalışma alanları yeniden başladıklarında uygular."
+
+msgid "Saves the repositories now. Nothing is installed until you set it up."
+msgstr "Depoları şimdi kaydeder. Siz kurulumu başlatana kadar hiçbir şey yüklenmez."
 
 msgid "Saves this workspace as it is now, with everything installed in it. New workspaces from {name} start from this checkpoint. The workspace stops for a moment while it saves."
 msgstr "Bu çalışma alanını, içine kurulan her şeyle birlikte şu anki haliyle kaydeder. {name} ortamından açılan yeni çalışma alanları bu kontrol noktasından başlar. Kaydederken çalışma alanı kısa bir süre durur."
@@ -19267,6 +19273,9 @@ msgstr "Pull request'leri görmek için bir proje seçin."
 msgid "Select a pull request to preview it here."
 msgstr "Burada önizlemek için bir pull request seçin."
 
+msgid "Select a repository to continue"
+msgstr "Devam etmek için bir depo seçin"
+
 msgid "Select a team"
 msgstr "Bir takım seçin"
 
@@ -19652,6 +19661,9 @@ msgstr "Projeyi kur…"
 msgid "Set up this project for Paradev"
 msgstr "Bu projeyi Paradev için kur"
 
+msgid "Set up with agent"
+msgstr "Ajanla kur"
+
 msgid "Set up your organization to get started"
 msgstr "Başlamak için kuruluşunuzu kurun"
 
@@ -19718,6 +19730,9 @@ msgstr "Kurulum betikleri, t3.json'u dönüştürdükten sonra"
 
 msgid "Setup stopped. The reason is in the output below."
 msgstr "Kurulum durdu. Nedeni aşağıdaki çıktıda."
+
+msgid "Setup takes about 20 minutes. Watch it, answer its questions, or take over at any time."
+msgstr "Kurulum yaklaşık 20 dakika sürer. İzleyebilir, sorularını yanıtlayabilir veya istediğiniz an devralabilirsiniz."
 
 msgid "Several GitHub accounts are connected. Choose the one to disconnect in the web app, or update the CLI."
 msgstr "Birden fazla GitHub hesabı bağlı. Bağlantısını kesmek istediğiniz hesabı web uygulamasında seçin veya CLI'yi güncelleyin."
@@ -20306,9 +20321,6 @@ msgstr "Ajanlara Paradev kullanmayı öğreten beceriler."
 msgid "Skip"
 msgstr "Atla"
 
-msgid "Skip & save"
-msgstr "Atla ve kaydet"
-
 msgid "Skip All"
 msgstr "Tümünü atla"
 
@@ -20723,9 +20735,6 @@ msgstr "Bir oturum başlat"
 
 msgid "Start again"
 msgstr "Yeniden başla"
-
-msgid "Start agent"
-msgstr "Ajanı başlat"
 
 msgid "Start agents automatically: from a Sentry error, a Linear issue, a GitHub pull request, or a schedule the agent sets itself."
 msgstr "Ajanları otomatik başlatın: bir Sentry hatasından, bir Linear kaydından, bir GitHub pull request'inden veya ajanın kendi belirlediği bir zamanlamadan."
@@ -22017,6 +22026,12 @@ msgstr "Bölme gerçek oturumlarınızı kullanır. Ajanlar, önemli sonuçları
 
 msgid "The Paradev desktop app is available for macOS and Linux."
 msgstr "Paradev masaüstü uygulaması macOS ve Linux için kullanılabilir."
+
+msgid "The Paradev GitHub app can see only 1 repository in <0>{owner}</0>."
+msgstr "Paradev GitHub uygulaması <0>{owner}</0> içinde yalnızca 1 depo görebiliyor."
+
+msgid "The Paradev GitHub app cannot see any repositories in <0>{owner}</0>."
+msgstr "Paradev GitHub uygulaması <0>{owner}</0> içinde hiç depo göremiyor."
 
 msgid "The Paradev host service for {organization} stopped unexpectedly ({cause}) and could not be restarted automatically."
 msgstr "{organization} için Paradev host hizmeti beklenmedik şekilde durdu ({cause}) ve otomatik olarak yeniden başlatılamadı."
