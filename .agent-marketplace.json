@@ -286,6 +286,16 @@
 			"category": "development",
 			"source": "./plugins/axiom",
 			"version": "1.0.0"
+		},
+		{
+			"name": "floo",
+			"description": "Work with Floo: build and run production web apps, inspect apps and deployments, and manage Postgres, auth, scheduled jobs, and storage.",
+			"author": {
+				"name": "Paradev"
+			},
+			"category": "development",
+			"source": "./plugins/floo",
+			"version": "1.0.0"
 		}
 	],
 	"featured": ["github", "linear"],
