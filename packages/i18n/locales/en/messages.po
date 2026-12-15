@@ -1462,6 +1462,9 @@ msgstr "{pullRequests} · targets {base}"
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+
 msgid "{readPercent}% read"
 msgstr "{readPercent}% read"
 
@@ -16234,9 +16237,6 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "Plan"
 
-msgid "Plan limit reached"
-msgstr "Plan limit reached"
-
 msgid "Plan restored"
 msgstr "Plan restored"
 
@@ -25058,9 +25058,6 @@ msgstr "Your organization"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"

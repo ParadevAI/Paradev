@@ -1462,6 +1462,9 @@ msgstr "{pullRequests} · 目标 {base}"
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {队列中有 # 条消息等待} other {队列中有 # 条消息等待}}"
 
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, other {已达到 # 个环境的上限}}"
+
 msgid "{readPercent}% read"
 msgstr "已读{readPercent}%"
 
@@ -16234,9 +16237,6 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "计划"
 
-msgid "Plan limit reached"
-msgstr "已达到套餐上限"
-
 msgid "Plan restored"
 msgstr "方案已恢复"
 
@@ -25058,9 +25058,6 @@ msgstr "你的组织"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "你的组织已达到环境数量上限（{0}）。请归档一个环境，或在“设置”中的“账单”升级以添加更多。"
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "你的组织已达到 {reachedLimit} 个环境的上限。归档一个环境以腾出空间。"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"

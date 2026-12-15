@@ -1,4 +1,4 @@
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, Trans, useLingui } from "@lingui/react/macro";
 import { errorMessage } from "@superset/i18n/errors";
 import { Button } from "@superset/ui/button";
 import {
@@ -87,13 +87,6 @@ export function PickRepositoriesStep({
 	const makePrimary = (id: string) =>
 		setSelectedIds((ids) => [id, ...ids.filter((other) => other !== id)]);
 
-	const blockedReason =
-		reachedLimit !== null
-			? t({ message: "Plan limit reached" })
-			: selected.length === 0
-				? t({ message: "Select at least one repository" })
-				: null;
-
 	return (
 		<>
 			<DialogHeader className="px-5 pt-5 pb-4 text-left">
@@ -154,35 +147,22 @@ export function PickRepositoriesStep({
 					</Command>
 				</div>
 			</div>
-			{reachedLimit !== null && (
-				<div className="flex items-center gap-3 border-t border-border/70 px-5 py-3 text-xs text-muted-foreground">
-					<span className="flex-1">
-						{reachedLimit === 0 ? (
-							<Trans>Your plan does not include cloud environments.</Trans>
-						) : (
-							<Trans>
-								Your organization has reached its limit of {reachedLimit}{" "}
-								environments. Archive one to make room.
-							</Trans>
-						)}
-					</span>
-					{reachedLimit === 0 ? (
-						<Button onClick={onUpgrade} size="sm" variant="outline">
-							<Trans>Upgrade</Trans>
-						</Button>
-					) : (
-						<Button onClick={onManageEnvironments} size="sm" variant="outline">
-							<Trans>Manage environments</Trans>
-						</Button>
-					)}
-				</div>
-			)}
 			<DialogFooter className="items-center border-t border-border/70 bg-muted/20 px-5 py-3">
 				<span className="flex flex-1 items-center gap-1.5 text-xs text-muted-foreground">
-					{blockedReason ? (
+					{reachedLimit !== null || selected.length === 0 ? (
 						<>
 							<HiOutlineInformationCircle className="size-3.5 shrink-0" />
-							{blockedReason}
+							{reachedLimit === 0 ? (
+								<Trans>Not included in your plan</Trans>
+							) : reachedLimit !== null ? (
+								<Plural
+									value={reachedLimit}
+									one="Limit of # environment reached"
+									other="Limit of # environments reached"
+								/>
+							) : (
+								<Trans>Select at least one repository</Trans>
+							)}
 						</>
 					) : (
 						<Trans>{selected.length} selected</Trans>
@@ -191,12 +171,22 @@ export function PickRepositoriesStep({
 				<Button onClick={onCancel} size="sm" variant="ghost">
 					<Trans>Cancel</Trans>
 				</Button>
-				<CreateActions
-					disabled={blockedReason !== null}
-					isStarting={isStarting}
-					onSave={() => onSave(selected)}
-					onSetUp={() => onSetUp(selected)}
-				/>
+				{reachedLimit === 0 ? (
+					<Button onClick={onUpgrade} size="sm">
+						<Trans>Upgrade</Trans>
+					</Button>
+				) : reachedLimit !== null ? (
+					<Button onClick={onManageEnvironments} size="sm">
+						<Trans>Manage environments</Trans>
+					</Button>
+				) : (
+					<CreateActions
+						disabled={selected.length === 0}
+						isStarting={isStarting}
+						onSave={() => onSave(selected)}
+						onSetUp={() => onSetUp(selected)}
+					/>
+				)}
 			</DialogFooter>
 		</>
 	);

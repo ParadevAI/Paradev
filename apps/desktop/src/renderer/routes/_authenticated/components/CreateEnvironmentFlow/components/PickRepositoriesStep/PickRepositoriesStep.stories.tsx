@@ -36,6 +36,11 @@ const withRepositories: Decorator = (Story, { parameters }) => {
 
 const dialog = () => within(document.body);
 
+async function expectVisible(text: string | RegExp) {
+	const element = await dialog().findByText(text);
+	await waitFor(() => expect(element).toBeVisible());
+}
+
 async function pick(fullName: string) {
 	await userEvent.click(
 		await dialog().findByRole("option", { name: new RegExp(fullName) }),
@@ -63,9 +68,7 @@ type Story = StoryObj<typeof meta>;
 
 export const NothingSelected: Story = {
 	play: async () => {
-		await expect(
-			await dialog().findByText("Select at least one repository"),
-		).toBeVisible();
+		await expectVisible("Select at least one repository");
 		await expect(
 			dialog().getByRole("button", { name: "Set up with agent" }),
 		).toBeDisabled();
@@ -75,18 +78,14 @@ export const NothingSelected: Story = {
 export const OnlyOneRepositoryShared: Story = {
 	parameters: { repositories: [repository("hidden-gems")] },
 	play: async () => {
-		await expect(
-			await dialog().findByText(/can see only 1 repository/),
-		).toBeVisible();
+		await expectVisible(/can see only 1 repository/);
 	},
 };
 
 export const NoRepositoriesShared: Story = {
 	parameters: { repositories: [] },
 	play: async () => {
-		await expect(
-			await dialog().findByText(/cannot see any repositories/),
-		).toBeVisible();
+		await expectVisible(/cannot see any repositories/);
 	},
 };
 
@@ -127,11 +126,23 @@ export const SaveWithoutSetup: Story = {
 
 export const PlanLimitReached: Story = {
 	args: { reachedLimit: 3 },
-	play: async () => {
-		await pick("acme-labs/web");
-		await expect(dialog().getByText("Plan limit reached")).toBeVisible();
+	play: async ({ args }) => {
+		await expectVisible("Limit of 3 environments reached");
 		await expect(
-			dialog().getByRole("button", { name: "More ways to create" }),
-		).toBeDisabled();
+			dialog().queryByRole("button", { name: "Set up with agent" }),
+		).toBeNull();
+		await userEvent.click(
+			dialog().getByRole("button", { name: "Manage environments" }),
+		);
+		await expect(args.onManageEnvironments).toHaveBeenCalled();
+	},
+};
+
+export const PlanExcludesEnvironments: Story = {
+	args: { reachedLimit: 0 },
+	play: async ({ args }) => {
+		await expectVisible("Not included in your plan");
+		await userEvent.click(dialog().getByRole("button", { name: "Upgrade" }));
+		await expect(args.onUpgrade).toHaveBeenCalled();
 	},
 };

@@ -1462,6 +1462,9 @@ msgstr "{pullRequests} · cíl {base}"
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# zpráva čeká ve frontě} few {# zprávy čekají ve frontě} many {# zprávy čeká ve frontě} other {# zpráv čeká ve frontě}}"
 
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, one {Dosažen limit # prostředí} few {Dosažen limit # prostředí} many {Dosažen limit # prostředí} other {Dosažen limit # prostředí}}"
+
 msgid "{readPercent}% read"
 msgstr "přečteno {readPercent} %"
 
@@ -16234,9 +16237,6 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "Plán"
 
-msgid "Plan limit reached"
-msgstr "Dosažen limit tarifu"
-
 msgid "Plan restored"
 msgstr "Tarif obnoven"
 
@@ -25058,9 +25058,6 @@ msgstr "Vaše organizace"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "Vaše organizace dosáhla limitu prostředí ({0}). Archivujte některé prostředí, nebo přejděte na vyšší tarif v Nastavení, Fakturace a přidejte další."
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "Vaše organizace dosáhla limitu {reachedLimit} prostředí. Jedno archivujte, abyste uvolnili místo."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"

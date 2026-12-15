@@ -1462,6 +1462,9 @@ msgstr "{pullRequests} · vào {base}"
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# tin nhắn đang chờ trong hàng đợi} other {# tin nhắn đang chờ trong hàng đợi}}"
 
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, one {Đã đạt giới hạn # environment} other {Đã đạt giới hạn # environment}}"
+
 msgid "{readPercent}% read"
 msgstr "đã đọc {readPercent}%"
 
@@ -16234,9 +16237,6 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "Kế hoạch"
 
-msgid "Plan limit reached"
-msgstr "Đã đạt giới hạn gói"
-
 msgid "Plan restored"
 msgstr "Đã khôi phục gói"
 
@@ -25058,9 +25058,6 @@ msgstr "Tổ chức của bạn"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "Tổ chức của bạn đã đạt giới hạn môi trường ({0}). Hãy lưu trữ một môi trường hoặc nâng cấp trong Cài đặt, Thanh toán để thêm."
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "Tổ chức của bạn đã đạt giới hạn {reachedLimit} environment. Hãy lưu trữ một environment để có chỗ trống."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"

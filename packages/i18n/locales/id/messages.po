@@ -1462,6 +1462,9 @@ msgstr "{pullRequests} · ke {base}"
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {# pesan menunggu dalam antrean} other {# pesan menunggu dalam antrean}}"
 
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, one {Batas # environment tercapai} other {Batas # environment tercapai}}"
+
 msgid "{readPercent}% read"
 msgstr "{readPercent}% dibaca"
 
@@ -16234,9 +16237,6 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "Rencana"
 
-msgid "Plan limit reached"
-msgstr "Batas paket tercapai"
-
 msgid "Plan restored"
 msgstr "Paket dipulihkan"
 
@@ -25058,9 +25058,6 @@ msgstr "Organisasi Anda"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "Organisasi Anda telah mencapai batas lingkungan ({0}). Arsipkan satu lingkungan, atau upgrade di Pengaturan, Penagihan untuk menambah lagi."
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "Organisasi Anda telah mencapai batas {reachedLimit} environment. Arsipkan satu untuk memberi ruang."
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"

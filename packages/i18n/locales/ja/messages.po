@@ -1462,6 +1462,9 @@ msgstr "{pullRequests} · {base} 向け"
 msgid "{queued, plural, one {# message waiting in the queue} other {# messages waiting in the queue}}"
 msgstr "{queued, plural, one {キューで待機中のメッセージ #件} other {キューで待機中のメッセージ #件}}"
 
+msgid "{reachedLimit, plural, one {Limit of # environment reached} other {Limit of # environments reached}}"
+msgstr "{reachedLimit, plural, other {環境の上限 (# 個) に達しました}}"
+
 msgid "{readPercent}% read"
 msgstr "{readPercent}%読了"
 
@@ -16234,9 +16237,6 @@ msgctxt "Name of an agent chat view in the app mockup"
 msgid "Plan"
 msgstr "計画"
 
-msgid "Plan limit reached"
-msgstr "プランの上限に達しました"
-
 msgid "Plan restored"
 msgstr "プランを復元しました"
 
@@ -25058,9 +25058,6 @@ msgstr "あなたの組織"
 #. placeholder {0}: params?.limit
 msgid "Your organization has reached its environment limit ({0}). Archive an environment, or upgrade in Settings, Billing to add more."
 msgstr "組織が環境数の上限（{0}）に達しました。環境をアーカイブするか、「設定」の「請求」でアップグレードして追加してください。"
-
-msgid "Your organization has reached its limit of {reachedLimit} environments. Archive one to make room."
-msgstr "組織の環境数が上限の {reachedLimit} に達しました。空きを作るには 1 つアーカイブしてください。"
 
 #. js-lingui-explicit-id
 msgid "serverError.plugins.managedByOrganization"
